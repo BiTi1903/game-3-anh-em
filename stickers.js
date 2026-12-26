@@ -1,7 +1,7 @@
-import {animals,animalFor,stickerProgress} from './sticker-book.js?v=5042a92572b5';
-import {animalSvg} from './sticker-art.js?v=5042a92572b5';
-import {EMOTES,reactions} from './chat.js?v=5042a92572b5';
-import {glyph} from './scene-ui.js?v=5042a92572b5';
+import {animals,animalFor,stickerProgress} from './sticker-book.js?v=e5adaa8e8d1e';
+import {animalSvg} from './sticker-art.js?v=e5adaa8e8d1e';
+import {EMOTES,reactions} from './chat.js?v=e5adaa8e8d1e';
+import {glyph} from './scene-ui.js?v=e5adaa8e8d1e';
 const faces={
  cry:['#ffe37e','#f9a02d',
   '<path d="m16 25 8 4-8 2m32-6-8 4 8 2"/><path fill="#582844" d="M22 43q10-22 20 0c0 9-20 9-20 0Z"/><path fill="#ff7985" stroke="none" d="M25 45q7-8 14 0-7 7-14 0"/>'+

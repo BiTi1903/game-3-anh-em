@@ -1,23 +1,23 @@
 // Every action that changes the save, and what the player sees and hears after it.
-import {span} from './farm-controls.js?v=5042a92572b5';
-import {foodGain,shardReward} from './pet-care.js?v=5042a92572b5';
-import {houseShare} from './home-goal.js?v=5042a92572b5';
-import {serverNow} from './clock.js?v=5042a92572b5';
-import {withIcons} from './resources.js?v=5042a92572b5';
-import {eggName,portraitPosition} from './discoveries.js?v=5042a92572b5';
+import {span} from './farm-controls.js?v=e5adaa8e8d1e';
+import {foodGain,shardReward} from './pet-care.js?v=e5adaa8e8d1e';
+import {houseShare} from './home-goal.js?v=e5adaa8e8d1e';
+import {serverNow} from './clock.js?v=e5adaa8e8d1e';
+import {withIcons} from './resources.js?v=e5adaa8e8d1e';
+import {eggName,portraitPosition} from './discoveries.js?v=e5adaa8e8d1e';
 import {
  abilities,capacity,claimAll,crops,eggs,feedPets,floorSeeds,gates,habitats,harvestPlan,homeFor,islandStatus,larder,levels,lodging,mastery,millAll,oven,
  perkMinutes,perks,petLevel,petMeal,petWork,points,pointsText,pressSeconds,quickHarvestMin,recipes,seedCost,stored,sweep,tend,terraces,tiers,visitor,
  waterAll,workIsland
-} from './farm.js?v=5042a92572b5';
-import {islandNews,spell} from './pet-glossary.js?v=5042a92572b5';
-import {exp} from './experience.js?v=5042a92572b5';
-import {paced} from './journey.js?v=5042a92572b5';
-import {rewardTap} from './scene-ui.js?v=5042a92572b5';
-import {art,farmIcon} from './farm-art.js?v=5042a92572b5';
-import {evolution} from './player.js?v=5042a92572b5';
-import {traits} from './pet-traits.js?v=5042a92572b5';
-import {heroExp,specialty} from './farm-shared.js?v=5042a92572b5';
+} from './farm.js?v=e5adaa8e8d1e';
+import {islandNews,spell} from './pet-glossary.js?v=e5adaa8e8d1e';
+import {exp} from './experience.js?v=e5adaa8e8d1e';
+import {paced} from './journey.js?v=e5adaa8e8d1e';
+import {rewardTap} from './scene-ui.js?v=e5adaa8e8d1e';
+import {art,farmIcon} from './farm-art.js?v=e5adaa8e8d1e';
+import {evolution} from './player.js?v=e5adaa8e8d1e';
+import {traits} from './pet-traits.js?v=e5adaa8e8d1e';
+import {heroExp,specialty} from './farm-shared.js?v=e5adaa8e8d1e';
 
 export function farmActions(app){
  const {

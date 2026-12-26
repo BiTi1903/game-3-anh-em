@@ -1,8 +1,8 @@
 // Lessons. nest-guide.js leads the player by the hand. It asks what they are doing and
 // has the right part of the home opened.
-import {items} from './nest-data.js?v=5042a92572b5';
-import {placed,storey} from './nest-rules.js?v=5042a92572b5';
-import {judge} from './nest-orders.js?v=5042a92572b5';
+import {items} from './nest-data.js?v=e5adaa8e8d1e';
+import {placed,storey} from './nest-rules.js?v=e5adaa8e8d1e';
+import {judge} from './nest-orders.js?v=e5adaa8e8d1e';
 
 export function nestLessons(app){
  const {ui,user,save,tone,box,find,free,spots,side,drawer,openTab}=app;

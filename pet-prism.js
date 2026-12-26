@@ -1,10 +1,10 @@
-import {petGrowth,stardust} from './pet-evolution.js?v=5042a92572b5';
-import {talent} from './pet-traits.js?v=5042a92572b5';
-import {tube as pipe,arc,smile,blush,gaze,whiskers,ink} from './pet-look.js?v=5042a92572b5';
-import {temper,stretch,flick} from './pet-motion.js?v=5042a92572b5';
-import {fin} from './island-pets.js?v=5042a92572b5';
-import {petAura,auraTime,five} from './pet-aura.js?v=5042a92572b5';
-import {titan,titanLooks} from './pet-titans.js?v=5042a92572b5';
+import {petGrowth,stardust} from './pet-evolution.js?v=e5adaa8e8d1e';
+import {talent} from './pet-traits.js?v=e5adaa8e8d1e';
+import {tube as pipe,arc,smile,blush,gaze,whiskers,ink} from './pet-look.js?v=e5adaa8e8d1e';
+import {temper,stretch,flick} from './pet-motion.js?v=e5adaa8e8d1e';
+import {fin} from './island-pets.js?v=e5adaa8e8d1e';
+import {petAura,auraTime,five} from './pet-aura.js?v=e5adaa8e8d1e';
+import {titan,titanLooks} from './pet-titans.js?v=e5adaa8e8d1e';
 
 // The companions of the highest rank. They are twice the size of the others,
 // shine like mother-of-pearl and keep a silhouette of their own: griffin, manta,

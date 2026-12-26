@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=5042a92572b5';
+import * as T from './three.module.min.js?v=e5adaa8e8d1e';
 
 // Rings are [height, width radius, depth radius, forward offset, fold depth].
 // Shared seam vertices keep normals continuous around each garment.
