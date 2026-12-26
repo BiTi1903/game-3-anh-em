@@ -7,7 +7,7 @@ import {placeOf} from './nest-ladder.js';
 // say: what the button beside the piece says · show: what flies up, see `flights`
 // in nest-magic.js · sound: a cue · arms: what the player does with their arms ·
 // open: the piece opens, 0 until the next touch or for that many seconds · turn:
-// how fast its engine turns while it is open · every: seconds between two shows
+// how fast its engine turns while it is open · every: least seconds between two shows, twice that at most
 // while it is open · sit: the player sits down in it afterwards.
 const spell=(say,show,sound='nest:spark',o={})=>({say,show,sound,arms:'reach',...o});
 const gold=[0xffd34d,0xffa726,0xfff3b0],pinks=[0xff5f97,0xffa9cf,0xffe0ee],lilac=[0x9a62f0,0xc9a6ff,0xf0e4ff],rainbow=[0xff5f7d,0xffa22f,0xffd34d,0x3fcf7a,0x35b6f0,0xa35cf0],ice=[0x8fdcff,0xffffff,0xc7b8ff],greens=[0x7cc35c,0xa8d86a,0x4fa060];
@@ -21,13 +21,13 @@ export const spells={
  zgeode:spell('Chạm hang pha lê',[fly('pop',lilac,{n:20})],'nest:harp'),
  ztea:spell('Rót trà',[fly('mist',[0xffffff],{n:7})],'fx:pour',{open:6,arms:'pour'}),
  zcrown:spell('Ngắm vương miện',[fly('swirl',gold,{n:20}),fly('pop',pinks,{n:8})],'nest:open',{open:9,turn:2.2}),
- zmusic:spell('Mở hộp nhạc',[fly('rise',pinks,{shape:'note',n:6}),fly('swirl',gold,{n:6})],'nest:box',{open:0,turn:3.4,every:6.2}),
+ zmusic:spell('Mở hộp nhạc',[fly('rise',pinks,{shape:'note',n:6}),fly('swirl',gold,{n:6})],'nest:box',{open:0,turn:3.4,every:7.6}),
  zrose:spell('Mở lồng kính',[fly('fall',pinks,{shape:'petal',n:18}),fly('swirl',pinks,{n:10})],'nest:open',{open:10}),
  zbonsai:spell('Rung cây châu báu',[fly('pop',rainbow,{n:20}),fly('fall',pinks,{shape:'petal',n:8})],'nest:harp',{arms:'shake'}),
  zswans:spell('Ngắm đôi thiên nga',[fly('rise',pinks,{shape:'heart',n:10})],'nest:harp'),
  zglobe:spell('Xoay quả cầu',[fly('swirl',lilac,{n:24}),fly('pop',ice,{n:10})],'nest:harp'),
  zegg:spell('Mở trứng ngọc',[fly('pop',gold,{shape:'coin',n:12}),fly('swirl',ice,{n:16})],'nest:open',{open:0,turn:1.6}),
- zmerry:spell('Quay vòng ngựa',[fly('rise',rainbow,{shape:'note',n:6})],'nest:box',{open:20,turn:3.2,every:6.2}),
+ zmerry:spell('Quay vòng ngựa',[fly('rise',rainbow,{shape:'note',n:6})],'nest:box',{open:20,turn:3.2,every:7.6}),
  zbeads:spell('Khua rèm hạt',[fly('fall',ice,{shape:'drop',n:16})],'nest:harp',{arms:'wave'}),
  zbear:spell('Ôm gấu hoa hồng',[fly('rise',pinks,{shape:'heart',n:12}),fly('fall',pinks,{shape:'petal',n:10})],'fx:pop',{arms:'hug'}),
  zmirror:spell('Soi gương',[fly('pop',ice,{n:16}),fly('rise',lilac,{shape:'wing',n:5})],'nest:harp'),

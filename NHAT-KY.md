@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 27/12/2026 · Tương tác đồ vật trong Tổ Ấm, tắt đèn cả nhà, mỗi món một dáng (PR 95)
+## 27/12/2026 · Tương tác đồ vật trong Tổ Ấm, tắt đèn cả nhà, mỗi món một dáng (PR 96)
 
 - Lại gần món nào thì nút bên cạnh ghi món đó dùng để làm gì: ngồi, nằm, bật tắt đèn, mở nhạc, lên tầng, lái, chơi. Trước đó ghế, giường, đèn, cầu thang không có nút. Đang ngồi hay nằm có nút **Đứng dậy**, gạt cần đi thì tự thôi việc đang làm.
 - Thêm hơn 70 việc với đồ trong nhà và ngoài sân, có cử chỉ, tiếng và đồ cầm tay: đọc sách, nấu, uống trà, gõ máy, tưới cây, chải đầu, đánh đàn. Sửa chỗ đứng và hướng của máy chạy bộ, kính thiên văn, trống, nhà kính, cây xăng. Nâng bảy ghế để nhân vật không chìm vào đệm.
@@ -12,6 +12,14 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Năm đơn Khách quý từng đòi sơn màu đổi sang yêu cầu làm được: bày nhiều phong cách, đặt ghế cạnh lửa. Số thứ tự đơn và quà giữ nguyên.
 - Sửa danh sách Khách quý bị các hạng chồng lên nhau, do trùng tên lớp CSS với nhãn Kho báu.
 - Đã kiểm tra bằng máy xếp thử đạt 3 sao mọi đơn, bộ kiểm tra giao diện Tổ Ấm ở các cỡ màn dọc và ngang, lint, build. Chưa thử trên điện thoại thật và hai máy thật cùng dùng một món.
+## 27/12/2026 · Âm thanh bớt lặp, thêm ngẫu nhiên (PR 95)
+
+- Tiếng nền không còn là một vòng cố định. Lớp nền đều cắt khúc ngẫu nhiên, còn chim, cu gáy, dế, ếch, cú, gió, lá, giọt mưa, hải âu, bong bóng là từng tiếng lẻ, chọn ngẫu nhiên bản thu, lúc kêu, xa gần và trái phải.
+- Tổ Ấm: giông có gió giật và sấm xa, bão tuyết có tiếng gió thay cho tiếng mưa, mùa đông ít chim. Trời đổi thì tiếng nền chuyển dần. Sấm có 5 bản. Hộp nhạc có 7 bài thay vì một câu, đàn và quả cầu mỗi lần một nét.
+- Nhạc sảnh có 8 đoạn thay vì 4, thứ tự bốc thăm, thỉnh thoảng nghỉ 10 đến 26 giây. Nhạc mê cung và bắn súng đổi câu sau mỗi ô nhịp.
+- Tiếng bấm, quà, nhạc cụ, giọng Pet: không phát lại bản vừa rồi, mỗi lần cao thấp và to nhỏ lệch một chút. Thêm bản thu cho 27 tiếng hay nghe.
+- Thêm sẵn tiếng `nest:dragon` và `nest:whale` cho rồng và cá voi trên trời Tổ Ấm.
+- Đã kiểm tra bằng 22 bài kiểm thử âm thanh, đo 386 tiếng trong Chromium và đo độ to, phổ âm của từng nơi. Chưa ai nghe bằng tai, chưa thử loa điện thoại thật.
 
 ## 27/12/2026 · Chat Tổ Ấm tách khỏi chat sảnh, lên tầng 2 dễ hơn (PR 94)
 

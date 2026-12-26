@@ -14,9 +14,10 @@ try{
   const files={},load=pack=>files[pack]??=fetch('art/sound/'+pack+'.bin').then(r=>r.arrayBuffer());
   async function render(name,value,level,settings={},repeat=1){
    const bank=soundBank(load),ctx=new OfflineAudioContext(1,44100*5,44100),{tone}=soundscape({sound:true,...settings},()=>ctx,bank);
-   const {parts}=cue(name,value,level);
-   for(const [clip] of parts)await bank.clip(ctx,clip);
-   for(const [clip] of parts)for(let n=1;n<5;n++)await Promise.resolve(bank.clip(ctx,clip+'~'+n)).catch(()=>{});
+   // Some answers are dealt by chance: have every clip ready that may come up.
+   const clips=new Set(Array.from({length:24},()=>cue(name,value,level).parts.map(([clip])=>clip)).flat());
+   for(const clip of clips)await bank.clip(ctx,clip);
+   for(const clip of clips)for(let n=1;n<5;n++)await Promise.resolve(bank.clip(ctx,clip+'~'+n)).catch(()=>{});
    for(let i=0;i<repeat;i++)tone(name,value,level);
    const pcm=(await ctx.startRendering()).getChannelData(0);let peak=0,first=-1,last=0,sum=0;
    for(let i=0;i<pcm.length;i++){const v=Math.abs(pcm[i]);if(v>peak)peak=v;if(v>.002){if(first<0)first=i;last=i}sum+=v*v}
@@ -67,7 +68,7 @@ try{
  // The lobby has its song and nothing else, and it stops with the sound switch.
  const singing=()=>game.waitForFunction(()=>window.heard.some(h=>h.seconds>20&&!h.loop&&!h.end),undefined,{timeout:8000});
  await singing();
- assert.ok(asked.includes('ui')&&asked.includes('song-1'));
+ assert.ok(asked.includes('ui')&&asked.some(name=>/^song-[1-8]$/.test(name)));
  assert.ok(!asked.some(name=>name.startsWith('air-')),'no waves or weather in the lobby');
  assert.ok(!asked.includes('guard')&&!asked.includes('games'),'other places are not downloaded yet');
  await game.locator('#modal [data-act=sound]').click();await game.waitForTimeout(1500);
@@ -79,9 +80,11 @@ try{
  await game.locator('[data-act=settings]').first().click();await game.locator('#modal [data-act=sound]').click();
  await game.locator('#modal [data-act=close],#modal .close').first().click();await singing();
  await game.locator('#nest').click();await game.waitForSelector('.nest');
- await game.evaluate(()=>{document.querySelector('.nest').dataset.sky='bao'});
- await game.waitForFunction(()=>window.heard.some(h=>h.loop&&Math.abs(h.seconds-19)<1.6&&!h.end),undefined,{timeout:15000});
+ await game.evaluate(()=>{document.querySelector('.nest').dataset.sky='giong'});
+ // The air of the day still fades while the storm comes up.
+ for(let i=0;i<60&&!asked.includes('air-storm');i++)await game.waitForTimeout(250);
  assert.ok(asked.includes('air-storm'));
+ await game.waitForFunction(()=>window.heard.filter(h=>h.loop&&!h.end).length>2,undefined,{timeout:8000});
  // The song waits outside.
  await game.waitForFunction(()=>window.heard.every(h=>h.seconds<20||h.loop||h.end),undefined,{timeout:2000});
  for(let i=0;i<8&&await game.locator('.nest').count();i++){await game.evaluate(()=>window.anh3Back());await game.waitForTimeout(150)}

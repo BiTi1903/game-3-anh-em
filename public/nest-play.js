@@ -368,7 +368,7 @@ export function playground(host){
    const c=Math.sin(u*10);place(it,0,.2,.1,pi);limbs(hero.actor,{hip:[.75*c,-.75*c],knee:[Math.max(0,c)*1,Math.max(0,-c)*1],arm:[-.6*c-.3,.6*c-.3],elbow:-1.1,spine:.1,bob:.03*Math.abs(c)})
   }else{
    // Stand in front of it, or beside it when something is in the way.
-   const p=arms[a.arms](t);beat(Math.floor(u/(a.every||2.6)),a.arms);
+   const p=arms[a.arms](t);if(u>=(now.due||0)){now.due=u+(a.every||2.6)*(1+Math.random());host.say(a.arms)}
    if(a.at){const [x,y,z]=a.at;place(it,x,y-(a.sits?.26*d.fit/s:0),z,a.face||0);limbs(hero.actor,a.sits?{...p,hip:both(-1.3),knee:both(1.2),wide:.3}:p);return}if(d.stand===undefined)d.stand=Math.atan2(it.x-hero.x,it.z-hero.z);
    hero.yaw=d.stand;hero.actor.a.position.set(hero.x,host.ground(hero.f,hero.x,hero.z)-(p.low||0)*d.fit,hero.z);hero.actor.a.rotation.set(0,hero.yaw,0);limbs(hero.actor,p)
   }

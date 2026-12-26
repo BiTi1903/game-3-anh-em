@@ -1,7 +1,17 @@
+import {deck} from './sound-chance.js';
 // An original minor-key ostinato. Schedule just ahead of playback so the tempo
 // follows the player's distance from the gate without depending on frame rate.
+// Every bar deals its figure, every fourth bar the way the bass walks, so that
+// a long maze does not turn on the same four bars.
+const figures=[
+ [0,12,7,12,3,12,7,13,0,12,7,15,5,12,7,13],[0,7,12,7,15,12,7,3,0,7,12,15,17,15,12,7],[12,null,7,3,0,null,7,12,10,null,7,3,5,7,8,7],
+ [0,3,7,12,15,12,7,3,0,5,8,12,17,12,8,5],[0,12,null,12,7,12,null,10,0,12,null,8,7,5,3,2],[19,15,12,7,15,12,7,3,12,7,3,0,7,8,7,5],
+ [0,null,null,7,12,null,10,null,8,null,null,7,5,null,3,2]
+];
+const walks=[[73.416,65.406,58.27,55],[73.416,58.27,65.406,55],[73.416,87.307,65.406,58.27],[73.416,73.416,49,55],[58.27,65.406,73.416,73.416]];
 export function nightScore(audio,battle=false){
- let bus,ctx,step=0,next=0,playing=false;
+ const figure=deck(figures),walk=deck(walks);
+ let bus,ctx,step=0,next=0,playing=false,tune=figure(),roots=walk(),sparse=false,bell=2;
  function note(at,hz,volume,length,type='sine',end=hz){
   const osc=ctx.createOscillator(),env=ctx.createGain();
   osc.type=type;osc.frequency.setValueAtTime(hz,at);
@@ -22,17 +32,19 @@ export function nightScore(audio,battle=false){
   const tension=Math.max(0,1-distance/7),beat=30/(97+level*7+37*tension);
   next=Math.max(next,ctx.currentTime+.005);
   while(next<ctx.currentTime+.24){
-   const n=step%16,root=[73.416,65.406,58.27,55][Math.floor(step/16)%4];
-   if(!(n%4)){
+   const n=step%16,bar=Math.floor(step/16)%4;
+   if(!n&&step){tune=figure();if(!bar)roots=walk();sparse=!sparse&&Math.random()<.2;bell=[0,2,6,8,14][Math.floor(Math.random()*5)]}
+   const root=roots[bar];
+   if(!(n%4)&&!(sparse&&n%8)){
     note(next,root,.19,beat*4.25,'triangle');
     note(next,114,.34,.16,'sine',42);
     note(next+beat*.73,85,.15,.15,'sine',39)
    }
    if(battle&&n%4===2)note(next,185,.12,.11,'triangle',66);
    if(battle&&n%2)note(next,3220,.018,.035,'square',1220);
-   const pitch=[0,12,7,12,3,12,7,13,0,12,7,15,5,12,7,13][n];
-   note(next,root*2*Math.pow(2,pitch/12),.075+.045*tension,beat*1.4,'triangle');
-   if(n===2||n===11)note(next,root*(n===2?8:6),.065,beat*6);
+   const pitch=tune[n];
+   if(pitch!==null)note(next,root*2*Math.pow(2,pitch/12),(.075+.045*tension)*(.8+Math.random()*.3),beat*1.4,'triangle');
+   if(n===bell||n===11&&!sparse)note(next,root*(n===bell?8:6),.065,beat*6);
    if(tension>.3)note(next+beat/2,root*4,.06,beat*.7,'triangle');
    next+=beat;step++
   }

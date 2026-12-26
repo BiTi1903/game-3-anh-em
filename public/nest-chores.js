@@ -3,7 +3,7 @@
 // their hand and nest-magic.js lets water, notes or hearts fly.
 //
 // say: what the button beside the piece says · arms: the gesture · sound: heard
-// once a round · every: seconds of one round · prop: what the hand holds · show:
+// once a round · every: least seconds of one round, twice that at most · prop: what the hand holds · show:
 // what flies up · end: the way out · at: a place inside the piece, else the player
 // stands in front of it.
 const blue=[0x7fd0ff,0xdff4ff],rose=[0xff5f97,0xffa9cf,0xffe0ee],sun=[0xffd34d,0xffa726,0xfff3b0],bright=[0xff5f7d,0xffa22f,0xffd34d,0x3fcf7a,0x35b6f0,0xa35cf0];
@@ -17,7 +17,7 @@ const keys=(sound,o={})=>chore('Đánh đàn','keys',sound,{show:notes,end:'Thô
 export const chores={
  bookcase:read(),booklow:read(),books:read(),shelfcube:tidy(),cabinet:chore('Ngắm đồ trưng bày','admire','',{show:glint}),night:tidy('Lấy đồ'),dresser:tidy('Gấp quần áo'),shoebox:tidy('Chọn giày'),tuche:tidy(),
  coatrack:chore('Treo áo','up','fx:cloth',{every:3.4}),wardrobe:chore('Chọn quần áo','up','fx:cloth',{end:'Đóng tủ',every:3.4}),wardrobe3:chore('Chọn quần áo','up','fx:cloth',{end:'Đóng tủ',every:3.4}),
- clockbig:chore('Xem giờ','admire','fx:tick'),pclock:chore('Xem giờ','admire','fx:tick'),crib:chore('Ru em bé','rock','nest:box',{every:7,show:hearts}),
+ clockbig:chore('Xem giờ','admire','fx:tick'),pclock:chore('Xem giờ','admire','fx:tick'),crib:chore('Ru em bé','rock','nest:tune',{every:13,show:hearts}),
  vanity:chore('Trang điểm','groom','fx:hair',{prop:'comb',show:glint,every:4}),vanityroyal:chore('Trang điểm','groom','fx:hair',{prop:'comb',show:glint,every:4}),mirrorfloor:mirror(),mirrorwall:mirror(),mirrorsun:mirror(),
  toybox:chore('Chơi đồ chơi','dig','fx:pop',{show:paper,every:4}),blocks:chore('Xếp hình','type','fx:place'),
  countersink:chore('Rửa bát','scrub','water',{show:drops}),counter:chore('Thái rau','chop','fx:cut',{prop:'knife'}),island:chore('Thái rau','chop','fx:cut',{prop:'knife'}),
@@ -32,6 +32,6 @@ export const chores={
  bear:stroke('Ôm gấu bông',{arms:'hug'}),bunny:stroke('Ôm thỏ bông',{arms:'hug'}),ibear:stroke('Ôm gấu trắng',{arms:'hug'}),tuni:stroke('Vuốt ve kỳ lân'),grabbit:stroke('Vuốt ve thỏ ngọc'),duck:chore('Bóp vịt','shake','fx:pop'),srobot:chore('Chào robot','wave','fx:ready',{every:4}),
  petbed:chore('Dọn ổ cho Pet','dig','fx:cloth',{show:hearts,every:3.4}),petbowl:chore('Đổ thức ăn','pour','fx:sprinkle',{prop:'cup',show:hearts}),cattree:chore('Chơi với Pet','wave','fx:pop',{show:hearts,every:3.4}),birdcage:chore('Cho chim ăn','toss','fx:sprinkle',{show:notes}),
  gifts:chore('Mở quà','pull','fx:unlock',{show:paper,every:4}),bchest:chore('Mở rương','pull','nest:open',{show:glint,every:4}),kgum:chore('Lấy kẹo','pull','fx:pop',{show:[fly('pop',bright,'coin',8)],every:3.4}),stonechess:chore('Đánh cờ','reach','fx:stone',{every:3,at:[0,.42,.6],face:Math.PI,sits:1,end:'Đứng dậy'}),
- piano:keys('t.piano'),grand:keys('t.grand'),ipiano:keys('nest:box',{every:7}),hharp:keys('nest:harp',{say:'Gảy đàn hạc',arms:'strum',every:3.4}),guitar:keys('t.guitar',{say:'Gảy đàn',arms:'strum'}),rdrum:keys('o.tom',{say:'Đánh trống',arms:'drum',every:1.3,end:'Thôi đánh'}),
+ piano:keys('t.piano',{every:4}),grand:keys('t.grand',{every:4}),ipiano:keys('nest:tune',{every:13}),hharp:keys('nest:harp',{say:'Gảy đàn hạc',arms:'strum',every:3.4}),guitar:keys('t.guitar',{say:'Gảy đàn',arms:'strum'}),rdrum:keys('o.tom',{say:'Đánh trống',arms:'drum',every:1.3,end:'Thôi đánh'}),
  hbath:{do:'soak',say:'Ngâm bồn',at:[-.3,.2,0],face:Math.PI/2}
 };

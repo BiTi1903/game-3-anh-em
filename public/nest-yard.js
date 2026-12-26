@@ -15,7 +15,7 @@ export function nestYard(app){
  const sounds={score:'reward',bounce:'o.boing',slide:'o.slide',swim:'fx:splash',bump:'fx:bump',cook:'fx:sizzle',pour:'water',drum:'o.tom',toss:'fx:bubble',pull:'cue',dig:'fx:dig',well:'water',arcade:'t.arcade',hoop:'o.basket',goalpost:'fx:bump'};
  const played=(what,it=ui.scene.playing?.it)=>{if(what==='landed'){ui.outing.off();toast('Bạn đã xuống xe.');return}
   if(what==='gone'){toast('Xe đã đi xa. Hãy đến gần xe nhé!');return}
-  if(what==='taken'){toast('Đã có bạn chơi. Chờ một lượt nhé!');return}const sound=what==='cast'?spells[it.id].sound:what==='bump'?sounds.bump:acts[it?.id]?.sound??plays[it?.id]?.sound??(sounds[it?.id]||sounds[what]);if(sound&&!ui.sheetName)tone(sound)};
+  if(what==='taken'){toast('Đã có bạn chơi. Chờ một lượt nhé!');return}const sound=what==='cast'?(spells[it.id].sound==='nest:box'?'nest:tune':spells[it.id].sound):what==='bump'?sounds.bump:acts[it?.id]?.sound??plays[it?.id]?.sound??(sounds[it?.id]||sounds[what]);if(sound&&!ui.sheetName)tone(sound)};
  // One touch of a special piece: the player goes there, reaches out, and it answers.
  const castOn=it=>{ui.outing.cut();ui.scene.cast(it,open=>tone(open===false?'pan:lid':spells[it.id].sound))};
  // The sky has changed by itself, or thunder follows its light.
@@ -35,8 +35,8 @@ export function nestYard(app){
   if(q.grown)seasons();
   toast(q.grown?name+' lớn thêm: '+steps[q.stage]+'! '+pay+'.':q.done?'Nhặt đủ '+thing+' hôm nay! '+pay+'.':'Nhặt được '+thing+' '+q.n+'/'+finds.most+'. '+pay+'.')
  }
- // Rain, wind and crickets come from sound-scene.js, which reads this mark.
- const skyline=()=>{const {sky,t}=ui.scene.sky;box.dataset.sky={mua:'mua',giong:'mua',bao:'bao',tuyet:'tuyet'}[sky]||partOf(t)};
+ // Birds, rain, wind and crickets come from sound-scene.js, which reads these marks.
+ const skyline=()=>{const {sky,t,season}=ui.scene.sky;box.dataset.season=season;box.dataset.sky={mua:'mua',giong:'giong',bao:'bao',tuyet:'tuyet'}[sky]||partOf(t)};
  // A vehicle stays where its owner parks it, as long as that is on their land.
  function parked({kind,it,was,moved,foreign}){
   if(foreign){visitor();toast('Xe đã về chỗ đậu ở nhà xuất phát.');return}

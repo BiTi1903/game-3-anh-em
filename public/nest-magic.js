@@ -132,7 +132,7 @@ export function magic(host){
     if(b!==o.b){b.userData.trip=o.b.userData.trip;o.b=b}
     const g=b.userData.trip;if((o.left-=dt)<0)o.to=0;
     g.open=clamp(g.open+(o.to?dt/1.15:-dt/.9),0,1);g.rev+=dt*o.turn*g.open;stir(b,t);
-    if(o.every&&o.to&&(o.next-=dt)<0){o.next=o.every;flash(o.it,o.show);host.say?.(o.it)}
+    if(o.every&&o.to&&(o.next-=dt)<0){o.next=o.every*(1+Math.random());flash(o.it,o.show);host.say?.(o.it)}
     if(!o.to&&g.open===0){open.delete(n);host.changed()}
    }
    for(const one of [...shows]){one.age+=dt;if(one.age>one.life)end(one);else paint(one)}
