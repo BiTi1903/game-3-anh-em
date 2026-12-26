@@ -195,7 +195,7 @@ export function beasts({group,low,cpu,camera,goal,lot,roof,say}){
      c.mesh.visible=true;if(!cpu){const m=c.mesh.material.uniforms;m.uTime.value=t%3600+i*40;m.uAlpha.value=ease(P.u,0,.08)*(1-ease(P.u,.92,1))}
     })
    }else{
-    const c=q.list[0],roar=P.roar===undefined?0:P.t-P.roar,open=P.roar===undefined?0:ease(roar,0,.22)*(1-ease(roar,1.5,2.1));
+    const c=q.list[0],roar=P.roar===undefined?0:P.t-P.roar,open=P.roar===undefined?0:ease(roar,0,.22)*(1-ease(roar,2,2.8));
     const line=(d,out)=>{const x=head-d,f=ease(d,0,5*k)*.75+.25;out.copy(P.a).addScaledVector(P.dir,x).addScaledVector(P.side,Math.sin(x/(4.6*k)+1-P.t*.5)*1.7*k*f*wave);out.y+=Math.sin(x/(3.5*k)-P.t*.9)*2.1*k*f*wave+Math.sin(P.u*Math.PI)*1.6*k;return out};
     c.pose(line,k,{open:.09+.62*open,roll:P.near*.34+Math.sin(P.t*.8)*.22*wave});c.mesh.visible=true;P.open=open;
     if(!P.said&&P.u>.36){P.said=1;P.roar=P.t;say?.('dragon')}
