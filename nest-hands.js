@@ -1,5 +1,5 @@
-import {items} from './nest-data.js?v=4442ab9e092c';
-import {sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey} from './nest-rules.js?v=4442ab9e092c';
+import {items} from './nest-data.js?v=aa91a47e1e9f';
+import {sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey} from './nest-rules.js?v=aa91a47e1e9f';
 // The hands of the builder: where a piece settles when it is let go, and what a
 // drag over the ground builds or takes away. No drawing here.
 export const step=.25;

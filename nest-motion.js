@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=4442ab9e092c';
+import * as T from './three.module.min.js?v=aa91a47e1e9f';
 // Pieces that move and shine. A model lists its moving parts and its lights;
 // here they become meshes that turn, float or swing around their own point.
 const turn=new T.Matrix4(),shift=new T.Matrix4(),axes={x:new T.Vector3(1,0,0),y:new T.Vector3(0,1,0),z:new T.Vector3(0,0,1)},spot=new T.Vector3();

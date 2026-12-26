@@ -1,21 +1,21 @@
-import * as T from './three.module.min.js?v=4442ab9e092c';
-import {gameSurface,highRefreshCap,lowPower} from './render.js?v=4442ab9e092c';
-import {frameBudget} from './frame-budget.js?v=4442ab9e092c';
-import {animatePet,petAction,petBounds} from './pets.js?v=4442ab9e092c';
-import {studio} from './models.js?v=4442ab9e092c';
-import {gait} from './locomotion.js?v=4442ab9e092c';
-import {items,openings,roofs} from './nest-data.js?v=4442ab9e092c';
-import {model,forget} from './nest-models.js?v=4442ab9e092c';
-import {paints,lamps,outside} from './nest-paint.js?v=4442ab9e092c';
-import {bodyOf,stir,eachMesh} from './nest-motion.js?v=4442ab9e092c';
-import {heavens,roofPicture,leafy} from './nest-sky.js?v=4442ab9e092c';
-import {loadClay} from './nest-sculpt.js?v=4442ab9e092c';
-import {forgetSkins,texture} from './nest-skins.js?v=4442ab9e092c';
-import {buildWalls,buildFloor,buildRoof,buildIsland,lampPicture,freeGroup,forgetRoofs} from './nest-build.js?v=4442ab9e092c';
-import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor} from './nest-rules.js?v=4442ab9e092c';
-import {walkways} from './nest-walk.js?v=4442ab9e092c';
-import {playground} from './nest-play.js?v=4442ab9e092c';
-import {street} from './nest-street.js?v=4442ab9e092c';
+import * as T from './three.module.min.js?v=aa91a47e1e9f';
+import {gameSurface,highRefreshCap,lowPower} from './render.js?v=aa91a47e1e9f';
+import {frameBudget} from './frame-budget.js?v=aa91a47e1e9f';
+import {animatePet,petAction,petBounds} from './pets.js?v=aa91a47e1e9f';
+import {studio} from './models.js?v=aa91a47e1e9f';
+import {gait} from './locomotion.js?v=aa91a47e1e9f';
+import {items,openings,roofs} from './nest-data.js?v=aa91a47e1e9f';
+import {model,forget} from './nest-models.js?v=aa91a47e1e9f';
+import {paints,lamps,outside,bright,person} from './nest-paint.js?v=aa91a47e1e9f';
+import {bodyOf,stir,eachMesh} from './nest-motion.js?v=aa91a47e1e9f';
+import {heavens,roofPicture,leafy} from './nest-sky.js?v=aa91a47e1e9f';
+import {loadClay} from './nest-sculpt.js?v=aa91a47e1e9f';
+import {forgetSkins,texture} from './nest-skins.js?v=aa91a47e1e9f';
+import {buildWalls,buildFloor,buildRoof,buildIsland,lampPicture,tallRule,freeGroup,forgetRoofs} from './nest-build.js?v=aa91a47e1e9f';
+import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor} from './nest-rules.js?v=aa91a47e1e9f';
+import {walkways} from './nest-walk.js?v=aa91a47e1e9f';
+import {playground} from './nest-play.js?v=aa91a47e1e9f';
+import {street,mapBox,joined} from './nest-street.js?v=aa91a47e1e9f';
 // Draws a home and answers where a finger points. It never changes the plan:
 // nest.js does, and then says which parts to draw again with refresh().
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.72;
@@ -33,9 +33,9 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
 
  // ---- Camera ---------------------------------------------------------------
  const eye={x:0,y:0,z:0,yaw:.62,pitch:.82,dist:19},goal={...eye};
- // How the camera goes along on a walk: 'free' keeps its direction, 'back' stays
- // behind the player, 'top' looks down. `rise` lifts it over a house in the way.
- let cam='free',swayed=0,rise=0,keyed=0;const lead={x:0,z:0};
+ // How the camera goes along on a walk: 'free' keeps its direction, 'back' turns
+ // to wherever the player goes. `rise` lifts it over a house in the way.
+ const tone=new T.Color();let cam='free',swayed=0,rise=0,keyed=0,went=0;const lead={x:0,z:0};
  function place(k){
   // Arrive for good, or the picture kept for a still view would never match.
   if(!moving())k=1;
@@ -79,14 +79,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  const flat={floors:[]},eyed=()=>live&&hero&&hero.f===view.f?hero:goal;
  function facing(){const c=Math.cos(goal.yaw),s=Math.sin(goal.yaw);return [Math.abs(s)<.3?0:Math.sign(s),Math.abs(c)<.3?0:Math.sign(c)]}
  function tallFor(f){
-  if(view.out||view.walls==='full'||f<view.f)return ()=>true;
-  if(view.walls==='low')return ()=>false;
-  const [sx,sz]=facing(),area=rooms[f],spot=eyed(),here=area?.at(spot.x,spot.z);
-  return w=>{
-   const s=w.d?sx:sz;if(!s)return true;
-   const b=area.where.get(cell(w.x,w.z)),a=area.where.get(w.d?cell(w.x-1,w.z):cell(w.x,w.z-1)),near=s>0?b:a,far=s>0?a:b;
-   return !far?.inside||here?.inside&&near===here&&far!==here
-  }
+  if(view.out||f<view.f)return ()=>true;
+  const spot=eyed();return tallRule(rooms[f],view.walls,facing(),rooms[f]?.at(spot.x,spot.z))
  }
  const cutKey=()=>{const {x,z}=eyed(),here=rooms[view.f]?.at(x,z);return view.out+view.walls+view.f+(view.walls==='cut'&&!view.out?facing().join()+(here?.inside?here.id:'-'):'')};
  function wallOf(it){
@@ -114,16 +108,25 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    if(parts.roofs[f])parts.roofs[f].visible=view.out
   }
   syncItems();
-  if(all||['walls','floors','items','lamps'].some(k=>stale.has(k))){walk=null;light(lot)}
+  if(all||['walls','floors','items','lamps'].some(k=>stale.has(k))){walk=null;light(lot)}else if(stale.has('beside'))spread();
+  lane.view({out:view.out,walls:view.walls,f:view.f,face:facing()});
   shape=cutKey();stale.clear();shade=true;fixed=false;
   const r=Math.hypot(lot.w,lot.d)/2+2.2,cam=sun.shadow.camera;cam.left=cam.bottom=-r;cam.right=cam.top=r;cam.near=.5;cam.far=r*2+34;cam.updateProjectionMatrix();air.sunPlace()
  }
  function light(lot){
   if(cpu)return;
-  const box={x:-lot.w/2-1,z:-lot.d/2-1,w:lot.w+2,d:lot.d+2};
+  const box=mapBox(lot);
   lampMap?.dispose();lampMap=lampPicture(home,lot.floors,box,out.now?.kind==='ride'?out.now.it.n:glow?0:heldId);
-  roofMap?.dispose();roofMap=outside.map.value=roofPicture(home,lot.floors,box,rooms);
-  lamps.map.value=lampMap;lamps.box.value.set(box.x,box.z,1/box.w,1/box.d);lamps.rows.value=lot.floors;lamps.storey.value=storey
+  roofMap?.dispose();roofMap=roofPicture(home,lot.floors,box,rooms);
+  mine={box,rows:lot.floors,lamp:lampMap,roof:roofMap};spread()
+ }
+ // The maps of this home, with those of the homes beside it while they are in sight.
+ let mine=null,shared=[];
+ function spread(){
+  if(!mine)return;for(const map of shared)map.dispose();
+  const all=[mine,...lane.maps()],lamp=joined(all.map(({box,rows,lamp})=>({box,rows,map:lamp}))),roof=joined(all.map(({box,rows,roof})=>({box,rows,map:roof}))),{box}=lamp;
+  shared=all.length>1?[lamp.map,roof.map]:[];
+  lamps.map.value=lamp.map;outside.map.value=roof.map;lamps.box.value.set(box.x,box.z,1/box.w,1/box.d);lamps.rows.value=lamp.rows;lamps.storey.value=storey
  }
  // The renderer without a GPU keeps what stands still, with its depth, and draws
  // only what moves on top: the piece in hand, people, pets and doors. Anything
@@ -267,14 +270,14 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   leave();const kitS=hold(),actor=kitS.chef(world,who.hero,who.look,'',true,false,null,'kitchen'),stride=gait();
   actor.a.scale.multiplyScalar(size);actor.a.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.castShadow=true});
   fixed=false;hero={actor,stride,f:0,x:0,z:lotOf(level).d/2+.6,y:0,yaw:Math.PI,path:[],then:null,rest:null,guest};actor.a.position.set(hero.x,0,hero.z);
-  bring(pets);shade=true;dirty=3
+  person(actor.a);bring(pets);shade=true;dirty=3
  }
  // Pets that go along, or none.
  function bring(pets){
   const kitS=hold();
   for(const [i,p] of pets.slice(0,3).entries()){
    const rig=kitS.petModel(world,p.id,p.grade||0),b=petBounds(rig),tall=b.max.y-b.min.y||1,s=.62/Math.max(.4,tall);
-   rig.scale.multiplyScalar(s);const foot=b.min.y*s;herd.push({rig,id:p.id,foot,f:0,x:hero.x+.8*(i-1),z:hero.z-.4,yaw:Math.PI,path:[],wait:i*1.4+.6,hop:0})
+   person(rig);rig.scale.multiplyScalar(s);const foot=b.min.y*s;herd.push({rig,id:p.id,foot,f:0,x:hero.x+.8*(i-1),z:hero.z-.4,yaw:Math.PI,path:[],wait:i*1.4+.6,hop:0})
   }
  }
  function dismiss(){for(const p of herd){S.kit.clear(p.rig);p.rig.removeFromParent()}herd.length=0}
@@ -321,7 +324,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  }
  const shown=f=>view.out||f<=view.f;
  // ---- Next door --------------------------------------------------------------------
- const lane=street({world,extras,low,cpu,paint,level:()=>level,changed(list){air.beside(list.map(n=>({x:n.x,z:n.dz,r:lotOf(n.level).w*.7+7})));fixed=false;dirty=Math.max(dirty,3)}});
+ const redraw=()=>{fixed=false;dirty=Math.max(dirty,3)};
+ const lane=street({world,extras,low,cpu,paint,level:()=>level,changed(list){air.beside(list.map(n=>({x:n.x,z:n.dz,r:lotOf(n.level).w*.7+7})));if(!cpu)stale.add('beside');redraw()},redraw});
  const footing=(f,x,z)=>(f?null:lane.ground(x,z))??groundAt(home,f,x,z);
  // Walk to a bridge and over it. `then` runs on the far side, where the next
  // home is loaded with walkOn(); the pets trot behind.
@@ -407,18 +411,32 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   }
   return veiled
  }
+ // How bright the player and the pets are: never lost in a dark night or a storm,
+ // and warm next to a lamp, like the furniture around them.
+ function brighten(){
+  const n=air.now;if(cpu||!n)return;
+  const c=bright.value,over=tone.setHex(n.over),dim=n.fill*(low?1.7:1)*(over.r+over.g+over.b)/3*.32+n.power*.17,want=Math.max(.16,.4-dim),max=Math.max(over.r,over.g,over.b)||1;
+  // The light of the sky, but closer to white so that skin stays skin.
+  c.setRGB(want*(.65+.35*over.r/max),want*(.65+.35*over.g/max),want*(.65+.35*over.b/max));
+  const map=mine&&lamps.map.value.image;if(!map)return;
+  const b=lamps.box.value,rows=lamps.rows.value,W=map.width,D=map.height/rows,i=Math.floor((hero.x-b.x)*b.z*W),j=Math.floor((hero.z-b.y)*b.w*D);if(i<0||j<0||i>=W||j>=D)return;
+  const at=((Math.min(hero.f,rows-1)*D+j)*W+i)*4,k=lamps.power.value*.5,lit=q=>Math.min(.34,(map.data[at+q]/255)**2*k);
+  c.r+=lit(0);c.g+=lit(1);c.b+=lit(2)
+ }
  function accompany(dt,now){
   const drive=out.now?.kind==='ride'?out.now:null,fast=drive?drive.v:hero.path.length?2.6:0,k=1-Math.exp(-dt*4);let head=null;
   if(drive){if(fast>.35)head=drive.yaw}
   else if(fast){const q=ahead(hero,2.4);if(Math.hypot(q.x-hero.x,q.z-hero.z)>.7)head=Math.atan2(q.x-hero.x,q.z-hero.z)}
   // More of what lies ahead than of what is left behind.
-  const reach=head===null?0:cam==='top'?.8:Math.min(2.6,.5+fast*.34),ease=1-Math.exp(-dt*1.7);
+  const reach=head===null?0:Math.min(2.6,.5+fast*.34),ease=1-Math.exp(-dt*1.7);
   lead.x+=((head===null?0:Math.sin(head)*reach)-lead.x)*ease;lead.z+=((head===null?0:Math.cos(head)*reach)-lead.z)*ease;
   goal.x+=(hero.x+lead.x-goal.x)*k;goal.z+=(hero.z+lead.z-goal.z)*k;goal.y+=((drive?.r?.fly?hero.y*.8:hero.f*storey)+(cam==='back'?.95:.6)-goal.y)*k;
-  if(cam==='back'&&head!==null&&now-swayed>2400){
+  if(head!==null)went=now;
+  // The turn is finished after the last step, too.
+  if(cam==='back'&&now-went<1400&&now-swayed>900){
    // A stick or an arrow key towards the player turns the hero, not the world.
-   const off=turn(head+Math.PI-goal.yaw),calm=drive?.stick||!drive&&now-keyed<500?Math.max(0,1-Math.abs(off)/2.5):1;
-   goal.yaw+=clamp(off*2.1,-2.3,2.3)*calm*dt
+   const off=turn((head??drive?.yaw??hero.yaw)+Math.PI-goal.yaw),calm=drive?.stick||!drive&&now-keyed<500?Math.max(0,1-Math.abs(off)/2.5):1;
+   goal.yaw+=clamp(off*2.6,-2.8,2.8)*calm*dt
   }
   const up=hidden(now)?Math.max(0,1.02-goal.pitch):0;rise+=(up-rise)*(1-Math.exp(-dt*3))
  }
@@ -437,6 +455,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   if(live&&!calm){people(dt,clock);out.settle(dt);if(out.now?.kind==='ride'&&!cpu&&(!low||++turnover%6===0))shade=true}
   if(show)for(const b of bodies.values())if(b.visible&&b.userData.lively)stir(b,clock);
   if(follow&&hero)accompany(dt,now);
+  if(hero)brighten();
   place(1-Math.exp(-dt*10));lean(1-Math.exp(-dt*14));
   if(!stale.size&&now>cutAt&&cutKey()!==shape){cutAt=now+120;stale.add('cut')}
   // The light of a lamp in hand follows it, a few times a second.
@@ -478,7 +497,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   lit(on){glow=on;stale.add('lamps');dirty=3},moves:it=>!!bodies.get(it.n)?.userData.lively&&items[it.id].tags.every(t=>t!=='ride'),
   set(o){const before=JSON.stringify(view);Object.assign(view,o);if(before!==JSON.stringify(view)){stale.add('view');if(view.out)stale.add('roof')}if(grid.visible)showGrid(true);limit();dirty=3},
   // The sky: {hour,sky,season}, each 'auto' or fixed. `calm` is the light for work.
-  setAir:(look,o)=>air.set(look,o),calm:on=>air.calm(on),rainbow:()=>air.after(),get air(){return air.look},get sky(){return air.at},rooms:f=>rooms[f]??roomsOf(home,f,lotOf(level)),
+  setAir:(look,o)=>air.set(look,o),calm:on=>air.calm(on),get air(){return air.look},get sky(){return air.at},rooms:f=>rooms[f]??roomsOf(home,f,lotOf(level)),
   inset(o){inset={...inset,...o};dirty=Math.max(dirty,2)},
   // The house without the rest of the lot: on a large lot its walls are small.
   frameHome(o={}){
@@ -497,7 +516,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   enter,leave,go,rest,stand,ways,get hero(){return hero},herd,
   byKey(){keyed=performance.now()},
   pets(list){dismiss();if(hero)bring(list);fixed=false;shade=true;dirty=3},
-  get cam(){return cam},set cam(kind){cam=kind;swayed=0;dirty=3},pet(p){petAction(p.rig);p.hop=1},
+  near:yaw=>goal.yaw+turn(yaw-goal.yaw),get cam(){return cam},set cam(kind){cam=kind;swayed=0;dirty=3},pet(p){petAction(p.rig);p.hop=1},
   // Walk to a vehicle, a swing or a pool and use it.
   use(it,then){const g=out.gate(it);return go(it.f,g.x,g.z,()=>{if(out.start(it))then?.()})},
   try:it=>out.start(it,{show:true}),steer:(x,z)=>out.stick(x,z),driveTo:(x,z)=>out.driveTo(x,z),
@@ -517,7 +536,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   stop(){
    alive=false;cancelAnimationFrame(frame);canvas.removeEventListener('webglcontextlost',lost);leave();S.kit?.dispose(scene);
    for(const at of parts.floors)for(const key of ['walls','floor'])if(at[key])freeGroup(at[key]);for(const r of parts.roofs)if(r)freeGroup(r);if(parts.island)freeGroup(parts.island);
-   forget();forgetSkins();forgetRoofs();lampMap?.dispose();roofMap?.dispose();lane.clear();air.end();sun.shadow.map?.dispose();for(const key of ['solid','leaf','glass','off','held','bad'])paint[key].dispose();
+   forget();forgetSkins();forgetRoofs();lampMap?.dispose();roofMap?.dispose();for(const map of shared)map.dispose();lane.clear();air.end();sun.shadow.map?.dispose();for(const key of ['solid','leaf','glass','off','held','bad'])paint[key].dispose();
    renderer.dispose();renderer.forceContextLoss()
   }
  };

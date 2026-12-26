@@ -1,10 +1,10 @@
-import * as T from './three.module.min.js?v=4442ab9e092c';
-import {hours,lamps,outside,surroundings} from './nest-paint.js?v=4442ab9e092c';
-import {glare} from './nest-motion.js?v=4442ab9e092c';
-import {kit} from './nest-kit.js?v=4442ab9e092c';
-import {items} from './nest-data.js?v=4442ab9e092c';
-import {cell,storey} from './nest-rules.js?v=4442ab9e092c';
-import {airNow,partOf} from './nest-weather.js?v=4442ab9e092c';
+import * as T from './three.module.min.js?v=aa91a47e1e9f';
+import {hours,lamps,outside,surroundings} from './nest-paint.js?v=aa91a47e1e9f';
+import {glare} from './nest-motion.js?v=aa91a47e1e9f';
+import {kit} from './nest-kit.js?v=aa91a47e1e9f';
+import {items} from './nest-data.js?v=aa91a47e1e9f';
+import {cell,storey} from './nest-rules.js?v=aa91a47e1e9f';
+import {airNow,partOf} from './nest-weather.js?v=aa91a47e1e9f';
 // Sun, moon, clouds, rain, snow and fog around a home. nest-weather.js says
 // what the sky is like; this file turns it into light and draws what falls.
 const tau=Math.PI*2,mix=(a,b,u)=>a+(b-a)*u,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
@@ -19,7 +19,7 @@ const kinds={
  nang:{},
  may:{grey:.6,top:0x9db1c1,low:0xd3dee6,power:.58,fill:1.12,cloud:.45,lamp:.2,glow:.2},
  mua:{grey:.95,top:0x8ea6b8,low:0xc8d6de,power:.44,fill:1.2,cloud:.75,lamp:.4,glow:.5,rain:.6,wet:1,wind:.12,fog:.1},
- giong:{grey:1,top:0x53656f,low:0x8c9ca6,power:.2,fill:.86,cloud:1,lamp:.75,glow:.8,rain:1,wet:1,wind:.45,fog:.22,storm:1},
+ giong:{grey:1,top:0x53656f,low:0x8c9ca6,power:.26,fill:1.1,cloud:1,lamp:.75,glow:.8,rain:1,wet:1,wind:.45,fog:.22,storm:1},
  suong:{grey:.9,top:0xc0ccd4,low:0xe3e9ec,power:.42,fill:1.12,cloud:.2,lamp:.4,glow:.4,fog:1},
  tuyet:{grey:.7,top:0xb2c5d6,low:0xe4ebf2,power:.62,fill:1.06,cloud:.35,lamp:.35,glow:.4,snow:.42,cover:.86,wind:.1,fog:.08},
  bao:{grey:1,top:0x9cadbd,low:0xd0dbe4,power:.34,fill:1,cloud:.7,lamp:.65,glow:.7,snow:1,cover:1,wind:1,fog:.55}
@@ -179,7 +179,6 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   // `null` as a season means none: rooms of guests have no snow or leaves.
   set(next,o={}){look={hour:'sang',sky:'nang',...next};if('calm' in o)calm=o.calm;aim(performance.now(),!!o.now||!now)},
   calm(on){if(calm!==on){calm=on;aim()}},
-  after(){if(!cpu&&!quiet?.matches)rainbowUntil=performance.now()+30000},
   // The homes next door: a cloud that drifts there sinks below them.
   beside(list){isles=list},
   layClouds(){const r=lot().w*.8+7;clouds.children.forEach((m,i)=>{const a=i*2.4,d=r+((i*37)%11);const y=-7.5+((i*53)%9)*.95+(i%4?0:1);m.userData={a,d,y};m.position.set(Math.sin(a)*d,y,Math.cos(a)*d);m.scale.setScalar(1+((i*29)%7)/5);m.rotation.y=a})},
@@ -223,7 +222,7 @@ const size2=new T.Vector2();
 // ---- Where the sky can reach -------------------------------------------------------
 // Red says that a spot of a floor lies under a roof, green how high the house
 // is there. It shares its place in the world with the map of the lamps.
-const fine=3;
+const fine=4;
 export function roofPicture(home,rows,box,rooms){
  const W=Math.round(box.w*fine),D=Math.round(box.d*fine),data=new Uint8Array(W*D*rows*4);
  for(let j=0;j<D;j++)for(let i=0;i<W;i++){

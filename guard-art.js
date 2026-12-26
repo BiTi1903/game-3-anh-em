@@ -1,9 +1,9 @@
-import {cols,rows,plants,field,forms} from './guard-data.js?v=4442ab9e092c';
-import {icy,fogFrom,hidden,hexed,dropAt,partners} from './guard-rules.js?v=4442ab9e092c';
-import {lands,scenery,cottage,tree,dots,ball,oval,shape,line,star,lawn} from './guard-scene.js?v=4442ab9e092c';
-import {picture} from './picture.js?v=4442ab9e092c';
-import {reactions,juice} from './guard-react.js?v=4442ab9e092c';
-import {produce} from './planters.js?v=4442ab9e092c';
+import {cols,rows,plants,field,forms} from './guard-data.js?v=aa91a47e1e9f';
+import {icy,fogFrom,hidden,hexed,dropAt,partners} from './guard-rules.js?v=aa91a47e1e9f';
+import {lands,scenery,cottage,tree,dots,ball,oval,shape,line,star,lawn} from './guard-scene.js?v=aa91a47e1e9f';
+import {picture} from './picture.js?v=aa91a47e1e9f';
+import {reactions,juice} from './guard-react.js?v=aa91a47e1e9f';
+import {produce} from './planters.js?v=aa91a47e1e9f';
 // Drawing for Vườn Hộ Vệ. Every figure is painted once into its own small
 // canvas and copied afterwards, so a crowded lawn costs little more than an
 // empty one. A foe's unit is half the width of its body, feet at y=1.
@@ -788,32 +788,4 @@ export function worldPicture(world,w,h){
  shape(x,k.a,`M0 ${h*.86}Q${w*.5} ${h*.74} ${w} ${h*.88}V${h}H0Z`);
  for(let i=0;i<8;i++)oval(x,roll()*w,h*(.88+roll()*.1),h*.018,h*.014,k.deco[i%3]);
  return c
-}
-// The winding road of one garden, behind the level buttons. Points run 0 to 1.
-export function roadMap(canvas,world,points){
- const w=canvas.width,h=canvas.height,c=canvas.getContext('2d'),k=lands[world],high=h>w*.8,s=Math.min(w,h)/(high?8.4:8),ground=h*(high?.24:.36),roll=dots(world*911+17);
- scenery(c,w,h,world,ground,{mark:high?.5:.9,size:high?.95:1.15});
- const land=c.createLinearGradient(0,ground,0,h);land.addColorStop(0,k.land);land.addColorStop(.25,k.a);land.addColorStop(1,k.b);c.fillStyle=land;
- c.beginPath();c.moveTo(0,h);c.lineTo(0,ground);for(let i=0;i<=12;i++)c.lineTo(w*i/12,ground+Math.sin(i*1.1+world)*s*.12);c.lineTo(w,h);c.closePath();c.fill();
- for(let i=0;i<9;i++)oval(c,roll()*w,ground+roll()*(h-ground),s*(1.5+roll()*2),s*(.4+roll()*.5),i%2?'#ffffff20':'#0000000d');
- const stops=points.map(([x,y])=>[x*w,y*h]);
- const road=(color,width,shift=0)=>{
-  c.strokeStyle=color;c.lineWidth=width;c.lineCap=c.lineJoin='round';c.beginPath();c.moveTo(stops[0][0],stops[0][1]+shift);
-  for(let i=1;i<stops.length;i++){const [ax,ay]=stops[i-1],[bx,by]=stops[i],mx=(ax+bx)/2,my=(ay+by)/2+shift;c.quadraticCurveTo(ax+(mx-ax)*.4,ay+shift+(my-ay-shift)*.1,mx,my);c.quadraticCurveTo(bx+(mx-bx)*.4,by+shift+(my-by-shift)*.1,bx,by+shift)}
-  c.stroke()
- };
- road(k.edge+'99',s*.92,s*.12);road(k.path[1],s*.92);road(k.path[0],s*.62);
- const clear=(x,y,d)=>{
-  for(let i=1;i<stops.length;i++)for(let t=0;t<=1;t+=.1)if(Math.hypot(stops[i-1][0]+(stops[i][0]-stops[i-1][0])*t-x,stops[i-1][1]+(stops[i][1]-stops[i-1][1])*t-y)<d)return false;
-  return true
- };
- const spots=[[w*(high?.13:.03),ground+s*.7,9]];
- for(let i=0;i<220&&spots.length<34;i++){const x=roll()*w,y=ground+s*.2+roll()*(h-ground);if(clear(x,y-s*.2,s*1.02)&&spots.every(p=>Math.hypot(p[0]-x,p[1]-y)>s*(p[2]===9?1.6:.78)))spots.push([x,y,roll()])}
- for(const [x,y,kind] of spots.sort((a,b)=>a[1]-b[1])){
-  const z=s*(.5+kind*.3);
-  if(kind===9)cottage(c,x+s*.4,y,s*1.15,world);
-  else if(kind<.62)tree(c,x,y,z*1.05,world,kind/.62);
-  else if(kind<.76){ball(c,x,y,z*.42,z*.3,'#f2f4f2','#c1c9c4','#89938e');ball(c,x+z*.35,y+z*.12,z*.24,z*.18,'#f2f4f2','#c1c9c4','#89938e')}
-  else for(let q=0;q<5;q++){const fx=x+(roll()-.5)*z*1.6,fy=y+(roll()-.5)*z*.8,f=k.deco[q%3];for(let p=0;p<5;p++)oval(c,fx+Math.cos(p*1.256)*z*.12,fy+Math.sin(p*1.256)*z*.12,z*.09,z*.09,f);oval(c,fx,fy,z*.07,z*.07,'#ffcf4a')}
- }
 }

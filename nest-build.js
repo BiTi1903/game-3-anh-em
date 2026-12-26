@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=4442ab9e092c';
-import {kit,shade} from './nest-kit.js?v=4442ab9e092c';
-import {roofs,roofColors,openings,grounds,items} from './nest-data.js?v=4442ab9e092c';
-import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt} from './nest-rules.js?v=4442ab9e092c';
-import {skinMaterial,tallPaper,texture} from './nest-skins.js?v=4442ab9e092c';
-import {dress} from './nest-paint.js?v=4442ab9e092c';
+import * as T from './three.module.min.js?v=aa91a47e1e9f';
+import {kit,shade} from './nest-kit.js?v=aa91a47e1e9f';
+import {roofs,roofColors,openings,grounds,items} from './nest-data.js?v=aa91a47e1e9f';
+import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt} from './nest-rules.js?v=aa91a47e1e9f';
+import {skinMaterial,tallPaper,texture} from './nest-skins.js?v=aa91a47e1e9f';
+import {dress} from './nest-paint.js?v=aa91a47e1e9f';
 // Turns a plan into walls, floors, a roof and the island below it.
 const half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
 // Flat pieces that carry a picture: corners go around the way the front is seen.
@@ -119,7 +119,17 @@ function addMeshes(out,all,k,{low,paint,casts}){
 }
 
 // ---- Walls -----------------------------------------------------------------
-// `tall(w)` says which walls stand at full height in the current view.
+// Which walls stand at full height for a camera that looks from the side `face`.
+// Walls between it and a room are cut, and so are those of the room `here`.
+export function tallRule(area,walls,[sx,sz],here=null){
+ if(walls!=='cut')return ()=>walls==='full';
+ return w=>{
+  const s=w.d?sx:sz;if(!s)return true;
+  const b=area.where.get(cell(w.x,w.z)),a=area.where.get(w.d?cell(w.x-1,w.z):cell(w.x,w.z-1)),near=s>0?b:a,far=s>0?a:b;
+  return !far?.inside||here?.inside&&near===here&&far!==here
+ }
+}
+// `tall(w)` says the same for one view.
 export function buildWalls(home,f,rooms,{tall,paint,low}){
  const out=new T.Group(),at=home.floors[f].walls,tiles=home.floors[f].tiles,all=sheets(),k=kit(f+3),doors=[];
  const inside=(x,z)=>!!rooms.where.get(cell(x,z))?.inside,y0=f*storey;

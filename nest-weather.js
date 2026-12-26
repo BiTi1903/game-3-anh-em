@@ -1,7 +1,7 @@
-import {numbers} from './numbers.js?v=4442ab9e092c';
+import {numbers} from './numbers.js?v=aa91a47e1e9f';
 // The sky over every home of Tổ Ấm. Time, weather and season come from the
-// clock alone, so friends who visit each other stand under the same sky. A
-// player may also choose: `look` keeps hour, sky and season, each 'auto' or fixed.
+// clock alone, so friends who visit each other stand under the same sky. `look`
+// is what a scene asks for: hour, sky and season, each 'auto' or fixed.
 export const hourNames={auto:'Tự động',sang:'Ban ngày',chieu:'Hoàng hôn',toi:'Buổi tối'};
 export const skyNames={auto:'Tự động',nang:'Trời nắng',may:'Nhiều mây',mua:'Trời mưa',giong:'Mưa giông',suong:'Sương mù',tuyet:'Tuyết rơi',bao:'Bão tuyết'};
 export const seasonNames={auto:'Tự động',xuan:'Mùa xuân',ha:'Mùa hạ',thu:'Mùa thu',dong:'Mùa đông'};
@@ -16,12 +16,11 @@ export const climate=numbers('nest.weather',{area:'nest',title:'Tổ Ấm · Ng�
  thu:[[34,30,18,4,14,0,0],'Mùa thu',odds],
  dong:[[24,18,0,0,12,30,16],'Mùa đông',odds]
 });
-const minute=60000,known=(names,v)=>Object.hasOwn(names,v)?v:'auto';
-// What a save holds. Homes from before the weather kept one word for all of it.
-export function skyOf(raw){
- const old=raw?.sky===undefined,hour=String(raw?.hour??'');
- return {hour:old&&(hour==='sang'||hour==='mua')?'auto':known(hourNames,hour),sky:old&&hour==='mua'?'mua':known(skyNames,raw?.sky),season:known(seasonNames,raw?.season)}
-}
+const minute=60000;
+// Nobody chooses the sky over a home: it changes by itself, for everybody at
+// once. Homes that kept a sky of their own from before follow the clock, too.
+// Only the rooms of guests and a lamp on trial ask for a certain light.
+export const openSky=()=>({hour:'auto',sky:'auto',season:'auto'});
 // A number from 0 to 1 that is the same on every device.
 function chance(n){let h=Math.imul(n^0x5bf03635,0x9e3779b1);h=Math.imul(h^h>>>15,0x85ebca6b);h=Math.imul(h^h>>>13,0xc2b2ae35);return ((h^h>>>16)>>>0)/4294967296}
 export const seasonAt=now=>seasons[Math.floor(now/(climate.season*60*minute))%4];

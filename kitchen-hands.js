@@ -1,8 +1,8 @@
-import {shirtOf} from './garment-colors.js?v=4442ab9e092c';
-import {handIndices,handCatalog} from './hand-fashion.js?v=4442ab9e092c';
-import * as T from './three.module.min.js?v=4442ab9e092c';
-import {Batch,berry,emblem,pi,tau,ivory,gold,mix} from './kitchen-geometry.js?v=4442ab9e092c';
-import {skinOf} from './closet.js?v=4442ab9e092c';
+import {shirtOf} from './garment-colors.js?v=aa91a47e1e9f';
+import {handIndices,handCatalog} from './hand-fashion.js?v=aa91a47e1e9f';
+import * as T from './three.module.min.js?v=aa91a47e1e9f';
+import {Batch,berry,emblem,pi,tau,ivory,gold,mix} from './kitchen-geometry.js?v=aa91a47e1e9f';
+import {skinOf} from './closet.js?v=aa91a47e1e9f';
 
 const {sin,cos,max,min}=Math;
 
