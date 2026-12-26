@@ -5,6 +5,7 @@
 Đối chiếu tới commit `f0c97eb`.
 
 ## Luồng chính
+- Mục Danh Vọng trong Chọn trò lấy số sảnh từ `boards.length` của [Sảnh Danh Vọng](fame.md). Không cộng thêm sảnh tổng.
 - Khi chơi online, `island.js` gắn `mountMailbox` cạnh nút chat. Dùng nhịp đồng bộ danh sách bạn ở sảnh để kiểm tra thư mới, tối đa một lần mỗi 90 giây trừ khi đọc thư. Mở thư mới đánh dấu đã đọc. Chỉ hiện thông báo khi ở sảnh rảnh, tránh che trận và hộp thoại.
 - `main.js` đăng nhập trước, sau đó mới tải `island.js` và CSS của game, rồi gọi `enterIsland(user, sendRoom)`.
 - `enterIsland` nối các phần `lobby-*.js`. Mỗi phần là một hàm nhận `app` và trả về những hàm phần khác cần, phần đứng sau gọi qua `app.tên()`. Mọi thứ đang hiện nằm trong `ui`. `lobbyHero` thêm sau cùng vì phải chờ mẫu nhân vật tải xong. `tests/screen-parts.test.mjs` bắt tên thiếu hoặc sai thứ tự.

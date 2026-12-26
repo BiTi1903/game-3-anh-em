@@ -2,7 +2,7 @@ import {after,before,test} from 'node:test';
 import assert from 'node:assert/strict';
 import {checkAdmin} from './check-admin.mjs';
 import {account,launchBrowser,home,localRoutes,openIsle,leftGoals,signIn} from './local-pages.mjs';
-import {boards,crown} from '../public/fame-rules.js';
+import {boards} from '../public/fame-rules.js';
 
 let browser;
 before(async()=>{browser=await launchBrowser()});
@@ -424,18 +424,23 @@ test('Sảnh Danh Vọng shows its winners, takes a heart and leads back to the 
  page.on('pageerror',e=>errors.push(e.message));t.after(async()=>{await page.close();assert.deepEqual(errors,[])});page.setDefaultTimeout(30000);
  await localRoutes(page);
  const names=['Mây','Thiện','Gấu','Sóc'],people=Object.fromEntries(names.map((name,i)=>['p'+i,{name,hero:i%2,look:[],level:9-i,hearts:i,given:false}]));
- const rows=names.map((_,i)=>['p'+i,40-i,3]),all=Object.fromEntries([crown,...boards].map(b=>[b.key,b.key==='fish'?[]:rows]));
+ const rows=names.map((_,i)=>['p'+i,40-i,3]),all=Object.fromEntries(boards.map(b=>[b.key,b.key==='fish'?[]:rows]));
  await page.route('**/api/duel',route=>{
   const sent=route.request().postDataJSON();asked.push(sent);
-  return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:sent.op==='heart'?{hearts:2,left:4}:{people,boards:all,mine:{level:[40,3,1]},me:'p0',left:5}})
+  return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:sent.op==='heart'?{hearts:2,left:4}:{people,boards:all,mine:{farm:[40,3,1]},me:'p0',left:5}})
  });
  await signIn(page,account({hero:0,name:'Mây',islandSeason:1,graphics:'speed',...leftGoals()}));
  await tap(page,'#fameDoor');await page.waitForSelector('.nestDoor',{state:'detached'});
  assert.deepEqual(await page.locator('.fameTag b').allInnerTexts(),['Mây','Thiện','Gấu']);
- assert.equal(await page.locator('.fameHalls button').count(),boards.length+1);
- await tap(page,'.fameTurn.next');await page.waitForFunction(()=>document.querySelector('.fame').dataset.hall==='beauty'&&!document.querySelector('.fame.moving'));
+ assert.deepEqual(await page.locator('.fameHalls small').allInnerTexts(),['Đảo Mây','Đảo Pet','Đảo San Hô','Tổ Ấm']);
+ await tap(page,'.fameTurn.next');await page.waitForFunction(()=>document.querySelector('.fame').dataset.hall==='pets'&&!document.querySelector('.fame.moving'));
  for(const viewport of [landscape,portrait]){
   await page.setViewportSize(viewport);await page.waitForTimeout(120);
+  await page.waitForFunction(()=>{
+   const [one,two,three]=Array.from(document.querySelectorAll('.fameTag'),b=>b.getBoundingClientRect());
+   return two.right<=one.left&&one.right<=three.left&&Math.max(one.bottom,two.bottom,three.bottom)<document.querySelector('.fameHalls button').getBoundingClientRect().top
+  });
+  assert.ok(await page.locator('.fameHalls').evaluate(el=>el.scrollWidth<=el.clientWidth&&Array.from(el.querySelectorAll('small')).every(label=>label.scrollWidth<=label.clientWidth)));
   assert.ok(await page.locator('.fame button:visible').evaluateAll(list=>list.every(b=>b.offsetWidth>=44&&b.offsetHeight>=44)),viewport.width+'px buttons')
  }
  await tap(page,'.fameTag.place2');await tap(page,'[data-f=love]');
@@ -443,7 +448,10 @@ test('Sảnh Danh Vọng shows its winners, takes a heart and leads back to the 
  assert.deepEqual(asked.at(-1),{op:'heart',to:'p1'});
  for(let i=0;i<2;i++)await tap(page,'[data-f=after]');
  await page.waitForFunction(()=>document.querySelector('.fameWho h2')?.textContent==='Sóc');
- await tap(page,'[data-f=back]');await tap(page,'button[data-hall="'+boards.length+'"]');
+ await page.setViewportSize(landscape);
+ await tap(page,'[data-f=back]');await tap(page,'[data-f=list]');
+ assert.equal(await page.locator('.famePanel.list li').count(),4);
+ await tap(page,'[data-f=shut]');await tap(page,'button[aria-label="Sảnh Đảo San Hô"]');
  await page.waitForFunction(()=>document.querySelector('.fame').dataset.hall==='fish'&&!document.querySelector('.fame.moving'));
  assert.equal(await page.locator('.fameTag.empty').count(),3);
  await tap(page,'[data-f=back]');await page.waitForSelector('.fame',{state:'detached'});assert.ok(await page.locator('#fameDoor').isVisible())

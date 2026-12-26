@@ -1,6 +1,6 @@
 # Sảnh Danh Vọng
 
-Mười một sảnh 3D trưng nhân vật thật của người đứng đầu: đẹp nhất, nhiều đồ nhất, cấp cao nhất và các bảng của từng trò, từng đảo.
+Bốn bảng độc lập của Đảo Mây, Đảo Pet, Đảo San Hô và Tổ Ấm. Mỗi sảnh 3D có ba bục vinh danh và danh sách Top 10.
 
 Đối chiếu tới commit `3e13e12`.
 
@@ -8,15 +8,18 @@ Mười một sảnh 3D trưng nhân vật thật của người đứng đầu:
 
 - Vào từ nút **Danh Vọng** ở sảnh, mục trong Chọn trò hoặc ô Danh Vọng của Bảng xếp hạng. Cả ba dùng `data-act="fame"`, `lobby-actions.js` mở màn tải `cover()` của Tổ Ấm với ảnh và mẹo riêng.
 - `fame.js` lấy bảng bằng lệnh `fame` của `/api/duel`, giữ một phút, rồi gọi `fameScene().open(sảnh, ba người)`. Vuốt là đổi sảnh, chạm một người là ngắm gần. Người hạng 4 đến 10 mượn bục cao nhất trong lúc xem.
-- `worker/fame.js` tính mọi bảng một lần rồi cất trong `fame_board`. Quá số phút trong admin mới tính lại. Hồ sơ bị khóa không lên bảng.
-- Tim: lệnh `heart`, mỗi người mỗi ngày một số tim, mỗi người nhận một tim từ cùng một bạn trong ngày. Tim cộng điểm đẹp trong mấy ngày gần nhất.
+- Mở mặc định Đảo Mây. Chưa mở nạp nên để trống vị trí VIP, không dựng bảng VIP hoặc bảng tổng. Chỉ thêm VIP khi có dữ liệu cấp VIP thật, không lấy cấp nhân vật hay đồ đang mặc để thay thế.
+- `worker/fame.js` dùng điểm vườn, số Pet, số loài cá và tổng sao đơn khách. Khi hòa, lần lượt xét số đơn giao, tổng cấp Pet, cấp bể và cấp nhà. Hồ sơ bị khóa không lên bảng.
+- Máy chủ tính cả bốn bảng một lần rồi cất trong `fame_board`. Thời gian giữ do admin đặt. Trường riêng `hidden.version` loại bảng cũ khi đọc và tặng tim. Chỉ trả mã công khai. Hạng cá nhân xét cả tiêu chí phụ trong 500 vị trí đầu, xa hơn hiển thị 500+.
+- Chỉ bỏ Pet đi cùng ở bản sao trang phục trên bục. Giữ nguyên đồ trong hồ sơ. Hai linh thú ở rìa cảnh Đảo Pet chỉ có trên màn ngang.
+- Tim: lệnh `heart`, mỗi người mỗi ngày một số tim, mỗi người nhận một tim từ cùng một bạn trong ngày. Tim chỉ để cổ vũ. Admin chỉnh được số ngày hiển thị tim.
 
 ## Thêm hoặc sửa một sảnh
 
 1. `boards` trong `fame-rules.js`: khóa, tên sảnh, cách ghi điểm, tư thế khi người chơi chưa chọn dáng.
-2. `podiums` và `scenery` trong `fame-sets.js`: bục và phông nền, dựng bằng bộ cọ của Tổ Ấm (`nest-kit.js`, `nest-cuts.js`).
+2. `podiums`, `scenery` và `horizon` trong `fame-sets.js`: bục và phông nền, dựng bằng bộ cọ của Tổ Ấm (`nest-kit.js`, `nest-cuts.js`).
 3. `themes` trong `fame-themes.js`: trời, đèn, sàn, đồ bày thêm và hiệu ứng bay.
-4. `signs` trong `fame.js`: hình của nút.
+4. Mỗi nút có biểu tượng trong `signs` ở `fame.js`. Kiểm tra số cột trong `.fameHalls` của `fame.css`.
 5. `worker/fame.js`: cách xếp hạng.
 
 ## Chỗ dễ sai
@@ -26,7 +29,7 @@ Mười một sảnh 3D trưng nhân vật thật của người đứng đầu:
 - Sảnh nền sáng đặt `day:true` để tia sáng và đèn không làm cháy hình.
 - `#tableGames button` và `#tableGames header` có kiểu chung, nên luật cho nút trong `fame.css` phải bắt đầu bằng `#tableGames`.
 - Nút ở sảnh ẩn khi có nhóm và trên màn dọc thấp hơn 640px, vì chỗ đó dành cho nhân vật.
-- Đổi mẫu của sảnh chính thì chạy lại `node scripts/build-fame-art.mjs`.
+- Mẫu `scenery.fame` và `podiums.fame` chỉ dùng để vẽ ảnh nút và màn tải bằng `node scripts/build-fame-art.mjs`. Cảnh xa `horizon` gộp vào một khối tĩnh trên màn ngang, bỏ qua lượt vẽ bóng và phản chiếu.
 
 ## Tệp
 
@@ -34,9 +37,9 @@ Mười một sảnh 3D trưng nhân vật thật của người đứng đầu:
 | Tệp | Việc | Xuất ra |
 | --- | --- | --- |
 | `public/fame-fx.js` | Hào quang, tia sáng, cánh hoa, sao, pháo hoa, bong bóng | `picture` `shapes` `atlas` `effects` `forgetPictures` |
-| `public/fame-rules.js` | Mười hạng mục, cách chấm điểm và số chỉnh được | `listed` `fame` `boards` `crown` `closetOf` `beautyOf` |
+| `public/fame-rules.js` | Bốn bảng, cách xếp hạng và thông số admin | `listed` `ladderSize` `fame` `boards` |
 | `public/fame-scene.js` | Cảnh 3D của một sảnh: ba người, bục, camera, phản chiếu sàn | `fameScene` |
-| `public/fame-sets.js` | Bục và phông nền riêng của từng sảnh, vương miện | `podiums` `scenery` `crown` `draw` |
+| `public/fame-sets.js` | Bục và phông nền riêng của từng sảnh, vương miện | `podiums` `horizon` `scenery` `crown` `draw` |
 | `public/fame-themes.js` | Trời, đèn, sàn, đồ bày và hiệu ứng của từng sảnh | `themes` `reach` `groundPicture` |
 | `public/fame-tips.js` | Mẹo ở màn tải | `fameTips` |
 | `public/fame.css` | Giao diện sảnh |  |

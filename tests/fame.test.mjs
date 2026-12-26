@@ -5,9 +5,10 @@ import {readFileSync,readdirSync} from 'node:fs';
 import {issueSession,siteKey} from '../worker/access.js';
 import {duelApi} from '../worker/ranked.js';
 import {publicId} from '../worker/kick.js';
-import {beautyOf,boards,closetOf,crown,fame} from '../public/fame-rules.js';
+import {boards,fame} from '../public/fame-rules.js';
 import {lookFor} from '../public/closet.js';
 import {outfitSet} from '../public/outfit-sets.js';
+import {scoreRule} from '../public/farm-catalog.js';
 import {applyNumbers} from '../public/numbers.js';
 
 const db=new DatabaseSync(':memory:');
@@ -16,9 +17,9 @@ const DB={prepare(q){const s=db.prepare(q);return {bind(...v){return {first:()=>
 const plain=hero=>lookFor(hero,[]),dressed=(hero,i)=>outfitSet({hero,purchases:[]},i,plain(hero));
 const queen=dressed(0,5),prince=dressed(1,3);
 const saves=[
- {hero:0,name:'Mây',xp:900,look:queen.look,purchases:queen.missing,sales:{pizza:4,tea:3},guardBest:12,guardBestTime:80},
- {hero:1,name:'Thiện',xp:9000,look:plain(1),purchases:[...prince.missing,'7:9','bad','21:13','21:13'],guardBest:12,guardBestTime:60,nest:{level:3,jobs:{1:3,2:2}}},
- {hero:1,name:'Khóa',xp:99999,look:plain(1)},
+ {hero:0,name:'Mây',xp:900,look:queen.look,purchases:queen.missing,islandSeason:1,farm:{harvests:10,scoreRule,delivered:4},aquarium:{seen:[1,2],fish:[{id:2}]},sales:{pizza:4,tea:3},guardBest:12,guardBestTime:80},
+ {hero:1,name:'Thiện',xp:9000,look:plain(1),purchases:[...prince.missing,'7:9','bad','21:13','21:13'],islandSeason:1,farm:{harvests:10,scoreRule,delivered:3},guardBest:12,guardBestTime:60,nest:{level:3,jobs:{1:3,2:2}}},
+ {hero:1,name:'Khóa',xp:99999,look:plain(1),nest:{jobs:{1:100}}},
  {hero:0,name:'Mới',xp:0,look:plain(0),islandSeason:1,farm:{hatched:[1,2],fed:{1:0}}}
 ];
 const ids=saves.map((_,i)=>String(i+1).repeat(64)),tokens=[],pids=[];
@@ -37,34 +38,33 @@ async function call(i,op,payload={},status=200){
 }
 const stale=()=>db.exec('UPDATE fame_board SET made=0');
 
-test('Clothes count once and only when the shop sells them',()=>{
- assert.deepEqual(closetOf(undefined),[0,0]);
- assert.equal(closetOf(queen.missing)[0],queen.missing.length);
- assert.equal(closetOf(['21:13','21:13','23:22','nope','999:1','8:0',7])[0],1);
- assert.ok(beautyOf(0,queen.look)>beautyOf(0,plain(0)));
- const half=queen.look.slice();half[28]=0;
- assert.ok(beautyOf(0,queen.look)-beautyOf(0,half)>Math.min(...fame.setPoints),'a whole set is worth more than its pieces')
+test('A hot cache of the old halls cannot serve removed boards or receive hearts',async()=>{
+ db.prepare('INSERT INTO fame_board(id,made,body,hidden) VALUES(1,?,?,?)').run(Date.now(),JSON.stringify({boards:{beauty:[]}}),JSON.stringify({ids:{old:ids[1]}}));
+ await call(3,'heart',{to:'old'},409);
+ const hall=await call(3,'fame');
+ assert.deepEqual(Object.keys(hall.boards),['farm','pets','fish','nest']);
+ assert.equal(hall.boards.beauty,undefined);
+ assert.deepEqual(hall.people[pids[0]].look,lookFor(0,queen.look))
 });
 test('Every board names its leader, ties are broken and locked accounts stay out',async()=>{
  await call(-1,'fame',{},401);
  const hall=await call(3,'fame');
- assert.deepEqual(new Set(Object.keys(hall.boards)),new Set([...boards,crown].map(b=>b.key)));
+ assert.deepEqual(new Set(Object.keys(hall.boards)),new Set(boards.map(b=>b.key)));
  const first=key=>hall.people[hall.boards[key][0]?.[0]]?.name;
- assert.equal(first('beauty'),'Mây');assert.equal(first('closet'),'Thiện');assert.equal(first('level'),'Thiện');
- assert.equal(first('pvp'),'Mây');assert.equal(first('kitchen'),'Mây');assert.equal(first('nest'),'Thiện');assert.equal(first('pets'),'Mới');
- assert.equal(first('guard'),'Thiện','the faster of two equal runs');assert.equal(first('fish'),undefined);
- assert.deepEqual(hall.boards.kitchen,[[pids[0],7,0]]);assert.deepEqual(hall.boards.nest,[[pids[1],5,3]]);
+ assert.equal(first('farm'),'Mây');assert.equal(first('fish'),'Mây');assert.equal(first('nest'),'Thiện');assert.equal(first('pets'),'Mới');
+ assert.deepEqual(hall.boards.farm,[[pids[0],10,4],[pids[1],10,3]]);
+ assert.deepEqual(hall.boards.nest,[[pids[1],5,3]]);
  assert.ok(!JSON.stringify(hall).includes('Khóa'));
- assert.deepEqual(hall.boards.fame,[[pids[0],54,3],[pids[1],40,4],[pids[3],10,1]]);
- assert.equal(hall.me,pids[3]);assert.deepEqual(hall.mine.pets,[2,2,1]);assert.equal(hall.mine.level,undefined);
- for(const b of [...boards,crown])for(const row of hall.boards[b.key]){assert.doesNotMatch(b.value(row)+b.more(row)+b.how(),/undefined|NaN/)}
+ assert.equal(hall.boards.fame,undefined);assert.equal(hall.boards.vip,undefined);
+ assert.equal(hall.me,pids[3]);assert.deepEqual(hall.mine.pets,[2,2,1]);assert.equal(hall.mine.fame,undefined);
+ for(const b of boards)for(const row of hall.boards[b.key]){assert.doesNotMatch(b.value(row)+b.more(row)+b.how(),/undefined|NaN/)}
 });
 test('A board is kept for a while, but the viewer always sees their own progress',async()=>{
- db.prepare("UPDATE player_saves SET data=json_set(data,'$.xp',5000) WHERE id=?").run(ids[3]);
+ db.prepare("UPDATE player_saves SET data=json_set(data,'$.nest',json(?)) WHERE id=?").run(JSON.stringify({jobs:{1:3,2:2},level:2}),ids[3]);
  let hall=await call(3,'fame');
- assert.ok(!hall.boards.level.some(r=>r[0]===pids[3]));assert.deepEqual(hall.mine.level.slice(-1),[2]);
+ assert.ok(!hall.boards.nest.some(r=>r[0]===pids[3]));assert.deepEqual(hall.mine.nest,[5,2,2]);
  stale();hall=await call(3,'fame');
- assert.equal(hall.boards.level[1][0],pids[3])
+ assert.equal(hall.boards.nest[1][0],pids[3]);assert.deepEqual(hall.mine.nest,[5,2,2])
 });
 test('Hearts: one a day for each person, none for yourself, up to the daily number',async()=>{
  applyNumbers({'hero.fame.hearts':1});
@@ -75,7 +75,16 @@ test('Hearts: one a day for each person, none for yourself, up to the daily numb
   await call(3,'heart',{to:pids[0]},409)
  }finally{applyNumbers({})}
  stale();
- const hall=await call(3,'fame'),row=hall.boards.beauty.find(r=>r[0]===pids[1]);
- assert.deepEqual(row.slice(1),[fame.heartPoints,1]);assert.equal(hall.people[pids[1]].given,true);assert.equal(hall.left,fame.hearts-1);
+ const hall=await call(3,'fame');
+ assert.equal(hall.people[pids[1]].hearts,1);assert.deepEqual(hall.boards.nest[0],[pids[1],5,3]);assert.equal(hall.people[pids[1]].given,true);assert.equal(hall.left,fame.hearts-1);
  assert.equal((await call(1,'fame')).people[pids[1]].given,false)
+});
+
+test('Clothing, XP, sales, hearts and PvP do not affect the four podiums',async()=>{
+ const before=await call(1,'fame');
+ db.prepare('UPDATE player_saves SET data=? WHERE id=?').run(JSON.stringify({...saves[1],xp:0,purchases:[],look:prince.look,guardBest:0,sales:{cake:5000}}),ids[1]);
+ stale();const after=await call(1,'fame');
+ assert.deepEqual(after.boards,before.boards);
+ assert.deepEqual(after.people[pids[1]].look,lookFor(1,prince.look));
+ assert.deepEqual(after.mine.farm,[10,3,2])
 });

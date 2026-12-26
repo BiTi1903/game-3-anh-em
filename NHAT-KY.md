@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Sảnh Danh Vọng của ba đảo và Tổ Ấm (đẩy thẳng main, không qua PR)
+
+- Mở thẳng Đảo Mây, chuyển qua Đảo Pet, Đảo San Hô và Tổ Ấm trên một hàng. Mỗi bảng có Top 10 riêng. Bỏ bảng tổng và sáu mục khác khỏi Danh Vọng. Vị trí VIP để trống đến khi mở nạp.
+- Bỏ việc đọc điểm PvP, doanh số và tủ đồ khi tính hạng. Loại bộ nhớ đệm cũ, tính hạng cá nhân theo cả tiêu chí phụ, giữ tim để cổ vũ. Giữ nguyên dữ liệu người chơi và các BXH bên ngoài.
+- Phóng lớn nhân vật, dọn giữa bục, thêm vườn cây và cối xay, lâu đài mây, vòm san hô, phố đèn. Tách bảng tên khỏi nút, giữ người đang xem khi xoay màn hình. Cảnh xa trên màn ngang dùng chung một khối tĩnh.
+- Kiểm tra bằng SQLite cục bộ và Chromium ngang, dọc với dữ liệu mô phỏng. Chưa đo trên điện thoại thật hoặc ở tải cao với đông người chơi.
+
 ## 26/12/2026 · Làm lại hai camera Tổ Ấm (đẩy thẳng main, không qua PR)
 
 - Góc tổng quát: một ngón kéo đất đi theo ngón tay, thả tay thì trượt nhẹ rồi dừng. Hai ngón chụm để phóng to và vặn để xoay quanh đúng chỗ giữa hai ngón. Lúc vào nhà thấy cả căn nhà. Càng lại gần góc nhìn càng thấp. Kéo quá mép đảo thì tự quay lại.

@@ -34,7 +34,7 @@ Chat sảnh, chat phòng, sticker, danh sách bạn, lời mời và nói chuy�
 `chat-panel.js`, `chat.js`, `game-chat.css` ~300, `game-chat.js`, `plaza.js` ~500, `room-invites.js`, `sticker-art.js`, `sticker-book.js`, `stickers.js`, `voice-processor.js`, `voice.js`, `worker/lobby-chat.js`, `worker/social.js` ~300, `worker/stickers.js`, `worker/voice.js`
 
 ### [Sảnh Danh Vọng](docs/modules/fame.md)
-Mười một sảnh 3D trưng nhân vật thật của người đứng đầu: đẹp nhất, nhiều đồ nhất, cấp cao nhất và các bảng của từng trò, từng đảo.
+Bốn bảng độc lập của Đảo Mây, Đảo Pet, Đảo San Hô và Tổ Ấm. Mỗi sảnh 3D có ba bục vinh danh và danh sách Top 10.
 `fame-fx.js`, `fame-rules.js`, `fame-scene.js`, `fame-sets.js`, `fame-themes.js`, `fame-tips.js`, `fame.css`, `fame.js`, `scripts/build-fame-art.mjs`, `worker/fame.js`
 
 ### [Đảo Mây (nông trại)](docs/modules/farm.md)

@@ -1,21 +1,19 @@
-import {boards,crown,fame} from './fame-rules.js';
+import {boards,fame,ladderSize} from './fame-rules.js';
 import {glyph} from './scene-ui.js';
 import {request} from './duels.js';
 import {lookFor} from './closet.js';
 import {fameScene} from './fame-scene.js';
-// Sảnh Danh Vọng: eleven halls, one for each board. A swipe goes to the next
+// Sảnh Danh Vọng: four independent halls. A swipe goes to the next
 // hall, a tap on a winner brings them close.
-export const halls=[crown,...boards];
+export const halls=boards;
 const signs={
- fame:'M3 8l4.6 4L12 4.6 16.4 12 21 8l-1.7 9.4H4.7zM5 19h14v2H5z',beauty:'M12 21C2 14 1 8 5 5q4-3 7 1 3-4 7-1c4 3 3 9-7 16Z',
- closet:'M8.6 3Q12 6.4 15.4 3L18 8l-3 2.2L19 21H5l4-10.8L6 8z',level:'M12 2.4l2.9 6.2 6.7.8-5 4.6 1.4 6.7L12 17.3l-6 3.4 1.4-6.7-5-4.6 6.7-.8z',
- pvp:'M3 3l3.6.5L17 13.9l1.9-1.9 1.4 1.4-2.3 2.3 3 3-2.3 2.3-3-3-2.3 2.3-1.4-1.4 1.9-1.9L3.5 6.6zM21 3l-3.6.5-4 4 2.9 2.9 4.2-3.8zM7 13.9L5.1 12l-1.4 1.4L6 15.7l-3 3L5.3 21l3-3 2.3 2.3 1.4-1.4L10.1 17z',
- guard:'M12 2l8.5 3v6.5c0 5-3.5 8.6-8.5 10.5-5-1.9-8.5-5.5-8.5-10.5V5zM11 7v4H7.5v2H11v4h2v-4h3.5v-2H13V7z',
- kitchen:'M7 21v-7.2A5 5 0 1 1 8.5 4.5a4.5 4.5 0 0 1 7 0A5 5 0 1 1 17 13.8V21zM9 17.5v1.8h6v-1.8z',nest:'M12 2.5L22 11h-2.8v10h-5.2v-6h-4v6H4.8V11H2z',
+ heart:'M12 21C2 14 1 8 5 5q4-3 7 1 3-4 7-1c4 3 3 9-7 16Z',
+ nest:'M12 2.5L22 11h-2.8v10h-5.2v-6h-4v6H4.8V11H2z',
  farm:'M12 22V11Q1 12 2 3q10 0 10 8 0-9 10-9 0 9.5-9 10V22z',pets:'M12 11.5c3.5 0 6.5 4 6.5 6.7 0 2-1.5 2.8-3 2.8-1.3 0-2.2-.6-3.5-.6S9.8 21 8.5 21c-1.5 0-3-.8-3-2.8 0-2.7 3-6.7 6.5-6.7zM4 9.3a2 2.7 0 1 0 .01 0zM8.8 3.5a2 2.8 0 1 0 .01 0zM15.2 3.5a2 2.8 0 1 0 .01 0zM20 9.3a2 2.7 0 1 0 .01 0z',
  fish:'M22 12c-3 5-7.5 7-11.5 6-2-.5-3.5-1.7-4.7-3.3L2 18.5l1-6.5-1-6.5 3.8 3.8C7 7.7 8.5 6.5 10.5 6c4-1 8.5 1 11.5 6zM16.5 9.6a1.3 1.3 0 1 0 .01 0z'
 };
-const heart='<svg class="fameHeart" aria-hidden="true" viewBox="0 0 24 24"><path d="'+signs.beauty+'"/></svg>';
+const rankText=mine=>mine[2]??ladderSize+'+';
+const heart='<svg class="fameHeart" aria-hidden="true" viewBox="0 0 24 24"><path d="'+signs.heart+'"/></svg>';
 const sign=key=>'<svg class="fameSign" aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="'+signs[key]+'"/></svg>';
 const css=c=>'#'+c.toString(16).padStart(6,'0'),places=['Hạng nhất','Hạng nhì','Hạng ba'];
 let kept=null;
@@ -26,7 +24,7 @@ export function openTable({root,user,profile,offline,esc,tone,toast,onBack,door}
   '<header class="fameTop"><button type="button" data-f="back" aria-label="Về sảnh">'+glyph('back')+'</button><div class="fameName" aria-live="polite"><strong></strong><span></span></div><button type="button" class="fameLeft" data-f="hearts"></button></header>'+
   '<div class="fameTags"></div><button type="button" class="fameTurn prev" data-f="prev" aria-label="Sảnh trước">'+glyph('back')+'</button><button type="button" class="fameTurn next" data-f="next" aria-label="Sảnh sau">'+glyph('next')+'</button>'+
   '<footer class="fameDock"><div class="fameMine"><span></span><button type="button" class="fameGo" data-f="list">Top 10</button></div><nav class="fameHalls" aria-label="Các sảnh">'+
-  halls.map((h,i)=>'<button type="button" data-hall="'+i+'" style="--hue:'+css(h.color)+'">'+sign(h.key)+'<small>'+esc(h.hall.replace('Sảnh ',''))+'</small></button>').join('')+'</nav></footer>'+
+  halls.map((h,i)=>'<button type="button" data-hall="'+i+'" aria-label="'+esc(h.hall)+'" style="--hue:'+css(h.color)+'">'+sign(h.key)+'<small>'+esc(h.hall.replace('Sảnh ',''))+'</small></button>').join('')+'</nav></footer>'+
   '<section class="famePanel" hidden></section>';
  root.replaceChildren(box);
  const $=q=>box.querySelector(q),canvas=$('.fameView'),panel=$('.famePanel'),tags=$('.fameTags'),veil=$('.fameVeil');
@@ -36,7 +34,9 @@ export function openTable({root,user,profile,offline,esc,tone,toast,onBack,door}
  // The clothes are the ones they wear; the pose is theirs, or the one of the hall.
  function dressed(row){
   const p=who(row);if(!p)return null;
-  const look=lookFor(p.hero,p.look);if(!look[38])look[38]=hall().pose;
+  const look=lookFor(p.hero,p.look);
+  look[32]=0; // Keep the podium clear without changing the player's outfit.
+  if(!look[38])look[38]=hall().pose;
   return {pid:row[0],name:p.name,hero:p.hero,look}
  }
 
@@ -60,16 +60,21 @@ export function openTable({root,user,profile,offline,esc,tone,toast,onBack,door}
   const h=hall(),mine=data?.mine[h.key];
   box.dataset.hall=h.key;box.style.setProperty('--hue',css(h.color));
   $('.fameName strong').textContent=h.hall;$('.fameName span').textContent=h.name;
-  $('.fameMine span').innerHTML=failed?'<small>'+esc(failed)+'</small>':!data?'<small>Đang tải bảng danh vọng…</small>':mine?'<small>Hạng của bạn</small><b>'+mine[2]+' · '+esc(h.value([0,...mine]))+'</b>':'<small>Hạng của bạn</small><b>Chưa có điểm ở sảnh này</b>';
+  $('.fameMine span').innerHTML=failed?'<small>'+esc(failed)+'</small>':!data?'<small>Đang tải bảng danh vọng…</small>':mine?'<small>Hạng của bạn</small><b>'+rankText(mine)+' · '+esc(h.value([0,...mine]))+'</b>':'<small>Hạng của bạn</small><b>Chưa có điểm</b>';
   $('[data-f=list]').textContent=failed&&!offline?'Thử lại':'Top 10';$('[data-f=list]').hidden=offline;
   const left=$('.fameLeft');left.hidden=!data;if(data){left.innerHTML=heart+'<b>'+data.left+'</b>';left.setAttribute('aria-label','Còn '+data.left+' tim để tặng hôm nay')}
-  for(const b of box.querySelectorAll('[data-hall]'))if(b.tagName==='BUTTON'){const on=+b.dataset.hall===at;b.setAttribute('aria-pressed',on);if(on){const nav=b.parentElement;nav.scrollTo({left:b.offsetLeft-(nav.clientWidth-b.offsetWidth)/2,behavior:'smooth'})}}
-  drawTags()
+  for(const b of box.querySelectorAll('button[data-hall]'))b.setAttribute('aria-pressed',+b.dataset.hall===at);
+  drawTags();frame()
  }
  // The scene keeps clear of whatever lies over it.
+ let tagWidth=0,tagBottom=0,width=0;
  function frame(){
   const top=$('.fameTop').offsetHeight+4,dock=$('.fameDock').offsetHeight,sheet=panel.hidden?0:panel.offsetHeight,side=panel.hidden?0:panel.offsetWidth;
-  scene?.view(open&&wide()?{top,right:side,bottom:0,left:0}:{top,right:0,bottom:open?sheet:dock+(wide()?24:8),left:0})
+  if(!open&&tags.firstElementChild){
+   width=box.clientWidth;tagWidth=tags.firstElementChild.offsetWidth;
+   tagBottom=box.clientHeight-dock-tags.firstElementChild.offsetHeight+8
+  }
+  scene?.view(open&&wide()?{top,right:side,bottom:0,left:0}:{top,right:0,bottom:open?sheet:dock+(wide()?34:8),left:0})
  }
  function show(kind,html){
   open=kind;box.dataset.open=kind;panel.hidden=!kind;panel.className='famePanel '+kind;panel.innerHTML=html||'';frame()
@@ -81,7 +86,7 @@ export function openTable({root,user,profile,offline,esc,tone,toast,onBack,door}
   const r=shown(),p=who(r);if(!p)return;
   const place=rows().indexOf(r),self=r[0]===data.me,note=self?'Đây là bạn!':p.given?'Đã tặng tim hôm nay':data.left?'Còn '+data.left+' tim hôm nay':'Mai lại có tim mới',more=hall().more(r);
   show('card','<button type="button" class="fameClose" data-f="shut" aria-label="Đóng">'+glyph('close')+'</button>'+
-   '<div class="fameWho"><i class="place'+(place+1)+'">'+(place+1)+'</i><div><h2>'+esc(p.name)+'</h2><p>Cấp '+p.level+' · '+esc(hall().name)+'</p></div></div>'+
+   '<div class="fameWho"><i class="place'+(place+1)+'">'+(place+1)+'</i><div><h2>'+esc(p.name)+'</h2><p>Cấp '+p.level+' · '+esc(place?'Hạng '+(place+1):hall().name)+'</p></div></div>'+
    '<dl><div><dt>Thành tích</dt><dd>'+esc(hall().value(r))+'</dd></div>'+(more?'<div><dt>Chi tiết</dt><dd>'+esc(more)+'</dd></div>':'')+'<div><dt>Tim</dt><dd>'+heart+p.hearts+'</dd></div></dl>'+
    '<div class="fameDo"><button type="button" class="fameSide" data-f="before" aria-label="Người trước">'+glyph('back')+'</button><button type="button" class="fameGo" data-f="love"'+(self||p.given||!data.left?' disabled':'')+'>'+heart+'Thả tim</button><button type="button" class="fameSide" data-f="after" aria-label="Người sau">'+glyph('next')+'</button></div><small>'+note+' · Vuốt để xoay nhân vật</small>')
  }
@@ -115,7 +120,7 @@ export function openTable({root,user,profile,offline,esc,tone,toast,onBack,door}
   const h=hall(),mine=data.mine[h.key];
   show('list','<div class="fameHead"><h2>'+esc(h.name)+'</h2><button type="button" class="fameClose" data-f="shut" aria-label="Đóng">'+glyph('close')+'</button></div><p class="fameHow">'+esc(h.how())+'</p><ol>'+
    (rows().map((r,i)=>'<li><button type="button" data-row="'+i+'"'+(r[0]===data.me?' class="mine"':'')+'><i class="place'+(i+1)+'">'+(i+1)+'</i><span><b>'+esc(who(r).name)+'</b><small>'+esc(h.more(r))+'</small></span><strong>'+esc(h.value(r))+'</strong></button></li>').join('')||'<li class="fameNone">Chưa có ai. Hãy là người đầu tiên!</li>')+
-   '</ol>'+(mine&&mine[2]>rows().length?'<p class="fameSelf">Bạn đang ở hạng '+mine[2]+' với '+esc(h.value([0,...mine]))+'.</p>':'')+'<small>Chạm một người để ngắm trang phục. Bảng tính lại mỗi '+fame.minutes+' phút.</small>')
+   '</ol>'+(mine&&(mine[2]===null||mine[2]>rows().length)?'<p class="fameSelf">Bạn đang ở hạng '+rankText(mine)+' với '+esc(h.value([0,...mine]))+'.</p>':'')+'<small>Chạm một người để ngắm trang phục. Bảng tính lại mỗi '+fame.minutes+' phút.</small>')
  }
 
  // ---- From hall to hall ------------------------------------------------------------------------
@@ -125,11 +130,22 @@ export function openTable({root,user,profile,offline,esc,tone,toast,onBack,door}
   veil.firstElementChild.innerHTML=sign(hall().key);veil.classList.add('on');box.classList.add('moving');drawFrame();
   await new Promise(done=>setTimeout(done,190));if(turn!==moving||!alive)return;
   try{await scene.open(hall().key,[0,1,2].map(i=>data&&dressed(rows()[i])))}
-  catch(e){console.error(e);if(turn===moving&&alive){toast('Chưa dựng được sảnh này. Hãy thử lại.');veil.classList.remove('on')}return}
+  catch(e){console.error(e);if(turn===moving&&alive){toast('Chưa dựng được sảnh này. Hãy thử lại.');veil.classList.remove('on');box.classList.remove('moving')}return}
   if(turn!==moving||!alive)return;
   frame();veil.classList.remove('on');box.classList.remove('moving')
  }
- function place(spots){if(open)return;for(const [i,el] of [...tags.children].entries()){const s=spots[i];if(s)el.style.translate=s.x.toFixed(1)+'px '+s.y.toFixed(1)+'px'}}
+ // Keep labels inside the viewport and away from each other and the dock.
+ // All layout measurements happen in frame(), never during animation.
+ function place(spots){
+  if(open||!width)return;
+  const pad=tagWidth/2+3,step=tagWidth+4;
+  const centre=Math.max(pad+step,Math.min(width-pad-step,spots[0].x));
+  for(const [i,el] of [...tags.children].entries()){
+   const s=spots[i],x=i===0?centre:i===1?Math.max(pad,Math.min(centre-step,s.x)):Math.min(width-pad,Math.max(centre+step,s.x));
+   const pos=x.toFixed(1)+'px '+Math.min(s.y,tagBottom).toFixed(1)+'px';
+   if(el.style.translate!==pos)el.style.translate=pos
+  }
+ }
 
  // ---- Touch, mouse and keys ----------------------------------------------------------------------
  const ears=new AbortController(),on=(el,name,fn)=>el.addEventListener(name,fn,{signal:ears.signal});
@@ -168,7 +184,7 @@ export function openTable({root,user,profile,offline,esc,tone,toast,onBack,door}
   await load();if(!alive)return;door?.step(.55,'Đang thắp sáng sảnh…');drawFrame();
   try{scene=fameScene(canvas,{onTags:place,onLost(){if(alive){toast('Máy vừa thu hồi bộ nhớ đồ họa. Hãy vào lại sảnh.');onBack()}}})}
   catch(e){console.error(e);door?.close();toast('Máy này chưa mở được cảnh 3D.');onBack();return}
-  frame();await go(0,false);if(!alive)return;await door?.done()
+  await go(0,false);if(!alive)return;await door?.done()
  })();
  return {back,stop(){alive=false;moving++;ears.abort();scene?.stop();scene=null;door?.close();root.replaceChildren()}}
 }
