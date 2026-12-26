@@ -7,6 +7,7 @@ import {items,levels,floors,nestPay} from '../public/nest-data.js';
 import {packs,lessons,nestState as stateFrom,decode,encode,addItem} from '../public/nest-rules.js';
 import {sets} from '../public/nest-treasure.js';
 import {chapters} from '../public/nest-guide.js';
+import {airNow,openSky} from '../public/nest-weather.js';
 
 let browser;
 before(async()=>{browser=await launchBrowser()});
@@ -180,19 +181,20 @@ for(const [width,height] of [[320,568],[390,844],[568,320],[667,375],[844,390],[
  await press(p,'[data-tab=bau]');await look('treasury');await press(p,'[data-set='+sets[1].id+']');await look('collection');await press(p,'.nsSheet [data-do=shut]');await press(p,'[data-set='+sets[0].id+']');await press(p,'.prize [data-take]');await look('found');await press(p,'.nsSheet [data-do=shut]');
  await press(p,'[data-mode=build]');await look('build');await press(p,'[data-tab=door]');await press(p,'[data-skin=o2]');await look('door');await press(p,'[data-tab=roof]');await look('roof');await press(p,'[data-tab=erase]');await look('erase');
  await press(p,'[data-mode=paint]');await press(p,'[data-skin=w12]');await look('paint');await press(p,'[data-mode=jobs]');await look('orders');await press(p,'[data-job="3"], [data-job="2"]');await look('brief');await press(p,'.nsSheet footer .go');await look('job');
- await press(p,'[data-do=back]');await press(p,'.nsHome');await look('grow');await press(p,'.nsSheet [data-do=shut]');await press(p,'.nsSide [data-do=sky]');await look('sky');await press(p,'.nsSheet [data-do=shut]');await press(p,'[data-do=extras]');await look('extras');await press(p,'[data-do=help]');await look('help');await press(p,'.nsSheet [data-do=shut]');
+ await press(p,'[data-do=back]');await press(p,'.nsHome');await look('grow');await press(p,'.nsSheet [data-do=shut]');await press(p,'[data-do=extras]');await look('extras');await press(p,'[data-do=help]');await look('help');await press(p,'.nsSheet [data-do=shut]');
  await press(p,'[data-do=extras]');await press(p,'[data-do=snap]');await look('shoot');await press(p,'[data-do=unshoot]');
  await press(p,'[data-do=back]');await p.waitForSelector('#nest',{state:'visible'});assert.deepEqual(seen,[])
 });
 
-test('A chosen sky stays with the home, and the light for work is clear',async t=>{
- const p=await open(t,{width:390,height:844},{nest:{start:0,day:'x'}}),look=async()=>(await saved(p)).nest.look,fall=()=>p.locator('.nsAir').getAttribute('data-fall');
- await press(p,'[data-do=sky]');assert.match(await p.locator('.nsNow').innerText(),/^Mùa .+Trời đổi sau khoảng \d+ phút/s);
- for(const [k,v] of [['hour','toi'],['sky','bao'],['season','dong']])await press(p,'.nsSheet [data-'+k+'='+v+']');
- assert.match(await p.locator('.nsNow').innerText(),/^Mùa đông, buổi tối, bão tuyết/);assert.deepEqual(await look(),{hour:'toi',sky:'bao',season:'dong',walls:'cut',cam:'free',pets:true});
- await press(p,'.nsSheet [data-do=shut]');await p.waitForFunction(()=>document.querySelector('.nsAir').dataset.fall==='snow');await snap(p,'blizzard');
- await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await press(p,'#nest');await p.waitForSelector('.nsDock button');await p.waitForFunction(()=>document.querySelector('.nsAir').dataset.fall==='snow');
- await press(p,'[data-do=sky]');await press(p,'.nsSheet [data-sky=auto]');await press(p,'.nsSheet [data-do=shut]');await press(p,'[data-mode=deco]');await p.waitForFunction(()=>!document.querySelector('.nsAir').dataset.fall);assert.equal(await fall(),'')
+test('The sky changes by itself for everybody, and the light for work is clear',async t=>{
+ // The first moment from now on with a certain sky. The home of an old save that once chose sunshine follows it.
+ const until=sky=>{for(let at=Date.now();;at+=60000)if(airNow(openSky(),{now:at}).sky===sky&&airNow(openSky(),{now:at+90000}).sky===sky)return at-Date.now()};
+ for(const [sky,falls] of [['tuyet','snow'],['mua','rain']]){
+  const p=await open(t,{width:390,height:844},{nest:{start:0,day:'x',look:{hour:'sang',sky:'nang',season:'ha'}}},page=>page.addInitScript(late=>{const now=Date.now.bind(Date);Date.now=()=>now()+late},until(sky))),fall=()=>p.locator('.nsAir').getAttribute('data-fall');
+  assert.equal(await fall(),falls);assert.equal(await p.locator('[data-do=sky],[data-sky=auto]').count(),0);await snap(p,'sky-'+sky);
+  await press(p,'[data-do=extras]');assert.match(await p.locator('.nsSheet .nsNote').first().innerText(),/^Ngoài trời: Mùa .+ Trời tự đổi sau khoảng \d+ phút/);await press(p,'.nsSheet [data-do=shut]');
+  await press(p,'[data-mode=deco]');await p.waitForFunction(()=>!document.querySelector('.nsAir').dataset.fall);await press(p,'[data-mode=walk]');await p.waitForFunction(f=>document.querySelector('.nsAir').dataset.fall===f,falls);await p.close()
+ }
 });
 
 test('Every change is kept at once, and a full phone says so',async t=>{
@@ -342,13 +344,13 @@ test('Paper goes on a piece, a wall, a room, the outside or every room',async t=
 test('On a walk the camera goes along as the player likes, and pets come or stay',async t=>{
  const p=await open(t,{width:844,height:390},{nest:stateOf(1),farm:{nursery:2,hatched:[1,2,3],fed:{1:26,2:22,3:26},stock:[1,1,1,0,0,0]}}),look=async()=>(await saved(p)).nest.look,yaw=()=>p.evaluate(()=>document.querySelector('.nsView').yawOf());
  const pets=p.locator('.nsSide [data-do=pets]'),cam=p.locator('.nsSide [data-do=cam]');assert.equal(await pets.getAttribute('aria-pressed'),'true');assert.deepEqual(await faults(p),[]);
- const rest=await yaw();await press(p,'.nsSide [data-do=cam]');assert.match(await cam.getAttribute('aria-label'),/theo sau lưng/);await still(p);const behind=await yaw();
- // Behind the player the view turns with the way they walk. From above it does not.
+ const rest=await yaw();await press(p,'.nsSide [data-do=cam]');assert.equal(await cam.getAttribute('aria-pressed'),'true');await still(p);const behind=await yaw();
+ // The view turns with the way the player walks. The overview does not, and it is the one from before.
  await p.touchscreen.tap(603,289);await p.waitForTimeout(2600);const turned=await yaw();assert.ok(Math.abs(turned-behind)>.3,behind+' '+turned);
- await press(p,'.nsSide [data-do=cam]');assert.match(await cam.getAttribute('aria-label'),/từ trên cao/);await still(p);await p.touchscreen.tap(400,250);await p.waitForTimeout(1500);assert.ok(Math.abs(await yaw()-turned)<.01);
- await press(p,'.nsSide [data-do=pets]');assert.equal(await pets.getAttribute('aria-pressed'),'false');await p.waitForTimeout(1200);assert.deepEqual([(await look()).cam,(await look()).pets],['top',false]);assert.ok(Number.isFinite(rest));
+ await press(p,'.nsSide [data-do=cam]');assert.equal(await cam.getAttribute('aria-pressed'),'false');await still(p);const old=await yaw();assert.ok(Math.abs(Math.sin(old-rest))<.01);await p.touchscreen.tap(400,250);await p.waitForTimeout(1500);assert.equal(await yaw(),old);
+ await press(p,'.nsSide [data-do=cam]');await press(p,'.nsSide [data-do=pets]');assert.equal(await pets.getAttribute('aria-pressed'),'false');await p.waitForTimeout(1200);assert.deepEqual([(await look()).cam,(await look()).pets],['back',false]);
  // Both are still so the next time.
- await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await press(p,'#nest');await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});assert.equal(await pets.getAttribute('aria-pressed'),'false');assert.match(await cam.getAttribute('aria-label'),/từ trên cao/)
+ await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await press(p,'#nest');await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});assert.equal(await pets.getAttribute('aria-pressed'),'false');assert.equal(await cam.getAttribute('aria-pressed'),'true')
 });
 
 test('A loading picture covers the way in from the first moment',async t=>{
@@ -362,10 +364,10 @@ test('A bridge joins the home of a friend: walk over, look around and walk back'
  const p=await open(t,{width:390,height:844},{nest:stateOf(0)},page=>besideFriends(page,friends));
  await p.mouse.move(195,400);for(let i=0;i<12;i++)await p.mouse.wheel(0,260);await still(p);
  await p.touchscreen.tap(...await at(p,7,0,5));
- const near=p.locator('.nsNear');await near.waitFor();assert.match(await near.innerText(),/Sang nhà bạn\s+Nhà Bé Sóc/);await snap(p,'bridge');assert.deepEqual(await faults(p),[]);
+ const near=p.locator('.nsNear');await near.waitFor();assert.match(await near.innerText(),/Sang nhà bạn\s+Nhà Bé Sóc/);const above=await p.locator('.nest').getAttribute('data-sky');await snap(p,'bridge');assert.deepEqual(await faults(p),[]);
  await near.tap();await p.locator('.nsHome',{hasText:'Nhà Bé Sóc'}).waitFor({timeout:20000});
- // A guest sees the evening of that home and no tools, and the way back is at hand.
- assert.equal(await p.locator('.nest').getAttribute('data-sky'),'toi');assert.ok(await p.locator('.nsDock').isHidden());
+ // The sky is the same on both sides. A guest has no tools, and the way back is at hand.
+ const sky=()=>p.locator('.nest').getAttribute('data-sky');assert.equal(await sky(),above);assert.ok(await p.locator('.nsDock').isHidden());
  await near.filter({hasText:'Về nhà mình'}).waitFor();await still(p);await snap(p,'bridge-far');assert.deepEqual(await faults(p),[]);
  await near.tap();await p.locator('.nsDock button').first().waitFor({timeout:20000});
  assert.deepEqual((await saved(p)).nest.plan,stateOf(0).plan)

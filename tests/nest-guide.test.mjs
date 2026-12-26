@@ -41,11 +41,11 @@ test('A player goes on where they stopped, with nothing in hand, for each accoun
   // A step that needs the piece in hand names an earlier one that does not.
   for(const [i,s] of all.entries())if(s.keep||s.back)assert.ok(all.findIndex(q=>q.id===s.back&&!q.back)<i&&all.some(q=>q.id===s.back),s.id)
  }
- assert.equal(at('a'),'hello');keepStop('a','home','sky');assert.equal(at('a'),'sky');assert.equal(at('b'),'hello');assert.equal(at('a','job'),'read');
+ assert.equal(at('a'),'hello');keepStop('a','home','yard');assert.equal(at('a'),'yard');assert.equal(at('b'),'hello');assert.equal(at('a','job'),'read');
  for(const id of ['drag','buy']){keepStop('a','home',id);assert.equal(at('a'),'pick')}
  // A step that a later version no longer has.
  keepStop('a','home','gone');assert.equal(at('a'),'hello');
- keepStop('a','home','sky');keepStop('a','home');assert.equal(at('a'),'hello')
+ keepStop('a','home','yard');keepStop('a','home');assert.equal(at('a'),'hello')
 });
 
 test('A step ends when the player has done it',()=>{
