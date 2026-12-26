@@ -2,7 +2,7 @@
 
 Điểm vào của game, màn sảnh, cửa sổ chung, Cài đặt, phim mở đầu và cài lên điện thoại.
 
-Đối chiếu tới commit `fe7a476`.
+Đối chiếu tới commit `f0c97eb`.
 
 ## Luồng chính
 - Khi chơi online, `island.js` gắn `mountMailbox` cạnh nút chat. Dùng nhịp đồng bộ danh sách bạn ở sảnh để kiểm tra thư mới, tối đa một lần mỗi 90 giây trừ khi đọc thư. Mở thư mới đánh dấu đã đọc. Chỉ hiện thông báo khi ở sảnh rảnh, tránh che trận và hộp thoại.
