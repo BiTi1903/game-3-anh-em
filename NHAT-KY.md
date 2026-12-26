@@ -2,7 +2,18 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 26/12/2026 · Tách màn Tổ Ấm thành các phần nhỏ
+## 26/12/2026 · Tách mẫu nhân vật 3D thành các phần nhỏ (PR #83)
+
+Bước tám, cũng là tệp lớn cuối cùng trong bản đánh giá mã nguồn.
+
+- `models.js` từ 912 dòng còn 32 dòng, chỉ ghép các phần thành hộp dụng cụ của một cảnh 3D. Dụng cụ nằm ở `model-colors`, `model-shapes`, `model-surfaces`, `model-props`, `model-pets`.
+- Hàm dựng nhân vật dài hơn 640 dòng nay là `chef.js` gọi mười phần theo thứ tự: `chef-look`, `chef-limbs`, `chef-clothes`, `chef-head`, `chef-eyes`, `chef-face`, `chef-hats`, `chef-costumes`, `chef-poses`, `chef-rig`.
+- Không đổi hình dáng, trang phục, dáng đứng hay cách chia bước khi dựng.
+- Thêm `tests/chef-parts.test.mjs`: báo khi một phần dùng thứ mà chưa phần nào đưa ra.
+
+Đã kiểm tra trên máy ảo: dựng 600 nhân vật ngẫu nhiên ở tám kiểu cảnh, bản cũ và bản mới cho cùng lưới, màu, vị trí và chuyển động. Lượng tải lúc mở game không đổi. Kiểm thử giao diện và các đảo đều qua. Chưa kiểm tra: card đồ họa thật và điện thoại thật.
+
+## 26/12/2026 · Tách màn Tổ Ấm thành các phần nhỏ (PR #82)
 
 Bước bảy của đợt tách tệp lớn theo bản đánh giá mã nguồn.
 
