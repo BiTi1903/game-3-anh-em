@@ -1,4 +1,4 @@
-import {numbers,table} from './numbers.js';
+import {numbers,table,derive} from './numbers.js';
 import {sets} from './nest-treasure.js';
 import {vipJobs,ruleNames} from './nest-vip.js';
 export {nestPay} from './nest-pay.js';
@@ -399,7 +399,8 @@ export const tintNames=['Màu gốc','Kem','Hồng','San hô','Vàng bơ','Bạc
 export const woods=[null,0xdaa469,0x87583a,0xf0d8b2,0xb8643f,0xf6f1e8,0x3d3431];
 export const woodNames=['Gỗ gốc','Sồi','Óc chó','Bạch dương','Anh đào','Sơn trắng','Mun'];
 
-// A bigger home: the land, its floors and how much it holds.
+// A bigger home: the land, its floors and how much it holds. w and d are the
+// land each level began with; the one below makes it wider.
 export const levels=[
  {name:'Nhà nhỏ',w:12,d:10,floors:1,room:70,cost:0,need:0},{name:'Nhà xinh',w:14,d:12,floors:1,room:100,cost:600,need:700},{name:'Nhà hai tầng',w:16,d:14,floors:2,room:130,cost:1200,need:950},
  {name:'Nhà vườn',w:18,d:14,floors:2,room:165,cost:2200,need:1250},{name:'Biệt thự nhỏ',w:18,d:16,floors:2,room:200,cost:3600,need:1600},{name:'Nhà ba tầng',w:20,d:16,floors:3,room:240,cost:5500,need:2050},
@@ -407,6 +408,25 @@ export const levels=[
  {name:'Trang viên',w:28,d:22,floors:3,room:470,cost:30000,need:5600},{name:'Đại trang viên',w:30,d:24,floors:3,room:510,cost:40000,need:6600},{name:'Làng cổ tích',w:32,d:26,floors:3,room:550,cost:52000,need:7700},
  {name:'Vương quốc nhỏ',w:34,d:28,floors:3,room:590,cost:66000,need:8900},{name:'Thiên cung',w:36,d:30,floors:3,room:640,cost:82000,need:10200}
 ];
+// How much wider the land of every level is than it began, in percent of its
+// area. Squares come in pairs around the middle, so a plot takes the nearest
+// even sizes that hold at least that much, and always more than the level below.
+export const land=numbers('nest.land',{area:'nest',title:'Đất của đảo nhà',note:'Giảm số này thì phần xây ở mép đất ngoài cỡ mới sẽ biến mất.'},{
+ extra:[20,'Đất rộng thêm ở nhà cấp 1',{unit:'%',max:60}],step:[1,'Mỗi cấp nhà rộng thêm nữa',{unit:'%',max:4}]
+});
+const plots=levels.map(l=>[l.w,l.d]);
+derive(()=>{
+ let below=[0,0];
+ for(const [i,[w0,d0]] of plots.entries()){
+  const want=w0*d0*(1+(land.extra+land.step*i)/100);let best=null;
+  for(let w=Math.max(w0,below[0]);w<=w0+30;w+=2)for(let d=Math.max(d0,below[1]);d<=w;d+=2){
+   if(w*d<want-.01||w*d<=below[0]*below[1])continue;
+   // The least land to spare, in about the shape it had.
+   const cost=w*d/want+Math.abs(Math.log(w*d0/d/w0))*.35;if(!best||cost<best.cost-1e-9)best={w,d,cost}
+  }
+  below=[levels[i].w,levels[i].d]=[best.w,best.d]
+ }
+});
 export const maxFloors=3,roomMost=640;
 table('nest.levels',{area:'nest',title:'Cấp nhà',name:l=>l.name},levels,{cost:['Giá nâng',gold],need:['Điểm ấm cúng cần có',stars],room:['Sức chứa đồ',{unit:'món',min:10,max:roomMost}]});
 // How fast each vehicle goes, in metres a second.

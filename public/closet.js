@@ -146,9 +146,9 @@ for(const slot of [21,23])for(const ids of cuts[slot]){
 }
 let shopPrices={};
 export function setShopPrices(overrides){shopPrices=overrides}
-export function priceOf(slot,index){
- return shopPrices[slot+':'+index]??(prices[slot]?.[index]||0)
-}
+// What a piece costs before the shop changes any price.
+export const listPrice=(slot,index)=>prices[slot]?.[index]||0;
+export const priceOf=(slot,index)=>shopPrices[slot+':'+index]??listPrice(slot,index);
 export function offer(user,slot,index){
  const o=options[slot-7];
  const price=priceOf(slot,index);

@@ -89,7 +89,7 @@
 .atHome .petDock{padding:4px 6px;gap:5px}
 #modal .atHome .carePanel{border-color:#ffdf98}
 #modal .atHome .carePanel button{min-height:42px}
-.atHome.caring .clearing :is(.income,.construct,.orbit),.atHome.caring header{display:none}
+.atHome.caring .clearing :is(.income,.construct,.orbit){display:none}
 .atHome.caring .wanderer:not(.chosen)::after,.atHome .wanderer:not(.chosen) i.gleam{display:none}
 .atHome .wanderer:not(.chosen)[data-mood]::after{opacity:.8;font-size:12px}
 .atHome .wanderer.chosen i.gleam{opacity:.7}

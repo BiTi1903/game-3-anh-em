@@ -453,7 +453,6 @@ body #modal.farmView .skyFarm.atHome.caring .carePanel{
  background:var(--ui-chosen)
 }
 body #modal.farmView .skyFarm.atHome.caring .petDock{top:calc(var(--ceiling) + 201px)}
-body #modal.farmView .skyFarm.atHome.caring header{display:none}
 .skyFarm .careTop,.skyFarm .careJob{display:flex;align-items:center;gap:5px;min-width:0}
 #modal .skyFarm .careTop button{
  display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;margin:0;line-height:1.15;box-shadow:none;
@@ -552,7 +551,6 @@ body #modal.farmView .skyFarm.atHome:not(.caring) .petDock{top:calc(var(--ceilin
 .skyFarm .farmPopup .evoPair b{font-size:20px;color:var(--ui-text)}
 .skyFarm :is(button,input),.lagoon :is(button,input){font-family:Nunito,sans-serif;line-height:1.35}
 .tripClock{font-variant-numeric:tabular-nums}
-#modal .atHome.caring header{opacity:0;pointer-events:none}
 .skyFarm .profileBody :is(.farmTools,.atlasHeading,.bond){margin:0}
 .skyFarm .profileBody>.farmTools{display:flex}
 .skyFarm .profileBody .farmTools button{min-width:0;white-space:normal}
@@ -623,7 +621,10 @@ body :is(#modal,#tableGames) .r-coin>i{border-radius:50%;background:linear-gradi
 /* Each island reserves its own hit regions, including short WebViews. */
 #modal .skyFarm .zoneHeading{justify-content:flex-start}
 #modal .skyFarm.atHome .zoneHeading [data-farm=back]{min-width:56px;min-height:44px}
-#modal .skyFarm.atHome.caring .orbit,#modal .skyFarm.atHome.caring header{visibility:hidden}
+#modal .skyFarm.atHome.caring .orbit{visibility:hidden}
+/* While a pet is cared for the header keeps one button, the chat beside the question mark. */
+#modal .skyFarm.atHome.caring header{top:var(--ceiling);left:auto;right:calc(var(--rim) + 50px);width:max-content}
+#modal .skyFarm.atHome.caring header>:not(#gameChatToggle){display:none}
 #modal .skyFarm.atHome.caring .petSummary span{min-width:0}
 #modal .skyFarm.atHome.caring .petSummary .eggName{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #modal .skyFarm.atHome .careTop [data-farm=watchPet]{min-width:44px;padding:0 6px;font-size:12px}

@@ -277,7 +277,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
  const submit=progressSender(payload=>api('save',{...payload,config:playedRev??configRev()}));
  const idle=()=>!dirty&&!inFlight&&!user._steps?.length;
  const newer=r=>followConfig(r.config,idle);
- let autoRecover=false,recoverTimer=0,pause=300,checking,storedPrefs,retry,pulling,lastPull=Date.now(),pendingPull=false,stale=false,kickedShown=false;
+ let autoRecover=false,recoverTimer=0,pause=300,checking,storedPrefs,retry,pulling,lastPull=Date.now(),pendingPull=false,stale=false,kickedShown=false,leaving='';
  function onExpired(){
   if(expired&&kickedShown)return;
   expired=true;kickedShown=true;
@@ -312,7 +312,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
  }
  // Saving happens on its own, so nobody is told about it. The account button and
  // its window only speak up when this device cannot reach the server.
- let trouble='';
+ let trouble='',stored='';
  function update(problem=''){
   trouble=problem;
   badge.textContent=expired?'! Đăng nhập lại':problem?dirty?'! Chưa lưu được':'! Mất kết nối':'Tài khoản';
@@ -320,18 +320,30 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   const el=document.querySelector('#syncNote');
   if(el){el.textContent=problem;el.hidden=!problem}
  }
- function cache(){
-  try{localStorage.setItem(cacheKey,'{"rev":'+rev+',"base":'+(baseline||'null')+',"data":'+last+',"steps":'+JSON.stringify(user._steps||[])+',"config":'+(playedRev??configRev())+'}');return true}
-  catch{toast('Không thể lưu tạm trên máy.');return false}
+ // `stored` is the progress this device has written down. A write that failed
+ // empties it, so that the same progress is written again at the next chance.
+ function cache(quiet){
+  try{localStorage.setItem(cacheKey,'{"rev":'+rev+',"base":'+(baseline||'null')+',"data":'+last+',"steps":'+JSON.stringify(user._steps||[])+',"config":'+(playedRev??configRev())+'}');stored=last;return true}
+  catch{stored='';if(!quiet)toast('Không thể lưu tạm trên máy.');return false}
  }
+ // Nothing is lost if the game closes now: the server or this device has it.
+ const safe=()=>!dirty||stored===last;
+ // Tell a screen that shows a warning that its change is safe after all.
+ const settled=()=>window.dispatchEvent(new Event('progresskept'));
  // Every save is on this device before it returns. `wait` is how long the server
  // may wait for it, so that a run of small changes goes up once. The answer says
- // whether this device kept it.
+ // whether the latest progress is safe, also when nothing changed since the last
+ // call. Trying again writes the same copy and sends nothing twice.
  function save(wait=300){
   if(expired)return false;
   const prefs=JSON.stringify(Object.fromEntries(deviceFields.map(k=>[k,user[k]])));
   try{if(prefs!==storedPrefs){localStorage.setItem(preferencesKey,prefs);storedPrefs=prefs}}catch{toast('Không lưu được cài đặt máy này.')}
-  const data=JSON.stringify(progressData(user));if(data===last)return true;
+  const data=JSON.stringify(progressData(user));
+  if(data===last){
+   if(safe())return true;
+   if(!cache(true))return false;
+   settled();return true
+  }
   last=data;dirty=true;pause=wait;
   const kept=cache();update(trouble);clearTimeout(timer);timer=setTimeout(upload,pause);return kept
  }
@@ -347,7 +359,9 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   inFlight=submit(data,rev,steps,()=>{}).then(r=>{
    user._steps?.splice(0,steps.length);
    rev=r.rev;baseline=snap;dirty=last!==snap;lastPull=Date.now();
+   const warned=!stored;
    if(dirty)cache();else{remove(cacheKey);playedRev=null}
+   if(warned&&safe())settled();
    newer(r);
    // The server replayed these actions under newer rules. Keep playing and
    // take its copy once this page is clean and back in the lobby.
@@ -367,6 +381,8 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
     setTimeout(()=>checkLatest(true),0);
     return
    }
+   // Space may have been freed while the network is still away.
+   if(!safe()&&cache(true))settled();
    update(e.status?e.message:'Mạng chậm. Game đang tự kết nối lại, bạn cứ chơi tiếp.');
    if(!e.status||e.status>=500||e.status===429){
     retry={snap,rev};timer=setTimeout(upload,8000)
@@ -484,7 +500,11 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   },
   confirmPayment(next){rev=Math.max(rev,next)},
   actions:{account,rescue,reenter:async()=>{await forget();location.reload()},
-  signout:async()=>{if(!expired)await flush();await forget();remove('anh3.lastName');location.reload()}
+  signout:async()=>{
+   if(!expired)await flush();
+   // The last change is nowhere but on this page. Ask once before it goes.
+   if(!expired&&!safe()&&leaving!==last){leaving=last;toast('Tiến độ mới nhất chưa lưu được. Bấm Đăng xuất lần nữa để bỏ phần đó.');return}
+   await forget();remove('anh3.lastName');location.reload()}
  }}
 }
 

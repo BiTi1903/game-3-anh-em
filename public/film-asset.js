@@ -5,12 +5,13 @@ export const partSize=4*1024*1024;
 const release=null;
 export const filmSeconds=47.6;
 export function filmAsset(portrait,modest){
+ portrait=!!portrait;
  const name=portrait?'doc':'ngang',path='intro/'+name;
  // Everyone watches the 2K film. The Full HD copy is only for a device whose
  // video decoder stops below that.
- if(modest)return {poster:path+'.webp?v=48s',url:new URL(path+'-1080.mp4?v=48s',document.baseURI).href,
+ if(modest)return {portrait,poster:path+'.webp?v=48s',url:new URL(path+'-1080.mp4?v=48s',document.baseURI).href,
   bytes:portrait?18172638:18197813,label:'Full HD',size:portrait?[1080,1920]:[1920,1080]};
- return {poster:path+'.webp?v=48s',url:new URL(path+'-1440.mp4?v=48s',document.baseURI).href,
+ return {portrait,poster:path+'.webp?v=48s',url:new URL(path+'-1440.mp4?v=48s',document.baseURI).href,
   bytes:portrait?73005162:72841457,hashes:release?.[name],label:'2K',size:portrait?[1440,2560]:[2560,1440]}
 }
 let sharp;
@@ -23,7 +24,11 @@ export const plays2K=portrait=>sharp??=(async()=>{
  }catch{return true}
 })();
 const partURL=(film,i)=>film.url+'&part='+i+'-'+film.hashes[i];
-const kept=()=>new Set([filmAsset(true),filmAsset(false)].flatMap(film=>[film.url,...(film.hashes||[]).map((_,i)=>partURL(film,i))]));
+// The one list of what the film may be stored as: upright and sideways, each in
+// 2K and in Full HD. Saving, counting and cleaning up all go by it.
+const editions=()=>[true,false].flatMap(portrait=>[false,true].map(modest=>filmAsset(portrait,modest)));
+const partsOf=film=>(film.hashes||[]).map((_,i)=>partURL(film,i));
+const kept=()=>new Set(editions().flatMap(film=>[film.url,...partsOf(film)]));
 
 export async function savedFilm({url,bytes}){
  try{
@@ -41,16 +46,15 @@ function store(cache,key,blob){
 }
 export function saveFilm(film,blob){
  // The verified pieces are already playable as one Blob. Do not write a
- // second copy. Keep the other orientation if it was downloaded.
+ // second copy. Keep the other orientation if it was downloaded, and only the
+ // edition that was watched of this one.
  writing=(async()=>{
   const cache=await caches.open(cacheName);
-  if(!film.pieces)await store(cache,film.url,blob);
-  const current=new Set();
-  for(const item of [filmAsset(true),filmAsset(false)]){
-   if(item.url!==film.url||!film.pieces)current.add(item.url);
-   if(item.url!==film.url||film.pieces)item.hashes?.forEach((_,i)=>current.add(partURL(item,i)))
-  }
-  for(const entry of await cache.keys())if(!current.has(entry.url))await cache.delete(entry)
+  const current=new Set(film.pieces?partsOf(film):[film.url]);
+  for(const item of editions())if(item.portrait!==film.portrait)for(const key of [item.url,...partsOf(item)])current.add(key);
+  // Clean up first: a phone that is nearly full may need that very space.
+  for(const entry of await cache.keys())if(!current.has(entry.url))await cache.delete(entry);
+  if(!film.pieces)await store(cache,film.url,blob)
  })().catch(()=>{})
 }
 export async function filmBytes(){

@@ -1,21 +1,21 @@
 import {after,before,test} from 'node:test';
 import assert from 'node:assert/strict';
 import {checkAdmin} from './check-admin.mjs';
-import {launchBrowser,home,localRoutes,openIsle} from './local-pages.mjs';
+import {launchBrowser,home,localRoutes,openIsle,leftGoals} from './local-pages.mjs';
 
 let browser;
 before(async()=>{browser=await launchBrowser()});
 after(async()=>{await browser?.close()});
 
 const portrait={width:390,height:844},landscape={width:568,height:320};
-async function game(t,viewport=portrait){
+async function game(t,viewport=portrait,change={}){
  const page=await browser.newPage({viewport,isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  t.after(async()=>{await page.close();assert.deepEqual(errors,[])});
  page.setDefaultTimeout(30000);
  await localRoutes(page);
- await page.addInitScript(()=>{
+ await page.addInitScript(change=>{
   const ids=Array.from({length:16},(_,i)=>i+1);
   const farm={nursery:2,hatched:ids,helper:1,fed:Object.fromEntries(ids.map(i=>[i,26])),
    tutorial:true,harvests:62,opened:3,stars:21,food:15,foodRule:1,barn:5,stock:[6,6,6,6,6,6]};
@@ -23,9 +23,9 @@ async function game(t,viewport=portrait){
    rank:3,pearls:218,shells:6,rations:{rule:2,free:5,at:Date.now(),
     day:Math.floor((Date.now()+7*3600000)/86400000),claimed:1,done:[3,2,0]}};
   localStorage.setItem('anh3.d1.local.v1',JSON.stringify({
-   hero:0,name:'Bé Mây',islandSeason:1,graphics:'speed',xp:5600,coins:10455,gems:61,farm,aquarium
+   hero:0,name:'Bé Mây',islandSeason:1,graphics:'speed',xp:5600,coins:10455,gems:61,farm,aquarium,...change
   }))
- });
+ },change);
  await page.goto(home+'?may=1');
  await page.waitForSelector('#map');
  await page.waitForSelector('#islandLoad',{state:'detached'});
@@ -310,6 +310,111 @@ test('Fish catalogue masks unknowns and explains breeding and dive rewards',asyn
  await p.evaluate(()=>window.anh3Back());
  await p.waitForSelector('.shopBuy [data-reef=place][data-id="0"]');
  assert.equal((await save(p)).aquarium.pearls,balance)
+});
+
+test('The other hero can be browsed on a phone held sideways, and nothing there can be bought or worn',async t=>{
+ for(const hero of [0,1]){
+  const p=await game(t,{width:844,height:390},{hero});
+  await tap(p,'#menu [data-act=dress]');
+  await tap(p,'#categories10 [data-room=outfits]');
+  const own=(await save(p)).look;
+  await tap(p,'.mirror [data-room=previewHero]');
+  // Cards whose middle answers to a finger.
+  const inReach=()=>p.locator('#swatch10 button[data-opt]').evaluateAll(list=>list.filter(b=>{
+   const r=b.getBoundingClientRect(),top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+   return top&&b.contains(top)
+  }).map(b=>b.dataset.opt));
+  await p.waitForFunction(()=>document.querySelector('#swatch10').clientHeight>200);
+  const first=await inReach();
+  assert.ok(first.length>=4,'cards in reach: '+first.length);
+  const other=p.locator('#swatch10 button[data-opt="'+first[1]+'"]');
+  await other.tap();
+  assert.equal(await other.getAttribute('aria-pressed'),'true');
+  await p.locator('#swatch10').evaluate(el=>{el.scrollTop=el.scrollHeight});
+  assert.ok((await inReach()).some(id=>!first.includes(id)),'the list must scroll');
+  assert.equal(await p.locator('.wardBuy button').count(),1);
+  await tap(p,'.wardBuy [data-room=previewHero]');
+  assert.ok(await p.locator('#types10').isVisible());
+  assert.deepEqual((await save(p)).look,own);
+  assert.equal((await save(p)).coins,10455)
+ }
+});
+
+test('Names of the reef pages and the code of a kitchen fit a phone held sideways',async t=>{
+ const p=await game(t,landscape);
+ await openIsle(p,'fish');
+ await tap(p,'.bar [data-reef=library]');
+ const food=(await save(p)).aquarium.rations;
+ for(const width of [568,640]){
+  await p.setViewportSize({width,height:landscape.height});
+  for(const id of [0,2,3,4,5]){
+   await p.locator('.reefTabs [data-id="'+id+'"]').tap();
+   const cut=await p.locator('.reefTabs button').evaluateAll(list=>list.filter(b=>b.scrollWidth>b.clientWidth).map(b=>b.textContent));
+   assert.deepEqual(cut,[],width+'px');
+   const [tab,row]=await Promise.all(['.reefTabs [aria-pressed=true]','.reefTabs'].map(q=>p.locator(q).boundingBox()));
+   assert.ok(tab.x>=row.x-1&&tab.x+tab.width<=row.x+row.width+1,'the open page stays in sight: '+id)
+  }
+ }
+ // Turning pages is not feeding.
+ assert.deepEqual((await save(p)).aquarium.rations,food);
+ await p.setViewportSize(landscape);
+ await tap(p,'[data-reef=close]');
+ await tap(p,'.lagoon header [data-reef=exit]');
+ await tap(p,'#modal .exit');
+ await tap(p,'#map');
+ await tap(p,'.gameShelf [data-act=kitchen]');
+ for(const q of ['#panCode','[data-pan=join]'])
+  assert.ok(await p.locator(q).evaluate(el=>{
+   const r=el.getBoundingClientRect(),box=document.querySelector('#modal').getBoundingClientRect();
+   return r.top>box.top&&r.bottom<=box.bottom&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+  }),q)
+});
+
+test('The goal in the lobby is two taps from done, and an order keeps its place while its crop grows',async t=>{
+ const p=await game(t,portrait,leftGoals('order'));
+ assert.match(await p.innerText('#goal'),/Giao một đơn hàng/);
+ await tap(p,'#goal');
+ const card=p.locator('.orderCard.payable[class]:not([data-turn])').first();
+ await card.locator('[data-farm=deliver]').tap();
+ await p.waitForFunction(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1')).journey.done.includes('order'));
+ assert.equal((await save(p)).farm.delivered,1);
+ // Nothing in the barn: the crop is one tap away, and so is the way back.
+ const farm={nursery:2,hatched:[1],helper:1,fed:{1:26},tutorial:true,harvests:62,opened:3,stars:21,food:15,foodRule:1,barn:5,stock:[]};
+ for(const viewport of [portrait,landscape]){
+  const q=await game(t,viewport,{...leftGoals('order'),farm});
+  await tap(q,'#goal');
+  const wanted=q.locator('.orderCard:not([data-turn])').first(),name=await wanted.getAttribute('data-name');
+  await wanted.locator('.findGoods').tap();
+  await tap(q,'.seedTray [data-farm=dismiss]');
+  const back=q.locator('[data-farm=orderBack]');
+  assert.equal(await back.innerText(),'‹ '+name);
+  await back.tap();
+  assert.ok(await q.locator('.orderCard[data-name="'+name+'"]').isVisible());
+  await q.locator('nav [data-farm=tab][data-index="0"]').tap();
+  await q.waitForSelector('.gardenDock');
+  assert.equal(await back.count(),0)
+ }
+});
+test('A Full HD film is downloaded once',async t=>{
+ const p=await browser.newPage({viewport:portrait,serviceWorkers:'block'});
+ t.after(()=>p.close());
+ p.setDefaultTimeout(20000);
+ await localRoutes(p);
+ await p.addInitScript(()=>{
+  localStorage.setItem('anh3.welcomeFilm.v1','1');localStorage.setItem('anh3.installSeen','1');
+  navigator.mediaCapabilities.decodingInfo=async()=>({supported:false})
+ });
+ const asked=[];
+ p.on('request',r=>{if(r.url().includes('.mp4'))asked.push(r.url())});
+ await p.goto(home);
+ for(const requests of [1,0]){
+  asked.length=0;
+  await p.click('#watchFilm');
+  await p.waitForFunction(()=>document.querySelector('#welcomeFilm video')?.currentTime>0);
+  assert.equal(asked.length,requests);
+  await p.waitForFunction(async()=>(await (await caches.open('anh3-intro')).keys()).length===1);
+  await p.reload()
+ }
 });
 
 test('Admin and recovery use an isolated local database',()=>checkAdmin(browser));

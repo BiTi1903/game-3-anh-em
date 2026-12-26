@@ -188,7 +188,7 @@ test('The server charges for furniture, finishes, stars and land',()=>{
  assert.equal(buy(n=>{n.level=3}),levels[1].cost+levels[2].cost);
  assert.equal(buy(n=>{n.jobs[1]=3;n.own[jobs[0].gift]=(n.own[jobs[0].gift]||0)+1}),0);
  assert.equal(buy(n=>{n.plan.i=[];n.look.hour='toi'}),0);
- for(const cheat of [n=>{n.own.bed1=0},n=>{n.own.gold=1},n=>{n.own.mug=1.5},n=>{n.skins.push('w99')},n=>{n.skins.push('w012')},n=>{n.skins=[]},n=>{n.level=99},n=>{n.level=0},n=>{n.start=1},n=>{n.jobs[99]=1},n=>{n.jobs[1]=4},n=>{n.shine.bed1=5},n=>{n.extra=1},n=>{n.plan='x'.repeat(330000)}])assert.equal(buy(cheat),false,String(cheat))
+ for(const cheat of [n=>{n.own.bed1=0},n=>{n.own.gold=1},n=>{n.own.mug=1.5},n=>{n.skins.push('w99')},n=>{n.skins.push('w012')},n=>{n.skins=[]},n=>{n.level=99},n=>{n.level=0},n=>{n.start=1},n=>{n.jobs[99]=1},n=>{n.jobs[1]=4},n=>{n.shine.bed1=5},n=>{n.extra=1},n=>{n.plan='x'.repeat(410000)}])assert.equal(buy(cheat),false,String(cheat))
 });
 
 test('A save is accepted when gold and EXP match, and refused when they do not',()=>{

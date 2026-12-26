@@ -46,7 +46,7 @@ test('Two authenticated players exchange game phrases, reactions and a targeted 
  const guest=await (await call(b)).json();
  assert.notEqual(me,guest.me);
  assert.ok(guest.users.some(u=>u.id===me&&u.online));
- assert.deepEqual(Object.keys(phrases).sort(),['battle','color','duels','farm','kitchen','maze','nest','reef','tableGames']);
+ assert.deepEqual(Object.keys(phrases).sort(),['battle','color','duels','farm','kitchen','maze','nest','pets','reef','tableGames']);
  for(const options of Object.values(phrases)){
   for(const text of options)assert.equal((await (await call(a,{text})).json()).chat.at(-1).text,text)
  }
