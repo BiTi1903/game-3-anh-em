@@ -6,6 +6,8 @@ import {bodyOf} from './nest-motion.js';
 import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,tallRule,freeGroup} from './nest-build.js';
 import {roomsOf,lotOf,groundAt,cell,edge} from './nest-rules.js';
 import {leafy,roofPicture} from './nest-sky.js';
+import {cornerMesh} from './nest-season.js';
+import {stageOf} from './nest-finds.js';
 import {sips} from './nest-loading.js';
 // The islands beside a home and the bridges that lead to them. A home stands in
 // the middle of its own world, so a player who crosses is moved, together with
@@ -85,7 +87,7 @@ export function joined(tiles){
 // with its roof, or without it down to one floor, and with the same walls cut
 // away. Each piece is made when a view first needs it, a little at a time, so
 // that the player who is walking here never stops.
-function house(out,{home,level},{low,cpu,paint}){
+function house(out,{home,level,finds},{low,cpu,paint}){
  const lot=lotOf(level),options={low,paint},made=new Map(),groups=new Map(),rooms=home.floors.slice(0,lot.floors).map((_,f)=>roomsOf(home,f,lot)),
   top=rooms.reduce((n,_,f)=>home.floors[f].walls.size||home.floors[f].tiles.size?f:n,0);
  // Furniture by what hides it: a roof, a floor above, or the wall that it hangs on.
@@ -116,6 +118,7 @@ function house(out,{home,level},{low,cpu,paint}){
    if(walls.size)build.push(['walls'+g+how,()=>buildWalls(home,g,rooms[g],{tall:how==='full'?()=>true:rule,...options})]);
    if(v.out)build.push(['roof'+g,()=>buildRoof(home,g,rooms[g],options)])
   }
+  if(v.season)build.push(['corner'+v.season,()=>cornerMesh(home,level,v.season,stageOf(finds,v.season),options)||new T.Group()]);
   return {build,fill:[...groups].filter(([,q])=>v.out?q.where==='out':q.f<=f&&f<q.lid&&(!q.wall||q.f<f||rule(q.wall)))}
  }
  const put=(key,o,on)=>{o.traverse(q=>{q.castShadow=false;q.raycast=()=>{}});o.visible=on;o.name=key;made.set(key,o);out.add(o)};
@@ -163,8 +166,8 @@ export function street({world,extras,low,cpu,paint,level,changed,redraw}){
    changed(list);
    await work()
   },
-  // How the home in the middle is looked at: {out,walls,f,face}.
-  view(v){const key=v.out?'out':v.f+v.walls+(v.walls==='cut'?v.face:'');if(key===looked)return;looked=key;sight=v;if(list.length)work()},
+  // How the home in the middle is looked at: {out,walls,f,face,season}.
+  view(v){const key=(v.season||'')+(v.out?'out':v.f+v.walls+(v.walls==='cut'?v.face:''));if(key===looked)return;looked=key;sight=v;if(list.length)work()},
   // The maps of the homes in sight, in the world of the home in the middle.
   maps:()=>shown?list.filter(n=>n.house.maps).map(n=>{const {rows,box,lamp,roof}=n.house.maps;return {rows,box:{...box,x:box.x+n.x,z:box.z+n.dz},lamp,roof}}):[],
   show(on){let was=false;shown=on;for(const n of list){was||=n.group.visible!==on;n.group.visible=on;if(n.sign)n.sign.visible=on}if(was)changed(on?list:[])},

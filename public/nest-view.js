@@ -1,4 +1,5 @@
 import {airWords,nextSky} from './nest-weather.js';
+import {corners,finds as yard,stages,stageOf} from './nest-finds.js';
 import {ic} from './art.js';
 import {cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,tints,tintNames,woods,woodNames,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js';
 import {comfortOf,hasSkin,freeSkin,shineCost,packs} from './nest-rules.js';
@@ -313,9 +314,23 @@ export function thanks(job,stars,pay,gift,{skin,opened,next,kept}={}){
  const news=opened?.length?'<p class="nsNote"><b>'+opened.map(n=>ranks[n].name).join(', ')+'</b> vừa tới. Xem ở mục Khách quý nhé!</p>':next!==undefined?'<p class="nsNote">Khách kế tiếp đang chờ: <b>'+jobs[next].name+'</b>.</p>':stars<3?'<p class="nsNote">Muốn thêm sao, quay lại đơn này lúc nào cũng được'+(kept?', căn phòng vẫn còn đó':'')+'.</p>':'';
  return sheet(job.name,'<div class="nsThanks">'+petFace(job.who)+starRow(stars)+'<p>'+(stars>2?'Đẹp hơn cả trong mơ! Cảm ơn bạn nhiều lắm!':stars>1?'Em thích lắm! Cảm ơn bạn nhé!':'Có phòng mới rồi! Cảm ơn bạn!')+'</p><p class="nsPay">'+(pay.gold?gold(pay.gold)+' <b>+'+pay.xp+' EXP</b>':'Lần này không có thêm sao mới nên chưa có thưởng.')+'</p>'+gifts+news+'</div>','<button data-do="snap">'+icon('camera')+'Chụp ảnh</button><button class="go" data-do="leaveJob">Về nhà</button>')
 }
+// The four seasons as little pictures.
+const petals=(n,r,fn)=>Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2;return fn(+(24+Math.sin(a)*r).toFixed(1),+(24-Math.cos(a)*r).toFixed(1),Math.round(i*360/n))}).join('');
+const emblems={
+ xuan:petals(5,10.5,(x,y,a)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="8.2" ry="9.6" transform="rotate('+a+' '+x+' '+y+')" fill="#ff9dbf"/>')+petals(5,4.5,(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="1.7" fill="#c93f70"/>')+'<circle cx="24" cy="24" r="4" fill="#ffd45e"/>',
+ ha:petals(12,14,(x,y,a)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="4" ry="7.5" transform="rotate('+a+' '+x+' '+y+')" fill="#ffc531"/>')+'<circle cx="24" cy="24" r="9.5" fill="#7a4a2c"/>'+petals(6,4.8,(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="1.3" fill="#b87a48"/>'),
+ thu:'<path d="M24 4l4 8 7-3-2 8 11 0-6 7 5 5-13 3-6 3-6-3-13-3 5-5-6-7 11 0-2-8 7 3z" fill="#ef7432"/><path d="M24 13v31M24 30l9-8M24 30l-9-8" fill="none" stroke="#a63f17" stroke-width="2" stroke-linecap="round"/>',
+ dong:'<circle cx="24" cy="33" r="12" fill="#e4effb"/><circle cx="24" cy="17" r="9" fill="#f4f9ff"/><path d="M15.5 23.5q8.500 5 17 0l.5 4q-9 4.500-18 0z" fill="#e2403a"/><circle cx="21" cy="15.500" r="1.400" fill="#3a3540"/><circle cx="27" cy="15.500" r="1.400" fill="#3a3540"/><path d="M24 17.500l7 1.800-7 1.200z" fill="#f08a3c"/><circle cx="24" cy="33" r="1.500" fill="#3a3540"/><circle cx="24" cy="38.500" r="1.500" fill="#3a3540"/>'
+};
+export const emblem=k=>'<svg class="nsEmblem" aria-hidden="true" viewBox="0 0 48 48">'+emblems[k]+'</svg>';
+const seasonCards=(state,now)=>'<h3>Góc bốn mùa</h3><p class="nsNote">Mỗi ngày có '+yard.most+' món theo mùa rơi trong sân. Đi lại gần để nhặt, nhận vàng, EXP và góc mùa ở đầu đảo lớn dần.</p><ul class="nsSeasons">'+Object.entries(corners).map(([k,q])=>{
+ const n=state.finds[k],stage=stageOf(state.finds,k),left=(stage+1)*yard.grow-n;
+ return '<li'+(k===now?' class="on"':'')+'>'+emblem(k)+'<span><b>'+q.name+'</b><small>'+q.steps[stage]+'</small><i class="nsDots" aria-hidden="true">'+Array.from({length:stages},(_,i)=>'<i'+(i<stage?' class="on"':'')+'></i>').join('')+'</i><small>'+(stage<stages?'Còn '+left+' '+q.thing:'Đã đẹp nhất')+'</small></span></li>'
+}).join('')+'</ul>';
+export const findChip=(season,n)=>emblem(season)+'<span><b>Nhặt '+corners[season].thing+' trong sân</b><small>Hôm nay '+n+'/'+yard.most+', bấm để đi tới</small></span>';
 export const extras=(state,air,guest)=>sheet('Thêm',
  (air?'<p class="nsNote">Ngoài trời: '+airWords(air)+' Trời tự đổi sau khoảng '+Math.max(1,Math.round(nextSky()/60000))+' phút.</p>':'')+
- (guest?'':'<h3>Bản thiết kế</h3><ul class="nsSaves">'+state.saves.map((s,i)=>'<li><b>'+(i+1)+'</b><span>'+(s?s.name:'Trống')+'</span>'+(s?'<button data-load="'+i+'">Dùng</button>':'')+'<button data-keep="'+i+'">'+(s?'Lưu đè':'Lưu nhà này')+'</button></li>').join('')+'</ul>')+
+ (guest?'':seasonCards(state,air?.season)+'<h3>Bản thiết kế</h3><ul class="nsSaves">'+state.saves.map((s,i)=>'<li><b>'+(i+1)+'</b><span>'+(s?s.name:'Trống')+'</span>'+(s?'<button data-load="'+i+'">Dùng</button>':'')+'<button data-keep="'+i+'">'+(s?'Lưu đè':'Lưu nhà này')+'</button></li>').join('')+'</ul>')+
  '<div class="nsLinks"><button data-do="snap">'+icon('camera')+'Chụp ảnh</button>'+(guest?'':'<button data-do="visit">'+icon('friends')+'Thăm nhà bạn</button>')+'<button data-do="help">'+icon('help')+'Cách chơi</button></div>');
 export const help=again=>sheet('Cách chơi','<ul class="nsHelp">'+[
  ['walk','Dạo chơi','Chạm sàn để đi, chạm ghế hay giường để ngồi và nằm, chạm đèn để bật tắt.'],
@@ -327,6 +342,7 @@ export const help=again=>sheet('Cách chơi','<ul class="nsHelp">'+[
  ['up','Nâng cấp','Điểm ấm cúng đủ cao thì mở rộng đất, xây thêm tầng, đặt nhiều đồ hơn.'],
  ['wheel','Xe và đồ ngoài sân','Lại gần xe, xích đu, hồ bơi thì hiện nút để lái hoặc chơi. Bấm nút xuống để thôi.'],
  ['bridge','Nhà bạn bè','Có nhà bạn ở cạnh thì hai bên sân có cầu. Đi tới cầu hoặc chạm vào cầu để sang chơi.'],
+ ['xuan','Góc bốn mùa','Mỗi ngày có vài món theo mùa rơi trong sân, đi lại gần để nhặt. Nhặt nhiều thì cây đào, vườn hướng dương, góc Trung Thu và người tuyết lớn dần. Xem ở nút ba chấm.'],
  ['nang','Trời và mùa','Ngày đêm, mưa nắng, bốn mùa tự thay đổi, bạn bè cùng thấy một bầu trời. Lúc trang trí, trời luôn sáng để dễ nhìn.'],
  ['turn','Góc nhìn','Một ngón để xoay, hai ngón để dời và thu phóng. Lúc vẽ phòng, dùng hai ngón để xoay.']
 ].map(([k,t,s])=>'<li>'+icon(k)+'<p><b>'+t+'</b>'+s+'</p></li>').join('')+'</ul>',again?'<button class="go" data-do="replay">Xem lại hướng dẫn từng bước</button>':'');

@@ -85,7 +85,7 @@ export function validEconomy(next,prev,elapsed=0,prices,allowance=xpAllowance(pr
  const eggDebit=eggBill(next,prev);
  if(eggDebit===null)return false;
  debit+=eggDebit;
- if([['daily','date'],['guard','day'],['nest','day'],['nest','order']].some(([part,key])=>!validDay(next[part]?.[key],prev?.[part]?.[key],now)))return false;
+ if([['daily','date'],['guard','day'],['nest','day'],['nest','order']].some(([part,key])=>!validDay(next[part]?.[key],prev?.[part]?.[key],now))||!validDay(next.nest?.finds?.day,prev?.nest?.finds?.day,now))return false;
  // Gifts for reaching a level are taken in order, each one once.
  const gifts=next.levelGift??0,taken=prev?.levelGift??0;
  if(!Number.isSafeInteger(gifts)||gifts<taken||gifts>Math.max(taken,levelGifts.length))return false;

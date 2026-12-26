@@ -64,7 +64,7 @@ export function orbs({group,low,cpu}){
   update(n,{t,dt,camera,yaw,px,still}){
    camera.updateMatrixWorld();
    const clear=clamp(1-n.grey*1.05),night=clamp((n.night-.35)/.4),day=clamp((.62-n.night)/.35),high=n.y/Math.hypot(n.x,n.y,n.z),turn=Math.atan2(n.x,n.z)-yaw-Math.PI,wide=camera.aspect>1;
-   const x=Math.sin(turn)*(wide?.46:.5),y=(wide?.42:.5)+.26*clamp((high-.2)/.55),size=2*far*Math.tan(camera.fov*Math.PI/360)*(wide?.2:.115)*(n.night>.5?.8:1+.18*n.hot);
+   const x=Math.sin(turn)*(wide?.46:.34),y=(wide?.42:.5)+.26*clamp((high-.2)/.55),size=2*far*Math.tan(camera.fov*Math.PI/360)*(wide?.2:.115)*(n.night>.5?.8:1+.18*n.hot);
    const show=(o,k)=>{if(!o)return;o.visible=k>.02;if(!cpu)o.material.opacity=k};
    const lit=clear*day,dark=clear*night;
    show(sun.body,cpu?lit>.4?1:0:lit);show(moon.body,cpu?dark>.4?1:0:dark);

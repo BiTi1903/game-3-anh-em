@@ -14,6 +14,7 @@ import {nestScene} from './nest-scene.js';
 import {outings,outingHTML} from './nest-outing.js';
 import {canRide,canAct,rides} from './nest-play.js';
 import {openSky,partOf} from './nest-weather.js';
+import {corners,finds,foundToday,pickUp,stageOf} from './nest-finds.js';
 import {neighbourhood} from './nest-neighbours.js';
 import {guide as guideOf,guideHTML} from './nest-guide.js';
 import {cover,painted,sips} from './nest-loading.js';
@@ -247,7 +248,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   drop();outing.cut();const from=mode;mode=next;want='';box.dataset.mode=mode;
   // The tool of another home may not exist in this one.
   if(!kit().some(t=>t[0]===tool))tool='room';
-  const live=mode==='walk';easy();scene.sideBy(live);
+  const live=mode==='walk';easy();scene.sideBy(live);if(live)seasons();
   if(live){
    scene.set({out:false});scene.grid(false);
    if(!scene.hero)arrive();
@@ -300,7 +301,19 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  // The sky has changed by itself, or thunder follows its light.
  function skied(at){
   if(at==='thunder'){if(!sheetName)setTimeout(()=>{if(alive&&!document.hidden)tone('nest:thunder')},500+Math.random()*1000);return}
-  if(alive&&home){skyline();side()}
+  if(alive&&home){skyline();side();seasons();visitor()}
+ }
+ // The corner of the season, and in the player's own yard the things of today.
+ function seasons(){
+  const day=gameDate(),f=mine()?state.finds:ctx.finds;
+  scene.season({stage:k=>stageOf(f,k),hunt:mine()&&guide?.on!=='home'?{day,gone:i=>state.finds.day===day&&!!(state.finds.got>>i&1),found}:null})
+ }
+ function found(i){
+  const season=scene.sky.season,q=pickUp(state.finds,season,i,gameDate());if(!q)return;
+  user.coins+=q.gold;user.xp+=q.xp;keep(q.done);tone(q.done||q.grown?'reward':'coin');bar();visitor();
+  const {name,thing,steps}=corners[season],pay='+'+money(q.gold)+' vàng, +'+q.xp+' EXP';
+  if(q.grown)seasons();
+  toast(q.grown?name+' lớn thêm: '+steps[q.stage]+'! '+pay+'.':q.done?'Nhặt đủ '+thing+' hôm nay! '+pay+'.':'Nhặt được '+thing+' '+q.n+'/'+finds.most+'. '+pay+'.')
  }
  // Rain, wind and crickets come from sound-scene.js, which reads this mark.
  const skyline=()=>{const {sky,t}=scene.sky;box.dataset.sky={mua:'mua',giong:'mua',bao:'bao',tuyet:'tuyet'}[sky]||partOf(t)};
@@ -799,10 +812,13 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  // Once a day a pet from the island drops in and leaves something for a cosy home.
  const visitorPay=()=>{const xp=Math.min(nestPay.guestMost,nestPay.guest+Math.floor(score.total/nestPay.guestPer));return {xp,gold:xp*nestPay.guestGold}};
  function visitor(){
-  const el=find('.nsVisitor'),day=gameDate(),here=mine()&&!outing.on()&&mode==='walk'&&state.day!==day&&!shooting;el.hidden=!here;if(!here)return;
+  const el=find('.nsVisitor'),day=gameDate(),here=mine()&&!outing.on()&&mode==='walk'&&!shooting,gift=here&&state.day!==day,n=foundToday(state.finds,day),seek=here&&!gift&&n<finds.most&&!guide?.on;
+  el.hidden=!gift&&!seek;el.dataset.do=seek?'seek':'gift';if(el.hidden)return;
+  if(seek){el.innerHTML=view.findChip(scene.sky.season,n);return}
   const who=1+[...day].reduce((n,c)=>(n*31+c.charCodeAt(0))%9973,3)%(petNames.length-1),pay=visitorPay();
   el.innerHTML=view.petFace(who)+'<span><b>'+petNames[who]+' ghé chơi</b><small>Nhận quà '+money(pay.gold)+' vàng, '+pay.xp+' EXP</small></span>'
  }
+ function seek(){if(!scene.toFind()){tone('error');toast(scene.finds?'Chưa có lối đi tới đó.':'Sân đang chật, dọn bớt đồ rồi quay lại nhé.')}else tone('tab',2)}
  function takeGift(){
   const day=gameDate();if(state.day===day)return;
   const pay=visitorPay();state.day=day;user.coins+=pay.gold;user.xp+=pay.xp;keep(true);tone('reward');toast('Khách khen nhà ấm cúng! Bạn nhận '+money(pay.gold)+' vàng và '+pay.xp+' EXP.');visitor();bar()
@@ -831,7 +847,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   try{
    const {nest,name:who}=await visit({garden:'home',target:id});if(!alive||way.open)return;
    const next=decode(nest.plan,{level:nest.level}),rest=sips();way.step(.3,'Đang sang nhà '+who+'…');if(!await furnish(way,rest,next.items,.35,.85)||way.open)return;
-   way.take(null);rememberFriend(id);shut();outing.cut();level=nest.level;home=next;ctx={kind:'guest',id,name:who,score:nest.score};lane?.keep(id,who,nest);last=picture();past=[];ahead=[];
+   way.take(null);rememberFriend(id);shut();outing.cut();level=nest.level;home=next;ctx={kind:'guest',id,name:who,score:nest.score,finds:nest.finds};lane?.keep(id,who,nest);last=picture();past=[];ahead=[];
    scene.leave();scene.view.f=0;onFloor=0;scene.load(home,level);scene.setAir(openSky(),{now:true,calm:false});scene.frameAll({yaw:.62,now:true});setMode('walk');
    way.step(.92);await scene.prepare(rest);if(!alive)return;await way.done();tone('bloom')
   }catch(e){way.close();if(alive)toast(e.message||'Nhà này tạm đóng cửa.')}
@@ -846,8 +862,8 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   const at=ctx.id||'',turn=++calls;if(!lane||free())return;
   try{
    const list=await lane.beside(at);if(!alive||turn!==calls||mode!=='walk'||free()||(ctx.id||'')!==at)return;
-   const built=scene.neighbours(list.map(({side,id,name:who,nest})=>id?{side,id,key:id+nest.score,label:'Nhà '+esc(who),name:'Nhà '+who,who,nest,home:decode(nest.plan,{level:nest.level}),level:nest.level}:
-    {side,id,key:'me',label:'Nhà mình',name:'Nhà mình',home:decode(state.plan,{level:state.level,own:state.own,paid:state.skins}),level:state.level}));
+   const built=scene.neighbours(list.map(({side,id,name:who,nest})=>id?{side,id,key:id+nest.score,label:'Nhà '+esc(who),name:'Nhà '+who,who,nest,home:decode(nest.plan,{level:nest.level}),level:nest.level,finds:nest.finds}:
+    {side,id,key:'me',label:'Nhà mình',name:'Nhà mình',home:decode(state.plan,{level:state.level,own:state.own,paid:state.skins}),level:state.level,finds:state.finds}));
    if(!pointed&&list.some(q=>q.id)&&mine()&&!guide.on){pointed=true;toast('Có cầu sang '+list.filter(q=>q.id).map(q=>'nhà '+q.name).join(' và ')+' ở hai bên sân.')}
    await built
   }catch{/* Without neighbours the home stands alone. */}
@@ -859,7 +875,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  function land(n){
   if(!alive||mode!=='walk')return;
   shut();trial=null;past=[];ahead=[];onFloor=0;unsaved=false;level=n.level;
-  if(n.id){rememberFriend(n.id);ctx={kind:'guest',id:n.id,name:n.who,score:n.nest.score};home=decode(n.nest.plan,{level})}
+  if(n.id){rememberFriend(n.id);ctx={kind:'guest',id:n.id,name:n.who,score:n.nest.score,finds:n.nest.finds};home=decode(n.nest.plan,{level})}
   else{ctx={kind:'mine'};level=state.level;home=decode(state.plan,{level,own:state.own,paid:state.skins})}
   last=picture();scene.walkOn(n,home,level);scene.setAir(openSky(),{calm:false});count();
   dock();bar();drawer();visitor();skyline();tone('bloom');toast(n.id?'Bạn đang ở nhà '+n.who+'. Qua cầu để về.':'Về tới nhà rồi!');nextDoor()
@@ -916,7 +932,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
    const id=held.id,to=(state.shine[id]||0)+1;if(to>2||!spend(shineCost(id,to)))return;
    state.shine[id]=to;told=0;tone('improve');keep(true);count();bar();drawer();toast(items[id].name+' đã lên '+(to+1)+' sao!')
   },
-  levelUp,deliver,leaveJob:goHome,gift:takeGift,visit:findFriends,snap:()=>shoot(true),unshoot:()=>shoot(false),snapNow
+  levelUp,deliver,leaveJob:goHome,gift:takeGift,seek,visit:findFriends,snap:()=>shoot(true),unshoot:()=>shoot(false),snapNow
  };
  // Roofs and ground change the whole home as soon as they are owned.
  function wear(key){untry();if(key[0]==='r'){home.roof=[Number(key.slice(1)),home.roof[1]];scene.refresh('roof')}else{home.ground=Number(key.slice(1));scene.refresh('ground')}done()}

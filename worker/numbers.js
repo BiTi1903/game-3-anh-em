@@ -18,6 +18,7 @@ import '../public/guard-pay.js';
 import '../public/guard-progress.js';
 import '../public/journey.js';
 import '../public/nest-pay.js';
+import '../public/nest-finds.js';
 import '../public/nest-weather.js';
 import '../public/nest-treasure.js';
 import '../public/nest-vip.js';
