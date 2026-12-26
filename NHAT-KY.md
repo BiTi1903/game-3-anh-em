@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 27/12/2026 · Sửa giao diện điện thoại theo báo cáo UI/UX, phần Tổ Ấm và ba đảo (PR #PRNUM)
+## 27/12/2026 · Sửa giao diện điện thoại theo báo cáo UI/UX, phần Tổ Ấm và ba đảo (PR 91)
 
 - Tổ Ấm: hai mục Khách quen và Khách quý hiện đủ, chia đôi chiều rộng. Trước đó chúng dùng chung lớp `nsWho` với ảnh đại diện bạn bè nên co còn 40 px.
 - Đảo Pet: nút cho ăn luôn có hình món, kể cả màn 320, 360 px và ngang 568 px. Pet ăn hai món thì hình đứng trước số, chữ không chui dưới nút Ăn.
