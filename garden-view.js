@@ -1,4 +1,4 @@
-import {tiers,floors} from './farm.js?v=a7523f7c1f2f';
+import {tiers,floors} from './farm.js?v=b7cc013537e9';
 
 // A mounted garden keeps its own scroll position across inventory changes.
 export function gardenGestures(root,state,execute,tone,simple,updatePlots){

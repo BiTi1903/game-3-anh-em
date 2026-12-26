@@ -1,16 +1,16 @@
-import {serverNow} from './clock.js?v=a7523f7c1f2f';
-import {farmIcon} from './farm-art.js?v=a7523f7c1f2f';
-import {glyph} from './scene-ui.js?v=a7523f7c1f2f';
-import {legend} from './legend.js?v=a7523f7c1f2f';
-import {grow,gardenState,helpFriend,helping,points,petLevel,shiftFor,petWork,habitats,terraces,tiers,tierOf,potKey} from './farm.js?v=a7523f7c1f2f';
-import {potStyle,sprout,produce} from './planters.js?v=a7523f7c1f2f';
-import {afterPaint} from './after-paint.js?v=a7523f7c1f2f';
-import {places} from './places.js?v=a7523f7c1f2f';
-import {petGrade} from './pet-traits.js?v=a7523f7c1f2f';
-import {gradeName} from './grade-name.js?v=a7523f7c1f2f';
-import {previewIsland} from './island-picture.js?v=a7523f7c1f2f';
-import {habitatScene} from './pet-habitat.js?v=a7523f7c1f2f';
-import {rememberFriend} from './known-friends.js?v=a7523f7c1f2f';
+import {serverNow} from './clock.js?v=b7cc013537e9';
+import {farmIcon} from './farm-art.js?v=b7cc013537e9';
+import {glyph} from './scene-ui.js?v=b7cc013537e9';
+import {legend} from './legend.js?v=b7cc013537e9';
+import {grow,gardenState,helpFriend,helping,points,petLevel,shiftFor,petWork,habitats,terraces,tiers,tierOf,potKey} from './farm.js?v=b7cc013537e9';
+import {potStyle,sprout,produce} from './planters.js?v=b7cc013537e9';
+import {afterPaint} from './after-paint.js?v=b7cc013537e9';
+import {places} from './places.js?v=b7cc013537e9';
+import {petGrade} from './pet-traits.js?v=b7cc013537e9';
+import {gradeName} from './grade-name.js?v=b7cc013537e9';
+import {previewIsland} from './island-picture.js?v=b7cc013537e9';
+import {habitatScene} from './pet-habitat.js?v=b7cc013537e9';
+import {rememberFriend} from './known-friends.js?v=b7cc013537e9';
 
 // Visiting uses a read-only snapshot. Only the recipient applies a delivered
 // watering or gift, along with its receipt, when opening the list of friends.
@@ -125,7 +125,7 @@ export function visits({visit,dialog,button,esc,user,popup,names,save}){
    const turn=request;
    frame('<canvas class="visitReef" aria-label="Chạm để chọn cá"></canvas>',guestTank.fish.length+' cá');
    const [{reefScene},{aquarium,species,level,fishGrade}]=await Promise.all([
-    import('./reef.js?v=a7523f7c1f2f'),import('./aquarium.js?v=a7523f7c1f2f'),new Promise(done=>requestAnimationFrame(()=>setTimeout(done,0)))
+    import('./reef.js?v=b7cc013537e9'),import('./aquarium.js?v=b7cc013537e9'),new Promise(done=>requestAnimationFrame(()=>setTimeout(done,0)))
    ]);
    if(request!==turn||!popup.open||!popup.isConnected)return;
    const tank=aquarium({...guestTank,version:2,visits:[1,1,1,1]});
