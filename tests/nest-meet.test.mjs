@@ -122,3 +122,14 @@ test('Tele resolves the current home, excludes private rooms, and shows only own
  ann.say({at:null});assert.equal(s.nest.locate({me:b,target:a}),null);
  bo.readyState=2;s.nest.close(bo);assert.equal(s.nest.locate({me:a,target:b}),null)
 });
+
+test('Simultaneous riders pick separate places, respect the floor and release the seat on leaving',t=>{
+ const s=street(t),one=s.join(a),two=s.join(b),three=s.join(c);
+ for(const p of [one,two,three])p.say({at:a,by:[],p:stand()});
+ const take=(who,seat,f=0)=>who.say({p:[2,f,0,0,0,0],it:['bunk',0,100,1,2,seat]});
+ take(one,0);two.take();take(two,0);assert.equal(two.take().at(-1).seat,1);
+ take(two,1);three.take();take(three,0);assert.equal(three.take().at(-1).seat,-1);
+ take(three,0,1);assert.deepEqual(three.take(),[]);
+ one.say({p:stand()});three.take();take(three,0);assert.deepEqual(three.take(),[]);
+ three.take();two.say({p:stand(),it:['swing',0,100,3,1,2]});assert.deepEqual(three.take(),[])
+});

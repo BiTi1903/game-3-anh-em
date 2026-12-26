@@ -53,7 +53,7 @@ export function nestTouch(app){
   if(it&&(canRide(it.id)||canAct(it.id))&&it.id!=='campfire'&&ui.scene.playing?.it!==it){ui.outing.cut();ui.outing.use(it);return}
   if(ui.outing.on()){ui.outing.off();if(!q)return}
   if(it&&canCast(it.id)){castOn(it);return}
-  if(q&&(q.seat||q.lie)){if(!ui.scene.go(it.f,it.x,it.z,()=>{ui.scene.rest(it);tone('dress');if(isSpecial(it.id))ui.scene.cheer(it,'light')})){tone('error')}return}
+  if(q&&(q.seat||q.lie)){const seat=ui.scene.nearestSeat(it,e.x,e.y);if(!ui.scene.go(it.f,it.x,it.z,()=>{if(!ui.scene.rest(it,seat))return;tone('dress');if(isSpecial(it.id))ui.scene.cheer(it,'light')})){tone('error')}return}
   if(it?.id==='stairs'){const up=ui.scene.hero.f===it.f?1:0,a=it.r*Math.PI/180,s=up?-1.9:1.9;ui.scene.go(it.f+up,it.x+Math.sin(a)*s,it.z+Math.cos(a)*s);return}
   if(q&&q.lamp){it.off=it.off?0:1;ui.scene.refresh('items');tone('adjust',it.off?10:40);if(!it.off&&gleams(it.id)){ui.scene.cheer(it,'light');tone('nest:spark')}if(mine())done();return}
   if(q&&gleams(it.id)&&!soundOf(it.id)){ui.scene.cheer(it,'light');tone('nest:spark')}
@@ -93,7 +93,7 @@ export function nestTouch(app){
      return {...turn,tap(){const other=over.length&&ui.scene.itemAt(e.x,e.y);if(ui.ghost){const drag=dragHeld(e);drag.move(e);drag.end();return}if(other&&other!==ui.held){drop();hold(other);tone('pan:take')}else{drop();tone('pan:place')}}}
     }
     const it=ui.scene.itemAt(e.x,e.y);
-    if(it)long=setTimeout(()=>{if(act?.wait===it){hold(it);tone('pan:take');act=dragHeld(e);navigator.vibrate?.(12)}},330);
+    if(it)long=setTimeout(()=>{if(act?.wait===it){hold(it,false,false);tone('pan:take');act=dragHeld(e);navigator.vibrate?.(12)}},330);
     return {...turn,wait:it,tap(){if(it){hold(it);tone('pan:take')}}}
    }
    if(ui.mode==='paint'){

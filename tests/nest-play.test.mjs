@@ -18,7 +18,7 @@ function yard(change,level=6){
  for(const it of home.items){const b=new T.Group();b.userData={it,moves:[],stars:[],lively:canRide(it.id)};b.position.set(it.x,0,it.z);bodies.set(it.n,b)}
  const host={home,bodies,hero,herd:[],world:new T.Group(),paint:{solid:new T.MeshBasicMaterial()},ground:(f,x,z)=>groundAt(home,f,x,z),lot:()=>lotOf(level),tall:()=>3,
   ways:it=>walkways({...home,items:home.items.filter(o=>o!==it)},level),roomy:()=>false,say:w=>said.push(w),shaken(){}};
- return {home,hero,said,play:playground(host)}
+ return {home,hero,said,host,play:playground(host)}
 }
 const run=(play,s)=>{for(let t=0;t<s;t+=.04)play.frame(.04,t)};
 
@@ -80,5 +80,33 @@ test('The three tourers make a complete crossing and keep their driver and origi
   run(play,8);assert.equal(landed,1);assert.ok(landingX>21,id);assert.equal(hero.rest.it,it);assert.deepEqual(it,original);
   assert.equal(hero.y>1,id==='auroragt');assert.ok(hero.actor.a.scale.y<.7);
   play.stop();assert.equal(hero.actor.a.scale.y,1)
+ }
+});
+
+test('Shared furniture and toys fit the model, release the rider and never duplicate the driver',async()=>{
+ const {capacity,passengers,restSpots}=await import('../public/nest-seats.js');
+ const {driverFit}=await import('../public/nest-play.js');
+ for(const item of Object.values(items)){
+  const id=item.id;
+  if(!item.lie&&!item.seat&&!canAct(id)&&!canRide(id))continue;
+  assert.ok(driverFit(id,100)>0&&driverFit(id,100)<=1,id);
+  assert.equal(driverFit(id,50),driverFit(id,100)/2,id);
+  if(canRide(id))assert.equal(capacity(id),1+(passengers[id]?.length||0),id);
+  if((item.lie||item.seat)&&!canAct(id)&&!canRide(id))assert.equal(restSpots(id).length,capacity(id),id)
+ }
+ assert.equal(restSpots('bunk')[1][2],.95);
+ for(const id of ['swing','tswing','seesaw','roundabout','jacuzzi','pool','slide','tandem']){
+  const {play,hero,home,host}=yard(h=>addItem(h,id,{x:0,z:0})),it=home.items[0],a=hero.actor.a;
+  const b=host.bodies.get(it.n);b.userData.trip={run:0,gait:0,rev:0,steer:0};
+  host.occupied=()=>0;assert.ok(play.start(it));run(play,.2);
+  const first=a.position.clone();assert.ok(a.scale.x<1,id);play.stop();assert.equal(a.scale.x,1);
+  host.occupied=()=>1;host.lift=()=>b;
+  if(id!=='slide'){
+   assert.ok(play.start(it),id);run(play,.2);
+   assert.ok(first.distanceTo(a.position)>.41,id);
+   if(id==='tandem'){assert.equal(play.now.kind,'passenger');b.position.x=2;run(play,.2);assert.equal(a.position.x,2)}
+   play.stop()
+  }
+  host.occupied=()=>2**capacity(id)-1;assert.equal(play.start(it),false);assert.equal(play.now,null)
  }
 });

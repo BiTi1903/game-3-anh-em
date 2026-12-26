@@ -104,9 +104,11 @@ await page.evaluate(async()=>{
   bang:[['icastle',0,-1.1],['ithrone',-3.1,-.5,26],['ipiano',3.2,-.3,-38],['ibear',-1.7,1.2,20],['iswan',1.5,1.5,-48],['ilamp',2,-1.6],['ilamp',-1.9,-1.8,0,1.2],['ichair',-3.6,1.5,40]],
   rong:[['rdragon',0,-.6],['rthrone',-2.8,-.4,24],['rscreen',3,-1.1,-18],['rpillar',-1.7,-1.9,0,1.1],['rpillar',1.7,-1.9,0,1.1],['rdrum',2.4,.9],['rvase',-1.4,1.3],['rlan',-3.1,-.9,0,.9,2.6],['rlan',3.2,.2,0,.9,2.6],['rurn',2.4,.9,0,1,.76],['rvase',3.7,1.1,0,1]],
   sao:[['sgate',0,-1.5],['srocket',-2.8,-.9],['sufo',3,-.6],['srobot',-1.2,1.3,18,1.1],['sdesk',1.4,1.1,-16],['spod',-3.4,1.2,38],['splanet',2.4,-1.6,0,1,2.8]],
-  thien:[['hpalace',0,-1.5],['hphoenix',-3,-.2,22],['hpeacock',3.1,-.1,-24],['hharp',-1.4,1.6,16],['hbath',1.5,1.7,-22],['hchand',-2.6,-1.9,0,.9,2.9]]
+  thien:[['hpalace',0,-1.5],['hphoenix',-3,-.2,22],['hpeacock',3.1,-.1,-24],['hharp',-1.4,1.6,16],['hbath',1.5,1.7,-22],['hchand',-2.6,-1.9,0,.9,2.9]],
+  lien:[['jpagoda',0,-1.5],['jgate',-2.95,-.25,24,.85],['jspring',3,-.1,-23],['jlotus',-2.6,1.45],['jbridge',-.4,1.55,12,.95],['jseat',1.92,1.45,-25],['jbell',2.46,-1.25,0,.83,2.4]],
+  tinhvan:[['zxtemple',0,-1.7],['zxsolar',-3,0,18],['zxthrone',2.95,0,-24],['zxscope',-1.92,1.7,12],['zxdesk',.2,1.55],['zxgem',2,1.7],['zxmoon',-2.64,-1.65,0,.8,2.5]]
  };
- const heights={hoi:4.7,tien:4,phep:4,sao:4.1,thien:4.1};
+ const heights={hoi:4.7,tien:4,phep:4,sao:4.1,thien:4.1,lien:4.27,tinhvan:4.6};
  window.banner=id=>{
   const set=sets.find(q=>q.id===id),W=900,H=500,r=make(W*2,H*2),env2=surroundings(r),s=stage(6.4,new T.Vector3(0,1,0),undefined,[-.5,1.25,.9]);s.environment=env2.texture;r.toneMappingExposure=.9;
   const pale=new T.Color(set.ink[0]),deep=new T.Color(set.ink[1]),floor=(y,k,c)=>{const m=new T.Mesh(new T.CylinderGeometry(5.3*k,5.4*k,.22,96),new T.MeshStandardMaterial({color:c,roughness:.42,metalness:.05}));m.scale.z=.6;m.position.y=y;m.receiveShadow=true;s.add(m)};

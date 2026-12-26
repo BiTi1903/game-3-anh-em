@@ -3,9 +3,13 @@
 const tau=Math.PI*2,clamp=x=>Math.max(0,Math.min(1,x));
 const light={
  mist:['#a9eaff','#eaffff'],lotus:['#22efc2','#ffa2e8'],solar:['#ff763d','#ffe672'],
- prism:['#57eeff','#d89aff'],nova:['#9370ff','#62f4ff']
+ prism:['#57eeff','#d89aff'],nova:['#9370ff','#62f4ff'],
+ ray:['#49bdff','#ffe79b'],sakura:['#ff73b6','#ffddbd'],frost:['#4c92ff','#99fcff'],
+ rune:['#ffa23b','#fff197'],aurora:['#936bff','#49ffd6']
 };
-function paint(c,key,t){
+// A straight shaft descends first. The seal and the landing burst follow the leading edge.
+const columns=new Set(['ray','sakura','frost','rune','aurora']);
+function paint(c,key,t,reach){
  const [base,high]=light[key],open=1-(1-clamp(t*3))**3,turn=t*tau;
  function glow(x,y,r,color){
   const g=c.createRadialGradient(x,y,0,x,y,r);
@@ -26,7 +30,80 @@ function paint(c,key,t){
   for(let i=0;i<8;i++){const a=i*tau/8,d=i%2?r*.23:r;c.lineTo(Math.cos(a)*d*.78,Math.sin(a)*d)}
   c.closePath();c.fillStyle=color;c.fill();c.restore()
  }
- c.lineCap='round';c.scale(.45+.55*open,.45+.55*open);
+ c.lineCap='round';
+ if(columns.has(key)){
+  const end=-reach*(1-clamp(t/.23))**2,pulse=clamp((t-.18)*9)*clamp((1-t)*2.4),w=14+22*pulse;
+  // All gradients share x=0, even when the camera is orbiting the player.
+  const beam=c.createLinearGradient(-w*1.6,0,w*1.6,0);
+  for(const [pos,color] of [[0,base+'00'],[.21,base+'44'],[.42,high+'9a'],[.5,'#ffffffed'],[.58,high+'9a'],[.79,base+'44'],[1,base+'00']])beam.addColorStop(pos,color);
+  c.fillStyle=beam;c.fillRect(-w*1.6,-reach,w*3.2,reach+end);
+  for(const side of [-1,1]){
+   for(let i=0;i<3;i++){
+    const x=side*(w+i*5),top=-reach-i*9;
+    c.fillStyle=i===0?high+'aa':base+'80';c.fillRect(x-.7,top,1.4,end-top)
+   }
+   if(key==='aurora'){
+    for(let j=0;j<2;j++){
+     c.beginPath();c.moveTo(0,end);
+     c.bezierCurveTo(side*(117-j*26),end-76,side*(-54+j*24),-reach*.57,side*72,-reach);
+     c.bezierCurveTo(side*(2+j*19),-reach*.49,side*(134-j*19),end-50,0,end);
+     c.fillStyle=(j?base:high)+'aa';c.fill()
+    }
+   }
+  }
+  glow(0,end,56,high);star(0,end,24,'#fff');
+  if(!pulse)return;
+  c.save();c.scale(pulse,pulse);
+  c.save();c.scale(1,.29);glow(0,0,103,base);
+  ring(0,0,82,base,5);ring(0,0,80,'#fff',1.5);ring(0,0,74,high,2);
+  ring(0,0,48,'#ffffffcf',2);
+  for(let i=0;i<12;i++){
+   const a=turn*.46+i*tau/12;
+   ring(0,0,88,high,2,88,a,.36);
+   facet(63*Math.cos(a),63*Math.sin(a),4,9,a+Math.PI/2,high)
+  }
+  if(key==='rune'||key==='ray'){
+   for(let k=0;k<2;k++){
+    c.beginPath();
+    for(let i=0;i<3;i++){
+     const a=i*tau/3+k*tau/6-turn*.45;
+     c.lineTo(71*Math.cos(a),71*Math.sin(a))
+    }
+    c.closePath();c.strokeStyle='#fffbe2';c.lineWidth=2.2;c.stroke()
+   }
+  }
+  c.restore();
+  if(key==='rune'){
+   for(let i=0;i<3;i++){
+    const y=-22-i*49+Math.sin(turn+i)*7,r=49+i*5;
+    ring(0,y,r,high,1.5,9);ring(0,y-6,r,base,1,9);
+    for(let j=0;j<8;j++){
+     const a=(i===1?-turn:turn)+tau*j/8;
+     facet(r*Math.cos(a),y-3+9*Math.sin(a),2.5,6,0,'#fff6cd')
+    }
+   }
+  }else if(key==='frost'){
+   for(const side of [-1,1])for(let i=0;i<4;i++){
+    const x=side*(36+11*i),h=29+37*Math.sin((i+1)*2.2)**2;
+    facet(x,-h*.37,10,h*.72,side*(.1+.12*i),i%2?base:high);
+    star(x,-h,6,'#ffffff')
+   }
+  }
+  for(let i=0;i<22;i++){
+   const f=(t*1.25+i*.618)%1,x=(i%2?-1:1)*(21+(i*41)%51+Math.sin(turn+i)*9);
+   const y=(key==='sakura'?f-1:-f)*Math.min(170,reach),r=(3+i%6)*Math.sin(f*Math.PI);
+   if(key==='sakura'&&i%3){
+    c.save();c.translate(x,y);c.rotate(turn+i);
+    for(let j=0;j<5;j++){
+     c.rotate(tau/5);c.fillStyle=j%2?high:'#ff99ca';
+     c.beginPath();c.ellipse(0,-r*.55,r*.34,r*.56,0,0,tau);c.fill()
+    }
+    c.restore()
+   }else star(x,y,r,i%3?'#fff':high)
+  }
+  c.restore();return
+ }
+ c.scale(.45+.55*open,.45+.55*open);
  c.shadowColor=base;c.shadowBlur=5;
  c.save();c.scale(1,.26);
  glow(0,0,93,base);ring(0,0,75,base,4);ring(0,0,68,'#ffffff',1.6);
@@ -60,7 +137,7 @@ function paint(c,key,t){
    c.restore()
   }
  }else if(key==='nova'){
-  c.save();c.translate(0,-53);c.rotate(-.36);c.scale(1,.52);
+  c.save();c.translate(0,-62);c.scale(1,.52);
   glow(0,0,118,base);glow(0,0,62,high);
   for(let arm=0;arm<3;arm++)for(let i=0;i<65;i++){
    const r=9+i*1.48,a=turn+arm*tau/3+i*.065+Math.sin(19*i)*.1,x=r*Math.cos(a),y=r*Math.sin(a);
@@ -76,7 +153,7 @@ function paint(c,key,t){
  // A column of light dissolves into rising sparks.
  const beam=c.createLinearGradient(0,-130,0,0);beam.addColorStop(0,base+'00');beam.addColorStop(1,high+'aa');
  c.fillStyle=beam;
- for(let i=-2;i<=2;i++)c.fillRect(i*16,-130,i===0?7:2,130);
+ for(let i=-2;i<=2;i++)c.fillRect(i*16-(i===0?3.5:1),-130,i===0?7:2,130);
  glow(0,-4,52,'#ffffff');
  for(let i=0;i<(key==='mist'?12:30);i++){
   const h=(i*.618+t)%1,x=Math.sin(i*3.79+turn*.4)*(42+i%6*8);
@@ -88,8 +165,9 @@ export function nestPortals({ui,box}){
  function play(canvas,key,point,local){
   const c=canvas.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,start=performance.now();
   if(!c||!Object.hasOwn(light,key)){canvas.remove();return}
+  let observer;
   const frame=now=>{
-   if(!canvas.isConnected||!ui.alive)return;
+   if(!canvas.isConnected||!ui.alive){observer?.disconnect();return}
    const scene=ui.scene,age=Math.max(0,(now-start)/1900);
    if(point&&(age>=1||scene!==point.scene||scene.view.f!==point.f)){canvas.remove();return}
    const r=canvas.getBoundingClientRect(),w=r.width,h=r.height,pixel=Math.min(devicePixelRatio,1.5);
@@ -97,7 +175,7 @@ export function nestPortals({ui,box}){
     canvas.width=Math.round(w*pixel);canvas.height=Math.round(h*pixel)
    }
    c.setTransform(pixel,0,0,pixel,0,0);c.clearRect(0,0,w,h);
-   let x=w/2,y=h*.76,size=Math.min(w/230,h/185);
+   let x=w/2,y=h*.79,size=Math.min(w/244,h/196);
    if(point){
     if(local&&scene.cam==='first'){y=h*.8;size=Math.min(w/210,h/170)}
     else{
@@ -107,10 +185,12 @@ export function nestPortals({ui,box}){
    }
    const t=calm?.46:point?age:age%1;
    c.save();c.translate(x,y);c.scale(size,size);c.globalAlpha=calm?(point?clamp((1-age)*2):1):Math.min(clamp(t*10),clamp((1-t)*3.5));
-   if(size)paint(c,key,t);c.restore();
+   if(size)paint(c,key,t,Math.max(160,y/size+1));c.restore();
    if(point||!calm)requestAnimationFrame(frame)
   };
-  requestAnimationFrame(frame)
+  if(calm&&!point){
+   observer=new ResizeObserver(()=>frame(performance.now()));observer.observe(canvas)
+  }else requestAnimationFrame(frame)
  }
  function flash(key,{f=ui.scene.view.f,x,y,z},local=true){
   // Bound the number of canvases even if a whole group arrives together.

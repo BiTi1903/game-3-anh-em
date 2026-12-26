@@ -10,7 +10,11 @@ export function nestMeet(app){
  // Where the player is: '' is their own home. A room built for a guest is private.
  const at=()=>ui.ctx.kind==='job'?null:ui.ctx.id||'';
  // On a walk others see every step. While somebody builds they stand where they were.
- const pose=()=>last=ui.mode==='walk'&&ui.scene.pose()||last;
+ const pose=()=>{
+  if(ui.mode==='walk')last=ui.scene.pose()||last;
+  else if(last?.it)last={p:[0,...last.p.slice(1,6)],it:null};
+  return last
+ };
  function drop(){const old=ws;ws=null;place=told='';seen=0;ui.scene?.crowd.clear();if(old)try{old.close()}catch{}}
  function connect(now){
   next=now+wait;wait=Math.min(60000,wait*2);
@@ -25,6 +29,16 @@ export function nestMeet(app){
  }
  function hear(d){
   const {crowd}=ui.scene;
+  if(d.seat!==undefined){
+   const play=ui.scene.playing||ui.scene.hero?.rest;
+   if(!play||play.show||play.seat!==d.it[5]||play.it.id!==d.it[0]||play.it.f!==d.f||Math.hypot(play.it.x-d.it[3],play.it.z-d.it[4])>.01)return;
+   if(d.seat<0||play.kind==='ride'){
+    if(play.kind)ui.outing.off();else ui.scene.stand(ui.scene.ways().reach(play.it.f,play.it.x,play.it.z));
+    toast('Chỗ này đã có bạn dùng. Chọn chỗ khác nhé!')
+   }else if(!play.kind)ui.scene.rest(play.it,d.seat);
+   else play.seat=d.seat;
+   told='';place='';return
+  }
   if(d.flash){
    if(d.at===at()&&d.p[1]===ui.scene.view.f)app.flash(d.flash,{x:d.p[2],y:d.p[3],z:d.p[4]},false)
   }else if(d.in){crowd.enter(d.in);greet(d.in)}

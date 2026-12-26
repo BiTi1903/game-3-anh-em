@@ -12,7 +12,7 @@ export function nestModes(app){
  const {ui,user,tone,toast,onBack,box,wide,scope,paints,free,seen,kit,picture,count,frame,bar,side,dock,hint,easy,drawer,shelve}=app;
  function setMode(next,key){
   if(next==='jobs'){app.openSheet('orders');return}
-  app.drop();ui.outing.cut();const from=ui.mode;ui.mode=next;ui.want='';box.dataset.mode=ui.mode;
+  app.drop();ui.outing.cut();const from=ui.mode;ui.mode=next;ui.want='';ui.open=false;ui.samples=false;box.dataset.mode=ui.mode;
   // The tool of another home may not exist in this one.
   if(!kit().some(t=>t[0]===ui.tool))ui.tool='room';
   const live=ui.mode==='walk';easy();ui.scene.sideBy(live);if(live)app.seasons();
@@ -31,6 +31,7 @@ export function nestModes(app){
   hint(live?'walk':ui.mode==='deco'?'deco':ui.mode==='build'?ui.tool:paints()+':'+scope[paints()]);
   dock();bar();drawer();app.visitor();if(live)app.nextDoor();
   // Walls are painted from closer by, once the drawer has taken its place.
+  if(ui.mode==='build'&&from!=='build'&&from!=='walk')ui.scene.frameAll({pitch:1.05,k:.86});
   if(ui.mode==='paint'&&!app.facade()&&from==='walk')ui.scene.frameHome({pitch:.86})
  }
  const equipped=()=>equippedPet(user.look,user.farm?.hatched);

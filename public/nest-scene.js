@@ -19,7 +19,8 @@ import {buildWalls,buildFloor,buildRoof,buildIsland,lampPicture,tallRule,freeGro
 import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor,stairStep,most,lean as leanOf} from './nest-rules.js';
 import {walkways} from './nest-walk.js';
 import {bulky,nestCamera,room,slope} from './nest-camera.js';
-import {playground,gesture} from './nest-play.js';
+import {restSpots,available} from './nest-seats.js';
+import {playground,gesture,driverFit} from './nest-play.js';
 import {street,mapBox,joined} from './nest-street.js';
 import {company,poseOf} from './nest-company.js';
 import {cornerLamp,cornerMesh,cornerSpot,yardThings} from './nest-season.js';
@@ -41,7 +42,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // ---- Camera ---------------------------------------------------------------
  // 'free' looks at the home from above, 'back' follows the walk and 'first' looks out from the eyes.
  const quiet=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)');
- const rig=nestCamera({camera,lot:()=>lotOf(level),open:()=>view.out,still:()=>!!quiet?.matches,
+ let streetBox=null;
+ const rig=nestCamera({camera,street:()=>follow&&streetBox,lot:()=>lotOf(level),open:()=>view.out,still:()=>!!quiet?.matches,
   back:(p,yaw,pitch,dist)=>hero?room({home,f:hero.f,tall:w=>!!flat.floors[hero.f]?.(w),big:tallOnes()},p,yaw,pitch,dist):dist}),{eye,goal}=rig;
  const tone=new T.Color();let cam='free',bigs=null;
  const tallOnes=()=>bigs??=bulky(home).filter(it=>it!==out.now?.it);
@@ -199,8 +201,9 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  const ball=new T.Sphere(),boxOf=new T.Box3(),inv=new T.Matrix4(),local=new T.Ray(),hitPoint=new T.Vector3();
  function itemsAt(px,py,filter=()=>true){
   const ray=aim(px,py),list=[];
-  for(const [,b] of bodies){
-   const it=b.userData.it;if(!b.visible||!filter(it))continue;
+  for(const [,parked] of bodies){
+   const it=parked.userData.it,b=parked.visible?parked:live&&crowd.lift(it);
+   if(!b?.visible||!filter(it))continue;
    const q=items[it.id];b.updateMatrixWorld();ball.center.setFromMatrixPosition(b.matrixWorld);
    inv.copy(b.matrixWorld).invert();local.copy(ray).applyMatrix4(inv);
    // Small things get a wider target, so that a thumb can take them.
@@ -297,7 +300,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  function enter(who,pet=null,guest){
   leave();const kitS=hold(),actor=kitS.chef(world,who.hero,walkingLook(who.look),'',true,false,null,'kitchen'),stride=gait();
   actor.a.scale.multiplyScalar(size);actor.a.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.castShadow=true});
-  fixed=false;hero={actor,stride,f:0,x:0,z:lotOf(level).d/2+.6,y:0,yaw:Math.PI,path:[],then:null,rest:null,guest};actor.a.position.set(hero.x,0,hero.z);
+  fixed=false;hero={actor,scale:actor.a.scale.clone(),stride,f:0,x:0,z:lotOf(level).d/2+.6,y:0,yaw:Math.PI,path:[],then:null,rest:null,guest};actor.a.position.set(hero.x,0,hero.z);
   person(actor.a);bring(pet);shade=true;dirty=3
  }
  function bring(p){
@@ -316,7 +319,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  ways.fresh=()=>{walk=null;return ways()};
  // The same ground without the vehicle that is driven over it.
  let open=null;const waysPast=it=>{if(open?.n!==it.n||open.walk!==walk)open={n:it.n,walk:ways(),free:walkways({...home,items:home.items.filter(o=>o!==it)},level)};return open.free};
- const out=playground({world,bodies,herd,ground:(f,x,z)=>out.now?.span?footing(f,x,z):groundAt(home,f,x,z),ways:waysPast,roomy:(x,z)=>!!rooms[0]?.at(x,z)?.inside,lot:()=>lotOf(level),
+ const out=playground({world,bodies,herd,occupied:it=>crowd.occupied(it),lift:it=>crowd.lift(it),ground:(f,x,z)=>out.now?.span?footing(f,x,z):groundAt(home,f,x,z),ways:waysPast,roomy:(x,z)=>!!rooms[0]?.at(x,z)?.inside,lot:()=>lotOf(level),
   // The top of the house, where flying begins.
   tall:()=>storey*Math.max(1,home.floors.filter(q=>q.tiles.size).length)+.6,
   say(what){const it=out.now?.it;if(it&&plays[it.id])charm.round(it);onPlay?.(what)},shaken(){walk=null;fixed=false;shade=true;dirty=3;stale.add('lamps')},
@@ -371,16 +374,30 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   if(hero.f===it.f&&!hero.rest&&far<edge+1){hero.path=[];hero.then=null;answer();return true}
   if(!go(it.f,it.x+dx/far*near,it.z+dz/far*near,answer))answer();return true
  }
- function stand(at){if(out.now)out.stop();const q=hero.rest;hero.rest=null;if(q?.it&&spells[q.it.id]?.sit)charm.shut(q.it);if(at){hero.x=at.x;hero.z=at.z}hero.y=groundAt(home,hero.f,hero.x,hero.z);hero.actor.a.rotation.set(0,hero.yaw,0);return q}
+ function stand(at){if(out.now)out.stop();const q=hero.rest;hero.rest=null;hero.actor.a.scale.copy(hero.scale);if(q?.it&&spells[q.it.id]?.sit)charm.shut(q.it);if(at){hero.x=at.x;hero.z=at.z}hero.y=groundAt(home,hero.f,hero.x,hero.z);hero.actor.a.rotation.set(0,hero.yaw,0);return q}
  // Sit on or lie in a piece of furniture.
- function rest(it){
-  const q=items[it.id],s=it.s/100,a=it.r*Math.PI/180,lie=!!q.lie,wide=q.w*s;
-  hero.path=[];hero.rest={it,lie};hero.f=it.f;hero.yaw=a;
-  // Take the nearest place on a long seat.
-  const dx=hero.x-it.x,dz=hero.z-it.z,along=clamp(dx*Math.cos(a)-dz*Math.sin(a),-wide/2+.45,wide/2-.45),off=wide>1.1?along:0,ahead=lie?0:q.d*s*.06;
-  hero.x=it.x+Math.cos(a)*off+Math.sin(a)*ahead;hero.z=it.z-Math.sin(a)*off+Math.cos(a)*ahead;hero.y=groundAt(home,it.f,it.x,it.z)+it.y+(lie?q.lie*s+.2:q.seat*s-.26);
-  if(lie){hero.x=it.x+Math.cos(a)*(wide>1.3?clamp(along,-.4,.4):0)+Math.sin(a)*.62*s;hero.z=it.z-Math.sin(a)*(wide>1.3?clamp(along,-.4,.4):0)+Math.cos(a)*.62*s}
-  dirty=2
+ function restPoint(it,slot){
+  const q=items[it.id],s=it.s/100,a=it.r*Math.PI/180,fit=driverFit(it.id,it.s);
+  const [x,z,h=0,face=0]=restSpots(it.id)[slot],ahead=z+(q.lie?.62:q.d*.045);
+  const y=it.y+groundAt(home,it.f,it.x,it.z)+((q.lie||q.seat)+h)*s;
+  return {x:it.x+(x*Math.cos(a)+ahead*Math.sin(a))*s,z:it.z+(ahead*Math.cos(a)-x*Math.sin(a))*s,y:y+(q.lie?.2:-.26)*fit,yaw:a+face,fit}
+ }
+ function rest(it,prefer=0){
+  const q=items[it.id],seat=available(it.id,live?crowd.occupied(it):0,prefer);
+  if(seat<0){onPlay?.('taken');return false}
+  const {x,y,z,yaw,fit}=restPoint(it,seat);
+  Object.assign(hero,{path:[],rest:{it,lie:!!q.lie,seat},f:it.f,yaw,x,y,z});
+  hero.actor.a.scale.copy(hero.scale).multiplyScalar(fit);dirty=2;return true
+ }
+ // Screen distance also distinguishes two beds directly above one another.
+ function nearestSeat(it,px,py){
+  let near=Infinity,seat=0;
+  for(const i of restSpots(it.id).keys()){
+   const {x,y,z}=restPoint(it,i),back=items[it.id].lie?.62*it.s/100:0,a=it.r*Math.PI/180;
+   const p=screen(x-back*Math.sin(a),y,z-back*Math.cos(a)),d=Math.hypot(px-p.x,py-p.y);
+   if(d<near){near=d;seat=i}
+  }
+  return seat
  }
  function step(p,speed,dt){
   if(!p.path.length)return false;
@@ -414,7 +431,15 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   const t=yard.touched(hero.x,hero.z);if(t){yard.take(t.i);bloom.hunt.found(t.i)}
  }
  const redraw=()=>{fixed=false;dirty=Math.max(dirty,3)};
- const lane=street({world,extras,low,cpu,paint,level:()=>level,changed(list){air.beside(list.map(n=>({x:n.x,z:n.dz,r:lotOf(n.level).w*.7+7})));if(!cpu)stale.add('beside');redraw()},redraw});
+ const lane=street({world,extras,low,cpu,paint,level:()=>level,changed(list){
+  const l=lotOf(level);
+  streetBox=list.length?{x:[-l.w/2,l.w/2],z:[-l.d/2,l.d/2]}:null;
+  for(const n of list){
+   const {w,d}=lotOf(n.level),{x,z}=streetBox;
+   x[0]=Math.min(x[0],n.x-w/2);x[1]=Math.max(x[1],n.x+w/2);
+   z[0]=Math.min(z[0],n.dz-d/2);z[1]=Math.max(z[1],n.dz+d/2)
+  }
+  air.beside(list.map(n=>({x:n.x,z:n.dz,r:lotOf(n.level).w*.7+7})));if(!cpu)stale.add('beside');redraw()},redraw});
  // The other players here and next door. nest-meet.js brings them.
  const crowd=company({world,extras,low,cpu,paint,bodies,lane,kit:hold,home:()=>home,shown:f=>shown(f),repose,ridden:()=>out.now?.b,changed:redraw,parked(){stale.add('items');redraw()}});
  const footing=(f,x,z)=>(f?null:lane.ground(x,z))??groundAt(home,f,x,z);
@@ -533,7 +558,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  }
  // Where the player is and where they go, for the camera.
  function strolling(){
-  const drive=out.now?.kind==='ride'?out.now:null,fast=drive?drive.v:pull?2.6:hero.path.length?2.6:0;let head=null;
+  const drive=out.now?.r?out.now:null,fast=drive?drive.kind==='passenger'?1:drive.v:pull?2.6:hero.path.length?2.6:0;let head=null;
   if(drive){if(fast>.35)head=drive.yaw}
   else if(pull)head=Math.atan2(pull.x,pull.z);
   else if(fast){const q=ahead(hero,1.6);if(Math.hypot(q.x-hero.x,q.z-hero.z)>.5)head=Math.atan2(q.x-hero.x,q.z-hero.z)}
@@ -615,7 +640,10 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    const xs=walls.flatMap(w=>[w.x,w.x+1-w.d]),zs=walls.flatMap(w=>[w.z,w.z+w.d]),x1=Math.min(...xs),x2=Math.max(...xs),z1=Math.min(...zs),z2=Math.max(...zs),c=Math.abs(Math.cos(goal.yaw)),s=Math.abs(Math.sin(goal.yaw)),w=x2-x1,d=z2-z1;
    api.frameAll({x:(x1+x2)/2,z:(z1+z2)/2,...o});goal.dist=Math.min(rig.overview(.95),Math.max(9,rig.fits(w*c+d*s+1,(w*s+d*c)*.85+(o.high||3.5))));rig.limit()
   },
-  frameAll(o={}){goal.x=o.x??0;goal.z=o.z??0;goal.y=o.y??view.f*storey;goal.yaw=o.yaw??goal.yaw;goal.pitch=o.pitch??goal.pitch;if(o.now)lean(1);resize();goal.dist=o.dist??rig.overview(o.k);rig.limit();if(o.now)Object.assign(eye,goal);dirty=2},
+  framePiece(it,keepAngle){
+   resize();rig.framePiece(it,groundAt(home,it.f,it.x,it.z),W,H,inset,keepAngle);dirty=3
+  },
+  frameAll(o={}){rig.stopGlide();goal.x=o.x??0;goal.z=o.z??0;goal.y=o.y??view.f*storey;goal.yaw=o.yaw??goal.yaw;goal.pitch=o.pitch??goal.pitch;if(o.now)lean(1);resize();goal.dist=o.dist??rig.overview(o.k);rig.limit();if(o.now)Object.assign(eye,goal);dirty=2},
   // A finger or the mouse is on the picture, or has let go of it.
   grip:on=>{rig.hold(on);dirty=2},
   orbit(dx,dy){rig.orbit(dx,dy);dirty=2},
@@ -624,6 +652,11 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   pan(dx,dy){const x=W/2,y=H/2;rig.drag({x,y},{x:x+dx,y:y+dy});dirty=2},
   // How a walk looks from above: the house in the middle, as far as the player
   // stays in the picture.
+  locate(){
+   if(!hero||rig.chase)return;
+   const who=strolling(),dist=out.now?.r?out.now.r.fly?22:14:W<H?10:8;
+   api.frameAll({x:who.x,z:who.z,y:who.up,dist,pitch:slope(dist)})
+  },
   frameWalk(){
    resize();const tall=W<H,most=tall?26:20;api.frameHome();goal.dist=clamp(goal.dist,tall?14:11,most);goal.pitch=slope(goal.dist);
    if(hero)rig.show(hero);rig.limit();dirty=2
@@ -634,16 +667,24 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   cast,cheer(it,name){charm.flash(it,cheers[name])},shines(fn){shineOf=fn;stale.add('items');dirty=Math.max(dirty,3)},
   // A sheet covers the home: let it settle, then stop drawing what only moves by itself.
   hush(on){hushed=on?performance.now()+350:0;dirty=Math.max(dirty,2)},
-  enter,leave,go,rest,stand,ways,get hero(){return hero},herd,
+  enter,leave,go,rest,nearestSeat,stand,ways,get hero(){return hero},herd,
   // Which way the player is pulled by a stick or a key, or nothing.
   walkBy(x,z){pull=hero&&!out.now&&Math.hypot(x,z)>.12?{x,z}:null},
   pets(pet){dismiss();if(hero)bring(pet);fixed=false;shade=true;dirty=3},
   near:yaw=>goal.yaw+turn(yaw-goal.yaw),get chase(){return rig.chase},get cam(){return cam},set cam(kind){cam=kind;syncCamera()},reach(near,far){rig.set(rig.mode,near,far)},pet(p){petAction(p.rig)},
   // Walk to a vehicle, a swing or a pool and use it.
-  use(it,then){const g=out.gate(it);return go(it.f,g.x,g.z,()=>{if(out.start(it))then?.()})},
+  use(it,then){
+   const lift=crowd.lift(it),g=lift?.position||out.gate(it);
+   return go(it.f,g.x,g.z,()=>{
+    if(lift&&(!crowd.lift(it)||Math.hypot(hero.x-lift.position.x,hero.z-lift.position.z)>3)){onPlay?.('gone');return}
+    if(out.start(it))then?.()
+   })
+  },
   try:it=>out.start(it,{show:true}),steer:(x,z)=>out.stick(x,z),driveTo:(x,z)=>out.driveTo(x,z),
   // Get off. `then` gets the vehicle once it stands on the ground.
-  park(then){out.park(()=>{const old=out.stop();if(!hero)return;hero.f=0;then?.(old);walk=null;const at=ways().beside(0,hero.x,hero.z,[{x:hero.x,z:hero.z}])||ways().reach(0,hero.x,hero.z);if(at)stand(at)})},
+  park(then){out.park(()=>{const old=out.stop();if(!hero)return;
+   const f=old?.kind==='ride'?0:hero.f;hero.f=f;then?.(old);walk=null;
+   const at=ways().beside(f,hero.x,hero.z,[{x:hero.x,z:hero.z}])||ways().reach(f,hero.x,hero.z);if(at)stand(at)})},
   // The homes on both sides: what to show, where a finger or the player is, and crossing.
   neighbours:list=>lane.set(list),sideBy:on=>lane.show(on),bridgeAt:(x,z)=>lane.at(x,z),bridgeNear:()=>hero&&!hero.f&&!out.now?.span&&!out.now?.land&&(!hero.rest||out.now?.kind==='ride')&&(!hero.then||hero.then!==hero.over)?lane.near(hero.x,hero.z,out.now?.r?.fly?6:out.now?4:2.6):null,
   get crossing(){return !!out.now?.span||!!hero&&!hero.f&&hero.path.length>0&&lane.ground(hero.x,hero.z)!==null},cross,walkOn,

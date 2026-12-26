@@ -2,7 +2,8 @@ import * as T from './three.module.min.js';
 import {items,rideSpeed} from './nest-data.js';
 import {footprint} from './nest-rules.js';
 import {kit} from './nest-kit.js';
-import {pose,stir} from './nest-motion.js';
+import {passengers,available} from './nest-seats.js';
+import {stir} from './nest-motion.js';
 import {spells} from './nest-spells.js';
 // Using what stands in the yard: driving, flying, swinging, sliding, swimming.
 // nest-scene.js asks for one frame at a time and nest.js decides what a tap means.
@@ -18,9 +19,9 @@ export const rides={
  scooter:ride([0,.82,-.3],'moto',{lean:1}),xemay:ride([0,.76,-.3],'moto',{lean:1}),sportbike:ride([0,.8,-.34],'moto',{lean:1}),
  pony:ride([0,1.24,-.04],'saddle'),buffalo:ride([0,1.2,-.1],'saddle',{turn:2.6}),
  xichlo:ride([0,.99,-.62],'bike'),foodcart:ride([0,0,-1.42],'push',{turn:3}),
- tuktuk:ride([0,.6,.2],'drive'),golfcart:ride([-.26,.6,-.22],'drive'),car:ride([0,.2,-.12],'drive'),jeep:ride([-.3,.97,-.1],'drive'),
- icecream:ride([-.24,.44,.48],'drive'),pickup:ride([-.26,.42,.1],'drive'),police:ride([-.24,.3,-.04],'drive'),digger:ride([-.24,.84,-.2],'drive',{turn:2.4}),
- camper:ride([-.3,.48,.76],'drive'),firetruck:ride([-.28,.5,.56],'drive'),racecar:ride([0,.52,-.16],'drive'),hotrod:ride([-.2,.75,-.46],'drive'),
+ tuktuk:ride([0,.6,.2],'drive'),golfcart:ride([-.26,.68,-.22],'drive'),car:ride([0,.54,-.12],'drive'),jeep:ride([-.3,.97,-.1],'drive'),
+ icecream:ride([-.24,.6,.48],'drive'),pickup:ride([-.26,.74,.1],'drive'),police:ride([-.24,.62,-.04],'drive'),digger:ride([-.24,.84,-.2],'drive',{turn:2.4}),
+ camper:ride([-.3,.72,.76],'drive'),firetruck:ride([-.28,.7,.56],'drive'),racecar:ride([0,.52,-.16],'drive'),hotrod:ride([-.2,.75,-.46],'drive'),
  convertible:ride([-.24,.68,.04],'drive'),bus:ride([-.3,.74,.96],'drive',{turn:3}),carriage:ride([0,.93,.86],'drive'),tractor:ride([0,.86,-.44],'drive',{turn:3}),
  sleigh:ride([0,.52,.38],'drive',{fly:.8}),hbumper:ride([0,.5,-.2],'drive',{turn:5}),gcloud:ride([0,.42,0],'float',{fly:.6}),
  airballoon:ride([0,.12,0],'wave',{fly:1.6}),helicopter:ride([0,.84,.06],'drive',{fly:2.2}),biplane:ride([0,.93,-.16],'drive',{fly:1.8}),
@@ -30,11 +31,16 @@ export const rides={
 // carries the player · back: how far from the middle they stand.
 const act=(do_,say,o={})=>({do:do_,say,...o});
 export const acts={
- swing:act('ride','Đu xích đu',{at:[0,.5,.02],sit:'swing',on:0}),eggswing:act('ride','Đu xích đu',{at:[0,.62,.06],sit:'swing',on:0}),
+ shower:act('wash','Tắm vòi sen',{end:'Tắt nước'}),basin:act('wash','Rửa tay',{end:'Khóa vòi'}),
+ washer:act('wash','Giặt đồ',{end:'Tắt máy'}),toilet:act('toilet','Ngồi',{end:'Đứng dậy'}),
+ laundry:act('use','Xếp đồ giặt',{arms:'pull',end:'Xong'}),towel:act('use','Lấy khăn',{arms:'reach',end:'Xong'}),
+ bathshelf:act('use','Lấy đồ',{arms:'reach',end:'Xong'}),mirrorbath:act('use','Soi gương',{arms:'wave',end:'Xong'}),
+ swing:act('ride','Đu xích đu',{at:[-.3,.54,.12],other:[.3,.54,.12],sit:'swing',on:0}),
+ tswing:act('ride','Đu xích đu hoa',{at:[-.25,.59,.095],other:[.25,.59,.095],sit:'swing',on:0}),eggswing:act('ride','Đu xích đu',{at:[0,.62,.06],sit:'swing',on:0}),
  seesaw:act('ride','Chơi bập bênh',{at:[1.04,.5,0],face:-pi/2,mate:[-1.04,.5,0],sit:'hold',on:0}),roundabout:act('ride','Quay vòng',{at:[.58,.18,0],face:-pi/2,mate:[-.58,.18,0],sit:'grip',on:0}),
  hcarousel:act('ride','Cưỡi ngựa gỗ',{at:[1.04,.9,0],face:pi,sit:'saddle',on:1}),hammock:act('ride','Nằm võng đu đưa',{at:[-.1,.46,0],face:pi/2,sit:'lie',on:0}),
  trampoline:act('bounce','Nhún nhảy'),slide:act('slide','Chơi cầu trượt'),pool:act('swim','Bơi'),jacuzzi:act('soak','Ngâm bồn',{at:[-.3,.2,-.25]}),
- bathtub:act('soak','Ngâm bồn',{at:[-.42,.06,0],face:pi/2}),clawtub:act('soak','Ngâm bồn',{at:[-.42,.2,0],face:pi/2}),
+ bathtub:act('soak','Ngâm bồn',{at:[-.34,.14,0],face:pi/2}),clawtub:act('soak','Ngâm bồn',{at:[-.34,.24,0],face:pi/2}),
  hoop:act('shoot','Ném bóng rổ',{back:1.9}),goalpost:act('kick','Sút bóng',{back:2.2}),monkeybars:act('hang','Đu thang'),treehouse:act('climb','Leo lên nhà cây'),
  treadmill:act('run','Chạy bộ'),
  bbq:act('use','Nướng đồ ăn',{arms:'cook'}),campfire:act('use','Sưởi ấm',{arms:'warm'}),stove:act('use','Nấu ăn',{arms:'cook'}),stovewood:act('use','Nấu ăn',{arms:'cook'}),
@@ -45,7 +51,27 @@ export const acts={
  ymoon:act('ride','Đu xích đu trăng',{at:[0,.52,.05],sit:'swing',on:0}),yfount:act('use','Thả xu ước nguyện',{arms:'toss'}),yfall:act('use','Cho cá chép ăn',{arms:'toss'}),yswan:act('use','Cho thiên nga ăn',{arms:'toss'}),ywish:act('use','Treo điều ước',{arms:'pull'})
 };
 // The little driver sits inside the cockpit at every size of the car.
-export const driverFit=(id,scale)=>rides[id]?.fit?rides[id].fit*clamp(scale,30,300)/100:1;
+// The same proportions on both screens. A toy may be resized in the editor.
+const seats={bunk:.8,chair:.72,chairpad:.74,chairdesk:.8,chairroyal:.8,stool:.69,barstool:.69,bench:.72,benchout:.78,sofa2:.78,sofa3:.73,sofal:.76,bed1:.89,bed2:.87,bedlow:.86,bedcloud:.86,bedroyal:.88,sbed:.78,kbed:.86,gbed:.84,hbed:.91,bbed:.88,lounge:.79,yteatime:.62,ywist:.71,ylog:.72,kdonut:.74,zvanity:.65,campset:.77};
+const drivers={car:.56,jeep:.56,icecream:.53,police:.51,pickup:.53,camper:.6,firetruck:.56,bus:.48,helicopter:.54,biplane:.56,convertible:.52,racecar:.54,hotrod:.55,tuktuk:.53,golfcart:.55,tractor:.68,digger:.63,carriage:.58,scooter:.48,xemay:.48,tandem:.72,bicycle:.78,ebike:.77,trike:.53,sportbike:.69,hbumper:.75,airballoon:.73};
+const playFit={shower:.83,basin:.98,washer:.88,toilet:.71,bathtub:.77,clawtub:.77,jacuzzi:.81,pool:.84,basketboat:.78,swing:.6,tswing:.5,eggswing:.64,ymoon:.67,seesaw:.72,roundabout:.65,hcarousel:.56,hammock:.86,slide:.52,trampoline:.8,monkeybars:.84,treehouse:.65};
+export function driverFit(id,scale){
+ const fit=rides[id]?.fit||drivers[id]||playFit[id]||seats[id]||1;
+ return fit*clamp(scale,30,300)/100
+}
+// Pin both players to the moving part *as drawn here*, so that a delayed pose
+// from a friend's phone cannot leave them hovering above a moving bench.
+const mount=new T.Matrix4(),inverse=new T.Matrix4(),unit=new T.Vector3(),up=new T.Vector3(0,1,0);
+export function takeSeat(actor,b,id,slot,fit,pet=false){
+ const a=acts[id],horse=id==='hcarousel',part=b.userData.moves[a.on+(horse?slot:0)];
+ const at=slot&&(a.other||a.mate)||a.at,face=(a.face||0)+(slot&&a.mate?pi:0);
+ mount.makeRotationY(face).setPosition(...at);
+ if(part)mount.premultiply(inverse.copy(part.userData.part.base).invert()).premultiply(part.matrix);
+ b.updateWorldMatrix(true,false);mount.premultiply(b.matrixWorld).decompose(actor.position,actor.quaternion,unit);
+ if(pet)return;
+ if(a.sit==='lie'){actor.rotateX(-pi/2);actor.translateY(-.55*fit)}
+ else if(a.sit!=='grip')actor.position.addScaledVector(unit.copy(up).applyQuaternion(actor.quaternion),-.26*fit)
+}
 export const canRide=id=>Object.hasOwn(rides,id),canAct=id=>Object.hasOwn(acts,id);
 // What the button beside a piece says.
 export function verbOf(id){
@@ -104,7 +130,7 @@ export function playground(host){
  // host: home, level, hero, herd, bodies, size, storey(), ways(skip), ground(x,z),
  // roomy(x,z), paint, world, say(event) and shaken() after something has moved.
  let now=null,ball=null;
- const v=new T.Vector3(),q=new T.Quaternion(),e=new T.Euler(0,0,0,'YXZ'),m=new T.Matrix4(),n=new T.Matrix4(),one=new T.Vector3(1,1,1);
+ const v=new T.Vector3(),e=new T.Euler(0,0,0,'YXZ');
  const bodyOf=it=>host.bodies.get(it.n),scaleOf=it=>it.s/100;
  const tripOf=b=>b.userData.trip??={run:0,rev:0,gait:0,steer:0};
  function toys(){
@@ -117,10 +143,14 @@ export function playground(host){
  // `show` lets a buyer see somebody on it while it stays where it is.
  function start(it,{show=false}={}){
   const r=rides[it.id],a=acts[it.id],b=bodyOf(it),hero=host.hero;if(!hero||!b||!r&&!a)return false;
+  const mask=show?0:host.occupied?.(it)||0,seat=available(it.id,mask);
+  const lift=r&&seat>0&&host.lift?.(it);
+  if(seat===-1||r&&seat>0&&!lift){host.say('taken');return false}
   stop();hero.path=[];hero.then=null;hero.rest={it,lie:false,play:true};hero.f=it.f;
-  if(r){now={kind:'ride',show,it,r,b,x:it.x,z:it.z,yaw:it.r*pi/180,v:0,stick:null,path:[],alt:0,up:0,lean:0,spool:0,land:null,since:0,was:{x:it.x,z:it.z,r:it.r,f:it.f,y:it.y}};b.rotation.order='YXZ';b.userData.trip={run:0,rev:0,gait:0,steer:0}}
-  else{if(show){const g=gate(it);Object.assign(hero,{x:g.x,z:g.z})}now={kind:'act',it,a,b,since:0,count:0,beat:-1};tripOf(b);if(a.do==='shoot'||a.do==='kick')toys().visible=true}
-  if(r?.fit){now.before=hero.actor.a.scale.clone();now.fit=driverFit(it.id,it.s);hero.actor.a.scale.multiplyScalar(now.fit)}
+  if(lift)now={kind:'passenger',seat,it,r,b:lift,since:0};
+  else if(r){now={kind:'ride',seat,show,it,r,b,x:it.x,z:it.z,yaw:it.r*pi/180,v:0,stick:null,path:[],alt:0,up:0,lean:0,spool:0,land:null,since:0,was:{x:it.x,z:it.z,r:it.r,f:it.f,y:it.y}};b.rotation.order='YXZ';b.userData.trip={run:0,rev:0,gait:0,steer:0}}
+  else{if(show){const g=gate(it);Object.assign(hero,{x:g.x,z:g.z})}now={kind:'act',it,a,b,seat,show,since:0,count:0,beat:-1};tripOf(b);if(a.do==='shoot'||a.do==='kick')toys().visible=true}
+  now.before=hero.actor.a.scale.clone();now.fit=driverFit(it.id,it.s);hero.actor.a.scale.multiplyScalar(now.fit)
   host.shaken(true);return true
  }
  // Leave everything as it stands. A vehicle stays where it was driven.
@@ -129,6 +159,7 @@ export function playground(host){
   for(const p of host.herd)delete p.seat;
   if(host.hero?.rest?.play)host.hero.rest=null;
   if(old.before&&host.hero)host.hero.actor.a.scale.copy(old.before);
+  if(old.kind==='passenger'){host.shaken(true);return old}
   if(old.show){old.b.rotation.set(0,old.it.r*pi/180,(old.it.t||0)*pi/180);delete old.b.userData.trip;stir(old.b,0)}
   else if(old.foreign)old.b.removeFromParent();
   else if(old.kind==='ride'){
@@ -195,6 +226,18 @@ export function playground(host){
   }
   if(d.land&&!d.path.length&&d.alt===0){const fn=d.land;d.land=null;fn()}
  }
+ // A passenger follows the driver's rendered vehicle. Only the driver changes
+ // its position, honks or parks it. Leaving the home ends the shared ride.
+ function passenger(d,dt){
+  const b=host.lift?.(d.it),hero=host.hero;
+  if(!b){host.say('landed');return}
+  d.since+=dt;d.b=b;
+  const a=hero.actor.a,g=b.userData.trip;
+  a.position.set(...passengers[d.it.id][d.seat-1]).multiplyScalar(scaleOf(d.it));
+  a.position.y-=.26*d.fit;a.position.applyQuaternion(b.quaternion).add(b.position);
+  a.quaternion.copy(b.quaternion);limbs(hero.actor,holds[d.it.id==='tandem'?'bike':'hold'](d.since,g));
+  Object.assign(hero,{x:b.position.x,z:b.position.z,y:b.position.y,yaw:b.rotation.y,f:d.it.f})
+ }
  // The nearest place where the whole vehicle fits.
  function berth(d){
   const lot=host.lot(),fits=(x,z)=>Math.abs(x)<lot.w/2-.1&&Math.abs(z)<lot.d/2-.1&&!hits(d,x,z,d.yaw);
@@ -224,47 +267,60 @@ export function playground(host){
  }
  // ---- Playing --------------------------------------------------------------------
  function place(it,x,y,z,yaw=0,o={}){const hero=host.hero,p=world(it,x,y,z),a=hero.actor.a;a.position.set(p.x,p.y,p.z);hero.yaw=it.r*pi/180+yaw;a.rotation.set(o.tilt||0,hero.yaw,0,'YXZ');Object.assign(hero,{x:p.x,z:p.z,y:p.y})}
- const throwBall=(it,x,y,z)=>{const p=world(it,x,y,z);ball.position.set(p.x,p.y,p.z)};
+ const throwBall=(it,x,y,z)=>{const p=world(it,x,y,z);ball.position.set(p.x,p.y,p.z);ball.scale.setScalar(scaleOf(it))};
  const mix=(a,b,u)=>a+(b-a)*u,soft=u=>u*u*(3-2*u);
  // Walk a list of [seconds, x, y, z, how] and say where somebody is.
  function along(list,t){
   let i=0;while(i<list.length-2&&t>=list[i+1][0])i++;
   const a=list[i],b=list[i+1],u=clamp((t-a[0])/(b[0]-a[0]),0,1);return {x:mix(a[1],b[1],u),y:mix(a[2],b[2],u),z:mix(a[3],b[3],u),how:a[4],dx:b[1]-a[1],dz:b[3]-a[3],u}
  }
- const slideRun=[[0,0,0,-1.16,'climb'],[1.7,0,1.16,-.62,'sit'],[2.3,0,1.16,-.36,'sit'],[2.7,0,.72,.18,'slip'],[3.1,0,.2,.86,'slip'],[3.5,0,0,1.34,'stand'],[4,.78,0,1.1,'walk'],[5.3,.78,0,-1.1,'walk'],[5.8,0,0,-1.16,'walk'],[5.9,0,0,-1.16,'climb']];
+ const slideRun=[[0,0,0,-1.08,'climb'],[1.6,0,1.16,-.68,'sit'],[2.15,0,1.16,-.32,'slip'],[2.43,0,1,.0,'slip'],[2.74,0,.62,.35,'slip'],[2.97,0,.27,.8,'slip'],[3.18,0,.14,1.05,'land'],[3.54,0,0,1.4,'stand'],[3.84,.8,0,1.2,'walk'],[5.25,.8,0,-1.08,'walk'],[5.8,0,0,-1.08,'walk']];
  const climbRun=[[0,0,0,1.5,'climb'],[1.9,0,1.72,1.1,'climb'],[2.4,.1,1.72,.72,'stand'],[999,.1,1.72,.72,'stand']];
  const beat=(n,name)=>{if(now.beat!==n){now.beat=n;host.say(name)}};
  function play(d,dt,t){
   const {it,a,b}=d,hero=host.hero,g=tripOf(b),s=scaleOf(it),walk=Math.sin(t*9)*.5;d.since+=dt;const u=d.since;g.at=t;
   if(a.do==='ride'){
    g.gait+=(1-g.gait)*(1-Math.exp(-dt*1.4));g.rev+=dt*(it.id==='roundabout'?g.gait:1);
-   const part=b.userData.moves[a.on]?.userData.part;
-   const seat=(actor,at,face,sitting)=>{
-    v.set(at[0],at[1],at[2]);q.setFromAxisAngle(one.set(0,1,0),face||0);one.set(1,1,1);
-    m.compose(v,q,one);if(part)m.premultiply(n.copy(part.base).invert()).premultiply(pose(n,part,t,g));
-    b.updateMatrixWorld();m.premultiply(b.matrixWorld);m.decompose(v,q,one);actor.position.copy(v);actor.quaternion.copy(q);one.set(1,1,1);if(sitting)actor.position.addScaledVector(new T.Vector3(0,1,0).applyQuaternion(q),-.26)
-   };
-   stir(b,t);const sitting=!['grip','lie'].includes(a.sit),actor=hero.actor.a;seat(actor,a.at,a.face,sitting);
-   if(a.sit==='lie'){q.setFromAxisAngle(new T.Vector3(1,0,0),-pi/2);actor.quaternion.multiply(q);actor.translateY(-.55)}
-   Object.assign(hero,{x:it.x,z:it.z,y:actor.position.y});limbs(hero.actor,holds[a.sit](t,g));
-   // A pet takes the other end.
-   const mate=a.mate&&host.herd[0];if(mate){mate.path=[];mate.seat=true;seat(mate.rig,a.mate,(a.face||0)+pi,false);mate.rig.position.y-=mate.foot;Object.assign(mate,{x:mate.rig.position.x,z:mate.rig.position.z,yaw:0})}
+   const actor=hero.actor.a;
+   stir(b,t);takeSeat(actor,b,it.id,d.seat||0,d.fit||1);
+   Object.assign(hero,{x:actor.position.x,z:actor.position.z,y:actor.position.y});limbs(hero.actor,holds[a.sit](t,g));
+   // The pet yields the opposite end immediately when a friend joins.
+   const mate=a.mate&&host.herd[0];
+   if(mate){
+    if(!d.show&&host.occupied?.(it))delete mate.seat;
+    else{mate.path=[];mate.seat=true;takeSeat(mate.rig,b,it.id,d.seat?0:1,1,true);mate.rig.position.y-=mate.foot;Object.assign(mate,{x:mate.rig.position.x,z:mate.rig.position.z,yaw:0})}
+   }
    return
   }
   if(a.do==='bounce'){
    const k=u*2.9,h=Math.abs(Math.sin(k)),n=Math.floor(k/pi),spin=n%3===2?(k/pi-n)*tau:0;beat(n,'bounce');
-   place(it,.1*Math.sin(u),.64+h*(.55+.25*(n%3))/s,.1*Math.cos(u),spin);limbs(hero.actor,{hip:n%3===1?both(-1.2*h):both(0),knee:n%3===1?both(1.4*h):both(.3*(1-h)),wide:n%3===0?.1+.5*h:.1,arm:both(-.3-2.3*h),out:.2+.4*h})
+   place(it,.1*Math.sin(u),.64+h*(.55+.25*(n%3)),.1*Math.cos(u),spin);limbs(hero.actor,{hip:n%3===1?both(-1.2*h):both(0),knee:n%3===1?both(1.4*h):both(.3*(1-h)),wide:n%3===0?.1+.5*h:.1,arm:both(-.3-2.3*h),out:.2+.4*h})
   }else if(a.do==='slide'||a.do==='climb'){
    const list=a.do==='slide'?slideRun:climbRun,p=along(list,a.do==='slide'?u%5.8:u),c=Math.sin(u*9)*.5;if(a.do==='slide'&&p.how==='slip')beat(Math.floor(u/5.8),'slide');
    if(p.how==='climb'){place(it,p.x,p.y,p.z,a.do==='climb'?pi:0);limbs(hero.actor,{hip:[-.5-c,-.5+c],knee:[.7+c,.7-c],arm:[-1.9+c,-1.9-c],out:.05})}
-   else if(p.how==='sit'||p.how==='slip'){place(it,p.x,p.y+.04-.26/s,p.z,0,{tilt:p.how==='slip'?-.35:0});limbs(hero.actor,{hip:both(-1.35),knee:both(p.how==='slip'?.15:.6),arm:both(p.how==='slip'?-2.7:-.4),out:.5})}
+   else if(p.how==='sit'||p.how==='slip'||p.how==='land'){
+    const sitting=p.how==='sit'?soft(p.u):p.how==='land'?1-soft(p.u):1,lean=p.how==='sit'?0:sitting;
+    place(it,p.x,p.y-(.26*d.fit/s-.02)*sitting,p.z,0,{tilt:-.24*lean});
+    limbs(hero.actor,{hip:both(-1.35*sitting),knee:both(.6*sitting-.45*lean),arm:both(-.4-2.3*lean),out:.28})
+   }
    else if(p.how==='walk'){place(it,p.x,p.y,p.z,Math.atan2(p.dx,p.dz));limbs(hero.actor,{hip:[walk,-walk],arm:[-walk,walk]})}
    else{place(it,p.x,p.y,p.z,0);limbs(hero.actor,a.do==='climb'?arms.wave(t):{arm:both(-2.6),out:.4})}
+  }else if(a.do==='wash'){
+   const shower=it.id==='shower',tap=it.id==='basin',rub=Math.sin(u*8);
+   g.gait=Math.min(1,u*3);g.rev+=dt*3*g.gait;stir(b,t);
+   place(it,shower?-.035:0,shower?.086:0,shower?-.1:tap?.5:.59,shower?0:pi);
+   limbs(hero.actor,shower?{arm:[-2.67+.26*rub,-2.67-.26*rub],out:.24,elbow:-.55,nod:.12*Math.sin(u*2)}:
+    tap?{arm:[-1.68+.08*rub,-1.68-.08*rub],out:-.14+.06*rub,nod:.25,spine:.18,elbow:-.24}:
+    {arm:[-.23,-.35-Math.max(0,1-u)*1.45],out:.15,nod:.24});
+   if(shower||tap)beat(Math.floor(u/3),'swim')
+  }else if(a.do==='toilet'){
+   place(it,0,.44-.26*d.fit/s,.1);limbs(hero.actor,{hip:both(-1.48),knee:both(1.53),arm:both(-.59),look:Math.sin(u)*.13})
   }else if(a.do==='swim'){
-   const k=u*.75,x=1.15*Math.cos(k),z=.55*Math.sin(k),yaw=Math.atan2(-1.15*Math.sin(k),.55*Math.cos(k)),c=u*4;
-   place(it,x,.1/s,z,yaw,{tilt:1.42});host.hero.actor.a.translateY(-.6);host.hero.actor.a.position.y+=.03*Math.sin(u*2);limbs(hero.actor,{hip:[.25*Math.sin(c*2),-.25*Math.sin(c*2)],arm:[-pi/2-1.4*Math.sin(c),-pi/2+1.4*Math.sin(c)],out:.15,nod:-.6});beat(Math.floor(u/2.4),'swim')
+   // Three separate lanes also work for swimmers who start at different times.
+   const k=u*.92,x=1.24*Math.cos(k),z=(d.seat-1)*.71,yaw=pi/2*Math.tanh(-Math.sin(k)*5),c=u*4;
+   place(it,x,.09,z,yaw,{tilt:1.42});hero.actor.a.translateY(-.57*d.fit);hero.actor.a.position.y+=.03*s*Math.sin(u*2);limbs(hero.actor,{hip:[.25*Math.sin(c*2),-.25*Math.sin(c*2)],arm:[-pi/2-1.4*Math.sin(c),-pi/2+1.4*Math.sin(c)],out:.15,nod:-.6});beat(Math.floor(u/2.4),'swim')
   }else if(a.do==='soak'){
-   place(it,a.at[0],a.at[1],a.at[2]+(a.row?0:0),a.face||0);host.hero.actor.a.position.y+=.012*Math.sin(u*1.6);
+   place(it,d.seat?.41:a.at[0],a.at[1],a.at[2],a.face||0);hero.actor.a.position.y+=.012*s*Math.sin(u*1.6);
    if(a.row){b.rotation.y=it.r*pi/180+Math.sin(u*.8)*.25;b.rotation.z=Math.sin(u*1.7)*.05;hero.actor.a.rotation.y=b.rotation.y}
    const c=Math.sin(u*2.6);limbs(hero.actor,a.row?{hip:both(-1.5),knee:both(1.6),wide:.3,arm:[-.9+.45*c,-.9-.45*c],out:.12}:{hip:both(-1.5),knee:both(.5),arm:both(-.25+.1*Math.sin(u)),out:.95,nod:-.12,look:Math.sin(u*.5)*.3});if(!a.row)beat(Math.floor(u/3),'swim')
   }else if(a.do==='shoot'){
@@ -281,24 +337,24 @@ export function playground(host){
    const from=back-.95;if(w<.95)throwBall(it,0,.13,from);else if(w<1.45){const k=(w-.95)/.5;throwBall(it,aim*k,mix(.13,high,Math.sin(k*pi/2)),mix(from,-.1,k))}else if(w<1.8){beat(n,'score');const k=(w-1.45)/.35;throwBall(it,aim,Math.max(.13,high-1.6*k*k),-.1+.1*k)}else{const k=(w-1.8)/.8;throwBall(it,aim*(1-k),.13,mix(0,from,soft(clamp(k*1.1,0,1))))}
    ball.rotation.x-=dt*7
   }else if(a.do==='hang'){
-   const k=Math.sin(u*.55),c=Math.sin(u*3.4);place(it,k*.82,.62/s,0,Math.cos(u*.55)>0?pi/2:-pi/2);limbs(hero.actor,{hip:[.3*c,-.3*c],knee:both(.35),arm:[-pi+.25*c,-pi-.25*c],out:.04})
+   const k=Math.sin(u*.55),c=Math.sin(u*3.4);place(it,k*.82,1.93-1.31*d.fit/s,0,Math.cos(u*.55)>0?pi/2:-pi/2);limbs(hero.actor,{hip:[.3*c,-.3*c],knee:both(.35),arm:[-pi+.25*c,-pi-.25*c],out:.04})
   }else if(a.do==='run'){
    const c=Math.sin(u*10);place(it,0,.16,.08,pi*0);limbs(hero.actor,{hip:[.75*c,-.75*c],knee:[Math.max(0,c)*1,Math.max(0,-c)*1],arm:[-.6*c-.3,.6*c-.3],elbow:-1.1,spine:.1,bob:.03*Math.abs(c)})
   }else{
    // Stand in front of it, or beside it when something is in the way.
    const p=arms[a.arms](t);if(d.stand===undefined)d.stand=Math.atan2(it.x-hero.x,it.z-hero.z);
-   hero.yaw=d.stand;hero.actor.a.position.set(hero.x,host.ground(hero.f,hero.x,hero.z)-(p.low||0),hero.z);hero.actor.a.rotation.set(0,hero.yaw,0);limbs(hero.actor,p);beat(Math.floor(u/2.6),a.arms)
+   hero.yaw=d.stand;hero.actor.a.position.set(hero.x,host.ground(hero.f,hero.x,hero.z)-(p.low||0)*d.fit,hero.z);hero.actor.a.rotation.set(0,hero.yaw,0);limbs(hero.actor,p);beat(Math.floor(u/2.6),a.arms)
   }
  }
  // Where somebody should stand to begin.
- function gate(it){const a=acts[it.id],p=footprint(it),r=rides[it.id],f=a?.back??(a?.do==='use'||a?.do==='climb'?p.d+.38:0);if(r?.sit==='push')return world(it,0,0,r.at[2]);return f?world(it,0,0,f/(a?.back?1:scaleOf(it))):{x:it.x,z:it.z}}
+ function gate(it){const a=acts[it.id],p=footprint(it),r=rides[it.id],f=a?.back??(a?.do==='use'||a?.do==='climb'?p.d+.38:0);if(a?.do==='wash')return world(it,0,0,it.id==='shower'?.65:.55);if(r?.sit==='push')return world(it,0,0,r.at[2]);return f?world(it,0,0,f/(a?.back?1:scaleOf(it))):{x:it.x,z:it.z}}
  return {
   start,stop,park,driveTo,cross,settle,
   get now(){return now},get busy(){return now||easing.size>0},
   // The wheels, the ball and the seats that move without the rest of the home.
   loose:()=>[now?.b,ball?.visible&&ball,...easing].filter(Boolean),
   stick(x,z){if(now?.kind==='ride'&&!now.land&&!now.span)now.stick=x||z?{x,z}:null},
-  frame(dt,t){if(!now)return false;host.hero.actor.animated&&host.hero.actor.animate(t);now.kind==='ride'?drive(now,dt):play(now,dt,t);return true},
+  frame(dt,t){if(!now)return false;host.hero.actor.animated&&host.hero.actor.animate(t);now.kind==='ride'?drive(now,dt):now.kind==='passenger'?passenger(now,dt):play(now,dt,t);return true},
   end(){stop();easing.clear();if(ball){ball.geometry.dispose();ball.removeFromParent();ball=null}},
   gate
  }
