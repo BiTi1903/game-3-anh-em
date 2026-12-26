@@ -1,14 +1,15 @@
-import {turnMs} from './turn-clock.js?v=a3682af61f0d';
-import {tableExp} from './experience.js?v=a3682af61f0d';
-import {portrait3d} from './doll.js?v=a3682af61f0d';
-import {roomHeaders,offline} from './profile.js?v=a3682af61f0d';
-import {side,winningLine} from './caro.js?v=a3682af61f0d';
-import {mazeLevels} from './arena-config.js?v=a3682af61f0d';
-import {aquarium} from './aquarium.js?v=a3682af61f0d';
-import {petLevel} from './farm.js?v=a3682af61f0d';
-import {places} from './places.js?v=a3682af61f0d';
-import {money,decimal} from './format.js?v=a3682af61f0d';
-import {kickButton,sure} from './kick.js?v=a3682af61f0d';
+import {turnMs} from './turn-clock.js?v=7392986db649';
+import {tableExp} from './experience.js?v=7392986db649';
+import {portrait3d} from './doll.js?v=7392986db649';
+import {roomHeaders,offline} from './profile.js?v=7392986db649';
+import {side,winningLine} from './caro.js?v=7392986db649';
+import {mazeLevels} from './arena-config.js?v=7392986db649';
+import {aquarium} from './aquarium.js?v=7392986db649';
+import {petLevel} from './farm.js?v=7392986db649';
+import {places} from './places.js?v=7392986db649';
+import {money,decimal} from './format.js?v=7392986db649';
+import {kickButton,sure} from './kick.js?v=7392986db649';
+import {wayOut} from './art.js?v=7392986db649';
 const title={pool:'Bida',caro:'Cờ caro',maze:'Đua mê cung',arena:'Đấu súng Pixel',bloom:'Bom Hoa',color:'Tìm màu',mazeSolo:'Mê cung (Ải)',guard:'Vườn Hộ Vệ',all:'Tổng PvP',...places};
 // The ranking window has two boards. Each keeps its own row of tabs.
 const gameTabs=['all','pool','caro','bloom','arena','maze','color','mazeSolo','guard'],islandTabs=['farm','pets','fish'];
@@ -204,7 +205,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
   resetDrag();clearSelection();
   stage.hidden=false;
   if(!stage.firstElementChild){
-   stage.innerHTML='<section class="duelSide"><header>'+button('back','‹ Sảnh')+'<b>'+title.caro+'</b></header></section>'+
+   stage.innerHTML='<section class="duelSide"><header>'+button('back',wayOut('Về sảnh'))+'<b>'+title.caro+'</b></header></section>'+
     '<div id="caroBoard">'+s.board.map((_,i)=>'<button data-pvp="move" data-val="'+i+'"></button>').join('')+'</div>'
   }
   const panel=stage.firstElementChild,board=stage.lastElementChild;

@@ -1,4 +1,4 @@
-import {table} from './numbers.js?v=a3682af61f0d';
+import {table} from './numbers.js?v=7392986db649';
 // Final evolutions are personal. These values are also used in the guide,
 // in the shop previews and by the server when it replays a trip or meal.
 // Name, pearls per meal, extra dive pearls, trip time discount, extra shells.

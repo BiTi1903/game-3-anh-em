@@ -1,6 +1,6 @@
-import {chatFeed,fitChat} from './chat-panel.js?v=a3682af61f0d';
-import {openStickers,stickerButton,messageLine} from './stickers.js?v=a3682af61f0d';
-import {chatText,EMOTES,reactions} from './chat.js?v=a3682af61f0d';
+import {chatFeed,fitChat} from './chat-panel.js?v=7392986db649';
+import {openStickers,stickerButton,messageLine} from './stickers.js?v=7392986db649';
+import {chatText,EMOTES,reactions} from './chat.js?v=7392986db649';
 export {EMOTES,reactions};
 export const phrases={
  farm:['Ghé vườn nhé!','Vườn đẹp quá!','Tưới giúp mình'],
@@ -233,7 +233,7 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
    }))
   }
   if(bar&&toggle.parentNode!==bar){
-   bar.insertBefore(toggle,bar.querySelector('[data-act="pause"],[data-act="invite"],[data-pan="camera"],[data-reef="help"],[data-farm="guide"]'))
+   bar.insertBefore(toggle,bar.querySelector('[data-act="pause"],[data-act="invite"],[data-hue="pause"],[data-pan="book"],[data-reef="help"],[data-farm="guide"]'))
   }
  }
  const observer=new MutationObserver(attach);

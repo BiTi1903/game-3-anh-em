@@ -1,8 +1,8 @@
 // A match from start to reward: launch, pause, results and the receipt of the server.
-import {emblem} from './farm-art.js?v=a3682af61f0d';
-import {battleReward} from './battle-rewards.js?v=a3682af61f0d';
-import {matchReward} from './recipes.js?v=a3682af61f0d';
-import {face,ic} from './art.js?v=a3682af61f0d';
+import {emblem} from './farm-art.js?v=7392986db649';
+import {battleReward} from './battle-rewards.js?v=7392986db649';
+import {matchReward} from './recipes.js?v=7392986db649';
+import {face,ic} from './art.js?v=7392986db649';
 
 export function lobbyMatch(app){
  const {ui,user,$,resetMissions,earn,save,fmt,esc,act,toast,tone,audio,me,owner,people,cloud,closeMaze,refresh,panel}=app;
@@ -63,7 +63,7 @@ export function lobbyMatch(app){
  function pause(){
   if(!ui.running)return;
   ui.paused=owner()&&(!ui.connection||people().length===1);if(ui.paused)ui.match.pauseGame(true);else ui.match.resetInput?.();
-  panel(ui.paused?'Tạm dừng':'Trận đang diễn ra',(ui.paused?'':'<p>Trận online vẫn tiếp tục khi mở bảng này.</p>')+act('close','Tiếp tục','yellow primary')+($('#bloomBoard')?act('bloomHelp','Cách chơi Bom Hoa','light primary'):'<p>Chạm bắn nhanh · Giữ tối đa 2 giây rồi thả.'+(matchMedia('(hover:hover)').matches?' Phím R nạp đạn, Shift tăng tốc.':'')+'</p>')+act('sound',(user.sound?emblem(13):ic('mute'))+(user.sound?'Tắt âm thanh':'Bật âm thanh'),'blue primary')+act('quit',ui.connection?'Rời phòng':'Thoát trận','light primary'),'pause')
+  panel(ui.paused?'Tạm dừng':'Trận đang diễn ra',(ui.paused?'':'<p>Trận online vẫn tiếp tục khi mở bảng này.</p>')+act('close','Tiếp tục','yellow primary')+($('#bloomBoard')?act('bloomHelp','Cách chơi Bom Hoa','light primary'):'<p>Chạm bắn nhanh · Giữ tối đa 2 giây rồi thả.'+(matchMedia('(hover:hover)').matches?' Phím R nạp đạn, Shift tăng tốc.':'')+'</p>')+act('sound',(user.sound?emblem(13):ic('mute'))+(user.sound?'Tắt âm thanh':'Bật âm thanh'),'blue primary')+act('quit',ui.connection?'Rời phòng':'Về sảnh','light primary'),'pause')
  }
  function home(){if(ui.connection&&owner()){if(ui.completed||ui.inflight&&ui.connection.phase==='playing'){ui.homeRequested=true;toast('Đang lưu kết quả…');return}app.perform('reset')}else app.goHome()}
  return {checkPayment,launch,pause,home};
