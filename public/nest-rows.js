@@ -88,24 +88,27 @@ export function extend(home,it,from,level){
 }
 // Rows that were laid before posts met by themselves have small gaps and steps.
 // Close them: the shortest gap first, and what already belongs together moves as
-// one. No piece goes further than `reach`. Says how many pieces moved.
-export function mend(home,level,reach=.3){
- const lot=lotOf(level),list=home.items.filter(isRow),start=new Map(list.map(it=>[it,{x:it.x,z:it.z}])),group=new Map(list.map(it=>[it,[it]])),pairs=[];
+// one. No piece goes much further than `reach`: when the last ones of a long row
+// would, the whole row shares the way. Says how many pieces moved.
+export function mend(home,level,reach=.4){
+ const lot=lotOf(level),list=home.items.filter(isRow),start=new Map(list.map(it=>[it,{x:it.x,z:it.z,r:it.r}])),group=new Map(list.map(it=>[it,[it]])),pairs=[];
  for(const [i,a] of list.entries())for(const b of list.slice(i+1)){
   if(a.f!==b.f||Math.abs(a.y-b.y)>.05||doubled(a,b)||Math.hypot(a.x-b.x,a.z-b.z)>half(a)+half(b)+reach)continue;
   for(const p of postsOf(a))for(const q of postsOf(b))if(apart(p,q)<=reach)pairs.push({a,b,ea:p.e,eb:q.e,d:apart(p,q)})
  }
- const moved=new Set(),turned=new Set();
+ const way=q=>[q.x-start.get(q.o).x,q.z-start.get(q.o).z],fits=q=>within(q,lot)&&Math.hypot(...way(q))<=reach;
  for(const {a,b,ea,eb} of pairs.sort((p,q)=>p.d-q.d)){
   let A=group.get(a),B=group.get(b);if(A===B)continue;
   let [x,y,ex,ey]=[a,b,ea,eb];if(A.length<B.length){[A,B]=[B,A];[x,y,ex,ey]=[b,a,eb,ea]}
-  const r=B.length===1?straighten(y.r,x.r):y.r,post=postOf(x,ex),spot=pin({...y,r},ey,post),dx=spot.x-y.x,dz=spot.z-y.z;
-  const next=B.map(o=>({o,x:cents(o.x+dx),z:cents(o.z+dz)})),fits=q=>within(q,lot)&&Math.hypot(q.x-start.get(q.o).x,q.z-start.get(q.o).z)<=reach+.05;
-  if(!next.every(fits)||next.some(q=>A.some(o=>doubled({...q.o,x:q.x,z:q.z},o))))continue;
-  if(r!==y.r){y.r=r;turned.add(y)}
-  for(const q of next){q.o.x=q.x;q.o.z=q.z}
+  const r=B.length===1?straighten(y.r,x.r):y.r,spot=pin({...y,r},ey,postOf(x,ex)),dx=spot.x-y.x,dz=spot.z-y.z,moved=B.map(o=>({o,x:o.x+dx,z:o.z+dz}));
+  if(moved.some(q=>A.some(o=>doubled({...q.o,x:q.x,z:q.z},o))))continue;
+  let next=moved;
+  if(!next.every(fits)){
+   const all=A.map(o=>({o,x:o.x,z:o.z})).concat(moved),[mx,mz]=[0,1].map(k=>all.reduce((n,q)=>n+way(q)[k],0)/all.length);
+   next=all.map(q=>({o:q.o,x:q.x-mx,z:q.z-mz}));if(!next.every(fits))continue
+  }
+  y.r=r;for(const q of next){q.o.x=cents(q.x);q.o.z=cents(q.z)}
   A.push(...B);for(const o of B)group.set(o,A)
  }
- for(const [it,at] of start)if(Math.hypot(it.x-at.x,it.z-at.z)>.005)moved.add(it);
- return new Set([...moved,...turned]).size
+ return list.filter(it=>{const at=start.get(it);return at.r!==it.r||Math.hypot(it.x-at.x,it.z-at.z)>.005}).length
 }

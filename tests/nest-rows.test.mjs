@@ -47,9 +47,17 @@ test('A row goes on in line, turns at the edge of the land and stops when it is 
 test('Rows laid before with small gaps are closed once, and nothing else moves',()=>{
  const h=emptyHome(),row=[[0,0,0],[1.25,.1,0],[2.2,-.05,0],[2.6,.7,90],[2.75,1.6,90]].map(([x,z,r])=>addItem(h,'fence',{x,z,r})),far=addItem(h,'fence',{x:8,z:8}),sofa=addItem(h,'sofa',{x:1,z:3}),was=row.map(o=>({x:o.x,z:o.z}));
  assert.ok(mend(h,9)>=3);assert.equal(row.reduce((n,it)=>n+joints(h,it).length,0),8);
- row.forEach((o,i)=>assert.ok(Math.hypot(o.x-was[i].x,o.z-was[i].z)<=.36,'piece '+i));
+ row.forEach((o,i)=>assert.ok(Math.hypot(o.x-was[i].x,o.z-was[i].z)<=.41,'piece '+i));
  assert.deepEqual([far.x,far.z,sofa.x,sofa.z],[8,8,1,3]);assert.equal(mend(h,9),0);
- for(const p of packs){const home=decode(p.plan,{level:9}),list=home.items.filter(o=>!isRow(o)).map(o=>[o.x,o.z,o.r].join());mend(home,9);assert.deepEqual(home.items.filter(o=>!isRow(o)).map(o=>[o.x,o.z,o.r].join()),list);assert.equal(mend(home,9),0)}
+ // Whole yards laid by hand, up to 14 cm off each way, become one row.
+ let roll=11;const off=()=>((roll=roll*16807%2147483647)/2147483647-.5)*.28;let open=0;
+ for(let n=0;n<40;n++){
+  const yard=emptyHome();for(let i=0;i<4;i++){addItem(yard,'yrose',{x:.5+i+off(),z:off(),r:0});if(i<3)for(const x of [0,4])addItem(yard,'yrose',{x:x+off(),z:.5+i+off(),r:90})}
+  mend(yard,9);open+=9-yard.items.reduce((k,it)=>k+joints(yard,it).length,0)/2
+ }
+ assert.ok(open<=2,'open joints '+open);
+ // The homes to start with need no help.
+ for(const p of packs)assert.equal(mend(decode(p.plan,{level:9}),9),0);
  assert.equal(nestState({start:0}).look.rows,false);assert.equal(nestState({start:0,look:{rows:true}}).look.rows,true)
 });
 
