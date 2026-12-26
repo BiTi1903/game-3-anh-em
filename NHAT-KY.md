@@ -2,6 +2,17 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Tách màn nuôi cá thành các phần nhỏ (PR #76)
+
+Bước bốn của đợt tách tệp lớn theo bản đánh giá mã nguồn.
+
+- `fish.js` từ 967 dòng còn 70 dòng, chỉ mở, đóng và nối các phần. Phần còn lại nằm trong 11 tệp `fish-*.js`: khung, thanh trên, kho cám, lai và lặn, cửa hàng, đàn cá, cuốn sổ, nút bấm, bể sống, trạng thái, chữ dùng chung.
+- Trạng thái đang hiện gom vào một chỗ (`ui`), giống màn nông trại.
+- Không đổi giao diện, số, thưởng hay bản lưu.
+- `tests/screen-parts.test.mjs` nay kiểm cả màn nuôi cá.
+
+Đã kiểm tra: máy bấm ngẫu nhiên 11 lượt, khoảng 60 loại thao tác, trên năm kiểu tài khoản, dọc và ngang. Màn hình, bản lưu, âm thanh và hình bể cá của bản cũ và bản mới giống hệt nhau. Chưa kiểm tra: card đồ họa thật và điện thoại thật.
+
 ## 26/12/2026 · Tách luật nông trại thành các phần nhỏ (PR #75)
 
 Bước ba của đợt tách tệp lớn theo bản đánh giá mã nguồn.
