@@ -4,7 +4,7 @@ import {glyph} from './scene-ui.js';
 import {btn,tool} from './fish-words.js';
 
 export const lagoon=()=>'<section class="lagoon"><canvas role="button" tabindex="0" aria-label="Chạm nước hoặc nhấn Enter để cho một cá đói ăn. Bấm Dừng để thôi cho ăn. Vuốt vệt đục hoặc nhấn phím mũi tên để lau."></canvas><span class="feedSpot" aria-hidden="true"></span>'+
- '<header>'+btn('exit',glyph('back')+'Về')+'<div class="reefTitle"><strong>'+places.fish+'</strong><span class="water"><b></b><i></i></span></div><button data-reef="pantry" aria-label="Thức ăn và ngọc"><span></span><small></small></button><button data-reef="help" aria-label="Cách nuôi cá">'+glyph('help')+'</button></header>'+
+ '<header>'+btn('exit',glyph('back')+'Về')+'<div class="reefTitle"><strong>'+places.fish+'</strong><span class="water"><b></b><i></i></span></div><button data-reef="pantry" aria-label="Thức ăn và ngọc"><span class="pearls"></span><small class="feed"></small></button><button data-reef="help" aria-label="Cách nuôi cá">'+glyph('help')+'</button></header>'+
  '<div class="reefView" role="group" aria-label="Góc nhìn"><button data-reef="zoom" data-id="1" aria-label="Phóng to">＋</button><button data-reef="zoom" data-id="0" aria-label="Thu phóng" aria-expanded="false">1×</button><button data-reef="zoom" data-id="-1" aria-label="Thu nhỏ">−</button><button data-reef="view" aria-pressed="false" aria-label="Ẩn giao diện">'+glyph('expand')+'</button></div>'+
  '<button class="reefPrizes" data-reef="prizes" hidden></button><button class="reefGoal" data-reef="goal" hidden></button>'+
  '<button class="pearlClam" data-reef="income" data-stage="0" hidden aria-label="Nhận ngọc tích lũy">'+

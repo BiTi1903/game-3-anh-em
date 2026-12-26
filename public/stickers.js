@@ -40,9 +40,9 @@ export function openStickers(user,send){
  dialog.id='stickerBook';dialog.setAttribute('aria-labelledby','stickerHeading');
  const available=new Set(reactions);
  const cards=animals.map(a=>{
-  const {open,label}=stickerProgress(user,a);
+  const {open,label,detail,value,goal}=stickerProgress(user,a);
   if(open)available.add(a.key);
-  return '<button type="button" data-animal="'+a.key+'"'+(open?'':' disabled')+'>'+sticker(a.key)+'<strong>'+a.name+'</strong><small>'+(open?'✓ Đã mở':label)+'</small></button>'
+  return '<button type="button" data-animal="'+a.key+'"'+(open?'':' disabled title="'+detail+'" aria-label="'+a.name+'. '+detail+'"')+'>'+sticker(a.key)+'<strong>'+a.name+'</strong><small>'+(open?'✓ Đã mở':label)+'</small>'+(open?'':'<progress max="'+goal+'" value="'+value+'"></progress>')+'</button>'
  });
  dialog.innerHTML='<header><b id="stickerHeading">Sticker · '+(available.size-reactions.length)+'/'+animals.length+' thú</b><button type="button" aria-label="Đóng sticker">'+glyph('close')+'</button></header>'+
   '<section><div>'+reactions.map(k=>'<button type="button" data-animal="'+k+'" aria-label="'+EMOTES[k][1]+'">'+sticker(k)+'</button>').join('')+'</div><div>'+cards.join('')+'</div></section>';

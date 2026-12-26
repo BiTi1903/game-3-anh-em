@@ -34,6 +34,17 @@
 .recovery input{padding:.45em;border-radius:10px;border:2px solid var(--ui-soft-edge);font:650 16px Nunito}
 .recovery p{margin:.6em 0;font:650 16px/1.4 Nunito}
 .recovery [role=alert]{color:#ad1842}
+.recovery [role=alert]:empty{display:none}
+.resetPass summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font:750 15px Nunito;text-decoration:underline}
+.resetPass form>button{position:sticky;bottom:0;z-index:1}
+@media(orientation:landscape) and (max-height:480px){
+ /* Every field and the button fit a phone held sideways without scrolling. */
+ .resetPass{width:min(660px,94vw);padding:8px 16px}
+ .resetPass form{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:center}
+ .resetPass :is(form>button,[role=alert],details[open]){grid-column:1/-1}
+ .resetPass summary{padding-right:92px}
+ .resetPass>button{position:absolute;top:8px;right:16px;width:auto;margin:0;padding:0 16px}
+}
 #battle:not(.bloom) #touchAim{transform:scale(var(--aim-scale,1));transform-origin:center}
 .leftHand #battle:not(.bloom) #touchAim{left:var(--off-l,4vw);right:auto}
 .leftHand #battle:not(.bloom) #touchMove{right:var(--off-r,4vw);left:auto}

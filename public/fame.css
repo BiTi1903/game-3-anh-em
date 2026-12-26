@@ -83,7 +83,7 @@
  .fameHalls{order:0}
 }
 @container (max-width:359px){
- .fameHalls small{font-size:11px}
+ .fameHalls small{font-size:12px}
 }
 @keyframes fameSide{from{transform:translateX(40px);opacity:0}}
 @container (orientation:landscape) and (max-height:430px){

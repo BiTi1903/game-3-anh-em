@@ -50,7 +50,7 @@ body .versusRows>li>em{padding:4px 6px;border-radius:9px;background:var(--ui-go)
 body .versusRows>li.same>em{background:none;color:inherit;opacity:.7}
 .versusRows .versusArrow{width:20px;stroke-width:3.4}
 .versusRows .same .versusArrow{opacity:.35}
-.stationRank b>.versusArrow{width:1.15em;margin:0 1px;vertical-align:-.2em}
+#modal .skyFarm .stationRank b>.versusArrow{display:inline-block;width:1.15em;margin:0 1px;vertical-align:-.2em}
 body .versusRows>.versusTop{min-height:0;padding-block:0;background:none;font-size:12px}
 body .versusRows>.versusTop>:is(b,em){padding:0;background:none;color:var(--ui-text-soft);font:800 12px/1.4 Nunito,sans-serif}
 .versus+.versusRows>.versusTop{display:none}
@@ -209,3 +209,39 @@ body:has(#lobby:not([hidden])):not(:has(#modal[open],#tableGames:not([hidden])))
 }
 /* The narrowest phones: the last of the seven tools used to end past the edge. */
 @media(max-width:345px){body #kitchen .panTop button{flex:1 1 0;min-width:0;padding-inline:0}}
+
+.petQuick{display:none}
+/* Phones held sideways: what is played with comes before the controls around it. */
+@media(orientation:landscape) and (max-height:480px){
+ /* Sổ Pet: the filters stand in a rail, so the first row of pets shows whole. */
+ #modal .skyFarm .petBook{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:start}
+ #modal .skyFarm .petBook .filterHead{position:sticky;top:0;display:flex;flex-direction:column;gap:4px}
+ #modal .skyFarm .petBook .petFilters{flex:none;flex-direction:column;gap:4px;margin:0;overflow:visible}
+ #modal .skyFarm .petBook .petFilters button{justify-content:space-between;width:100%;padding-inline:12px}
+ #modal .skyFarm .petBook .filterNote{margin:0}
+ #modal .skyFarm .petBook .petLand{margin:0 2px 4px}
+ #modal .skyFarm .petBook .petLands>.speciesGrid~.petLand{margin-top:8px}
+ #modal .skyFarm .petBook .speciesCard{padding:3px 5px 4px}
+ #modal .skyFarm .petBook .speciesCard .resident{max-width:72px}
+ #modal .skyFarm .petBook .speciesGrid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+ /* The two choices of a pet stand between the arrows, always in reach. */
+ #modal .skyFarm .profileBody :is(.petRole,.petRoleHint){display:none}
+ #modal .skyFarm.petDetail .petInfo:has(.petQuick){right:12px}
+ #modal .skyFarm .petInfo:has(.petQuick) .evoCaption{display:none}
+ #modal .skyFarm .petInfo .petQuick{display:flex;flex:1;gap:5px;min-width:0;margin-inline:4px}
+ #modal .skyFarm .petInfo .petQuick button{flex:1 1 0;min-width:0;min-height:44px;width:auto;padding:3px 2px;border:0;border-radius:13px;background:var(--sheet);color:var(--text);font:850 12.5px/1.15 Nunito,sans-serif;white-space:normal}
+ #modal .skyFarm .petInfo .petQuick button:disabled{background:var(--chosen);color:var(--chosen-line);opacity:1}
+ #modal .skyFarm .petInfo .petQuick [aria-pressed=true]{background:var(--amber);color:var(--sun-ink)}
+ #modal .gardening .skills [data-farm=replant]{grid-auto-flow:column;flex-direction:row;gap:6px}
+ /* The boards in one row to swipe, under the player's own place. */
+ #modal .rankTabs.many{display:flex;overflow-x:auto;scrollbar-width:none;gap:6px}
+ body #modal .body .rankTabs.many button{flex:none;padding-inline:14px;white-space:nowrap}
+ #tableGames .yourHand .playingCard{height:calc(var(--card)*1.7)}
+}
+/* A fade at the foot of a long page says that there is more below. */
+@supports(animation-timeline:scroll()){
+ @media(max-height:480px){
+  .skyFarm .gardenPage:not(.field)::after{content:'';position:sticky;display:block;z-index:3;bottom:-8px;height:18px;margin:-18px -8px 0;opacity:0;pointer-events:none;background:linear-gradient(transparent,#fffef6 78%);animation:pageEnd linear both;animation-timeline:scroll(nearest)}
+  @keyframes pageEnd{0%,88%{opacity:1}to{opacity:0}}
+ }
+}

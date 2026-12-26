@@ -58,7 +58,7 @@ body #modal :is(button,article) .illustration{filter:saturate(.78)}
 #kitchen .panTop button[data-pan=poses]{font-size:17px}
 #kitchen .panOrders{top:calc(var(--top) + 49px)}
 #kitchen .snapKitchen{top:calc(var(--top) + 50px)}
-#kitchen .panBar button{min-height:41px}
+#kitchen .panBar button{min-height:44px}
 #kitchen .info3{max-width:min(72%,410px)}
 #kitchen .panDot{box-shadow:0 0 0 2px #142932aa,0 0 0 4px #fff9}
 @media(max-width:414px){#kitchen .panTop{gap:2px;padding:3px}#kitchen .panTop button{padding:3px 5px;font-size:12px;min-width:33px}}

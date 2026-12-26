@@ -236,7 +236,8 @@ body :is(#lobby,#modal,#tableGames,#kitchen,#gameChat) :is(button,a,input,summar
 /* On the shortest phones the helper stands beside the journey and says what it does. */
 @media(orientation:landscape) and (max-height:380px){
  #modal .gardenDock .dockLinks{flex-wrap:nowrap}
- #modal .gardenDock .dockLinks button{flex:0 0 auto}
+ #modal .gardenDock .dockLinks button{flex:0 1 auto}
+ #modal .gardenDock .dockLinks:has(.helperSkillBar)>button:not(.helperSkillBar){flex:0 1 46%}
  #modal .skyFarm .gardenDock .helperSkillBar{flex:1 1 0;min-width:0}
  #modal .gardenDock .helperSkillBar b{display:none}
  #modal .gardenDock .helperSkillBar small{font-size:12px;line-height:14px}

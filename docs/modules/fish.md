@@ -2,7 +2,7 @@
 
 Bể cá 3D: mua, cho ăn, lai, tiến hóa, lặn, trang trí, ngọc và sổ cá.
 
-Đối chiếu tới commit `89b94fe`.
+Đối chiếu tới commit `5ea62fe`.
 
 ## Luồng chính
 - `openTable` trong `fish.js` dựng màn trong `#tableGames`. Màn chia thành các phần `fish-*.js` nối qua `app`, trạng thái chung nằm trong `ui`, giống màn nông trại. `hud()` (`fish-hud.js`) thanh trên, `panel(i)` (`fish-book.js`) các thẻ, `commit(op, id, args)` (`fish-taps.js`) cho mua, bán, lai, lặn, trang trí. Cho ăn và lau kính nằm ở `fish-tank.js`.
@@ -17,6 +17,7 @@ Bể cá 3D: mua, cho ăn, lai, tiến hóa, lặn, trang trí, ngọc và sổ 
 - Bảng loài ở đầu `aquarium.js`, giá và thời gian ở `reef-numbers.js`, đồ trang trí ở `reef-decor.js`.
 
 ## Dễ sai
+- Số cám và số ngọc trên đầu bể là hai nhãn riêng, `.feed` và `.pearls`. Đừng tìm theo thứ tự thẻ.
 - Máy chủ phát lại bằng cùng mã, nên luật ở đây cũng không dùng giờ máy hay số ngẫu nhiên thường. Xem [account.md](account.md).
 - Không đổi thứ tự loài, vùng lặn, đồ trang trí.
 - `reef-data.js` là dữ liệu lưới, đọc chỉ tốn token.

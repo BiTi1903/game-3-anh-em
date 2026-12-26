@@ -119,7 +119,7 @@ const spots={orders:'orders',farmQuests:'quests',cargo:'cargo',press:'press',tri
 const goalSpots={cook:'oven',school:'shop'};
 export const spotOf=(key,goal)=>goalSpots[goal]||spots[key]||'';
 // The lobby and the game list open these actions.
-export const featureOf=action=>({cameraMenu:'camera',soloPhoto:'camera',groupPhoto:'camera',skins:'guns',extras:'guns',greenhouse:'guard'})[action]||(needs[action]?action:'');
+export const featureOf=action=>({cameraMenu:'camera',soloPhoto:'camera',groupPhoto:'camera',skins:'guns',extras:'guns',greenhouse:'guard',fame:'ranks'})[action]||(needs[action]?action:'');
 export const missionFeature=key=>({
  harvest:'farm',mill:'workshop',petMeal:'pets',islandJob:'pets',fishMeal:'fish',upgrade:'guns',play:'bloom',kills:'map',garden:'maze',gardens:'maze'
 })[key]||'kitchen';
