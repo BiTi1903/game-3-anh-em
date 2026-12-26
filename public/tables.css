@@ -25,7 +25,7 @@
 .yourHand{padding:2dvh 0 1dvh}
 .trick .fan{--card:min(8dvh,11vw,70px)}
 @media (orientation:portrait){
- .yourHand .fan{display:grid;grid-template-columns:repeat(7,var(--card));gap:12px 3px;--card:min(11.5vw,7.5dvh,78px)}
+ .yourHand .fan{display:grid;grid-template-columns:repeat(7,var(--card));--card:min(11.5vw,7.5dvh,78px)}
  .yourHand .playingCard+.playingCard{margin:0}
 }
 @media(orientation:landscape) and (max-height:530px){

@@ -6,7 +6,7 @@
  --out:cubic-bezier(.23,1,.32,1);
  display:grid;column-gap:var(--gap);
  padding:max(var(--gap),var(--notch)) var(--side) max(var(--gap),var(--home));
- background:#d9f0fb url(art/lobby-sky.webp) center top/max(100vw,150vh) auto no-repeat;overflow:hidden;overflow:clip;isolation:isolate
+ background:#d9f0fb url(art/lobby-sky.webp) center top/max(100vw,150vh) auto no-repeat;overflow:clip;isolation:isolate
 }
 #lobby[data-scenery]{
  background:linear-gradient(#10163966,transparent 24%,transparent 64%,#10163970),
