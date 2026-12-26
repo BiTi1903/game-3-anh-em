@@ -91,11 +91,15 @@ test('Every group of games is one tap away on a low screen, and the wardrobe tel
  await tap(p,'#categories10 [data-opt="3"]');
  await tap(p,'#types10 [data-opt="21"]');
  const worn=p.locator('#swatch10 button.worn');
+ // A cell is skipped (content-visibility) and reads as empty until its first picture is drawn.
+ const drawn=()=>p.waitForFunction(()=>document.querySelector('#swatch10 button.worn')?.innerText.trim());
+ await drawn();
  assert.match(await worn.innerText(),/Đang mặc/);
  await tap(p,'#swatch10 button[data-state=owned]:not(.set)');
  // Trying a piece on moves the gold border. The label stays on what is saved.
  const tried=p.locator('#swatch10 button.set');
  assert.equal(await tried.locator('.hanger').count(),1);
+ await drawn();
  assert.match(await worn.innerText(),/Đang mặc/);
  assert.equal(await p.locator('#swatch10 button.worn.set').count(),0)
 });

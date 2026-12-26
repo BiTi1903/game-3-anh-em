@@ -11,6 +11,7 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Trang trí bỏ Chỉnh, Tự do, Lái thử và Màu. Đồ đã đặt giữ nguyên màu, cỡ, độ nghiêng. Cất đi rồi đặt lại thì về dáng gốc.
 - Năm đơn Khách quý từng đòi sơn màu đổi sang yêu cầu làm được: bày nhiều phong cách, đặt ghế cạnh lửa. Số thứ tự đơn và quà giữ nguyên.
 - Sửa danh sách Khách quý bị các hạng chồng lên nhau, do trùng tên lớp CSS với nhãn Kho báu.
+- Hai bài kiểm thử hay hỏng tùy lúc chạy đã chắc hơn: nhãn Đang mặc trong tủ đồ (đọc trước khi trình duyệt vẽ xong) và trời Tổ Ấm (đọc lúc thời tiết đang chuyển).
 - Đã kiểm tra bằng máy xếp thử đạt 3 sao mọi đơn, bộ kiểm tra giao diện Tổ Ấm ở các cỡ màn dọc và ngang, lint, build. Chưa thử trên điện thoại thật và hai máy thật cùng dùng một món.
 ## 27/12/2026 · Bầu trời Tổ Ấm: vũ trụ, rồng, cá voi ngân hà, mây mới, trời chuyển dần (đẩy thẳng main, không qua PR)
 
