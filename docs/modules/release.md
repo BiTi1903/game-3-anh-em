@@ -27,7 +27,8 @@ Các lệnh `npm run test:ui…` mở bản build, nên phải chạy `build:git
 ## Dễ sai
 - `build-github.mjs` thay chuỗi trong mã nguồn, ví dụ `fetch('/api/duel',{`. Đổi cách viết các dòng gọi API là build báo lỗi.
 - Bảng mới: thêm tệp `drizzle/`, khai trong `worker/cloudflare.js` và `server.mjs`. Không sửa migration đã phát hành.
-- Không thay APK nếu chưa build và xác minh chữ ký.
+- Không thay APK nếu chưa build và xác minh chữ ký. APK 3.5.1 (mã 12) dùng cùng gói `vn.biti1903.daobian` và chứng thư với 3.5.0. Tăng mã phiên bản khi ký bản cập nhật và so sánh chứng thư với bản trước.
+- Khi đổi tên APK, cập nhật `mobile.js`, `_headers`, `build-github.mjs` và các kiểm thử cài đặt. Đưa APK đã xác minh lên thư mục `dao-bi-an/` trong kho trang ngắn trước khi game hiện liên kết mới. Kiểm tra kiểu nội dung và SHA-256 của bản tải về.
 - `chibi-storage.json` trên `gh-pages` giữ dấu của D1, không xóa.
 
 ## Tệp

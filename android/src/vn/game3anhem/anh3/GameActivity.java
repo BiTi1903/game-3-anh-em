@@ -109,7 +109,7 @@ public final class GameActivity extends Activity {
         s.setSupportMultipleWindows(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setJavaScriptCanOpenWindowsAutomatically(false);
-        s.setUserAgentString(s.getUserAgentString()+" Anh3Android/3.5.0");
+        s.setUserAgentString(s.getUserAgentString()+" Anh3Android/3.5.1");
         CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setWebChromeClient(new WebChromeClient(){

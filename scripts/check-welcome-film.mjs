@@ -328,6 +328,12 @@ test('The install guide keeps its play button in reach before sign-in on every p
    const {page}=await visitor(t,width,height,{...devices[name],viewport:{width,height}});
    await page.goto(home);
    await page.locator('#installGuide').waitFor();
+   if(name==='Pixel 7'){
+    const link=page.locator('#androidApk .apkGet');
+    await link.waitFor();
+    assert.equal(await link.getAttribute('href'),home+'dao-bi-an-3.5.1.apk');
+    assert.equal(await link.getAttribute('download'),'dao-bi-an-3.5.1.apk')
+   }
    const hidden=await page.evaluate(async()=>{
     const guide=document.querySelector('#installGuide');
     await Promise.all(guide.getAnimations().map(a=>a.finished));
@@ -352,7 +358,7 @@ test('The install guide keeps its play button in reach before sign-in on every p
 });
 
 test('A first install can retry a partial download and keeps the choice of extra files',async t=>{
- const {page,media}=await visitor(t,844,390,{isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 Android Anh3Android/3.5.0'},true);
+ const {page,media}=await visitor(t,844,390,{isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 Android Anh3Android/3.5.1'},true);
  await page.addInitScript(()=>localStorage.setItem('anh3.installSeen','1'));
  let broken=true;
  await page.route(anyFilm,r=>broken?r.fulfill({status:206,body:'incomplete'}):r.fallback());

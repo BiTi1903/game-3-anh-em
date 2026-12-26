@@ -41,7 +41,7 @@ try{
  await click('#installGame');
  await click('#installGuide [data-device=android]');
  await page.waitForSelector('#androidApk .apkGet');
- assert.equal(await page.getAttribute('#androidApk .apkGet','href'),home+'dao-bi-an-3.5.0.apk');
+ assert.equal(await page.getAttribute('#androidApk .apkGet','href'),home+'dao-bi-an-3.5.1.apk');
  await click('#installGuide .exit');
  const manifest=JSON.parse(readFileSync(resolve(dir,'manifest.webmanifest')));
  assert.equal(origin+manifest.start_url,home);

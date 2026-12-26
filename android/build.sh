@@ -20,11 +20,11 @@ case "$variant" in
     if [[ "$variant" = island ]]; then
       package=vn.biti1903.daobian
       cert=b8ceb615d3fc2ae88da7353751d544f95bde8739e3a9018c01e6aa3e4ea959d3
-      output=${APK_OUT:-"$PWD/../public/dao-bi-an-3.5.0.apk"}
+      output=${APK_OUT:-"$PWD/../public/dao-bi-an-3.5.1.apk"}
     else
       package=vn.game3anhem.mic
       cert=d0ac0b396c8ef780bf633c1751efde6ec6318ada82c19f6966818489b63aabda
-      output=${APK_OUT:-"$PWD/build/dao-bi-an-mic-3.5.0.apk"}
+      output=${APK_OUT:-"$PWD/build/dao-bi-an-mic-3.5.1.apk"}
     fi ;;
   *) echo "Unknown Android variant." >&2; exit 1 ;;
 esac
@@ -70,7 +70,7 @@ java -jar "$tools/lib/apksigner.jar" verify --verbose --print-certs "$b/signed.a
 if [[ "$variant" = island || "$variant" = mic ]]; then
   grep -Fxq "Signer #1 certificate SHA-256 digest: $cert" "$b/cert"
   "$tools/aapt" dump badging "$b/signed.apk" > "$b/info"
-  grep -Fq "package: name='$package' versionCode='11' versionName='3.5.0'" "$b/info"
+  grep -Fq "package: name='$package' versionCode='12' versionName='3.5.1'" "$b/info"
   grep -aFq 'https://biti1903.github.io/dao-bi-an/' "$b/dex/classes.dex"
   grep -Fxq "application-label:'Đảo Bí Ẩn'" "$b/info"
   grep -Fq "uses-permission: name='android.permission.RECORD_AUDIO'" "$b/info"

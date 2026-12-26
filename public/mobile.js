@@ -26,14 +26,14 @@ function showInstall(){
   for(const b of d.querySelectorAll('[data-device]'))b.setAttribute('aria-pressed',String(b.dataset.device===device));
   d.querySelector('#mobileHow').innerHTML=device==='ios'?
    '<p class="phoneNote" style="margin:.75em 0 .25em">iPhone / iPad cài trực tiếp qua <b>Safari</b> thành app toàn màn hình (không cần file APK):</p><ol><li>Mở trang này trong trình duyệt <b>Safari</b>.</li><li>Nhấn nút <b>Chia sẻ</b> '+share+' ở thanh dưới cùng (hoặc menu <b>•••</b>).</li><li>Chọn <b>Thêm vào MH chính</b>, bật <b>Mở dưới dạng ứng dụng web</b> (nếu có), rồi nhấn <b>Thêm</b>.</li></ol>':
-   '<div id="androidApk"></div><ol><li>Cài <b>Đảo Bí Ẩn</b> rồi đăng nhập bằng tài khoản đang dùng. Bản 3.5 cài riêng. Giữ bản cũ nếu có tiến độ chơi trên máy.</li><li>Vào phòng, mở <b>Chat</b>, chạm mic và chọn <b>Cho phép khi dùng ứng dụng</b>.</li></ol>';
+   '<div id="androidApk"></div><ol><li>Từ 3.5.0, chọn <b>Cập nhật</b>. Nếu dùng 3.4.0 hoặc cũ hơn, hãy giữ ứng dụng cũ để xem dữ liệu trên máy. Đăng nhập bằng tài khoản đang dùng.</li><li>Vào phòng, mở <b>Chat</b>, chạm mic và chọn <b>Cho phép khi dùng ứng dụng</b>.</li></ol>';
   if(device==='android'){
    // Only offer a native APK that is actually published on this server.
    const target=d.querySelector('#androidApk');
-   const apk=new URL('dao-bi-an-3.5.0.apk',location.href);
+   const apk=new URL('dao-bi-an-3.5.1.apk',location.href);
    fetch(apk,{method:'HEAD',cache:'no-store'}).then(r=>{
     if(r.ok && /application\/(vnd\.android\.package-archive|octet-stream)/i.test(r.headers.get('content-type')||'') && target.isConnected){
-     target.innerHTML='<a class="apkGet" href="'+apk.href+'" download="dao-bi-an-3.5.0.apk">'+down+' Tải Đảo Bí Ẩn · 3.5.0</a>';
+     target.innerHTML='<a class="apkGet" href="'+apk.href+'" download="dao-bi-an-3.5.1.apk">'+down+' Tải Đảo Bí Ẩn · 3.5.1</a>';
     }
    }).catch(()=>{})
   }

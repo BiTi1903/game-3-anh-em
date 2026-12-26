@@ -148,7 +148,7 @@ try{await import('${assets}launch.js')}catch(error){
 </body></html>\n`;
 await mkdir(out+'dao-bi-an',{recursive:true});
 await writeFile(out+'dao-bi-an/index.html',shell);
-await cp(out+'dao-bi-an-3.5.0.apk',out+'dao-bi-an/dao-bi-an-3.5.0.apk');
+await cp(out+'dao-bi-an-3.5.1.apk',out+'dao-bi-an/dao-bi-an-3.5.1.apk');
 await writeFile(out+'dao-bi-an/sw.js',`importScripts('${assets}sw.js');\n`);
 for(const [,file] of sheets)await rm(out+file);
 const kept=await packAssets(out,revision);

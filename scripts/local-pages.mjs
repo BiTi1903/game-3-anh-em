@@ -16,7 +16,7 @@ export async function localRoutes(page,navigations=[],scripts=[]){
   if(route.request().resourceType()==='script')scripts.push(url.pathname);
   if(route.request().isNavigationRequest())navigations.push(url.pathname);
   if(url.origin===origin&&url.pathname==='/dao-bi-an/')return route.fulfill({path:resolve(dir,'dao-bi-an/index.html')});
-  if(url.href===home+'dao-bi-an-3.5.0.apk')return route.fulfill({path:resolve(dir,'dao-bi-an/dao-bi-an-3.5.0.apk'),contentType:'application/vnd.android.package-archive'});
+  if(url.href===home+'dao-bi-an-3.5.1.apk')return route.fulfill({path:resolve(dir,'dao-bi-an/dao-bi-an-3.5.1.apk'),contentType:'application/vnd.android.package-archive'});
   if(!url.href.startsWith(site))return route.abort();
   const asset=url.pathname.slice(new URL(site).pathname.length);
   const path=resolve(dir,asset+(asset.endsWith('/')||!asset?'index.html':''));

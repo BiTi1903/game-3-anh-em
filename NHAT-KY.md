@@ -2,6 +2,12 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Đảo Bí Ẩn 3.5.1 cho Android (đẩy thẳng main, không qua PR)
+
+- Build và ký APK với biểu tượng Cổng Sao, tăng mã phiên bản lên 12. Giữ mã gói, chứng thư của 3.5.0, địa chỉ mở game và liên kết mời tại `https://biti1903.github.io/dao-bi-an/`.
+- Cập nhật nút tải, hướng dẫn cài đè từ 3.5.0 và kiểm thử. Giữ bộ cài cũ cho các liên kết đã chia sẻ.
+- Kiểm tra APK bằng apksigner, zipalign và aapt. Ảnh trích từ APK trùng từng điểm ảnh với bản 512 px. Chưa thử cài trên điện thoại thật.
+
 ## 26/12/2026 · Cổng Sao Trên Mây và logo Đảo Bí Ẩn (đẩy thẳng main, không qua PR)
 
 - Vẽ lại đảo có thác nước hai tầng, cổng sao chuyển động, rương vàng và đèn trên bậc đá. Bỏ hai cây hồng. Màn ngang đặt đảo cạnh logo, màn dọc đặt đảo ở giữa.

@@ -2,9 +2,9 @@
 
 **Nhật ký dự án** — “Map và pet” là tên gọi chung của ba hòn đảo: Đảo Mây (nông trại), Đảo Pet và Đảo San Hô (bể cá). Khi nhận yêu cầu về “map và pet” hoặc “pet”, kiểm tra cả ba khu vực. Xem [nhật ký nâng cấp](REVIEW-MAP-PET.md).
 
-[Chơi Đảo Bí Ẩn](https://biti1903.github.io/dao-bi-an/) · [Tải Đảo Bí Ẩn 3.5.0](https://biti1903.github.io/dao-bi-an/dao-bi-an-3.5.0.apk) · [Xem ảnh chia sẻ](https://biti1903.github.io/game-3-anh-em/art/3-anh-em.jpg) · [Pixel ngoại tuyến](https://biti1903.github.io/game-3-anh-em/anh-3.apk)
+[Chơi Đảo Bí Ẩn](https://biti1903.github.io/dao-bi-an/) · [Tải Đảo Bí Ẩn 3.5.1](https://biti1903.github.io/dao-bi-an/dao-bi-an-3.5.1.apk) · [Xem ảnh chia sẻ](https://biti1903.github.io/game-3-anh-em/art/3-anh-em.jpg) · [Pixel ngoại tuyến](https://biti1903.github.io/game-3-anh-em/anh-3.apk)
 
-**Đảo Bí Ẩn 3.5.0** yêu cầu Android 8 trở lên, Internet và Android System WebView mới. Bản này cài riêng với các bản trước do dùng mã gói và khóa ký mới. Giữ ứng dụng cũ nếu muốn tiếp tục chơi bằng dữ liệu lưu riêng trên máy. Đăng nhập bằng tài khoản cũ để tiếp tục chơi online. Hai ứng dụng lưu dữ liệu ngoại tuyến riêng. Trên iOS, mở link game mới bằng Safari rồi chọn Chia sẻ → Thêm vào màn hình chính.
+**Đảo Bí Ẩn 3.5.1** yêu cầu Android 8 trở lên, Internet và Android System WebView mới. Nếu đang dùng 3.5.0, mở tệp APK và chọn **Cập nhật** để nhận biểu tượng Cổng Sao. Không cần gỡ ứng dụng. Bản 3.4.0 và các bản cũ hơn dùng mã gói khác. Giữ ứng dụng cũ để truy cập dữ liệu riêng trên máy, đăng nhập bằng tài khoản đang dùng để tiếp tục chơi online. Trên iOS, mở link game bằng Safari rồi chọn Chia sẻ → Thêm vào màn hình chính.
 
 [Báo cáo hiệu suất, giao diện và cơ chế Map và Pet](REVIEW-MAP-PET.md)
 
@@ -70,7 +70,7 @@ Chỉ cho người tin cậy sửa workflow và ghi vào `main`. Có thể [yêu
 * Ở sảnh, chọn **Tạo phòng**, mời bạn rồi chọn **Bắt đầu** để chọn trò. **Chọn trò** mở danh sách trò theo nhóm. Khi chủ phòng tạo một phòng Caro hoặc bếp còn chỗ, người trong sảnh chung có thể bấm vào phòng đó.
 * **Bom Hoa** có 6 bản đồ: Đảo Dừa, Hồ Băng, Rừng Trúc, Suối Kẹo, Núi Lửa và Vũ Trụ Tím, kích thước từ 15 × 13 đến 21 × 17. Mỗi lần mở sẽ tạo bố cục ngẫu nhiên. **Đảo vị trí** đổi bố cục, mọi người cùng chơi trên sân chủ phòng thấy trong ảnh xem trước. **Cách chơi** giải thích 10 vật phẩm và chướng ngại vật. Chọn bản đồ để đấu với 3 máy. Muốn chơi với bạn, tạo phòng ở sảnh, mời bạn rồi chủ phòng chọn bản đồ. Kéo bên trái hoặc nhấn WASD để di chuyển. Chạm nút bom hoặc nhấn Space. Tia nổ phá khóm hoa, kích hoạt bom khác và dừng ở tường. Mỗi người có 2 tim. Hết 150 giây, ai còn nhiều tim nhất thắng. Bằng điểm thì hòa. Trò này không tính hạng súng.
 * Trong **Bạn bè**, chọn **Xin vào** rồi chờ chủ phòng chấp nhận. Có thể mời lại cùng người sau 5 giây.
-* Trong **Chat** của phòng, bấm mic và cấp quyền để nói chuyện. Người cùng phòng cần bật thoại để nghe nhau. Có thể tắt mic để chỉ nghe hoặc bấm × để rời. Trên Android, dùng bản 3.5.0 và cho phép dùng mic khi đang sử dụng ứng dụng. Bản 3.2 không có quyền thu âm.
+* Trong **Chat** của phòng, bấm mic và cấp quyền để nói chuyện. Người cùng phòng cần bật thoại để nghe nhau. Có thể tắt mic để chỉ nghe hoặc bấm × để rời. Trên Android, dùng bản 3.5.1 và cho phép dùng mic khi đang sử dụng ứng dụng. Bản 3.2 không có quyền thu âm.
 * Vào bếp, chạm **Góc 1** để chuyển sang góc nhìn thứ ba. Chạm biểu tượng mặt cười để tạo dáng. Trong **Thêm** có mã mời, trong **Xếp quán** có **+ Kệ trống**. Bấm **?** để xem gợi ý theo món đang cầm hoặc trở về lối đi. Nút máy ảnh lưu hình bếp không kèm giao diện. Trong **Xếp quán**, mũi tên chỉ mặt trước của thiết bị.
 * **Người mới mở dần tính năng theo cấp nhân vật**, không theo ngày. Bắt đầu với Đảo Mây, Thời trang và Bom Hoa, rồi mỗi cấp mở một hoặc hai mục cho tới cấp 16. Dòng mục tiêu ở sảnh cho biết việc nên làm và mục sắp mở. Người chơi có hồ sơ từ trước giữ mọi tính năng. Bảng cấp nằm ở `ladder` trong `public/journey.js`.
 * **EXP** đến từ thu hoạch, cho Pet và cá ăn, giao hàng, nhiệm vụ, mục tiêu và mọi trò chơi. Bấm tên nhân vật → **Cách nhận EXP và lên cấp** để xem từng nguồn. Mức EXP nằm trong `public/experience.js`.
@@ -150,13 +150,13 @@ Dùng JDK 17 trở lên, Android SDK Platform 35, Build Tools 35.0.0. Đặt `AN
 ANH3_HOST=appassets.androidplatform.net APK_OUT="$PWD/android/build/local.apk" bash android/build.sh
 ```
 
-Bản 3.5.0 dùng gói `vn.biti1903.daobian`. Giữ khóa ký của gói này để cập nhật các phiên bản sau. Trình build kiểm tra chữ ký, mã gói, phiên bản, quyền mic và đường dẫn trước khi ghi `public/dao-bi-an-3.5.0.apk`. Mở game và mời bạn đều dùng `https://biti1903.github.io/dao-bi-an/`.
+Bản 3.5.1 dùng gói `vn.biti1903.daobian`. Giữ khóa ký của gói này để cập nhật các phiên bản sau. Trình build kiểm tra chữ ký, mã gói, phiên bản, quyền mic và đường dẫn trước khi ghi `public/dao-bi-an-3.5.1.apk`. Mở game và mời bạn đều dùng `https://biti1903.github.io/dao-bi-an/`.
 
 ```sh
 ANH3_VARIANT=island ANH3_HOST=biti1903.github.io ANH3_PATH=/dao-bi-an/ bash android/build.sh
 ```
 
-Bản 3.4.0 đã cài vẫn mở đường dẫn nội bộ cũ. WebView dùng tính năng chia sẻ của trình duyệt hoặc sao chép link công khai để tránh trình chia sẻ cũ tự ghép lại địa chỉ. Bản 3.5.0 mở bảng chia sẻ Android. Các gói cũ `vn.game3anhem.mic` và `vn.game3anhem.game` chỉ cập nhật trực tiếp bằng khóa riêng tương ứng. Kho giữ các tệp `anh-3.apk`, `3 Anh Em.apk`, 3.4.0 và 3.5.0 đã xác minh. Các tệp 3.3, 3.3.1, 3.3.2 đã xóa khỏi kho ngày 23/12/2026, ứng dụng đã cài không bị ảnh hưởng.
+Bản 3.4.0 đã cài vẫn mở đường dẫn nội bộ cũ. WebView dùng tính năng chia sẻ của trình duyệt hoặc sao chép link công khai để tránh trình chia sẻ cũ tự ghép lại địa chỉ. Từ bản 3.5.0, game mở bảng chia sẻ Android. Các gói cũ `vn.game3anhem.mic` và `vn.game3anhem.game` chỉ cập nhật trực tiếp bằng khóa riêng tương ứng. Kho giữ các tệp `anh-3.apk`, `3 Anh Em.apk`, 3.4.0, 3.5.0 và 3.5.1 đã xác minh. Các tệp 3.3, 3.3.1, 3.3.2 đã xóa khỏi kho ngày 23/12/2026, ứng dụng đã cài không bị ảnh hưởng.
 
 ## GitHub
 

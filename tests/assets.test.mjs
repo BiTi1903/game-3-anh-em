@@ -114,7 +114,7 @@ test('A stored clip answers byte ranges, and accounts, rooms and the entry page 
  assert.equal(part.status,206);
  assert.equal(part.headers.get('Content-Range'),'bytes 2-4/10');
  assert.equal(await part.text(),'234');
- for(const path of ['api/profile','api/room','launch.js','art/pet.webp?x=1','dao-bi-an-3.5.0.apk'])assert.equal(await sw.get(path),undefined);
+ for(const path of ['api/profile','api/room','launch.js','art/pet.webp?x=1','dao-bi-an-3.5.1.apk'])assert.equal(await sw.get(path),undefined);
  const app=worker(stores,release('r1',first),'?app=1');
  assert.equal(await app.get('',{mode:'navigate'}),undefined)
 });
