@@ -2,7 +2,7 @@
 
 Chat sảnh, chat phòng, sticker, danh sách bạn, lời mời và nói chuyện trong phòng.
 
-Đối chiếu tới commit `a730c08`.
+Đối chiếu tới commit `fe7a476`.
 
 ## Luồng chính
 - Nút Hộp thư cạnh Chat ở sảnh dùng API hồ sơ riêng. `onDirectory` cho hộp thư biết lúc danh sách bạn làm mới. Thư không ghi vào chat sảnh hoặc phòng.

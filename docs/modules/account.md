@@ -2,7 +2,7 @@
 
 Phiên đăng nhập, tự lưu lên máy chủ, trộn khi hai máy cùng chơi và kiểm tra gian lận.
 
-Đối chiếu tới commit `a730c08`.
+Đối chiếu tới commit `fe7a476`.
 
 ## Luồng lưu
 1. Màn nào cũng gọi `save()`. `playerCloud` trong `profile.js` ghi ngay vào `localStorage`, rồi gửi sau khoảng 0,3 giây.
