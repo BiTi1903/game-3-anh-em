@@ -2,7 +2,7 @@
 
 Trang admin, số chỉnh được, cấu hình công khai, sửa hồ sơ người chơi, tặng quà và gói nạp.
 
-Đối chiếu tới commit `fe7a476`.
+Đối chiếu tới commit `74e9a13`.
 
 ## Con số
 - Mọi số ảnh hưởng cách chơi khai bằng `numbers(mã, {area, title}, …)` hoặc `table(mã, {…}, hàng, cột)` của `numbers.js` ngay tại tệp luật.

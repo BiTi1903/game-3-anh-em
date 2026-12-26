@@ -2,7 +2,7 @@
 
 Chat sảnh, chat phòng, sticker, danh sách bạn, lời mời và nói chuyện trong phòng.
 
-Đối chiếu tới commit `fe7a476`.
+Đối chiếu tới commit `74e9a13`.
 
 ## Luồng chính
 - Thanh loa và mic đặt ở `#brand`. Khi đang hiện, chỉ ẩn ảnh logo trực tiếp bên trong để các nút thoại vẫn nhận chạm.

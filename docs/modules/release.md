@@ -2,7 +2,7 @@
 
 Lệnh chạy, bản build, cơ sở dữ liệu, GitHub Actions, script vẽ ảnh và bản đồ mã nguồn.
 
-Đối chiếu tới commit `f0c97eb`.
+Đối chiếu tới commit `74e9a13`.
 
 Worker và máy chủ cục bộ dùng cùng hai gói do `scripts/pack-admin.mjs` tạo cho trang quản trị. Áp dụng migration `0011_game_mail.sql` trước khi phát hành tính năng hộp thư, giữ nguyên các bảng hồ sơ hiện có.
 
