@@ -2,6 +2,11 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Tổ Ấm: sân vườn ban đêm bớt chói, pháo hoa trong khung hình (PR #80)
+
+- Bày nhiều đèn sát nhau ngoài sân thì mặt cỏ không còn cháy sáng gần trắng. Đèn trong nhà giữ nguyên. Sửa ở `lampPicture` của `nest-build.js`.
+- Pháo hoa của Đài pháo hoa nổ thấp hơn và to hơn, đứng cạnh là thấy. Trước đây nổ cao quá mép trên màn hình.
+- Chưa kiểm tra: điện thoại thật.
 ## 26/12/2026 · Tách màn sảnh thành các phần nhỏ (PR #79)
 
 Bước sáu của đợt tách tệp lớn theo bản đánh giá mã nguồn.
