@@ -48,6 +48,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Nút rời trò ghi rõ nơi về, Tạm dừng cùng một chỗ, Bếp còn 5 nút ở hàng trên, nút qua cầu nổi bật khi lái xe.
 - Máy nhỏ: thanh mục tạo nhân vật, cột nhóm ở Chọn trò, nhãn Đang mặc và móc áo trong tủ đồ, bóng áo khi chờ ảnh.
 - Sửa giao diện theo bản review: quà lên cấp, chat trong trận, sảnh máy nhỏ, Sổ Pet, số cám, vùng chạm.
 - [Sảnh Danh Vọng](docs/modules/fame.md) có bốn bảng riêng của ba đảo và Tổ Ấm. Chưa mở nạp nên để trống vị trí VIP, chưa hiển thị bảng VIP.
