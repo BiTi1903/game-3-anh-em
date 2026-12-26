@@ -2,7 +2,7 @@
 
 Điểm vào của game, màn sảnh, cửa sổ chung, Cài đặt, phim mở đầu và cài lên điện thoại.
 
-Đối chiếu tới commit `f0c97eb`.
+Đối chiếu tới commit `5e779d1`.
 
 ## Luồng chính
 - Mục Danh Vọng trong Chọn trò lấy số sảnh từ `boards.length` của [Sảnh Danh Vọng](fame.md). Không cộng thêm sảnh tổng.
