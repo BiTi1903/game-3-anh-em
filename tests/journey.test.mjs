@@ -28,7 +28,7 @@ test('Every feature has one door, a name, a note and a place to go',()=>{
  for(const [level,list] of ladder)assert.ok(list.length<=(level===1?3:2),'level '+level);
  for(const g of goals)assert.ok(featureNames[g.feature]);
  for(const [k] of sources)assert.ok(k==='mission'||featureNames[k]);
- const handlers=readFileSync(new URL('../public/island.js',import.meta.url),'utf8');
+ const handlers=readFileSync(new URL('../public/lobby-actions.js',import.meta.url),'utf8');
  for(const k of keys)assert.ok(new RegExp('[{,\\s]'+doorOf(k)+'[:(,}]').test(handlers),doorOf(k))
 });
 test('Doors open by level and never by the day; older profiles keep everything',()=>{

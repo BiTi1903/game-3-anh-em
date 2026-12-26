@@ -2,6 +2,17 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 26/12/2026 · Tách màn sảnh thành các phần nhỏ (PR #78)
+
+Bước sáu của đợt tách tệp lớn theo bản đánh giá mã nguồn.
+
+- `island.js` từ 1.119 dòng còn 135 dòng: chuẩn bị hồ sơ, nối các phần và đọc liên kết mời. Phần còn lại nằm trong 13 tệp `lobby-*.js`: cửa sổ chung, tiến độ, phần nhìn, bảng, súng, mê cung, trò chơi, đảo, trận đấu, phòng chung, lời mời, nút bấm, nhân vật.
+- Trạng thái đang hiện gom vào một chỗ (`ui`), giống ba đảo.
+- Không đổi giao diện, số, phần thưởng, cách nói chuyện với máy chủ hay bản lưu.
+- `tests/screen-parts.test.mjs` nay kiểm cả sảnh.
+
+Đã kiểm tra trên máy ảo, bản cũ và bản mới cho kết quả như nhau: tám lượt bấm ngẫu nhiên trên năm kiểu tài khoản, dọc và ngang; hai trình duyệt chơi chung qua máy chủ thử (tạo phòng, vào, kick, Đấu súng, Bom Hoa, đua mê cung, ảnh nhóm, rời phòng); tám loại liên kết mời. Chưa kiểm tra: nạp tiền, chuyển phòng khi đang chơi trò khác, card đồ họa thật và điện thoại thật.
+
 ## 26/12/2026 · Bỏ CSS không còn tác dụng và đo lại độ nặng (PR #77)
 
 Bước năm của đợt dọn mã theo bản đánh giá mã nguồn.

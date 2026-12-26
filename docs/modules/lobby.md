@@ -6,20 +6,21 @@
 
 ## Luồng chính
 - `main.js` đăng nhập trước, sau đó mới tải `island.js` và CSS của game, rồi gọi `enterIsland(user, sendRoom)`.
-- `enterIsland` là bộ điều phối. Nút mang `data-act="tên"`, bảng `handlers` nối tên với hàm. `panel(title, body, kind)` mở cửa sổ `#modal`, `openMode(load, show)` tải một màn khi cần, `openSide(load)` mở trò chiếm cả màn trong `#tableGames`.
+- `enterIsland` nối các phần `lobby-*.js`. Mỗi phần là một hàm nhận `app` và trả về những hàm phần khác cần, phần đứng sau gọi qua `app.tên()`. Mọi thứ đang hiện nằm trong `ui`. `lobbyHero` thêm sau cùng vì phải chờ mẫu nhân vật tải xong. `tests/screen-parts.test.mjs` bắt tên thiếu hoặc sai thứ tự.
+- Nút mang `data-act="tên"`, bảng `handlers` trong `lobby-actions.js` nối tên với hàm. `panel(title, body, kind)` mở cửa sổ `#modal`, `openMode(load, show)` tải một màn khi cần, `openSide(load)` mở trò chiếm cả màn trong `#tableGames`.
 - Trò trong `#tableGames` xuất hàm `openTable({root, user, save, refresh, tone, toast, onBack, …})` và trả về đối tượng có `stop()`.
 - `refresh('farm')` chỉ lưu và cập nhật vàng, EXP. `refresh()` vẽ lại cả sảnh.
-- Phòng nhiều người (`call`, `sync`, `perform`, `launch`) cũng nằm ở đây, xem [multiplayer.md](multiplayer.md).
+- Phòng nhiều người (`call`, `sync`, `perform` trong `lobby-room.js`, `launch` trong `lobby-match.js`) cũng nằm ở đây, xem [multiplayer.md](multiplayer.md).
 
 ## Dễ sai
-- Thêm một mục chơi cần: nút hoặc dòng trong `game-menu.js`, `handlers`, cấp mở trong `journey.js`, tên trong `features` của `worker/settings.js` để admin đóng được.
+- Thêm một mục chơi cần: nút hoặc dòng trong `game-menu.js`, `handlers` trong `lobby-actions.js`, cấp mở trong `journey.js`, tên trong `features` của `worker/settings.js` để admin đóng được.
 - Tên ba đảo chỉ khai ở `places.js`.
 - Kiểm tra `closed(key)` và `locked(key)` trước khi mở mục, cả khi đi từ lời mời hoặc mục tiêu.
 - Bố cục sảnh nằm hết trong `lobby-home.css`. Phải xem ở 320×568, 568×320, 844×390 và máy tính.
 - Màn đăng nhập phải nhẹ: không được kéo theo Three.js hay mã trò chơi.
 
 ## Kiểm thử
-`node --test tests/mobile.test.mjs tests/dismiss.test.mjs tests/discoveries.test.mjs`. Giao diện: `npm run build:github && npm run test:ui`.
+`node --test tests/screen-parts.test.mjs tests/mobile.test.mjs tests/dismiss.test.mjs tests/discoveries.test.mjs`. Giao diện: `npm run build:github && npm run test:ui`.
 
 ## Tệp
 
@@ -33,10 +34,23 @@
 | `public/film-asset.js` | Tải và giữ phim theo từng phần | `partSize` `filmSeconds` `filmAsset` `plays2K` `savedFilm` `saveFilm` `filmBytes` `clearFilms` `downloadFilm` |
 | `public/game-menu.js` | Danh sách Chọn trò | `icon` `gameMenu` |
 | `public/index.html` | Khung trang, thứ tự CSS và các vùng màn hình |  |
-| `public/island.js` ~1100 | Sảnh và bộ điều phối: mở trò, phòng, bảng, hồ sơ, cửa hàng, kết quả trận | `enterIsland` |
+| `public/island.js` | Mở sảnh: chuẩn bị hồ sơ, trạng thái `ui`, nối các phần `lobby-*.js`, đọc liên kết mời | `enterIsland` |
 | `public/isles.css` | Đảo Kỳ Bí |  |
 | `public/isles.js` | Trang Đảo Kỳ Bí và cổng ba đảo | `islesPage` `drawIsles` `drawGateway` |
+| `public/lobby-actions.js` | Bảng `handlers`: mọi nút `data-act` của sảnh, phím bấm | `lobbyActions` |
+| `public/lobby-arms.js` | Kho súng, skin súng, chọn bản đồ Đấu súng | `lobbyArms` |
+| `public/lobby-front.js` | Phần nhìn quanh nhân vật: thanh trên, thanh nút, bảng tên, ô phòng, `refresh` | `lobbyFront` |
+| `public/lobby-games.js` | Tải và mở Bếp, Caro, Bom Hoa, Tìm màu, bảng Chọn trò | `lobbyGames` |
+| `public/lobby-hero.js` | Nhân vật trên bãi cỏ: xoay, chạm, đổi mức hình ảnh, lời Pet nói | `lobbyHero` |
 | `public/lobby-home.css` | Bố cục sảnh |  |
+| `public/lobby-invites.js` | Mời, vào phòng, chuyển phòng, kick, ảnh nhóm | `lobbyInvites` |
+| `public/lobby-isles.js` | Vào ba đảo, vào trò trong `#tableGames` (`openSide`) và đường về | `lobbyIsles` |
+| `public/lobby-match.js` | Một trận: bắt đầu, tạm dừng, kết quả, nhận thưởng | `lobbyMatch` |
+| `public/lobby-maze.js` | Mê cung nhìn từ sảnh: chọn vườn, đua, vào và ra | `lobbyMaze` |
+| `public/lobby-panels.js` | Nhân vật, nhiệm vụ, tạp hóa, hồ sơ, cài đặt, cách chơi | `lobbyPanels` |
+| `public/lobby-progress.js` | Nhiệm vụ, lên cấp, mở tính năng và `save` sau mỗi thay đổi | `lobbyProgress` |
+| `public/lobby-room.js` | Phòng chung: gọi máy chủ (`call`), đồng bộ (`sync`), nhận trạng thái mới (`setRoom`) | `lobbyRoom` |
+| `public/lobby-window.js` | Cửa sổ chung `panel`, thông báo ngắn `toast`, tải trò `openMode` | `lobbyWindow` |
 | `public/lobby.css` | Phim tour và phần cũ của sảnh |  |
 | `public/main.js` | Điểm vào: đăng nhập, tải `island.js` rồi vào sảnh |  |
 | `public/mobile.js` | Cài lên màn hình chính, chia sẻ phòng, đăng ký `sw.js` | `installButton` `bindInstall` `offerInstall` `shareRoom` |
