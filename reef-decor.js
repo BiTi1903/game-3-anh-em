@@ -1,4 +1,4 @@
-import {numbers,table} from './numbers.js?v=027aefe916fb';
+import {numbers,table} from './numbers.js?v=6c1f20a55355';
 export const ornaments=[['San hô đào',12],['Lụa biển',16],['Ngọc trai',34],['Cổng đá',56],['Tháp pha lê',92],['Hải quỳ',48],['Tàn tích',85],['Sen sao',125]];
 table('reef.decor',{area:'reef',title:'Đồ trang trí bể',name:o=>o[0]},ornaments,{1:['Giá',{unit:'ngọc',min:1}]});
 const decor=numbers('reef.polish',{area:'reef',title:'Nâng & cất đồ trang trí'},{

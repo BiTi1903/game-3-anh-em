@@ -9,3 +9,5 @@ export const packs={
  tune:'t.piano t.grand t.guitar t.drums t.flute t.radio t.arcade t.swing t.fountain o.motor o.car o.horn o.bike o.heli o.plane o.burner o.skate o.siren o.sleigh o.whinny o.moo o.icecream o.boing:2 o.basket o.slide o.tom:2 o.door o.doorbell o.snow'
 };
 export const airs={beach:20,garden:24,night:18,sea:20,rain:16,storm:18,snow:18,fire:18};
+// The lobby song: seconds from one part to the next, and their order.
+export const song={length:26.6667,order:'12314324'};

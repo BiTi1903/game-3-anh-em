@@ -1,4 +1,4 @@
-import {numbers} from './numbers.js?v=027aefe916fb';
+import {numbers} from './numbers.js?v=6c1f20a55355';
 // The sky over every home of Tổ Ấm. Time, weather and season come from the
 // clock alone, so friends who visit each other stand under the same sky. A
 // player may also choose: `look` keeps hour, sky and season, each 'auto' or fixed.
