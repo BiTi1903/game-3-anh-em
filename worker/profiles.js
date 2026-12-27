@@ -203,7 +203,7 @@ export async function handleProfile(req,db,ip='local',fresh=false){
    return rebased
   };
   if((p.op==='new'||row?.rev===p.rev)&&!await honest())
-   return answer({error:'Số dư hoặc vật phẩm không khớp. Mở Tài khoản để kiểm tra bản lưu.',rev:row?.rev},422)
+   return answer({error:'Số dư hoặc vật phẩm không khớp. Vào Cài đặt, mở Tài khoản để kiểm tra bản lưu.',rev:row?.rev},422)
   // Repeating a save that already went through must produce the same bytes.
   u.earn=prev&&row.rev!==p.rev?prev.earn:{left:Math.floor(allowance-(u.xp-(prev?.xp||0))),at:now}
  }

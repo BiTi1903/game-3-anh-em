@@ -51,7 +51,6 @@ dialog.custom10{width:min(940px,96vw);max-height:95dvh;background:#fff8ef;border
 .photo10{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:1em;align-items:center}
 .photo10 img{width:100%;height:auto;-webkit-touch-callout:default;-webkit-user-select:auto;max-height:60dvh;object-fit:contain;border-radius:1.4em;touch-action:auto;user-select:auto}
 .photo10>div{display:grid}.photo10 small{font: 650 max(12px,.91em) Nunito;text-align:center}
-.photo10 select{display:block;width:100%;color:var(--ui-text);background:white;border-radius:.71em;border:2px solid var(--ui-soft-edge);font:750 1em Nunito}
 .photo10 label{min-width:0;margin:0}
 .photo10 a{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:2.7em;border-radius:.85em}
 @media(max-aspect-ratio:1/1){

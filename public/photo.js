@@ -10,6 +10,7 @@ import {group,studio,pi,ivory,brass,peach,green} from './models.js';
 import {rendererFor,lowPower,highRefreshCap} from './render.js';
 import {names} from './art.js';
 import {options,offer} from './closet.js';
+import {pictureChoices,propArt,angleArt,swatch} from './picture-choices.js';
 const backgrounds=[
  ['Kẹo bông','#f4abd2','#fff1d6','#a13261'],['Biển xanh','#77d1ff','#c8fff6','#086590'],
  ['Đêm sao','#221458','#925ba6','#442483'],['Bơ sữa','#80d2a1','#f4ffbe','#156049'],
@@ -152,8 +153,7 @@ export function photo({panel,user,dish,look=user.look,hero=user.hero}){
  panel('Chụp một mình','<section class="photo10">'+
   '<figure><canvas width="720" height="900"></canvas><canvas class="camera3" tabindex="0" aria-label="Kéo hoặc dùng phím mũi tên để xoay góc chụp 3D"></canvas><img hidden alt="Ảnh kỷ niệm"></figure>'+
   '<div class="photoEdit"><div class="camTools"><button id="front10">Chính diện</button><input type="range" id="zoom10" min="75" max="170" value="100" aria-label="Thu phóng"><button id="pause10"></button></div>'+
-  '<label>Món và đạo cụ<select id="prop10"></select></label><label>Phông nền<select id="bg10"></select></label><label>Biểu cảm<select id="face10"></select></label><label>Tư thế<select id="pose10"></select></label>'+
-  '<label>Ánh sáng<select id="light10"></select></label><label>Góc máy<select id="angle10"></select></label><label class="printName"><input type="checkbox" id="printName" checked> Hiện tên trên ảnh</label>'+
+  '<div id="picks10"></div><label class="printName"><input type="checkbox" id="printName" checked> Hiện tên trên ảnh</label>'+
   '<button class="yellow primary" id="snap10">Chụp ảnh</button><button class="blue primary" data-act="groupPhoto">Chụp nhóm</button>'+
   '<small aria-live="polite"></small></div>'+
   '<div class="photoPrint" hidden><a class="yellow primary" download="Dao-Bi-An.png">Tải ảnh PNG</a><small>1800 × 2250 · Nhấn giữ ảnh để lưu</small><button class="blue primary" id="again10">Chụp lại</button></div></section>','photo',true);
@@ -207,34 +207,33 @@ export function photo({panel,user,dish,look=user.look,hero=user.hero}){
   if(step){e.preventDefault();studio3.orbit(...step);draw()}
  };
  $('#zoom10').oninput=e=>{studio3.scale(+e.target.value/100);draw()};
- $('#front10').onclick=()=>{$('#angle10').value='0';$('#zoom10').value='100';studio3.reset();draw()};
- function select(id,choices,set,val=0,slot){
-  const el=$('#'+id);
-  choices.forEach((s,i)=>{if(!slot||offer(user,slot,i).owned)el.add(new Option(s,String(i)))});
-  el.value=String(val);el.onchange=()=>{set(+el.value);if(id==='bg10')background();else if(id==='light10'||id==='angle10')draw();else rebuild()}
- }
+ $('#front10').onclick=()=>{picks.set('angle',0);$('#zoom10').value='100';studio3.reset();draw()};
  $('#printName').onchange=()=>background();
- select('light10',['Tự nhiên','Nắng ấm','Ánh trăng','Viền hồng'],studio3.lighting);
- select('angle10',['Chính diện','Nghiêng trái','Nghiêng phải','Từ trên','Sau lưng'],i=>{
-  studio3.reset();studio3.scale(+$('#zoom10').value/100);
-  studio3.orbit([0,-.66,.66,0,Math.PI][i],i===3?.47:0)
- });
- select('prop10',objects.map(a=>a[0]),i=>obj=i);
- const titles=backgrounds.map(a=>a[0]);
- if(scene)titles.push('✦ '+scene.name);
- select('bg10',titles,i=>bg=i,bg);
+ const own=slot=>options[slot-7].list.map((name,i)=>({i,name})).filter(({i})=>offer(user,slot,i).owned);
+ const wear=(slot,name)=>({id:'slot'+slot,name,slot,value:l[slot],choices:own(slot),set(i){l[slot]=i;if(slot===37)l[40]=0;rebuild()}});
+ const scenes=backgrounds.map(([name,a,b],i)=>({i,name,art:swatch('linear-gradient('+a+','+b+')')}));
+ if(scene)scenes.unshift({i:auto,name:scene.name,art:swatch('url('+scene.url+') center/cover')});
+ const picks=pictureChoices($('#picks10'),hero,[
+  wear(38,'Tư thế'),wear(37,'Biểu cảm'),
+  {id:'bg',name:'Phông nền',value:bg,choices:scenes,set(i){bg=i;background()}},
+  {id:'prop',name:'Đạo cụ',value:0,choices:objects.map(([name,d],i)=>({i,name,dish:d?.kind&&d,art:propArt[d||'none']})),set(i){obj=i;rebuild()}},
+  {id:'angle',name:'Góc máy',value:0,choices:['Chính diện','Nghiêng trái','Nghiêng phải','Từ trên','Sau lưng'].map((name,i)=>({i,name,art:angleArt[i]})),set(i){
+   studio3.reset();studio3.scale(+$('#zoom10').value/100);
+   studio3.orbit([0,-.66,.66,0,Math.PI][i],i===3?.47:0);draw()
+  }},
+  {id:'light',name:'Ánh sáng',value:0,choices:[['Tự nhiên','#fff6e2','#b6caff'],['Nắng ấm','#ffcfac','#ffdda9'],['Ánh trăng','#c9e8ff','#7effea'],['Viền hồng','#ffecf6','#ff75e3']].map(([name,a,b],i)=>({i,name,art:swatch('radial-gradient(circle at 34% 30%,'+a+' 30%,'+b+')')})),set(i){studio3.lighting(i);draw()}}
+ ]);
  ready?.then(img=>{
   if(closed||!canvas.isConnected)return;
   image=img;
-  if(!img)$('#bg10').options[auto].disabled=true;
+  if(!img)picks.disable('bg',auto);
   if(bg!==auto)return;
   if(!img){
-   bg=0;$('#bg10').value='0';
+   bg=0;picks.set('bg',0);
    hint.textContent='Chưa tải được cảnh trang phục. Bạn có thể chọn phông khác.'
   }
   background()
  });
- for(const [id,n] of [['face10',37],['pose10',38]])select(id,options[n-7].list,i=>{l[n]=i;if(n===37)l[40]=0},l[n],n);
  $('#snap10').onclick=async()=>{
   if(locked)return;
   locked=true;$('.photoEdit').inert=true;hint.textContent='Đang lưu ảnh…';

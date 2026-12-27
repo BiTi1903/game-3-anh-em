@@ -142,19 +142,16 @@
  #modal .photo10{gap:9px;grid-template-columns:34% minmax(0,1fr)}
  #modal .photo10 .photoEdit{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 7px}
  #modal .photo10 .photoEdit label{font-size:12px;line-height:1.12}
- #modal .photo10 .photoEdit select{font-size:13px;min-height:30px;height:30px;padding:2px 6px;margin:0}
  #modal .photo10 .photoEdit .primary{min-height:34px;padding:4px 5px;font-size:13px;margin:0}
  #modal .photo10 .photoEdit .camTools button{min-height:30px}
 }
 @media (orientation:portrait){
  #modal .photo10:has(.photoEdit:not([hidden])) figure{width:min(100%,clamp(120px,calc(70dvh - 282px),39dvh))}
  #modal .photo10 .photoEdit{gap:4px}
- #modal .photo10 .photoEdit select{margin-top:2px}
 }
 @media (orientation:portrait) and (max-height:690px){
  #modal .photo10{gap:4px}
  #modal .photo10 .photoEdit label{font-size:12px;line-height:1.2}
- #modal .photo10 .photoEdit select{min-height:32px;height:32px;font-size:13px}
  #modal .photo10 .photoEdit .primary{min-height:36px;margin:0}
 }
 

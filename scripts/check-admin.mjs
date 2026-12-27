@@ -279,10 +279,10 @@ export async function checkAdmin(browser){
   assert.equal(await page.evaluate(()=>window.formFlashed),false);
   await page.waitForSelector('#profile .fullName:text("Bé Mây")');
   if(await page.isVisible('dialog.recovery button'))await click('dialog.recovery button');
-  await click('#cardLink');await click('[data-act=signout]');
+  await click('#tools [data-act=settings]');await click('#modal [data-act=signout]');
   await page.waitForSelector('#gamePass');
   assert.equal(await page.inputValue('#gamePass'),'');
-  assert.equal(await page.isChecked('#rememberName'),false);
+  assert.equal(await page.isChecked('#rememberName'),true);
   assert.equal(await page.evaluate(()=>localStorage.getItem('anh3.remember.v1')),null);
   assert.deepEqual(errors,[]);
   console.log('Passed admin device, publishing, player edit and layout checks.')

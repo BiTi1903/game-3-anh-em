@@ -184,7 +184,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
    return {got,done,html:'<li'+(got?' class="got"':'')+'><b>'+g.name+'</b><span class="gdMeter"><i style="width:'+now/g.of*100+'%"></i><small>'+now+'/'+g.of+'</small></span>'+(got?'<em aria-label="Đã nhận">'+icons.check+'</em>':'<button data-claim="'+i+'"'+(done?'':' disabled')+' aria-label="Nhận quà: '+g.name+'">'+(done?'Nhận':icons.seed+'+'+pay.goalSeeds)+'</button>')+'</li>'}
   };
   const rows=goals.map(row).sort((a,b)=>a.got-b.got||b.done-a.done);
-  show('goals',head('Thành tựu',wallet())+'<div class="gdGoals"><p>Mỗi thành tựu tặng '+pay.goalSeeds+' hạt giống, '+pay.goalGold+' vàng và '+pay.goal+' EXP.</p><ul>'+rows.map(r=>r.html).join('')+'</ul></div>');
+  show('goals',head('Thành tựu',wallet())+'<div class="gdGoals"><p>Mỗi thành tựu tặng '+pay.goalSeeds+' hạt giống, '+pay.goalGold+' vàng và '+pay.goal+' EXP.</p>'+(claimable()>1?'<button data-claim="all" class="gdAll">Nhận tất cả '+claimable()+' quà</button>':'')+'<ul>'+rows.map(r=>r.html).join('')+'</ul></div>');
   pasture()
  }
 
@@ -752,7 +752,13 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
   if(d.level!==undefined){tone('tab',Number(d.level)%5);prepare(nextPlan(Number(d.level)));return}
   if(d.world!==undefined){world=Number(d.world);tone('journey');home();return}
   if(d.hard!==undefined){hard=!!d.hard;if(hard&&hardOpen(state,state.hard.length))world=Math.min(worlds.length-1,Math.floor(state.hard.length/perWorld));tone('tab',hard?4:0);home();return}
-  if(d.claim!==undefined){if(claimGoal(user,Number(d.claim))){tone('reward');save();refresh?.();goalList()}return}
+  if(d.claim!==undefined){
+   const got=(d.claim==='all'?goals.map((_,i)=>i):[Number(d.claim)]).filter(i=>claimGoal(user,i)).length;
+   if(!got)return;
+   tone('reward');save();refresh?.();goalList();
+   if(got>1)toast('Đã nhận '+got+' quà: '+got*pay.goalSeeds+' hạt giống, '+money(got*pay.goalGold)+' vàng và '+got*pay.goal+' EXP.');
+   return
+  }
   if(d.part){part=d.part;tone('tab',1);turn();showPart();return}
   if(d.spy!==undefined){spy=/^\d$/.test(d.spy)?Number(d.spy):d.spy;tone('seed',1);foeNote();return}
   if(d.deck!==undefined){tone('seed',2);chooseSlot(Number(d.deck));return}

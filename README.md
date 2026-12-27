@@ -127,7 +127,7 @@ Bom Hoa dùng chung kết nối ArenaLive và đường dự phòng HTTP của �
 
 ## Chạy web và máy chủ
 
-Trên máy riêng, có thể chọn **Nhớ đăng nhập · 7 ngày**. Mỗi lần vào game, máy chủ kiểm tra phiên và tải bản lưu mới. Mở **Tài khoản → Đăng xuất** để xóa phiên đã nhớ. Game không lưu mật khẩu 6 số. Nếu máy chủ từ chối một bản lưu, máy giữ lại bản đó. Mở **Tài khoản → Thử lấy lại** để khôi phục phần còn dùng được.
+Game giữ đăng nhập 7 ngày trên máy đó. Dùng máy chung thì bỏ chọn **Giữ đăng nhập 7 ngày** ở màn đăng nhập. Mỗi lần vào game, máy chủ kiểm tra phiên và tải bản lưu mới. Mở **Cài đặt → Đăng xuất** để xóa phiên đã nhớ. Game không lưu mật khẩu 6 số. Nếu máy chủ từ chối một bản lưu, máy giữ lại bản đó. Mở **Cài đặt → Tài khoản → Thử lấy lại** để khôi phục phần còn dùng được.
 
 Mở http://localhost:3000 để tạo tài khoản thử hoặc chọn chơi trên máy. Bản web sử dụng bộ nhớ cục bộ riêng khi mở `/?may=1`.
 

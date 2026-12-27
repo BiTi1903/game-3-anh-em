@@ -153,6 +153,7 @@
 @media(min-width:1100px){.guard:is([data-screen=album],[data-screen=goals],[data-screen=story])::before{margin-inline:-18px}}
 
 /* Achievements */
+#tableGames .guard .gdGoals .gdAll{width:min(100%,340px);min-height:46px;margin:10px auto 0;padding:0 18px;font-size:16px}
 .gdGoals{overflow:auto;color:var(--ui-text);padding:14px 6px;overscroll-behavior:contain}
 .gdGoals ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px;margin:12px 0 0;padding:0;list-style:none}
 .gdGoals li{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:4px 12px;align-items:center;padding:9px 10px 9px 13px;border-radius:14px;background:var(--sky);color:var(--ui-text)}

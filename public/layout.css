@@ -398,3 +398,49 @@ body .gameWindow .body button.yellow:enabled{background:var(--ui-go);color:var(-
  #modal .skyFarm .expedition .trailTask>button{min-width:128px;min-height:52px;font-size:16px}
  #modal .skyFarm .trailRoster button{min-height:68px;font-size:15px}
 }
+
+/* Small pictures to choose from, one row at a time, in both photo rooms. */
+.picker{grid-column:1/-1;min-width:0;display:grid;gap:6px}
+.picker>div{position:relative;display:flex;gap:6px;overflow:auto hidden;scrollbar-width:none;overscroll-behavior-x:contain;scroll-behavior:smooth}
+.picker>div::-webkit-scrollbar{display:none}
+body #modal .picker button{flex:none;margin:0;color:var(--ui-text);background:#fff;border:2px solid var(--ui-soft-edge);box-shadow:none}
+body #modal .pickTabs button{min-height:44px;padding:0 12px;border-radius:14px;font:750 14px/1 Nunito,sans-serif;white-space:nowrap}
+body #modal .pickRow button{display:grid;grid-template-rows:48px auto;justify-items:center;align-items:center;align-content:start;gap:2px;width:76px;height:94px;padding:4px 3px;border-radius:14px;font:700 12px/1.15 Nunito,sans-serif;text-align:center}
+.pickRow :is(canvas,i,svg){display:block;width:48px;height:48px;border-radius:10px}
+.pickRow svg{box-sizing:border-box;padding:5px}
+.pickRow span{max-width:100%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+body #modal .picker button[aria-pressed=true]{background:var(--ui-go);border-color:#c28524;color:var(--ui-go-ink)}
+body #modal .pickRow button:disabled{opacity:.5}
+#modal .photo10 :is(input[type=range],#printName){accent-color:var(--ui-bar)}
+body #modal .photo10 :is(#again10,.photoPrint a){min-height:44px}
+body #modal .photo10 .photoEdit{grid-template-columns:repeat(2,minmax(0,1fr))}
+#booth input{accent-color:var(--ui-bar)}
+body #modal #booth :is([data-b=invite],#bpTabs button,.bpSwatches button,#bpAdjust button,[data-b=reset]){min-height:44px}
+@media(orientation:portrait){
+ body #modal .photo10:has(.photoEdit:not([hidden])) figure{width:min(100%,clamp(120px,calc(80dvh - 330px),46dvh))}
+}
+/* The group photo keeps its picture, the choices and the shutter on one screen. */
+#bpPeople{grid-template-columns:repeat(4,minmax(0,1fr))}
+#bpPeople span{overflow:hidden;text-overflow:ellipsis}
+#booth #bpPanels{height:auto;min-height:150px;max-height:max(190px,30dvh)}
+#bpPicks:has([data-pick=dish][aria-pressed=false])+#bpNote{display:none}
+body #modal #booth .bpBottom button{min-height:46px}
+@media(orientation:portrait) and (max-height:640px){
+ .groupDialog .modal-head{padding-block:2px}
+ #booth{gap:7px}
+ #booth #paper{width:min(100%,34dvh)}
+}
+@media(orientation:landscape) and (max-height:480px){
+ .groupDialog .modal-head{padding-block:0}
+ .groupDialog .body{padding:6px 10px}
+ #booth #paper{width:min(100%,62dvh)}
+ #booth #bpPanels{min-height:0;height:max(116px,calc(96dvh - 200px))}
+ body #modal #booth #bpTabs{padding:0}
+ body #modal .pickRow button{grid-template-rows:40px auto;height:64px;padding:2px}
+ .pickRow :is(canvas,i,svg){width:40px;height:40px}
+ .pickRow span{display:block;white-space:nowrap;text-overflow:ellipsis}
+ #booth #bpStatus{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+ #lobby #play:is([data-act=wait],[data-act=follow],[data-act=groupPhoto]){font-size:15px}
+ #lobby #play:is([data-act=wait],[data-act=follow],[data-act=groupPhoto]) svg{display:none}
+ #lobby #map:has(~#play:is([data-act=wait],[data-act=follow],[data-act=groupPhoto]):not([hidden])){font-size:16px}
+}

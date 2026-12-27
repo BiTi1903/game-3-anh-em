@@ -472,11 +472,20 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
  }
 
  let lastPlaza=0;
+ // Nobody has touched the lobby for a while: look around less often. The next
+ // touch asks at once, and ten seconds keeps this player online for the others.
+ let touched=Date.now(),resting=false;
+ const idleAfter=45000;
+ function stir(){
+  touched=Date.now();
+  if(resting){resting=false;wake()}
+ }
  function schedule(){
   clearTimeout(timer);
   if(stopped||offline)return;
   const open=chatOpen||gameChat?.open()||invites?.picking();
-  const delay=open?1100:channel||listOpen?1500:2500,lobbyTab=open&&scope!=='room';
+  resting=!open&&!channel&&!listOpen&&Date.now()-touched>idleAfter;
+  const delay=open?1100:channel||listOpen?1500:resting?10000:2500,lobbyTab=open&&scope!=='room';
   timer=setTimeout(async()=>{
    if(!stopped&&!document.hidden){
     if(syncChannel())renderChat();
@@ -512,7 +521,8 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
    changes.observe(root,{attributes:true,attributeFilter:['hidden','open']})
   }
   document.addEventListener('visibilitychange',wake);
-  window.addEventListener('online',wake)
+  window.addEventListener('online',wake);
+  for(const event of ['pointerdown','keydown'])window.addEventListener(event,stir,{capture:true,passive:true})
  }
  renderOnline();
  renderChat();
@@ -527,6 +537,7 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
    stopped=true;clearTimeout(timer);changes?.disconnect();
    document.removeEventListener('visibilitychange',wake);
    window.removeEventListener('online',wake);
+   for(const event of ['pointerdown','keydown'])window.removeEventListener(event,stir,true);
    voice?.leave()
   },
   trigger(emote){send({emote})}

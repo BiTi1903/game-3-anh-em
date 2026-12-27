@@ -228,6 +228,15 @@ body:has(>#islandLoad) #modal::backdrop{background:#1a103340;backdrop-filter:non
  box-shadow:inset 0 0 0 4px #121132,inset 0 0 0 5px #ffe69144,0 8px 30px #05082188;
  line-height:1.3;font-variant-numeric:tabular-nums
 }
+/* The card asks first, then shows the download. A film kept on the device skips both. */
+#welcomeFilm .filmCard[data-step=wait]{visibility:hidden}
+#welcomeFilm .filmCard[data-step=ask]>:is(.filmTitle,progress,.filmInfo),#welcomeFilm .filmCard:not([data-step=ask])>.filmAsk,#welcomeFilm [data-film][hidden]{display:none}
+.filmAsk{display:grid;gap:8px;font-size:clamp(14px,3.6vmin,16px)}
+.filmAsk strong{font-size:clamp(18px,4.6vmin,24px)}
+.filmAsk p{margin:0;color:#d2e6ff}
+#welcomeFilm [data-film]{min-height:46px;padding:0 16px;border:0;border-radius:15px;background:var(--ui-go);color:var(--ui-go-ink);font:850 16px/1.2 Nunito,sans-serif}
+#welcomeFilm [data-film=full]{background:#e9e5ff;color:#33256b}
+#welcomeFilm [data-film]:focus-visible{outline:3px solid #ffd056;outline-offset:3px}
 #welcomeFilm .filmTitle,#welcomeFilm .filmInfo{display:flex;justify-content:space-between;align-items:center;gap:6px}
 #welcomeFilm .filmTitle{font-size:clamp(18px,4.6vmin,24px)}
 #welcomeFilm .filmTitle b{color:#ffda84}

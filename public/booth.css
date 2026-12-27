@@ -28,10 +28,6 @@ dialog.groupDialog{--plum:var(--ui-text);--hot:#c2246b;--ice:var(--ui-soft);widt
 #bpPanels{height:15.9em;overflow:auto;overscroll-behavior:contain}
 .bpPanel{display:grid;gap:.64em;align-content:start}
 .bpPanel small,#bpStatus,#bpResult span{font:650 max(12px,.93em)/1.37 Nunito;color:#764e7a}
-.bpFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65em}
-.bpFields label{display:grid;min-width:0;font-size:max(12px,.94em);gap:.3em;margin:0;color:#6a3a64}
-.bpFields label:last-child{grid-column:1/-1}
-.bpFields select{color:#452254;background:white;min-height:3em;min-width:0;width:100%;font:750 1.03em Nunito;border-radius:.85em;border:2px solid #ebd3e9;padding:0 .48em;font-size:clamp(12px,3.2vmin,16px)}
 #booth input{accent-color:#d23582}
 .bpPanel label:has(input[type=range]){margin:0;display:grid;grid-template-columns:6.5em 1fr;align-items:center;gap:.6em;font-size:max(12px,.96em);min-height:2.45em}
 .bpPanel input[type=range]{padding:0;width:100%;margin:0;border:0;height:2.2em;background:none;cursor:pointer;touch-action:pan-y}
@@ -75,8 +71,7 @@ dialog.groupDialog{--plum:var(--ui-text);--hot:#c2246b;--ice:var(--ui-soft);widt
  #booth .boothEdit{gap:.55em}
  #bpPanels{height:clamp(10.8em,22dvh,17em)}
  .bpPanel{gap:.35em}
- .bpFields{gap:.44em}.bpFields select{font-size:16px;min-height:2.5em}
- #bpStatus{min-height:1.27em;margin-bottom:.32em}
+  #bpStatus{min-height:1.27em;margin-bottom:.32em}
  .bpPanel small,#bpStatus{font-size:max(12px,.85em)}
  .bpSwatches button{min-height:2.6em}
  #stamps{grid-template-columns:repeat(6,minmax(0,1fr))}

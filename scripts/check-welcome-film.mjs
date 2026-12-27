@@ -55,8 +55,19 @@ test('The short link keeps the island while login starts, including a rotation',
 });
 
 const network=(page,net)=>page.addInitScript(value=>Object.defineProperty(navigator,'connection',{value}),net);
+// The page asks before it downloads. A film kept on the device plays at once.
+async function choose(page,edition='full'){
+ await page.waitForFunction(()=>{
+  const card=document.querySelector('.filmCard');
+  return card?.dataset.step==='ask'||document.querySelector('#welcomeFilm video')?.src
+ });
+ if(!await page.locator('.filmCard[data-step=ask]').isVisible())return;
+ const sharp=page.locator('[data-film='+edition+']');
+ await (await sharp.isVisible()?sharp:page.locator('[data-film=light]')).click()
+}
 async function start(page){
  await page.click('#watchFilm');
+ await choose(page);
  await page.waitForFunction(()=>document.querySelector('#welcomeFilm video')?.currentTime>0);
  return page.locator('#welcomeFilm video')
 }
@@ -114,6 +125,7 @@ test('Playback is held until the very last bytes have arrived',async t=>{
  });
  await page.goto(home);
  await page.click('#watchFilm');
+ await choose(page);
  await page.waitForFunction(()=>window.sendEnd!==undefined);
  const video=page.locator('#welcomeFilm video');
  assert.ok(await video.evaluate(v=>!v.src&&v.paused&&!v.currentTime));
@@ -131,6 +143,7 @@ test('Metered and slow links still request only the 2K file on replay. Partial a
   await page.route(anyFilm,r=>r.fulfill({status,path:'dist/github/intro/ngang-1080.mp4'}));
   await page.goto(home);
   await page.click('#watchFilm');
+  await choose(page);
   await page.locator('.warn').waitFor();
   await closed(page);
   assert.equal(await page.evaluate(()=>window.played),false);
@@ -163,6 +176,7 @@ test('The Full HD film is kept on the device and replays without a request, side
   else await page.route('**/intro/doc-1440.mp4*',async r=>r.fulfill({status:200,contentType:'video/mp4',body:Buffer.alloc((await readFile('dist/github/intro/doc-1440.mp4')).length)}));
   await page.goto(home);
   if(fresh){
+   await choose(page);
    await page.waitForFunction(()=>document.querySelector('#welcomeFilm video')?.currentTime>0);
    await page.click('.filmSkip');await closed(page)
   }else await start(page);
@@ -207,6 +221,7 @@ test('The film can be left at any time and never blocks the first visit',async t
   assert.equal(await skip.innerText(),'Vào game');
   const box=await skip.boundingBox();
   assert.ok(box.height>=44&&box.y>=0&&box.x+box.width<=page.viewportSize().width);
+  await choose(page);
   if(state==='play')await page.waitForFunction(()=>document.querySelector('#welcomeFilm video')?.currentTime>0);
   if(state==='gone')await page.locator('.filmRetry button').waitFor();
   if(leave==='button')await skip.tap();
@@ -230,6 +245,7 @@ test('A missing film does not block sign-in',async t=>{
  await page.route(anyFilm,r=>r.abort());
  await page.goto(home);
  await page.click('#watchFilm');
+ await choose(page);
  await page.locator('.warn').waitFor();
  assert.deepEqual(films(media),['doc-1440.mp4']);
  await closed(page);
@@ -247,6 +263,7 @@ test('A WebView blocking audio allows a fresh attempt from the film icon',async 
  });
  await page.goto(home);
  await page.click('#watchFilm');
+ await choose(page);
  await page.locator('.warn').waitFor();
  await closed(page);
  const video=await start(page);
@@ -263,6 +280,7 @@ test('A stalled player releases the form and the movie element',async t=>{
  });
  await page.goto(home);
  await page.click('#watchFilm');
+ await choose(page);
  await page.waitForSelector('#welcomeFilm video');
  await page.locator('.warn').waitFor();
  await closed(page);
@@ -279,6 +297,7 @@ test('First visit plays before the form, recovers blocked autoplay, and reloads 
   }
  });
  await page.goto(home);
+ await choose(page);
  const v=page.locator('#welcomeFilm video');
  await page.waitForFunction(()=>document.querySelector('#welcomeFilm video')?.currentTime>0);
  assert.equal(await page.locator('#accountName').count(),0);
@@ -300,6 +319,7 @@ for(const name of ['iPhone 13','Pixel 7']){
  test('A first visit on '+name+' keeps the install guide closed until the film ends',async t=>{
   const {page}=await visitor(t,390,664,{...devices[name]},true);
   await page.goto(home);
+  await choose(page);
   await page.waitForFunction(()=>document.querySelector('#welcomeFilm video')?.currentTime>.5);
   assert.equal(await page.locator('#installGuide').count(),0);
   assert.ok(await page.evaluate(()=>!!document.elementFromPoint(innerWidth/2,innerHeight/2).closest('#welcomeFilm')));
@@ -363,6 +383,7 @@ test('A first install can retry a partial download and keeps the choice of extra
  let broken=true;
  await page.route(anyFilm,r=>broken?r.fulfill({status:206,body:'incomplete'}):r.fallback());
  const waiting=async()=>{
+  await choose(page);
   await page.locator('.filmRetry button').waitFor();
   assert.equal(await page.locator('#accountName').count(),0);
   assert.equal(await page.evaluate(()=>localStorage.getItem('anh3.welcomeFilm.v1')),null);
@@ -426,6 +447,7 @@ test('A film download resumes after losing Wi-Fi, retries a damaged range and re
  });
  await page.goto(home);
  await page.click('#watchFilm');
+ await choose(page);
  await page.locator('.warn').waitFor();
  await closed(page);
  assert.ok(peak>1&&peak<=4);
