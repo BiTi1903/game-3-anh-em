@@ -426,7 +426,7 @@ export function buildRoof(home,f,rooms,{low,paint}){
    }
   }
   // A little chimney above every hearth.
-  for(const it of home.items)if(items[it.id].tags.includes('fire')&&it.f===f&&has.has(cell(Math.floor(it.x),Math.floor(it.z)))){
+  if(!hasSkyline(look))for(const it of home.items)if(items[it.id].tags.includes('fire')&&it.f===f&&has.has(cell(Math.floor(it.x),Math.floor(it.z)))){
    const y=H(Math.round((it.x-X)*Q),Math.round((it.z-Z)*Q));k.box(it.x,y-.5,it.z,.42,1.25,.42,0xb8634a,.02);k.box(it.x,y+.72,it.z,.52,.1,.52,trim,.02);k.cyl(it.x,y+.8,it.z,.09,.16,0x8a5a3b)
   }
   if((form==='steep'||form==='dome'||form==='curve')&&!look){let best=0;for(let i=0;i<h.length;i++)if(h[i]>h[best])best=i;const px=X+best%V/Q,pz=Z+Math.floor(best/V)/Q;k.lathe(px,h[best]-.05,pz,[[.09,0],[.05,.1],[.1,.2],[.1,.28],[.03,.42],[0,.62]],[0xf0b94a,'metal'],12)}

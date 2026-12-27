@@ -38,7 +38,7 @@ function cone(k,x,y,z,r,h,tint,s=22,sway=.16){
  for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n;k.lathe(x,y,z,[[line(a)+.025,a*h-.03],[line(a)+.03,a*h+.02],[Math.max(.012,line(b)-.004),b*h+.01]],i%2?c:dark,s)}
 }
 // A window that is lit from within, on the side that looks along `a`.
-function lancet(k,x,y,z,r,a,h,rim,light=[0xffdf9a,'soft']){
+function lancet(k,x,y,z,r,a,h,rim,light=[0xffdf9a,'glow']){
  k.at(x,y,z,{ry:a},()=>{k.at(0,0,r-.012,()=>{k.slab(0,h/2,0,[[-.115,-h/2-.03],[.115,-h/2-.03],[.115,h/2-.1],[.06,h/2-.01],[0,h/2+.04],[-.06,h/2-.01],[-.115,h/2-.1]],1,1,.05,rim,.008);k.slab(0,h/2,.03,[[-.075,-h/2+.01],[.075,-h/2+.01],[.075,h/2-.11],[.04,h/2-.045],[0,h/2-.01],[-.04,h/2-.045],[-.075,h/2-.11]],1,1,.03,light,.004);k.box(0,.01,.05,.012,h-.04,.02,rim,.003);k.box(0,h*.5,.05,.15,.014,.02,rim,.003);k.box(0,-.07,.02,.3,.05,.12,rim,.012)})})
 }
 const away=q=>Math.atan2(q.dx,q.dz);
@@ -152,8 +152,8 @@ export function skyline(look,o){
 // The tiles of the roofs with colours of their own, on one square of the roof.
 export const manorTiles={
  crystal(g,N,tone){
-  const css=(h,k)=>'rgba('+(h>>16)+','+(h>>8&255)+','+(h&255)+','+k+')',base=Number.parseInt(tone.slice(1),16),inks=[0x8fd0f6,0x7f9cf0,0xc79bf2,0x6fcfe8,shade(base,.25)],s=N/4;g.clearRect(0,0,N,N);
-  for(let j=0;j<4;j++)for(let i=0;i<4;i++){const x=i*s,y=j*s,m=[x+s/2,y+s/2],p=[[x,y],[x+s,y],[x+s,y+s],[x,y+s]];p.forEach((a,n)=>{const b=p[(n+1)%4],q=g.createLinearGradient(...m,(a[0]+b[0])/2,(a[1]+b[1])/2);q.addColorStop(0,css(inks[(i*2+j+n)%5],.95));q.addColorStop(1,css(inks[(i+j*3+n*2)%5],.6));g.fillStyle=q;g.beginPath();g.moveTo(...m);g.lineTo(...a);g.lineTo(...b);g.fill();g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=2;g.stroke()})}
+  const css=(h,k)=>'rgba('+(h>>16)+','+(h>>8&255)+','+(h&255)+','+k+')',base=Number.parseInt(tone.slice(1),16),inks=[0x5fb0ee,0x5f7de6,0xa870ea,0x45b9dc,shade(base,.1)],s=N/2;g.clearRect(0,0,N,N);
+  for(let j=0;j<2;j++)for(let i=0;i<2;i++){const x=i*s,y=j*s,m=[x+s/2,y+s/2],p=[[x,y],[x+s,y],[x+s,y+s],[x,y+s]];p.forEach((a,n)=>{const b=p[(n+1)%4],q=g.createLinearGradient(...m,(a[0]+b[0])/2,(a[1]+b[1])/2);q.addColorStop(0,css(inks[(i*2+j+n)%5],.95));q.addColorStop(1,css(inks[(i+j*3+n*2)%5],.6));g.fillStyle=q;g.beginPath();g.moveTo(...m);g.lineTo(...a);g.lineTo(...b);g.fill();g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2.5;g.stroke()})}
  },
  astral(g,N,tone){
   const q=g.createLinearGradient(0,0,N,N);q.addColorStop(0,'#17184a');q.addColorStop(.5,'#2a2370');q.addColorStop(1,'#17184a');g.fillStyle=q;g.fillRect(0,0,N,N);

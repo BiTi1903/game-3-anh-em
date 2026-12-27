@@ -392,7 +392,7 @@ export const walls=[
  paper('Sơn mài sen vàng','lacquer','#2b1210','#e2a842',2600,8),paper('Sóng vàng','scales','#12605f','#f0c869',3400,9),paper('Nhung nút ngọc','tufted','#5a2a78','#f4d9ff',5000,10),
  // `cap` is what the top and the foot of such a wall are made of.
  {...grand('kinh',paper('Vách kính trong suốt','clearpane','#cfeaf5','#39424e',3000,5)),cap:[0x39424e,'metal']},{...grand('colau',paper('Đá lâu đài leo hồng','keep','#f8e6dc','#ee86a4',3000,7)),cap:[0xf6d9d6,'satin']},
- {...grand('hoanggia',paper('Cẩm thạch hoàng cung','court','#f7f0e2','#e0aa3e',4000,9)),cap:[0xf0bd4e,'metal']},{...grand('phale',paper('Vách pha lê','facets','#7cc4f6','#e79af0',5000,8)),cap:[0xe4ecf8,'metal']},
+ {...grand('hoanggia',paper('Cẩm thạch hoàng cung','court','#f7f0e2','#e0aa3e',4000,9)),cap:[0xf0bd4e,'metal']},{...grand('phale',paper('Vách pha lê','facets','#55aef0','#dc7cea',5000,8)),cap:[0xe4ecf8,'metal']},
  {...grand('nganha',paper('Đá đêm sao vàng','firmament','#1f1d56','#ecbf5c',5000,10)),cap:[0xe8b850,'metal']}
 ];
 export const floors=[

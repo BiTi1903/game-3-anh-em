@@ -25,7 +25,7 @@ export const manorSkins={
  facets(q,a,b){
   const {c,rnd}=q,cols=4,rows=6,at=[];c.clearRect(0,0,N,N);
   for(let j=0;j<=rows;j++){at[j]=[];for(let i=0;i<cols;i++)at[j][i]=[(i+(j%2)/2+(rnd()-.5)*.42)*N/cols,j===0?0:j===rows?N:(j+(rnd()-.5)*.4)*N/rows];for(let i=0;i<=cols;i++)at[j][cols+i]=[at[j][i][0]+N,at[j][i][1]]}
-  const inks=[a,'#bfeaff','#86a8f6',b,'#a98cf0','#86dcea','#f6bfe6'],tri=(p,o,r,n)=>across(q,0,N,()=>{
+  const inks=[a,'#9adcff','#5f86ee',b,'#8a68e6','#58c8e0','#f09ad8'],tri=(p,o,r,n)=>across(q,0,N,()=>{
    const g=c.createLinearGradient(...p,(o[0]+r[0])/2,(o[1]+r[1])/2),ink=inks[n%inks.length];g.addColorStop(0,rgba(ink,.94));g.addColorStop(1,rgba(ink,.62));
    c.fillStyle=g;c.beginPath();c.moveTo(...p);c.lineTo(...o);c.lineTo(...r);c.closePath();c.fill();c.strokeStyle='rgba(255,255,255,.95)';c.lineWidth=2.6;c.lineJoin='round';c.stroke()});
   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
