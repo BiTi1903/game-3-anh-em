@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 27/12/2026 · Tổ Ấm báo khi nhà lên cấp được và chỉ những gì vừa mở (PR ???)
+## 27/12/2026 · Tổ Ấm báo khi nhà lên cấp được và chỉ những gì vừa mở (PR 103)
 
 - Đủ điểm ấm cúng và đủ vàng thì bảng tên nhà ngả vàng, có vệt sáng và mũi tên. Đang dạo chơi thì sao bay quanh nhà rồi hiện cửa sổ mời nâng cấp, mỗi cấp hỏi một lần cho tới khi mở lại game. Đang trang trí hay xây thì chỉ nhắc bằng một dòng chữ.
 - Nút Tổ Ấm ở sảnh có dấu ↑ khi nhà nâng được.
