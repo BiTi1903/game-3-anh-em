@@ -1,9 +1,10 @@
-import * as T from './three.module.min.js?v=f62c9181386c';
-import {kit,shade} from './nest-kit.js?v=f62c9181386c';
-import {roofs,roofColors,openings,grounds,items} from './nest-data.js?v=f62c9181386c';
-import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,roofCells,lidded} from './nest-rules.js?v=f62c9181386c';
-import {skinMaterial,tallPaper,texture} from './nest-skins.js?v=f62c9181386c';
-import {dress} from './nest-paint.js?v=f62c9181386c';
+import * as T from './three.module.min.js?v=5cec4f74cb7c';
+import {kit,shade} from './nest-kit.js?v=5cec4f74cb7c';
+import {walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=5cec4f74cb7c';
+import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded} from './nest-rules.js?v=5cec4f74cb7c';
+import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=5cec4f74cb7c';
+import {hasSkyline,manorShine,manorTiles,skyline} from './nest-towers.js?v=5cec4f74cb7c';
+import {dress} from './nest-paint.js?v=5cec4f74cb7c';
 // Turns a plan into walls, floors, a roof and the island below it.
 const half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
 // Flat pieces that carry a picture: corners go around the way the front is seen.
@@ -55,8 +56,19 @@ function stained(k){
  for(let j=0;j<4;j++)for(let i=0;i<3;i++){const x=X+i*w,y=Y+j*h,m=[[x+w/2,y],[x+w,y+h/2],[x+w/2,y+h],[x,y+h/2]];both(k,m,glass(i*2+j));for(const [p,q,r] of [[[x,y],m[0],m[3]],[[x+w,y],m[1],m[0]],[[x+w,y+h],m[2],m[1]],[[x,y+h],m[3],m[2]]])both(k,[p,q,r],glass(i+j*3+1));for(let t=0;t<4;t++)bar(...m[t],...m[(t+1)%4])}
  bar(.12,cy,.88,cy)
 }
+// What a grand door carries over its arch, and the columns at its sides.
+function crests(k,crest,rim){
+ const stone={sun:[0xfbf3e4,'satin'],gem:[0xc9e6ff,'gem'],moon:[0x2b2a6b,'gloss']}[crest];
+ for(const z of [-1,1])k.at(.5,0,z*(half+.07),{ry:z<0?Math.PI:0},()=>{
+  for(const s of [-1,1]){k.box(s*.47,0,0,.17,.16,.17,stone,.02);k.cyl(s*.47,.15,0,.058,1.72,stone,{s:crest==='gem'?6:12});for(const y of [.15,1.8])k.cyl(s*.47,y,0,.078,.06,rim,{s:12});k.box(s*.47,1.88,0,.18,.08,.17,rim,.012)}
+  k.box(0,2.24,0,1.12,.09,.15,rim,.014);
+  if(crest==='sun'){k.slab(0,2.33,-.04,[[-.54,0],[.54,0],[0,.26]],1,1,.08,stone,.01);k.dot(0,2.42,.052,.07,rim,14);for(let i=0;i<8;i++)k.at(0,2.42,.05,{rz:i/8*tau},()=>k.poly([[-.02,.075],[.02,.075],[0,.13]],0,rim))}
+  if(crest==='gem')for(const [x,h,r] of [[0,.4,.075],[-.17,.27,.06],[.17,.27,.06],[-.33,.17,.05],[.33,.17,.05]])k.lathe(x,2.31,0,[[r*.8,0],[r,h*.25],[r*.8,h*.7],[0,h]],[x?0xf3d2ff:0xd8efff,'gem'],6);
+  if(crest==='moon'){k.at(0,2.44,-.02,{rz:-.7},()=>k.slab(0,0,0,'moon',.28,.28,.05,[0xfff0b8,'glow'],.006));for(const s of [-1,1]){k.slab(s*.26,2.4,-.01,'star',.15,.15,.04,rim,.005);k.slab(s*.43,2.37,-.01,'star',.09,.09,.03,[0xfff0b8,'glow'],.004)}}
+ })
+}
 function frame(k,o,high){
- const {form,color}=openings[o],line=outlines[form],wood=[color,'wood'],d=thick+.07;
+ const {form,color,look='wood',crest,lit}=openings[o],line=outlines[form],wood=[color,look],d=thick+.07;
  if(high<1){if(opened(form))for(const u of [.07,.93])k.box(u,0,0,.07,high,d,wood,.012);return}
  k.ribbon(line,.05,.035,d,wood,!opened(form)&&form!=='arch');
  if(form==='window'||form==='shutter'||form==='wide'||form==='archwin'){
@@ -80,16 +92,17 @@ function frame(k,o,high){
   for(const s of [-1,1]){k.cyl(.5+s*.47,0,z*(half+.05),.05,2.2,[color,'gloss'],{s:10});k.cyl(.5+s*.47,0,z*(half+.05),.07,.09,0xb9b4a8,{s:10});k.box(.5+s*.32,2.24,z*(half+.106),.12,.09,.012,brass,.004)}
  }
  if(form==='round'){k.box(.5,1.17,0,.035,.76,.05,wood,.008);k.box(.5,1.533,0,.76,.035,.05,wood,.008)}
- if(!opened(form)&&!['stained','porthole','heartwin'].includes(form))k.at(0,0,0,()=>k.poly(line,0,pane));
+ if(!opened(form)&&!['stained','porthole','heartwin'].includes(form))k.at(0,0,0,()=>k.poly(line,0,lit?[lit,'soft']:pane));
+ if(crest)crests(k,crest,wood);
  if(form==='shutter')for(const s of [-1,1])for(const z of [-1,1])k.at(.5+s*.39,.92,z*(half+.025),()=>{k.box(0,0,0,.2,1.2,.035,wood,.01);for(let i=0;i<8;i++)k.box(0,.08+i*.135,z*.018,.15,.09,.014,[shade(color,-.14),'wood'],.004)})
 }
 // Leaves hang on their left side, so that they can swing open for a visitor.
 const leaves=new Map();
 function doorLeaf(o){
  if(leaves.has(o))return leaves.get(o);
- const {form,color}=openings[o],k=kit(5);
+ const {form,color,look='wood',leaf}=openings[o],k=kit(5);
  if(bare(form))return null;
- const c=[color,'wood'],dark=[shade(color,-.16),'wood'],light=[shade(color,.14),'wood'];
+ const [tone,feel]=leaf||[color,look],c=[tone,feel],dark=[shade(tone,-.16),feel],light=[shade(tone,.14),feel];
  if(form==='glassdoor'){
   for(const x of [.035,.725])k.box(x,.02,0,.07,2.05,.045,c,.01);for(const [y,h] of [[.02,.2],[1.98,.09],[.95,.06]])k.box(.38,y,0,.72,h,.045,c,.01);k.box(.38,.2,0,.68,1.8,.012,pane,.002)
  }else if(form==='redgate'){
@@ -114,7 +127,7 @@ function addShapes(out,k,paint,casts=()=>true){
  }
 }
 function addMeshes(out,all,k,{low,paint,casts}){
- all.each((key,s)=>out.add(s.mesh(skinMaterial(key,low))));
+ all.each((key,s)=>{const m=s.mesh(skinMaterial(key,low));if(key[0]==='w'&&seeThrough(key))m.castShadow=false;out.add(m)});
  addShapes(out,k,paint,casts)
 }
 
@@ -154,14 +167,14 @@ export function buildWalls(home,f,rooms,{tall,paint,low}){
    const u=i?to:from,s=i?1:-1,a=spot(u,0,s*half*(d?1:-1)),b=spot(u,0,-s*half*(d?1:-1)),n=d?[0,0,s]:[s,0,0];
    all.of('w1').quad(a,b,[b[0],high,b[2]],[a[0],high,a[2]],n,[0,0,.06,0,.06,high/2,0,high/2])
   }
-  const mid=(from+to)/2,len=to-from,ry=d?-Math.PI/2:0;
+  const mid=(from+to)/2,len=to-from,ry=d?-Math.PI/2:0,cap=walls[w.b].cap||walls[w.a].cap,clear=seeThrough('w'+w.a);
   k.at(x,0,z,{ry},()=>{
-   if(!(form&&opened(form)&&!up))k.box(mid,high-.012,0,len,.035,thick+.012,up?trim:0xf2ebdf,.008);
-   else for(const [a,b] of [[from,.07],[.93,to]])k.box((a+b)/2,high-.012,0,b-a,.035,thick+.012,0xf2ebdf,.008);
+   if(!(form&&opened(form)&&!up))k.box(mid,high-.012,0,len,.035,thick+.012,cap||(up?trim:0xf2ebdf),.008);
+   else for(const [a,b] of [[from,.07],[.93,to]])k.box((a+b)/2,high-.012,0,b-a,.035,thick+.012,cap||0xf2ebdf,.008);
    for(const s of [-1,1]){
-    const cx=d?(s<0?x:x-1):x,cz=d?z:(s<0?z-1:z),indoor=inside(cx,cz),h=indoor?.1:.16,deep=indoor?.022:.035,c=indoor?trim:0xd9cfbf,side=d?-s:s;
+    const cx=d?(s<0?x:x-1):x,cz=d?z:(s<0?z-1:z),indoor=inside(cx,cz),own=walls[s<0?w.a:w.b].cap,h=clear?.06:indoor?.1:.16,deep=indoor?.022:.035,c=own||(indoor?trim:0xd9cfbf),side=d?-s:s;
     for(const [a,b] of form&&opened(form)?[[from,.05],[.95,to]]:[[from,to]])if(b-a>.01)k.box((a+b)/2,0,(d?-side:side)*(half+deep/2),b-a,h,deep,c,.008);
-    if(up&&indoor)k.box(mid,wallHigh-.07,(d?-side:side)*(half+.014),len,.055,.028,trim,.01)
+    if(up&&indoor)k.box(mid,wallHigh-.07,(d?-side:side)*(half+.014),len,clear?.03:.055,.028,own||trim,.01)
    }
    if(form)frame(k,o,high)
   });
@@ -232,9 +245,10 @@ const shadeCss=(hex,k)=>'#'+shade(Number.parseInt(hex.slice(1),16),k).toString(1
 function roofMaterial(style,color,low){
  const id=style+':'+color+low;if(roofMats.has(id))return roofMats.get(id);
  const {look}=roofs[style];
- if(rareTiles[look]){
-  const c=document.createElement('canvas');c.width=c.height=256;rareTiles[look](c.getContext('2d'),256,roofColors[color][1]);
-  const o={map:texture(c),side:T.DoubleSide,...(look==='glass'?{transparent:true,depthWrite:false}:{})},[roughness,metalness]={palace:[.38,.1],gold:[.26,.72],cream:[.24,0],glass:[.08,.1]}[look];
+ if(rareTiles[look]||manorTiles[look]){
+  const c=document.createElement('canvas');c.width=c.height=256;(rareTiles[look]||manorTiles[look])(c.getContext('2d'),256,roofColors[color][1]);
+  const o={map:texture(c),side:T.DoubleSide,...(look==='glass'||look==='crystal'?{transparent:true,depthWrite:false}:{})},[roughness,metalness]={palace:[.38,.1],gold:[.26,.72],cream:[.24,0],glass:[.08,.1],...manorShine}[look];
+  if(look==='astral')Object.assign(o,{emissive:0xffffff,emissiveIntensity:.35,emissiveMap:o.map});
   const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness,metalness,envMapIntensity:look==='gold'?1.5:.9}),{air:look==='glass'?'':'roof'});roofMats.set(id,m);return m
  }
  const tone=roofColors[color][1],o={map:texture(shingles(roofs[style].form,low&&tone)),color:low?0xffffff:tone,side:T.DoubleSide};
@@ -333,8 +347,9 @@ export function buildRoof(home,f,rooms,{low,paint}){
  const [style,color]=home.roof,{form,look}=roofs[style],k=kit(4),rim=[],tips=[],has=new Set(cells.map(([x,z])=>cell(x,z))),tint=Number.parseInt(roofColors[color][1].slice(1),16);
  const outside=[];
  for(const [x,z] of cells)for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])if(!has.has(cell(x+dx,z+dz)))outside.push([x,z,dx,dz]);
- const all=sheets();
- if(form==='flat'){
+ const all=sheets(),grand=o=>skyline(look,{k,home,f,cells,outside,rim,tint,low,Q,rects:bestRects(cells),...o});
+ if(look==='sky')grand();
+ else if(form==='flat'){
   for(const [x,z] of cells)all.of('f3').quad([x,.1,z+1],[x+1,.1,z+1],[x+1,.1,z],[x,.1,z],[0,1,0],[x/2,-(z+1)/2,(x+1)/2,-(z+1)/2,(x+1)/2,-z/2,x/2,-z/2]);
   for(const [x,z,dx,dz] of outside){
    if(lid(x+dx,z+dz))continue;
@@ -396,8 +411,9 @@ export function buildRoof(home,f,rooms,{low,paint}){
     all.of('w1').quad([a[0],a[1]-.12,a[2]],[b[0],b[1]-.12,b[2]],b,a,[dx,0,dz],[0,0,.1,0,.1,.06,0,.06]);rim.push([(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,dx,dz])
    }
   }
-  if(look)trimRoof({k,look,rim,tips,H,X,Z,W,D,sq,low,tint,out,skin,cells});
-  const m=skin.mesh(roofMaterial(style,color,low));if(look==='glass')m.castShadow=false;out.add(m);
+  if(hasSkyline(look))grand({H,X,Z});
+  else if(look)trimRoof({k,look,rim,tips,H,X,Z,W,D,sq,low,tint,out,skin,cells});
+  const m=skin.mesh(roofMaterial(style,color,low));if(look==='glass'||look==='crystal')m.castShadow=false;out.add(m);
   // Close the gap between the top of the wall and the roof with the same paper.
   for(const [x,z,dx,dz] of outside){
    const w=between(home.floors[f].walls,x,z,dx,dz),key='w'+(w?dx+dz>0?w.b:w.a:1);
@@ -409,7 +425,7 @@ export function buildRoof(home,f,rooms,{low,paint}){
    }
   }
   // A little chimney above every hearth.
-  for(const it of home.items)if(items[it.id].tags.includes('fire')&&it.f===f&&has.has(cell(Math.floor(it.x),Math.floor(it.z)))){
+  if(!hasSkyline(look))for(const it of home.items)if(items[it.id].tags.includes('fire')&&it.f===f&&has.has(cell(Math.floor(it.x),Math.floor(it.z)))){
    const y=H(Math.round((it.x-X)*Q),Math.round((it.z-Z)*Q));k.box(it.x,y-.5,it.z,.42,1.25,.42,0xb8634a,.02);k.box(it.x,y+.72,it.z,.52,.1,.52,trim,.02);k.cyl(it.x,y+.8,it.z,.09,.16,0x8a5a3b)
   }
   if((form==='steep'||form==='dome'||form==='curve')&&!look){let best=0;for(let i=0;i<h.length;i++)if(h[i]>h[best])best=i;const px=X+best%V/Q,pz=Z+Math.floor(best/V)/Q;k.lathe(px,h[best]-.05,pz,[[.09,0],[.05,.1],[.1,.2],[.1,.28],[.03,.42],[0,.62]],[0xf0b94a,'metal'],12)}
@@ -421,7 +437,7 @@ export function buildRoof(home,f,rooms,{low,paint}){
 // What closes a room towards its roof, for whoever stands in it and looks up. Under a
 // glass roof there is none.
 export function buildCeiling(home,f,rooms,{low,paint}){
- const cells=roofCells(home,f,rooms),out=new T.Group();if(!cells.length||roofs[home.roof[0]].look==='glass')return out;
+ const cells=roofCells(home,f,rooms),out=new T.Group();if(!cells.length||['glass','sky'].includes(roofs[home.roof[0]].look))return out;
  out.position.y=f*storey+wallHigh;const all=sheets(),k=kit(f+21),has=new Set(cells.map(([x,z])=>cell(x,z)));
  for(const [x,z] of cells){
   all.of('ceiling').quad([x,0,z],[x+1,0,z],[x+1,0,z+1],[x,0,z+1],[0,-1,0],[0,0,1,0,1,1,0,1]);
@@ -504,7 +520,7 @@ export function lampPicture(home,rows,box,skip){
  for(const it of home.items){
   const q=items[it.id];if(it.f>=rows||it.n===skip)continue;
   const row=it.f*D;
-  if(q.kind==='f'&&it.id!=='stairs'&&it.y<.5){
+  if(kindAt(it)==='f'&&it.id!=='stairs'&&it.y<.5){
    // Soft dark ground below and around furniture.
    const a=it.r*Math.PI/180,c=Math.cos(a),s=Math.sin(a),w=q.w*it.s/200,d=q.d*it.s/200,r=Math.hypot(w,d)+.4,deep=Math.min(.42,.2+q.h*.3);
    for(let j=Math.max(0,Math.floor((it.z-r-box.z)*dense));j<Math.min(D,(it.z+r-box.z)*dense);j++)for(let i=Math.max(0,Math.floor((it.x-r-box.x)*dense));i<Math.min(W,(it.x+r-box.x)*dense);i++){
@@ -513,7 +529,7 @@ export function lampPicture(home,rows,box,skip){
    }
   }
   if(!q.lamp||it.off)continue;
-  const R=(reach[it.id]||4.6)*Math.sqrt(it.s/100),color=hue[it.id]||warm,a=it.r*Math.PI/180,ahead=q.kind==='w'?.3:0,lx=it.x+Math.sin(a)*ahead,lz=it.z+Math.cos(a)*ahead;
+  const R=(reach[it.id]||4.6)*Math.sqrt(it.s/100),color=hue[it.id]||warm,a=it.r*Math.PI/180,ahead=kindAt(it)==='w'?.3:0,lx=it.x+Math.sin(a)*ahead,lz=it.z+Math.cos(a)*ahead;
   // What stands taller than a storey also lights the air above it.
   for(let up=0,at;up*storey<q.h*it.s/100-.05&&it.f+up<rows&&(at=home.floors[it.f+up].walls);up++)for(let j=Math.max(0,Math.floor((lz-R-box.z)*dense));j<Math.min(D,(lz+R-box.z)*dense);j++)for(let i=Math.max(0,Math.floor((lx-R-box.x)*dense));i<Math.min(W,(lx+R-box.x)*dense);i++){
    const x=box.x+(i+.5)/dense,z=box.z+(j+.5)/dense,far=Math.hypot(x-lx,z-lz);if(far>=R)continue;

@@ -1,8 +1,8 @@
-import {items,jobs,walls,floors,openings,kinds,styles,rooms as roomKinds,cosy,nestPay} from './nest-data.js?v=f62c9181386c';
-import {draft,decode,roomsOf,sidesOf,lotOf,covers,footprint,isDoor} from './nest-rules.js?v=f62c9181386c';
-import {everyday,ranks,orderOpen,reach} from './nest-vip.js?v=f62c9181386c';
-import {placeOf} from './nest-ladder.js?v=f62c9181386c';
-import {money} from './format.js?v=f62c9181386c';
+import {items,jobs,walls,floors,openings,kinds,styles,rooms as roomKinds,cosy,nestPay} from './nest-data.js?v=5cec4f74cb7c';
+import {draft,decode,roomsOf,sidesOf,lotOf,covers,footprint,isDoor,kindAt} from './nest-rules.js?v=5cec4f74cb7c';
+import {everyday,ranks,orderOpen,reach} from './nest-vip.js?v=5cec4f74cb7c';
+import {placeOf} from './nest-ladder.js?v=5cec4f74cb7c';
+import {money} from './format.js?v=5cec4f74cb7c';
 // How a guest judges a room, and which guests are waiting. The list of orders is
 // in nest-data.js and nest-vip.js. Nothing here touches the page.
 
@@ -44,7 +44,7 @@ function matched(s,list){
  return list.filter((_,k)=>place(k,new Set())).length
 }
 function openFloor(s){
- const cells=s.cells(),big=s.home.items.filter(it=>items[it.id].kind==='f'&&it.y<.3);let free=0;
+ const cells=s.cells(),big=s.home.items.filter(it=>kindAt(it)==='f'&&it.y<.3);let free=0;
  for(const c of cells){const near=big.filter(it=>it.f===c.f&&Math.abs(it.x-c.x)<4&&Math.abs(it.z-c.z)<4);for(const a of [.25,.75])for(const b of [.25,.75])if(!near.some(it=>covers(it,c.x+a,c.z+b)))free++}
  return share(free,cells.length*4)
 }
@@ -70,8 +70,8 @@ export const wishes={
  most:{under:1,say:r=>'Không đặt quá '+r.n+' món đồ',chip:()=>'Số món',have:(r,s)=>s.home.items.length},
  same:{under:1,say:r=>'Không món nào xuất hiện quá '+r.n+' lần',chip:()=>'Trùng nhau',have:(r,s)=>{const n={};let top=0;for(const it of s.home.items)top=Math.max(top,n[it.id]=(n[it.id]||0)+1);return top}},
  none:{under:1,say:r=>'Không đặt '+kindList(r.kinds)+(r.n?' quá '+r.n+' món':''),chip:r=>'Không '+kindList(r.kinds),have:(r,s)=>s.home.items.filter(it=>r.kinds.some(k=>has(it,k))).length},
- top:{say:r=>'Bày '+r.n+' '+kinds[r.kind]+' lên mặt bàn, mặt kệ',chip:r=>kinds[r.kind]+' trên bàn',have:(r,s)=>s.count(r.kind).filter(it=>items[it.id].kind==='t'&&it.y>.25).length},
- wall:{say:r=>'Treo '+r.n+' món lên tường',chip:()=>'Treo tường',have:(r,s)=>s.home.items.filter(it=>items[it.id].kind==='w').length},
+ top:{say:r=>'Bày '+r.n+' '+kinds[r.kind]+' lên mặt bàn, mặt kệ',chip:r=>kinds[r.kind]+' trên bàn',have:(r,s)=>s.count(r.kind).filter(it=>kindAt(it)==='t'&&it.y>.25).length},
+ wall:{say:r=>'Treo '+r.n+' món lên tường',chip:()=>'Treo tường',have:(r,s)=>s.home.items.filter(it=>kindAt(it)==='w').length},
  near:{say:r=>'Đặt '+r.n+' '+kinds[r.kind]+' sát bên '+kinds[r.to],chip:r=>kinds[r.kind]+' gần '+kinds[r.to],have:(r,s)=>s.count(r.kind).filter(it=>{const p=footprint(it);return s.count(r.to).some(o=>o!==it&&o.f===it.f&&s.roomAt(o)===s.roomAt(it)&&covers(o,it.x,it.z,reach.near+Math.min(p.w,p.d)))}).length},
  view:{say:r=>'Đặt '+r.n+' '+kinds[r.kind]+' cạnh cửa sổ',chip:r=>kinds[r.kind]+' cạnh cửa sổ',have:(r,s)=>s.count(r.kind).filter(it=>s.roomAt(it)&&s.windows()[it.f]?.some(w=>Math.hypot(it.x-(w.d?w.x:w.x+.5),it.z-(w.d?w.z+.5:w.z))<=reach.view)).length},
  sides:{say:r=>r.n+' '+kinds[r.kind]+' có '+kinds[r.to]+' ở cả hai bên',chip:r=>kinds[r.to]+' hai bên '+kinds[r.kind],have:(r,s)=>s.count(r.kind).filter(it=>flanked(s,it,r.to)).length},

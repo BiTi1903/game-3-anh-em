@@ -1,14 +1,14 @@
-import * as T from './three.module.min.js?v=f62c9181386c';
-import {bridges,items} from './nest-data.js?v=f62c9181386c';
-import {kit} from './nest-kit.js?v=f62c9181386c';
-import {model} from './nest-models.js?v=f62c9181386c';
-import {bodyOf} from './nest-motion.js?v=f62c9181386c';
-import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,tallRule,freeGroup} from './nest-build.js?v=f62c9181386c';
-import {roomsOf,lotOf,groundAt,cell,edge,lean} from './nest-rules.js?v=f62c9181386c';
-import {leafy,roofPicture} from './nest-sky.js?v=f62c9181386c';
-import {cornerMesh} from './nest-season.js?v=f62c9181386c';
-import {stageOf} from './nest-finds.js?v=f62c9181386c';
-import {sips} from './nest-loading.js?v=f62c9181386c';
+import * as T from './three.module.min.js?v=5cec4f74cb7c';
+import {bridges,items} from './nest-data.js?v=5cec4f74cb7c';
+import {kit} from './nest-kit.js?v=5cec4f74cb7c';
+import {model} from './nest-models.js?v=5cec4f74cb7c';
+import {bodyOf} from './nest-motion.js?v=5cec4f74cb7c';
+import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,tallRule,freeGroup} from './nest-build.js?v=5cec4f74cb7c';
+import {roomsOf,lotOf,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=5cec4f74cb7c';
+import {leafy,roofPicture} from './nest-sky.js?v=5cec4f74cb7c';
+import {cornerMesh} from './nest-season.js?v=5cec4f74cb7c';
+import {stageOf} from './nest-finds.js?v=5cec4f74cb7c';
+import {sips} from './nest-loading.js?v=5cec4f74cb7c';
 // The islands beside a home and the bridges that lead to them. A home stands in
 // the middle of its own world, so a player who crosses is moved, together with
 // the camera, by the distance between the two homes and never notices.
@@ -141,14 +141,14 @@ function house(out,{home,level,finds},{low,cpu,paint}){
  for(const it of home.items.filter(it=>it.f<lot.floors).sort((a,b)=>size(b)-size(a))){
   const q=items[it.id],where=rooms[it.f].at(it.x,it.z)?.inside?'in':'out';if(where==='out'&&!'fr'.includes(q.kind)||!most[where])continue;most[where]--;
   let lid=it.f+1,key='';while(lid<lot.floors&&!home.floors[lid].tiles.has(cell(Math.floor(it.x),Math.floor(it.z))))lid++;
-  const wall=q.kind==='w'?wallOf(home,it):null;
+  const wall=kindAt(it)==='w'?wallOf(home,it):null;
   if(wall)key=[wall.d,...sides(rooms[it.f],wall).map(r=>r?.inside?1:0)].join('');
   key=[where,it.f,lid,key].join();if(!groups.has(key))groups.set(key,{where,f:it.f,lid:lid<lot.floors?lid:99,wall,list:[]});groups.get(key).list.push(it)
  }
  async function furnish(list,rest,gone){
   const yard=new T.Group(),all=new T.Group();
   for(const it of list){
-   const g=model(it.id,it.c,.75);await rest();if(gone())return null;if(g.wait)continue;
+   const g=model(it.id,it.c,.75,it.hung);await rest();if(gone())return null;if(g.wait)continue;
    const b=bodyOf(g,key=>key==='glass'?paint.glass:leafy(it.id)?paint.leaf:paint.solid,{plain:true});
    const {t,x,y,z}=lean(it);b.position.set(it.x+x,it.y+y+groundAt(home,it.f,it.x,it.z)+(items[it.id].kind==='r'?.006:0),it.z+z);b.rotation.set(0,it.r*Math.PI/180,t);b.scale.setScalar(it.s/100);yard.add(b)
   }

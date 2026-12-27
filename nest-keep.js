@@ -1,11 +1,11 @@
 // Saving, undo and score. Every finished change goes through done().
-import {items} from './nest-data.js?v=f62c9181386c';
-import {decode,encode,placed,tally} from './nest-rules.js?v=f62c9181386c';
-import {keepDraft} from './nest-orders.js?v=f62c9181386c';
-import {isPrize,openNow} from './nest-ladder.js?v=f62c9181386c';
-import {icon,money} from './nest-view.js?v=f62c9181386c';
-import {effectsOf} from './nest-acts.js?v=f62c9181386c';
-import {canPay,lacks} from './nest-price.js?v=f62c9181386c';
+import {items} from './nest-data.js?v=5cec4f74cb7c';
+import {decode,encode,placed,tally} from './nest-rules.js?v=5cec4f74cb7c';
+import {keepDraft} from './nest-orders.js?v=5cec4f74cb7c';
+import {isPrize,openNow} from './nest-ladder.js?v=5cec4f74cb7c';
+import {icon,money} from './nest-view.js?v=5cec4f74cb7c';
+import {effectsOf} from './nest-acts.js?v=5cec4f74cb7c';
+import {canPay,lacks} from './nest-price.js?v=5cec4f74cb7c';
 
 export function nestKeep(app){
  const {ui,user,save,tone,toast,find,mine,vip}=app;
@@ -43,7 +43,7 @@ export function nestKeep(app){
   if(!was)return;
   const now=placed(ui.home),id=Object.keys(was).find(id=>was[id]>(now[id]||0));if(id)toast('Đã cất '+items[id].name.toLowerCase()+' vào kho. Bạn vẫn sở hữu món này.')
  }
- function adopt(plan){ui.outing?.cut();ui.trial=null;ui.home=decode(plan,mine()?{level:ui.level,own:ui.state.own,paid:ui.state.skins}:{level:ui.level});ui.scene.load(ui.home,ui.level)}
+ function adopt(plan){ui.outing?.cut();ui.trial=null;ui.home=decode(plan,mine()?{level:ui.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts}:{level:ui.level});ui.scene.load(ui.home,ui.level)}
  // A piece that is only being tried on adds nothing: every score on the page and
  // the price of the next level come from here.
  const settled=()=>ui.ghost&&ui.held?{...ui.home,items:ui.home.items.filter(it=>it!==ui.held)}:ui.home;
@@ -63,6 +63,7 @@ export function nestKeep(app){
  }
  // Pay for a piece or a finish, in gold or in diamonds.
  function pay(q){
+  if(q.free)return true;
   if(!q.gems)return spend(q.price);
   if(lacks(q,user)){tone('error');toast('Còn thiếu '+money(lacks(q,user))+' kim cương. Làm nhiệm vụ hằng ngày để có thêm.');return false}
   user.gems-=q.gems;return true

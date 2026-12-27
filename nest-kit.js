@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=f62c9181386c';
-import {clay} from './nest-sculpt.js?v=f62c9181386c';
+import * as T from './three.module.min.js?v=5cec4f74cb7c';
+import {clay} from './nest-sculpt.js?v=5cec4f74cb7c';
 // Shapes for the furniture of Tổ Ấm. One piece becomes one geometry: colour,
 // roughness, metal and glow live in its vertices, so a full house needs two
 // materials, solid and glass.

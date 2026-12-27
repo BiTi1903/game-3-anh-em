@@ -1,15 +1,15 @@
 // The studio of 3D models. Every scene owns one, with its own geometry, materials and textures.
-import {tailoring} from './tailoring.js?v=f62c9181386c';
-import {meshBatch} from './mesh-batch.js?v=f62c9181386c';
-import {avatarDetail} from './avatar-detail.js?v=f62c9181386c';
-import {mealModel} from './meal-model.js?v=f62c9181386c';
-import {modelShapes} from './model-shapes.js?v=f62c9181386c';
-import {modelSurfaces} from './model-surfaces.js?v=f62c9181386c';
-import {modelProps} from './model-props.js?v=f62c9181386c';
-import {modelPets} from './model-pets.js?v=f62c9181386c';
-import {chefs} from './chef.js?v=f62c9181386c';
-import {V,group,pi,ivory,brass,espresso,green,oat,red,teaColors} from './model-colors.js?v=f62c9181386c';
-export {pi,wood,oat,honey,ivory,brass,red,espresso,navy,green,peach,teaColors,group} from './model-colors.js?v=f62c9181386c';
+import {tailoring} from './tailoring.js?v=5cec4f74cb7c';
+import {meshBatch} from './mesh-batch.js?v=5cec4f74cb7c';
+import {avatarDetail} from './avatar-detail.js?v=5cec4f74cb7c';
+import {mealModel} from './meal-model.js?v=5cec4f74cb7c';
+import {modelShapes} from './model-shapes.js?v=5cec4f74cb7c';
+import {modelSurfaces} from './model-surfaces.js?v=5cec4f74cb7c';
+import {modelProps} from './model-props.js?v=5cec4f74cb7c';
+import {modelPets} from './model-pets.js?v=5cec4f74cb7c';
+import {chefs} from './chef.js?v=5cec4f74cb7c';
+import {V,group,pi,ivory,brass,espresso,green,oat,red,teaColors} from './model-colors.js?v=5cec4f74cb7c';
+export {pi,wood,oat,honey,ivory,brass,red,espresso,navy,green,peach,teaColors,group} from './model-colors.js?v=5cec4f74cb7c';
 export function studio({compact=false,redraw,distant=false,avatar,etc2=false,skinned=false,pets=skinned}={}){
  const detail=avatarDetail(avatar,compact);
  const swatchSize=avatar==='player'?384:512;

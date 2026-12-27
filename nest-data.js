@@ -1,9 +1,10 @@
-import {numbers,table,derive} from './numbers.js?v=f62c9181386c';
-import {sets} from './nest-treasure.js?v=f62c9181386c';
-import {special} from './nest-special.js?v=f62c9181386c';
-import {purse} from './shop-numbers.js?v=f62c9181386c';
-import {vipJobs,ruleNames} from './nest-vip.js?v=f62c9181386c';
-export {nestPay} from './nest-pay.js?v=f62c9181386c';
+import {numbers,table,derive} from './numbers.js?v=5cec4f74cb7c';
+import {sets} from './nest-treasure.js?v=5cec4f74cb7c';
+import {special} from './nest-special.js?v=5cec4f74cb7c';
+import {purse} from './shop-numbers.js?v=5cec4f74cb7c';
+import {vipJobs,ruleNames} from './nest-vip.js?v=5cec4f74cb7c';
+import {hangs,heightOf} from './nest-tops.js?v=5cec4f74cb7c';
+export {nestPay} from './nest-pay.js?v=5cec4f74cb7c';
 // Everything that can stand in Tổ Ấm and what it costs. The page and the server
 // read the same tables. Ids are saved in player profiles: never rename one.
 
@@ -48,7 +49,7 @@ export const kinds={seat:'ghế',sofa:'sofa',bed:'giường',table:'bàn',store:
 
 // id | name | group | width | depth | height | gold | comfort | home level |
 // place (f floor, r rug, w wall, t on a table, c ceiling) | style | kinds | more
-//   s  height of a top that carries small things     l  height of a lamp
+//   l  height of a lamp   (what may stand on a piece is measured in nest-tops.js)
 //   q  height of a seat   b height of a mattress     u  usual height on a wall
 const rows=`
 sofa2|Sofa đôi|khach|1.7|.85|.85|260|12|1|f|moc|seat,sofa|q.42
@@ -61,22 +62,22 @@ beanbag|Ghế lười|khach|.9|.9|.7|110|6|1|f|keo|seat|q.42
 rocker|Ghế bập bênh|khach|.7|1|1.05|190|9|2|f|moc|seat|q.45
 stool|Ghế đôn tròn|khach|.45|.45|.42|45|3|1|f|moc|seat|q.42
 ottoman|Đôn nệm|khach|.7|.5|.4|80|4|1|f|sang|seat|q.4
-coffee|Bàn trà gỗ|khach|1.1|.65|.42|120|6|1|f|moc|table|s.42
-coffeer|Bàn trà tròn|khach|.9|.9|.42|140|6|1|f|hien|table|s.42
-glasstable|Bàn trà kính|khach|1.1|.7|.42|320|12|4|f|hien|table|s.42
-side|Bàn nhỏ cạnh sofa|khach|.5|.5|.52|70|4|1|f|moc|table|s.52
-tvstand|Kệ tivi|khach|1.7|.45|.48|180|8|1|f|moc|store|s.48
+coffee|Bàn trà gỗ|khach|1.1|.65|.42|120|6|1|f|moc|table|
+coffeer|Bàn trà tròn|khach|.9|.9|.42|140|6|1|f|hien|table|
+glasstable|Bàn trà kính|khach|1.1|.7|.42|320|12|4|f|hien|table|
+side|Bàn nhỏ cạnh sofa|khach|.5|.5|.52|70|4|1|f|moc|table|
+tvstand|Kệ tivi|khach|1.7|.45|.48|180|8|1|f|moc|store|
 tv|Tivi màn hình rộng|khach|1.3|.25|.85|480|16|2|t|hien|screen|a
 retrotv|Tivi cổ|khach|.6|.45|.6|210|9|2|t|moc|screen|a
 bookcase|Tủ sách cao|khach|1.1|.35|2|240|10|1|f|moc|store,book|
-booklow|Kệ sách thấp|khach|1.2|.35|.85|150|7|1|f|moc|store,book|s.85
-shelfcube|Kệ ô vuông|khach|1.2|.38|1.2|190|8|2|f|hien|store|s1.2
+booklow|Kệ sách thấp|khach|1.2|.35|.85|150|7|1|f|moc|store,book|
+shelfcube|Kệ ô vuông|khach|1.2|.38|1.2|190|8|2|f|hien|store|
 cabinet|Tủ trưng bày kính|khach|1|.42|1.9|620|20|5|f|sang|store|
-console|Bàn console|khach|1.2|.35|.8|160|7|2|f|sang|table|s.8
-fireplace|Lò sưởi|khach|1.5|.55|1.25|850|28|4|f|sang|fire,light|s1.25 l.4
+console|Bàn console|khach|1.2|.35|.8|160|7|2|f|sang|table|
+fireplace|Lò sưởi|khach|1.5|.55|1.25|850|28|4|f|sang|fire,light|l.4
 clockbig|Đồng hồ quả lắc|khach|.5|.35|1.95|560|18|5|f|sang|store|
 coatrack|Cây treo áo|khach|.5|.5|1.7|90|4|1|f|moc|store|
-shoebox|Tủ giày|khach|1|.35|.9|130|6|1|f|hien|store|s.9
+shoebox|Tủ giày|khach|1|.35|.9|130|6|1|f|hien|store|
 screen|Bình phong|khach|1.6|.3|1.7|280|11|3|f|viet|art|
 fan|Quạt cây|khach|.45|.45|1.3|95|5|1|f|hien|store|a
 bed1|Giường đơn|ngu|1.05|2.05|.95|220|12|1|f|moc|bed|b.48
@@ -86,34 +87,34 @@ bedroyal|Giường màn công chúa|ngu|1.9|2.2|2.3|1900|48|8|f|sang|bed|b.55
 bedlow|Giường bệt kiểu Nhật|ngu|1.7|2.1|.5|460|19|3|f|hien|bed|b.36
 bunk|Giường tầng|ngu|1.1|2.1|1.85|540|22|3|f|keo|bed|b.45
 crib|Nôi em bé|ngu|.75|1.2|.95|260|11|2|f|keo|bed|
-night|Tủ đầu giường|ngu|.5|.42|.52|85|5|1|f|moc|store|s.52
+night|Tủ đầu giường|ngu|.5|.42|.52|85|5|1|f|moc|store|
 wardrobe|Tủ quần áo|ngu|1.3|.6|2.05|320|13|1|f|moc|store|
 wardrobe3|Tủ áo cửa lùa|ngu|1.9|.62|2.2|720|22|5|f|hien|store|
-dresser|Tủ ngăn kéo|ngu|1.1|.48|.88|180|8|1|f|moc|store|s.88
-vanity|Bàn trang điểm|ngu|1.1|.5|1.5|360|15|2|f|keo|table,mirror|s.75
-vanityroyal|Bàn phấn hoàng gia|ngu|1.2|.5|1.65|1150|32|7|f|sang|table,mirror|s.78
+dresser|Tủ ngăn kéo|ngu|1.1|.48|.88|180|8|1|f|moc|store|
+vanity|Bàn trang điểm|ngu|1.1|.5|1.5|360|15|2|f|keo|table,mirror|
+vanityroyal|Bàn phấn hoàng gia|ngu|1.2|.5|1.65|1150|32|7|f|sang|table,mirror|
 mirrorfloor|Gương đứng|ngu|.65|.4|1.7|190|9|2|f|hien|mirror|
 bench|Ghế cuối giường|ngu|1.3|.45|.48|130|6|2|f|sang|seat|q.48
 tent|Lều chơi|ngu|1.3|1.3|1.6|330|14|3|f|keo|play|
 toybox|Rương đồ chơi|ngu|.9|.5|.55|140|7|2|f|keo|play,store|
-counter|Tủ bếp dưới|bep|1|.6|.88|130|6|1|f|hien|store|s.88
+counter|Tủ bếp dưới|bep|1|.6|.88|130|6|1|f|hien|store|
 countersink|Tủ bếp có bồn rửa|bep|1|.6|.88|220|9|1|f|hien|sink|
 stove|Bếp và lò nướng|bep|.75|.6|.9|320|13|1|f|hien|cook|
 stovewood|Bếp củi gang|bep|1|.7|1.6|690|22|5|f|moc|cook,fire|l.4
 fridge|Tủ lạnh|bep|.75|.68|1.8|360|14|1|f|hien|fridge|
 fridgeretro|Tủ lạnh bo tròn|bep|.7|.65|1.5|520|18|3|f|keo|fridge|
-island|Đảo bếp|bep|1.7|.85|.92|480|17|3|f|hien|table,store|s.92
+island|Đảo bếp|bep|1.7|.85|.92|480|17|3|f|hien|table,store|
 wallcab|Tủ bếp trên|bep|1|.36|.7|120|5|1|w|hien|store|u1.55
 hood|Máy hút mùi|bep|.8|.45|.8|230|8|2|w|hien|store|u1.55
-table2|Bàn ăn nhỏ|bep|.85|.85|.75|140|7|1|f|moc|table|s.75
-table4|Bàn ăn bốn người|bep|1.5|.85|.75|230|10|1|f|moc|table|s.75
-tableround|Bàn ăn tròn|bep|1.2|1.2|.75|290|12|2|f|moc|table|s.75
-tableroyal|Bàn tiệc dài|bep|2.4|1|.78|1200|33|7|f|sang|table|s.78
+table2|Bàn ăn nhỏ|bep|.85|.85|.75|140|7|1|f|moc|table|
+table4|Bàn ăn bốn người|bep|1.5|.85|.75|230|10|1|f|moc|table|
+tableround|Bàn ăn tròn|bep|1.2|1.2|.75|290|12|2|f|moc|table|
+tableroyal|Bàn tiệc dài|bep|2.4|1|.78|1200|33|7|f|sang|table|
 chair|Ghế ăn|bep|.45|.48|.9|55|3|1|f|moc|seat|q.45
 chairpad|Ghế ăn bọc nệm|bep|.5|.52|.92|95|5|2|f|hien|seat|q.47
 chairroyal|Ghế tiệc lưng cao|bep|.52|.55|1.2|300|11|6|f|sang|seat|q.48
 barstool|Ghế quầy bar|bep|.42|.42|.95|75|4|2|f|hien|seat|q.7
-trolley|Xe đẩy đồ ăn|bep|.75|.45|.85|190|8|3|f|sang|store|s.8
+trolley|Xe đẩy đồ ăn|bep|.75|.45|.85|190|8|3|f|sang|store|
 vending|Máy bán nước|bep|.95|.75|1.85|980|26|6|f|hien|food|l1.2
 bathtub|Bồn tắm nằm|tam|1.7|.8|.6|420|16|1|f|hien|bath|
 clawtub|Bồn tắm chân sư tử|tam|1.7|.85|.8|1100|31|6|f|sang|bath|
@@ -122,16 +123,16 @@ toilet|Bồn cầu|tam|.45|.7|.8|160|6|1|f|hien|toilet|
 basin|Tủ lavabo|tam|.85|.5|.85|210|9|1|f|hien|sink|
 mirrorbath|Gương phòng tắm|tam|.75|.1|.8|110|5|1|w|hien|mirror|u1.15
 towel|Giá treo khăn|tam|.6|.12|.6|60|3|1|w|hien|store|u.95
-washer|Máy giặt|tam|.65|.62|.88|340|12|2|f|hien|store|s.88 a
+washer|Máy giặt|tam|.65|.62|.88|340|12|2|f|hien|store|a
 laundry|Giỏ đồ giặt|tam|.48|.42|.6|55|3|1|f|moc|store|
 bathshelf|Kệ phòng tắm|tam|.6|.32|1.4|120|5|2|f|moc|store|
 duck|Vịt cao su|tam|.18|.2|.18|35|2|1|t|keo|play|
-desk|Bàn học|lam|1.3|.62|.76|170|8|1|f|moc|table|s.76
+desk|Bàn học|lam|1.3|.62|.76|170|8|1|f|moc|table|
 deskgame|Bàn máy tính|lam|1.6|.7|1.35|890|28|5|f|hien|table,screen|a
 chairdesk|Ghế xoay|lam|.6|.6|1.05|150|7|2|f|hien|seat|q.48
 computer|Máy tính để bàn|lam|.7|.45|.5|420|14|3|t|hien|screen|a
 laptop|Máy tính xách tay|lam|.38|.3|.26|300|10|2|t|hien|screen|
-piano|Đàn piano đứng|lam|1.5|.65|1.25|1400|38|6|f|sang|music|s1.25 a
+piano|Đàn piano đứng|lam|1.5|.65|1.25|1400|38|6|f|sang|music|a
 grand|Đàn piano cánh|lam|1.6|1.8|1.5|3200|70|9|f|sang|music|a
 guitar|Đàn ghi-ta|lam|.45|.4|1.05|240|10|2|f|moc|music|a
 drums|Bộ trống|lam|1.6|1.2|1.15|980|28|6|f|hien|music|a
@@ -165,7 +166,7 @@ portrait|Tranh khung vàng|tuong|.9|.08|1.1|700|22|6|w|sang|art|u1.1
 clock|Đồng hồ treo tường|tuong|.42|.08|.42|65|4|1|w|hien|art|u1.6
 mirrorwall|Gương tròn|tuong|.7|.06|.7|120|6|1|w|hien|mirror|u1.25
 mirrorsun|Gương mặt trời|tuong|.95|.07|.95|520|17|5|w|sang|mirror|u1.2
-shelf|Kệ treo tường|tuong|.9|.26|.3|70|4|1|w|moc|store|u1.35 s.05
+shelf|Kệ treo tường|tuong|.9|.26|.3|70|4|1|w|moc|store|u1.35
 shelfplant|Kệ cây treo|tuong|.9|.26|.55|130|7|2|w|xanh|plant,store|u1.3
 curtain|Rèm cửa|tuong|1.5|.16|2.15|130|6|1|w|moc|art|u.3
 flags|Dây cờ|tuong|2|.06|.4|60|4|1|w|keo|art|u1.9
@@ -231,8 +232,8 @@ flowerround|Bồn hoa tròn|vuon|1.4|1.4|.6|180|9|2|f|xanh|flower|
 bed_veg|Luống rau|vuon|1.6|.8|.4|80|5|1|f|moc|plant|
 benchout|Ghế công viên|vuon|1.5|.6|.85|120|6|1|f|moc|seat|q.43
 swing|Xích đu|vuon|1.9|1.1|1.9|560|20|3|f|moc|seat,play|q.46 a
-picnic|Bàn dã ngoại|vuon|1.7|1.5|.75|240|10|2|f|moc|table,seat|s.75
-umbrella|Bàn dù|vuon|1.8|1.8|2.3|420|15|3|f|hien|table|s.72
+picnic|Bàn dã ngoại|vuon|1.7|1.5|.75|240|10|2|f|moc|table,seat|
+umbrella|Bàn dù|vuon|1.8|1.8|2.3|420|15|3|f|hien|table|
 lounge|Ghế tắm nắng|vuon|.7|1.8|.75|170|8|2|f|hien|seat|b.38
 hammock|Võng mắc cây|vuon|2.5|.9|1.3|380|15|3|f|xanh|seat|b.5
 bbq|Bếp nướng ngoài trời|vuon|1|.6|1.1|330|12|3|f|hien|cook,fire|
@@ -263,7 +264,7 @@ quatcoc|Quạt con cóc|viet|.32|.28|.42|70|4|1|t|viet|store|a
 mamcom|Mâm cơm nhà|viet|.75|.75|.2|120|8|1|t|viet|food|
 trada|Bộ bàn trà đá vỉa hè|viet|1.4|1.4|.75|110|8|1|f|viet|table,seat|
 xemay|Xe máy cổ|xe|.6|1.7|1.05|1200|34|5|f|viet|play|
-tuche|Tủ chè khảm trai|viet|1.7|.5|1.25|980|28|5|f|viet|store|s1.25
+tuche|Tủ chè khảm trai|viet|1.7|.5|1.25|980|28|5|f|viet|store|
 sap|Sập gụ|viet|2|1.4|.45|1100|30|6|f|viet|bed,seat|q.45
 nonla|Nón lá treo tường|viet|.55|.2|.55|30|3|1|w|viet|art|u1.4
 dongho|Tranh đàn gà|viet|.8|.05|.6|85|6|1|w|viet|art|u1.3
@@ -352,28 +353,33 @@ const num=s=>Number(s)||0;
 const rare=sets.flatMap(q=>q.rows.trim().split('\n').map(row=>{const [id,name,w,d,h,price,comfort,kind,tags,more]=row.split('|');return [id,name,q.id,w,d,h,price,comfort,0,kind,q.style,tags,more].join('|')}));
 // Diamond prices, by id. Every other piece is paid for with gold.
 const stones={},fancy=special.flatMap(q=>q.rows.trim().split('\n').map(row=>{const [id,name,w,d,h,price,gems,comfort,level,kind,tags,more]=row.split('|');if(gems)stones[id]=num(gems);return [id,name,q.id,w,d,h,price,comfort,level,kind,q.style,tags,more].join('|')}));
+// What every home needs: as many as the player likes, for nothing.
+const basics=new Set(['stool','bed1','table2','chair','lamptable','mat','bush','fence','stones']);
 export const items=Object.fromEntries([...rows.trim().split('\n'),...rare,...fancy].map(line=>{
  const [id,name,cat,w,d,h,price,comfort,level,kind,style,tags,more='']=line.split('|'),extra={};
  for(const part of more.split(/[ ,]/))if(part)extra[part[0]]=part.length>1?num(part.slice(1)):1;
  return [id,{id,name,cat,w:num(w),d:num(d),h:num(h),price:num(price),gems:stones[id]||0,comfort:num(comfort),level:num(level),kind,style,tags:tags.split(','),
-  top:extra.s||0,lamp:extra.l??0,seat:extra.q||0,lie:extra.b||0,up:extra.u||0,live:!!extra.a}]
+  free:basics.has(id)?1:0,top:heightOf(id),hang:hangs[id]||null,lamp:extra.l??0,seat:extra.q||0,lie:extra.b||0,up:extra.u||0,live:!!extra.a}]
 }));
 const gold={unit:'vàng'},stars={unit:'điểm'},step={unit:'cấp',min:1,max:15};
 const split=keep=>Object.fromEntries(Object.entries(items).filter(([,q])=>!q.level===keep&&!q.gems)),worth={price:['Giá',{...gold,min:1}],comfort:['Điểm ấm cúng',stars]};
-table('nest.items',{area:'nest',title:'Đồ trang trí',name:i=>i.name},split(false),{...worth,level:['Mở ở cấp nhà',step]});
+table('nest.items',{area:'nest',title:'Đồ trang trí',note:'Món miễn phí đặt bao nhiêu cũng được. Giá của nó chỉ dùng để tính giá nâng sao.',name:i=>i.name},split(false),{...worth,level:['Mở ở cấp nhà',step],free:['Miễn phí',{max:1,choices:['Không','Có']}]});
 table('nest.rare',{area:'nest',title:'Kho báu · Từng món',name:i=>i.name,note:'Món cuối mỗi bộ là quà. Giá của nó chỉ dùng để tính giá nâng sao.'},split(true),worth);
 const precious=Object.fromEntries(Object.entries(items).filter(([,q])=>q.gems));
 table('nest.gems',{area:'nest',title:'Đồ mua bằng kim cương',name:i=>i.name},precious,{gems:['Giá',{unit:'kim cương',min:1}],comfort:['Điểm ấm cúng',stars],level:['Mở ở cấp nhà',step]});
 // What a diamond piece is worth in gold. Its stars are paid for with gold.
 derive(()=>{for(const q of Object.values(precious))q.price=Math.round(q.gems*purse.tradeGold/purse.trade)});
 
-// Paper, paint and floors are bought once and used without limit. The number is
+// Paper, paint and floors are bought once and used without limit. Doors and windows
+// are bought one by one, like furniture. The number is
 // the id that a wall or a tile stores. 0 is always free.
 // [name, pattern, colour, second colour, gold, home level]
 const paper=(name,pattern,a,b,price=0,level=1)=>({name,pattern,a,b,price,level});
 // `only` marks a finish that no shop sells: a hard guest of nest-vip.js gives it.
 // Its price still counts as a paid finish for the cosy points.
 const only=p=>({...p,only:true});
+// `manor` marks a finish that comes with one of the grand homes in nest-manors.js.
+const grand=(manor,p)=>({...p,manor});
 export const walls=[
  paper('Vôi kem','plain','#fff3df','#fff3df'),paper('Vôi trắng','plain','#fbfaf6','#fbfaf6'),paper('Hồng phấn','plain','#fbd3d6','#fbd3d6'),paper('Xanh bạc hà','plain','#cfeadd','#cfeadd'),
  paper('Xanh trời','plain','#cfe6f7','#cfe6f7'),paper('Vàng bơ','plain','#ffe6a3','#ffe6a3'),paper('Tím khói','plain','#ddd0ef','#ddd0ef'),paper('Cam đất','plain','#e8a27c','#e8a27c',40),
@@ -387,7 +393,11 @@ export const walls=[
  only(paper('Cổ ngữ phép thuật','runes','#35255a','#c6a0ff',1500,6)),only(paper('Mai đào ngày Tết','tet','#c4363a','#ffd45e',1500,6)),only(paper('Rạp xiếc','circus','#fff2d8','#d9443f',1900,7)),
  only(paper('Vân mây hoàng cung','palace','#8c1d2a','#eebb55',2600,8)),only(paper('Dải ngân hà','galaxy','#150f3a','#8a6bff',3400,9)),only(paper('Cổng trời','heaven','#cfe8fb','#e6b653',5000,9)),
  paper('Kẹo que','candy','#fff4f6','#ff86ac',900,5),paper('Rừng đom đóm','forest','#17363f','#ffe88a',1400,6),paper('Băng pha lê','ice','#bfe3f8','#ffffff',1900,7),
- paper('Sơn mài sen vàng','lacquer','#2b1210','#e2a842',2600,8),paper('Sóng vàng','scales','#12605f','#f0c869',3400,9),paper('Nhung nút ngọc','tufted','#5a2a78','#f4d9ff',5000,10)
+ paper('Sơn mài sen vàng','lacquer','#2b1210','#e2a842',2600,8),paper('Sóng vàng','scales','#12605f','#f0c869',3400,9),paper('Nhung nút ngọc','tufted','#5a2a78','#f4d9ff',5000,10),
+ // `cap` is what the top and the foot of such a wall are made of.
+ {...grand('kinh',paper('Vách kính trong suốt','clearpane','#cfeaf5','#39424e',3000,5)),cap:[0x39424e,'metal']},{...grand('colau',paper('Đá lâu đài leo hồng','keep','#f8e6dc','#ee86a4',3000,7)),cap:[0xf6d9d6,'satin']},
+ {...grand('hoanggia',paper('Cẩm thạch hoàng cung','court','#f7f0e2','#e0aa3e',4000,9)),cap:[0xf0bd4e,'metal']},{...grand('phale',paper('Vách pha lê','facets','#55aef0','#dc7cea',5000,8)),cap:[0xe4ecf8,'metal']},
+ {...grand('nganha',paper('Đá đêm sao vàng','firmament','#1f1d56','#ecbf5c',5000,10)),cap:[0xe8b850,'metal']}
 ];
 export const floors=[
  paper('Gỗ sồi','planks','#dcab74','#c08d56'),paper('Gỗ óc chó','planks','#9c6a45','#7f5233'),paper('Gỗ bạch dương','planks','#f0dcbc','#dcc49c'),paper('Gạch kem','tile','#f6ecdc','#ddccb2'),
@@ -410,7 +420,10 @@ export const roofs=[
  {name:'Mái đình cong',form:'curve',price:560,level:4},{name:'Mái tháp nhọn',form:'steep',price:700,level:5},{name:'Mái Paris',form:'mansard',price:900,level:6},
  // `look` changes the skin of a form and what stands on it.
  only({name:'Mái phủ tuyết',form:'gable',look:'snow',price:1900,level:7}),{name:'Mái nhà kính',form:'hip',look:'glass',price:2400,level:8},only({name:'Mái cung đình',form:'curve',look:'palace',price:2600,level:8}),
- only({name:'Mái vòm vàng',form:'onion',look:'gold',price:5000,level:9}),{name:'Mái bánh kem',form:'dome',look:'cream',price:1300,level:6}
+ only({name:'Mái vòm vàng',form:'onion',look:'gold',price:5000,level:9}),{name:'Mái bánh kem',form:'dome',look:'cream',price:1300,level:6},
+ grand('kinh',{name:'Mái kính bay',form:'flat',look:'sky',price:3000,level:5}),grand('colau',{name:'Mái tháp cổ tích',form:'steep',look:'fairy',price:3000,level:7}),
+ grand('hoanggia',{name:'Mái vòm hoàng cung',form:'mansard',look:'royal',price:4000,level:9}),grand('phale',{name:'Mái tháp pha lê',form:'steep',look:'crystal',price:5000,level:8}),
+ grand('nganha',{name:'Mái thiên văn',form:'dome',look:'astral',price:5000,level:10})
 ];
 export const roofColors=[['Ngói đỏ','#d9634a'],['Ngói cam','#e98d4c'],['Hồng dâu','#ee8fa3'],['Xanh biển','#4f8fc4'],['Xanh ngọc','#3f9c93'],['Xanh rêu','#6a8f5a'],['Tím oải hương','#9a83cc'],['Nâu socola','#8a5a44'],['Xám đá','#6d7683'],['Rơm vàng','#dcb35c'],['Trắng tuyết','#f1f4f6']];
 // What fills an opening. `door` lets people through.
@@ -420,7 +433,13 @@ export const openings=[null,
  {name:'Cửa sổ',form:'window',color:0xfaf6ee,price:0,level:1},{name:'Cửa sổ gỗ',form:'window',color:0x9c6238,price:40,level:1},{name:'Cửa sổ lớn',form:'wide',color:0xfaf6ee,price:90,level:2},
  {name:'Cửa sổ tròn',form:'round',color:0xfaf6ee,price:120,level:2},{name:'Cửa sổ vòm',form:'archwin',color:0xe9dcc4,price:160,level:4},{name:'Cửa chớp xanh',form:'shutter',color:0x4f9d8d,price:110,level:2},
  only({name:'Cửa sổ kính màu',form:'stained',color:0x7a4a2c,price:1200,level:5}),only({name:'Cửa sổ tàu ngầm',form:'porthole',color:0xd99a3c,price:1900,level:7}),only({name:'Cửa nguyệt môn',door:true,form:'moongate',color:0x8a3b2c,price:1900,level:7}),
- {name:'Cửa sổ trái tim',form:'heartwin',color:0xf5a3b8,price:700,level:5},{name:'Cửa son đinh đồng',door:true,form:'redgate',color:0xb3262b,price:2200,level:8}
+ {name:'Cửa sổ trái tim',form:'heartwin',color:0xf5a3b8,price:700,level:5},{name:'Cửa son đinh đồng',door:true,form:'redgate',color:0xb3262b,price:2200,level:8},
+ // `look` is what the frame is made of, `leaf` the colour of the door in it.
+ grand('kinh',{name:'Cửa kính khung đen',door:true,form:'glassdoor',color:0x39424e,look:'metal',price:900,level:5}),
+ grand('colau',{name:'Cửa lâu đài',door:true,form:'archdoor',color:0xe58aa4,look:'satin',leaf:[0x9b5a3c,'wood'],price:900,level:7}),
+ grand('hoanggia',{name:'Cửa vàng hoàng cung',door:true,form:'archdoor',color:0xf0bd4e,look:'metal',leaf:[0xfff6e4,'satin'],crest:'sun',price:1500,level:9}),grand('hoanggia',{name:'Cửa sổ vòm dát vàng',form:'archwin',color:0xf0bd4e,look:'metal',price:900,level:9}),
+ grand('phale',{name:'Cửa pha lê',door:true,form:'archdoor',color:0xe4ecf8,look:'metal',leaf:[0x8f8cf4,'gem'],crest:'gem',price:1500,level:8}),
+ grand('nganha',{name:'Cửa trăng sao',door:true,form:'archdoor',color:0xe8b850,look:'metal',leaf:[0x2b2a6b,'gloss'],crest:'moon',price:1500,level:10}),grand('nganha',{name:'Cửa sổ tinh tú',form:'archwin',color:0xe8b850,look:'metal',lit:0xbfb4ff,price:900,level:10})
 ];
 export const grounds=[{name:'Cỏ xanh',a:'#8fcf6a',b:'#79bd58',price:0,level:1},{name:'Cỏ mùa thu',a:'#d9b85e',b:'#c79f49',price:260,level:3},{name:'Tuyết trắng',a:'#f4f8fc',b:'#dfe9f3',price:320,level:2},{name:'Bãi cát',a:'#f3dcab',b:'#e6c98f',price:260,level:3},{name:'Đồng hoa',a:'#a6d977',b:'#8cc860',price:480,level:5},
  // `edge` is the colour of the soil and the tufts at the rim.

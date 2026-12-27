@@ -1,8 +1,8 @@
 // The home can grow: its name shines, gold rises over the house and a window asks once.
-import {floors,grounds,items,levels,openings,roofs,walls} from './nest-data.js?v=f62c9181386c';
-import {interacting} from './calm.js?v=f62c9181386c';
-import {leaveNote} from './nest-note.js?v=f62c9181386c';
-import {paperRain} from './paper-rain.js?v=f62c9181386c';
+import {floors,grounds,items,levels,openings,roofs,walls} from './nest-data.js?v=5cec4f74cb7c';
+import {interacting} from './calm.js?v=5cec4f74cb7c';
+import {leaveNote} from './nest-note.js?v=5cec4f74cb7c';
+import {paperRain} from './paper-rain.js?v=5cec4f74cb7c';
 
 // The next level, once the home is cosy enough and the gold for it is there.
 export function riseOf(state,score,coins){
@@ -59,7 +59,7 @@ export function nestRise(app){
  }
  // The finishes and pieces this level has opened wear a word in the open list, and
  // the first of them is brought into view.
- const opened=(k,list)=>list.flatMap((q,i)=>q?.level===ui.state.level&&!q.only?[k+i]:[]);
+ const opened=(k,list)=>list.flatMap((q,i)=>q?.level===ui.state.level&&!q.only&&!q.manor?[k+i]:[]);
  function mark(name,ids){
   const cards=ids.map(id=>find('.nsDrawer [data-'+name+'="'+id+'"]')).filter(Boolean);
   for(const el of cards)el.classList.add('nsNew');

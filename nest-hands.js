@@ -1,6 +1,7 @@
-import {items,rideSpeed} from './nest-data.js?v=f62c9181386c';
-import {isRow,join} from './nest-rows.js?v=f62c9181386c';
-import {storePieces,sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey} from './nest-rules.js?v=f62c9181386c';
+import {items,openings,rideSpeed} from './nest-data.js?v=5cec4f74cb7c';
+import {isRow,join} from './nest-rows.js?v=5cec4f74cb7c';
+import {beyond,holds,inside,isDrape,keepOn,outside,placesOf,under} from './nest-tops.js?v=5cec4f74cb7c';
+import {kindAt,storePieces,sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey} from './nest-rules.js?v=5cec4f74cb7c';
 // The hands of the builder: where a piece settles when it is let go, and what a
 // drag over the ground builds or takes away. No drawing here.
 export const step=.25;
@@ -8,11 +9,11 @@ const snap=(v,s=step)=>Math.round(v/s)*s,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)
 export const headOf=it=>items[it.id].h*it.s/100;
 // What stands on a piece travels with it, and so does what stands on that.
 export function ridersOf(home,it){
- const out=[],next=[it],on=(o,p)=>{const kind=items[o.id].kind;return kind!=='w'&&kind!=='c'&&o.f===p.f&&o.y>p.y+.04&&o.y<p.y+headOf(p)+.12&&covers(p,o.x,o.z,.05)};
+ const out=[],next=[it],on=(o,p)=>{const kind=kindAt(o);return (!p.hung||items[p.id].top)&&kind!=='w'&&kind!=='c'&&o.f===p.f&&o.y>p.y+.04&&o.y<p.y+headOf(p)+.12&&covers(p,o.x,o.z,.05)};
  while(next.length){const under=next.pop();for(const o of home.items)if(o!==it&&!out.includes(o)&&on(o,under)){out.push(o);next.push(o)}}
  return out
 }
-const place=it=>({x:it.x,z:it.z,y:it.y,r:it.r,s:it.s});
+const place=it=>({x:it.x,z:it.z,y:it.y,r:it.r,s:it.s,...(items[it.id].hang?{hung:it.hung}:{})});
 export const spotOf=place;
 // Move the riders from where the piece was to where it is now.
 export function carry(riders,was,it){
@@ -40,11 +41,13 @@ function lineUp(axis,want,mine,list){
 }
 // Which pieces a piece lines up with: rugs with rugs, lamps with the tables below
 // them, and what stands on a table with the rest of that table.
+// A thing with a top that is there to put something on, not to sit or sleep.
+export const isTable=id=>!!items[id].top&&(items[id].tags.includes('table')||!items[id].seat&&!items[id].lie);
 const mates=(home,it,skip)=>home.items.filter(o=>{
  if(o===it||o.f!==it.f||skip?.has(o.n))return false;
- const a=items[it.id].kind,b=items[o.id].kind;
- if(a==='t'&&b==='f'&&items[o.id].top&&it.y>.04)return Math.abs(o.y+items[o.id].top*o.s/100-it.y)<.06&&covers(o,it.x,it.z,.1);
- return a==='c'?b==='c'||b==='f'&&!!items[o.id].top:a==='t'?(b==='t'||b==='f')&&Math.abs(o.y-it.y)<.06:a===b
+ const a=kindAt(it),b=kindAt(o);
+ if(a==='t'&&b==='f'&&items[o.id].top&&it.y>.04)return !!under(o,it);
+ return a==='c'?b==='c'||b==='f'&&isTable(o.id):a==='t'?(b==='t'||b==='f')&&Math.abs(o.y-it.y)<.06:a===b
 });
 // A piece on the floor: a quarter-metre grid, flush with a wall or with the piece
 // beside it, in line with what stands near, and post to post in a row of fences.
@@ -93,18 +96,20 @@ export function settle(home,it,x,z,{free=false,exact=false,lot,skip,marks}={}){
  if(lot){const edgeX=lot.w/2-.1,edgeZ=lot.d/2-.1;it.x=clamp(it.x,-edgeX,edgeX);it.z=clamp(it.z,-edgeZ,edgeZ)}
  return it
 }
+// Whether two things hang on the same side of the same line of wall.
+const sameWall=(a,b)=>a.f===b.f&&a.r===b.r&&kindAt(a)==='w'&&kindAt(b)==='w'&&(a.r%180?Math.round(a.x)===Math.round(b.x):Math.round(a.z)===Math.round(b.z));
 // A piece on a wall. `hit` names the wall, its side, a point along it and a height.
 export function hang(it,{w,side,at,y},free=false,near=[]){
- const q=items[it.id],tall=headOf(it),out=(side==='b'?1:-1)*thick/2;
+ const q=items[it.id],tall=headOf(it),out=(side==='b'?1:-1)*(thick/2+(it.hung?q.hang[1]*it.s/200:0)),up=it.hung?q.hang[0]:q.up;
  it.r=w.d?side==='b'?90:270:side==='b'?0:180;
  const along=snap(at,free?.05:step);
  if(w.d){it.x=w.x+out;it.z=along}else{it.z=w.z+out;it.x=along}
- let high=y-tall/2;if(!free&&q.up&&Math.abs(high-q.up)<.14)high=q.up;
+ let high=y-tall/2;if(!free&&up&&Math.abs(high-up)<.14)high=up;
  it.y=clamp(snap(high,.05),0,Math.max(0,wallHigh-tall));
  // Pictures on one wall hang level with each other, or under each other.
- const long=w.d?'z':'x',flat=w.d?'x':'z',pull=free?.05:.1,wide=q.w*it.s/200;let by=pull,bl=pull,ny=it.y,nl=it[long];
+ const long=w.d?'z':'x',pull=free?.05:.1,wide=q.w*it.s/200;let by=pull,bl=pull,ny=it.y,nl=it[long];
  for(const o of near){
-  if(o===it||o.f!==it.f||o.r!==it.r||items[o.id].kind!=='w'||Math.abs(o[flat]-it[flat])>.05||Math.abs(o[long]-along)>4)continue;
+  if(o===it||!sameWall(o,it)||Math.abs(o[long]-along)>4)continue;
   const its=headOf(o),half=items[o.id].w*o.s/200;
   for(const to of [o.y+(its-tall)/2,o.y,o.y+its-tall]){const off=Math.abs(to-(y-tall/2));if(off<by&&to>=0&&to+tall<=wallHigh){by=off;ny=to}}
   for(const to of [o[long],o[long]-half+wide,o[long]+half-wide]){const off=Math.abs(to-at);if(off<bl){bl=off;nl=to}}
@@ -117,14 +122,34 @@ function wallBehind(home,it){
  const d=Math.round(it.r/90)%2,at=home.floors[it.f].walls;
  return at.get(d?edge(Math.round(it.x),Math.floor(it.z),1):edge(Math.floor(it.x),Math.round(it.z),0))
 }
+// The part of a wall that a door or a window takes: from, to and half its width.
+const holes={window:[.92,2.12,.38],shutter:[.92,2.12,.49],wide:[.62,2.22,.47],round:[1.17,1.93,.38],archwin:[.72,2.1,.34],stained:[.5,2.2,.38],porthole:[1.14,1.86,.36],heartwin:[1,2,.42]};
+// Whether a thing on this square of wall would hide its opening `o`.
+function hides(it,w,o){
+ const [low,high,half]=holes[openings[o].form]||[0,2.15,.43],mid=(w.d?w.z:w.x)+.5,at=it.r%180?it.z:it.x;
+ return Math.abs(at-mid)<half+items[it.id].w*it.s/200-.06&&it.y<high-.08&&it.y+headOf(it)>low+.08
+}
+// The door or window that a thing on the wall hangs in front of. A curtain may.
+export function covered(home,it){
+ if(kindAt(it)!=='w'||isDrape(it.id))return null;
+ const d=it.r%180?1:0,line=Math.round(d?it.x:it.z),at=d?it.z:it.x,wide=items[it.id].w*it.s/200;
+ for(let k=Math.floor(at-wide)-1;k<=at+wide+1;k++){const w=home.floors[it.f].walls.get(d?edge(line,k,1):edge(k,line,0));if(w?.o&&hides(it,w,w.o))return openings[w.o]}
+ return null
+}
+// What already hangs where a door or a window should go.
+export const inWay=(home,f,w,o)=>home.items.find(it=>it.f===f&&kindAt(it)==='w'&&!isDrape(it.id)&&(it.r%180?1:0)===w.d&&Math.round(w.d?it.x:it.z)===(w.d?w.x:w.z)&&hides(it,w,o));
 // Why a piece can't stand here, or '' when it can.
 export const vehicleFloor=(id,f)=>f&&Object.hasOwn(rideSpeed,id)?'Đặt xe ở tầng trệt để lái.':'';
 export function trouble(home,it,level,existing=false){
  if(!existing&&vehicleFloor(it.id,it.f))return vehicleFloor(it.id,it.f);
- const lot=lotOf(level),q=items[it.id],x=Math.floor(it.x),z=Math.floor(it.z);
- if(!inLot(lot,x,z)&&q.kind!=='w')return 'Chỗ này nằm ngoài khu đất.';
+ const lot=lotOf(level),wall=kindAt(it)==='w',x=Math.floor(it.x),z=Math.floor(it.z);
+ if(!inLot(lot,x,z)&&!wall)return 'Chỗ này nằm ngoài khu đất.';
  if(it.id==='stairs'&&it.f+1>=lot.floors)return 'Cầu thang cần có tầng trên. Nâng cấp nhà để xây thêm tầng.';
- if(q.kind==='w')return wallBehind(home,it)?'':'Món này cần một bức tường.';
+ if(wall){
+  if(!wallBehind(home,it))return 'Món này cần một bức tường.';
+  const hole=!existing&&covered(home,it);
+  return hole?'Chỗ này che mất '+(hole.door?'cửa ra vào':'cửa sổ')+'. Dời sang mảng tường trống nhé.':''
+ }
  if(it.f&&!home.floors[it.f].tiles.size)return 'Tầng '+(it.f+1)+' còn trống. Vào Xây nhà vẽ phòng trước nhé.';
  if(it.f&&(!home.floors[it.f].tiles.has(cell(x,z))||holesOf(home,it.f).has(cell(x,z))))return 'Tầng này chưa có sàn ở đây.';
  return ''
@@ -135,7 +160,7 @@ const clash=(a,b)=>{const p=footprint(a,-.02),q=footprint(b,-.02);return Math.ab
 // the garden. Only a full home puts a piece through a wall.
 // `front` points at the camera, so that a piece for the garden lands in sight.
 export function openSpot(home,it,x,z,level,front){
- const lot=lotOf(level),others=home.items.filter(o=>o!==it&&o.f===it.f&&items[o.id].kind==='f'),rooms=roomsOf(home,it.f,lot),here=rooms.at(x,z),tried={...it};
+ const lot=lotOf(level),others=home.items.filter(o=>o!==it&&o.f===it.f&&kindAt(o)==='f'),rooms=roomsOf(home,it.f,lot),here=rooms.at(x,z),tried={...it};
  const turns=it.id==='stairs'?[0,90,180,270].map(n=>(it.r+n)%360):[it.r];
  // What is taller than a storey belongs under the sky.
  const garden=c=>c.every(q=>q&&!q.inside),yard={x,z};if(front)for(let n=0;n<24&&rooms.at(yard.x,yard.z)?.inside;n++){yard.x+=front.x*.5;yard.z+=front.z*.5}
@@ -154,38 +179,63 @@ export function openSpot(home,it,x,z,level,front){
  }
  return settle(home,it,x,z,{lot})
 }
-// A free place on the nearest table or shelf.
+// The table or the shelf that takes up this spot, for a thing lowered onto it.
+export function topOver(home,it,x,z,skip){
+ let best=null;
+ for(const o of home.items)if(o.f===it.f&&!skip.has(o.n)&&isTable(o.id))for(const p of placesOf(o.id)){
+  const {u,v}=inside(o,x,z),y=o.y+p.y*o.s/100;if(y<1.3&&beyond(p,u,v)<.15&&(!best||y>best.y))best={it:o,p,x,z,y}
+ }
+ return best
+}
+// A free place on the nearest table or shelf. A seat, a bed or the top of a high
+// cupboard takes a new thing only when no table is near.
 export function openTop(home,it,x,z){
- const small=footprint(it),list=[];
+ const small=footprint(it),size=items[it.id],list=[];
  for(const o of home.items){
-  const q=items[o.id];if(!q.top||o.f!==it.f||o===it)continue;
-  const y=o.y+q.top*o.s/100,p=footprint(o),on=home.items.filter(t=>t!==it&&items[t.id].kind==='t'&&t.f===o.f&&Math.abs(t.y-y)<.08&&covers(o,t.x,t.z,.05));
-  for(let a=-3;a<=3;a++)for(let b=-1;b<=1;b++){
-   const u=a/3*Math.max(0,p.w-small.w),v=b*Math.max(0,p.d-small.d),c=Math.cos(p.a),s=Math.sin(p.a),px=o.x+u*c+v*s,pz=o.z-u*s+v*c;
-   if(on.some(t=>{const n=footprint(t,-.01);return Math.abs(t.x-px)<n.half+small.half&&Math.abs(t.z-pz)<n.deep+small.deep}))continue;
-   list.push({x:px,z:pz,y,far:Math.hypot(px-x,pz-z)+Math.abs(a)*.02})
+  if(o.f!==it.f||o===it||o.hung&&!items[o.id].top)continue;
+  const table=isTable(o.id);
+  for(const p of placesOf(o.id)){
+   if(!table&&!holds(o,p,it,size))continue;
+   const y=o.y+p.y*o.s/100,last=table&&(y<1.5||kindAt(o)==='w')?0:4,on=home.items.filter(t=>t!==it&&t!==o&&kindAt(t)==='t'&&t.f===o.f&&Math.abs(t.y-y)<.08&&covers(o,t.x,t.z,.05));
+   for(let a=-3;a<=3;a++)for(let b=-1;b<=1;b++){
+    const at=keepOn(o,p,{...outside(o,p.x+a/3*p.w,p.z+b*p.d),r:it.r,s:it.s},size);
+    if(on.some(t=>{const n=footprint(t,-.01);return Math.abs(t.x-at.x)<n.half+small.half&&Math.abs(t.z-at.z)<n.deep+small.deep}))continue;
+    const far=Math.hypot(at.x-x,at.z-z);if(far<7)list.push({x:at.x,z:at.z,y,far:far+last+Math.abs(a)*.02})
+   }
   }
  }
  const best=list.sort((a,b)=>a.far-b.far)[0];
- if(best&&best.far<7){it.x=best.x;it.z=best.z;it.y=best.y;return true}
+ if(best){it.x=best.x;it.z=best.z;it.y=best.y;return true}
  return false
 }
 // A free stretch of wall. `tall` says which walls stand in full view.
 export function openWall(home,it,x,z,tall){
- const p=footprint(it),hung=home.items.filter(o=>o!==it&&o.f===it.f&&items[o.id].kind==='w'),list=[];
+ const p=footprint(it),hung=home.items.filter(o=>o!==it&&o.f===it.f&&kindAt(o)==='w'),list=[],drape=isDrape(it.id);
  for(const w of home.floors[it.f].walls.values()){
   if(!tall(w))continue;
   for(const side of ['a','b']){
-   const trial=hang({...it},{w,side,at:(w.d?w.z:w.x)+.5,y:items[it.id].up+headOf(it)/2});
+   const trial=hang({...it},{w,side,at:(w.d?w.z:w.x)+.5,y:(it.hung?items[it.id].hang[0]:items[it.id].up)+headOf(it)/2});
    // It must face the point the player looks at.
-   if((w.d?x-w.x:z-w.z)*(side==='b'?1:-1)<=0)continue;
-   const hits=hung.some(o=>o.r===trial.r&&Math.abs((w.d?o.x-trial.x:o.z-trial.z))<.1&&Math.abs(w.d?o.z-trial.z:o.x-trial.x)<p.w+footprint(o).w&&o.y<trial.y+headOf(trial)&&trial.y<o.y+headOf(o));
-   list.push({trial,far:Math.hypot(trial.x-x,trial.z-z)+(hits?20:0)+(w.o?6:0)})
+   if((w.d?x-w.x:z-w.z)*(side==='b'?1:-1)<=0||covered(home,trial))continue;
+   const hits=hung.some(o=>sameWall(o,trial)&&Math.abs(w.d?o.z-trial.z:o.x-trial.x)<p.w+footprint(o).w&&o.y<trial.y+headOf(trial)&&trial.y<o.y+headOf(o));
+   // A curtain looks for a window. Everything else leaves the squares with a door alone.
+   list.push({trial,far:Math.hypot(trial.x-x,trial.z-z)+(hits?20:0)+(!w.o?0:drape&&!openings[w.o].door?-3:6)})
   }
  }
  const best=list.sort((a,b)=>a.far-b.far)[0]?.trial;
  if(best){for(const k of ['x','y','z','r'])it[k]=best[k];return true}
  return false
+}
+// From a table or the floor to the wall and back.
+export function hangUp(home,it,tall){
+ const was={...it};it.hung=1;
+ if(openWall(home,it,was.x,was.z,tall)||openWall(home,it,was.x,was.z,()=>true))return true;
+ delete it.hung;Object.assign(it,was);return false
+}
+export function takeDown(home,it,level){
+ delete it.hung;it.y=0;
+ if(items[it.id].kind!=='t'||!openTop(home,it,it.x,it.z))openSpot(home,it,it.x,it.z,level);
+ return it
 }
 
 // ---- Building ---------------------------------------------------------------

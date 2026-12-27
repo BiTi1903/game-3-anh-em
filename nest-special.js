@@ -29,7 +29,7 @@ zbeads|Rèm hạt pha lê|1.2|.14|2.2|980||33|3|w|art|u.3
 zmoon|Đèn trăng sao|1|.6|1.3|1200||38|4|c|light|l.8
 zbear|Gấu hoa hồng|.85|.8|1.1|1500||44|4|f|flower,art|
 zmirror|Gương cánh bướm|1.3|.1|1.05||130|86|4|w|mirror,art|u1.1
-zvanity|Bàn phấn ngôi sao|1.35|.85|1.88||170|102|5|f|table,mirror,seat,light|s.76 q.53 l1.4
+zvanity|Bàn phấn ngôi sao|1.35|.85|1.88||170|102|5|f|table,mirror,seat,light|q.53 l1.4
 zspiral|Đèn chùm mưa pha lê|1.1|1.1|1.5||180|106|5|c|light|l.7
 zcase|Tủ kính châu báu|1.1|.5|2.1||200|114|6|f|store,light|l1.4`},
  {id:'canh',name:'Cảnh ngoài trời',style:'mong',icon:'ground',rows:`

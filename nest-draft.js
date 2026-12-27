@@ -1,7 +1,15 @@
 // What a finger changes in the building: rooms, walls, floors, doors and paint.
-import {edge,lotOf,roomsOf,storey} from './nest-rules.js?v=f62c9181386c';
-import {canCarry,layFloor,layRoom,layWall,reach,span,sweep,upstairsFalls,wallRun,wipe} from './nest-hands.js?v=f62c9181386c';
-import {floorBeside,freeWay,meetRoom,meetWall,openUp,pushWall,stretch} from './nest-joins.js?v=f62c9181386c';
+import {items,openings} from './nest-data.js?v=5cec4f74cb7c';
+import {edge,lotOf,roomsOf,storey} from './nest-rules.js?v=5cec4f74cb7c';
+import {canCarry,inWay,layFloor,layRoom,layWall,reach,span,sweep,upstairsFalls,wallRun,wipe} from './nest-hands.js?v=5cec4f74cb7c';
+import {floorBeside,freeWay,meetRoom,meetWall,openUp,pushWall,stretch} from './nest-joins.js?v=5cec4f74cb7c';
+
+// Why a door or a window cannot go here, or '' when it can.
+export function doorTrouble(home,f,w,id){
+ const now=openings[w.o],hung=inWay(home,f,w,id);
+ if(now&&!now.door!==!openings[id].door)return now.door?'Chỗ này đang là cửa ra vào. Gắn cửa sổ sang mảng tường trống, hoặc chọn Gỡ cửa trước.':'Chỗ này đang là cửa sổ. Gắn cửa ra vào sang mảng tường trống, hoặc chọn Gỡ cửa trước.';
+ return hung?'Chỗ này đang treo '+items[hung.id].name.toLowerCase()+'. Dời món đó trước nhé.':''
+}
 
 export function nestDraft(app){
  const {ui,tone,toast,scope,touched,paints,mine,usable,floorKey,done,adopt,drawer,untry,tryOn,sizeNote}=app;
@@ -118,8 +126,14 @@ export function nestDraft(app){
  }
  function hangDoor(e){
   const hit=ui.scene.wallAt(e.x,e.y);if(!hit){toast('Chạm đúng vào một bức tường để gắn cửa.');return}
-  if(!usable(ui.skin.o)){tryOn(ui.skin.o,hit.w);tone('tab',1);drawer();return}
-  untry();const id=Number(ui.skin.o.slice(1));hit.w.o=hit.w.o===id?0:id;ui.scene.refresh('walls','items');tone(hit.w.o?'pan:lid':'pan:cut');done()
+  const w=hit.w,id=Number(ui.skin.o.slice(1)),shown=ui.trial?.wall===w,no=text=>{tone('error');toast(text);drawer()};
+  if(untry()&&shown){tone('tab',1);drawer();return}
+  // The same door again takes it off, and so does Gỡ cửa for any of them.
+  if(!id||w.o===id){if(!w.o){no('Mảng tường này chưa có cửa.');return}w.o=0;ui.scene.refresh('walls','items');tone('pan:cut');done();return}
+  // A door is no window: neither takes the place of the other.
+  const why=doorTrouble(ui.home,ui.scene.view.f,w,id);if(why){no(why);return}
+  if(!usable(ui.skin.o)){tryOn(ui.skin.o,w);tone('tab',1);drawer();return}
+  w.o=id;ui.scene.refresh('walls','items');tone('pan:lid');done()
  }
  return {draft,pull,surface,paintAt,hangDoor};
 }

@@ -1,7 +1,7 @@
 // Small ready-made things: plants, bottles, cups, jewels and stars.
-import * as T from './three.module.min.js?v=f62c9181386c';
-import {brass,espresso,green,group,ivory,oat} from './model-colors.js?v=f62c9181386c';
-import {brilliantCut} from './gem-cut.js?v=f62c9181386c';
+import * as T from './three.module.min.js?v=5cec4f74cb7c';
+import {brass,espresso,green,group,ivory,oat} from './model-colors.js?v=5cec4f74cb7c';
+import {brilliantCut} from './gem-cut.js?v=5cec4f74cb7c';
 
 export function modelProps(kit){
  const {shade,cyl,ball,label,ring,mesh,geo,compact,cached,materials,glow}=kit;

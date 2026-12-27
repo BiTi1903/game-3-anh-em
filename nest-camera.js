@@ -1,8 +1,8 @@
 // The camera of Tổ Ấm. From above it is a map: the land stays under the fingers
 // that move it. The rear camera turns with the walk. In first person the
 // player looks around from eye height without orbiting the character.
-import {items} from './nest-data.js?v=f62c9181386c';
-import {covers,edge,footprint,lean,storey,wallHigh} from './nest-rules.js?v=f62c9181386c';
+import {items} from './nest-data.js?v=5cec4f74cb7c';
+import {covers,edge,footprint,kindAt,lean,storey,wallHigh} from './nest-rules.js?v=5cec4f74cb7c';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=(dt,rate)=>1-Math.exp(-dt*rate);
 export const turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // How much each camera takes in, in degrees: [screen on its side, held upright].
@@ -26,7 +26,7 @@ export function damp(v,to,speed,time,most,dt){
 }
 // How far the camera can stand back from `p` before a wall, a tall piece or a
 // tree comes between. tall(w): is this wall up in the picture.
-export const bulky=home=>home.items.filter(it=>{const q=items[it.id],s=it.s/100;return q.kind==='f'&&it.y+q.h*s>1.25&&Math.min(q.w,q.d)*s>.5});
+export const bulky=home=>home.items.filter(it=>{const q=items[it.id],s=it.s/100;return kindAt(it)==='f'&&it.y+q.h*s>1.25&&Math.min(q.w,q.d)*s>.5});
 export function room({home,f,tall,big=[]},p,yaw,pitch,dist){
  const c=Math.cos(pitch),dx=Math.sin(yaw)*c,dy=Math.sin(pitch),dz=Math.cos(yaw)*c,floor=f*storey,walls=home.floors[f]?.walls,step=.1,gap=.42;
  const near=big.filter(it=>it.f===f&&!covers(it,p.x,p.z,.1)&&Math.hypot(it.x-p.x,it.z-p.z)<dist+footprint(it).half+footprint(it).deep);
@@ -70,7 +70,7 @@ export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false
  function framePiece(it,base,w,h,inset,keepAngle=false){
   const q=items[it.id],k=it.s/200,a=it.r*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
   const {t,x,y,z}=lean(it),ct=Math.cos(t),st=Math.sin(t),half=q.h*k;
-  const wall=q.kind==='w',flat=q.kind==='r';
+  const wall=kindAt(it)==='w',flat=q.kind==='r';
   if(!keepAngle){
    goal.pitch=wall?.32:flat?1.23:q.kind==='c'?.43:.56;
    if(wall||flat||q.kind==='f')goal.yaw+=turn(a+(wall||flat?0:.42)-goal.yaw)

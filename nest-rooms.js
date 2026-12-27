@@ -1,10 +1,10 @@
 // Rooms built for guests: taking one, handing it over and the way home.
-import {gameDate} from './clock.js?v=f62c9181386c';
-import {jobs} from './nest-data.js?v=f62c9181386c';
-import {decode,encode,hasSkin,lotOf} from './nest-rules.js?v=f62c9181386c';
-import {findDraft,forgetDraft,isVip,jobOfDay,jobReady,jobRoom,judge,keepDraft,levelOf,newJobs,payOf} from './nest-orders.js?v=f62c9181386c';
-import {rankOpen,ranks} from './nest-vip.js?v=f62c9181386c';
-import * as view from './nest-view.js?v=f62c9181386c';
+import {gameDate} from './clock.js?v=5cec4f74cb7c';
+import {jobs} from './nest-data.js?v=5cec4f74cb7c';
+import {decode,encode,gainSkin,hasSkin,lotOf} from './nest-rules.js?v=5cec4f74cb7c';
+import {findDraft,forgetDraft,isVip,jobOfDay,jobReady,jobRoom,judge,keepDraft,levelOf,newJobs,payOf} from './nest-orders.js?v=5cec4f74cb7c';
+import {rankOpen,ranks} from './nest-vip.js?v=5cec4f74cb7c';
+import * as view from './nest-view.js?v=5cec4f74cb7c';
 
 export function nestRooms(app){
  const {ui,user,save,tone,toast,drafts,free,vip,recheck,picture,teach,setMode,enterMine,drop,openSheet,shut}=app;
@@ -23,7 +23,7 @@ export function nestRooms(app){
   if(!old||daily){pay.xp+=rate.xp;pay.gold+=rate.gold}
   const paid=daily?stars:more;pay.xp+=paid*rate.starXp;pay.gold+=paid*rate.starGold;
   const {gift,skin}=ui.ctx.job,before=ranks.map((_,n)=>rankOpen(n,ui.state.level,ui.state.jobs)),waiting=newJobs(ui.state);
-  if(!old){ui.state.own[gift]=(ui.state.own[gift]||0)+1;if(skin&&!hasSkin(ui.state,skin))ui.state.skins.push(skin)}
+  if(!old){ui.state.own[gift]=(ui.state.own[gift]||0)+1;if(skin&&!hasSkin(ui.state,skin))gainSkin(ui.state,skin)}
   ui.state.jobs[key]=Math.max(old,stars);if(daily)ui.state.order=today;
   user.coins+=pay.gold;user.xp+=pay.xp;user.nest=ui.state;
   // A hard room that can still win a star waits for its builder.

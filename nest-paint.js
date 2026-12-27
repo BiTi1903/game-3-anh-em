@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=f62c9181386c';
+import * as T from './three.module.min.js?v=5cec4f74cb7c';
 // Materials and light of Tổ Ấm. Furniture shares one solid and one glass
 // material: roughness, metal and glow come from the vertices. Lamps are painted
 // into a small map of the house, seen from above, so that a room full of lamps
@@ -8,14 +8,15 @@ export const lamps={tick:{value:0},map:{value:null},box:{value:new T.Vector4(-13
 // is and how far leaves have turned. nest-sky.js sets them.
 export const outside={map:{value:null},cover:{value:0},wet:{value:0},fallen:{value:0}};
 const blank=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1);blank.needsUpdate=true;lamps.map.value=blank;outside.map.value=blank;
-const head=`varying vec3 vSpot;varying vec3 vFace;
+const spotLamp=`varying vec3 vSpot;
 uniform sampler2D lampMap;uniform vec4 lampBox;uniform float lampRows,lampStorey,lampPower;
 vec4 lampAt(vec3 n){
  float f=clamp(floor((vSpot.y+.06)/lampStorey),0.,lampRows-1.);
  vec2 q=clamp((vSpot.xz+n.xz*.24-lampBox.xy)*lampBox.zw,.012,.988);
  return texture2D(lampMap,vec2(q.x,(f+q.y)/lampRows));
 }
-vec3 lampLight(vec3 n,vec4 c){return c.rgb*c.rgb*lampPower*(.86+.14*n.y);}`;
+`,head=`varying vec3 vFace;
+${spotLamp}vec3 lampLight(vec3 n,vec4 c){return c.rgb*c.rgb*lampPower*(.86+.14*n.y);}`;
 const wetShine='roughnessFactor=mix(mix(roughnessFactor,.3,airDamp*.6),.9,airSnow);';
 const sky=`uniform sampler2D roofMap;uniform float airCover,airWet,airFallen;
 float airHash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
@@ -79,26 +80,56 @@ export function paints(low){
  const make=(o={},glow,air='item')=>dress(low?new T.MeshLambertMaterial({vertexColors:true,...o}):new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:1,envMapIntensity:1,...o}),{surf:true,glow,air}),clear={transparent:true,opacity:low?.34:.3,depthWrite:false};
  return {solid:make(),leaf:make({},undefined,'leaf'),glass:make(clear,undefined,''),off:make({},{value:.04}),held:make({emissive:0x2f8f6a,emissiveIntensity:.34}),bad:make({emissive:0xc8352b,emissiveIntensity:.55}),low}
 }
-// Time of day: sky top, sky bottom, sun, sun strength, sky light, ground light,
-// ambient strength, sun place, lamp strength, glow, fog.
-// The player and the pets come from other parts of the game, with materials that
-// know neither lamps nor the light all around a home. `bright` is what they get
-// on top; nest-scene.js sets it to where the player stands.
-export const bright={value:new T.Color(0,0,0)};
+// The player, the friends and the pets come from other parts of the game, with
+// materials that know neither the lamps nor the light all around a home. person()
+// teaches them both, spot by spot, so a face turned to a lamp is warm and the
+// back of the head is not. `around` is the light of the sky from above, from the
+// side and from the ground; `past` how far a shadow must come from to count.
+export const around={top:{value:new T.Color()},side:{value:new T.Color()},ground:{value:new T.Color()},past:{value:0}};
+const skin=new T.Color();
+// What the furniture gets from its reflections, for skin and cloth. A little of
+// it stays in the darkest night, or nobody would find the player.
+export function surround(n,low){
+ const night=1-.45*n.night,much=(low?.16:.52)*(1-.3*n.night),least=.09+.02*n.night;
+ for(const [key,hex,k] of [['top',n.sky,1.15],['side',n.low,1.25],['ground',n.under,.8]]){
+  const c=around[key].value.setHex(hex).multiplyScalar(k*night*much),grey=(c.r+c.g+c.b)/3;
+  // Closer to white than the sky itself, so that skin stays skin.
+  c.lerp(skin.setRGB(grey,grey,grey),.2);const lack=Math.max(0,least-(c.r+c.g+c.b)/3);c.r+=lack*.72;c.g+=lack*.88;c.b+=lack*1.55
+ }
+}
 const known=new WeakSet();
 export function person(root){
  root.traverse(o=>{
+  if(o.isMesh)o.receiveShadow=true;
   for(const m of [o.material].flat())if((m?.isMeshPhongMaterial||m?.isMeshLambertMaterial||m?.isMeshStandardMaterial)&&!known.has(m)){
    known.add(m);const first=m.onBeforeCompile,key=m.customProgramCacheKey();
    m.onBeforeCompile=(s,renderer)=>{
-    first.call(m,s,renderer);s.uniforms.personLight=bright;
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 personLight;').replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.indirectDiffuse+=personLight*diffuseColor.rgb*(.74+.26*normal.y+.1*normal.z);')
+    first.call(m,s,renderer);
+    Object.assign(s.uniforms,{lampMap:lamps.map,lampBox:lamps.box,lampRows:lamps.rows,lampStorey:lamps.storey,lampPower:lamps.power,aroundTop:around.top,aroundSide:around.side,aroundGround:around.ground,shadePast:around.past});
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSpot;uniform float shadePast;').replace('#include <project_vertex>','#include <project_vertex>\nvSpot=(modelMatrix*vec4(transformed,1.)).xyz;')
+     // Hair and arms are too close to throw a shadow of their own: a wall, a roof or a tree does.
+     .replace('#include <shadowmap_vertex>',`#include <shadowmap_vertex>
+#if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS>0
+vDirectionalShadowCoord[0].z-=shadePast;
+#endif`);
+    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+${spotLamp}uniform vec3 aroundTop,aroundSide,aroundGround;vec3 personLit=vec3(1.);`).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+vec3 personN=inverseTransformDirection(normal,viewMatrix);
+// Two looks at the map, before and behind this spot, tell where the lamp is.
+vec3 lampNear=lampAt(personN*1.5).rgb,lampFar=lampAt(-personN*1.5).rgb;lampNear*=lampNear;lampFar*=lampFar;
+vec3 lampHere=max(lampNear*1.35-lampFar*.35,lampNear*.45)*lampPower*(.62+.12*personN.y);
+reflectedLight.indirectDiffuse+=(lampHere+mix(aroundSide,personN.y>0.?aroundTop:aroundGround,abs(personN.y)))*diffuseColor.rgb;
+personLit=min((reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(.04)),vec3(1.2));`)
+     // The bright edge of cloth, hair and fur is light, too: none at night, warm at dusk.
+     .replace('outgoingLight+=','outgoingLight+=personLit*')
    };
    m.customProgramCacheKey=()=>key+'|person';m.needsUpdate=true
   }
  })
 }
 
+// Time of day: sky top, sky bottom, sun, sun strength, sky light, ground light,
+// ambient strength, sun place, lamp strength, glow, fog.
 export const hours={
  sang:{name:'Buổi sáng',sky:0x8fd0f7,low:0xe6f5ff,sun:0xfff1d8,power:2.2,over:0xdff1ff,under:0xe7d8bd,fill:.95,at:[-8,13,9],lamp:.16,glow:.3},
  chieu:{name:'Chiều hoàng hôn',sky:0xf6a58a,low:0xffe3b8,sun:0xffb878,power:2.1,over:0xffdcc4,under:0xd8a98c,fill:.8,at:[-13,7.5,7],lamp:.62,glow:.85},

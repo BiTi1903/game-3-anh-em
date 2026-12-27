@@ -1,9 +1,8 @@
 // Building without gaps: a new room meets the one beside it, a wall runs on to the
 // next corner, a floor goes on with the pattern at its side, a wall moves with its
 // room, and `flaws` finds what is still missing. No drawing here.
-import {items} from './nest-data.js?v=f62c9181386c';
-import {carried,cell,covers,edge,footprint,holesOf,inLot,isDoor,lotOf,roomsOf,setTile,setWall,storePieces} from './nest-rules.js?v=f62c9181386c';
-import {ridersOf} from './nest-hands.js?v=f62c9181386c';
+import {carried,cell,covers,edge,footprint,holesOf,inLot,isDoor,kindAt,lotOf,roomsOf,setTile,setWall,storePieces} from './nest-rules.js?v=5cec4f74cb7c';
+import {ridersOf} from './nest-hands.js?v=5cec4f74cb7c';
 
 const range=(a,b)=>Array.from({length:Math.max(0,b-a)},(_,i)=>a+i);
 // The room a square belongs to. Nothing means the open air.
@@ -83,11 +82,11 @@ export function freeWay(home,level,q,way){
 export function pushWall(home,q,way,n,rooms){
  const at=home.floors[q.f],back=way>0?'a':'b',ahead1=way>0?'b':'a',front=way>0?q.b:q.a,behind=way>0?q.a:q.b,to=q.line+way*n,k=q.d?'x':'z',along=q.d?'z':'x',{walls}=q;
  const [first,last]=[walls[0],walls.at(-1)];
- const hung=home.items.filter(it=>it.f===q.f&&items[it.id].kind==='w'&&Math.round(it.r/90)%2===q.d&&Math.abs(it[k]-q.line)<.3&&it[along]>=first[along]&&it[along]<=last[along]+1);
+ const hung=home.items.filter(it=>it.f===q.f&&kindAt(it)==='w'&&Math.round(it.r/90)%2===q.d&&Math.abs(it[k]-q.line)<.3&&it[along]>=first[along]&&it[along]<=last[along]+1);
  // Furniture of a room that shrinks would end up in the wall or behind it.
  const lost=new Set();
  if(front)for(const it of home.items){
-  if(it.f!==q.f||hung.includes(it)||items[it.id].kind==='w'||lost.has(it))continue;
+  if(it.f!==q.f||hung.includes(it)||kindAt(it)==='w'||lost.has(it))continue;
   const p=footprint(it,-.04),half=q.d?p.half:p.deep,wide=q.d?p.deep:p.half,near=way>0?it[k]-half<to&&it[k]>q.line:it[k]+half>to&&it[k]<q.line;
   if(near&&it[along]+wide>first[along]&&it[along]-wide<last[along]+1)for(const o of [it,...ridersOf(home,it)])lost.add(o)
  }
@@ -151,7 +150,7 @@ function doorFor(home,f,group,reached,rooms,open){
  for(const room of group)for(const w of home.floors[f].walls.values()){
   const [a,b]=sides(w).map(c=>roomAt(rooms,...c));if(a!==room&&b!==room||w.o)continue;
   const other=a===room?b:a;if(other?!reached.has(other):!open)continue;
-  const x=w.d?w.x:w.x+.5,z=w.d?w.z+.5:w.z,blocked=home.items.filter(it=>it.f===f&&!['r','c'].includes(items[it.id].kind)&&it.y<2&&[.45,-.45].some(n=>covers(it,x+(w.d?n:0),z+(w.d?0:n),.3))||it.f===f&&items[it.id].kind==='w'&&Math.hypot(it.x-x,it.z-z)<.7).length;
+  const x=w.d?w.x:w.x+.5,z=w.d?w.z+.5:w.z,blocked=home.items.filter(it=>it.f===f&&!['r','c'].includes(kindAt(it))&&it.y<2&&[.45,-.45].some(n=>covers(it,x+(w.d?n:0),z+(w.d?0:n),.3))||it.f===f&&kindAt(it)==='w'&&Math.hypot(it.x-x,it.z-z)<.7).length;
   const run=stretch(home,f,w,rooms).walls,i=run.indexOf(w),mid=Math.abs(i-(run.length-1)/2),score=blocked*20+(other?0:6)+mid+(i===0||i===run.length-1?2:0);
   if(!best||score<best.score)best={w,score}
  }

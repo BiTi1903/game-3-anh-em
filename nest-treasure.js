@@ -1,4 +1,4 @@
-import {table} from './numbers.js?v=f62c9181386c';
+import {table} from './numbers.js?v=5cec4f74cb7c';
 // Kho báu of Tổ Ấm: collections of eight rare pieces. A collection opens
 // with the home level. Its pieces open one after another: a piece can be bought
 // when the piece before it is owned and its own goal is met. The last piece is
@@ -55,7 +55,7 @@ gcloud|Đệm mây|.92|.88|.45|1800|44|f|seat|q.4
 glan|Đèn ông sao lớn|.85|.32|1|2000|48|c|light,fest|l.5
 grabbit|Thỏ ngọc giã bánh|1.1|.95|1.2|2500|54|f|pet,art,fest|
 gkeoquan|Đèn kéo quân|.62|.62|.82|2900|60|t|light,fest|l.35
-gtable|Bàn trăng rằm|1.15|1.1|.5|3300|66|f|table,light|s.5,l.7
+gtable|Bàn trăng rằm|1.15|1.1|.5|3300|66|f|table,light|l.7
 gbed|Giường thuyền trăng|1.7|2.3|1.65|4000|76|f|bed,light|b.62,l1
 gtree|Cây đa chú Cuội|2.5|2.5|3.4|5000|92|f|plant,light|l1.9
 gmoon|Cổng cung trăng|3.75|2|3.55|7000|155|f|art,light|l2`),
@@ -78,7 +78,7 @@ ipiano|Dương cầm pha lê|1.7|1.8|1.75|6000|96|f|music|
 ithrone|Ngai băng|1.7|1.3|2.35|7500|115|f|seat,light|q.52,l1.4
 icastle|Lâu đài tuyết|3|3|3.5|10000|185|f|art,light|l1.6`),
  set('rong','Điện rồng vàng','rong',8,['#ffe9b8','#c22f36'],'Trống đồng, ngai rồng và rồng vàng Thăng Long.',[['stars',50],['pets',20],['skins',24],['full',18],['hero',30],['gleam',28],['stars',70]],`
-rdrum|Trống đồng|.95|.95|.76|3500|60|f|music,art,table|s.75
+rdrum|Trống đồng|.95|.95|.76|3500|60|f|music,art,table|
 rurn|Lư hương|.46|.4|.62|3900|64|t|art,fire|
 rvase|Bình gốm Chu Đậu|.58|.58|1.1|4600|74|f|art|
 rscreen|Bình phong rồng|2.4|.5|2.1|5400|84|f|art|
