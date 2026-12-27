@@ -2,6 +2,7 @@ import {releasePhoto} from './photo-export.js';
 import {counted,decode,leftOf,lotOf,nestState,packs,placed,tally} from './nest-rules.js';
 import {adoptDrafts,isVip,limitOf} from './nest-orders.js';
 import {ladders} from './nest-ladder.js';
+import {shelfIds} from './nest-special.js';
 import * as view from './nest-view.js';
 import {icon} from './nest-view.js';
 import {cover,painted} from './nest-loading.js';
@@ -71,7 +72,7 @@ export function openTable({root,user,save,name,profile,tone,keys,toast,esc,onBac
  const vip=()=>free()&&isVip(ui.ctx.i);
  const seen=()=>({state:ui.state,f:ui.scene.view.f,placed:placed(ui.home),free:free(),coins:user.coins,gems:user.gems||0,user});
  // Placing freely: no grid, no walls that pull, pieces on top of each other.
- const isShelf=k=>['ngoc','canh','nhac'].includes(k);
+ const isShelf=k=>shelfIds.includes(k);
  const left=key=>free()?Infinity:leftOf(ui.state,ui.home,key),usable=key=>left(key)>0;
  // How many of a finish are missing: for what is on show, or for the next place.
  const short=key=>{const n=left(key);return counted(key)&&ui.trial?.key===key?Math.max(0,-n):n>0?0:1};

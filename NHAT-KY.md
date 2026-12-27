@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 28/12/2026 · Tổ Ấm: hồ bơi bơi được thật và 38 món trang trí mới (PR 124)
+
+- Kệ **Hồ bơi** mới có 16 món. Bốn hồ: Bể bơi gia đình (3.200 vàng), Bể cầu trượt xoắn (6.800 vàng), Hồ thác nhiệt đới (320 kim cương), Bể vô cực (420 kim cương). Kèm bồn sục, cá heo phun nước, quầy nước ép, giường mây, ghế nằm có dù, dừa quấn đèn, phao và đèn sen thả nổi trên mặt nước.
+- Xuống hồ thì lái bằng cần gạt hoặc phím mũi tên, chạm vào nước để bơi tới. Mỗi hồ có một nút riêng: **Nhảy cầu**, trượt cầu trượt, nhảy thác, nhảy bom. Có sóng, nước bắn, phao dạt ra khi bơi qua. Mỗi hồ chứa bốn người. Tốc độ bơi sửa trong admin.
+- Kệ **Lấp lánh** thêm 13 món, kệ **Cảnh ngoài trời** thêm 9 món: đèn, đèn chùm, lò sưởi, vách bể cá, bếp lửa sân vườn ngồi được bốn người, vòm kính ngắm sao, đường hầm hoa đèn, đài nhạc nước. Giá và cấp mở sửa trong admin.
+- Đơn khách có sân chật tìm chỗ đặt món lớn nhanh hơn nhiều.
+- Đã bơi, nhảy, ngồi, nằm và mua thử trên máy ảo ở khung 390 x 844, 844 x 390 và 1272 x 605. Chưa kiểm tra: độ mượt trên điện thoại thật, hai người bơi cùng hồ bằng hai máy thật, tiếng nước nghe bằng tai.
 ## 27/12/2026 · Tổ Ấm: chọn bài rồi tự đánh đàn, tám nhạc cụ mới (PR 123)
 
 - Ngồi vào đàn thì hiện danh sách 23 bài: cổ điển, lễ hội, dân ca. **Thong thả** thì nốt dừng lại chờ chạm, **Đúng nhịp** thì nốt rơi theo nhạc và chấm ba sao, **Nghe đàn** thì nhân vật tự đàn. **Đàn tự do** mở cả bàn phím. Máy tính bấm D F J K, hoặc A tới L khi đàn tự do.

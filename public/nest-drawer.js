@@ -58,7 +58,7 @@ export function nestDrawer(app){
  function visitShelf(tab){
   const scene=ui.scene,{f}=scene.view,area=scene.rooms(f),g=scene.goal;
   if(['kho','bau','can'].includes(tab))return;
-  const outdoor=['canh','xe','vuon'].includes(tab),match=ui.home.items.filter(it=>it.f===f&&
+  const outdoor=['canh','ho','xe','vuon'].includes(tab),match=ui.home.items.filter(it=>it.f===f&&
    view.onShelf(tab,it.id));
   const distance=it=>Math.hypot(it.x-g.x,it.z-g.z);
   let spot=match.sort((a,b)=>distance(a)-distance(b))[0];

@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `3a2ed99`.
+Đối chiếu tới commit `f8b0b42`.
 
 ## Đang chạy
 - Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 6 đặt ở T2 lên T3.
@@ -29,6 +29,7 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 
 ## Lỗi và giới hạn đã biết
 
+- Màn 568 x 320 ngang: chữ nút Đổi sàn trong Xây nhà bị lấn ra ngoài một chút.
 - Máy ảo dựng nhà Tổ Ấm vẫn có khung dài 93 đến 140 ms.
 - Tổ Ấm mất khoảng 4 giây để vào trên máy giả lập chậm 4 lần, có màn tải che.
 - Nhiều tệp CSS đè nhau theo thứ tự nạp, xem [interface.md](docs/modules/interface.md).
@@ -57,6 +58,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Tổ Ấm: kệ Hồ bơi có bốn hồ bơi được thật, thêm 22 món đèn và trang trí. Chưa thử độ mượt trên điện thoại thật và hai người bơi cùng hồ bằng hai máy thật.
 - Tổ Ấm: ngồi vào đàn chọn một trong 23 bài rồi tự đánh, kệ Nhạc cụ có tám mẫu mới. Chưa nghe bằng tai và chưa đo độ trễ tiếng trên điện thoại thật.
 - Tổ Ấm: ngồi, nằm, nấu ăn, mở tủ, đu võng chạm đúng món đồ, có bục kê chân, chăn, đồ cầm tay. Chưa thử trên điện thoại thật và hai máy thật.
 - Tổ Ấm: sáu siêu xe đắt nhất, ba xe vàng và ba xe kim cương, cửa mở, lửa ống xả. Chưa thử trên điện thoại thật, tiếng máy chưa nghe bằng tai.
@@ -94,6 +96,4 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Tổ Ấm: 59 món đặc biệt mua bằng vàng hoặc kim cương, chạm vào là hoạt động, sao lấp lánh, đặt tự do.
 - Tổ Ấm: mặt trời, trăng sao, đom đóm và nét riêng của bốn mùa, Góc bốn mùa nhặt mỗi ngày, hướng dẫn mới năm chặng có hình.
 - Tổ Ấm: người và Pet hết bị đen, trời tự đổi, hai góc camera, nhà bên cạnh theo nút xem.
-- PR 69: giao diện mới cho bản đồ và chọn đội Vườn Hộ Vệ, không đổi luật.
 - PR 70: mục tiêu ở sảnh dẫn thẳng tới chỗ làm, đảo Tổ Ấm rộng hơn, sửa lỗi theo hai báo cáo rà soát.
-- PR 71: nhạc sảnh riêng, bỏ tiếng sóng, thời tiết Tổ Ấm chỉ nghe trong Tổ Ấm.
