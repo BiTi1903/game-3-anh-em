@@ -51,6 +51,7 @@ export const kinds={seat:'ghế',sofa:'sofa',bed:'giường',table:'bàn',store:
 // place (f floor, r rug, w wall, t on a table, c ceiling) | style | kinds | more
 //   l  height of a lamp   (what may stand on a piece is measured in nest-tops.js)
 //   q  height of a seat   b height of a mattress     u  usual height on a wall
+//   g  diamonds, for a piece that gold cannot buy
 const rows=`
 sofa2|Sofa đôi|khach|1.7|.85|.85|260|12|1|f|moc|seat,sofa|q.42
 sofa3|Sofa dài ba chỗ|khach|2.3|.9|.85|420|17|2|f|hien|seat,sofa|q.42
@@ -347,6 +348,12 @@ road|Đường nhựa|vuon|2|2|.03|60|3|1|r|hien|rug|
 coralgt|San Hô GT|xe|1.86|3.58|1.38|7200|110|5|f|sang|play,ride|
 tide|Thủy Triều S|xe|1.86|3.58|1.14|8400|124|7|f|sang|play,ride|
 auroragt|Xe bay Cực Quang|xe|2.68|3.62|1.37|12500|152|9|f|hien|play,ride|
+panthergt|Hắc Báo V12|xe|2|3.9|1.3|26000|210|8|f|hien|play,ride|
+neptunegt|Hải Vương GT|xe|2|4|1.3|34000|235|10|f|hien|play,ride|
+royallimo|Long Xa Hoàng Đế|xe|1.9|4|1.55|45000|270|12|f|sang|ride|
+diamondgt|Kim Cương Hồng|xe|2.2|3.9|1.3|0|250|9|f|sang|play,ride,light|g650
+dragongt|Hỏa Long Thần Tốc|xe|2.4|4.1|1.6|0|290|11|f|sang|play,ride|g880
+novagt|Phi Thuyền Tinh Vân|xe|2.8|3.8|1.25|0|320|13|f|hien|play,ride,light|g1200
 `;
 const num=s=>Number(s)||0;
 // A piece of a collection opens in its own way, so its row has no level.
@@ -366,7 +373,7 @@ export const isStair=id=>id==='stairs'||items[id]?.cat==='thang';
 export const items=Object.fromEntries([...rows.trim().split('\n'),...rare,...fancy,...flights].map(line=>{
  const [id,name,cat,w,d,h,price,comfort,level,kind,style,tags,more='']=line.split('|'),extra={};
  for(const part of more.split(/[ ,]/))if(part)extra[part[0]]=part.length>1?num(part.slice(1)):1;
- return [id,{id,name,cat,w:num(w),d:num(d),h:num(h),price:num(price),gems:stones[id]||0,comfort:num(comfort),level:num(level),kind,style,tags:tags.split(','),
+ return [id,{id,name,cat,w:num(w),d:num(d),h:num(h),price:num(price),gems:stones[id]||extra.g||0,comfort:num(comfort),level:num(level),kind,style,tags:tags.split(','),
   free:basics.has(id)?1:0,top:heightOf(id),hang:hangs[id]||null,lamp:extra.l??0,seat:extra.q||0,lie:extra.b||0,up:extra.u||0,live:!!extra.a}]
 }));
 const gold={unit:'vàng'},stars={unit:'điểm'},step={unit:'cấp',min:1,max:15};
@@ -512,7 +519,8 @@ export const rideSpeed=numbers('nest.rides',{area:'nest',title:'Tốc độ xe c
  bicycle:3.2,ebike:3.8,tandem:3.2,trike:2.2,kickscooter:3,skateboard:3.6,scooter:4.4,xemay:4.2,sportbike:6,
  pony:4.2,buffalo:1.9,xichlo:2.6,foodcart:1.8,tuktuk:4,golfcart:3.4,car:4.6,jeep:5,icecream:3.6,
  pickup:4.6,police:5.6,digger:1.7,camper:4,firetruck:5,racecar:7,hotrod:6.2,convertible:5.2,bus:3.8,
- carriage:3,tractor:2.4,sleigh:4.4,hbumper:3,gcloud:3.2,airballoon:2.2,helicopter:5.4,biplane:6.4,coralgt:7.8,tide:8.4,auroragt:7.6
+ carriage:3,tractor:2.4,sleigh:4.4,hbumper:3,gcloud:3.2,airballoon:2.2,helicopter:5.4,biplane:6.4,coralgt:7.8,tide:8.4,auroragt:7.6,
+ panthergt:9.2,neptunegt:9.8,royallimo:6.4,diamondgt:9.5,dragongt:9.6,novagt:10.4
 }).map(([id,v])=>[id,[v,items[id].name,{unit:'m/giây',min:.5,max:12,step:.1}]])));
 
 // What it costs to move the whole house over its land.
