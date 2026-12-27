@@ -1,30 +1,30 @@
-import {releasePhoto} from './photo-export.js?v=e1285eee48dd';
-import {counted,decode,leftOf,lotOf,nestState,packs,placed,tally} from './nest-rules.js?v=e1285eee48dd';
-import {adoptDrafts,isVip,limitOf} from './nest-orders.js?v=e1285eee48dd';
-import {ladders} from './nest-ladder.js?v=e1285eee48dd';
-import * as view from './nest-view.js?v=e1285eee48dd';
-import {icon} from './nest-view.js?v=e1285eee48dd';
-import {cover,painted} from './nest-loading.js?v=e1285eee48dd';
-import {nestKeep} from './nest-keep.js?v=e1285eee48dd';
-import {nestPage} from './nest-page.js?v=e1285eee48dd';
-import {nestDrawer} from './nest-drawer.js?v=e1285eee48dd';
-import {nestLessons} from './nest-lessons.js?v=e1285eee48dd';
-import {nestModes} from './nest-modes.js?v=e1285eee48dd';
-import {nestYard} from './nest-yard.js?v=e1285eee48dd';
-import {nestTrial} from './nest-trial.js?v=e1285eee48dd';
-import {nestHeld} from './nest-held.js?v=e1285eee48dd';
-import {nestDraft} from './nest-draft.js?v=e1285eee48dd';
-import {nestReview} from './nest-review.js?v=e1285eee48dd';
-import {nestTouch} from './nest-touch.js?v=e1285eee48dd';
-import {nestUse} from './nest-use.js?v=e1285eee48dd';
-import {nestSheets} from './nest-sheets.js?v=e1285eee48dd';
-import {nestRise} from './nest-rise.js?v=e1285eee48dd';
-import {nestRooms} from './nest-rooms.js?v=e1285eee48dd';
-import {nestVisits} from './nest-visits.js?v=e1285eee48dd';
-import {nestGrand} from './nest-grand.js?v=e1285eee48dd';
-import {nestPortals} from './nest-portals.js?v=e1285eee48dd';
-import {nestMeet} from './nest-meet.js?v=e1285eee48dd';
-import {nestTaps} from './nest-taps.js?v=e1285eee48dd';
+import {releasePhoto} from './photo-export.js?v=a9bf7a054798';
+import {counted,decode,leftOf,lotOf,nestState,packs,placed,tally} from './nest-rules.js?v=a9bf7a054798';
+import {adoptDrafts,isVip,limitOf} from './nest-orders.js?v=a9bf7a054798';
+import {ladders} from './nest-ladder.js?v=a9bf7a054798';
+import * as view from './nest-view.js?v=a9bf7a054798';
+import {icon} from './nest-view.js?v=a9bf7a054798';
+import {cover,painted} from './nest-loading.js?v=a9bf7a054798';
+import {nestKeep} from './nest-keep.js?v=a9bf7a054798';
+import {nestPage} from './nest-page.js?v=a9bf7a054798';
+import {nestDrawer} from './nest-drawer.js?v=a9bf7a054798';
+import {nestLessons} from './nest-lessons.js?v=a9bf7a054798';
+import {nestModes} from './nest-modes.js?v=a9bf7a054798';
+import {nestYard} from './nest-yard.js?v=a9bf7a054798';
+import {nestTrial} from './nest-trial.js?v=a9bf7a054798';
+import {nestHeld} from './nest-held.js?v=a9bf7a054798';
+import {nestDraft} from './nest-draft.js?v=a9bf7a054798';
+import {nestReview} from './nest-review.js?v=a9bf7a054798';
+import {nestTouch} from './nest-touch.js?v=a9bf7a054798';
+import {nestUse} from './nest-use.js?v=a9bf7a054798';
+import {nestSheets} from './nest-sheets.js?v=a9bf7a054798';
+import {nestRise} from './nest-rise.js?v=a9bf7a054798';
+import {nestRooms} from './nest-rooms.js?v=a9bf7a054798';
+import {nestVisits} from './nest-visits.js?v=a9bf7a054798';
+import {nestGrand} from './nest-grand.js?v=a9bf7a054798';
+import {nestPortals} from './nest-portals.js?v=a9bf7a054798';
+import {nestMeet} from './nest-meet.js?v=a9bf7a054798';
+import {nestTaps} from './nest-taps.js?v=a9bf7a054798';
 // Tổ Ấm: a home to build, furnish and walk through. This file joins the parts of the
 // screen; the rules live in nest-rules.js, the words in nest-view.js.
 
@@ -107,7 +107,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   })
  }else{
   if(spot?.tele)toast('Chọn nhà đầu tiên để mở Tele.');
-  box.innerHTML='<header class="nsHead"><button data-do="back" aria-label="Quay lại">'+icon('back')+'</button><div class="nsHome"><b>Tổ Ấm</b></div></header>'+view.start(packs.map(p=>{const q=decode(p.plan,{level:1,own:p.own});return {score:tally(q,1,{shine:{}}).total,count:q.items.length}}));
+  box.innerHTML='<header class="nsHead"><button data-do="back" aria-label="Quay lại">'+icon('back')+'</button><div class="nsHome"><b>Tổ Ấm</b></div></header>'+view.start(packs.map(p=>{const q=decode(p.plan,{level:1,own:p.own});return {score:tally(q,1,{shine:{},skins:[]}).total,count:q.items.length}}));
   if(door)painted().then(()=>door.take(null).done())
  }
  return {

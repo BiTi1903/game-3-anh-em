@@ -1,7 +1,7 @@
 // The wall papers of the grand homes in nest-manors.js: clear glass, crystal, palace
 // marble, castle stone and the night sky. All are drawn for the full height of a
 // wall. Those in `clear` let the eye through.
-import {N,M,tau,tone,starAt} from './nest-patterns.js?v=e1285eee48dd';
+import {N,M,tau,tone,starAt} from './nest-patterns.js?v=a9bf7a054798';
 const rgba=(hex,k)=>{const n=parseInt(hex.slice(1),16);return 'rgba('+(n>>16)+','+(n>>8&255)+','+(n&255)+','+k+')'};
 const fade=(c,x1,y1,x2,y2,stops)=>{const g=c.createLinearGradient(x1,y1,x2,y2);stops.forEach(([t,color])=>g.addColorStop(t,color));return g};
 const stroke=(c,color,w,fn)=>{c.strokeStyle=color;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.beginPath();fn();c.stroke()};

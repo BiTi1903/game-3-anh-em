@@ -1,8 +1,10 @@
 // The home can grow: its name shines, gold rises over the house and a window asks once.
-import {floors,grounds,items,levels,openings,roofs,walls} from './nest-data.js?v=e1285eee48dd';
-import {interacting} from './calm.js?v=e1285eee48dd';
-import {leaveNote} from './nest-note.js?v=e1285eee48dd';
-import {paperRain} from './paper-rain.js?v=e1285eee48dd';
+import {items,levels} from './nest-data.js?v=a9bf7a054798';
+import {newItem,newSkins} from './nest-new.js?v=a9bf7a054798';
+import {interacting} from './calm.js?v=a9bf7a054798';
+import {kindOf} from './nest-price.js?v=a9bf7a054798';
+import {leaveNote} from './nest-note.js?v=a9bf7a054798';
+import {paperRain} from './paper-rain.js?v=a9bf7a054798';
 
 // The next level, once the home is cosy enough and the gold for it is there.
 export function riseOf(state,score,coins){
@@ -57,14 +59,8 @@ export function nestRise(app){
   if(ui.sheetName||ui.held||ui.shooting||interacting()||document.hidden){news=setTimeout(showNew,900);return}
   openSheet('fresh');tone('bloom')
  }
- // The finishes and pieces this level has opened wear a word in the open list, and
- // the first of them is brought into view.
- const opened=(k,list)=>list.flatMap((q,i)=>q?.level===ui.state.level&&!q.only&&!q.manor?[k+i]:[]);
- function mark(name,ids){
-  const cards=ids.map(id=>find('.nsDrawer [data-'+name+'="'+id+'"]')).filter(Boolean);
-  for(const el of cards)el.classList.add('nsNew');
-  cards[0]?.scrollIntoView({block:'center',inline:'nearest'})
- }
+ // The first thing with the word "Mới" comes into view.
+ const show=()=>find('.nsDrawer .nsList .nsNew')?.scrollIntoView({block:'center',inline:'nearest'});
  // Each button of that window opens the place and says what to do there.
  const ways={
   floor(){
@@ -74,18 +70,20 @@ export function nestRise(app){
    toast('Kéo trên nhà để vẽ phòng tầng '+(f+1)+'. Xong thì đặt cầu thang ở tầng '+f+'.')
   },
   land(){ui.tool='room';app.setMode('build');if(ui.scene.view.f)app.setFloor(0);toast('Đất đã rộng hơn. Kéo từ mép nhà để vẽ thêm phòng.')},
-  rides(){app.setMode('deco');if(ui.scene.view.f)app.setFloor(0);app.openTab('xe');app.drawer();
-   mark('item',Object.keys(items).filter(id=>items[id].cat==='xe'&&items[id].level===ui.state.level));toast('Chọn xe có chữ Mới, đặt ở sân, rồi vào Dạo chơi và chạm xe để lái.')
+  rides(){app.setMode('deco');if(ui.scene.view.f)app.setFloor(0);app.openTab('xe');
+   const ride=Object.keys(items).filter(id=>items[id].cat==='xe'&&newItem(ui.state,id));if(ride.length)ui.coin=kindOf(items[ride[0]]);
+   app.drawer();
+   show();toast('Chọn xe có chữ Mới, đặt ở sân, rồi vào Dạo chơi và chạm xe để lái.')
   },
   goods(){ui.query='';ui.sieve='cap';openSheet('catalogue')},
   paint(){
-   const paper=opened('w',walls);app.setMode('paint');if(!paper.length){ui.tab='f';app.drawer()}
-   mark('skin',paper.length?paper:opened('f',floors));toast('Chọn mẫu có chữ Mới rồi chạm vào '+(paper.length?'tường':'sàn')+' để thử.')
+   const paper=newSkins(ui.state,'w').length>0;app.setMode('paint');if(!paper){ui.tab='f';app.drawer()}
+   show();toast('Chọn mẫu có chữ Mới rồi chạm vào '+(paper?'tường':'sàn')+' để thử.')
   },
   shell(){
-   const [k,ids,tool,name]=[['r',roofs,'roof','mái'],['o',openings,'door','cửa'],['g',grounds,'ground','mặt đất']].map(([k,list,...rest])=>[k,opened(k,list),...rest]).find(q=>q[1].length)||[];
-   if(!k)return;
-   ui.tool=tool;app.setMode('build');mark('skin',ids);toast('Chọn mẫu '+name+' có chữ Mới để xem thử trên nhà.')
+   const way=[['r','roof','mái'],['o','door','cửa'],['g','ground','mặt đất']].find(([k])=>newSkins(ui.state,k).length);
+   if(!way)return;
+   ui.tool=way[1];app.setMode('build');show();toast('Chọn mẫu '+way[2]+' có chữ Mới để xem thử trên nhà.')
   }
  };
  function tryNew(k){if(!Object.hasOwn(ways,k))return;app.shut();app.drop();tone('tab',1);ways[k]()}

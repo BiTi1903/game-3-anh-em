@@ -1,20 +1,20 @@
 // Every button of the lobby by its data-act, and the keys.
-import {cover} from './nest-loading.js?v=e1285eee48dd';
-import {fameTips} from './fame-tips.js?v=e1285eee48dd';
-import {missionTarget} from './mission-panel.js?v=e1285eee48dd';
-import {emblem} from './farm-art.js?v=e1285eee48dd';
-import {tend} from './farm.js?v=e1285eee48dd';
-import {controlsLayout} from './preferences.js?v=e1285eee48dd';
-import {shareRoom} from './mobile.js?v=e1285eee48dd';
-import {missions} from './growth.js?v=e1285eee48dd';
-import {guns as gunPrices} from './shop-numbers.js?v=e1285eee48dd';
-import {symbol} from './symbols.js?v=e1285eee48dd';
-import {showPrizes} from './unlocks.js?v=e1285eee48dd';
-import {offline} from './profile.js?v=e1285eee48dd';
-import {places} from './places.js?v=e1285eee48dd';
-import {claimGifts,featureOf,goals,hintGoal,journeyPanel} from './journey.js?v=e1285eee48dd';
-import {ic,names} from './art.js?v=e1285eee48dd';
-import {bloomMapIds} from './arena-config.js?v=e1285eee48dd';
+import {cover} from './nest-loading.js?v=a9bf7a054798';
+import {fameTips} from './fame-tips.js?v=a9bf7a054798';
+import {missionTarget} from './mission-panel.js?v=a9bf7a054798';
+import {emblem} from './farm-art.js?v=a9bf7a054798';
+import {tend} from './farm.js?v=a9bf7a054798';
+import {controlsLayout} from './preferences.js?v=a9bf7a054798';
+import {shareRoom} from './mobile.js?v=a9bf7a054798';
+import {missions} from './growth.js?v=a9bf7a054798';
+import {guns as gunPrices} from './shop-numbers.js?v=a9bf7a054798';
+import {symbol} from './symbols.js?v=a9bf7a054798';
+import {showPrizes} from './unlocks.js?v=a9bf7a054798';
+import {offline} from './profile.js?v=a9bf7a054798';
+import {places} from './places.js?v=a9bf7a054798';
+import {claimGifts,featureOf,goals,hintGoal,journeyPanel} from './journey.js?v=a9bf7a054798';
+import {ic,names} from './art.js?v=a9bf7a054798';
+import {bloomMapIds} from './arena-config.js?v=a9bf7a054798';
 
 export function lobbyActions(app){
  const {
@@ -25,17 +25,17 @@ export function lobbyActions(app){
  }=app;
  const handlers={...cloud.actions,
   groupPhoto:()=>groupPhoto(),makeBooth:()=>perform('create',{},true),joinBooth(){join();ui.mode='joinPhoto'},
-  modes:modePicker,isles,cards:()=>openSide(()=>import('./card-table.js?v=e1285eee48dd')),
-  guard:()=>openSide(()=>import("./guard.js?v=e1285eee48dd")),greenhouse:()=>openSide(()=>import('./guard.js?v=e1285eee48dd'),undefined,true),
+  modes:modePicker,isles,cards:()=>openSide(()=>import('./card-table.js?v=a9bf7a054798')),
+  guard:()=>openSide(()=>import("./guard.js?v=a9bf7a054798")),greenhouse:()=>openSide(()=>import('./guard.js?v=a9bf7a054798'),undefined,true),
   nest(target){
    if(document.querySelector('.nestDoor'))return;
-   const door=cover({leave(){ui.opening++}});openSide(()=>import('./nest.js?v=e1285eee48dd'),undefined,true,undefined,undefined,door,typeof target==='string'?{tele:target}:undefined).finally(door.free)
+   const door=cover({leave(){ui.opening++}});openSide(()=>import('./nest.js?v=a9bf7a054798'),undefined,true,undefined,undefined,door,typeof target==='string'?{tele:target}:undefined).finally(door.free)
   },
   fame(){
    if(document.querySelector('.nestDoor'))return;
-   const door=cover({title:'Sảnh Danh Vọng',say:'Đang trải thảm đỏ…',ready:'Mời vào!',slowly:'Sảnh đang thắp đèn, chờ thêm chút nữa.',picture:'app/laurels.webp',hints:fameTips,leave(){ui.opening++}});openSide(()=>import('./fame.js?v=e1285eee48dd'),undefined,true,undefined,undefined,door).finally(door.free)
+   const door=cover({title:'Sảnh Danh Vọng',say:'Đang trải thảm đỏ…',ready:'Mời vào!',slowly:'Sảnh đang thắp đèn, chờ thêm chút nữa.',picture:'app/laurels.webp',hints:fameTips,leave(){ui.opening++}});openSide(()=>import('./fame.js?v=a9bf7a054798'),undefined,true,undefined,undefined,door).finally(door.free)
   },
-  pool:()=>openSide(()=>import('./pool.js?v=e1285eee48dd')),fish:()=>openSide(loadTank,null,true),
+  pool:()=>openSide(()=>import('./pool.js?v=a9bf7a054798')),fish:()=>openSide(loadTank,null,true),
   follow(){
    const link=people().find(p=>p.id===0)?.activity;
    if(link&&!owner())joinInvitation(link.code,link.kind)
@@ -85,7 +85,7 @@ export function lobbyActions(app){
    toast('Đã trang bị '+item.textContent)
   },
   cameraMenu:()=>panel('Máy ảnh','<div class="cameraTools">'+act('soloPhoto','Chụp một mình','yellow')+(offline?'':act('groupPhoto','Chụp nhóm','blue'))+act('poses',symbol('pose')+' Tạo dáng','light')+'</div>','camera'),
-  soloPhoto:()=>openMode(()=>import('./photo.js?v=e1285eee48dd'),m=>m.photo({panel,user})),
+  soloPhoto:()=>openMode(()=>import('./photo.js?v=a9bf7a054798'),m=>m.photo({panel,user})),
   gunMod(i){const k=gunModNames[i]?.[0];if(!k)return;user.gunMods??={scope:true,muzzle:true,laser:true,charm:true};user.gunMods[k]=!user.gunMods[k];save();guns()},
   upgrade(i){const u=user.gun[user.hero];if(u[i]>=4)return;spend(gunPrices.cost[u[i]],()=>{u[i]++;earn({upgrade:1});guns()})},
   exchange(n){if(trade(n||1))wallet()},
