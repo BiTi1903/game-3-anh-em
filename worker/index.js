@@ -369,8 +369,8 @@ export async function room(req,db,arenas){
  }
  return packet(row,me,key,inputsOnly,d)
 }
-export async function profile(req,db,ip,fresh){
- return handleProfile(req,db,ip,fresh)
+export async function profile(req,db,ip,fresh,onHome){
+ return handleProfile(req,db,ip,fresh,onHome)
 }
 async function serve(request,env){
   const url=new URL(request.url);
@@ -386,7 +386,7 @@ async function serve(request,env){
   // SePay calls this one and tries again later after anything but a success.
   if(url.pathname==='/api/topup/sepay'){try{return await receiveTransfer(request,env.DB)}catch(e){console.error(e);return error('Chưa ghi được giao dịch.',503)}}
   if(url.pathname==='/api/duel'){try{return await duelApi(request,env.DB)}catch{return error('Chưa kết nối được bảng đấu.',503)}}
-  if(url.pathname==='/api/profile'){try{return await profile(request,env.DB,request.headers.get('cf-connecting-ip')||'local',env.D1_FRESH===true)}catch{return error('Chưa kết nối được kho lưu game.',503)}}
+  if(url.pathname==='/api/profile'){try{return await profile(request,env.DB,request.headers.get('cf-connecting-ip')||'local',env.D1_FRESH===true,env.onHome)}catch{return error('Chưa kết nối được kho lưu game.',503)}}
   if(url.pathname==='/api/room'){
    try{return await room(request,env.DB,env.ARENAS)}catch{return error('Chưa kết nối được phòng. Vui lòng thử lại.',503)}
   }

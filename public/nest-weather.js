@@ -17,7 +17,9 @@ export const climate=numbers('nest.weather',{area:'nest',title:'Tổ Ấm · Ng�
  thu:[[34,30,18,4,14,0,0],'Mùa thu',odds],
  dong:[[24,18,0,0,12,30,16],'Mùa đông',odds],
  turn:[120,'Trời chuyển dần từ kiểu này sang kiểu khác trong',{time:'s',min:10,max:900}],
- beast:[3,'Rồng hoặc cá voi ngân hà bay qua, trung bình mỗi',{time:'m',min:1,max:240}]
+ beast:[3,'Rồng hoặc cá voi ngân hà bay qua, trung bình mỗi',{time:'m',min:1,max:240}],
+ trail:[60,'Dải thú chạy hiện trong',{time:'s',min:10,max:300}],
+ rest:[5,'Nghỉ giữa hai dải thú chạy',{time:'m',min:1,max:60}]
 });
 const minute=60000;
 // Nobody chooses the sky over a home: it changes by itself, for everybody at
@@ -34,13 +36,22 @@ export function weatherAt(now){
 // Hours from 0 to 24. The night takes under a third of the day.
 export function hourAt(now){const u=now/(climate.day*minute)%1;return u<.7?5.5+u/.7*13.5:(19+(u-.7)/.3*10.5)%24}
 const fixed={sang:14,chieu:17.5,toi:22};
+// A random phase shared by the whole street. New route and herd offset per
+// pass, never a local timer that starts over on entry or at nightfall.
+export function trailAt(now){
+ const duration=climate.trail*1000,period=duration+climate.rest*minute;
+ const elapsed=now+Math.floor(chance(8351)*period),n=Math.floor(elapsed/period),age=elapsed-n*period;
+ if(age>=duration)return null;
+ const fade=Math.min(1,age/3200,(duration-age)/4200);
+ return {n,age:age/1000,alpha:fade*fade*(3-2*fade),turned:chance(n+341)<.5,phase:chance(n+127)*Math.PI*2}
+}
 // The dragon of the day and the galaxy whale of the night cross the sky once in
 // each stretch of time, never at the same moment of it and for all friends at once.
-export function passAt(now){const long=climate.beast*minute,n=Math.floor(now/long);return {n,at:Math.round((n+.12+.7*chance(n+7919))*long)}}
+export function passAt(now){const long=climate.beast*minute,n=Math.floor(now/long);return {n,at:Math.round((n+.3+.4*chance(n+7919))*long)}}
 // The flight that is in the air now, if any. half: how many seconds it takes to come
 // and again to go. When they come very often each one flies faster.
 export function flightAt(now,half){
- const long=climate.beast*minute,pace=Math.max(1,half*1000/(long*.145));
+ const long=climate.beast*minute,pace=Math.max(1,half*1000/(long*.28));
  for(const k of [0,-1,1]){const q=passAt(now+k*long);if(Math.abs(now-q.at)*pace<half*1000)return {...q,pace}}
  return null
 }

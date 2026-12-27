@@ -160,3 +160,26 @@ test('Simultaneous riders pick separate places, respect the floor and release th
  one.say({p:stand()});three.take();take(three,0);assert.deepEqual(three.take(),[]);
  three.take();two.say({p:stand(),it:['swing',0,100,3,1,2]});assert.deepEqual(three.take(),[])
 });
+
+test('A horn follows a driver across the bridge, without echo, replay, passengers or private rooms',t=>{
+ const s=street(t),an=s.join(a),bo=s.join(b),cy=s.join(c);
+ const p=[3,...Array(35).fill(0)],it=['jeep',0,100,0,0,0];
+ an.say({at:'',by:[b],p,it});bo.say({at:a,by:[],p,it:[...it.slice(0,5),1]});cy.say({at:'',by:[],p:stand()});
+ an.take();bo.take();cy.take();
+ an.say({engine:true});assert.deepEqual(bo.take(),[{engine:'jeep',at:a}]);
+ bo.say({horn:true});an.say({horn:true});an.say({horn:true});
+ assert.deepEqual(bo.take(),[{horn:'jeep',at:a}]);assert.deepEqual(an.take(),[]);assert.deepEqual(cy.take(),[]);
+ cy.say({at:'',by:[a],p:stand()});assert.ok(!cy.take().some(m=>m.horn));
+ bo.say({at:'',by:[],p,it:['police',0,100,2,3,0]});an.take();bo.take();cy.take();
+ bo.say({horn:true});assert.deepEqual(an.take(),[{horn:'police',at:b}]);assert.deepEqual(cy.take(),[]);
+ cy.say({at:null,by:[],p,it});an.take();cy.say({horn:true});assert.deepEqual(an.take(),[])
+});
+
+test('Only guests and neighbours see the changed home id, even when its owner has left',t=>{
+ const s=street(t),an=s.join(a),bo=s.join(b),cy=s.join(c);
+ an.say({at:'',by:[],p:stand()});bo.say({at:a,by:[],p:stand()});cy.say({at:'',by:[a],p:stand()});
+ an.take();bo.take();cy.take();s.nest.changed(a);
+ assert.deepEqual(an.take(),[]);assert.deepEqual(bo.take(),[{changed:a}]);assert.deepEqual(cy.take(),[{changed:a}]);
+ an.readyState=2;s.nest.close(an);cy.say({at:'',by:[],p:stand()});bo.take();cy.take();
+ s.nest.changed(a);assert.deepEqual(bo.take(),[{changed:a}]);assert.deepEqual(cy.take(),[])
+});

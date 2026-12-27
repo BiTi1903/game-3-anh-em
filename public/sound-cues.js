@@ -33,11 +33,12 @@ const cues={
  // other games
  bomb:'fuse',bloomWin:'win2',arenaWin:'win',mazeClear:'win2',arenaEnd:'lose',bloomEnd:'lose',
  // Tổ Ấm: the yard and the weather
- 'nest:horn':'o.horn','nest:bell':'o.bike','nest:start':'o.car','nest:bounce':['o.boing',{gap:.3}],'nest:thunder':['o.thunder',{vary:.09}],'nest:dragon':['o.dragon',{gap:2,vary:.05}],'nest:whale':['o.whale',{gap:2,vary:.04}],'nest:wind':'g.gale',
+ 'nest:horn':'o.horn','nest:bell':'o.bike','nest:start':'o.car','nest:bounce':['o.boing',{gap:.3}],'nest:thunder':['o.thunder',{vary:.09}],'nest:dragon':['o.dragon',{gap:2,vary:.05,gain:1.55}],'nest:whale':['o.whale',{gap:2,vary:.04,gain:1.55}],'nest:wind':'g.gale',
  'fx:cannon':n=>['cannon',{gain:.45+.55*(n||0),rate:1.2-.2*(n||0)}],'fx:power':['heal',{rate:1.12}],
  'hue:right':n=>['right',{rate:tone(n)}],'fx:tap':'tap'
 };
 const small={
+ 'o.horn':{gain:1.3,gap:.25},'o.siren':{gain:1.2,gap:.45},
  tap:{gap:.05,vary:.02},'g.throw':{gap:.085,vary:.03},'g.hit':{gap:.07,vary:.04},'g.cold':{gap:.07,vary:.03},'g.corn':{gap:.07,vary:.04},
  'g.grape':{gap:.09,vary:.04},'g.starhit':{gap:.09},'g.clink':{gap:.1,vary:.05},'g.bite':{gap:.2,vary:.06},'g.fire':{gap:.24,vary:.05},
  'g.down':{gap:.07,vary:.06},'g.burst':{gap:.09,vary:.05},'g.thorn':{gap:.16,vary:.05},'g.boom':{gap:.1,vary:.04},'g.erupt':{gap:.3},

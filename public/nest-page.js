@@ -1,5 +1,5 @@
 // The page over the home: its frame, the bar, the buttons for the view, the dock and the hint line.
-import {items,levels} from './nest-data.js';
+import {items,levels,isStair} from './nest-data.js';
 import {riseOf} from './nest-rise.js';
 import {judge,newJobs} from './nest-orders.js';
 import * as view from './nest-view.js';
@@ -25,7 +25,7 @@ export function nestPage(app){
    '<span class="nsSaved" aria-hidden="true" hidden></span><p class="nsHint" role="status" hidden></p><button class="nsVisitor" data-do="gift" hidden></button>'+outingHTML+
    '<section class="nsDrawer" hidden></section><nav class="nsDock" aria-label="Việc trong nhà"></nav><div class="nsShoot" hidden></div><div class="nsVeil" hidden><section class="nsSheet" role="dialog" aria-modal="true" aria-label="Tổ Ấm"></section></div>'+guideHTML;
   ui.scene=nestScene(find('.nsView'),{onCamera:app.follow,onPlay:app.played,onSky:app.skied,behind:true});
-  ui.outing=outings({box,scene:ui.scene,home:()=>ui.home,free:()=>ui.mode==='walk'&&!ui.shooting&&!ui.sheetName,tone,toast,parked:app.parked,started:()=>app.visitor(),cross:app.crossTo,sight:app.walkView,act:app.useAt,locked:app.locked});
+  ui.outing=outings({box,scene:ui.scene,home:()=>ui.home,free:()=>ui.mode==='walk'&&!ui.shooting&&!ui.sheetName,tone,toast,parked:app.parked,started:()=>app.visitor(),cross:app.crossTo,sight:app.walkView,act:app.useAt,locked:app.locked,motor:app.motor});
   ui.scene.shines(id=>free()?0:ui.ctx.kind==='guest'?ui.ctx.shine?.[id]||0:ui.state.shine[id]||0);
   ui.guide=guideOf({box,face:view.petFace(1),icon,who:profile??name,look:app.doing,open:app.goTo,spot:app.pointAt,finish:app.taught,refit:layout,tone});
   app.hands(find('.nsView'));
@@ -101,7 +101,10 @@ export function nestPage(app){
  }
  function hint(key){
   // The panel of the builder explains its own tools, so nothing is said twice.
-  const el=find('.nsHint'),text=ui.mode==='build'?'':key==='inside'?'Kéo '+items[ui.held.id].name.toLowerCase()+' vào trong phòng nhé. Đồ ngoài sân chưa được tính.':view.hintOf(key==='walk'&&app.whyLocked()?'look':key,ui.mouse);clearTimeout(ui.hush);
+  const stair=(key==='held'||key==='ghost')&&ui.held&&isStair(ui.held.id),f=ui.held?.f;
+  const el=find('.nsHint'),text=ui.mode==='build'?'':stair?
+   (ui.home.floors[f+1]?.tiles.size?'T'+(f+1)+' → T'+(f+2)+'. Chừa một ô trống ở mỗi đầu thang.':'Vào Xây nhà, chọn T'+(f+2)+' rồi kéo để vẽ phòng phía trên thang.'):
+   key==='inside'?'Kéo '+items[ui.held.id].name.toLowerCase()+' vào trong phòng nhé. Đồ ngoài sân chưa được tính.':view.hintOf(key==='walk'&&app.whyLocked()?'look':key,ui.mouse);clearTimeout(ui.hush);
   el.hidden=!text;el.textContent=text;el.dataset.stay=key==='inside'?'1':'';if(text)ui.hush=setTimeout(()=>{el.hidden=true},5200)
  }
  // Panels leave the middle of the home in the middle of what is left.

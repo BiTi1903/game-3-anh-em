@@ -11,6 +11,7 @@ export class ArenaLive {
   const protocols=(request.headers.get('Sec-WebSocket-Protocol')||'').split(',').map(p=>p.trim());
   const path=new URL(request.url).pathname,code=path.split('/').pop();
   // Only openNest asks for this path. A page can reach nothing but /api/live/CODE.
+  if(path==='/changed'){this.nest.changed(await request.text());return new Response(null,{status:204})}
   if(path==='/nest')return this.nest.open(request);
   if(path==='/locate'){
    const result=this.nest.locate(await request.json());

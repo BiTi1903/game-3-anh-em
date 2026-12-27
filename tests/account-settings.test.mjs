@@ -69,3 +69,27 @@ test('The server keeps settings, friends, the best garden of the day and half-do
  assert.deepEqual([tidy.settings,tidy.friends,tidy.guardDay],[{petVolume:5},[],undefined]);
  assert.deepEqual(tidy.nestDrafts,Array.from({length:6},(_,i)=>({i,plan:{}})))
 });
+
+test('A home notifies visitors only after a visible change commits, never twice for a retry',async t=>{
+ const {nestState}=await import('../public/nest-rules.js');
+ const db=new DatabaseSync(':memory:');t.after(()=>db.close());
+ for(const name of readdirSync('drizzle').filter(x=>x.endsWith('.sql')).sort())db.exec(readFileSync('drizzle/'+name,'utf8'));
+ const DB={prepare(q){const s=db.prepare(q);return {bind(...v){return {first:async()=>s.get(...v),run:async()=>s.run(...v),all:async()=>({results:s.all(...v)})}}}}};
+ const changes=[];
+ const post=async(payload,session='')=>{
+  const req=new Request('https://example.invalid/api/profile',{method:'POST',headers:{'Content-Type':'application/json','X-Game-Session':session},body:JSON.stringify(payload)});
+  return handleProfile(req,DB,'local',true,id=>changes.push(JSON.parse(db.prepare('SELECT data FROM player_saves WHERE id=?').get(id).data).nest.share))
+ };
+ const data={hero:0,look:[],gun:[],coins:0,xp:0};
+ const {session,rev}=await (await post({op:'new',account:'nha sao',password:'112233',data})).json();
+ const nest=nestState({start:0});nest.share='all';
+ const save={op:'save',rev,data:{...data,nest}};
+ const r=await post(save,session);assert.equal(r.status,200,await r.text());
+ assert.deepEqual(changes,['all']);
+ assert.equal((await post(save,session)).status,200);
+ nest.share='none';assert.equal((await post(save,session)).status,409);
+ assert.deepEqual(changes,['all']);
+ save.rev++;assert.equal((await post(save,session)).status,200);
+ save.rev++;save.data.settings={sound:false};assert.equal((await post(save,session)).status,200);
+ assert.deepEqual(changes,['all','none'])
+});

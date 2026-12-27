@@ -1,7 +1,7 @@
 // Visits: finding friends, calling on them, and the neighbours over the bridge.
 import {knownFriends,rememberFriend} from './known-friends.js';
 import {walkways} from './nest-walk.js';
-import {decode} from './nest-rules.js';
+import {decode,lotOf} from './nest-rules.js';
 import * as view from './nest-view.js';
 import {openSky} from './nest-weather.js';
 import {neighbourhood} from './nest-neighbours.js';
@@ -117,12 +117,71 @@ export function nestVisits(app){
  const lane=visit&&!offline?neighbourhood({profile:profile??name,visit,known:knownFriends}):null;
  let calls=0;
  let pointed=false;
+ // Coalesce repeated saves, and discard any reply overtaken by another save.
+ const pending=new Map();
+ function changedHome(id){
+  if(!lane||!id||!ui.alive)return;
+  const old=pending.get(id);if(old){old.again=true;return}
+  const job={again:false,retry:1000};pending.set(id,job);
+  const later=ms=>setTimeout(refresh,ms);
+  const visible=()=>ui.ctx.id===id||ui.scene.beside.includes(id);
+  async function refresh(){
+   if(!ui.alive||!visible()){pending.delete(id);return}
+   const {scene}=ui;
+   // A bridge still owns the destination until the last step.
+   const busy=()=>ui.arriving||scene.crossing||scene.hero?.over&&scene.hero.then===scene.hero.over;
+   if(busy()){later(350);return}
+   job.again=false;
+   let reply;
+   try{reply=await visit({garden:'home',target:id})}
+   catch(e){
+    if((!e.status||e.status===429||e.status>=500)&&ui.alive&&visible()){
+     job.retry=Math.min(job.retry*2,30000);later(job.retry);return
+    }
+    pending.delete(id);return
+   }
+   if(!ui.alive||!visible()){pending.delete(id);return}
+   if(job.again||busy()){later(200);return}
+   pending.delete(id);
+   const {nest,name:who}=reply;
+   if(!lane.keep(id,who,nest)&&ui.ctx.id!==id)return;
+   if(ui.ctx.id===id)refreshGuest(nest,who);
+   nextDoor()
+  }
+  later(100)
+ }
+ function refreshGuest(nest,who){
+  const {scene}=ui,{level,score,shine,finds,bridge,locked,plan}=nest;
+  app.lockTo(locked||'');
+  const layout=level!==ui.level||JSON.stringify(plan)!==ui.last;
+  const stars=JSON.stringify(shine)!==JSON.stringify(ui.ctx.shine);
+  Object.assign(ui.ctx,{score,shine,finds,bridge,name:who});
+  if(layout){
+   const next=decode(plan,{level}),h=scene.hero;
+   // A plan may remove the floor, seat or vehicle that the visitor was using.
+   const riding=scene.playing,used=riding?.it||h?.rest?.it;
+   const same=used&&next.items.find(it=>it.id===used.id&&it.f===used.f&&it.x===used.x&&it.z===used.z&&it.r===used.r&&it.s===used.s&&it.c===used.c);
+   const keep=riding?.foreign||same;
+   if(!keep){ui.outing.cut();if(h?.rest)scene.stand()}
+   if(same&&!riding?.foreign){
+    Object.assign(used,same);next.items[next.items.indexOf(same)]=used
+   }
+   ui.home=next;ui.level=level;ui.last=picture();scene.load(next,level,keep?riding:null);
+   if(h&&!keep){
+    const ways=scene.ways(),{f,x,z}=h;
+    const spot=ways.free(f,x,z)?{f,x,z}:ways.reach(f,x,z)||ways.reach(0,0,lotOf(level).d/2);
+    if(spot){app.put(spot);ui.onFloor=spot.f;scene.set({f:spot.f})}
+   }
+   app.side()
+  }else if(stars)scene.refresh('items');
+  app.seasons();bar();visitor()
+ }
  async function nextDoor(){
   const at=ui.ctx.id||'',turn=++calls;if(!lane||free())return;
   try{
    const list=await lane.beside(at);if(!ui.alive||turn!==calls||ui.mode!=='walk'||free()||(ui.ctx.id||'')!==at)return;
    const near=mine()?ui.state.bridge:ui.ctx.bridge;
-   const built=ui.scene.neighbours(list.map(({side,id,name:who,nest})=>id?{side,id,near,farStyle:nest.bridge,key:id+nest.score,label:'Nhà '+esc(who),name:'Nhà '+who,who,nest,home:decode(nest.plan,{level:nest.level}),level:nest.level,finds:nest.finds}:
+   const built=ui.scene.neighbours(list.map(({side,id,name:who,nest})=>id?{side,id,near,farStyle:nest.bridge,key:id+JSON.stringify(nest),label:'Nhà '+esc(who),name:'Nhà '+who,who,nest,home:decode(nest.plan,{level:nest.level}),level:nest.level,finds:nest.finds}:
     {side,id,near,farStyle:ui.state.bridge,key:'me',label:'Nhà mình',name:'Nhà mình',home:decode(ui.state.plan,{level:ui.state.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts}),level:ui.state.level,finds:ui.state.finds}),lane.me);
    if(!pointed&&list.some(q=>q.id)&&mine()&&!ui.guide.on){
     pointed=true;
@@ -144,5 +203,5 @@ export function nestVisits(app){
   ui.last=picture();ui.scene.walkOn(n,ui.home,ui.level);ui.scene.setAir(openSky(),{calm:false});count();
   dock();bar();drawer();visitor();skyline();tone('bloom');toast(app.whyLocked()||(n.id?'Bạn đang ở nhà '+n.who+'. Qua cầu để về.':'Về tới nhà rồi!'));nextDoor()
  }
- return {findFriends,searchFriends,callOn,teleport,nextDoor,crossTo};
+ return {changedHome,findFriends,searchFriends,callOn,teleport,nextDoor,crossTo};
 }

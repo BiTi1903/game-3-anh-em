@@ -7,6 +7,7 @@ import {tops,placesOf,inside,outside,beyond,under,keepOn,holds,laden,hangs,isDra
 import {packs,nestState,decode,encode,emptyHome,addItem,setWall,kindAt,usedIn,countsOf,leftOf,gainSkin,validNest,bySquare,unitOf,wearing,trimToStock,tally} from '../public/nest-rules.js';
 import {layRoom,openTop,topOver,hang,hangUp,takeDown,covered,inWay,trouble,isTable} from '../public/nest-hands.js';
 import {doorTrouble} from '../public/nest-draft.js';
+import {manors} from '../public/nest-manors.js';
 import {player} from '../public/player.js';
 
 const near=(a,b,why)=>assert.ok(Math.abs(a-b)<1e-6,why+': '+a+' '+b);
@@ -185,5 +186,10 @@ test('The server charges for every square of tile and paper',()=>{
  for(const cheat of [n=>{n.counts[tile]=6},n=>{delete n.counts[tile]},n=>{n.counts[tile]=2.5},n=>{n.counts[tile]=1e6},n=>{n.counts.f0=3},n=>{n.counts['f'+floors.findIndex(q=>q.only)]=3}])assert.equal(price(some,cheat),false);
  // The page from before buys the whole pattern, which then has no count.
  assert.equal(price(a,n=>{n.skins.push(tile)}),floors[f].price);
- const all=copy(a);all.nest.skins.push(tile);assert.equal(price(all,n=>{n.counts[tile]=5}),false)
+ const all=copy(a);all.nest.skins.push(tile);assert.equal(price(all,n=>{n.counts[tile]=5}),false);
+ // A grand home brings its papers and floors for good, also those that had a count.
+ const home=Object.values(manors).find(m=>m.skins.some(bySquare)),shared=home?.skins.find(bySquare);assert.ok(home);assert.ok(!Object.keys(home.counts).some(bySquare));
+ const rich=profile(nestState({start:0,level:levels.length}));gainSkin(rich.nest,shared,3);const buy=n=>{n.manors.push(home.id);for(const [k,v] of Object.entries(home.own))n.own[k]=(n.own[k]||0)+v;for(const k of home.skins)if(!n.skins.includes(k))n.skins.push(k);for(const [k,v] of Object.entries(home.counts))n.counts[k]=(n.counts[k]||0)+v};
+ assert.equal(price(rich,buy),home.price||0);assert.equal(price(rich,n=>{buy(n);delete n.counts[shared]}),home.price||0);
+ const after=copy(rich);buy(after.nest);const then=nestState(after.nest);assert.equal(then.counts[shared],undefined);assert.equal(leftOf(then,room(),shared),Infinity);assert.equal(validNest(profile(then),after),0);assert.equal(validNest(after,profile(then)),0)
 });

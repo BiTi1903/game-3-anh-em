@@ -8,19 +8,24 @@ const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
 // calls: the seconds at which it is heard, first as a sign that it is coming.
 export const flights={
  dragon:{clear:4.6,high:3.6,v:4,c:.021,size:.64,calls:[-8.5,-.4]},
- whale:{clear:5.8,high:4.4,v:3,c:.0088,size:1.02,calls:[-9,3]}
+ whale:{clear:7.8,high:6.6,v:1.6,c:.0006,size:1.35,calls:[-15,7]},
+ // The bed of the river and the way of the cranes, further out than both. See
+ // nest-river.js and nest-marvels.js.
+ river:{bow:75,clear:18,high:4.5,v:1,c:0,size:1,calls:[]},
+ cranes:{bow:75,clear:27,high:11,v:1,c:0,size:1,calls:[]}
 };
 const far=118,dense=1.5,around=12,sway=18;
 // Seconds from the far end to the home, and the way of the head at a moment.
 export const headAt=(kind,s)=>{const {v,c}=flights[kind];return s*(v+c*s*s)};
-export const halfTime=Object.fromEntries(Object.keys(flights).map(kind=>{let s=0;while(headAt(kind,s)<far)s+=.05;return [kind,s]}));
+export const halfTime=Object.fromEntries(['dragon','whale'].map(kind=>{let s=0;while(headAt(kind,s)<far)s+=.05;return [kind,s]}));
 // How deep the land is at x. The front edges of all homes stand in one line, so the
 // depth says where the back ends. homes: [{x,w,d}]. A deep home is passed in a wide
 // bow that starts before its neighbour ends.
-export function depthAt(homes,x){
+// far: over how many units that bow goes, long for what runs far behind the homes.
+export function depthAt(homes,x,far=sway){
  const xs=homes.map(h=>h.x),left=Math.min(...xs),right=Math.max(...xs);let sum=0,all=0;
  for(const h of homes){
-  const out=x<h.x&&h.x===left||x>h.x&&h.x===right?0:Math.abs(x-h.x)-h.w/2-around/2,d=h.d*(1-soft(clamp(out/sway))),k=Math.exp(d*.7);
+  const out=x<h.x&&h.x===left||x>h.x&&h.x===right?0:Math.abs(x-h.x)-h.w/2-around/2,d=h.d*(1-soft(clamp(out/far))),k=Math.exp(d*.7);
   sum+=d*k;all+=k
  }
  return sum/all
@@ -29,8 +34,8 @@ export function depthAt(homes,x){
 // at: where the home stands that the flight is timed by. turned: from right to left.
 // place(s,out): the point s units behind that home along the way, and the way sideways.
 export function flyway(homes,{front,at=0,turned=false,kind}){
- const {clear,high}=flights[kind],sign=turned?-1:1,n=Math.ceil((far+42)*2/dense),half=n/2,x=new Float64Array(n+1),z=new Float64Array(n+1),s=new Float64Array(n+1);
- for(let i=0;i<=n;i++){x[i]=at+sign*(i-half)*dense;z[i]=front-depthAt(homes,x[i])-clear;if(i)s[i]=s[i-1]+Math.hypot(x[i]-x[i-1],z[i]-z[i-1])}
+ const {clear,high,bow}=flights[kind],sign=turned?-1:1,n=Math.ceil((far+42)*2/dense),half=n/2,x=new Float64Array(n+1),z=new Float64Array(n+1),s=new Float64Array(n+1);
+ for(let i=0;i<=n;i++){x[i]=at+sign*(i-half)*dense;z[i]=front-depthAt(homes,x[i],bow)-clear;if(i)s[i]=s[i-1]+Math.hypot(x[i]-x[i-1],z[i]-z[i-1])}
  const zero=s[half];
  const find=v=>{let a=0,b=n;while(b-a>1){const m=a+b>>1;if(s[m]<=v)a=m;else b=m}return a};
  return {

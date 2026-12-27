@@ -6,11 +6,32 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 
 - Lát bao nhiêu ô, dán bao nhiêu mảng tường thì trả bấy nhiêu. Nút mua ghi rõ số ô và số vàng, thẻ mẫu ghi giá một ô hoặc số ô còn lại. Bóc ra thì số ô quay về, dùng chỗ khác không mất tiền.
 - Giá một ô bằng giá mẫu cũ chia 20, admin sửa số 20 ở nhóm Gạch và giấy dán tường tính theo ô.
-- Mẫu đã mua trước đây, mẫu khách tặng và mẫu miễn phí dùng không giới hạn. Mái và đất vẫn mua một lần cho cả nhà.
+- Mẫu đã mua trước đây, mẫu khách tặng, mẫu đi kèm nhà trọn bộ và mẫu miễn phí dùng không giới hạn. Mái và đất vẫn mua một lần cho cả nhà.
 - Xây thêm phòng mà hết ô thì phần mới dùng mẫu thường, có báo.
 - Mẫu mua theo ô phải dùng ít nhất 4 ô mới được tính điểm ấm cúng.
 - Đã chạy bài test Tổ Ấm và thử trên máy ảo màn dọc, ngang. Chưa thử trên điện thoại thật.
 
+## 27/12/2026 · Tổ Ấm thêm bốn mẫu cầu thang và cách xây lên T3 (đẩy thẳng main, không PR)
+
+- Kệ Cầu thang gồm mẫu gỗ cũ, Trúc Xanh, Hoa Đào, Hoàng Gia và Ngân Hà. Giữ mã đồ cũ, thêm giá và điểm ở cuối bảng quản trị.
+- Ưu tiên chỗ có lối ở cả hai đầu, tránh đặt chồng lên lỗ thang tầng dưới. Kiểm tra đồ chắn lối sau khi xếp đủ đồ. Hướng dẫn đúng cấp nhà và tầng đặt thang.
+- Đã thử vẽ T2, T3 và mua thang trên Chromium ngang, dọc. Kiểm tra đường đi hai chiều sau khi lưu và mở lại ở bốn hướng xoay. Chưa thử trên điện thoại thật.
+
+## 27/12/2026 · Tổ Ấm: ngắm trời và thấy nhà bạn đổi theo bản lưu (đẩy thẳng main, không PR)
+
+- Dải cầu vồng ban ngày và dòng sao ban đêm hiện 60 giây, nghỉ 5 phút. Đổi đường chạy mỗi đợt, giảm trung bình 20% đàn thú, có bản nhẹ cho máy không có WebGL.
+- Bỏ đảo trang trí xa, vẽ cá đuối, thêm ánh sáng trên sứa và cá voi, đổi mây và tinh vân. Trong Chụp ảnh có nút Ngắm trời và trở về góc cũ.
+- Tăng tiếng nền riêng trong Tổ Ấm, tiếng rồng, cá voi và còi. Người ở cùng nhà hoặc nhà bên nghe còi và khởi động xe theo loại xe, không vọng lại cho tài xế.
+- Bản vẽ cập nhật sau khi máy chủ lưu, kể cả khi điểm không đổi. Nối lại thì lấy bản mới. Đã thử hai phiên Chromium với máy chủ mô phỏng, chưa thử trên điện thoại thật và mạng di động.
+
+## 27/12/2026 · Tổ Ấm: năm mẫu nhà trọn bộ (PR 107)
+
+- Xây nhà có nút **Mẫu nhà trọn bộ** ở công cụ Phòng và Mái, mục Thêm cũng có. Mua một lần là có cả nhà, mẫu tường, cửa, mái riêng và đồ bày sẵn.
+- Năm mẫu: Biệt thự trong suốt 45.000 vàng (cấp nhà 5), Lâu đài cổ tích 68.000 vàng (cấp 7), Lâu đài pha lê 1.800 kim cương (cấp 8), Cung điện hoàng gia 120.000 vàng (cấp 9), Cung điện ngân hà 2.800 kim cương (cấp 10).
+- **Xem thử** dựng nhà ngay trên đảo để xem ban ngày, ban đêm và từng tầng, chưa mất tiền. Nhà chưa đủ cấp vẫn xem thử được.
+- Khi dựng, đồ cũ về Kho, nhà cũ vào ô Bản thiết kế còn trống, hoàn tác được. Dựng xong vẫn sửa mọi thứ như nhà thường.
+- Giá và cấp mở sửa trong admin ở nhóm mẫu nhà trọn bộ. Máy chủ tự tính tiền, không tin số từ máy người chơi.
+- Đã chạy bài test Tổ Ấm và thử mua, dựng, hoàn tác trên máy ảo, dọc và ngang. Chưa thử trên điện thoại thật.
 ## 27/12/2026 · Tổ Ấm: đặt đồ lên ghế, treo tivi, cửa không đè cửa sổ, mua một dùng một (PR 105)
 
 - Hơn 80 món bàn, ghế, sofa, giường, tủ cho đặt đồ lên, đồ nằm đúng mặt. Ghế đang để đồ thì không ngồi được.
@@ -19,7 +40,22 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Cửa và cửa sổ có giá tính từng cái như đồ đạc, gỡ ra thì gắn lại chỗ khác không mất tiền. Cửa đã gắn từ trước giữ nguyên.
 - Chín món cơ bản miễn phí, đặt bao nhiêu cũng được: ghế đôn tròn, giường đơn, bàn ăn nhỏ, ghế ăn, đèn bàn, thảm chùi chân, bụi cây tròn, hàng rào gỗ trắng, lối đá. Admin đổi ở nhóm Đồ trang trí, cột **Miễn phí**.
 - Đã chạy bài test Tổ Ấm và thử trong trình duyệt màn dọc, ngang, máy tính. Chưa thử trên điện thoại thật.
+## 27/12/2026 · Tổ Ấm: dải ngân hà có đàn thú chạy, cá voi mới và nhiều cảnh vật ngoài trời
 
+- Ban đêm có dải ngân hà chảy sau dãy nhà, đàn hươu, kỳ lân, cáo và sư tử ngân hà chạy dọc trên đó. Thêm cổng sao, sứa phát sáng, tinh thể trôi và đảo bay có thác nước.
+- Cá voi ngân hà lớn hơn, có xoáy ngân hà trên thân, vây tinh thể, dải sáng sau vây và vòng bụi sao. Đi cả đàn bốn con và ở lại khoảng 87 giây, trước đây khoảng 42 giây.
+- Ban ngày dải ngân hà thành suối mây cầu vồng với đàn thú màu ngọc trai. Thêm khinh khí cầu và đàn hạc bay.
+- Tất cả ở xa ngoài đảo, chạy theo giờ máy chủ nên mọi người thấy giống nhau. Trời xấu thì mờ đi.
+- Mức hình Thấp chỉ có đảo bay và khinh khí cầu, chưa có dải ngân hà và đàn thú.
+- Đã thử trên máy ảo ở bốn mùa, ngày và đêm, dọc và ngang. Chưa đo độ mượt trên điện thoại thật.
+
+## 27/12/2026 · Tổ Ấm: mặt và đồ nhân vật đổi theo ánh sáng (PR 106)
+
+- Mặt, tóc, quần áo và Pet sáng theo đúng chỗ đang đứng: rực ngoài nắng, ấm lúc hoàng hôn, xanh dịu ban đêm, vàng cạnh đèn và nghiêng sáng về phía đèn. Trước đây gần như một màu ở mọi nơi.
+- Đứng dưới bóng cây, bóng tường thì tối đi. Đêm vẫn giữ mức sáng tối thiểu để thấy mặt.
+- Bạn bè trong Tổ Ấm sáng theo chỗ của họ, không theo chỗ của mình. Phần phát sáng của trang phục vẫn sáng ban đêm.
+- Sửa lỗi bóng nhân vật bị bỏ lại chỗ cũ khi đi.
+- Đã xem ảnh chụp ở nhiều chỗ, năm kiểu trời, bốn bộ Hào Quang, mức hình cao và thấp trên máy ảo. Máy không có GPU dùng bộ vẽ CPU nên chưa có phần này. Chưa thử độ mượt trên điện thoại thật.
 ## 27/12/2026 · Tổ Ấm: góc thứ nhất trong nhà nhìn như nhà thật
 
 - Góc thứ nhất có đủ tường, trần nhà và mái, từ sân nhìn vào cũng thấy cả căn nhà. Trước đây tường bị cắt và nhìn thấy trời qua đầu tường.

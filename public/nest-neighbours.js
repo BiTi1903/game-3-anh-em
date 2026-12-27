@@ -24,7 +24,7 @@ export function neighbourhood({profile,visit,known}){
  if(owner!==profile){owner=profile;row=null;self='';homes.clear()}
  async function home(id){
   const old=homes.get(id);if(old&&Date.now()-old.at<fresh)return old;
-  try{const {nest,name}=await visit({garden:'home',target:id}),got={id,name,nest,at:Date.now()};homes.set(id,got);return got}
+  try{const {nest,name}=await visit({garden:'home',target:id}),got={id,name,nest,at:Date.now()};if(homes.get(id)!==old)return homes.get(id);homes.set(id,got);return got}
   catch{return null}
  }
  return {
@@ -40,6 +40,9 @@ export function neighbourhood({profile,visit,known}){
   },
   // The id that the others know the player by.
   get me(){return self},
-  keep(id,name,nest){homes.set(id,{id,name,nest,at:Date.now()})}
+  keep(id,name,nest){
+   const old=homes.get(id);homes.set(id,{id,name,nest,at:Date.now()});
+   return old?.name!==name||JSON.stringify(old.nest)!==JSON.stringify(nest)
+  }
  }
 }
