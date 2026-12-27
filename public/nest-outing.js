@@ -9,7 +9,7 @@ import {startOf,hornOf} from './nest-acts.js';
 // there as well, in both views that follow the player.
 export const outingHTML='<div class="nsOffer"><button class="nsNear" data-out="use" hidden></button><button data-out="light" hidden></button></div><div class="nsRide" hidden></div>';
 const arrows={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
-export function outings({box,scene,home,free,tone,toast,parked,started,cross,sight,act}){
+export function outings({box,scene,home,free,tone,toast,parked,started,cross,sight,act,locked}){
  const near=box.querySelector('.nsNear'),lamp=box.querySelector('[data-out=light]'),panel=box.querySelector('.nsRide'),pressed=new Set();
  let offer=null,lastOffer='',looked=0,pull=null,view=null,leaving=false,afoot=false,resting=false,seen='',finger=null;
  const riding=()=>scene.playing?.kind==='ride',on=()=>!!scene.playing;
@@ -18,7 +18,7 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,sig
  function gap(it,h){const p=footprint(it),c=Math.cos(p.a),s=Math.sin(p.a),x=h.x-it.x,z=h.z-it.z;return Math.hypot(Math.max(0,Math.abs(x*c-z*s)-p.w),Math.max(0,Math.abs(x*s+z*c)-p.d))}
  function look(){
   const h=scene.hero;let best=null;
-  if(h&&!h.rest&&!on()&&free())best=nearestOf(home().items,h,(it,kind)=>{const lift=kind==='ride'&&scene.crowd.lift(it);return lift?Math.hypot(h.x-lift.position.x,h.z-lift.position.z)-.6:gap(it,h)});
+  if(h&&!h.rest&&!on()&&free())best=nearestOf(home().items,h,(it,kind)=>{if(locked(it))return Infinity;const lift=kind==='ride'&&scene.crowd.lift(it);return lift?Math.hypot(h.x-lift.position.x,h.z-lift.position.z)-.6:gap(it,h)});
   // Beside a bridge the quiet things wait. A vehicle or something to play with does not.
   if(h&&(!on()||riding())&&free()&&(!best||isQuiet(best.id)))best=scene.bridgeNear()||best;
   const deal=best&&!best.side?offerOf(best,h.f,scene.crowd.occupied(best)):null,light=deal&&items[best.id].lamp&&useOf(best.id)!=='lamp',said=deal?deal.say+deal.name+best.off:'';

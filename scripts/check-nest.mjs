@@ -634,6 +634,21 @@ for(const [width,height] of [[390,844],[844,390],[320,568]])test('The list of fr
  await press(p,'.nsBack [data-do=visit]');await rows.first().waitFor();assert.match(await rows.filter({hasText:'Bé Sóc'}).innerText(),/Đang ở đây/);await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'friends-away-'+width);
  await press(p,'.nsSheet [data-do=leaveJob]');await p.locator('.nsDock button').first().waitFor();assert.deepEqual((await saved(p)).nest.plan,stateOf(0).plan)
 });
+for(const [width,height] of [[390,844],[844,390],[320,568]])test('The owner chooses who uses the things, and a guest who may not only looks at '+width,async t=>{
+ const home=decode(packs[0].plan,{level:6});
+ const nest=locked=>({level:6,plan:encode(home),score:900,locked}),friends={a:{name:'Bé Sóc',nest:nest('friends')},b:{name:'Anh Hai',nest:nest('')}};
+ const p=await open(t,{width,height},{nest:stateOf(0),friends:['a'.repeat(10)]},page=>besideFriends(page,friends)),toast=p.locator('#toast'),share=async()=>(await saved(p)).nest.share;
+ await press(p,'[data-do=extras]');await press(p,'[data-do=shares]');await still(p);
+ assert.equal(await p.locator('.nsShares [aria-pressed=true]').getAttribute('data-share'),'friends');assert.match(await p.locator('.nsShares').innerText(),/Hiện có 1 người/);
+ assert.deepEqual(await faults(p),[]);await snap(p,'share-'+width);
+ await press(p,'[data-share=none]');assert.equal(await share(),'none');assert.match(await toast.innerText(),/Chỉ mình bạn/);
+ const call=async(id,name)=>{await press(p,'.nsBack [data-do=visit]');await press(p,'[data-friend='+id+']');await p.locator('.nsHome',{hasText:name}).waitFor({timeout:30000});await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});await still(p)};
+ const chair=async()=>p.touchscreen.tap(...await at(p,.05,.5,-.9));
+ await call('a','Nhà Bé Sóc');assert.match(await toast.innerText(),/chỉ cho bạn bè dùng đồ/);assert.match(await p.locator('.nsHome').innerText(),/Chỉ xem/);assert.deepEqual(await faults(p),[]);await snap(p,'locked-'+width);
+ await chair();await p.waitForTimeout(2500);assert.equal(await p.locator('.nest.resting').count(),0);
+ await call('b','Nhà Anh Hai');assert.doesNotMatch(await p.locator('.nsHome').innerText(),/Chỉ xem/);
+ await chair();await p.waitForSelector('.nest.resting',{timeout:15000});assert.deepEqual(await faults(p),[]);assert.equal(await share(),'none')
+});
 for(const [width,height] of [[390,844],[844,390]])test('Things of the season are found in the yard and grow a corner on a screen of '+width+' by '+height,async t=>{
  const day=gameDate(),nest=stateOf(1),p=await open(t,{width,height},{nest:{...nest,day,finds:{day:'',got:0,xuan:4,ha:4,thu:4,dong:4}}});
  const chip=p.locator('.nsVisitor'),before=await saved(p);await chip.waitFor();assert.match(await chip.innerText(),/Hôm nay 0\/5/);assert.deepEqual(await faults(p),[]);await snap(p,'finds-'+width);

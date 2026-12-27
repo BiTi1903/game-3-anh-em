@@ -9,6 +9,14 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Nâng xong có pháo hoa, giấy màu, rồi cửa sổ **Cấp này đã mở**: tầng mới, đất, xe, đồ, Kho báu, Khách quý, mẫu tường, sàn, mái. Mỗi dòng nói cách dùng và có nút đưa tới đúng chỗ. Món mới trong danh sách có chữ **Mới**. Xem lại trong bảng nâng cấp nhà.
 - **Tất cả loại đồ** có thêm bộ lọc **Mới mở**.
 - Đã chạy các bài test Tổ Ấm và xem trên máy ảo rộng 320, 390, 667, 1280. Chưa thử trên điện thoại thật.
+## 27/12/2026 · Tổ Ấm: chủ nhà chọn ai được dùng đồ
+
+- Trong Tổ Ấm, nút ba chấm có mục **Ai được dùng đồ**: Bạn bè (mặc định), Tất cả mọi người, Chỉ mình tôi. Áp dụng cho ngồi, nằm, chơi, lái xe, bật đèn, phát nhạc. Đi lại và cầu thang luôn dùng được.
+- Bạn bè là người mà chủ nhà đã sang thăm nhà hoặc vườn, tối đa 24 người gần nhất.
+- Khách không được dùng thì thấy chữ **Chỉ xem** cạnh tên nhà và lý do khi chạm vào đồ. Chủ nhà đổi lúc khách đang ở đó thì khách biết ngay, đang ngồi hay đang chơi thì dừng.
+- Chủ nhà không ở Tổ Ấm thì khách qua cầu có thể thấy lựa chọn cũ tới 10 phút. Ghé chơi từ danh sách bạn luôn lấy lựa chọn mới.
+- Chưa thử trên hai điện thoại thật.
+
 ## 27/12/2026 · Tổ Ấm: rồng và cá voi chỉ bay ngoài trời, mọi người thấy chung một con
 
 - Rồng và cá voi ngân hà bay vòng phía sau các nhà, cách mép đảo vài mét, không bao giờ bay vào đất hay vào trong nhà. Trước đây mỗi máy tự vạch đường bay theo camera của mình.
