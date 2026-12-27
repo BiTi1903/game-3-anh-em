@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Tổ Ấm: Tele về nhà, hiệu ứng Tele hết chéo (PR 115)
+
+- Đang ở nhà người khác, bấm nút quay lại hoặc Về nhà mình thì hiệu ứng Tele chạy ở chỗ đang đứng rồi chạy lần nữa trước cửa nhà mình. Dùng mẫu đang trang bị. Bấm quay lại nhiều lần không thoát ra sảnh.
+- Vòng sáng Tele nằm đúng mặt đất theo góc camera. Trước đây nó luôn dẹt như nhìn ngang nên trông nghiêng khỏi sân khi camera ở trên cao.
+- Ngôi sao trong vòng không xoay lệch nữa. Hoa sen, nhật thực, thiên hà, mây và đốm sáng cân hai bên, nét vẽ đều.
+- Đã chạy bài test Tổ Ấm liên quan, xem ba góc camera ở khung máy tính, điện thoại dọc và ngang trên máy ảo. Chưa thử trên điện thoại thật.
+
 ## 27/12/2026 · Tổ Ấm: đồ nhà ai chỉ dùng ở nhà đó (PR 114)
 
 - Khách vẫn lái, cưỡi, bay thử được xe trong nhà bạn, nhưng không đem qua cầu về nhà mình hay sang nhà khác. Tới cầu, nút ghi Xe ở lại đây. Bấm thì xe về chỗ cũ, khách đi bộ qua. Đang bay thì hạ xuống trước.
