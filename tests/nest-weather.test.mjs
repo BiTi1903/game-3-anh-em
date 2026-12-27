@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {climate,openSky,seasonAt,weatherAt,hourAt,airNow,trailAt,passAt,flightAt,airWords,skyNames,seasonNames,hourNames,partOf,nextSky} from '../public/nest-weather.js';
+import {climate,openSky,seasonAt,weatherAt,hourAt,airNow,courseOf,trailAt,passAt,flightAt,airWords,skyNames,seasonNames,hourNames,partOf,nextSky} from '../public/nest-weather.js';
 import * as T from '../public/three.module.min.js';
 import {orbs} from '../public/nest-orbs.js';
 import {airMix} from '../public/nest-sky.js';
@@ -99,9 +99,9 @@ test('The dragon and the whale come every few minutes, at the same moment for al
 });
 
 // Two players with cameras of their own look at one flight. `homes` is what each sees.
-function flight(kind,homes,{at=0,turned=false,low=true,view=[17,28,24],aspect=.46}={}){
+function flight(kind,homes,{at=0,turned=false,low=true,view=[17,28,24],aspect=.46,course=null}={}){
  const group=new T.Group(),camera=new T.PerspectiveCamera(40,aspect,.3,190),heard=[],time={now:0};camera.position.set(...view);camera.lookAt(0,1,0);
- const sky=beasts({group,low,cpu:true,camera,homes:()=>homes,say:what=>heard.push(what),clock:()=>time.now});sky.start(kind,{at,turned,time:0});
+ const sky=beasts({group,low,cpu:true,camera,homes:()=>homes,say:what=>heard.push(what),clock:()=>time.now});sky.start(kind,{at,turned,time:0,course});
  return {sky,group,heard,camera,draw(s){time.now=s*1000;sky.tick();if(sky.now)sky.update(1/30,s);return group.children.filter(m=>m.visible).map(m=>m.geometry.attributes.position)}}
 }
 
@@ -113,6 +113,21 @@ test('They fly outside: no part of them ever comes over the land of a home',()=>
    const x=p.getX(i),z=p.getZ(i);assert.ok(Number.isFinite(x+z));for(const h of homes)if(Math.abs(x-h.x)<h.w/2+.5&&z<front+.5&&z>front-h.d-.5)assert.fail([kind,own.w,left.w,right.w,s.toFixed(1),x-h.x,z].join())
   }
   f.sky.end();assert.equal(f.group.children.length,0)
+ }
+});
+
+test('Each pass takes another way: behind the homes, in front or past an end, never over them',()=>{
+ const count={},homes=[{x:0,w:24,d:20},{x:40,w:34,d:28},{x:-34,w:22,d:18}];
+ for(let n=9000;n<9120;n++){const c=courseOf(n);assert.deepEqual(courseOf(n),c);count[c.side]=(count[c.side]||0)+1}
+ assert.deepEqual(count,{back:40,front:40,left:20,right:20});
+ for(const kind of ['dragon','whale'])for(let n=0;n<12;n++){
+  const course=courseOf(n,311),f=flight(kind,homes,{course,turned:n%2>0}),to=new T.Vector3(),from=new T.Vector3();let near=0;
+  for(let s=-halfTime[kind];s<halfTime[kind];s+=.8){
+   for(const p of f.draw(s))for(let i=0;i<p.count;i+=7){const x=p.getX(i),z=p.getZ(i);for(const h of homes)if(Math.abs(x-h.x)<h.w/2+.5&&z<10.5&&z>10-h.d-.5)assert.fail([kind,n,course.side,s,x,z].join())}
+   // The camera that is sent there stands outside too, close enough to see it well.
+   const left=f.sky.view(to,from,true);if(left!==null){near++;const far=from.distanceTo(to);assert.ok(far>12&&far<48,kind+far);for(const h of homes)assert.ok(Math.abs(from.x-h.x)>h.w/2||from.z>10||from.z<10-h.d)}
+  }
+  assert.ok(near>5);f.sky.end()
  }
 });
 
@@ -148,7 +163,7 @@ test('At any moment one flight at most is in the air, for the whole time it take
  for(let now=start;now<start+2*hour;now+=climate.beast*minute){const {n,at}=passAt(now);for(const s of [-half+.1,0,half-.1]){const q=flightAt(at+s*1000,half);assert.equal(q.n,n);assert.equal(q.at,at)}assert.equal(flightAt(at+half*1000+100,half)?.n===n,false)}
 });
 
-// Everything that stands or runs behind the homes, as boxes in the world.
+// Everything that stands or runs around the homes, as boxes in the world.
 function behind(homes,{at=0,cpu=false,low=true}={}){
  const group=new T.Group(),camera=new T.PerspectiveCamera(58,2,.3,190),time={now:start},o={group,low,cpu,camera,homes:()=>homes,anchor:()=>at,clock:()=>time.now},list=[marvels(o),river(o)];
  for(const q of list)q.ready();
@@ -164,18 +179,20 @@ function behind(homes,{at=0,cpu=false,low=true}={}){
   return boxes
  },end(){for(const q of list)q.end()}}
 }
-test('The river, its herd and all the marvels stay far behind every home, by day and by night',()=>{
+test('The river, its herd and all the marvels stay well outside of every home, by day and by night',()=>{
  const sizes=[levels[0],levels.at(-1)];
  for(const own of sizes)for(const next of sizes)for(const cpu of [true,false]){
   const homes=[{x:0,w:own.w,d:own.d},{x:(own.w+next.w)/2+11,w:next.w,d:next.d}],view=behind(homes,{cpu}),front=own.d/2;
-  for(let s=0;s<200;s+=23)for(const sky of [{dark:1,light:0},{dark:0,light:1},{dark:.4,light:.4}]){
+  for(let s=0;s<9000;s+=s<200?23:997)for(const sky of [{dark:1,light:0},{dark:0,light:1},{dark:.4,light:.4}]){
    const boxes=view.draw(s,sky);assert.ok(boxes.length>=3);
-   for(const b of boxes){assert.ok(Number.isFinite(b.min.x+b.max.z));for(const h of homes)assert.ok(b.min.x>h.x+h.w/2||b.max.x<h.x-h.w/2||b.max.z<front-h.d-4,[cpu,own.w,next.w,s,b.min.x,b.max.x,b.max.z].join())}
+   for(const b of boxes){assert.ok(Number.isFinite(b.min.x+b.max.z));for(const h of homes)assert.ok(b.min.x>h.x+h.w/2||b.max.x<h.x-h.w/2||b.max.z<front-h.d-4||b.min.z>front+4,[cpu,own.w,next.w,s,b.min.x,b.max.x,b.max.z].join())}
   }
+  // Whoever is sent there flies along between the homes and the river.
   // Fog hides distant marvels but the scheduled herd shines through.
   let t=0;while(t<600&&trailAt(start+t*1000)?.alpha!==1)t++;
   view.draw(t,{dark:0,light:0,mist:1});
   assert.ok(!view.list[0].root.visible&&view.list[1].root.visible);
+  const to=new T.Vector3(),from=new T.Vector3();assert.ok(view.list[1].view(to,from,false)>40);for(const h of homes)assert.ok(Math.abs(from.x-h.x)>h.w/2||from.z>front||from.z<front-h.d);assert.ok(from.distanceTo(to)<22);
   view.draw(t,{dark:0,light:0,mist:1,open:false});assert.ok(view.list.every(q=>!q.root.visible&&!q.busy));
   view.end();assert.equal(view.group.children.length,0)
  }

@@ -11,7 +11,7 @@ export const outingHTML='<div class="nsOffer"><button class="nsNear" data-out="u
 const arrows={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
 export function outings({box,scene,home,free,tone,toast,parked,started,cross,sight,act,locked,motor}){
  const near=box.querySelector('.nsNear'),lamp=box.querySelector('[data-out=light]'),panel=box.querySelector('.nsRide'),pressed=new Set();
- let offer=null,lastOffer='',looked=0,pull=null,view=null,leaving=false,afoot=false,resting=false,seen='',finger=null;
+ let offer=null,lastOffer='',looked=0,low=false,pull=null,view=null,leaving=false,afoot=false,resting=false,seen='',finger=null;
  const riding=()=>scene.playing?.kind==='ride',on=()=>!!scene.playing;
  const walking=()=>!on()&&free()&&!!scene.hero;
  // How far the player stands from the edge of a piece.
@@ -55,7 +55,7 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,sig
    near.hidden=true;leaving=false;const r=rides[it.id];show();tone(r?startOf(it.id):'dress');
    const {dist,pitch}=scene.goal;view={dist,pitch,out:scene.view.out,cam:scene.cam};
    if(scene.playing?.kind==='ride')motor?.(false);
-   if(r){if(r.fly)scene.set({out:true});sight(r)}
+   if(r){low=!!scene.playing?.under;if(r.fly&&!low)scene.set({out:true});sight(r)}
    started(it)
   })){tone('error');toast('Chưa có lối đi tới '+items[it.id].name.toLowerCase()+'.')}
  }
@@ -108,6 +108,8 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,sig
   },
   // Once for each picture. The stick follows the camera.
   tick(now=performance.now()){
+   // Out from under the roof the whole house comes into view.
+   if(low&&!scene.playing?.under){low=false;if(riding())scene.set({out:true})}
    const foot=walking()&&scene.cam!=='free',sat=walking()&&!!scene.hero.rest;if(foot!==afoot||sat!==resting){afoot=foot;resting=sat;if(!on()){show();started()}}
    // Another view while busy with a piece brings the stick, or takes it away.
    if(scene.cam!==seen){seen=scene.cam;if(scene.playing?.kind==='act')show()}

@@ -27,6 +27,7 @@ export function nestTaps(app){
   app.preview(find('.nsSample canvas'),key)
  }
  const actions={
+  gaze(){app.gaze()},ungaze(){app.ungaze()},gazeEnd(){app.gazeEnd()},
   bridges(){openSheet('bridges',view.bridgeShop(ui.state));tone('more')},
   shares(){openSheet('shares',view.shareSheet(ui.state,knownFriends().length));tone('more')},
   portals(){shop();tone('more')},

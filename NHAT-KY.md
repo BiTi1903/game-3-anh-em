@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Tổ Ấm: đồ bay không xuyên nhà, ngoại cảnh nhiều phía, lời mời ngắm thú ngân hà (đẩy thẳng main, không PR)
+
+- Đệm mây và mọi món biết bay lên cao hơn mái rồi mới qua nhà. Đặt trong phòng thì lướt ra bằng cửa. Hạ xuống luôn chọn chỗ trống ngoài mái. Trước đây độ cao bay thấp hơn mái dốc và vừa lên vừa đi ngang.
+- Dải thú, rồng, cá voi và đàn hạc mỗi đợt đi một phía: sau nhà, trước nhà hoặc hai đầu phố. Cá đuối, sứa, tinh thể, cổng sao, khinh khí cầu vài phút đổi chỗ một lần. Bạn bè vẫn thấy giống nhau.
+- Đàn thú chạy rải trên cả dải, năm làn, cao thấp và nhanh chậm khác nhau, mỗi đợt xếp lại.
+- Khi đàn thú, rồng hoặc cá voi đi qua có lời mời ở trên màn hình. Bấm vào thì camera bay tới ngắm, bấm Góc cũ hoặc hết đợt thì về đúng góc trước đó.
+- Đã chạy bài test Tổ Ấm, xem ngày, đêm, màn dọc, ngang và máy không có WebGL trên máy ảo. Chưa thử độ mượt trên điện thoại thật.
+
 ## 27/12/2026 · Tổ Ấm: chữ Mới giữ tới khi mua (PR 110)
 
 - Đồ, tường, sàn, mái, cửa, mặt đất, mẫu nhà trọn bộ và Kho báu mở ở cấp nhà hiện tại luôn có chữ Mới. Mua món nào thì món đó hết chữ. Nhà lên cấp nữa thì chữ Mới chuyển sang đồ của cấp mới.

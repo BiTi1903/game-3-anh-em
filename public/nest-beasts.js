@@ -194,7 +194,7 @@ export function beasts({group,low,cpu,camera,homes,say,clock=serverNow}){
   return made[kind]={list,dust}
  }
  // Homes that went out of sight stay on the way until the flight ends.
- const lay=()=>{const list=homes(),P=pass;P.known=[...list,...P.known.filter(o=>list.every(h=>Math.abs(h.x-o.x)>12))];P.way=flyway(P.known,{front:list[0].d/2,at:P.at,turned:P.turned,kind:P.kind})};
+ const lay=()=>{const list=homes(),P=pass;P.known=[...list,...P.known.filter(o=>list.every(h=>Math.abs(h.x-o.x)>12))];P.way=flyway(P.known,{front:list[0].d/2,at:P.at,turned:P.turned,kind:P.kind,course:P.course})};
  // Seconds before or after the head passes the home that the flight is timed by.
  const moment=()=>(clock()-pass.time)/1000*pass.pace;
  function hide(){if(!pass)return;const q=made[pass.kind];if(q){for(const c of q.list)c.mesh.visible=false;if(q.dust){q.dust.mesh.visible=false;q.dust.life.fill(0)}}pass=null}
@@ -207,12 +207,18 @@ export function beasts({group,low,cpu,camera,homes,say,clock=serverNow}){
   // Does the picture change? Out of sight nothing has to be drawn.
   get busy(){return !!pass&&seen()},get now(){return pass},
   // time: when it passes the home at `at`. pace: faster when they come very often.
-  start(kind,{turned=false,time=clock(),at=0,pace=1}={}){hide();pass={kind,turned,time,at,pace,known:[],said:flights[kind].calls.map(()=>false)};lay()},
+  start(kind,{turned=false,time=clock(),at=0,pace=1,course=null}={}){hide();pass={kind,turned,time,at,pace,course,known:[],said:flights[kind].calls.map(()=>false)};lay()},
   stop:hide,
   // Other homes came into sight.
   relay(){if(pass)lay()},
   // The player crossed a bridge: everything stands dx further to the left now.
   moved(dx){if(pass){pass.at-=dx;pass.known=pass.known.map(h=>({...h,x:h.x-dx}))}},
+  // As in nest-river.js. Seen from outside, with the homes behind it.
+  view(to,from,tall){
+   if(!pass)return null;
+   const P=pass,s=moment(),end=halfTime[P.kind],size=flights[P.kind].size,whale=P.kind==='whale',d=whale?tall?31:25:tall?33:19,head=P.way.along(headAt(P.kind,s));if(Math.abs(s)>end-2.5)return null;
+   P.way.place(head+3,from,w).addScaledVector(w,d);P.way.place(head-(whale?tall?2.7:7:lengths.dragon*size*.45),to);from.y=to.y+d*.2;return (end-2.5-s)/P.pace
+  },
   // Several times a second, also while nothing is drawn.
   tick(){
    if(!pass)return;const s=moment(),{calls}=flights[pass.kind];

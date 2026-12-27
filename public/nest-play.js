@@ -175,7 +175,7 @@ export function playground(host){
   if(seat===-1||r&&seat>0&&!lift){host.say('taken');return false}
   stop();hero.path=[];hero.then=null;hero.rest={it,lie:false,play:true};hero.f=it.f;
   if(lift)now={kind:'passenger',seat,it,r,b:lift,since:0};
-  else if(r){now={kind:'ride',seat,show,it,r,b,x:it.x,z:it.z,yaw:it.r*pi/180,v:0,stick:null,path:[],alt:0,up:0,lean:0,spool:0,land:null,since:0,was:{x:it.x,z:it.z,r:it.r,f:it.f,y:it.y,t:it.t}};b.rotation.order='YXZ';b.userData.trip={run:0,rev:0,gait:0,steer:0}}
+  else if(r){now={kind:'ride',seat,show,it,r,b,x:it.x,z:it.z,yaw:it.r*pi/180,v:0,stick:null,path:[],alt:0,up:0,lean:0,spool:0,land:null,under:!show&&!!r.fly&&covered(it.x,it.z),since:0,was:{x:it.x,z:it.z,r:it.r,f:it.f,y:it.y,t:it.t}};b.rotation.order='YXZ';b.userData.trip={run:0,rev:0,gait:0,steer:0}}
   else{if(show){const g=gate(it);Object.assign(hero,{x:g.x,z:g.z})}now={kind:'act',it,a,b,seat,show,since:0,count:0,beat:-1};tripOf(b);if(a.do==='shoot'||a.do==='kick')toys(a.do==='kick').visible=true}
   handOver(hero.actor,a?.prop,host.paint);now.before=hero.actor.a.scale.clone();now.fit=driverFit(it.id,it.s);hero.actor.a.scale.multiplyScalar(now.fit)
   host.shaken(true);return true
@@ -209,6 +209,22 @@ export function playground(host){
   for(const [a,b] of [[0,0],[w,l],[-w,l],[w,-l],[-w,-l],[0,l],[0,-l]]){const X=x+a*c+b*k,Z=z+b*c-a*k;if(!ways.free(0,X,Z)||wide&&host.roomy(X,Z))n++}
   return n
  }
+ // Whatever flies keeps out of the houses: under a roof it glides low through the
+ // rooms and the door, in the yard it goes around the walls, and only above the
+ // highest roof may it cross. How many of its edges are under a roof here:
+ function eaves(d,x,z){
+  const s=scaleOf(d.it),it=items[d.it.id],R=Math.min(1.5,Math.max(it.w,it.d)*s*.45)+.55;let n=0;
+  for(let i=0;i<8;i++)if(host.roofed?.(x+Math.sin(i*pi/4)*R,z+Math.cos(i*pi/4)*R))n++;
+  return n
+ }
+ const covered=(x,z)=>!!host.roofed?.(x,z),aloft=d=>d.alt>host.tall()+.05;
+ function mayFly(d,x,z){
+  if(aloft(d))return true;
+  const ways=host.ways(d.it),open=ways.free(0,x,z)||!ways.free(0,d.x,d.z);
+  if(covered(d.x,d.z))return open;
+  const lot=host.lot(),off=(a,b)=>Math.max(Math.abs(a)-lot.w/2,Math.abs(b)-lot.d/2);
+  return !covered(x,z)&&eaves(d,x,z)<=eaves(d,d.x,d.z)&&(open||d.alt>1.8)&&(off(x,z)<.8||off(x,z)<=off(d.x,d.z))
+ }
  function drive(d,dt){
   const {r}=d,g=d.b.userData.trip,air=!!r.fly;let want=d.show?{x:Math.sin(d.yaw)*.6,z:Math.cos(d.yaw)*.6}:d.land?null:d.stick;d.since+=dt;
   if(want&&!d.land)d.path=[];
@@ -224,8 +240,12 @@ export function playground(host){
    // Follow the found path up to the bridge, then the centre line. Unlike yard
    // collisions, the strip over the gap has no cells in either home's grid.
    const p=d.path[0];
-   if(p){const x=p.x-d.x,z=p.z-d.z,k=Math.min(1,step/(Math.hypot(x,z)||1));d.x+=x*k;d.z+=z*k}
-  }else if(air){const lot=host.lot(),X=lot.w/2+9,Z=lot.d/2+9;d.x=clamp(d.x+dx,-X,X);d.z=clamp(d.z+dz,-Z,Z)}
+   if(p&&(!air||d.under||aloft(d))){const x=p.x-d.x,z=p.z-d.z,k=Math.min(1,step/(Math.hypot(x,z)||1));d.x+=x*k;d.z+=z*k}
+  }else if(air){
+   const lot=host.lot(),X=lot.w/2+9,Z=lot.d/2+9,x=clamp(d.x+dx,-X,X),z=clamp(d.z+dz,-Z,Z);
+   if(mayFly(d,x,z)){d.x=x;d.z=z}
+   else if(Math.abs(dx)>1e-4&&mayFly(d,x,d.z))d.x=x;else if(Math.abs(dz)>1e-4&&mayFly(d,d.x,z))d.z=z;else d.v*=.8
+  }
   else if(step&&!d.show){
    const was=hits(d,d.x,d.z,d.yaw),ok=(x,z)=>{const h=hits(d,x,z,d.yaw);return !h||h<=was&&was>0&&h<7};
    if(ok(d.x+dx,d.z+dz)){d.x+=dx;d.z+=dz;d.stuck=0}
@@ -236,7 +256,8 @@ export function playground(host){
    }
   }
   // Take off, cruise above the roofs, and come down once over the clearing.
-  const high=!air||d.land&&!d.path.length?0:d.show?.7:r.fly+host.tall();d.up+=((high?1:0)-d.up)*(1-Math.exp(-dt*1.4));
+  if(air&&!d.show&&!aloft(d)){if(covered(d.x,d.z))d.under=true;else if(d.under&&!eaves(d,d.x,d.z))d.under=false}else d.under=false;
+  const high=!air||d.land&&!d.path.length?0:d.show?.7:d.under?.22:r.fly+host.tall();d.up+=((high?1:0)-d.up)*(1-Math.exp(-dt*1.4));
   const lift=high-d.alt;d.alt+=clamp(lift,-dt*2.6,dt*2.6)*Math.min(1,.25+Math.abs(lift));if(d.alt<.03&&!high)d.alt=0;
   d.spool+=((d.land&&d.alt<.2?0:1)-d.spool)*(1-Math.exp(-dt*2.2));
   g.run+=step/scaleOf(d.it);g.rev+=dt*3.4*(air?d.spool:.25+.75*Math.min(1,d.v));g.gait+=(Math.min(1,d.v/1.1)-g.gait)*(1-Math.exp(-dt*8));g.steer+=(clamp(off,-1,1)*Math.min(1,power*2)-g.steer)*(1-Math.exp(-dt*6));
@@ -286,7 +307,8 @@ export function playground(host){
  }
  // The nearest place where the whole vehicle fits.
  function berth(d){
-  const lot=host.lot(),fits=(x,z)=>Math.abs(x)<lot.w/2-.1&&Math.abs(z)<lot.d/2-.1&&!hits(d,x,z,d.yaw);
+  if(d.under)return {x:d.x,z:d.z};
+  const lot=host.lot(),fits=(x,z)=>Math.abs(x)<lot.w/2-.1&&Math.abs(z)<lot.d/2-.1&&!(d.r.fly&&(covered(x,z)||eaves(d,x,z)))&&!hits(d,x,z,d.yaw);
   for(let ring=0;ring<26;ring++)for(let i=0;i<Math.max(1,ring*6);i++){const a=i/Math.max(1,ring*6)*tau,x=d.x+Math.sin(a)*ring*.5,z=d.z+Math.cos(a)*ring*.5;if(fits(x,z))return {x,z}}
   return {x:d.was.x,z:d.was.z}
  }
@@ -295,19 +317,19 @@ export function playground(host){
   if(now?.kind!=='ride'){then();return}
   now.stick=null;const at=berth(now);
   if(!now.r.fly){if(Math.hypot(at.x-now.x,at.z-now.z)<1.2){now.x=at.x;now.z=at.z}now.v=0;then();return}
-  now.path=[at];now.land=then
+  now.path=now.under?[]:[at];now.land=then
  }
  function cross(n,then){
   const d=now;if(d?.kind!=='ride'||d.show||d.span||d.land)return false;
   const entry={f:0,x:n.from-n.side*1.65,z:n.z};
-  const route=d.r.fly?{points:[entry],arrived:true}:host.ways(d.it).path({f:0,x:d.x,z:d.z},entry);
+  const route=d.r.fly&&!d.under?{points:[entry],arrived:true}:host.ways(d.it).path({f:0,x:d.x,z:d.z},entry);
   if(!route?.arrived||route.points.some(p=>p.f))return false;
   d.stick=null;d.span={n,then};d.path=[...route.points,{x:n.from,z:n.z},{x:n.to+n.side*2.4,z:n.z}];
   return true
  }
  function driveTo(x,z){
   if(now?.kind!=='ride'||now.span||now.land)return false;now.stick=null;
-  if(now.r.fly){now.path=[{x,z}];return true}
+  if(now.r.fly&&!now.under){now.path=[{x,z}];return true}
   const p=host.ways(now.it).path({f:0,x:now.x,z:now.z},{f:0,x,z});if(!p)return false;
   now.path=p.points.slice(1);if(!now.path.length)now.path=[{x,z}];return true
  }

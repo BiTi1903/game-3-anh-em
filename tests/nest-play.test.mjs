@@ -50,6 +50,26 @@ test('What flies crosses the wall and comes down in a clearing',()=>{
  for(const o of home.items)if(o!==it)assert.ok(Math.hypot(o.x-it.x,o.z-it.z)>1,'stands clear of the trees')
 });
 
+test('A cloud never passes through a house: it climbs above the roof first, and leaves a room by the door',()=>{
+ const top=6,roofed=(x,z)=>x>-4&&x<4&&z>-4&&z<2;
+ const cottage=(x,z)=>yard(h=>{
+  addItem(h,'gcloud',{x,z,r:180});
+  for(let i=-4;i<4;i++){setWall(h,0,i,-4,0,{o:0});setWall(h,0,i,2,0,{o:i===0?1:0})}
+  for(let i=-4;i<2;i++){setWall(h,0,-4,i,1,{o:0});setWall(h,0,4,i,1,{o:0})}
+ });
+ const fly=(q,s,look)=>{for(let t=0;t<s;t+=.04){q.play.frame(.04,t);look()}};
+ for(const [x,z,stick] of [[0,4,[0,-1]],[6.2,0,[-1,0]]]){
+  const q=cottage(x,z);Object.assign(q.host,{roofed,tall:()=>top});let over=0;q.play.start(q.home.items[0]);q.play.stick(...stick);
+  fly(q,5,()=>{if(roofed(q.hero.x,q.hero.z)){over++;assert.ok(q.hero.y>top,'over the house at '+q.hero.y)}});assert.ok(over>5,'it still crosses the house');
+  // Stopped above the house, it comes down beside it.
+  q.play.stick(0,0);let old=null;q.play.park(()=>{old=q.play.stop()});
+  fly(q,20,()=>{if(roofed(q.hero.x,q.hero.z))assert.ok(old||q.hero.y>top,'comes down through the roof')});assert.ok(old);assert.ok(!roofed(q.home.items[0].x,q.home.items[0].z))
+ }
+ const q=cottage(.5,-1);Object.assign(q.host,{roofed,tall:()=>top});q.play.start(q.home.items[0]);let left=false;
+ fly(q,2,()=>assert.ok(q.hero.y<.5,'stays under the ceiling'));assert.ok(q.play.driveTo(.5,5));
+ fly(q,12,()=>{if(roofed(q.hero.x,q.hero.z))assert.ok(q.hero.y<.5);else left=true});assert.ok(left&&q.hero.y>top,'rises in the open')
+});
+
 test('Every toy moves the player without a broken pose, and lets go again',()=>{
  for(const id of Object.keys(acts)){
   const {home,hero,play}=yard(h=>addItem(h,id,{x:0,z:0,r:90})),it=home.items[0];assert.ok(play.start(it),id);

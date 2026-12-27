@@ -189,7 +189,7 @@ function house(out,{home,level,finds},{low,cpu,paint}){
 const wallOf=(home,it)=>{const d=Math.round(it.r/90)%2,at=home.floors[it.f].walls;return at.get(d?edge(Math.round(it.x),Math.floor(it.z),1):edge(Math.floor(it.x),Math.round(it.z),0))};
 const sides=(area,w)=>[area.where.get(w.d?cell(w.x-1,w.z):cell(w.x,w.z-1)),area.where.get(cell(w.x,w.z))];
 export function street({world,extras,low,cpu,paint,level,changed,redraw}){
- let list=[],seen='',round=0,shown=true,sight=null,looked='';
+ const tip=new T.Box3();let list=[],seen='',round=0,shown=true,sight=null,looked='';
  // Brings every home to the current view. A newer call takes over.
  async function work(){
   const turn=++round,rest=sips(7),gone=()=>turn!==round;if(!sight)return;
@@ -219,6 +219,8 @@ export function street({world,extras,low,cpu,paint,level,changed,redraw}){
   show(on){let was=false;shown=on;for(const n of list){was||=n.group.visible!==on;n.group.visible=on;if(n.sign)n.sign.visible=on}if(was)changed(on?list:[])},
   clear(){if(list.length){clear();changed(list)}},
   get list(){return list},
+  // The highest roof or tree next door.
+  top(){let y=0;if(shown)for(const n of list)y=Math.max(y,tip.setFromObject(n.far).max.y);return y},
   ground(x,z){for(const c of list){const y=planks(c,x,z);if(y!==null)return y}return null},
   // The bridge or the home that a finger points at.
   at(x,z){return list.find(n=>planks(n,x,z)!==null||(x-n.to)*n.side>-1&&Math.abs(z-n.dz)<lotOf(n.level).d/2+2)||null},

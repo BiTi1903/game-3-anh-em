@@ -57,6 +57,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Tổ Ấm: đồ bay không xuyên nhà, ngoại cảnh đổi phía mỗi đợt, có lời mời đưa camera tới ngắm thú ngân hà, rồng, cá voi. Chưa thử trên điện thoại thật.
 - Tổ Ấm: năm mẫu nhà trọn bộ (kính, cổ tích, pha lê, hoàng gia, ngân hà), chưa thử độ mượt trên điện thoại thật.
 - Tổ Ấm: đặt đồ lên ghế, giường, tủ. Tivi và vài món treo được lên tường. Cửa và cửa sổ không đè nhau, tính từng cái. Chín món cơ bản miễn phí.
 - Tổ Ấm: gạch lát và giấy dán tường mua theo ô. Mẫu mua trước đây dùng không giới hạn.

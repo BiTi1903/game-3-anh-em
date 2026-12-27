@@ -27,7 +27,7 @@ const minute=60000;
 // Only the rooms of guests and a lamp on trial ask for a certain light.
 export const openSky=()=>({hour:'auto',sky:'auto',season:'auto'});
 // A number from 0 to 1 that is the same on every device.
-function chance(n){let h=Math.imul(n^0x5bf03635,0x9e3779b1);h=Math.imul(h^h>>>15,0x85ebca6b);h=Math.imul(h^h>>>13,0xc2b2ae35);return ((h^h>>>16)>>>0)/4294967296}
+export function chance(n){let h=Math.imul(n^0x5bf03635,0x9e3779b1);h=Math.imul(h^h>>>15,0x85ebca6b);h=Math.imul(h^h>>>13,0xc2b2ae35);return ((h^h>>>16)>>>0)/4294967296}
 export const seasonAt=now=>seasons[Math.floor(now/(climate.season*60*minute))%4];
 export function weatherAt(now){
  const long=climate.spell*minute,n=Math.floor(now/long),list=climate[seasonAt(n*long)],all=list.reduce((a,b)=>a+b,0);let at=chance(n)*all;
@@ -47,6 +47,13 @@ export function trailAt(now){
 }
 // The dragon of the day and the galaxy whale of the night cross the sky once in
 // each stretch of time, never at the same moment of it and for all friends at once.
+// Which side of the homes a pass takes and how it bends, for all players alike. In six
+// passes it comes twice behind them, twice in front and once past each end of the street.
+const sides=['back','front','right','back','front','left'];
+export function courseOf(n,salt=0){
+ const from=n-((n%6)+6)%6,order=sides.map((side,i)=>[side,chance(from+i+5201+salt)]).sort((a,b)=>a[1]-b[1]),roll=k=>chance(n*7+k+salt);
+ return {side:order[n-from][0],out:roll(1),up:roll(2),slant:roll(3)*2-1,wave:roll(4),phase:roll(5)*Math.PI*2}
+}
 export function passAt(now){const long=climate.beast*minute,n=Math.floor(now/long);return {n,at:Math.round((n+.3+.4*chance(n+7919))*long)}}
 // The flight that is in the air now, if any. half: how many seconds it takes to come
 // and again to go. When they come very often each one flies faster.

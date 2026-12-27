@@ -329,9 +329,21 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  ways.fresh=()=>{walk=null;return ways()};
  // The same ground without the vehicle that is driven over it.
  let open=null;const waysPast=it=>{if(open?.n!==it.n||open.walk!==walk)open={n:it.n,walk:ways(),free:walkways({...home,items:home.items.filter(o=>o!==it)},level)};return open.free};
+ // Measured on what stands there, twice a second. A roof that is still being built
+ // counts with the height of a steep one.
+ const span=new T.Box3();let crest=0,crestAt=-1;
+ function summit(){
+  if(crestAt>=0&&clock-crestAt<.5&&clock>=crestAt)return crest;
+  crestAt=clock;const n=home.floors.filter(q=>q.tiles.size).length,ridden=out.now?.b;
+  let top=n?storey*n+(roofs[home.roof[0]].form==='flat'?.6:4):1.4;
+  const built=parts.roofs.filter(r=>r?.children.length);
+  if(built.length){top=1.4;for(const r of built)top=Math.max(top,span.setFromObject(r).max.y)}
+  for(const [,b] of bodies){const {it}=b.userData;if(b!==ridden&&!it.f&&!rooms[0]?.at(it.x,it.z)?.inside)top=Math.max(top,it.y+items[it.id].h*it.s/100)}
+  return crest=Math.max(top,lane.top())
+ }
  const out=playground({world,bodies,herd,occupied:it=>crowd.occupied(it),lift:it=>crowd.lift(it),ground:(f,x,z)=>out.now?.span?footing(f,x,z):groundAt(home,f,x,z),ways:waysPast,roomy:(x,z)=>!!rooms[0]?.at(x,z)?.inside,lot:()=>lotOf(level),
-  // The top of the house, where flying begins.
-  tall:()=>storey*Math.max(1,home.floors.filter(q=>q.tiles.size).length)+.6,
+  // The highest thing around, roofs next door included: flying across begins there.
+  tall:summit,roofed:(x,z)=>home.floors.some(q=>q.tiles.has(cell(Math.floor(x),Math.floor(z)))),
   say(what){const it=out.now?.it;if(it)charm.round(it);onPlay?.(what)},shaken(){walk=null;fixed=false;shade=true;dirty=3;stale.add('lamps')},
   get hero(){return hero},get paint(){return paint}});
  function go(f,x,z,then){
@@ -664,6 +676,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    waiting=false;shade=true;dirty=3;paintNow();await rest(true)
   },
   load(next,lv,keep=null){
+   rig.drop();
    view.street=null;lane.clear();charm.clear();home=next;level=lv;walk=null;
    for(const b of bodies.values())if(b!==keep?.b)b.removeFromParent();
    bodies.clear();
@@ -679,7 +692,9 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   moves:it=>!!bodies.get(it.n)?.userData.lively&&items[it.id].tags.every(t=>t!=='ride'),
   set(o){const before=JSON.stringify(view);if(o.f!==undefined)view.street=null;Object.assign(view,o);if(before!==JSON.stringify(view)){stale.add('view');if(view.out)stale.add('roof')}if(grid.visible)showGrid(true);rig.limit();dirty=3},
   // The sky: {hour,sky,season}, each 'auto' or fixed. `calm` is the light for lessons.
-  setAir:(look,o)=>air.set(look,o),calm:on=>air.calm(on),fly:(kind,o)=>{air.fly(kind,o);dirty=3},get air(){return air.look},get sky(){return air.at},rooms:f=>rooms[f]??roomsOf(home,f,lotOf(level)),
+  setAir:(look,o)=>air.set(look,o),calm:on=>air.calm(on),fly:(kind,o)=>{air.fly(kind,o);dirty=3},get air(){return air.look},get sky(){return air.at},get rare(){return live?air.rare:[]},
+  // Go and see it from near, or come back. See watch() in nest-camera.js.
+  gaze(kind,done){return rig.watch(kind?(look,on,tall)=>air.view(kind,look,on,tall):null,done)},get gazing(){return rig.touring},rooms:f=>rooms[f]??roomsOf(home,f,lotOf(level)),
   inset(o){inset={...inset,...o};dirty=Math.max(dirty,2)},
   // The house without the rest of the lot: on a large lot its walls are small.
   frameHome(o={}){
