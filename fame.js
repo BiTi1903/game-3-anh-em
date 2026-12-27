@@ -1,8 +1,8 @@
-import {boards,fame,ladderSize} from './fame-rules.js?v=c3b8408937a4';
-import {glyph} from './scene-ui.js?v=c3b8408937a4';
-import {request} from './duels.js?v=c3b8408937a4';
-import {lookFor} from './closet.js?v=c3b8408937a4';
-import {fameScene} from './fame-scene.js?v=c3b8408937a4';
+import {boards,fame,ladderSize} from './fame-rules.js?v=5a7c2d8359af';
+import {glyph} from './scene-ui.js?v=5a7c2d8359af';
+import {request} from './duels.js?v=5a7c2d8359af';
+import {lookFor} from './closet.js?v=5a7c2d8359af';
+import {fameScene} from './fame-scene.js?v=5a7c2d8359af';
 // Sảnh Danh Vọng: four independent halls. A swipe goes to the next
 // hall, a tap on a winner brings them close.
 export const halls=boards;

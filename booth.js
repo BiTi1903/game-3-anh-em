@@ -1,13 +1,14 @@
-import {photoURL,releasePhoto} from './photo-export.js?v=c3b8408937a4';
-import {present} from './frame-meter.js?v=c3b8408937a4';
-import {frameBudget} from './frame-budget.js?v=c3b8408937a4';
-import {highRefreshCap} from './render.js?v=c3b8408937a4';
-import {photoBook,packProp,dishName} from './dish-reward.js?v=c3b8408937a4';
-import {cleanLook} from './closet.js?v=c3b8408937a4';
-import {offer,options} from './closet.js?v=c3b8408937a4';
-import {animals,firstAnimal,stickerProgress} from './sticker-book.js?v=c3b8408937a4';
-import {sticker} from './stickers.js?v=c3b8408937a4';
-import {boothArt,freshStyle,stamp,themes,filters,stickerNames} from './booth-art.js?v=c3b8408937a4';
+import {photoURL,releasePhoto} from './photo-export.js?v=5a7c2d8359af';
+import {present} from './frame-meter.js?v=5a7c2d8359af';
+import {frameBudget} from './frame-budget.js?v=5a7c2d8359af';
+import {highRefreshCap} from './render.js?v=5a7c2d8359af';
+import {photoBook,packProp,unpackProp,dishName} from './dish-reward.js?v=5a7c2d8359af';
+import {pictureChoices,propArt} from './picture-choices.js?v=5a7c2d8359af';
+import {cleanLook} from './closet.js?v=5a7c2d8359af';
+import {offer,options} from './closet.js?v=5a7c2d8359af';
+import {animals,firstAnimal,stickerProgress} from './sticker-book.js?v=5a7c2d8359af';
+import {sticker} from './stickers.js?v=5a7c2d8359af';
+import {boothArt,freshStyle,stamp,themes,filters,stickerNames} from './booth-art.js?v=5a7c2d8359af';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const nonce=()=>crypto.randomUUID().replaceAll('-','').slice(0,16);
 const icons={
@@ -17,7 +18,6 @@ const icons={
 };
 const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2">'+icons[k]+'</svg>';
 const button=(id,title,txt)=>'<button data-b="'+id+'" aria-label="'+title+'">'+(txt||title)+'</button>';
-const select=(field,name)=>'<label>'+name+'<select data-s="'+field+'"></select></label>';
 const slider=(field,name,min,max,step=1)=>'<label>'+name+'<input type="range" aria-label="'+name+'" data-slide="'+field+'" min="'+min+'" max="'+max+'" step="'+step+'"></label>';
 const buttons=(group,choices)=>choices.map((v,i)=>'<button data-'+group+'="'+i+'" style="--chip:'+v[1]+'">'+v[0]+'</button>').join('');
 const tabs=['Nhân vật','Góc máy','Màu ảnh','Sticker'];
@@ -30,7 +30,7 @@ export function enterBooth({user,dish,room,info,people,me,panel,inviteOnline,toa
  '<div id="paper"><canvas width="672" height="504" aria-label="Xem trước ảnh nhóm 3D"></canvas><div id="focusSticker" hidden></div><div id="bpCountdown" role="status" hidden></div></div>'+
  '<div id="bpPeople"></div></section>'+
  '<section class="boothEdit"><div id="bpTabs">'+tabs.map((s,i)=>'<button data-tab="'+i+'">'+s+'</button>').join('')+'</div>'+
- '<div id="bpPanels"><div class="bpPanel" data-page="0"><div class="bpFields">'+select('face','Biểu cảm')+select('pose','Tư thế')+select('dish','Cầm món của mình')+'</div><small id="bpNote"></small></div>'+
+ '<div id="bpPanels"><div class="bpPanel" data-page="0"><div id="bpPicks"></div><small id="bpNote"></small></div>'+
  '<div class="bpPanel" data-page="1" hidden>'+slider('yaw','Xoay ngang',-30,30)+slider('pitch','Góc cao',-10,28)+slider('zoom','Thu phóng',75,145)+'<div class="bpLine"><label><input type="checkbox" id="bpNames" checked> Hiện tên</label>'+button('reset','Góc mặc định')+'</div></div>'+
  '<div class="bpPanel" data-page="2" hidden><b>Phông nền</b><div class="bpSwatches">'+buttons('bg',themes)+'</div><b>Bộ lọc màu</b><div class="bpSwatches">'+buttons('filter',filters)+'</div></div>'+
  '<div class="bpPanel" data-page="3" hidden><div id="stamps"></div><div id="bpAdjust" hidden>'+slider('size','Kích cỡ',.065,.36,.005)+slider('angle','Xoay hình',-180,180,5)+button('remove','Xóa sticker')+'</div><small id="bpStickerTip">Chạm để thêm. Kéo sticker trên ảnh để đặt lại.</small></div></div>'+
@@ -38,7 +38,7 @@ export function enterBooth({user,dish,room,info,people,me,panel,inviteOnline,toa
  modal.classList.add('groupDialog');modal.scrollTop=0;
  const root=modal.querySelector('#booth'),$=q=>root.querySelector(q),all=q=>root.querySelectorAll(q);
  const preview=$('canvas'),art=boothArt(),o=previous?.o||freshStyle();
- const pick=k=>$('[data-s="'+k+'"]'),by=k=>$('[data-b="'+k+'"]');
+ const by=k=>$('[data-b="'+k+'"]');
  const init=info(),entries=[['Tay trống','']];
  const addDish=(name,d)=>{
   if(!d)return 0;
@@ -123,13 +123,13 @@ export function enterBooth({user,dish,room,info,people,me,panel,inviteOnline,toa
  function change(){
   my.stamp=nonce();refresh();nudge()
  }
- function populate(k,opt,id){
-  opt.list.forEach((title,i)=>{if(offer(user,opt.slot,i).owned)pick(k).add(new Option(title,String(i)))});
-  pick(k).value=String(id)
- }
- populate('pose',poses,my.pose);populate('face',faces,my.face);
- entries.forEach(([name],i)=>pick('dish').add(new Option(name,String(i))));
- pick('dish').value=String(Math.max(0,entries.findIndex(a=>a[1]===my.dish)));
+ const wear=(k,name,opt)=>({id:k,name,slot:opt.slot,value:my[k],choices:opt.list.map((name,i)=>({i,name})).filter(({i})=>offer(user,opt.slot,i).owned),
+  set(i){my[k]=i;if(k==='face')my.mouth=false;reposed()}});
+ // Another pose means the group waits for this player again.
+ function reposed(){if(!locked&&!requesting){my.ready=false;change()}}
+ pictureChoices($('#bpPicks'),init.hero,[wear('pose','Tư thế',poses),wear('face','Biểu cảm',faces),
+  {id:'dish',name:'Món cầm tay',value:Math.max(0,entries.findIndex(a=>a[1]===my.dish)),
+   choices:entries.map(([name,raw],i)=>({i,name,dish:unpackProp(raw),art:propArt.none})),set(i){my.dish=entries[i][1];reposed()}}]);
  $('#bpNote').textContent=entries.length===1?'Làm món trong Bếp Đảo Bí Ẩn hoặc lưu công thức vào Sổ món để cầm khi chụp.':'Bạn có thể cầm món vừa làm hoặc một món trong Sổ món.';
  stickerNames.forEach((s,i)=>{
   const b=document.createElement('button');b.dataset.stamp=i;b.setAttribute('aria-label',s);
@@ -156,12 +156,7 @@ export function enterBooth({user,dish,room,info,people,me,panel,inviteOnline,toa
  }
  root.onchange=e=>{
   if(locked||requesting)return;
-  const el=e.target,k=el.dataset.s;
-  if(k){
-   if(k==='dish')my.dish=entries[Number(el.value)][1];
-   else{my[k]=Number(el.value);if(k==='face')my.mouth=false}
-   my.ready=false;change()
-  }else if(el.id==='bpNames'){o.names=el.checked;paint()}
+  if(e.target.id==='bpNames'){o.names=e.target.checked;paint()}
  };
  root.oninput=e=>{
   const key=e.target.dataset.slide;if(!key||locked||requesting)return;
@@ -170,7 +165,7 @@ export function enterBooth({user,dish,room,info,people,me,panel,inviteOnline,toa
  };
  root.onclick=async e=>{
   if(locked||requesting)return;
-  const b=e.target.closest('button');if(!b||b.disabled)return;
+  const b=e.target.closest('button');if(!b||b.disabled||b.closest('.picker'))return;
   const d=b.dataset;tone(d.b||Object.keys(d)[0]);
   if('tab' in d){page=Number(d.tab);reflect();$('#bpPanels').scrollTop=0;return}
   if('stamp' in d){

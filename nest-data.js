@@ -1,9 +1,9 @@
-import {numbers,table,derive} from './numbers.js?v=c3b8408937a4';
-import {sets} from './nest-treasure.js?v=c3b8408937a4';
-import {special} from './nest-special.js?v=c3b8408937a4';
-import {purse} from './shop-numbers.js?v=c3b8408937a4';
-import {vipJobs,ruleNames} from './nest-vip.js?v=c3b8408937a4';
-export {nestPay} from './nest-pay.js?v=c3b8408937a4';
+import {numbers,table,derive} from './numbers.js?v=5a7c2d8359af';
+import {sets} from './nest-treasure.js?v=5a7c2d8359af';
+import {special} from './nest-special.js?v=5a7c2d8359af';
+import {purse} from './shop-numbers.js?v=5a7c2d8359af';
+import {vipJobs,ruleNames} from './nest-vip.js?v=5a7c2d8359af';
+export {nestPay} from './nest-pay.js?v=5a7c2d8359af';
 // Everything that can stand in Tổ Ấm and what it costs. The page and the server
 // read the same tables. Ids are saved in player profiles: never rename one.
 

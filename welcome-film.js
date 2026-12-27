@@ -1,5 +1,5 @@
-import {filmAsset,filmSeconds,plays2K,savedFilm,saveFilm,downloadFilm} from './film-asset.js?v=c3b8408937a4';
-import {assetPlan,setAssets} from './asset-store.js?v=c3b8408937a4';
+import {filmAsset,filmSeconds,plays2K,savedFilm,saveFilm,downloadFilm} from './film-asset.js?v=5a7c2d8359af';
+import {assetPlan,setAssets} from './asset-store.js?v=5a7c2d8359af';
 
 const seen='anh3.welcomeFilm.v1';
 export function firstFilm(invite,localKey){
@@ -15,8 +15,9 @@ const mb=bytes=>(bytes/1e6).toFixed(1).replace('.',',');
 export function welcomeFilm(warn,complete){
  if(document.getElementById('welcomeFilm'))return complete?.();
  const portrait=matchMedia('(orientation: portrait)').matches;
- let film=filmAsset(portrait),modest=false;
+ let film=filmAsset(portrait),modest=false,chosen=false,asking=false;
  const settle=()=>{modest=true;film=filmAsset(portrait,true)};
+ const light=filmAsset(portrait,true);
  const dialog=document.createElement('dialog');
  dialog.id='welcomeFilm';
  dialog.className=portrait?'portrait':'landscape';
@@ -28,7 +29,9 @@ export function welcomeFilm(warn,complete){
    <div class="filmArt" aria-hidden="true"><div class="starStage">
     <i class="orbit"></i><i class="compass"></i><img alt="" src="app/moon-court.webp" width="1230" height="820">
    </div></div>
-   <div class="filmCard">
+   <div class="filmCard" data-step="wait">
+    <div class="filmAsk"><strong>Xem phim mở đầu?</strong><p></p>
+     <button type="button" data-film="light"></button><button type="button" data-film="full"></button></div>
     <div class="filmTitle"><strong>Tải tài nguyên</strong><b>0%</b></div>
     <progress aria-label="Tài nguyên đã tải" max="100" value="0"></progress>
     <div class="filmInfo"><span>Phim mở đầu · ${film.label}</span><span></span></div>
@@ -40,6 +43,7 @@ export function welcomeFilm(warn,complete){
  </div>`;
  const frame=dialog.firstElementChild,video=frame.querySelector('video'),meter=frame.querySelector('progress');
  const panel=frame.querySelector('.filmLoad'),retry=panel.querySelector('.filmRetry'),extra=panel.querySelector('input');
+ const card=panel.querySelector('.filmCard'),[small,full]=card.querySelectorAll('[data-film]');
  const description=panel.querySelector('.filmInfo :first-child');
  const percent=panel.querySelector('b'),amount=panel.querySelector('.filmInfo :last-child');
  if(!dialog.showModal||!video.canPlayType('video/mp4')){warn('Máy này chưa hỗ trợ phát video.');complete?.();return}
@@ -82,7 +86,7 @@ export function welcomeFilm(warn,complete){
  }
  function waitForProgress(){
   clearTimeout(timer);
-  if(!done&&retry.hidden&&!document.hidden)timer=setTimeout(interrupted,25000)
+  if(!done&&!asking&&retry.hidden&&!document.hidden)timer=setTimeout(interrupted,25000)
  }
  let started=0,measured=0;
  function progress(received,network=0){
@@ -101,6 +105,22 @@ export function welcomeFilm(warn,complete){
   meter.value=value;percent.textContent=value+'%';
   amount.textContent=mb(received)+' / '+mb(film.bytes)+' MB'
  }
+ // A download this large is the player's choice. A film already on the device
+ // plays at once.
+ function ask(){
+  asking=true;clearTimeout(timer);
+  card.dataset.step='ask';
+  card.querySelector('p').textContent='Dài '+Math.round(filmSeconds)+' giây. Phim tải xong mới phát.';
+  small.textContent=(modest?'Xem phim · ':'Bản nhẹ · ')+mb(light.bytes).split(',')[0]+' MB';
+  full.textContent='Bản nét 2K · '+mb(film.bytes).split(',')[0]+' MB';
+  full.hidden=modest
+ }
+ for(const b of [small,full])b.onclick=()=>{
+  if(!asking||done)return;
+  asking=false;chosen=true;
+  if(b===small)settle();
+  load()
+ };
  async function load(again=false){
   retry.hidden=true;
   controller=new AbortController();
@@ -111,11 +131,13 @@ export function welcomeFilm(warn,complete){
    if(signal.aborted)return;
    let saved=!again&&await savedFilm(film);
    if(!saved&&!again&&!modest){
-    // The Full HD copy is only here because this device could not show 2K.
+    // The Full HD copy is here because the player or the device asked for it.
     saved=await savedFilm(filmAsset(portrait,true));
     if(saved)settle()
    }
    if(signal.aborted)return;
+   if(!saved&&!chosen)return ask();
+   if(!saved)card.dataset.step='load';
    const blob=saved||await downloadFilm(film,signal,(n,net)=>{if(!signal.aborted)progress(n,net)},again);
    if(signal.aborted)return;
    cached=!!saved;

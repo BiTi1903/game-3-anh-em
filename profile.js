@@ -1,21 +1,21 @@
-import {welcomeFilm,firstFilm} from './welcome-film.js?v=c3b8408937a4';
-import {remember,remembered,forget,recalled} from './remember.js?v=c3b8408937a4';
-import {mergeProgress,mergePartial,rescueCopies} from './save-merge.js?v=c3b8408937a4';
-import {followServer,serverNow} from './clock.js?v=c3b8408937a4';
-import {site,loadSettings,configRev,followConfig} from './site.js?v=c3b8408937a4';
+import {welcomeFilm,firstFilm} from './welcome-film.js?v=5a7c2d8359af';
+import {remember,remembered,forget,recalled} from './remember.js?v=5a7c2d8359af';
+import {mergeProgress,mergePartial,rescueCopies} from './save-merge.js?v=5a7c2d8359af';
+import {followServer,serverNow} from './clock.js?v=5a7c2d8359af';
+import {site,loadSettings,configRev,followConfig} from './site.js?v=5a7c2d8359af';
 function mergeBattle(user,receipt,rev){
  if(!receipt||receipt.base!==rev||receipt.rev!==rev+1)return false;
  for(const k of ['xp','coins','gems','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
  return true
 }
-import {progressSender} from './activity.js?v=c3b8408937a4';
-import {deviceFields} from './preferences.js?v=c3b8408937a4';
-import {formerSettings,openSave,packSave,settingFields} from './account-settings.js?v=c3b8408937a4';
-import {installButton,bindInstall,offerInstall} from './mobile.js?v=c3b8408937a4';
-import {symbol} from './symbols.js?v=c3b8408937a4';
+import {progressSender} from './activity.js?v=5a7c2d8359af';
+import {deviceFields} from './preferences.js?v=5a7c2d8359af';
+import {formerSettings,openSave,packSave,settingFields} from './account-settings.js?v=5a7c2d8359af';
+import {installButton,bindInstall,offerInstall} from './mobile.js?v=5a7c2d8359af';
+import {symbol} from './symbols.js?v=5a7c2d8359af';
 // Rides along with the sign-in code, so the first screen loads no extra file.
-export {dismissOutside} from './dismiss.js?v=c3b8408937a4';
-const loadPlayer=()=>import('./player.js?v=c3b8408937a4');
+export {dismissOutside} from './dismiss.js?v=5a7c2d8359af';
+const loadPlayer=()=>import('./player.js?v=5a7c2d8359af');
 let styles;
 export function loadStyles(){
  const pack=document.querySelector('link[data-game]');
@@ -29,7 +29,7 @@ export function loadStyles(){
  })
 }
 async function creator(){
- const [module]=await Promise.all([import('./creator.js?v=c3b8408937a4'),loadStyles()]);
+ const [module]=await Promise.all([import('./creator.js?v=5a7c2d8359af'),loadStyles()]);
  return module
 }
 function welcome(root){
@@ -57,6 +57,8 @@ function fetchAhead(){
 const read=(k,def=null)=>{try{return JSON.parse(localStorage.getItem(k))??def}catch{return def}};
 const remove=k=>{try{localStorage.removeItem(k)}catch{}};
 export let firstVisit=false;
+// Signing in lasts seven days on this device unless the player turned that off.
+const keepKey='anh3.keepLogin.v1',keepNot=()=>{try{return localStorage.getItem(keepKey)==='no'}catch{return false}};
 let loginName='',preferencesKey='',rememberFailed=false;
 function progressData(user){
  const data=packSave(user);delete data._steps;
@@ -142,7 +144,7 @@ export function resume(showForm=()=>{}){
   let tone=()=>{};const say=(...words)=>tone(...words);
   function reveal(){
    root.hidden=false;showForm();
-   if(!sounds){sounds=true;import('./sound.js?v=c3b8408937a4').then(({soundscape})=>{({tone}=soundscape({sound:true}))}).catch(()=>{})}
+   if(!sounds){sounds=true;import('./sound.js?v=5a7c2d8359af').then(({soundscape})=>{({tone}=soundscape({sound:true}))}).catch(()=>{})}
   }
   if(offline){
    offerInstall();
@@ -195,7 +197,7 @@ export function resume(showForm=()=>{}){
       ${pin}
       ${pinBox('gamePass','Mật khẩu 6 số')}
       ${start?'':pinBox('repeatPass','Nhập lại mật khẩu')}
-      ${start?'<div class="loginOptions"><label title="Chỉ dùng trên máy riêng. Đăng xuất để xóa."><input id="rememberName" type="checkbox"> Ghi nhớ 7 ngày</label><button id="forgot" type="button">Quên mật khẩu?</button></div>':''}
+      ${start?'<div class="loginOptions"><label title="Chỉ dùng trên máy riêng. Đăng xuất để xóa."><input id="rememberName" type="checkbox"> Giữ đăng nhập 7 ngày</label><button id="forgot" type="button">Quên mật khẩu?</button></div>':''}
       <p role="alert" class="warn"></p>
       <button type="submit" class="sun">${symbol(start?'enter':'lock')}${start?'Vào chơi':'Tạo tài khoản'} </button>
       ${start?'<button type="button" id="createGame" class="sea">'+symbol('add')+' Tạo tài khoản</button>'+(installButton?'<div class="gateLinks">'+installButton+'</div>':''):'<button type="button" id="goBack">'+symbol('prev')+' Quay lại</button>'}
@@ -204,7 +206,7 @@ export function resume(showForm=()=>{}){
    if(start){
     welcome($('.pair'));bindInstall(root);setTimeout(fetchAhead,600);
     $('#watchFilm').onclick=()=>{if(!busy)welcomeFilm(warn)}
-   }else Promise.all([import('./doll.js?v=c3b8408937a4'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
+   }else Promise.all([import('./doll.js?v=5a7c2d8359af'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;
     busy=true;
@@ -217,8 +219,12 @@ export function resume(showForm=()=>{}){
    if(!start&&draft?.name)$('#accountName').value=draft.name;
    if(start){
     const name=read('anh3.lastName','');
-    $('#rememberName').checked=false;$('#accountName').value=name;
-    $('#rememberName').onchange=()=>{if(!$('#rememberName').checked)remove('anh3.lastName')};
+    $('#rememberName').checked=!keepNot();$('#accountName').value=name;
+    $('#rememberName').onchange=()=>{
+     const keep=$('#rememberName').checked;
+     if(!keep)remove('anh3.lastName');
+     try{keep?localStorage.removeItem(keepKey):localStorage.setItem(keepKey,'no')}catch{}
+    };
     $('#forgot').onclick=()=>recovery(api,$('#accountName').value.trim());
     $('#createGame').onclick=edit
    }
@@ -246,7 +252,7 @@ export function resume(showForm=()=>{}){
     try{
      const r=await api(start?'load':'new',payload);
      firstVisit=!start&&!invite;loginName=account;
-     if(start&&$('#rememberName').checked){
+     if(start?$('#rememberName').checked:!keepNot()){
       try{await remember(account,r.session);remove('anh3.lastName')}
       catch{await forget();rememberFailed=true}
      }else if(remembered())await forget();
@@ -350,6 +356,8 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   trouble=problem;
   badge.textContent=expired?'! Đăng nhập lại':problem?dirty?'! Chưa lưu được':'! Mất kết nối':'Tài khoản';
   badge.dataset.sync=expired?'expired':problem?'waiting':dirty?'saving':'saved';
+  // The account itself is in Cài đặt. Here it only speaks up about trouble.
+  badge.hidden=!expired&&!problem;
   const el=document.querySelector('#syncNote');
   if(el){el.textContent=problem;el.hidden=!problem}
  }
@@ -458,7 +466,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   dirty=last!==baseline||merged.steps.length>0;
   if(dirty){cache();timer=setTimeout(upload,300)}else remove(cacheKey);
   update();
-  refreshed();if(dropped)toast('Bản lưu lệch với máy chủ nên đã lấy bản trên máy chủ. Mở Tài khoản nếu muốn thử lấy lại phần thiếu.')
+  refreshed();if(dropped)toast('Bản lưu lệch với máy chủ nên đã lấy bản trên máy chủ. Vào Cài đặt, mở Tài khoản nếu muốn thử lấy lại phần thiếu.')
  }
  function checkLatest(force=false){
   if(pulling)return force?pulling.then(()=>{if(autoRecover)return checkLatest(true)}):pulling;
@@ -542,6 +550,6 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
 }
 
 async function recovery(api,account){
- const [{openRecovery}]=await Promise.all([import('./recovery.js?v=c3b8408937a4'),loadStyles()]);
+ const [{openRecovery}]=await Promise.all([import('./recovery.js?v=5a7c2d8359af'),loadStyles()]);
  openRecovery(api,account)
 }

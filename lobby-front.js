@@ -1,17 +1,17 @@
 // What the lobby shows around the character: header, dock, name plates and the room.
-import {kickButton} from './kick.js?v=c3b8408937a4';
-import {showScenery} from './fashion-scenes.js?v=c3b8408937a4';
-import {emblem} from './farm-art.js?v=c3b8408937a4';
-import {giftIcon} from './resources.js?v=c3b8408937a4';
-import {farmDay} from './farm.js?v=c3b8408937a4';
-import {giftReady,reachesEggs} from './mystery-egg.js?v=c3b8408937a4';
-import {missions} from './growth.js?v=c3b8408937a4';
-import {evolution} from './player.js?v=c3b8408937a4';
-import {offline} from './profile.js?v=c3b8408937a4';
-import {serverNow} from './clock.js?v=c3b8408937a4';
-import {levelProgress} from './experience.js?v=c3b8408937a4';
-import {isOpen} from './journey.js?v=c3b8408937a4';
-import {drawFaces,face,ic} from './art.js?v=c3b8408937a4';
+import {kickButton} from './kick.js?v=5a7c2d8359af';
+import {showScenery} from './fashion-scenes.js?v=5a7c2d8359af';
+import {emblem} from './farm-art.js?v=5a7c2d8359af';
+import {giftIcon} from './resources.js?v=5a7c2d8359af';
+import {farmDay} from './farm.js?v=5a7c2d8359af';
+import {giftReady,reachesEggs} from './mystery-egg.js?v=5a7c2d8359af';
+import {missions} from './growth.js?v=5a7c2d8359af';
+import {evolution} from './player.js?v=5a7c2d8359af';
+import {offline} from './profile.js?v=5a7c2d8359af';
+import {serverNow} from './clock.js?v=5a7c2d8359af';
+import {levelProgress} from './experience.js?v=5a7c2d8359af';
+import {isOpen} from './journey.js?v=5a7c2d8359af';
+import {drawFaces,face,ic} from './art.js?v=5a7c2d8359af';
 
 export function lobbyFront(app){
  const {ui,user,$,playerName,resetMissions,drawNest,save,fmt,esc,act,toast,tone,me,owner,people}=app;
@@ -120,7 +120,7 @@ export function lobbyFront(app){
    placeNames();observeNames();
    $('#heroName').classList.toggle('longName',labelName.length>8)
   }
-  const activePhotos=members.filter(p=>p.id!==me()&&p.photo).length;
+  const posing=members.filter(p=>p.id!==me()&&p.photo),activePhotos=posing.length;
   updateFlag($('#soloCamera .badge'),activePhotos,'');
   $('#soloCamera').title=activePhotos?activePhotos+' bạn đang tạo dáng':'Máy ảnh';
   if(offline){
@@ -146,9 +146,14 @@ export function lobbyFront(app){
   $('#map').hidden=!!ui.connection&&owner();
   play.hidden=offline;
   const linked=members.find(p=>p.id===0)?.activity;
-  const action=create?'create':owner()?'modes':linked?'follow':'wait';
+  // A friend in the photo room is waiting for the others, which a number on the camera hardly says.
+  const pictured=activePhotos>0&&!ui.booth?.active();
+  if(pictured&&!ui.pictured)toast(posing[0].name+' đang chờ bạn trong phòng ảnh.');
+  ui.pictured=activePhotos>0;
+  const action=create?'create':owner()?'modes':linked?'follow':pictured?'groupPhoto':'wait';
   if(play.dataset.act!==action){
-   play.dataset.act=action;play.innerHTML=ic(create?'plus':'users')+(create?'Tạo phòng':owner()?'Chọn trò':'Chờ chủ phòng')
+   play.dataset.act=action;
+   play.innerHTML=ic(create?'plus':action==='groupPhoto'?'camera':'users')+(create?'Tạo phòng':owner()?'Chọn trò':action==='groupPhoto'?'Vào chụp ảnh':'Chờ chủ phòng')
   }
   if(action==='follow')play.textContent=({caro:'Vào Caro',pool:'Vào Bida',tienlen:'Vào bàn bài'})[linked.kind]||'Vào bếp';
   play.disabled=action==='wait'||ui.busy;

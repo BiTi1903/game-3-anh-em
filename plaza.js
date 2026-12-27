@@ -1,13 +1,13 @@
-import {knownFriends} from './known-friends.js?v=c3b8408937a4';
-import {chatFeed,fitChat} from './chat-panel.js?v=c3b8408937a4';
-import {sticker,openStickers,stickerButton,messageLine} from './stickers.js?v=c3b8408937a4';
-import {voiceChat} from './voice.js?v=c3b8408937a4';
-import {roomInvites,visibleChat} from './room-invites.js?v=c3b8408937a4';
-import {bootGameChat,chatCursor,switchDraft,channelArt} from './game-chat.js?v=c3b8408937a4';
-import {chatText,EMOTES,inviteLife,lobbyChatLife,mergeChat,reactions,roomKeep} from './chat.js?v=c3b8408937a4';
-import {glyph} from './scene-ui.js?v=c3b8408937a4';
-import {grow,gardenState,helping,helpsLeft,points,receiveGifts} from './farm.js?v=c3b8408937a4';
-import {serverNow} from './clock.js?v=c3b8408937a4';
+import {knownFriends} from './known-friends.js?v=5a7c2d8359af';
+import {chatFeed,fitChat} from './chat-panel.js?v=5a7c2d8359af';
+import {sticker,openStickers,stickerButton,messageLine} from './stickers.js?v=5a7c2d8359af';
+import {voiceChat} from './voice.js?v=5a7c2d8359af';
+import {roomInvites,visibleChat} from './room-invites.js?v=5a7c2d8359af';
+import {bootGameChat,chatCursor,switchDraft,channelArt} from './game-chat.js?v=5a7c2d8359af';
+import {chatText,EMOTES,inviteLife,lobbyChatLife,mergeChat,reactions,roomKeep} from './chat.js?v=5a7c2d8359af';
+import {glyph} from './scene-ui.js?v=5a7c2d8359af';
+import {grow,gardenState,helping,helpsLeft,points,receiveGifts} from './farm.js?v=5a7c2d8359af';
+import {serverNow} from './clock.js?v=5a7c2d8359af';
 
 export function offlineTime(last,now){
  if(!last)return 'Đang vắng';
@@ -472,11 +472,20 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
  }
 
  let lastPlaza=0;
+ // Nobody has touched the lobby for a while: look around less often. The next
+ // touch asks at once, and ten seconds keeps this player online for the others.
+ let touched=Date.now(),resting=false;
+ const idleAfter=45000;
+ function stir(){
+  touched=Date.now();
+  if(resting){resting=false;wake()}
+ }
  function schedule(){
   clearTimeout(timer);
   if(stopped||offline)return;
   const open=chatOpen||gameChat?.open()||invites?.picking();
-  const delay=open?1100:channel||listOpen?1500:2500,lobbyTab=open&&scope!=='room';
+  resting=!open&&!channel&&!listOpen&&Date.now()-touched>idleAfter;
+  const delay=open?1100:channel||listOpen?1500:resting?10000:2500,lobbyTab=open&&scope!=='room';
   timer=setTimeout(async()=>{
    if(!stopped&&!document.hidden){
     if(syncChannel())renderChat();
@@ -512,7 +521,8 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
    changes.observe(root,{attributes:true,attributeFilter:['hidden','open']})
   }
   document.addEventListener('visibilitychange',wake);
-  window.addEventListener('online',wake)
+  window.addEventListener('online',wake);
+  for(const event of ['pointerdown','keydown'])window.addEventListener(event,stir,{capture:true,passive:true})
  }
  renderOnline();
  renderChat();
@@ -527,6 +537,7 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
    stopped=true;clearTimeout(timer);changes?.disconnect();
    document.removeEventListener('visibilitychange',wake);
    window.removeEventListener('online',wake);
+   for(const event of ['pointerdown','keydown'])window.removeEventListener(event,stir,true);
    voice?.leave()
   },
   trigger(emote){send({emote})}
