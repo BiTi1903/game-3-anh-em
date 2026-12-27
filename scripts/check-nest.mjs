@@ -312,7 +312,8 @@ for(const [width,height] of [[390,844],[667,375]])test('A special piece is bough
  await press(p,'[data-tool=more]');await press(p,'[data-do=shine]');await press(p,'[data-do=shine]');s=await saved(p);assert.equal(s.nest.shine.zcrown,2);assert.equal(s.gems,200-items.zcrown.gems);assert.ok(s.coins<90000);await press(p,'[data-tool=done]');
  // It is carried into the garden, and the old slipper stays just as it was.
  const kept=await row('zslipper');assert.deepEqual([kept[4],kept[6],kept[7],kept[9]],[60,3,260,25]);
- await still(p);const [,,x,z,y]=await row('zcrown');await p.mouse.move(width*.3,height*.7);for(let i=0;i<16;i++)await p.mouse.wheel(0,90);await still(p);await p.touchscreen.tap(...await at(p,x/100,y/100+.15,z/100));
+ await still(p);const [,,x,z,y]=await row('zcrown');// The wheel turns over the home, not over the shelf below or beside it.
+ await p.mouse.move(width*.3,height*.4);for(let i=0;i<16;i++)await p.mouse.wheel(0,90);await still(p);await p.touchscreen.tap(...await at(p,x/100,y/100+.15,z/100));
  for(let i=0;i<16;i++)await p.mouse.wheel(0,90);await still(p);
  await drag(p,await at(p,x/100,y/100+.15,z/100),await at(p,-1.5,0,3.8));
  const down=await row('zcrown');assert.ok(down[4]===0&&Math.hypot(down[2]+150,down[3]-380)<60,JSON.stringify(down));assert.deepEqual(await row('zslipper'),kept);
