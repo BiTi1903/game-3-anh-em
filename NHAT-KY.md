@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 27/12/2026 · Tổ Ấm: năm mẫu nhà trọn bộ (PR 106)
+## 27/12/2026 · Tổ Ấm: năm mẫu nhà trọn bộ (PR 107)
 
 - Xây nhà có nút **Mẫu nhà trọn bộ** ở công cụ Phòng và Mái, mục Thêm cũng có. Mua một lần là có cả nhà, mẫu tường, cửa, mái riêng và đồ bày sẵn.
 - Năm mẫu: Biệt thự trong suốt 45.000 vàng (cấp nhà 5), Lâu đài cổ tích 68.000 vàng (cấp 7), Lâu đài pha lê 1.800 kim cương (cấp 8), Cung điện hoàng gia 120.000 vàng (cấp 9), Cung điện ngân hà 2.800 kim cương (cấp 10).
