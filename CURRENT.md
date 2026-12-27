@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `cac733a`.
+Đối chiếu tới commit `fbdeb50`.
 
 ## Đang chạy
 - Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 6 đặt ở T2 lên T3.
@@ -57,7 +57,9 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
-- Tổ Ấm: ba bộ Tele siêu phẩm mua bằng kim cương. Chưa đo độ mượt và chưa nghe tiếng trên máy thật.
+- Tổ Ấm: ba bộ Tele siêu phẩm mua bằng kim cương. Chưa xem độ mượt và chưa nghe tiếng trên máy thật.
+- Tổ Ấm: ngoại cảnh mới có cực quang quanh năm, ngân hà xoay dưới đảo, 12 cung hoàng đạo, trời ngọc trai ban ngày, thác quanh đảo. Chưa đo độ mượt trên điện thoại thật.
+- Thời trang: bốn cặp set đồ bơi, nền Bãi biển nắng. Chưa thử độ mượt trên điện thoại thật.
 - Tổ Ấm: nút quay lại ở nhà người khác chạy hiệu ứng Tele về nhà, vòng sáng Tele nằm đúng mặt đất. Chưa thử trên điện thoại thật.
 - Tổ Ấm: khách lái xe của chủ nhà tới cầu thì xe về chỗ cũ, khách đi bộ qua. Chưa thử bằng hai máy thật.
 - Sảnh: Tổ Ấm lên bãi cỏ cạnh Vườn Hộ Vệ, Danh Vọng xuống thanh dưới. Chưa thử trên điện thoại thật.

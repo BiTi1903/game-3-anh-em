@@ -9,6 +9,19 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Bạn cùng nhà cũng thấy hiệu ứng, chỉ tối quanh người vừa tới. Máy chậm tự giảm số điểm ảnh của hiệu ứng.
 - Đã chạy bài test mua, trang bị, Tele ở bốn cỡ màn và xem trên máy ảo. Chưa đo độ mượt, chưa nghe tiếng trên máy thật.
 
+## 27/12/2026 · Tổ Ấm: ngoại cảnh vũ trụ, cực quang quanh năm (PR 117)
+
+- Ban đêm: cực quang nhiều lớp cả bốn mùa, mỗi mùa một bộ màu, ánh màu hắt nhẹ lên mái và cỏ. Dưới đảo có ngân hà xoay chậm. 12 cung hoàng đạo quanh trời lần lượt sáng lên. Tinh vân và dải ngân hà vẽ lại, nhiều sao hơn.
+- Ban ngày: trời chuyển từ tím hồng, xanh ngọc tới lam, có dải lụa ánh sáng, mây ánh ngũ sắc, quầng cầu vồng quanh mặt trời, sao lấp lánh và xoáy mây ngọc dưới đảo. Hoàng hôn có bảng màu riêng.
+- Đảo: thác chảy quanh mép đất, ban đêm là ánh sao. Đáy đảo có cụm pha lê phát sáng, đá không còn đen kịt. Nhà bên cạnh cũng có.
+- Chỉ đổi hình ảnh, không đổi luật hay bản lưu. Đã xem ngày, hoàng hôn, đêm, mưa, tuyết ở khung ngang và dọc bằng GPU giả lập. Chưa đo độ mượt trên điện thoại thật.
+
+## 27/12/2026 · Thời trang: tám set đồ bơi đi biển (PR 116)
+
+- Nữ: Dưa Hấu Mát Lạnh, Công Chúa Vỏ Sò, Kẹo Sọc Thủy Thủ, Dâm Bụt Hawaii. Nam: Dứa Nhiệt Đới, Tay Lướt Sóng, Cứu Hộ Bãi Biển, Đảo Dừa Nắng. Mỗi set có áo, váy hoặc quần, dép hở, đồ đeo lưng, đồ đội đầu và kiểu tóc, mua lẻ hay mua cả bộ đều được.
+- Nhân vật dáng trẻ con nên đồ bơi che kín thân: nữ áo liền kèm váy bơi, nam áo bơi kèm quần bơi.
+- Mặc đủ set thì có nền Bãi biển nắng. Giá cả bộ từ 3.500 đến 5.330 vàng, sửa trong admin mục Quần áo.
+- Đã xem trong tủ đồ trên máy ảo màn dọc và ngang, chạy bài test bộ đồ. Chưa thử độ mượt trên điện thoại thật.
 ## 27/12/2026 · Tổ Ấm: Tele về nhà, hiệu ứng Tele hết chéo (PR 115)
 
 - Đang ở nhà người khác, bấm nút quay lại hoặc Về nhà mình thì hiệu ứng Tele chạy ở chỗ đang đứng rồi chạy lần nữa trước cửa nhà mình. Dùng mẫu đang trang bị. Bấm quay lại nhiều lần không thoát ra sảnh.

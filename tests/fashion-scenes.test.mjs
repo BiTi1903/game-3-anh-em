@@ -35,7 +35,7 @@ test('Every complete outfit has a theme, signature art is unique, and no unused 
  }
  const files=await readdir(new URL('../public/art/',import.meta.url));
  assert.deepEqual(files.filter(f=>f.startsWith('runway-')).map(f=>'art/'+f).sort(),[...urls].sort());
- assert.equal(urls.size,20)
+ assert.equal(urls.size,21)
 });
 
 test('Late images never replace the current outfit or the default background',async t=>{
