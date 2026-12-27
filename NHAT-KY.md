@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 27/12/2026 · Tổ Ấm: chọn bài rồi tự đánh đàn, tám nhạc cụ mới (PR XXX)
+## 27/12/2026 · Tổ Ấm: chọn bài rồi tự đánh đàn, tám nhạc cụ mới (PR 123)
 
 - Ngồi vào đàn thì hiện danh sách 23 bài: cổ điển, lễ hội, dân ca. **Thong thả** thì nốt dừng lại chờ chạm, **Đúng nhịp** thì nốt rơi theo nhạc và chấm ba sao, **Nghe đàn** thì nhân vật tự đàn. **Đàn tự do** mở cả bàn phím. Máy tính bấm D F J K, hoặc A tới L khi đàn tự do.
 - Tiếng đàn thu thật từ kho VCSL (CC0), tám bộ: đại dương cầm, dương cầm đứng, pha lê, điện tử, đàn hạc, đàn tranh, ghi-ta, mộc cầm. Bài nào cũng là giai điệu đã hết bản quyền.
