@@ -2,6 +2,12 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Sảnh: Tổ Ấm lên bãi cỏ, Danh Vọng xuống thanh dưới (PR 113)
+
+- Tổ Ấm và Sảnh Danh Vọng đổi chỗ cho nhau. Tổ Ấm là hình ngôi nhà lớn cạnh Vườn Hộ Vệ, giữ số báo có khách và dấu lên cấp. Danh Vọng nằm giữa Thời trang và Nhiệm vụ.
+- Khi có nhóm, Tổ Ấm vẫn ở sảnh. Màn ngang thu nhỏ Tổ Ấm và Vườn Hộ Vệ để không che các bạn trong phòng.
+- Đã xem trên máy ảo ở tám cỡ màn dọc và ngang, có mục tiêu và có nhóm. Chưa thử trên điện thoại thật.
+
 ## 27/12/2026 · Tổ Ấm: đồ bay không xuyên nhà, ngoại cảnh nhiều phía, lời mời ngắm thú ngân hà (đẩy thẳng main, không PR)
 
 - Đệm mây và mọi món biết bay lên cao hơn mái rồi mới qua nhà. Đặt trong phòng thì lướt ra bằng cửa. Hạ xuống luôn chọn chỗ trống ngoài mái. Trước đây độ cao bay thấp hơn mái dốc và vừa lên vừa đi ngang.

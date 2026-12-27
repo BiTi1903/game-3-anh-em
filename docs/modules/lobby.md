@@ -2,7 +2,7 @@
 
 Điểm vào của game, màn sảnh, cửa sổ chung, Cài đặt, phim mở đầu và cài lên điện thoại.
 
-Đối chiếu tới commit `c1ed9b0`.
+Đối chiếu tới commit `2f7fc1b`.
 
 ## Luồng chính
 - Lớp trời ở màn tải dùng hai ảnh trong suốt `app/zodiac.svg` và `app/north-star.svg`. Nền Android khi WebView chưa sẵn sàng do ứng dụng vẽ riêng.
@@ -11,6 +11,7 @@
 - Khi chơi online, `island.js` gắn `mountMailbox` cạnh chat. Khi sảnh báo `mailStamp` mới, gọi `mailBadge` để cập nhật chấm đỏ và dải chữ, kể cả trong trận. Đọc thư, mở lại game hoặc có mạng trở lại cũng làm mới. Mốc 90 giây chỉ dùng để kiểm tra lại khi không có tin mới. Lọc chưa đọc ở máy chủ trước khi chia trang. Mở thư mới đánh dấu đã đọc.
 - `#mailRibbon` nhận riêng thông báo từ `mailBadge`. Gắn trực tiếp vào trang để chạy liên tục khi chuyển màn, vào trận, mở chat hay hộp thoại. Lớp nổi dùng `popover=manual` và `pointer-events:none`, không có nút hay cửa sổ đọc. Xoay máy giữ tiến độ. Khi giảm chuyển động, từng đoạn chữ lần lượt hiện ra.
 - Dải chữ tạm dừng khi trang ở nền. Chạy hết mới ghi mã thứ tự theo `profileKey()` trên thiết bị. Không tạo biên nhận thư. Thu hồi có hiệu lực ở lần đồng bộ kế tiếp.
+- Ba cổng trên bãi cỏ là Đảo Kỳ Bí, Tổ Ấm (`#nest`) và Vườn Hộ Vệ. Sảnh Danh Vọng (`#fameDoor`) ở thanh dưới. Màn ngang có nhóm thì Tổ Ấm và Vườn Hộ Vệ thu nhỏ để cùng nằm trên cột nút chơi.
 - Màn dọc đặt ba cổng ở cùng một hàng. Ảnh trong `app/` dùng lại cho nút, nhóm đảo và chuyển cảnh. Kiểm tra cả trường hợp có nhiệm vụ, thư mới và thông báo ở 320 × 568 và 568 × 320.
 - Trong `welcome-film.js`, `.filmLoad` bọc cả lâu đài và thẻ tiến độ. Ẩn cả lớp khi phim phát. Vòng hoàng đạo và sao trong `app/` xoay bằng CSS nếu thiết bị cho phép. Đây là màn tải tài nguyên trước trailer.
 - Phim mở đầu hỏi trước khi tải: bản nhẹ 18 MB hoặc 2K 73 MB (`ask`). Phim đã có trên máy phát ngay, không hỏi. Test trình duyệt đi qua câu hỏi bằng `choose` trong `check-welcome-film.mjs`.

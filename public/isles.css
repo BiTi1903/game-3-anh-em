@@ -5,7 +5,7 @@
 :is(#isles,#hobbies) .lifeFlag.mealReady{background:var(--ui-bar)}
 :is(#isles,#hobbies) .lifeFlag.aimed{background:#ffd762;color:#4a2b05}
 
-#lobby :is(#greenhouse span,#fameDoor span),:is(#isles,#hobbies) .placeName{
+#lobby :is(#greenhouse span,#nest span),:is(#isles,#hobbies) .placeName{
  border:1.5px solid #ffe196;border-radius:1em;
  background:linear-gradient(165deg,#483678,#181939 62%,#242d61);color:#fff7d7;
  box-shadow:inset 0 0 0 2px #ffda871b,0 2px 0 #693f3f,0 5px 10px #1b0f4d55;
