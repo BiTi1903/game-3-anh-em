@@ -2,6 +2,10 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 28/12/2026 · Tổ Ấm: tuyết không phủ trắng mặt nước (PR 125)
+
+- Mùa đông, nước trong hồ bơi, ao, đài phun và bồn sục giữ màu xanh. Trước đây tuyết phủ trắng cả đáy hồ, nhìn như hồ cạn. Thành hồ, sàn gỗ và đồ xung quanh vẫn có tuyết.
+- Đã xem 18 món có nước dưới tuyết và cảnh sân mùa đông ban ngày, ban đêm trên máy ảo. Chưa thử trên điện thoại thật.
 ## 28/12/2026 · Tổ Ấm: hồ bơi bơi được thật và 38 món trang trí mới (PR 124)
 
 - Kệ **Hồ bơi** mới có 16 món. Bốn hồ: Bể bơi gia đình (3.200 vàng), Bể cầu trượt xoắn (6.800 vàng), Hồ thác nhiệt đới (320 kim cương), Bể vô cực (420 kim cương). Kèm bồn sục, cá heo phun nước, quầy nước ép, giường mây, ghế nằm có dù, dừa quấn đèn, phao và đèn sen thả nổi trên mặt nước.

@@ -73,3 +73,10 @@ test('A buyer watches somebody swim and leap, and a large pool keeps people at t
  assert.equal(driverFit('wpool',200),1);assert.equal(driverFit('wpool',50),.5);
  const p=keepIn(basins.wlagoon,{x:9,z:9});wet(basins.wlagoon,p,.3)
 });
+
+test('Snow leaves the water open, and a material without the marks of a model still compiles',async()=>{
+ const {dress}=await import('../public/nest-paint.js'),T=await import('../public/three.module.min.js');
+ const shader=o=>{const s={uniforms:{},vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader};dress(new T.MeshStandardMaterial(),o).onBeforeCompile(s);return s.fragmentShader};
+ assert.match(shader({surf:true,air:'item'}),/airSnow\*=1\.-max\(step\(1\.5,vSurf\.x\)/);
+ for(const air of ['item','leaf','ground','rim','roof'])assert.doesNotMatch(shader({air}),/vSurf/,air)
+});
