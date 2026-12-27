@@ -2,6 +2,11 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Tổ Ấm: tường tự ẩn ở mọi góc xoay (PR SOPR)
+
+- Ở góc Tổng quát và lúc sửa nhà, xoay hoặc nghiêng tới đâu thì tường nằm giữa camera và phòng cũng tự ẩn. Trước đây, khi nhìn gần thẳng mặt nhà, tường bên và vách ngăn vẫn đứng che phòng. Nhà bên dùng cùng luật.
+- Kiểm tra bằng nhà mẫu trong trình duyệt ở màn dọc và ngang. Chưa thử trên điện thoại thật.
+
 ## 27/12/2026 · Tổ Ấm: chữ Mới giữ tới khi mua (PR 110)
 
 - Đồ, tường, sàn, mái, cửa, mặt đất, mẫu nhà trọn bộ và Kho báu mở ở cấp nhà hiện tại luôn có chữ Mới. Mua món nào thì món đó hết chữ. Nhà lên cấp nữa thì chữ Mới chuyển sang đồ của cấp mới.

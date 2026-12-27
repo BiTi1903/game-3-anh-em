@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {besides,neighbourhood,rowOf} from '../public/nest-neighbours.js';
 import * as T from '../public/three.module.min.js';
 import {crossing,planks,street,joined} from '../public/nest-street.js';
-import {packs,decode,lotOf,roomsOf,emptyHome,addItem,builtFloors} from '../public/nest-rules.js';
+import {packs,decode,lotOf,roomsOf,edge,emptyHome,addItem,builtFloors} from '../public/nest-rules.js';
 import {layRoom} from '../public/nest-hands.js';
 import {walkways} from '../public/nest-walk.js';
-import {buildCeiling} from '../public/nest-build.js';
+import {buildCeiling,tallRule,wallSides} from '../public/nest-build.js';
 import {paints} from '../public/nest-paint.js';
 
 const people=n=>Array.from({length:n},(_,i)=>({id:'p'+i,name:'Bạn '+i}));
@@ -84,14 +84,14 @@ test('The homes beside are looked at like the own one: roof, walls and floor',as
  lane.view({out:true,walls:'cut',f:0,face:[1,1]});
  await lane.set([{side:1,key:'a',name:'A',home:two,level:15},{side:-1,key:'b',name:'B',home:one,level:3}]);
  for(const i of [0,1]){assert.ok(has(i,'roof0'));assert.ok(has(i,'walls0full'));assert.ok(!has(i,'in,'),'nothing is drawn under a roof')}
- for(const [v,walls] of [[{walls:'cut',face:[1,1]},'walls0cut1,1'],[{walls:'cut',face:[-1,1]},'walls0cut-1,1'],[{walls:'low',face:[1,1]},'walls0low'],[{walls:'full',face:[1,1]},'walls0full']]){
+ for(const [v,walls] of [[{walls:'cut',face:[1,1]},'walls0cut'],[{walls:'cut',face:[-1,1]},'walls0cut'],[{walls:'low',face:[1,1]},'walls0low'],[{walls:'full',face:[1,1]},'walls0full']]){
   lane.view({out:false,f:0,...v});await still();
-  for(const i of [0,1]){assert.ok(!has(i,'roof'));assert.deepEqual(shown(i).filter(k=>k.startsWith('walls')),[walls]);assert.ok(has(i,'floor0'));assert.ok(has(i,'in,'),'furniture stands in the open rooms')}
+  for(const i of [0,1]){assert.ok(!has(i,'roof'));assert.deepEqual(shown(i).filter(k=>k.startsWith('walls')).map(k=>k.replace(/cut[01]+$/,'cut')),[walls]);assert.ok(has(i,'floor0'));assert.ok(has(i,'in,'),'furniture stands in the open rooms')}
  }
  // A home without a second floor keeps showing its ground floor.
  lane.view({out:false,f:1,walls:'cut',face:[1,1]});await still();
- assert.deepEqual(shown(1).filter(k=>k.startsWith('walls')),['walls0cut1,1']);
- const tall=two.floors.slice(0,lotOf(15).floors).filter((q,f)=>f<2&&(q.walls.size||q.tiles.size)).length;assert.deepEqual(shown(0).filter(k=>k.startsWith('walls')),tall>1?['walls0full','walls1cut1,1']:['walls0cut1,1']);
+ const walls=i=>shown(i).filter(k=>k.startsWith('walls')).map(k=>k.replace(/cut[01]+$/,'cut'));assert.deepEqual(walls(1),['walls0cut']);
+ const tall=two.floors.slice(0,lotOf(15).floors).filter((q,f)=>f<2&&(q.walls.size||q.tiles.size)).length;assert.deepEqual(walls(0),tall>1?['walls0full','walls1cut']:['walls0cut']);
  lane.view({out:true,f:0,walls:'cut',face:[1,1]});await still();assert.ok(has(0,'roof0')&&has(1,'roof0'))
  const friend=emptyHome();
  for(const f of [0,1,2])layRoom(friend,f,{x1:-4,z1:-4,x2:4,z2:4});
@@ -110,6 +110,19 @@ test('The homes beside are looked at like the own one: roof, walls and floor',as
   assert.deepEqual(shown(0).sort(),shown(1).sort())
  }
  lane.clear()
+});
+
+test('A wall between the camera and a room is cut from every side, also when the view is nearly straight',()=>{
+ const home=emptyHome();layRoom(home,0,{x1:-6,z1:-3,x2:0,z2:3});layRoom(home,0,{x1:0,z1:-3,x2:6,z2:3});
+ const {walls}=home.floors[0],rooms=roomsOf(home,0,lotOf(6)),ask=wallSides(walls),up=(x,z)=>{const rule=tallRule(rooms,'cut',ask({x,z,far:16}).side),at=(x,z,d)=>!!rule(walls.get(edge(x,z,d)));return {left:at(-6,0,1),middle:at(0,0,1),right:at(6,0,1),back:at(-2,-3,0),front:at(-2,3,0)}};
+ // Straight ahead only the front is in the way, and the partition is seen from its edge.
+ assert.deepEqual(up(0,14),{left:true,middle:true,right:true,back:true,front:false});
+ // A little to one side the partition hides a corner, further on the outer wall does.
+ assert.deepEqual(up(-3,14),{left:true,middle:false,right:true,back:true,front:false});
+ assert.deepEqual(up(-9,12),{left:false,middle:false,right:true,back:true,front:false});
+ assert.deepEqual(up(9,-12),{left:true,middle:false,right:false,back:false,front:true});
+ // It takes more to change a wall than to keep it as it is.
+ up(0,14);assert.equal(up(.8,14).middle,true);up(3,14);assert.equal(up(.8,14).middle,false)
 });
 
 test('Lamps and roofs of homes side by side share one map without mixing',()=>{
