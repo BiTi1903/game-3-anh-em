@@ -2,7 +2,7 @@
 
 Bốn bảng độc lập của Đảo Mây, Đảo Pet, Đảo San Hô và Tổ Ấm. Mỗi sảnh 3D có ba bục vinh danh và danh sách Top 10.
 
-Đối chiếu tới commit `59c057f`.
+Đối chiếu tới commit `2f7fc1b`.
 
 ## Luồng chính
 
