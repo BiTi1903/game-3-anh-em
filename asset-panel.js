@@ -1,4 +1,4 @@
-import {openAssets,assetPlan,assetStatus,watchAssets,hurryAssets,pauseAssets,keepAssets,skipAssets,setAssets,repairAssets,clearAssets,knowsWifi} from './asset-store.js?v=210f3a7f1ae0';
+import {openAssets,assetPlan,assetStatus,watchAssets,hurryAssets,pauseAssets,keepAssets,skipAssets,setAssets,repairAssets,clearAssets,knowsWifi} from './asset-store.js?v=a9c3e841e840';
 
 const size=bytes=>(bytes/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+' MB';
 // Never show 100% while something is still missing.

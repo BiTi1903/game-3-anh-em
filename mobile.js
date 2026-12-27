@@ -1,5 +1,5 @@
-import {symbol} from './symbols.js?v=210f3a7f1ae0';
-import {glyph} from './scene-ui.js?v=210f3a7f1ae0';
+import {symbol} from './symbols.js?v=a9c3e841e840';
+import {glyph} from './scene-ui.js?v=a9c3e841e840';
 const androidApp=/Anh3Android\//.test(navigator.userAgent);
 const homeScreen=androidApp||navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
 const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);

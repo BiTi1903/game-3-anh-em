@@ -1,16 +1,16 @@
 // What the player has reached: tasks, levels, the doors that open and the save after each change.
-import {discoveryLevel} from './discoveries.js?v=210f3a7f1ae0';
-import {site} from './site.js?v=210f3a7f1ae0';
-import {advanceTasks,milestones,rank,resetDaily} from './growth.js?v=210f3a7f1ae0';
-import {evolution} from './player.js?v=210f3a7f1ae0';
-import {symbol} from './symbols.js?v=210f3a7f1ae0';
-import {newItems,showPrizes,unlocked} from './unlocks.js?v=210f3a7f1ae0';
-import {gameDate} from './clock.js?v=210f3a7f1ae0';
-import {levelOf} from './experience.js?v=210f3a7f1ae0';
-import {offline,profileKey} from './profile.js?v=210f3a7f1ae0';
-import {mayRise} from './nest-note.js?v=210f3a7f1ae0';
-import {doorNeed} from './door-needs.js?v=210f3a7f1ae0';
-import {doorNotes,doorOf,featureNames,featureOf,goals,isOpen,journeyHint,lockText,opensBetween,paced,settleGoals,spotOf,waitingGifts} from './journey.js?v=210f3a7f1ae0';
+import {discoveryLevel} from './discoveries.js?v=a9c3e841e840';
+import {site} from './site.js?v=a9c3e841e840';
+import {advanceTasks,milestones,rank,resetDaily} from './growth.js?v=a9c3e841e840';
+import {evolution} from './player.js?v=a9c3e841e840';
+import {symbol} from './symbols.js?v=a9c3e841e840';
+import {newItems,showPrizes,unlocked} from './unlocks.js?v=a9c3e841e840';
+import {gameDate} from './clock.js?v=a9c3e841e840';
+import {levelOf} from './experience.js?v=a9c3e841e840';
+import {offline,profileKey} from './profile.js?v=a9c3e841e840';
+import {mayRise} from './nest-note.js?v=a9c3e841e840';
+import {doorNeed} from './door-needs.js?v=a9c3e841e840';
+import {doorNotes,doorOf,featureNames,featureOf,goals,isOpen,journeyHint,lockText,opensBetween,paced,settleGoals,spotOf,waitingGifts} from './journey.js?v=a9c3e841e840';
 
 export function lobbyProgress(app){
  const {ui,user,$,closed,toast,tone,cloud,openMode}=app;
@@ -41,8 +41,7 @@ export function lobbyProgress(app){
  function drawJourney(){
   const lobby=$('#lobby'),chip=$('#goal'),hint=journeyHint(user);
   lobby.dataset.hold=['ranks','cameraMenu'].filter(k=>!isOpen(user,featureOf(k))).join(' ');
-  drawGreenhouse();drawNest();
-  $('#fameDoor').hidden=offline||!isOpen(user,featureOf('fame'))||site.closed.includes('fame');
+  drawGreenhouse();drawNest();drawFame();
   chip.hidden=!hint;
   if(chip.dataset.hint!==hint){chip.innerHTML=hint;chip.dataset.hint=hint}
  }
@@ -52,15 +51,19 @@ export function lobbyProgress(app){
   const door=$('#greenhouse');
   door.hidden=!isOpen(user,'guard')||site.closed.includes('guard');
   if(door.hidden)return;
-  const {doorSign}=await import('./guard-door.js?v=210f3a7f1ae0'),{title,goal,gift,lit}=doorSign(user),mark=door.querySelector('.lit');
+  const {doorSign}=await import('./guard-door.js?v=a9c3e841e840'),{title,goal,gift,lit}=doorSign(user),mark=door.querySelector('.lit');
   door.lastElementChild.innerHTML='<em>Vườn Hộ Vệ</em><b>'+title+'<i> · '+goal+'</i></b>'+(gift?'<small class="gift">'+gift+'</small>':'');
   door.setAttribute('aria-label','Vườn Hộ Vệ. '+[title,goal,gift].filter(Boolean).join('. '));
   mark.hidden=lit<0;if(lit>=0)mark.src='art/guard-mark'+lit+'.webp'
  }
- // Tổ Ấm in the dock: its badge says that a guest or a new house waits there.
+ // Sảnh Danh Vọng in the dock, which is drawn again with every menu.
+ function drawFame(){
+  const door=$('#fameDoor');
+  if(door)door.hidden=offline||!isOpen(user,featureOf('fame'))||site.closed.includes('fame')
+ }
+ // Tổ Ấm on the lawn: its badge says that a guest or a new house waits there.
  function drawNest(){
   const door=$('#nest'),home=user.nest;
-  if(!door)return;
   door.hidden=!isOpen(user,'nest')||site.closed.includes('nest');
   const rise=!!home&&mayRise(profileKey(),home,user.coins),gift=!home?'Nhận nhà mới':rise?'Nhà lên cấp được rồi':home.day!==gameDate()?'Có khách ghé chơi':'',badge=door.querySelector('.badge');
   badge.hidden=!gift;badge.textContent=rise?'↑':'1';badge.classList.toggle('rise',rise);
@@ -120,7 +123,7 @@ export function lobbyProgress(app){
   user.look[51]=evolution(user);return cloud.save(wait)
  }
  function openBook(source){
-  openMode(()=>import('./tour.js?v=210f3a7f1ae0'),m=>{
+  openMode(()=>import('./tour.js?v=a9c3e841e840'),m=>{
    if(source!=='quests'&&document.querySelector('dialog[open]'))return;
    ui.shownPage=discoveryLevel(user);
    m.discover(user,tone,source).then(action=>{
@@ -129,5 +132,5 @@ export function lobbyProgress(app){
    })
   })
  }
- return {resetMissions,earn,drawNest,locked,showDoors,goDoor,save,openBook};
+ return {resetMissions,earn,drawFame,drawNest,locked,showDoors,goDoor,save,openBook};
 }

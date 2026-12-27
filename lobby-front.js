@@ -1,20 +1,20 @@
 // What the lobby shows around the character: header, dock, name plates and the room.
-import {kickButton} from './kick.js?v=210f3a7f1ae0';
-import {showScenery} from './fashion-scenes.js?v=210f3a7f1ae0';
-import {emblem} from './farm-art.js?v=210f3a7f1ae0';
-import {giftIcon} from './resources.js?v=210f3a7f1ae0';
-import {farmDay} from './farm.js?v=210f3a7f1ae0';
-import {giftReady,reachesEggs} from './mystery-egg.js?v=210f3a7f1ae0';
-import {missions} from './growth.js?v=210f3a7f1ae0';
-import {evolution} from './player.js?v=210f3a7f1ae0';
-import {offline} from './profile.js?v=210f3a7f1ae0';
-import {serverNow} from './clock.js?v=210f3a7f1ae0';
-import {levelProgress} from './experience.js?v=210f3a7f1ae0';
-import {isOpen} from './journey.js?v=210f3a7f1ae0';
-import {drawFaces,face,ic} from './art.js?v=210f3a7f1ae0';
+import {kickButton} from './kick.js?v=a9c3e841e840';
+import {showScenery} from './fashion-scenes.js?v=a9c3e841e840';
+import {emblem} from './farm-art.js?v=a9c3e841e840';
+import {giftIcon} from './resources.js?v=a9c3e841e840';
+import {farmDay} from './farm.js?v=a9c3e841e840';
+import {giftReady,reachesEggs} from './mystery-egg.js?v=a9c3e841e840';
+import {missions} from './growth.js?v=a9c3e841e840';
+import {evolution} from './player.js?v=a9c3e841e840';
+import {offline} from './profile.js?v=a9c3e841e840';
+import {serverNow} from './clock.js?v=a9c3e841e840';
+import {levelProgress} from './experience.js?v=a9c3e841e840';
+import {isOpen} from './journey.js?v=a9c3e841e840';
+import {drawFaces,face,ic} from './art.js?v=a9c3e841e840';
 
 export function lobbyFront(app){
- const {ui,user,$,playerName,resetMissions,drawNest,save,fmt,esc,act,toast,tone,me,owner,people}=app;
+ const {ui,user,$,playerName,resetMissions,drawFame,drawNest,save,fmt,esc,act,toast,tone,me,owner,people}=app;
  let lastReadyQuests=null;
  function showMenu(){
   resetMissions();
@@ -26,9 +26,9 @@ export function lobbyFront(app){
   lastReadyQuests=readyCount;
   const item=(key,i,name,extra='')=>act(key,emblem(i)+'<span class="dockName">'+name+'</span>'+extra,'');
   $('#menu').innerHTML=item('dress',0,'Thời trang')+
-   '<button id="nest" data-act="nest" hidden><img class="illustration" alt="" src="art/nest-house.webp"><span class="dockName">Tổ Ấm</span><i class="badge" hidden>1</i></button>'+
+   '<button id="fameDoor" data-act="fame" hidden><img class="illustration" alt="" src="app/laurels.webp"><span class="dockName">Danh Vọng</span></button>'+
    item('quests',2,'Nhiệm vụ',readyCount?'<i class="badge questPulse">'+readyCount+'</i>':'')+item('ranks',3,'Xếp hạng');
-  drawNest()
+  drawFame();drawNest()
  }
  // Measure only when a visible name plate changes size, never on room ticks.
  const labels=new ResizeObserver(entries=>{

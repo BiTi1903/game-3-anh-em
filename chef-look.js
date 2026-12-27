@@ -1,8 +1,8 @@
 // What a dressed character is made of, read once from the saved look.
-import {atelier} from './atelier.js?v=210f3a7f1ae0';
-import {brass,group,ivory,navy,peach} from './model-colors.js?v=210f3a7f1ae0';
-import {hairOf,shirtOf} from './garment-colors.js?v=210f3a7f1ae0';
-import {skinOf} from './closet.js?v=210f3a7f1ae0';
+import {atelier} from './atelier.js?v=a9c3e841e840';
+import {brass,group,ivory,navy,peach} from './model-colors.js?v=a9c3e841e840';
+import {hairOf,shirtOf} from './garment-colors.js?v=a9c3e841e840';
+import {skinOf} from './closet.js?v=a9c3e841e840';
 
 export function chefLook(kit,who){
  const {cyl,star}=kit;
