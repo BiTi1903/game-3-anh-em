@@ -1,6 +1,7 @@
 // The same effect plays on the shop card and over the spot where a player lands.
 // Coordinates are in a 200-unit circle, with the feet at (0,0). Everything stands
 // upright on the screen and is even on its left and right.
+import {grand,paintGrand,warmGrand} from './nest-portals-grand.js';
 const tau=Math.PI*2,clamp=x=>Math.max(0,Math.min(1,x));
 const light={
  mist:['#a9eaff','#eaffff'],lotus:['#22efc2','#ffa2e8'],solar:['#ff763d','#ffe672'],
@@ -175,18 +176,23 @@ const span=(list,k)=>{const n=list.map(q=>q[k]);return Math.max(...n)-Math.min(.
 export function nestPortals({ui,box}){
  function play(canvas,key,point,local){
   const c=canvas.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,start=performance.now();
-  if(!c||!Object.hasOwn(light,key)){canvas.remove();return}
-  let observer;
+  const big=Object.hasOwn(grand,key)?grand[key]:null,long=big?.long||1900;
+  if(!c||!big&&!Object.hasOwn(light,key)){canvas.remove();return}
+  // A device that falls behind draws the large ones with fewer dots.
+  let observer,last=0,slow=0,fine=1;
   const frame=now=>{
    if(!canvas.isConnected||!ui.alive){observer?.disconnect();return}
-   const scene=ui.scene,age=Math.max(0,(now-start)/1900);
+   const scene=ui.scene,age=Math.max(0,(now-start)/long);
    if(point&&(age>=1||scene!==point.scene||scene.view.f!==point.f)){canvas.remove();return}
-   const r=canvas.getBoundingClientRect(),w=r.width,h=r.height,pixel=Math.min(devicePixelRatio,1.5);
+   const r=canvas.getBoundingClientRect(),w=r.width,h=r.height,pixel=Math.min(devicePixelRatio,1.5)*fine;
+   if(big&&last&&now-last>30&&++slow>5&&fine>.5){fine-=.25;slow=0}
+   last=now;
    if(canvas.width!==Math.round(w*pixel)||canvas.height!==Math.round(h*pixel)){
     canvas.width=Math.round(w*pixel);canvas.height=Math.round(h*pixel)
    }
    c.setTransform(pixel,0,0,pixel,0,0);c.clearRect(0,0,w,h);
-   let x=w/2,y=h*.79,size=Math.min(w/244,h/196),tilt;
+   let x=w/2,y=h*.79,size=big?Math.min(w/300,h/330):Math.min(w/244,h/196),tilt;
+   if(big&&!point)y=h*.86;
    if(point){
     // Whoever is about to leave may still be walking or driving.
     const now=point.follow&&scene.pose()?.p;if(now)[,,point.x,point.y,point.z]=now;
@@ -199,9 +205,10 @@ export function nestPortals({ui,box}){
      size=foot.front&&rim.every(q=>q.front)?Math.min(2.4,Math.max(.55,wide/164)):0
     }
    }
-   const t=calm?.46:point?age:age%1;
-   c.save();c.translate(x,y);c.scale(size,size);c.globalAlpha=calm?(point?clamp((1-age)*2):1):Math.min(clamp(t*10),clamp((1-t)*3.5));
-   if(size)paint(c,key,t,Math.max(160,y/size+1),tilt);c.restore();
+   const t=calm?big?.56:.46:point?age:age%1;
+   c.save();c.translate(x,y);c.scale(size,size);c.globalAlpha=calm?(point?clamp((1-age)*2):1):Math.min(clamp(t*10),clamp((1-t)*(big?9:3.5)));
+   if(size&&big)paintGrand(c,key,t,{reach:y/size+1,low:(h-y)/size+1,left:x/size+1,right:(w-x)/size+1,tilt:tilt??.29,own:local!==false,hero:!!point&&!(local&&ui.scene.cam==='first')});
+   else if(size)paint(c,key,t,Math.max(160,y/size+1),tilt);c.restore();
    if(point||!calm)requestAnimationFrame(frame)
   };
   if(calm&&!point){
@@ -212,10 +219,12 @@ export function nestPortals({ui,box}){
   // Bound the number of canvases even if a whole group arrives together.
   const active=box.querySelectorAll('.nsFlash');
   if(active.length>=3)active[0].remove();
-  const canvas=document.createElement('canvas');canvas.className='nsFlash';canvas.setAttribute('aria-hidden','true');box.append(canvas);
+  const canvas=document.createElement('canvas');canvas.className=Object.hasOwn(grand,key)&&local?'nsFlash grand':'nsFlash';canvas.setAttribute('aria-hidden','true');box.append(canvas);
   play(canvas,key,{scene:ui.scene,f,x,y,z,follow},local)
  }
  const unflash=()=>{for(const el of box.querySelectorAll('.nsFlash'))el.remove()};
  const preview=(canvas,key)=>play(canvas,key);
- return {flash,unflash,preview};
+ // How long the effect is worth watching before the player is gone, and its pictures made early.
+ const leaveTime=key=>grand[key]?.leave||900,flashTime=key=>grand[key]?.long||1900,warmFlash=warmGrand;
+ return {flash,unflash,preview,leaveTime,flashTime,warmFlash};
 }

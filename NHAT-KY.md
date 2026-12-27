@@ -9,6 +9,13 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Mỗi nhà có tường, sàn, mái, cửa và cửa sổ riêng. Giá và cấp mở sửa trong admin, nhóm Mẫu nhà trọn bộ.
 - Phần trên mái cử động được. Khung xem thử tự lùi để thấy trọn đỉnh nhà, áp dụng cho cả năm mẫu cũ. Script vẽ ảnh mái chạy lại được.
 - Đã mua, xem thử và dựng nhà trên máy ảo ở khung điện thoại dọc, ngang và máy tính. Cảnh nặng hơn cung điện hoàng gia khoảng 45%. Chưa thử độ mượt trên điện thoại thật.
+## 28/12/2026 · Tổ Ấm: ba bộ Tele siêu phẩm (PR 121)
+
+- Cửa hàng Hiệu ứng Tele có nhóm Siêu phẩm: Phượng Hoàng Lửa 900, Song Long Chầu Nguyệt 1.400, Cổng Thần Vũ Trụ 2.200 kim cương. Giá sửa trong admin ở nhóm Hiệu ứng Tele.
+- Mỗi bộ dài 4 đến 5 giây, trời tối lại, có tiếng riêng, chạy cả lúc rời đi và lúc tới nơi khi về nhà. Rồng quấn trước và sau nhân vật, nhân vật luôn thấy rõ.
+- Bạn cùng nhà cũng thấy hiệu ứng, chỉ tối quanh người vừa tới. Máy chậm tự giảm số điểm ảnh của hiệu ứng.
+- Đã chạy bài test mua, trang bị, Tele ở bốn cỡ màn và xem trên máy ảo. Chưa đo độ mượt, chưa nghe tiếng trên máy thật.
+
 ## 27/12/2026 · Tổ Ấm: dựng lại thú ngân hà, hết lộ khung và chớp giật (PR 120)
 
 - Hươu, kỳ lân, cáo, sư tử, cá voi mẹ và con, cá đuối, sứa đều dựng lại từ đầu. Thân liền khối có cơ, mặt, tai, móng. Da là trời sao nhiều lớp có chòm sao và thiên hà nhỏ, viền sáng, bờm và đuôi bằng lụa sáng bay theo gió. Mỗi loài một màu: hươu xanh, kỳ lân tím hồng, cáo ba đuôi xanh lục, sư tử lửa. Ban ngày cùng mẫu đó màu ngọc trai và vàng.
