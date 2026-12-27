@@ -8,6 +8,7 @@ import {portals,items,levels,floors,openings,nestPay,moving} from '../public/nes
 import {packs,lessons,nestState as stateFrom,decode,encode,addItem,draft,cell,edge,emptyHome,storey,unitOf} from '../public/nest-rules.js';
 import {walkways} from '../public/nest-walk.js';
 import {hang} from '../public/nest-hands.js';
+import {heightOf} from '../public/nest-tops.js';
 import {joints} from '../public/nest-rows.js';
 import {layRoom} from '../public/nest-hands.js';
 import {flaws} from '../public/nest-joins.js';
@@ -40,6 +41,7 @@ async function open(t,viewport,save={},before){
  await page.waitForSelector('.nestDoor',{state:'detached',timeout:30000});
  return page
 }
+const tableTop=heightOf('table2');
 const stateOf=start=>stateFrom({start}),withItem=(id,x,z)=>{const h=decode(packs[0].plan,{level:6});addItem(h,id,{x,z,r:0});return encode(h)};
 const saved=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1')));
 const snap=(page,name)=>shots&&page.screenshot({path:shots+'/nest-'+name+'.png'});
@@ -980,6 +982,18 @@ test('A stored legacy chair keeps its finish, then the owner can change just its
  await press(p,'[data-tool=more]');await press(p,'[data-tool=finish]');await still(p);await snap(p,'finish');
  await press(p,'[data-tool=finish3]');await press(p,'[data-tool=done]');
  assert.deepEqual((await chair()).slice(6),[3,135,0,12])
+});
+
+test('Everything that stands on a table and every cupboard can be used in the real yard',async t=>{
+ // One screen for all of them: the scene has to hand the home over to whoever plays in it.
+ for(const [id,seat] of [['bear',null],['laptop','chair'],['dresser',null],['basin',null]]){
+  const h={...decode(packs[0].plan,{level:6}),items:[]},small=items[id].kind==='t';
+  if(small)addItem(h,'table2',{x:-1.5,z:-1.8,r:0});if(seat)addItem(h,seat,{x:-1.5,z:-2.55,r:0});
+  addItem(h,id,{x:-1.5,z:-1.8,y:small?tableTop:0,r:0});
+  const p=await open(t,{width:640,height:400},{nest:{start:0,level:6,day:'x',own:{...stateOf(0).own,[id]:1,table2:1,chair:2},plan:encode(h)}});
+  const [x,y]=await at(p,-1.5,small?tableTop+.1:.5,-1.8);await p.touchscreen.tap(x,y);
+  const off=p.locator('[data-out=off]');await off.waitFor();await p.waitForTimeout(1500);await snap(p,'use-'+id);await off.tap();await off.waitFor({state:'detached'});await p.close()
+ }
 });
 
 test('A bed can be lit separately without losing its primary action on a short screen',async t=>{
