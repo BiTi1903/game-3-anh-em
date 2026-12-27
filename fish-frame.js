@@ -1,7 +1,7 @@
 // The markup of the open fish tank before anything is filled in.
-import {places} from './places.js?v=920ff89d90b5';
-import {glyph} from './scene-ui.js?v=920ff89d90b5';
-import {btn,tool} from './fish-words.js?v=920ff89d90b5';
+import {places} from './places.js?v=9f0b7edc3b5d';
+import {glyph} from './scene-ui.js?v=9f0b7edc3b5d';
+import {btn,tool} from './fish-words.js?v=9f0b7edc3b5d';
 
 export const lagoon=()=>'<section class="lagoon"><canvas role="button" tabindex="0" aria-label="Chạm nước hoặc nhấn Enter để cho một cá đói ăn. Bấm Dừng để thôi cho ăn. Vuốt vệt đục hoặc nhấn phím mũi tên để lau."></canvas><span class="feedSpot" aria-hidden="true"></span>'+
  '<header>'+btn('exit',glyph('back')+'Về')+'<div class="reefTitle"><strong>'+places.fish+'</strong><span class="water"><b></b><i></i></span></div><button data-reef="pantry" aria-label="Thức ăn và ngọc"><span class="pearls"></span><small class="feed"></small></button><button data-reef="help" aria-label="Cách nuôi cá">'+glyph('help')+'</button></header>'+

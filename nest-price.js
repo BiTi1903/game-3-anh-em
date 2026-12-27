@@ -1,7 +1,7 @@
-import {ic} from './art.js?v=920ff89d90b5';
-import {money} from './format.js?v=920ff89d90b5';
-import {missions} from './growth.js?v=920ff89d90b5';
-import {purse} from './shop-numbers.js?v=920ff89d90b5';
+import {ic} from './art.js?v=9f0b7edc3b5d';
+import {money} from './format.js?v=9f0b7edc3b5d';
+import {missions} from './growth.js?v=9f0b7edc3b5d';
+import {purse} from './shop-numbers.js?v=9f0b7edc3b5d';
 // Gold or diamonds: what a thing of Tổ Ấm costs, whether the player can pay, and
 // the same picture for each of the two wherever a price stands. `q` is a piece or
 // a finish, `user` holds coins and gems.

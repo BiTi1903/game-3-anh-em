@@ -1,20 +1,20 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels,portals,bridges} from './nest-data.js?v=920ff89d90b5';
-import {bySquare,gainSkin,hasSkin,nestState,packs,shineCost} from './nest-rules.js?v=920ff89d90b5';
-import {judge} from './nest-orders.js?v=920ff89d90b5';
-import * as view from './nest-view.js?v=920ff89d90b5';
-import {kindOf,lacks} from './nest-price.js?v=920ff89d90b5';
-import {site} from './site.js?v=920ff89d90b5';
-import {cover} from './nest-loading.js?v=920ff89d90b5';
-import {isShare,shares} from './nest-share.js?v=920ff89d90b5';
-import {knownFriends} from './known-friends.js?v=920ff89d90b5';
-import {modes,views} from './nest-page.js?v=920ff89d90b5';
+import {items,levels,portals,bridges} from './nest-data.js?v=9f0b7edc3b5d';
+import {bySquare,gainSkin,hasSkin,nestState,packs,shineCost} from './nest-rules.js?v=9f0b7edc3b5d';
+import {judge} from './nest-orders.js?v=9f0b7edc3b5d';
+import * as view from './nest-view.js?v=9f0b7edc3b5d';
+import {kindOf,lacks} from './nest-price.js?v=9f0b7edc3b5d';
+import {site} from './site.js?v=9f0b7edc3b5d';
+import {cover} from './nest-loading.js?v=9f0b7edc3b5d';
+import {isShare,shares} from './nest-share.js?v=9f0b7edc3b5d';
+import {knownFriends} from './known-friends.js?v=9f0b7edc3b5d';
+import {modes,views} from './nest-page.js?v=9f0b7edc3b5d';
 
 export function nestTaps(app){
  const {
   ui,user,save,tone,toast,onBack,offline,box,find,scope,paints,mine,free,usable,keep,remember,done,jump,adopt,count,spend,pay,spots,bar,side,
   hint,easy,teach,drawer,shelve,openTab,setMode,pack,camera,walkView,arrive,gatherPets,setFloor,untry,moveIn,facade,rescope,tryOn,wearTrial,hold,drop,
-  pick,buyHeld,handTool,openSheet,shut,levelUp,showSet,takeRare,pursue,placeRare,takeJob,deliver,goHome,seek,takeGift,findFriends,callOn,shoot,
+  pick,buyHeld,handTool,openSheet,shut,levelUp,showSet,takeRare,pursue,placeRare,takeJob,deliver,goBack,seek,takeGift,findFriends,callOn,shoot,
   snapNow,wear
  }=app;
  let chosen;
@@ -92,7 +92,7 @@ export function nestTaps(app){
    const id=ui.held.id,to=(ui.state.shine[id]||0)+1;if(to>2||!spend(shineCost(id,to)))return;
    ui.state.shine[id]=to;ui.told=0;tone('improve');ui.scene.cheer(ui.held,'star');ui.scene.refresh('items');keep(true);count();bar();drawer();toast(items[id].name+' đã lên '+(to+1)+' sao!')
   },
-  levelUp,deliver,lights:app.lights,...app.manorTaps,...app.moveTaps,leaveJob:goHome,gift:takeGift,seek,visit:findFriends,snap:()=>shoot(true),unshoot:()=>shoot(false),skyView:app.skyView,snapNow
+  levelUp,deliver,lights:app.lights,...app.manorTaps,...app.moveTaps,leaveJob:goBack,gift:takeGift,seek,visit:findFriends,snap:()=>shoot(true),unshoot:()=>shoot(false),skyView:app.skyView,snapNow
  };
  box.addEventListener('click',e=>{
   const b=e.target.closest('button');

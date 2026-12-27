@@ -22,7 +22,7 @@ export function warmPreviews(){
  if(strikes>2||performance.now()<resting||!globalThis.Worker||!globalThis.OffscreenCanvas)return null;
  try{
   if(!worker){
-   worker=new Worker(new URL('./preview-worker.js?v=920ff89d90b5',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./preview-worker.js?v=9f0b7edc3b5d',import.meta.url),{type:'module'});
    worker.onmessage=({data})=>{
     const resolve=requests.get(data.id);
     if(!resolve){data.image?.close?.();return}
