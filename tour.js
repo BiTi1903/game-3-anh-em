@@ -1,12 +1,12 @@
-import {discoveryLevel,discoveryPage,portraitPosition,eggName} from './discoveries.js?v=227f6963d2f8';
-import {icon as symbol} from './game-menu.js?v=227f6963d2f8';
-import {places} from './places.js?v=227f6963d2f8';
+import {discoveryLevel,discoveryPage,portraitPosition,eggName} from './discoveries.js?v=b9dacfe9edec';
+import {icon as symbol} from './game-menu.js?v=b9dacfe9edec';
+import {places} from './places.js?v=b9dacfe9edec';
 
 // Each step names the feature that has to be open before it is shown.
 const allSteps=[
  ['#goal','quest','Mục tiêu','Làm mục tiêu ở đây để nhận nhiều EXP. Lên cấp sẽ mở thêm đảo và trò mới.'],
  ['#menu [data-act=dress]','shirt','Thời trang','Thử đồ miễn phí, mua ngay tại chỗ bằng vàng hoặc làm nhiệm vụ để mở. Chọn đồ rồi chạm <b>Mặc ngay</b>.'],
- ['#map','users','Chế độ chơi','Chọn trò để chơi ngay. Chạm <b>Tạo phòng</b> để mời bạn.'],
+ ['#map','pad','Chế độ chơi','Chọn trò để chơi ngay. Chạm <b>Tạo phòng</b> để mời bạn.'],
  ['#menu [data-act=quests]','quest','Nhiệm vụ','Mỗi nhiệm vụ xong cho vàng, kim cương và EXP.'],
  ['#isles','sprout',places.farm,'Vào Đảo Kỳ Bí → '+places.farm+'. Gieo cà rốt, tưới rồi thu hoạch. Chế biến ở <b>Xưởng</b> để có thức ăn.','farm'],
  ['#isles','pet',places.pets,'Vào Đảo Kỳ Bí → '+places.pets+'. Ấp trứng, rồi chạm hình Pet trong danh sách để cho ăn. Chạm lại để bỏ chọn.','pets'],

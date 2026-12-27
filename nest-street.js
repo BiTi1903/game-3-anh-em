@@ -1,14 +1,14 @@
-import * as T from './three.module.min.js?v=227f6963d2f8';
-import {bridges,items} from './nest-data.js?v=227f6963d2f8';
-import {kit} from './nest-kit.js?v=227f6963d2f8';
-import {model} from './nest-models.js?v=227f6963d2f8';
-import {bodyOf} from './nest-motion.js?v=227f6963d2f8';
-import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,tallRule,freeGroup} from './nest-build.js?v=227f6963d2f8';
-import {roomsOf,lotOf,groundAt,cell,edge,lean} from './nest-rules.js?v=227f6963d2f8';
-import {leafy,roofPicture} from './nest-sky.js?v=227f6963d2f8';
-import {cornerMesh} from './nest-season.js?v=227f6963d2f8';
-import {stageOf} from './nest-finds.js?v=227f6963d2f8';
-import {sips} from './nest-loading.js?v=227f6963d2f8';
+import * as T from './three.module.min.js?v=b9dacfe9edec';
+import {bridges,items} from './nest-data.js?v=b9dacfe9edec';
+import {kit} from './nest-kit.js?v=b9dacfe9edec';
+import {model} from './nest-models.js?v=b9dacfe9edec';
+import {bodyOf} from './nest-motion.js?v=b9dacfe9edec';
+import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,tallRule,freeGroup} from './nest-build.js?v=b9dacfe9edec';
+import {roomsOf,lotOf,groundAt,cell,edge,lean} from './nest-rules.js?v=b9dacfe9edec';
+import {leafy,roofPicture} from './nest-sky.js?v=b9dacfe9edec';
+import {cornerMesh} from './nest-season.js?v=b9dacfe9edec';
+import {stageOf} from './nest-finds.js?v=b9dacfe9edec';
+import {sips} from './nest-loading.js?v=b9dacfe9edec';
 // The islands beside a home and the bridges that lead to them. A home stands in
 // the middle of its own world, so a player who crosses is moved, together with
 // the camera, by the distance between the two homes and never notices.

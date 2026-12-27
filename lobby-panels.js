@@ -1,17 +1,17 @@
 // The windows about the player: character, tasks, shop, profile, settings and help.
-import {site} from './site.js?v=227f6963d2f8';
-import {missionPanel} from './mission-panel.js?v=227f6963d2f8';
-import {emblem} from './farm-art.js?v=227f6963d2f8';
-import {reachesEggs} from './mystery-egg.js?v=227f6963d2f8';
-import {preferences} from './preferences.js?v=227f6963d2f8';
-import {milestones,progress,rank,steps as growthSteps} from './growth.js?v=227f6963d2f8';
-import {genders} from './player.js?v=227f6963d2f8';
-import {purse} from './shop-numbers.js?v=227f6963d2f8';
-import {offline} from './profile.js?v=227f6963d2f8';
-import {places} from './places.js?v=227f6963d2f8';
-import {levelProgress} from './experience.js?v=227f6963d2f8';
-import {isOpen} from './journey.js?v=227f6963d2f8';
-import {drawHero,face,ic,names} from './art.js?v=227f6963d2f8';
+import {site} from './site.js?v=b9dacfe9edec';
+import {missionPanel} from './mission-panel.js?v=b9dacfe9edec';
+import {emblem} from './farm-art.js?v=b9dacfe9edec';
+import {reachesEggs} from './mystery-egg.js?v=b9dacfe9edec';
+import {preferences} from './preferences.js?v=b9dacfe9edec';
+import {milestones,progress,rank,steps as growthSteps} from './growth.js?v=b9dacfe9edec';
+import {genders} from './player.js?v=b9dacfe9edec';
+import {purse} from './shop-numbers.js?v=b9dacfe9edec';
+import {offline} from './profile.js?v=b9dacfe9edec';
+import {places} from './places.js?v=b9dacfe9edec';
+import {levelProgress} from './experience.js?v=b9dacfe9edec';
+import {isOpen} from './journey.js?v=b9dacfe9edec';
+import {drawHero,face,ic} from './art.js?v=b9dacfe9edec';
 
 export function lobbyPanels(app){
  const {user,$,modal,playerName,resetMissions,save,fmt,esc,act,toast,tone,mix,cloud,openMode,refresh,close,panel}=app;
@@ -22,7 +22,7 @@ export function lobbyPanels(app){
   drawHero($('#myAvatar'),user.hero,user.look)
  }
  function openEditor(section='closet'){
-  return openMode(()=>import('./doll.js?v=227f6963d2f8'),({dressing})=>dressing({section,quests,user,refresh,panel,close,toast,tone}))
+  return openMode(()=>import('./doll.js?v=b9dacfe9edec'),({dressing})=>dressing({section,quests,user,refresh,panel,close,toast,tone}))
  }
  function quests(){
   resetMissions();panel('Nhiệm vụ hôm nay',missionPanel(user,act,ic),'quests')
@@ -50,7 +50,7 @@ export function lobbyPanels(app){
  }
  const canTopup=()=>!offline&&site.topup;
  function topup(){
-  if(canTopup())openMode(()=>import('./topup-shop.js?v=227f6963d2f8'),m=>m.openTopup({user,panel,modal,toast,tone,cloud,exchange:trade,close}))
+  if(canTopup())openMode(()=>import('./topup-shop.js?v=b9dacfe9edec'),m=>m.openTopup({user,panel,modal,toast,tone,cloud,exchange:trade,close}))
  }
  // `n` times the rate of the shop, as many as the player asked for at once.
  function trade(n){
@@ -60,7 +60,7 @@ export function lobbyPanels(app){
  function wallet(){panel('Tạp hóa Đảo Bí Ẩn','<div class="balance">'+ic('coin')+fmt(user.coins)+ic('gem')+fmt(user.gems)+'</div><p>Nhận vàng sau mỗi trận và kiếm thêm kim cương từ nhiệm vụ hằng ngày.</p>'+act('dress',emblem(0)+' Thời trang','yellow primary')+(isOpen(user,'pets')&&reachesEggs(user.farm)?act('hatchery','<img class="eggIcon" alt="" src="art/mystery-egg.webp"> Trứng bí ẩn','yellow primary'):'')+(canTopup()?act('topup',ic('gem')+' Nạp kim cương','yellow primary'):'')+act('exchange',ic('gem')+purse.trade+' đổi '+ic('coin')+fmt(purse.tradeGold),'yellow primary','',user.gems<purse.trade)+(user.gems>=purse.trade*20?act('exchange',ic('gem')+fmt(purse.trade*10)+' đổi '+ic('coin')+fmt(purse.tradeGold*10),'yellow primary',10):'')+act('quests','Xem nhiệm vụ','blue primary'),'wallet')}
  function profile(){
   const {level,have,need}=levelProgress(user.xp),looks=rank(user);
-  panel('Hồ sơ người chơi','<div class="identity">'+face(user.hero)+'<div><h3>'+esc(names[user.hero])+'</h3>Cấp '+level+' · '+have+'/'+need+' EXP<br>Diện mạo '+looks+'/'+growthSteps.length+' · '+(looks<growthSteps.length?'thêm '+(growthSteps[looks]-(user.tasksDone||0))+' nhiệm vụ':'đã lớn nhất')+'</div></div>'+act('journey','Cách nhận EXP và lên cấp','blue primary')+'<label>Tên hiển thị<input id="nickname" value="'+esc(playerName())+'" maxlength="14" autocomplete="off"></label><div class="summary"><span>Trận đấu<b>'+user.rounds+'</b></span><span>Hạ gục<b>'+user.kills+'</b></span><span>Thắng<b>'+user.wins+'</b></span></div><div class="summary"><span>Món đã bán<b>'+fmt(user.sales.pizza+user.sales.tea+(user.sales.cake||0))+'</b></span><span>Thoát mê cung<b>'+fmt(user.exits||0)+'</b></span></div>'+act('rename','Lưu tên','yellow primary')+(offline?'':act('signout','Đăng xuất','light primary')),'profile')
+  panel('Hồ sơ người chơi','<div class="identity">'+face(user.hero)+'<div><h3>'+esc(playerName())+'</h3>Cấp '+level+' · '+have+'/'+need+' EXP<br>Diện mạo '+looks+'/'+growthSteps.length+' · '+(looks<growthSteps.length?'thêm '+(growthSteps[looks]-(user.tasksDone||0))+' nhiệm vụ':'đã lớn nhất')+'</div></div>'+act('journey','Cách nhận EXP và lên cấp','blue primary')+'<label>Tên hiển thị<input id="nickname" value="'+esc(playerName())+'" maxlength="14" autocomplete="off"></label><div class="summary"><span>Trận đấu<b>'+user.rounds+'</b></span><span>Hạ gục<b>'+user.kills+'</b></span><span>Thắng<b>'+user.wins+'</b></span></div><div class="summary"><span>Món đã bán<b>'+fmt(user.sales.pizza+user.sales.tea+(user.sales.cake||0))+'</b></span><span>Thoát mê cung<b>'+fmt(user.exits||0)+'</b></span></div>'+act('rename','Lưu tên','yellow primary')+(offline?'':act('signout','Đăng xuất','light primary')),'profile')
  }
  function settings(){
   preferences({user,offline,act,panel,modal,save,refresh,tone,toast,mix})

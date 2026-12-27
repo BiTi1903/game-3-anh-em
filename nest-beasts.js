@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=227f6963d2f8';
-import {kit,shade} from './nest-kit.js?v=227f6963d2f8';
+import * as T from './three.module.min.js?v=b9dacfe9edec';
+import {kit,shade} from './nest-kit.js?v=b9dacfe9edec';
 // The travellers of the sky: a golden dragon crosses it by day and roars, a galaxy
 // whale and her calf glide by at night and sing. Both are modelled stretched out
 // straight, nose to +z, and bent along their way in every picture, so the body

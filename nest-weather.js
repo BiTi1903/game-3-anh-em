@@ -1,4 +1,4 @@
-import {numbers} from './numbers.js?v=227f6963d2f8';
+import {numbers} from './numbers.js?v=b9dacfe9edec';
 // The sky over every home of Tổ Ấm. Time, weather and season come from the
 // clock alone, so friends who visit each other stand under the same sky. `look`
 // is what a scene asks for: hour, sky and season, each 'auto' or fixed.
@@ -61,4 +61,6 @@ export function airNow(look,{now=Date.now(),calm=false}={}){
 export const nextSky=(now=Date.now())=>climate.spell*minute-now%(climate.spell*minute);
 export const partOf=t=>t<5||t>=19?'toi':t<16.6?'sang':'chieu';
 const parts=t=>t<4.8||t>=19?'Buổi tối':t<7?'Bình minh':t<11?'Buổi sáng':t<13.5?'Buổi trưa':t<16.6?'Buổi chiều':'Hoàng hôn';
-export const airWords=({t,sky,season})=>seasonNames[season]+', '+parts(t).toLowerCase()+', '+skyNames[sky].toLowerCase()+'.';
+// No sun shines at night: a clear sky is called clear then.
+const skyWord=(sky,t)=>sky==='nang'&&partOf(t)==='toi'?'trời quang':skyNames[sky].toLowerCase();
+export const airWords=({t,sky,season})=>seasonNames[season]+', '+parts(t).toLowerCase()+', '+skyWord(sky,t)+'.';

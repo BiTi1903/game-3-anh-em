@@ -1,15 +1,15 @@
-import {turnMs} from './turn-clock.js?v=227f6963d2f8';
-import {tableExp} from './experience.js?v=227f6963d2f8';
-import {portrait3d} from './doll.js?v=227f6963d2f8';
-import {roomHeaders,offline} from './profile.js?v=227f6963d2f8';
-import {side,winningLine} from './caro.js?v=227f6963d2f8';
-import {mazeLevels} from './arena-config.js?v=227f6963d2f8';
-import {aquarium} from './aquarium.js?v=227f6963d2f8';
-import {petLevel} from './farm.js?v=227f6963d2f8';
-import {places} from './places.js?v=227f6963d2f8';
-import {money,decimal} from './format.js?v=227f6963d2f8';
-import {kickButton,sure} from './kick.js?v=227f6963d2f8';
-import {wayOut} from './art.js?v=227f6963d2f8';
+import {turnMs} from './turn-clock.js?v=b9dacfe9edec';
+import {tableExp} from './experience.js?v=b9dacfe9edec';
+import {portrait3d} from './doll.js?v=b9dacfe9edec';
+import {roomHeaders,offline} from './profile.js?v=b9dacfe9edec';
+import {side,winningLine} from './caro.js?v=b9dacfe9edec';
+import {mazeLevels} from './arena-config.js?v=b9dacfe9edec';
+import {aquarium} from './aquarium.js?v=b9dacfe9edec';
+import {petLevel} from './farm.js?v=b9dacfe9edec';
+import {places} from './places.js?v=b9dacfe9edec';
+import {money,decimal} from './format.js?v=b9dacfe9edec';
+import {kickButton,sure} from './kick.js?v=b9dacfe9edec';
+import {wayOut} from './art.js?v=b9dacfe9edec';
 const title={pool:'Bida',caro:'Cờ caro',maze:'Đua mê cung',arena:'Đấu súng Pixel',bloom:'Bom Hoa',color:'Tìm màu',mazeSolo:'Mê cung (Ải)',guard:'Vườn Hộ Vệ',all:'Tổng PvP',...places};
 // The ranking window has two boards. Each keeps its own row of tabs.
 const gameTabs=['all','pool','caro','bloom','arena','maze','color','mazeSolo','guard'],islandTabs=['farm','pets','fish'];
@@ -65,7 +65,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
  }
  const scopeBar=island=>'<div class="rankScope" role="group" aria-label="Loại bảng xếp hạng">'+
   [['BXH Game',offline?'caro':'all',!island],['BXH Đảo','farm',island]].map(([t,k,on])=>
-   '<button data-pvp="rank" data-val="'+k+'" aria-pressed="'+on+'">'+t+'</button>').join('')+(offline?'':'<button data-act="fame">Danh Vọng</button>')+'</div>';
+   '<button data-pvp="rank" data-val="'+k+'" aria-pressed="'+on+'">'+t+'</button>').join('')+(offline?'':'<button data-act="fame" aria-pressed="false">Danh Vọng</button>')+'</div>';
  // The board on screen stays until the next one has arrived, so a tap on a
  // filter changes the rows and nothing else. A board seen before shows at once.
  const boards=new Map();
@@ -81,7 +81,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
   if(known===tabs.join())for(const b of strip.children)b.className=b.dataset.val===kind?'blue':'light';
   else{strip.className='rankTabs'+(board?'':' many');strip.innerHTML=buttons}
   strip.querySelector('.blue')?.scrollIntoView({block:'nearest',inline:'center'});
-  for(const b of document.querySelectorAll('.rankScope button'))b.setAttribute('aria-pressed',String((b.dataset.val==='farm')===!!board));
+  for(const b of document.querySelectorAll('.rankScope [data-val]'))b.setAttribute('aria-pressed',String((b.dataset.val==='farm')===!!board));
   $('#rankNote').textContent=note
  }
  async function rank(kind='all'){

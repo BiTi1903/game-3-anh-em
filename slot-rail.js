@@ -27,12 +27,14 @@ const art={
  44:'<circle cx="14" cy="14" r="9" stroke-width="5"/><circle cx="14" cy="14" r="9" stroke-width="2" stroke="#ffe57e"/><path fill="#f48fa8" d="m19 13 6 6-6 6-6-6Z"/>',
  45:'<path fill="#ffcd69" d="M3 17 9 7h13l4 10-6 4H4Z"/><path d="M3 17h16l3-10m-3 10 1 4"/><path stroke="white" d="m10 11 4-1"/>'
 };
+// The picture of one slot, or nothing for a slot that has no picture here.
+export const slotArt=slot=>art[slot]?'<svg aria-hidden="true" viewBox="0 0 28 28" stroke="#47354f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none">'+art[slot]+'</svg>':'';
 export function slotRail(types,choices,slot,title){
  let rail=types.querySelector('.slotRail');
  if(!rail||rail.dataset.start!==String(choices[0].slot)){
   types.innerHTML='<button class="railStep" aria-label="Cuộn sang trái">‹</button>'+
    '<div class="slotRail" role="group" aria-label="Nhóm trang phục" data-start="'+choices[0].slot+'">'+choices.map(q=>
-    '<button data-room="slot" data-opt="'+q.slot+'"><svg aria-hidden="true" viewBox="0 0 28 28" stroke="#47354f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none">'+art[q.slot]+'</svg>'+title(q)+'</button>'
+    '<button data-room="slot" data-opt="'+q.slot+'">'+slotArt(q.slot)+title(q)+'</button>'
    ).join('')+'</div><button class="railStep" aria-label="Cuộn sang phải">›</button>';
   rail=types.querySelector('.slotRail');
   const move=direction=>rail.scrollBy({left:direction*(rail.clientWidth+5),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});

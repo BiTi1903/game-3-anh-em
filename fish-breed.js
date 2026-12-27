@@ -1,9 +1,9 @@
 // Breeding and diving: who can go, what it costs and what comes home.
-import {amount} from './resources.js?v=227f6963d2f8';
-import {bag} from './fish-food.js?v=227f6963d2f8';
-import {discovered,portrait} from './fish-guide.js?v=227f6963d2f8';
-import {breedPlan,diveDuration,diveReward,dives,diveShells,hybrids,level,neededRank,pairing,species,surveys} from './aquarium.js?v=227f6963d2f8';
-import {btn,byFish,feedType,fishTitle,row,timer,travelTime} from './fish-words.js?v=227f6963d2f8';
+import {amount} from './resources.js?v=b9dacfe9edec';
+import {bag} from './fish-food.js?v=b9dacfe9edec';
+import {discovered,portrait} from './fish-guide.js?v=b9dacfe9edec';
+import {breedPlan,diveDuration,diveReward,dives,diveShells,hybrids,level,neededRank,pairing,species,surveys} from './aquarium.js?v=b9dacfe9edec';
+import {btn,byFish,feedType,fishTitle,row,timer,travelTime} from './fish-words.js?v=b9dacfe9edec';
 
 export function fishBreed(app){
  const {ui,tank,remember,busy,tired,free}=app;
@@ -57,7 +57,8 @@ export function fishBreed(app){
    const isNew=!!plan&&!discovered(tank,plan.id);
    const reason=!room?'Bể đầy':busy(f)||busy(a)?'Đang đi lặn':tired(f)||tired(a)?'Có cá đói lả':!plan?(level(f)<2?'Cá chọn chưa cấp 2':'Bạn ghép chưa cấp 2'):tank.rank<rank?'Cần bể cấp '+(rank+1):tank.pearls<plan.cost?'Thiếu '+amount('pearl',plan.cost-tank.pearls,true):'';
    return {a,plan,isHybrid,isNew,reason}
-  }).sort((x,y)=>(Number(!x.reason)-Number(!y.reason))||(Number(x.isNew&&x.isHybrid)-Number(y.isNew&&y.isHybrid))||(Number(x.isHybrid)-Number(y.isHybrid))||(Number(!!x.plan)-Number(!!y.plan))||byFish(x.a,y.a));
+  // What can hatch now comes first, then a new mixed species, a mixed one and any pair.
+  }).sort((x,y)=>(Number(!y.reason)-Number(!x.reason))||(Number(y.isNew&&y.isHybrid)-Number(x.isNew&&x.isHybrid))||(Number(y.isHybrid)-Number(x.isHybrid))||(Number(!!y.plan)-Number(!!x.plan))||byFish(x.a,y.a));
   const step2=cards.length?'<div class="breedStep"><b>2. Chọn bạn ghép cho '+fishTitle(f)+'</b><small>'+(match?'Công thức loài đang tra':'Ưu tiên công thức lai và loài mới')+'</small></div>':'';
   return picker+fullNotice+needMore+step2+
    (cards.length?'<div class="reefPairs">'+cards.map(({a,plan,isHybrid,isNew,reason})=>{

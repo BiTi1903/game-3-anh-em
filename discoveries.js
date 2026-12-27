@@ -1,11 +1,11 @@
-import {options} from './closet.js?v=227f6963d2f8';
-import {rank} from './growth.js?v=227f6963d2f8';
-import {levelOf} from './experience.js?v=227f6963d2f8';
-import {canBreed,crops,eggs,gardenLevels,gardenRank,gardenState,habitats,homeFor,millRate,parentsNeeded,petLevel,pointsText,seedCost,unlockedIsland} from './farm.js?v=227f6963d2f8';
-import {outings} from './island-games.js?v=227f6963d2f8';
-import {trialProgress} from './pet-trials.js?v=227f6963d2f8';
-import {traits,petGrade} from './pet-traits.js?v=227f6963d2f8';
-import {gradeName} from './grade-name.js?v=227f6963d2f8';
+import {options} from './closet.js?v=b9dacfe9edec';
+import {rank} from './growth.js?v=b9dacfe9edec';
+import {levelOf} from './experience.js?v=b9dacfe9edec';
+import {canBreed,crops,eggs,gardenLevels,gardenRank,gardenState,habitats,homeFor,millRate,parentsNeeded,petLevel,pointsText,seedCost,unlockedIsland} from './farm.js?v=b9dacfe9edec';
+import {outings} from './island-games.js?v=b9dacfe9edec';
+import {trialProgress} from './pet-trials.js?v=b9dacfe9edec';
+import {traits,petGrade} from './pet-traits.js?v=b9dacfe9edec';
+import {gradeName} from './grade-name.js?v=b9dacfe9edec';
 
 // A page previews a collection. It never changes the hatchery or seed gates.
 const pages=[[6,12],[8,9],[30,13],[32,14]];
@@ -45,7 +45,7 @@ export function discoveryPage(user,page=discoveryLevel(user)){
   next:next==null?'Đã mở đủ các trang xem trước':'Trang '+(page+1)+' · '+pointsText(f,next)+' hoặc lên cấp '+pageLevels[page],
   cards:[
    {kind:'Pet',name:names[pet],pet,story:'Thức tỉnh để mở “'+traits[pet].legend+'”.',goal:petGoal(f,pet),target:'pets'},
-   {kind:'Cây',name:seed.name,src:'fruit-'+crop,story:'Xay '+millRate(seed)+' ăn'+(cost?' · Gieo tốn '+cost+' hạt hiếm':'')+'.',
+   {kind:'Cây',name:seed.name,src:'fruit-'+crop,story:'Xay '+millRate(seed)+(cost?' · Gieo tốn '+cost+' hạt hiếm':'')+'.',
     goal:more>0?pointsText(f,seed.need)+' để mở giống':f.seeds<cost?'Đã mở giống · Cần thêm '+(cost-f.seeds)+' hạt hiếm':'Đã mở giống · Có thể gieo',target:'farm'},
    {kind:'Đảo',name:island.name,src:'haven-'+zone+'-'+(f.lodges[zone]?.rank||1),story:outings[zone]+' cùng Pet. Các bé có thể làm việc cùng lúc.',
     goal:open?'Đã mở đảo · '+f.layout[zone].length+'/'+island.pets.length+' loài':'Đón một Pet của đảo để mở, ví dụ '+names[island.pets[0]]+'.',target:'pets'}

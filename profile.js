@@ -1,21 +1,21 @@
-import {welcomeFilm,firstFilm} from './welcome-film.js?v=227f6963d2f8';
-import {remember,remembered,forget,recalled} from './remember.js?v=227f6963d2f8';
-import {mergeProgress,mergePartial,rescueCopies} from './save-merge.js?v=227f6963d2f8';
-import {followServer,serverNow} from './clock.js?v=227f6963d2f8';
-import {site,loadSettings,configRev,followConfig} from './site.js?v=227f6963d2f8';
+import {welcomeFilm,firstFilm} from './welcome-film.js?v=b9dacfe9edec';
+import {remember,remembered,forget,recalled} from './remember.js?v=b9dacfe9edec';
+import {mergeProgress,mergePartial,rescueCopies} from './save-merge.js?v=b9dacfe9edec';
+import {followServer,serverNow} from './clock.js?v=b9dacfe9edec';
+import {site,loadSettings,configRev,followConfig} from './site.js?v=b9dacfe9edec';
 function mergeBattle(user,receipt,rev){
  if(!receipt||receipt.base!==rev||receipt.rev!==rev+1)return false;
  for(const k of ['xp','coins','gems','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
  return true
 }
-import {progressSender} from './activity.js?v=227f6963d2f8';
-import {deviceFields} from './preferences.js?v=227f6963d2f8';
-import {formerSettings,openSave,packSave,settingFields} from './account-settings.js?v=227f6963d2f8';
-import {installButton,bindInstall,offerInstall} from './mobile.js?v=227f6963d2f8';
-import {symbol} from './symbols.js?v=227f6963d2f8';
+import {progressSender} from './activity.js?v=b9dacfe9edec';
+import {deviceFields} from './preferences.js?v=b9dacfe9edec';
+import {formerSettings,openSave,packSave,settingFields} from './account-settings.js?v=b9dacfe9edec';
+import {installButton,bindInstall,offerInstall} from './mobile.js?v=b9dacfe9edec';
+import {symbol} from './symbols.js?v=b9dacfe9edec';
 // Rides along with the sign-in code, so the first screen loads no extra file.
-export {dismissOutside} from './dismiss.js?v=227f6963d2f8';
-const loadPlayer=()=>import('./player.js?v=227f6963d2f8');
+export {dismissOutside} from './dismiss.js?v=b9dacfe9edec';
+const loadPlayer=()=>import('./player.js?v=b9dacfe9edec');
 let styles;
 export function loadStyles(){
  const pack=document.querySelector('link[data-game]');
@@ -29,7 +29,7 @@ export function loadStyles(){
  })
 }
 async function creator(){
- const [module]=await Promise.all([import('./creator.js?v=227f6963d2f8'),loadStyles()]);
+ const [module]=await Promise.all([import('./creator.js?v=b9dacfe9edec'),loadStyles()]);
  return module
 }
 function welcome(root){
@@ -127,7 +127,7 @@ export function resume(showForm=()=>{}){
   let tone=()=>{};const say=(...words)=>tone(...words);
   function reveal(){
    root.hidden=false;showForm();
-   if(!sounds){sounds=true;import('./sound.js?v=227f6963d2f8').then(({soundscape})=>{({tone}=soundscape({sound:true}))}).catch(()=>{})}
+   if(!sounds){sounds=true;import('./sound.js?v=b9dacfe9edec').then(({soundscape})=>{({tone}=soundscape({sound:true}))}).catch(()=>{})}
   }
   if(offline){
    offerInstall();
@@ -189,7 +189,7 @@ export function resume(showForm=()=>{}){
    if(start){
     welcome($('.pair'));bindInstall(root);
     $('#watchFilm').onclick=()=>{if(!busy)welcomeFilm(warn)}
-   }else Promise.all([import('./doll.js?v=227f6963d2f8'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
+   }else Promise.all([import('./doll.js?v=b9dacfe9edec'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;
     busy=true;
@@ -280,17 +280,31 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
  const submit=progressSender(payload=>api('save',{...payload,config:playedRev??configRev()}));
  const idle=()=>!dirty&&!inFlight&&!user._steps?.length;
  const newer=r=>followConfig(r.config,idle);
- let autoRecover=false,recoverTimer=0,pause=300,checking,storedPrefs,retry,pulling,lastPull=Date.now(),pendingPull=false,stale=false,kickedShown=false,leaving='';
+ let autoRecover=false,recoverTimer=0,pause=300,checking,storedPrefs,retry,pulling,lastPull=Date.now(),pendingPull=false,stale=false,leaving='';
+ // Nothing is saved from here on, so this window stays in front of the game until
+ // the player signs in again. It is a dialog of its own: the shared window can be
+ // closed, or replaced by whatever opens next.
+ function signedOut(){
+  const d=document.createElement('dialog');
+  d.id='signedOut';d.className='gameWindow';d.dataset.hold='';d.setAttribute('aria-labelledby','signedOutTitle');
+  d.innerHTML='<div class="modal-head"><h2 id="signedOutTitle">Phiên đăng nhập đã kết thúc</h2></div><div class="body cardForm"><p>Tài khoản này vừa được mở trên máy khác, hoặc phiên đăng nhập đã hết hạn. Máy này đã ngừng lưu, bạn đăng nhập lại để chơi tiếp nhé.</p>'+act('reenter','Đăng nhập lại','yellow primary')+'</div>';
+  d.addEventListener('cancel',e=>e.preventDefault());
+  // A browser may close it anyway when Esc or Back comes twice in a row.
+  d.addEventListener('close',()=>d.showModal());
+  document.body.append(d);d.showModal();
+  // A result or a notice that opens later goes behind it.
+  new MutationObserver(list=>{if(list.some(({target})=>target!==d&&target.open))d.close()}).observe(document,{subtree:true,attributes:true,attributeFilter:['open']})
+ }
  function onExpired(){
-  if(expired&&kickedShown)return;
-  expired=true;kickedShown=true;
+  if(expired)return;
+  expired=true;
   clearTimeout(timer);clearTimeout(recoverTimer);
   forget().catch(()=>{});
   // Keep unsaved local edits so signing back in can resume and merge them.
   if(dirty)cache();else remove(cacheKey);
   onKick();
   update();
-  panel('Phiên đăng nhập đã kết thúc','<div class="cardForm"><p>Tài khoản này vừa được đăng nhập trên thiết bị khác hoặc phiên đã hết hạn. Đăng nhập lại để tiếp tục chơi và bảo vệ tiến độ.</p>'+act('reenter','Đăng nhập lại','yellow primary')+'</div>','account')
+  signedOut()
  }
  function receive(payment,version){
   if(payment?.rev!==version||!mergeBattle(user,payment,rev))return false;
@@ -512,6 +526,6 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
 }
 
 async function recovery(api,account){
- const [{openRecovery}]=await Promise.all([import('./recovery.js?v=227f6963d2f8'),loadStyles()]);
+ const [{openRecovery}]=await Promise.all([import('./recovery.js?v=b9dacfe9edec'),loadStyles()]);
  openRecovery(api,account)
 }
