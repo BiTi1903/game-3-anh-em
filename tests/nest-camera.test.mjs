@@ -133,3 +133,14 @@ test('A decoration is centred above the drawer and the street fits at maximum zo
   }
  }
 });
+
+test('A palace that is taller than its lot is seen whole, up to its tip',()=>{
+ const points=[];for(const x of [-10,10])for(const z of [-8,8])points.push([x,0,z]);points.push([-2,20,0],[2,20,0]);
+ for(const [w,h] of [[320,568],[390,844],[844,390],[1272,605]]){
+  const {cam,seen}=rig({w,h,open:()=>true});
+  cam.goal.pitch=.3;cam.goal.yaw=.5;cam.embrace(points);cam.limit();Object.assign(cam.eye,cam.goal);cam.settle(Infinity);cam.step(1/60,2000,null,false);
+  for(const p of points){const q=seen(...p);assert.ok(q.x>=0&&q.x<=w&&q.y>=0&&q.y<=h,w+'x'+h+' '+p+' '+JSON.stringify(q))}
+  // The next ordinary view keeps to its usual limit.
+  const far=cam.goal.dist;cam.ordinary();cam.limit();assert.ok(cam.goal.dist<=far)
+ }
+});

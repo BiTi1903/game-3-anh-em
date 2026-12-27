@@ -1,5 +1,5 @@
 import {shade} from './nest-kit.js';
-import {storey,cell} from './nest-rules.js';
+import {storey} from './nest-rules.js';
 import {tau,gold,cornersOf,footOf,cut,shard,finial,pennant,cone,lancet,away,middle} from './nest-tower-parts.js';
 import {palaces,palaceTiles,palaceShine} from './nest-palaces.js';
 export {cornersOf,footOf};

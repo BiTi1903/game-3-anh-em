@@ -729,7 +729,14 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   framePiece(it,keepAngle){
    resize();rig.framePiece(it,groundAt(home,it.f,it.x,it.z),W,H,inset,keepAngle);dirty=3
   },
-  frameAll(o={}){rig.stopGlide();goal.x=o.x??0;goal.z=o.z??0;goal.y=o.y??view.f*storey;goal.yaw=o.yaw??goal.yaw;goal.pitch=o.pitch??goal.pitch;if(o.now)lean(1);resize();goal.dist=o.dist??rig.overview(o.k);rig.limit();if(o.now)Object.assign(eye,goal);dirty=2},
+  frameAll(o={}){rig.stopGlide();goal.x=o.x??0;goal.z=o.z??0;goal.y=o.y??view.f*storey;goal.yaw=o.yaw??goal.yaw;goal.pitch=o.pitch??goal.pitch;if(o.now)lean(1);resize();rig.ordinary();goal.dist=o.dist??rig.overview(o.k);rig.limit();if(o.now)Object.assign(eye,goal);dirty=2},
+  // The whole home on its lot, up to the tip of the roof.
+  frameWhole(o={}){
+   api.frameAll(o);if(stale.size)rebuild();
+   const {w,d}=lotOf(level),points=[];for(const x of [-w/2,w/2])for(const z of [-d/2,d/2])points.push([x,0,z]);
+   for(const r of parts.roofs){if(!r?.children.length)continue;const b=new T.Box3().setFromObject(r);if(!b.isEmpty())for(const x of [b.min.x,b.max.x])for(const z of [b.min.z,b.max.z])points.push([x*.5+(b.min.x+b.max.x)*.25,b.max.y,z*.5+(b.min.z+b.max.z)*.25])}
+   rig.embrace(points);rig.limit();if(o.now)Object.assign(eye,goal);dirty=2
+  },
   // A finger or the mouse is on the picture, or has let go of it.
   grip:on=>{rig.hold(on);dirty=2},
   orbit(dx,dy){rig.orbit(dx,dy);dirty=2},
