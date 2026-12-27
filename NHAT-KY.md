@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 27/12/2026 · Tổ Ấm: ngồi, nằm và dùng đồ chạm đúng món (PR 000)
+## 27/12/2026 · Tổ Ấm: ngồi, nằm và dùng đồ chạm đúng món (PR 122)
 
 - Ngồi: hông đặt đúng mặt đệm, lưng tựa vào lưng ghế, tay gác tay vịn, chân buông qua mép và đung đưa. Trước đây chân lún vào đệm. Ghế bập bênh lắc cùng người ngồi.
 - Nằm: đầu trên gối, đắp chăn cùng màu giường phủ kín quần áo, một lúc thì nhắm mắt ngủ và thở đều. Ghế nằm phơi nắng thì ngả lưng.
