@@ -5,6 +5,7 @@ Bể cá 3D: mua, cho ăn, lai, tiến hóa, lặn, trang trí, ngọc và sổ 
 Đối chiếu tới commit `9136df1`.
 
 ## Luồng chính
+- Khi bể đông trên màn hình nhỏ và tốc độ khung hình giảm, `reef.js` giãn nhịp hoạt ảnh vây cá xa. Cá được chọn hoặc đang đuổi mồi vẫn cập nhật đủ nhịp. Không thay đổi đói, thưởng hay cách tính bữa ăn.
 - `openTable` trong `fish.js` dựng màn trong `#tableGames`. Màn chia thành các phần `fish-*.js` nối qua `app`, trạng thái chung nằm trong `ui`, giống màn nông trại. `hud()` (`fish-hud.js`) thanh trên, `panel(i)` (`fish-book.js`) các thẻ, `commit(op, id, args)` (`fish-taps.js`) cho mua, bán, lai, lặn, trang trí. Cho ăn và lau kính nằm ở `fish-tank.js`.
 - Nút mang `data-reef="tên"`, xử lý theo thứ tự trong `fish-taps.js`. Có dòng làm việc chung rồi để dòng sau xử tiếp, nên đừng đổi thứ tự.
 - `commit` gọi `fishAction` trong `world.js`, hàm này gọi `care()` của `aquarium.js`, cộng EXP và ghi nhật ký cho máy chủ phát lại.

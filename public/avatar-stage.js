@@ -56,7 +56,7 @@ function spare(run){
  requestIdleCallback(function look(deadline){
   const left=deadline.timeRemaining();
   if(left<2.5&&performance.now()-since<400)requestIdleCallback(look,limit);
-  else run(left-1)
+  else run(Math.max(1,Math.min(4,left-1)))
  },limit)
 }
 
@@ -480,9 +480,10 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  function pump(){
   pumping=0;
   if(!wanted||asleep)return;
-  advance(renderer.cpu?Infinity:7);
-  if(!wanted)return;
-  if(renderer.cpu)pump();else pumping=requestAnimationFrame(pump)
+  // Software drawing shares the UI thread. Finish at most one time slice
+  // before yielding to the next tap, even if no GPU upload is needed.
+  advance(renderer.cpu?5:7);
+  if(wanted)pumping=requestAnimationFrame(pump)
  }
  // Spare time goes to the worn outfit while the room waits in the lobby, and
  // to the outfits on the shelf once the player looks around.
@@ -573,7 +574,8 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  function dropRoomJob(){roomJob?.();roomJob=null}
  function watchRoom(hero,look){
   clearInterval(watch);gone=0;dropRoomJob();
-  watch=setInterval(()=>keepRoom(hero,look),700)
+  watch=setInterval(()=>keepRoom(hero,look),700);
+  if(renderer.cpu)keepRoom(hero,look)
  }
  const covered=()=>document.hidden||!canvas.isConnected||!canvas.clientWidth||!!document.querySelector('dialog[open],#lobby[data-opening],#lobby[hidden]');
  function keepRoom(hero,look){
@@ -588,10 +590,17 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   if(roomJob||done===key||navigator.deviceMemory<=2)return;
   // One step at a time, and only while the lobby runs smoothly and nobody is
   // touching it. A step that costs a frame puts the next one off by a second.
-  roomJob=whenCalm(()=>{
+  // A software mirror needs no second GL context or shader compilation.
+  // Start its first idle slice promptly, but cancel it on navigation.
+  const schedule=renderer.cpu?fn=>{
+   let cancelled=false;
+   spare(()=>{if(!cancelled)fn()});
+   return ()=>{cancelled=true}
+  }:whenCalm;
+  roomJob=schedule(()=>{
    roomJob=null;
    if(covered())return;
-   if(prepareRoom(hero,look))keepRoom(hero,look);else done=key
+   if(!prepareRoom(hero,look))done=key;else if(!renderer.cpu)keepRoom(hero,look)
   })
  }
  return {software:!!renderer.cpu,react,dress,group,framing:()=>[cam.position.y,cam.top],

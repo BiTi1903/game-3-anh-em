@@ -958,22 +958,26 @@ function resetPassword(p){
 let historyQuery='';
 const shared={mail:'Hộp thư',gift:'Quà chung',topup:'Nạp tiền'};
 async function historyList(before=Number.MAX_SAFE_INTEGER){
- const {events,more}=await api('history',{before,scope:historyScope,query:historyQuery});
+ const scope=historyScope,query=historyQuery;
+ const {events,more}=await api('history',{before,scope,query});
+ if(tab!=='history'||historyScope!==scope||historyQuery!==query)return;
  const site=historyScope==='site',personal=historyScope.length===64;
  if(before===Number.MAX_SAFE_INTEGER){
   $('#view').innerHTML=`<section><div class="row spread"><h2>${personal?'Hồ sơ '+esc(historyScope.slice(0,8)):'Thay đổi gần đây'}</h2>
    ${personal?`<button data-id="${esc(historyScope)}">Mở hồ sơ</button>`:'<button data-restore="0">Cấu hình gốc</button>'}</div>
-   <form id="findHistory" class="searchBox">${icon('search')}<input type="search" aria-label="Tìm lịch sử" value="${esc(historyQuery)}" maxlength="80" placeholder="Từ khóa, lý do, mã hồ sơ…"><button>Tìm</button></form>
-   <div class="segments">${Object.entries({all:'Tất cả',site:'Cấu hình',players:'Người chơi',mail:'Hộp thư'}).map(([k,v])=>`<button data-scope="${k}" aria-pressed="${historyScope===k}">${v}</button>`).join('')}</div>
+   <form id="findHistory" class="searchBox">${icon('search')}<input type="search" aria-label="Tìm lịch sử" value="${esc(historyQuery)}" maxlength="80" placeholder="Mã đơn, mã hồ sơ, lý do…"><button>Tìm</button></form>
+   <div class="segments auditTabs">${Object.entries({all:'Tất cả',attention:'Cần xem',players:'Người chơi',topup:'Nạp tiền',gift:'Quà chung',site:'Cấu hình',mail:'Hộp thư'}).map(([k,v])=>`<button data-scope="${k}" aria-pressed="${historyScope===k}">${v}</button>`).join('')}</div>
+   ${scope==='attention'?'<p>Trừ vàng hoặc kim cương, đổi khóa tài khoản, khôi phục hồ sơ hoặc thiếu bản sao. Hãy xem lý do trước khi hoàn tác.</p>':''}
    <div id="list" class="events"></div></section>`;
   $('#findHistory').onsubmit=e=>{e.preventDefault();historyQuery=$('#findHistory input').value.trim();run(()=>historyList())}
  }
  $('#older')?.remove();
  $('#list').insertAdjacentHTML('beforeend',events.map(e=>{
+  const flags=[e.undone?'Đã hoàn tác':'',e.attention&&!e.undone?'Cần xem':'',e.target.length===64&&!e.whole?'Không có bản sao toàn bộ':''].filter(Boolean);
   const actions=e.target==='site'
    ?`<button data-restore="${e.revision}">Dùng bản ${e.revision}</button>`
    :`<span class="row">${e.single?`<button data-undo="${e.seq}" data-at="${e.at}" data-target="${esc(e.target)}">Hoàn tác</button>`:''}${e.whole?`<button data-undo="${e.seq}" data-whole="true" data-target="${esc(e.target)}" data-at="${e.at}" class="danger">${e.revision<0?'Khôi phục mốc':'Khôi phục cả hồ sơ'}</button>`:''}${personal||site||Object.hasOwn(shared,e.target)?'':`<button data-id="${esc(e.target)}">${esc(e.target.slice(0,8))}</button>`}</span>`;
-  return `<div class="line"><span><small>${e.target==='site'?'Cấu hình · Bản '+e.revision:shared[e.target]||'Hồ sơ · Bản '+(e.revision<0?-e.revision-1:e.revision)} · ${when(e.at)}</small>${esc(e.summary)}<small>Thiết bị ${esc(e.device)}</small></span>${actions}</div>`
+  return `<div class="line"><span><small>${e.target==='site'?'Cấu hình · Bản '+e.revision:shared[e.target]||'Hồ sơ · Bản '+(e.revision<0?-e.revision-1:e.revision)} · ${when(e.at)}</small>${esc(e.summary)}${flags.length?'<small><em>'+flags.join(' · ')+'</em></small>':''}<small>#${e.seq} · ${e.device==='system'?'Tự động':'Thiết bị '+esc(e.device)}</small></span>${actions}</div>`
  }).join('')+(more?`<button id="older" data-before="${events.at(-1).seq}">Xem thêm</button>`:events.length?'':'<p class="empty">Chưa có thay đổi.</p>'))
 }
 root.addEventListener('input',e=>{

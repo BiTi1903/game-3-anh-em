@@ -35,6 +35,8 @@ test('Undo takes back one change only, or the whole save when asked',async()=>{
  assert.deepEqual(undone.items,[]);assert.ok(!undone.ownedPets.includes(7)&&undone.ownedPets.includes(9));
  assert.equal(saved().nest.own[thing],things-2);assert.equal(saved().aquarium.fish[0].meals,3);
  assert.equal((await last()).single,0,'an undo itself can only be rolled back as a whole');
+ const audit=await call('history',{scope:'attention',before:Number.MAX_SAFE_INTEGER});
+ assert.ok(audit.events.some(e=>e.target===id&&e.attention));
  assert.equal((await call('undoPlayer',{id,rev:rev(),seq:(await last()).seq,reason:'x'})).status,409);
  const {player:whole}=await call('undoPlayer',{id,rev:rev(),seq:change.seq,whole:true,reason:'Về như cũ'});
  assert.equal(whole.values.coins,500);assert.ok(!whole.ownedPets.includes(9))

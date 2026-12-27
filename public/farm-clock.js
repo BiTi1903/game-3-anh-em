@@ -4,7 +4,7 @@ import {hold,updateTimers} from './farm-controls.js';
 import {dishes,updateClaim} from './pet-care.js';
 import {serverNow} from './clock.js';
 import {giftIcon,writeLine} from './resources.js';
-import {climate,dryPots,eggs,farmDay,floors,harvestPlan,hungryPets,islandStatus,tasks,terraces,tierOf,visitor} from './farm.js';
+import {climate,eggs,farmDay,floors,harvestPlan,hungryPets,islandStatus,tasks,terraces,tierOf,visitor} from './farm.js';
 import {lifeStatus} from './life-status.js';
 import {firstCrop} from './play-guide.js';
 import {pinned} from './garden-guide.js';
@@ -81,11 +81,7 @@ export function farmClock(app){
    root.classList.toggle('readyToHatch',ready)
   }
   if($('.grove')){
-   const tip=$('.nextStep'),all=$('[data-farm=collect]'),water=$('[data-farm=waterAll]');
-   if(water){
-    const dry=dryPots(ui.f,now),badge=water.querySelector('b'),text=String(dry||'');
-    if(badge.textContent!==text){badge.textContent=text;badge.hidden=!dry;hold(water,dry?'':'Chưa có cây cần tưới')}
-   }
+   const tip=$('.nextStep'),all=$('[data-farm=collect]');
    const pin=pinned(ui.f,user.farmPin,now),plan=ripe?harvestPlan(ui.f,ui.id,now):null;
    if(tip){
     const label=pin?'⚑ '+pin.name+' · '+pin.hint+' ›':starterTip(plan,now);

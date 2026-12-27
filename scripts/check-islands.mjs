@@ -50,7 +50,7 @@ const saved=(page,check,arg)=>page.waitForFunction(({check,arg})=>
  Function('user','arg','return '+check)(JSON.parse(localStorage.getItem('anh3.d1.local.v1')),arg),{check,arg});
 
 for(const [name,viewport] of Object.entries({portrait,landscape}))
- test('Đảo Mây keeps the chosen seed in hand, then waters and grinds in one tap, '+name,async t=>{
+ test('Đảo Mây keeps the chosen seed in hand, waters one pot or row and grinds in one tap, '+name,async t=>{
   const p=await game(t,viewport);
   await openIsle(p,'farm');
   // The tray covers the dock and leaves every pot where it was.
@@ -65,8 +65,14 @@ for(const [name,viewport] of Object.entries({portrait,landscape}))
   assert.equal(await p.getAttribute('.gardenDock [data-farm=collect]','aria-disabled'),'true');
   await p.locator('.gardenDock [data-farm=collect]').dispatchEvent('click');
   assert.match(await p.innerText('.farmNotice'),/Chưa có chậu chín/);
-  await tap(p,'.gardenDock [data-farm=waterAll]');
-  await saved(p,'user.farm.plots.filter(Boolean).length===4&&user.farm.plots.every(p=>!p||p.watered)');
+  assert.equal(await p.locator('[data-farm=waterAll]').count(),0);
+  const plot=i=>p.locator('[data-farm=plot][data-index="'+i+'"]');
+  await plot(0).tap();
+  await saved(p,'user.farm.plots[0].watered&&!user.farm.plots[1].watered');
+  const a=await plot(1).boundingBox(),b=await plot(2).boundingBox();
+  await p.mouse.move(a.x+a.width/2,a.y+a.height/2);await p.mouse.down();
+  await p.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:6});await p.mouse.up();
+  await saved(p,'user.farm.plots[1].watered&&user.farm.plots[2].watered&&!user.farm.plots[6].watered');
   const food=(await save(p)).farm.food;
   await tap(p,'nav [data-farm=tab][data-index="1"]');
   await tap(p,'[data-farm=millAll][data-index="0"]');

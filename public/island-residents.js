@@ -8,7 +8,7 @@ import {answers} from './island-rigs.js';
 const petBox=100;
 
 export function islandResidents(app){
- const {view,small,detail,weak,actors,distant,shadowMatrix,point,screenMatrix,move}=app;
+ const {view,small,detail,weak,pacing,actors,distant,shadowMatrix,point,screenMatrix,move}=app;
  // Pick the next walk: a nap, a visit to a house or a game with a friend.
  function wander(a,now,chosen){
   const {homeX,homeZ,radius}=a;
@@ -117,7 +117,7 @@ export function islandResidents(app){
   }
   // Without a graphics card the residents take turns, three at a time.
   const turn=(Math.floor(now/4500)+a.index)%Math.max(1,Math.ceil(view.count/3))===0;
-  const lively=!weak||chosen||responding||turn&&!view.moving;
+  const lively=!weak||chosen||responding||turn&&!view.moving&&pacing.fps>=35;
   // Without joints the prepared model hops and turns in one piece.
   if(lively&&!a.rig&&(!shot.jointless||chosen))shot.jointless=a;
   const rigid=!lively||!a.rig||now<a.rigReady;

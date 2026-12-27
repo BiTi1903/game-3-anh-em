@@ -50,12 +50,18 @@ const cardSql=`INSERT INTO topup_cards(player,daily,until,claimed)
  ON CONFLICT(player) DO UPDATE SET daily=max(topup_cards.daily,?2),
   claimed=CASE WHEN topup_cards.until<?3 THEN ?3-1-(topup_cards.until-topup_cards.claimed) ELSE topup_cards.claimed END,
   until=max(topup_cards.until,?3-1)+?4`;
+// Run directly after the guarded update in the same D1 batch. Positive
+// revisions identify administrator requests. Negative ones use the next
+// journal sequence, even when several transfers share a millisecond.
+const automatic=(db,now,summary)=>db.prepare(`INSERT INTO admin_events(at,device,target,revision,summary)
+ SELECT ?,'system','topup',-(SELECT coalesce(max(seq),0)+1 FROM admin_events),? WHERE changes()=1`).bind(now,summary);
 async function payOrder(db,order,transfer,extra=[]){
  const waiting="EXISTS(SELECT 1 FROM topup_orders WHERE code=? AND status='wait')",now=Date.now();
  const batch=[credit(db,order.player,'topup:'+order.code,order.gems+order.bonus,order.coins,waiting,order.code)];
  if(order.days)batch.push(db.prepare(cardSql).bind(order.player,order.daily,today(now),order.days,order.code));
  const paid=batch.push(db.prepare("UPDATE topup_orders SET status='paid',paid=?,transfer=? WHERE code=? AND status='wait' AND EXISTS(SELECT 1 FROM player_saves WHERE id=topup_orders.player) RETURNING code")
   .bind(now,transfer?.id??null,order.code))-1;
+ if(transfer)batch.push(automatic(db,now,'Đã nhận '+dong(order.amount)+' · '+order.code+' · Hồ sơ '+order.player.slice(0,8)+' · Gói '+order.pack));
  if(transfer)batch.push(noteSql(db,transfer,order.code,'done',' WHERE EXISTS(SELECT 1 FROM topup_orders WHERE code=? AND transfer=?)',order.code,transfer.id));
  batch.push(...extra);
  return (await db.batch(batch))[paid].results.length>0
@@ -170,7 +176,8 @@ async function claim(db,player){
  const gems=card.owed*card.daily,to=card.claimed+card.owed;
  const [,moved]=await db.batch([
   credit(db,player,'topup:the-'+to,gems,0,'EXISTS(SELECT 1 FROM topup_cards WHERE player=? AND claimed=?)',player,card.claimed),
-  db.prepare('UPDATE topup_cards SET claimed=? WHERE player=? AND claimed=? RETURNING player').bind(to,player,card.claimed)
+  db.prepare('UPDATE topup_cards SET claimed=? WHERE player=? AND claimed=? RETURNING player').bind(to,player,card.claimed),
+  automatic(db,now,'Quà thẻ tháng · Hồ sơ '+player.slice(0,8)+' · '+card.owed+' ngày · '+gems+' kim cương')
  ]);
  return moved.results.length?answer({gems}):error('Quà đang được cộng. Đợi một chút nhé.',409)
 }
@@ -195,7 +202,7 @@ export async function topup(req,db){
 // device. Each change leaves a line in the history under the request's time,
 // so one request can never confirm twice.
 const pageSize=20;
-const log=(db,device,p,summary)=>db.prepare('INSERT INTO admin_events(at,device,target,revision,summary,snapshot) VALUES(?,?,?,?,?,NULL)').bind(Date.now(),device,'topup',p.at,summary);
+const log=(db,device,p,summary,changed=false)=>db.prepare('INSERT INTO admin_events(at,device,target,revision,summary,snapshot) SELECT ?,?,?,?,?,NULL'+(changed?' WHERE changes()=1':'')).bind(Date.now(),device,'topup',p.at,summary);
 const dong=n=>n.toLocaleString('vi-VN')+' đồng';
 async function overview(db,p){
  const offset=Number.isSafeInteger(p.offset)&&p.offset>=0?p.offset:0,status=p.status==='paid'?'paid':p.status==='wait'?'wait':'';
@@ -217,7 +224,7 @@ export async function topupAdmin(db,device,p){
   if(on&&!(hash&&seen))return error('Nối SePay xong mới mở bán được, để tiền vào là người chơi nhận quà ngay.',409);
   const moved=['bank','account','name'].some(k=>config[k]!==next[k]);
   await db.batch([db.prepare('INSERT OR REPLACE INTO game_settings(key_name,secret) VALUES(?,?)').bind('topup',JSON.stringify(next)),
-   log(db,device,p,[moved&&'Tài khoản nhận tiền: '+banks[bank][0]+' '+account+' '+name,config.on!==on&&(on?'Mở bán gói nạp':'Đóng cửa hàng nạp')].filter(Boolean).join('. ')||'Lưu cài đặt nạp tiền')]);
+   log(db,device,p,[moved&&'Tài khoản nhận tiền: '+banks[bank][0]+' ••••'+account.slice(-4),config.on!==on&&(on?'Mở bán gói nạp':'Đóng cửa hàng nạp')].filter(Boolean).join('. ')||'Lưu cài đặt nạp tiền')]);
   return overview(db,p)
  }
  if(p.op==='topupKey'){
@@ -230,12 +237,12 @@ export async function topupAdmin(db,device,p){
   const order=typeof p.code==='string'&&await findOrder(db,p.code);
   if(!order)return error('Không tìm thấy đơn.',404);
   if(!words(p.reason,100))return error('Ghi lý do xác nhận.');
-  const paid=order.status==='wait'&&await payOrder(db,order,null,[log(db,device,p,'Xác nhận đã nhận '+dong(order.amount)+' cho đơn '+order.code+' · '+p.reason.trim())]);
+  const paid=order.status==='wait'&&await payOrder(db,order,null,[log(db,device,p,'Xác nhận đã nhận '+dong(order.amount)+' cho đơn '+order.code+' · Hồ sơ '+order.player.slice(0,8)+' · '+p.reason.trim(),true)]);
   return paid?overview(db,p):error('Đơn này đã được cộng rồi.',409)
  }
  if(p.op==='topupSeen'){
   if(typeof p.id!=='string'||!words(p.reason,100))return error('Ghi cách đã xử lý.');
-  await db.batch([db.prepare("UPDATE topup_transfers SET state='kept' WHERE id=? AND state IN ('lost','short')").bind(p.id),log(db,device,p,'Đã xử lý khoản chuyển '+p.id.slice(0,20)+' · '+p.reason.trim())]);
+  await db.batch([db.prepare("UPDATE topup_transfers SET state='kept' WHERE id=? AND state IN ('lost','short')").bind(p.id),log(db,device,p,'Đã xử lý khoản chuyển '+p.id.slice(0,20)+' · '+p.reason.trim(),true)]);
   return overview(db,p)
  }
  return error('Dữ liệu không hợp lệ.')

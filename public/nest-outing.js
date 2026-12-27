@@ -1,16 +1,16 @@
 import {items} from './nest-data.js';
 import {footprint} from './nest-rules.js';
 import {canRide,canAct,rides} from './nest-play.js';
-import {isQuiet,nearestOf,offerOf} from './nest-use.js';
+import {isQuiet,nearestOf,offerOf,useOf} from './nest-use.js';
 import {icon} from './nest-view.js';
 import {startOf,hornOf} from './nest-acts.js';
 // The buttons of a stroll: one that offers what the piece beside the player is for,
 // and a stick, a horn and a way to get off or stand up again. On foot the stick is
 // there as well, in both views that follow the player.
-export const outingHTML='<button class="nsNear" data-out="use" hidden></button><div class="nsRide" hidden></div>';
+export const outingHTML='<div class="nsOffer"><button class="nsNear" data-out="use" hidden></button><button data-out="light" hidden></button></div><div class="nsRide" hidden></div>';
 const arrows={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
 export function outings({box,scene,home,free,tone,toast,parked,started,cross,sight,act}){
- const near=box.querySelector('.nsNear'),panel=box.querySelector('.nsRide'),pressed=new Set();
+ const near=box.querySelector('.nsNear'),lamp=box.querySelector('[data-out=light]'),panel=box.querySelector('.nsRide'),pressed=new Set();
  let offer=null,lastOffer='',looked=0,pull=null,view=null,leaving=false,afoot=false,resting=false,seen='',finger=null;
  const riding=()=>scene.playing?.kind==='ride',on=()=>!!scene.playing;
  const walking=()=>!on()&&free()&&!!scene.hero;
@@ -21,9 +21,15 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,sig
   if(h&&!h.rest&&!on()&&free())best=nearestOf(home().items,h,(it,kind)=>{const lift=kind==='ride'&&scene.crowd.lift(it);return lift?Math.hypot(h.x-lift.position.x,h.z-lift.position.z)-.6:gap(it,h)});
   // Beside a bridge the quiet things wait. A vehicle or something to play with does not.
   if(h&&(!on()||riding())&&free()&&(!best||isQuiet(best.id)))best=scene.bridgeNear()||best;
-  const deal=best&&!best.side?offerOf(best,h.f,scene.crowd.occupied(best)):null,said=deal?deal.say+deal.name:'';
+  const deal=best&&!best.side?offerOf(best,h.f,scene.crowd.occupied(best)):null,light=deal&&items[best.id].lamp&&useOf(best.id)!=='lamp',said=deal?deal.say+deal.name+best.off:'';
   if(best===offer&&near.hidden===!best&&lastOffer===said)return;
   lastOffer=said;offer=best;near.hidden=!best;near.disabled=false;
+  lamp.hidden=!light;
+  if(light){
+   const text=best.off?'Bật đèn':'Tắt đèn';
+   lamp.innerHTML=icon(best.off?'bulboff':'bulb')+'<span>'+text+'</span>';
+   lamp.setAttribute('aria-label',text+' · '+items[best.id].name)
+  }
   if(best?.side)near.innerHTML=icon('bridge')+'<span><b>'+(best.id?'Sang nhà bạn':'Về nhà mình')+'</b><small>'+(best.id?best.label:'Qua cầu')+'</small></span>';
   else if(deal){near.disabled=deal.full;near.innerHTML=icon(deal.icon)+'<span><b>'+deal.say+'</b><small>'+deal.name+'</small></span>'}
  }
@@ -74,6 +80,10 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,sig
  for(const k of ['pointerup','pointercancel','lostpointercapture'])panel.addEventListener(k,e=>{if(e.pointerId===finger){finger=null;drop()}});
  const press=e=>{
   const b=e.target.closest?.('[data-out]');if(!b)return;
+  if(b.dataset.out==='light'){
+   if(offer&&!near.hidden&&free()&&items[offer.id]?.lamp){act(offer,null,'lamp');look()}
+   return
+  }
   if(b.dataset.out==='use'){if(offer)use(offer)}else if(b.dataset.out==='off')off();else horn()
  };
  box.addEventListener('click',press);
@@ -88,6 +98,10 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,sig
  addEventListener('keydown',down,true);addEventListener('keyup',up);addEventListener('blur',blur);
  return {
   use,off,cut,riding,on,
+  share(seat){
+   if(!scene.share(seat))return false;
+   leaving=false;pull=null;pressed.clear();show();return true
+  },
   // Once for each picture. The stick follows the camera.
   tick(now=performance.now()){
    const foot=walking()&&scene.cam!=='free',sat=walking()&&!!scene.hero.rest;if(foot!==afoot||sat!==resting){afoot=foot;resting=sat;if(!on()){show();started()}}
@@ -101,7 +115,10 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,sig
     const c=Math.cos(scene.goal.yaw),s=Math.sin(scene.goal.yaw),go=riding()?scene.steer:scene.walkBy;
     if(l>.05)go(x*c+y*s,-x*s+y*c);else go(0,0)
    }else scene.walkBy(0,0)
-   if(now>looked){looked=now+200;look()}
+   if(now>looked){
+    looked=now+150;look();
+    box.classList.toggle('nsMoving',!!(free()&&!on()&&(scene.hero?.path?.length||pressed.size||pull&&Math.hypot(...pull)>.05)))
+   }
   },
   stop(){removeEventListener('keydown',down,true);removeEventListener('keyup',up);removeEventListener('blur',blur)}
  }

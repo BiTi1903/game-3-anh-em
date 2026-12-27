@@ -12,6 +12,8 @@ Trang admin, số chỉnh được, cấu hình công khai, sửa hồ sơ ngư�
 - Người đang mở game nhận số mới sau lần lưu kế tiếp. Máy chủ kiểm tra bản lưu bằng cả số cũ lẫn số mới (`numbersAt`).
 
 ## Trang admin
+- Lịch sử lọc theo mã đơn, mã hồ sơ hoặc số thứ tự. Mục Cần xem đánh dấu thao tác trừ vàng, trừ kim cương, thay đổi khóa, hoàn nguyên hoặc thiếu bản sao. Vẫn dùng `previewUndo` trước khi khôi phục.
+- Sự kiện nạp tự động và nhận quà thẻ tháng dùng target `topup`, thiết bị `system` và số phiên bản âm riêng. Chỉ ghi khi câu UPDATE liền trước thực sự thành công trong cùng batch. Tìm theo mã đơn hay 8 ký tự đầu của mã hồ sơ. Nhật ký mới chỉ ghi bốn ký tự cuối của tài khoản nhận tiền.
 - `admin/brand.js` đóng gói ảnh đảo `public/app/star-island.webp` cùng bản quản trị, dùng chung tranh với màn tải game.
 - `admin/app.js` điều khiển điều hướng, bản nháp cấu hình, tìm kiếm và hồ sơ. Giao diện dùng phông và hình từ game qua `brand.js`, màu theo `lookVars`. Đóng gói thành `admin/app.bundle.js`, phục vụ tại `/admin/app.js`. Không sửa tệp sinh ra.
 - Các lệnh `op` gửi tới `/api/admin`. Cấu hình cũ chỉ được đưa vào bản nháp. Sửa hồ sơ, gửi thư và giao dịch nạp tiền có hiệu lực ngay khi xác nhận.

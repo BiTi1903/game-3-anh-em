@@ -145,7 +145,7 @@ export function habitatScene(user){
  }
  const observer=new ResizeObserver(resize);
  function detach(){
-  app.cancelPrime();view.idleParts?.();view.idleParts=null;clearTimeout(view.stockTimer);
+  app.cancelPrime();view.idleParts?.();view.idleParts=null;clearTimeout(view.stockTimer);view.stockTimer=0;
   view.quest?.dispose();view.quest=null;
   cancelAnimationFrame(view.gestureFrame);cancelAnimationFrame(view.wheelFrame);view.gestureFrame=view.wheelFrame=0;
   view.stage=null;view.previous=view.transition=view.plan=null;pending.length=0;
@@ -172,8 +172,11 @@ export function habitatScene(user){
    }
    view.previous=view.transition=null;app.frameIsland();return !!view.portraitView
   },
-  prime(id,grade,mastery,kin){
-   if(!view.host&&id&&!actors.size)app.retire(app.make(id,grade,mastery,kin,true))
+  prime(id,grade,mastery,kin,featured=true){
+   if(view.host||!id||actors.size||!petReady(id,grade,mastery,kin))return;
+   const key=app.tokenFor(id,grade,mastery,kin,app.levelFor(featured));
+   if(app.reserve.has(key))return;
+   app.retire(app.make(id,grade,mastery,kin,featured));app.trimReserve()
   },
   select(id,on){
    if(!view.host)return;

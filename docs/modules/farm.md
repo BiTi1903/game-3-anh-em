@@ -10,7 +10,7 @@ Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm b�
 - Mỗi tệp `farm-*.js` là một phần dạng `farmGarden(app)`: lấy từ `app` ở dòng đầu những gì phần **trước** nó đã đưa ra, gọi phần sau bằng `app.tên()` lúc chạy, rồi trả về những hàm phần khác cần. Thứ tự các phần nằm trong `pet-farm.js`. `tests/screen-parts.test.mjs` báo khi nối sai.
 - Nút mang `data-farm="tên"`. `farm-taps.js` nghe mọi nút, xử lý việc chung, rồi chuyển cho `seedTaps`, `gardenTaps`, `workshopTaps`... Nút không ai nhận thì đi vào `execute(op, n)` trong `farm-actions.js`, chỗ đổi bản lưu. `runBatch` cho các nút làm một chạm.
 - `render()` (`farm-pages.js`) vẽ lại cả thẻ, `tick()` (`farm-clock.js`) chỉ cập nhật đồng hồ, `refreshPlots()` (`farm-garden.js`) chỉ sửa chậu.
-- Mọi thay đổi dữ liệu đi qua `tend(user, id, action, index, crop)` trong `farm.js`. `tend` gọi `applyStep` (`farm-step.js`), nơi tìm thao tác theo tên trong bốn nhóm `farm-step-garden.js`, `farm-step-store.js`, `farm-step-pets.js`, `farm-step-isles.js`. Mỗi thao tác kiểm tra trước, trả `false` khi không được làm. `id` là mã Pet làm việc đó, `0` là người chơi tự làm. Kéo hàng dùng `sweep`, làm hết dùng `waterAll`, `millAll`, `claimAll`, `feedPets`, `workIsland`. Sau đó gán lại `ui.f=user.farm`.
+- Mọi thay đổi dữ liệu đi qua `tend(user, id, action, index, crop)` trong `farm.js`. `tend` gọi `applyStep` (`farm-step.js`), nơi tìm thao tác theo tên trong bốn nhóm `farm-step-garden.js`, `farm-step-store.js`, `farm-step-pets.js`, `farm-step-isles.js`. Mỗi thao tác kiểm tra trước, trả `false` khi không được làm. `id` là mã Pet làm việc đó, `0` là người chơi tự làm. Chạm chậu tưới một cây. Vuốt ngang dùng `sweep`, chỉ nhận các chậu cùng hàng. Các thao tác hàng loạt còn lại dùng `millAll`, `claimAll`, `feedPets`, `workIsland`. Sau đó gán lại `ui.f=user.farm`.
 
 ## Dữ liệu và luật
 - Luật chỉ đọc nằm trong `farm-rules-*.js`, chia theo vườn, kho, Pet, đảo, ấp, ngày. Nơi khác vẫn nhập từ `farm.js`. Các tệp luật không được nhập vòng nhau, `tests/farm-steps.test.mjs` canh chỗ này.
@@ -70,7 +70,7 @@ Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm b�
 | `public/farm-visits.js` | Ghé thăm vườn, đảo và bể cá của bạn; tưới giúp, gửi quà | `visits` |
 | `public/farm-workshop.js` | Kho, lò, máy ép, đơn hàng và Tàu mây | `farmWorkshop` |
 | `public/farm.css` ~900 | Khung chung của `#modal.farmView`: vườn, xưởng, bến hàng, đảo |  |
-| `public/farm.js` | Cửa vào của luật: xuất lại mọi hàm luật, `tend` chạy một thao tác, cùng các lệnh làm hết một lượt. Máy chủ dùng chung | `crops` `recipes` `floors` `terraces` `gates` `gardenLevels` `helping` `seeding` `seedPrice` `eggs` `parentsNeeded` `requests` `freight` `speedups` và 127 tên khác |
+| `public/farm.js` | Cửa vào của luật: xuất lại mọi hàm luật, `tend` chạy một thao tác, cùng các lệnh làm hết một lượt. Máy chủ dùng chung | `crops` `recipes` `floors` `terraces` `gates` `gardenLevels` `helping` `seeding` `seedPrice` `eggs` `parentsNeeded` `requests` `freight` `speedups` và 126 tên khác |
 | `public/garden-guide.js` | Tên Pet đang nuôi, món cần tiếp theo, đơn đã ghim | `petName` `nextFood` `pinned` |
 | `public/garden-plots.js` | Vẽ chậu cây theo giai đoạn | `cropPicture` `paintPlots` |
 | `public/garden-view.js` | Vuốt gieo, tưới, hái theo hàng và cuộn giữa các tầng | `gardenGestures` |
@@ -86,7 +86,7 @@ Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm b�
 | `scripts/measure-map.mjs` | Đo thời gian mở bản đồ, không phải đạt hay hỏng |  |
 | `scripts/planters.py` | Blender: vẽ ảnh chậu |  |
 | `scripts/check-islands.mjs` ~400 | Trình duyệt: thao tác nhanh của ba đảo |  |
-| `tests/batch-care.test.mjs` | Tưới hết, xay hết, nhận hết, cho cả đảo ăn |  |
+| `tests/batch-care.test.mjs` | Tưới theo hàng, xay hết, nhận hết, cho cả đảo ăn |  |
 | `tests/clock.test.mjs` | Giờ máy chủ và thao tác lúc đồng hồ máy sai |  |
 | `tests/cloud-farm.test.mjs` | Vườn từ đầu tới cuối: bản lưu cũ, trứng, nhiệm vụ, đảo, lò |  |
 | `tests/cloud-journey.test.mjs` | Giao hàng, thám hiểm, Tàu mây, công trình |  |

@@ -5,6 +5,10 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 Đối chiếu tới commit `b032088`.
 
 ## Đang chạy
+- Tổ Ấm giữ mẫu từng món khi cất kho, cho đổi màu trong Thêm và tách công tắc đèn khỏi thao tác chính. Xe dùng ở tầng trệt. Khi tranh ghế lái, máy chủ có thể xếp người đến sau sang ghế phụ.
+- Vườn tưới từng chậu hoặc vuốt ngang. Admin có lịch sử giao dịch tự động và bộ lọc Cần xem.
+- Đo hình bằng `node scripts/measure-map.mjs --cpu` trên dữ liệu thử. Không chạy cùng lúc với lint hoặc build nếu cần so sánh.
+
 - Tổ Ấm thêm định vị, thu nhỏ đến các nhà đang thấy, tự căn đồ khi trang trí, chia chỗ theo từng món, năm hiệu ứng Tele và hai bộ Kho báu. Khi qua cầu, khách đi cùng xuống xe ở nhà hiện tại.
 
 - Tổ Ấm có ba góc nhìn. Chat giữ nguyên camera. Đổi công cụ giữ giờ và thời tiết. Bạn bè có Tele và cửa hàng hiệu ứng. Xe có thể sang nhà bên qua cầu ghép từ hai nửa do từng chủ nhà chọn.
@@ -17,8 +21,6 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 
 ## Đang làm
 - Cần thử hai máy chơi cùng lúc trên mạng di động, đặc biệt là hành khách và việc nhường ghế. Màn Android mới cần ký bằng khóa gốc trước khi thay APK 3.5.1.
-
-Không có việc nào dở dang.
 
 ## Lỗi và giới hạn đã biết
 

@@ -82,30 +82,29 @@ export function farmIsles(app){
   ui.warmup=null
  }
  function warmMap(){
-  if(ui.pasture||ui.warmup||document.hidden)return;
+  if(ui.warmup||document.hidden)return;
+  const area=Math.max(0,ui.lastIsland),ids=ui.f.layout[area]||[],first=ui.f.homes[area]?.[0]?.id||(ids.includes(ui.id)?ui.id:ids[0]);
+  const residents=[first,...ids.filter(id=>id!==first)].filter(id=>id&&id!==ui.f.trip?.id);
+  const prime=id=>ui.pasture.prime(id,evolution(user,id),ui.f.mastery[id]||0,ui.f.kin[id]||0,id===first);
   const steps=[
-   ()=>{warmPreviews();ui.pasture=habitatScene(user)},
-   ()=>ui.pasture.warm(),
-   ()=>{
-    const area=ui.lastIsland<0?0:ui.lastIsland;
-    const first=ui.f.homes[area][0]?.id||(ui.f.layout[area].includes(ui.id)?ui.id:ui.f.layout[area][0]);
-    if(first&&first!==ui.f.trip?.id)ui.pasture.prime(first,evolution(user,first),ui.f.mastery[first]||0,ui.f.kin[first]||0)
-   }
+   ...ui.pasture?[]:[()=>{warmPreviews();ui.pasture=habitatScene(user)},()=>ui.pasture.warm()],
+   ...residents.slice(0,simple?3:6).map(id=>()=>prime(id))
   ];
+  if(!steps.length)return;
   function schedule(){
    if(window.requestIdleCallback)ui.warmup.idle=requestIdleCallback(next);
    else ui.warmup.timer=setTimeout(next,80)
   }
-  function next(){
+  function next(deadline){
    if(!ui.warmup||ui.closed||document.hidden||!$('.mapWindow')){cancelWarmup();return}
-   if(popup.open||root.matches(':active')||navigator.scheduling?.isInputPending?.()){ui.warmup.timer=setTimeout(schedule,180);return}
+   if(deadline&&deadline.timeRemaining()<3||popup.open||root.matches(':active')||navigator.scheduling?.isInputPending?.()){ui.warmup.timer=setTimeout(schedule,180);return}
    steps.shift()();
    if(steps.length)schedule();else ui.warmup=null
   }
   // Shaders link inside the driver, so phones also start them here in idle
   // time instead of on the tap. Without idle callbacks prepare the surface only.
   if(simple&&!window.requestIdleCallback)steps.length=1;
-  ui.warmup={timer:setTimeout(schedule,simple?750:360)}
+  ui.warmup={timer:setTimeout(schedule,simple?420:280)}
  }
  const position={x:.5,y:.5};
  // One label for each island of the map: prizes, then the stars that wait.

@@ -5,7 +5,7 @@ import {fishAction} from '../public/world.js';
 import {aquarium,canSell,sellPrice,schoolMeal,hunger,hungerStage,fullLeft,breedPlan,dividends,pearlRate} from '../public/aquarium.js';
 import {bag,bagIdle,dishes,feedRule,fishTasks,foodRule,foodStock,stockOf,whyNot} from '../public/fish-food.js';
 import {validWorld} from '../worker/world.js';
-import {tend,tasks,dryPots,waterAll,millAll,claimAll,mealPlan,feedPets,shiftPlan,workIsland,larder,crops,
+import {tend,tasks,dryPots,sweep,millAll,claimAll,mealPlan,feedPets,shiftPlan,workIsland,larder,crops,
  petHunger,petMeal,petStage,hungryPets,petPace,petFullUntil} from '../public/farm.js';
 
 const now=1800000000000,hour=3600000;
@@ -24,14 +24,17 @@ async function sameAsTaps(base,batch,taps){
  return after
 }
 
-test('Water all reaches every dry growing pot once and replays on the server',async()=>{
+test('Water stays on the swiped row and replays on the server',async()=>{
  const base=start({hatched:[1],helper:1,plots:[
   {crop:0,ready:now+60000,start:now-1000},{crop:1,ready:now+90000,start:now-1000,watered:true},
   {crop:0,ready:now-1},null,{crop:2,ready:now+120000,start:now-1000}]});
  assert.equal(dryPots(base.farm,now),2);
- const after=await sameAsTaps(base,u=>waterAll(u,1,now),u=>[0,4].filter(i=>tend(u,1,'sprinkle',i,0,now)).length);
- assert.equal(dryPots(after.farm,now),0);
- assert.equal(waterAll(after,1,now),0)
+ assert.equal(sweep(base,1,0,4,0,now,true),false);
+ const after=await sameAsTaps(base,u=>Number(sweep(u,1,0,2,0,now,true)),u=>[0].filter(i=>tend(u,1,'sprinkle',i,0,now)).length);
+ assert.equal(dryPots(after.farm,now),1);
+ assert.equal(sweep(after,1,0,2,0,now,true),false);
+ assert.equal(tend(after,1,'sprinkle',4,0,now),true);
+ assert.equal(dryPots(after.farm,now),0)
 });
 
 test('Mill all keeps the goods of the pinned order',async()=>{

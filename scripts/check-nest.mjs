@@ -681,3 +681,31 @@ for(const [width,height,id] of [[390,844,'coralgt'],[844,390,'auroragt']])test('
  await off.tap();await off.waitFor({state:'detached',timeout:12000});
  const s=await saved(p);assert.equal(s.nest.plan.i.filter(r=>r[0]===id).length,1);assert.equal(s.nest.own[id],1);assert.deepEqual(await faults(p),[])
 });
+
+test('A stored legacy chair keeps its finish, then the owner can change just its colour',async t=>{
+ const h=decode(packs[0].plan,{level:6});
+ addItem(h,'armchair',{x:-2,z:6,r:0,c:5,s:135,t:12});
+ const p=await open(t,{width:390,height:844},{nest:{start:0,level:6,day:'x',own:{...stateOf(0).own,armchair:1},plan:encode(h)}});
+ const chair=async()=>(await saved(p)).nest.plan.i.find(row=>row[0]==='armchair');
+ await press(p,'[data-mode=deco]');await p.mouse.move(195,414);
+ for(let i=0;i<14;i++)await p.mouse.wheel(0,90);
+ await still(p);await p.touchscreen.tap(...await at(p,-2,.5,6));await press(p,'[data-tool=store]');
+ assert.equal(await chair(),undefined);
+ await press(p,'[data-tab=kho]');await press(p,'[data-item=armchair]');
+ assert.deepEqual((await chair()).slice(6),[5,135,0,12]);
+ await press(p,'[data-tool=more]');await press(p,'[data-tool=finish]');await still(p);await snap(p,'finish');
+ await press(p,'[data-tool=finish3]');await press(p,'[data-tool=done]');
+ assert.deepEqual((await chair()).slice(6),[3,135,0,12])
+});
+
+test('A bed can be lit separately without losing its primary action on a short screen',async t=>{
+ const h=decode(packs[0].plan,{level:6});h.items=[];
+ addItem(h,'hbed',{x:-1.5,z:-1.8});
+ const p=await open(t,{width:568,height:320},{nest:{start:0,level:6,day:'x',own:{...stateOf(0).own,hbed:1},plan:encode(h)}});
+ const lamp=p.locator('[data-out=light]'),near=p.locator('.nsNear');
+ await lamp.waitFor();await still(p);assert.match(await near.innerText(),/Nằm/);
+ await snap(p,'bed-light');assert.deepEqual(await faults(p),[]);
+ await lamp.tap();assert.equal((await saved(p)).nest.plan.i[0][8],1);
+ assert.match(await lamp.innerText(),/Bật đèn/);
+ await near.tap();await p.waitForSelector('[data-out=off]');assert.ok(!await lamp.isVisible())
+});

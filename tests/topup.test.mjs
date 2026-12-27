@@ -52,7 +52,7 @@ test('The shop stays shut until the bank has reached the server with the current
 });
 
 test('A transfer pays its order once, with the first gift, and the save still passes the economy check',async()=>{
- const {ask,bank,open,buy,save,rev,made,post,sql}=await shop();await open();
+ const {ask,bank,open,buy,save,rev,made,post,sql,call}=await shop();await open();
  const start=save().gems,{order,receiver}=await buy('kc20'),{gems,first,price}=packs.kc20;
  assert.deepEqual(receiver,{bin:'970422',bank:'MB Bank',account:'0123456789',name:'NGUYEN VAN A'});
  assert.match(order.code,/^DBA[2-9A-HJ-NP-Z]{7}$/);assert.equal(order.amount,price);
@@ -62,6 +62,8 @@ test('A transfer pays its order once, with the first gift, and the save still pa
  assert.equal((await bank(memo,price,{id:7})).success,true);
  assert.equal((await bank(memo,price,{id:7})).success,true);
  await Promise.all([bank(memo,price,{id:7}),bank(memo,price,{id:7})]);
+ const journal=await call('history',{scope:'topup',before:999,query:order.code});
+ assert.equal(journal.events.length,1);assert.equal(journal.events[0].device,'system');
  assert.equal(save().gems,start+gems+first);assert.equal(rev(),before+1);
  assert.deepEqual(save().battleReceipt,{base:before,rev:before+1,match:'topup:'+order.code,delta:{gems:gems+first}});
  assert.equal((await ask('check',{code:order.code})).order.status,'paid');

@@ -21,12 +21,12 @@ const executablePath=[process.env.CHROME_BIN,'/usr/bin/google-chrome','/usr/bin/
   const a=new URL(r.request().url());if(a.origin!==url)return r.abort();
   // Instrument only the offline page. Attribute a frame to the selected
   // model at submission, never to an unrelated canvas or the previous pet.
-  const kind={'/pet-habitat.js':'island','/reef.js':'tank'}[a.pathname];
+  const kind={'/island-paint.js':'island','/reef.js':'tank'}[a.pathname];
   if(kind){
    const response=await r.fetch(),source=await response.text();
    const mark='gate.submitted();present(canvas,now);';
    if(!source.includes(mark))throw Error('Update frame hook in '+a.pathname);
-   const target=kind==='island'?'highlight&&actors.has(active)?active:null':'focusId';
+   const target=kind==='island'?'view.highlight&&actors.has(view.active)?view.active:null':'focusId';
    return r.fulfill({response,body:source.replace(mark,mark+'window.framesSeen?.push(["'+kind+'",performance.now(),'+target+',canvas.width,canvas.height]);')})
   }
   return r.continue()
@@ -100,8 +100,8 @@ const executablePath=[process.env.CHROME_BIN,'/usr/bin/google-chrome','/usr/bin/
  for(const id of [2,1,3,4,1]){await click('.residents [data-index="'+id+'"]');await wait(280)}
  await stats('care');
  await home();await size(568,320);await click('#isles');await click('#hobbies [data-act=fish]');await p.waitForSelector('.lagoon canvas');await stats('tank');
- await click('[data-reef=book]');
+ await click('.bar [data-reef=book]');
  for(const key of [19,0,16,4,1]){await click('.schoolJump [data-id="'+key+'"]');await wait(230)}
- for(const id of [1,4,0,1,0]){await click('.reefTabs [data-id="'+id+'"]');await wait(230)}
+ for(const id of [2,4,0,3,0]){await click('.reefTabs [data-id="'+id+'"]');await wait(230)}
  await stats('book');
  }finally{server.kill();await browser?.close()}

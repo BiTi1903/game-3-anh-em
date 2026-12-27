@@ -104,7 +104,19 @@ test('Somebody next door is dressed, walks over the bridge without a jump and le
  // Upstairs is out of sight, and so is everybody while the owner builds.
  crowd.move(b,[0,1,9,3,2,0]);run(3);assert.equal(world.children[0].visible,false);crowd.move(b,stand(9));run(3);assert.ok(world.children[0].visible);
  crowd.show(false);assert.equal(world.children[0].visible,false);assert.deepEqual(crowd.guests(),[]);
- crowd.leave(b);assert.equal(world.children.length,0)
+ crowd.leave(b);assert.equal(world.children.length,0);
+ // Two earlier guests on another floor cannot starve a driver and a sleeper.
+ crowd.show(true);
+ const enter=(id,p,it)=>crowd.enter({id,name:'Mây',hero:1,look:[],pet:null,at:'',p,it});
+ for(const id of [a,b])enter(id,stand(2),null);run(60);
+ for(const id of [a,b])crowd.move(id,[0,1,2,3,1,0]);
+ const jeep={id:'jeep',f:0,x:1,z:2};
+ const ride=Array(36).fill(0);ride[0]=3;ride[9]=1;ride[26]=4;ride[28]=2;
+ enter(c,ride,['jeep',0,100,1,2,0]);
+ assert.equal(crowd.lift(jeep).position.x,4);
+ enter('nap',[2,0,-2,.7,1,0],['bunk',0,100,-2,1,0]);run(80);
+ assert.equal(crowd.guests().length,2);assert.equal(crowd.occupied(jeep),1);
+ crowd.clear();assert.equal(world.children.length,0)
 });
 
 test('Tele resolves the current home, excludes private rooms, and shows only owned effects to people there',t=>{

@@ -38,8 +38,18 @@ export function nearestOf(list,h,gap){
 // Every lamp of a home, and whether one of them still shines.
 const lampsOf=home=>home.items.filter(it=>items[it.id].lamp);
 export const lightsOf=home=>{const lamps=lampsOf(home);return {n:lamps.length,lit:lamps.some(it=>!it.off)}};
-// All lamps at once: out while one of them shines, else all on again.
-export function switchAll(home){const {n,lit}=lightsOf(home);for(const it of lampsOf(home))it.off=lit?1:0;return n?lit?'off':'on':''}
+// Remember only lit fixtures, including through undo and reload. If every
+// fixture was turned off manually there is no scene to restore, so light all.
+export function switchAll(home){
+ const lamps=lampsOf(home);
+ if(!lamps.length)return '';
+ const lit=lamps.some(it=>!it.off),restore=lamps.some(it=>it.relight);
+ for(const it of lamps){
+  if(lit){it.relight=!it.off;it.off=1}
+  else{it.off=restore&&!it.relight?1:0;delete it.relight}
+ }
+ return lit?'off':'on'
+}
 
 export function nestUse(app){
  const {ui,tone,toast,mine,done,castOn}=app;
@@ -60,6 +70,7 @@ export function nestUse(app){
    return true
   }
   if(kind==='lamp'){
+   for(const lamp of lampsOf(ui.home))delete lamp.relight;
    it.off=it.off?0:1;scene.refresh('items');tone('adjust',it.off?10:40);
    if(!it.off&&gleams(it.id)){scene.cheer(it,'light');tone('nest:spark')}
    if(mine())done();return true
@@ -70,7 +81,7 @@ export function nestUse(app){
  // Only the owner has this button.
  function lights(){
   const now=mine()&&switchAll(ui.home);if(!now)return;
-  ui.scene.refresh('items');tone('adjust',now==='on'?40:10);done();toast(now==='on'?'Đã bật hết đèn trong nhà.':'Đã tắt hết đèn trong nhà.')
+  ui.scene.refresh('items');tone('adjust',now==='on'?40:10);done();toast(now==='on'?'Đã bật lại đèn.':'Đã tắt hết đèn trong nhà.')
  }
  return {useAt,lights};
 }

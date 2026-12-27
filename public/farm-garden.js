@@ -65,7 +65,7 @@ export function farmGarden(app){
    return off?b.replace('<button','<button data-lock="'+off+'" aria-disabled="true"'):b
   };
   const skills=(level>=4?tool('plantAll','plantAll','Gieo hết',ui.f.plots.includes(null)?'':'Chậu nào cũng có cây rồi'):'')+
-   (fast?tool('waterAll','water','Tưới hết','Chưa có cây cần tưới')+tool('collect','collect','Thu nhanh','Chưa có chậu chín','gold'):'')+
+   (fast?tool('collect','collect','Thu nhanh','Chưa có chậu chín','gold'):'')+
    (level>=10?tool('replant','swap','Tự gieo','',ui.f.replant?'replantOn':'',ui.f.replant?'Bật':'Tắt').replace('<button','<button aria-pressed="'+!!ui.f.replant+'"'):'')+
    tool('boostMenu','boost','Tăng tốc','','boostBtn',boostTotal||'');
   const goal=gardenGoal(count);

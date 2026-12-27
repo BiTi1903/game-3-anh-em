@@ -1,8 +1,10 @@
+import {hasTint,hasWood} from './nest-models.js';
+import {useOf} from './nest-use.js';
 import {isRow} from './nest-rows.js';
 import {airWords,nextSky} from './nest-weather.js';
 import {corners,finds as yard,stages,stageOf} from './nest-finds.js';
 import {ic} from './art.js';
-import {bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js';
+import {tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js';
 import {comfortOf,hasSkin,freeSkin,shineCost,packs} from './nest-rules.js';
 import {kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js';
 import {isSpecial} from './nest-spells.js';
@@ -194,6 +196,20 @@ const pale=c=>((c>>16&255)*.299+(c>>8&255)*.587+(c&255)*.114)>150;
 // `gain` is what the home would really win with this piece, `short` what the next
 // level still misses then, `told` what just happened to it.
 // `shut` says why it cannot be bought yet, `effects` what it does in this home.
+// Keep the silhouette of every interaction rig. Only standalone décor
+// can be tilted or resized. An old nonstandard piece can still be reset.
+export const resizable=id=>!isRow({id})&&!useOf(id)&&items[id].kind==='f';
+function finishes(it){
+ const palette=(list,wood,label)=>'<div class="nsFinishRow"><b>'+label+'</b><div class="nsPalette" data-row="'+label+'" aria-label="'+label+'">'+list.map((c,i)=>{
+  const value=wood?it.c%16+16*i:it.c-it.c%16+i;
+  const ink=c?'#'+c.toString(16).padStart(6,'0'):'transparent';
+  return '<button data-tool="finish'+value+'" aria-pressed="'+(value===it.c)+'" aria-label="'+label+' '+(i||'gốc')+'"><i style="background:'+ink+'">'+(i?'':'↺')+'</i></button>'
+ }).join('')+'</div></div>';
+ const control=(key,title,value,unit)=>'<div class="nsAdjust"><button data-tool="'+key+'-" aria-label="Giảm '+title+'">−</button><b>'+title+' '+value+unit+'</b><button data-tool="'+key+'+" aria-label="Tăng '+title+'">+</button></div>';
+ return (hasTint(it.id)?palette(tints,false,'Màu'):'')+(hasWood(it.id)?palette(woods,true,'Gỗ'):'')+
+  (resizable(it.id)?control('scale','Cỡ',it.s,'%')+control('tilt','Nghiêng',it.t||0,'°'):'')+
+  '<button class="nsResetPiece" data-tool="original">Mẫu gốc</button>'
+}
 export function inspector(it,{state,free,ghost,shut,effects=[],coins,user,part:open,room,gain,short,told,stock}){
  const q=items[it.id],star=(state.shine[it.id]||0)+1,lack=lacks(q,user),low=q.name.toLowerCase();
  const tool=(k,ico,text,o={})=>'<button data-tool="'+k+'"'+(o.off?' disabled':'')+(o.fold?' aria-pressed="'+(open===k)+'"':o.on!==undefined?' aria-pressed="'+o.on+'"':'')+(o.key?' title="'+text+' · phím '+o.key+'"':'')+'>'+icon(ico)+'<span>'+text+'</span></button>';
@@ -202,6 +218,8 @@ export function inspector(it,{state,free,ghost,shut,effects=[],coins,user,part:o
  let more='';
  if(open==='more'&&!free)more='<div class="nsBuy">'+(isPrize(it.id)?'<p>Mỗi nhà chỉ có một '+low+'.</p>':'<p>Thêm một '+low+' nữa.</p>')+'<button data-tool="copy"'+(isPrize(it.id)?' disabled':'')+'>'+icon('copy')+'Nhân bản'+(isPrize(it.id)?'':stock>0?'<small>có '+stock+'</small>':tag(q))+'</button></div>'+
   '<div class="nsBuy">'+(star>2?'<p>'+icon('star')+'Đã đạt 3 sao, cao nhất rồi.</p>':'<p>Mọi '+low+' từ '+star+' sao lên <b>'+(star+1)+' sao</b>, thêm '+Math.round(q.comfort*shine.bonus/100)+' điểm mỗi món'+(star>1?' và đốm vàng bay quanh':' và ánh lấp lánh')+'.</p>'+(coins<shineCost(it.id,star)?'<button data-do="purse">Thiếu '+gold(shineCost(it.id,star)-coins)+'</button>':'<button data-do="shine">'+icon('star')+'Nâng sao '+gold(shineCost(it.id,star))+'</button>'))+'</div>';
+ if(open==='more'&&!free&&(it.c||it.t||it.s!==100||hasTint(it.id)||hasWood(it.id)||resizable(it.id)))more='<div class="nsTools nsDetail">'+tool('finish','brush','Chỉnh mẫu')+'</div>'+more;
+ if(open==='finish'&&!free)more=finishes(it);
  if(!open&&!ghost&&isRow(it))more='<button class="nsLink" data-tool="link">'+icon('plus')+'<span>Nối thêm đoạn</span>'+(free?'':stock>0?'<small>có '+stock+'</small>':tag(q))+'</button>';
  if(ghost&&!more&&effects.length)more='<ul class="nsDoes">'+effects.map(([k,t,plus])=>'<li'+(plus?' class="plus"':'')+'>'+icon(k)+'<span>'+t+'</span></li>').join('')+'</ul>';
  if(shut)more='<p class="nsNote">'+(shut.set?'Món hiếm của bộ <b>'+shut.name+'</b> trong Kho báu.':'Mua được khi nhà lên cấp '+shut.level+', giá '+priceOf(q)+'.')+'</p>'+more;

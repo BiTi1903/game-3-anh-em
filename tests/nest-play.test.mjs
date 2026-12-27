@@ -6,6 +6,7 @@ import {models} from '../public/nest-models.js';
 import {addItem,emptyHome,groundAt,lotOf,setWall} from '../public/nest-rules.js';
 import {walkways} from '../public/nest-walk.js';
 import {rides,acts,canRide,canAct,verbOf,playground} from '../public/nest-play.js';
+import {trouble} from '../public/nest-hands.js';
 import {applyNumbers} from '../public/numbers.js';
 
 // A player made of empty joints, enough to be posed.
@@ -109,4 +110,18 @@ test('Shared furniture and toys fit the model, release the rider and never dupli
   }
   host.occupied=()=>2**capacity(id)-1;assert.equal(play.start(it),false);assert.equal(play.now,null)
  }
+});
+
+test('A vehicle stays parked upstairs and a simultaneous driver takes the assigned passenger seat',()=>{
+ for(const id of ['jeep','scooter','bicycle','helicopter']){
+  const {home,hero,play}=yard(h=>addItem(h,id,{x:1,z:2,f:1})),it=home.items[0];
+  hero.f=1;assert.match(trouble(home,it,6),/tầng trệt/);assert.equal(play.start(it),false);
+  run(play,.2);assert.equal(hero.f,1);assert.equal(it.f,1)
+ }
+ const {home,hero,play,host}=yard(h=>addItem(h,'jeep',{x:1,z:2})),it=home.items[0];
+ assert.ok(play.start(it));run(play,.12);assert.ok(play.share(1));
+ assert.equal(play.now.kind,'passenger');assert.equal(play.now.seat,1);
+ const car=new T.Group();car.position.set(3,0,4);car.userData.trip={rev:1,gait:1,run:1,steer:0};
+ host.lift=()=>car;run(play,.12);assert.equal(hero.x,3);assert.equal(hero.z,4);
+ play.stop();assert.deepEqual([it.x,it.z],[1,2]);assert.equal(hero.actor.a.scale.x,1)
 });

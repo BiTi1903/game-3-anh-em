@@ -208,16 +208,18 @@ async function listPlayers(db,p){
 }
 async function history(db,p){
  const scope=p.scope??'all';
- if(!Number.isSafeInteger(p.before)||p.before<1||!['all','site','players','mail'].includes(scope)&&!identifier(scope))return invalid();
- let filter=scope==='all'?'':scope==='players'?" AND length(target)=64":' AND target=?';
+ if(!Number.isSafeInteger(p.before)||p.before<1||!['all','site','players','mail','topup','gift','attention'].includes(scope)&&!identifier(scope))return invalid();
+ const attention="length(target)=64 AND (json_extract(snapshot,'$.undo.full')=1 OR json_type(snapshot,'$.data') IS NULL OR json_extract(snapshot,'$.undo.add.coins')<0 OR json_extract(snapshot,'$.undo.add.gems')<0 OR json_type(snapshot,'$.undo.block')='array')";
+ let filter=scope==='attention'?' AND ('+attention+')':scope==='all'?'':scope==='players'?" AND length(target)=64":' AND target=?';
  const query=(p.query||'');
  if(!plain(query,80))return invalid();
- const args=scope==='site'||scope==='mail'||identifier(scope)?[scope]:[];
+ const args=['site','mail','topup','gift'].includes(scope)||identifier(scope)?[scope]:[];
  if(query.trim()){
-  filter+=' AND (lower(summary) GLOB ? OR instr(target,?)>0 OR CAST(revision AS TEXT)=?)';
-  args.push(namePattern(query.trim().toLowerCase()),query.trim().toLowerCase(),query.trim())
+  filter+=' AND (lower(summary) GLOB ? OR instr(target,?)>0 OR CAST(revision AS TEXT)=? OR CAST(seq AS TEXT)=?)';
+  args.push(namePattern(query.trim().toLowerCase()),query.trim().toLowerCase(),query.trim(),query.trim())
  }
  const sql=`SELECT seq,at,substr(device,1,10) AS device,target,revision,summary,snapshot IS NOT NULL AS canUndo,
+  (${attention}) AS attention, json_extract(snapshot,'$.undone') AS undone,
   target!='site' AND json_type(snapshot,'$.undo')='object' AND json_type(snapshot,'$.undo.full') IS NULL AND json_type(snapshot,'$.undone') IS NULL AS single,
   target!='site' AND json_type(snapshot,'$.data')='text' AS whole
   FROM admin_events WHERE seq<?${filter} ORDER BY seq DESC LIMIT 26`;

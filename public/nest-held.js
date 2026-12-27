@@ -1,9 +1,9 @@
 // The piece in hand: taking it, trying it, turning and sizing it, buying it and putting it away.
 import {items} from './nest-data.js';
-import {addItem,lotOf,placed,wallHigh} from './nest-rules.js';
+import {most,addItem,storePieces,fromStore,lotOf,placed,wallHigh} from './nest-rules.js';
 import {inRoom,lent} from './nest-orders.js';
 import {isPrize,mayBuy,placeOf} from './nest-ladder.js';
-import {carry,headOf,onCeiling,openSpot,openTop,openWall,ridersOf,settle,spotOf,trouble} from './nest-hands.js';
+import {carry,headOf,onCeiling,openSpot,openTop,openWall,ridersOf,settle,spotOf,trouble,vehicleFloor} from './nest-hands.js';
 import * as view from './nest-view.js';
 import {extend,isRow,swing} from './nest-rows.js';
 
@@ -43,8 +43,8 @@ export function nestHeld(app){
   if(!ui.held)return;quiet();
   const it=ui.held,paid=!ui.ghost;let lost=false;ui.held=null;ui.ghost=false;ui.scene.hold(null);ui.scene.zone([]);
   if(!paid||trouble(ui.home,it,ui.level)){
-   if(paid&&ui.wasAt&&!trouble(ui.home,Object.assign(it,ui.wasAt),ui.level))ui.scene.touch(it);
-   else{ui.home.items=ui.home.items.filter(o=>o!==it);lost=paid}
+   if(paid&&ui.wasAt&&!trouble(ui.home,Object.assign(it,ui.wasAt),ui.level,true))ui.scene.touch(it);
+   else if(paid&&!free()){storePieces(ui.home,[it]);lost=true}else{ui.home.items=ui.home.items.filter(o=>o!==it);lost=paid}
   }
   ui.scene.refresh('items');if(lost)done();if(ui.mode==='deco')drawer();side()
  }
@@ -63,15 +63,18 @@ export function nestHeld(app){
   if(borrow?!lent(ui.ctx.job,id):stock<1&&isPrize(id)&&ui.state.own[id]){tone('error');toast('Mỗi nhà chỉ có một '+q.name.toLowerCase()+'.');return}
   if(ui.home.items.length>=room()&&(borrow||stock>0)){tone('error');toast(borrow?'Phòng này đã đầy đồ rồi.':'Nhà đã đầy '+room()+' món. Nâng cấp nhà để đặt thêm.');return}
   const f=ui.scene.view.f,{x,z}=ui.scene.goal;
+  if(vehicleFloor(id,f)){tone('error');toast(vehicleFloor(id,f));return}
   if(id==='stairs'&&f+1>=lotOf(ui.level).floors){tone('error');toast('Cầu thang cần có tầng trên. Lên nhà cấp 3 để xây hai tầng.');return}
   drop();
   const it=addItem(ui.home,id,{f,x,z}),lost=()=>{ui.home.items=ui.home.items.filter(o=>o!==it);tone('error')};
+  const take=!borrow&&stock>0&&fromStore(ui.home,it);
   if(q.kind==='w'){if(!openWall(ui.home,it,x,z,ui.scene.tall)&&!openWall(ui.home,it,x,z,()=>true)){lost();toast('Tầng này chưa có tường để treo.');return}}
   else if(q.kind==='c'){openSpot(ui.home,it,x,z,ui.level);const at=ui.scene.rooms(f).at(x,z);if(at?.inside){const c=at.cells;it.x=c.reduce((n,p)=>n+p[0]+.5,0)/c.length;it.z=c.reduce((n,p)=>n+p[1]+.5,0)/c.length;settle(ui.home,it,it.x,it.z)}onCeiling(it)}
   // A fence goes on with the row in sight that was worked on last.
   else if(isRow(it)&&ui.home.items.some(o=>o!==it&&o.id===id&&o.f===f&&Math.hypot(o.x-x,o.z-z)<9)&&extend(ui.home,it,ui.home.items.findLast(o=>o!==it&&o.id===id&&o.f===f&&Math.hypot(o.x-x,o.z-z)<9),ui.level));
   else if(q.kind!=='t'||!openTop(ui.home,it,x,z))openSpot(ui.home,it,x,z,ui.level,{x:Math.sin(ui.scene.goal.yaw),z:Math.cos(ui.scene.goal.yaw)});
   if(trouble(ui.home,it,ui.level)){lost();toast(trouble(ui.home,it,ui.level)||'Chưa có chỗ trống ở tầng này.');return}
+  if(take)take();
   tone('pan:take');ui.scene.refresh('items');hold(it,!borrow&&stock<1);if(!ui.ghost)after(it)
  }
  // Why the piece in hand cannot be bought yet: a home level or a collection.
@@ -88,13 +91,17 @@ export function nestHeld(app){
   const from=ui.held,id=from.id,q=items[id],borrow=free(),stock=(ui.state.own[id]||0)-(placed(ui.home)[id]||0);
   if(ui.home.items.length>=room()){tone('error');toast(borrow?'Phòng này đã đầy đồ rồi.':'Nhà đã đầy '+room()+' món. Nâng cấp nhà để đặt thêm.');return}
   const it=addItem(ui.home,id,{f:from.f}),back=()=>{ui.home.items=ui.home.items.filter(o=>o!==it)};
+  const take=!borrow&&stock>0&&fromStore(ui.home,it);
   if(!extend(ui.home,it,from,ui.level)){back();tone('error');toast('Hai đầu hàng này đã kín. Kéo đoạn này ra chỗ trống nhé.');return}
   if(!borrow&&stock<1){if(!pay(q)){back();return}ui.state.own[id]=(ui.state.own[id]||0)+1}
+  if(take)take();
   ui.scene.refresh('items');hold(it);if(!borrow&&stock<1){ui.scene.cheer(it,'buy');ui.told=it.n}tone('buy');after(it);if(!borrow)keep(true);bar();Object.assign(ui.scene.goal,{x:it.x,z:it.z});drawer()
  }
  function stow(it){
   const riders=ridersOf(ui.home,it);quiet();ui.held=null;ui.ghost=false;ui.scene.hold(null);ui.scene.zone([]);
-  ui.home.items=ui.home.items.filter(o=>o!==it&&!riders.includes(o));tone('barn');it.id==='stairs'?ui.scene.refresh('floors','walls','items'):ui.scene.refresh('items');done();drawer();side()
+  if(free())ui.home.items=ui.home.items.filter(o=>o!==it&&!riders.includes(o));
+  else storePieces(ui.home,[...riders,it]);
+  tone('barn');it.id==='stairs'?ui.scene.refresh('floors','walls','items'):ui.scene.refresh('items');done();drawer();side()
  }
  function change(fn){
   const it=ui.held,riders=ridersOf(ui.home,it),was=spotOf(it);ui.told=0;fn(it);
@@ -110,8 +117,22 @@ export function nestHeld(app){
   // A fence turns around the post it shares with its neighbour.
   if(k==='turn'&&isRow(it)){change(o=>swing(ui.home,o,45,lotOf(ui.level)));tone('adjust',it.r/12);drawer();return}
   if(k==='link'){link();return}
+  if(!ui.ghost&&!free()&&ui.panel==='finish'&&k!=='finish'){
+   if(/^finish\d+$/.test(k)){
+    const c=Number(k.slice(6));if(c<112)change(o=>{o.c=c});return
+   }
+   if(k==='original'){change(o=>{o.c=0;o.s=100;delete o.t;if(items[o.id].kind==='c')onCeiling(o)});near(true);return}
+   if(/^(scale|tilt)[+-]$/.test(k)&&view.resizable(it.id)){
+    const step=k.endsWith('+')?5:-5;
+    change(o=>{
+     if(k.startsWith('scale'))o.s=Math.max(most.small,Math.min(most.big,o.s+step));
+     else o.t=Math.max(-most.lean,Math.min(most.lean,(o.t||0)+step))
+    });
+    near(true);return
+   }
+  }
   if(k==='turn'){change(o=>{o.r=(Math.round(o.r/45)*45+(o.id==='stairs'?90:45))%360;if(o.id==='stairs'||items[o.id].kind!=='t'&&o.r%90===0)settle(ui.home,o,o.x,o.z,{lot:lotOf(ui.level)})});tone('adjust',it.r/12);drawer();return}
-  if(k==='copy'){const {r,id}=it;pick(id);if(ui.held&&ui.held!==it&&ui.held.id===id&&!isRow(it)&&items[id].kind!=='w'){change(o=>{o.r=r});drawer()}return}
+  if(k==='copy'){const {r,id,c,s,t}=it;pick(id);if(ui.held&&ui.held!==it&&ui.held.id===id&&!isRow(it)&&items[id].kind!=='w'){change(o=>{o.r=r;if(ui.ghost)Object.assign(o,{s,c,t})});drawer()}return}
   ui.panel=ui.panel===k?'':k;tone('tab',1);drawer()
  }
  box.addEventListener('input',e=>{

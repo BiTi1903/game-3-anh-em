@@ -502,8 +502,11 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
   if(hunting||near&&(featured||elapsed>=a.poseAt)){
    a.animate(a.phase,Math.min(1,2*speed*(a.hunger===2?.65:1)));
    const far=a.z<-.35||Math.abs(a.x-camera.position.x)>width*.7/zoom;
-   const skip=weak&&!featured&&!hunting&&!close;
-   a.poseAt=elapsed+(skip?far?.16:.05:0)
+   // Keep the selected fish, food chase and aerobatics at display rate.
+   // Only distant fins ease off when a crowded tank misses its frame budget.
+   const skip=!featured&&!hunting&&!close&&p>=1;
+   const busy=small&&visibleFish.length>8&&pacing.fps<45;
+   a.poseAt=elapsed+(skip&&weak?far?.16:.05:skip&&busy&&far?.05:0)
   }
  }
  // Soft projected separation supplements the 3D steering on small screens.

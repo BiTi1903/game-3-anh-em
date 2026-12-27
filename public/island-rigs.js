@@ -1,4 +1,5 @@
 // The residents: which model each one uses, and swapping it without a pause.
+import {interacting} from './calm.js';
 import {whenIdle} from './render-idle.js';
 import {changeCharm} from './island-companion.js';
 import {group,studio} from './models.js';
@@ -40,7 +41,7 @@ export function islandRigs(app){
   view.idleRig=whenIdle(room=>{
    view.idleRig=null;
    if(actors.get(view.active)!==a||!view.host?.isConnected||view.hidden||document.hidden||view.cover?.open||view.quest||view.paused)return;
-   if(!room||view.dirty||pending.length||gate.busy()||navigator.scheduling?.isInputPending?.()){
+   if(interacting()||!room||view.dirty||pending.length||gate.busy()||navigator.scheduling?.isInputPending?.()){
     view.primeAfterDraw=true;return
    }
    // Return the last close-up to its cached rig outside the tap handler.
@@ -132,14 +133,15 @@ export function islandRigs(app){
  // Prepare the other residents while nothing else happens, so that a later
  // tap finds the joints in place.
  function stock(){
-  if(view.idleParts||!view.host)return;
+  if(view.idleParts||view.stockTimer||!view.host)return;
   if(![...actors.values()].some(a=>!a.rig))return;
   view.idleParts=whenIdle(room=>{
    view.idleParts=null;
-   const a=[...actors.values()].find(b=>!b.rig);
+   const active=actors.get(view.active);
+   const a=active&&!active.rig?active:[...actors.values()].find(b=>!b.rig);
    if(!a||!view.host||view.hidden||document.hidden||view.cover?.open)return;
-   if(room&&!view.dirty&&!pending.length&&!gate.busy()&&!navigator.scheduling?.isInputPending?.())addRig(a);
-   view.stockTimer=setTimeout(stock,room?60:240)
+   if(room&&!interacting()&&!view.dirty&&!pending.length&&!gate.busy()&&!navigator.scheduling?.isInputPending?.())addRig(a);
+   view.stockTimer=setTimeout(()=>{view.stockTimer=0;stock()},room?120:240)
   })
  }
  function make(id,grade,mastery,kin,featured,complete=false){

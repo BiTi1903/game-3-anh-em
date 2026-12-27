@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {items} from '../public/nest-data.js';
-import {addItem,emptyHome} from '../public/nest-rules.js';
+import {addItem,emptyHome,decode,encode,fromStore,storePieces} from '../public/nest-rules.js';
 import {cue} from '../public/sound-cues.js';
 import {acts} from '../public/nest-play.js';
 import {chores} from '../public/nest-chores.js';
@@ -32,9 +32,23 @@ test('The button names the use of each piece, and the one the player faces comes
  // Beside a bridge only the lively pieces keep the button.
  assert.deepEqual(['armchair','lampfloor','fridge','swing','scooter','zcrown'].map(isQuiet),[true,true,true,false,false,false])
 });
-test('One button puts out every lamp, and lights them all once none shines',()=>{
+test('The master switch restores the same lamps after a reload',()=>{
  const home=emptyHome();assert.equal(switchAll(home),'');assert.deepEqual(lightsOf(home),{n:0,lit:false});
  const a=addItem(home,'lampfloor',{x:1,z:1}),b=addItem(home,'lampfloor',{x:2,z:1}),chair=addItem(home,'armchair');a.off=1;
  assert.equal(switchAll(home),'off');assert.deepEqual([a.off,b.off,chair.off],[1,1,chair.off]);assert.ok(!chair.off);assert.deepEqual(lightsOf(home),{n:2,lit:false});
- assert.equal(switchAll(home),'on');assert.deepEqual([a.off,b.off],[0,0])
+ const reload=decode(encode(home));assert.equal(switchAll(reload),'on');assert.deepEqual(reload.items.slice(0,2).map(it=>it.off),[1,0]);
+ assert.equal(switchAll(home),'on');assert.deepEqual([a.off,b.off],[1,0]);
+ b.off=1;assert.equal(switchAll(home),'on');assert.deepEqual([a.off,b.off],[0,0])
+});
+
+test('Stored copies keep their own finish, consume no stock until placed and cannot grant items',()=>{
+ const home=emptyHome(),id='armchair',one=addItem(home,id,{s:135,t:12,c:5,r:45}),two=addItem(home,id,{c:4,s:90});
+ storePieces(home,[one,two]);
+ const data=JSON.parse(JSON.stringify(encode(home)));
+ assert.equal(decode(data,{own:{}}).stored.length,0);
+ const saved=decode(data,{own:{armchair:2}});
+ const out=addItem(saved,id),take=fromStore(saved,out);
+ assert.equal(saved.stored.length,2);assert.equal(out.c,4);take();
+ const next=addItem(saved,id);fromStore(saved,next)();
+ assert.deepEqual([next.s,next.c,next.t,next.r],[135,5,12,45]);assert.equal(saved.stored.length,0)
 });

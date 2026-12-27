@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Sửa Tổ Ấm, trải nghiệm di động và lịch sử quản trị (đẩy thẳng main)
+
+- Cất đồ giữ thông số từng bản, kể cả đồ đặt trên bàn. Thêm bảng chỉnh mẫu sau khi mua. Nút phụ cho đèn gắn trên vật dụng. Công tắc nhà lưu nhóm đèn sáng.
+- Giữ xe ở tầng trệt, ưu tiên người đang tương tác khi dựng cảnh, đổi sang ghế phụ khi máy chủ phân ghế. Ẩn bớt nút lúc đi bộ.
+- Tưới từng chậu và theo hàng. Chia thời gian dựng đồ, chuẩn bị Pet trước khi vào đảo, giảm nhịp vây cá xa và sửa phép đo bản đồ.
+- Admin lọc các thay đổi cần kiểm tra, giao dịch và quà chung. Ghi giao dịch tự động trong cùng lượt cập nhật dữ liệu, tránh ghi trùng.
+- Đã kiểm tra trên dữ liệu cục bộ. Chưa thử trên hai điện thoại thật hoặc với ngân hàng thật. Không đổi APK và khóa ký.
+
 ## 27/12/2026 · Tương tác đồ vật trong Tổ Ấm, tắt đèn cả nhà, mỗi món một dáng (PR 96)
 
 - Lại gần món nào thì nút bên cạnh ghi món đó dùng để làm gì: ngồi, nằm, bật tắt đèn, mở nhạc, lên tầng, lái, chơi. Trước đó ghế, giường, đèn, cầu thang không có nút. Đang ngồi hay nằm có nút **Đứng dậy**, gạt cần đi thì tự thôi việc đang làm.

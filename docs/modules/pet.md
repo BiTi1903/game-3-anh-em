@@ -11,6 +11,7 @@
 - Luật chăm sóc cũng là `tend()` trong `farm.js`: `meal`, `evolveFeed`, `stroke`, `brush`, `bath`, `ball`, `feast`, `work`, `gather`, `travel`, `return`, `hatch`, `breed`, `gild`, `mastery`, `awaken`.
 
 ## Mẫu Pet
+- Bản đồ chuẩn bị trước một số mẫu đã tải của đảo gần nhất. Khi vào đảo, ưu tiên hình tĩnh sẵn có, sau đó mới thêm khớp lúc tay đã dừng. `scripts/measure-map.mjs --cpu` theo dõi khung hình từ `island-paint.js` và `reef.js`.
 - `makePet` trong `pets.js` là cửa vào duy nhất, rồi chọn nhóm mẫu: `island-pets.js`, `dragon.js`, `guardians.js`, `pet-prism.js` (ngũ sắc, cỡ lớn ở `pet-titans.js`). Mặt và lông dùng chung ở `pet-look.js`, nhịp cử động ở `pet-motion.js`.
 - Dáng theo cấp nằm ở `pet-evolution.js`. Bậc dáng 10 là đã thức tỉnh.
 - Đảo có 5 cấp. Địa hình ở `pet-islands.js`, cấp 3 trở lên thêm `island-ranks.js`, `island-grand.js`, `island-realm.js`, cấp 5 có rồng ở `island-dragon.js`.

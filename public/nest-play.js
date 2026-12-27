@@ -169,12 +169,13 @@ export function playground(host){
  // `show` lets a buyer see somebody on it while it stays where it is.
  function start(it,{show=false}={}){
   const r=rides[it.id],a=acts[it.id],b=bodyOf(it),hero=host.hero;if(!hero||!b||!r&&!a)return false;
+  if(r&&!show&&it.f){host.say('ground');return false}
   const mask=show?0:host.occupied?.(it)||0,seat=available(it.id,mask);
   const lift=r&&seat>0&&host.lift?.(it);
   if(seat===-1||r&&seat>0&&!lift){host.say('taken');return false}
   stop();hero.path=[];hero.then=null;hero.rest={it,lie:false,play:true};hero.f=it.f;
   if(lift)now={kind:'passenger',seat,it,r,b:lift,since:0};
-  else if(r){now={kind:'ride',seat,show,it,r,b,x:it.x,z:it.z,yaw:it.r*pi/180,v:0,stick:null,path:[],alt:0,up:0,lean:0,spool:0,land:null,since:0,was:{x:it.x,z:it.z,r:it.r,f:it.f,y:it.y}};b.rotation.order='YXZ';b.userData.trip={run:0,rev:0,gait:0,steer:0}}
+  else if(r){now={kind:'ride',seat,show,it,r,b,x:it.x,z:it.z,yaw:it.r*pi/180,v:0,stick:null,path:[],alt:0,up:0,lean:0,spool:0,land:null,since:0,was:{x:it.x,z:it.z,r:it.r,f:it.f,y:it.y,t:it.t}};b.rotation.order='YXZ';b.userData.trip={run:0,rev:0,gait:0,steer:0}}
   else{if(show){const g=gate(it);Object.assign(hero,{x:g.x,z:g.z})}now={kind:'act',it,a,b,seat,show,since:0,count:0,beat:-1};tripOf(b);if(a.do==='shoot'||a.do==='kick')toys(a.do==='kick').visible=true}
   handOver(hero.actor,a?.prop,host.paint);now.before=hero.actor.a.scale.clone();now.fit=driverFit(it.id,it.s);hero.actor.a.scale.multiplyScalar(now.fit)
   host.shaken(true);return true
@@ -191,6 +192,7 @@ export function playground(host){
   else if(old.kind==='ride'){
    const {it,b}=old;Object.assign(it,{x:Math.round(old.x*20)/20,z:Math.round(old.z*20)/20,r:(Math.round(old.yaw*180/pi)%360+360)%360,y:0});delete it.t;
    b.rotation.set(0,it.r*pi/180,0);old.moved=Math.hypot(it.x-old.was.x,it.z-old.was.z)>.2||Math.abs(turn((it.r-old.was.r)*pi/180))>.15
+   if(!old.moved){Object.assign(it,old.was);b.rotation.set(0,it.r*pi/180,(it.t||0)*pi/180)}
   }else easing.add(old.b);
   host.shaken(true);return old
  }
@@ -254,9 +256,27 @@ export function playground(host){
  }
  // A passenger follows the driver's rendered vehicle. Only the driver changes
  // its position, honks or parks it. Leaving the home ends the shared ride.
+ // The server assigned a different seat after simultaneous taps. Return
+ // our provisional vehicle to its exact parked transform, without saving it.
+ function share(seat){
+  const d=now;
+  if(!d?.r||d.show||seat<1||!passengers[d.it.id]?.[seat-1])return false;
+  if(d.kind==='ride'){
+   const {it,b,was}=d;
+   b.position.set(was.x,host.ground(was.f,was.x,was.z)+was.y,was.z);
+   b.rotation.set(0,was.r*pi/180,(was.t||0)*pi/180);delete b.userData.trip;stir(b,0);
+   now={kind:'passenger',it,r:d.r,seat,fit:d.fit,b:host.lift?.(it),before:d.before,since:0,waiting:0};
+   host.shaken(true)
+  }else d.seat=seat;
+  return true
+ }
  function passenger(d,dt){
   const b=host.lift?.(d.it),hero=host.hero;
-  if(!b){host.say('landed');return}
+  if(!b){
+   if(d.waiting!==undefined&&(d.waiting+=dt)<1.2)return;
+   host.say('landed');return
+  }
+  delete d.waiting;
   d.since+=dt;d.b=b;
   const a=hero.actor.a,g=b.userData.trip;
   a.position.set(...passengers[d.it.id][d.seat-1]).multiplyScalar(scaleOf(d.it));
@@ -382,7 +402,7 @@ export function playground(host){
   return f?world(it,0,0,f/(a?.back?1:scaleOf(it))):{x:it.x,z:it.z}
  }
  return {
-  start,stop,park,driveTo,cross,settle,
+  start,stop,park,share,driveTo,cross,settle,
   get now(){return now},get busy(){return now||easing.size>0},
   // The wheels, the ball and the seats that move without the rest of the home.
   loose:()=>[now?.b,ball?.visible&&ball,...easing].filter(Boolean),

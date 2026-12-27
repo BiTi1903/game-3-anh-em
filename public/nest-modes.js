@@ -45,7 +45,7 @@ export function nestModes(app){
  const camera=()=>ui.state.look.cam;
  function walkView(ride=rides[ui.scene.playing?.it.id]){
   const {goal,hero:h}=ui.scene;ui.scene.cam=camera();
-  if(camera()==='free'){if(ride)Object.assign(goal,ride.fly?{dist:24,pitch:.5}:{dist:Math.max(goal.dist,16)});else ui.scene.frameWalk();return}
+  if(camera()==='free'){if(ride)ui.scene.locate();else ui.scene.frameWalk();return}
   if(camera()==='first')Object.assign(goal,{dist:0,pitch:.14});
   else{
    const [across,tall,pitch,near,far]=behind[ride?ride.fly?'air':'road':'walk'];

@@ -11,6 +11,7 @@ export function nestMeet(app){
  const at=()=>ui.ctx.kind==='job'?null:ui.ctx.id||'';
  // On a walk others see every step. While somebody builds they stand where they were.
  const pose=()=>{
+  if(ui.scene.playing?.waiting!==undefined&&!ui.scene.playing.b)return null;
   if(ui.mode==='walk')last=ui.scene.pose()||last;
   else if(last?.it)last={p:[0,...last.p.slice(1,6)],it:null};
   return last
@@ -32,8 +33,11 @@ export function nestMeet(app){
   if(d.seat!==undefined){
    const play=ui.scene.playing||ui.scene.hero?.rest;
    if(!play||play.show||play.seat!==d.it[5]||play.it.id!==d.it[0]||play.it.f!==d.f||Math.hypot(play.it.x-d.it[3],play.it.z-d.it[4])>.01)return;
-   if(d.seat<0||play.kind==='ride'){
-    if(play.kind)ui.outing.off();else ui.scene.stand(ui.scene.ways().reach(play.it.f,play.it.x,play.it.z));
+   if(d.seat>0&&play.r&&ui.outing.share(d.seat)){
+    toast('Bạn ngồi ghế phụ nhé!');told='';place='';return
+   }
+   if(d.seat<0||play.r){
+    if(play.kind==='ride')ui.outing.cut();else if(play.kind)ui.outing.off();else ui.scene.stand(ui.scene.ways().reach(play.it.f,play.it.x,play.it.z));
     toast('Chỗ này đã có bạn dùng. Chọn chỗ khác nhé!')
    }else if(!play.kind)ui.scene.rest(play.it,d.seat,true);
    else play.seat=d.seat;

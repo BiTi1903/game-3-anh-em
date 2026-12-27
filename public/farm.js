@@ -78,8 +78,6 @@ function repeat(user,now,run){
  if(count)user.farm=gardenState(farm);
  return count
 }
-export const waterAll=(user,id,now=serverNow())=>
- repeat(user,now,(farm,step)=>farm.plots.forEach((_,i)=>step(id,'sprinkle',i)));
 export const millAll=(user,id,crop,keep=0,now=serverNow(),most=Infinity)=>
  repeat(user,now,(farm,step)=>{for(let n=0;n<most&&farm.stock[crop]-crops[crop].mill>=keep&&step(id,'mill',crop);)n++});
 export const claimAll=(user,id,now=serverNow())=>
