@@ -1,5 +1,7 @@
 import * as T from './three.module.min.js';
 import {kit,shade} from './nest-kit.js';
+import {serverNow} from './clock.js';
+import {flights,flyway,halfTime,headAt} from './nest-flyway.js';
 // The travellers of the sky: a golden dragon crosses it by day and roars, a galaxy
 // whale and her calf glide by at night and sing. Both are modelled stretched out
 // straight, nose to +z, and bent along their way in every picture, so the body
@@ -142,9 +144,11 @@ function scaly(material){
  return material
 }
 
-// lot(): the land. roof(): how high the house is. say('dragon'|'whale'): time to be heard.
-export function beasts({group,low,cpu,camera,goal,lot,roof,say}){
- let pass=null;const made={},v=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3(),dir=new T.Vector3(),side=new T.Vector3(),ray=new T.Vector3();
+// The way comes from nest-flyway.js. homes(): the land of the homes in sight, the one in
+// the middle first. clock(): the time that all players share. say('dragon'|'whale'):
+// time to be heard.
+export function beasts({group,low,cpu,camera,homes,say,clock=serverNow}){
+ let pass=null;const made={},v=new T.Vector3(),w=new T.Vector3(),sight=new T.Frustum(),lens=new T.Matrix4(),ball=new T.Sphere();
  const plain=o=>({transparent:true,depthWrite:false,fog:false,toneMapped:false,...o});
  function get(kind){
   if(made[kind])return made[kind];
@@ -162,45 +166,49 @@ export function beasts({group,low,cpu,camera,goal,lot,roof,say}){
   }
   return made[kind]={list,dust}
  }
- // The way leads through the free upper part of the picture, behind the island if
- // sky is seen there, else over the roofs. It stays put when the camera moves on.
- function plan(kind,turned){
-  camera.updateMatrixWorld();
-  const {w,d}=lot(),half=Math.max(w,d)/2+3,tan=Math.tan(camera.fov*Math.PI/360),portrait=camera.aspect<1,level=camera.getWorldDirection(v).y>-.36,high=level?portrait?.62:.7:portrait?.5:.46,at=(x,y,far,out)=>out.set(x*tan*camera.aspect,y*tan,-1).multiplyScalar(far).applyMatrix4(camera.matrixWorld);
-  at(0,high,1,ray).sub(camera.position);const eye=Math.hypot(camera.position.x-goal.x,camera.position.y-goal.y,camera.position.z-goal.z);
-  let far=Math.max(eye,18)+half*1.15,small=1;const down=ray.y<0?-camera.position.y/ray.y:Infinity,x=camera.position.x+ray.x*down,z=camera.position.z+ray.z*down;
-  if(down<far&&Math.abs(x)<half&&Math.abs(z)<half){far=Math.max(5,(roof()+2.4-camera.position.y)/ray.y);if(far>down*.9)far=down*.7}
-  far=Math.min(far,120);
-  const tall=far*tan*2,wide=tall*camera.aspect,size=kind==='whale'?clamp(wide/13,tall/38,tall/21):clamp(wide/23,tall/56,tall/23);
-  // Turned a little, so that the belly shows from above.
-  small=size;const body=(kind==='whale'?13:27)*small,s=turned?-1:1,over=1+body*2.3/wide;
-  at(-s,high-(kind==='whale'?.12:.16),far*1.04,a);at(s,high+.1,far*.98,b);dir.copy(b).sub(a);const across=dir.length();dir.normalize();a.addScaledVector(dir,-body*.35);
-  const total=across+body*1.75+across*.06;side.set(0,1,0).cross(dir).normalize();
-  return {kind,small,body,total,a:a.clone(),dir:dir.clone(),side:side.clone(),near:Math.sign(v.copy(camera.position).sub(a).dot(side))||1,time:total/(kind==='whale'?Math.max(tall*.11,wide*.1):Math.max(tall*.13,wide*.14)),u:0,said:0,over,open:0,px:tan}
+ // Homes that went out of sight stay on the way until the flight ends.
+ const lay=()=>{const list=homes(),P=pass;P.known=[...list,...P.known.filter(o=>list.every(h=>Math.abs(h.x-o.x)>12))];P.way=flyway(P.known,{front:list[0].d/2,at:P.at,turned:P.turned,kind:P.kind})};
+ // Seconds before or after the head passes the home that the flight is timed by.
+ const moment=()=>(clock()-pass.time)/1000*pass.pace;
+ function hide(){if(!pass)return;const q=made[pass.kind];if(q){for(const c of q.list)c.mesh.visible=false;if(q.dust){q.dust.mesh.visible=false;q.dust.life.fill(0)}}pass=null}
+ const lengths={dragon:27,whale:13};
+ function seen(){
+  const P=pass,size=flights[P.kind].size,body=lengths[P.kind]*size;camera.updateMatrixWorld();sight.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+  P.way.place(P.way.along(headAt(P.kind,moment()))-body*.45,ball.center);ball.radius=body*.62+3;return sight.intersectsSphere(ball)
  }
- function hide(){if(!pass)return;const q=made[pass.kind];for(const c of q.list)c.mesh.visible=false;if(q.dust){q.dust.mesh.visible=false;q.dust.life.fill(0)}pass=null}
  return {
-  get busy(){return !!pass},get now(){return pass},
-  start(kind,{turned=false}={}){hide();get(kind);pass=plan(kind,turned)},
+  // Does the picture change? Out of sight nothing has to be drawn.
+  get busy(){return !!pass&&seen()},get now(){return pass},
+  // time: when it passes the home at `at`. pace: faster when they come very often.
+  start(kind,{turned=false,time=clock(),at=0,pace=1}={}){hide();pass={kind,turned,time,at,pace,known:[],said:flights[kind].calls.map(()=>false)};lay()},
   stop:hide,
+  // Other homes came into sight.
+  relay(){if(pass)lay()},
+  // The player crossed a bridge: everything stands dx further to the left now.
+  moved(dx){if(pass){pass.at-=dx;pass.known=pass.known.map(h=>({...h,x:h.x-dx}))}},
+  // Several times a second, also while nothing is drawn.
+  tick(){
+   if(!pass)return;const s=moment(),{calls}=flights[pass.kind];
+   if(s>halfTime[pass.kind]){hide();return}
+   calls.forEach((at,i)=>{if(!pass.said[i]&&s>=at){pass.said[i]=true;if(s-at<1.3)say?.(pass.kind)}})
+  },
   update(dt,t,{px=600,still=false}={}){
    if(!pass)return;
-   const q=made[pass.kind],P=pass,k=P.small;P.u+=dt/P.time;P.t=(P.t||0)+dt;if(P.u>=1){hide();return}
-   const head=P.u*P.total,whale=P.kind==='whale',wave=still?.4:1;
+   const P=pass,q=get(P.kind),s=moment(),end=halfTime[P.kind];if(Math.abs(s)>end){for(const c of q.list)c.mesh.visible=false;return}
+   // Far away it comes out of the distance and goes back into it.
+   const {size,calls}=flights[P.kind],k=P.small=size*Math.max(.02,ease(s,-end,-end+2.4)*(1-ease(s,end-2.4,end))),head=P.way.along(headAt(P.kind,s)),out=P.turned?-1:1,time=s+60,whale=P.kind==='whale',wave=still?.4:1;
    if(whale){
     q.list.forEach((c,i)=>{
-     const s=k*(i?.4:1),lag=i?7.4*k:0,low1=i?-2.5*k:0,near=i?2.6*k:0,beat=P.t*(i?2.1:1.25)+i;
-     const line=(d,out)=>{const x=head-lag-d,f=clamp(d/(9*s));out.copy(P.a).addScaledVector(P.dir,x).addScaledVector(P.side,near+Math.sin(x*.05/k+i)*1.1*k);out.y+=low1+Math.sin(x/(6.4*k)*.8)*.75*k*wave+Math.sin(beat-d/s*.34)*s*(.05+.72*f*f)*wave;return out};
-     c.pose(line,s,{roll:P.near*.55+Math.sin(P.t*.5+i)*.12*wave,bend:(x,y,z)=>{const r=Math.abs(x);return z>-3&&r>1.02?Math.sin(beat*.8+.6)*(r-1.02)*.42*wave:z<-4.4?Math.abs(x)*Math.sin(beat-1.9)*.16*wave:0}});
-     c.mesh.visible=true;if(!cpu){const m=c.mesh.material.uniforms;m.uTime.value=t%3600+i*40;m.uAlpha.value=ease(P.u,0,.08)*(1-ease(P.u,.92,1))}
+     const z=k*(i?.4:1),lag=i?7.4*k:0,low1=i?-2.2*k:0,near=i?2.2*k:0,beat=time*(i?2.1:1.25)+i;
+     const line=(d,to)=>{const x=head-lag-d,f=clamp(d/(9*z));P.way.place(x,to,w);to.addScaledVector(w,near+Math.sin(x*.05/k+i)*.8*k);to.y+=low1+Math.sin(x/(6.4*k)*.8)*.75*k*wave+Math.sin(beat-d/z*.34)*z*(.05+.72*f*f)*wave;return to};
+     c.pose(line,z,{roll:-out*.5+Math.sin(time*.5+i)*.12*wave,bend:(x,y,z)=>{const r=Math.abs(x);return z>-3&&r>1.02?Math.sin(beat*.8+.6)*(r-1.02)*.42*wave:z<-4.4?Math.abs(x)*Math.sin(beat-1.9)*.16*wave:0}});
+     c.mesh.visible=true;if(!cpu){const m=c.mesh.material.uniforms;m.uTime.value=t%3600+i*40;m.uAlpha.value=ease(s,-end,-end+4)*(1-ease(s,end-4,end))}
     })
    }else{
-    const c=q.list[0],roar=P.roar===undefined?0:P.t-P.roar,open=P.roar===undefined?0:ease(roar,0,.22)*(1-ease(roar,2,2.8));
-    const line=(d,out)=>{const x=head-d,f=ease(d,0,5*k)*.75+.25;out.copy(P.a).addScaledVector(P.dir,x).addScaledVector(P.side,Math.sin(x/(4.6*k)+1-P.t*.5)*1.7*k*f*wave);out.y+=Math.sin(x/(3.5*k)-P.t*.9)*2.1*k*f*wave+Math.sin(P.u*Math.PI)*1.6*k;return out};
-    c.pose(line,k,{open:.09+.62*open,roll:P.near*.34+Math.sin(P.t*.8)*.22*wave});c.mesh.visible=true;P.open=open;
-    if(!P.said&&P.u>.36){P.said=1;P.roar=P.t;say?.('dragon')}
+    const c=q.list[0],open=Math.max(...calls.map(at=>ease(s-at,0,.22)*(1-ease(s-at,2,2.8))));
+    const line=(d,to)=>{const x=head-d,f=ease(d,0,5*k)*.75+.25;P.way.place(x,to,w);to.addScaledVector(w,Math.sin(x/(4.6*k)+1-time*.5)*1.6*k*f*wave);to.y+=Math.sin(x/(3.5*k)-time*.9)*2.1*k*f*wave;return to};
+    c.pose(line,k,{open:.09+.62*open,roll:-out*.3+Math.sin(time*.8)*.22*wave});c.mesh.visible=true;P.open=open
    }
-   if(whale&&P.said<2&&P.u>(P.said?.62:.24)){P.said++;say?.('whale')}
    if(q.dust)trail(q,P,dt,px)
   },
   end(){hide();for(const q of Object.values(made)){for(const c of q.list){c.mesh.removeFromParent();c.end()}if(q.dust){q.dust.mesh.removeFromParent();q.dust.mesh.geometry.dispose();q.dust.mesh.material.dispose()}}}
