@@ -1,21 +1,21 @@
 // Dresses one character. Every part is built in a fixed order, because joined pieces
 // keep that order and later parts lie on top of earlier ones.
-import * as T from './three.module.min.js?v=e6205a3a1187';
-import {lookFor} from './closet.js?v=e6205a3a1187';
-import {group} from './model-colors.js?v=e6205a3a1187';
-import {adorn} from './finery.js?v=e6205a3a1187';
-import {hairLocks} from './runway.js?v=e6205a3a1187';
-import {sparkles} from './sparkle.js?v=e6205a3a1187';
-import {chefLook} from './chef-look.js?v=e6205a3a1187';
-import {chefLimbs} from './chef-limbs.js?v=e6205a3a1187';
-import {chefClothes,chefJewellery,chefBack} from './chef-clothes.js?v=e6205a3a1187';
-import {chefHead,chefSide,chefEar,chefCurls} from './chef-head.js?v=e6205a3a1187';
-import {chefGaze,chefEye,chefBrow} from './chef-eyes.js?v=e6205a3a1187';
-import {chefFace} from './chef-face.js?v=e6205a3a1187';
-import {chefHat} from './chef-hats.js?v=e6205a3a1187';
-import {chefCostume,chefPet} from './chef-costumes.js?v=e6205a3a1187';
-import {chefEffects,chefGun,chefMotion} from './chef-poses.js?v=e6205a3a1187';
-import {chefTeamKit,chefRide} from './chef-rig.js?v=e6205a3a1187';
+import * as T from './three.module.min.js?v=a00b401ecc4b';
+import {lookFor} from './closet.js?v=a00b401ecc4b';
+import {group} from './model-colors.js?v=a00b401ecc4b';
+import {adorn} from './finery.js?v=a00b401ecc4b';
+import {hairLocks} from './runway.js?v=a00b401ecc4b';
+import {sparkles} from './sparkle.js?v=a00b401ecc4b';
+import {chefLook} from './chef-look.js?v=a00b401ecc4b';
+import {chefLimbs} from './chef-limbs.js?v=a00b401ecc4b';
+import {chefClothes,chefJewellery,chefBack} from './chef-clothes.js?v=a00b401ecc4b';
+import {chefHead,chefSide,chefEar,chefCurls} from './chef-head.js?v=a00b401ecc4b';
+import {chefGaze,chefEye,chefBrow} from './chef-eyes.js?v=a00b401ecc4b';
+import {chefFace} from './chef-face.js?v=a00b401ecc4b';
+import {chefHat} from './chef-hats.js?v=a00b401ecc4b';
+import {chefCostume,chefPet} from './chef-costumes.js?v=a00b401ecc4b';
+import {chefEffects,chefGun,chefMotion} from './chef-poses.js?v=a00b401ecc4b';
+import {chefTeamKit,chefRide} from './chef-rig.js?v=a00b401ecc4b';
 
 export function chefs(kit){
  const {carve,sculpt,tailor,compact,cloths,bar,ball,ring,cyl,box,glow,jewel,star,metal,bothSides,label,shade,
@@ -81,9 +81,9 @@ export function chefs(kit){
   [...limbs,effects].forEach(batch);
   yield;
   batch(a);move(null,false,null);
-  const actor=who.actor={a,top,limbs,wrists,move,animate,animated,headY};
+  const actor=who.actor={a,top,limbs,wrists,move,animate,animated,headY,lids};
   const near=rigged?chefRide(kit,who):a;
-  shade(a,0,.01,0,1.26,.82);
+  actor.disc=shade(a,0,.01,0,1.26,.82);
   sparkles(near,unlitLook());
   if(skinned){
    // Limbs are modelled on straight joints, so that is how they are bound.

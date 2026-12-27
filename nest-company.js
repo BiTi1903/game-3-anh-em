@@ -1,13 +1,17 @@
-import {companionMotion,walkingLook} from './nest-companions.js?v=e6205a3a1187';
-import * as T from './three.module.min.js?v=e6205a3a1187';
-import {animatePet,petBounds} from './pets.js?v=e6205a3a1187';
-import {items} from './nest-data.js?v=e6205a3a1187';
-import {model} from './nest-models.js?v=e6205a3a1187';
-import {bodyOf,stir} from './nest-motion.js?v=e6205a3a1187';
-import {person} from './nest-paint.js?v=e6205a3a1187';
-import {occupied} from './nest-seats.js?v=e6205a3a1187';
-import {canRide,driverFit,acts,takeSeat} from './nest-play.js?v=e6205a3a1187';
-import {handOver} from './nest-props.js?v=e6205a3a1187';
+import {companionMotion,walkingLook} from './nest-companions.js?v=a00b401ecc4b';
+import * as T from './three.module.min.js?v=a00b401ecc4b';
+import {animatePet,petBounds} from './pets.js?v=a00b401ecc4b';
+import {items} from './nest-data.js?v=a00b401ecc4b';
+import {model} from './nest-models.js?v=a00b401ecc4b';
+import {bodyOf,stir} from './nest-motion.js?v=a00b401ecc4b';
+import {person} from './nest-paint.js?v=a00b401ecc4b';
+import {capacity,occupied} from './nest-seats.js?v=a00b401ecc4b';
+import {canRide,driverFit,acts,grounded,takeSeat} from './nest-play.js?v=a00b401ecc4b';
+import {restFit} from './nest-fit.js?v=a00b401ecc4b';
+import {stepOf,stepUnder} from './nest-work.js?v=a00b401ecc4b';
+import {openAt,opening} from './nest-open.js?v=a00b401ecc4b';
+import {breathe,doze,easer,joints,repose,rock,rocked,rocks,tuckIn} from './nest-body.js?v=a00b401ecc4b';
+import {handOver} from './nest-props.js?v=a00b401ecc4b';
 // The other players: in this home and in the homes beside it. nest-meet.js says
 // who comes, where they are and when they leave. Here they get a body that walks,
 // sits, rides and plays just as its owner does on another screen.
@@ -16,7 +20,6 @@ const turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),fine=v=>Math.round(v*1000)/100
 // 2 lying, 3 busy with something), the floor, the place and the way they face.
 // Busy people add how the body is turned, how every joint is bent, and the
 // vehicle they are on.
-const joints=({joints:{spine,knees},limbs,wrists,top})=>[[spine.rotation,'x'],[spine.position,'y'],...knees.map(k=>[k.rotation,'x']),...limbs.flatMap(l=>[[l.rotation,'x'],[l.rotation,'z']]),...wrists.map(w=>[w.rotation,'x']),[top.rotation,'x'],[top.rotation,'y']];
 export function poseOf(hero,now){
  const {actor,rest}=hero,a=actor.a,busy=now||hero.gesture&&!hero.path.length;
  if(!busy){
@@ -56,7 +59,7 @@ export function between(a,b,u){
  return out
 }
 // host: world, extras, low, cpu, paint, kit(), bodies, home(), lane, shown(f),
-// repose(actor,lie,t), ridden(), lens() where the camera is, changed() when a body comes or goes, and parked()
+// ridden(), lens() where the camera is, changed() when a body comes or goes, and parked()
 // when a vehicle is free again.
 export function company(host){
  const {world,extras,low,cpu,paint}=host,crowd=new Map(),room=cpu?2:low?4:8;
@@ -70,16 +73,42 @@ export function company(host){
   if(b&&host.ridden()!==b){delete b.userData.trip;stir(b,0)}
  }
  function undress(q,evict=false){
-  if(!evict)closeTap(q);if(q.actor)handOver(q.actor);
+  if(!evict)closeTap(q);tidy(q);if(q.actor){handOver(q.actor);tuckIn(q.actor,null)}
   if(q.root){host.kit().clear(q.root);q.root.removeFromParent()}
   if(q.sign){q.sign.material.map.dispose();q.sign.material.dispose();q.sign.removeFromParent()}
-  unride(q,!evict);q.root=q.actor=q.sign=q.dog=q.steps=null;host.changed()
+  unride(q,!evict);q.root=q.actor=q.sign=q.dog=q.steps=q.ease=q.pose=null;host.changed()
  }
  function unride(q,park=true){
   const w=q.ride;if(!w)return;
   // The owner leaves it where it now stands. After a guest it is back in its place.
   if(park&&w.it&&q.id===here)Object.assign(w.it,{x:w.b.position.x,z:w.b.position.z,y:0,r:(Math.round(w.b.rotation.y*180/Math.PI)+360)%360});
   w.b.removeFromParent();q.ride=null;host.parked()
+ }
+ // What somebody takes along while they are busy: the step under their feet, the
+ // real cup or teddy in their hands and the cupboard that stands open.
+ function tidy(q){
+  still(q);const w=q.work;if(!w)return;
+  w.open?.(null);if(w.hidden)w.hidden.visible=w.hidden.userData.show!==false;q.work=null;if(q.actor)stepUnder(q.actor,0,paint);host.changed()
+ }
+ // The rocking chair under somebody.
+ function sway(q,a,t){
+  if(q.at!==here||!q.it||!rocks(q.it[0]))return false;
+  const it=host.home().items.find(it=>occupied(q.it,q.to[1],it.id,it.x,it.z,it.f)),b=it&&host.bodies.get(it.n);if(!b)return false;
+  if(q.chair!==b){still(q);q.chair=b;host.changed()}
+  rock(b,a,t-q.lain);return true
+ }
+ function still(q){if(q.chair){rocked(q.chair);q.chair=null;host.changed()}}
+ function busyWith(q,dt){
+  const id=q.it?.[0],a=q.now.length===most&&!canRide(id)?acts[id]:null,it=a&&q.at===here&&q.fixture?.it||null,b=it&&host.bodies.get(it.n);
+  if(q.work&&(q.work.b!==b||q.work.it!==it))tidy(q);
+  if(b&&!q.work){q.work={it,b,since:0,open:a.do==='use'?opening(it,host):null,hidden:a.hold?b:null};host.changed()}
+  const w=q.work;
+  if(w){
+   // Whoever sits at the desk (the first leg is bent) needs no step.
+   w.since+=dt;w.open?.(openAt(a,w.since));if(w.hidden)w.hidden.visible=false;
+   if(stepUnder(q.actor,q.now[14]<-1?0:stepOf(host.home(),it,a),paint))host.changed()
+  }
+  if(handOver(q.actor,a?.prop,paint,a?.hold&&it||null))host.changed()
  }
  // Dressing somebody takes a phone longer than one frame, so it goes in steps.
  function* build(q){
@@ -167,7 +196,7 @@ export function company(host){
   for(const q of crowd.values()){
    const o=offset(q.at),p=q.to;
    if(!o||!p||!host.shown(p[1],q.at===here?null:q.at)){
-    if(q.root?.visible){q.root.visible=false;host.changed()}
+    if(q.root?.visible){q.root.visible=false;host.changed()}tidy(q);
     if(q.sign)q.sign.visible=false;
     if(q.ride)unride(q,false);
     continue
@@ -193,14 +222,20 @@ export function company(host){
     busy=true;q.steps??=build(q);q.steps.next();if(!q.actor)continue;q.steps=null
    }
    if(!q.root.visible){q.root.visible=true;host.changed()}if(q.sign)q.sign.visible=true;
-   q.since+=dt;const p=q.now=between(q.from,q.to,Math.min(1,q.since/q.span)),{actor}=q,a=actor.a,x=p[2]+o.x,z=p[4]+o.z;
+   q.since+=dt;const p=q.now=between(q.from,q.to,Math.min(1,q.since/q.span)),{actor}=q,a=actor.a,x=p[2]+o.x,z=p[4]+o.z;let pose=null,chair=false;
    a.scale.copy(q.scale);if(q.it&&(p.length===most||p[0]===1||p[0]===2))a.scale.multiplyScalar(driverFit(q.it[0],q.it[2]));
-   if(q.fresh){q.fresh=false;a.position.set(x,p[3],z)}
+   q.fresh=false;
    if(p[0]===0){a.position.set(x,p[3],z);a.rotation.set(0,p[5],0);actor.ride(x,z,p[5],dt,0);actor.animated&&actor.animate(t)}
-   else if(p[0]<3){const k=1-Math.exp(-dt*9);a.position.x+=(x-a.position.x)*k;a.position.y+=(p[3]-a.position.y)*k;a.position.z+=(z-a.position.z)*k;a.rotation.set(p[0]===2?-Math.PI/2:0,p[5],0,'YXZ');host.repose(actor,p[0]===2,t)}
+   else if(p[0]<3){
+    const id=q.it?.[0],seat=q.it?.[5]||0;pose=id&&!canRide(id)&&(items[id].lie||items[id].seat)&&seat<capacity(id)?restFit(id,seat,size*driverFit(id,100)):null;if(q.pose!==pose){q.pose=pose;q.lain=t}
+    a.position.set(x,p[3],z);a.rotation.set(pose?.kind==='lie'?pose.tilt-Math.PI/2:0,p[5],0,'YXZ');repose(actor,pose,t);actor.animated&&actor.animate(t);if(pose?.kind==='lie')doze(actor,t-q.lain);chair=sway(q,a,t)
+   }
    else{a.position.set(x,p[3],z);a.quaternion.set(p[6],p[7],p[8],p[9]);joints(actor).forEach(([part,key],i)=>{part[key]=p[10+i]});actor.animated&&actor.animate(t)}
    if(p.length===most&&q.it)drive(q,p,o,t);else unride(q);
-   if(handOver(actor,p.length===most&&q.it?acts[q.it[0]]?.prop:'',paint))host.changed();
+   if(!pose)q.pose=null;if(tuckIn(actor,pose,paint))host.changed();breathe(actor,t);
+   if(!chair)still(q);busyWith(q,dt);if(actor.disc)actor.disc.visible=p[0]===0||p[0]===3&&(!q.it||grounded(q.it[0]))&&!actor.step;
+   // Whoever comes by, sits down or gets up goes there in one movement.
+   q.ease??=easer(actor);q.ease.step(p[0]===3?'use'+(q.it?.[0]||''):p[0]?'rest'+(q.it?.join()||''):'walk',dt,pose?.kind==='lie');
    follow(q,p,o,dt,t);
    if(q.sign)hang(q.sign,a.position.x,a.position.y+(p[0]===2?.8:q.ride?1.85:1.55*(q.it?driverFit(q.it[0],q.it[2]):1)),a.position.z,host.lens?.())
   }
@@ -208,7 +243,7 @@ export function company(host){
  // While the player builds or decorates nobody walks through the picture.
  function show(yes){
   on=yes;if(yes)return;
-  for(const q of crowd.values()){if(q.root)q.root.visible=false;if(q.sign)q.sign.visible=false;unride(q)}
+  for(const q of crowd.values()){if(q.root)q.root.visible=false;if(q.sign)q.sign.visible=false;tidy(q);unride(q)}
  }
  return {
   enter,move,leave,show,frame:(dt,t)=>{if(on)frame(dt,t)},
@@ -231,7 +266,7 @@ export function company(host){
   },
   get here(){return here},
   takes:b=>[...crowd.values()].some(q=>q.ride?.real===b),
-  loose:()=>[...crowd.values()].flatMap(q=>[q.root,q.ride?.b]).filter(Boolean),
+  loose:()=>[...crowd.values()].flatMap(q=>[q.root,q.ride?.b,q.work?.open?.body,q.chair]).filter(Boolean),
   clear(){for(const id of [...crowd.keys()])leave(id)},
   get list(){return [...crowd.values()].map(({id,name,at,actor,root,now})=>({id,name,at,dressed:!!actor,shown:!!root?.visible,now}))}
  }

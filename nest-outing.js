@@ -1,9 +1,9 @@
-import {items} from './nest-data.js?v=e6205a3a1187';
-import {footprint} from './nest-rules.js?v=e6205a3a1187';
-import {canRide,canAct,rides} from './nest-play.js?v=e6205a3a1187';
-import {isQuiet,nearestOf,offerOf,useOf} from './nest-use.js?v=e6205a3a1187';
-import {icon} from './nest-view.js?v=e6205a3a1187';
-import {startOf,hornOf} from './nest-acts.js?v=e6205a3a1187';
+import {items} from './nest-data.js?v=a00b401ecc4b';
+import {footprint} from './nest-rules.js?v=a00b401ecc4b';
+import {canRide,canAct,rides} from './nest-play.js?v=a00b401ecc4b';
+import {isQuiet,nearestOf,offerOf,useOf} from './nest-use.js?v=a00b401ecc4b';
+import {icon} from './nest-view.js?v=a00b401ecc4b';
+import {startOf,hornOf} from './nest-acts.js?v=a00b401ecc4b';
 // The buttons of a stroll: one that offers what the piece beside the player is for,
 // and a stick, a horn and a way to get off or stand up again. On foot the stick is
 // there as well, in both views that follow the player.

@@ -1,10 +1,10 @@
 // The notice at the edge and the sheet over the farm, with the pet shown on it.
-import {button} from './farm-controls.js?v=e6205a3a1187';
-import {giftIcon,withIcons} from './resources.js?v=e6205a3a1187';
-import {portraitPosition} from './discoveries.js?v=e6205a3a1187';
-import {evolution} from './player.js?v=e6205a3a1187';
-import {petFrame} from './pets.js?v=e6205a3a1187';
-import {stage} from './doll.js?v=e6205a3a1187';
+import {button} from './farm-controls.js?v=a00b401ecc4b';
+import {giftIcon,withIcons} from './resources.js?v=a00b401ecc4b';
+import {portraitPosition} from './discoveries.js?v=a00b401ecc4b';
+import {evolution} from './player.js?v=a00b401ecc4b';
+import {petFrame} from './pets.js?v=a00b401ecc4b';
+import {stage} from './doll.js?v=a00b401ecc4b';
 
 export function farmSheets(app){
  const {ui,user,$,popup,rewardsGallery,owned,coach}=app;
