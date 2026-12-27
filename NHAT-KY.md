@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Tổ Ấm: đồ nhà ai chỉ dùng ở nhà đó (PR 114)
+
+- Khách vẫn lái, cưỡi, bay thử được xe trong nhà bạn, nhưng không đem qua cầu về nhà mình hay sang nhà khác. Tới cầu, nút ghi Xe ở lại đây. Bấm thì xe về chỗ cũ, khách đi bộ qua. Đang bay thì hạ xuống trước.
+- Xe của chính mình vẫn lái sang nhà bạn và lái về như cũ.
+- Bảng Ai được dùng đồ nói rõ khách không đem xe về được.
+- Đã thử trên máy ảo màn dọc và ngang, xe chạy và xe bay. Chưa thử bằng hai điện thoại thật.
+
 ## 27/12/2026 · Sảnh: Tổ Ấm lên bãi cỏ, Danh Vọng xuống thanh dưới (PR 113)
 
 - Tổ Ấm và Sảnh Danh Vọng đổi chỗ cho nhau. Tổ Ấm là hình ngôi nhà lớn cạnh Vườn Hộ Vệ, giữ số báo có khách và dấu lên cấp. Danh Vọng nằm giữa Thời trang và Nhiệm vụ.
