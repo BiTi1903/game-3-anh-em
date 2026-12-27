@@ -16,13 +16,15 @@ export function nestMeet(app){
   else if(last?.it)last={p:[0,...last.p.slice(1,6)],it:null};
   return last
  };
+ const tellShare=()=>{if(ws?.readyState===1)ws.send(JSON.stringify({share:ui.state.share}))};
  function drop(){const old=ws;ws=null;place=told='';seen=0;ui.scene?.crowd.clear();if(old)try{old.close()}catch{}}
  function connect(now){
   next=now+wait;wait=Math.min(60000,wait*2);
   const url=new URL('/api/live/nest',location.href);url.protocol=url.protocol==='https:'?'wss:':'ws:';
   let socket;try{socket=new WebSocket(url,['nest-v1','s'+session()])}catch{return}
   ws=socket;pinged=now;
-  socket.onopen=()=>{if(ws===socket)wait=3000};
+  // The save may still be on its way, so the choice of the owner goes along.
+  socket.onopen=()=>{if(ws===socket){wait=3000;tellShare()}};
   socket.onclose=e=>{if(ws!==socket)return;drop();next=Date.now()+wait;
    // The same account was opened somewhere else and is there now.
    if(e.code===4000)over=true};
@@ -43,6 +45,7 @@ export function nestMeet(app){
    else play.seat=d.seat;
    told='';place='';return
   }
+  if(d.locked!==undefined){if(d.at===at())app.lockTo(d.locked);return}
   if(d.flash){
    if(d.at===at()&&d.p[1]===ui.scene.view.f)app.flash(d.flash,{x:d.p[2],y:d.p[3],z:d.p[4]},false)
   }else if(d.in){crowd.enter(d.in);greet(d.in)}
@@ -92,5 +95,5 @@ export function nestMeet(app){
  }
  const timer=offline||!session||typeof WebSocket==='undefined'?0:setInterval(tick,beat);
  function partWays(){clearInterval(timer);drop()}
- return {partWays,announceArrival};
+ return {partWays,announceArrival,tellShare};
 }

@@ -2,6 +2,7 @@ import {mailStampSql} from './mail.js';
 import {lockedSticker} from './stickers.js';
 import {nestState,decode,encode,tally} from '../public/nest-rules.js';
 import {cornerIds} from '../public/nest-finds.js';
+import {lockOf} from '../public/nest-share.js';
 import {aquarium} from '../public/aquarium.js';
 import {equippedCharm} from '../public/pet-traits.js';
 import {farmDay,gardenState} from '../public/farm.js';
@@ -152,7 +153,7 @@ async function requestHost(sql,friend,now){
  if(ids.includes(friend.id))return publicId(host)
 }
 // The homes of Tổ Ấm. A guest sees the layout, the stars of the pieces, the hour
-// and the score, and nothing else of the owner's save.
+// and the score, whether they may use the things, and nothing else of the save.
 async function homeVisit(db,d,uid){
  if(d.garden==='homes'){
   const homes=(await people(db,{uid,known:d.known,q:d.q,homes:true})).map(({id,name,hero,level})=>({id,name,hero:hero===1?1:0,level:Number.isSafeInteger(level)?level:1}));
@@ -165,11 +166,11 @@ async function homeVisit(db,d,uid){
   return answer({now,homes:[...homes,...rest].map(p=>({...p,online:online.has(p.id),lastSeen:seen[p.id]||0}))})
  }
  const [owner]=await accountsOf(db,[d.target]);
- const saved=owner&&owner!==uid&&await db.prepare("SELECT json_extract(data,'$.nest') AS nest,"+nameSql+' AS name FROM player_saves WHERE id=?').bind(owner).first();
+ const saved=owner&&owner!==uid&&await db.prepare("SELECT json_extract(data,'$.nest') AS nest,json_extract(data,'$.friends') AS friends,"+nameSql+' AS name FROM player_saves WHERE id=?').bind(owner).first();
  const state=nestState(JSON.parse(saved?.nest||'null'));
  if(!state)return error('Nhà này tạm vắng. Mở lại danh sách nhé.',404);
  const home=decode(state.plan,{level:state.level,own:state.own,paid:state.skins});
- return answer({name:cleanName(saved.name,'Tân binh'),nest:{bridge:state.bridge,level:state.level,plan:encode(home),hour:state.look.hour,sky:state.look.sky,season:state.look.season,shine:state.shine,finds:Object.fromEntries(cornerIds.map(k=>[k,state.finds[k]])),score:tally(home,state.level,state).total}})
+ return answer({name:cleanName(saved.name,'Tân binh'),nest:{locked:lockOf(state.share,JSON.parse(saved.friends||'[]'),await publicId(uid)),bridge:state.bridge,level:state.level,plan:encode(home),hour:state.look.hour,sky:state.look.sky,season:state.look.season,shine:state.shine,finds:Object.fromEntries(cornerIds.map(k=>[k,state.finds[k]])),score:tally(home,state.level,state).total}})
 }
 // Same roster as the plaza. Visits only expose garden scenery, never the
 // player's full save. Deliver assistance once per pair per Vietnamese day.

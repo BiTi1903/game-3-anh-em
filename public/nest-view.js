@@ -18,6 +18,7 @@ import {parts as lessonParts,partsOf} from './nest-guide.js';
 import {picture} from './nest-guide-art.js';
 import {petNames} from './pet-names.js';
 import {places} from './places.js';
+import {shares} from './nest-share.js';
 import {money} from './format.js';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
@@ -145,7 +146,8 @@ const words={
  'w:one':['Chạm từng mảng tường, hoặc kéo dọc tường để dán liền nhiều mảng.','Bấm từng mảng tường, hoặc kéo dọc tường để dán liền nhiều mảng.'],'w:line':['Chạm một bức tường, cả bức đổi theo.','Bấm một bức tường, cả bức đổi theo.'],
  'w:room':['Chạm một bức tường, cả phòng đổi theo.','Bấm một bức tường, cả phòng đổi theo.'],'w:out':['Chạm vào nhà, toàn bộ mặt ngoài đổi theo.','Bấm vào nhà, toàn bộ mặt ngoài đổi theo.'],'w:all':['Chạm một bức tường, mọi phòng trong nhà đổi theo.','Bấm một bức tường, mọi phòng trong nhà đổi theo.'],
  'f:one':['Chạm từng ô sàn, hoặc kéo để lát liền nhiều ô.','Bấm từng ô sàn, hoặc kéo để lát liền nhiều ô.'],'f:room':['Chạm vào sàn, cả phòng đổi theo.','Bấm vào sàn, cả phòng đổi theo.'],'f:all':['Chạm vào sàn, mọi phòng trong nhà đổi theo.','Bấm vào sàn, mọi phòng trong nhà đổi theo.'],
-walk:['Chạm sàn để đi, chạm đồ vật để dùng.','Bấm vào sàn để đi, bấm đồ vật để dùng.']
+look:['Chạm sàn để đi và ngắm nhà.','Bấm vào sàn để đi và ngắm nhà.'],
+ walk:['Chạm sàn để đi, chạm đồ vật để dùng.','Bấm vào sàn để đi, bấm đồ vật để dùng.']
 };
 export const hintOf=(key,mouse)=>words[key]?.[mouse?1:0]||words[key]?.[0]||'';
 // ---- Kho báu ------------------------------------------------------------------
@@ -362,6 +364,9 @@ const seasonCards=(state,now)=>'<h3>Góc bốn mùa</h3><p class="nsNote">Mỗi 
 export const findChip=(season,n)=>emblem(season)+'<span><b>Nhặt '+corners[season].thing+' trong sân</b><small>Hôm nay '+n+'/'+yard.most+', bấm để đi tới</small></span>';
 export const bridgeShop=state=>sheet('Cầu nối nhà','<p class="nsNote">Chọn nửa cầu phía nhà mình. Nửa bên kia do bạn chọn. Chạm cầu để đi bộ hoặc lái xe qua.</p><div class="nsSpans">'+
  Object.entries(bridges).map(([key,q],i)=>'<button data-bridge="'+key+'" aria-pressed="'+(key===state.bridge)+'"><i style="background-position:'+i%2*100+'% '+Math.floor(i/2)*50+'%"></i>'+q.name+(key===state.bridge?icon('check'):'')+'</button>').join('')+'</div>');
+// Who may use the things at home.
+export const shareSheet=(state,friends)=>sheet('Ai được dùng đồ','<p class="nsNote">Ngồi, nằm, chơi, lái xe, bật đèn trong nhà mình. Bạn thì lúc nào cũng dùng được.</p><div class="nsShares" role="group" aria-label="Ai được dùng đồ">'+
+ Object.entries(shares).map(([k,q])=>'<button data-share="'+k+'" aria-pressed="'+(k===state.share)+'"><span><b>'+q.name+'</b><small>'+q.say+(k==='friends'?friends?' Hiện có '+friends+' người.':' Hiện chưa có ai.':'')+'</small></span>'+(k===state.share?icon('check'):'')+'</button>').join('')+'</div>');
 const portalLink='<button data-do="portals">'+icon('star')+'Hiệu ứng Tele</button>';
 export function portalShop(state,user,key){
  const owned=k=>k==='mist'||state.portals.includes(k),active=state.portal===key,q=portals[key];
@@ -375,7 +380,7 @@ export function portalShop(state,user,key){
 export const extras=(state,air,guest)=>sheet('Thêm',
  (air?'<p class="nsNote">Ngoài trời: '+airWords(air)+' Trời tự đổi sau khoảng '+Math.max(1,Math.round(nextSky()/60000))+' phút.</p>':'')+
  (guest?'':seasonCards(state,air?.season)+'<h3>Bản thiết kế</h3><ul class="nsSaves">'+state.saves.map((s,i)=>'<li><b>'+(i+1)+'</b><span>'+(s?s.name:'Trống')+'</span>'+(s?'<button data-load="'+i+'">Dùng</button>':'')+'<button data-keep="'+i+'">'+(s?'Lưu đè':'Lưu nhà này')+'</button></li>').join('')+'</ul>')+
- '<div class="nsLinks">'+(guest?'':'<button data-do="bridges">'+icon('bridge')+'Cầu nối nhà</button>')+'<button data-do="snap">'+icon('camera')+'Chụp ảnh</button>'+(guest?'':'<button data-do="visit">'+icon('friends')+'Bạn bè</button>')+portalLink+'<button data-do="help">'+icon('help')+'Cách chơi</button></div>');
+ '<div class="nsLinks">'+(guest?'':'<button data-do="bridges">'+icon('bridge')+'Cầu nối nhà</button><button data-do="shares">'+icon('lock')+'Ai được dùng đồ</button>')+'<button data-do="snap">'+icon('camera')+'Chụp ảnh</button>'+(guest?'':'<button data-do="visit">'+icon('friends')+'Bạn bè</button>')+portalLink+'<button data-do="help">'+icon('help')+'Cách chơi</button></div>');
 // `again`: the chapter that can be seen again, whole or part by part.
 export const help=again=>sheet('Cách chơi',(again?'<div class="nsAgain">'+partsOf(again).map(p=>'<button data-do="replay" data-part="'+p+'">'+picture(lessonParts[p].cover)+'<b>'+lessonParts[p].name+'</b></button>').join('')+'</div>':'')+'<ul class="nsHelp">'+[
  ['walk','Dạo chơi','Chạm sàn để đi, chạm ghế hay giường để ngồi và nằm, chạm đèn để bật tắt. Nút bóng đèn cạnh nút bạn bè tắt hoặc bật hết đèn trong nhà.'],
@@ -388,6 +393,7 @@ export const help=again=>sheet('Cách chơi',(again?'<div class="nsAgain">'+part
  ['up','Nâng cấp','Điểm ấm cúng đủ cao thì mở rộng đất, xây thêm tầng, đặt nhiều đồ hơn.'],
  ['wheel','Xe và đồ ngoài sân','Lại gần xe, xích đu, hồ bơi thì hiện nút để lái hoặc chơi. Bấm nút xuống để thôi.'],
  ['friends','Bạn bè','Bấm nút hai người ở góc phải lúc dạo chơi để xem ai đang online, tìm bạn theo tên và ghé chơi nhà bạn.'],
+ ['lock','Ai được dùng đồ','Mặc định bạn bè ghé nhà dùng được đồ của bạn. Đổi thành tất cả mọi người hoặc chỉ mình bạn ở nút ba chấm.'],
  ['bridge','Nhà bạn bè','Có nhà bạn ở cạnh thì hai bên sân có cầu. Đi tới cầu hoặc chạm vào cầu để sang chơi.'],
  ['xuan','Góc bốn mùa','Mỗi ngày có vài món theo mùa rơi trong sân, đi lại gần để nhặt. Nhặt nhiều thì cây đào, vườn hướng dương, góc Trung Thu và người tuyết lớn dần. Xem ở nút ba chấm.'],
  ['nang','Trời và mùa','Ngày đêm, mưa nắng, bốn mùa tự thay đổi, bạn bè cùng thấy một bầu trời. Lúc trang trí, trời luôn sáng để dễ nhìn.'],
