@@ -71,7 +71,7 @@ export function lobbyIsles(app){
    const root=$('#tableGames');
    root.hidden=false;$('#lobby').hidden=true;
    const onBack=to=>{
-    closeSideGame();$('#lobby').hidden=false;app.syncHeader();party();tableChanged();
+    closeSideGame();$('#lobby').hidden=false;app.syncHeader();app.drawNest();party();tableChanged();
     if(to==='buildHome'){visitFarm({buildHome:true},fromIsles);return}
     // A goal of Tổ Ấm that is reached on another island.
     if(to?.door){const key=doorOf(to.door),feature=featureOf(key);if(!closed(key)&&!closed(feature)&&!(feature&&locked(feature)))app.handlers[key]();return}

@@ -3,7 +3,6 @@ import {gameDate} from './clock.js';
 import {photoURL,releasePhoto} from './photo-export.js';
 import {items,levels,nestPay} from './nest-data.js';
 import {isVip,jobOfDay,judge,newJobs} from './nest-orders.js';
-import {rankOpen,ranks} from './nest-vip.js';
 import {isPrize,ladder,ladders,mayBuy,placeOf} from './nest-ladder.js';
 import * as view from './nest-view.js';
 import {icon} from './nest-view.js';
@@ -15,7 +14,7 @@ export function nestSheets(app){
   const veil=find('.nsVeil'),el=find('.nsSheet');if(veil.hidden)opener=document.activeElement;
   ui.sheetName=key;const top=el.querySelector('.nsBody')?.scrollTop||0,same=el.dataset.key===key;
   el.innerHTML=html??{
-   grow:()=>view.growth(ui.state,ui.score,user.coins,ui.home.items.length),orders:()=>view.orders(ui.state,{tab:ui.guests??=newJobs(ui.state).some(i=>!isVip(i))?'':'vip',daily:jobOfDay(ui.state,gameDate()),done:ui.state.order===gameDate(),user,coins:user.coins,score:ui.score.total}),catalogue:()=>view.catalogue(finding()),extras:()=>view.extras(ui.state,free()?null:ui.scene.sky,ui.ctx.kind!=='mine'),help:()=>view.help(ui.ctx.kind==='guest'?'':free()?'job':'home'),brief:()=>view.brief(ui.ctx.job,judge(ui.ctx.job,ui.home),{vip:vip(),half:ui.home.items.length>0})
+   grow:()=>view.growth(ui.state,ui.score,user.coins,ui.home.items.length),rise:()=>view.riseSheet(ui.state,ui.home.items.length),fresh:()=>view.freshSheet(ui.state,ui.home),orders:()=>view.orders(ui.state,{tab:ui.guests??=newJobs(ui.state).some(i=>!isVip(i))?'':'vip',daily:jobOfDay(ui.state,gameDate()),done:ui.state.order===gameDate(),user,coins:user.coins,score:ui.score.total}),catalogue:()=>view.catalogue(finding()),extras:()=>view.extras(ui.state,free()?null:ui.scene.sky,ui.ctx.kind!=='mine'),help:()=>view.help(ui.ctx.kind==='guest'?'':free()?'job':'home'),brief:()=>view.brief(ui.ctx.job,judge(ui.ctx.job,ui.home),{vip:vip(),half:ui.home.items.length>0})
   }[key]();
   el.dataset.key=key;veil.hidden=false;el.setAttribute('aria-label',el.querySelector('h2')?.textContent||'Tổ Ấm');if(same)el.querySelector('.nsBody').scrollTop=top;
   (el.querySelector('footer .go:enabled')||el.querySelector('header button')).focus({preventScroll:true});
@@ -31,9 +30,8 @@ export function nestSheets(app){
  function levelUp(){
   // Ask the home itself once more before any gold is spent.
   count();const next=levels[ui.state.level];if(!next||ui.score.total<next.need||!spend(next.cost))return;
-  ui.state.level++;user.xp+=nestPay.up;ui.level=ui.state.level;adopt(JSON.parse(ui.last));keep(true);tone('upgrade');shut();count();ui.scene.frameAll({k:1});bar();drawer();if(ui.mode==='walk')app.nextDoor();
-  const came=ranks.filter((r,n)=>r.level===ui.level&&rankOpen(n,ui.level,ui.state.jobs)).map(r=>r.name);
-  toast('Chào mừng tới '+next.name+'! Được thêm '+nestPay.up+' EXP.'+(came.length?' '+came[0]+' vừa gửi đơn cho bạn.':''))
+  ui.state.level++;user.xp+=nestPay.up;ui.level=ui.state.level;adopt(JSON.parse(ui.last));keep(true);tone('upgrade');shut();count();ui.scene.frameAll({k:1});app.grown();bar();drawer();if(ui.mode==='walk')app.nextDoor();
+  toast('Chào mừng tới '+next.name+'! Được thêm '+nestPay.up+' EXP.')
  }
  const showSet=id=>{openSheet('set',view.collection(ladders(ui.state,user).find(l=>l.set.id===id),seen()));find('.nsSheet').dataset.set=id};
  function takeRare(id){
