@@ -6,6 +6,7 @@ import {arenaXp,bloomXp,colorPay,kitchenPay,mazePay} from './battle-rewards.js';
 import {guardPay} from './guard-pay.js';
 import {nestPay} from './nest-pay.js';
 import {money} from './format.js';
+import {site} from './site.js';
 
 // The order in which a new player meets the game. A profile made before this
 // list has no journey and keeps every door open.
@@ -44,7 +45,10 @@ export const paced=user=>!!user.journey;
 export const openLevel=key=>needs[key]||1;
 export const isOpen=(user,key)=>!paced(user)||levelOf(user.xp)>=openLevel(key);
 export const lockText=key=>featureNames[key]+' mở ở cấp '+openLevel(key);
-export const opensBetween=(from,to)=>ladder.filter(([n])=>n>from&&n<=to).flatMap(([,keys])=>keys);
+// A game that the owner has closed for now is neither announced nor asked for.
+const shut=key=>site.closed.includes(key)||site.closed.includes(doorOf(key));
+const steps=()=>ladder.map(([n,keys])=>[n,keys.filter(k=>!shut(k))]).filter(([,keys])=>keys.length);
+export const opensBetween=(from,to)=>steps().filter(([n])=>n>from&&n<=to).flatMap(([,keys])=>keys);
 
 // Goals read the profile itself, so an action counts wherever it was done and
 // a reload cannot lose it. Each one pays once.
@@ -80,7 +84,7 @@ const later=numbers('hero.goalsLater',{area:'hero',title:'Mục tiêu hiện mu�
  family:[5,'Đón Pet thứ ba, hiện từ',{unit:'cấp',min:1}],tier:[6,'Mở tầng mây thứ hai, hiện từ',{unit:'cấp',min:1}]
 });
 const ready=(user,goal)=>isOpen(user,goal.feature)&&levelOf(user.xp)>=(later[goal.id]||1);
-export const openGoals=user=>paced(user)?goals.filter(g=>!user.journey.done.includes(g.id)&&ready(user,g)):[];
+export const openGoals=user=>paced(user)?goals.filter(g=>!user.journey.done.includes(g.id)&&!shut(g.feature)&&ready(user,g)):[];
 export function settleGoals(user){
  const paid=[];
  for(let next;next=openGoals(user).find(g=>g.done(user));){
@@ -160,17 +164,17 @@ export function journeyPanel(user,act,icon){
  const bar='<div class="expHead"><b>Cấp '+level+'</b><span>'+have+'/'+need+' EXP</span><progress aria-label="EXP tới cấp tiếp theo" value="'+have+'" max="'+need+'"></progress></div>';
  const list=todo.slice(0,3).map((g,i)=>'<div class="row"><div>'+g.title+'<small>+'+g.pay+' EXP</small></div>'+
   act('goalGo','Đi ›',i?'blue':'yellow',goals.indexOf(g))+'</div>').join('');
- const next=on?ladder.filter(([n])=>n>level):[];
- const steps=next.slice(0,3).map(([n,keys])=>'<li><b>Cấp '+n+'</b><span>'+keys.map(k=>featureNames[k]).join(', ')+'</span></li>').join('');
+ const next=on?steps().filter(([n])=>n>level):[];
+ const soon=next.slice(0,3).map(([n,keys])=>'<li><b>Cấp '+n+'</b><span>'+keys.map(k=>featureNames[k]).join(', ')+'</span></li>').join('');
  const rest=next.slice(3).reduce((n,[,keys])=>n+keys.length,0);
- const path=steps?'<section><h3>Sắp mở</h3><ol class="ladder">'+steps+'</ol>'+(rest?'<p class="note">Còn '+rest+' tính năng nữa ở các cấp sau.</p>':'')+'</section>':'';
+ const path=soon?'<section><h3>Sắp mở</h3><ol class="ladder">'+soon+'</ol>'+(rest?'<p class="note">Còn '+rest+' tính năng nữa ở các cấp sau.</p>':'')+'</section>':'';
  const waiting=waitingGifts(user),ahead=levelGifts.find(g=>g.level>level);
  const sum=list=>money(list.reduce((n,g)=>n+g.coins,0))+' vàng, '+list.reduce((n,g)=>n+g.gems,0)+' kim cương';
  const gifts=waiting.length?'<section><h3>Quà theo cấp</h3><div class="row"><div>'+(waiting.length>1?waiting.length+' mốc quà · Cấp ':'Quà cấp ')+waiting.map(g=>g.level).join(', ')+'<small>'+(waiting.length>1?'Tổng ':'')+'+'+sum(waiting)+'</small></div>'+act('levelGift','Nhận','yellow')+'</div></section>':
   ahead&&(!on||!path)?'<section><h3>Quà theo cấp</h3><p class="note">Lên cấp '+ahead.level+' nhận '+sum([ahead])+'.</p></section>':'';
- const rows=sources.filter(([k])=>k==='mission'||isOpen(user,k)).map(([,text,pay])=>'<li><span>'+text+'</span><b>'+pay+'</b></li>').join('');
+ const rows=sources.filter(([k])=>k==='mission'||isOpen(user,k)&&!shut(k)).map(([,text,pay])=>'<li><span>'+text+'</span><b>'+pay+'</b></li>').join('');
  return '<div class="journeyPanel">'+bar+(waiting.length?gifts:'')+(list?'<section><h3>Mục tiêu</h3><div class="stack">'+list+'</div></section>':'')+path+(waiting.length?'':gifts)+
-  '<details class="expList"'+(on&&(list||steps)?'':' open')+'><summary>'+icon+'EXP nhận từ đâu</summary><ul>'+rows+'</ul></details></div>'
+  '<details class="expList"'+(on&&(list||soon)?'':' open')+'><summary>'+icon+'EXP nhận từ đâu</summary><ul>'+rows+'</ul></details></div>'
 }
 // The goal in that line, which a tap goes straight to. Anything else in it opens
 // the page of the character level.
@@ -182,7 +186,7 @@ export function journeyHint(user){
  if(!paced(user))return '';
  const [goal]=openGoals(user);
  if(goal)return '<span>'+goal.title+'</span><b>+'+goal.pay+' EXP ›</b>';
- const {level,have,need}=levelProgress(user.xp),next=ladder.find(([n])=>n>level);
+ const {level,have,need}=levelProgress(user.xp),next=steps().find(([n])=>n>level);
  return next?'<span>Cấp '+next[0]+' mở '+next[1].map(k=>featureNames[k]).join(', ')+'</span><b>'+(next[0]===level+1?have+'/'+need+' EXP':'Cấp '+level)+'</b>':''
 }
 // Locked doors far ahead stay out of sight. The nearest ones show their level.

@@ -52,7 +52,7 @@ Tủ đồ, gương thử, cửa hàng quần áo, bộ sưu tập và cách d�
 | `public/refresh.css` | Tủ đồ toàn màn hình |  |
 | `public/runway.js` | Bộ sưu tập và tóc từ đợt sàn diễn | `hairLocks` `runway` |
 | `public/skyline.css` | Lớp màu của thanh đầu, chọn trò và tủ đồ |  |
-| `public/slot-rail.js` | Cột icon chọn ô đồ | `slotRail` `railEdges` |
+| `public/slot-rail.js` | Cột icon chọn ô đồ | `slotArt` `slotRail` `railEdges` |
 | `public/sparkle.js` | Lấp lánh của bộ đồ, gộp một lần vẽ | `sparkles` |
 | `public/tailoring.js` | Cắt may: thân áo, váy, nếp gấp | `surface` `tailoring` |
 | `public/unlocks.js` | Món vừa mở khóa và bảng quà | `unlocked` `newItems` `showPrizes` |
