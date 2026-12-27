@@ -40,9 +40,9 @@ export function nestRecital(app){
    '<div class="nsTabs nsGroups" role="group" aria-label="Loại nhạc">'+groups.map(([k,t])=>'<button data-tune="group" data-group="'+k+'" aria-pressed="'+(k===group)+'">'+t+'</button>').join('')+'</div>'+
    '<ul class="nsSongList">'+songs.filter(s=>s.group===group).map(row).join('')+'</ul></div>'
  }
- const songsOpen=()=>{if(!at())return;tuneUp().catch(()=>{});app.openSheet('tunes',list())};
+ const openSongs=()=>{if(!at())return;tuneUp().catch(()=>{});app.openSheet('tunes',list())};
  // Sitting down at an instrument opens the list.
- function sitDown(it){if(canPlay(it?.id)&&at()&&!ui.guide?.on)songsOpen()}
+ function sitDown(it){if(canPlay(it?.id)&&at()&&!ui.guide?.on)openSongs()}
 
  // ---- One performance ----------------------------------------------------------
  async function begin(id,way=book.way){
@@ -106,7 +106,7 @@ export function nestRecital(app){
  }
  function mark(){const n=starsFor(percentOf({...r,total:r.tiles.length}));if(n!==r.said&&r.stars){r.said=n;r.stars.innerHTML=starRow(n)}}
  function finish(){
-  r.over=true;find('.nsTune [data-tune=pause]').hidden=true;const el=find('.nsTuneEnd'),{song,way,tiles}=r,percent=percentOf({...r,total:tiles.length}),stars=way==='beat'?starsFor(percent):0,old=book.best[song.id]||0;
+  r.over=true;r.ended=performance.now();find('.nsTune [data-tune=pause]').hidden=true;const el=find('.nsTuneEnd'),{song,way,tiles}=r,percent=percentOf({...r,total:tiles.length}),stars=way==='beat'?starsFor(percent):0,old=book.best[song.id]||0;
   if(way!=='hear'&&!book.done.includes(song.id))book.done.push(song.id);
   if(stars>old)book.best[song.id]=stars;note();
   const text=way==='beat'?stars===3?'Đàn hay quá!':stars===2?'Rất có nhịp!':stars?'Đàn trọn bài!':'Thử lại nhé!':way==='calm'?'Đàn trọn bài!':'Hết bài';
@@ -232,13 +232,16 @@ export function nestRecital(app){
   way(b){book.way=b.dataset.way;note();tone('tab',1);redraw('[data-way='+book.way+']')},
   group(b){group=b.dataset.group;tone('tab',1);redraw('[data-group='+group+']')},
   song(b){begin(b.dataset.song)},free(){begin('')},again(){begin(r.song.id,r.way)},try(){begin(r.song.id,'beat')},
-  list(){end(true);leave();app.layout();songsOpen()},end(){end()},pause(){pause()},
+  list(){end(true);leave();app.layout();openSongs()},end(){end()},pause(){pause()},
   lower(){r.base=Math.max(36,r.base-12);tone('tab',1)},higher(){r.base=Math.min(72,r.base+12);tone('tab',2)}
  };
  const redraw=q=>{app.openSheet('tunes',list());find('.nsSheet '+q)?.focus({preventScroll:true})};
- box.addEventListener('click',e=>{const b=e.target.closest?.('[data-tune]');if(b&&!b.disabled)actions[b.dataset.tune]?.(b)});
- return {
-  sitDown,songs:songsOpen,endRecital:()=>end(),
-  stopRecital(){end(true);keys.drop();removeEventListener('keydown',down,true);removeEventListener('keyup',up);document.removeEventListener('visibilitychange',hidden)}
- }
+ box.addEventListener('click',e=>{const b=e.target.closest?.('[data-tune]');
+  // A finger that is still tapping does not choose what comes next.
+  if(b?.closest('.nsTuneEnd')&&performance.now()-r?.ended<600)return;
+  if(b&&!b.disabled)actions[b.dataset.tune]?.(b)
+ });
+ const endRecital=()=>end();
+ function stopRecital(){end(true);keys.drop();removeEventListener('keydown',down,true);removeEventListener('keyup',up);document.removeEventListener('visibilitychange',hidden)}
+ return {sitDown,openSongs,endRecital,stopRecital};
 }

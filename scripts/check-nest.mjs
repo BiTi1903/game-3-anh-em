@@ -555,7 +555,7 @@ for(const [width,height] of [[390,844],[844,390],[320,568]])test('A song is pick
  // At ease the notes wait, so touching every lane in turn reaches the end.
  const box=await p.locator('.nsTune canvas').boundingBox(),wide=Math.min(box.width,460),left=box.x+(box.width-wide)/2;
  for(let n=0;n<400&&await p.locator('.nsTuneEnd').isHidden();n++)await p.touchscreen.tap(left+wide*(n%4+.5)/4,box.y+box.height-24);
- await p.locator('.nsTuneEnd').waitFor();await look('end');
+ await p.locator('.nsTuneEnd').waitFor();await look('end');await p.waitForTimeout(700);
  await press(p,'[data-tune=try]');await p.waitForFunction(()=>!document.querySelector('.nsTuneWait'));await p.waitForTimeout(3000);await look('beat');
  await press(p,'[data-tune=pause]');await press(p,'[data-tune=end]');
  await press(p,'[data-out=songs]');assert.match(await p.locator('[data-song=jingle]').innerText(),/Đã đàn/);await press(p,'[data-tune=free]');await p.waitForFunction(()=>!document.querySelector('.nsTuneWait'));await look('free');

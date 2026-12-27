@@ -26,7 +26,7 @@ export function nestPage(app){
    '<span class="nsSaved" aria-hidden="true" hidden></span><p class="nsHint" role="status" hidden></p><button class="nsVisitor" data-do="gift" hidden></button>'+outingHTML+
    '<section class="nsDrawer" hidden></section><section class="nsTune" aria-label="Bản nhạc" hidden></section><nav class="nsDock" aria-label="Việc trong nhà"></nav><div class="nsShoot" hidden></div><div class="nsVeil" hidden><section class="nsSheet" role="dialog" aria-modal="true" aria-label="Tổ Ấm"></section></div>'+guideHTML;
   ui.scene=nestScene(find('.nsView'),{onCamera(){app.follow();app.gazeTick()},onPlay:app.played,onSky:app.skied,behind:true});
-  ui.outing=outings({box,scene:ui.scene,home:()=>ui.home,free:()=>ui.mode==='walk'&&!ui.shooting&&!ui.sheetName&&!ui.recital,tone,toast,parked:app.parked,started(it){app.visitor();if(it)app.sitDown(it)},songs:app.songs,cross:app.crossTo,borrowed:app.borrowed,sight:app.walkView,act:app.useAt,locked:app.locked,motor:app.motor});
+  ui.outing=outings({box,scene:ui.scene,home:()=>ui.home,free:()=>ui.mode==='walk'&&!ui.shooting&&!ui.sheetName&&!ui.recital,tone,toast,parked:app.parked,started(it){app.visitor();if(it)app.sitDown(it)},songs:app.openSongs,cross:app.crossTo,borrowed:app.borrowed,sight:app.walkView,act:app.useAt,locked:app.locked,motor:app.motor});
   ui.scene.shines(id=>free()?0:ui.ctx.kind==='guest'?ui.ctx.shine?.[id]||0:ui.state.shine[id]||0);
   ui.guide=guideOf({box,face:view.petFace(1),icon,who:profile??name,look:app.doing,open:app.goTo,spot:app.pointAt,finish:app.taught,refit:layout,tone});
   app.hands(find('.nsView'));
