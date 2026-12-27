@@ -1,0 +1,69 @@
+// The grand homes on the page: the sheet that shows them, a walk around one on the
+// player's own land before paying, buying it and putting it up.
+import {manors,isManor} from './nest-manors.js';
+import {decode,encode,storePieces} from './nest-rules.js';
+import {openSky} from './nest-weather.js';
+import * as view from './nest-view.js';
+import {icon} from './nest-view.js';
+import {lacks,tag} from './nest-price.js';
+
+export function nestGrand(app){
+ const {ui,user,box,find,tone,toast,keep,done,adopt,count,pay,bar,drawer,drop,setMode,openSheet,shut,layout,mine}=app;
+ const owns=id=>ui.state.manors.includes(id);
+ const list=()=>{drop();openSheet('manors',view.manorList(ui.state,user));tone('homes')};
+ const showManor=id=>{if(isManor(id)){openSheet('manor',view.manorPage(ui.state,user,manors[id]));find('.nsSheet').dataset.manor=id}};
+ // One purchase brings the plan, every finish in it and every piece that stands there.
+ function buyManor(id,button){
+  const m=manors[id];if(!isManor(id)||owns(id)||m.level>ui.state.level)return;
+  if(!lacks(m,user)&&button?.dataset.sure!=='1'){if(button){button.dataset.sure='1';button.textContent='Chạm lần nữa để mua'}return}
+  if(!pay(m))return;
+  ui.state.manors.push(id);
+  for(const [k,n] of Object.entries(m.own))ui.state.own[k]=(ui.state.own[k]||0)+n;
+  for(const k of m.skins)if(!ui.state.skins.includes(k))ui.state.skins.push(k);
+  for(const [k,n] of Object.entries(m.counts))ui.state.counts[k]=(ui.state.counts[k]||0)+n;
+  keep(true);tone('upgrade');endTry();count();bar();drawer();showManor(id);toast(m.name+' đã là của bạn!')
+ }
+ // What stood here goes into the store, and the old plan into a free place for plans.
+ function raiseManor(id,button){
+  if(!owns(id)||!mine())return;
+  const m=manors[id],free=ui.state.saves.indexOf(null);
+  if(free<0&&button?.dataset.sure!=='1'){if(button){button.dataset.sure='1';button.textContent='Thay nhà đang ở?'}return}
+  endTry();drop();
+  if(free>=0)ui.state.saves[free]={name:'Nhà trước '+m.name.toLowerCase(),plan:JSON.parse(ui.last)};
+  const old=decode(JSON.parse(ui.last),{level:ui.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts}),next=decode(m.plan,{level:ui.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts});
+  storePieces(old,old.items);next.stored=old.stored;next.ground=old.ground;
+  shut();if(ui.mode!=='build')setMode('build');
+  adopt(encode(next));ui.tool='roof';ui.want='';done();keep(true);
+  ui.scene.set({f:0,out:true});ui.scene.grid(false);ui.scene.frameAll({yaw:.5,pitch:.36,k:1});app.side();app.dock();drawer();tone('unlock');
+  toast('Đã dựng '+m.name.toLowerCase()+'. Đồ cũ nằm trong Kho'+(free>=0?', nhà cũ ở Bản thiết kế '+(free+1):'')+'.')
+ }
+ // The camera walks around the house on the player's island. Nothing is saved.
+ let trying=null;
+ function tryManor(id){
+  const m=manors[id];if(!isManor(id)||trying)return;
+  shut();drop();ui.outing.cut();ui.scene.leave();ui.scene.live(false,false);trying={id,out:true,night:false};ui.shooting=true;box.classList.add('shooting');ui.scene.grid(false);
+  const level=Math.max(ui.level,m.level);ui.scene.load(decode({...m.plan,g:ui.home.ground},{level}),level);
+  ui.scene.set({f:0,out:true});light();find('.nsShoot').hidden=false;tryBar();layout();app.visitor();ui.scene.frameAll({yaw:.5,pitch:.36,k:1});tone('homes')
+ }
+ const light=()=>ui.scene.setAir({...openSky(),hour:trying.night?'toi':'sang',sky:'nang'},{now:true});
+ function tryBar(){
+  const m=manors[trying.id],more=trying.out?0:trying.f+1<m.floors?trying.f+1:-1;
+  find('.nsShoot').innerHTML='<button data-do="tryEnd" aria-label="Thôi xem thử">'+icon('back')+'<span>Thôi</span></button><button data-do="tryLight" aria-label="'+(trying.night?'Xem ban ngày':'Xem ban đêm')+'">'+icon(trying.night?'sun':'moon')+'</button><button data-do="tryIn">'+icon(more<0?'roof':'eye')+(more<0?'Xem mái':'Tầng '+(more+1))+'</button><button class="go" data-manor="'+m.id+'">'+(owns(m.id)?'Dựng':'Mua '+tag(m))+'</button>'
+ }
+ function tryIn(){
+  const m=manors[trying.id];if(trying.out){trying.out=false;trying.f=0}else if(trying.f+1<m.floors)trying.f++;else trying.out=true;
+  ui.scene.set({f:trying.out?0:trying.f,out:trying.out,walls:'cut'});ui.scene.frameAll(trying.out?{pitch:.36,k:1}:{pitch:.86,k:.8});tone('tab',2);tryBar()
+ }
+ function endTry(){
+  if(!trying)return false;
+  trying=null;ui.shooting=false;box.classList.remove('shooting');find('.nsShoot').hidden=true;
+  ui.scene.setAir(openSky(),{now:true});ui.scene.load(ui.home,ui.level);ui.scene.set({f:0,out:false,walls:['cut','full','low'].includes(ui.state.look.walls)?ui.state.look.walls:'cut'});ui.onFloor=0;
+  if(ui.mode!=='walk')ui.scene.frameAll({pitch:.86,k:.86});setMode(ui.mode,'same');app.side();layout();return true
+ }
+ const here=()=>find('.nsSheet').dataset.manor;
+ const manorTaps={
+  manors:list,tryManor:()=>tryManor(here()),buyManor:b=>buyManor(here(),b),raiseManor:b=>raiseManor(here(),b),tryIn,
+  tryEnd(){const id=trying?.id;endTry();tone('back');showManor(id)},tryLight(){trying.night=!trying.night;light();tone('tab',1);tryBar()}
+ };
+ return {endTry,showManor,manorTaps};
+}

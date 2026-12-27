@@ -23,8 +23,8 @@ export function nestDrawer(app){
   }else if(ui.mode==='build'){
    const tool=ui.tool,chosen=ui.want||{door:ui.skin.o,roof:'r'+ui.home.roof[0],ground:'g'+ui.home.ground}[tool];
    kind='build:'+tool;
-   html=view.toolGrid(kit(),tool);
    const missing=app.missing(),on=missing[ui.flaw],row=missing.length?view.flawRow(missing.length):'';
+   html=(mine()&&!ui.want&&!on&&['room','roof'].includes(tool)&&!ui.samples?view.manorDoor():'')+view.toolGrid(kit(),tool);
    if(on)html+=view.flawPanel(on,ui.flaw,missing);
    else if(tool==='erase')html+=view.eraser(view.hintOf(tool,ui.mouse),ui.past.length);
    else if(tool==='room'||tool==='tile'){
@@ -33,9 +33,9 @@ export function nestDrawer(app){
     if(ui.samples)html+=list(kind,view.followRow(ui.follow)+view.swatches('f',{...s,chosen:ui.follow?'':floor,owned:true}))
    }else if(tool==='wall'||tool==='join')html+='<p class="nsBuildTip">'+view.hintOf(tool,ui.mouse)+'</p>'+(row&&'<div class="nsMissing">'+row+'</div>');
    else{
-    const options={...s,chosen};
+    const options={...s,chosen,left:app.left};
     const choices=tool==='door'?view.parts('o',options):tool==='roof'?view.roofRow(ui.home.roof[1])+view.parts('r',options):view.swatches('g',options);
-    const buy=view.buyBar(ui.state,chosen,user,free(),ui.trial);
+    const buy=view.buyBar(ui.state,chosen,user,free(),ui.trial,app.left(chosen));
     html+=list(kind,(tool==='door'&&!buy?'<p class="nsNote">'+view.hintOf(tool,ui.mouse)+'</p>':'')+choices)+buy
    }
   }else if(ui.mode==='paint'){

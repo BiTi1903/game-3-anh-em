@@ -2,7 +2,8 @@
 // each shelf of the shop, one for doors and roofs, one for papers and floors,
 // the three starter homes and the house in the lobby. A collection of Kho báu also gets a banner. Run it
 // again after a model or a table row changes:
-//   node scripts/build-nest-art.mjs [shelf … | bridges | build | skins | set-<collection> …]
+// The grand homes are photographed by day and by night on their own island.
+//   node scripts/build-nest-art.mjs [shelf … | bridges | build | skins | set-<collection> | manor-<home> …]
 import {readFile} from 'node:fs/promises';
 import {atlasPage,savePicture} from './atlas-page.mjs';
 
@@ -125,6 +126,17 @@ await page.evaluate(async()=>{
   r.dispose();r.forceContextLoss();return out.toDataURL('image/webp',.84)
  };
  window.start=i=>whole(R.decode(R.packs[i].plan,{level:1}),840,600,{lawn:true,sky:true,reach:11,yaw:.62,pitch:.66,box:new T.Box3(new T.Vector3(-6.2,0,-4.6),new T.Vector3(6.2,1.6,5))});
+ // A grand home as a player sees it from the garden, with the real sky.
+ window.manor=async(id,hour)=>{
+  const {nestScene}=await import('/nest-scene.js'),{manors}=await import('/nest-manors.js'),m=manors[id],W=720,H=480,box=document.createElement('canvas');
+  box.style='position:fixed;left:0;top:0;width:1080px;height:720px';document.body.append(box);
+  const s=nestScene(box),look=manorLooks[id];s.load(R.decode(m.plan,{level:m.level}),m.level);s.setAir({hour,sky:'nang',season:'ha'},{now:true,calm:false});s.set({f:0,out:true});s.frameAll({yaw:.42,pitch:.2,dist:look[0],y:look[1],z:look[2],now:true});
+  await new Promise(done=>setTimeout(done,4500));
+  const shot=s.photo(1.4),out=document.createElement('canvas');out.width=W;out.height=H;const g=out.getContext('2d');g.imageSmoothingQuality='high';g.filter=hour==='toi'?'brightness(1.22) saturate(1.1)':'saturate(1.2) contrast(1.05)';g.drawImage(shot,0,0,W,H);
+  s.dispose?.();box.remove();return out.toDataURL('image/webp',.84)
+ };
+ // How far the camera stands, how high and how far in front it looks.
+ const manorLooks={kinh:[34,2.6,-.5],colau:[47,6,0],phale:[47,6,0],hoanggia:[56,6.4,0],nganha:[52,5.4,0]};
  // The home on the button of Tổ Ấm: the finest one a player can build, a palace
  // on the clouds with golden domes. Each wing is a room of its own, so that it
  // gets a dome of its own.
@@ -163,5 +175,6 @@ if(all||want.includes('skins'))await save('nest-skins',await page.evaluate(()=>w
 if(all||want.includes('bridges'))await save('nest-bridges',await page.evaluate(()=>window.bridges()));
 if(all||want.includes('build'))await save('nest-build',await page.evaluate(()=>window.build()));
 for(const i of [0,1,2])if(all||want.includes('start'))await save('nest-start'+i,await page.evaluate(n=>window.start(n),i));
+for(const id of ['kinh','colau','phale','hoanggia','nganha'])if(all||want.includes('manor-'+id))for(const [hour,end] of [['sang',''],['toi','-toi']])await save('nest-manor-'+id+end,await page.evaluate(([k,h])=>window.manor(k,h),[id,hour]));
 if(all||want.includes('house'))await save('nest-house',await page.evaluate(()=>window.house()))
 },{webgl:true});

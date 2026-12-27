@@ -1,7 +1,8 @@
 // Fingers, mouse and keys on the picture of the home, and what each of them starts.
 import {items} from './nest-data.js';
-import {lotOf} from './nest-rules.js';
-import {carry,hang,ridersOf,settle,spotOf,trouble} from './nest-hands.js';
+import {groundAt,kindAt,lotOf,thick} from './nest-rules.js';
+import {keepOn} from './nest-tops.js';
+import {carry,hang,ridersOf,settle,spotOf,topOver,trouble} from './nest-hands.js';
 import {gleams} from './nest-spells.js';
 import {canAct,canRide} from './nest-play.js';
 
@@ -10,17 +11,36 @@ export function nestTouch(app){
   ui,tone,toast,find,scope,paints,free,done,jump,drawer,useAt,locked,refuse,hold,drop,glow,after,buyHeld,stow,change,handTool,draft,pull,surface,
   paintAt,hangDoor
  }=app;
- function dragHeld(e){
-  const it=ui.held,q=items[it.id],riders=ridersOf(ui.home,it),was=spotOf(it),grab={dx:0,dz:0},p=ui.scene.onFloor(e.x,e.y,it.f,it.y);
-  if(p&&['f','r','c'].includes(q.kind)&&Math.hypot(p.x-it.x,p.z-it.z)<3)Object.assign(grab,{dx:it.x-p.x,dz:it.z-p.z});
+ // Where the pointer of a drag points for a piece that a table, a floor or a wall may
+ // hold. A television leaves its stand once its foot is well up the wall, and
+ // comes down again when it is pulled low. `foot` is the pointer moved to where
+ // the piece stands, `e` the pointer itself.
+ function aimAt(it,q,e,foot,skip){
+  const hit=q.hang&&ui.scene.wallAt(foot.x,foot.y),wall=hit&&ui.scene.tall(hit.w)?hit:null;let top=q.kind==='t'?ui.scene.topAt(foot.x,foot.y,skip,it):null,floor=null;
+  if(wall&&(!top||wall.far<top.far)){
+   const on=ui.scene.wallAt(e.x,e.y);
+   if(wall.y>.35&&(q.kind==='t'||on&&on.y>(it.hung?.7:1.1)))return {wall:on&&ui.scene.tall(on.w)?on:wall};
+   // Low on the wall is the floor in front of it, never the room behind.
+   const out=(wall.side==='b'?1:-1)*(thick/2+q.d*it.s/200);floor=wall.w.d?{x:wall.w.x+out,z:wall.at}:{x:wall.at,z:wall.w.z+out};top=null
+  }
+  // A television that comes down over its stand does not end up inside it.
+  floor??=ui.scene.onFloor(foot.x,foot.y,it.f);
+  return {floor,top:top||(q.hang&&q.kind==='t'&&floor?topOver(ui.home,it,floor.x,floor.z,skip):null)}
+ }
+ function dragHeld(e,grasped=false){
+  const it=ui.held,q=items[it.id],riders=ridersOf(ui.home,it),was=spotOf(it),grab={dx:0,dz:0},p=ui.scene.onFloor(e.x,e.y,it.f,it.y),loose=q.kind==='t'||!!q.hang;
+  if(p&&!loose&&['f','r','c'].includes(q.kind)&&Math.hypot(p.x-it.x,p.z-it.z)<3)Object.assign(grab,{dx:it.x-p.x,dz:it.z-p.z});
+  // A tall thing is held by its body, and what counts is where its foot goes.
+  const stand=loose&&grasped&&ui.scene.screen(it.x,groundAt(ui.home,it.f,it.x,it.z)+it.y,it.z),lift=stand&&Math.hypot(stand.x-e.x,stand.y-e.y)<240?{x:stand.x-e.x,y:stand.y-e.y}:{x:0,y:0};
   const skip=new Set([it.n,...riders.map(r=>r.n)]);let moved=false;
   return {
    move(e){
     const old=spotOf(it),lot=lotOf(ui.level),marks=[];
     if(q.kind==='w'){const hit=ui.scene.wallAt(e.x,e.y);if(!hit)return;hang(it,hit,false,ui.home.items)}
-    else if(q.kind==='t'){
-     const top=ui.scene.topAt(e.x,e.y,skip);
-     const g=top||ui.scene.onFloor(e.x,e.y,it.f);if(!g)return;it.y=top?top.y:0;settle(ui.home,it,g.x,g.z,{lot,skip,marks})
+    else if(loose){
+     const {wall,top,floor}=aimAt(it,q,e,{x:e.x+lift.x,y:e.y+lift.y},skip),g=top||floor;
+     if(wall){it.hung=1;hang(it,wall,false,ui.home.items)}
+     else{if(!g)return;if(it.hung)delete it.hung;it.y=top?top.y:0;settle(ui.home,it,g.x,g.z,{lot,skip,marks});if(top)keepOn(top.it,top.p,it,q)}
     }else{const g=ui.scene.onFloor(e.x,e.y,it.f,q.kind==='c'?it.y:was.y);if(!g)return;settle(ui.home,it,g.x+grab.dx,g.z+grab.dz,{lot,skip,marks})}
     if(old.x!==it.x||old.z!==it.z||old.y!==it.y||old.r!==it.r){moved=true;carry(riders,old,it);for(const o of riders)ui.scene.touch(o);ui.scene.hold(it,!!trouble(ui.home,it,ui.level),riders);ui.scene.touch(it);ui.scene.lines(marks,it);if(free())glow()}
    },
@@ -78,11 +98,11 @@ export function nestTouch(app){
    if(ui.mode==='deco'){
     if(ui.held){
      const over=ui.scene.itemsAt(e.x,e.y),mineHit=over.find(q=>q.it===ui.held);
-     if(mineHit&&(mineHit.exact||over[0].it===ui.held))return dragHeld(e);
+     if(mineHit&&(mineHit.exact||over[0].it===ui.held))return dragHeld(e,true);
      return {...turn,tap(){const other=over.length&&ui.scene.itemAt(e.x,e.y);if(ui.ghost){const drag=dragHeld(e);drag.move(e);drag.end();return}if(other&&other!==ui.held){drop();hold(other);tone('pan:take')}else{drop();tone('pan:place')}}}
     }
     const it=ui.scene.itemAt(e.x,e.y);
-    if(it)long=setTimeout(()=>{if(act?.wait===it){hold(it,false,false);tone('pan:take');act=dragHeld(e);navigator.vibrate?.(12)}},330);
+    if(it)long=setTimeout(()=>{if(act?.wait===it){hold(it,false,false);tone('pan:take');act=dragHeld(e,true);navigator.vibrate?.(12)}},330);
     return {...turn,wait:it,tap(){if(it){hold(it);tone('pan:take')}}}
    }
    if(ui.mode==='paint'){
@@ -138,7 +158,7 @@ export function nestTouch(app){
   e.preventDefault();
   // Arrows follow the screen, whichever way the camera looks. On a walk nest-outing.js has them.
   const c=Math.cos(ui.scene.goal.yaw),s=Math.sin(ui.scene.goal.yaw),dx=move[0]*c+move[1]*s,dz=-move[0]*s+move[1]*c;
-  if(ui.held&&items[ui.held.id].kind!=='w'){const X=Math.abs(dx)>Math.abs(dz)?Math.sign(dx):0,Z=X?0:Math.sign(dz);change(o=>{settle(ui.home,o,o.x+X*.25,o.z+Z*.25,{exact:true,lot:lotOf(ui.level)})});return}
+  if(ui.held&&kindAt(ui.held)!=='w'){const X=Math.abs(dx)>Math.abs(dz)?Math.sign(dx):0,Z=X?0:Math.sign(dz);change(o=>{settle(ui.home,o,o.x+X*.25,o.z+Z*.25,{exact:true,lot:lotOf(ui.level)})});return}
   ui.scene.pan(-move[0]*40,-move[1]*40)
  }
  return {hands};

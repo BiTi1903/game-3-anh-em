@@ -119,7 +119,7 @@ export function nestModes(app){
   ui.past.push(ui.last);ui.last=picture();app.keep();setTimeout(()=>{if(ui.alive)toast('Hàng rào trong sân đã được nối thẳng lại.')},2600)
  }
  function enterMine(){
-  app.closeReview();ui.built=false;ui.outing.cut();ui.trial=null;ui.ctx={kind:'mine'};ui.level=ui.state.level;ui.past=[];ui.ahead=[];ui.home=decode(ui.state.plan,{level:ui.level,own:ui.state.own,paid:ui.state.skins});ui.last=picture();ui.unsaved=false;straight();
+  app.closeReview();ui.built=false;ui.outing.cut();ui.trial=null;ui.ctx={kind:'mine'};ui.level=ui.state.level;ui.past=[];ui.ahead=[];ui.home=decode(ui.state.plan,{level:ui.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts});ui.last=picture();ui.unsaved=false;straight();
   ui.scene.view.f=0;ui.onFloor=0;ui.scene.set({walls:['cut','full','low'].includes(ui.state.look.walls)?ui.state.look.walls:'cut'});ui.scene.load(ui.home,ui.level);ui.scene.setAir(openSky(),{now:true,calm:false});
   ui.scene.leave();count();ui.scene.frameAll({yaw:.62,now:true});setMode('walk')
  }
@@ -134,7 +134,7 @@ export function nestModes(app){
   try{
    way.step(.34,'Đang dọn sân vườn…');await rest(true);if(!ui.alive)return;
    frame();await rest(true);
-   if(!ui.alive||!await furnish(way,rest,decode(ui.state.plan,{level:ui.state.level,own:ui.state.own,paid:ui.state.skins}).items))return;
+   if(!ui.alive||!await furnish(way,rest,decode(ui.state.plan,{level:ui.state.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts}).items))return;
    way.step(.8,'Đang gọi mọi người về…');await rest(true);if(!ui.alive)return;
    enterMine();then?.();
    way.step(.9,'Đang bật đèn…');await rest(true);if(!ui.alive)return;

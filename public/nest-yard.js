@@ -16,6 +16,7 @@ export function nestYard(app){
  const played=(what,it=ui.scene.playing?.it)=>{if(what==='landed'){ui.outing.off();toast('Bạn đã xuống xe.');return}
   if(what==='gone'){toast('Xe đã đi xa. Hãy đến gần xe nhé!');return}
   if(what==='ground'){toast('Cất xe vào kho rồi đặt lại ở tầng trệt để lái.');return}
+  if(what==='laden'){toast('Chỗ này đang để đồ. Dời món đó để ngồi nhé.');return}
   if(what==='taken'){toast('Đã có bạn chơi. Chờ một lượt nhé!');return}const sound=what==='cast'?(spells[it.id].sound==='nest:box'?'nest:tune':spells[it.id].sound):what==='bump'?sounds.bump:acts[it?.id]?.sound??plays[it?.id]?.sound??(sounds[it?.id]||sounds[what]);if(sound&&!ui.sheetName)tone(sound)};
  // One touch of a special piece: the player goes there, reaches out, and it answers.
  const castOn=it=>{ui.outing.cut();ui.scene.cast(it,open=>tone(open===false?'pan:lid':spells[it.id].sound))};

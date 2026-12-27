@@ -2,7 +2,7 @@
 // a small picture. The plan, the score and the save never learn of it.
 import {openings} from './nest-data.js';
 import {edge,sidesOf,storey,tally} from './nest-rules.js';
-import {reach} from './nest-hands.js';
+import {inWay,reach} from './nest-hands.js';
 
 export function nestTrial(app){
  const {ui,tone,toast,find,scope,touched,paints,usable,done,side,hint,drawer}=app;
@@ -50,21 +50,23 @@ export function nestTrial(app){
   tone('tab',1);drawer()
  }
  const tilesOf=(f,room)=>[...ui.home.floors[f].tiles.values()].filter(t=>ui.scene.rooms(f).at(t.x+.5,t.z+.5)===room);
- // A door or a window to change: the closest one that stands at full height.
+ // A door or a window to change: the closest one of its kind that stands at full
+ // height, or a bare wall with nothing on it.
  function openingInView(f,id){
   const door=!!openings[id].door,{x,z}=ui.scene.goal,far=w=>Math.hypot((w.d?w.x:w.x+.5)-x,(w.d?w.z+.5:w.z)-z);
-  const walls=[...ui.home.floors[f].walls.values()].sort((a,b)=>far(a)-far(b)),same=walls.filter(w=>w.o&&!!openings[w.o].door===door);
-  return same.find(ui.scene.tall)||walls.find(w=>ui.scene.tall(w)&&!w.o)||same[0]||walls[0]
+  const walls=[...ui.home.floors[f].walls.values()].filter(w=>w.o!==id&&!inWay(ui.home,f,w,id)).sort((a,b)=>far(a)-far(b)),same=walls.filter(w=>w.o&&!!openings[w.o].door===door),bare=walls.filter(w=>!w.o);
+  return same.find(ui.scene.tall)||bare.find(ui.scene.tall)||same[0]||bare[0]
  }
  // `at` is what the finger chose: places for papers and floors, a wall for doors.
  function tryOn(key,at){
   untry();
-  const k=key[0],id=Number(key.slice(1)),f=ui.scene.view.f,undo=[],set=(o,name,v)=>{if(o[name]===v)return;const was=o[name];undo.push(()=>{o[name]=was});o[name]=v};
+  const k=key[0],id=Number(key.slice(1)),f=ui.scene.view.f,undo=[];let wall=null;const set=(o,name,v)=>{if(o[name]===v)return;const was=o[name];undo.push(()=>{o[name]=was});o[name]=v};
   let shows,look=null,how='',spots=[];
   if(k==='r'){set(ui.home.roof,0,id);shows=['roof']}
   else if(k==='g'){set(ui.home,'ground',id);shows=['ground']}
   else if(k==='o'){
-   const w=at||openingInView(f,id);if(!w){toast('Dựng tường trước rồi gắn cửa nhé.');return}
+   const w=at||openingInView(f,id);if(!w){toast(ui.home.floors[f].walls.size?'Tầng này chưa có mảng tường trống để gắn.':'Dựng tường trước rồi gắn cửa nhé.');return}
+   wall=w;
    // A near wall is cut away: walk around the home to see it.
    if(!ui.scene.tall(w))ui.scene.goal.yaw+=Math.PI;
    set(w,'o',id);shows=['walls','items'];look={x:w.d?w.x:w.x+.5,z:w.d?w.z+.5:w.z,dist:11}
@@ -78,7 +80,7 @@ export function nestTrial(app){
   const {x,z,dist}=ui.scene.goal,from={x,z,dist};if(look){look.dist=Math.min(dist,look.dist);Object.assign(ui.scene.goal,look)}
   // Shown without a finger: it counts as touched until the camera goes elsewhere.
   if(how&&!at&&spots[0])touched[k]={...spots[0],from:{x:ui.scene.goal.x,z:ui.scene.goal.z}};
-  ui.trial={key,undo,shows,look,from,scope:how,spots,gain:ui.score?tally(ui.home,ui.level,ui.state).total-ui.score.total:0};ui.scene.refresh(...shows)
+  ui.trial={key,wall,undo,shows,look,from,scope:how,spots,gain:ui.score?tally(ui.home,ui.level,ui.state).total-ui.score.total:0};ui.scene.refresh(...shows)
  }
  // What is on show stays: it was just bought, or it already belongs to the home.
  function wearTrial(){ui.trial=null;done()}

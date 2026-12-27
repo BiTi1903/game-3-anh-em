@@ -59,7 +59,7 @@ export function nestRise(app){
  }
  // The finishes and pieces this level has opened wear a word in the open list, and
  // the first of them is brought into view.
- const opened=(k,list)=>list.flatMap((q,i)=>q?.level===ui.state.level&&!q.only?[k+i]:[]);
+ const opened=(k,list)=>list.flatMap((q,i)=>q?.level===ui.state.level&&!q.only&&!q.manor?[k+i]:[]);
  function mark(name,ids){
   const cards=ids.map(id=>find('.nsDrawer [data-'+name+'="'+id+'"]')).filter(Boolean);
   for(const el of cards)el.classList.add('nsNew');

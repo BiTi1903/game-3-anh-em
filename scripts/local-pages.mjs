@@ -37,8 +37,12 @@ export async function signIn(page,server){
   return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{now:Date.now(),session,rev:server.rev,...op==='save'?{}:{data:server.data}}})
  });
  await page.goto(home);
- await page.fill('#accountName','be-may');await page.fill('#gamePass','246813');
- await page.locator('#gate form .sun').click();
+ // A player who comes back is still signed in.
+ await page.waitForSelector('#accountName,#map');
+ if(await page.locator('#accountName').isVisible()){
+  await page.fill('#accountName','be-may');await page.fill('#gamePass','246813');
+  await page.locator('#gate form .sun').click()
+ }
  await page.waitForSelector('#map');
  await page.waitForSelector('#islandLoad',{state:'detached'})
 }

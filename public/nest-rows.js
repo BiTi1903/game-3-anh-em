@@ -1,5 +1,5 @@
 import {items} from './nest-data.js';
-import {footprint,inLot,lotOf,roomsOf} from './nest-rules.js';
+import {footprint,inLot,kindAt,lotOf,roomsOf} from './nest-rules.js';
 // Fences and hedges stand in rows. Each piece ends in a post, and two pieces meet
 // where a post of one stands on a post of the other: in line, at a corner or at
 // any other angle. No drawing here.
@@ -64,7 +64,7 @@ export function swing(home,it,step,lot){
 // Go on with the row that `from` belongs to: straight ahead when there is room,
 // else around the corner. False when every end of the row is taken.
 export function extend(home,it,from,level){
- const lot=lotOf(level),area=roomsOf(home,from.f,lot),list=others(home,it),seen=new Set([from]),queue=[from],solid=home.items.filter(o=>o!==it&&o.f===from.f&&items[o.id].kind==='f'&&!isRow(o));
+ const lot=lotOf(level),area=roomsOf(home,from.f,lot),list=others(home,it),seen=new Set([from]),queue=[from],solid=home.items.filter(o=>o!==it&&o.f===from.f&&kindAt(o)==='f'&&!isRow(o));
  const inside=(x,z)=>!!area.at(x,z)?.inside,free=at=>{
   const [a,b]=postsOf(at),side=inside(from.x,from.z);if(!within(at,lot)||list.some(o=>doubled(at,o)))return false;
   for(let i=1;i<10;i++){
