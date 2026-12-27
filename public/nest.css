@@ -297,6 +297,16 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsPlans button>span{display:grid;justify-items:center;gap:2px}.nsPlans small{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:750;color:var(--text);font-variant-numeric:tabular-nums}.nsPlans small .nsIcon{width:15px;height:15px;color:var(--ui-text-soft)}.nsPlans small:nth-of-type(1) .nsIcon{color:#d2556a;fill:#f2909f}
 .nsPlans img{display:block;width:100%;height:auto;aspect-ratio:7/5;object-fit:cover;border-radius:12px;background:var(--ui-chosen)}.nsPlans b{margin-top:4px;font-size:17px;font-weight:850}.nsPlans span{font-size:14px;font-weight:700;color:var(--ink-soft);text-wrap:balance}
 
+/* The grand homes: the way in, the shelf and the page of one home */
+#tableGames .nest .nsManorDoor{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:10px;flex:none;min-height:48px;margin:6px 8px 0;padding:4px 10px 4px 4px;border-radius:14px;background:linear-gradient(100deg,#fff1cf,#ffdce9 60%,#dfe6ff);text-align:left}
+.nsManorDoor i{height:40px;border-radius:11px;background:center/cover}.nsManorDoor span{display:grid;min-width:0}.nsManorDoor b{font-size:15px;font-weight:850;line-height:1.2}.nsManorDoor small{font-size:13px;line-height:1.25;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nsManorDoor .nsIcon{width:16px;transform:rotate(180deg)}
+.nsManors{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+#tableGames .nest .nsManors button{display:grid;justify-items:start;gap:4px;padding:6px 6px 10px;border-radius:16px;text-align:left}
+.nsManors img,.nsManorArt img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;background:var(--ui-chosen)}
+.nsManors b{padding-inline:6px;font-size:16px;font-weight:850}.nsManors small{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding-inline:6px;font-size:14px;font-weight:750}.nsManors small .nsIcon{width:15px;height:15px}
+.nsManorArt{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:10px}
+.nsManorFacts li{grid-template-columns:96px minmax(0,1fr)}.nsManorFacts b{text-align:left}
+
 /* Taking a photo hides every panel */
 .nest.shooting :is(.nsHead,.nsSide,.nsBack,.nsTalk,.nsSaved,.nsHint,.nsDrawer,.nsDock,.nsVisitor,.nsOffer,.nsRide){display:none!important}
 .nsShoot{position:absolute;z-index:6;left:50%;bottom:max(14px,var(--home));translate:-50% 0;display:flex;gap:7px;padding:7px;border-radius:20px;background:#fffcf3ee;white-space:nowrap}

@@ -77,7 +77,7 @@ export function nestTaps(app){
    openSheet('purse',view.purseSheet({coins:user.coins,gems:user.gems||0,want:n?{n,kind:kindOf(q),name:q.name.toLowerCase()}:null,topup:site.topup&&!offline,away:!mine()}))
   },
   buy:buyHeld,buySkin(){
-   const key=ui.want||ui.skin[ui.mode==='paint'?ui.tab==='f'?'f':'w':'o'],q=view.skinOf(key);if(hasSkin(ui.state,key)||q.only||q.level>ui.state.level||!pay(q))return;
+   const key=ui.want||ui.skin[ui.mode==='paint'?ui.tab==='f'?'f':'w':'o'],q=view.skinOf(key);if(hasSkin(ui.state,key)||q.only||q.manor||q.level>ui.state.level||!pay(q))return;
    ui.state.skins.push(key);if(key[0]==='f')ui.laid=key;tone('buy');const worn=ui.trial?.key===key;if(worn)wearTrial();else if(ui.want)wear(key);ui.want='';keep(true);count();bar();drawer();
    if(key[0]==='o'&&worn)toast('Đã gắn '+q.name.toLowerCase()+'. Chạm bức tường khác để gắn thêm.')
   },
@@ -86,7 +86,7 @@ export function nestTaps(app){
    const id=ui.held.id,to=(ui.state.shine[id]||0)+1;if(to>2||!spend(shineCost(id,to)))return;
    ui.state.shine[id]=to;ui.told=0;tone('improve');ui.scene.cheer(ui.held,'star');ui.scene.refresh('items');keep(true);count();bar();drawer();toast(items[id].name+' đã lên '+(to+1)+' sao!')
   },
-  levelUp,deliver,lights:app.lights,leaveJob:goHome,gift:takeGift,seek,visit:findFriends,snap:()=>shoot(true),unshoot:()=>shoot(false),snapNow
+  levelUp,deliver,lights:app.lights,...app.manorTaps,leaveJob:goHome,gift:takeGift,seek,visit:findFriends,snap:()=>shoot(true),unshoot:()=>shoot(false),snapNow
  };
  box.addEventListener('click',e=>{
   const b=e.target.closest('button');
@@ -115,6 +115,7 @@ export function nestTaps(app){
   if(d.coin){ui.coin=d.coin;spots.delete('deco:'+ui.tab);tone('tab',ui.coin==='gem'?2:1);drawer();return}
   if(d.away){shut();onBack({door:d.away});return}
   if(d.item){if(ui.sheetName){shut();if(ui.mode!=='deco')setMode('deco')}pick(d.item);return}
+  if(d.manor){app.endTry();app.showManor(d.manor);tone('tab',2);return}
   if(d.set){drop();tone('tab',2);showSet(d.set);return}
   if(d.try){placeRare(d.try);return}
   if(d.take){takeRare(d.take);return}

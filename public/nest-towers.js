@@ -4,7 +4,7 @@ import {storey,wallHigh,cell} from './nest-rules.js';
 // at their corners. A tower runs down to the ground, or to the first floor that
 // is in its way, so it never comes through a room. Heights count from the top of
 // the walls that carry the roof.
-const tau=Math.PI*2,gold=[0xf2bd48,'metal'],pale=[0xfff3d2,'satin'];
+const tau=Math.PI*2,gold=[0xf2bd48,'metal'];
 // The outer corners of a roof, the longest sides first, and none too close to another.
 export function cornersOf(cells,most=8){
  const has=new Set(cells.map(([x,z])=>cell(x,z))),run=(x,z,dx,dz,ox,oz)=>{let n=0;while(has.has(cell(x+dx*n,z+dz*n))&&!has.has(cell(x+dx*n+ox,z+dz*n+oz)))n++;return n},out=[];

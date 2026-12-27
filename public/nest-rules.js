@@ -4,6 +4,7 @@ import {bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,ski
 import {vipAllowed} from './nest-vip.js';
 import {fairLadder,isPrize} from './nest-ladder.js';
 import {findsOf,validFinds} from './nest-finds.js';
+import {manors,isManor} from './nest-manors.js';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
 // owns and how cosy a home is. The server uses validNest, so nothing here may
 // touch the page. How a guest judges a room is in nest-orders.js.
@@ -190,12 +191,14 @@ export function nestState(raw){
  for(const id in items){const n=Math.max(count(raw.own?.[id]),pack.own[id]||0);if(n)own[id]=n}
  const table=(from,test,top)=>Object.fromEntries(Object.entries(from&&typeof from==='object'?from:{}).filter(([k,v])=>test(k)&&int(v,1,top,0)));
  const level=int(raw.level,1,levels.length,1);
- const collection=pick(raw.portals,paidPortal);
+ const collection=pick(raw.portals,paidPortal),grand=pick(raw.manors,isManor);
  return {
   bridge:typeof raw.bridge==='string'&&Object.hasOwn(bridges,raw.bridge)?raw.bridge:'wood',
   share:shareOf(raw.share),
   portals:collection,portal:collection.includes(raw.portal)?raw.portal:'mist',
-  v:1,start:raw.start,level,own,skins:pick([...pack.skins,...Object.keys(raw.jobs||{}).map(k=>jobs[k-1]?.skin),...(Array.isArray(raw.skins)?raw.skins:[])],k=>typeof k==='string'&&/^[a-z]\d+$/.test(k)&&!!skins[k[0]]?.[k.slice(1)]),
+  // The grand homes that were bought. Their finishes always come with them.
+  manors:grand,
+  v:1,start:raw.start,level,own,skins:pick([...pack.skins,...grand.flatMap(id=>manors[id].skins),...Object.keys(raw.jobs||{}).map(k=>jobs[k-1]?.skin),...(Array.isArray(raw.skins)?raw.skins:[])],k=>typeof k==='string'&&/^[a-z]\d+$/.test(k)&&!!skins[k[0]]?.[k.slice(1)]),
   shine:table(raw.shine,k=>Object.hasOwn(items,k),2),jobs:table(raw.jobs,k=>Number(k)>0&&!!jobs[k-1],3),
   plan:raw.plan??pack.plan,saves:[0,1,2].map(i=>raw.saves?.[i]?.plan?{name:String(raw.saves[i].name||'').slice(0,24),plan:raw.saves[i].plan}:null),
   day:typeof raw.day==='string'?raw.day.slice(0,10):'',order:typeof raw.order==='string'?raw.order.slice(0,10):'',
@@ -269,7 +272,7 @@ export const packs=plans.map(({name,say,look,extra,skins:paid})=>{
 });
 
 // ---- The server's check ----------------------------------------------------
-const keys=['bridge','share','portals','portal','v','start','level','own','skins','shine','jobs','plan','saves','day','order','look','guide','finds'];
+const keys=['manors','bridge','share','portals','portal','v','start','level','own','skins','shine','jobs','plan','saves','day','order','look','guide','finds'];
 // The gold a save spent on the home, or false when something was not paid for.
 // The layout itself earns nothing on the server, so it is only kept small.
 export function validNest(next,prev){
@@ -298,6 +301,15 @@ export function validNest(next,prev){
   if(skin)given.add(skin)
  }
  for(const k in was.jobs)if(!now.jobs[k])return false;
+ // A grand home is paid for once and brings its furniture and finishes.
+ const grand=now.manors===undefined?[]:now.manors,held=was.manors||[];
+ if(!Array.isArray(grand)||!grand.every(isManor)||new Set(grand).size!==grand.length||held.some(k=>!grand.includes(k)))return false;
+ for(const k of grand){
+  const m=manors[k];for(const key of m.skins)given.add(key);
+  if(held.includes(k))continue;
+  if(!(now.level>=m.level))return false;
+  debit+=m.price||0;for(const id in m.own)gifts[id]=(gifts[id]||0)+m.own[id]
+ }
  if(!Number.isInteger(now.level)||!vipAllowed(now,was))return false;
  for(const [id,n] of Object.entries(now.own)){
   if(!Object.hasOwn(items,id)||!Number.isInteger(n)||n<0||n>999||n<(was.own?.[id]||0))return false;
@@ -311,7 +323,7 @@ export function validNest(next,prev){
   const q=typeof k==='string'&&skins[k[0]]?.[k.slice(1)];
   if(!q||k!==k[0]+Number(k.slice(1)))return false;
   if(had.has(k)||given.has(k))continue;
-  if(q.only)return false;
+  if(q.only||q.manor)return false;
   if(!q.gems)debit+=q.price
  }
  for(const k of had)if(!now.skins.includes(k))return false;
@@ -331,6 +343,7 @@ export function nestGems(next,prev){
  const now=next.nest,was=prev?.nest||{own:packs[now?.start]?.own,skins:[]};let gems=0;
  if(!now)return 0;
  for(const k of now.portals||[])if(!was.portals?.includes(k))gems+=portals[k].gems||0;
+ for(const k of now.manors||[])if(!was.manors?.includes(k))gems+=manors[k].gems||0;
  for(const [id,n] of Object.entries(now.own))gems+=Math.max(0,n-(was.own?.[id]||0))*items[id].gems;
  for(const k of now.skins)if(!was.skins?.includes(k))gems+=skins[k[0]][k.slice(1)].gems||0;
  return gems

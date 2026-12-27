@@ -49,7 +49,7 @@ const plans={
   put('stovewood',-7.47,-4.6);put('counter',-6.45,-4.64);put('countersink',-5.5,-4.64);put('counter',-4.5,-4.64);put('fridgeretro',-3.5,-4.6);put('bread',-4.5,-4.66,0,{y:.88});put('tableround',-5.6,-1.4);around(put,'chairpad',[[-6.5,-1.4,90],[-4.7,-1.4,270],[-5.6,-2.3,0],[-5.6,-.5,180]]);put('cake',-5.6,-1.4,0,{y:.75});put('pendant',-5.6,-1.4,0,{y:1.9});put('cabinet',-7.75,-1.2,90);
   put('piano',5.5,-4.6);put('stool',5.5,-3.85);put('bookcase',3.9,-4.75);put('bookcase',7.2,-4.75);put('tent',7,-.1,220);put('rugheart',5.6,-1.6,0,{s:120});put('bear',6.2,-2.2,330);put('bunny',5,-1.2,40);put('toybox',7.7,-2.3,270);put('beanbag',4.3,0,140);put('paperlamp',5.6,-1.8,0,{y:1.95});
   put('bedroyal',1.1,-4.8,0,up());put('night',-.2,-5.7,0,up());put('night',2.4,-5.7,0,up());put('lampmush',2.4,-5.7,0,up({y:.52}));put('vanityroyal',2.7,-1.4,270,up());put('stool',2,-1.4,0,up());put('wardrobe',2.65,1.5,270,up());put('rugcloud',.6,-1.2,0,up());put('chandelier',.3,.4,0,up({y:1.7}));put('cattree',-2.5,2.4,0,up());put('petbed',-1.4,2.4,0,up());put('beanbag',-2.4,.4,90,up());put('mirrorfloor',-2.6,-.7,90,up());
-  put('fountain',0,6.2);pair(put,'topiary',1.9,4.1);pair(put,'flowerround',4.6,3.6);pair(put,'sakura',9.6,4.6);pair(put,'postlamp',2.4,7.6);put('gate',0,8.7);put('swing',7.4,5.6,340);pair(put,'flowerbed',6.5,2);put('mailbox',1.3,8.6);put('benchout',-6.4,6,20);
+  put('fountain',0,6.2);pair(put,'topiary',1.9,4.1);pair(put,'flowerround',4.6,3.6);pair(put,'sakura',9.6,4.6);pair(put,'postlamp',2.4,7.6);pair(put,'postlamp',6,3.3);put('gate',0,8.7);put('swing',7.4,5.6,340);pair(put,'flowerbed',6.5,2);put('mailbox',1.3,8.6);put('benchout',-6.4,6,20);
   home.roof=[r('Mái tháp cổ tích'),3]
  },
  phale:({home,room,open,put})=>{
@@ -73,7 +73,7 @@ const plans={
   put('grand',8.6,-3.6,300);put('stool',7.35,-2.9);put('recorder',9.6,-1,270);put('bookcase',5,-4.75);put('bookcase',6.2,-4.75);put('globe',5.6,-2.2,0,{y:.76});put('desk',5.6,-2.2,180);put('chairroyal',5.6,-3,0);put('pooltable',7.2,.4);put('chandelier',7.2,-1.4,0,{y:1.7});put('portrait',7.6,-4.93,0,{y:1.2});put('rugroyal',7.4,-1.6,90,{s:80});
   put('bedroyal',0,-4.7,0,up());pair(put,'night',1.35,-5.65,0,up());pair(put,'lamptable',1.35,-5.65,0,up({y:.52}));put('bench',0,-3.2,180,up());put('rugroyal',0,-2.9,0,up());put('chandelier',0,-2.6,0,up({y:1.7}));pair(put,'sconce',1.9,-5.94,0,up({y:1.55}));pair(put,'mirrorsun',2.6,-.06,180,up({y:1.2}));
   put('clawtub',3.3,2.2,90,up());put('vanityroyal',3.72,.75,270,up());put('basin',2.5,3.7,180,up());put('wardrobe3',-3.65,1.4,90,up());put('royalsofa',-2.6,3.5,180,up());put('rugr',-1.8,1.9,0,up());put('toilet',1.5,3.6,180,up());put('fireplace',2,.35,0,up());put('chandelier',0,2,0,up({y:1.7}));
-  put('fountain',0,7.6,0,{s:120});pair(put,'topiary',2.2,5.2);pair(put,'topiary',2.2,9.6);pair(put,'flowerround',4.8,5.4);pair(put,'flowerround',4.8,8.6);pair(put,'postlamp',3.2,7);pair(put,'benchout',7.4,7.4,20);for(let i=0;i<5;i++)pair(put,'hedge',6.2+i,10.2);for(let i=0;i<4;i++)pair(put,'flowerbed',5+i*1.6,3);pair(put,'sakura',11.6,6.2);
+  put('fountain',0,7.6,0,{s:120});pair(put,'topiary',2.2,5.2);pair(put,'topiary',2.2,9.6);pair(put,'flowerround',4.8,5.4);pair(put,'flowerround',4.8,8.6);pair(put,'postlamp',3.2,7);pair(put,'postlamp',7,4.3);pair(put,'benchout',7.4,7.4,20);for(let i=0;i<5;i++)pair(put,'hedge',6.2+i,10.2);for(let i=0;i<4;i++)pair(put,'flowerbed',5+i*1.6,3);pair(put,'sakura',11.6,6.2);
   home.roof=[r('Mái vòm hoàng cung'),3]
  },
  nganha:({home,room,open,put,line})=>{

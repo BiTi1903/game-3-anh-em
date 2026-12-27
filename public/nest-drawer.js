@@ -23,7 +23,7 @@ export function nestDrawer(app){
   }else if(ui.mode==='build'){
    const tool=ui.tool,chosen=ui.want||{door:ui.skin.o,roof:'r'+ui.home.roof[0],ground:'g'+ui.home.ground}[tool];
    kind='build:'+tool;
-   html=view.toolGrid(kit(),tool);
+   html=(mine()&&!ui.want&&['room','roof'].includes(tool)&&!ui.samples?view.manorDoor():'')+view.toolGrid(kit(),tool);
    if(tool==='erase')html+=view.eraser(view.hintOf(tool,ui.mouse),ui.past.length);
    else if(tool==='room'||tool==='tile'){
     const floor=floorKey();
