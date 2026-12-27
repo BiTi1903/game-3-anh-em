@@ -505,6 +505,13 @@ export function buildIsland(home,level,{low,paint}){
    }
   }
  }
+ // Crystals grow out of the rock below and glow, so the island is never a black shape at
+ // night: a ring of clusters where it narrows, and one long drop at the tip.
+ const gems=[0x5fe3ff,0xa987ff,0xff8fd2,0x7dffd6],cluster=(x,y,z,size,i)=>k.at(x,y,z,{rx:Math.PI},()=>{
+  for(const [dx,dz,h,r] of [[0,0,1.5,.24],[.3,.12,.95,.17],[-.27,.16,.8,.16],[.05,-.3,.66,.14]].slice(0,low?3:4))k.lathe(dx*size,0,dz*size,[[r*.72*size,0],[r*size,h*.62*size],[0,h*size]],[gems[(i+(dx>0?1:0))%4],'soft'],6)
+ });
+ for(const [s,y,n,size] of [[.93,-1.05,low?10:18,.62],[.72,-2.3,low?6:11,.95],[.47,-3.45,low?4:6,1.25]])for(let i=0;i<n;i++){const [x,z]=ring[Math.floor((i+rnd()*.6)*ring.length/n)%ring.length],q=s-.03*rnd();cluster(x*q,y-.05,z*q,size*(.75+.5*rnd()),i)}
+ cluster(0,-5,0,2.1,1);
  // The jetty, including two matching lanterns, shares the island's one batch.
  const gold=[0xefbc61,'metal'],wood=[0x88523f,'wood'],jade=[0x236574,'metal'];
  for(let i=0;i<5;i++)k.box(0,-.115,Z-.26+i*.28,1.84,.095,.265,[i%2?0xde9d68:0xd59159,'wood'],.014);
@@ -526,8 +533,9 @@ export function buildIsland(home,level,{low,paint}){
  addShapes(out,k,{...paint,solid:paint.leaf||paint.solid},solidOnly);
  return out
 }
-const rocks={};
-const rockMat=low=>rocks[low?1:0]??=dress(low?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:0,flatShading:true,envMapIntensity:.6}),{air:'rim'});
+// The rock keeps a little violet light of its own, or it would be black at night.
+const rocks={},dim=0x201d3a;
+const rockMat=low=>rocks[low?1:0]??=dress(low?new T.MeshLambertMaterial({vertexColors:true,emissive:dim}):new T.MeshStandardMaterial({vertexColors:true,emissive:dim,roughness:.95,metalness:0,flatShading:true,envMapIntensity:.6}),{air:'rim'});
 
 // ---- Lamp light and contact shadows, seen from above -----------------------
 const warm=[1,.74,.42],hue={neon:[1,.36,.62],lava:[1,.45,.36],aquarium:[.42,.82,1],fishtank:[.42,.82,1],longden:[1,.46,.28],longdenday:[1,.6,.34],lampmush:[1,.55,.5],fairy:[1,.78,.6],tv:[.5,.72,1],retrotv:[.6,.78,1],deskgame:[.66,.5,1],arcade:[.8,.5,1],xmastree:[1,.78,.5],shower:[1,1,1],vending:[.75,.88,1],
