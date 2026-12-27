@@ -1,13 +1,13 @@
 // The page over the home: its frame, the bar, the buttons for the view, the dock and the hint line.
-import {items,levels,isStair} from './nest-data.js?v=a00b401ecc4b';
-import {riseOf} from './nest-rise.js?v=a00b401ecc4b';
-import {judge,newJobs} from './nest-orders.js?v=a00b401ecc4b';
-import * as view from './nest-view.js?v=a00b401ecc4b';
-import {icon,money} from './nest-view.js?v=a00b401ecc4b';
-import {nestScene} from './nest-scene.js?v=a00b401ecc4b';
-import {outingHTML,outings} from './nest-outing.js?v=a00b401ecc4b';
-import {lightsOf} from './nest-use.js?v=a00b401ecc4b';
-import {guide as guideOf,guideHTML} from './nest-guide.js?v=a00b401ecc4b';
+import {items,levels,isStair} from './nest-data.js?v=9f576b73d460';
+import {riseOf} from './nest-rise.js?v=9f576b73d460';
+import {judge,newJobs} from './nest-orders.js?v=9f576b73d460';
+import * as view from './nest-view.js?v=9f576b73d460';
+import {icon,money} from './nest-view.js?v=9f576b73d460';
+import {nestScene} from './nest-scene.js?v=9f576b73d460';
+import {outingHTML,outings} from './nest-outing.js?v=9f576b73d460';
+import {lightsOf} from './nest-use.js?v=9f576b73d460';
+import {guide as guideOf,guideHTML} from './nest-guide.js?v=9f576b73d460';
 
 export const modes=[['walk','walk','Dạo chơi'],['deco','sofa','Trang trí'],['build','hammer','Xây nhà'],['paint','brush','Sơn sửa'],['jobs','mail','Đơn khách']];
 export const views={
@@ -24,9 +24,9 @@ export function nestPage(app){
    '<div class="nsEyes" role="status" hidden><button data-do="peek">'+icon('eye')+'<span><b>Xem bằng góc thứ nhất</b><small>Nhìn từ mắt nhân vật</small></span></button><button data-do="unpeek" aria-label="Đóng gợi ý">'+icon('close')+'</button></div>'+
    '<div class="nsCall" role="status" hidden></div>'+
    '<span class="nsSaved" aria-hidden="true" hidden></span><p class="nsHint" role="status" hidden></p><button class="nsVisitor" data-do="gift" hidden></button>'+outingHTML+
-   '<section class="nsDrawer" hidden></section><nav class="nsDock" aria-label="Việc trong nhà"></nav><div class="nsShoot" hidden></div><div class="nsVeil" hidden><section class="nsSheet" role="dialog" aria-modal="true" aria-label="Tổ Ấm"></section></div>'+guideHTML;
+   '<section class="nsDrawer" hidden></section><section class="nsTune" aria-label="Bản nhạc" hidden></section><nav class="nsDock" aria-label="Việc trong nhà"></nav><div class="nsShoot" hidden></div><div class="nsVeil" hidden><section class="nsSheet" role="dialog" aria-modal="true" aria-label="Tổ Ấm"></section></div>'+guideHTML;
   ui.scene=nestScene(find('.nsView'),{onCamera(){app.follow();app.gazeTick()},onPlay:app.played,onSky:app.skied,behind:true});
-  ui.outing=outings({box,scene:ui.scene,home:()=>ui.home,free:()=>ui.mode==='walk'&&!ui.shooting&&!ui.sheetName,tone,toast,parked:app.parked,started:()=>app.visitor(),cross:app.crossTo,borrowed:app.borrowed,sight:app.walkView,act:app.useAt,locked:app.locked,motor:app.motor});
+  ui.outing=outings({box,scene:ui.scene,home:()=>ui.home,free:()=>ui.mode==='walk'&&!ui.shooting&&!ui.sheetName&&!ui.recital,tone,toast,parked:app.parked,started(it){app.visitor();if(it)app.sitDown(it)},songs:app.openSongs,cross:app.crossTo,borrowed:app.borrowed,sight:app.walkView,act:app.useAt,locked:app.locked,motor:app.motor});
   ui.scene.shines(id=>free()?0:ui.ctx.kind==='guest'?ui.ctx.shine?.[id]||0:ui.state.shine[id]||0);
   ui.guide=guideOf({box,face:view.petFace(1),icon,who:profile??name,look:app.doing,open:app.goTo,spot:app.pointAt,finish:app.taught,refit:layout,tone});
   app.hands(find('.nsView'));
@@ -111,7 +111,7 @@ export function nestPage(app){
  // Panels leave the middle of the home in the middle of what is left.
  function layout(){
   if(!ui.alive||!ui.scene)return;
-  const land=wide(),at=q=>{const e=find(q);return e&&!e.hidden?e.getBoundingClientRect():null},r=box.getBoundingClientRect(),c=at('.nsView'),panelAt=at('.nsDrawer'),low=panelAt||at('.nsDock');
+  const land=wide(),at=q=>{const e=find(q);return e&&!e.hidden?e.getBoundingClientRect():null},r=box.getBoundingClientRect(),c=at('.nsView'),panelAt=at('.nsTune')||at('.nsDrawer'),low=panelAt||at('.nsDock');
   ui.scene.inset(ui.shooting?{top:0,right:0,bottom:ui.shooting==='try'?c.bottom-at('.nsShoot').top:0,left:0}:{top:find('.nsHead').getBoundingClientRect().bottom-c.top+(ui.guide?.cover||0),right:land&&panelAt?c.right-panelAt.left:0,bottom:!land&&panelAt?c.bottom-panelAt.top:0,left:0});
   if(ui.closeUp)app.fitHeld();
   box.style.setProperty('--drawer',(land||!low?0:r.bottom-low.top)+'px');reveal()

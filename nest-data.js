@@ -1,10 +1,10 @@
-import {numbers,table,derive} from './numbers.js?v=a00b401ecc4b';
-import {sets} from './nest-treasure.js?v=a00b401ecc4b';
-import {special} from './nest-special.js?v=a00b401ecc4b';
-import {purse} from './shop-numbers.js?v=a00b401ecc4b';
-import {vipJobs,ruleNames} from './nest-vip.js?v=a00b401ecc4b';
-import {hangs,heightOf} from './nest-tops.js?v=a00b401ecc4b';
-export {nestPay} from './nest-pay.js?v=a00b401ecc4b';
+import {numbers,table,derive} from './numbers.js?v=9f576b73d460';
+import {sets} from './nest-treasure.js?v=9f576b73d460';
+import {special} from './nest-special.js?v=9f576b73d460';
+import {purse} from './shop-numbers.js?v=9f576b73d460';
+import {vipJobs,ruleNames} from './nest-vip.js?v=9f576b73d460';
+import {hangs,heightOf} from './nest-tops.js?v=9f576b73d460';
+export {nestPay} from './nest-pay.js?v=9f576b73d460';
 // Everything that can stand in Tổ Ấm and what it costs. The page and the server
 // read the same tables. Ids are saved in player profiles: never rename one.
 
@@ -47,7 +47,7 @@ export const cats=[
  ['khach','Phòng khách'],['thang','Cầu thang','up'],['ngu','Phòng ngủ'],['bep','Bếp & ăn'],['tam','Phòng tắm'],['lam','Học & chơi'],['den','Đèn'],
  ['tuong','Treo tường'],['tham','Thảm'],['cay','Cây & hoa'],['nho','Đồ nhỏ'],['vuon','Sân vườn'],['xe','Xe cộ'],['viet','Quê Việt'],['le','Lễ hội'],['thu','Thú cưng']
 ];
-export const styles={moc:'Mộc mạc',keo:'Kẹo ngọt',hien:'Hiện đại',sang:'Hoàng gia',viet:'Quê Việt',le:'Lễ hội',xanh:'Thiên nhiên',hoi:'Hội chợ',bien:'Đại dương',tien:'Cổ tích',trang:'Cung trăng',phep:'Phép thuật',bang:'Băng tuyết',rong:'Cung đình',sao:'Vũ trụ',thien:'Thiên cung',lanh:'Lấp lánh',mong:'Vườn mộng mơ',lien:'Lưu ly',tinhvan:'Tinh tú'};
+export const styles={moc:'Mộc mạc',keo:'Kẹo ngọt',hien:'Hiện đại',sang:'Hoàng gia',viet:'Quê Việt',le:'Lễ hội',xanh:'Thiên nhiên',hoi:'Hội chợ',bien:'Đại dương',tien:'Cổ tích',trang:'Cung trăng',phep:'Phép thuật',bang:'Băng tuyết',rong:'Cung đình',sao:'Vũ trụ',thien:'Thiên cung',lanh:'Lấp lánh',mong:'Vườn mộng mơ',dieu:'Nhạc viện',lien:'Lưu ly',tinhvan:'Tinh tú'};
 // The styles with their own shelf in the shop. The others belong to Kho báu.
 export const shopStyles=['moc','keo','hien','sang','viet','le','xanh'];
 // What a guest can ask for. The words follow "cần".

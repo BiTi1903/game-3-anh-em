@@ -1,5 +1,5 @@
-// The two special shelves of Tổ Ấm: small jewels for the rooms and a garden of
-// wonders outside. Some are paid for with gold, the others with diamonds. Never
+// The special shelves of Tổ Ấm: small jewels for the rooms, a garden of wonders
+// outside and instruments to play a song on. Some are paid for with gold, the others with diamonds. Never
 // rename an id, and append only: a thumbnail is found by its place in the list.
 //
 // id | name | width | depth | height | gold | diamonds | comfort | home level |
@@ -66,7 +66,16 @@ yswan|Hồ thiên nga|3.6|2.8|1||200|114|5|f|water,pet,flower|a
 yfall|Thác cá chép|3.4|2.6|2.7||220|122|6|f|water,pet,plant|a
 yfount|Đài phun pha lê|2.6|2.6|2.7||240|130|7|f|water,light|l1.2 a
 ytree|Cây đèn lồng cổ thụ|3|3|3.8||260|138|7|f|plant,light|l2
-yisle|Đảo bay tí hon|2.4|2.4|3.6||300|155|8|f|art,plant,water,light|l1.8`}
+yisle|Đảo bay tí hon|2.4|2.4|3.6||300|155|8|f|art,plant,water,light|l1.8`},
+ {id:'nhac',name:'Nhạc cụ',style:'dieu',icon:'music',rows:`
+mxylo|Mộc cầm cầu vồng|1.6|.7|.85|480||20|1|f|music|
+mtranh|Đàn tranh khảm trai|1.85|.5|.85|900||30|2|f|music,art|
+mneon|Đàn phím neon|2.25|.75|1.45|1600||44|3|f|music,light|l.5
+mrose|Dương cầm hoa hồng|1.65|1.95|1.85|4200||74|5|f|music,flower|
+mroyal|Đại dương cầm hoàng gia|1.65|1.95|1.85|5600||86|6|f|music,light|l.5
+mswan|Đàn hạc thiên nga|1.15|.65|2||150|88|4|f|music,art|
+maqua|Dương cầm bể cá|1.65|1.95|1.85||190|98|5|f|music,pet|
+mgalaxy|Dương cầm dải ngân hà|1.65|1.95|2||240|112|6|f|music,light|l.6`}
 ];
 // Arches: how much of their width is open to walk through.
 export const gates={yarch:.68,yrain:.5,ystring:.86};

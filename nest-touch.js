@@ -1,10 +1,10 @@
 // Fingers, mouse and keys on the picture of the home, and what each of them starts.
-import {items} from './nest-data.js?v=a00b401ecc4b';
-import {groundAt,kindAt,lotOf,thick} from './nest-rules.js?v=a00b401ecc4b';
-import {keepOn} from './nest-tops.js?v=a00b401ecc4b';
-import {carry,hang,ridersOf,settle,spotOf,topOver,trouble} from './nest-hands.js?v=a00b401ecc4b';
-import {gleams} from './nest-spells.js?v=a00b401ecc4b';
-import {canAct,canRide} from './nest-play.js?v=a00b401ecc4b';
+import {items} from './nest-data.js?v=9f576b73d460';
+import {groundAt,kindAt,lotOf,thick} from './nest-rules.js?v=9f576b73d460';
+import {keepOn} from './nest-tops.js?v=9f576b73d460';
+import {carry,hang,ridersOf,settle,spotOf,topOver,trouble} from './nest-hands.js?v=9f576b73d460';
+import {gleams} from './nest-spells.js?v=9f576b73d460';
+import {canAct,canRide} from './nest-play.js?v=9f576b73d460';
 
 export function nestTouch(app){
  const {

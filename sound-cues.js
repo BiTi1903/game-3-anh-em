@@ -1,5 +1,5 @@
-import {known} from './sound-bank.js?v=a00b401ecc4b';
-import {deck} from './sound-chance.js?v=a00b401ecc4b';
+import {known} from './sound-bank.js?v=9f576b73d460';
+import {deck} from './sound-chance.js?v=9f576b73d460';
 // Which recording answers each action. Every button in the game shares one
 // sound, `tap`; a name that is not listed here is a button.
 //
