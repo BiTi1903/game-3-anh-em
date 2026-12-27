@@ -57,6 +57,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Tổ Ấm: ngồi vào đàn chọn một trong 23 bài rồi tự đánh, kệ Nhạc cụ có tám mẫu mới. Chưa nghe bằng tai và chưa đo độ trễ tiếng trên điện thoại thật.
 - Tổ Ấm: dựng lại toàn bộ thú ngân hà, sửa lộ khung và chớp giật. Chưa đo độ mượt trên điện thoại thật.
 - Tổ Ấm: ngoại cảnh mới có cực quang quanh năm, ngân hà xoay dưới đảo, 12 cung hoàng đạo, trời ngọc trai ban ngày, thác quanh đảo. Chưa đo độ mượt trên điện thoại thật.
 - Thời trang: bốn cặp set đồ bơi, nền Bãi biển nắng. Chưa thử độ mượt trên điện thoại thật.

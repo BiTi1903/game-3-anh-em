@@ -547,6 +547,21 @@ for(const [width,height] of [[390,844],[844,390]])test('A scooter is driven thro
  await p.locator('.nsNear').waitFor();assert.match(await p.locator('.nsNear').innerText(),/tay ga/i)
 });
 
+for(const [width,height] of [[390,844],[844,390],[320,568]])test('A song is picked and played at the piano on a screen of '+width+' by '+height,async t=>{
+ const p=await open(t,{width,height},{nest:{start:0,level:6,day:'x',own:{...stateOf(0).own,mrose:1},plan:withItem('mrose',-2,-2)}}),look=async name=>{assert.deepEqual(await faults(p),[],name);await snap(p,'song-'+name+'-'+width)};
+ await still(p);await p.touchscreen.tap(...await at(p,-2,.8,-2));await p.locator('.nsSongs').waitFor({timeout:15000});await look('list');
+ assert.equal(await p.locator('.nsGroups button').count(),3);await press(p,'[data-tune=group][data-group=le]');await press(p,'[data-song=jingle]');
+ await p.waitForFunction(()=>!document.querySelector('.nsTuneWait'));await p.waitForTimeout(2600);await look('calm');
+ // At ease the notes wait, so touching every lane in turn reaches the end.
+ const box=await p.locator('.nsTune canvas').boundingBox(),wide=Math.min(box.width,460),left=box.x+(box.width-wide)/2;
+ for(let n=0;n<400&&await p.locator('.nsTuneEnd').isHidden();n++)await p.touchscreen.tap(left+wide*(n%4+.5)/4,box.y+box.height-24);
+ await p.locator('.nsTuneEnd').waitFor();await look('end');
+ await press(p,'[data-tune=try]');await p.waitForFunction(()=>!document.querySelector('.nsTuneWait'));await p.waitForTimeout(3000);await look('beat');
+ await press(p,'[data-tune=pause]');await press(p,'[data-tune=end]');
+ await press(p,'[data-out=songs]');assert.match(await p.locator('[data-song=jingle]').innerText(),/Đã đàn/);await press(p,'[data-tune=free]');await p.waitForFunction(()=>!document.querySelector('.nsTuneWait'));await look('free');
+ assert.equal(await p.locator('.nsTune.paused').count(),0);await press(p,'[data-tune=end]');await press(p,'[data-out=off]');await p.locator('.nsNear').waitFor()
+});
+
 for(const [width,height] of [[390,844],[844,390],[320,568]])test('The button beside the player names what each piece is for on a screen of '+width+' by '+height,async t=>{
  // One step inside the front door, where a stroll begins.
  const h=decode(packs[0].plan,{level:6}),plan=id=>{const o={...h,items:[]};addItem(o,id,{x:-1.5,z:-1.8,r:0});return encode(o)};

@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js';
 import {kit} from './nest-kit.js';
-// What a player holds while they are busy: a book, a cup, a watering can. Every
-// model stands upright and points forward. It hangs on the forearm, so it follows
+// What a player holds while they are busy: a book, a cup, a watering can, and the
+// stool under somebody who plays the piano. Every model stands upright and points forward. It hangs on the forearm, so it follows
 // the gesture by itself, on this screen and on everybody else's.
 const W=0xfffcf3,steel=[0xc9d2da,'metal'],wood=[0xb9804a,'wood'];
 const draw={
@@ -11,16 +11,29 @@ const draw={
  spoon(k){k.rod(0,-.05,0,0,.14,.02,.009,steel);k.ball(0,.17,.03,.03,.042,.014,steel,10)},
  knife(k){k.box(0,-.03,-.02,.026,.05,.12,wood,.01);k.box(0,-.035,.13,.008,.065,.2,steel,.002)},
  brush(k){k.rod(0,-.08,-.03,0,.13,.05,.012,wood);k.at(0,.12,.046,{rx:.36},()=>{k.cyl(0,0,0,.016,.03,steel,{s:9});k.cyl(0,.028,0,.018,.06,0x4f8fe0,{top:.006,s:9})})},
- book(k){for(const s of [-1,1])k.at(0,0,0,{ry:-s*.32},()=>{k.box(s*.105,-.13,-.008,.21,.26,.012,0xd9574a,.004);k.box(s*.1,-.12,.006,.19,.24,.02,W,.004);for(let i=0;i<5;i++)k.box(s*.1,-.07+i*.035,.026,.13,.006,.002,0xb9b4a8,0)})}
+ book(k){for(const s of [-1,1])k.at(0,0,0,{ry:-s*.32},()=>{k.box(s*.105,-.13,-.008,.21,.26,.012,0xd9574a,.004);k.box(s*.1,-.12,.006,.19,.24,.02,W,.004);for(let i=0;i<5;i++)k.box(s*.1,-.07+i*.035,.026,.13,.006,.002,0xb9b4a8,0)})},
+ mallet(k){k.rod(0,-.1,0,0,.2,0,.008,[0xf0d8b2,'wood']);k.ball(0,.22,0,.032,.032,.032,[0xff5f8f,'cloth'],10)},
+ // The seat is at zero, the feet a stool's height below it.
+ stool(k){const gold=[0xe8bf5a,'metal'];k.pad(0,-.075,0,.4,.09,.32,[0xc4476a,'cloth'],.4,18);k.box(0,-.1,0,.38,.035,.3,[0xfff4e2,'gloss'],.012);k.tube([[-.19,-.035,.15],[.19,-.035,.15]],.006,gold,{steps:3,s:5});for(const x of [-1,1])for(const z of [-1,1]){k.lathe(x*.155,-.42,z*.115,[[.014,0],[.02,.02],[.014,.06],[.024,.2],[.018,.24],[.03,.33]],[0xfff4e2,'gloss'],10);k.ball(x*.155,-.41,z*.115,.02,.014,.02,gold,8)}},
+ guitar(k){
+  const body=[[-.2,0],[-.17,-.12],[-.08,-.17],[.08,-.17],[.17,-.12],[.2,0],[.17,.1],[.12,.16],[.15,.24],[.12,.32],[.05,.35],[-.05,.35],[-.12,.32],[-.15,.24],[-.12,.16],[-.17,.1]];
+  k.slab(0,0,-.045,body,1,1,.09,[0xe0934a,'wood'],.018);k.dot(0,.1,.047,.055,0x4a2f22,16);k.box(0,-.05,.047,.15,.02,.015,[0x6b4128,'wood'],.004);k.box(0,.15,.04,.05,.55,.025,[0x6b4128,'wood'],.008);k.box(0,.69,.03,.08,.13,.025,[0x4a2f22,'wood'],.01);
+  for(let i=0;i<4;i++)k.rod(-.015+i*.01,-.04,.066,-.015+i*.01,.72,.062,.0016,steel,{s:4});for(const s of [-1,1])for(let i=0;i<3;i++)k.ball(s*.05,.71+i*.04,.04,.012,.009,.009,steel,6)
+ }
 };
+// The hip of a sitting player and the size of a player at home: nest-play.js bends
+// them to a stool of .42, drawn for somebody of four fifths.
+const hip=.26,home=.72,fit=.8;
 const drawn=new Map(),shape=name=>{if(!drawn.has(name)){const k=kit(5);draw[name](k);drawn.set(name,k.finish(false).solid)}return drawn.get(name)};
 export const propNames=Object.keys(draw);
 // Give somebody one of these, or take it away again with no name.
 export function handOver(actor,name='',paint){
  if((actor.held?.name||'')===name)return false;
  actor.held?.removeFromParent();actor.held=null;
- const hand=name==='book'?actor.a:actor.wrists?.[1];if(!name||!hand)return true;
+ const onBody=['book','stool','guitar'].includes(name),hand=onBody?actor.a:actor.wrists?.[1];if(!name||!hand)return true;
  const m=actor.held=new T.Mesh(shape(name),paint.solid);m.name=name;m.castShadow=true;m.raycast=()=>{};
- if(name==='book'){m.position.set(0,.76,.4);m.rotation.set(-.62,Math.PI,0)}else{m.position.set(.022,-.18,.07);m.rotation.x=Math.PI/2;m.scale.setScalar(name==='can'?1.15:1.45)}
+ if(name==='book'){m.position.set(0,.76,.4);m.rotation.set(-.62,Math.PI,0)}else if(name==='stool'){const s=1/(home*fit);m.position.set(0,hip/home,-.02);m.scale.setScalar(s)}
+ else if(name==='guitar'){m.position.set(.06,.62,.27);m.rotation.set(0,0,1.15);m.scale.setScalar(.95)}
+ else{m.position.set(.022,-.18,.07);m.rotation.x=Math.PI/2;m.scale.setScalar(name==='can'?1.15:1.45)}
  hand.add(m);return true
 }

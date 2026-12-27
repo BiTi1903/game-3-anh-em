@@ -4,12 +4,13 @@ import {canRide,canAct,rides} from './nest-play.js';
 import {isQuiet,nearestOf,offerOf,useOf} from './nest-use.js';
 import {icon} from './nest-view.js';
 import {startOf,hornOf} from './nest-acts.js';
+import {canPlay} from './nest-music.js';
 // The buttons of a stroll: one that offers what the piece beside the player is for,
 // and a stick, a horn and a way to get off or stand up again. On foot the stick is
 // there as well, in both views that follow the player.
 export const outingHTML='<div class="nsOffer"><button class="nsNear" data-out="use" hidden></button><button data-out="light" hidden></button></div><div class="nsRide" hidden></div>';
 const arrows={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
-export function outings({box,scene,home,free,tone,toast,parked,started,cross,borrowed,sight,act,locked,motor}){
+export function outings({box,scene,home,free,tone,toast,parked,started,cross,borrowed,sight,act,locked,motor,songs}){
  const near=box.querySelector('.nsNear'),lamp=box.querySelector('[data-out=light]'),panel=box.querySelector('.nsRide'),pressed=new Set();
  let offer=null,lastOffer='',looked=0,low=false,pull=null,view=null,leaving=false,afoot=false,resting=false,seen='',finger=null;
  const riding=()=>scene.playing?.kind==='ride',on=()=>!!scene.playing;
@@ -46,7 +47,7 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,bor
   panel.querySelector('.nsOut')?.remove();
   if(!q){if(resting)panel.insertAdjacentHTML('beforeend','<div class="nsOut"><button class="go" data-out="off">'+icon('walk')+'<span>Đứng dậy</span></button></div>');return}
   panel.insertAdjacentHTML('beforeend',
-   '<div class="nsOut">'+(q.kind==='ride'?'<button data-out="horn">'+icon(rides[q.it.id].sit==='bike'||rides[q.it.id].sit==='kick'?'bell':'horn')+'<span>'+(rides[q.it.id].sit==='saddle'?'Gọi':'Bấm còi')+'</span></button>':'')+'<button class="go" data-out="off">'+icon('walk')+'<span>'+(q.kind==='ride'?rides[q.it.id].fly?'Hạ xuống':rides[q.it.id].sit==='push'?'Buông xe':'Xuống xe':q.kind==='passenger'?'Xuống xe':q.a?.end||(q.a?.do==='soak'?'Bước ra':q.a?.do==='swim'?'Lên bờ':'Thôi chơi'))+'</span></button></div>')
+   '<div class="nsOut">'+(q.kind==='ride'?'<button data-out="horn">'+icon(rides[q.it.id].sit==='bike'||rides[q.it.id].sit==='kick'?'bell':'horn')+'<span>'+(rides[q.it.id].sit==='saddle'?'Gọi':'Bấm còi')+'</span></button>':canPlay(q.it?.id)?'<button data-out="songs">'+icon('music')+'<span>Chọn bài</span></button>':'')+'<button class="go" data-out="off">'+icon('walk')+'<span>'+(q.kind==='ride'?rides[q.it.id].fly?'Hạ xuống':rides[q.it.id].sit==='push'?'Buông xe':'Xuống xe':q.kind==='passenger'?'Xuống xe':q.a?.end||(q.a?.do==='soak'?'Bước ra':q.a?.do==='swim'?'Lên bờ':'Thôi chơi'))+'</span></button></div>')
  }
  function use(it){
   if(it.side){near.hidden=true;offer=null;cross(it);return}
@@ -93,11 +94,11 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,bor
    if(offer&&!near.hidden&&free()&&items[offer.id]?.lamp){act(offer,null,'lamp');look()}
    return
   }
-  if(b.dataset.out==='use'){if(offer)use(offer)}else if(b.dataset.out==='off')off();else horn()
+  if(b.dataset.out==='use'){if(offer)use(offer)}else if(b.dataset.out==='off')off();else if(b.dataset.out==='songs')songs();else horn()
  };
  box.addEventListener('click',press);
  const down=e=>{
-  if(!box.isConnected||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,[contenteditable]'))return;
+  if(!box.isConnected||box.classList.contains('tuning')||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,[contenteditable]'))return;
   const k=e.key.toLowerCase();
   if(k==='e'&&!e.repeat){if(on()||resting){off();e.preventDefault()}else if(offer&&!near.hidden&&free()){use(offer);e.preventDefault()}return}
   if(!riding()){if(arrows[k]&&(walking()||scene.playing?.kind==='act'&&free())&&(e.target===document.body||e.target.closest?.('.nsView,.nsStick'))){pressed.add(k);e.preventDefault();e.stopPropagation()}return}

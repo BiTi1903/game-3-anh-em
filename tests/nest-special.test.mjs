@@ -24,8 +24,8 @@ const profile=(nest,more={})=>({...player({hero:0,name:'M'}),...more,...(nest?{n
 const fine=Object.values(items).filter(q=>isSpecial(q.id)),stones=fine.filter(q=>q.gems),room=(...list)=>{const h=emptyHome();for(const [id,x,z,o] of list)addItem(h,id,{x,z,...o});return h};
 
 test('Each special piece is sold for gold or for diamonds, and stands at the front of the shop',()=>{
- assert.deepEqual(cats.slice(0,2).map(([k])=>k),['ngoc','canh']);assert.equal(fine.length,59);
- for(const shelf of special){const list=fine.filter(q=>q.cat===shelf.id);assert.ok(list.length>=20&&list.some(q=>q.gems)&&list.some(q=>!q.gems),shelf.id)}
+ assert.deepEqual(cats.slice(0,3).map(([k])=>k),['ngoc','canh','nhac']);assert.equal(fine.length,67);
+ for(const shelf of special){const list=fine.filter(q=>q.cat===shelf.id);assert.ok(list.length>=(shelf.id==='nhac'?8:20)&&list.some(q=>q.gems)&&list.some(q=>!q.gems),shelf.id)}
  for(const q of fine){
   assert.ok(q.price>0&&q.comfort>0&&q.level>=1,q.id);
   if(q.gems)assert.deepEqual([costOf(q),kindOf(q),lacks(q,{coins:1e6,gems:q.gems-1}),canPay(q,{coins:0,gems:q.gems})],[q.gems,'gem',1,true]);
@@ -142,7 +142,7 @@ test('The shop keeps gold and diamonds apart in words and pictures',()=>{
  assert.match(view.card('zring',s),/class="nsCard gem".*35 kim cương/);assert.match(view.card('zcake',s),/class="nsCard fine".*440 vàng/);
  assert.equal(shown(view.fineShelf(ids,{...s,free:true})).length,ids.length);
  assert.ok(!shown(view.finds({...s,sieve:'mua',kind:'mine'})).includes('zslipper')&&shown(view.finds({...s,sieve:'mua',kind:'mine'})).includes('zring'));
- assert.deepEqual(view.tabsOf('mine',null,['khach']).slice(0,5).map(t=>t[0]),['kho','bau','ngoc','canh','khach']);
+ assert.deepEqual(view.tabsOf('mine',null,['khach']).slice(0,6).map(t=>t[0]),['kho','bau','ngoc','canh','nhac','khach']);
  const it={id:'zslipper',n:1,s:100,y:0,r:0,c:0},panel=more=>view.inspector(it,{...s,ghost:true,room:9,gain:4,short:-1,...more});
  assert.match(panel(),/data-do="purse">Thiếu .*nsGem.*>5</);assert.match(panel({user:{coins:0,gems:45}}),/class="go gem" data-do="buy".*nsGem.*>45</);
  const sheet=view.purseSheet({coins:9,gems:4,want:{n:5,kind:'gem',name:'giày thủy tinh'},topup:false});assert.match(sheet,/thiếu <b>5 kim cương<\/b>/);assert.doesNotMatch(sheet,/topup/);assert.match(view.purseSheet({coins:9,gems:4,topup:true}),/data-away="topup"/);

@@ -23,6 +23,7 @@ Không có tiếng nào lặp đều:
 - **Tiếng nền** gồm một lớp đều rất nhỏ và các tiếng lẻ. Lớp đều cắt thành từng khúc 8 đến 15 giây, bắt đầu ở chỗ bất kỳ, gối lên nhau, tai trái và tai phải khác nhau. Tiếng lẻ như chim, cu gáy, dế, ếch, cú, gió, giọt mưa chọn ngẫu nhiên bản thu, lúc kêu, số lần, xa gần và trái phải. Lâu lâu cả nơi im một lúc. Sửa ở bảng `places` trong `sound-scene.js`.
 - **Tiếng bấm và tương tác** có nhiều bản thu thì không phát lại bản vừa rồi, mỗi lần cao thấp và to nhỏ lệch một chút.
 - **Hộp nhạc Tổ Ấm** có bảy bài: "Ah vous dirai-je, maman" hai nửa, "Frère Jacques", "Ode to Joy" và "Für Elise" của Beethoven, bài ru của Brahms, đều đã hết bản quyền từ lâu, và một câu riêng của game.
+- **Nhạc cụ tự đánh ở Tổ Ấm** có tám bộ tiếng `keys-*.bin`, chỉ tải khi ngồi vào đàn. `public/sound-keys.js` phát từng phím, phím không có bản thu thì chỉnh cao thấp từ phím gần nhất. 23 bài trong `public/nest-songs.js` đều là giai điệu đã hết bản quyền.
 - **Nhạc mê cung và bắn súng** bốc câu nhạc mới sau mỗi ô nhịp, đổi bè trầm sau mỗi bốn ô nhịp.
 
 Bản nhạc sảnh gồm 8 đoạn, mỗi đoạn 8 nhịp ở tốc độ 72, dài 26,7 giây. Các đoạn cùng giọng Đô trưởng và cùng kiểu mở đầu nên nối theo thứ tự nào cũng khớp. Thứ tự bốc thăm, hết 8 đoạn mới xáo lại. Sau 4 đến 7 đoạn nhạc nghỉ 10 đến 26 giây. Vào trò chơi rồi quay ra thì nhạc chơi đoạn kế tiếp. Muốn sửa giai điệu hay hợp âm, sửa các dòng nốt trong `song.py` rồi đóng gói lại.
@@ -41,6 +42,8 @@ python <kho>/scripts/sound/pack.py <kho>/public/art/sound <kho>/public/sound-lis
 
 Cần `ffmpeg` có `rubberband` và `libmp3lame`. Chạy lại ra đúng các tệp cũ nếu công thức không đổi.
 
+Tám bộ tiếng nhạc cụ làm riêng: tải kho VCSL về rồi chạy `python3 scripts/sound/keys.py <thư mục VCSL> public/art/sound public/sound-keys-list.js`.
+
 Kiểm tra: `node --test tests/sound.test.mjs`. Sau `npm run build:github`, `node scripts/check-sound.mjs` đo mọi tiếng trong Chromium (không câm, không vỡ, vang ngay khi bấm) rồi thử trong game.
 
 ## Nguồn
@@ -48,6 +51,7 @@ Kiểm tra: `node --test tests/sound.test.mjs`. Sau `npm run build:github`, `nod
 Chỉ dùng bản thu CC0 hoặc thuộc phạm vi công cộng. Tên, tác giả và địa chỉ từng bản nằm ở `scripts/sound/sources.json`.
 
 - [FSD50K](https://huggingface.co/datasets/Fhrozen/FSD50k), chỉ lấy các bản ghi CC0 của Freesound.
+- [VCSL](https://github.com/sgossner/VCSL) của Versilian Studios, CC0: các bộ tiếng nhạc cụ `keys-*`.
 - [National Park Service, Yellowstone](https://www.nps.gov/yell/learn/photosmultimedia/soundlibrary.htm): nai, cáo, đại bàng, sếu, chim lặn, bò rừng.
 - [NOAA Fisheries](https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals): cá voi lưng gù, cá heo đốm, hải cẩu.
 - [Indian Peafowl](https://commons.wikimedia.org/wiki/File:Indian_Peafowl.ogg) của Gypsypkd trên Wikimedia Commons.
