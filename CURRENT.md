@@ -52,6 +52,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Tổ Ấm: mặt, đồ nhân vật và Pet đổi theo nắng, hoàng hôn, đêm, đèn và bóng cây. Bóng nhân vật đi theo người.
 - Tổ Ấm: bỏ đất Cát trăng, thêm bốn loại đất và bảy loại gạch lát sàn.
 - Đã sửa hết 54 mục trong báo cáo rà soát ngày 27/12 qua PR 97 đến 100, chi tiết trong NHAT-KY.md.
 - Tổ Ấm: nút cạnh nhân vật ghi rõ cách dùng từng món, hơn 70 việc trong nhà, tắt đèn cả nhà, bỏ Chỉnh, Tự do, Lái thử, Màu. Đồ đã đặt giữ nguyên.

@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Tổ Ấm: mặt và đồ nhân vật đổi theo ánh sáng
+
+- Mặt, tóc, quần áo và Pet sáng theo đúng chỗ đang đứng: rực ngoài nắng, ấm lúc hoàng hôn, xanh dịu ban đêm, vàng cạnh đèn và nghiêng sáng về phía đèn. Trước đây gần như một màu ở mọi nơi.
+- Đứng dưới bóng cây, bóng tường thì tối đi. Đêm vẫn giữ mức sáng tối thiểu để thấy mặt.
+- Bạn bè trong Tổ Ấm sáng theo chỗ của họ, không theo chỗ của mình. Phần phát sáng của trang phục vẫn sáng ban đêm.
+- Sửa lỗi bóng nhân vật bị bỏ lại chỗ cũ khi đi.
+- Đã xem ảnh chụp ở nhiều chỗ, năm kiểu trời, bốn bộ Hào Quang, mức hình cao và thấp trên máy ảo. Máy không có GPU dùng bộ vẽ CPU nên chưa có phần này. Chưa thử độ mượt trên điện thoại thật.
+
 ## 27/12/2026 · Tổ Ấm: rồng và cá voi chỉ bay ngoài trời, mọi người thấy chung một con
 
 - Rồng và cá voi ngân hà bay vòng phía sau các nhà, cách mép đảo vài mét, không bao giờ bay vào đất hay vào trong nhà. Trước đây mỗi máy tự vạch đường bay theo camera của mình.
