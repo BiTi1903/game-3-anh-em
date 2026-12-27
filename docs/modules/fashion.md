@@ -22,6 +22,7 @@ Tủ đồ, gương thử, cửa hàng quần áo, bộ sưu tập và cách d�
 - Máy chủ dùng chung `closet.js` để tính tiền trong `worker/economy.js`, nên tệp này không được đụng tới trang.
 - Ba dấu trong ô đồ không được lẫn nhau: viền vàng (`.set`) là món đang thử, nhãn **Đang mặc** (`.worn`, theo `user.look`) là món đã lưu, hình móc áo là món đã có. Tạo dáng dùng nhãn **Đang dùng**.
 - Ô chưa có ảnh hiện bóng áo (`#swatch10.garments`) hoặc hình tròn. Vẽ xong phải thêm lớp `painted` cho canvas để bỏ bóng.
+- Đồ bơi (`swimwear.js`) luôn che kín thân vì nhân vật dáng trẻ con: nữ áo liền kèm váy bơi, nam áo bơi kèm quần bơi. Dép của set (`sandals` trong `tailoring.js`) để trần bàn chân và bỏ tất.
 - Từng món phải mặc lẻ được, và ghép được với đồ của bộ khác.
 
 ## Kiểm thử
@@ -32,7 +33,7 @@ Tủ đồ, gương thử, cửa hàng quần áo, bộ sưu tập và cách d�
 <!-- tệp -->
 | Tệp | Việc | Xuất ra |
 | --- | --- | --- |
-| `public/atelier.js` | Tên, màu, giá của các bộ sưu tập, nối vào `closet.js`. Chỉ thêm ở cuối | `atelier` `offsets` `extendCatalog` |
+| `public/atelier.js` | Tên, màu, giá của các bộ sưu tập, nối vào `closet.js`. Chỉ thêm ở cuối | `atelier` `swimStart` `offsets` `extendCatalog` |
 | `public/closet.js` | Danh mục ô đồ `options`, giá, đồ nam nữ, `lookFor` làm sạch bộ đồ. Máy chủ dùng chung | `hairPaint` `skinPaint` `fabrics` `eyes` `makeup` `options` `lookLength` `outfitOrder` `fixedSlots` `retiredKey` `cleanLook` `fits` `starterChoices` `lookFor` và 6 tên khác |
 | `public/collection.js` | Gợi ý phối, bộ đã lưu | `recover` `suggestions` `remix` |
 | `public/couture.js` | Bộ sưu tập may đo | `couture` |
@@ -54,6 +55,7 @@ Tủ đồ, gương thử, cửa hàng quần áo, bộ sưu tập và cách d�
 | `public/skyline.css` | Lớp màu của thanh đầu, chọn trò và tủ đồ |  |
 | `public/slot-rail.js` | Cột icon chọn ô đồ | `slotArt` `slotRail` `railEdges` |
 | `public/sparkle.js` | Lấp lánh của bộ đồ, gộp một lần vẽ | `sparkles` |
+| `public/swimwear.js` ~500 | Tám set đồ bơi, gọi từ `voyage.js` khi số thứ tự từ `swimStart` trở lên | `swimwear` |
 | `public/tailoring.js` | Cắt may: thân áo, váy, nếp gấp | `surface` `tailoring` |
 | `public/unlocks.js` | Món vừa mở khóa và bảng quà | `unlocked` `newItems` `showPrizes` |
 | `public/voyage.js` | Bộ sưu tập du hành, chuyển tiếp sang gala và lễ hội | `voyage` |

@@ -1,7 +1,8 @@
 import {hasCoreLook} from './outfit-sets.js';
 import {festival} from './festival.js';
 import {gala} from './gala.js';
-import {atelier} from './atelier.js';
+import {atelier,swimStart} from './atelier.js';
+import {swimwear} from './swimwear.js';
 
 // Runs in steps, one per garment, see chefSteps.
 // Six pairs of silhouettes. Each part can also be combined with older pieces.
@@ -19,6 +20,7 @@ export function* voyage(look,body,head,limbs,kit,motion){
   const index=look[slot]-start;
   if(index<28)continue;
   yield;
+  if(index>=swimStart){swimwear(index,slot,body,head,limbs,kit,motion);continue}
   if(index>=58){festival(index,slot,body,head,limbs,kit,motion,slot===28&&hasCoreLook(look));continue}
   if(index>=40){gala(index,slot,body,head,limbs,kit,motion);continue}
   const [cloth,edge,accent]=atelier[index].colors;

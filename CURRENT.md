@@ -57,6 +57,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Thời trang: bốn cặp set đồ bơi, nền Bãi biển nắng. Chưa thử độ mượt trên điện thoại thật.
 - Tổ Ấm: khách lái xe của chủ nhà tới cầu thì xe về chỗ cũ, khách đi bộ qua. Chưa thử bằng hai máy thật.
 - Sảnh: Tổ Ấm lên bãi cỏ cạnh Vườn Hộ Vệ, Danh Vọng xuống thanh dưới. Chưa thử trên điện thoại thật.
 - Tổ Ấm: đồ bay không xuyên nhà, ngoại cảnh đổi phía mỗi đợt, có lời mời đưa camera tới ngắm thú ngân hà, rồng, cá voi. Chưa thử trên điện thoại thật.
