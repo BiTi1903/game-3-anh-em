@@ -229,6 +229,7 @@ export function company(host){
    if(on)for(const q of crowd.values())if(q.at===here&&q.it)mask|=occupied(q.it,q.to?.[1],it.id,it.x,it.z,it.f);
    return mask
   },
+  get here(){return here},
   takes:b=>[...crowd.values()].some(q=>q.ride?.real===b),
   loose:()=>[...crowd.values()].flatMap(q=>[q.root,q.ride?.b]).filter(Boolean),
   clear(){for(const id of [...crowd.keys()])leave(id)},
