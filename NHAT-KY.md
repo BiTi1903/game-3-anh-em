@@ -11,6 +11,13 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Chín món cơ bản miễn phí, đặt bao nhiêu cũng được: ghế đôn tròn, giường đơn, bàn ăn nhỏ, ghế ăn, đèn bàn, thảm chùi chân, bụi cây tròn, hàng rào gỗ trắng, lối đá. Admin đổi ở nhóm Đồ trang trí, cột **Miễn phí**.
 - Đã chạy bài test Tổ Ấm và thử trong trình duyệt màn dọc, ngang, máy tính. Chưa thử trên điện thoại thật.
 
+## 27/12/2026 · Tổ Ấm: góc thứ nhất trong nhà nhìn như nhà thật
+
+- Góc thứ nhất có đủ tường, trần nhà và mái, từ sân nhìn vào cũng thấy cả căn nhà. Trước đây tường bị cắt và nhìn thấy trời qua đầu tường.
+- Góc nhìn bớt rộng nên phòng không còn méo khi cầm ngang máy. Pet đứng sát mắt không che màn hình.
+- Khi bước vào nhà, cạnh nút camera hiện gợi ý **Xem bằng góc thứ nhất**. Bấm là đổi, bấm dấu đóng thì không nhắc lại trong lần chơi đó.
+- Ở góc thứ nhất, nút xem tường và xem mái được ẩn vì không cần.
+- Đã thử trên máy ảo ở 390x844, 844x390 và 320x568, nhà một tầng và hai tầng. Chưa thử trên điện thoại thật.
 ## 27/12/2026 · Tổ Ấm báo khi nhà lên cấp được và chỉ những gì vừa mở (PR 103)
 
 - Đủ điểm ấm cúng và đủ vàng thì bảng tên nhà ngả vàng, có vệt sáng và mũi tên. Đang dạo chơi thì sao bay quanh nhà rồi hiện cửa sổ mời nâng cấp, mỗi cấp hỏi một lần cho tới khi mở lại game. Đang trang trí hay xây thì chỉ nhắc bằng một dòng chữ.

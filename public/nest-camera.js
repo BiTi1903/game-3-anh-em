@@ -6,7 +6,7 @@ import {covers,edge,footprint,kindAt,lean,storey,wallHigh} from './nest-rules.js
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=(dt,rate)=>1-Math.exp(-dt*rate);
 export const turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // How much each camera takes in, in degrees: [screen on its side, held upright].
-const lenses={land:[32,40],chase:[50,64],first:[72,86]};
+const lenses={land:[32,40],chase:[50,64],first:[58,76]};
 // From near the view is low, like somebody looking into a room, and from far
 // away it is high, like a map.
 export const slope=dist=>.56+.42*clamp((dist-6)/22,0,1);
