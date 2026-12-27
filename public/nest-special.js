@@ -92,7 +92,7 @@ ydome|Vòm kính ngắm sao|3|3|2.4||290|150|7|f|seat,light,art|q.46,l1.5`},
  {id:'ho',name:'Hồ bơi',style:'he',icon:'wave',rows:`
 wpool|Bể bơi gia đình|6|5|1.6|3200||72|3|f|water,play|l.4
 wslide|Bể cầu trượt xoắn|6.7|5.2|3.75|6800||114|6|f|water,play|l.4
-wlagoon|Hồ thác nhiệt đới|6.4|5|2.7||320|162|5|f|water,plant,play|l.4
+wlagoon|Hồ thác nhiệt đới|6.4|5|2.7||320|162|5|f|water,flower,play|l.4
 winfin|Bể vô cực|6.6|4|1.5||420|190|7|f|water,play|l.6
 wspa|Bồn sục pha lê|2.5|2.5|1||180|106|5|f|water,bath|l.5
 wdolphin|Cá heo phun nước|1.7|1.7|2.1||130|86|4|f|water,pet,art|
@@ -103,7 +103,7 @@ wlotus|Đèn sen nổi|.56|.56|.3|340||16|1|t|light,flower|l.2
 wduck|Phao vịt vàng|1|1.15|1|520||22|2|t|play|
 wtowel|Ghế nằm có dù|2.4|2.5|2.5|980||33|2|f|seat|b.4
 wsplash|Vòm phun nước|2|.6|2.1|1250||39|3|f|play|
-wpalm|Dừa quấn đèn|2.1|2.1|3.4|1500||45|3|f|plant,light|l1.6
+wpalm|Dừa quấn đèn|2.1|2.1|3.4|1500||45|3|f|light|l1.6
 wbar|Quầy nước ép|2.1|1.4|2.7|2300||59|4|f|food,table|
 wcabana|Giường mây bên hồ|2.3|2.2|2.4|2700||64|5|f|seat|b.46`}
 ];

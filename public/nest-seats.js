@@ -19,7 +19,9 @@ export const passengers={
  jeep:[[.3,.96,-.08],[-.255,.96,-.74],[.255,.96,-.74]],convertible:[[.24,.68,.04],[-.24,.68,-.54],[.24,.68,-.54]],
  icecream:front(.24,.6,.48),pickup:front(.26,.74,.1),police:front(.24,.62,-.04),camper:front(.3,.72,.76),firetruck:front(.28,.7,.56),
  bus:[[.3,.74,.96],...[-.2,-.8,-1.4].flatMap(z=>[[-.28,.76,z],[.28,.76,z]]),...[.9,.2,-.5,-1.2].flatMap(z=>[[-.36,1.98,z],[.36,1.98,z]])],
- carriage:front(0,.84,-.28),coralgt:front(.28,.5,-.13),tide:front(.28,.5,-.13),auroragt:front(.28,.5,-.13)
+ carriage:front(0,.84,-.28),coralgt:front(.28,.5,-.13),tide:front(.28,.5,-.13),auroragt:front(.28,.5,-.13),
+ panthergt:front(.28,.5,-.13),neptunegt:front(.28,.5,-.13),diamondgt:front(.28,.5,-.13),dragongt:front(.28,.5,-.13),novagt:front(.28,.5,-.13),
+ royallimo:[[.28,.6,.1],[-.28,.6,-.58],[.28,.6,-.58]]
 };
 const places={swing:2,tswing:2,seesaw:2,roundabout:2,hcarousel:6,jacuzzi:2,pool:3,wspa:4,wpool:4,wslide:4,wlagoon:4,winfin:4};
 export const capacity=id=>Object.hasOwn(passengers,id)?passengers[id].length+1:Object.hasOwn(places,id)?places[id]:restSpots(id).length;

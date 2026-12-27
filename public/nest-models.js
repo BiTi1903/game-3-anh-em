@@ -2,6 +2,7 @@ import {kit,shade} from './nest-kit.js';
 import {items,tints,woods} from './nest-data.js';
 import {wonders} from './nest-wonders.js';
 import {tourers} from './nest-cars.js';
+import {supers} from './nest-supers.js';
 import {outdoor} from './nest-outdoor.js';
 import {cuts} from './nest-cuts.js';
 import {jewels} from './nest-jewels.js';
@@ -449,7 +450,7 @@ function blossom(k,c,pot2,light){
 }
 const brushes={pi,tau,sides,shade,around,corners,glow,glass,gloss,cloth,wood,metal,G,S,K,W,red,sun,leaf1,leaf2,leaf3,bark,flame,bedding,pillow,screenOf,wheel,tassel,legs,trunk,treeCrown,D};
 const fine={...brushes,...cuts(brushes)};
-Object.assign(models,wonders(brushes),outdoor(brushes),tourers(brushes),jewels(fine),scenery(fine),pools(fine),treats(fine));
+Object.assign(models,wonders(brushes),outdoor(brushes),tourers(brushes),supers(brushes),jewels(fine),scenery(fine),pools(fine),treats(fine));
 const cache=new Map();
 // One geometry per piece and colour, shared by every copy in the house.
 // `hung` leaves off the foot that a piece on the wall has no use for.
