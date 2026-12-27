@@ -1,7 +1,7 @@
 // Meeting other players. This part tells the server where the player stands and
 // brings in whoever is in the same home or in one of the homes beside it.
-import {hornOf,startOf} from './nest-acts.js?v=9f576b73d460';
-import {canRide} from './nest-play.js?v=9f576b73d460';
+import {hornOf,startOf} from './nest-acts.js?v=74445d3fbd6d';
+import {canRide} from './nest-play.js?v=74445d3fbd6d';
 const beat=120,idle=3000,greetAgain=300000;
 export function nestMeet(app){
  const {ui,offline,session,tone,toast}=app;

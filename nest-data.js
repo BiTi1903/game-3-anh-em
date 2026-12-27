@@ -1,10 +1,10 @@
-import {numbers,table,derive} from './numbers.js?v=9f576b73d460';
-import {sets} from './nest-treasure.js?v=9f576b73d460';
-import {special} from './nest-special.js?v=9f576b73d460';
-import {purse} from './shop-numbers.js?v=9f576b73d460';
-import {vipJobs,ruleNames} from './nest-vip.js?v=9f576b73d460';
-import {hangs,heightOf} from './nest-tops.js?v=9f576b73d460';
-export {nestPay} from './nest-pay.js?v=9f576b73d460';
+import {numbers,table,derive} from './numbers.js?v=74445d3fbd6d';
+import {sets} from './nest-treasure.js?v=74445d3fbd6d';
+import {special} from './nest-special.js?v=74445d3fbd6d';
+import {purse} from './shop-numbers.js?v=74445d3fbd6d';
+import {vipJobs,ruleNames} from './nest-vip.js?v=74445d3fbd6d';
+import {hangs,heightOf} from './nest-tops.js?v=74445d3fbd6d';
+export {nestPay} from './nest-pay.js?v=74445d3fbd6d';
 // Everything that can stand in Tổ Ấm and what it costs. The page and the server
 // read the same tables. Ids are saved in player profiles: never rename one.
 
@@ -47,7 +47,7 @@ export const cats=[
  ['khach','Phòng khách'],['thang','Cầu thang','up'],['ngu','Phòng ngủ'],['bep','Bếp & ăn'],['tam','Phòng tắm'],['lam','Học & chơi'],['den','Đèn'],
  ['tuong','Treo tường'],['tham','Thảm'],['cay','Cây & hoa'],['nho','Đồ nhỏ'],['vuon','Sân vườn'],['xe','Xe cộ'],['viet','Quê Việt'],['le','Lễ hội'],['thu','Thú cưng']
 ];
-export const styles={moc:'Mộc mạc',keo:'Kẹo ngọt',hien:'Hiện đại',sang:'Hoàng gia',viet:'Quê Việt',le:'Lễ hội',xanh:'Thiên nhiên',hoi:'Hội chợ',bien:'Đại dương',tien:'Cổ tích',trang:'Cung trăng',phep:'Phép thuật',bang:'Băng tuyết',rong:'Cung đình',sao:'Vũ trụ',thien:'Thiên cung',lanh:'Lấp lánh',mong:'Vườn mộng mơ',dieu:'Nhạc viện',lien:'Lưu ly',tinhvan:'Tinh tú'};
+export const styles={moc:'Mộc mạc',keo:'Kẹo ngọt',hien:'Hiện đại',sang:'Hoàng gia',viet:'Quê Việt',le:'Lễ hội',xanh:'Thiên nhiên',hoi:'Hội chợ',bien:'Đại dương',tien:'Cổ tích',trang:'Cung trăng',phep:'Phép thuật',bang:'Băng tuyết',rong:'Cung đình',sao:'Vũ trụ',thien:'Thiên cung',lanh:'Lấp lánh',mong:'Vườn mộng mơ',dieu:'Nhạc viện',he:'Mùa hè',lien:'Lưu ly',tinhvan:'Tinh tú'};
 // The styles with their own shelf in the shop. The others belong to Kho báu.
 export const shopStyles=['moc','keo','hien','sang','viet','le','xanh'];
 // What a guest can ask for. The words follow "cần".
@@ -533,6 +533,7 @@ export const rideSpeed=numbers('nest.rides',{area:'nest',title:'Tốc độ xe c
  carriage:3,tractor:2.4,sleigh:4.4,hbumper:3,gcloud:3.2,airballoon:2.2,helicopter:5.4,biplane:6.4,coralgt:7.8,tide:8.4,auroragt:7.6,
  panthergt:9.2,neptunegt:9.8,royallimo:6.4,diamondgt:9.5,dragongt:9.6,novagt:10.4
 }).map(([id,v])=>[id,[v,items[id].name,{unit:'m/giây',min:.5,max:12,step:.1}]])));
+export const poolside=numbers('nest.pool',{area:'nest',title:'Bể bơi'},{speed:[1.7,'Tốc độ bơi',{unit:'m/giây',min:.3,max:6,step:.1}]});
 
 // What it costs to move the whole house over its land.
 export const moving=numbers('nest.moving',{area:'nest',title:'Tổ Ấm · Dời cả nhà'},{

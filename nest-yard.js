@@ -1,18 +1,18 @@
 // What lives around the player: sounds, the sky, the corner of the season, the guest of the day and parked vehicles.
-import {gameDate} from './clock.js?v=9f576b73d460';
-import {petNames} from './pet-names.js?v=9f576b73d460';
-import {nestPay} from './nest-data.js?v=9f576b73d460';
-import {trouble} from './nest-hands.js?v=9f576b73d460';
-import * as view from './nest-view.js?v=9f576b73d460';
-import {money} from './nest-view.js?v=9f576b73d460';
-import {plays,spells} from './nest-spells.js?v=9f576b73d460';
-import {acts} from './nest-play.js?v=9f576b73d460';
-import {partOf} from './nest-weather.js?v=9f576b73d460';
-import {corners,finds,foundToday,pickUp,stageOf} from './nest-finds.js?v=9f576b73d460';
+import {gameDate} from './clock.js?v=74445d3fbd6d';
+import {petNames} from './pet-names.js?v=74445d3fbd6d';
+import {nestPay} from './nest-data.js?v=74445d3fbd6d';
+import {trouble} from './nest-hands.js?v=74445d3fbd6d';
+import * as view from './nest-view.js?v=74445d3fbd6d';
+import {money} from './nest-view.js?v=74445d3fbd6d';
+import {plays,spells} from './nest-spells.js?v=74445d3fbd6d';
+import {acts} from './nest-play.js?v=74445d3fbd6d';
+import {partOf} from './nest-weather.js?v=74445d3fbd6d';
+import {corners,finds,foundToday,pickUp,stageOf} from './nest-finds.js?v=74445d3fbd6d';
 
 export function nestYard(app){
  const {ui,user,tone,toast,box,find,mine,keep,done,bar,side}=app;
- const sounds={score:'reward',bounce:'o.boing',slide:'o.slide',swim:'fx:splash',bump:'fx:bump',cook:'fx:sizzle',pour:'water',drum:'o.tom',toss:'fx:bubble',pull:'cue',dig:'fx:dig',well:'water',arcade:'t.arcade',hoop:'o.basket',goalpost:'fx:bump'};
+ const sounds={score:'reward',bounce:'o.boing',slide:'o.slide',swim:'fx:splash',stroke:'fx:bubble',bump:'fx:bump',cook:'fx:sizzle',pour:'water',drum:'o.tom',toss:'fx:bubble',pull:'cue',dig:'fx:dig',well:'water',arcade:'t.arcade',hoop:'o.basket',goalpost:'fx:bump'};
  const played=(what,it=ui.scene.playing?.it)=>{if(what==='landed'){ui.outing.off();toast('Bạn đã xuống xe.');return}
   if(what==='gone'){toast('Xe đã đi xa. Hãy đến gần xe nhé!');return}
   if(what==='ground'){toast('Cất xe vào kho rồi đặt lại ở tầng trệt để lái.');return}

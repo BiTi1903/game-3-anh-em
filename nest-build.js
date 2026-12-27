@@ -1,12 +1,12 @@
-import * as T from './three.module.min.js?v=9f576b73d460';
-import {kit,shade} from './nest-kit.js?v=9f576b73d460';
-import {blaze,scallop} from './nest-tower-parts.js?v=9f576b73d460';
-import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=9f576b73d460';
-import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded} from './nest-rules.js?v=9f576b73d460';
-import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=9f576b73d460';
-import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=9f576b73d460';
-import {bodyOf} from './nest-motion.js?v=9f576b73d460';
-import {dress} from './nest-paint.js?v=9f576b73d460';
+import * as T from './three.module.min.js?v=74445d3fbd6d';
+import {kit,shade} from './nest-kit.js?v=74445d3fbd6d';
+import {blaze,scallop} from './nest-tower-parts.js?v=74445d3fbd6d';
+import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=74445d3fbd6d';
+import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded} from './nest-rules.js?v=74445d3fbd6d';
+import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=74445d3fbd6d';
+import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=74445d3fbd6d';
+import {bodyOf} from './nest-motion.js?v=74445d3fbd6d';
+import {dress} from './nest-paint.js?v=74445d3fbd6d';
 // Turns a plan into walls, floors, a roof and the island below it.
 const half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
 // Flat pieces that carry a picture: corners go around the way the front is seen.
@@ -541,10 +541,13 @@ const rockMat=low=>rocks[low?1:0]??=dress(low?new T.MeshLambertMaterial({vertexC
 const warm=[1,.74,.42],hue={neon:[1,.36,.62],lava:[1,.45,.36],aquarium:[.42,.82,1],fishtank:[.42,.82,1],longden:[1,.46,.28],longdenday:[1,.6,.34],lampmush:[1,.55,.5],fairy:[1,.78,.6],tv:[.5,.72,1],retrotv:[.6,.78,1],deskgame:[.66,.5,1],arcade:[.8,.5,1],xmastree:[1,.78,.5],shower:[1,1,1],vending:[.75,.88,1],
  bjelly:[1,.55,.85],bcoral:[1,.6,.62],bseahorse:[.7,.92,1],barch:[.42,.82,1],bdolphin:[.5,.88,1],tbutter:[.62,.86,1],ttree:[1,.62,.9],tgate:[1,.72,.88],glan:[1,.42,.34],pbook:[.8,.62,1],pcrystal:[.76,.5,1],pcauld:[.55,1,.42],pshelf:[.86,.7,1],pmirror:[.5,.86,1],
  ilamp:[.62,.88,1],iswan:[.62,.88,1],ichand:[.72,.9,1],ithrone:[.62,.86,1],icastle:[.7,.88,1],rlan:[1,.52,.34],spod:[.5,.88,1],sbed:[.5,.88,1],sdesk:[.5,.82,1],sufo:[.6,1,.76],sgate:[.62,.52,1],hbed:[1,.74,.84],hphoenix:[1,.56,.26],
- zgeode:[.78,.56,1],zrose:[1,.6,.72],zglobe:[.66,.6,1],zvanity:[1,.8,.86],zspiral:[.9,.92,1],zcase:[.9,.92,1],ymoonway:[.6,.78,1],ybells:[.74,.72,1],yshroom:[.56,.9,1],ycrystal:[.76,.58,1],ylotus:[1,.74,.66],yrain:[.86,.84,1],yfount:[.62,.88,1],yisle:[.72,.88,1]};
+ zgeode:[.78,.56,1],zrose:[1,.6,.72],zglobe:[.66,.6,1],zvanity:[1,.8,.86],zspiral:[.9,.92,1],zcase:[.9,.92,1],ymoonway:[.6,.78,1],ybells:[.74,.72,1],yshroom:[.56,.9,1],ycrystal:[.76,.58,1],ylotus:[1,.74,.66],yrain:[.86,.84,1],yfount:[.62,.88,1],yisle:[.72,.88,1],
+ zfiber:[.72,.7,1],zneon:[1,.5,.78],zplume:[1,.8,.84],zbubble:[.6,.84,1],zblossom:[1,.68,.84],zwhale:[.6,.74,1],zhearth:[1,.6,.5],zreef:[.42,.84,1],yjewel:[.78,.72,1],ytorch:[1,.64,.3],yfirepit:[1,.58,.3],ytunnel:[1,.78,.88],ydandel:[.96,.94,1],yjets:[.6,.86,1],ydome:[.8,.8,1],
+ wpool:[.42,.88,1],wslide:[.42,.88,1],wlagoon:[.44,.94,.94],winfin:[.5,.62,1],wspa:[.8,.68,1],wlotus:[1,.66,.8]};
 const reach={candles:2.6,lampmush:3,lava:2.8,neon:3.6,halloween:3,chandelier:6.6,postlamp:6,gardenlamp:3.6,campfire:5.5,fireplace:5.5,
  tjar:2.8,pcrystal:2.8,pbook:3,ktrain:5.5,hgate:5.5,hcarousel:6.5,hwheel:7,barch:5.6,bdolphin:5.6,tbutter:6,ttree:7,gtree:6.4,gmoon:6.8,pdragon:5.6,ichand:6.8,icastle:6.4,rlan:6.6,rdragon:6.2,splanet:6.4,sgate:6.4,hchand:7,hphoenix:6,hpalace:7,
- zstars:2.8,zgeode:2.6,zrose:2.4,zglobe:2.8,zcandle:3.2,zmoon:5.4,zspiral:7,ymoonway:2.8,yfence:2.4,ybells:3.4,yshroom:4.2,ystreet:6,ystring:6,ylantern:6,ymoon:5.6,yarch:6,ydeer:5.4,yfount:5.6,ytree:7.4,yisle:6.4};
+ zstars:2.8,zgeode:2.6,zrose:2.4,zglobe:2.8,zcandle:3.2,zmoon:5.4,zspiral:7,ymoonway:2.8,yfence:2.4,ybells:3.4,yshroom:4.2,ystreet:6,ystring:6,ylantern:6,ymoon:5.6,yarch:6,ydeer:5.4,yfount:5.6,ytree:7.4,yisle:6.4,
+ zfiber:3,zneon:3.8,zbubble:4.6,zblossom:6,zcourt:7.4,zwhale:6,zhearth:6,zreef:5.6,yjewel:3.2,ytorch:5.4,ymoons:4.8,yfirepit:6.4,ytunnel:6.6,ydandel:6.6,yjets:6.4,ydome:6,wpool:5.6,wslide:5.6,wlagoon:5.8,winfin:6,wspa:4.6,wlotus:2.4,wpalm:5.4};
 const dense=6;
 export function lampPicture(home,rows,box,skip){
  const W=Math.round(box.w*dense),D=Math.round(box.d*dense),light=new Float32Array(W*D*rows*3),ao=new Float32Array(W*D*rows).fill(1),data=new Uint8Array(W*D*rows*4);

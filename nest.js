@@ -1,33 +1,34 @@
-import {releasePhoto} from './photo-export.js?v=9f576b73d460';
-import {counted,decode,leftOf,lotOf,nestState,packs,placed,tally} from './nest-rules.js?v=9f576b73d460';
-import {adoptDrafts,isVip,limitOf} from './nest-orders.js?v=9f576b73d460';
-import {ladders} from './nest-ladder.js?v=9f576b73d460';
-import * as view from './nest-view.js?v=9f576b73d460';
-import {icon} from './nest-view.js?v=9f576b73d460';
-import {cover,painted} from './nest-loading.js?v=9f576b73d460';
-import {nestKeep} from './nest-keep.js?v=9f576b73d460';
-import {nestPage} from './nest-page.js?v=9f576b73d460';
-import {nestDrawer} from './nest-drawer.js?v=9f576b73d460';
-import {nestLessons} from './nest-lessons.js?v=9f576b73d460';
-import {nestModes} from './nest-modes.js?v=9f576b73d460';
-import {nestYard} from './nest-yard.js?v=9f576b73d460';
-import {nestTrial} from './nest-trial.js?v=9f576b73d460';
-import {nestHeld} from './nest-held.js?v=9f576b73d460';
-import {nestDraft} from './nest-draft.js?v=9f576b73d460';
-import {nestReview} from './nest-review.js?v=9f576b73d460';
-import {nestMoving} from './nest-moving.js?v=9f576b73d460';
-import {nestTouch} from './nest-touch.js?v=9f576b73d460';
-import {nestUse} from './nest-use.js?v=9f576b73d460';
-import {nestSheets} from './nest-sheets.js?v=9f576b73d460';
-import {nestGaze} from './nest-gaze.js?v=9f576b73d460';
-import {nestRise} from './nest-rise.js?v=9f576b73d460';
-import {nestRooms} from './nest-rooms.js?v=9f576b73d460';
-import {nestVisits} from './nest-visits.js?v=9f576b73d460';
-import {nestGrand} from './nest-grand.js?v=9f576b73d460';
-import {nestPortals} from './nest-portals.js?v=9f576b73d460';
-import {nestMeet} from './nest-meet.js?v=9f576b73d460';
-import {nestRecital} from './nest-recital.js?v=9f576b73d460';
-import {nestTaps} from './nest-taps.js?v=9f576b73d460';
+import {releasePhoto} from './photo-export.js?v=74445d3fbd6d';
+import {counted,decode,leftOf,lotOf,nestState,packs,placed,tally} from './nest-rules.js?v=74445d3fbd6d';
+import {adoptDrafts,isVip,limitOf} from './nest-orders.js?v=74445d3fbd6d';
+import {ladders} from './nest-ladder.js?v=74445d3fbd6d';
+import {shelfIds} from './nest-special.js?v=74445d3fbd6d';
+import * as view from './nest-view.js?v=74445d3fbd6d';
+import {icon} from './nest-view.js?v=74445d3fbd6d';
+import {cover,painted} from './nest-loading.js?v=74445d3fbd6d';
+import {nestKeep} from './nest-keep.js?v=74445d3fbd6d';
+import {nestPage} from './nest-page.js?v=74445d3fbd6d';
+import {nestDrawer} from './nest-drawer.js?v=74445d3fbd6d';
+import {nestLessons} from './nest-lessons.js?v=74445d3fbd6d';
+import {nestModes} from './nest-modes.js?v=74445d3fbd6d';
+import {nestYard} from './nest-yard.js?v=74445d3fbd6d';
+import {nestTrial} from './nest-trial.js?v=74445d3fbd6d';
+import {nestHeld} from './nest-held.js?v=74445d3fbd6d';
+import {nestDraft} from './nest-draft.js?v=74445d3fbd6d';
+import {nestReview} from './nest-review.js?v=74445d3fbd6d';
+import {nestMoving} from './nest-moving.js?v=74445d3fbd6d';
+import {nestTouch} from './nest-touch.js?v=74445d3fbd6d';
+import {nestUse} from './nest-use.js?v=74445d3fbd6d';
+import {nestSheets} from './nest-sheets.js?v=74445d3fbd6d';
+import {nestGaze} from './nest-gaze.js?v=74445d3fbd6d';
+import {nestRise} from './nest-rise.js?v=74445d3fbd6d';
+import {nestRooms} from './nest-rooms.js?v=74445d3fbd6d';
+import {nestVisits} from './nest-visits.js?v=74445d3fbd6d';
+import {nestGrand} from './nest-grand.js?v=74445d3fbd6d';
+import {nestPortals} from './nest-portals.js?v=74445d3fbd6d';
+import {nestMeet} from './nest-meet.js?v=74445d3fbd6d';
+import {nestRecital} from './nest-recital.js?v=74445d3fbd6d';
+import {nestTaps} from './nest-taps.js?v=74445d3fbd6d';
 // Tổ Ấm: a home to build, furnish and walk through. This file joins the parts of the
 // screen; the rules live in nest-rules.js, the words in nest-view.js.
 
@@ -71,7 +72,7 @@ export function openTable({root,user,save,name,profile,tone,keys,toast,esc,onBac
  const vip=()=>free()&&isVip(ui.ctx.i);
  const seen=()=>({state:ui.state,f:ui.scene.view.f,placed:placed(ui.home),free:free(),coins:user.coins,gems:user.gems||0,user});
  // Placing freely: no grid, no walls that pull, pieces on top of each other.
- const isShelf=k=>['ngoc','canh','nhac'].includes(k);
+ const isShelf=k=>shelfIds.includes(k);
  const left=key=>free()?Infinity:leftOf(ui.state,ui.home,key),usable=key=>left(key)>0;
  // How many of a finish are missing: for what is on show, or for the next place.
  const short=key=>{const n=left(key);return counted(key)&&ui.trial?.key===key?Math.max(0,-n):n>0?0:1};

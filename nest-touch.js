@@ -1,10 +1,10 @@
 // Fingers, mouse and keys on the picture of the home, and what each of them starts.
-import {items} from './nest-data.js?v=9f576b73d460';
-import {groundAt,kindAt,lotOf,thick} from './nest-rules.js?v=9f576b73d460';
-import {keepOn} from './nest-tops.js?v=9f576b73d460';
-import {carry,hang,ridersOf,settle,spotOf,topOver,trouble} from './nest-hands.js?v=9f576b73d460';
-import {gleams} from './nest-spells.js?v=9f576b73d460';
-import {canAct,canRide} from './nest-play.js?v=9f576b73d460';
+import {items} from './nest-data.js?v=74445d3fbd6d';
+import {groundAt,kindAt,lotOf,thick} from './nest-rules.js?v=74445d3fbd6d';
+import {keepOn} from './nest-tops.js?v=74445d3fbd6d';
+import {carry,hang,ridersOf,settle,spotOf,topOver,trouble} from './nest-hands.js?v=74445d3fbd6d';
+import {gleams} from './nest-spells.js?v=74445d3fbd6d';
+import {canAct,canRide} from './nest-play.js?v=74445d3fbd6d';
 
 export function nestTouch(app){
  const {
@@ -61,6 +61,7 @@ export function nestTouch(app){
    if(bridge)app.crossTo(bridge);else if(p)ui.scene.driveTo(p.x,p.z);
    return
   }
+  if(ui.scene.swimTo(e.x,e.y))return;
   if(it&&locked(it)){refuse();return}
   // A fire goes on and off with a tap. The button beside it is for warming up.
   if(it&&(canRide(it.id)||canAct(it.id))&&it.id!=='campfire'&&ui.scene.playing?.it!==it){ui.outing.cut();ui.outing.use(it);return}

@@ -1,10 +1,11 @@
-import {items} from './nest-data.js?v=9f576b73d460';
-import {footprint} from './nest-rules.js?v=9f576b73d460';
-import {canRide,canAct,rides} from './nest-play.js?v=9f576b73d460';
-import {isQuiet,nearestOf,offerOf,useOf} from './nest-use.js?v=9f576b73d460';
-import {icon} from './nest-view.js?v=9f576b73d460';
-import {startOf,hornOf} from './nest-acts.js?v=9f576b73d460';
-import {canPlay} from './nest-music.js?v=9f576b73d460';
+import {items} from './nest-data.js?v=74445d3fbd6d';
+import {footprint} from './nest-rules.js?v=74445d3fbd6d';
+import {canRide,canAct,rides} from './nest-play.js?v=74445d3fbd6d';
+import {isQuiet,nearestOf,offerOf,useOf} from './nest-use.js?v=74445d3fbd6d';
+import {icon} from './nest-view.js?v=74445d3fbd6d';
+import {startOf,hornOf} from './nest-acts.js?v=74445d3fbd6d';
+import {basins} from './nest-basins.js?v=74445d3fbd6d';
+import {canPlay} from './nest-music.js?v=74445d3fbd6d';
 // The buttons of a stroll: one that offers what the piece beside the player is for,
 // and a stick, a horn and a way to get off or stand up again. On foot the stick is
 // there as well, in both views that follow the player.
@@ -13,7 +14,7 @@ const arrows={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0],w
 export function outings({box,scene,home,free,tone,toast,parked,started,cross,borrowed,sight,act,locked,motor,songs}){
  const near=box.querySelector('.nsNear'),lamp=box.querySelector('[data-out=light]'),panel=box.querySelector('.nsRide'),pressed=new Set();
  let offer=null,lastOffer='',looked=0,low=false,pull=null,view=null,leaving=false,afoot=false,resting=false,seen='',finger=null;
- const riding=()=>scene.playing?.kind==='ride',on=()=>!!scene.playing;
+ const riding=()=>scene.playing?.kind==='ride',swimming=()=>!!scene.playing?.pool&&!scene.playing.show,on=()=>!!scene.playing;
  const walking=()=>!on()&&free()&&!!scene.hero;
  // How far the player stands from the edge of a piece.
  function gap(it,h){const p=footprint(it),c=Math.cos(p.a),s=Math.sin(p.a),x=h.x-it.x,z=h.z-it.z;return Math.hypot(Math.max(0,Math.abs(x*c-z*s)-p.w),Math.max(0,Math.abs(x*s+z*c)-p.d))}
@@ -35,7 +36,7 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,bor
   else if(deal){near.disabled=deal.full;near.innerHTML=icon(deal.icon)+'<span><b>'+deal.say+'</b><small>'+deal.name+'</small></span>'}
  }
  function show(){
-  const q=scene.playing,follows=scene.cam!=='free',says=q?.kind==='ride'?'Cần lái.':q?q.kind==='act'&&follows?'Cần đi.':'':afoot?'Cần đi.':'';
+  const q=scene.playing,follows=scene.cam!=='free',says=q?.kind==='ride'?'Cần lái.':swimming()?'Cần bơi.':q?q.kind==='act'&&follows?'Cần đi.':'':afoot?'Cần đi.':'';
   panel.hidden=!q&&!afoot&&!resting;box.classList.toggle('riding',!!q);box.classList.toggle('afoot',!q&&afoot);box.classList.toggle('resting',!q&&resting);panel.dataset.kind=q?.kind||'walk';
   // The stick stays the same one, so a finger on it may go on walking.
   let stick=panel.querySelector('.nsStick');
@@ -47,7 +48,7 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,bor
   panel.querySelector('.nsOut')?.remove();
   if(!q){if(resting)panel.insertAdjacentHTML('beforeend','<div class="nsOut"><button class="go" data-out="off">'+icon('walk')+'<span>Đứng dậy</span></button></div>');return}
   panel.insertAdjacentHTML('beforeend',
-   '<div class="nsOut">'+(q.kind==='ride'?'<button data-out="horn">'+icon(rides[q.it.id].sit==='bike'||rides[q.it.id].sit==='kick'?'bell':'horn')+'<span>'+(rides[q.it.id].sit==='saddle'?'Gọi':'Bấm còi')+'</span></button>':canPlay(q.it?.id)?'<button data-out="songs">'+icon('music')+'<span>Chọn bài</span></button>':'')+'<button class="go" data-out="off">'+icon('walk')+'<span>'+(q.kind==='ride'?rides[q.it.id].fly?'Hạ xuống':rides[q.it.id].sit==='push'?'Buông xe':'Xuống xe':q.kind==='passenger'?'Xuống xe':q.a?.end||(q.a?.do==='soak'?'Bước ra':q.a?.do==='swim'?'Lên bờ':'Thôi chơi'))+'</span></button></div>')
+   '<div class="nsOut">'+(swimming()?'<button data-out="leap">'+icon('jump')+'<span>'+basins[q.it.id].leap[0]+'</span></button>':'')+(q.kind==='ride'?'<button data-out="horn">'+icon(rides[q.it.id].sit==='bike'||rides[q.it.id].sit==='kick'?'bell':'horn')+'<span>'+(rides[q.it.id].sit==='saddle'?'Gọi':'Bấm còi')+'</span></button>':canPlay(q.it?.id)?'<button data-out="songs">'+icon('music')+'<span>Chọn bài</span></button>':'')+'<button class="go" data-out="off">'+icon('walk')+'<span>'+(q.kind==='ride'?rides[q.it.id].fly?'Hạ xuống':rides[q.it.id].sit==='push'?'Buông xe':'Xuống xe':q.kind==='passenger'?'Xuống xe':q.a?.end||(q.a?.do==='soak'?'Bước ra':q.a?.do==='swim'?'Lên bờ':'Thôi chơi'))+'</span></button></div>')
  }
  function use(it){
   if(it.side){near.hidden=true;offer=null;cross(it);return}
@@ -62,7 +63,7 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,bor
  }
  function off(){
   if(!on()&&resting){scene.rise();tone('back');return}
-  if(!on()||leaving||scene.crossing)return;leaving=true;if(riding()){pull=null;pressed.clear()}tone('back');
+  if(!on()||leaving||scene.crossing)return;leaving=true;if(riding()||swimming()){pull=null;pressed.clear()}tone('back');
   if(riding()&&rides[scene.playing.it.id]?.fly)toast('Đang hạ xuống chỗ trống gần nhất.');
   scene.park(old=>{leaving=false;back();show();if(old)parked(old);looked=0})
  }
@@ -94,13 +95,14 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,bor
    if(offer&&!near.hidden&&free()&&items[offer.id]?.lamp){act(offer,null,'lamp');look()}
    return
   }
-  if(b.dataset.out==='use'){if(offer)use(offer)}else if(b.dataset.out==='off')off();else if(b.dataset.out==='songs')songs();else horn()
+  if(b.dataset.out==='use'){if(offer)use(offer)}else if(b.dataset.out==='off')off();else if(b.dataset.out==='songs')songs();else if(b.dataset.out==='leap')scene.leap();else horn()
  };
  box.addEventListener('click',press);
  const down=e=>{
   if(!box.isConnected||box.classList.contains('tuning')||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,[contenteditable]'))return;
   const k=e.key.toLowerCase();
   if(k==='e'&&!e.repeat){if(on()||resting){off();e.preventDefault()}else if(offer&&!near.hidden&&free()){use(offer);e.preventDefault()}return}
+  if(k===' '&&swimming()&&!e.target.closest?.('button')){if(!e.repeat)scene.leap();e.preventDefault();return}
   if(!riding()){if(arrows[k]&&(walking()||scene.playing?.kind==='act'&&free())&&(e.target===document.body||e.target.closest?.('.nsView,.nsStick'))){pressed.add(k);e.preventDefault();e.stopPropagation()}return}
   if(k===' '&&!e.target.closest?.('button')){horn();e.preventDefault();return}
   if(arrows[k]){pressed.add(k);e.preventDefault();e.stopPropagation()}
@@ -120,11 +122,11 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,bor
    // Another view while busy with a piece brings the stick, or takes it away.
    if(scene.cam!==seen){seen=scene.cam;if(scene.playing?.kind==='act')show()}
    // Whoever pulls the stick while busy with a piece has had enough of it.
-   if(scene.playing?.kind==='act'&&!leaving&&free()&&scene.cam!=='free'&&(pressed.size||pull&&Math.hypot(...pull)>.45))off();
-   if(riding()||walking()){
+   if(scene.playing?.kind==='act'&&!swimming()&&!leaving&&free()&&scene.cam!=='free'&&(pressed.size||pull&&Math.hypot(...pull)>.45))off();
+   if(riding()||swimming()||walking()){
     let [x,y]=pull||[0,0];for(const k of pressed){x+=arrows[k][0];y+=arrows[k][1]}
     const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}
-    const c=Math.cos(scene.goal.yaw),s=Math.sin(scene.goal.yaw),go=riding()?scene.steer:scene.walkBy;
+    const c=Math.cos(scene.goal.yaw),s=Math.sin(scene.goal.yaw),go=riding()||swimming()?scene.steer:scene.walkBy;
     if(l>.05)go(x*c+y*s,-x*s+y*c);else go(0,0)
    }else scene.walkBy(0,0)
    if(now>looked){
