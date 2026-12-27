@@ -1,10 +1,10 @@
-import * as T from './three.module.min.js?v=9d4e44d18f06';
-import {kit,shade} from './nest-kit.js?v=9d4e44d18f06';
-import {walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=9d4e44d18f06';
-import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded} from './nest-rules.js?v=9d4e44d18f06';
-import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=9d4e44d18f06';
-import {hasSkyline,manorShine,manorTiles,skyline} from './nest-towers.js?v=9d4e44d18f06';
-import {dress} from './nest-paint.js?v=9d4e44d18f06';
+import * as T from './three.module.min.js?v=2ce6ae96bec5';
+import {kit,shade} from './nest-kit.js?v=2ce6ae96bec5';
+import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=2ce6ae96bec5';
+import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded} from './nest-rules.js?v=2ce6ae96bec5';
+import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=2ce6ae96bec5';
+import {hasSkyline,manorShine,manorTiles,skyline} from './nest-towers.js?v=2ce6ae96bec5';
+import {dress} from './nest-paint.js?v=2ce6ae96bec5';
 // Turns a plan into walls, floors, a roof and the island below it.
 const half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
 // Flat pieces that carry a picture: corners go around the way the front is seen.
@@ -520,7 +520,7 @@ export function lampPicture(home,rows,box,skip){
  for(const it of home.items){
   const q=items[it.id];if(it.f>=rows||it.n===skip)continue;
   const row=it.f*D;
-  if(kindAt(it)==='f'&&it.id!=='stairs'&&it.y<.5){
+  if(kindAt(it)==='f'&&!isStair(it.id)&&it.y<.5){
    // Soft dark ground below and around furniture.
    const a=it.r*Math.PI/180,c=Math.cos(a),s=Math.sin(a),w=q.w*it.s/200,d=q.d*it.s/200,r=Math.hypot(w,d)+.4,deep=Math.min(.42,.2+q.h*.3);
    for(let j=Math.max(0,Math.floor((it.z-r-box.z)*dense));j<Math.min(D,(it.z+r-box.z)*dense);j++)for(let i=Math.max(0,Math.floor((it.x-r-box.x)*dense));i<Math.min(W,(it.x+r-box.x)*dense);i++){

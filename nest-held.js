@@ -1,11 +1,11 @@
 // The piece in hand: taking it, trying it, turning and sizing it, buying it and putting it away.
-import {items} from './nest-data.js?v=9d4e44d18f06';
-import {most,addItem,kindAt,storePieces,fromStore,lotOf,placed,wallHigh} from './nest-rules.js?v=9d4e44d18f06';
-import {inRoom,lent} from './nest-orders.js?v=9d4e44d18f06';
-import {isPrize,mayBuy,placeOf} from './nest-ladder.js?v=9d4e44d18f06';
-import {carry,hangUp,headOf,onCeiling,openSpot,openTop,openWall,ridersOf,settle,spotOf,takeDown,trouble,vehicleFloor} from './nest-hands.js?v=9d4e44d18f06';
-import * as view from './nest-view.js?v=9d4e44d18f06';
-import {extend,isRow,swing} from './nest-rows.js?v=9d4e44d18f06';
+import {isStair,items} from './nest-data.js?v=2ce6ae96bec5';
+import {most,addItem,kindAt,storePieces,fromStore,lotOf,placed,wallHigh} from './nest-rules.js?v=2ce6ae96bec5';
+import {inRoom,lent} from './nest-orders.js?v=2ce6ae96bec5';
+import {isPrize,mayBuy,placeOf} from './nest-ladder.js?v=2ce6ae96bec5';
+import {carry,hangUp,headOf,onCeiling,openSpot,openTop,openWall,ridersOf,settle,spotOf,takeDown,trouble,vehicleFloor,stairFloor} from './nest-hands.js?v=2ce6ae96bec5';
+import * as view from './nest-view.js?v=2ce6ae96bec5';
+import {extend,isRow,swing} from './nest-rows.js?v=2ce6ae96bec5';
 
 export function nestHeld(app){
  const {ui,user,tone,toast,box,find,free,room,keep,done,pay,bar,side,hint,drawer,untry}=app;
@@ -46,6 +46,7 @@ export function nestHeld(app){
    if(paid&&ui.wasAt&&!trouble(ui.home,Object.assign(it,ui.wasAt),ui.level,true))ui.scene.touch(it);
    else if(paid&&!free()){storePieces(ui.home,[it]);lost=true}else{ui.home.items=ui.home.items.filter(o=>o!==it);lost=paid}
   }
+  if(isStair(it.id))ui.scene.refresh('floors','walls');
   ui.scene.refresh('items');if(lost)done();if(ui.mode==='deco')drawer();side()
  }
  // A guest's bed that stands in the garden: light up the room it belongs in.
@@ -55,7 +56,7 @@ export function nestHeld(app){
   if(out)hint('inside');else if(free()&&find('.nsHint').dataset.stay)find('.nsHint').hidden=true
  }
  function after(it){
-  it.id==='stairs'?ui.scene.refresh('floors','walls','items'):ui.scene.refresh('items');ui.wasAt=spotOf(it);if(!ui.ghost)done();glow();if(ui.held===it)drawer()
+  isStair(it.id)?ui.scene.refresh('floors','walls','items'):ui.scene.refresh('items');ui.wasAt=spotOf(it);if(!ui.ghost)done();glow();if(ui.held===it)drawer()
  }
  function pick(id){
   const q=items[id],stock=(ui.state.own[id]||0)-(placed(ui.home)[id]||0),borrow=free();
@@ -64,7 +65,7 @@ export function nestHeld(app){
   if(ui.home.items.length>=room()&&(borrow||stock>0)){tone('error');toast(borrow?'Phòng này đã đầy đồ rồi.':'Nhà đã đầy '+room()+' món. Nâng cấp nhà để đặt thêm.');return}
   const f=ui.scene.view.f,{x,z}=ui.scene.goal;
   if(vehicleFloor(id,f)){tone('error');toast(vehicleFloor(id,f));return}
-  if(id==='stairs'&&f+1>=lotOf(ui.level).floors){tone('error');toast('Cầu thang cần có tầng trên. Lên nhà cấp 3 để xây hai tầng.');return}
+  if(isStair(id)){const why=stairFloor(ui.level,f);if(why){tone('error');toast(why);return}}
   drop();
   const it=addItem(ui.home,id,{f,x,z}),lost=()=>{ui.home.items=ui.home.items.filter(o=>o!==it);tone('error')};
   const take=!borrow&&stock>0&&fromStore(ui.home,it);
@@ -103,7 +104,7 @@ export function nestHeld(app){
   const riders=ridersOf(ui.home,it);quiet();ui.held=null;ui.ghost=false;ui.scene.hold(null);ui.scene.zone([]);
   if(free())ui.home.items=ui.home.items.filter(o=>o!==it&&!riders.includes(o));
   else storePieces(ui.home,[...riders,it]);
-  tone('barn');it.id==='stairs'?ui.scene.refresh('floors','walls','items'):ui.scene.refresh('items');done();drawer();side()
+  tone('barn');isStair(it.id)?ui.scene.refresh('floors','walls','items'):ui.scene.refresh('items');done();drawer();side()
  }
  function change(fn){
   const it=ui.held,riders=ridersOf(ui.home,it),was=spotOf(it);ui.told=0;fn(it);
@@ -140,7 +141,7 @@ export function nestHeld(app){
     near(true);return
    }
   }
-  if(k==='turn'){change(o=>{o.r=(Math.round(o.r/45)*45+(o.id==='stairs'?90:45))%360;if(o.id==='stairs'||kindAt(o)!=='t'&&o.r%90===0)settle(ui.home,o,o.x,o.z,{lot:lotOf(ui.level)})});tone('adjust',it.r/12);drawer();return}
+  if(k==='turn'){change(o=>{o.r=(Math.round(o.r/45)*45+(isStair(o.id)?90:45))%360;if(isStair(o.id)||kindAt(o)!=='t'&&o.r%90===0)settle(ui.home,o,o.x,o.z,{lot:lotOf(ui.level)})});tone('adjust',it.r/12);drawer();return}
   if(k==='copy'){const {r,id,c,s,t,hung}=it;pick(id);if(ui.held&&ui.held!==it&&ui.held.id===id&&!isRow(it)&&items[id].kind!=='w'){change(o=>{if(hung)hangUp(ui.home,o,ui.scene.tall);else o.r=r;if(ui.ghost)Object.assign(o,{s,c,t})});drawer()}return}
   ui.panel=ui.panel===k?'':k;tone('tab',1);drawer()
  }

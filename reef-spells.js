@@ -1,6 +1,6 @@
-import * as T from './three.module.min.js?v=9d4e44d18f06';
-import {noise,bits,kinds} from './spell-shapes.js?v=9d4e44d18f06';
-import {prismBuild} from './reef-prism.js?v=9d4e44d18f06';
+import * as T from './three.module.min.js?v=2ce6ae96bec5';
+import {noise,bits,kinds} from './spell-shapes.js?v=2ce6ae96bec5';
+import {prismBuild} from './reef-prism.js?v=2ce6ae96bec5';
 
 // The power of the highest fish: a ribbon that follows the way the fish has
 // swum, small things that come loose from it and a wreath when it rolls. One

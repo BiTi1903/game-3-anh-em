@@ -1,6 +1,6 @@
-import {outing,outings} from './island-games.js?v=9d4e44d18f06';
-import {group} from './models.js?v=9d4e44d18f06';
-import {glyph} from './scene-ui.js?v=9d4e44d18f06';
+import {outing,outings} from './island-games.js?v=2ce6ae96bec5';
+import {group} from './models.js?v=2ce6ae96bec5';
+import {glyph} from './scene-ui.js?v=2ce6ae96bec5';
 
 // Collectibles and hit areas use the same world coordinates and camera.
 // Only the active clue is animated. Shared geometry belongs to the island.

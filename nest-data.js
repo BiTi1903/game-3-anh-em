@@ -1,10 +1,10 @@
-import {numbers,table,derive} from './numbers.js?v=9d4e44d18f06';
-import {sets} from './nest-treasure.js?v=9d4e44d18f06';
-import {special} from './nest-special.js?v=9d4e44d18f06';
-import {purse} from './shop-numbers.js?v=9d4e44d18f06';
-import {vipJobs,ruleNames} from './nest-vip.js?v=9d4e44d18f06';
-import {hangs,heightOf} from './nest-tops.js?v=9d4e44d18f06';
-export {nestPay} from './nest-pay.js?v=9d4e44d18f06';
+import {numbers,table,derive} from './numbers.js?v=2ce6ae96bec5';
+import {sets} from './nest-treasure.js?v=2ce6ae96bec5';
+import {special} from './nest-special.js?v=2ce6ae96bec5';
+import {purse} from './shop-numbers.js?v=2ce6ae96bec5';
+import {vipJobs,ruleNames} from './nest-vip.js?v=2ce6ae96bec5';
+import {hangs,heightOf} from './nest-tops.js?v=2ce6ae96bec5';
+export {nestPay} from './nest-pay.js?v=2ce6ae96bec5';
 // Everything that can stand in Tổ Ấm and what it costs. The page and the server
 // read the same tables. Ids are saved in player profiles: never rename one.
 
@@ -38,14 +38,14 @@ export const portals={
 
 export const cats=[
  ...special.map(q=>[q.id,q.name,q.icon]),
- ['khach','Phòng khách'],['ngu','Phòng ngủ'],['bep','Bếp & ăn'],['tam','Phòng tắm'],['lam','Học & chơi'],['den','Đèn'],
+ ['khach','Phòng khách'],['thang','Cầu thang','up'],['ngu','Phòng ngủ'],['bep','Bếp & ăn'],['tam','Phòng tắm'],['lam','Học & chơi'],['den','Đèn'],
  ['tuong','Treo tường'],['tham','Thảm'],['cay','Cây & hoa'],['nho','Đồ nhỏ'],['vuon','Sân vườn'],['xe','Xe cộ'],['viet','Quê Việt'],['le','Lễ hội'],['thu','Thú cưng']
 ];
 export const styles={moc:'Mộc mạc',keo:'Kẹo ngọt',hien:'Hiện đại',sang:'Hoàng gia',viet:'Quê Việt',le:'Lễ hội',xanh:'Thiên nhiên',hoi:'Hội chợ',bien:'Đại dương',tien:'Cổ tích',trang:'Cung trăng',phep:'Phép thuật',bang:'Băng tuyết',rong:'Cung đình',sao:'Vũ trụ',thien:'Thiên cung',lanh:'Lấp lánh',mong:'Vườn mộng mơ',lien:'Lưu ly',tinhvan:'Tinh tú'};
 // The styles with their own shelf in the shop. The others belong to Kho báu.
 export const shopStyles=['moc','keo','hien','sang','viet','le','xanh'];
 // What a guest can ask for. The words follow "cần".
-export const kinds={seat:'ghế',sofa:'sofa',bed:'giường',table:'bàn',store:'tủ hoặc kệ',light:'đèn',plant:'cây xanh',art:'tranh hoặc đồ treo',rug:'thảm',cook:'bếp nấu',sink:'bồn rửa',fridge:'tủ lạnh',bath:'bồn tắm hoặc vòi sen',toilet:'bồn cầu',play:'đồ chơi',music:'nhạc cụ',screen:'màn hình',book:'sách',pet:'đồ cho thú cưng',water:'hồ nước',fire:'lửa ấm',fest:'đồ lễ hội',mirror:'gương',food:'món ăn',flower:'hoa',ride:'xe'};
+export const kinds={seat:'ghế',sofa:'sofa',bed:'giường',table:'bàn',store:'tủ hoặc kệ',light:'đèn',plant:'cây xanh',art:'tranh hoặc đồ treo',rug:'thảm',cook:'bếp nấu',sink:'bồn rửa',fridge:'tủ lạnh',bath:'bồn tắm hoặc vòi sen',toilet:'bồn cầu',play:'đồ chơi',music:'nhạc cụ',screen:'màn hình',book:'sách',pet:'đồ cho thú cưng',water:'hồ nước',fire:'lửa ấm',fest:'đồ lễ hội',mirror:'gương',food:'món ăn',flower:'hoa',ride:'xe',stair:'cầu thang'};
 
 // id | name | group | width | depth | height | gold | comfort | home level |
 // place (f floor, r rug, w wall, t on a table, c ceiling) | style | kinds | more
@@ -355,7 +355,15 @@ const rare=sets.flatMap(q=>q.rows.trim().split('\n').map(row=>{const [id,name,w,
 const stones={},fancy=special.flatMap(q=>q.rows.trim().split('\n').map(row=>{const [id,name,w,d,h,price,gems,comfort,level,kind,tags,more]=row.split('|');if(gems)stones[id]=num(gems);return [id,name,q.id,w,d,h,price,comfort,level,kind,q.style,tags,more].join('|')}));
 // What every home needs: as many as the player likes, for nothing.
 const basics=new Set(['stool','bed1','table2','chair','lamptable','mat','bush','fence','stones']);
-export const items=Object.fromEntries([...rows.trim().split('\n'),...rare,...fancy].map(line=>{
+// Append new rows after existing price entries. The first staircase keeps its old shelf and id.
+const flights=[
+ 'stairbamboo|Cầu thang Trúc Xanh|thang|1|3|2.8|260|9|3|f|viet|stair|',
+ 'stairbloom|Cầu thang Hoa Đào|thang|1|3|2.8|340|12|3|f|keo|stair|',
+ 'stairroyal|Cầu thang Hoàng Gia|thang|1|3|2.8|480|16|3|f|sang|stair|',
+ 'stairnight|Cầu thang Ngân Hà|thang|1|3|2.8|560|18|3|f|sao|stair|'
+];
+export const isStair=id=>id==='stairs'||items[id]?.cat==='thang';
+export const items=Object.fromEntries([...rows.trim().split('\n'),...rare,...fancy,...flights].map(line=>{
  const [id,name,cat,w,d,h,price,comfort,level,kind,style,tags,more='']=line.split('|'),extra={};
  for(const part of more.split(/[ ,]/))if(part)extra[part[0]]=part.length>1?num(part.slice(1)):1;
  return [id,{id,name,cat,w:num(w),d:num(d),h:num(h),price:num(price),gems:stones[id]||0,comfort:num(comfort),level:num(level),kind,style,tags:tags.split(','),

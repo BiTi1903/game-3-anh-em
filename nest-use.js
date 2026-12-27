@@ -1,17 +1,17 @@
 // What a piece of the home offers somebody who walks up to it, and what happens
 // then. The button beside the player and a tap on the piece both come here.
-import {items} from './nest-data.js?v=9d4e44d18f06';
-import {available,capacity} from './nest-seats.js?v=9d4e44d18f06';
-import {canAct,canRide,verbOf} from './nest-play.js?v=9d4e44d18f06';
-import {chores} from './nest-chores.js?v=9d4e44d18f06';
-import {canCast,gleams,isSpecial} from './nest-spells.js?v=9d4e44d18f06';
-import {soundOf} from './nest-acts.js?v=9d4e44d18f06';
-import {refusal} from './nest-share.js?v=9d4e44d18f06';
+import {isStair,items} from './nest-data.js?v=2ce6ae96bec5';
+import {available,capacity} from './nest-seats.js?v=2ce6ae96bec5';
+import {canAct,canRide,verbOf} from './nest-play.js?v=2ce6ae96bec5';
+import {chores} from './nest-chores.js?v=2ce6ae96bec5';
+import {canCast,gleams,isSpecial} from './nest-spells.js?v=2ce6ae96bec5';
+import {soundOf} from './nest-acts.js?v=2ce6ae96bec5';
+import {refusal} from './nest-share.js?v=2ce6ae96bec5';
 
 // One use for each piece, the most lively one first.
 export function useOf(id){
  const q=items[id];
- return canRide(id)?'ride':canAct(id)?'act':canCast(id)?'cast':q.lie?'lie':q.seat?'sit':id==='stairs'?'stairs':q.lamp?'lamp':soundOf(id)?'sound':''
+ return canRide(id)?'ride':canAct(id)?'act':canCast(id)?'cast':q.lie?'lie':q.seat?'sit':isStair(id)?'stairs':q.lamp?'lamp':soundOf(id)?'sound':''
 }
 // A chair, a lamp, a tree or the dishes: they never hide the way to a friend.
 export const isQuiet=id=>!!chores[id]||!['ride','act','cast'].includes(useOf(id));
@@ -67,7 +67,7 @@ export function nestUse(app){
   }
   if(kind==='stairs'){
    const up=scene.hero.f===it.f?1:0,a=it.r*Math.PI/180,s=up?-1.9:1.9;
-   if(!scene.go(it.f+up,it.x+Math.sin(a)*s,it.z+Math.cos(a)*s)){tone('error');toast(up?'Tầng trên chưa có sàn ở đầu cầu thang.':'Chưa có lối xuống.')}
+   if(!scene.go(it.f+up,it.x+Math.sin(a)*s,it.z+Math.cos(a)*s)){tone('error');toast(up?'Cần sàn ở T'+(it.f+2)+' và lối trống ở cả hai đầu thang.':'Chừa lối trống ở cả hai đầu thang để đi xuống.')}
    return true
   }
   if(kind==='lamp'){

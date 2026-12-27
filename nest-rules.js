@@ -1,10 +1,10 @@
-import {openSky} from './nest-weather.js?v=9d4e44d18f06';
-import {isShare,shareOf} from './nest-share.js?v=9d4e44d18f06';
-import {bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js?v=9d4e44d18f06';
-import {vipAllowed} from './nest-vip.js?v=9d4e44d18f06';
-import {fairLadder,isPrize} from './nest-ladder.js?v=9d4e44d18f06';
-import {findsOf,validFinds} from './nest-finds.js?v=9d4e44d18f06';
-import {manors,isManor} from './nest-manors.js?v=9d4e44d18f06';
+import {openSky} from './nest-weather.js?v=2ce6ae96bec5';
+import {isShare,shareOf} from './nest-share.js?v=2ce6ae96bec5';
+import {isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js?v=2ce6ae96bec5';
+import {vipAllowed} from './nest-vip.js?v=2ce6ae96bec5';
+import {fairLadder,isPrize} from './nest-ladder.js?v=2ce6ae96bec5';
+import {findsOf,validFinds} from './nest-finds.js?v=2ce6ae96bec5';
+import {manors,isManor} from './nest-manors.js?v=2ce6ae96bec5';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
 // owns and how cosy a home is. The server uses validNest, so nothing here may
 // touch the page. How a guest judges a room is in nest-orders.js.
@@ -159,15 +159,15 @@ export function lean(it){
  return {t,x:off*Math.cos(a),y:arm?arm*(1-Math.cos(t)):Math.abs(Math.sin(t))*w*s/2,z:-off*Math.sin(a)}
 }
 // The three squares above a staircase stay open.
-function stairCells(it){
- const a=Math.round(it.r/90)%4,out=[],[dx,dz]=[[0,1],[1,0],[0,-1],[-1,0]][a];
+export function stairCells(it){
+ const out=[],[dx,dz]=stairStep(it);
  for(const t of [-1,0,1])out.push([Math.floor(it.x+dx*t),Math.floor(it.z+dz*t)]);
  return out
 }
 export const stairStep=it=>[[0,1],[1,0],[0,-1],[-1,0]][Math.round(it.r/90)%4];
 export function holesOf(home,f){
  const out=new Set();
- if(f>0)for(const it of home.items)if(it.id==='stairs'&&it.f===f-1)for(const [x,z] of stairCells(it))out.add(cell(x,z));
+ if(f>0)for(const it of home.items)if(isStair(it.id)&&it.f===f-1)for(const [x,z] of stairCells(it))out.add(cell(x,z));
  return out
 }
 // An upper floor may reach one square beyond the floor below it.

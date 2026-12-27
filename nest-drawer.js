@@ -1,10 +1,10 @@
 // The panel for work in the home: the shelves of the shop, the tools of the builder and the paints.
-import {items,levels} from './nest-data.js?v=9d4e44d18f06';
-import {lotOf,storey} from './nest-rules.js?v=9d4e44d18f06';
-import {ladders} from './nest-ladder.js?v=9d4e44d18f06';
-import * as view from './nest-view.js?v=9d4e44d18f06';
-import {icon,money} from './nest-view.js?v=9d4e44d18f06';
-import {kindOf,units} from './nest-price.js?v=9d4e44d18f06';
+import {items,levels} from './nest-data.js?v=2ce6ae96bec5';
+import {lotOf,storey} from './nest-rules.js?v=2ce6ae96bec5';
+import {ladders} from './nest-ladder.js?v=2ce6ae96bec5';
+import * as view from './nest-view.js?v=2ce6ae96bec5';
+import {icon,money} from './nest-view.js?v=2ce6ae96bec5';
+import {kindOf,units} from './nest-price.js?v=2ce6ae96bec5';
 
 const tools=[['room','Phòng'],['join','Nối'],['wall','Tường'],['door','Cửa'],['tile','Nền'],['roof','Mái'],['ground','Đất'],['erase','Xóa']];
 export function nestDrawer(app){
@@ -29,7 +29,8 @@ export function nestDrawer(app){
    else if(tool==='erase')html+=view.eraser(view.hintOf(tool,ui.mouse),ui.past.length);
    else if(tool==='room'||tool==='tile'){
     const floor=floorKey();
-    html+=view.floorPicker(floor,ui.samples,row||'<p>'+view.hintOf(tool,ui.mouse)+'</p>',ui.follow);
+    const f=ui.scene.view.f,tip=f&&tool==='room'?'Kéo trên sàn T'+f+' để vẽ phòng T'+(f+1)+'.':view.hintOf(tool,ui.mouse);
+    html+=view.floorPicker(floor,ui.samples,row||'<p>'+tip+'</p>',ui.follow);
     if(ui.samples)html+=list(kind,view.followRow(ui.follow)+view.swatches('f',{...s,chosen:ui.follow?'':floor,owned:true}))
    }else if(tool==='wall'||tool==='join')html+='<p class="nsBuildTip">'+view.hintOf(tool,ui.mouse)+'</p>'+(row&&'<div class="nsMissing">'+row+'</div>');
    else{

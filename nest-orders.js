@@ -1,8 +1,8 @@
-import {items,jobs,walls,floors,openings,kinds,styles,rooms as roomKinds,cosy,nestPay} from './nest-data.js?v=9d4e44d18f06';
-import {draft,decode,roomsOf,sidesOf,lotOf,covers,footprint,isDoor,kindAt} from './nest-rules.js?v=9d4e44d18f06';
-import {everyday,ranks,orderOpen,reach} from './nest-vip.js?v=9d4e44d18f06';
-import {placeOf} from './nest-ladder.js?v=9d4e44d18f06';
-import {money} from './format.js?v=9d4e44d18f06';
+import {isStair,items,jobs,walls,floors,openings,kinds,styles,rooms as roomKinds,cosy,nestPay} from './nest-data.js?v=2ce6ae96bec5';
+import {draft,decode,roomsOf,sidesOf,lotOf,covers,footprint,isDoor,kindAt} from './nest-rules.js?v=2ce6ae96bec5';
+import {everyday,ranks,orderOpen,reach} from './nest-vip.js?v=2ce6ae96bec5';
+import {placeOf} from './nest-ladder.js?v=2ce6ae96bec5';
+import {money} from './format.js?v=2ce6ae96bec5';
 // How a guest judges a room, and which guests are waiting. The list of orders is
 // in nest-data.js and nest-vip.js. Nothing here touches the page.
 
@@ -76,7 +76,7 @@ export const wishes={
  view:{say:r=>'Đặt '+r.n+' '+kinds[r.kind]+' cạnh cửa sổ',chip:r=>kinds[r.kind]+' cạnh cửa sổ',have:(r,s)=>s.count(r.kind).filter(it=>s.roomAt(it)&&s.windows()[it.f]?.some(w=>Math.hypot(it.x-(w.d?w.x:w.x+.5),it.z-(w.d?w.z+.5:w.z))<=reach.view)).length},
  sides:{say:r=>r.n+' '+kinds[r.kind]+' có '+kinds[r.to]+' ở cả hai bên',chip:r=>kinds[r.to]+' hai bên '+kinds[r.kind],have:(r,s)=>s.count(r.kind).filter(it=>flanked(s,it,r.to)).length},
  out:{say:r=>'Trồng '+r.n+' '+kinds[r.kind]+' ngoài sân',chip:r=>kinds[r.kind]+' ngoài sân',have:(r,s)=>s.count(r.kind).filter(it=>!it.f&&!s.roomAt(it)).length},
- up:{say:r=>'Đặt '+r.n+' '+kinds[r.kind]+' ở tầng trên, có cầu thang lên',chip:r=>kinds[r.kind]+' tầng trên',have:(r,s)=>s.home.items.some(it=>it.id==='stairs')?s.count(r.kind).filter(it=>it.f>0&&s.roomAt(it)).length:0},
+ up:{say:r=>'Đặt '+r.n+' '+kinds[r.kind]+' ở tầng trên, có cầu thang lên',chip:r=>kinds[r.kind]+' tầng trên',have:(r,s)=>s.home.items.some(it=>isStair(it.id))?s.count(r.kind).filter(it=>it.f>0&&s.roomAt(it)).length:0},
  open:{unit:'%',say:r=>'Chừa trống '+r.n+'% sàn trong nhà',chip:()=>'Sàn trống',have:(r,s)=>openFloor(s)},
  bright:{unit:'%',say:r=>'Đèn chiếu tới '+r.n+'% sàn trong nhà',chip:()=>'Đủ sáng',have:(r,s)=>lit(s)},
  paper:{unit:'%',say:r=>'Dán giấy '+names(walls,r.ids)+' lên '+r.n+'% tường trong nhà',chip:r=>'Tường '+names(walls,r.ids.slice(0,1)),have:(r,s)=>{const all=s.sides();return share(all.filter(id=>r.ids.includes(id)).length,all.length)}},

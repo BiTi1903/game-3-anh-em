@@ -1,8 +1,9 @@
+import {isStair} from './nest-data.js?v=2ce6ae96bec5';
 // Building without gaps: a new room meets the one beside it, a wall runs on to the
 // next corner, a floor goes on with the pattern at its side, a wall moves with its
 // room, and `flaws` finds what is still missing. No drawing here.
-import {carried,cell,covers,edge,footprint,holesOf,inLot,isDoor,kindAt,lotOf,roomsOf,setTile,setWall,storePieces} from './nest-rules.js?v=9d4e44d18f06';
-import {ridersOf} from './nest-hands.js?v=9d4e44d18f06';
+import {carried,cell,covers,edge,footprint,holesOf,inLot,isDoor,kindAt,lotOf,roomsOf,setTile,setWall,storePieces} from './nest-rules.js?v=2ce6ae96bec5';
+import {ridersOf} from './nest-hands.js?v=2ce6ae96bec5';
 
 const range=(a,b)=>Array.from({length:Math.max(0,b-a)},(_,i)=>a+i);
 // The room a square belongs to. Nothing means the open air.
@@ -67,7 +68,7 @@ const ahead=(q,w,way,n)=>{const v=q.line+(way>0?n:-1-n);return q.d?[v,w.z]:[w.x,
 const lineAt=(q,w,v)=>q.d?[v,w.z,1]:[w.x,v,0];
 // How far a stretch can move, whether it meets another room there, and what stops it.
 export function freeWay(home,level,q,way){
- const at=home.floors[q.f],lot=lotOf(level),front=way>0?q.b:q.a,behind=way>0?q.a:q.b,stairs=home.items.filter(it=>it.id==='stairs'&&it.f===q.f);
+ const at=home.floors[q.f],lot=lotOf(level),front=way>0?q.b:q.a,behind=way>0?q.a:q.b,stairs=home.items.filter(it=>isStair(it.id)&&it.f===q.f);
  for(let n=0;;n++){
   if(n&&q.walls.some(w=>at.walls.has(edge(...lineAt(q,w,q.line+way*n)))))return front?{most:Math.max(0,n-least),why:'Phòng bên cần rộng ít nhất '+least+' ô.'}:{most:n,met:true,why:'Đã chạm tường bên kia.'};
   const cells=q.walls.map(w=>ahead(q,w,way,n));
@@ -169,7 +170,7 @@ export function flaws(home,level,fine=[]){
    const bare=r.cells.filter(([x,z])=>!at.tiles.has(cell(x,z))&&!holes.has(cell(x,z))&&carried(home,f,x,z));
    if(bare.length)out.push({kind:'floor',f,cells:bare,room:r.cells,id:'floor:'+f+':'+cell(...r.cells[0])})
   }
-  const stairs=!f||home.items.some(it=>it.id==='stairs'&&it.f===f-1);
+  const stairs=!f||home.items.some(it=>isStair(it.id)&&it.f===f-1);
   if(!stairs&&at.tiles.size){out.push({kind:'stairs',f,cells:[...at.tiles.values()].map(t=>[t.x,t.z]),id:'stairs:'+f});continue}
   // Walk through every door, from the garden or from the head of the stairs.
   const doors=[...at.walls.values()].filter(isDoor).map(w=>sides(w).map(c=>roomAt(rooms,...c))),from=f?[...holes].map(k=>rooms.where.get(k)).filter(r=>r?.inside):[null],reached=new Set(from);
