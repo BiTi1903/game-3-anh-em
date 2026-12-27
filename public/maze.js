@@ -13,7 +13,8 @@ import {hands} from './hands.js';
 import {ic,wayOut} from './art.js';
 import {clay,grade,place} from './clay.js';
 import {skyDome,hedgeTexture,pathTexture,lampTexture,panels} from './maze-scenery.js';
-import {decimal} from './format.js';
+import {seconds} from './format.js';
+import {paperRain} from './paper-rain.js';
 const unit=2.43,lemon=0xffdc49;
 // Keyed by level, in the order of mazeLevels.
 export const gardens={
@@ -324,7 +325,7 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
  const brightness=.55+(user.mazeLight??45)*.01;
  const S=studio({compact:true,skinned:!renderer.cpu}),scene=new T.Scene(),friends=new Map(),keys=new Set(),stick=$('.mStick');
  let guide;
- let level=live()?.map||initial||people().find(a=>a.maze)?.maze?.level||1,world,art,p,start,elapsed,frame,prior=clock(),stamp=0,bob=0,won=false,look;
+ let level=live()?.map||initial||people().find(a=>a.maze)?.maze?.level||1,world,art,p,start,elapsed,frame,prior=clock(),stamp=0,bob=0,behind=0,won=false,look;
  let stickId=null,joy={x:0,y:0},room=code(),arms,actions,ready=false,crossed=false,now=0;
  const listeners=new AbortController();
  const listen=(el,name,cb)=>el.addEventListener(name,cb,{signal:listeners.signal});
@@ -400,10 +401,11 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
    mazeRecord(user)
   }
   save();$('#mGuide').hidden=true;$('#mTask').hidden=true;
-  const screen=$('#mWin');screen.hidden=false;
-  screen.innerHTML='<div><span>'+title()+'</span><h2>'+(win?race?'Bạn về nhất!':'Đã thoát mê cung!':'Bạn về sau')+'</h2><h3></h3><b>'+ic('coin')+' +'+coins+' vàng · +'+xp+' EXP</b>'+
-   (race?'':'<button data-m="next" class="yellow primary">'+(level===open().at(-1)?'Chơi từ đầu':'Vườn tiếp theo')+'</button>')+'<button data-m="exit" class="light primary">Về sảnh</button></div>';
-  screen.querySelector('h3').textContent=result?(people().find(p=>p.id===result.winner)?.name||'Đối thủ')+' về đích sau '+decimal(result.ms/1000,2)+' giây':timeCode(elapsed)+' · Kỷ lục '+timeCode(user.gardenTimes[scope])
+  const screen=$('#mWin');screen.hidden=false;if(win)paperRain();
+  screen.innerHTML='<div class="gameWindow" role="dialog" aria-labelledby="mWinTitle"><div class="modal-head"><h2 id="mWinTitle">'+(win?race?'Bạn về nhất!':'Đã thoát mê cung!':'Bạn về sau')+'</h2></div><div class="body cardForm"><p></p><b class="winPay">'+ic('coin')+' +'+coins+' vàng · +'+xp+' EXP</b>'+
+   (race?'':'<button data-m="next" class="yellow">'+(level===open().at(-1)?'Chơi từ đầu':'Vườn tiếp theo')+'</button>')+'<button data-m="exit" class="light">Về sảnh</button></div></div>';
+  screen.querySelector('p').textContent=result?title()+'. '+(people().find(p=>p.id===result.winner)?.name||'Đối thủ')+' về đích sau '+seconds(result.ms/1000,2)+'.':
+   'Bạn thoát '+title()+' sau '+seconds(elapsed/1000,0)+'. '+(user.gardenTimes[scope]<Math.round(elapsed)?'Kỷ lục là '+seconds(user.gardenTimes[scope]/1000,0)+'.':'Đây là kỷ lục mới!')
  }
  function tick(t){
   frame=requestAnimationFrame(tick);
@@ -463,7 +465,10 @@ export function startMaze({root,audio,earn,user,me,people,code,save,onLeave,tone
   if(document.hidden||paused){pacing.reset();return}
   const renderDt=pacing.due(t);
   if(!renderDt)return;
-  camera.position.set(p.x*unit,1.413+Math.sin(bob)*.037,p.z*unit);
+  // The eye keeps a step away from a hedge or a sign. The walker does not move.
+  const {back,most}=world.stepBack(p);
+  behind=Math.min(most,behind+(back-behind)*(1-Math.exp(-renderDt*9)));
+  camera.position.set((p.x+Math.sin(p.yaw)*behind)*unit,1.413+Math.sin(bob)*.037,(p.z+Math.cos(p.yaw)*behind)*unit);
   art.moon.position.copy(camera.position);
   art.fireflies.position.set(Math.cos(t*.001)*.17,Math.sin(t*.002)*.12,Math.sin(t*.001)*.17);
   camera.rotation.set(p.pitch,p.yaw,actions?.shake()||0,'YXZ');

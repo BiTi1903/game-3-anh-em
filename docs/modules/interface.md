@@ -2,7 +2,7 @@
 
 Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
 
-Đối chiếu tới commit `f3c7923`.
+Đối chiếu tới commit `59c057f`.
 
 ## Thứ tự CSS
 - Vòng hoàng đạo và sao trắng bán trong suốt đặt trên nền lâu đài. `welcome.css` điều khiển hào quang. Khi thử trên điện thoại, kiểm tra cả trạng thái giảm chuyển động.
@@ -14,6 +14,7 @@ Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
 - Khung chung ba đảo ở `islands.css`, phần riêng ở `farm.css`, `island-map.css`, `lagoon.css`.
 
 ## Quy ước
+- Số hiện cho người chơi đi qua `format.js`: `money` cho tiền, `plain` cho số thường, `seconds` cho giây, `brief` khi hết chỗ. Đừng ghép số thẳng vào chuỗi.
 - Màu lấy từ biến `--ui-*` trong `theme.css`. Chủ game đổi bộ màu ở admin qua `look.js`, hai nơi phải khớp (`tests/look.test.mjs`).
 - Titan One chỉ cho tên nơi chốn và trùm, còn lại Nunito. Chữ nhỏ nhất 12px và luật chữ nào cũng ghi độ đậm.
 - Nút tối thiểu 44px (`--tap`). Vàng là việc chính lúc này, xanh nhạt là việc khác.
@@ -35,7 +36,7 @@ Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
 | `public/arrival.css` | Màn tải Cổng Sao, dòng thác và chế độ giảm chuyển động |  |
 | `public/art.js` | Icon tiền, khuôn mặt, chân dung nhân vật | `defaults` `names` `ic` `wayOut` `item` `face` `registerPortrait` `drawHero` `drawFaces` |
 | `public/desktop.css` | Máy tính và máy bảng lớn |  |
-| `public/format.js` | Cách viết số kiểu Việt | `money` `decimal` `brief` |
+| `public/format.js` | Cách viết số kiểu Việt | `money` `plain` `decimal` `seconds` `brief` |
 | `public/grade-name.js` | Tên có màu theo phẩm | `gradeName` |
 | `public/island-theme.css` | Màu giấy và nhãn, nạp sau |  |
 | `public/island.css` | Thẻ tài khoản, chọn vườn mê cung và nhiều phần nhỏ |  |

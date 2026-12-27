@@ -2,6 +2,17 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Sửa theo báo cáo rà soát, đợt 2: nhìn rõ trong nhà, trò nhỏ có kết quả đầy đủ (PR 98)
+
+- Tổ Ấm: hết sương mờ khi đứng trong phòng ở hai camera theo nhân vật. Ngoài vườn sương nhẹ và xa hơn. Tele tới nhà bạn thì đứng cạnh, không chồng lên bạn, và bảng tên thu nhỏ khi máy quay ở gần.
+- Đảo Mây dùng chung mùa với Tổ Ấm, đổi mỗi 24 giờ. Nông sản được thưởng theo mùa cũng đổi theo. Trang mở từ trước bản này gửi lên thì máy chủ tính lại theo mùa mới, không mất thao tác.
+- Mê cung và Bếp: camera tự lùi khi đứng sát tường hoặc sát bếp, không còn màn hình một màu.
+- Bom Hoa: đếm ngược 3, 2, 1, sân tự phóng to trên màn nhỏ, thanh dưới ghi tim, điểm và số bom bằng hình. Đấu súng và Bom Hoa có bảng kết quả từng người, tên người thắng, nút **Chơi lại** và **Về sảnh**. Trong phòng, khách thấy câu chờ chủ phòng.
+- Tìm màu có trang cách chơi, đồng hồ chỉ chạy sau khi bấm **Bắt đầu**, và chỉ ra ô khác màu trước khi hiện kết quả. Bida, Tìm màu và Mê cung dùng cùng một kiểu cửa sổ.
+- Đón Pet thì trứng nứt ra và Pet hiện hình 3D. Pet đầu tiên, thắng trận và thoát mê cung có pháo giấy (`paper-rain.js`), tắt khi máy chọn giảm chuyển động.
+- Số viết thống nhất: 10.455, 1,5, số lớn ở Đảo Mây rút gọn khi hết chỗ. Tên ở Sảnh Danh Vọng xuống hai dòng thay vì bị cắt.
+- Đã chạy các tệp test liên quan và thử trên máy ảo ở màn 320 tới 844, dọc và ngang, có hai người trong một phòng. Chưa thử trên điện thoại thật.
+
 ## 27/12/2026 · Sửa theo báo cáo rà soát, đợt 1: không mất tiến độ khi mở hai máy (PR 97)
 
 - Tài khoản mở ở máy khác thì máy cũ hiện cửa sổ **Phiên đăng nhập đã kết thúc** che cả game, chỉ có nút **Đăng nhập lại**. Trước đó cửa sổ này đóng được, người chơi chơi tiếp mà không có gì được lưu.

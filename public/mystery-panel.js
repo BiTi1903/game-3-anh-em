@@ -48,6 +48,7 @@ export function mysteryRow(user,act,day){
  return '<div class="row eggRow"><div>Xong '+mystery.missions+' nhiệm vụ<small>'+resource('egg','+'+mystery.gift)+' Trứng bí ẩn</small></div>'+
   (taken?act('eggGift','Đã nhận','light','',true):giftReady(user,day)?act('eggGift','Nhận','yellow'):act('eggGift',done+'/'+mystery.missions,'blue','',true))+'</div>'
 }
-// The shell opens along its golden crown. The prize waits behind the lid.
-export const eggStage=(phase,grade=0,prize='')=>'<div class="eggStage '+phase+'" data-grade="'+grade+'"><i class="eggRays"></i><i class="eggFlash"></i>'+
- (prize?'<div class="eggPrize">'+prize+'</div>':'')+'<div class="eggShell">'+picture+picture+'</div></div>';
+// The shell opens along its golden crown. The prize waits behind the lid. An
+// egg from the nest brings its own shell.
+export const eggStage=(phase,grade=0,prize='',shell=picture)=>'<div class="eggStage '+phase+'" data-grade="'+grade+'"><i class="eggRays"></i><i class="eggFlash"></i>'+
+ (prize?'<div class="eggPrize">'+prize+'</div>':'')+'<div class="eggShell">'+shell+shell+'</div></div>';

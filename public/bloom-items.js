@@ -5,7 +5,7 @@ export const pickups={
  3:['✦','#fa6a23','Lửa','Tăng tầm nổ'],
  4:['+','#7750d7','Thêm bom','Đặt thêm một quả cùng lúc'],
  5:['»','#108eb9','Giày','Tăng tốc đến hết ván'],
- 10:['✹','#ee3973','Bom full','Quả tiếp theo nổ hết hàng và cột, dừng ở vật cản'],
+ 10:['✹','#ee3973','Bom cực đại','Quả tiếp theo nổ hết hàng và cột, dừng ở vật cản'],
  11:['◆','#147ac9','Khiên','Chặn một lần trúng bom'],
  12:['ϟ','#da780c','Tăng tốc','Chạy nhanh trong 6 giây'],
  13:['◌','#6552b4','Tàng hình','Ẩn cả tên và nhân vật trong 7 giây. Bom vẫn hiện'],

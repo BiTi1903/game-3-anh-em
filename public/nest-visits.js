@@ -82,7 +82,8 @@ export function nestVisits(app){
     if(friend.at!==id)throw Error('Bạn ấy vừa đổi nhà. Bấm Tele lại nhé.')
    }
    const {f,x,z}=friend,ways=change?walkways(home,level):ui.scene.ways();
-   const near=ways.beside(f,x,z,[friend,...(change?[]:ui.scene.crowd.guests())]);
+   // Two steps away, so that a first-person view shows the friend and not a head.
+   const near=ways.beside(f,x,z,[friend,...(change?[]:ui.scene.crowd.guests())],2);
    if(!near||Math.hypot(near.x-x,near.z-z)>4)throw Error('Chưa có chỗ đứng gần bạn ấy.');
    shut();app.drop();ui.outing.cut();
    if(change){

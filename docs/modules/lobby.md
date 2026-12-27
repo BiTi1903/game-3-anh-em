@@ -2,7 +2,7 @@
 
 Điểm vào của game, màn sảnh, cửa sổ chung, Cài đặt, phim mở đầu và cài lên điện thoại.
 
-Đối chiếu tới commit `99e2186`.
+Đối chiếu tới commit `59c057f`.
 
 ## Luồng chính
 - Lớp trời ở màn tải dùng hai ảnh trong suốt `app/zodiac.svg` và `app/north-star.svg`. Nền Android khi WebView chưa sẵn sàng do ứng dụng vẽ riêng.
@@ -68,6 +68,7 @@
 | `public/mailbox.js` | Danh sách thư, số chưa đọc và thông báo chạy ngang | `mountMailbox` |
 | `public/main.js` | Điểm vào: đăng nhập, tải `island.js` rồi vào sảnh |  |
 | `public/mobile.js` | Cài lên màn hình chính, chia sẻ phòng, đăng ký `sw.js` | `installButton` `bindInstall` `offerInstall` `shareRoom` |
+| `public/paper-rain.js` | Giấy màu rơi khi thắng trận, tự dừng và tự gỡ; nghỉ khi máy bật giảm chuyển động | `paperRain` |
 | `public/places.js` | Tên ba đảo, chỉ khai ở đây | `places` |
 | `public/preferences.js` | Bảng Cài đặt, mức đồ họa, điều khiển | `deviceFields` `choices` `preset` `automaticQuality` `controlsLayout` `preferences` |
 | `public/tour.js` | Sổ khám phá | `tour` `discover` |

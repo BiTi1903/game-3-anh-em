@@ -21,6 +21,7 @@ const art={
  extra:'<path fill="#ffc154" d="m14 2 3 9 7-5-3 15H7L4 6l7 5Z"/><path d="M7 21h14v4H7z" fill="#ff8b6f"/><circle cx="14" cy="15" r="2" fill="#fc769d"/>',
  glove:'<path fill="#ff8498" d="M8 21 4 14q0-4 4-3l3 3V6q0-3 2.5-3T16 6q0-3 2.5-3T21 6q0-1.5 1.8-1.5T24.5 7v8q0 4-3 6v1H8Z"/><path fill="#fff6dc" d="M7 21h15v5H7z"/>',
  nail:'<path fill="#ffd4a3" d="M8 26V12q0-9 6-9t6 9v14Z"/><path fill="#f0518a" d="M10 12q0-7 4-7t4 7v2q-4 3-8 0Z"/><path d="M12.5 8v3" stroke="#fff"/><path d="M10 20h8"/>',
+ bomb:'<circle fill="#4a3f86" cx="12" cy="17" r="9"/><path d="M18 10q1-7 6-5"/><circle fill="#ffd655" cx="24" cy="5" r="2.6"/><path d="M7 15q1-4 5-4" stroke="#fff"/>',
  medal:'<path fill="#70b7ff" d="M8 2h5l3 8-4 2Zm12 0h-5l-3 8 4 2Z"/><circle cx="14" cy="18" r="7.5" fill="#ffd257"/><path fill="#fff6dc" stroke="none" d="m14 13.5 1.3 3 3.2.3-2.4 2.1.7 3.1-2.8-1.7-2.8 1.7.7-3.1-2.4-2.1 3.2-.3Z"/>',
  spark:'<path fill="#ffd655" d="M14 2q1.5 9 11 12-9.5 3-11 12-1.5-9-11-12 9.5-3 11-12Z"/><path d="M23 3v4m-2-2h4"/>',
  pad:'<path fill="#9b86f0" d="M9 7h10c5 0 7 6 7 11 0 5-5 5-7 1l-1-2h-8l-1 2c-2 4-7 4-7-1C2 13 4 7 9 7Z"/><path d="M9.5 10v5M7 12.5h5" stroke="#fff6dc" stroke-width="2.4"/><g stroke="none"><circle cx="18" cy="11" r="1.7" fill="#ffd655"/><circle cx="21" cy="14" r="1.7" fill="#ff8fa3"/></g>',

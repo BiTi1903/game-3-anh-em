@@ -803,7 +803,8 @@ try{
  assert.match(await page.innerText('.bookDetails'),/Cá heo/);
  await click('[data-turn="1"]');await click('[data-tour=skip]');
  await click('#map');await click('#modal [data-act=colorFind]');
- await page.waitForSelector('.colorGrid');
+ // The clock waits under a short guide until the player starts.
+ await click('.hueOverlay [data-hue=pause]');
  // At level 15 a single correct board neither pays nor advances the record.
  const streak=await page.evaluate(()=>{
   const record=()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1')).colorBest;

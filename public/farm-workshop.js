@@ -14,6 +14,7 @@ import {pinned} from './garden-guide.js';
 import {glyph} from './scene-ui.js';
 import {art,farmIcon} from './farm-art.js';
 import {heroExp,progress,sortedSeeds,step} from './farm-shared.js';
+import {money} from './format.js';
 
 export function farmWorkshop(app){
  const {ui,user,page,popup,refresh,tone,levelOf,open,unlocked,lockReason,newKeeper,notice,missing,reserved,reward}=app;
@@ -73,10 +74,10 @@ export function farmWorkshop(app){
      '<div class="stockActs">'+(loads>1?stepper(i,Math.min(loads,batchPick.get(i)??loads),loads):
       button(loads?'millAll':'mill','Xay '+millRate(crops[i]),i,room<food||ui.f.stock[i]<mill))+'</div></article>'
    }).join('');
-   const trades='<section class="foodExchange"><h3>Kho thức ăn '+ui.f.food+'/'+larder(ui.f)+(room?'':' · Đầy')+'</h3>'+(room?'':'<p class="heldFood">Phần ăn tặng thêm khi hái cây không vào được kho đầy. Các quà khác được giữ lại.</p>')+(heldFood(ui.f)?'<p class="heldFood">'+heldFood(ui.f)+' phần đang chờ. Kho có chỗ là tự vào.</p>':'')+'<div class="farmTools">'+
+   const trades='<section class="foodExchange"><h3>Kho phần ăn '+money(ui.f.food)+'/'+money(larder(ui.f))+(room?'':' · Đầy')+'</h3>'+(room?'':'<p class="heldFood">Phần ăn tặng thêm khi hái cây không vào được kho đầy. Các quà khác được giữ lại.</p>')+(heldFood(ui.f)?'<p class="heldFood">'+heldFood(ui.f)+' phần đang chờ. Kho có chỗ là tự vào.</p>':'')+'<div class="farmTools">'+
     foodTrades.map((d,i)=>button('tradeFood','<b>'+d.label+'</b><small>'+d.food+' phần</small>',i,ui.f.food<d.food)).join('')+
     button('seedFood','<b>+'+seedFoodYield+' phần</b><small>1 hạt · Có '+ui.f.seeds+'</small>',0,!ui.f.seeds||room<seedFoodYield)+'</div></section>';
-   return bar+queue+'<div class="stockHead"><h3>Kho '+stored(ui.f)+'/'+capacity(ui.f)+'</h3>'+progress(stored(ui.f),capacity(ui.f))+'</div>'+
+   return bar+queue+'<div class="stockHead"><h3>Kho '+money(stored(ui.f))+'/'+money(capacity(ui.f))+'</h3>'+progress(stored(ui.f),capacity(ui.f))+'</div>'+
     (pin?'<p class="workHint">'+pin.name+' · '+pin.hint+'</p>':'')+
     (stock.length?'<div class="farmStock">'+mills+'</div>':'<p class="workHint">Kho trống · Hái nông sản để xay thành phần ăn.</p>'+button('tab','Về trồng cây',0,false,'gold'))+
     (stock.length>6?button('stockAll',ui.stockAll?'Thu gọn':'Xem thêm '+(stock.length-6)+' loại'):'')+

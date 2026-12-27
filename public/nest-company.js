@@ -35,7 +35,13 @@ function tag(text){
  el.width=Math.ceil(g.measureText(text).width||200)+56;el.height=92;g.font=font;
  g.fillStyle='#fffcf3';g.strokeStyle='#2f2461';g.lineWidth=5;g.beginPath();g.roundRect(4,4,el.width-8,84,40);g.fill();g.stroke();
  g.fillStyle='#2f2461';g.textAlign='center';g.textBaseline='middle';g.fillText(text,el.width/2,50);
- const map=new T.CanvasTexture(el);map.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthTest:false,depthWrite:false,fog:false,toneMapped:false}));s.scale.set(el.width/92*.36,.36,1);s.raycast=()=>{};s.renderOrder=5;return s
+ const map=new T.CanvasTexture(el);map.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthTest:false,depthWrite:false,fog:false,toneMapped:false}));s.userData.wide=el.width/92*.36;s.scale.set(s.userData.wide,.36,1);s.raycast=()=>{};s.renderOrder=5;return s
+}
+// Nearer than six steps the name keeps the size it has on the screen there, so a
+// friend who stands close by is not hidden behind it.
+function hang(sign,x,y,z,lens){
+ const size=lens?Math.min(1,Math.max(.14,Math.hypot(lens.x-x,lens.y-y,lens.z-z)/6)):1;
+ sign.position.set(x,y-.18*(1-size),z);sign.scale.set(sign.userData.wide*size,.36*size,1)
 }
 const body=26,most=36,angles=new Set([5,29,30,31]);
 // Between two messages: halfway there is halfway in every number.
@@ -50,7 +56,7 @@ export function between(a,b,u){
  return out
 }
 // host: world, extras, low, cpu, paint, kit(), bodies, home(), lane, shown(f),
-// repose(actor,lie,t), ridden(), changed() when a body comes or goes, and parked()
+// repose(actor,lie,t), ridden(), lens() where the camera is, changed() when a body comes or goes, and parked()
 // when a vehicle is free again.
 export function company(host){
  const {world,extras,low,cpu,paint}=host,crowd=new Map(),room=cpu?2:low?4:8;
@@ -196,7 +202,7 @@ export function company(host){
    if(p.length===most&&q.it)drive(q,p,o,t);else unride(q);
    if(handOver(actor,p.length===most&&q.it?acts[q.it[0]]?.prop:'',paint))host.changed();
    follow(q,p,o,dt,t);
-   q.sign?.position.set(a.position.x,a.position.y+(p[0]===2?.8:q.ride?1.85:1.55*(q.it?driverFit(q.it[0],q.it[2]):1)),a.position.z)
+   if(q.sign)hang(q.sign,a.position.x,a.position.y+(p[0]===2?.8:q.ride?1.85:1.55*(q.it?driverFit(q.it[0],q.it[2]):1)),a.position.z,host.lens?.())
   }
  }
  // While the player builds or decorates nobody walks through the picture.

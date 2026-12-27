@@ -81,7 +81,7 @@ body #tableGames .lagoon .dishHours .resource{padding:0;background:none}
 #tableGames .lagoon .dishPick .resource{font:850 16px/1 Nunito,sans-serif;gap:5px}
 body #tableGames .lagoon .dishPick .resource>i{width:34px;height:34px}
 .lagoon .dishPick small:not(.unit){font:700 13px/1.2 Nunito,sans-serif}
-#tableGames .lagoon dialog [data-reef=polishNow]:enabled{background:var(--ui-go);color:var(--ui-go-ink)}
+#tableGames .lagoon dialog :is([data-reef=polishNow],.pairCard [data-reef=breed]):enabled{background:var(--ui-go);color:var(--ui-go-ink)}
 .lagoon .farewell{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #tableGames .lagoon dialog .ornamentTools{flex-wrap:nowrap;gap:6px;max-width:none}
 #tableGames .lagoon dialog .ornamentTools button{flex:0 0 clamp(74px,8vw,92px);margin:0;padding-inline:4px;justify-content:center}
@@ -245,16 +245,45 @@ body:has(#lobby:not([hidden])):not(:has(#modal[open],#tableGames:not([hidden])))
 }
 
 /* == windows == */
-/* A window that is a dialog of its own wears the paper, the head and the buttons
-   of the shared window. Its class is gameWindow. */
-dialog.gameWindow{box-sizing:border-box;padding:0;border:0;border-radius:24px;background:var(--paper);color:var(--ink);font:700 16px/1.3 Nunito,sans-serif;text-align:left;overscroll-behavior:contain}
+/* A window that stands on its own wears the paper, the head and the buttons of the
+   shared window. Its class is gameWindow, on a dialog or on a card over a game. */
+body .gameWindow{box-sizing:border-box;padding:0;border:0;border-radius:24px;background:var(--paper);color:var(--ink);font:700 16px/1.3 Nunito,sans-serif;text-align:left;overflow:auto;overscroll-behavior:contain}
+body div.gameWindow{width:min(400px,92vw);max-height:91dvh}
 .gameWindow .modal-head{gap:12px;min-height:58px;padding:7px 16px}
 .gameWindow .modal-head h2{margin:0;font:850 23px/1.25 Nunito,sans-serif;color:#fff6dc}
 .gameWindow .modal-head .exit{flex:none;width:44px;height:44px;border-radius:12px;background:#c55462;color:#fff}
 .gameWindow .body{padding:16px}
-.gameWindow .cardForm{display:grid;gap:16px}
+.gameWindow .cardForm{display:grid;gap:14px}
 .gameWindow .body p{margin:0;font:650 16px/1.48 Nunito,sans-serif;color:var(--ui-text-soft)}
-.gameWindow .body :is(button.light,button.yellow){min-height:47px;margin:0;padding:8px 16px;border-radius:14px;font:850 17px/1.2 Nunito,sans-serif;text-shadow:none}
-.gameWindow .body button.light{background:var(--paper);color:var(--ui-text);border:1.5px solid var(--ui-soft-edge)}
-.gameWindow .body button.yellow{background:#f3c66e;color:#4c2c0f;border:1.5px solid #c68a1e}
-@media(max-height:600px) and (orientation:landscape){.gameWindow .modal-head{min-height:52px;padding-block:4px}.gameWindow .modal-head h2{font-size:20px}}
+.gameWindow .body p b{color:var(--ui-text)}
+body :is(.gameWindow,#modal) .winPay{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:8px 12px;border-radius:14px;background:var(--ui-chosen);color:var(--ui-text);font:850 17px/1.3 Nunito,sans-serif}
+body .gameWindow .body :is(button.light,button.yellow){min-height:47px;margin:0;padding:8px 16px;border-radius:14px;font:850 17px/1.2 Nunito,sans-serif;text-shadow:none}
+body .gameWindow .body button.light{background:var(--paper);color:var(--ui-text);border:1.5px solid var(--ui-soft-edge)}
+body .gameWindow .body button.yellow:enabled{background:#f3c66e;color:#4c2c0f;border:1.5px solid #c68a1e}
+@media(max-height:600px) and (orientation:landscape){.gameWindow .modal-head{min-height:52px;padding-block:4px}.gameWindow .modal-head h2{font-size:20px}
+ .gameWindow .cardForm{grid-template-columns:1fr 1fr;gap:10px}
+ .gameWindow .cardForm>:is(:not(button),button:only-of-type){grid-column:1/-1}
+}
+/* The result of a match: what it paid, everybody in one table, then two buttons. */
+.matchTable{width:100%;margin:10px 0 0;border-collapse:separate;border-spacing:0 4px;font:750 15px/1.2 Nunito,sans-serif;color:var(--ui-text)}
+.matchTable th{padding:0 6px 2px;font-weight:750;font-size:13px;color:var(--ui-text-soft);white-space:nowrap;text-align:right}
+.matchTable th:nth-child(-n+2){text-align:left}
+.matchTable td{padding:5px 6px;background:var(--ui-soft);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.matchTable td:first-child{width:28px;border-radius:12px 0 0 12px}.matchTable td:last-child{border-radius:0 12px 12px 0;padding-right:12px}
+.matchTable td:nth-child(2){width:99%;max-width:0;text-align:left}
+.matchTable td div{display:flex;align-items:center;gap:8px;min-width:0}.matchTable td b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-width:0;overflow:hidden;overflow-wrap:anywhere;white-space:normal;line-height:1.12;font-weight:850}
+.matchTable .face{flex:none;width:32px;height:32px}
+.matchTable td i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(#fff9,var(--medal,#d9d2e8) 75%),var(--medal,#d9d2e8);color:var(--deep,var(--ui-text));font:900 14px/1 Nunito,sans-serif}
+.matchTable .mine td{background:#ffe9b0;box-shadow:inset 0 1.5px #e6aa34,inset 0 -1.5px #e6aa34}
+.matchTable .mine td:first-child{box-shadow:inset 1.5px 1.5px #e6aa34,inset 0 -1.5px #e6aa34}.matchTable .mine td:last-child{box-shadow:inset -1.5px 1.5px #e6aa34,inset 0 -1.5px #e6aa34}
+.matchEnd{display:grid;gap:10px;margin-top:14px}body #modal .matchEnd button{margin:0;width:100%}
+#modal .matchWait{margin:12px 0 0;text-align:center;font:700 15px/1.4 Nunito,sans-serif;color:var(--ui-text-soft)}
+@media(max-width:350px){.matchTable{font-size:14px}.matchTable td{padding-inline:4px}.matchTable td div{gap:6px}}
+@media(max-height:600px) and (orientation:landscape){.matchTable{margin-top:6px;border-spacing:0 3px}.matchTable td{padding-block:3px}.matchTable .face{width:26px;height:26px}
+ #modal .winPay{padding-block:3px;font-size:16px}.matchTable td{padding-block:2px}
+ .matchEnd{position:sticky;bottom:0;z-index:1;margin:2px 0 -12px;padding:4px 0 12px;background:linear-gradient(transparent,var(--paper) 8px)}.matchEnd:not(:has(button:only-child)){grid-template-columns:1fr 1fr}
+}
+/* Paper that rains over a win, above any open window. */
+.paperRain{position:fixed;inset:0;z-index:1100;width:auto;height:auto;margin:0;padding:0;border:0;background:none;overflow:hidden;pointer-events:none}
+.paperRain i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:paperFall 2.4s cubic-bezier(.35,.1,.7,1) both}
+@keyframes paperFall{70%{opacity:1}to{transform:translate3d(var(--sway),105vh,0) rotate3d(1,.6,.3,var(--turn));opacity:0}}
