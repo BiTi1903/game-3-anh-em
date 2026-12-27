@@ -10,7 +10,7 @@ export function nestRooms(app){
  const {ui,user,save,tone,toast,drafts,free,vip,recheck,picture,teach,setMode,enterMine,drop,openSheet,shut}=app;
  function takeJob(i,fresh){
   if(!jobReady(ui.state,i))return;
-  shut();drop();
+  shut();drop();app.closeReview();ui.built=false;ui.passed=[];
   const job=jobs[i],hard=isVip(i);ui.ctx={kind:'job',job,i};ui.level=levelOf(job);
   if(fresh){forgetDraft(user,i);save(900)}ui.unsaved=false;ui.ask='';
   ui.home=hard?findDraft(user,i,job)||jobRoom(job):drafts[i]?decode(drafts[i],{level:ui.level}):jobRoom(job);ui.last=picture();ui.past=[];ui.ahead=[];ui.score=null;

@@ -174,7 +174,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsDoes{display:flex;flex-wrap:wrap;gap:5px;padding:0 2px}.nsDoes li{display:flex;align-items:center;gap:5px;padding:4px 9px 4px 7px;border-radius:9px;background:var(--ui-soft);font-size:13px;font-weight:750;line-height:1.3}.nsDoes .nsIcon{width:16px;height:16px;color:var(--ui-text)}.nsDoes .plus{background:#fff0c9;color:#6d4300}.nsDoes .plus .nsIcon{color:#b26a00}
 .nsMid .nsNote+.nsDoes{margin-top:6px}.nsHeld .nsMid>.nsNote{padding:0 4px}
 /* The builder's tools: all of them in sight, taking down in red */
-.nsKit{display:grid;flex:none;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;padding:6px;background:var(--ui-soft);border-radius:inherit}.nsKit[data-count="5"]{grid-template-columns:repeat(5,minmax(0,1fr))}
+.nsKit{display:grid;flex:none;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;padding:6px;background:var(--ui-soft);border-radius:inherit}.nsKit[data-count="6"]{grid-template-columns:repeat(6,minmax(0,1fr))}
 #tableGames .nest .nsKit button{flex-direction:column;gap:2px;min-width:0;min-height:48px;padding:3px 0;background:none;font-size:13px;line-height:1.15;white-space:nowrap}
 #tableGames .nest .nsKit [aria-pressed=true]{background:var(--chosen);color:var(--chosen-line);box-shadow:inset 0 0 0 2px var(--chosen-line)}
 #tableGames .nest .nsKit [data-tab=erase]{color:var(--drop)}#tableGames .nest .nsKit [data-tab=erase][aria-pressed=true]{background:var(--drop);color:#fff;box-shadow:none}
@@ -185,8 +185,15 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 #tableGames .nest .nsBlueprint button{border-radius:13px;flex:none;max-width:58%;padding:5px 8px 5px 5px;font-size:14px;background:var(--ui-chosen)}
 .nsBlueprint .nsSwatch{width:42px;flex:none;border-radius:8px}
 .nsBlueprint b{text-align:left;line-height:1.2}
-.nsBlueprint .nsIcon{width:16px;transform:rotate(90deg)}
-.nsBlueprint [aria-expanded=true] .nsIcon{transform:rotate(-90deg)}
+.nsBlueprint .nsIcon{width:16px;flex:none}.nsBlueprint b+.nsIcon{transform:rotate(90deg)}
+.nsBlueprint [aria-expanded=true] b+.nsIcon{transform:rotate(-90deg)}
+/* What is still unfinished: a button in place of the tip, then one card for each spot. */
+#tableGames .nest .nsFlaws{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 10px;border-radius:13px;background:#fff0c9;color:#6d4300;font-size:14px;line-height:1.2;text-align:left}.nsFlaws span{flex:1}.nsFlaws .nsIcon,.nsFlaw header>.nsIcon{flex:none;width:20px;height:20px;color:#b26a00}
+#tableGames .nest .nsBlueprint .nsFlaws{flex:1 1 0;max-width:none;min-width:0;background:#fff0c9}.nsBlueprint .nsFlaws b{display:none}
+.nsMissing{padding:0 10px 10px}#tableGames .nest .nsMissing .nsFlaws{width:100%}
+.nsFlaw{display:flex;flex-direction:column;gap:7px;padding:9px 10px 10px}.nsFlaw header{display:flex;align-items:center;gap:9px}.nsFlaw p{flex:1;font-size:14px;line-height:1.35;color:var(--ink-soft)}.nsFlaw p b{display:block;font-size:16px;line-height:1.25;color:var(--text)}
+.nsFlaw>div{display:flex;gap:7px}#tableGames .nest .nsFlaw button{flex:1 1 0;min-width:0;min-height:46px;padding:4px 8px;font-size:15px;line-height:1.15}#tableGames .nest .nsFlaw header button{flex:none;width:46px;padding:0}
+#tableGames .nest .nsFollow{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:50px;margin-bottom:7px;padding:5px 12px;border-radius:13px;text-align:left}.nsFollow span{display:grid}.nsFollow b{font-size:15px}.nsFollow small{font-size:13px;color:var(--ink-soft)}#tableGames .nest .nsFollow[aria-pressed=true]{background:var(--chosen);box-shadow:inset 0 0 0 2px var(--chosen-line)}
 .nest[data-mode=build] .nsBack button:disabled{display:none!important}
 .nest[data-mode=build] .nsSide [aria-expanded=true]{outline:2px solid var(--chosen-line);outline-offset:-2px}
 .nest[data-open=build] .nsList{padding:7px 9px}
@@ -314,13 +321,10 @@ div.nsHome{display:flex;margin:0 auto 0 0}
  .nest[data-open=held] .nsDrawer{top:auto;max-height:calc(100% - 60px - var(--notch,0px))}
  .nest:has(.nsDrawer:not([hidden])) :is(.nsTalk,.nsSaved){right:calc(var(--side) + 8px)}
  .nest:has(.nsDrawer:not([hidden])) .nsBack{right:calc(var(--side) + 58px)}
- .nsKit{grid-template-columns:repeat(4,minmax(0,1fr))}.nsKit[data-count="5"]{grid-template-columns:repeat(3,minmax(0,1fr))}
- .nsKit[data-count="7"] [data-tab=erase]{grid-column:4;grid-row:2}
- .nsKit[data-count="7"] [data-tab=ground]{grid-column:2/4}
- .nsKit[data-count="5"] [data-tab=erase]{grid-column:3;grid-row:2}
+ .nsKit{grid-template-columns:repeat(4,minmax(0,1fr))}.nsKit[data-count="6"]{grid-template-columns:repeat(3,minmax(0,1fr))}
  .nsBlueprint{flex-direction:column;align-items:stretch;padding:10px}
  #tableGames .nest .nsBlueprint button{max-width:none}
- .nsBlueprint .nsIcon{margin-left:auto}
+ .nsBlueprint b+.nsIcon{margin-left:auto}
  .nest[data-open=build] .nsDrawer:not(:has(.nsList)){bottom:auto;border-radius:20px 0 0 20px}
  .nest[data-open=build] .nsSide{flex-wrap:wrap;max-height:calc(100% - max(8px,var(--notch)) - 60px)}
  .nest:has(.nsNeeds) :is(.nsSide,.nsBack,.nsTalk){top:calc(max(8px,var(--notch)) + 54px)}.nest:has(.nsNeeds) .nsSaved{top:calc(max(8px,var(--notch)) + 104px)}
@@ -338,10 +342,12 @@ div.nsHome{display:flex;margin:0 auto 0 0}
  .nsList{padding:7px}.nsHeld{gap:5px;padding:7px 8px}.nsKit{gap:2px;padding:4px}#tableGames .nest .nsKit button{min-height:44px;gap:0}#tableGames .nest :is(.nsTools,.nsActs) button{min-height:46px}.nsErase{padding:7px 9px}
  .nsSheet>header{padding-top:4px;padding-bottom:0}
 }
+/* Eight tools need two rows on a phone held upright, unless it is wide. */
+@container (orientation:portrait) and (max-width:385px){.nsKit[data-count="8"]{grid-template-columns:repeat(4,minmax(0,1fr))}#tableGames .nest .nsKit[data-count="8"] button{min-height:44px;gap:0}}
 /* A narrow phone, then a short one held upright */
 @container (max-width:350px){
  .nest:not(:has(.nsNeeds)) .nsHead{flex-wrap:nowrap}.nsHead{gap:5px}#tableGames .nest .nsHome{padding:4px 10px}.nsHome b{font-size:14px}.nsHome small{font-size:12px}.nsChip{padding:0 9px 0 7px;font-size:14px}
- .nsDock{padding-inline:4px;gap:2px}#tableGames .nest .nsDock button{padding-inline:0;letter-spacing:-.025em}.nsHeld{padding-inline:6px}.nsKit{gap:0;padding-inline:3px}.nsKit[data-count="5"]{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .nsDock{padding-inline:4px;gap:2px}#tableGames .nest .nsDock button{padding-inline:0;letter-spacing:-.025em}.nsHeld{padding-inline:6px}.nsKit{gap:0;padding-inline:3px}
  #tableGames .nest .nsHead:has(.nsLack) .nsHome{flex:1 1 0}.nest .nsHead:has(.nsLack) .nsLack{flex:1.15 1 0;padding-inline:8px}
  #tableGames .nest .nsHead .nsPurse{padding-inline:6px;font-size:12.5px}
  .nsHome .nsGoal{display:none}
@@ -350,6 +356,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
  #tableGames .nest .nsPaint button{min-height:44px}.nsScope{padding-block:4px}.nsDrawer>.nsBuy .way{display:none}
 }
 @container (orientation:portrait) and (max-height:640px){
+ .nest[data-open=build] .nsDrawer:has(.nsFollow){max-height:62%}.nest[data-open=build] .nsDrawer:has(.nsFollow) .nsBlueprint p{display:none}.nest[data-open=build] .nsBlueprint:has(+.nsList .nsFollow) button{max-width:none;flex:1}.nsFollow small{display:none}#tableGames .nest .nsFollow{min-height:44px}
  .nest[data-open=paint] .nsDrawer{max-height:49%}.nest[data-open=paint] .nsHint{left:110px}.nsDrawer>.nsBuy{flex-wrap:wrap;gap:3px 8px;padding:4px 8px 5px}.nsDrawer>.nsBuy p{flex:1 0 100%;line-height:1.25}.nsDrawer>.nsBuy p:has(.nsLive) b{display:none}#tableGames .nest .nsDrawer>.nsBuy button{min-height:44px}#tableGames .nest .nsDrawer>.nsBuy button:not(.nsOff){flex:1}
  .nsSide{flex-wrap:wrap;max-height:calc(100% - var(--drawer,0px) - max(8px,var(--notch)) - 60px)}
  .nest:has(.nsNeeds) .nsSide{max-height:calc(100% - var(--drawer,0px) - max(8px,var(--notch)) - 98px)}
