@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Tổ Ấm: góc thứ nhất trong nhà nhìn như nhà thật
+
+- Góc thứ nhất có đủ tường, trần nhà và mái, từ sân nhìn vào cũng thấy cả căn nhà. Trước đây tường bị cắt và nhìn thấy trời qua đầu tường.
+- Góc nhìn bớt rộng nên phòng không còn méo khi cầm ngang máy. Pet đứng sát mắt không che màn hình.
+- Khi bước vào nhà, cạnh nút camera hiện gợi ý **Xem bằng góc thứ nhất**. Bấm là đổi, bấm dấu đóng thì không nhắc lại trong lần chơi đó.
+- Ở góc thứ nhất, nút xem tường và xem mái được ẩn vì không cần.
+- Đã thử trên máy ảo ở 390x844, 844x390 và 320x568, nhà một tầng và hai tầng. Chưa thử trên điện thoại thật.
+
 ## 27/12/2026 · Tổ Ấm: rồng và cá voi chỉ bay ngoài trời, mọi người thấy chung một con
 
 - Rồng và cá voi ngân hà bay vòng phía sau các nhà, cách mép đảo vài mét, không bao giờ bay vào đất hay vào trong nhà. Trước đây mỗi máy tự vạch đường bay theo camera của mình.

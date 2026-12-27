@@ -44,7 +44,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   // Saving, undo and score.
   last:'',past:[],ahead:[],unsaved:false,stamped:0,score:null,known:null,
   // Sheets, photos and the rows a player was looking at.
-  sheetName:'',query:'',sieve:'',guests:null,photoUrl:'',shooting:false,hush:0,
+  sheetName:'',query:'',sieve:'',guests:null,photoUrl:'',shooting:false,hush:0,unpeeked:false,
   // The walk, the lessons and what a lesson counts.
   outing:null,guide:null,drags:0,asked:0,cams:0,mouse:matchMedia('(hover:hover) and (pointer:fine)').matches
  };

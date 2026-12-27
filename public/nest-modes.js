@@ -9,7 +9,7 @@ import {sips} from './nest-loading.js';
 import {mend} from './nest-rows.js';
 
 export function nestModes(app){
- const {ui,user,tone,toast,onBack,box,wide,scope,paints,free,mine,seen,kit,picture,count,frame,bar,side,dock,hint,easy,drawer,shelve}=app;
+ const {find,ui,user,tone,toast,onBack,box,wide,scope,paints,free,mine,seen,kit,picture,count,frame,bar,side,dock,hint,easy,drawer,shelve}=app;
  function setMode(next,key){
   if(next==='jobs'){app.openSheet('orders');return}
   app.drop();ui.outing.cut();const from=ui.mode;ui.mode=next;ui.want='';ui.open=false;ui.samples=false;box.dataset.mode=ui.mode;
@@ -79,6 +79,21 @@ export function nestModes(app){
  function follow(){
   ui.outing?.tick();
   if(ui.mode==='walk'&&ui.scene.hero&&ui.scene.hero.f!==ui.onFloor){ui.onFloor=ui.scene.hero.f;ui.scene.set({f:ui.onFloor});side()}
+  indoors()
+ }
+ // Whoever steps into the house is offered the view from the eyes, next to the button
+ // that changes it. Once closed it stays away until the next visit.
+ let inside=false,looked=0,offered=0;
+ function indoors(){
+  const now=performance.now();if(now-looked<300)return;looked=now;
+  const el=find('.nsPeek'),h=ui.scene.hero,calm=ui.mode==='walk'&&h&&camera()!=='first'&&!ui.arriving&&!ui.guide?.on&&!ui.sheetName&&!ui.shooting&&!ui.scene.playing;if(!el)return;
+  if(!calm){el.hidden=true;return}
+  const was=inside;inside=!!ui.scene.rooms(h.f)?.at(h.x,h.z)?.inside;
+  if(inside&&!was&&!ui.unpeeked&&(!offered||now-offered>20000)){
+   const cam=find('.nsSide [data-do=cam]');if(!cam){inside=false;return}
+   const r=cam.getBoundingClientRect(),b=box.getBoundingClientRect();
+   el.style.left=r.right-b.left+10+'px';el.style.top=r.top-b.top+r.height/2+'px';el.hidden=false;offered=now
+  }else if(!inside||now-offered>9000)el.hidden=true
  }
  // How many floors there are to switch between. A visitor sees those that stand
  // there: an empty one would only offer the owner a place to build.
