@@ -1,6 +1,6 @@
-import {numbers,table,derive} from './numbers.js?v=7e8f0ee770b4';
-import {catalog} from './farm-catalog.js?v=7e8f0ee770b4';
-import {decimal} from './format.js?v=7e8f0ee770b4';
+import {numbers,table,derive} from './numbers.js?v=f62c9181386c';
+import {catalog} from './farm-catalog.js?v=f62c9181386c';
+import {decimal} from './format.js?v=f62c9181386c';
 // Costs, times and rewards of Đảo Mây and Đảo Pet. farm.js holds the rules
 // that use them. The gates, points and seeds are declared beside their rules.
 const star={unit:'sao'},food={unit:'phần ăn'},percent={unit:'%',max:100},bond={unit:'thân thiết',max:100};

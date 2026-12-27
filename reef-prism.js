@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=7e8f0ee770b4';
+import * as T from './three.module.min.js?v=f62c9181386c';
 
 // The fish of the highest rank. Nothing here comes from the shared torsos:
 // each species has a body, fins and a kind of light of its own, so that the

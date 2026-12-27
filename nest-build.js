@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=7e8f0ee770b4';
-import {kit,shade} from './nest-kit.js?v=7e8f0ee770b4';
-import {roofs,roofColors,openings,grounds,items} from './nest-data.js?v=7e8f0ee770b4';
-import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,roofCells,lidded} from './nest-rules.js?v=7e8f0ee770b4';
-import {skinMaterial,tallPaper,texture} from './nest-skins.js?v=7e8f0ee770b4';
-import {dress} from './nest-paint.js?v=7e8f0ee770b4';
+import * as T from './three.module.min.js?v=f62c9181386c';
+import {kit,shade} from './nest-kit.js?v=f62c9181386c';
+import {roofs,roofColors,openings,grounds,items} from './nest-data.js?v=f62c9181386c';
+import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,roofCells,lidded} from './nest-rules.js?v=f62c9181386c';
+import {skinMaterial,tallPaper,texture} from './nest-skins.js?v=f62c9181386c';
+import {dress} from './nest-paint.js?v=f62c9181386c';
 // Turns a plan into walls, floors, a roof and the island below it.
 const half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
 // Flat pieces that carry a picture: corners go around the way the front is seen.
@@ -416,6 +416,19 @@ export function buildRoof(home,f,rooms,{low,paint}){
  }
  addMeshes(out,all,k,{low,paint});
  return out
+}
+
+// What closes a room towards its roof, for whoever stands in it and looks up. Under a
+// glass roof there is none.
+export function buildCeiling(home,f,rooms,{low,paint}){
+ const cells=roofCells(home,f,rooms),out=new T.Group();if(!cells.length||roofs[home.roof[0]].look==='glass')return out;
+ out.position.y=f*storey+wallHigh;const all=sheets(),k=kit(f+21),has=new Set(cells.map(([x,z])=>cell(x,z)));
+ for(const [x,z] of cells){
+  all.of('ceiling').quad([x,0,z],[x+1,0,z],[x+1,0,z+1],[x,0,z+1],[0,-1,0],[0,0,1,0,1,1,0,1]);
+  // A narrow moulding runs along the walls.
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])if(between(home.floors[f].walls,x,z,dx,dz)||!has.has(cell(x+dx,z+dz)))k.box(x+.5+dx*.41,-.075,z+.5+dz*.41,dx?.06:1,.075,dz?.06:1,trim,.012)
+ }
+ addMeshes(out,all,k,{low,paint});for(const m of out.children)m.castShadow=false;return out
 }
 
 // ---- The island in the sky -------------------------------------------------

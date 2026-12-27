@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=7e8f0ee770b4';
-import {grade,place,tilt} from './clay.js?v=7e8f0ee770b4';
+import * as T from './three.module.min.js?v=f62c9181386c';
+import {grade,place,tilt} from './clay.js?v=f62c9181386c';
 
 // Where the paved yard lies from rank 3 on.
 export const yardZ=.42;

@@ -1,15 +1,15 @@
-import {equippedPet,companionSpot} from './nest-companions.js?v=7e8f0ee770b4';
-import {evolution} from './player.js?v=7e8f0ee770b4';
+import {equippedPet,companionSpot} from './nest-companions.js?v=f62c9181386c';
+import {evolution} from './player.js?v=f62c9181386c';
 // Going from walking to building and back, up the stairs, and into the home behind its loading screen.
-import {decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=7e8f0ee770b4';
-import * as view from './nest-view.js?v=7e8f0ee770b4';
-import {rides} from './nest-play.js?v=7e8f0ee770b4';
-import {openSky} from './nest-weather.js?v=7e8f0ee770b4';
-import {sips} from './nest-loading.js?v=7e8f0ee770b4';
-import {mend} from './nest-rows.js?v=7e8f0ee770b4';
+import {decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=f62c9181386c';
+import * as view from './nest-view.js?v=f62c9181386c';
+import {rides} from './nest-play.js?v=f62c9181386c';
+import {openSky} from './nest-weather.js?v=f62c9181386c';
+import {sips} from './nest-loading.js?v=f62c9181386c';
+import {mend} from './nest-rows.js?v=f62c9181386c';
 
 export function nestModes(app){
- const {ui,user,tone,toast,onBack,box,wide,scope,paints,free,mine,seen,kit,picture,count,frame,bar,side,dock,hint,easy,drawer,shelve}=app;
+ const {find,ui,user,tone,toast,onBack,box,wide,scope,paints,free,mine,seen,kit,picture,count,frame,bar,side,dock,hint,easy,drawer,shelve}=app;
  function setMode(next,key){
   if(next==='jobs'){app.openSheet('orders');return}
   app.drop();ui.outing.cut();const from=ui.mode;if(from==='build')app.leaveBuild(next);ui.mode=next;ui.want='';ui.open=false;ui.samples=false;box.dataset.mode=ui.mode;
@@ -79,6 +79,21 @@ export function nestModes(app){
  function follow(){
   ui.outing?.tick();
   if(ui.mode==='walk'&&ui.scene.hero&&ui.scene.hero.f!==ui.onFloor){ui.onFloor=ui.scene.hero.f;ui.scene.set({f:ui.onFloor});side()}
+  indoors()
+ }
+ // Whoever steps into the house is offered the view from the eyes, next to the button
+ // that changes it. Once closed it stays away until the next visit.
+ let inside=false,looked=0,offered=0;
+ function indoors(){
+  const now=performance.now();if(now-looked<300)return;looked=now;
+  const el=find('.nsEyes'),h=ui.scene.hero,calm=ui.mode==='walk'&&h&&camera()!=='first'&&!ui.arriving&&!ui.guide?.on&&!ui.sheetName&&!ui.shooting&&!ui.scene.playing;if(!el)return;
+  if(!calm){el.hidden=true;return}
+  const was=inside;inside=!!ui.scene.rooms(h.f)?.at(h.x,h.z)?.inside;
+  if(inside&&!was&&!ui.unpeeked&&(!offered||now-offered>20000)){
+   const cam=find('.nsSide [data-do=cam]');if(!cam){inside=false;return}
+   const r=cam.getBoundingClientRect(),b=box.getBoundingClientRect();
+   el.style.left=r.right-b.left+10+'px';el.style.top=r.top-b.top+r.height/2+'px';el.hidden=false;offered=now
+  }else if(!inside||now-offered>9000)el.hidden=true
  }
  // How many floors there are to switch between. A visitor sees those that stand
  // there: an empty one would only offer the owner a place to build.

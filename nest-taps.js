@@ -1,14 +1,14 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels,portals,bridges} from './nest-data.js?v=7e8f0ee770b4';
-import {hasSkin,nestState,packs,shineCost} from './nest-rules.js?v=7e8f0ee770b4';
-import {judge} from './nest-orders.js?v=7e8f0ee770b4';
-import * as view from './nest-view.js?v=7e8f0ee770b4';
-import {kindOf,lacks} from './nest-price.js?v=7e8f0ee770b4';
-import {site} from './site.js?v=7e8f0ee770b4';
-import {cover} from './nest-loading.js?v=7e8f0ee770b4';
-import {isShare,shares} from './nest-share.js?v=7e8f0ee770b4';
-import {knownFriends} from './known-friends.js?v=7e8f0ee770b4';
-import {modes,views} from './nest-page.js?v=7e8f0ee770b4';
+import {items,levels,portals,bridges} from './nest-data.js?v=f62c9181386c';
+import {hasSkin,nestState,packs,shineCost} from './nest-rules.js?v=f62c9181386c';
+import {judge} from './nest-orders.js?v=f62c9181386c';
+import * as view from './nest-view.js?v=f62c9181386c';
+import {kindOf,lacks} from './nest-price.js?v=f62c9181386c';
+import {site} from './site.js?v=f62c9181386c';
+import {cover} from './nest-loading.js?v=f62c9181386c';
+import {isShare,shares} from './nest-share.js?v=f62c9181386c';
+import {knownFriends} from './known-friends.js?v=f62c9181386c';
+import {modes,views} from './nest-page.js?v=f62c9181386c';
 
 export function nestTaps(app){
  const {
@@ -47,9 +47,10 @@ export function nestTaps(app){
   out(){drop();ui.scene.set({out:!ui.scene.view.out});if(ui.mode!=='walk')ui.scene.grid(ui.mode==='build'&&!ui.scene.view.out);tone('tab',3);side()},
   swing(){ui.scene.goal.yaw+=Math.PI/2;tone('zoom')},top(){const up=ui.scene.goal.pitch>1.4;ui.scene.goal.pitch=up?.86:1.5;tone('zoom');setTimeout(side,30)},
   locate(){ui.scene.locate();tone('zoom')},
-  cam(){
+  peek(){find('.nsEyes').hidden=true;actions.cam(null,'first')},
+  unpeek(){find('.nsEyes').hidden=true;ui.unpeeked=true;tone('close')},
+  cam(_,next=views[camera()].next){
    ui.cams++;
-   const next=views[camera()].next;
    ui.state.look.cam=next;remember();
    if(next==='free')ui.scene.goal.yaw=ui.scene.near(.62);
    walkView();tone('zoom');side();
