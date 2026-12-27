@@ -172,6 +172,18 @@ export function carried(home,f,x,z){
  for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(below.has(cell(x+a,z+b)))return true;
  return false
 }
+// Whether the next floor already covers a square: with its own floor, with a closed
+// room that has a hole there, or with the opening for the stairs.
+export function lidded(home,f,rooms){
+ const up=home.floors[f+1],holes=up?.tiles.size?holesOf(home,f+1):new Set(),above=rooms[f+1];
+ return (x,z)=>!!above&&(up.tiles.has(cell(x,z))||holes.has(cell(x,z))||!!above.where.get(cell(x,z))?.inside)
+}
+// Squares that need a roof: indoors with a floor, here or further down, and open above.
+export function roofCells(home,f,rooms){
+ const lid=lidded(home,f,rooms),out=[];
+ for(const r of rooms[f]?.list||[])if(r.inside)for(const [x,z] of r.cells)if(!lid(x,z)&&home.floors.slice(0,f+1).some(q=>q.tiles.has(cell(x,z))))out.push([x,z]);
+ return out
+}
 export const groundAt=(home,f,x,z)=>f*storey-(!f&&!home.floors[0].tiles.has(cell(Math.floor(x),Math.floor(z)))?.05:0);
 export function placed(home){const out={};for(const it of home.items)out[it.id]=(out[it.id]||0)+1;return out}
 
@@ -199,7 +211,9 @@ export function nestState(raw){
   shine:table(raw.shine,k=>Object.hasOwn(items,k),2),jobs:table(raw.jobs,k=>Number(k)>0&&!!jobs[k-1],3),
   plan:raw.plan??pack.plan,saves:[0,1,2].map(i=>raw.saves?.[i]?.plan?{name:String(raw.saves[i].name||'').slice(0,24),plan:raw.saves[i].plan}:null),
   day:typeof raw.day==='string'?raw.day.slice(0,10):'',order:typeof raw.order==='string'?raw.order.slice(0,10):'',
-  look:{...openSky(),walls:String(raw.look?.walls||'cut').slice(0,8),cam:cams.includes(raw.look?.cam)?raw.look.cam:'free',pets:raw.look?.pets!==false,loose:raw.look?.loose===true,rows:raw.look?.rows===true},
+  look:{...openSky(),walls:String(raw.look?.walls||'cut').slice(0,8),cam:cams.includes(raw.look?.cam)?raw.look.cam:'free',pets:raw.look?.pets!==false,loose:raw.look?.loose===true,rows:raw.look?.rows===true,
+   // What nest-joins.js found and the player wants to keep as it is.
+   fine:pick(raw.look?.fine,k=>typeof k==='string'&&/^[a-z]+:\d(:\d{1,5})?$/.test(k)).slice(-60)},
   // The lessons of nest-guide.js this player has finished.
   guide:pick(raw.guide,k=>lessons.includes(k)),
   // What was found in the yard, season by season.
