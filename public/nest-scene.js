@@ -769,10 +769,11 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    })
   },
   try:it=>out.start(it,{show:true}),steer:(x,z)=>out.stick(x,z),driveTo:(x,z)=>out.driveTo(x,z),
-  // Get off. `then` gets the vehicle once it stands on the ground.
-  park(then){out.park(()=>{const old=out.stop();if(!hero)return;
+  // Get off. `then` gets the vehicle once it stands on the ground, `after` runs
+  // when the player stands beside it.
+  park(then,after){out.park(()=>{const old=out.stop();if(!hero)return;
    const f=old?.kind==='ride'?0:hero.f;hero.f=f;then?.(old);walk=null;
-   const at=ways().beside(f,hero.x,hero.z,[{x:hero.x,z:hero.z}])||ways().reach(f,hero.x,hero.z);if(at)stand(at)})},
+   const at=ways().beside(f,hero.x,hero.z,[{x:hero.x,z:hero.z}])||ways().reach(f,hero.x,hero.z);if(at)stand(at);after?.()})},
   // The homes on both sides: what to show, where a finger or the player is, and crossing.
   get street(){return storeyOn()},get levelsBeside(){return lane.list.flatMap(n=>n.levels)},
   neighbours(list,who){
