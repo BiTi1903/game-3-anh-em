@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Tổ Ấm hiện điều kiện đặt thang, xem tầng nhà bạn và làm rõ dải thú (đẩy thẳng main, không PR)
+
+- Từ khi mở T2, kệ Cầu thang nằm ngay sau Kho. Phòng khách cũng có bốn mẫu mới. Thẻ ghi tầng đi, tầng đến và cấp nhà cần có cả khi đã mở. Bộ lọc Mua được loại thang chưa thể đặt ở tầng đang chọn.
+- Xem tầng nhà bên từ góc Tổng quát. Khi ghé nhà bạn, nút tầng mở mái, bỏ tầng trống và tìm phòng ở xa cổng. Tầng kín chỗ vẫn xem được. Hiển thị người và đồ theo tầng đang xem.
+- Giữ dải thú sáng khi mây, sương hay mưa, làm rõ các vệt mảnh ở xa. Giữ lịch hiện một phút, nghỉ năm phút.
+- Kiểm tra bằng nhà mẫu trong trình duyệt dọc và ngang, cảnh WebGL có sương, các bài thử Tổ Ấm và bảng số. Chưa thử trên điện thoại thật hoặc với hai người chơi thật.
+
 ## 27/12/2026 · Tổ Ấm thêm bốn mẫu cầu thang và cách xây lên T3 (đẩy thẳng main, không PR)
 
 - Kệ Cầu thang gồm mẫu gỗ cũ, Trúc Xanh, Hoa Đào, Hoàng Gia và Ngân Hà. Giữ mã đồ cũ, thêm giá và điểm ở cuối bảng quản trị.

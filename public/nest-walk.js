@@ -44,6 +44,18 @@ export function walkways(home,level){
   for(let a=-most;a<=most;a++)for(let b=-most;b<=most;b++){const d=a*a+b*b;if(d<far){const k=id(f,x+a/Q,z+b/Q);if(free(k)){far=d;best=k}}}
   return best
  }
+ // The floor button can be used at the gate, far from a small upstairs room.
+ // Only this explicit move searches beyond the reach of an ordinary step.
+ function landing(f,x,z){
+  if(f<0||f>=rows)return null;
+  const close=near(f,x,z,20);if(close>=0)return spot(close);
+  let best=null,far=Infinity;
+  for(let n=f*size;n<(f+1)*size;n++)if(free(n)){
+   const p=spot(n),d=(p.x-x)**2+(p.z-z)**2;
+   if(d<far){best=p;far=d}
+  }
+  return best
+ }
  const sees=(a,b)=>{const p=spot(a),q=spot(b),d=Math.hypot(q.x-p.x,q.z-p.z),n=Math.ceil(d*8);for(let i=1;i<n;i++)if(!free(id(p.f,p.x+(q.x-p.x)*i/n,p.z+(q.z-p.z)*i/n)))return false;return true};
  function path(from,to){
   const a=near(from.f,from.x,from.z),b=near(to.f,to.x,to.z,24);
@@ -97,5 +109,5 @@ export function walkways(home,level){
   }
   return spot(best)
  }
- return {path,near,spot,beside,pursue,direct,free:(f,x,z)=>free(id(f,x,z)),reach:(f,x,z)=>{const n=near(f,x,z,20);return n<0?null:spot(n)}}
+ return {path,near,spot,beside,pursue,direct,landing,free:(f,x,z)=>free(id(f,x,z)),reach:(f,x,z)=>{const n=near(f,x,z,20);return n<0?null:spot(n)}}
 }

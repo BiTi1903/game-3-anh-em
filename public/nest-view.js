@@ -4,7 +4,7 @@ import {isRow} from './nest-rows.js';
 import {airWords,nextSky} from './nest-weather.js';
 import {corners,finds as yard,stages,stageOf} from './nest-finds.js';
 import {ic} from './art.js';
-import {isStair,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js';
+import {isStair,levelForFloor,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js';
 import {comfortOf,hasSkin,freeSkin,kindAt,shineCost,packs} from './nest-rules.js';
 import {manors} from './nest-manors.js';
 import {kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js';
@@ -97,13 +97,14 @@ export const tabsOf=(kind,job,recent=[])=>{const all=shelvesOf(kind,job),pin=kin
 // Two shelves hold a whole style: the pieces made for them, then the pieces of that
 // style from the other shelves. No shelf stands in the row twice.
 const whole=['viet','le'];
-export const onShelf=(tab,id)=>{const q=items[id];return tab==='thang'?isStair(id):tab[0]==='@'?q.style===tab.slice(1):q.cat===tab||whole.includes(tab)&&q.style===tab};
+export const onShelf=(tab,id)=>{const q=items[id];return tab[0]==='@'?q.style===tab.slice(1):q.cat===tab||whole.includes(tab)&&q.style===tab||(tab==='thang'||tab==='khach')&&isStair(id)};
 // A guest's room opens with what is missing and the style the guest likes.
 const firstOf=(kind,job)=>kind==='job'?[['can','Khách cần'],whole.includes(job.like)?cats.find(([k])=>k===job.like):['@'+job.like,styles[job.like]]]:[['kho','Kho'],['bau','Kho báu','gem']];
 const shelvesOf=(kind,job)=>{const first=firstOf(kind,job);return [...first,...[...cats,...shopStyles.filter(k=>!whole.includes(k)).map(k=>['@'+k,styles[k]])].filter(([k])=>!first.some(t=>t[0]===k))]};
 // `ask` is a kind the guest still misses: it comes first.
 export const listOf=(tab,{state,placed,job,ask})=>
  tab==='thang'?['stairs',...shelves.thang]:
+ tab==='khach'&&!job?(state.level>=levelForFloor(1)?[...shelves.thang,...shelves.khach]:[...shelves.khach,...shelves.thang]):
  tab==='kho'?Object.keys(items).filter(id=>(state.own[id]||0)>(placed[id]||0)).sort((a,b)=>!!placeOf(b)-!!placeOf(a)):
  tab==='can'?Object.keys(items).filter(id=>lent(job,id)&&items[id].tags.some(t=>job.needs[t])).sort((a,b)=>items[b].tags.includes(ask)-items[a].tags.includes(ask)||(items[b].style===job.like)-(items[a].style===job.like)):
  [...shelves[tab]||[],...tab[0]==='@'||whole.includes(tab)?Object.keys(items).filter(id=>items[id].cat!==tab&&onShelf(tab,id)&&(job?lent(job,id):!placeOf(id))):[]];
@@ -127,10 +128,19 @@ export const flawPanel=(q,i,all)=>{
   (all.length>1?'<div><button data-do="nextFlaw">Chỗ khác '+(i+1)+'/'+all.length+'</button>'+(easy>1?'<button data-do="fixAll">Sửa hết '+easy+' chỗ</button>':'')+'</div>':'')+'</div>'
 };
 export const eraser=(text,can)=>'<div class="nsErase">'+icon('erase')+'<p>'+text+'</p><span><button data-do="undo"'+(can?'':' disabled')+'>'+icon('undo')+'Hoàn tác</button><button data-do="endErase">'+icon('close')+'Thoát xóa</button></span></div>';
-export function card(id,{state,placed,free,chosen}){
- const q=items[id],stock=(state.own[id]||0)-(placed[id]||0),shut=!free&&q.level>state.level&&stock<1;
- const foot=free?'<small>Mượn</small>':stock>0?'<small class="have">Có '+stock+'</small>':shut?'<small class="lock">'+icon('lock')+'Mở ở cấp nhà '+q.level+'</small>':q.free?'<small class="have">Miễn phí</small>':'<small class="cost">'+ic(kindOf(q))+money(costOf(q))+'</small>',stars=state.shine[id]||0;
- return '<button class="nsCard'+(shut?' shut':'')+(q.gems?' gem':isSpecial(id)?' fine':'')+'" data-item="'+id+'" aria-pressed="'+(id===chosen)+'" aria-label="'+q.name+', '+(free?'cho mượn':stock>0?'có '+stock+' món trong kho':shut?'mở ở cấp nhà '+q.level:priceOf(q))+(stars?', '+(stars+1)+' sao':'')+'">'+thumb(id)+(stars?'<i class="nsShine">'+icon('star').repeat(stars+1)+'</i>':'')+'<b>'+q.name+'</b>'+foot+'</button>'
+// Picking a flight also places it. Even an owned flight needs the next floor unlocked.
+function flight(id,f,state,stock){
+ const next=levelForFloor(f+1);
+ if(!next)return {locked:true,text:'Đặt ở T'+f+' để lên T'+(f+1)};
+ const need=Math.max(next,stock>0?0:items[id].level),locked=state.level<need;
+ return {locked,text:'T'+(f+1)+' → T'+(f+2)+' · '+(locked?'Cần nhà':'Nhà')+' cấp '+need}
+}
+export function card(id,{state,placed,free,chosen,f=0,compact=false}){
+ const q=items[id],stock=(state.own[id]||0)-(placed[id]||0),step=!free&&isStair(id)?flight(id,f,state,stock):null,shut=step?step.locked:!free&&q.level>state.level&&stock<1;
+ const name=compact&&isStair(id)?id==='stairs'?'Gỗ mộc':q.name.replace(/^Cầu thang /,''):q.name;
+ const condition=step?'<small class="nsFlight'+(shut?' lock':'')+'">'+(shut?icon('lock'):'')+step.text.replace(' · ','<br>')+'</small>':'';
+ const foot=free?'<small>Mượn</small>':stock>0?'<small class="have">Có '+stock+'</small>':shut&&!step?'<small class="lock">'+icon('lock')+'Mở ở cấp nhà '+q.level+'</small>':q.free?'<small class="have">Miễn phí</small>':'<small class="cost">'+ic(kindOf(q))+money(costOf(q))+'</small>',stars=state.shine[id]||0;
+ return '<button class="nsCard'+(shut?' shut':'')+(q.gems?' gem':isSpecial(id)?' fine':'')+'" data-item="'+id+'" aria-pressed="'+(id===chosen)+'" aria-label="'+q.name+', '+(step?step.text+', ':'')+(free?'cho mượn':stock>0?'có '+stock+' món trong kho':shut&&!step?'mở ở cấp nhà '+q.level:priceOf(q))+(stars?', '+(stars+1)+' sao':'')+'">'+thumb(id)+(stars?'<i class="nsShine">'+icon('star').repeat(stars+1)+'</i>':'')+'<b>'+name+'</b>'+condition+foot+'</button>'
 }
 // A special shelf sells for gold and for diamonds. Two buttons keep them apart, so
 // that nobody reads a price wrong. `coin` is the side in view.
@@ -146,12 +156,12 @@ const sieves=[['','Tất cả'],['co','Đang có'],['mua','Mua được'],['moi'
 export function finds({query='',sieve='',kind,job,...seen}){
  const {state,placed,user}=seen,word=plain(query),stock=id=>(state.own[id]||0)-(placed[id]||0);
  if(!word&&!sieve){
-  const grid=list=>'<div class="nsAlls">'+list.map(([k,t])=>{const id=k==='kho'?'shoebox':k==='bau'?sets[0].ids[7]:listOf(k,{...seen,job})[0];return '<button data-tab="'+k+'">'+(id?thumb(id):icon('box'))+'<b>'+t+'</b></button>'}).join('')+'</div>';
+  const grid=list=>'<div class="nsAlls">'+list.map(([k,t])=>{const id=k==='kho'?'shoebox':k==='bau'?sets[0].ids[7]:k==='khach'?shelves.khach[0]:listOf(k,{...seen,job})[0];return '<button data-tab="'+k+'">'+(id?thumb(id):icon('box'))+'<b>'+t+'</b></button>'}).join('')+'</div>';
   const all=shelvesOf(kind,job),byStyle=t=>t[0][0]==='@';
   return grid(all.filter(t=>!byStyle(t)))+'<h3 class="nsByStyle">Theo phong cách</h3>'+grid(all.filter(byStyle))
  }
  const list=Object.keys(items).filter(id=>(!word||plain(items[id].name+' '+styles[items[id].style]).includes(word))&&
-  (job?lent(job,id):(!placeOf(id)||stock(id)>0||mayBuy(id,state,user))&&(!sieve||(sieve==='co'?state.own[id]>0:sieve==='moi'?!state.own[id]:sieve==='cap'?items[id].level===state.level:mayBuy(id,state,user)&&canPay(items[id],user)))));
+  (job?lent(job,id):(!placeOf(id)||stock(id)>0||mayBuy(id,state,user))&&(!sieve||(sieve==='co'?state.own[id]>0:sieve==='moi'?!state.own[id]:sieve==='cap'?items[id].level===state.level:mayBuy(id,state,user)&&canPay(items[id],user)&&(!isStair(id)||!flight(id,seen.f??0,state,0).locked)))));
  if(!job)list.sort((a,b)=>(items[a].level>state.level)-(items[b].level>state.level)||items[a].price-items[b].price);
  return '<p class="nsNote" role="status">'+(list.length?list.length+' món':'Chưa thấy món nào. Thử tên khác nhé.')+'</p><div class="nsCards">'+list.map(id=>card(id,seen)).join('')+'</div>'
 }
@@ -458,18 +468,22 @@ export const help=again=>sheet('Cách chơi',(again?'<div class="nsAgain">'+part
  ['star','Lấp lánh và Cảnh ngoài trời','Hai kệ đồ đặc biệt, món mua bằng vàng, món mua bằng kim cương. Chạm vào món đã đặt để mở nắp, xoay, bắn pháo hoa, thả đèn. Nâng 3 sao thì có đốm vàng bay quanh.'],
  ['gem','Kho báu','Mỗi món mở ra khi bạn đạt mốc của nó và đã có món đứng trước. Đủ bảy món thì được tặng món thứ tám.'],
  ['hammer','Xây nhà','Kéo để vẽ phòng, tường, nền. Gắn cửa, đổi kiểu mái. Sửa bao nhiêu cũng miễn phí.'],
- ['up','Xây tầng trên','Chạm tên nhà để nâng cấp. Nhà cấp '+(levels.findIndex(l=>l.floors>=2)+1)+' mở T2, cấp '+(levels.findIndex(l=>l.floors>=3)+1)+' mở T3. Trong Xây nhà, bấm nút T bên trái đến tầng cần xây. Chọn Phòng rồi kéo trên sàn tầng dưới. Trở xuống một tầng, vào Trang trí → Cầu thang. Chừa lối trống ở hai đầu thang.'],
+ ['up','Xây tầng trên','Chạm tên nhà để nâng cấp. Nhà cấp '+levelForFloor(1)+' mở T2, cấp '+levelForFloor(2)+' mở T3. Trong Xây nhà, bấm nút T bên trái đến tầng cần xây. Chọn Phòng rồi kéo trên sàn tầng dưới. Trở xuống một tầng, vào Trang trí → Cầu thang. Chừa lối trống ở hai đầu thang.'],
  ['brush','Sơn sửa','Chọn sơn từng mảng, cả bức, cả phòng, mặt ngoài hay mọi phòng. Rồi chọn mẫu và chạm vào tường, sàn. Mỗi mẫu chỉ mua một lần.'],
  ['mail','Đơn khách','Trang trí phòng cho khách để nhận vàng, EXP và quà. Đồ được cho mượn hết, đồ khách cần phải đặt trong phòng. Khách quý khó tính hơn và tặng mẫu giấy dán, sàn, mái, cửa hiếm.'],
  ['up','Nâng cấp','Điểm ấm cúng đủ cao thì mở rộng đất, xây thêm tầng, đặt nhiều đồ hơn.'],
  ['wheel','Xe và đồ ngoài sân','Lại gần xe, xích đu, hồ bơi thì hiện nút để lái hoặc chơi. Bấm nút xuống để thôi.'],
  ['friends','Bạn bè','Bấm nút hai người ở góc phải lúc dạo chơi để xem ai đang online, tìm bạn theo tên và ghé chơi nhà bạn.'],
  ['lock','Ai được dùng đồ','Mặc định bạn bè ghé nhà dùng được đồ của bạn. Đổi thành tất cả mọi người hoặc chỉ mình bạn ở nút ba chấm.'],
- ['bridge','Nhà bạn bè','Có nhà bạn ở cạnh thì hai bên sân có cầu. Đi tới cầu hoặc chạm vào cầu để sang chơi.'],
+ ['bridge','Nhà bạn bè','Có nhà bạn ở cạnh thì hai bên sân có cầu. Đi tới cầu hoặc chạm vào cầu để sang chơi. Ở góc Tổng quát, bấm Xem tầng để nhìn các tầng nhà bên. Khi đã sang nhà bạn, bấm T1 bên trái để đổi tầng.'],
  ['xuan','Góc bốn mùa','Mỗi ngày có vài món theo mùa rơi trong sân, đi lại gần để nhặt. Nhặt nhiều thì cây đào, vườn hướng dương, góc Trung Thu và người tuyết lớn dần. Xem ở nút ba chấm.'],
  ['nang','Trời và mùa','Ngày đêm, mưa nắng, bốn mùa tự thay đổi, bạn bè cùng thấy một bầu trời. Lúc trang trí, trời luôn sáng để dễ nhìn.'],
  ['turn','Góc nhìn','Nhìn tổng quát: một ngón kéo để dời, hai ngón chụm để phóng to, vặn để xoay. Góc thứ ba theo sau lưng, tự xoay khi đi và chỉ cho thu phóng. Góc thứ nhất nhìn từ mắt nhân vật, vuốt để nhìn quanh. Gạt cần để đi ở cả hai góc. Đổi góc bằng nút camera bên trái.']
 ].map(([k,t,s])=>'<li>'+icon(k)+'<p><b>'+t+'</b>'+s+'</p></li>').join('')+'</ul>',again?'<button class="go" data-do="replay">Xem lại tất cả</button>':'');
+export const nearFloors=(list,v)=>sheet('Xem tầng nhà bên',
+ list.map(n=>'<section class="nsNearFloors"><h3>'+icon('home')+n.label+'</h3><div>'+n.levels.map(f=>
+  '<button data-do="seeFloor" data-side="'+n.side+'" data-floor="'+f+'" aria-pressed="'+(!v.out&&(v.peek?.id===n.id?v.peek.f:Math.min(v.f,n.levels.at(-1)))===f)+'">Tầng '+(f+1)+'</button>').join('')+'</div></section>').join('')+
+ '<p class="nsNote">Chọn tầng để nhìn vào nhà bên. Nhân vật vẫn đứng tại chỗ. Bấm nút định vị để trở về.</p>');
 // A friend without a home stands in the list too, only there is nowhere to call.
 const friendRow=f=>'<li class="'+(f.online?'on':'')+(f.level===0?' none':'')+'"><i class="nsWho">'+symbol(f.hero===1?'boy':'girl')+'</i><p><b>'+f.name+'</b><small>'+[f.tele?'Trong Tổ Ấm':f.seen,f.level===0?'Chưa xây nhà':f.level?'Nhà cấp '+f.level:''].filter(Boolean).join(' · ')+'</small></p>'+
  (f.tele?'<button class="go" data-tele="'+f.id+'" aria-label="Tele đến '+f.name+'">Tele</button>':'')+

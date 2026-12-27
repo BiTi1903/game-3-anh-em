@@ -169,8 +169,11 @@ export function nestVisits(app){
    ui.home=next;ui.level=level;ui.last=picture();scene.load(next,level,keep?riding:null);
    if(h&&!keep){
     const ways=scene.ways(),{f,x,z}=h;
-    const spot=ways.free(f,x,z)?{f,x,z}:ways.reach(f,x,z)||ways.reach(0,0,lotOf(level).d/2);
-    if(spot){app.put(spot);ui.onFloor=spot.f;scene.set({f:spot.f})}
+    const spot=ways.free(f,x,z)?{f,x,z}:ways.landing(f,x,z)||ways.landing(0,0,lotOf(level).d/2);
+    if(spot){
+     app.put(spot);ui.onFloor=spot.f;scene.set({f:spot.f});
+     if(!scene.chase&&(f!==spot.f||Math.hypot(spot.x-x,spot.z-z)>5))scene.frameFloor(spot.f)
+    }
    }
    app.side()
   }else if(stars)scene.refresh('items');
@@ -183,12 +186,28 @@ export function nestVisits(app){
    const near=mine()?ui.state.bridge:ui.ctx.bridge;
    const built=ui.scene.neighbours(list.map(({side,id,name:who,nest})=>id?{side,id,near,farStyle:nest.bridge,key:id+JSON.stringify(nest),label:'Nhà '+esc(who),name:'Nhà '+who,who,nest,home:decode(nest.plan,{level:nest.level}),level:nest.level,finds:nest.finds}:
     {side,id,near,farStyle:ui.state.bridge,key:'me',label:'Nhà mình',name:'Nhà mình',home:decode(ui.state.plan,{level:ui.state.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts}),level:ui.state.level,finds:ui.state.finds}),lane.me);
+   app.side();
+   if(ui.sheetName==='nearFloors')app.showFloors();
    if(!pointed&&list.some(q=>q.id)&&mine()&&!ui.guide.on){
     pointed=true;
     if(!ui.arriving&&!ui.sheetName)toast('Chạm cầu để sang '+list.filter(q=>q.id).map(q=>'nhà '+q.name).join(' và ')+'.')
    }
    await built
   }catch{/* Without neighbours the home stands alone. */}
+ }
+ // The neighbouring homes are already in the scene. Looking at one never
+ // changes the home or the pose sent to the other players.
+ function showFloors(){
+  const {tallNeighbours:list,view:v}=ui.scene;
+  if(!list.length){shut();return}
+  openSheet('nearFloors',view.nearFloors(list,v))
+ }
+ function seeFloor(b){
+  const scene=ui.scene,n=scene.tallNeighbours.find(o=>o.side===Number(b.dataset.side)),f=Number(b.dataset.floor);
+  shut();
+  if(!n||!n.levels.includes(f)||scene.chase||scene.crossing)return;
+  scene.set({out:false,walls:'cut',peek:{id:n.id,f}});
+  scene.frameFloor(f,n);app.sizeNote('');app.side();tone('floor',f);toast(n.name+' · Tầng '+(f+1))
  }
  function crossTo(n){
   if(ui.outing.riding())ui.scene.playing.origin??=ui.ctx.id||'';
@@ -203,5 +222,5 @@ export function nestVisits(app){
   ui.last=picture();ui.scene.walkOn(n,ui.home,ui.level);ui.scene.setAir(openSky(),{calm:false});count();
   dock();bar();drawer();visitor();skyline();tone('bloom');toast(app.whyLocked()||(n.id?'Bạn đang ở nhà '+n.who+'. Qua cầu để về.':'Về tới nhà rồi!'));nextDoor()
  }
- return {changedHome,findFriends,searchFriends,callOn,teleport,nextDoor,crossTo};
+ return {showFloors,seeFloor,changedHome,findFriends,searchFriends,callOn,teleport,nextDoor,crossTo};
 }

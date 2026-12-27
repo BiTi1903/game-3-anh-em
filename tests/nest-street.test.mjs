@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {besides,neighbourhood,rowOf} from '../public/nest-neighbours.js';
 import * as T from '../public/three.module.min.js';
 import {crossing,planks,street,joined} from '../public/nest-street.js';
-import {packs,decode,lotOf,roomsOf} from '../public/nest-rules.js';
+import {packs,decode,lotOf,roomsOf,emptyHome,addItem,builtFloors} from '../public/nest-rules.js';
+import {layRoom} from '../public/nest-hands.js';
+import {walkways} from '../public/nest-walk.js';
 import {buildCeiling} from '../public/nest-build.js';
 import {paints} from '../public/nest-paint.js';
 
@@ -60,6 +62,19 @@ test('Two homes of any size share one bridge, seen from both sides',()=>{
  }
 });
 
+test('A visit can reach a distant room but ordinary walking and blocked floors keep their limits',()=>{
+ const home=emptyHome();
+ assert.deepEqual(builtFloors(home,6),[0]);
+ layRoom(home,2,{x1:-8,z1:-7,x2:-4,z2:-3});
+ assert.deepEqual(builtFloors(home,6),[0,2]);
+ const ways=walkways(home,6),p=ways.landing(2,7,7);
+ assert.ok(p&&ways.free(p.f,p.x,p.z));assert.equal(p.f,2);
+ assert.equal(ways.reach(2,7,7),null);assert.equal(ways.landing(1,7,7),null);
+ assert.equal(ways.landing(3,0,0),null);
+ addItem(home,'bed2',{f:2,x:-6,z:-5,s:300});
+ assert.equal(walkways(home,6).landing(2,7,7),null)
+});
+
 test('The homes beside are looked at like the own one: roof, walls and floor',async()=>{
  globalThis.requestAnimationFrame??=fn=>setTimeout(fn,0);
  globalThis.document??={createElement:()=>({getContext:()=>new Proxy({},{get:(_,k)=>k==='createImageData'||k==='getImageData'?(w,h)=>({data:new Uint8ClampedArray((w||1)*(h||1)*4)}):()=>({addColorStop(){}}),set:()=>true})})};
@@ -78,6 +93,19 @@ test('The homes beside are looked at like the own one: roof, walls and floor',as
  assert.deepEqual(shown(1).filter(k=>k.startsWith('walls')),['walls0cut1,1']);
  const tall=two.floors.slice(0,lotOf(15).floors).filter((q,f)=>f<2&&(q.walls.size||q.tiles.size)).length;assert.deepEqual(shown(0).filter(k=>k.startsWith('walls')),tall>1?['walls0full','walls1cut1,1']:['walls0cut1,1']);
  lane.view({out:true,f:0,walls:'cut',face:[1,1]});await still();assert.ok(has(0,'roof0')&&has(1,'roof0'))
+ const friend=emptyHome();
+ for(const f of [0,1,2])layRoom(friend,f,{x1:-4,z1:-4,x2:4,z2:4});
+ // Fill the ground floor budget before placing a smaller piece upstairs.
+ for(let i=0;i<14;i++)addItem(friend,'bed1',{f:0,x:i%5-2,z:Math.floor(i/5)-2});
+ addItem(friend,'stool',{f:2,x:0,z:0});
+ await lane.set([1,-1].map(side=>({side,key:'home'+side,id:String(side),name:'Home',home:friend,level:6})));
+ const view={out:false,f:0,walls:'cut',face:[1,1]};
+ lane.view({...view,peek:{id:'1',f:2}});await still();
+ assert.ok(has(0,'floor2')&&has(0,'walls2cut')&&has(0,'in,2,')&&!has(0,'roof'));
+ assert.ok(!has(1,'floor1'));
+ lane.view({...view,peek:{id:'-1',f:1}});await still();
+ assert.ok(!has(0,'floor1')&&has(1,'floor1')&&!has(1,'floor2'));
+ lane.view(view);await still();assert.ok(!has(1,'floor1'));lane.clear()
 });
 
 test('Lamps and roofs of homes side by side share one map without mixing',()=>{

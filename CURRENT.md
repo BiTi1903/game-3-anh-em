@@ -5,8 +5,9 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 Đối chiếu tới commit `6f74e98`.
 
 ## Đang chạy
-- Tổ Ấm có **Trang trí → Cầu thang** và hướng dẫn xây tầng trong **Thêm → Cách chơi**. Nhà cấp 3 mở T2, cấp 6 mở T3.
-- Tổ Ấm có **Thêm → Chụp ảnh → Ngắm trời**, cá đuối, sứa, tinh vân và dải thú hiện một phút rồi nghỉ năm phút. Đã bỏ các đảo trang trí xa.
+- Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 6 đặt ở T2 lên T3.
+- Khi dạo chơi ở góc Tổng quát, **Xem tầng** cho xem từng tầng nhà bên. Khi ghé nhà bạn, nút T chỉ chuyển giữa những tầng đã xây.
+- Tổ Ấm có **Thêm → Chụp ảnh → Ngắm trời**, cá đuối, sứa, tinh vân và dải thú sáng rõ cả trong sương, hiện một phút rồi nghỉ năm phút. Đã bỏ các đảo trang trí xa.
 - Khi chủ nhà lưu, khách ở đó và nhà bên nhận bản mới cả khi điểm không đổi. Còi và tiếng khởi động xe truyền một lần cho người ở gần.
 - Tổ Ấm báo khi nhà lên cấp được (bảng tên, cửa sổ, dấu ở sảnh), nâng xong liệt kê những gì vừa mở và dẫn tới chỗ dùng.
 - Tổ Ấm giữ mẫu từng món khi cất kho, cho đổi màu trong Thêm và tách công tắc đèn khỏi thao tác chính. Xe dùng ở tầng trệt. Khi tranh ghế lái, máy chủ có thể xếp người đến sau sang ghế phụ.

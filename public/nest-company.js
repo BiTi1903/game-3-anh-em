@@ -166,7 +166,7 @@ export function company(host){
   const eye=host.eye?.(),active=host.active?.();
   for(const q of crowd.values()){
    const o=offset(q.at),p=q.to;
-   if(!o||!p||!host.shown(p[1])){
+   if(!o||!p||!host.shown(p[1],q.at===here?null:q.at)){
     if(q.root?.visible){q.root.visible=false;host.changed()}
     if(q.sign)q.sign.visible=false;
     if(q.ride)unride(q,false);

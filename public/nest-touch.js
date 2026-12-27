@@ -53,6 +53,7 @@ export function nestTouch(app){
   }
  }
  function walkTo(e){
+  if(ui.scene.view.peek){toast('Bấm định vị để về chỗ của bạn.');return}
   const pet=ui.scene.petAt(e.x,e.y);if(pet){ui.scene.pet(pet);tone('pet:pet',pet.id);return}
   if(ui.scene.crossing)return;
   const it=ui.scene.itemAt(e.x,e.y,o=>items[o.id].kind!=='r'),q=it&&items[it.id];

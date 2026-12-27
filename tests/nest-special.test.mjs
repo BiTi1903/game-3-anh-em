@@ -115,6 +115,25 @@ test('An arch can be walked through and what floats blocks nobody',()=>{
  assert.ok(!walkways(room(['yrock',0,0]),3).free(0,0,0));assert.ok(walkways(room(['yrock',0,0,{y:2.4}]),3).free(0,0,0))
 });
 
+test('Stair cards explain the current flight in both shelves, storage and search',()=>{
+ const ids=view.listOf('thang',{}),user={coins:3000,gems:0};
+ const shop=(level,f)=>({state:own(level),f,user,placed:{},kind:'mine',query:'cau thang'});
+ assert.equal(ids.length,5);
+ for(const id of ids){
+  assert.equal(view.listOf('khach',shop(3,0)).filter(k=>k===id).length,1);
+  assert.ok(view.onShelf('khach',id)&&view.onShelf('thang',id));
+  assert.match(view.card(id,shop(2,0)),/T1 → T2 · Cần nhà cấp 3/);
+  assert.match(view.card(id,shop(3,0)),/T1 → T2 · Nhà cấp 3.*class="cost"/);
+  const above=shop(3,1);above.state.own[id]=1;
+  assert.match(view.card(id,above),/T2 → T3 · Cần nhà cấp 6.*Có 1/);
+  assert.match(view.card(id,shop(6,1)),/T2 → T3 · Nhà cấp 6/);
+  assert.match(view.card(id,shop(6,2)),/Đặt ở T2 để lên T3/);
+ }
+ assert.doesNotMatch(view.finds({...shop(3,1),sieve:'mua'}),/data-item="stair/);
+ assert.match(view.finds({...shop(6,1),sieve:'mua'}),/data-item="stairnight"/);
+ assert.doesNotMatch(view.finds({...shop(6,2),sieve:'mua'}),/data-item="stair/);
+});
+
 test('The shop keeps gold and diamonds apart in words and pictures',()=>{
  const user={coins:2000,gems:40},state=own(3),s={state,placed:{},free:false,coins:2000,gems:40,user},ids=view.shelves.ngoc,part=coin=>view.fineShelf(ids,{...s,coin});
  const shown=html=>[...html.matchAll(/data-item="(\w+)"/g)].map(m=>m[1]);

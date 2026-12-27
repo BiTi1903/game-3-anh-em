@@ -21,6 +21,8 @@ export const edge=(x,z,d)=>cell(x,z)*2+d;
 const int=(v,a,b,other=a)=>Number.isInteger(v)&&v>=a&&v<=b?v:other;
 const num=(v,a,b,other=0)=>typeof v==='number'&&Number.isFinite(v)?Math.min(b,Math.max(a,v)):other;
 export const lotOf=level=>levels[int(level,1,levels.length,1)-1];
+// A visit shows what is built, independent of what the visitor has unlocked.
+export const builtFloors=(home,level)=>home.floors.slice(0,lotOf(level).floors).flatMap((q,f)=>!f||q.tiles.size||q.walls.size?[f]:[]);
 export const inLot=(lot,x,z)=>x>=-lot.w/2&&x<lot.w/2&&z>=-lot.d/2&&z<lot.d/2;
 
 let serial=1;

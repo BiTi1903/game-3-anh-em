@@ -7,6 +7,7 @@ import {gameServer} from './local-server.mjs';
 import {portals,items,levels,floors,openings,nestPay} from '../public/nest-data.js';
 import {packs,lessons,nestState as stateFrom,decode,encode,addItem,draft,cell,edge,emptyHome,storey} from '../public/nest-rules.js';
 import {walkways} from '../public/nest-walk.js';
+import {crossing} from '../public/nest-street.js';
 import {hang} from '../public/nest-hands.js';
 import {joints} from '../public/nest-rows.js';
 import {layRoom} from '../public/nest-hands.js';
@@ -235,7 +236,10 @@ for(const [width,height] of [[390,844],[844,390]])test('Build two flights to the
  for(const [f,id] of ids.entries()){
   await press(p,floor);assert.equal(await p.innerText(floor),'T'+(f+1));
   await press(p,'[data-tab=thang]');assert.equal(await p.locator('.nsDrawer [data-item]').count(),5);
-  await still(p);await snap(p,'flights-'+width);
+  assert.equal(await p.locator('.nsDrawer .nsFlight').first().innerText(),'T'+(f+1)+' → T'+(f+2)+'\nNhà cấp '+(f?6:3));
+  await still(p);
+  if(width===390)assert.ok(await p.locator('.nsDrawer .nsList').evaluate(el=>el.scrollHeight<=el.clientHeight+1),'All five flights fit the portrait drawer');
+  await snap(p,'flights-'+(f+1)+'-'+width);
   await press(p,'[data-item='+id+']');await still(p);
   assert.deepEqual(await faults(p),[]);await snap(p,'stair-'+f+'-'+width);
   await press(p,'[data-do=buy]');await press(p,'[data-tool=done]')
@@ -250,13 +254,20 @@ for(const [width,height] of [[390,844],[844,390]])test('Build two flights to the
 
 test('A cosy home grows, gets a second floor and stairs',async t=>{
  const p=await open(t,{width:1280,height:720},{coins:30000,nest:{start:0,level:2,day:'x',own:{fountain:1,gazebo:1},plan:{...packs[0].plan,i:[...packs[0].plan.i,['fountain',0,550,430,0,0,0,100,0],['gazebo',0,-520,430,0,0,0,100,0]]},shine:Object.fromEntries(Object.keys(packs[0].own).map(k=>[k,2]))}});
- await press(p,'.nsHome');const text=await p.locator('.nsSheet').innerText();assert.match(text,/Nhà hai tầng/);await snap(p,'grow');
+ await press(p,'[data-mode=deco]');await press(p,'[data-tab=thang]');
+ assert.equal(await p.locator('.nsDrawer .nsFlight.lock').count(),5);await snap(p,'stairs-locked');
+ await press(p,'[data-mode=walk]');await press(p,'.nsHome');const text=await p.locator('.nsSheet').innerText();assert.match(text,/Nhà hai tầng/);await snap(p,'grow');
  assert.equal(await p.locator('[data-do=levelUp]').count(),1,text);await press(p,'[data-do=levelUp]');await p.waitForTimeout(300);
  let s=await saved(p);assert.equal(s.nest.level,3);assert.equal(s.coins,30000-levels[2].cost);await snap(p,'grown');await p.locator('.nsVeil:not([hidden]) .nsSheet[data-key=fresh]').waitFor();await press(p,'.nsSheet header [data-do=shut]');
 
  // The button of an empty floor, touched on a walk, leads to the tool that draws it.
  await press(p,'[data-do=floor]');assert.equal(await p.getAttribute('.nest','data-mode'),'build');assert.equal(await p.innerText('.nsSide [data-do=floor]'),'T2');assert.equal(await p.getAttribute('[data-tab=room]','aria-pressed'),'true');await still(p);await snap(p,'empty-floor');await drag(p,await at(p,-4.5,2.8,-3.5),await at(p,4.5,2.8,.5));
- await press(p,'[data-mode=deco]');await press(p,'[data-do=floor]');await press(p,'[data-tab=khach]');await p.locator('[data-item=stairs]').scrollIntoViewIfNeeded();await press(p,'[data-item=stairs]');await press(p,'[data-do=buy]');await press(p,'[data-tool=done]');await still(p);await snap(p,'stairs');
+ await press(p,'[data-mode=deco]');await press(p,'[data-tab=thang]');
+ assert.match(await p.innerText('[data-item=stairnight]'),/Cần nhà cấp 6/);await snap(p,'stairs-from-2');
+ await press(p,'[data-do=floor]');await press(p,'[data-tab=khach]');
+ assert.equal(await p.locator('.nsDrawer [data-item^=stair]').count(),5);
+ assert.match(await p.innerText('[data-item=stairnight]'),/Nhà cấp 3/);await still(p);await snap(p,'stairs-in-living');
+ await p.locator('[data-item=stairs]').scrollIntoViewIfNeeded();await press(p,'[data-item=stairs]');await press(p,'[data-do=buy]');await press(p,'[data-tool=done]');await still(p);await snap(p,'stairs');
  s=await saved(p);assert.ok(s.nest.plan.f[1].t.length>=100&&s.nest.plan.i.some(r=>r[0]==='stairs'));
  await press(p,'[data-mode=walk]');await press(p,'[data-do=floor]');await p.waitForFunction(()=>document.querySelector('.nsSide [data-do=floor]').textContent==='T2');await still(p);await snap(p,'upstairs')
 });
@@ -706,6 +717,42 @@ test('A bridge joins the home of a friend: walk over, look around and walk back'
  await near.tap();await p.locator('.nsDock button').first().waitFor({timeout:20000});
  assert.deepEqual((await saved(p)).nest.plan,stateOf(0).plan)
 });
+for(const [width,height] of [[390,844],[844,390]])test('A visitor can see distant upper rooms from the gate and across the bridge at '+width,async t=>{
+ const home=emptyHome();layRoom(home,0,{x1:-7,z1:-7,x2:7,z2:5});home.floors[0].walls.get(edge(0,5,0)).o=1;
+ for(const f of [1,2])layRoom(home,f,{x1:-7,z1:-7,x2:-2,z2:-2});
+ addItem(home,'bed1',{f:1,x:-5,z:-5});addItem(home,'table2',{f:2,x:-5,z:-5});
+ const friends={a:{name:'Bé Sóc',nest:{level:6,plan:encode(home),locked:'none',score:1200}}};
+ const p=await open(t,{width,height},{nest:stateOf(0)},page=>besideFriends(page,friends));
+ const floor=p.locator('.nsSide [data-do=floor]'),roof=p.locator('[data-do=out]');
+ // Looking through the roof from a single-storey home is independent of walking over.
+ await p.locator('[data-do=nearFloors]').waitFor();
+ assert.equal(await floor.count(),0);await press(p,'[data-do=out]');
+ await press(p,'[data-do=nearFloors]');await snap(p,'neighbour-floors-'+width);
+ assert.equal(await p.locator('[data-do=seeFloor]').count(),3);assert.deepEqual(await faults(p),[]);
+ await press(p,'[data-do=seeFloor][data-floor="2"]');
+ await still(p);await still(p);
+ const next=crossing(1,6,1),[nx,ny]=await at(p,next.x-4.5,2*storey,next.dz-4.5);
+ assert.ok(nx>0&&nx<width&&ny>0&&ny<height,'Next door at '+nx+', '+ny);
+ assert.equal(await roof.getAttribute('aria-pressed'),'false');assert.ok(await p.locator('.nsDock').isVisible());
+ await snap(p,'next-floor-'+width);
+ await press(p,'[data-do=nearFloors]');assert.equal(await p.locator('[data-do=seeFloor][aria-pressed=true]').innerText(),'Tầng 3');
+ await press(p,'.nsSheet [data-do=shut]');await press(p,'[data-do=locate]');await still(p);
+ await press(p,'.nsBack [data-do=visit]');await press(p,'[data-friend=a]');
+ await p.locator('.nsHome',{hasText:'Nhà Bé Sóc'}).waitFor({timeout:20000});await p.waitForSelector('.nestDoor',{state:'detached'});
+ await press(p,'[data-do=out]');await press(p,'[data-do=walls]');assert.equal(await roof.getAttribute('aria-pressed'),'false');
+ await press(p,'[data-do=out]');assert.equal(await roof.getAttribute('aria-pressed'),'true');
+ for(const n of [2,3,1]){
+  await press(p,'.nsSide [data-do=floor]');await still(p);
+  assert.equal(await floor.innerText(),'T'+n);
+  assert.equal(await roof.getAttribute('aria-pressed'),'false');
+  if(n>1){
+   const [x,y]=await at(p,-4.5,(n-1)*storey,-4.5);
+   assert.ok(x>0&&x<width&&y>0&&y<height);
+   await snap(p,'guest-floor-'+n+'-'+width)
+  }
+ }
+ assert.deepEqual(await faults(p),[]);assert.deepEqual((await saved(p)).nest.plan,stateOf(0).plan)
+});
 for(const [width,height] of [[390,844],[844,390],[320,568]])test('The list of friends says who is online and leads to a home and back on a screen of '+width+' by '+height,async t=>{
  const nest=(i,level)=>({level,plan:packs[i].plan,hour:'toi',sky:'nang',season:'xuan',score:900}),now=Date.now();
  const friends={a:{name:'Bé Sóc',nest:nest(1,6),seen:now-7200000},b:{name:'Gấu Con Tinh Nghịch',hero:1},c:{name:'Anh Hai',hero:1,nest:nest(0,3),online:true}};
@@ -717,7 +764,7 @@ for(const [width,height] of [[390,844],[844,390],[320,568]])test('The list of fr
  await press(p,'[aria-label="Tắt đèn cả nhà"]');assert.ok((await lamps()).every(v=>v===1));await p.waitForTimeout(400);await snap(p,'dark-'+width);await press(p,'[aria-label="Bật đèn cả nhà"]');assert.ok((await lamps()).every(v=>v===0));
  await press(p,'.nsBack [data-do=visit]');await rows.first().waitFor();
  assert.equal(await rows.count(),10);assert.match(await rows.first().innerText(),/Anh Hai\s+Đang online · Nhà cấp 3\s+Ghé chơi/);assert.match(await rows.last().innerText(),/Gấu Con Tinh Nghịch\s+Đang vắng · Chưa xây nhà$/);
- assert.equal(await rows.last().locator('button').count(),0);assert.match(await p.locator('.nsFriends').innerText(),/2 giờ trước · Nhà cấp 6/);await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'friends-'+width);
+ assert.equal(await rows.last().locator('button').count(),0);assert.match(await p.locator('.nsFriends').innerText(),/Vắng 2 giờ · Nhà cấp 6/);await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'friends-'+width);
  await p.locator('.nsFind input').fill('Sóc');await p.waitForFunction(()=>document.querySelectorAll('.nsFriends li').length===1);await press(p,'[data-friend=a]');
  await p.locator('.nsHome',{hasText:'Nhà Bé Sóc'}).waitFor({timeout:30000});await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});assert.deepEqual(await faults(p),[]);
  // Their lamps are theirs, and a home of level 6 with one floor offers no floor to build.

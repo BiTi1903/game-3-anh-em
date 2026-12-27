@@ -152,9 +152,9 @@ test('At any moment one flight at most is in the air, for the whole time it take
 function behind(homes,{at=0,cpu=false,low=true}={}){
  const group=new T.Group(),camera=new T.PerspectiveCamera(58,2,.3,190),time={now:start},o={group,low,cpu,camera,homes:()=>homes,anchor:()=>at,clock:()=>time.now},list=[marvels(o),river(o)];
  for(const q of list)q.ready();
- return {group,list,draw(s,{dark=1,light=0,mist=0}={}){
+ return {group,list,draw(s,{dark=1,light=0,mist=0,open=true}={}){
   time.now=start+s*1000;camera.position.set(0,3,8);camera.lookAt(0,4,-30);
-  list[0].update(9,{dark,light,mist,dim:dark});list[1]?.update(s,9,{amount:Math.max(dark,light),light,scale:600});group.updateMatrixWorld(true);
+  list[0].update(9,{dark,light,mist,dim:dark});list[1]?.update(s,9,{amount:open?1:0,light,scale:600});group.updateMatrixWorld(true);
   const boxes=[],M=new T.Matrix4();for(const q of list)if(q.root.visible)q.root.traverseVisible(m=>{
    if(!m.geometry)return;m.geometry.computeBoundingBox();const n=m.isInstancedMesh?m.count:1;
    // The river is one long band: a box for each piece of it.
@@ -172,8 +172,11 @@ test('The river, its herd and all the marvels stay far behind every home, by day
    const boxes=view.draw(s,sky);assert.ok(boxes.length>=3);
    for(const b of boxes){assert.ok(Number.isFinite(b.min.x+b.max.z));for(const h of homes)assert.ok(b.min.x>h.x+h.w/2||b.max.x<h.x-h.w/2||b.max.z<front-h.d-4,[cpu,own.w,next.w,s,b.min.x,b.max.x,b.max.z].join())}
   }
-  // Fog hides what is far away.
-  view.draw(3,{dark:0,light:0,mist:1});assert.ok(view.list.every(q=>!q.root.visible&&!q.busy));
+  // Fog hides distant marvels but the scheduled herd shines through.
+  let t=0;while(t<600&&trailAt(start+t*1000)?.alpha!==1)t++;
+  view.draw(t,{dark:0,light:0,mist:1});
+  assert.ok(!view.list[0].root.visible&&view.list[1].root.visible);
+  view.draw(t,{dark:0,light:0,mist:1,open:false});assert.ok(view.list.every(q=>!q.root.visible&&!q.busy));
   view.end();assert.equal(view.group.children.length,0)
  }
 });

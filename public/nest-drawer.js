@@ -1,5 +1,5 @@
 // The panel for work in the home: the shelves of the shop, the tools of the builder and the paints.
-import {items,levels} from './nest-data.js';
+import {items,levels,levelForFloor} from './nest-data.js';
 import {lotOf,storey} from './nest-rules.js';
 import {ladders} from './nest-ladder.js';
 import * as view from './nest-view.js';
@@ -14,7 +14,7 @@ export function nestDrawer(app){
  function drawer(){
   const el=find('.nsDrawer');if(!el||!ui.home)return;
   let html='',kind='';const list=(key,inner)=>'<div class="nsList" data-row="'+key+'">'+inner+'</div>';
-  const s=seen();
+  const s=seen();if(ui.tab==='thang')s.compact=true;
   if(ui.ctx.kind==='guest'||ui.mode==='walk')html='';
   else if(ui.mode==='deco'&&ui.held){kind='held';const plus=gain(),next=mine()&&levels[ui.level];html=view.inspector(ui.held,{...s,ghost:ui.ghost,shut:ui.ghost?app.shutBy(ui.held.id):null,effects:ui.ghost?effects():[],part:ui.panel,room:room()-ui.home.items.length+1,gain:plus,short:next?Math.max(0,next.need-ui.score.total-plus):-1,stock:(ui.state.own[ui.held.id]||0)-(s.placed[ui.held.id]||0),told:ui.told===ui.held.n?icon('check')+'Đã mua · còn '+money(items[ui.held.id].gems?user.gems:user.coins)+' '+units[kindOf(items[ui.held.id])]:''})}
   else if(ui.mode==='deco'){
@@ -45,8 +45,12 @@ export function nestDrawer(app){
   }
   el.hidden=!html;fill(el,html);box.dataset.open=kind.split(':')[0];layout()
  }
- // The shelves of the shop, with the last two used right behind Kho báu.
- const shelve=()=>{ui.tabs=view.tabsOf(ui.ctx.kind,ui.ctx.job,recent)};
+ // Keep the staircase tab visible on a phone once the house has an upper floor.
+ const shelve=()=>{
+  const tabs=view.tabsOf(ui.ctx.kind,ui.ctx.job,recent);
+  if(mine()&&ui.level>=levelForFloor(1))tabs.splice(1,0,...tabs.splice(tabs.findIndex(([k])=>k==='thang'),1));
+  ui.tabs=tabs
+ };
  function openTab(k){ui.tab=k;ui.ask='';if(!['kho','bau','can'].includes(k)&&!(isShelf(k)&&mine()))recent=[k,...recent.filter(q=>q!==k)].slice(0,2)}
  // Look at the room the player has actually furnished. Never change floors
  // or move a piece to make the category match.

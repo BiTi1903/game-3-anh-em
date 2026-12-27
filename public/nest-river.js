@@ -103,10 +103,10 @@ void main(){float s=vRun.x,v=vRun.y,ends=1.-smoothstep(.72,1.,abs(s)/${reach}.);
  float wave=sin(.105*s-uTime*.64),bend=cloud(q*.8,uTime*.03)-.47;
  float u=v+bend*.46+.08*wave,gas=cloud(q+vec2(bend*1.7,bend*2.),uTime*.05);
  float body=exp(-u*u*3.)*(1.-smoothstep(.64,1.,abs(v))),core=exp(-u*u*34.);
- float silk=0.;
+ float silk=0.,widthK=mix(1150.,490.,smoothstep(50.,120.,vFar));
  for(int i=0;i<3;i++){
   float a=float(i)-1.,d=u-.34*a-.065*sin(.24*s-uTime*.85+3.*a);
-  silk+=exp(-d*d*1150.)*(.72+.28*cos(.38*s-uTime*1.5+a));
+  silk+=exp(-d*d*widthK)*(.72+.28*cos(.38*s-uTime*1.5+a));
  }
  float h=clamp(.5+u*.72+.08*wave,0.,1.);
  vec3 fire=mix(vec3(.43,.16,.84),vec3(.04,.78,1.),h);

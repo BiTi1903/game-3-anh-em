@@ -66,6 +66,11 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 #tableGames .nest .nsSide [aria-pressed=true]{background:var(--chosen);box-shadow:inset 0 0 0 2px var(--chosen-line);color:var(--chosen-line)}
 .nest[data-mode=walk] .nsSide{flex-wrap:wrap;max-height:calc(100% - max(8px,var(--notch)) - 64px)}
 #tableGames .nest .nsSide [data-do=locate]{background:#e5fbff;color:#066578;box-shadow:inset 0 0 0 2px #65c3cb}
+#tableGames .nest .nsSide [data-do=nearFloors]{background:#f1eaff;color:#493091;font-size:13px;line-height:1.1;font-weight:800;box-shadow:inset 0 0 0 2px #b5a1ef}
+.nsNearFloors h3{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.nsNearFloors div{display:flex;gap:6px}
+#tableGames .nest .nsNearFloors button{flex:1;padding:5px;min-height:44px}
+#tableGames .nest .nsNearFloors button[aria-pressed=true]{background:var(--chosen);color:var(--chosen-line);box-shadow:inset 0 0 0 2px var(--chosen-line)}
 .nsSide b{font-size:16px;font-weight:850}
 .nsSaved{position:absolute;z-index:3;right:max(8px,var(--safe-r));top:calc(max(8px,var(--notch)) + 104px);display:flex;align-items:center;gap:4px;padding:4px 10px 4px 7px;border-radius:12px;background:#fffcf3e8;color:var(--ui-text);font-size:13px;line-height:1.3;pointer-events:none}.nsSaved .nsIcon{width:15px;height:15px}.nsSaved.bad{padding-left:10px;background:var(--drop);color:#fff}
 .nest:has(.nsNeeds) .nsSaved{top:calc(max(8px,var(--notch)) + 142px)}
@@ -142,6 +147,14 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsCard small,.nsSwatches small{display:flex;align-items:center;gap:3px;font-size:13px;line-height:1.2;color:var(--ink-soft);font-variant-numeric:tabular-nums;font-weight:800}
 .nsCard .cost,.nsSwatches .cost{font-size:14px;font-weight:850;color:var(--text)}.nsCard .lock,.nsSwatches .lock{display:block;font-weight:650;text-align:center;text-wrap:balance}.lock svg{display:inline-block;margin-right:3px;vertical-align:-2px}
 .nsCard small svg,.nsSwatches small svg{width:15px;height:15px}.nsCard .have{color:var(--ui-text)}
+.nsCard small.nsFlight{display:block;text-align:center;text-wrap:balance;color:#16615d}.nsCard small.nsFlight.lock{color:#853e13;font-weight:750}
+.nsList[data-row="deco:thang"] .nsCard b{min-height:1.2em}
+@container (orientation:portrait){
+ .nsList[data-row="deco:thang"]{padding:6px}
+ .nsList[data-row="deco:thang"] .nsCards{gap:5px}
+ #tableGames .nest .nsList[data-row="deco:thang"] .nsCard{padding:3px 4px}
+ .nsList[data-row="deco:thang"] .nsThumb{width:clamp(48px,6.6cqh,60px)}
+}
 .nsCard.shut .nsThumb{opacity:.72;filter:saturate(.75)}
 /* The special shelves. Gold pieces stand on warm cream, diamond pieces on ice with a
    rim of light, and the two buttons above them wear the same two colours. */

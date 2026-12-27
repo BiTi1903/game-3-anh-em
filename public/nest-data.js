@@ -499,6 +499,8 @@ derive(()=>{
  }
 });
 export const maxFloors=3,roomMost=640;
+// Floors use zero-based indices. Zero means that even the largest house has no such floor.
+export const levelForFloor=f=>levels.findIndex(l=>l.floors>f)+1;
 table('nest.levels',{area:'nest',title:'Cấp nhà',name:l=>l.name},levels,{cost:['Giá nâng',gold],need:['Điểm ấm cúng cần có',stars],room:['Sức chứa đồ',{unit:'món',min:10,max:roomMost}]});
 // How fast each vehicle goes, in metres a second.
 export const rideSpeed=numbers('nest.rides',{area:'nest',title:'Tốc độ xe cộ'},Object.fromEntries(Object.entries({

@@ -64,7 +64,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  const free=()=>ui.ctx.kind==='job';
  const room=()=>free()?limitOf(ui.ctx.job):lotOf(ui.level).room;
  const vip=()=>free()&&isVip(ui.ctx.i);
- const seen=()=>({state:ui.state,placed:placed(ui.home),free:free(),coins:user.coins,gems:user.gems||0,user});
+ const seen=()=>({state:ui.state,f:ui.scene.view.f,placed:placed(ui.home),free:free(),coins:user.coins,gems:user.gems||0,user});
  // Placing freely: no grid, no walls that pull, pieces on top of each other.
  const isShelf=k=>['ngoc','canh'].includes(k);
  const left=key=>free()?Infinity:leftOf(ui.state,ui.home,key),usable=key=>left(key)>0;
