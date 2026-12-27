@@ -8,8 +8,14 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Nút Tổ Ấm ở sảnh có dấu ↑ khi nhà nâng được.
 - Nâng xong có pháo hoa, giấy màu, rồi cửa sổ **Cấp này đã mở**: tầng mới, đất, xe, đồ, Kho báu, Khách quý, mẫu tường, sàn, mái. Mỗi dòng nói cách dùng và có nút đưa tới đúng chỗ. Món mới trong danh sách có chữ **Mới**. Xem lại trong bảng nâng cấp nhà.
 - **Tất cả loại đồ** có thêm bộ lọc **Mới mở**.
-- Khai báo thiếu `ui.pictured` ở sảnh, làm `tests/screen-parts.test.mjs` báo lỗi.
 - Đã chạy các bài test Tổ Ấm và xem trên máy ảo rộng 320, 390, 667, 1280. Chưa thử trên điện thoại thật.
+## 27/12/2026 · Tổ Ấm: rồng và cá voi chỉ bay ngoài trời, mọi người thấy chung một con
+
+- Rồng và cá voi ngân hà bay vòng phía sau các nhà, cách mép đảo vài mét, không bao giờ bay vào đất hay vào trong nhà. Trước đây mỗi máy tự vạch đường bay theo camera của mình.
+- Ai ở cùng nhà hoặc ở nhà bên cạnh thấy cùng một con, cùng lúc và cùng chỗ, tính theo giờ máy chủ. Vào giữa chừng thì thấy đoạn còn lại, đi qua cầu thì rồng vẫn ở nguyên chỗ.
+- Rồng gầm một lần khi đang bay tới và một lần khi ngang nhà.
+- Khi rồng ở ngoài khung hình, game không vẽ thêm.
+- Đã chạy bài test nest liên quan, thử hai người chơi ở hai nhà cạnh nhau trên máy ảo, màn dọc và ngang. Chưa thử hai điện thoại thật.
 ## 27/12/2026 · Tổ Ấm: bỏ Cát trăng, thêm đất và gạch đẹp (PR 101)
 
 - Bỏ đất **Cát trăng**, thay bằng **Đồng hoa sao** phát sáng ban đêm. Nhà đã mua Cát trăng tự có Đồng hoa sao, không mất tiền.
