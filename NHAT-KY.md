@@ -9,6 +9,12 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Lên và xuống xe thì cửa mở rồi khép lại, trừ phi thuyền. Lửa ống xả chỉ hiện khi xe chạy. Hỏa Long vỗ cánh. Bốn tiếng khởi động mới do máy tính tạo ra, không lấy bản thu của ai.
 - Giá, cấp, tốc độ và điểm tiện nghi sửa trong admin, mục Con số.
 - Đã lái thử cả sáu xe trên máy ảo, người lái hiện đủ. Chưa thử trên điện thoại thật, chưa đi chung xe bằng hai máy thật, chưa ai nghe tiếng máy bằng tai.
+## 27/12/2026 · Tổ Ấm: ngoại cảnh vũ trụ, cực quang quanh năm (PR 117)
+
+- Ban đêm: cực quang nhiều lớp cả bốn mùa, mỗi mùa một bộ màu, ánh màu hắt nhẹ lên mái và cỏ. Dưới đảo có ngân hà xoay chậm. 12 cung hoàng đạo quanh trời lần lượt sáng lên. Tinh vân và dải ngân hà vẽ lại, nhiều sao hơn.
+- Ban ngày: trời chuyển từ tím hồng, xanh ngọc tới lam, có dải lụa ánh sáng, mây ánh ngũ sắc, quầng cầu vồng quanh mặt trời, sao lấp lánh và xoáy mây ngọc dưới đảo. Hoàng hôn có bảng màu riêng.
+- Đảo: thác chảy quanh mép đất, ban đêm là ánh sao. Đáy đảo có cụm pha lê phát sáng, đá không còn đen kịt. Nhà bên cạnh cũng có.
+- Chỉ đổi hình ảnh, không đổi luật hay bản lưu. Đã xem ngày, hoàng hôn, đêm, mưa, tuyết ở khung ngang và dọc bằng GPU giả lập. Chưa đo độ mượt trên điện thoại thật.
 
 ## 27/12/2026 · Thời trang: tám set đồ bơi đi biển (PR 116)
 
