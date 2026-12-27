@@ -525,6 +525,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 @media (prefers-reduced-motion:reduce){.nsRing,.nsCoach,.nsWay i{transition:none}.nsFinger,.nsFinger circle,.nsCoach.nudge{animation:none!important}.nsFinger circle{opacity:.75}}
 
 /* Tele arrival and the same animation in the effects shop. */
+.nest.homing{pointer-events:none}
 .nsFlash{position:absolute;z-index:2;pointer-events:none;inset:0;width:100%;height:100%}
 .nsSheet[data-key=portals] .nsBody{overflow:hidden;padding-inline:12px;padding-bottom:8px}
 .nsBody>.nsPortals{flex:0 1 auto;max-height:100%}

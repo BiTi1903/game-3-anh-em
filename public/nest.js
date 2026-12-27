@@ -84,6 +84,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  const watch=new ResizeObserver(()=>{if(ui.scene)app.layout()});
  watch.observe(box);
  function back(){
+  if(ui.homing)return true;
   if(ui.arriving){ui.arriving.close();onBack();return}
   // Lessons go on where they were left the next time. Seen again, they just end.
   if(ui.guide?.on){
@@ -98,7 +99,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   if(ui.shooting){app.shoot(false);return true}
   if(ui.held){app.drop();tone('back');return true}
   if(!ui.state){onBack();return}
-  if(ui.ctx.kind!=='mine'){app.goHome();tone('back');return true}
+  if(ui.ctx.kind!=='mine'){app.goBack();return true}
   if(ui.mode!=='walk'){app.setMode('walk');tone('back');return true}
   onBack()
  }

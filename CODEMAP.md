@@ -43,7 +43,7 @@ Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm b�
 
 ### [Thời trang](docs/modules/fashion.md)
 Tủ đồ, gương thử, cửa hàng quần áo, bộ sưu tập và cách dựng từng bộ trên nhân vật.
-`atelier.js`, `closet.js`, `collection.js`, `couture.js`, `doll.js` ~600, `fabric.js`, `fashion-scenes.js`, `festival.js` ~500, `finery.js` ~500, `fitting.css`, `gala.js`, `garment-colors.js`, `gem-cut.js`, `legends.js`, `moon-fashion.js`, `outfit-sets.js`, `purchase.js`, `refresh.css`, `runway.js`, `skyline.css`, `slot-rail.js`, `sparkle.js`, `tailoring.js`, `unlocks.js`, `voyage.js`, `wardrobe-thumbs.js`, `wardrobe.js`, `wedding.js`, `scripts/pack-fabrics.py`, `scripts/wardrobe-atlas.mjs`
+`atelier.js`, `closet.js`, `collection.js`, `couture.js`, `doll.js` ~600, `fabric.js`, `fashion-scenes.js`, `festival.js` ~500, `finery.js` ~500, `fitting.css`, `gala.js`, `garment-colors.js`, `gem-cut.js`, `legends.js`, `moon-fashion.js`, `outfit-sets.js`, `purchase.js`, `refresh.css`, `runway.js`, `skyline.css`, `slot-rail.js`, `sparkle.js`, `swimwear.js` ~500, `tailoring.js`, `unlocks.js`, `voyage.js`, `wardrobe-thumbs.js`, `wardrobe.js`, `wedding.js`, `scripts/pack-fabrics.py`, `scripts/wardrobe-atlas.mjs`
 
 ### [Đảo San Hô (nuôi cá)](docs/modules/fish.md)
 Bể cá 3D: mua, cho ăn, lai, tiến hóa, lặn, trang trí, ngọc và sổ cá.
