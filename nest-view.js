@@ -1,25 +1,25 @@
-import {hasTint,hasWood} from './nest-models.js?v=49ec145ba19e';
-import {useOf} from './nest-use.js?v=49ec145ba19e';
-import {isRow} from './nest-rows.js?v=49ec145ba19e';
-import {airWords,nextSky} from './nest-weather.js?v=49ec145ba19e';
-import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=49ec145ba19e';
-import {ic} from './art.js?v=49ec145ba19e';
-import {tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=49ec145ba19e';
-import {comfortOf,hasSkin,freeSkin,shineCost,packs} from './nest-rules.js?v=49ec145ba19e';
-import {kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=49ec145ba19e';
-import {isSpecial} from './nest-spells.js?v=49ec145ba19e';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=49ec145ba19e';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=49ec145ba19e';
-import {sets,goals} from './nest-treasure.js?v=49ec145ba19e';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=49ec145ba19e';
-import {symbol} from './symbols.js?v=49ec145ba19e';
-import {emblem} from './nest-emblem.js?v=49ec145ba19e';
-import {parts as lessonParts,partsOf} from './nest-guide.js?v=49ec145ba19e';
-import {picture} from './nest-guide-art.js?v=49ec145ba19e';
-import {petNames} from './pet-names.js?v=49ec145ba19e';
-import {places} from './places.js?v=49ec145ba19e';
-import {shares} from './nest-share.js?v=49ec145ba19e';
-import {money} from './format.js?v=49ec145ba19e';
+import {hasTint,hasWood} from './nest-models.js?v=efdc162e0c78';
+import {useOf} from './nest-use.js?v=efdc162e0c78';
+import {isRow} from './nest-rows.js?v=efdc162e0c78';
+import {airWords,nextSky} from './nest-weather.js?v=efdc162e0c78';
+import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=efdc162e0c78';
+import {ic} from './art.js?v=efdc162e0c78';
+import {tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=efdc162e0c78';
+import {comfortOf,hasSkin,freeSkin,shineCost,packs} from './nest-rules.js?v=efdc162e0c78';
+import {kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=efdc162e0c78';
+import {isSpecial} from './nest-spells.js?v=efdc162e0c78';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=efdc162e0c78';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=efdc162e0c78';
+import {sets,goals} from './nest-treasure.js?v=efdc162e0c78';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=efdc162e0c78';
+import {symbol} from './symbols.js?v=efdc162e0c78';
+import {emblem} from './nest-emblem.js?v=efdc162e0c78';
+import {parts as lessonParts,partsOf} from './nest-guide.js?v=efdc162e0c78';
+import {picture} from './nest-guide-art.js?v=efdc162e0c78';
+import {petNames} from './pet-names.js?v=efdc162e0c78';
+import {places} from './places.js?v=efdc162e0c78';
+import {shares} from './nest-share.js?v=efdc162e0c78';
+import {money} from './format.js?v=efdc162e0c78';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  walk:'M8.2 3.4c1.6-.3 2.7 1 2.7 3.2 0 2-.9 3.5-2.4 3.7S6 9 5.900 7 6.700 3.700 8.200 3.400ZM6.300 12.400l3.700-.4c.3 1.800-.4 3-1.800 3.100s-1.900-1.300-1.900-2.700ZM15.900 8c1.500.3 2.300 1.700 2.100 3.700s-1.200 3.400-2.700 3.200-2.300-1.600-2.200-3.700S14.400 7.700 15.900 8ZM14 16.800l3.700.5c-.1 1.500-.7 2.800-2.100 2.700S13.600 18.600 14 16.800Z',
@@ -57,7 +57,7 @@ const paths={
  wheel:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5ZM3.500 10.500l6.200.700M20.500 10.500l-6.200.700M12 14.500V21',play:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8.500 14c1.800 2.300 5.200 2.300 7 0M9 9.500v.1M15 9.500v.1',
  horn:'M3 10v4h4l7 5V5l-7 5zM17.500 9c1.300 1.800 1.300 4.200 0 6M20 6.500c2.600 3.300 2.600 7.700 0 11',bell:'M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21.500h4M12 5V3',
  help:'M8 8.600a4 4 0 1 1 6.200 3.300Q12 13.300 12 15.400M12 20v.1',save:'M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-7h8v7',
- room:'M4 4h16v16H4zM4 13h7M15 20v-4',wall:'M3 6h18v12H3zM3 12h18M9 6v6M15 12v6',door:'M6 21V3h12v18M3 21h18M14.500 12v.1',tile:'M4 4h16v16H4zM12 4v16M4 12h16',
+ room:'M4 4h16v16H4zM4 13h7M15 20v-4',join:'M3 5h7v14H3zM14 5h7v14h-7zM7.500 12h9M14.500 9.500l2.500 2.500-2.500 2.500M9.500 9.500 7 12l2.500 2.500',alert:'M12 3.500 2.500 20h19zM12 10v4.500M12 17.300v.1',wall:'M3 6h18v12H3zM3 12h18M9 6v6M15 12v6',door:'M6 21V3h12v18M3 21h18M14.500 12v.1',tile:'M4 4h16v16H4zM12 4v16M4 12h16',
  erase:'M9 20h11M4 14 14 4l6 6-9 9H8zM9 9l6 6',ground:'M3 14c4-3 14-3 18 0M3 19c4-3 14-3 18 0M8 11c0-3 1-5 4-7M12 11c0-3 2-4 5-5'
 };
 export const icon=k=>'<svg class="nsIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(k==='more'?3.4:2)+'"><path d="'+paths[k]+'"/></svg>';
@@ -104,8 +104,22 @@ export const listOf=(tab,{state,placed,job,ask})=>
 export const tabRow=(tabs,on,name,news)=>'<div class="nsShelf"><button data-do="shelves" title="Tất cả loại đồ" aria-label="Tất cả loại đồ, tìm theo tên">'+icon('grid')+'<span>Tất cả</span></button><div class="nsTabs" data-row="tabs" role="group" aria-label="'+name+'">'+tabs.map(([k,t,ico])=>'<button data-tab="'+k+'" aria-pressed="'+(k===on)+'">'+(ico?icon(ico):'')+t+(k===news?'<em></em>':'')+'</button>').join('')+'</div></div>';
 // Every tool of the builder in sight. Taking down looks unlike putting up.
 export const toolGrid=(tools,on)=>'<div class="nsKit" role="group" aria-label="Dụng cụ" data-count="'+tools.length+'">'+tools.map(([k,t])=>'<button data-tab="'+k+'" aria-pressed="'+(k===on)+'">'+icon(k)+'<span>'+t+'</span></button>').join('')+'</div>';
-export const floorPicker=(key,open,tip)=>'<div class="nsBlueprint"><p>'+tip+'</p>'+
- '<button data-do="samples" aria-expanded="'+!!open+'" aria-label="Đổi sàn, đang dùng '+skinOf(key).name+'">'+skinArt(key)+'<b>'+skinOf(key).name+'</b>'+icon('back')+'</button></div>';
+export const floorPicker=(key,open,tip,follow)=>'<div class="nsBlueprint">'+tip+
+ '<button data-do="samples" aria-expanded="'+!!open+'" aria-label="Đổi sàn, đang dùng '+(follow?'mẫu theo sàn bên cạnh':skinOf(key).name)+'">'+(follow?icon('join'):skinArt(key))+'<b>'+(follow?'Theo sàn bên cạnh':skinOf(key).name)+'</b>'+icon('back')+'</button></div>';
+export const followRow=on=>'<button class="nsFollow" data-do="follow" aria-pressed="'+!!on+'">'+icon('join')+'<span><b>Theo sàn bên cạnh</b><small>Tự lát cùng mẫu với sàn sát bên</small></span></button>';
+// ---- What is still unfinished ----
+export const flawRow=n=>'<button class="nsFlaws" data-do="review">'+icon('alert')+'<span>Còn '+n+' chỗ chưa xong</span><b>Xem</b></button>';
+const flawWords={
+ gap:q=>['Tường còn hở','Hở '+q.run.length+' m nên phòng chưa khép kín.','Xây kín','Để làm lối đi'],
+ floor:q=>['Thiếu gạch sàn',q.cells.length+' ô trong phòng chưa lát.','Lát đủ','Để vậy'],
+ door:()=>['Phòng chưa có cửa','Chưa có lối đi vào phòng này.','Gắn cửa','Để vậy'],
+ stairs:q=>['Tầng '+(q.f+1)+' chưa có cầu thang','Đặt cầu thang ở tầng '+q.f+' để đi lên.','Chọn cầu thang','Để vậy']
+};
+export const flawPanel=(q,i,all)=>{
+ const [name,say,fix,pass]=flawWords[q.kind](q),easy=all.filter(o=>o.kind!=='stairs').length;
+ return '<div class="nsFlaw"><header>'+icon('alert')+'<p role="status"><b>'+name+'</b><span>'+say+'</span></p><button data-do="endReview" aria-label="Đóng">'+icon('close')+'</button></header><div><button data-do="passFlaw">'+pass+'</button><button class="go" data-do="fixFlaw">'+fix+'</button></div>'+
+  (all.length>1?'<div><button data-do="nextFlaw">Chỗ khác '+(i+1)+'/'+all.length+'</button>'+(easy>1?'<button data-do="fixAll">Sửa hết '+easy+' chỗ</button>':'')+'</div>':'')+'</div>'
+};
 export const eraser=(text,can)=>'<div class="nsErase">'+icon('erase')+'<p>'+text+'</p><span><button data-do="undo"'+(can?'':' disabled')+'>'+icon('undo')+'Hoàn tác</button><button data-do="endErase">'+icon('close')+'Thoát xóa</button></span></div>';
 export function card(id,{state,placed,free,chosen}){
  const q=items[id],stock=(state.own[id]||0)-(placed[id]||0),shut=!free&&q.level>state.level&&stock<1;
@@ -140,7 +154,7 @@ export const catalogue=o=>sheet('Tất cả loại đồ','<label class="nsFind"
 // ---- Short words over the home ----------------------------------------------------
 // The words fit what the player holds: fingers or a mouse.
 const words={
- room:['Kéo để vẽ phòng từ 2 × 2 ô.'],wall:['Kéo theo đường kẻ để dựng tường.'],door:['Chạm tường để gắn hoặc tháo cửa.'],tile:['Kéo để lát nền.'],
+ room:['Kéo để vẽ phòng, sát phòng cũ thì tự nối.'],join:['Kéo tường để nới phòng. Chạm tường giữa hai phòng để thông.','Kéo tường để nới phòng. Bấm tường giữa hai phòng để thông.'],wall:['Kéo theo đường kẻ, gần tường khác thì tự nối.'],door:['Chạm tường để gắn hoặc tháo cửa.'],tile:['Kéo từ gạch có sẵn để lát nối tiếp.'],
  erase:['Chạm để xóa tường, kéo để xóa vùng.'],roof:['Mái tự ôm theo tường nhà.'],ground:['Chọn mặt đất quanh nhà.'],
  deco:['Chạm món đồ trong nhà để sửa, hoặc chọn món mới.','Bấm món đồ trong nhà để sửa, hoặc chọn món mới.'],held:['Kéo món đồ để dời. Chạm chỗ trống để xong.','Kéo món đồ để dời. Bấm chỗ trống để xong.'],ghost:['Kéo món đồ tới chỗ ưng ý.'],
  'w:one':['Chạm từng mảng tường, hoặc kéo dọc tường để dán liền nhiều mảng.','Bấm từng mảng tường, hoặc kéo dọc tường để dán liền nhiều mảng.'],'w:line':['Chạm một bức tường, cả bức đổi theo.','Bấm một bức tường, cả bức đổi theo.'],

@@ -1,14 +1,14 @@
-import * as T from './three.module.min.js?v=49ec145ba19e';
-import {bridges,items} from './nest-data.js?v=49ec145ba19e';
-import {kit} from './nest-kit.js?v=49ec145ba19e';
-import {model} from './nest-models.js?v=49ec145ba19e';
-import {bodyOf} from './nest-motion.js?v=49ec145ba19e';
-import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,tallRule,freeGroup} from './nest-build.js?v=49ec145ba19e';
-import {roomsOf,lotOf,groundAt,cell,edge,lean} from './nest-rules.js?v=49ec145ba19e';
-import {leafy,roofPicture} from './nest-sky.js?v=49ec145ba19e';
-import {cornerMesh} from './nest-season.js?v=49ec145ba19e';
-import {stageOf} from './nest-finds.js?v=49ec145ba19e';
-import {sips} from './nest-loading.js?v=49ec145ba19e';
+import * as T from './three.module.min.js?v=efdc162e0c78';
+import {bridges,items} from './nest-data.js?v=efdc162e0c78';
+import {kit} from './nest-kit.js?v=efdc162e0c78';
+import {model} from './nest-models.js?v=efdc162e0c78';
+import {bodyOf} from './nest-motion.js?v=efdc162e0c78';
+import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,tallRule,freeGroup} from './nest-build.js?v=efdc162e0c78';
+import {roomsOf,lotOf,groundAt,cell,edge,lean} from './nest-rules.js?v=efdc162e0c78';
+import {leafy,roofPicture} from './nest-sky.js?v=efdc162e0c78';
+import {cornerMesh} from './nest-season.js?v=efdc162e0c78';
+import {stageOf} from './nest-finds.js?v=efdc162e0c78';
+import {sips} from './nest-loading.js?v=efdc162e0c78';
 // The islands beside a home and the bridges that lead to them. A home stands in
 // the middle of its own world, so a player who crosses is moved, together with
 // the camera, by the distance between the two homes and never notices.
@@ -162,7 +162,7 @@ function house(out,{home,level,finds},{low,cpu,paint}){
    const {walls,tiles}=home.floors[g],how=v.out||g<f?'full':v.walls==='cut'?'cut'+v.face:v.walls;
    if(g?tiles.size:!v.out)build.push(['floor'+g,()=>buildFloor(home,g,options)]);
    if(walls.size)build.push(['walls'+g+how,()=>buildWalls(home,g,rooms[g],{tall:how==='full'?()=>true:rule,...options})]);
-   if(v.out)build.push(['roof'+g,()=>buildRoof(home,g,rooms[g],options)])
+   if(v.out)build.push(['roof'+g,()=>buildRoof(home,g,rooms,options)])
   }
   if(v.season)build.push(['corner'+v.season,()=>cornerMesh(home,level,v.season,stageOf(finds,v.season),options)||new T.Group()]);
   return {build,fill:[...groups].filter(([,q])=>v.out?q.where==='out':q.f<=f&&f<q.lid&&(!q.wall||q.f<f||rule(q.wall)))}

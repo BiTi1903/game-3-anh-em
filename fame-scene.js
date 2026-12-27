@@ -1,17 +1,17 @@
-import * as T from './three.module.min.js?v=49ec145ba19e';
-import {constrained,gameSurface,highRefreshCap,lowPower} from './render.js?v=49ec145ba19e';
-import {frameBudget} from './frame-budget.js?v=49ec145ba19e';
-import {present} from './frame-meter.js?v=49ec145ba19e';
-import {prepareGpu,spread} from './steps.js?v=49ec145ba19e';
-import {studio} from './models.js?v=49ec145ba19e';
-import {animatePet,petBounds} from './pets.js?v=49ec145ba19e';
-import {forget,model} from './nest-models.js?v=49ec145ba19e';
-import {loadClay} from './nest-sculpt.js?v=49ec145ba19e';
-import {bodyOf,stir} from './nest-motion.js?v=49ec145ba19e';
-import {lamps,outside,paints,surroundings} from './nest-paint.js?v=49ec145ba19e';
-import {effects,forgetPictures,picture} from './fame-fx.js?v=49ec145ba19e';
-import {crown,draw,horizon,podiums,scenery} from './fame-sets.js?v=49ec145ba19e';
-import {groundPicture,reach,themes} from './fame-themes.js?v=49ec145ba19e';
+import * as T from './three.module.min.js?v=efdc162e0c78';
+import {constrained,gameSurface,highRefreshCap,lowPower} from './render.js?v=efdc162e0c78';
+import {frameBudget} from './frame-budget.js?v=efdc162e0c78';
+import {present} from './frame-meter.js?v=efdc162e0c78';
+import {prepareGpu,spread} from './steps.js?v=efdc162e0c78';
+import {studio} from './models.js?v=efdc162e0c78';
+import {animatePet,petBounds} from './pets.js?v=efdc162e0c78';
+import {forget,model} from './nest-models.js?v=efdc162e0c78';
+import {loadClay} from './nest-sculpt.js?v=efdc162e0c78';
+import {bodyOf,stir} from './nest-motion.js?v=efdc162e0c78';
+import {lamps,outside,paints,surroundings} from './nest-paint.js?v=efdc162e0c78';
+import {effects,forgetPictures,picture} from './fame-fx.js?v=efdc162e0c78';
+import {crown,draw,horizon,podiums,scenery} from './fame-sets.js?v=efdc162e0c78';
+import {groundPicture,reach,themes} from './fame-themes.js?v=efdc162e0c78';
 // One hall of Sảnh Danh Vọng at a time: three winners on their podiums, the set
 // behind them and the air around them. fame.js holds the page and the data.
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u),spring=u=>1+2.2*(u-1)**3+1.2*(u-1)**2;

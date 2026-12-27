@@ -1,18 +1,18 @@
-import {equippedPet,companionSpot} from './nest-companions.js?v=49ec145ba19e';
-import {evolution} from './player.js?v=49ec145ba19e';
+import {equippedPet,companionSpot} from './nest-companions.js?v=efdc162e0c78';
+import {evolution} from './player.js?v=efdc162e0c78';
 // Going from walking to building and back, up the stairs, and into the home behind its loading screen.
-import {decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=49ec145ba19e';
-import * as view from './nest-view.js?v=49ec145ba19e';
-import {rides} from './nest-play.js?v=49ec145ba19e';
-import {openSky} from './nest-weather.js?v=49ec145ba19e';
-import {sips} from './nest-loading.js?v=49ec145ba19e';
-import {mend} from './nest-rows.js?v=49ec145ba19e';
+import {decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=efdc162e0c78';
+import * as view from './nest-view.js?v=efdc162e0c78';
+import {rides} from './nest-play.js?v=efdc162e0c78';
+import {openSky} from './nest-weather.js?v=efdc162e0c78';
+import {sips} from './nest-loading.js?v=efdc162e0c78';
+import {mend} from './nest-rows.js?v=efdc162e0c78';
 
 export function nestModes(app){
  const {ui,user,tone,toast,onBack,box,wide,scope,paints,free,mine,seen,kit,picture,count,frame,bar,side,dock,hint,easy,drawer,shelve}=app;
  function setMode(next,key){
   if(next==='jobs'){app.openSheet('orders');return}
-  app.drop();ui.outing.cut();const from=ui.mode;ui.mode=next;ui.want='';ui.open=false;ui.samples=false;box.dataset.mode=ui.mode;
+  app.drop();ui.outing.cut();const from=ui.mode;if(from==='build')app.leaveBuild(next);ui.mode=next;ui.want='';ui.open=false;ui.samples=false;box.dataset.mode=ui.mode;
   // The tool of another home may not exist in this one.
   if(!kit().some(t=>t[0]===ui.tool))ui.tool='room';
   const live=ui.mode==='walk';easy();ui.scene.sideBy(live);if(live)app.seasons();
@@ -104,7 +104,7 @@ export function nestModes(app){
   ui.past.push(ui.last);ui.last=picture();app.keep();setTimeout(()=>{if(ui.alive)toast('Hàng rào trong sân đã được nối thẳng lại.')},2600)
  }
  function enterMine(){
-  ui.outing.cut();ui.trial=null;ui.ctx={kind:'mine'};ui.level=ui.state.level;ui.past=[];ui.ahead=[];ui.home=decode(ui.state.plan,{level:ui.level,own:ui.state.own,paid:ui.state.skins});ui.last=picture();ui.unsaved=false;straight();
+  app.closeReview();ui.built=false;ui.outing.cut();ui.trial=null;ui.ctx={kind:'mine'};ui.level=ui.state.level;ui.past=[];ui.ahead=[];ui.home=decode(ui.state.plan,{level:ui.level,own:ui.state.own,paid:ui.state.skins});ui.last=picture();ui.unsaved=false;straight();
   ui.scene.view.f=0;ui.onFloor=0;ui.scene.set({walls:['cut','full','low'].includes(ui.state.look.walls)?ui.state.look.walls:'cut'});ui.scene.load(ui.home,ui.level);ui.scene.setAir(openSky(),{now:true,calm:false});
   ui.scene.leave();count();ui.scene.frameAll({yaw:.62,now:true});setMode('walk')
  }

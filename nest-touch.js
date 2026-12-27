@@ -1,13 +1,13 @@
 // Fingers, mouse and keys on the picture of the home, and what each of them starts.
-import {items} from './nest-data.js?v=49ec145ba19e';
-import {lotOf} from './nest-rules.js?v=49ec145ba19e';
-import {carry,hang,ridersOf,settle,spotOf,trouble} from './nest-hands.js?v=49ec145ba19e';
-import {gleams} from './nest-spells.js?v=49ec145ba19e';
-import {canAct,canRide} from './nest-play.js?v=49ec145ba19e';
+import {items} from './nest-data.js?v=efdc162e0c78';
+import {lotOf} from './nest-rules.js?v=efdc162e0c78';
+import {carry,hang,ridersOf,settle,spotOf,trouble} from './nest-hands.js?v=efdc162e0c78';
+import {gleams} from './nest-spells.js?v=efdc162e0c78';
+import {canAct,canRide} from './nest-play.js?v=efdc162e0c78';
 
 export function nestTouch(app){
  const {
-  ui,tone,toast,find,scope,paints,free,done,jump,drawer,useAt,locked,refuse,hold,drop,glow,after,buyHeld,stow,change,handTool,draft,surface,
+  ui,tone,toast,find,scope,paints,free,done,jump,drawer,useAt,locked,refuse,hold,drop,glow,after,buyHeld,stow,change,handTool,draft,pull,surface,
   paintAt,hangDoor
  }=app;
  function dragHeld(e){
@@ -93,6 +93,7 @@ export function nestTouch(app){
    }
    if(ui.tool==='door')return {...turn,tap:()=>hangDoor(e)};
    if(ui.tool==='roof'||ui.tool==='ground')return turn;
+   if(ui.tool==='join')return pull(e)||{...turn,tap:()=>toast('Chạm hoặc kéo đúng vào tường của một phòng.')};
    return draft(e)||turn
   }
   const point=e=>({x:e.clientX,y:e.clientY,button:e.button});

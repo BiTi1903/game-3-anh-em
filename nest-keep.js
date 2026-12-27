@@ -1,11 +1,11 @@
 // Saving, undo and score. Every finished change goes through done().
-import {items} from './nest-data.js?v=49ec145ba19e';
-import {decode,encode,placed,tally} from './nest-rules.js?v=49ec145ba19e';
-import {keepDraft} from './nest-orders.js?v=49ec145ba19e';
-import {isPrize,openNow} from './nest-ladder.js?v=49ec145ba19e';
-import {icon,money} from './nest-view.js?v=49ec145ba19e';
-import {effectsOf} from './nest-acts.js?v=49ec145ba19e';
-import {canPay,lacks} from './nest-price.js?v=49ec145ba19e';
+import {items} from './nest-data.js?v=efdc162e0c78';
+import {decode,encode,placed,tally} from './nest-rules.js?v=efdc162e0c78';
+import {keepDraft} from './nest-orders.js?v=efdc162e0c78';
+import {isPrize,openNow} from './nest-ladder.js?v=efdc162e0c78';
+import {icon,money} from './nest-view.js?v=efdc162e0c78';
+import {effectsOf} from './nest-acts.js?v=efdc162e0c78';
+import {canPay,lacks} from './nest-price.js?v=efdc162e0c78';
 
 export function nestKeep(app){
  const {ui,user,save,tone,toast,find,mine,vip}=app;
@@ -38,7 +38,7 @@ export function nestKeep(app){
  }
  function jump(from,to){
   if(!from.length)return;
-  app.drop();const was=mine()&&placed(ui.home);to.push(ui.last);ui.last=from.pop();adopt(JSON.parse(ui.last));keep();tone('undo');count();app.bar();app.drawer();
+  app.closeReview();app.drop();const was=mine()&&placed(ui.home);to.push(ui.last);ui.last=from.pop();adopt(JSON.parse(ui.last));keep();tone('undo');count();app.bar();app.drawer();
   // Taking back a purchase moves the piece, not the gold.
   if(!was)return;
   const now=placed(ui.home),id=Object.keys(was).find(id=>was[id]>(now[id]||0));if(id)toast('Đã cất '+items[id].name.toLowerCase()+' vào kho. Bạn vẫn sở hữu món này.')

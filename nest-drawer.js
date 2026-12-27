@@ -1,12 +1,12 @@
 // The panel for work in the home: the shelves of the shop, the tools of the builder and the paints.
-import {items,levels} from './nest-data.js?v=49ec145ba19e';
-import {lotOf,storey} from './nest-rules.js?v=49ec145ba19e';
-import {ladders} from './nest-ladder.js?v=49ec145ba19e';
-import * as view from './nest-view.js?v=49ec145ba19e';
-import {icon,money} from './nest-view.js?v=49ec145ba19e';
-import {kindOf,units} from './nest-price.js?v=49ec145ba19e';
+import {items,levels} from './nest-data.js?v=efdc162e0c78';
+import {lotOf,storey} from './nest-rules.js?v=efdc162e0c78';
+import {ladders} from './nest-ladder.js?v=efdc162e0c78';
+import * as view from './nest-view.js?v=efdc162e0c78';
+import {icon,money} from './nest-view.js?v=efdc162e0c78';
+import {kindOf,units} from './nest-price.js?v=efdc162e0c78';
 
-const tools=[['room','Phòng'],['wall','Tường'],['door','Cửa'],['tile','Nền'],['roof','Mái'],['ground','Đất'],['erase','Xóa']];
+const tools=[['room','Phòng'],['join','Nối'],['wall','Tường'],['door','Cửa'],['tile','Nền'],['roof','Mái'],['ground','Đất'],['erase','Xóa']];
 export function nestDrawer(app){
  const {ui,user,box,find,scope,mine,free,room,seen,isShelf,floorKey,gain,effects,rareNow,fill,layout}=app;
  let recent=[];
@@ -24,12 +24,14 @@ export function nestDrawer(app){
    const tool=ui.tool,chosen=ui.want||{door:ui.skin.o,roof:'r'+ui.home.roof[0],ground:'g'+ui.home.ground}[tool];
    kind='build:'+tool;
    html=view.toolGrid(kit(),tool);
-   if(tool==='erase')html+=view.eraser(view.hintOf(tool,ui.mouse),ui.past.length);
+   const missing=app.missing(),on=missing[ui.flaw],row=missing.length?view.flawRow(missing.length):'';
+   if(on)html+=view.flawPanel(on,ui.flaw,missing);
+   else if(tool==='erase')html+=view.eraser(view.hintOf(tool,ui.mouse),ui.past.length);
    else if(tool==='room'||tool==='tile'){
     const floor=floorKey();
-    html+=view.floorPicker(floor,ui.samples,view.hintOf(tool,ui.mouse));
-    if(ui.samples)html+=list(kind,view.swatches('f',{...s,chosen:floor,owned:true}))
-   }else if(tool==='wall')html+='<p class="nsBuildTip">'+view.hintOf(tool,ui.mouse)+'</p>';
+    html+=view.floorPicker(floor,ui.samples,row||'<p>'+view.hintOf(tool,ui.mouse)+'</p>',ui.follow);
+    if(ui.samples)html+=list(kind,view.followRow(ui.follow)+view.swatches('f',{...s,chosen:ui.follow?'':floor,owned:true}))
+   }else if(tool==='wall'||tool==='join')html+='<p class="nsBuildTip">'+view.hintOf(tool,ui.mouse)+'</p>'+(row&&'<div class="nsMissing">'+row+'</div>');
    else{
     const options={...s,chosen};
     const choices=tool==='door'?view.parts('o',options):tool==='roof'?view.roofRow(ui.home.roof[1])+view.parts('r',options):view.swatches('g',options);
