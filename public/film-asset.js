@@ -7,8 +7,8 @@ export const filmSeconds=47.6;
 export function filmAsset(portrait,modest){
  portrait=!!portrait;
  const name=portrait?'doc':'ngang',path='intro/'+name;
- // Everyone watches the 2K film. The Full HD copy is only for a device whose
- // video decoder stops below that.
+ // The Full HD copy is the light choice, and the only one for a device whose
+ // video decoder stops below 2K.
  if(modest)return {portrait,poster:path+'.webp?v=48s',url:new URL(path+'-1080.mp4?v=48s',document.baseURI).href,
   bytes:portrait?18172638:18197813,label:'Full HD',size:portrait?[1080,1920]:[1920,1080]};
  return {portrait,poster:path+'.webp?v=48s',url:new URL(path+'-1440.mp4?v=48s',document.baseURI).href,

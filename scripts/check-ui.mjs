@@ -178,7 +178,7 @@ try{
  assert.equal(await page.locator('#swatch10 [data-tier="4"]:visible').count(),0);
  await click('#modal .exit');
  await click('[data-act=cameraMenu]');await click('[data-act=soloPhoto]');
- await reachable('#snap10,#printName,.camTools button,.photoEdit select');
+ await reachable('#snap10,#printName,.camTools button,.pickTabs button');
  await page.setViewportSize({width:390,height:844});
  assert.ok(await page.locator('#snap10').evaluate(el=>{
   const b=el.getBoundingClientRect();return el.contains(document.elementFromPoint(b.left+b.width/2,b.bottom-3))

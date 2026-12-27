@@ -139,6 +139,9 @@
 #lobby :is(#map,#play){display:flex;align-items:center;justify-content:center;gap:.4em;width:100%;height:auto;min-height:var(--cta);padding:0 .5em .1em;border:0;border-radius:18px;background:#ffd050;color:#4f2a07;text-shadow:none;-webkit-text-stroke:0;letter-spacing:0;font:750 clamp(18px,3.4vmin,28px)/1.1 Nunito}
 #lobby :is(#map,#play) svg{width:1em;height:1em;flex:none;filter:none}
 #lobby #play:is([data-act=create],[data-act=wait]){border-color:var(--rim);background:#fffbea;color:var(--ui-text);font-size:clamp(16px,2.6vmin,22px)}
+/* A guest follows the host, so the yellow button is the one that does so. */
+#lobby #play[data-act=wait]{font-size:clamp(14px,2.2vmin,19px);line-height:1.15}
+#lobby #map:has(~#play:is([data-act=wait],[data-act=follow],[data-act=groupPhoto]):not([hidden])){background:#fffbea;color:var(--ui-text)}
 
 @media(hover:hover) and (pointer:fine){
  #lobby :is(#isles,#greenhouse,#fameDoor):hover img{translate:0 -7px}

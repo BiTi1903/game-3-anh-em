@@ -435,6 +435,11 @@ test('A Full HD film is downloaded once',async t=>{
  for(const requests of [1,0]){
   asked.length=0;
   await p.click('#watchFilm');
+  if(requests){
+   // This device has no 2K, so there is one film to choose. The next visit has it already.
+   await p.click('.filmCard[data-step=ask] [data-film=light]');
+   assert.equal(await p.locator('[data-film=full]').isVisible(),false)
+  }
   await p.waitForFunction(()=>document.querySelector('#welcomeFilm video')?.currentTime>0);
   assert.equal(asked.length,requests);
   await p.waitForFunction(async()=>(await (await caches.open('anh3-intro')).keys()).length===1);

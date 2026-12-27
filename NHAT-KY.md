@@ -2,6 +2,17 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Sửa theo báo cáo rà soát, đợt 4: phim hỏi trước, giữ đăng nhập, chụp ảnh chọn bằng hình (PR 100)
+
+- Phim mở đầu hỏi trước khi tải: bản nhẹ 18 MB hoặc bản nét 2K 73 MB. Phim đã có trên máy thì phát ngay.
+- **Giữ đăng nhập 7 ngày** bật sẵn, tải lại trang không phải nhập mật khẩu. Dùng máy chung thì bỏ chọn, máy nhớ lựa chọn này.
+- Sảnh không ai chạm 45 giây thì hỏi máy chủ mỗi 10 giây thay vì 2,5 giây. Chạm lại là cập nhật ngay.
+- Nút **Tài khoản** ở sảnh chỉ hiện khi hết phiên, chưa lưu được hoặc mất kết nối. Bình thường mở trong **Cài đặt**.
+- Phòng: khách có một nút vàng đúng việc cần làm. Khi có bạn mở phòng ảnh, khách thấy thông báo và nút **Vào chụp ảnh**. Cửa sổ mời bạn của chủ phòng có nút chính **Chọn trò**.
+- Chụp một mình và Chụp nhóm chọn tư thế, biểu cảm, phông, đạo cụ, góc máy, ánh sáng bằng hình nhỏ (`picture-choices.js`). Màn nhỏ thấy đủ ảnh và nút chụp.
+- Thành tựu Vườn Hộ Vệ có **Nhận tất cả**. Bảng xếp hạng gợi ý trò để chơi khi chưa có hạng.
+- Đã chạy 225 bài test liên quan, 12 bài kiểm tra bản phát hành, 18 bài phim mở đầu, và xem trên máy ảo từ 320 tới 1366, dọc và ngang, có hai người chụp ảnh nhóm. Chưa thử trên điện thoại thật.
+
 ## 27/12/2026 · Sửa theo báo cáo rà soát, đợt 3: giao diện đồng bộ, vào game nhanh hơn khi mạng chậm (PR 99)
 
 - Vào game: trong lúc gõ tên và mật khẩu, máy tải trước các tệp của sảnh. Thanh tải luôn nhích, quá 9 giây thì báo mạng chậm. Sảnh hiện đủ hình một lần thay vì từng mảng, mã của đảo và bể cá tải sau.

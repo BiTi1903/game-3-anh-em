@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `53c292e`.
+Đối chiếu tới commit `c1ed9b0`.
 
 ## Đang chạy
 - Tổ Ấm giữ mẫu từng món khi cất kho, cho đổi màu trong Thêm và tách công tắc đèn khỏi thao tác chính. Xe dùng ở tầng trệt. Khi tranh ghế lái, máy chủ có thể xếp người đến sau sang ghế phụ.
@@ -20,7 +20,6 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 - Cửa hàng nạp tiền có sẵn nhưng chỉ hiện khi chủ game bấm **Mở bán** trong admin.
 
 ## Đang làm
-- Sửa 54 mục trong báo cáo rà soát ngày 27/12. Đã xong đợt 1 (PR 97), đợt 2 (PR 98) và đợt 3 (PR 99), chi tiết trong NHAT-KY.md. Còn đợt 4: các mục 43 đến 46 và 50 đến 53.
 - Cần thử hai máy chơi cùng lúc trên mạng di động, đặc biệt là hành khách và việc nhường ghế. Màn Android mới cần ký bằng khóa gốc trước khi thay APK 3.5.1.
 
 ## Lỗi và giới hạn đã biết
@@ -53,6 +52,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Đã sửa hết 54 mục trong báo cáo rà soát ngày 27/12 qua PR 97 đến 100, chi tiết trong NHAT-KY.md.
 - Tổ Ấm: nút cạnh nhân vật ghi rõ cách dùng từng món, hơn 70 việc trong nhà, tắt đèn cả nhà, bỏ Chỉnh, Tự do, Lái thử, Màu. Đồ đã đặt giữ nguyên.
 - Tổ Ấm: ban đêm là vũ trụ có dải ngân hà và hành tinh, mây mới theo mùa, trời chuyển dần, vài phút có rồng (ngày) hoặc cá voi ngân hà (đêm) bay qua.
 - Âm thanh bớt lặp: tiếng nền, hộp nhạc, sấm, nhạc sảnh và nhạc mê cung đều bốc thăm mỗi lần, xem [AUDIO.md](AUDIO.md).

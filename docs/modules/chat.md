@@ -2,7 +2,7 @@
 
 Chat sảnh, chat Tổ Ấm, chat phòng, sticker, danh sách bạn, lời mời và nói chuyện trong phòng.
 
-Đối chiếu tới commit `8846edc`.
+Đối chiếu tới commit `c1ed9b0`.
 
 ## Luồng chính
 - Thanh loa và mic đặt ở `#brand`. Khi đang hiện, chỉ ẩn ảnh logo trực tiếp bên trong để các nút thoại vẫn nhận chạm.
@@ -34,6 +34,7 @@ Chat sảnh, chat Tổ Ấm, chat phòng, sticker, danh sách bạn, lời mời
 
 ## Kiểm thử
 `node --test tests/social.test.mjs tests/game-chat.test.mjs tests/voice.test.mjs`. Hai người chơi với máy chủ phòng thật trong bộ nhớ: bài "talk apart" của `scripts/check-nest.mjs`, dùng `scripts/local-server.mjs`.
+- Sảnh hỏi `/api/room` mỗi 2,5 giây. Không ai chạm 45 giây thì giãn thành 10 giây, chạm lại là hỏi ngay (`stir` trong `plaza.js`). Máy chủ coi một người còn online trong 35 giây, nên đừng giãn quá mức đó.
 
 ## Tệp
 

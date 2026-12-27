@@ -68,7 +68,7 @@ Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và th
 | `public/model-surfaces.js` | Vải, nhãn chữ, icon và bóng đổ vẽ bằng canvas | `modelSurfaces` |
 | `public/models.js` | `studio`: vật liệu, khối cơ bản và `chef` dựng nhân vật; các cảnh khác cũng dùng | `pi` `wood` `oat` `honey` `ivory` `brass` `red` `espresso` `navy` `green` `peach` `teaColors` `group` `studio` |
 | `public/player.js` | Hồ sơ mới, bộ đồ đầu, đọc hồ sơ cũ | `evolution` `genders` `choices` `initialLook` `player` |
-| `public/profile.js` ~500 | Đăng nhập, đăng ký, tự lưu, đồng bộ, lấy lại bản lưu | `dismissOutside` `loadStyles` `firstVisit` `roomHeaders` `mailbox` `profileKey` `offline` `resume` `playerCloud` |
+| `public/profile.js` ~600 | Đăng nhập, đăng ký, tự lưu, đồng bộ, lấy lại bản lưu | `dismissOutside` `loadStyles` `firstVisit` `roomHeaders` `mailbox` `profileKey` `offline` `resume` `playerCloud` |
 | `public/rounded.js` | Hộp bo góc của Three.js | `RoundedBoxGeometry` |
 | `public/sculpt-data.js` | Lưới tự sinh từ Blender, không đọc, không sửa tay | `shapes` |
 | `public/sculpt.js` | Đọc lưới nặn sẵn | `sculpted` |

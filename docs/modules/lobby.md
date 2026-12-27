@@ -2,7 +2,7 @@
 
 Điểm vào của game, màn sảnh, cửa sổ chung, Cài đặt, phim mở đầu và cài lên điện thoại.
 
-Đối chiếu tới commit `53c292e`.
+Đối chiếu tới commit `c1ed9b0`.
 
 ## Luồng chính
 - Lớp trời ở màn tải dùng hai ảnh trong suốt `app/zodiac.svg` và `app/north-star.svg`. Nền Android khi WebView chưa sẵn sàng do ứng dụng vẽ riêng.
@@ -13,6 +13,8 @@
 - Dải chữ tạm dừng khi trang ở nền. Chạy hết mới ghi mã thứ tự theo `profileKey()` trên thiết bị. Không tạo biên nhận thư. Thu hồi có hiệu lực ở lần đồng bộ kế tiếp.
 - Màn dọc đặt ba cổng ở cùng một hàng. Ảnh trong `app/` dùng lại cho nút, nhóm đảo và chuyển cảnh. Kiểm tra cả trường hợp có nhiệm vụ, thư mới và thông báo ở 320 × 568 và 568 × 320.
 - Trong `welcome-film.js`, `.filmLoad` bọc cả lâu đài và thẻ tiến độ. Ẩn cả lớp khi phim phát. Vòng hoàng đạo và sao trong `app/` xoay bằng CSS nếu thiết bị cho phép. Đây là màn tải tài nguyên trước trailer.
+- Phim mở đầu hỏi trước khi tải: bản nhẹ 18 MB hoặc 2K 73 MB (`ask`). Phim đã có trên máy phát ngay, không hỏi. Test trình duyệt đi qua câu hỏi bằng `choose` trong `check-welcome-film.mjs`.
+- Nút `#cardLink` chỉ hiện khi hết phiên, chưa lưu được hoặc mất kết nối. Cửa sổ Tài khoản mở từ Cài đặt.
 - Màn tải dùng `#islandLoad` trong `index.html`, ảnh `app/star-island.webp` và các nét SVG trên hệ tọa độ 1254 × 1254. Khi thay tranh phải căn lại tâm cổng (880, 295) và hai dòng nước. `main.js` đẩy tiến độ vào `.sailTrack` theo các bước tải thật.
 - Logo `app/dao-bi-an.svg` dùng cho màn tải, đăng nhập và sảnh. Ba PNG web xuất từ `art-source/portal-icon.svg` ở 180, 192 và 512 px. Android dùng ảnh 512 px ở `android/res/drawable-nodpi/icon.png` từ bản APK 3.5.1. Nút cài trong `mobile.js` chỉ xuất hiện sau khi máy chủ xác nhận có tệp đúng kiểu.
 - `main.js` đăng nhập trước, sau đó mới tải `island.js` và CSS của game, rồi gọi `enterIsland(user, sendRoom)`.
