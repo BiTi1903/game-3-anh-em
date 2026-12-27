@@ -1,15 +1,15 @@
 // The residents: which model each one uses, and swapping it without a pause.
-import {interacting} from './calm.js?v=880dab084d56';
-import {whenIdle} from './render-idle.js?v=880dab084d56';
-import {changeCharm} from './island-companion.js?v=880dab084d56';
-import {group,studio} from './models.js?v=880dab084d56';
-import {assemble} from './model-pack.js?v=880dab084d56';
-import {petAura} from './pet-aura.js?v=880dab084d56';
-import {petGrowth} from './pets.js?v=880dab084d56';
-import {petGrade} from './pet-traits.js?v=880dab084d56';
-import {prismScale} from './pet-prism.js?v=880dab084d56';
-import {titanReach} from './pet-titans.js?v=880dab084d56';
-import {measure,petModelOf} from './pet-rest.js?v=880dab084d56';
+import {interacting} from './calm.js?v=210f3a7f1ae0';
+import {whenIdle} from './render-idle.js?v=210f3a7f1ae0';
+import {changeCharm} from './island-companion.js?v=210f3a7f1ae0';
+import {group,studio} from './models.js?v=210f3a7f1ae0';
+import {assemble} from './model-pack.js?v=210f3a7f1ae0';
+import {petAura} from './pet-aura.js?v=210f3a7f1ae0';
+import {petGrowth} from './pets.js?v=210f3a7f1ae0';
+import {petGrade} from './pet-traits.js?v=210f3a7f1ae0';
+import {prismScale} from './pet-prism.js?v=210f3a7f1ae0';
+import {titanReach} from './pet-titans.js?v=210f3a7f1ae0';
+import {measure,petModelOf} from './pet-rest.js?v=210f3a7f1ae0';
 
 // Roaming cadence, hop height and favourite landmark by permanent species ID.
 export const habits=[null,

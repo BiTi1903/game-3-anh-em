@@ -1,6 +1,6 @@
 // Looks over what was built: shows each unfinished spot in the home and puts it right with one tap.
-import {isDoor,lotOf,storey} from './nest-rules.js?v=880dab084d56';
-import {flaws,repair} from './nest-joins.js?v=880dab084d56';
+import {isDoor,lotOf,storey} from './nest-rules.js?v=210f3a7f1ae0';
+import {flaws,repair} from './nest-joins.js?v=210f3a7f1ae0';
 
 export function nestReview(app){
  const {ui,tone,toast,mine,remember,done,drawer,usable,floorKey}=app;
@@ -51,7 +51,7 @@ export function nestReview(app){
  }
  // Said once on the way out, when something was built and is not finished.
  function leaveBuild(next){
-  closeReview();const n=ui.built&&next!=='build'?missing().length:0;ui.built=false;
+  app.putBack();closeReview();const n=ui.built&&next!=='build'?missing().length:0;ui.built=false;
   if(n)toast('Còn '+n+' chỗ xây chưa xong. Mở Xây nhà để xem.')
  }
  return {missing,closeReview,review,nextFlaw,fixFlaw,fixAll,passFlaw,leaveBuild};

@@ -1,8 +1,8 @@
 // The camera of Tổ Ấm. From above it is a map: the land stays under the fingers
 // that move it. The rear camera turns with the walk. In first person the
 // player looks around from eye height without orbiting the character.
-import {items} from './nest-data.js?v=880dab084d56';
-import {covers,edge,footprint,kindAt,lean,storey,wallHigh} from './nest-rules.js?v=880dab084d56';
+import {items} from './nest-data.js?v=210f3a7f1ae0';
+import {covers,edge,footprint,kindAt,lean,storey,wallHigh} from './nest-rules.js?v=210f3a7f1ae0';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=(dt,rate)=>1-Math.exp(-dt*rate);
 export const turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // How much each camera takes in, in degrees: [screen on its side, held upright].
@@ -47,6 +47,7 @@ export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false
  // chase: either camera attached to the player. held: a finger is on the picture. swayed: when the
  // player last turned or moved the view.
  let mode='free',chase=false,held=false,swayed=-1e9,went=-1e9,spin=0,rise=0,boom=99,lift=0,late=false,fov=0,reach=[2.4,9],glide=null,trail=[];
+ let tour=null;
  const lens=(on=chase)=>lenses[on?mode==='first'?'first':'chase':'land'][see.w<see.h?1:0];
  // How far away the camera stands to see so much ground in the free part of the picture.
  function fits(across,deep){const t=Math.tan(lens(false)*Math.PI/360)*2/see.h;return Math.max(across/(t*free.w),deep/(t*free.h))}
@@ -87,6 +88,29 @@ export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false
   goal.dist=dist;glide=null;limit()
  }
  function pose(){
+  stand();if(!tour)return;
+  // On the way there and back the camera rises a little, over whatever stands between.
+  const u=tour.k*tour.k*(3-2*tour.k),{at,on,look,rot}=tour;
+  rot.copy(camera.quaternion);at.copy(camera.position).lerp(on,u);at.y+=Math.sin(Math.PI*u)*7;
+  camera.position.copy(on);camera.lookAt(look);camera.quaternion.copy(rot.slerp(camera.quaternion,u));camera.position.copy(at);
+  camera.fov=fov+((see.w<see.h?58:46)-fov)*u;camera.updateProjectionMatrix()
+ }
+ // Leave the player for a moment and go to see something far away. sight(look,on,tall)
+ // fills in what to look at and from where, and answers the seconds that are left, or
+ // null when it is over. done() runs when the way back begins. The view of the player
+ // stays as it was underneath.
+ function watch(sight,done){
+  if(!sight){if(tour&&!tour.back){tour.back=true;tour.done?.()}return}
+  const p=camera.position;tour={sight,done,k:0,back:false,look:p.clone(),on:p.clone(),at:p.clone(),rot:camera.quaternion.clone()};
+  if(sight(tour.look,tour.on,see.w<see.h)===null)tour=null;return !!tour
+ }
+ function travel(dt){
+  if(!tour)return;
+  if(!tour.back){const left=tour.sight(tour.look,tour.on,see.w<see.h);if(left===null||left<1.6)watch(null)}
+  tour.k=still()?+!tour.back:clamp(tour.k+(tour.back?-dt/1.7:dt/2.4),0,1);
+  if(tour.back&&!tour.k){tour=null;camera.fov=fov;camera.updateProjectionMatrix()}
+ }
+ function stand(){
   const p=clamp(eye.pitch,-1.5,1.55),c=Math.cos(p),d=chase?Math.min(eye.dist,boom):eye.dist,low=chase?eye.y-1:-1e9;
   const far=d>100?Math.ceil((d+180)/100)*100:190;
   if(camera.far!==far){camera.far=far;camera.updateProjectionMatrix()}
@@ -97,7 +121,7 @@ export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false
   camera.position.set(eye.x+Math.sin(eye.yaw)*c*d,Math.max(low,eye.y+Math.sin(p)*d),eye.z+Math.cos(eye.yaw)*c*d);camera.lookAt(eye.x,eye.y,eye.z)
  }
  const aimed=()=>goal.pitch+rise+lift;
- const moving=()=>!!glide||late||fov!==lens()||Math.abs(goal.x-eye.x)+Math.abs(goal.y-eye.y)+Math.abs(goal.z-eye.z)+Math.abs(goal.dist-eye.dist)*.3+Math.abs(turn(goal.yaw-eye.yaw))*4+Math.abs(aimed()-eye.pitch)*4>.004;
+ const moving=()=>!!tour||!!glide||late||fov!==lens()||Math.abs(goal.x-eye.x)+Math.abs(goal.y-eye.y)+Math.abs(goal.z-eye.z)+Math.abs(goal.dist-eye.dist)*.3+Math.abs(turn(goal.yaw-eye.yaw))*4+Math.abs(aimed()-eye.pitch)*4>.004;
  function widen(k){const to=lens();if(fov===to)return;fov=k===1||Math.abs(to-fov)<.05?to:fov+(to-fov)*k;camera.fov=fov;camera.updateProjectionMatrix()}
  function resize(w,h,ox,oy,inset){
   Object.assign(see,{w,h,ox,oy,half:Math.tan(lens()*Math.PI/360)});Object.assign(free,{w:Math.max(120,w-inset.left-inset.right),h:Math.max(120,h-inset.top-inset.bottom)});
@@ -190,6 +214,7 @@ export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false
   goal.x+=(da*c-db*s)*far;goal.z+=(-da*s-db*c)*far
  }
  function step(dt,now,who,hidden){
+  travel(dt);
   if(glide){
    const slow=Math.exp(-dt*4.4);for(const k in glide){goal[k]+=glide[k]*dt;glide[k]*=slow}limit();
    if(Math.hypot(glide.x,glide.z)<eye.dist*.012&&Math.abs(glide.yaw)+Math.abs(glide.pitch)<.03)glide=null
@@ -199,7 +224,7 @@ export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false
   settle(dt)
  }
  return {
-  eye,goal,pose,moving,limit,resize,settle,step,show,hold,orbit,drag,fits,overview,framePiece,stopGlide(){glide=null},
+  eye,goal,pose,moving,watch,get touring(){return !!tour},drop(){const q=tour;if(!q)return;tour=null;camera.fov=fov;camera.updateProjectionMatrix();if(!q.back)q.done?.()},limit,resize,settle,step,show,hold,orbit,drag,fits,overview,framePiece,stopGlide(){glide=null},
   get chase(){return chase},get mode(){return mode},
   // Another camera, or the same one for something larger. near, far: how close
   // and how far the fingers can bring it.

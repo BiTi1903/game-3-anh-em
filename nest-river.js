@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=880dab084d56';
-import {kit} from './nest-kit.js?v=880dab084d56';
-import {serverNow} from './clock.js?v=880dab084d56';
-import {trailAt} from './nest-weather.js?v=880dab084d56';
-import {flyway} from './nest-flyway.js?v=880dab084d56';
-// A river of light runs through the sky behind the homes, and a herd gallops along on
+import * as T from './three.module.min.js?v=210f3a7f1ae0';
+import {kit} from './nest-kit.js?v=210f3a7f1ae0';
+import {serverNow} from './clock.js?v=210f3a7f1ae0';
+import {chance,climate,courseOf,trailAt} from './nest-weather.js?v=210f3a7f1ae0';
+import {flyway} from './nest-flyway.js?v=210f3a7f1ae0';
+// A river of light runs through the sky around the homes, each time on another side, and a herd gallops along on
 // it: the Milky Way with animals of stars at night, a band of rainbow cloud with
 // animals of pearl by day. Like the dragon it follows the street and the clock, so
 // everybody sees the same animals in the same place.
@@ -157,8 +157,8 @@ export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow})
   g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  }
  const root=new T.Group();root.visible=false;group.add(root);const add=(o,order)=>{o.frustumCulled=false;o.raycast=()=>{};o.renderOrder=order;root.add(o);return o};add(band,-1);
- // Who runs where: the herds follow each other, each animal keeps its place in its own.
- const herds=low?3:4,stock=[],meshes=[];
+ // How many of each kind there are.
+ const herds=low?3:4,long=reach*2,stock=[],meshes=[];let strewn=null;
  let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
  function* make(){
   for(const [name,q] of Object.entries(kinds)){
@@ -172,19 +172,23 @@ export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow})
       const pair=new T.Mesh(legs,mat);pair.position.y=q.body[2][2];pair.rotation.y=side<0?Math.PI:0;pair.raycast=()=>{};mesh.add(pair)
      }
      mesh.visible=false;
-     stock.push({mesh,herd:i%herds,size:q.size*(1.13+.26*rnd()),phase:rnd()*tau,beat:7.6/Math.sqrt(q.size)*(.94+.12*rnd())})
+     stock.push({mesh,size:q.size*(1.13+.26*rnd()),phase:rnd()*tau,beat:7.6/Math.sqrt(q.size)*(.94+.12*rnd())})
     }
     yield;continue
    }
    const shape=animal(q,low),beast=new T.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(T.DynamicDrawUsage);shape.setAttribute('beast',beast);
    const mesh=add(new T.InstancedMesh(shape,new T.ShaderMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,fog:false,toneMapped:false,vertexShader:herdV,fragmentShader:herdF,uniforms:{uTime:time,uDay:day}}),n),0);mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
-   for(let i=0;i<n;i++)stock.push({mesh,beast,herd:i%herds,back:0,off:0,size:q.size*(1.13+.26*rnd()),phase:rnd()*tau,beat:7.6/Math.sqrt(q.size)*(.94+.12*rnd()),name});
+   for(let i=0;i<n;i++)stock.push({mesh,beast,size:q.size*(1.13+.26*rnd()),phase:rnd()*tau,beat:7.6/Math.sqrt(q.size)*(.94+.12*rnd()),name});
    meshes.push(mesh);yield
   }
-  // Two loose rows, the tall ones not hidden by the small ones in front.
-  for(let h=0;h<herds;h++){const mine=stock.filter(a=>a.herd===h).sort((a,b)=>a.phase-b.phase);mine.forEach((a,i)=>{a.back=i*(low?5.9:3.55)+rnd()*.55;a.off=((i%3)-1)*1.9+(rnd()-.5)*.7})}
  }
  const making=make();let made=false;
+ // Every pass strews them anew along the whole river: alone, in pairs or a few
+ // together, in five lanes. Whoever shares a lane runs equally fast.
+ function strew(n){
+  const list=stock.map((a,i)=>[chance(n*61+i),a]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]),step=long/list.length;
+  list.forEach((a,i)=>{const lane=(i*2+n%5+5)%5;a.back=(i+.9*chance(n*67+i)+(i%3?0:.55))*step;a.off=(lane-2)*1.55+(chance(n*71+i)-.5)*.5;a.lane=.88+.06*((lane*3+n%5+5)%5);a.high=.9*chance(n*73+i)});strewn=n
+ }
  const M=low?90:260,dg=new T.BufferGeometry(),dp=new T.BufferAttribute(new Float32Array(M*3),3).setUsage(T.DynamicDrawUsage),dgr=new T.BufferAttribute(new Float32Array(M*4),4).setUsage(T.DynamicDrawUsage);dg.setAttribute('position',dp);dg.setAttribute('grain',dgr);
  const px={value:600};if(!cpu)add(new T.Points(dg,new T.ShaderMaterial({...blend,vertexShader:dustV,fragmentShader:dustF,uniforms:{uPx:px,uDay:day}})),1);
  const dice=Float32Array.from({length:M*4},rnd);
@@ -193,14 +197,14 @@ export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow})
  let way=null,pass=null,at=null,key='',seenAt=0;
  const lift=s=>-2.2+1.28*Math.sin(s*.066+pass.phase)+.55*Math.sin(s*.135-pass.phase);
  function point(s,p,w){
-  way.place(s,p,w);p.y+=lift(s);
+  way.place(s,p,w);p.y+=lift(s);return p
  }
  function lay(){
-  way=flyway(homes(),{front:homes()[0].d/2,at,kind:'river',turned:pass.turned});
+  way=flyway(homes(),{front:homes()[0].d/2,at,kind:'river',turned:pass.turned,course:courseOf(pass.n)});
   for(let i=0;i<N;i++){const s=run[i*4];point(s,p,w);across.copy(w).multiplyScalar(Math.cos(lean)).addScaledVector(up,Math.sin(lean));for(const [j,e] of [[0,-1],[1,1]])pos.setXYZ(i*2+j,p.x+across.x*e*wide,p.y+across.y*e*wide,p.z+across.z*e*wide)}
   pos.needsUpdate=true;if(cpu){g.computeVertexNormals();g.computeBoundingSphere()}
  }
- const long=reach*2,spot=(a,t)=>((t*pace-a.back-a.herd*long/herds)%long+long)%long-reach;
+ const spot=(a,t)=>((t*pace*a.lane-a.back)%long+long)%long-reach;
  return {
   root,
   // Does it move in the picture? Looked up now and then only.
@@ -208,7 +212,15 @@ export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow})
    if(show.value<.02||!way)return false;const now=performance.now();if(now-seenAt>400){seenAt=now;camera.updateMatrixWorld();sight.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));root.userData.seen=[-96,-64,-32,0,32,64,96].some(s=>{point(s,ball.center);ball.radius=20;return sight.intersectsSphere(ball)})}
    return root.userData.seen
   },
+  get now(){return pass},
   moved(dx){if(at!==null)at-=dx;key=''},
+  // While it can be seen well: what to look at, from where, and the seconds left. The
+  // camera flies along between the homes and the river, ahead of those that come and
+  // slower than they run, so that one after another passes close by.
+  view(to,from,tall){
+   if(!way||!made||!pass||show.value<.3)return null;
+   const s=(pass.age-climate.trail/2)*1.7;point(s+(tall?13:9),from,w).addScaledVector(w,tall?-11:-12);point(s-(tall?5:3),to);to.y+=1.2;from.y=Math.max(from.y,to.y)+(tall?4:3.2);return climate.trail-pass.age
+  },
   // Shape everything while a loading screen is up.
   ready(){while(!making.next().done);made=true},
   // amount: how much of it can be seen, light: 0 at night, 1 by day.
@@ -222,6 +234,7 @@ export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow})
    const now=homes().map(h=>[h.x,h.w,h.d].map(v=>v.toFixed(1))).join('|')+at.toFixed(2);if(now!==key){key=now;lay()}
    const T0=pass.age+pass.phase*8;time.value=T0;px.value=scale;
    if(!made){for(const m of meshes)m.visible=false;return}
+   if(strewn!==pass.n)strew(pass.n);
    camera.updateMatrixWorld();sight.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));for(const m of meshes)m.count=0;
    if(cpu)band.material.opacity=.58*amount;
    // Keep four out of five, rotating the gap through the species every pass.
@@ -229,7 +242,7 @@ export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow})
     if(cpu)a.mesh.visible=false;
     if((index+pass.n)%5===0){a.s=null;continue}
     const s=a.s=spot(a,T0);point(s,p,w);ball.center.copy(p);ball.radius=9;if(!sight.intersectsSphere(ball))continue;point(s+.6,q);z.copy(q).sub(p).normalize();across.copy(w).multiplyScalar(Math.cos(lean*.7)).addScaledVector(up,Math.sin(lean*.7));
-    p.addScaledVector(across,a.off);p.y+=.25;x.crossVectors(up,z).normalize();q.crossVectors(z,x);mat.makeBasis(x,q,z);
+    p.addScaledVector(across,a.off);p.y+=.25+a.high;x.crossVectors(up,z).normalize();q.crossVectors(z,x);mat.makeBasis(x,q,z);
     const alpha=amount*soft(clamp((reach-Math.abs(s))/26));
     if(cpu){
      const o=a.mesh,t=T0*a.beat+a.phase;

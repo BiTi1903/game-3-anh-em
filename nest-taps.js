@@ -1,14 +1,14 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels,portals,bridges} from './nest-data.js?v=880dab084d56';
-import {bySquare,gainSkin,hasSkin,nestState,packs,shineCost} from './nest-rules.js?v=880dab084d56';
-import {judge} from './nest-orders.js?v=880dab084d56';
-import * as view from './nest-view.js?v=880dab084d56';
-import {kindOf,lacks} from './nest-price.js?v=880dab084d56';
-import {site} from './site.js?v=880dab084d56';
-import {cover} from './nest-loading.js?v=880dab084d56';
-import {isShare,shares} from './nest-share.js?v=880dab084d56';
-import {knownFriends} from './known-friends.js?v=880dab084d56';
-import {modes,views} from './nest-page.js?v=880dab084d56';
+import {items,levels,portals,bridges} from './nest-data.js?v=210f3a7f1ae0';
+import {bySquare,gainSkin,hasSkin,nestState,packs,shineCost} from './nest-rules.js?v=210f3a7f1ae0';
+import {judge} from './nest-orders.js?v=210f3a7f1ae0';
+import * as view from './nest-view.js?v=210f3a7f1ae0';
+import {kindOf,lacks} from './nest-price.js?v=210f3a7f1ae0';
+import {site} from './site.js?v=210f3a7f1ae0';
+import {cover} from './nest-loading.js?v=210f3a7f1ae0';
+import {isShare,shares} from './nest-share.js?v=210f3a7f1ae0';
+import {knownFriends} from './known-friends.js?v=210f3a7f1ae0';
+import {modes,views} from './nest-page.js?v=210f3a7f1ae0';
 
 export function nestTaps(app){
  const {
@@ -27,6 +27,7 @@ export function nestTaps(app){
   app.preview(find('.nsSample canvas'),key)
  }
  const actions={
+  gaze(){app.gaze()},ungaze(){app.ungaze()},gazeEnd(){app.gazeEnd()},
   bridges(){openSheet('bridges',view.bridgeShop(ui.state));tone('more')},
   shares(){openSheet('shares',view.shareSheet(ui.state,knownFriends().length));tone('more')},
   portals(){shop();tone('more')},
@@ -76,7 +77,7 @@ export function nestTaps(app){
    ui.tab='can';ui.ask=lack.kind;spots.delete('deco:can');tone('tab',1);drawer()
   },
   purse(){
-   const q=ui.held&&ui.ghost?items[ui.held.id]:null,n=q?lacks(q,user):0;tone('more');
+   const q=ui.held&&ui.ghost?items[ui.held.id]:ui.shift?{price:app.moveCost(),name:'Dời nhà'}:null,n=q?lacks(q,user):0;tone('more');
    openSheet('purse',view.purseSheet({coins:user.coins,gems:user.gems||0,want:n?{n,kind:kindOf(q),name:q.name.toLowerCase()}:null,topup:site.topup&&!offline,away:!mine()}))
   },
   buy:buyHeld,buySkin(){
@@ -91,7 +92,7 @@ export function nestTaps(app){
    const id=ui.held.id,to=(ui.state.shine[id]||0)+1;if(to>2||!spend(shineCost(id,to)))return;
    ui.state.shine[id]=to;ui.told=0;tone('improve');ui.scene.cheer(ui.held,'star');ui.scene.refresh('items');keep(true);count();bar();drawer();toast(items[id].name+' đã lên '+(to+1)+' sao!')
   },
-  levelUp,deliver,lights:app.lights,...app.manorTaps,leaveJob:goHome,gift:takeGift,seek,visit:findFriends,snap:()=>shoot(true),unshoot:()=>shoot(false),skyView:app.skyView,snapNow
+  levelUp,deliver,lights:app.lights,...app.manorTaps,...app.moveTaps,leaveJob:goHome,gift:takeGift,seek,visit:findFriends,snap:()=>shoot(true),unshoot:()=>shoot(false),skyView:app.skyView,snapNow
  };
  box.addEventListener('click',e=>{
   const b=e.target.closest('button');
@@ -111,7 +112,7 @@ export function nestTaps(app){
   if(d.tab){
    if(ui.sheetName==='catalogue'){shut();openTab(d.tab);shelve();if(ui.mode==='deco'){tone('tab',1);drop();drawer()}else setMode('deco','same');app.visitShelf(d.tab);return}
    untry();
-   if(ui.mode==='build'){app.closeReview();ui.tool=d.tab;ui.want='';ui.samples=false;ui.open=false;ui.scene.set({out:['roof','ground'].includes(ui.tool)});ui.scene.grid(!ui.scene.view.out);if(ui.scene.view.out)ui.scene.frameAll({pitch:.52,k:.95});hint(ui.tool);side()}
+   if(ui.mode==='build'){app.closeReview();app.putBack();ui.tool=d.tab;ui.want='';ui.samples=false;ui.open=false;ui.scene.set({out:['roof','ground'].includes(ui.tool)});ui.scene.grid(!ui.scene.view.out);if(ui.scene.view.out)ui.scene.frameAll({pitch:.52,k:.95});hint(ui.tool);side()}
    else if(ui.mode==='paint'){ui.tab=d.tab;facade();hint(paints()+':'+scope[paints()])}
    else openTab(d.tab);
    tone('tab',1);drawer();if(ui.mode==='deco')app.visitShelf(d.tab);return

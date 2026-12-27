@@ -1,17 +1,17 @@
-import * as T from './three.module.min.js?v=880dab084d56';
-import {hours,lamps,outside,surroundings} from './nest-paint.js?v=880dab084d56';
-import {glare} from './nest-motion.js?v=880dab084d56';
-import {kit} from './nest-kit.js?v=880dab084d56';
-import {items} from './nest-data.js?v=880dab084d56';
-import {cell,storey} from './nest-rules.js?v=880dab084d56';
-import {serverNow} from './clock.js?v=880dab084d56';
-import {airNow,flightAt,openSky,partOf} from './nest-weather.js?v=880dab084d56';
-import {halfTime,timedBy} from './nest-flyway.js?v=880dab084d56';
-import {orbs} from './nest-orbs.js?v=880dab084d56';
-import {cloudField} from './nest-clouds.js?v=880dab084d56';
-import {beasts} from './nest-beasts.js?v=880dab084d56';
-import {river} from './nest-river.js?v=880dab084d56';
-import {marvels} from './nest-marvels.js?v=880dab084d56';
+import * as T from './three.module.min.js?v=210f3a7f1ae0';
+import {hours,lamps,outside,surroundings} from './nest-paint.js?v=210f3a7f1ae0';
+import {glare} from './nest-motion.js?v=210f3a7f1ae0';
+import {kit} from './nest-kit.js?v=210f3a7f1ae0';
+import {items} from './nest-data.js?v=210f3a7f1ae0';
+import {cell,storey} from './nest-rules.js?v=210f3a7f1ae0';
+import {serverNow} from './clock.js?v=210f3a7f1ae0';
+import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=210f3a7f1ae0';
+import {halfTime,timedBy} from './nest-flyway.js?v=210f3a7f1ae0';
+import {orbs} from './nest-orbs.js?v=210f3a7f1ae0';
+import {cloudField} from './nest-clouds.js?v=210f3a7f1ae0';
+import {beasts} from './nest-beasts.js?v=210f3a7f1ae0';
+import {river} from './nest-river.js?v=210f3a7f1ae0';
+import {marvels} from './nest-marvels.js?v=210f3a7f1ae0';
 // Sun, moon, clouds, rain, snow and fog around a home. nest-weather.js says
 // what the sky is like; this file turns it into light and draws what falls.
 const tau=Math.PI*2,mix=(a,b,u)=>a+(b-a)*u,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
@@ -173,7 +173,7 @@ void main(){vec2 q=gl_PointCoord-.5;float k,l=length(q);vec3 c=mix(uColor,uOther
 
 export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,home,camera,goal,view,indoors=()=>false,people=()=>[{id:'',x:0}],say,changed}){
  let look={hour:'sang',sky:'nang',season:'ha'},calm=false,was=null,now=null,want=null,next=0,seenAir='',flash=0,bolt=0,later=0,blossom=false,envKey='',skyKey='',shine=1,room=0;
- const moved=new T.Vector3(),fall=new T.Vector3(),v=new T.Vector3();
+ const moved=new T.Vector3(),fall=new T.Vector3(),v=new T.Vector3(),w=new T.Vector3();
  // The picture behind everything.
  const backdrop=document.createElement('canvas');backdrop.width=8;backdrop.height=256;
  const pen=backdrop.getContext('2d'),css=c=>'#'+c.toString(16).padStart(6,'0');let skyTexture=null,env=null;
@@ -276,7 +276,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   passed=q.n;const dark=airMix(airNow(openSky(),{now:q.at})).night;
   // After a jump to another home the same flight goes on, timed as before.
   const all=people(),by=timed?.n===q.n&&all.find(h=>h.id===timed.id)||timedBy(all);timed={n:q.n,id:by.id};
-  fly(dark>.6?'whale':dark<.25?'dragon':'',{time:q.at,pace:q.pace,turned:q.n%2>0,at:by.x})
+  fly(dark>.6?'whale':dark<.25?'dragon':'',{time:q.at,pace:q.pace,turned:q.n%2>0,at:by.x,course:courseOf(q.n,311)})
  }
  const fly=(kind,o={})=>{if(kind)fauna.start(kind,o)};
  function settle(){apply();reflect();const key=[now.x,now.y,now.z].map(n=>n.toFixed(1)).join();if(key!==sunAt){sunAt=key;sunPlace()}changed()}
@@ -295,6 +295,15 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   moved(dx){fauna.moved(dx);fauna.relay();stream.moved(dx);yonder.moved(dx)},
   layClouds(){field?.lay(lot().w);if(!clouds)return;const r=lot().w*.8+7;clouds.children.forEach((m,i)=>{const a=i*2.4,d=r+((i*37)%11);const y=-7.5+((i*53)%9)*.95+(i%4?0:1);m.userData={a,d,y,s:1+((i*29)%7)/5};m.position.set(Math.sin(a)*d,y,Math.cos(a)*d);m.scale.setScalar(m.userData.s);m.rotation.y=a})},
   sunPlace,fly,
+  // What is rare in the sky now, the herd first: [{kind: 'river', 'dragon' or 'whale', id of
+  // this pass, left: seconds, dark}]. view(): where a camera sees it best.
+  get rare(){
+   const dark=!!now&&now.night>.5,list=[],herd=stream.view(v,w,false),beast=fauna.view(v,w,false);
+   if(herd!==null)list.push({kind:'river',id:'river'+stream.now.n,left:herd,dark});
+   if(beast!==null)list.push({kind:fauna.now.kind,id:fauna.now.kind+fauna.now.time,left:beast,dark});
+   return list
+  },
+  view(kind,to,from,tall){return kind==='river'?stream.view(to,from,tall):fauna.now?.kind===kind?fauna.view(to,from,tall):null},
   // Does anything here need new pictures? A still sky lets the game rest.
   get busy(){return easing||flash>0||fauna.busy||stream.busy||!cpu&&yonder.busy||!cpu&&!!now&&(now.rain+now.snow+now.petal+now.leaf+now.flutter+now.fluff+now.fly+now.lantern+now.night*(now.grey<.9?1:0)>.02||blossom)},
   tick(at,dt){

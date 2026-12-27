@@ -1,28 +1,28 @@
 // The page of one pet: feeding, play, skills and looks.
-import {money} from './format.js?v=880dab084d56';
-import {button,span,timer} from './farm-controls.js?v=880dab084d56';
-import {bondGoal,careTab} from './pet-care.js?v=880dab084d56';
-import {amount as resource,withIcons} from './resources.js?v=880dab084d56';
-import {cropTag} from './legend.js?v=880dab084d56';
-import {versus} from './versus.js?v=880dab084d56';
-import {hatchEgg} from './hatch-egg.js?v=880dab084d56';
-import {eggName} from './discoveries.js?v=880dab084d56';
+import {money} from './format.js?v=210f3a7f1ae0';
+import {button,span,timer} from './farm-controls.js?v=210f3a7f1ae0';
+import {bondGoal,careTab} from './pet-care.js?v=210f3a7f1ae0';
+import {amount as resource,withIcons} from './resources.js?v=210f3a7f1ae0';
+import {cropTag} from './legend.js?v=210f3a7f1ae0';
+import {versus} from './versus.js?v=210f3a7f1ae0';
+import {hatchEgg} from './hatch-egg.js?v=210f3a7f1ae0';
+import {eggName} from './discoveries.js?v=210f3a7f1ae0';
 import {
  abilities,awakenCost,awakenCrops,away,bondStep,canGild,crops,eggs,enough,friendship,gilding,habitats,homeFor,levels,masteryNames,parentsNeeded,
  perkMinutes,perks,petUpgrade,points,specialtyBonus,tend,work
-} from './farm.js?v=880dab084d56';
-import {companionPath} from './companion.js?v=880dab084d56';
-import {species} from './aquarium.js?v=880dab084d56';
-import {trialProgress} from './pet-trials.js?v=880dab084d56';
-import {petName} from './garden-guide.js?v=880dab084d56';
-import {characters,outings,personality} from './island-games.js?v=880dab084d56';
-import {glyph} from './scene-ui.js?v=880dab084d56';
-import {aura,farmIcon} from './farm-art.js?v=880dab084d56';
-import {evolution} from './player.js?v=880dab084d56';
-import {accessories,bonds,inherited,petGrade,petSkill,skillRoles,traits} from './pet-traits.js?v=880dab084d56';
-import {petFrame,petLine} from './pets.js?v=880dab084d56';
-import {stage} from './doll.js?v=880dab084d56';
-import {gift,progress,specialty,speciesNames} from './farm-shared.js?v=880dab084d56';
+} from './farm.js?v=210f3a7f1ae0';
+import {companionPath} from './companion.js?v=210f3a7f1ae0';
+import {species} from './aquarium.js?v=210f3a7f1ae0';
+import {trialProgress} from './pet-trials.js?v=210f3a7f1ae0';
+import {petName} from './garden-guide.js?v=210f3a7f1ae0';
+import {characters,outings,personality} from './island-games.js?v=210f3a7f1ae0';
+import {glyph} from './scene-ui.js?v=210f3a7f1ae0';
+import {aura,farmIcon} from './farm-art.js?v=210f3a7f1ae0';
+import {evolution} from './player.js?v=210f3a7f1ae0';
+import {accessories,bonds,inherited,petGrade,petSkill,skillRoles,traits} from './pet-traits.js?v=210f3a7f1ae0';
+import {petFrame,petLine} from './pets.js?v=210f3a7f1ae0';
+import {stage} from './doll.js?v=210f3a7f1ae0';
+import {gift,progress,specialty,speciesNames} from './farm-shared.js?v=210f3a7f1ae0';
 
 export function farmPet(app){
  const {ui,user,$,page,popup,canvas,refresh,tone,names,idle,simple,owned,levelOf,byGrade,hasTrip,notice,dialog,needs,eggInfo,portrait,incubate,visibleSpecies}=app;

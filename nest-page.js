@@ -1,13 +1,13 @@
 // The page over the home: its frame, the bar, the buttons for the view, the dock and the hint line.
-import {items,levels,isStair} from './nest-data.js?v=880dab084d56';
-import {riseOf} from './nest-rise.js?v=880dab084d56';
-import {judge,newJobs} from './nest-orders.js?v=880dab084d56';
-import * as view from './nest-view.js?v=880dab084d56';
-import {icon,money} from './nest-view.js?v=880dab084d56';
-import {nestScene} from './nest-scene.js?v=880dab084d56';
-import {outingHTML,outings} from './nest-outing.js?v=880dab084d56';
-import {lightsOf} from './nest-use.js?v=880dab084d56';
-import {guide as guideOf,guideHTML} from './nest-guide.js?v=880dab084d56';
+import {items,levels,isStair} from './nest-data.js?v=210f3a7f1ae0';
+import {riseOf} from './nest-rise.js?v=210f3a7f1ae0';
+import {judge,newJobs} from './nest-orders.js?v=210f3a7f1ae0';
+import * as view from './nest-view.js?v=210f3a7f1ae0';
+import {icon,money} from './nest-view.js?v=210f3a7f1ae0';
+import {nestScene} from './nest-scene.js?v=210f3a7f1ae0';
+import {outingHTML,outings} from './nest-outing.js?v=210f3a7f1ae0';
+import {lightsOf} from './nest-use.js?v=210f3a7f1ae0';
+import {guide as guideOf,guideHTML} from './nest-guide.js?v=210f3a7f1ae0';
 
 export const modes=[['walk','walk','Dạo chơi'],['deco','sofa','Trang trí'],['build','hammer','Xây nhà'],['paint','brush','Sơn sửa'],['jobs','mail','Đơn khách']];
 export const views={
@@ -22,9 +22,10 @@ export function nestPage(app){
   box.innerHTML='<canvas class="nsView" tabindex="0" role="application" aria-label="Ngôi nhà. Kéo để đổi góc nhìn, phím mũi tên để đi hoặc dời món đồ."></canvas>'+
    '<header class="nsHead"></header><div class="nsSide" role="group" aria-label="Góc nhìn"></div><div class="nsBack" role="group" aria-label="Hoàn tác và bạn bè"></div><div class="nsTalk"></div>'+
    '<div class="nsEyes" role="status" hidden><button data-do="peek">'+icon('eye')+'<span><b>Xem bằng góc thứ nhất</b><small>Nhìn từ mắt nhân vật</small></span></button><button data-do="unpeek" aria-label="Đóng gợi ý">'+icon('close')+'</button></div>'+
+   '<div class="nsCall" role="status" hidden></div>'+
    '<span class="nsSaved" aria-hidden="true" hidden></span><p class="nsHint" role="status" hidden></p><button class="nsVisitor" data-do="gift" hidden></button>'+outingHTML+
    '<section class="nsDrawer" hidden></section><nav class="nsDock" aria-label="Việc trong nhà"></nav><div class="nsShoot" hidden></div><div class="nsVeil" hidden><section class="nsSheet" role="dialog" aria-modal="true" aria-label="Tổ Ấm"></section></div>'+guideHTML;
-  ui.scene=nestScene(find('.nsView'),{onCamera:app.follow,onPlay:app.played,onSky:app.skied,behind:true});
+  ui.scene=nestScene(find('.nsView'),{onCamera(){app.follow();app.gazeTick()},onPlay:app.played,onSky:app.skied,behind:true});
   ui.outing=outings({box,scene:ui.scene,home:()=>ui.home,free:()=>ui.mode==='walk'&&!ui.shooting&&!ui.sheetName,tone,toast,parked:app.parked,started:()=>app.visitor(),cross:app.crossTo,sight:app.walkView,act:app.useAt,locked:app.locked,motor:app.motor});
   ui.scene.shines(id=>free()?0:ui.ctx.kind==='guest'?ui.ctx.shine?.[id]||0:ui.state.shine[id]||0);
   ui.guide=guideOf({box,face:view.petFace(1),icon,who:profile??name,look:app.doing,open:app.goTo,spot:app.pointAt,finish:app.taught,refit:layout,tone});

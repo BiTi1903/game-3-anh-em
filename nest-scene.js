@@ -1,32 +1,32 @@
-import {companionMotion,steerCompanion,walkingLook} from './nest-companions.js?v=880dab084d56';
-import * as T from './three.module.min.js?v=880dab084d56';
-import {gameSurface,highRefreshCap,lowPower} from './render.js?v=880dab084d56';
-import {frameBudget} from './frame-budget.js?v=880dab084d56';
-import {animatePet,petAction,petBounds} from './pets.js?v=880dab084d56';
-import {studio} from './models.js?v=880dab084d56';
-import {gait} from './locomotion.js?v=880dab084d56';
-import {isStair,items,openings,roofs} from './nest-data.js?v=880dab084d56';
-import {model,forget} from './nest-models.js?v=880dab084d56';
-import {paints,lamps,outside,around,surround,person} from './nest-paint.js?v=880dab084d56';
-import {bodyOf,stir,eachMesh} from './nest-motion.js?v=880dab084d56';
-import {heavens,roofPicture,leafy} from './nest-sky.js?v=880dab084d56';
-import {magic} from './nest-magic.js?v=880dab084d56';
-import {lightField,adorn} from './nest-lights.js?v=880dab084d56';
-import {spells,cheers} from './nest-spells.js?v=880dab084d56';
-import {loadClay} from './nest-sculpt.js?v=880dab084d56';
-import {forgetSkins,texture} from './nest-skins.js?v=880dab084d56';
-import {buildWalls,buildFloor,buildCeiling,buildRoof,buildIsland,lampPicture,tallRule,wallSides,freeGroup,forgetRoofs} from './nest-build.js?v=880dab084d56';
-import {roomsOf,lotOf,builtFloors,storey,wallHigh,cell,edge,footprint,groundAt,isDoor,kindAt,stairStep,lean as leanOf} from './nest-rules.js?v=880dab084d56';
-import {isTable} from './nest-hands.js?v=880dab084d56';
-import {beyond,holds,inside,laden,placesOf} from './nest-tops.js?v=880dab084d56';
-import {walkways} from './nest-walk.js?v=880dab084d56';
-import {bulky,nestCamera,room,slope} from './nest-camera.js?v=880dab084d56';
-import {isRow} from './nest-rows.js?v=880dab084d56';
-import {restSpots,available} from './nest-seats.js?v=880dab084d56';
-import {playground,gesture,driverFit} from './nest-play.js?v=880dab084d56';
-import {street,mapBox,joined} from './nest-street.js?v=880dab084d56';
-import {company,poseOf} from './nest-company.js?v=880dab084d56';
-import {cornerLamp,cornerMesh,cornerSpot,yardThings} from './nest-season.js?v=880dab084d56';
+import {companionMotion,steerCompanion,walkingLook} from './nest-companions.js?v=210f3a7f1ae0';
+import * as T from './three.module.min.js?v=210f3a7f1ae0';
+import {gameSurface,highRefreshCap,lowPower} from './render.js?v=210f3a7f1ae0';
+import {frameBudget} from './frame-budget.js?v=210f3a7f1ae0';
+import {animatePet,petAction,petBounds} from './pets.js?v=210f3a7f1ae0';
+import {studio} from './models.js?v=210f3a7f1ae0';
+import {gait} from './locomotion.js?v=210f3a7f1ae0';
+import {isStair,items,openings,roofs} from './nest-data.js?v=210f3a7f1ae0';
+import {model,forget} from './nest-models.js?v=210f3a7f1ae0';
+import {paints,lamps,outside,around,surround,person} from './nest-paint.js?v=210f3a7f1ae0';
+import {bodyOf,stir,eachMesh} from './nest-motion.js?v=210f3a7f1ae0';
+import {heavens,roofPicture,leafy} from './nest-sky.js?v=210f3a7f1ae0';
+import {magic} from './nest-magic.js?v=210f3a7f1ae0';
+import {lightField,adorn} from './nest-lights.js?v=210f3a7f1ae0';
+import {spells,cheers} from './nest-spells.js?v=210f3a7f1ae0';
+import {loadClay} from './nest-sculpt.js?v=210f3a7f1ae0';
+import {forgetSkins,texture} from './nest-skins.js?v=210f3a7f1ae0';
+import {buildWalls,buildFloor,buildCeiling,buildRoof,buildIsland,lampPicture,tallRule,wallSides,freeGroup,forgetRoofs} from './nest-build.js?v=210f3a7f1ae0';
+import {roomsOf,lotOf,builtFloors,storey,wallHigh,cell,edge,footprint,groundAt,isDoor,kindAt,stairStep,lean as leanOf} from './nest-rules.js?v=210f3a7f1ae0';
+import {isTable} from './nest-hands.js?v=210f3a7f1ae0';
+import {beyond,holds,inside,laden,placesOf} from './nest-tops.js?v=210f3a7f1ae0';
+import {walkways} from './nest-walk.js?v=210f3a7f1ae0';
+import {bulky,nestCamera,room,slope} from './nest-camera.js?v=210f3a7f1ae0';
+import {isRow} from './nest-rows.js?v=210f3a7f1ae0';
+import {restSpots,available} from './nest-seats.js?v=210f3a7f1ae0';
+import {playground,gesture,driverFit} from './nest-play.js?v=210f3a7f1ae0';
+import {street,mapBox,joined} from './nest-street.js?v=210f3a7f1ae0';
+import {company,poseOf} from './nest-company.js?v=210f3a7f1ae0';
+import {cornerLamp,cornerMesh,cornerSpot,yardThings} from './nest-season.js?v=210f3a7f1ae0';
 // Draws a home and answers where a finger points. It never changes the plan:
 // nest.js does, and then says which parts to draw again with refresh().
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.72;
@@ -336,9 +336,21 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  ways.fresh=()=>{walk=null;return ways()};
  // The same ground without the vehicle that is driven over it.
  let open=null;const waysPast=it=>{if(open?.n!==it.n||open.walk!==walk)open={n:it.n,walk:ways(),free:walkways({...home,items:home.items.filter(o=>o!==it)},level)};return open.free};
+ // Measured on what stands there, twice a second. A roof that is still being built
+ // counts with the height of a steep one.
+ const span=new T.Box3();let crest=0,crestAt=-1;
+ function summit(){
+  if(crestAt>=0&&clock-crestAt<.5&&clock>=crestAt)return crest;
+  crestAt=clock;const n=home.floors.filter(q=>q.tiles.size).length,ridden=out.now?.b;
+  let top=n?storey*n+(roofs[home.roof[0]].form==='flat'?.6:4):1.4;
+  const built=parts.roofs.filter(r=>r?.children.length);
+  if(built.length){top=1.4;for(const r of built)top=Math.max(top,span.setFromObject(r).max.y)}
+  for(const [,b] of bodies){const {it}=b.userData;if(b!==ridden&&!it.f&&!rooms[0]?.at(it.x,it.z)?.inside)top=Math.max(top,it.y+items[it.id].h*it.s/100)}
+  return crest=Math.max(top,lane.top())
+ }
  const out=playground({world,bodies,herd,occupied:it=>crowd.occupied(it),lift:it=>crowd.lift(it),ground:(f,x,z)=>out.now?.span?footing(f,x,z):groundAt(home,f,x,z),ways:waysPast,roomy:(x,z)=>!!rooms[0]?.at(x,z)?.inside,lot:()=>lotOf(level),
-  // The top of the house, where flying begins.
-  tall:()=>storey*Math.max(1,home.floors.filter(q=>q.tiles.size).length)+.6,
+  // The highest thing around, roofs next door included: flying across begins there.
+  tall:summit,roofed:(x,z)=>home.floors.some(q=>q.tiles.has(cell(Math.floor(x),Math.floor(z)))),
   say(what){const it=out.now?.it;if(it)charm.round(it);onPlay?.(what)},shaken(){walk=null;fixed=false;shade=true;dirty=3;stale.add('lamps')},
   get hero(){return hero},get paint(){return paint}});
  function go(f,x,z,then){
@@ -671,6 +683,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    waiting=false;shade=true;dirty=3;paintNow();await rest(true)
   },
   load(next,lv,keep=null){
+   rig.drop();
    view.street=null;lane.clear();charm.clear();home=next;level=lv;walk=null;
    for(const b of bodies.values())if(b!==keep?.b)b.removeFromParent();
    bodies.clear();
@@ -686,7 +699,9 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   moves:it=>!!bodies.get(it.n)?.userData.lively&&items[it.id].tags.every(t=>t!=='ride'),
   set(o){const before=JSON.stringify(view);if(o.f!==undefined)view.street=null;Object.assign(view,o);if(before!==JSON.stringify(view)){stale.add('view');if(view.out)stale.add('roof')}if(grid.visible)showGrid(true);rig.limit();dirty=3},
   // The sky: {hour,sky,season}, each 'auto' or fixed. `calm` is the light for lessons.
-  setAir:(look,o)=>air.set(look,o),calm:on=>air.calm(on),fly:(kind,o)=>{air.fly(kind,o);dirty=3},get air(){return air.look},get sky(){return air.at},rooms:f=>rooms[f]??roomsOf(home,f,lotOf(level)),
+  setAir:(look,o)=>air.set(look,o),calm:on=>air.calm(on),fly:(kind,o)=>{air.fly(kind,o);dirty=3},get air(){return air.look},get sky(){return air.at},get rare(){return live?air.rare:[]},
+  // Go and see it from near, or come back. See watch() in nest-camera.js.
+  gaze(kind,done){return rig.watch(kind?(look,on,tall)=>air.view(kind,look,on,tall):null,done)},get gazing(){return rig.touring},rooms:f=>rooms[f]??roomsOf(home,f,lotOf(level)),
   inset(o){inset={...inset,...o};dirty=Math.max(dirty,2)},
   // The house without the rest of the lot: on a large lot its walls are small.
   frameHome(o={}){
