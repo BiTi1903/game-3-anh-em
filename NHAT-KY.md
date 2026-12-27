@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 28/12/2026 · Tổ Ấm: ba bộ Tele siêu phẩm
+## 28/12/2026 · Tổ Ấm: ba bộ Tele siêu phẩm (PR 121)
 
 - Cửa hàng Hiệu ứng Tele có nhóm Siêu phẩm: Phượng Hoàng Lửa 900, Song Long Chầu Nguyệt 1.400, Cổng Thần Vũ Trụ 2.200 kim cương. Giá sửa trong admin ở nhóm Hiệu ứng Tele.
 - Mỗi bộ dài 4 đến 5 giây, trời tối lại, có tiếng riêng, chạy cả lúc rời đi và lúc tới nơi khi về nhà. Rồng quấn trước và sau nhân vật, nhân vật luôn thấy rõ.
