@@ -40,8 +40,8 @@ await page.evaluate(async()=>{
   return out.toDataURL('image/webp',.86)
  };
  const built=(home,{roof=true,f=1}={})=>{
-  const g=new T.Group(),lot=R.lotOf(1);
-  for(let i=0;i<f;i++){const rooms=R.roomsOf(home,i,lot);g.add(B.buildWalls(home,i,rooms,{tall:()=>true,paint,low:false}),B.buildFloor(home,i,{paint,low:false}));if(roof)g.add(B.buildRoof(home,i,rooms,{paint,low:false}))}
+  const g=new T.Group(),lot=R.lotOf(1),all=Array.from({length:f},(_,i)=>R.roomsOf(home,i,lot));
+  for(let i=0;i<f;i++){const rooms=all[i];g.add(B.buildWalls(home,i,rooms,{tall:()=>true,paint,low:false}),B.buildFloor(home,i,{paint,low:false}));if(roof)g.add(B.buildRoof(home,i,all,{paint,low:false}))}
   g.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});return g
  };
  window.shelf=cat=>{
@@ -82,7 +82,7 @@ await page.evaluate(async()=>{
   if(o.lawn)s.add(B.buildIsland(home,1,{paint,low:false}));
   const lot=R.lotOf(1),rooms=R.roomsOf(home,0,lot);
   const walls=B.buildWalls(home,0,rooms,{tall:w=>o.roof||!(w.d?rooms.where.get(R.cell(w.x-1,w.z))?.inside&&!rooms.where.get(R.cell(w.x,w.z))?.inside:rooms.where.get(R.cell(w.x,w.z-1))?.inside&&!rooms.where.get(R.cell(w.x,w.z))?.inside),paint,low:false});
-  s.add(walls,B.buildFloor(home,0,{paint,low:false}));if(o.roof)s.add(B.buildRoof(home,0,rooms,{paint,low:false}));
+  s.add(walls,B.buildFloor(home,0,{paint,low:false}));if(o.roof)s.add(B.buildRoof(home,0,[rooms],{paint,low:false}));
   for(const it of home.items){
    const b=body(it.id,it.c);
    b.position.set(it.x,it.y+R.groundAt(home,0,it.x,it.z)+(items[it.id].kind==='r'?.006:0),it.z);b.rotation.y=it.r*Math.PI/180;b.scale.setScalar(it.s/100);s.add(b)
@@ -136,7 +136,7 @@ await page.evaluate(async()=>{
   s.dispose?.();box.remove();return out.toDataURL('image/webp',.84)
  };
  // How far the camera stands, how high and how far in front it looks.
- const manorLooks={kinh:[34,2.6,-.5],colau:[47,6,0],phale:[47,6,0],hoanggia:[56,6.4,0],nganha:[52,5.4,0]};
+ const manorLooks={kinh:[34,2.6,-.5],colau:[47,6,0],phale:[47,6,0],hoanggia:[56,6.4,0],nganha:[52,5.4,0],longcung:[62,8.4,0],thiencung:[66,8.6,0]};
  // The home on the button of Tổ Ấm: the finest one a player can build, a palace
  // on the clouds with golden domes. Each wing is a room of its own, so that it
  // gets a dome of its own.
@@ -151,9 +151,10 @@ await page.evaluate(async()=>{
    for(const z of [-1,0])open(7,z,1,13);for(const z of [-2,1])open(3,z,1,13,1);open(3,-1,1,9,1);open(3,0,1,9,1);
    home.roof=[10,3]
   });
+  const all=[0,1].map(f=>R.roomsOf(home,f,lot));
   for(const f of [0,1]){
-   const rooms=R.roomsOf(home,f,lot);s.add(B.buildWalls(home,f,rooms,{tall:()=>true,paint,low:false}),B.buildFloor(home,f,{paint,low:false}));
-   for(const q of rooms.list)if(q.inside)s.add(B.buildRoof(home,f,{...rooms,list:[q]},{paint,low:false}))
+   const rooms=all[f];s.add(B.buildWalls(home,f,rooms,{tall:()=>true,paint,low:false}),B.buildFloor(home,f,{paint,low:false}));
+   for(const q of rooms.list)if(q.inside)s.add(B.buildRoof(home,f,all.map((r,i)=>i===f?{...r,list:[q]}:r),{paint,low:false}))
   }
   const k=kit(12),white=[0xffffff,'cloth'],tau=Math.PI*2;
   const base=(y,h,w,c)=>k.at(0,y,1.1,{s:[1,1,.7]},()=>k.cyl(0,0,0,w,h,c,{s:72}));
@@ -175,6 +176,6 @@ if(all||want.includes('skins'))await save('nest-skins',await page.evaluate(()=>w
 if(all||want.includes('bridges'))await save('nest-bridges',await page.evaluate(()=>window.bridges()));
 if(all||want.includes('build'))await save('nest-build',await page.evaluate(()=>window.build()));
 for(const i of [0,1,2])if(all||want.includes('start'))await save('nest-start'+i,await page.evaluate(n=>window.start(n),i));
-for(const id of ['kinh','colau','phale','hoanggia','nganha'])if(all||want.includes('manor-'+id))for(const [hour,end] of [['sang',''],['toi','-toi']])await save('nest-manor-'+id+end,await page.evaluate(([k,h])=>window.manor(k,h),[id,hour]));
+for(const id of ['kinh','colau','phale','hoanggia','nganha','longcung','thiencung'])if(all||want.includes('manor-'+id))for(const [hour,end] of [['sang',''],['toi','-toi']])await save('nest-manor-'+id+end,await page.evaluate(([k,h])=>window.manor(k,h),[id,hour]));
 if(all||want.includes('house'))await save('nest-house',await page.evaluate(()=>window.house()))
 },{webgl:true});
