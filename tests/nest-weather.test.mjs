@@ -6,6 +6,8 @@ import {orbs} from '../public/nest-orbs.js';
 import {airMix} from '../public/nest-sky.js';
 import {beasts} from '../public/nest-beasts.js';
 import {halfTime,timedBy} from '../public/nest-flyway.js';
+import {river} from '../public/nest-river.js';
+import {marvels} from '../public/nest-marvels.js';
 import {levels} from '../public/nest-data.js';
 import {nestState} from '../public/nest-rules.js';
 import {jobs} from '../public/nest-data.js';
@@ -144,4 +146,44 @@ test('They come out of the distance, are heard as they come and as they pass, an
 test('At any moment one flight at most is in the air, for the whole time it takes',()=>{
  const half=Math.max(...Object.values(halfTime));
  for(let now=start;now<start+2*hour;now+=climate.beast*minute){const {n,at}=passAt(now);for(const s of [-half+.1,0,half-.1]){const q=flightAt(at+s*1000,half);assert.equal(q.n,n);assert.equal(q.at,at)}assert.equal(flightAt(at+half*1000+100,half)?.n===n,false)}
+});
+
+// Everything that stands or runs behind the homes, as boxes in the world.
+function behind(homes,{at=0,cpu=false,low=true}={}){
+ const group=new T.Group(),camera=new T.PerspectiveCamera(58,2,.3,190),time={now:start},o={group,low,cpu,camera,homes:()=>homes,anchor:()=>at,clock:()=>time.now},list=[marvels(o)];if(!cpu)list.push(river(o));
+ for(const q of list)q.ready();
+ return {group,list,draw(s,{dark=1,light=0,mist=0}={}){
+  time.now=start+s*1000;camera.position.set(0,3,8);camera.lookAt(0,4,-30);
+  list[0].update(9,{dark,light,mist,dim:dark});list[1]?.update(s,9,{amount:Math.max(dark,light),light,scale:600});group.updateMatrixWorld(true);
+  const boxes=[],M=new T.Matrix4();for(const q of list)if(q.root.visible)q.root.traverseVisible(m=>{
+   if(!m.geometry)return;m.geometry.computeBoundingBox();const n=m.isInstancedMesh?m.count:1;
+   // The river is one long band: a box for each piece of it.
+   if(m.isPoints)return;const p=m.geometry.attributes.position;if(m.geometry.attributes.run){for(let i=0;i+3<p.count;i+=2)boxes.push(new T.Box3().setFromPoints([0,1,2,3].map(j=>new T.Vector3().fromBufferAttribute(p,i+j))));return}
+   for(let i=0;i<n;i++){if(m.isInstancedMesh)m.getMatrixAt(i,M);else M.identity();boxes.push(m.geometry.boundingBox.clone().applyMatrix4(M.premultiply(m.matrixWorld)))}
+  });
+  return boxes
+ },end(){for(const q of list)q.end()}}
+}
+test('The river, its herd and all the marvels stay far behind every home, by day and by night',()=>{
+ const sizes=[levels[0],levels.at(-1)];
+ for(const own of sizes)for(const next of sizes)for(const cpu of [true,false]){
+  const homes=[{x:0,w:own.w,d:own.d},{x:(own.w+next.w)/2+11,w:next.w,d:next.d}],view=behind(homes,{cpu}),front=own.d/2;
+  for(let s=0;s<200;s+=23)for(const sky of [{dark:1,light:0},{dark:0,light:1},{dark:.4,light:.4}]){
+   const boxes=view.draw(s,sky);assert.ok(boxes.length>=3);
+   for(const b of boxes){assert.ok(Number.isFinite(b.min.x+b.max.z));for(const h of homes)assert.ok(b.min.x>h.x+h.w/2||b.max.x<h.x-h.w/2||b.max.z<front-h.d-4,[cpu,own.w,next.w,s,b.min.x,b.max.x,b.max.z].join())}
+  }
+  // Fog hides what is far away.
+  view.draw(3,{dark:0,light:0,mist:1});assert.ok(view.list.every(q=>!q.root.visible&&!q.busy));
+  view.end();assert.equal(view.group.children.length,0)
+ }
+});
+test('Neighbours see the same animals and the same marvels in the same place',()=>{
+ const a={w:24,d:20},b={w:34,d:28},gap=(a.w+b.w)/2+11,here=behind([{x:0,...a},{x:gap,...b}]),next=behind([{x:0,...b},{x:-gap,...a}],{at:-gap});
+ for(const s of [0,40,111]){
+  const mid=q=>q.list[0].root.children.filter(o=>o.isMesh&&!o.isInstancedMesh).map(o=>o.position);here.draw(s,{dark:.5,light:.5});next.draw(s,{dark:.5,light:.5});
+  const p=mid(here),q=mid(next);assert.ok(p.length>5);p.forEach((v,i)=>assert.ok(Math.hypot(v.x-gap-q[i].x,v.y-q[i].y,v.z+(b.d-a.d)/2-q[i].z)<.05))
+ }
+ // Whoever crosses the bridge sees nothing jump.
+ const homes=[{x:0,...a},{x:gap,...b}],walk=behind(homes);walk.draw(5);const old=walk.list[0].root.children[0].position.clone();homes.splice(0,2,{x:0,...b},{x:-gap,...a});for(const q of walk.list)q.moved(gap);
+ walk.list[0].update(0,{dark:1,light:0,mist:0,dim:1});const now=walk.list[0].root.children[0].position;assert.ok(Math.abs(old.x-gap-now.x)<.05,old.x-gap+' '+now.x);assert.ok(Math.abs(old.z+(b.d-a.d)/2-now.z)<.05)
 });

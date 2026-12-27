@@ -36,11 +36,11 @@ export function hourAt(now){const u=now/(climate.day*minute)%1;return u<.7?5.5+u
 const fixed={sang:14,chieu:17.5,toi:22};
 // The dragon of the day and the galaxy whale of the night cross the sky once in
 // each stretch of time, never at the same moment of it and for all friends at once.
-export function passAt(now){const long=climate.beast*minute,n=Math.floor(now/long);return {n,at:Math.round((n+.12+.7*chance(n+7919))*long)}}
+export function passAt(now){const long=climate.beast*minute,n=Math.floor(now/long);return {n,at:Math.round((n+.3+.4*chance(n+7919))*long)}}
 // The flight that is in the air now, if any. half: how many seconds it takes to come
 // and again to go. When they come very often each one flies faster.
 export function flightAt(now,half){
- const long=climate.beast*minute,pace=Math.max(1,half*1000/(long*.145));
+ const long=climate.beast*minute,pace=Math.max(1,half*1000/(long*.28));
  for(const k of [0,-1,1]){const q=passAt(now+k*long);if(Math.abs(now-q.at)*pace<half*1000)return {...q,pace}}
  return null
 }

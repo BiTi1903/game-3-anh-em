@@ -57,22 +57,38 @@ function dragonParts(low){
 // Rows from the nose to the tail: place, half width, height above and below the middle.
 const hull=[[2.9,.02,.02,.02],[2.74,.5,.3,.34],[2.3,.92,.58,.72],[1.6,1.16,.8,1.0],[.7,1.26,.96,1.1],[-.4,1.18,.98,1.0],[-1.6,.94,.86,.78],[-2.8,.62,.62,.52],[-4,.34,.38,.3],[-5,.19,.22,.18],[-5.7,.1,.12,.1]];
 const row=(u,j)=>{const x=u*(hull.length-1),i=Math.min(hull.length-2,Math.floor(x)),f=x-i,a=hull[Math.max(0,i-1)][j],b=hull[i][j],c=hull[i+1][j],d=hull[Math.min(hull.length-1,i+2)][j];return Math.max(j?.01:-9,.5*(2*b+(c-a)*f+(2*a-5*b+4*c-d)*f*f+(3*b-a-3*c+d)*f*f*f))};
-function whaleParts(low){
+const veil=0xff00ff,halo=0x00ff00;
+// Where along the hull it lies z in front of the middle.
+const rowAt=z=>{let a=0,b=1;for(let i=0;i<22;i++){const m=(a+b)/2;if(row(m,0)>z)a=m;else b=m}return a};
+// plain: without the parts that only a graphics chip can draw see-through.
+function whaleParts(low,plain,calf){
  const k=kit(43,low?.7:1),top=0x4a5cc8,belly=0xd7e6ff;
- k.weave((u,w)=>{const a=(u-.5)*tau*.62,e=row(w,1);return [Math.sin(a)*e,Math.cos(a)*(Math.cos(a)>0?row(w,2):row(w,3)),row(w,0)]},20,low?22:34,top,true);
- k.weave((u,w)=>{const a=Math.PI+(u-.5)*tau*.38,e=row(w,1);return [Math.sin(a)*e,Math.cos(a)*(Math.cos(a)>0?row(w,2):row(w,3)),row(w,0)]},12,low?22:34,belly,true);
+ k.weave((u,w)=>{const a=(u-.5)*tau*.62,e=row(w,1);return [Math.sin(a)*e,Math.cos(a)*(Math.cos(a)>0?row(w,2):row(w,3)),row(w,0)]},low?20:30,low?26:46,top,true);
+ k.weave((u,w)=>{const a=Math.PI+(u-.5)*tau*.38,e=row(w,1);return [Math.sin(a)*e,Math.cos(a)*(Math.cos(a)>0?row(w,2):row(w,3)),row(w,0)]},low?12:18,low?26:46,belly,true);
  for(const x of [-1,1]){
   // Fins and flukes are thin leaves with a round front edge.
-  const sheet=(f,c)=>{for(const s of [1,-1])k.weave((u,w)=>{const p=f(u,w);p[1]+=s*.055*Math.sin(Math.PI*u)*(1-w*.7);return p},7,9,c,s*x>0)};
+  const sheet=(f,c)=>{for(const s of [1,-1])k.weave((u,w)=>{const p=f(u,w);p[1]+=s*.055*Math.sin(Math.PI*u)*(1-w*.7);return p},low?7:9,low?9:14,c,s*x>0)};
   sheet((u,w)=>{const wide=.98*(1-w)**.55*(.75+.5*w),sweep=-1.5*w*w-.35*w;return [x*(.98+2.5*w),-.52-.62*w,1.18+sweep-u*wide]},top);
   sheet((u,w)=>{const wide=1.05*(1-w)**.6+.02;return [x*2.05*w,.02+.1*w,-5.2-.95*w**1.5+.42*(1-w)-u*wide]},top);
   k.ball(x*1.0,-.1,1.92,.1,.2,.21,[0xf3fbff,'glow'],12);k.ball(x*1.07,-.09,1.95,.06,.145,.15,[0x04060f,'gloss'],10);k.ball(x*1.115,-.03,2.0,.03,.05,.05,[0xf3fbff,'glow'],8);
   // A long mouth that ends in a smile.
   k.tube([[x*.16,-.14,2.86],[x*.62,-.26,2.58],[x*.98,-.46,2.0],[x*1.12,-.42,1.62],[x*1.14,-.28,1.5]],.028,[0xe9f6ff,'glow'],{steps:12,s:5,end:.016})
  }
- k.face([[0,.86,-1.7],[0,1.28,-2.42],[0,1.2,-2.72],[0,.6,-2.72]],top,true);
+ // A crest of star crystals runs down the back.
+ for(let i=0,n=low?7:12;i<n;i++){const u=i/(n-1),z=1.1-5.3*u,y=row(rowAt(z),2)*.94,h=(.24+.3*Math.sin(Math.PI*Math.min(1,u*1.25+.12)))*(i%2?.72:1);for(const x of [-1,1])k.face([[0,y-.05,z+.2],[x*.07,y,z-.02],[0,y+h,z-.3-h*.5]],[0xf3fbff,'glow'],true);k.face([[.07,y,z-.02],[0,y-.05,z-.24],[-.07,y,z-.02],[0,y+h,z-.3-h*.5]],[0xf3fbff,'glow'],true)}
+ if(!plain){
+  // Veils of light trail behind fins and flukes, and a mother wears a ring of dust.
+  for(const x of [-1,1]){
+   k.weave((u,w)=>[x*(3.42-.5*u-.35*w),-1.12+.16*Math.sin(w*5+u*2)-.3*w,-.62-.35*u-3.4*w],4,low?8:14,veil,true);
+   for(let i=0;i<3;i++)k.weave((u,w)=>[x*(.5+.62*i+(u-.5)*.5*(1-.6*w)+.1*Math.sin(w*4+i)),.04+.05*i+.2*Math.sin(w*4.4+i*1.7)-.12*w,-5.75-.3*i-(2.7-.45*i)*w],3,low?7:12,veil,true)
+  }
+  if(!calf)k.at(0,.1,-.3,{rx:.34,rz:.16},()=>k.weave((u,w)=>{const a=u*tau,r=1.62+.95*w;return [Math.sin(a)*r,0,Math.cos(a)*r]},low?36:64,3,halo,true))
+ }
  return [k.finish(false).solid]
 }
+// Who swims with her: size, how far behind, above and further out, and the beat of the
+// tail. A weak phone sees the mother and one calf.
+const pod=[{s:1,lag:0,y:0,near:0,beat:1.05},{s:.4,lag:7.6,y:-2.1,near:2.2,beat:1.9},{s:.3,lag:2.4,y:2.7,near:2.6,beat:2.3},{s:.7,lag:13.5,y:2.9,near:5.2,beat:1.3}];
 const whaleV=`attribute vec3 rest;varying vec3 vRest,vNor,vEye,vTone;
 void main(){vRest=rest;vTone=color;vec4 m=modelViewMatrix*vec4(position,1.);vNor=normalize(normalMatrix*normal);vEye=normalize(-m.xyz);gl_Position=projectionMatrix*m;}`;
 // A whale made of night sky: stars and slow gas in its skin, light along its rim.
@@ -81,6 +97,10 @@ float hash(vec3 p){p=fract(p*vec3(.1031,.1130,.0973));p+=dot(p,p.yxz+33.33);retu
 float noise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  return mix(mix(mix(hash(i),hash(i+vec3(1.,0.,0.)),f.x),mix(hash(i+vec3(0.,1.,0.)),hash(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(hash(i+vec3(0.,0.,1.)),hash(i+vec3(1.,0.,1.)),f.x),mix(hash(i+vec3(0.,1.,1.)),hash(i+vec3(1.)),f.x),f.y),f.z);}
 void main(){
+ // Veils and the ring of dust are light alone.
+ if(vTone.g<.1&&vTone.r>.9){float w=clamp((-.6-vRest.z)/3.4,0.,1.);if(vRest.z<-5.5)w=clamp((-5.7-vRest.z)/2.8,0.,1.);float f=noise(vec3(vRest.x*5.,vRest.y*2.,vRest.z*.8+uTime*.7)),k=(1.-w)*(.25+.75*f)*smoothstep(0.,.12,w+.05);gl_FragColor=vec4(mix(vec3(.45,.85,1.),vec3(.85,.45,1.),w)*(.7+f),k*.62*uAlpha);return;}
+ if(vTone.r<.1&&vTone.g>.9){float r=length(vRest-vec3(0.,.1,-.3)),u=(r-1.62)/.95,a=atan(vRest.x,vRest.z+.3)+uTime*.22/(.6+u),g=noise(vec3(cos(a)*7.,sin(a)*7.,u*9.));vec2 q=vec2(a*22.,u*9.);float s=hash(vec3(floor(q),4.)),dot1=step(.72,s)*(1.-smoothstep(.1,.34,length(fract(q)-.5)));
+  float k=smoothstep(0.,.18,u)*(1.-smoothstep(.55,1.,u))*(.26+1.1*g*g)+dot1*smoothstep(0.,.1,u)*(1.-smoothstep(.8,1.,u));gl_FragColor=vec4(mix(vec3(1.,.82,.62),vec3(.55,.62,1.),u)*(.8+dot1),min(1.,k)*.85*uAlpha);return;}
  vec3 n=normalize(vNor);if(!gl_FrontFacing)n=-n;float face=clamp(dot(n,vEye),0.,1.),rim=pow(1.-face,2.4),pale=smoothstep(.45,.6,vTone.r),lit=.5+.5*n.y;
  vec3 q=vRest*.9+vec3(0.,0.,uTime*.16);float a=noise(q+noise(q*1.7+3.)*1.6),b=noise(q*2.3+20.);
  vec3 c=mix(vec3(.045,.07,.27),vec3(.10,.17,.48),lit);
@@ -89,6 +109,10 @@ void main(){
  float fold=pow(.5+.5*cos(atan(vRest.x,-vRest.y)*26.),5.)*smoothstep(-1.2,.2,vRest.z);c=mix(c,mix(vec3(.30,.42,.82),vec3(.72,.92,1.),fold),pale*.72);
  vec3 cell=vRest*6.5,id=floor(cell);vec3 off=fract(cell)-.5;float s=hash(id),near=length(off-(vec3(hash(id+3.),hash(id+5.),hash(id+7.))-.5)*.6);
  c+=step(.80,s)*(1.-smoothstep(.03,.17,near))*(.55+.45*sin(uTime*(1.+3.*fract(s*37.))+s*90.))*vec3(1.,.96,.86)*(1.-.6*pale)*1.4;
+ // A galaxy turns on each flank, and a line of light runs along the side.
+ vec2 sp=(vRest.zy-vec2(.35,.2))*vec2(1.,1.3);float R=length(sp),side=smoothstep(.45,.9,abs(vRest.x))*(1.-pale),arm=pow(.5+.5*cos(2.*atan(sp.y,sp.x)+R*6.5-uTime*.22),2.4)*exp(-R*R*1.25)*(.5+b)+exp(-R*R*20.)*1.3;
+ c+=side*arm*mix(vec3(1.05,.86,.62),vec3(.46,.42,1.05),clamp(R*1.1,0.,1.))*1.15;
+ float vein=1.-smoothstep(0.,.05,abs(vRest.y-.02-.12*sin(vRest.z*1.3)-.07*noise(vRest*3.)));c+=vein*(1.-pale)*smoothstep(-5.6,-1.2,-abs(vRest.z+1.6)-1.2)*(.25+.9*pow(.5+.5*sin(vRest.z*2.2+uTime*1.6),4.))*vec3(.4,.9,1.);
  c+=rim*vec3(.32,.72,1.)*1.05+pow(1.-face,6.)*vec3(.7,.5,1.);
  if(vTone.r>.78&&vTone.b>.95)c=vec3(.92,1.,1.);if(vTone.b<.03)c=vec3(.012,.018,.06)+pow(1.-face,3.)*vec3(.2,.3,.6);
  gl_FragColor=vec4(c,uAlpha*(.90+.10*rim));}`;
@@ -152,15 +176,15 @@ export function beasts({group,low,cpu,camera,homes,say,clock=serverNow}){
  const plain=o=>({transparent:true,depthWrite:false,fog:false,toneMapped:false,...o});
  function get(kind){
   if(made[kind])return made[kind];
-  const whale=kind==='whale',parts=whale?whaleParts(low):dragonParts(low);
+  const whale=kind==='whale',parts=whale?whaleParts(low,cpu):dragonParts(low);
   const material=()=>cpu?new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}):whale?new T.ShaderMaterial({transparent:true,fog:false,toneMapped:false,vertexColors:true,side:T.DoubleSide,vertexShader:whaleV,fragmentShader:whaleF,uniforms:{uTime:{value:0},uAlpha:{value:1}}})
    :scaly(low?new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,emissive:0x3a1c06}):new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.4,metalness:.16,envMapIntensity:.45,emissive:0x1c0c02}));
   const list=[creature(parts,material(),whale?{reach:[2.95,6.9]}:{reach:[3.4,long+3.4],pivot:[0,-.07,.68]})];
-  if(whale)list.push(creature(whaleParts(low),material(),{reach:[2.95,6.9]}));
+  if(whale)for(const p of pod.slice(1,low||cpu?2:4))list.push(creature(whaleParts(true,cpu,p.s<.6),material(),{reach:[2.95,6.9]}));
   for(const c of list){c.mesh.renderOrder=1;group.add(c.mesh)}
   let dust=null;
   if(!cpu){
-   const n=low?60:170,g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3).setUsage(T.DynamicDrawUsage));g.setAttribute('grain',new T.BufferAttribute(new Float32Array(n*4),4).setUsage(T.DynamicDrawUsage));
+   const n=low?60:whale?300:170,g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3).setUsage(T.DynamicDrawUsage));g.setAttribute('grain',new T.BufferAttribute(new Float32Array(n*4),4).setUsage(T.DynamicDrawUsage));
    const mesh=new T.Points(g,new T.ShaderMaterial(plain({blending:whale?T.AdditiveBlending:T.NormalBlending,vertexShader:dustV,fragmentShader:dustF,uniforms:{uPx:{value:600},uOne:{value:new T.Color().setRGB(...whale?[.45,.75,1]:[1,.72,.22])},uTwo:{value:new T.Color().setRGB(...whale?[.85,.6,1]:[1,.38,.12])}}})));
    mesh.frustumCulled=false;mesh.raycast=()=>{};mesh.renderOrder=5;mesh.visible=false;group.add(mesh);dust={mesh,n,next:0,owed:0,life:new Float32Array(n),move:new Float32Array(n*3)}
   }
@@ -171,7 +195,7 @@ export function beasts({group,low,cpu,camera,homes,say,clock=serverNow}){
  // Seconds before or after the head passes the home that the flight is timed by.
  const moment=()=>(clock()-pass.time)/1000*pass.pace;
  function hide(){if(!pass)return;const q=made[pass.kind];if(q){for(const c of q.list)c.mesh.visible=false;if(q.dust){q.dust.mesh.visible=false;q.dust.life.fill(0)}}pass=null}
- const lengths={dragon:27,whale:13};
+ const lengths={dragon:27,whale:24};
  function seen(){
   const P=pass,size=flights[P.kind].size,body=lengths[P.kind]*size;camera.updateMatrixWorld();sight.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   P.way.place(P.way.along(headAt(P.kind,moment()))-body*.45,ball.center);ball.radius=body*.62+3;return sight.intersectsSphere(ball)
@@ -199,9 +223,9 @@ export function beasts({group,low,cpu,camera,homes,say,clock=serverNow}){
    const {size,calls}=flights[P.kind],k=P.small=size*Math.max(.02,ease(s,-end,-end+2.4)*(1-ease(s,end-2.4,end))),head=P.way.along(headAt(P.kind,s)),out=P.turned?-1:1,time=s+60,whale=P.kind==='whale',wave=still?.4:1;
    if(whale){
     q.list.forEach((c,i)=>{
-     const z=k*(i?.4:1),lag=i?7.4*k:0,low1=i?-2.2*k:0,near=i?2.2*k:0,beat=time*(i?2.1:1.25)+i;
+     const p=pod[i],z=k*p.s,lag=p.lag*k,low1=p.y*k,near=p.near*k,beat=time*p.beat+i*1.9;
      const line=(d,to)=>{const x=head-lag-d,f=clamp(d/(9*z));P.way.place(x,to,w);to.addScaledVector(w,near+Math.sin(x*.05/k+i)*.8*k);to.y+=low1+Math.sin(x/(6.4*k)*.8)*.75*k*wave+Math.sin(beat-d/z*.34)*z*(.05+.72*f*f)*wave;return to};
-     c.pose(line,z,{roll:-out*.5+Math.sin(time*.5+i)*.12*wave,bend:(x,y,z)=>{const r=Math.abs(x);return z>-3&&r>1.02?Math.sin(beat*.8+.6)*(r-1.02)*.42*wave:z<-4.4?Math.abs(x)*Math.sin(beat-1.9)*.16*wave:0}});
+     c.pose(line,z,{roll:-out*.5+Math.sin(time*.5+i)*.12*wave,bend:(x,y,z)=>{const r=Math.abs(x),tip=clamp((-4.4-z)/.8);return (r>1.02?Math.sin(beat*.8+.6+Math.min(0,z)*.35)*(r-1.02)*.42*clamp((z+4.4)/2.6):0)*wave+r*Math.sin(beat-1.9+(z+5)*.3)*.16*tip*wave}});
      c.mesh.visible=true;if(!cpu){const m=c.mesh.material.uniforms;m.uTime.value=t%3600+i*40;m.uAlpha.value=ease(s,-end,-end+4)*(1-ease(s,end-4,end))}
     })
    }else{
@@ -218,7 +242,7 @@ export function beasts({group,low,cpu,camera,homes,say,clock=serverNow}){
   const {mesh,n,life,move}=q.dust,pos=mesh.geometry.attributes.position,grain=mesh.geometry.attributes.grain,k=P.small,whale=P.kind==='whale',hold=whale?4.2:2.4;q.dust.owed+=dt*n/hold*.9;
   mesh.visible=true;mesh.material.uniforms.uPx.value=px;
   while(q.dust.owed>1){
-   q.dust.owed--;const i=q.dust.next=(q.dust.next+1)%n,c=q.list[whale&&i%5===0?1:0],F=c.frames,breath=!whale&&P.open>.4&&i%2,j=breath?0:Math.floor((whale?.1+.85*Math.random():.06+.94*Math.random())*(c.count-1)),o=j*12,s=k*(c===q.list[1]?.4:1),r=Math.random()*tau,out=breath?.25:whale?1.1:.8,X=Math.cos(r)*out*s,Y=Math.sin(r)*out*s;
+   q.dust.owed--;const i=q.dust.next=(q.dust.next+1)%n,c=q.list[whale&&i%3===0?i%q.list.length:0],F=c.frames,breath=!whale&&P.open>.4&&i%2,j=breath?0:Math.floor((whale?.1+.85*Math.random():.06+.94*Math.random())*(c.count-1)),o=j*12,s=k*(whale?pod[q.list.indexOf(c)].s:1),r=Math.random()*tau,out=breath?.25:whale?1.1:.8,X=Math.cos(r)*out*s,Y=Math.sin(r)*out*s;
    pos.setXYZ(i,F[o]+F[o+3]*X+F[o+6]*Y,F[o+1]+F[o+4]*X+F[o+7]*Y,F[o+2]+F[o+5]*X+F[o+8]*Y);life[i]=hold*(.55+.45*Math.random());const go=breath?(7+5*Math.random())*k:.35*k*Math.random();
    v.set(F[o+9]*go+F[o+3]*X*.5+F[o+6]*Y*.5,F[o+10]*go+F[o+4]*X*.5+F[o+7]*Y*.5-(breath?1.5*k:0),F[o+11]*go+F[o+5]*X*.5+F[o+8]*Y*.5).toArray(move,i*3);grain.setXYZW(i,0,(breath?.9:.34+.5*Math.random())*k,Math.random(),life[i])
   }
