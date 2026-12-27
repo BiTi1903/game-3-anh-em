@@ -356,7 +356,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // The highest thing around, roofs next door included: flying across begins there.
   tall:summit,roofed:(x,z)=>home.floors.some(q=>q.tiles.has(cell(Math.floor(x),Math.floor(z)))),
   say(what){const it=out.now?.it;if(it)charm.round(it);onPlay?.(what)},shaken(){walk=null;fixed=false;shade=true;dirty=3;stale.add('lamps')},
-  get hero(){return hero},get paint(){return paint}});
+  get home(){return home},get hero(){return hero},get paint(){return paint}});
  function go(f,x,z,then){
   if(!hero)return false;
   const from=hero.rest?ways().reach(hero.f,hero.x,hero.z)||hero:hero,p=ways().path(from,{f,x,z});if(!p||f!==from.f&&!p.arrived)return false;
