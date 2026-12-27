@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 27/12/2026 · Tổ Ấm: ngoại cảnh vũ trụ, cực quang quanh năm (PR 000)
+## 27/12/2026 · Tổ Ấm: ngoại cảnh vũ trụ, cực quang quanh năm (PR 117)
 
 - Ban đêm: cực quang nhiều lớp cả bốn mùa, mỗi mùa một bộ màu, ánh màu hắt nhẹ lên mái và cỏ. Dưới đảo có ngân hà xoay chậm. 12 cung hoàng đạo quanh trời lần lượt sáng lên. Tinh vân và dải ngân hà vẽ lại, nhiều sao hơn.
 - Ban ngày: trời chuyển từ tím hồng, xanh ngọc tới lam, có dải lụa ánh sáng, mây ánh ngũ sắc, quầng cầu vồng quanh mặt trời, sao lấp lánh và xoáy mây ngọc dưới đảo. Hoàng hôn có bảng màu riêng.
