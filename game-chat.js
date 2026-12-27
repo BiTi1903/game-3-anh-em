@@ -1,10 +1,10 @@
-import {chatFeed,fitChat} from './chat-panel.js?v=b4621a977968';
-import {openStickers,stickerButton,messageLine} from './stickers.js?v=b4621a977968';
-import {chatText,EMOTES,reactions} from './chat.js?v=b4621a977968';
+import {chatFeed,fitChat} from './chat-panel.js?v=c3b8408937a4';
+import {openStickers,stickerButton,messageLine} from './stickers.js?v=c3b8408937a4';
+import {chatText,EMOTES,reactions} from './chat.js?v=c3b8408937a4';
 export {EMOTES,reactions};
 export const phrases={
  farm:['Ghé vườn nhé!','Vườn đẹp quá!','Tưới giúp mình'],
- pets:['Ghé đảo nhé!','Xem pet mới!','Đi thám hiểm thôi'],
+ pets:['Ghé đảo nhé!','Xem Pet mới!','Đi thám hiểm thôi'],
  reef:['Ngắm cá nào!','Đến giờ ăn!','Cá đẹp quá!'],
  nest:['Ghé nhà mình nhé!','Nhà đẹp quá!','Đang trang trí nè'],
  tableGames:['Đến lượt bạn!','Hay quá!','Ván nữa nhé?'],
@@ -121,7 +121,7 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
  const inLine=()=>panel.classList.contains('line');
  let clock;
  function turn(){
-  const text=[...document.querySelectorAll(turnLine[game]||'.gcNone')].find(el=>el.offsetWidth)?.innerText.replace(/\s+/g,' ').trim().replace(/^(.*\S)\s+(\S*\ds)$/,'$2 · $1')||'',el=$('.gcTurn');
+  const text=[...document.querySelectorAll(turnLine[game]||'.gcNone')].find(el=>el.offsetWidth)?.innerText.replace(/\s+/g,' ').trim().replace(/^(.*\S)\s+(\d+ giây)$/,'$2 · $1')||'',el=$('.gcTurn');
   if(el.textContent!==text)el.textContent=text;
   el.hidden=!text
  }

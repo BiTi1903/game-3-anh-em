@@ -1,15 +1,15 @@
-import {present} from './frame-meter.js?v=b4621a977968';
-import {derive} from './numbers.js?v=b4621a977968';
-import {arena,arenaNames,gunStats,unit,shotY,coverHeight} from './arena-config.js?v=b4621a977968';
+import {present} from './frame-meter.js?v=c3b8408937a4';
+import {derive} from './numbers.js?v=c3b8408937a4';
+import {arena,arenaNames,gunStats,unit,shotY,coverHeight} from './arena-config.js?v=c3b8408937a4';
 export {arenaNames,gunStats};
-import {restoreRoster} from './room-sync.js?v=b4621a977968';
-import {frameBudget} from './frame-budget.js?v=b4621a977968';
-import {highRefreshCap} from './render.js?v=b4621a977968';
-import {createArcade} from './arcade.js?v=b4621a977968';
-export {preparePixel} from './arcade.js?v=b4621a977968';
-import {nightScore} from './score.js?v=b4621a977968';
-import {colors,defaults as names} from './art.js?v=b4621a977968';
-import {decimal} from './format.js?v=b4621a977968';
+import {restoreRoster} from './room-sync.js?v=c3b8408937a4';
+import {frameBudget} from './frame-budget.js?v=c3b8408937a4';
+import {highRefreshCap} from './render.js?v=c3b8408937a4';
+import {createArcade} from './arcade.js?v=c3b8408937a4';
+export {preparePixel} from './arcade.js?v=c3b8408937a4';
+import {nightScore} from './score.js?v=c3b8408937a4';
+import {colors,defaults as names} from './art.js?v=c3b8408937a4';
+import {decimal} from './format.js?v=c3b8408937a4';
 const palettes={
  0:['#f1d59d','#65ceef','#ff9862'],3:['#ffd3dc','#e681ad','#9a85d9'],
  4:['#ceeffb','#6e9bf9','#8de4e2'],6:['#6073a9','#6ebce3','#bd84f4']
@@ -230,7 +230,7 @@ function step(dt){
  game.time-=dt;
  if(opts.owner&&game.p.length>1){
   for(const p of game.p)if(p!==local&&!p.bot&&!opts.getPlayers().some(q=>p.id===q.id)){
-   p.bot=true;p.name=names[p.hero]+' BOT';
+   p.bot=true;p.name='Máy '+names[p.hero];
   }
  }
  if(game.time>arena.seconds)return;
@@ -455,7 +455,7 @@ export function stopGame(){beat?.stop();beat=null;clearInterval(timer);cancelAni
 export function pauseGame(value){paused=value;if(value)beat?.hush();prev=performance.now();resetInput()}
 export function startGame(config){
  stopGame();boostId=0;opts=config;if(opts.audio)beat=nightScore(opts.audio,true);const list=[...config.members];
- if(list.length===1)for(let i=1;i<4;i++){const h=(list[0].hero+i)%4;list.push({id:i,bot:true,name:names[h]+' BOT',hero:h,look:[],gun:[0,0,0]})}
+ if(list.length===1)for(let i=1;i<4;i++){const h=(list[0].hero+i)%4;list.push({id:i,bot:true,name:'Máy '+names[h],hero:h,look:[],gun:[0,0,0]})}
  blocks=maps[config.arena];
  corners=blocks.flatMap(([l,t,w,h])=>[{x:l-34,y:t-34},{x:l+w+34,y:t-34},{x:l-34,y:t+h+34},{x:l+w+34,y:t+h+34}]);
  game={p:list.map(createPlayer),time:arena.seconds+3,b:[],bursts:[],med:[{x:287,y:345,cd:0},{x:1033,y:415,cd:0}]};

@@ -1,20 +1,20 @@
-import {turnMs} from './turn-clock.js?v=b4621a977968';
-import {tableExp} from './experience.js?v=b4621a977968';
-import {portrait3d} from './doll.js?v=b4621a977968';
-import {roomHeaders,offline} from './profile.js?v=b4621a977968';
-import {side,winningLine} from './caro.js?v=b4621a977968';
-import {mazeLevels} from './arena-config.js?v=b4621a977968';
-import {aquarium} from './aquarium.js?v=b4621a977968';
-import {petLevel} from './farm.js?v=b4621a977968';
-import {places} from './places.js?v=b4621a977968';
-import {money,decimal} from './format.js?v=b4621a977968';
-import {kickButton,sure} from './kick.js?v=b4621a977968';
-import {wayOut} from './art.js?v=b4621a977968';
-const title={pool:'Bida',caro:'Cờ caro',maze:'Đua mê cung',arena:'Đấu súng Pixel',bloom:'Bom Hoa',color:'Tìm màu',mazeSolo:'Mê cung (Ải)',guard:'Vườn Hộ Vệ',all:'Tổng PvP',...places};
+import {turnMs} from './turn-clock.js?v=c3b8408937a4';
+import {tableExp} from './experience.js?v=c3b8408937a4';
+import {portrait3d} from './doll.js?v=c3b8408937a4';
+import {roomHeaders,offline} from './profile.js?v=c3b8408937a4';
+import {side,winningLine} from './caro.js?v=c3b8408937a4';
+import {mazeLevels} from './arena-config.js?v=c3b8408937a4';
+import {aquarium} from './aquarium.js?v=c3b8408937a4';
+import {petLevel} from './farm.js?v=c3b8408937a4';
+import {places} from './places.js?v=c3b8408937a4';
+import {money,seconds} from './format.js?v=c3b8408937a4';
+import {kickButton,sure} from './kick.js?v=c3b8408937a4';
+import {wayOut} from './art.js?v=c3b8408937a4';
+const title={pool:'Bida',caro:'Cờ caro',maze:'Đua mê cung',arena:'Đấu súng Pixel',bloom:'Bom Hoa',color:'Tìm màu',mazeSolo:'Mê cung một mình',guard:'Vườn Hộ Vệ',all:'Tổng PvP',...places};
 // The ranking window has two boards. Each keeps its own row of tabs.
 const gameTabs=['all','pool','caro','bloom','arena','maze','color','mazeSolo','guard'],islandTabs=['farm','pets','fish'];
 // Solo games rank by stages cleared, then by time.
-const stageUnit={color:'ải',mazeSolo:'ải',guard:'đợt'};
+const stageUnit={color:'màn',mazeSolo:'màn',guard:'đợt'};
 const islandBoards={
  farm:{value:r=>money(r.score)+' điểm',stats:r=>money(r.extra)+' đơn',note:'Xếp theo điểm vườn. Bằng nhau xét số đơn đã giao.'},
  pets:{value:r=>r.score+' Pet',stats:r=>'Tổng cấp '+r.extra,note:'Xếp theo số Pet đã có. Bằng nhau xét tổng cấp Pet.'},
@@ -22,7 +22,7 @@ const islandBoards={
 };
 const $=s=>document.querySelector(s);
 const button=(k,t,cl='light',v='')=>'<button class="'+cl+'" data-pvp="'+k+'" data-val="'+v+'">'+t+'</button>';
-const fmtSec=s=>{const n=Math.max(0,Number(s)||0);if(!n)return '--';if(n>=60){const m=Math.floor(n/60),r=decimal(n-m*60).padStart(4,'0');return m+'p '+r+'s'}return decimal(n)+'s'};
+const fmtSec=s=>s>0?seconds(+s):'--';
 export async function request(data){
  const r=await fetch('https://chibi-blast-dao-may.lebaothien19032003.workers.dev/api/duel',{credentials:'omit',referrerPolicy:'no-referrer',method:'POST',headers:{...roomHeaders('duel'),'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(10000)});
  const ans=await r.json();
@@ -39,7 +39,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
    ['Tự do','Chặn 2 đầu'].map((label,i)=>'<button data-pvp="rule" data-val="'+i+'" aria-pressed="'+(!!i===blockBoth)+'">'+label+'</button>').join('')+
    '</div><small id="caroHelp">'+ruleText()+'</small>'+
   (offline?'':button('find','Tìm đối thủ','yellow')+button('create','Tạo phòng riêng')+'<div><input id="duelPin" placeholder="Mã phòng" aria-label="Mã phòng" maxlength="6" autocapitalize="characters" value="'+esc(code)+'">'+button('join','Vào','blue')+'</div>')+
-  button('local','Hai người cùng máy')+'</div>','duels')
+  button('local','Hai người một máy')+'</div>','duels')
  }
  function ruleText(){
   return blockBoth?'5+ quân thẳng hàng, không bị chặn cả hai đầu.':'5+ quân thẳng hàng là thắng.'
@@ -64,7 +64,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
   return score?[{rank:1,name:user.name||'Bạn',score,extra,me:true}]:[]
  }
  const scopeBar=island=>'<div class="rankScope" role="group" aria-label="Loại bảng xếp hạng">'+
-  [['BXH Game',offline?'caro':'all',!island],['BXH Đảo','farm',island]].map(([t,k,on])=>
+  [['Xếp hạng trò',offline?'caro':'all',!island],['Xếp hạng đảo','farm',island]].map(([t,k,on])=>
    '<button data-pvp="rank" data-val="'+k+'" aria-pressed="'+on+'">'+t+'</button>').join('')+(offline?'':'<button data-act="fame" aria-pressed="false">Danh Vọng</button>')+'</div>';
  // The board on screen stays until the next one has arrived, so a tap on a
  // filter changes the rows and nothing else. A board seen before shows at once.
@@ -90,7 +90,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
   const unit=stageUnit[kind],stageMode=!!unit;
   if(offline&&board){
    const row=selfIslandRow(kind)[0];
-   panel('Xếp hạng · Cùng máy',scopeBar(true)+'<div class="rankTabs">'+islandTabs.map(k=>button('rank',title[k],k===kind?'blue':'light',k)).join('')+
+   panel('Xếp hạng trên máy này',scopeBar(true)+'<div class="rankTabs">'+islandTabs.map(k=>button('rank',title[k],k===kind?'blue':'light',k)).join('')+
     '</div><section id="rankRows">'+(row?'<div class="myRow"><b>1</b><span>'+esc(row.name)+'</span><small>'+board.stats(row)+'</small><strong>'+board.value(row)+'</strong></div>':'Chưa có tiến độ trên đảo này.')+'</section><small>'+board.note+'</small>','ranks');return
   }
   if(offline){
@@ -98,7 +98,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
    const tabs=['caro','color','mazeSolo','guard'].map(k=>button('rank',title[k],k===tab?'blue':'light',k)).join('');
    if(tab==='caro'){
     const [x,o,d]=user.localStats||[0,0,0];
-    panel('Xếp hạng · Cùng máy',scopeBar(false)+'<div class="rankTabs">'+tabs+'</div><div class="duelMenu"><div class="localScore"><b>Cờ caro</b><span>1P &nbsp; '+(3*x+d)+' đ</span><span>2P &nbsp; '+(3*o+d)+' đ</span></div><small>Thắng +3 &nbsp; · &nbsp; Hòa +1 &nbsp; · &nbsp; Thua +0</small></div>','ranks');return
+    panel('Xếp hạng trên máy này',scopeBar(false)+'<div class="rankTabs">'+tabs+'</div><div class="duelMenu"><div class="localScore"><b>Cờ caro</b><span>Quân X · '+(3*x+d)+' điểm</span><span>Quân O · '+(3*o+d)+' điểm</span></div><small>Thắng +3 &nbsp; · &nbsp; Hòa +1 &nbsp; · &nbsp; Thua +0</small></div>','ranks');return
    }
    const rows=selfStageRow(tab);
    panel('Xếp hạng · '+title[tab],scopeBar(false)+'<div class="rankTabs">'+tabs+'</div><section id="rankRows">'+(rows.map(r=>'<div class="myRow"><b>'+r.rank+'</b><span>'+esc(r.name)+'</span><small>⏱ '+fmtSec(r.time)+'</small><strong>'+r.stages+' '+unit+'</strong></div>').join('')||'Chưa có kỷ lục.')+'</section><small>Xếp theo số '+unit+' cao nhất · Bằng '+unit+' tính thời gian nhanh hơn</small>','ranks');return
@@ -108,7 +108,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
   rankPage(kind,tabs,board,note);
   const el=$('#rankRows'),summary=$('#rankSelf'),more=$('#rankMore');
   const stats=r=>board?board.stats(r):stageMode?fmtSec(r.time):r.wins+'/'+r.games+' thắng';
-  const value=r=>board?board.value(r):stageMode?r.stages+' '+unit:r.pts+' đ';
+  const value=r=>board?board.value(r):stageMode?r.stages+' '+unit:r.pts+' điểm';
   let offset=0;
   function show(res){
    if(!offset)el.replaceChildren();
@@ -169,7 +169,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
   clearTimeout(countdown);
   if(!round?.start||round.winner!==null)return;
   const remaining=round.until-Date.now()-shift;
-  const time=stage.querySelector('time'),label=Math.max(0,Math.ceil(remaining/1000))+'s';
+  const time=stage.querySelector('time'),label=Math.max(0,Math.ceil(remaining/1000))+' giây';
   if(time.textContent!==label)time.textContent=label;
   if(remaining>0)countdown=setTimeout(clock,remaining%1000+15);
   else if(round.local){
@@ -217,8 +217,8 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
    (s.local?'':'<canvas class="duelAvatar" data-seat="'+i+'" aria-hidden="true" width="144" height="144"></canvas>')+
    '<b>'+(i?'○':'✕')+'</b><span>'+esc(q.name)+'</span><small>'+
    (s.ready[i]&&!s.start?'✓':!s.local&&i===s.me?'Bạn':'')+'</small></div>'
-  ).join('')+'<strong aria-live="polite">'+status(s)+' <time></time></strong>'+(playing&&(s.local||s.turn===s.me)?'<small id="caroHint" aria-live="polite">Chạm để chọn ô · Chạm lại để đánh</small>':'')+action(s)+
-   (!s.local&&!s.me&&s.players[1]&&!playing&&!s.left?kickButton('data-pvp="kick"',esc(s.players[1].name)):''));
+  ).join('')+'<strong aria-live="polite">'+status(s)+' <time></time></strong>'+'<div class="duelFoot">'+(playing&&(s.local||s.turn===s.me)?'<small id="caroHint" aria-live="polite">Chạm để chọn ô · Chạm lại để đánh</small>':'')+action(s)+
+   (!s.local&&!s.me&&s.players[1]&&!playing&&!s.left?kickButton('data-pvp="kick"',esc(s.players[1].name)):'')+'</div>');
   if(!s.local)showPlayers(s.players);
   board.classList.toggle('turn',!!playing&&(s.local||s.turn===s.me));
   s.board.forEach((v,i)=>{

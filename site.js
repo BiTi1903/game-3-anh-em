@@ -1,7 +1,7 @@
 // Public, plain-text configuration only. Offline profiles retain bundled defaults.
-import {applyNumbers} from './numbers.js?v=b4621a977968';
-import {applyLook,recallLook} from './look.js?v=b4621a977968';
-import {noticeMark} from './account-settings.js?v=b4621a977968';
+import {applyNumbers} from './numbers.js?v=c3b8408937a4';
+import {applyLook,recallLook} from './look.js?v=c3b8408937a4';
+import {noticeMark} from './account-settings.js?v=c3b8408937a4';
 export const site={registration:true,theme:'auto',colors:{id:'galaxy'},text:{},labels:{},closed:[],prices:{},numbers:{},topup:false};
 let online=false,revision=0,loading;
 if(globalThis.document)recallLook();
@@ -64,8 +64,8 @@ export function showNotice(user,save){
  if(!message)return;
  if(user.noticeSeen===noticeMark(message))return;
  const dialog=document.createElement('dialog');
- dialog.className='recovery';
- dialog.innerHTML='<form method="dialog"><h2>Thông báo</h2><p></p><button class="yellow">Đã hiểu</button></form>';
+ dialog.className='recovery gameWindow';
+ dialog.innerHTML='<form method="dialog"><div class="modal-head"><h2>Thông báo</h2></div><div class="body cardForm"><p></p><button class="yellow">Đã hiểu</button></div></form>';
  dialog.querySelector('p').textContent=message;dialog.querySelector('p').style.overflowWrap='anywhere';
  dialog.onclose=()=>{dialog.remove();user.noticeSeen=noticeMark(message);save()};
  document.body.append(dialog);dialog.showModal()

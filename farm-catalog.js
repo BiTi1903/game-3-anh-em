@@ -1,4 +1,4 @@
-import {derive,numbers,table} from './numbers.js?v=b4621a977968';
+import {derive,numbers,table} from './numbers.js?v=c3b8408937a4';
 
 // Never reorder crops, recipes or species. Saved plots and jobs use their indices.
 // Name, growing seconds, growth points for a pet, garden points needed, then the
@@ -32,7 +32,7 @@ export const terraces=[
  ['Đồng Cỏ','Hái cây để mở tầng tiếp theo.'],
  ['Đồi Hoa Đào','Cây chín nhanh hơn 20%.'],
  ['Rừng Lá Thu','Thêm 1 phần ăn cho mỗi 30 phút cây lớn.'],
- ['Suối Băng','Cây được pet tưới cho thêm 1 sao khi hái.'],
+ ['Suối Băng','Cây được Pet tưới cho thêm 1 sao khi hái.'],
  ['Vườn Trăng','Hái được hai nông sản nếu kho còn chỗ.']
 ];
 

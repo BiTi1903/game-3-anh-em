@@ -20,10 +20,13 @@ const palace=`<circle cx="30" cy="27" r="24" fill="none" stroke="#ffe4a2" stroke
  <path fill="#b190d4" d="M14 66V49h7V34h18v15h7v17z"/>
  ${[0,1,2].map(j=>'<g transform="translate(30 '+(19+15*j)+')"><path fill="#f3bd69" d="M-'+(11+7*j)+' 0Q-6 -2 0 -15Q6 -2 '+(11+7*j)+' 0z"/><path stroke="#fff2bc" stroke-width="3" d="M0 4v6"/></g>').join('')}
  <circle cx="30" cy="4" r="3" fill="#fffadc"/>`;
-const places=[mill,canopy(false),canopy(true),glacier,palace];
+const peak=`<path fill="#6f86c0" d="M1 67L25 14l11 24 9-14 20 43z"/><path fill="#93abdf" d="M1 67L25 14l5 53z"/><path fill="#5a70a8" d="M45 24l-9 14 4 29h25z" opacity=".55"/>
+ <path fill="#fff" d="M25 14l11 24-5 5-5-6-4 7-4-6-5 4zM45 24l9 19-5 4-4-5-5 4-1-10z"/>
+ ${[[9,67,15],[53,67,17],[42,68,11]].map(([x,y,h])=>'<g transform="translate('+x+' '+y+')"><path fill="#2f7a68" d="M0-'+h+'l'+h*.42+' '+h*.62+'H'+-h*.42+'zM0-'+h*.66+'l'+h*.52+' '+h*.66+'H'+-h*.52+'z"/><path fill="#fff" d="M0-'+h+'l'+h*.2+' '+h*.3+'H'+-h*.2+'z"/></g>').join('')}`;
+const places=[mill,canopy(false),canopy(true),glacier,palace,peak];
 export function landmark(n){
  return '<svg class="orchardArt" viewBox="0 0 66 78" aria-hidden="true">'+
   '<ellipse cx="30" cy="66" rx="28" ry="6" fill="#32544f" opacity=".24"/>'+places[n]+
-  '<path fill="'+['#719a50','#a95a81','#ca5e31','#aee1f5','#7769ba'][n]+'" d="M4 68Q8 52 18 63Q23 52 30 64Q40 55 43 63Q52 55 59 68Z"/>'+
+  '<path fill="'+['#719a50','#a95a81','#ca5e31','#aee1f5','#7769ba','#e6f3fd'][n]+'" d="M4 68Q8 52 18 63Q23 52 30 64Q40 55 43 63Q52 55 59 68Z"/>'+
   '<circle cx="17" cy="63" r="2" fill="#fff3b7"/><circle cx="44" cy="64" r="2" fill="#fff2cb"/></svg>'
 }

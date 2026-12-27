@@ -1,13 +1,13 @@
-import {photoURL,releasePhoto} from './photo-export.js?v=b4621a977968';
-import {present} from './frame-meter.js?v=b4621a977968';
-import {frameBudget} from './frame-budget.js?v=b4621a977968';
-import {highRefreshCap} from './render.js?v=b4621a977968';
-import {photoBook,packProp,dishName} from './dish-reward.js?v=b4621a977968';
-import {cleanLook} from './closet.js?v=b4621a977968';
-import {offer,options} from './closet.js?v=b4621a977968';
-import {animals,firstAnimal,stickerProgress} from './sticker-book.js?v=b4621a977968';
-import {sticker} from './stickers.js?v=b4621a977968';
-import {boothArt,freshStyle,stamp,themes,filters,stickerNames} from './booth-art.js?v=b4621a977968';
+import {photoURL,releasePhoto} from './photo-export.js?v=c3b8408937a4';
+import {present} from './frame-meter.js?v=c3b8408937a4';
+import {frameBudget} from './frame-budget.js?v=c3b8408937a4';
+import {highRefreshCap} from './render.js?v=c3b8408937a4';
+import {photoBook,packProp,dishName} from './dish-reward.js?v=c3b8408937a4';
+import {cleanLook} from './closet.js?v=c3b8408937a4';
+import {offer,options} from './closet.js?v=c3b8408937a4';
+import {animals,firstAnimal,stickerProgress} from './sticker-book.js?v=c3b8408937a4';
+import {sticker} from './stickers.js?v=c3b8408937a4';
+import {boothArt,freshStyle,stamp,themes,filters,stickerNames} from './booth-art.js?v=c3b8408937a4';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const nonce=()=>crypto.randomUUID().replaceAll('-','').slice(0,16);
 const icons={
@@ -32,7 +32,7 @@ export function enterBooth({user,dish,room,info,people,me,panel,inviteOnline,toa
  '<section class="boothEdit"><div id="bpTabs">'+tabs.map((s,i)=>'<button data-tab="'+i+'">'+s+'</button>').join('')+'</div>'+
  '<div id="bpPanels"><div class="bpPanel" data-page="0"><div class="bpFields">'+select('face','Biểu cảm')+select('pose','Tư thế')+select('dish','Cầm món của mình')+'</div><small id="bpNote"></small></div>'+
  '<div class="bpPanel" data-page="1" hidden>'+slider('yaw','Xoay ngang',-30,30)+slider('pitch','Góc cao',-10,28)+slider('zoom','Thu phóng',75,145)+'<div class="bpLine"><label><input type="checkbox" id="bpNames" checked> Hiện tên</label>'+button('reset','Góc mặc định')+'</div></div>'+
- '<div class="bpPanel" data-page="2" hidden><b>Phông nền</b><div class="bpSwatches">'+buttons('bg',themes)+'</div><b>Filter</b><div class="bpSwatches">'+buttons('filter',filters)+'</div></div>'+
+ '<div class="bpPanel" data-page="2" hidden><b>Phông nền</b><div class="bpSwatches">'+buttons('bg',themes)+'</div><b>Bộ lọc màu</b><div class="bpSwatches">'+buttons('filter',filters)+'</div></div>'+
  '<div class="bpPanel" data-page="3" hidden><div id="stamps"></div><div id="bpAdjust" hidden>'+slider('size','Kích cỡ',.065,.36,.005)+slider('angle','Xoay hình',-180,180,5)+button('remove','Xóa sticker')+'</div><small id="bpStickerTip">Chạm để thêm. Kéo sticker trên ảnh để đặt lại.</small></div></div>'+
  '<div class="bpBottom"><span id="bpStatus" aria-live="polite"></span><div class="bpLine">'+button('ready','Sẵn sàng',icon('ready')+' Sẵn sàng')+button('snap','Chụp chung',icon('camera')+' Chụp chung')+'</div></div></section></div>','booth',true);
  modal.classList.add('groupDialog');modal.scrollTop=0;
@@ -117,7 +117,7 @@ export function enterBooth({user,dish,room,info,people,me,panel,inviteOnline,toa
   by('ready').classList.toggle('green',my.ready);
   const txt=my.ready?'Đổi dáng':'Sẵn sàng';by('ready').setAttribute('aria-label',txt);
   if(by('ready').textContent.trim()!==txt)by('ready').innerHTML=icon('ready')+' '+txt;
-  const state=requesting?'Đang đồng bộ ảnh…':posing.length<2?'Mời bạn vào Ảnh nhóm bằng mã '+room+'.':!ack?'Đang đồng bộ…':allSet?'Dùng góc máy và sticker của người bấm chụp.':done+'/'+posing.length+' sẵn sàng · Cả nhóm sẽ nhận cùng một ảnh.';
+  const state=requesting?'Đang đồng bộ ảnh…':posing.length<2?'Mời bạn vào Chụp nhóm bằng mã '+room+'.':!ack?'Đang đồng bộ…':allSet?'Dùng góc máy và sticker của người bấm chụp.':done+'/'+posing.length+' sẵn sàng · Cả nhóm sẽ nhận cùng một ảnh.';
   if($('#bpStatus').textContent!==state)$('#bpStatus').textContent=state
  }
  function change(){

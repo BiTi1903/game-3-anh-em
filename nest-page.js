@@ -1,12 +1,12 @@
 // The page over the home: its frame, the bar, the buttons for the view, the dock and the hint line.
-import {items,levels} from './nest-data.js?v=b4621a977968';
-import {judge,newJobs} from './nest-orders.js?v=b4621a977968';
-import * as view from './nest-view.js?v=b4621a977968';
-import {icon,money} from './nest-view.js?v=b4621a977968';
-import {nestScene} from './nest-scene.js?v=b4621a977968';
-import {outingHTML,outings} from './nest-outing.js?v=b4621a977968';
-import {lightsOf} from './nest-use.js?v=b4621a977968';
-import {guide as guideOf,guideHTML} from './nest-guide.js?v=b4621a977968';
+import {items,levels} from './nest-data.js?v=c3b8408937a4';
+import {judge,newJobs} from './nest-orders.js?v=c3b8408937a4';
+import * as view from './nest-view.js?v=c3b8408937a4';
+import {icon,money} from './nest-view.js?v=c3b8408937a4';
+import {nestScene} from './nest-scene.js?v=c3b8408937a4';
+import {outingHTML,outings} from './nest-outing.js?v=c3b8408937a4';
+import {lightsOf} from './nest-use.js?v=c3b8408937a4';
+import {guide as guideOf,guideHTML} from './nest-guide.js?v=c3b8408937a4';
 
 export const modes=[['walk','walk','Dạo chơi'],['deco','sofa','Trang trí'],['build','hammer','Xây nhà'],['paint','brush','Sơn sửa'],['jobs','mail','Đơn khách']];
 export const views={
@@ -85,7 +85,7 @@ export function nestPage(app){
   const cam=app.camera(),current=views[cam];
   const turns=edit?b('swing','Xoay góc nhìn',icon('swing'))+b('top','Nhìn từ trên xuống',icon('top'),' aria-pressed="'+(ui.scene.goal.pitch>1.4)+'"'):'',
    floor=(app.floorsOf()>1?b('floor','Đang ở tầng '+(v.f+1)+'. Đổi tầng','<b>T'+(v.f+1)+'</b>'):''),viewsMenu=b('walls',names[v.walls][1]+'. Đổi cách xem tường',icon(names[v.walls][0]))+(free()&&!vip()?'':b('out','Xem mái nhà',icon('roof'),' aria-pressed="'+v.out+'"'))+
-    (edit?'':b('cam',current.name+'. Chuyển sang '+views[current.next].name,icon(current.icon),' data-view="'+cam+'" aria-pressed="'+(cam!=='free')+'"')+(app.equipped()?b('pets',ui.state.look.pets?'Pet đang đi theo. Cho pet nghỉ':'Pet đang nghỉ. Gọi pet đi theo',icon('paw'),' aria-pressed="'+ui.state.look.pets+'"'):''));
+    (edit?'':b('cam',current.name+'. Chuyển sang '+views[current.next].name,icon(current.icon),' data-view="'+cam+'" aria-pressed="'+(cam!=='free')+'"')+(app.equipped()?b('pets',ui.state.look.pets?'Pet đang đi theo. Cho Pet nghỉ':'Pet đang nghỉ. Gọi Pet đi theo',icon('paw'),' aria-pressed="'+ui.state.look.pets+'"'):''));
   const toggle=b('views',ui.open?'Thu gọn góc nhìn':'Thêm góc nhìn',icon('eye'),' aria-expanded="'+ui.open+'"');
   const buttons=ui.mode==='build'?floor+toggle+(ui.open?viewsMenu+turns:''):
    ui.held?turns+toggle+(ui.open?floor+viewsMenu:''):(ui.mode==='walk'&&cam==='free'?b('locate','Về vị trí của mình',icon('locate')):'')+floor+viewsMenu+turns;

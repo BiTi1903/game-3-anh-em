@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=b4621a977968';
-import {picture} from './picture.js?v=b4621a977968';
+import * as T from './three.module.min.js?v=c3b8408937a4';
+import {picture} from './picture.js?v=c3b8408937a4';
 
 // Fixed KTX 1.1 subset written by scripts/pack-fabrics.py. No transcode,
 // WASM download or uncompressed bitmap on the compressed path.
@@ -24,7 +24,8 @@ export function fabricTexture(buffer){
 async function packed(pattern,tile){
  const suffix=tile===null?'':'-'+tile;
  try{
-  const response=await fetch('art/fabric/'+pattern+suffix+'.bin');
+  // The weave comes after the screen it is seen on.
+  const response=await fetch('art/fabric/'+pattern+suffix+'.bin',{priority:'low'});
   return response.ok?fabricTexture(await response.arrayBuffer()):null
  }catch{return null}
 }

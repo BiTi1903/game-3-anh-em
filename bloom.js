@@ -1,15 +1,15 @@
-import {present} from './frame-meter.js?v=b4621a977968';
-import {pickups,effects} from './bloom-items.js?v=b4621a977968';
-export {guide} from './bloom-items.js?v=b4621a977968';
-export {newSeed} from './bloom-rules.js?v=b4621a977968';
-import {bloom,blast,bloomWorld,bloomTick,bloomMaps,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=b4621a977968';
-import {portrait3d} from './doll.js?v=b4621a977968';
-import {offscreen} from './preview-queue.js?v=b4621a977968';
-import {frameBudget} from './frame-budget.js?v=b4621a977968';
-import {highRefreshCap} from './render.js?v=b4621a977968';
-import {paintLand,boardEdge,tone} from './bloom-scenery.js?v=b4621a977968';
-import {decimal} from './format.js?v=b4621a977968';
-import {symbol} from './symbols.js?v=b4621a977968';
+import {present} from './frame-meter.js?v=c3b8408937a4';
+import {pickups,effects} from './bloom-items.js?v=c3b8408937a4';
+export {guide} from './bloom-items.js?v=c3b8408937a4';
+export {newSeed} from './bloom-rules.js?v=c3b8408937a4';
+import {bloom,blast,bloomWorld,bloomTick,bloomMaps,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=c3b8408937a4';
+import {portrait3d} from './doll.js?v=c3b8408937a4';
+import {offscreen} from './preview-queue.js?v=c3b8408937a4';
+import {frameBudget} from './frame-budget.js?v=c3b8408937a4';
+import {highRefreshCap} from './render.js?v=c3b8408937a4';
+import {paintLand,boardEdge,tone} from './bloom-scenery.js?v=c3b8408937a4';
+import {decimal} from './format.js?v=c3b8408937a4';
+import {symbol} from './symbols.js?v=c3b8408937a4';
 
 const colors=['#21f6b8','#ff7581','#ffc545','#9daaff'];
 const names=['Mơ','Thỏ','Mít','Đậu'];
@@ -358,7 +358,7 @@ export function bloomGame(){
      const left=portrait?W*.5+(i%cols-count*.5)*46:10;
      const top=portrait?H-87+row*26:61+row*23;
      tile(ctx,left,top,44,21,7,bg);ctx.fillStyle='#fff';ctx.font='bold 13px Nunito';ctx.textAlign='center';
-     ctx.fillText(glyph+(self[key]>1?' '+Math.ceil(self[key]/1000)+'s':''),left+22,top+15,40)
+     ctx.fillText(glyph+(self[key]>1?' '+Math.ceil(self[key]/1000):''),left+22,top+15,40)
     })
    }
    const txt=self?.hp?'♥ '+self.hp+'  ✦ '+self.range+'  '+self.cap:'Xem trận';

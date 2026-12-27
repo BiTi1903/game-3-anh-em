@@ -1,28 +1,28 @@
 // The page of one pet: feeding, play, skills and looks.
-import {money} from './format.js?v=b4621a977968';
-import {button,span,timer} from './farm-controls.js?v=b4621a977968';
-import {bondGoal,careTab} from './pet-care.js?v=b4621a977968';
-import {amount as resource,withIcons} from './resources.js?v=b4621a977968';
-import {cropTag} from './legend.js?v=b4621a977968';
-import {versus} from './versus.js?v=b4621a977968';
-import {hatchEgg} from './hatch-egg.js?v=b4621a977968';
-import {eggName} from './discoveries.js?v=b4621a977968';
+import {money} from './format.js?v=c3b8408937a4';
+import {button,span,timer} from './farm-controls.js?v=c3b8408937a4';
+import {bondGoal,careTab} from './pet-care.js?v=c3b8408937a4';
+import {amount as resource,withIcons} from './resources.js?v=c3b8408937a4';
+import {cropTag} from './legend.js?v=c3b8408937a4';
+import {versus} from './versus.js?v=c3b8408937a4';
+import {hatchEgg} from './hatch-egg.js?v=c3b8408937a4';
+import {eggName} from './discoveries.js?v=c3b8408937a4';
 import {
  abilities,awakenCost,awakenCrops,away,bondStep,canGild,crops,eggs,enough,friendship,gilding,habitats,homeFor,levels,masteryNames,parentsNeeded,
  perkMinutes,perks,petUpgrade,points,specialtyBonus,tend,work
-} from './farm.js?v=b4621a977968';
-import {companionPath} from './companion.js?v=b4621a977968';
-import {species} from './aquarium.js?v=b4621a977968';
-import {trialProgress} from './pet-trials.js?v=b4621a977968';
-import {petName} from './garden-guide.js?v=b4621a977968';
-import {characters,outings,personality} from './island-games.js?v=b4621a977968';
-import {glyph} from './scene-ui.js?v=b4621a977968';
-import {aura,farmIcon} from './farm-art.js?v=b4621a977968';
-import {evolution} from './player.js?v=b4621a977968';
-import {accessories,bonds,inherited,petGrade,petSkill,skillRoles,traits} from './pet-traits.js?v=b4621a977968';
-import {petFrame,petLine} from './pets.js?v=b4621a977968';
-import {stage} from './doll.js?v=b4621a977968';
-import {gift,progress,specialty,speciesNames} from './farm-shared.js?v=b4621a977968';
+} from './farm.js?v=c3b8408937a4';
+import {companionPath} from './companion.js?v=c3b8408937a4';
+import {species} from './aquarium.js?v=c3b8408937a4';
+import {trialProgress} from './pet-trials.js?v=c3b8408937a4';
+import {petName} from './garden-guide.js?v=c3b8408937a4';
+import {characters,outings,personality} from './island-games.js?v=c3b8408937a4';
+import {glyph} from './scene-ui.js?v=c3b8408937a4';
+import {aura,farmIcon} from './farm-art.js?v=c3b8408937a4';
+import {evolution} from './player.js?v=c3b8408937a4';
+import {accessories,bonds,inherited,petGrade,petSkill,skillRoles,traits} from './pet-traits.js?v=c3b8408937a4';
+import {petFrame,petLine} from './pets.js?v=c3b8408937a4';
+import {stage} from './doll.js?v=c3b8408937a4';
+import {gift,progress,specialty,speciesNames} from './farm-shared.js?v=c3b8408937a4';
 
 export function farmPet(app){
  const {ui,user,$,page,popup,canvas,refresh,tone,names,idle,simple,owned,levelOf,byGrade,hasTrip,notice,dialog,needs,eggInfo,portrait,incubate,visibleSpecies}=app;
@@ -97,7 +97,7 @@ export function farmPet(app){
    level===10&&k===ui.id&&'<div class="replantRow"><div><b>Tự gieo lại</b><small>Trồng lại đúng giống sau khi hái</small></div>'+button('replant',ui.f.replant?'Đang bật':'Đang tắt',0,false,ui.f.replant?'on':'').replace('<button','<button aria-pressed="'+!!ui.f.replant+'"')+'</div>',
    '<p class="petRoleHint">'+roleNote+'</p><div class="farmTools petRole">'+roles+'</div>'+
    '<div class="farmTools">'+button('rename','Đổi tên',k)+button('charms','Phụ kiện',k)+button('replayPet','Tiến hóa',k)+'</div>']):
-   parts(['<h3>Điều kiện ấp</h3><p>'+eggInfo(e)+'</p>'+eggConds+(ui.f.nest?.index===k-1?button('hatch',timer(ui.f.nest.ready,'Đón pet'),0,false,'gold'):incubate(e,k-1))]);
+   parts(['<h3>Điều kiện ấp</h3><p>'+eggInfo(e)+'</p>'+eggConds+(ui.f.nest?.index===k-1?button('hatch',timer(ui.f.nest.ready,'Đón Pet'),0,false,'gold'):incubate(e,k-1))]);
   const nextMilestone=level<start?start:level<peak?peak:10;
   const childEgg=eggs.find(item=>!owned(item.pet)&&parentsNeeded(item).includes(k));
   const goalsCard=level?parts(['<h3>Mục tiêu của '+names[k]+'</h3><div class="condList">'+

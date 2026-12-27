@@ -1,7 +1,7 @@
 // Inviting, joining, moving to another room, the list of members and the group photo.
-import {sure} from './kick.js?v=b4621a977968';
-import {roomLink} from './room-invites.js?v=b4621a977968';
-import {ic} from './art.js?v=b4621a977968';
+import {sure} from './kick.js?v=c3b8408937a4';
+import {roomLink} from './room-invites.js?v=c3b8408937a4';
+import {ic} from './art.js?v=c3b8408937a4';
 
 export function lobbyInvites(app){
  const {
@@ -16,7 +16,7 @@ export function lobbyInvites(app){
   }
   const code=ui.connection.code;
   try{
-   const {enterBooth}=await import('./booth.js?v=b4621a977968');
+   const {enterBooth}=await import('./booth.js?v=c3b8408937a4');
    if(ui.connection?.code!==code||ui.running||inMaze())return;
    ui.booth?.dispose();
    ui.booth=enterBooth({user,room:code,info,people,me,panel,dish,previous,toast,chime:()=>tone('shutter'),tone,
@@ -30,10 +30,10 @@ export function lobbyInvites(app){
  const invitation=()=>roomLink(location.href,{code:ui.connection.code,kind:inMaze()?'maze':ui.booth?.active()?'photo':'arena',linkedKitchen:ui.kitchen?.active()});
  function invite(){
   if(!ui.connection){perform('create');return}
-  panel('Mời bạn chơi Đảo Bí Ẩn',(ui.connection.race?'<p>Phòng đua có '+ui.connection.race.seats+' chỗ. Mời đủ bạn rồi cùng bấm Sẵn sàng.</p>':'<p>Gửi mã hoặc liên kết đến tối đa 3 người bạn.</p>')+act('copycode',ui.connection.code+ic('copy'),'bigcode')+'<div data-invite-list></div><div id="inviteSlots"></div><input readonly aria-label="Liên kết mời" id="inviteURL" value="'+esc(invitation())+'">'+act('shareRoom',ic('users')+' Chia sẻ lời mời','blue primary')+act('copylink',ic('copy')+' Sao chép liên kết','light primary')+(!inMaze()&&!ui.running?act('groupPhoto','Chụp ảnh nhóm','yellow primary'):'')+act('close',ui.kitchen?.active()?'Về bếp':inMaze()?'Về mê cung':'Về sảnh','light primary'),'invite');updateInvite();app.plaza.showFriends();$('#inviteURL').onclick=e=>e.target.select()
+  panel('Mời bạn chơi Đảo Bí Ẩn',(ui.connection.race?'<p>Phòng đua có '+ui.connection.race.seats+' chỗ. Mời đủ bạn rồi cùng bấm Sẵn sàng.</p>':'<p>Gửi mã hoặc liên kết đến tối đa 3 người bạn.</p>')+act('copycode',ui.connection.code+ic('copy'),'bigcode')+'<div data-invite-list></div><div id="inviteSlots"></div><input readonly aria-label="Liên kết mời" id="inviteURL" value="'+esc(invitation())+'">'+act('shareRoom',ic('users')+' Chia sẻ lời mời','blue primary')+act('copylink',ic('copy')+' Sao chép liên kết','light primary')+(!inMaze()&&!ui.running?act('groupPhoto','Chụp nhóm','yellow primary'):'')+act('close',ui.kitchen?.active()?'Về bếp':inMaze()?'Về mê cung':'Về sảnh','light primary'),'invite');updateInvite();app.plaza.showFriends();$('#inviteURL').onclick=e=>e.target.select()
  }
  function showMembers(){
-  panel('Người trong phòng','<p>Người bị kick chỉ vào lại được khi bạn mời.</p><div id="inviteSlots"></div>'+act('close','Xong','blue primary'),'members');updateInvite()
+  panel('Người trong phòng','<p>Người được mời ra chỉ vào lại được khi bạn mời lại.</p><div id="inviteSlots"></div>'+act('close','Xong','yellow primary'),'members');updateInvite()
  }
  async function kick(id){
   const guest=people().find(p=>p.id===id),button=modal.querySelector('[data-act=kick][data-id="'+id+'"]');

@@ -1,12 +1,12 @@
 // The way to the islands and the tables that take over the screen, and the way back.
-import {warmWardrobe} from './wardrobe-thumbs.js?v=b4621a977968';
-import {lifeStatus} from './life-status.js?v=b4621a977968';
-import {drawIsles,islesPage} from './isles.js?v=b4621a977968';
-import {glyph} from './scene-ui.js?v=b4621a977968';
-import {updateMenu} from './site.js?v=b4621a977968';
-import {offline,profileKey,roomHeaders} from './profile.js?v=b4621a977968';
-import {serverNow} from './clock.js?v=b4621a977968';
-import {doorOf,featureOf} from './journey.js?v=b4621a977968';
+import {warmWardrobe} from './wardrobe-thumbs.js?v=c3b8408937a4';
+import {lifeStatus} from './life-status.js?v=c3b8408937a4';
+import {drawIsles,islesPage} from './isles.js?v=c3b8408937a4';
+import {glyph} from './scene-ui.js?v=c3b8408937a4';
+import {updateMenu} from './site.js?v=c3b8408937a4';
+import {offline,profileKey,roomHeaders} from './profile.js?v=c3b8408937a4';
+import {serverNow} from './clock.js?v=c3b8408937a4';
+import {doorOf,featureOf} from './journey.js?v=c3b8408937a4';
 
 export function lobbyIsles(app){
  const {ui,user,$,modal,closed,playerName,locked,save,esc,toast,tone,cloud,openMode,party,refresh,close,panel,quests,copy,modePicker}=app;
@@ -19,10 +19,10 @@ export function lobbyIsles(app){
  }
  function enterTable(kind,code){
   if(closed(kind==='pool'?'pool':'cards'))return;
-  return openSide(kind==='pool'?()=>import('./pool.js?v=b4621a977968'):()=>import('./card-table.js?v=b4621a977968'),code)
+  return openSide(kind==='pool'?()=>import('./pool.js?v=c3b8408937a4'):()=>import('./card-table.js?v=c3b8408937a4'),code)
  }
- const loadFarm=()=>import('./pet-farm.js?v=b4621a977968');
- const loadTank=()=>import('./fish.js?v=b4621a977968');
+ const loadFarm=()=>import('./pet-farm.js?v=c3b8408937a4');
+ const loadTank=()=>import('./fish.js?v=c3b8408937a4');
  // Preload code for previously visited areas only, never a renderer.
  const connectionInfo=navigator.connection;
  const warmTank=()=>loadTank().then(lib=>lib.warmSchool(user.aquarium?.fish,
@@ -33,13 +33,15 @@ export function lobbyIsles(app){
   const action=e.target.closest('[data-act]')?.dataset.act;
   if(action==='dress')warmWardrobe(user.hero,21)
  },{passive:true});
- if(window.requestIdleCallback&&allowPreload){
+ // Called once the lobby is on the screen: this code is only wanted for the next door.
+ function warmNext(){
+  if(!window.requestIdleCallback||!allowPreload)return;
   const visits=[user.farm?.harvests&&loadFarm,user.aquarium?.fish?.length&&warmTank].filter(Boolean);
   const warmArea=()=>{
    if(document.hidden||modal.open||ui.running||ui.busy||!visits.length)return;
    visits.shift()().catch(()=>{}).finally(()=>{if(visits.length)requestIdleCallback(warmArea)})
   };
-  if(visits.length)requestIdleCallback(warmArea)
+  if(visits.length)setTimeout(()=>requestIdleCallback(warmArea),5000)
  }
  // Start fetching on touch, but don't allocate a scene or change modes
  // until click confirms it wasn't a cancelled gesture.
@@ -78,5 +80,5 @@ export function lobbyIsles(app){
    catch(e){onBack();throw e}
   })
  }
- return {closeSideGame,enterTable,loadFarm,loadTank,isles,visitFarm,openSide};
+ return {closeSideGame,enterTable,loadFarm,loadTank,isles,visitFarm,openSide,warmNext};
 }

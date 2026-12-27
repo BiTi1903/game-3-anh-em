@@ -1,4 +1,4 @@
-import {packs} from './sound-list.js?v=b4621a977968';
+import {packs} from './sound-list.js?v=c3b8408937a4';
 // Every clip is a recording kept in a small pack. A pack is downloaded the first
 // time one of its clips is needed and sw.js then keeps it on the device. A clip
 // is decoded when it is first heard. scripts/sound/ builds the packs.
@@ -13,7 +13,8 @@ export const packOf=clip=>clip.includes('/')?clip.split('/')[0]:home.get(clip.re
 const entry=clip=>clip.includes('/')?clip.split('/')[1]:clip.replace('~','');
 
 async function download(pack){
- const response=await fetch('art/sound/'+pack+'.bin');
+ // Only the button sounds are wanted at once. The large packs let the game go first.
+ const response=await fetch('art/sound/'+pack+'.bin',{priority:pack==='ui'?'auto':'low'});
  if(!response.ok)throw Error('Chưa tải được âm thanh '+pack);
  return response.arrayBuffer()
 }

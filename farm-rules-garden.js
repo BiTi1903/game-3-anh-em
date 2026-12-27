@@ -1,13 +1,13 @@
 // Garden rules: what is open, rows and pots, growing time, seeds and the harvest that fits.
-import {gates,recipes,floors,gardenLevels,seeding,crops} from './farm-catalog.js?v=b4621a977968';
-import {companionPath} from './companion.js?v=b4621a977968';
-import {traits} from './pet-traits.js?v=b4621a977968';
-import {derive} from './numbers.js?v=b4621a977968';
-import {money} from './format.js?v=b4621a977968';
-import {land,perks,mastery,grow,research,perkMinutes} from './farm-numbers.js?v=b4621a977968';
-import {activePetSkill} from './farm-rules-pets.js?v=b4621a977968';
-import {capacity,stored} from './farm-rules-store.js?v=b4621a977968';
-import {farmDay} from './farm-rules-day.js?v=b4621a977968';
+import {gates,recipes,floors,gardenLevels,seeding,crops} from './farm-catalog.js?v=c3b8408937a4';
+import {companionPath} from './companion.js?v=c3b8408937a4';
+import {traits} from './pet-traits.js?v=c3b8408937a4';
+import {derive} from './numbers.js?v=c3b8408937a4';
+import {money} from './format.js?v=c3b8408937a4';
+import {land,perks,mastery,grow,research,perkMinutes} from './farm-numbers.js?v=c3b8408937a4';
+import {activePetSkill} from './farm-rules-pets.js?v=c3b8408937a4';
+import {capacity,stored} from './farm-rules-store.js?v=c3b8408937a4';
+import {farmDay} from './farm-rules-day.js?v=c3b8408937a4';
 
 // The gate behind each tab and each action. The points are in the catalog.
 const tabGates=[null,'mill','deliver',null,'cook'];
@@ -28,7 +28,7 @@ export const quickHarvestMin=6;
 // points from the catalog, and so does helping a friend.
 export const pointsLeft=(f,goal)=>Math.max(0,goal-f.harvests);
 export const points=money;
-export const pointsText=(f,goal)=>'Thêm '+points(pointsLeft(f,goal))+' điểm vườn';
+export const pointsText=(f,goal)=>'Còn thiếu '+points(pointsLeft(f,goal))+' điểm vườn';
 function harvestYield(farm,floor,p,id){
  const extra=id&&farm.mastery[id]===4&&p.crop===traits[id].crop&&companionPath(id,4).crop==='stock';
  return 1+Number(floor===4)+Number(farm.research[p.crop]>=3)+Number(!!extra)

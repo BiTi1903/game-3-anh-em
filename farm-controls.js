@@ -1,17 +1,19 @@
-import {serverNow} from './clock.js?v=b4621a977968';
+import {serverNow} from './clock.js?v=c3b8408937a4';
 
 const split=ms=>{
  const t=Math.max(0,Math.ceil(ms/1000));
  return t<60?[[t,0]]:t>=3600?[[Math.floor(t/3600),2],[Math.floor(t%3600/60),1]]:[[Math.floor(t/60),1],[t%60,0]]
 };
-const words=['giây','phút','giờ'],marks=['s','p','g'];
-// Whole words in a sentence. The seconds keep two digits, so a running clock
-// does not move the words around it.
-export const time=ms=>split(ms).map(([n,unit],i)=>(i?String(n).padStart(2,'0'):n)+' '+words[unit]).join(' ');
-// Under a pot, on a portrait and in a tab there is no room for the words.
-export const brief=ms=>split(ms).map(([n,unit],i)=>(i?String(n).padStart(2,'0'):n)+marks[unit]).join(' ');
-// A fixed length reads better without its empty seconds or minutes.
-export const span=ms=>time(ms).replace(/ 00 (giây|phút)$/,'');
+const words=['giây','phút','giờ'];
+// Whole words, as they are said: 2 phút, 1 phút 3 giây, 7 giờ 59 phút.
+export const time=ms=>split(ms).filter(([n],i)=>!i||n).map(([n,unit])=>n+' '+words[unit]).join(' ');
+export const span=time;
+// Under a pot, on a portrait and in a tab there is no room for two words:
+// 19 giây, 6:38, 7 giờ 59.
+export const brief=ms=>{
+ const [[n,unit],[rest]=[0]]=split(ms),two=String(rest).padStart(2,'0');
+ return unit===1?n+':'+two:n+' '+words[unit]+(rest?' '+two:'')
+};
 export const button=(op,label,index=0,disabled=false,cls='')=>'<button class="'+cls+'" data-farm="'+op+'" data-index="'+index+'"'+(disabled?' disabled':'')+'>'+label+'</button>';
 // A button that cannot run yet still answers a tap with its reason.
 export function hold(b,reason){

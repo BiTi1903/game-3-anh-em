@@ -1,17 +1,17 @@
 // The book over the tank: its tabs, the way back and the numbers that change while it is open.
-import {tankPlan} from './reef-numbers.js?v=b4621a977968';
-import {serverNow} from './clock.js?v=b4621a977968';
-import {amount} from './resources.js?v=b4621a977968';
-import {plain} from './format.js?v=b4621a977968';
-import {foodProgress,foodStock,stockOf} from './fish-food.js?v=b4621a977968';
-import {lockTool,reefHints} from './play-guide.js?v=b4621a977968';
-import {indexPage,speciesPage} from './fish-guide.js?v=b4621a977968';
+import {tankPlan} from './reef-numbers.js?v=c3b8408937a4';
+import {serverNow} from './clock.js?v=c3b8408937a4';
+import {amount} from './resources.js?v=c3b8408937a4';
+import {plain} from './format.js?v=c3b8408937a4';
+import {foodProgress,foodStock,stockOf} from './fish-food.js?v=c3b8408937a4';
+import {lockTool,reefHints} from './play-guide.js?v=c3b8408937a4';
+import {indexPage,speciesPage} from './fish-guide.js?v=c3b8408937a4';
 import {
  biomes,clearEnough,condition,decorRefund,dividends,filtration,fishLimit,furniture,hungerStage,lifeLeft,mealBonus,nextMeal,pearlRate,schoolMatches,
  wait
-} from './aquarium.js?v=b4621a977968';
-import {dismissSheet,glyph} from './scene-ui.js?v=b4621a977968';
-import {btn,byFish,closeBook,duration,feedType,left,longTime,meterLevel,names,row,soon,tabIcons,tipButton} from './fish-words.js?v=b4621a977968';
+} from './aquarium.js?v=c3b8408937a4';
+import {dismissSheet,glyph} from './scene-ui.js?v=c3b8408937a4';
+import {btn,byFish,closeBook,duration,feedType,left,longTime,meterLevel,names,row,soon,tabIcons,tipButton} from './fish-words.js?v=c3b8408937a4';
 
 export function fishBook(app){
  const {
@@ -61,7 +61,7 @@ export function fishBook(app){
   }
   for(const b of book.querySelectorAll('[data-ready]')){
    const n=left(+b.dataset.ready);
-   const label=n?Math.ceil(n/60)>1?Math.ceil(n/60)+' phút':n+'s':b.dataset.title;
+   const label=n?Math.ceil(n/60)>1?Math.ceil(n/60)+' phút':n+' giây':b.dataset.title;
    if(b.disabled!==(n>0))b.disabled=n>0;
    if(b.textContent!==label)b.textContent=label
   }

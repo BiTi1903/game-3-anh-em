@@ -1,8 +1,8 @@
-import {numbers} from './numbers.js?v=b4621a977968';
-import {petGrade} from './pet-traits.js?v=b4621a977968';
-import {neededRank} from './aquarium.js?v=b4621a977968';
-import {requests,trade} from './farm-numbers.js?v=b4621a977968';
-import {payRate} from './battle-rewards.js?v=b4621a977968';
+import {numbers} from './numbers.js?v=c3b8408937a4';
+import {petGrade} from './pet-traits.js?v=c3b8408937a4';
+import {neededRank} from './aquarium.js?v=c3b8408937a4';
+import {requests,trade} from './farm-numbers.js?v=c3b8408937a4';
+import {payRate} from './battle-rewards.js?v=c3b8408937a4';
 
 // One character level for the whole game. The first levels come quickly. From
 // level 15 on, each level takes 100 EXP. No level needs more EXP than under the
@@ -58,7 +58,7 @@ export function gainExp(user,amount){
 // One finished round at a table against other seats.
 export function tableExp(user,save,won,toast){
  const amount=exp.table(won);
- gainExp(user,amount);save();toast('Nhân vật +'+amount+' EXP')
+ gainExp(user,amount);save();toast('Nhân vật +'+amount+' EXP',true)
 }
 export function farmExp(user,action,{picked,earned,stars,before,farm}){
  let total=picked.length?exp.harvest(farm.harvests,earned,picked.length):0;

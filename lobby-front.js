@@ -1,17 +1,17 @@
 // What the lobby shows around the character: header, dock, name plates and the room.
-import {kickButton} from './kick.js?v=b4621a977968';
-import {showScenery} from './fashion-scenes.js?v=b4621a977968';
-import {emblem} from './farm-art.js?v=b4621a977968';
-import {giftIcon} from './resources.js?v=b4621a977968';
-import {farmDay} from './farm.js?v=b4621a977968';
-import {giftReady,reachesEggs} from './mystery-egg.js?v=b4621a977968';
-import {missions} from './growth.js?v=b4621a977968';
-import {evolution} from './player.js?v=b4621a977968';
-import {offline} from './profile.js?v=b4621a977968';
-import {serverNow} from './clock.js?v=b4621a977968';
-import {levelProgress} from './experience.js?v=b4621a977968';
-import {isOpen} from './journey.js?v=b4621a977968';
-import {drawFaces,face,ic} from './art.js?v=b4621a977968';
+import {kickButton} from './kick.js?v=c3b8408937a4';
+import {showScenery} from './fashion-scenes.js?v=c3b8408937a4';
+import {emblem} from './farm-art.js?v=c3b8408937a4';
+import {giftIcon} from './resources.js?v=c3b8408937a4';
+import {farmDay} from './farm.js?v=c3b8408937a4';
+import {giftReady,reachesEggs} from './mystery-egg.js?v=c3b8408937a4';
+import {missions} from './growth.js?v=c3b8408937a4';
+import {evolution} from './player.js?v=c3b8408937a4';
+import {offline} from './profile.js?v=c3b8408937a4';
+import {serverNow} from './clock.js?v=c3b8408937a4';
+import {levelProgress} from './experience.js?v=c3b8408937a4';
+import {isOpen} from './journey.js?v=c3b8408937a4';
+import {drawFaces,face,ic} from './art.js?v=c3b8408937a4';
 
 export function lobbyFront(app){
  const {ui,user,$,playerName,resetMissions,drawNest,save,fmt,esc,act,toast,tone,me,owner,people}=app;
@@ -129,7 +129,7 @@ export function lobbyFront(app){
    const maxSeats=ui.connection?.race?.seats||4;
    const label=ui.connection?'<button data-act="invite" class="code">'+ui.connection.code+' '+ic('copy')+'</button>':'Chơi chung';
    const body='<div class="party-title">'+label+'<b>'+members.length+'/'+maxSeats+'</b></div><div class="actions">'+(ui.connection?
-   act('invite',ic('copy')+' Mời bạn','blue')+(owner()&&members.length>1?act('members','Kick'):'')+act('leave',ic('door')+' Rời<span> phòng</span>'):
+   act('invite',ic('copy')+' Mời bạn','blue')+(owner()&&members.length>1?act('members','Thành viên'):'')+act('leave',ic('door')+' Rời<span> phòng</span>'):
    act('join',ic('door')+' Nhập mã phòng','blue joinCode'))+'</div>';
    const looks=members.map(p=>p.id+':'+p.hero+':'+p.look).join('|')+'@'+me();
    if(room.dataset.looks!==looks){

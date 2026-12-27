@@ -1,10 +1,10 @@
 // The panel for work in the home: the shelves of the shop, the tools of the builder and the paints.
-import {items,levels} from './nest-data.js?v=b4621a977968';
-import {lotOf,storey} from './nest-rules.js?v=b4621a977968';
-import {ladders} from './nest-ladder.js?v=b4621a977968';
-import * as view from './nest-view.js?v=b4621a977968';
-import {icon,money} from './nest-view.js?v=b4621a977968';
-import {kindOf,units} from './nest-price.js?v=b4621a977968';
+import {items,levels} from './nest-data.js?v=c3b8408937a4';
+import {lotOf,storey} from './nest-rules.js?v=c3b8408937a4';
+import {ladders} from './nest-ladder.js?v=c3b8408937a4';
+import * as view from './nest-view.js?v=c3b8408937a4';
+import {icon,money} from './nest-view.js?v=c3b8408937a4';
+import {kindOf,units} from './nest-price.js?v=c3b8408937a4';
 
 const tools=[['room','Phòng'],['wall','Tường'],['door','Cửa'],['tile','Nền'],['roof','Mái'],['ground','Đất'],['erase','Xóa']];
 export function nestDrawer(app){
@@ -51,7 +51,7 @@ export function nestDrawer(app){
   const scene=ui.scene,{f}=scene.view,area=scene.rooms(f),g=scene.goal;
   if(['kho','bau','can'].includes(tab))return;
   const outdoor=['canh','xe','vuon'].includes(tab),match=ui.home.items.filter(it=>it.f===f&&
-   (tab[0]==='@'?items[it.id].style===tab.slice(1):items[it.id].cat===tab));
+   view.onShelf(tab,it.id));
   const distance=it=>Math.hypot(it.x-g.x,it.z-g.z);
   let spot=match.sort((a,b)=>distance(a)-distance(b))[0];
   if(!spot&&outdoor&&!f){

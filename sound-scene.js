@@ -1,7 +1,7 @@
-import {airs,song} from './sound-list.js?v=b4621a977968';
-import {between,deck} from './sound-chance.js?v=b4621a977968';
-import {takesOf} from './sound-bank.js?v=b4621a977968';
-import {mixer} from './score.js?v=b4621a977968';
+import {airs,song} from './sound-list.js?v=c3b8408937a4';
+import {between,deck} from './sound-chance.js?v=c3b8408937a4';
+import {takesOf} from './sound-bank.js?v=c3b8408937a4';
+import {mixer} from './score.js?v=c3b8408937a4';
 // What plays quietly behind the place on screen: our song in the lobby, birds in
 // a garden, crickets at night, the weather in Tổ Ấm. It follows the page, so a
 // new screen needs no wiring, and it uses the "Nhạc nền" slider. Mazes and
@@ -162,7 +162,8 @@ export function sceneAir(doc,audio,user,bank,moved=()=>{}){
  }
  function look(){
   const ctx=audio();
-  if(!ctx||ctx.state!=='running')return;
+  // Under the loading screen the network belongs to the game itself.
+  if(!ctx||ctx.state!=='running'||seen(doc)('#islandLoad'))return;
   const here=sceneOf(doc),name=user.sound&&user.musicVolume!==0?here:'',inside=!!seen(doc)('.nest');
   const packs=user.sound?packsFor(doc):[];
   if(String(packs)!==near){near=String(packs);for(const pack of packs)bank.warm(pack)}

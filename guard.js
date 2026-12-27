@@ -1,18 +1,18 @@
-import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule,combos,comboWords,charms,charmGoals,elites,sceneOf,forms,formGoals,prizesAt,free as offRoad,trek,chapters,chest} from './guard-data.js?v=b4621a977968';
-import {create,tick,place,refuse,dig,boost,collect,callPet,shelter,partners,choose,progress,flags,rating,calm,whack,pack} from './guard-rules.js?v=b4621a977968';
-import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan,hardOpen,hasCharm,charmRoom,worn,goals,goalDone,claimGoal,formOpen,shaped,shape,loan,trekPlan,trekGifts} from './guard-progress.js?v=b4621a977968';
-import {guardPay as pay} from './guard-pay.js?v=b4621a977968';
-import {guardArt,foePicture,plantPictures,worldPicture} from './guard-art.js?v=b4621a977968';
-import {gardenMap,meadow,roads} from './guard-map.js?v=b4621a977968';
-import {lands} from './guard-scene.js?v=b4621a977968';
-import {petGrades,petSkill} from './pet-traits.js?v=b4621a977968';
-import {petData} from './guard-pets.js?v=b4621a977968';
-import {advanceTasks} from './growth.js?v=b4621a977968';
-import {gameDate} from './clock.js?v=b4621a977968';
-import {produce} from './planters.js?v=b4621a977968';
-import {preset} from './preferences.js?v=b4621a977968';
-import {money} from './format.js?v=b4621a977968';
-import {ic} from './art.js?v=b4621a977968';
+import {cols,plants,foes,bosses,worlds,modes,perWorld,levelCount,levelMode,levelName,petPowers,perks,upgradeCost,topLevel,levelPower,field as rule,combos,comboWords,charms,charmGoals,elites,sceneOf,forms,formGoals,prizesAt,free as offRoad,trek,chapters,chest} from './guard-data.js?v=c3b8408937a4';
+import {create,tick,place,refuse,dig,boost,collect,callPet,shelter,partners,choose,progress,flags,rating,calm,whack,pack} from './guard-rules.js?v=c3b8408937a4';
+import {guardState,has,slots,slotGoals,totalStars,upgrade,settle,dailyPlan,hardOpen,hasCharm,charmRoom,worn,goals,goalDone,claimGoal,formOpen,shaped,shape,loan,trekPlan,trekGifts} from './guard-progress.js?v=c3b8408937a4';
+import {guardPay as pay} from './guard-pay.js?v=c3b8408937a4';
+import {guardArt,foePicture,plantPictures,worldPicture} from './guard-art.js?v=c3b8408937a4';
+import {gardenMap,meadow,roads} from './guard-map.js?v=c3b8408937a4';
+import {lands} from './guard-scene.js?v=c3b8408937a4';
+import {petGrades,petSkill} from './pet-traits.js?v=c3b8408937a4';
+import {petData} from './guard-pets.js?v=c3b8408937a4';
+import {advanceTasks} from './growth.js?v=c3b8408937a4';
+import {gameDate} from './clock.js?v=c3b8408937a4';
+import {produce} from './planters.js?v=c3b8408937a4';
+import {preset} from './preferences.js?v=c3b8408937a4';
+import {money} from './format.js?v=c3b8408937a4';
+import {ic} from './art.js?v=c3b8408937a4';
 
 const svg=(path,box=24)=>'<svg viewBox="0 0 '+box+' '+box+'" aria-hidden="true">'+path+'</svg>';
 const icons={
@@ -481,7 +481,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
    set(sunText,'textContent',g.mode==='whack'?g.lives+' củ':g.cart?'Miễn phí':String(Math.floor(g.sun)));
    set(starTool.querySelector('small'),'textContent',g.stars+'/3');starTool.classList.toggle('ready',g.stars>0);
    const wait=Math.ceil(g.charge);
-   set(petTool.querySelector('small'),'textContent',wait?wait+'s':'Gọi!');petTool.classList.toggle('ready',!wait);
+   set(petTool.querySelector('small'),'textContent',wait?wait+' giây':'Gọi!');petTool.classList.toggle('ready',!wait);
    const now=progress(g).toFixed(2);
    if(shown!==now){shown=now;fill.style.transform='scaleX('+now+')'}
    set(label,'textContent',g.mode==='whack'?'Còn '+Math.max(0,Math.ceil(rule.whackTime-g.time))+' giây':g.mode==='boss'?bosses[g.world].name+(g.boss&&progress(g)<rule.rage/100?' nổi giận':''):g.mode==='endless'?'Đợt '+Math.max(1,g.wave):'Đợt '+Math.max(1,g.wave)+'/'+g.waves);

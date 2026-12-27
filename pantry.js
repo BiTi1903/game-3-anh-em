@@ -1,5 +1,5 @@
-import {numbers} from './numbers.js?v=b4621a977968';
-import {kitchenPay} from './battle-rewards.js?v=b4621a977968';
+import {numbers} from './numbers.js?v=c3b8408937a4';
+import {kitchenPay} from './battle-rewards.js?v=c3b8408937a4';
 const kitchenTime=numbers('games.kitchenTime',{area:'games',title:'Bếp · Khách'},{
  first:[3500,'Khách đầu tiên tới cách nhau',{time:'ms'}],eat:[6000,'Khách ăn trong',{time:'ms'}],next:[5500,'Khách mới tới sau',{time:'ms'}]
 });
@@ -35,6 +35,22 @@ export const specials=[
  ['Pizza Pepperoni','pizza',34,0,{sauce:70,cheese:90,pepperoni:60,olive:15},['Chọn đế mỏng và phết sốt.','Rải phô mai rồi xếp từng lát pepperoni và ô liu.','Nướng đến khi viền vàng rồi cắt.']],
  ['Matcha dâu','cup',500,2,{strawberry:50,milk:200,matcha:10,water:80,ice:80},['Cho dâu và đá vào ly.','Rót sữa tươi để tạo tầng màu.','Cho matcha và nước vào sau cùng.']],
  ['Bánh vườn xanh','cake',20,2,{icing:60,kiwi:50,berry:20,sprinkles:10},['Chọn cốt trà xanh.','Phủ kem và xếp kiwi theo vòng tròn.','Thêm việt quất và cốm màu.']]
+];
+// The ingredients each step above adds. A step without any is about the cup, the base,
+// the baking or the serving.
+export const stepParts=[
+ [['pearl','brown'],['blackTea','milk','ice'],[]],
+ [[],['sauce','cheese','oil'],['basil']],
+ [[],['icing','strawberries'],['berry']],
+ [['pearl'],['brown','ice'],['milk']],
+ [['sauce','garlic'],['shrimp','cheese','chili'],[]],
+ [['jelly','ice'],['greenTea','passion','sugar'],[]],
+ [['oil'],['cheese','cheddar','blue'],['parmesan']],
+ [['icing'],['chocolate'],['strawberries','almond']],
+ [['taro'],['oolong','milk'],['pearl','ice']],
+ [['sauce'],['cheese','pepperoni','olive'],[]],
+ [['strawberry','ice'],['milk'],['matcha','water']],
+ [[],['icing','kiwi'],['berry','sprinkles']]
 ];
 export const counters={bar:'cup',bakery:'cake',dough:'pizza'};
 export const furniture={tea:'Trà & sữa',sweet:'Siro & quả',cold:'Topping',dairy:'Sốt & phô mai',savory:'Thịt & rau',oven:'Lò nướng',cake:'Bánh kem',bench:'Kệ đặt món',bar:'Pha trà',bakery:'Làm bánh',dough:'Pizza',serve:'Giao món',table:'Bàn ăn',plant:'Cây',seat:'Ghế'};

@@ -1,21 +1,21 @@
-import {welcomeFilm,firstFilm} from './welcome-film.js?v=b4621a977968';
-import {remember,remembered,forget,recalled} from './remember.js?v=b4621a977968';
-import {mergeProgress,mergePartial,rescueCopies} from './save-merge.js?v=b4621a977968';
-import {followServer,serverNow} from './clock.js?v=b4621a977968';
-import {site,loadSettings,configRev,followConfig} from './site.js?v=b4621a977968';
+import {welcomeFilm,firstFilm} from './welcome-film.js?v=c3b8408937a4';
+import {remember,remembered,forget,recalled} from './remember.js?v=c3b8408937a4';
+import {mergeProgress,mergePartial,rescueCopies} from './save-merge.js?v=c3b8408937a4';
+import {followServer,serverNow} from './clock.js?v=c3b8408937a4';
+import {site,loadSettings,configRev,followConfig} from './site.js?v=c3b8408937a4';
 function mergeBattle(user,receipt,rev){
  if(!receipt||receipt.base!==rev||receipt.rev!==rev+1)return false;
  for(const k of ['xp','coins','gems','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
  return true
 }
-import {progressSender} from './activity.js?v=b4621a977968';
-import {deviceFields} from './preferences.js?v=b4621a977968';
-import {formerSettings,openSave,packSave,settingFields} from './account-settings.js?v=b4621a977968';
-import {installButton,bindInstall,offerInstall} from './mobile.js?v=b4621a977968';
-import {symbol} from './symbols.js?v=b4621a977968';
+import {progressSender} from './activity.js?v=c3b8408937a4';
+import {deviceFields} from './preferences.js?v=c3b8408937a4';
+import {formerSettings,openSave,packSave,settingFields} from './account-settings.js?v=c3b8408937a4';
+import {installButton,bindInstall,offerInstall} from './mobile.js?v=c3b8408937a4';
+import {symbol} from './symbols.js?v=c3b8408937a4';
 // Rides along with the sign-in code, so the first screen loads no extra file.
-export {dismissOutside} from './dismiss.js?v=b4621a977968';
-const loadPlayer=()=>import('./player.js?v=b4621a977968');
+export {dismissOutside} from './dismiss.js?v=c3b8408937a4';
+const loadPlayer=()=>import('./player.js?v=c3b8408937a4');
 let styles;
 export function loadStyles(){
  const pack=document.querySelector('link[data-game]');
@@ -29,7 +29,7 @@ export function loadStyles(){
  })
 }
 async function creator(){
- const [module]=await Promise.all([import('./creator.js?v=b4621a977968'),loadStyles()]);
+ const [module]=await Promise.all([import('./creator.js?v=c3b8408937a4'),loadStyles()]);
  return module
 }
 function welcome(root){
@@ -38,6 +38,21 @@ function welcome(root){
   image.onload=()=>c.getContext('2d').drawImage(image,0,0);
   image.src='art/welcome-'+n+'.webp'
  }
+}
+// While the player reads and types, the files of the lobby come in behind the login page.
+// The browser only keeps them, nothing runs yet. The build lists them in `data-lobby`.
+let ahead=null;
+function fetchAhead(){
+ const pack=document.querySelector('link[data-lobby]');
+ if(ahead||!pack||navigator.connection?.saveData)return;
+ const version=pack.dataset.game.split('?')[1];
+ ahead=[pack.dataset.game,...pack.dataset.lobby.split(' ').map(file=>file+'?'+version),
+  ...['art/lobby-sky.webp','art/lobby-terrace.webp','art/stickers.webp','art/titan.woff2','art/nest-house.webp','app/bastion.webp','art/sound/ui.bin']];
+ const next=()=>{
+  const file=ahead.shift();
+  if(file)fetch(file,{priority:'low'}).then(r=>r.arrayBuffer()).then(next,()=>{})
+ };
+ for(let lane=0;lane<3;lane++)next()
 }
 const read=(k,def=null)=>{try{return JSON.parse(localStorage.getItem(k))??def}catch{return def}};
 const remove=k=>{try{localStorage.removeItem(k)}catch{}};
@@ -127,7 +142,7 @@ export function resume(showForm=()=>{}){
   let tone=()=>{};const say=(...words)=>tone(...words);
   function reveal(){
    root.hidden=false;showForm();
-   if(!sounds){sounds=true;import('./sound.js?v=b4621a977968').then(({soundscape})=>{({tone}=soundscape({sound:true}))}).catch(()=>{})}
+   if(!sounds){sounds=true;import('./sound.js?v=c3b8408937a4').then(({soundscape})=>{({tone}=soundscape({sound:true}))}).catch(()=>{})}
   }
   if(offline){
    offerInstall();
@@ -187,9 +202,9 @@ export function resume(showForm=()=>{}){
     </form></section>`;
    $('#mark').append(brand);applyGate();reveal();
    if(start){
-    welcome($('.pair'));bindInstall(root);
+    welcome($('.pair'));bindInstall(root);setTimeout(fetchAhead,600);
     $('#watchFilm').onclick=()=>{if(!busy)welcomeFilm(warn)}
-   }else Promise.all([import('./doll.js?v=b4621a977968'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
+   }else Promise.all([import('./doll.js?v=c3b8408937a4'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;
     busy=true;
@@ -235,6 +250,7 @@ export function resume(showForm=()=>{}){
       try{await remember(account,r.session);remove('anh3.lastName')}
       catch{await forget();rememberFailed=true}
      }else if(remembered())await forget();
+     ahead=[];
      const user=await activate(r);
      document.querySelector('#tools').before(brand);
      await ready;root.remove();resolve(user)
@@ -526,6 +542,6 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
 }
 
 async function recovery(api,account){
- const [{openRecovery}]=await Promise.all([import('./recovery.js?v=b4621a977968'),loadStyles()]);
+ const [{openRecovery}]=await Promise.all([import('./recovery.js?v=c3b8408937a4'),loadStyles()]);
  openRecovery(api,account)
 }

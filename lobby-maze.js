@@ -1,8 +1,8 @@
 // The maze as seen from the lobby: choosing a garden or a race, going in and coming out.
-import {offline} from './profile.js?v=b4621a977968';
-import {ic} from './art.js?v=b4621a977968';
-import {seconds} from './format.js?v=b4621a977968';
-import {mazeLevels,sharedGardens} from './arena-config.js?v=b4621a977968';
+import {offline} from './profile.js?v=c3b8408937a4';
+import {ic} from './art.js?v=c3b8408937a4';
+import {seconds} from './format.js?v=c3b8408937a4';
+import {mazeLevels,sharedGardens} from './arena-config.js?v=c3b8408937a4';
 
 export function lobbyMaze(app){
  const {ui,user,$,modal,closed,earn,save,act,toast,tone,audio,me,owner,people,refresh,panel}=app;
@@ -14,13 +14,13 @@ export function lobbyMaze(app){
  }
  async function mapsGarden(pvp=false){
   try{
-   const {gardens,previewGardens}=await import('./maze.js?v=b4621a977968');
+   const {gardens,previewGardens}=await import('./maze.js?v=c3b8408937a4');
    const needed=Math.max(2,...people().map(p=>p.id+1));ui.seats=Math.max(needed,ui.seats);
    const palette=n=>'#'+n.toString(16).padStart(6,'0');
    const maps=ui.connection?mazeLevels.filter(n=>n<=sharedGardens):mazeLevels;
    if(!maps.includes(ui.selectedGarden))ui.selectedGarden=maps[0];
    const tab=(k,name,on)=>act(k,name,on?'blue':'light');
-   const tabs=offline?'':'<div class="mazeTabs">'+tab('maze',ui.connection?'Chơi chung':'Tự chơi',!pvp)+tab('raceMenu','Đua PvP',pvp)+'</div>';
+   const tabs=offline?'':'<div class="mazeTabs">'+tab('maze',ui.connection?'Chơi chung':'Một mình',!pvp)+tab('raceMenu','Đua PvP',pvp)+'</div>';
    const choices=()=>'<div class="gardenGrid">'+maps.map((n,i)=>{
     const [title,base,top]=gardens[n],time=user.gardenTimes?.['solo'+n],difficulty=n<3?['Dễ','Vừa'][n-1]:n<6?'Khó':n<10?'Rất khó':'Cực khó';
     return act('gardenSelect','<span class="hedge10" style="--base:'+palette(base)+';--top:'+palette(top)+'"><i></i><em>'+(i+1)+'</em></span><b>'+title+'</b><small>'+difficulty+(time?' · '+seconds(time/1000,0):'')+'</small>','gardenChoice '+(ui.selectedGarden===n?'selected':''),n)
@@ -38,7 +38,7 @@ export function lobbyMaze(app){
   const root=$('#maze'),session=++mazeSession;
   $('#lobby').hidden=true;root.hidden=false;root.textContent='Đang mở mê cung…';
   try{
-   const {startMaze}=await import('./maze.js?v=b4621a977968');
+   const {startMaze}=await import('./maze.js?v=c3b8408937a4');
    if(session!==mazeSession)return;
    ui.maze=startMaze({root,audio,earn,me,people,user,save,toast,chime:()=>tone('mazeClear'),tone,initial,live:()=>ui.connection?.race,submit:()=>{if(!ui.inflight)app.schedule()},code:()=>ui.connection?.code,onLeave:()=>{if(ui.connection?.race){app.perform('leave');return}closeMaze();$('#lobby').hidden=false;refresh()}})
   }catch(e){

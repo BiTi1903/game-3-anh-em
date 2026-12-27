@@ -1,6 +1,5 @@
-import * as T from './three.module.min.js?v=b4621a977968';
-import {cleanPaint,vanishMs,maze} from './garden.js?v=b4621a977968';
-import {decimal} from './format.js?v=b4621a977968';
+import * as T from './three.module.min.js?v=c3b8408937a4';
+import {cleanPaint,vanishMs,maze} from './garden.js?v=c3b8408937a4';
 
 const palette=['#fff483','#77ffe0','#ff92b8','#e5aaff','#fffef6'];
 const inkNames=['Vàng','Ngọc','Hồng','Tím','Trắng'];
@@ -127,12 +126,12 @@ export function mazeActions({world,scene,unit,root,actor,submit,tone,toast}){
   buttons.toggleAttribute('hidden',!playing);
   if(!playing&&panel.open)panel.close();
   const unseen=active(),left=vanish+(unseen?vanishMs:Math.max(maze.wait,maze.hide)*1000)-now;
-  const label=left<=0?'Ẩn '+maze.hide+'s':(unseen?'Ẩn ':'Hồi ')+Math.ceil(left/1000)+'s';
+  const label=left<=0?'Ẩn '+maze.hide+' giây':(unseen?'Ẩn ':'Chờ ')+Math.ceil(left/1000)+' giây';
   if(hide.lastElementChild.textContent!==label)hide.lastElementChild.textContent=label;
   const tired=!!jab&&now<jab.at+1050;
   if(hide.disabled!==(left>0))hide.disabled=left>0;
   if(hit.disabled!==tired)hit.disabled=tired;
-  const cooldown=tired?'Hồi '+decimal(Math.ceil((jab.at+1050-now)/100)/10)+'s':'Đấm';
+  const cooldown=tired?'Chờ '+Math.ceil((jab.at+1050-now)/1000)+' giây':'Đấm';
   if(hit.lastElementChild.textContent!==cooldown)hit.lastElementChild.textContent=cooldown;
   const dim=unseen&&playing;
   haze.toggleAttribute('hidden',!dim);

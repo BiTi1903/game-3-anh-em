@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=b4621a977968';
-import {kit,shade} from './nest-kit.js?v=b4621a977968';
-import {roofs,roofColors,openings,grounds,items} from './nest-data.js?v=b4621a977968';
-import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt} from './nest-rules.js?v=b4621a977968';
-import {skinMaterial,tallPaper,texture} from './nest-skins.js?v=b4621a977968';
-import {dress} from './nest-paint.js?v=b4621a977968';
+import * as T from './three.module.min.js?v=c3b8408937a4';
+import {kit,shade} from './nest-kit.js?v=c3b8408937a4';
+import {roofs,roofColors,openings,grounds,items} from './nest-data.js?v=c3b8408937a4';
+import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt} from './nest-rules.js?v=c3b8408937a4';
+import {skinMaterial,tallPaper,texture} from './nest-skins.js?v=c3b8408937a4';
+import {dress} from './nest-paint.js?v=c3b8408937a4';
 // Turns a plan into walls, floors, a roof and the island below it.
 const half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
 // Flat pieces that carry a picture: corners go around the way the front is seen.

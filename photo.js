@@ -1,15 +1,15 @@
-import {photoURL,releasePhoto} from './photo-export.js?v=b4621a977968';
-import {fashionScene,sceneImage} from './fashion-scenes.js?v=b4621a977968';
-import {present} from './frame-meter.js?v=b4621a977968';
-import {frameBudget} from './frame-budget.js?v=b4621a977968';
-import {hold,portraitMotion} from './photo-hold.js?v=b4621a977968';
-import {photoBook,dishName} from './dish-reward.js?v=b4621a977968';
-import {cleanLook} from './closet.js?v=b4621a977968';
-import * as T from './three.module.min.js?v=b4621a977968';
-import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=b4621a977968';
-import {rendererFor,lowPower,highRefreshCap} from './render.js?v=b4621a977968';
-import {names} from './art.js?v=b4621a977968';
-import {options,offer} from './closet.js?v=b4621a977968';
+import {photoURL,releasePhoto} from './photo-export.js?v=c3b8408937a4';
+import {fashionScene,sceneImage} from './fashion-scenes.js?v=c3b8408937a4';
+import {present} from './frame-meter.js?v=c3b8408937a4';
+import {frameBudget} from './frame-budget.js?v=c3b8408937a4';
+import {hold,portraitMotion} from './photo-hold.js?v=c3b8408937a4';
+import {photoBook,dishName} from './dish-reward.js?v=c3b8408937a4';
+import {cleanLook} from './closet.js?v=c3b8408937a4';
+import * as T from './three.module.min.js?v=c3b8408937a4';
+import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=c3b8408937a4';
+import {rendererFor,lowPower,highRefreshCap} from './render.js?v=c3b8408937a4';
+import {names} from './art.js?v=c3b8408937a4';
+import {options,offer} from './closet.js?v=c3b8408937a4';
 const backgrounds=[
  ['Kẹo bông','#f4abd2','#fff1d6','#a13261'],['Biển xanh','#77d1ff','#c8fff6','#086590'],
  ['Đêm sao','#221458','#925ba6','#442483'],['Bơ sữa','#80d2a1','#f4ffbe','#156049'],
@@ -149,7 +149,7 @@ export function photo({panel,user,dish,look=user.look,hero=user.hero}){
  const l=cleanLook(look),scene=fashionScene(l),auto=backgrounds.length;
  const ready=scene?sceneImage(scene):null;
  let bg=scene?auto:0,obj=0,image;
- panel('Chụp riêng','<section class="photo10">'+
+ panel('Chụp một mình','<section class="photo10">'+
   '<figure><canvas width="720" height="900"></canvas><canvas class="camera3" tabindex="0" aria-label="Kéo hoặc dùng phím mũi tên để xoay góc chụp 3D"></canvas><img hidden alt="Ảnh kỷ niệm"></figure>'+
   '<div class="photoEdit"><div class="camTools"><button id="front10">Chính diện</button><input type="range" id="zoom10" min="75" max="170" value="100" aria-label="Thu phóng"><button id="pause10"></button></div>'+
   '<label>Món và đạo cụ<select id="prop10"></select></label><label>Phông nền<select id="bg10"></select></label><label>Biểu cảm<select id="face10"></select></label><label>Tư thế<select id="pose10"></select></label>'+

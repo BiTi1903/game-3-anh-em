@@ -1,9 +1,9 @@
-import {turnMs,showClock} from './turn-clock.js?v=b4621a977968';
-import {tableExp} from './experience.js?v=b4621a977968';
-import {deal,playCards,suggest,validPlay,combination,expireTurn} from './tien-len.js?v=b4621a977968';
-import {request} from './duels.js?v=b4621a977968';
-import {kickButton,sure} from './kick.js?v=b4621a977968';
-import {wayOut} from './art.js?v=b4621a977968';
+import {turnMs,showClock} from './turn-clock.js?v=c3b8408937a4';
+import {tableExp} from './experience.js?v=c3b8408937a4';
+import {deal,playCards,suggest,validPlay,combination,expireTurn} from './tien-len.js?v=c3b8408937a4';
+import {request} from './duels.js?v=c3b8408937a4';
+import {kickButton,sure} from './kick.js?v=c3b8408937a4';
+import {wayOut} from './art.js?v=c3b8408937a4';
 
 const label=id=>['3','4','5','6','7','8','9','10','J','Q','K','A','2'][id>>2]+'♠♣♦♥'[id%4];
 const button=(key,title,style='light')=>'<button class="'+style+'" data-table="'+key+'">'+title+'</button>';
@@ -86,7 +86,7 @@ export function openTable({root,user,save,name,offline,esc,tone,toast,copy,onBac
     (code&&me===g.host&&i!==me&&(!playing||ended)?kickButton('data-table="kick" data-seat="'+i+'"',esc(p.name)):'')+'</div>'
   });
   const own=seats.splice(me,1)[0];
-  const go=me===(g.host??0)&&players.length>1?button('start',ended?'Ván mới':'Chia bài','yellow'):'<span>'+(players.length===1?'Đang đợi bạn…':'Đợi chủ bàn chia bài')+'</span>';
+  const go=me===(g.host??0)&&players.length>1?button('start',ended?'Chơi lại':'Chia bài','yellow'):'<span>'+(players.length===1?'Đang đợi bạn…':'Đợi chủ bàn chia bài')+'</span>';
   const status=turn===me?'Lượt của bạn':'Lượt '+esc(players[turn]?.name||'');
   const note=first!=null?'Mở bằng '+label(first):table?esc(players[g.leader].name)+' · '+table.type:'Vòng mới';
   const ranks=order.map((i,k)=>'<li><b>'+(k+1)+'</b> '+(i===me?'Bạn':esc(players[i].name))+'</li>').join('');

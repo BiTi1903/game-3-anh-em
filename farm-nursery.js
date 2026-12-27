@@ -1,22 +1,22 @@
 // Eggs, the pet book and expeditions.
-import {button,span,timer} from './farm-controls.js?v=b4621a977968';
-import {holdNote,hungerTag} from './pet-care.js?v=b4621a977968';
-import {serverNow} from './clock.js?v=b4621a977968';
-import {amount as resource} from './resources.js?v=b4621a977968';
-import {hatchEgg} from './hatch-egg.js?v=b4621a977968';
-import {eggName} from './discoveries.js?v=b4621a977968';
+import {button,span,timer} from './farm-controls.js?v=c3b8408937a4';
+import {holdNote,hungerTag} from './pet-care.js?v=c3b8408937a4';
+import {serverNow} from './clock.js?v=c3b8408937a4';
+import {amount as resource} from './resources.js?v=c3b8408937a4';
+import {hatchEgg} from './hatch-egg.js?v=c3b8408937a4';
+import {eggName} from './discoveries.js?v=c3b8408937a4';
 import {
  away,canBreed,crops,eggs,habitats,homeFor,levels,mastery,mealGain,parentsNeeded,petHunger,petPace,petStage,points,pointsText,routes,routeSeconds,
  routeStars,shiftFor,tend
-} from './farm.js?v=b4621a977968';
-import {trialProgress} from './pet-trials.js?v=b4621a977968';
-import {glyph,rewardTap} from './scene-ui.js?v=b4621a977968';
-import {landmark} from './orchard.js?v=b4621a977968';
-import {petGrade,petGrades,petSkill,skillRoles,traits} from './pet-traits.js?v=b4621a977968';
-import {mystery,reachesEggs} from './mystery-egg.js?v=b4621a977968';
-import {eggStage,mysteryCard,mysteryGuide} from './mystery-panel.js?v=b4621a977968';
-import {confirmPurchase} from './purchase.js?v=b4621a977968';
-import {cloudEgg,icon} from './farm-shared.js?v=b4621a977968';
+} from './farm.js?v=c3b8408937a4';
+import {trialProgress} from './pet-trials.js?v=c3b8408937a4';
+import {glyph,rewardTap} from './scene-ui.js?v=c3b8408937a4';
+import {landmark} from './orchard.js?v=c3b8408937a4';
+import {petGrade,petGrades,petSkill,skillRoles,traits} from './pet-traits.js?v=c3b8408937a4';
+import {mystery,reachesEggs} from './mystery-egg.js?v=c3b8408937a4';
+import {eggStage,mysteryCard,mysteryGuide} from './mystery-panel.js?v=c3b8408937a4';
+import {confirmPurchase} from './purchase.js?v=c3b8408937a4';
+import {cloudEgg,icon} from './farm-shared.js?v=c3b8408937a4';
 
 export function farmNursery(app){
  const {
@@ -64,7 +64,7 @@ export function farmNursery(app){
   return parts.join(' · ')
  }
  const petState=k=>owned(k)?(ui.f.awakened.includes(k)?'✦ Thức tỉnh':'Cấp '+levelOf(k)):
-  ui.f.nest?.index===k-1?timer(ui.f.nest.ready,'Đón pet'):canBreed(ui.f,eggs[k-1])?'Có thể ấp':'Chưa nở';
+  ui.f.nest?.index===k-1?timer(ui.f.nest.ready,'Đón Pet'):canBreed(ui.f,eggs[k-1])?'Có thể ấp':'Chưa nở';
  const incubate=(e,i,main=true)=>button('breed',ui.f.nest?'Đang ấp':e.stars?'Ấp · '+resource('star',e.stars):'Ấp miễn phí',i,!canBreed(ui.f,e),main?'gold':'');
  const petFilters=[['Tất cả',()=>true],['Đói',k=>!away(ui.f,k)&&petStage(ui.f,k)>0],['Rảnh',k=>idle(k)&&petStage(ui.f,k)<2],['Có quà',k=>jobOf(k)?.ready<=serverNow()],
   // One favourite dish is all that is missing.
@@ -118,7 +118,7 @@ export function farmNursery(app){
    const weary=!trip&&petStage(ui.f,k)===2,locked=level<r.level||!idle(k)||weary;
    const action=trip?trip.pending?button('gather',timer(shiftFor(ui.f,k).ready,'Nhận quà đảo trước'),k):button('return',timer(trip.ready,'Nhận quà'),0,false,'gold'):
     button('travel',level<r.level?'Cần cấp '+r.level:weary?'Đói lả':locked?'Đang bận':'Lên đường',i,locked);
-   return '<article class="trailTask" data-route="'+i+'"><div class="trailArt" aria-hidden="true">'+landmark([0,2,4][i])+'</div>'+
+   return '<article class="trailTask" data-route="'+i+'"><div class="trailArt" aria-hidden="true">'+landmark([0,5,4][i])+'</div>'+
     '<div><b>'+r.name+'</b> <small>'+span(routeSeconds(r.seconds,tripSkill)*1000*(trip?1:petPace(ui.f,k)))+'</small>'+(routeTag(i)?'<em class="routeTag">'+routeTag(i)+'</em>':'')+rewards(i)+(trip&&holdNote(ui.f,r.food)?'<small class="holdNote">'+holdNote(ui.f,r.food)+'</small>':'')+'</div>'+action+'</article>'
   }).join('');
   return '<div class="expedition'+(trip?' onTrip':'')+'">'+(trip?'':'<div class="trailRoster" aria-label="Pet thám hiểm">'+roster+'</div>')+
@@ -130,7 +130,7 @@ export function farmNursery(app){
   if(beginner()){
    // The words, the countdown and the hatching time all read the same number.
    const {seconds}=eggs[0],slow=active&&seconds>20&&ui.f.nest.ready>serverNow();
-   const hatch=(active?button('hatch',timer(ui.f.nest.ready,'Đón pet'),0,false,'gold'):button('breed','Ấp trứng',0,false,'gold'))+
+   const hatch=(active?button('hatch',timer(ui.f.nest.ready,'Đón Pet'),0,false,'gold'):button('breed','Ấp trứng',0,false,'gold'))+
     (slow?button('tab','Về vườn trồng '+crops[0].name.toLowerCase(),0):'');
    return '<section class="firstHatch"><div class="eggCradle">'+cloudEgg(0)+'</div><div><h2>'+eggName(1,names[1])+'</h2>'+
     (active?'<progress max="100" aria-label="Đang ấp" data-incubation></progress>':'<small>Miễn phí · '+(seconds<60?seconds+' giây':span(seconds*1000))+'</small>')+hatch+'</div></section>'
@@ -138,14 +138,14 @@ export function farmNursery(app){
   const menu=[3,1,0,2].map(i=>{
    const label=['Ấp trứng','Sổ Pet','Thám hiểm','Bản đồ'][i];
    const job=i===0?ui.f.nest:i===2?ui.f.trip:null,waiting=i===0&&ui.f.mystery?.eggs;
-   return button('nursery',label+(job?'<small>'+timer(job.ready,i===0?'Đón pet':'Nhận quà',true)+'</small>':waiting?'<i class="eggDot">'+waiting+'</i>':''),i,false,i===ui.section?'gold':'')
+   return button('nursery',label+(job?'<small>'+timer(job.ready,i===0?'Đón Pet':'Nhận quà',true)+'</small>':waiting?'<i class="eggDot">'+waiting+'</i>':''),i,false,i===ui.section?'gold':'')
   });
   const header='<div class="farmTools nurseryTabs">'+menu.join('')+'</div>';
   if(ui.section===3)return header+(ui.zone<0?habitatList():zonePage());
   if(ui.section===1)return header+collection();
   if(ui.section===2)return header+expedition();
-  return header+(reachesEggs(ui.f)?mysteryCard(user,ui.f,ui.day):'')+(active?'<article class="nest">'+cloudEgg(ui.f.nest.index)+eggName(active.pet,names[active.pet])+button('hatch',timer(ui.f.nest.ready,'Đón pet'))+'</article>':'')+
-   (ui.f.hatched.length===eggs.length?'<h3>Đã đón đủ '+eggs.length+' loài!</h3>'+button('nursery','Mở Sổ Pet',1,false,'gold'):
+  return header+(reachesEggs(ui.f)?mysteryCard(user,ui.f,ui.day):'')+(active?'<article class="nest">'+cloudEgg(ui.f.nest.index)+eggName(active.pet,names[active.pet])+button('hatch',timer(ui.f.nest.ready,'Đón Pet'))+'</article>':'')+
+   (ui.f.hatched.length===eggs.length?'<section class="allMet"><h3>Đã đón đủ '+eggs.length+' loài!</h3>'+button('nursery','Mở Sổ Pet',1,false,'gold')+'<div class="petWall" aria-hidden="true">'+eggs.map(e=>icon(e.pet)).join('')+'</div></section>':
    '<div class="eggCatalog">'+eggs.filter(e=>!owned(e.pet)&&e!==active)
     .sort((a,b)=>byGrade(a.pet,b.pet))
     .map(e=>{

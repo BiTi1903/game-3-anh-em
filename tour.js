@@ -1,6 +1,7 @@
-import {discoveryLevel,discoveryPage,portraitPosition,eggName} from './discoveries.js?v=b4621a977968';
-import {icon as symbol} from './game-menu.js?v=b4621a977968';
-import {places} from './places.js?v=b4621a977968';
+import {discoveryLevel,discoveryPage,portraitPosition,eggName} from './discoveries.js?v=c3b8408937a4';
+import {icon as symbol} from './game-menu.js?v=c3b8408937a4';
+import {glyph} from './scene-ui.js?v=c3b8408937a4';
+import {places} from './places.js?v=c3b8408937a4';
 
 // Each step names the feature that has to be open before it is shown.
 const allSteps=[
@@ -61,28 +62,28 @@ export function discover(user,tone,source){
  const max=discoveryLevel(user),intro=source==='intro';
  return new Promise(resolve=>{
   const d=document.createElement('dialog');
-  d.id='discoveryBook';d.setAttribute('aria-labelledby','discoveryTitle');
-  d.innerHTML='<div class="bookHead"><h2 id="discoveryTitle">'+(source==='level'?'Mở trang mới!':'Sổ khám phá')+'</h2>'+
-   '<button data-tour="skip">'+(source==='quests'?'Đóng':'Vào sảnh')+'</button></div>'+
-   '<div class="bookSpread"></div><div class="bookDetails" aria-live="polite"></div>'+
+  d.id='discoveryBook';d.className='gameWindow';d.setAttribute('aria-labelledby','discoveryTitle');
+  d.innerHTML='<div class="modal-head"><h2 id="discoveryTitle">'+(source==='level'?'Mở trang mới!':'Sổ khám phá')+'</h2>'+
+   '<button class="exit" data-tour="skip" aria-label="'+(source==='quests'?'Đóng':'Vào sảnh')+'">'+glyph('close')+'</button></div>'+
+   '<div class="body"><div class="bookSpread"></div><div class="bookDetails" aria-live="polite"></div>'+
    '<small id="bookNext"></small><div class="bookFoot"><div class="bookPages"><button data-turn="-1" aria-label="Trang trước">'+symbol('prev')+'</button>'+
    '<span></span><button data-turn="1" aria-label="Trang sau">'+symbol('next')+'</button></div>'+
    (intro?'<button class="light" data-tour="guide">Hướng dẫn</button>':'')+
-   '<button class="yellow" data-tour="go"></button></div>';
+   '<button class="yellow" data-tour="go"></button></div></div>';
   const $=s=>d.querySelector(s),spread=$('.bookSpread'),details=$('.bookDetails'),go=$('[data-tour=go]');
   let current,index;
   function select(i){
    index=i;
    const c=current.cards[i];
    for(const el of spread.children)el.setAttribute('aria-pressed',String(+el.dataset.card===i));
-   details.innerHTML='<h3>'+c.name+'</h3><p>'+c.story+'</p><div>'+c.goal+'</div>';
+   details.innerHTML='<h3>'+(c.pet?eggName(c.pet,c.name):c.name)+'</h3><p>'+c.story+'</p><div>'+c.goal+'</div>';
    details.scrollTop=0;
    go.textContent=c.target==='pets'?'Đến Đảo Pet':'Đến vườn'
   }
   function show(page){
    current=discoveryPage(user,page);
    spread.innerHTML=current.cards.map((c,i)=>'<button data-card="'+i+'" aria-label="'+c.kind+' · '+c.name+'">'+
-    (c.pet&&!user.farm?.hatched?.includes(c.pet)?eggName(c.pet,c.name):c.pet?'<i style="background-position:'+portraitPosition(c.pet)+'"></i>':'<img alt="" draggable="false" src="art/'+c.src+'.webp">')+
+    (c.pet?'<i'+(user.farm?.hatched?.includes(c.pet)?'':' class="unmet"')+' style="background-position:'+portraitPosition(c.pet)+'"></i>':'<img alt="" draggable="false" src="art/'+c.src+'.webp">')+
     '<b>'+c.kind+'</b></button>').join('');
    $('.bookPages span').textContent=page+' / '+current.total;
    $('[data-turn="-1"]').disabled=page===1;

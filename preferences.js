@@ -1,10 +1,10 @@
-import {assetSettings,bindAssets} from './asset-panel.js?v=b4621a977968';
-import {enableMeter} from './frame-meter.js?v=b4621a977968';
-import {purse} from './shop-numbers.js?v=b4621a977968';
-import {money} from './format.js?v=b4621a977968';
+import {assetSettings,bindAssets} from './asset-panel.js?v=c3b8408937a4';
+import {enableMeter} from './frame-meter.js?v=c3b8408937a4';
+import {purse} from './shop-numbers.js?v=c3b8408937a4';
+import {money} from './format.js?v=c3b8408937a4';
 const switches={showFps:'Hiện FPS',compactLobby:'Sảnh gọn',sound:'Âm thanh',largeTouch:'Nút lớn',leftHand:'Bắn bên trái',mazeGuide:'Chỉ đường đơn',colorAssist:'Tăng tương phản màu'};
 const sliders={
- fxVolume:['Hiệu ứng',85],petVolume:['Tiếng pet',75],musicVolume:['Nhạc nền',70],
+ fxVolume:['Hiệu ứng',85],petVolume:['Tiếng Pet',75],musicVolume:['Nhạc nền',70],
  sensitivity:['Độ nhạy ngắm',50],controlSize:['Cỡ nút bắn',50],mazeLight:['Độ sáng',45]
 };
 // Every other setting belongs to the account, see account-settings.js.

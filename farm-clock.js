@@ -1,16 +1,16 @@
 // Runs once a second while something is growing: countdowns, badges and news.
 // It only touches what changed. A page is drawn again when its content is out of date.
-import {hold,updateTimers} from './farm-controls.js?v=b4621a977968';
-import {dishes,updateClaim} from './pet-care.js?v=b4621a977968';
-import {serverNow} from './clock.js?v=b4621a977968';
-import {giftIcon,writeLine} from './resources.js?v=b4621a977968';
-import {climate,eggs,farmDay,floors,harvestPlan,hungryPets,islandStatus,tasks,terraces,tierOf,visitor} from './farm.js?v=b4621a977968';
-import {lifeStatus} from './life-status.js?v=b4621a977968';
-import {firstCrop} from './play-guide.js?v=b4621a977968';
-import {pinned} from './garden-guide.js?v=b4621a977968';
-import {glyph} from './scene-ui.js?v=b4621a977968';
-import {giftReady,reachesEggs} from './mystery-egg.js?v=b4621a977968';
-import {money} from './format.js?v=b4621a977968';
+import {hold,updateTimers} from './farm-controls.js?v=c3b8408937a4';
+import {dishes,updateClaim} from './pet-care.js?v=c3b8408937a4';
+import {serverNow} from './clock.js?v=c3b8408937a4';
+import {giftIcon,writeLine} from './resources.js?v=c3b8408937a4';
+import {climate,eggs,farmDay,floors,harvestPlan,hungryPets,islandStatus,tasks,terraces,tierOf,visitor} from './farm.js?v=c3b8408937a4';
+import {lifeStatus} from './life-status.js?v=c3b8408937a4';
+import {firstCrop} from './play-guide.js?v=c3b8408937a4';
+import {pinned} from './garden-guide.js?v=c3b8408937a4';
+import {glyph} from './scene-ui.js?v=c3b8408937a4';
+import {giftReady,reachesEggs} from './mystery-egg.js?v=c3b8408937a4';
+import {money} from './format.js?v=c3b8408937a4';
 
 export function farmClock(app){
  const {ui,user,root,$,page,popup,tone,names,levelOf,unlocked,teach,updatePlots,notice,seedGuide,starterTip,floorInfo,isleLabel,alerts,showPet}=app;
@@ -82,7 +82,13 @@ export function farmClock(app){
    root.classList.toggle('readyToHatch',ready)
   }
   if($('.grove')){
-   const tip=$('.nextStep'),all=$('[data-farm=collect]');
+   const tip=$('.nextStep'),all=$('[data-farm=collect]'),boost=$('[data-farm=boostMenu]');
+   if(boost){
+    // Alone in its row it would be the largest button with nothing to do yet.
+    const idle=!growing&&!boost.previousElementSibling;
+    if(boost.hidden!==idle)boost.parentElement.hidden=boost.hidden=idle;
+    hold(boost,growing?'':'Chưa có cây nào đang lớn')
+   }
    const pin=pinned(ui.f,user.farmPin,now),plan=ripe?harvestPlan(ui.f,ui.id,now):null;
    if(tip){
     const label=pin?'⚑ '+pin.name+' · '+pin.hint+' ›':starterTip(plan,now);

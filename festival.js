@@ -1,4 +1,4 @@
-import {atelier} from './atelier.js?v=b4621a977968';
+import {atelier} from './atelier.js?v=c3b8408937a4';
 
 const sides=[-1,1],{sin,cos,PI}=Math;
 // Each garment is independent. The back piece has its own joint so it also
