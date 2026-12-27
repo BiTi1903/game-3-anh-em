@@ -112,7 +112,7 @@ export function nestPage(app){
  function layout(){
   if(!ui.alive||!ui.scene)return;
   const land=wide(),at=q=>{const e=find(q);return e&&!e.hidden?e.getBoundingClientRect():null},r=box.getBoundingClientRect(),c=at('.nsView'),panelAt=at('.nsDrawer'),low=panelAt||at('.nsDock');
-  ui.scene.inset(ui.shooting?{top:0,right:0,bottom:0,left:0}:{top:find('.nsHead').getBoundingClientRect().bottom-c.top+(ui.guide?.cover||0),right:land&&panelAt?c.right-panelAt.left:0,bottom:!land&&panelAt?c.bottom-panelAt.top:0,left:0});
+  ui.scene.inset(ui.shooting?{top:0,right:0,bottom:ui.shooting==='try'?c.bottom-at('.nsShoot').top:0,left:0}:{top:find('.nsHead').getBoundingClientRect().bottom-c.top+(ui.guide?.cover||0),right:land&&panelAt?c.right-panelAt.left:0,bottom:!land&&panelAt?c.bottom-panelAt.top:0,left:0});
   if(ui.closeUp)app.fitHeld();
   box.style.setProperty('--drawer',(land||!low?0:r.bottom-low.top)+'px');reveal()
  }

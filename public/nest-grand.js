@@ -36,7 +36,7 @@ export function nestGrand(app){
   storePieces(old,old.items);next.stored=old.stored;next.ground=old.ground;
   shut();if(ui.mode!=='build')setMode('build');
   adopt(encode(next));ui.tool='roof';ui.want='';done();keep(true);
-  ui.scene.set({f:0,out:true});ui.scene.grid(false);ui.scene.frameAll({yaw:.5,pitch:.36,k:1});app.side();app.dock();drawer();tone('unlock');
+  ui.scene.set({f:0,out:true});ui.scene.grid(false);ui.scene.frameWhole({yaw:.5,pitch:.3});app.side();app.dock();drawer();tone('unlock');
   toast('Đã dựng '+m.name.toLowerCase()+'. Đồ cũ nằm trong Kho'+(free>=0?', nhà cũ ở Bản thiết kế '+(free+1):'')+'.')
  }
  // The camera walks around the house on the player's island. Nothing is saved.
@@ -44,9 +44,9 @@ export function nestGrand(app){
  function tryManor(id){
   const m=manors[id];if(!isManor(id)||trying)return;
   app.putBack();
-  shut();drop();ui.outing.cut();ui.scene.leave();ui.scene.live(false,false);trying={id,out:true,night:false};ui.shooting=true;box.classList.add('shooting');ui.scene.grid(false);
+  shut();drop();ui.outing.cut();ui.scene.leave();ui.scene.live(false,false);trying={id,out:true,night:false};ui.shooting='try';box.classList.add('shooting');ui.scene.grid(false);
   const level=Math.max(ui.level,m.level);ui.scene.load(decode({...m.plan,g:ui.home.ground},{level}),level);
-  ui.scene.set({f:0,out:true});light();find('.nsShoot').hidden=false;tryBar();layout();app.visitor();ui.scene.frameAll({yaw:.5,pitch:.36,k:1});tone('homes')
+  ui.scene.set({f:0,out:true});light();find('.nsShoot').hidden=false;tryBar();layout();app.visitor();ui.scene.frameWhole({yaw:.5,pitch:.3});tone('homes')
  }
  const light=()=>ui.scene.setAir({...openSky(),hour:trying.night?'toi':'sang',sky:'nang'},{now:true});
  function tryBar(){
@@ -55,7 +55,7 @@ export function nestGrand(app){
  }
  function tryIn(){
   const m=manors[trying.id];if(trying.out){trying.out=false;trying.f=0}else if(trying.f+1<m.floors)trying.f++;else trying.out=true;
-  ui.scene.set({f:trying.out?0:trying.f,out:trying.out,walls:'cut'});ui.scene.frameAll(trying.out?{pitch:.36,k:1}:{pitch:.86,k:.8});tone('tab',2);tryBar()
+  ui.scene.set({f:trying.out?0:trying.f,out:trying.out,walls:'cut'});trying.out?ui.scene.frameWhole({pitch:.3}):ui.scene.frameAll({pitch:.86,k:.8});tone('tab',2);tryBar()
  }
  function endTry(){
   if(!trying)return false;

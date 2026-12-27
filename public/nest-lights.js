@@ -28,11 +28,12 @@ export function lightField(){
    halos.n=stars.n=0;
    for(const b of bodies){
     const list=b.userData.lights;if(!b.visible||!list?.length)continue;
-    b.updateMatrix();let on;const k=b.scale.x;
+    let base=b.matrix,on;const k=b.scale.x;
+    if(b.userData.inner){b.updateWorldMatrix(true,false);base=b.matrixWorld}else b.updateMatrix();
     for(const s of list){
      if(!s.visible||s.star&&s.k<.02)continue;
-     if(s.on!==on){on=s.on;if(on)m.multiplyMatrices(b.matrix,on.matrix)}
-     at.set(s.x,s.y,s.z).applyMatrix4(on?m:b.matrix);const to=s.star?stars:halos;if(to.n===to.room)to.grow();
+     if(s.on!==on){on=s.on;if(on)m.multiplyMatrices(base,on.matrix)}
+     at.set(s.x,s.y,s.z).applyMatrix4(on?m:base);const to=s.star?stars:halos;if(to.n===to.room)to.grow();
      let i=to.n*4;to.spot[i++]=at.x;to.spot[i++]=at.y;to.spot[i++]=at.z;to.spot[i]=s.r*k*s.k;to.ink.set(inkOf(s.c),to.n*3);to.n++
     }
    }

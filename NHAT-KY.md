@@ -10,6 +10,13 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Đu thang: móc gối treo ngược và đung đưa. Võng: nằm trong lòng võng, gối tay sau đầu. Bàn bida có gậy.
 - Đổi việc thì người chuyển tư thế dần thay vì nhảy. Người chơi khác cũng thấy như vậy.
 - Đã xem từng món trên máy ảo và chạy trong Tổ Ấm ở khung 1272 x 605, 640 x 400 và 390 x 700, cả hai mức hình. Chưa thử trên điện thoại thật và chưa thử hai máy thật cùng lúc.
+## 27/12/2026 · Tổ Ấm: hai cung điện Long Cung Đại Dương và Thiên Cung Phượng Hoàng (PR 119)
+
+- **Long Cung Đại Dương**: ba tầng khảm xà cừ, mái vảy rồng, rồng vàng canh ngọc trên đỉnh, đàn cá, cá heo, sứa phát sáng, hai thác nước trước nhà. 4.500 kim cương, cấp nhà 11, kèm 142 món đồ.
+- **Thiên Cung Phượng Hoàng**: điện ba tầng và hai lầu phụ, mái ngói lửa, phượng hoàng vỗ cánh trước vầng mặt trời, đèn trời bay lên. 260.000 vàng, cấp nhà 12, kèm 157 món đồ.
+- Mỗi nhà có tường, sàn, mái, cửa và cửa sổ riêng. Giá và cấp mở sửa trong admin, nhóm Mẫu nhà trọn bộ.
+- Phần trên mái cử động được. Khung xem thử tự lùi để thấy trọn đỉnh nhà, áp dụng cho cả năm mẫu cũ. Script vẽ ảnh mái chạy lại được.
+- Đã mua, xem thử và dựng nhà trên máy ảo ở khung điện thoại dọc, ngang và máy tính. Cảnh nặng hơn cung điện hoàng gia khoảng 45%. Chưa thử độ mượt trên điện thoại thật.
 ## 27/12/2026 · Tổ Ấm: sáu siêu xe đắt nhất (PR 118)
 
 - Mua bằng vàng: Hắc Báo V12 (26.000, nhà cấp 8), Hải Vương GT (34.000, cấp 10), Long Xa Hoàng Đế bốn chỗ (45.000, cấp 12).
