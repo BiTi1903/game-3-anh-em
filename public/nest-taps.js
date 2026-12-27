@@ -1,6 +1,6 @@
 // Every button of Tổ Ấm by its data attribute.
 import {items,levels,portals,bridges} from './nest-data.js';
-import {gainSkin,hasSkin,nestState,packs,shineCost} from './nest-rules.js';
+import {bySquare,gainSkin,hasSkin,nestState,packs,shineCost} from './nest-rules.js';
 import {judge} from './nest-orders.js';
 import * as view from './nest-view.js';
 import {kindOf,lacks} from './nest-price.js';
@@ -80,11 +80,13 @@ export function nestTaps(app){
    openSheet('purse',view.purseSheet({coins:user.coins,gems:user.gems||0,want:n?{n,kind:kindOf(q),name:q.name.toLowerCase()}:null,topup:site.topup&&!offline,away:!mine()}))
   },
   buy:buyHeld,buySkin(){
-   const key=ui.want||ui.skin[ui.mode==='paint'?ui.tab==='f'?'f':'w':'o'],q=view.skinOf(key),had=hasSkin(ui.state,key);if(!q||app.usable(key)||(q.only||q.manor)&&!had||q.level>ui.state.level||!pay(q))return;
-   gainSkin(ui.state,key);if(key[0]==='f')ui.laid=key;tone('buy');const worn=ui.trial?.key===key;if(worn)wearTrial();else if(ui.want)wear(key);ui.want='';keep(true);count();bar();drawer();
+   const key=ui.want||ui.skin[ui.mode==='paint'?ui.tab==='f'?'f':'w':'o'],q=view.skinOf(key),had=hasSkin(ui.state,key),n=q&&app.short(key);
+   // Paper and tiles are bought for the places that show them.
+   if(!n||bySquare(key)&&ui.trial?.key!==key||(q.only||q.manor)&&!had||q.level>ui.state.level||!pay(view.priceFor(key,n)))return;
+   gainSkin(ui.state,key,n);if(key[0]==='f')ui.laid=key;tone('buy');const worn=ui.trial?.key===key;if(worn)wearTrial();else if(ui.want)wear(key);ui.want='';keep(true);count();bar();drawer();
    if(key[0]==='o'&&worn)toast('Đã gắn '+q.name.toLowerCase()+'. Muốn gắn chỗ khác thì mua thêm một cái.')
   },
-  useSkin(){if(!ui.trial)return;tone('apply');wearTrial();drawer()},untry(){untry();ui.want='';tone('back');drawer()},
+  useSkin(){if(!ui.trial||app.short(ui.trial.key))return;tone('apply');wearTrial();drawer()},untry(){untry();ui.want='';tone('back');drawer()},
   shine(){
    const id=ui.held.id,to=(ui.state.shine[id]||0)+1;if(to>2||!spend(shineCost(id,to)))return;
    ui.state.shine[id]=to;ui.told=0;tone('improve');ui.scene.cheer(ui.held,'star');ui.scene.refresh('items');keep(true);count();bar();drawer();toast(items[id].name+' đã lên '+(to+1)+' sao!')

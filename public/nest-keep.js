@@ -1,9 +1,9 @@
 // Saving, undo and score. Every finished change goes through done().
 import {items} from './nest-data.js';
-import {decode,encode,placed,tally} from './nest-rules.js';
+import {decode,encode,placed,tally,trimToStock} from './nest-rules.js';
 import {keepDraft} from './nest-orders.js';
 import {isPrize,openNow} from './nest-ladder.js';
-import {icon,money} from './nest-view.js';
+import {icon,money,skinOf} from './nest-view.js';
 import {effectsOf} from './nest-acts.js';
 import {canPay,lacks} from './nest-price.js';
 
@@ -29,9 +29,16 @@ export function nestKeep(app){
   if(!ui.unsaved)ui.stamped=setTimeout(()=>{el.hidden=true},1600)
  }
  const picture=()=>JSON.stringify(encode(ui.home));
+ // Building never uses more tiles, paper or doors than were bought. `whole` keeps a
+ // new room in one pattern.
+ function stock(whole){
+  const out=mine()?trimToStock(ui.state,ui.home,JSON.parse(ui.last),whole):[];if(!out.length)return;
+  ui.scene.refresh('walls','floors','items');
+  toast(skinOf(out[0]).name+(out.length>1?' và '+(out.length-1)+' mẫu khác':'')+' không đủ, nên chỗ mới dùng mẫu thường. Mua thêm trong Sơn sửa.')
+ }
  // Call this once a change is complete.
  function done(){
-  app.untry();
+  app.untry();stock();
   const now=picture();
   if(now!==ui.last){ui.past.push(ui.last);if(ui.past.length>80)ui.past.shift();ui.ahead=[];ui.last=now;keep()}
   count();app.bar();if(ui.mode==='build')app.drawer()
@@ -68,5 +75,5 @@ export function nestKeep(app){
   if(lacks(q,user)){tone('error');toast('Còn thiếu '+money(lacks(q,user))+' kim cương. Làm nhiệm vụ hằng ngày để có thêm.');return false}
   user.gems-=q.gems;return true
  }
- return {keep,recheck,remember,picture,done,jump,adopt,count,gain,effects,rareNow,spend,pay};
+ return {stock,keep,recheck,remember,picture,done,jump,adopt,count,gain,effects,rareNow,spend,pay};
 }

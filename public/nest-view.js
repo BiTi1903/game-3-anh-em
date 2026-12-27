@@ -5,7 +5,7 @@ import {airWords,nextSky} from './nest-weather.js';
 import {corners,finds as yard,stages,stageOf} from './nest-finds.js';
 import {ic} from './art.js';
 import {isStair,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js';
-import {comfortOf,hasSkin,freeSkin,kindAt,shineCost,packs} from './nest-rules.js';
+import {bySquare,comfortOf,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js';
 import {manors} from './nest-manors.js';
 import {kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js';
 import {isSpecial} from './nest-spells.js';
@@ -201,15 +201,17 @@ export function found(id,l){
 export const skinOf=key=>skins[key[0]][key.slice(1)];
 // Who gives a finish that no shop sells.
 const giver=key=>vipJobs.findIndex(j=>j.skin===key);
-// A door or a window is there as often as it was bought, see `leftOf`.
-const ready=(state,key,free,left=1)=>free||hasSkin(state,key)&&(key[0]!=='o'||left>0);
-const cost=(state,key,free,left)=>{const q=skinOf(key);return ready(state,key,free,left)?'':q.only&&!hasSkin(state,key)?'<small>'+icon('gift')+'Quà tặng</small>':q.manor&&!hasSkin(state,key)?'<small>'+icon('home')+'Theo mẫu nhà</small>':q.level>state.level?'<small class="lock">'+icon('lock')+'Mở ở cấp nhà '+q.level+'</small>':'<small class="cost">'+ic(kindOf(q))+money(costOf(q))+'</small>'};
+// `left` says how many more of a door, a tile or a paper the player can use.
+const ready=(state,key,free,left)=>free||hasSkin(state,key)&&left>0;
+const plenty=()=>Infinity,pieceOf=k=>k==='f'?'ô':'mảng';
+// What `n` of a finish cost, as something to pay.
+export const priceFor=(key,n=1)=>({...skinOf(key),price:n*unitOf(key)});
+const cost=(state,key,free,left)=>{const q=skinOf(key);return ready(state,key,free,left)?'':q.only&&!hasSkin(state,key)?'<small>'+icon('gift')+'Quà tặng</small>':q.manor&&!hasSkin(state,key)?'<small>'+icon('home')+'Theo mẫu nhà</small>':q.level>state.level?'<small class="lock">'+icon('lock')+'Mở ở cấp nhà '+q.level+'</small>':'<small class="cost">'+ic(kindOf(q))+money(costOf(priceFor(key)))+(bySquare(key)?' / '+pieceOf(key[0]):'')+'</small>'};
+const stockOf=(key,free,left)=>!free&&bySquare(key)&&left<Infinity?'<small class="have">Còn '+left+' '+pieceOf(key[0])+'</small>':'';
 const picked=on=>on?'<em class="nsTick">'+icon('check')+'</em>':'';
-const label=(state,key,free,left)=>{const q=skinOf(key);return q.name+(ready(state,key,free,left)?'':q.only&&!hasSkin(state,key)?', quà của khách quý':q.manor&&!hasSkin(state,key)?', có trong '+manors[q.manor].name:', '+priceOf(q))};
-export const swatches=(kind,{state,free,chosen,owned})=>'<div class="nsSwatches">'+skinCells.filter(key=>key[0]===kind&&(!owned||free||hasSkin(state,key))).map(key=>
- '<button data-skin="'+key+'" aria-pressed="'+(key===chosen)+'" aria-label="'+label(state,key,free)+'">'+skinArt(key)+picked(key===chosen)+'<b>'+skinOf(key).name+'</b>'+cost(state,key,free)+'</button>').join('')+'</div>';
-// `left` says how many more of a door the player can hang.
-export const parts=(kind,{state,free,chosen,left=()=>Infinity})=>'<div class="nsCards">'+(kind==='o'?'<button class="nsCard nsNoDoor" data-skin="o0" aria-pressed="'+(chosen==='o0')+'">'+icon('erase')+picked(chosen==='o0')+'<b>Gỡ cửa</b><small class="have">Tường trơn</small></button>':'')+buildCells.filter(key=>key[0]===kind).map(key=>{const n=left(key);return '<button class="nsCard" data-skin="'+key+'" aria-pressed="'+(key===chosen)+'" aria-label="'+label(state,key,free,n)+'">'+part(key)+picked(key===chosen)+'<b>'+skinOf(key).name+'</b>'+(cost(state,key,free,n)||'<small class="have">'+(free?'Mượn':freeSkin(key)?'Miễn phí':key[0]==='o'?'Có '+n:'Đã có')+'</small>')+'</button>'}).join('')+'</div>';
+const label=(state,key,free,left)=>{const q=skinOf(key);return q.name+(ready(state,key,free,left)?!free&&bySquare(key)&&left<Infinity?', còn '+left+' '+pieceOf(key[0]):'':q.only&&!hasSkin(state,key)?', quà của khách quý':q.manor&&!hasSkin(state,key)?', có trong '+manors[q.manor].name:', '+priceOf(priceFor(key))+(bySquare(key)?' một '+pieceOf(key[0]):''))};
+export const swatches=(kind,{state,free,chosen,owned,left=plenty})=>'<div class="nsSwatches">'+skinCells.filter(key=>key[0]===kind&&(!owned||ready(state,key,free,left(key)))).map(key=>{const n=left(key);return '<button data-skin="'+key+'" aria-pressed="'+(key===chosen)+'" aria-label="'+label(state,key,free,n)+'">'+skinArt(key)+picked(key===chosen)+'<b>'+skinOf(key).name+'</b>'+(cost(state,key,free,n)||stockOf(key,free,n))+'</button>'}).join('')+'</div>';
+export const parts=(kind,{state,free,chosen,left=plenty})=>'<div class="nsCards">'+(kind==='o'?'<button class="nsCard nsNoDoor" data-skin="o0" aria-pressed="'+(chosen==='o0')+'">'+icon('erase')+picked(chosen==='o0')+'<b>Gỡ cửa</b><small class="have">Tường trơn</small></button>':'')+buildCells.filter(key=>key[0]===kind).map(key=>{const n=left(key);return '<button class="nsCard" data-skin="'+key+'" aria-pressed="'+(key===chosen)+'" aria-label="'+label(state,key,free,n)+'">'+part(key)+picked(key===chosen)+'<b>'+skinOf(key).name+'</b>'+(cost(state,key,free,n)||'<small class="have">'+(free?'Mượn':freeSkin(key)?'Miễn phí':key[0]==='o'?'Có '+n:'Đã có')+'</small>')+'</button>'}).join('')+'</div>';
 // Walls or floors, and how much one touch changes.
 const scopeNames={w:{one:'Từng mảng',line:'Cả bức',room:'Cả phòng',out:'Mặt ngoài',all:'Mọi phòng'},f:{one:'Từng ô',room:'Cả phòng',all:'Mọi phòng'}};
 export const paintTabs=(k,scope)=>'<div class="nsTabs nsPaint" role="group" aria-label="Sơn">'+[['w','wall','Tường'],['f','tile','Sàn']].map(([t,i,n])=>'<button data-tab="'+t+'" aria-pressed="'+(k===t)+'">'+icon(i)+n+'</button>').join('')+'</div><div class="nsScope" data-row="scope" role="group" aria-label="Mỗi lần chạm đổi bao nhiêu">'+Object.entries(scopeNames[k]).map(([s,t])=>'<button data-scope="'+s+'" aria-pressed="'+(s===scope)+'">'+t+'</button>').join('')+'</div>';
@@ -217,16 +219,18 @@ export const roofRow=on=>'<div class="nsDots" data-row="roof" role="group" aria-
 // Under the list: what is on show in the home right now, what it adds, and the
 // one step that makes it stay.
 const useWord={w:{one:'Dán mảng này',line:'Dán bức này',room:'Dán phòng này',out:'Dán mặt ngoài',all:'Dán mọi phòng'},f:{one:'Lát ô này',room:'Lát phòng này',all:'Lát mọi phòng'}};
-export const buyBar=(state,key,user,free,trial,left)=>{
+// `short` is how many of it must be bought for what is on show, 0 when all is there.
+export const buyBar=(state,key,user,free,trial,short)=>{
  if(key==='o0')return '';
- const mine=ready(state,key,free,left),shown=trial?.key===key;
+ const mine=free||!short,shown=trial?.key===key,k=key[0],squares=bySquare(key);
  if(mine&&!shown)return '';
  const p=skinOf(key),i=giver(key),off=shown?'<button class="nsOff" data-do="untry" aria-label="Bỏ xem thử '+p.name+'" title="Bỏ xem thử">'+icon('close')+'</button>':'',
   say='<p><b>'+p.name+'</b> '+(shown?'<span class="nsLive">'+icon('eye')+'Đang xem thử'+(trial.gain>0?' · '+icon('heart')+'+'+money(trial.gain):'')+'</span>':'');
- if(mine)return '<div class="nsBuy">'+say+'</p>'+off+'<button class="go" data-do="useSkin">'+useWord[key[0]][trial.scope]+'</button></div>';
+ if(mine)return '<div class="nsBuy">'+say+'</p>'+off+'<button class="go" data-do="useSkin">'+useWord[k][trial.scope]+'</button></div>';
  if(p.only&&!hasSkin(state,key))return '<div class="nsBuy">'+say+' Quà của '+ranks[vipJobs[i].rank].name.toLowerCase()+', khi bạn làm xong đơn “'+vipJobs[i].name+'”.</p>'+off+'<button data-do="vip">'+icon('mail')+'Xem đơn</button></div>';
  if(p.manor&&!hasSkin(state,key))return '<div class="nsBuy">'+say+' Có trong '+manors[p.manor].name+'.</p>'+off+'<button data-manor="'+p.manor+'">'+icon('home')+'Mẫu nhà</button></div>';
- return '<div class="nsBuy">'+say+(p.level>state.level?'':' <span class="way">'+(key[0]==='o'?'Mua một cái, gắn được một chỗ.':'Mua một lần, dùng bao nhiêu cũng được.')+'</span>')+'</p>'+off+(p.level>state.level?'<button data-do="grow">'+icon('lock')+'Mở ở cấp nhà '+p.level+'</button>':lacks(p,user)?'<button data-do="purse">Thiếu '+amount(lacks(p,user),kindOf(p))+'</button>':'<button class="go" data-do="buySkin">Mua '+tag(p)+'</button>')+'</div>'
+ const pay=priceFor(key,short),piece=pieceOf(k),all=shown&&trial.count-short,way=k==='o'?'Mua một cái, gắn được một chỗ.':!squares?'Mua một lần, dùng cho cả nhà.':!shown?'Chạm '+(k==='f'?'sàn':'tường')+' để xem thử. Mỗi '+piece+' '+priceOf(priceFor(key))+'.':all>0?'Đã có '+all+' '+piece+', cần thêm '+short+'.':'Mỗi '+piece+' '+priceOf(priceFor(key))+'.';
+ return '<div class="nsBuy">'+say+(p.level>state.level?'':' <span class="way">'+way+'</span>')+'</p>'+off+(p.level>state.level?'<button data-do="grow">'+icon('lock')+'Mở ở cấp nhà '+p.level+'</button>':squares&&!shown?'':lacks(pay,user)?'<button data-do="purse">Thiếu '+amount(lacks(pay,user),kindOf(pay))+'</button>':'<button class="go" data-do="buySkin">Mua '+(squares?short+' '+piece+' ':'')+tag(pay)+'</button>')+'</div>'
 };
 
 // ---- The piece in hand --------------------------------------------------------

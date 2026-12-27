@@ -457,8 +457,13 @@ export const grounds=[{name:'Cỏ xanh',a:'#8fcf6a',b:'#79bd58',price:0,level:1}
  {name:'Đồng hoa sao',pattern:'starmeadow',a:'#237a72',b:'#165a5f',edge:0x2f9488,price:3400,level:9},{name:'Thảm anh đào',pattern:'petalfall',a:'#6fb74c',b:'#ee6c9a',edge:0xf08bb0,price:1900,level:7},
  {name:'Đồng oải hương',pattern:'lavender',a:'#7038c8',b:'#3f7f3a',edge:0x8355d0,price:2600,level:8},{name:'Sân ngọc hoàng cung',pattern:'jadecourt',a:'#2a9a78',b:'#dc9a24',edge:0x2f9a78,price:4600,level:10}];
 const skinRow={price:['Giá',gold],level:['Mở ở cấp nhà',step]};
-table('nest.walls',{area:'nest',title:'Giấy dán tường và sơn',name:p=>p.name},walls,skinRow);
-table('nest.floors',{area:'nest',title:'Sàn nhà',name:p=>p.name},floors,skinRow);
+const byPiece={note:'Giá ở đây là giá cho một phòng vừa. Người chơi trả theo ô, xem nhóm Tổ Ấm · Gạch và giấy dán tường tính theo ô.'};
+table('nest.walls',{area:'nest',title:'Giấy dán tường và sơn',...byPiece,name:p=>p.name},walls,skinRow);
+table('nest.floors',{area:'nest',title:'Sàn nhà',...byPiece,name:p=>p.name},floors,skinRow);
+// Papers and floors are paid for square by square.
+export const squares=numbers('nest.squares',{area:'nest',title:'Tổ Ấm · Gạch và giấy dán tường tính theo ô'},{
+ room:[20,'Giá một mẫu đủ cho mấy ô gạch hoặc mảng tường',{unit:'ô',min:1}],fill:[4,'Dùng ít nhất mấy ô thì mẫu được tính điểm ấm cúng',{unit:'ô',min:1}]
+});
 table('nest.roofs',{area:'nest',title:'Kiểu mái',name:p=>p.name},roofs,skinRow);
 table('nest.openings',{area:'nest',title:'Cửa và cửa sổ',name:p=>p.name},openings,skinRow);
 table('nest.grounds',{area:'nest',title:'Mặt đất',name:p=>p.name},grounds,skinRow);

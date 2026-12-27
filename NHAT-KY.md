@@ -2,6 +2,15 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Tổ Ấm: gạch lát và giấy dán tường tính theo ô (PR 108)
+
+- Lát bao nhiêu ô, dán bao nhiêu mảng tường thì trả bấy nhiêu. Nút mua ghi rõ số ô và số vàng, thẻ mẫu ghi giá một ô hoặc số ô còn lại. Bóc ra thì số ô quay về, dùng chỗ khác không mất tiền.
+- Giá một ô bằng giá mẫu cũ chia 20, admin sửa số 20 ở nhóm Gạch và giấy dán tường tính theo ô.
+- Mẫu đã mua trước đây, mẫu khách tặng, mẫu đi kèm nhà trọn bộ và mẫu miễn phí dùng không giới hạn. Mái và đất vẫn mua một lần cho cả nhà.
+- Xây thêm phòng mà hết ô thì phần mới dùng mẫu thường, có báo.
+- Mẫu mua theo ô phải dùng ít nhất 4 ô mới được tính điểm ấm cúng.
+- Đã chạy bài test Tổ Ấm và thử trên máy ảo màn dọc, ngang. Chưa thử trên điện thoại thật.
+
 ## 27/12/2026 · Tổ Ấm thêm bốn mẫu cầu thang và cách xây lên T3 (đẩy thẳng main, không PR)
 
 - Kệ Cầu thang gồm mẫu gỗ cũ, Trúc Xanh, Hoa Đào, Hoàng Gia và Ngân Hà. Giữ mã đồ cũ, thêm giá và điểm ở cuối bảng quản trị.

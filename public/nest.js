@@ -1,5 +1,5 @@
 import {releasePhoto} from './photo-export.js';
-import {decode,leftOf,lotOf,nestState,packs,placed,tally} from './nest-rules.js';
+import {counted,decode,leftOf,lotOf,nestState,packs,placed,tally} from './nest-rules.js';
 import {adoptDrafts,isVip,limitOf} from './nest-orders.js';
 import {ladders} from './nest-ladder.js';
 import * as view from './nest-view.js';
@@ -68,11 +68,13 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  // Placing freely: no grid, no walls that pull, pieces on top of each other.
  const isShelf=k=>['ngoc','canh'].includes(k);
  const left=key=>free()?Infinity:leftOf(ui.state,ui.home,key),usable=key=>left(key)>0;
+ // How many of a finish are missing: for what is on show, or for the next place.
+ const short=key=>{const n=left(key);return counted(key)&&ui.trial?.key===key?Math.max(0,-n):n>0?0:1};
  // What a new room is laid with. A floor that is only being looked at never counts.
  const floorKey=()=>usable(ui.laid)?ui.laid:'f0';
  const app={
   user,ui,box,save,name,profile,tone,toast,esc,onBack,offline,visit,session,find,wide,spot,scope,touched,paints,drafts,comeBackTo,
-  mine,free,room,vip,seen,isShelf,left,usable,floorKey,back
+  mine,free,room,vip,seen,isShelf,left,short,usable,floorKey,back
  };
  for(const part of [nestKeep,nestPage,nestDrawer,nestLessons,nestModes,nestYard,nestUse,nestTrial,nestHeld,nestDraft,nestReview,nestTouch,nestSheets,nestRise,nestRooms,nestVisits,nestPortals,nestMeet,nestGrand,nestTaps])Object.assign(app,part(app));
  const watch=new ResizeObserver(()=>{if(ui.scene)app.layout()});

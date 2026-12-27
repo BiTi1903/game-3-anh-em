@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as T from '../public/three.module.min.js';
-import {items,openings,jobs,levels} from '../public/nest-data.js';
+import {items,openings,jobs,levels,floors,walls,squares} from '../public/nest-data.js';
 import {tops,placesOf,inside,outside,beyond,under,keepOn,holds,laden,hangs,isDrape} from '../public/nest-tops.js';
-import {packs,nestState,decode,encode,emptyHome,addItem,setWall,kindAt,usedIn,countsOf,leftOf,gainSkin,validNest} from '../public/nest-rules.js';
+import {packs,nestState,decode,encode,emptyHome,addItem,setWall,kindAt,usedIn,countsOf,leftOf,gainSkin,validNest,bySquare,unitOf,wearing,trimToStock,tally} from '../public/nest-rules.js';
 import {layRoom,openTop,topOver,hang,hangUp,takeDown,covered,inWay,trouble,isTable} from '../public/nest-hands.js';
 import {doorTrouble} from '../public/nest-draft.js';
+import {manors} from '../public/nest-manors.js';
 import {player} from '../public/player.js';
 
 const near=(a,b,why)=>assert.ok(Math.abs(a-b)<1e-6,why+': '+a+' '+b);
@@ -147,4 +148,48 @@ test('The server charges for every door, and gives the basic pieces away',()=>{
  assert.ok(basics.length>=5&&basics.every(q=>q.level===1&&!q.gems));
  for(const q of basics)assert.equal(price(a,n=>{n.own[q.id]=(n.own[q.id]||0)+3}),0,q.id);
  assert.equal(price(a,n=>{n.own.sofa2=(n.own.sofa2||0)+2}),2*items.sofa2.price)
+});
+
+test('Tiles and papers are bought by the square, and those from before never run out',()=>{
+ const f=floors.findIndex(q=>q.price>0&&!q.only),w=walls.findIndex(q=>q.price>0&&!q.only),tile='f'+f,paper='w'+w,gift='f'+floors.findIndex(q=>q.only);
+ assert.ok(bySquare(tile)&&bySquare(paper)&&!bySquare(gift)&&!bySquare('f0')&&!bySquare('g1')&&!bySquare(key));
+ assert.equal(unitOf(tile),Math.max(1,Math.round(floors[f].price/squares.room)));assert.equal(unitOf(key),cost);
+ const s=nestState({start:0,level:2}),h=room(),lay=n=>{for(const t of [...h.floors[0].tiles.values()].slice(0,n))t.id=f};
+ assert.equal(leftOf(s,h,tile),0);lay(6);assert.equal(leftOf(s,h,tile),-6);
+ gainSkin(s,tile,6);assert.equal(s.counts[tile],6);assert.equal(leftOf(s,h,tile),0);gainSkin(s,tile,4);assert.equal(leftOf(s,h,tile),4);assert.equal(nestState({...s}).counts[tile],10);
+ // Bought whole before the counting, or given by a guest: no count and no end.
+ const old=nestState({start:0,level:2,skins:[tile,gift]});assert.equal(old.counts[tile],undefined);assert.equal(leftOf(old,h,tile),Infinity);assert.equal(leftOf(old,h,gift),Infinity);
+ gainSkin(old,tile,5);assert.equal(old.counts[tile],undefined);
+ // A stored plan with more than was bought comes back with plain squares.
+ lay(12);const back=decode(encode(h),{level:2,paid:s.skins,counts:s.counts});assert.equal(wearing(back,tile).length,10);assert.equal(back.floors[0].tiles.size,h.floors[0].tiles.size);
+ assert.equal(wearing(decode(encode(h),{level:2,paid:old.skins,counts:old.counts}),tile).length,12)
+});
+
+test('A room that outgrows the stock keeps what it had',()=>{
+ const f=floors.findIndex(q=>q.price>0&&!q.only),tile='f'+f,w=walls.findIndex((q,i)=>q.price>0&&!q.only&&!packs[0].skins.includes('w'+i)),paper='w'+w,s=nestState({start:0,level:3}),h=room();
+ for(const t of h.floors[0].tiles.values())if(t.x<0)t.id=f;const was=encode(h),had=wearing(h,tile).length;gainSkin(s,tile,had+3);
+ assert.deepEqual(trimToStock(s,h,was),[]);
+ for(const t of h.floors[0].tiles.values())if(t.x===0)t.id=f;
+ // A new floor is laid in one pattern or not at all; a wall that moved keeps all it can.
+ const whole=decode(encode(h),{level:3});assert.deepEqual(trimToStock(s,whole,was,true),[tile]);assert.equal(wearing(whole,tile).length,had);
+ assert.deepEqual(trimToStock(s,h,was),[tile]);assert.equal(wearing(h,tile).length,had+3);assert.ok(wearing(h,tile).filter(([t])=>t.x<0).length===had);
+ // One square of a paper is no reason for points, a few of them are.
+ const bare=tally(h,3,s).skins,sides=[...h.floors[0].walls.values()];gainSkin(s,paper,20);
+ sides[0].a=w;assert.equal(tally(h,3,s).skins,bare);sides.slice(0,squares.fill).forEach(q=>q.a=w);assert.ok(tally(h,3,s).skins>bare)
+});
+
+test('The server charges for every square of tile and paper',()=>{
+ const f=floors.findIndex(q=>q.price>0&&!q.only),tile='f'+f,profile=nest=>({...player({hero:0,name:'Mây',xp:0}),coins:5000,xp:100,nest}),a=profile(nestState({start:0}));
+ const price=(was,change)=>{const n=copy(was);change(n.nest);return validNest(n,was)},more=n=>o=>gainSkin(o,tile,n);
+ assert.equal(price(a,more(7)),7*unitOf(tile));const some=copy(a);gainSkin(some.nest,tile,7);
+ assert.equal(price(some,more(5)),5*unitOf(tile));
+ for(const cheat of [n=>{n.counts[tile]=6},n=>{delete n.counts[tile]},n=>{n.counts[tile]=2.5},n=>{n.counts[tile]=1e6},n=>{n.counts.f0=3},n=>{n.counts['f'+floors.findIndex(q=>q.only)]=3}])assert.equal(price(some,cheat),false);
+ // The page from before buys the whole pattern, which then has no count.
+ assert.equal(price(a,n=>{n.skins.push(tile)}),floors[f].price);
+ const all=copy(a);all.nest.skins.push(tile);assert.equal(price(all,n=>{n.counts[tile]=5}),false);
+ // A grand home brings its papers and floors for good, also those that had a count.
+ const home=Object.values(manors).find(m=>m.skins.some(bySquare)),shared=home?.skins.find(bySquare);assert.ok(home);assert.ok(!Object.keys(home.counts).some(bySquare));
+ const rich=profile(nestState({start:0,level:levels.length}));gainSkin(rich.nest,shared,3);const buy=n=>{n.manors.push(home.id);for(const [k,v] of Object.entries(home.own))n.own[k]=(n.own[k]||0)+v;for(const k of home.skins)if(!n.skins.includes(k))n.skins.push(k);for(const [k,v] of Object.entries(home.counts))n.counts[k]=(n.counts[k]||0)+v};
+ assert.equal(price(rich,buy),home.price||0);assert.equal(price(rich,n=>{buy(n);delete n.counts[shared]}),home.price||0);
+ const after=copy(rich);buy(after.nest);const then=nestState(after.nest);assert.equal(then.counts[shared],undefined);assert.equal(leftOf(then,room(),shared),Infinity);assert.equal(validNest(profile(then),after),0);assert.equal(validNest(after,profile(then)),0)
 });
