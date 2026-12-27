@@ -1,4 +1,5 @@
 import {serverNow} from './clock.js';
+import {span} from './farm-controls.js';
 import {orders,recipes,crops,gates} from './farm.js';
 
 export function petName(value){
@@ -10,7 +11,7 @@ export function nextFood(f,now=serverNow()){
  const i=f.plots.reduce((first,p,i)=>p&&(first<0||p.ready<f.plots[first].ready)?i:first,-1);
  if(i<0)return {label:'Gieo cà rốt cho Pet',i};
  const p=f.plots[i],name=crops[p.crop].name.toLowerCase();
- return {i,label:p.ready<=now?'Hái '+name+' cho Pet':'Xem '+name+' · '+Math.ceil((p.ready-now)/1000)+'s'}
+ return {i,label:p.ready<=now?'Hái '+name+' cho Pet':'Xem '+name+' · '+span(p.ready-now)}
 }
 
 // Order indices rotate after delivery. Never redirect a pin to a new customer.

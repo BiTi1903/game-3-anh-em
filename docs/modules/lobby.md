@@ -2,7 +2,7 @@
 
 Điểm vào của game, màn sảnh, cửa sổ chung, Cài đặt, phim mở đầu và cài lên điện thoại.
 
-Đối chiếu tới commit `59c057f`.
+Đối chiếu tới commit `53c292e`.
 
 ## Luồng chính
 - Lớp trời ở màn tải dùng hai ảnh trong suốt `app/zodiac.svg` và `app/north-star.svg`. Nền Android khi WebView chưa sẵn sàng do ứng dụng vẽ riêng.
@@ -24,6 +24,8 @@
 - Phòng nhiều người (`call`, `sync`, `perform` trong `lobby-room.js`, `launch` trong `lobby-match.js`) cũng nằm ở đây, xem [multiplayer.md](multiplayer.md).
 
 ## Dễ sai
+- `#toast` phải nằm trên cửa sổ vừa mở, ví dụ báo lên cấp cùng lúc với quà. `MutationObserver` trong `lobby-window.js` lo việc này, đừng tự đặt `top` cho nó.
+- Đổi mẫu nhân vật thì chạy lại `scripts/welcome-art.mjs` để vẽ ba bạn nhỏ ở màn đăng nhập.
 - Thêm một mục chơi cần: nút hoặc dòng trong `game-menu.js`, `handlers` trong `lobby-actions.js`, cấp mở trong `journey.js`, tên trong `features` của `worker/settings.js` để admin đóng được.
 - Chọn trò cuộn bằng chính `#modal`, không phải `.body`. Màn ngang thấp có cột nhóm `.shelfNav`, `shelfNav()` trong `game-menu.js` đánh dấu nhóm đang xem và hiện mũi tên khi còn trò bên dưới. Cột chỉ có khi mở từ ba nhóm trở lên.
 - Tên ba đảo chỉ khai ở `places.js`.
@@ -60,6 +62,7 @@
 | `public/lobby-match.js` | Một trận: bắt đầu, tạm dừng, kết quả, nhận thưởng | `lobbyMatch` |
 | `public/lobby-maze.js` | Mê cung nhìn từ sảnh: chọn vườn, đua, vào và ra | `lobbyMaze` |
 | `public/lobby-panels.js` | Nhân vật, nhiệm vụ, tạp hóa, hồ sơ, cài đặt, cách chơi | `lobbyPanels` |
+| `public/lobby-pictures.js` | Chờ đủ ảnh của sảnh rồi mới bỏ màn tải | `picturesShown` |
 | `public/lobby-progress.js` | Nhiệm vụ, lên cấp, mở tính năng và `save` sau mỗi thay đổi | `lobbyProgress` |
 | `public/lobby-room.js` | Phòng chung: gọi máy chủ (`call`), đồng bộ (`sync`), nhận trạng thái mới (`setRoom`) | `lobbyRoom` |
 | `public/lobby-window.js` | Cửa sổ chung `panel`, thông báo ngắn `toast`, tải trò `openMode` | `lobbyWindow` |
@@ -77,6 +80,7 @@
 | `scripts/loading_island.py` | Ảnh tải cũ, giữ tham khảo |  |
 | `scripts/lobby_isles.py` ~1200 | Blender: cảnh sảnh |  |
 | `scripts/lobby_sky.py` | Vẽ trời |  |
+| `scripts/welcome-art.mjs` | Vẽ ba bạn nhỏ ở màn đăng nhập bằng mẫu nhân vật trong game |  |
 | `scripts/check-welcome-film.mjs` ~500 | Trình duyệt: phim mở đầu |  |
 | `tests/discoveries.test.mjs` | Sổ khám phá |  |
 | `tests/dismiss.test.mjs` | Đóng cửa sổ |  |

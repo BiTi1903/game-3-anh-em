@@ -12,7 +12,7 @@ function sprite(sheet,id){
  return '<i aria-hidden="true" class="illustration '+sheet+'" style="background-position:'+((id%4)*100/3)+'% '+(Math.floor(id/4)*100/3)+'%"></i>'
 }
 export const art=id=>id==='food'?farmIcon(7):id==='star'?farmIcon(6):id==='egg'
- ?'<img class="illustration" src="art/pet-egg.webp" alt="Trứng pet">'
+ ?'<img class="illustration" src="art/pet-egg.webp" alt="Trứng Pet">'
  :typeof id==='number'&&id>=12?sprite('produce rareCrop rare'+id,[1,11,5][id-12])
  :sprite('produce',cells[id]??id);
 export const emblem=id=>sprite('badgeArt',id);

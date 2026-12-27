@@ -2,7 +2,7 @@
 
 42 loài Pet trên bốn đảo 3D: ấp trứng, chăm sóc, ca làm, thám hiểm, xây đảo và mọi mẫu Pet.
 
-Đối chiếu tới commit `70c0a05`.
+Đối chiếu tới commit `53c292e`.
 
 ## Luồng chính
 - Giao diện là một phần của màn nông trại, cách các phần nối nhau xem [farm.md](farm.md). `farm-isles.js`: `habitatList` bản đồ bốn đảo, `zonePage` một hòn đảo, `upgradeIsland` nâng đảo. `farm-pet.js`: `showPet` hồ sơ. `farm-nursery.js`: `nursery` nhà ấp, `collection` Sổ Pet, `expedition` thám hiểm. `farm-build.js`: `construction` sơ đồ xây.
@@ -11,6 +11,7 @@
 - Luật chăm sóc cũng là `tend()` trong `farm.js`: `meal`, `evolveFeed`, `stroke`, `brush`, `bath`, `ball`, `feast`, `work`, `gather`, `travel`, `return`, `hatch`, `breed`, `gild`, `mastery`, `awaken`.
 
 ## Mẫu Pet
+- Pet chưa gặp trong Sổ khám phá là bóng đen có dấu hỏi, tên vẫn đọc được khi mở.
 - Bản đồ chuẩn bị trước một số mẫu đã tải của đảo gần nhất. Khi vào đảo, ưu tiên hình tĩnh sẵn có, sau đó mới thêm khớp lúc tay đã dừng. `scripts/measure-map.mjs --cpu` theo dõi khung hình từ `island-paint.js` và `reef.js`.
 - `makePet` trong `pets.js` là cửa vào duy nhất, rồi chọn nhóm mẫu: `island-pets.js`, `dragon.js`, `guardians.js`, `pet-prism.js` (ngũ sắc, cỡ lớn ở `pet-titans.js`). Mặt và lông dùng chung ở `pet-look.js`, nhịp cử động ở `pet-motion.js`.
 - Dáng theo cấp nằm ở `pet-evolution.js`. Bậc dáng 10 là đã thức tỉnh.

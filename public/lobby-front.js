@@ -129,7 +129,7 @@ export function lobbyFront(app){
    const maxSeats=ui.connection?.race?.seats||4;
    const label=ui.connection?'<button data-act="invite" class="code">'+ui.connection.code+' '+ic('copy')+'</button>':'Chơi chung';
    const body='<div class="party-title">'+label+'<b>'+members.length+'/'+maxSeats+'</b></div><div class="actions">'+(ui.connection?
-   act('invite',ic('copy')+' Mời bạn','blue')+(owner()&&members.length>1?act('members','Kick'):'')+act('leave',ic('door')+' Rời<span> phòng</span>'):
+   act('invite',ic('copy')+' Mời bạn','blue')+(owner()&&members.length>1?act('members','Thành viên'):'')+act('leave',ic('door')+' Rời<span> phòng</span>'):
    act('join',ic('door')+' Nhập mã phòng','blue joinCode'))+'</div>';
    const looks=members.map(p=>p.id+':'+p.hero+':'+p.look).join('|')+'@'+me();
    if(room.dataset.looks!==looks){

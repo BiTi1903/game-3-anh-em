@@ -84,7 +84,7 @@ export function lobbyActions(app){
    item.setAttribute('aria-pressed','true');
    toast('Đã trang bị '+item.textContent)
   },
-  cameraMenu:()=>panel('Máy ảnh','<div class="cameraTools">'+act('soloPhoto','Chụp riêng','yellow')+(offline?'':act('groupPhoto','Ảnh nhóm','blue'))+act('poses',symbol('pose')+' Tạo dáng','light')+'</div>','camera'),
+  cameraMenu:()=>panel('Máy ảnh','<div class="cameraTools">'+act('soloPhoto','Chụp một mình','yellow')+(offline?'':act('groupPhoto','Chụp nhóm','blue'))+act('poses',symbol('pose')+' Tạo dáng','light')+'</div>','camera'),
   soloPhoto:()=>openMode(()=>import('./photo.js'),m=>m.photo({panel,user})),
   gunMod(i){const k=gunModNames[i]?.[0];if(!k)return;user.gunMods??={scope:true,muzzle:true,laser:true,charm:true};user.gunMods[k]=!user.gunMods[k];save();guns()},
   upgrade(i){const u=user.gun[user.hero];if(u[i]>=4)return;spend(gunPrices.cost[u[i]],()=>{u[i]++;earn({upgrade:1});guns()})},

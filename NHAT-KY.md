@@ -2,6 +2,19 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Sửa theo báo cáo rà soát, đợt 3: giao diện đồng bộ, vào game nhanh hơn khi mạng chậm (PR 99)
+
+- Vào game: trong lúc gõ tên và mật khẩu, máy tải trước các tệp của sảnh. Thanh tải luôn nhích, quá 9 giây thì báo mạng chậm. Sảnh hiện đủ hình một lần thay vì từng mảng, mã của đảo và bể cá tải sau.
+- Màn đăng nhập có ba bạn nhỏ vẽ lại bằng mẫu nhân vật hiện tại (`scripts/welcome-art.mjs`). Logo tách rõ Bí và Ẩn.
+- Mọi cửa sổ dùng một kiểu: đặt lại mật khẩu, thông báo, mua đồ, mời bạn, Sổ khám phá. Nút chính một màu vàng. Thông báo nổi không che hàng nút trên cùng và nằm trên cửa sổ vừa mở, ví dụ khi lên cấp cùng lúc nhận quà.
+- Cách gọi thống nhất trong cả game. Mê cung và Tìm màu ghi **Một mình** vì không có đối thủ máy.
+- Đảo Mây: chậu trống, khay hạt giống, dụng cụ và cửa sổ nhiệm vụ dễ đọc hơn. Đảo Pet dùng hết màn máy tính bảng.
+- Bếp: nút chính màu vàng, thẻ món tự sang bước kế, máy quay rộng hơn khi nằm ngang. Pizza và trân châu vẽ lại.
+- Caro và Bida: bàn không nhảy khi đổi lượt, tên dài kết thúc bằng dấu ba chấm. Tạo nhân vật có khung mặt gần hơn.
+- Tổ Ấm: bỏ nhóm đồ trùng tên, **Quê Việt** và **Lễ hội** gom đủ món cùng phong cách, phong cách khác nằm trong **Tất cả**.
+- Màn rộng 320, màn nằm ngang và các nút nhỏ: hết đè nhau, nút đủ lớn để chạm.
+- Đã chạy hơn 400 bài test liên quan, 12 bài kiểm tra giao diện, và xem trên máy ảo từ 320 tới 844, dọc và ngang, có hai người chơi Caro. Chưa thử trên điện thoại thật và mạng di động thật.
+
 ## 27/12/2026 · Sửa theo báo cáo rà soát, đợt 2: nhìn rõ trong nhà, trò nhỏ có kết quả đầy đủ (PR 98)
 
 - Tổ Ấm: hết sương mờ khi đứng trong phòng ở hai camera theo nhân vật. Ngoài vườn sương nhẹ và xa hơn. Tele tới nhà bạn thì đứng cạnh, không chồng lên bạn, và bảng tên thu nhỏ khi máy quay ở gần.

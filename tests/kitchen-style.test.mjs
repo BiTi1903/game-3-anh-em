@@ -115,3 +115,14 @@ test('Each topping stays finite and on the cake even at the rim',()=>{
   assert.ok(bounds.min.y>=-.001&&bounds.max.y<.35&&bounds.max.x<=.212,id)
  }
 });
+
+test('A pinned recipe can follow the cook: every ingredient belongs to one step',async()=>{
+ const {specials,stepParts,ingredient}=await import('../public/pantry.js');
+ assert.equal(stepParts.length,specials.length);
+ for(const [i,recipe] of specials.entries()){
+  const steps=stepParts[i],parts=steps.flat();
+  assert.equal(steps.length,recipe[5].length,recipe[0]);
+  assert.deepEqual([...parts].sort(),Object.keys(recipe[4]).sort(),recipe[0]);
+  for(const k of parts)assert.ok(ingredient[k],k)
+ }
+});

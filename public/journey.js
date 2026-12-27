@@ -26,9 +26,9 @@ export const featureNames={
 export const doorNotes={
  pets:'Ấp trứng, đón Pet và cho bé ăn nông sản vừa hái.',workshop:'Xay nông sản lấy thức ăn, nấu món theo công thức.',
  orders:'Giao nông sản để nhận sao, vàng và EXP.',farmQuests:'Sao và thức ăn cho từng mốc của vườn.',
- fish:'Nuôi đàn cá, cho ăn để kiếm ngọc.',camera:'Chụp riêng hoặc chụp nhóm.',guard:'Trồng cây chặn quái vào vườn.',visits:'Thăm đảo của bạn và tặng quà mỗi ngày.',
+ fish:'Nuôi đàn cá, cho ăn để kiếm ngọc.',camera:'Chụp một mình hoặc chụp nhóm.',guard:'Trồng cây chặn quái vào vườn.',visits:'Thăm đảo của bạn và tặng quà mỗi ngày.',
  kitchen:'Pha trà sữa, nướng pizza và mở quán.',trips:'Pet từ cấp 2 đi thám hiểm mang về hạt hiếm.',maze:'Tìm cổng xanh, một mình hoặc đua cùng bạn.',
- map:'Đấu súng Pixel trên 4 bản đồ.',guns:'Nâng súng và đổi skin.',ranks:'So điểm với mọi người.',caro:'Xếp năm quân liên tiếp để thắng.',
+ map:'Đấu súng Pixel trên 4 bản đồ.',guns:'Nâng súng và đổi mẫu súng.',ranks:'So điểm với mọi người.',caro:'Xếp năm quân liên tiếp để thắng.',
  dive:'Cho cá đi lặn để tìm vỏ ốc và vùng biển mới.',cards:'Đấu với ba máy hoặc bạn bè.',cargo:'Gửi hàng hai công đoạn, nhận ngọc cá.',
  build:'Dùng ngọc xây nhà, thác và đèn cho đảo.',pool:'Bida 8 bi, hai người.',decor:'Mua và sắp đặt đồ trang trí trong bể.',
  breed:'Ghép hai cá cấp 2 để có loài mới.',press:'Ép dâu nấu mật, cá ăn mật cho thêm ngọc.',colorFind:'Tìm ô khác màu trước khi hết giờ.',

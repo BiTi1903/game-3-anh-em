@@ -13,14 +13,14 @@ export function openTable({root,user,save,onBack,tone,offline,esc,copy,toast,joi
  root.innerHTML='<div class="felt poolLobby"><header>'+btn('exit',wayOut('Chọn trò'))+'<strong>Bida</strong>'+select+'</header>'+
   '<section class="cardMenu"><div class="poolLogo" aria-hidden="true"><i>1</i><i>8</i><i>9</i></div><h2>Bida hai người</h2>'+
   (offline?'':btn('create','Tạo bàn PvP · Tính hạng','blue')+'<div class="joinCards"><input aria-label="Mã bàn bida" placeholder="Mã bàn" autocapitalize="characters" maxlength="6">'+btn('join','Vào bàn')+'</div>')+
-  btn('local','Hai người chung máy','yellow')+'<small>'+turnMs/1000+' giây mỗi lượt. Kéo lùi rồi thả để đánh. Chạm đúng nhóm trước, sau đó phải có bi vào lỗ hoặc chạm băng. Dọn hết nhóm rồi đánh bi 8. Phạm lỗi hoặc hết giờ, đối thủ được đặt bi trắng.</small></section></div>';
+  btn('local','Hai người một máy','yellow')+'<small>'+turnMs/1000+' giây mỗi lượt. Kéo lùi rồi thả để đánh. Chạm đúng nhóm trước, sau đó phải có bi vào lỗ hoặc chạm băng. Dọn hết nhóm rồi đánh bi 8. Phạm lỗi hoặc hết giờ, đối thủ được đặt bi trắng.</small></section></div>';
  let cloth,clothKey,clock,deadline,turnLabel,placement;
  let board,c,pick,status,g,aim,portrait,scale,raf,prev,observer,elapsed=0;
  let room,request,timer,closed=false,sending=false,polling=false,confirming=false,settled=null,unlockAt=0;
  function mount(pockets){
   root.innerHTML='<div class="pool"><header>'+btn('exit',wayOut('Chọn trò'))+'<b>'+(room?'Bida · '+pockets+' lỗ':'Bida · 2 người')+'</b>'+
    (room?btn('copy',room.code):select)+'</header><div class="poolScore"><span role="status"></span><time></time></div><canvas aria-label="Bàn bida. Kéo lùi rồi thả để đánh."></canvas>'+
-   '<footer><span></span>'+(room&&!room.me?kickButton('data-pool="kick"',esc(room.players[1])):'')+btn('again','Ván mới','yellow')+'</footer></div>';
+   '<footer><span></span>'+(room&&!room.me?kickButton('data-pool="kick"',esc(room.players[1])):'')+btn('again','Chơi lại','yellow')+'</footer></div>';
   board=q('canvas');c=board.getContext('2d');pick=q('select');status=q('footer span');
   clock=q('time');turnLabel=q('.poolScore span');
   if(!room)deadline=Date.now()+turnMs;
@@ -124,8 +124,10 @@ export function openTable({root,user,save,onBack,tone,offline,esc,copy,toast,joi
    arc(x-5,y-7,3,'#ffffffc0')
   }
   if(confirming)return;
-  clock.hidden=g.rolling||g.winner!=null||Date.now()<unlockAt;
-  if(!clock.hidden)showClock(clock,deadline);
+  // The clock keeps its place while it is not running, so the table does not move.
+  const idle=g.rolling||g.winner!=null||Date.now()<unlockAt;
+  clock.style.visibility=idle?'hidden':'';
+  if(!idle)showClock(clock,deadline);
   if(g.rolling){
    if(turnLabel.textContent!=='Bi đang lăn…')turnLabel.textContent='Bi đang lăn…';
    if(status.textContent)status.textContent='';

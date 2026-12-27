@@ -86,13 +86,20 @@ const plan=i=>'<img alt="" width="420" height="300" src="art/nest-start'+i+'.web
 
 // ---- Drawer -----------------------------------------------------------------
 // Kho, Kho báu and the two special shelves come first, then those used last (`recent`).
-export const tabsOf=(kind,job,recent=[])=>{const all=shelvesOf(kind,job),pin=kind==='job'?1:4,late=recent.map(k=>all.slice(pin).find(t=>t[0]===k)).filter(Boolean);return [...all.slice(0,pin),...late,...all.slice(pin).filter(t=>!late.includes(t))]};
-const shelvesOf=(kind,job)=>[kind==='job'?['can','Khách cần']:['kho','Kho'],...(kind==='mine'?[['bau','Kho báu','gem']]:shopStyles.includes(job.like)?[]:[['@'+job.like,styles[job.like]]]),...cats,...shopStyles.map(k=>['@'+k,styles[k]])];
+// The other styles stand in the sheet of all shelves, and in the row once picked.
+export const tabsOf=(kind,job,recent=[])=>{const all=shelvesOf(kind,job),pin=kind==='job'?firstOf(kind,job).length:4,late=recent.map(k=>all.slice(pin).find(t=>t[0]===k)).filter(Boolean);return [...all.slice(0,pin),...late,...all.slice(pin).filter(t=>!late.includes(t)&&t[0][0]!=='@')]};
+// Two shelves hold a whole style: the pieces made for them, then the pieces of that
+// style from the other shelves. No shelf stands in the row twice.
+const whole=['viet','le'];
+export const onShelf=(tab,id)=>{const q=items[id];return tab[0]==='@'?q.style===tab.slice(1):q.cat===tab||whole.includes(tab)&&q.style===tab};
+// A guest's room opens with what is missing and the style the guest likes.
+const firstOf=(kind,job)=>kind==='job'?[['can','Khách cần'],whole.includes(job.like)?cats.find(([k])=>k===job.like):['@'+job.like,styles[job.like]]]:[['kho','Kho'],['bau','Kho báu','gem']];
+const shelvesOf=(kind,job)=>{const first=firstOf(kind,job);return [...first,...[...cats,...shopStyles.filter(k=>!whole.includes(k)).map(k=>['@'+k,styles[k]])].filter(([k])=>!first.some(t=>t[0]===k))]};
 // `ask` is a kind the guest still misses: it comes first.
 export const listOf=(tab,{state,placed,job,ask})=>
  tab==='kho'?Object.keys(items).filter(id=>(state.own[id]||0)>(placed[id]||0)).sort((a,b)=>!!placeOf(b)-!!placeOf(a)):
  tab==='can'?Object.keys(items).filter(id=>lent(job,id)&&items[id].tags.some(t=>job.needs[t])).sort((a,b)=>items[b].tags.includes(ask)-items[a].tags.includes(ask)||(items[b].style===job.like)-(items[a].style===job.like)):
- tab[0]==='@'?Object.keys(items).filter(id=>items[id].style===tab.slice(1)&&(job?lent(job,id):!placeOf(id))):shelves[tab]||[];
+ [...shelves[tab]||[],...tab[0]==='@'||whole.includes(tab)?Object.keys(items).filter(id=>items[id].cat!==tab&&onShelf(tab,id)&&(job?lent(job,id):!placeOf(id))):[]];
 export const tabRow=(tabs,on,name,news)=>'<div class="nsShelf"><button data-do="shelves" title="Tất cả loại đồ" aria-label="Tất cả loại đồ, tìm theo tên">'+icon('grid')+'<span>Tất cả</span></button><div class="nsTabs" data-row="tabs" role="group" aria-label="'+name+'">'+tabs.map(([k,t,ico])=>'<button data-tab="'+k+'" aria-pressed="'+(k===on)+'">'+(ico?icon(ico):'')+t+(k===news?'<em></em>':'')+'</button>').join('')+'</div></div>';
 // Every tool of the builder in sight. Taking down looks unlike putting up.
 export const toolGrid=(tools,on)=>'<div class="nsKit" role="group" aria-label="Dụng cụ" data-count="'+tools.length+'">'+tools.map(([k,t])=>'<button data-tab="'+k+'" aria-pressed="'+(k===on)+'">'+icon(k)+'<span>'+t+'</span></button>').join('')+'</div>';
@@ -117,7 +124,11 @@ const sieves=[['','Tất cả'],['co','Đang có'],['mua','Mua được'],['moi'
 // Shelves with a picture, or the pieces that answer to a word or a sieve.
 export function finds({query='',sieve='',kind,job,...seen}){
  const {state,placed,user}=seen,word=plain(query),stock=id=>(state.own[id]||0)-(placed[id]||0);
- if(!word&&!sieve)return '<div class="nsAlls">'+shelvesOf(kind,job).map(([k,t])=>{const id=k==='kho'?'shoebox':k==='bau'?sets[0].ids[7]:listOf(k,{...seen,job})[0];return '<button data-tab="'+k+'">'+(id?thumb(id):icon('box'))+'<b>'+t+'</b></button>'}).join('')+'</div>';
+ if(!word&&!sieve){
+  const grid=list=>'<div class="nsAlls">'+list.map(([k,t])=>{const id=k==='kho'?'shoebox':k==='bau'?sets[0].ids[7]:listOf(k,{...seen,job})[0];return '<button data-tab="'+k+'">'+(id?thumb(id):icon('box'))+'<b>'+t+'</b></button>'}).join('')+'</div>';
+  const all=shelvesOf(kind,job),byStyle=t=>t[0][0]==='@';
+  return grid(all.filter(t=>!byStyle(t)))+'<h3 class="nsByStyle">Theo phong cách</h3>'+grid(all.filter(byStyle))
+ }
  const list=Object.keys(items).filter(id=>(!word||plain(items[id].name+' '+styles[items[id].style]).includes(word))&&
   (job?lent(job,id):(!placeOf(id)||stock(id)>0||mayBuy(id,state,user))&&(!sieve||(sieve==='co'?state.own[id]>0:sieve==='moi'?!state.own[id]:mayBuy(id,state,user)&&canPay(items[id],user)))));
  if(!job)list.sort((a,b)=>(items[a].level>state.level)-(items[b].level>state.level)||items[a].price-items[b].price);

@@ -61,7 +61,7 @@ export function fishBook(app){
   }
   for(const b of book.querySelectorAll('[data-ready]')){
    const n=left(+b.dataset.ready);
-   const label=n?Math.ceil(n/60)>1?Math.ceil(n/60)+' phút':n+'s':b.dataset.title;
+   const label=n?Math.ceil(n/60)>1?Math.ceil(n/60)+' phút':n+' giây':b.dataset.title;
    if(b.disabled!==(n>0))b.disabled=n>0;
    if(b.textContent!==label)b.textContent=label
   }

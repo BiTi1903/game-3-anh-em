@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {items,cats} from '../public/nest-data.js';
+import {items,cats,jobs} from '../public/nest-data.js';
 import {special,gates} from '../public/nest-special.js';
 import {spells,plays,cheers,canCast,isSpecial,gleams} from '../public/nest-spells.js';
 import {showOf,flights} from '../public/nest-magic.js';
@@ -127,7 +127,22 @@ test('The shop keeps gold and diamonds apart in words and pictures',()=>{
  const it={id:'zslipper',n:1,s:100,y:0,r:0,c:0},panel=more=>view.inspector(it,{...s,ghost:true,room:9,gain:4,short:-1,...more});
  assert.match(panel(),/data-do="purse">Thiếu .*nsGem.*>5</);assert.match(panel({user:{coins:0,gems:45}}),/class="go gem" data-do="buy".*nsGem.*>45</);
  const sheet=view.purseSheet({coins:9,gems:4,want:{n:5,kind:'gem',name:'giày thủy tinh'},topup:false});assert.match(sheet,/thiếu <b>5 kim cương<\/b>/);assert.doesNotMatch(sheet,/topup/);assert.match(view.purseSheet({coins:9,gems:4,topup:true}),/data-away="topup"/);
- // Every piece has one look: it is turned, bought and put away, nothing else.
- for(const held of [panel(),panel({ghost:false}),panel({ghost:false,part:'more'}),panel({ghost:false,free:true})]){const tools=[...held.matchAll(/data-tool="(\w+)"/g)].map(m=>m[1]);assert.ok(tools.includes('turn')&&!tools.some(k=>['color','size','loose','demo'].includes(k)),tools.join());assert.doesNotMatch(held,/data-(slide|knob|tint|wood)|Chỉnh|Tự do|Màu/)}
+ // A piece is turned, bought and put away here. Its look waits behind Chỉnh mẫu.
+ for(const held of [panel(),panel({ghost:false}),panel({ghost:false,part:'more'}),panel({ghost:false,free:true})]){const tools=[...held.matchAll(/data-tool="(\w+)"/g)].map(m=>m[1]);assert.ok(tools.includes('turn')&&!tools.some(k=>['color','size','loose','demo'].includes(k)),tools.join());assert.doesNotMatch(held,/data-(slide|knob|tint|wood)|Chỉnh(?! mẫu)|Tự do|Màu/)}
  assert.ok(!view.inspector({...it,id:Object.keys(items).find(id=>items[id].kind==='w')},{...s,ghost:true,room:9}).includes('nsTools'),'nothing to turn on a wall')
+});
+
+test('No shelf stands in the row twice, and a whole style is on its own shelf',()=>{
+ for(const [kind,job] of [['mine',null],...jobs.map(job=>['job',job])]){
+  const row=view.tabsOf(kind,job),keys=row.map(t=>t[0]),names=row.map(t=>t[1]);
+  assert.equal(new Set(keys).size,keys.length,names.join());assert.equal(new Set(names).size,names.length,names.join())
+ }
+ const state={state:own(3),placed:{}};
+ for(const k of ['viet','le']){
+  const list=view.listOf(k,state);
+  assert.equal(new Set(list).size,list.length);
+  for(const id of view.shelves[k])assert.ok(list.includes(id),id);
+  for(const id of list)assert.ok(view.onShelf(k,id),id);
+  assert.ok(list.length>=view.shelves[k].length)
+ }
 });

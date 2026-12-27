@@ -45,8 +45,7 @@ body #modal .mirror button[data-room]{background:color-mix(in srgb,var(--ui-bar)
  #modal .preferences .quality>div{gap:3px}
  #modal .preferences button{min-width:0;min-height:37px;font-size:13px;padding:4px}
  #modal .preferences .quality small{display:block;margin:7px 0 0}
- #modal .questPanel{grid-template-columns:minmax(0,44%) 1fr}
- #modal .questPanel .growthTrack{margin:2px 0;padding:8px}
+ #modal .questPanel .growthTrack{padding:8px}
  #modal .questPanel .growthTrack div{gap:2px;font-size:12px}
  #modal .questPanel .questList{gap:5px;margin:0}
  #modal .questPanel .row{padding:4px 6px;font-size:13px;gap:4px}

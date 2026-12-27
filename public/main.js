@@ -1,22 +1,34 @@
 // Keep the sign-in path independent of WebGL, rooms and the game engines.
 const loading=document.getElementById('islandLoad'),track=loading.querySelector('.sailTrack');
-function progress(n){
- loading.hidden=false;
+const words=loading.querySelector('strong'),hello=words.textContent;
+// Between two steps the bar creeps towards the next one, slower and slower, so that a weak
+// signal never leaves it standing still. After a while the words say why it takes long.
+let at=8,until=23,began=Date.now();
+function progress(n,next=n){
+ if(loading.hidden){loading.hidden=false;began=Date.now();words.textContent=hello}
+ at=Math.max(at,n);until=next;
  track.setAttribute('aria-valuenow',n);
- track.style.setProperty('--ready',n+'%')
+ track.style.setProperty('--ready',at+'%')
 }
+const creep=setInterval(()=>{
+ if(loading.hidden)return;
+ at+=(until-at)*.035;
+ track.style.setProperty('--ready',at.toFixed(1)+'%');
+ if(Date.now()-began>9000&&words.textContent===hello)words.textContent='Mạng đang chậm, game vẫn đang tải…'
+},250);
 try{
  const {resume,loadStyles,dismissOutside}=await import('./profile.js');
  dismissOutside();
- progress(23);
+ progress(23,52);
  const user=await resume(()=>{loading.hidden=true});
- progress(55);
+ progress(55,80);
  const sendRoom=options=>fetch('/api/room',{...options});
  const [{enterIsland}]=await Promise.all([import('./island.js'),loadStyles()]);
- progress(82);
- await enterIsland(user,sendRoom);
- progress(100);
- requestAnimationFrame(()=>requestAnimationFrame(()=>loading.remove()))
+ progress(82,99);
+ await enterIsland(user,sendRoom,()=>{
+  clearInterval(creep);progress(100);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>loading.remove()))
+ })
 }catch(error){
  console.error(error);
  const dialog=document.createElement('dialog');

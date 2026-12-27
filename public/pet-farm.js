@@ -61,7 +61,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
  const root=document.querySelector('.skyFarm'),modal=root.closest('dialog');
  modal.classList.add('farmView');
  root.innerHTML='<header>'+button('exit',glyph('back')+'Về')+'<div class="placeTitle"><strong>'+places.farm+'</strong><button class="farmMoney" data-farm="words" data-index="0">'+art('star')+'<b></b>'+art('food')+'<b></b></button></div><button data-farm="library" data-index="0" aria-label="Thư viện">'+glyph('library')+'<span>Thư viện</span></button><button data-farm="fullscreen" aria-label="Toàn màn hình" aria-pressed="false">'+glyph('expand')+'</button><button data-farm="guide" aria-label="Cách chơi">'+glyph('help')+'</button>'+'</header>'+
-  '<div class="farmLayout"><div class="petHome"><div class="petStage"><canvas tabindex="0" role="button" aria-label="Xem pet"></canvas><div class="eggHome"></div></div><div class="petInfo"></div></div>'+
+  '<div class="farmLayout"><div class="petHome"><div class="petStage"><canvas tabindex="0" role="button" aria-label="Xem Pet"></canvas><div class="eggHome"></div></div><div class="petInfo"></div></div>'+
   '<div class="gardenPage"></div></div><nav>'+tabs.map((label,i)=>button('tab',farmIcon(i)+'<span>'+label.replace('Đảo ','<span class="roomy">Đảo </span>')+'</span><b hidden></b>',i)).join('')+
    // The third island is one tap away. Its Back button returns to this tab.
    button('reef','<img class="illustration" alt="" src="art/isle-reef.webp"><span>San Hô</span><b hidden></b>',0)+'</nav>'+

@@ -29,7 +29,7 @@ function petGoal(f,id){
  const parents=parentsNeeded(egg).filter(k=>!f.hatched.includes(k)||petLevel({farm:f},k)<egg.level);
  if(parents.length)goals.push(parents.map(k=>names[k]).join(' và ')+' cấp '+egg.level);
  for(const t of trialProgress(f,id))if(t.value<t.goal)goals.push(t.label+' '+t.value+'/'+t.goal);
- if(f.stars<egg.stars)goals.push('Thêm '+(egg.stars-f.stars)+' sao');
+ if(f.stars<egg.stars)goals.push('Còn thiếu '+(egg.stars-f.stars)+' sao');
  if(f.nest)goals.push('Đón trứng đang ấp');
  return goals.join(' · ')
 }

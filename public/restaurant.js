@@ -316,7 +316,9 @@ export function restaurant({root,user,read,aim,tap,head,blocked,ready,failed}){
   const {players,state}=r;now=r.now;
   if(cw!==width||ch!==heightPx){
    width=cw;heightPx=ch;
-   canvasTop=canvas.offsetTop;cam.aspect=width/heightPx;cam.fov=cam.aspect<1?76:63;cam.updateProjectionMatrix();
+   canvasTop=canvas.offsetTop;cam.aspect=width/heightPx;
+   // A phone on its side sees a little more, so the name of the shop is in the picture.
+   cam.fov=cam.aspect<1?76:heightPx<480?70:63;cam.updateProjectionMatrix();
   }
   // Express the observed frame time relative to this scene's target.
   // Keep adapting while alone and idle, including on software WebGL.

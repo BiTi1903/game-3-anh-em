@@ -389,7 +389,7 @@ body :is(#modal,#tableGames,#duels) button.kick[data-sure]{background:var(--go);
 body :is(#modal,#tableGames,#duels) button.kick[hidden]{display:none}
 #modal .player:has(.kick){height:auto;min-height:calc(var(--tap) + 8px);padding-right:5px}
 #tableGames .seats .kick{margin:4px auto 0}
-#duels .duelSide>.kick{justify-self:center;margin:0}
+#duels .duelFoot>.kick{justify-self:stretch;margin:0}
 .roomGuests{display:grid;gap:6px;margin-bottom:12px}
 .roomGuests:empty{display:none}
 .roomGuests>div{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 14px;border-radius:14px;background:var(--ui-chosen);color:var(--text);font:750 16px Nunito}

@@ -36,6 +36,22 @@ export const specials=[
  ['Matcha dâu','cup',500,2,{strawberry:50,milk:200,matcha:10,water:80,ice:80},['Cho dâu và đá vào ly.','Rót sữa tươi để tạo tầng màu.','Cho matcha và nước vào sau cùng.']],
  ['Bánh vườn xanh','cake',20,2,{icing:60,kiwi:50,berry:20,sprinkles:10},['Chọn cốt trà xanh.','Phủ kem và xếp kiwi theo vòng tròn.','Thêm việt quất và cốm màu.']]
 ];
+// The ingredients each step above adds. A step without any is about the cup, the base,
+// the baking or the serving.
+export const stepParts=[
+ [['pearl','brown'],['blackTea','milk','ice'],[]],
+ [[],['sauce','cheese','oil'],['basil']],
+ [[],['icing','strawberries'],['berry']],
+ [['pearl'],['brown','ice'],['milk']],
+ [['sauce','garlic'],['shrimp','cheese','chili'],[]],
+ [['jelly','ice'],['greenTea','passion','sugar'],[]],
+ [['oil'],['cheese','cheddar','blue'],['parmesan']],
+ [['icing'],['chocolate'],['strawberries','almond']],
+ [['taro'],['oolong','milk'],['pearl','ice']],
+ [['sauce'],['cheese','pepperoni','olive'],[]],
+ [['strawberry','ice'],['milk'],['matcha','water']],
+ [[],['icing','kiwi'],['berry','sprinkles']]
+];
 export const counters={bar:'cup',bakery:'cake',dough:'pizza'};
 export const furniture={tea:'Trà & sữa',sweet:'Siro & quả',cold:'Topping',dairy:'Sốt & phô mai',savory:'Thịt & rau',oven:'Lò nướng',cake:'Bánh kem',bench:'Kệ đặt món',bar:'Pha trà',bakery:'Làm bánh',dough:'Pizza',serve:'Giao món',table:'Bàn ăn',plant:'Cây',seat:'Ghế'};
 export const pitch=1.25;

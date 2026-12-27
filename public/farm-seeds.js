@@ -102,6 +102,8 @@ export function farmSeeds(app){
   const why=traits[ui.homeward].crop===i?'thích':petDiet(ui.homeward).includes(i)?'ăn được':habitats[homeFor(ui.homeward)].crop===i?'cho ca làm':'';
   return why&&'<i class="forPet" title="'+names[ui.homeward]+': '+why+'">'+icon(ui.homeward)+why+'</i>'
  }
+ // Past ten minutes a card needs no seconds.
+ const growLabel=ms=>span(ms<6e5||ms>=36e5?ms:Math.round(ms/6e4)*6e4);
  function seedTray(){
   const {from,to,seed}=ui.tray,aimed=from>=0,plot=aimed?from:nextPlot(),wanted=wantedCrops();
   const empty=ui.f.plots.filter(p=>!p).length;
@@ -109,9 +111,9 @@ export function farmSeeds(app){
   const hand=seed<0?ui.crop:seed,held=crops[hand];
   const cards=openSeeds().map(i=>{
    const {name,need}=crops[i],cost=seedCost(i),locked=need>ui.f.harvests;
-   const hint=locked?pointsText(ui.f,need):span(growTime(ui.f,i,plot))+'<br>+'+points(crops[i].points)+' điểm';
+   const hint=locked?pointsText(ui.f,need):growLabel(growTime(ui.f,i,plot))+'<br>+'+points(crops[i].points)+' điểm';
    return '<button data-farm="seed" data-index="'+i+'" aria-pressed="'+(i===hand)+'"'+(locked||ui.f.seeds<cost?' disabled':'')+'>'+
-    cropPicture(i)+unseen(name+' ')+'<small>'+hint+'</small>'+(locked?'':seedStock(i))+(locked?'':wanted.has(i)?'<i>Đơn cần</i>':petNeed(i))+'</button>'
+    cropPicture(i)+'<b>'+name+'</b> <small>'+hint+'</small>'+(locked?'':seedStock(i))+(locked?'':wanted.has(i)?'<i>Đơn cần</i>':petNeed(i))+'</button>'
   }).join('');
   const about=seed>=0?'<b>Đang cầm '+cropTag(hand)+'</b> Chạm chậu trống để gieo tiếp.':cropTag(hand)+' +'+points(held.points)+' điểm vườn khi hái. '+withIcons(millRate(held).replace('→','xay được'))+'.';
   return '<section class="seedTray" aria-label="Chọn giống để gieo"><div class="trayHead"><b role="status">'+(seed<0?'Chọn hạt giống':'Gieo tiếp')+'<small>'+place+'</small></b>'+
@@ -150,7 +152,7 @@ export function farmSeeds(app){
    const cost=seedCost(i),qty=cost?Math.min(amount,Math.floor(ui.f.seeds/cost)):amount;
    const price=cost?cost+' hạt/chậu · '+(qty?'Gieo '+qty+'/'+amount:'Thiếu '+(cost-ui.f.seeds)):'Miễn phí';
    const hint=need>ui.f.harvests?pointsText(ui.f,need):span(growTime(ui.f,i,plot))+' · +'+points(crops[i].points)+' điểm · Xay '+millRate(crops[i])+' · '+price;
-   return button('seed',cropPicture(i)+unseen(name+' ')+'<small>'+hint+'</small>'+(need>ui.f.harvests?'':petNeed(i)),i,need>ui.f.harvests||!qty,i===ui.crop?'gold':'')
+   return button('seed',cropPicture(i)+'<b>'+name+'</b> <small>'+hint+'</small>'+(need>ui.f.harvests?'':petNeed(i)),i,need>ui.f.harvests||!qty,i===ui.crop?'gold':'')
   });
   dialog('Chọn giống để gieo','<p>'+label+'</p>'+seedBalance(0)+'<div class="seedBook seedOptions">'+seeds.join('')+'</div>','',button('dismiss','Hủy')+(ui.f.harvests>=gates.cook?button('library','Nâng giống'):''))
  }

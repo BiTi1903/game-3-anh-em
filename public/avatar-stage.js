@@ -275,7 +275,10 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   const portrait=petView&&tile&&!crop;
   // Fill the companion's own stage, with just enough headroom for a jump.
   const parlour=petView&&!tile&&!!crop;
-  const target=crop&&!parlour?crop[0]:focus?scale*1.37:(bounds.max.y+bounds.min.y)/2;
+  // A close look goes from the collar to the top of the hair or the hat. Wings reach
+  // higher than any hat and may run out of the picture.
+  const crown=focus&&!petView?Math.min(bounds.max.y,scale*2.02):0,collar=scale*.92;
+  const target=crop&&!parlour?crop[0]:crown?(crown+collar)/2:focus?scale*1.37:(bounds.max.y+bounds.min.y)/2;
   const width=Math.max(Math.abs(bounds.max.x),Math.abs(bounds.min.x),Math.abs(bounds.min.z),Math.abs(bounds.max.z));
   const places=lobby&&lineup.length?seats():[0];
   let groupMinX=Infinity,groupMaxX=-Infinity,groupMinY=bounds.min.y,groupMaxY=bounds.max.y;
@@ -293,10 +296,10 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   }
   const hasGroup=others.size&&Number.isFinite(groupMinX);
   const half=((hasGroup?groupMaxY:bounds.max.y)-(hasGroup?groupMinY:bounds.min.y))/2;
-  const span=portrait?half*1.05:parlour?Math.min(half*1.5,crop[1]):crop?crop[1]:focus?Math.max(.85*scale,bounds.max.y-target+.06):Math.max(half*1.13,1.02);
+  const span=portrait?half*1.05:parlour?Math.min(half*1.5,crop[1]):crop?crop[1]:crown?(crown-collar)/2+.05:focus?Math.max(.85*scale,bounds.max.y-target+.06):Math.max(half*1.13,1.02);
   const margin=fitting?Math.min(w*.22,54):0;
   const groupHalf=hasGroup?Math.max((groupMaxX-groupMinX)/2,places.at(-1)+.92)*1.06:0;
-  const need=portrait?(bounds.max.x-bounds.min.x)*.53:parlour?Math.min(width*1.16,crop[1]):hasGroup?groupHalf:crop?(petView?crop[1]:tile?span:.39):focus?Math.max(.77,scale*.73):width*1.11;
+  const need=portrait?(bounds.max.x-bounds.min.x)*.53:parlour?Math.min(width*1.16,crop[1]):hasGroup?groupHalf:crop?(petView?crop[1]:tile?span:.39):crown?scale*.44:focus?Math.max(.77,scale*.73):width*1.11;
   const a=Math.max(span,need*h/(w-2*margin),tilt&&!crop?Math.hypot(half,width)*1.08:0);
   cam.left=-a*w/h;cam.right=-cam.left;cam.top=a;cam.bottom=-a;
   const camX=hasGroup?(groupMinX+groupMaxX)/2:portrait?(bounds.max.x+bounds.min.x)/2:0;

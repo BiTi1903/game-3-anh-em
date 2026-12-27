@@ -13,7 +13,8 @@ export const packOf=clip=>clip.includes('/')?clip.split('/')[0]:home.get(clip.re
 const entry=clip=>clip.includes('/')?clip.split('/')[1]:clip.replace('~','');
 
 async function download(pack){
- const response=await fetch('art/sound/'+pack+'.bin');
+ // Only the button sounds are wanted at once. The large packs let the game go first.
+ const response=await fetch('art/sound/'+pack+'.bin',{priority:pack==='ui'?'auto':'low'});
  if(!response.ok)throw Error('Chưa tải được âm thanh '+pack);
  return response.arrayBuffer()
 }

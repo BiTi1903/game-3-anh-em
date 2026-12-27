@@ -61,8 +61,10 @@ export function playGuide(root){
   hint.hidden=!box.width||!box.height||!!clip&&(y+area.top<clip.top||y+area.top>clip.bottom);
   if(hint.hidden)return;
   const water=target.matches('.feedSpot,.smudge'),plot=water||target.dataset.farm==='plot';
-  const bottom=!!target.closest('nav,.bar,.petDock')||y>area.height-54;
-  const anchor=water?y:plot?y-box.height*.14:bottom?box.top-area.top+3:y+box.height*.33;
+  // The line under the seeds has to stay readable, so the hand points at the picture.
+  const seed=!!target.closest('.seedStrip');
+  const bottom=!seed&&(!!target.closest('nav,.bar,.petDock')||y>area.height-54);
+  const anchor=water?y:plot?y-box.height*.14:bottom?box.top-area.top+3:seed?box.top-area.top+box.height*.3:y+box.height*.33;
   const at=plot?x:x+Math.min(96,box.width*.39);
   // Keep labels off faces, action captions and price tags.
   hint.classList.toggle('onPlot',plot);

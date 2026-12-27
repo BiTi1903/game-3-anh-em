@@ -351,7 +351,7 @@ body.offline3 #modal .photoEdit #snap10{grid-column:1/-1}
 @supports (background-clip:text){
  .eggName.lit[data-grade="4"]{background:linear-gradient(100deg,#ff9dbf 5%,#ffe07a 30%,#8ff5c1 52%,#93d4ff 74%,#dcb6ff 95%);background-clip:text;color:transparent;text-shadow:none}
 }
-#discoveryBook .eggName{align-self:center;margin:5px;font-size:clamp(12px,3vw,18px)}
+#discoveryBook .eggName{margin:0;font-size:inherit}
 #modal .skyFarm [data-farm=stockAll],#modal .skyFarm .seedBalance{width:100%;margin:7px 0;min-height:44px}
 #modal .skyFarm .seedBalance{color:#115544;background:var(--ui-chosen)}
 #modal .skyFarm .farmPopup[open]:has(.seedGuide){
@@ -515,7 +515,7 @@ body #modal.farmView .skyFarm.atHome.caring .petDock{top:calc(var(--ceiling) + 2
  body #modal.farmView .atHome .petDock{width:66px}
 }
 .skyFarm .expedition{display:grid;grid-template-columns:clamp(106px,28%,225px) minmax(0,1fr);gap:12px;align-items:start;margin-top:8px}
-.skyFarm .trailRoster{display:grid;gap:6px;overflow:auto;overscroll-behavior:contain;max-height:clamp(145px,100dvh - 238px,550px);padding:3px 3px 6px}
+.skyFarm .trailRoster{display:grid;gap:6px;overflow:auto;overscroll-behavior:contain;max-height:max(145px,100dvh - 238px);padding:3px 3px 6px}
 #modal .skyFarm .trailRoster button{
  display:flex;justify-content:flex-start;gap:7px;align-items:center;text-align:left;padding:5px;min-height:54px;
  border:2px solid var(--ui-soft-edge);border-radius:16px;white-space:normal;line-height:1.14;color:var(--ui-text);background:var(--ui-soft)}
@@ -692,8 +692,8 @@ body :is(#modal,#tableGames) .r-coin>i{border-radius:50%;background:linear-gradi
 /* The helper's bonus wraps under the name instead of ending in an ellipsis. */
 /* Cancel stays in view under a long list of seeds or boosts. */
 #modal .skyFarm .farmPopup:has(.seedOptions,.boostList) footer{position:sticky;bottom:-18px;z-index:2;padding-block:6px;background:#fffaf0}
-/* A task notice inside the farm or a game stays above the harvest message. */
-#toast.compact{top:max(4px,var(--notch,0px));padding:8px 16px;font-size:14px}
+/* A task notice inside the farm or a game sits right below the top buttons. */
+#toast.compact{top:max(4px,var(--notch,0px),var(--row,0px));padding:8px 16px;font-size:14px}
 /* Room for the outline and Vietnamese accents around the name plate. */
 /* Keep each currency icon inside its button, including when both counts grow. */
 /* Lobby labels stay readable on narrow phones. */

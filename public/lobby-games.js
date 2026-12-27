@@ -30,8 +30,8 @@ export function lobbyGames(app){
   finally{ui.busy=false}
  }
  function selectBloom(){
-  panel('Bom Hoa · '+(people().length>1?people().length+' người':'Đấu với máy'),ui.bloom.mapMenu(act)+
-   '<div class="bloomTools">'+act('bloomShuffle','Đảo vị trí')+act('bloomHelp','Cách chơi')+(!ui.connection&&!offline?act('create','Tạo phòng','blue'):'')+'</div>','bloom');
+  panel('Bom Hoa · '+(people().length>1?people().length+' người':'Chơi với máy'),ui.bloom.mapMenu(act)+
+   '<div class="bloomTools">'+act('bloomShuffle','Đổi bố cục')+act('bloomHelp','Cách chơi')+(!ui.connection&&!offline?act('create','Tạo phòng','blue'):'')+'</div>','bloom');
   modal.classList.add('bloomChoice');ui.bloom.drawPreviews(modal,ui.bloomSeed)
  }
  function modePicker(){

@@ -504,6 +504,21 @@ function cake(b,o,r,h,t){
   dollop.ball(ivory,0,.022,0,.011,.012,.011)
  }
 }
+// Melted cheese lies in patches, so the sauce shows between them. Oil makes drops and
+// the crumbled cheeses make crumbs. Each ring: how many, how far out, how large.
+const melts={
+ cheese:[[1,0,.3],[5,.45,.24],[10,.78,.18]],cheddar:[[4,.34,.17],[7,.68,.15]],
+ blue:[[4,.4,.07],[8,.76,.06]],parmesan:[[6,.3,.05],[11,.68,.045]],oil:[[4,.34,.05],[7,.72,.042]]
+};
+function melt(b,id,x,z,y,d,r,t,turn){
+ const crumbs=!['cheese','cheddar'].includes(id),c=bakeColor(tint(id),t);
+ const wide=crumbs?max(d,min(r*.84-Math.hypot(x,z),r*.8)):d,thick=id==='oil'?.004:crumbs?.009:.011;
+ for(const [k,[n,far,big]] of melts[id].entries())for(let j=0;j<n;j++){
+  const a=j*tau/n+k*.7+turn*1.3,s=wide*big*(.84+.08*((j*7+turn*3)%5)),browned=!crumbs&&t>.6&&(j+k)%4===1;
+  b.ball(browned?mix(c,0xc05b17,.3):c,x+wide*far*cos(a),y+.002,z+wide*far*sin(a),s,thick,s*.86,0,-a,0,crumbs?8:14)
+ }
+ return thick
+}
 function bake(b,o,r,h,parts){
  const t=o.baked||0;
  if(o.kind==='cake')cake(b,o,r,h,t);else crust(b,o,r,h,t);
@@ -526,6 +541,9 @@ function bake(b,o,r,h,parts){
      swirl(b.at(x,bottom,z,i,q),c);points.push({x,z,r:q*.035,y:bottom+.052*q})
     }
     continue
+   }
+   if(o.kind==='pizza'&&melts[id]){
+    points.push({x,z,r:d,y:bottom+melt(b,id,x,z,bottom,d,r,t,i)+.002});continue
    }
    const thick=liquid(id)?.006:.012;
    b.ball(c,x,bottom+.002,z,d,thick,d,0,0,0,20);
@@ -574,8 +592,9 @@ export function food(o){
     const small=['pearl','whitePearl','boba','berry','garlic','almond'].includes(id);
     const count=small?min(9,Math.ceil((amount||1)/5)):1;
     for(let i=0;i<count;i++){
-     const a=tau*i/count,d=count===1?0:.027;
-     ingredient(b.at(d*cos(a),.001*i,d*sin(a),a,small?.94:min(1.32,.78+Math.cbrt((amount||1)/100)*.52)),id)
+     // A small heap: one in the middle, six around it, the rest on top.
+     const a=tau*i/(i<7?6:3),d=i?i<7?.037:.019:0;
+     ingredient(b.at(d*cos(a),i<7?.001*i:.019,d*sin(a),a,small?.94:min(1.32,.78+Math.cbrt((amount||1)/100)*.52)),id)
     }
    }
   }

@@ -2,7 +2,7 @@
 
 Đấu súng, Bom Hoa, Mê cung, Caro, Tiến lên, Bida và Tìm màu.
 
-Đối chiếu tới commit `59c057f`.
+Đối chiếu tới commit `53c292e`.
 
 | Trò | Màn hình | Luật | Mở từ |
 | --- | --- | --- | --- |

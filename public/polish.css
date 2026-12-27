@@ -29,21 +29,21 @@
  #modal .arenaGrid button>svg:first-child{max-height:clamp(32px,calc(45dvh - 99px),76px)}
  #modal .mapActions{margin-block:4px}
 }
-.recovery{padding:1.2em}
 .recovery :is(input,button){width:100%;min-height:44px;margin:.4em 0}
 .recovery input{padding:.45em;border-radius:10px;border:2px solid var(--ui-soft-edge);font:650 16px Nunito}
-.recovery p{margin:.6em 0;font:650 16px/1.4 Nunito}
-.recovery [role=alert]{color:#ad1842}
+.recovery .body details p+p{margin-top:6px}
+.recovery .body [role=alert]{color:#ad1842;margin:.6em 0}
 .recovery [role=alert]:empty{display:none}
 .resetPass summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font:750 15px Nunito;text-decoration:underline}
 .resetPass form>button{position:sticky;bottom:0;z-index:1}
 @media(orientation:landscape) and (max-height:480px){
  /* Every field and the button fit a phone held sideways without scrolling. */
- .resetPass{width:min(660px,94vw);padding:8px 16px}
- .resetPass form{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:center}
- .resetPass :is(form>button,[role=alert],details[open]){grid-column:1/-1}
- .resetPass summary{padding-right:92px}
- .resetPass>button{position:absolute;top:8px;right:16px;width:auto;margin:0;padding:0 16px}
+ .resetPass{width:min(660px,94vw)}
+ .resetPass form{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:center;padding-block:4px 10px}
+ .resetPass :is(form>p,[role=status]+button,details[open]){grid-column:1/-1}
+ .resetPass details{order:1}
+ .resetPass form>button{order:2;margin:0}
+ .resetPass form:has(details[open])>button{position:static;grid-column:1/-1}
 }
 #battle:not(.bloom) #touchAim{transform:scale(var(--aim-scale,1));transform-origin:center}
 .leftHand #battle:not(.bloom) #touchAim{left:var(--off-l,4vw);right:auto}
@@ -59,7 +59,7 @@
 .preferences h3{font-size:15px;color:var(--ui-text);margin-bottom:4px}
 .preferences .row{display:flex;align-items:center;gap:4px;border:0;background:none;min-height:44px;padding:3px 0;border-radius:0;font:750 15px Nunito}
 .preferences .row+.row{border-top:1px solid var(--ui-soft-edge)}
-.preferences [type=range]{width:44%;min-width:80px;margin-left:auto;height:40px;padding:0;accent-color:#1771c1}
+.preferences [type=range]{width:44%;min-width:80px;margin-left:auto;height:40px;padding:0;accent-color:var(--ui-bar)}
 .preferences output{min-width:2em;text-align:right;font-variant-numeric:tabular-nums}
 .preferences button{min-height:38px}
 .preferences .giftForm{display:flex;gap:6px;align-items:center;margin-top:4px}

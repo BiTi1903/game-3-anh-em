@@ -2,7 +2,7 @@
 
 Quán bếp 3D: lấy nguyên liệu, làm món, phục vụ khách, xếp quán, bếp chung và đồ tay.
 
-Đối chiếu tới commit `59c057f`.
+Đối chiếu tới commit `53c292e`.
 
 ## Luồng chính
 - `bootKitchen` trong `kitchen.js` giữ trạng thái và giao diện, `restaurant()` trong `restaurant.js` là cảnh 3D. `tap(p)` xử lý chạm, `send(cmd)` gửi lệnh, `sync()` hỏi máy chủ.
@@ -11,6 +11,7 @@ Quán bếp 3D: lấy nguyên liệu, làm món, phục vụ khách, xếp quán
 - Thanh trên chỉ có Về sảnh, Chat, Sổ món, Gợi ý và Thêm. Chụp ảnh, động tác và góc nhìn nằm trong Thêm.
 
 ## Dữ liệu và luật
+- `stepParts` trong `pantry.js` ghi nguyên liệu của từng bước cho 12 món gợi ý, nhờ đó thẻ món tự sang bước kế. Thêm món thì thêm cả hàng này.
 - Món đang làm được đóng gói bằng `pack`, `unpack` (`cafe-net.js`) và `packProp` (`dish-reward.js`).
 - Nguyên liệu mở theo nhiệm vụ và trận thắng, bảng `rewards` trong `recipes.js`.
 - Đồ tay (găng, móng, vòng) ở `hand-fashion.js`, mua bằng vàng hoặc mốc nhiệm vụ, giá sửa được ở admin mục Quần áo.
@@ -44,7 +45,7 @@ Quán bếp 3D: lấy nguyên liệu, làm món, phục vụ khách, xếp quán
 | `public/kitchen.js` ~500 | Bếp: `bootKitchen`, khách, đơn, bảng công thức, đồng bộ | `bootKitchen` |
 | `public/meal-model.js` | Mẫu món 3D | `mealModel` |
 | `public/pantry-art.js` ~600 | Mẫu nguyên liệu, đồ uống, kệ | `hand` `animateHand` `utensil` `liquid` `tint` `radius` `height` `spoutOf` `rackSilhouette` `shelfRows` `rackModel` `displayRack` `worktop` `food` |
-| `public/pantry.js` | Luật bếp dùng chung: hàng, khách, bố trí, lệnh | `stock` `rackKeys` `rackStock` `ingredient` `vessels` `drinks` `specials` `counters` `furniture` `pitch` `center` `defaultLayout` `surface` `cell` và 7 tên khác |
+| `public/pantry.js` | Luật bếp dùng chung: hàng, khách, bố trí, lệnh | `stock` `rackKeys` `rackStock` `ingredient` `vessels` `drinks` `specials` `stepParts` `counters` `furniture` `pitch` `center` `defaultLayout` `surface` và 8 tên khác |
 | `public/recipes.js` | Nguyên liệu và công thức mở theo nhiệm vụ | `rewards` `foods` `bases` `pizzaTops` `teaTops` `rewardFor` `earned` `matchReward` `fresh` `active` `copyDish` `put` `sprinkle` `change` và 4 tên khác |
 | `public/restaurant-furniture.js` | Dựng phòng và kệ | `roomArt` `buildFurniture` |
 | `public/restaurant.js` ~500 | Cảnh 3D trong bếp, đi lại, chạm kệ | `restaurant` `tint` `preview` `paintStock` `paintMeal` |

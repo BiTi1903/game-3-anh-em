@@ -72,5 +72,5 @@ test('Every text rule names its weight and keeps at least 12 px',()=>{
 
 test('A clock is spoken in words and only shortened where the words do not fit',()=>{
  assert.equal(time(398e3),'6 phút 38 giây');assert.equal(time(28740e3),'7 giờ 59 phút');assert.equal(time(9e3),'9 giây');
- assert.equal(brief(398e3),'6p 38s');assert.equal(span(1440e3),'24 phút');assert.equal(span(144e3),'2 phút 24 giây')
+ assert.equal(brief(398e3),'6:38');assert.equal(brief(9e3),'9 giây');assert.equal(brief(28740e3),'7 giờ 59');assert.equal(time(120e3),'2 phút');assert.equal(time(63e3),'1 phút 3 giây');assert.equal(span(1440e3),'24 phút');assert.equal(span(144e3),'2 phút 24 giây')
 });

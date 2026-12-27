@@ -46,9 +46,9 @@ test('Completed missions keep their original action IDs. Offline text uses the l
  const list=missionOrder({claimed:['cook'],pizza:1,tea:1});
  assert.deepEqual(list.slice(0,2).map(([,i])=>i),[6,7]);assert.equal(list.at(-1)[1],0);
  const t=1e12;
- assert.equal(offlineTime(t,t+5000),'Vừa offline');assert.match(offlineTime(t,t+600000),/10 phút/);
+ assert.equal(offlineTime(t,t+5000),'Vừa rời game');assert.match(offlineTime(t,t+600000),/10 phút/);
  assert.match(offlineTime(t,t+7200000),/2 giờ/);assert.match(offlineTime(t,t+86400000),/1 ngày/);
- assert.equal(offlineTime(null,t),'Offline')
+ assert.equal(offlineTime(null,t),'Đang vắng')
 });
 
 test('A passed seat can open the next trick when the leader finishes, and legal bombs never auto-pass',()=>{

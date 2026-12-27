@@ -358,7 +358,7 @@ export function bloomGame(){
      const left=portrait?W*.5+(i%cols-count*.5)*46:10;
      const top=portrait?H-87+row*26:61+row*23;
      tile(ctx,left,top,44,21,7,bg);ctx.fillStyle='#fff';ctx.font='bold 13px Nunito';ctx.textAlign='center';
-     ctx.fillText(glyph+(self[key]>1?' '+Math.ceil(self[key]/1000)+'s':''),left+22,top+15,40)
+     ctx.fillText(glyph+(self[key]>1?' '+Math.ceil(self[key]/1000):''),left+22,top+15,40)
     })
    }
    const txt=self?.hp?'♥ '+self.hp+'  ✦ '+self.range+'  '+self.cap:'Xem trận';

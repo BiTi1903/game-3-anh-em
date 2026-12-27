@@ -20,7 +20,7 @@ export function lobbyMaze(app){
    const maps=ui.connection?mazeLevels.filter(n=>n<=sharedGardens):mazeLevels;
    if(!maps.includes(ui.selectedGarden))ui.selectedGarden=maps[0];
    const tab=(k,name,on)=>act(k,name,on?'blue':'light');
-   const tabs=offline?'':'<div class="mazeTabs">'+tab('maze',ui.connection?'Chơi chung':'Tự chơi',!pvp)+tab('raceMenu','Đua PvP',pvp)+'</div>';
+   const tabs=offline?'':'<div class="mazeTabs">'+tab('maze',ui.connection?'Chơi chung':'Một mình',!pvp)+tab('raceMenu','Đua PvP',pvp)+'</div>';
    const choices=()=>'<div class="gardenGrid">'+maps.map((n,i)=>{
     const [title,base,top]=gardens[n],time=user.gardenTimes?.['solo'+n],difficulty=n<3?['Dễ','Vừa'][n-1]:n<6?'Khó':n<10?'Rất khó':'Cực khó';
     return act('gardenSelect','<span class="hedge10" style="--base:'+palette(base)+';--top:'+palette(top)+'"><i></i><em>'+(i+1)+'</em></span><b>'+title+'</b><small>'+difficulty+(time?' · '+seconds(time/1000,0):'')+'</small>','gardenChoice '+(ui.selectedGarden===n?'selected':''),n)

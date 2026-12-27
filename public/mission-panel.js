@@ -27,12 +27,13 @@ export function missionPanel(user,act,ic){
   const button=claimed?act('reward','Đã nhận','light',i,true):ready?act('reward','Nhận','yellow',i):act('questGo',daily[k]+'/'+count+' ›','blue',i);
   return '<div class="row"><div>'+name+'<small>'+rewards+'</small></div>'+button+'</div>'
  }).join('');
- const prizes=user.lastRewards?.length?act('lastPrizes',ic('star')+' Xem quà vừa mở','blue primary'):'';
+ const prizes=user.lastRewards?.length?act('lastPrizes','Xem quà vừa mở','light'):'';
  const waiting=paced(user)?missionOrder(daily,key=>!shown(key)).length:0;
  const more=waiting?'<p class="note">Còn '+waiting+' nhiệm vụ mở cùng các tính năng mới.</p>':'';
- return '<div class="questPanel"><section>'+progress(user)+act('journey','Cấp nhân vật và EXP','blue primary')+
+ return '<div class="questPanel">'+progress(user)+
+  '<div class="stack questList">'+(isOpen(user,'pets')?mysteryRow(user,act,farmDay(serverNow())):'')+rows+more+'</div>'+
+  '<div class="questLinks">'+act('journey','Cấp nhân vật và EXP','light')+
   // The first level has one thing to do. These two pages join later.
-  (isOpen(user,'pets')?act('discoveries','Sổ khám phá','blue primary'):'')+(isOpen(user,'visits')?act('compareGrowth','So chiều cao','light primary'):'')+prizes+
-  '<p class="note">Chạm tiến độ để đi tới nơi làm nhiệm vụ. Mỗi nhiệm vụ xong được thêm '+exp.mission+' EXP và giúp Chibi lớn lên.</p></section>'+
-  '<div class="stack questList">'+(isOpen(user,'pets')?mysteryRow(user,act,farmDay(serverNow())):'')+rows+more+'</div></div>'
+  (isOpen(user,'pets')?act('discoveries','Sổ khám phá','light'):'')+(isOpen(user,'visits')?act('compareGrowth','So chiều cao','light'):'')+prizes+
+  '<p class="note">Chạm tiến độ để đi tới nơi làm nhiệm vụ. Mỗi nhiệm vụ xong được thêm '+exp.mission+' EXP và giúp Chibi lớn lên.</p></div></div>'
 }

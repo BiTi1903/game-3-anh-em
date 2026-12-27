@@ -86,7 +86,7 @@ export function openTable({root,user,save,name,offline,esc,tone,toast,copy,onBac
     (code&&me===g.host&&i!==me&&(!playing||ended)?kickButton('data-table="kick" data-seat="'+i+'"',esc(p.name)):'')+'</div>'
   });
   const own=seats.splice(me,1)[0];
-  const go=me===(g.host??0)&&players.length>1?button('start',ended?'Ván mới':'Chia bài','yellow'):'<span>'+(players.length===1?'Đang đợi bạn…':'Đợi chủ bàn chia bài')+'</span>';
+  const go=me===(g.host??0)&&players.length>1?button('start',ended?'Chơi lại':'Chia bài','yellow'):'<span>'+(players.length===1?'Đang đợi bạn…':'Đợi chủ bàn chia bài')+'</span>';
   const status=turn===me?'Lượt của bạn':'Lượt '+esc(players[turn]?.name||'');
   const note=first!=null?'Mở bằng '+label(first):table?esc(players[g.leader].name)+' · '+table.type:'Vòng mới';
   const ranks=order.map((i,k)=>'<li><b>'+(k+1)+'</b> '+(i===me?'Bạn':esc(players[i].name))+'</li>').join('');

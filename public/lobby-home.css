@@ -131,7 +131,7 @@
 #lobby #party .actions button{flex:1 1 auto;min-height:40px;padding:0 .8em;border:0;border-radius:12px;background:#ffffff24;color:#fff;box-shadow:none;text-shadow:none;font:inherit;white-space:nowrap}
 #party .actions svg{display:none}
 #lobby #party .actions .blue{background:#fffbea;color:var(--ui-text)}
-/* With Kick on the bar the code opens the invitation, so each button keeps its room. */
+/* With the members on the bar the code opens the invitation, so each button keeps its room. */
 #party:has([data-act=members]) .actions [data-act=invite]{display:none}
 #lobby #party:has([data-act=members]){padding-left:6px}
 #lobby #party:has([data-act=members]) .code{padding:0 10px;border-radius:12px;background:#fffbea;color:var(--ui-text)}
