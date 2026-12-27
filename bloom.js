@@ -1,14 +1,15 @@
-import {present} from './frame-meter.js?v=b9dacfe9edec';
-import {pickups,effects} from './bloom-items.js?v=b9dacfe9edec';
-export {guide} from './bloom-items.js?v=b9dacfe9edec';
-export {newSeed} from './bloom-rules.js?v=b9dacfe9edec';
-import {bloom,blast,bloomWorld,bloomTick,bloomMaps,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=b9dacfe9edec';
-import {portrait3d} from './doll.js?v=b9dacfe9edec';
-import {offscreen} from './preview-queue.js?v=b9dacfe9edec';
-import {frameBudget} from './frame-budget.js?v=b9dacfe9edec';
-import {highRefreshCap} from './render.js?v=b9dacfe9edec';
-import {paintLand,boardEdge,tone} from './bloom-scenery.js?v=b9dacfe9edec';
-import {decimal} from './format.js?v=b9dacfe9edec';
+import {present} from './frame-meter.js?v=b4621a977968';
+import {pickups,effects} from './bloom-items.js?v=b4621a977968';
+export {guide} from './bloom-items.js?v=b4621a977968';
+export {newSeed} from './bloom-rules.js?v=b4621a977968';
+import {bloom,blast,bloomWorld,bloomTick,bloomMaps,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=b4621a977968';
+import {portrait3d} from './doll.js?v=b4621a977968';
+import {offscreen} from './preview-queue.js?v=b4621a977968';
+import {frameBudget} from './frame-budget.js?v=b4621a977968';
+import {highRefreshCap} from './render.js?v=b4621a977968';
+import {paintLand,boardEdge,tone} from './bloom-scenery.js?v=b4621a977968';
+import {decimal} from './format.js?v=b4621a977968';
+import {symbol} from './symbols.js?v=b4621a977968';
 
 const colors=['#21f6b8','#ff7581','#ffc545','#9daaff'];
 const names=['Mơ','Thỏ','Mít','Đậu'];
@@ -120,6 +121,7 @@ export function bloomGame(){
  // A portrait screen rotates the board clockwise, never the labels or controls.
  const localInput=()=>innerWidth<innerHeight?[dy,-dx,0,0,0,0,sequence]:[dx,dy,0,0,0,0,sequence];
  function startGame({members,me,owner,getPlayers,end,tone,map,seed}){
+  stop?.();
   const team=members.slice();
   if(team.length===1)for(let i=1;i<4;i++)team.push({id:i,name:names[i],hero:i%2,look:[],bot:true});
   game=bloomWorld(map,team,seed);
@@ -134,14 +136,16 @@ export function bloomGame(){
   const joy=root.querySelector('#touchMove'),knob=joy.querySelector('i');
   const abort=new AbortController();
   const on=(el,event,fn)=>el.addEventListener(event,fn,{signal:abort.signal});
-  let zoomed=false;
+  // Small squares are hard to read, so a large map on a small screen starts near
+  // and follows the player. A tap on the glass keeps the other view.
+  let chosen=null,zoomed=false;
   const zoom=document.createElement('button');
-  zoom.id='bloomZoom';zoom.textContent='1×';zoom.ariaLabel='Phóng gần bản đồ';
-  root.append(zoom);
-  on(zoom,'click',()=>{
-   zoomed=!zoomed;zoom.textContent=zoomed?'1.5×':'1×';
-   zoom.ariaLabel=zoomed?'Xem toàn bản đồ':'Phóng gần bản đồ';zoom.blur()
-  });
+  zoom.id='bloomZoom';root.append(zoom);
+  function view(near){
+   if(near===zoomed&&zoom.firstChild)return;
+   zoomed=near;zoom.innerHTML=symbol(near?'shrink':'zoom');zoom.ariaLabel=near?'Xem toàn bản đồ':'Phóng gần bản đồ'
+  }
+  on(zoom,'click',()=>{chosen=!zoomed;view(chosen);zoom.blur()});
   const keys=new Set();
   let pointer=null,frame,cache,boardSize=0,last=performance.now(),elapsed=0;
   function release(){
@@ -162,11 +166,21 @@ export function bloomGame(){
   });
   on(board,'pointermove',steer);
   for(const event of ['pointerup','pointercancel','lostpointercapture'])on(board,event,e=>{if(pointer?.id===e.pointerId)release()});
-  on(button,'pointerdown',e=>{e.preventDefault();sequence++;tone('bomb')});
-  on(button,'click',e=>{if(e.detail===0){sequence++;tone('bomb')}});
+  // Three seconds to find oneself on the map. The host holds the clock. A guest
+  // counts along and stops as soon as the clock of the host runs.
+  const count=root.querySelector('#count');
+  let ready=3000,said='';
+  function countIn(dt){
+   ready=game.time<opening?0:Math.max(0,ready-dt);
+   const text=ready?String(Math.ceil(ready/1000)):'';
+   if(text!==said){said=text;count.textContent=text;if(text)tone('fx:count')}
+  }
+  const drop=()=>{if(!ready){sequence++;tone('bomb')}};
+  on(button,'pointerdown',e=>{e.preventDefault();drop()});
+  on(button,'click',e=>{if(e.detail===0)drop()});
   on(window,'keydown',e=>{
    if(document.querySelector('dialog[open]')||e.target.closest?.('input,textarea,button'))return;
-   if(e.code==='Space'){e.preventDefault();if(!e.repeat){sequence++;tone('bomb')}return}
+   if(e.code==='Space'){e.preventDefault();if(!e.repeat)drop();return}
    keys.add(e.code);keyboard()
   });
   function keyboard(){
@@ -211,7 +225,10 @@ export function bloomGame(){
   function draw(now,dt){
    const g=game,W=innerWidth,H=innerHeight,portrait=W<H;
    const w=portrait?rows:cols,h=portrait?cols:rows;
-   const size=Math.min((W-(portrait?18:150))/w,(H-(portrait?176:65))/h);
+   // The board ends above the stick and the bomb, or between them.
+   const hand=Math.max(66,Math.min(105,Math.min(W,H)*.16)),foot=portrait?Math.max(109,H*.06+hand+12):0,side=portrait?9:Math.max(75,W*.02+hand+8);
+   const size=Math.min((W-side*2)/w,(H-(portrait?67+foot:65))/h);
+   view(chosen??size<20.5);
    const local=g.p.find(p=>p.id===me);
    // Nothing left to steer once the player is out, so the controls step aside.
    if(root.classList.contains('spectating')===!!local?.hp)root.classList.toggle('spectating',!local?.hp);
@@ -224,8 +241,8 @@ export function bloomGame(){
     const target=span*.5-(cell+.5)*k;
     return Math.round(Math.min(margin+shift*.5,Math.max(span-count*k-margin+shift*.5,target)))
    }
-   const ox=offset(W,w,pos&&(portrait?rows-1-pos[1]:pos[0]),0,portrait?9:75);
-   const oy=offset(H,h,pos&&(portrait?pos[0]:pos[1]),portrait?-42:follow?56:42,portrait?88:40);
+   const ox=offset(W,w,pos&&(portrait?rows-1-pos[1]:pos[0]),0,side);
+   const oy=offset(H,h,pos&&(portrait?pos[0]:pos[1]),portrait?67-foot:follow?56:42,portrait?88:40);
    const ratio=Math.min(document.body?.dataset?.graphics==='speed'?1:1.7,devicePixelRatio||1),unit=Math.ceil(k*ratio);
    if(board.width!==Math.round(W*ratio)||board.height!==Math.round(H*ratio)){board.width=Math.round(W*ratio);board.height=Math.round(H*ratio);coast(W,H,ratio,oy)}
    ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,W,H);ctx.drawImage(scene,0,0,W,H);
@@ -344,8 +361,14 @@ export function bloomGame(){
      ctx.fillText(glyph+(self[key]>1?' '+Math.ceil(self[key]/1000)+'s':''),left+22,top+15,40)
     })
    }
-   const txt=self?.hp?'♥ '+self.hp+'  ✦ '+self.range+'  ✹ '+self.cap:'Xem trận';
-   if(oldStatus!==txt){hp.textContent=txt;oldStatus=txt}
+   const txt=self?.hp?'♥ '+self.hp+'  ✦ '+self.range+'  '+self.cap:'Xem trận';
+   if(oldStatus!==txt){
+    oldStatus=txt;
+    if(self?.hp){
+     hp.innerHTML='<span>♥ '+self.hp+'</span><span>✦ '+self.range+'</span><span>'+symbol('bomb')+self.cap+'</span>';
+     hp.setAttribute('aria-label',self.hp+' tim, tầm nổ '+self.range+' ô, đặt được '+self.cap+' bom')
+    }else{hp.textContent=txt;hp.removeAttribute('aria-label')}
+   }
    if(oldTime!==seconds){timer.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');oldTime=seconds}
   }
   // Screens above 60 Hz get 60 pictures, which halves the work on them.
@@ -354,16 +377,27 @@ export function bloomGame(){
    if(paused){last=now;frame=requestAnimationFrame(loop);return}
    if(!pacing.due(now)){frame=requestAnimationFrame(loop);return}
    const dt=Math.max(0,Math.min(250,now-last));last=now;
-   if(owner){
+   if(ready)countIn(dt);
+   else if(owner){
     const inputs=Object.fromEntries(getPlayers().map(p=>[p.id,p.ctrl]));inputs[me]=localInput();
     elapsed+=dt;
     while(elapsed>=40){bloomTick(game,inputs,40);elapsed-=40}
    }
    draw(now,dt);present(board,now);
-   if(game.winner!==null){stop();end(game);return}
+   if(game.winner!==null){finish();return}
    frame=requestAnimationFrame(loop)
   }
-  stop=()=>{cancelAnimationFrame(frame);abort.abort();release();root.classList.remove('bloom','spectating');root.style.removeProperty('--sea');board.remove();button.remove();zoom.remove()};
+  // The last picture stays behind the result until the screen is left.
+  const stay=new AbortController();
+  function finish(){
+   cancelAnimationFrame(frame);abort.abort();release();root.classList.add('over');
+   window.addEventListener('resize',()=>draw(performance.now(),0),{signal:stay.signal});
+   end(game,team)
+  }
+  stop=()=>{
+   stop=null;cancelAnimationFrame(frame);abort.abort();stay.abort();release();count.textContent='';hp.removeAttribute('aria-label');
+   root.classList.remove('bloom','spectating','over');root.style.removeProperty('--sea');board.remove();button.remove();zoom.remove()
+  };
   frame=requestAnimationFrame(loop)
  }
  return {startGame,stopGame:()=>stop?.(),pauseGame:v=>{paused=v},localInput,gameFrame:()=>game,

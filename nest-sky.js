@@ -1,13 +1,13 @@
-import * as T from './three.module.min.js?v=b9dacfe9edec';
-import {hours,lamps,outside,surroundings} from './nest-paint.js?v=b9dacfe9edec';
-import {glare} from './nest-motion.js?v=b9dacfe9edec';
-import {kit} from './nest-kit.js?v=b9dacfe9edec';
-import {items} from './nest-data.js?v=b9dacfe9edec';
-import {cell,storey} from './nest-rules.js?v=b9dacfe9edec';
-import {airNow,partOf,passAt} from './nest-weather.js?v=b9dacfe9edec';
-import {orbs} from './nest-orbs.js?v=b9dacfe9edec';
-import {cloudField} from './nest-clouds.js?v=b9dacfe9edec';
-import {beasts} from './nest-beasts.js?v=b9dacfe9edec';
+import * as T from './three.module.min.js?v=b4621a977968';
+import {hours,lamps,outside,surroundings} from './nest-paint.js?v=b4621a977968';
+import {glare} from './nest-motion.js?v=b4621a977968';
+import {kit} from './nest-kit.js?v=b4621a977968';
+import {items} from './nest-data.js?v=b4621a977968';
+import {cell,storey} from './nest-rules.js?v=b4621a977968';
+import {airNow,partOf,passAt} from './nest-weather.js?v=b4621a977968';
+import {orbs} from './nest-orbs.js?v=b4621a977968';
+import {cloudField} from './nest-clouds.js?v=b4621a977968';
+import {beasts} from './nest-beasts.js?v=b4621a977968';
 // Sun, moon, clouds, rain, snow and fog around a home. nest-weather.js says
 // what the sky is like; this file turns it into light and draws what falls.
 const tau=Math.PI*2,mix=(a,b,u)=>a+(b-a)*u,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
@@ -167,8 +167,8 @@ void main(){vec2 q=gl_PointCoord-.5;float k,l=length(q);vec3 c=mix(uColor,uOther
 #endif
  if(k*vA<.01)discard;gl_FragColor=vec4(c,k*vA*uAlpha);}`;
 
-export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,home,camera,goal,view,say,changed}){
- let look={hour:'sang',sky:'nang',season:'ha'},calm=false,was=null,now=null,want=null,next=0,seenAir='',flash=0,bolt=0,later=0,blossom=false,envKey='',skyKey='',shine=1;
+export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,home,camera,goal,view,indoors=()=>false,say,changed}){
+ let look={hour:'sang',sky:'nang',season:'ha'},calm=false,was=null,now=null,want=null,next=0,seenAir='',flash=0,bolt=0,later=0,blossom=false,envKey='',skyKey='',shine=1,room=0;
  const moved=new T.Vector3(),fall=new T.Vector3(),v=new T.Vector3();
  // The picture behind everything.
  const backdrop=document.createElement('canvas');backdrop.width=8;backdrop.height=256;
@@ -317,7 +317,12 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
    const dim=1-now.night*.45,show=(o,k)=>{o.visible=k>.02;o.material.uniforms.uAmount.value=k};
    show(falls.rain,now.rain);show(falls.splash,now.rain);show(falls.snow,now.snow);show(falls.petal,Math.max(now.petal*.5,blossom?1-now.rain-now.snow:0));show(falls.leaf,now.leaf);for(const k of ['fly','lantern','flutter','glint','litter','carpet','fluff'])show(falls[k],now[k]);
    falls.snow.material.uniforms.uSize.value=.1+.05*now.wind;falls.snow.material.uniforms.uColor.value.setRGB(dim,dim,1-now.night*.3);falls.rain.material.uniforms.uAlpha.value=.5-.2*now.night;
-   const veil=Math.sqrt(mist);scene.fog.near=mix(far*1.5+40,far*.34,veil);scene.fog.far=mix(far*6+400,far*1.95+4,Math.sqrt(veil));
+   // The mist hangs outside: the far half of the island pales, what is looked at
+   // hardly does. The air of a room stays clear for whoever walks inside it, and
+   // `room` goes to 1 for them.
+   room+=((indoors()?1:0)-room)*Math.min(1,dt*2.4);
+   const veil=Math.sqrt(mist),near=mix(Math.max(far*.8,2.5),far+14,room);
+   scene.fog.near=mix(far*1.5+40,near,veil);scene.fog.far=mix(far*6+400,near+mix(14+far,60,room),Math.sqrt(veil));
   },
   // Under the loading screen: the pictures of the clouds and, at night, the universe.
   async ready(){if(cpu)return;await Promise.race([Promise.all([field.ready(),now?.night>.05?bodies.ready():null]),new Promise(done=>setTimeout(done,4000))])},

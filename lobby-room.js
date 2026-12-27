@@ -1,14 +1,14 @@
 // The shared room: every call to the server, the steady sync and what a new state changes.
-import {roomCadence} from './room-sync.js?v=b9dacfe9edec';
-import {arenaLink} from './live.js?v=b9dacfe9edec';
-import {wornHands} from './hand-fashion.js?v=b9dacfe9edec';
-import {roomHeaders} from './profile.js?v=b9dacfe9edec';
-import {arenaMaps,mapOpen} from './arena-config.js?v=b9dacfe9edec';
+import {roomCadence} from './room-sync.js?v=b4621a977968';
+import {arenaLink} from './live.js?v=b4621a977968';
+import {wornHands} from './hand-fashion.js?v=b4621a977968';
+import {roomHeaders} from './profile.js?v=b4621a977968';
+import {arenaMaps,mapOpen} from './arena-config.js?v=b4621a977968';
 
 export function lobbyRoom(app){
  const {
   ui,user,$,sendRoom,playerName,toast,me,owner,info,cloud,loadBloom,loadArena,openKitchen,inMaze,closeMaze,openMaze,party,refresh,close,checkPayment,
-  launch,home,closeSideGame
+  launch,closeSideGame
  }=app;
  const live=arenaLink();
  const syncDelay=roomCadence();
@@ -99,7 +99,7 @@ export function lobbyRoom(app){
     if(r.frame?.boom)await loadBloom();else await loadArena();
     if(id!==serial)return
    }
-   if(finish){ui.completed=false;if(ui.homeRequested){ui.homeRequested=false;queueMicrotask(home)}}
+   if(finish){ui.completed=false;if(ui.afterSave){queueMicrotask(ui.afterSave);ui.afterSave=null}}
    badSince=0;setRoom(r)
   }catch(e){
    if(serial!==id)return;
@@ -143,10 +143,10 @@ export function lobbyRoom(app){
  }
  function dropRoom(){
   if(ui.running&&ui.paying)checkPayment();
-  live.close();ui.homeRequested=false;
+  live.close();ui.afterSave=null;
   serial++;clearTimeout(ui.pollTimer);ui.connection=null;app.plaza.refresh();lastRound=-1;badSince=0;ui.completed=false;ui.match?.stopGame();goHome()
  }
- function goHome(){closeSideGame();closeMaze();ui.kitchen?.hide();ui.running=false;ui.stats=null;close();$('#battle').hidden=true;$('#lobby').hidden=false;refresh();cloud.resume?.()}
+ function goHome(){ui.match?.stopGame();closeSideGame();closeMaze();ui.kitchen?.hide();ui.running=false;ui.stats=null;close();$('#battle').hidden=true;$('#lobby').hidden=false;refresh();cloud.resume?.()}
  window.addEventListener('pagehide',()=>{if(ui.connection)call('leave').catch(()=>{})});
  return {call,prepareRoomGame,setRoom,schedule,releasePreviousRoom,perform,dropRoom,goHome};
 }

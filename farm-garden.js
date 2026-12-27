@@ -1,20 +1,21 @@
 // Đảo Mây: floors, pots and the dock under them.
-import {button,time} from './farm-controls.js?v=b9dacfe9edec';
-import {paintPlots} from './garden-plots.js?v=b9dacfe9edec';
-import {serverNow} from './clock.js?v=b9dacfe9edec';
-import {amount as resource,withIcons} from './resources.js?v=b9dacfe9edec';
-import {versus,versusRows} from './versus.js?v=b9dacfe9edec';
+import {button,time} from './farm-controls.js?v=b4621a977968';
+import {paintPlots} from './garden-plots.js?v=b4621a977968';
+import {serverNow} from './clock.js?v=b4621a977968';
+import {amount as resource,withIcons} from './resources.js?v=b4621a977968';
+import {versus,versusRows} from './versus.js?v=b4621a977968';
 import {
  activePetSkill,boostLimit,boostsLeft,boostTargets,climate,crops,enough,expansionPlan,floors,gardenRank,gates,grow,harvestPlan,improveCost,oven,
  perkMinutes,perks,petWork,points,pointsText,potKey,quickHarvestMin,rare,recipes,rowOf,rowStart,seeding,speedups,tend,terraces,tierOf,tierRows,tiers
-} from './farm.js?v=b9dacfe9edec';
-import {pinned} from './garden-guide.js?v=b9dacfe9edec';
-import {gardenGestures} from './garden-view.js?v=b9dacfe9edec';
-import {glyph} from './scene-ui.js?v=b9dacfe9edec';
-import {landmark} from './orchard.js?v=b9dacfe9edec';
-import {potStyle} from './planters.js?v=b9dacfe9edec';
-import {art,farmIcon} from './farm-art.js?v=b9dacfe9edec';
-import {comma,icon} from './farm-shared.js?v=b9dacfe9edec';
+} from './farm.js?v=b4621a977968';
+import {pinned} from './garden-guide.js?v=b4621a977968';
+import {gardenGestures} from './garden-view.js?v=b4621a977968';
+import {glyph} from './scene-ui.js?v=b4621a977968';
+import {landmark} from './orchard.js?v=b4621a977968';
+import {potStyle} from './planters.js?v=b4621a977968';
+import {art,farmIcon} from './farm-art.js?v=b4621a977968';
+import {comma,icon} from './farm-shared.js?v=b4621a977968';
+import {money} from './format.js?v=b4621a977968';
 
 export function farmGarden(app){
  const {
@@ -93,7 +94,7 @@ export function farmGarden(app){
   if(ui.f.nest?.ready<=now)return 'Trứng đã nở · Đón Pet ›';
   if(plan){
    const {plots,missing}=plan;
-   if(missing||!plots.length)return (missing?'Cần thêm '+missing+' chỗ':'Thiếu chỗ')+' · Xưởng ›';
+   if(missing||!plots.length)return 'Thiếu '+(missing?money(missing)+' ':'')+'chỗ'+' · Xưởng ›';
    const i=plots[0].i;
    return 'Tầng '+(tierOf(ui.f,i)+1)+' · Hái ngay ›'
   }
@@ -200,7 +201,7 @@ export function farmGarden(app){
   if(op==='floor'){if(popup.open){popup.close();app.go(0);fly(Math.min(tiers(ui.f)-1,n),false)}floorInfo(n);return true}
   if(op==='season'){
    const sky=climate(serverNow());
-   dialog(sky.name,'<p>Từ '+points(gates.terrace)+' điểm vườn, hái '+crops[sky.favorite].name+' được thêm '+perks.season+' phần ăn mỗi '+perkMinutes()+' phút cây lớn. Cây đột biến cho '+rare.stars+' sao và '+rare.seeds+' hạt hiếm. Trời mưa đổi cơ hội đột biến từ '+comma(rare.chance)+'% thành '+comma(rare.rain)+'%.</p>',art(sky.favorite));return true
+   dialog(sky.name,'<p>Từ '+points(gates.terrace)+' điểm vườn, hái '+crops[sky.favorite].name+' được thêm '+perks.season+' phần ăn mỗi '+perkMinutes()+' phút cây lớn. Cây đột biến cho '+rare.stars+' sao và '+rare.seeds+' hạt hiếm. Trời mưa đổi cơ hội đột biến từ '+comma(rare.chance)+'% thành '+comma(rare.rain)+'%.</p><p>Mùa đổi cùng lúc với Tổ Ấm.</p>',art(sky.favorite));return true
   }
   if(op==='pinPick'){popup.close();jump(n);return true}
   if(op==='jump'){

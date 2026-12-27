@@ -1,10 +1,12 @@
-import {numbers,derive} from './numbers.js?v=b9dacfe9edec';
-import {mazeLevels} from './arena-config.js?v=b9dacfe9edec';
+import {numbers,derive} from './numbers.js?v=b4621a977968';
+import {mazeLevels} from './arena-config.js?v=b4621a977968';
 // A room code and level uniquely determine the paths and the opening in the boundary.
 // Levels no longer in the picker stay in this table: saves count them, and races
 // derive their layout from its length, which every client in a race must share.
 export const sizes=[11,15,19,21,21,23,23,25,25,27,29,31];
 const hardRaceLevel=3;
+// The closest a hedge comes to the eye, in tiles.
+const sight=.56;
 function variant(code){
  let hash=0;
  for(const c of String(code))hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;
@@ -156,21 +158,29 @@ export function garden(seed,level=1,race=false){
    if(valid(p.x,p.z+dz/count))p.z+=dz/count
   }
  }
- // Trace the horizontal centre of the view to the first solid face. A face is
+ // Trace a level line from the walker to the first solid face. A face is
  // addressed by its wall tile plus the direction back to the open path.
- function wall(p){
+ function trace(p,dx,dz,most){
   let x=Math.round(p.x),z=Math.round(p.z);
-  const dx=-Math.sin(p.yaw),dz=-Math.cos(p.yaw),sx=Math.sign(dx),sz=Math.sign(dz);
+  const sx=Math.sign(dx),sz=Math.sign(dz);
   let tx=dx?(x+.5*sx-p.x)/dx:Infinity,tz=dz?(z+.5*sz-p.z)/dz:Infinity;
-  while(Math.min(tx,tz)<=3){
-   const alongX=tx<tz;
+  while(Math.min(tx,tz)<=most){
+   const alongX=tx<tz,far=alongX?tx:tz;
    if(alongX){x+=sx;tx+=Math.abs(1/dx)}
    else{z+=sz;tz+=Math.abs(1/dz)}
-   if(!free(x,z)){
-    if(grid[z]?.[x]!==1)return;
-    return {x,z,side:alongX?(sx>0?3:1):(sz>0?2:0)}
-   }
+   if(!free(x,z))return {x,z,far,side:alongX?(sx>0?3:1):(sz>0?2:0)}
   }
+ }
+ function wall(p){
+  const face=trace(p,-Math.sin(p.yaw),-Math.cos(p.yaw),3);
+  if(face&&grid[face.z]?.[face.x]===1)return {x:face.x,z:face.z,side:face.side}
+ }
+ // How far the eye stands behind the walker, so that a hedge or a sign in front
+ // never fills the screen, and the most it may without entering the hedge behind.
+ function stepBack(p){
+  const dx=-Math.sin(p.yaw),dz=-Math.cos(p.yaw),front=trace(p,dx,dz,sight),behind=trace(p,-dx,-dz,sight+.2);
+  const most=Math.max(0,(behind?.far??sight+.2)-.174);
+  return {most,back:front?Math.min(most,sight-front.far):0}
  }
  function hit(jab,target){
   const x=jab.x/100,z=jab.z/100,dx=target.x-x,dz=target.z-z,r=Math.hypot(dx,dz),yaw=jab.yaw*Math.PI/180;
@@ -178,7 +188,7 @@ export function garden(seed,level=1,race=false){
   for(let i=0;i<=10;i++)if(!free(Math.round(x+dx*i/10),Math.round(z+dz*i/10)))return false;
   return true
  }
- return {start,gate,gateYaw,n,grid,cells,free,walk,wall,hit,escaped:p=>Math.hypot(p.x-gate.x,p.z-gate.z)<.44,rand}
+ return {start,gate,gateYaw,n,grid,cells,free,walk,wall,stepBack,hit,escaped:p=>Math.hypot(p.x-gate.x,p.z-gate.z)<.44,rand}
 }
 export const timeCode=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
 export const maze=numbers('games.maze',{area:'games',title:'Mê cung · Tàng hình'},{hide:[5,'Tàng hình trong',{time:'s',min:1,max:120}],wait:[13,'Dùng lại sau',{time:'s',min:1,max:600}]});

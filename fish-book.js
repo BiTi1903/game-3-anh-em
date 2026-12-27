@@ -1,16 +1,17 @@
 // The book over the tank: its tabs, the way back and the numbers that change while it is open.
-import {tankPlan} from './reef-numbers.js?v=b9dacfe9edec';
-import {serverNow} from './clock.js?v=b9dacfe9edec';
-import {amount} from './resources.js?v=b9dacfe9edec';
-import {foodProgress,foodStock,stockOf} from './fish-food.js?v=b9dacfe9edec';
-import {lockTool,reefHints} from './play-guide.js?v=b9dacfe9edec';
-import {indexPage,speciesPage} from './fish-guide.js?v=b9dacfe9edec';
+import {tankPlan} from './reef-numbers.js?v=b4621a977968';
+import {serverNow} from './clock.js?v=b4621a977968';
+import {amount} from './resources.js?v=b4621a977968';
+import {plain} from './format.js?v=b4621a977968';
+import {foodProgress,foodStock,stockOf} from './fish-food.js?v=b4621a977968';
+import {lockTool,reefHints} from './play-guide.js?v=b4621a977968';
+import {indexPage,speciesPage} from './fish-guide.js?v=b4621a977968';
 import {
  biomes,clearEnough,condition,decorRefund,dividends,filtration,fishLimit,furniture,hungerStage,lifeLeft,mealBonus,nextMeal,pearlRate,schoolMatches,
  wait
-} from './aquarium.js?v=b9dacfe9edec';
-import {dismissSheet,glyph} from './scene-ui.js?v=b9dacfe9edec';
-import {btn,byFish,closeBook,duration,feedType,left,longTime,meterLevel,names,row,soon,tabIcons,tipButton} from './fish-words.js?v=b9dacfe9edec';
+} from './aquarium.js?v=b4621a977968';
+import {dismissSheet,glyph} from './scene-ui.js?v=b4621a977968';
+import {btn,byFish,closeBook,duration,feedType,left,longTime,meterLevel,names,row,soon,tabIcons,tipButton} from './fish-words.js?v=b4621a977968';
 
 export function fishBook(app){
  const {
@@ -30,7 +31,7 @@ export function fishBook(app){
    const pile=book.querySelector('.feedCard .resource');
    if(pile.dataset.count!==String(stock.total)){pile.outerHTML=amount('feed',stock.total);book.querySelector('.feedCard .resource').dataset.count=stock.total}
    const income=dividends(tank),take=book.querySelector('[data-reef=income]');
-   write('.pearlBank small',income.full?'Đầy · Hãy nhận ngọc':!clearEnough(tank)?'Cần nước sạch từ '+tankPlan.clear+'%':income.nearFull?'Sắp đầy · Nhận ngọc':income.speed?'+'+income.speed+' ngọc/giờ':'Cho cá ăn để tích ngọc');
+   write('.pearlBank small',income.full?'Đầy · Hãy nhận ngọc':!clearEnough(tank)?'Cần nước sạch từ '+tankPlan.clear+'%':income.nearFull?'Sắp đầy · Nhận ngọc':income.speed?'+'+plain(income.speed)+' ngọc/giờ':'Cho cá ăn để tích ngọc');
    const incomeKey=['pearl',income.amount||0,false,income.amount?'Nhận ':''].join('/');
    if(take.dataset.amount!==incomeKey){take.innerHTML=(income.amount?'Nhận ':'')+amount('pearl',income.amount||0,false);take.dataset.amount=incomeKey}
    if(take.disabled===!!income.amount)take.disabled=!income.amount;
@@ -54,7 +55,7 @@ export function fishBook(app){
    const stage=busy(ui.active)?0:hungerStage(ui.active);
    const stats=$('.fishCare');
    stats.classList.toggle('weakFish',stage>0);
-   write('.pearlPace',busy(ui.active)?'Tạm nghỉ khi lặn':stage===2?'Ngừng tạo ngọc, không đi lặn, không ghép đôi':!clearEnough(tank)?'Cần nước sạch từ '+tankPlan.clear+'%':(!ui.active.fed||ui.active.fed<ui.active.life?'Sau khi ăn · +'+pearlRate(ui.active):'+'+pearlRate(ui.active,stage))+' ngọc/giờ'+(stage?' · No thì +'+pearlRate(ui.active):''));
+   write('.pearlPace',busy(ui.active)?'Tạm nghỉ khi lặn':stage===2?'Ngừng tạo ngọc, không đi lặn, không ghép đôi':!clearEnough(tank)?'Cần nước sạch từ '+tankPlan.clear+'%':(!ui.active.fed||ui.active.fed<ui.active.life?'Sau khi ăn · +'+plain(pearlRate(ui.active)):'+'+plain(pearlRate(ui.active,stage)))+' ngọc/giờ'+(stage?' · No thì +'+plain(pearlRate(ui.active)):''));
    write('.careTip',busy(ui.active)?'Đang lặn':tank.dirt>=filtration(tank)?'Vuốt vùng đục để lau':stage===2?'Đói lả · Cho ăn một bữa là khỏe':stage?'Đang đói · Đói lả sau '+longTime(lifeLeft(ui.active)):
     t?'Ăn được sau '+soon(t):bonus?'Thả thức ăn · +'+bonus+' ngọc':c.health<70||c.joy<50&&tank.dirt?'Vuốt vùng đục để lau':'Sẵn sàng ăn')
   }

@@ -1,4 +1,4 @@
-import {deck} from './sound-chance.js?v=b9dacfe9edec';
+import {deck} from './sound-chance.js?v=b4621a977968';
 // An original minor-key ostinato. Schedule just ahead of playback so the tempo
 // follows the player's distance from the gate without depending on frame rate.
 // Every bar deals its figure, every fourth bar the way the bass walks, so that

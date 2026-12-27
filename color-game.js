@@ -1,12 +1,7 @@
-import {numbers} from './numbers.js?v=b9dacfe9edec';
-import {colorReward} from './battle-rewards.js?v=b9dacfe9edec';
-import {money,decimal} from './format.js?v=b9dacfe9edec';
-import {ic,wayOut} from './art.js?v=b9dacfe9edec';
-function fmtSec(sec){
- const s=Math.max(0,Number(sec)||0);
- if(s>=60){const m=Math.floor(s/60),r=decimal(s-m*60).padStart(4,'0');return m+'p '+r+'s'}
- return decimal(s)+'s'
-}
+import {numbers} from './numbers.js?v=b4621a977968';
+import {colorReward} from './battle-rewards.js?v=b4621a977968';
+import {money,decimal,seconds} from './format.js?v=b4621a977968';
+import {ic,wayOut} from './art.js?v=b4621a977968';
 
 const rule=numbers('games.color',{area:'games',title:'Tìm màu'},{
  first:[13,'Thời gian gốc của 9 màn đầu',{time:'s',min:1,step:.1,max:600}],step:[.8,'Mỗi màn đầu bớt',{time:'s',step:.01,max:60}],
@@ -35,9 +30,18 @@ export function bootColor({user,save,toast,tone,onBack}){
   else if(pausedAt!==null){pausedMs+=performance.now()-pausedAt;pausedAt=null}
  }
  document.addEventListener('visibilitychange',syncPause);
+ const timeLabel=()=>'⏱ '+(timeLeft<3?decimal(timeLeft):Math.ceil(timeLeft))+' giây';
+ // The clock stands still while a card lies over the tiles.
+ function card(title,body){
+  const ov=root.querySelector('.hueOverlay');
+  ov.innerHTML='<div class="gameWindow" role="dialog" aria-labelledby="hueCardTitle"><div class="modal-head"><h2 id="hueCardTitle">'+title+'</h2></div><div class="body cardForm">'+body+'</div></div>';
+  ov.hidden=false;root.querySelector('.colorGrid').inert=true
+ }
+ const key=(k,label,look)=>'<button type="button" class="'+look+'" data-hue="'+k+'">'+label+'</button>';
+ const record=()=>user.colorBest?'Kỷ lục của bạn: <b>'+user.colorBest+' màn</b>'+(user.colorBestTime?', '+seconds(user.colorBestTime):'')+'.':'';
  function updateTime(){
   timeLeft=Math.max(0,(deadline-clock())/1000);
-  const label='⏱ '+(timeLeft<3?decimal(timeLeft):Math.ceil(timeLeft))+'s',el=root.querySelector('.hueTime');
+  const label=timeLabel(),el=root.querySelector('.hueTime');
   if(el&&el.textContent!==label)el.textContent=label;
   return timeLeft>0
  }
@@ -64,7 +68,7 @@ export function bootColor({user,save,toast,tone,onBack}){
   if(board===1)deadline=clock()+seconds*1000;
   timeLeft=Math.max(0,(deadline-clock())/1000);
   const livesLabel=()=>'❤️'.repeat(Math.max(0,rule.lives-colorMistakes))+'🖤'.repeat(Math.min(rule.lives,colorMistakes));
-  root.innerHTML='<header class="hueBar"><button type="button" class="light" data-hue="exit">'+wayOut('Về sảnh')+'</button><div class="hueTitle"><b>'+(found?'<i class="hueRight" role="status" aria-label="Đúng">✓</i> ':'')+'Màu · '+level+(boards>1?' · '+board+'/'+boards:'')+'</b></div><span class="hueProg">'+livesLabel()+'</span><span class="hueTime">⏱ '+Math.ceil(timeLeft)+'s</span><button type="button" class="light" data-hue="pause" aria-label="Tạm dừng">'+ic('pause')+'</button></header>'+
+  root.innerHTML='<header class="hueBar"><button type="button" class="light" data-hue="exit">'+wayOut('Về sảnh')+'</button><div class="hueTitle"><b>'+(found?'<i class="hueRight" role="status" aria-label="Đúng">✓</i> ':'')+'Màu · '+level+(boards>1?' · '+board+'/'+boards:'')+'</b></div><span class="hueProg">'+livesLabel()+'</span><span class="hueTime">'+timeLabel()+'</span><button type="button" class="light" data-hue="pause" aria-label="Tạm dừng">'+ic('pause')+'</button></header>'+
    '<div class="colorStage"><div class="colorGrid'+(user.colorAssist?' contrastGrid':'')+'" style="--n:'+grid+'">'+
    Array.from({length:grid*grid},(_,i)=>'<button type="button" class="colorTile" data-tile="'+i+'" style="background:'+(i===odd?oddCol:baseCol)+'" aria-label="Ô màu '+(i+1)+'"></button>').join('')+
    '</div></div><div class="hueOverlay" hidden></div>';
@@ -75,10 +79,8 @@ export function bootColor({user,save,toast,tone,onBack}){
     if(k==='exit'){stop();onBack()}
     else if(k==='pause'&&!ended){
      manualPause=!manualPause;syncPause();
-     const overlay=root.querySelector('.hueOverlay');
-     overlay.hidden=!manualPause;
-     overlay.innerHTML=manualPause?'<div class="hueCard"><h3>Tạm dừng</h3><div class="hueBtns"><button class="yellow" data-hue="pause">Tiếp tục</button><button class="light" data-hue="exit">Về sảnh</button></div></div>':'';
-     root.querySelector('.colorGrid').inert=manualPause
+     if(manualPause)card('Tạm dừng',key('pause','Tiếp tục','yellow')+key('exit','Về sảnh','light'));
+     else{root.querySelector('.hueOverlay').hidden=true;root.querySelector('.colorGrid').inert=false}
     }
     else if(k==='retryColor')startColor(1);
     return
@@ -124,16 +126,23 @@ export function bootColor({user,save,toast,tone,onBack}){
  function loseColor(odd,reason='time'){
   ended=true;clearInterval(timer);tone('fx:timeup');
   root.querySelector('[data-tile="'+odd+'"]')?.classList.add('revealOdd');
-  const ov=root.querySelector('.hueOverlay');
-  ov.hidden=false;
-  const heading=reason==='mistakes'?'❌ Sai '+rule.lives+' lần ở Màn '+level+'!':'⏰ Hết giờ ở Màn '+level+'!';
-  const runSummary=colorCleared>0?'Vượt <b>'+colorCleared+' ải</b> trong <b>'+fmtSec(colorTotalSec)+'</b> · +'+money(colorGold)+' vàng':'Chưa vượt qua ải nào';
-  const bestSummary=(user.colorBest||0)+' ải'+(user.colorBestTime?' · '+fmtSec(user.colorBestTime):'');
-  ov.innerHTML='<div class="hueCard"><h3>'+heading+'</h3><p>'+runSummary+'<br>Kỷ lục Tìm màu: <b>'+bestSummary+'</b></p><div class="hueBtns"><button type="button" class="yellow" data-hue="retryColor">Chơi lại từ Màn 1</button><button type="button" class="light" data-hue="exit">Về sảnh</button></div></div>'
+  // The tile that was the odd one shows for a moment before the card covers it.
+  setTimeout(()=>{if(ended&&active)result(reason)},900)
+ }
+ function result(reason){
+  root.querySelector('.hueOverlay').classList.add('ended');
+  card(reason==='mistakes'?'Sai '+rule.lives+' lần ở màn '+level:'Hết giờ ở màn '+level,
+   (colorCleared?'<p>Bạn qua <b>'+colorCleared+' màn</b> trong '+seconds(colorTotalSec)+'.</p>'+(colorGold?'<b class="winPay">'+ic('coin')+' +'+money(colorGold)+' vàng</b>':''):'<p>Lần này chưa qua màn nào.</p>')+
+   (record()?'<p>'+record()+'</p>':'')+key('retryColor','Chơi lại','yellow')+key('exit','Về sảnh','light'))
+ }
+ // The first round waits under a short guide, so its clock starts on a tap.
+ function openColor(){
+  manualPause=true;syncPause();startColor(1);
+  card('Tìm màu','<p>Trong các ô có một ô khác màu. Chạm vào ô đó trước khi hết giờ để qua màn. Sai '+rule.lives+' lần là hết lượt chơi.</p>'+(record()?'<p>'+record()+'</p>':'')+key('pause','Bắt đầu','yellow')+key('exit','Về sảnh','light'))
  }
 
  return {
-  openColor(){startColor(1)},
+  openColor,
   active:()=>active,
   back(){stop();onBack()},
   stop

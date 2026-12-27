@@ -1,15 +1,16 @@
 // Runs once a second while something is growing: countdowns, badges and news.
 // It only touches what changed. A page is drawn again when its content is out of date.
-import {hold,updateTimers} from './farm-controls.js?v=b9dacfe9edec';
-import {dishes,updateClaim} from './pet-care.js?v=b9dacfe9edec';
-import {serverNow} from './clock.js?v=b9dacfe9edec';
-import {giftIcon,writeLine} from './resources.js?v=b9dacfe9edec';
-import {climate,eggs,farmDay,floors,harvestPlan,hungryPets,islandStatus,tasks,terraces,tierOf,visitor} from './farm.js?v=b9dacfe9edec';
-import {lifeStatus} from './life-status.js?v=b9dacfe9edec';
-import {firstCrop} from './play-guide.js?v=b9dacfe9edec';
-import {pinned} from './garden-guide.js?v=b9dacfe9edec';
-import {glyph} from './scene-ui.js?v=b9dacfe9edec';
-import {giftReady,reachesEggs} from './mystery-egg.js?v=b9dacfe9edec';
+import {hold,updateTimers} from './farm-controls.js?v=b4621a977968';
+import {dishes,updateClaim} from './pet-care.js?v=b4621a977968';
+import {serverNow} from './clock.js?v=b4621a977968';
+import {giftIcon,writeLine} from './resources.js?v=b4621a977968';
+import {climate,eggs,farmDay,floors,harvestPlan,hungryPets,islandStatus,tasks,terraces,tierOf,visitor} from './farm.js?v=b4621a977968';
+import {lifeStatus} from './life-status.js?v=b4621a977968';
+import {firstCrop} from './play-guide.js?v=b4621a977968';
+import {pinned} from './garden-guide.js?v=b4621a977968';
+import {glyph} from './scene-ui.js?v=b4621a977968';
+import {giftReady,reachesEggs} from './mystery-egg.js?v=b4621a977968';
+import {money} from './format.js?v=b4621a977968';
 
 export function farmClock(app){
  const {ui,user,root,$,page,popup,tone,names,levelOf,unlocked,teach,updatePlots,notice,seedGuide,starterTip,floorInfo,isleLabel,alerts,showPet}=app;
@@ -90,7 +91,7 @@ export function farmClock(app){
    if(all){
     const count=plan?plan.plots.length:0;
     const partial=count>0&&count<ripe;
-    const label=!ripe?'Chưa có chậu chín':!count?'Cần thêm '+plan.missing+' chỗ trong kho':partial?'Thu nhanh · '+count+'/'+ripe+' chậu (Kho sắp đầy)':'Thu nhanh · '+count+' chậu';
+    const label=!ripe?'Chưa có chậu chín':!count?'Cần thêm '+money(plan.missing)+' chỗ trong kho':partial?'Thu nhanh · '+count+'/'+ripe+' chậu (Kho sắp đầy)':'Thu nhanh · '+count+' chậu';
     const badge=all.querySelector('b');
     if(all.title!==label){all.title=label;all.setAttribute('aria-label',label)}
     const text=!ripe?'0':!count?'Đầy':partial?count+'/'+ripe:String(count);

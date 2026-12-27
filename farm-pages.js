@@ -1,16 +1,16 @@
 // Which page is on screen: tabs, the way back and drawing the current page.
-import {money} from './format.js?v=b9dacfe9edec';
-import {serverNow} from './clock.js?v=b9dacfe9edec';
-import {withIcons} from './resources.js?v=b9dacfe9edec';
-import {gates,homeFor,pointsText,tasks,unlockedIsland} from './farm.js?v=b9dacfe9edec';
-import {alignResidents,updateCare} from './resident-rail.js?v=b9dacfe9edec';
-import {site} from './site.js?v=b9dacfe9edec';
-import {places} from './places.js?v=b9dacfe9edec';
-import {lockTool} from './play-guide.js?v=b9dacfe9edec';
-import {isNear,lockText} from './journey.js?v=b9dacfe9edec';
-import {doorPoints} from './door-needs.js?v=b9dacfe9edec';
-import {mountMap} from './cloud-map.js?v=b9dacfe9edec';
-import {tabs} from './farm-shared.js?v=b9dacfe9edec';
+import {brief,money} from './format.js?v=b4621a977968';
+import {serverNow} from './clock.js?v=b4621a977968';
+import {withIcons} from './resources.js?v=b4621a977968';
+import {gates,homeFor,pointsText,tasks,unlockedIsland} from './farm.js?v=b4621a977968';
+import {alignResidents,updateCare} from './resident-rail.js?v=b4621a977968';
+import {site} from './site.js?v=b4621a977968';
+import {places} from './places.js?v=b4621a977968';
+import {lockTool} from './play-guide.js?v=b4621a977968';
+import {isNear,lockText} from './journey.js?v=b4621a977968';
+import {doorPoints} from './door-needs.js?v=b4621a977968';
+import {mountMap} from './cloud-map.js?v=b4621a977968';
+import {tabs} from './farm-shared.js?v=b4621a977968';
 
 export function farmPages(app){
  const {
@@ -29,10 +29,11 @@ export function farmPages(app){
  }
  function updateMoney(){
   const box=$('.farmMoney');
-  box.querySelector('b').textContent=ui.f.stars;
-  box.querySelector('b:last-child').textContent=ui.f.food;
+  const stars=brief(ui.f.stars),food=brief(ui.f.food);
+  box.querySelector('b').textContent=stars;
+  box.querySelector('b:last-child').textContent=food;
   box.setAttribute('aria-label',money(ui.f.stars)+' sao, '+money(ui.f.food)+' phần ăn. Xem cách kiếm');
-  box.classList.toggle('wideAmount',ui.f.stars>99999||ui.f.food>9999)
+  box.classList.toggle('wideAmount',(stars+food).length>8)
  }
  const kept=['tab','section','zone','petFilter','selected','caring','activityPet','detail','profileTab','daily','bench','shipping','zoomed','explorer','lastIsland'];
  // Only a trip to the aquarium needs a snapshot. Back follows the view hierarchy.

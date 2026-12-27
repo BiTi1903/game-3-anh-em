@@ -1,22 +1,22 @@
-import {turnMs} from './turn-clock.js?v=b9dacfe9edec';
-import {tableExp} from './experience.js?v=b9dacfe9edec';
-import {portrait3d} from './doll.js?v=b9dacfe9edec';
-import {roomHeaders,offline} from './profile.js?v=b9dacfe9edec';
-import {side,winningLine} from './caro.js?v=b9dacfe9edec';
-import {mazeLevels} from './arena-config.js?v=b9dacfe9edec';
-import {aquarium} from './aquarium.js?v=b9dacfe9edec';
-import {petLevel} from './farm.js?v=b9dacfe9edec';
-import {places} from './places.js?v=b9dacfe9edec';
-import {money,decimal} from './format.js?v=b9dacfe9edec';
-import {kickButton,sure} from './kick.js?v=b9dacfe9edec';
-import {wayOut} from './art.js?v=b9dacfe9edec';
+import {turnMs} from './turn-clock.js?v=b4621a977968';
+import {tableExp} from './experience.js?v=b4621a977968';
+import {portrait3d} from './doll.js?v=b4621a977968';
+import {roomHeaders,offline} from './profile.js?v=b4621a977968';
+import {side,winningLine} from './caro.js?v=b4621a977968';
+import {mazeLevels} from './arena-config.js?v=b4621a977968';
+import {aquarium} from './aquarium.js?v=b4621a977968';
+import {petLevel} from './farm.js?v=b4621a977968';
+import {places} from './places.js?v=b4621a977968';
+import {money,decimal} from './format.js?v=b4621a977968';
+import {kickButton,sure} from './kick.js?v=b4621a977968';
+import {wayOut} from './art.js?v=b4621a977968';
 const title={pool:'Bida',caro:'Cờ caro',maze:'Đua mê cung',arena:'Đấu súng Pixel',bloom:'Bom Hoa',color:'Tìm màu',mazeSolo:'Mê cung (Ải)',guard:'Vườn Hộ Vệ',all:'Tổng PvP',...places};
 // The ranking window has two boards. Each keeps its own row of tabs.
 const gameTabs=['all','pool','caro','bloom','arena','maze','color','mazeSolo','guard'],islandTabs=['farm','pets','fish'];
 // Solo games rank by stages cleared, then by time.
 const stageUnit={color:'ải',mazeSolo:'ải',guard:'đợt'};
 const islandBoards={
- farm:{value:r=>money(r.score)+' điểm',stats:r=>r.extra+' đơn',note:'Xếp theo điểm vườn. Bằng nhau xét số đơn đã giao.'},
+ farm:{value:r=>money(r.score)+' điểm',stats:r=>money(r.extra)+' đơn',note:'Xếp theo điểm vườn. Bằng nhau xét số đơn đã giao.'},
  pets:{value:r=>r.score+' Pet',stats:r=>'Tổng cấp '+r.extra,note:'Xếp theo số Pet đã có. Bằng nhau xét tổng cấp Pet.'},
  fish:{value:r=>r.score+' loài',stats:r=>'Bể cấp '+r.extra,note:'Xếp theo số loài cá đã gặp. Bằng nhau xét cấp bể.'}
 };

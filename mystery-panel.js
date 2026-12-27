@@ -1,9 +1,9 @@
-import {button} from './farm-controls.js?v=b9dacfe9edec';
-import {amount as resource} from './resources.js?v=b9dacfe9edec';
-import {gradeName} from './grade-name.js?v=b9dacfe9edec';
-import {glyph} from './scene-ui.js?v=b9dacfe9edec';
-import {eggs,petGrades} from './pet-traits.js?v=b9dacfe9edec';
-import {mystery,oddsOf,unmet,eggsLeft,giftTaken,giftReady,missionsDone,reachesEggs} from './mystery-egg.js?v=b9dacfe9edec';
+import {button} from './farm-controls.js?v=b4621a977968';
+import {amount as resource} from './resources.js?v=b4621a977968';
+import {gradeName} from './grade-name.js?v=b4621a977968';
+import {glyph} from './scene-ui.js?v=b4621a977968';
+import {eggs,petGrades} from './pet-traits.js?v=b4621a977968';
+import {mystery,oddsOf,unmet,eggsLeft,giftTaken,giftReady,missionsDone,reachesEggs} from './mystery-egg.js?v=b4621a977968';
 
 const picture='<img alt="" src="art/mystery-egg.webp" width="448" height="558">';
 const percent=n=>n.toLocaleString('vi-VN',{maximumFractionDigits:1})+'%';
@@ -48,6 +48,7 @@ export function mysteryRow(user,act,day){
  return '<div class="row eggRow"><div>Xong '+mystery.missions+' nhiệm vụ<small>'+resource('egg','+'+mystery.gift)+' Trứng bí ẩn</small></div>'+
   (taken?act('eggGift','Đã nhận','light','',true):giftReady(user,day)?act('eggGift','Nhận','yellow'):act('eggGift',done+'/'+mystery.missions,'blue','',true))+'</div>'
 }
-// The shell opens along its golden crown. The prize waits behind the lid.
-export const eggStage=(phase,grade=0,prize='')=>'<div class="eggStage '+phase+'" data-grade="'+grade+'"><i class="eggRays"></i><i class="eggFlash"></i>'+
- (prize?'<div class="eggPrize">'+prize+'</div>':'')+'<div class="eggShell">'+picture+picture+'</div></div>';
+// The shell opens along its golden crown. The prize waits behind the lid. An
+// egg from the nest brings its own shell.
+export const eggStage=(phase,grade=0,prize='',shell=picture)=>'<div class="eggStage '+phase+'" data-grade="'+grade+'"><i class="eggRays"></i><i class="eggFlash"></i>'+
+ (prize?'<div class="eggPrize">'+prize+'</div>':'')+'<div class="eggShell">'+shell+shell+'</div></div>';

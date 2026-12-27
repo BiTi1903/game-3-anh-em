@@ -1,7 +1,8 @@
 // What the day brings: weather, orders, the visitor and the task list.
-import {crops,gates} from './farm-catalog.js?v=b9dacfe9edec';
-import {serverNow} from './clock.js?v=b9dacfe9edec';
-import {trade,requests,levels,story,daily,milestones} from './farm-numbers.js?v=b9dacfe9edec';
+import {crops,gates} from './farm-catalog.js?v=b4621a977968';
+import {serverNow} from './clock.js?v=b4621a977968';
+import {seasonAt} from './nest-weather.js?v=b4621a977968';
+import {trade,requests,levels,story,daily,milestones} from './farm-numbers.js?v=b4621a977968';
 
 // A bigger order takes longer to grow, so its gold follows its stars.
 export const orderGold=stars=>trade.order+trade.orderStar*stars;
@@ -25,11 +26,14 @@ export function tasks(f,now=serverNow(),tank){
  })
 }
 export const shipments=[[1,4],[3,2],[4,7],[5,9],[8,10],[11,12]];
+// The crop each season favours, and the short name on the garden's button.
+const seasons={xuan:['Xuân',1],ha:['Hạ',3],thu:['Thu',7],dong:['Đông',2]};
 export function climate(now){
- const local=new Date(now+7*3600000),hour=local.getUTCHours(),season=Math.floor((local.getUTCMonth()+1)%12/3);
+ // The season is the one over Tổ Ấm, so the two islands never disagree.
+ const hour=new Date(now+7*3600000).getUTCHours(),season=seasonAt(now),[word,favorite]=seasons[season];
  const rain=(farmDay(now)+Math.floor(hour/3))%4===0;
  const night=hour>=18||hour<6;
- return {season,night,rain,favorite:[1,3,7,2][season],name:['Xuân','Hạ','Thu','Đông'][season]+' · '+(rain?'Mưa':night?'Đêm':'Nắng')}
+ return {season,night,rain,favorite,name:word+' · '+(rain?'Mưa':night?'Đêm':'Nắng')}
 }
 export function visitor(f,now){
  const stay=trade.stay*1000,turn=Math.floor(now/stay),i=turn%3;

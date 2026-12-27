@@ -1,19 +1,20 @@
 // The barn, oven and press, and the orders and ships their goods leave on.
-import {button,span,time,timer} from './farm-controls.js?v=b9dacfe9edec';
-import {serverNow} from './clock.js?v=b9dacfe9edec';
-import {amount as resource} from './resources.js?v=b9dacfe9edec';
-import {cropTag,unseen} from './legend.js?v=b9dacfe9edec';
-import {arrow,versusRows} from './versus.js?v=b9dacfe9edec';
+import {button,span,time,timer} from './farm-controls.js?v=b4621a977968';
+import {serverNow} from './clock.js?v=b4621a977968';
+import {amount as resource} from './resources.js?v=b4621a977968';
+import {cropTag,unseen} from './legend.js?v=b4621a977968';
+import {arrow,versusRows} from './versus.js?v=b4621a977968';
 import {
  activePetSkill,capacity,cookSeconds,costOfBarn,costOfOven,crops,enough,fitsLarder,foodTrades,freight,gates,heldFood,larder,millRate,orderGold,orders,
  orderStars,oven,points,pointsText,press,pressCost,pressSeconds,recipes,seedFoodYield,shipments,store,stored,syrupFood,tend,trade,visitor
-} from './farm.js?v=b9dacfe9edec';
-import {exp} from './experience.js?v=b9dacfe9edec';
-import {lockText} from './journey.js?v=b9dacfe9edec';
-import {pinned} from './garden-guide.js?v=b9dacfe9edec';
-import {glyph} from './scene-ui.js?v=b9dacfe9edec';
-import {art,farmIcon} from './farm-art.js?v=b9dacfe9edec';
-import {heroExp,progress,sortedSeeds,step} from './farm-shared.js?v=b9dacfe9edec';
+} from './farm.js?v=b4621a977968';
+import {exp} from './experience.js?v=b4621a977968';
+import {lockText} from './journey.js?v=b4621a977968';
+import {pinned} from './garden-guide.js?v=b4621a977968';
+import {glyph} from './scene-ui.js?v=b4621a977968';
+import {art,farmIcon} from './farm-art.js?v=b4621a977968';
+import {heroExp,progress,sortedSeeds,step} from './farm-shared.js?v=b4621a977968';
+import {money} from './format.js?v=b4621a977968';
 
 export function farmWorkshop(app){
  const {ui,user,page,popup,refresh,tone,levelOf,open,unlocked,lockReason,newKeeper,notice,missing,reserved,reward}=app;
@@ -73,10 +74,10 @@ export function farmWorkshop(app){
      '<div class="stockActs">'+(loads>1?stepper(i,Math.min(loads,batchPick.get(i)??loads),loads):
       button(loads?'millAll':'mill','Xay '+millRate(crops[i]),i,room<food||ui.f.stock[i]<mill))+'</div></article>'
    }).join('');
-   const trades='<section class="foodExchange"><h3>Kho thức ăn '+ui.f.food+'/'+larder(ui.f)+(room?'':' · Đầy')+'</h3>'+(room?'':'<p class="heldFood">Phần ăn tặng thêm khi hái cây không vào được kho đầy. Các quà khác được giữ lại.</p>')+(heldFood(ui.f)?'<p class="heldFood">'+heldFood(ui.f)+' phần đang chờ. Kho có chỗ là tự vào.</p>':'')+'<div class="farmTools">'+
+   const trades='<section class="foodExchange"><h3>Kho phần ăn '+money(ui.f.food)+'/'+money(larder(ui.f))+(room?'':' · Đầy')+'</h3>'+(room?'':'<p class="heldFood">Phần ăn tặng thêm khi hái cây không vào được kho đầy. Các quà khác được giữ lại.</p>')+(heldFood(ui.f)?'<p class="heldFood">'+heldFood(ui.f)+' phần đang chờ. Kho có chỗ là tự vào.</p>':'')+'<div class="farmTools">'+
     foodTrades.map((d,i)=>button('tradeFood','<b>'+d.label+'</b><small>'+d.food+' phần</small>',i,ui.f.food<d.food)).join('')+
     button('seedFood','<b>+'+seedFoodYield+' phần</b><small>1 hạt · Có '+ui.f.seeds+'</small>',0,!ui.f.seeds||room<seedFoodYield)+'</div></section>';
-   return bar+queue+'<div class="stockHead"><h3>Kho '+stored(ui.f)+'/'+capacity(ui.f)+'</h3>'+progress(stored(ui.f),capacity(ui.f))+'</div>'+
+   return bar+queue+'<div class="stockHead"><h3>Kho '+money(stored(ui.f))+'/'+money(capacity(ui.f))+'</h3>'+progress(stored(ui.f),capacity(ui.f))+'</div>'+
     (pin?'<p class="workHint">'+pin.name+' · '+pin.hint+'</p>':'')+
     (stock.length?'<div class="farmStock">'+mills+'</div>':'<p class="workHint">Kho trống · Hái nông sản để xay thành phần ăn.</p>'+button('tab','Về trồng cây',0,false,'gold'))+
     (stock.length>6?button('stockAll',ui.stockAll?'Thu gọn':'Xem thêm '+(stock.length-6)+' loại'):'')+
