@@ -1,10 +1,10 @@
-import * as T from './three.module.min.js?v=a9bf7a054798';
-import {kit,shade} from './nest-kit.js?v=a9bf7a054798';
-import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=a9bf7a054798';
-import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded} from './nest-rules.js?v=a9bf7a054798';
-import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=a9bf7a054798';
-import {hasSkyline,manorShine,manorTiles,skyline} from './nest-towers.js?v=a9bf7a054798';
-import {dress} from './nest-paint.js?v=a9bf7a054798';
+import * as T from './three.module.min.js?v=880dab084d56';
+import {kit,shade} from './nest-kit.js?v=880dab084d56';
+import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=880dab084d56';
+import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded} from './nest-rules.js?v=880dab084d56';
+import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=880dab084d56';
+import {hasSkyline,manorShine,manorTiles,skyline} from './nest-towers.js?v=880dab084d56';
+import {dress} from './nest-paint.js?v=880dab084d56';
 // Turns a plan into walls, floors, a roof and the island below it.
 const half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
 // Flat pieces that carry a picture: corners go around the way the front is seen.
@@ -132,12 +132,26 @@ function addMeshes(out,all,k,{low,paint,casts}){
 }
 
 // ---- Walls -----------------------------------------------------------------
-// Which walls stand at full height for a camera that looks from the side `face`.
+// On which side of every wall the camera stands: 1, -1, or 0 when it looks along
+// the wall. Each line of walls answers for itself, because a camera in front of a
+// house has one room on its left and the next on its right. A line keeps its
+// answer a little longer, so that no wall flickers while the view moves.
+export function wallSides(walls){
+ const lines=new Map(),name=w=>w.d*1000+(w.d?w.x:w.z);
+ for(const w of walls.values())lines.set(name(w),{d:w.d,at:w.d?w.x:w.z,s:0});
+ // cam: {x,z,far: how far it is from what it looks at}
+ return cam=>{
+  for(const q of lines.values()){const by=((q.d?cam.x:cam.z)-q.at)/Math.max(6,cam.far);q.s=Math.abs(by)<(q.s?.03:.07)?0:Math.sign(by)}
+  const now=new Map([...lines].map(([k,q])=>[k,q.s]));
+  return {key:[...now.values()].join(''),side:w=>now.get(name(w))||0}
+ }
+}
+// Which walls stand at full height. `side(w)` tells where the camera is, see above.
 // Walls between it and a room are cut, and so are those of the room `here`.
-export function tallRule(area,walls,[sx,sz],here=null){
+export function tallRule(area,walls,side,here=null){
  if(walls!=='cut')return ()=>walls==='full';
  return w=>{
-  const s=w.d?sx:sz;if(!s)return true;
+  const s=side(w);if(!s)return true;
   const b=area.where.get(cell(w.x,w.z)),a=area.where.get(w.d?cell(w.x-1,w.z):cell(w.x,w.z-1)),near=s>0?b:a,far=s>0?a:b;
   return !far?.inside||here?.inside&&near===here&&far!==here
  }
