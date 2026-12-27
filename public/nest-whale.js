@@ -27,7 +27,7 @@ const body=()=>[
  B([0,.86,-1.5],[0,1.22,-2.05],.24,.05,{k:.22,f:.5}),...[-2.6,-3.05,-3.5,-3.9,-4.3].map((v,i)=>B([0,.56-.085*i,v+.08],[0,.62-.09*i,v-.06],.1,.07,{k:.1,f:.6})),
  B([.98,-.07,1.86],[.98,-.07,1.86],.13,.13,{k:.1,cut:true})
 ];
-const eye=[.915,-.07,1.875,.145];
+const eye=[.915,-.07,1.875,.185];
 const cetus=[[1.05,.62,.55,.12],[.55,.12,-.25,.55],[-.25,.55,-1.25,.22],[-1.25,.22,-1.15,-.42],[-1.15,-.42,-.1,-.3],[-.1,-.3,.55,.12],[-1.25,.22,-2.4,.3],[-2.4,.3,-3.5,.12]].map(l=>l.map(v=>v/span));
 const looks=[
  [[.018,.04,.21],[.05,.48,.80],[.45,.17,.88],[.46,.90,1]],[[.03,.05,.22],[.08,.68,.72],[.30,.30,.98],[.60,1,.95]],
@@ -52,7 +52,7 @@ function shape(low,far){
   }
   for(let i=0,n=11;i<n;i++){const u=i/(n-1),Z=1.2-2.5*u,Y=1.03-.03*u,h=(.20+.24*Math.sin(Math.PI*u))*(i%2?.66:1);for(const s of [1,-1])k.at(0,Y,Z,{rx:-.5,s:[1,s,1]},()=>{if(s>0||i%3===0)k.cyl(0,0,0,.062,h,0xffffff,{top:.003,s:6,b:.001})})}
  });
- if(!far)add(2,k=>{for(const x of [-1,1])k.at(x*eye[0],eye[1],eye[2],{ry:x*.32},()=>k.ball(0,0,0,.075,eye[3]*.98,eye[3]*.95,0xffffff,22))});
+ if(!far)add(2,k=>{for(const x of [-1,1])k.at(x*eye[0],eye[1],eye[2],{ry:x*.32},()=>k.ball(0,0,0,.09,eye[3]*.98,eye[3]*.95,0xffffff,22))});
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('skin',new T.Float32BufferAttribute(skin,2));g.setIndex(idx);return g
 }
 // Veils from fins and flukes, mist along the back, and around a mother an orbit of dust.

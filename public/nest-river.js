@@ -9,7 +9,7 @@ import {between,flyway,steady} from './nest-flyway.js';
 // animals of pearl by day. Like the dragon it follows the street and the clock, so
 // everybody sees the same animals in the same place.
 const tau=Math.PI*2,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
-const reach=132,wide=5.1,pace=7.2,lean=.62,near2=46**2;
+const reach=132,wide=5.1,pace=7.2,lean=.62,near2=46**2,far2=53**2;
 const noise=`float hash(vec3 p){p=fract(p*vec3(.1031,.1130,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float noise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  return mix(mix(mix(hash(i),hash(i+vec3(1.,0.,0.)),f.x),mix(hash(i+vec3(0.,1.,0.)),hash(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(hash(i+vec3(0.,0.,1.)),hash(i+vec3(1.,0.,1.)),f.x),mix(hash(i+vec3(0.,1.,1.)),hash(i+vec3(1.)),f.x),f.y),f.z);}`;
@@ -189,7 +189,7 @@ export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow})
      o.scale.setScalar(a.size);o.quaternion.setFromRotationMatrix(mat);
      o.children[0].rotation.x=.67*Math.sin(t);o.children[1].rotation.x=-o.children[0].rotation.x;
     }else{
-     const k=pack.kinds[a.kind],near=p.distanceToSquared(camera.position)<near2;mat.scale(w.setScalar(a.size)).setPosition(p);
+     const k=pack.kinds[a.kind],near=a.near=p.distanceToSquared(camera.position)<(a.near?far2:near2);mat.scale(w.setScalar(a.size)).setPosition(p);
      enter(alpha>.995?near?k.near:k.far:near?k.dimNear:k.dimFar,index,a,alpha);enter(k.aura,index,a,alpha);enter(k.hair,index,a,alpha)
     }
    }
