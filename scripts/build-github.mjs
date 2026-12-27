@@ -70,7 +70,7 @@ await edit('sw.js',s=>s.replace("const base='/'","const base='"+assets+"'")
 await edit('asset-release.js',s=>s.replace("revision=''","revision='"+revision+"'"));
 const models=await packModels(out);
 console.log('Đã dựng sẵn '+models.count+' mô hình 3D, '+(models.bytes/1e6).toFixed(1)+' MB.');
-await packPages(out);
+const {lobby}=await packPages(out);
 // Version nested imports as well as the entrypoint so an earlier cached UI cannot mix with this release.
 for(const f of await readdir(out)){
  if(!f.endsWith('.js')||f==='three.module.min.js')continue;
@@ -90,7 +90,7 @@ async function pack(name,part){
 }
 await pack('entry.css',sheets.slice(0,split));
 await pack('game.css',sheets.slice(split));
-const link='<link rel="stylesheet" href="entry.css?v='+revision+'" data-game="game.css?v='+revision+'">';
+const link='<link rel="stylesheet" href="entry.css?v='+revision+'" data-game="game.css?v='+revision+'" data-lobby="'+lobby.join(' ')+'">';
 const loginPreload=['pack-profile.js','pack-base.js'].map(file=>'<link rel="modulepreload" href="'+file+'?v='+revision+'">').join('');
 const page=sheets.reduce((body,[tag],n)=>body.replace(tag,n?'':link),html).replace('<head>','<head>'+address);
 await writeFile(out+'index.html',page.replace(link,link+loginPreload));
@@ -115,6 +115,7 @@ const style=document.createElement('link');
 style.rel='stylesheet';
 style.href='entry.css?v=${revision}';
 style.dataset.game='game.css?v=${revision}';
+style.dataset.lobby='${lobby.join(' ')}';
 await new Promise((resolve,reject)=>{
  style.onload=resolve;
  style.onerror=reject;

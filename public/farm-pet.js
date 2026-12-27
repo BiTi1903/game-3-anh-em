@@ -97,7 +97,7 @@ export function farmPet(app){
    level===10&&k===ui.id&&'<div class="replantRow"><div><b>Tự gieo lại</b><small>Trồng lại đúng giống sau khi hái</small></div>'+button('replant',ui.f.replant?'Đang bật':'Đang tắt',0,false,ui.f.replant?'on':'').replace('<button','<button aria-pressed="'+!!ui.f.replant+'"')+'</div>',
    '<p class="petRoleHint">'+roleNote+'</p><div class="farmTools petRole">'+roles+'</div>'+
    '<div class="farmTools">'+button('rename','Đổi tên',k)+button('charms','Phụ kiện',k)+button('replayPet','Tiến hóa',k)+'</div>']):
-   parts(['<h3>Điều kiện ấp</h3><p>'+eggInfo(e)+'</p>'+eggConds+(ui.f.nest?.index===k-1?button('hatch',timer(ui.f.nest.ready,'Đón pet'),0,false,'gold'):incubate(e,k-1))]);
+   parts(['<h3>Điều kiện ấp</h3><p>'+eggInfo(e)+'</p>'+eggConds+(ui.f.nest?.index===k-1?button('hatch',timer(ui.f.nest.ready,'Đón Pet'),0,false,'gold'):incubate(e,k-1))]);
   const nextMilestone=level<start?start:level<peak?peak:10;
   const childEgg=eggs.find(item=>!owned(item.pet)&&parentsNeeded(item).includes(k));
   const goalsCard=level?parts(['<h3>Mục tiêu của '+names[k]+'</h3><div class="condList">'+

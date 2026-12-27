@@ -82,7 +82,13 @@ export function farmClock(app){
    root.classList.toggle('readyToHatch',ready)
   }
   if($('.grove')){
-   const tip=$('.nextStep'),all=$('[data-farm=collect]');
+   const tip=$('.nextStep'),all=$('[data-farm=collect]'),boost=$('[data-farm=boostMenu]');
+   if(boost){
+    // Alone in its row it would be the largest button with nothing to do yet.
+    const idle=!growing&&!boost.previousElementSibling;
+    if(boost.hidden!==idle)boost.parentElement.hidden=boost.hidden=idle;
+    hold(boost,growing?'':'Chưa có cây nào đang lớn')
+   }
    const pin=pinned(ui.f,user.farmPin,now),plan=ripe?harvestPlan(ui.f,ui.id,now):null;
    if(tip){
     const label=pin?'⚑ '+pin.name+' · '+pin.hint+' ›':starterTip(plan,now);

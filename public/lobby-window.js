@@ -15,11 +15,35 @@ export function lobbyWindow(app){
  const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
  const act=(a,label,cls='light',i='',off=false)=>'<button class="'+cls+'" data-act="'+a+'" data-id="'+i+'" '+(off?'disabled':'')+'>'+label+'</button>';
  let toastTimer;
+ // How far down the title and the buttons at the top of the screen reach. A notice
+ // opens below them, so none of them is covered while it shows.
+ function topRow(page){
+  let low=0;
+  for(const e of page.querySelectorAll('button,h1,h2')){
+   const r=e.getBoundingClientRect();
+   if(r.width&&r.top<innerHeight*.1&&r.bottom<innerHeight*.25&&e.checkVisibility?.())low=Math.max(low,r.bottom)
+  }
+  return Math.round(low)
+ }
+ function placeNotice(el){
+  const page=[...document.querySelectorAll('dialog[open]')].pop(),row=topRow(page||document.body);
+  el.style.top='';el.style.setProperty('--row',row+8+'px');
+  // A window with its title further down keeps that title: the notice stands above it.
+  const room=page&&!row?page.offsetTop-el.offsetHeight-8:innerHeight;
+  if(el.offsetTop>room)el.style.top='max(6px,var(--notch,0px),'+room+'px)'
+ }
+ // A window that opens while a notice shows would cover it, such as the gift that
+ // follows a new level. The notice is lifted above that window.
+ new MutationObserver(changes=>{
+  const el=$('#toast');
+  if(!el.classList.contains('show')||!changes.some(({target})=>target.localName==='dialog'&&target.open))return;
+  el.hidePopover?.();el.showPopover?.();placeNotice(el)
+ }).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['open']});
  function toast(s,compact=false,icon=''){
   const el=$('#toast');
   el.textContent=s;
   if(icon)el.insertAdjacentHTML('afterbegin',icon);
-  el.classList.toggle('compact',compact);el.showPopover?.();el.classList.add('show');
+  el.classList.toggle('compact',compact);el.showPopover?.();placeNotice(el);el.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>{el.classList.remove('show');el.hidePopover?.()},3000)
  }

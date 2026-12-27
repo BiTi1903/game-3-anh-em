@@ -21,6 +21,7 @@ Phòng, đồng bộ trận đấu, bàn Caro, bài, bida, xếp hạng và máy
 - Xếp hạng ở `ranking` trong `worker/ranked.js`.
 
 ## Dễ sai
+- Bàn Caro và Bida giữ một hàng cao cố định cho lời nhắc và nút (`.duelFoot`), để bàn không nhảy khi đổi lượt hoặc hết trận.
 - Máy cũ và máy mới có thể chung một phòng. Trường mới phải có giá trị mặc định khi thiếu.
 - Ghi D1 luôn kèm điều kiện (`round`, `touched`, `rev`) để hai yêu cầu cùng lúc không đè nhau.
 - Người bị kick không vào lại bằng mã, chỉ vào lại khi chủ phòng mời.
@@ -46,7 +47,7 @@ Phòng, đồng bộ trận đấu, bàn Caro, bài, bida, xếp hạng và máy
 | `worker/boards.js` | Đọc bản lưu và ba bảng đảo, dùng chung cho Xếp hạng và Sảnh Danh Vọng | `saved` `islandBoards` |
 | `worker/card-room.js` | Bàn Tiến lên | `cardRoom` |
 | `worker/index.js` ~400 | Định tuyến API và `/api/room`: tạo, vào, đồng bộ, kết thúc, ảnh nhóm, mê cung | `readSeat` `liveFrame` `room` `profile` |
-| `worker/kick.js` | Danh sách bị kick và mời lại | `publicId` `kickedOut` `kickLater` `kickGone` `addKicked` `isKicked` `forgive` |
+| `worker/kick.js` | Danh sách bị mời ra và mời lại | `publicId` `kickedOut` `kickLater` `kickGone` `addKicked` `isKicked` `forgive` |
 | `worker/live.js` | Durable Object `ArenaLive`: chuyển tiếp trận và bếp | `ArenaLive` |
 | `worker/pool-room.js` | Bàn bida | `poolRoom` |
 | `worker/ranked.js` | `/api/duel`: Caro, xếp hạng, ghi điểm | `recordPoints` `duelApi` |

@@ -38,7 +38,7 @@ export const portals={
 export const cats=[
  ...special.map(q=>[q.id,q.name,q.icon]),
  ['khach','Phòng khách'],['ngu','Phòng ngủ'],['bep','Bếp & ăn'],['tam','Phòng tắm'],['lam','Học & chơi'],['den','Đèn'],
- ['tuong','Treo tường'],['tham','Thảm'],['cay','Cây & hoa'],['nho','Đồ nhỏ'],['vuon','Sân vườn'],['xe','Xe cộ'],['viet','Góc Việt'],['le','Lễ hội'],['thu','Thú cưng']
+ ['tuong','Treo tường'],['tham','Thảm'],['cay','Cây & hoa'],['nho','Đồ nhỏ'],['vuon','Sân vườn'],['xe','Xe cộ'],['viet','Quê Việt'],['le','Lễ hội'],['thu','Thú cưng']
 ];
 export const styles={moc:'Mộc mạc',keo:'Kẹo ngọt',hien:'Hiện đại',sang:'Hoàng gia',viet:'Quê Việt',le:'Lễ hội',xanh:'Thiên nhiên',hoi:'Hội chợ',bien:'Đại dương',tien:'Cổ tích',trang:'Cung trăng',phep:'Phép thuật',bang:'Băng tuyết',rong:'Cung đình',sao:'Vũ trụ',thien:'Thiên cung',lanh:'Lấp lánh',mong:'Vườn mộng mơ',lien:'Lưu ly',tinhvan:'Tinh tú'};
 // The styles with their own shelf in the shop. The others belong to Kho báu.

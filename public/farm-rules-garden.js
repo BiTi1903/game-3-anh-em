@@ -28,7 +28,7 @@ export const quickHarvestMin=6;
 // points from the catalog, and so does helping a friend.
 export const pointsLeft=(f,goal)=>Math.max(0,goal-f.harvests);
 export const points=money;
-export const pointsText=(f,goal)=>'Thêm '+points(pointsLeft(f,goal))+' điểm vườn';
+export const pointsText=(f,goal)=>'Còn thiếu '+points(pointsLeft(f,goal))+' điểm vườn';
 function harvestYield(farm,floor,p,id){
  const extra=id&&farm.mastery[id]===4&&p.crop===traits[id].crop&&companionPath(id,4).crop==='stock';
  return 1+Number(floor===4)+Number(farm.research[p.crop]>=3)+Number(!!extra)

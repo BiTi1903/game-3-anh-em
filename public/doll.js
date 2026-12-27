@@ -368,7 +368,7 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
   const chosen=items(slot)[selected(saved,slot)].name;
   $('#types10 strong').textContent=item.index!=null?'Trọn bộ · '+item.name:[21,23,24,28,43].includes(slot)&&chosen!=='Không'?'Phối với '+chosen:'Gợi ý từ tủ đồ';
   $('.mirror b').textContent=item.name;
-  $('.wardBuy').innerHTML=item.price?btn('setPreview',item.index,'Xem Set '+gold(item.price)+' ›'):
+  $('.wardBuy').innerHTML=item.price?btn('setPreview',item.index,'Xem bộ '+gold(item.price)+' ›'):
    btn('style',0,'Chỉnh tiếp')+btn('style',1,'♡ Lưu bộ')+btn('style',2,ic('check')+'Mặc ngay');
   mirror()
  }
@@ -377,7 +377,7 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
   sample=pack.look;
   if(redraw){
    if(viewOnly)$('#types10').replaceChildren();
-   else $('#types10').innerHTML=btn('outfits',setIndex,'✦ Thử Set',true)+btn('category',10,'♡ Bộ đã lưu');
+   else $('#types10').innerHTML=btn('outfits',setIndex,'✦ Thử bộ',true)+btn('category',10,'♡ Bộ đã lưu');
    const host=$('#swatch10');
    host.className='illustrated looks';
    const packs=new Map(),wornLook=user.look.join();
@@ -402,7 +402,7 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
   }else selectOnly(setIndex);
   if(viewOnly)$('.mirror b').textContent=pack.name;
   $('.mirror small').innerHTML=tiers[tierOfSet(setIndex,hero)]+(viewOnly?'':' · '+(6-pack.missing.length)+'/6');
-  $('.wardBuy').innerHTML=btn('wearSet',setIndex,pack.price?buyLabel(pack.price,'Mua Set'):'Mặc cả Set');
+  $('.wardBuy').innerHTML=btn('wearSet',setIndex,pack.price?buyLabel(pack.price,'Mua bộ'):'Mặc cả bộ');
   mirror()
  }
  function selectSlot(next){
@@ -417,7 +417,7 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
   $('.mirror').style.setProperty('--hue',hero?'#1474a4':'#9a4e96');
   $('.glints').hidden=!setView&&!radiant(sample);
   if(ward&&redraw){
-   $('#categories10').innerHTML=btn('outfits',setIndex,symbol('pose')+'Set',setView||catalog)+
+   $('#categories10').innerHTML=btn('outfits',setIndex,symbol('pose')+'Bộ',setView||catalog)+
     sections.map(({name,icon,groups})=>btn('category',groups[0],symbol(icon)+name,!catalog&&!setView&&groups.includes(o.group))).join('')
   }
   if(!setView)$('.mirror small').textContent='↔ Xoay';
@@ -427,7 +427,7 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
    $('#swatch10').classList.remove('looks');
    $('#swatch10').classList.toggle('catalog',catalog);
    if(catalog){
-    $('#types10').innerHTML=btn('outfits',setIndex,'✦ Thử Set')+btn('pin',0,'♡ Lưu bộ');
+    $('#types10').innerHTML=btn('outfits',setIndex,'✦ Thử bộ')+btn('pin',0,'♡ Lưu bộ');
     $('#swatch10').classList.add('illustrated');
     $('#swatch10').innerHTML=favorites.map((a,n)=>btn('test',n,'<canvas width="100" height="100"></canvas><span>'+('♡ Bộ '+(n+1))+'</span>',false)).join('');
     if(!favorites.length)$('#swatch10').innerHTML='<p class="emptyFit">Chọn Lưu bộ để giữ lại trang phục đang mặc.</p>';tiles([])
@@ -532,11 +532,11 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
   }
   if(k==='wearSet'&&setView&&setIndex===n){
    const offer=outfitSet(user,n,saved);
-   if(offer.price&&user.coins>=offer.price&&!(await confirmPurchase('Set '+offer.name,offer.price)))return;
+   if(offer.price&&user.coins>=offer.price&&!(await confirmPurchase('Bộ '+offer.name,offer.price)))return;
    if(disposed||viewOnly)return;
    const pack=buySet(user,n,saved);
    if(!pack){tone('error');toast('Còn thiếu '+money(outfitSet(user,n,saved).price-user.coins)+' vàng');return}
-   tone(offer.price?'buy':'apply');dispose();close();refresh();toast('Đã mặc Set '+pack.name);return
+   tone(offer.price?'buy':'apply');dispose();close();refresh();toast('Đã mặc bộ '+pack.name);return
   }
   if(k==='buy'){
    const product=items(slot)[n],cost=access(user,slot,product);

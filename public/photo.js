@@ -149,7 +149,7 @@ export function photo({panel,user,dish,look=user.look,hero=user.hero}){
  const l=cleanLook(look),scene=fashionScene(l),auto=backgrounds.length;
  const ready=scene?sceneImage(scene):null;
  let bg=scene?auto:0,obj=0,image;
- panel('Chụp riêng','<section class="photo10">'+
+ panel('Chụp một mình','<section class="photo10">'+
   '<figure><canvas width="720" height="900"></canvas><canvas class="camera3" tabindex="0" aria-label="Kéo hoặc dùng phím mũi tên để xoay góc chụp 3D"></canvas><img hidden alt="Ảnh kỷ niệm"></figure>'+
   '<div class="photoEdit"><div class="camTools"><button id="front10">Chính diện</button><input type="range" id="zoom10" min="75" max="170" value="100" aria-label="Thu phóng"><button id="pause10"></button></div>'+
   '<label>Món và đạo cụ<select id="prop10"></select></label><label>Phông nền<select id="bg10"></select></label><label>Biểu cảm<select id="face10"></select></label><label>Tư thế<select id="pose10"></select></label>'+

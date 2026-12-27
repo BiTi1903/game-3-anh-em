@@ -162,7 +162,8 @@ export function sceneAir(doc,audio,user,bank,moved=()=>{}){
  }
  function look(){
   const ctx=audio();
-  if(!ctx||ctx.state!=='running')return;
+  // Under the loading screen the network belongs to the game itself.
+  if(!ctx||ctx.state!=='running'||seen(doc)('#islandLoad'))return;
   const here=sceneOf(doc),name=user.sound&&user.musicVolume!==0?here:'',inside=!!seen(doc)('.nest');
   const packs=user.sound?packsFor(doc):[];
   if(String(packs)!==near){near=String(packs);for(const pack of packs)bank.warm(pack)}

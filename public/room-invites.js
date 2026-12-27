@@ -26,13 +26,13 @@ export function visibleChat(messages,me){
 
 export function roomInvites({currentRoom,createRoom,join,copy,getState,send,toast,chime,esc,readInvite,changed}){
  const picker=document.createElement('dialog');
- picker.id='friendPicker';picker.setAttribute('aria-label','Mời bạn online');
+ picker.id='friendPicker';picker.className='gameWindow';picker.setAttribute('aria-label','Mời bạn online');
  picker.innerHTML='<div class="modal-head"><h2>Mời bạn</h2><button type="button" class="exit" aria-label="Đóng">'+glyph('close')+'</button></div>'+
   '<div class="body"><div data-invite-list></div><div class="friendCopy"><button type="button" class="light"></button>'+
   '<button type="button" class="blue">Chép liên kết</button></div></div>';
  const notice=document.createElement('dialog');
- notice.id='roomNotice';notice.setAttribute('aria-labelledby','roomPrompt');
- notice.innerHTML='<h2>Lời mời</h2><p id="roomPrompt"></p><b></b><footer><button type="button" class="light" autofocus>Bỏ qua</button><button type="button" class="yellow">Vào phòng</button></footer>';
+ notice.id='roomNotice';notice.className='gameWindow';notice.setAttribute('aria-labelledby','roomPrompt');
+ notice.innerHTML='<div class="modal-head"><h2>Lời mời</h2></div><div class="body"><p id="roomPrompt"></p><b></b><footer><button type="button" class="light" autofocus>Bỏ qua</button><button type="button" class="yellow">Vào phòng</button></footer></div>';
  document.body.append(picker,notice);
  const sent=new Map(),pending=new Set();
  let selected=null,timer;
@@ -41,7 +41,7 @@ export function roomInvites({currentRoom,createRoom,join,copy,getState,send,toas
  function cooldown(uid,room=currentRoom()){
   if(pending.has(uid))return 'Đang mời…';
   const seconds=room?Math.ceil(((sent.get(key(uid,room))||0)-Date.now())/1000):0;
-  return seconds>0?seconds+'s':''
+  return seconds>0?seconds+' giây':''
  }
  function updateButtons(){
   clearTimeout(tick);

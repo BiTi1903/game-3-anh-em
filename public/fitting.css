@@ -15,7 +15,7 @@
 #firstFit .sideR{right:4px}
 #firstFit .angles button{width:clamp(39px,5.9dvh,52px);aspect-ratio:1;border:2px solid var(--deep);border-radius:17px;background:#ffffffed;color:var(--deep)}
 #firstFit .angles .symbol{width:60%;height:60%}
-#firstFit .fitView small{right:auto;bottom:1%;padding:4px 12px;background:var(--deep);font-size:12px}
+#firstFit .fitView small{left:8px;right:auto;bottom:6px;padding:4px 12px;background:var(--deep);font-size:12px}
 #gate #gender,.firstTabs{background:var(--soft)}
 #gate #gender button{gap:4px;font-size:13px;padding:2px 7px}
 #gender svg{width:24px;height:24px}

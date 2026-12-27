@@ -9,7 +9,7 @@ import {stage,outfitPreviews} from './doll.js';
 const tabs=[
  ['Da','skin',15],['Tóc','hair',7],['Mặt','face',12,10,11,13,40],
  ['Áo','shirt',21,48],['Quần','pants',23],['Giày','shoes',24],
- ['Cảm xúc','pose',37]
+ ['Biểu cảm','pose',37]
 ];
 const views=[['turnL','Nghiêng trái'],['front','Chính diện'],['turnR','Nghiêng phải'],['back','Mặt sau'],['top','Nhìn từ trên'],['zoom','Cận mặt']];
 const frames={37:[1.28,.58],13:[1.22,.4],7:[1.31,.74],9:[1.32,.62],10:[1.27,.43],12:[1.3,.6],16:[1.25,.42],17:[1.31,.41],18:[1.3,.55],19:[1.46,.83],20:[1.37,.61],21:[.63,.5],23:[.371,.422],24:[.19,.337],48:[.64,.4]};
@@ -36,7 +36,7 @@ export function createPlayer(root,draft,back,next,tone=()=>{}){
    <div class="firstTabs"></div>
    <div id="firstOptions"></div>
    <p class="warn" role="alert"></p>
-   <button id="choosePin" type="button" class="sun">${symbol('key')} Tạo tài khoản ${symbol('next')}</button>
+   <button id="choosePin" type="button" class="sun">Tiếp theo ${symbol('next')}</button>
   </div></section>`;
  root.className='editing';
  const $=s=>root.querySelector(s),canvas=$('.fitView canvas'),v=stage(canvas),name=$('#firstName');

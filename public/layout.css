@@ -251,7 +251,7 @@ body .gameWindow{box-sizing:border-box;padding:0;border:0;border-radius:24px;bac
 body div.gameWindow{width:min(400px,92vw);max-height:91dvh}
 .gameWindow .modal-head{gap:12px;min-height:58px;padding:7px 16px}
 .gameWindow .modal-head h2{margin:0;font:850 23px/1.25 Nunito,sans-serif;color:#fff6dc}
-.gameWindow .modal-head .exit{flex:none;width:44px;height:44px;border-radius:12px;background:#c55462;color:#fff}
+.gameWindow .modal-head .exit{flex:none;width:44px;height:44px;margin:0;border-radius:12px;background:#c55462;color:#fff}
 .gameWindow .body{padding:16px}
 .gameWindow .cardForm{display:grid;gap:14px}
 .gameWindow .body p{margin:0;font:650 16px/1.48 Nunito,sans-serif;color:var(--ui-text-soft)}
@@ -259,7 +259,7 @@ body div.gameWindow{width:min(400px,92vw);max-height:91dvh}
 body :is(.gameWindow,#modal) .winPay{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:8px 12px;border-radius:14px;background:var(--ui-chosen);color:var(--ui-text);font:850 17px/1.3 Nunito,sans-serif}
 body .gameWindow .body :is(button.light,button.yellow){min-height:47px;margin:0;padding:8px 16px;border-radius:14px;font:850 17px/1.2 Nunito,sans-serif;text-shadow:none}
 body .gameWindow .body button.light{background:var(--paper);color:var(--ui-text);border:1.5px solid var(--ui-soft-edge)}
-body .gameWindow .body button.yellow:enabled{background:#f3c66e;color:#4c2c0f;border:1.5px solid #c68a1e}
+body .gameWindow .body button.yellow:enabled{background:var(--ui-go);color:var(--ui-go-ink);border:1.5px solid #c68a1e}
 @media(max-height:600px) and (orientation:landscape){.gameWindow .modal-head{min-height:52px;padding-block:4px}.gameWindow .modal-head h2{font-size:20px}
  .gameWindow .cardForm{grid-template-columns:1fr 1fr;gap:10px}
  .gameWindow .cardForm>:is(:not(button),button:only-of-type){grid-column:1/-1}
@@ -287,3 +287,114 @@ body .gameWindow .body button.yellow:enabled{background:#f3c66e;color:#4c2c0f;bo
 .paperRain{position:fixed;inset:0;z-index:1100;width:auto;height:auto;margin:0;padding:0;border:0;background:none;overflow:hidden;pointer-events:none}
 .paperRain i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:paperFall 2.4s cubic-bezier(.35,.1,.7,1) both}
 @keyframes paperFall{70%{opacity:1}to{transform:translate3d(var(--sway),105vh,0) rotate3d(1,.6,.3,var(--turn));opacity:0}}
+
+/* ---- Đảo Mây: pots and tools ---- */
+/* An empty pot shows its plus on a light disc, which no tree behind it can hide. */
+#modal .gardening .cloudRow [data-phase=empty]>b{display:grid;place-items:end center;font-size:0;text-shadow:none}
+#modal .gardening .cloudRow [data-phase=empty]>b::before{content:"";width:28px;height:28px;border-radius:50%;background:linear-gradient(var(--ui-text),var(--ui-text)) center/13px 3px no-repeat,linear-gradient(var(--ui-text),var(--ui-text)) center/3px 13px no-repeat,#fffdf4;box-shadow:0 0 0 2px #2c235333,0 3px 6px #17426359}
+#modal .gardening .skills[hidden]{display:none}
+@media(orientation:landscape) and (max-width:620px){
+ /* Four tools in one short line: the words take two lines, the count sits on the corner. */
+ #modal .gardening .skills:has(>:last-child:nth-child(4)) button{display:grid;place-items:center;align-content:center;white-space:normal;line-height:1.1;text-align:center}
+ #modal .gardening .skills:has(>:last-child:nth-child(4)) .sceneIcon{display:none}
+ #modal .gardening .skills:has(>:last-child:nth-child(4)) button b:not([hidden]){position:absolute;top:-7px;right:-3px;padding:0 5px;box-shadow:0 0 0 2px var(--sheet)}
+ /* The list of plants keeps its picture and the name of the island keeps its words. */
+ #modal .skyFarm.gardening header [data-farm=library]{flex:none;width:44px;min-width:44px;padding:0}
+ #modal .skyFarm.gardening header [data-farm=library] span{display:none}
+}
+
+/* ---- Nhiệm vụ hôm nay: the work first, the other pages after it ---- */
+#modal .questPanel{display:grid;grid-template:"track" auto "list" auto "links" auto/minmax(0,1fr);gap:12px;align-items:start}
+#modal .questPanel>.growthTrack{grid-area:track;margin:0}
+#modal .questPanel>.questList{grid-area:list;margin:0}
+.questPanel>.questLinks{grid-area:links;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#modal .questLinks>button{width:auto;min-height:48px;margin:0;padding:6px 8px;font-size:14px;line-height:1.2}
+#modal .questLinks>button:last-of-type:nth-of-type(odd),.questLinks>.note{grid-column:1/-1}
+.questLinks>.note{margin:0}
+@media(orientation:landscape),(min-width:700px){
+ #modal .questPanel{grid-template:"track list" auto "links list" 1fr/minmax(0,44%) minmax(0,1fr);column-gap:14px}
+}
+/* What is still to do shows as an empty groove, not as a dark bar that looks full. */
+.growthTrack progress{appearance:none;border:0;border-radius:8px;overflow:hidden;background:var(--ui-soft-edge)}
+.growthTrack progress::-webkit-progress-bar{background:var(--ui-soft-edge)}
+.growthTrack progress::-moz-progress-bar{background:#ffc844}
+
+/* ---- Bếp ---- */
+#modal .pan3 button.go,#modal .pan3 button.go:hover{background:var(--ui-go);color:var(--ui-go-ink);border:1.5px solid #c68a1e;min-height:47px}
+/* The pinned recipe: its name, the step, then the two arrows. */
+#kitchen .panTip:not([hidden]){display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:2px 4px;padding:4px 4px 4px 10px;text-align:center}
+#kitchen .panTip>div{grid-column:1/-1;text-align:left;padding-right:6px}
+#kitchen .panTip [data-pan=recipe]{grid-column:1/3;min-height:44px;padding:0;line-height:1.15}
+#kitchen .panTip [data-pan=unpin]{position:static;width:44px;height:44px}
+#kitchen .panTip [data-pan=hint]{width:44px;min-height:44px}
+@media(orientation:landscape) and (max-height:480px){
+ /* The picture fills the short screen. The bar parts in the middle, where the name of
+    the shop hangs. */
+ #kitchen{--toolbar:0px}
+ #kitchen .panTop{left:var(--edge);right:var(--edge);width:auto;max-width:none;padding:0;background:none;border:0;box-shadow:none;pointer-events:none}
+ #kitchen .panTop button{pointer-events:auto}
+}
+
+/* ---- Đảo San Hô on a narrow phone: the pearls sit under the title, not on it ---- */
+@media(max-width:360px){
+ #tableGames .lagoon header>[data-reef=pantry]{position:absolute;top:calc(100% + 8px);right:0}
+}
+@media(max-width:400px){
+ /* The arrow alone says back, so a large balance and the question mark fit beside it. */
+ #tableGames .lagoon .reefHead [data-reef=close]:not(:only-child):has(svg){flex:none;width:44px;min-width:44px;padding:0;font-size:0;gap:0}
+ #tableGames .lagoon .reefHead [data-reef=close] svg{width:21px;height:21px}
+ #tableGames .lagoon .reefNav .reefWallet{flex:0 1 auto;min-width:0;gap:6px;padding:0 8px;font-size:13px}
+ .lagoon .reefWallet .resource{gap:3px}
+ body #tableGames .lagoon .reefWallet .resource>i{width:17px;height:17px}
+}
+@media(max-width:340px){
+ #tableGames .lagoon .reefNav .reefWallet{gap:4px;padding:0 6px;font-size:12px}
+ body #tableGames .lagoon .reefWallet .resource>i{width:14px;height:14px}
+}
+
+/* ---- Tạm dừng: every choice in sight, also on a short screen ---- */
+.pauseMenu{display:grid;gap:10px}
+#modal .body .pauseMenu>.primary{width:100%;min-height:48px;margin:0}
+#modal .body .pauseMenu>p{margin:0}
+@media(orientation:landscape) and (max-height:480px){
+ .pauseMenu{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #modal .body .pauseMenu>:is(p,.yellow){grid-column:1/-1}
+}
+
+/* ---- Small buttons made as large as a fingertip ---- */
+#voiceBar button,#brand #voiceBar button{min-width:44px;height:44px;padding-inline:8px}
+@media(max-width:379px){
+ /* Between the online count and the chat there is room for the two pictures only. */
+ #brand #voiceBar button{width:44px;padding:0;font-size:0;gap:0}
+ #brand #voiceBar button svg{width:20px;height:20px}
+ #brand #voiceBar{top:calc(50% + 4px)}
+ /* The room's code and its two buttons share one line, the stage keeps the rest. */
+ #lobby #party:has([data-act=members]){flex-wrap:nowrap;gap:5px;padding:5px}
+ #lobby #party:has([data-act=members]) button{padding-inline:8px}
+ #party:has([data-act=members]) .party-title{flex:0 1 auto;gap:5px}
+ #party:has([data-act=members]) .party-title b{padding:0}
+ #party:has([data-act=members]) :is(.code svg,[data-act=leave] span){display:none}
+}
+#modal .handBack{min-height:44px;padding-inline:12px}
+.handTabs button{min-height:44px}
+/* A long name takes two lines beside the button that asks a guest to leave. */
+#party .party-title .code,.bigcode,#inviteURL,#modal [data-invite-id]{min-height:44px}
+.bigcode{align-items:center}
+#inviteSlots .player{min-height:52px;padding-block:6px;box-sizing:border-box}
+#inviteSlots .player span:nth-child(2){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;overflow-wrap:anywhere;line-height:1.1}
+
+/* ---- Đảo Pet on a tablet: the pages use the height they have ---- */
+.allMet{display:grid;justify-items:center;gap:14px;margin-top:18px;text-align:center}
+.petWall{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(5px,1.4vw,12px);width:min(100%,680px)}
+#modal .skyFarm .petWall .petIcon{width:100%;height:auto;aspect-ratio:1;border-radius:26%;background-color:var(--ui-soft)}
+#modal .skyFarm .allMet>button{min-width:min(100%,240px);min-height:48px}
+@media(min-width:700px) and (min-height:700px){
+ .skyFarm .expedition{gap:16px;font-size:17px}
+ .skyFarm .trailHeading{padding:12px 16px;gap:16px;margin-bottom:12px}
+ .skyFarm .trailHeading .petIcon{width:84px}
+ .skyFarm .expedition .trailTask{grid-template-columns:104px minmax(0,1fr) auto;gap:18px;padding:18px;margin-bottom:12px}
+ .skyFarm .expedition :is(small,.trailLoot,.trailTask .routeTag){font-size:15px}
+ .skyFarm .expedition .trailLoot{margin-top:8px}
+ #modal .skyFarm .expedition .trailTask>button{min-width:128px;min-height:52px;font-size:16px}
+ #modal .skyFarm .trailRoster button{min-height:68px;font-size:15px}
+}

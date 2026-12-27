@@ -39,12 +39,12 @@
 #mGuide{left:50%;translate:-50% 0;bottom:6%;width:max-content;max-width:52%;text-align:center;pointer-events:none;border-radius:2em;border-color:#ffffff35}
 #mWin{position:absolute;inset:0;background:#15274471;backdrop-filter:blur(4px);display:grid;place-items:center}
 @media(max-aspect-ratio:1/1){
- #maze{font-size:min(3.3vw,1.85dvh)}
+ #maze{font-size:max(12px,min(3.3vw,1.85dvh))}
  #mGuide{max-width:90%;bottom:25%;font-size:max(12px,.97em)}
  .mStick{width:30vw}#mTask{padding:.62em .52em}
 }
 @media(max-height:520px) and (orientation:landscape){
- #maze{font-size:3.1dvh}
+ #maze{font-size:max(12px,3.1dvh)}
 }
 
 /* Leave the centre of the view clear for aiming and camera drags. */

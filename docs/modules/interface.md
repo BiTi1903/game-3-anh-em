@@ -14,6 +14,7 @@ Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
 - Khung chung ba đảo ở `islands.css`, phần riêng ở `farm.css`, `island-map.css`, `lagoon.css`.
 
 ## Quy ước
+- Thông báo nổi `#toast` tự xuống dưới hàng nút trên cùng (`topRow`, `placeNotice` trong `lobby-window.js`). Cửa sổ mở sau thì thông báo được nâng lên trên cửa sổ đó.
 - Số hiện cho người chơi đi qua `format.js`: `money` cho tiền, `plain` cho số thường, `seconds` cho giây, `brief` khi hết chỗ. Đừng ghép số thẳng vào chuỗi.
 - Màu lấy từ biến `--ui-*` trong `theme.css`. Chủ game đổi bộ màu ở admin qua `look.js`, hai nơi phải khớp (`tests/look.test.mjs`).
 - Titan One chỉ cho tên nơi chốn và trùm, còn lại Nunito. Chữ nhỏ nhất 12px và luật chữ nào cũng ghi độ đậm.
@@ -42,7 +43,7 @@ Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
 | `public/island.css` | Thẻ tài khoản, chọn vườn mê cung và nhiều phần nhỏ |  |
 | `public/island3d.css` ~400 | Chỉnh thêm cho nhiều màn, nạp sau |  |
 | `public/islands.css` ~500 | Khung chung của ba đảo: thanh đầu, thanh dưới, dụng cụ |  |
-| `public/layout.css` | Khoảng cách chung, nạp cuối cùng |  |
+| `public/layout.css` ~400 | Khoảng cách chung, nạp cuối cùng |  |
 | `public/mobile.css` | Vùng an toàn của điện thoại |  |
 | `public/panels.css` ~400 | Ngôn ngữ chung của mọi bảng |  |
 | `public/polish.css` ~300 | Chỉnh cuộn và nút chính của các bảng |  |

@@ -4,8 +4,8 @@ import {money} from './format.js';
 // The coin stands for the word on the button, a screen reader still says it.
 export function confirmPurchase(name,price){
  const dialog=document.createElement('dialog');
- dialog.className='recovery';
- dialog.innerHTML='<form method="dialog"><h2>Xác nhận mua</h2><p></p><button class="yellow" value="yes"></button><button class="light" autofocus value="no">Hủy</button></form>';
+ dialog.className='recovery gameWindow';
+ dialog.innerHTML='<form method="dialog"><div class="modal-head"><h2>Xác nhận mua</h2></div><div class="body cardForm"><p></p><button class="yellow" value="yes"></button><button class="light" autofocus value="no">Hủy</button></div></form>';
  dialog.querySelector('p').textContent=name;
  const pay=dialog.querySelector('button');
  pay.innerHTML='Mua '+ic('coin')+money(price);pay.setAttribute('aria-label','Mua với '+money(price)+' vàng');

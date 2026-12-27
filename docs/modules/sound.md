@@ -13,7 +13,7 @@ Cách làm, công thức và nguồn bản thu nằm ở [AUDIO.md](../../AUDIO.
 - Trong Tổ Ấm trời đổi thì tiếng nền chuyển dần khoảng 10 giây. Đổi nơi thì tắt trong khoảng nửa giây.
 - `vary` trong `sound-cues.js` là độ lệch cao độ mỗi lần phát. Tiếng có giai điệu (`tunes`, `t.*`) phải lệch rất ít, nếu không sẽ nghe sai nốt.
 - `sound-list.js` và `public/art/sound/*.bin` là sản phẩm của `scripts/sound/pack.py`, không sửa tay, không mở đọc.
-- Người chơi chỉnh riêng Hiệu ứng, Tiếng pet, Nhạc nền.
+- Người chơi chỉnh riêng Hiệu ứng, Tiếng Pet, Nhạc nền.
 
 ## Kiểm thử
 `node --test tests/sound.test.mjs`. Sau `npm run build:github` thì `node scripts/check-sound.mjs`.

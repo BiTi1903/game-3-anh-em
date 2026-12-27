@@ -47,6 +47,16 @@ export async function packPages(dir){
   }
   files.get('preview-worker.js').dynamicImports.forEach(reach);
   if(reached.has('pack-profile.js')||reached.has('pack-island.js'))throw Error('Worker không được tải gói của trang');
+  // What the lobby needs before it can show. The login page fetches these ahead.
+  const lobby=new Set();
+  function need(name){
+   const file=name.split('/').pop();
+   if(lobby.has(file)||login.fileName===file||login.imports.includes(file))return;
+   if(files.has(file)){lobby.add(file);files.get(file).imports.forEach(need)}
+   else if(file==='three.module.min.js')lobby.add(file);
+   else throw Error('Thiếu gói của sảnh '+file)
+  }
+  ['pack-island.js','pack-doll.js','pack-pets.js'].forEach(need);
   await Promise.all(output.map(async chunk=>{
    const {code}=await transform(chunk.code,{loader:'js',format:'esm',minify:true});
    await writeFile(resolve(dir,chunk.fileName),code)
@@ -56,6 +66,7 @@ export async function packPages(dir){
   globalThis.OffscreenCanvas??=class{getContext(){return {}}};
   for(const name of reached)await import(pathToFileURL(resolve(dir,name)).href).catch(error=>{
    throw Error('Worker không nạp được '+name+': '+error.message)
-  })
+  });
+  return {lobby:[...lobby]}
  }finally{await bundle.close()}
 }

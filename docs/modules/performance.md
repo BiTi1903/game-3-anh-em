@@ -17,6 +17,8 @@ Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng
 - Đóng màn là phải dừng vòng lặp, trả geometry, material, texture và renderer.
 
 ## Tải tài nguyên
+- Vào game khi mạng chậm: trang đăng nhập tải ngầm các gói của sảnh (`fetchAhead` trong `profile.js`, danh sách do build ghi vào `data-lobby`). Chỉ tải về, chưa chạy gì. Máy bật tiết kiệm dữ liệu thì không tải trước.
+- `main.js` cho thanh tải nhích dần giữa hai mốc và báo mạng chậm sau 9 giây. `picturesShown` (`lobby-pictures.js`) giữ màn tải tới khi đủ ảnh sảnh, tối đa 6 giây. Mã của đảo và bể cá tải sau (`warmNext`), tiếng lớn và vải tải ở mức ưu tiên thấp.
 - `gameSurface` chỉ bật `alpha` theo yêu cầu của Danh Vọng. Nền tĩnh do trình duyệt ghép, nhân vật và bục vẫn vẽ bằng WebGL hoặc CPU.
 - Màn đăng nhập và sảnh có gói riêng (`scripts/pack-pages.mjs`), còn lại tải khi mở bằng `import()`.
 - Build dựng sẵn mẫu Pet và đảo vào `art/model/`, trang tải qua `loadModel`, thiếu thì tự dựng.

@@ -97,8 +97,6 @@
 }
 #gameChat .gcFeed button{min-height:31px;padding:0 10px;color:#1e3054;background:#ffdc75}
 #friendPicker{width:min(410px,94vw)}
-#friendPicker .modal-head{padding:10px 16px}
-#friendPicker h2{font-size:1.15em}
 #friendPicker .body{padding:14px}
 [data-invite-list]{margin:10px 0;padding:9px;background:var(--ui-chosen);border-radius:16px;color:var(--ui-text);margin-top:0}
 [data-invite-list]>b{display:flex;align-items:center;gap:7px;margin-left:4px;font-size:15px}
@@ -111,19 +109,11 @@
 .friendRows button,.friendCopy button{min-width:75px;padding:4px 10px;min-height:39px;font-size:14px;border-radius:12px}
 .friendRows button:disabled{opacity:.78;box-shadow:none;border-color:var(--ui-bar);background:var(--ui-fill)}
 .friendCopy button{flex:1}
-#roomNotice{
- position:fixed;inset:0;margin:auto;width:min(92vw,370px);max-height:90dvh;
- background:#f7faf4;border:2px solid var(--ui-soft-edge);border-radius:24px;
- box-shadow:0 12px 30px #061c3666;
- color:var(--ui-text);
- padding:18px;text-align:center;font:750 16px/1.35 Nunito;overflow:auto
-}
-#roomNotice::backdrop{background:#09213c87}
-#roomNotice h2{margin:0;font-size:21px}
-#roomNotice p{margin:7px auto;overflow-wrap:anywhere}
-#roomNotice b{letter-spacing:.16em;color:var(--ui-text)}
-#roomNotice footer{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;margin:14px 0 3px}
-#roomNotice button{min-height:44px;padding:5px;border-radius:15px}
+#roomNotice{width:min(92vw,370px)}
+#roomNotice .body{text-align:center}
+#roomNotice p{overflow-wrap:anywhere}
+#roomNotice b{display:block;margin-top:8px;letter-spacing:.16em;color:var(--ui-text)}
+#roomNotice footer{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;margin:14px 0 0}
 @media(orientation:landscape){
  #gameChat[data-game=duels]{
   right:auto;left:max(8px,var(--safe-l));width:clamp(320px,calc(50vw - 18px),420px)

@@ -133,18 +133,18 @@
 .handGold{display:flex;align-items:center;gap:4px;font:750 15px Nunito;color:#ffe49a;margin-left:auto;white-space:nowrap}
 .handGold svg{width:1.35em;height:1.35em}
 #modal.handWindow .body{padding:8px;max-height:none}
-.handStudio{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,1.14fr);height:clamp(248px,calc(94dvh - 73px),520px);gap:10px;color:var(--ui-text)}
+.handStudio{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,1.14fr);height:clamp(212px,calc(96dvh - 80px),520px);gap:10px;color:var(--ui-text)}
 .handStudio button{color:var(--ui-text);background:#fff;border-radius:13px;border:1px solid #d5c6ba;font:850 15px Nunito;line-height:1.1;min-height:34px;padding:5px}
 .handMirror{position:relative;min-height:0;overflow:hidden;border-radius:18px;background:radial-gradient(ellipse at 50% 43%,#fff9e5 0,#ffe5cf 48%,#ffc9bf 90%)}
 body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%,#ffffe9 0,#cef3ec 55%,#9bd6ec 90%)}
 .handMirror canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;filter:drop-shadow(0 7px 4px #74412e36)}
 .handMirror span,.handMirror button{position:absolute;bottom:10px;left:12px;font-size:14px}
 .handMirror span{bottom:18px;pointer-events:none}
-.handMirror button{left:auto;right:12px;padding:4px 12px}
+.handMirror button{left:auto;right:12px;min-height:44px;padding:4px 12px}
 .handDrawer{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:7px;min-height:0;min-width:0}
 .handTabs{display:flex;gap:4px}
 .handTabs button{flex:1;padding:3px;font-size:clamp(12px,1.7vw,15px)}
-.handTabs button[aria-pressed=true],.handFooter button{background:var(--ui-fill);color:white;border-color:var(--ui-bar)}
+.handTabs button[aria-pressed=true]{background:var(--ui-fill);color:white;border-color:var(--ui-bar)}
 .handTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(114px,1fr);gap:6px;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;padding:3px}
 .handTiles button{display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;gap:3px;min-width:0;font-size:clamp(13px,1.6vw,16px);background:#fdf7ef;touch-action:pan-y}
 .handTiles button[aria-pressed=true]{outline:3px solid var(--ui-bar);outline-offset:-2px;background:var(--ui-soft)}
@@ -152,8 +152,8 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 .handTiles small{font:700 12px Nunito;display:flex;gap:2px;align-items:center}
 .handTiles svg{width:14px;height:14px}
 .handFooter{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:14px;line-height:1.2}
-.handFooter button{flex-shrink:0;padding:7px 10px;min-height:40px;font-size:14px}
-.handFooter button:disabled{background:#716462}
+.handFooter button{flex-shrink:0;padding:7px 14px;min-height:44px;font-size:14px;background:var(--ui-go);color:var(--ui-go-ink);border:1.5px solid #c68a1e}
+.handFooter button:disabled{background:var(--ui-chosen);color:var(--ui-text-soft);border-color:var(--ui-soft-edge)}
 @media(max-width:650px) and (orientation:portrait){
  .handStudio{height:min(810px,calc(94dvh - 73px));min-height:385px;grid-template-columns:1fr;grid-template-rows:minmax(130px,40%) minmax(0,1fr)}
  #modal .handBack{margin:0;font-size:12px;padding:4px 7px}
@@ -237,7 +237,7 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 /* Overall crisp UI polish across lobby, menus, cards & modals */
 #lobby button,#modal button{transition:transform .12s ease,filter .15s ease,box-shadow .15s ease}
 #lobby button:active,#modal button:active{transform:scale(.96)}
-#lobby .yellow,#modal .yellow{background:#fcca41}
+#lobby .yellow,#modal .yellow{background:var(--ui-go)}
 #modal .modal-head{background:var(--ui-fill)}
 
 /* Keep the social controls beside the character and the play controls below. */
@@ -337,7 +337,7 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 #gate #firstFit .angles button{width:clamp(42px,6dvh,50px);border-radius:50%}
 #gate #firstFit .sideL{left:7px}
 #gate #firstFit .sideR{right:7px}
-#gate #firstFit .fitView small{bottom:2%;padding:3px 9px;font-size:12px}
+#gate #firstFit .fitView small{padding:3px 9px;font-size:12px}
 #gate #firstFit .cuts button{min-height:46px}
 #gate #firstFit #firstOptions{padding-bottom:4px;scroll-padding-block:6px;overflow-x:hidden}
 @media(max-height:720px),(orientation:landscape) and (max-height:800px){

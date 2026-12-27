@@ -481,7 +481,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
    set(sunText,'textContent',g.mode==='whack'?g.lives+' củ':g.cart?'Miễn phí':String(Math.floor(g.sun)));
    set(starTool.querySelector('small'),'textContent',g.stars+'/3');starTool.classList.toggle('ready',g.stars>0);
    const wait=Math.ceil(g.charge);
-   set(petTool.querySelector('small'),'textContent',wait?wait+'s':'Gọi!');petTool.classList.toggle('ready',!wait);
+   set(petTool.querySelector('small'),'textContent',wait?wait+' giây':'Gọi!');petTool.classList.toggle('ready',!wait);
    const now=progress(g).toFixed(2);
    if(shown!==now){shown=now;fill.style.transform='scaleX('+now+')'}
    set(label,'textContent',g.mode==='whack'?'Còn '+Math.max(0,Math.ceil(rule.whackTime-g.time))+' giây':g.mode==='boss'?bosses[g.world].name+(g.boss&&progress(g)<rule.rage/100?' nổi giận':''):g.mode==='endless'?'Đợt '+Math.max(1,g.wave):'Đợt '+Math.max(1,g.wave)+'/'+g.waves);

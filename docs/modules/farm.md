@@ -43,7 +43,7 @@ Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm b�
 | `public/farm-art.js` | Icon và hình từ các tấm ảnh ghép của nông trại | `farmIcon` `gleam` `aura` `art` `emblem` `outingMark` |
 | `public/farm-catalog.js` | Bảng cây, công thức, tầng, mốc mở, điểm vườn, hạt hiếm. Không đổi thứ tự hàng | `crops` `recipes` `floors` `terraces` `gates` `gardenLevels` `helping` `seeding` `seedPrice` `rareEffort` `scoreRule` `oldScores` `gardenScore` `scoreLimit` và 1 tên khác |
 | `public/farm-clock.js` | `tick()` mỗi giây: đồng hồ đếm ngược, huy hiệu, báo tin. Chỉ sửa chỗ đổi, không vẽ lại trang | `farmClock` |
-| `public/farm-controls.js` | Nút, đồng hồ đếm ngược, cách viết thời gian trong màn vườn | `time` `brief` `span` `button` `hold` `timer` `updateTimers` |
+| `public/farm-controls.js` | Nút, đồng hồ đếm ngược, cách viết thời gian trong màn vườn | `time` `span` `brief` `button` `hold` `timer` `updateTimers` |
 | `public/farm-garden.js` | Đảo Mây: tầng, chậu, thanh công cụ, thông tin tầng và chậu, tăng tốc | `farmGarden` |
 | `public/farm-goals.js` | Hành trình lên mây, cách kiếm điểm vườn, thẻ Nhiệm vụ | `farmGoals` |
 | `public/farm-guide.js` | Hướng dẫn: bàn tay chỉ lần đầu, trang "?", sổ giải thích, danh mục cây và công trình | `farmGuide` |

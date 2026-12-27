@@ -31,9 +31,11 @@ import {lobbyRoom} from './lobby-room.js';
 import {lobbyInvites} from './lobby-invites.js';
 import {lobbyActions} from './lobby-actions.js';
 import {lobbyHero} from './lobby-hero.js';
+import {picturesShown} from './lobby-pictures.js';
 
 // The lobby. This file wakes the profile and joins the parts; each part has a file of its own.
-export async function enterIsland(user,sendRoom){
+// `shown` takes the loading screen away.
+export async function enterIsland(user,sendRoom,shown=()=>{}){
  const $=s=>document.querySelector(s);
  const modal=$('#modal');
  const quality=automaticQuality();
@@ -106,6 +108,10 @@ export async function enterIsland(user,sendRoom){
  updateMenu(document);
  $('#lobby').hidden=false;
  app.refresh();
+ // The lobby opens whole. On a weak signal the loading screen waits for its
+ // pictures, and nothing else is asked for until they are here.
+ await picturesShown($('#lobby'),6000);
+ shown();app.warmNext();
  bindFriends(user,app.save);
  let refreshMail;
  app.plaza=bootPlaza({

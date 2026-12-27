@@ -591,7 +591,7 @@ for(const [width,height] of [[390,844],[844,390],[320,568]])test('The list of fr
  const lamps=async()=>(await saved(p)).nest.plan.i.filter(r=>items[r[0]].lamp).map(r=>r[8]);assert.ok((await lamps()).length>1);
  await press(p,'[aria-label="Tắt đèn cả nhà"]');assert.ok((await lamps()).every(v=>v===1));await p.waitForTimeout(400);await snap(p,'dark-'+width);await press(p,'[aria-label="Bật đèn cả nhà"]');assert.ok((await lamps()).every(v=>v===0));
  await press(p,'.nsBack [data-do=visit]');await rows.first().waitFor();
- assert.equal(await rows.count(),10);assert.match(await rows.first().innerText(),/Anh Hai\s+Đang online · Nhà cấp 3\s+Ghé chơi/);assert.match(await rows.last().innerText(),/Gấu Con Tinh Nghịch\s+Offline · Chưa xây nhà$/);
+ assert.equal(await rows.count(),10);assert.match(await rows.first().innerText(),/Anh Hai\s+Đang online · Nhà cấp 3\s+Ghé chơi/);assert.match(await rows.last().innerText(),/Gấu Con Tinh Nghịch\s+Đang vắng · Chưa xây nhà$/);
  assert.equal(await rows.last().locator('button').count(),0);assert.match(await p.locator('.nsFriends').innerText(),/2 giờ trước · Nhà cấp 6/);await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'friends-'+width);
  await p.locator('.nsFind input').fill('Sóc');await p.waitForFunction(()=>document.querySelectorAll('.nsFriends li').length===1);await press(p,'[data-friend=a]');
  await p.locator('.nsHome',{hasText:'Nhà Bé Sóc'}).waitFor({timeout:30000});await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});assert.deepEqual(await faults(p),[]);

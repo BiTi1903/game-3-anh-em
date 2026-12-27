@@ -193,8 +193,8 @@ export async function checkAdmin(browser){
   await page.fill('dialog.recovery [name=code]',resetCode);
   for(const field of ['password','repeat'])await page.fill(`dialog.recovery [name=${field}]`,'246801');
   await click('dialog.recovery .primary');
-  await page.waitForSelector('dialog.recovery form:text("Đã đổi mật khẩu")');
-  await click('dialog.recovery>button');
+  await page.waitForSelector('dialog.recovery p:text("Đã đổi mật khẩu")');
+  await click('dialog.recovery .exit');
   for(const [password,status] of [[lost.password,401],['246801',200]])
    assert.equal((await page.request.post(url+'/api/profile',{data:{op:'load',account:lost.account,password}})).status(),status);
   // A regular game profile sees published values, not the admin's private draft.

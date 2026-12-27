@@ -252,7 +252,7 @@ test('Every crop pays its own garden points, however many the player has',async(
   const {_steps,...after}=u;
   assert.ok(await validWorld(null,'test',base,after,_steps,now,now))
  }
- assert.equal(pointsText(gardenState({harvests:200,scoreRule:1}),1400),'Thêm 1.200 điểm vườn')
+ assert.equal(pointsText(gardenState({harvests:200,scoreRule:1}),1400),'Còn thiếu 1.200 điểm vườn')
 });
 test('A save from before the new points keeps everything it had opened and converts once',async()=>{
  const {gardenScore}=await import('../public/farm-catalog.js');

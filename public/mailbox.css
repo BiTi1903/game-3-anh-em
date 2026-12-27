@@ -42,9 +42,6 @@
 }
 /* Keep the tabs and Close in reach while scrolling long messages. */
 #modal:has(.mailList){width:min(94vw,600px);padding:0;overflow:hidden;border:2px solid #ffe2a2;border-radius:23px;background:#fffbf3;box-shadow:0 8px 30px #16073370}
-#modal:has(.mailList) .modal-head{background:linear-gradient(130deg,#33225a,#253a6c);padding:7px 14px;border:0;min-height:58px}
-#modal:has(.mailList) .modal-head h2{font:900 22px/1.2 Nunito;color:#fff3cb;margin:0;text-shadow:none}
-#modal:has(.mailList) .modal-head .exit{width:44px;height:44px;min-height:44px;border-radius:50%;background:#ffffff21;color:white;border:1px solid #fff6;margin:0}
 #modal:has(.mailList) .body{padding:0}
 #modal .mailList{font:700 15px/1.42 Nunito;color:#282248;text-align:left;overflow-wrap:anywhere}
 #modal .mailList{display:grid;grid-template-rows:auto minmax(0,1fr);height:min(60dvh,460px,100dvh - 125px)}

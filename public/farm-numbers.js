@@ -115,10 +115,10 @@ export const land=numbers('garden.land',{area:'garden',title:'Mở thêm hàng c
 // '#' in a name stands for the goal.
 const row=r=>r[0].replace('#','…');
 export const story=[
- ['Hái cây đầu tiên','harvests',1,2,2],['Đón pet đầu tiên','pets',1,2,2],['Làm món ở xưởng','cooked',1,4,3],
- ['Giao hàng','delivered',3,6,5],['Mở # tầng mây','opened',3,8,10],['Ấp # loài pet','pets',5,10,12],
+ ['Hái cây đầu tiên','harvests',1,2,2],['Đón Pet đầu tiên','pets',1,2,2],['Làm món ở xưởng','cooked',1,4,3],
+ ['Giao hàng','delivered',3,6,5],['Mở # tầng mây','opened',3,8,10],['Ấp # loài Pet','pets',5,10,12],
  ['Thám hiểm thành công','trips',3,12,15],['Nâng kho','barn',2,12,16],['Pet đạt cấp #','best',10,15,20],
- ['Mở vườn sen','opened',5,20,30],['Sưu tập đủ pet','pets',42,50,65]
+ ['Mở vườn sen','opened',5,20,30],['Sưu tập đủ Pet','pets',42,50,65]
 ];
 export const daily=[['Hái nông sản','harvests',6,3,3],['Nướng bánh, nấu món','cooked',2,4,4],['Giao đơn hàng','delivered',2,5,5],['Đi thám hiểm','trips',1,5,4]];
 export const milestones=[
@@ -133,7 +133,7 @@ const top={opened:5,best:10,barn:6,varieties:15};
 const pay={3:['Thưởng sao',star],4:['Thưởng phần ăn',food]};
 const goal=['Mục tiêu',r=>({min:1,max:top[r[1]]??9999})];
 table('garden.story',{area:'garden',title:'Nhiệm vụ một lần',name:row},[...story,...milestones],{
- 2:['Mục tiêu',r=>['welcome','keeper','voyager'].includes(r[1])||r[0]==='Sưu tập đủ pet'?null:goal[1](r)],...pay
+ 2:['Mục tiêu',r=>['welcome','keeper','voyager'].includes(r[1])||r[0]==='Sưu tập đủ Pet'?null:goal[1](r)],...pay
 });
 table('garden.daily',{area:'garden',title:'Nhiệm vụ mỗi ngày',name:row},daily,{2:goal,...pay});
 
@@ -198,5 +198,5 @@ derive(()=>{
  const text=catalog.terraces;
  text[1][1]='Cây chín nhanh hơn '+grow.hill+'%.';
  text[2][1]='Thêm '+perks.autumn+' phần ăn cho mỗi '+perkMinutes()+' phút cây lớn.';
- text[3][1]='Cây được pet tưới cho thêm '+rare.brook+' sao khi hái.'
+ text[3][1]='Cây được Pet tưới cho thêm '+rare.brook+' sao khi hái.'
 });

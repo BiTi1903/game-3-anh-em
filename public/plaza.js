@@ -10,10 +10,10 @@ import {grow,gardenState,helping,helpsLeft,points,receiveGifts} from './farm.js'
 import {serverNow} from './clock.js';
 
 export function offlineTime(last,now){
- if(!last)return 'Offline';
+ if(!last)return 'Đang vắng';
  const mins=Math.floor(Math.max(now-last,0)/60000);
- if(!mins)return 'Vừa offline';
- return 'Offline · '+(mins<60?mins+' phút':mins<1440?Math.floor(mins/60)+' giờ':Math.floor(mins/1440)+' ngày')+' trước'
+ if(!mins)return 'Vừa rời game';
+ return 'Vắng '+(mins<60?mins+' phút':mins<1440?Math.floor(mins/60)+' giờ':Math.floor(mins/1440)+' ngày')
 }
 export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,currentRoom,session,joinRoom,inviteRoom,copy,toast,tone,chime,esc,visit,canVisit,saved}){
  const onlineBar=document.querySelector('#onlineBar');

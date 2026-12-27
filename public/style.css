@@ -37,7 +37,7 @@ aside{position:absolute;right:var(--pad);bottom:4.7%;width:calc(25 * var(--u));d
 .actions{gap:.65em;margin-top:.28em}.actions button{flex:1;height:min(5.6dvh,2.85em);font-size:max(12px,.94em)}
 .blue,.light,.yellow,.flat{border-radius:.8em;padding:.68em .9em;border:0;color:var(--ui-on);background:var(--ui-fill)}
 .actions button{padding:0 .18em}.light{background:var(--ui-chosen);color:var(--ui-text)}.flat{background:var(--ui-chosen);box-shadow:none;color:var(--ui-text);border-color:var(--ui-soft-edge)}
-.yellow{background:#ffcd22;border:.12em solid var(--ui-bar);color:var(--ui-text)}
+.yellow{background:var(--ui-go);border:1.5px solid #c68a1e;color:var(--ui-go-ink)}
 @media(max-aspect-ratio:13/10) and (min-aspect-ratio:1){:root{--u:1.04vw}aside{bottom:9%;width:27vw;font-size:1.4vw;gap:2.4vh}header{top:5%}}
 
 dialog{color:var(--ink);background:var(--ui-chosen);width:min(460px,92vw);max-height:91dvh;overflow:auto;border-radius:1.5em;border:.2em solid var(--ink);padding:0;font-size:clamp(16px,1.22vw,23px)}
@@ -48,7 +48,7 @@ dialog[open]{animation:pop .17s ease-out}dialog::backdrop{background:#071d46a6;b
 dialog.wide{width:min(735px,94vw)}.modal-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;background:var(--ui-fill);padding:.85em 1.3em;color:white;border-bottom:3px solid var(--ui-bar)}
 h2{font-size:1.45em}.exit{background:#f85065;border-radius:.72em;width:2em;height:2em;border:0}
 .body{padding:1.4em;position:relative}.body p,.guide{font:650 1em/1.5 Nunito}.body p+p{margin-top:.75em}.guide b{display:block;color:var(--ui-text-soft)}.body .primary{width:100%;margin-top:.95em;font-size:1.08em}
-#toast{position:fixed;left:50%;top:13%;transform:translate(-50%,-15px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:1000;padding:.85em 1.5em;text-align:center;background:color-mix(in srgb,var(--ui-bar) 96%,transparent);border:0;color:#fff;max-width:90vw;width:max-content;border-radius:1em;font-family:Nunito;font-size:1rem}
+#toast{position:fixed;left:50%;top:max(13%,var(--row,0px));transform:translate(-50%,-15px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:1000;padding:.85em 1.5em;text-align:center;background:color-mix(in srgb,var(--ui-bar) 96%,transparent);border:0;color:#fff;max-width:90vw;width:max-content;border-radius:1em;font-family:Nunito;font-size:1rem}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .balance,.money,.row,.gunhead,.summary,.identity,.guide small{display:flex;align-items:center;justify-content:center;gap:.8em}
 .tab{font:650 1em Nunito;padding:.4em .65em;border-radius:.7em;background:var(--ui-soft)}.tab.on,.worn{color:var(--ui-text-soft)}.tab.on{background:var(--ui-fill);color:white}

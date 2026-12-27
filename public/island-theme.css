@@ -12,7 +12,7 @@ body #modal:not(.farmView) :is(button.light,button.chooseHands,.row button:not(.
 body #modal:not(.farmView) button.blue,body #modal.custom10 :is(#categories10,#types10) button.set,
 body #modal.custom10 .wardBuy button:not(:disabled),body #modal #rankSelf{background:var(--evergreen);color:var(--cream);border:1.5px solid var(--ui-bar)}
 body #modal:not(.farmView) button.yellow,body #modal.custom10 .wardBuy button:last-child:not(:disabled),body #prizes .yellow{
- background:#f3c66e;color:#4c2c0f;border:1.5px solid #c68a1e;text-shadow:none
+ background:var(--ui-go);color:var(--ui-go-ink);border:1.5px solid #c68a1e;text-shadow:none
 }
 body #modal .gameShelf section>div{grid-template-columns:repeat(3,minmax(0,1fr))}
 body #modal .gameShelf h3,body #modal .gameShelf small{color:#4e584a}
@@ -26,8 +26,8 @@ body #toast{border:0;background:color-mix(in srgb,var(--ui-bar) 97%,transparent)
 body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button:is(.light,.blue,.yellow):not(.colorTile){
  border:1.5px solid var(--ui-soft-edge);background:var(--paper);color:#3a342d;text-shadow:none}
 body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button.blue:not(.colorTile,:disabled){border-color:var(--ui-bar);background:var(--evergreen);color:#fff6da}
-body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button.yellow:not(.colorTile,:disabled){border-color:#c68a1e;background:#f6cb73;color:#462510}
-body :is(#tableGames .felt header,#duels .duelSide header,#colorGame .hueBar,#kitchen .panTop){background:var(--evergreen);border-color:#e3c486;color:var(--cream)}
+body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button.yellow:not(.colorTile,:disabled){border-color:#c68a1e;background:var(--ui-go);color:var(--ui-go-ink)}
+body :is(#tableGames .felt header,#duels .duelSide header,#colorGame .hueBar){background:var(--evergreen);border-color:#e3c486;color:var(--cream)}
 /* The harbour shows in grey only and fades out behind the tiles, so nothing there pulls the eye or shifts a hue. */
 body #colorGame{background:radial-gradient(circle at 50% 54%,#26343a 34%,#26343ab8 100%),url(art/harbor.webp) center/cover #26343a;background-blend-mode:normal,luminosity}
 body #tableGames .felt.poolLobby,body #tableGames .felt:has(.cardMenu){background:linear-gradient(#163d3d38,#21363270),url(art/harbor.webp) center/cover}
@@ -50,7 +50,7 @@ body #modal :is(button,article) .illustration{filter:saturate(.78)}
 
 /* Each control owns its ink as well as its surface, including the SVG icon. */
 #kitchen .panTop button[data-pan]:not(.on):not([data-pan=help]):not([data-pan=copy]):not(.chatTrigger){color:#123756;background:#fff9ee;text-shadow:none}
-#kitchen .panTop{gap:5px;padding:4px 5px;border-radius:17px;background:#0b4669d9}
+#kitchen .panTop{gap:5px;padding:4px 5px;border-radius:17px;background:var(--evergreen);border-color:#e3c486;color:var(--cream)}
 #kitchen .panTop button{min-width:36px;min-height:36px;padding:4px 8px}
 #kitchen .panTop button:active,#kitchen .panKeys button:active{transform:scale(.95)}
 #kitchen .panTop button[data-pan=help]{color:#593811}

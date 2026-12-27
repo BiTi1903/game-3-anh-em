@@ -39,6 +39,21 @@ function welcome(root){
   image.src='art/welcome-'+n+'.webp'
  }
 }
+// While the player reads and types, the files of the lobby come in behind the login page.
+// The browser only keeps them, nothing runs yet. The build lists them in `data-lobby`.
+let ahead=null;
+function fetchAhead(){
+ const pack=document.querySelector('link[data-lobby]');
+ if(ahead||!pack||navigator.connection?.saveData)return;
+ const version=pack.dataset.game.split('?')[1];
+ ahead=[pack.dataset.game,...pack.dataset.lobby.split(' ').map(file=>file+'?'+version),
+  ...['art/lobby-sky.webp','art/lobby-terrace.webp','art/stickers.webp','art/titan.woff2','art/nest-house.webp','app/bastion.webp','art/sound/ui.bin']];
+ const next=()=>{
+  const file=ahead.shift();
+  if(file)fetch(file,{priority:'low'}).then(r=>r.arrayBuffer()).then(next,()=>{})
+ };
+ for(let lane=0;lane<3;lane++)next()
+}
 const read=(k,def=null)=>{try{return JSON.parse(localStorage.getItem(k))??def}catch{return def}};
 const remove=k=>{try{localStorage.removeItem(k)}catch{}};
 export let firstVisit=false;
@@ -187,7 +202,7 @@ export function resume(showForm=()=>{}){
     </form></section>`;
    $('#mark').append(brand);applyGate();reveal();
    if(start){
-    welcome($('.pair'));bindInstall(root);
+    welcome($('.pair'));bindInstall(root);setTimeout(fetchAhead,600);
     $('#watchFilm').onclick=()=>{if(!busy)welcomeFilm(warn)}
    }else Promise.all([import('./doll.js'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
@@ -235,6 +250,7 @@ export function resume(showForm=()=>{}){
       try{await remember(account,r.session);remove('anh3.lastName')}
       catch{await forget();rememberFailed=true}
      }else if(remembered())await forget();
+     ahead=[];
      const user=await activate(r);
      document.querySelector('#tools').before(brand);
      await ready;root.remove();resolve(user)

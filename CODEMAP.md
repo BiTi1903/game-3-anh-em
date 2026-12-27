@@ -55,7 +55,7 @@ Game thủ vườn 80 màn: trồng cây chặn quái, trùm, thử thách ngày
 
 ### [Giao diện chung](docs/modules/interface.md)
 Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
-`arrival.css`, `art.js`, `desktop.css`, `format.js`, `grade-name.js`, `island-theme.css`, `island.css`, `island3d.css` ~400, `islands.css` ~500, `layout.css`, `mobile.css`, `panels.css` ~400, `polish.css` ~300, `resources.js`, `scene-ui.js`, `spell-shapes.js`, `storybook.css`, `studio.css`, `style.css`, `symbols.js`, `theme.css`, `touch.css` ~800, `scripts/titan_vietnamese.py`
+`arrival.css`, `art.js`, `desktop.css`, `format.js`, `grade-name.js`, `island-theme.css`, `island.css`, `island3d.css` ~400, `islands.css` ~500, `layout.css` ~400, `mobile.css`, `panels.css` ~400, `polish.css` ~300, `resources.js`, `scene-ui.js`, `spell-shapes.js`, `storybook.css`, `studio.css`, `style.css`, `symbols.js`, `theme.css`, `touch.css` ~800, `scripts/titan_vietnamese.py`
 
 ### [Bếp](docs/modules/kitchen.md)
 Quán bếp 3D: lấy nguyên liệu, làm món, phục vụ khách, xếp quán, bếp chung và đồ tay.
@@ -63,7 +63,7 @@ Quán bếp 3D: lấy nguyên liệu, làm món, phục vụ khách, xếp quán
 
 ### [Sảnh](docs/modules/lobby.md)
 Điểm vào của game, màn sảnh, cửa sổ chung, Cài đặt, phim mở đầu và cài lên điện thoại.
-`discoveries.css`, `discoveries.js`, `dismiss.js`, `doc.html`, `film-asset.js`, `game-menu.js`, `index.html`, `island.js`, `isles.css`, `isles.js`, `lobby-actions.js`, `lobby-arms.js`, `lobby-front.js`, `lobby-games.js`, `lobby-hero.js`, `lobby-home.css` ~300, `lobby-invites.js`, `lobby-isles.js`, `lobby-match.js`, `lobby-maze.js`, `lobby-panels.js`, `lobby-progress.js`, `lobby-room.js`, `lobby-window.js`, `lobby.css`, `mailbox.css`, `mailbox.js`, `main.js`, `mobile.js`, `paper-rain.js`, `places.js`, `preferences.js`, `tour.js`, `welcome-film.js`, `welcome.css`, `scripts/loading_island.py`, `scripts/lobby_isles.py` ~1200, `scripts/lobby_sky.py`
+`discoveries.css`, `discoveries.js`, `dismiss.js`, `doc.html`, `film-asset.js`, `game-menu.js`, `index.html`, `island.js`, `isles.css`, `isles.js`, `lobby-actions.js`, `lobby-arms.js`, `lobby-front.js`, `lobby-games.js`, `lobby-hero.js`, `lobby-home.css` ~300, `lobby-invites.js`, `lobby-isles.js`, `lobby-match.js`, `lobby-maze.js`, `lobby-panels.js`, `lobby-pictures.js`, `lobby-progress.js`, `lobby-room.js`, `lobby-window.js`, `lobby.css`, `mailbox.css`, `mailbox.js`, `main.js`, `mobile.js`, `paper-rain.js`, `places.js`, `preferences.js`, `tour.js`, `welcome-film.js`, `welcome.css`, `scripts/loading_island.py`, `scripts/lobby_isles.py` ~1200, `scripts/lobby_sky.py`, `scripts/welcome-art.mjs`
 
 ### [Trò chơi nhỏ](docs/modules/minigames.md)
 Đấu súng, Bom Hoa, Mê cung, Caro, Tiến lên, Bida và Tìm màu.
