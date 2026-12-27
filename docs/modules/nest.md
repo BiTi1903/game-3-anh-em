@@ -108,8 +108,8 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Đổi mẫu đồ hoặc hàng trong bảng thì chạy `node scripts/build-nest-art.mjs` để vẽ lại ảnh cửa hàng.
 - Mẫu hàng rào phải dài đúng 1 mét, cột hai đầu nằm ngay ±0,5, nếu không góc và mối nối sẽ hở. Thêm loại hàng rào thì thêm mã vào `rows`.
 - Việc dựng nhà phải chia nhỏ bằng `sips()` để màn tải không đứng.
-- Nhà bên cạnh (`nest-street.js`) dùng chung bản đồ đèn (`joined`). Trong góc Tổng quát, **Xem tầng** liệt kê nhà bên có tầng trên đã xây. `view.peek` chỉ đổi tầng đang xem ở nhà được chọn, giữ nguyên tư thế gửi đi. Nút định vị đưa góc nhìn về nhân vật. Kiểm tra cả đồ đạc và người trên tầng đang xem.
-- Khi ghé chơi, nút T dùng `builtFloors` để bỏ tầng trống, mở mái và đưa góc nhìn đến phòng. `walkways.landing` tìm điểm đứng trên cả tầng nếu phòng nằm xa cổng. Tầng kín chỗ vẫn xem được trong góc Tổng quát. Kiểm tra lại khi chủ nhà sửa trong lúc khách đang đứng trên tầng.
+- Nhà bên cạnh (`nest-street.js`) dùng chung bản đồ đèn (`joined`). Ở góc Tổng quát, nút T đổi tầng cho cả dãy nhà: `floorsSeen()` gộp tầng nhà đang đứng và nhà bên, nhà thấp hơn hiện tầng cao nhất của mình. `view.f` luôn là tầng có thật của nhà ở giữa, `view.street` giữ tầng đang chọn khi nhà ở giữa thấp hơn, đọc chung qua `scene.street`. Mọi nhà cắt tường theo cùng luật, không theo phòng nhân vật đang đứng (`roomSeen`). `climb(f)` giữ nguyên camera, chỉ dời khi phòng cần xem nằm ngoài màn hình. Tầng trống của nhà mình chỉ mở Xây nhà khi nhà bên cũng không có tầng đó.
+- Khi ghé chơi, nút T dùng `builtFloors` để bỏ tầng trống và mở mái. `walkways.landing` tìm điểm đứng trên cả tầng nếu phòng nằm xa cổng. Tầng kín chỗ vẫn xem được trong góc Tổng quát. Kiểm tra lại khi chủ nhà sửa trong lúc khách đang đứng trên tầng.
 - Người và Pet dùng chất liệu khác đồ trong nhà. `person()` trong `nest-paint.js` cho chất liệu đó đọc bản đồ đèn, bóng nắng và ánh trời tại từng điểm, nên mỗi người sáng theo chỗ mình đứng. `surround()` đặt ánh trời theo giờ và giữ mức sáng tối thiểu ban đêm. Viền sáng của vải và lông (`outgoingLight+=` trong `pet-look.js`) cũng giảm theo, đổi chỗ đó thì chạy `tests/nest-light.test.mjs`.
 - Bản đồ bóng chỉ vẽ lại khi `shade` bật. `shadeHero()` bật nó khi nhân vật đi. Máy ở mức hình thấp chỉ có bóng tròn dưới chân, trừ lúc lái xe.
 - Khi đổi mẫu xe hay cầu, chạy `node scripts/build-nest-art.mjs xe bridges` để cập nhật ảnh từ mô hình 3D.
@@ -206,7 +206,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-treasure.js` | Các bộ Kho báu và mục tiêu | `goals` `sets` `setIds` |
 | `public/nest-trial.js` | Xem thử mẫu tường, sàn, mái, cửa trước khi mua | `nestTrial` |
 | `public/nest-use.js` | Món nào dùng để làm gì, nút cạnh nhân vật, tắt đèn cả nhà | `useOf` `isQuiet` `offerOf` `nearestOf` `lightsOf` `switchAll` `nestUse` |
-| `public/nest-view.js` ~500 | HTML của bảng đồ, cửa hàng, đơn, trời và mùa | `icon` `money` `gold` `purse` `starRow` `petFace` `across` `shelves` `buildCells` `thumb` `skinCells` `tabsOf` `onShelf` `listOf` và 47 tên khác |
+| `public/nest-view.js` ~500 | HTML của bảng đồ, cửa hàng, đơn, trời và mùa | `icon` `money` `gold` `purse` `starRow` `petFace` `across` `shelves` `buildCells` `thumb` `skinCells` `tabsOf` `onShelf` `listOf` và 46 tên khác |
 | `public/nest-vip.js` | Khách quý: hạng, đơn khó, cách mở | `everyday` `ranks` `reach` `ruleNames` `vipJobs` `starsOf` `rankOpen` `ordersOf` `orderOpen` `vipAllowed` |
 | `public/nest-visits.js` | Tìm bạn, thăm nhà, nhà bên cạnh và cây cầu | `nestVisits` |
 | `public/nest-walk.js` | Đường đi được trong nhà và cầu thang | `walkways` |
@@ -219,7 +219,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `scripts/nest_clouds.py` | Tạo ảnh tám đám mây `public/art/nest-clouds.webp` từ khối mây 3D Bake the clouds over Tổ Ấm. |  |
 | `scripts/nest_sculpt.py` | Blender: nặn tượng thú |  |
 | `worker/nest-live.js` | Máy chủ: ai đang ở nhà nào, chuyển tư thế cho người nhìn thấy | `openNest` `NestStreet` |
-| `scripts/check-nest.mjs` ~1000 | Trình duyệt: xây, bày, đơn, hướng dẫn, thăm nhà |  |
+| `scripts/check-nest.mjs` ~900 | Trình duyệt: xây, bày, đơn, hướng dẫn, thăm nhà |  |
 | `tests/nest-builder.mjs` | Máy tự bày phòng, cho các bài test dùng |  |
 | `tests/nest-camera.test.mjs` | Camera: đất dính ngón tay, tự xoay êm, không xuyên tường |  |
 | `tests/nest-guide.test.mjs` | Hướng dẫn |  |
