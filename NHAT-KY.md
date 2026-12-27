@@ -10,6 +10,13 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Cửa và cửa sổ có giá tính từng cái như đồ đạc, gỡ ra thì gắn lại chỗ khác không mất tiền. Cửa đã gắn từ trước giữ nguyên.
 - Chín món cơ bản miễn phí, đặt bao nhiêu cũng được: ghế đôn tròn, giường đơn, bàn ăn nhỏ, ghế ăn, đèn bàn, thảm chùi chân, bụi cây tròn, hàng rào gỗ trắng, lối đá. Admin đổi ở nhóm Đồ trang trí, cột **Miễn phí**.
 - Đã chạy bài test Tổ Ấm và thử trong trình duyệt màn dọc, ngang, máy tính. Chưa thử trên điện thoại thật.
+## 27/12/2026 · Tổ Ấm báo khi nhà lên cấp được và chỉ những gì vừa mở (PR 103)
+
+- Đủ điểm ấm cúng và đủ vàng thì bảng tên nhà ngả vàng, có vệt sáng và mũi tên. Đang dạo chơi thì sao bay quanh nhà rồi hiện cửa sổ mời nâng cấp, mỗi cấp hỏi một lần cho tới khi mở lại game. Đang trang trí hay xây thì chỉ nhắc bằng một dòng chữ.
+- Nút Tổ Ấm ở sảnh có dấu ↑ khi nhà nâng được.
+- Nâng xong có pháo hoa, giấy màu, rồi cửa sổ **Cấp này đã mở**: tầng mới, đất, xe, đồ, Kho báu, Khách quý, mẫu tường, sàn, mái. Mỗi dòng nói cách dùng và có nút đưa tới đúng chỗ. Món mới trong danh sách có chữ **Mới**. Xem lại trong bảng nâng cấp nhà.
+- **Tất cả loại đồ** có thêm bộ lọc **Mới mở**.
+- Đã chạy các bài test Tổ Ấm và xem trên máy ảo rộng 320, 390, 667, 1280. Chưa thử trên điện thoại thật.
 ## 27/12/2026 · Tổ Ấm: xây nhà tự nối và có nút soát chỗ thiếu (PR 102)
 
 - Vẽ phòng gần phòng cũ thì tự dính vào tường chung, không còn khe 1 ô. Vẽ tường gần tường khác thì tự nối, có ghi còn hở đầu nào. Kích thước hiện ngay lúc kéo.

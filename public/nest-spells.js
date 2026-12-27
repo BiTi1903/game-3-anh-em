@@ -62,6 +62,8 @@ export const plays={
 export const cheers={
  buy:[fly('pop',rainbow,{shape:'paper',n:26}),fly('swirl',gold,{n:16})],
  star:[fly('swirl',gold,{n:26}),fly('pop',gold,{shape:'star5',n:16})],
+ rise:[fly('rise',gold,{shape:'star5',n:30}),fly('rise',pinks,{shape:'heart',n:10})],
+ grown:[fly('works',rainbow,{n:5}),fly('rise',gold,{shape:'star5',n:24})],
  light:[fly('swirl',gold,{n:14}),fly('pop',ice,{n:8})]
 };
 const shelf=new Set(special.map(q=>q.id));
