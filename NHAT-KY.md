@@ -9,6 +9,13 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Bạn bè trong Tổ Ấm sáng theo chỗ của họ, không theo chỗ của mình. Phần phát sáng của trang phục vẫn sáng ban đêm.
 - Sửa lỗi bóng nhân vật bị bỏ lại chỗ cũ khi đi.
 - Đã xem ảnh chụp ở nhiều chỗ, năm kiểu trời, bốn bộ Hào Quang, mức hình cao và thấp trên máy ảo. Máy không có GPU dùng bộ vẽ CPU nên chưa có phần này. Chưa thử độ mượt trên điện thoại thật.
+## 27/12/2026 · Tổ Ấm: góc thứ nhất trong nhà nhìn như nhà thật
+
+- Góc thứ nhất có đủ tường, trần nhà và mái, từ sân nhìn vào cũng thấy cả căn nhà. Trước đây tường bị cắt và nhìn thấy trời qua đầu tường.
+- Góc nhìn bớt rộng nên phòng không còn méo khi cầm ngang máy. Pet đứng sát mắt không che màn hình.
+- Khi bước vào nhà, cạnh nút camera hiện gợi ý **Xem bằng góc thứ nhất**. Bấm là đổi, bấm dấu đóng thì không nhắc lại trong lần chơi đó.
+- Ở góc thứ nhất, nút xem tường và xem mái được ẩn vì không cần.
+- Đã thử trên máy ảo ở 390x844, 844x390 và 320x568, nhà một tầng và hai tầng. Chưa thử trên điện thoại thật.
 ## 27/12/2026 · Tổ Ấm báo khi nhà lên cấp được và chỉ những gì vừa mở (PR 103)
 
 - Đủ điểm ấm cúng và đủ vàng thì bảng tên nhà ngả vàng, có vệt sáng và mũi tên. Đang dạo chơi thì sao bay quanh nhà rồi hiện cửa sổ mời nâng cấp, mỗi cấp hỏi một lần cho tới khi mở lại game. Đang trang trí hay xây thì chỉ nhắc bằng một dòng chữ.
