@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {climate,openSky,seasonAt,weatherAt,hourAt,airNow,passAt,airWords,skyNames,seasonNames,hourNames,partOf,nextSky} from '../public/nest-weather.js';
+import {climate,openSky,seasonAt,weatherAt,hourAt,airNow,passAt,flightAt,airWords,skyNames,seasonNames,hourNames,partOf,nextSky} from '../public/nest-weather.js';
 import * as T from '../public/three.module.min.js';
 import {orbs} from '../public/nest-orbs.js';
 import {airMix} from '../public/nest-sky.js';
 import {beasts} from '../public/nest-beasts.js';
+import {halfTime,timedBy} from '../public/nest-flyway.js';
+import {levels} from '../public/nest-data.js';
 import {nestState} from '../public/nest-rules.js';
 import {jobs} from '../public/nest-data.js';
 import {applyNumbers} from '../public/numbers.js';
@@ -94,13 +96,52 @@ test('The dragon and the whale come every few minutes, at the same moment for al
  assert.ok(Math.min(...gaps)>=climate.beast*.29&&Math.max(...gaps)<=climate.beast*1.71&&new Set(gaps).size>50)
 });
 
-test('They cross the picture from side to side, are heard once or twice and leave nothing behind',()=>{
- for(const [w,h] of [[390,844],[844,390]])for(const [kind,times] of [['dragon',1],['whale',2]])for(const low of [true,false]){
-  const group=new T.Group(),camera=new T.PerspectiveCamera(w<h?40:32,w/h,.3,190),heard=[];camera.position.set(17,28,24);camera.lookAt(0,1,0);camera.updateMatrixWorld();
-  const sky=beasts({group,low,cpu:true,camera,goal:{x:0,y:1,z:0},lot:()=>({w:24,d:20}),roof:()=>5,say:what=>heard.push(what)});
-  assert.equal(sky.busy,false);sky.start(kind);const mesh=group.children[0],at=mesh.geometry.attributes.position,rest=mesh.geometry.attributes.rest,p=new T.Vector3();let nose=0,seen=[],steps=0;
-  for(let i=1;i<rest.count;i++)if(rest.getZ(i)>rest.getZ(nose))nose=i;
-  while(sky.busy&&steps++<4000){sky.update(1/30,steps/30);if(!sky.busy)break;p.fromBufferAttribute(at,nose);assert.ok([p.x,p.y,p.z].every(Number.isFinite));seen.push(p.project(camera).x);if(Math.abs(p.x)<1)assert.ok(p.y>-.2&&p.y<1.1&&p.z<1,kind+' at '+p.y)}
-  assert.ok(steps/30>5&&steps/30<40,kind+' '+steps/30);assert.ok(seen[0]<-1&&seen.at(-1)>1);assert.deepEqual(heard,Array(times).fill(kind));assert.ok(group.children.every(o=>!o.visible));sky.end();assert.equal(group.children.length,0)
+// Two players with cameras of their own look at one flight. `homes` is what each sees.
+function flight(kind,homes,{at=0,turned=false,low=true,view=[17,28,24],aspect=.46}={}){
+ const group=new T.Group(),camera=new T.PerspectiveCamera(40,aspect,.3,190),heard=[],time={now:0};camera.position.set(...view);camera.lookAt(0,1,0);
+ const sky=beasts({group,low,cpu:true,camera,homes:()=>homes,say:what=>heard.push(what),clock:()=>time.now});sky.start(kind,{at,turned,time:0});
+ return {sky,group,heard,camera,draw(s){time.now=s*1000;sky.tick();if(sky.now)sky.update(1/30,s);return group.children.filter(m=>m.visible).map(m=>m.geometry.attributes.position)}}
+}
+
+test('They fly outside: no part of them ever comes over the land of a home',()=>{
+ const sizes=[...new Map(levels.map(l=>[l.w+'x'+l.d,{w:l.w,d:l.d}])).values()],ends=[sizes[0],sizes[Math.floor(sizes.length/2)],sizes.at(-1)];
+ for(const kind of ['dragon','whale'])for(const own of ends)for(const left of ends)for(const right of ends){
+  const homes=[{x:0,...own},{x:-(own.w+left.w)/2-11,...left},{x:(own.w+right.w)/2+11,...right}],f=flight(kind,homes,{turned:left===right,at:homes[1].x}),front=own.d/2;
+  for(let s=-halfTime[kind];s<halfTime[kind];s+=.55)for(const p of f.draw(s))for(let i=0;i<p.count;i+=5){
+   const x=p.getX(i),z=p.getZ(i);assert.ok(Number.isFinite(x+z));for(const h of homes)if(Math.abs(x-h.x)<h.w/2+.5&&z<front+.5&&z>front-h.d-.5)assert.fail([kind,own.w,left.w,right.w,s.toFixed(1),x-h.x,z].join())
+  }
+  f.sky.end();assert.equal(f.group.children.length,0)
  }
+});
+
+test('Friends in one home and next door see the same one in the same place, wherever they look',()=>{
+ const a={w:24,d:20},b={w:34,d:28},gap=(a.w+b.w)/2+11;
+ for(const kind of ['dragon','whale']){
+  const here=flight(kind,[{x:0,...a},{x:gap,...b}]),same=flight(kind,[{x:0,...a},{x:gap,...b}],{view:[-9,3,-14],aspect:2}),next=flight(kind,[{x:0,...b},{x:-gap,...a}],{at:-gap,view:[3,40,5]});
+  for(let s=-14;s<14;s+=1.7){
+   const [p,q,r]=[here,same,next].map(f=>f.draw(s)[0]);
+   for(let i=0;i<p.count;i+=97){assert.equal(p.getX(i),q.getX(i));assert.equal(p.getZ(i),q.getZ(i));assert.ok(Math.hypot(p.getX(i)-gap-r.getX(i),p.getY(i)-r.getY(i),p.getZ(i)+(b.d-a.d)/2-r.getZ(i))<.05,kind+' '+s)}
+  }
+  // Whoever walks over the bridge meanwhile keeps seeing it where it was.
+  const homes=[{x:0,...a},{x:gap,...b}],walk=flight(kind,homes),was=[...walk.draw(3)[0].array];homes.splice(0,2,{x:0,...b});walk.sky.moved(gap);walk.sky.relay();
+  const now=walk.draw(3)[0];for(let i=0;i<now.count;i+=97)assert.ok(Math.hypot(was[i*3]-gap-now.getX(i),was[i*3+2]+(b.d-a.d)/2-now.getZ(i))<.05)
+ }
+ // With somebody in both homes each side picks the same one to time it by.
+ assert.equal(timedBy([{id:'b',x:0},{id:'a',x:gap,busy:true}]).x,gap);assert.equal(timedBy([{id:'a',x:0},{id:'b',x:-gap,busy:true}]).x,0);assert.equal(timedBy([{id:'b',x:0},{id:'a',x:gap,busy:false}]).x,0)
+});
+
+test('They come out of the distance, are heard as they come and as they pass, and leave nothing behind',()=>{
+ for(const [kind,times] of [['dragon',2],['whale',2]])for(const aspect of [.46,2.16])for(const low of [true,false]){
+  const f=flight(kind,[{x:0,w:24,d:20}],{aspect,low}),end=halfTime[kind];let inView=0;
+  for(let s=-end-.5;s<=end+.5;s+=1/12){const [p]=f.draw(s);if(!p)continue;assert.ok(Number.isFinite(p.getX(0)));if(Math.abs(s)<end&&f.sky.busy)inView+=1/12}
+  // Seen from above the home it is in the picture for some seconds, and the game rests for the others.
+  assert.ok(inView>4&&inView<end*2,kind+' '+inView);assert.deepEqual(f.heard,Array(times).fill(kind));assert.equal(f.sky.busy,false);assert.equal(f.sky.now,null);assert.ok(f.group.children.every(o=>!o.visible));f.sky.end()
+ }
+ // Whoever comes in the middle sees the rest of it, and hears no roar that is over.
+ const late=flight('dragon',[{x:0,w:24,d:20}]);assert.equal(late.draw(6).length,1);assert.deepEqual(late.heard,[]);late.sky.end()
+});
+
+test('At any moment one flight at most is in the air, for the whole time it takes',()=>{
+ const half=Math.max(...Object.values(halfTime));
+ for(let now=start;now<start+2*hour;now+=climate.beast*minute){const {n,at}=passAt(now);for(const s of [-half+.1,0,half-.1]){const q=flightAt(at+s*1000,half);assert.equal(q.n,n);assert.equal(q.at,at)}assert.equal(flightAt(at+half*1000+100,half)?.n===n,false)}
 });
