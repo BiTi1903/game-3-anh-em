@@ -2,7 +2,7 @@
 
 Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm nhà bạn.
 
-Đối chiếu tới commit `a7e50ef`.
+Đối chiếu tới commit `5c50510`.
 
 ## Luồng chính
 - Trong Trang trí, `visitShelf` tìm đồ cùng nhóm trên tầng đang mở. `framePiece` chiếu tám góc của món đã xoay, nghiêng và đổi cỡ vào phần màn hình còn lại sau khi mở bảng. Giữ góc rộng để nối hàng rào. Nhấn giữ để kéo giữ nguyên vị trí dưới ngón tay.
@@ -37,6 +37,9 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Đặt, lái và đỗ xe tại tầng trệt. Xe cũ trên tầng cao vẫn cất được. `company` ưu tiên người cùng tầng, xe đang đi cùng và vị trí gần người xem. Dữ liệu ghế không phụ thuộc hạn mức hiển thị. Nếu hai máy cùng giành ghế lái, `share` trả xe tạm về chỗ đỗ và chuyển người đến sau sang ghế máy chủ chỉ định.
 - Dùng đồ khi dạo chơi: `useOf(id)` trong `nest-use.js` cho biết món đó để lái, chơi, chạm, nằm, ngồi, lên tầng, bật đèn hay phát nhạc. `offerOf` viết chữ lên nút cạnh nhân vật, `nearestOf` chọn món người chơi đang hướng tới. Nút và ngón tay chạm món đều đi qua `useAt`. Gần cầu thì nút qua cầu đứng trước ghế, đèn và các việc trong `nest-chores.js` (`isQuiet`).
 - Việc trong nhà (đọc sách, nấu, chải đầu, tưới cây) là một hàng trong `nest-chores.js`, đồ cầm tay ở `nest-props.js`. `every` là nhịp ngắn nhất giữa hai lần kêu, mỗi lần chờ thêm ngẫu nhiên tới gấp đôi, `at` là chỗ đứng hoặc ngồi, `sits` là có chỗ ngồi. Gạt cần đi thì tự thôi việc đang làm.
+- Ngồi và nằm: `restFit(id, chỗ, cỡ)` trong `nest-fit.js` bắn tia vào mẫu 3D để tìm mặt đệm, mép, lưng tựa, tay vịn và gối, nên món mới tự khớp. `repose` trong `nest-body.js` uốn người theo đó, `tuckIn` đắp chăn màu của giường và nâng chăn theo quần áo, `rock` cho ghế bập bênh lắc cùng người ngồi.
+- Dùng món đồ: `station` trong `nest-work.js` chọn chỗ đứng, hướng và độ cao mặt bàn. Mặt cao thì `stepOf` cho bục kê chân, món thấp thì quỳ, có ghế trống ở bàn thì ngồi. `gestures` ghi điểm tay chạm, `reach` tính vai và khuỷu. `openings` trong `nest-open.js` ghi cửa và ngăn kéo nào mở. Trong `nest-chores.js`, `hold` là cầm chính món đó lên, `top` là độ cao tay làm khi khác mặt trên của mẫu.
+- `easer(actor).step(tên việc, …)` đưa người từ tư thế cũ sang tư thế mới, gọi cuối cùng trong mỗi khung, sau khi đã đặt tư thế.
 - Nút bóng đèn trong `.nsBack` gọi `lights()` của `nest-use.js`: tắt đồng loạt rồi khôi phục các đèn trước đó theo trường `lights` trong bản vẽ. Khi người chơi tắt riêng từng đèn đến chiếc cuối, lần nhấn tiếp sẽ bật tất cả. Chỉ hiện ở nhà mình. Nút tầng khi thăm bạn chỉ đếm những tầng đã xây (`floorsOf` trong `nest-modes.js`).
 - Lên cấp nhà: `bar()` gọi `watchRise()` của `nest-rise.js` sau mỗi lần đổi điểm, vàng hoặc chế độ. Đủ cả hai thì bảng tên nhà ngả vàng. Đang dạo chơi và rảnh tay thì sao bay quanh nhà rồi mở bảng `rise`, mỗi cấp một lần cho tới khi mở lại game. Đang trang trí, xây hay sơn thì chỉ có dòng chữ. Nâng xong có pháo hoa, 3 giây sau mở bảng `fresh`: `freshSheet` liệt kê những gì cấp đó mở, `ways` dẫn tới từng chỗ và `mark` gắn chữ Mới. Bảng nâng cấp có nút xem lại.
 - Chữ **Mới** (`.nsNew`) theo `nest-new.js`: `level` của món bằng cấp nhà và chưa mua. Không lưu gì thêm. Cấp 1 không có chữ này. Đồ, tường, sàn, mái, cửa, đất, mẫu nhà trọn bộ có chữ riêng, bộ Kho báu hết chữ khi có món đầu tiên. Kệ và dụng cụ còn đồ mới có chấm vàng `.nsDotNew`, chấm đỏ dành cho món Kho báu mua được. Bộ lọc **Mới mở** và bảng **Cấp vừa mở** cũng bỏ những gì đã mua.
@@ -103,8 +106,13 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Số món, thưởng và số món để lớn một bậc ở nhóm **Tổ Ấm · Góc bốn mùa** (`nest.finds`).
 
 ## Dễ sai
+- Người khác trong nhà tự suy ra bục, chăn, đồ cầm và cửa tủ từ món đang dùng (`busyWith` trong `nest-company.js`), không gửi thêm số nào. Đổi cách dùng đồ của mình thì sửa cả chỗ đó.
+- Tay nhân vật chỉ dài khoảng 0,2 mét. Điểm chạm ở quá xa thì tay chỉ duỗi về phía đó, nên cho người đứng gần lại hoặc cúi xuống.
+- `nest-fit.js` nạp mẫu 3D nên không được dùng trong `worker/`. Máy chủ chỉ đọc `nest-seats.js`.
 - Sương trong `nest-sky.js` có hai mức. `indoors` chỉ đúng khi camera theo nhân vật và người chơi đứng trong phòng. Góc nhìn toàn cảnh luôn dùng mức ngoài trời.
 - Trường `it` của phiên trực tuyến có thể thêm phần tử thứ sáu là chỉ số chỗ tính từ 0. Máy chủ xét cùng nhà, tầng, mã món và vị trí ban đầu. Khi hai người chọn cùng chỗ, trả về chỉ số còn trống hoặc -1. Người dùng bản cũ chiếm chỗ 0. Chỗ chỉ tồn tại theo tư thế hiện tại, không ghi vào bản lưu.
+- Chỗ ngồi và hướng từng mẫu trong `nest-seats.js` dùng tọa độ cục bộ. Đổi hình học xe hoặc đồ chơi cần chỉnh đồng thời mốc tựa, độ cao và `driverFit` ở `nest-play.js`. Mọi máy dùng cùng kích thước và khớp ghế vào phần đang chuyển động. Chỉ người lái được đổi chỗ đậu.
+- Hiệu ứng Tele vẽ theo trục đứng của màn hình, điểm gốc là chân nhân vật. Vòng dưới đất lấy độ rộng và độ dẹt (`tilt`) từ một vòng tròn thật chiếu qua `scene.screen`, vẽ bằng `lie()`. Hình trong vòng phải cân trái phải, đừng xoay hình có góc vì nhìn nghiêng sẽ thành chéo. `nest.tele` có thêm Trụ Ánh Sáng, Mưa Hoa Đào, Băng Tinh, Thánh Trận và Cực Quang. Giữ các mã cũ.
 - Chỗ ngồi và hướng từng mẫu trong `nest-seats.js` dùng tọa độ cục bộ. Đổi hình học cần chỉnh đồng thời mốc tựa, độ cao và `driverFit` ở `nest-play.js`. Mọi máy dùng cùng kích thước và khớp ghế vào phần đang chuyển động. Chỉ người lái được đổi chỗ đậu.
 - Hiệu ứng Tele vẽ theo trục đứng của màn hình, điểm gốc là chân nhân vật. Vòng dưới đất lấy độ rộng và độ dẹt (`tilt`) từ một vòng tròn thật chiếu qua `scene.screen`, vẽ bằng `lie()`. Hình trong vòng phải cân trái phải, đừng xoay hình có góc vì nhìn nghiêng sẽ thành chéo.
 - Tele siêu phẩm (`grand:true` trong `portals`) vẽ ở `nest-portals-grand.js`, dài 4 đến 5 giây, tối cả màn hình với người đang Tele và chỉ tối quanh chỗ đứng với người xem. Chi tiết nhỏ vẽ sẵn một lần bằng `bake()`, `warmGrand` vẽ trước lúc còn màn chờ. Cộng sáng (`lighter`) làm đục lớp phủ, nên mọi thứ phía sau người phải vẽ trước `reveal()`, phía trước vẽ sau. Tiếng khớp thời điểm ở `tele:*` trong `sound-cues.js`. Câu báo chờ hiệu ứng xong mới hiện. `nest.tele` có thêm Trụ Ánh Sáng, Mưa Hoa Đào, Băng Tinh, Thánh Trận và Cực Quang. Giữ các mã cũ.
@@ -150,7 +158,8 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | --- | --- | --- |
 | `public/nest-acts.js` | Chữ, tiếng và tác dụng của từng món | `soundOf` `startOf` `hornOf` `effectsOf` |
 | `public/nest-aurora.js` | Cực quang ban đêm và dải lụa ngọc trai ban ngày, kèm ảnh nhiễu dùng chung. The northern lights of Tổ Ấm, all year round, and veils of pearl by day. They are | `mist` `aurora` |
-| `public/nest-beasts.js` | Rồng vàng ban ngày: mẫu và cách uốn thân. Chuyến bay của rồng và cá voi, vệt sao, mẫu cá voi cho máy không có chip đồ họa | `beasts` |
+| `public/nest-beasts.js` | Rồng vàng ban ngày, cá voi ngân hà và cá voi con ban đêm: mẫu, cách uốn thân, vệt sao | `beasts` |
+| `public/nest-body.js` | Tay với tới một điểm, tư thế ngồi và nằm, chuyển tư thế từ từ, chăn, ghế bập bênh | `joints` `reach` `repose` `rocks` `rock` `doze` `easer` `tuckIn` `breathe` |
 | `public/nest-build.js` ~600 | Dựng tường, sàn, mái, đảo | `freeGroup` `wallSides` `tallRule` `buildWalls` `buildFloor` `forgetRoofs` `buildRoof` `buildCeiling` `buildIsland` `lampPicture` `roomsOf` `groundAt` |
 | `public/nest-camera.js` | Hai camera của Tổ Ấm: kéo, chụm, trượt, đi theo và tránh tường | `turn` `slope` `under` `damp` `bulky` `room` `nestCamera` |
 | `public/nest-cars.js` | Dựng San Hô GT, Thủy Triều S và xe bay Cực Quang cùng huy hiệu đảo, khoang lái, bánh và quạt nâng | `tourers` |
@@ -167,6 +176,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-emblem.js` | Hình nhỏ của bốn mùa: hoa đào, hướng dương, lá phong, người tuyết | `emblem` |
 | `public/nest-falls.js` | Thác nước chảy quanh mép đảo, ban đêm là ánh sao. Springs well up along the rim of every island and fall into the sky: water with a | `falls` |
 | `public/nest-finds.js` | Luật Góc bốn mùa: số món mỗi ngày, thưởng, bậc lớn, kiểm tra phía máy chủ | `finds` `stages` `corners` `cornerIds` `findsOf` `foundToday` `stageOf` `pickUp` `validFinds` |
+| `public/nest-fit.js` | Đo trên mẫu 3D: mặt đệm, lưng tựa, tay vịn, gối, để người ngồi nằm khớp món đồ | `ray` `topAt` `restFit` |
 | `public/nest-flesh.js` | Dựng thân thú liền một khối từ danh sách xương tròn, không có đường nối | `bone` `nearest` `girth` `flesh` |
 | `public/nest-flyway.js` | Đường đi chung của rồng, cá voi, dải thú và đàn hạc quanh dãy nhà, tính theo giờ và nhà làm mốc | `flights` `steady` `between` `headAt` `halfTime` `depthAt` `flyway` `timedBy` |
 | `public/nest-gaze.js` | Lời mời khi đàn thú, rồng hoặc cá voi đi qua, bấm vào thì camera tới ngắm, có nút Góc cũ | `wordsOf` `nestGaze` |
@@ -197,7 +207,8 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-neighbours.js` | Ai ở cạnh ai | `rowOf` `besides` `neighbourhood` |
 | `public/nest-new.js` | Luật chữ Mới: thứ cấp nhà hiện tại vừa mở mà chưa mua | `newItem` `newSkin` `newManor` `newSet` `newSkins` `anyManor` `anySet` |
 | `public/nest-note.js` | Lời nhắn trên máy để sảnh biết nhà đủ điểm lên cấp | `leaveNote` `mayRise` |
-| `public/nest-orbs.js` | Mặt trời, trăng và nối các phần của bầu trời | `orbs` |
+| `public/nest-open.js` | Tủ và ngăn kéo mở ra, có đồ bên trong | `openings` `opening` `openAt` |
+| `public/nest-orbs.js` | Mặt trời, trăng, sao, sao băng, cực quang | `orbs` |
 | `public/nest-orders.js` | Yêu cầu của khách, chấm sao, bản nháp phòng đơn | `levelOf` `limitOf` `lent` `jobRoom` `wishes` `indoor` `inRoom` `judge` `isVip` `openJobs` `jobReady` `newJobs` `jobOfDay` `payOf` và 5 tên khác |
 | `public/nest-outdoor.js` ~300 | Mẫu xe và đồ ngoài sân | `outdoor` |
 | `public/nest-outing.js` | Nút thao tác khi dạo chơi | `outingHTML` `outings` |
@@ -206,7 +217,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-palaces.js` | Mái và tháp của Long Cung Đại Dương, Thiên Cung Phượng Hoàng, kể cả rồng, phượng, cá, sứa, đèn trời cử động | `palaces` `palaceTiles` `palaceShine` |
 | `public/nest-patterns.js` ~400 | Họa tiết hiếm | `N` `tone` `petals` `starAt` `tall` `gloss` `rare` `night` |
 | `public/nest-pay.js` | Vàng và EXP Tổ Ấm trả | `nestPay` |
-| `public/nest-play.js` ~400 | Lái xe, ngồi, nằm, chơi nhạc cụ | `rides` `acts` `driverFit` `takeSeat` `canRide` `verbOf` `gesture` `playground` |
+| `public/nest-play.js` ~500 | Lái xe, ngồi, nằm, chơi nhạc cụ | `rides` `acts` `driverFit` `grounded` `takeSeat` `canRide` `verbOf` `gesture` `playground` |
 | `public/nest-portals-grand.js` ~400 | Ba hiệu ứng Tele siêu phẩm: phượng hoàng, song long chầu nguyệt, cổng vũ trụ | `grand` `paintGrand` `warmGrand` |
 | `public/nest-portals.js` | Vẽ hiệu ứng Tele trong cửa hàng và ở điểm đến của mình hoặc bạn cùng nhà | `nestPortals` |
 | `public/nest-price.js` | Giá bằng vàng hay kim cương, thiếu bao nhiêu, cách viết giá | `kindOf` `costOf` `units` `lacks` `canPay` `amount` `tag` `say` `earned` `trade` |
@@ -248,6 +259,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-whale.js` | Cá voi ngân hà và cá voi con: hình, xương sống uốn theo đường bay, vây lụa | `spine` `whales` |
 | `public/nest-whirl.js` | Ngân hà xoay sâu dưới đảo, ban ngày là xoáy mây ngọc. Deep below the islands turns a galaxy: arms of gas with thousands of stars in them. | `whirl` |
 | `public/nest-wonders.js` ~400 | Mẫu món Kho báu | `wonders` |
+| `public/nest-work.js` | Chỗ đứng khi dùng món đồ, bục kê chân, cử động tay từng việc | `support` `stepOf` `station` `stepUnder` `gestures` `labour` `kneeling` |
 | `public/nest-yard.js` | Tiếng, trời, góc mùa, khách ghé mỗi ngày, xe đậu | `nestYard` |
 | `public/nest.css` ~600 | Giao diện Tổ Ấm |  |
 | `public/nest.js` | Mở và đóng Tổ Ấm: trạng thái `ui`, nối các phần, nút quay lại | `openTable` |
@@ -257,6 +269,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `scripts/nest-signs.mjs` | Vẽ ảnh mười hai cung `public/art/nest-signs.webp`. Draws the twelve signs in the night sky of Tổ Ấm (public/nest-signs.js): each figure as |  |
 | `worker/nest-live.js` | Máy chủ: ai đang ở nhà nào, chuyển tư thế cho người nhìn thấy | `openNest` `NestStreet` |
 | `scripts/check-nest.mjs` ~1000 | Trình duyệt: xây, bày, đơn, hướng dẫn, thăm nhà |  |
+| `tests/nest-body.test.mjs` | Ngồi, nằm, với tay, bục, mở tủ, cầm đồ thật |  |
 | `tests/nest-builder.mjs` | Máy tự bày phòng, cho các bài test dùng |  |
 | `tests/nest-camera.test.mjs` | Camera: đất dính ngón tay, tự xoay êm, không xuyên tường |  |
 | `tests/nest-guide.test.mjs` | Hướng dẫn |  |

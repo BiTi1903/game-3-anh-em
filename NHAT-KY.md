@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Tổ Ấm: ngồi, nằm và dùng đồ chạm đúng món (PR 122)
+
+- Ngồi: hông đặt đúng mặt đệm, lưng tựa vào lưng ghế, tay gác tay vịn, chân buông qua mép và đung đưa. Trước đây chân lún vào đệm. Ghế bập bênh lắc cùng người ngồi.
+- Nằm: đầu trên gối, đắp chăn cùng màu giường phủ kín quần áo, một lúc thì nhắm mắt ngủ và thở đều. Ghế nằm phơi nắng thì ngả lưng.
+- Dùng đồ: nhân vật đứng sát, tay chạm đúng chỗ. Bếp và bồn rửa cao thì có bục kê chân, món thấp thì quỳ xuống, bàn có ghế trống thì ngồi vào ghế. Tủ lạnh, tủ quần áo, ngăn kéo mở ra có đồ bên trong. Lấy nước thì mở tủ, cầm cốc, đóng tủ rồi uống. Cốc, gấu bông, thỏ bông, cầu tuyết, vịt được cầm lên thật.
+- Đu thang: móc gối treo ngược và đung đưa. Võng: nằm trong lòng võng, gối tay sau đầu. Bàn bida có gậy.
+- Đổi việc thì người chuyển tư thế dần thay vì nhảy. Người chơi khác cũng thấy như vậy.
+- Đã xem từng món trên máy ảo và chạy trong Tổ Ấm ở khung 1272 x 605, 640 x 400 và 390 x 700, cả hai mức hình. Chưa thử trên điện thoại thật và chưa thử hai máy thật cùng lúc.
 ## 27/12/2026 · Tổ Ấm: hai cung điện Long Cung Đại Dương và Thiên Cung Phượng Hoàng (PR 119)
 
 - **Long Cung Đại Dương**: ba tầng khảm xà cừ, mái vảy rồng, rồng vàng canh ngọc trên đỉnh, đàn cá, cá heo, sứa phát sáng, hai thác nước trước nhà. 4.500 kim cương, cấp nhà 11, kèm 142 món đồ.
