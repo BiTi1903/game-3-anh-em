@@ -68,7 +68,7 @@ export function lobbyFront(app){
   drawFaces($('#profile'),{[user.hero]:user.look});
  }
  function drawBalances(){
-  shownCoins=user.coins;shownGems=user.gems;
+  shownCoins=user.coins;shownGems=user.gems;drawNest();
   $('#tools').classList.toggle('longBalance',user.coins>=100000||user.gems>=100000);
   for(const [action,icon,value,label] of [['wallet','coin',user.coins,'vàng'],['gems','gem',user.gems,'kim cương']]){
    const button=$('[data-act='+action+']'),text=fmt(value);

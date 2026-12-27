@@ -7,7 +7,8 @@ import {symbol} from './symbols.js';
 import {newItems,showPrizes,unlocked} from './unlocks.js';
 import {gameDate} from './clock.js';
 import {levelOf} from './experience.js';
-import {offline} from './profile.js';
+import {offline,profileKey} from './profile.js';
+import {mayRise} from './nest-note.js';
 import {doorNeed} from './door-needs.js';
 import {doorNotes,doorOf,featureNames,featureOf,goals,isOpen,journeyHint,lockText,opensBetween,paced,settleGoals,spotOf,waitingGifts} from './journey.js';
 
@@ -61,8 +62,8 @@ export function lobbyProgress(app){
   const door=$('#nest'),home=user.nest;
   if(!door)return;
   door.hidden=!isOpen(user,'nest')||site.closed.includes('nest');
-  const gift=!home?'Nhận nhà mới':home.day!==gameDate()?'Có khách ghé chơi':'';
-  door.querySelector('.badge').hidden=!gift;
+  const rise=!!home&&mayRise(profileKey(),home,user.coins),gift=!home?'Nhận nhà mới':rise?'Nhà lên cấp được rồi':home.day!==gameDate()?'Có khách ghé chơi':'',badge=door.querySelector('.badge');
+  badge.hidden=!gift;badge.textContent=rise?'↑':'1';badge.classList.toggle('rise',rise);
   door.title=door.ariaLabel='Tổ Ấm. '+(gift||'Nhà cấp '+home.level)
  }
  const locked=key=>{
