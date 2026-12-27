@@ -171,7 +171,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-grand.js` | Mẫu nhà trọn bộ trên trang: danh sách, trang chi tiết, xem thử, mua, dựng | `nestGrand` |
 | `public/nest-guide-art.js` | Hình động minh họa cho từng bước hướng dẫn | `picture` `pictured` |
 | `public/nest-guide.js` | Hướng dẫn bắt buộc: các chặng, từng bước, thẻ chữ, vùng sáng và bàn tay chỉ | `parts` `chapters` `partsOf` `chapterNames` `guideHTML` `keepStop` `stopOf` `guide` |
-| `public/nest-hands.js` ~300 | Chỗ đặt hợp lệ, hút vào tường, kéo xây và phá | `step` `headOf` `ridersOf` `spotOf` `carry` `isTable` `settle` `hang` `onCeiling` `covered` `inWay` `stairFloor` `vehicleFloor` `trouble` và 20 tên khác |
+| `public/nest-hands.js` ~400 | Chỗ đặt hợp lệ, hút vào tường, kéo xây và phá | `step` `headOf` `ridersOf` `spotOf` `carry` `isTable` `settle` `hang` `onCeiling` `covered` `inWay` `stairFloor` `vehicleFloor` `trouble` và 20 tên khác |
 | `public/nest-held.js` | Món đang cầm: cầm, thử, xoay, đổi cỡ, mua, cất | `nestHeld` |
 | `public/nest-herd.js` | Bốn loài trên dải thú: hươu, kỳ lân, cáo ba đuôi, sư tử. Hình, bờm, dáng phi và màu riêng | `names` `herd` `sizes` |
 | `public/nest-jewels.js` | Mẫu 25 món kệ Lấp lánh | `jewels` |

@@ -45,6 +45,8 @@ const saved=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('anh3.d1.loc
 const snap=(page,name)=>shots&&page.screenshot({path:shots+'/nest-'+name+'.png'});
 const at=(page,x,y,z)=>page.evaluate(p=>{const q=document.querySelector('.nsView').pointOf(...p);return [q.x,q.y]},[x,y,z]);
 const still=page=>page.waitForTimeout(900);
+// The hint about the camera may lie over the place to tap.
+const unhint=async page=>{const b=page.locator('[data-do=unpeek]');if(await b.isVisible())await b.tap()};
 const drag=async(page,a,b)=>{await page.mouse.move(...a);await page.mouse.down();for(let i=1;i<=6;i++)await page.mouse.move(a[0]+(b[0]-a[0])*i/6,a[1]+(b[1]-a[1])*i/6);await page.mouse.up()};
 // A list that has just scrolled gets one drawn frame before the finger lands.
 const press=async(page,q)=>{const el=page.locator(q).first();await el.scrollIntoViewIfNeeded();await page.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))));await el.tap()};
@@ -540,11 +542,21 @@ test('Tools, swatches and keys stay where the hand left them',async t=>{
 for(const [width,height] of [[390,844],[844,390]])test('A scooter is driven through the yard and parked on a screen of '+width+' by '+height,async t=>{
  const p=await open(t,{width,height},{nest:{start:0,level:6,day:'x',own:{...stateOf(0).own,scooter:1},plan:withItem('scooter',-2,6)}}),row=async()=>(await saved(p)).nest.plan.i.find(r=>r[0]==='scooter'),was=await row();
  await p.mouse.move(width/2,height/2);for(let i=0;i<14;i++)await p.mouse.wheel(0,90);
- await still(p);await p.touchscreen.tap(...await at(p,-2,.5,6));const off=p.locator('[data-out=off]');await off.waitFor();assert.deepEqual(await faults(p),[]);await snap(p,'ride-'+width);
+ await still(p);await unhint(p);await p.touchscreen.tap(...await at(p,-2,.5,6));const off=p.locator('[data-out=off]');await off.waitFor();assert.deepEqual(await faults(p),[]);await snap(p,'ride-'+width);
  const s=await p.locator('.nsStick').boundingBox(),x=s.x+s.width/2,y=s.y+s.height/2;await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+44,y);await p.waitForTimeout(1500);await p.mouse.up();
  await off.tap();await off.waitFor({state:'detached'});const now=await row();assert.ok(Math.hypot(now[2]-was[2],now[3]-was[3])>50,was+' to '+now);
  // The next stroll offers it again by a button beside the player.
  await p.locator('.nsNear').waitFor();assert.match(await p.locator('.nsNear').innerText(),/tay ga/i)
+});
+
+for(const [width,height] of [[390,844],[844,390]])test('A player swims with the stick, leaps from the board and gets out on a screen of '+width+' by '+height,async t=>{
+ const p=await open(t,{width,height},{nest:{start:0,level:6,day:'x',own:{...stateOf(0).own,wpool:1},plan:(()=>{const h=decode(packs[0].plan,{level:6});h.items=h.items.filter(i=>i.z<1.2);addItem(h,'wpool',{x:0,z:5,r:0});return encode(h)})()}});
+ await p.mouse.move(width/2,height/2);for(let i=0;i<14;i++)await p.mouse.wheel(0,90);
+ await still(p);await unhint(p);await p.touchscreen.tap(...await at(p,.4,.5,5));const off=p.locator('[data-out=off]'),leap=p.locator('[data-out=leap]');await leap.waitFor({timeout:20000});
+ assert.match(await leap.innerText(),/Nhảy cầu/);assert.match(await off.innerText(),/Lên bờ/);await p.waitForTimeout(1200);assert.deepEqual(await faults(p),[]);await snap(p,'swim-'+width);
+ // The stick steers, and does not end the swim as it does with a chair.
+ const s=await p.locator('.nsStick').boundingBox(),x=s.x+s.width/2,y=s.y+s.height/2;await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+44,y);await p.waitForTimeout(1200);await p.mouse.up();
+ assert.ok(await leap.isVisible());await leap.tap();await p.waitForTimeout(1500);await snap(p,'leap-'+width);await off.tap();await off.waitFor({state:'detached'});await p.locator('.nsNear').waitFor()
 });
 
 for(const [width,height] of [[390,844],[844,390],[320,568]])test('The button beside the player names what each piece is for on a screen of '+width+' by '+height,async t=>{

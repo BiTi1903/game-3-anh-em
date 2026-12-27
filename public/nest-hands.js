@@ -199,15 +199,27 @@ export function openSpot(home,it,x,z,level,front){
   const fits=stairSite(home,it,level);
   passes.unshift(c=>c.every(q=>q===c[0])&&fits(tried))
  }
+ // Where the piece ends up near a point and the rooms under its corners, or null.
+ // The passes ask for the same points again: a full garden and a large pool would
+ // otherwise hold up the picture.
+ const known=new Map(),span=footprint(it),far0=Math.min(span.half,span.deep)-1.5;
+ function look(X,Z,r){
+  if(Math.abs(X)>lot.w/2-far0||Math.abs(Z)>lot.d/2-far0)return null;
+  const key=X+','+Z+','+r;if(known.has(key))return known.get(key);
+  settle(home,Object.assign(tried,{r}),X,Z,{lot});
+  const p=footprint(tried,-.02),corners=[[-1,-1],[1,-1],[-1,1],[1,1],[0,0]].map(([i,j])=>[tried.x+p.half*i,tried.z+p.deep*j]);
+  const ok=!corners.some(c=>!inLot(lot,Math.floor(c[0]),Math.floor(c[1])))&&!(items[it.id].kind==='f'&&others.some(o=>clash(tried,o)))&&!trouble(home,tried,level);
+  const found=ok?{x:tried.x,z:tried.z,r:tried.r,rooms:corners.map(c=>rooms.at(...c))}:null;
+  known.set(key,found);return found
+ }
  for(const fits of passes)for(let ring=0;ring<30;ring++){
   if(!ring)({x,z}=fits===garden?yard:from);
   let best=null,far=1e9;
   for(let a=-ring;a<=ring;a++)for(let b=-ring;b<=ring;b++)for(const r of turns){
    if(Math.max(Math.abs(a),Math.abs(b))!==ring)continue;
-   settle(home,Object.assign(tried,{r}),x+a*.5,z+b*.5,{lot});
-   const p=footprint(tried,-.02),corners=[[-1,-1],[1,-1],[-1,1],[1,1],[0,0]].map(([i,j])=>[tried.x+p.half*i,tried.z+p.deep*j]);
-   if(trouble(home,tried,level)||corners.some(c=>!inLot(lot,Math.floor(c[0]),Math.floor(c[1])))||!fits(corners.map(c=>rooms.at(...c)))||items[it.id].kind==='f'&&others.some(o=>clash(tried,o)))continue;
-   const d=Math.hypot(tried.x-x,tried.z-z);if(d<far){far=d;best={x:tried.x,z:tried.z,r:tried.r}}
+   const at=look(x+a*.5,z+b*.5,r);if(!at)continue;
+   Object.assign(tried,{x:at.x,z:at.z,r:at.r});if(!fits(at.rooms))continue;
+   const d=Math.hypot(at.x-x,at.z-z);if(d<far){far=d;best={x:at.x,z:at.z,r:at.r}}
   }
   if(best)return Object.assign(it,best)
  }
