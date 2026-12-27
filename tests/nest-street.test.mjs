@@ -100,12 +100,16 @@ test('The homes beside are looked at like the own one: roof, walls and floor',as
  addItem(friend,'stool',{f:2,x:0,z:0});
  await lane.set([1,-1].map(side=>({side,key:'home'+side,id:String(side),name:'Home',home:friend,level:6})));
  const view={out:false,f:0,walls:'cut',face:[1,1]};
- lane.view({...view,peek:{id:'1',f:2}});await still();
- assert.ok(has(0,'floor2')&&has(0,'walls2cut')&&has(0,'in,2,')&&!has(0,'roof'));
- assert.ok(!has(1,'floor1'));
- lane.view({...view,peek:{id:'-1',f:1}});await still();
- assert.ok(!has(0,'floor1')&&has(1,'floor1')&&!has(1,'floor2'));
- lane.view(view);await still();assert.ok(!has(1,'floor1'));lane.clear()
+ // One floor for the whole street: both sides show the same pieces.
+ for(const f of [2,1,0]){
+  lane.view({...view,f});await still();
+  for(const i of [0,1]){
+   assert.ok(has(i,'floor'+f)&&has(i,'walls'+f+'cut')&&!has(i,'floor'+(f+1))&&!has(i,'roof'));
+   if(f!==1)assert.ok(has(i,'in,'+f+','))
+  }
+  assert.deepEqual(shown(0).sort(),shown(1).sort())
+ }
+ lane.clear()
 });
 
 test('Lamps and roofs of homes side by side share one map without mixing',()=>{
