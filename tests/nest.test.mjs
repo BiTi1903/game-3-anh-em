@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,existsSync} from 'node:fs';
-import {portals,items,cats,styles,kinds,walls,floors,openings,levels,jobs,rooms,roomMost,nestPay,shine} from '../public/nest-data.js';
+import {portals,items,cats,styles,kinds,walls,floors,grounds,openings,levels,jobs,rooms,roomMost,nestPay,shine} from '../public/nest-data.js';
 import {models} from '../public/nest-models.js';
 import {sets,goals} from '../public/nest-treasure.js';
 import {eggs} from '../public/pet-traits.js';
@@ -233,6 +233,15 @@ test('The server charges for furniture, finishes, stars and land',()=>{
  assert.equal(buy(n=>{n.jobs[1]=3;n.own[jobs[0].gift]=(n.own[jobs[0].gift]||0)+1}),0);
  assert.equal(buy(n=>{n.plan.i=[];n.look.hour='toi'}),0);
  for(const cheat of [n=>{n.own.bed1=0},n=>{n.own.gold=1},n=>{n.own.mug=1.5},n=>{n.skins.push('w99')},n=>{n.skins.push('w012')},n=>{n.skins=[]},n=>{n.level=99},n=>{n.level=0},n=>{n.start=1},n=>{n.jobs[99]=1},n=>{n.jobs[1]=4},n=>{n.shine.bed1=5},n=>{n.extra=1},n=>{n.plan='x'.repeat(410000)}])assert.equal(buy(cheat),false,String(cheat))
+});
+
+test('Who had the moon sand has the star meadow in its place, and new tiles and grounds are kept',()=>{
+ assert.ok(!grounds.some(q=>q.pattern==='lunar'));assert.equal(grounds[8].name,'Đồng hoa sao');
+ const plan={...packs[0].plan,g:8},state=nestState({...packs[0],start:0,level:9,skins:['g8'],plan});
+ assert.ok(state.skins.includes('g8'));assert.equal(encode(decode(state.plan,{level:9})).g,8);
+ for(const [list,names] of [[floors,['Gạch terrazzo','Gạch cực quang']],[grounds,['Thảm anh đào','Sân ngọc hoàng cung']]])for(const name of names)assert.ok(list.some(q=>q.name===name));
+ // The plain new tile costs nothing, like the other finishes to start with.
+ assert.equal(floors.find(q=>q.pattern==='terrazzo').price,0)
 });
 
 test('A save is accepted when gold and EXP match, and refused when they do not',()=>{

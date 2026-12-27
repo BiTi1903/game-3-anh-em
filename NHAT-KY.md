@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 27/12/2026 · Tổ Ấm: xây nhà tự nối và có nút soát chỗ thiếu (PR 101)
+## 27/12/2026 · Tổ Ấm: xây nhà tự nối và có nút soát chỗ thiếu (PR 102)
 
 - Vẽ phòng gần phòng cũ thì tự dính vào tường chung, không còn khe 1 ô. Vẽ tường gần tường khác thì tự nối, có ghi còn hở đầu nào. Kích thước hiện ngay lúc kéo.
 - Sàn mới tự lấy mẫu của sàn bên cạnh. Muốn mẫu khác thì chọn trong danh sách sàn, chọn **Theo sàn bên cạnh** để quay lại.
@@ -11,6 +11,13 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Sửa mái tầng dưới còn dính khi xây lầu: chỗ tầng trên đã che, kể cả ô thông tầng và lỗ cầu thang, không còn mái chui lên. Mái tầng trên che kín cả ô thông tầng.
 - Mọi thao tác hoàn tác được. Không đổi giá hay luật tính điểm.
 - Đã chạy các bài test Tổ Ấm và thử trên máy ảo từ 320 tới 1024, dọc và ngang. Chưa thử trên điện thoại thật.
+## 27/12/2026 · Tổ Ấm: bỏ Cát trăng, thêm đất và gạch đẹp (PR 101)
+
+- Bỏ đất **Cát trăng**, thay bằng **Đồng hoa sao** phát sáng ban đêm. Nhà đã mua Cát trăng tự có Đồng hoa sao, không mất tiền.
+- Thêm ba loại đất: Thảm anh đào, Đồng oải hương, Sân ngọc hoàng cung.
+- Thêm bảy loại gạch lát sàn: terrazzo (miễn phí), khối lập phương, lục giác viền vàng, men lam Bát Tràng, vảy ngọc trai, sao Địa Trung Hải, cực quang (phát sáng ban đêm).
+- Giá và cấp mở sửa được trong admin ở nhóm Mặt đất và Sàn nhà. Nếu admin từng sửa giá Cát trăng thì giá đó áp cho Đồng hoa sao.
+- Chưa kiểm tra trên điện thoại thật.
 
 ## 27/12/2026 · Sửa theo báo cáo rà soát, đợt 4: phim hỏi trước, giữ đăng nhập, chụp ảnh chọn bằng hình (PR 100)
 
