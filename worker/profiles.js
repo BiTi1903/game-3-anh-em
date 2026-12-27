@@ -194,6 +194,8 @@ export async function handleProfile(req,db,ip='local',fresh=false,onHome){
   delete u.worldStart;delete u.earn;
   // A page from before doors were counted does not send how many there are.
   if(record(u.nest)&&record(prev?.nest?.counts)&&(u.nest.counts===undefined||record(u.nest.counts)))u.nest.counts={...prev.nest.counts,...u.nest.counts};
+  // Nor does a page from before houses could move say how far this one went.
+  if(record(u.nest)&&u.nest.moved===undefined&&prev?.nest?.moved)u.nest.moved=prev.nest.moved;
   if(!u.worldAt)u.worldStart=prev?.worldStart||row?.updated||now;
   const owned=new Set(prev?.purchases||[]);
   const buying=prev&&Array.isArray(u.purchases)&&u.purchases.some(k=>!owned.has(k));
