@@ -273,6 +273,8 @@ body:has(>#islandLoad) #modal::backdrop{background:#1a103340;backdrop-filter:non
  background:#4a2a80 url(art/mystic-sky.webp) center/cover;color:#fff8f2;font:750 15px/1.45 Nunito,sans-serif;text-align:center;transition:opacity .22s ease-out
 }
 @media(orientation:portrait){.nestDoor{background-image:url(art/mystic-sky-tall.webp)}}
+.nestDoor.soft{animation:doorVeil .2s ease-out}.nestDoor.soft>*{animation:doorVeil .25s .8s ease-out backwards}
+@keyframes doorVeil{from{opacity:0}}
 .nestDoor.gone{opacity:0;pointer-events:none}
 .nestDoor img{width:min(62vw,44dvh,320px);height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 16px 18px #2a125080);will-change:transform}
 .nestDoor strong{font:850 clamp(24px,6vmin,36px)/1.1 Nunito,sans-serif;paint-order:stroke fill;-webkit-text-stroke:6px #2a1e5a}
@@ -281,5 +283,5 @@ body:has(>#islandLoad) #modal::backdrop{background:#1a103340;backdrop-filter:non
 .nestDoor .doorTip{padding:9px 15px;border-radius:15px;background:#2a1e5ab8}.nestDoor .doorTip b{color:#ffd866;font-weight:850;margin-right:3px}
 .nestDoor button{min-height:46px;margin:2px 0 0;padding:8px 22px;border:0;border-radius:14px;background:#fff6dc;color:#2a1e5a;font:850 15px Nunito,sans-serif;cursor:pointer}.nestDoor button[hidden]{display:none}
 @media(max-height:430px){.nestDoor{gap:5px}.nestDoor img{width:min(36dvh,170px)}.nestDoor .doorTip{padding:6px 13px;font-size:14px}}
-@media(prefers-reduced-motion:no-preference){.nestDoor img{animation:markFloat 3.4s ease-in-out infinite}}
+@media(prefers-reduced-motion:no-preference){.nestDoor:not(.soft) img{animation:markFloat 3.4s ease-in-out infinite}}
 

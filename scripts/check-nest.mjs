@@ -887,6 +887,13 @@ for(const [width,height] of [[390,844],[844,390]])test('Tele previews, buys once
  assert.match(await p.locator('.nsHome').innerText(),/Nhà Chủ nhà/);
  await snap(p,'tele-arrive-'+width);await p.waitForSelector('.nsFlash',{state:'detached'});assert.deepEqual(await faults(p),[]);
  await press(p,'.nsBack [data-do=visit]');await press(p,'[data-tele=a]');await p.waitForSelector('.nsFlash');
+ await p.waitForSelector('.nsFlash',{state:'detached'});
+ // The way back plays the effect twice, here and at one's own door, and a second press waits.
+ await press(p,'.nsHead [data-do=back]');await p.waitForSelector('.nest.homing .nsFlash');assert.match(await p.locator('.nsHome').innerText(),/Nhà Chủ nhà/);
+ await p.evaluate(()=>document.querySelector('.nsHead [data-do=back]').click());
+ await p.waitForSelector('.nestDoor',{timeout:9000});await p.waitForSelector('.nest:not(.homing) .nsFlash',{timeout:20000});
+ assert.equal(await p.locator('.nsFlash').count(),1);assert.ok(await p.locator('.nsDock button').first().isVisible());assert.doesNotMatch(await p.locator('.nsHome').innerText(),/Chủ nhà/);
+ await snap(p,'tele-home-'+width);await p.waitForSelector('.nestDoor',{state:'detached'});await p.waitForSelector('.nsFlash',{state:'detached'});assert.deepEqual(await faults(p),[]);
  assert.deepEqual((await saved(p)).nest.plan,stateOf(0).plan)
 });
 

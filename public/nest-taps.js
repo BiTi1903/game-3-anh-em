@@ -14,7 +14,7 @@ export function nestTaps(app){
  const {
   ui,user,save,tone,toast,onBack,offline,box,find,scope,paints,mine,free,usable,keep,remember,done,jump,adopt,count,spend,pay,spots,bar,side,
   hint,easy,teach,drawer,shelve,openTab,setMode,pack,camera,walkView,arrive,gatherPets,setFloor,untry,moveIn,facade,rescope,tryOn,wearTrial,hold,drop,
-  pick,buyHeld,handTool,openSheet,shut,levelUp,showSet,takeRare,pursue,placeRare,takeJob,deliver,goHome,seek,takeGift,findFriends,callOn,shoot,
+  pick,buyHeld,handTool,openSheet,shut,levelUp,showSet,takeRare,pursue,placeRare,takeJob,deliver,goBack,seek,takeGift,findFriends,callOn,shoot,
   snapNow,wear
  }=app;
  let chosen;
@@ -92,7 +92,7 @@ export function nestTaps(app){
    const id=ui.held.id,to=(ui.state.shine[id]||0)+1;if(to>2||!spend(shineCost(id,to)))return;
    ui.state.shine[id]=to;ui.told=0;tone('improve');ui.scene.cheer(ui.held,'star');ui.scene.refresh('items');keep(true);count();bar();drawer();toast(items[id].name+' đã lên '+(to+1)+' sao!')
   },
-  levelUp,deliver,lights:app.lights,...app.manorTaps,...app.moveTaps,leaveJob:goHome,gift:takeGift,seek,visit:findFriends,snap:()=>shoot(true),unshoot:()=>shoot(false),skyView:app.skyView,snapNow
+  levelUp,deliver,lights:app.lights,...app.manorTaps,...app.moveTaps,leaveJob:goBack,gift:takeGift,seek,visit:findFriends,snap:()=>shoot(true),unshoot:()=>shoot(false),skyView:app.skyView,snapNow
  };
  box.addEventListener('click',e=>{
   const b=e.target.closest('button');
