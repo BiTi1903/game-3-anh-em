@@ -4,7 +4,7 @@ import {isRow} from './nest-rows.js';
 import {airWords,nextSky} from './nest-weather.js';
 import {corners,finds as yard,stages,stageOf} from './nest-finds.js';
 import {ic} from './art.js';
-import {tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js';
+import {isStair,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js';
 import {comfortOf,hasSkin,freeSkin,kindAt,shineCost,packs} from './nest-rules.js';
 import {manors} from './nest-manors.js';
 import {kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js';
@@ -97,12 +97,13 @@ export const tabsOf=(kind,job,recent=[])=>{const all=shelvesOf(kind,job),pin=kin
 // Two shelves hold a whole style: the pieces made for them, then the pieces of that
 // style from the other shelves. No shelf stands in the row twice.
 const whole=['viet','le'];
-export const onShelf=(tab,id)=>{const q=items[id];return tab[0]==='@'?q.style===tab.slice(1):q.cat===tab||whole.includes(tab)&&q.style===tab};
+export const onShelf=(tab,id)=>{const q=items[id];return tab==='thang'?isStair(id):tab[0]==='@'?q.style===tab.slice(1):q.cat===tab||whole.includes(tab)&&q.style===tab};
 // A guest's room opens with what is missing and the style the guest likes.
 const firstOf=(kind,job)=>kind==='job'?[['can','Khách cần'],whole.includes(job.like)?cats.find(([k])=>k===job.like):['@'+job.like,styles[job.like]]]:[['kho','Kho'],['bau','Kho báu','gem']];
 const shelvesOf=(kind,job)=>{const first=firstOf(kind,job);return [...first,...[...cats,...shopStyles.filter(k=>!whole.includes(k)).map(k=>['@'+k,styles[k]])].filter(([k])=>!first.some(t=>t[0]===k))]};
 // `ask` is a kind the guest still misses: it comes first.
 export const listOf=(tab,{state,placed,job,ask})=>
+ tab==='thang'?['stairs',...shelves.thang]:
  tab==='kho'?Object.keys(items).filter(id=>(state.own[id]||0)>(placed[id]||0)).sort((a,b)=>!!placeOf(b)-!!placeOf(a)):
  tab==='can'?Object.keys(items).filter(id=>lent(job,id)&&items[id].tags.some(t=>job.needs[t])).sort((a,b)=>items[b].tags.includes(ask)-items[a].tags.includes(ask)||(items[b].style===job.like)-(items[a].style===job.like)):
  [...shelves[tab]||[],...tab[0]==='@'||whole.includes(tab)?Object.keys(items).filter(id=>items[id].cat!==tab&&onShelf(tab,id)&&(job?lent(job,id):!placeOf(id))):[]];
@@ -457,6 +458,7 @@ export const help=again=>sheet('Cách chơi',(again?'<div class="nsAgain">'+part
  ['star','Lấp lánh và Cảnh ngoài trời','Hai kệ đồ đặc biệt, món mua bằng vàng, món mua bằng kim cương. Chạm vào món đã đặt để mở nắp, xoay, bắn pháo hoa, thả đèn. Nâng 3 sao thì có đốm vàng bay quanh.'],
  ['gem','Kho báu','Mỗi món mở ra khi bạn đạt mốc của nó và đã có món đứng trước. Đủ bảy món thì được tặng món thứ tám.'],
  ['hammer','Xây nhà','Kéo để vẽ phòng, tường, nền. Gắn cửa, đổi kiểu mái. Sửa bao nhiêu cũng miễn phí.'],
+ ['up','Xây tầng trên','Chạm tên nhà để nâng cấp. Nhà cấp '+(levels.findIndex(l=>l.floors>=2)+1)+' mở T2, cấp '+(levels.findIndex(l=>l.floors>=3)+1)+' mở T3. Trong Xây nhà, bấm nút T bên trái đến tầng cần xây. Chọn Phòng rồi kéo trên sàn tầng dưới. Trở xuống một tầng, vào Trang trí → Cầu thang. Chừa lối trống ở hai đầu thang.'],
  ['brush','Sơn sửa','Chọn sơn từng mảng, cả bức, cả phòng, mặt ngoài hay mọi phòng. Rồi chọn mẫu và chạm vào tường, sàn. Mỗi mẫu chỉ mua một lần.'],
  ['mail','Đơn khách','Trang trí phòng cho khách để nhận vàng, EXP và quà. Đồ được cho mượn hết, đồ khách cần phải đặt trong phòng. Khách quý khó tính hơn và tặng mẫu giấy dán, sàn, mái, cửa hiếm.'],
  ['up','Nâng cấp','Điểm ấm cúng đủ cao thì mở rộng đất, xây thêm tầng, đặt nhiều đồ hơn.'],

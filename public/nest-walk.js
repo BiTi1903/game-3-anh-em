@@ -1,4 +1,4 @@
-import {items} from './nest-data.js';
+import {isStair,items} from './nest-data.js';
 import {gates} from './nest-special.js';
 import {lotOf,cell,isDoor,footprint,covers,holesOf,stairStep,storey,groundAt,kindAt} from './nest-rules.js';
 // Where feet can go. Each metre is four steps wide; stairs join the floors.
@@ -26,7 +26,10 @@ export function walkways(home,level){
    const n=id(it.f,x,z);if(n<0)continue;
    const c=spot(n);if(covers(it,c.x,c.z,.04)&&!(gate&&Math.abs((c.x-it.x)*cos-(c.z-it.z)*sin)<gate))shut[n]=1
   }
-  if(it.id==='stairs'&&it.f+1<rows){
+ }
+ // Every piece must have marked its footprint before testing either landing.
+ for(const it of home.items){
+  if(isStair(it.id)&&it.f+1<rows){
    const [dx,dz]=stairStep(it),foot=id(it.f,it.x+dx*1.7,it.z+dz*1.7),top=id(it.f+1,it.x-dx*1.7,it.z-dz*1.7);
    if(foot>=0&&top>=0&&!shut[foot]&&!shut[top]){const push=(a,b,way)=>{if(!links.has(a))links.set(a,[]);links.get(a).push({to:b,way})};
     const low=[it.x+dx*1.45,it.z+dz*1.45],high=[it.x-dx*1.45,it.z-dz*1.45],y=it.f*storey;

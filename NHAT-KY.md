@@ -2,6 +2,12 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Tổ Ấm thêm bốn mẫu cầu thang và cách xây lên T3 (đẩy thẳng main, không PR)
+
+- Kệ Cầu thang gồm mẫu gỗ cũ, Trúc Xanh, Hoa Đào, Hoàng Gia và Ngân Hà. Giữ mã đồ cũ, thêm giá và điểm ở cuối bảng quản trị.
+- Ưu tiên chỗ có lối ở cả hai đầu, tránh đặt chồng lên lỗ thang tầng dưới. Kiểm tra đồ chắn lối sau khi xếp đủ đồ. Hướng dẫn đúng cấp nhà và tầng đặt thang.
+- Đã thử vẽ T2, T3 và mua thang trên Chromium ngang, dọc. Kiểm tra đường đi hai chiều sau khi lưu và mở lại ở bốn hướng xoay. Chưa thử trên điện thoại thật.
+
 ## 27/12/2026 · Tổ Ấm: ngắm trời và thấy nhà bạn đổi theo bản lưu (đẩy thẳng main, không PR)
 
 - Dải cầu vồng ban ngày và dòng sao ban đêm hiện 60 giây, nghỉ 5 phút. Đổi đường chạy mỗi đợt, giảm trung bình 20% đàn thú, có bản nhẹ cho máy không có WebGL.

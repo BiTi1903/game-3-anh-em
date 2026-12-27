@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import {launchBrowser,home,localRoutes,account,signIn} from './local-pages.mjs';
 import {gameServer} from './local-server.mjs';
 import {portals,items,levels,floors,openings,nestPay} from '../public/nest-data.js';
-import {packs,lessons,nestState as stateFrom,decode,encode,addItem,draft,cell,edge} from '../public/nest-rules.js';
+import {packs,lessons,nestState as stateFrom,decode,encode,addItem,draft,cell,edge,emptyHome,storey} from '../public/nest-rules.js';
+import {walkways} from '../public/nest-walk.js';
 import {hang} from '../public/nest-hands.js';
 import {joints} from '../public/nest-rows.js';
 import {layRoom} from '../public/nest-hands.js';
@@ -215,6 +216,36 @@ test('A guest gets a room, pays with gold and leaves a gift',async t=>{
  await press(p,'[data-do=deliver]');assert.match(await p.locator('.nsThanks').innerText(),/Gấu bông/);await snap(p,'thanks');
  const s=await saved(p);assert.equal(s.nest.jobs[1],1);assert.equal(s.xp-before.xp>=nestPay.job+nestPay.star,true);assert.ok(s.coins>=before.coins+nestPay.jobGold+nestPay.starGold);
  await press(p,'[data-do=leaveJob]');await p.waitForSelector('[data-mode=walk]');await press(p,'[data-mode=deco]');assert.match(await p.locator('[data-item=bear]').textContent(),/Có/)
+});
+
+for(const [width,height] of [[390,844],[844,390]])test('Build two flights to the third floor at '+width,async t=>{
+ const house=emptyHome();layRoom(house,0,{x1:-5,z1:-5,x2:5,z2:5});house.floors[0].walls.get(edge(0,5,0)).o=1;
+ const p=await open(t,{width,height},{nest:{start:0,level:6,day:'x',plan:encode(house)}});
+ const floor='.nsSide [data-do=floor]';
+ await press(p,'[data-mode=build]');await press(p,'[data-tab=room]');
+ for(const f of [1,2]){
+  await press(p,floor);await still(p);
+  assert.equal(await p.innerText(floor),'T'+(f+1));
+  const size=f===1?3.7:3.2;
+  await drag(p,await at(p,-size,f*storey,-size),await at(p,size,f*storey,size));
+  await still(p);assert.ok((await saved(p)).nest.plan.f[f].t.length>0);await snap(p,'room-'+(f+1)+'-'+width)
+ }
+ await press(p,'[data-mode=deco]');
+ const ids=['stairbamboo','stairnight'];
+ for(const [f,id] of ids.entries()){
+  await press(p,floor);assert.equal(await p.innerText(floor),'T'+(f+1));
+  await press(p,'[data-tab=thang]');assert.equal(await p.locator('.nsDrawer [data-item]').count(),5);
+  await still(p);await snap(p,'flights-'+width);
+  await press(p,'[data-item='+id+']');await still(p);
+  assert.deepEqual(await faults(p),[]);await snap(p,'stair-'+f+'-'+width);
+  await press(p,'[data-do=buy]');await press(p,'[data-tool=done]')
+ }
+ const {nest,coins}=await saved(p),plan=decode(nest.plan,{level:6,own:nest.own});
+ assert.equal(coins,4000-items[ids[0]].price-items[ids[1]].price);
+ assert.deepEqual(plan.items.map(it=>[it.id,it.f]),ids.map((id,f)=>[id,f]));
+ const paths=walkways(plan,6),a={f:0,x:.5,z:6},b={f:2,x:2.5,z:-2.5};
+ assert.ok(paths.path(a,b)?.arrived&&paths.path(b,a)?.arrived);
+ await press(p,'[data-mode=walk]');await still(p);await snap(p,'three-storeys-'+width)
 });
 
 test('A cosy home grows, gets a second floor and stairs',async t=>{

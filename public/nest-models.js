@@ -66,8 +66,63 @@ const cabinetDoors=(k,x,y,z,w,h,c,n=2)=>{for(let i=0;i<n;i++){const a=w/n,cx=x-w
 const counterTop=0xf4efe8;
 const wheel=(k,x,y,z,r,t,c=K,hub=S)=>k.at(x,y,z,{ry:pi/2},()=>{k.hoop(0,0,0,r-t,t,c,{s:20});k.hoop(0,0,0,r-t*2.2,t*.3,hub,{s:18});for(let i=0;i<5;i++)k.rod(0,0,0,Math.sin(i/5*tau)*(r-t*1.6),Math.cos(i/5*tau)*(r-t*1.6),0,.006,hub,{s:5});k.at(0,0,0,{rx:pi/2},()=>k.cyl(0,-.03,0,.03,.06,hub,{s:10}))});
 
+// Three tiles long, from the low end at +z to the landing at -z.
+function flight(k,p,style){
+ const bamboo=style==='bamboo',bloom=style==='bloom',royal=style==='royal',night=style==='night';
+ const n=12,rise=2.8/n,run=3/n,z=i=>1.5-run*(i+.5),y=i=>(i+1)*rise;
+ const post=bamboo?wood(p.ad):bloom?wood(p.wd):royal?G:S,rail=night?glow(0x82f6ff):bamboo?wood(p.a):bloom?wood(p.w):G;
+ for(let i=0;i<n;i++){
+  const h=y(i),t=z(i),face=t+run/2;
+  if(royal){
+   // Ivory steps and a continuous velvet runner with gold piping.
+   k.box(0,h-rise,t,.98,rise,run,W,.012);
+   k.box(0,h-rise,t+.006,.59,rise+.009,run+.012,cloth(p.a),.005);
+   for(const side of sides)k.box(side*.265,h-rise,t+.012,.018,rise+.013,run+.012,G,.003);
+   k.rod(-.32,h-rise+.031,face+.016,.32,h-rise+.031,face+.016,.011,G)
+  }else if(night){
+   const tint=shade(p.a,.34*i/n);
+   k.box(0,h-.115,t,.95,.09,.235,gloss(tint),.023);
+   k.box(0,h-.03,t,.97,.03,.24,glass(0x9addee),.012);
+   k.box(0,h-.06,face-.009,.89,.012,.012,glow(i%2?0x90edff:0xe4bdff),.005);
+   for(const x of [-.23,0,.23])gem(k,x,h-.079,face-.003,.021,glow(0xffe99b))
+  }else{
+   k.box(0,h-.09,t,.98,.09,run+.005,wood(i%2?p.w:p.wl),.017);
+   if(bamboo)k.rod(-.48,h-.052,face-.016,.48,h-.052,face-.016,.032,wood(p.a));
+   else k.box(0,h-rise,t-.096,.88,rise-.07,.04,i%2?p.al:p.a,.006)
+  }
+ }
+ for(const side of sides){
+  const x=side*.433,top=i=>y(i)+.76;
+  if(!royal)k.rod(x,.072,z(0),x,2.64,z(n-1),.068,night?metal(p.ad):wood(p.wd),{s:6});
+  k.rod(x,top(0),z(0),x,top(n-1),z(n-1),.036,rail);
+  if(bamboo||night)k.rod(x,top(0)-.45,z(0),x,top(n-1)-.45,z(n-1),.016,rail);
+  for(const i of [0,2,4,6,8,10,11]){
+   const a=y(i),b=top(i),t=z(i),end=i===0||i===11;
+   k.rod(x,i?a-.06:0,t,x,b,t,end?.05:.024,post,{s:8});
+   if(bamboo){
+    for(const h of [.16,.48,.7])k.cyl(x,a+h,t,end?.058:.032,.026,wood(p.al),{s:8});
+    if(end)for(const d of sides)k.leaf(x,b,t,.19,.075,d*.68,.94,p.ad,.59)
+   }else if(bloom){
+    k.leaf(x,b,t,.145,.075,-side*.7,.64,leaf1);
+    k.bloom(x+side*.026,b+.03,t,.112,i%4?p.a:p.al,0xffcf59,5,{rz:-side*.89,rx:.38});
+    if(i<10)k.rod(x,a+.1,t,x,top(i+2)-.08,z(i+2),.016,wood(p.w))
+   }else if(royal){
+    k.ball(x,a+.4,t,.057,.099,.057,gloss(p.a),8);
+    if(end)k.ball(x,b+.058,t,.085,.085,.085,G,10)
+   }else if(i%4===0||end){
+    k.lathe(x,b,t,[[0,0],[.083,.09],[0,.24]],glow(i%4?0xc5abff:0x91f8ff),5);
+    k.hoop(x,b+.09,t,.092,.009,G,{lie:true,s:10})
+   }
+  }
+ }
+}
+
 // id: [main colour, wood, drawing]
 export const models={
+ stairbamboo:[0x7fa94c,0xddab61,(k,p)=>flight(k,p,'bamboo')],
+ stairbloom:[0xf45585,0xc17c59,(k,p)=>flight(k,p,'bloom')],
+ stairroyal:[0xb52553,0,(k,p)=>flight(k,p,'royal')],
+ stairnight:[0x5a48c3,0,(k,p)=>flight(k,p,'night')],
  sofa2:[0x7fb7a6,0x9a6b45,(k,p)=>{sofa(k,p,1.7,2);pillow(k,-.5,.62,.1,.36,sun,{rx:-.3,rz:.12});pillow(k,.52,.6,.1,.32,W,{rx:-.3,rz:-.14})}],
  sofa3:[0x8a9bb0,0x7a5236,(k,p)=>{sofa(k,p,2.3,3);pillow(k,-.82,.62,.1,.36,0xf6c667,{rx:-.3,rz:.12});pillow(k,.8,.62,.1,.36,0xf0a08a,{rx:-.3,rz:-.1});k.at(.35,.5,.12,{rx:-.2},()=>k.box(0,-.06,0,.55,.03,.55,cloth(W),.012))}],
  sofal:[0xd9c7ae,0x7a5236,(k,p)=>{

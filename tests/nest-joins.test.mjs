@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {packs,nestState,decode,encode,emptyHome,addItem,roomsOf,lotOf,setWall,setTile,edge,cell,isDoor,roofCells} from '../public/nest-rules.js';
-import {jobs} from '../public/nest-data.js';
+import {packs,nestState,decode,encode,emptyHome,addItem,roomsOf,lotOf,setWall,setTile,edge,cell,isDoor,roofCells,holesOf,stairStep} from '../public/nest-rules.js';
+import {jobs,items,isStair} from '../public/nest-data.js';
+import {walkways} from '../public/nest-walk.js';
+import {offerOf,useOf} from '../public/nest-use.js';
 import {jobRoom,levelOf} from '../public/nest-orders.js';
-import {layRoom,layWall,wallRun,wipe,openWall,sweep,trouble,upstairsFalls} from '../public/nest-hands.js';
+import {layRoom,layWall,wallRun,wipe,openWall,sweep,trouble,upstairsFalls,stairFloor,openSpot,settle} from '../public/nest-hands.js';
 import {floorBeside,flaws,freeWay,meetRoom,meetWall,openUp,pushWall,repair,stretch} from '../public/nest-joins.js';
 
 const level=6,lot=lotOf(level),rooms=(home,f=0)=>roomsOf(home,f,lot),insides=(home,f=0)=>rooms(home,f).list.filter(r=>r.inside);
@@ -119,6 +121,39 @@ test('An opening inside the house and a long gap are left alone, and the player 
  const shut=one(),[q]=flaws(shut,level);assert.deepEqual(kinds(shut,[q.id]),[]);
  // The choice is kept with the home, and nothing else gets in.
  const state=nestState({start:0,look:{fine:[q.id,q.id,'<b>',7,'gap:0:12345','stairs:1']}});assert.deepEqual(state.look.fine,[q.id,'gap:0:12345','stairs:1']);assert.deepEqual(nestState({start:0}).look.fine,[])
+});
+
+test('All stair styles join three floors in both directions after saving, with the old wooden flight below',()=>{
+ const ids=Object.keys(items).filter(isStair);
+ assert.deepEqual(ids,['stairs','stairbamboo','stairbloom','stairroyal','stairnight']);
+ for(const id of ids)for(const r of [0,90,180,270]){
+  const home=emptyHome();for(const f of [0,1,2])layRoom(home,f,box(-4,-4,4,4));
+  wall(home,0,4,0).o=1;
+  addItem(home,'stairs',{x:-1.5,z:.5});
+  const it=addItem(home,id,{f:1,r});settle(home,it,1.32,.27);
+  assert.equal(trouble(home,it,level),'');assert.equal(useOf(id),'stairs');
+  assert.equal(offerOf(it,1).say,'Lên tầng 3');assert.equal(offerOf(it,2).say,'Xuống tầng 2');
+  const back=decode(encode(home),{level});
+  assert.deepEqual(flaws(back,level),[]);
+  assert.equal(holesOf(back,2).size,3);assert.equal(holesOf(back,1).size,3);
+  const w=walkways(back,level),a={x:.5,z:5,f:0},b={x:3,z:3,f:2};
+  for(const path of [w.path(a,b),w.path(b,a)])assert.ok(path?.arrived&&path.points.some(p=>p.f===1),id+' '+r)
+ }
+});
+
+test('The suggested flight leaves the lower stairwell free and the player can reach T3',()=>{
+ const home=emptyHome();for(const f of [0,1,2])layRoom(home,f,box(-3,-3,3,3));
+ const first=addItem(home,'stairroyal',{x:.5,z:.5}),next=addItem(home,'stairnight',{x:.5,z:1.5,f:1});
+ assert.match(trouble(home,next,level),/lệch/);
+ openSpot(home,next,.5,.5,level);
+ assert.equal(trouble(home,next,level),'');
+ const a={x:2,z:2,f:0},b={x:-2,z:-2,f:2};
+ assert.ok(walkways(home,level).path(a,b)?.arrived);
+ const [dx,dz]=stairStep(first);
+ addItem(home,'bed1',{f:1,x:first.x-2*dx,z:first.z-2*dz});
+ assert.ok(!walkways(home,level).path(a,b)?.arrived);
+ assert.match(stairFloor(2,0),/cấp 3/);assert.match(stairFloor(5,1),/cấp 6/);
+ assert.equal(stairFloor(6,1),'');assert.match(stairFloor(6,2),/ở T2/)
 });
 
 test('Upstairs wants stairs first and then a way into every room',()=>{

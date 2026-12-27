@@ -1,6 +1,6 @@
 // What a piece of the home offers somebody who walks up to it, and what happens
 // then. The button beside the player and a tap on the piece both come here.
-import {items} from './nest-data.js';
+import {isStair,items} from './nest-data.js';
 import {available,capacity} from './nest-seats.js';
 import {canAct,canRide,verbOf} from './nest-play.js';
 import {chores} from './nest-chores.js';
@@ -11,7 +11,7 @@ import {refusal} from './nest-share.js';
 // One use for each piece, the most lively one first.
 export function useOf(id){
  const q=items[id];
- return canRide(id)?'ride':canAct(id)?'act':canCast(id)?'cast':q.lie?'lie':q.seat?'sit':id==='stairs'?'stairs':q.lamp?'lamp':soundOf(id)?'sound':''
+ return canRide(id)?'ride':canAct(id)?'act':canCast(id)?'cast':q.lie?'lie':q.seat?'sit':isStair(id)?'stairs':q.lamp?'lamp':soundOf(id)?'sound':''
 }
 // A chair, a lamp, a tree or the dishes: they never hide the way to a friend.
 export const isQuiet=id=>!!chores[id]||!['ride','act','cast'].includes(useOf(id));
@@ -67,7 +67,7 @@ export function nestUse(app){
   }
   if(kind==='stairs'){
    const up=scene.hero.f===it.f?1:0,a=it.r*Math.PI/180,s=up?-1.9:1.9;
-   if(!scene.go(it.f+up,it.x+Math.sin(a)*s,it.z+Math.cos(a)*s)){tone('error');toast(up?'Tầng trên chưa có sàn ở đầu cầu thang.':'Chưa có lối xuống.')}
+   if(!scene.go(it.f+up,it.x+Math.sin(a)*s,it.z+Math.cos(a)*s)){tone('error');toast(up?'Cần sàn ở T'+(it.f+2)+' và lối trống ở cả hai đầu thang.':'Chừa lối trống ở cả hai đầu thang để đi xuống.')}
    return true
   }
   if(kind==='lamp'){

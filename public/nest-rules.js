@@ -1,6 +1,6 @@
 import {openSky} from './nest-weather.js';
 import {isShare,shareOf} from './nest-share.js';
-import {bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js';
+import {isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js';
 import {vipAllowed} from './nest-vip.js';
 import {fairLadder,isPrize} from './nest-ladder.js';
 import {findsOf,validFinds} from './nest-finds.js';
@@ -159,15 +159,15 @@ export function lean(it){
  return {t,x:off*Math.cos(a),y:arm?arm*(1-Math.cos(t)):Math.abs(Math.sin(t))*w*s/2,z:-off*Math.sin(a)}
 }
 // The three squares above a staircase stay open.
-function stairCells(it){
- const a=Math.round(it.r/90)%4,out=[],[dx,dz]=[[0,1],[1,0],[0,-1],[-1,0]][a];
+export function stairCells(it){
+ const out=[],[dx,dz]=stairStep(it);
  for(const t of [-1,0,1])out.push([Math.floor(it.x+dx*t),Math.floor(it.z+dz*t)]);
  return out
 }
 export const stairStep=it=>[[0,1],[1,0],[0,-1],[-1,0]][Math.round(it.r/90)%4];
 export function holesOf(home,f){
  const out=new Set();
- if(f>0)for(const it of home.items)if(it.id==='stairs'&&it.f===f-1)for(const [x,z] of stairCells(it))out.add(cell(x,z));
+ if(f>0)for(const it of home.items)if(isStair(it.id)&&it.f===f-1)for(const [x,z] of stairCells(it))out.add(cell(x,z));
  return out
 }
 // An upper floor may reach one square beyond the floor below it.

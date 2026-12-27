@@ -1,7 +1,8 @@
-import {items,openings,rideSpeed} from './nest-data.js';
+import {isStair,levels as houses,items,openings,rideSpeed} from './nest-data.js';
 import {isRow,join} from './nest-rows.js';
 import {beyond,holds,inside,isDrape,keepOn,outside,placesOf,under} from './nest-tops.js';
-import {kindAt,storePieces,sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey} from './nest-rules.js';
+import {kindAt,storePieces,sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey,stairCells,stairStep} from './nest-rules.js';
+import {walkways} from './nest-walk.js';
 // The hands of the builder: where a piece settles when it is let go, and what a
 // drag over the ground builds or takes away. No drawing here.
 export const step=.25;
@@ -55,7 +56,7 @@ const mates=(home,it,skip)=>home.items.filter(o=>{
 // `marks` collects the lines that it was caught by, for the picture.
 export function settle(home,it,x,z,{free=false,exact=false,lot,skip,marks}={}){
  const q=items[it.id],row=isRow(it);
- if(it.id==='stairs'){it.r=Math.round(it.r/90)%4*90;it.x=Math.floor(x)+.5;it.z=Math.floor(z)+.5}
+ if(isStair(it.id)){it.r=Math.round(it.r/90)%4*90;it.x=Math.floor(x)+.5;it.z=Math.floor(z)+.5}
  else if(exact){it.x=Math.round(x*100)/100;it.z=Math.round(z*100)/100}
  else{
   const joined=row&&join(home,it,x,z,{reach:free?.36:.5,lot});
@@ -138,33 +139,66 @@ export function covered(home,it){
 }
 // What already hangs where a door or a window should go.
 export const inWay=(home,f,w,o)=>home.items.find(it=>it.f===f&&kindAt(it)==='w'&&!isDrape(it.id)&&(it.r%180?1:0)===w.d&&Math.round(w.d?it.x:it.z)===(w.d?w.x:w.z)&&hides(it,w,o));
+// A staircase is placed on the floor it starts from.
+export function stairFloor(level,f){
+ if(f+1<lotOf(level).floors)return '';
+ const next=houses.findIndex(l=>l.floors>=f+2);
+ return next<0?'Đây là tầng cao nhất. Đặt cầu thang ở T'+f+' để lên T'+(f+1)+'.':
+  'Cần nhà cấp '+(next+1)+' để xây tầng '+(f+2)+'.'+(f?' Muốn lên T'+(f+1)+' thì đặt thang ở T'+f+'.':'')
+}
 // Why a piece can't stand here, or '' when it can.
 export const vehicleFloor=(id,f)=>f&&Object.hasOwn(rideSpeed,id)?'Đặt xe ở tầng trệt để lái.':'';
 export function trouble(home,it,level,existing=false){
  if(!existing&&vehicleFloor(it.id,it.f))return vehicleFloor(it.id,it.f);
  const lot=lotOf(level),wall=kindAt(it)==='w',x=Math.floor(it.x),z=Math.floor(it.z);
  if(!inLot(lot,x,z)&&!wall)return 'Chỗ này nằm ngoài khu đất.';
- if(it.id==='stairs'&&it.f+1>=lot.floors)return 'Cầu thang cần có tầng trên. Nâng cấp nhà để xây thêm tầng.';
+ if(isStair(it.id)&&it.f+1>=lot.floors)return stairFloor(level,it.f);
  if(wall){
   if(!wallBehind(home,it))return 'Món này cần một bức tường.';
   const hole=!existing&&covered(home,it);
   return hole?'Chỗ này che mất '+(hole.door?'cửa ra vào':'cửa sổ')+'. Dời sang mảng tường trống nhé.':''
  }
  if(it.f&&!home.floors[it.f].tiles.size)return 'Tầng '+(it.f+1)+' còn trống. Vào Xây nhà vẽ phòng trước nhé.';
+ if(it.f&&isStair(it.id)&&!existing){
+  const holes=holesOf(home,it.f);
+  if(stairCells(it).some(([a,b])=>holes.has(cell(a,b))))return 'Đặt thang lệch sang bên để chừa lối từ tầng dưới.';
+ }
  if(it.f&&(!home.floors[it.f].tiles.has(cell(x,z))||holesOf(home,it.f).has(cell(x,z))))return 'Tầng này chưa có sàn ở đây.';
  return ''
 }
 const clash=(a,b)=>{const p=footprint(a,-.02),q=footprint(b,-.02);return Math.abs(a.x-b.x)<p.half+q.half&&Math.abs(a.z-b.z)<p.deep+q.deep};
+// Before cutting the new opening, look for clear landings on both floors.
+// Keep the exit of any flight below free, even when both rooms have the same centre.
+function stairSite(home,it,level){
+ const {f}=it,others=home.items.filter(o=>o!==it),ways=walkways({...home,items:others},level);
+ const exits=new Set();
+ for(const o of others)if(isStair(o.id)&&o.f===f-1){
+  const [x,z]=stairStep(o);exits.add(cell(Math.floor(o.x-2*x),Math.floor(o.z-2*z)))
+ }
+ return trial=>{
+  const [dx,dz]=stairStep(trial),at=(f,d)=>({f,x:trial.x+d*dx,z:trial.z+d*dz});
+  const bottom=at(f,1.7),top=at(f+1,-1.7);
+  if(!ways.free(f,bottom.x,bottom.z)||!ways.free(f+1,top.x,top.z))return false;
+  for(const [x,z] of stairCells(trial)){
+   if(exits.has(cell(x,z))||!ways.free(f,x+.5,z+.5)||!ways.free(f+1,x+.5,z+.5))return false
+  }
+  return ways.direct(bottom,at(f,-1))&&ways.direct(top,at(f+1,1))
+ }
+}
 // The nearest open spot around a point, so that a new piece never lands in
 // another. It looks in the room of that point first, then in any room, then in
 // the garden. Only a full home puts a piece through a wall.
 // `front` points at the camera, so that a piece for the garden lands in sight.
 export function openSpot(home,it,x,z,level,front){
  const lot=lotOf(level),others=home.items.filter(o=>o!==it&&o.f===it.f&&kindAt(o)==='f'),rooms=roomsOf(home,it.f,lot),here=rooms.at(x,z),tried={...it};
- const turns=it.id==='stairs'?[0,90,180,270].map(n=>(it.r+n)%360):[it.r];
+ const turns=isStair(it.id)?[0,90,180,270].map(n=>(it.r+n)%360):[it.r];
  // What is taller than a storey belongs under the sky.
  const garden=c=>c.every(q=>q&&!q.inside),yard={x,z};if(front)for(let n=0;n<24&&rooms.at(yard.x,yard.z)?.inside;n++){yard.x+=front.x*.5;yard.z+=front.z*.5}
  const passes=[...items[it.id].h*it.s/100>storey+.1?[garden]:[],c=>c.every(q=>q===here),c=>c[0]?.inside&&c.every(q=>q===c[0]),garden,()=>true],from={x,z};
+ if(isStair(it.id)&&home.floors[it.f+1]?.tiles.size){
+  const fits=stairSite(home,it,level);
+  passes.unshift(c=>c.every(q=>q===c[0])&&fits(tried))
+ }
  for(const fits of passes)for(let ring=0;ring<30;ring++){
   if(!ring)({x,z}=fits===garden?yard:from);
   let best=null,far=1e9;

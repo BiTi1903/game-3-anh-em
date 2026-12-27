@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
 import {kit,shade} from './nest-kit.js';
-import {walls,roofs,roofColors,openings,grounds,items} from './nest-data.js';
+import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js';
 import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded} from './nest-rules.js';
 import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js';
 import {hasSkyline,manorShine,manorTiles,skyline} from './nest-towers.js';
@@ -520,7 +520,7 @@ export function lampPicture(home,rows,box,skip){
  for(const it of home.items){
   const q=items[it.id];if(it.f>=rows||it.n===skip)continue;
   const row=it.f*D;
-  if(kindAt(it)==='f'&&it.id!=='stairs'&&it.y<.5){
+  if(kindAt(it)==='f'&&!isStair(it.id)&&it.y<.5){
    // Soft dark ground below and around furniture.
    const a=it.r*Math.PI/180,c=Math.cos(a),s=Math.sin(a),w=q.w*it.s/200,d=q.d*it.s/200,r=Math.hypot(w,d)+.4,deep=Math.min(.42,.2+q.h*.3);
    for(let j=Math.max(0,Math.floor((it.z-r-box.z)*dense));j<Math.min(D,(it.z+r-box.z)*dense);j++)for(let i=Math.max(0,Math.floor((it.x-r-box.x)*dense));i<Math.min(W,(it.x+r-box.x)*dense);i++){

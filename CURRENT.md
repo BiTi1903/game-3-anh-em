@@ -5,6 +5,7 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 Đối chiếu tới commit `2ffe8bd`.
 
 ## Đang chạy
+- Tổ Ấm có **Trang trí → Cầu thang** và hướng dẫn xây tầng trong **Thêm → Cách chơi**. Nhà cấp 3 mở T2, cấp 6 mở T3.
 - Tổ Ấm có **Thêm → Chụp ảnh → Ngắm trời**, cá đuối, sứa, tinh vân và dải thú hiện một phút rồi nghỉ năm phút. Đã bỏ các đảo trang trí xa.
 - Khi chủ nhà lưu, khách ở đó và nhà bên nhận bản mới cả khi điểm không đổi. Còi và tiếng khởi động xe truyền một lần cho người ở gần.
 - Tổ Ấm báo khi nhà lên cấp được (bảng tên, cửa sổ, dấu ở sảnh), nâng xong liệt kê những gì vừa mở và dẫn tới chỗ dùng.

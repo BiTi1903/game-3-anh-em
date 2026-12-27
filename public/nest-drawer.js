@@ -29,7 +29,8 @@ export function nestDrawer(app){
    else if(tool==='erase')html+=view.eraser(view.hintOf(tool,ui.mouse),ui.past.length);
    else if(tool==='room'||tool==='tile'){
     const floor=floorKey();
-    html+=view.floorPicker(floor,ui.samples,row||'<p>'+view.hintOf(tool,ui.mouse)+'</p>',ui.follow);
+    const f=ui.scene.view.f,tip=f&&tool==='room'?'Kéo trên sàn T'+f+' để vẽ phòng T'+(f+1)+'.':view.hintOf(tool,ui.mouse);
+    html+=view.floorPicker(floor,ui.samples,row||'<p>'+tip+'</p>',ui.follow);
     if(ui.samples)html+=list(kind,view.followRow(ui.follow)+view.swatches('f',{...s,chosen:ui.follow?'':floor,owned:true}))
    }else if(tool==='wall'||tool==='join')html+='<p class="nsBuildTip">'+view.hintOf(tool,ui.mouse)+'</p>'+(row&&'<div class="nsMissing">'+row+'</div>');
    else{

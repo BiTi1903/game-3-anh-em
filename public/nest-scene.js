@@ -5,7 +5,7 @@ import {frameBudget} from './frame-budget.js';
 import {animatePet,petAction,petBounds} from './pets.js';
 import {studio} from './models.js';
 import {gait} from './locomotion.js';
-import {items,openings,roofs} from './nest-data.js';
+import {isStair,items,openings,roofs} from './nest-data.js';
 import {model,forget} from './nest-models.js';
 import {paints,lamps,outside,around,surround,person} from './nest-paint.js';
 import {bodyOf,stir,eachMesh} from './nest-motion.js';
@@ -173,7 +173,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   for(const it of home.items){
    seen.add(it.n);const b=dress(it),q=items[it.id];
    let show=it.f<lot.floors&&(whole()||it.f<=view.f);
-   if(show&&!whole()&&it.f<view.f)for(let f=it.f+1;f<=view.f;f++)if(home.floors[f].tiles.has(cell(Math.floor(it.x),Math.floor(it.z)))&&it.id!=='stairs')show=false;
+   if(show&&!whole()&&it.f<view.f)for(let f=it.f+1;f<=view.f;f++)if(home.floors[f].tiles.has(cell(Math.floor(it.x),Math.floor(it.z)))&&!isStair(it.id))show=false;
    if(show&&kindAt(it)==='w'&&it.n!==heldId&&it.f===view.f&&!whole()){const w=wallOf(it);if(w&&!flat.floors[it.f]?.(w))show=false}
    // Under a roof only the big pieces can be seen through a window.
    if(show&&(view.out&&!eyes()||eyes()&&it.f!==view.f)&&(cpu||'trc'.includes(q.kind)&&roofs[home.roof[0]].look!=='glass')&&it.n!==heldId&&rooms[it.f]?.at(it.x,it.z)?.inside)show=false;
@@ -331,7 +331,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   get hero(){return hero},get paint(){return paint}});
  function go(f,x,z,then){
   if(!hero)return false;
-  const from=hero.rest?ways().reach(hero.f,hero.x,hero.z)||hero:hero,p=ways().path(from,{f,x,z});if(!p)return false;
+  const from=hero.rest?ways().reach(hero.f,hero.x,hero.z)||hero:hero,p=ways().path(from,{f,x,z});if(!p||f!==from.f&&!p.arrived)return false;
   if(hero.rest)stand(from);
   hero.path=p.points;hero.then=then||null;hero.gesture=hero.later=null;return true
  }
@@ -344,7 +344,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   hero.path=[];hero.then=hero.gesture=hero.later=null;
   const w=ways(),l=Math.min(1,Math.hypot(pull.x,pull.z)),to=Math.atan2(pull.x,pull.z),{f}=hero;
   if(!w.free(f,hero.x,hero.z)){const at=w.reach(f,hero.x,hero.z);if(at){hero.x+=(at.x-hero.x)*Math.min(1,dt*9);hero.z+=(at.z-hero.z)*Math.min(1,dt*9)}}
-  if(clock>climbAt)for(const it of home.items)if(it.id==='stairs'&&(it.f===f||it.f+1===f)){
+  if(clock>climbAt)for(const it of home.items)if(isStair(it.id)&&(it.f===f||it.f+1===f)){
    const [dx,dz]=stairStep(it),k=it.f===f?1:-1;
    if(Math.hypot(it.x+dx*1.7*k-hero.x,it.z+dz*1.7*k-hero.z)<.6&&-(Math.sin(to)*dx+Math.cos(to)*dz)*k>.55){
     // Some stairs lead nowhere yet: walk past those.

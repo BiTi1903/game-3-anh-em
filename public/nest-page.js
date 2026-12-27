@@ -1,5 +1,5 @@
 // The page over the home: its frame, the bar, the buttons for the view, the dock and the hint line.
-import {items,levels} from './nest-data.js';
+import {items,levels,isStair} from './nest-data.js';
 import {riseOf} from './nest-rise.js';
 import {judge,newJobs} from './nest-orders.js';
 import * as view from './nest-view.js';
@@ -101,7 +101,10 @@ export function nestPage(app){
  }
  function hint(key){
   // The panel of the builder explains its own tools, so nothing is said twice.
-  const el=find('.nsHint'),text=ui.mode==='build'?'':key==='inside'?'Kéo '+items[ui.held.id].name.toLowerCase()+' vào trong phòng nhé. Đồ ngoài sân chưa được tính.':view.hintOf(key==='walk'&&app.whyLocked()?'look':key,ui.mouse);clearTimeout(ui.hush);
+  const stair=(key==='held'||key==='ghost')&&ui.held&&isStair(ui.held.id),f=ui.held?.f;
+  const el=find('.nsHint'),text=ui.mode==='build'?'':stair?
+   (ui.home.floors[f+1]?.tiles.size?'T'+(f+1)+' → T'+(f+2)+'. Chừa một ô trống ở mỗi đầu thang.':'Vào Xây nhà, chọn T'+(f+2)+' rồi kéo để vẽ phòng phía trên thang.'):
+   key==='inside'?'Kéo '+items[ui.held.id].name.toLowerCase()+' vào trong phòng nhé. Đồ ngoài sân chưa được tính.':view.hintOf(key==='walk'&&app.whyLocked()?'look':key,ui.mouse);clearTimeout(ui.hush);
   el.hidden=!text;el.textContent=text;el.dataset.stay=key==='inside'?'1':'';if(text)ui.hush=setTimeout(()=>{el.hidden=true},5200)
  }
  // Panels leave the middle of the home in the middle of what is left.
