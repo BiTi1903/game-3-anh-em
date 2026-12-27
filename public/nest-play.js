@@ -66,7 +66,7 @@ export const acts={
 // The same proportions on both screens. A toy may be resized in the editor.
 const seats={bunk:.8,chair:.9,chairpad:.9,chairdesk:.94,chairroyal:.94,stool:.86,barstool:.88,bench:.88,benchout:.92,sofa2:.93,sofa3:.92,sofal:.9,bed2:.98,bedlow:.98,bedcloud:.98,sbed:.9,yteatime:.7,ywist:.78,ylog:.82,kdonut:.86,zvanity:.72,campset:.85};
 const drivers={car:.56,jeep:.56,icecream:.53,police:.51,pickup:.53,camper:.6,firetruck:.56,bus:.48,helicopter:.54,biplane:.56,convertible:.52,racecar:.54,hotrod:.55,tuktuk:.53,golfcart:.55,tractor:.68,digger:.63,carriage:.58,scooter:.48,xemay:.48,tandem:.72,bicycle:.78,ebike:.77,trike:.53,sportbike:.69,hbumper:.75,airballoon:.73};
-const playFit={shower:.83,basin:.98,washer:.88,toilet:.71,bathtub:.77,hbath:.74,drums:.86,greenhouse:.8,picnic:.82,trada:.7,stonechess:.78,clawtub:.77,jacuzzi:.81,pool:.84,basketboat:.78,swing:.6,tswing:.5,eggswing:.64,ymoon:.67,seesaw:.72,roundabout:.65,hcarousel:.56,hammock:.86,slide:.52,trampoline:.8,monkeybars:.84,treehouse:.65};
+const playFit={shower:.83,basin:.98,washer:.88,toilet:.71,bathtub:.77,hbath:.74,drums:.86,greenhouse:.8,picnic:.82,trada:.7,stonechess:.78,piano:.8,grand:.8,ipiano:.8,hharp:.8,mroyal:.8,mrose:.8,mgalaxy:.8,maqua:.8,mneon:.8,mtranh:.8,mswan:.8,clawtub:.77,jacuzzi:.81,pool:.84,basketboat:.78,swing:.6,tswing:.5,eggswing:.64,ymoon:.67,seesaw:.72,roundabout:.65,hcarousel:.56,hammock:.86,slide:.52,trampoline:.8,monkeybars:.84,treehouse:.65};
 // Who stands beside a piece keeps their own size, however large the piece is.
 const beside=id=>acts[id]?.do==='use'&&!acts[id].at;
 export function driverFit(id,scale){
@@ -108,6 +108,9 @@ function limbs(actor,{hip=[0,0],knee=[0,0],arm=[0,0],out=.12,wide=.09,elbow=0,sp
  actor.top.rotation.set(nod,look,0)
 }
 const both=v=>[v,v];
+// While a song is played the hands follow its notes: when each hand last struck.
+export const fingers={on:false,hit:[-9,-9]};
+const struck=i=>{const u=performance.now()/1000-fingers.hit[i];return u<.32?Math.sin(u/.32*Math.PI):0};
 // Each way to hold on, from the time and how far the wheels have turned.
 const holds={
  bike:(t,g)=>{const a=g.run*3,s=Math.sin(a),c=Math.cos(a);return {hip:[-.95-.42*s,-.95+.42*s],knee:[1-.42*c,1+.42*c],arm:both(-1.08),out:.2,spine:.16}},
@@ -140,8 +143,9 @@ const arms={
  // Indoors.
  read:t=>({arm:both(-.72),out:-.02,elbow:-.72,nod:.26+.03*Math.sin(t),look:Math.sin(t*1.3)*.12}),
  type:t=>({arm:[-1.02+.07*Math.sin(t*13),-1.02-.07*Math.sin(t*11)],out:-.04,elbow:-.3,nod:.14,look:Math.sin(t*.8)*.1}),
- keys:t=>({arm:[-1.08+.08*Math.sin(t*9),-1.08+.08*Math.sin(t*9+2)],out:.12+.12*Math.sin(t*1.7),elbow:-.24,nod:.1+.05*Math.sin(t*4.5),look:Math.sin(t*1.7)*.18}),
- strum:t=>({arm:[-1.35+.1*Math.sin(t*2),-1.05+.26*Math.sin(t*7)],out:.06,elbow:-.3,nod:.08,look:Math.sin(t)*.2}),
+ keys:t=>fingers.on?{arm:[-1.16+.16*struck(0),-1.16+.16*struck(1)],out:.08+.1*Math.sin(t*.9),elbow:-.2,spine:.05,nod:.1+.05*struck(0)+.05*struck(1),look:Math.sin(t*.9)*.16}:({arm:[-1.08+.08*Math.sin(t*9),-1.08+.08*Math.sin(t*9+2)],out:.12+.12*Math.sin(t*1.7),elbow:-.24,nod:.1+.05*Math.sin(t*4.5),look:Math.sin(t*1.7)*.18}),
+ mallets:t=>({arm:fingers.on?[-1.25+.34*struck(0),-1.25+.34*struck(1)]:[-1.1+.24*Math.sin(t*8),-1.1-.24*Math.sin(t*8)],out:.1+.08*Math.sin(t*1.3),elbow:-.3,nod:.18,look:Math.sin(t*1.3)*.2}),
+ strum:t=>fingers.on?{arm:[-1.35+.08*Math.sin(t*1.3),-1.05+.24*struck(1)-.2*struck(0)],out:.06,elbow:-.3,nod:.08+.05*struck(1),look:Math.sin(t*.9)*.18}:({arm:[-1.35+.1*Math.sin(t*2),-1.05+.26*Math.sin(t*7)],out:.06,elbow:-.3,nod:.08,look:Math.sin(t)*.2}),
  groom:t=>({arm:[-.2,-2.35+.24*Math.sin(t*4)],out:.12,elbow:-.7,look:.22*Math.sin(t*1.2),nod:-.04}),
  scrub:t=>({arm:[-.95,-1+.16*Math.sin(t*7)],out:.02+.1*Math.cos(t*7),elbow:-.25,spine:.14,nod:.22}),
  chop:t=>({arm:[-.92,-.98-.34*Math.max(0,Math.sin(t*9))],out:0,elbow:-.28,nod:.24}),

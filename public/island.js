@@ -55,7 +55,7 @@ export async function enterIsland(user,sendRoom,shown=()=>{}){
  user.followName??=user.name==='Tân Binh';
  const playerName=()=>user.followName?names[user.hero]:user.name;
  advanceTasks(user);
- const {tone,mix,prime,audio}=soundscape(user);
+ const {tone,mix,prime,audio,keys}=soundscape(user);
  user.sales??={pizza:0,tea:0};
  // What the lobby shows now. Every part reads and writes the same object.
  const ui={
@@ -89,7 +89,7 @@ export async function enterIsland(user,sendRoom,shown=()=>{}){
    app.refresh()
   }
  });
- const app={user,ui,$,modal,quality,sendRoom,cloud,playerName,me,owner,info,people,tone,mix,audio};
+ const app={user,ui,$,modal,quality,sendRoom,cloud,playerName,me,owner,info,people,tone,mix,audio,keys};
  for(const part of [lobbyWindow,lobbyProgress,lobbyFront,lobbyPanels,lobbyArms,lobbyMaze,lobbyGames,lobbyIsles,lobbyMatch,lobbyRoom,lobbyInvites,lobbyActions])Object.assign(app,part(app));
  if(window.requestIdleCallback&&window.chrome)idleSlot().schedule(prime);
  document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=ic(el.dataset.icon));

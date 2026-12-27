@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Tổ Ấm: chọn bài rồi tự đánh đàn, tám nhạc cụ mới (PR 123)
+
+- Ngồi vào đàn thì hiện danh sách 23 bài: cổ điển, lễ hội, dân ca. **Thong thả** thì nốt dừng lại chờ chạm, **Đúng nhịp** thì nốt rơi theo nhạc và chấm ba sao, **Nghe đàn** thì nhân vật tự đàn. **Đàn tự do** mở cả bàn phím. Máy tính bấm D F J K, hoặc A tới L khi đàn tự do.
+- Tiếng đàn thu thật từ kho VCSL (CC0), tám bộ: đại dương cầm, dương cầm đứng, pha lê, điện tử, đàn hạc, đàn tranh, ghi-ta, mộc cầm. Bài nào cũng là giai điệu đã hết bản quyền.
+- Kệ **Nhạc cụ** mới có năm món bán bằng vàng và ba món bán bằng kim cương. Giá sửa trong admin.
+- Nhân vật ngồi ghế đàn thay vì đứng, tay đánh theo nốt, cầm đàn ghi-ta và dùi gõ. Camera lại gần khi vào bài.
+- Đánh đàn không có thưởng. Sao và bài đã đàn lưu trên máy đang chơi. Người ở cùng nhà thấy dáng đánh đàn nhưng không nghe bài.
+- Đã chơi thử cả bốn cách ở màn dọc, ngang và web 1272 x 605 trên máy ảo. Chưa kiểm tra: nghe bằng tai, độ trễ tiếng trên điện thoại thật và tai nghe bluetooth, nhịp hai bài Bắc kim thang và Lý cây đa.
 ## 27/12/2026 · Tổ Ấm: ngồi, nằm và dùng đồ chạm đúng món (PR 122)
 
 - Ngồi: hông đặt đúng mặt đệm, lưng tựa vào lưng ghế, tay gác tay vịn, chân buông qua mép và đung đưa. Trước đây chân lún vào đệm. Ghế bập bênh lắc cùng người ngồi.

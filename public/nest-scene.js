@@ -741,6 +741,14 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    rig.embrace(points);rig.limit();if(o.now)Object.assign(eye,goal);dirty=2
   },
   // A finger or the mouse is on the picture, or has let go of it.
+  // Come close to somebody who plays music, and go back to where the view was.
+  // Returns the way back, or null for a camera that is already with the player.
+  concert(it,yaw,high=.9){
+   if(rig.chase)return null;const {x,y,z,dist,pitch,yaw:was}=goal;
+   const near=hero||it,wide=Math.max(items[it.id].w,items[it.id].d)*it.s/100;
+   api.frameAll({x:(it.x+near.x)/2,z:(it.z+near.z)/2,y:groundAt(home,it.f,it.x,it.z)+high,yaw:goal.yaw+turn(it.r*Math.PI/180+yaw-goal.yaw),pitch:.5,dist:(W<H?6:4.6)+wide*1.2});
+   return ()=>{if(rig.chase)return;rig.stopGlide();Object.assign(goal,{x,y,z,dist,pitch,yaw:was});rig.limit();dirty=3}
+  },
   grip:on=>{rig.hold(on);dirty=2},
   orbit(dx,dy){rig.orbit(dx,dy);dirty=2},
   // The land goes along with the fingers. Behind the player only the distance counts.

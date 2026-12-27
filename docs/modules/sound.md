@@ -2,7 +2,7 @@
 
 Tiếng nút, tương tác, giọng Pet, tiếng nền và nhạc.
 
-Đối chiếu tới commit `9f304e4`.
+Đối chiếu tới commit `3a2ed99`.
 
 Cách làm, công thức và nguồn bản thu nằm ở [AUDIO.md](../../AUDIO.md). Đọc tệp đó trước khi đổi tiếng.
 
@@ -12,7 +12,7 @@ Cách làm, công thức và nguồn bản thu nằm ở [AUDIO.md](../../AUDIO.
 - Sảnh không có tiếng nền, chỉ có nhạc riêng tám đoạn do `scripts/sound/song.py` soạn, thứ tự bốc thăm, thỉnh thoảng nghỉ. Thời tiết Tổ Ấm phải tắt khi rời Tổ Ấm, kể cả khi trời đang chuyển.
 - Trong Tổ Ấm trời đổi thì tiếng nền chuyển dần khoảng 10 giây. Đổi nơi thì tắt trong khoảng nửa giây.
 - `vary` trong `sound-cues.js` là độ lệch cao độ mỗi lần phát. Tiếng có giai điệu (`tunes`, `t.*`) phải lệch rất ít, nếu không sẽ nghe sai nốt.
-- `sound-list.js` và `public/art/sound/*.bin` là sản phẩm của `scripts/sound/pack.py`, không sửa tay, không mở đọc.
+- `sound-list.js` và `public/art/sound/*.bin` là sản phẩm của `scripts/sound/pack.py`, không sửa tay, không mở đọc. Riêng `keys-*.bin` và `sound-keys-list.js` do `scripts/sound/keys.py` làm, chỉ tải khi người chơi ngồi vào nhạc cụ ở Tổ Ấm.
 - Người chơi chỉnh riêng Hiệu ứng, Tiếng Pet, Nhạc nền.
 
 ## Kiểm thử
@@ -27,6 +27,8 @@ Cách làm, công thức và nguồn bản thu nằm ở [AUDIO.md](../../AUDIO.
 | `public/sound-bank.js` | Tải và giải mã gói âm | `known` `takesOf` `packOf` `openPack` `firstSound` `soundBank` |
 | `public/sound-chance.js` | Bốc thăm không trùng lần trước, chọn số ngẫu nhiên trong khoảng | `between` `deck` |
 | `public/sound-cues.js` | Bảng tên tiếng | `cue` |
+| `public/sound-keys-list.js` | Tự sinh: phím nào có bản thu, theo từng nhạc cụ | `recorded` |
+| `public/sound-keys.js` | Nhạc cụ đánh từng phím: tải bản thu, chỉnh cao thấp, vang trong phòng | `instruments` `nearest` `keyboard` |
 | `public/sound-list.js` | Tự sinh, không sửa tay | `packs` `airs` `song` |
 | `public/sound-scene.js` | Tiếng nền theo nơi | `places` `sceneOf` `packsFor` `sceneAir` |
 | `public/sound.js` | `soundscape` và `tone`: phát tiếng, tiếng nút chung | `soundscape` |
@@ -35,6 +37,7 @@ Cách làm, công thức và nguồn bản thu nằm ở [AUDIO.md](../../AUDIO.
 | `scripts/sound/fetch.py` | Tải bản thu gốc |  |
 | `scripts/sound/fx.py` | Nút, vườn, bếp, trò nhỏ |  |
 | `scripts/sound/guard.py` | Vườn Hộ Vệ |  |
+| `scripts/sound/keys.py` | Tám bộ tiếng nhạc cụ từ kho VCSL |  |
 | `scripts/sound/more.py` | Bản thu thêm cho tiếng hay nghe, sấm, rồng gầm, cá voi |  |
 | `scripts/sound/pack.py` | Đóng gói và ghi `sound-list.js` |  |
 | `scripts/sound/pets.py` | Giọng 42 Pet |  |

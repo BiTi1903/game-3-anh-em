@@ -9,6 +9,8 @@ import {sceneOf,packsFor,sceneAir,places} from '../public/sound-scene.js';
 import {between,deck} from '../public/sound-chance.js';
 import {rides} from '../public/nest-play.js';
 import {startOf,hornOf} from '../public/nest-acts.js';
+import {instruments,keyboard,nearest} from '../public/sound-keys.js';
+import {recorded} from '../public/sound-keys-list.js';
 import {traits} from '../public/pet-traits.js';
 
 const folder=new URL('../public/art/sound/',import.meta.url);
@@ -18,7 +20,7 @@ const clipOf=name=>cue(name).parts[0][0];
 const pause=(ms=0)=>new Promise(resolve=>setTimeout(resolve,ms));
 
 test('Every clip in the list is in its pack, and every pack is one the game can ask for',async()=>{
- const wanted=new Set([...Object.keys(packs),...Object.keys(airs).map(k=>'air-'+k),...[...song.parts].map(k=>'song-'+k),...traits.slice(1).map((_,i)=>'pet-'+(i+1))]);
+ const wanted=new Set([...Object.keys(packs),...Object.keys(airs).map(k=>'air-'+k),...[...song.parts].map(k=>'song-'+k),...traits.slice(1).map((_,i)=>'pet-'+(i+1)),...instruments.map(k=>'keys-'+k)]);
  assert.deepEqual((await readdir(folder)).map(f=>f.replace('.bin','')).sort(),[...wanted].sort());
  for(const [pack,line] of Object.entries(packs)){
   const read=openPack(await load(pack));
@@ -36,9 +38,30 @@ test('Every clip in the list is in its pack, and every pack is one the game can 
  for(const k of song.parts)assert.ok(openPack(await load('song-'+k))('song').byteLength>200000,k)
 });
 test('A pack stays small enough for a phone on a slow connection',async()=>{
- let total=0;
- for(const name of await readdir(folder)){const size=(await load(name.replace('.bin',''))).byteLength;total+=size;assert.ok(size<420*1024,name+' '+size)}
- assert.ok(total<8*1024*1024,String(total))
+ // The keys of an instrument are only fetched by somebody who sits down at it.
+ let total=0,keys=0;
+ for(const name of await readdir(folder)){const size=(await load(name.replace('.bin',''))).byteLength;if(name.startsWith('keys-'))keys+=size;else total+=size;assert.ok(size<420*1024,name+' '+size)}
+ assert.ok(total<8*1024*1024,String(total));assert.ok(keys<2*1024*1024,String(keys))
+});
+test('Every recorded key is in its pack, and a key between two recordings bends the nearest',async()=>{
+ assert.deepEqual(Object.keys(recorded).sort(),[...instruments].sort());
+ for(const k of instruments){
+  const read=openPack(await load('keys-'+k));for(const key of recorded[k])assert.ok(read(String(key)).byteLength>1000,k+' '+key);
+  // Bent by more than half an octave a recording no longer sounds like the instrument.
+  for(let key=recorded[k][0];key<=recorded[k].at(-1);key++)assert.ok(Math.abs(nearest(k,key)-key)<=6,k+' '+key)
+ }
+});
+test('An instrument is silent until its keys are there, and stops when the player gets up',async()=>{
+ const made=[],param=()=>({value:0,setValueAtTime(){},setTargetAtTime(){},cancelScheduledValues(){},linearRampToValueAtTime(){}});
+ const node=()=>({gain:param(),threshold:param(),knee:param(),ratio:param(),attack:param(),release:param(),connect(o){return o},disconnect(){}});
+ const context={currentTime:1,sampleRate:8000,destination:{},createGain:node,createDynamicsCompressor:node,createConvolver:node,createBuffer:(c,n)=>({getChannelData:()=>new Float32Array(n)}),
+  createBufferSource(){const s={...node(),playbackRate:param(),start(t){s.at=t},stop(t){s.end=t}};made.push(s);return s}};
+ const asked=[],user={sound:true},keys=keyboard({context:()=>context,user,bank:{clip:async(_,name)=>{asked.push(name);return {buffer:{},from:0}}}});
+ assert.equal(keys.strike(60),false);await keys.ready('grand');assert.deepEqual(asked,recorded.grand.map(k=>'keys-grand/'+k));
+ assert.equal(keys.strike(62,{at:.5}),true);assert.ok(Math.abs(made[0].at-1.502)<1e-9);assert.ok(Math.abs(made[0].playbackRate.value-2**((62-nearest('grand',62))/12))<1e-9);
+ user.sound=false;assert.equal(keys.strike(62),false);user.sound=true;
+ for(let i=0;i<60;i++)keys.strike(60);assert.ok(made[1].end<1.5,'the oldest note makes room');
+ await keys.ready('grand');assert.equal(asked.length,recorded.grand.length);keys.drop();assert.equal(keys.strike(60),false)
 });
 test('All buttons share one sound, also the ones nobody has thought of yet',()=>{
  for(const key of ['tab','back','close','settings','modes','home','join','leave','start','journey','level','farm','wallet','seed','guide','a-new-button','constructor','toString'])assert.equal(clipOf(key),'tap',key)
