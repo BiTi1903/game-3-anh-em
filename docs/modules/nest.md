@@ -32,6 +32,8 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Dùng đồ khi dạo chơi: `useOf(id)` trong `nest-use.js` cho biết món đó để lái, chơi, chạm, nằm, ngồi, lên tầng, bật đèn hay phát nhạc. `offerOf` viết chữ lên nút cạnh nhân vật, `nearestOf` chọn món người chơi đang hướng tới. Nút và ngón tay chạm món đều đi qua `useAt`. Gần cầu thì nút qua cầu đứng trước ghế, đèn và các việc trong `nest-chores.js` (`isQuiet`).
 - Việc trong nhà (đọc sách, nấu, chải đầu, tưới cây) là một hàng trong `nest-chores.js`, đồ cầm tay ở `nest-props.js`. `every` là nhịp ngắn nhất giữa hai lần kêu, mỗi lần chờ thêm ngẫu nhiên tới gấp đôi, `at` là chỗ đứng hoặc ngồi, `sits` là có chỗ ngồi. Gạt cần đi thì tự thôi việc đang làm.
 - Nút bóng đèn trong `.nsBack` gọi `lights()` của `nest-use.js`: tắt đồng loạt rồi khôi phục các đèn trước đó theo trường `lights` trong bản vẽ. Khi người chơi tắt riêng từng đèn đến chiếc cuối, lần nhấn tiếp sẽ bật tất cả. Chỉ hiện ở nhà mình. Nút tầng khi thăm bạn chỉ đếm những tầng đã xây (`floorsOf` trong `nest-modes.js`).
+- Lên cấp nhà: `bar()` gọi `watchRise()` của `nest-rise.js` sau mỗi lần đổi điểm, vàng hoặc chế độ. Đủ cả hai thì bảng tên nhà ngả vàng. Đang dạo chơi và rảnh tay thì sao bay quanh nhà rồi mở bảng `rise`, mỗi cấp một lần cho tới khi mở lại game. Đang trang trí, xây hay sơn thì chỉ có dòng chữ. Nâng xong có pháo hoa, 3 giây sau mở bảng `fresh`: `freshSheet` liệt kê những gì cấp đó mở, `ways` dẫn tới từng chỗ và `mark` gắn chữ Mới. Bảng nâng cấp có nút xem lại.
+- `nest-note.js` để lại cấp và giá nâng trên máy khi nhà đủ điểm. Sảnh so với số vàng để hiện dấu ↑ ở nút Tổ Ấm mà không phải tải luật Tổ Ấm.
 - Ai được dùng đồ: chủ nhà chọn trong **Thêm → Ai được dùng đồ**, lưu ở `share` (`friends` mặc định, `all`, `none`). `lockOf` trong `nest-share.js` là luật chung cho hai phía. Bạn bè là người có trong `user.friends` của chủ nhà, tức 24 người chủ nhà ghé nhà, ghé vườn gần nhất. API `garden:'home'` trả `locked` cho đúng người hỏi. Khi chủ nhà đang ở Tổ Ấm, `NestStreet` báo `locked` lúc khách tới và ngay khi chủ nhà đổi, `lockTo` cho khách thôi dùng. Cầu thang luôn đi được, xe khách mang từ nhà khác vẫn lái tiếp.
 - Đơn khách: `takeJob` mở phòng nháp, `judge` chấm, `deliver` trả thưởng. Bản nháp giữ ở `user.nestDrafts`.
 - Góc bốn mùa: mỗi ngày vài món theo mùa nằm trong sân. `yardThings` của `nest-season.js` bày ra, đi tới gần thì `found(i)` trong `nest-yard.js` gọi `pickUp`, trả thưởng và góc của mùa đó lớn dần 4 bậc. Nhà bạn bên cạnh cũng hiện góc của họ.
@@ -138,6 +140,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-modes.js` | Đổi chế độ, đổi tầng, vào nhà sau màn tải | `nestModes` |
 | `public/nest-motion.js` | Phần chuyển động và phát sáng của đồ | `pose` `soft` `twinkle` `glare` `lightUp` `lively` `bodyOf` `stir` `eachMesh` `boundsOf` |
 | `public/nest-neighbours.js` | Ai ở cạnh ai | `rowOf` `besides` `neighbourhood` |
+| `public/nest-note.js` | Lời nhắn trên máy để sảnh biết nhà đủ điểm lên cấp | `leaveNote` `mayRise` |
 | `public/nest-orbs.js` | Mặt trời, trăng, sao, sao băng, cực quang | `orbs` |
 | `public/nest-orders.js` | Yêu cầu của khách, chấm sao, bản nháp phòng đơn | `levelOf` `limitOf` `lent` `jobRoom` `wishes` `indoor` `inRoom` `judge` `isVip` `openJobs` `jobReady` `newJobs` `jobOfDay` `payOf` và 5 tên khác |
 | `public/nest-outdoor.js` ~300 | Mẫu xe và đồ ngoài sân | `outdoor` |
@@ -151,6 +154,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-price.js` | Giá bằng vàng hay kim cương, thiếu bao nhiêu, cách viết giá | `kindOf` `costOf` `units` `lacks` `canPay` `amount` `tag` `say` `earned` `trade` |
 | `public/nest-props.js` | Đồ cầm tay khi làm việc: sách, cốc, bình tưới | `propNames` `handOver` |
 | `public/nest-review.js` | Soát nhà: dẫn camera tới từng chỗ thiếu, sửa bằng một nút, nhớ chỗ người chơi muốn để vậy | `nestReview` |
+| `public/nest-rise.js` | Báo nhà lên cấp được, pháo hoa khi nâng và dẫn tới những gì cấp mới mở | `riseOf` `nestRise` |
 | `public/nest-rooms.js` | Đơn khách: nhận, giao, về nhà | `nestRooms` |
 | `public/nest-rows.js` | Hàng rào nối cột vào cột, nối thêm đoạn, nắn hàng đã đặt lệch | `rows` `isRow` `postsOf` `joints` `join` `hinge` `swing` `extend` `mend` |
 | `public/nest-rules.js` ~400 | Luật nhà: `nestState`, `encode`/`decode` bản vẽ, phòng, điểm ấm cúng, `validNest` cho máy chủ | `storey` `most` `cell` `edge` `lotOf` `inLot` `emptyHome` `addItem` `setWall` `setTile` `storePieces` `fromStore` `encode` `decode` và 25 tên khác |
@@ -171,7 +175,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-treasure.js` | Các bộ Kho báu và mục tiêu | `goals` `sets` `setIds` |
 | `public/nest-trial.js` | Xem thử mẫu tường, sàn, mái, cửa trước khi mua | `nestTrial` |
 | `public/nest-use.js` | Món nào dùng để làm gì, nút cạnh nhân vật, tắt đèn cả nhà | `useOf` `isQuiet` `offerOf` `nearestOf` `lightsOf` `switchAll` `nestUse` |
-| `public/nest-view.js` ~400 | HTML của bảng đồ, cửa hàng, đơn, trời và mùa | `icon` `money` `gold` `purse` `starRow` `petFace` `across` `shelves` `buildCells` `thumb` `skinCells` `tabsOf` `onShelf` `listOf` và 40 tên khác |
+| `public/nest-view.js` ~500 | HTML của bảng đồ, cửa hàng, đơn, trời và mùa | `icon` `money` `gold` `purse` `starRow` `petFace` `across` `shelves` `buildCells` `thumb` `skinCells` `tabsOf` `onShelf` `listOf` và 42 tên khác |
 | `public/nest-vip.js` | Khách quý: hạng, đơn khó, cách mở | `everyday` `ranks` `reach` `ruleNames` `vipJobs` `starsOf` `rankOpen` `ordersOf` `orderOpen` `vipAllowed` |
 | `public/nest-visits.js` | Tìm bạn, thăm nhà, nhà bên cạnh và cây cầu | `nestVisits` |
 | `public/nest-walk.js` | Đường đi được trong nhà và cầu thang | `walkways` |

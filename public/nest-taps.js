@@ -40,7 +40,7 @@ export function nestTaps(app){
    toast(ui.unsaved?'Chưa lưu được hiệu ứng.':'Đã trang bị '+q.name+'.')
   },
   back:app.back,shut(){shut();tone('close')},undo:()=>jump(ui.past,ui.ahead),redo:()=>jump(ui.ahead,ui.past),
-  grow(){drop();openSheet('grow');tone('homes')},jobs(){drop();openSheet('orders');tone('mail')},vip(){drop();ui.guests='vip';openSheet('orders');tone('mail')},
+  grow(){drop();openSheet('grow');tone('homes')},fresh(){openSheet('fresh');tone('more')},jobs(){drop();openSheet('orders');tone('mail')},vip(){drop();ui.guests='vip';openSheet('orders');tone('mail')},
   restart(b){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Xóa phòng này?';return}takeJob(ui.ctx.i,true)},extras(){openSheet('extras');tone('more')},help(){openSheet('help');tone('guide')},brief(){openSheet('brief')},
   more(b){shut();setMode(b.dataset.to)},floor:()=>setFloor(ui.scene.view.f+1),
   walls(){const list=['cut','full','low'],next=list[(list.indexOf(ui.scene.view.walls)+1)%3];ui.scene.set({walls:next});if(mine()){ui.state.look.walls=next;keep()}tone('tab',2);side()},
@@ -118,6 +118,7 @@ export function nestTaps(app){
   if(d.coin){ui.coin=d.coin;spots.delete('deco:'+ui.tab);tone('tab',ui.coin==='gem'?2:1);drawer();return}
   if(d.away){shut();onBack({door:d.away});return}
   if(d.item){if(ui.sheetName){shut();if(ui.mode!=='deco')setMode('deco')}pick(d.item);return}
+  if(d.fresh){app.tryNew(d.fresh);return}
   if(d.set){drop();tone('tab',2);showSet(d.set);return}
   if(d.try){placeRare(d.try);return}
   if(d.take){takeRare(d.take);return}

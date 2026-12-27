@@ -627,6 +627,12 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  const lost=e=>e.preventDefault();canvas.addEventListener('webglcontextlost',lost);
  canvas.addEventListener('webglcontextrestored',()=>{shade=true;stale.add('all');air.restore()});
  frame=requestAnimationFrame(draw);
+ // The smallest box around every wall, or nothing on an empty lot.
+ function wallsBox(){
+  const walls=home.floors.slice(0,lotOf(level).floors).flatMap(q=>[...q.walls.values()]);if(!walls.length)return null;
+  const xs=walls.flatMap(w=>[w.x,w.x+1-w.d]),zs=walls.flatMap(w=>[w.z,w.z+w.d]);
+  return {x1:Math.min(...xs),x2:Math.max(...xs),z1:Math.min(...zs),z2:Math.max(...zs)}
+ }
  const api={
   cpu,low,camera,goal,eye,view,
   // Shape one piece ahead of time. True when it still waits for the animals' file.
@@ -654,8 +660,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   inset(o){inset={...inset,...o};dirty=Math.max(dirty,2)},
   // The house without the rest of the lot: on a large lot its walls are small.
   frameHome(o={}){
-   const walls=home.floors.slice(0,lotOf(level).floors).flatMap(q=>[...q.walls.values()]);if(!walls.length){api.frameAll(o);return}
-   const xs=walls.flatMap(w=>[w.x,w.x+1-w.d]),zs=walls.flatMap(w=>[w.z,w.z+w.d]),x1=Math.min(...xs),x2=Math.max(...xs),z1=Math.min(...zs),z2=Math.max(...zs),c=Math.abs(Math.cos(goal.yaw)),s=Math.abs(Math.sin(goal.yaw)),w=x2-x1,d=z2-z1;
+   const q=wallsBox();if(!q){api.frameAll(o);return}
+   const {x1,x2,z1,z2}=q,c=Math.abs(Math.cos(goal.yaw)),s=Math.abs(Math.sin(goal.yaw)),w=x2-x1,d=z2-z1;
    api.frameAll({x:(x1+x2)/2,z:(z1+z2)/2,...o});goal.dist=Math.min(rig.overview(.95),Math.max(9,rig.fits(w*c+d*s+1,(w*s+d*c)*.85+(o.high||3.5))));rig.limit()
   },
   framePiece(it,keepAngle){
@@ -682,7 +688,9 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   onFloor,wallAt,itemAt,itemsAt,topAt,screen,wallOf:it=>wallOf(it),ground:(f,x,z)=>groundAt(home,f,x,z),
   grid:showGrid,clearGuide,patch,slab,zone,lines,
   // One touch of a piece, see `cast`, and light around it: 'buy', 'star' or 'light'.
-  cast,cheer(it,name){charm.flash(it,cheers[name])},shines(fn){shineOf=fn;stale.add('items');dirty=Math.max(dirty,3)},
+  cast,cheer(it,name){charm.flash(it,cheers[name])},
+  // The same over the whole house. Fireworks climb from its floor in view.
+  cheerHome(name){const q=wallsBox();if(q)charm.burst(cheers[name],{x:(q.x1+q.x2)/2,y:view.f*storey,z:(q.z1+q.z2)/2},{w:q.x2-q.x1,d:q.z2-q.z1,h:storey})},shines(fn){shineOf=fn;stale.add('items');dirty=Math.max(dirty,3)},
   // A sheet covers the home: let it settle, then stop drawing what only moves by itself.
   hush(on){hushed=on?performance.now()+350:0;dirty=Math.max(dirty,2)},
   enter,leave,go,rest,rise,face:it=>{if(hero&&!hero.rest)hero.yaw=Math.atan2(it.x-hero.x,it.z-hero.z)},nearestSeat,stand,ways,get hero(){return hero},herd,
