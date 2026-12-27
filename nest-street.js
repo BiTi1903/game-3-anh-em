@@ -1,14 +1,14 @@
-import * as T from './three.module.min.js?v=101ac2e26f3e';
-import {bridges,items,isStair} from './nest-data.js?v=101ac2e26f3e';
-import {kit} from './nest-kit.js?v=101ac2e26f3e';
-import {model} from './nest-models.js?v=101ac2e26f3e';
-import {bodyOf} from './nest-motion.js?v=101ac2e26f3e';
-import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,tallRule,freeGroup} from './nest-build.js?v=101ac2e26f3e';
-import {roomsOf,lotOf,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=101ac2e26f3e';
-import {leafy,roofPicture} from './nest-sky.js?v=101ac2e26f3e';
-import {cornerMesh} from './nest-season.js?v=101ac2e26f3e';
-import {stageOf} from './nest-finds.js?v=101ac2e26f3e';
-import {sips} from './nest-loading.js?v=101ac2e26f3e';
+import * as T from './three.module.min.js?v=e1285eee48dd';
+import {bridges,items,isStair} from './nest-data.js?v=e1285eee48dd';
+import {kit} from './nest-kit.js?v=e1285eee48dd';
+import {model} from './nest-models.js?v=e1285eee48dd';
+import {bodyOf} from './nest-motion.js?v=e1285eee48dd';
+import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,tallRule,freeGroup} from './nest-build.js?v=e1285eee48dd';
+import {roomsOf,lotOf,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=e1285eee48dd';
+import {leafy,roofPicture} from './nest-sky.js?v=e1285eee48dd';
+import {cornerMesh} from './nest-season.js?v=e1285eee48dd';
+import {stageOf} from './nest-finds.js?v=e1285eee48dd';
+import {sips} from './nest-loading.js?v=e1285eee48dd';
 // The islands beside a home and the bridges that lead to them. A home stands in
 // the middle of its own world, so a player who crosses is moved, together with
 // the camera, by the distance between the two homes and never notices.
@@ -195,8 +195,7 @@ export function street({world,extras,low,cpu,paint,level,changed,redraw}){
   const turn=++round,rest=sips(7),gone=()=>turn!==round;if(!sight)return;
   for(const n of [...list]){
    if(!cpu&&!n.house.maps){n.house.paintMaps();changed(shown?list:[]);await rest();if(gone())return}
-   const v=sight.peek&&sight.peek.id===n.id?{...sight,f:sight.peek.f}:sight;
-   if(!await n.house.show(v,{rest,gone,seen:redraw}))return
+   if(!await n.house.show(sight,{rest,gone,seen:redraw}))return
   }
  }
  function clear(){for(const n of list){freeGroup(n.group);n.house.end();if(n.sign){n.sign.material.map.dispose();n.sign.material.dispose();n.sign.removeFromParent()}}list=[];seen='';round++}
@@ -214,7 +213,7 @@ export function street({world,extras,low,cpu,paint,level,changed,redraw}){
    await work()
   },
   // How the home in the middle is looked at: {out,walls,f,face,season}.
-  view(v){const key=(v.season||'')+(v.out?'out':v.f+v.walls+(v.walls==='cut'?v.face:'')+(v.peek?'@'+v.peek.id+':'+v.peek.f:''));if(key===looked)return;looked=key;sight=v;if(list.length)work()},
+  view(v){const key=(v.season||'')+(v.out?'out':v.f+v.walls+(v.walls==='cut'?v.face:''));if(key===looked)return;looked=key;sight=v;if(list.length)work()},
   // The maps of the homes in sight, in the world of the home in the middle.
   maps:()=>shown?list.filter(n=>n.house.maps).map(n=>{const {rows,box,lamp,roof}=n.house.maps;return {rows,box:{...box,x:box.x+n.x,z:box.z+n.dz},lamp,roof}}):[],
   show(on){let was=false;shown=on;for(const n of list){was||=n.group.visible!==on;n.group.visible=on;if(n.sign)n.sign.visible=on}if(was)changed(on?list:[])},

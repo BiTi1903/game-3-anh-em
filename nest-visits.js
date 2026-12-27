@@ -1,12 +1,12 @@
 // Visits: finding friends, calling on them, and the neighbours over the bridge.
-import {knownFriends,rememberFriend} from './known-friends.js?v=101ac2e26f3e';
-import {walkways} from './nest-walk.js?v=101ac2e26f3e';
-import {decode,lotOf} from './nest-rules.js?v=101ac2e26f3e';
-import * as view from './nest-view.js?v=101ac2e26f3e';
-import {openSky} from './nest-weather.js?v=101ac2e26f3e';
-import {neighbourhood} from './nest-neighbours.js?v=101ac2e26f3e';
-import {offlineTime} from './plaza.js?v=101ac2e26f3e';
-import {cover,sips} from './nest-loading.js?v=101ac2e26f3e';
+import {knownFriends,rememberFriend} from './known-friends.js?v=e1285eee48dd';
+import {walkways} from './nest-walk.js?v=e1285eee48dd';
+import {decode,lotOf} from './nest-rules.js?v=e1285eee48dd';
+import * as view from './nest-view.js?v=e1285eee48dd';
+import {openSky} from './nest-weather.js?v=e1285eee48dd';
+import {neighbourhood} from './nest-neighbours.js?v=e1285eee48dd';
+import {offlineTime} from './plaza.js?v=e1285eee48dd';
+import {cover,sips} from './nest-loading.js?v=e1285eee48dd';
 
 export function nestVisits(app){
  const {ui,name,profile,tone,toast,esc,offline,visit,find,mine,free,picture,count,bar,dock,drawer,setMode,skyline,furnish,openSheet,shut,visitor}=app;
@@ -187,27 +187,12 @@ export function nestVisits(app){
    const built=ui.scene.neighbours(list.map(({side,id,name:who,nest})=>id?{side,id,near,farStyle:nest.bridge,key:id+JSON.stringify(nest),label:'Nhà '+esc(who),name:'Nhà '+who,who,nest,home:decode(nest.plan,{level:nest.level}),level:nest.level,finds:nest.finds}:
     {side,id,near,farStyle:ui.state.bridge,key:'me',label:'Nhà mình',name:'Nhà mình',home:decode(ui.state.plan,{level:ui.state.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts}),level:ui.state.level,finds:ui.state.finds}),lane.me);
    app.side();
-   if(ui.sheetName==='nearFloors')app.showFloors();
    if(!pointed&&list.some(q=>q.id)&&mine()&&!ui.guide.on){
     pointed=true;
     if(!ui.arriving&&!ui.sheetName)toast('Chạm cầu để sang '+list.filter(q=>q.id).map(q=>'nhà '+q.name).join(' và ')+'.')
    }
    await built
   }catch{/* Without neighbours the home stands alone. */}
- }
- // The neighbouring homes are already in the scene. Looking at one never
- // changes the home or the pose sent to the other players.
- function showFloors(){
-  const {tallNeighbours:list,view:v}=ui.scene;
-  if(!list.length){shut();return}
-  openSheet('nearFloors',view.nearFloors(list,v))
- }
- function seeFloor(b){
-  const scene=ui.scene,n=scene.tallNeighbours.find(o=>o.side===Number(b.dataset.side)),f=Number(b.dataset.floor);
-  shut();
-  if(!n||!n.levels.includes(f)||scene.chase||scene.crossing)return;
-  scene.set({out:false,walls:'cut',peek:{id:n.id,f}});
-  scene.frameFloor(f,n);app.sizeNote('');app.side();tone('floor',f);toast(n.name+' · Tầng '+(f+1))
  }
  function crossTo(n){
   if(ui.outing.riding())ui.scene.playing.origin??=ui.ctx.id||'';
@@ -222,5 +207,5 @@ export function nestVisits(app){
   ui.last=picture();ui.scene.walkOn(n,ui.home,ui.level);ui.scene.setAir(openSky(),{calm:false});count();
   dock();bar();drawer();visitor();skyline();tone('bloom');toast(app.whyLocked()||(n.id?'Bạn đang ở nhà '+n.who+'. Qua cầu để về.':'Về tới nhà rồi!'));nextDoor()
  }
- return {showFloors,seeFloor,changedHome,findFriends,searchFriends,callOn,teleport,nextDoor,crossTo};
+ return {changedHome,findFriends,searchFriends,callOn,teleport,nextDoor,crossTo};
 }

@@ -1,11 +1,11 @@
 // The piece in hand: taking it, trying it, turning and sizing it, buying it and putting it away.
-import {isStair,items} from './nest-data.js?v=101ac2e26f3e';
-import {most,addItem,kindAt,storePieces,fromStore,lotOf,placed,wallHigh} from './nest-rules.js?v=101ac2e26f3e';
-import {inRoom,lent} from './nest-orders.js?v=101ac2e26f3e';
-import {isPrize,mayBuy,placeOf} from './nest-ladder.js?v=101ac2e26f3e';
-import {carry,hangUp,headOf,onCeiling,openSpot,openTop,openWall,ridersOf,settle,spotOf,takeDown,trouble,vehicleFloor,stairFloor} from './nest-hands.js?v=101ac2e26f3e';
-import * as view from './nest-view.js?v=101ac2e26f3e';
-import {extend,isRow,swing} from './nest-rows.js?v=101ac2e26f3e';
+import {isStair,items} from './nest-data.js?v=e1285eee48dd';
+import {most,addItem,kindAt,storePieces,fromStore,lotOf,placed,wallHigh} from './nest-rules.js?v=e1285eee48dd';
+import {inRoom,lent} from './nest-orders.js?v=e1285eee48dd';
+import {isPrize,mayBuy,placeOf} from './nest-ladder.js?v=e1285eee48dd';
+import {carry,hangUp,headOf,onCeiling,openSpot,openTop,openWall,ridersOf,settle,spotOf,takeDown,trouble,vehicleFloor,stairFloor} from './nest-hands.js?v=e1285eee48dd';
+import * as view from './nest-view.js?v=e1285eee48dd';
+import {extend,isRow,swing} from './nest-rows.js?v=e1285eee48dd';
 
 export function nestHeld(app){
  const {ui,user,tone,toast,box,find,free,room,keep,done,pay,bar,side,hint,drawer,untry}=app;

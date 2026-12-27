@@ -1,13 +1,13 @@
 // The page over the home: its frame, the bar, the buttons for the view, the dock and the hint line.
-import {items,levels,isStair} from './nest-data.js?v=101ac2e26f3e';
-import {riseOf} from './nest-rise.js?v=101ac2e26f3e';
-import {judge,newJobs} from './nest-orders.js?v=101ac2e26f3e';
-import * as view from './nest-view.js?v=101ac2e26f3e';
-import {icon,money} from './nest-view.js?v=101ac2e26f3e';
-import {nestScene} from './nest-scene.js?v=101ac2e26f3e';
-import {outingHTML,outings} from './nest-outing.js?v=101ac2e26f3e';
-import {lightsOf} from './nest-use.js?v=101ac2e26f3e';
-import {guide as guideOf,guideHTML} from './nest-guide.js?v=101ac2e26f3e';
+import {items,levels,isStair} from './nest-data.js?v=e1285eee48dd';
+import {riseOf} from './nest-rise.js?v=e1285eee48dd';
+import {judge,newJobs} from './nest-orders.js?v=e1285eee48dd';
+import * as view from './nest-view.js?v=e1285eee48dd';
+import {icon,money} from './nest-view.js?v=e1285eee48dd';
+import {nestScene} from './nest-scene.js?v=e1285eee48dd';
+import {outingHTML,outings} from './nest-outing.js?v=e1285eee48dd';
+import {lightsOf} from './nest-use.js?v=e1285eee48dd';
+import {guide as guideOf,guideHTML} from './nest-guide.js?v=e1285eee48dd';
 
 export const modes=[['walk','walk','Dạo chơi'],['deco','sofa','Trang trí'],['build','hammer','Xây nhà'],['paint','brush','Sơn sửa'],['jobs','mail','Đơn khách']];
 export const views={
@@ -25,7 +25,7 @@ export function nestPage(app){
    '<span class="nsSaved" aria-hidden="true" hidden></span><p class="nsHint" role="status" hidden></p><button class="nsVisitor" data-do="gift" hidden></button>'+outingHTML+
    '<section class="nsDrawer" hidden></section><nav class="nsDock" aria-label="Việc trong nhà"></nav><div class="nsShoot" hidden></div><div class="nsVeil" hidden><section class="nsSheet" role="dialog" aria-modal="true" aria-label="Tổ Ấm"></section></div>'+guideHTML;
   ui.scene=nestScene(find('.nsView'),{onCamera:app.follow,onPlay:app.played,onSky:app.skied,behind:true});
-  ui.outing=outings({box,scene:ui.scene,home:()=>ui.home,free:()=>ui.mode==='walk'&&!ui.shooting&&!ui.sheetName&&!ui.scene.view.peek,tone,toast,parked:app.parked,started:()=>app.visitor(),cross:app.crossTo,sight:app.walkView,act:app.useAt,locked:app.locked,motor:app.motor});
+  ui.outing=outings({box,scene:ui.scene,home:()=>ui.home,free:()=>ui.mode==='walk'&&!ui.shooting&&!ui.sheetName,tone,toast,parked:app.parked,started:()=>app.visitor(),cross:app.crossTo,sight:app.walkView,act:app.useAt,locked:app.locked,motor:app.motor});
   ui.scene.shines(id=>free()?0:ui.ctx.kind==='guest'?ui.ctx.shine?.[id]||0:ui.state.shine[id]||0);
   ui.guide=guideOf({box,face:view.petFace(1),icon,who:profile??name,look:app.doing,open:app.goTo,spot:app.pointAt,finish:app.taught,refit:layout,tone});
   app.hands(find('.nsView'));
@@ -87,13 +87,12 @@ export function nestPage(app){
   // Keep the floor switch handy. Fold the camera controls while building.
   const cam=app.camera(),current=views[cam];
   const turns=edit?b('swing','Xoay góc nhìn',icon('swing'))+b('top','Nhìn từ trên xuống',icon('top'),' aria-pressed="'+(ui.scene.goal.pitch>1.4)+'"'):'',
-   floor=(app.floorsOf()>1?b('floor','Đang ở tầng '+(v.f+1)+'. Đổi tầng','<b>T'+(v.f+1)+'</b>'):''),viewsMenu=(!edit&&cam==='first'?'':b('walls',names[v.walls][1]+'. Đổi cách xem tường',icon(names[v.walls][0]))+(free()&&!vip()?'':b('out','Xem mái nhà',icon('roof'),' aria-pressed="'+v.out+'"')))+
+   floor=(app.floorsSeen().length>1?b('floor','Đang xem tầng '+(ui.scene.street+1)+'. Đổi tầng','<b>T'+(ui.scene.street+1)+'</b>'):''),viewsMenu=(!edit&&cam==='first'?'':b('walls',names[v.walls][1]+'. Đổi cách xem tường',icon(names[v.walls][0]))+(free()&&!vip()?'':b('out','Xem mái nhà',icon('roof'),' aria-pressed="'+v.out+'"')))+
     (edit?'':b('cam',current.name+'. Chuyển sang '+views[current.next].name,icon(current.icon),' data-view="'+cam+'" aria-pressed="'+(cam!=='free')+'"')+(app.equipped()?b('pets',ui.state.look.pets?'Pet đang đi theo. Cho Pet nghỉ':'Pet đang nghỉ. Gọi Pet đi theo',icon('paw'),' aria-pressed="'+ui.state.look.pets+'"'):''));
   const toggle=b('views',ui.open?'Thu gọn góc nhìn':'Thêm góc nhìn',icon('eye'),' aria-expanded="'+ui.open+'"');
   const buttons=ui.mode==='build'?floor+toggle+(ui.open?viewsMenu+turns:''):
    ui.held?turns+toggle+(ui.open?floor+viewsMenu:''):(ui.mode==='walk'&&cam==='free'?b('locate','Về vị trí của mình',icon('locate')):'')+floor+viewsMenu+turns;
-  const next=!edit&&cam==='free'&&ui.scene.tallNeighbours.length?b('nearFloors','Xem tầng nhà bên','<span>Xem<br>tầng</span>'):'';
-  fill(find('.nsSide'),buttons+next)
+  fill(find('.nsSide'),buttons)
  }
  function dock(){
   const list=ui.ctx.kind==='guest'?[]:free()?modes.slice(1,4).filter(m=>m[0]!=='build'||ui.ctx.job.build):modes,fresh=mine()&&newJobs(ui.state).length>0;

@@ -1,26 +1,26 @@
-import {hasTint,hasWood} from './nest-models.js?v=101ac2e26f3e';
-import {useOf} from './nest-use.js?v=101ac2e26f3e';
-import {isRow} from './nest-rows.js?v=101ac2e26f3e';
-import {airWords,nextSky} from './nest-weather.js?v=101ac2e26f3e';
-import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=101ac2e26f3e';
-import {ic} from './art.js?v=101ac2e26f3e';
-import {isStair,levelForFloor,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=101ac2e26f3e';
-import {bySquare,comfortOf,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=101ac2e26f3e';
-import {manors} from './nest-manors.js?v=101ac2e26f3e';
-import {kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=101ac2e26f3e';
-import {isSpecial} from './nest-spells.js?v=101ac2e26f3e';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=101ac2e26f3e';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=101ac2e26f3e';
-import {sets,goals} from './nest-treasure.js?v=101ac2e26f3e';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=101ac2e26f3e';
-import {symbol} from './symbols.js?v=101ac2e26f3e';
-import {emblem} from './nest-emblem.js?v=101ac2e26f3e';
-import {parts as lessonParts,partsOf} from './nest-guide.js?v=101ac2e26f3e';
-import {picture} from './nest-guide-art.js?v=101ac2e26f3e';
-import {petNames} from './pet-names.js?v=101ac2e26f3e';
-import {places} from './places.js?v=101ac2e26f3e';
-import {shares} from './nest-share.js?v=101ac2e26f3e';
-import {money} from './format.js?v=101ac2e26f3e';
+import {hasTint,hasWood} from './nest-models.js?v=e1285eee48dd';
+import {useOf} from './nest-use.js?v=e1285eee48dd';
+import {isRow} from './nest-rows.js?v=e1285eee48dd';
+import {airWords,nextSky} from './nest-weather.js?v=e1285eee48dd';
+import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=e1285eee48dd';
+import {ic} from './art.js?v=e1285eee48dd';
+import {isStair,levelForFloor,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=e1285eee48dd';
+import {bySquare,comfortOf,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=e1285eee48dd';
+import {manors} from './nest-manors.js?v=e1285eee48dd';
+import {kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=e1285eee48dd';
+import {isSpecial} from './nest-spells.js?v=e1285eee48dd';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=e1285eee48dd';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=e1285eee48dd';
+import {sets,goals} from './nest-treasure.js?v=e1285eee48dd';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=e1285eee48dd';
+import {symbol} from './symbols.js?v=e1285eee48dd';
+import {emblem} from './nest-emblem.js?v=e1285eee48dd';
+import {parts as lessonParts,partsOf} from './nest-guide.js?v=e1285eee48dd';
+import {picture} from './nest-guide-art.js?v=e1285eee48dd';
+import {petNames} from './pet-names.js?v=e1285eee48dd';
+import {places} from './places.js?v=e1285eee48dd';
+import {shares} from './nest-share.js?v=e1285eee48dd';
+import {money} from './format.js?v=e1285eee48dd';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  moon:'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z',
@@ -479,15 +479,11 @@ export const help=again=>sheet('Cách chơi',(again?'<div class="nsAgain">'+part
  ['wheel','Xe và đồ ngoài sân','Lại gần xe, xích đu, hồ bơi thì hiện nút để lái hoặc chơi. Bấm nút xuống để thôi.'],
  ['friends','Bạn bè','Bấm nút hai người ở góc phải lúc dạo chơi để xem ai đang online, tìm bạn theo tên và ghé chơi nhà bạn.'],
  ['lock','Ai được dùng đồ','Mặc định bạn bè ghé nhà dùng được đồ của bạn. Đổi thành tất cả mọi người hoặc chỉ mình bạn ở nút ba chấm.'],
- ['bridge','Nhà bạn bè','Có nhà bạn ở cạnh thì hai bên sân có cầu. Đi tới cầu hoặc chạm vào cầu để sang chơi. Ở góc Tổng quát, bấm Xem tầng để nhìn các tầng nhà bên. Khi đã sang nhà bạn, bấm T1 bên trái để đổi tầng.'],
+ ['bridge','Nhà bạn bè','Có nhà bạn ở cạnh thì hai bên sân có cầu. Đi tới cầu hoặc chạm vào cầu để sang chơi. Ở góc Tổng quát, bấm nút T1 bên trái để đổi tầng, nhà mình và các nhà bên cùng hiện một tầng.'],
  ['xuan','Góc bốn mùa','Mỗi ngày có vài món theo mùa rơi trong sân, đi lại gần để nhặt. Nhặt nhiều thì cây đào, vườn hướng dương, góc Trung Thu và người tuyết lớn dần. Xem ở nút ba chấm.'],
  ['nang','Trời và mùa','Ngày đêm, mưa nắng, bốn mùa tự thay đổi, bạn bè cùng thấy một bầu trời. Lúc trang trí, trời luôn sáng để dễ nhìn.'],
  ['turn','Góc nhìn','Nhìn tổng quát: một ngón kéo để dời, hai ngón chụm để phóng to, vặn để xoay. Góc thứ ba theo sau lưng, tự xoay khi đi và chỉ cho thu phóng. Góc thứ nhất nhìn từ mắt nhân vật, vuốt để nhìn quanh. Gạt cần để đi ở cả hai góc. Đổi góc bằng nút camera bên trái.']
 ].map(([k,t,s])=>'<li>'+icon(k)+'<p><b>'+t+'</b>'+s+'</p></li>').join('')+'</ul>',again?'<button class="go" data-do="replay">Xem lại tất cả</button>':'');
-export const nearFloors=(list,v)=>sheet('Xem tầng nhà bên',
- list.map(n=>'<section class="nsNearFloors"><h3>'+icon('home')+n.label+'</h3><div>'+n.levels.map(f=>
-  '<button data-do="seeFloor" data-side="'+n.side+'" data-floor="'+f+'" aria-pressed="'+(!v.out&&(v.peek?.id===n.id?v.peek.f:Math.min(v.f,n.levels.at(-1)))===f)+'">Tầng '+(f+1)+'</button>').join('')+'</div></section>').join('')+
- '<p class="nsNote">Chọn tầng để nhìn vào nhà bên. Nhân vật vẫn đứng tại chỗ. Bấm nút định vị để trở về.</p>');
 // A friend without a home stands in the list too, only there is nowhere to call.
 const friendRow=f=>'<li class="'+(f.online?'on':'')+(f.level===0?' none':'')+'"><i class="nsWho">'+symbol(f.hero===1?'boy':'girl')+'</i><p><b>'+f.name+'</b><small>'+[f.tele?'Trong Tổ Ấm':f.seen,f.level===0?'Chưa xây nhà':f.level?'Nhà cấp '+f.level:''].filter(Boolean).join(' · ')+'</small></p>'+
  (f.tele?'<button class="go" data-tele="'+f.id+'" aria-label="Tele đến '+f.name+'">Tele</button>':'')+

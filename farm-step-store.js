@@ -1,11 +1,11 @@
 // Storage actions: mill, oven, press, orders, the cloud ship, tasks and boosts.
-import {gates,crops,recipes} from './farm-catalog.js?v=101ac2e26f3e';
-import {aquarium} from './aquarium.js?v=101ac2e26f3e';
-import {press,freight,trade,speedups,foodTrades,oven} from './farm-numbers.js?v=101ac2e26f3e';
-import {shiftFor} from './farm-rules-pets.js?v=101ac2e26f3e';
-import {costOfBarn,costOfOven,storePrize,unpackFood,fitsLarder,seedFoodYield,pressCost,pressSeconds,syrupFood,boostTargets,boostsLeft,cookSeconds} from './farm-rules-store.js?v=101ac2e26f3e';
-import {tasks,visitor,shipments,orderStars,orders,orderGold} from './farm-rules-day.js?v=101ac2e26f3e';
-import {spend,record} from './farm-step-shared.js?v=101ac2e26f3e';
+import {gates,crops,recipes} from './farm-catalog.js?v=e1285eee48dd';
+import {aquarium} from './aquarium.js?v=e1285eee48dd';
+import {press,freight,trade,speedups,foodTrades,oven} from './farm-numbers.js?v=e1285eee48dd';
+import {shiftFor} from './farm-rules-pets.js?v=e1285eee48dd';
+import {costOfBarn,costOfOven,storePrize,unpackFood,fitsLarder,seedFoodYield,pressCost,pressSeconds,syrupFood,boostTargets,boostsLeft,cookSeconds} from './farm-rules-store.js?v=e1285eee48dd';
+import {tasks,visitor,shipments,orderStars,orders,orderGold} from './farm-rules-day.js?v=e1285eee48dd';
+import {spend,record} from './farm-step-shared.js?v=e1285eee48dd';
 
 function enlargeStation({farm,action}){
  const barn=action==='upgrade',cost=barn?costOfBarn(farm):costOfOven(farm);
