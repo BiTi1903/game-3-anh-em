@@ -77,7 +77,7 @@ export function nestTaps(app){
    ui.tab='can';ui.ask=lack.kind;spots.delete('deco:can');tone('tab',1);drawer()
   },
   purse(){
-   const q=ui.held&&ui.ghost?items[ui.held.id]:null,n=q?lacks(q,user):0;tone('more');
+   const q=ui.held&&ui.ghost?items[ui.held.id]:ui.shift?{price:app.moveCost(),name:'Dời nhà'}:null,n=q?lacks(q,user):0;tone('more');
    openSheet('purse',view.purseSheet({coins:user.coins,gems:user.gems||0,want:n?{n,kind:kindOf(q),name:q.name.toLowerCase()}:null,topup:site.topup&&!offline,away:!mine()}))
   },
   buy:buyHeld,buySkin(){
@@ -92,7 +92,7 @@ export function nestTaps(app){
    const id=ui.held.id,to=(ui.state.shine[id]||0)+1;if(to>2||!spend(shineCost(id,to)))return;
    ui.state.shine[id]=to;ui.told=0;tone('improve');ui.scene.cheer(ui.held,'star');ui.scene.refresh('items');keep(true);count();bar();drawer();toast(items[id].name+' đã lên '+(to+1)+' sao!')
   },
-  levelUp,deliver,lights:app.lights,...app.manorTaps,leaveJob:goHome,gift:takeGift,seek,visit:findFriends,snap:()=>shoot(true),unshoot:()=>shoot(false),skyView:app.skyView,snapNow
+  levelUp,deliver,lights:app.lights,...app.manorTaps,...app.moveTaps,leaveJob:goHome,gift:takeGift,seek,visit:findFriends,snap:()=>shoot(true),unshoot:()=>shoot(false),skyView:app.skyView,snapNow
  };
  box.addEventListener('click',e=>{
   const b=e.target.closest('button');
@@ -112,7 +112,7 @@ export function nestTaps(app){
   if(d.tab){
    if(ui.sheetName==='catalogue'){shut();openTab(d.tab);shelve();if(ui.mode==='deco'){tone('tab',1);drop();drawer()}else setMode('deco','same');app.visitShelf(d.tab);return}
    untry();
-   if(ui.mode==='build'){app.closeReview();ui.tool=d.tab;ui.want='';ui.samples=false;ui.open=false;ui.scene.set({out:['roof','ground'].includes(ui.tool)});ui.scene.grid(!ui.scene.view.out);if(ui.scene.view.out)ui.scene.frameAll({pitch:.52,k:.95});hint(ui.tool);side()}
+   if(ui.mode==='build'){app.closeReview();app.putBack();ui.tool=d.tab;ui.want='';ui.samples=false;ui.open=false;ui.scene.set({out:['roof','ground'].includes(ui.tool)});ui.scene.grid(!ui.scene.view.out);if(ui.scene.view.out)ui.scene.frameAll({pitch:.52,k:.95});hint(ui.tool);side()}
    else if(ui.mode==='paint'){ui.tab=d.tab;facade();hint(paints()+':'+scope[paints()])}
    else openTab(d.tab);
    tone('tab',1);drawer();if(ui.mode==='deco')app.visitShelf(d.tab);return

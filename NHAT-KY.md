@@ -9,6 +9,12 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Đàn thú chạy rải trên cả dải, năm làn, cao thấp và nhanh chậm khác nhau, mỗi đợt xếp lại.
 - Khi đàn thú, rồng hoặc cá voi đi qua có lời mời ở trên màn hình. Bấm vào thì camera bay tới ngắm, bấm Góc cũ hoặc hết đợt thì về đúng góc trước đó.
 - Đã chạy bài test Tổ Ấm, xem ngày, đêm, màn dọc, ngang và máy không có WebGL trên máy ảo. Chưa thử độ mượt trên điện thoại thật.
+## 27/12/2026 · Tổ Ấm: dời cả nhà (PR 112)
+
+- Xây nhà có nút Dời cả nhà, cũng có trong Thêm. Bấm Trái, Tới, Lùi, Phải hoặc kéo thẳng ngôi nhà để xem trước, chỉ mất vàng khi bấm Dời nhà. Giá 100 vàng mỗi ô, admin sửa ở nhóm Tổ Ấm · Dời cả nhà.
+- Mọi tầng, đồ trong nhà và đồ treo tường đi theo. Đồ ngoài sân đứng yên, món nằm trên chỗ mới được cất vào kho và có báo trước. Nhà không ra khỏi khu đất.
+- Hoàn tác đưa nhà về chỗ cũ nhưng không trả lại vàng.
+- Đã chạy bài test Tổ Ấm và thử trên máy ảo màn dọc, ngang, cả nhà lớn nhất. Chưa thử trên điện thoại thật.
 ## 27/12/2026 · Tổ Ấm: tường tự ẩn ở mọi góc xoay (PR 111)
 
 - Ở góc Tổng quát và lúc sửa nhà, xoay hoặc nghiêng tới đâu thì tường nằm giữa camera và phòng cũng tự ẩn. Trước đây, khi nhìn gần thẳng mặt nhà, tường bên và vách ngăn vẫn đứng che phòng. Nhà bên dùng cùng luật.

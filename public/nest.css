@@ -329,6 +329,13 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 
 /* The grand homes: the way in, the shelf and the page of one home */
 #tableGames .nest .nsManorDoor{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:10px;flex:none;min-height:48px;margin:6px 8px 0;padding:4px 10px 4px 4px;border-radius:14px;background:linear-gradient(100deg,#fff1cf,#ffdce9 60%,#dfe6ff);text-align:left}
+.nsDoors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;flex:none;margin:6px 8px 0}#tableGames .nest .nsDoors button{grid-template-columns:40px minmax(0,1fr);gap:8px;margin:0;padding:4px 8px 4px 4px}
+#tableGames .nest .nsMoveDoor{display:grid;align-items:center;min-height:48px;border-radius:14px;background:linear-gradient(100deg,#d9f4e6,#dcecff);text-align:left}.nsMoveDoor>.nsIcon{width:24px;height:24px;justify-self:center}.nsMoveDoor span{display:grid;min-width:0}.nsMoveDoor b{font-size:15px;font-weight:850;line-height:1.2}.nsMoveDoor small{font-size:13px;line-height:1.25;color:var(--ink-soft)}
+@container (orientation:landscape) and (max-width:1000px){:is(.nsManorDoor,.nsMoveDoor) small{display:none}#tableGames .nest .nsDoors button{grid-template-columns:32px minmax(0,1fr);gap:6px}.nsDoors b{font-size:14px}}
+.nsMove{display:grid;gap:8px;padding:8px 10px 10px}.nsMove p{font-size:14px;line-height:1.35;color:var(--ink-soft);text-wrap:balance}.nsMove p b{color:var(--text)}
+.nsWays{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#tableGames .nest .nsWays button{flex-direction:column;gap:1px;min-width:0;min-height:52px;padding:4px 0;font-size:14px;background:var(--ui-chosen)}
+.nsWays .nsIcon{width:22px;height:22px}.nsWays [data-way=right] .nsIcon{transform:rotate(90deg)}.nsWays [data-way=down] .nsIcon{transform:rotate(180deg)}.nsWays [data-way=left] .nsIcon{transform:rotate(-90deg)}
+.nsHaul{display:flex;gap:8px}#tableGames .nest .nsHaul button{flex:1;min-height:48px;font-size:15px;white-space:nowrap}#tableGames .nest .nsHaul .go{flex:2}
 .nsManorDoor i{height:40px;border-radius:11px;background:center/cover}.nsManorDoor span{display:grid;min-width:0}.nsManorDoor b{font-size:15px;font-weight:850;line-height:1.2}.nsManorDoor small{font-size:13px;line-height:1.25;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nsManorDoor .nsIcon{width:16px;transform:rotate(180deg)}
 .nsManors{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 #tableGames .nest .nsManors button{display:grid;justify-items:start;gap:4px;padding:6px 6px 10px;border-radius:16px;text-align:left}
@@ -344,7 +351,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 #tableGames .nest .nsShoot button{min-height:48px}
 #tableGames .nest .nsShoot [data-do=skyView]{position:absolute;bottom:calc(100% + 8px);left:50%;translate:-50% 0;border:1px solid #fff9;border-radius:24px;background:linear-gradient(115deg,#294789,#6640a1);box-shadow:0 3px 12px #15134a38;color:white;font-weight:800}
 #tableGames .nest .nsShoot [data-do=skyView] svg{color:#ffe597}
-@container (max-width:360px){.nsManorDoor small{display:none}.nsShoot [data-do=tryEnd] span{display:none}.nsShoot{gap:4px;padding:5px}#tableGames .nest .nsShoot button{padding-inline:9px;font-size:14px}}
+@container (max-width:360px){:is(.nsManorDoor,.nsMoveDoor) small{display:none}.nsShoot [data-do=tryEnd] span{display:none}.nsShoot{gap:4px;padding:5px}#tableGames .nest .nsShoot button{padding-inline:9px;font-size:14px}}
 
 /* Wide screens: tasks down the left, the drawer on the right */
 @container (orientation:landscape){

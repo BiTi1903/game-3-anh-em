@@ -4,7 +4,7 @@ import {after,before,test} from 'node:test';
 import assert from 'node:assert/strict';
 import {launchBrowser,home,localRoutes,account,signIn} from './local-pages.mjs';
 import {gameServer} from './local-server.mjs';
-import {portals,items,levels,floors,openings,nestPay} from '../public/nest-data.js';
+import {portals,items,levels,floors,openings,nestPay,moving} from '../public/nest-data.js';
 import {packs,lessons,nestState as stateFrom,decode,encode,addItem,draft,cell,edge,emptyHome,storey,unitOf} from '../public/nest-rules.js';
 import {walkways} from '../public/nest-walk.js';
 import {hang} from '../public/nest-hands.js';
@@ -286,6 +286,27 @@ test('A grand home is walked around, bought once and raised, and the old one com
  await press(p,'[data-do=raiseManor]');await still(p);s=await saved(p);assert.equal(s.nest.plan.i.length,q.count);assert.ok(s.nest.saves.some(Boolean));assert.deepEqual(await faults(p),[]);await snap(p,'manor');
  assert.deepEqual(flaws(decode(s.nest.plan,{level:q.level}),q.level),[]);
  await press(p,'[data-do=undo]');assert.notEqual((await saved(p)).nest.plan.i.length,q.count)
+});
+
+for(const [width,height] of [[320,568],[390,844],[667,375],[844,390]])test('The whole house is pushed over its land, paid by the square, on a screen of '+width+' by '+height,async t=>{
+ const plan={...packs[0].plan,i:[...packs[0].plan.i,['gazebo',0,750,-200,0,0,0,100,0]]},p=await open(t,{width,height},{coins:4*moving.price-1,nest:{start:0,level:6,day:'x',own:{gazebo:1},plan}});
+ const read=async()=>{const s=await saved(p),h=decode(s.nest.plan,{level:6});return {coins:s.coins,moved:s.nest.moved||0,x:Math.min(...[...h.floors[0].tiles.values()].map(q=>q.x)),z:Math.min(...[...h.floors[0].tiles.values()].map(q=>q.z)),bed:h.items.find(q=>q.id==='bed1')?.x,tree:h.items.find(q=>q.id==='sakura')?.x,arbour:h.items.some(q=>q.id==='gazebo')}},was=await read();
+ await press(p,'[data-mode=build]');await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'doors-'+width);
+ await press(p,'.nsMoveDoor');await still(p);assert.deepEqual(await faults(p),[]);assert.equal(await p.locator('[data-do=movePay]').count(),0);await snap(p,'move-'+width);
+ // Nothing is saved or paid while the house is only on show, and more than the purse holds is said.
+ const right=()=>press(p,'[data-way=right]');for(let i=0;i<4;i++)await right();assert.match(await p.locator('.nsMove').innerText(),/Dời 4 ô[\s\S]*Thiếu/);await still(p);assert.deepEqual(await faults(p),[]);
+ await press(p,'[data-way=left]');assert.deepEqual(await read(),was);assert.match(await p.locator('.nsMove').innerText(),/Dời 3 ô[\s\S]*cất vào kho[\s\S]*Dời nhà/);await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'moved-'+width);
+ await press(p,'[data-do=undo]').catch(()=>{});await press(p,'[data-do=moveEnd]');assert.deepEqual(await read(),was);
+ // The yard is where it was, the bed went along.
+ await press(p,'.nsMoveDoor');for(let i=0;i<3;i++)await right();await press(p,'[data-do=movePay]');const now=await read();
+ assert.equal(now.coins,was.coins-3*moving.price);assert.equal(now.moved,3);assert.equal(Math.abs(now.x-was.x)+Math.abs(now.z-was.z),3);
+ if(now.x!==was.x)assert.ok(Math.abs(now.bed-was.bed-(now.x-was.x))<.01);assert.equal(now.tree,was.tree);assert.ok(!now.arbour);
+ await still(p);await snap(p,'paid-'+width);
+ // A finger pulls the house as well, and a plain drag beside it only moves the view.
+ const [x,y]=await at(p,now.x+3,1,now.z+3),to=await at(p,now.x+1,1,now.z+3);await drag(p,[x,y],to);assert.match(await p.locator('.nsMove').innerText(),/Dời [1-5] ô/);
+ await press(p,'[data-mode=deco]');assert.deepEqual(await read(),now);
+ await press(p,'[data-do=undo]');const back=await read();assert.deepEqual([back.x,back.z,back.arbour,back.coins],[was.x,was.z,true,now.coins]);
+ await press(p,'[data-mode=walk]');await still(p);assert.deepEqual(await faults(p),[])
 });
 
 const cosyHome={start:0,level:2,day:'x',own:{fountain:1,gazebo:1},plan:{...packs[0].plan,i:[...packs[0].plan.i,['fountain',0,550,430,0,0,0,100,0],['gazebo',0,-520,430,0,0,0,100,0]]},shine:Object.fromEntries(Object.keys(packs[0].own).map(k=>[k,2]))};

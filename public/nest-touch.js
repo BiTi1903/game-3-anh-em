@@ -113,6 +113,7 @@ export function nestTouch(app){
    }
    if(ui.tool==='door')return {...turn,tap:()=>hangDoor(e)};
    if(ui.tool==='roof'||ui.tool==='ground')return turn;
+   if(ui.tool==='move')return app.haul(e)||turn;
    if(ui.tool==='join')return pull(e)||{...turn,tap:()=>toast('Chạm hoặc kéo đúng vào tường của một phòng.')};
    return draft(e)||turn
   }
@@ -156,6 +157,7 @@ export function nestTouch(app){
   }
   if(!move)return;
   e.preventDefault();
+  if(ui.mode==='build'&&ui.tool==='move'){app.nudge(k.slice(5));return}
   // Arrows follow the screen, whichever way the camera looks. On a walk nest-outing.js has them.
   const c=Math.cos(ui.scene.goal.yaw),s=Math.sin(ui.scene.goal.yaw),dx=move[0]*c+move[1]*s,dz=-move[0]*s+move[1]*c;
   if(ui.held&&kindAt(ui.held)!=='w'){const X=Math.abs(dx)>Math.abs(dz)?Math.sign(dx):0,Z=X?0:Math.sign(dz);change(o=>{settle(ui.home,o,o.x+X*.25,o.z+Z*.25,{exact:true,lot:lotOf(ui.level)})});return}
