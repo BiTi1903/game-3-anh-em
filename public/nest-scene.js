@@ -7,7 +7,7 @@ import {studio} from './models.js';
 import {gait} from './locomotion.js';
 import {items,openings,roofs} from './nest-data.js';
 import {model,forget} from './nest-models.js';
-import {paints,lamps,outside,bright,person} from './nest-paint.js';
+import {paints,lamps,outside,around,surround,person} from './nest-paint.js';
 import {bodyOf,stir,eachMesh} from './nest-motion.js';
 import {heavens,roofPicture,leafy} from './nest-sky.js';
 import {magic} from './nest-magic.js';
@@ -48,7 +48,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  let streetBox=null;
  const rig=nestCamera({camera,street:()=>follow&&streetBox,lot:()=>lotOf(level),open:()=>view.out,still:()=>!!quiet?.matches,
   back:(p,yaw,pitch,dist)=>hero?room({home,f:hero.f,tall:w=>!!flat.floors[hero.f]?.(w),big:tallOnes()},p,yaw,pitch,dist):dist}),{eye,goal}=rig;
- const tone=new T.Color();let cam='free',bigs=null;
+ let cam='free',bigs=null;
  const tallOnes=()=>bigs??=bulky(home).filter(it=>it!==out.now?.it);
  const shift={x:0,y:0};let shifted='';
  // The view slides over when a panel opens. k is how much of the way to go now.
@@ -120,7 +120,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   if(all||['walls','floors','items','season'].some(k=>stale.has(k)))placeCorner();
   lane.view({out:whole(),walls:view.walls,f:view.f,face:facing(),season:outdoors()});
   shape=cutKey();bigs=null;stale.clear();shade=true;fixed=false;
-  const r=Math.hypot(lot.w,lot.d)/2+2.2,cam=sun.shadow.camera;cam.left=cam.bottom=-r;cam.right=cam.top=r;cam.near=.5;cam.far=r*2+34;cam.updateProjectionMatrix();air.sunPlace()
+  const r=Math.hypot(lot.w,lot.d)/2+2.2,cam=sun.shadow.camera;cam.left=cam.bottom=-r;cam.right=cam.top=r;cam.near=.5;cam.far=r*2+34;cam.updateProjectionMatrix();around.past.value=.5/(cam.far-cam.near);air.sunPlace()
  }
  function light(lot){
   if(cpu)return;
@@ -304,7 +304,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  function hold(){return S.kit??=studio({compact:low,skinned:!cpu})}
  function enter(who,pet=null,guest){
   leave();const kitS=hold(),actor=kitS.chef(world,who.hero,walkingLook(who.look),'',true,false,null,'kitchen'),stride=gait();
-  actor.a.scale.multiplyScalar(size);actor.a.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.castShadow=true});
+  actor.a.scale.multiplyScalar(size);
   fixed=false;hero={actor,scale:actor.a.scale.clone(),stride,f:0,x:0,z:lotOf(level).d/2+.6,y:0,yaw:Math.PI,path:[],then:null,rest:null,guest};actor.a.position.set(hero.x,0,hero.z);
   person(actor.a);bring(pet);shade=true;dirty=3
  }
@@ -570,17 +570,13 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   for(const b of [...hung,...next]){const on=!next.has(b)&&b.userData.show;if(b.visible!==on){b.visible=on;fixed=false}}
   hung=next
  }
- // How bright the player and the pets are: never lost in a dark night or a storm,
- // and warm next to a lamp, like the furniture around them.
- function brighten(){
-  const n=air.now;if(cpu||!n)return;
-  const c=bright.value,over=tone.setHex(n.over),dim=n.fill*(low?1.7:1)*(over.r+over.g+over.b)/3*.32+n.power*.17,want=Math.max(.16,.4-dim),max=Math.max(over.r,over.g,over.b)||1;
-  // The light of the sky, but closer to white so that skin stays skin.
-  c.setRGB(want*(.65+.35*over.r/max),want*(.65+.35*over.g/max),want*(.65+.35*over.b/max));
-  const map=mine&&lamps.map.value.image;if(!map)return;
-  const b=lamps.box.value,rows=lamps.rows.value,W=map.width,D=map.height/rows,i=Math.floor((hero.x-b.x)*b.z*W),j=Math.floor((hero.z-b.y)*b.w*D);if(i<0||j<0||i>=W||j>=D)return;
-  const at=((Math.min(hero.f,rows-1)*D+j)*W+i)*4,k=lamps.power.value*.5,lit=q=>Math.min(.34,(map.data[at+q]/255)**2*k);
-  c.r+=lit(0);c.g+=lit(1);c.b+=lit(2)
+ // The shadow of the player goes along. A weak phone keeps the soft spot under the
+ // feet only, or the shadow would stay behind where the walk began.
+ let shadow=null,trod={x:0,z:0};
+ function shadeHero(){
+  const on=!low||out.now?.kind==='ride',a=hero.actor.a;
+  if(shadow?.a!==a||shadow.on!==on){shadow={a,on};a.traverse(o=>{if(o.isMesh)o.castShadow=on&&!o.material.transparent});shade=true}
+  if(on&&Math.hypot(a.position.x-trod.x,a.position.z-trod.z)>.03&&++turnover%2===0){trod={x:a.position.x,z:a.position.z};shade=true}
  }
  // Where the player is and where they go, for the camera.
  function strolling(){
@@ -615,7 +611,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   lamps.tick.value=clock;if(charm.busy){charm.frame(dt,clock);if(charm.opening&&!cpu&&!low&&++turnover%5===0)shade=true}
   if(show)for(const b of bodies.values())if(b.visible&&b.userData.lively)stir(b,clock);
   if(live&&!calm)lookAround(dt);
-  if(hero)brighten();
+  if(!cpu){if(air.now)surround(air.now,low);if(hero)shadeHero()}
   const who=follow&&hero?strolling():null;rig.step(dt,now,who,!!who&&hidden(now));lean(1-Math.exp(-dt*14));
   if(!stale.size&&now>cutAt&&cutKey()!==shape){cutAt=now+120;stale.add('cut')}
   // The light of a lamp in hand follows it, a few times a second.

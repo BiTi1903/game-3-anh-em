@@ -19,6 +19,13 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Chín món cơ bản miễn phí, đặt bao nhiêu cũng được: ghế đôn tròn, giường đơn, bàn ăn nhỏ, ghế ăn, đèn bàn, thảm chùi chân, bụi cây tròn, hàng rào gỗ trắng, lối đá. Admin đổi ở nhóm Đồ trang trí, cột **Miễn phí**.
 - Đã chạy bài test Tổ Ấm và thử trong trình duyệt màn dọc, ngang, máy tính. Chưa thử trên điện thoại thật.
 
+## 27/12/2026 · Tổ Ấm: mặt và đồ nhân vật đổi theo ánh sáng (PR 106)
+
+- Mặt, tóc, quần áo và Pet sáng theo đúng chỗ đang đứng: rực ngoài nắng, ấm lúc hoàng hôn, xanh dịu ban đêm, vàng cạnh đèn và nghiêng sáng về phía đèn. Trước đây gần như một màu ở mọi nơi.
+- Đứng dưới bóng cây, bóng tường thì tối đi. Đêm vẫn giữ mức sáng tối thiểu để thấy mặt.
+- Bạn bè trong Tổ Ấm sáng theo chỗ của họ, không theo chỗ của mình. Phần phát sáng của trang phục vẫn sáng ban đêm.
+- Sửa lỗi bóng nhân vật bị bỏ lại chỗ cũ khi đi.
+- Đã xem ảnh chụp ở nhiều chỗ, năm kiểu trời, bốn bộ Hào Quang, mức hình cao và thấp trên máy ảo. Máy không có GPU dùng bộ vẽ CPU nên chưa có phần này. Chưa thử độ mượt trên điện thoại thật.
 ## 27/12/2026 · Tổ Ấm: góc thứ nhất trong nhà nhìn như nhà thật
 
 - Góc thứ nhất có đủ tường, trần nhà và mái, từ sân nhìn vào cũng thấy cả căn nhà. Trước đây tường bị cắt và nhìn thấy trời qua đầu tường.
