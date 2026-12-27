@@ -1,7 +1,9 @@
 import * as T from './three.module.min.js';
 import {walls,floors,grounds} from './nest-data.js';
 import {dress} from './nest-paint.js';
-import {N,M,tau,tone,petals,starAt,rare,tall,gloss,night} from './nest-patterns.js';
+import {N,M,tau,tone,petals,starAt,rare,tall as tallRare,gloss as rareGloss,night as rareNight} from './nest-patterns.js';
+import {manorSkins,manorTall,manorGloss,manorNight,clear} from './nest-manor-skins.js';
+const tall=new Set([...tallRare,...manorTall]),gloss={...rareGloss,...manorGloss},night={...rareNight,...manorNight};
 // Wallpaper, floors and grass, drawn on a canvas. One picture covers two metres
 // and repeats without a seam. Swatches in the panels use the same pictures.
 const dice=seed=>()=>(seed=seed*16807%2147483647)/2147483647;
@@ -68,7 +70,7 @@ const patterns={
  // Drawn for the full height of a wall, like the others in `tall`.
  panel(q,a,b){q.fill(a);const {c}=q,line=(x,y,w,h)=>{c.lineWidth=5;c.strokeStyle=tone(b,-.12);c.strokeRect(x+2,y+2,w,h);c.strokeStyle='#fff';c.lineWidth=3;c.strokeRect(x,y,w,h)};for(let i=0;i<2;i++){line(i*M+26,52,M-52,250);line(i*M+26,352,M-52,116)}q.rect(0,322,N,12,tone(b,.1));q.rect(0,322,N,3,'#fff')},
  grass(q,a,b){q.fill(a);const {c,rnd}=q;q.specks(240,b,16,58,.34);for(let i=0;i<1100;i++){const x=rnd()*N,y=rnd()*N,h=6+rnd()*9,t=(rnd()-.5)*6;c.strokeStyle=rnd()>.45?b:tone(a,.24);c.globalAlpha=.55;c.lineWidth=2.2;c.beginPath();c.moveTo(x,y);c.lineTo(x+t,y-h);c.stroke()}c.globalAlpha=1},
- ...rare
+ ...rare,...manorSkins
 };
 const canvases=new Map(),mats=new Map();
 const look=key=>key[0]==='w'?walls[key.slice(1)]:key[0]==='f'?floors[key.slice(1)]:key[0]==='g'?{pattern:'grass',...grounds[key.slice(1)]}:{pattern:'plain',a:'#fbf9f4',b:'#fbf9f4'};
@@ -78,6 +80,8 @@ export function skinCanvas(key){
  patterns[pattern](brush(el.getContext('2d'),N,Number(key.slice(1))+(key.charCodeAt(0)%50)),a,b);
  canvases.set(key,el);return el
 }
+// A finish that lets the eye through casts no shadow.
+export const seeThrough=key=>clear.has(look(key).pattern);
 export const tallPaper=key=>tall.has(look(key).pattern);
 const shiny={...gloss,tile:.24,marble:.14,checker:.22,moroc:.3,planks:.5,herring:.46,deck:.72,brick:.9,stars:.35};
 export function texture(canvas){
@@ -93,7 +97,7 @@ function lights(key,cut){
 export function skinMaterial(key,low){
  const id=key+(low?'l':'');
  if(mats.has(id))return mats.get(id);
- const {pattern}=look(key),onFloor=key[0]==='f',map=texture(skinCanvas(key)),shine=night[pattern],o={map};
+ const {pattern}=look(key),onFloor=key[0]==='f',map=texture(skinCanvas(key)),shine=night[pattern],o={map,...(clear.has(pattern)?{transparent:true,depthWrite:false}:{})};
  if(shine)Object.assign(o,{emissive:0xffffff,emissiveIntensity:shine[0],emissiveMap:texture(lights(key,shine[1]))});
  const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness:onFloor?shiny[pattern]??.95:gloss[pattern]??.94,metalness:0,envMapIntensity:onFloor||gloss[pattern]?.85:.55}),{floor:key[0]!=='w',night:!!shine,air:key[0]==='g'?'ground':key[0]==='f'?'item':''});
  mats.set(id,m);return m

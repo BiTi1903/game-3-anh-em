@@ -374,6 +374,8 @@ const paper=(name,pattern,a,b,price=0,level=1)=>({name,pattern,a,b,price,level})
 // `only` marks a finish that no shop sells: a hard guest of nest-vip.js gives it.
 // Its price still counts as a paid finish for the cosy points.
 const only=p=>({...p,only:true});
+// `manor` marks a finish that comes with one of the grand homes in nest-manors.js.
+const grand=(manor,p)=>({...p,manor});
 export const walls=[
  paper('Vôi kem','plain','#fff3df','#fff3df'),paper('Vôi trắng','plain','#fbfaf6','#fbfaf6'),paper('Hồng phấn','plain','#fbd3d6','#fbd3d6'),paper('Xanh bạc hà','plain','#cfeadd','#cfeadd'),
  paper('Xanh trời','plain','#cfe6f7','#cfe6f7'),paper('Vàng bơ','plain','#ffe6a3','#ffe6a3'),paper('Tím khói','plain','#ddd0ef','#ddd0ef'),paper('Cam đất','plain','#e8a27c','#e8a27c',40),
@@ -387,7 +389,11 @@ export const walls=[
  only(paper('Cổ ngữ phép thuật','runes','#35255a','#c6a0ff',1500,6)),only(paper('Mai đào ngày Tết','tet','#c4363a','#ffd45e',1500,6)),only(paper('Rạp xiếc','circus','#fff2d8','#d9443f',1900,7)),
  only(paper('Vân mây hoàng cung','palace','#8c1d2a','#eebb55',2600,8)),only(paper('Dải ngân hà','galaxy','#150f3a','#8a6bff',3400,9)),only(paper('Cổng trời','heaven','#cfe8fb','#e6b653',5000,9)),
  paper('Kẹo que','candy','#fff4f6','#ff86ac',900,5),paper('Rừng đom đóm','forest','#17363f','#ffe88a',1400,6),paper('Băng pha lê','ice','#bfe3f8','#ffffff',1900,7),
- paper('Sơn mài sen vàng','lacquer','#2b1210','#e2a842',2600,8),paper('Sóng vàng','scales','#12605f','#f0c869',3400,9),paper('Nhung nút ngọc','tufted','#5a2a78','#f4d9ff',5000,10)
+ paper('Sơn mài sen vàng','lacquer','#2b1210','#e2a842',2600,8),paper('Sóng vàng','scales','#12605f','#f0c869',3400,9),paper('Nhung nút ngọc','tufted','#5a2a78','#f4d9ff',5000,10),
+ // `cap` is what the top and the foot of such a wall are made of.
+ {...grand('kinh',paper('Vách kính trong suốt','clearpane','#cfeaf5','#39424e',3000,5)),cap:[0x39424e,'metal']},{...grand('colau',paper('Đá lâu đài leo hồng','keep','#f8e6dc','#ee86a4',3000,7)),cap:[0xf6d9d6,'satin']},
+ {...grand('hoanggia',paper('Cẩm thạch hoàng cung','court','#f7f0e2','#e0aa3e',4000,9)),cap:[0xf0bd4e,'metal']},{...grand('phale',paper('Vách pha lê','facets','#7cc4f6','#e79af0',5000,8)),cap:[0xe4ecf8,'metal']},
+ {...grand('nganha',paper('Đá đêm sao vàng','firmament','#1f1d56','#ecbf5c',5000,10)),cap:[0xe8b850,'metal']}
 ];
 export const floors=[
  paper('Gỗ sồi','planks','#dcab74','#c08d56'),paper('Gỗ óc chó','planks','#9c6a45','#7f5233'),paper('Gỗ bạch dương','planks','#f0dcbc','#dcc49c'),paper('Gạch kem','tile','#f6ecdc','#ddccb2'),
@@ -410,7 +416,10 @@ export const roofs=[
  {name:'Mái đình cong',form:'curve',price:560,level:4},{name:'Mái tháp nhọn',form:'steep',price:700,level:5},{name:'Mái Paris',form:'mansard',price:900,level:6},
  // `look` changes the skin of a form and what stands on it.
  only({name:'Mái phủ tuyết',form:'gable',look:'snow',price:1900,level:7}),{name:'Mái nhà kính',form:'hip',look:'glass',price:2400,level:8},only({name:'Mái cung đình',form:'curve',look:'palace',price:2600,level:8}),
- only({name:'Mái vòm vàng',form:'onion',look:'gold',price:5000,level:9}),{name:'Mái bánh kem',form:'dome',look:'cream',price:1300,level:6}
+ only({name:'Mái vòm vàng',form:'onion',look:'gold',price:5000,level:9}),{name:'Mái bánh kem',form:'dome',look:'cream',price:1300,level:6},
+ grand('kinh',{name:'Mái kính bay',form:'flat',look:'sky',price:3000,level:5}),grand('colau',{name:'Mái tháp cổ tích',form:'steep',look:'fairy',price:3000,level:7}),
+ grand('hoanggia',{name:'Mái vòm hoàng cung',form:'mansard',look:'royal',price:4000,level:9}),grand('phale',{name:'Mái tháp pha lê',form:'steep',look:'crystal',price:5000,level:8}),
+ grand('nganha',{name:'Mái thiên văn',form:'dome',look:'astral',price:5000,level:10})
 ];
 export const roofColors=[['Ngói đỏ','#d9634a'],['Ngói cam','#e98d4c'],['Hồng dâu','#ee8fa3'],['Xanh biển','#4f8fc4'],['Xanh ngọc','#3f9c93'],['Xanh rêu','#6a8f5a'],['Tím oải hương','#9a83cc'],['Nâu socola','#8a5a44'],['Xám đá','#6d7683'],['Rơm vàng','#dcb35c'],['Trắng tuyết','#f1f4f6']];
 // What fills an opening. `door` lets people through.
@@ -420,7 +429,13 @@ export const openings=[null,
  {name:'Cửa sổ',form:'window',color:0xfaf6ee,price:0,level:1},{name:'Cửa sổ gỗ',form:'window',color:0x9c6238,price:40,level:1},{name:'Cửa sổ lớn',form:'wide',color:0xfaf6ee,price:90,level:2},
  {name:'Cửa sổ tròn',form:'round',color:0xfaf6ee,price:120,level:2},{name:'Cửa sổ vòm',form:'archwin',color:0xe9dcc4,price:160,level:4},{name:'Cửa chớp xanh',form:'shutter',color:0x4f9d8d,price:110,level:2},
  only({name:'Cửa sổ kính màu',form:'stained',color:0x7a4a2c,price:1200,level:5}),only({name:'Cửa sổ tàu ngầm',form:'porthole',color:0xd99a3c,price:1900,level:7}),only({name:'Cửa nguyệt môn',door:true,form:'moongate',color:0x8a3b2c,price:1900,level:7}),
- {name:'Cửa sổ trái tim',form:'heartwin',color:0xf5a3b8,price:700,level:5},{name:'Cửa son đinh đồng',door:true,form:'redgate',color:0xb3262b,price:2200,level:8}
+ {name:'Cửa sổ trái tim',form:'heartwin',color:0xf5a3b8,price:700,level:5},{name:'Cửa son đinh đồng',door:true,form:'redgate',color:0xb3262b,price:2200,level:8},
+ // `look` is what the frame is made of, `leaf` the colour of the door in it.
+ grand('kinh',{name:'Cửa kính khung đen',door:true,form:'glassdoor',color:0x39424e,look:'metal',price:900,level:5}),
+ grand('colau',{name:'Cửa lâu đài',door:true,form:'archdoor',color:0xe58aa4,look:'satin',leaf:[0x9b5a3c,'wood'],price:900,level:7}),
+ grand('hoanggia',{name:'Cửa vàng hoàng cung',door:true,form:'archdoor',color:0xf0bd4e,look:'metal',leaf:[0xfff6e4,'satin'],crest:'sun',price:1500,level:9}),grand('hoanggia',{name:'Cửa sổ vòm dát vàng',form:'archwin',color:0xf0bd4e,look:'metal',price:900,level:9}),
+ grand('phale',{name:'Cửa pha lê',door:true,form:'archdoor',color:0xe4ecf8,look:'metal',leaf:[0x8f8cf4,'gem'],crest:'gem',price:1500,level:8}),
+ grand('nganha',{name:'Cửa trăng sao',door:true,form:'archdoor',color:0xe8b850,look:'metal',leaf:[0x2b2a6b,'gloss'],crest:'moon',price:1500,level:10}),grand('nganha',{name:'Cửa sổ tinh tú',form:'archwin',color:0xe8b850,look:'metal',lit:0xbfb4ff,price:900,level:10})
 ];
 export const grounds=[{name:'Cỏ xanh',a:'#8fcf6a',b:'#79bd58',price:0,level:1},{name:'Cỏ mùa thu',a:'#d9b85e',b:'#c79f49',price:260,level:3},{name:'Tuyết trắng',a:'#f4f8fc',b:'#dfe9f3',price:320,level:2},{name:'Bãi cát',a:'#f3dcab',b:'#e6c98f',price:260,level:3},{name:'Đồng hoa',a:'#a6d977',b:'#8cc860',price:480,level:5},
  // `edge` is the colour of the soil and the tufts at the rim.
