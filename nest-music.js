@@ -1,5 +1,5 @@
-import {numbers} from './numbers.js?v=74445d3fbd6d';
-import {score} from './nest-songs.js?v=74445d3fbd6d';
+import {numbers} from './numbers.js?v=8e8485d7e0e8';
+import {score} from './nest-songs.js?v=8e8485d7e0e8';
 // Playing a song on an instrument of Tổ Ấm: which instrument sounds how, how a
 // melody becomes the notes that are tapped, and how well they were tapped.
 export const tune=numbers('nest.tune',{area:'nest',title:'Tổ Ấm · Đánh đàn',note:'Cách chấm nốt khi người chơi tự đánh theo nhịp. Đánh đàn không có thưởng.'},{

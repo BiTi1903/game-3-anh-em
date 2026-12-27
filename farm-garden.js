@@ -1,21 +1,21 @@
 // Đảo Mây: floors, pots and the dock under them.
-import {button,time} from './farm-controls.js?v=74445d3fbd6d';
-import {paintPlots} from './garden-plots.js?v=74445d3fbd6d';
-import {serverNow} from './clock.js?v=74445d3fbd6d';
-import {amount as resource,withIcons} from './resources.js?v=74445d3fbd6d';
-import {versus,versusRows} from './versus.js?v=74445d3fbd6d';
+import {button,time} from './farm-controls.js?v=8e8485d7e0e8';
+import {paintPlots} from './garden-plots.js?v=8e8485d7e0e8';
+import {serverNow} from './clock.js?v=8e8485d7e0e8';
+import {amount as resource,withIcons} from './resources.js?v=8e8485d7e0e8';
+import {versus,versusRows} from './versus.js?v=8e8485d7e0e8';
 import {
  activePetSkill,boostLimit,boostsLeft,boostTargets,climate,crops,enough,expansionPlan,floors,gardenRank,gates,grow,harvestPlan,improveCost,oven,
  perkMinutes,perks,petWork,points,pointsText,potKey,quickHarvestMin,rare,recipes,rowOf,rowStart,seeding,speedups,tend,terraces,tierOf,tierRows,tiers
-} from './farm.js?v=74445d3fbd6d';
-import {pinned} from './garden-guide.js?v=74445d3fbd6d';
-import {gardenGestures} from './garden-view.js?v=74445d3fbd6d';
-import {glyph} from './scene-ui.js?v=74445d3fbd6d';
-import {landmark} from './orchard.js?v=74445d3fbd6d';
-import {potStyle} from './planters.js?v=74445d3fbd6d';
-import {art,farmIcon} from './farm-art.js?v=74445d3fbd6d';
-import {comma,icon} from './farm-shared.js?v=74445d3fbd6d';
-import {money} from './format.js?v=74445d3fbd6d';
+} from './farm.js?v=8e8485d7e0e8';
+import {pinned} from './garden-guide.js?v=8e8485d7e0e8';
+import {gardenGestures} from './garden-view.js?v=8e8485d7e0e8';
+import {glyph} from './scene-ui.js?v=8e8485d7e0e8';
+import {landmark} from './orchard.js?v=8e8485d7e0e8';
+import {potStyle} from './planters.js?v=8e8485d7e0e8';
+import {art,farmIcon} from './farm-art.js?v=8e8485d7e0e8';
+import {comma,icon} from './farm-shared.js?v=8e8485d7e0e8';
+import {money} from './format.js?v=8e8485d7e0e8';
 
 export function farmGarden(app){
  const {

@@ -1,11 +1,11 @@
 // The sheets over the home, the next level, Kho báu and photos.
-import {gameDate} from './clock.js?v=74445d3fbd6d';
-import {photoURL,releasePhoto} from './photo-export.js?v=74445d3fbd6d';
-import {items,levels,nestPay} from './nest-data.js?v=74445d3fbd6d';
-import {isVip,jobOfDay,judge,newJobs} from './nest-orders.js?v=74445d3fbd6d';
-import {isPrize,ladder,ladders,mayBuy,placeOf} from './nest-ladder.js?v=74445d3fbd6d';
-import * as view from './nest-view.js?v=74445d3fbd6d';
-import {icon} from './nest-view.js?v=74445d3fbd6d';
+import {gameDate} from './clock.js?v=8e8485d7e0e8';
+import {photoURL,releasePhoto} from './photo-export.js?v=8e8485d7e0e8';
+import {items,levels,nestPay} from './nest-data.js?v=8e8485d7e0e8';
+import {isVip,jobOfDay,judge,newJobs} from './nest-orders.js?v=8e8485d7e0e8';
+import {isPrize,ladder,ladders,mayBuy,placeOf} from './nest-ladder.js?v=8e8485d7e0e8';
+import * as view from './nest-view.js?v=8e8485d7e0e8';
+import {icon} from './nest-view.js?v=8e8485d7e0e8';
 
 export function nestSheets(app){
  const {ui,user,tone,toast,onBack,box,find,free,vip,seen,keep,adopt,count,spend,bar,dock,layout,drawer,setMode,drop,pick,visitor}=app;

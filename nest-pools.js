@@ -1,4 +1,4 @@
-import {basins,flumeAt} from './nest-basins.js?v=74445d3fbd6d';
+import {basins,flumeAt} from './nest-basins.js?v=8e8485d7e0e8';
 // The shelf "Hồ bơi" of Tổ Ấm: pools that somebody can swim in, and what floats in
 // them or stands beside them. They use the brushes of nest-models.js and
 // nest-cuts.js. Where the water lies is written in nest-basins.js.
@@ -147,7 +147,7 @@ export function pools({pi,tau,sides,shade,around,glow,glass,gloss,cloth,wood,met
   const q=basins.winfin,a=q.at[0]-q.x,b=q.at[0]+q.x,d=q.at[1]+q.z,h=.86,dark=[0x3a3f58,'satin'],stone=[0xf3eef8,'satin'];
   k.box(0,0,0,6.6,.1,4,dark,.02);k.box((b+3.3)/2,.1,-.1,3.3-b,h-.14,3.8,stone,.02);k.box((a+b)/2,.1,-1.61,b-a,h-.14,.66,stone,.02);k.box(a-.05,.1,.0,.1,h-.14,3.6,stone,.02);slats(k,b+.02,3.29,-1.98,1.8,h-.05,p.w,15);k.box((a+b)/2-.05,h-.05,-1.63,b-a+.1,.05,.7,wood(p.w),.01);
   // The floor shades from dusk to dawn, with a handful of stars in it.
-  for(let i=0;i<9;i++){const w=q.x*2/9,c=[0x3b2fb0,0x4a43c8,0x4f62de,0x4a86ea,0x45a5ee,0x45bfee,0x4fd2ea,0x63e0e6,0x86ebe2][i];k.box(a+w*(i+.5),.1,q.at[1],w+.004,.05,q.z*2,soft(c),.001)}
+  for(let i=0;i<9;i++){const w=q.x*2/9,c=[0x3b2fb0,0x4a43c8,0x4f62de,0x4a86ea,0x45a5ee,0x45bfee,0x4fd2ea,0x63e0e6,0x86ebe2][i];k.box(a+w*(i+.5),.1,q.at[1],w+.004,.05,q.z*2,[c,'wet'],.001)}
   for(let i=0;i<30;i++)k.ball(a+.2+((i*37)%47)/47*(q.x*2-.4),.156,q.at[1]-q.z+.2+((i*23)%31)/31*(q.z*2-.4),.018+.012*(i%3),.008,.018+.012*(i%3),glow([0xffffff,0xffe6a0,0xffc6f0][i%3]),6);
   k.box((a+b)/2,.12,q.at[1]-q.z+.02,b-a,h-.22,.03,soft(0x4a6fe0),.002);k.box(b-.02,.12,q.at[1],.03,h-.22,q.z*2,soft(0x6fdce6),.002);k.box(a+.02,.12,q.at[1],.03,h-.22,q.z*2,soft(0x3b2fb0),.002);
   // The glass front. The water stands level with its edge and runs over it.
@@ -168,7 +168,7 @@ export function pools({pi,tau,sides,shade,around,glow,glass,gloss,cloth,wood,met
   k.lathe(0,.24,0,[[1.02,0],[1.09,.2],[1.08,.42],[1.04,.5],[.95,.53],[.88,.49],[.86,.3],[.8,.1],[0,.06]],pearl(shade(p.a,.55)),44);
   // Crystals grow out of the rim.
   for(let i=0;i<20;i++){const a=i/20*tau+.08;if(Math.cos(a)>.86)continue;const h=.2+.16*((i*7)%5)/4;spike(k,Math.sin(a)*1.05,.42,Math.cos(a)*1.05,.055+.012*(i%3),h,[p.a,shade(p.a,.4),0xffc6ec,0xbfe6ff],{rx:.42*Math.cos(a),rz:-.42*Math.sin(a)})}
-  k.hoop(0,.27,0,1.05,.022,G,{lie:true,s:44});k.cyl(0,.32,0,.86,.02,soft(shade(p.a,.1)),{s:36,b:.002});
+  k.hoop(0,.27,0,1.05,.022,G,{lie:true,s:44});k.cyl(0,.32,0,.86,.02,[shade(p.a,.1),'wet'],{s:36,b:.002});
   for(let i=0;i<8;i++){const a=(i+.5)/8*tau;k.ball(Math.sin(a)*.72,.36,Math.cos(a)*.72,.06,.03,.06,glow([0xffc6ec,0x9fe8ff,0xfff0b0,0xc9a6ff][i%4]),9)}
   k.weave((u,v)=>[Math.sin(u*tau)*v*.9,y+.012*Math.sin(v*14+u*tau*4),Math.cos(u*tau)*v*.9],36,6,glass(0xd6c8ff),true);
   for(let i=0;i<9;i++)k.move(Math.sin(i*2.4)*(.2+.06*i),y-.02,Math.cos(i*2.4)*(.2+.06*i),{rise:.12,rate:.8,phase:i*.23},()=>{for(let j=0;j<4;j++)k.ball(Math.sin(j*2.4)*.07,.01,Math.cos(j*2.4)*.07,.03+.012*(j%3),.026,.03+.012*(j%3),[0xffffff,'pearl'],7)});
