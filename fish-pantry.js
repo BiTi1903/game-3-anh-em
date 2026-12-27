@@ -1,12 +1,12 @@
 // The food store, how each grade is earned, the daily tasks and the help pages.
-import {tankPlan} from './reef-numbers.js?v=83fb4e1e8034';
-import {amount,withIcons} from './resources.js?v=83fb4e1e8034';
-import {legend} from './legend.js?v=83fb4e1e8034';
-import {bag,dishes,fishTasks,foodProgress,stockOf,taskCount,taskGoal,taskReady,whyNot} from './fish-food.js?v=83fb4e1e8034';
-import {reefHints} from './play-guide.js?v=83fb4e1e8034';
-import {dives,hunger} from './aquarium.js?v=83fb4e1e8034';
-import {glyph} from './scene-ui.js?v=83fb4e1e8034';
-import {btn,closeBook,dishMark,dishName,feedType,feedWords,tipButton,tipName,tips,tipWords,words} from './fish-words.js?v=83fb4e1e8034';
+import {tankPlan} from './reef-numbers.js?v=160d67ce0a0f';
+import {amount,withIcons} from './resources.js?v=160d67ce0a0f';
+import {legend} from './legend.js?v=160d67ce0a0f';
+import {bag,dishes,fishTasks,foodProgress,stockOf,taskCount,taskGoal,taskReady,whyNot} from './fish-food.js?v=160d67ce0a0f';
+import {reefHints} from './play-guide.js?v=160d67ce0a0f';
+import {dives,hunger} from './aquarium.js?v=160d67ce0a0f';
+import {glyph} from './scene-ui.js?v=160d67ce0a0f';
+import {btn,closeBook,dishMark,dishName,feedType,feedWords,tipButton,tipName,tips,tipWords,words} from './fish-words.js?v=160d67ce0a0f';
 
 export function fishPantry(app){
  const {ui,user,tone,tank,book,help,gardenFood,paint,levelLock}=app;

@@ -1,88 +1,18 @@
-import * as T from './three.module.min.js?v=83fb4e1e8034';
-import {kit} from './nest-kit.js?v=83fb4e1e8034';
-import {serverNow} from './clock.js?v=83fb4e1e8034';
-import {chance,climate,courseOf,trailAt} from './nest-weather.js?v=83fb4e1e8034';
-import {flyway} from './nest-flyway.js?v=83fb4e1e8034';
+import * as T from './three.module.min.js?v=160d67ce0a0f';
+import {kit} from './nest-kit.js?v=160d67ce0a0f';
+import {counts,herd,sizes} from './nest-herd.js?v=160d67ce0a0f';
+import {serverNow} from './clock.js?v=160d67ce0a0f';
+import {chance,climate,courseOf,trailAt} from './nest-weather.js?v=160d67ce0a0f';
+import {between,flyway,steady} from './nest-flyway.js?v=160d67ce0a0f';
 // A river of light runs through the sky around the homes, each time on another side, and a herd gallops along on
 // it: the Milky Way with animals of stars at night, a band of rainbow cloud with
 // animals of pearl by day. Like the dragon it follows the street and the clock, so
 // everybody sees the same animals in the same place.
 const tau=Math.PI*2,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
-const reach=132,wide=5.1,pace=7.2,lean=.62;
-// ---- Animals ---------------------------------------------------------------------
-// Nose to +z, feet at 0. A part is a shape with its limb: 0 the body, 1 to 4 the legs
-// (front left, front right, back left, back right), 5 the head, 6 the tail, and the
-// point (y,z) that it turns around.
-const kinds={
- stag:{n:5,size:1.12,body:[[1.02,.1,1.52,.2],[.82,.3,1.5,.36],[.35,.33,1.42,.36],[-.3,.29,1.42,.31],[-.78,.31,1.44,.33],[-1.05,.13,1.46,.17]],leg:.09,neck:[[.78,1.58,.23],[1.12,2.02,.15],[1.3,2.34,.12]],head:[1.45,2.42,.36,.145],ears:.3,antlers:true,tail:.28},
- horse:{n:4,size:1.18,body:[[1.0,.13,1.5,.24],[.8,.35,1.46,.4],[.3,.37,1.4,.41],[-.35,.35,1.41,.38],[-.85,.37,1.45,.39],[-1.12,.15,1.46,.2]],leg:.115,neck:[[.76,1.6,.3],[1.08,2.0,.2],[1.3,2.32,.15]],head:[1.5,2.34,.46,.165],ears:.2,mane:true,horn:true,tail:1.25},
- fox:{n:4,size:.98,body:[[.82,.1,.86,.16],[.62,.24,.86,.27],[.2,.24,.84,.25],[-.3,.21,.86,.22],[-.62,.23,.88,.24],[-.82,.1,.9,.13]],leg:.075,neck:[[.66,.95,.2],[.86,1.14,.16],[.94,1.22,.15]],head:[1.12,1.26,.38,.19],ears:.36,brush:true},
- lion:{n:3,size:1.2,body:[[.95,.14,1.08,.22],[.74,.36,1.08,.38],[.2,.34,1.05,.34],[-.38,.3,1.06,.3],[-.8,.32,1.08,.33],[-1.02,.13,1.1,.18]],leg:.13,neck:[[.76,1.2,.3],[.98,1.4,.24],[1.06,1.46,.22]],head:[1.24,1.48,.36,.25],ears:.16,crown:true,tuft:true}
-};
-const pale=0xf4ecff,deep=0x5a62d8;
-function animal(q,low){
- const parts=[],part=(limb,y,z,draw)=>{const k=kit(5,low?.6:1);draw(k);parts.push([k.finish(false).solid,limb,y,z])},b=q.body,legThick=q.leg,hip=Math.min(...b.map(r=>r[2]))-.06;
- const at=(w,j)=>{const x=w*(b.length-1),i=Math.min(b.length-2,x|0),f=x-i,A=b[Math.max(0,i-1)][j],B=b[i][j],C=b[i+1][j],D=b[Math.min(b.length-1,i+2)][j];return .5*(2*B+(C-A)*f+(2*A-5*B+4*C-D)*f*f+(3*B-A-3*C+D)*f*f*f)};
- // Mane and tail are locks of hair, thin at the end.
- const lock=(k,points,r,c)=>k.tube(points,r,c,{steps:low?5:8,s:low?4:5,end:.006});
- part(0,0,0,k=>k.weave((u,w)=>{const a=u*tau,W=(1-(2*w-1)**8)**.5;return [Math.sin(a)*at(w,1)*W,at(w,2)+Math.cos(a)*at(w,3)*W,at(w,0)]},low?10:16,low?12:20,deep,true));
- for(const [i,[x,z]] of [[1,b[1][0]-.05],[-1,b[1][0]-.05],[1,b[4][0]+.02],[-1,b[4][0]+.02]].entries())part(i+1,hip,z,k=>{
-  const X=x*(b[1][1]*.62),back=i>1;
-  k.tube([[X,hip+.12,z+(back?-.02:0)],[X,hip*.72,z+(back?.1:-.02)],[X,hip*.45,z+(back?-.1:.03)],[X,.1,z+(back?-.02:.0)]],legThick*1.75,deep,{steps:low?6:10,s:low?6:8,end:legThick*.62});
-  k.cyl(X,0,z+(back?-.02:0),legThick*1.02,.13,[pale,'glow'],{top:legThick*.72,s:8})
- });
- part(5,q.neck[0][1],q.neck[0][0],k=>{
-  const [hz,hy,hl,hr]=q.head;
-  k.tube([[0,q.neck[0][1]-.1,q.neck[0][0]-.12],...q.neck.map(([z,y])=>[0,y,z]),[0,hy,hz-.05]],q.neck[0][2]*1.05,deep,{steps:low?7:12,s:low?8:12,end:q.neck.at(-1)[2]});
-  k.ball(0,hy,hz-.02,hr,hr*1.02,hr*1.18,deep,low?9:14);
-  k.tube([[0,hy-.01,hz+.02],[0,hy-hl*.18,hz+hl*.55],[0,hy-hl*.26,hz+hl]],hr*.82,deep,{steps:6,s:low?7:10,end:hr*.46});k.ball(0,hy-hl*.27,hz+hl,hr*.5,hr*.45,hr*.42,[pale,'glow'],8);
-  for(const x of [-1,1]){
-   k.ball(x*hr*.82,hy+hr*.12,hz+hr*.62,hr*.17,hr*.22,hr*.2,[pale,'glow'],7);
-   k.face([[x*hr*.35,hy+hr*.7,hz-hr*.1],[x*hr*1.02,hy+hr*.62,hz-hr*.3],[x*hr*1.1,hy+hr*.7+q.ears,hz-hr*.35]],pale,true);
-   if(q.antlers){
-    const c=[pale,'glow'],o=[x*.07,hy+hr*.8,hz-.03];
-    k.tube([o,[x*.3,hy+.55,hz-.22],[x*.52,hy+.92,hz-.2],[x*.46,hy+1.25,hz+.02]],.042,c,{steps:low?6:10,s:5,end:.014});
-    for(const [t,y,z,X] of [[.24,.42,.2,.22],[.42,.76,.22,.5],[.5,1.0,-.42,.74]])k.tube([[x*t,hy+y,hz-.2],[x*(t+X)/2*1.05,hy+y+.12,hz-.2+z*.5],[x*X,hy+y+.32,hz-.2+z]],.03,c,{steps:5,s:4,end:.01});
-    for(const [X,y,z] of [[.46,1.27,.02],[.22,.76,0],[.5,1.1,.02],[.74,1.34,-.62]])k.ball(x*X,hy+y,hz+z,.055,.055,.055,c,6)
-   }
-  }
-  if(q.horn)k.rod(0,hy+hr*.8,hz+.1,0,hy+.78,hz+.42,.055,[pale,'glow'],{top:.006,s:6});
-  if(q.mane){const line=[[hz+.06,hy+.16],...q.neck.slice().reverse().map(([z,y,r])=>[z-r*.7,y+.08]),[.42,1.84]],n=low?9:17;for(let i=0;i<n;i++){const u=i/(n-1)*(line.length-1),j=Math.min(line.length-2,u|0),f=u-j,z=line[j][0]+(line[j+1][0]-line[j][0])*f,y=line[j][1]+(line[j+1][1]-line[j][1])*f,l=.8+.25*Math.sin(i*2.3),x=(i%3-1)*.07;lock(k,[[x*.4,y-.08,z+.06],[x*1.4,y+.2*l,z-.16*l],[x*2.4,y+.2*l,z-.62*l],[x*3.4,y+.04+.1*Math.sin(i),z-1.15*l]],.085,i%2?[pale,'glow']:0x9fc8ff)}}
-  if(q.crown)for(let ring=0;ring<3;ring++)for(let i=0,n=low?8:13;i<n;i++){const a=i/n*tau+ring*.25,r=.2+ring*.05,l=.3+.08*Math.sin(i*3.1)+ring*.09,X=Math.sin(a),Y=Math.cos(a),z=hz-.02-ring*.16;lock(k,[[X*r,hy+Y*r,z],[X*(r+l*.6),hy+Y*(r+l*.6),z-.04],[X*(r+l),hy+Y*(r+l)*.95-.04,z-.24-ring*.08]],.1,ring%2?0x9fc8ff:[pale,'glow'])}
- });
- const [tz,,ty]=b.at(-1);part(6,ty+.05,tz+.1,k=>{
-  if(q.brush)k.weave((u,w)=>{const a=u*tau,r=.2*Math.sin(Math.PI*w**.75)**.8+.012;return [Math.sin(a)*r,ty+.05+.42*w+Math.cos(a)*r,tz+.08-1.05*w]},low?8:12,low?8:14,deep,true);
-  else if(q.tuft){k.tube([[0,ty+.05,tz+.08],[0,ty+.22,tz-.42],[0,ty+.02,tz-.85],[0,ty+.2,tz-1.15]],.05,deep,{steps:10,s:5,end:.03});k.ball(0,ty+.24,tz-1.22,.1,.1,.17,[pale,'glow'],8)}
-  else for(let i=0,n=q.tail>1?low?6:12:3;i<n;i++){const l=q.tail*(.8+.25*Math.sin(i*1.9)),x=(i%5-2)*.04;lock(k,[[x*.4,ty+.06,tz+.12],[x*1.5,ty+.2,tz-.2*l],[x*2.8,ty+.05,tz-.62*l],[x*(3.4+Math.sin(i)),ty-.28*l+.05*(i%4),tz-1.05*l]],q.tail>1?.095:.08,i%2?[pale,'glow']:0x9fc8ff)}
- });
- let n=0,m=0;for(const [g] of parts){n+=g.attributes.position.count;m+=g.index.count}
- const pos=new Float32Array(n*3),nor=new Float32Array(n*3),rgb=new Float32Array(n*3),limb=new Float32Array(n*3),index=new Uint16Array(m);let v=0,i=0;
- for(const [g,l,y,z] of parts){pos.set(g.attributes.position.array,v*3);nor.set(g.attributes.normal.array,v*3);rgb.set(g.attributes.color.array,v*3);const c=g.attributes.position.count;for(let a=0;a<c;a++)limb.set([l,y,z],(v+a)*3);for(const x of g.index.array)index[i++]=x+v;v+=c;g.dispose()}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));g.setAttribute('color',new T.BufferAttribute(rgb,3));g.setAttribute('limb',new T.BufferAttribute(limb,3));g.setIndex(new T.BufferAttribute(index,1));return g
-}
-// The gallop: legs swing around the hip and fold at the knee, back and head rock.
-const herdV=`attribute vec3 limb;attribute vec4 beast;varying vec3 vRest,vNor,vEye,vTone;varying float vShow;uniform float uTime;
-vec2 spin(vec2 p,vec2 c,float a){float s=sin(a),k=cos(a);p-=c;return c+vec2(p.x*k-p.y*s,p.x*s+p.y*k);}
-void main(){vec3 p=position,n=normal;float t=uTime*beast.y+beast.x,l=limb.x;vec2 yz=p.yz,nz=n.yz;
- if(l>.5&&l<4.5){float back=step(2.5,l),off=(l<1.5?0.:l<2.5?.55:l<3.5?3.0:3.5),a=sin(t+off)*mix(.78,.72,back)+mix(-.05,.12,back),knee=limb.y*.52,fold=max(0.,sin(t+off+1.9))*mix(1.35,-1.15,back)*(1.-smoothstep(knee-.08,knee+.08,yz.x));
-  yz=spin(yz,vec2(knee,limb.z),fold);nz=spin(nz,vec2(0.),fold);yz=spin(yz,limb.yz,-a);nz=spin(nz,vec2(0.),-a);}
- else if(l>4.5&&l<5.5){float a=.13*sin(t+2.4)+.02;yz=spin(yz,limb.yz,a);nz=spin(nz,vec2(0.),a);}
- else if(l>5.5){float far=max(0.,limb.z-yz.y);yz.x+=sin(t*.5-far*2.6)*.13*far;p.x+=sin(t*.35-far*2.)*.16*far;}
- float rock=.085*sin(t+.6);yz=spin(yz,vec2(1.2,0.),rock);nz=spin(nz,vec2(0.),rock);yz.x+=.17*max(-.35,sin(t+4.4));
- p=vec3(p.x,yz);n=vec3(n.x,nz);vRest=position*1.4+beast.x;vTone=color;vShow=beast.z;
- vec4 m=modelViewMatrix*instanceMatrix*vec4(p,1.);vNor=normalize(normalMatrix*mat3(instanceMatrix)*n);vEye=normalize(-m.xyz);gl_Position=projectionMatrix*m;}`;
+const reach=132,wide=5.1,pace=7.2,lean=.62,near2=46**2,far2=53**2;
 const noise=`float hash(vec3 p){p=fract(p*vec3(.1031,.1130,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float noise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  return mix(mix(mix(hash(i),hash(i+vec3(1.,0.,0.)),f.x),mix(hash(i+vec3(0.,1.,0.)),hash(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(hash(i+vec3(0.,0.,1.)),hash(i+vec3(1.,0.,1.)),f.x),mix(hash(i+vec3(0.,1.,1.)),hash(i+vec3(1.)),f.x),f.y),f.z);}`;
-const herdF=`varying vec3 vRest,vNor,vEye,vTone;varying float vShow;uniform float uTime,uDay;${noise}
-void main(){vec3 n=normalize(vNor);if(!gl_FrontFacing)n=-n;float face=clamp(dot(n,vEye),0.,1.),rim=pow(1.-face,2.),lit=.5+.5*n.y,a=noise(vRest*1.3+uTime*.12),b=noise(vRest*3.1-uTime*.1),pale=smoothstep(.55,.8,vTone.r);
- vec3 c=mix(vec3(.08,.12,.39),vec3(.16,.34,.69),lit)+smoothstep(.42,.85,a)*(.4+b)*vec3(.5,.16,.7)+smoothstep(.55,.95,1.-a)*vec3(.03,.4,.6)*(.3+b);
- vec3 cell=vRest*5.5,id=floor(cell);float s=hash(id),near=length(fract(cell)-.5-(vec3(hash(id+3.),hash(id+5.),hash(id+7.))-.5)*.5);
- c+=step(.74,s)*(1.-smoothstep(.04,.2,near))*(.6+.4*sin(uTime*(1.5+3.*fract(s*37.))+s*90.))*vec3(1.4);
- c+=vec3(.17,.055,.095)*(.5+.5*sin(vRest.y*.95+vRest.z*.45));
- c=mix(c,mix(vec3(.62,.8,1.15),vTone*1.25,.45),pale*.86)+rim*vec3(.32,.72,.98);
- vec3 d=mix(vec3(.36,.48,.79),vec3(.99,.955,.99),lit)+smoothstep(.45,.8,a)*vec3(.05,-.05,.02)+.12*(.5+.5*cos(6.283*(vRest.y*.35+vRest.z*.22+vec3(0.,.33,.67))));d=mix(d,vec3(1.,.86,.52)*(.8+.3*lit),pale*.8)+rim*vec3(.25,.20,.09);
- gl_FragColor=vec4(mix(c,d,uDay),vShow*mix(.94,.96,uDay));}`;
 // ---- The river -------------------------------------------------------------------
 // The gas of it is a picture that repeats without a seam, drawn once: a phone reads it
 // far faster than it could reckon the noise for every point.
@@ -128,15 +58,18 @@ const dustF=`uniform float uDay;varying float vA,vPick;void main(){vec2 q=gl_Poi
 
 // Software mode cannot draw instanced geometry or shaders. Share one tiny
 // model per species and a pair of swinging leg assemblies per runner.
+const simple=[
+ {y:1.42,z:.8,head:[1.45,2.42,.36,.145],ears:.68},{y:1.4,z:.8,head:[1.5,2.34,.46,.165],ears:.2},
+ {y:.84,z:.62,head:[1.12,1.26,.38,.19],ears:.36,brush:true},{y:1.05,z:.74,head:[1.24,1.48,.36,.25],ears:.16}
+];
 function simpleAnimal(q){
- const k=kit(5,.5),legs=kit(6,.5),y=q.body[2][2],z=q.body[1][0],c=0x958bf3;
+ const k=kit(5,.5),legs=kit(6,.5),{y,z}=q,c=0x958bf3,pale=0xf4ecff;
  k.ball(0,y,0,.35,.36,z*1.3,c,7);
  const [head,h,r,w]=q.head;
  k.rod(0,y,z*.7,0,h,head-.15,.23,c,{top:.14,s:5});
  k.ball(0,h,head,w,w,r,0xffedd8,6);
  for(const side of [-1,1]){
-  const tall=q.antlers?.68:q.ears;
-  k.rod(.09*side,h,head-.12,.26*side,h+tall,head-.29,.08,pale,{top:.01,s:4});
+  k.rod(.09*side,h,head-.12,.26*side,h+q.ears,head-.29,.08,pale,{top:.01,s:4});
   legs.rod(.14*side,0,z*side,.14*side,-y,z*side,.13,c,{top:.055,s:4})
  }
  k.rod(0,y,-z,0,y+.22,-z-.85,q.brush?.24:.13,pale,{top:.02,s:5});
@@ -158,31 +91,32 @@ export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow})
  }
  const root=new T.Group();root.visible=false;group.add(root);const add=(o,order)=>{o.frustumCulled=false;o.raycast=()=>{};o.renderOrder=order;root.add(o);return o};add(band,-1);
  // How many of each kind there are.
- const herds=low?3:4,long=reach*2,stock=[],meshes=[];let strewn=null;
+ const herds=low?3:4,long=reach*2,stock=[],many=n=>(low?Math.ceil(n/2):n)*herds;let strewn=null;
  let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
  function* make(){
-  for(const [name,q] of Object.entries(kinds)){
-   const n=(low?Math.ceil(q.n/2):q.n)*herds;
+  if(!cpu)yield* pack.make();
+  for(const [kind,size] of sizes.entries()){
+   const n=many(counts[kind]),runner=()=>({kind,size:size*(1.13+.26*rnd()),phase:rnd()*tau,beat:7.6/Math.sqrt(size)*(.94+.12*rnd())});
    if(cpu){
-    const [body,legs]=simpleAnimal(q);
+    const q=simple[kind],[body,legs]=simpleAnimal(q);
     for(let i=0;i<n;i++){
      const mat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,side:T.DoubleSide});
      const mesh=add(new T.Mesh(body,mat),0);
      for(const side of [-1,1]){
-      const pair=new T.Mesh(legs,mat);pair.position.y=q.body[2][2];pair.rotation.y=side<0?Math.PI:0;pair.raycast=()=>{};mesh.add(pair)
+      const pair=new T.Mesh(legs,mat);pair.position.y=q.y;pair.rotation.y=side<0?Math.PI:0;pair.raycast=()=>{};mesh.add(pair)
      }
      mesh.visible=false;
-     stock.push({mesh,size:q.size*(1.13+.26*rnd()),phase:rnd()*tau,beat:7.6/Math.sqrt(q.size)*(.94+.12*rnd())})
+     stock.push({mesh,...runner()})
     }
     yield;continue
    }
-   const shape=animal(q,low),beast=new T.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(T.DynamicDrawUsage);shape.setAttribute('beast',beast);
-   const mesh=add(new T.InstancedMesh(shape,new T.ShaderMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,fog:false,toneMapped:false,vertexShader:herdV,fragmentShader:herdF,uniforms:{uTime:time,uDay:day}}),n),0);mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
-   for(let i=0;i<n;i++)stock.push({mesh,beast,size:q.size*(1.13+.26*rnd()),phase:rnd()*tau,beat:7.6/Math.sqrt(q.size)*(.94+.12*rnd()),name});
-   meshes.push(mesh);yield
+   for(let i=0;i<n;i++)stock.push(runner())
   }
  }
- const making=make();let made=false;
+ const pack=cpu?null:herd({low,time,day,add,count:many}),making=make();let made=false;
+ // Every picture is counted anew.
+ const clear=()=>{if(pack)for(const k of pack.kinds)for(const m of k.all)m.count=0};
+ const enter=(m,i,a,alpha)=>{m.setMatrixAt(m.count,mat);m.beast.setXYZW(m.count++,a.phase,a.beat,alpha,(i*.37)%1)};
  // Every pass strews them anew along the whole river: alone, in pairs or a few
  // together, in five lanes. Whoever shares a lane runs equally fast.
  function strew(n){
@@ -194,13 +128,17 @@ export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow})
  const dice=Float32Array.from({length:M*4},rnd);
  // ---- Where it runs ---------------------------------------------------------------
  const p=new T.Vector3(),w=new T.Vector3(),q=new T.Vector3(),up=new T.Vector3(0,1,0),across=new T.Vector3(),z=new T.Vector3(),x=new T.Vector3(),mat=new T.Matrix4(),ball=new T.Sphere(),sight=new T.Frustum(),lens=new T.Matrix4();
- let way=null,pass=null,at=null,key='',seenAt=0;
+ let way=null,pass=null,at=null,key='',seenAt=0,laid=null,edge=0;const tick=steady(clock);
  const lift=s=>-2.2+1.28*Math.sin(s*.066+pass.phase)+.55*Math.sin(s*.135-pass.phase);
  function point(s,p,w){
   way.place(s,p,w);p.y+=lift(s);return p
  }
- function lay(){
-  way=flyway(homes(),{front:homes()[0].d/2,at,kind:'river',turned:pass.turned,course:courseOf(pass.n)});
+ // look: the homes in sight. When they change, the river moves over in a few seconds.
+ function lay(look,dt){
+  const next=flyway(homes(),{front:homes()[0].d/2,at,kind:'river',turned:pass.turned,course:courseOf(pass.n)}),name=pass.n+'/'+look,front=homes()[0].d/2;
+  if(way)way.dz+=front-edge;edge=front;
+  if(!way||laid?.split('/')[0]!==''+pass.n)way=next;else if(laid!==name)way=(way.deep||0)<3?between(way,next):next;else if(way.to)way.to=next;else way=next;
+  if(way.to&&(way.k+=dt/2.5)>=1)way=next;laid=name;
   for(let i=0;i<N;i++){const s=run[i*4];point(s,p,w);across.copy(w).multiplyScalar(Math.cos(lean)).addScaledVector(up,Math.sin(lean));for(const [j,e] of [[0,-1],[1,1]])pos.setXYZ(i*2+j,p.x+across.x*e*wide,p.y+across.y*e*wide,p.z+across.z*e*wide)}
   pos.needsUpdate=true;if(cpu){g.computeVertexNormals();g.computeBoundingSphere()}
  }
@@ -213,7 +151,7 @@ export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow})
    return root.userData.seen
   },
   get now(){return pass},
-  moved(dx){if(at!==null)at-=dx;key=''},
+  moved(dx){if(at!==null)at-=dx;if(way)way.dx-=dx;key=''},
   // While it can be seen well: what to look at, from where, and the seconds left. The
   // camera flies along between the homes and the river, ahead of those that come and
   // slower than they run, so that one after another passes close by.
@@ -222,20 +160,21 @@ export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow})
    const s=(pass.age-climate.trail/2)*1.7;point(s+(tall?13:9),from,w).addScaledVector(w,tall?-11:-12);point(s-(tall?5:3),to);to.y+=1.2;from.y=Math.max(from.y,to.y)+(tall?4:3.2);return climate.trail-pass.age
   },
   // Shape everything while a loading screen is up.
-  ready(){while(!making.next().done);made=true},
+  // The page may draw between two steps.
+  async ready(){while(!made){made=!!making.next().done;await new Promise(done=>setTimeout(done))}},
   // amount: how much of it can be seen, light: 0 at night, 1 by day.
   update(t,dt,{amount,light,scale}){
-   const event=trailAt(clock());
+   const event=trailAt(tick(dt));
    if(pass?.n!==event?.n)key='';
    pass=event;amount*=event?.alpha||0;
    show.value=amount;day.value=light;root.visible=amount>.02;if(!root.visible)return;
    if(!made)made=!!making.next().done;
    const want=anchor();at=at===null||Math.abs(want-at)>200?want:Math.abs(want-at)<.05?want:at+(want-at)*(1-Math.exp(-dt*.5));
-   const now=homes().map(h=>[h.x,h.w,h.d].map(v=>v.toFixed(1))).join('|')+at.toFixed(2);if(now!==key){key=now;lay()}
+   const look=homes().map(h=>[h.x,h.w,h.d].map(v=>v.toFixed(1))).join('|'),now=look+at.toFixed(2);if(now!==key||way.to){key=now;lay(look,dt)}
    const T0=pass.age+pass.phase*8;time.value=T0;px.value=scale;
-   if(!made){for(const m of meshes)m.visible=false;return}
+   if(!made)return;
    if(strewn!==pass.n)strew(pass.n);
-   camera.updateMatrixWorld();sight.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));for(const m of meshes)m.count=0;
+   camera.updateMatrixWorld();sight.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));clear();
    if(cpu)band.material.opacity=.58*amount;
    // Keep four out of five, rotating the gap through the species every pass.
    for(const [index,a] of stock.entries()){
@@ -250,12 +189,12 @@ export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow})
      o.scale.setScalar(a.size);o.quaternion.setFromRotationMatrix(mat);
      o.children[0].rotation.x=.67*Math.sin(t);o.children[1].rotation.x=-o.children[0].rotation.x;
     }else{
-     const i=a.mesh.count++;a.mesh.setMatrixAt(i,mat.scale(w.setScalar(a.size)).setPosition(p));
-     a.beast.setXYZW(i,a.phase,a.beat,alpha,0)
+     const k=pack.kinds[a.kind],near=a.near=p.distanceToSquared(camera.position)<(a.near?far2:near2);mat.scale(w.setScalar(a.size)).setPosition(p);
+     enter(alpha>.995?near?k.near:k.far:near?k.dimNear:k.dimFar,index,a,alpha);enter(k.aura,index,a,alpha);enter(k.hair,index,a,alpha)
     }
    }
    if(cpu)return;
-   for(const m of meshes){m.visible=m.count>0;m.instanceMatrix.needsUpdate=true;m.geometry.attributes.beast.needsUpdate=true}
+   for(const k of pack.kinds)for(const m of k.all){m.visible=m.count>0;if(m.visible)m.instanceMatrix.needsUpdate=m.beast.needsUpdate=true}
    // Sparks rise from the hooves. Each is a function of the clock and keeps no state.
    for(let i=0;i<M;i++){
     const a=stock[i%stock.length];if(a.s===null){dgr.setX(i,0);continue}
@@ -264,6 +203,6 @@ export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow})
    }
    dp.needsUpdate=dgr.needsUpdate=true
   },
-  end(){mist?.dispose();root.removeFromParent();root.traverse(o=>{o.geometry?.dispose();o.material?.dispose();o.dispose?.()})}
+  end(){mist?.dispose();pack?.end();root.removeFromParent();root.traverse(o=>{o.geometry?.dispose();for(const m of [o.material].flat())m?.dispose();o.dispose?.()})}
  }
 }

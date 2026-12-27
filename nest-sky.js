@@ -1,17 +1,17 @@
-import * as T from './three.module.min.js?v=83fb4e1e8034';
-import {hours,lamps,outside,surroundings} from './nest-paint.js?v=83fb4e1e8034';
-import {glare} from './nest-motion.js?v=83fb4e1e8034';
-import {kit} from './nest-kit.js?v=83fb4e1e8034';
-import {items} from './nest-data.js?v=83fb4e1e8034';
-import {cell,storey} from './nest-rules.js?v=83fb4e1e8034';
-import {serverNow} from './clock.js?v=83fb4e1e8034';
-import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=83fb4e1e8034';
-import {halfTime,timedBy} from './nest-flyway.js?v=83fb4e1e8034';
-import {orbs} from './nest-orbs.js?v=83fb4e1e8034';
-import {cloudField} from './nest-clouds.js?v=83fb4e1e8034';
-import {beasts} from './nest-beasts.js?v=83fb4e1e8034';
-import {river} from './nest-river.js?v=83fb4e1e8034';
-import {marvels} from './nest-marvels.js?v=83fb4e1e8034';
+import * as T from './three.module.min.js?v=160d67ce0a0f';
+import {hours,lamps,outside,surroundings} from './nest-paint.js?v=160d67ce0a0f';
+import {glare} from './nest-motion.js?v=160d67ce0a0f';
+import {kit} from './nest-kit.js?v=160d67ce0a0f';
+import {items} from './nest-data.js?v=160d67ce0a0f';
+import {cell,storey} from './nest-rules.js?v=160d67ce0a0f';
+import {serverNow} from './clock.js?v=160d67ce0a0f';
+import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=160d67ce0a0f';
+import {halfTime,timedBy} from './nest-flyway.js?v=160d67ce0a0f';
+import {orbs} from './nest-orbs.js?v=160d67ce0a0f';
+import {cloudField} from './nest-clouds.js?v=160d67ce0a0f';
+import {beasts} from './nest-beasts.js?v=160d67ce0a0f';
+import {river} from './nest-river.js?v=160d67ce0a0f';
+import {marvels} from './nest-marvels.js?v=160d67ce0a0f';
 // Sun, moon, clouds, rain, snow and fog around a home. nest-weather.js says
 // what the sky is like; this file turns it into light and draws what falls.
 const tau=Math.PI*2,mix=(a,b,u)=>a+(b-a)*u,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
@@ -358,7 +358,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
    scene.fog.near=mix(far*1.5+40,near,veil);scene.fog.far=mix(far*6+400,near+mix(14+far,60,room),Math.sqrt(veil));
   },
   // Under the loading screen: the pictures of the clouds and, at night, the universe.
-  async ready(){yonder.ready();stream.ready();if(cpu)return;await Promise.race([Promise.all([field.ready(),now?.night>.05?bodies.ready():null]),new Promise(done=>setTimeout(done,4000))])},
+  async ready(){await yonder.ready();await stream.ready();if(cpu)return;await fauna.ready();await Promise.race([Promise.all([field.ready(),now?.night>.05?bodies.ready():null]),new Promise(done=>setTimeout(done,4000))])},
   restore(){bodies.lost();envKey=skyKey='';if(now)settle()},
   end(){env?.dispose();skyTexture?.dispose();sheet?.remove();for(const o of bits){o.geometry.dispose();o.material.dispose()}bodies.end();field?.end();fauna.end();stream.end();yonder.end();for(const o of [bow,spark])if(o){o.geometry?.dispose?.();o.material.map?.dispose();o.material.dispose()}outside.cover.value=outside.wet.value=outside.fallen.value=0}
  };

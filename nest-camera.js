@@ -1,8 +1,8 @@
 // The camera of Tổ Ấm. From above it is a map: the land stays under the fingers
 // that move it. The rear camera turns with the walk. In first person the
 // player looks around from eye height without orbiting the character.
-import {items} from './nest-data.js?v=83fb4e1e8034';
-import {covers,edge,footprint,kindAt,lean,storey,wallHigh} from './nest-rules.js?v=83fb4e1e8034';
+import {items} from './nest-data.js?v=160d67ce0a0f';
+import {covers,edge,footprint,kindAt,lean,storey,wallHigh} from './nest-rules.js?v=160d67ce0a0f';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=(dt,rate)=>1-Math.exp(-dt*rate);
 export const turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // How much each camera takes in, in degrees: [screen on its side, held upright].
@@ -112,7 +112,7 @@ export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false
  }
  function stand(){
   const p=clamp(eye.pitch,-1.5,1.55),c=Math.cos(p),d=chase?Math.min(eye.dist,boom):eye.dist,low=chase?eye.y-1:-1e9;
-  const far=d>100?Math.ceil((d+180)/100)*100:190;
+  const far=d>100?Math.ceil((d+230)/100)*100:300;
   if(camera.far!==far){camera.far=far;camera.updateProjectionMatrix()}
   if(mode==='first'){
    camera.position.set(eye.x,eye.y,eye.z);

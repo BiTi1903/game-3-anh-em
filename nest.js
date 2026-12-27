@@ -1,32 +1,32 @@
-import {releasePhoto} from './photo-export.js?v=83fb4e1e8034';
-import {counted,decode,leftOf,lotOf,nestState,packs,placed,tally} from './nest-rules.js?v=83fb4e1e8034';
-import {adoptDrafts,isVip,limitOf} from './nest-orders.js?v=83fb4e1e8034';
-import {ladders} from './nest-ladder.js?v=83fb4e1e8034';
-import * as view from './nest-view.js?v=83fb4e1e8034';
-import {icon} from './nest-view.js?v=83fb4e1e8034';
-import {cover,painted} from './nest-loading.js?v=83fb4e1e8034';
-import {nestKeep} from './nest-keep.js?v=83fb4e1e8034';
-import {nestPage} from './nest-page.js?v=83fb4e1e8034';
-import {nestDrawer} from './nest-drawer.js?v=83fb4e1e8034';
-import {nestLessons} from './nest-lessons.js?v=83fb4e1e8034';
-import {nestModes} from './nest-modes.js?v=83fb4e1e8034';
-import {nestYard} from './nest-yard.js?v=83fb4e1e8034';
-import {nestTrial} from './nest-trial.js?v=83fb4e1e8034';
-import {nestHeld} from './nest-held.js?v=83fb4e1e8034';
-import {nestDraft} from './nest-draft.js?v=83fb4e1e8034';
-import {nestReview} from './nest-review.js?v=83fb4e1e8034';
-import {nestMoving} from './nest-moving.js?v=83fb4e1e8034';
-import {nestTouch} from './nest-touch.js?v=83fb4e1e8034';
-import {nestUse} from './nest-use.js?v=83fb4e1e8034';
-import {nestSheets} from './nest-sheets.js?v=83fb4e1e8034';
-import {nestGaze} from './nest-gaze.js?v=83fb4e1e8034';
-import {nestRise} from './nest-rise.js?v=83fb4e1e8034';
-import {nestRooms} from './nest-rooms.js?v=83fb4e1e8034';
-import {nestVisits} from './nest-visits.js?v=83fb4e1e8034';
-import {nestGrand} from './nest-grand.js?v=83fb4e1e8034';
-import {nestPortals} from './nest-portals.js?v=83fb4e1e8034';
-import {nestMeet} from './nest-meet.js?v=83fb4e1e8034';
-import {nestTaps} from './nest-taps.js?v=83fb4e1e8034';
+import {releasePhoto} from './photo-export.js?v=160d67ce0a0f';
+import {counted,decode,leftOf,lotOf,nestState,packs,placed,tally} from './nest-rules.js?v=160d67ce0a0f';
+import {adoptDrafts,isVip,limitOf} from './nest-orders.js?v=160d67ce0a0f';
+import {ladders} from './nest-ladder.js?v=160d67ce0a0f';
+import * as view from './nest-view.js?v=160d67ce0a0f';
+import {icon} from './nest-view.js?v=160d67ce0a0f';
+import {cover,painted} from './nest-loading.js?v=160d67ce0a0f';
+import {nestKeep} from './nest-keep.js?v=160d67ce0a0f';
+import {nestPage} from './nest-page.js?v=160d67ce0a0f';
+import {nestDrawer} from './nest-drawer.js?v=160d67ce0a0f';
+import {nestLessons} from './nest-lessons.js?v=160d67ce0a0f';
+import {nestModes} from './nest-modes.js?v=160d67ce0a0f';
+import {nestYard} from './nest-yard.js?v=160d67ce0a0f';
+import {nestTrial} from './nest-trial.js?v=160d67ce0a0f';
+import {nestHeld} from './nest-held.js?v=160d67ce0a0f';
+import {nestDraft} from './nest-draft.js?v=160d67ce0a0f';
+import {nestReview} from './nest-review.js?v=160d67ce0a0f';
+import {nestMoving} from './nest-moving.js?v=160d67ce0a0f';
+import {nestTouch} from './nest-touch.js?v=160d67ce0a0f';
+import {nestUse} from './nest-use.js?v=160d67ce0a0f';
+import {nestSheets} from './nest-sheets.js?v=160d67ce0a0f';
+import {nestGaze} from './nest-gaze.js?v=160d67ce0a0f';
+import {nestRise} from './nest-rise.js?v=160d67ce0a0f';
+import {nestRooms} from './nest-rooms.js?v=160d67ce0a0f';
+import {nestVisits} from './nest-visits.js?v=160d67ce0a0f';
+import {nestGrand} from './nest-grand.js?v=160d67ce0a0f';
+import {nestPortals} from './nest-portals.js?v=160d67ce0a0f';
+import {nestMeet} from './nest-meet.js?v=160d67ce0a0f';
+import {nestTaps} from './nest-taps.js?v=160d67ce0a0f';
 // Tổ Ấm: a home to build, furnish and walk through. This file joins the parts of the
 // screen; the rules live in nest-rules.js, the words in nest-view.js.
 
@@ -41,7 +41,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  // What is open, in hand and on show now. Every part reads and writes the same object.
  const ui={
   // The home on screen: whose it is, its plan and its picture.
-  state:nestState(user.nest),scene:null,home:null,level:1,ctx:{kind:'mine'},mode:'walk',alive:true,arriving:null,onFloor:0,chosen:-1,
+  state:nestState(user.nest),scene:null,home:null,level:1,ctx:{kind:'mine'},mode:'walk',alive:true,arriving:null,homing:false,onFloor:0,chosen:-1,
   // The piece in hand, and where the camera stood before it came closer.
   held:null,ghost:false,wasAt:null,panel:'',told:0,closeUp:null,
   // The drawer: its tab, the tool, the finishes that are picked and the one on trial.
