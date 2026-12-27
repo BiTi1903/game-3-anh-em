@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 27/12/2026 · Thời trang: tám set đồ bơi đi biển (PR SỐ)
+## 27/12/2026 · Thời trang: tám set đồ bơi đi biển (PR 116)
 
 - Nữ: Dưa Hấu Mát Lạnh, Công Chúa Vỏ Sò, Kẹo Sọc Thủy Thủ, Dâm Bụt Hawaii. Nam: Dứa Nhiệt Đới, Tay Lướt Sóng, Cứu Hộ Bãi Biển, Đảo Dừa Nắng. Mỗi set có áo, váy hoặc quần, dép hở, đồ đeo lưng, đồ đội đầu và kiểu tóc, mua lẻ hay mua cả bộ đều được.
 - Nhân vật dáng trẻ con nên đồ bơi che kín thân: nữ áo liền kèm váy bơi, nam áo bơi kèm quần bơi.
