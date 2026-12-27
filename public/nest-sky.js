@@ -4,7 +4,9 @@ import {glare} from './nest-motion.js';
 import {kit} from './nest-kit.js';
 import {items} from './nest-data.js';
 import {cell,storey} from './nest-rules.js';
-import {airNow,partOf,passAt} from './nest-weather.js';
+import {serverNow} from './clock.js';
+import {airNow,flightAt,openSky,partOf} from './nest-weather.js';
+import {halfTime,timedBy} from './nest-flyway.js';
 import {orbs} from './nest-orbs.js';
 import {cloudField} from './nest-clouds.js';
 import {beasts} from './nest-beasts.js';
@@ -167,7 +169,7 @@ void main(){vec2 q=gl_PointCoord-.5;float k,l=length(q);vec3 c=mix(uColor,uOther
 #endif
  if(k*vA<.01)discard;gl_FragColor=vec4(c,k*vA*uAlpha);}`;
 
-export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,home,camera,goal,view,indoors=()=>false,say,changed}){
+export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,home,camera,goal,view,indoors=()=>false,people=()=>[{id:'',x:0}],say,changed}){
  let look={hour:'sang',sky:'nang',season:'ha'},calm=false,was=null,now=null,want=null,next=0,seenAir='',flash=0,bolt=0,later=0,blossom=false,envKey='',skyKey='',shine=1,room=0;
  const moved=new T.Vector3(),fall=new T.Vector3(),v=new T.Vector3();
  // The picture behind everything.
@@ -184,7 +186,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   for(let i=0;i<13;i++)clouds.add(new T.Mesh(puff[i%3],puffMat))
  }else field=cloudField({group,low});
  // ---- Sun, moon and stars, rainbow, lightning ------------------------------------
- let bow=null,spark=null;const bodies=orbs({group,low,cpu,renderer}),fauna=beasts({group,low,cpu,camera,goal,lot,roof:()=>(home()?.floors.filter(f=>f.tiles.size).length||1)*storey+1.6,say:what=>say?.(what)});let passed=null;const rnd=(n=>()=>(n=n*16807%2147483647)/2147483647)(77);
+ let bow=null,spark=null;const bodies=orbs({group,low,cpu,renderer}),fauna=beasts({group,low,cpu,camera,homes:()=>[{x:0,w:lot().w,d:lot().d},...isles],say:what=>say?.(what)});let passed=null,watched=0,timed=null;const rnd=(n=>()=>(n=n*16807%2147483647)/2147483647)(77);
  const plain=o=>({transparent:true,depthWrite:false,fog:false,toneMapped:false,...o});
  {
   const ring=new T.RingGeometry(34,40,low?36:72,7,0,Math.PI),at=ring.attributes.position,rgb=[],hues=[0x8f6bd8,0x5f86e6,0x4fb6e2,0x62c98a,0xf2dc5c,0xf5a04e,0xe8615c];
@@ -259,12 +261,19 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   const words=was.sky+was.season+partOf(was.t);if(words!==seenAir){if(seenAir&&!jump)say?.({...was});seenAir=words}
   if(!now||jump){now={...want};easing=false;settle()}else easing=true
  }
- // Is it time for the dragon of the day, or the whale of the night?
- function watch(){
-  const clock=Date.now(),{n,at}=passAt(clock);if(passed===n||clock<at)return;
-  passed=n;if(clock-at<25000&&!calm&&look.season==='auto'&&look.hour==='auto')fly(now.night>.6?'whale':now.night<.25?'dragon':'',n)
+ // Is the dragon of the day in the air, or the whale of the night? The clock and the
+ // homes with somebody in them say it, never this device alone. Whoever comes while
+ // it flies sees the rest of the way.
+ function watch(at){
+  if(at<watched)return;watched=at+500;fauna.tick();
+  if(calm||look.season!=='auto'||look.hour!=='auto'){fauna.stop();passed=null;return}
+  const q=flightAt(serverNow(),Math.max(...Object.values(halfTime)));if(!q||passed===q.n)return;
+  passed=q.n;const dark=airMix(airNow(openSky(),{now:q.at})).night;
+  // After a jump to another home the same flight goes on, timed as before.
+  const all=people(),by=timed?.n===q.n&&all.find(h=>h.id===timed.id)||timedBy(all);timed={n:q.n,id:by.id};
+  fly(dark>.6?'whale':dark<.25?'dragon':'',{time:q.at,pace:q.pace,turned:q.n%2>0,at:by.x})
  }
- const fly=(kind,n=0)=>{if(kind)fauna.start(kind,{turned:n%2>0})};
+ const fly=(kind,o={})=>{if(kind)fauna.start(kind,o)};
  function settle(){apply();reflect();const key=[now.x,now.y,now.z].map(n=>n.toFixed(1)).join();if(key!==sunAt){sunAt=key;sunPlace()}changed()}
  function strike(){
   const p=spark.geometry.attributes.position,r=rnd()*Math.PI*2,far=52;let x=Math.sin(r)*far,z=Math.cos(r)*far,y=26;
@@ -273,16 +282,18 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
  return {
   get look(){return look},get at(){return was},get now(){return now},
   // `null` as a season means none: rooms of guests have no snow or leaves.
-  set(next,o={}){look={hour:'sang',sky:'nang',...next};if('calm' in o)calm=o.calm;aim(performance.now(),!!o.now||!now)},
+  set(next,o={}){look={hour:'sang',sky:'nang',...next};if(o.now){fauna.stop();passed=null;watched=performance.now()+1500}if('calm' in o)calm=o.calm;aim(performance.now(),!!o.now||!now)},
   calm(on){if(calm!==on){calm=on;aim()}},
   // The homes next door: a cloud that drifts there sinks below them.
-  beside(list){isles=list},
+  beside(list){isles=list;fauna.relay()},
+  // The player walked over a bridge: the next home is the middle now.
+  moved(dx){fauna.moved(dx);fauna.relay()},
   layClouds(){field?.lay(lot().w);if(!clouds)return;const r=lot().w*.8+7;clouds.children.forEach((m,i)=>{const a=i*2.4,d=r+((i*37)%11);const y=-7.5+((i*53)%9)*.95+(i%4?0:1);m.userData={a,d,y,s:1+((i*29)%7)/5};m.position.set(Math.sin(a)*d,y,Math.cos(a)*d);m.scale.setScalar(m.userData.s);m.rotation.y=a})},
   sunPlace,fly,
   // Does anything here need new pictures? A still sky lets the game rest.
   get busy(){return easing||flash>0||fauna.busy||!cpu&&!!now&&(now.rain+now.snow+now.petal+now.leaf+now.flutter+now.fluff+now.fly+now.lantern+now.night*(now.grey<.9?1:0)>.02||blossom)},
   tick(at,dt){
-   if(!now)return;if(at>next){aim(at);watch()}
+   if(!now)return;if(at>next)aim(at);watch(at);
    if(easing){easing=blend(1-Math.exp(-dt*(quick?1.5:.7)));settle()}
    if(now.storm>.5&&!calm){
     if(!later)later=at+4000+Math.random()*7000;

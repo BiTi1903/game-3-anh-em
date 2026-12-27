@@ -11,6 +11,13 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Sửa mái tầng dưới còn dính khi xây lầu: chỗ tầng trên đã che, kể cả ô thông tầng và lỗ cầu thang, không còn mái chui lên. Mái tầng trên che kín cả ô thông tầng.
 - Mọi thao tác hoàn tác được. Không đổi giá hay luật tính điểm.
 - Đã chạy các bài test Tổ Ấm và thử trên máy ảo từ 320 tới 1024, dọc và ngang. Chưa thử trên điện thoại thật.
+## 27/12/2026 · Tổ Ấm: rồng và cá voi chỉ bay ngoài trời, mọi người thấy chung một con
+
+- Rồng và cá voi ngân hà bay vòng phía sau các nhà, cách mép đảo vài mét, không bao giờ bay vào đất hay vào trong nhà. Trước đây mỗi máy tự vạch đường bay theo camera của mình.
+- Ai ở cùng nhà hoặc ở nhà bên cạnh thấy cùng một con, cùng lúc và cùng chỗ, tính theo giờ máy chủ. Vào giữa chừng thì thấy đoạn còn lại, đi qua cầu thì rồng vẫn ở nguyên chỗ.
+- Rồng gầm một lần khi đang bay tới và một lần khi ngang nhà.
+- Khi rồng ở ngoài khung hình, game không vẽ thêm.
+- Đã chạy bài test nest liên quan, thử hai người chơi ở hai nhà cạnh nhau trên máy ảo, màn dọc và ngang. Chưa thử hai điện thoại thật.
 ## 27/12/2026 · Tổ Ấm: bỏ Cát trăng, thêm đất và gạch đẹp (PR 101)
 
 - Bỏ đất **Cát trăng**, thay bằng **Đồng hoa sao** phát sáng ban đêm. Nhà đã mua Cát trăng tự có Đồng hoa sao, không mất tiền.

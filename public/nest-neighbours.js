@@ -19,9 +19,9 @@ export function besides(row,at){
  return next===last?[{side:i?-1:1,id:next}]:[{side:1,id:next},{side:-1,id:last}]
 }
 // One row for as long as the page is open, asked again after a while.
-let row=null,asked=0,owner;const homes=new Map();
+let row=null,asked=0,owner,self='';const homes=new Map();
 export function neighbourhood({profile,visit,known}){
- if(owner!==profile){owner=profile;row=null;homes.clear()}
+ if(owner!==profile){owner=profile;row=null;self='';homes.clear()}
  async function home(id){
   const old=homes.get(id);if(old&&Date.now()-old.at<fresh)return old;
   try{const {nest,name}=await visit({garden:'home',target:id}),got={id,name,nest,at:Date.now()};homes.set(id,got);return got}
@@ -30,7 +30,7 @@ export function neighbourhood({profile,visit,known}){
  return {
   // The homes beside `at`. A friend whose home is closed today is passed over.
   async beside(at){
-   if(!row||Date.now()-asked>fresh){const {homes:all,me}=await visit({garden:'homes',known:known()});row=rowOf(all,known(),me);asked=Date.now()}
+   if(!row||Date.now()-asked>fresh){const {homes:all,me}=await visit({garden:'homes',known:known()});row=rowOf(all,known(),me);self=me||'';asked=Date.now()}
    for(let tries=0;tries<4;tries++){
     const list=besides(row,at),found=await Promise.all(list.map(q=>q.id?home(q.id):{id:''}));
     if(found.every(Boolean))return list.map((q,i)=>({...q,...found[i]}));
@@ -38,6 +38,8 @@ export function neighbourhood({profile,visit,known}){
    }
    return []
   },
+  // The id that the others know the player by.
+  get me(){return self},
   keep(id,name,nest){homes.set(id,{id,name,nest,at:Date.now()})}
  }
 }
