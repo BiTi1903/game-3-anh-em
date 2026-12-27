@@ -1,9 +1,9 @@
-import {cols,rows,plants,field,forms} from './guard-data.js?v=160d67ce0a0f';
-import {icy,fogFrom,hidden,hexed,dropAt,partners} from './guard-rules.js?v=160d67ce0a0f';
-import {lands,scenery,cottage,tree,dots,ball,oval,shape,line,star,lawn} from './guard-scene.js?v=160d67ce0a0f';
-import {picture} from './picture.js?v=160d67ce0a0f';
-import {reactions,juice} from './guard-react.js?v=160d67ce0a0f';
-import {produce} from './planters.js?v=160d67ce0a0f';
+import {cols,rows,plants,field,forms} from './guard-data.js?v=adb9cd8b8183';
+import {icy,fogFrom,hidden,hexed,dropAt,partners} from './guard-rules.js?v=adb9cd8b8183';
+import {lands,scenery,cottage,tree,dots,ball,oval,shape,line,star,lawn} from './guard-scene.js?v=adb9cd8b8183';
+import {picture} from './picture.js?v=adb9cd8b8183';
+import {reactions,juice} from './guard-react.js?v=adb9cd8b8183';
+import {produce} from './planters.js?v=adb9cd8b8183';
 // Drawing for Vườn Hộ Vệ. Every figure is painted once into its own small
 // canvas and copied afterwards, so a crowded lawn costs little more than an
 // empty one. A foe's unit is half the width of its body, feet at y=1.

@@ -1,14 +1,14 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels,portals,bridges} from './nest-data.js?v=160d67ce0a0f';
-import {bySquare,gainSkin,hasSkin,nestState,packs,shineCost} from './nest-rules.js?v=160d67ce0a0f';
-import {judge} from './nest-orders.js?v=160d67ce0a0f';
-import * as view from './nest-view.js?v=160d67ce0a0f';
-import {kindOf,lacks} from './nest-price.js?v=160d67ce0a0f';
-import {site} from './site.js?v=160d67ce0a0f';
-import {cover} from './nest-loading.js?v=160d67ce0a0f';
-import {isShare,shares} from './nest-share.js?v=160d67ce0a0f';
-import {knownFriends} from './known-friends.js?v=160d67ce0a0f';
-import {modes,views} from './nest-page.js?v=160d67ce0a0f';
+import {items,levels,portals,bridges} from './nest-data.js?v=adb9cd8b8183';
+import {bySquare,gainSkin,hasSkin,nestState,packs,shineCost} from './nest-rules.js?v=adb9cd8b8183';
+import {judge} from './nest-orders.js?v=adb9cd8b8183';
+import * as view from './nest-view.js?v=adb9cd8b8183';
+import {kindOf,lacks} from './nest-price.js?v=adb9cd8b8183';
+import {site} from './site.js?v=adb9cd8b8183';
+import {cover} from './nest-loading.js?v=adb9cd8b8183';
+import {isShare,shares} from './nest-share.js?v=adb9cd8b8183';
+import {knownFriends} from './known-friends.js?v=adb9cd8b8183';
+import {modes,views} from './nest-page.js?v=adb9cd8b8183';
 
 export function nestTaps(app){
  const {

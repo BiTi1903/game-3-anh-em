@@ -1,10 +1,10 @@
-import {numbers,table,derive} from './numbers.js?v=160d67ce0a0f';
-import {sets} from './nest-treasure.js?v=160d67ce0a0f';
-import {special} from './nest-special.js?v=160d67ce0a0f';
-import {purse} from './shop-numbers.js?v=160d67ce0a0f';
-import {vipJobs,ruleNames} from './nest-vip.js?v=160d67ce0a0f';
-import {hangs,heightOf} from './nest-tops.js?v=160d67ce0a0f';
-export {nestPay} from './nest-pay.js?v=160d67ce0a0f';
+import {numbers,table,derive} from './numbers.js?v=adb9cd8b8183';
+import {sets} from './nest-treasure.js?v=adb9cd8b8183';
+import {special} from './nest-special.js?v=adb9cd8b8183';
+import {purse} from './shop-numbers.js?v=adb9cd8b8183';
+import {vipJobs,ruleNames} from './nest-vip.js?v=adb9cd8b8183';
+import {hangs,heightOf} from './nest-tops.js?v=adb9cd8b8183';
+export {nestPay} from './nest-pay.js?v=adb9cd8b8183';
 // Everything that can stand in Tổ Ấm and what it costs. The page and the server
 // read the same tables. Ids are saved in player profiles: never rename one.
 
@@ -13,7 +13,9 @@ const prices=numbers('nest.tele',{area:'nest',title:'Hiệu ứng Tele'},{
  prism:[25,'Cánh Pha Lê',{unit:'kim cương',min:1}],nova:[60,'Thiên Hà',{unit:'kim cương',min:1}],
  ray:[650,'Trụ Ánh Sáng',{unit:'vàng',min:1}],sakura:[1900,'Mưa Hoa Đào',{unit:'vàng',min:1}],
  frost:[2700,'Băng Tinh',{unit:'vàng',min:1}],rune:[35,'Thánh Trận',{unit:'kim cương',min:1}],
- aurora:[48,'Cực Quang',{unit:'kim cương',min:1}]
+ aurora:[48,'Cực Quang',{unit:'kim cương',min:1}],
+ phoenix:[900,'Phượng Hoàng Lửa',{unit:'kim cương',min:1}],dragons:[1400,'Song Long Chầu Nguyệt',{unit:'kim cương',min:1}],
+ astral:[2200,'Cổng Thần Vũ Trụ',{unit:'kim cương',min:1}]
 });
 export const bridges={
  wood:{name:'Gỗ đèn lồng',half:1.15},
@@ -33,7 +35,11 @@ export const portals={
  sakura:{name:'Mưa Hoa Đào',get price(){return prices.sakura}},
  frost:{name:'Băng Tinh',get price(){return prices.frost}},
  rune:{name:'Thánh Trận',get gems(){return prices.rune}},
- aurora:{name:'Cực Quang',get gems(){return prices.aurora}}
+ aurora:{name:'Cực Quang',get gems(){return prices.aurora}},
+ // grand: the masterpieces, drawn in nest-portals-grand.js and listed first in the shop
+ phoenix:{name:'Phượng Hoàng Lửa',grand:true,get gems(){return prices.phoenix}},
+ dragons:{name:'Song Long Chầu Nguyệt',grand:true,get gems(){return prices.dragons}},
+ astral:{name:'Cổng Thần Vũ Trụ',grand:true,get gems(){return prices.astral}}
 };
 
 export const cats=[

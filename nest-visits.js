@@ -1,12 +1,13 @@
 // Visits: finding friends, calling on them, and the neighbours over the bridge.
-import {knownFriends,rememberFriend} from './known-friends.js?v=160d67ce0a0f';
-import {walkways} from './nest-walk.js?v=160d67ce0a0f';
-import {decode,lotOf} from './nest-rules.js?v=160d67ce0a0f';
-import * as view from './nest-view.js?v=160d67ce0a0f';
-import {openSky} from './nest-weather.js?v=160d67ce0a0f';
-import {neighbourhood} from './nest-neighbours.js?v=160d67ce0a0f';
-import {offlineTime} from './plaza.js?v=160d67ce0a0f';
-import {cover,sips} from './nest-loading.js?v=160d67ce0a0f';
+import {knownFriends,rememberFriend} from './known-friends.js?v=adb9cd8b8183';
+import {walkways} from './nest-walk.js?v=adb9cd8b8183';
+import {decode,lotOf} from './nest-rules.js?v=adb9cd8b8183';
+import * as view from './nest-view.js?v=adb9cd8b8183';
+import {portals} from './nest-data.js?v=adb9cd8b8183';
+import {openSky} from './nest-weather.js?v=adb9cd8b8183';
+import {neighbourhood} from './nest-neighbours.js?v=adb9cd8b8183';
+import {offlineTime} from './plaza.js?v=adb9cd8b8183';
+import {cover,sips} from './nest-loading.js?v=adb9cd8b8183';
 
 export function nestVisits(app){
  const {ui,name,profile,tone,toast,esc,offline,visit,find,mine,free,picture,count,bar,dock,drawer,setMode,skyline,furnish,openSheet,shut,visitor,box}=app;
@@ -93,11 +94,12 @@ export function nestVisits(app){
    const scene=ui.scene;
    scene.set({f,out:false});ui.onFloor=f;app.put(near);
    scene.hero.yaw=Math.atan2(x-near.x,z-near.z);
-   approach({x:(near.x+x)/2,z:(near.z+z)/2});rememberFriend(target);
-   if(change)await scene.prepare(sips());
+   // A masterpiece needs the middle of the picture.
+   approach(portals[ui.state.portal].grand?near:{x:(near.x+x)/2,z:(near.z+z)/2});rememberFriend(target);
+   app.warmFlash(ui.state.portal);if(change)await scene.prepare(sips());
    if(!ui.alive)return;
    way.close();appear();
-   toast((change&&app.whyLocked())||'Đã đến cạnh '+friend.name+'.')
+   told((change&&app.whyLocked())||'Đã đến cạnh '+friend.name+'.')
   }catch(e){way.close();if(ui.alive)toast(e.message||'Chưa thể Tele. Thử lại nhé.')}
   finally{ui.arriving=null;way.close()}
  }
@@ -108,12 +110,14 @@ export function nestVisits(app){
   else{app.walkView();Object.assign(scene.goal,{x:hero.x,y:hero.y+1.3,z:hero.z})}
   app.side();scene.flush()
  }
- function appear(){tone('unlock');app.flash(ui.state.portal,ui.scene.hero);app.announceArrival()}
+ function appear(){const {portal}=ui.state;tone(portals[portal].grand?'tele:'+portal:'unlock');app.flash(portal,ui.scene.hero);app.announceArrival()}
+ // Words wait until a masterpiece is over, so that they do not cover it.
+ const told=words=>{const wait=portals[ui.state.portal].grand?app.flashTime(ui.state.portal):0,{id}=ui.ctx;if(!wait)toast(words);else setTimeout(()=>{if(ui.alive&&ui.ctx.id===id)toast(words)},wait)};
  // The way back from a friend: the effect takes the player away here and sets them
  // down at their own door. A room built for a guest is left as before.
  async function goBack(){
   if(ui.arriving)return;
-  tone('back');
+  const {portal}=ui.state;tone('back');
   if(ui.ctx.kind!=='guest'||ui.mode!=='walk'||!ui.scene.hero){app.goHome();return}
   let way;
   ui.homing=true;ui.arriving={close(){way?.close()}};box.classList.add('homing');
@@ -121,15 +125,16 @@ export function nestVisits(app){
    shut();
    const p=ui.scene.pose()?.p;
    if(p){
-    app.flash(ui.state.portal,{f:ui.scene.view.f,x:p[2],y:p[3],z:p[4],follow:true});
-    await new Promise(done=>setTimeout(done,900));if(!ui.alive)return
+    if(portals[portal].grand)tone('tele:'+portal);
+    app.flash(portal,{f:ui.scene.view.f,x:p[2],y:p[3],z:p[4],follow:true});
+    await new Promise(done=>setTimeout(done,app.leaveTime(portal)));if(!ui.alive)return
    }
    way=cover({title:'Tele',say:'Đang về nhà…',ready:'Về tới nhà rồi!',soft:true}).take(null);
    const rest=sips(),{plan,level,own,skins:paid,counts}=ui.state;await new Promise(done=>setTimeout(done,200));
    if(!ui.alive||!await furnish(way,rest,decode(plan,{level,own,paid,counts}).items,.2,.75))return;
    app.unflash();app.goHome();approach(ui.scene.hero);
    way.step(.9);await ui.scene.prepare(rest);if(!ui.alive)return;
-   way.close();appear();toast('Về tới nhà rồi!')
+   way.close();appear();told('Về tới nhà rồi!')
   }catch(e){
    console.error(e);if(ui.alive&&ui.ctx.kind==='guest')app.goHome()
   }finally{ui.arriving=null;ui.homing=false;box.classList.remove('homing');way?.close()}

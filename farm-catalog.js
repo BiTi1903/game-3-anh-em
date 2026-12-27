@@ -1,4 +1,4 @@
-import {derive,numbers,table} from './numbers.js?v=160d67ce0a0f';
+import {derive,numbers,table} from './numbers.js?v=adb9cd8b8183';
 
 // Never reorder crops, recipes or species. Saved plots and jobs use their indices.
 // Name, growing seconds, growth points for a pet, garden points needed, then the

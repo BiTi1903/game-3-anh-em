@@ -1,4 +1,4 @@
-import {icon} from './nest-view.js?v=160d67ce0a0f';
+import {icon} from './nest-view.js?v=adb9cd8b8183';
 // Something rare runs or flies past the homes, often behind the player's back. A line
 // at the top says so, and one tap takes the camera to it. The way back is one tap too,
 // and it comes back by itself when the show is over.
@@ -16,7 +16,7 @@ export function wordsOf(kind,dark){const q=calls[kind];return q?.[dark?'night':'
 export function nestGaze(app){
  const {ui,box,find,tone}=app;
  let looked=0,shown='';const seen=new Set();
- const calm=()=>ui.mode==='walk'&&ui.scene.hero&&!ui.arriving&&!ui.guide?.on&&!ui.sheetName&&!ui.shooting&&!ui.outing?.on()&&!ui.scene.crossing;
+ const calm=()=>ui.mode==='walk'&&ui.scene.hero&&!ui.arriving&&!ui.guide?.on&&!ui.sheetName&&!ui.shooting&&!ui.outing?.on()&&!ui.scene.crossing&&!document.querySelector('.nsFlash.grand');
  // The first that the player has neither seen nor waved away.
  const next=()=>calm()?ui.scene.rare.find(q=>q.left>enough&&!seen.has(q.id)):null;
  function hide(){if(shown){shown='';find('.nsCall').hidden=true}}

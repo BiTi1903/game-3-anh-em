@@ -1,6 +1,6 @@
-import {art} from './farm-art.js?v=160d67ce0a0f';
-import {crops} from './farm.js?v=160d67ce0a0f';
-import {unseen} from './resources.js?v=160d67ce0a0f';
+import {art} from './farm-art.js?v=adb9cd8b8183';
+import {crops} from './farm.js?v=adb9cd8b8183';
+import {unseen} from './resources.js?v=adb9cd8b8183';
 // A crop, a feed or a dish goes by its picture. Its name stays for a screen
 // reader and the pointer, and the page behind every "?" spells it out.
 export {unseen};

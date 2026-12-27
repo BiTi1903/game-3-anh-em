@@ -1,5 +1,5 @@
-import {known} from './sound-bank.js?v=160d67ce0a0f';
-import {deck} from './sound-chance.js?v=160d67ce0a0f';
+import {known} from './sound-bank.js?v=adb9cd8b8183';
+import {deck} from './sound-chance.js?v=adb9cd8b8183';
 // Which recording answers each action. Every button in the game shares one
 // sound, `tap`; a name that is not listed here is a button.
 //
@@ -98,6 +98,10 @@ const scores={
  'nest:open':()=>[['lid',0,.8,1.1],...run('jewel',lids(),.14,.5,.18)],
  'nest:box':()=>[['lid',0,.45,1.2],...box()],
  'nest:tune':box,
+ // The grand Tele effects, timed to what is seen: see `acts` in nest-portals-grand.js.
+ 'tele:phoenix':()=>[['trip',0,.8,.8],['g.fire',.35,.7,.8],['g.blaze',.95,1,1],['g.boom',1,.7,.85],...run('jewel',[0,4,7,12,16],.11,.42,1.3)],
+ 'tele:dragons':()=>[['g.wave',.1,.7,1],['o.dragon',.35,1.3,1.05],...run('jewel',[0,3,7,10,12,15,19],.14,.36,1.1),['o.dragon',2.15,1,.88],['g.star',2.4,.9,1]],
+ 'tele:astral':()=>[['g.omen',0,.6,1.1],['g.portal',.55,1,1],['g.boom',.8,.55,.7],...run('jewel',[12,7,16,11,19,14,24],.16,.34,1.1),['level',3.8,.5,1.1]],
  'nest:works':()=>{
   const parts=[];let at=0;
   for(let i=0;i<4;i++){parts.push(['cannon',at,.5,1.1+Math.random()*.3],['blast',at+.75+Math.random()*.35,.42,.92+Math.random()*.4]);if(i%2)parts.push(['jewel',at+1.05,.35,1.1+Math.random()*.4]);at+=.35+Math.random()*.5}
