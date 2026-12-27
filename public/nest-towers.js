@@ -1,50 +1,14 @@
 import {shade} from './nest-kit.js';
-import {storey,wallHigh,cell} from './nest-rules.js';
+import {storey,cell} from './nest-rules.js';
+import {tau,gold,cornersOf,footOf,cut,shard,finial,pennant,cone,lancet,away,middle} from './nest-tower-parts.js';
+import {palaces,palaceTiles,palaceShine} from './nest-palaces.js';
+export {cornersOf,footOf};
 // What stands on the roofs of the grand homes in nest-manors.js, and the towers
 // at their corners. A tower runs down to the ground, or to the first floor that
 // is in its way, so it never comes through a room. Heights count from the top of
 // the walls that carry the roof.
-const tau=Math.PI*2,gold=[0xf2bd48,'metal'];
-// The outer corners of a roof, the longest sides first, and none too close to another.
-export function cornersOf(cells,most=8){
- const has=new Set(cells.map(([x,z])=>cell(x,z))),run=(x,z,dx,dz,ox,oz)=>{let n=0;while(has.has(cell(x+dx*n,z+dz*n))&&!has.has(cell(x+dx*n+ox,z+dz*n+oz)))n++;return n},out=[];
- for(const [x,z] of cells)for(const dx of [-1,1])for(const dz of [-1,1]){
-  if(has.has(cell(x+dx,z))||has.has(cell(x,z+dz)))continue;
-  const side=Math.min(run(x,z,-dx,0,0,dz),run(x,z,0,-dz,dx,0));if(side>=2)out.push({x:x+(dx>0),z:z+(dz>0),dx,dz,side})
- }
- return out.sort((a,b)=>b.side-a.side).filter((q,i,all)=>!all.slice(0,i).some(o=>Math.hypot(o.x-q.x,o.z-q.z)<1.9)).slice(0,most)
-}
-// How far down a round tower at x, z may reach.
-export function footOf(home,f,x,z,r){
- const top=f*storey+wallHigh;
- for(let g=f-1;g>=0;g--)for(const [a,b] of [[0,0],[r,0],[-r,0],[0,r],[0,-r]])if(home.floors[g].tiles.has(cell(Math.floor(x+a),Math.floor(z+b))))return (g+1)*storey-.12-top;
- return -.06-top
-}
-// Rings of [radius, height] joined by flat faces, each with a light of its own.
-const lights=[.3,-.04,.16,-.18,.46,.06,-.1,.24];
-function cut(k,x,y,z,outline,inks,look='gem',n=6,turn=0){
- const rows=outline.map(([r,h],j)=>r?Array.from({length:n},(_,i)=>{const a=(i+turn+(j%2?.5:0)*(n>6?1:0))/n*tau;return [x+Math.sin(a)*r,y+h,z+Math.cos(a)*r]}):[[x,y+h,z]]);
- for(let j=0;j<rows.length-1;j++){const p=rows[j],q=rows[j+1];for(let i=0;i<n;i++){
-  const tint=m=>[shade(inks[(i+j+m)%inks.length],lights[(i*3+j*5+m)%8]),look],a=p[i%p.length],b=p[(i+1)%p.length],c=q[(i+1)%q.length],d=q[i%q.length];
-  if(p.length>1)k.face([a,b,c],tint(0));if(q.length>1)k.face([a,c,d],tint(p.length>1?2:0))
- }}
-}
-const shard=(k,x,y,z,r,h,inks,o={})=>k.at(x,y,z,o,()=>cut(k,0,0,0,[[r*.72,0],[r,h*.2],[r*.86,h*.72],[0,h]],inks,o.look));
-const finial=(k,x,y,z,s=1,c=gold)=>k.lathe(x,y,z,[[.09,0],[.05,.09],[.12,.2],[.12,.28],[.04,.4],[.065,.48],[.02,.58],[0,.95]].map(([r,h])=>[r*s,h*s]),c,12);
-const pennant=(k,x,y,z,s,c,a=.6)=>{k.rod(x,y,z,x,y+1.15*s,z,.022*s,gold,{s:6});k.at(x,y+.72*s,z,{ry:a},()=>k.weave((u,v)=>[u*.72*s+.02,(v-.5)*.4*s*(1-u*.85)+Math.sin(u*5)*.04*s,Math.sin(u*6)*.07*s],8,3,c));k.at(x,y+.72*s,z,{ry:a},()=>k.weave((u,v)=>[u*.72*s+.02,(v-.5)*.4*s*(1-u*.85)+Math.sin(u*5)*.04*s,Math.sin(u*6)*.07*s-.004],8,3,c,true));k.ball(x,y+1.17*s,z,.05*s,.05*s,.05*s,gold,8)};
-// A round roof whose tiles lie in rings.
-function cone(k,x,y,z,r,h,tint,s=22,sway=.16){
- const n=Math.max(5,Math.round(h/.28)),line=t=>r*((1-t)*(1-sway)+(1-t)**2.4*sway),c=[tint,'satin'],dark=[shade(tint,-.2),'satin'];
- for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n;k.lathe(x,y,z,[[line(a)+.025,a*h-.03],[line(a)+.03,a*h+.02],[Math.max(.012,line(b)-.004),b*h+.01]],i%2?c:dark,s)}
-}
-// A window that is lit from within, on the side that looks along `a`.
-function lancet(k,x,y,z,r,a,h,rim,light=[0xffdf9a,'glow']){
- k.at(x,y,z,{ry:a},()=>{k.at(0,0,r-.012,()=>{k.slab(0,h/2,0,[[-.115,-h/2-.03],[.115,-h/2-.03],[.115,h/2-.1],[.06,h/2-.01],[0,h/2+.04],[-.06,h/2-.01],[-.115,h/2-.1]],1,1,.05,rim,.008);k.slab(0,h/2,.03,[[-.075,-h/2+.01],[.075,-h/2+.01],[.075,h/2-.11],[.04,h/2-.045],[0,h/2-.01],[-.04,h/2-.045],[-.075,h/2-.11]],1,1,.03,light,.004);k.box(0,.01,.05,.012,h-.04,.02,rim,.003);k.box(0,h*.5,.05,.15,.014,.02,rim,.003);k.box(0,-.07,.02,.3,.05,.12,rim,.012)})})
-}
-const away=q=>Math.atan2(q.dx,q.dz);
-const middle=(r,H,X,Z,Q)=>{const x=r.x+r.w/2,z=r.z+r.d/2;return [x,H(Math.round((x-X)*Q),Math.round((z-Z)*Q)),z]};
-
 const looks={
+ ...palaces,
  // Biệt thự trong suốt: a thin floating slab, a line of light under its edge and
  // panes between slim beams.
  sky({k,outside,cells,low}){
@@ -141,16 +105,18 @@ const looks={
   })
  }
 };
-export const hasSkyline=look=>Object.hasOwn(looks,look);
+export const hasSkyline=look=>Object.hasOwn(looks,look),isPalace=look=>Object.hasOwn(palaces,look);
 // Dress a finished roof. `rects` are the parts it is made of, the largest first.
 // The towers of an upper floor need the place of those below that would touch them.
+const apart={sea:2.2};
 export function skyline(look,o){
  const {home,f,cells}=o,above=[...home.floors[f+1]?.tiles.values()||[]].map(t=>[t.x,t.z]),over=above.length?cornersOf(above,40):[];
- looks[look]({...o,corners:cornersOf(cells,40).filter(q=>!over.some(p=>Math.hypot(p.x-q.x,p.z-q.z)<3.2)).slice(0,o.low?5:8)})
+ looks[look]({...o,corners:cornersOf(cells,40).filter(q=>!over.some(p=>Math.hypot(p.x-q.x,p.z-q.z)<(apart[look]||3.2))).slice(0,o.low?5:8)})
 }
 
 // The tiles of the roofs with colours of their own, on one square of the roof.
 export const manorTiles={
+ ...palaceTiles,
  crystal(g,N,tone){
   const css=(h,k)=>'rgba('+(h>>16)+','+(h>>8&255)+','+(h&255)+','+k+')',base=Number.parseInt(tone.slice(1),16),inks=[0x5fb0ee,0x5f7de6,0xa870ea,0x45b9dc,shade(base,.1)],s=N/2;g.clearRect(0,0,N,N);
   for(let j=0;j<2;j++)for(let i=0;i<2;i++){const x=i*s,y=j*s,m=[x+s/2,y+s/2],p=[[x,y],[x+s,y],[x+s,y+s],[x,y+s]];p.forEach((a,n)=>{const b=p[(n+1)%4],q=g.createLinearGradient(...m,(a[0]+b[0])/2,(a[1]+b[1])/2);q.addColorStop(0,css(inks[(i*2+j+n)%5],.95));q.addColorStop(1,css(inks[(i+j*3+n*2)%5],.6));g.fillStyle=q;g.beginPath();g.moveTo(...m);g.lineTo(...a);g.lineTo(...b);g.fill();g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2.5;g.stroke()})}
@@ -164,4 +130,6 @@ export const manorTiles={
   for(const [x,y] of [[40,190],[84,150],[132,166],[170,112],[222,96]]){g.fillStyle='#ffeeb0';g.beginPath();g.arc(x,y,4,0,7);g.fill()}
  }
 };
-export const manorShine={crystal:[.05,.05],astral:[.22,.12]};
+export const manorShine={crystal:[.05,.05],astral:[.22,.12],...palaceShine};
+// Roofs that shine a little by themselves, so that the night does not swallow them.
+export const manorEmber={astral:.35,sea:.2,phoenix:.3};

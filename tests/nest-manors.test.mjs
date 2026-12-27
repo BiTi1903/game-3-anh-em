@@ -14,7 +14,7 @@ const all=Object.values(manors),before=level=>({coins:0,nest:nestState({start:0,
 const bought=(prev,...ids)=>{const nest=structuredClone(prev.nest);for(const id of ids){const m=manors[id];nest.manors.push(id);for(const [k,n] of Object.entries(m.own))nest.own[k]=(nest.own[k]||0)+n;for(const k of m.skins)if(!nest.skins.includes(k))nest.skins.push(k);for(const [k,n] of Object.entries(m.counts))nest.counts[k]=(nest.counts[k]||0)+n}return {...prev,nest}};
 
 test('Every grand home stands whole on the land of its level, and each room can be reached',()=>{
- assert.equal(all.length,5);assert.ok(!isManor('toString')&&!isManor(3));
+ assert.equal(all.length,7);assert.ok(!isManor('toString')&&!isManor(3));
  for(const m of all){
   const level=m.level,lot=lotOf(level),home=decode(m.plan,{level,own:m.own,paid:m.skins,counts:m.counts});
   assert.deepEqual(encode(home),JSON.parse(JSON.stringify(m.plan)),m.name);

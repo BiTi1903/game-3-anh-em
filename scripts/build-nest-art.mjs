@@ -136,7 +136,7 @@ await page.evaluate(async()=>{
   s.dispose?.();box.remove();return out.toDataURL('image/webp',.84)
  };
  // How far the camera stands, how high and how far in front it looks.
- const manorLooks={kinh:[34,2.6,-.5],colau:[47,6,0],phale:[47,6,0],hoanggia:[56,6.4,0],nganha:[52,5.4,0]};
+ const manorLooks={kinh:[34,2.6,-.5],colau:[47,6,0],phale:[47,6,0],hoanggia:[56,6.4,0],nganha:[52,5.4,0],longcung:[62,8.4,0],thiencung:[66,8.6,0]};
  // The home on the button of Tổ Ấm: the finest one a player can build, a palace
  // on the clouds with golden domes. Each wing is a room of its own, so that it
  // gets a dome of its own.
@@ -175,6 +175,6 @@ if(all||want.includes('skins'))await save('nest-skins',await page.evaluate(()=>w
 if(all||want.includes('bridges'))await save('nest-bridges',await page.evaluate(()=>window.bridges()));
 if(all||want.includes('build'))await save('nest-build',await page.evaluate(()=>window.build()));
 for(const i of [0,1,2])if(all||want.includes('start'))await save('nest-start'+i,await page.evaluate(n=>window.start(n),i));
-for(const id of ['kinh','colau','phale','hoanggia','nganha'])if(all||want.includes('manor-'+id))for(const [hour,end] of [['sang',''],['toi','-toi']])await save('nest-manor-'+id+end,await page.evaluate(([k,h])=>window.manor(k,h),[id,hour]));
+for(const id of ['kinh','colau','phale','hoanggia','nganha','longcung','thiencung'])if(all||want.includes('manor-'+id))for(const [hour,end] of [['sang',''],['toi','-toi']])await save('nest-manor-'+id+end,await page.evaluate(([k,h])=>window.manor(k,h),[id,hour]));
 if(all||want.includes('house'))await save('nest-house',await page.evaluate(()=>window.house()))
 },{webgl:true});

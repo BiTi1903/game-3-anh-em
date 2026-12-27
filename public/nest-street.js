@@ -6,6 +6,7 @@ import {bodyOf} from './nest-motion.js';
 import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,tallRule,wallSides,freeGroup} from './nest-build.js';
 import {roomsOf,lotOf,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js';
 import {leafy,roofPicture} from './nest-sky.js';
+import {loadClay} from './nest-sculpt.js';
 import {cornerMesh} from './nest-season.js';
 import {stageOf} from './nest-finds.js';
 import {sips} from './nest-loading.js';
@@ -178,7 +179,12 @@ function house(out,{home,level,finds},at,{low,cpu,paint}){
   // Until the new pieces are ready the old ones stay. False when nobody waits any more.
   async show(v,{rest,gone,seen}){
    const {build,fill}=wanted(v),names=new Set([...build,...fill].map(q=>q[0]));
-   for(const [key,make] of build)if(!made.has(key)){put(key,make(),!whole);await rest();if(gone())return false}
+   for(const [key,make] of build)if(!made.has(key)){
+    let o=make();
+    // A roof with a sculpted animal on it is made again when the animals are here.
+    if(o.userData.wait){freeGroup(o);await loadClay(low).catch(()=>{});if(gone())return false;o=make()}
+    put(key,o,!whole);await rest();if(gone())return false
+   }
    whole=true;for(const [key,o] of made)o.visible=names.has(key);
    // A few cut walls are kept for a camera that turns back.
    const spare=[...made.keys()].filter(key=>key.startsWith('walls')&&!names.has(key));for(const key of spare.slice(0,-(low?3:9))){freeGroup(made.get(key));made.delete(key)}
