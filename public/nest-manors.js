@@ -1,6 +1,6 @@
 import {numbers} from './numbers.js';
 import {walls,floors,roofs,openings,skins} from './nest-data.js';
-import {draft,encode,lotOf,placed} from './nest-rules.js';
+import {counted,draft,encode,lotOf,placed,usedIn} from './nest-rules.js';
 // The grand homes of Tổ Ấm. One purchase brings the whole house: its plan, its
 // walls, doors and roof, and the furniture that stands in it. Ids are saved in
 // player profiles: never rename one. nest-rules.js reads this file and this file
@@ -102,13 +102,13 @@ function build(id){
  const home=draft(plans[id]),plan=encode(home),worn=new Set(['r'+home.roof[0]]);let x=0,z=0,high=0;
  home.floors.forEach((q,i)=>{for(const t of q.tiles.values()){high=Math.max(high,i+1);x=Math.max(x,-t.x,t.x+1);z=Math.max(z,-t.z,t.z+1);worn.add('f'+t.id)}for(const v of q.walls.values()){worn.add('w'+v.a);worn.add('w'+v.b);if(v.o)worn.add('o'+v.o)}});
  for(const it of home.items){x=Math.max(x,Math.abs(it.x));z=Math.max(z,Math.abs(it.z))}
- const made1={plan,own:placed(home),skins:[...worn].filter(k=>skins[k[0]][k.slice(1)].price>0),w:x,d:z,floors:high,count:home.items.length};
+ const made1={plan,own:placed(home),skins:[...worn].filter(k=>skins[k[0]][k.slice(1)].price>0),counts:Object.fromEntries(Object.entries(usedIn(plan)).filter(([k])=>counted(k))),w:x,d:z,floors:high,count:home.items.length};
  made.set(id,made1);return made1
 }
 const fits=(b,lot)=>lot.w/2>=b.w&&lot.d/2>=b.d&&lot.floors>=b.floors&&lot.room>=b.count;
 export const manors=Object.fromEntries(Object.entries(said).map(([id,[name,say]])=>[id,{
  id,name,say,get [id==='phale'||id==='nganha'?'gems':'price'](){return n[id]},
- get plan(){return build(id).plan},get own(){return build(id).own},get skins(){return build(id).skins},get count(){return build(id).count},get floors(){return build(id).floors},
+ get plan(){return build(id).plan},get own(){return build(id).own},get counts(){return build(id).counts},get skins(){return build(id).skins},get count(){return build(id).count},get floors(){return build(id).floors},
  // Never before the land can hold it, whatever the admin page says.
  get level(){for(let l=n[id+'Level'];l<=15;l++)if(fits(build(id),lotOf(l)))return l;return 15}
 }]));

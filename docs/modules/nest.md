@@ -26,6 +26,9 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Chạm món đặc biệt khi dạo chơi: `castOn` đưa nhân vật lại gần rồi `scene.cast` chạy `spells[id]` của `nest-spells.js`, `nest-magic.js` vẽ.
 - Hàng rào (`rows` trong `nest-rows.js`) nối cột vào cột, thẳng, vuông góc hay chéo đều được. Kéo tới gần thì `settle()` gọi `join()`, xoay thì `hinge()` giữ cột chung, nút **Nối thêm đoạn** gọi `extend()` đặt tiếp ở đầu hàng.
 - Món khác thả xuống thì `settle()` hút theo tường, mép món bên cạnh, rồi tới tâm hoặc mép của món gần đó. Thứ đã hút ghi vào `marks`, `scene.lines()` vẽ thành vạch và vòng tròn hồng lúc đang kéo. Phím mũi tên dùng `exact`, không hút.
+- Đặt đồ lên đồ: `tops` trong `nest-tops.js` ghi từng mặt phẳng (độ cao, bề rộng) đo trên mẫu 3D. `keepOn` giữ món nằm gọn trong mặt, `holds` không cho món quá to lên ghế. Đồ mới tìm bàn trước, chỉ lên ghế, giường khi không có bàn (`openTop`). Ghế đang để đồ thì không ngồi được (`laden`). Sửa mẫu 3D thì chạy `tests/nest-tops.test.mjs` để đo lại.
+- Treo tường: món có trong `hangs` vừa đứng vừa treo được. Kéo lên tường (`aimAt` trong `nest-touch.js`) hoặc bấm **Treo tường**, **Đặt xuống**. Món đang treo có `hung`, `kindAt(it)` trả về 'w'. Muốn biết món đang ở đâu thì hỏi `kindAt`, không đọc thẳng `items[id].kind`. Mẫu 3D bỏ chân khi treo.
+- Cửa và cửa sổ: `doorTrouble` không cho hai loại thay nhau tại chỗ và không cho gắn vào chỗ đang treo đồ. `covered` không cho đồ treo che cửa, trừ rèm và dây trang trí (`isDrape`). Nhà cũ đang che thì giữ nguyên, chỉ xét khi đặt mới.
 - Bản vẽ có thêm `stored` cho màu, cỡ, góc, hướng và trạng thái đèn từng món trong kho. `own` vẫn quyết định số lượng. `decode` loại mẫu thừa. Khi đặt thành công lấy bản vừa cất trước. Độ cao tính lại theo mặt đỡ. Đồ trên bàn theo bàn khi kéo và vào kho riêng khi cất.
 - Sau khi mua, chọn Thêm rồi Chỉnh mẫu để chỉnh màu hoặc trở về mẫu gốc. Chỉ đồ trang trí đứng độc lập mới có nút đổi cỡ và độ nghiêng. Đồ có tương tác giữ tỉ lệ theo nhân vật.
 - Đặt, lái và đỗ xe tại tầng trệt. Xe cũ trên tầng cao vẫn cất được. `company` ưu tiên người cùng tầng, xe đang đi cùng và vị trí gần người xem. Dữ liệu ghế không phụ thuộc hạn mức hiển thị. Nếu hai máy cùng giành ghế lái, `share` trả xe tạm về chỗ đỗ và chuyển người đến sau sang ghế máy chủ chỉ định.
@@ -51,6 +54,9 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Mẫu nhà đã mua nằm ở `manors`. Một lần mua cho luôn mọi mẫu tường, sàn, cửa, mái vào `skins` và đồ đạc vào `own`. Giá và cấp mở ở nhóm `nest.manors`, máy chủ thu bằng `validNest` hoặc `nestGems`. Mẫu tường, cửa, mái có cờ `manor` không bán lẻ.
 - Hàng nhóm đồ (`tabsOf` trong `nest-view.js`) không lặp tên. Kệ `viet` và `le` gồm đồ riêng của kệ và mọi món cùng phong cách. Các phong cách khác nằm ở cuối bảng **Tất cả**.
 - Bản lưu ở `user.nest`, đọc qua `nestState()`. `plan` là bản vẽ đã `encode()`, `own` số món đã mua, `skins` mẫu tường sàn, `shine` độ bóng, `jobs` số sao từng đơn, `look` kiểu tường, camera (`free`, `back` hoặc `first`), Pet đi theo, `rows` là đã nắn hàng rào cũ (`mend()` chạy một lần cho mỗi nhà, lúc vào nhà mình), `guide` phần hướng dẫn đã học, `finds` ngày và số món từng mùa đã nhặt.
+- Cửa và cửa sổ có giá thì tính từng cái: `counts` giữ số đã mua theo mã mẫu (`{"o8":2}`), `leftOf` cho biết còn gắn được mấy cái, `gainSkin` cộng thêm một. Nhà có từ trước khi tính từng cái được giữ mọi cửa đang gắn (`countsOf`). Bản vẽ dùng nhiều hơn số đã mua thì `decode` thay bằng mẫu miễn phí cùng loại. Bản lưu từ máy còn chạy bản cũ thiếu `counts` thì `worker/profiles.js` giữ số cũ.
+- Món cơ bản có `free` trong bảng `nest.items` (cột **Miễn phí** trong admin): đặt bao nhiêu cũng được, không trừ tiền, máy chủ không tính giá.
+- Cột 8 trong `plan.i` gộp hai trạng thái: 1 là đang tắt, 2 là đang treo tường.
 - Mã món, mẫu và số thứ tự đơn nằm trong bản lưu. Không đổi tên, không đổi thứ tự, đơn mới chỉ thêm ở cuối.
 - Đất số 8 trước đây là Cát trăng, nay là Đồng hoa sao, nên nhà đã mua tự có đất mới. Đất và gạch mới thêm ở cuối bảng, rồi chạy `node scripts/build-nest-art.mjs skins` để vẽ lại ảnh nhỏ. Nắng ban ngày làm màu nhạt đi nhiều, nên chọn màu đậm hơn ý muốn và xem lại trong cảnh 3D.
 - Máy chủ kiểm tra bằng `validNest()` và trả về số vàng phải trừ. Món cuối của một bộ Kho báu là quà. Đơn khách quý mở theo hạng ở `nest-vip.js`.
@@ -121,7 +127,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-cosmos.js` | Vũ trụ ban đêm: dải ngân hà, tinh vân, thiên hà, hành tinh, sao, sao băng The night around Tổ Ấm: the islands hang in the middle of a dark universe with | `cosmos` |
 | `public/nest-cuts.js` | Cọ dựng khối cho đồ đặc biệt: đá quý nhiều mặt, vàng, cánh hoa, nước | `cuts` |
 | `public/nest-data.js` ~600 | Bảng đồ đạc, tường, sàn, mái, cấp nhà, đơn khách thường. Mã nằm trong bản lưu | `nestPay` `bridges` `portals` `cats` `styles` `shopStyles` `kinds` `items` `walls` `floors` `roofs` `roofColors` `openings` `grounds` và 11 tên khác |
-| `public/nest-draft.js` | Ngón tay xây và sơn: phòng, tường, nền, cửa, giấy | `nestDraft` |
+| `public/nest-draft.js` | Ngón tay xây và sơn: phòng, tường, nền, cửa, giấy | `doorTrouble` `nestDraft` |
 | `public/nest-drawer.js` | Bảng làm việc: kệ đồ, công cụ xây, mẫu sơn | `nestDrawer` |
 | `public/nest-emblem.js` | Hình nhỏ của bốn mùa: hoa đào, hướng dương, lá phong, người tuyết | `emblem` |
 | `public/nest-finds.js` | Luật Góc bốn mùa: số món mỗi ngày, thưởng, bậc lớn, kiểm tra phía máy chủ | `finds` `stages` `corners` `cornerIds` `findsOf` `foundToday` `stageOf` `pickUp` `validFinds` |
@@ -129,7 +135,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-grand.js` | Mẫu nhà trọn bộ trên trang: danh sách, trang chi tiết, xem thử, mua, dựng | `nestGrand` |
 | `public/nest-guide-art.js` | Hình động minh họa cho từng bước hướng dẫn | `picture` `pictured` |
 | `public/nest-guide.js` | Hướng dẫn bắt buộc: các chặng, từng bước, thẻ chữ, vùng sáng và bàn tay chỉ | `parts` `chapters` `partsOf` `chapterNames` `guideHTML` `keepStop` `stopOf` `guide` |
-| `public/nest-hands.js` | Chỗ đặt hợp lệ, hút vào tường, kéo xây và phá | `step` `headOf` `ridersOf` `spotOf` `carry` `settle` `hang` `onCeiling` `vehicleFloor` `trouble` `openSpot` `openTop` `openWall` `span` và 13 tên khác |
+| `public/nest-hands.js` ~300 | Chỗ đặt hợp lệ, hút vào tường, kéo xây và phá | `step` `headOf` `ridersOf` `spotOf` `carry` `isTable` `settle` `hang` `onCeiling` `covered` `inWay` `vehicleFloor` `trouble` `openSpot` và 19 tên khác |
 | `public/nest-held.js` | Món đang cầm: cầm, thử, xoay, đổi cỡ, mua, cất | `nestHeld` |
 | `public/nest-jewels.js` | Mẫu 25 món kệ Lấp lánh | `jewels` |
 | `public/nest-joins.js` | Luật nối khi xây: phòng dính phòng, tường nối hết khe, sàn theo mẫu bên cạnh, dời tường, tìm và sửa chỗ xây thiếu | `meetRoom` `wallsAt` `meetWall` `floorBeside` `stretch` `freeWay` `pushWall` `openUp` `flaws` `repair` |
@@ -164,7 +170,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-rise.js` | Báo nhà lên cấp được, pháo hoa khi nâng và dẫn tới những gì cấp mới mở | `riseOf` `nestRise` |
 | `public/nest-rooms.js` | Đơn khách: nhận, giao, về nhà | `nestRooms` |
 | `public/nest-rows.js` | Hàng rào nối cột vào cột, nối thêm đoạn, nắn hàng đã đặt lệch | `rows` `isRow` `postsOf` `joints` `join` `hinge` `swing` `extend` `mend` |
-| `public/nest-rules.js` ~400 | Luật nhà: `nestState`, `encode`/`decode` bản vẽ, phòng, điểm ấm cúng, `validNest` cho máy chủ | `storey` `most` `cell` `edge` `lotOf` `inLot` `emptyHome` `addItem` `setWall` `setTile` `storePieces` `fromStore` `encode` `decode` và 25 tên khác |
+| `public/nest-rules.js` ~400 | Luật nhà: `nestState`, `encode`/`decode` bản vẽ, phòng, điểm ấm cúng, `validNest` cho máy chủ | `storey` `most` `cell` `edge` `lotOf` `inLot` `emptyHome` `addItem` `setWall` `setTile` `storePieces` `fromStore` `encode` `decode` và 31 tên khác |
 | `public/nest-scene.js` ~700 | Cảnh 3D ngôi nhà: camera, chạm, nhân vật, Pet | `nestScene` |
 | `public/nest-scenery.js` | Mẫu 34 món kệ Cảnh ngoài trời | `scenery` |
 | `public/nest-sculpt.js` | Tải tượng thú nặn bằng Blender | `clay` `loadClay` |
@@ -178,6 +184,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-spells.js` | Mỗi món đặc biệt làm gì khi chạm: chữ, tiếng, hiệu ứng, thời gian mở | `spells` `plays` `cheers` `canCast` `isSpecial` `gleams` |
 | `public/nest-street.js` | Cầu và đảo nhà bạn hai bên | `crossing` `planks` `bridge` `mapBox` `joined` `street` |
 | `public/nest-taps.js` | Mọi nút của Tổ Ấm theo thuộc tính data | `nestTaps` |
+| `public/nest-tops.js` | Mặt để đồ của từng món (bàn, ghế, giường, tủ), giữ đồ nằm gọn trên mặt, món nào treo được lên tường | `tops` `placesOf` `heightOf` `inside` `outside` `beyond` `under` `holds` `keepOn` `laden` `hangs` `isDrape` |
 | `public/nest-touch.js` | Chạm, kéo, phím trên hình ngôi nhà và việc mỗi thao tác mở ra | `nestTouch` |
 | `public/nest-towers.js` | Tháp, vòm và đồ trên mái của mẫu nhà trọn bộ | `cornersOf` `footOf` `hasSkyline` `skyline` `manorTiles` `manorShine` |
 | `public/nest-treasure.js` | Các bộ Kho báu và mục tiêu | `goals` `sets` `setIds` |
@@ -209,6 +216,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `tests/nest-season.test.mjs` | Góc bốn mùa |  |
 | `tests/nest-special.test.mjs` | Đồ đặc biệt: giá, mua bằng kim cương, đặt tự do, nghiêng, chạm |  |
 | `tests/nest-street.test.mjs` | Cầu sang nhà bạn |  |
+| `tests/nest-tops.test.mjs` | Đo mặt để đồ trên mẫu 3D, treo tường, cửa và cửa sổ không đè nhau, tính cửa từng cái, món miễn phí |  |
 | `tests/nest-use.test.mjs` | Cách dùng từng món, việc trong nhà, tắt đèn cả nhà |  |
 | `tests/nest-weather.test.mjs` | Giờ, mùa, thời tiết |  |
 | `tests/nest.test.mjs` ~400 | Luật nhà, giá, kiểm tra phía máy chủ |  |

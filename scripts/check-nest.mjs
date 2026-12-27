@@ -4,8 +4,9 @@ import {after,before,test} from 'node:test';
 import assert from 'node:assert/strict';
 import {launchBrowser,home,localRoutes,account,signIn} from './local-pages.mjs';
 import {gameServer} from './local-server.mjs';
-import {portals,items,levels,floors,nestPay} from '../public/nest-data.js';
-import {packs,lessons,nestState as stateFrom,decode,encode,addItem,cell,edge} from '../public/nest-rules.js';
+import {portals,items,levels,floors,openings,nestPay} from '../public/nest-data.js';
+import {packs,lessons,nestState as stateFrom,decode,encode,addItem,draft,cell,edge} from '../public/nest-rules.js';
+import {hang} from '../public/nest-hands.js';
 import {joints} from '../public/nest-rows.js';
 import {layRoom} from '../public/nest-hands.js';
 import {flaws} from '../public/nest-joins.js';
@@ -329,7 +330,8 @@ for(const [width,height] of [[390,844],[667,375]])test('A special piece is bough
  await press(p,'[data-tool=more]');await press(p,'[data-do=shine]');await press(p,'[data-do=shine]');s=await saved(p);assert.equal(s.nest.shine.zcrown,2);assert.equal(s.gems,200-items.zcrown.gems);assert.ok(s.coins<90000);await press(p,'[data-tool=done]');
  // It is carried into the garden, and the old slipper stays just as it was.
  const kept=await row('zslipper');assert.deepEqual([kept[4],kept[6],kept[7],kept[9]],[60,3,260,25]);
- await still(p);const [,,x,z,y]=await row('zcrown');await p.mouse.move(width*.3,height*.7);for(let i=0;i<16;i++)await p.mouse.wheel(0,90);await still(p);await p.touchscreen.tap(...await at(p,x/100,y/100+.15,z/100));
+ await still(p);const [,,x,z,y]=await row('zcrown');// The wheel turns over the home, not over the shelf below or beside it.
+ await p.mouse.move(width*.3,height*.4);for(let i=0;i<16;i++)await p.mouse.wheel(0,90);await still(p);await p.touchscreen.tap(...await at(p,x/100,y/100+.15,z/100));
  for(let i=0;i<16;i++)await p.mouse.wheel(0,90);await still(p);
  await drag(p,await at(p,x/100,y/100+.15,z/100),await at(p,-1.5,0,3.8));
  const down=await row('zcrown');assert.ok(down[4]===0&&Math.hypot(down[2]+150,down[3]-380)<60,JSON.stringify(down));assert.deepEqual(await row('zslipper'),kept);
@@ -815,4 +817,29 @@ test('A bed can be lit separately without losing its primary action on a short s
  await lamp.tap();assert.equal((await saved(p)).nest.plan.i[0][8],1);
  assert.match(await lamp.innerText(),/Bật đèn/);
  await near.tap();await p.waitForSelector('[data-out=off]');assert.ok(!await lamp.isVisible())
+});
+
+test('A television hangs on the wall, a cup stands on a chair, and each window is bought once',async t=>{
+ const dear=openings.findIndex(q=>q&&!q.door&&q.price>0&&q.level===1),own={...stateOf(0).own,tv:1,tvstand:1,chair:1,mug:1,clock:1};
+ // A room with a window at one end of the wall, a door at the other and a clock between.
+ const h=draft(({room,open})=>{room(-4,-3,4,3,1,0,0);open(-3,-3,0,7);open(2,-3,0,1)});
+ addItem(h,'tvstand',{x:0,z:-2.7});addItem(h,'tv',{x:0,z:-2.7,y:.48});addItem(h,'chair',{x:-2,z:0});addItem(h,'mug',{x:-.5,z:1.5});
+ hang(addItem(h,'clock',{}),{w:h.floors[0].walls.get(edge(0,-3,0)),side:'b',at:.5,y:1.8});
+ const p=await open(t,{width:390,height:844},{coins:20000,nest:{start:0,level:6,day:'x',own,plan:encode(h)}});
+ const piece=async id=>(await saved(p)).nest.plan.i.find(r=>r[0]===id),holes=async()=>{const w=(await saved(p)).nest.plan.f[0].w,out={};for(let i=0;i<w.length;i+=6)if(w[i+5]&&w[i+1]===-3)out[w[i]]=w[i+5];return out};
+ await press(p,'[data-mode=deco]');await still(p);await p.touchscreen.tap(...await at(p,-.5,.05,1.5));assert.match(await p.locator('.nsHeld').innerText(),/Cốc/);
+ await still(p);await drag(p,await at(p,-.5,.05,1.5),await at(p,-2,.46,0));await still(p);const cup=await piece('mug');assert.equal(cup[4],46);assert.ok(Math.abs(cup[2]+200)<25&&Math.abs(cup[3])<25);
+ await press(p,'[data-tool=done]');await still(p);await p.touchscreen.tap(...await at(p,0,.9,-2.7));assert.match(await p.locator('.nsHeld').innerText(),/Tivi[\s\S]*Treo tường/);
+ await press(p,'[data-tool=hang]');await still(p);const up=await piece('tv');assert.equal(up[8],2);assert.ok(up[4]>=80);assert.match(await p.locator('.nsHeld').innerText(),/Đặt xuống/);await snap(p,'hung');assert.deepEqual(await faults(p),[]);
+ await press(p,'[data-tool=hang]');await still(p);const down=await piece('tv');assert.equal(down[8],0);assert.equal(down[4],48);
+ await press(p,'[data-tool=done]');
+ // A door does not go over a window, nor a window through the clock.
+ await press(p,'[data-mode=build]');await press(p,'[data-tab=door]');await press(p,'[data-skin=o1]');await still(p);await p.touchscreen.tap(...await at(p,-2.5,1.5,-3));await still(p);assert.deepEqual(await holes(),{'-3':7,2:1});
+ await press(p,'[data-skin=o7]');await still(p);await p.touchscreen.tap(...await at(p,.5,.6,-3));await still(p);assert.deepEqual(await holes(),{'-3':7,2:1});
+ // One payment is one window. The next place asks to pay again.
+ await press(p,'[data-skin=o'+dear+']');await still(p);assert.match(await p.locator('.nsBuy').innerText(),/Mua một cái, gắn được một chỗ/);assert.deepEqual(await faults(p),[]);await press(p,'[data-do=buySkin]');await still(p);
+ let s=await saved(p);assert.equal(s.coins,20000-openings[dear].price);assert.equal(s.nest.counts['o'+dear],1);const one=await holes();assert.equal(Object.values(one).filter(v=>v===dear).length,1);
+ // Taken off, it goes back to the store and hangs elsewhere for nothing.
+ const [spot]=Object.entries(one).find(([,v])=>v===dear);await press(p,'[data-skin=o0]');await still(p);await p.touchscreen.tap(...await at(p,Number(spot)+.5,1.5,-3));await still(p);
+ assert.ok(!Object.values(await holes()).includes(dear));assert.match(await p.locator('[data-skin=o'+dear+']').innerText(),/Có 1/);await snap(p,'doors');s=await saved(p);assert.equal(s.coins,20000-openings[dear].price)
 });

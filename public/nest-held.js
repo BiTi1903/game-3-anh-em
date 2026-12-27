@@ -1,9 +1,9 @@
 // The piece in hand: taking it, trying it, turning and sizing it, buying it and putting it away.
 import {items} from './nest-data.js';
-import {most,addItem,storePieces,fromStore,lotOf,placed,wallHigh} from './nest-rules.js';
+import {most,addItem,kindAt,storePieces,fromStore,lotOf,placed,wallHigh} from './nest-rules.js';
 import {inRoom,lent} from './nest-orders.js';
 import {isPrize,mayBuy,placeOf} from './nest-ladder.js';
-import {carry,headOf,onCeiling,openSpot,openTop,openWall,ridersOf,settle,spotOf,trouble,vehicleFloor} from './nest-hands.js';
+import {carry,hangUp,headOf,onCeiling,openSpot,openTop,openWall,ridersOf,settle,spotOf,takeDown,trouble,vehicleFloor} from './nest-hands.js';
 import * as view from './nest-view.js';
 import {extend,isRow,swing} from './nest-rows.js';
 
@@ -68,14 +68,16 @@ export function nestHeld(app){
   drop();
   const it=addItem(ui.home,id,{f,x,z}),lost=()=>{ui.home.items=ui.home.items.filter(o=>o!==it);tone('error')};
   const take=!borrow&&stock>0&&fromStore(ui.home,it);
-  if(q.kind==='w'){if(!openWall(ui.home,it,x,z,ui.scene.tall)&&!openWall(ui.home,it,x,z,()=>true)){lost();toast('Tầng này chưa có tường để treo.');return}}
+  if(q.kind==='w'){if(!openWall(ui.home,it,x,z,ui.scene.tall)&&!openWall(ui.home,it,x,z,()=>true)){lost();toast('Tầng này chưa có mảng tường trống để treo.');return}}
   else if(q.kind==='c'){openSpot(ui.home,it,x,z,ui.level);const at=ui.scene.rooms(f).at(x,z);if(at?.inside){const c=at.cells;it.x=c.reduce((n,p)=>n+p[0]+.5,0)/c.length;it.z=c.reduce((n,p)=>n+p[1]+.5,0)/c.length;settle(ui.home,it,it.x,it.z)}onCeiling(it)}
   // A fence goes on with the row in sight that was worked on last.
   else if(isRow(it)&&ui.home.items.some(o=>o!==it&&o.id===id&&o.f===f&&Math.hypot(o.x-x,o.z-z)<9)&&extend(ui.home,it,ui.home.items.findLast(o=>o!==it&&o.id===id&&o.f===f&&Math.hypot(o.x-x,o.z-z)<9),ui.level));
   else if(q.kind!=='t'||!openTop(ui.home,it,x,z))openSpot(ui.home,it,x,z,ui.level,{x:Math.sin(ui.scene.goal.yaw),z:Math.cos(ui.scene.goal.yaw)});
   if(trouble(ui.home,it,ui.level)){lost();toast(trouble(ui.home,it,ui.level)||'Chưa có chỗ trống ở tầng này.');return}
   if(take)take();
-  tone('pan:take');ui.scene.refresh('items');hold(it,!borrow&&stock<1);if(!ui.ghost)after(it)
+  // A basic piece costs nothing: it is the player's as soon as it stands.
+  const given=!borrow&&stock<1&&q.free;if(given)ui.state.own[id]=(ui.state.own[id]||0)+1;
+  tone('pan:take');ui.scene.refresh('items');hold(it,!borrow&&stock<1&&!given);if(!ui.ghost)after(it)
  }
  // Why the piece in hand cannot be bought yet: a home level or a collection.
  const shutBy=id=>{const at=placeOf(id);return mayBuy(id,ui.state,user)?null:at?{set:at.set.id,name:at.set.name}:{level:items[id].level}};
@@ -105,7 +107,7 @@ export function nestHeld(app){
  }
  function change(fn){
   const it=ui.held,riders=ridersOf(ui.home,it),was=spotOf(it);ui.told=0;fn(it);
-  if(items[it.id].kind==='w')it.y=Math.min(it.y,Math.max(0,wallHigh-headOf(it)));
+  if(kindAt(it)==='w')it.y=Math.min(it.y,Math.max(0,wallHigh-headOf(it)));
   carry(riders,was,it);for(const o of riders)ui.scene.touch(o);ui.scene.touch(it);ui.scene.hold(it,!!trouble(ui.home,it,ui.level),riders);
   after(it)
  }
@@ -115,6 +117,13 @@ export function nestHeld(app){
   if(k==='drop'){drop();tone('back');return}
   if(k==='store'){stow(it);return}
   // A fence turns around the post it shares with its neighbour.
+  // From the floor or a table to the wall, or down again.
+  if(k==='hang'){
+   if(!items[it.id].hang)return;
+   const down=!!it.hung;change(o=>down?takeDown(ui.home,o,ui.level):hangUp(ui.home,o,ui.scene.tall));
+   if(down===!!it.hung){tone('error');toast('Tầng này chưa có mảng tường trống để treo.');return}
+   tone('pan:place');near(down);return
+  }
   if(k==='turn'&&isRow(it)){change(o=>swing(ui.home,o,45,lotOf(ui.level)));tone('adjust',it.r/12);drawer();return}
   if(k==='link'){link();return}
   if(!ui.ghost&&!free()&&ui.panel==='finish'&&k!=='finish'){
@@ -131,8 +140,8 @@ export function nestHeld(app){
     near(true);return
    }
   }
-  if(k==='turn'){change(o=>{o.r=(Math.round(o.r/45)*45+(o.id==='stairs'?90:45))%360;if(o.id==='stairs'||items[o.id].kind!=='t'&&o.r%90===0)settle(ui.home,o,o.x,o.z,{lot:lotOf(ui.level)})});tone('adjust',it.r/12);drawer();return}
-  if(k==='copy'){const {r,id,c,s,t}=it;pick(id);if(ui.held&&ui.held!==it&&ui.held.id===id&&!isRow(it)&&items[id].kind!=='w'){change(o=>{o.r=r;if(ui.ghost)Object.assign(o,{s,c,t})});drawer()}return}
+  if(k==='turn'){change(o=>{o.r=(Math.round(o.r/45)*45+(o.id==='stairs'?90:45))%360;if(o.id==='stairs'||kindAt(o)!=='t'&&o.r%90===0)settle(ui.home,o,o.x,o.z,{lot:lotOf(ui.level)})});tone('adjust',it.r/12);drawer();return}
+  if(k==='copy'){const {r,id,c,s,t,hung}=it;pick(id);if(ui.held&&ui.held!==it&&ui.held.id===id&&!isRow(it)&&items[id].kind!=='w'){change(o=>{if(hung)hangUp(ui.home,o,ui.scene.tall);else o.r=r;if(ui.ghost)Object.assign(o,{s,c,t})});drawer()}return}
   ui.panel=ui.panel===k?'':k;tone('tab',1);drawer()
  }
  box.addEventListener('input',e=>{

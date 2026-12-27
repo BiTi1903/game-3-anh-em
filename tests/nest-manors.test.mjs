@@ -11,12 +11,12 @@ import {flaws} from '../public/nest-joins.js';
 import {walkways} from '../public/nest-walk.js';
 
 const all=Object.values(manors),before=level=>({coins:0,nest:nestState({start:0,level})});
-const bought=(prev,...ids)=>{const nest=structuredClone(prev.nest);for(const id of ids){const m=manors[id];nest.manors.push(id);for(const [k,n] of Object.entries(m.own))nest.own[k]=(nest.own[k]||0)+n;for(const k of m.skins)if(!nest.skins.includes(k))nest.skins.push(k)}return {...prev,nest}};
+const bought=(prev,...ids)=>{const nest=structuredClone(prev.nest);for(const id of ids){const m=manors[id];nest.manors.push(id);for(const [k,n] of Object.entries(m.own))nest.own[k]=(nest.own[k]||0)+n;for(const k of m.skins)if(!nest.skins.includes(k))nest.skins.push(k);for(const [k,n] of Object.entries(m.counts))nest.counts[k]=(nest.counts[k]||0)+n}return {...prev,nest}};
 
 test('Every grand home stands whole on the land of its level, and each room can be reached',()=>{
  assert.equal(all.length,5);assert.ok(!isManor('toString')&&!isManor(3));
  for(const m of all){
-  const level=m.level,lot=lotOf(level),home=decode(m.plan,{level,own:m.own,paid:m.skins});
+  const level=m.level,lot=lotOf(level),home=decode(m.plan,{level,own:m.own,paid:m.skins,counts:m.counts});
   assert.deepEqual(encode(home),JSON.parse(JSON.stringify(m.plan)),m.name);
   assert.ok(home.items.length===m.count&&m.count<=lot.room&&m.floors<=lot.floors,m.name);
   for(const it of home.items){assert.equal(trouble(home,it,level),'',m.name+' '+it.id);assert.ok(!items[it.id].gems&&!placeOf(it.id),'only gold pieces come along: '+it.id)}
@@ -41,7 +41,10 @@ test('The server charges for a grand home once and gives nothing away',()=>{
   assert.equal(validNest(next,prev),m.price||0,m.name);assert.equal(nestGems(next,prev),m.gems||0,m.name);
   assert.equal(validNest(next,next),0);assert.equal(nestGems(next,next),0);
   // One piece more than the home holds is paid for.
-  const more=structuredClone(next),id=Object.keys(m.own)[0];more.nest.own[id]++;assert.equal(validNest(more,prev),(m.price||0)+items[id].price);
+  const more=structuredClone(next),id=Object.keys(m.own).find(k=>!items[k].free);more.nest.own[id]++;assert.equal(validNest(more,prev),(m.price||0)+items[id].price);
+  // The same for its doors and windows, also when some of them were bought before.
+  const door=Object.keys(m.counts)[0],wide=structuredClone(next);wide.nest.counts[door]++;assert.equal(validNest(wide,prev),(m.price||0)+skins.o[door.slice(1)].price);
+  const some=structuredClone(prev);some.nest.skins.push(door);some.nest.counts[door]=2;const both=bought(some,m.id);assert.equal(both.nest.counts[door],2+m.counts[door]);assert.equal(validNest(both,some),m.price||0);
   if(m.level>1){const low=before(m.level-1);assert.equal(validNest(bought(low,m.id),low),false,'too early')}
   assert.equal(validNest(prev,next),false,'a home is never taken back');
   const own=nestState(next.nest);assert.deepEqual(own.manors,[m.id]);assert.ok(m.skins.every(k=>hasSkin(own,k)))

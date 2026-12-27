@@ -2,7 +2,7 @@ import * as T from './three.module.min.js';
 import {items} from './nest-data.js';
 import {kit} from './nest-kit.js';
 import {bodyOf} from './nest-motion.js';
-import {lotOf} from './nest-rules.js';
+import {kindAt,lotOf} from './nest-rules.js';
 import {finds} from './nest-finds.js';
 // The corner of the four seasons in 3D, and the things that lie in the yard.
 // A corner has five looks, from 0 to 4, and stands on the round tip of the
@@ -89,7 +89,7 @@ export function forgetSeasons(){for(const g of made.values())for(const q of ['so
 // front comes first.
 export function cornerSpot(home,level){
  const lot=lotOf(level),x=lot.w/2-.15,z=lot.d/2-.15,at=home.floors[0];
- const free=([a,b])=>!home.items.some(it=>{const q=items[it.id];return !it.f&&q.kind!=='w'&&q.kind!=='c'&&Math.hypot(it.x-a,it.z-b)<1.05+Math.hypot(q.w,q.d)*it.s/220})&&![...at.walls.values()].some(w=>Math.hypot(w.x+(w.d?0:.5)-a,w.z+(w.d?.5:0)-b)<1.6)&&!at.tiles.has((Math.floor(a-Math.sign(a))+40)*100+Math.floor(b-Math.sign(b))+40);
+ const free=([a,b])=>!home.items.some(it=>{const q=items[it.id];return !it.f&&kindAt(it)!=='w'&&q.kind!=='c'&&Math.hypot(it.x-a,it.z-b)<1.05+Math.hypot(q.w,q.d)*it.s/220})&&![...at.walls.values()].some(w=>Math.hypot(w.x+(w.d?0:.5)-a,w.z+(w.d?.5:0)-b)<1.6)&&!at.tiles.has((Math.floor(a-Math.sign(a))+40)*100+Math.floor(b-Math.sign(b))+40);
  return [[x,z],[-x,z],[x,-z],[-x,-z]].find(free)||null
 }
 // Lanterns light the ground of a corner that has grown far enough, and the top of

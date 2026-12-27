@@ -16,7 +16,9 @@ import {spells,cheers} from './nest-spells.js';
 import {loadClay} from './nest-sculpt.js';
 import {forgetSkins,texture} from './nest-skins.js';
 import {buildWalls,buildFloor,buildCeiling,buildRoof,buildIsland,lampPicture,tallRule,freeGroup,forgetRoofs} from './nest-build.js';
-import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,covers,groundAt,isDoor,stairStep,lean as leanOf} from './nest-rules.js';
+import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,groundAt,isDoor,kindAt,stairStep,lean as leanOf} from './nest-rules.js';
+import {isTable} from './nest-hands.js';
+import {beyond,holds,inside,laden,placesOf} from './nest-tops.js';
 import {walkways} from './nest-walk.js';
 import {bulky,nestCamera,room,slope} from './nest-camera.js';
 import {isRow} from './nest-rows.js';
@@ -150,11 +152,11 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  const matOf=(it,key)=>key==='glass'?paint.glass:it.n===heldId?(heldBad?paint.bad:paint.held):it.off?paint.off:leafy(it.id)?paint.leaf:paint.solid;
  function dress(it){
   let b=bodies.get(it.n);
-  const stars=shineOf(it.id),look=it.id+':'+it.c+':'+stars;
+  const stars=shineOf(it.id),look=it.id+':'+it.c+':'+stars+(it.hung?'w':'');
   if(b&&out.now?.b===b&&out.now.kind==='ride')return b;
   if(b&&b.userData.look!==look){b.removeFromParent();b=null}
   if(!b){
-   const g=model(it.id,it.c,low?.75:1);b=bodyOf(g,key=>matOf(it,key),{plain:cpu,loose:true});if(!cpu)adorn(b,it,stars);
+   const g=model(it.id,it.c,low?.75:1,it.hung);b=bodyOf(g,key=>matOf(it,key),{plain:cpu,loose:true});if(!cpu)adorn(b,it,stars);
    Object.assign(b.userData,{look:g.wait?'':look,it});if(b.userData.lively)stir(b,clock);
    bodies.set(it.n,b);world.add(b);if(g.wait)sculptures()
   }
@@ -172,7 +174,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    seen.add(it.n);const b=dress(it),q=items[it.id];
    let show=it.f<lot.floors&&(whole()||it.f<=view.f);
    if(show&&!whole()&&it.f<view.f)for(let f=it.f+1;f<=view.f;f++)if(home.floors[f].tiles.has(cell(Math.floor(it.x),Math.floor(it.z)))&&it.id!=='stairs')show=false;
-   if(show&&q.kind==='w'&&it.n!==heldId&&it.f===view.f&&!whole()){const w=wallOf(it);if(w&&!flat.floors[it.f]?.(w))show=false}
+   if(show&&kindAt(it)==='w'&&it.n!==heldId&&it.f===view.f&&!whole()){const w=wallOf(it);if(w&&!flat.floors[it.f]?.(w))show=false}
    // Under a roof only the big pieces can be seen through a window.
    if(show&&(view.out&&!eyes()||eyes()&&it.f!==view.f)&&(cpu||'trc'.includes(q.kind)&&roofs[home.roof[0]].look!=='glass')&&it.n!==heldId&&rooms[it.f]?.at(it.x,it.z)?.inside)show=false;
    if(crowd.takes(b))show=false;
@@ -227,15 +229,20 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  function itemAt(px,py,filter){
   const list=itemsAt(px,py,filter),best=list.find(q=>q.exact)||list[0];if(!best)return null;
   const wall=wallAt(px,py);
-  return wall&&wall.far<best.far-.3&&flat.floors[view.f]?.(wall.w)&&items[best.it.id].kind!=='w'?null:best.it
+  return wall&&wall.far<best.far-.3&&flat.floors[view.f]?.(wall.w)&&kindAt(best.it)!=='w'?null:best.it
  }
- // The top of a table or a shelf under the finger.
- function topAt(px,py,skip){
+ // The table, shelf, seat or bed under the finger, for the small thing `o`.
+ function topAt(px,py,skip,o){
   const ray=aim(px,py);let best=null;
   for(const it of home.items){
-   const q=items[it.id];if(!q.top||it.f!==view.f||skip?.has(it.n))continue;
-   const y=it.y+q.top*it.s/100,base=groundAt(home,it.f,it.x,it.z)+y;flatPlane.constant=-base;
-   if(ray.intersectPlane(flatPlane,spot)&&covers(it,spot.x,spot.z,.02)){const far=ray.origin.distanceTo(spot);if(!best||far<best.far)best={it,x:spot.x,z:spot.z,y,far}}
+   if(!items[it.id].top||it.f!==view.f||skip?.has(it.n)||bodies.get(it.n)?.visible===false)continue;
+   const table=isTable(it.id);
+   for(const p of placesOf(it.id)){
+    const y=it.y+p.y*it.s/100;flatPlane.constant=-groundAt(home,it.f,it.x,it.z)-y;
+    if(!table&&o&&!holds(it,p,o,items[o.id])||!ray.intersectPlane(flatPlane,spot))continue;
+    const {u,v}=inside(it,spot.x,spot.z),far=ray.origin.distanceTo(spot);
+    if(beyond(p,u,v)<(table?.03:.06)&&(!best||far<best.far))best={it,p,x:spot.x,z:spot.z,y,far}
+   }
   }
   return best
  }
@@ -263,7 +270,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  function lines(list,it){
   if(!list.length&&!threads.children.length)return;
   for(const m of [...threads.children])m.removeFromParent();dirty=Math.max(dirty,2);
-  const y=groundAt(home,it.f,it.x,it.z)+('wc'.includes(items[it.id].kind)?0:it.y)+.04;
+  const y=groundAt(home,it.f,it.x,it.z)+('wc'.includes(kindAt(it))?0:it.y)+.04;
   for(const {post,x,z} of list){
    const m=new T.Mesh(post?knot:unit,thread);m.renderOrder=6;m.raycast=()=>{};
    if(post)m.position.set(post.x,y,post.z);
@@ -285,7 +292,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // A soft plate and an arrow show where a piece stands and which way it looks.
  function plate(it){
   const q=items[it.id],p=footprint(it,.05);clearGuide();
-  if(q.kind!=='w'){
+  if(kindAt(it)!=='w'){
    const y=groundAt(home,it.f,it.x,it.z)+(q.kind==='c'?0:it.y)+.022,g=new T.Group(),m=new T.Mesh(unit,heldBad?rose:mint);m.scale.set(p.w*2,1,p.d*2);m.renderOrder=3;
    const a=new T.Mesh(cone,heldBad?rose:mint);a.position.set(0,.02,p.d+.16);a.renderOrder=3;g.add(m,a);g.position.set(it.x,y,it.z);g.rotation.y=p.a;guide.add(g)
   }
@@ -384,8 +391,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   return {x:it.x+lean.x+(side*Math.cos(a)+ahead*Math.sin(a))*s,z:it.z+lean.z+(ahead*Math.cos(a)-side*Math.sin(a))*s,y:y+(q.lie?.2:-.26)*fit,yaw:a+face,fit}
  }
  function rest(it,prefer=0,assigned=false){
-  const q=items[it.id],seat=available(it.id,live&&!assigned?crowd.occupied(it):0,prefer);
-  if(seat<0){onPlay?.('taken');return false}
+  const q=items[it.id],busy=live&&!assigned?crowd.occupied(it):0,seat=available(it.id,assigned?busy:busy|laden(it,home.items,restSpots(it.id),q.lie||q.seat,!!q.lie),prefer);
+  if(seat<0){onPlay?.(available(it.id,busy)<0?'taken':'laden');return false}
   const {x,y,z,yaw,fit}=restPoint(it,seat);
   Object.assign(hero,{path:[],rest:{it,lie:!!q.lie,seat},f:it.f,yaw,x,y,z});
   hero.actor.a.scale.copy(hero.scale).multiplyScalar(fit);dirty=2;return true

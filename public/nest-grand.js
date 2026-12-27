@@ -20,6 +20,7 @@ export function nestGrand(app){
   ui.state.manors.push(id);
   for(const [k,n] of Object.entries(m.own))ui.state.own[k]=(ui.state.own[k]||0)+n;
   for(const k of m.skins)if(!ui.state.skins.includes(k))ui.state.skins.push(k);
+  for(const [k,n] of Object.entries(m.counts))ui.state.counts[k]=(ui.state.counts[k]||0)+n;
   keep(true);tone('upgrade');endTry();count();bar();drawer();showManor(id);toast(m.name+' đã là của bạn!')
  }
  // What stood here goes into the store, and the old plan into a free place for plans.
@@ -29,7 +30,7 @@ export function nestGrand(app){
   if(free<0&&button?.dataset.sure!=='1'){if(button){button.dataset.sure='1';button.textContent='Thay nhà đang ở?'}return}
   endTry();drop();
   if(free>=0)ui.state.saves[free]={name:'Nhà trước '+m.name.toLowerCase(),plan:JSON.parse(ui.last)};
-  const old=decode(JSON.parse(ui.last),{level:ui.level,own:ui.state.own,paid:ui.state.skins}),next=decode(m.plan,{level:ui.level,own:ui.state.own,paid:ui.state.skins});
+  const old=decode(JSON.parse(ui.last),{level:ui.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts}),next=decode(m.plan,{level:ui.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts});
   storePieces(old,old.items);next.stored=old.stored;next.ground=old.ground;
   shut();if(ui.mode!=='build')setMode('build');
   adopt(encode(next));ui.tool='roof';ui.want='';done();keep(true);

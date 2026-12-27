@@ -10,6 +10,14 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Khi dựng, đồ cũ về Kho, nhà cũ vào ô Bản thiết kế còn trống, hoàn tác được. Dựng xong vẫn sửa mọi thứ như nhà thường.
 - Giá và cấp mở sửa trong admin ở nhóm mẫu nhà trọn bộ. Máy chủ tự tính tiền, không tin số từ máy người chơi.
 - Đã chạy bài test Tổ Ấm và thử mua, dựng, hoàn tác trên máy ảo, dọc và ngang. Chưa thử trên điện thoại thật.
+## 27/12/2026 · Tổ Ấm: đặt đồ lên ghế, treo tivi, cửa không đè cửa sổ, mua một dùng một (PR 105)
+
+- Hơn 80 món bàn, ghế, sofa, giường, tủ cho đặt đồ lên, đồ nằm đúng mặt. Ghế đang để đồ thì không ngồi được.
+- Tivi, khung ảnh, đầu lân, đàn ghi-ta, gương đứng, kệ ô vuông, kệ sách thấp, bồn hoa dài treo được lên tường: kéo lên tường hoặc bấm **Treo tường**, **Đặt xuống**.
+- Cửa ra vào và cửa sổ không đặt đè lên nhau. Đồ treo không che cửa, trừ rèm và dây trang trí. Thêm **Gỡ cửa** ở đầu bảng Cửa.
+- Cửa và cửa sổ có giá tính từng cái như đồ đạc, gỡ ra thì gắn lại chỗ khác không mất tiền. Cửa đã gắn từ trước giữ nguyên.
+- Chín món cơ bản miễn phí, đặt bao nhiêu cũng được: ghế đôn tròn, giường đơn, bàn ăn nhỏ, ghế ăn, đèn bàn, thảm chùi chân, bụi cây tròn, hàng rào gỗ trắng, lối đá. Admin đổi ở nhóm Đồ trang trí, cột **Miễn phí**.
+- Đã chạy bài test Tổ Ấm và thử trong trình duyệt màn dọc, ngang, máy tính. Chưa thử trên điện thoại thật.
 
 ## 27/12/2026 · Tổ Ấm: góc thứ nhất trong nhà nhìn như nhà thật
 
@@ -50,6 +58,7 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Rồng gầm một lần khi đang bay tới và một lần khi ngang nhà.
 - Khi rồng ở ngoài khung hình, game không vẽ thêm.
 - Đã chạy bài test nest liên quan, thử hai người chơi ở hai nhà cạnh nhau trên máy ảo, màn dọc và ngang. Chưa thử hai điện thoại thật.
+
 ## 27/12/2026 · Tổ Ấm: bỏ Cát trăng, thêm đất và gạch đẹp (PR 101)
 
 - Bỏ đất **Cát trăng**, thay bằng **Đồng hoa sao** phát sáng ban đêm. Nhà đã mua Cát trăng tự có Đồng hoa sao, không mất tiền.

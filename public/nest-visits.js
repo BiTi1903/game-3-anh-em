@@ -75,7 +75,7 @@ export function nestVisits(app){
     if(id)guest=await visit({garden:'home',target:id});
     if(!ui.alive||way.open)return;
     const state=id?guest.nest:ui.state;
-    level=state.level;home=decode(state.plan,{level,own:state.own,paid:state.skins});
+    level=state.level;home=decode(state.plan,{level,own:state.own,paid:state.skins,counts:state.counts});
     if(!await furnish(way,sips(),home.items,door?.95:.25,door?.99:.75)||way.open)return;
     friend=await locate();
     if(!ui.alive||way.open)return;
@@ -123,7 +123,7 @@ export function nestVisits(app){
    const list=await lane.beside(at);if(!ui.alive||turn!==calls||ui.mode!=='walk'||free()||(ui.ctx.id||'')!==at)return;
    const near=mine()?ui.state.bridge:ui.ctx.bridge;
    const built=ui.scene.neighbours(list.map(({side,id,name:who,nest})=>id?{side,id,near,farStyle:nest.bridge,key:id+nest.score,label:'Nhà '+esc(who),name:'Nhà '+who,who,nest,home:decode(nest.plan,{level:nest.level}),level:nest.level,finds:nest.finds}:
-    {side,id,near,farStyle:ui.state.bridge,key:'me',label:'Nhà mình',name:'Nhà mình',home:decode(ui.state.plan,{level:ui.state.level,own:ui.state.own,paid:ui.state.skins}),level:ui.state.level,finds:ui.state.finds}),lane.me);
+    {side,id,near,farStyle:ui.state.bridge,key:'me',label:'Nhà mình',name:'Nhà mình',home:decode(ui.state.plan,{level:ui.state.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts}),level:ui.state.level,finds:ui.state.finds}),lane.me);
    if(!pointed&&list.some(q=>q.id)&&mine()&&!ui.guide.on){
     pointed=true;
     if(!ui.arriving&&!ui.sheetName)toast('Chạm cầu để sang '+list.filter(q=>q.id).map(q=>'nhà '+q.name).join(' và ')+'.')
@@ -140,7 +140,7 @@ export function nestVisits(app){
   if(!ui.alive||ui.mode!=='walk')return;
   shut();ui.trial=null;ui.past=[];ui.ahead=[];ui.onFloor=0;ui.unsaved=false;ui.level=n.level;
   if(n.id){rememberFriend(n.id);ui.ctx={kind:'guest',locked:n.nest.locked||'',bridge:n.nest.bridge,id:n.id,name:n.who,score:n.nest.score,shine:n.nest.shine,finds:n.nest.finds};ui.home=decode(n.nest.plan,{level:ui.level})}
-  else{ui.ctx={kind:'mine'};ui.level=ui.state.level;ui.home=decode(ui.state.plan,{level:ui.level,own:ui.state.own,paid:ui.state.skins})}
+  else{ui.ctx={kind:'mine'};ui.level=ui.state.level;ui.home=decode(ui.state.plan,{level:ui.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts})}
   ui.last=picture();ui.scene.walkOn(n,ui.home,ui.level);ui.scene.setAir(openSky(),{calm:false});count();
   dock();bar();drawer();visitor();skyline();tone('bloom');toast(app.whyLocked()||(n.id?'Bạn đang ở nhà '+n.who+'. Qua cầu để về.':'Về tới nhà rồi!'));nextDoor()
  }
