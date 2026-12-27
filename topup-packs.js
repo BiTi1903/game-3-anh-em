@@ -1,4 +1,4 @@
-import {table} from './numbers.js?v=adb9cd8b8183';
+import {table} from './numbers.js?v=cfaacaaa74ff';
 // What a player can buy with real money. The id of a pack is stored in every
 // order: add new packs, never rename or reuse an id. A price of 0 takes a pack
 // off the shelf. The server reads this table too and alone decides what an

@@ -1,14 +1,14 @@
-import {items,styles,rooms,cosy} from './nest-data.js?v=adb9cd8b8183';
-import {money} from './format.js?v=adb9cd8b8183';
-import {capacity} from './nest-seats.js?v=adb9cd8b8183';
-import {canRide,canAct,rides,verbOf} from './nest-play.js?v=adb9cd8b8183';
-import {canCast} from './nest-spells.js?v=adb9cd8b8183';
+import {items,styles,rooms,cosy} from './nest-data.js?v=cfaacaaa74ff';
+import {money} from './format.js?v=cfaacaaa74ff';
+import {capacity} from './nest-seats.js?v=cfaacaaa74ff';
+import {canRide,canAct,rides,verbOf} from './nest-play.js?v=cfaacaaa74ff';
+import {canCast} from './nest-spells.js?v=cfaacaaa74ff';
 // What a piece of Tổ Ấm does when somebody uses it, and how that is shown to a
 // player who is still thinking about buying it.
 const sounds={piano:'t.piano',grand:'t.grand',guitar:'t.guitar',drums:'t.drums',recorder:'t.flute',radio:'t.radio',arcade:'t.arcade',swing:'t.swing',fountain:'t.fountain'};
 export const soundOf=id=>items[id].live||items[id].tags.includes('music')?sounds[id]||'soundOn':'';
 // How a vehicle sounds when it sets off and when its horn is pressed.
-const setsOff={auroragt:'fx:dash',helicopter:'o.heli',biplane:'o.plane',airballoon:'o.burner',gcloud:'fx:dash',sleigh:'o.sleigh',carriage:'o.whinny',buffalo:'o.moo',ebike:'o.bike',foodcart:'fx:serve'};
+const setsOff={auroragt:'fx:dash',panthergt:'o.hyper',neptunegt:'o.hyper',diamondgt:'o.hyper',dragongt:'o.wyrm',royallimo:'o.limo',novagt:'o.nova',helicopter:'o.heli',biplane:'o.plane',airballoon:'o.burner',gcloud:'fx:dash',sleigh:'o.sleigh',carriage:'o.whinny',buffalo:'o.moo',ebike:'o.bike',foodcart:'fx:serve'};
 const calls={police:'o.siren',firetruck:'o.siren',icecream:'o.icecream',sleigh:'o.sleigh',carriage:'o.whinny',buffalo:'o.moo',foodcart:'fx:serve',ebike:'o.bike'};
 const heldBy={saddle:'o.whinny',bike:'o.bike',kick:'o.skate',board:'o.skate',moto:'o.motor'};
 export const startOf=id=>setsOff[id]||heldBy[rides[id].sit]||'o.car';
