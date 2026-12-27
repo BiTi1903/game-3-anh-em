@@ -9,6 +9,10 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Đàn thú chạy rải trên cả dải, năm làn, cao thấp và nhanh chậm khác nhau, mỗi đợt xếp lại.
 - Khi đàn thú, rồng hoặc cá voi đi qua có lời mời ở trên màn hình. Bấm vào thì camera bay tới ngắm, bấm Góc cũ hoặc hết đợt thì về đúng góc trước đó.
 - Đã chạy bài test Tổ Ấm, xem ngày, đêm, màn dọc, ngang và máy không có WebGL trên máy ảo. Chưa thử độ mượt trên điện thoại thật.
+## 27/12/2026 · Tổ Ấm: tường tự ẩn ở mọi góc xoay (PR 111)
+
+- Ở góc Tổng quát và lúc sửa nhà, xoay hoặc nghiêng tới đâu thì tường nằm giữa camera và phòng cũng tự ẩn. Trước đây, khi nhìn gần thẳng mặt nhà, tường bên và vách ngăn vẫn đứng che phòng. Nhà bên dùng cùng luật.
+- Kiểm tra bằng nhà mẫu trong trình duyệt ở màn dọc và ngang. Chưa thử trên điện thoại thật.
 
 ## 27/12/2026 · Tổ Ấm: chữ Mới giữ tới khi mua (PR 110)
 

@@ -235,7 +235,7 @@ for(const [width,height] of [[390,844],[844,390]])test('Build two flights to the
  for(const [f,id] of ids.entries()){
   await press(p,floor);assert.equal(await p.innerText(floor),'T'+(f+1));
   await press(p,'[data-tab=thang]');assert.equal(await p.locator('.nsDrawer [data-item]').count(),5);
-  assert.equal(await p.locator('.nsDrawer .nsFlight').first().innerText(),'T'+(f+1)+' → T'+(f+2)+'\nNhà cấp '+(f?6:3));
+  const flight=p.locator('.nsDrawer .nsFlight').first();await flight.scrollIntoViewIfNeeded();assert.equal(await flight.innerText(),'T'+(f+1)+' → T'+(f+2)+'\nNhà cấp '+(f?6:3));
   await still(p);
   if(width===390)assert.ok(await p.locator('.nsDrawer .nsList').evaluate(el=>el.scrollHeight<=el.clientHeight+1),'All five flights fit the portrait drawer');
   await snap(p,'flights-'+(f+1)+'-'+width);
