@@ -2,14 +2,14 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `74b4142`.
+Đối chiếu tới commit `2a0e4da`.
 
 ## Đang chạy
 - Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 6 đặt ở T2 lên T3.
 - Khi dạo chơi ở góc Tổng quát, nút T1, T2, T3 đổi tầng cho nhà mình và các nhà bên cùng lúc. Nhà thấp hơn hiện tầng cao nhất của mình. Đã bỏ nút **Xem tầng** riêng.
 - Tổ Ấm có **Thêm → Chụp ảnh → Ngắm trời**, cá đuối, sứa, tinh vân và dải thú sáng rõ cả trong sương, hiện một phút rồi nghỉ năm phút. Đã bỏ các đảo trang trí xa.
 - Khi chủ nhà lưu, khách ở đó và nhà bên nhận bản mới cả khi điểm không đổi. Còi và tiếng khởi động xe truyền một lần cho người ở gần.
-- Tổ Ấm báo khi nhà lên cấp được (bảng tên, cửa sổ, dấu ở sảnh), nâng xong liệt kê những gì vừa mở và dẫn tới chỗ dùng.
+- Tổ Ấm báo khi nhà lên cấp được (bảng tên, cửa sổ, dấu ở sảnh), nâng xong liệt kê những gì vừa mở và dẫn tới chỗ dùng. Đồ của cấp hiện tại giữ chữ Mới tới khi mua hoặc lên cấp nữa.
 - Tổ Ấm giữ mẫu từng món khi cất kho, cho đổi màu trong Thêm và tách công tắc đèn khỏi thao tác chính. Xe dùng ở tầng trệt. Khi tranh ghế lái, máy chủ có thể xếp người đến sau sang ghế phụ.
 - Vườn tưới từng chậu hoặc vuốt ngang. Admin có lịch sử giao dịch tự động và bộ lọc Cần xem.
 - Đo hình bằng `node scripts/measure-map.mjs --cpu` trên dữ liệu thử. Không chạy cùng lúc với lint hoặc build nếu cần so sánh.
