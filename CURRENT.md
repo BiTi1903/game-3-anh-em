@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `9e6996b`.
+Đối chiếu tới commit `55e7b22`.
 
 ## Đang chạy
 - Tổ Ấm báo khi nhà lên cấp được (bảng tên, cửa sổ, dấu ở sảnh), nâng xong liệt kê những gì vừa mở và dẫn tới chỗ dùng.
