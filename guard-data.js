@@ -1,4 +1,4 @@
-import {numbers,table,derive} from './numbers.js?v=4f4f6e6e7b1d';
+import {numbers,table,derive} from './numbers.js?v=83fb4e1e8034';
 // Vườn Hộ Vệ: everything that is a number or a name. The rules read this file,
 // the screens only show it. Distances are in beds, times in seconds.
 export const cols=8,rows=5;

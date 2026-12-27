@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=4f4f6e6e7b1d';
+import * as T from './three.module.min.js?v=83fb4e1e8034';
 
 // Every glint of an outfit turns and pulses on its own, and a premium set wears
 // about thirty. One draw call each was more than the rest of the outfit together.

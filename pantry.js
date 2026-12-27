@@ -1,5 +1,5 @@
-import {numbers} from './numbers.js?v=4f4f6e6e7b1d';
-import {kitchenPay} from './battle-rewards.js?v=4f4f6e6e7b1d';
+import {numbers} from './numbers.js?v=83fb4e1e8034';
+import {kitchenPay} from './battle-rewards.js?v=83fb4e1e8034';
 const kitchenTime=numbers('games.kitchenTime',{area:'games',title:'Bếp · Khách'},{
  first:[3500,'Khách đầu tiên tới cách nhau',{time:'ms'}],eat:[6000,'Khách ăn trong',{time:'ms'}],next:[5500,'Khách mới tới sau',{time:'ms'}]
 });

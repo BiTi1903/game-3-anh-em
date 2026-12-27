@@ -1,11 +1,11 @@
 // Which game files are on this device, and downloading the rest ahead of use.
 // sw.js stores and checks the files. This module decides what to ask it for and
 // when. Accounts and progress are elsewhere and are never touched here.
-import {filmBytes,clearFilms} from './film-asset.js?v=4f4f6e6e7b1d';
-import {assetList} from './asset-list.js?v=4f4f6e6e7b1d';
-import {revision} from './asset-release.js?v=4f4f6e6e7b1d';
-import {calm} from './calm.js?v=4f4f6e6e7b1d';
-import {places} from './places.js?v=4f4f6e6e7b1d';
+import {filmBytes,clearFilms} from './film-asset.js?v=83fb4e1e8034';
+import {assetList} from './asset-list.js?v=83fb4e1e8034';
+import {revision} from './asset-release.js?v=83fb4e1e8034';
+import {calm} from './calm.js?v=83fb4e1e8034';
+import {places} from './places.js?v=83fb4e1e8034';
 
 const names={basic:'Tài nguyên cơ bản',hero:'Nhân vật',outfit:'Trang phục',pets:places.pets,reef:places.fish,garden:places.farm,kitchen:'Nhà bếp',sound:'Âm thanh',clips:'Video giới thiệu'};
 const key='anh3.assets';

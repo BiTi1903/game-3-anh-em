@@ -1,17 +1,17 @@
-import * as T from './three.module.min.js?v=4f4f6e6e7b1d';
-import {hours,lamps,outside,surroundings} from './nest-paint.js?v=4f4f6e6e7b1d';
-import {glare} from './nest-motion.js?v=4f4f6e6e7b1d';
-import {kit} from './nest-kit.js?v=4f4f6e6e7b1d';
-import {items} from './nest-data.js?v=4f4f6e6e7b1d';
-import {cell,storey} from './nest-rules.js?v=4f4f6e6e7b1d';
-import {serverNow} from './clock.js?v=4f4f6e6e7b1d';
-import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=4f4f6e6e7b1d';
-import {halfTime,timedBy} from './nest-flyway.js?v=4f4f6e6e7b1d';
-import {orbs} from './nest-orbs.js?v=4f4f6e6e7b1d';
-import {cloudField} from './nest-clouds.js?v=4f4f6e6e7b1d';
-import {beasts} from './nest-beasts.js?v=4f4f6e6e7b1d';
-import {river} from './nest-river.js?v=4f4f6e6e7b1d';
-import {marvels} from './nest-marvels.js?v=4f4f6e6e7b1d';
+import * as T from './three.module.min.js?v=83fb4e1e8034';
+import {hours,lamps,outside,surroundings} from './nest-paint.js?v=83fb4e1e8034';
+import {glare} from './nest-motion.js?v=83fb4e1e8034';
+import {kit} from './nest-kit.js?v=83fb4e1e8034';
+import {items} from './nest-data.js?v=83fb4e1e8034';
+import {cell,storey} from './nest-rules.js?v=83fb4e1e8034';
+import {serverNow} from './clock.js?v=83fb4e1e8034';
+import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=83fb4e1e8034';
+import {halfTime,timedBy} from './nest-flyway.js?v=83fb4e1e8034';
+import {orbs} from './nest-orbs.js?v=83fb4e1e8034';
+import {cloudField} from './nest-clouds.js?v=83fb4e1e8034';
+import {beasts} from './nest-beasts.js?v=83fb4e1e8034';
+import {river} from './nest-river.js?v=83fb4e1e8034';
+import {marvels} from './nest-marvels.js?v=83fb4e1e8034';
 // Sun, moon, clouds, rain, snow and fog around a home. nest-weather.js says
 // what the sky is like; this file turns it into light and draws what falls.
 const tau=Math.PI*2,mix=(a,b,u)=>a+(b-a)*u,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
@@ -32,14 +32,14 @@ const kinds={
  bao:{grey:1,top:0x9cadbd,low:0xd0dbe4,power:.34,fill:1,cloud:.7,lamp:.65,glow:.7,snow:1,cover:1,wind:1,fog:.55}
 };
 // What a season adds, whatever the weather: things in the air by day (petal,
-// leaf, flutter, fluff) and by night (fly, lantern, aurora), what lies on the
+// leaf, flutter, fluff) and by night (fly, lantern, and how strong the aurora is), what lies on the
 // lawn (litter: petals, carpet: leaves, glint: ice), a light snow that never
 // quite stops in winter, and a tint of the sky by day.
 const seasons={
- xuan:{petal:1,flutter:1,litter:1,fly:.55,tint:[0xa4d6fb,0xfff0f4]},
- ha:{flutter:.6,fluff:1,fly:1,hot:1,tint:[0x5bb9f7,0xd9f4ff]},
- thu:{autumn:1,leaf:1,carpet:1,fly:.5,lantern:1,tint:[0x9ccaea,0xffeccd]},
- dong:{cover:.8,flurry:.1,glint:1,aurora:1,tint:[0xaed4f2,0xf4f9ff]}
+ xuan:{petal:1,flutter:1,litter:1,fly:.55,aurora:.9,tint:[0xa4d6fb,0xfff0f4]},
+ ha:{flutter:.6,fluff:1,fly:1,hot:1,aurora:.85,tint:[0x5bb9f7,0xd9f4ff]},
+ thu:{autumn:1,leaf:1,carpet:1,fly:.5,lantern:1,aurora:.9,tint:[0x9ccaea,0xffeccd]},
+ dong:{cover:.8,flurry:.1,glint:1,aurora:1.15,tint:[0xaed4f2,0xf4f9ff]}
 };
 const colours=['sky','low','sun','over','under'],numbers=['power','fill','lamp','glow','grey','cloud','rain','snow','wet','cover','wind','fog','storm','autumn','petal','leaf','flutter','fluff','fly','lantern','litter','carpet','glint','aurora','hot','night','x','y','z'],slow=new Set(['cover','wet','autumn','litter','carpet','glint']);
 const a=new T.Color(),b=new T.Color();
@@ -292,7 +292,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   // The homes next door: a cloud that drifts there sinks below them.
   beside(list){isles=list;fauna.relay()},
   // The player walked over a bridge: the next home is the middle now.
-  moved(dx){fauna.moved(dx);fauna.relay();stream.moved(dx);yonder.moved(dx)},
+  moved(dx){bodies.moved(dx);fauna.moved(dx);fauna.relay();stream.moved(dx);yonder.moved(dx)},
   layClouds(){field?.lay(lot().w);if(!clouds)return;const r=lot().w*.8+7;clouds.children.forEach((m,i)=>{const a=i*2.4,d=r+((i*37)%11);const y=-7.5+((i*53)%9)*.95+(i%4?0:1);m.userData={a,d,y,s:1+((i*29)%7)/5};m.position.set(Math.sin(a)*d,y,Math.cos(a)*d);m.scale.setScalar(m.userData.s);m.rotation.y=a})},
   sunPlace,fly,
   // What is rare in the sky now, the herd first: [{kind: 'river', 'dragon' or 'whale', id of
@@ -322,7 +322,10 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
     // A cloud melts where it would hide the sun or the moon.
     const face=bodies.facing;m.scale.setScalar(u.s*(face?1-.999*soft(clamp((v.copy(m.position).sub(camera.position).normalize().dot(face)-.955)/.03)):1))}
    if(!now)return;
-   if(!cpu||t-seenAt>.05){seenAt=t;bodies.update(now,{t,dt,camera,px:cpu?1:renderer.getPixelRatio(),still:!!quiet?.matches})}
+   const open=look.season==='auto'&&look.hour==='auto',scale=cpu?600:renderer.getDrawingBufferSize(size2).y*camera.projectionMatrix.elements[5]*.5;
+   if(!cpu||t-seenAt>.05){seenAt=t;bodies.update(now,{t,dt,camera,px:cpu?1:renderer.getPixelRatio(),still:!!quiet?.matches,open,season:was.season,scale,lots:[{x:0,z:0,...lot()},...isles]})}
+   // The aurora wanders over roofs and lawn, too.
+   if(!cpu&&bodies.glow){const k=open?.34*now.aurora*now.night*clamp(1.1-now.grey):0;sky.color.setHex(now.over).lerp(a.copy(bodies.glow).multiplyScalar(.8),k)}
    // The bow is on the horizon opposite the sun, independent of walking or orbiting.
    const arc=was.after&&now.grey<.2&&now.night<.05?.4:0;
    bow.material.opacity+=(arc-bow.material.opacity)*(cpu?1:Math.min(1,dt*1.3));bow.visible=bow.material.opacity>.01;
@@ -332,18 +335,18 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
     bow.scale.setScalar(.79)
    }
    // Rooms of guests and lamps on trial look at a plain sky.
-   const open=look.season==='auto'&&look.hour==='auto',clear=open?clamp(1.25-now.grey*1.25):0;
+   const clear=open?clamp(1.25-now.grey*1.25):0;
    yonder.update(dt,{dark:now.night*clear,light:(1-now.night)*clear,mist:open?now.fog:1,dim:now.night});
    // The timed trail shines through clouds and fog, even during a storm.
-   stream.update(t,dt,{amount:open?1:0,light:1-now.night,scale:cpu?600:renderer.getDrawingBufferSize(size2).y*camera.projectionMatrix.elements[5]*.5});
-   fauna.update(dt,t,{px:cpu?600:renderer.getDrawingBufferSize(size2).y*camera.projectionMatrix.elements[5]*.5,still:!!quiet?.matches});
+   stream.update(t,dt,{amount:open?1:0,light:1-now.night,scale});
+   fauna.update(dt,t,{px:scale,still:!!quiet?.matches});
    if(cpu)return;
    const rain=now.rain>.02,mist=now.fog,far=Math.hypot(camera.position.x-goal.x,camera.position.y-goal.y,camera.position.z-goal.z);
    field.update(now,{t,dt,camera,season:was.season,isles,facing:bodies.facing,far});
    fall.set(now.wind*7,-13,now.wind*3);const speed=rain?1:0;
    moved.x+=dt*(rain?fall.x:.25+now.wind*5.4);moved.y+=dt*(rain?fall.y:now.snow>.02?-1.1-now.wind*1.6:-.5);moved.z+=dt*(rain?fall.z:.1+now.wind*2.2);if(speed)fall.normalize();
    uniforms.uTime.value=t%3600;uniforms.uOpen.value=view.out?1:0;uniforms.uMid.value.set(goal.x,6.5,goal.z);const l=lot(),w=Math.ceil(Math.min(Math.max(l.w,l.d)+10,Math.max(18,far*1.15))/8)*8;uniforms.uBox.value.set(w,15,w);uniforms.uLot.value.set(l.w,l.d);
-   uniforms.uPx.value=renderer.getDrawingBufferSize(size2).y*camera.projectionMatrix.elements[5]*.5;
+   uniforms.uPx.value=scale;
    const dim=1-now.night*.45,show=(o,k)=>{o.visible=k>.02;o.material.uniforms.uAmount.value=k};
    show(falls.rain,now.rain);show(falls.splash,now.rain);show(falls.snow,now.snow);show(falls.petal,Math.max(now.petal*.5,blossom?1-now.rain-now.snow:0));show(falls.leaf,now.leaf);for(const k of ['fly','lantern','flutter','glint','litter','carpet','fluff'])show(falls[k],now[k]);
    falls.snow.material.uniforms.uSize.value=.1+.05*now.wind;falls.snow.material.uniforms.uColor.value.setRGB(dim,dim,1-now.night*.3);falls.rain.material.uniforms.uAlpha.value=.5-.2*now.night;

@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=4f4f6e6e7b1d';
+import * as T from './three.module.min.js?v=83fb4e1e8034';
 // The clouds over Tổ Ấm. scripts/nest_clouds.py has baked eight of them as small
 // volumes and kept the light of the sun, of the sky and from behind apart, so one
 // picture serves noon, dusk, storm and moonlight. A cloud forms, drifts and melts;
@@ -19,12 +19,15 @@ void main(){vec4 m=viewMatrix*vec4(spot.xyz,1.);m.xy+=position.xy*vec2(1.6,1.)*s
  vec2 q=position.xy+.5;if(look.y>.5)q.x=1.-q.x;
  float col=mod(look.x,2.),row=floor(look.x*.5);vUv=vec2((col+mix(.01,.99,q.x))*.5,1.-(row+1.-mix(.01,.99,q.y))*.25);
  vLook=vec4(q,look.zw);vFar=-m.z;vLook.z*=smoothstep(uNear*.5,uNear,-m.z);gl_Position=vLook.z<.004?vec4(2.,2.,2.,1.):projectionMatrix*m;}`;
-const fragment=`uniform sampler2D uMap;uniform vec3 uSun,uSky,uEdge,uHaze;uniform vec2 uFog;uniform float uTime,uGain;varying vec2 vUv;varying vec4 vLook;varying float vFar;
+const fragment=`uniform sampler2D uMap;uniform vec3 uSun,uSky,uEdge,uHaze;uniform vec2 uFog;uniform float uTime,uGain,uPearl;varying vec2 vUv;varying vec4 vLook;varying float vFar;
 void main(){
  // The rim billows a little.
  vec2 wave=vec2(sin(vLook.y*17.+uTime*.21+vLook.w*40.),cos(vLook.x*13.-uTime*.17+vLook.w*70.))*.0021;
  vec4 c=texture2D(uMap,vUv+wave);float a=clamp(c.a*uGain,0.,1.)*vLook.z;if(a<.004)discard;
  vec3 light=c.r*uSun+c.g*uSky+c.b*c.b*uEdge;
+ // Thin rims break the light into colours, like mother-of-pearl.
+ float thin=smoothstep(.02,.35,a)*(1.-smoothstep(.45,1.,c.a));vec3 film=.5+.5*cos(6.2832*(c.b*1.3+c.g*.9+vLook.x*.7+vLook.w+uTime*.006+vec3(0.,.33,.67)));
+ light=mix(light,film*1.15,uPearl*(.10+.55*thin));
  light=mix(light,uHaze,clamp((vFar-uFog.x)*uFog.y,0.,.62));
  gl_FragColor=vec4(light,a);
  #include <colorspace_fragment>
@@ -34,7 +37,7 @@ export function cloudField({group,low}){
  const rnd=Math.random,counts=low?[6,7,4]:[10,16,9],total=counts[0]+counts[1]+counts[2],list=[];
  const spot=new T.InstancedBufferAttribute(new Float32Array(total*4),4).setUsage(T.DynamicDrawUsage),look=new T.InstancedBufferAttribute(new Float32Array(total*4),4).setUsage(T.DynamicDrawUsage);
  const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-.5,-.5,0,.5,-.5,0,.5,.5,0,-.5,.5,0],3));g.setIndex([0,1,2,0,2,3]);g.setAttribute('spot',spot);g.setAttribute('look',look);g.instanceCount=0;
- const uniforms={uMap:{value:null},uSun:{value:new T.Color()},uSky:{value:new T.Color()},uEdge:{value:new T.Color()},uHaze:{value:new T.Color()},uFog:{value:new T.Vector2(60,.006)},uTime:{value:0},uNear:{value:9},uGain:{value:1}};
+ const uniforms={uMap:{value:null},uSun:{value:new T.Color()},uSky:{value:new T.Color()},uEdge:{value:new T.Color()},uHaze:{value:new T.Color()},uFog:{value:new T.Vector2(60,.006)},uTime:{value:0},uNear:{value:9},uPearl:{value:0},uGain:{value:1}};
  const mesh=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,fog:false,toneMapped:false,vertexShader:vertex,fragmentShader:fragment,uniforms}));
  mesh.frustumCulled=false;mesh.raycast=()=>{};mesh.renderOrder=-1;mesh.visible=false;group.add(mesh);
  let map=null,ended=false,shown=0;
@@ -69,7 +72,7 @@ export function cloudField({group,low}){
    // Looking towards the sun, the clouds get a bright edge.
    v.copy(camera.position).negate().setY(0).normalize();const against=clamp(v.dot(a2.copy(sun).setY(0).normalize())*.5+.5);
    uniforms.uEdge.value.setHex(n.sun).lerp(b.setHex(0xffcce6),.32).multiplyScalar((.18+.48*against**3)*(1-grey*.8)*mix(clamp(power*1.2),.16,night));
-   uniforms.uHaze.value.setHex(n.low).lerp(b.setHex(n.sky),.25);uniforms.uFog.value.set(mix(58,14,n.fog),mix(.0062,.03,n.fog));uniforms.uTime.value=t%3600;uniforms.uNear.value=Math.min(16,far*.42);uniforms.uGain.value=1+.35*storm;
+   uniforms.uHaze.value.setHex(n.low).lerp(b.setHex(n.sky),.25);uniforms.uFog.value.set(mix(58,14,n.fog),mix(.0062,.03,n.fog));uniforms.uTime.value=t%3600;uniforms.uNear.value=Math.min(16,far*.42);uniforms.uGain.value=1+.35*storm;uniforms.uPearl.value=(1-grey)*mix(.62,.08,night);
    // Clear nights keep only a few, so that the universe stays open.
    const amount=clamp((.62+.55*Math.max(grey,storm))*(1-.62*night*(1-grey)));
    for(const c of list){

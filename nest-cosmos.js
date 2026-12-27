@@ -1,8 +1,10 @@
-import * as T from './three.module.min.js?v=4f4f6e6e7b1d';
+import * as T from './three.module.min.js?v=83fb4e1e8034';
 // The night around Tổ Ấm: the islands hang in the middle of a dark universe with
 // a river of stars, clouds of gas, far galaxies and a few planets. It lies all
 // around, below the islands too, because the camera mostly looks down.
-const tau=Math.PI*2,edge=170;
+const tau=Math.PI*2,edge=170,shade=new T.Color();
+// How much of the evening is in a colour of the sky.
+const warmth=hex=>{shade.setHex(hex);return Math.min(1,Math.max(0,(shade.r-shade.b)*2))};
 const paint=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;return map};
 // A direction: `turn` around the island as seen from its middle, `up` above the horizon.
 const toward=(turn,up)=>new T.Vector3(Math.sin(turn)*Math.cos(up),Math.sin(up),Math.cos(turn)*Math.cos(up));
@@ -14,7 +16,7 @@ const islands=[[toward(4.0,-.74),.13,.42,.7,[.72,.74,1]],[toward(5.35,-.5),.17,.
 
 // ---- The picture of it all, drawn once by the graphics chip -----------------------
 const flat='varying vec2 vAt;void main(){vAt=position.xy;gl_Position=vec4(position.xy,0.,1.);}';
-const bakeF=`precision highp float;varying vec2 vAt;uniform mat3 uFace;uniform vec3 uAxis,uHeart,uAt[5],uTint[5];uniform vec4 uForm[5];
+const bakeF=`precision highp float;varying vec2 vAt;uniform mat3 uFace;uniform vec3 uAxis,uHeart,uAt[5],uTint[5],uNest[4];uniform vec4 uForm[5];
 float hash(vec3 p){p=fract(p*vec3(.1031,.1130,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float noise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  return mix(mix(mix(hash(i),hash(i+vec3(1.,0.,0.)),f.x),mix(hash(i+vec3(0.,1.,0.)),hash(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(hash(i+vec3(0.,0.,1.)),hash(i+vec3(1.,0.,1.)),f.x),mix(hash(i+vec3(0.,1.,1.)),hash(i+vec3(1.)),f.x),f.y),f.z);}
@@ -25,20 +27,23 @@ void main(){
  vec3 w=vec3(noise(d*2.3+31.),noise(d*2.3+57.),noise(d*2.3+83.))-.5,p=d+w*.34;
  float lat=dot(p,uAxis),away=1.-dot(d,uHeart),mist=fbm(p*4.+31.),fine=fbm(p*9.+77.);
  float river=exp(-lat*lat*17.),core=exp(-lat*lat*13.-away*away*2.2);
- vec3 c=mix(vec3(.018,.036,.122),vec3(.075,.067,.22),smoothstep(.3,.7,mist));
- c+=river*(.06+2.5*pow(mist*(.45+fine),3.))*vec3(.16,.34,.70);
- c+=core*(.04+2.8*pow(fine*(.5+mist),2.4))*vec3(.68,.39,.67);
+ vec3 c=mix(vec3(.006,.014,.060),vec3(.040,.026,.135),smoothstep(.3,.7,mist));
+ c+=river*(.04+3.*pow(mist*(.45+fine),3.))*vec3(.14,.36,.86);
+ c+=core*(.05+3.6*pow(fine*(.5+mist),2.4))*vec3(.98,.52,.62);
  // Dark lanes of dust along the middle.
- float lane=smoothstep(.40,.58,fbm(p*6.5+140.))*exp(-(lat+.03*sin(away*9.))*(lat+.03*sin(away*9.))*90.);c*=1.-.58*lane;
- // Gas in rose, teal and violet, in a few places only.
- float gas=fbm(d*2.4+w*1.8+200.),veil=fbm(d*5.+w*2.+240.),g=smoothstep(.50,.78,gas)*(.35+1.3*veil*veil*1.6);
- float hue=noise(d*1.7+300.);vec3 tint=hue<.5?mix(vec3(.05,.34,.52),vec3(.32,.12,.62),smoothstep(.25,.5,hue)):mix(vec3(.32,.12,.62),vec3(.70,.12,.42),smoothstep(.5,.72,hue));
- c+=g*tint*.78;
- // Folded sheets of ionised gas. Keep the highlights narrow and leave dark
- // space between the folds so the silhouettes remain legible.
+ float lane=smoothstep(.40,.58,fbm(p*6.5+140.))*exp(-(lat+.03*sin(away*9.))*(lat+.03*sin(away*9.))*90.);c*=1.-.66*lane;
+ // Clouds of gas in rose, teal, violet and gold. Their folds glow like silk, and dark
+ // space stays between them.
+ float gas=fbm(d*2.1+w*2.2+200.),veil=fbm(d*5.+w*2.6+240.),g=smoothstep(.47,.74,gas);
+ float ridge=pow(1.-abs(2.*fbm(d*3.4+w*2.8+veil*.7+310.)-1.),7.),thread=pow(1.-abs(2.*fbm(d*8.+w*4.+350.)-1.),11.);
+ float hue=smoothstep(.22,.78,noise(d*1.6+300.));vec3 tint=hue<.34?mix(vec3(.03,.62,.78),vec3(.16,.34,1.),hue/.34):hue<.68?mix(vec3(.16,.34,1.),vec3(.66,.16,.98),(hue-.34)/.34):mix(vec3(.66,.16,.98),vec3(1.,.20,.50),(hue-.68)/.32);
+ c+=g*(tint*(.06+1.25*veil*veil)+ridge*mix(tint,vec3(1.,.74,.56),.42)*.95+thread*vec3(.70,.86,1.)*.16);
+ // Folded sheets of ionised gas along the river, narrow and bright.
  float fold=lat+.34*(fine-.5)+.15*sin(p.x*6.+gas*5.);
- float lace=exp(-abs(fold)*20.)+.38*exp(-abs(fold-.08)*45.);
- c+=lace*(.16+.62*veil)*mix(vec3(.07,.64,.93),vec3(.97,.37,.72),hue);
+ float lace=exp(-abs(fold)*22.)+.38*exp(-abs(fold-.08)*48.);
+ c+=lace*(.08+.95*veil*veil)*mix(vec3(.05,.72,1.),vec3(1.,.34,.74),hue);
+ // Nests of young stars light the gas from inside.
+ for(int i=0;i<4;i++){float at=dot(d,uNest[i]);c+=(exp((at-1.)*260.)*(.12+.6*ridge)+exp((at-1.)*60.)*.10*(.2+veil))*(i<2?vec3(.42,.80,1.):vec3(1.,.62,.78));}
  // The alpha channel of the same cube holds a wispy layer of high cirrus.
  float pearl=smoothstep(.32,.72,gas*.57+fine*.43+.12*lace);
 
@@ -48,23 +53,36 @@ void main(){
   float arm=.5+.5*cos(2.*(atan(q.y,q.x)-3.4*log(r+.06))),glow=exp(-r*3.6);
   c+=(1.-smoothstep(1.1,1.6,r))*(glow*(.35+1.1*arm*arm)*uTint[i]*.9+exp(-r*r*46.)*vec3(1.,.9,.74));
  }
+ // The deep belongs to the galaxy of nest-whirl.js.
+ c*=mix(1.,.42,smoothstep(-.12,-.62,d.y));
  // Keep it deep: bright parts are held back more than dark ones.
  gl_FragColor=vec4(c/(1.+c*.58),pearl);}`;
 const domeV='varying vec3 vDir;void main(){vDir=position*.01;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=vec4(p.xy,p.w*.99995,p.w);}';
-const domeF=`varying vec3 vDir;uniform samplerCube uSky;uniform float uAlpha,uTime,uDay;
+const domeF=`varying vec3 vDir;uniform samplerCube uSky;uniform vec3 uSun;uniform float uAlpha,uTime,uDay,uWarm,uRing;
 float grain(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
+vec3 bow(float t){return .5+.5*cos(6.2832*(t+vec3(0.,.33,.67)));}
+vec3 pearl(float t){return vec3(.89,.86,.97)+vec3(.13,.09,.05)*cos(6.2832*(t+vec3(0.,.42,.7)));}
 void main(){
- vec4 gas=textureCube(uSky,vDir);
- vec3 c=gas.rgb*(1.+.05*sin(uTime*.21+vDir.x*4.));
- float h=smoothstep(-.8,.55,vDir.y+.18*(gas.a-.5));
- vec3 air=mix(vec3(.80,.78,1.),vec3(.24,.68,1.),h);
- air=mix(air,vec3(.54,.91,.98),exp(-abs(vDir.y+.37)*4.)*.74);
- air=mix(air,vec3(1.,.95,.94),.63*gas.a*gas.a);
+ vec3 d=normalize(vDir);vec4 gas=textureCube(uSky,d);
+ vec3 c=gas.rgb*(1.+.05*sin(uTime*.21+d.x*4.));
+ // Day: a shell of pearl. Rose and lilac lie deep below, a line of light on the horizon,
+ // then turquoise, and violet at the top.
+ float y=d.y+.16*(gas.a-.5),near=dot(d,uSun);
+ vec3 air=mix(vec3(.70,.55,.98),vec3(.50,.70,1.),smoothstep(-.95,-.42,y));
+ air=mix(air,vec3(.52,.87,.97),smoothstep(-.5,-.16,y));air=mix(air,vec3(.24,.62,.98),smoothstep(-.02,.42,y));air=mix(air,vec3(.36,.36,.92),smoothstep(.4,.95,y));
+ vec3 fire=mix(vec3(.46,.28,.72),vec3(.98,.50,.60),smoothstep(-.95,-.3,y));fire=mix(fire,vec3(1.,.70,.48),smoothstep(-.36,-.04,y));fire=mix(fire,vec3(.80,.42,.70),smoothstep(.02,.32,y));fire=mix(fire,vec3(.25,.27,.66),smoothstep(.24,.75,y));
+ air=mix(air,fire,uWarm);
+ air=mix(air,mix(vec3(1.,.97,.93),vec3(1.,.86,.62),uWarm),exp(-abs(y+.04)*7.)*.55);
+ // High veils of mother-of-pearl, and a halo with all colours around the sun.
+ float veil=gas.a*gas.a;vec3 shell=pearl(gas.a*.55+d.x*.5+d.y*.7+uTime*.004);air=mix(air,mix(shell,air*1.15+vec3(.16,.08,.04),uWarm*.62),.66*veil);
+ float turn=acos(clamp(near,-1.,1.)),ring=(turn-.385)/.055,far=(turn-.80)/.07;
+ float side=pow(max(0.,1.-abs(d.y-uSun.y)*7.),2.);
+ air+=uRing*(bow(.02-ring*.30)*exp(-ring*ring*1.7)*(.20+.75*side)+.10*bow(.02-far*.3)*exp(-far*far*1.6)+vec3(1.,.86,.62)*.30*exp(-turn*turn*9.));
  float opacity=uDay+uAlpha;
  gl_FragColor=vec4(mix(c,air,uDay/max(.001,opacity))+(grain(gl_FragCoord.xy)-.5)/255.,opacity);
 }`;
-const starV=`attribute vec3 pick;uniform float uTime,uPx,uAlpha;varying float vA,vBig;varying vec3 vC;
-void main(){float t=uTime*(.5+pick.x*1.9)+pick.y*40.;vBig=smoothstep(.972,1.,pick.x);vA=uAlpha*(.72+.28*sin(t)*step(.35,pick.y));
+const starV=`attribute vec3 pick;uniform float uTime,uPx,uAlpha,uDay;varying float vA,vBig;varying vec3 vC;
+void main(){float t=uTime*(.5+pick.x*1.9)+pick.y*40.;vBig=smoothstep(.972,1.,pick.x);vA=uAlpha*(.72+.28*sin(t)*step(.35,pick.y))+uDay*step(.01,vBig)*pow(.5+.5*sin(t*.6),3.);
  vC=pick.z<.5?mix(vec3(.62,.76,1.),vec3(1.),pick.z*2.):mix(vec3(1.),vec3(1.,.80,.58),pick.z*2.-1.);
  vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=vec4(p.xy,p.w*.9999,p.w);gl_PointSize=uPx*(1.36+1.55*pick.y*pick.y*pick.y+9.*vBig);}`;
 const starF=`varying float vA,vBig;varying vec3 vC;
@@ -104,14 +122,14 @@ export function cosmos({group,low,cpu,renderer}){
   return {update(n,{dark,camera}){stars.visible=world.visible=dark>.45;if(!world.visible)return;stars.position.copy(camera.position);world.position.copy(camera.position).add(spot);world.quaternion.copy(camera.quaternion);world.rotateZ(.38)},async ready(){},end(){for(const o of all)o.traverse(q=>{q.geometry?.dispose();q.material?.dispose()})}}
  }
  // ---- The dome ---------------------------------------------------------------------
- const size=low?320:640;let target=null,face=0,work=null,seen=0,ended=false;
- const dome=add(new T.Mesh(new T.IcosahedronGeometry(100,4),new T.ShaderMaterial(plain({side:T.BackSide,vertexShader:domeV,fragmentShader:domeF,uniforms:{uSky:{value:null},uDay:{value:0},uAlpha:{value:0},uTime:{value:0}}}))),-9);
+ const size=low?384:960;let target=null,face=0,work=null,seen=0,ended=false;
+ const dome=add(new T.Mesh(new T.IcosahedronGeometry(100,4),new T.ShaderMaterial(plain({side:T.BackSide,vertexShader:domeV,fragmentShader:domeF,uniforms:{uSky:{value:null},uSun:{value:new T.Vector3(0,0,1)},uWarm:{value:0},uRing:{value:0},uDay:{value:0},uAlpha:{value:0},uTime:{value:0}}}))),-9);
  // The six sides of a cube map, in the order and turn that a graphics chip reads them.
  const faces=[[0,0,-1,0,-1,0,1,0,0],[0,0,1,0,-1,0,-1,0,0],[1,0,0,0,0,1,0,1,0],[1,0,0,0,0,-1,0,-1,0],[1,0,0,0,-1,0,0,0,1],[-1,0,0,0,-1,0,0,0,-1]];
  function begin(){
   if(work||ended)return work;
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
-  const m=new T.ShaderMaterial({defines:{OCT:low?4:5},vertexShader:flat,fragmentShader:bakeF,depthTest:false,depthWrite:false,toneMapped:false,uniforms:{uFace:{value:new T.Matrix3()},uAxis:{value:axis},uHeart:{value:heart},uAt:{value:islands.map(q=>q[0])},uForm:{value:islands.map(([,s,lean,turn])=>new T.Vector4(s,lean,turn,0))},uTint:{value:islands.map(q=>new T.Vector3(...q[4]))}}});
+  const m=new T.ShaderMaterial({defines:{OCT:low?4:5},vertexShader:flat,fragmentShader:bakeF,depthTest:false,depthWrite:false,toneMapped:false,uniforms:{uFace:{value:new T.Matrix3()},uAxis:{value:axis},uHeart:{value:heart},uAt:{value:islands.map(q=>q[0])},uForm:{value:islands.map(([,s,lean,turn])=>new T.Vector4(s,lean,turn,0))},uTint:{value:islands.map(q=>new T.Vector3(...q[4]))},uNest:{value:[toward(3.3,-.62),toward(1.5,.2),toward(4.6,-.82),toward(3.9,.28)]}}});
   const scene=new T.Scene(),mesh=new T.Mesh(g,m),camera=new T.Camera();mesh.frustumCulled=false;scene.add(mesh);
   target=new T.WebGLCubeRenderTarget(size,{colorSpace:T.NoColorSpace,depthBuffer:false,generateMipmaps:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter});
   work={scene,camera,m,g,open:false};face=0;
@@ -127,7 +145,7 @@ export function cosmos({group,low,cpu,renderer}){
  }
  const drawn=()=>!!dome.material.uniforms.uSky.value;
  // ---- Stars, planets and shooting stars ----------------------------------------------
- const n=low?1240:4200,p=new Float32Array(n*3),pick=new Float32Array(n*3),v=new T.Vector3(),x=new T.Vector3().crossVectors(axis,heart);
+ const n=low?1600:5600,p=new Float32Array(n*3),pick=new Float32Array(n*3),v=new T.Vector3(),x=new T.Vector3().crossVectors(axis,heart);
  for(let i=0;i<n;i++){
   // Two in five belong to the river.
   if(i%5<2){const a=(rnd()+rnd()+rnd()-1.5)*2.1,h=(rnd()+rnd()+rnd()-1.5)*.26;v.copy(heart).multiplyScalar(Math.cos(a)).addScaledVector(x,Math.sin(a)).addScaledVector(axis,h).normalize()}
@@ -135,7 +153,7 @@ export function cosmos({group,low,cpu,renderer}){
   v.multiplyScalar(100).toArray(p,i*3);pick.set([i%5<2?rnd()*.978:rnd(),rnd(),rnd()],i*3)
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('pick',new T.BufferAttribute(pick,3));
- const stars=add(new T.Points(g,new T.ShaderMaterial(plain({vertexShader:starV,fragmentShader:starF,uniforms:{uTime:{value:0},uPx:{value:1},uAlpha:{value:0}}}))),-8);
+ const stars=add(new T.Points(g,new T.ShaderMaterial(plain({vertexShader:starV,fragmentShader:starF,uniforms:{uTime:{value:0},uPx:{value:1},uAlpha:{value:0},uDay:{value:0}}}))),-8);
  const art=low?160:256,worlds=[
   paint(art,art,planet(['#7fd0d8','#5aa9c6','#8fdcd6','#4b86b4','#79b9d6','#3f6ea6','#6fa6cf'],true,'#8fe6ff')),
   paint(art,art,planet(['#d98a8f','#b85f86','#e6a08a','#97497f','#c97390','#7b3a75'],false,'#ff9fc4')),
@@ -148,15 +166,16 @@ export function cosmos({group,low,cpu,renderer}){
   // Under a loading screen the whole picture may be made at once.
   async ready(){if(drawn()||ended)return;begin();for(let i=0;i<200&&work&&!work.open;i++)await new Promise(done=>setTimeout(done,20));while(work?.open)side();seen=1},
   // dark: how much of the night sky shows, 0 to 1.
-  update(n,{t,dt=0,camera,px,still,dark}){
+  update(n,{t,dt=0,camera,px,still,dark,sun}){
    if(!drawn()){begin();if(work?.open)side()}
    seen=drawn()?Math.min(1,seen+dt*.7):0;
    const k=dark*seen,d=dome.material.uniforms,s=stars.material.uniforms,time=still?0:t%3600;
-   d.uDay.value=.72*seen*(1-n.night)*(1-n.grey)*Math.min(1,n.power*.55);
-   dome.visible=k+d.uDay.value>.01;d.uAlpha.value=k;d.uTime.value=time;stars.visible=dark>.02;s.uAlpha.value=dark;s.uTime.value=time;s.uPx.value=px;
+   d.uDay.value=.9*seen*(1-n.night)*(1-n.grey)*Math.min(1,n.power*.55);
+   d.uSun.value.copy(sun);d.uWarm.value+=(warmth(n.low)-d.uWarm.value)*(dt?Math.min(1,dt*2):1);d.uRing.value=still?.8:.8+.2*Math.sin(t*.3);
+   dome.visible=k+d.uDay.value>.01;d.uAlpha.value=k;d.uTime.value=time;s.uDay.value=d.uDay.value*.95;stars.visible=dark+s.uDay.value>.02;s.uAlpha.value=dark;s.uTime.value=time;s.uPx.value=px;
    // All of it is endlessly far away: it moves with the eye, never with the island.
    dome.position.copy(camera.position);stars.position.copy(camera.position);
-   for(const o of planets){const opacity=k+(o===planets[0]||o===planets[5]?d.uDay.value*.46:0);o.visible=opacity>.02;o.material.opacity=opacity;o.position.copy(camera.position).add(o.userData.at)}
+   for(const o of planets){const opacity=k+(o===planets[0]||o===planets[5]?d.uDay.value*.34:0);o.visible=opacity>.02;o.material.opacity=opacity;o.position.copy(camera.position).add(o.userData.at)}
    // Now and then a shooting star runs through the picture, more of them in summer.
    if(dark>.5&&!still){
     if(!next)next=t+3+Math.random()*6;
