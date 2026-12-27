@@ -13,14 +13,14 @@ const reach=132,wide=5.8,pace=7.2,lean=.62;
 // (front left, front right, back left, back right), 5 the head, 6 the tail, and the
 // point (y,z) that it turns around.
 const kinds={
- stag:{n:5,size:1.12,body:[[1.02,.1,1.52,.2],[.82,.3,1.5,.36],[.35,.33,1.42,.36],[-.3,.29,1.42,.31],[-.78,.31,1.44,.33],[-1.05,.13,1.46,.17]],leg:[.98,.09],neck:[[.78,1.58,.23],[1.12,2.02,.15],[1.3,2.34,.12]],head:[1.45,2.42,.36,.145],ears:.3,antlers:true,tail:.28},
- horse:{n:4,size:1.18,body:[[1.0,.13,1.5,.24],[.8,.35,1.46,.4],[.3,.37,1.4,.41],[-.35,.35,1.41,.38],[-.85,.37,1.45,.39],[-1.12,.15,1.46,.2]],leg:[.95,.115],neck:[[.76,1.6,.3],[1.08,2.0,.2],[1.3,2.32,.15]],head:[1.5,2.34,.46,.165],ears:.2,mane:true,horn:true,tail:1.25},
- fox:{n:4,size:.98,body:[[.82,.1,.86,.16],[.62,.24,.86,.27],[.2,.24,.84,.25],[-.3,.21,.86,.22],[-.62,.23,.88,.24],[-.82,.1,.9,.13]],leg:[.6,.075],neck:[[.66,.95,.2],[.86,1.14,.16],[.94,1.22,.15]],head:[1.12,1.26,.38,.19],ears:.36,brush:true},
- lion:{n:3,size:1.2,body:[[.95,.14,1.08,.22],[.74,.36,1.08,.38],[.2,.34,1.05,.34],[-.38,.3,1.06,.3],[-.8,.32,1.08,.33],[-1.02,.13,1.1,.18]],leg:[.72,.13],neck:[[.76,1.2,.3],[.98,1.4,.24],[1.06,1.46,.22]],head:[1.24,1.48,.36,.25],ears:.16,crown:true,tuft:true}
+ stag:{n:5,size:1.12,body:[[1.02,.1,1.52,.2],[.82,.3,1.5,.36],[.35,.33,1.42,.36],[-.3,.29,1.42,.31],[-.78,.31,1.44,.33],[-1.05,.13,1.46,.17]],leg:.09,neck:[[.78,1.58,.23],[1.12,2.02,.15],[1.3,2.34,.12]],head:[1.45,2.42,.36,.145],ears:.3,antlers:true,tail:.28},
+ horse:{n:4,size:1.18,body:[[1.0,.13,1.5,.24],[.8,.35,1.46,.4],[.3,.37,1.4,.41],[-.35,.35,1.41,.38],[-.85,.37,1.45,.39],[-1.12,.15,1.46,.2]],leg:.115,neck:[[.76,1.6,.3],[1.08,2.0,.2],[1.3,2.32,.15]],head:[1.5,2.34,.46,.165],ears:.2,mane:true,horn:true,tail:1.25},
+ fox:{n:4,size:.98,body:[[.82,.1,.86,.16],[.62,.24,.86,.27],[.2,.24,.84,.25],[-.3,.21,.86,.22],[-.62,.23,.88,.24],[-.82,.1,.9,.13]],leg:.075,neck:[[.66,.95,.2],[.86,1.14,.16],[.94,1.22,.15]],head:[1.12,1.26,.38,.19],ears:.36,brush:true},
+ lion:{n:3,size:1.2,body:[[.95,.14,1.08,.22],[.74,.36,1.08,.38],[.2,.34,1.05,.34],[-.38,.3,1.06,.3],[-.8,.32,1.08,.33],[-1.02,.13,1.1,.18]],leg:.13,neck:[[.76,1.2,.3],[.98,1.4,.24],[1.06,1.46,.22]],head:[1.24,1.48,.36,.25],ears:.16,crown:true,tuft:true}
 };
 const pale=0xf4ecff,deep=0x5a62d8;
 function animal(q,low){
- const parts=[],part=(limb,y,z,draw)=>{const k=kit(5,low?.6:1);draw(k);parts.push([k.finish(false).solid,limb,y,z])},b=q.body,[legLong,legThick]=q.leg,hip=Math.min(...b.map(r=>r[2]))-.06;
+ const parts=[],part=(limb,y,z,draw)=>{const k=kit(5,low?.6:1);draw(k);parts.push([k.finish(false).solid,limb,y,z])},b=q.body,legThick=q.leg,hip=Math.min(...b.map(r=>r[2]))-.06;
  const at=(w,j)=>{const x=w*(b.length-1),i=Math.min(b.length-2,x|0),f=x-i,A=b[Math.max(0,i-1)][j],B=b[i][j],C=b[i+1][j],D=b[Math.min(b.length-1,i+2)][j];return .5*(2*B+(C-A)*f+(2*A-5*B+4*C-D)*f*f+(3*B-A-3*C+D)*f*f*f)};
  // Mane and tail are locks of hair, thin at the end.
  const lock=(k,points,r,c)=>k.tube(points,r,c,{steps:low?5:8,s:low?4:5,end:.006});
@@ -149,7 +149,7 @@ export function river({group,low,homes,anchor,camera,clock=serverNow}){
   },
   moved(dx){if(at!==null)at-=dx;key=''},
   // Shape everything while a loading screen is up.
-  ready(){for(const _ of making);made=true},
+  ready(){while(!making.next().done);made=true},
   // amount: how much of it can be seen, light: 0 at night, 1 by day.
   update(t,dt,{amount,light,scale}){
    show.value=amount;day.value=light;root.visible=amount>.02;if(!root.visible)return;

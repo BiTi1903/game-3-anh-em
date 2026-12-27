@@ -116,15 +116,15 @@ export function marvels({group,low,cpu,homes,anchor,camera,clock=serverNow}){
  const shaded=(vertexShader,fragmentShader,o={})=>new T.ShaderMaterial({transparent:true,fog:false,toneMapped:false,vertexColors:true,vertexShader,fragmentShader,uniforms:{uTime:time,uNight:night,uLit:lit},...o});
  const M=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),p=new T.Vector3(),s=new T.Vector3(),w=new T.Vector3(),sight=new T.Frustum(),lens=new T.Matrix4(),ball=new T.Sphere(),z=new Map();
  const floats=[],herd=(shape,material,n)=>{const beast=new T.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(T.DynamicDrawUsage);shape.setAttribute('beast',beast);const m=add(new T.InstancedMesh(shape,material,n),0);m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.beast=beast;return m};
- let isles=null,door=null,ring=null,jellies=null,shards=null,cranes=null,balloons=[],way=null,at=null,key='',made=false,seen=false,seenAt=0,shows=0;
+ let door=null,ring=null,jellies=null,shards=null,cranes=null,balloons=[],way=null,at=null,key='',made=false,seen=false,seenAt=0,shows=0;
  const paint=glowing();
  function* make(){
   const kinds=[];for(let i=0;i<3;i++){kinds.push(isle(i,low||cpu));yield}
   const water=!cpu&&shaded(plainV,fallF,{vertexColors:false,depthWrite:false,side:T.DoubleSide});
-  isles=places.isles.slice(0,cpu?3:low?5:7).map((where,i)=>{
+  places.isles.slice(0,cpu?3:low?5:7).forEach((where,i)=>{
    const {solid,fall}=kinds[where[4]],o=add(new T.Mesh(solid,paint));o.scale.setScalar(where[3]);o.rotation.y=.4+i*.35;
    if(fall&&water){const [x,y,Z,wide,deep]=fall,g=new T.PlaneGeometry(wide,deep,1,12),a=g.attributes.position;for(let j=0;j<a.count;j++){const d=clamp((deep/2-a.getY(j))/deep);a.setXYZ(j,a.getX(j)*(1+.5*d),y-deep*d*d*.55-deep*d*.45+.04*(1-d),Z+.9*Math.sqrt(d)-.55*(1-d)**6)}const f=new T.Mesh(g,water);f.position.x=x;f.raycast=()=>{};f.renderOrder=1;o.add(f)}
-   floats.push([o,where]);return o
+   floats.push([o,where])
   });yield;
   if(!cpu){
    ring=add(new T.Mesh(gate(low),paint));ring.scale.setScalar(1.75);door=new T.Mesh(new T.CircleGeometry(4.75,low?32:56),shaded(plainV,doorF,{vertexColors:false,depthWrite:false,side:T.DoubleSide}));door.raycast=()=>{};ring.add(door);floats.push([ring,places.gate]);yield;
@@ -146,7 +146,7 @@ export function marvels({group,low,cpu,homes,anchor,camera,clock=serverNow}){
    ball.radius=9;return seen=floats.some(([o])=>{ball.center.copy(o.position);return sight.intersectsSphere(ball)})
   },
   moved(dx){if(at!==null)at-=dx;key='';z.clear()},
-  ready(){for(const _ of making);made=true},
+  ready(){while(!making.next().done);made=true},
   // dark and light: how much of the clear night or the clear day there is. mist: 1
   // when nothing far away can be seen.
   update(dt,{dark,light,mist,dim}){
