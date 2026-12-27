@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 27/12/2026 · Tổ Ấm: bỏ Cát trăng, thêm đất và gạch đẹp
+## 27/12/2026 · Tổ Ấm: bỏ Cát trăng, thêm đất và gạch đẹp (PR 101)
 
 - Bỏ đất **Cát trăng**, thay bằng **Đồng hoa sao** phát sáng ban đêm. Nhà đã mua Cát trăng tự có Đồng hoa sao, không mất tiền.
 - Thêm ba loại đất: Thảm anh đào, Đồng oải hương, Sân ngọc hoàng cung.
