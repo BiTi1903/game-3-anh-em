@@ -47,8 +47,8 @@ export function nestTaps(app){
   out(){drop();ui.scene.set({out:!ui.scene.view.out});if(ui.mode!=='walk')ui.scene.grid(ui.mode==='build'&&!ui.scene.view.out);tone('tab',3);side()},
   swing(){ui.scene.goal.yaw+=Math.PI/2;tone('zoom')},top(){const up=ui.scene.goal.pitch>1.4;ui.scene.goal.pitch=up?.86:1.5;tone('zoom');setTimeout(side,30)},
   locate(){ui.scene.locate();tone('zoom')},
-  peek(){find('.nsPeek').hidden=true;actions.cam(null,'first')},
-  unpeek(){find('.nsPeek').hidden=true;ui.unpeeked=true;tone('close')},
+  peek(){find('.nsEyes').hidden=true;actions.cam(null,'first')},
+  unpeek(){find('.nsEyes').hidden=true;ui.unpeeked=true;tone('close')},
   cam(_,next=views[camera()].next){
    ui.cams++;
    ui.state.look.cam=next;remember();
