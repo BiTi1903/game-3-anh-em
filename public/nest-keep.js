@@ -38,7 +38,7 @@ export function nestKeep(app){
  }
  function jump(from,to){
   if(!from.length)return;
-  app.drop();const was=mine()&&placed(ui.home);to.push(ui.last);ui.last=from.pop();adopt(JSON.parse(ui.last));keep();tone('undo');count();app.bar();app.drawer();
+  app.closeReview();app.drop();const was=mine()&&placed(ui.home);to.push(ui.last);ui.last=from.pop();adopt(JSON.parse(ui.last));keep();tone('undo');count();app.bar();app.drawer();
   // Taking back a purchase moves the piece, not the gold.
   if(!was)return;
   const now=placed(ui.home),id=Object.keys(was).find(id=>was[id]>(now[id]||0));if(id)toast('Đã cất '+items[id].name.toLowerCase()+' vào kho. Bạn vẫn sở hữu món này.')

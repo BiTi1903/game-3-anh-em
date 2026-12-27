@@ -47,7 +47,7 @@ export function nestGrand(app){
  const light=()=>ui.scene.setAir({...openSky(),hour:trying.night?'toi':'sang',sky:'nang'},{now:true});
  function tryBar(){
   const m=manors[trying.id],more=trying.out?0:trying.f+1<m.floors?trying.f+1:-1;
-  find('.nsShoot').innerHTML='<button data-do="tryEnd">'+icon('back')+'Thôi</button><button data-do="tryLight" aria-label="'+(trying.night?'Xem ban ngày':'Xem ban đêm')+'">'+icon(trying.night?'sun':'moon')+'</button><button data-do="tryIn">'+icon(more<0?'roof':'eye')+(more<0?'Xem mái':'Tầng '+(more+1))+'</button><button class="go" data-manor="'+m.id+'">'+(owns(m.id)?'Dựng':'Mua '+tag(m))+'</button>'
+  find('.nsShoot').innerHTML='<button data-do="tryEnd" aria-label="Thôi xem thử">'+icon('back')+'<span>Thôi</span></button><button data-do="tryLight" aria-label="'+(trying.night?'Xem ban ngày':'Xem ban đêm')+'">'+icon(trying.night?'sun':'moon')+'</button><button data-do="tryIn">'+icon(more<0?'roof':'eye')+(more<0?'Xem mái':'Tầng '+(more+1))+'</button><button class="go" data-manor="'+m.id+'">'+(owns(m.id)?'Dựng':'Mua '+tag(m))+'</button>'
  }
  function tryIn(){
   const m=manors[trying.id];if(trying.out){trying.out=false;trying.f=0}else if(trying.f+1<m.floors)trying.f++;else trying.out=true;

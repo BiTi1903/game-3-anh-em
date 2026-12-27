@@ -2,6 +2,25 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Tổ Ấm: năm mẫu nhà trọn bộ (PR 105)
+
+- Xây nhà có nút **Mẫu nhà trọn bộ** ở công cụ Phòng và Mái, mục Thêm cũng có. Mua một lần là có cả nhà, mẫu tường, cửa, mái riêng và đồ bày sẵn.
+- Năm mẫu: Biệt thự trong suốt 45.000 vàng (cấp nhà 5), Lâu đài cổ tích 68.000 vàng (cấp 7), Lâu đài pha lê 1.800 kim cương (cấp 8), Cung điện hoàng gia 120.000 vàng (cấp 9), Cung điện ngân hà 2.800 kim cương (cấp 10).
+- **Xem thử** dựng nhà ngay trên đảo để xem ban ngày, ban đêm và từng tầng, chưa mất tiền. Nhà chưa đủ cấp vẫn xem thử được.
+- Khi dựng, đồ cũ về Kho, nhà cũ vào ô Bản thiết kế còn trống, hoàn tác được. Dựng xong vẫn sửa mọi thứ như nhà thường.
+- Giá và cấp mở sửa trong admin ở nhóm mẫu nhà trọn bộ. Máy chủ tự tính tiền, không tin số từ máy người chơi.
+- Đã chạy bài test Tổ Ấm và thử mua, dựng, hoàn tác trên máy ảo, dọc và ngang. Chưa thử trên điện thoại thật.
+
+## 27/12/2026 · Tổ Ấm: xây nhà tự nối và có nút soát chỗ thiếu (PR 102)
+
+- Vẽ phòng gần phòng cũ thì tự dính vào tường chung, không còn khe 1 ô. Vẽ tường gần tường khác thì tự nối, có ghi còn hở đầu nào. Kích thước hiện ngay lúc kéo.
+- Sàn mới tự lấy mẫu của sàn bên cạnh. Muốn mẫu khác thì chọn trong danh sách sàn, chọn **Theo sàn bên cạnh** để quay lại.
+- Công cụ mới **Nối**: kéo tường để nới hoặc thu phòng, cửa và tranh đi theo tường. Chạm tường giữa hai phòng để thông.
+- Xây còn thiếu thì có nút **Còn … chỗ chưa xong**: tường hở, thiếu gạch, phòng chưa có cửa, tầng trên chưa có cầu thang. Bấm vào thì camera đưa tới nơi, sửa từng chỗ hoặc **Sửa hết**. Chỗ cố ý thì chọn **Để vậy**.
+- Sửa mái tầng dưới còn dính khi xây lầu: chỗ tầng trên đã che, kể cả ô thông tầng và lỗ cầu thang, không còn mái chui lên. Mái tầng trên che kín cả ô thông tầng.
+- Mọi thao tác hoàn tác được. Không đổi giá hay luật tính điểm.
+- Đã chạy các bài test Tổ Ấm và thử trên máy ảo từ 320 tới 1024, dọc và ngang. Chưa thử trên điện thoại thật.
+
 ## 27/12/2026 · Tổ Ấm: chủ nhà chọn ai được dùng đồ
 
 - Trong Tổ Ấm, nút ba chấm có mục **Ai được dùng đồ**: Bạn bè (mặc định), Tất cả mọi người, Chỉ mình tôi. Áp dụng cho ngồi, nằm, chơi, lái xe, bật đèn, phát nhạc. Đi lại và cầu thang luôn dùng được.

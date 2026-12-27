@@ -7,6 +7,7 @@ import {cell,decode,encode,hasSkin,isDoor,lotOf,nestGems,nestState,roomsOf,valid
 import {cornersOf,footOf,hasSkyline} from '../public/nest-towers.js';
 import {placeOf} from '../public/nest-ladder.js';
 import {trouble} from '../public/nest-hands.js';
+import {flaws} from '../public/nest-joins.js';
 import {walkways} from '../public/nest-walk.js';
 
 const all=Object.values(manors),before=level=>({coins:0,nest:nestState({start:0,level})});
@@ -24,6 +25,7 @@ test('Every grand home stands whole on the land of its level, and each room can 
    const cells=r.cells.filter(([x,z])=>home.floors[f].tiles.has(cell(x,z))),there=cells.filter(([x,z])=>{const end=ways.path(gate,{f,x:x+.5,z:z+.5})?.points.at(-1);return end&&Math.hypot(end.x-x-.5,end.z-z-.5)<.8});
    assert.ok(there.length>cells.length*.8,m.name+' '+f+' '+there.length+'/'+cells.length)
   }
+  assert.deepEqual(flaws(home,level),[],m.name+' has nothing left to finish');
   assert.ok([...home.floors[0].walls.values()].filter(isDoor).length>1,m.name);
   assert.ok(hasSkyline(skins.r[home.roof[0]].look),m.name);
   assert.ok(m.gems>0!==m.price>0&&m.skins.every(k=>skins[k[0]][k.slice(1)].manor===m.id||!skins[k[0]][k.slice(1)].manor),m.name);
