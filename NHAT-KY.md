@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 27/12/2026 · Tổ Ấm: sáu siêu xe đắt nhất (PR 000)
+## 27/12/2026 · Tổ Ấm: sáu siêu xe đắt nhất (PR 118)
 
 - Mua bằng vàng: Hắc Báo V12 (26.000, nhà cấp 8), Hải Vương GT (34.000, cấp 10), Long Xa Hoàng Đế bốn chỗ (45.000, cấp 12).
 - Mua bằng kim cương: Kim Cương Hồng (650, cấp 9), Hỏa Long Thần Tốc biết bay (880, cấp 11), Phi Thuyền Tinh Vân biết bay (1.200, cấp 13).
