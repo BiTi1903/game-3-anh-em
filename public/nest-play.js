@@ -8,14 +8,17 @@ import {spells} from './nest-spells.js';
 import {chores} from './nest-chores.js';
 import {handOver} from './nest-props.js';
 import {gestures,kneeling,labour,station,stepOf,stepUnder,support} from './nest-work.js';
-import {ajar,opening,openings} from './nest-open.js';
+import {openAt,opening,openings} from './nest-open.js';
 // Using what stands in the yard: driving, flying, swinging, sliding, swimming.
 // nest-scene.js asks for one frame at a time and nest.js decides what a tap means.
 const pi=Math.PI,tau=pi*2,turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 
 // How each vehicle is ridden. at: the seat, seen from the middle of the piece ·
 // sit: how the rider holds on · turn: how fast it comes round · fly: how high
-// above the roof line it cruises. The speeds are rideSpeed in nest-data.js.
+// above the roof line it cruises · doors: they open for whoever gets in or out.
+// The speeds are rideSpeed in nest-data.js.
+// How far the doors stand open, `s` seconds after they began to move.
+const ajar=s=>s<.3?s/.3:Math.max(0,1-(s-.75)/.55);
 const ride=(at,sit,o={})=>({at,sit,turn:4,...o});
 export const rides={
  bicycle:ride([0,.92,-.25],'bike',{lean:1}),ebike:ride([0,.7,-.3],'moto',{lean:1}),tandem:ride([0,.93,.17],'bike',{lean:1}),trike:ride([0,.39,-.14],'bike',{turn:5}),
@@ -29,7 +32,9 @@ export const rides={
  convertible:ride([-.24,.68,.04],'drive'),bus:ride([-.3,.74,.96],'drive',{turn:3}),carriage:ride([0,.93,.86],'drive'),tractor:ride([0,.86,-.44],'drive',{turn:3}),
  sleigh:ride([0,.52,.38],'drive',{fly:.8}),hbumper:ride([0,.5,-.2],'drive',{turn:5}),gcloud:ride([0,.42,0],'float',{fly:.6}),
  airballoon:ride([0,.12,0],'wave',{fly:1.6}),helicopter:ride([0,.84,.06],'drive',{fly:2.2}),biplane:ride([0,.93,-.16],'drive',{fly:1.8}),
- coralgt:ride([-.28,.5,-.13],'drive',{fit:.57}),tide:ride([-.28,.5,-.13],'drive',{fit:.64}),auroragt:ride([-.28,.5,-.13],'drive',{fit:.57,fly:2})
+ coralgt:ride([-.28,.5,-.13],'drive',{fit:.57}),tide:ride([-.28,.5,-.13],'drive',{fit:.64}),auroragt:ride([-.28,.5,-.13],'drive',{fit:.57,fly:2}),
+ panthergt:ride([-.28,.5,-.13],'drive',{fit:.56,doors:1}),neptunegt:ride([-.28,.5,-.13],'drive',{fit:.56,doors:1}),royallimo:ride([-.28,.6,.1],'drive',{fit:.66,turn:3,doors:1}),
+ diamondgt:ride([-.28,.5,-.13],'drive',{fit:.56,doors:1}),dragongt:ride([-.28,.5,-.13],'drive',{fit:.56,fly:2,doors:1}),novagt:ride([-.28,.5,-.13],'drive',{fit:.56,fly:2.2})
 };
 // Everything else somebody can do outside. on: the part of the model that
 // carries the player · back: how far from the middle they stand · stand: the spot
@@ -198,13 +203,17 @@ export function playground(host){
    const {it,b}=old;Object.assign(it,{x:Math.round(old.x*20)/20,z:Math.round(old.z*20)/20,r:(Math.round(old.yaw*180/pi)%360+360)%360,y:0});delete it.t;
    b.rotation.set(0,it.r*pi/180,0);old.moved=Math.hypot(it.x-old.was.x,it.z-old.was.z)>.2||Math.abs(turn((it.r-old.was.r)*pi/180))>.15
    if(!old.moved){Object.assign(it,old.was);b.rotation.set(0,it.r*pi/180,(it.t||0)*pi/180)}
+   // The fire goes out, and the doors let the player go.
+   b.userData.trip.gait=0;if(old.r.doors)b.userData.trip.out=0;easing.add(b)
   }else easing.add(old.b);
   host.shaken(true);return old
  }
  // Swings come to rest by themselves after their rider has left.
  const easing=new Set();
  function settle(dt){
-  for(const b of easing){const g=b.userData.trip;if(!g||now?.b===b){easing.delete(b);continue}g.gait*=Math.exp(-dt*1.6);g.rev+=dt*(b.userData.it?.id==='roundabout'?g.gait:1);if(g.gait<.02){g.gait=0;easing.delete(b)}stir(b,g.at||0)}
+  for(const b of easing){const g=b.userData.trip;if(!g||now?.b===b){easing.delete(b);continue}
+   if(rides[b.userData.it?.id]){if(g.out>=0&&g.out<1.3){g.out+=dt;g.open=Math.min(1,ajar(g.out))}else{delete g.out;g.open=0;easing.delete(b)}stir(b,g.at||0);continue}
+   g.gait*=Math.exp(-dt*1.6);g.rev+=dt*(b.userData.it?.id==='roundabout'?g.gait:1);if(g.gait<.02){g.gait=0;easing.delete(b)}stir(b,g.at||0)}
   return easing.size>0
  }
  // ---- Driving ------------------------------------------------------------------
@@ -267,6 +276,7 @@ export function playground(host){
   d.spool+=((d.land&&d.alt<.2?0:1)-d.spool)*(1-Math.exp(-dt*2.2));
   g.run+=step/scaleOf(d.it);g.rev+=dt*3.4*(air?d.spool:.25+.75*Math.min(1,d.v));g.gait+=(Math.min(1,d.v/1.1)-g.gait)*(1-Math.exp(-dt*8));g.steer+=(clamp(off,-1,1)*Math.min(1,power*2)-g.steer)*(1-Math.exp(-dt*6));
   d.lean+=((r.lean?-1:air?-.7:.12)*g.steer*Math.min(1,d.v/3)*.3-d.lean)*(1-Math.exp(-dt*7));
+  if(r.doors)g.open=Math.min(1,ajar(d.since));
   const floor=host.ground(d.show?d.it.f:0,d.x,d.z)+(d.show?d.it.y:0),shake=air?Math.sin(d.since*1.6)*.05*d.up:Math.sin(g.run*7)*.008*Math.min(1,d.v);
   d.b.position.set(d.x,floor+d.alt+shake,d.z);d.b.rotation.set(air?.12*d.v/rideSpeed[d.it.id]*d.up:(top-d.v)*-.012,d.yaw,d.lean);stir(d.b,d.since);
   const hero=host.hero,s=scaleOf(d.it),[x,y,z]=r.at,stand=['board','kick','push','wave'].includes(r.sit),a=hero.actor.a;
@@ -432,7 +442,7 @@ export function playground(host){
     if(hero.actor.held)hero.actor.held.visible=!fetch||u>1.3;
     o.position.set(p.x,y,p.z);o.rotation.set(0,hero.yaw,0);labour(hero.actor,a.arms==='read'&&u<.8&&!p.chair||fetch&&u<1.9?'pull':a.arms,fetch?Math.max(0,u-2.2):t,p);stepUnder(hero.actor,p.chair?0:p.step,host.paint);
     if(a.hold)b.visible=false;
-    if(d.open===undefined&&(d.open=opening(it,host)))host.shaken(true);d.open?.(ajar(a,u));return
+    if(d.open===undefined&&(d.open=opening(it,host)))host.shaken(true);d.open?.(openAt(a,u));return
    }
    // Stand in front of it, or beside it when something is in the way.
    const p=(arms[a.arms]||arms.reach)(t);

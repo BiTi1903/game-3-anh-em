@@ -9,7 +9,7 @@ import {acts,canRide,driverFit,playground} from '../public/nest-play.js';
 import {restFit,topAt} from '../public/nest-fit.js';
 import {easer,reach,repose,rock,rocked,tuckIn} from '../public/nest-body.js';
 import {gestures,station,stepOf,stepUnder} from '../public/nest-work.js';
-import {ajar,opening,openings} from '../public/nest-open.js';
+import {openAt,opening,openings} from '../public/nest-open.js';
 
 // A player with the joints of figure.js, and a mark in each palm and at the hips.
 function doll(){
@@ -83,7 +83,7 @@ test('A cupboard opens in its own place and everything is cleared away afterward
   assert.ok(play.start(it),id);for(let t=0;t<3;t+=.04)play.frame(.04,t);assert.equal(world.children.length,1,id);
   play.stop();assert.equal(world.children.length,0,id);assert.ok(!hero.actor.step&&!hero.actor.held,id)
  }
- assert.equal(ajar({arms:'sip'},9),0);assert.equal(ajar({arms:'pull'},9),1)
+ assert.equal(openAt({arms:'sip'},9),0);assert.equal(openAt({arms:'pull'},9),1)
 });
 
 test('What is held is the very piece from the shelf, and it goes back',()=>{

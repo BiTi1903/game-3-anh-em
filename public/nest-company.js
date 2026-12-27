@@ -9,7 +9,7 @@ import {capacity,occupied} from './nest-seats.js';
 import {canRide,driverFit,acts,grounded,takeSeat} from './nest-play.js';
 import {restFit} from './nest-fit.js';
 import {stepOf,stepUnder} from './nest-work.js';
-import {ajar,opening} from './nest-open.js';
+import {openAt,opening} from './nest-open.js';
 import {breathe,doze,easer,joints,repose,rock,rocked,rocks,tuckIn} from './nest-body.js';
 import {handOver} from './nest-props.js';
 // The other players: in this home and in the homes beside it. nest-meet.js says
@@ -105,7 +105,7 @@ export function company(host){
   const w=q.work;
   if(w){
    // Whoever sits at the desk (the first leg is bent) needs no step.
-   w.since+=dt;w.open?.(ajar(a,w.since));if(w.hidden)w.hidden.visible=false;
+   w.since+=dt;w.open?.(openAt(a,w.since));if(w.hidden)w.hidden.visible=false;
    if(stepUnder(q.actor,q.now[14]<-1?0:stepOf(host.home(),it,a),paint))host.changed()
   }
   if(handOver(q.actor,a?.prop,paint,a?.hold&&it||null))host.changed()

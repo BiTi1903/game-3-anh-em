@@ -897,6 +897,17 @@ for(const [width,height] of [[390,844],[844,390]])test('Tele previews, buys once
  assert.deepEqual((await saved(p)).nest.plan,stateOf(0).plan)
 });
 
+for(const [width,height,key] of [[320,568,'phoenix'],[390,844,'dragons'],[844,390,'astral'],[1272,605,'dragons']])test('A masterpiece of Tele is bought with gems and is gone when it has played at '+width,async t=>{
+ const nest={level:1,plan:packs[0].plan,score:900},friends={a:{name:'Bé Sóc',nest,online:true,spot:{at:'b',f:0,x:2,z:4}},b:{name:'Chủ nhà',nest,online:true}};
+ const p=await open(t,{width,height},{nest:stateOf(0),gems:portals[key].gems+5},page=>besideFriends(page,friends));
+ await press(p,'.nsBack [data-do=visit]');await press(p,'[data-do=portals]');assert.equal(await p.locator('.nsChoices .grand').count(),Object.values(portals).filter(q=>q.grand).length);
+ await press(p,'[data-portal='+key+']');await p.waitForTimeout(1900);await snap(p,'grand-shop-'+width);assert.deepEqual(await faults(p),[]);
+ await press(p,'[data-do=equipPortal]');const s=await saved(p);assert.equal(s.gems,5);assert.equal(s.nest.portal,key);
+ await press(p,'.nsSheet [data-do=shut]');await press(p,'.nsBack [data-do=visit]');await press(p,'[data-tele=a]');
+ await p.waitForSelector('.nsFlash.grand',{timeout:20000});await p.waitForTimeout(1900);await snap(p,'grand-'+width);
+ await p.waitForSelector('.nsFlash',{state:'detached',timeout:9000});await p.waitForTimeout(300);assert.deepEqual(await faults(p),[])
+});
+
 for(const [width,height,id] of [[390,844,'coralgt'],[844,390,'auroragt']])test('Driving over two half bridges and back without copying a vehicle at '+width,async t=>{
  const friends={a:{name:'Bé Sóc',nest:{level:1,plan:packs[1].plan,score:900,bridge:'cloud'}}};
  const nest={start:0,day:'x',level:6,own:{...stateOf(0).own,[id]:1},plan:withItem(id,6,7)};

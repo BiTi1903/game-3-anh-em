@@ -10,6 +10,19 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Đu thang: móc gối treo ngược và đung đưa. Võng: nằm trong lòng võng, gối tay sau đầu. Bàn bida có gậy.
 - Đổi việc thì người chuyển tư thế dần thay vì nhảy. Người chơi khác cũng thấy như vậy.
 - Đã xem từng món trên máy ảo và chạy trong Tổ Ấm ở khung 1272 x 605, 640 x 400 và 390 x 700, cả hai mức hình. Chưa thử trên điện thoại thật và chưa thử hai máy thật cùng lúc.
+## 27/12/2026 · Tổ Ấm: sáu siêu xe đắt nhất (PR 118)
+
+- Mua bằng vàng: Hắc Báo V12 (26.000, nhà cấp 8), Hải Vương GT (34.000, cấp 10), Long Xa Hoàng Đế bốn chỗ (45.000, cấp 12).
+- Mua bằng kim cương: Kim Cương Hồng (650, cấp 9), Hỏa Long Thần Tốc biết bay (880, cấp 11), Phi Thuyền Tinh Vân biết bay (1.200, cấp 13).
+- Lên và xuống xe thì cửa mở rồi khép lại, trừ phi thuyền. Lửa ống xả chỉ hiện khi xe chạy. Hỏa Long vỗ cánh. Bốn tiếng khởi động mới do máy tính tạo ra, không lấy bản thu của ai.
+- Giá, cấp, tốc độ và điểm tiện nghi sửa trong admin, mục Con số.
+- Đã lái thử cả sáu xe trên máy ảo, người lái hiện đủ. Chưa thử trên điện thoại thật, chưa đi chung xe bằng hai máy thật, chưa ai nghe tiếng máy bằng tai.
+## 28/12/2026 · Tổ Ấm: ba bộ Tele siêu phẩm (PR 121)
+
+- Cửa hàng Hiệu ứng Tele có nhóm Siêu phẩm: Phượng Hoàng Lửa 900, Song Long Chầu Nguyệt 1.400, Cổng Thần Vũ Trụ 2.200 kim cương. Giá sửa trong admin ở nhóm Hiệu ứng Tele.
+- Mỗi bộ dài 4 đến 5 giây, trời tối lại, có tiếng riêng, chạy cả lúc rời đi và lúc tới nơi khi về nhà. Rồng quấn trước và sau nhân vật, nhân vật luôn thấy rõ.
+- Bạn cùng nhà cũng thấy hiệu ứng, chỉ tối quanh người vừa tới. Máy chậm tự giảm số điểm ảnh của hiệu ứng.
+- Đã chạy bài test mua, trang bị, Tele ở bốn cỡ màn và xem trên máy ảo. Chưa đo độ mượt, chưa nghe tiếng trên máy thật.
 
 ## 27/12/2026 · Tổ Ấm: dựng lại thú ngân hà, hết lộ khung và chớp giật (PR 120)
 

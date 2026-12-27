@@ -66,4 +66,4 @@ export function opening(it,host){
 }
 // How far it stands open `u` seconds after somebody came to it. For a drink the door
 // opens, the cup comes out and the door shuts again.
-export const ajar=(a,u)=>clamp(a.arms==='sip'?Math.min(u*1.6-.3,(2.7-u)*1.6):u*1.6-.3,0,1);
+export const openAt=(a,u)=>clamp(a.arms==='sip'?Math.min(u*1.6-.3,(2.7-u)*1.6):u*1.6-.3,0,1);
