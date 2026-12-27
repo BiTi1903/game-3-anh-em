@@ -65,7 +65,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
  }
  const scopeBar=island=>'<div class="rankScope" role="group" aria-label="Loại bảng xếp hạng">'+
   [['BXH Game',offline?'caro':'all',!island],['BXH Đảo','farm',island]].map(([t,k,on])=>
-   '<button data-pvp="rank" data-val="'+k+'" aria-pressed="'+on+'">'+t+'</button>').join('')+(offline?'':'<button data-act="fame">Danh Vọng</button>')+'</div>';
+   '<button data-pvp="rank" data-val="'+k+'" aria-pressed="'+on+'">'+t+'</button>').join('')+(offline?'':'<button data-act="fame" aria-pressed="false">Danh Vọng</button>')+'</div>';
  // The board on screen stays until the next one has arrived, so a tap on a
  // filter changes the rows and nothing else. A board seen before shows at once.
  const boards=new Map();
@@ -81,7 +81,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
   if(known===tabs.join())for(const b of strip.children)b.className=b.dataset.val===kind?'blue':'light';
   else{strip.className='rankTabs'+(board?'':' many');strip.innerHTML=buttons}
   strip.querySelector('.blue')?.scrollIntoView({block:'nearest',inline:'center'});
-  for(const b of document.querySelectorAll('.rankScope button'))b.setAttribute('aria-pressed',String((b.dataset.val==='farm')===!!board));
+  for(const b of document.querySelectorAll('.rankScope [data-val]'))b.setAttribute('aria-pressed',String((b.dataset.val==='farm')===!!board));
   $('#rankNote').textContent=note
  }
  async function rank(kind='all'){

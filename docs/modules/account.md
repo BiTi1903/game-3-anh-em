@@ -17,7 +17,7 @@ Phiên đăng nhập, tự lưu lên máy chủ, trộn khi hai máy cùng chơi
 
 ## Khác
 - Lệnh `inbox`, `mailBadge` và `readMail` ở `worker/profiles.js` chỉ dùng mã tài khoản lấy từ phiên hiện hành. Không nhận mã người đọc từ nội dung yêu cầu. Dữ liệu thư không tham gia trộn tiến độ.
-- Tài khoản mới đăng nhập ở máy khác thì phiên cũ hết hạn, mỗi tài khoản một phiên.
+- Tài khoản mới đăng nhập ở máy khác thì phiên cũ hết hạn, mỗi tài khoản một phiên. Máy cũ hiện cửa sổ `#signedOut` che cả game và chỉ có nút **Đăng nhập lại**, vì từ lúc đó `save()` không lưu gì nữa. Đừng thêm nút đóng.
 - Mật khẩu 6 số, máy chủ chỉ giữ bản băm. Quên thì chủ game cấp mã ở trang admin.
 - Thời gian trong game lấy từ `serverNow()`, không lấy `Date.now()`.
 - Bếp, trận đấu và nạp tiền trả thưởng ngay trên máy chủ, trang nhận qua `battleReceipt` và `reconcile`.

@@ -2,6 +2,19 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Sửa theo báo cáo rà soát, đợt 1: không mất tiến độ khi mở hai máy (PR 97)
+
+- Tài khoản mở ở máy khác thì máy cũ hiện cửa sổ **Phiên đăng nhập đã kết thúc** che cả game, chỉ có nút **Đăng nhập lại**. Trước đó cửa sổ này đóng được, người chơi chơi tiếp mà không có gì được lưu.
+- Chat trong trận vừa khít màn dọc. Hàng đầu tự xuống dòng, giờ và điểm nằm ở dòng cuối, nút loa và mic rộng 44px.
+- Thư trong Hộp thư có lề và giữ đúng chỗ xuống dòng của người viết.
+- Bảng xếp hạng chỉ sáng một mục. Hồ sơ hiện tên người chơi thay cho tên nhân vật.
+- Bảng **Vừa mở khóa** dùng đúng hình của từng loại đồ, kể cả quà lưu từ trước.
+- Hết lỗi chữ "phần ăn ăn" và câu "Phần dư được giữ lại" bị nuốt mất chữ "Phần". Ban đêm trong Tổ Ấm ghi "trời quang", không ghi "trời nắng".
+- Lai tạo cá xếp cặp ấp được và cặp ra loài mới lên đầu. Trước đó các cặp này nằm cuối.
+- **Sắp mở**, mục tiêu và thông báo lên cấp bỏ qua trò mà chủ game đang tạm đóng.
+- Hướng dẫn có hình cho mục **Chế độ chơi**.
+- Đã kiểm tra trên máy ảo với hai máy cùng tài khoản, màn 320 tới 844, dọc và ngang. Chưa thử trên điện thoại thật.
+
 ## 27/12/2026 · Sửa Tổ Ấm, trải nghiệm di động và lịch sử quản trị (đẩy thẳng main)
 
 - Cất đồ giữ thông số từng bản, kể cả đồ đặt trên bàn. Thêm bảng chỉnh mẫu sau khi mua. Nút phụ cho đèn gắn trên vật dụng. Công tắc nhà lưu nhóm đèn sáng.

@@ -27,14 +27,14 @@
  top:calc(var(--gc-top,0px) + var(--edge-top));right:max(9px,var(--safe-r));
  width:min(420px,calc(100vw - max(9px,var(--safe-l)) - max(9px,var(--safe-r))));
  height:min(490px,calc(var(--gc-height,100dvh) - var(--edge-top) - var(--edge-bottom)));
- display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:8px;
+ display:grid;grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr);gap:8px;
  padding:8px 11px 11px;overflow:hidden;touch-action:manipulation
 }
 #gameChat :is(.gcHead,.gcPhrases,form){display:flex;align-items:center;gap:5px}
 #gameChat button{border-radius:12px;min-height:38px;background:#ffffff16;color:white;font:inherit}
 #gameChat button:active{transform:scale(.94);background:var(--ui-fill)}
 #gameChat .gcHead b{flex:1;color:#d9ffff;font-size:17px}
-#gameChat .gcHead button{width:38px;border-radius:50%}
+#gameChat .gcHead button{width:44px;min-height:44px;border-radius:50%}
 #gameChat .gcMute[aria-pressed=false] .quietLine{display:none}
 #gameChat .gcMute[aria-pressed=true]{color:#ffdf73;background:#764937}
 #gameChat .gcFeed div{
@@ -170,10 +170,11 @@
 #voiceBar.speaking{border-color:var(--ui-soft-edge);box-shadow:0 0 0 3px #2de3a344}
 #voiceBar.reconnecting{border-color:#ffd36b}
 #voiceBar button,.plazaPanelHead :is(.roomSpk,.roomMic){display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:34px;height:34px;padding:3px 9px;font:850 13px Nunito;color:white;background:var(--ui-fill);border-radius:15px}
-#voiceBar button[aria-pressed=true],#gameChat button:is(.roomSpk,.roomMic)[aria-pressed=true],.plazaPanelHead :is(.roomSpk,.roomMic)[aria-pressed=true]{background:var(--ui-fill)}
+#voiceBar button[aria-pressed=true]{background:var(--ui-fill)}
+#gameChat button:is(.roomSpk,.roomMic)[aria-pressed=true],#lobby #plazaChat .plazaPanel button:is(.roomSpk,.roomMic)[aria-pressed=true]{background:#ffffff47;color:white}
 #voiceBar button.vbSpk[aria-pressed=false]{background:#6a3548}
 #voiceBar button svg{width:16px;height:16px;flex:none}
-#gameChat .gcHead :is(.roomSpk,.roomMic),.plazaPanelHead :is(.roomSpk,.roomMic){width:34px;padding:0;flex-shrink:0}
+#gameChat .gcHead :is(.roomSpk,.roomMic),.plazaPanelHead :is(.roomSpk,.roomMic){width:44px;height:44px;padding:0;flex-shrink:0;border-radius:50%}
 #gameChat :is(.roomSpk,.roomMic) svg,.plazaPanelHead :is(.roomSpk,.roomMic) svg{display:block;margin:auto}
 #voiceBar[hidden],.roomSpk[hidden],.roomMic[hidden]{display:none}
 
@@ -252,7 +253,7 @@ color:#ddf6fc;background:#0000002e;padding:9px;border-radius:14px;overflow-wrap:
 #gameChat .gcHead b,#lobby #plazaChat .plazaPanelHead b{display:flex;min-width:0;gap:4px;padding-left:0}
 #lobby #plazaChat .plazaPanelHead b:not(:has(button)){padding-left:4px}
 #gameChat .gcHead [data-channel],#lobby #plazaChat .plazaPanelHead [data-channel]{
- position:relative;width:auto;min-width:56px;min-height:38px;padding:4px 10px;margin:0;border-radius:12px;font-size:14px}
+ position:relative;width:auto;min-width:56px;min-height:44px;padding:4px 10px;margin:0;border-radius:12px;font-size:14px}
 #gameChat .gcHead [data-channel] i,#plazaChat .plazaPanelHead [data-channel] i{
  position:absolute;top:-4px;right:-3px;min-width:19px;padding:1px 3px;border-radius:12px;
  background:#e41c54;border:1.5px solid white;color:white;font:700 12px/1.15 Nunito
@@ -321,10 +322,19 @@ body[data-room-voice=mic] #gameChatToggle.inRoom::after{
 #gameChat.line[data-game=color] .gcPhrases button:nth-child(n+4){display:none}
 #gameChat.line[data-game=color] .gcWrite{flex:1}
 #gameChat .gcHead b{white-space:nowrap}
-/* At home with a room still open there are three tabs, the speaker and the mic. */
-@media(max-width:440px){
- #gameChat .gcHead:has([data-channel=nest]+[data-channel=room]){flex-wrap:wrap;justify-content:flex-end}
- #gameChat .gcHead:has([data-channel=nest]+[data-channel=room]) b{flex:1 0 100%}
+/* The tabs, the speaker, the mic and the turn do not fit in one row of a phone.
+   What finds no room moves down a row, and the turn always has the last one. */
+@media(max-width:560px){
+ #gameChat .gcHead{flex-wrap:wrap;justify-content:flex-end}
+ #gameChat .gcHead b{flex:1 0 auto}
+ #gameChat .gcTurn{order:9;flex:1 0 100%;text-align:center}
+}
+/* The smallest phones: tabs and Close on top, the voice buttons beside the turn. */
+@media(max-width:350px){
+ #gameChat .gcHead:has(.roomMic:not([hidden]))::after{content:"";order:2;flex:0 0 100%;margin-top:-5px}
+ #gameChat .gcHead:has(.roomMic:not([hidden]))>:not(b,.gcClose){order:3}
+ #gameChat .gcHead:has(.roomMic:not([hidden]))>.gcClose{order:1}
+ #gameChat .gcHead:has(.roomMic:not([hidden]))>.gcTurn{flex:1 1 0}
 }
 #gameChat.line :is(.gcFeed,form,.gcHead>:not(.gcClose)){display:none!important}
 #gameChat.line .gcHead{order:3;flex:none}

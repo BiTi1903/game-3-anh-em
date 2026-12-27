@@ -8,6 +8,7 @@ import {mergeProgress} from '../public/save-merge.js';
 import {expFor,levelOf,levelProgress,exp,gainExp} from '../public/experience.js';
 import {ladder,featureNames,doorNotes,isOpen,openLevel,opensBetween,goals,openGoals,settleGoals,waitingGifts,claimGifts,doorOf,featureOf,sources,spotOf,hintGoal,journeyPanel,journeyHint} from '../public/journey.js';
 import {doorNeed,doorPoints} from '../public/door-needs.js';
+import {site} from '../public/site.js';
 import {validEconomy} from '../worker/economy.js';
 
 const fresh=(extra={})=>player({hero:1,name:'Mây',journey:{done:[]},...extra});
@@ -42,6 +43,16 @@ test('Doors open by level and never by the day; older profiles keep everything',
  assert.equal(journeyHint(old),'');assert.deepEqual(openGoals(old),[]);
  assert.equal(featureOf('soloPhoto'),'camera');assert.equal(featureOf('settings'),'');
  assert.equal(featureOf('fame'),'ranks')
+});
+test('A game that the owner has closed is neither announced nor asked for',()=>{
+ const u=fresh({xp:expFor(8)}),ladderText=()=>journeyPanel(u,(a,label)=>label,'').split('Sắp mở')[1].split('</ol>')[0];
+ assert.match(ladderText(),/Cờ caro/);assert.ok(openGoals(u).some(g=>g.id==='maze'));
+ site.closed.push('caro','maze','fish');
+ try{
+  assert.doesNotMatch(ladderText(),/Cờ caro|Lặn biển/);
+  assert.ok(!openGoals(u).some(g=>['maze','feed'].includes(g.id)));
+  assert.deepEqual(opensBetween(9,11),['ranks','cards'])
+ }finally{site.closed.length=0}
 });
 test('An open door still says what is missing',()=>{
  const fresh=player();

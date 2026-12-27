@@ -21,6 +21,7 @@ Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
 - Icon nét dùng `glyph()`, tài nguyên dùng `amount()` để có cả hình lẫn chữ cho trình đọc màn hình.
 - Số viết bằng `money`, `decimal`, `brief` trong `format.js`.
 - Cửa sổ đóng khi chạm ra ngoài, trừ khi có `data-hold`.
+- Cửa sổ chung là `#modal`, mở bằng `panel()`. Cửa sổ phải đứng riêng thì là `dialog` có lớp `gameWindow`, bên trong dùng `.modal-head`, `.exit`, `.body` để giống hệt cửa sổ chung.
 - Không dùng lookbehind trong regex, iOS dưới 16.4 sẽ không mở được game.
 
 ## Kiểm thử

@@ -280,17 +280,31 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
  const submit=progressSender(payload=>api('save',{...payload,config:playedRev??configRev()}));
  const idle=()=>!dirty&&!inFlight&&!user._steps?.length;
  const newer=r=>followConfig(r.config,idle);
- let autoRecover=false,recoverTimer=0,pause=300,checking,storedPrefs,retry,pulling,lastPull=Date.now(),pendingPull=false,stale=false,kickedShown=false,leaving='';
+ let autoRecover=false,recoverTimer=0,pause=300,checking,storedPrefs,retry,pulling,lastPull=Date.now(),pendingPull=false,stale=false,leaving='';
+ // Nothing is saved from here on, so this window stays in front of the game until
+ // the player signs in again. It is a dialog of its own: the shared window can be
+ // closed, or replaced by whatever opens next.
+ function signedOut(){
+  const d=document.createElement('dialog');
+  d.id='signedOut';d.className='gameWindow';d.dataset.hold='';d.setAttribute('aria-labelledby','signedOutTitle');
+  d.innerHTML='<div class="modal-head"><h2 id="signedOutTitle">Phiên đăng nhập đã kết thúc</h2></div><div class="body cardForm"><p>Tài khoản này vừa được mở trên máy khác, hoặc phiên đăng nhập đã hết hạn. Máy này đã ngừng lưu, bạn đăng nhập lại để chơi tiếp nhé.</p>'+act('reenter','Đăng nhập lại','yellow primary')+'</div>';
+  d.addEventListener('cancel',e=>e.preventDefault());
+  // A browser may close it anyway when Esc or Back comes twice in a row.
+  d.addEventListener('close',()=>d.showModal());
+  document.body.append(d);d.showModal();
+  // A result or a notice that opens later goes behind it.
+  new MutationObserver(list=>{if(list.some(({target})=>target!==d&&target.open))d.close()}).observe(document,{subtree:true,attributes:true,attributeFilter:['open']})
+ }
  function onExpired(){
-  if(expired&&kickedShown)return;
-  expired=true;kickedShown=true;
+  if(expired)return;
+  expired=true;
   clearTimeout(timer);clearTimeout(recoverTimer);
   forget().catch(()=>{});
   // Keep unsaved local edits so signing back in can resume and merge them.
   if(dirty)cache();else remove(cacheKey);
   onKick();
   update();
-  panel('Phiên đăng nhập đã kết thúc','<div class="cardForm"><p>Tài khoản này vừa được đăng nhập trên thiết bị khác hoặc phiên đã hết hạn. Đăng nhập lại để tiếp tục chơi và bảo vệ tiến độ.</p>'+act('reenter','Đăng nhập lại','yellow primary')+'</div>','account')
+  signedOut()
  }
  function receive(payment,version){
   if(payment?.rev!==version||!mergeBattle(user,payment,rev))return false;
