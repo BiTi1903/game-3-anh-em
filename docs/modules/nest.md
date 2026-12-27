@@ -2,7 +2,7 @@
 
 Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm nhà bạn.
 
-Đối chiếu tới commit `2a0e4da`.
+Đối chiếu tới commit `568cd1a`.
 
 ## Luồng chính
 - Trong Trang trí, `visitShelf` tìm đồ cùng nhóm trên tầng đang mở. `framePiece` chiếu tám góc của món đã xoay, nghiêng và đổi cỡ vào phần màn hình còn lại sau khi mở bảng. Giữ góc rộng để nối hàng rào. Nhấn giữ để kéo giữ nguyên vị trí dưới ngón tay.
@@ -109,7 +109,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Đổi mẫu đồ hoặc hàng trong bảng thì chạy `node scripts/build-nest-art.mjs` để vẽ lại ảnh cửa hàng.
 - Mẫu hàng rào phải dài đúng 1 mét, cột hai đầu nằm ngay ±0,5, nếu không góc và mối nối sẽ hở. Thêm loại hàng rào thì thêm mã vào `rows`.
 - Việc dựng nhà phải chia nhỏ bằng `sips()` để màn tải không đứng.
-- Nhà bên cạnh (`nest-street.js`) dùng chung bản đồ đèn (`joined`). Ở góc Tổng quát, nút T đổi tầng cho cả dãy nhà: `floorsSeen()` gộp tầng nhà đang đứng và nhà bên, nhà thấp hơn hiện tầng cao nhất của mình. `view.f` luôn là tầng có thật của nhà ở giữa, `view.street` giữ tầng đang chọn khi nhà ở giữa thấp hơn, đọc chung qua `scene.street`. Mọi nhà cắt tường theo cùng luật, không theo phòng nhân vật đang đứng (`roomSeen`). `climb(f)` giữ nguyên camera, chỉ dời khi phòng cần xem nằm ngoài màn hình. Tầng trống của nhà mình chỉ mở Xây nhà khi nhà bên cũng không có tầng đó.
+- Nhà bên cạnh (`nest-street.js`) dùng chung bản đồ đèn (`joined`). Ở góc Tổng quát, nút T đổi tầng cho cả dãy nhà: `floorsSeen()` gộp tầng nhà đang đứng và nhà bên, nhà thấp hơn hiện tầng cao nhất của mình. `view.f` luôn là tầng có thật của nhà ở giữa, `view.street` giữ tầng đang chọn khi nhà ở giữa thấp hơn, đọc chung qua `scene.street`. Mọi nhà cắt tường theo cùng luật, không theo phòng nhân vật đang đứng (`roomSeen`). `wallSides` hỏi từng hàng tường xem camera đứng bên nào, `tallRule` ẩn tường nằm giữa camera và một phòng. Nhìn thẳng mặt nhà thì tường bên trái, bên phải và vách ngăn có câu trả lời khác nhau, nên đừng quay lại dùng một hướng chung cho cả nhà. Riêng góc sau lưng vẫn dùng hướng xoay (`facing`) vì camera di chuyển liên tục. `climb(f)` giữ nguyên camera, chỉ dời khi phòng cần xem nằm ngoài màn hình. Tầng trống của nhà mình chỉ mở Xây nhà khi nhà bên cũng không có tầng đó.
 - Khi ghé chơi, nút T dùng `builtFloors` để bỏ tầng trống và mở mái. `walkways.landing` tìm điểm đứng trên cả tầng nếu phòng nằm xa cổng. Tầng kín chỗ vẫn xem được trong góc Tổng quát. Kiểm tra lại khi chủ nhà sửa trong lúc khách đang đứng trên tầng.
 - Người và Pet dùng chất liệu khác đồ trong nhà. `person()` trong `nest-paint.js` cho chất liệu đó đọc bản đồ đèn, bóng nắng và ánh trời tại từng điểm, nên mỗi người sáng theo chỗ mình đứng. `surround()` đặt ánh trời theo giờ và giữ mức sáng tối thiểu ban đêm. Viền sáng của vải và lông (`outgoingLight+=` trong `pet-look.js`) cũng giảm theo, đổi chỗ đó thì chạy `tests/nest-light.test.mjs`.
 - Bản đồ bóng chỉ vẽ lại khi `shade` bật. `shadeHero()` bật nó khi nhân vật đi. Máy ở mức hình thấp chỉ có bóng tròn dưới chân, trừ lúc lái xe.
@@ -132,7 +132,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | --- | --- | --- |
 | `public/nest-acts.js` | Chữ, tiếng và tác dụng của từng món | `soundOf` `startOf` `hornOf` `effectsOf` |
 | `public/nest-beasts.js` | Rồng vàng ban ngày, cá voi ngân hà và cá voi con ban đêm: mẫu, cách uốn thân, vệt sao | `beasts` |
-| `public/nest-build.js` ~600 | Dựng tường, sàn, mái, đảo | `freeGroup` `tallRule` `buildWalls` `buildFloor` `forgetRoofs` `buildRoof` `buildCeiling` `buildIsland` `lampPicture` `roomsOf` `groundAt` |
+| `public/nest-build.js` ~600 | Dựng tường, sàn, mái, đảo | `freeGroup` `wallSides` `tallRule` `buildWalls` `buildFloor` `forgetRoofs` `buildRoof` `buildCeiling` `buildIsland` `lampPicture` `roomsOf` `groundAt` |
 | `public/nest-camera.js` | Hai camera của Tổ Ấm: kéo, chụm, trượt, đi theo và tránh tường | `turn` `slope` `under` `damp` `bulky` `room` `nestCamera` |
 | `public/nest-cars.js` | Dựng San Hô GT, Thủy Triều S và xe bay Cực Quang cùng huy hiệu đảo, khoang lái, bánh và quạt nâng | `tourers` |
 | `public/nest-chores.js` | Việc trong nhà và ngoài sân: đọc, nấu, tưới cây, chải đầu | `chores` |
