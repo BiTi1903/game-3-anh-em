@@ -1,6 +1,7 @@
 import {numbers} from './numbers.js';
+import {serverNow} from './clock.js';
 // The sky over every home of Tổ Ấm. Time, weather and season come from the
-// clock alone, so friends who visit each other stand under the same sky. `look`
+// clock alone, the one of the server, so friends who visit each other stand under the same sky. `look`
 // is what a scene asks for: hour, sky and season, each 'auto' or fixed.
 export const hourNames={auto:'Tự động',sang:'Ban ngày',chieu:'Hoàng hôn',toi:'Buổi tối'};
 export const skyNames={auto:'Tự động',nang:'Trời nắng',may:'Nhiều mây',mua:'Trời mưa',giong:'Mưa giông',suong:'Sương mù',tuyet:'Tuyết rơi',bao:'Bão tuyết'};
@@ -36,10 +37,17 @@ const fixed={sang:14,chieu:17.5,toi:22};
 // The dragon of the day and the galaxy whale of the night cross the sky once in
 // each stretch of time, never at the same moment of it and for all friends at once.
 export function passAt(now){const long=climate.beast*minute,n=Math.floor(now/long);return {n,at:Math.round((n+.12+.7*chance(n+7919))*long)}}
+// The flight that is in the air now, if any. half: how many seconds it takes to come
+// and again to go. When they come very often each one flies faster.
+export function flightAt(now,half){
+ const long=climate.beast*minute,pace=Math.max(1,half*1000/(long*.145));
+ for(const k of [0,-1,1]){const q=passAt(now+k*long);if(Math.abs(now-q.at)*pace<half*1000)return {...q,pace}}
+ return null
+}
 // What to draw now. `calm` is the bright, dry light for lessons. While one kind of
 // weather or one season turns into the next, `from`, `to` and `fading` say what is on
 // its way out, what comes and how far the change is, from 0 to 1.
-export function airNow(look,{now=Date.now(),calm=false}={}){
+export function airNow(look,{now=serverNow(),calm=false}={}){
  const {hour,sky,season}=look;
  const t=hour!=='auto'?fixed[hour]:calm?14:hourAt(now);
  const current=sky!=='auto'?sky:calm?'nang':weatherAt(now),part=season==='auto'?seasonAt(now):season;
@@ -58,7 +66,7 @@ export function airNow(look,{now=Date.now(),calm=false}={}){
  }
  return air
 }
-export const nextSky=(now=Date.now())=>climate.spell*minute-now%(climate.spell*minute);
+export const nextSky=(now=serverNow())=>climate.spell*minute-now%(climate.spell*minute);
 export const partOf=t=>t<5||t>=19?'toi':t<16.6?'sang':'chieu';
 const parts=t=>t<4.8||t>=19?'Buổi tối':t<7?'Bình minh':t<11?'Buổi sáng':t<13.5?'Buổi trưa':t<16.6?'Buổi chiều':'Hoàng hôn';
 // No sun shines at night: a clear sky is called clear then.

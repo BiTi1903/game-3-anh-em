@@ -2,6 +2,21 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Tổ Ấm: rồng và cá voi chỉ bay ngoài trời, mọi người thấy chung một con
+
+- Rồng và cá voi ngân hà bay vòng phía sau các nhà, cách mép đảo vài mét, không bao giờ bay vào đất hay vào trong nhà. Trước đây mỗi máy tự vạch đường bay theo camera của mình.
+- Ai ở cùng nhà hoặc ở nhà bên cạnh thấy cùng một con, cùng lúc và cùng chỗ, tính theo giờ máy chủ. Vào giữa chừng thì thấy đoạn còn lại, đi qua cầu thì rồng vẫn ở nguyên chỗ.
+- Rồng gầm một lần khi đang bay tới và một lần khi ngang nhà.
+- Khi rồng ở ngoài khung hình, game không vẽ thêm.
+- Đã chạy bài test nest liên quan, thử hai người chơi ở hai nhà cạnh nhau trên máy ảo, màn dọc và ngang. Chưa thử hai điện thoại thật.
+## 27/12/2026 · Tổ Ấm: bỏ Cát trăng, thêm đất và gạch đẹp (PR 101)
+
+- Bỏ đất **Cát trăng**, thay bằng **Đồng hoa sao** phát sáng ban đêm. Nhà đã mua Cát trăng tự có Đồng hoa sao, không mất tiền.
+- Thêm ba loại đất: Thảm anh đào, Đồng oải hương, Sân ngọc hoàng cung.
+- Thêm bảy loại gạch lát sàn: terrazzo (miễn phí), khối lập phương, lục giác viền vàng, men lam Bát Tràng, vảy ngọc trai, sao Địa Trung Hải, cực quang (phát sáng ban đêm).
+- Giá và cấp mở sửa được trong admin ở nhóm Mặt đất và Sàn nhà. Nếu admin từng sửa giá Cát trăng thì giá đó áp cho Đồng hoa sao.
+- Chưa kiểm tra trên điện thoại thật.
+
 ## 27/12/2026 · Sửa theo báo cáo rà soát, đợt 4: phim hỏi trước, giữ đăng nhập, chụp ảnh chọn bằng hình (PR 100)
 
 - Phim mở đầu hỏi trước khi tải: bản nhẹ 18 MB hoặc bản nét 2K 73 MB. Phim đã có trên máy thì phát ngay.

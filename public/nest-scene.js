@@ -180,8 +180,10 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // ---- Sky, clouds and weather ----------------------------------------------
  // Small shifts of the sun wait for the next picture; the renderer without a
  // GPU keeps its picture, because its light never changes.
- const air=heavens({scene,extras,renderer,paint,low,cpu,canvas,camera,sun,sky,goal,view,indoors:()=>{const {x,z}=eyed();return cam!=='free'&&!view.out&&!!rooms[view.f]?.at(x,z)?.inside},lot:()=>lotOf(level),home:()=>home,say(at){if(home&&typeof at!=='string')stale.add('season');onSky?.(at)},
+ const air=heavens({scene,extras,renderer,paint,low,cpu,canvas,camera,sun,sky,goal,view,indoors:()=>{const {x,z}=eyed();return cam!=='free'&&!view.out&&!!rooms[view.f]?.at(x,z)?.inside},lot:()=>lotOf(level),home:()=>home,people:()=>me?[{id:crowd.here||me,x:0},...lane.list.map(n=>({id:n.id||me,x:n.x,busy:crowd.list.some(q=>q.at===n.id)}))]:[{id:'',x:0}],say(at){if(home&&typeof at!=='string')stale.add('season');onSky?.(at)},
   changed(light){if(!light){if(!cpu)shade=true;const g=groundNow();if(g!==laid){laid=g;stale.add('ground')}}dirty=Math.max(dirty,2)}});
+ // The name that the others know the player's own home by.
+ let me='';
  // Without shaders the lawn itself changes: it turns gold, or white under snow.
  let laid=-1;
  const groundNow=()=>!cpu||!home||!air.now?-1:air.now.cover>.6?2:air.now.autumn>.5&&!home.ground?1:-1;
@@ -437,7 +439,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    x[0]=Math.min(x[0],n.x-w/2);x[1]=Math.max(x[1],n.x+w/2);
    z[0]=Math.min(z[0],n.dz-d/2);z[1]=Math.max(z[1],n.dz+d/2)
   }
-  air.beside(list.map(n=>({x:n.x,z:n.dz,r:lotOf(n.level).w*.7+7})));if(!cpu)stale.add('beside');redraw()},redraw});
+  air.beside(list.map(n=>{const {w,d}=lotOf(n.level);return {x:n.x,z:n.dz,w,d,r:w*.7+7}}));if(!cpu)stale.add('beside');redraw()},redraw});
  // The other players here and next door. nest-meet.js brings them.
  const crowd=company({world,extras,low,cpu,paint,bodies,lane,kit:hold,eye:()=>cam==='free'?goal:hero,lens:()=>camera.position,active:()=>hero?.rest?.it,home:()=>home,shown:f=>shown(f),repose,ridden:()=>out.now?.b,changed:redraw,parked(){stale.add('items');redraw()}});
  const footing=(f,x,z)=>(f?null:lane.ground(x,z))??groundAt(home,f,x,z);
@@ -462,7 +464,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   hero.path=[];hero.then=null;home=next;level=lv;
   const side=-n.side,into=ways.fresh().reach(0,hero.x-side*1.6,hero.z);if(into)hero.path=[{...into,y:groundAt(home,0,into.x,into.z)}];
   for(const p of herd){p.f=0;p.y=0;p.check=clock+.55;p.x=hero.x+side*.9;p.z=hero.z-.35;p.path=into?[{f:0,x:hero.x-side*.9,z:hero.z-.5,y:0}]:[]}
-  view.f=0;api.load(next,lv);
+  view.f=0;api.load(next,lv);air.moved(dx);
   if(ride){
    // Carry the mesh, never insert a guest's vehicle into the new floor plan.
    // Rejoin the original parked piece only on returning to its actual home.
@@ -647,7 +649,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   moves:it=>!!bodies.get(it.n)?.userData.lively&&items[it.id].tags.every(t=>t!=='ride'),
   set(o){const before=JSON.stringify(view);Object.assign(view,o);if(before!==JSON.stringify(view)){stale.add('view');if(view.out)stale.add('roof')}if(grid.visible)showGrid(true);rig.limit();dirty=3},
   // The sky: {hour,sky,season}, each 'auto' or fixed. `calm` is the light for lessons.
-  setAir:(look,o)=>air.set(look,o),calm:on=>air.calm(on),fly:kind=>{air.fly(kind);dirty=3},get air(){return air.look},get sky(){return air.at},rooms:f=>rooms[f]??roomsOf(home,f,lotOf(level)),
+  setAir:(look,o)=>air.set(look,o),calm:on=>air.calm(on),fly:(kind,o)=>{air.fly(kind,o);dirty=3},get air(){return air.look},get sky(){return air.at},rooms:f=>rooms[f]??roomsOf(home,f,lotOf(level)),
   inset(o){inset={...inset,...o};dirty=Math.max(dirty,2)},
   // The house without the rest of the lot: on a large lot its walls are small.
   frameHome(o={}){
@@ -702,7 +704,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    const f=old?.kind==='ride'?0:hero.f;hero.f=f;then?.(old);walk=null;
    const at=ways().beside(f,hero.x,hero.z,[{x:hero.x,z:hero.z}])||ways().reach(f,hero.x,hero.z);if(at)stand(at)})},
   // The homes on both sides: what to show, where a finger or the player is, and crossing.
-  neighbours:list=>lane.set(list),sideBy:on=>lane.show(on),bridgeAt:(x,z)=>lane.at(x,z),bridgeNear:()=>hero&&!hero.f&&!out.now?.span&&!out.now?.land&&(!hero.rest||out.now?.kind==='ride')&&(!hero.then||hero.then!==hero.over)?lane.near(hero.x,hero.z,out.now?.r?.fly?6:out.now?4:2.6):null,
+  neighbours(list,who){me=who||me;return lane.set(list)},sideBy:on=>lane.show(on),bridgeAt:(x,z)=>lane.at(x,z),bridgeNear:()=>hero&&!hero.f&&!out.now?.span&&!out.now?.land&&(!hero.rest||out.now?.kind==='ride')&&(!hero.then||hero.then!==hero.over)?lane.near(hero.x,hero.z,out.now?.r?.fly?6:out.now?4:2.6):null,
   get crossing(){return !!out.now?.span||!!hero&&!hero.f&&hero.path.length>0&&lane.ground(hero.x,hero.z)!==null},cross,walkOn,
   share:out.share,cut:()=>out.stop(),get playing(){return out.now},
   live(on,track=on){if(live!==on){fixed=false;stale.add('season')}live=on;follow=track;crowd.show(on);syncCamera()},
