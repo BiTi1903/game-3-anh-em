@@ -918,6 +918,21 @@ for(const [width,height,id] of [[390,844,'coralgt'],[844,390,'auroragt']])test('
  const s=await saved(p);assert.equal(s.nest.plan.i.filter(r=>r[0]===id).length,1);assert.equal(s.nest.own[id],1);assert.deepEqual(await faults(p),[])
 });
 
+for(const [width,height,id] of [[390,844,'coralgt'],[844,390,'auroragt']])test('The vehicle of a friend stays in their home when the player crosses the bridge at '+width,async t=>{
+ const friends={a:{name:'Bé Sóc',nest:{level:6,plan:withItem(id,-6,7),score:900}}},before=stateOf(0).plan;
+ const p=await open(t,{width,height},{nest:stateOf(0)},page=>besideFriends(page,friends)),off=p.locator('[data-out=off]'),near=p.locator('.nsNear');
+ await press(p,'.nsBack [data-do=visit]');await press(p,'[data-friend=a]');await p.locator('.nsHome',{hasText:'Nhà Bé Sóc'}).waitFor({timeout:30000});await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});
+ await p.mouse.move(width/2,height/2);for(let i=0;i<14;i++)await p.mouse.wheel(0,150);
+ await still(p);if(width>height){await drag(p,[435,261],[435,140]);await still(p)}
+ await p.touchscreen.tap(...await at(p,-6,.5,7));await off.waitFor({timeout:18000});await still(p);
+ if(id==='coralgt'){for(let i=0;i<9;i++)await p.mouse.wheel(0,150);await still(p);await p.touchscreen.tap(...await at(p,-8,0,7.8))}
+ await near.filter({hasText:'Xe ở lại đây'}).waitFor({timeout:12000});await still(p);await snap(p,'borrowed-'+width);assert.deepEqual(await faults(p),[]);
+ await near.tap();assert.match(await p.locator('#toast').innerText(),/chỉ dùng tại đây/);
+ await off.waitFor({state:'detached',timeout:12000});await snap(p,'given-back-'+width);
+ await p.locator('.nsDock button').first().waitFor({timeout:25000});await still(p);await snap(p,'home-on-foot-'+width);
+ assert.equal(await off.count(),0);assert.deepEqual((await saved(p)).nest.plan,before);assert.deepEqual(await faults(p),[])
+});
+
 test('A stored legacy chair keeps its finish, then the owner can change just its colour',async t=>{
  const h=decode(packs[0].plan,{level:6});
  addItem(h,'armchair',{x:-2,z:6,r:0,c:5,s:135,t:12});

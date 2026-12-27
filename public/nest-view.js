@@ -443,7 +443,7 @@ export const findChip=(season,n)=>emblem(season)+'<span><b>Nhặt '+corners[seas
 export const bridgeShop=state=>sheet('Cầu nối nhà','<p class="nsNote">Chọn nửa cầu phía nhà mình. Nửa bên kia do bạn chọn. Chạm cầu để đi bộ hoặc lái xe qua.</p><div class="nsSpans">'+
  Object.entries(bridges).map(([key,q],i)=>'<button data-bridge="'+key+'" aria-pressed="'+(key===state.bridge)+'"><i style="background-position:'+i%2*100+'% '+Math.floor(i/2)*50+'%"></i>'+q.name+(key===state.bridge?icon('check'):'')+'</button>').join('')+'</div>');
 // Who may use the things at home.
-export const shareSheet=(state,friends)=>sheet('Ai được dùng đồ','<p class="nsNote">Ngồi, nằm, chơi, lái xe, bật đèn trong nhà mình. Bạn thì lúc nào cũng dùng được.</p><div class="nsShares" role="group" aria-label="Ai được dùng đồ">'+
+export const shareSheet=(state,friends)=>sheet('Ai được dùng đồ','<p class="nsNote">Ngồi, nằm, chơi, lái xe, bật đèn ngay tại nhà mình. Khách không đem xe về nhà họ được. Bạn thì lúc nào cũng dùng được.</p><div class="nsShares" role="group" aria-label="Ai được dùng đồ">'+
  Object.entries(shares).map(([k,q])=>'<button data-share="'+k+'" aria-pressed="'+(k===state.share)+'"><span><b>'+q.name+'</b><small>'+q.say+(k==='friends'?friends?' Hiện có '+friends+' người.':' Hiện chưa có ai.':'')+'</small></span>'+(k===state.share?icon('check'):'')+'</button>').join('')+'</div>');
 // ---- Grand homes ----------------------------------------------------------------
 const manorArt=(id,night='')=>'<img alt="" width="720" height="480" loading="lazy" src="art/nest-manor-'+id+night+'.webp">';
