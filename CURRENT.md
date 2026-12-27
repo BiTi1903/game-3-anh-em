@@ -5,6 +5,7 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 Đối chiếu tới commit `9e6996b`.
 
 ## Đang chạy
+- Tổ Ấm báo khi nhà lên cấp được (bảng tên, cửa sổ, dấu ở sảnh), nâng xong liệt kê những gì vừa mở và dẫn tới chỗ dùng.
 - Tổ Ấm giữ mẫu từng món khi cất kho, cho đổi màu trong Thêm và tách công tắc đèn khỏi thao tác chính. Xe dùng ở tầng trệt. Khi tranh ghế lái, máy chủ có thể xếp người đến sau sang ghế phụ.
 - Vườn tưới từng chậu hoặc vuốt ngang. Admin có lịch sử giao dịch tự động và bộ lọc Cần xem.
 - Đo hình bằng `node scripts/measure-map.mjs --cpu` trên dữ liệu thử. Không chạy cùng lúc với lint hoặc build nếu cần so sánh.

@@ -434,6 +434,19 @@ export function buildRoof(home,f,rooms,{low,paint}){
  return out
 }
 
+// What closes a room towards its roof, for whoever stands in it and looks up. Under a
+// glass roof there is none.
+export function buildCeiling(home,f,rooms,{low,paint}){
+ const cells=roofCells(home,f,rooms),out=new T.Group();if(!cells.length||['glass','sky'].includes(roofs[home.roof[0]].look))return out;
+ out.position.y=f*storey+wallHigh;const all=sheets(),k=kit(f+21),has=new Set(cells.map(([x,z])=>cell(x,z)));
+ for(const [x,z] of cells){
+  all.of('ceiling').quad([x,0,z],[x+1,0,z],[x+1,0,z+1],[x,0,z+1],[0,-1,0],[0,0,1,0,1,1,0,1]);
+  // A narrow moulding runs along the walls.
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])if(between(home.floors[f].walls,x,z,dx,dz)||!has.has(cell(x+dx,z+dz)))k.box(x+.5+dx*.41,-.075,z+.5+dz*.41,dx?.06:1,.075,dz?.06:1,trim,.012)
+ }
+ addMeshes(out,all,k,{low,paint});for(const m of out.children)m.castShadow=false;return out
+}
+
 // ---- The island in the sky -------------------------------------------------
 export function buildIsland(home,level,{low,paint}){
  const lot=lotOf(level),out=new T.Group(),X=lot.w/2+1.5,Z=lot.d/2+1.5,R=2.6,ring=[],k=kit(31,low?.65:1);

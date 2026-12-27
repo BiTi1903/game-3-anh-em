@@ -220,7 +220,7 @@ test('A cosy home grows, gets a second floor and stairs',async t=>{
  const p=await open(t,{width:1280,height:720},{coins:30000,nest:{start:0,level:2,day:'x',own:{fountain:1,gazebo:1},plan:{...packs[0].plan,i:[...packs[0].plan.i,['fountain',0,550,430,0,0,0,100,0],['gazebo',0,-520,430,0,0,0,100,0]]},shine:Object.fromEntries(Object.keys(packs[0].own).map(k=>[k,2]))}});
  await press(p,'.nsHome');const text=await p.locator('.nsSheet').innerText();assert.match(text,/Nhà hai tầng/);await snap(p,'grow');
  assert.equal(await p.locator('[data-do=levelUp]').count(),1,text);await press(p,'[data-do=levelUp]');await p.waitForTimeout(300);
- let s=await saved(p);assert.equal(s.nest.level,3);assert.equal(s.coins,30000-levels[2].cost);await snap(p,'grown');if(await p.locator('.nsVeil').isVisible())await press(p,'.nsSheet [data-do=shut]');
+ let s=await saved(p);assert.equal(s.nest.level,3);assert.equal(s.coins,30000-levels[2].cost);await snap(p,'grown');await p.locator('.nsVeil:not([hidden]) .nsSheet[data-key=fresh]').waitFor();await press(p,'.nsSheet header [data-do=shut]');
 
  // The button of an empty floor, touched on a walk, leads to the tool that draws it.
  await press(p,'[data-do=floor]');assert.equal(await p.getAttribute('.nest','data-mode'),'build');assert.equal(await p.innerText('.nsSide [data-do=floor]'),'T2');assert.equal(await p.getAttribute('[data-tab=room]','aria-pressed'),'true');await still(p);await snap(p,'empty-floor');await drag(p,await at(p,-4.5,2.8,-3.5),await at(p,4.5,2.8,.5));
@@ -244,6 +244,39 @@ test('A grand home is walked around, bought once and raised, and the old one com
  await press(p,'[data-do=raiseManor]');await still(p);s=await saved(p);assert.equal(s.nest.plan.i.length,q.count);assert.ok(s.nest.saves.some(Boolean));assert.deepEqual(await faults(p),[]);await snap(p,'manor');
  assert.deepEqual(flaws(decode(s.nest.plan,{level:q.level}),q.level),[]);
  await press(p,'[data-do=undo]');assert.notEqual((await saved(p)).nest.plan.i.length,q.count)
+});
+
+const cosyHome={start:0,level:2,day:'x',own:{fountain:1,gazebo:1},plan:{...packs[0].plan,i:[...packs[0].plan.i,['fountain',0,550,430,0,0,0,100,0],['gazebo',0,-520,430,0,0,0,100,0]]},shine:Object.fromEntries(Object.keys(packs[0].own).map(k=>[k,2]))};
+for(const [width,height] of [[320,568],[390,844],[667,375],[1280,720]])test('A home that can grow shines and asks once on a screen of '+width+' by '+height,async t=>{
+ const p=await open(t,{width,height},{coins:levels[2].cost+50,nest:cosyHome}),name='rise-'+width,sheet=p.locator('.nsVeil:not([hidden]) .nsSheet[data-key=rise]'),plate=p.locator('.nsHome.ready .nsRise');
+ await plate.waitFor();await sheet.waitFor();await p.waitForTimeout(700);await snap(p,name);
+ assert.match(await sheet.innerText(),/Nhà hai tầng[\s\S]*Để sau/);assert.deepEqual(await faults(p),[]);
+ // The way to spend the gold is in sight without scrolling.
+ assert.ok(await p.evaluate(()=>{const r=document.querySelector('.nsSheet footer .go').getBoundingClientRect();return r.top>0&&r.bottom<=innerHeight}));
+ await press(p,'.nsSheet footer [data-do=shut]');await p.waitForTimeout(400);await snap(p,name+'-plate');
+ // Later means later: it does not ask again, and the name goes on shining.
+ await press(p,'[data-mode=deco]');await press(p,'[data-mode=walk]');await p.waitForTimeout(3200);
+ assert.equal(await sheet.count(),0);assert.equal(await plate.count(),1);
+ // The lobby says so, too.
+ await press(p,'.nsHead [data-do=back]');await p.waitForSelector('#nest .badge.rise',{state:'visible'});assert.match(await p.getAttribute('#nest','aria-label'),/lên cấp được/);await snap(p,name+'-lobby');
+ await press(p,'#nest');await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});
+ await press(p,'.nsHome');await press(p,'[data-do=levelUp]');await p.waitForTimeout(1700);await snap(p,name+'-grown');
+ const s=await saved(p);assert.deepEqual([s.nest.level,s.coins],[3,50]);assert.equal(await plate.count(),0);
+ // Then a window says what is new.
+ const fresh=p.locator('.nsVeil:not([hidden]) .nsSheet[data-key=fresh]');await fresh.waitFor();await p.waitForTimeout(400);await snap(p,name+'-fresh');
+ assert.match(await fresh.innerText(),/Xây được 2 tầng[\s\S]*Đất rộng[\s\S]*món đồ mới[\s\S]*Kho báu/);assert.deepEqual(await faults(p),[]);
+ await press(p,'[data-fresh=goods]');await p.waitForTimeout(300);await snap(p,name+'-goods');assert.equal(await p.locator('[data-sieve=cap]').getAttribute('aria-pressed'),'true');assert.ok(await p.locator('.nsFinds [data-item]').count()>10);assert.deepEqual(await faults(p),[])
+});
+
+test('Hands that are building are told, not stopped, and the window grows the home',async t=>{
+ const p=await open(t,{width:390,height:844},{coins:levels[2].cost+50,nest:cosyHome}),sheet=p.locator('.nsVeil:not([hidden]) .nsSheet[data-key=rise]'),fresh=p.locator('.nsVeil:not([hidden]) .nsSheet[data-key=fresh]');
+ await press(p,'[data-mode=deco]');await p.waitForFunction(()=>/lên được/.test(document.querySelector('#toast').textContent));assert.equal(await sheet.count(),0);await snap(p,'rise-told');
+ await press(p,'[data-mode=walk]');await sheet.waitFor();await p.waitForTimeout(600);await press(p,'.nsSheet [data-do=levelUp]');
+ assert.equal((await saved(p)).nest.level,3);assert.equal(await sheet.count(),0);
+ // Every button of the new things leads to its place. The name of the home brings the list back.
+ await fresh.waitFor();const places={floor:['build','T2'],land:['build','T1'],shell:['build'],rides:['deco'],paint:['paint']},again=async()=>{await press(p,'.nsHome');await press(p,'[data-do=fresh]')};
+ const shown=await fresh.locator('[data-fresh]').evaluateAll(list=>list.map(b=>b.dataset.fresh));assert.deepEqual(shown,['floor','land','rides','goods','paint','shell']);
+ for(const k of shown.filter(k=>places[k])){await press(p,'[data-fresh='+k+']');assert.equal(await p.getAttribute('.nest','data-mode'),places[k][0]);if(places[k][1])assert.equal(await p.innerText('.nsSide [data-do=floor]'),places[k][1]);await p.waitForTimeout(400);await snap(p,'fresh-'+k);if(['rides','paint','shell'].includes(k)){const tag=p.locator('.nsDrawer .nsNew').first();assert.ok(await tag.evaluate(e=>{const r=e.getBoundingClientRect(),l=e.closest('.nsList').getBoundingClientRect();return r.top>=l.top-1&&r.bottom<=l.bottom+1&&getComputedStyle(e).position!=='static'}),k)}assert.deepEqual(await faults(p),[]);await again()}
 });
 
 test('Kho báu opens one rare piece after another and gives the last one',async t=>{

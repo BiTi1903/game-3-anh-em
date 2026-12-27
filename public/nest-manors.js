@@ -25,7 +25,7 @@ const plans={
   const glass=w('Vách kính trong suốt'),white=w('Vôi trắng'),bath=w('Gạch men'),oak=f('Gỗ bạch dương'),deck=f('Sân gỗ'),door=o('Cửa kính khung đen'),wide=o('Cửa sổ lớn');
   room(1,-6,6,-2,f('Gạch kem'),bath,white);room(-8,-6,1,1,oak,glass,glass);line(1,-6,1,-2,white,bath);
   tile(1,-2,8,4,deck);room(-8,-6,1,-1,oak,glass,glass,1);tile(-8,-1,1,1,deck,1);
-  open(-2,1,0,door);open(-1,1,0,door);open(1,-1,1,door);open(1,-4,1,o('Cửa gỗ'));open(2,-6,0,wide);open(4,-6,0,wide);open(6,-5,1,wide);open(3,-2,0,wide);
+  open(-2,1,0,door);open(-1,1,0,door);open(1,-1,1,door);open(1,-4,1,o('Cửa gỗ'));open(4,-6,0,wide);open(6,-5,1,wide);open(3,-2,0,wide);
   open(-4,-1,0,door,1);open(-3,-1,0,door,1);
   put('stairs',-7.5,-3.5);put('fridge',-6.1,-5.6);put('counter',-5.2,-5.64);put('stove',-4.3,-5.64);put('countersink',-3.4,-5.64);put('counter',-2.4,-5.64);put('coffeemaker',-2.4,-5.66,0,{y:.88});
   put('island',-4.1,-4.15);put('fruit',-4.1,-4.15,0,{y:.92});for(const x of [-4.6,-3.6])put('barstool',x,-3.45,180);
