@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `6f74e98`.
+Đối chiếu tới commit `f7dbeaf`.
 
 ## Đang chạy
 - Tổ Ấm có **Trang trí → Cầu thang** và hướng dẫn xây tầng trong **Thêm → Cách chơi**. Nhà cấp 3 mở T2, cấp 6 mở T3.
