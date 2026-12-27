@@ -109,7 +109,7 @@ export function nestTouch(app){
    if(ui.mode==='paint'){
     if(scope[paints()]!=='one'||!surface(e))return {...turn,tap(){if(paintAt(e)){tone('apply');done()}drawer()}};
     // A drag along a wall or over a floor goes on painting. From anywhere else it moves the view.
-    let n=0,from=e;const one=(e,dragged)=>{if(paintAt(e,dragged)){n++;tone('pan:apply')}},end=()=>{if(n)done();drawer()};
+    let n=0,from=e;const one=(e,dragged)=>{if(paintAt(e,dragged)){n++;tone('pan:apply')}},end=()=>{if(n&&!ui.trial)done();drawer()};
     return {move(e){if(from){one(from,true);from=null}one(e,true)},tap(){one(e);end()},end,cancel:end}
    }
    if(ui.tool==='door')return {...turn,tap:()=>hangDoor(e)};

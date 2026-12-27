@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {launchBrowser,home,localRoutes,account,signIn} from './local-pages.mjs';
 import {gameServer} from './local-server.mjs';
 import {portals,items,levels,floors,openings,nestPay} from '../public/nest-data.js';
-import {packs,lessons,nestState as stateFrom,decode,encode,addItem,draft,cell,edge,emptyHome,storey} from '../public/nest-rules.js';
+import {packs,lessons,nestState as stateFrom,decode,encode,addItem,draft,cell,edge,emptyHome,storey,unitOf} from '../public/nest-rules.js';
 import {walkways} from '../public/nest-walk.js';
 import {crossing} from '../public/nest-street.js';
 import {hang} from '../public/nest-hands.js';
@@ -574,17 +574,22 @@ test('Paper goes on a piece, a wall, a room, the outside or every room',async t=
  for(const viewport of [{width:390,height:844},{width:568,height:320}]){
   const p=await open(t,viewport,{coins:9000,nest:stateOf(1)}),count=async n=>(await saved(p)).nest.plan.f[0].w.filter((v,i)=>i%6>2&&i%6<5&&v===n).length,go=p.locator('.nsBuy .go');
   await press(p,'[data-mode=paint]');await press(p,'[data-scope=one]');await press(p,'[data-skin=w12]');assert.deepEqual(await faults(p),[]);
-  // Nothing counts before it is bought. Then exactly what was on show stays.
-  assert.equal(await count(12),0);assert.match(await go.innerText(),/Mua/);await press(p,'[data-do=buySkin]');assert.equal(await count(12),1);
-  const sizes=[1];for(const [scope,word] of [['line','Dán bức này'],['room','Dán phòng này'],['all','Dán mọi phòng'],['out','Dán mặt ngoài']]){
-   await press(p,'[data-scope='+scope+']');assert.equal(await go.innerText(),word);assert.equal(await count(12),sizes.at(-1));await still(p);await snap(p,'scope-'+scope+'-'+viewport.width);assert.deepEqual(await faults(p),[]);
-   await press(p,'[data-do=useSkin]');sizes.push(await count(12));assert.ok(sizes.at(-1)>sizes.at(-2),scope+' '+sizes)
+  // Nothing counts before it is bought. Then exactly what was on show stays, and
+  // each square of wall is paid for once.
+  const unit=unitOf('w12'),paid=async()=>9000-(await saved(p)).coins,sizes=[1];
+  assert.equal(await count(12),0);assert.match(await go.innerText(),/Mua 1 mảng/);await press(p,'[data-do=buySkin]');assert.equal(await count(12),1);assert.equal(await paid(),unit);
+  for(const scope of ['line','room','all','out']){
+   await press(p,'[data-scope='+scope+']');const more=Number((await go.innerText()).match(/Mua (\d+) mảng/)[1]);assert.equal(await count(12),sizes.at(-1));await still(p);await snap(p,'scope-'+scope+'-'+viewport.width);assert.deepEqual(await faults(p),[]);
+   await press(p,'[data-do=buySkin]');sizes.push(await count(12));assert.equal(sizes.at(-1),sizes.at(-2)+more,scope+' '+sizes);assert.equal(await paid(),sizes.at(-1)*unit)
   }
-  // Now every side of every wall wears it. One step back is the outside alone.
+  // Now every side of every wall wears it. One step back is the outside alone, and
+  // that paper is still theirs: hanging it again costs nothing.
   assert.equal(sizes.at(-1),(await saved(p)).nest.plan.f[0].w.length/3);await press(p,'[data-do=undo]');assert.equal(await count(12),sizes.at(-2));
+  assert.match(await p.locator('.nsDrawer [data-skin=w12]').innerText(),new RegExp('Còn '+(sizes.at(-1)-sizes.at(-2))+' mảng'));
+  await press(p,'[data-scope=line]');await press(p,'[data-scope=out]');assert.equal(await go.innerText(),'Dán mặt ngoài');await press(p,'[data-do=useSkin]');assert.equal(await count(12),sizes.at(-1));assert.equal(await paid(),sizes.at(-1)*unit);
   // The floor has its own choice, and a finger on one square changes that square.
   await press(p,'[data-tab=f]');await press(p,'[data-scope=one]');await still(p);const tiles=async()=>(await saved(p)).nest.plan.f[0].t.filter((v,i)=>i%3===2).join(),before=(await tiles()).split(',');
-  await press(p,'[data-skin=f10]');await press(p,'[data-do=buySkin]');const after=(await tiles()).split(',');assert.equal(after.filter((v,i)=>v!==before[i]).length,1);
+  await press(p,'[data-skin=f10]');await press(p,'[data-do=buySkin]');const after=(await tiles()).split(',');assert.equal(after.filter((v,i)=>v!==before[i]).length,1);assert.equal((await saved(p)).nest.counts.f10,1);
   await p.close()
  }
 });
@@ -927,4 +932,18 @@ test('A television hangs on the wall, a cup stands on a chair, and each window i
  // Taken off, it goes back to the store and hangs elsewhere for nothing.
  const [spot]=Object.entries(one).find(([,v])=>v===dear);await press(p,'[data-skin=o0]');await still(p);await p.touchscreen.tap(...await at(p,Number(spot)+.5,1.5,-3));await still(p);
  assert.ok(!Object.values(await holes()).includes(dear));assert.match(await p.locator('[data-skin=o'+dear+']').innerText(),/Có 1/);await snap(p,'doors');s=await saved(p);assert.equal(s.coins,20000-openings[dear].price)
+});
+
+test('A finger paints until the tiles run out, then asks to pay for the rest',async t=>{
+ const f=floors.findIndex(q=>q.price>0&&q.level===1&&!q.only),key='f'+f,h=draft(({room,open})=>{room(-4,-3,4,3,1,0,0);open(-3,-3,0,7);open(2,-3,0,1)});
+ const p=await open(t,{width:390,height:844},{coins:5000,nest:{start:0,level:6,day:'x',skins:[key],counts:{[key]:2},plan:encode(h)}}),laid=async()=>(await saved(p)).nest.plan.f[0].t.filter((v,i)=>i%3===2&&v===f).length,go=p.locator('.nsBuy .go');
+ await press(p,'[data-mode=paint]');await press(p,'[data-tab=f]');await press(p,'[data-scope=one]');assert.match(await p.locator('.nsDrawer [data-skin='+key+']').innerText(),/Còn 2 ô/);
+ await press(p,'[data-skin='+key+']');await press(p,'[data-do=useSkin]');assert.equal(await laid(),1);
+ // Two squares of the next four: one is in stock, the others are only on show.
+ await still(p);const spots=[];for(const x of [-2.5,-1.5,-.5,.5])if(!(await saved(p)).nest.plan.f[0].t.some((v,i,l)=>i%3===0&&v===Math.floor(x)&&l[i+1]===1&&l[i+2]===f))spots.push(x);
+ for(const x of spots.slice(0,3)){await p.touchscreen.tap(...await at(p,x,0,1.5));await still(p)}
+ assert.equal(await laid(),2);assert.match(await go.innerText(),/Mua 2 ô/);await snap(p,'tiles');assert.deepEqual(await faults(p),[]);
+ await press(p,'[data-do=buySkin]');const s=await saved(p);assert.equal(await laid(),4);assert.equal(s.nest.counts[key],4);assert.equal(s.coins,5000-2*unitOf(key));
+ // A room drawn next to it has no tiles left: it gets the plain floor and says why.
+ await press(p,'[data-mode=build]');await press(p,'[data-tab=tile]');await still(p);await drag(p,await at(p,-3.5,0,-1.5),await at(p,-1.5,0,-.5));await still(p);assert.equal(await laid(),4)
 });

@@ -193,7 +193,7 @@ export async function handleProfile(req,db,ip='local',fresh=false,onHome){
   // across profile-only writes. Never trust a clock supplied by a client.
   delete u.worldStart;delete u.earn;
   // A page from before doors were counted does not send how many there are.
-  if(record(u.nest)&&u.nest.counts===undefined&&prev?.nest?.counts)u.nest.counts=prev.nest.counts;
+  if(record(u.nest)&&record(prev?.nest?.counts)&&(u.nest.counts===undefined||record(u.nest.counts)))u.nest.counts={...prev.nest.counts,...u.nest.counts};
   if(!u.worldAt)u.worldStart=prev?.worldStart||row?.updated||now;
   const owned=new Set(prev?.purchases||[]);
   const buying=prev&&Array.isArray(u.purchases)&&u.purchases.some(k=>!owned.has(k));
