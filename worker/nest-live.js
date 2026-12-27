@@ -1,6 +1,7 @@
 import {capacity,available,occupied} from '../public/nest-seats.js';
 import {petLevel} from '../public/farm-rules-pets.js';
 import {equippedPet} from '../public/nest-companions.js';
+import {isShare,lockOf,shareOf} from '../public/nest-share.js';
 // Who is in which home of Tổ Ấm right now. One object serves every home, so a
 // player who crosses a bridge keeps the same connection. It passes on where
 // people are and how they stand. Nothing is stored and nothing here touches a save.
@@ -20,11 +21,11 @@ export async function openNest(request,env){
  if(kind!==protocol||!auth?.startsWith('s'))return new Response(null,{status:401});
  const uid=await sessionId(new Request(request.url,{headers:{'X-Game-Session':auth.slice(1)}}),env.DB);
  // Name, clothes and pet come from the save, never from the page.
- const row=uid&&await env.DB.prepare("SELECT json_extract(data,'$.hero') AS hero,json_extract(data,'$.look') AS look,json_extract(data,'$.farm.hatched') AS hatched,json_extract(data,'$.farm.awakened') AS awakened,json_extract(data,'$.farm.fed') AS fed,json_extract(data,'$.farm.mastery') AS mastery,json_extract(data,'$.nest.look.pets') AS pets,json_extract(data,'$.nest.portals') AS portals,"+nameSql+' AS name FROM player_saves WHERE id=?').bind(uid).first();
+ const row=uid&&await env.DB.prepare("SELECT json_extract(data,'$.hero') AS hero,json_extract(data,'$.look') AS look,json_extract(data,'$.farm.hatched') AS hatched,json_extract(data,'$.farm.awakened') AS awakened,json_extract(data,'$.farm.fed') AS fed,json_extract(data,'$.farm.mastery') AS mastery,json_extract(data,'$.nest.look.pets') AS pets,json_extract(data,'$.nest.portals') AS portals,json_extract(data,'$.nest.share') AS share,json_extract(data,'$.friends') AS friends,"+nameSql+' AS name FROM player_saves WHERE id=?').bind(uid).first();
  if(!row)return new Response(null,{status:401});
  const list=text=>{const v=JSON.parse(text||'[]');return Array.isArray(v)?v:[]};
  const hero=row.hero===1?1:0,look=lookFor(hero,list(row.look)),pet=row.pets===0?0:equippedPet(look,list(row.hatched));
- const guest={id:await publicId(uid),name:cleanName(row.name,'Tân binh'),hero,look,pet:null,portals:list(row.portals)};
+ const guest={id:await publicId(uid),name:cleanName(row.name,'Tân binh'),hero,look,pet:null,portals:list(row.portals),share:shareOf(row.share),friends:list(row.friends).slice(0,24)};
  if(pet){
   const fed=JSON.parse(row.fed||'{}'),mastery=JSON.parse(row.mastery||'{}')?.[pet];
   guest.pet=[pet,list(row.awakened).includes(pet)?10:petLevel({farm:{fed}},pet)-1];
@@ -96,6 +97,12 @@ export class NestStreet{
    for(const q of all)if(q.ws!==ws&&q.who.at===me.at)this.send(q.ws,{flash:effect,at:this.name(me.at,q.who),p:me.p.slice(0,5)});
    return
   }
+  // The owner chose anew who may use the things at home. Guests there hear it now.
+  if(d.share!==undefined){
+   if(!isShare(d.share)||d.share===me.share)return;
+   const host={...me,share:d.share};this.keep(ws,host);this.permit(host,all);
+   return
+  }
   const next={...me};
   if(d.p!==undefined){if(!validPose(d.p)||d.it&&!validItem(d.it))return;next.p=d.p;next.it=d.it||null}
   // Resolve simultaneous taps here before publishing either conflicting pose.
@@ -103,7 +110,9 @@ export class NestStreet{
   if(d.at!==undefined){
    const real=v=>v===''?me.id:typeof v==='string'&&homeId.test(v)?v:null;
    next.at=real(d.at);next.by=next.at?(Array.isArray(d.by)?d.by:[]).slice(0,3).map(real).filter(Boolean):[];
-   if(!d.p)next.it=null
+   if(!d.p)next.it=null;
+   // Whoever calls on a home counts its owner as a friend, like known-friends.js.
+   if(next.at&&next.at!==me.id)next.friends=[next.at,...(me.friends||[]).filter(id=>id!==next.at)].slice(0,24)
   }
   if(next.at&&next.it?.length===6){
    const [id,,,x,z,seat]=next.it;
@@ -123,7 +132,16 @@ export class NestStreet{
    this.tell(q.ws,q.who,me,q.who,next);
    this.tell(ws,me,q.who,next,q.who)
   }
+  if(next.at&&next.at!==me.at&&next.at!==me.id){
+   const host=all.find(q=>q.who.id===next.at)?.who;
+   if(host)this.permit(host,[{ws,who:next}]);
+   this.permit(next,all)
+  }
   this.count()
+ }
+ // Tell guests in this owner's home whether they may use its things.
+ permit(host,list){
+  for(const {ws,who} of list)if(who.id!==host.id&&who.at===host.id)this.send(ws,{locked:lockOf(host.share,host.friends,who.id),at:host.id})
  }
  // What changes for one viewer when a viewer or the person in view has moved.
  tell(ws,viewer,person,viewerNow,personNow){
