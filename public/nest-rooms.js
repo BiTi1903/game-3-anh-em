@@ -1,7 +1,7 @@
 // Rooms built for guests: taking one, handing it over and the way home.
 import {gameDate} from './clock.js';
 import {jobs} from './nest-data.js';
-import {decode,encode,hasSkin,lotOf} from './nest-rules.js';
+import {decode,encode,gainSkin,hasSkin,lotOf} from './nest-rules.js';
 import {findDraft,forgetDraft,isVip,jobOfDay,jobReady,jobRoom,judge,keepDraft,levelOf,newJobs,payOf} from './nest-orders.js';
 import {rankOpen,ranks} from './nest-vip.js';
 import * as view from './nest-view.js';
@@ -23,7 +23,7 @@ export function nestRooms(app){
   if(!old||daily){pay.xp+=rate.xp;pay.gold+=rate.gold}
   const paid=daily?stars:more;pay.xp+=paid*rate.starXp;pay.gold+=paid*rate.starGold;
   const {gift,skin}=ui.ctx.job,before=ranks.map((_,n)=>rankOpen(n,ui.state.level,ui.state.jobs)),waiting=newJobs(ui.state);
-  if(!old){ui.state.own[gift]=(ui.state.own[gift]||0)+1;if(skin&&!hasSkin(ui.state,skin))ui.state.skins.push(skin)}
+  if(!old){ui.state.own[gift]=(ui.state.own[gift]||0)+1;if(skin&&!hasSkin(ui.state,skin))gainSkin(ui.state,skin)}
   ui.state.jobs[key]=Math.max(old,stars);if(daily)ui.state.order=today;
   user.coins+=pay.gold;user.xp+=pay.xp;user.nest=ui.state;
   // A hard room that can still win a star waits for its builder.

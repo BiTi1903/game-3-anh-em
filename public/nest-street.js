@@ -4,7 +4,7 @@ import {kit} from './nest-kit.js';
 import {model} from './nest-models.js';
 import {bodyOf} from './nest-motion.js';
 import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,tallRule,freeGroup} from './nest-build.js';
-import {roomsOf,lotOf,groundAt,cell,edge,lean} from './nest-rules.js';
+import {roomsOf,lotOf,groundAt,cell,edge,kindAt,lean} from './nest-rules.js';
 import {leafy,roofPicture} from './nest-sky.js';
 import {cornerMesh} from './nest-season.js';
 import {stageOf} from './nest-finds.js';
@@ -141,14 +141,14 @@ function house(out,{home,level,finds},{low,cpu,paint}){
  for(const it of home.items.filter(it=>it.f<lot.floors).sort((a,b)=>size(b)-size(a))){
   const q=items[it.id],where=rooms[it.f].at(it.x,it.z)?.inside?'in':'out';if(where==='out'&&!'fr'.includes(q.kind)||!most[where])continue;most[where]--;
   let lid=it.f+1,key='';while(lid<lot.floors&&!home.floors[lid].tiles.has(cell(Math.floor(it.x),Math.floor(it.z))))lid++;
-  const wall=q.kind==='w'?wallOf(home,it):null;
+  const wall=kindAt(it)==='w'?wallOf(home,it):null;
   if(wall)key=[wall.d,...sides(rooms[it.f],wall).map(r=>r?.inside?1:0)].join('');
   key=[where,it.f,lid,key].join();if(!groups.has(key))groups.set(key,{where,f:it.f,lid:lid<lot.floors?lid:99,wall,list:[]});groups.get(key).list.push(it)
  }
  async function furnish(list,rest,gone){
   const yard=new T.Group(),all=new T.Group();
   for(const it of list){
-   const g=model(it.id,it.c,.75);await rest();if(gone())return null;if(g.wait)continue;
+   const g=model(it.id,it.c,.75,it.hung);await rest();if(gone())return null;if(g.wait)continue;
    const b=bodyOf(g,key=>key==='glass'?paint.glass:leafy(it.id)?paint.leaf:paint.solid,{plain:true});
    const {t,x,y,z}=lean(it);b.position.set(it.x+x,it.y+y+groundAt(home,it.f,it.x,it.z)+(items[it.id].kind==='r'?.006:0),it.z+z);b.rotation.set(0,it.r*Math.PI/180,t);b.scale.setScalar(it.s/100);yard.add(b)
   }

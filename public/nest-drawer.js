@@ -31,9 +31,9 @@ export function nestDrawer(app){
     if(ui.samples)html+=list(kind,view.swatches('f',{...s,chosen:floor,owned:true}))
    }else if(tool==='wall')html+='<p class="nsBuildTip">'+view.hintOf(tool,ui.mouse)+'</p>';
    else{
-    const options={...s,chosen};
+    const options={...s,chosen,left:app.left};
     const choices=tool==='door'?view.parts('o',options):tool==='roof'?view.roofRow(ui.home.roof[1])+view.parts('r',options):view.swatches('g',options);
-    const buy=view.buyBar(ui.state,chosen,user,free(),ui.trial);
+    const buy=view.buyBar(ui.state,chosen,user,free(),ui.trial,app.left(chosen));
     html+=list(kind,(tool==='door'&&!buy?'<p class="nsNote">'+view.hintOf(tool,ui.mouse)+'</p>':'')+choices)+buy
    }
   }else if(ui.mode==='paint'){

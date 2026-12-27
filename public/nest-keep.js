@@ -43,7 +43,7 @@ export function nestKeep(app){
   if(!was)return;
   const now=placed(ui.home),id=Object.keys(was).find(id=>was[id]>(now[id]||0));if(id)toast('Đã cất '+items[id].name.toLowerCase()+' vào kho. Bạn vẫn sở hữu món này.')
  }
- function adopt(plan){ui.outing?.cut();ui.trial=null;ui.home=decode(plan,mine()?{level:ui.level,own:ui.state.own,paid:ui.state.skins}:{level:ui.level});ui.scene.load(ui.home,ui.level)}
+ function adopt(plan){ui.outing?.cut();ui.trial=null;ui.home=decode(plan,mine()?{level:ui.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts}:{level:ui.level});ui.scene.load(ui.home,ui.level)}
  // A piece that is only being tried on adds nothing: every score on the page and
  // the price of the next level come from here.
  const settled=()=>ui.ghost&&ui.held?{...ui.home,items:ui.home.items.filter(it=>it!==ui.held)}:ui.home;
@@ -63,6 +63,7 @@ export function nestKeep(app){
  }
  // Pay for a piece or a finish, in gold or in diamonds.
  function pay(q){
+  if(q.free)return true;
   if(!q.gems)return spend(q.price);
   if(lacks(q,user)){tone('error');toast('Còn thiếu '+money(lacks(q,user))+' kim cương. Làm nhiệm vụ hằng ngày để có thêm.');return false}
   user.gems-=q.gems;return true

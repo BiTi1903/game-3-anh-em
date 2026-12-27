@@ -1,6 +1,6 @@
 // Every button of Tổ Ấm by its data attribute.
 import {items,levels,portals,bridges} from './nest-data.js';
-import {hasSkin,nestState,packs,shineCost} from './nest-rules.js';
+import {gainSkin,hasSkin,nestState,packs,shineCost} from './nest-rules.js';
 import {judge} from './nest-orders.js';
 import * as view from './nest-view.js';
 import {kindOf,lacks} from './nest-price.js';
@@ -74,9 +74,9 @@ export function nestTaps(app){
    openSheet('purse',view.purseSheet({coins:user.coins,gems:user.gems||0,want:n?{n,kind:kindOf(q),name:q.name.toLowerCase()}:null,topup:site.topup&&!offline,away:!mine()}))
   },
   buy:buyHeld,buySkin(){
-   const key=ui.want||ui.skin[ui.mode==='paint'?ui.tab==='f'?'f':'w':'o'],q=view.skinOf(key);if(hasSkin(ui.state,key)||q.only||q.level>ui.state.level||!pay(q))return;
-   ui.state.skins.push(key);if(key[0]==='f')ui.laid=key;tone('buy');const worn=ui.trial?.key===key;if(worn)wearTrial();else if(ui.want)wear(key);ui.want='';keep(true);count();bar();drawer();
-   if(key[0]==='o'&&worn)toast('Đã gắn '+q.name.toLowerCase()+'. Chạm bức tường khác để gắn thêm.')
+   const key=ui.want||ui.skin[ui.mode==='paint'?ui.tab==='f'?'f':'w':'o'],q=view.skinOf(key),had=hasSkin(ui.state,key);if(!q||app.usable(key)||q.only&&!had||q.level>ui.state.level||!pay(q))return;
+   gainSkin(ui.state,key);if(key[0]==='f')ui.laid=key;tone('buy');const worn=ui.trial?.key===key;if(worn)wearTrial();else if(ui.want)wear(key);ui.want='';keep(true);count();bar();drawer();
+   if(key[0]==='o'&&worn)toast('Đã gắn '+q.name.toLowerCase()+'. Muốn gắn chỗ khác thì mua thêm một cái.')
   },
   useSkin(){if(!ui.trial)return;tone('apply');wearTrial();drawer()},untry(){untry();ui.want='';tone('back');drawer()},
   shine(){
@@ -120,6 +120,7 @@ export function nestTaps(app){
   if(d.roof!==undefined){const shown=ui.trial?.key;untry();ui.home.roof=[ui.home.roof[0],Number(d.roof)];ui.scene.refresh('roof');tone('mix');done();if(shown)tryOn(shown);drawer();return}
   if(d.skin){
    const k=d.skin[0],off=ui.trial?.key===d.skin;tone('tab',1);
+   if(d.skin==='o0'){untry();ui.skin.o='o0';drawer();toast('Chạm cửa hoặc cửa sổ muốn gỡ.');return}
    if(k==='f'&&ui.mode==='build'){ui.laid=d.skin;ui.samples=false}
    else if((k==='r'||k==='g')&&usable(d.skin)){ui.want='';wear(d.skin)}
    else{

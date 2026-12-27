@@ -55,21 +55,23 @@ export function encode(home){
   ...(lights.length?{lights}:{}),
   ...(home.stored?.length?{stored:home.stored.map(o=>[o.id,o.c,o.s,o.t,o.r,o.off,o.relight?1:0])}:{}),
   f:home.floors.map(q=>({w:[...q.walls.values()].flatMap(w=>[w.x,w.z,w.d,w.a,w.b,w.o]),t:[...q.tiles.values()].flatMap(t=>[t.x,t.z,t.id])})),
-  i:home.items.map(i=>[i.id,i.f,Math.round(i.x*100),Math.round(i.z*100),Math.round(i.y*100),i.r,i.c,i.s,i.off?1:0,...(i.t?[i.t]:[])]),r:home.roof,g:home.ground
+  i:home.items.map(i=>[i.id,i.f,Math.round(i.x*100),Math.round(i.z*100),Math.round(i.y*100),i.r,i.c,i.s,(i.off?1:0)+(i.hung?2:0),...(i.t?[i.t]:[])]),r:home.roof,g:home.ground
  }
 }
 // Read any stored plan, however old or damaged. Things outside the land, on a
 // floor that is not there yet, or that nobody owns are left out. With `paid`, the
-// finishes a player owns, a floor that was never bought becomes plain wood.
-export function decode(plan,{level=levels.length,own,paid}={}){
- const home=emptyHome(),lot=lotOf(level),left=own&&{...own},laid=id=>!paid||hasSkin({skins:paid},'f'+id)?id:0;
+// finishes a player owns, a floor that was never bought becomes plain wood. With
+// `counts`, how many of a door they own, one too many becomes a plain one.
+export function decode(plan,{level=levels.length,own,paid,counts}={}){
+ const home=emptyHome(),lot=lotOf(level),left=own&&{...own},laid=id=>!paid||hasSkin({skins:paid},'f'+id)?id:0,spare={...counts},
+  fitted=o=>!counts||!counted('o'+o)||spare['o'+o]-->0?o:openings.findIndex(q=>q&&!q.price&&!q.door===!openings[o].door);
  for(const [f,q] of (Array.isArray(plan?.f)?plan.f:[]).entries()){
   if(f>=lot.floors)break;
   const w=Array.isArray(q?.w)?q.w:[],t=Array.isArray(q?.t)?q.t:[];
   for(let i=0;i+5<w.length;i+=6){
    const [x,z,d,a,b,o]=w.slice(i,i+6);
    if(![x,z].every(Number.isInteger)||d!==0&&d!==1||Math.abs(x)>lot.w/2||Math.abs(z)>lot.d/2||(d?z>=lot.d/2:x>=lot.w/2))continue;
-   setWall(home,f,x,z,d,{a:int(a,0,walls.length-1),b:int(b,0,walls.length-1),o:int(o,0,openings.length-1)})
+   setWall(home,f,x,z,d,{a:int(a,0,walls.length-1),b:int(b,0,walls.length-1),o:fitted(int(o,0,openings.length-1))})
   }
   for(let i=0;i+2<t.length;i+=3){const [x,z,id]=t.slice(i,i+3);if([x,z].every(Number.isInteger)&&inLot(lot,x,z))setTile(home,f,x,z,laid(int(id,0,floors.length-1)))}
  }
@@ -79,7 +81,7 @@ export function decode(plan,{level=levels.length,own,paid}={}){
   const [id,f,x,z,y,r,c,s,off,t]=row;
   if(left){if(!(left[id]>0))continue;left[id]--}
   if(int(f,0,lot.floors-1,-1)<0)continue;
-  addItem(home,id,{f,x:num(x,-lot.w*50,lot.w*50)/100,z:num(z,-lot.d*50,lot.d*50)/100,y:num(y,-20,most.high*100)/100,r:int(r,0,359),c:int(c,0,111),s:int(s,most.small,most.big,100),off:off?1:0,...(off&&lights.has(idx)&&items[id].lamp?{relight:true}:{}),...(int(t,-most.lean,most.lean,0)?{t}:{})})
+  addItem(home,id,{f,x:num(x,-lot.w*50,lot.w*50)/100,z:num(z,-lot.d*50,lot.d*50)/100,y:num(y,-20,most.high*100)/100,r:int(r,0,359),c:int(c,0,111),s:int(s,most.small,most.big,100),off:off&1,...(off&2&&items[id].hang?{hung:1}:{}),...(off&1&&lights.has(idx)&&items[id].lamp?{relight:true}:{}),...(int(t,-most.lean,most.lean,0)?{t}:{})})
  }
  for(const row of Array.isArray(plan?.stored)?plan.stored:[]){
   if(!Array.isArray(row)||!Object.hasOwn(items,row[0]))continue;
@@ -145,11 +147,13 @@ export function covers(it,x,z,grow=0){
  const {w,d,a}=footprint(it,grow),dx=x-it.x,dz=z-it.z,c=Math.cos(a),s=Math.sin(a);
  return Math.abs(dx*c-dz*s)<=w&&Math.abs(dx*s+dz*c)<=d
 }
+// Where a piece belongs now: a television on a wall counts as a thing for walls.
+export const kindAt=it=>it.hung?'w':items[it.id].kind;
 // A piece that leans (`t` degrees to its side) keeps touching what it stands on.
 // A picture turns about its middle and a lamp about its hook. Where to draw it.
 export function lean(it){
  const t=(it.t||0)*Math.PI/180;if(!t)return {t:0,x:0,y:0,z:0};
- const {kind,w,h}=items[it.id],s=it.s/100,a=it.r*Math.PI/180,arm=h*s*({w:.5,c:1}[kind]||0),off=arm*Math.sin(t);
+ const {w,h}=items[it.id],s=it.s/100,a=it.r*Math.PI/180,arm=h*s*({w:.5,c:1}[kindAt(it)]||0),off=arm*Math.sin(t);
  return {t,x:off*Math.cos(a),y:arm?arm*(1-Math.cos(t)):Math.abs(Math.sin(t))*w*s/2,z:-off*Math.sin(a)}
 }
 // The three squares above a staircase stay open.
@@ -180,6 +184,37 @@ export const freeSkin=key=>!skins[key[0]]?.[key.slice(1)]?.price;
 export const hasSkin=(state,key)=>freeSkin(key)||state.skins.includes(key);
 export const shineCost=(id,to)=>Math.round(items[id].price*shine.cost[to-1]);
 export const comfortOf=(state,id)=>items[id].comfort*(1+(state?.shine?.[id]||0)*shine.bonus/100);
+// How often a stored plan uses each finish: 'o8' on so many walls, 'f3' on so many squares.
+export function usedIn(plan){
+ const n={},add=(k,id)=>{if(Number.isInteger(id))n[k+id]=(n[k+id]||0)+1},rows=v=>Array.isArray(v)?v:[];
+ for(const q of rows(plan?.f)){
+  const w=rows(q?.w),t=rows(q?.t);
+  for(let i=0;i+5<w.length;i+=6){add('w',w[i+3]);add('w',w[i+4]);if(w[i+5])add('o',w[i+5])}
+  for(let i=0;i+2<t.length;i+=3)add('f',t[i+2])
+ }
+ return n
+}
+// Doors and windows are bought one by one. `counts` holds how many of each a player
+// owns, under the key of the finish. A home from the time when one purchase was
+// enough for every wall keeps all that hang in it.
+export const counted=key=>key[0]==='o'&&!freeSkin(key);
+export function countsOf(raw){
+ const old=raw.counts?[]:[raw.plan??packs[raw.start]?.plan,...(Array.isArray(raw.saves)?raw.saves:[]).map(s=>s?.plan)].map(usedIn),out={};
+ for(const k of raw.skins)if(counted(k))out[k]=Math.max(1,count(raw.counts?.[k]),...old.map(n=>count(n[k])));
+ return out
+}
+// How many more times a finish can be used. Papers, floors, roofs and lawns never run out.
+export function leftOf(state,home,key){
+ if(!counted(key))return hasSkin(state,key)?Infinity:0;
+ const id=Number(key.slice(1));let n=state.counts[key]||0;
+ for(const q of home?.floors||[])for(const w of q.walls.values())if(w.o===id)n--;
+ return n
+}
+// A finish that was bought or given: one more of it.
+export function gainSkin(state,key){
+ if(!hasSkin(state,key))state.skins.push(key);
+ if(counted(key))state.counts[key]=(state.counts[key]||0)+1
+}
 const count=v=>Number.isInteger(v)&&v>0&&v<1000?v:0;
 export const lessons=['home','job'],cams=['free','back','first'];
 const paidPortal=k=>typeof k==='string'&&k!=='mist'&&Object.hasOwn(portals,k);
@@ -190,10 +225,11 @@ export function nestState(raw){
  const table=(from,test,top)=>Object.fromEntries(Object.entries(from&&typeof from==='object'?from:{}).filter(([k,v])=>test(k)&&int(v,1,top,0)));
  const level=int(raw.level,1,levels.length,1);
  const collection=pick(raw.portals,paidPortal);
+ const paid=pick([...pack.skins,...Object.keys(raw.jobs||{}).map(k=>jobs[k-1]?.skin),...(Array.isArray(raw.skins)?raw.skins:[])],k=>typeof k==='string'&&/^[a-z]\d+$/.test(k)&&!!skins[k[0]]?.[k.slice(1)]);
  return {
   bridge:typeof raw.bridge==='string'&&Object.hasOwn(bridges,raw.bridge)?raw.bridge:'wood',
   portals:collection,portal:collection.includes(raw.portal)?raw.portal:'mist',
-  v:1,start:raw.start,level,own,skins:pick([...pack.skins,...Object.keys(raw.jobs||{}).map(k=>jobs[k-1]?.skin),...(Array.isArray(raw.skins)?raw.skins:[])],k=>typeof k==='string'&&/^[a-z]\d+$/.test(k)&&!!skins[k[0]]?.[k.slice(1)]),
+  v:1,start:raw.start,level,own,skins:paid,counts:countsOf({...raw,skins:paid}),
   shine:table(raw.shine,k=>Object.hasOwn(items,k),2),jobs:table(raw.jobs,k=>Number(k)>0&&!!jobs[k-1],3),
   plan:raw.plan??pack.plan,saves:[0,1,2].map(i=>raw.saves?.[i]?.plan?{name:String(raw.saves[i].name||'').slice(0,24),plan:raw.saves[i].plan}:null),
   day:typeof raw.day==='string'?raw.day.slice(0,10):'',order:typeof raw.order==='string'?raw.order.slice(0,10):'',
@@ -235,8 +271,8 @@ const plans=[
   open(-2,1,0,1);open(-4,1,0,7);open(-4,-4,0,7);open(2,-4,0,7);open(-5,-2,1,7);open(-5,-3,1,7);open(1,-3,1,4);open(1,-1,1,1);open(5,-3,1,7);
   put('sofa2',-4.46,-1.6,90);put('rugr',-3,-1.6);put('coffeer',-3,-1.6);put('mug',-2.9,-1.45,30,{y:.42});put('booklow',-4.28,-3.75);put('radio',-4.55,-3.75,0,{y:.85});put('monstera',-3.32,-3.6);
   put('counter',-2.34,-3.64);put('countersink',-1.34,-3.64);put('stove',-.46,-3.64);put('fridge',.42,-3.6);put('wallcab',-1.85,-3.94,0,{y:1.5});put('toaster',-2.4,-3.68,0,{y:.88});
-  put('table2',-.7,-.9);put('chair',-1.45,-.9,90);put('chair',.05,-.9,270);put('fruit',-.7,-.9,0,{y:.75});put('pendant',-.7,-.9,0,{y:1.9});put('lampfloor',-4.6,.45);put('paint1',-4.94,-1.65,90,{y:1.55});
-  put('bed1',4.4,-2.9);put('night',3.55,-3.7);put('lamptable',3.55,-3.7,0,{y:.5});put('wardrobe',1.74,-3.64);put('rugs',2.9,-2,0,{s:80});put('bear',4.35,-3.45,0,{y:.6,s:80});put('clock',4.94,-1.55,270,{y:1.6});
+  put('table2',-.7,-.9);put('chair',-1.45,-.9,90);put('chair',.05,-.9,270);put('fruit',-.7,-.9,0,{y:.75});put('pendant',-.7,-.9,0,{y:1.9});put('lampfloor',-4.6,.45);put('paint1',-4.94,-.5,90,{y:1.55});
+  put('bed1',4.4,-2.9);put('night',3.55,-3.7);put('lamptable',3.55,-3.7,0,{y:.52});put('wardrobe',1.74,-3.64);put('rugs',2.9,-2,0,{s:80});put('bear',4.35,-3.45,0,{y:.6,s:80});put('clock',4.94,-1.55,270,{y:1.6});
   put('toilet',4.5,-.6);put('basin',3.5,-.7);put('mirrorbath',3.5,-.94,0,{y:1.15});put('bathtub',3.3,.52,180);put('towel',4.94,.35,270,{y:.9});put('duck',2.6,.55,40,{y:.5});
   put('stones',-1.5,1.9);put('stones',-1.45,2.95,90);put('stones',-1.5,4.05);put('mat',-1.5,1.42);put('mailbox',-.6,4.5);put('tree',-4.6,3.4);put('bush',-3.4,4.2,0,{s:80});put('flowerbed',3.4,1.75);put('benchout',3.2,3.3,200);put('postlamp',.6,2.2);put('sakura',5,3.9);
   for(const x of [-5.5,-4.5,-3.5,-2.5])put('fence',x,4.85);for(const x of [.4,1.4,2.4,3.4,4.4,5.4])put('fence',x,4.85);home.roof=[0,0]
@@ -245,8 +281,8 @@ const plans=[
   room(-5,-4,1,1,2,2,5);room(1,-4,5,1,2,3,5);
   open(-2,1,0,5);open(0,1,0,7);open(-4,1,0,7);open(-4,-4,0,7);open(-1,-4,0,7);open(2,-4,0,7);open(-5,-2,1,7);open(1,-2,1,4);open(5,-2,1,7);open(3,1,0,7);
   put('sofa2',-3.4,-3.5,0,{c:2});put('rugheart',-3.3,-1.9);put('coffeer',-3.3,-2.1);put('cake',-3.3,-2.1,0,{y:.42});put('beanbag',-4.4,-1.3,70);put('beanbag',-2.2,-1.1,320,{c:7});put('shelfcube',-4.78,.2,90);put('bunny',-4.8,.45,90,{y:1.2,s:70});
-  put('counter',-.42,-3.64,0,{c:5});put('stove',.52,-3.64);put('fridgeretro',-1.32,-3.6);put('table2',-.5,-.8,0,{c:80});put('chairpad',-1.25,-.8,90);put('chairpad',.25,-.8,270);put('teaset',-.5,-.8,0,{y:.75});put('paperlamp',-.5,-.8,0,{y:1.95});put('paint4',-3.4,-3.94,0,{y:1.6});put('flags',-1.6,-3.94,0,{y:2.05});
-  put('bed1',4.4,-2.9,0,{c:2});put('night',3.55,-3.7,0,{c:80});put('lampmush',3.55,-3.7,0,{y:.5});put('vanity',4.68,-.2,270);put('stool',4,-.2,0,{c:2});put('rugcloud',2.9,-1.5,0,{s:90});put('toybox',1.75,-3.68);put('bear',2.6,-1.5,20);put('tent',1.95,.05,120);put('neon',4.94,-1.35,270,{y:1.55});
+  put('counter',-.42,-3.64,0,{c:5});put('stove',.52,-3.64);put('fridgeretro',-1.32,-3.6);put('table2',-.5,-.8,0,{c:80});put('chairpad',-1.25,-.8,90);put('chairpad',.25,-.8,270);put('teaset',-.5,-.8,0,{y:.75});put('paperlamp',-.5,-.8,0,{y:1.95});put('paint4',-2.5,-3.94,0,{y:1.6});put('flags',-1.6,-3.94,0,{y:2.05});
+  put('bed1',4.4,-2.9,0,{c:2});put('night',3.55,-3.7,0,{c:80});put('lampmush',3.55,-3.7,0,{y:.52});put('vanity',4.68,-.2,270);put('stool',4,-.2,0,{c:2});put('rugcloud',2.9,-1.5,0,{s:90});put('toybox',1.75,-3.68);put('bear',2.6,-1.5,20);put('tent',1.95,.05,120);put('neon',4.94,-2.9,270,{y:1.55});
   put('stones',-1.5,1.9);put('stones',-1.45,2.95,90);put('stones',-1.5,4.05);put('mat',-1.5,1.42);put('mailbox',-.6,4.5,0,{c:2});put('sakura',-4.5,3.2);put('sakura',4.9,3.6);put('flowerbed',-3.6,1.6);put('trampoline',2.4,3);put('postlamp',.6,2.2);
   for(const x of [-5.5,-4.5,-3.5,-2.5])put('fence',x,4.85);for(const x of [.4,1.4,2.4,3.4,4.4,5.4])put('fence',x,4.85);home.roof=[0,2]
  }),extra:{succulent:2,blocks:1,rugstripe:1,tulips:1,fairy:1},skins:['o5']},
@@ -256,7 +292,7 @@ const plans=[
   open(-2,0,0,1);open(-4,0,0,12);open(-1,0,0,12);open(-4,-4,0,12);open(3,-4,0,12);open(-5,-2,1,12);open(1,-2,1,4);open(3,0,0,12);open(5,-3,1,12);
   put('chong',-3.9,-3.4);put('mamcom',-3.9,-3.4,0,{y:.42});put('phich',-4.55,-3.5,0,{y:.42});put('gachbong',-4.35,-1.7,90);put('gachbong',-4.35,-.7,90);put('stool',-3.45,-1.2);put('quatcoc',-3.45,-1.2,90,{y:.42});put('dongho',-2.4,-3.94,0,{y:1.4});put('nonla',-1.55,-3.94,0,{y:1.5});put('longden',-3.2,-1.6,0,{y:1.9});
   put('counter',-.42,-3.64);put('stovewood',.44,-3.6);put('table2',-.6,-1.5);put('chair',-1.35,-1.5,90);put('chair',.15,-1.5,270);put('sencup',-.6,-1.5,0,{y:.75,s:80});put('pot',-.45,-3.66,0,{y:.88});
-  put('bed1',4.4,-2.9,0,{c:15});put('night',3.55,-3.7);put('lamptable',3.55,-3.7,0,{y:.5});put('wardrobe',1.74,-3.64);put('desk',1.75,-.45,180);put('chair',1.75,-1.05);put('books',1.5,-.4,170,{y:.74});put('rugrun',3.6,-1.2,0,{s:80});
+  put('bed1',4.4,-2.9,0,{c:15});put('night',3.55,-3.7);put('lamptable',3.55,-3.7,0,{y:.52});put('wardrobe',1.74,-3.64);put('desk',1.75,-.45,180);put('chair',1.75,-1.05);put('books',1.5,-.4,170,{y:.74});put('rugrun',3.6,-1.2,0,{s:80});
   put('trada',2.6,1.9);put('lu',-4.6,.55);put('xemay',4.35,2.2,215);put('chuoi',-4.9,3.4);put('caumay',5.2,4.2);put('caumay',-2.9,4.2);put('caumay',.3,4.2);put('stones',-1.5,1.6);put('stones',-1.45,2.6,90);put('stones',-1.5,3.6);put('sencup',4.7,.5,0,{s:120});put('longdenday',-1.5,.07,0,{y:2.05});put('gardenlamp',-.4,2.6);
   home.roof=[1,1]
  }),extra:{succulent:2,phao:1,longden:1,rugs:1,books:1},skins:['w30','f10','f20','o12']}
@@ -267,7 +303,7 @@ export const packs=plans.map(({name,say,look,extra,skins:paid})=>{
 });
 
 // ---- The server's check ----------------------------------------------------
-const keys=['bridge','portals','portal','v','start','level','own','skins','shine','jobs','plan','saves','day','order','look','guide','finds'];
+const keys=['bridge','portals','portal','v','start','level','own','skins','counts','shine','jobs','plan','saves','day','order','look','guide','finds'];
 // The gold a save spent on the home, or false when something was not paid for.
 // The layout itself earns nothing on the server, so it is only kept small.
 export function validNest(next,prev){
@@ -287,19 +323,20 @@ export function validNest(next,prev){
  if(!Array.isArray(owned)||owned.length>=Object.keys(portals).length||!owned.every(paidPortal)||new Set(owned).size!==owned.length||
     previous.some(k=>!owned.includes(k))||now.portal!==undefined&&now.portal!=='mist'&&!owned.includes(now.portal))return false;
  for(const k of owned)if(!previous.includes(k))debit+=portals[k].price||0;
- const gifts={},given=new Set();
+ // What this save was given, pieces and finishes alike, by id or key.
+ const gifts={};
  for(const [k,v] of Object.entries(now.jobs)){
   if(!jobs[k-1]||String(Number(k))!==k||!Number.isInteger(v)||v<1||v>3||v<(was.jobs?.[k]||0))return false;
   const {gift,skin}=jobs[k-1];
   if(!was.jobs?.[k])gifts[gift]=(gifts[gift]||0)+1;
-  if(skin)given.add(skin)
+  if(skin)gifts[skin]=(gifts[skin]||0)+1
  }
  for(const k in was.jobs)if(!now.jobs[k])return false;
  if(!Number.isInteger(now.level)||!vipAllowed(now,was))return false;
  for(const [id,n] of Object.entries(now.own)){
   if(!Object.hasOwn(items,id)||!Number.isInteger(n)||n<0||n>999||n<(was.own?.[id]||0))return false;
   // The last piece of a collection is a gift.
-  if(!isPrize(id)&&!items[id].gems)debit+=Math.max(0,n-(was.own?.[id]||0)-(gifts[id]||0))*items[id].price
+  if(!isPrize(id)&&!items[id].gems&&!items[id].free)debit+=Math.max(0,n-(was.own?.[id]||0)-(gifts[id]||0))*items[id].price
  }
  for(const id in was.own)if(!(now.own[id]>=was.own[id]))return false;
  const had=new Set(was.skins);
@@ -307,11 +344,22 @@ export function validNest(next,prev){
  for(const k of now.skins){
   const q=typeof k==='string'&&skins[k[0]]?.[k.slice(1)];
   if(!q||k!==k[0]+Number(k.slice(1)))return false;
-  if(had.has(k)||given.has(k))continue;
+  if(had.has(k)||gifts[k])continue;
   if(q.only)return false;
   if(!q.gems)debit+=q.price
  }
  for(const k of had)if(!now.skins.includes(k))return false;
+ // Doors and windows one by one. The first came with its look, and those that
+ // already hung when the counting began stay for nothing.
+ if(now.counts!==undefined){
+  if(!plain(now.counts))return false;
+  const before=countsOf({...was,start:now.start}),kept=was.counts?{}:usedIn(now.plan);
+  for(const [k,n] of Object.entries(now.counts)){
+   if(!now.skins.includes(k)||!counted(k)||!Number.isInteger(n)||n<1||n>999)return false;
+   debit+=Math.max(0,n-Math.max((before[k]||0)+(had.has(k)?0:gifts[k]||1),kept[k]||0))*skins[k[0]][k.slice(1)].price
+  }
+  for(const k in was.counts)if(!(now.counts[k]>=was.counts[k]))return false
+ }
  for(const [id,n] of Object.entries(now.shine)){
   const from=was.shine?.[id]||0;
   if(!Object.hasOwn(items,id)||!Number.isInteger(n)||n<1||n>2||n<from)return false;
