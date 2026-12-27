@@ -104,22 +104,23 @@
 #greenhouse span:empty{display:none}#greenhouse em{font-weight:900}#greenhouse :is(i,em){font-style:normal}
 #greenhouse b{font-weight:700;color:#ffebbb}#greenhouse small{font-size:max(12px,.88em)}#greenhouse .gift{color:#ffbdcc}
 
-/* Sảnh Danh Vọng, small, in the space beside the player. A party needs that room. */
-#lobby #fameDoor{position:relative;display:block;grid-column:1;grid-row:4;align-self:start;justify-self:start;width:var(--fame);padding:0;background:none;border:0;box-shadow:none;z-index:2}
-#lobby #fameDoor[hidden],#lobby #stage.groupStage~#fameDoor{display:none}
-#fameDoor img{display:block;width:100%;height:auto;pointer-events:none;transition:translate .28s var(--out)}
-#fameDoor span{position:relative;display:block;width:max-content;margin:-14% 50% 0;translate:-50% 0;padding:3px 8px 4px;border-radius:12px;background:#fffbea;color:var(--ui-text);font:750 clamp(12.5px,calc(var(--fame) * .12),17px)/1.2 Nunito;white-space:nowrap}
+/* Tổ Ấm, small, in the space beside the player. */
+#lobby #nest{position:relative;display:block;grid-column:1;grid-row:4;align-self:start;justify-self:start;width:var(--nest);padding:0;background:none;border:0;box-shadow:none;z-index:2}
+#lobby #nest[hidden]{display:none}
+/* The picture has a clear rim, so it is drawn larger than its button. */
+#nest img{display:block;width:100%;height:auto;scale:1.22;transform-origin:50% 100%;pointer-events:none;transition:translate .28s var(--out)}
+#nest span{position:relative;display:block;width:max-content;margin:-14% 50% 0;translate:-50% 0;padding:3px 8px 4px;border-radius:12px;background:#fffbea;color:var(--ui-text);font:750 clamp(12.5px,calc(var(--nest) * .12),17px)/1.2 Nunito;white-space:nowrap}
 
 /* Dock */
 #dock{grid-area:dock;display:flex;align-self:end;justify-self:start;z-index:3;min-width:0;padding:4px;border-radius:20px;border:0;background:var(--plate)}
 #menu{display:contents}
 #lobby #dock button{position:relative;flex:1 1 0;width:var(--slot);min-width:0;min-height:calc(var(--slot) * .86);flex-direction:column;gap:1px;padding:2px 0 5px;border:0;border-radius:15px;background:none;box-shadow:none;color:#fff;text-shadow:none;font:850 clamp(12px,calc(var(--slot) * .165),15px)/1.15 Nunito}
 #dock .illustration{width:calc(var(--slot) * .56);height:auto;transition:translate .2s var(--out)}
-#lobby #nest[hidden]{display:none}
-#nest .illustration{height:calc(var(--slot) * .56);object-fit:contain;scale:1.16}
+#lobby #fameDoor[hidden]{display:none}
 #dock .dockName{white-space:nowrap}
-#dock .badge{position:absolute;top:0;right:14%;width:auto;height:auto;min-width:21px;padding:0 5px;border-radius:12px;border:2px solid #fff;background:#d42b50;box-shadow:none;color:#fff;font:750 12px/17px Nunito}
-#dock .badge.rise{background:#ffc83d;color:#4a2c00;font-weight:900}
+:is(#dock,#nest) .badge{position:absolute;top:0;right:14%;width:auto;height:auto;min-width:21px;padding:0 5px;border-radius:12px;border:2px solid #fff;background:#d42b50;box-shadow:none;color:#fff;font:750 12px/17px Nunito}
+#nest .badge{top:-8%;right:0}
+:is(#dock,#nest) .badge.rise{background:#ffc83d;color:#4a2c00;font-weight:900}
 
 /* Play */
 #lobby aside{grid-area:play;position:static;width:auto;height:auto;align-self:end;max-height:none;font-size:inherit;display:grid;grid-template:none/minmax(0,1fr);gap:var(--gap);z-index:3;min-width:0}
@@ -145,7 +146,7 @@
 #lobby #map:has(~#play:is([data-act=wait],[data-act=follow],[data-act=groupPhoto]):not([hidden])){background:#fffbea;color:var(--ui-text)}
 
 @media(hover:hover) and (pointer:fine){
- #lobby :is(#isles,#greenhouse,#fameDoor):hover img{translate:0 -7px}
+ #lobby :is(#isles,#greenhouse,#nest):hover img{translate:0 -7px}
  #lobby #dock button:hover .illustration{translate:0 -3px}
  #lobby #dock button:hover{background:#ffffff1f}
  #lobby :is(#map,#play:enabled):hover{filter:brightness(1.05)}
@@ -153,7 +154,7 @@
 @media(orientation:landscape){
  #lobby{
   --bar:clamp(44px,8.4dvh,64px);--slot:clamp(54px,min(6.2vw,15dvh),92px);--cta:clamp(44px,9dvh,68px);
-  --isle:min(24vw,43dvh,390px);--house:min(16vw,29dvh,240px);--fame:min(14vw,25dvh,218px);--plate-h:clamp(46px,8.4dvh,66px);--dock-h:calc(var(--slot) * .86 + 14px);
+  --isle:min(24vw,43dvh,390px);--house:min(16vw,29dvh,240px);--nest:min(14vw,25dvh,218px);--plate-h:clamp(46px,8.4dvh,66px);--dock-h:calc(var(--slot) * .86 + 14px);
   --dock-w:calc(5 * var(--slot) + 8px);--aside:calc((100vw - 2 * var(--side) - 2 * var(--gap)) / 3);
   grid-template:"top top top" auto "social stage chat" auto ". stage ." minmax(0,1fr) "dock stage play" auto/minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)
  }
@@ -163,7 +164,10 @@
  #lobby #isles{grid-row:2/-1;align-self:center;margin:var(--tap) 0 var(--dock-h)}
  /* It ends where the play buttons begin, however tall they are. */
  #lobby #greenhouse{grid-row:2/4;margin-bottom:max(4px,1dvh)}
- #lobby #fameDoor{grid-column:3;grid-row:2/4;align-self:end;justify-self:end;margin:0 calc(var(--house) + max(14px,1.6vw)) max(4px,1dvh) 0}
+ #lobby #nest{grid-column:3;grid-row:2/4;align-self:end;justify-self:end;margin:0 calc(var(--house) + max(14px,1.6vw)) max(4px,1dvh) 0}
+ /* Beside a group the two gates share the width of the play buttons. */
+ #lobby:has(#stage.groupStage){--house:min(16vw,24dvh,(var(--aside) - 20px) / 2);--nest:var(--house)}
+ #lobby:has(#stage.groupStage) #nest{margin-right:calc(var(--house) + 20px)}
  #dock{width:max-content;max-width:none}
  #lobby #dock button{flex:none;letter-spacing:-.01em}
 }
@@ -180,7 +184,6 @@
  #lobby #heroName:not(.lineup) .nameSlot{max-width:calc(100vw - 2 * (var(--side) + 3 * var(--slot) + 18px))}
  #lobby #dock button{min-height:var(--row);height:var(--row);padding:1px 0 3px;border-radius:12px}
  #dock .illustration{width:calc(var(--row) * .58)}
- #nest .illustration{height:calc(var(--row) * .58)}
  #lobby #party.solo{padding:3px}
  #lobby #party.solo .party-title{display:none}
  #lobby #party.solo :is(.actions,.joinCode){flex:1}
@@ -207,7 +210,7 @@
  #greenhouse span{max-width:none;white-space:nowrap}
 }
 @media(orientation:landscape) and (max-width:900px),(orientation:landscape) and (max-height:469px){
- #lobby{--isle:min(23vw,38dvh);--house:min(16vw,24dvh);--fame:min(14vw,23dvh)}
+ #lobby{--isle:min(23vw,38dvh);--house:min(16vw,24dvh);--nest:min(14vw,23dvh)}
  #lobby #isles{align-self:end;margin:0 0 calc(var(--dock-h) + var(--gap) + 4px)}
  #greenhouse :is(small,b){display:none}
  #greenhouse em{display:block}
@@ -230,7 +233,7 @@
 @media(orientation:portrait){
  #lobby{
   --bar:clamp(44px,5.9dvh,60px);--cta:clamp(48px,7.4dvh,70px);--slot:min(calc((100vw - 2 * var(--side) - 12px) / 5),104px);
-  --isle:min(30vw,16dvh,220px);--house:var(--isle);--fame:var(--isle);--plate-h:clamp(44px,6dvh,60px);
+  --isle:min(30vw,16dvh,220px);--house:var(--isle);--nest:var(--isle);--plate-h:clamp(44px,6dvh,60px);
   --side:max(8px,var(--safe-l),var(--safe-r));
   grid-template:"top top top" auto "social . chat" auto "isles fame gate" calc(var(--isle) + 12px) "stage stage stage" minmax(0,1fr) "play play play" auto "dock dock dock" auto/minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
   row-gap:var(--gap);background-position:84% top
@@ -249,9 +252,10 @@
  #onlineBar .onlineHead{padding:0 10px;font-size:13px}
  /* A single row for all three destinations, even on short phones. */
  #lobby #stage{margin-top:calc(-1 * var(--gap))}
- #lobby :is(#isles,#greenhouse,#fameDoor){grid-row:3;justify-self:center;align-self:center}
- #lobby #fameDoor{grid-column:2}
- #lobby :is(#isles .placeName,#greenhouse span,#fameDoor span){padding:3px 5px;font-size:clamp(12px,3.5vw,17px);letter-spacing:-.02em}
+ #lobby :is(#isles,#greenhouse,#nest){grid-row:3;justify-self:center;align-self:center}
+ #lobby #nest{grid-column:2}
+ #nest img{scale:1.14}
+ #lobby :is(#isles .placeName,#greenhouse span,#nest span){padding:3px 5px;font-size:clamp(12px,3.5vw,17px);letter-spacing:-.02em}
  #greenhouse :is(small,b){display:none}
  #greenhouse em{display:block}
  #lobby aside{grid-template-columns:1.25fr 1fr}
@@ -268,17 +272,17 @@
  #lobby #dock button{font-size:12px;letter-spacing:-.04em}
 }
 @media(orientation:landscape) and (min-width:901px) and (max-height:620px){
- #lobby:has(#goal:not([hidden])){--house:22dvh;--fame:20dvh}
+ #lobby:has(#goal:not([hidden])){--house:22dvh;--nest:20dvh}
  #lobby:has(#goal:not([hidden])) #greenhouse :is(b,small){display:none}
 }
 @media(orientation:landscape) and (max-height:365px){
  #lobby{--isle:min(21vw,32dvh)}
- #lobby:has(#goal:not([hidden])){--house:clamp(44px,100dvh - 278px,66px);--fame:var(--house)}
- #lobby:has(#goal:not([hidden])) :is(#fameDoor,#greenhouse) span{margin-top:-21%}
+ #lobby:has(#goal:not([hidden])){--house:clamp(44px,100dvh - 278px,66px);--nest:var(--house)}
+ #lobby:has(#goal:not([hidden])) :is(#nest,#greenhouse) span{margin-top:-21%}
  #lobby:has(#goal:not([hidden])) #greenhouse{margin-right:calc(46px - var(--house) / 2)}
- #lobby:has(#goal:not([hidden])) #fameDoor{margin-right:calc(135px - var(--house) / 2)}
+ #lobby:has(#goal:not([hidden])) #nest{margin-right:calc(135px - var(--house) / 2)}
  #lobby #greenhouse{margin-right:5px}
- #lobby #fameDoor{margin-right:calc(var(--house) + 28px)}
+ #lobby #nest{margin-right:calc(var(--house) + 28px)}
 }
 @media(orientation:portrait) and (max-height:639px){
  /* Play, open a room and join one share a row, so the player keeps the height. */

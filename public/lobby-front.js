@@ -14,7 +14,7 @@ import {isOpen} from './journey.js';
 import {drawFaces,face,ic} from './art.js';
 
 export function lobbyFront(app){
- const {ui,user,$,playerName,resetMissions,drawNest,save,fmt,esc,act,toast,tone,me,owner,people}=app;
+ const {ui,user,$,playerName,resetMissions,drawFame,drawNest,save,fmt,esc,act,toast,tone,me,owner,people}=app;
  let lastReadyQuests=null;
  function showMenu(){
   resetMissions();
@@ -26,9 +26,9 @@ export function lobbyFront(app){
   lastReadyQuests=readyCount;
   const item=(key,i,name,extra='')=>act(key,emblem(i)+'<span class="dockName">'+name+'</span>'+extra,'');
   $('#menu').innerHTML=item('dress',0,'Thời trang')+
-   '<button id="nest" data-act="nest" hidden><img class="illustration" alt="" src="art/nest-house.webp"><span class="dockName">Tổ Ấm</span><i class="badge" hidden>1</i></button>'+
+   '<button id="fameDoor" data-act="fame" hidden><img class="illustration" alt="" src="app/laurels.webp"><span class="dockName">Danh Vọng</span></button>'+
    item('quests',2,'Nhiệm vụ',readyCount?'<i class="badge questPulse">'+readyCount+'</i>':'')+item('ranks',3,'Xếp hạng');
-  drawNest()
+  drawFame();drawNest()
  }
  // Measure only when a visible name plate changes size, never on room ticks.
  const labels=new ResizeObserver(entries=>{

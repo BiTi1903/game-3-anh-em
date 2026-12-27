@@ -6,7 +6,7 @@ Bốn bảng độc lập của Đảo Mây, Đảo Pet, Đảo San Hô và Tổ
 
 ## Luồng chính
 
-- Vào từ nút **Danh Vọng** ở sảnh, mục trong Chọn trò hoặc ô Danh Vọng của Bảng xếp hạng. Cả ba dùng `data-act="fame"`, `lobby-actions.js` mở màn tải `cover()` của Tổ Ấm với ảnh và mẹo riêng.
+- Vào từ nút **Danh Vọng** trên thanh dưới của sảnh, mục trong Chọn trò hoặc ô Danh Vọng của Bảng xếp hạng. Cả ba dùng `data-act="fame"`, `lobby-actions.js` mở màn tải `cover()` của Tổ Ấm với ảnh và mẹo riêng.
 - `fame.js` lấy bảng bằng lệnh `fame` của `/api/duel`, giữ một phút, rồi gọi `fameScene().open(sảnh, ba người)`. Vuốt là đổi sảnh, chạm một người là ngắm gần. Người hạng 4 đến 10 mượn bục cao nhất trong lúc xem.
 - Mở mặc định Đảo Mây. Chưa mở nạp nên để trống vị trí VIP, không dựng bảng VIP hoặc bảng tổng. Chỉ thêm VIP khi có dữ liệu cấp VIP thật, không lấy cấp nhân vật hay đồ đang mặc để thay thế.
 - `worker/fame.js` dùng điểm vườn, số Pet, số loài cá và tổng sao đơn khách. Khi hòa, lần lượt xét số đơn giao, tổng cấp Pet, cấp bể và cấp nhà. Hồ sơ bị khóa không lên bảng.
@@ -28,7 +28,7 @@ Bốn bảng độc lập của Đảo Mây, Đảo Pet, Đảo San Hô và Tổ
 - Máy vẽ bằng CPU không có hiệu ứng, bóng và phản chiếu. Không đưa `redraw` cho `studio()` ở mức đó, nếu không vải phủ mất màu tóc.
 - Sảnh nền sáng đặt `day:true` để tia sáng và đèn không làm cháy hình.
 - `#tableGames button` và `#tableGames header` có kiểu chung, nên luật cho nút trong `fame.css` phải bắt đầu bằng `#tableGames`.
-- Nút Danh Vọng ở sảnh ẩn khi có nhóm. Màn dọc ngắn vẫn hiện cả ba cổng khi chơi đơn và đã đạt cấp mở.
+- Nút Danh Vọng nằm trong `#menu`, vẽ lại mỗi lần gọi `showMenu`, nên `drawFame` trong `lobby-progress.js` đặt lại việc ẩn hiện sau mỗi lần vẽ. Có nhóm vẫn bấm được.
 - Mẫu `scenery.fame` và `podiums.fame` trong `scripts/build-fame-art.mjs` tạo ảnh cũ. Nút và màn chuyển hiện dùng `app/laurels.webp`.
 
 ## Tệp

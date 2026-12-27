@@ -41,8 +41,7 @@ export function lobbyProgress(app){
  function drawJourney(){
   const lobby=$('#lobby'),chip=$('#goal'),hint=journeyHint(user);
   lobby.dataset.hold=['ranks','cameraMenu'].filter(k=>!isOpen(user,featureOf(k))).join(' ');
-  drawGreenhouse();drawNest();
-  $('#fameDoor').hidden=offline||!isOpen(user,featureOf('fame'))||site.closed.includes('fame');
+  drawGreenhouse();drawNest();drawFame();
   chip.hidden=!hint;
   if(chip.dataset.hint!==hint){chip.innerHTML=hint;chip.dataset.hint=hint}
  }
@@ -57,10 +56,14 @@ export function lobbyProgress(app){
   door.setAttribute('aria-label','Vườn Hộ Vệ. '+[title,goal,gift].filter(Boolean).join('. '));
   mark.hidden=lit<0;if(lit>=0)mark.src='art/guard-mark'+lit+'.webp'
  }
- // Tổ Ấm in the dock: its badge says that a guest or a new house waits there.
+ // Sảnh Danh Vọng in the dock, which is drawn again with every menu.
+ function drawFame(){
+  const door=$('#fameDoor');
+  if(door)door.hidden=offline||!isOpen(user,featureOf('fame'))||site.closed.includes('fame')
+ }
+ // Tổ Ấm on the lawn: its badge says that a guest or a new house waits there.
  function drawNest(){
   const door=$('#nest'),home=user.nest;
-  if(!door)return;
   door.hidden=!isOpen(user,'nest')||site.closed.includes('nest');
   const rise=!!home&&mayRise(profileKey(),home,user.coins),gift=!home?'Nhận nhà mới':rise?'Nhà lên cấp được rồi':home.day!==gameDate()?'Có khách ghé chơi':'',badge=door.querySelector('.badge');
   badge.hidden=!gift;badge.textContent=rise?'↑':'1';badge.classList.toggle('rise',rise);
@@ -129,5 +132,5 @@ export function lobbyProgress(app){
    })
   })
  }
- return {resetMissions,earn,drawNest,locked,showDoors,goDoor,save,openBook};
+ return {resetMissions,earn,drawFame,drawNest,locked,showDoors,goDoor,save,openBook};
 }

@@ -269,7 +269,9 @@ test('A cosy home can always grow to the next level',()=>{
 
 test('The page loads the house and its styles in the right order',()=>{
  const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
- assert.match(readFileSync(new URL('../public/lobby-front.js',import.meta.url),'utf8'),/<button id="nest" data-act="nest"/);
+ // Tổ Ấm stands on the lawn, Sảnh Danh Vọng is in the dock.
+ assert.match(html,/<button id="nest" data-act="nest"/);
+ assert.match(readFileSync(new URL('../public/lobby-front.js',import.meta.url),'utf8'),/<button id="fameDoor" data-act="fame"/);
  assert.ok(html.indexOf('href="nest.css"')<html.indexOf('href="panels.css"'))
 });
 
