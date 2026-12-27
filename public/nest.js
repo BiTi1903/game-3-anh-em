@@ -107,7 +107,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   })
  }else{
   if(spot?.tele)toast('Chọn nhà đầu tiên để mở Tele.');
-  box.innerHTML='<header class="nsHead"><button data-do="back" aria-label="Quay lại">'+icon('back')+'</button><div class="nsHome"><b>Tổ Ấm</b></div></header>'+view.start(packs.map(p=>{const q=decode(p.plan,{level:1,own:p.own});return {score:tally(q,1,{shine:{}}).total,count:q.items.length}}));
+  box.innerHTML='<header class="nsHead"><button data-do="back" aria-label="Quay lại">'+icon('back')+'</button><div class="nsHome"><b>Tổ Ấm</b></div></header>'+view.start(packs.map(p=>{const q=decode(p.plan,{level:1,own:p.own});return {score:tally(q,1,{shine:{},skins:[]}).total,count:q.items.length}}));
   if(door)painted().then(()=>door.take(null).done())
  }
  return {

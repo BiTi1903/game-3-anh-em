@@ -2,12 +2,18 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 27/12/2026 · Tổ Ấm: chữ Mới giữ tới khi mua (PR 109)
+## 27/12/2026 · Tổ Ấm: chữ Mới giữ tới khi mua (PR 110)
 
 - Đồ, tường, sàn, mái, cửa, mặt đất, mẫu nhà trọn bộ và Kho báu mở ở cấp nhà hiện tại luôn có chữ Mới. Mua món nào thì món đó hết chữ. Nhà lên cấp nữa thì chữ Mới chuyển sang đồ của cấp mới.
 - Kệ và dụng cụ còn đồ mới có chấm vàng, trang Tất cả loại đồ cũng ghi Mới ở từng nhóm. Bộ lọc Mới mở và bảng liệt kê khi lên cấp bỏ những gì đã mua.
 - Nhà cấp 1 không gắn chữ Mới vì mọi thứ đều mới.
+- Sửa lỗi người chơi mới mở Tổ Ấm lần đầu không thấy bảng chọn nhà.
 - Đã chạy bài test Tổ Ấm và thử trên máy ảo màn dọc, ngang. Chưa thử trên điện thoại thật.
+## 27/12/2026 · Tổ Ấm: nút T1, T2, T3 đổi tầng cho cả dãy nhà (PR 109)
+
+- Ở góc Tổng quát, bấm T1, T2, T3 thì nhà đang đứng và các nhà bên cùng hiện một tầng, tường cắt theo cùng một kiểu. Nhà thấp hơn hiện tầng cao nhất của mình. Nhà mình một tầng vẫn xem được tầng trên của nhà bên.
+- Bỏ nút Xem tầng và bảng chọn tầng riêng từng nhà. Đổi tầng giữ nguyên camera, chỉ dời khi phòng cần xem nằm ngoài màn hình.
+- Kiểm tra bằng nhà mẫu trong trình duyệt ở màn dọc và ngang. Chưa thử trên điện thoại thật. Bài thử lái xe tay ga ở màn 844 × 390 đã lỗi từ trước đợt này vì chạm trúng gợi ý góc thứ nhất, chưa sửa.
 
 ## 27/12/2026 · Tổ Ấm hiện điều kiện đặt thang, xem tầng nhà bạn và làm rõ dải thú (đẩy thẳng main, không PR)
 

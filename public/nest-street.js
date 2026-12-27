@@ -195,8 +195,7 @@ export function street({world,extras,low,cpu,paint,level,changed,redraw}){
   const turn=++round,rest=sips(7),gone=()=>turn!==round;if(!sight)return;
   for(const n of [...list]){
    if(!cpu&&!n.house.maps){n.house.paintMaps();changed(shown?list:[]);await rest();if(gone())return}
-   const v=sight.peek&&sight.peek.id===n.id?{...sight,f:sight.peek.f}:sight;
-   if(!await n.house.show(v,{rest,gone,seen:redraw}))return
+   if(!await n.house.show(sight,{rest,gone,seen:redraw}))return
   }
  }
  function clear(){for(const n of list){freeGroup(n.group);n.house.end();if(n.sign){n.sign.material.map.dispose();n.sign.material.dispose();n.sign.removeFromParent()}}list=[];seen='';round++}
@@ -214,7 +213,7 @@ export function street({world,extras,low,cpu,paint,level,changed,redraw}){
    await work()
   },
   // How the home in the middle is looked at: {out,walls,f,face,season}.
-  view(v){const key=(v.season||'')+(v.out?'out':v.f+v.walls+(v.walls==='cut'?v.face:'')+(v.peek?'@'+v.peek.id+':'+v.peek.f:''));if(key===looked)return;looked=key;sight=v;if(list.length)work()},
+  view(v){const key=(v.season||'')+(v.out?'out':v.f+v.walls+(v.walls==='cut'?v.face:''));if(key===looked)return;looked=key;sight=v;if(list.length)work()},
   // The maps of the homes in sight, in the world of the home in the middle.
   maps:()=>shown?list.filter(n=>n.house.maps).map(n=>{const {rows,box,lamp,roof}=n.house.maps;return {rows,box:{...box,x:box.x+n.x,z:box.z+n.dz},lamp,roof}}):[],
   show(on){let was=false;shown=on;for(const n of list){was||=n.group.visible!==on;n.group.visible=on;if(n.sign)n.sign.visible=on}if(was)changed(on?list:[])},

@@ -16,7 +16,7 @@ import {spells,cheers} from './nest-spells.js';
 import {loadClay} from './nest-sculpt.js';
 import {forgetSkins,texture} from './nest-skins.js';
 import {buildWalls,buildFloor,buildCeiling,buildRoof,buildIsland,lampPicture,tallRule,freeGroup,forgetRoofs} from './nest-build.js';
-import {roomsOf,lotOf,storey,wallHigh,cell,edge,footprint,groundAt,isDoor,kindAt,stairStep,lean as leanOf} from './nest-rules.js';
+import {roomsOf,lotOf,builtFloors,storey,wallHigh,cell,edge,footprint,groundAt,isDoor,kindAt,stairStep,lean as leanOf} from './nest-rules.js';
 import {isTable} from './nest-hands.js';
 import {beyond,holds,inside,laden,placesOf} from './nest-tops.js';
 import {walkways} from './nest-walk.js';
@@ -38,7 +38,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  const sun=new T.DirectionalLight(0xffffff,2),sky=new T.HemisphereLight(0xffffff,0xffffff,1),world=new T.Group(),extras=new T.Group();
  sun.castShadow=!cpu;sun.shadow.mapSize.setScalar(low?1024:2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.radius=low?1:3;
  scene.add(sun,sun.target,sky,world,extras);
- let home,level=1,view={f:0,walls:'cut',out:false},alive=true,frame=0,dirty=3,shade=true,lampMap=null,roofMap=null,W=1,H=1,inset={top:0,right:0,bottom:0,left:0};
+ let home,level=1,view={f:0,street:null,walls:'cut',out:false},alive=true,frame=0,dirty=3,shade=true,lampMap=null,roofMap=null,W=1,H=1,inset={top:0,right:0,bottom:0,left:0};
  const parts={island:null,roofs:[],floors:[]},bodies=new Map();let rooms=[],shape='',stale=new Set(['all']),heldId=0,heldBad=false,waiting=behind,walk=null,loose=new Set(),fixed=false,hushed=0;
  const S={kit:null};
 
@@ -66,6 +66,11 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
 
  // ---- Which walls are cut away ---------------------------------------------
  const flat={floors:[]},eyed=()=>live&&hero&&hero.f===view.f?hero:goal;
+ // view.f is the floor seen in this home, view.street the one chosen for the whole
+ // street when this home is not that tall. Everybody shows that floor, or their last.
+ const storeyOn=()=>view.street??view.f;
+ // From above, a walk cuts every room of every home in the same way, wherever the player stands.
+ const roomSeen=f=>{if(live&&!rig.chase)return null;const {x,z}=eyed();return rooms[f]?.at(x,z)};
  // Walls that face the camera are cut. A little more turn is needed to change
  // one back, so that none of them flickers while the view swings. Behind the
  // player even a wall seen from the side is in the way.
@@ -75,9 +80,9 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  function facing(){const side=(v,was)=>Math.abs(v)<(rig.chase?was?.08:.16:was?.2:.36)?0:Math.sign(v);return sides=[side(Math.sin(goal.yaw),sides[0]),side(Math.cos(goal.yaw),sides[1])]}
  function tallFor(f){
   if(whole()||f<view.f)return ()=>true;
-  const spot=eyed();return tallRule(rooms[f],view.walls,facing(),rooms[f]?.at(spot.x,spot.z))
+  return tallRule(rooms[f],view.walls,facing(),roomSeen(f))
  }
- const cutKey=()=>{const {x,z}=eyed(),here=rooms[view.f]?.at(x,z);return whole()+view.walls+view.f+(view.walls==='cut'&&!whole()?facing().join()+(here?.inside?here.id:'-'):'')};
+ const cutKey=()=>{const here=roomSeen(view.f);return whole()+view.walls+view.f+(view.walls==='cut'&&!whole()?facing().join()+(here?.inside?here.id:'-'):'')};
  function wallOf(it){
   const q=Math.round(it.r/90)%4,d=q%2,at=home.floors[it.f].walls;
   return at.get(d?edge(Math.round(it.x),Math.floor(it.z),1):edge(Math.floor(it.x),Math.round(it.z),0))
@@ -118,7 +123,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   syncItems();
   if(all||['walls','floors','items','lamps','season'].some(k=>stale.has(k))){walk=null;light(lot)}else if(stale.has('beside'))spread();
   if(all||['walls','floors','items','season'].some(k=>stale.has(k)))placeCorner();
-  lane.view({out:whole(),walls:view.walls,f:view.f,peek:view.peek,face:facing(),season:outdoors()});
+  lane.view({out:whole(),walls:view.walls,f:storeyOn(),face:facing(),season:outdoors()});
   shape=cutKey();bigs=null;stale.clear();shade=true;fixed=false;
   const r=Math.hypot(lot.w,lot.d)/2+2.2,cam=sun.shadow.camera;cam.left=cam.bottom=-r;cam.right=cam.top=r;cam.near=.5;cam.far=r*2+34;cam.updateProjectionMatrix();around.past.value=.5/(cam.far-cam.near);air.sunPlace()
  }
@@ -417,7 +422,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   }
   return true
  }
- const shown=(f,id=null)=>whole()||f<=(view.peek&&id===view.peek.id?view.peek.f:view.f);
+ const shown=(f,id=null)=>whole()||f<=(id===null?view.f:storeyOn());
  // ---- Next door --------------------------------------------------------------------
  // ---- The corner of the season and the things in the yard ---------------------
  // `stage` tells how far a corner has grown. `hunt` is there in the player's own
@@ -613,8 +618,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   if(live&&!calm)lookAround(dt);
   if(!cpu){if(air.now)surround(air.now,low);if(hero)shadeHero()}
   const who=follow&&hero?strolling():null;
-  if(who&&view.peek&&(rig.chase||who.fast>.05))api.set({peek:null});
-  if(who&&!rig.chase&&(view.peek||!who.fast&&view.f!==hero.f))who.up=(view.peek?.f??view.f)*storey+.6;
+  if(who&&!rig.chase&&!who.fast&&storeyOn()!==hero.f)who.up=storeyOn()*storey+.6;
   rig.step(dt,now,who,!!who&&hidden(now));lean(1-Math.exp(-dt*14));
   if(!stale.size&&now>cutAt&&cutKey()!==shape){cutAt=now+120;stale.add('cut')}
   // The light of a lamp in hand follows it, a few times a second.
@@ -639,6 +643,13 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   const xs=walls.flatMap(w=>[w.x,w.x+1-w.d]),zs=walls.flatMap(w=>[w.z,w.z+w.d]);
   return {x1:Math.min(...xs),x2:Math.max(...xs),z1:Math.min(...zs),z2:Math.max(...zs)}
  }
+ // The middle and the size of what is built on one floor, here or at the home `n`.
+ function floorBox(f,n=null){
+  const at=(n?.home||home).floors[f],tiles=[...at.tiles.values()],cells=tiles.length?tiles:[...at.walls.values()];
+  if(!cells.length)cells.push({x:0,z:0});
+  const xs=cells.map(p=>p.x),zs=cells.map(p=>p.z),x=Math.min(...xs),z=Math.min(...zs),w=Math.max(...xs)+1-x,d=Math.max(...zs)+1-z;
+  return {x:x+w/2+(n?.x||0),z:z+d/2+(n?.dz||0),w,d}
+ }
  const api={
   cpu,low,camera,goal,eye,view,
   // Shape one piece ahead of time. True when it still waits for the animals' file.
@@ -653,7 +664,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    waiting=false;shade=true;dirty=3;paintNow();await rest(true)
   },
   load(next,lv,keep=null){
-   view.peek=null;lane.clear();charm.clear();home=next;level=lv;walk=null;
+   view.street=null;lane.clear();charm.clear();home=next;level=lv;walk=null;
    for(const b of bodies.values())if(b!==keep?.b)b.removeFromParent();
    bodies.clear();
    if(keep&&!keep.foreign&&keep.kind!=='passenger')bodies.set(keep.it.n,keep.b);
@@ -666,7 +677,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   hold(it,bad=false,riders=[]){const old=heldId,was=[...loose].join();heldId=it?.n||0;heldBad=bad;loose=new Set(it?[it.n,...riders.map(o=>o.n)]:[]);if(was!==[...loose].join())fixed=false;if(!it)clearGuide();else{dress(it);plate(it)}if(old!==heldId){for(const q of home.items)if(q.n===old)dress(q);stale.add('lamps')}dirty=Math.max(dirty,2)},
   // `lit` lets the lamp in hand shine, so that a buyer sees its light.
   moves:it=>!!bodies.get(it.n)?.userData.lively&&items[it.id].tags.every(t=>t!=='ride'),
-  set(o){const before=JSON.stringify(view);if(o.out||o.f!==undefined)view.peek=null;Object.assign(view,o);if(before!==JSON.stringify(view)){stale.add('view');if(view.out)stale.add('roof')}if(grid.visible)showGrid(true);rig.limit();dirty=3},
+  set(o){const before=JSON.stringify(view);if(o.f!==undefined)view.street=null;Object.assign(view,o);if(before!==JSON.stringify(view)){stale.add('view');if(view.out)stale.add('roof')}if(grid.visible)showGrid(true);rig.limit();dirty=3},
   // The sky: {hour,sky,season}, each 'auto' or fixed. `calm` is the light for lessons.
   setAir:(look,o)=>air.set(look,o),calm:on=>air.calm(on),fly:(kind,o)=>{air.fly(kind,o);dirty=3},get air(){return air.look},get sky(){return air.at},rooms:f=>rooms[f]??roomsOf(home,f,lotOf(level)),
   inset(o){inset={...inset,...o};dirty=Math.max(dirty,2)},
@@ -678,12 +689,18 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   },
   // Centre the selected storey, which may be far from the door or across a bridge.
   frameFloor(f,n=null){
-   const at=(n?.home||home).floors[f],tiles=[...at.tiles.values()],cells=tiles.length?tiles:[...at.walls.values()];
-   if(!cells.length)cells.push({x:0,z:0});
-   const xs=cells.map(p=>p.x),zs=cells.map(p=>p.z),x=Math.min(...xs),z=Math.min(...zs);
-   const w=Math.max(...xs)+1-x,d=Math.max(...zs)+1-z,c=Math.abs(Math.cos(goal.yaw)),s=Math.abs(Math.sin(goal.yaw));
+   const {x,z,w,d}=floorBox(f,n),c=Math.abs(Math.cos(goal.yaw)),s=Math.abs(Math.sin(goal.yaw));
    resize();
-   api.frameAll({x:x+w/2+(n?.x||0),z:z+d/2+(n?.dz||0),y:f*storey+.6,pitch:.93,dist:Math.max(10,rig.fits(w*c+d*s+2,(w*s+d*c)*.84+3.5))})
+   api.frameAll({x,z,y:f*storey+.6,pitch:.93,dist:Math.max(10,rig.fits(w*c+d*s+2,(w*s+d*c)*.84+3.5))})
+  },
+  // Another floor of the whole street. The view stays where it is, unless the rooms
+  // of the home it looks at are outside the picture.
+  climb(f){
+   const homes=[null,...lane.list],off=n=>Math.hypot(goal.x-(n?.x||0),goal.z-(n?.dz||0)),n=homes.reduce((a,b)=>off(b)<off(a)?b:a),
+    last=(n?n.levels:builtFloors(home,level)).filter(i=>i<=f).at(-1)??0,at=floorBox(last,n),r=canvas.getBoundingClientRect(),
+    p=screen(at.x,goal.y,at.z),x=p.x-r.left,y=p.y-r.top;
+   if(x<inset.left+W*.12||x>W-inset.right-W*.12||y<inset.top+H*.12||y>H-inset.bottom-H*.12)api.frameFloor(last,n);
+   dirty=3
   },
   framePiece(it,keepAngle){
    resize();rig.framePiece(it,groundAt(home,it.f,it.x,it.z),W,H,inset,keepAngle);dirty=3
@@ -699,7 +716,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // stays in the picture.
   locate(){
    if(!hero||rig.chase)return;
-   if(view.peek||view.f!==hero.f)api.set({f:hero.f,peek:null});
+   if(storeyOn()!==hero.f)api.set({f:hero.f});
    const who=strolling(),dist=out.now?.r?out.now.r.fly?22:14:W<H?10:8;
    api.frameAll({x:who.x,z:who.z,y:who.up,dist,pitch:slope(dist)})
   },
@@ -735,13 +752,13 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    const f=old?.kind==='ride'?0:hero.f;hero.f=f;then?.(old);walk=null;
    const at=ways().beside(f,hero.x,hero.z,[{x:hero.x,z:hero.z}])||ways().reach(f,hero.x,hero.z);if(at)stand(at)})},
   // The homes on both sides: what to show, where a finger or the player is, and crossing.
-  get tallNeighbours(){return lane.list.filter(n=>n.levels.length>1)},
+  get street(){return storeyOn()},get levelsBeside(){return lane.list.flatMap(n=>n.levels)},
   neighbours(list,who){
    me=who||me;const built=lane.set(list);
-   if(view.peek&&!lane.list.some(n=>n.id===view.peek.id&&n.levels.includes(view.peek.f)))api.set({peek:null});
+   if(view.street!==null&&!lane.list.some(n=>n.levels.includes(view.street)))api.set({f:view.f});
    return built
   },
-  sideBy(on){if(!on&&view.peek)api.set({peek:null});lane.show(on)},bridgeAt:(x,z)=>lane.at(x,z),bridgeNear:()=>hero&&!hero.f&&!out.now?.span&&!out.now?.land&&(!hero.rest||out.now?.kind==='ride')&&(!hero.then||hero.then!==hero.over)?lane.near(hero.x,hero.z,out.now?.r?.fly?6:out.now?4:2.6):null,
+  sideBy(on){if(!on&&view.street!==null)api.set({f:view.f});lane.show(on)},bridgeAt:(x,z)=>lane.at(x,z),bridgeNear:()=>hero&&!hero.f&&!out.now?.span&&!out.now?.land&&(!hero.rest||out.now?.kind==='ride')&&(!hero.then||hero.then!==hero.over)?lane.near(hero.x,hero.z,out.now?.r?.fly?6:out.now?4:2.6):null,
   get crossing(){return !!out.now?.span||!!hero&&!hero.f&&hero.path.length>0&&lane.ground(hero.x,hero.z)!==null},cross,walkOn,
   share:out.share,cut:()=>out.stop(),get playing(){return out.now},
   live(on,track=on){if(live!==on){fixed=false;stale.add('season')}live=on;follow=track;crowd.show(on);syncCamera()},

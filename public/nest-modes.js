@@ -46,7 +46,7 @@ export function nestModes(app){
  function walkView(ride=rides[ui.scene.playing?.it.id]){
   const {goal,hero:h}=ui.scene;ui.scene.cam=camera();
   if(camera()==='free'){if(ride)ui.scene.locate();else ui.scene.frameWalk();return}
-  if(h&&(ui.scene.view.peek||h.f!==ui.scene.view.f))ui.scene.set({f:h.f});
+  if(h&&h.f!==ui.scene.street)ui.scene.set({f:h.f});
   if(camera()==='first')Object.assign(goal,{dist:0,pitch:.14});
   else{
    const [across,tall,pitch,near,far]=behind[ride?ride.fly?'air':'road':'walk'];
@@ -87,7 +87,7 @@ export function nestModes(app){
  let inside=false,looked=0,offered=0;
  function indoors(){
   const now=performance.now();if(now-looked<300)return;looked=now;
-  const el=find('.nsEyes'),h=ui.scene.hero,calm=ui.mode==='walk'&&h&&camera()!=='first'&&!ui.scene.view.peek&&!ui.arriving&&!ui.guide?.on&&!ui.sheetName&&!ui.shooting&&!ui.scene.playing;if(!el)return;
+  const el=find('.nsEyes'),h=ui.scene.hero,calm=ui.mode==='walk'&&h&&camera()!=='first'&&!ui.arriving&&!ui.guide?.on&&!ui.sheetName&&!ui.shooting&&!ui.scene.playing;if(!el)return;
   if(!calm){el.hidden=true;return}
   const was=inside;inside=!!ui.scene.rooms(h.f)?.at(h.x,h.z)?.inside;
   if(inside&&!was&&!ui.unpeeked&&(!offered||now-offered>20000)){
@@ -99,25 +99,29 @@ export function nestModes(app){
  // How many floors there are to switch between. A visitor sees those that stand
  // there: an empty one would only offer the owner a place to build.
  const floorsOf=()=>ui.ctx.kind==='guest'?builtFloors(ui.home,ui.level).length:free()&&!ui.ctx.job.build?1:lotOf(ui.level).floors;
+ // From above one button shows the same floor of every home on the street, so it
+ // also counts the floors next door. Behind the player it only leads up the stairs.
+ const beside=()=>ui.mode==='walk'&&camera()==='free'?ui.scene.levelsBeside:[];
+ const floorsSeen=()=>[...new Set([...(ui.ctx.kind==='guest'?builtFloors(ui.home,ui.level):Array(floorsOf()).keys()),...beside()])].sort((a,b)=>a-b);
  function setFloor(f){
-  const guest=ui.ctx.kind==='guest',scene=ui.scene;
-  if(guest)f=builtFloors(ui.home,ui.level).find(i=>i>=f)??0;
-  else{const n=floorsOf();f=(f+n)%n}
+  const scene=ui.scene,built=builtFloors(ui.home,ui.level),near=beside().includes(f=floorsSeen().find(i=>i>=f)??0);
   // An empty floor of one's own is drawn first, so the button leads to the tool for it.
-  if(ui.mode==='walk'&&f&&mine()&&!ui.home.floors[f].tiles.size){
+  if(ui.mode==='walk'&&f&&mine()&&!near&&!ui.home.floors[f].tiles.size){
    ui.tool='room';setMode('build');toast('Tầng '+(f+1)+' còn trống. Kéo trên nhà để vẽ phòng nhé.')
   }
   if(ui.mode==='walk'&&scene.hero){
    if(scene.crossing)return;
-   const h=scene.hero,spot=scene.ways().landing(f,h.x,h.z);
-   if(!spot&&!guest){toast('Tầng '+(f+1)+' chưa có chỗ đứng.');tone('error');return}
-   if(!spot&&scene.chase){toast('Tầng này kín chỗ. Chuyển sang Tổng quát để xem.');return}
-   if(scene.playing){toast('Dừng hoạt động hiện tại để đổi tầng.');return}
-   if(h.rest)scene.stand();
-   if(spot){put(spot);ui.onFloor=f}
-   else toast('Tầng này kín chỗ. Bạn đang xem từ bên ngoài.');
-   scene.set({f,out:false,peek:null});
-   if(!scene.chase)scene.frameFloor(f);
+   const h=scene.hero,here=built.includes(f),last=here?f:built.filter(i=>i<f).at(-1),above=!scene.chase;
+   if(!here&&!near){toast('Tầng '+(f+1)+' chưa có chỗ đứng.');tone('error');return}
+   if(scene.playing&&!above){toast('Dừng hoạt động hiện tại để đổi tầng.');return}
+   // Whoever sits in a car or on a swing stays there and only looks.
+   const spot=here&&!scene.playing?scene.ways().landing(f,h.x,h.z):null;
+   if(here&&!spot&&!above){toast('Tầng này kín chỗ. Chuyển sang Tổng quát để xem.');return}
+   if(spot){if(h.rest)scene.stand();put(spot);ui.onFloor=f}
+   else if(!here)toast((mine()?'Nhà mình':'Nhà này')+' chưa có tầng '+(f+1)+', vẫn hiện tầng '+(last+1)+'.');
+   else if(!scene.playing)toast('Tầng này kín chỗ. Bạn đang xem từ bên ngoài.');
+   scene.set({f:last,street:here?null:f,out:false});
+   if(above)scene.climb(f);
    tone('floor',f);side();return
   }
   app.drop();ui.scene.set({f});ui.scene.goal.y=f*storey;tone('floor',f);bar();drawer()
@@ -155,5 +159,5 @@ export function nestModes(app){
    else await way.done()
   }catch(e){if(ui.alive){console.error(e);way.close();toast('Chưa mở được Tổ Ấm. Thử lại nhé.');onBack()}}
  }
- return {setMode,equipped,pack,camera,walkView,arrive,put,gatherPets,follow,floorsOf,setFloor,enterMine,furnish,moveIn};
+ return {setMode,equipped,pack,camera,walkView,arrive,put,gatherPets,follow,floorsOf,floorsSeen,setFloor,enterMine,furnish,moveIn};
 }
