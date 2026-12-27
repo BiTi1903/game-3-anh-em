@@ -52,6 +52,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Tổ Ấm: vẽ phòng, tường, gạch tự nối với phần bên cạnh, công cụ **Nối** để nới và thông phòng, nút soát chỗ xây thiếu. Chưa thử kéo tường trên điện thoại thật.
 - Đã sửa hết 54 mục trong báo cáo rà soát ngày 27/12 qua PR 97 đến 100, chi tiết trong NHAT-KY.md.
 - Tổ Ấm: nút cạnh nhân vật ghi rõ cách dùng từng món, hơn 70 việc trong nhà, tắt đèn cả nhà, bỏ Chỉnh, Tự do, Lái thử, Màu. Đồ đã đặt giữ nguyên.
 - Tổ Ấm: ban đêm là vũ trụ có dải ngân hà và hành tinh, mây mới theo mùa, trời chuyển dần, vài phút có rồng (ngày) hoặc cá voi ngân hà (đêm) bay qua.

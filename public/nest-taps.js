@@ -57,6 +57,8 @@ export function nestTaps(app){
    if(on&&ui.scene.hero)gatherPets()
    tone(on?'pan:take':'pan:place');side();toast(on?'Pet ra chơi cùng bạn.':'Pet ở nhà nghỉ, không đi theo nữa.')
   },
+  follow(){ui.follow=true;ui.samples=false;tone('tab',1);drawer()},
+  review:app.review,endReview(){app.closeReview();tone('close');drawer()},nextFlaw:app.nextFlaw,fixFlaw:app.fixFlaw,fixAll:app.fixAll,passFlaw:app.passFlaw,
   samples(){ui.samples=!ui.samples;tone('more');drawer()},
   views(){ui.open=!ui.open;tone('more');side()},endErase(){ui.tool='room';tone('back');drawer()},shelves(){ui.query=ui.sieve='';openSheet('catalogue');tone('more')},
   replay(b){shut();ui.guide.start(free()?'job':'home',true,b.dataset.part);easy()},
@@ -103,7 +105,7 @@ export function nestTaps(app){
   if(d.tab){
    if(ui.sheetName==='catalogue'){shut();openTab(d.tab);shelve();if(ui.mode==='deco'){tone('tab',1);drop();drawer()}else setMode('deco','same');app.visitShelf(d.tab);return}
    untry();
-   if(ui.mode==='build'){ui.tool=d.tab;ui.want='';ui.samples=false;ui.open=false;ui.scene.set({out:['roof','ground'].includes(ui.tool)});ui.scene.grid(!ui.scene.view.out);if(ui.scene.view.out)ui.scene.frameAll({pitch:.52,k:.95});hint(ui.tool);side()}
+   if(ui.mode==='build'){app.closeReview();ui.tool=d.tab;ui.want='';ui.samples=false;ui.open=false;ui.scene.set({out:['roof','ground'].includes(ui.tool)});ui.scene.grid(!ui.scene.view.out);if(ui.scene.view.out)ui.scene.frameAll({pitch:.52,k:.95});hint(ui.tool);side()}
    else if(ui.mode==='paint'){ui.tab=d.tab;facade();hint(paints()+':'+scope[paints()])}
    else openTab(d.tab);
    tone('tab',1);drawer();if(ui.mode==='deco')app.visitShelf(d.tab);return
@@ -120,7 +122,7 @@ export function nestTaps(app){
   if(d.roof!==undefined){const shown=ui.trial?.key;untry();ui.home.roof=[ui.home.roof[0],Number(d.roof)];ui.scene.refresh('roof');tone('mix');done();if(shown)tryOn(shown);drawer();return}
   if(d.skin){
    const k=d.skin[0],off=ui.trial?.key===d.skin;tone('tab',1);
-   if(k==='f'&&ui.mode==='build'){ui.laid=d.skin;ui.samples=false}
+   if(k==='f'&&ui.mode==='build'){ui.laid=d.skin;ui.follow=false;ui.samples=false}
    else if((k==='r'||k==='g')&&usable(d.skin)){ui.want='';wear(d.skin)}
    else{
     if(k==='r'||k==='g')ui.want=off?'':d.skin;else{ui.skin[k]=d.skin;if(k==='f'&&usable(d.skin))ui.laid=d.skin}

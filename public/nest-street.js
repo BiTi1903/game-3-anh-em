@@ -162,7 +162,7 @@ function house(out,{home,level,finds},{low,cpu,paint}){
    const {walls,tiles}=home.floors[g],how=v.out||g<f?'full':v.walls==='cut'?'cut'+v.face:v.walls;
    if(g?tiles.size:!v.out)build.push(['floor'+g,()=>buildFloor(home,g,options)]);
    if(walls.size)build.push(['walls'+g+how,()=>buildWalls(home,g,rooms[g],{tall:how==='full'?()=>true:rule,...options})]);
-   if(v.out)build.push(['roof'+g,()=>buildRoof(home,g,rooms[g],options)])
+   if(v.out)build.push(['roof'+g,()=>buildRoof(home,g,rooms,options)])
   }
   if(v.season)build.push(['corner'+v.season,()=>cornerMesh(home,level,v.season,stageOf(finds,v.season),options)||new T.Group()]);
   return {build,fill:[...groups].filter(([,q])=>v.out?q.where==='out':q.f<=f&&f<q.lid&&(!q.wall||q.f<f||rule(q.wall)))}

@@ -7,7 +7,7 @@ import {canAct,canRide} from './nest-play.js';
 
 export function nestTouch(app){
  const {
-  ui,tone,toast,find,scope,paints,free,done,jump,drawer,useAt,hold,drop,glow,after,buyHeld,stow,change,handTool,draft,surface,
+  ui,tone,toast,find,scope,paints,free,done,jump,drawer,useAt,hold,drop,glow,after,buyHeld,stow,change,handTool,draft,pull,surface,
   paintAt,hangDoor
  }=app;
  function dragHeld(e){
@@ -92,6 +92,7 @@ export function nestTouch(app){
    }
    if(ui.tool==='door')return {...turn,tap:()=>hangDoor(e)};
    if(ui.tool==='roof'||ui.tool==='ground')return turn;
+   if(ui.tool==='join')return pull(e)||{...turn,tap:()=>toast('Chạm hoặc kéo đúng vào tường của một phòng.')};
    return draft(e)||turn
   }
   const point=e=>({x:e.clientX,y:e.clientY,button:e.button});
