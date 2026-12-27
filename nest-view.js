@@ -1,27 +1,27 @@
-import {hasTint,hasWood} from './nest-models.js?v=a9c3e841e840';
-import {useOf} from './nest-use.js?v=a9c3e841e840';
-import {isRow} from './nest-rows.js?v=a9c3e841e840';
-import {airWords,nextSky} from './nest-weather.js?v=a9c3e841e840';
-import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=a9c3e841e840';
-import {ic} from './art.js?v=a9c3e841e840';
-import {isStair,levelForFloor,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js?v=a9c3e841e840';
-import {bySquare,comfortOf,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=a9c3e841e840';
-import {manors} from './nest-manors.js?v=a9c3e841e840';
-import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js?v=a9c3e841e840';
-import {kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=a9c3e841e840';
-import {isSpecial} from './nest-spells.js?v=a9c3e841e840';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=a9c3e841e840';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=a9c3e841e840';
-import {sets,goals} from './nest-treasure.js?v=a9c3e841e840';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=a9c3e841e840';
-import {symbol} from './symbols.js?v=a9c3e841e840';
-import {emblem} from './nest-emblem.js?v=a9c3e841e840';
-import {parts as lessonParts,partsOf} from './nest-guide.js?v=a9c3e841e840';
-import {picture} from './nest-guide-art.js?v=a9c3e841e840';
-import {petNames} from './pet-names.js?v=a9c3e841e840';
-import {places} from './places.js?v=a9c3e841e840';
-import {shares} from './nest-share.js?v=a9c3e841e840';
-import {money} from './format.js?v=a9c3e841e840';
+import {hasTint,hasWood} from './nest-models.js?v=920ff89d90b5';
+import {useOf} from './nest-use.js?v=920ff89d90b5';
+import {isRow} from './nest-rows.js?v=920ff89d90b5';
+import {airWords,nextSky} from './nest-weather.js?v=920ff89d90b5';
+import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=920ff89d90b5';
+import {ic} from './art.js?v=920ff89d90b5';
+import {isStair,levelForFloor,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js?v=920ff89d90b5';
+import {bySquare,comfortOf,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=920ff89d90b5';
+import {manors} from './nest-manors.js?v=920ff89d90b5';
+import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js?v=920ff89d90b5';
+import {kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=920ff89d90b5';
+import {isSpecial} from './nest-spells.js?v=920ff89d90b5';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=920ff89d90b5';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=920ff89d90b5';
+import {sets,goals} from './nest-treasure.js?v=920ff89d90b5';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=920ff89d90b5';
+import {symbol} from './symbols.js?v=920ff89d90b5';
+import {emblem} from './nest-emblem.js?v=920ff89d90b5';
+import {parts as lessonParts,partsOf} from './nest-guide.js?v=920ff89d90b5';
+import {picture} from './nest-guide-art.js?v=920ff89d90b5';
+import {petNames} from './pet-names.js?v=920ff89d90b5';
+import {places} from './places.js?v=920ff89d90b5';
+import {shares} from './nest-share.js?v=920ff89d90b5';
+import {money} from './format.js?v=920ff89d90b5';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  moon:'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z',
@@ -443,7 +443,7 @@ export const findChip=(season,n)=>emblem(season)+'<span><b>Nhặt '+corners[seas
 export const bridgeShop=state=>sheet('Cầu nối nhà','<p class="nsNote">Chọn nửa cầu phía nhà mình. Nửa bên kia do bạn chọn. Chạm cầu để đi bộ hoặc lái xe qua.</p><div class="nsSpans">'+
  Object.entries(bridges).map(([key,q],i)=>'<button data-bridge="'+key+'" aria-pressed="'+(key===state.bridge)+'"><i style="background-position:'+i%2*100+'% '+Math.floor(i/2)*50+'%"></i>'+q.name+(key===state.bridge?icon('check'):'')+'</button>').join('')+'</div>');
 // Who may use the things at home.
-export const shareSheet=(state,friends)=>sheet('Ai được dùng đồ','<p class="nsNote">Ngồi, nằm, chơi, lái xe, bật đèn trong nhà mình. Bạn thì lúc nào cũng dùng được.</p><div class="nsShares" role="group" aria-label="Ai được dùng đồ">'+
+export const shareSheet=(state,friends)=>sheet('Ai được dùng đồ','<p class="nsNote">Ngồi, nằm, chơi, lái xe, bật đèn ngay tại nhà mình. Khách không đem xe về nhà họ được. Bạn thì lúc nào cũng dùng được.</p><div class="nsShares" role="group" aria-label="Ai được dùng đồ">'+
  Object.entries(shares).map(([k,q])=>'<button data-share="'+k+'" aria-pressed="'+(k===state.share)+'"><span><b>'+q.name+'</b><small>'+q.say+(k==='friends'?friends?' Hiện có '+friends+' người.':' Hiện chưa có ai.':'')+'</small></span>'+(k===state.share?icon('check'):'')+'</button>').join('')+'</div>');
 // ---- Grand homes ----------------------------------------------------------------
 const manorArt=(id,night='')=>'<img alt="" width="720" height="480" loading="lazy" src="art/nest-manor-'+id+night+'.webp">';

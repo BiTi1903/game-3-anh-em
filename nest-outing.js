@@ -1,15 +1,15 @@
-import {items} from './nest-data.js?v=a9c3e841e840';
-import {footprint} from './nest-rules.js?v=a9c3e841e840';
-import {canRide,canAct,rides} from './nest-play.js?v=a9c3e841e840';
-import {isQuiet,nearestOf,offerOf,useOf} from './nest-use.js?v=a9c3e841e840';
-import {icon} from './nest-view.js?v=a9c3e841e840';
-import {startOf,hornOf} from './nest-acts.js?v=a9c3e841e840';
+import {items} from './nest-data.js?v=920ff89d90b5';
+import {footprint} from './nest-rules.js?v=920ff89d90b5';
+import {canRide,canAct,rides} from './nest-play.js?v=920ff89d90b5';
+import {isQuiet,nearestOf,offerOf,useOf} from './nest-use.js?v=920ff89d90b5';
+import {icon} from './nest-view.js?v=920ff89d90b5';
+import {startOf,hornOf} from './nest-acts.js?v=920ff89d90b5';
 // The buttons of a stroll: one that offers what the piece beside the player is for,
 // and a stick, a horn and a way to get off or stand up again. On foot the stick is
 // there as well, in both views that follow the player.
 export const outingHTML='<div class="nsOffer"><button class="nsNear" data-out="use" hidden></button><button data-out="light" hidden></button></div><div class="nsRide" hidden></div>';
 const arrows={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
-export function outings({box,scene,home,free,tone,toast,parked,started,cross,sight,act,locked,motor}){
+export function outings({box,scene,home,free,tone,toast,parked,started,cross,borrowed,sight,act,locked,motor}){
  const near=box.querySelector('.nsNear'),lamp=box.querySelector('[data-out=light]'),panel=box.querySelector('.nsRide'),pressed=new Set();
  let offer=null,lastOffer='',looked=0,low=false,pull=null,view=null,leaving=false,afoot=false,resting=false,seen='',finger=null;
  const riding=()=>scene.playing?.kind==='ride',on=()=>!!scene.playing;
@@ -21,7 +21,7 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,sig
   if(h&&!h.rest&&!on()&&free())best=nearestOf(home().items,h,(it,kind)=>{if(locked(it))return Infinity;const lift=kind==='ride'&&scene.crowd.lift(it);return lift?Math.hypot(h.x-lift.position.x,h.z-lift.position.z)-.6:gap(it,h)});
   // Beside a bridge the quiet things wait. A vehicle or something to play with does not.
   if(h&&(!on()||riding())&&free()&&(!best||isQuiet(best.id)))best=scene.bridgeNear()||best;
-  const deal=best&&!best.side?offerOf(best,h.f,scene.crowd.occupied(best)):null,light=deal&&items[best.id].lamp&&useOf(best.id)!=='lamp',said=deal?deal.say+deal.name+best.off:'';
+  const deal=best&&!best.side?offerOf(best,h.f,scene.crowd.occupied(best)):null,light=deal&&items[best.id].lamp&&useOf(best.id)!=='lamp',stays=!!best?.side&&borrowed(),said=deal?deal.say+deal.name+best.off:stays?'stays':'';
   if(best===offer&&near.hidden===!best&&lastOffer===said)return;
   lastOffer=said;offer=best;near.hidden=!best;near.disabled=false;
   lamp.hidden=!light;
@@ -30,7 +30,7 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,sig
    lamp.innerHTML=icon(best.off?'bulboff':'bulb')+'<span>'+text+'</span>';
    lamp.setAttribute('aria-label',text+' · '+items[best.id].name)
   }
-  if(best?.side)near.innerHTML=icon('bridge')+'<span><b>'+(best.id?'Sang nhà bạn':'Về nhà mình')+'</b><small>'+(best.id?best.label:'Qua cầu')+'</small></span>';
+  if(best?.side)near.innerHTML=icon('bridge')+'<span><b>'+(best.id?'Sang nhà bạn':'Về nhà mình')+'</b><small>'+(stays?'Xe ở lại đây':best.id?best.label:'Qua cầu')+'</small></span>';
   else if(deal){near.disabled=deal.full;near.innerHTML=icon(deal.icon)+'<span><b>'+deal.say+'</b><small>'+deal.name+'</small></span>'}
  }
  function show(){
@@ -67,11 +67,16 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,sig
  }
  // Back on foot, with the view the player had. Another camera since then starts afresh.
  const back=()=>{if(view){const {dist,pitch,out,cam}=view;view=null;scene.set({out});if(cam===scene.cam){scene.reach();Object.assign(scene.goal,{dist,pitch})}else sight()}};
+ const putBack=old=>{if(old?.was&&!old.show&&!old.foreign){Object.assign(old.it,old.was);scene.touch(old.it)}};
+ // A friend's vehicle returns to its place, and the player goes on without it.
+ function giveBack(then){
+  if(!riding()||leaving||scene.crossing)return;leaving=true;pull=null;pressed.clear();
+  scene.park(old=>{leaving=false;putBack(old);back();show();looked=0},then)
+ }
  // Stop at once, because the home is about to change. The vehicle goes back.
  function cut(){
   const old=scene.playing&&scene.cut();pull=null;pressed.clear();leaving=false;if(!old){offer=null;near.hidden=true;return}
-  if(old.was&&!old.show&&!old.foreign){Object.assign(old.it,old.was);scene.touch(old.it)}
-  back();show();near.hidden=true
+  putBack(old);back();show();near.hidden=true
  }
  function horn(){
   const q=scene.playing;if(q?.kind!=='ride'||!q.b)return;
@@ -101,7 +106,7 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,sig
  },up=e=>pressed.delete(e.key.toLowerCase()),blur=()=>pressed.clear();
  addEventListener('keydown',down,true);addEventListener('keyup',up);addEventListener('blur',blur);
  return {
-  use,off,cut,riding,on,
+  use,off,cut,giveBack,riding,on,
   share(seat){
    if(!scene.share(seat))return false;
    leaving=false;pull=null;pressed.clear();show();return true

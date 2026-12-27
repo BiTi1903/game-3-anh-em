@@ -1,13 +1,13 @@
 // The page over the home: its frame, the bar, the buttons for the view, the dock and the hint line.
-import {items,levels,isStair} from './nest-data.js?v=a9c3e841e840';
-import {riseOf} from './nest-rise.js?v=a9c3e841e840';
-import {judge,newJobs} from './nest-orders.js?v=a9c3e841e840';
-import * as view from './nest-view.js?v=a9c3e841e840';
-import {icon,money} from './nest-view.js?v=a9c3e841e840';
-import {nestScene} from './nest-scene.js?v=a9c3e841e840';
-import {outingHTML,outings} from './nest-outing.js?v=a9c3e841e840';
-import {lightsOf} from './nest-use.js?v=a9c3e841e840';
-import {guide as guideOf,guideHTML} from './nest-guide.js?v=a9c3e841e840';
+import {items,levels,isStair} from './nest-data.js?v=920ff89d90b5';
+import {riseOf} from './nest-rise.js?v=920ff89d90b5';
+import {judge,newJobs} from './nest-orders.js?v=920ff89d90b5';
+import * as view from './nest-view.js?v=920ff89d90b5';
+import {icon,money} from './nest-view.js?v=920ff89d90b5';
+import {nestScene} from './nest-scene.js?v=920ff89d90b5';
+import {outingHTML,outings} from './nest-outing.js?v=920ff89d90b5';
+import {lightsOf} from './nest-use.js?v=920ff89d90b5';
+import {guide as guideOf,guideHTML} from './nest-guide.js?v=920ff89d90b5';
 
 export const modes=[['walk','walk','Dạo chơi'],['deco','sofa','Trang trí'],['build','hammer','Xây nhà'],['paint','brush','Sơn sửa'],['jobs','mail','Đơn khách']];
 export const views={
@@ -26,7 +26,7 @@ export function nestPage(app){
    '<span class="nsSaved" aria-hidden="true" hidden></span><p class="nsHint" role="status" hidden></p><button class="nsVisitor" data-do="gift" hidden></button>'+outingHTML+
    '<section class="nsDrawer" hidden></section><nav class="nsDock" aria-label="Việc trong nhà"></nav><div class="nsShoot" hidden></div><div class="nsVeil" hidden><section class="nsSheet" role="dialog" aria-modal="true" aria-label="Tổ Ấm"></section></div>'+guideHTML;
   ui.scene=nestScene(find('.nsView'),{onCamera(){app.follow();app.gazeTick()},onPlay:app.played,onSky:app.skied,behind:true});
-  ui.outing=outings({box,scene:ui.scene,home:()=>ui.home,free:()=>ui.mode==='walk'&&!ui.shooting&&!ui.sheetName,tone,toast,parked:app.parked,started:()=>app.visitor(),cross:app.crossTo,sight:app.walkView,act:app.useAt,locked:app.locked,motor:app.motor});
+  ui.outing=outings({box,scene:ui.scene,home:()=>ui.home,free:()=>ui.mode==='walk'&&!ui.shooting&&!ui.sheetName,tone,toast,parked:app.parked,started:()=>app.visitor(),cross:app.crossTo,borrowed:app.borrowed,sight:app.walkView,act:app.useAt,locked:app.locked,motor:app.motor});
   ui.scene.shines(id=>free()?0:ui.ctx.kind==='guest'?ui.ctx.shine?.[id]||0:ui.state.shine[id]||0);
   ui.guide=guideOf({box,face:view.petFace(1),icon,who:profile??name,look:app.doing,open:app.goTo,spot:app.pointAt,finish:app.taught,refit:layout,tone});
   app.hands(find('.nsView'));

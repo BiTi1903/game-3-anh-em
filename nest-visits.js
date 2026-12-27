@@ -1,12 +1,12 @@
 // Visits: finding friends, calling on them, and the neighbours over the bridge.
-import {knownFriends,rememberFriend} from './known-friends.js?v=a9c3e841e840';
-import {walkways} from './nest-walk.js?v=a9c3e841e840';
-import {decode,lotOf} from './nest-rules.js?v=a9c3e841e840';
-import * as view from './nest-view.js?v=a9c3e841e840';
-import {openSky} from './nest-weather.js?v=a9c3e841e840';
-import {neighbourhood} from './nest-neighbours.js?v=a9c3e841e840';
-import {offlineTime} from './plaza.js?v=a9c3e841e840';
-import {cover,sips} from './nest-loading.js?v=a9c3e841e840';
+import {knownFriends,rememberFriend} from './known-friends.js?v=920ff89d90b5';
+import {walkways} from './nest-walk.js?v=920ff89d90b5';
+import {decode,lotOf} from './nest-rules.js?v=920ff89d90b5';
+import * as view from './nest-view.js?v=920ff89d90b5';
+import {openSky} from './nest-weather.js?v=920ff89d90b5';
+import {neighbourhood} from './nest-neighbours.js?v=920ff89d90b5';
+import {offlineTime} from './plaza.js?v=920ff89d90b5';
+import {cover,sips} from './nest-loading.js?v=920ff89d90b5';
 
 export function nestVisits(app){
  const {ui,name,profile,tone,toast,esc,offline,visit,find,mine,free,picture,count,bar,dock,drawer,setMode,skyline,furnish,openSheet,shut,visitor}=app;
@@ -194,9 +194,19 @@ export function nestVisits(app){
    await built
   }catch{/* Without neighbours the home stands alone. */}
  }
+ // Things are used in the home they belong to. Only a player's own vehicle, whose
+ // origin is '', goes along over a bridge.
+ const borrowed=()=>ui.outing.riding()&&!!(ui.scene.playing.origin??(ui.ctx.id||''));
  function crossTo(n){
-  if(ui.outing.riding())ui.scene.playing.origin??=ui.ctx.id||'';
+  if(borrowed()){
+   toast('Đồ nhà '+ui.ctx.name+' chỉ dùng tại đây. Xe về chỗ cũ, bạn đi bộ qua cầu nhé.');
+   ui.outing.giveBack(()=>{if(ui.alive&&ui.mode==='walk')walkOver(n)});return
+  }
+  if(ui.outing.riding())ui.scene.playing.origin??='';
   else ui.outing.cut();
+  walkOver(n)
+ }
+ function walkOver(n){
   if(!ui.scene.cross(n.side,land)){tone('error');toast('Chưa có lối đi tới cây cầu.')}
  }
  function land(n){
@@ -207,5 +217,5 @@ export function nestVisits(app){
   ui.last=picture();ui.scene.walkOn(n,ui.home,ui.level);ui.scene.setAir(openSky(),{calm:false});count();
   dock();bar();drawer();visitor();skyline();tone('bloom');toast(app.whyLocked()||(n.id?'Bạn đang ở nhà '+n.who+'. Qua cầu để về.':'Về tới nhà rồi!'));nextDoor()
  }
- return {changedHome,findFriends,searchFriends,callOn,teleport,nextDoor,crossTo};
+ return {changedHome,findFriends,searchFriends,callOn,teleport,nextDoor,crossTo,borrowed};
 }
