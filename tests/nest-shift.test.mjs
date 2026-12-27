@@ -9,6 +9,10 @@ import {manors} from '../public/nest-manors.js';
 import {houseOf,canShift,holdShift,shiftHouse,shiftFine,farOf} from '../public/nest-shift.js';
 import {validEconomy} from '../worker/economy.js';
 import {player} from '../public/player.js';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync,readdirSync} from 'node:fs';
+import game from '../worker/index.js';
+import {siteKey,issueSession} from '../worker/access.js';
 
 const homeOf=(plan,level)=>decode(plan,{level});
 const count=h=>h.floors.map(q=>[q.walls.size,q.tiles.size]);
@@ -79,4 +83,18 @@ test('The server takes gold for every square and never gives any back',()=>{
  for(const n of [-1,.5,NaN,1e7])assert.equal(validNest(go(n,0),was),false,String(n));
  // A save from before, on either side, still counts.
  const old=structuredClone(was);delete old.nest.moved;assert.equal(validNest(was,old),0);assert.equal(validNest(old,was),0);assert.equal(validNest(go(2,0),old),2*moving.price);assert.equal(validNest(old,go(2,0)),0)
+});
+
+test('A save on the server is charged for the move, and a page from before forgets nothing',async()=>{
+ const sql=new DatabaseSync(':memory:');for(const f of readdirSync('drizzle').filter(n=>n.endsWith('.sql')).sort())sql.exec(readFileSync('drizzle/'+f,'utf8'));
+ const db={prepare(query){const p=sql.prepare(query);return {bind(...args){return {first:()=>p.get(...args),run:()=>p.run(...args),all:()=>({results:p.all(...args)})}}}},batch:list=>list.map(q=>q.all())};
+ const id='1'.repeat(64),session=await issueSession(await siteKey(db),id),origin='https://example.test',row=()=>{const r=sql.prepare('SELECT rev,data FROM player_saves WHERE id=?').get(id);return {rev:r.rev,data:JSON.parse(r.data)}};
+ sql.prepare('INSERT INTO player_saves(id,data,updated) VALUES(?,?,?)').run(id,JSON.stringify({...player({hero:0,name:'Mây'}),coins:1000,nest:nestState({start:0})}),Date.now());
+ const save=async change=>{
+  const {rev,data}=row();change(data);
+  const r=await game.fetch(new Request(origin+'/api/profile',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','X-Game-Session':session},body:JSON.stringify({op:'save',data,steps:[],rev,config:0})}),{DB:db,D1_FRESH:true});return r.status
+ };
+ assert.equal(await save(u=>{u.nest.moved=2;u.coins-=2*moving.price}),200);assert.equal(row().data.nest.moved,2);assert.equal(row().data.coins,1000-2*moving.price);
+ assert.equal(await save(u=>{delete u.nest.moved}),200);assert.equal(row().data.nest.moved,2);
+ assert.equal(await save(u=>{u.nest.moved=9}),422);assert.equal(row().data.nest.moved,2)
 });

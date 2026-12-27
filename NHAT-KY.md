@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 27/12/2026 · Tổ Ấm: dời cả nhà (PR PRNUM)
+## 27/12/2026 · Tổ Ấm: dời cả nhà (PR 112)
 
 - Xây nhà có nút Dời cả nhà, cũng có trong Thêm. Bấm Trái, Tới, Lùi, Phải hoặc kéo thẳng ngôi nhà để xem trước, chỉ mất vàng khi bấm Dời nhà. Giá 100 vàng mỗi ô, admin sửa ở nhóm Tổ Ấm · Dời cả nhà.
 - Mọi tầng, đồ trong nhà và đồ treo tường đi theo. Đồ ngoài sân đứng yên, món nằm trên chỗ mới được cất vào kho và có báo trước. Nhà không ra khỏi khu đất.
