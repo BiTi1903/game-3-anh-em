@@ -1,7 +1,7 @@
-import * as T from './three.module.min.js?v=2ce6ae96bec5';
-import {kit,shade} from './nest-kit.js?v=2ce6ae96bec5';
-import {serverNow} from './clock.js?v=2ce6ae96bec5';
-import {flights,flyway,halfTime,headAt} from './nest-flyway.js?v=2ce6ae96bec5';
+import * as T from './three.module.min.js?v=b5cada3bfd10';
+import {kit,shade} from './nest-kit.js?v=b5cada3bfd10';
+import {serverNow} from './clock.js?v=b5cada3bfd10';
+import {flights,flyway,halfTime,headAt} from './nest-flyway.js?v=b5cada3bfd10';
 // The travellers of the sky: a golden dragon crosses it by day and roars, a galaxy
 // whale and her calf glide by at night and sing. Both are modelled stretched out
 // straight, nose to +z, and bent along their way in every picture, so the body

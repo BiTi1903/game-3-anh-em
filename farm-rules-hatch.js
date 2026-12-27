@@ -1,8 +1,8 @@
 // Nest rules: which egg can be bred and how a pet turns golden.
-import {trialProgress} from './pet-trials.js?v=2ce6ae96bec5';
-import {eggs,parentsNeeded} from './pet-traits.js?v=2ce6ae96bec5';
-import {numbers} from './numbers.js?v=2ce6ae96bec5';
-import {petLevel} from './farm-rules-pets.js?v=2ce6ae96bec5';
+import {trialProgress} from './pet-trials.js?v=b5cada3bfd10';
+import {eggs,parentsNeeded} from './pet-traits.js?v=b5cada3bfd10';
+import {numbers} from './numbers.js?v=b5cada3bfd10';
+import {petLevel} from './farm-rules-pets.js?v=b5cada3bfd10';
 
 export const gilding=numbers('pets.gild',{area:'pets',title:'Ánh kim'},{
  shards:[5,'Số mảnh để hóa Ánh kim',{unit:'mảnh',min:1,max:1000}],

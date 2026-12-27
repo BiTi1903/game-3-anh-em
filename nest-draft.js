@@ -1,8 +1,8 @@
 // What a finger changes in the building: rooms, walls, floors, doors and paint.
-import {items,openings} from './nest-data.js?v=2ce6ae96bec5';
-import {edge,lotOf,roomsOf,storey} from './nest-rules.js?v=2ce6ae96bec5';
-import {canCarry,inWay,layFloor,layRoom,layWall,reach,span,sweep,upstairsFalls,wallRun,wipe} from './nest-hands.js?v=2ce6ae96bec5';
-import {floorBeside,freeWay,meetRoom,meetWall,openUp,pushWall,stretch} from './nest-joins.js?v=2ce6ae96bec5';
+import {items,openings} from './nest-data.js?v=b5cada3bfd10';
+import {edge,lotOf,roomsOf,storey} from './nest-rules.js?v=b5cada3bfd10';
+import {canCarry,inWay,layFloor,layRoom,layWall,reach,span,sweep,upstairsFalls,wallRun,wipe} from './nest-hands.js?v=b5cada3bfd10';
+import {floorBeside,freeWay,meetRoom,meetWall,openUp,pushWall,stretch} from './nest-joins.js?v=b5cada3bfd10';
 
 // Why a door or a window cannot go here, or '' when it can.
 export function doorTrouble(home,f,w,id){
@@ -55,7 +55,7 @@ export function nestDraft(app){
     if(ui.tool==='room'){if(area.x2-area.x1<2||area.z2-area.z1<2){toast('Phòng cần rộng ít nhất 2 ô mỗi chiều.');return}layRoom(ui.home,f,area,{tile:tileFor(f,area),paper:0,face:outside()})}
     else if(ui.tool==='tile')layFloor(ui.home,f,area,tileFor(f,area,hold(first)));
     else if(!layWall(ui.home,f,run,0))return;
-    built('barn')
+    built('barn',0,true)
    }}
  }
  // New floor goes on with the one beside it, unless the player has chosen a pattern.
@@ -93,10 +93,10 @@ export function nestDraft(app){
   return Number(Object.entries(n).sort((a,b)=>b[1]-a[1])[0]?.[0]||0)
  }
  // `away` pieces went to the store room before the rest is looked at.
- function built(sound,away=0){
+ function built(sound,away=0,whole=false){
   if(upstairsFalls(ui.home,ui.level)){tone('error');toast('Tầng trên đang đứng trên chỗ này. Dọn tầng trên trước nhé.');adopt(JSON.parse(ui.last));return}
   const lost=sweep(ui.home,ui.level).length+away;ui.built=true;if(lost)toast(lost+(mine()?' món đồ đã được cất vào kho.':' món đồ mượn đã trả lại khách.'));
-  ui.scene.refresh('walls','floors','items');tone(sound);done()
+  ui.scene.refresh('walls','floors','items');tone(sound);app.stock(whole);done()
  }
  // The wall side or the square of floor under the finger.
  function surface(e){
@@ -107,21 +107,20 @@ export function nestDraft(app){
  // finish that nobody has bought is only put on show. True when something stays.
  function paintAt(e,dragged){
   const k=paints(),key=ui.skin[k],how=scope[k],spot=surface(e);if(!spot)return false;
-  const id=Number(key.slice(1));touched[k]=spot;
-  if(!usable(key)){
-   let spots=[spot];
-   if(['one','line'].includes(how)&&ui.trial?.key===key){
-    // Piece after piece joins the show. A second tap takes one off again.
-    const had=ui.trial.spots.findIndex(q=>reach(ui.home,ui.level,k,how,q).some(([o,n])=>o===spot.o&&n===spot.n));
-    if(had>=0&&dragged)return false;
-    spots=had>=0?ui.trial.spots.filter((_,i)=>i!==had):[...ui.trial.spots,spot]
-   }
+  const id=Number(key.slice(1)),joins=['one','line'].includes(how)&&ui.trial?.key===key&&(ui.trial.picked||app.short(key)>0)?ui.trial.spots:null;touched[k]=spot;
+  if(joins){
+   // Piece after piece joins the show. A second tap takes one off again.
+   const had=joins.findIndex(q=>reach(ui.home,ui.level,k,how,q).some(([o,n])=>o===spot.o&&n===spot.n));
+   if(had>=0&&dragged)return false;
+   const spots=had>=0?joins.filter((_,i)=>i!==had):[...joins,spot];
    if(spots.length)tryOn(key,spots);else untry();
    tone('tab',1);return false
   }
-  untry();let n=0;
-  for(const [o,name] of reach(ui.home,ui.level,k,how,spot))if(o[name]!==id){o[name]=id;n++}
-  if(!n)return false;
+  untry();
+  const fresh=reach(ui.home,ui.level,k,how,spot).filter(([o,name])=>o[name]!==id);if(!fresh.length)return false;
+  // More than there is: it is only put on show. What the finger did before stays.
+  if(fresh.length>app.left(key)){done();tryOn(key,[spot]);tone('tab',1);return false}
+  for(const [o,name] of fresh)o[name]=id;
   ui.scene.refresh(k==='w'?'walls':'floors');return true
  }
  function hangDoor(e){

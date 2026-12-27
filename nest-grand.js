@@ -1,11 +1,11 @@
 // The grand homes on the page: the sheet that shows them, a walk around one on the
 // player's own land before paying, buying it and putting it up.
-import {manors,isManor} from './nest-manors.js?v=2ce6ae96bec5';
-import {decode,encode,storePieces} from './nest-rules.js?v=2ce6ae96bec5';
-import {openSky} from './nest-weather.js?v=2ce6ae96bec5';
-import * as view from './nest-view.js?v=2ce6ae96bec5';
-import {icon} from './nest-view.js?v=2ce6ae96bec5';
-import {lacks,tag} from './nest-price.js?v=2ce6ae96bec5';
+import {manors,isManor} from './nest-manors.js?v=b5cada3bfd10';
+import {bySquare,decode,encode,storePieces} from './nest-rules.js?v=b5cada3bfd10';
+import {openSky} from './nest-weather.js?v=b5cada3bfd10';
+import * as view from './nest-view.js?v=b5cada3bfd10';
+import {icon} from './nest-view.js?v=b5cada3bfd10';
+import {lacks,tag} from './nest-price.js?v=b5cada3bfd10';
 
 export function nestGrand(app){
  const {ui,user,box,find,tone,toast,keep,done,adopt,count,pay,bar,drawer,drop,setMode,openSheet,shut,layout,mine}=app;
@@ -20,6 +20,8 @@ export function nestGrand(app){
   ui.state.manors.push(id);
   for(const [k,n] of Object.entries(m.own))ui.state.own[k]=(ui.state.own[k]||0)+n;
   for(const k of m.skins)if(!ui.state.skins.includes(k))ui.state.skins.push(k);
+  // Its papers and floors never run out, also those that were bought by the square.
+  for(const k of m.skins)if(bySquare(k))delete ui.state.counts[k];
   for(const [k,n] of Object.entries(m.counts))ui.state.counts[k]=(ui.state.counts[k]||0)+n;
   keep(true);tone('upgrade');endTry();count();bar();drawer();showManor(id);toast(m.name+' đã là của bạn!')
  }

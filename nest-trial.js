@@ -1,8 +1,8 @@
 // A finish on trial. The home wears it at once, so that nobody buys a paper, a roof or a door from
 // a small picture. The plan, the score and the save never learn of it.
-import {openings} from './nest-data.js?v=2ce6ae96bec5';
-import {edge,sidesOf,storey,tally} from './nest-rules.js?v=2ce6ae96bec5';
-import {inWay,reach} from './nest-hands.js?v=2ce6ae96bec5';
+import {openings} from './nest-data.js?v=b5cada3bfd10';
+import {edge,sidesOf,storey,tally} from './nest-rules.js?v=b5cada3bfd10';
+import {inWay,reach} from './nest-hands.js?v=b5cada3bfd10';
 
 export function nestTrial(app){
  const {ui,tone,toast,find,scope,touched,paints,usable,done,side,hint,drawer}=app;
@@ -60,7 +60,7 @@ export function nestTrial(app){
  // `at` is what the finger chose: places for papers and floors, a wall for doors.
  function tryOn(key,at){
   untry();
-  const k=key[0],id=Number(key.slice(1)),f=ui.scene.view.f,undo=[];let wall=null;const set=(o,name,v)=>{if(o[name]===v)return;const was=o[name];undo.push(()=>{o[name]=was});o[name]=v};
+  const owned=usable(key),k=key[0],id=Number(key.slice(1)),f=ui.scene.view.f,undo=[];let wall=null;const set=(o,name,v)=>{if(o[name]===v)return;const was=o[name];undo.push(()=>{o[name]=was});o[name]=v};
   let shows,look=null,how='',spots=[];
   if(k==='r'){set(ui.home.roof,0,id);shows=['roof']}
   else if(k==='g'){set(ui.home,'ground',id);shows=['ground']}
@@ -73,14 +73,14 @@ export function nestTrial(app){
   }else{
    how=scope[k];spots=at||[startAt(k)].filter(Boolean);if(!spots.length&&!['out','all'].includes(how)){toast(k==='w'?'Tầng này chưa có tường để xem thử.':'Tầng này chưa có sàn để xem thử.');return}
    for(const spot of spots.length?spots:[null])for(const [o,n] of reach(ui.home,ui.level,k,how,spot))set(o,n,id);
-   shows=[k==='w'?'walls':'floors'];const room=how==='room'&&!at&&!usable(key)&&roomInView(f);
+   shows=[k==='w'?'walls':'floors'];const room=how==='room'&&!at&&!owned&&roomInView(f);
    if(room){const n=room.cells.length,mid=i=>room.cells.reduce((sum,c)=>sum+c[i]+.5,0)/n;look={x:mid(0),z:mid(1),dist:12+Math.sqrt(n)*2}}
   }
   if(!undo.length)return;
   const {x,z,dist}=ui.scene.goal,from={x,z,dist};if(look){look.dist=Math.min(dist,look.dist);Object.assign(ui.scene.goal,look)}
   // Shown without a finger: it counts as touched until the camera goes elsewhere.
   if(how&&!at&&spots[0])touched[k]={...spots[0],from:{x:ui.scene.goal.x,z:ui.scene.goal.z}};
-  ui.trial={key,wall,undo,shows,look,from,scope:how,spots,gain:ui.score?tally(ui.home,ui.level,ui.state).total-ui.score.total:0};ui.scene.refresh(...shows)
+  ui.trial={key,wall,picked:!!at,undo,shows,look,from,scope:how,spots,count:undo.length,gain:ui.score?tally(ui.home,ui.level,ui.state).total-ui.score.total:0};ui.scene.refresh(...shows)
  }
  // What is on show stays: it was just bought, or it already belongs to the home.
  function wearTrial(){ui.trial=null;done()}

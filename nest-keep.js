@@ -1,11 +1,11 @@
 // Saving, undo and score. Every finished change goes through done().
-import {items} from './nest-data.js?v=2ce6ae96bec5';
-import {decode,encode,placed,tally} from './nest-rules.js?v=2ce6ae96bec5';
-import {keepDraft} from './nest-orders.js?v=2ce6ae96bec5';
-import {isPrize,openNow} from './nest-ladder.js?v=2ce6ae96bec5';
-import {icon,money} from './nest-view.js?v=2ce6ae96bec5';
-import {effectsOf} from './nest-acts.js?v=2ce6ae96bec5';
-import {canPay,lacks} from './nest-price.js?v=2ce6ae96bec5';
+import {items} from './nest-data.js?v=b5cada3bfd10';
+import {decode,encode,placed,tally,trimToStock} from './nest-rules.js?v=b5cada3bfd10';
+import {keepDraft} from './nest-orders.js?v=b5cada3bfd10';
+import {isPrize,openNow} from './nest-ladder.js?v=b5cada3bfd10';
+import {icon,money,skinOf} from './nest-view.js?v=b5cada3bfd10';
+import {effectsOf} from './nest-acts.js?v=b5cada3bfd10';
+import {canPay,lacks} from './nest-price.js?v=b5cada3bfd10';
 
 export function nestKeep(app){
  const {ui,user,save,tone,toast,find,mine,vip}=app;
@@ -29,9 +29,16 @@ export function nestKeep(app){
   if(!ui.unsaved)ui.stamped=setTimeout(()=>{el.hidden=true},1600)
  }
  const picture=()=>JSON.stringify(encode(ui.home));
+ // Building never uses more tiles, paper or doors than were bought. `whole` keeps a
+ // new room in one pattern.
+ function stock(whole){
+  const out=mine()?trimToStock(ui.state,ui.home,JSON.parse(ui.last),whole):[];if(!out.length)return;
+  ui.scene.refresh('walls','floors','items');
+  toast(skinOf(out[0]).name+(out.length>1?' và '+(out.length-1)+' mẫu khác':'')+' không đủ, nên chỗ mới dùng mẫu thường. Mua thêm trong Sơn sửa.')
+ }
  // Call this once a change is complete.
  function done(){
-  app.untry();
+  app.untry();stock();
   const now=picture();
   if(now!==ui.last){ui.past.push(ui.last);if(ui.past.length>80)ui.past.shift();ui.ahead=[];ui.last=now;keep()}
   count();app.bar();if(ui.mode==='build')app.drawer()
@@ -68,5 +75,5 @@ export function nestKeep(app){
   if(lacks(q,user)){tone('error');toast('Còn thiếu '+money(lacks(q,user))+' kim cương. Làm nhiệm vụ hằng ngày để có thêm.');return false}
   user.gems-=q.gems;return true
  }
- return {keep,recheck,remember,picture,done,jump,adopt,count,gain,effects,rareNow,spend,pay};
+ return {stock,keep,recheck,remember,picture,done,jump,adopt,count,gain,effects,rareNow,spend,pay};
 }

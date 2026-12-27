@@ -1,8 +1,8 @@
 // The basic solid shapes every 3D model is built from, and the materials they share.
-import * as T from './three.module.min.js?v=2ce6ae96bec5';
-import {RoundedBoxGeometry} from './rounded.js?v=2ce6ae96bec5';
-import {V,pi} from './model-colors.js?v=2ce6ae96bec5';
-import {sculpted} from './sculpt.js?v=2ce6ae96bec5';
+import * as T from './three.module.min.js?v=b5cada3bfd10';
+import {RoundedBoxGeometry} from './rounded.js?v=b5cada3bfd10';
+import {V,pi} from './model-colors.js?v=b5cada3bfd10';
+import {sculpted} from './sculpt.js?v=b5cada3bfd10';
 
 // Large smooth pieces with a lighter copy of the same outline, see sculpt.py.
 const smoother=new Set(['cheeks','curl','cascade','flight']);

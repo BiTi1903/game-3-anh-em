@@ -1,10 +1,10 @@
 // Fingers, mouse and keys on the picture of the home, and what each of them starts.
-import {items} from './nest-data.js?v=2ce6ae96bec5';
-import {groundAt,kindAt,lotOf,thick} from './nest-rules.js?v=2ce6ae96bec5';
-import {keepOn} from './nest-tops.js?v=2ce6ae96bec5';
-import {carry,hang,ridersOf,settle,spotOf,topOver,trouble} from './nest-hands.js?v=2ce6ae96bec5';
-import {gleams} from './nest-spells.js?v=2ce6ae96bec5';
-import {canAct,canRide} from './nest-play.js?v=2ce6ae96bec5';
+import {items} from './nest-data.js?v=b5cada3bfd10';
+import {groundAt,kindAt,lotOf,thick} from './nest-rules.js?v=b5cada3bfd10';
+import {keepOn} from './nest-tops.js?v=b5cada3bfd10';
+import {carry,hang,ridersOf,settle,spotOf,topOver,trouble} from './nest-hands.js?v=b5cada3bfd10';
+import {gleams} from './nest-spells.js?v=b5cada3bfd10';
+import {canAct,canRide} from './nest-play.js?v=b5cada3bfd10';
 
 export function nestTouch(app){
  const {
@@ -108,7 +108,7 @@ export function nestTouch(app){
    if(ui.mode==='paint'){
     if(scope[paints()]!=='one'||!surface(e))return {...turn,tap(){if(paintAt(e)){tone('apply');done()}drawer()}};
     // A drag along a wall or over a floor goes on painting. From anywhere else it moves the view.
-    let n=0,from=e;const one=(e,dragged)=>{if(paintAt(e,dragged)){n++;tone('pan:apply')}},end=()=>{if(n)done();drawer()};
+    let n=0,from=e;const one=(e,dragged)=>{if(paintAt(e,dragged)){n++;tone('pan:apply')}},end=()=>{if(n&&!ui.trial)done();drawer()};
     return {move(e){if(from){one(from,true);from=null}one(e,true)},tap(){one(e);end()},end,cancel:end}
    }
    if(ui.tool==='door')return {...turn,tap:()=>hangDoor(e)};
