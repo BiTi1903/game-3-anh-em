@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Tổ Ấm: sáu siêu xe đắt nhất (PR 000)
+
+- Mua bằng vàng: Hắc Báo V12 (26.000, nhà cấp 8), Hải Vương GT (34.000, cấp 10), Long Xa Hoàng Đế bốn chỗ (45.000, cấp 12).
+- Mua bằng kim cương: Kim Cương Hồng (650, cấp 9), Hỏa Long Thần Tốc biết bay (880, cấp 11), Phi Thuyền Tinh Vân biết bay (1.200, cấp 13).
+- Lên và xuống xe thì cửa mở rồi khép lại, trừ phi thuyền. Lửa ống xả chỉ hiện khi xe chạy. Hỏa Long vỗ cánh. Bốn tiếng khởi động mới do máy tính tạo ra, không lấy bản thu của ai.
+- Giá, cấp, tốc độ và điểm tiện nghi sửa trong admin, mục Con số.
+- Đã lái thử cả sáu xe trên máy ảo, người lái hiện đủ. Chưa thử trên điện thoại thật, chưa đi chung xe bằng hai máy thật, chưa ai nghe tiếng máy bằng tai.
+
 ## 27/12/2026 · Thời trang: tám set đồ bơi đi biển (PR 116)
 
 - Nữ: Dưa Hấu Mát Lạnh, Công Chúa Vỏ Sò, Kẹo Sọc Thủy Thủ, Dâm Bụt Hawaii. Nam: Dứa Nhiệt Đới, Tay Lướt Sóng, Cứu Hộ Bãi Biển, Đảo Dừa Nắng. Mỗi set có áo, váy hoặc quần, dép hở, đồ đeo lưng, đồ đội đầu và kiểu tóc, mua lẻ hay mua cả bộ đều được.
