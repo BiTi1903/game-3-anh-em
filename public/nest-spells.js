@@ -58,6 +58,8 @@ export const plays={
  yswan:{show:[fly('rise',pinks,{shape:'heart',n:5}),fly('splash',[0xb8ecff,0xffffff],{shape:'drop',n:8,low:true})],sound:'fx:splash'},
  ywish:{show:[fly('fall',pinks,{shape:'petal',n:14}),fly('swirl',gold,{n:8})],sound:'nest:harp'}
 };
+// What a swimmer throws up: a stroke, and a leap from the board.
+export const splashes=[[fly('splash',[0xc8f3ff,0xffffff],{shape:'drop',n:9,low:true})],[fly('splash',[0x9fe8ff,0xffffff,0xd8f7ff],{shape:'drop',n:26}),fly('splash',[0xffffff],{shape:'drop',n:12,low:true})]];
 // Buying a piece, and giving it another star.
 export const cheers={
  buy:[fly('pop',rainbow,{shape:'paper',n:26}),fly('swirl',gold,{n:16})],

@@ -1,12 +1,14 @@
 import * as T from './three.module.min.js';
-import {items,rideSpeed} from './nest-data.js';
-import {footprint} from './nest-rules.js';
+import {items,rideSpeed,poolside} from './nest-data.js';
+import {footprint,kindAt} from './nest-rules.js';
 import {kit} from './nest-kit.js';
 import {passengers,available} from './nest-seats.js';
 import {stir} from './nest-motion.js';
 import {spells} from './nest-spells.js';
 import {chores} from './nest-chores.js';
 import {handOver} from './nest-props.js';
+import {basins,canSwim,keepIn,leapOf,reachOf,swim} from './nest-basins.js';
+import {inside} from './nest-tops.js';
 // Using what stands in the yard: driving, flying, swinging, sliding, swimming.
 // nest-scene.js asks for one frame at a time and nest.js decides what a tap means.
 const pi=Math.PI,tau=pi*2,turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -53,17 +55,21 @@ export const acts={
  fountain:act('use','Thả đồng xu',{arms:'toss'}),pond:act('use','Cho cá ăn',{arms:'toss'}),gaspump:act('use','Đổ xăng',{arms:'reach'}),mailbox:act('use','Mở thùng thư',{arms:'look'}),
  windmill:act('use','Ngắm cối xay',{arms:'wave'}),basketboat:act('soak','Chèo thuyền thúng',{at:[0,.02,-.08],row:1}),drums:act('use','Đánh trống',{arms:'drum',at:[0,.52,-.42],sits:1}),arcade:act('use','Chơi máy',{arms:'drum'}),pooltable:act('use','Chơi bida',{arms:'pull'}),
  ymoon:act('ride','Đu xích đu trăng',{at:[0,.52,.05],sit:'swing',on:0}),yfount:act('use','Thả xu ước nguyện',{arms:'toss'}),yfall:act('use','Cho cá chép ăn',{arms:'toss'}),yswan:act('use','Cho thiên nga ăn',{arms:'toss'}),ywish:act('use','Treo điều ước',{arms:'up'}),
+ wspa:act('soak','Ngâm bồn',{at:[0,.02,-.52],ring:1}),
+ ...Object.fromEntries(Object.keys(basins).map(id=>[id,act('basin','Bơi',{end:'Lên bờ'})])),
  ...chores
 };
 // The little driver sits inside the cockpit at every size of the car.
 // The same proportions on both screens. A toy may be resized in the editor.
 const seats={bunk:.8,chair:.72,chairpad:.74,chairdesk:.8,chairroyal:.8,stool:.69,barstool:.69,bench:.72,benchout:.78,sofa2:.78,sofa3:.73,sofal:.76,bed1:.89,bed2:.87,bedlow:.86,bedcloud:.86,bedroyal:.88,sbed:.78,kbed:.86,gbed:.84,hbed:.91,bbed:.88,lounge:.79,yteatime:.62,ywist:.71,ylog:.72,kdonut:.74,zvanity:.65,campset:.77};
 const drivers={car:.56,jeep:.56,icecream:.53,police:.51,pickup:.53,camper:.6,firetruck:.56,bus:.48,helicopter:.54,biplane:.56,convertible:.52,racecar:.54,hotrod:.55,tuktuk:.53,golfcart:.55,tractor:.68,digger:.63,carriage:.58,scooter:.48,xemay:.48,tandem:.72,bicycle:.78,ebike:.77,trike:.53,sportbike:.69,hbumper:.75,airballoon:.73};
-const playFit={shower:.83,basin:.98,washer:.88,toilet:.71,bathtub:.77,hbath:.74,drums:.86,greenhouse:.8,picnic:.82,trada:.7,stonechess:.78,clawtub:.77,jacuzzi:.81,pool:.84,basketboat:.78,swing:.6,tswing:.5,eggswing:.64,ymoon:.67,seesaw:.72,roundabout:.65,hcarousel:.56,hammock:.86,slide:.52,trampoline:.8,monkeybars:.84,treehouse:.65};
+const playFit={shower:.83,basin:.98,washer:.88,toilet:.71,bathtub:.77,hbath:.74,drums:.86,greenhouse:.8,picnic:.82,trada:.7,stonechess:.78,clawtub:.77,jacuzzi:.81,pool:.84,basketboat:.78,swing:.6,tswing:.5,eggswing:.64,ymoon:.67,seesaw:.72,roundabout:.65,hcarousel:.56,hammock:.86,slide:.52,trampoline:.8,monkeybars:.84,treehouse:.65,wspa:.82};
 // Who stands beside a piece keeps their own size, however large the piece is.
 const beside=id=>acts[id]?.do==='use'&&!acts[id].at;
 export function driverFit(id,scale){
  if(beside(id))return 1;
+ // A larger pool has more water, not larger swimmers.
+ if(canSwim(id))return clamp(scale,30,100)/100;
  const fit=rides[id]?.fit||drivers[id]||playFit[id]||seats[id]||1;
  return fit*clamp(scale,30,300)/100
 }
@@ -151,7 +157,7 @@ export const gesture=(actor,name,t)=>limbs(actor,(arms[name]||arms.reach)(t));
 export function playground(host){
  // host: home, level, hero, herd, bodies, size, storey(), ways(skip), ground(x,z),
  // roomy(x,z), paint, world, say(event) and shaken() after something has moved.
- let now=null,ball=null;
+ let now=null,ball=null,rings=null;
  const v=new T.Vector3(),e=new T.Euler(0,0,0,'YXZ');
  const bodyOf=it=>host.bodies.get(it.n),scaleOf=it=>it.s/100;
  const tripOf=b=>b.userData.trip??={run:0,rev:0,gait:0,steer:0};
@@ -173,16 +179,16 @@ export function playground(host){
   const mask=show?0:host.occupied?.(it)||0,seat=available(it.id,mask);
   const lift=r&&seat>0&&host.lift?.(it);
   if(seat===-1||r&&seat>0&&!lift){host.say('taken');return false}
-  stop();hero.path=[];hero.then=null;hero.rest={it,lie:false,play:true};hero.f=it.f;
+  const from={x:hero.x,z:hero.z};stop();hero.path=[];hero.then=null;hero.rest={it,lie:false,play:true};hero.f=it.f;
   if(lift)now={kind:'passenger',seat,it,r,b:lift,since:0};
   else if(r){now={kind:'ride',seat,show,it,r,b,x:it.x,z:it.z,yaw:it.r*pi/180,v:0,stick:null,path:[],alt:0,up:0,lean:0,spool:0,land:null,under:!show&&!!r.fly&&covered(it.x,it.z),since:0,was:{x:it.x,z:it.z,r:it.r,f:it.f,y:it.y,t:it.t}};b.rotation.order='YXZ';b.userData.trip={run:0,rev:0,gait:0,steer:0}}
-  else{if(show){const g=gate(it);Object.assign(hero,{x:g.x,z:g.z})}now={kind:'act',it,a,b,seat,show,since:0,count:0,beat:-1};tripOf(b);if(a.do==='shoot'||a.do==='kick')toys(a.do==='kick').visible=true}
+  else{if(show){const g=gate(it);Object.assign(hero,{x:g.x,z:g.z})}now={kind:'act',it,a,b,seat,show,since:0,count:0,beat:-1};tripOf(b);if(a.do==='basin')dive(now,from);if(a.do==='shoot'||a.do==='kick')toys(a.do==='kick').visible=true}
   handOver(hero.actor,a?.prop,host.paint);now.before=hero.actor.a.scale.clone();now.fit=driverFit(it.id,it.s);hero.actor.a.scale.multiplyScalar(now.fit)
   host.shaken(true);return true
  }
  // Leave everything as it stands. A vehicle stays where it was driven.
  function stop(){
-  if(!now)return null;const old=now;now=null;if(ball)ball.visible=false;if(host.hero)handOver(host.hero.actor,'',host.paint);
+  if(!now)return null;const old=now;now=null;if(ball)ball.visible=false;if(rings)rings.visible=false;if(host.hero)handOver(host.hero.actor,'',host.paint);
   for(const p of host.herd)delete p.seat;
   if(host.hero?.rest?.play)host.hero.rest=null;
   if(old.before&&host.hero)host.hero.actor.a.scale.copy(old.before);
@@ -328,6 +334,7 @@ export function playground(host){
   return true
  }
  function driveTo(x,z){
+  if(now?.pool){const p=inside(now.it,x,z);if(now.show||reachOf(now.q,p.u,p.v,0)>1.12)return false;if(!now.way)now.goal={...keepIn(now.q,{x:p.u,z:p.v}),left:9};return true}
   if(now?.kind!=='ride'||now.span||now.land)return false;now.stick=null;
   if(now.r.fly&&!now.under){now.path=[{x,z}];return true}
   const p=host.ways(now.it).path({f:0,x:now.x,z:now.z},{f:0,x,z});if(!p)return false;
@@ -340,7 +347,7 @@ export function playground(host){
  // Walk a list of [seconds, x, y, z, how] and say where somebody is.
  function along(list,t){
   let i=0;while(i<list.length-2&&t>=list[i+1][0])i++;
-  const a=list[i],b=list[i+1],u=clamp((t-a[0])/(b[0]-a[0]),0,1);return {x:mix(a[1],b[1],u),y:mix(a[2],b[2],u),z:mix(a[3],b[3],u),how:a[4],dx:b[1]-a[1],dz:b[3]-a[3],u}
+  const a=list[i],b=list[i+1],u=clamp((t-a[0])/(b[0]-a[0]),0,1);return {x:mix(a[1],b[1],u),y:mix(a[2],b[2],u),z:mix(a[3],b[3],u),how:a[4],to:b[4],dx:b[1]-a[1],dz:b[3]-a[3],u}
  }
  const slideRun=[[0,0,0,-1.08,'climb'],[1.6,0,1.16,-.68,'sit'],[2.15,0,1.16,-.32,'slip'],[2.43,0,1,.0,'slip'],[2.74,0,.62,.35,'slip'],[2.97,0,.27,.8,'slip'],[3.18,0,.14,1.05,'land'],[3.54,0,0,1.4,'stand'],[3.84,.8,0,1.2,'walk'],[5.25,.8,0,-1.08,'walk'],[5.8,0,0,-1.08,'walk']];
  const climbRun=[[0,0,0,1.5,'climb'],[1.9,0,1.72,1.1,'climb'],[2.4,.1,1.72,.72,'stand'],[999,.1,1.72,.72,'stand']];
@@ -387,8 +394,10 @@ export function playground(host){
    // Three separate lanes also work for swimmers who start at different times.
    const k=u*.92,x=1.24*Math.cos(k),z=(d.seat-1)*.71,yaw=pi/2*Math.tanh(-Math.sin(k)*5),c=u*4;
    place(it,x,.09,z,yaw,{tilt:1.42});hero.actor.a.translateY(-.57*d.fit);hero.actor.a.position.y+=.03*s*Math.sin(u*2);limbs(hero.actor,{hip:[.25*Math.sin(c*2),-.25*Math.sin(c*2)],arm:[-pi/2-1.4*Math.sin(c),-pi/2+1.4*Math.sin(c)],out:.15,nod:-.6});beat(Math.floor(u/2.4),'swim')
+  }else if(a.do==='basin'){bathe(d,dt,t)
   }else if(a.do==='soak'){
-   place(it,d.seat?.41:a.at[0],a.at[1],a.at[2],a.face||0);hero.actor.a.position.y+=.012*s*Math.sin(u*1.6);
+   const turned=a.ring?(d.seat||0)*pi/2:0;
+   place(it,a.ring?Math.sin(turned)*a.at[2]:d.seat?.41:a.at[0],a.at[1],a.ring?Math.cos(turned)*a.at[2]:a.at[2],turned+(a.face||0));hero.actor.a.position.y+=.012*s*Math.sin(u*1.6);
    if(a.row){b.rotation.y=it.r*pi/180+Math.sin(u*.8)*.25;b.rotation.z=Math.sin(u*1.7)*.05;hero.actor.a.rotation.y=b.rotation.y}
    const c=Math.sin(u*2.6);limbs(hero.actor,a.row?{hip:both(-1.5),knee:both(1.6),wide:.3,arm:[-.9+.45*c,-.9-.45*c],out:.12}:{hip:both(-1.5),knee:both(.5),arm:both(-.25+.1*Math.sin(u)),out:.95,nod:-.12,look:Math.sin(u*.5)*.3});if(!a.row)beat(Math.floor(u/3),'swim')
   }else if(a.do==='shoot'){
@@ -415,6 +424,78 @@ export function playground(host){
    hero.yaw=d.stand;hero.actor.a.position.set(hero.x,host.ground(hero.f,hero.x,hero.z)-(p.low||0)*d.fit,hero.z);hero.actor.a.rotation.set(0,hero.yaw,0);limbs(hero.actor,p)
   }
  }
+ // ---- In the pools of the shelf "Hồ bơi" -------------------------------------------
+ // Rings that spread on the water where somebody swims.
+ function ripples(){
+  if(rings)return rings;
+  rings=new T.Group();const flat=new T.RingGeometry(.86,1,36).rotateX(-pi/2);
+  for(let i=0;i<5;i++){const o=new T.Mesh(flat,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}));o.raycast=()=>{};o.userData.age=9;rings.add(o)}
+  host.world.add(rings);return rings
+ }
+ const ripple=(d,p,size)=>{const list=ripples().children,o=list[d.wave=((d.wave||0)+1)%list.length];o.position.set(p.x,p.y+.012,p.z);Object.assign(o.userData,{age:0,size})};
+ function dive(d,from){
+  const {it}=d,q=basins[it.id],p=d.show?{u:q.starts[0][0],v:q.starts[0][1]}:inside(it,from.x,from.z),s=scaleOf(it);
+  const to=keepIn(q,{x:p.u,z:p.v},{room:.8/s});
+  Object.assign(d,{pool:true,q,sw:{x:to.x,z:to.z,v:0,yaw:Math.atan2(q.at[0]-to.x,q.at[1]-to.z)},calm:0,go:0,rest:0,dip:0,stick:null,goal:null,turnAt:2,way:d.show?null:[[0,p.u,0,p.v,'hop'],[.75,to.x,q.y,to.z,'hop']],t:0});
+  for(const o of ripples().children)o.material.opacity=0;rings.visible=true
+ }
+ // The second button: from the board, down the flume or off the rocks.
+ function leap(){
+  const d=now;if(!d?.pool||d.way||!d.q.leap)return false;
+  d.goal=null;d.t=0;d.way=leapOf(d.it.id,d.sw,poolside.speed/scaleOf(d.it));return true
+ }
+ // What else floats or stands in this pool, for the swimmer to go around.
+ function floats(d){
+  const {it,q}=d,s=scaleOf(it),list=(q.rocks||[]).slice();
+  for(const o of host.home?.items||[]){
+   if(o===it||o.f!==it.f||kindAt(o)!=='t'||Math.abs(o.x-it.x)+Math.abs(o.z-it.z)>9*s)continue;
+   const p=inside(it,o.x,o.z),w=items[o.id];if(Math.abs(o.y-it.y-q.y*s)<.25&&reachOf(q,p.u,p.v,0)<1)list.push([p.u,p.v,Math.max(w.w,w.d)*o.s/200/s])
+  }
+  return list
+ }
+ function bathe(d,dt,t){
+  const {it,q,sw}=d,hero=host.hero,s=scaleOf(it),f=d.fit,u=d.since;
+  // The body turns about its middle, so that it can stand, lie and tumble.
+  const pose=(x,y,z,yaw,tilt,o)=>{place(it,x,y,z,yaw,{tilt});hero.actor.a.translateY(-.57*f);limbs(hero.actor,o)};
+  const splash=big=>{const p=world(it,sw.x,q.y,sw.z);host.splash?.(p,big);for(let i=0;i<(big?3:1);i++)ripple(d,p,(big?1.5:.9)-i*.4);host.say('swim')};
+  for(const o of rings.children){const k=o.userData.age+=dt/1.9;o.visible=k<1;if(o.visible){o.scale.setScalar(o.userData.size*(.25+k*.95));o.material.opacity=.42*(1-k)*Math.min(1,k*7)}}
+  const surface=q.y+.02*Math.sin(u*1.9);
+  if(d.way){
+   d.t+=dt;const p=along(d.way,d.t),done=d.t>=d.way.at(-1)[0],yaw=Math.hypot(p.dx,p.dz)>.02?Math.atan2(p.dx,p.dz):d.face??sw.yaw,c=Math.sin(u*9)*.5,sit=.26*f/s,high=.57*f/s;
+   if(p.to!=='sit')d.face=yaw;
+   if(done){const last=d.way.at(-1);Object.assign(sw,{x:last[1],z:last[3],yaw:d.face,v:last[4]==='flip'?2.2:.8});keepIn(q,sw);const big=last[4]!=='hop';d.way=null;d.dip=big?1:.6;d.goal=null;splash(big)}
+   else if(p.to==='swim')stroke(p.x,p.z,yaw,1);
+   else if(p.to==='hop'){pose(p.x,p.y+high+.75*Math.sin(p.u*pi)/s,p.z,yaw,.1,{hip:[-.5,.35],knee:[.8,.3],arm:both(-2.3),out:.5});return}
+   else if(p.to==='climb'){pose(p.x,p.y+high,p.z,yaw,0,{hip:[-.5-c,-.5+c],knee:[.7+c,.7-c],arm:[-1.7+c,-1.7-c],out:.05});return}
+   else if(p.to==='walk'){pose(p.x,p.y+high,p.z,yaw,0,{hip:[c,-c],arm:[-c,c]});return}
+   else if(p.to==='ready'){const k=Math.sin(p.u*pi);pose(p.x,p.y+high-.05*k,p.z,yaw,.1*k,{hip:both(-.4*k),knee:both(.7*k),arm:both(-2.9*soft(p.u)),out:.1});return}
+   else if(p.to==='sit'||p.to==='slip'){const k=p.to==='sit'?soft(p.u):1;pose(p.x,p.y+high-sit*k,p.z,yaw,-.22*k,{hip:both(-1.4*k),knee:both(.3*k),arm:both(-.3-2.2*k),out:.3});if(p.to==='slip'&&d.slid!==d.way){d.slid=d.way;host.say('slide')}return}
+   else if(p.to==='splash'){pose(p.x,p.y+high-sit+.35*Math.sin(p.u*pi)/s,p.z,yaw,-.3,{hip:both(-1.5),knee:both(.4),arm:both(-2.6),out:.5});return}
+   else if(p.to==='flip'){const k=soft(p.u),tuck=Math.sin(p.u*pi);pose(p.x,p.y+high*(1-p.u)+.6*tuck/s,p.z,yaw,k*(tau+2.5),{hip:both(-1.9*tuck),knee:both(2*tuck),arm:both(-1.4-1.5*p.u),out:.08});return}
+   else if(p.to==='bomb'){const k=Math.sin(p.u*pi);pose(p.x,p.y+high*(1-p.u*.6)+.75*k/s,p.z,yaw+p.u*tau,.25,{hip:both(-2.2),knee:both(2.3),arm:both(-1.25),out:-.05,nod:.3});return}
+   if(d.way)return
+  }
+  // The stick leads, then the place somebody tapped. A buyer watches a whole round.
+  if(d.show&&!d.goal&&(d.turnAt-=dt)<0){d.lap=(d.lap||0)+1;if(d.lap%4===3){d.turnAt=1.2;leap();return}const [x,z]=q.starts[d.lap%q.starts.length];d.goal={x,z,left:7};d.turnAt=.5}
+  let want=null;const a=it.r*pi/180,C=Math.cos(a),S=Math.sin(a);
+  if(d.stick){d.goal=null;want={x:d.stick.x*C-d.stick.z*S,z:d.stick.x*S+d.stick.z*C}}
+  else if(d.goal){const x=d.goal.x-sw.x,z=d.goal.z-sw.z,far=Math.hypot(x,z);if(far<.14||(d.goal.left-=dt)<0)d.goal=null;else{const k=Math.min(1,.2+far)/far;want={x:x*k,z:z*k}}}
+  if((d.look=(d.look||0)-dt)<0){d.look=1;d.rocks=floats(d)}
+  swim(q,sw,want,poolside.speed/s,dt,d.rocks);
+  d.dip=Math.max(0,d.dip-dt*1.3);d.calm=want||d.dip?0:d.calm+dt;
+  stroke(sw.x,sw.z,sw.yaw,want?Math.min(1,Math.hypot(want.x,want.z)):0);
+  // Upright and treading water, flat and swimming, or on the back after a while.
+  function stroke(x,z,yaw,pull){
+   d.go+=(pull-d.go)*(1-Math.exp(-dt*3.2));d.rest+=((d.calm>6?1:0)-d.rest)*(1-Math.exp(-dt*1.6));d.beat2=(d.beat2||0)+dt*(3.2+3*d.go);
+   const g=soft(clamp(d.go*1.15,0,1)),r=d.rest*(1-g),up=(1-g)*(1-r),c=d.beat2,arm=c*.75,mixed=(a,b,e)=>a*g+b*up+e*r,k=Math.sin(c*2.4)*.32,egg=Math.sin(c*1.3)*.3;
+   const y=surface-(.07*g+.3*up+.1*r)*f/s-.34*Math.sin(d.dip*pi/2)**2*f/s;
+   pose(x,y,z,yaw+r*Math.sin(u*.25)*.6,1.46*g+.12*up-1.44*r,{
+    hip:[mixed(k,-1.05+egg,.06*egg),mixed(-k,-1.05-egg,-.06*egg)],knee:[mixed(.25+k*.5,1.25-egg,.12),mixed(.25-k*.5,1.25+egg,.12)],wide:.09+.16*up+.05*r,
+    arm:[mixed(-pi/2-1.45*Math.sin(arm),-.75+.25*Math.sin(c),-.2),mixed(-pi/2+1.45*Math.sin(arm),-.75-.25*Math.sin(c),-.2)],out:mixed(.12,.62+.22*Math.sin(c*.9),1.15+.06*Math.sin(u)),nod:mixed(-.62,-.06,-.1),look:mixed(.35*Math.sin(arm),.22*Math.sin(u*.6),0)});
+   d.swell=(d.swell||0)-dt*(1+1.6*g);if(d.swell<0){d.swell=1.15;ripple(d,world(it,x+Math.sin(yaw)*.25*g/s,q.y,z+Math.cos(yaw)*.25*g/s),.62+.3*g)}
+   if(g>.5&&(d.gulp=(d.gulp||0)-dt)<0){d.gulp=2.3;host.say('stroke')}
+  }
+ }
  // Where somebody should stand to begin.
  function gate(it){
   const a=acts[it.id],p=footprint(it),r=rides[it.id],at=a?.stand||a?.do==='use'&&a.at&&[a.at[0],a.at[2]];if(at)return world(it,at[0],0,at[1]);
@@ -424,13 +505,13 @@ export function playground(host){
   return f?world(it,0,0,f/(a?.back?1:scaleOf(it))):{x:it.x,z:it.z}
  }
  return {
-  start,stop,park,share,driveTo,cross,settle,
+  start,stop,park,share,driveTo,cross,settle,leap,
   get now(){return now},get busy(){return now||easing.size>0},
   // The wheels, the ball and the seats that move without the rest of the home.
-  loose:()=>[now?.b,ball?.visible&&ball,...easing].filter(Boolean),
-  stick(x,z){if(now?.kind==='ride'&&!now.land&&!now.span)now.stick=x||z?{x,z}:null},
+  loose:()=>[now?.b,ball?.visible&&ball,rings?.visible&&rings,...easing].filter(Boolean),
+  stick(x,z){if(now?.pool&&!now.show)now.stick=x||z?{x,z}:null;else if(now?.kind==='ride'&&!now.land&&!now.span)now.stick=x||z?{x,z}:null},
   frame(dt,t){if(!now)return false;host.hero.actor.animated&&host.hero.actor.animate(t);now.kind==='ride'?drive(now,dt):now.kind==='passenger'?passenger(now,dt):play(now,dt,t);return true},
-  end(){stop();easing.clear();if(ball){ball.geometry.dispose();ball.removeFromParent();ball=null}},
+  end(){stop();easing.clear();if(ball){ball.geometry.dispose();ball.removeFromParent();ball=null}if(rings){rings.children[0].geometry.dispose();for(const o of rings.children)o.material.dispose();rings.removeFromParent();rings=null}},
   gate
  }
 }

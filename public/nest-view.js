@@ -10,6 +10,7 @@ import {manors} from './nest-manors.js';
 import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js';
 import {kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js';
 import {isSpecial} from './nest-spells.js';
+import {shelfIds} from './nest-special.js';
 import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js';
 import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js';
 import {sets,goals} from './nest-treasure.js';
@@ -64,6 +65,7 @@ const paths={
  help:'M8 8.600a4 4 0 1 1 6.200 3.300Q12 13.300 12 15.400M12 20v.1',save:'M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-7h8v7',
  room:'M4 4h16v16H4zM4 13h7M15 20v-4',join:'M3 5h7v14H3zM14 5h7v14h-7zM7.500 12h9M14.500 9.500l2.500 2.500-2.500 2.500M9.500 9.500 7 12l2.500 2.500',alert:'M12 3.500 2.500 20h19zM12 10v4.500M12 17.300v.1',wall:'M3 6h18v12H3zM3 12h18M9 6v6M15 12v6',door:'M6 21V3h12v18M3 21h18M14.500 12v.1',tile:'M4 4h16v16H4zM12 4v16M4 12h16',
  erase:'M9 20h11M4 14 14 4l6 6-9 9H8zM9 9l6 6',ground:'M3 14c4-3 14-3 18 0M3 19c4-3 14-3 18 0M8 11c0-3 1-5 4-7M12 11c0-3 2-4 5-5',
+ wave:'M2 8c2.500 0 2.500 2 5 2s2.500-2 5-2 2.500 2 5 2 2.500-2 5-2M2 14c2.500 0 2.500 2 5 2s2.500-2 5-2 2.500 2 5 2 2.500-2 5-2',jump:'M14 3.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM5 11l5-3.500 3 4-5 4M13 11.500l5 1.500M2 18c2.500 0 2.500 2 5 2s2.500-2 5-2 2.500 2 5 2 2.500-2 5-2',
  hang:'M12 3 6 9M12 3l6 6M4 9h16v11H4z',down:'M12 3v11M8 10l4 4 4-4M4 20h16'
 };
 export const icon=k=>'<svg class="nsIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(k==='more'?3.4:2)+'"><path d="'+paths[k]+'"/></svg>';
@@ -94,7 +96,7 @@ const plan=i=>'<img alt="" width="420" height="300" src="art/nest-start'+i+'.web
 // ---- Drawer -----------------------------------------------------------------
 // Kho, Kho báu and the two special shelves come first, then those used last (`recent`).
 // The other styles stand in the sheet of all shelves, and in the row once picked.
-export const tabsOf=(kind,job,recent=[])=>{const all=shelvesOf(kind,job),pin=kind==='job'?firstOf(kind,job).length:4,late=recent.map(k=>all.slice(pin).find(t=>t[0]===k)).filter(Boolean);return [...all.slice(0,pin),...late,...all.slice(pin).filter(t=>!late.includes(t)&&t[0][0]!=='@')]};
+export const tabsOf=(kind,job,recent=[])=>{const all=shelvesOf(kind,job),pin=kind==='job'?firstOf(kind,job).length:2+shelfIds.length,late=recent.map(k=>all.slice(pin).find(t=>t[0]===k)).filter(Boolean);return [...all.slice(0,pin),...late,...all.slice(pin).filter(t=>!late.includes(t)&&t[0][0]!=='@')]};
 // Two shelves hold a whole style: the pieces made for them, then the pieces of that
 // style from the other shelves. No shelf stands in the row twice.
 const whole=['viet','le'];

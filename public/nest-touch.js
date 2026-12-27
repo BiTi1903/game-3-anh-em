@@ -61,6 +61,7 @@ export function nestTouch(app){
    if(bridge)app.crossTo(bridge);else if(p)ui.scene.driveTo(p.x,p.z);
    return
   }
+  if(ui.scene.swimTo(e.x,e.y))return;
   if(it&&locked(it)){refuse();return}
   // A fire goes on and off with a tap. The button beside it is for warming up.
   if(it&&(canRide(it.id)||canAct(it.id))&&it.id!=='campfire'&&ui.scene.playing?.it!==it){ui.outing.cut();ui.outing.use(it);return}

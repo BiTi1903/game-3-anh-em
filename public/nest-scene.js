@@ -12,7 +12,7 @@ import {bodyOf,stir,eachMesh} from './nest-motion.js';
 import {heavens,roofPicture,leafy} from './nest-sky.js';
 import {magic} from './nest-magic.js';
 import {lightField,adorn} from './nest-lights.js';
-import {spells,cheers} from './nest-spells.js';
+import {spells,cheers,splashes} from './nest-spells.js';
 import {loadClay} from './nest-sculpt.js';
 import {forgetSkins,texture} from './nest-skins.js';
 import {buildWalls,buildFloor,buildCeiling,buildRoof,buildIsland,lampPicture,tallRule,wallSides,freeGroup,forgetRoofs} from './nest-build.js';
@@ -348,9 +348,10 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   for(const [,b] of bodies){const {it}=b.userData;if(b!==ridden&&!it.f&&!rooms[0]?.at(it.x,it.z)?.inside)top=Math.max(top,it.y+items[it.id].h*it.s/100)}
   return crest=Math.max(top,lane.top())
  }
- const out=playground({world,bodies,herd,occupied:it=>crowd.occupied(it),lift:it=>crowd.lift(it),ground:(f,x,z)=>out.now?.span?footing(f,x,z):groundAt(home,f,x,z),ways:waysPast,roomy:(x,z)=>!!rooms[0]?.at(x,z)?.inside,lot:()=>lotOf(level),
+ const out=playground({world,get home(){return home},bodies,herd,occupied:it=>crowd.occupied(it),lift:it=>crowd.lift(it),ground:(f,x,z)=>out.now?.span?footing(f,x,z):groundAt(home,f,x,z),ways:waysPast,roomy:(x,z)=>!!rooms[0]?.at(x,z)?.inside,lot:()=>lotOf(level),
   // The highest thing around, roofs next door included: flying across begins there.
   tall:summit,roofed:(x,z)=>home.floors.some(q=>q.tiles.has(cell(Math.floor(x),Math.floor(z)))),
+  splash(at,big){charm.burst(splashes[big?1:0],at,{w:.5,d:.4,h:big?1.6:.6},{})},
   say(what){const it=out.now?.it;if(it)charm.round(it);onPlay?.(what)},shaken(){walk=null;fixed=false;shade=true;dirty=3;stale.add('lamps')},
   get hero(){return hero},get paint(){return paint}});
  function go(f,x,z,then){
@@ -604,15 +605,16 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  }
  // Where the player is and where they go, for the camera.
  function strolling(){
-  const drive=out.now?.r?out.now:null,fast=drive?drive.kind==='passenger'?1:drive.v:pull?2.6:hero.path.length?2.6:0;let head=null;
+  const drive=out.now?.r?out.now:null,swims=out.now?.pool&&!out.now.way&&out.now.stick,fast=drive?drive.kind==='passenger'?1:drive.v:swims?1.4:pull?2.6:hero.path.length?2.6:0;let head=null;
   if(drive){if(fast>.35)head=drive.yaw??hero.yaw}
+  else if(swims)head=Math.atan2(swims.x,swims.z);
   else if(pull)head=Math.atan2(pull.x,pull.z);
   else if(fast){const q=ahead(hero,1.6);if(Math.hypot(q.x-hero.x,q.z-hero.z)>.5)head=Math.atan2(q.x-hero.x,q.z-hero.z)}
   if(rig.mode==='first'&&drive?.fit){
    const a=hero.actor.a.position;
    return {x:a.x,eyes:a.y+drive.fit*1.08,z:a.z,head,fast,yaw:drive.yaw??hero.yaw}
   }
-  return {x:hero.x,y:hero.y,z:hero.z,head,fast,yaw:drive?.yaw??hero.yaw,stick:!!(drive?.stick||pull),wide:!!drive,up:(drive?.r?.fly?hero.y*.8:hero.rest?Math.max(hero.f*storey,hero.y):hero.f*storey)+.6}
+  return {x:hero.x,y:hero.y,z:hero.z,head,fast,yaw:drive?.yaw??hero.yaw,stick:!!(drive?.stick||swims||pull),wide:!!drive,up:(drive?.r?.fly?hero.y*.8:hero.rest?Math.max(hero.f*storey,hero.y):hero.f*storey)+.6}
  }
 
  function syncCamera(){
@@ -768,7 +770,9 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
     if(out.start(it))then?.()
    })
   },
-  try:it=>out.start(it,{show:true}),steer:(x,z)=>out.stick(x,z),driveTo:(x,z)=>out.driveTo(x,z),
+  try:it=>out.start(it,{show:true}),steer:(x,z)=>out.stick(x,z),driveTo:(x,z)=>out.driveTo(x,z),leap:()=>out.leap(),
+  // A finger on the water of the pool somebody is in: they swim there.
+  swimTo(px,py){const {it,q,pool}=out.now||{};if(!pool)return false;const p=onFloor(px,py,0,groundAt(home,it.f,it.x,it.z)+it.y+q.y*it.s/100);return !!p&&out.driveTo(p.x,p.z)},
   // Get off. `then` gets the vehicle once it stands on the ground, `after` runs
   // when the player stands beside it.
   park(then,after){out.park(()=>{const old=out.stop();if(!hero)return;

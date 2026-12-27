@@ -1,5 +1,5 @@
-// The two special shelves of Tổ Ấm: small jewels for the rooms and a garden of
-// wonders outside. Some are paid for with gold, the others with diamonds. Never
+// The three special shelves of Tổ Ấm: small jewels for the rooms, a garden of
+// wonders outside, and pools with everything around them. Some are paid for with gold, the others with diamonds. Never
 // rename an id, and append only: a thumbnail is found by its place in the list.
 //
 // id | name | width | depth | height | gold | diamonds | comfort | home level |
@@ -31,7 +31,20 @@ zbear|Gấu hoa hồng|.85|.8|1.1|1500||44|4|f|flower,art|
 zmirror|Gương cánh bướm|1.3|.1|1.05||130|86|4|w|mirror,art|u1.1
 zvanity|Bàn phấn ngôi sao|1.35|.85|1.88||170|102|5|f|table,mirror,seat,light|q.53 l1.4
 zspiral|Đèn chùm mưa pha lê|1.1|1.1|1.5||180|106|5|c|light|l.7
-zcase|Tủ kính châu báu|1.1|.5|2.1||200|114|6|f|store,light|l1.4`},
+zcase|Tủ kính châu báu|1.1|.5|2.1||200|114|6|f|store,light|l1.4
+zfiber|Đèn thác sợi quang|.5|.5|.62|1400||44|3|t|light,art|l.4
+zneon|Đèn neon cung trăng|1.2|.1|.95|1650||46|3|w|light,art|l.45,u1.2
+zplume|Đèn cây lông vũ|.95|.95|1.9|1900||50|4|f|light,art|l1.5
+zpeony|Bình mẫu đơn dát vàng|.9|.9|1.2|2200||54|5|f|flower,art|
+zlotusrug|Thảm hoa sen vàng|3|3|.02|2600||57|5|r|rug|
+zbubble|Cột đèn bong bóng|.55|.55|2|2800||60|5|f|light|l1
+zblossom|Cây đèn anh đào|1.5|1.5|2.15|3400||68|6|f|light,flower,plant|l1.5
+zcourt|Đèn chùm cung điện|1.6|1.6|1.5|4200||78|6|c|light|l.6
+zhalo|Vòng sáng vô cực|1.8|.5|1.9||115|80|4|f|light,art|l1
+zastro|Đồng hồ thiên văn|1.2|.16|1.2||135|88|5|w|art|u1
+zwhale|Đèn cá voi ngân hà|1.7|1.2|1.05||165|98|5|c|light,pet|l.4
+zhearth|Lò sưởi pha lê|1.8|.65|1.6||210|118|6|f|fire,light|l.6
+zreef|Vách bể cá san hô|2.6|.6|2.2||280|146|7|f|pet,water,light,art|l1.2`},
  {id:'canh',name:'Cảnh ngoài trời',style:'mong',icon:'ground',rows:`
 yrock|Đá tảng phủ rêu|1.1|.9|.7|110||7|1|f|plant|
 ypampas|Bụi lau hồng|.9|.9|1.5|130||8|1|f|plant|
@@ -66,7 +79,34 @@ yswan|Hồ thiên nga|3.6|2.8|1||200|114|5|f|water,pet,flower|a
 yfall|Thác cá chép|3.4|2.6|2.7||220|122|6|f|water,pet,plant|a
 yfount|Đài phun pha lê|2.6|2.6|2.7||240|130|7|f|water,light|l1.2 a
 ytree|Cây đèn lồng cổ thụ|3|3|3.8||260|138|7|f|plant,light|l2
-yisle|Đảo bay tí hon|2.4|2.4|3.6||300|155|8|f|art,plant,water,light|l1.8`}
+yisle|Đảo bay tí hon|2.4|2.4|3.6||300|155|8|f|art,plant,water,light|l1.8
+yjewel|Đèn lối đi pha lê|.5|.5|.95|320||15|2|f|light|l.7
+ytorch|Đuốc lửa vàng|.56|.56|1.85|680||25|3|f|light,fire|l1.5
+ymoons|Đèn cầu trăng|1.5|1.2|.95|1200||37|4|f|light,art|l.5
+yflam|Đôi hồng hạc|1.7|1.1|1.5|1700||48|4|f|pet,art|
+yfirepit|Bếp lửa sân vườn|3|3|.85|2900||67|5|f|fire,seat,light|q.42,l.5
+ytunnel|Đường hầm hoa đèn|2.7|3.2|2.7|3600||76|6|f|flower,light|l1.8
+ydandel|Bồ công anh khổng lồ|2.1|2.1|3||115|80|4|f|plant,light|l2
+yjets|Đài nhạc nước|3|3|2.3||250|134|7|f|water,light,music|l.6 a
+ydome|Vòm kính ngắm sao|3|3|2.4||290|150|7|f|seat,light,art|q.46,l1.5`},
+ {id:'ho',name:'Hồ bơi',style:'he',icon:'wave',rows:`
+wpool|Bể bơi gia đình|6|5|1.6|3200||72|3|f|water,play|l.4
+wslide|Bể cầu trượt xoắn|6.7|5.2|3.1|6800||114|6|f|water,play|l.4
+wlagoon|Hồ thác nhiệt đới|6.4|5|2.7||320|162|5|f|water,plant,play|l.4
+winfin|Bể vô cực|6.6|4|1.5||420|190|7|f|water,play|l.6
+wspa|Bồn sục pha lê|2.5|2.5|1||180|106|5|f|water,bath|l.5
+wdolphin|Cá heo phun nước|1.7|1.7|2.1||130|86|4|f|water,pet,art|
+wflam|Phao hồng hạc|1.1|1.25|1.1||45|44|2|t|play|
+wball|Bóng bãi biển|.44|.44|.44|130||8|1|t|play|
+wring|Phao bánh vòng|1|1|.4|260||12|1|t|play|
+wlotus|Đèn sen nổi|.56|.56|.3|340||16|1|t|light,flower|l.2
+wduck|Phao vịt vàng|1|1.15|1|520||22|2|t|play|
+wtowel|Ghế nằm có dù|2.4|2.5|2.5|980||33|2|f|seat|b.4
+wsplash|Vòm phun nước|2|.6|2.1|1250||39|3|f|play|
+wpalm|Dừa quấn đèn|2.1|2.1|3.4|1500||45|3|f|plant,light|l1.6
+wbar|Quầy nước ép|2.1|1.4|2.7|2300||59|4|f|food,table|
+wcabana|Giường mây bên hồ|2.3|2.2|2.4|2700||64|5|f|seat|b.46`}
 ];
 // Arches: how much of their width is open to walk through.
-export const gates={yarch:.68,yrain:.5,ystring:.86};
+export const gates={yarch:.68,yrain:.5,ystring:.86,ytunnel:.62,wsplash:.6};
+export const shelfIds=special.map(q=>q.id);
