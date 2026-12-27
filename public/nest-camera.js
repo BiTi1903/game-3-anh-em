@@ -126,7 +126,7 @@ export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false
  }
  function stand(){
   const p=clamp(eye.pitch,-1.5,1.55),c=Math.cos(p),d=chase?Math.min(eye.dist,boom):eye.dist,low=chase?eye.y-1:-1e9;
-  const far=d>100?Math.ceil((d+180)/100)*100:190;
+  const far=d>100?Math.ceil((d+230)/100)*100:300;
   if(camera.far!==far){camera.far=far;camera.updateProjectionMatrix()}
   if(mode==='first'){
    camera.position.set(eye.x,eye.y,eye.z);
