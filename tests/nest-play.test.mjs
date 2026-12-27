@@ -92,14 +92,14 @@ test('Each level opens more land, and the last ones open the largest garden',()=
  assert.equal(levels.length,15);assert.ok(lotOf(15).w>=36&&openings.length)
 });
 
-test('The three tourers make a complete crossing and keep their driver and original plan',()=>{
- for(const id of ['coralgt','tide','auroragt']){
+test('Every fine car makes a complete crossing and keeps its driver and original plan',()=>{
+ for(const id of ['coralgt','tide','auroragt','panthergt','neptunegt','royallimo','diamondgt','dragongt','novagt']){
   const {home,hero,play}=yard(h=>addItem(h,id,{x:6,z:7,r:90})),it=home.items[0],bridge={from:11.5,to:19.5,z:7.8,side:1};
   const original={...it};let landed=0,landingX;
   assert.ok(play.start(it));assert.ok(play.cross(bridge,n=>{assert.equal(n,bridge);landingX=hero.x;landed++}));
   play.stick(-1,0);assert.equal(play.driveTo(0,0),false);
   run(play,8);assert.equal(landed,1);assert.ok(landingX>21,id);assert.equal(hero.rest.it,it);assert.deepEqual(it,original);
-  assert.equal(hero.y>1,id==='auroragt');assert.ok(hero.actor.a.scale.y<.7);
+  assert.equal(hero.y>1,!!rides[id].fly);assert.ok(hero.actor.a.scale.y<.7);
   play.stop();assert.equal(hero.actor.a.scale.y,1)
  }
 });
@@ -145,3 +145,23 @@ test('A vehicle stays parked upstairs and a simultaneous driver takes the assign
  host.lift=()=>car;run(play,.12);assert.equal(hero.x,3);assert.equal(hero.z,4);
  play.stop();assert.deepEqual([it.x,it.z],[1,2]);assert.equal(hero.actor.a.scale.x,1)
 });
+
+test('Doors open for whoever gets in and out, exhaust fire dies when the car stands, and diamonds buy the finest',async()=>{
+ const {pose}=await import('../public/nest-motion.js'),{model}=await import('../public/nest-models.js'),{validNest,nestGems,nestState}=await import('../public/nest-rules.js');
+ for(const id of ['panthergt','neptunegt','royallimo','diamondgt','dragongt']){
+  const lids=model(id).parts.filter(p=>p.move.lid);assert.equal(lids.length,2,id);
+  // Both doors swing up or away from the seats, never through them.
+  for(const p of lids){
+   const box=(p.solid.computeBoundingBox(),p.solid.boundingBox),middle=box.getCenter(new T.Vector3()),shut=middle.clone().applyMatrix4(pose(new T.Matrix4(),p,0,{run:0,rev:0,gait:0,open:0})),open=middle.applyMatrix4(pose(new T.Matrix4(),p,0,{run:0,rev:0,gait:0,open:1}));
+   assert.ok(open.y>shut.y+.2||Math.abs(open.x)>Math.abs(shut.x)+.2,id)
+  }
+  const {home,play,host}=yard(h=>addItem(h,id,{x:0,z:3,r:0})),it=home.items[0],g=()=>host.bodies.get(it.n).userData.trip;
+  assert.ok(play.start(it));run(play,.5);assert.ok(g().open>.8,id+' opens');run(play,1.5);assert.equal(g().open,0,id+' shuts');
+  play.stick(0,1);run(play,1);assert.ok(g().gait>.4);play.stop();assert.equal(g().gait,0);
+  let widest=0;for(let t=0;t<3&&play.settle(.04);t+=.04)widest=Math.max(widest,g().open||0);
+  assert.ok(widest>.8,id+' lets the player out');assert.equal(g().open,0);assert.equal(play.busy,false)
+ }
+ const was=nestState({start:0,level:15,day:'x'}),now={...was,own:{...was.own,novagt:1}};
+ assert.equal(nestGems({nest:now},{nest:was}),items.novagt.gems);assert.equal(validNest({nest:now},{nest:was}),0);assert.ok(items.novagt.price>items.royallimo.price/2);
+ try{applyNumbers({'nest.gems.novagt.gems':1500,'nest.items.panthergt.price':30000});assert.equal(items.novagt.gems,1500);assert.equal(items.panthergt.price,30000)}finally{applyNumbers({})}
+})

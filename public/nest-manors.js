@@ -11,7 +11,9 @@ const n=numbers('nest.manors',{area:'nest',title:'Mẫu nhà trọn bộ',note:'
  colau:[68000,'Lâu đài cổ tích',gold],colauLevel:[7,'Lâu đài cổ tích mở ở cấp nhà',step],
  phale:[1800,'Lâu đài pha lê',gem],phaleLevel:[8,'Lâu đài pha lê mở ở cấp nhà',step],
  hoanggia:[120000,'Cung điện hoàng gia',gold],hoanggiaLevel:[9,'Cung điện hoàng gia mở ở cấp nhà',step],
- nganha:[2800,'Cung điện ngân hà',gem],nganhaLevel:[10,'Cung điện ngân hà mở ở cấp nhà',step]
+ nganha:[2800,'Cung điện ngân hà',gem],nganhaLevel:[10,'Cung điện ngân hà mở ở cấp nhà',step],
+ longcung:[4500,'Long Cung Đại Dương',gem],longcungLevel:[11,'Long Cung Đại Dương mở ở cấp nhà',step],
+ thiencung:[260000,'Thiên Cung Phượng Hoàng',gold],thiencungLevel:[12,'Thiên Cung Phượng Hoàng mở ở cấp nhà',step]
 });
 const find=(list,name)=>{const i=list.findIndex(q=>q?.name===name);if(i<0)throw Error('No finish '+name);return i};
 const w=name=>find(walls,name),f=name=>find(floors,name),r=name=>find(roofs,name),o=name=>find(openings,name);
@@ -86,6 +88,41 @@ const plans={
   put('bedcloud',1,-4.7,0,up({c:8}));put('night',-.3,-5.65,0,up());put('night',2.3,-5.65,0,up());put('lampmoon',-.3,-5.65,0,up({y:.52}));put('lampmoon',2.3,-5.65,0,up({y:.52}));put('zrug',.8,-2.4,0,up());put('wardrobe3',3.65,-3.6,270,up());put('vanity',3.7,-.4,270,up());put('stool',3,-.4,0,up());put('telescope',-.4,1.1,190,up());put('zmoon',.6,-1.4,0,up({y:1.4}));put('clawtub',-3.3,.4,90,up());put('basin',-1.9,1.7,180,up());put('toilet',2.4,1.5,180,up());put('candles',-3.6,1.6,0,up());
   for(let i=0;i<2;i++)put('ymoonway',0,5.7+i*2.4);pair(put,'ystreet',1.8,5.4);pair(put,'ystreet',1.8,9);pair(put,'ybells',3.4,5.4);pair(put,'yshroom',5.6,6.4);pair(put,'ybells',7.6,4.2);pair(put,'ystring',7.6,8.4);pair(put,'benchout',7.6,7.6,180);pair(put,'ywillow',11.6,5);pair(put,'ybells',10,8.6);put('fountain',-4.6,9);put('yshroom',4.6,9.2);
   home.roof=[r('Mái thiên văn'),3]
+ },
+ longcung:({home,room,open,put})=>{
+  const shell=w('Khảm xà cừ long cung'),wave=f('Sàn sóng ngọc trai'),marble=f('Cẩm thạch trắng'),door=o('Cửa vỏ sò ngọc trai'),win=o('Cửa sổ đáy biển');
+  room(-13,-6,-7,2,marble,shell,shell);room(7,-6,13,2,marble,shell,shell);room(-7,-9,7,5,wave,shell,shell);room(-5,-7,5,3,wave,shell,shell,1);room(-3,-5,3,1,wave,shell,shell,2);
+  open(-1,5,0,door);open(0,5,0,door);open(-7,-2,1,door);open(7,-2,1,door);for(const x of [-6,-4,-3,2,3,5])open(x,5,0,win);for(const x of [-12,-10,-8,7,9,11])open(x,2,0,win);for(const x of [-13,13])for(const z of [-5,-3,-1])open(x,z,1,win);for(const x of [-5,-2,1,4])open(x,-9,0,win);
+  for(const x of [-4,-2,-1,0,1,3])open(x,3,0,win,1);for(const x of [-5,5])for(const z of [-6,-1,1])open(x,z,1,win,1);for(const x of [-3,2])open(x,-7,0,win,1);for(const x of [-2,-1,0,1])open(x,1,0,win,2);for(const x of [-3,3])for(const z of [-4,-2])open(x,z,1,win,2);
+  pair(put,'stairroyal',3.5,-3.5);put('fountain',0,1.3,0,{s:120});put('rugroyal',0,-5.6,0,{s:120});put('royalsofa',0,-8.4,0,{s:120});pair(put,'chairroyal',1.75,-7,60);put('coffee',0,-6.6);put('trophy',0,-6.6,0,{y:.42});pair(put,'fishtank',2.6,-8.68);pair(put,'fishtank',5.2,-8.68);pair(put,'ystreet',1.6,-3.2);pair(put,'ybells',1.9,4.2);
+  put('sofal',-5.2,2.4,90);put('rugr',-4.4,1.9);put('glasstable',-3.9,1.9,90);put('aquarium',-3.9,1.9,90,{y:.42});put('armchair',-4.3,.2,20);put('lamparc',-6.3,.3,40);put('grand',5.2,2.2,300);put('stool',4,2.9);put('recorder',6.6,4.2,270);put('planter',6.7,.2,90);pair(put,'cabinet',6.7,-6,90);pair(put,'topiary',6.3,-7.8);
+  for(const [x,z] of [[0,3.3],[0,-1.4],[-4.6,1.6],[4.6,1.6],[-4.8,-5.8],[4.8,-5.8]])put('chandelier',x,z,0,{y:1.7});pair(put,'sconce',6.94,-1,90,{y:1.55});
+  put('fridge',-12.55,-5.6);put('counter',-11.6,-5.64);put('countersink',-10.6,-5.64);put('stovewood',-9.6,-5.6);put('counter',-8.6,-5.64);put('coffeemaker',-8.6,-5.66,0,{y:.88});put('bread',-11.6,-5.66,0,{y:.88});put('island',-10.4,-3.9);put('fruit',-10.4,-3.9,0,{y:.92});put('barstool',-10.9,-3.2,180);put('barstool',-9.9,-3.2,180);
+  put('tableroyal',-10.4,-.5);around(put,'chairroyal',[[-11.2,-1.35,0],[-10.4,-1.35,0],[-9.6,-1.35,0],[-11.2,.35,180],[-10.4,.35,180],[-9.6,.35,180]]);put('candles',-10.9,-.5,0,{y:.78});put('candles',-9.9,-.5,0,{y:.78});put('roses',-10.4,-.5,0,{y:.78});put('chandelier',-10.4,-.5,0,{y:1.7});put('chandelier',-10.4,-3.8,0,{y:1.7});
+  put('jacuzzi',10.2,-4.2);put('clawtub',12.4,-.8,90);put('shower',12.4,-5.4);put('vanityroyal',8.2,-5.72);put('basin',7.35,-4.4,90);put('toilet',7.8,1.5,180);put('palmpot',12.3,1.2);put('monstera',8.1,-3);put('rugr',10.3,-.6);put('lounge',10.2,.6,90);put('towel',7.06,-.6,90,{y:.95});put('duck',12.4,-.5,20,{y:.62});put('chandelier',10.2,-1.4,0,{y:1.7});put('candles',11.8,-4.9);
+  put('stairroyal',2.5,-1.5,0,{f:1});for(const x of [-1.8,-.6,.6,1.8])put('bookcase',x,-6.75,0,up());pair(put,'fishtank',4.65,1.7,90,up());put('desk',0,-5,180,up());put('chairroyal',0,-5.8,0,up());put('globe',-.4,-5,0,up({y:.76}));put('lamptable',.45,-5,0,up({y:.76}));put('telescope',-4,-6,150,up());put('piano',-1.6,-2.2,90,up());put('stool',-.85,-2.2,0,up());
+  put('cloudsofa',-2.6,1.1,90,up());put('rugcloud',-1.2,1.1,90,up());put('coffeer',-1.2,1.1,0,up());put('aquarium',-1.2,1.1,0,up({y:.42}));put('cloudsofa',.6,2.3,180,up());put('beanbag',3.6,2.2,200,up());pair(put,'snake',4.6,-6.6,0,up());put('chandelier',-1.2,.8,0,up({y:1.7}));put('chandelier',0,-4.6,0,up({y:1.7}));pair(put,'mirrorsun',4.94,-4.5,90,up({y:1.2}));
+  put('bedroyal',0,-3.7,0,{f:2,c:6});pair(put,'night',1.4,-4.65,0,{f:2});pair(put,'lampmoon',1.4,-4.65,0,{f:2,y:.52});put('rugr',0,-1.4,0,{f:2});put('vanityroyal',-2.65,-.7,90,{f:2});put('stool',-1.9,-.7,0,{f:2});put('wardrobe3',-1.1,.65,180,{f:2});put('armchair',-2.3,.4,120,{f:2});put('chandelier',0,-1.3,0,{f:2,y:1.7});
+  for(let i=0;i<3;i++)put('ymoonway',0,6.7+i*2.4);pair(put,'ystreet',1.9,6.6);pair(put,'ystreet',1.9,10.6);pair(put,'ybells',3.3,8.6);pair(put,'yshroom',5.2,10.6);pair(put,'pond',10.8,6.6,0,{s:130});pair(put,'ybells',9,4.2);pair(put,'ybells',12.4,4.4);pair(put,'palm',14.4,9.6);pair(put,'palm',14.6,3);pair(put,'benchout',8.4,10.8,160);pair(put,'flowerround',11.6,10.8);pair(put,'ystreet',12.4,8.8);pair(put,'topiary',3,12);
+  home.roof=[r('Mái vảy rồng biển'),4]
+ },
+ thiencung:({home,room,open,put})=>{
+  const jade=w('Bạch ngọc phượng hoàng'),lotus=f('Sàn sen lửa'),dark=f('Cẩm thạch đen'),door=o('Cửa phượng hoàng'),win=o('Cửa sổ nguyệt đăng'),way=o('Lối đi');
+  for(const s of [-1,1]){const box=(x1,z1,x2,z2,...rest)=>room(s<0?-x2:x1,z1,s<0?-x1:x2,z2,...rest);box(9,-7,15,0,dark,jade,jade);box(7,-4,9,-1,lotus,jade,jade);box(10,-6,14,-1,lotus,jade,jade,1)}
+  room(-7,-9,7,4,lotus,jade,jade);room(-5,-7,5,2,lotus,jade,jade,1);room(-3,-5,3,0,lotus,jade,jade,2);
+  open(-1,4,0,door);open(0,4,0,door);for(const x of [-6,-4,-3,2,3,5])open(x,4,0,win);for(const x of [-7,7])for(const z of [-3,-2])open(x,z,1,way);for(const x of [-9,9])for(const z of [-3,-2])open(x,z,1,way);for(const x of [-8,7])open(x,-1,0,win);
+  for(const x of [-14,-12,-10,9,11,13])open(x,0,0,win);for(const x of [-15,15])for(const z of [-6,-4,-2])open(x,z,1,win);for(const x of [-5,-2,1,4])open(x,-9,0,win);for(const x of [-13,-12,11,12])open(x,-1,0,win,1);for(const x of [-14,14])for(const z of [-5,-3])open(x,z,1,win,1);
+  for(const x of [-4,-2,-1,0,1,3])open(x,2,0,win,1);for(const x of [-5,5])for(const z of [-6,-1,0])open(x,z,1,win,1);for(const x of [-2,-1,0,1])open(x,0,0,win,2);for(const x of [-3,3])for(const z of [-4,-2])open(x,z,1,win,2);
+  pair(put,'stairroyal',3.5,-3.5);put('rugroyal',0,-6,0,{s:130});put('royalsofa',0,-8.4,0,{s:130});pair(put,'chairroyal',1.9,-7.1,60);put('coffee',0,-6.6);put('candles',-.25,-6.6,0,{y:.42});put('candles',.25,-6.6,0,{y:.42});pair(put,'clockbig',2,-8.75);pair(put,'fireplace',5,-8.7);pair(put,'rugbear',5,-7.1,0);put('rugrun',0,2.3,90);put('rugrun',0,-.7,90);pair(put,'mai',1.9,3.2);pair(put,'dao',6.2,3.2);
+  put('sap',-4.9,.8);put('teaset',-4.9,.8,0,{y:.45});put('armchair',-4.9,2.4,180);put('tuche',-6.7,.6,90);put('screen',-4.9,-.7);put('grand',4.9,1.2,300);put('stool',3.7,1.9);put('recorder',6.6,-.4,270);pair(put,'console',6.75,-5.6,90);pair(put,'vase',6.75,-5.6,0,{y:.8});
+  for(const [x,z] of [[0,2],[0,-1.8],[0,-6],[-4.9,.8],[4.9,.8],[-5,-6.6],[5,-6.6],[-8,-2.5],[8,-2.5]])put('chandelier',x,z,0,{y:1.7});pair(put,'swords',6.94,-7.4,90,{y:1.2});pair(put,'longden',1.9,.4,0,{y:1.8});
+  put('stairroyal',-10.5,-3.5);put('stovewood',-14.47,-6.6);put('counter',-13.4,-6.64);put('countersink',-12.4,-6.64);put('counter',-11.4,-6.64);put('fridgeretro',-9.5,-6.6);put('bread',-11.4,-6.66,0,{y:.88});put('pot',-13.4,-6.66,0,{y:.88});put('tableroyal',-13,-3.2,90);around(put,'chairroyal',[[-13.85,-4,90],[-13.85,-3.2,90],[-13.85,-2.4,90],[-12.15,-4,270],[-12.15,-3.2,270],[-12.15,-2.4,270]]);put('roses',-13,-3.2,0,{y:.78});put('nguqua',-13,-4,0,{y:.78});put('chandelier',-13,-3.2,0,{y:1.7});put('ficus',-14.4,-.6);
+  put('stairroyal',10.5,-3.5);put('jacuzzi',13.4,-5.4);put('clawtub',14.4,-1.6,90);put('vanityroyal',11.4,-6.72);put('basin',10.2,-6.7);put('toilet',9.5,-6.5);put('shower',12.3,-.6);put('palmpot',9.7,-.6);put('rugr',12.9,-2.6);put('towel',14.94,-2.5,270,{y:.95});put('candles',12.2,-6.6);put('chandelier',12.9,-2.6,0,{y:1.7});
+  put('drums',-12.6,-5.2,20,up());put('guitar',-11.4,-5.5,0,up());put('piano',-13.6,-2.5,90,up());put('stool',-12.9,-2.5,0,up());put('chandelier',-12,-3.4,0,up({y:1.7}));put('telescope',12.6,-1.9,200,up({s:120}));put('bookcase',13,-5.75,0,up());put('bookcase',11.8,-5.75,0,up());put('beanbag',13.2,-3.6,300,up());put('rugr',12.6,-3.4,0,up());put('chandelier',12.4,-3.4,0,up({y:1.7}));
+  put('stairroyal',2.5,-2.5,0,{f:1});for(const x of [-1.8,-.6,.6,1.8])put('bookcase',x,-6.75,0,up());put('desk',0,-5.2,180,up());put('chairroyal',0,-6,0,up());put('globe',-.4,-5.2,0,up({y:.76}));put('trophy',.4,-5.2,0,up({y:.76}));put('pooltable',-.6,-2.4,0,up());put('royalsofa',-3.2,1.5,180,up());put('royalsofa',3.2,1.5,180,up());put('rugroyal',0,.5,0,up());put('coffeer',0,.5,0,up());put('teaset',0,.5,0,up({y:.42}));pair(put,'cabinet',4.72,-5.4,90,up());pair(put,'lamparc',4.2,.3,60,up());for(const z of [.4,-2.6,-5.2])put('chandelier',0,z,0,up({y:1.7}));
+  put('bedroyal',0,-3.7,0,{f:2,c:3});pair(put,'night',1.4,-4.65,0,{f:2});pair(put,'lamptable',1.4,-4.65,0,{f:2,y:.52});put('rugroyal',0,-1.5,0,{f:2,s:80});put('vanityroyal',-2.65,-1.2,90,{f:2});put('stool',-1.9,-1.2,0,{f:2});put('wardrobe3',-1,-.38,180,{f:2});put('chandelier',0,-1.6,0,{f:2,y:1.7});pair(put,'sconce',1,-4.94,0,{f:2,y:1.9});
+  for(let i=0;i<3;i++)put('ymoonway',0,5.6+i*2.4,0);put('fountain',-6.2,8.6,0,{s:130});put('fountain',6.2,8.6,0,{s:130});pair(put,'ystreet',1.8,5.6);pair(put,'ystreet',1.8,9.6);pair(put,'topiary',1.9,7.6);pair(put,'mai',3.6,5.4,0,{s:120});pair(put,'dao',8.6,5.4,0,{s:120});pair(put,'flowerround',3.6,10.8);pair(put,'flowerround',8.8,10.8);pair(put,'ywish',12.6,8.6);pair(put,'postlamp',10.2,7.6);pair(put,'ybells',11,3);pair(put,'ybells',13.6,3);pair(put,'benchout',6.2,11.6,180);pair(put,'sakura',15,3.6);pair(put,'flowerbed',12,1.6);pair(put,'ystring',5.2,12.8);
+  home.roof=[r('Mái ngói phượng hoàng'),0]
  }
 };
 const said={
@@ -93,7 +130,9 @@ const said={
  colau:['Lâu đài cổ tích','Tháp mái nhọn cắm cờ, tường đá leo hoa hồng, phòng ngủ công chúa.'],
  phale:['Lâu đài pha lê','Tường, tháp và mái mài từ pha lê, ánh lên bảy sắc khi bạn xoay góc nhìn.'],
  hoanggia:['Cung điện hoàng gia','Vòm lớn dát vàng, cẩm thạch, cầu thang đôi, phòng tiệc và phòng nhạc.'],
- nganha:['Cung điện ngân hà','Tháp đêm mang các hành tinh, vòng thiên văn vàng, sàn kính đầy sao.']
+ nganha:['Cung điện ngân hà','Tháp đêm mang các hành tinh, vòng thiên văn vàng, sàn kính đầy sao.'],
+ longcung:['Long Cung Đại Dương','Ba tầng khảm xà cừ, rồng vàng canh viên ngọc trai trên đỉnh, cá heo bay quanh tháp, thác nước và sứa phát sáng.'],
+ thiencung:['Thiên Cung Phượng Hoàng','Điện ngọc ba tầng mái lửa, hai lầu phụ, phượng hoàng vỗ cánh trước vầng mặt trời, đèn trời bay lên cả đêm.']
 };
 const made=new Map();
 // Everything one house brings, worked out the first time somebody asks.
@@ -106,8 +145,9 @@ function build(id){
  made.set(id,made1);return made1
 }
 const fits=(b,lot)=>lot.w/2>=b.w&&lot.d/2>=b.d&&lot.floors>=b.floors&&lot.room>=b.count;
+const gemmed=new Set(['phale','nganha','longcung']);
 export const manors=Object.fromEntries(Object.entries(said).map(([id,[name,say]])=>[id,{
- id,name,say,get [id==='phale'||id==='nganha'?'gems':'price'](){return n[id]},
+ id,name,say,get [gemmed.has(id)?'gems':'price'](){return n[id]},
  get plan(){return build(id).plan},get own(){return build(id).own},get counts(){return build(id).counts},get skins(){return build(id).skins},get count(){return build(id).count},get floors(){return build(id).floors},
  // Never before the land can hold it, whatever the admin page says.
  get level(){for(let l=n[id+'Level'];l<=15;l++)if(fits(build(id),lotOf(l)))return l;return 15}

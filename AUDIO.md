@@ -48,6 +48,8 @@ Kiểm tra: `node --test tests/sound.test.mjs`. Sau `npm run build:github`, `nod
 
 ## Nguồn
 
+Tiếng khởi động của sáu siêu xe (`o.hyper`, `o.limo`, `o.wyrm`, `o.nova`) do `scripts/sound/cars.py` tính ra, không dùng bản thu nào.
+
 Chỉ dùng bản thu CC0 hoặc thuộc phạm vi công cộng. Tên, tác giả và địa chỉ từng bản nằm ở `scripts/sound/sources.json`.
 
 - [FSD50K](https://huggingface.co/datasets/Fhrozen/FSD50k), chỉ lấy các bản ghi CC0 của Freesound.

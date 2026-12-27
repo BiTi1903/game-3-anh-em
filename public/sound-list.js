@@ -8,7 +8,7 @@ export const packs={
  guard:'g.plant:2 g.sun g.star g.combo g.boost g.drop g.card g.throw:3 g.hit:3 g.cold:2 g.corn:2 g.grape:2 g.starhit:2 g.clink:2 g.break g.fire:3 g.blaze g.thorn g.boom g.burst:2 g.wind g.beam g.sleep g.heal g.shield g.roll g.dash g.back g.reborn g.bite:4 g.eaten g.down:2 g.balloon:2 g.jump:2 g.shell g.bear g.monkey g.slime g.mud g.hex g.kite g.medic g.blazefoe g.whack:2 g.mole:2 g.oops g.snatch',
  boss:'g.bigdown g.stomp g.wave g.big g.omen g.portal g.tide g.ebb g.gale g.erupt g.bolt g.win g.lose g.boss0 g.boss1 g.boss2 g.boss3 g.boss4 g.boss5 g.boss6 g.boss7 g.honey g.root g.freeze g.eclipse g.ink g.vault',
  tune:'t.piano:4 t.grand:3 t.guitar:3 t.drums:3 t.flute:3 t.radio:3 t.arcade:3 t.swing t.fountain',
- yard:'o.motor o.car o.horn o.bike o.heli o.plane o.burner o.skate o.siren o.sleigh o.whinny o.moo o.icecream o.boing:2 o.basket o.slide o.tom:2 o.door o.doorbell o.snow',
+ yard:'o.motor o.car o.horn o.bike o.heli o.plane o.burner o.skate o.siren o.sleigh o.whinny o.moo o.icecream o.boing:2 o.basket o.slide o.tom:2 o.door o.doorbell o.snow o.hyper o.wyrm o.limo o.nova',
  sky:'o.thunder:5 o.dragon:3 o.whale:3'
 };
 // The air of a place: seconds of its loop, then what lives there and in how many takes.

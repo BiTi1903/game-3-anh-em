@@ -10,6 +10,20 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Nhân vật ngồi ghế đàn thay vì đứng, tay đánh theo nốt, cầm đàn ghi-ta và dùi gõ. Camera lại gần khi vào bài.
 - Đánh đàn không có thưởng. Sao và bài đã đàn lưu trên máy đang chơi. Người ở cùng nhà thấy dáng đánh đàn nhưng không nghe bài.
 - Đã chơi thử cả bốn cách ở màn dọc, ngang và web 1272 x 605 trên máy ảo. Chưa kiểm tra: nghe bằng tai, độ trễ tiếng trên điện thoại thật và tai nghe bluetooth, nhịp hai bài Bắc kim thang và Lý cây đa.
+## 27/12/2026 · Tổ Ấm: hai cung điện Long Cung Đại Dương và Thiên Cung Phượng Hoàng (PR 119)
+
+- **Long Cung Đại Dương**: ba tầng khảm xà cừ, mái vảy rồng, rồng vàng canh ngọc trên đỉnh, đàn cá, cá heo, sứa phát sáng, hai thác nước trước nhà. 4.500 kim cương, cấp nhà 11, kèm 142 món đồ.
+- **Thiên Cung Phượng Hoàng**: điện ba tầng và hai lầu phụ, mái ngói lửa, phượng hoàng vỗ cánh trước vầng mặt trời, đèn trời bay lên. 260.000 vàng, cấp nhà 12, kèm 157 món đồ.
+- Mỗi nhà có tường, sàn, mái, cửa và cửa sổ riêng. Giá và cấp mở sửa trong admin, nhóm Mẫu nhà trọn bộ.
+- Phần trên mái cử động được. Khung xem thử tự lùi để thấy trọn đỉnh nhà, áp dụng cho cả năm mẫu cũ. Script vẽ ảnh mái chạy lại được.
+- Đã mua, xem thử và dựng nhà trên máy ảo ở khung điện thoại dọc, ngang và máy tính. Cảnh nặng hơn cung điện hoàng gia khoảng 45%. Chưa thử độ mượt trên điện thoại thật.
+## 27/12/2026 · Tổ Ấm: sáu siêu xe đắt nhất (PR 118)
+
+- Mua bằng vàng: Hắc Báo V12 (26.000, nhà cấp 8), Hải Vương GT (34.000, cấp 10), Long Xa Hoàng Đế bốn chỗ (45.000, cấp 12).
+- Mua bằng kim cương: Kim Cương Hồng (650, cấp 9), Hỏa Long Thần Tốc biết bay (880, cấp 11), Phi Thuyền Tinh Vân biết bay (1.200, cấp 13).
+- Lên và xuống xe thì cửa mở rồi khép lại, trừ phi thuyền. Lửa ống xả chỉ hiện khi xe chạy. Hỏa Long vỗ cánh. Bốn tiếng khởi động mới do máy tính tạo ra, không lấy bản thu của ai.
+- Giá, cấp, tốc độ và điểm tiện nghi sửa trong admin, mục Con số.
+- Đã lái thử cả sáu xe trên máy ảo, người lái hiện đủ. Chưa thử trên điện thoại thật, chưa đi chung xe bằng hai máy thật, chưa ai nghe tiếng máy bằng tai.
 ## 28/12/2026 · Tổ Ấm: ba bộ Tele siêu phẩm (PR 121)
 
 - Cửa hàng Hiệu ứng Tele có nhóm Siêu phẩm: Phượng Hoàng Lửa 900, Song Long Chầu Nguyệt 1.400, Cổng Thần Vũ Trụ 2.200 kim cương. Giá sửa trong admin ở nhóm Hiệu ứng Tele.

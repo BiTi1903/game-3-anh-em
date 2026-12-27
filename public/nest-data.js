@@ -57,6 +57,7 @@ export const kinds={seat:'ghế',sofa:'sofa',bed:'giường',table:'bàn',store:
 // place (f floor, r rug, w wall, t on a table, c ceiling) | style | kinds | more
 //   l  height of a lamp   (what may stand on a piece is measured in nest-tops.js)
 //   q  height of a seat   b height of a mattress     u  usual height on a wall
+//   g  diamonds, for a piece that gold cannot buy
 const rows=`
 sofa2|Sofa đôi|khach|1.7|.85|.85|260|12|1|f|moc|seat,sofa|q.42
 sofa3|Sofa dài ba chỗ|khach|2.3|.9|.85|420|17|2|f|hien|seat,sofa|q.42
@@ -353,6 +354,12 @@ road|Đường nhựa|vuon|2|2|.03|60|3|1|r|hien|rug|
 coralgt|San Hô GT|xe|1.86|3.58|1.38|7200|110|5|f|sang|play,ride|
 tide|Thủy Triều S|xe|1.86|3.58|1.14|8400|124|7|f|sang|play,ride|
 auroragt|Xe bay Cực Quang|xe|2.68|3.62|1.37|12500|152|9|f|hien|play,ride|
+panthergt|Hắc Báo V12|xe|2|3.9|1.3|26000|210|8|f|hien|play,ride|
+neptunegt|Hải Vương GT|xe|2|4|1.3|34000|235|10|f|hien|play,ride|
+royallimo|Long Xa Hoàng Đế|xe|1.9|4|1.55|45000|270|12|f|sang|ride|
+diamondgt|Kim Cương Hồng|xe|2.2|3.9|1.3|0|250|9|f|sang|play,ride,light|g650
+dragongt|Hỏa Long Thần Tốc|xe|2.4|4.1|1.6|0|290|11|f|sang|play,ride|g880
+novagt|Phi Thuyền Tinh Vân|xe|2.8|3.8|1.25|0|320|13|f|hien|play,ride,light|g1200
 `;
 const num=s=>Number(s)||0;
 // A piece of a collection opens in its own way, so its row has no level.
@@ -372,7 +379,7 @@ export const isStair=id=>id==='stairs'||items[id]?.cat==='thang';
 export const items=Object.fromEntries([...rows.trim().split('\n'),...rare,...fancy,...flights].map(line=>{
  const [id,name,cat,w,d,h,price,comfort,level,kind,style,tags,more='']=line.split('|'),extra={};
  for(const part of more.split(/[ ,]/))if(part)extra[part[0]]=part.length>1?num(part.slice(1)):1;
- return [id,{id,name,cat,w:num(w),d:num(d),h:num(h),price:num(price),gems:stones[id]||0,comfort:num(comfort),level:num(level),kind,style,tags:tags.split(','),
+ return [id,{id,name,cat,w:num(w),d:num(d),h:num(h),price:num(price),gems:stones[id]||extra.g||0,comfort:num(comfort),level:num(level),kind,style,tags:tags.split(','),
   free:basics.has(id)?1:0,top:heightOf(id),hang:hangs[id]||null,lamp:extra.l??0,seat:extra.q||0,lie:extra.b||0,up:extra.u||0,live:!!extra.a}]
 }));
 const gold={unit:'vàng'},stars={unit:'điểm'},step={unit:'cấp',min:1,max:15};
@@ -411,7 +418,8 @@ export const walls=[
  // `cap` is what the top and the foot of such a wall are made of.
  {...grand('kinh',paper('Vách kính trong suốt','clearpane','#cfeaf5','#39424e',3000,5)),cap:[0x39424e,'metal']},{...grand('colau',paper('Đá lâu đài leo hồng','keep','#f8e6dc','#ee86a4',3000,7)),cap:[0xf6d9d6,'satin']},
  {...grand('hoanggia',paper('Cẩm thạch hoàng cung','court','#f7f0e2','#e0aa3e',4000,9)),cap:[0xf0bd4e,'metal']},{...grand('phale',paper('Vách pha lê','facets','#55aef0','#dc7cea',5000,8)),cap:[0xe4ecf8,'metal']},
- {...grand('nganha',paper('Đá đêm sao vàng','firmament','#1f1d56','#ecbf5c',5000,10)),cap:[0xe8b850,'metal']}
+ {...grand('nganha',paper('Đá đêm sao vàng','firmament','#1f1d56','#ecbf5c',5000,10)),cap:[0xe8b850,'metal']},
+ {...grand('longcung',paper('Khảm xà cừ long cung','nacre','#e4f7fb','#e2ad45',6000,11)),cap:[0xf0bd4e,'metal']},{...grand('thiencung',paper('Bạch ngọc phượng hoàng','phoenixcourt','#fff3df','#d9482f',6000,12)),cap:[0xf0bd4e,'metal']}
 ];
 export const floors=[
  paper('Gỗ sồi','planks','#dcab74','#c08d56'),paper('Gỗ óc chó','planks','#9c6a45','#7f5233'),paper('Gỗ bạch dương','planks','#f0dcbc','#dcc49c'),paper('Gạch kem','tile','#f6ecdc','#ddccb2'),
@@ -426,7 +434,8 @@ export const floors=[
  paper('Thảm cỏ hoa','meadow','#8ccf6c','#74b853',800,5),paper('Băng xanh','frost','#a8daf2','#f4fcff',1700,7),paper('Cẩm thạch ngọc','jade','#7cc4a0','#e6fff1',2400,8),
  paper('Gạch dát vàng','goldtile','#d2911f','#7c4a0c',3600,9),paper('Mây bồng','cloudbed','#dcecff','#ffffff',5200,10),
  paper('Gạch terrazzo','terrazzo','#f5eee6','#d4605f'),paper('Gạch khối lập phương','cubes','#f4eee4','#6f8aa3',560,4),paper('Lục giác viền vàng','hexgold','#f7f4f0','#d6a548',980,5),
- paper('Gạch men lam Bát Tràng','porcelain','#f6f9fd','#2756a6',1300,6),paper('Gạch vảy ngọc trai','pearlscale','#7fd8cf','#d8a94c',1800,7),paper('Gạch sao Địa Trung Hải','zellige','#f0dcb4','#0f7672',2200,8),paper('Gạch cực quang','aurora','#141c4a','#4dffb8',4400,10)
+ paper('Gạch men lam Bát Tràng','porcelain','#f6f9fd','#2756a6',1300,6),paper('Gạch vảy ngọc trai','pearlscale','#7fd8cf','#d8a94c',1800,7),paper('Gạch sao Địa Trung Hải','zellige','#f0dcb4','#0f7672',2200,8),paper('Gạch cực quang','aurora','#141c4a','#4dffb8',4400,10),
+ grand('longcung',paper('Sàn sóng ngọc trai','tidepearl','#58d3dc','#f1c35a',6000,11)),grand('thiencung',paper('Sàn sen lửa','sunlotus','#fff1da','#e0523a',6000,12))
 ];
 // How the roof rises from its edge. The outline follows the walls.
 export const roofs=[
@@ -437,7 +446,8 @@ export const roofs=[
  only({name:'Mái vòm vàng',form:'onion',look:'gold',price:5000,level:9}),{name:'Mái bánh kem',form:'dome',look:'cream',price:1300,level:6},
  grand('kinh',{name:'Mái kính bay',form:'flat',look:'sky',price:3000,level:5}),grand('colau',{name:'Mái tháp cổ tích',form:'steep',look:'fairy',price:3000,level:7}),
  grand('hoanggia',{name:'Mái vòm hoàng cung',form:'mansard',look:'royal',price:4000,level:9}),grand('phale',{name:'Mái tháp pha lê',form:'steep',look:'crystal',price:5000,level:8}),
- grand('nganha',{name:'Mái thiên văn',form:'dome',look:'astral',price:5000,level:10})
+ grand('nganha',{name:'Mái thiên văn',form:'dome',look:'astral',price:5000,level:10}),
+ grand('longcung',{name:'Mái vảy rồng biển',form:'dome',look:'sea',price:6000,level:11}),grand('thiencung',{name:'Mái ngói phượng hoàng',form:'curve',look:'phoenix',price:6000,level:12})
 ];
 export const roofColors=[['Ngói đỏ','#d9634a'],['Ngói cam','#e98d4c'],['Hồng dâu','#ee8fa3'],['Xanh biển','#4f8fc4'],['Xanh ngọc','#3f9c93'],['Xanh rêu','#6a8f5a'],['Tím oải hương','#9a83cc'],['Nâu socola','#8a5a44'],['Xám đá','#6d7683'],['Rơm vàng','#dcb35c'],['Trắng tuyết','#f1f4f6']];
 // What fills an opening. `door` lets people through.
@@ -453,7 +463,9 @@ export const openings=[null,
  grand('colau',{name:'Cửa lâu đài',door:true,form:'archdoor',color:0xe58aa4,look:'satin',leaf:[0x9b5a3c,'wood'],price:900,level:7}),
  grand('hoanggia',{name:'Cửa vàng hoàng cung',door:true,form:'archdoor',color:0xf0bd4e,look:'metal',leaf:[0xfff6e4,'satin'],crest:'sun',price:1500,level:9}),grand('hoanggia',{name:'Cửa sổ vòm dát vàng',form:'archwin',color:0xf0bd4e,look:'metal',price:900,level:9}),
  grand('phale',{name:'Cửa pha lê',door:true,form:'archdoor',color:0xe4ecf8,look:'metal',leaf:[0x8f8cf4,'gem'],crest:'gem',price:1500,level:8}),
- grand('nganha',{name:'Cửa trăng sao',door:true,form:'archdoor',color:0xe8b850,look:'metal',leaf:[0x2b2a6b,'gloss'],crest:'moon',price:1500,level:10}),grand('nganha',{name:'Cửa sổ tinh tú',form:'archwin',color:0xe8b850,look:'metal',lit:0xbfb4ff,price:900,level:10})
+ grand('nganha',{name:'Cửa trăng sao',door:true,form:'archdoor',color:0xe8b850,look:'metal',leaf:[0x2b2a6b,'gloss'],crest:'moon',price:1500,level:10}),grand('nganha',{name:'Cửa sổ tinh tú',form:'archwin',color:0xe8b850,look:'metal',lit:0xbfb4ff,price:900,level:10}),
+ grand('longcung',{name:'Cửa vỏ sò ngọc trai',door:true,form:'archdoor',color:0xf0bd4e,look:'metal',leaf:[0x37bfc9,'gloss'],crest:'shell',price:1800,level:11}),grand('longcung',{name:'Cửa sổ đáy biển',form:'archwin',color:0xf0bd4e,look:'metal',lit:0x7fe6f4,bright:true,price:1000,level:11}),
+ grand('thiencung',{name:'Cửa phượng hoàng',door:true,form:'archdoor',color:0xf0bd4e,look:'metal',leaf:[0xc23224,'gloss'],crest:'flame',price:1800,level:12}),grand('thiencung',{name:'Cửa sổ nguyệt đăng',form:'round',color:0xf0bd4e,look:'metal',lit:0xffca7a,bright:true,price:1000,level:12})
 ];
 export const grounds=[{name:'Cỏ xanh',a:'#8fcf6a',b:'#79bd58',price:0,level:1},{name:'Cỏ mùa thu',a:'#d9b85e',b:'#c79f49',price:260,level:3},{name:'Tuyết trắng',a:'#f4f8fc',b:'#dfe9f3',price:320,level:2},{name:'Bãi cát',a:'#f3dcab',b:'#e6c98f',price:260,level:3},{name:'Đồng hoa',a:'#a6d977',b:'#8cc860',price:480,level:5},
  // `edge` is the colour of the soil and the tufts at the rim.
@@ -518,7 +530,8 @@ export const rideSpeed=numbers('nest.rides',{area:'nest',title:'Tốc độ xe c
  bicycle:3.2,ebike:3.8,tandem:3.2,trike:2.2,kickscooter:3,skateboard:3.6,scooter:4.4,xemay:4.2,sportbike:6,
  pony:4.2,buffalo:1.9,xichlo:2.6,foodcart:1.8,tuktuk:4,golfcart:3.4,car:4.6,jeep:5,icecream:3.6,
  pickup:4.6,police:5.6,digger:1.7,camper:4,firetruck:5,racecar:7,hotrod:6.2,convertible:5.2,bus:3.8,
- carriage:3,tractor:2.4,sleigh:4.4,hbumper:3,gcloud:3.2,airballoon:2.2,helicopter:5.4,biplane:6.4,coralgt:7.8,tide:8.4,auroragt:7.6
+ carriage:3,tractor:2.4,sleigh:4.4,hbumper:3,gcloud:3.2,airballoon:2.2,helicopter:5.4,biplane:6.4,coralgt:7.8,tide:8.4,auroragt:7.6,
+ panthergt:9.2,neptunegt:9.8,royallimo:6.4,diamondgt:9.5,dragongt:9.6,novagt:10.4
 }).map(([id,v])=>[id,[v,items[id].name,{unit:'m/giây',min:.5,max:12,step:.1}]])));
 
 // What it costs to move the whole house over its land.

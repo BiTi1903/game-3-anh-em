@@ -33,6 +33,7 @@ Cách làm, công thức và nguồn bản thu nằm ở [AUDIO.md](../../AUDIO.
 | `public/sound-scene.js` | Tiếng nền theo nơi | `places` `sceneOf` `packsFor` `sceneAir` |
 | `public/sound.js` | `soundscape` và `tone`: phát tiếng, tiếng nút chung | `soundscape` |
 | `scripts/sound/air.py` | Tiếng nền đều, không có tiếng nào nổi lên |  |
+| `scripts/sound/cars.py` | Tiếng khởi động của siêu xe Tổ Ấm, tính ra từ thứ tự nổ của từng loại máy, không dùng bản thu |  |
 | `scripts/sound/fetch.py` | Tải bản thu gốc |  |
 | `scripts/sound/fx.py` | Nút, vườn, bếp, trò nhỏ |  |
 | `scripts/sound/guard.py` | Vườn Hộ Vệ |  |
