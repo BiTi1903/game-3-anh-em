@@ -6,6 +6,8 @@ import * as view from './nest-view.js';
 import {kindOf,lacks} from './nest-price.js';
 import {site} from './site.js';
 import {cover} from './nest-loading.js';
+import {isShare,shares} from './nest-share.js';
+import {knownFriends} from './known-friends.js';
 import {modes,views} from './nest-page.js';
 
 export function nestTaps(app){
@@ -26,6 +28,7 @@ export function nestTaps(app){
  }
  const actions={
   bridges(){openSheet('bridges',view.bridgeShop(ui.state));tone('more')},
+  shares(){openSheet('shares',view.shareSheet(ui.state,knownFriends().length));tone('more')},
   portals(){shop();tone('more')},
   equipPortal(){
    const state=ui.state,q=portals[chosen];if(!q||chosen===state.portal)return;
@@ -140,6 +143,9 @@ export function nestTaps(app){
   if(d.job){takeJob(Number(d.job));return}
   if(d.bridge&&mine()&&Object.hasOwn(bridges,d.bridge)){
    ui.state.bridge=d.bridge;remember();shut();tone('apply');app.nextDoor();toast('Đã chọn '+bridges[d.bridge].name+' cho nửa cầu nhà mình.');return
+  }
+  if(d.share&&mine()&&isShare(d.share)){
+   ui.state.share=d.share;remember();app.tellShare();shut();tone('apply');toast(shares[d.share].done);return
   }
   if(d.portal){shop(d.portal);tone('tab',1);return}
   if(d.tele){app.teleport(d.tele);return}

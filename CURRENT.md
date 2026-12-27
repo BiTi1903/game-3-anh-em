@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `43cf54b`.
+Đối chiếu tới commit `d190c8f`.
 
 ## Đang chạy
 - Tổ Ấm giữ mẫu từng món khi cất kho, cho đổi màu trong Thêm và tách công tắc đèn khỏi thao tác chính. Xe dùng ở tầng trệt. Khi tranh ghế lái, máy chủ có thể xếp người đến sau sang ghế phụ.
@@ -53,6 +53,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 ## Đợt gần nhất
 
 - Tổ Ấm: vẽ phòng, tường, gạch tự nối với phần bên cạnh, công cụ **Nối** để nới và thông phòng, nút soát chỗ xây thiếu. Chưa thử kéo tường trên điện thoại thật.
+- Tổ Ấm: chủ nhà chọn ai được dùng đồ trong nhà ở nút ba chấm, mặc định là bạn bè.
 - Tổ Ấm: bỏ đất Cát trăng, thêm bốn loại đất và bảy loại gạch lát sàn.
 - Đã sửa hết 54 mục trong báo cáo rà soát ngày 27/12 qua PR 97 đến 100, chi tiết trong NHAT-KY.md.
 - Tổ Ấm: nút cạnh nhân vật ghi rõ cách dùng từng món, hơn 70 việc trong nhà, tắt đèn cả nhà, bỏ Chỉnh, Tự do, Lái thử, Màu. Đồ đã đặt giữ nguyên.
