@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 27/12/2026 · Tổ Ấm: hai cung điện Long Cung Đại Dương và Thiên Cung Phượng Hoàng (PR 000)
+## 27/12/2026 · Tổ Ấm: hai cung điện Long Cung Đại Dương và Thiên Cung Phượng Hoàng (PR 119)
 
 - **Long Cung Đại Dương**: ba tầng khảm xà cừ, mái vảy rồng, rồng vàng canh ngọc trên đỉnh, đàn cá, cá heo, sứa phát sáng, hai thác nước trước nhà. 4.500 kim cương, cấp nhà 11, kèm 142 món đồ.
 - **Thiên Cung Phượng Hoàng**: điện ba tầng và hai lầu phụ, mái ngói lửa, phượng hoàng vỗ cánh trước vầng mặt trời, đèn trời bay lên. 260.000 vàng, cấp nhà 12, kèm 157 món đồ.
