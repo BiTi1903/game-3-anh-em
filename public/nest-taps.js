@@ -89,7 +89,7 @@ export function nestTaps(app){
    const id=ui.held.id,to=(ui.state.shine[id]||0)+1;if(to>2||!spend(shineCost(id,to)))return;
    ui.state.shine[id]=to;ui.told=0;tone('improve');ui.scene.cheer(ui.held,'star');ui.scene.refresh('items');keep(true);count();bar();drawer();toast(items[id].name+' đã lên '+(to+1)+' sao!')
   },
-  levelUp,deliver,lights:app.lights,...app.manorTaps,leaveJob:goHome,gift:takeGift,seek,visit:findFriends,snap:()=>shoot(true),unshoot:()=>shoot(false),snapNow
+  levelUp,deliver,lights:app.lights,...app.manorTaps,leaveJob:goHome,gift:takeGift,seek,visit:findFriends,snap:()=>shoot(true),unshoot:()=>shoot(false),skyView:app.skyView,snapNow
  };
  box.addEventListener('click',e=>{
   const b=e.target.closest('button');

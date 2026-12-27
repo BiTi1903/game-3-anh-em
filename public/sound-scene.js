@@ -80,7 +80,7 @@ export function sceneAir(doc,audio,user,bank,moved=()=>{}){
  }
  function open(ctx,slow){
   const bus=ctx.createGain();bus.gain.value=0;bus.connect(mixer(ctx).air);
-  bus.gain.setTargetAtTime(1,ctx.currentTime,slow);
+  bus.gain.setTargetAtTime(home?1.32:1,ctx.currentTime,slow);
   return bus
  }
  // Connect a source through the given nodes and forget it when it has ended.
@@ -171,7 +171,7 @@ export function sceneAir(doc,audio,user,bank,moved=()=>{}){
   if(here!==place){place=here;moved(here)}
   // The sky over one home changes slowly, every other door closes at once.
   const slow=inside&&home&&now&&name?2.4:0;
-  if(name!==now){now=name;stop(slow||undefined);if(slow)turning=ctx.currentTime+14}
+  if(name!==now||inside!==home){now=name;stop(slow||undefined);if(slow)turning=ctx.currentTime+14}
   home=inside;
   if(name==='song'){if(!playing||playing.next-ctx.currentTime<9)sing(ctx)}
   else if(playing)live(playing);

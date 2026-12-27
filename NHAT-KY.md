@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Tổ Ấm: ngắm trời và thấy nhà bạn đổi theo bản lưu (đẩy thẳng main, không PR)
+
+- Dải cầu vồng ban ngày và dòng sao ban đêm hiện 60 giây, nghỉ 5 phút. Đổi đường chạy mỗi đợt, giảm trung bình 20% đàn thú, có bản nhẹ cho máy không có WebGL.
+- Bỏ đảo trang trí xa, vẽ cá đuối, thêm ánh sáng trên sứa và cá voi, đổi mây và tinh vân. Trong Chụp ảnh có nút Ngắm trời và trở về góc cũ.
+- Tăng tiếng nền riêng trong Tổ Ấm, tiếng rồng, cá voi và còi. Người ở cùng nhà hoặc nhà bên nghe còi và khởi động xe theo loại xe, không vọng lại cho tài xế.
+- Bản vẽ cập nhật sau khi máy chủ lưu, kể cả khi điểm không đổi. Nối lại thì lấy bản mới. Đã thử hai phiên Chromium với máy chủ mô phỏng, chưa thử trên điện thoại thật và mạng di động.
+
 ## 27/12/2026 · Tổ Ấm: năm mẫu nhà trọn bộ (PR 107)
 
 - Xây nhà có nút **Mẫu nhà trọn bộ** ở công cụ Phòng và Mái, mục Thêm cũng có. Mua một lần là có cả nhà, mẫu tường, cửa, mái riêng và đồ bày sẵn.

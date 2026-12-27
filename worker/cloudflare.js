@@ -10,6 +10,7 @@ import lobbyChat from '../drizzle/0010_lobby_chat.sql';
 import fame from '../drizzle/0012_fame.sql';
 import nestChat from '../drizzle/0013_nest_chat.sql';
 import {openVoice} from './voice.js';
+import {publicId} from './kick.js';
 import {openNest} from './nest-live.js';
 export {RoomVoice} from './voice.js';
 export {ArenaLive} from './live.js';
@@ -31,7 +32,7 @@ const schema = [
 ];
 const routes = new Set(['/api/config', '/api/admin', '/api/profile', '/api/duel', '/api/room', '/api/topup', '/api/topup/sepay']);
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url=new URL(request.url),path=url.pathname;
     if(path.startsWith('/admin')){
       const page=adminAsset(path,{html,css,js,guard});
@@ -58,7 +59,12 @@ export default {
       return Response.json({error:'Chưa kết nối được dữ liệu game.'},
         {status:503, headers:{'cache-control':'no-store'}});
     }
-    const response=await game.fetch(request,{DB:env.DB,ARENAS:env.ARENAS,D1_FRESH:true,CHIBI_RELEASE:env.CHIBI_RELEASE});
+    // Notify after D1 committed, even if the owner has already left Tổ Ấm.
+    // A failed notification must never change the result of a save.
+    const onHome=uid=>ctx?.waitUntil(publicId(uid).then(id=>
+      env.ARENAS.getByName('nest-street').fetch('https://nest.invalid/changed',{method:'POST',body:id})
+    ).catch(()=>console.warn('Could not notify home visitors')));
+    const response=await game.fetch(request,{onHome,DB:env.DB,ARENAS:env.ARENAS,D1_FRESH:true,CHIBI_RELEASE:env.CHIBI_RELEASE});
     response.headers.set('X-Chibi-Release',env.CHIBI_RELEASE||'local');
     return response;
   }

@@ -314,7 +314,7 @@ for(const [width,height] of [[320,568],[390,844],[568,320],[667,375],[844,390],[
  await press(p,'[data-mode=build]');await look('build');await press(p,'[data-tab=door]');await press(p,'[data-skin=o2]');await look('door');await press(p,'[data-tab=roof]');await look('roof');await press(p,'[data-tab=erase]');await look('erase');
  await press(p,'[data-mode=paint]');await press(p,'[data-skin=w12]');await look('paint');await press(p,'[data-mode=jobs]');await look('orders');await press(p,'[data-job="3"], [data-job="2"]');await look('brief');await press(p,'.nsSheet footer .go');await look('job');
  await press(p,'[data-do=back]');await press(p,'.nsHome');await look('grow');await press(p,'.nsSheet [data-do=shut]');await press(p,'[data-do=extras]');await look('extras');await press(p,'[data-do=help]');await look('help');await press(p,'.nsSheet [data-do=shut]');
- await press(p,'[data-do=extras]');await press(p,'[data-do=snap]');await look('shoot');await press(p,'[data-do=unshoot]');
+ await press(p,'[data-do=extras]');await press(p,'[data-do=snap]');await look('shoot');await press(p,'[data-do=skyView]');await look('sky');assert.equal(await p.getAttribute('[data-do=skyView]','aria-pressed'),'true');await press(p,'[data-do=unshoot]');
  await press(p,'[data-do=back]');await p.waitForSelector('#nest',{state:'visible'});assert.deepEqual(seen,[])
 });
 
@@ -781,7 +781,14 @@ for(const [width,height,id] of [[390,844,'coralgt'],[844,390,'auroragt']])test('
  await still(p);if(width>height){await drag(p,[435,261],[435,140]);await still(p)}await snap(p,'parked-'+width);await p.touchscreen.tap(...await at(p,6,.5,7));
  const off=p.locator('[data-out=off]'),near=p.locator('.nsNear');
  await off.waitFor({timeout:18000});await still(p);await snap(p,'wheels-'+width);
- if(id==='coralgt')await p.touchscreen.tap(...await at(p,10,0,7.8));
+ if(id==='coralgt'){
+  // Boarding brings the camera close. Keep the approach to the bridge on screen.
+  for(let i=0;i<9;i++)await p.mouse.wheel(0,150);
+  await still(p);
+  const [x,y]=await at(p,10,0,7.8);
+  assert.ok(x>0&&x<width&&y>0&&y<height,'Bridge approach outside the screen at '+x+','+y);
+  await p.touchscreen.tap(x,y)
+ }
  await near.filter({hasText:'Nhà Bé Sóc'}).waitFor({timeout:12000});
  await near.tap();await p.waitForTimeout(980);await snap(p,'on-bridge-'+width);
  await p.locator('.nsHome',{hasText:'Nhà Bé Sóc'}).waitFor({timeout:18000});assert.ok(await off.isVisible());

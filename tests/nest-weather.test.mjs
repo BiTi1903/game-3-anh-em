@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {climate,openSky,seasonAt,weatherAt,hourAt,airNow,passAt,flightAt,airWords,skyNames,seasonNames,hourNames,partOf,nextSky} from '../public/nest-weather.js';
+import {climate,openSky,seasonAt,weatherAt,hourAt,airNow,trailAt,passAt,flightAt,airWords,skyNames,seasonNames,hourNames,partOf,nextSky} from '../public/nest-weather.js';
 import * as T from '../public/three.module.min.js';
 import {orbs} from '../public/nest-orbs.js';
 import {airMix} from '../public/nest-sky.js';
@@ -150,7 +150,7 @@ test('At any moment one flight at most is in the air, for the whole time it take
 
 // Everything that stands or runs behind the homes, as boxes in the world.
 function behind(homes,{at=0,cpu=false,low=true}={}){
- const group=new T.Group(),camera=new T.PerspectiveCamera(58,2,.3,190),time={now:start},o={group,low,cpu,camera,homes:()=>homes,anchor:()=>at,clock:()=>time.now},list=[marvels(o)];if(!cpu)list.push(river(o));
+ const group=new T.Group(),camera=new T.PerspectiveCamera(58,2,.3,190),time={now:start},o={group,low,cpu,camera,homes:()=>homes,anchor:()=>at,clock:()=>time.now},list=[marvels(o),river(o)];
  for(const q of list)q.ready();
  return {group,list,draw(s,{dark=1,light=0,mist=0}={}){
   time.now=start+s*1000;camera.position.set(0,3,8);camera.lookAt(0,4,-30);
@@ -186,4 +186,20 @@ test('Neighbours see the same animals and the same marvels in the same place',()
  // Whoever crosses the bridge sees nothing jump.
  const homes=[{x:0,...a},{x:gap,...b}],walk=behind(homes);walk.draw(5);const old=walk.list[0].root.children[0].position.clone();homes.splice(0,2,{x:0,...b},{x:-gap,...a});for(const q of walk.list)q.moved(gap);
  walk.list[0].update(0,{dark:1,light:0,mist:0,dim:1});const now=walk.list[0].root.children[0].position;assert.ok(Math.abs(old.x-gap-now.x)<.05,old.x-gap+' '+now.x);assert.ok(Math.abs(old.z+(b.d-a.d)/2-now.z)<.05)
+});
+
+test('A shared one-minute trail fades out, rests five minutes and picks a new course',()=>{
+ let at=start;while(!trailAt(at)&&at<start+6*minute)at+=1000;
+ at-=Math.round(trailAt(at).age*1000);
+ const turns=new Set();
+ for(let i=0;i<16;i++,at+=6*minute){
+  const event=trailAt(at);
+  assert.equal(event.alpha,0);assert.equal(trailAt(at+5000).alpha,1);
+  assert.equal(trailAt(at+minute-1).n,event.n);
+  assert.ok(trailAt(at+minute-1).alpha<.001);
+  for(let j=60;j<360;j++)assert.equal(trailAt(at+j*1000),null);
+  const next=trailAt(at+6*minute);
+  assert.equal(next.n,event.n+1);assert.notEqual(next.phase,event.phase);turns.add(event.turned)
+ }
+ assert.equal(turns.size,2)
 });

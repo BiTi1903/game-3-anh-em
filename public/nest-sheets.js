@@ -49,9 +49,27 @@ export function nestSheets(app){
   app.comeBackTo(id);onBack({door:{pets:'pets',fish:'fish',garden:'farm',guard:'greenhouse'}[goal]})
  }
  function placeRare(id){shut();if(ui.mode!=='deco')setMode('deco');pick(id)}
+ // A temporary low angle for a portrait with the sky. Leave the preferred
+ // camera and time of day alone, even when the user was in first person.
+ let beforeSky=null;
+ function skyView(){
+  const scene=ui.scene;
+  if(beforeSky){
+   const {goal,out}=beforeSky;beforeSky=null;
+   scene.live(ui.mode==='walk');scene.set({out});Object.assign(scene.goal,goal)
+  }else{
+   beforeSky={goal:{...scene.goal},out:scene.view.out};
+   scene.live(ui.mode==='walk',false);scene.set({out:true});
+   scene.frameAll({yaw:.16,pitch:.12,y:6.8,dist:app.wide()?25:33})
+  }
+  const button=find('[data-do=skyView]');
+  button.setAttribute('aria-pressed',!!beforeSky);
+  button.innerHTML=beforeSky?icon('back')+'Góc cũ':icon('star')+'Ngắm trời'
+ }
  function shoot(on){
+  if(!on&&beforeSky)skyView();
   shut();drop();ui.shooting=on;const el=find('.nsShoot');el.hidden=!on;box.classList.toggle('shooting',on);ui.scene.grid(!on&&ui.mode==='build'&&!ui.scene.view.out);
-  if(on)el.innerHTML='<button data-do="unshoot">'+icon('back')+'Xong</button><button data-do="walls" aria-label="Đổi cách xem tường">'+icon('wallcut')+'</button><button data-do="out" aria-label="Xem mái nhà">'+icon('roof')+'</button><button class="go" data-do="snapNow">'+icon('camera')+'Chụp</button>';
+  if(on)el.innerHTML='<button data-do="skyView" aria-pressed="false">'+icon('star')+'Ngắm trời</button><button data-do="unshoot">'+icon('back')+'Xong</button><button data-do="walls" aria-label="Đổi cách xem tường">'+icon('wallcut')+'</button><button data-do="out" aria-label="Xem mái nhà">'+icon('roof')+'</button><button class="go" data-do="snapNow">'+icon('camera')+'Chụp</button>';
   layout();visitor()
  }
  async function snapNow(){
@@ -65,5 +83,5 @@ export function nestSheets(app){
   const list=[...find('.nsSheet').querySelectorAll('button:enabled,a[href],input')],first=list[0],end=list.at(-1);
   if(e.shiftKey&&document.activeElement===first){e.preventDefault();end.focus()}else if(!e.shiftKey&&document.activeElement===end){e.preventDefault();first.focus()}
  });
- return {openSheet,finding,shut,levelUp,showSet,takeRare,pursue,placeRare,shoot,snapNow};
+ return {openSheet,finding,shut,levelUp,showSet,takeRare,pursue,placeRare,shoot,skyView,snapNow};
 }

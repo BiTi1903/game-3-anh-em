@@ -39,7 +39,7 @@ async function priorSave(db,card){
  if(old)return JSON.parse(old.data);
  return null
 }
-export async function handleProfile(req,db,ip='local',fresh=false){
+export async function handleProfile(req,db,ip='local',fresh=false,onHome){
  if(req.method!=='POST'||!req.headers.get('content-type')?.includes('application/json'))return error('Yêu cầu không hợp lệ.',405);
  const body=await req.text();if(body.length>950000)return error('Sổ món quá lớn. Hãy xóa bớt công thức.',413);
  let p;try{p=JSON.parse(body)}catch{return error('Dữ liệu không hợp lệ.')}
@@ -179,11 +179,16 @@ export async function handleProfile(req,db,ip='local',fresh=false){
  delete u.battleReceipt;delete u.rebasedAt;tidyKept(u);
  if(u.looks)u.looks={[u.hero]:u.look};
  const now=Date.now();
- let firstToday=false;
+ let firstToday=false,changedHome=false;
  if(fresh){
   const row=p.op==='save'?await db.prepare('SELECT data,rev,updated FROM player_saves WHERE id=?').bind(id).first():null;
   firstToday=!!row&&dayKey(row.updated)!==dayKey(now);
   const prev=row?JSON.parse(row.data):null;
+  // A visitor only needs a fresh copy after a visible change, never on a failed save.
+  if(onHome&&prev&&u.nest){
+   const visible=v=>{const {level,plan,shine,bridge,finds,share}=v.nest||{};return JSON.stringify([level,plan,shine,bridge,finds,share,v.friends])};
+   changedHome=visible(prev)!==visible(u)
+  }
   // Before the first island action, preserve the server's original time
   // across profile-only writes. Never trust a clock supplied by a client.
   delete u.worldStart;delete u.earn;
@@ -235,6 +240,7 @@ export async function handleProfile(req,db,ip='local',fresh=false){
   return answer({error:'Thiết bị khác đã lưu bản mới hơn.',rev:latest?.rev},409)
  }
  const row=await db.prepare("UPDATE player_saves SET data=?,updated=?,rev=rev+1 WHERE id=? AND rev=? AND json_extract(data,'$.hero')=? RETURNING rev").bind(data,now,id,Number(p.rev)||0,u.hero).first();
+ if(row&&changedHome)onHome(id);
  if(row&&firstToday)await countDay(db,'active',now);
  if(row)return answer({rev:row.rev,updated:now,...(rebased?{rebased}:{})});
  const current=await db.prepare("SELECT rev,json_extract(data,'$.hero') AS hero,data,updated FROM player_saves WHERE id=?").bind(id).first();

@@ -1,13 +1,14 @@
 import * as T from './three.module.min.js';
 import {kit} from './nest-kit.js';
 import {serverNow} from './clock.js';
+import {trailAt} from './nest-weather.js';
 import {flyway} from './nest-flyway.js';
 // A river of light runs through the sky behind the homes, and a herd gallops along on
 // it: the Milky Way with animals of stars at night, a band of rainbow cloud with
 // animals of pearl by day. Like the dragon it follows the street and the clock, so
 // everybody sees the same animals in the same place.
 const tau=Math.PI*2,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
-const reach=132,wide=5.8,pace=7.2,lean=.62;
+const reach=132,wide=5.1,pace=7.2,lean=.62;
 // ---- Animals ---------------------------------------------------------------------
 // Nose to +z, feet at 0. A part is a shape with its limb: 0 the body, 1 to 4 the legs
 // (front left, front right, back left, back right), 5 the head, 6 the tail, and the
@@ -63,7 +64,7 @@ function animal(q,low){
 const herdV=`attribute vec3 limb;attribute vec4 beast;varying vec3 vRest,vNor,vEye,vTone;varying float vShow;uniform float uTime;
 vec2 spin(vec2 p,vec2 c,float a){float s=sin(a),k=cos(a);p-=c;return c+vec2(p.x*k-p.y*s,p.x*s+p.y*k);}
 void main(){vec3 p=position,n=normal;float t=uTime*beast.y+beast.x,l=limb.x;vec2 yz=p.yz,nz=n.yz;
- if(l>.5&&l<4.5){float back=step(2.5,l),off=(l<1.5?0.:l<2.5?.55:l<3.5?3.0:3.5),a=sin(t+off)*mix(.78,.72,back)+mix(-.05,.12,back),knee=limb.y*.52,fold=max(0.,sin(t+off+1.9))*mix(1.35,-1.15,back)*smoothstep(knee+.08,knee-.08,yz.x);
+ if(l>.5&&l<4.5){float back=step(2.5,l),off=(l<1.5?0.:l<2.5?.55:l<3.5?3.0:3.5),a=sin(t+off)*mix(.78,.72,back)+mix(-.05,.12,back),knee=limb.y*.52,fold=max(0.,sin(t+off+1.9))*mix(1.35,-1.15,back)*(1.-smoothstep(knee-.08,knee+.08,yz.x));
   yz=spin(yz,vec2(knee,limb.z),fold);nz=spin(nz,vec2(0.),fold);yz=spin(yz,limb.yz,-a);nz=spin(nz,vec2(0.),-a);}
  else if(l>4.5&&l<5.5){float a=.13*sin(t+2.4)+.02;yz=spin(yz,limb.yz,a);nz=spin(nz,vec2(0.),a);}
  else if(l>5.5){float far=max(0.,limb.z-yz.y);yz.x+=sin(t*.5-far*2.6)*.13*far;p.x+=sin(t*.35-far*2.)*.16*far;}
@@ -75,11 +76,12 @@ float noise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  return mix(mix(mix(hash(i),hash(i+vec3(1.,0.,0.)),f.x),mix(hash(i+vec3(0.,1.,0.)),hash(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(hash(i+vec3(0.,0.,1.)),hash(i+vec3(1.,0.,1.)),f.x),mix(hash(i+vec3(0.,1.,1.)),hash(i+vec3(1.)),f.x),f.y),f.z);}`;
 const herdF=`varying vec3 vRest,vNor,vEye,vTone;varying float vShow;uniform float uTime,uDay;${noise}
 void main(){vec3 n=normalize(vNor);if(!gl_FrontFacing)n=-n;float face=clamp(dot(n,vEye),0.,1.),rim=pow(1.-face,2.),lit=.5+.5*n.y,a=noise(vRest*1.3+uTime*.12),b=noise(vRest*3.1-uTime*.1),pale=smoothstep(.55,.8,vTone.r);
- vec3 c=mix(vec3(.05,.08,.32),vec3(.14,.24,.66),lit)+smoothstep(.42,.85,a)*(.4+b)*vec3(.5,.16,.7)+smoothstep(.55,.95,1.-a)*vec3(.03,.4,.6)*(.3+b);
+ vec3 c=mix(vec3(.08,.12,.39),vec3(.16,.34,.69),lit)+smoothstep(.42,.85,a)*(.4+b)*vec3(.5,.16,.7)+smoothstep(.55,.95,1.-a)*vec3(.03,.4,.6)*(.3+b);
  vec3 cell=vRest*5.5,id=floor(cell);float s=hash(id),near=length(fract(cell)-.5-(vec3(hash(id+3.),hash(id+5.),hash(id+7.))-.5)*.5);
  c+=step(.74,s)*(1.-smoothstep(.04,.2,near))*(.6+.4*sin(uTime*(1.5+3.*fract(s*37.))+s*90.))*vec3(1.4);
- c=mix(c,mix(vec3(.62,.8,1.15),vTone*1.25,.45),pale*.86)+rim*vec3(.42,.78,1.1);
- vec3 d=mix(vec3(.80,.83,.95),vec3(1.,.985,.96),lit)+smoothstep(.45,.8,a)*vec3(.05,-.05,.02)+.12*(.5+.5*cos(6.283*(vRest.y*.35+vRest.z*.22+vec3(0.,.33,.67))));d=mix(d,vec3(1.,.86,.52)*(.8+.3*lit),pale*.8)+rim*vec3(.12,.12,.1);
+ c+=vec3(.17,.055,.095)*(.5+.5*sin(vRest.y*.95+vRest.z*.45));
+ c=mix(c,mix(vec3(.62,.8,1.15),vTone*1.25,.45),pale*.86)+rim*vec3(.32,.72,.98);
+ vec3 d=mix(vec3(.36,.48,.79),vec3(.99,.955,.99),lit)+smoothstep(.45,.8,a)*vec3(.05,-.05,.02)+.12*(.5+.5*cos(6.283*(vRest.y*.35+vRest.z*.22+vec3(0.,.33,.67))));d=mix(d,vec3(1.,.86,.52)*(.8+.3*lit),pale*.8)+rim*vec3(.25,.20,.09);
  gl_FragColor=vec4(mix(c,d,uDay),vShow*mix(.94,.96,uDay));}`;
 // ---- The river -------------------------------------------------------------------
 // The gas of it is a picture that repeats without a seam, drawn once: a phone reads it
@@ -96,55 +98,114 @@ const bandV='attribute vec2 run;varying vec2 vRun;varying float vFar;void main()
 const bandF=`varying vec2 vRun;varying float vFar;uniform float uTime,uDay,uShow;${noise}
 uniform sampler2D uGas;float cloud(vec2 p,float t){return texture2D(uGas,p*.125+vec2(t*.05,t*.11)).r;}
 void main(){float s=vRun.x,v=vRun.y,ends=1.-smoothstep(.72,1.,abs(s)/${reach}.);vec2 q=vec2((s-uTime*2.6)*.16,v*1.5);
- float bend=cloud(q*.8,uTime*.03)-.47,u=v+bend*.9,gas=cloud(q+vec2(bend*1.7,bend*2.),uTime*.05),core=exp(-u*u*5.5),body=exp(-u*u*1.7)*(1.-smoothstep(.72,1.,abs(v))),dark=smoothstep(.5,.66,cloud(q*1.9+3.,uTime*.02))*core;
- vec3 c=mix(vec3(.16,.1,.55),vec3(.12,.42,.95),smoothstep(-.8,.6,u))*body*(.25+1.3*gas)+vec3(.95,.42,.95)*pow(gas,2.4)*body*1.3+vec3(1.,.86,.72)*core*pow(gas+.12,2.4)*.8;c*=1.-.62*dark;
- for(int i=0;i<3;i++){float k=2.3+float(i)*2.1,fl=2.6+float(i)*1.3;vec2 g=vec2((s-uTime*fl)*k*.42,v*k*2.1),id=floor(g);float r=hash(vec3(id,float(i)+3.));vec2 o=fract(g)-.5-(vec2(hash(vec3(id,9.)),hash(vec3(id,4.)))-.5)*.6;float l=length(o*vec2(1.,.92));c+=step(.66,r)*(smoothstep(.17,.0,l)*1.5+smoothstep(.42,.0,l)*.22)*(.55+.45*sin(uTime*(1.+4.*fract(r*57.))+r*80.))*mix(vec3(.7,.86,1.),vec3(1.,.86,.7),fract(r*91.))*body*1.7;}
- float show=ends*uShow;
- float puff=smoothstep(.22,.62,body*(.35+.95*gas));float h=clamp(.5-(v+bend*.35)*.62,0.,1.)*.8;vec3 bow=clamp(abs(fract(h+vec3(0.,.667,.333))*6.-3.)-1.,0.,1.);vec3 d=mix(vec3(1.),mix(vec3(1.),bow,.55),smoothstep(.15,.55,body*1.1-gas*.45+.12))*(.9+.16*gas);
- gl_FragColor=mix(vec4(c*show,.38*body*show),vec4(d*puff*show*.86,puff*show*.86),uDay);}`;
+ // Three fine strands travel through a veil of opal. Premultiplied so that
+ // the highlights can shine at night without washing out the daytime sky.
+ float wave=sin(.105*s-uTime*.64),bend=cloud(q*.8,uTime*.03)-.47;
+ float u=v+bend*.46+.08*wave,gas=cloud(q+vec2(bend*1.7,bend*2.),uTime*.05);
+ float body=exp(-u*u*3.)*(1.-smoothstep(.64,1.,abs(v))),core=exp(-u*u*34.);
+ float silk=0.;
+ for(int i=0;i<3;i++){
+  float a=float(i)-1.,d=u-.34*a-.065*sin(.24*s-uTime*.85+3.*a);
+  silk+=exp(-d*d*1150.)*(.72+.28*cos(.38*s-uTime*1.5+a));
+ }
+ float h=clamp(.5+u*.72+.08*wave,0.,1.);
+ vec3 fire=mix(vec3(.43,.16,.84),vec3(.04,.78,1.),h);
+ vec3 night=fire*(.38+.9*gas)+vec3(.96,.35,.7)*pow(gas,3.)+vec3(.56,.78,1.)*(.23*core+.62*silk);
+ vec3 pearl=mix(vec3(.46,.68,1.),vec3(.36,.95,.94),smoothstep(.05,.44,h));
+ pearl=mix(pearl,vec3(1.,.87,.55),smoothstep(.4,.62,h));
+ pearl=mix(pearl,vec3(.99,.56,.83),smoothstep(.62,.93,h));
+ pearl=mix(pearl,vec3(1.),clamp(.12+gas*.35+silk*.56+.22*core,0.,1.));
+ float sparkle=0.;
+ for(int i=0;i<2;i++){
+  float k=1.+float(i)*.77;vec2 g=vec2(s-uTime*(2.8+k),v*10.)*k;
+  vec2 id=floor(g);float r=hash(vec3(id,k));vec2 o=fract(g)-.5-(vec2(hash(vec3(id,9.)),hash(vec3(id,4.)))-.5)*.6;
+  float l=length(o);sparkle+=step(.79,r)*(1.-smoothstep(.0,.15,l))*(.62+.38*sin(uTime*(1.+3.*fract(r*57.))+r*80.));
+ }
+ float show=ends*body*uShow;
+ gl_FragColor=show*(mix(vec4(night,.60),vec4(pearl*.87,.87),uDay)+vec4(vec3(1.,.96,.83)*sparkle,0.));}`;
 const dustV=`attribute vec4 grain;varying float vA,vPick;uniform float uPx;void main(){vec4 m=viewMatrix*vec4(position,1.);vA=grain.x;vPick=grain.z;gl_Position=projectionMatrix*m;gl_PointSize=vA<.01?0.:clamp(grain.y*uPx/-m.z,1.5,uPx*.03);}`;
 const dustF=`uniform float uDay;varying float vA,vPick;void main(){vec2 q=gl_PointCoord-.5;float l=length(q),k=pow(max(0.,1.-l*2.),2.4)+max(1.-smoothstep(0.,.03,abs(q.x)),1.-smoothstep(0.,.03,abs(q.y)))*pow(max(0.,1.-l*2.),2.)*step(.5,vPick);k*=vA;if(k<.01)discard;vec3 c=mix(mix(vec3(.45,.75,1.),vec3(1.,.7,.95),vPick),mix(vec3(1.,.9,.5),vec3(1.),vPick),uDay);gl_FragColor=vec4(c*min(1.,k),min(1.,k)*uDay*.8);}`;
 
+// Software mode cannot draw instanced geometry or shaders. Share one tiny
+// model per species and a pair of swinging leg assemblies per runner.
+function simpleAnimal(q){
+ const k=kit(5,.5),legs=kit(6,.5),y=q.body[2][2],z=q.body[1][0],c=0x958bf3;
+ k.ball(0,y,0,.35,.36,z*1.3,c,7);
+ const [head,h,r,w]=q.head;
+ k.rod(0,y,z*.7,0,h,head-.15,.23,c,{top:.14,s:5});
+ k.ball(0,h,head,w,w,r,0xffedd8,6);
+ for(const side of [-1,1]){
+  const tall=q.antlers?.68:q.ears;
+  k.rod(.09*side,h,head-.12,.26*side,h+tall,head-.29,.08,pale,{top:.01,s:4});
+  legs.rod(.14*side,0,z*side,.14*side,-y,z*side,.13,c,{top:.055,s:4})
+ }
+ k.rod(0,y,-z,0,y+.22,-z-.85,q.brush?.24:.13,pale,{top:.02,s:5});
+ return [k.finish(false).solid,legs.finish(false).solid]
+}
 // homes(): the land in sight, the home in the middle first. anchor(): where the home
 // stands that everybody measures from.
-export function river({group,low,homes,anchor,camera,clock=serverNow}){
+export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow}){
  const time={value:0},day={value:0},show={value:0},blend={transparent:true,depthWrite:false,fog:false,toneMapped:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor};
  const N=low?72:128,g=new T.BufferGeometry(),pos=new T.BufferAttribute(new Float32Array(N*6),3).setUsage(T.DynamicDrawUsage),run=new Float32Array(N*4),idx=[];
  for(let i=0;i<N;i++){const s=(i/(N-1)*2-1)*reach;run.set([s,-1,s,1],i*4);if(i)idx.push(i*2-2,i*2,i*2-1,i*2-1,i*2,i*2+1)}
  g.setAttribute('position',pos);g.setAttribute('run',new T.BufferAttribute(run,2));g.setIndex(idx);
- const mist=gas(),band=new T.Mesh(g,new T.ShaderMaterial({...blend,side:T.DoubleSide,vertexShader:bandV,fragmentShader:bandF,uniforms:{uTime:time,uDay:day,uShow:show,uGas:{value:mist}}}));
+ const mist=cpu?null:gas();
+ const band=new T.Mesh(g,cpu?new T.MeshBasicMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,vertexColors:true}):new T.ShaderMaterial({...blend,side:T.DoubleSide,vertexShader:bandV,fragmentShader:bandF,uniforms:{uTime:time,uDay:day,uShow:show,uGas:{value:mist}}}));
+ if(cpu){
+  const colors=[];
+  for(let i=0;i<N;i++)for(const c of [0x75dfff,0xe3acff])colors.push(...new T.Color(c).toArray());
+  g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ }
  const root=new T.Group();root.visible=false;group.add(root);const add=(o,order)=>{o.frustumCulled=false;o.raycast=()=>{};o.renderOrder=order;root.add(o);return o};add(band,-1);
  // Who runs where: the herds follow each other, each animal keeps its place in its own.
  const herds=low?3:4,stock=[],meshes=[];
  let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
  function* make(){
   for(const [name,q] of Object.entries(kinds)){
-   const shape=animal(q,low),n=(low?Math.ceil(q.n/2):q.n)*herds,beast=new T.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(T.DynamicDrawUsage);shape.setAttribute('beast',beast);
+   const n=(low?Math.ceil(q.n/2):q.n)*herds;
+   if(cpu){
+    const [body,legs]=simpleAnimal(q);
+    for(let i=0;i<n;i++){
+     const mat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,side:T.DoubleSide});
+     const mesh=add(new T.Mesh(body,mat),0);
+     for(const side of [-1,1]){
+      const pair=new T.Mesh(legs,mat);pair.position.y=q.body[2][2];pair.rotation.y=side<0?Math.PI:0;pair.raycast=()=>{};mesh.add(pair)
+     }
+     mesh.visible=false;
+     stock.push({mesh,herd:i%herds,size:q.size*(1.13+.26*rnd()),phase:rnd()*tau,beat:7.6/Math.sqrt(q.size)*(.94+.12*rnd())})
+    }
+    yield;continue
+   }
+   const shape=animal(q,low),beast=new T.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(T.DynamicDrawUsage);shape.setAttribute('beast',beast);
    const mesh=add(new T.InstancedMesh(shape,new T.ShaderMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,fog:false,toneMapped:false,vertexShader:herdV,fragmentShader:herdF,uniforms:{uTime:time,uDay:day}}),n),0);mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
-   for(let i=0;i<n;i++)stock.push({mesh,beast,herd:i%herds,back:0,off:0,size:q.size*(1.3+.36*rnd()),phase:rnd()*tau,beat:7.6/Math.sqrt(q.size)*(.94+.12*rnd()),name});
+   for(let i=0;i<n;i++)stock.push({mesh,beast,herd:i%herds,back:0,off:0,size:q.size*(1.13+.26*rnd()),phase:rnd()*tau,beat:7.6/Math.sqrt(q.size)*(.94+.12*rnd()),name});
    meshes.push(mesh);yield
   }
   // Two loose rows, the tall ones not hidden by the small ones in front.
-  for(let h=0;h<herds;h++){const mine=stock.filter(a=>a.herd===h).sort((a,b)=>a.phase-b.phase);mine.forEach((a,i)=>{a.back=i*2.35+rnd()*.9;a.off=((i%3)-1)*1.9+(rnd()-.5)*.7})}
+  for(let h=0;h<herds;h++){const mine=stock.filter(a=>a.herd===h).sort((a,b)=>a.phase-b.phase);mine.forEach((a,i)=>{a.back=i*(low?5.9:3.55)+rnd()*.55;a.off=((i%3)-1)*1.9+(rnd()-.5)*.7})}
  }
  const making=make();let made=false;
  const M=low?90:260,dg=new T.BufferGeometry(),dp=new T.BufferAttribute(new Float32Array(M*3),3).setUsage(T.DynamicDrawUsage),dgr=new T.BufferAttribute(new Float32Array(M*4),4).setUsage(T.DynamicDrawUsage);dg.setAttribute('position',dp);dg.setAttribute('grain',dgr);
- const px={value:600};add(new T.Points(dg,new T.ShaderMaterial({...blend,vertexShader:dustV,fragmentShader:dustF,uniforms:{uPx:px,uDay:day}})),1);
+ const px={value:600};if(!cpu)add(new T.Points(dg,new T.ShaderMaterial({...blend,vertexShader:dustV,fragmentShader:dustF,uniforms:{uPx:px,uDay:day}})),1);
  const dice=Float32Array.from({length:M*4},rnd);
  // ---- Where it runs ---------------------------------------------------------------
  const p=new T.Vector3(),w=new T.Vector3(),q=new T.Vector3(),up=new T.Vector3(0,1,0),across=new T.Vector3(),z=new T.Vector3(),x=new T.Vector3(),mat=new T.Matrix4(),ball=new T.Sphere(),sight=new T.Frustum(),lens=new T.Matrix4();
- let way=null,at=null,key='',seenAt=0;
+ let way=null,pass=null,at=null,key='',seenAt=0;
+ const lift=s=>-2.2+1.28*Math.sin(s*.066+pass.phase)+.55*Math.sin(s*.135-pass.phase);
+ function point(s,p,w){
+  way.place(s,p,w);p.y+=lift(s);
+ }
  function lay(){
-  way=flyway(homes(),{front:homes()[0].d/2,at,kind:'river'});
-  for(let i=0;i<N;i++){const s=run[i*4];way.place(s,p,w);across.copy(w).multiplyScalar(Math.cos(lean)).addScaledVector(up,Math.sin(lean));for(const [j,e] of [[0,-1],[1,1]])pos.setXYZ(i*2+j,p.x+across.x*e*wide,p.y+across.y*e*wide,p.z+across.z*e*wide)}
-  pos.needsUpdate=true
+  way=flyway(homes(),{front:homes()[0].d/2,at,kind:'river',turned:pass.turned});
+  for(let i=0;i<N;i++){const s=run[i*4];point(s,p,w);across.copy(w).multiplyScalar(Math.cos(lean)).addScaledVector(up,Math.sin(lean));for(const [j,e] of [[0,-1],[1,1]])pos.setXYZ(i*2+j,p.x+across.x*e*wide,p.y+across.y*e*wide,p.z+across.z*e*wide)}
+  pos.needsUpdate=true;if(cpu){g.computeVertexNormals();g.computeBoundingSphere()}
  }
  const long=reach*2,spot=(a,t)=>((t*pace-a.back-a.herd*long/herds)%long+long)%long-reach;
  return {
   root,
   // Does it move in the picture? Looked up now and then only.
   get busy(){
-   if(show.value<.02||!way)return false;const now=performance.now();if(now-seenAt>400){seenAt=now;camera.updateMatrixWorld();sight.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));root.userData.seen=[-96,-64,-32,0,32,64,96].some(s=>{way.place(s,ball.center);ball.radius=20;return sight.intersectsSphere(ball)})}
+   if(show.value<.02||!way)return false;const now=performance.now();if(now-seenAt>400){seenAt=now;camera.updateMatrixWorld();sight.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));root.userData.seen=[-96,-64,-32,0,32,64,96].some(s=>{point(s,ball.center);ball.radius=20;return sight.intersectsSphere(ball)})}
    return root.userData.seen
   },
   moved(dx){if(at!==null)at-=dx;key=''},
@@ -152,27 +213,44 @@ export function river({group,low,homes,anchor,camera,clock=serverNow}){
   ready(){while(!making.next().done);made=true},
   // amount: how much of it can be seen, light: 0 at night, 1 by day.
   update(t,dt,{amount,light,scale}){
+   const event=trailAt(clock());
+   if(pass?.n!==event?.n)key='';
+   pass=event;amount*=event?.alpha||0;
    show.value=amount;day.value=light;root.visible=amount>.02;if(!root.visible)return;
    if(!made)made=!!making.next().done;
    const want=anchor();at=at===null||Math.abs(want-at)>200?want:Math.abs(want-at)<.05?want:at+(want-at)*(1-Math.exp(-dt*.5));
    const now=homes().map(h=>[h.x,h.w,h.d].map(v=>v.toFixed(1))).join('|')+at.toFixed(2);if(now!==key){key=now;lay()}
-   const T0=clock()/1000%36000;time.value=T0;px.value=scale;
+   const T0=pass.age+pass.phase*8;time.value=T0;px.value=scale;
    if(!made){for(const m of meshes)m.visible=false;return}
    camera.updateMatrixWorld();sight.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));for(const m of meshes)m.count=0;
-   // Only the animals in the picture are drawn.
-   for(const a of stock){
-    const s=a.s=spot(a,T0);way.place(s,p,w);ball.center.copy(p);ball.radius=9;if(!sight.intersectsSphere(ball))continue;const i=a.mesh.count++;way.place(s+.6,q);z.copy(q).sub(p).normalize();across.copy(w).multiplyScalar(Math.cos(lean*.7)).addScaledVector(up,Math.sin(lean*.7));
-    p.addScaledVector(across,a.off);p.y+=.25;x.crossVectors(up,z).normalize();q.crossVectors(z,x);mat.makeBasis(x,q,z).scale(w.setScalar(a.size)).setPosition(p);a.mesh.setMatrixAt(i,mat);
-    a.beast.setXYZW(i,a.phase,a.beat,amount*soft(clamp((reach-Math.abs(s))/26)),0)
+   if(cpu)band.material.opacity=.58*amount;
+   // Keep four out of five, rotating the gap through the species every pass.
+   for(const [index,a] of stock.entries()){
+    if(cpu)a.mesh.visible=false;
+    if((index+pass.n)%5===0){a.s=null;continue}
+    const s=a.s=spot(a,T0);point(s,p,w);ball.center.copy(p);ball.radius=9;if(!sight.intersectsSphere(ball))continue;point(s+.6,q);z.copy(q).sub(p).normalize();across.copy(w).multiplyScalar(Math.cos(lean*.7)).addScaledVector(up,Math.sin(lean*.7));
+    p.addScaledVector(across,a.off);p.y+=.25;x.crossVectors(up,z).normalize();q.crossVectors(z,x);mat.makeBasis(x,q,z);
+    const alpha=amount*soft(clamp((reach-Math.abs(s))/26));
+    if(cpu){
+     const o=a.mesh,t=T0*a.beat+a.phase;
+     o.visible=true;o.material.opacity=alpha;o.position.copy(p);o.position.y+=.16*Math.sin(t);
+     o.scale.setScalar(a.size);o.quaternion.setFromRotationMatrix(mat);
+     o.children[0].rotation.x=.67*Math.sin(t);o.children[1].rotation.x=-o.children[0].rotation.x;
+    }else{
+     const i=a.mesh.count++;a.mesh.setMatrixAt(i,mat.scale(w.setScalar(a.size)).setPosition(p));
+     a.beast.setXYZW(i,a.phase,a.beat,alpha,0)
+    }
    }
+   if(cpu)return;
    for(const m of meshes){m.visible=m.count>0;m.instanceMatrix.needsUpdate=true;m.geometry.attributes.beast.needsUpdate=true}
    // Sparks rise from the hooves. Each is a function of the clock and keeps no state.
    for(let i=0;i<M;i++){
-    const a=stock[i%stock.length],life=1.5+dice[i*4],age=(T0/life+dice[i*4+1])%1,s=a.s-age*life*pace*.8;if(s<-reach){dgr.setX(i,0);continue}
-    way.place(s,p,w);p.addScaledVector(w,a.off*.8+(dice[i*4+2]-.5)*1.3).y+=.2+a.off*.45+age*(.4+1.5*dice[i*4+3]);dp.setXYZ(i,p.x,p.y,p.z);dgr.setXYZW(i,amount*Math.min(1,age*9)*(1-age),.32+.5*dice[i*4+3],dice[i*4+2],0)
+    const a=stock[i%stock.length];if(a.s===null){dgr.setX(i,0);continue}
+    const life=1.5+dice[i*4],age=(T0/life+dice[i*4+1])%1,s=a.s-age*life*pace*.8;if(s<-reach){dgr.setX(i,0);continue}
+    point(s,p,w);p.addScaledVector(w,a.off*.8+(dice[i*4+2]-.5)*1.3).y+=.2+a.off*.45+age*(.4+1.5*dice[i*4+3]);dp.setXYZ(i,p.x,p.y,p.z);dgr.setXYZW(i,amount*Math.min(1,age*9)*(1-age),.32+.5*dice[i*4+3],dice[i*4+2],0)
    }
    dp.needsUpdate=dgr.needsUpdate=true
   },
-  end(){mist.dispose();root.removeFromParent();root.traverse(o=>{o.geometry?.dispose();o.material?.dispose();o.dispose?.()})}
+  end(){mist?.dispose();root.removeFromParent();root.traverse(o=>{o.geometry?.dispose();o.material?.dispose();o.dispose?.()})}
  }
 }

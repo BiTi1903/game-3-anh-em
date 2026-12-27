@@ -649,7 +649,13 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    if(!alive)return;
    waiting=false;shade=true;dirty=3;paintNow();await rest(true)
   },
-  load(next,lv){lane.clear();charm.clear();home=next;level=lv;for(const b of bodies.values())b.removeFromParent();bodies.clear();heldId=0;stale.add('all');air.layClouds();rig.limit();dirty=3},
+  load(next,lv,keep=null){
+   lane.clear();charm.clear();home=next;level=lv;walk=null;
+   for(const b of bodies.values())if(b!==keep?.b)b.removeFromParent();
+   bodies.clear();
+   if(keep&&!keep.foreign&&keep.kind!=='passenger')bodies.set(keep.it.n,keep.b);
+   heldId=0;stale.add('all');air.layClouds();rig.limit();dirty=3
+  },
   refresh(...what){for(const w of what)stale.add(w);dirty=Math.max(dirty,2)},
   // Move one piece without rebuilding anything else.
   touch(it){if(!loose.has(it.n))fixed=false;dress(it);if(it.n===heldId){plate(it)}shade=!cpu;dirty=Math.max(dirty,2)},

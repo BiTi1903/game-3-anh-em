@@ -1,3 +1,4 @@
+import {rideSpeed} from '../public/nest-data.js';
 import {capacity,available,occupied} from '../public/nest-seats.js';
 import {petLevel} from '../public/farm-rules-pets.js';
 import {equippedPet} from '../public/nest-companions.js';
@@ -82,6 +83,10 @@ export class NestStreet{
  // A player's own home has no name for that player.
  name(home,to){return home===to.id?'':home}
  shown(who,to){const {id,name,hero,look,pet,p,it}=who;return {in:{id,name,hero,look,pet,p,it,at:this.name(who.at,to)}}}
+ // Only the public id. The usual home visit enforces which data may be seen.
+ changed(home){
+  for(const {ws,who} of this.people())if(who.id!==home&&sees(who,home))this.send(ws,{changed:home})
+ }
  message(ws,raw){
   if(typeof raw!=='string'||raw.length>longest)return ws.close(1009,'frame');
   const now=Date.now(),r=this.rates.get(ws)||{left:burst,at:now};
@@ -90,6 +95,15 @@ export class NestStreet{
   this.sweep(now);
   const all=this.people(),me=all.find(q=>q.ws===ws)?.who;
   if(!me||!d||typeof d!=='object')return;
+  if(d.horn===true||d.engine===true){
+   // Use the accepted driver's pose, never an arbitrary sound from the page.
+   if(!me.at||me.p?.[0]!==3||me.p.length!==36||me.it?.[5]!==0||!Object.hasOwn(rideSpeed,me.it[0]))return;
+   const horn=d.horn===true,key=horn?'honked':'started';
+   if(now-(me[key]||0)<(horn?450:1800))return;
+   this.keep(ws,{...me,[key]:now});
+   for(const q of all)if(q.ws!==ws&&sees(q.who,me.at))this.send(q.ws,{[horn?'horn':'engine']:me.it[0],at:this.name(me.at,q.who)});
+   return
+  }
   if(d.flash){
    if(!me.at||!me.p||now-(me.flashed||0)<1500)return;
    const effect=me.portals?.includes(d.flash)?d.flash:'mist';

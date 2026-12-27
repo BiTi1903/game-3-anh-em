@@ -107,3 +107,28 @@ test('Seen from the eyes a room is closed by a ceiling wherever only the roof is
  const lid=buildCeiling(home,0,area,options);assert.equal(cells(lid),[...home.floors[0].tiles.values()].filter(t=>area[0].at(t.x+.5,t.z+.5)?.inside).length);
  assert.ok(lid.children.every(m=>!m.castShadow))
 });
+
+test('A newer save supersedes an in-flight visit, even at the same score, without touching the guest save',async t=>{
+ const {nestVisits}=await import('../public/nest-visits.js');
+ const {encode}=await import('../public/nest-rules.js');
+ const plan=structuredClone(packs[0].plan),id='a'.repeat(10),loaded=[];
+ const ui={alive:true,mode:'walk',level:1,ctx:{kind:'guest',id,score:100},state:{plan},last:JSON.stringify(plan),
+  scene:{beside:[],load(home){loaded.push(encode(home))},neighbours(){}},outing:{cut(){}}};
+ const requests=[];
+ const visit=q=>q.garden==='homes'?{homes:[]}:new Promise(resolve=>requests.push(resolve));
+ const idle=()=>{},app={ui,visit,profile:'live',mine:()=>false,free:()=>false,lockTo:idle,bar:idle,side:idle,seasons:idle,visitor:idle,picture:()=>JSON.stringify(encode(ui.home))};
+ const {changedHome}=nestVisits(app);
+ const answer=p=>({name:'Bạn',nest:{level:1,score:100,plan:p}});
+ t.mock.timers.enable({apis:['setTimeout']});
+ changedHome(id);t.mock.timers.tick(110);
+ changedHome(id);requests.shift()(answer(packs[1].plan));await Promise.resolve();
+ assert.deepEqual(loaded,[]);
+ ui.scene.crossing=true;t.mock.timers.tick(210);assert.equal(requests.length,0);
+ ui.scene.crossing=false;t.mock.timers.tick(360);
+ const newer=structuredClone(plan);newer.i[0][8]=1;
+ requests.shift()(answer(newer));await Promise.resolve();
+ assert.equal(loaded.length,1);assert.equal(loaded[0].i[0][8],1);
+ assert.deepEqual(ui.state.plan,packs[0].plan);
+ changedHome(id);t.mock.timers.tick(110);ui.ctx={kind:'mine'};
+ requests.shift()(answer(packs[1].plan));await Promise.resolve();assert.equal(loaded.length,1)
+});
