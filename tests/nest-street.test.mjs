@@ -177,3 +177,20 @@ test('A newer save supersedes an in-flight visit, even at the same score, withou
  changedHome(id);t.mock.timers.tick(110);ui.ctx={kind:'mine'};
  requests.shift()(answer(packs[1].plan));await Promise.resolve();assert.equal(loaded.length,1)
 });
+
+test('A friend\'s vehicle stays in their home, and only a player\'s own one crosses the bridge',async()=>{
+ const {nestVisits}=await import('../public/nest-visits.js');
+ const steps=[];let playing=null,landed=null;
+ const ui={alive:true,mode:'walk',ctx:{kind:'guest',id:'a'.repeat(10),name:'Bé Sóc'},scene:{get playing(){return playing},cross(side){steps.push('cross '+side+(playing?' riding':' on foot'));return true}},
+  outing:{riding:()=>playing?.kind==='ride',cut(){steps.push('cut');playing=null},giveBack(then){steps.push('give back');landed=()=>{playing=null;then()}}}};
+ const {crossTo,borrowed}=nestVisits({ui,toast(){},tone(){}}),bridge={side:1,id:''},go=()=>{steps.length=0;crossTo(bridge);return [...steps]};
+ // The friend's: down on the ground first, then on foot.
+ playing={kind:'ride'};assert.equal(borrowed(),true);assert.deepEqual(go(),['give back']);landed();assert.deepEqual(steps,['give back','cross 1 on foot']);
+ // The view may have changed while a balloon came down.
+ playing={kind:'ride'};go();ui.mode='deco';landed();assert.deepEqual(steps,['give back']);ui.mode='walk';
+ // The player's own, on the way back from a friend and out from home.
+ playing={kind:'ride',origin:'',foreign:true};assert.equal(borrowed(),false);assert.deepEqual(go(),['cross 1 riding']);
+ ui.ctx={kind:'mine'};playing={kind:'ride'};assert.deepEqual(go(),['cross 1 riding']);assert.equal(playing.origin,'');
+ // A swing or a seat beside the driver is left where it is.
+ ui.ctx={kind:'guest',id:'b'.repeat(10),name:'Mây'};playing={kind:'passenger'};assert.equal(borrowed(),false);assert.deepEqual(go(),['cut','cross 1 on foot'])
+});

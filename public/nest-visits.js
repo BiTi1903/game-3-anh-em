@@ -9,7 +9,7 @@ import {offlineTime} from './plaza.js';
 import {cover,sips} from './nest-loading.js';
 
 export function nestVisits(app){
- const {ui,name,profile,tone,toast,esc,offline,visit,find,mine,free,picture,count,bar,dock,drawer,setMode,skyline,furnish,openSheet,shut,visitor}=app;
+ const {ui,name,profile,tone,toast,esc,offline,visit,find,mine,free,picture,count,bar,dock,drawer,setMode,skyline,furnish,openSheet,shut,visitor,box}=app;
  async function findFriends(){
   if(offline||!visit){toast('Vào mạng để xem bạn bè nhé.');return}
   const turn=++asking;tone('friends');openSheet('friends',view.neighbours(null,ui.ctx.kind==='guest'));
@@ -93,15 +93,46 @@ export function nestVisits(app){
    const scene=ui.scene;
    scene.set({f,out:false});ui.onFloor=f;app.put(near);
    scene.hero.yaw=Math.atan2(x-near.x,z-near.z);
-   if(scene.cam==='free')Object.assign(scene.goal,{x:(near.x+x)/2,z:(near.z+z)/2,y:scene.hero.y+.6,dist:10,pitch:.76});
-   else{app.walkView();Object.assign(scene.goal,{x:near.x,y:scene.hero.y+1.3,z:near.z})}
-   app.side();scene.flush();rememberFriend(target);
+   approach({x:(near.x+x)/2,z:(near.z+z)/2});rememberFriend(target);
    if(change)await scene.prepare(sips());
    if(!ui.alive)return;
-   way.close();tone('unlock');app.flash(ui.state.portal,scene.hero);app.announceArrival();
+   way.close();appear();
    toast((change&&app.whyLocked())||'Đã đến cạnh '+friend.name+'.')
   }catch(e){way.close();if(ui.alive)toast(e.message||'Chưa thể Tele. Thử lại nhé.')}
   finally{ui.arriving=null;way.close()}
+ }
+ // The camera waits at the spot before the picture opens.
+ function approach({x,z}){
+  const {scene}=ui,{hero}=scene;
+  if(scene.cam==='free')Object.assign(scene.goal,{x,z,y:hero.y+.6,dist:10,pitch:.76});
+  else{app.walkView();Object.assign(scene.goal,{x:hero.x,y:hero.y+1.3,z:hero.z})}
+  app.side();scene.flush()
+ }
+ function appear(){tone('unlock');app.flash(ui.state.portal,ui.scene.hero);app.announceArrival()}
+ // The way back from a friend: the effect takes the player away here and sets them
+ // down at their own door. A room built for a guest is left as before.
+ async function goBack(){
+  if(ui.arriving)return;
+  tone('back');
+  if(ui.ctx.kind!=='guest'||ui.mode!=='walk'||!ui.scene.hero){app.goHome();return}
+  let way;
+  ui.homing=true;ui.arriving={close(){way?.close()}};box.classList.add('homing');
+  try{
+   shut();
+   const p=ui.scene.pose()?.p;
+   if(p){
+    app.flash(ui.state.portal,{f:ui.scene.view.f,x:p[2],y:p[3],z:p[4],follow:true});
+    await new Promise(done=>setTimeout(done,900));if(!ui.alive)return
+   }
+   way=cover({title:'Tele',say:'Đang về nhà…',ready:'Về tới nhà rồi!',soft:true}).take(null);
+   const rest=sips(),{plan,level,own,skins:paid,counts}=ui.state;await new Promise(done=>setTimeout(done,200));
+   if(!ui.alive||!await furnish(way,rest,decode(plan,{level,own,paid,counts}).items,.2,.75))return;
+   app.unflash();app.goHome();approach(ui.scene.hero);
+   way.step(.9);await ui.scene.prepare(rest);if(!ui.alive)return;
+   way.close();appear();toast('Về tới nhà rồi!')
+  }catch(e){
+   console.error(e);if(ui.alive&&ui.ctx.kind==='guest')app.goHome()
+  }finally{ui.arriving=null;ui.homing=false;box.classList.remove('homing');way?.close()}
  }
  async function callOn(id){
   const way=cover({title:'Thăm nhà bạn',say:'Đang gõ cửa…'});
@@ -194,9 +225,19 @@ export function nestVisits(app){
    await built
   }catch{/* Without neighbours the home stands alone. */}
  }
+ // Things are used in the home they belong to. Only a player's own vehicle, whose
+ // origin is '', goes along over a bridge.
+ const borrowed=()=>ui.outing.riding()&&!!(ui.scene.playing.origin??(ui.ctx.id||''));
  function crossTo(n){
-  if(ui.outing.riding())ui.scene.playing.origin??=ui.ctx.id||'';
+  if(borrowed()){
+   toast('Đồ nhà '+ui.ctx.name+' chỉ dùng tại đây. Xe về chỗ cũ, bạn đi bộ qua cầu nhé.');
+   ui.outing.giveBack(()=>{if(ui.alive&&ui.mode==='walk')walkOver(n)});return
+  }
+  if(ui.outing.riding())ui.scene.playing.origin??='';
   else ui.outing.cut();
+  walkOver(n)
+ }
+ function walkOver(n){
   if(!ui.scene.cross(n.side,land)){tone('error');toast('Chưa có lối đi tới cây cầu.')}
  }
  function land(n){
@@ -207,5 +248,5 @@ export function nestVisits(app){
   ui.last=picture();ui.scene.walkOn(n,ui.home,ui.level);ui.scene.setAir(openSky(),{calm:false});count();
   dock();bar();drawer();visitor();skyline();tone('bloom');toast(app.whyLocked()||(n.id?'Bạn đang ở nhà '+n.who+'. Qua cầu để về.':'Về tới nhà rồi!'));nextDoor()
  }
- return {changedHome,findFriends,searchFriends,callOn,teleport,nextDoor,crossTo};
+ return {changedHome,findFriends,searchFriends,callOn,teleport,goBack,nextDoor,crossTo,borrowed};
 }
