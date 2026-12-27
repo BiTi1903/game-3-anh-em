@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Tổ Ấm: dựng lại thú ngân hà, hết lộ khung và chớp giật (PR 120)
+
+- Hươu, kỳ lân, cáo, sư tử, cá voi mẹ và con, cá đuối, sứa đều dựng lại từ đầu. Thân liền khối có cơ, mặt, tai, móng. Da là trời sao nhiều lớp có chòm sao và thiên hà nhỏ, viền sáng, bờm và đuôi bằng lụa sáng bay theo gió. Mỗi loài một màu: hươu xanh, kỳ lân tím hồng, cáo ba đuôi xanh lục, sư tử lửa. Ban ngày cùng mẫu đó màu ngọc trai và vàng.
+- Hết lộ khung: trước đây thân ghép từ nhiều mảnh chồng nhau và trong suốt khi hiện ra hoặc mờ đi nên thấy phần bên trong. Giờ thân kín, chỉ mặt ngoài được vẽ.
+- Hết giật: đường bay cong liền thay vì gãy khúc, không nhảy khi giờ máy chủ được chỉnh hoặc khi nhà bên hiện thêm. Rồng và cá voi dựng sẵn lúc tải nên không khựng ở lần đầu.
+- Hết chớp: đốm sao trên thân không nhấp nháy khi ở xa. Camera thấy đủ xa để không cắt mất thú.
+- Đã xem trong Tổ Ấm ở khung web 1272 x 605, điện thoại dọc và ngang trên máy ảo, ban ngày và ban đêm. Chưa đo độ mượt trên điện thoại thật. Cảnh ngắm đàn thú vẽ khoảng 420 nghìn tam giác, trước là khoảng 70 nghìn.
+
 ## 27/12/2026 · Tổ Ấm: ngoại cảnh vũ trụ, cực quang quanh năm (PR 117)
 
 - Ban đêm: cực quang nhiều lớp cả bốn mùa, mỗi mùa một bộ màu, ánh màu hắt nhẹ lên mái và cỏ. Dưới đảo có ngân hà xoay chậm. 12 cung hoàng đạo quanh trời lần lượt sáng lên. Tinh vân và dải ngân hà vẽ lại, nhiều sao hơn.
