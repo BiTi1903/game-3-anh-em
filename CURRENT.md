@@ -54,6 +54,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 ## Đợt gần nhất
 
 - Tổ Ấm: đặt đồ lên ghế, giường, tủ. Tivi và vài món treo được lên tường. Cửa và cửa sổ không đè nhau, tính từng cái. Chín món cơ bản miễn phí.
+- Tổ Ấm: gạch lát và giấy dán tường mua theo ô. Mẫu mua trước đây dùng không giới hạn.
 - Tổ Ấm: vẽ phòng, tường, gạch tự nối với phần bên cạnh, công cụ **Nối** để nới và thông phòng, nút soát chỗ xây thiếu. Chưa thử kéo tường trên điện thoại thật.
 - Tổ Ấm: chủ nhà chọn ai được dùng đồ trong nhà ở nút ba chấm, mặc định là bạn bè.
 - Tổ Ấm: bỏ đất Cát trăng, thêm bốn loại đất và bảy loại gạch lát sàn.

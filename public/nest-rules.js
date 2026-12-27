@@ -1,6 +1,6 @@
 import {openSky} from './nest-weather.js';
 import {isShare,shareOf} from './nest-share.js';
-import {bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js';
+import {bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,squares,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js';
 import {vipAllowed} from './nest-vip.js';
 import {fairLadder,isPrize} from './nest-ladder.js';
 import {findsOf,validFinds} from './nest-finds.js';
@@ -62,9 +62,10 @@ export function encode(home){
 // Read any stored plan, however old or damaged. Things outside the land, on a
 // floor that is not there yet, or that nobody owns are left out. With `paid`, the
 // finishes a player owns, a floor that was never bought becomes plain wood. With
-// `counts`, how many of a door they own, one too many becomes a plain one.
+// `counts`, how many doors, tiles and papers of a kind they own, one too many
+// becomes a plain one.
 export function decode(plan,{level=levels.length,own,paid,counts}={}){
- const home=emptyHome(),lot=lotOf(level),left=own&&{...own},laid=id=>!paid||hasSkin({skins:paid},'f'+id)?id:0,spare={...counts},
+ const home=emptyHome(),lot=lotOf(level),left=own&&{...own},laid=id=>!paid||hasSkin({skins:paid},'f'+id)?within('f',id):0,spare={...counts},within=(k,id)=>spare[k+id]===undefined||spare[k+id]-->0?id:0,
   fitted=o=>!counts||!counted('o'+o)||spare['o'+o]-->0?o:openings.findIndex(q=>q&&!q.price&&!q.door===!openings[o].door);
  for(const [f,q] of (Array.isArray(plan?.f)?plan.f:[]).entries()){
   if(f>=lot.floors)break;
@@ -72,7 +73,7 @@ export function decode(plan,{level=levels.length,own,paid,counts}={}){
   for(let i=0;i+5<w.length;i+=6){
    const [x,z,d,a,b,o]=w.slice(i,i+6);
    if(![x,z].every(Number.isInteger)||d!==0&&d!==1||Math.abs(x)>lot.w/2||Math.abs(z)>lot.d/2||(d?z>=lot.d/2:x>=lot.w/2))continue;
-   setWall(home,f,x,z,d,{a:int(a,0,walls.length-1),b:int(b,0,walls.length-1),o:fitted(int(o,0,openings.length-1))})
+   setWall(home,f,x,z,d,{a:within('w',int(a,0,walls.length-1)),b:within('w',int(b,0,walls.length-1)),o:fitted(int(o,0,openings.length-1))})
   }
   for(let i=0;i+2<t.length;i+=3){const [x,z,id]=t.slice(i,i+3);if([x,z].every(Number.isInteger)&&inLot(lot,x,z))setTile(home,f,x,z,laid(int(id,0,floors.length-1)))}
  }
@@ -207,28 +208,57 @@ export function usedIn(plan){
  }
  return n
 }
-// Doors and windows are bought one by one. `counts` holds how many of each a player
-// owns, under the key of the finish. A home from the time when one purchase was
-// enough for every wall keeps all that hang in it.
-export const counted=key=>key[0]==='o'&&!freeSkin(key);
+// Doors and windows are bought one by one, papers and floors square by square, a
+// wall has two of them. `counts` holds how many of each a player owns, under the key
+// of the finish. Roofs and lawns are one for the whole home, and what a guest gives
+// or what was bought before the counting is there for good: without a count.
+export const bySquare=key=>{const q=skins[key[0]]?.[key.slice(1)];return (key[0]==='f'||key[0]==='w')&&!!q?.price&&!q.only};
+export const counted=key=>key[0]==='o'&&!freeSkin(key)||bySquare(key);
+// What one door or one square costs.
+export const unitOf=key=>{const {price}=skins[key[0]][key.slice(1)];return bySquare(key)?Math.max(1,Math.round(price/squares.room)):price};
+const endless=(state,key)=>hasSkin(state,key)&&(!counted(key)||bySquare(key)&&state.counts?.[key]===undefined);
+// A home from the time when one purchase of a door was enough for every wall keeps all that hang in it.
 export function countsOf(raw){
  const old=raw.counts?[]:[raw.plan??packs[raw.start]?.plan,...(Array.isArray(raw.saves)?raw.saves:[]).map(s=>s?.plan)].map(usedIn),out={};
- for(const k of raw.skins)if(counted(k))out[k]=Math.max(1,count(raw.counts?.[k]),...old.map(n=>count(n[k])));
+ for(const k of raw.skins){
+  if(!counted(k))continue;
+  const n=count(raw.counts?.[k],mostSquares);
+  if(k[0]==='o')out[k]=Math.max(1,n,...old.map(q=>count(q[k])));else if(n)out[k]=n
+ }
  return out
 }
-// How many more times a finish can be used. Papers, floors, roofs and lawns never run out.
-export function leftOf(state,home,key){
- if(!counted(key))return hasSkin(state,key)?Infinity:0;
- const id=Number(key.slice(1));let n=state.counts[key]||0;
- for(const q of home?.floors||[])for(const w of q.walls.values())if(w.o===id)n--;
- return n
+// The places in a home that wear this finish: [wall or square, name of its field].
+export function wearing(home,key){
+ const id=Number(key.slice(1)),out=[];
+ for(const q of home?.floors||[]){
+  if(key[0]==='f'){for(const t of q.tiles.values())if(t.id===id)out.push([t,'id'])}
+  else for(const w of q.walls.values())for(const n of key[0]==='o'?['o']:['a','b'])if(w[n]===id)out.push([w,n])
+ }
+ return out
 }
-// A finish that was bought or given: one more of it.
-export function gainSkin(state,key){
+// How many more times a finish can be used, below zero when more is used than was bought.
+export const leftOf=(state,home,key)=>endless(state,key)?Infinity:counted(key)?(state.counts?.[key]||0)-wearing(home,key).length:0;
+// A finish that was bought or given: `n` more of it.
+export function gainSkin(state,key,n=1){
+ if(endless(state,key))return;
  if(!hasSkin(state,key))state.skins.push(key);
- if(counted(key))state.counts[key]=(state.counts[key]||0)+1
+ if(counted(key))state.counts[key]=(state.counts[key]||0)+n
 }
-const count=v=>Number.isInteger(v)&&v>0&&v<1000?v:0;
+// Building can use more of a finish than there is, when a room grows. Then what is
+// new since the plan `was` becomes plain: the newest places first, or with `whole`
+// everything new, so that no room is half papered. Returns what ran out.
+export function trimToStock(state,home,was,whole=false){
+ const over=Object.keys(state.counts).filter(k=>leftOf(state,home,k)<0);if(!over.length)return over;
+ const before=decode(was),placeOf=(h,k,f,o)=>k[0]==='f'?h.floors[f].tiles.get(cell(o.x,o.z)):h.floors[f].walls.get(edge(o.x,o.z,o.d));
+ for(const k of over){
+  const id=Number(k.slice(1)),plain=k[0]==='o'?openings.findIndex(q=>q&&!q.price&&!q.door===!openings[id].door):0;
+  const fresh=wearing(home,k).filter(([o,n])=>placeOf(before,k,home.floors.findIndex((q,f)=>placeOf(home,k,f,o)===o),o)?.[n]!==id);
+  if(whole)for(const [o,n] of fresh)o[n]=plain;
+  for(const [o,n] of [...wearing(home,k).filter(p=>!fresh.some(q=>q[0]===p[0]&&q[1]===p[1])),...fresh].reverse()){if(leftOf(state,home,k)>=0)break;if(o[n]===id)o[n]=plain}
+ }
+ return over
+}
+const mostSquares=20000,count=(v,most=999)=>Number.isInteger(v)&&v>0&&v<=most?v:0;
 export const lessons=['home','job'],cams=['free','back','first'];
 const paidPortal=k=>typeof k==='string'&&k!=='mist'&&Object.hasOwn(portals,k);
 export function nestState(raw){
@@ -271,10 +301,11 @@ export function tally(home,level,state){
   for(const style in room.styles)if(room.styles[style]>=5)parts.sets.push(style);
   if(room.inside)roomKinds.forEach((k,i)=>{if(!parts.rooms.includes(i)&&k.needs.every(t=>room.tags[t]))parts.rooms.push(i)})
  }
- const used=new Set();
- for(const q of home.floors){for(const w of q.walls.values()){used.add('w'+w.a);used.add('w'+w.b);if(w.o)used.add('o'+w.o)}for(const t of q.tiles.values())used.add('f'+t.id)}
- used.add('r'+home.roof[0]);used.add('g'+home.ground);
- for(const k of used)if(!freeSkin(k))parts.skins+=cosy.skin;
+ const used={},wears=k=>{used[k]=(used[k]||0)+1};
+ for(const q of home.floors){for(const w of q.walls.values()){wears('w'+w.a);wears('w'+w.b);if(w.o)wears('o'+w.o)}for(const t of q.tiles.values())wears('f'+t.id)}
+ wears('r'+home.roof[0]);wears('g'+home.ground);
+ // One tile alone does not make a floor: what is paid by the square covers a few of them.
+ for(const k in used)if(!freeSkin(k)&&(!state||!bySquare(k)||endless(state,k)||used[k]>=squares.fill))parts.skins+=cosy.skin;
  parts.goods=Math.round(parts.goods);
  parts.total=parts.goods+parts.sets.length*cosy.set+parts.rooms.length*cosy.room+parts.skins;
  return parts
@@ -363,17 +394,20 @@ export function validNest(next,prev){
   if(!q||k!==k[0]+Number(k.slice(1)))return false;
   if(had.has(k)||gifts[k])continue;
   if(q.only)return false;
-  if(!q.gems)debit+=q.price
+  // A page from before the counting pays for the whole pattern at once.
+  if(!q.gems&&!(bySquare(k)&&now.counts?.[k]))debit+=q.price
  }
  for(const k of had)if(!now.skins.includes(k))return false;
- // Doors and windows one by one. The first came with its look, and those that
- // already hung when the counting began stay for nothing.
+ // Doors and windows one by one: the first came with its look, and those that
+ // already hung when the counting began stay for nothing. Papers and floors by the
+ // square, and what is there without a count stays without one.
  if(now.counts!==undefined){
   if(!plain(now.counts))return false;
   const before=countsOf({...was,start:now.start}),kept=was.counts?{}:usedIn(now.plan);
   for(const [k,n] of Object.entries(now.counts)){
-   if(!now.skins.includes(k)||!counted(k)||!Number.isInteger(n)||n<1||n>999)return false;
-   debit+=Math.max(0,n-Math.max((before[k]||0)+(had.has(k)?0:gifts[k]||1),kept[k]||0))*skins[k[0]][k.slice(1)].price
+   if(!now.skins.includes(k)||!counted(k)||!Number.isInteger(n)||n<1||n>(k[0]==='o'?999:mostSquares))return false;
+   if(bySquare(k)){if(had.has(k)&&!before[k])return false;debit+=Math.max(0,n-(before[k]||0)-(gifts[k]||0))*unitOf(k)}
+   else debit+=Math.max(0,n-Math.max((before[k]||0)+(had.has(k)?0:gifts[k]||1),kept[k]||0))*unitOf(k)
   }
   for(const k in was.counts)if(!(now.counts[k]>=was.counts[k]))return false
  }

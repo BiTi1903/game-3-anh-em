@@ -30,17 +30,17 @@ export function nestDrawer(app){
    else if(tool==='room'||tool==='tile'){
     const floor=floorKey();
     html+=view.floorPicker(floor,ui.samples,row||'<p>'+view.hintOf(tool,ui.mouse)+'</p>',ui.follow);
-    if(ui.samples)html+=list(kind,view.followRow(ui.follow)+view.swatches('f',{...s,chosen:ui.follow?'':floor,owned:true}))
+    if(ui.samples)html+=list(kind,view.followRow(ui.follow)+view.swatches('f',{...s,left:app.left,chosen:ui.follow?'':floor,owned:true}))
    }else if(tool==='wall'||tool==='join')html+='<p class="nsBuildTip">'+view.hintOf(tool,ui.mouse)+'</p>'+(row&&'<div class="nsMissing">'+row+'</div>');
    else{
     const options={...s,chosen,left:app.left};
     const choices=tool==='door'?view.parts('o',options):tool==='roof'?view.roofRow(ui.home.roof[1])+view.parts('r',options):view.swatches('g',options);
-    const buy=view.buyBar(ui.state,chosen,user,free(),ui.trial,app.left(chosen));
+    const buy=view.buyBar(ui.state,chosen,user,free(),ui.trial,app.short(chosen));
     html+=list(kind,(tool==='door'&&!buy?'<p class="nsNote">'+view.hintOf(tool,ui.mouse)+'</p>':'')+choices)+buy
    }
   }else if(ui.mode==='paint'){
    const k=ui.tab==='f'?'f':'w';kind='paint:'+k;
-   html=view.paintTabs(k,scope[k])+list(kind,view.swatches(k,{...s,chosen:ui.skin[k]}))+view.buyBar(ui.state,ui.skin[k],user,free(),ui.trial)
+   html=view.paintTabs(k,scope[k])+list(kind,view.swatches(k,{...s,left:app.left,chosen:ui.skin[k]}))+view.buyBar(ui.state,ui.skin[k],user,free(),ui.trial,app.short(ui.skin[k]))
   }
   el.hidden=!html;fill(el,html);box.dataset.open=kind.split(':')[0];layout()
  }
