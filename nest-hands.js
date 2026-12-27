@@ -1,6 +1,6 @@
-import {items} from './nest-data.js?v=9ddcecb9b988';
-import {isRow,join} from './nest-rows.js?v=9ddcecb9b988';
-import {sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey} from './nest-rules.js?v=9ddcecb9b988';
+import {items,rideSpeed} from './nest-data.js?v=227f6963d2f8';
+import {isRow,join} from './nest-rows.js?v=227f6963d2f8';
+import {storePieces,sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey} from './nest-rules.js?v=227f6963d2f8';
 // The hands of the builder: where a piece settles when it is let go, and what a
 // drag over the ground builds or takes away. No drawing here.
 export const step=.25;
@@ -118,7 +118,9 @@ function wallBehind(home,it){
  return at.get(d?edge(Math.round(it.x),Math.floor(it.z),1):edge(Math.floor(it.x),Math.round(it.z),0))
 }
 // Why a piece can't stand here, or '' when it can.
-export function trouble(home,it,level){
+export const vehicleFloor=(id,f)=>f&&Object.hasOwn(rideSpeed,id)?'Đặt xe ở tầng trệt để lái.':'';
+export function trouble(home,it,level,existing=false){
+ if(!existing&&vehicleFloor(it.id,it.f))return vehicleFloor(it.id,it.f);
  const lot=lotOf(level),q=items[it.id],x=Math.floor(it.x),z=Math.floor(it.z);
  if(!inLot(lot,x,z)&&q.kind!=='w')return 'Chỗ này nằm ngoài khu đất.';
  if(it.id==='stairs'&&it.f+1>=lot.floors)return 'Cầu thang cần có tầng trên. Nâng cấp nhà để xây thêm tầng.';
@@ -244,8 +246,8 @@ export function reach(home,level,kind,scope,spot){
 }
 // Pieces whose wall or floor is gone go back to the store room.
 export function sweep(home,level){
- const lost=home.items.filter(it=>trouble(home,it,level));
- if(lost.length)home.items=home.items.filter(it=>!lost.includes(it));
+ const lost=home.items.filter(it=>trouble(home,it,level,true));
+ if(lost.length)storePieces(home,lost);
  return lost
 }
 export {addItem,between,groundAt};

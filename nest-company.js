@@ -1,13 +1,13 @@
-import {companionMotion,walkingLook} from './nest-companions.js?v=9ddcecb9b988';
-import * as T from './three.module.min.js?v=9ddcecb9b988';
-import {animatePet,petBounds} from './pets.js?v=9ddcecb9b988';
-import {items} from './nest-data.js?v=9ddcecb9b988';
-import {model} from './nest-models.js?v=9ddcecb9b988';
-import {bodyOf,stir} from './nest-motion.js?v=9ddcecb9b988';
-import {person} from './nest-paint.js?v=9ddcecb9b988';
-import {occupied} from './nest-seats.js?v=9ddcecb9b988';
-import {canRide,driverFit,acts,takeSeat} from './nest-play.js?v=9ddcecb9b988';
-import {handOver} from './nest-props.js?v=9ddcecb9b988';
+import {companionMotion,walkingLook} from './nest-companions.js?v=227f6963d2f8';
+import * as T from './three.module.min.js?v=227f6963d2f8';
+import {animatePet,petBounds} from './pets.js?v=227f6963d2f8';
+import {items} from './nest-data.js?v=227f6963d2f8';
+import {model} from './nest-models.js?v=227f6963d2f8';
+import {bodyOf,stir} from './nest-motion.js?v=227f6963d2f8';
+import {person} from './nest-paint.js?v=227f6963d2f8';
+import {occupied} from './nest-seats.js?v=227f6963d2f8';
+import {canRide,driverFit,acts,takeSeat} from './nest-play.js?v=227f6963d2f8';
+import {handOver} from './nest-props.js?v=227f6963d2f8';
 // The other players: in this home and in the homes beside it. nest-meet.js says
 // who comes, where they are and when they leave. Here they get a body that walks,
 // sits, rides and plays just as its owner does on another screen.
@@ -25,6 +25,7 @@ export function poseOf(hero,now){
  }
  const p=[3,hero.f,...a.position.toArray(),turn(hero.yaw),...a.quaternion.toArray(),...joints(actor).map(([o,k])=>o[k])];
  if(!now)return {p:p.map(fine),it:null};
+ if(!now.b)return null;
  const {it,b}=now,{run,rev,gait,steer}=b.userData.trip,was=now.foreign?{x:999,z:999}:now.was||it,r=b.rotation;
  return {p:[...p,...b.position.toArray(),r.x,turn(r.y),r.z,run,rev,gait,steer].map(fine),it:[it.id,it.c,it.s,fine(was.x),fine(was.z),...now.seat===undefined?[]:[now.seat]]}
 }
@@ -62,16 +63,16 @@ export function company(host){
   const it=host.home().items.find(it=>occupied(q.it,q.to?.[1],it.id,it.x,it.z,it.f)),b=it&&host.bodies.get(it.n);
   if(b&&host.ridden()!==b){delete b.userData.trip;stir(b,0)}
  }
- function undress(q){
-  closeTap(q);if(q.actor)handOver(q.actor);
+ function undress(q,evict=false){
+  if(!evict)closeTap(q);if(q.actor)handOver(q.actor);
   if(q.root){host.kit().clear(q.root);q.root.removeFromParent()}
   if(q.sign){q.sign.material.map.dispose();q.sign.material.dispose();q.sign.removeFromParent()}
-  unride(q);q.root=q.actor=q.sign=q.dog=q.steps=null;host.changed()
+  unride(q,!evict);q.root=q.actor=q.sign=q.dog=q.steps=null;host.changed()
  }
- function unride(q){
+ function unride(q,park=true){
   const w=q.ride;if(!w)return;
   // The owner leaves it where it now stands. After a guest it is back in its place.
-  if(w.it&&q.id===here)Object.assign(w.it,{x:w.b.position.x,z:w.b.position.z,y:0,r:(Math.round(w.b.rotation.y*180/Math.PI)+360)%360});
+  if(park&&w.it&&q.id===here)Object.assign(w.it,{x:w.b.position.x,z:w.b.position.z,y:0,r:(Math.round(w.b.rotation.y*180/Math.PI)+360)%360});
   w.b.removeFromParent();q.ride=null;host.parked()
  }
  // Dressing somebody takes a phone longer than one frame, so it goes in steps.
@@ -105,7 +106,14 @@ export function company(host){
   const [id,c,s,x,z]=q.it,inside=q.at===here,ride=canRide(id);
   // Only the driver draws a vehicle. A passenger sends their own seated pose.
   if(ride&&q.it[5]>0){unride(q);return}
-  const real=inside&&host.home().items.reduce((best,it)=>{const d=Math.hypot(it.x-x,it.z-z);return it.id===id&&it.f===p[1]&&d<(best?.d??.06)?{d,it}:best},null)?.it,b=real&&host.bodies.get(real.n);
+  // Match a fixture once per floor/position, not once per animation frame.
+  const list=inside&&host.home().items,old=q.fixture;
+  if(!list)q.fixture=null;
+  else if(!old||old.list!==list||old.id!==id||old.f!==p[1]||old.x!==x||old.z!==z||!old.it||!host.bodies.has(old.it.n)){
+   const it=list.find(v=>v.id===id&&v.f===p[1]&&Math.abs(x-v.x)<.01&&Math.abs(z-v.z)<.01);
+   q.fixture={list,id,f:p[1],x,z,it}
+  }
+  const real=q.fixture?.it,b=real&&host.bodies.get(real.n);
   if(!ride){
    // A swing or a wheel goes round here as well.
    if(b&&host.ridden()!==b){b.userData.trip={run:p[32],rev:p[33],gait:p[34],steer:p[35]};stir(b,t)}
@@ -132,16 +140,53 @@ export function company(host){
   }
   companionMotion(d,go,dt,t);animatePet(d.rig,t*1000)
  }
+ // A person's seat is authoritative even before their model has loaded.
+ // Keep a lightweight transform for passengers if the driver is off budget.
+ const driver=q=>q.it&&canRide(q.it[0])&&!q.it[5]&&q.to?.length===most;
+ function lift(it){
+  if(on)for(const q of crowd.values()){
+   if(q.at!==here||!driver(q)||!occupied(q.it,q.to[1],it.id,it.x,it.z,it.f))continue;
+   if(q.ride?.it===it&&q.ride.b.visible)return q.ride.b;
+   const b=q.anchor??=new T.Group(),p=q.to;
+   b.position.fromArray(p,26);b.rotation.set(p[29],p[30],p[31],'YXZ');
+   b.userData.trip={run:p[32],rev:p[33],gait:p[34],steer:p[35]};
+   return b
+  }
+  return null
+ }
+ const visible=[];
  function frame(dt,t){
-  let dressed=0,busy=false;for(const q of crowd.values())if(q.actor)dressed++;
+  visible.length=0;
+  const eye=host.eye?.(),active=host.active?.();
   for(const q of crowd.values()){
-   const o=offset(q.at);
+   const o=offset(q.at),p=q.to;
+   if(!o||!p||!host.shown(p[1])){
+    if(q.root?.visible){q.root.visible=false;host.changed()}
+    if(q.sign)q.sign.visible=false;
+    if(q.ride)unride(q,false);
+    continue
+   }
+   const same=active&&q.it&&q.at===here&&occupied(q.it,p[1],active.id,active.x,active.z,active.f);
+   const dx=p[2]+o.x-(eye?.x||0),dz=p[4]+o.z-(eye?.z||0);
+   q.rank=(same?0:q.at===here?driver(q)?1:2:3)*1000+Math.min(900,dx*dx+dz*dz)-(q.root?4:0);
+   q.offset=o;visible.push(q)
+  }
+  if(visible.length>room){
+   visible.sort((a,b)=>a.rank-b.rank);
+   visible.length=room
+  }
+  // Keep hidden bodies warm while there is room (e.g. a quick stair trip).
+  // An arriving guest takes precedence over every one of them.
+  let kept=visible.length;
+  for(const q of crowd.values())if(q.root&&!visible.includes(q)&&++kept>room)undress(q,true);
+  let busy=false;
+  for(const q of visible){
+   const o=q.offset;
    if(!q.actor){
-    if(!o||!q.to||busy||dressed>=room)continue;
+    if(busy)continue;
     busy=true;q.steps??=build(q);q.steps.next();if(!q.actor)continue;q.steps=null
    }
-   const see=!!o&&!!q.to&&host.shown(q.to[1]);if(see!==q.root.visible){q.root.visible=see;host.changed()}if(q.sign)q.sign.visible=see;
-   if(!see){if(q.ride)unride(q);continue}
+   if(!q.root.visible){q.root.visible=true;host.changed()}if(q.sign)q.sign.visible=true;
    q.since+=dt;const p=q.now=between(q.from,q.to,Math.min(1,q.since/q.span)),{actor}=q,a=actor.a,x=p[2]+o.x,z=p[4]+o.z;
    a.scale.copy(q.scale);if(q.it&&(p.length===most||p[0]===1||p[0]===2))a.scale.multiplyScalar(driverFit(q.it[0],q.it[2]));
    if(q.fresh){q.fresh=false;a.position.set(x,p[3],z)}
@@ -172,10 +217,7 @@ export function company(host){
   // Who stands in this home, for doors that open.
   guests:()=>on?[...crowd.values()].filter(q=>q.at===here&&q.root?.visible&&q.now).map(q=>({x:q.now[2],y:q.now[3],z:q.now[4]})):[],
   // A parked vehicle that somebody is driving elsewhere.
-  lift(it){
-   if(on)for(const q of crowd.values())if(q.at===here&&q.ride?.it===it&&q.ride.b.visible)return q.ride.b;
-   return null
-  },
+  lift,
   occupied(it){
    let mask=0;
    if(on)for(const q of crowd.values())if(q.at===here&&q.it)mask|=occupied(q.it,q.to?.[1],it.id,it.x,it.z,it.f);

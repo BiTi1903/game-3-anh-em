@@ -1,17 +1,17 @@
-import {serverNow} from './clock.js?v=9ddcecb9b988';
-import {frameGate,habitatBudget} from './scene-surface.js?v=9ddcecb9b988';
-import {present} from './frame-meter.js?v=9ddcecb9b988';
-import * as T from './three.module.min.js?v=9ddcecb9b988';
-import {studio,group} from './models.js?v=9ddcecb9b988';
-import {rendererFor,constrained,softwareDriver} from './render.js?v=9ddcecb9b988';
-import {frameBudget} from './frame-budget.js?v=9ddcecb9b988';
-import {swimmer,reef,schoolModels,forgetShapes,flat} from './reef-models.js?v=9ddcecb9b988';
-import {water} from './reef-water.js?v=9ddcecb9b988';
-import {reefTime,prismBuild} from './reef-prism.js?v=9ddcecb9b988';
-import {reefSpells} from './reef-spells.js?v=9ddcecb9b988';
-import {fishGrade,level,wait,nature,filtration,hungerStage} from './aquarium.js?v=9ddcecb9b988';
-import {wideScene} from './terrain-view.js?v=9ddcecb9b988';
-import {habits,nextLeg,wish} from './reef-swim.js?v=9ddcecb9b988';
+import {serverNow} from './clock.js?v=227f6963d2f8';
+import {frameGate,habitatBudget} from './scene-surface.js?v=227f6963d2f8';
+import {present} from './frame-meter.js?v=227f6963d2f8';
+import * as T from './three.module.min.js?v=227f6963d2f8';
+import {studio,group} from './models.js?v=227f6963d2f8';
+import {rendererFor,constrained,softwareDriver} from './render.js?v=227f6963d2f8';
+import {frameBudget} from './frame-budget.js?v=227f6963d2f8';
+import {swimmer,reef,schoolModels,forgetShapes,flat} from './reef-models.js?v=227f6963d2f8';
+import {water} from './reef-water.js?v=227f6963d2f8';
+import {reefTime,prismBuild} from './reef-prism.js?v=227f6963d2f8';
+import {reefSpells} from './reef-spells.js?v=227f6963d2f8';
+import {fishGrade,level,wait,nature,filtration,hungerStage} from './aquarium.js?v=227f6963d2f8';
+import {wideScene} from './terrain-view.js?v=227f6963d2f8';
+import {habits,nextLeg,wish} from './reef-swim.js?v=227f6963d2f8';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
@@ -502,8 +502,11 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
   if(hunting||near&&(featured||elapsed>=a.poseAt)){
    a.animate(a.phase,Math.min(1,2*speed*(a.hunger===2?.65:1)));
    const far=a.z<-.35||Math.abs(a.x-camera.position.x)>width*.7/zoom;
-   const skip=weak&&!featured&&!hunting&&!close;
-   a.poseAt=elapsed+(skip?far?.16:.05:0)
+   // Keep the selected fish, food chase and aerobatics at display rate.
+   // Only distant fins ease off when a crowded tank misses its frame budget.
+   const skip=!featured&&!hunting&&!close&&p>=1;
+   const busy=small&&visibleFish.length>8&&pacing.fps<45;
+   a.poseAt=elapsed+(skip&&weak?far?.16:.05:skip&&busy&&far?.05:0)
   }
  }
  // Soft projected separation supplements the 3D steering on small screens.

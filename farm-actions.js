@@ -1,23 +1,23 @@
 // Every action that changes the save, and what the player sees and hears after it.
-import {span} from './farm-controls.js?v=9ddcecb9b988';
-import {foodGain,shardReward} from './pet-care.js?v=9ddcecb9b988';
-import {houseShare} from './home-goal.js?v=9ddcecb9b988';
-import {serverNow} from './clock.js?v=9ddcecb9b988';
-import {withIcons} from './resources.js?v=9ddcecb9b988';
-import {eggName,portraitPosition} from './discoveries.js?v=9ddcecb9b988';
+import {span} from './farm-controls.js?v=227f6963d2f8';
+import {foodGain,shardReward} from './pet-care.js?v=227f6963d2f8';
+import {houseShare} from './home-goal.js?v=227f6963d2f8';
+import {serverNow} from './clock.js?v=227f6963d2f8';
+import {withIcons} from './resources.js?v=227f6963d2f8';
+import {eggName,portraitPosition} from './discoveries.js?v=227f6963d2f8';
 import {
  abilities,capacity,claimAll,crops,eggs,feedPets,floorSeeds,gates,habitats,harvestPlan,homeFor,islandStatus,larder,levels,lodging,mastery,millAll,oven,
  perkMinutes,perks,petLevel,petMeal,petWork,points,pointsText,pressSeconds,quickHarvestMin,recipes,seedCost,stored,sweep,tend,terraces,tiers,visitor,
- waterAll,workIsland
-} from './farm.js?v=9ddcecb9b988';
-import {islandNews,spell} from './pet-glossary.js?v=9ddcecb9b988';
-import {exp} from './experience.js?v=9ddcecb9b988';
-import {paced} from './journey.js?v=9ddcecb9b988';
-import {rewardTap} from './scene-ui.js?v=9ddcecb9b988';
-import {art,farmIcon} from './farm-art.js?v=9ddcecb9b988';
-import {evolution} from './player.js?v=9ddcecb9b988';
-import {traits} from './pet-traits.js?v=9ddcecb9b988';
-import {heroExp,specialty} from './farm-shared.js?v=9ddcecb9b988';
+ workIsland
+} from './farm.js?v=227f6963d2f8';
+import {islandNews,spell} from './pet-glossary.js?v=227f6963d2f8';
+import {exp} from './experience.js?v=227f6963d2f8';
+import {paced} from './journey.js?v=227f6963d2f8';
+import {rewardTap} from './scene-ui.js?v=227f6963d2f8';
+import {art,farmIcon} from './farm-art.js?v=227f6963d2f8';
+import {evolution} from './player.js?v=227f6963d2f8';
+import {traits} from './pet-traits.js?v=227f6963d2f8';
+import {heroExp,specialty} from './farm-shared.js?v=227f6963d2f8';
 
 export function farmActions(app){
  const {
@@ -26,7 +26,6 @@ export function farmActions(app){
  }=app;
  // One tap for every pot, crop, prize or resident in reach.
  const batches={
-  waterAll:{run:()=>waterAll(user,ui.id),sound:'sprinkle',done:n=>'Đã tưới '+n+' chậu',none:'Mọi chậu đã được tưới'},
   millAll:{run:i=>{const count=millAll(user,ui.id,i,reserved().get(i),undefined,batchPick.get(i));batchPick.delete(i);return count},sound:'mill',done:(n,old)=>'Đã xay '+n+' mẻ · '+foodGain(old,ui.f),none:'Nông sản này đang giữ cho đơn đã ghim'},
   claimAll:{run:()=>claimAll(user,ui.id),sound:'reward',done:(n,old)=>['Đã nhận '+n+' quà','+'+(ui.f.stars-old.stars)+' sao',foodGain(old,ui.f)].filter(Boolean).join(' · '),none:'Chưa có quà để nhận'},
   feedPlan:{run:i=>feedPets(user,ui.feast[i]),sound:'reward',none:'Hết món cho các bé trên đảo',done:(n,old)=>{
@@ -40,8 +39,7 @@ export function farmActions(app){
   if(!count){tone('error');notice(none);return}
   ui.f=user.farm;refresh('farm');tone(sound,n);rewardTap();
   if(op==='feedPlan'){ui.calm=performance.now()+400;if(popup.open)popup.close()}
-  if(op==='waterAll')refreshPlots(before);
-  else app.render();
+  app.render();
   if(op==='feedPlan')for(const k of ui.f.layout[ui.zone])if(ui.f.fed[k]>before.fed[k])ui.pasture?.react(k);
   notice(done(count,before))
  }

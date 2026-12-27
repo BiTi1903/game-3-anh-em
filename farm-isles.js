@@ -1,30 +1,30 @@
 // Đảo Pet: the map of the islands, one island with its residents, and building on it.
-import {money} from './format.js?v=9ddcecb9b988';
-import {brief,button,timer} from './farm-controls.js?v=9ddcecb9b988';
-import {bondGoal,careCard,hungerTag,mealSheet} from './pet-care.js?v=9ddcecb9b988';
-import {homeGoal} from './home-goal.js?v=9ddcecb9b988';
-import {serverNow} from './clock.js?v=9ddcecb9b988';
-import {amount as resource,withIcons} from './resources.js?v=9ddcecb9b988';
-import {hatchEgg} from './hatch-egg.js?v=9ddcecb9b988';
-import {eggName} from './discoveries.js?v=9ddcecb9b988';
+import {money} from './format.js?v=227f6963d2f8';
+import {brief,button,timer} from './farm-controls.js?v=227f6963d2f8';
+import {bondGoal,careCard,hungerTag,mealSheet} from './pet-care.js?v=227f6963d2f8';
+import {homeGoal} from './home-goal.js?v=227f6963d2f8';
+import {serverNow} from './clock.js?v=227f6963d2f8';
+import {amount as resource,withIcons} from './resources.js?v=227f6963d2f8';
+import {hatchEgg} from './hatch-egg.js?v=227f6963d2f8';
+import {eggName} from './discoveries.js?v=227f6963d2f8';
 import {
  away,canBreed,eggs,farmDay,friendship,gates,habitats,heldFood,homeFor,islandPerk,islandStatus,islandTiers,larder,larderRoom,mealPlan,petStage,petWork,
  routes,shiftFor,shiftPlan,tend,unlockedIsland
-} from './farm.js?v=9ddcecb9b988';
-import {flagResident,revealResident} from './resident-rail.js?v=9ddcecb9b988';
-import {islandSheet} from './pet-glossary.js?v=9ddcecb9b988';
-import {photoLink} from './photo-export.js?v=9ddcecb9b988';
-import {afterPaint} from './after-paint.js?v=9ddcecb9b988';
-import {characters,outings,personality} from './island-games.js?v=9ddcecb9b988';
-import {glyph,rewardTap} from './scene-ui.js?v=9ddcecb9b988';
-import {art,emblem,outingMark} from './farm-art.js?v=9ddcecb9b988';
-import {evolution} from './player.js?v=9ddcecb9b988';
-import {petGrade} from './pet-traits.js?v=9ddcecb9b988';
-import {fetchIsland,previewIsland} from './island-picture.js?v=9ddcecb9b988';
-import {habitatScene} from './pet-habitat.js?v=9ddcecb9b988';
-import {skyRoute} from './cloud-map.js?v=9ddcecb9b988';
-import {warmPreviews} from './preview-queue.js?v=9ddcecb9b988';
-import {cloudEgg,icon,placeStyle} from './farm-shared.js?v=9ddcecb9b988';
+} from './farm.js?v=227f6963d2f8';
+import {flagResident,revealResident} from './resident-rail.js?v=227f6963d2f8';
+import {islandSheet} from './pet-glossary.js?v=227f6963d2f8';
+import {photoLink} from './photo-export.js?v=227f6963d2f8';
+import {afterPaint} from './after-paint.js?v=227f6963d2f8';
+import {characters,outings,personality} from './island-games.js?v=227f6963d2f8';
+import {glyph,rewardTap} from './scene-ui.js?v=227f6963d2f8';
+import {art,emblem,outingMark} from './farm-art.js?v=227f6963d2f8';
+import {evolution} from './player.js?v=227f6963d2f8';
+import {petGrade} from './pet-traits.js?v=227f6963d2f8';
+import {fetchIsland,previewIsland} from './island-picture.js?v=227f6963d2f8';
+import {habitatScene} from './pet-habitat.js?v=227f6963d2f8';
+import {skyRoute} from './cloud-map.js?v=227f6963d2f8';
+import {warmPreviews} from './preview-queue.js?v=227f6963d2f8';
+import {cloudEgg,icon,placeStyle} from './farm-shared.js?v=227f6963d2f8';
 
 export function farmIsles(app){
  const {ui,user,root,$,page,popup,refresh,tone,names,idle,simple,owned,levelOf,byGrade,open,newKeeper,notice,dialog,showRewardPet,reserved}=app;
@@ -82,30 +82,29 @@ export function farmIsles(app){
   ui.warmup=null
  }
  function warmMap(){
-  if(ui.pasture||ui.warmup||document.hidden)return;
+  if(ui.warmup||document.hidden)return;
+  const area=Math.max(0,ui.lastIsland),ids=ui.f.layout[area]||[],first=ui.f.homes[area]?.[0]?.id||(ids.includes(ui.id)?ui.id:ids[0]);
+  const residents=[first,...ids.filter(id=>id!==first)].filter(id=>id&&id!==ui.f.trip?.id);
+  const prime=id=>ui.pasture.prime(id,evolution(user,id),ui.f.mastery[id]||0,ui.f.kin[id]||0,id===first);
   const steps=[
-   ()=>{warmPreviews();ui.pasture=habitatScene(user)},
-   ()=>ui.pasture.warm(),
-   ()=>{
-    const area=ui.lastIsland<0?0:ui.lastIsland;
-    const first=ui.f.homes[area][0]?.id||(ui.f.layout[area].includes(ui.id)?ui.id:ui.f.layout[area][0]);
-    if(first&&first!==ui.f.trip?.id)ui.pasture.prime(first,evolution(user,first),ui.f.mastery[first]||0,ui.f.kin[first]||0)
-   }
+   ...ui.pasture?[]:[()=>{warmPreviews();ui.pasture=habitatScene(user)},()=>ui.pasture.warm()],
+   ...residents.slice(0,simple?3:6).map(id=>()=>prime(id))
   ];
+  if(!steps.length)return;
   function schedule(){
    if(window.requestIdleCallback)ui.warmup.idle=requestIdleCallback(next);
    else ui.warmup.timer=setTimeout(next,80)
   }
-  function next(){
+  function next(deadline){
    if(!ui.warmup||ui.closed||document.hidden||!$('.mapWindow')){cancelWarmup();return}
-   if(popup.open||root.matches(':active')||navigator.scheduling?.isInputPending?.()){ui.warmup.timer=setTimeout(schedule,180);return}
+   if(deadline&&deadline.timeRemaining()<3||popup.open||root.matches(':active')||navigator.scheduling?.isInputPending?.()){ui.warmup.timer=setTimeout(schedule,180);return}
    steps.shift()();
    if(steps.length)schedule();else ui.warmup=null
   }
   // Shaders link inside the driver, so phones also start them here in idle
   // time instead of on the tap. Without idle callbacks prepare the surface only.
   if(simple&&!window.requestIdleCallback)steps.length=1;
-  ui.warmup={timer:setTimeout(schedule,simple?750:360)}
+  ui.warmup={timer:setTimeout(schedule,simple?420:280)}
  }
  const position={x:.5,y:.5};
  // One label for each island of the map: prizes, then the stars that wait.

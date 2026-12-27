@@ -1,8 +1,8 @@
-import {openSky} from './nest-weather.js?v=9ddcecb9b988';
-import {bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js?v=9ddcecb9b988';
-import {vipAllowed} from './nest-vip.js?v=9ddcecb9b988';
-import {fairLadder,isPrize} from './nest-ladder.js?v=9ddcecb9b988';
-import {findsOf,validFinds} from './nest-finds.js?v=9ddcecb9b988';
+import {openSky} from './nest-weather.js?v=227f6963d2f8';
+import {bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js?v=227f6963d2f8';
+import {vipAllowed} from './nest-vip.js?v=227f6963d2f8';
+import {fairLadder,isPrize} from './nest-ladder.js?v=227f6963d2f8';
+import {findsOf,validFinds} from './nest-finds.js?v=227f6963d2f8';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
 // owns and how cosy a home is. The server uses validNest, so nothing here may
 // touch the page. How a guest judges a room is in nest-orders.js.
@@ -22,7 +22,7 @@ export const lotOf=level=>levels[int(level,1,levels.length,1)-1];
 export const inLot=(lot,x,z)=>x>=-lot.w/2&&x<lot.w/2&&z>=-lot.d/2&&z<lot.d/2;
 
 let serial=1;
-export const emptyHome=()=>({floors:Array.from({length:maxFloors},()=>({walls:new Map(),tiles:new Map()})),items:[],roof:[0,0],ground:0});
+export const emptyHome=()=>({floors:Array.from({length:maxFloors},()=>({walls:new Map(),tiles:new Map()})),items:[],stored:[],roof:[0,0],ground:0});
 export function addItem(home,id,o={}){
  const it={n:serial++,id,f:0,x:0,z:0,y:0,r:0,c:0,s:100,off:0,...o};home.items.push(it);return it
 }
@@ -32,9 +32,28 @@ export function setWall(home,f,x,z,d,o={}){
 }
 export const setTile=(home,f,x,z,id)=>home.floors[f].tiles.set(cell(x,z),{x,z,id});
 
+// A stored finish belongs to one physical copy. Ownership and prices still
+// come exclusively from own. The most recently stored copy comes out first.
+export function storePieces(home,list){
+ const lost=new Set(list);
+ for(const it of list){
+  if(it.c||it.s!==100||it.t||it.r||it.off)home.stored.push({id:it.id,c:it.c,s:it.s,t:it.t||0,r:it.r,off:it.off||0,relight:!!it.relight})
+ }
+ home.items=home.items.filter(it=>!lost.has(it))
+}
+export function fromStore(home,it){
+ const i=home.stored.findLastIndex(o=>o.id===it.id);
+ if(i<0)return;
+ const saved=home.stored[i];Object.assign(it,saved);
+ // Only consume after placement succeeds.
+ return ()=>home.stored.splice(i,1)
+}
 // Compact and plain: this is what a profile stores.
 export function encode(home){
+ const lights=home.items.flatMap((it,i)=>it.off&&it.relight?[i]:[]);
  return {
+  ...(lights.length?{lights}:{}),
+  ...(home.stored?.length?{stored:home.stored.map(o=>[o.id,o.c,o.s,o.t,o.r,o.off,o.relight?1:0])}:{}),
   f:home.floors.map(q=>({w:[...q.walls.values()].flatMap(w=>[w.x,w.z,w.d,w.a,w.b,w.o]),t:[...q.tiles.values()].flatMap(t=>[t.x,t.z,t.id])})),
   i:home.items.map(i=>[i.id,i.f,Math.round(i.x*100),Math.round(i.z*100),Math.round(i.y*100),i.r,i.c,i.s,i.off?1:0,...(i.t?[i.t]:[])]),r:home.roof,g:home.ground
  }
@@ -54,12 +73,19 @@ export function decode(plan,{level=levels.length,own,paid}={}){
   }
   for(let i=0;i+2<t.length;i+=3){const [x,z,id]=t.slice(i,i+3);if([x,z].every(Number.isInteger)&&inLot(lot,x,z))setTile(home,f,x,z,laid(int(id,0,floors.length-1)))}
  }
- for(const row of (Array.isArray(plan?.i)?plan.i:[]).slice(0,lot.room)){
+ const lights=new Set(Array.isArray(plan?.lights)?plan.lights.slice(0,lot.room):[]);
+ for(const [idx,row] of (Array.isArray(plan?.i)?plan.i:[]).slice(0,lot.room).entries()){
   if(!Array.isArray(row)||!Object.hasOwn(items,row[0]))continue;
   const [id,f,x,z,y,r,c,s,off,t]=row;
   if(left){if(!(left[id]>0))continue;left[id]--}
   if(int(f,0,lot.floors-1,-1)<0)continue;
-  addItem(home,id,{f,x:num(x,-lot.w*50,lot.w*50)/100,z:num(z,-lot.d*50,lot.d*50)/100,y:num(y,-20,most.high*100)/100,r:int(r,0,359),c:int(c,0,111),s:int(s,most.small,most.big,100),off:off?1:0,...(int(t,-most.lean,most.lean,0)?{t}:{})})
+  addItem(home,id,{f,x:num(x,-lot.w*50,lot.w*50)/100,z:num(z,-lot.d*50,lot.d*50)/100,y:num(y,-20,most.high*100)/100,r:int(r,0,359),c:int(c,0,111),s:int(s,most.small,most.big,100),off:off?1:0,...(off&&lights.has(idx)&&items[id].lamp?{relight:true}:{}),...(int(t,-most.lean,most.lean,0)?{t}:{})})
+ }
+ for(const row of Array.isArray(plan?.stored)?plan.stored:[]){
+  if(!Array.isArray(row)||!Object.hasOwn(items,row[0]))continue;
+  const [id,c,s,t,r,off,relight]=row;
+  if(left){if(!(left[id]>0))continue;left[id]--}
+  home.stored.push({id,c:int(c,0,111),s:int(s,most.small,most.big,100),t:int(t,-most.lean,most.lean,0),r:int(r,0,359),off:off?1:0,relight:!!(off&&relight&&items[id].lamp)})
  }
  home.roof=[int(plan?.r?.[0],0,roofs.length-1),int(plan?.r?.[1],0,roofColors.length-1)];home.ground=int(plan?.g,0,grounds.length-1);
  return home

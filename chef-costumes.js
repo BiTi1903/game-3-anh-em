@@ -1,8 +1,8 @@
 // Costumes and jokes worn over the clothes, and the pet standing alongside.
-import * as T from './three.module.min.js?v=9ddcecb9b988';
-import {brass,espresso,ivory,navy,peach,pi,red} from './model-colors.js?v=9ddcecb9b988';
-import {petGrade} from './pet-traits.js?v=9ddcecb9b988';
-import {petGrowth} from './pets.js?v=9ddcecb9b988';
+import * as T from './three.module.min.js?v=227f6963d2f8';
+import {brass,espresso,ivory,navy,peach,pi,red} from './model-colors.js?v=227f6963d2f8';
+import {petGrade} from './pet-traits.js?v=227f6963d2f8';
+import {petGrowth} from './pets.js?v=227f6963d2f8';
 
 export function chefCostume(kit,who){
  const {box,ball,orb,mesh,ring,cyl,bar}=kit;

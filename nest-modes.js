@@ -1,12 +1,12 @@
-import {equippedPet,companionSpot} from './nest-companions.js?v=9ddcecb9b988';
-import {evolution} from './player.js?v=9ddcecb9b988';
+import {equippedPet,companionSpot} from './nest-companions.js?v=227f6963d2f8';
+import {evolution} from './player.js?v=227f6963d2f8';
 // Going from walking to building and back, up the stairs, and into the home behind its loading screen.
-import {decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=9ddcecb9b988';
-import * as view from './nest-view.js?v=9ddcecb9b988';
-import {rides} from './nest-play.js?v=9ddcecb9b988';
-import {openSky} from './nest-weather.js?v=9ddcecb9b988';
-import {sips} from './nest-loading.js?v=9ddcecb9b988';
-import {mend} from './nest-rows.js?v=9ddcecb9b988';
+import {decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=227f6963d2f8';
+import * as view from './nest-view.js?v=227f6963d2f8';
+import {rides} from './nest-play.js?v=227f6963d2f8';
+import {openSky} from './nest-weather.js?v=227f6963d2f8';
+import {sips} from './nest-loading.js?v=227f6963d2f8';
+import {mend} from './nest-rows.js?v=227f6963d2f8';
 
 export function nestModes(app){
  const {ui,user,tone,toast,onBack,box,wide,scope,paints,free,mine,seen,kit,picture,count,frame,bar,side,dock,hint,easy,drawer,shelve}=app;
@@ -45,7 +45,7 @@ export function nestModes(app){
  const camera=()=>ui.state.look.cam;
  function walkView(ride=rides[ui.scene.playing?.it.id]){
   const {goal,hero:h}=ui.scene;ui.scene.cam=camera();
-  if(camera()==='free'){if(ride)Object.assign(goal,ride.fly?{dist:24,pitch:.5}:{dist:Math.max(goal.dist,16)});else ui.scene.frameWalk();return}
+  if(camera()==='free'){if(ride)ui.scene.locate();else ui.scene.frameWalk();return}
   if(camera()==='first')Object.assign(goal,{dist:0,pitch:.14});
   else{
    const [across,tall,pitch,near,far]=behind[ride?ride.fly?'air':'road':'walk'];

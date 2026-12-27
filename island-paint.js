@@ -1,9 +1,10 @@
 // One frame of an island: finish the ground step by step, pose every resident, then draw.
-import {present} from './frame-meter.js?v=9ddcecb9b988';
-import {park} from './park.js?v=9ddcecb9b988';
-import {shoreArt} from './pet-islands.js?v=9ddcecb9b988';
-import {auraTime} from './pet-aura.js?v=9ddcecb9b988';
-import {petReady} from './pet-rest.js?v=9ddcecb9b988';
+import {interacting} from './calm.js?v=227f6963d2f8';
+import {present} from './frame-meter.js?v=227f6963d2f8';
+import {park} from './park.js?v=227f6963d2f8';
+import {shoreArt} from './pet-islands.js?v=227f6963d2f8';
+import {auraTime} from './pet-aura.js?v=227f6963d2f8';
+import {petReady} from './pet-rest.js?v=227f6963d2f8';
 
 export function islandPaint(app){
  const {
@@ -104,9 +105,13 @@ export function islandPaint(app){
   gate.submitted();present(canvas,now);
   // The tap has been answered on screen. Now build the joints it asked for.
   // One pet at a time, so an island full of them never stalls the first seconds.
-  if(jointless&&!waiting&&(jointless.id===view.active||now>=view.nextJoint)){addRig(jointless);view.nextJoint=performance.now()+70}
-  else if(!waiting&&!pending.length)stock();
-  if(view.primeAfterDraw&&!pending.length&&!waiting){view.primeAfterDraw=false;promote()}
+  // Never stack a second model build on a slow draw or a selection.
+  if(!waiting&&!pending.length&&!interacting()){
+   if(jointless&&now>=view.nextJoint&&performance.now()-now<9){
+    addRig(jointless);view.nextJoint=performance.now()+120
+   }else if(view.primeAfterDraw){view.primeAfterDraw=false;promote()}
+   else stock()
+  }
   if(view.transition){
    view.animation?.cancel();view.animation=view.stage.animate(view.transition,{duration:185,easing:'ease-out'});
    view.transition=null

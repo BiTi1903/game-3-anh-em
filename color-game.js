@@ -1,7 +1,7 @@
-import {numbers} from './numbers.js?v=9ddcecb9b988';
-import {colorReward} from './battle-rewards.js?v=9ddcecb9b988';
-import {money,decimal} from './format.js?v=9ddcecb9b988';
-import {ic,wayOut} from './art.js?v=9ddcecb9b988';
+import {numbers} from './numbers.js?v=227f6963d2f8';
+import {colorReward} from './battle-rewards.js?v=227f6963d2f8';
+import {money,decimal} from './format.js?v=227f6963d2f8';
+import {ic,wayOut} from './art.js?v=227f6963d2f8';
 function fmtSec(sec){
  const s=Math.max(0,Number(sec)||0);
  if(s>=60){const m=Math.floor(s/60),r=decimal(s-m*60).padStart(4,'0');return m+'p '+r+'s'}

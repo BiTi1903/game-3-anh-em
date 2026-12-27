@@ -1,6 +1,6 @@
-import {numbers} from './numbers.js?v=9ddcecb9b988';
-import {money} from './format.js?v=9ddcecb9b988';
-import {places} from './places.js?v=9ddcecb9b988';
+import {numbers} from './numbers.js?v=227f6963d2f8';
+import {money} from './format.js?v=227f6963d2f8';
+import {places} from './places.js?v=227f6963d2f8';
 
 // Sảnh Danh Vọng: which boards have a hall, how each one is scored and what
 // the page says about it. The Worker ranks with the same file.
