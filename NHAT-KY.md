@@ -2,6 +2,30 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Tổ Ấm: ngồi, nằm và dùng đồ chạm đúng món (PR 000)
+
+- Ngồi: hông đặt đúng mặt đệm, lưng tựa vào lưng ghế, tay gác tay vịn, chân buông qua mép và đung đưa. Trước đây chân lún vào đệm. Ghế bập bênh lắc cùng người ngồi.
+- Nằm: đầu trên gối, đắp chăn cùng màu giường phủ kín quần áo, một lúc thì nhắm mắt ngủ và thở đều. Ghế nằm phơi nắng thì ngả lưng.
+- Dùng đồ: nhân vật đứng sát, tay chạm đúng chỗ. Bếp và bồn rửa cao thì có bục kê chân, món thấp thì quỳ xuống, bàn có ghế trống thì ngồi vào ghế. Tủ lạnh, tủ quần áo, ngăn kéo mở ra có đồ bên trong. Lấy nước thì mở tủ, cầm cốc, đóng tủ rồi uống. Cốc, gấu bông, thỏ bông, cầu tuyết, vịt được cầm lên thật.
+- Đu thang: móc gối treo ngược và đung đưa. Võng: nằm trong lòng võng, gối tay sau đầu. Bàn bida có gậy.
+- Đổi việc thì người chuyển tư thế dần thay vì nhảy. Người chơi khác cũng thấy như vậy.
+- Đã xem từng món trên máy ảo và chạy trong Tổ Ấm ở khung 1272 x 605, 640 x 400 và 390 x 700, cả hai mức hình. Chưa thử trên điện thoại thật và chưa thử hai máy thật cùng lúc.
+
+## 27/12/2026 · Tổ Ấm: dựng lại thú ngân hà, hết lộ khung và chớp giật (PR 120)
+
+- Hươu, kỳ lân, cáo, sư tử, cá voi mẹ và con, cá đuối, sứa đều dựng lại từ đầu. Thân liền khối có cơ, mặt, tai, móng. Da là trời sao nhiều lớp có chòm sao và thiên hà nhỏ, viền sáng, bờm và đuôi bằng lụa sáng bay theo gió. Mỗi loài một màu: hươu xanh, kỳ lân tím hồng, cáo ba đuôi xanh lục, sư tử lửa. Ban ngày cùng mẫu đó màu ngọc trai và vàng.
+- Hết lộ khung: trước đây thân ghép từ nhiều mảnh chồng nhau và trong suốt khi hiện ra hoặc mờ đi nên thấy phần bên trong. Giờ thân kín, chỉ mặt ngoài được vẽ.
+- Hết giật: đường bay cong liền thay vì gãy khúc, không nhảy khi giờ máy chủ được chỉnh hoặc khi nhà bên hiện thêm. Rồng và cá voi dựng sẵn lúc tải nên không khựng ở lần đầu.
+- Hết chớp: đốm sao trên thân không nhấp nháy khi ở xa. Camera thấy đủ xa để không cắt mất thú.
+- Đã xem trong Tổ Ấm ở khung web 1272 x 605, điện thoại dọc và ngang trên máy ảo, ban ngày và ban đêm. Chưa đo độ mượt trên điện thoại thật. Cảnh ngắm đàn thú vẽ khoảng 420 nghìn tam giác, trước là khoảng 70 nghìn.
+
+## 27/12/2026 · Tổ Ấm: ngoại cảnh vũ trụ, cực quang quanh năm (PR 117)
+
+- Ban đêm: cực quang nhiều lớp cả bốn mùa, mỗi mùa một bộ màu, ánh màu hắt nhẹ lên mái và cỏ. Dưới đảo có ngân hà xoay chậm. 12 cung hoàng đạo quanh trời lần lượt sáng lên. Tinh vân và dải ngân hà vẽ lại, nhiều sao hơn.
+- Ban ngày: trời chuyển từ tím hồng, xanh ngọc tới lam, có dải lụa ánh sáng, mây ánh ngũ sắc, quầng cầu vồng quanh mặt trời, sao lấp lánh và xoáy mây ngọc dưới đảo. Hoàng hôn có bảng màu riêng.
+- Đảo: thác chảy quanh mép đất, ban đêm là ánh sao. Đáy đảo có cụm pha lê phát sáng, đá không còn đen kịt. Nhà bên cạnh cũng có.
+- Chỉ đổi hình ảnh, không đổi luật hay bản lưu. Đã xem ngày, hoàng hôn, đêm, mưa, tuyết ở khung ngang và dọc bằng GPU giả lập. Chưa đo độ mượt trên điện thoại thật.
+
 ## 27/12/2026 · Thời trang: tám set đồ bơi đi biển (PR 116)
 
 - Nữ: Dưa Hấu Mát Lạnh, Công Chúa Vỏ Sò, Kẹo Sọc Thủy Thủ, Dâm Bụt Hawaii. Nam: Dứa Nhiệt Đới, Tay Lướt Sóng, Cứu Hộ Bãi Biển, Đảo Dừa Nắng. Mỗi set có áo, váy hoặc quần, dép hở, đồ đeo lưng, đồ đội đầu và kiểu tóc, mua lẻ hay mua cả bộ đều được.
