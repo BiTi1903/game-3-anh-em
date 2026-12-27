@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Tổ Ấm: Tele về nhà, hiệu ứng Tele hết chéo
+
+- Đang ở nhà người khác, bấm nút quay lại hoặc Về nhà mình thì hiệu ứng Tele chạy ở chỗ đang đứng rồi chạy lần nữa trước cửa nhà mình. Dùng mẫu đang trang bị. Bấm quay lại nhiều lần không thoát ra sảnh.
+- Vòng sáng Tele nằm đúng mặt đất theo góc camera. Trước đây nó luôn dẹt như nhìn ngang nên trông nghiêng khỏi sân khi camera ở trên cao.
+- Ngôi sao trong vòng không xoay lệch nữa. Hoa sen, nhật thực, thiên hà, mây và đốm sáng cân hai bên, nét vẽ đều.
+- Đã chạy bài test Tổ Ấm liên quan, xem ba góc camera ở khung máy tính, điện thoại dọc và ngang trên máy ảo. Chưa thử trên điện thoại thật.
+
 ## 27/12/2026 · Sảnh: Tổ Ấm lên bãi cỏ, Danh Vọng xuống thanh dưới (PR 113)
 
 - Tổ Ấm và Sảnh Danh Vọng đổi chỗ cho nhau. Tổ Ấm là hình ngôi nhà lớn cạnh Vườn Hộ Vệ, giữ số báo có khách và dấu lên cấp. Danh Vọng nằm giữa Thời trang và Nhiệm vụ.
