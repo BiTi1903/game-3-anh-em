@@ -54,6 +54,8 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Trong **Thêm → Cầu nối nhà**, chủ nhà chọn `bridge` cho nửa cầu của mình. `crossing` ghép hai mẫu và `planks` tính độ cao, bề rộng theo cùng một đường nối. Cầu vồng và đại lộ luôn ngang. Máy chủ gửi kiểu cầu cùng bản vẽ cho khách.
 - Xe của ai chỉ dùng ở nhà người đó. `borrowed()` trong `nest-visits.js` nhận ra khách đang lái xe của chủ nhà: nút cầu ghi **Xe ở lại đây**, `giveBack` của `nest-outing.js` cho hạ xuống, trả xe về chỗ cũ rồi khách đi bộ qua cầu. Chỉ xe của chính người chơi (`origin` bằng '') được qua cầu.
 - Đang lái có thể chạm cầu hoặc dùng nút sang nhà. `playground.cross` dẫn xe theo đường tới cầu, `walkOn` dời xe và người sang hệ tọa độ mới. Xe khách đi cùng người lái, không ghi vào bản vẽ. Khi xuống xe ở nhà khác, xe trở về chỗ cũ. Chỉ ghép lại với món gốc khi về đúng nhà.
+- Siêu xe trong `nest-supers.js`: thân dựng từ một dãy mặt cắt, cửa là khối riêng có `lid`. `trip.open` (0 đến 1) mở cửa khi lên xe, `settle` khép lại sau khi xuống. Lửa ống xả chỉ hiện khi xe chạy, và tắt khi `trip.gait` về 0. Xe có cửa mở ghi `doors:1` trong `rides`.
+- Cột tùy chọn cuối của món trong `nest-data.js` nhận `g<số>` là giá kim cương. Giá, cấp và tốc độ vẫn sửa trong admin, mục Con số.
 - Đang lái mà gần cầu thì nút qua cầu màu vàng, nút xuống xe chuyển màu nhạt (`.riding` trong `nest.css`).
 - Hướng dẫn: `nest-guide.js` có hai phần, `home` gồm năm chặng và `job` cho đơn đầu tiên. Nó hỏi `doing()` trong `nest-lessons.js` xem người chơi đang làm gì, `goTo` mở đúng chỗ, `pointAt` chọn chỗ cho bàn tay chỉ. Mỗi bước có một hình cùng `id` trong `nest-guide-art.js`. Cách chơi cho xem lại cả bài hoặc từng chặng.
 - Mẫu nhà trọn bộ (`nest-manors.js`): nút trong Xây nhà ở công cụ Phòng và Mái, hoặc **Thêm → Mẫu nhà trọn bộ**, mở `showManor` của `nest-grand.js`. **Xem thử** dựng nhà lên đảo mà không ghi vào bản lưu, dùng thanh `.nsShoot`. **Mua** cần chạm hai lần. **Dựng** cất đồ cũ vào kho, lưu nhà cũ vào ô Bản thiết kế còn trống, hoàn tác được.
@@ -229,6 +231,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-special.js` | Bảng món của hai kệ đặc biệt: cỡ, giá vàng hoặc kim cương, cấp nhà. Mã nằm trong bản lưu | `special` `gates` |
 | `public/nest-spells.js` | Mỗi món đặc biệt làm gì khi chạm: chữ, tiếng, hiệu ứng, thời gian mở | `spells` `plays` `cheers` `canCast` `isSpecial` `gleams` |
 | `public/nest-street.js` | Cầu và đảo nhà bạn hai bên | `crossing` `planks` `bridge` `mapBox` `joined` `street` |
+| `public/nest-supers.js` ~400 | Sáu siêu xe đắt nhất: Hắc Báo V12, Hải Vương GT, Long Xa Hoàng Đế, Kim Cương Hồng, Hỏa Long Thần Tốc, Phi Thuyền Tinh Vân | `supers` |
 | `public/nest-taps.js` | Mọi nút của Tổ Ấm theo thuộc tính data | `nestTaps` |
 | `public/nest-tops.js` | Mặt để đồ của từng món (bàn, ghế, giường, tủ), giữ đồ nằm gọn trên mặt, món nào treo được lên tường | `tops` `placesOf` `heightOf` `inside` `outside` `beyond` `under` `holds` `keepOn` `laden` `hangs` `isDrape` |
 | `public/nest-touch.js` | Chạm, kéo, phím trên hình ngôi nhà và việc mỗi thao tác mở ra | `nestTouch` |
