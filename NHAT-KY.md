@@ -18,6 +18,14 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Cửa và cửa sổ có giá tính từng cái như đồ đạc, gỡ ra thì gắn lại chỗ khác không mất tiền. Cửa đã gắn từ trước giữ nguyên.
 - Chín món cơ bản miễn phí, đặt bao nhiêu cũng được: ghế đôn tròn, giường đơn, bàn ăn nhỏ, ghế ăn, đèn bàn, thảm chùi chân, bụi cây tròn, hàng rào gỗ trắng, lối đá. Admin đổi ở nhóm Đồ trang trí, cột **Miễn phí**.
 - Đã chạy bài test Tổ Ấm và thử trong trình duyệt màn dọc, ngang, máy tính. Chưa thử trên điện thoại thật.
+## 27/12/2026 · Tổ Ấm: dải ngân hà có đàn thú chạy, cá voi mới và nhiều cảnh vật ngoài trời
+
+- Ban đêm có dải ngân hà chảy sau dãy nhà, đàn hươu, kỳ lân, cáo và sư tử ngân hà chạy dọc trên đó. Thêm cổng sao, sứa phát sáng, tinh thể trôi và đảo bay có thác nước.
+- Cá voi ngân hà lớn hơn, có xoáy ngân hà trên thân, vây tinh thể, dải sáng sau vây và vòng bụi sao. Đi cả đàn bốn con và ở lại khoảng 87 giây, trước đây khoảng 42 giây.
+- Ban ngày dải ngân hà thành suối mây cầu vồng với đàn thú màu ngọc trai. Thêm khinh khí cầu và đàn hạc bay.
+- Tất cả ở xa ngoài đảo, chạy theo giờ máy chủ nên mọi người thấy giống nhau. Trời xấu thì mờ đi.
+- Mức hình Thấp chỉ có đảo bay và khinh khí cầu, chưa có dải ngân hà và đàn thú.
+- Đã thử trên máy ảo ở bốn mùa, ngày và đêm, dọc và ngang. Chưa đo độ mượt trên điện thoại thật.
 
 ## 27/12/2026 · Tổ Ấm: mặt và đồ nhân vật đổi theo ánh sáng (PR 106)
 
