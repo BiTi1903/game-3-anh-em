@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=9f0b7edc3b5d';
-import {RoundedBoxGeometry} from './rounded.js?v=9f0b7edc3b5d';
+import * as T from './three.module.min.js?v=4f4f6e6e7b1d';
+import {RoundedBoxGeometry} from './rounded.js?v=4f4f6e6e7b1d';
 const pi=Math.PI,tau=2*pi,ivory=0xfff9e8,gold=0xffba3a,mint=0x2ebba3;
 const {sin,cos,max}=Math;
 const mix=(a,b,f)=>new T.Color(a).lerp(new T.Color(b),f).getHex();

@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=9f0b7edc3b5d';
-import {studio} from './models.js?v=9f0b7edc3b5d';
-import {software} from './render.js?v=9f0b7edc3b5d';
-import {offscreen} from './preview-queue.js?v=9f0b7edc3b5d';
-import {food,height,radius,liquid} from './pantry-art.js?v=9f0b7edc3b5d';
-import {ingredient,specials} from './pantry.js?v=9f0b7edc3b5d';
+import * as T from './three.module.min.js?v=4f4f6e6e7b1d';
+import {studio} from './models.js?v=4f4f6e6e7b1d';
+import {software} from './render.js?v=4f4f6e6e7b1d';
+import {offscreen} from './preview-queue.js?v=4f4f6e6e7b1d';
+import {food,height,radius,liquid} from './pantry-art.js?v=4f4f6e6e7b1d';
+import {ingredient,specials} from './pantry.js?v=4f4f6e6e7b1d';
 
 // Pictures of dishes and ingredients. The worker draws them from the same
 // models. The page thread is the fallback, one picture per frame.

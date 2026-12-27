@@ -1,11 +1,11 @@
 // Legs with socks and shoes, arms with sleeves and gloves.
-import * as T from './three.module.min.js?v=9f0b7edc3b5d';
-import {armSkin,legSkin} from './figure.js?v=9f0b7edc3b5d';
-import {brass,group,ivory,navy,peach} from './model-colors.js?v=9f0b7edc3b5d';
+import * as T from './three.module.min.js?v=4f4f6e6e7b1d';
+import {armSkin,legSkin} from './figure.js?v=4f4f6e6e7b1d';
+import {brass,group,ivory,navy,peach} from './model-colors.js?v=4f4f6e6e7b1d';
 
 export function chefLimbs(kit,who){
  const {lightCloth,cyl,tailor,badge,carve,ring,ball,bar,sculpt,star,orb}=kit;
- const {theme,coat,customer,apron,a,limbs,skirt,bottom,skin,knees,trim,shoes,boot,footwear,wrists,hands}=who;
+ const {theme,coat,customer,apron,a,limbs,skirt,bottom,skin,knees,trim,shoes,boot,footwear,barefoot,wrists,hands}=who;
  const cloth=theme?.colors[0]||(coat||customer?apron:ivory);
  const classic=coat<21;
  for(const u of [-1,1]){
@@ -13,14 +13,15 @@ export function chefLimbs(kit,who){
   const sock=skirt===2?(bottom||0x3364a2):skirt===4?ivory:skin;
   const shin=group(leg,0,-.185,0);knees.push(shin);
   legSkin(leg,shin,sock,lightCloth);
-  if(skirt!==2)cyl(shin,0,-.074,-.004,.099,.109,trim);
+  if(skirt!==2&&!barefoot)cyl(shin,0,-.074,-.004,.099,.109,trim);
   if(skirt===0||skirt===2||skirt===4){
    const denim=bottom||(skirt===2?0x4568a4:navy);
    cyl(leg,0,-.096,0,.129,.142,denim,.119);
    cyl(leg,0,-.16,0,.121,.021,new T.Color(denim).lerp(new T.Color(trim),.19))
   }
   if(skirt===4)for(let i=0;i<3;i++)cyl(leg,0,-.129-i*.057,0,.086,.026,bottom||peach);
-  tailor.shoes(shin,u,shoes,boot,footwear?.[1]||trim,footwear?.[2]||apron);
+  if(barefoot)tailor.sandals(shin,u,skin,shoes%2===0,...footwear);
+  else tailor.shoes(shin,u,shoes,boot,footwear?.[1]||trim,footwear?.[2]||apron);
   if(shoes===3||shoes===4)badge(shin,0,-.144,.203,.14,shoes===3?'bear':'heart');
   const arm=group(a,u*.267,.868,0);limbs.push(arm);
   const elbow=group(arm,.04*u,-.137,.041),wrist=group(elbow,-.04*u,.137,-.041);

@@ -1,4 +1,4 @@
-import {hasCoreLook} from './outfit-sets.js?v=9f0b7edc3b5d';
+import {hasCoreLook} from './outfit-sets.js?v=4f4f6e6e7b1d';
 
 // Signature art takes precedence over the shared theme of a complete outfit.
 const locations=new Map([
@@ -22,6 +22,7 @@ const locations=new Map([
 for(const [name,file,tint,pairs] of [
  ['Phòng khiêu vũ','velvet','#ffd9af',[27,49,63,67,75,83]],
  ['Rừng đom đóm','grove','#a3ffee',[33,37,53,57,73,85,87,93,103]],
+ ['Bãi biển nắng','beach','#fff0c2',[121,123,125,127]],
  ['Vịnh ngọc','bay','#b4f6ff',[35,43,55,77,105]],
  ['Đồi trăng','moon','#dedcff',[51,59,65,79,81,89,107,109]],
  ['Phố ánh sáng','neon','#ffb7fc',[45,97,99,101]],

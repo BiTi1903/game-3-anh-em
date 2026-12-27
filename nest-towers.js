@@ -1,5 +1,5 @@
-import {shade} from './nest-kit.js?v=9f0b7edc3b5d';
-import {storey,wallHigh,cell} from './nest-rules.js?v=9f0b7edc3b5d';
+import {shade} from './nest-kit.js?v=4f4f6e6e7b1d';
+import {storey,wallHigh,cell} from './nest-rules.js?v=4f4f6e6e7b1d';
 // What stands on the roofs of the grand homes in nest-manors.js, and the towers
 // at their corners. A tower runs down to the ground, or to the first floor that
 // is in its way, so it never comes through a room. Heights count from the top of

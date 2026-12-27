@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=9f0b7edc3b5d';
+import * as T from './three.module.min.js?v=4f4f6e6e7b1d';
 
 // Rings are [height, width radius, depth radius, forward offset, fold depth].
 // Shared seam vertices keep normals continuous around each garment.
@@ -83,5 +83,23 @@ export function tailoring({compact,geo,mesh,bar,ball,box}){
    box(shin,u*.058,-.057,.094,.049,.035,.024,accent)
   }
  }
- return {sew,jacket,skirt,tail,shoes}
+ // Open sandals: a cushioned sole, the bare foot and a wide strap, some with a rosette.
+ function sandals(shin,u,skin,rosette,c,sole,accent){
+  sew(shin,accent,[[-.276,.001,.001,.046],[-.275,.108,.15,.046],[-.262,.116,.16,.047],[-.252,.114,.158,.047]]);
+  sew(shin,sole,[[-.253,.115,.159,.047],[-.236,.114,.158,.047],[-.229,.1,.142,.047],[-.228,.001,.001,.047]]);
+  ball(shin,0,-.207,.052,.086,.046,.128,skin,14);
+  sew(shin,skin,[[-.21,.08,.088,.006],[-.15,.074,.078,.002],[-.09,.078,.082,-.002]]);
+  sew(shin,c,[[-.232,.104,.05,.103,0],[-.2,.1,.049,.1,0],[-.166,.07,.043,.092,0],[-.153,.028,.034,.086,0],[-.152,.001,.001,.086,0]]);
+  sew(shin,c,[[-.222,.098,.106,.012],[-.196,.096,.103,.01],[-.186,.088,.095,.008]]);
+  if(!rosette){
+   sew(shin,accent,[[-.204,.098,.047,.105,0],[-.202,.103,.052,.105,0],[-.184,.094,.05,.1,0],[-.182,.08,.044,.1,0]]);
+   return
+  }
+  for(let i=0;i<5;i++){
+   const t=i*Math.PI*.4;
+   ball(shin,u*.012+.026*Math.sin(t),-.163+.02*Math.cos(t),.137,.02,.017,.013,sole,8)
+  }
+  ball(shin,u*.012,-.161,.147,.015,.014,.012,accent,8)
+ }
+ return {sew,jacket,skirt,tail,shoes,sandals}
 }

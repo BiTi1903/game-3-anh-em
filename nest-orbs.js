@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=9f0b7edc3b5d';
-import {cosmos} from './nest-cosmos.js?v=9f0b7edc3b5d';
+import * as T from './three.module.min.js?v=4f4f6e6e7b1d';
+import {cosmos} from './nest-cosmos.js?v=4f4f6e6e7b1d';
 // Keep celestial objects in world space. The low horizon is intentional:
 // a camera looking down over a floating island can still see it when tilted up.
 const tau=Math.PI*2,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),far=112;

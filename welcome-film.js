@@ -1,5 +1,5 @@
-import {filmAsset,filmSeconds,plays2K,savedFilm,saveFilm,downloadFilm} from './film-asset.js?v=9f0b7edc3b5d';
-import {assetPlan,setAssets} from './asset-store.js?v=9f0b7edc3b5d';
+import {filmAsset,filmSeconds,plays2K,savedFilm,saveFilm,downloadFilm} from './film-asset.js?v=4f4f6e6e7b1d';
+import {assetPlan,setAssets} from './asset-store.js?v=4f4f6e6e7b1d';
 
 const seen='anh3.welcomeFilm.v1';
 export function firstFilm(invite,localKey){

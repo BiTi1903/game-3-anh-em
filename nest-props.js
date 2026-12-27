@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=9f0b7edc3b5d';
-import {kit} from './nest-kit.js?v=9f0b7edc3b5d';
+import * as T from './three.module.min.js?v=4f4f6e6e7b1d';
+import {kit} from './nest-kit.js?v=4f4f6e6e7b1d';
 // What a player holds while they are busy: a book, a cup, a watering can. Every
 // model stands upright and points forward. It hangs on the forearm, so it follows
 // the gesture by itself, on this screen and on everybody else's.

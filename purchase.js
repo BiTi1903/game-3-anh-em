@@ -1,6 +1,6 @@
-import {purchaseWarning} from './site.js?v=9f0b7edc3b5d';
-import {ic} from './art.js?v=9f0b7edc3b5d';
-import {money} from './format.js?v=9f0b7edc3b5d';
+import {purchaseWarning} from './site.js?v=4f4f6e6e7b1d';
+import {ic} from './art.js?v=4f4f6e6e7b1d';
+import {money} from './format.js?v=4f4f6e6e7b1d';
 // The coin stands for the word on the button, a screen reader still says it.
 export function confirmPurchase(name,price){
  const dialog=document.createElement('dialog');

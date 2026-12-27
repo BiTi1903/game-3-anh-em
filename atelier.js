@@ -83,8 +83,20 @@ export const atelier=[
   ['Thánh Nữ Pha Lê',18,0xf2f7ff,0xffd4eb,0x8ef2ff,0xeef3ff,0,'Cánh Thánh Pha Lê','Tiara Pha Lê'],
   ['Hoàng Đế Cực Quang',19,0x123e54,0x7cffdf,0xc79bff,0x234f6e,0,'Cánh Cực Quang','Miện Đế Cực Quang']
  ].map(([name,hair,...values],i)=>({name,hair,colors:values.slice(0,5),
-  items:[(i%2?'Áo khoác ':'Áo ')+name,(i%2?'Quần ':'Váy ')+name,(i%2?'Bốt ':'Hài ')+name,...values.slice(5)]}))
+  items:[(i%2?'Áo khoác ':'Áo ')+name,(i%2?'Quần ':'Váy ')+name,(i%2?'Bốt ':'Hài ')+name,...values.slice(5)]})),
+ // Swimwear, drawn by swimwear.js. Every cut covers the body: one-piece suits with
+ // a skirt, rash tops with board shorts.
+ {name:'Dưa Hấu Mát Lạnh',hair:12,colors:[0xf2475f,0xfff6e6,0x2fa35c,0,0],items:['Áo bơi Dưa Hấu','Váy bơi Dưa Hấu','Dép Dưa Hấu','Cánh miếng dưa','Mũ cói Dưa Hấu']},
+ {name:'Dứa Nhiệt Đới',hair:15,colors:[0xffc132,0x1f8f5f,0xff7a3d,0,0],items:['Áo bơi Dứa','Quần bơi Dứa','Dép Dứa','Balo quả dứa','Mũ lá dứa']},
+ {name:'Công Chúa Vỏ Sò',hair:16,colors:[0x9a86ec,0xfff1f6,0x3fd2c7,0xc3a2ec,0],items:['Áo bơi Vỏ Sò','Váy bơi Vỏ Sò','Dép Ngọc Trai','Vỏ sò khổng lồ','Băng đô Sao Biển']},
+ {name:'Tay Lướt Sóng',hair:13,colors:[0x139fc4,0xfffaf0,0xff8a3c,0xb87a45,0],items:['Áo Lướt Sóng','Quần Lướt Sóng','Dép Lướt Sóng','Ván lướt sóng','Kính bơi Lướt Sóng']},
+ {name:'Kẹo Sọc Thủy Thủ',hair:20,colors:[0x24468f,0xfffaf2,0xf0485a,0xd99a55,0],items:['Áo bơi Kẹo Sọc','Váy bơi Kẹo Sọc','Dép Kẹo Sọc','Phao cứu sinh','Mũ thủy thủ Kẹo Sọc']},
+ {name:'Cứu Hộ Bãi Biển',hair:17,colors:[0xe63b3f,0xfff8ea,0xffc83d,0,0],items:['Áo bơi Cứu Hộ','Quần bơi Cứu Hộ','Dép Cứu Hộ','Phao kéo Cứu Hộ','Mũ lưỡi trai Cứu Hộ']},
+ {name:'Dâm Bụt Hawaii',hair:14,colors:[0xff5f9e,0xffe07a,0x18b5a4,0,0],items:['Áo bơi Dâm Bụt','Váy bơi Dâm Bụt','Dép Dâm Bụt','Cánh lá nhiệt đới','Hoa cài Dâm Bụt']},
+ {name:'Đảo Dừa Nắng',hair:19,colors:[0x12a08f,0xfff0cf,0xff6d5a,0,0],items:['Sơ mi Đảo Dừa','Quần bơi Đảo Dừa','Dép Đảo Dừa','Đàn ukulele','Mũ cói Đảo Dừa']}
 ];
+// Position of the first swimwear piece in the list above.
+export const swimStart=80;
 const haircuts=['Buộc hai bên','Mái cà phê','Suối mây','Tóc layer','Đuôi ruy băng','Rẽ ngôi gió','Búi đôi','Mái sóng','Tết neon','Vuốt ngược','Tóc trâm','Búi kiếm sĩ','Suối tiên','Mái rủ'];
 const fees=[[420,340,180,380,240],[600,500,250,600,300],[860,720,360,950,500],
  [1200,980,450,1400,680],[1500,1200,550,1800,820],[1900,1500,680,2200,990],
@@ -97,7 +109,8 @@ const fees=[[420,340,180,380,240],[600,500,250,600,300],[860,720,360,950,500],
  [980,750,350,1280,640],[1750,1490,710,2120,970],
  [340,290,170,390,190],[750,610,270,850,380],[950,780,360,1010,470],[1320,1110,480,1490,680],
  [1420,1230,530,1600,720],[1560,1360,640,1830,900],[1910,1580,750,2220,1100],[1930,1590,750,2420,1110],
- [2600,2200,1200,3000,1500],[3000,2600,1400,3500,1800],[3600,3100,1700,4200,2100]];
+ [2600,2200,1200,3000,1500],[3000,2600,1400,3500,1800],[3600,3100,1700,4200,2100],
+ [780,650,340,940,490],[1300,1040,520,1480,690],[870,740,320,980,480],[1100,900,430,1300,570]];
 export const offsets={7:12,21:41,23:40,24:12,28:23,43:25};
 export function extendCatalog(options,cuts,prices){
  for(const [i,slot] of [7,21,23,24,28,43].entries()){
