@@ -308,7 +308,26 @@ for(const [width,height] of [[320,568],[390,844],[667,375],[1280,720]])test('A h
  // Then a window says what is new.
  const fresh=p.locator('.nsVeil:not([hidden]) .nsSheet[data-key=fresh]');await fresh.waitFor();await p.waitForTimeout(400);await snap(p,name+'-fresh');
  assert.match(await fresh.innerText(),/Xây được 2 tầng[\s\S]*Đất rộng[\s\S]*món đồ mới[\s\S]*Kho báu/);assert.deepEqual(await faults(p),[]);
- await press(p,'[data-fresh=goods]');await p.waitForTimeout(300);await snap(p,name+'-goods');assert.equal(await p.locator('[data-sieve=cap]').getAttribute('aria-pressed'),'true');assert.ok(await p.locator('.nsFinds [data-item]').count()>10);assert.deepEqual(await faults(p),[])
+ await press(p,'[data-fresh=goods]');await p.waitForTimeout(300);await snap(p,name+'-goods');assert.equal(await p.locator('[data-sieve=cap]').getAttribute('aria-pressed'),'true');assert.ok(await p.locator('.nsFinds .nsNew[data-item]').count()>10);assert.deepEqual(await faults(p),[]);
+ // The word stays after the game is opened again, and goes once the thing is bought.
+ await press(p,'.nsSheet [data-do=shut]');await p.waitForTimeout(1100);await p.reload();await p.waitForSelector('#nest',{state:'visible'});await press(p,'#nest');await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});
+ await press(p,'[data-mode=deco]');await press(p,'[data-tab=khach]');await p.waitForTimeout(400);
+ const tags=()=>p.locator('.nsDrawer .nsNew').evaluateAll(l=>l.map(e=>e.dataset.item)),before=await tags();assert.ok(before.length>1&&before.every(id=>items[id].level===3));assert.equal(await p.locator('[data-tab=khach] .nsDotNew').count(),1);
+ await p.locator('.nsDrawer .nsNew').first().scrollIntoViewIfNeeded();await snap(p,name+'-kept');assert.deepEqual(await faults(p),[]);
+ for(const k of ['paint','build']){await press(p,'[data-mode='+k+']');if(k==='build')await press(p,'[data-tab=roof]');await p.waitForTimeout(400);assert.ok(await p.locator('.nsDrawer .nsList .nsNew').count());await p.locator('.nsDrawer .nsList .nsNew').first().scrollIntoViewIfNeeded();await snap(p,name+'-kept-'+k);assert.deepEqual(await faults(p),[])}
+});
+
+test('A new piece loses its word when it is bought, and the next level passes the word on',async t=>{
+ const p=await open(t,{width:390,height:844},{coins:900000,nest:{...cosyHome,level:3}}),tags=()=>p.locator('.nsDrawer .nsList .nsNew').evaluateAll(l=>l.map(e=>e.dataset.item||e.dataset.skin));
+ await press(p,'[data-mode=deco]');await press(p,'[data-tab=ngu]');const before=await tags();assert.ok(before.length>1);
+ await press(p,'[data-item='+before[0]+']');await press(p,'[data-do=buy]');await press(p,'[data-tool=done]');await p.waitForTimeout(600);
+ assert.deepEqual(await tags(),before.slice(1));
+ await press(p,'[data-mode=build]');await press(p,'[data-tab=roof]');const roofs=await tags();assert.ok(roofs.length);
+ await press(p,'[data-skin='+roofs[0]+']');await press(p,'[data-do=buySkin]');await p.waitForTimeout(600);assert.deepEqual(await tags(),roofs.slice(1));
+ await p.waitForTimeout(1100);const s=await saved(p);await p.close();
+ const q=await open(t,{width:390,height:844},{coins:900000,nest:{...s.nest,level:4}});
+ await press(q,'[data-mode=deco]');for(const [tab] of [['ngu'],['khach']]){await press(q,'[data-tab='+tab+']');for(const id of await q.locator('.nsDrawer .nsNew').evaluateAll(l=>l.map(e=>e.dataset.item)))assert.equal(items[id].level,4)}
+ await press(q,'[data-do=shelves]');await q.waitForTimeout(400);await snap(q,'new-shelves')
 });
 
 test('Hands that are building are told, not stopped, and the window grows the home',async t=>{
