@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 27/12/2026 · Tổ Ấm: nút T1, T2, T3 đổi tầng cho cả dãy nhà (PR SOPR)
+## 27/12/2026 · Tổ Ấm: nút T1, T2, T3 đổi tầng cho cả dãy nhà (PR 109)
 
 - Ở góc Tổng quát, bấm T1, T2, T3 thì nhà đang đứng và các nhà bên cùng hiện một tầng, tường cắt theo cùng một kiểu. Nhà thấp hơn hiện tầng cao nhất của mình. Nhà mình một tầng vẫn xem được tầng trên của nhà bên.
 - Bỏ nút Xem tầng và bảng chọn tầng riêng từng nhà. Đổi tầng giữ nguyên camera, chỉ dời khi phòng cần xem nằm ngoài màn hình.
