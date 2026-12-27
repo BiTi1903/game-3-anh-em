@@ -5,8 +5,10 @@ import assert from 'node:assert/strict';
 import {launchBrowser,home,localRoutes,account,signIn} from './local-pages.mjs';
 import {gameServer} from './local-server.mjs';
 import {portals,items,levels,floors,nestPay} from '../public/nest-data.js';
-import {packs,lessons,nestState as stateFrom,decode,encode,addItem} from '../public/nest-rules.js';
+import {packs,lessons,nestState as stateFrom,decode,encode,addItem,cell,edge} from '../public/nest-rules.js';
 import {joints} from '../public/nest-rows.js';
+import {layRoom} from '../public/nest-hands.js';
+import {flaws} from '../public/nest-joins.js';
 import {sets} from '../public/nest-treasure.js';
 import {chapters} from '../public/nest-guide.js';
 import {airNow,openSky} from '../public/nest-weather.js';
@@ -161,6 +163,45 @@ test('Rooms, doors, paper and floors are drawn by finger and can be undone',asyn
  // The roof covers the new outline.
  await press(p,'[data-mode=build]');await press(p,'[data-tab=roof]');await press(p,'[data-skin=r1]');await press(p,'[data-roof="3"]');await still(p);await snap(p,'roof');await p.waitForTimeout(400);
  assert.deepEqual((await saved(p)).nest.plan.r,[1,3])
+});
+
+for(const [width,height] of [[320,568],[390,844],[667,375],[844,390]])test('Rooms join, stretch and get what they miss under a finger on a screen of '+width+' by '+height,async t=>{
+ const plan=decode(packs[0].plan,{level:3});plan.items=plan.items.filter(i=>i.z<1);
+ const p=await open(t,{width,height},{nest:{start:0,level:3,day:'x',plan:encode(plan)}}),name='join-'+width,floor=async()=>(await saved(p)).nest.plan.f[0];
+ const wall=async(x,z,d)=>{const {w}=await floor();for(let i=0;i<w.length;i+=6)if(w[i]===x&&w[i+1]===z&&w[i+2]===d)return w.slice(i+3,i+6)},tile=async(x,z)=>{const {t}=await floor();for(let i=0;i<t.length;i+=3)if(t[i]===x&&t[i+1]===z)return t[i+2]};
+ const slow=async(a,b,end=true)=>{await p.mouse.move(...a);await p.mouse.down();for(let i=1;i<=8;i++)await p.mouse.move(a[0]+(b[0]-a[0])*i/8,a[1]+(b[1]-a[1])*i/8);if(end)await p.mouse.up()};
+ await press(p,'[data-mode=build]');await still(p);assert.deepEqual(await faults(p),[]);assert.equal(await p.locator('[data-do=review]').count(),0);
+ // Drawn one square short of the house, the new room still ends at its wall.
+ await slow(await at(p,-4.5,0,2.5),await at(p,-2.5,0,4.5),false);assert.match(await p.locator('.nsHint').innerText(),/3 × 4 m · nối phòng bên/);await snap(p,name+'-draw');await p.mouse.up();
+ assert.equal(await wall(-5,2,0),undefined);assert.ok(await wall(-5,1,1)&&await wall(-3,1,0));assert.equal(await tile(-4,1),await tile(-4,0));
+ // It has no door yet. The button leads there, and one tap hangs it.
+ await p.waitForTimeout(300);assert.match(await p.locator('[data-do=review]').innerText(),/Còn 1 chỗ/);assert.deepEqual(await faults(p),[]);
+ await press(p,'[data-do=review]');assert.match(await p.locator('.nsFlaw').innerText(),/Phòng chưa có cửa/);await still(p);assert.deepEqual(await faults(p),[]);await snap(p,name+'-flaw');
+ await press(p,'[data-do=fixFlaw]');assert.equal([await wall(-5,1,0),await wall(-3,1,0)].filter(w=>w[2]===1).length,1);assert.equal((await wall(-4,1,0))[2],7,'the window stays');assert.equal(await p.locator('.nsFlaw,[data-do=review]').count(),0);
+ // Its outer wall is pulled two squares out, then the wall to the house is opened.
+ await press(p,'[data-tab=join]');await still(p);await slow(await at(p,-2,.2,3.5),await at(p,0,.2,3.5),false);assert.match(await p.locator('.nsHint').innerText(),/Nới 2 m/);await snap(p,name+'-pull');await p.mouse.up();
+ assert.ok(await wall(0,3,1));assert.equal(await wall(-2,3,1),undefined);assert.equal(await tile(-1,4),await tile(-4,0));await p.waitForTimeout(400);assert.deepEqual(await faults(p),[]);
+ const before=await floor();await still(p);await p.touchscreen.tap(...await at(p,-2.5,.2,1));await p.waitForTimeout(300);assert.equal(await wall(-3,1,0),undefined);await press(p,'[data-do=undo]');assert.deepEqual(await floor(),before);
+ // A wall taken away leaves a gap. Three things to see to are put right at once, or left as they are.
+ await press(p,'[data-tab=erase]');await still(p);await p.touchscreen.tap(...await at(p,-2.5,.2,5));await p.waitForTimeout(300);assert.equal(await wall(-3,5,0),undefined);
+ await press(p,'[data-tab=wall]');assert.deepEqual(await faults(p),[]);await snap(p,name+'-row');await press(p,'[data-do=review]');assert.match(await p.locator('.nsFlaw').innerText(),/Tường còn hở/);
+ await press(p,'[data-do=passFlaw]');assert.equal(await p.locator('[data-do=review]').count(),0);assert.equal((await saved(p)).nest.look.fine.length,1);
+ // Chosen floors stay chosen, and the picker leads back to the one beside.
+ await press(p,'[data-tab=tile]');await press(p,'[data-do=samples]');assert.deepEqual(await faults(p),[]);await snap(p,name+'-floor');await press(p,'.nsDrawer [data-skin=f0]');assert.doesNotMatch(await p.locator('[data-do=samples]').innerText(),/bên cạnh/);
+ await press(p,'[data-do=samples]');await press(p,'[data-do=follow]');assert.match(await p.locator('[data-do=samples]').innerText(),/bên cạnh/)
+});
+
+test('Everything unfinished is put right with one tap, and the stairs are brought to hand',async t=>{
+ const plan=decode(packs[0].plan,{level:3});plan.items=plan.items.filter(i=>i.z<1);
+ layRoom(plan,0,{x1:-5,z1:1,x2:-1,z2:5});plan.floors[0].walls.delete(edge(-3,5,0));for(const x of [-4,-3])plan.floors[0].tiles.delete(cell(x,3));layRoom(plan,1,{x1:-5,z1:-4,x2:1,z2:1});
+ const p=await open(t,{width:390,height:844},{nest:{start:0,level:3,day:'x',plan:encode(plan)}}),flaw=()=>p.locator('.nsFlaw').innerText();
+ await press(p,'[data-mode=build]');await still(p);await press(p,'[data-do=review]');assert.match(await flaw(),/Tường còn hở[\s\S]*Chỗ khác 1\/2/);await press(p,'[data-do=nextFlaw]');assert.match(await flaw(),/Tầng 2 chưa có cầu thang/);await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'flaws');
+ // The room behind the gap wants a floor and a door as soon as it is closed.
+ await press(p,'[data-do=nextFlaw]');await press(p,'[data-do=fixFlaw]');assert.match(await flaw(),/Thiếu gạch sàn[\s\S]*2 ô[\s\S]*Sửa hết 2 chỗ/);await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'flaws-all');await press(p,'[data-do=fixAll]');assert.match(await flaw(),/cầu thang/);
+ const now=decode((await saved(p)).nest.plan,{level:3});assert.deepEqual(flaws(now,3).map(q=>q.kind),['stairs']);
+ await press(p,'[data-do=fixFlaw]');assert.equal(await p.getAttribute('.nest','data-mode'),'deco');assert.match(await p.locator('.nsHeld').innerText(),/Cầu thang/);await press(p,'[data-tool=drop]');
+ // Leaving with something unfinished says so once, and undo takes the repairs back.
+ await press(p,'[data-mode=build]');await press(p,'[data-do=undo]');assert.match(await p.locator('[data-do=review]').innerText(),/Còn 3 chỗ/)
 });
 
 test('A guest gets a room, pays with gold and leaves a gift',async t=>{
@@ -600,6 +641,21 @@ for(const [width,height] of [[390,844],[844,390],[320,568]])test('The list of fr
  // From the home of one friend straight to the next, or back.
  await press(p,'.nsBack [data-do=visit]');await rows.first().waitFor();assert.match(await rows.filter({hasText:'Bé Sóc'}).innerText(),/Đang ở đây/);await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'friends-away-'+width);
  await press(p,'.nsSheet [data-do=leaveJob]');await p.locator('.nsDock button').first().waitFor();assert.deepEqual((await saved(p)).nest.plan,stateOf(0).plan)
+});
+for(const [width,height] of [[390,844],[844,390],[320,568]])test('The owner chooses who uses the things, and a guest who may not only looks at '+width,async t=>{
+ const home=decode(packs[0].plan,{level:6});
+ const nest=locked=>({level:6,plan:encode(home),score:900,locked}),friends={a:{name:'Bé Sóc',nest:nest('friends')},b:{name:'Anh Hai',nest:nest('')}};
+ const p=await open(t,{width,height},{nest:stateOf(0),friends:['a'.repeat(10)]},page=>besideFriends(page,friends)),toast=p.locator('#toast'),share=async()=>(await saved(p)).nest.share;
+ await press(p,'[data-do=extras]');await press(p,'[data-do=shares]');await still(p);
+ assert.equal(await p.locator('.nsShares [aria-pressed=true]').getAttribute('data-share'),'friends');assert.match(await p.locator('.nsShares').innerText(),/Hiện có 1 người/);
+ assert.deepEqual(await faults(p),[]);await snap(p,'share-'+width);
+ await press(p,'[data-share=none]');assert.equal(await share(),'none');assert.match(await toast.innerText(),/Chỉ mình bạn/);
+ const call=async(id,name)=>{await press(p,'.nsBack [data-do=visit]');await press(p,'[data-friend='+id+']');await p.locator('.nsHome',{hasText:name}).waitFor({timeout:30000});await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});await still(p)};
+ const chair=async()=>p.touchscreen.tap(...await at(p,.05,.5,-.9));
+ await call('a','Nhà Bé Sóc');assert.match(await toast.innerText(),/chỉ cho bạn bè dùng đồ/);assert.match(await p.locator('.nsHome').innerText(),/Chỉ xem/);assert.deepEqual(await faults(p),[]);await snap(p,'locked-'+width);
+ await chair();await p.waitForTimeout(2500);assert.equal(await p.locator('.nest.resting').count(),0);
+ await call('b','Nhà Anh Hai');assert.doesNotMatch(await p.locator('.nsHome').innerText(),/Chỉ xem/);
+ await chair();await p.waitForSelector('.nest.resting',{timeout:15000});assert.deepEqual(await faults(p),[]);assert.equal(await share(),'none')
 });
 for(const [width,height] of [[390,844],[844,390]])test('Things of the season are found in the yard and grow a corner on a screen of '+width+' by '+height,async t=>{
  const day=gameDate(),nest=stateOf(1),p=await open(t,{width,height},{nest:{...nest,day,finds:{day:'',got:0,xuan:4,ha:4,thu:4,dong:4}}});
