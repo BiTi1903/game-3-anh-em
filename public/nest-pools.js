@@ -241,7 +241,7 @@ export function pools({pi,tau,sides,shade,around,glow,glass,gloss,cloth,wood,met
  }],
  wcabana:[0xffa9c6,0xf3e6d2,(k,p)=>{
   k.box(0,0,0,2.2,.16,2.1,wood(p.w),.03);slats(k,-1.08,1.08,-1.03,1.03,.155,p.wd,11);k.pad(0,.17,-.02,1.86,.3,1.76,cloth(W),.16,22);k.at(0,.42,.42,()=>k.pad(0,0,0,1.9,.05,.8,cloth(p.a),.2,20));
-  for(const [x,c,z] of [[-.56,p.a,-.66],[0,W,-.72],[.56,p.a,-.66],[-.28,0xffe3a0,-.5],[.3,0xbfe9f5,-.5]])k.at(x,.44,z,{rx:-.35},()=>k.pad(0,0,0,.46,.36,.16,cloth(c),.42,14));
+  for(const [x,c,z] of [[-.56,p.a,-.66],[0,W,-.72],[.56,p.a,-.66],[-.28,0xffe3a0,-.47],[.3,0xbfe9f5,-.47]])k.at(x,.43,z,{rx:-1},()=>k.pad(0,0,0,.46,.36,.16,cloth(c),.42,14));
   for(const a of sides)for(const b of sides){k.cyl(a*1.0,.16,b*.95,.045,2,wood(p.w),{s:10});k.ball(a*1.0,2.2,b*.95,.06,.06,.06,G,9)}for(const s of sides){k.rod(-1,2.12,s*.95,1,2.12,s*.95,.03,wood(p.w));k.rod(s,2.12,-.95,s,2.12,.95,.03,wood(p.w))}
   // Cloth that sags between the beams, and curtains tied at the posts.
   for(let i=0;i<4;i++)k.weave((u,v)=>[(u*2-1)*1.02,2.16-.1*Math.sin(pi*v)-.025*Math.sin(u*pi),-.96+(i+v)*.48],10,6,cloth(i%2?W:shade(p.a,.35)),true),k.weave((u,v)=>[(u*2-1)*1.02,2.155-.1*Math.sin(pi*v)-.025*Math.sin(u*pi),-.96+(i+v)*.48],10,6,cloth(i%2?W:shade(p.a,.35)));

@@ -3,6 +3,7 @@ import {soundBank,takesOf} from './sound-bank.js';
 import {deck} from './sound-chance.js';
 import {cue} from './sound-cues.js';
 import {sceneAir} from './sound-scene.js';
+import {keyboard} from './sound-keys.js';
 
 // Anything the player can press. They all share one sound, heard only when the
 // press itself did not already make a more telling one.
@@ -129,5 +130,7 @@ export function soundscape(user,create=()=>new AudioContext({latencyHint:'intera
   });
   listen()
  }
- return {tone,mix,prime,audio:()=>ctx}
+ // An instrument to play on. It wakes the device just as a button does.
+ const keys=keyboard({context(){try{wake()}catch{}return ctx},bank,user});
+ return {tone,mix,prime,keys,audio:()=>ctx}
 }

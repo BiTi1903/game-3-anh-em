@@ -81,10 +81,9 @@ export function chefs(kit){
   [...limbs,effects].forEach(batch);
   yield;
   batch(a);move(null,false,null);
-  const actor=who.actor={a,top,limbs,wrists,move,animate,animated,headY};
+  const actor=who.actor={a,top,limbs,wrists,move,animate,animated,headY,lids};
   const near=rigged?chefRide(kit,who):a;
-  // The soft spot under the feet. Somebody in the water has none.
-  actor.ground=shade(a,0,.01,0,1.26,.82);
+  actor.disc=shade(a,0,.01,0,1.26,.82);
   sparkles(near,unlitLook());
   if(skinned){
    // Limbs are modelled on straight joints, so that is how they are bound.

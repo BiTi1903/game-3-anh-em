@@ -2,6 +2,36 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 28/12/2026 · Tổ Ấm: hồ bơi bơi được thật và 38 món trang trí mới (PR 124)
+
+- Kệ **Hồ bơi** mới có 16 món. Bốn hồ: Bể bơi gia đình (3.200 vàng), Bể cầu trượt xoắn (6.800 vàng), Hồ thác nhiệt đới (320 kim cương), Bể vô cực (420 kim cương). Kèm bồn sục, cá heo phun nước, quầy nước ép, giường mây, ghế nằm có dù, dừa quấn đèn, phao và đèn sen thả nổi trên mặt nước.
+- Xuống hồ thì lái bằng cần gạt hoặc phím mũi tên, chạm vào nước để bơi tới. Mỗi hồ có một nút riêng: **Nhảy cầu**, trượt cầu trượt, nhảy thác, nhảy bom. Có sóng, nước bắn, phao dạt ra khi bơi qua. Mỗi hồ chứa bốn người. Tốc độ bơi sửa trong admin.
+- Kệ **Lấp lánh** thêm 13 món, kệ **Cảnh ngoài trời** thêm 9 món: đèn, đèn chùm, lò sưởi, vách bể cá, bếp lửa sân vườn ngồi được bốn người, vòm kính ngắm sao, đường hầm hoa đèn, đài nhạc nước. Giá và cấp mở sửa trong admin.
+- Đơn khách có sân chật tìm chỗ đặt món lớn nhanh hơn nhiều.
+- Đã bơi, nhảy, ngồi, nằm và mua thử trên máy ảo ở khung 390 x 844, 844 x 390 và 1272 x 605. Chưa kiểm tra: độ mượt trên điện thoại thật, hai người bơi cùng hồ bằng hai máy thật, tiếng nước nghe bằng tai.
+## 27/12/2026 · Tổ Ấm: chọn bài rồi tự đánh đàn, tám nhạc cụ mới (PR 123)
+
+- Ngồi vào đàn thì hiện danh sách 23 bài: cổ điển, lễ hội, dân ca. **Thong thả** thì nốt dừng lại chờ chạm, **Đúng nhịp** thì nốt rơi theo nhạc và chấm ba sao, **Nghe đàn** thì nhân vật tự đàn. **Đàn tự do** mở cả bàn phím. Máy tính bấm D F J K, hoặc A tới L khi đàn tự do.
+- Tiếng đàn thu thật từ kho VCSL (CC0), tám bộ: đại dương cầm, dương cầm đứng, pha lê, điện tử, đàn hạc, đàn tranh, ghi-ta, mộc cầm. Bài nào cũng là giai điệu đã hết bản quyền.
+- Kệ **Nhạc cụ** mới có năm món bán bằng vàng và ba món bán bằng kim cương. Giá sửa trong admin.
+- Nhân vật ngồi ghế đàn thay vì đứng, tay đánh theo nốt, cầm đàn ghi-ta và dùi gõ. Camera lại gần khi vào bài.
+- Đánh đàn không có thưởng. Sao và bài đã đàn lưu trên máy đang chơi. Người ở cùng nhà thấy dáng đánh đàn nhưng không nghe bài.
+- Đã chơi thử cả bốn cách ở màn dọc, ngang và web 1272 x 605 trên máy ảo. Chưa kiểm tra: nghe bằng tai, độ trễ tiếng trên điện thoại thật và tai nghe bluetooth, nhịp hai bài Bắc kim thang và Lý cây đa.
+## 27/12/2026 · Tổ Ấm: ngồi, nằm và dùng đồ chạm đúng món (PR 122)
+
+- Ngồi: hông đặt đúng mặt đệm, lưng tựa vào lưng ghế, tay gác tay vịn, chân buông qua mép và đung đưa. Trước đây chân lún vào đệm. Ghế bập bênh lắc cùng người ngồi.
+- Nằm: đầu trên gối, đắp chăn cùng màu giường phủ kín quần áo, một lúc thì nhắm mắt ngủ và thở đều. Ghế nằm phơi nắng thì ngả lưng.
+- Dùng đồ: nhân vật đứng sát, tay chạm đúng chỗ. Bếp và bồn rửa cao thì có bục kê chân, món thấp thì quỳ xuống, bàn có ghế trống thì ngồi vào ghế. Tủ lạnh, tủ quần áo, ngăn kéo mở ra có đồ bên trong. Lấy nước thì mở tủ, cầm cốc, đóng tủ rồi uống. Cốc, gấu bông, thỏ bông, cầu tuyết, vịt được cầm lên thật.
+- Đu thang: móc gối treo ngược và đung đưa. Võng: nằm trong lòng võng, gối tay sau đầu. Bàn bida có gậy.
+- Đổi việc thì người chuyển tư thế dần thay vì nhảy. Người chơi khác cũng thấy như vậy.
+- Đã xem từng món trên máy ảo và chạy trong Tổ Ấm ở khung 1272 x 605, 640 x 400 và 390 x 700, cả hai mức hình. Chưa thử trên điện thoại thật và chưa thử hai máy thật cùng lúc.
+## 27/12/2026 · Tổ Ấm: hai cung điện Long Cung Đại Dương và Thiên Cung Phượng Hoàng (PR 119)
+
+- **Long Cung Đại Dương**: ba tầng khảm xà cừ, mái vảy rồng, rồng vàng canh ngọc trên đỉnh, đàn cá, cá heo, sứa phát sáng, hai thác nước trước nhà. 4.500 kim cương, cấp nhà 11, kèm 142 món đồ.
+- **Thiên Cung Phượng Hoàng**: điện ba tầng và hai lầu phụ, mái ngói lửa, phượng hoàng vỗ cánh trước vầng mặt trời, đèn trời bay lên. 260.000 vàng, cấp nhà 12, kèm 157 món đồ.
+- Mỗi nhà có tường, sàn, mái, cửa và cửa sổ riêng. Giá và cấp mở sửa trong admin, nhóm Mẫu nhà trọn bộ.
+- Phần trên mái cử động được. Khung xem thử tự lùi để thấy trọn đỉnh nhà, áp dụng cho cả năm mẫu cũ. Script vẽ ảnh mái chạy lại được.
+- Đã mua, xem thử và dựng nhà trên máy ảo ở khung điện thoại dọc, ngang và máy tính. Cảnh nặng hơn cung điện hoàng gia khoảng 45%. Chưa thử độ mượt trên điện thoại thật.
 ## 27/12/2026 · Tổ Ấm: sáu siêu xe đắt nhất (PR 118)
 
 - Mua bằng vàng: Hắc Báo V12 (26.000, nhà cấp 8), Hải Vương GT (34.000, cấp 10), Long Xa Hoàng Đế bốn chỗ (45.000, cấp 12).

@@ -1,5 +1,6 @@
-// The three special shelves of Tổ Ấm: small jewels for the rooms, a garden of
-// wonders outside, and pools with everything around them. Some are paid for with gold, the others with diamonds. Never
+// The special shelves of Tổ Ấm: small jewels for the rooms, a garden of wonders
+// outside, instruments to play a song on, and pools with everything around them.
+// Some are paid for with gold, the others with diamonds. Never
 // rename an id, and append only: a thumbnail is found by its place in the list.
 //
 // id | name | width | depth | height | gold | diamonds | comfort | home level |
@@ -89,6 +90,15 @@ ytunnel|Đường hầm hoa đèn|2.7|3.2|2.7|3600||76|6|f|flower,light|l1.8
 ydandel|Bồ công anh khổng lồ|2.1|2.1|3||115|80|4|f|plant,light|l2
 yjets|Đài nhạc nước|3|3|2.3||250|134|7|f|water,light,music|l.6 a
 ydome|Vòm kính ngắm sao|3|3|2.4||290|150|7|f|seat,light,art|q.46,l1.5`},
+ {id:'nhac',name:'Nhạc cụ',style:'dieu',icon:'music',rows:`
+mxylo|Mộc cầm cầu vồng|1.6|.7|.85|480||20|1|f|music|
+mtranh|Đàn tranh khảm trai|1.85|.5|.85|900||30|2|f|music,art|
+mneon|Đàn phím neon|2.25|.75|1.45|1600||44|3|f|music,light|l.5
+mrose|Dương cầm hoa hồng|1.65|1.95|1.85|4200||74|5|f|music,flower|
+mroyal|Đại dương cầm hoàng gia|1.65|1.95|1.85|5600||86|6|f|music,light|l.5
+mswan|Đàn hạc thiên nga|1.15|.65|2||150|88|4|f|music,art|
+maqua|Dương cầm bể cá|1.65|1.95|1.85||190|98|5|f|music,pet|
+mgalaxy|Dương cầm dải ngân hà|1.65|1.95|2||240|112|6|f|music,light|l.6`},
  {id:'ho',name:'Hồ bơi',style:'he',icon:'wave',rows:`
 wpool|Bể bơi gia đình|6|5|1.6|3200||72|3|f|water,play|l.4
 wslide|Bể cầu trượt xoắn|6.7|5.2|3.75|6800||114|6|f|water,play|l.4

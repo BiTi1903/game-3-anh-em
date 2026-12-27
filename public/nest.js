@@ -27,13 +27,14 @@ import {nestVisits} from './nest-visits.js';
 import {nestGrand} from './nest-grand.js';
 import {nestPortals} from './nest-portals.js';
 import {nestMeet} from './nest-meet.js';
+import {nestRecital} from './nest-recital.js';
 import {nestTaps} from './nest-taps.js';
 // Tổ Ấm: a home to build, furnish and walk through. This file joins the parts of the
 // screen; the rules live in nest-rules.js, the words in nest-view.js.
 
 // The collection a player was looking at when they left for another island.
 let comeBack='';
-export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,offline,visit,session,door,spot}){
+export function openTable({root,user,save,name,profile,tone,keys,toast,esc,onBack,offline,visit,session,door,spot}){
  const box=document.createElement('div');
  box.className='nest';
  root.replaceChildren(box);
@@ -56,7 +57,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   // Sheets, photos and the rows a player was looking at.
   sheetName:'',query:'',sieve:'',guests:null,photoUrl:'',shooting:false,hush:0,unpeeked:false,
   // The walk, the lessons and what a lesson counts.
-  outing:null,guide:null,drags:0,asked:0,cams:0,mouse:matchMedia('(hover:hover) and (pointer:fine)').matches
+  outing:null,guide:null,recital:null,drags:0,asked:0,cams:0,mouse:matchMedia('(hover:hover) and (pointer:fine)').matches
  };
  // How much one touch of paper or floor changes, and what was touched last.
  const scope={w:'room',f:'room'};
@@ -78,10 +79,10 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  // What a new room is laid with. A floor that is only being looked at never counts.
  const floorKey=()=>usable(ui.laid)?ui.laid:'f0';
  const app={
-  user,ui,box,save,name,profile,tone,toast,esc,onBack,offline,visit,session,find,wide,spot,scope,touched,paints,drafts,comeBackTo,
+  user,ui,box,save,name,profile,tone,keys,toast,esc,onBack,offline,visit,session,find,wide,spot,scope,touched,paints,drafts,comeBackTo,
   mine,free,room,vip,seen,isShelf,left,short,usable,floorKey,back
  };
- for(const part of [nestKeep,nestPage,nestDrawer,nestLessons,nestModes,nestYard,nestUse,nestTrial,nestHeld,nestDraft,nestReview,nestTouch,nestSheets,nestGaze,nestRise,nestRooms,nestVisits,nestPortals,nestMeet,nestGrand,nestMoving,nestTaps])Object.assign(app,part(app));
+ for(const part of [nestKeep,nestPage,nestDrawer,nestLessons,nestModes,nestYard,nestUse,nestTrial,nestHeld,nestDraft,nestReview,nestTouch,nestSheets,nestGaze,nestRise,nestRooms,nestVisits,nestPortals,nestMeet,nestGrand,nestMoving,nestRecital,nestTaps])Object.assign(app,part(app));
  const watch=new ResizeObserver(()=>{if(ui.scene)app.layout()});
  watch.observe(box);
  function back(){
@@ -95,6 +96,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
    onBack();return
   }
   if(app.shut()){if(ui.ctx.over)app.goHome();return true}
+  if(ui.recital){app.endRecital();return true}
   if(app.endTry()||app.gazeEnd())return true;
   if(ui.mode==='build'&&ui.tool==='move'){app.moveTaps.moveEnd();return true}
   if(ui.shooting){app.shoot(false);return true}
@@ -121,7 +123,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   back,
   stop(){
    if(!ui.alive)return;
-   app.partWays();ui.arriving?.close();ui.guide?.stop();app.drop();ui.outing?.cut();ui.outing?.stop();ui.alive=false;window.removeEventListener('progresskept',app.recheck);clearTimeout(ui.hush);clearTimeout(ui.stamped);app.restRise();watch.disconnect();if(ui.photoUrl)releasePhoto(ui.photoUrl);ui.scene?.stop();ui.scene=null;box.remove()
+   app.stopRecital();app.partWays();ui.arriving?.close();ui.guide?.stop();app.drop();ui.outing?.cut();ui.outing?.stop();ui.alive=false;window.removeEventListener('progresskept',app.recheck);clearTimeout(ui.hush);clearTimeout(ui.stamped);app.restRise();watch.disconnect();if(ui.photoUrl)releasePhoto(ui.photoUrl);ui.scene?.stop();ui.scene=null;box.remove()
   }
  }
 }

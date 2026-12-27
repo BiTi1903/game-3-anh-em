@@ -627,3 +627,51 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 #tableGames .nest :is(.nsKit,.nsPays) button{position:relative}
 :is(.nsTabs,.nsKit,.nsPays) .nsDotNew{position:absolute;top:5px;right:4px;width:10px;height:10px;border-radius:50%;background:#ffb400;box-shadow:0 0 0 1.5px #fff}
 .nsKit .nsDotNew{left:calc(50% + 10px);right:auto;top:3px}
+
+/* Playing a song: the list, then the notes that fall */
+.nsSongs{gap:10px}
+#tableGames .nest .nsWays,#tableGames .nest .nsGroups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0;overflow:visible}
+#tableGames .nest :is(.nsWays,.nsGroups) button{width:auto;min-height:46px;padding:4px 6px;font-size:14.5px;white-space:nowrap}
+#tableGames .nest .nsGroups button{min-height:44px}
+#tableGames .nest :is(.nsWays,.nsGroups) [aria-pressed=true]{background:var(--ui-fill);color:var(--ui-on)}
+#tableGames .nest .nsWays button{flex-direction:column;gap:3px;min-height:60px}
+.nsWaySays{font-size:14px;line-height:1.4;color:var(--ink-soft);text-align:center;text-wrap:balance}
+#tableGames .nest .nsFreeKeys{justify-content:flex-start;gap:12px;min-height:58px;padding:7px 16px 7px 14px;border-radius:16px;background:var(--ui-fill);color:var(--ui-on);text-align:left}
+.nsFreeKeys span{flex:1;display:grid}.nsFreeKeys b{font-size:16px}.nsFreeKeys small{font-size:13px;color:var(--ui-on-soft)}.nsFreeKeys .nsIcon:first-child{width:28px;height:28px;color:var(--ui-go)}.nsFreeKeys .nsIcon:last-child{fill:currentColor}
+.nsSongList{display:grid;gap:6px}
+#tableGames .nest .nsSongList button{width:100%;justify-content:flex-start;gap:11px;min-height:58px;padding:6px 12px 6px 8px;border-radius:14px;text-align:left}
+.nsSongArt{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:linear-gradient(140deg,#8f7bf0,#5a3fb8);color:#fff}.nsSongArt[data-group=le]{background:linear-gradient(140deg,#ff9c8a,#d8476f)}.nsSongArt[data-group=dan]{background:linear-gradient(140deg,#7fdca8,#2c8f74)}
+.nsSongList span{display:grid}.nsSongList span:first-of-type{flex:1}.nsSongList b{font-size:15.5px;line-height:1.25;overflow:hidden;text-overflow:ellipsis}.nsSongList small{font-size:13px;font-weight:700;color:var(--ink-soft)}
+.nsSongMark{justify-items:end;gap:2px;flex:none}.nsSongMark .nsStars{display:inline-flex}.nsSongMark em{display:flex;align-items:center;gap:3px;font-style:normal;font-size:13px;font-weight:800;color:#2c7a5c}.nsSongMark em .nsIcon{width:14px;height:14px}
+.nsTune{position:absolute;z-index:8;inset:auto 0 0;height:58%;display:flex;flex-direction:column;border-radius:22px 22px 0 0;background:var(--ui-fill);color:var(--ui-on);box-shadow:0 -6px 30px #1512385c;animation:nsRise .28s cubic-bezier(.23,1,.32,1)}
+.nsTune[hidden]{display:none}
+.nsTuneTop{display:flex;align-items:center;gap:8px;padding:8px max(8px,var(--safe-r)) 6px max(8px,var(--safe-l))}
+.nsTuneTop p{flex:1;display:grid}.nsTuneTop b{font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nsTuneTop small{font-size:13px;color:var(--ui-on-soft)}
+#tableGames .nest .nsTuneTop button{flex:none;width:44px;padding:0;background:#ffffff24;color:var(--ui-on)}
+.nsOctave{display:flex;gap:6px}
+.nsTuneStars .nsStars .nsIcon{width:24px;height:24px}.nsTuneStars .nsStars{color:#ffffff59}
+.nsTuneBar{flex:none;height:4px;margin:0 12px;border-radius:4px;background:#ffffff24;overflow:hidden}.nsTuneBar i{display:block;height:100%;scale:0 1;transform-origin:0 50%;border-radius:4px;background:var(--ui-go)}
+.nsTuneStage{position:relative;flex:1;min-height:0;margin:0 max(6px,var(--safe-r)) max(6px,var(--home)) max(6px,var(--safe-l))}
+.nsTuneStage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline-offset:-3px}.nsTuneStage canvas:focus-visible{outline:2px solid #ffffff66;border-radius:14px}
+.nsTuneSay{position:absolute;left:0;right:0;top:26%;display:grid;justify-items:center;pointer-events:none;opacity:0;text-shadow:0 2px 10px #1b1240}
+.nsTuneSay b{font-size:30px;font-weight:900}.nsTuneSay small{font-size:16px;font-weight:850}.nsTuneSay [data-grade="2"]{color:#ffe07a}.nsTuneSay [data-grade="1"]{color:#a9f0d2}.nsTuneSay [data-grade="0"]{color:#d2c9d4;font-size:22px}
+.nsTuneSay.pop{animation:nsSay .6s ease-out}
+@keyframes nsSay{0%{opacity:0;scale:.6}18%{opacity:1;scale:1.12}35%{scale:1}70%{opacity:1}100%{opacity:0;translate:0 -14px}}
+.nsTuneWait{position:absolute;inset:0;display:grid;place-items:center;font-size:16px;font-weight:800;pointer-events:none}
+.nsTune.paused .nsTuneStage canvas{opacity:.45}
+.nsTuneEnd{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:8px;padding:8px 14px;overflow:auto;border-radius:16px;background:#1d1547e6;text-align:center;animation:nsRise .3s ease-out}.nsTuneEnd[hidden]{display:none}
+.nsTuneEnd h2{font:900 24px/1.2 Nunito,sans-serif;color:var(--ui-on)}.nsTuneEnd p{color:var(--ui-on-soft);font-size:15px}
+.nsTuneBig .nsStars{gap:8px;color:#ffffff40}.nsTuneBig .nsIcon{width:46px;height:46px}.nsTuneBig .on{filter:drop-shadow(0 0 12px #ffc53a);animation:nsSay2 .5s backwards cubic-bezier(.3,1.6,.5,1)}.nsTuneBig .on:nth-child(2){animation-delay:.18s}.nsTuneBig .on:nth-child(3){animation-delay:.36s}
+@keyframes nsSay2{from{opacity:0;scale:.2;rotate:-40deg}}
+.nsTuneNote .nsIcon{width:46px;height:46px;color:var(--ui-go)}
+.nsTuneEnd ul{display:flex;gap:18px}.nsTuneEnd li{display:grid;font-size:13px;color:var(--ui-on-soft)}.nsTuneEnd li b{font-size:20px;color:var(--ui-on);font-variant-numeric:tabular-nums}
+.nsTuneNext{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px;width:min(100%,430px)}#tableGames .nest .nsTuneNext button{flex:1 1 0;min-height:50px;padding:6px 10px;white-space:nowrap;font-size:15px}#tableGames .nest .nsTuneNext button:not(.go){background:#ffffff24;color:var(--ui-on)}@container (max-width:350px){#tableGames .nest .nsTuneNext button{padding-inline:4px;gap:4px;font-size:13px}.nsTuneNext .nsIcon{width:18px;height:18px}}
+.nest.tuning :is(.nsHead,.nsEyes,.nsSide,.nsBack,.nsTalk,.nsSaved,.nsHint,.nsDrawer,.nsDock,.nsVisitor,.nsOffer,.nsRide,.nsCall){display:none!important}
+.nest.tuning:has(.nsDock) :is(.nsView,.nsAir){left:0;width:100%;height:100%}
+@container (orientation:landscape){
+ .nsTune{inset:0 0 0 auto;height:auto;width:min(54%,620px);border-radius:22px 0 0 22px;box-shadow:-6px 0 30px #1512385c;padding-top:var(--notch)}
+ .nest.tuning:not(.shooting):has(.nsDock:not([hidden])) :is(.nsView,.nsAir){left:0;width:100%;height:100%}
+ .nsTuneEnd{gap:5px}.nsTuneSay{top:18%}
+}
+@container (orientation:landscape) and (max-height:430px){.nsTuneTop{padding-block:5px 3px}.nsTuneEnd h2{font-size:20px}.nsTuneBig .nsIcon,.nsTuneNote .nsIcon{width:32px;height:32px}.nsTuneNext{margin-top:2px}#tableGames .nest .nsTuneNext button{min-height:44px}#tableGames .nest .nsWays button{flex-direction:row;min-height:46px}}
+@media (prefers-reduced-motion:reduce){.nsTune,.nsTuneEnd,.nsTuneBig .on{animation:none}.nsTuneSay.pop{animation-timing-function:steps(1)}}

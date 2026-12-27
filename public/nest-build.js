@@ -1,9 +1,11 @@
 import * as T from './three.module.min.js';
 import {kit,shade} from './nest-kit.js';
+import {blaze,scallop} from './nest-tower-parts.js';
 import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js';
 import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded} from './nest-rules.js';
 import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js';
-import {hasSkyline,manorShine,manorTiles,skyline} from './nest-towers.js';
+import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js';
+import {bodyOf} from './nest-motion.js';
 import {dress} from './nest-paint.js';
 // Turns a plan into walls, floors, a roof and the island below it.
 const half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
@@ -58,17 +60,19 @@ function stained(k){
 }
 // What a grand door carries over its arch, and the columns at its sides.
 function crests(k,crest,rim){
- const stone={sun:[0xfbf3e4,'satin'],gem:[0xc9e6ff,'gem'],moon:[0x2b2a6b,'gloss']}[crest];
+ const stone={sun:[0xfbf3e4,'satin'],gem:[0xc9e6ff,'gem'],moon:[0x2b2a6b,'gloss'],shell:[0xf4ecff,'pearl'],flame:[0xc23224,'gloss']}[crest];
  for(const z of [-1,1])k.at(.5,0,z*(half+.07),{ry:z<0?Math.PI:0},()=>{
   for(const s of [-1,1]){k.box(s*.47,0,0,.17,.16,.17,stone,.02);k.cyl(s*.47,.15,0,.058,1.72,stone,{s:crest==='gem'?6:12});for(const y of [.15,1.8])k.cyl(s*.47,y,0,.078,.06,rim,{s:12});k.box(s*.47,1.88,0,.18,.08,.17,rim,.012)}
   k.box(0,2.24,0,1.12,.09,.15,rim,.014);
   if(crest==='sun'){k.slab(0,2.33,-.04,[[-.54,0],[.54,0],[0,.26]],1,1,.08,stone,.01);k.dot(0,2.42,.052,.07,rim,14);for(let i=0;i<8;i++)k.at(0,2.42,.05,{rz:i/8*tau},()=>k.poly([[-.02,.075],[.02,.075],[0,.13]],0,rim))}
   if(crest==='gem')for(const [x,h,r] of [[0,.4,.075],[-.17,.27,.06],[.17,.27,.06],[-.33,.17,.05],[.33,.17,.05]])k.lathe(x,2.31,0,[[r*.8,0],[r,h*.25],[r*.8,h*.7],[0,h]],[x?0xf3d2ff:0xd8efff,'gem'],6);
+  if(crest==='shell'){scallop(k,0,2.31,-.03,.36,{rx:-.12},[[0xffd9ea,'pearl'],stone],{n:7,rows:3,hollow:.2});k.ball(0,2.39,.07,.07,.07,.07,[0xfff0fa,'glow'],12);for(const s of [-1,1])scallop(k,s*.4,2.31,-.02,.19,{rz:-s*.25},[[0xc9f7f2,'pearl'],stone],{n:5,rows:2,hollow:.2})}
+  if(crest==='flame'){k.slab(0,2.33,-.05,[[-.62,.1],[-.5,.02],[.5,.02],[.62,.1],[.4,.13],[.22,.24],[-.22,.24],[-.4,.13]],1,1,.12,stone,.01);k.at(0,2.5,.03,{s:.3},()=>{for(const [x,r,h] of [[0,0,1],[-.42,.55,.75],[.42,-.55,.75],[-.8,.95,.5],[.8,-.95,.5]])blaze(k,x,0,0,h,{rz:r})});k.ball(0,2.47,.06,.075,.075,.075,[0xffd27a,'glow'],12)}
   if(crest==='moon'){k.at(0,2.44,-.02,{rz:-.7},()=>k.slab(0,0,0,'moon',.28,.28,.05,[0xfff0b8,'glow'],.006));for(const s of [-1,1]){k.slab(s*.26,2.4,-.01,'star',.15,.15,.04,rim,.005);k.slab(s*.43,2.37,-.01,'star',.09,.09,.03,[0xfff0b8,'glow'],.004)}}
  })
 }
 function frame(k,o,high){
- const {form,color,look='wood',crest,lit}=openings[o],line=outlines[form],wood=[color,look],d=thick+.07;
+ const {form,color,look='wood',crest,lit,bright}=openings[o],line=outlines[form],wood=[color,look],d=thick+.07;
  if(high<1){if(opened(form))for(const u of [.07,.93])k.box(u,0,0,.07,high,d,wood,.012);return}
  k.ribbon(line,.05,.035,d,wood,!opened(form)&&form!=='arch');
  if(form==='window'||form==='shutter'||form==='wide'||form==='archwin'){
@@ -92,7 +96,7 @@ function frame(k,o,high){
   for(const s of [-1,1]){k.cyl(.5+s*.47,0,z*(half+.05),.05,2.2,[color,'gloss'],{s:10});k.cyl(.5+s*.47,0,z*(half+.05),.07,.09,0xb9b4a8,{s:10});k.box(.5+s*.32,2.24,z*(half+.106),.12,.09,.012,brass,.004)}
  }
  if(form==='round'){k.box(.5,1.17,0,.035,.76,.05,wood,.008);k.box(.5,1.533,0,.76,.035,.05,wood,.008)}
- if(!opened(form)&&!['stained','porthole','heartwin'].includes(form))k.at(0,0,0,()=>k.poly(line,0,lit?[lit,'soft']:pane));
+ if(!opened(form)&&!['stained','porthole','heartwin'].includes(form))k.at(0,0,0,()=>k.poly(line,0,lit?[lit,bright?'glow':'soft']:pane));
  if(crest)crests(k,crest,wood);
  if(form==='shutter')for(const s of [-1,1])for(const z of [-1,1])k.at(.5+s*.39,.92,z*(half+.025),()=>{k.box(0,0,0,.2,1.2,.035,wood,.01);for(let i=0;i<8;i++)k.box(0,.08+i*.135,z*.018,.15,.09,.014,[shade(color,-.14),'wood'],.004)})
 }
@@ -122,13 +126,13 @@ function doorLeaf(o){
 // Hand the finished shapes and the tiled skins of one part over to the scene.
 const solidOnly=key=>key==='solid';
 function addShapes(out,k,paint,casts=()=>true){
- for(const [key,g] of Object.entries(k.finish(false))){
-  const m=new T.Mesh(g,paint[key]);m.castShadow=casts(key);m.receiveShadow=true;out.add(m)
- }
+ const made=k.finish(false);
+ for(const key of ['solid','glass'])if(made[key]){const m=new T.Mesh(made[key],paint[key]);m.castShadow=casts(key);m.receiveShadow=true;out.add(m)}
+ return made
 }
 function addMeshes(out,all,k,{low,paint,casts}){
  all.each((key,s)=>{const m=s.mesh(skinMaterial(key,low));if(key[0]==='w'&&seeThrough(key))m.castShadow=false;out.add(m)});
- addShapes(out,k,paint,casts)
+ return addShapes(out,k,paint,casts)
 }
 
 // ---- Walls -----------------------------------------------------------------
@@ -261,9 +265,9 @@ function roofMaterial(style,color,low){
  const {look}=roofs[style];
  if(rareTiles[look]||manorTiles[look]){
   const c=document.createElement('canvas');c.width=c.height=256;(rareTiles[look]||manorTiles[look])(c.getContext('2d'),256,roofColors[color][1]);
-  const o={map:texture(c),side:T.DoubleSide,...(look==='glass'||look==='crystal'?{transparent:true,depthWrite:false}:{})},[roughness,metalness]={palace:[.38,.1],gold:[.26,.72],cream:[.24,0],glass:[.08,.1],...manorShine}[look];
-  if(look==='astral')Object.assign(o,{emissive:0xffffff,emissiveIntensity:.35,emissiveMap:o.map});
-  const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness,metalness,envMapIntensity:look==='gold'?1.5:.9}),{air:look==='glass'?'':'roof'});roofMats.set(id,m);return m
+  const o={map:texture(c),side:T.DoubleSide,...(look==='glass'||look==='crystal'?{transparent:true,depthWrite:false}:{})},[roughness,metalness,shiny=.9]={palace:[.38,.1],gold:[.26,.72],cream:[.24,0],glass:[.08,.1],...manorShine}[look];
+  if(manorEmber[look])Object.assign(o,{emissive:0xffffff,emissiveIntensity:manorEmber[look],emissiveMap:o.map});
+  const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness,metalness,envMapIntensity:look==='gold'?1.5:shiny}),{air:look==='glass'?'':'roof'});roofMats.set(id,m);return m
  }
  const tone=roofColors[color][1],o={map:texture(shingles(roofs[style].form,low&&tone)),color:low?0xffffff:tone,side:T.DoubleSide};
  const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness:.72,metalness:0,envMapIntensity:.6}),{air:'roof'});roofMats.set(id,m);return m
@@ -358,7 +362,7 @@ function bestRects(cells){
 export function buildRoof(home,f,rooms,{low,paint}){
  const lid=lidded(home,f,rooms),cells=roofCells(home,f,rooms),out=new T.Group();if(!cells.length)return out;
  out.position.y=f*storey+wallHigh;
- const [style,color]=home.roof,{form,look}=roofs[style],k=kit(4),rim=[],tips=[],has=new Set(cells.map(([x,z])=>cell(x,z))),tint=Number.parseInt(roofColors[color][1].slice(1),16);
+ const [style,color]=home.roof,{form,look}=roofs[style],k=kit(4,low&&isPalace(look)?.75:1),rim=[],tips=[],has=new Set(cells.map(([x,z])=>cell(x,z))),tint=Number.parseInt(roofColors[color][1].slice(1),16);
  const outside=[];
  for(const [x,z] of cells)for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])if(!has.has(cell(x+dx,z+dz)))outside.push([x,z,dx,dz]);
  const all=sheets(),grand=o=>skyline(look,{k,home,f,cells,outside,rim,tint,low,Q,rects:bestRects(cells),...o});
@@ -425,7 +429,7 @@ export function buildRoof(home,f,rooms,{low,paint}){
     all.of('w1').quad([a[0],a[1]-.12,a[2]],[b[0],b[1]-.12,b[2]],b,a,[dx,0,dz],[0,0,.1,0,.1,.06,0,.06]);rim.push([(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,dx,dz])
    }
   }
-  if(hasSkyline(look))grand({H,X,Z});
+  if(hasSkyline(look))grand({H,X,Z,tips});
   else if(look)trimRoof({k,look,rim,tips,H,X,Z,W,D,sq,low,tint,out,skin,cells});
   const m=skin.mesh(roofMaterial(style,color,low));if(look==='glass'||look==='crystal')m.castShadow=false;out.add(m);
   // Close the gap between the top of the wall and the roof with the same paper.
@@ -444,7 +448,12 @@ export function buildRoof(home,f,rooms,{low,paint}){
   }
   if((form==='steep'||form==='dome'||form==='curve')&&!look){let best=0;for(let i=0;i<h.length;i++)if(h[i]>h[best])best=i;const px=X+best%V/Q,pz=Z+Math.floor(best/V)/Q;k.lathe(px,h[best]-.05,pz,[[.09,0],[.05,.1],[.1,.2],[.1,.28],[.03,.42],[0,.62]],[0xf0b94a,'metal'],12)}
  }
- addMeshes(out,all,k,{low,paint});
+ const {parts,lights,wait}=addMeshes(out,all,k,{low,paint});
+ // What swims or flies around the roof is a body of its own, like a piece of
+ // furniture that moves: the scene stirs it and draws its lights.
+ if(parts||lights){const life=out.userData.life=bodyOf({parts,lights},key=>paint[key],{loose:true});life.userData.inner=true;life.traverse(o=>{if(o.isMesh)o.castShadow=false});out.add(life)}
+ // The sculpted animals come in a file of their own.
+ if(wait)out.userData.wait=true;
  return out
 }
 
