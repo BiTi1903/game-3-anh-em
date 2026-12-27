@@ -1,56 +1,48 @@
-import * as T from './three.module.min.js?v=5cec4f74cb7c';
-import {kit} from './nest-kit.js?v=5cec4f74cb7c';
-import {serverNow} from './clock.js?v=5cec4f74cb7c';
-import {depthAt,flyway} from './nest-flyway.js?v=5cec4f74cb7c';
-// What hangs in the sky far behind the homes: small islands with waterfalls and a
-// gate of stone by day and night, crystals and glowing jellyfish at night, balloons
-// and a flight of cranes by day. All of it keeps clear of every lot, and its places
-// follow from the street and the clock, so that friends see the same.
+import * as T from './three.module.min.js?v=9d4e44d18f06';
+import {kit} from './nest-kit.js?v=9d4e44d18f06';
+import {serverNow} from './clock.js?v=9d4e44d18f06';
+import {depthAt,flyway} from './nest-flyway.js?v=9d4e44d18f06';
+// Sky swimmers drift well beyond the lots. The clock and origin are shared
+// with the river, independent of the viewer's camera.
 const tau=Math.PI*2,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
 // Everything here: x from the home that all measure from, y, how far behind the land.
 export const places={
- isles:[[-35,-4,28,1.5,0],[33,-6,30,1.7,1],[62,3,46,2.1,2],[-68,5,48,2.2,1],[2,-15,44,1.8,2],[-98,-3,40,2,0],[98,-2,38,1.9,0]],
- gate:[21,24,62],
- balloons:[[-24,9,30],[14,13,40],[44,8,34],[-54,14,46],[76,12,50],[-86,8,36]],
- jellies:[[-19,3,27],[12,11,33],[-6,-7,29],[38,7,37],[-46,10,38],[27,-9,32],[62,12,43],[-70,2,34],[84,5,40]],
+ rays:[[-16,10,32,1.3],[34,4,44,1.2],[-55,3,45,1.35],[7,-3,37,.92],[68,-6,39,1.5]],
+ gate:[26,26,70],
+ balloons:[[-24,6,30],[17,9,40],[44,8,34],[-54,14,46],[76,12,50],[-86,8,36]],
+ jellies:[[-21,6,27],[10,11,33],[-6,12,29],[38,7,37],[-46,10,38],[27,-9,32],[62,12,43],[-70,2,34],[84,5,40]],
  crystals:Array.from({length:24},(_,i)=>[-92+i*8+3*Math.sin(i*5.1),-13+((i*37)%29),27+((i*23)%31)])
 };
-const stone=0x8d7f96,dark=0x6b5f7c,grass=0x7fc163,moss=0x5da45c,wood=0x9a6a45,gem=0x8fe9ff,pink=0xffa9e8;
+const stone=0x8d7f96,dark=0x6b5f7c,gem=0x8fe9ff,pink=0xffa9e8;
 
 // ---- Shapes ------------------------------------------------------------------------
-// A rock that hangs in the air: `r` wide, `h` deep, with a round lawn on top.
-function rock(k,r,h,seed){
- const edge=a=>r*(1+.13*Math.sin(a*3+seed)+.08*Math.sin(a*5+seed*2)+.04*Math.sin(a*9+seed));
- k.weave((u,w)=>{const a=u*tau,e=edge(a)*Math.max(0,1-w)**.62*(1-.2*Math.sin(w*9+a*4+seed)*w)+.02;return [Math.sin(a)*e,-h*w**.85-.1+.22*Math.sin(a*7+w*11+seed)*w*(1-w)*r*.5,Math.cos(a)*e]},26,12,stone,true);
- k.weave((u,w)=>{const a=u*tau,e=edge(a)*(1+.05*Math.sin(w*3))*w+.01;return [Math.sin(a)*e,.34*r*.22*(1-w*w)*1.6-.12*w**6,Math.cos(a)*e]},26,6,grass,true);
- // The lawn hangs over the edge.
- k.weave((u,w)=>{const a=u*tau,e=edge(a)*(1.03-.12*w),d=.16*r*(1+.5*Math.sin(a*8+seed)+.35*Math.sin(a*13));return [Math.sin(a)*e,-.1-d*w,Math.cos(a)*e]},40,3,moss,true);
- // Smaller rocks that broke off, and roots of light below.
- for(let i=0;i<5;i++){const a=i*2.4+seed,d=r*(.62+.2*(i%2)),y=-h*(.34+.13*i);k.ball(Math.sin(a)*d,y,Math.cos(a)*d,.26+.1*(i%3),.34+.12*(i%2),.26,i%2?dark:stone,7)}
- return edge
-}
-function tree(k,x,y,z,s,c){k.at(x,y,z,{s},()=>{k.tube([[0,-.1,0],[.06,.6,0],[-.05,1.15,.05]],.13,wood,{steps:5,s:6,end:.07});k.crown(0,1.55,0,[[0,0,0,.62],[.48,-.16,.1,.44,-.08],[-.46,-.12,-.08,.46,-.05],[.06,.42,-.05,.42,.1],[-.05,-.1,.46,.42,.05]],c,9)})}
-const crystal=(k,x,y,z,h,r,rx,rz,c)=>k.at(x,y,z,{rx,rz},()=>{for(let i=0;i<6;i++){const a=i*tau/6,b=a+tau/6,p=(a,r,y)=>[Math.sin(a)*r,y,Math.cos(a)*r];k.face([p(a,r*.72,0),p(b,r*.72,0),p(b,r,h*.66),p(a,r,h*.66)],[c,'glow']);k.face([p(a,r,h*.66),p(b,r,h*.66),[0,h,0]],[c,'glow'])}});
-function isle(kind,low){
- const k=kit(60+kind,low?.6:1);let fall=null;
- if(kind===0){
-  // A pond, a waterfall and a small pavilion between trees.
-  rock(k,3.2,4.6,1);k.at(.7,.32,.9,()=>k.ball(0,0,0,1.25,.07,1.05,[0x7fd4ef,'gloss'],16));fall=[1.1,.24,2.7,1.15,6.4];
-  k.at(-1.1,.38,-.7,()=>{k.cyl(0,0,0,.95,.14,0xe9e0f2,{s:12});for(let i=0;i<6;i++){const a=i*tau/6;k.cyl(Math.sin(a)*.72,.14,Math.cos(a)*.72,.07,1.05,0xfaf4ff,{s:7})}k.lathe(0,1.18,0,[[1.05,0],[.95,.12],[.5,.42],[.12,.72],[0,.95]],0xd9698f,12);k.ball(0,2.2,0,.1,.1,.1,[0xffe08a,'glow'],8);k.ball(0,.55,0,.16,.2,.16,[0xffd27a,'glow'],8)});
-  tree(k,1.7,.24,-1.3,1.15,0x6cb95d);tree(k,-2.1,.14,1.1,.85,0xf4a6c4);tree(k,.3,.34,-1.9,.8,0x86c96a)
- }else if(kind===1){
-  // A grove of crystals around an arch of rock.
-  rock(k,2.7,4.9,4);k.tube([[-1.5,.1,-.2],[-1.35,1.7,-.3],[-.2,2.6,-.2],[1.1,1.9,-.1],[1.45,.1,.1]],.42,stone,{steps:12,s:8,end:.4});k.tube([[-1.4,1.9,-.3],[-.2,2.95,-.2],[1.1,2.2,-.1]],.3,moss,{steps:9,s:7,end:.2});
-  for(const [x,z,h,r,rx,rz,c] of [[-.2,.6,1.7,.26,.1,.08,gem],[.35,.8,1.15,.2,.3,-.32,pink],[-.75,.75,1.05,.19,.2,.4,0xb9a4ff],[1.7,-1,1.3,.2,-.2,-.2,gem],[-1.8,-.9,1.1,.2,-.2,.3,pink]])crystal(k,x,.2,z,h,r,rx,rz,c);
-  crystal(k,.5,-3.2,.4,-1.9,.24,.1,.1,gem);crystal(k,-.8,-2.4,-.3,-1.5,.2,-.1,-.2,pink);tree(k,1.4,.16,1.2,.75,0x9b7fe0)
- }else{
-  // An old lighthouse with a warm lamp, and water on both sides.
-  rock(k,2.9,5.6,7);k.lathe(-.5,.3,-.4,[[.85,0],[.72,.3],[.56,2.6],[.66,2.75],[.66,2.92],[0,2.92]],0xf6efe8,14);for(const y of [.9,1.9])k.lathe(-.5,.3+y,-.4,[[.71-.07*y,0],[.68-.07*y,.42]],0xe0708c,14);
-  k.cyl(-.5,3.2,-.4,.34,.62,[0xffdf8c,'glow'],{s:10});k.lathe(-.5,3.8,-.4,[[.6,0],[.32,.34],[0,.7]],0x5f6fc4,12);k.ball(-.5,4.55,-.4,.07,.12,.07,[0xffe9a8,'glow'],7);
-  tree(k,1.3,.22,-1,1.05,0xf0b354);tree(k,1.5,.16,.8,.7,0x79c06a);tree(k,-1.9,.12,.6,.8,0xe58a5e);fall=[.35,.2,2.62,.85,7.4]
+// A manta with swept tips, rolled cephalic fins and a long, trailing tail.
+// Local +x points along its flight. Wings curve through the full span.
+function manta(low){
+ const k=kit(82,low?.6:1),back=0x5079df,bell=0xb9faff,glint=0xffdf9a;
+ for(const side of [-1,1]){
+  const wing=(u,w)=>{
+   const lead=1.63-2.9*w**1.65,chord=(4.05-1.66*Math.sin(Math.PI*w))*(1-w**3.1);
+   return [lead-chord*u,.45*Math.sin(Math.PI*u)*(1-w)+.26*w*w-.18*Math.sin(Math.PI*w),side*4.35*w]
+  };
+  k.weave(wing,low?8:14,low?12:24,back,side<0);
+  for(const t of [.06,.77,.92])k.weave((u,w)=>{
+   const point=wing(t+u*.027+.04*Math.sin(6*w),w);point[1]+=.016;return point
+  },2,18,[t===.77?glint:bell,'glow'],side<0);
+  for(let i=0;i<14;i++){
+   const [x,y,z]=wing(.25+.35*((i*7)%13)/13,.18+i*.046);
+   k.ball(x,y+.01,z,i%4?.053:.105,.036,.047,[bell,'glow'],5)
+  }
+  k.tube([[1,.04,.63*side],[1.68,.12,.77*side],[2.14,.24,1.05*side],[2.44,.4,.96*side]],.22,bell,{steps:8,s:6,end:.04});
+  k.ball(1.24,.22,.76*side,.14,.12,.1,0x162459,8);
+  k.ball(1.28,.27,.81*side,.058,.055,.049,[glint,'glow'],6)
  }
- return {solid:k.finish(false).solid,fall}
+ k.ball(.12,.035,0,1.6,.41,.97,back,16);
+ k.ball(.18,-.09,0,1.52,.36,.94,bell,14);
+ k.tube([[-1.3,0,0],[-2.6,.04,0],[-4.4,.34,0],[-6,.68,0]],.13,[bell,'glow'],{steps:16,s:6,end:.012});
+ return k.finish(false).solid
 }
+const crystal=(k,x,y,z,h,r,rx,rz,c)=>k.at(x,y,z,{rx,rz},()=>{for(let i=0;i<6;i++){const a=i*tau/6,b=a+tau/6,p=(a,r,y)=>[Math.sin(a)*r,y,Math.cos(a)*r];k.face([p(a,r*.72,0),p(b,r*.72,0),p(b,r,h*.66),p(a,r,h*.66)],[c,'glow']);k.face([p(a,r,h*.66),p(b,r,h*.66),[0,h,0]],[c,'glow'])}});
 function balloon(low){
  const k=kit(71,low?.6:1);
  for(let i=0;i<12;i++)k.weave((u,w)=>{const a=(i+u)*tau/12,y=1-w,r=2.05*Math.sin(Math.PI*Math.min(1,.04+w*.86))**.72*(1-.42*w*w)*(1+.05*Math.sin(u*Math.PI));return [Math.sin(a)*r,1.5+4.4*y,Math.cos(a)*r]},4,12,i%3===0?0xffffff:i%3===1?0xd2d2d2:0xf3e6c4,true);
@@ -66,8 +58,13 @@ function gate(low){
 }
 function jelly(low){
  const k=kit(73,low?.6:1);
- k.weave((u,w)=>{const a=u*tau,r=Math.sin(w*Math.PI*.56)*1.0*(1+.05*Math.cos(a*8)*w);return [Math.sin(a)*r+.0001,Math.cos(w*Math.PI*.56)*.95,Math.cos(a)*r]},24,10,0x9fdcff);
+ k.weave((u,w)=>{const a=u*tau,r=Math.sin(w*Math.PI*.56)*1.08*(1+.053*Math.cos(a*12)*w);return [Math.sin(a)*r+.0001,Math.cos(w*Math.PI*.56)*1.08+.085*Math.cos(a*12)*w**5,Math.cos(a)*r]},24,10,0x9fdcff);
  k.weave((u,w)=>{const a=u*tau,r=Math.sin(w*Math.PI*.5)*.62;return [Math.sin(a)*r+.0001,.05+Math.cos(w*Math.PI*.5)*.5,Math.cos(a)*r]},12,6,[0xffb7f2,'glow']);
+ // Scalloped luminous hem with a pearl at each lobe.
+ for(let i=0;i<12;i++){
+  const a=i*tau/12;
+  k.ball(Math.sin(a)*1.06,-.16,Math.cos(a)*1.06,.075,.085,.075,[0xffe5b8,'glow'],6)
+ }
  for(let i=0;i<(low?6:10);i++){const a=i*tau/(low?6:10),x=Math.sin(a)*.86,z=Math.cos(a)*.86;k.tube([[x,-.1,z],[x*.92,-1.1,z*.92],[x*.8,-2.3,z*.8],[x*.9,-3.5-.5*(i%3),z*.9]],.045,[0xbfe6ff,'glow'],{steps:low?6:10,s:4,end:.01})}
  for(let i=0;i<4;i++){const a=i*tau/4+.4;k.weave((u,w)=>{const x=(.22+.13*Math.sin(w*9+i))*(1-.4*w)*(.4+u),b=a+.3*Math.sin(w*6+i);return [Math.sin(b)*x,-.05-2.6*w,Math.cos(b)*x]},4,low?8:14,[0xffb7f2,'glow'],i%2>0)}
  return k.finish(false).solid
@@ -87,19 +84,47 @@ function crane(low){
 const noise=`float hash(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
 float noise(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}`;
 const plainV='varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
-const fallF=`varying vec2 vUv;uniform float uTime,uLit;${noise}
-void main(){float y=1.-vUv.y,x=vUv.x-.5,t=uTime*1.1;float a=noise(vec2(vUv.x*15.,y*5.-t*3.)),b=noise(vec2(vUv.x*34.,y*9.-t*4.6)),edge=1.-smoothstep(.3+.12*a,.5,abs(x)),k=edge*(.5+.6*a)*(1.-smoothstep(.45,1.,y+.25*b));
- vec3 c=mix(vec3(.55,.82,.95),vec3(1.),smoothstep(.45,.9,a*.6+b*.5+y*.2));gl_FragColor=vec4(c*uLit,k*.9);}`;
 const doorF=`varying vec2 vUv;uniform float uTime,uNight;${noise}
 void main(){vec2 p=(vUv-.5)*2.;float r=length(p),a=atan(p.y,p.x);if(r>1.)discard;float s=a*3./6.283+1./(r+.32)*1.6-uTime*.16,arm=.5+.5*cos(s*6.283),g=noise(vec2(cos(a),sin(a))*3.*r+vec2(uTime*.12,-uTime*.09)),g2=noise(p*8.+uTime*.2);
  vec3 c=mix(vec3(.10,.07,.42),vec3(.18,.62,1.),arm*g*1.3)+pow(arm,3.)*(.3+g2)*vec3(.75,.4,1.)+exp(-r*r*9.)*vec3(1.,.92,.85)*1.5+smoothstep(.8,1.,r)*vec3(.35,.8,1.)*.8;
  vec2 q=p*13.,id=floor(q);float h=hash(id);c+=step(.86,h)*(1.-smoothstep(.05,.24,length(fract(q)-.5)))*(.5+.5*sin(uTime*2.+h*90.));
  vec3 d=mix(vec3(.72,.9,1.),vec3(1.),arm)+exp(-r*r*7.)*vec3(1.,.9,.6);gl_FragColor=vec4(mix(d,c,uNight),mix(.5*(.35+.65*arm)+.5*exp(-r*r*6.),.94,uNight)*(1.-smoothstep(.96,1.,r)));}`;
-const jellyV=`attribute vec4 beast;attribute vec3 surf;varying vec3 vN,vE,vC;varying float vA,vY,vGlow;uniform float uTime;
+const rayV=`uniform float uTime;varying vec3 vC,vN,vE,vP;
+void main(){
+ vec3 p=position;float span=abs(p.z)*.23,t=uTime*1.33+length(modelMatrix[0].xyz)*4.;
+ p.y+=span*(1.32*sin(t-span*1.54+.28*p.x)+.25);
+ p.z*=1.-.08*span*abs(cos(t-span));
+ float tail=max(0.,-p.x-1.7);
+ p.z+=.19*tail*sin(t*.87-tail*1.2);p.y+=.1*tail*cos(t-tail);
+ vec4 m=modelViewMatrix*vec4(p,1.);
+ vP=position;vC=color;vN=normalMatrix*normal;vE=-m.xyz;gl_Position=projectionMatrix*m;
+}`;
+const rayF=`uniform float uNight,uTime;varying vec3 vC,vN,vE,vP;
+void main(){
+ float rim=pow(1.-abs(dot(normalize(vN),normalize(vE))),2.);
+ float line=smoothstep(.39,.65,vC.g),sun=.5+.5*cos(vP.z*1.4-vP.x+.7*uTime);
+ vec3 blue=mix(vec3(.05,.14,.48),vec3(.54,.23,.83),sun);
+ vec3 day=mix(vec3(.13,.53,.79),vec3(.32,.87,.82),sun);
+ vec3 c=mix(day,blue,uNight);
+ c=mix(c,vec3(.99,.95,.77)*(.74+.26*sun),line);
+ c+=rim*vec3(.34,.72,.94)+.55*max(0.,vC.g-.86);
+ if(vC.b<.18)c=vec3(.035,.06,.21);
+ gl_FragColor=vec4(c,1.);
+}`;
+const jellyV=`attribute vec4 beast;attribute vec3 surf;varying vec3 vN,vE,vC,vP;varying float vA,vHue,vGlow;uniform float uTime;
 void main(){vec3 p=position;float t=uTime*1.7+beast.x,b=sin(t),down=max(0.,-p.y);p.xz*=1.+.17*b*(1.-smoothstep(.2,1.,p.y))*exp(-down*.6);p.y*=1.-.1*b*step(0.,p.y);
- p.x+=sin(t*.6-down*1.3+beast.x)*.24*down;p.z+=cos(t*.5-down*1.1)*.2*down;vC=color;vY=position.y;vA=beast.y;vGlow=surf.z;vec4 m=modelViewMatrix*instanceMatrix*vec4(p,1.);vN=normalize(normalMatrix*mat3(instanceMatrix)*normal);vE=normalize(-m.xyz);gl_Position=projectionMatrix*m;}`;
-const jellyF=`varying vec3 vN,vE,vC;varying float vA,vY,vGlow;uniform float uTime;
-void main(){float rim=pow(1.-abs(dot(normalize(vN),vE)),1.6),beat=.75+.25*sin(uTime*1.7+vY*3.),fade=1.-smoothstep(1.6,3.8,-vY);vec3 c=mix(vec3(.18,.5,1.)*(.22+1.5*rim),vC*(.5+.5*rim),clamp(vGlow,0.,1.))*beat;gl_FragColor=vec4(c*fade*vA,0.)*.95;}`;
+ p.x+=sin(t*.6-down*1.3+beast.x)*.24*down;p.z+=cos(t*.5-down*1.1)*.2*down;vC=color;vP=position;vA=beast.y;vHue=beast.z;vGlow=surf.z;vec4 m=modelViewMatrix*instanceMatrix*vec4(p,1.);vN=normalize(normalMatrix*mat3(instanceMatrix)*normal);vE=normalize(-m.xyz);gl_Position=projectionMatrix*m;}`;
+const jellyF=`varying vec3 vN,vE,vC,vP;varying float vA,vHue,vGlow;uniform float uTime;
+void main(){
+ float rim=pow(1.-abs(dot(normalize(vN),normalize(vE))),1.8),beat=.5+.5*sin(uTime*1.7+vP.y*3.+vHue*6.);
+ float fade=1.-smoothstep(2.,4.4,-vP.y),angle=atan(vP.z,vP.x);
+ float rib=pow(.5+.5*cos(angle*12.+vP.y*.85),12.)*smoothstep(.28,.82,length(vP.xz));
+ vec3 tint=mix(vec3(.07,.68,1.),vec3(.75,.23,.97),vHue);
+ vec3 c=tint*(.17+.67*rim+.13*rib)+vec3(.32,.75,.92)*(.28*rim+.16*beat);
+ c=mix(c,mix(vC,tint,.33)*(.39+.35*beat),clamp(vGlow,0.,1.));
+ float alpha=fade*vA;
+ gl_FragColor=vec4(c*alpha,.32*alpha);
+}`;
 const shardV=`attribute vec4 beast;varying vec3 vN,vE;varying float vY,vA,vHue;void main(){vY=position.y;vA=beast.y;vHue=beast.z;vec4 m=modelViewMatrix*instanceMatrix*vec4(position,1.);vN=normalize(normalMatrix*mat3(instanceMatrix)*normal);vE=normalize(-m.xyz);gl_Position=projectionMatrix*m;}`;
 const shardF=`varying vec3 vN,vE;varying float vY,vA,vHue;uniform float uTime;
 void main(){vec3 n=normalize(vN);float f=abs(dot(n,vE)),rim=pow(1.-f,2.),spec=pow(max(0.,dot(reflect(-vE,n),normalize(vec3(.3,.8,.5)))),12.);vec3 a=mix(vec3(.16,.62,1.),vec3(.78,.3,1.),vHue),b=mix(vec3(.75,.95,1.),vec3(1.,.72,.95),vHue);
@@ -111,26 +136,30 @@ const craneF='varying vec3 vC;varying float vA;void main(){gl_FragColor=vec4(vC,
 // homes() and anchor() as in nest-river.js.
 export function marvels({group,low,cpu,homes,anchor,camera,clock=serverNow}){
  const root=new T.Group();root.visible=false;group.add(root);
- const time={value:0},night={value:0},lit={value:1},glow={value:0},glowing=o=>{const m=new T.MeshLambertMaterial({vertexColors:true,...o});if(!cpu)m.onBeforeCompile=s=>{s.uniforms.uGlow=glow;s.uniforms.uDim=night;s.vertexShader='attribute vec3 surf;varying float vLamp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLamp=surf.z;');s.fragmentShader='uniform float uGlow,uDim;varying float vLamp;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*(clamp(vLamp,0.,1.)*uGlow+vec3(.13,.16,.3)*uDim);')};return m};
+ const time={value:0},night={value:0},glow={value:0},glowing=o=>{const m=new T.MeshLambertMaterial({vertexColors:true,...o});if(!cpu)m.onBeforeCompile=s=>{s.uniforms.uGlow=glow;s.uniforms.uDim=night;s.vertexShader='attribute vec3 surf;varying float vLamp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLamp=surf.z;');s.fragmentShader='uniform float uGlow,uDim;varying float vLamp;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*(clamp(vLamp,0.,1.)*uGlow+vec3(.13,.16,.3)*uDim);')};return m};
  const add=(o,order=0)=>{o.raycast=()=>{};o.renderOrder=order;o.visible=false;root.add(o);return o};
- const shaded=(vertexShader,fragmentShader,o={})=>new T.ShaderMaterial({transparent:true,fog:false,toneMapped:false,vertexColors:true,vertexShader,fragmentShader,uniforms:{uTime:time,uNight:night,uLit:lit},...o});
+ const shaded=(vertexShader,fragmentShader,o={})=>new T.ShaderMaterial({transparent:true,fog:false,toneMapped:false,vertexColors:true,vertexShader,fragmentShader,uniforms:{uTime:time,uNight:night},...o});
  const M=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),p=new T.Vector3(),s=new T.Vector3(),w=new T.Vector3(),sight=new T.Frustum(),lens=new T.Matrix4(),ball=new T.Sphere(),z=new Map();
- const floats=[],herd=(shape,material,n)=>{const beast=new T.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(T.DynamicDrawUsage);shape.setAttribute('beast',beast);const m=add(new T.InstancedMesh(shape,material,n),0);m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.beast=beast;return m};
+ const floats=[],swimmers=[],herd=(shape,material,n)=>{const beast=new T.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(T.DynamicDrawUsage);shape.setAttribute('beast',beast);const m=add(new T.InstancedMesh(shape,material,n),0);m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.beast=beast;return m};
  let door=null,ring=null,jellies=null,shards=null,cranes=null,balloons=[],way=null,at=null,key='',made=false,seen=false,seenAt=0,shows=0;
  const paint=glowing();
  function* make(){
-  const kinds=[];for(let i=0;i<3;i++){kinds.push(isle(i,low||cpu));yield}
-  const water=!cpu&&shaded(plainV,fallF,{vertexColors:false,depthWrite:false,side:T.DoubleSide});
-  places.isles.slice(0,cpu?3:low?5:7).forEach((where,i)=>{
-   const {solid,fall}=kinds[where[4]],o=add(new T.Mesh(solid,paint));o.scale.setScalar(where[3]);o.rotation.y=.4+i*.35;
-   if(fall&&water){const [x,y,Z,wide,deep]=fall,g=new T.PlaneGeometry(wide,deep,1,12),a=g.attributes.position;for(let j=0;j<a.count;j++){const d=clamp((deep/2-a.getY(j))/deep);a.setXYZ(j,a.getX(j)*(1+.5*d),y-deep*d*d*.55-deep*d*.45+.04*(1-d),Z+.9*Math.sqrt(d)-.55*(1-d)**6)}const f=new T.Mesh(g,water);f.position.x=x;f.raycast=()=>{};f.renderOrder=1;o.add(f)}
-   floats.push([o,where])
-  });yield;
+  const ray=manta(low||cpu),skin=cpu?new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}):shaded(rayV,rayF,{transparent:false,side:T.DoubleSide});
+  for(const where of places.rays.slice(0,cpu?3:low?4:5)){
+   const o=add(new T.Mesh(ray,skin));o.scale.setScalar(where[3]);swimmers.push(o);floats.push([o,where])
+  }
+  yield;
+  if(cpu){
+   const cap=jelly(true),pearl=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
+   for(const where of places.jellies.slice(0,3)){
+    const o=add(new T.Mesh(cap,pearl));o.scale.setScalar(1.55);floats.push([o,where])
+   }
+  }
   if(!cpu){
-   ring=add(new T.Mesh(gate(low),paint));ring.scale.setScalar(1.75);door=new T.Mesh(new T.CircleGeometry(4.75,low?32:56),shaded(plainV,doorF,{vertexColors:false,depthWrite:false,side:T.DoubleSide}));door.raycast=()=>{};ring.add(door);floats.push([ring,places.gate]);yield;
+   ring=add(new T.Mesh(gate(low),paint));ring.scale.setScalar(1.35);door=new T.Mesh(new T.CircleGeometry(4.75,low?32:56),shaded(plainV,doorF,{vertexColors:false,depthWrite:false,side:T.DoubleSide}));door.raycast=()=>{};ring.add(door);floats.push([ring,places.gate]);yield;
    jellies=herd(jelly(low),shaded(jellyV,jellyF,{depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor}),low?5:9);jellies.renderOrder=2;yield;
-   shards=herd(shard(low),shaded(shardV,shardF,{side:T.DoubleSide}),low?12:24);yield;
-   cranes=herd(crane(low),shaded(craneV,craneF,{side:T.DoubleSide}),low?7:11);yield
+   shards=herd(shard(low),shaded(shardV,shardF,{side:T.DoubleSide}),low?7:12);yield;
+   cranes=herd(crane(low),shaded(craneV,craneF,{side:T.DoubleSide}),low?5:9);yield
   }
   const shape=balloon(low||cpu),dyes=[0xff8a80,0x7ec8ff,0xffc757,0xa58bf0,0x7ddba3,0xff9fce];
   balloons=places.balloons.slice(0,cpu?2:low?4:6).map((where,i)=>{const m=add(new T.Mesh(shape,glowing({color:dyes[i]})));m.scale.setScalar(1.15+.2*(i%3));return m})
@@ -153,11 +182,18 @@ export function marvels({group,low,cpu,homes,anchor,camera,clock=serverNow}){
    shows=mist<.8;root.visible=shows;if(!shows)return;
    if(!made){made=!!making.next().done;if(!made)return}
    const want=anchor(),k=at===null||Math.abs(want-at)>200?1:1-Math.exp(-dt*.5);at=k===1?want:at+(want-at)*k;
-   const T0=clock()/1000%36000;time.value=T0;night.value=dim;lit.value=1-.55*dim;glow.value=.25+1.1*dim;
-   floats.forEach(([o,[x,y,clear]],i)=>{o.visible=true;const X=at+x;o.position.set(X,y+.7*Math.sin(T0*.22+i*1.9),behind('f'+i,X,clear,k));if(o===ring)o.rotation.set(.04*Math.sin(T0*.17),-.28+.06*Math.sin(T0*.11),T0*.015%tau);if(door)door.rotation.z=0});
+   const T0=clock()/1000%36000;time.value=T0;night.value=dim;glow.value=.25+1.1*dim;
+   floats.forEach(([o,[x,y,clear]],i)=>{
+    const ray=i<swimmers.length,phase=T0*.048+i*2.41;
+    o.visible=ray||o===ring||dark>.25;
+    const X=at+x+(ray?12*Math.sin(phase):0);
+    o.position.set(X,y+(ray?2.2:.7)*Math.sin(T0*.22+i*1.9),behind('f'+i,X,clear,k)+(ray?6*Math.cos(phase):0));
+    if(ray)o.rotation.set(.36+.24*Math.sin(phase*3),Math.atan2(Math.sin(phase),2*Math.cos(phase)),.16*Math.sin(T0*.22+i*1.9+1.57),'YXZ');
+    else if(o===ring)o.rotation.set(.04*Math.sin(T0*.17),-.28+.06*Math.sin(T0*.11),T0*.015%tau)
+   });
    balloons.forEach((m,i)=>{m.visible=light>.02;if(!m.visible)return;const [x,y,clear]=places.balloons[i],X=at+x+7*Math.sin(T0*.021+i*2.1);m.position.set(X,y+1.6*Math.sin(T0*.13+i*1.7)+30*(1-soft(clamp(light))),behind('b'+i,X,clear,k));m.rotation.set(0,T0*.03+i,.03*Math.sin(T0*.5+i))});
-   if(jellies){jellies.visible=dark>.02;if(dark>.02){for(let i=0;i<jellies.count;i++){const [x,y,clear]=places.jellies[i],X=at+x+3.4*Math.sin(T0*.045+i*2.3);p.set(X,y+1.5*Math.sin(T0*.11+i)+.22*Math.sin(T0*1.7+i*1.7-.9),behind('j'+i,X,clear,k)+2*Math.sin(T0*.06+i));e.set(.16*Math.sin(T0*.3+i),0,.2*Math.sin(T0*.23+i*2));put(jellies,i,1.25+.5*((i*7)%4)/3,i*1.7,dark)}jellies.instanceMatrix.needsUpdate=jellies.beast.needsUpdate=true}}
-   if(shards){shards.visible=dark>.02;if(dark>.02){for(let i=0;i<shards.count;i++){const [x,y,clear]=places.crystals[(i*(low?2:1))%24],X=at+x;p.set(X,y+.8*Math.sin(T0*.16+i*2.7),behind('c'+i,X,clear,k));e.set(i+T0*.05*(i%2?1:-1),i*2+T0*.07,i*.7);put(shards,i,.55+.75*((i*11)%7)/6,i,dark,((i*5)%8)/7)}shards.instanceMatrix.needsUpdate=shards.beast.needsUpdate=true}}
+   if(jellies){jellies.visible=dark>.02;if(dark>.02){for(let i=0;i<jellies.count;i++){const [x,y,clear]=places.jellies[i],X=at+x+3.4*Math.sin(T0*.045+i*2.3);p.set(X,y+1.5*Math.sin(T0*.11+i)+.22*Math.sin(T0*1.7+i*1.7-.9),behind('j'+i,X,clear,k)+2*Math.sin(T0*.06+i));e.set(.16*Math.sin(T0*.3+i),0,.2*Math.sin(T0*.23+i*2));put(jellies,i,1.55+.65*((i*7)%4)/3,i*1.7,dark,((i*5)%9)/8)}jellies.instanceMatrix.needsUpdate=jellies.beast.needsUpdate=true}}
+   if(shards){shards.visible=dark>.02;if(dark>.02){for(let i=0;i<shards.count;i++){const [x,y,clear]=places.crystals[(i*2+1)%24],X=at+x;p.set(X,y+.8*Math.sin(T0*.16+i*2.7),behind('c'+i,X,clear,k));e.set(i+T0*.05*(i%2?1:-1),i*2+T0*.07,i*.7);put(shards,i,.55+.75*((i*11)%7)/6,i,dark,((i*5)%8)/7)}shards.instanceMatrix.needsUpdate=shards.beast.needsUpdate=true}}
    if(cranes){cranes.visible=light>.02;if(light>.02){
     const list=homes(),now=list.map(h=>[h.x,h.w,h.d].map(v=>v.toFixed(1))).join('|')+at.toFixed(1);if(now!==key){key=now;way=flyway(list,{front:list[0].d/2,at,turned:true,kind:'cranes'})}
     for(let i=0;i<cranes.count;i++){const row=(i+1)>>1,side=i%2?1:-1,along=((T0*5.2-row*2.1)%250+250)%250-125;way.place(along,p,w);way.place(along+.8,s);const X=s.x-p.x,Y=s.y-p.y,Z=s.z-p.z;p.addScaledVector(w,side*row*1.75);p.y+=.35*Math.sin(T0*.7+i)+.3*row;e.set(-Math.atan2(Y,Math.hypot(X,Z))*.6,Math.atan2(X,Z),0,'YXZ');put(cranes,i,1.35,i*.9,light*soft(clamp((125-Math.abs(along))/20)),5.2+.5*(i%3))}e.order='XYZ';

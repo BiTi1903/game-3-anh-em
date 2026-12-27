@@ -1,4 +1,4 @@
-import {picture} from './fame-fx.js?v=5cec4f74cb7c';
+import {picture} from './fame-fx.js?v=9d4e44d18f06';
 // The look of each hall: sky, light, ground, the pieces around the winners and
 // what floats in the air. fame-sets.js models the backdrops.
 const tau=Math.PI*2,css=c=>'#'+c.toString(16).padStart(6,'0'),both=(id,x,z,s,ry=0,o={})=>[[id,-x,z,s,ry,o],[id,x,z,s,-ry,o]];

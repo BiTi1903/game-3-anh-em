@@ -1,7 +1,7 @@
-import * as T from './three.module.min.js?v=5cec4f74cb7c';
-import {kit,shade} from './nest-kit.js?v=5cec4f74cb7c';
-import {serverNow} from './clock.js?v=5cec4f74cb7c';
-import {flights,flyway,halfTime,headAt} from './nest-flyway.js?v=5cec4f74cb7c';
+import * as T from './three.module.min.js?v=9d4e44d18f06';
+import {kit,shade} from './nest-kit.js?v=9d4e44d18f06';
+import {serverNow} from './clock.js?v=9d4e44d18f06';
+import {flights,flyway,halfTime,headAt} from './nest-flyway.js?v=9d4e44d18f06';
 // The travellers of the sky: a golden dragon crosses it by day and roars, a galaxy
 // whale and her calf glide by at night and sing. Both are modelled stretched out
 // straight, nose to +z, and bent along their way in every picture, so the body
@@ -103,8 +103,8 @@ void main(){
   float k=smoothstep(0.,.18,u)*(1.-smoothstep(.55,1.,u))*(.26+1.1*g*g)+dot1*smoothstep(0.,.1,u)*(1.-smoothstep(.8,1.,u));gl_FragColor=vec4(mix(vec3(1.,.82,.62),vec3(.55,.62,1.),u)*(.8+dot1),min(1.,k)*.85*uAlpha);return;}
  vec3 n=normalize(vNor);if(!gl_FrontFacing)n=-n;float face=clamp(dot(n,vEye),0.,1.),rim=pow(1.-face,2.4),pale=smoothstep(.45,.6,vTone.r),lit=.5+.5*n.y;
  vec3 q=vRest*.9+vec3(0.,0.,uTime*.16);float a=noise(q+noise(q*1.7+3.)*1.6),b=noise(q*2.3+20.);
- vec3 c=mix(vec3(.045,.07,.27),vec3(.10,.17,.48),lit);
- c+=smoothstep(.45,.9,a)*(.4+b)*vec3(.44,.15,.62)+smoothstep(.55,.95,1.-a)*(.3+b)*vec3(.04,.36,.55);
+ vec3 c=mix(vec3(.055,.1,.35),vec3(.09,.28,.59),lit);
+ c+=smoothstep(.45,.9,a)*(.4+b)*vec3(.48,.15,.72)+smoothstep(.55,.95,1.-a)*(.3+b)*vec3(.045,.52,.61);
  // Lines of light run down the throat.
  float fold=pow(.5+.5*cos(atan(vRest.x,-vRest.y)*26.),5.)*smoothstep(-1.2,.2,vRest.z);c=mix(c,mix(vec3(.30,.42,.82),vec3(.72,.92,1.),fold),pale*.72);
  vec3 cell=vRest*6.5,id=floor(cell);vec3 off=fract(cell)-.5;float s=hash(id),near=length(off-(vec3(hash(id+3.),hash(id+5.),hash(id+7.))-.5)*.6);
@@ -113,6 +113,9 @@ void main(){
  vec2 sp=(vRest.zy-vec2(.35,.2))*vec2(1.,1.3);float R=length(sp),side=smoothstep(.45,.9,abs(vRest.x))*(1.-pale),arm=pow(.5+.5*cos(2.*atan(sp.y,sp.x)+R*6.5-uTime*.22),2.4)*exp(-R*R*1.25)*(.5+b)+exp(-R*R*20.)*1.3;
  c+=side*arm*mix(vec3(1.05,.86,.62),vec3(.46,.42,1.05),clamp(R*1.1,0.,1.))*1.15;
  float vein=1.-smoothstep(0.,.05,abs(vRest.y-.02-.12*sin(vRest.z*1.3)-.07*noise(vRest*3.)));c+=vein*(1.-pale)*smoothstep(-5.6,-1.2,-abs(vRest.z+1.6)-1.2)*(.25+.9*pow(.5+.5*sin(vRest.z*2.2+uTime*1.6),4.))*vec3(.4,.9,1.);
+ // Luminous speckles along the dorsal ridge like plankton under glass.
+ vec2 reef=vRest.zy*vec2(5.,9.);float spot=hash(vec3(floor(reef),6.));
+ c+=vec3(.34,.97,1.)*step(.68,spot)*smoothstep(.02,.6,vRest.y)*(1.-smoothstep(.04,.19,length(fract(reef)-.5)))*(.68+.32*sin(spot*12.+uTime));
  c+=rim*vec3(.32,.72,1.)*1.05+pow(1.-face,6.)*vec3(.7,.5,1.);
  if(vTone.r>.78&&vTone.b>.95)c=vec3(.92,1.,1.);if(vTone.b<.03)c=vec3(.012,.018,.06)+pow(1.-face,3.)*vec3(.2,.3,.6);
  gl_FragColor=vec4(c,uAlpha*(.90+.10*rim));}`;

@@ -1,7 +1,7 @@
-import {airs,song} from './sound-list.js?v=5cec4f74cb7c';
-import {between,deck} from './sound-chance.js?v=5cec4f74cb7c';
-import {takesOf} from './sound-bank.js?v=5cec4f74cb7c';
-import {mixer} from './score.js?v=5cec4f74cb7c';
+import {airs,song} from './sound-list.js?v=9d4e44d18f06';
+import {between,deck} from './sound-chance.js?v=9d4e44d18f06';
+import {takesOf} from './sound-bank.js?v=9d4e44d18f06';
+import {mixer} from './score.js?v=9d4e44d18f06';
 // What plays quietly behind the place on screen: our song in the lobby, birds in
 // a garden, crickets at night, the weather in Tổ Ấm. It follows the page, so a
 // new screen needs no wiring, and it uses the "Nhạc nền" slider. Mazes and
@@ -80,7 +80,7 @@ export function sceneAir(doc,audio,user,bank,moved=()=>{}){
  }
  function open(ctx,slow){
   const bus=ctx.createGain();bus.gain.value=0;bus.connect(mixer(ctx).air);
-  bus.gain.setTargetAtTime(1,ctx.currentTime,slow);
+  bus.gain.setTargetAtTime(home?1.32:1,ctx.currentTime,slow);
   return bus
  }
  // Connect a source through the given nodes and forget it when it has ended.
@@ -171,7 +171,7 @@ export function sceneAir(doc,audio,user,bank,moved=()=>{}){
   if(here!==place){place=here;moved(here)}
   // The sky over one home changes slowly, every other door closes at once.
   const slow=inside&&home&&now&&name?2.4:0;
-  if(name!==now){now=name;stop(slow||undefined);if(slow)turning=ctx.currentTime+14}
+  if(name!==now||inside!==home){now=name;stop(slow||undefined);if(slow)turning=ctx.currentTime+14}
   home=inside;
   if(name==='song'){if(!playing||playing.next-ctx.currentTime<9)sing(ctx)}
   else if(playing)live(playing);

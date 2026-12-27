@@ -1,27 +1,27 @@
 // Every action that changes the save, and what the player sees and hears after it.
-import {button,span} from './farm-controls.js?v=5cec4f74cb7c';
-import {foodGain,shardReward} from './pet-care.js?v=5cec4f74cb7c';
-import {houseShare} from './home-goal.js?v=5cec4f74cb7c';
-import {serverNow} from './clock.js?v=5cec4f74cb7c';
-import {withIcons} from './resources.js?v=5cec4f74cb7c';
-import {eggName,portraitPosition} from './discoveries.js?v=5cec4f74cb7c';
+import {button,span} from './farm-controls.js?v=9d4e44d18f06';
+import {foodGain,shardReward} from './pet-care.js?v=9d4e44d18f06';
+import {houseShare} from './home-goal.js?v=9d4e44d18f06';
+import {serverNow} from './clock.js?v=9d4e44d18f06';
+import {withIcons} from './resources.js?v=9d4e44d18f06';
+import {eggName,portraitPosition} from './discoveries.js?v=9d4e44d18f06';
 import {
  abilities,capacity,claimAll,crops,eggs,feedPets,floorSeeds,gates,habitats,harvestPlan,homeFor,islandStatus,larder,levels,lodging,mastery,millAll,oven,
  perkMinutes,perks,petLevel,petMeal,petWork,points,pointsText,pressSeconds,quickHarvestMin,recipes,seedCost,stored,sweep,tend,terraces,tiers,visitor,
  workIsland
-} from './farm.js?v=5cec4f74cb7c';
-import {islandNews,spell} from './pet-glossary.js?v=5cec4f74cb7c';
-import {exp} from './experience.js?v=5cec4f74cb7c';
-import {paced} from './journey.js?v=5cec4f74cb7c';
-import {rewardTap} from './scene-ui.js?v=5cec4f74cb7c';
-import {art,farmIcon} from './farm-art.js?v=5cec4f74cb7c';
-import {evolution} from './player.js?v=5cec4f74cb7c';
-import {petGrade,petSkill,traits} from './pet-traits.js?v=5cec4f74cb7c';
-import {heroExp,specialty} from './farm-shared.js?v=5cec4f74cb7c';
-import {money} from './format.js?v=5cec4f74cb7c';
-import {hatchEgg} from './hatch-egg.js?v=5cec4f74cb7c';
-import {eggStage} from './mystery-panel.js?v=5cec4f74cb7c';
-import {paperRain} from './paper-rain.js?v=5cec4f74cb7c';
+} from './farm.js?v=9d4e44d18f06';
+import {islandNews,spell} from './pet-glossary.js?v=9d4e44d18f06';
+import {exp} from './experience.js?v=9d4e44d18f06';
+import {paced} from './journey.js?v=9d4e44d18f06';
+import {rewardTap} from './scene-ui.js?v=9d4e44d18f06';
+import {art,farmIcon} from './farm-art.js?v=9d4e44d18f06';
+import {evolution} from './player.js?v=9d4e44d18f06';
+import {petGrade,petSkill,traits} from './pet-traits.js?v=9d4e44d18f06';
+import {heroExp,specialty} from './farm-shared.js?v=9d4e44d18f06';
+import {money} from './format.js?v=9d4e44d18f06';
+import {hatchEgg} from './hatch-egg.js?v=9d4e44d18f06';
+import {eggStage} from './mystery-panel.js?v=9d4e44d18f06';
+import {paperRain} from './paper-rain.js?v=9d4e44d18f06';
 
 export function farmActions(app){
  const {

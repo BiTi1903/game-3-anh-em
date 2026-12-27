@@ -1,14 +1,14 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels,portals,bridges} from './nest-data.js?v=5cec4f74cb7c';
-import {gainSkin,hasSkin,nestState,packs,shineCost} from './nest-rules.js?v=5cec4f74cb7c';
-import {judge} from './nest-orders.js?v=5cec4f74cb7c';
-import * as view from './nest-view.js?v=5cec4f74cb7c';
-import {kindOf,lacks} from './nest-price.js?v=5cec4f74cb7c';
-import {site} from './site.js?v=5cec4f74cb7c';
-import {cover} from './nest-loading.js?v=5cec4f74cb7c';
-import {isShare,shares} from './nest-share.js?v=5cec4f74cb7c';
-import {knownFriends} from './known-friends.js?v=5cec4f74cb7c';
-import {modes,views} from './nest-page.js?v=5cec4f74cb7c';
+import {items,levels,portals,bridges} from './nest-data.js?v=9d4e44d18f06';
+import {gainSkin,hasSkin,nestState,packs,shineCost} from './nest-rules.js?v=9d4e44d18f06';
+import {judge} from './nest-orders.js?v=9d4e44d18f06';
+import * as view from './nest-view.js?v=9d4e44d18f06';
+import {kindOf,lacks} from './nest-price.js?v=9d4e44d18f06';
+import {site} from './site.js?v=9d4e44d18f06';
+import {cover} from './nest-loading.js?v=9d4e44d18f06';
+import {isShare,shares} from './nest-share.js?v=9d4e44d18f06';
+import {knownFriends} from './known-friends.js?v=9d4e44d18f06';
+import {modes,views} from './nest-page.js?v=9d4e44d18f06';
 
 export function nestTaps(app){
  const {
@@ -89,7 +89,7 @@ export function nestTaps(app){
    const id=ui.held.id,to=(ui.state.shine[id]||0)+1;if(to>2||!spend(shineCost(id,to)))return;
    ui.state.shine[id]=to;ui.told=0;tone('improve');ui.scene.cheer(ui.held,'star');ui.scene.refresh('items');keep(true);count();bar();drawer();toast(items[id].name+' đã lên '+(to+1)+' sao!')
   },
-  levelUp,deliver,lights:app.lights,...app.manorTaps,leaveJob:goHome,gift:takeGift,seek,visit:findFriends,snap:()=>shoot(true),unshoot:()=>shoot(false),snapNow
+  levelUp,deliver,lights:app.lights,...app.manorTaps,leaveJob:goHome,gift:takeGift,seek,visit:findFriends,snap:()=>shoot(true),unshoot:()=>shoot(false),skyView:app.skyView,snapNow
  };
  box.addEventListener('click',e=>{
   const b=e.target.closest('button');

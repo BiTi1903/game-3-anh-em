@@ -1,5 +1,7 @@
 // Meeting other players. This part tells the server where the player stands and
 // brings in whoever is in the same home or in one of the homes beside it.
+import {hornOf,startOf} from './nest-acts.js?v=9d4e44d18f06';
+import {canRide} from './nest-play.js?v=9d4e44d18f06';
 const beat=120,idle=3000,greetAgain=300000;
 export function nestMeet(app){
  const {ui,offline,session,tone,toast}=app;
@@ -17,6 +19,13 @@ export function nestMeet(app){
   return last
  };
  const tellShare=()=>{if(ws?.readyState===1)ws.send(JSON.stringify({share:ui.state.share}))};
+ function motor(horn){
+  if(ws?.readyState!==1||ws.bufferedAmount>4096||at()===null||ui.mode!=='walk')return;
+  // The first honk can precede the next movement tick or follow a bridge crossing.
+  const q=pose();if(!q?.it)return;
+  if(place!==JSON.stringify([at(),ui.scene.beside]))tick();
+  ws.send(JSON.stringify(q));ws.send(JSON.stringify(horn?{horn:true}:{engine:true}))
+ }
  function drop(){const old=ws;ws=null;place=told='';seen=0;ui.scene?.crowd.clear();if(old)try{old.close()}catch{}}
  function connect(now){
   next=now+wait;wait=Math.min(60000,wait*2);
@@ -32,6 +41,12 @@ export function nestMeet(app){
  }
  function hear(d){
   const {crowd}=ui.scene;
+  if(d.changed){app.changedHome(d.changed);return}
+  if(d.horn||d.engine){
+   const id=d.horn||d.engine;
+   if(!document.hidden&&at()!==null&&(d.at===at()||ui.scene.beside.includes(d.at))&&canRide(id))tone(d.horn?hornOf(id):startOf(id));
+   return
+  }
   if(d.seat!==undefined){
    const play=ui.scene.playing||ui.scene.hero?.rest;
    if(!play||play.show||play.seat!==d.it[5]||play.it.id!==d.it[0]||play.it.f!==d.f||Math.hypot(play.it.x-d.it[3],play.it.z-d.it[4])>.01)return;
@@ -76,6 +91,11 @@ export function nestMeet(app){
   if(now-pinged>25000){pinged=now;ws.send('ping')}
   if(ws.bufferedAmount>4096)return;
   const spot=JSON.stringify([here,ui.scene.beside]),q=pose(),said=JSON.stringify(q);
+  // Recover saves missed while away or while the bridge was loading.
+  if(spot!==place&&here!==null&&q){
+   const [old,by]=place?JSON.parse(place):[null,[]];
+   for(const id of [here,...ui.scene.beside])if(id&&(old!==here||!by.includes(id)&&id!==here))app.changedHome(id)
+  }
   if(arrival){
    const {home,key,until}=arrival;arrival=null;
    if(q&&home===here&&here!==null&&now<until){
@@ -95,5 +115,5 @@ export function nestMeet(app){
  }
  const timer=offline||!session||typeof WebSocket==='undefined'?0:setInterval(tick,beat);
  function partWays(){clearInterval(timer);drop()}
- return {partWays,announceArrival,tellShare};
+ return {partWays,announceArrival,tellShare,motor};
 }
