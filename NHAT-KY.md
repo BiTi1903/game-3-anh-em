@@ -8,6 +8,10 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Mọi tầng, đồ trong nhà và đồ treo tường đi theo. Đồ ngoài sân đứng yên, món nằm trên chỗ mới được cất vào kho và có báo trước. Nhà không ra khỏi khu đất.
 - Hoàn tác đưa nhà về chỗ cũ nhưng không trả lại vàng.
 - Đã chạy bài test Tổ Ấm và thử trên máy ảo màn dọc, ngang, cả nhà lớn nhất. Chưa thử trên điện thoại thật.
+## 27/12/2026 · Tổ Ấm: tường tự ẩn ở mọi góc xoay (PR 111)
+
+- Ở góc Tổng quát và lúc sửa nhà, xoay hoặc nghiêng tới đâu thì tường nằm giữa camera và phòng cũng tự ẩn. Trước đây, khi nhìn gần thẳng mặt nhà, tường bên và vách ngăn vẫn đứng che phòng. Nhà bên dùng cùng luật.
+- Kiểm tra bằng nhà mẫu trong trình duyệt ở màn dọc và ngang. Chưa thử trên điện thoại thật.
 
 ## 27/12/2026 · Tổ Ấm: chữ Mới giữ tới khi mua (PR 110)
 
