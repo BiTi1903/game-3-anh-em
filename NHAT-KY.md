@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Tổ Ấm: ngoại cảnh vũ trụ, cực quang quanh năm (PR 000)
+
+- Ban đêm: cực quang nhiều lớp cả bốn mùa, mỗi mùa một bộ màu, ánh màu hắt nhẹ lên mái và cỏ. Dưới đảo có ngân hà xoay chậm. 12 cung hoàng đạo quanh trời lần lượt sáng lên. Tinh vân và dải ngân hà vẽ lại, nhiều sao hơn.
+- Ban ngày: trời chuyển từ tím hồng, xanh ngọc tới lam, có dải lụa ánh sáng, mây ánh ngũ sắc, quầng cầu vồng quanh mặt trời, sao lấp lánh và xoáy mây ngọc dưới đảo. Hoàng hôn có bảng màu riêng.
+- Đảo: thác chảy quanh mép đất, ban đêm là ánh sao. Đáy đảo có cụm pha lê phát sáng, đá không còn đen kịt. Nhà bên cạnh cũng có.
+- Chỉ đổi hình ảnh, không đổi luật hay bản lưu. Đã xem ngày, hoàng hôn, đêm, mưa, tuyết ở khung ngang và dọc bằng GPU giả lập. Chưa đo độ mượt trên điện thoại thật.
+
 ## 27/12/2026 · Tổ Ấm: Tele về nhà, hiệu ứng Tele hết chéo (PR 115)
 
 - Đang ở nhà người khác, bấm nút quay lại hoặc Về nhà mình thì hiệu ứng Tele chạy ở chỗ đang đứng rồi chạy lần nữa trước cửa nhà mình. Dùng mẫu đang trang bị. Bấm quay lại nhiều lần không thoát ra sảnh.
