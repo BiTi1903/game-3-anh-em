@@ -1,6 +1,6 @@
-import {items} from './nest-data.js?v=efdc162e0c78';
-import {special} from './nest-special.js?v=efdc162e0c78';
-import {placeOf} from './nest-ladder.js?v=efdc162e0c78';
+import {items} from './nest-data.js?v=7e8f0ee770b4';
+import {special} from './nest-special.js?v=7e8f0ee770b4';
+import {placeOf} from './nest-ladder.js?v=7e8f0ee770b4';
 // What the special pieces of Tổ Ấm do when somebody touches them. The words, the
 // sounds and the kind of light are here; nest-magic.js draws them.
 //
@@ -62,6 +62,8 @@ export const plays={
 export const cheers={
  buy:[fly('pop',rainbow,{shape:'paper',n:26}),fly('swirl',gold,{n:16})],
  star:[fly('swirl',gold,{n:26}),fly('pop',gold,{shape:'star5',n:16})],
+ rise:[fly('rise',gold,{shape:'star5',n:30}),fly('rise',pinks,{shape:'heart',n:10})],
+ grown:[fly('works',rainbow,{n:5}),fly('rise',gold,{shape:'star5',n:24})],
  light:[fly('swirl',gold,{n:14}),fly('pop',ice,{n:8})]
 };
 const shelf=new Set(special.map(q=>q.id));

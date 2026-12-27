@@ -1,7 +1,7 @@
 // What a finger changes in the building: rooms, walls, floors, doors and paint.
-import {edge,lotOf,roomsOf,storey} from './nest-rules.js?v=efdc162e0c78';
-import {canCarry,layFloor,layRoom,layWall,reach,span,sweep,upstairsFalls,wallRun,wipe} from './nest-hands.js?v=efdc162e0c78';
-import {floorBeside,freeWay,meetRoom,meetWall,openUp,pushWall,stretch} from './nest-joins.js?v=efdc162e0c78';
+import {edge,lotOf,roomsOf,storey} from './nest-rules.js?v=7e8f0ee770b4';
+import {canCarry,layFloor,layRoom,layWall,reach,span,sweep,upstairsFalls,wallRun,wipe} from './nest-hands.js?v=7e8f0ee770b4';
+import {floorBeside,freeWay,meetRoom,meetWall,openUp,pushWall,stretch} from './nest-joins.js?v=7e8f0ee770b4';
 
 export function nestDraft(app){
  const {ui,tone,toast,scope,touched,paints,mine,usable,floorKey,done,adopt,drawer,untry,tryOn,sizeNote}=app;

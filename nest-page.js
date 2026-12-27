@@ -1,12 +1,13 @@
 // The page over the home: its frame, the bar, the buttons for the view, the dock and the hint line.
-import {items,levels} from './nest-data.js?v=efdc162e0c78';
-import {judge,newJobs} from './nest-orders.js?v=efdc162e0c78';
-import * as view from './nest-view.js?v=efdc162e0c78';
-import {icon,money} from './nest-view.js?v=efdc162e0c78';
-import {nestScene} from './nest-scene.js?v=efdc162e0c78';
-import {outingHTML,outings} from './nest-outing.js?v=efdc162e0c78';
-import {lightsOf} from './nest-use.js?v=efdc162e0c78';
-import {guide as guideOf,guideHTML} from './nest-guide.js?v=efdc162e0c78';
+import {items,levels} from './nest-data.js?v=7e8f0ee770b4';
+import {riseOf} from './nest-rise.js?v=7e8f0ee770b4';
+import {judge,newJobs} from './nest-orders.js?v=7e8f0ee770b4';
+import * as view from './nest-view.js?v=7e8f0ee770b4';
+import {icon,money} from './nest-view.js?v=7e8f0ee770b4';
+import {nestScene} from './nest-scene.js?v=7e8f0ee770b4';
+import {outingHTML,outings} from './nest-outing.js?v=7e8f0ee770b4';
+import {lightsOf} from './nest-use.js?v=7e8f0ee770b4';
+import {guide as guideOf,guideHTML} from './nest-guide.js?v=7e8f0ee770b4';
 
 export const modes=[['walk','walk','Dạo chơi'],['deco','sofa','Trang trí'],['build','hammer','Xây nhà'],['paint','brush','Sơn sửa'],['jobs','mail','Đơn khách']];
 export const views={
@@ -71,9 +72,10 @@ export function nestPage(app){
    fill(head,back+'<button class="nsHome" data-do="brief"><b>'+ui.ctx.job.name+'</b><small>'+(mark.done?view.starRow(mark.stars)+(mark.stars<3?'Thêm sao':''):'Xem lời khách')+'</small></button>'+(lack?'<button class="nsLack" data-do="lack"><b>'+lack.text+'</b><small>'+lack.more+'</small></button>':'<button class="go" data-do="deliver">Giao phòng</button>')+view.needRow(ui.ctx.job,mark))
   }else if(ui.ctx.kind==='guest')fill(head,back+'<div class="nsHome"><b>Nhà '+esc(ui.ctx.name)+'</b><small>'+levels[ui.level-1].name+' · '+icon('heart')+money(ui.ctx.score)+(ui.ctx.locked?' · '+icon('lock')+'Chỉ xem':'')+'</small></div>'+more);
   else{
-   const next=levels[ui.level],ready=next&&ui.score.total>=next.need&&user.coins>=next.cost;
+   const next=levels[ui.level],ready=!!riseOf(ui.state,ui.score,user.coins);
    const score='<span class="nsScore">'+money(ui.score.total)+(next?'<span class="nsGoal">/'+money(next.need)+'</span>':'')+(ready?' · ':'')+'</span>';
-   fill(head,back+'<button class="nsHome'+(ready?' ready':'')+'" data-do="grow" aria-label="Nhà cấp '+ui.level+', '+ui.score.total+' điểm ấm cúng. Xem nâng cấp"><b>'+levels[ui.level-1].name+'</b><small>'+icon('heart')+score+(ready?'Lên cấp!':'')+'</small></button>'+purse+more)
+   fill(head,back+'<button class="nsHome'+(ready?' ready':'')+'" data-do="grow" aria-label="Nhà cấp '+ui.level+', '+ui.score.total+' điểm ấm cúng. '+(ready?'Lên cấp được rồi':'Xem nâng cấp')+'"><b>'+levels[ui.level-1].name+'</b><small>'+icon('heart')+score+(ready?'Lên cấp!':'')+'</small>'+(ready?'<i class="nsRise">'+icon('up')+'</i>':'')+'</button>'+purse+more);
+   app.watchRise()
   }
   const edit=ui.mode!=='walk'&&ui.ctx.kind!=='guest';
   fill(find('.nsBack'),edit?'<button data-do="undo" aria-label="Hoàn tác" title="Hoàn tác · Ctrl + Z"'+(ui.past.length?'':' disabled')+'>'+icon('undo')+'</button><button data-do="redo" aria-label="Làm lại" title="Làm lại · Ctrl + Y"'+(ui.ahead.length?'':' disabled')+'>'+icon('redo')+'</button>':ui.mode==='walk'&&!free()?lamps()+'<button data-do="visit" aria-label="Bạn bè" title="Bạn bè">'+icon('friends')+'</button>':'');

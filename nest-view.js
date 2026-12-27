@@ -1,25 +1,25 @@
-import {hasTint,hasWood} from './nest-models.js?v=efdc162e0c78';
-import {useOf} from './nest-use.js?v=efdc162e0c78';
-import {isRow} from './nest-rows.js?v=efdc162e0c78';
-import {airWords,nextSky} from './nest-weather.js?v=efdc162e0c78';
-import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=efdc162e0c78';
-import {ic} from './art.js?v=efdc162e0c78';
-import {tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=efdc162e0c78';
-import {comfortOf,hasSkin,freeSkin,shineCost,packs} from './nest-rules.js?v=efdc162e0c78';
-import {kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=efdc162e0c78';
-import {isSpecial} from './nest-spells.js?v=efdc162e0c78';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=efdc162e0c78';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=efdc162e0c78';
-import {sets,goals} from './nest-treasure.js?v=efdc162e0c78';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=efdc162e0c78';
-import {symbol} from './symbols.js?v=efdc162e0c78';
-import {emblem} from './nest-emblem.js?v=efdc162e0c78';
-import {parts as lessonParts,partsOf} from './nest-guide.js?v=efdc162e0c78';
-import {picture} from './nest-guide-art.js?v=efdc162e0c78';
-import {petNames} from './pet-names.js?v=efdc162e0c78';
-import {places} from './places.js?v=efdc162e0c78';
-import {shares} from './nest-share.js?v=efdc162e0c78';
-import {money} from './format.js?v=efdc162e0c78';
+import {hasTint,hasWood} from './nest-models.js?v=7e8f0ee770b4';
+import {useOf} from './nest-use.js?v=7e8f0ee770b4';
+import {isRow} from './nest-rows.js?v=7e8f0ee770b4';
+import {airWords,nextSky} from './nest-weather.js?v=7e8f0ee770b4';
+import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=7e8f0ee770b4';
+import {ic} from './art.js?v=7e8f0ee770b4';
+import {tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js?v=7e8f0ee770b4';
+import {comfortOf,hasSkin,freeSkin,shineCost,packs} from './nest-rules.js?v=7e8f0ee770b4';
+import {kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=7e8f0ee770b4';
+import {isSpecial} from './nest-spells.js?v=7e8f0ee770b4';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=7e8f0ee770b4';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=7e8f0ee770b4';
+import {sets,goals} from './nest-treasure.js?v=7e8f0ee770b4';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=7e8f0ee770b4';
+import {symbol} from './symbols.js?v=7e8f0ee770b4';
+import {emblem} from './nest-emblem.js?v=7e8f0ee770b4';
+import {parts as lessonParts,partsOf} from './nest-guide.js?v=7e8f0ee770b4';
+import {picture} from './nest-guide-art.js?v=7e8f0ee770b4';
+import {petNames} from './pet-names.js?v=7e8f0ee770b4';
+import {places} from './places.js?v=7e8f0ee770b4';
+import {shares} from './nest-share.js?v=7e8f0ee770b4';
+import {money} from './format.js?v=7e8f0ee770b4';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  walk:'M8.2 3.4c1.6-.3 2.7 1 2.7 3.2 0 2-.9 3.5-2.4 3.7S6 9 5.900 7 6.700 3.700 8.200 3.400ZM6.300 12.400l3.700-.4c.3 1.800-.4 3-1.800 3.100s-1.900-1.300-1.900-2.700ZM15.900 8c1.500.3 2.300 1.700 2.100 3.700s-1.200 3.400-2.700 3.200-2.300-1.600-2.200-3.700S14.400 7.700 15.900 8ZM14 16.800l3.700.5c-.1 1.500-.7 2.800-2.100 2.700S13.600 18.600 14 16.800Z',
@@ -135,7 +135,7 @@ export function fineShelf(ids,{coin='coin',...s}){
 }
 // ---- All shelves in one sheet --------------------------------------------------
 const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').replaceAll('Đ','D').toLowerCase().trim();
-const sieves=[['','Tất cả'],['co','Đang có'],['mua','Mua được'],['moi','Chưa sở hữu']];
+const sieves=[['','Tất cả'],['co','Đang có'],['mua','Mua được'],['moi','Chưa sở hữu'],['cap','Mới mở']];
 // Shelves with a picture, or the pieces that answer to a word or a sieve.
 export function finds({query='',sieve='',kind,job,...seen}){
  const {state,placed,user}=seen,word=plain(query),stock=id=>(state.own[id]||0)-(placed[id]||0);
@@ -145,12 +145,12 @@ export function finds({query='',sieve='',kind,job,...seen}){
   return grid(all.filter(t=>!byStyle(t)))+'<h3 class="nsByStyle">Theo phong cách</h3>'+grid(all.filter(byStyle))
  }
  const list=Object.keys(items).filter(id=>(!word||plain(items[id].name+' '+styles[items[id].style]).includes(word))&&
-  (job?lent(job,id):(!placeOf(id)||stock(id)>0||mayBuy(id,state,user))&&(!sieve||(sieve==='co'?state.own[id]>0:sieve==='moi'?!state.own[id]:mayBuy(id,state,user)&&canPay(items[id],user)))));
+  (job?lent(job,id):(!placeOf(id)||stock(id)>0||mayBuy(id,state,user))&&(!sieve||(sieve==='co'?state.own[id]>0:sieve==='moi'?!state.own[id]:sieve==='cap'?items[id].level===state.level:mayBuy(id,state,user)&&canPay(items[id],user)))));
  if(!job)list.sort((a,b)=>(items[a].level>state.level)-(items[b].level>state.level)||items[a].price-items[b].price);
  return '<p class="nsNote" role="status">'+(list.length?list.length+' món':'Chưa thấy món nào. Thử tên khác nhé.')+'</p><div class="nsCards">'+list.map(id=>card(id,seen)).join('')+'</div>'
 }
 export const catalogue=o=>sheet('Tất cả loại đồ','<label class="nsFind">'+icon('find')+'<input type="search" data-find="1" enterkeyhint="search" autocomplete="off" placeholder="Tìm theo tên đồ" aria-label="Tìm theo tên đồ" value="'+(o.query||'').replace(/["<>&]/g,'')+'"></label>'+
- (o.job?'':'<div class="nsSieves" role="group" aria-label="Lọc">'+sieves.map(([k,t])=>'<button data-sieve="'+k+'" aria-pressed="'+(k===(o.sieve||''))+'">'+t+'</button>').join('')+'</div>')+'<div class="nsFinds">'+finds(o)+'</div>');
+ (o.job?'':'<div class="nsSieves" role="group" aria-label="Lọc">'+sieves.filter(([k])=>k!=='cap'||o.state.level>1).map(([k,t])=>'<button data-sieve="'+k+'" aria-pressed="'+(k===(o.sieve||''))+'">'+t+'</button>').join('')+'</div>')+'<div class="nsFinds">'+finds(o)+'</div>');
 // ---- Short words over the home ----------------------------------------------------
 // The words fit what the player holds: fingers or a mouse.
 const words={
@@ -273,17 +273,49 @@ export function purseSheet({coins,gems,want,topup,away}){
 export function start(homes){
  return '<div class="nsStart"><h2>Chọn ngôi nhà đầu tiên</h2><p>Sau này bạn đập tường, xây thêm phòng và đổi mọi thứ tùy ý.</p><div class="nsPlans" role="group" aria-label="Ba mẫu nhà">'+packs.map((p,i)=>'<button data-pack="'+i+'" aria-pressed="false">'+plan(i)+'<span><b>'+p.name+'</b><span>'+p.say+'</span><small>'+icon('heart')+money(homes[i].score)+'/'+money(levels[1].need)+' điểm lên cấp 2</small><small>'+icon('box')+'Còn '+(levels[0].room-homes[i].count)+' chỗ đặt đồ</small></span></button>').join('')+'</div></div><div class="nsChoose"><button class="go" data-do="choose" disabled>Chạm một ngôi nhà để chọn</button></div>'
 }
+const fact=(a,b,c)=>'<li><span>'+a+'</span><b>'+b+'</b>'+(c?'<em>'+c+'</em>':'')+'</li>';
+// What the next level brings.
+function gains(state,count){
+ const now=levels[state.level-1],next=levels[state.level],row=fact;
+ const fresh=Object.values(items).filter(q=>q.level===state.level+1).length+[walls,floors,roofs,grounds,openings].flat().filter(q=>q?.level===state.level+1&&!q.only).length;
+ return '<ul class="nsFacts">'+row('Khu đất',now.w+' × '+now.d+' m',next.w*next.d>now.w*now.d?next.w+' × '+next.d+' m':'')+row('Số tầng',now.floors,next.floors>now.floors?next.floors:'')+row('Sức chứa',count+'/'+now.room+' món',next.room+' món')+(fresh?row('Đồ mới trong cửa hàng','',fresh+' món'):'')+sets.filter(q=>q.level===state.level+1).map(q=>row('Kho báu mới','',q.name)).join('')+ranks.filter(q=>q.level===state.level+1).map(q=>row('Khách quý mới','',q.name)).join('')+'</ul>'
+}
+const openedLink=state=>state.level>1?'<button data-do="fresh">'+icon('gift')+'Cấp '+state.level+' đã mở những gì?</button>':'';
 export function growth(state,score,coins,count){
- const now=levels[state.level-1],next=levels[state.level],row=(a,b,c)=>'<li><span>'+a+'</span><b>'+b+'</b>'+(c?'<em>'+c+'</em>':'')+'</li>',missing=rooms.map((r,i)=>i).filter(i=>!score.rooms.includes(i));
- const fresh=next?Object.values(items).filter(q=>q.level===state.level+1).length+[walls,floors,roofs,grounds,openings].flat().filter(q=>q?.level===state.level+1&&!q.only).length:0;
+ const now=levels[state.level-1],next=levels[state.level],row=fact,missing=rooms.map((r,i)=>i).filter(i=>!score.rooms.includes(i));
  const parts='<h3>Điểm ấm cúng '+money(score.total)+'</h3><ul class="nsFacts">'+row('Đồ trang trí',money(score.goods))+row('Phòng đủ đồ',score.rooms.length+' phòng','+'+score.rooms.length*cosy.room)+row('Phòng cùng phong cách',score.sets.length+' phòng','+'+score.sets.length*cosy.set)+row('Giấy dán, sàn, cửa, mái',Math.round(score.skins/Math.max(1,cosy.skin))+' loại','+'+score.skins)+'</ul>'+
   (missing.length?'<p class="nsNote">Làm thêm <b>'+rooms[missing[0]].name.toLowerCase()+'</b> để nhận '+cosy.room+' điểm: cần '+rooms[missing[0]].needs.map(k=>kinds[k]).join(', ')+' trong cùng một phòng kín.</p>':'<p class="nsNote">Đủ cả '+rooms.length+' loại phòng. Đặt 5 món cùng phong cách trong một phòng để thêm '+cosy.set+' điểm.</p>');
- if(!next)return sheet('Nhà của bạn','<p class="nsBig">'+now.name+'</p><p class="nsNote">Đây là ngôi nhà lớn nhất: '+now.w+' × '+now.d+' m, '+now.floors+' tầng, '+now.room+' món đồ.</p>'+parts);
+ if(!next)return sheet('Nhà của bạn','<p class="nsBig">'+now.name+'</p><p class="nsNote">Đây là ngôi nhà lớn nhất: '+now.w+' × '+now.d+' m, '+now.floors+' tầng, '+now.room+' món đồ.</p>'+openedLink(state)+parts);
  const cosyOk=score.total>=next.need,goldOk=coins>=next.cost;
  return sheet('Nâng cấp nhà','<div class="nsGrow"><p><small>Cấp '+state.level+'</small><b>'+now.name+'</b></p>'+icon('up')+'<p><small>Cấp '+(state.level+1)+'</small><b>'+next.name+'</b></p></div>'+
-  '<ul class="nsFacts">'+row('Khu đất',now.w+' × '+now.d+' m',next.w*next.d>now.w*now.d?next.w+' × '+next.d+' m':'')+row('Số tầng',now.floors,next.floors>now.floors?next.floors:'')+row('Sức chứa',count+'/'+now.room+' món',next.room+' món')+(fresh?row('Đồ mới trong cửa hàng','',fresh+' món'):'')+sets.filter(q=>q.level===state.level+1).map(q=>row('Kho báu mới','',q.name)).join('')+ranks.filter(q=>q.level===state.level+1).map(q=>row('Khách quý mới','',q.name)).join('')+'</ul>'+
+  openedLink(state)+gains(state,count)+
   '<div class="nsNeed'+(cosyOk?' ok':'')+'">'+icon('heart')+'<span>Ấm cúng '+money(score.total)+'/'+money(next.need)+bar(score.total,next.need)+'</span></div>'+parts,
   cosyOk?goldOk?'<button class="go" data-do="levelUp">Nâng cấp '+gold(next.cost)+'</button>':'<button disabled>Thiếu '+money(next.cost-coins)+' vàng</button>':'<button data-do="more" data-to="deco">Trang trí thêm '+money(next.need-score.total)+' điểm</button>')
+}
+// The home is cosy enough and the gold is there: an invitation to grow.
+export function riseSheet(state,count){
+ const next=levels[state.level];
+ return sheet('Nhà lên cấp được rồi!','<div class="nsFound nsRiseCard" style="--ink:#e79a00;--pale:#ffedb8"><i class="nsRays"></i><img src="art/nest-house.webp" alt="" width="600" height="500"><small>Cấp '+state.level+icon('up')+'Cấp '+(state.level+1)+'</small><b>'+next.name+'</b></div>'+gains(state,count)+
+  '<p class="nsNote">Muốn nâng lúc khác thì chạm bảng tên nhà ở góc trên.</p>','<button data-do="shut">Để sau</button><button class="go" data-do="levelUp">Nâng cấp '+gold(next.cost)+'</button>')
+}
+// What this level has opened, how each thing is used and a button that leads to it.
+// nest-rise.js knows the way behind every data-fresh.
+export function freshSheet(state,home){
+ const now=levels[state.level-1],was=levels[state.level-2]||now,own=q=>q.level===state.level,bought=Object.keys(items).filter(id=>own(items[id])&&!placeOf(id)),rides=bought.filter(id=>items[id].cat==='xe'&&items[id].tags.includes('ride')),rest=bought.filter(id=>!rides.includes(id));
+ const few=ids=>ids.slice(0,3).map(id=>items[id].name).join(', ')+(ids.length>3?' và '+(ids.length-3)+' món khác':''),fill=[walls,floors,roofs,grounds,openings].map(k=>k.filter(q=>q&&own(q)&&!q.only).length),inks=fill[0]+fill[1],shell=fill[2]+fill[3]+fill[4];
+ const row=(face,title,text,button)=>'<li>'+face+'<p><b>'+title+'</b>'+text+'</p>'+button+'</li>',sign=k=>'<i class="nsSign">'+icon(k)+'</i>',go=(k,t)=>'<button data-fresh="'+k+'">'+t+'</button>',list=[];
+ if(now.floors>was.floors){
+  const f=home.floors.findIndex((q,i)=>i&&!q.tiles.size),up=f>0&&f<now.floors;
+  list.push(row(thumb('stairs'),'Xây được '+now.floors+' tầng',up?'Kéo để vẽ phòng ở tầng '+(f+1)+', rồi đặt cầu thang ở tầng dưới.':'Bấm nút T1 bên trái để đổi tầng.',go('floor',up?'Xây tầng '+(f+1):'Xem')))
+ }
+ if(now.w*now.d>was.w*was.d)list.push(row(sign('ground'),'Đất rộng '+now.w+' × '+now.d+' m','Vẽ thêm phòng hoặc bày sân vườn. Nhà chứa được '+now.room+' món.',go('land','Xây thêm')));
+ if(rides.length)list.push(row(thumb(rides[0]),rides.length>1?rides.length+' xe mới':'Xe mới',few(rides)+'. Đặt ở sân rồi chạm vào xe để lái.',go('rides','Xem xe')));
+ if(rest.length)list.push(row(thumb(rest[0]),rest.length+' món đồ mới',few(rest)+'.',go('goods','Xem đồ')));
+ for(const q of sets.filter(own))list.push(row(thumb(q.ids[7]),'Kho báu '+q.name,'Đạt từng mục tiêu để mở bảy món, món thứ tám là quà.','<button data-set="'+q.id+'">Mở</button>'));
+ ranks.forEach((q,n)=>{if(own(q))list.push(row(sign('mail'),q.name,rankOpen(n,state.level,state.jobs)?'Đơn khó hơn, tặng mẫu nhà không bán ở đâu.':'Đơn khó, quà hiếm. Cần đủ '+q.stars+' sao từ các đơn khách.','<button data-do="vip">Xem đơn</button>'))});
+ if(inks)list.push(row(sign('brush'),inks+' mẫu tường và sàn mới','Chọn mẫu rồi chạm vào tường hoặc sàn để thử.',go('paint','Sơn thử')));
+ if(shell)list.push(row(sign('roof'),shell+' mẫu mái, cửa, mặt đất mới','Chọn trong Xây nhà, xem thử trước khi mua.',go('shell','Xem mẫu')));
+ return sheet('Cấp '+state.level+' đã mở',(list.length?'<p class="nsNote">Chạm một nút để tới ngay chỗ dùng. Muốn xem lại thì chạm bảng tên nhà.</p><ul class="nsEarn nsFresh">'+list.join('')+'</ul>':'<p class="nsNote">Nhà đã rộng hơn và chứa được nhiều đồ hơn.</p>'),'<button data-do="shut">Để sau</button>')
 }
 // Two lists: the everyday guests, and the hard ones that open rank by rank.
 export function orders(state,{tab,daily,done,user,coins=0,score=0}){
