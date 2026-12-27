@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js';
 import {kit,shade} from './nest-kit.js';
 import {roofs,roofColors,openings,grounds,items} from './nest-data.js';
-import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt} from './nest-rules.js';
+import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,roofCells,lidded} from './nest-rules.js';
 import {skinMaterial,tallPaper,texture} from './nest-skins.js';
 import {dress} from './nest-paint.js';
 // Turns a plan into walls, floors, a roof and the island below it.
@@ -241,12 +241,6 @@ function roofMaterial(style,color,low){
  const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness:.72,metalness:0,envMapIntensity:.6}),{air:'roof'});roofMats.set(id,m);return m
 }
 export function forgetRoofs(){for(const m of roofMats.values()){m.map.dispose();m.dispose()}roofMats.clear();for(const parts of leaves.values())for(const g of Object.values(parts))g.dispose();leaves.clear()}
-// Squares that need a roof: indoors, with no floor above them.
-function roofCells(home,f,rooms){
- const above=home.floors[f+1]?.tiles,out=[];
- for(const r of rooms.list)if(r.inside)for(const [x,z] of r.cells)if(home.floors[f].tiles.has(cell(x,z))&&!above?.has(cell(x,z)))out.push([x,z]);
- return out
-}
 const Q=4,over=.5; // quarter metres; how far the eaves reach out
 const rise={hip:d=>d*.66,steep:d=>Math.min(5,d*1.45),mansard:d=>d<.85?d*1.75:1.4875+(d-.85)*.34,curve:d=>d*.4+Math.min(d,3.4)**2*.12,onion:d=>1.05*(1-Math.exp(-d*.95))};
 // What makes a rare roof rare: snow and icicles, gold dragons, icing and a cherry.
@@ -332,8 +326,9 @@ function bestRects(cells){
  }
  return out
 }
+// `rooms` holds the rooms of every floor: a lower roof ends where the next floor begins.
 export function buildRoof(home,f,rooms,{low,paint}){
- const cells=roofCells(home,f,rooms),out=new T.Group();if(!cells.length)return out;
+ const lid=lidded(home,f,rooms),cells=roofCells(home,f,rooms),out=new T.Group();if(!cells.length)return out;
  out.position.y=f*storey+wallHigh;
  const [style,color]=home.roof,{form,look}=roofs[style],k=kit(4),rim=[],tips=[],has=new Set(cells.map(([x,z])=>cell(x,z))),tint=Number.parseInt(roofColors[color][1].slice(1),16);
  const outside=[];
@@ -342,6 +337,7 @@ export function buildRoof(home,f,rooms,{low,paint}){
  if(form==='flat'){
   for(const [x,z] of cells)all.of('f3').quad([x,.1,z+1],[x+1,.1,z+1],[x+1,.1,z],[x,.1,z],[0,1,0],[x/2,-(z+1)/2,(x+1)/2,-(z+1)/2,(x+1)/2,-z/2,x/2,-z/2]);
   for(const [x,z,dx,dz] of outside){
+   if(lid(x+dx,z+dz))continue;
    const cx=x+.5+dx*.5,cz=z+.5+dz*.5,w=dx?.2:1.2,d=dz?.2:1.2;
    k.box(cx,-.02,cz,w,.16,d,trim,.02);k.box(cx,.14,cz,dx?.12:1.12,.3,dz?.12:1.12,trim,.012);k.box(cx,.44,cz,dx?.22:1.22,.08,dz?.22:1.22,tint,.02);
    for(const s of [-.25,.25])k.box(cx+(dx?0:s),.18,cz+(dz?0:s),dx?.15:.3,.2,dz?.15:.3,shade(trim,-.08),.02)
@@ -376,6 +372,9 @@ export function buildRoof(home,f,rooms,{low,paint}){
   const drop=(form==='gable'?(over-.12)*slope:form==='dome'?.1:rise[form](over-.12))-.04;
   for(let i=0;i<h.length;i++)h[i]-=drop;
   const H=(i,j)=>h[Math.min(D,Math.max(0,j))*V+Math.min(W,Math.max(0,i))],round=form==='dome'||form==='curve'||form==='onion';
+  // The eaves keep out of the rooms and the stairwell of the floor above.
+  const kept=(i,j)=>i>=0&&j>=0&&i<W&&j<D&&lid(Math.floor(X+(i+.5)/Q),Math.floor(Z+(j+.5)/Q));
+  for(let j=0;j<D;j++)for(let i=0;i<W;i++)if(sq[j*W+i]&&kept(i,j))sq[j*W+i]=0;
   const skin=new Sheet(),face3=(p,smooth)=>{
    const [a,b,c]=p,u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1,base=skin.pos.length/3;
    n.forEach((q,i)=>n[i]=q/l);
@@ -393,7 +392,7 @@ export function buildRoof(home,f,rooms,{low,paint}){
    if(Math.abs(A[1]-C[1])>=Math.abs(B[1]-E[1])-1e-5){face3([A,E,C],round);face3([A,C,B],round)}else{face3([A,E,B],round);face3([B,E,C],round)}
    // A board closes the edge of the eaves.
    for(const [dx,dz,a,b] of [[1,0,C,B],[-1,0,A,E],[0,1,E,C],[0,-1,B,A]]){
-    const u=i+dx,v=j+dz;if(u>=0&&v>=0&&u<W&&v<D&&sq[v*W+u])continue;
+    const u=i+dx,v=j+dz;if(u>=0&&v>=0&&u<W&&v<D&&sq[v*W+u]||kept(u,v))continue;
     all.of('w1').quad([a[0],a[1]-.12,a[2]],[b[0],b[1]-.12,b[2]],b,a,[dx,0,dz],[0,0,.1,0,.1,.06,0,.06]);rim.push([(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,dx,dz])
    }
   }

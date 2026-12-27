@@ -104,10 +104,10 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    if((anew||stale.has('cut')&&f===view.f)&&f<lot.floors&&(whole()||f<=view.f))raise(f,at,options);
    if(all||stale.has('walls')||stale.has('floors')||stale.has('roof')||stale.has('view')&&whole()&&!parts.roofs[f]){
     if(parts.roofs[f])freeGroup(parts.roofs[f]);parts.roofs[f]=null;
-    if(f<lot.floors&&whole())world.add(parts.roofs[f]=buildRoof(home,f,rooms[f],options))
+    if(f<lot.floors&&whole())world.add(parts.roofs[f]=buildRoof(home,f,rooms,options))
    }
    if(all||stale.has('walls')||stale.has('floors')||stale.has('roof')||stale.has('view')&&eyes()&&!at.lid){
-    if(at.lid)freeGroup(at.lid);at.lid=null;if(f<lot.floors&&eyes())world.add(at.lid=buildCeiling(home,f,rooms[f],options))
+    if(at.lid)freeGroup(at.lid);at.lid=null;if(f<lot.floors&&eyes())world.add(at.lid=buildCeiling(home,f,rooms,options))
    }
    if(at.lid)at.lid.visible=eyes();
    if(at.floor)at.floor.visible=whole()||f<=view.f;
@@ -251,11 +251,13 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   const lot=lotOf(level);grid.visible=on;grid.scale.set(lot.w,lot.d,1);grid.material.map.repeat.set(lot.w,lot.d);grid.position.y=view.f*storey+.014;
   if(cpu)grid.material.map.repeat.set(lot.w,lot.d);dirty=2
  }
- const mint=new T.MeshBasicMaterial({color:0x35c79a,transparent:true,opacity:.42,depthWrite:false,toneMapped:false,side:T.DoubleSide}),rose=new T.MeshBasicMaterial({color:0xe5533f,transparent:true,opacity:.45,depthWrite:false,toneMapped:false,side:T.DoubleSide});
+ const mint=new T.MeshBasicMaterial({color:0x35c79a,transparent:true,opacity:.42,depthWrite:false,toneMapped:false,side:T.DoubleSide}),rose=new T.MeshBasicMaterial({color:0xe5533f,transparent:true,opacity:.45,depthWrite:false,toneMapped:false,side:T.DoubleSide}),
+  // Where something new meets what stands already.
+  honey=new T.MeshBasicMaterial({color:0xffb21f,transparent:true,opacity:.72,depthWrite:false,toneMapped:false,side:T.DoubleSide});
  const unit=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),box=new T.BoxGeometry(1,1,1),cone=new T.ConeGeometry(.09,.2,4).rotateX(Math.PI/2);
  function clearGuide(){for(const m of [...guide.children])m.removeFromParent();dirty=2}
  function patch(x1,z1,x2,z2,y,bad){const m=new T.Mesh(unit,bad?rose:mint);m.position.set((x1+x2)/2,y,(z1+z2)/2);m.scale.set(Math.max(.02,Math.abs(x2-x1)),1,Math.max(.02,Math.abs(z2-z1)));m.renderOrder=3;guide.add(m);return m}
- function slab(x,y,z,w,h,d,bad){const m=new T.Mesh(box,bad?rose:mint);m.position.set(x,y,z);m.scale.set(w,h,d);m.renderOrder=3;guide.add(m)}
+ function slab(x,y,z,w,h,d,bad){const m=new T.Mesh(box,bad==='join'?honey:bad?rose:mint);m.position.set(x,y,z);m.scale.set(w,h,d);m.renderOrder=3;guide.add(m)}
  // The lines and posts that caught the piece in hand, see `settle`.
  const thread=new T.MeshBasicMaterial({color:0xff4f9a,transparent:true,opacity:.95,depthWrite:false,depthTest:false,toneMapped:false,side:T.DoubleSide}),knot=new T.RingGeometry(.09,.15,24).rotateX(-Math.PI/2),threads=new T.Group();extras.add(threads);
  function lines(list,it){

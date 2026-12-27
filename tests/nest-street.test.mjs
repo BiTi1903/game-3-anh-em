@@ -104,6 +104,6 @@ test('Half spans line up for every pair, including the level road of a rainbow',
 
 test('Seen from the eyes a room is closed by a ceiling wherever only the roof is above it',()=>{
  const home=decode(packs[0].plan,{level:8}),options={low:true,paint:paints(true)},area=home.floors.map((_,f)=>roomsOf(home,f,lotOf(8))),cells=g=>{let n=0;g.traverse(m=>{if(!m.isMesh)return;const {normal,position}=m.geometry.attributes;for(let i=0;i<position.count;i++)if(normal.getY(i)<-.99&&position.getY(i)===0)n++});return n/4};
- const lid=buildCeiling(home,0,area[0],options);assert.equal(cells(lid),[...home.floors[0].tiles.values()].filter(t=>area[0].at(t.x+.5,t.z+.5)?.inside).length);
+ const lid=buildCeiling(home,0,area,options);assert.equal(cells(lid),[...home.floors[0].tiles.values()].filter(t=>area[0].at(t.x+.5,t.z+.5)?.inside).length);
  assert.ok(lid.children.every(m=>!m.castShadow))
 });

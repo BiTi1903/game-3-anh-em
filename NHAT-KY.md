@@ -9,6 +9,16 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Khi bước vào nhà, cạnh nút camera hiện gợi ý **Xem bằng góc thứ nhất**. Bấm là đổi, bấm dấu đóng thì không nhắc lại trong lần chơi đó.
 - Ở góc thứ nhất, nút xem tường và xem mái được ẩn vì không cần.
 - Đã thử trên máy ảo ở 390x844, 844x390 và 320x568, nhà một tầng và hai tầng. Chưa thử trên điện thoại thật.
+## 27/12/2026 · Tổ Ấm: xây nhà tự nối và có nút soát chỗ thiếu (PR 102)
+
+- Vẽ phòng gần phòng cũ thì tự dính vào tường chung, không còn khe 1 ô. Vẽ tường gần tường khác thì tự nối, có ghi còn hở đầu nào. Kích thước hiện ngay lúc kéo.
+- Sàn mới tự lấy mẫu của sàn bên cạnh. Muốn mẫu khác thì chọn trong danh sách sàn, chọn **Theo sàn bên cạnh** để quay lại.
+- Công cụ mới **Nối**: kéo tường để nới hoặc thu phòng, cửa và tranh đi theo tường. Chạm tường giữa hai phòng để thông.
+- Xây còn thiếu thì có nút **Còn … chỗ chưa xong**: tường hở, thiếu gạch, phòng chưa có cửa, tầng trên chưa có cầu thang. Bấm vào thì camera đưa tới nơi, sửa từng chỗ hoặc **Sửa hết**. Chỗ cố ý thì chọn **Để vậy**.
+- Sửa mái tầng dưới còn dính khi xây lầu: chỗ tầng trên đã che, kể cả ô thông tầng và lỗ cầu thang, không còn mái chui lên. Mái tầng trên che kín cả ô thông tầng.
+- Mọi thao tác hoàn tác được. Không đổi giá hay luật tính điểm.
+- Đã chạy các bài test Tổ Ấm và thử trên máy ảo từ 320 tới 1024, dọc và ngang. Chưa thử trên điện thoại thật.
+
 ## 27/12/2026 · Tổ Ấm: chủ nhà chọn ai được dùng đồ
 
 - Trong Tổ Ấm, nút ba chấm có mục **Ai được dùng đồ**: Bạn bè (mặc định), Tất cả mọi người, Chỉ mình tôi. Áp dụng cho ngồi, nằm, chơi, lái xe, bật đèn, phát nhạc. Đi lại và cầu thang luôn dùng được.
