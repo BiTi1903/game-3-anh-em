@@ -49,7 +49,29 @@ export const spells={
  yrain:spell('Chạm cầu vồng',[fly('fall',rainbow,{shape:'drop',n:26}),fly('pop',ice,{n:14})],'nest:harp',{arms:'wave'}),
  ytree:spell('Treo đèn lồng',[fly('rise',gold,{shape:'lamp',n:9}),fly('rise',gold,{n:22})],'nest:harp',{arms:'toss'}),
  yisle:spell('Gọi đảo bay',[fly('swirl',ice,{n:26}),fly('pop',lilac,{n:14})],'nest:harp',{arms:'wave'}),
- ycrystal:spell('Chạm pha lê',[fly('pop',lilac,{n:26}),fly('swirl',ice,{n:18})],'nest:harp')
+ ycrystal:spell('Chạm pha lê',[fly('pop',lilac,{n:26}),fly('swirl',ice,{n:18})],'nest:harp'),
+ zfiber:spell('Vuốt sợi quang',[fly('pop',rainbow,{n:22}),fly('rise',ice,{n:8})],'nest:harp'),
+ zneon:spell('Chạm đèn neon',[fly('pop',pinks,{shape:'star5',n:12}),fly('swirl',lilac,{n:12})],'nest:spark'),
+ zpeony:spell('Ngửi mẫu đơn',[fly('fall',pinks,{shape:'petal',n:20})],'fx:gather'),
+ zblossom:spell('Rung cây anh đào',[fly('fall',pinks,{shape:'petal',n:30}),fly('swirl',gold,{n:10})],'nest:harp',{arms:'shake'}),
+ zhalo:spell('Bước vào vòng sáng',[fly('swirl',gold,{n:28}),fly('pop',ice,{n:12})],'nest:harp',{arms:'up'}),
+ zastro:spell('Lên dây đồng hồ',[fly('swirl',gold,{n:18}),fly('pop',gold,{shape:'star5',n:10})],'nest:box',{arms:'reach'}),
+ zwhale:spell('Gọi cá voi',[fly('rise',ice,{shape:'puff',n:10}),fly('swirl',lilac,{n:16})],'nest:harp',{arms:'wave'}),
+ zhearth:spell('Sưởi ấm',[fly('rise',gold,{n:18}),fly('rise',pinks,{shape:'heart',n:6})],'nest:spark',{arms:'warm'}),
+ zreef:spell('Cho cá ăn',[fly('rise',ice,{shape:'puff',n:14}),fly('pop',rainbow,{n:12})],'fx:bubble',{arms:'toss'}),
+ ymoons:spell('Chạm cầu trăng',[fly('swirl',gold,{n:22}),fly('rise',ice,{n:10})],'nest:harp'),
+ yflam:spell('Chào hồng hạc',[fly('rise',pinks,{shape:'heart',n:10}),fly('fall',pinks,{shape:'petal',n:10})],'fx:pop',{arms:'wave'}),
+ ytunnel:spell('Dạo đường hầm hoa',[fly('fall',pinks,{shape:'petal',n:28}),fly('swirl',gold,{n:14})],'nest:harp',{arms:'up'}),
+ ydandel:spell('Thổi bồ công anh',[fly('rise',[0xffffff,0xfff3c4,0xe6ecff],{n:34}),fly('swirl',ice,{n:12})],'fx:swish'),
+ yjets:spell('Bật nhạc nước',[fly('splash',ice,{shape:'drop',n:30}),fly('rise',rainbow,{shape:'note',n:7}),fly('fall',rainbow,{shape:'drop',n:20})],'nest:box',{arms:'wave'}),
+ wdolphin:spell('Đập tay cá heo',[fly('splash',ice,{shape:'drop',n:22}),fly('rise',pinks,{shape:'heart',n:6})],'fx:splash',{arms:'up'}),
+ wflam:spell('Nhún phao hồng hạc',[fly('splash',ice,{shape:'drop',n:14}),fly('rise',pinks,{shape:'heart',n:6})],'fx:pop'),
+ wball:spell('Tung bóng',[fly('pop',rainbow,{shape:'paper',n:12})],'fx:pop',{arms:'toss'}),
+ wring:spell('Vỗ phao',[fly('splash',ice,{shape:'drop',n:14})],'fx:pop'),
+ wduck:spell('Bóp mỏ vịt',[fly('rise',gold,{shape:'note',n:5}),fly('splash',ice,{shape:'drop',n:10})],'fx:pop'),
+ wsplash:spell('Chạy qua vòm nước',[fly('fall',ice,{shape:'drop',n:30}),fly('splash',ice,{shape:'drop',n:16,low:true})],'fx:splash',{arms:'up'}),
+ wpalm:spell('Rung cây dừa',[fly('fall',greens,{shape:'petal',n:18}),fly('swirl',gold,{n:14})],'fx:gather',{arms:'shake'}),
+ wbar:spell('Uống nước ép',[fly('rise',rainbow,{n:12}),fly('rise',pinks,{shape:'heart',n:6})],'fx:pour',{arms:'sip'})
 };
 // What a turn of a longer game lets fly: feeding fish, wishing at a fountain.
 export const plays={

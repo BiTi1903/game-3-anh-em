@@ -191,7 +191,7 @@ export function playground(host){
   if(!now)return null;const old=now;now=null;if(ball)ball.visible=false;if(rings)rings.visible=false;if(host.hero)handOver(host.hero.actor,'',host.paint);
   for(const p of host.herd)delete p.seat;
   if(host.hero?.rest?.play)host.hero.rest=null;
-  if(old.before&&host.hero)host.hero.actor.a.scale.copy(old.before);
+  if(old.before&&host.hero)host.hero.actor.a.scale.copy(old.before);if(old.pool&&host.hero?.actor.ground)host.hero.actor.ground.visible=true;
   if(old.kind==='passenger'){host.shaken(true);return old}
   if(old.show){old.b.rotation.set(0,old.it.r*pi/180,(old.it.t||0)*pi/180);delete old.b.userData.trip;stir(old.b,0)}
   else if(old.foreign)old.b.removeFromParent();
@@ -460,6 +460,7 @@ export function playground(host){
   const splash=big=>{const p=world(it,sw.x,q.y,sw.z);host.splash?.(p,big);for(let i=0;i<(big?3:1);i++)ripple(d,p,(big?1.5:.9)-i*.4);host.say('swim')};
   for(const o of rings.children){const k=o.userData.age+=dt/1.9;o.visible=k<1;if(o.visible){o.scale.setScalar(o.userData.size*(.25+k*.95));o.material.opacity=.42*(1-k)*Math.min(1,k*7)}}
   const surface=q.y+.02*Math.sin(u*1.9);
+  if(hero.actor.ground)hero.actor.ground.visible=!!d.way&&['walk','ready'].includes(along(d.way,d.t).to);
   if(d.way){
    d.t+=dt;const p=along(d.way,d.t),done=d.t>=d.way.at(-1)[0],yaw=Math.hypot(p.dx,p.dz)>.02?Math.atan2(p.dx,p.dz):d.face??sw.yaw,c=Math.sin(u*9)*.5,sit=.26*f/s,high=.57*f/s;
    if(p.to!=='sit')d.face=yaw;
@@ -481,17 +482,17 @@ export function playground(host){
   if(d.stick){d.goal=null;want={x:d.stick.x*C-d.stick.z*S,z:d.stick.x*S+d.stick.z*C}}
   else if(d.goal){const x=d.goal.x-sw.x,z=d.goal.z-sw.z,far=Math.hypot(x,z);if(far<.14||(d.goal.left-=dt)<0)d.goal=null;else{const k=Math.min(1,.2+far)/far;want={x:x*k,z:z*k}}}
   if((d.look=(d.look||0)-dt)<0){d.look=1;d.rocks=floats(d)}
-  swim(q,sw,want,poolside.speed/s,dt,d.rocks);
+  swim(q,sw,want,poolside.speed/s,dt,{rocks:d.rocks,room:.56/s});
   d.dip=Math.max(0,d.dip-dt*1.3);d.calm=want||d.dip?0:d.calm+dt;
   stroke(sw.x,sw.z,sw.yaw,want?Math.min(1,Math.hypot(want.x,want.z)):0);
   // Upright and treading water, flat and swimming, or on the back after a while.
   function stroke(x,z,yaw,pull){
    d.go+=(pull-d.go)*(1-Math.exp(-dt*3.2));d.rest+=((d.calm>6?1:0)-d.rest)*(1-Math.exp(-dt*1.6));d.beat2=(d.beat2||0)+dt*(3.2+3*d.go);
    const g=soft(clamp(d.go*1.15,0,1)),r=d.rest*(1-g),up=(1-g)*(1-r),c=d.beat2,arm=c*.75,mixed=(a,b,e)=>a*g+b*up+e*r,k=Math.sin(c*2.4)*.32,egg=Math.sin(c*1.3)*.3;
-   const y=surface-(.07*g+.3*up+.1*r)*f/s-.34*Math.sin(d.dip*pi/2)**2*f/s;
-   pose(x,y,z,yaw+r*Math.sin(u*.25)*.6,1.46*g+.12*up-1.44*r,{
+   const y=surface-(.06*g+.3*up+.03*r)*f/s-.34*Math.sin(d.dip*pi/2)**2*f/s;
+   pose(x,y,z,yaw+r*Math.sin(u*.25)*.6,1.24*g+.12*up-1.44*r,{
     hip:[mixed(k,-1.05+egg,.06*egg),mixed(-k,-1.05-egg,-.06*egg)],knee:[mixed(.25+k*.5,1.25-egg,.12),mixed(.25-k*.5,1.25+egg,.12)],wide:.09+.16*up+.05*r,
-    arm:[mixed(-pi/2-1.45*Math.sin(arm),-.75+.25*Math.sin(c),-.2),mixed(-pi/2+1.45*Math.sin(arm),-.75-.25*Math.sin(c),-.2)],out:mixed(.12,.62+.22*Math.sin(c*.9),1.15+.06*Math.sin(u)),nod:mixed(-.62,-.06,-.1),look:mixed(.35*Math.sin(arm),.22*Math.sin(u*.6),0)});
+    arm:[mixed(-pi/2-1.45*Math.sin(arm),-.75+.25*Math.sin(c),-.2),mixed(-pi/2+1.45*Math.sin(arm),-.75-.25*Math.sin(c),-.2)],out:mixed(.12,.62+.22*Math.sin(c*.9),1.15+.06*Math.sin(u)),nod:mixed(-1,-.06,-.1),look:mixed(.35*Math.sin(arm),.22*Math.sin(u*.6),0)});
    d.swell=(d.swell||0)-dt*(1+1.6*g);if(d.swell<0){d.swell=1.15;ripple(d,world(it,x+Math.sin(yaw)*.25*g/s,q.y,z+Math.cos(yaw)*.25*g/s),.62+.3*g)}
    if(g>.5&&(d.gulp=(d.gulp||0)-dt)<0){d.gulp=2.3;host.say('stroke')}
   }

@@ -91,7 +91,7 @@ yjets|Đài nhạc nước|3|3|2.3||250|134|7|f|water,light,music|l.6 a
 ydome|Vòm kính ngắm sao|3|3|2.4||290|150|7|f|seat,light,art|q.46,l1.5`},
  {id:'ho',name:'Hồ bơi',style:'he',icon:'wave',rows:`
 wpool|Bể bơi gia đình|6|5|1.6|3200||72|3|f|water,play|l.4
-wslide|Bể cầu trượt xoắn|6.7|5.2|3.1|6800||114|6|f|water,play|l.4
+wslide|Bể cầu trượt xoắn|6.7|5.2|3.75|6800||114|6|f|water,play|l.4
 wlagoon|Hồ thác nhiệt đới|6.4|5|2.7||320|162|5|f|water,plant,play|l.4
 winfin|Bể vô cực|6.6|4|1.5||420|190|7|f|water,play|l.6
 wspa|Bồn sục pha lê|2.5|2.5|1||180|106|5|f|water,bath|l.5

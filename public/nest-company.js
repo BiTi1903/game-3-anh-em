@@ -8,6 +8,7 @@ import {person} from './nest-paint.js';
 import {occupied} from './nest-seats.js';
 import {canRide,driverFit,acts,takeSeat} from './nest-play.js';
 import {handOver} from './nest-props.js';
+import {canSwim} from './nest-basins.js';
 // The other players: in this home and in the homes beside it. nest-meet.js says
 // who comes, where they are and when they leave. Here they get a body that walks,
 // sits, rides and plays just as its owner does on another screen.
@@ -199,6 +200,7 @@ export function company(host){
    if(p[0]===0){a.position.set(x,p[3],z);a.rotation.set(0,p[5],0);actor.ride(x,z,p[5],dt,0);actor.animated&&actor.animate(t)}
    else if(p[0]<3){const k=1-Math.exp(-dt*9);a.position.x+=(x-a.position.x)*k;a.position.y+=(p[3]-a.position.y)*k;a.position.z+=(z-a.position.z)*k;a.rotation.set(p[0]===2?-Math.PI/2:0,p[5],0,'YXZ');host.repose(actor,p[0]===2,t)}
    else{a.position.set(x,p[3],z);a.quaternion.set(p[6],p[7],p[8],p[9]);joints(actor).forEach(([part,key],i)=>{part[key]=p[10+i]});actor.animated&&actor.animate(t)}
+   if(actor.ground)actor.ground.visible=!(p.length===most&&q.it&&canSwim(q.it[0]));
    if(p.length===most&&q.it)drive(q,p,o,t);else unride(q);
    if(handOver(actor,p.length===most&&q.it?acts[q.it[0]]?.prop:'',paint))host.changed();
    follow(q,p,o,dt,t);

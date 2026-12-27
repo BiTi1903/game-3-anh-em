@@ -51,11 +51,11 @@ export function keepIn(q,p,{room=.3,rocks=q.rocks||[]}={}){
 }
 // One step of a swimmer `s` {x,z,v,yaw}. `want` is the pull of the stick, up to 1
 // long, seen from the pool. `speed` is in metres of the model a second.
-export function swim(q,s,want,speed,dt,rocks){
+export function swim(q,s,want,speed,dt,bounds){
  const pull=want?Math.min(1,Math.hypot(want.x,want.z)):0;
  if(pull>.05){const off=turn(Math.atan2(want.x,want.z)-s.yaw);s.yaw=turn(s.yaw+off*(1-Math.exp(-dt*5)));s.v+=(speed*pull*Math.max(.15,Math.cos(off))-s.v)*(1-Math.exp(-dt*3))}
  else s.v*=Math.exp(-dt*1.8);
- const x=s.x,z=s.z;s.x+=Math.sin(s.yaw)*s.v*dt;s.z+=Math.cos(s.yaw)*s.v*dt;keepIn(q,s,{rocks});
+ const x=s.x,z=s.z;s.x+=Math.sin(s.yaw)*s.v*dt;s.z+=Math.cos(s.yaw)*s.v*dt;keepIn(q,s,bounds);
  // Whoever swims against the bank slows down.
  const gone=Math.hypot(s.x-x,s.z-z)/Math.max(dt,.001);if(gone<s.v*.6)s.v+=(gone-s.v)*Math.min(1,dt*6);
  return s

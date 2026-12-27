@@ -1,4 +1,4 @@
-import {basins,flumeAt,shore} from './nest-basins.js';
+import {basins,flumeAt} from './nest-basins.js';
 // The shelf "Hồ bơi" of Tổ Ấm: pools that somebody can swim in, and what floats in
 // them or stands beside them. They use the brushes of nest-models.js and
 // nest-cuts.js. Where the water lies is written in nest-basins.js.
@@ -108,8 +108,8 @@ export function pools({pi,tau,sides,shade,around,glow,glass,gloss,cloth,wood,met
   const x=-1.9,z=-.1;k.cyl(x,.04,z,.13,2.34,gloss(W),{s:16});for(let i=0;i<7;i++)k.at(x,.2+i*.3,z,{rz:.35},()=>k.hoop(0,0,0,.137,.03,gloss([0xff5f8f,0x35b6f0,p.a][i%3]),{lie:true,s:16}));star(k,x,2.58,z,.2,0xffd34d,{look:'gloss'});
   const n=9;for(let i=0;i<n;i++)k.box(-2.85,.1+i*2/n,-2.38+i*1.02/n,.66,.05,.24,gloss(i%2?0x35b6f0:p.a),.014);
   for(const s of sides){k.rod(-2.85+s*.35,.02,-2.46,-2.85+s*.35,2.1,-1.36,.035,gloss(W));k.tube([[-2.85+s*.35,.02,-2.46],[-2.85+s*.35,.75,-2.46],[-2.85+s*.35,2.78,-1.4],[-2.85+s*.35,2.78,-.5],[-2.85+s*.35,2.2,-.42]],.03,gloss(0xff5f8f),{steps:26,s:8})}
-  k.box(-2.85,2.06,-.87,.82,.06,.96,gloss(W),.02);for(const a of sides)for(const b of [-1.28,-.46])k.rod(-2.85+a*.37,.02,b,-2.85+a*.37,2.9,b,.036,gloss(a*b>0?0x35b6f0:W));
-  k.at(-2.85,2.86,-.87,()=>{for(let i=0;i<8;i++){const a=(i-.5)/8*tau+pi/8,b=a+tau/8,f=t=>[Math.sin(t)*.52,0,Math.cos(t)*.52];k.face([f(a),f(b),[0,.2,0]],cloth(i%2?0xff5f8f:W),true)}k.ball(0,.21,0,.05,.05,.05,G,8)});
+  k.box(-2.85,2.06,-.87,.82,.06,.96,gloss(W),.02);for(const a of sides)for(const b of [-1.28,-.46])k.rod(-2.85+a*.37,.02,b,-2.85+a*.37,3.5,b,.036,gloss(a*b>0?0x35b6f0:W));
+  k.at(-2.85,3.44,-.87,{s:1.24},()=>{for(let i=0;i<8;i++){const a=(i-.5)/8*tau+pi/8,b=a+tau/8,f=t=>[Math.sin(t)*.52,0,Math.cos(t)*.52];k.face([f(a),f(b),[0,.2,0]],cloth(i%2?0xff5f8f:W),true)}k.ball(0,.21,0,.05,.05,.05,G,8)});
   // The flume, an open trough with thick lips.
   const N=46,across=(t,u)=>{const o=flumeAt(t),a=(u*2-1)*1.75,s=Math.sin(a)*.34,h=.3-Math.cos(a)*.3;return [o.x+Math.cos(o.yaw)*s,o.y+h-.02,o.z-Math.sin(o.yaw)*s]};
   k.weave((u,v)=>across(v,u),12,N,gloss(p.a),true);k.weave((u,v)=>{const a=across(v,u);return [a[0],a[1]-.035,a[2]]},12,N,gloss(p.ad));
