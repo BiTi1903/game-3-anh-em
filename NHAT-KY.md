@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 27/12/2026 · Tổ Ấm: đặt đồ lên ghế, treo tivi, cửa không đè cửa sổ, mua một dùng một (PR 104)
+## 27/12/2026 · Tổ Ấm: đặt đồ lên ghế, treo tivi, cửa không đè cửa sổ, mua một dùng một (PR 105)
 
 - Hơn 80 món bàn, ghế, sofa, giường, tủ cho đặt đồ lên, đồ nằm đúng mặt. Ghế đang để đồ thì không ngồi được.
 - Tivi, khung ảnh, đầu lân, đàn ghi-ta, gương đứng, kệ ô vuông, kệ sách thấp, bồn hoa dài treo được lên tường: kéo lên tường hoặc bấm **Treo tường**, **Đặt xuống**.
