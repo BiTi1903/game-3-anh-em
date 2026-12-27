@@ -2,7 +2,7 @@
 
 Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm nhà bạn.
 
-Đối chiếu tới commit `53c292e`.
+Đối chiếu tới commit `c1319d0`.
 
 ## Luồng chính
 - Trong Trang trí, `visitShelf` tìm đồ cùng nhóm trên tầng đang mở. `framePiece` chiếu tám góc của món đã xoay, nghiêng và đổi cỡ vào phần màn hình còn lại sau khi mở bảng. Giữ góc rộng để nối hàng rào. Nhấn giữ để kéo giữ nguyên vị trí dưới ngón tay.
@@ -45,6 +45,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Hàng nhóm đồ (`tabsOf` trong `nest-view.js`) không lặp tên. Kệ `viet` và `le` gồm đồ riêng của kệ và mọi món cùng phong cách. Các phong cách khác nằm ở cuối bảng **Tất cả**.
 - Bản lưu ở `user.nest`, đọc qua `nestState()`. `plan` là bản vẽ đã `encode()`, `own` số món đã mua, `skins` mẫu tường sàn, `shine` độ bóng, `jobs` số sao từng đơn, `look` kiểu tường, camera (`free`, `back` hoặc `first`), Pet đi theo, `rows` là đã nắn hàng rào cũ (`mend()` chạy một lần cho mỗi nhà, lúc vào nhà mình), `guide` phần hướng dẫn đã học, `finds` ngày và số món từng mùa đã nhặt.
 - Mã món, mẫu và số thứ tự đơn nằm trong bản lưu. Không đổi tên, không đổi thứ tự, đơn mới chỉ thêm ở cuối.
+- Đất số 8 trước đây là Cát trăng, nay là Đồng hoa sao, nên nhà đã mua tự có đất mới. Đất và gạch mới thêm ở cuối bảng, rồi chạy `node scripts/build-nest-art.mjs skins` để vẽ lại ảnh nhỏ. Nắng ban ngày làm màu nhạt đi nhiều, nên chọn màu đậm hơn ý muốn và xem lại trong cảnh 3D.
 - Máy chủ kiểm tra bằng `validNest()` và trả về số vàng phải trừ. Món cuối của một bộ Kho báu là quà. Đơn khách quý mở theo hạng ở `nest-vip.js`.
 - Giá kim cương ở nhóm **Đồ mua bằng kim cương** (`nest.gems`), giá vàng của hai kệ nằm chung nhóm **Đồ trang trí** (`nest.items`). Máy chủ trừ kim cương trong `worker/economy.js`. Nâng sao trả bằng vàng, kể cả món mua bằng kim cương.
 - Một hàng trong `plan.i` có 10 cột, cột cuối là độ nghiêng và bỏ trống khi bằng 0. Bản lưu cũ thiếu cột này vẫn đọc được.
@@ -136,7 +137,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-outing.js` | Nút thao tác khi dạo chơi | `outingHTML` `outings` |
 | `public/nest-page.js` | Khung trang: thanh trên, nút góc nhìn, thanh dưới, dòng gợi ý | `modes` `views` `nestPage` |
 | `public/nest-paint.js` | Chất liệu, đèn, giờ trong ngày | `lamps` `outside` `dress` `paints` `bright` `person` `hours` `surroundings` |
-| `public/nest-patterns.js` | Họa tiết hiếm | `N` `tone` `petals` `starAt` `tall` `gloss` `rare` `night` |
+| `public/nest-patterns.js` ~400 | Họa tiết hiếm | `N` `tone` `petals` `starAt` `tall` `gloss` `rare` `night` |
 | `public/nest-pay.js` | Vàng và EXP Tổ Ấm trả | `nestPay` |
 | `public/nest-play.js` ~400 | Lái xe, ngồi, nằm, chơi nhạc cụ | `rides` `acts` `driverFit` `takeSeat` `canRide` `verbOf` `gesture` `playground` |
 | `public/nest-portals.js` | Vẽ hiệu ứng Tele trong cửa hàng và ở điểm đến của mình hoặc bạn cùng nhà | `nestPortals` |
@@ -188,5 +189,5 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `tests/nest-street.test.mjs` | Cầu sang nhà bạn |  |
 | `tests/nest-use.test.mjs` | Cách dùng từng món, việc trong nhà, tắt đèn cả nhà |  |
 | `tests/nest-weather.test.mjs` | Giờ, mùa, thời tiết |  |
-| `tests/nest.test.mjs` ~300 | Luật nhà, giá, kiểm tra phía máy chủ |  |
+| `tests/nest.test.mjs` ~400 | Luật nhà, giá, kiểm tra phía máy chủ |  |
 <!-- hết tệp -->
