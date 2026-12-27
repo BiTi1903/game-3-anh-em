@@ -58,6 +58,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 ## Đợt gần nhất
 
 - Tổ Ấm: sáu siêu xe đắt nhất, ba xe vàng và ba xe kim cương, cửa mở, lửa ống xả. Chưa thử trên điện thoại thật, tiếng máy chưa nghe bằng tai.
+- Tổ Ấm: dựng lại toàn bộ thú ngân hà, sửa lộ khung và chớp giật. Chưa đo độ mượt trên điện thoại thật.
 - Tổ Ấm: ngoại cảnh mới có cực quang quanh năm, ngân hà xoay dưới đảo, 12 cung hoàng đạo, trời ngọc trai ban ngày, thác quanh đảo. Chưa đo độ mượt trên điện thoại thật.
 - Thời trang: bốn cặp set đồ bơi, nền Bãi biển nắng. Chưa thử độ mượt trên điện thoại thật.
 - Tổ Ấm: nút quay lại ở nhà người khác chạy hiệu ứng Tele về nhà, vòng sáng Tele nằm đúng mặt đất. Chưa thử trên điện thoại thật.

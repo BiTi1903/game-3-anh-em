@@ -16,6 +16,20 @@ export const flights={
  river:{bow:75,clear:18,front:40,end:20,roam:12,climb:5,high:4.5,v:1,c:0,size:1,calls:[]},
  cranes:{bow:75,clear:27,front:42,end:24,roam:8,climb:4,high:11,v:1,c:0,size:1,calls:[]}
 };
+// The clock of the server moves in uneven steps between two pictures, and an answer may set
+// it right. Whatever moves takes this one: it runs evenly and catches up little by little.
+export function steady(clock){
+ let at=null;return dt=>{const real=clock();if(at===null||!dt||Math.abs(real-at)>900)at=real;else{at+=dt*1000;at+=(real-at)*Math.min(1,dt*1.5)}return at}
+}
+// From one way over to another, k from 0 to 1, when a home comes into sight or grows.
+export function between(from,to){
+ let bx=0,by=0,bz=0,sx=0,sz=0;const way={k:0,dx:0,dz:0,to,deep:(from.deep||0)+1,along:a=>from.along(a)+(way.to.along(a)-from.along(a))*soft(way.k),
+  place(d,out,side){
+   const k=soft(way.k);from.place(d,out,side);bx=out.x;by=out.y;bz=out.z;if(side){sx=side.x;sz=side.z}
+   way.to.place(d,out,side);out.set(bx+(out.x-bx)*k+way.dx,by+(out.y-by)*k,bz+(out.z-bz)*k+way.dz);if(side){side.set(sx+(side.x-sx)*k,0,sz+(side.z-sz)*k);const l=Math.hypot(side.x,side.z)||1;side.x/=l;side.z/=l}return out
+  }};
+ return way
+}
 const far=118,dense=1.5,around=12,sway=18;
 // Seconds from the far end to the home, and the way of the head at a moment.
 export const headAt=(kind,s)=>{const {v,c}=flights[kind];return s*(v+c*s*s)};
@@ -46,18 +60,23 @@ export function flyway(homes,{front,at=0,turned=false,kind,course}){
   else if(where==='front'){x[i]=at+u;z[i]=front+ahead+off(u)}
   else{x[i]=edge+m*off(u);z[i]=front-11+u}
   if(i)s[i]=s[i-1]+Math.hypot(x[i]-x[i-1],z[i]-z[i-1])}
- const zero=s[half];
+ const zero=s[half],X=new Float64Array(n+1),Z=new Float64Array(n+1);
+ // Which way it leads at every point, so that whoever follows it turns without a jerk.
+ for(let i=0;i<=n;i++){const a=Math.max(0,i-1),b=Math.min(n,i+1),l=s[b]-s[a];X[i]=(x[b]-x[a])/l;Z[i]=(z[b]-z[a])/l}
  const find=v=>{let a=0,b=n;while(b-a>1){const m=a+b>>1;if(s[m]<=v)a=m;else b=m}return a};
- return {
+ const line={
+  // How far everything moved since, when the player crossed a bridge.
+  dx:0,dz:0,
   // From how far the head has come across to how far it has come along the way.
   along(across){const u=clamp(across/dense+half,0,n-.001),i=u|0;return s[i]+(s[i+1]-s[i])*(u-i)-zero},
   place(d,out,side){
-   const v=d+zero,i=find(clamp(v,0,s[n])),l=s[i+1]-s[i],u=(v-s[i])/l,dx=(x[i+1]-x[i])/l,dz=(z[i+1]-z[i])/l;
-   out.set(x[i]+dx*l*u,high+26*soft(clamp((Math.abs(d)-52)/75)),z[i]+dz*l*u);
+   const v=d+zero,i=find(clamp(v,0,s[n])),l=s[i+1]-s[i],u=(v-s[i])/l,c=clamp(u),e=c*c*(3-2*c),f=c*(1-c)*(1-c)*l,g=c*c*(c-1)*l,o=(u-c)*l;
+   let dx=X[i]+(X[i+1]-X[i])*c,dz=Z[i]+(Z[i+1]-Z[i])*c;
+   out.set(line.dx+x[i]+(x[i+1]-x[i])*e+X[i]*f+X[i+1]*g+dx*o,high+26*soft(clamp((Math.abs(d)-52)/75)),line.dz+z[i]+(z[i+1]-z[i])*e+Z[i]*f+Z[i+1]*g+dz*o);const h=Math.hypot(dx,dz)||1;dx/=h;dz/=h;
    // Sideways points away from the homes whichever way they fly.
    side?.set(dz*sign*m,0,-dx*sign*m);return out
   }
- }
+ };return line
 }
 // Of the homes in which somebody is, everybody picks the same one to time the flight
 // by: the first by id. homes: [{id,x,busy}], the player's own place first.

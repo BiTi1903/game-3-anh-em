@@ -5,7 +5,8 @@ import * as T from '../public/three.module.min.js';
 import {orbs} from '../public/nest-orbs.js';
 import {airMix} from '../public/nest-sky.js';
 import {beasts} from '../public/nest-beasts.js';
-import {halfTime,timedBy} from '../public/nest-flyway.js';
+import {between,flyway,halfTime,steady,timedBy} from '../public/nest-flyway.js';
+import {bone,flesh} from '../public/nest-flesh.js';
 import {river} from '../public/nest-river.js';
 import {marvels} from '../public/nest-marvels.js';
 import {levels} from '../public/nest-data.js';
@@ -102,7 +103,7 @@ test('The dragon and the whale come every few minutes, at the same moment for al
 function flight(kind,homes,{at=0,turned=false,low=true,view=[17,28,24],aspect=.46,course=null}={}){
  const group=new T.Group(),camera=new T.PerspectiveCamera(40,aspect,.3,190),heard=[],time={now:0};camera.position.set(...view);camera.lookAt(0,1,0);
  const sky=beasts({group,low,cpu:true,camera,homes:()=>homes,say:what=>heard.push(what),clock:()=>time.now});sky.start(kind,{at,turned,time:0,course});
- return {sky,group,heard,camera,draw(s){time.now=s*1000;sky.tick();if(sky.now)sky.update(1/30,s);return group.children.filter(m=>m.visible).map(m=>m.geometry.attributes.position)}}
+ return {sky,group,heard,camera,draw(s,dt=1/30){time.now=s*1000;sky.tick();if(sky.now)sky.update(dt,s);return group.children.filter(m=>m.visible).map(m=>m.geometry.attributes.position)}}
 }
 
 test('They fly outside: no part of them ever comes over the land of a home',()=>{
@@ -141,7 +142,7 @@ test('Friends in one home and next door see the same one in the same place, wher
   }
   // Whoever walks over the bridge meanwhile keeps seeing it where it was.
   const homes=[{x:0,...a},{x:gap,...b}],walk=flight(kind,homes),was=[...walk.draw(3)[0].array];homes.splice(0,2,{x:0,...b});walk.sky.moved(gap);walk.sky.relay();
-  const now=walk.draw(3)[0];for(let i=0;i<now.count;i+=97)assert.ok(Math.hypot(was[i*3]-gap-now.getX(i),was[i*3+2]+(b.d-a.d)/2-now.getZ(i))<.05)
+  const now=walk.draw(3,0)[0];for(let i=0;i<now.count;i+=97)assert.ok(Math.hypot(was[i*3]-gap-now.getX(i),was[i*3+2]+(b.d-a.d)/2-now.getZ(i))<.05)
  }
  // With somebody in both homes each side picks the same one to time it by.
  assert.equal(timedBy([{id:'b',x:0},{id:'a',x:gap,busy:true}]).x,gap);assert.equal(timedBy([{id:'a',x:0},{id:'b',x:-gap,busy:true}]).x,0);assert.equal(timedBy([{id:'b',x:0},{id:'a',x:gap,busy:false}]).x,0)
@@ -164,9 +165,9 @@ test('At any moment one flight at most is in the air, for the whole time it take
 });
 
 // Everything that stands or runs around the homes, as boxes in the world.
-function behind(homes,{at=0,cpu=false,low=true}={}){
+async function behind(homes,{at=0,cpu=false,low=true}={}){
  const group=new T.Group(),camera=new T.PerspectiveCamera(58,2,.3,190),time={now:start},o={group,low,cpu,camera,homes:()=>homes,anchor:()=>at,clock:()=>time.now},list=[marvels(o),river(o)];
- for(const q of list)q.ready();
+ for(const q of list)await q.ready();
  return {group,list,draw(s,{dark=1,light=0,mist=0,open=true}={}){
   time.now=start+s*1000;camera.position.set(0,3,8);camera.lookAt(0,4,-30);
   list[0].update(9,{dark,light,mist,dim:dark});list[1]?.update(s,9,{amount:open?1:0,light,scale:600});group.updateMatrixWorld(true);
@@ -179,10 +180,10 @@ function behind(homes,{at=0,cpu=false,low=true}={}){
   return boxes
  },end(){for(const q of list)q.end()}}
 }
-test('The river, its herd and all the marvels stay well outside of every home, by day and by night',()=>{
+test('The river, its herd and all the marvels stay well outside of every home, by day and by night',async()=>{
  const sizes=[levels[0],levels.at(-1)];
  for(const own of sizes)for(const next of sizes)for(const cpu of [true,false]){
-  const homes=[{x:0,w:own.w,d:own.d},{x:(own.w+next.w)/2+11,w:next.w,d:next.d}],view=behind(homes,{cpu}),front=own.d/2;
+  const homes=[{x:0,w:own.w,d:own.d},{x:(own.w+next.w)/2+11,w:next.w,d:next.d}],view=await behind(homes,{cpu}),front=own.d/2;
   for(let s=0;s<9000;s+=s<200?23:997)for(const sky of [{dark:1,light:0},{dark:0,light:1},{dark:.4,light:.4}]){
    const boxes=view.draw(s,sky);assert.ok(boxes.length>=3);
    for(const b of boxes){assert.ok(Number.isFinite(b.min.x+b.max.z));for(const h of homes)assert.ok(b.min.x>h.x+h.w/2||b.max.x<h.x-h.w/2||b.max.z<front-h.d-4||b.min.z>front+4,[cpu,own.w,next.w,s,b.min.x,b.max.x,b.max.z].join())}
@@ -197,14 +198,14 @@ test('The river, its herd and all the marvels stay well outside of every home, b
   view.end();assert.equal(view.group.children.length,0)
  }
 });
-test('Neighbours see the same animals and the same marvels in the same place',()=>{
- const a={w:24,d:20},b={w:34,d:28},gap=(a.w+b.w)/2+11,here=behind([{x:0,...a},{x:gap,...b}]),next=behind([{x:0,...b},{x:-gap,...a}],{at:-gap});
+test('Neighbours see the same animals and the same marvels in the same place',async()=>{
+ const a={w:24,d:20},b={w:34,d:28},gap=(a.w+b.w)/2+11,here=await behind([{x:0,...a},{x:gap,...b}]),next=await behind([{x:0,...b},{x:-gap,...a}],{at:-gap});
  for(const s of [0,40,111]){
   const mid=q=>q.list[0].root.children.filter(o=>o.isMesh&&!o.isInstancedMesh).map(o=>o.position);here.draw(s,{dark:.5,light:.5});next.draw(s,{dark:.5,light:.5});
   const p=mid(here),q=mid(next);assert.ok(p.length>5);p.forEach((v,i)=>assert.ok(Math.hypot(v.x-gap-q[i].x,v.y-q[i].y,v.z+(b.d-a.d)/2-q[i].z)<.05))
  }
  // Whoever crosses the bridge sees nothing jump.
- const homes=[{x:0,...a},{x:gap,...b}],walk=behind(homes);walk.draw(5);const old=walk.list[0].root.children[0].position.clone();homes.splice(0,2,{x:0,...b},{x:-gap,...a});for(const q of walk.list)q.moved(gap);
+ const homes=[{x:0,...a},{x:gap,...b}],walk=await behind(homes);walk.draw(5);const old=walk.list[0].root.children[0].position.clone();homes.splice(0,2,{x:0,...b},{x:-gap,...a});for(const q of walk.list)q.moved(gap);
  walk.list[0].update(0,{dark:1,light:0,mist:0,dim:1});const now=walk.list[0].root.children[0].position;assert.ok(Math.abs(old.x-gap-now.x)<.05,old.x-gap+' '+now.x);assert.ok(Math.abs(old.z+(b.d-a.d)/2-now.z)<.05)
 });
 
@@ -222,4 +223,23 @@ test('A shared one-minute trail fades out, rests five minutes and picks a new co
   assert.equal(next.n,event.n+1);assert.notEqual(next.phase,event.phase);turns.add(event.turned)
  }
  assert.equal(turns.size,2)
+});
+
+test('Whoever runs along a way turns without a jerk, and a home that comes into sight moves nobody at once',()=>{
+ const homes=[{x:0,w:24,d:20},{x:40,w:34,d:28},{x:-34,w:22,d:18}],p=new T.Vector3(),q=new T.Vector3(),side=new T.Vector3();
+ for(let n=0;n<12;n++){
+  const way=flyway(homes,{front:10,kind:'river',turned:n%2>0,course:courseOf(n)}),other=flyway(homes.slice(0,1),{front:10,kind:'river',turned:n%2>0,course:courseOf(n)}),over=between(other,way);
+  for(let s=-100,first=true;s<100;s+=.12,first=false){way.place(s,p,side);p.addScaledVector(side,3.1);if(!first)assert.ok(Math.abs(p.distanceTo(q)-.12)<.06,n+' '+s);q.copy(p)}
+  over.k=0;over.place(20,p);other.place(20,q);assert.ok(p.distanceTo(q)<1e-9);over.k=1;over.place(20,p);way.place(20,q);assert.ok(p.distanceTo(q)<1e-9)
+ }
+ // Uneven answers of the clock do not show, a jump of the day does.
+ let now=5000;const tick=steady(()=>now);tick(0);let last=5000;
+ for(let i=1;i<200;i++){now=5000+i*16.7+(i%3-1)*6;const at=tick(.0167);assert.ok(at-last>14&&at-last<19);last=at}
+ now+=60000;assert.equal(tick(.0167),now)
+});
+
+test('Bodies of the herd are closed: nobody sees into them',()=>{
+ const ball=flesh([bone(0,[0,1,0],[0,1.4,.6],.3,.2),bone(1,[.2,.9,0],[.2,.2,.1],.1,.06)],[.05,.06,.05]),edges=new Map();
+ for(let i=0;i<ball.idx.length;i+=3)for(const [a,b] of [[0,1],[1,2],[2,0]]){const u=ball.idx[i+a],v=ball.idx[i+b],k=Math.min(u,v)*1e6+Math.max(u,v);edges.set(k,(edges.get(k)||0)+1)}
+ assert.ok(ball.ao.length>500);assert.ok([...edges.values()].every(n=>n%2===0));assert.ok(ball.pos.every(Number.isFinite)&&ball.nor.every(Number.isFinite))
 });
