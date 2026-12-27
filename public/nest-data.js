@@ -515,6 +515,10 @@ export const rideSpeed=numbers('nest.rides',{area:'nest',title:'Tốc độ xe c
  carriage:3,tractor:2.4,sleigh:4.4,hbumper:3,gcloud:3.2,airballoon:2.2,helicopter:5.4,biplane:6.4,coralgt:7.8,tide:8.4,auroragt:7.6
 }).map(([id,v])=>[id,[v,items[id].name,{unit:'m/giây',min:.5,max:12,step:.1}]])));
 
+// What it costs to move the whole house over its land.
+export const moving=numbers('nest.moving',{area:'nest',title:'Tổ Ấm · Dời cả nhà'},{
+ price:[100,'Giá dời nhà mỗi ô',{unit:'vàng',min:1}]
+});
 export const shine=numbers('nest.shine',{area:'nest',title:'Nâng sao đồ trang trí'},{
  cost:[[1.5,3],'Giá nâng, tính theo giá món đồ',{unit:'lần',step:.1,names:['2 sao','3 sao']}],bonus:[50,'Điểm ấm cúng thêm mỗi sao',{unit:'%'}]
 });

@@ -43,6 +43,7 @@ export function nestGrand(app){
  let trying=null;
  function tryManor(id){
   const m=manors[id];if(!isManor(id)||trying)return;
+  app.putBack();
   shut();drop();ui.outing.cut();ui.scene.leave();ui.scene.live(false,false);trying={id,out:true,night:false};ui.shooting=true;box.classList.add('shooting');ui.scene.grid(false);
   const level=Math.max(ui.level,m.level);ui.scene.load(decode({...m.plan,g:ui.home.ground},{level}),level);
   ui.scene.set({f:0,out:true});light();find('.nsShoot').hidden=false;tryBar();layout();app.visitor();ui.scene.frameAll({yaw:.5,pitch:.36,k:1});tone('homes')

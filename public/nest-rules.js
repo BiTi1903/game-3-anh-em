@@ -1,6 +1,6 @@
 import {openSky} from './nest-weather.js';
 import {isShare,shareOf} from './nest-share.js';
-import {isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,squares,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js';
+import {isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,squares,levels,jobs,shine,moving,cosy,rooms as roomKinds,maxFloors} from './nest-data.js';
 import {vipAllowed} from './nest-vip.js';
 import {fairLadder,isPrize} from './nest-ladder.js';
 import {findsOf,validFinds} from './nest-finds.js';
@@ -263,7 +263,7 @@ export function trimToStock(state,home,was,whole=false){
  }
  return over
 }
-const mostSquares=20000,count=(v,most=999)=>Number.isInteger(v)&&v>0&&v<=most?v:0;
+const mostSquares=20000,mostMoved=999999,count=(v,most=999)=>Number.isInteger(v)&&v>0&&v<=most?v:0;
 export const lessons=['home','job'],cams=['free','back','first'];
 const paidPortal=k=>typeof k==='string'&&k!=='mist'&&Object.hasOwn(portals,k);
 export function nestState(raw){
@@ -280,6 +280,8 @@ export function nestState(raw){
   portals:collection,portal:collection.includes(raw.portal)?raw.portal:'mist',
   // The grand homes that were bought. Their finishes always come with them.
   manors:grand,
+  // How many squares the house was moved in all: the server takes the price from it.
+  moved:count(raw.moved,mostMoved),
   v:1,start:raw.start,level,own,skins:paid,counts:countsOf({...raw,skins:paid}),
   shine:table(raw.shine,k=>Object.hasOwn(items,k),2),jobs:table(raw.jobs,k=>Number(k)>0&&!!jobs[k-1],3),
   plan:raw.plan??pack.plan,saves:[0,1,2].map(i=>raw.saves?.[i]?.plan?{name:String(raw.saves[i].name||'').slice(0,24),plan:raw.saves[i].plan}:null),
@@ -357,7 +359,7 @@ export const packs=plans.map(({name,say,look,extra,skins:paid})=>{
 });
 
 // ---- The server's check ----------------------------------------------------
-const keys=['manors','bridge','share','portals','portal','v','start','level','own','skins','counts','shine','jobs','plan','saves','day','order','look','guide','finds'];
+const keys=['moved','manors','bridge','share','portals','portal','v','start','level','own','skins','counts','shine','jobs','plan','saves','day','order','look','guide','finds'];
 // The gold a save spent on the home, or false when something was not paid for.
 // The layout itself earns nothing on the server, so it is only kept small.
 export function validNest(next,prev){
@@ -378,6 +380,9 @@ export function validNest(next,prev){
  if(!Array.isArray(owned)||owned.length>=Object.keys(portals).length||!owned.every(paidPortal)||new Set(owned).size!==owned.length||
     previous.some(k=>!owned.includes(k))||now.portal!==undefined&&now.portal!=='mist'&&!owned.includes(now.portal))return false;
  for(const k of owned)if(!previous.includes(k))debit+=portals[k].price||0;
+ const far=was.moved||0,moved=now.moved??far;
+ if(!Number.isInteger(moved)||moved<far||moved>mostMoved)return false;
+ debit+=(moved-far)*moving.price;
  // What this save was given, pieces and finishes alike, by id or key.
  const gifts={},given=new Set(),fitted={};
  for(const [k,v] of Object.entries(now.jobs)){

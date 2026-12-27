@@ -45,12 +45,14 @@ export function nestKeep(app){
  }
  function jump(from,to){
   if(!from.length)return;
+  // A house that is only on show at another place goes back first.
+  if(app.putBack()){tone('undo');app.drawer();return}
   app.closeReview();app.drop();const was=mine()&&placed(ui.home);to.push(ui.last);ui.last=from.pop();adopt(JSON.parse(ui.last));keep();tone('undo');count();app.bar();app.drawer();
   // Taking back a purchase moves the piece, not the gold.
   if(!was)return;
   const now=placed(ui.home),id=Object.keys(was).find(id=>was[id]>(now[id]||0));if(id)toast('Đã cất '+items[id].name.toLowerCase()+' vào kho. Bạn vẫn sở hữu món này.')
  }
- function adopt(plan){ui.outing?.cut();ui.trial=null;ui.home=decode(plan,mine()?{level:ui.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts}:{level:ui.level});ui.scene.load(ui.home,ui.level)}
+ function adopt(plan){ui.outing?.cut();ui.trial=ui.shift=null;ui.scene.zone([]);ui.home=decode(plan,mine()?{level:ui.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts}:{level:ui.level});ui.scene.load(ui.home,ui.level)}
  // A piece that is only being tried on adds nothing: every score on the page and
  // the price of the next level come from here.
  const settled=()=>ui.ghost&&ui.held?{...ui.home,items:ui.home.items.filter(it=>it!==ui.held)}:ui.home;

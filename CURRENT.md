@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `568cd1a`.
+Đối chiếu tới commit `3c5b115`.
 
 ## Đang chạy
 - Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 6 đặt ở T2 lên T3.
@@ -57,6 +57,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Tổ Ấm: **Dời cả nhà** tới, lùi, trái, phải, 100 vàng mỗi ô, xem trước rồi mới trả. Chưa thử kéo nhà trên điện thoại thật.
 - Tổ Ấm: năm mẫu nhà trọn bộ (kính, cổ tích, pha lê, hoàng gia, ngân hà), chưa thử độ mượt trên điện thoại thật.
 - Tổ Ấm: đặt đồ lên ghế, giường, tủ. Tivi và vài món treo được lên tường. Cửa và cửa sổ không đè nhau, tính từng cái. Chín món cơ bản miễn phí.
 - Tổ Ấm: gạch lát và giấy dán tường mua theo ô. Mẫu mua trước đây dùng không giới hạn.

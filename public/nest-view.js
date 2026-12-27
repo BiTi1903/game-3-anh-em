@@ -4,7 +4,7 @@ import {isRow} from './nest-rows.js';
 import {airWords,nextSky} from './nest-weather.js';
 import {corners,finds as yard,stages,stageOf} from './nest-finds.js';
 import {ic} from './art.js';
-import {isStair,levelForFloor,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,cosy,rooms,jobs} from './nest-data.js';
+import {isStair,levelForFloor,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js';
 import {bySquare,comfortOf,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js';
 import {manors} from './nest-manors.js';
 import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js';
@@ -448,7 +448,12 @@ export const shareSheet=(state,friends)=>sheet('Ai được dùng đồ','<p cla
 // ---- Grand homes ----------------------------------------------------------------
 const manorArt=(id,night='')=>'<img alt="" width="720" height="480" loading="lazy" src="art/nest-manor-'+id+night+'.webp">';
 // The way in from the builder's panel.
-export const manorDoor=state=>'<button class="nsManorDoor'+(anyManor(state)?' nsNew':'')+'" data-do="manors"><i style="background-image:url(art/nest-manor-hoanggia.webp)"></i><span><b>Mẫu nhà trọn bộ</b><small>Cung điện, lâu đài, biệt thự kính</small></span>'+icon('back')+'</button>';
+const manorDoor=state=>'<button class="nsManorDoor'+(anyManor(state)?' nsNew':'')+'" data-do="manors"><i style="background-image:url(art/nest-manor-hoanggia.webp)"></i><span><b>Mẫu nhà trọn bộ</b><small>Cung điện, lâu đài</small></span></button>';
+export const doors=state=>'<div class="nsDoors">'+manorDoor(state)+'<button class="nsMoveDoor" data-do="move">'+icon('free')+'<span><b>Dời cả nhà</b><small>'+money(moving.price)+' vàng mỗi ô</small></span></button></div>';
+// The arrows that push the house on show, and what the move costs so far.
+export const movePanel=({far,cost,each,away,coins,mouse})=>'<div class="nsMove"><div class="nsWays" role="group" aria-label="Hướng dời nhà">'+[['left','Trái'],['up','Tới'],['down','Lùi'],['right','Phải']].map(([k,t])=>'<button data-do="moveTo" data-way="'+k+'" aria-label="Dời nhà sang hướng '+t.toLowerCase()+'">'+icon('up')+'<span>'+t+'</span></button>').join('')+'</div>'+
+ '<p role="status">'+(!far?'Kéo thẳng ngôi nhà hoặc '+(mouse?'bấm':'chạm')+' mũi tên. Đồ trong nhà đi theo, mỗi ô '+money(each)+' vàng.':'<b>Dời '+far+' ô.</b> '+(away.length?items[away[0].id].name+(away.length>1?' và '+(away.length-1)+' món khác':'')+' nằm trên chỗ mới, sẽ được cất vào kho.':'Đồ ngoài sân vẫn ở chỗ cũ.'))+'</p>'+
+ '<div class="nsHaul"><button data-do="moveEnd">'+(far?'Thôi':'Xong')+'</button>'+(!far?'':coins<cost?'<button data-do="purse">Thiếu '+amount(cost-coins)+'</button>':'<button class="go" data-do="movePay">Dời nhà '+amount(cost)+'</button>')+'</div></div>';
 export const manorList=(state,user)=>sheet('Mẫu nhà trọn bộ','<p class="nsNote">Mua một lần là có cả nhà lẫn đồ đạc bên trong. Dựng xong bạn vẫn sửa được mọi thứ.</p><div class="nsManors">'+Object.values(manors).map(m=>
  '<button'+(newManor(state,m)?' class="nsNew"':'')+' data-manor="'+m.id+'">'+manorArt(m.id)+'<b>'+m.name+'</b>'+(state.manors.includes(m.id)?'<small class="have">'+icon('check')+'Đã có</small>':m.level>state.level?'<small class="lock">'+icon('lock')+'Cấp nhà '+m.level+' · '+tag(m)+'</small>':'<small class="cost">'+tag(m)+'</small>')+'</button>').join('')+'</div>');
 export function manorPage(state,user,m){
@@ -470,14 +475,14 @@ export function portalShop(state,user,key){
 export const extras=(state,air,guest)=>sheet('Thêm',
  (air?'<p class="nsNote">Ngoài trời: '+airWords(air)+' Trời tự đổi sau khoảng '+Math.max(1,Math.round(nextSky()/60000))+' phút.</p>':'')+
  (guest?'':seasonCards(state,air?.season)+'<h3>Bản thiết kế</h3><ul class="nsSaves">'+state.saves.map((s,i)=>'<li><b>'+(i+1)+'</b><span>'+(s?s.name:'Trống')+'</span>'+(s?'<button data-load="'+i+'">Dùng</button>':'')+'<button data-keep="'+i+'">'+(s?'Lưu đè':'Lưu nhà này')+'</button></li>').join('')+'</ul>')+
- '<div class="nsLinks">'+(guest?'':'<button data-do="manors">'+icon('home')+'Mẫu nhà trọn bộ</button><button data-do="bridges">'+icon('bridge')+'Cầu nối nhà</button><button data-do="shares">'+icon('lock')+'Ai được dùng đồ</button>')+'<button data-do="snap">'+icon('camera')+'Chụp ảnh</button>'+(guest?'':'<button data-do="visit">'+icon('friends')+'Bạn bè</button>')+portalLink+'<button data-do="help">'+icon('help')+'Cách chơi</button></div>');
+ '<div class="nsLinks">'+(guest?'':'<button data-do="manors">'+icon('home')+'Mẫu nhà trọn bộ</button><button data-do="move">'+icon('free')+'Dời cả nhà</button><button data-do="bridges">'+icon('bridge')+'Cầu nối nhà</button><button data-do="shares">'+icon('lock')+'Ai được dùng đồ</button>')+'<button data-do="snap">'+icon('camera')+'Chụp ảnh</button>'+(guest?'':'<button data-do="visit">'+icon('friends')+'Bạn bè</button>')+portalLink+'<button data-do="help">'+icon('help')+'Cách chơi</button></div>');
 // `again`: the chapter that can be seen again, whole or part by part.
 export const help=again=>sheet('Cách chơi',(again?'<div class="nsAgain">'+partsOf(again).map(p=>'<button data-do="replay" data-part="'+p+'">'+picture(lessonParts[p].cover)+'<b>'+lessonParts[p].name+'</b></button>').join('')+'</div>':'')+'<ul class="nsHelp">'+[
  ['walk','Dạo chơi','Chạm sàn để đi, chạm ghế hay giường để ngồi và nằm, chạm đèn để bật tắt. Nút bóng đèn cạnh nút bạn bè tắt hoặc bật hết đèn trong nhà.'],
  ['sofa','Trang trí','Chọn một món rồi kéo trong nhà. Xoay cho vừa góc, đặt đồ nhỏ lên bàn, treo tranh lên tường. Mỗi món có một dáng, một màu riêng của nó.'],
  ['star','Lấp lánh và Cảnh ngoài trời','Hai kệ đồ đặc biệt, món mua bằng vàng, món mua bằng kim cương. Chạm vào món đã đặt để mở nắp, xoay, bắn pháo hoa, thả đèn. Nâng 3 sao thì có đốm vàng bay quanh.'],
  ['gem','Kho báu','Mỗi món mở ra khi bạn đạt mốc của nó và đã có món đứng trước. Đủ bảy món thì được tặng món thứ tám.'],
- ['hammer','Xây nhà','Kéo để vẽ phòng, tường, nền. Gắn cửa, đổi kiểu mái. Sửa bao nhiêu cũng miễn phí.'],
+ ['hammer','Xây nhà','Kéo để vẽ phòng, tường, nền. Gắn cửa, đổi kiểu mái. Sửa bao nhiêu cũng miễn phí. Muốn đổi chỗ đứng của ngôi nhà thì chọn Dời cả nhà, tính vàng theo số ô.'],
  ['up','Xây tầng trên','Chạm tên nhà để nâng cấp. Nhà cấp '+levelForFloor(1)+' mở T2, cấp '+levelForFloor(2)+' mở T3. Trong Xây nhà, bấm nút T bên trái đến tầng cần xây. Chọn Phòng rồi kéo trên sàn tầng dưới. Trở xuống một tầng, vào Trang trí → Cầu thang. Chừa lối trống ở hai đầu thang.'],
  ['brush','Sơn sửa','Chọn sơn từng mảng, cả bức, cả phòng, mặt ngoài hay mọi phòng. Rồi chọn mẫu và chạm vào tường, sàn. Mỗi mẫu chỉ mua một lần.'],
  ['mail','Đơn khách','Trang trí phòng cho khách để nhận vàng, EXP và quà. Đồ được cho mượn hết, đồ khách cần phải đặt trong phòng. Khách quý khó tính hơn và tặng mẫu giấy dán, sàn, mái, cửa hiếm.'],
