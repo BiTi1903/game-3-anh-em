@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `59c057f`.
+Đối chiếu tới commit `53c292e`.
 
 ## Đang chạy
 - Tổ Ấm giữ mẫu từng món khi cất kho, cho đổi màu trong Thêm và tách công tắc đèn khỏi thao tác chính. Xe dùng ở tầng trệt. Khi tranh ghế lái, máy chủ có thể xếp người đến sau sang ghế phụ.
