@@ -1,8 +1,8 @@
-import {isStair,levels as houses,items,openings,rideSpeed} from './nest-data.js?v=b5cada3bfd10';
-import {isRow,join} from './nest-rows.js?v=b5cada3bfd10';
-import {beyond,holds,inside,isDrape,keepOn,outside,placesOf,under} from './nest-tops.js?v=b5cada3bfd10';
-import {kindAt,storePieces,sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey,stairCells,stairStep} from './nest-rules.js?v=b5cada3bfd10';
-import {walkways} from './nest-walk.js?v=b5cada3bfd10';
+import {isStair,levelForFloor,items,openings,rideSpeed} from './nest-data.js?v=101ac2e26f3e';
+import {isRow,join} from './nest-rows.js?v=101ac2e26f3e';
+import {beyond,holds,inside,isDrape,keepOn,outside,placesOf,under} from './nest-tops.js?v=101ac2e26f3e';
+import {kindAt,storePieces,sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey,stairCells,stairStep} from './nest-rules.js?v=101ac2e26f3e';
+import {walkways} from './nest-walk.js?v=101ac2e26f3e';
 // The hands of the builder: where a piece settles when it is let go, and what a
 // drag over the ground builds or takes away. No drawing here.
 export const step=.25;
@@ -142,9 +142,9 @@ export const inWay=(home,f,w,o)=>home.items.find(it=>it.f===f&&kindAt(it)==='w'&
 // A staircase is placed on the floor it starts from.
 export function stairFloor(level,f){
  if(f+1<lotOf(level).floors)return '';
- const next=houses.findIndex(l=>l.floors>=f+2);
- return next<0?'Đây là tầng cao nhất. Đặt cầu thang ở T'+f+' để lên T'+(f+1)+'.':
-  'Cần nhà cấp '+(next+1)+' để xây tầng '+(f+2)+'.'+(f?' Muốn lên T'+(f+1)+' thì đặt thang ở T'+f+'.':'')
+ const next=levelForFloor(f+1);
+ return !next?'Đây là tầng cao nhất. Đặt cầu thang ở T'+f+' để lên T'+(f+1)+'.':
+  'Cần nhà cấp '+next+' để xây tầng '+(f+2)+'.'+(f?' Muốn lên T'+(f+1)+' thì đặt thang ở T'+f+'.':'')
 }
 // Why a piece can't stand here, or '' when it can.
 export const vehicleFloor=(id,f)=>f&&Object.hasOwn(rideSpeed,id)?'Đặt xe ở tầng trệt để lái.':'';

@@ -1,14 +1,14 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels,portals,bridges} from './nest-data.js?v=b5cada3bfd10';
-import {bySquare,gainSkin,hasSkin,nestState,packs,shineCost} from './nest-rules.js?v=b5cada3bfd10';
-import {judge} from './nest-orders.js?v=b5cada3bfd10';
-import * as view from './nest-view.js?v=b5cada3bfd10';
-import {kindOf,lacks} from './nest-price.js?v=b5cada3bfd10';
-import {site} from './site.js?v=b5cada3bfd10';
-import {cover} from './nest-loading.js?v=b5cada3bfd10';
-import {isShare,shares} from './nest-share.js?v=b5cada3bfd10';
-import {knownFriends} from './known-friends.js?v=b5cada3bfd10';
-import {modes,views} from './nest-page.js?v=b5cada3bfd10';
+import {items,levels,portals,bridges} from './nest-data.js?v=101ac2e26f3e';
+import {bySquare,gainSkin,hasSkin,nestState,packs,shineCost} from './nest-rules.js?v=101ac2e26f3e';
+import {judge} from './nest-orders.js?v=101ac2e26f3e';
+import * as view from './nest-view.js?v=101ac2e26f3e';
+import {kindOf,lacks} from './nest-price.js?v=101ac2e26f3e';
+import {site} from './site.js?v=101ac2e26f3e';
+import {cover} from './nest-loading.js?v=101ac2e26f3e';
+import {isShare,shares} from './nest-share.js?v=101ac2e26f3e';
+import {knownFriends} from './known-friends.js?v=101ac2e26f3e';
+import {modes,views} from './nest-page.js?v=101ac2e26f3e';
 
 export function nestTaps(app){
  const {
@@ -43,10 +43,11 @@ export function nestTaps(app){
   grow(){drop();openSheet('grow');tone('homes')},fresh(){openSheet('fresh');tone('more')},jobs(){drop();openSheet('orders');tone('mail')},vip(){drop();ui.guests='vip';openSheet('orders');tone('mail')},
   restart(b){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Xóa phòng này?';return}takeJob(ui.ctx.i,true)},extras(){openSheet('extras');tone('more')},help(){openSheet('help');tone('guide')},brief(){openSheet('brief')},
   more(b){shut();setMode(b.dataset.to)},floor:()=>setFloor(ui.scene.view.f+1),
-  walls(){const list=['cut','full','low'],next=list[(list.indexOf(ui.scene.view.walls)+1)%3];ui.scene.set({walls:next});if(mine()){ui.state.look.walls=next;keep()}tone('tab',2);side()},
+  nearFloors:app.showFloors,seeFloor:app.seeFloor,
+  walls(){const list=['cut','full','low'],v=ui.scene.view,open=v.out&&ui.mode==='walk',next=open?'cut':list[(list.indexOf(v.walls)+1)%3];ui.scene.set({walls:next,out:open?false:v.out});if(mine()){ui.state.look.walls=next;keep()}tone('tab',2);side()},
   out(){drop();ui.scene.set({out:!ui.scene.view.out});if(ui.mode!=='walk')ui.scene.grid(ui.mode==='build'&&!ui.scene.view.out);tone('tab',3);side()},
   swing(){ui.scene.goal.yaw+=Math.PI/2;tone('zoom')},top(){const up=ui.scene.goal.pitch>1.4;ui.scene.goal.pitch=up?.86:1.5;tone('zoom');setTimeout(side,30)},
-  locate(){ui.scene.locate();tone('zoom')},
+  locate(){ui.scene.locate();side();tone('zoom')},
   peek(){find('.nsEyes').hidden=true;actions.cam(null,'first')},
   unpeek(){find('.nsEyes').hidden=true;ui.unpeeked=true;tone('close')},
   cam(_,next=views[camera()].next){

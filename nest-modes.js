@@ -1,12 +1,12 @@
-import {equippedPet,companionSpot} from './nest-companions.js?v=b5cada3bfd10';
-import {evolution} from './player.js?v=b5cada3bfd10';
+import {equippedPet,companionSpot} from './nest-companions.js?v=101ac2e26f3e';
+import {evolution} from './player.js?v=101ac2e26f3e';
 // Going from walking to building and back, up the stairs, and into the home behind its loading screen.
-import {decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=b5cada3bfd10';
-import * as view from './nest-view.js?v=b5cada3bfd10';
-import {rides} from './nest-play.js?v=b5cada3bfd10';
-import {openSky} from './nest-weather.js?v=b5cada3bfd10';
-import {sips} from './nest-loading.js?v=b5cada3bfd10';
-import {mend} from './nest-rows.js?v=b5cada3bfd10';
+import {builtFloors,decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=101ac2e26f3e';
+import * as view from './nest-view.js?v=101ac2e26f3e';
+import {rides} from './nest-play.js?v=101ac2e26f3e';
+import {openSky} from './nest-weather.js?v=101ac2e26f3e';
+import {sips} from './nest-loading.js?v=101ac2e26f3e';
+import {mend} from './nest-rows.js?v=101ac2e26f3e';
 
 export function nestModes(app){
  const {find,ui,user,tone,toast,onBack,box,wide,scope,paints,free,mine,seen,kit,picture,count,frame,bar,side,dock,hint,easy,drawer,shelve}=app;
@@ -46,6 +46,7 @@ export function nestModes(app){
  function walkView(ride=rides[ui.scene.playing?.it.id]){
   const {goal,hero:h}=ui.scene;ui.scene.cam=camera();
   if(camera()==='free'){if(ride)ui.scene.locate();else ui.scene.frameWalk();return}
+  if(h&&(ui.scene.view.peek||h.f!==ui.scene.view.f))ui.scene.set({f:h.f});
   if(camera()==='first')Object.assign(goal,{dist:0,pitch:.14});
   else{
    const [across,tall,pitch,near,far]=behind[ride?ride.fly?'air':'road':'walk'];
@@ -86,7 +87,7 @@ export function nestModes(app){
  let inside=false,looked=0,offered=0;
  function indoors(){
   const now=performance.now();if(now-looked<300)return;looked=now;
-  const el=find('.nsEyes'),h=ui.scene.hero,calm=ui.mode==='walk'&&h&&camera()!=='first'&&!ui.arriving&&!ui.guide?.on&&!ui.sheetName&&!ui.shooting&&!ui.scene.playing;if(!el)return;
+  const el=find('.nsEyes'),h=ui.scene.hero,calm=ui.mode==='walk'&&h&&camera()!=='first'&&!ui.scene.view.peek&&!ui.arriving&&!ui.guide?.on&&!ui.sheetName&&!ui.shooting&&!ui.scene.playing;if(!el)return;
   if(!calm){el.hidden=true;return}
   const was=inside;inside=!!ui.scene.rooms(h.f)?.at(h.x,h.z)?.inside;
   if(inside&&!was&&!ui.unpeeked&&(!offered||now-offered>20000)){
@@ -97,17 +98,27 @@ export function nestModes(app){
  }
  // How many floors there are to switch between. A visitor sees those that stand
  // there: an empty one would only offer the owner a place to build.
- const floorsOf=()=>ui.ctx.kind==='guest'?1+ui.home.floors.findLastIndex((q,f)=>!f||q.tiles.size>0):free()&&!ui.ctx.job.build?1:lotOf(ui.level).floors;
+ const floorsOf=()=>ui.ctx.kind==='guest'?builtFloors(ui.home,ui.level).length:free()&&!ui.ctx.job.build?1:lotOf(ui.level).floors;
  function setFloor(f){
-  const n=floorsOf();f=(f+n)%n;
+  const guest=ui.ctx.kind==='guest',scene=ui.scene;
+  if(guest)f=builtFloors(ui.home,ui.level).find(i=>i>=f)??0;
+  else{const n=floorsOf();f=(f+n)%n}
   // An empty floor of one's own is drawn first, so the button leads to the tool for it.
   if(ui.mode==='walk'&&f&&mine()&&!ui.home.floors[f].tiles.size){
    ui.tool='room';setMode('build');toast('Tầng '+(f+1)+' còn trống. Kéo trên nhà để vẽ phòng nhé.')
   }
-  if(ui.mode==='walk'&&ui.scene.hero){
-   const spot=ui.scene.ways().reach(f,ui.scene.hero.x,ui.scene.hero.z);
-   if(!spot||f&&!ui.home.floors[f].tiles.size){toast('Tầng '+(f+1)+' chưa có gì để xem.');tone('error');return}
-   put(spot);return
+  if(ui.mode==='walk'&&scene.hero){
+   if(scene.crossing)return;
+   const h=scene.hero,spot=scene.ways().landing(f,h.x,h.z);
+   if(!spot&&!guest){toast('Tầng '+(f+1)+' chưa có chỗ đứng.');tone('error');return}
+   if(!spot&&scene.chase){toast('Tầng này kín chỗ. Chuyển sang Tổng quát để xem.');return}
+   if(scene.playing){toast('Dừng hoạt động hiện tại để đổi tầng.');return}
+   if(h.rest)scene.stand();
+   if(spot){put(spot);ui.onFloor=f}
+   else toast('Tầng này kín chỗ. Bạn đang xem từ bên ngoài.');
+   scene.set({f,out:false,peek:null});
+   if(!scene.chase)scene.frameFloor(f);
+   tone('floor',f);side();return
   }
   app.drop();ui.scene.set({f});ui.scene.goal.y=f*storey;tone('floor',f);bar();drawer()
  }

@@ -1,10 +1,10 @@
-import {numbers,table,derive} from './numbers.js?v=b5cada3bfd10';
-import {sets} from './nest-treasure.js?v=b5cada3bfd10';
-import {special} from './nest-special.js?v=b5cada3bfd10';
-import {purse} from './shop-numbers.js?v=b5cada3bfd10';
-import {vipJobs,ruleNames} from './nest-vip.js?v=b5cada3bfd10';
-import {hangs,heightOf} from './nest-tops.js?v=b5cada3bfd10';
-export {nestPay} from './nest-pay.js?v=b5cada3bfd10';
+import {numbers,table,derive} from './numbers.js?v=101ac2e26f3e';
+import {sets} from './nest-treasure.js?v=101ac2e26f3e';
+import {special} from './nest-special.js?v=101ac2e26f3e';
+import {purse} from './shop-numbers.js?v=101ac2e26f3e';
+import {vipJobs,ruleNames} from './nest-vip.js?v=101ac2e26f3e';
+import {hangs,heightOf} from './nest-tops.js?v=101ac2e26f3e';
+export {nestPay} from './nest-pay.js?v=101ac2e26f3e';
 // Everything that can stand in Tổ Ấm and what it costs. The page and the server
 // read the same tables. Ids are saved in player profiles: never rename one.
 
@@ -504,6 +504,8 @@ derive(()=>{
  }
 });
 export const maxFloors=3,roomMost=640;
+// Floors use zero-based indices. Zero means that even the largest house has no such floor.
+export const levelForFloor=f=>levels.findIndex(l=>l.floors>f)+1;
 table('nest.levels',{area:'nest',title:'Cấp nhà',name:l=>l.name},levels,{cost:['Giá nâng',gold],need:['Điểm ấm cúng cần có',stars],room:['Sức chứa đồ',{unit:'món',min:10,max:roomMost}]});
 // How fast each vehicle goes, in metres a second.
 export const rideSpeed=numbers('nest.rides',{area:'nest',title:'Tốc độ xe cộ'},Object.fromEntries(Object.entries({

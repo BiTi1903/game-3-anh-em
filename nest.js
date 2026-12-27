@@ -1,30 +1,30 @@
-import {releasePhoto} from './photo-export.js?v=b5cada3bfd10';
-import {counted,decode,leftOf,lotOf,nestState,packs,placed,tally} from './nest-rules.js?v=b5cada3bfd10';
-import {adoptDrafts,isVip,limitOf} from './nest-orders.js?v=b5cada3bfd10';
-import {ladders} from './nest-ladder.js?v=b5cada3bfd10';
-import * as view from './nest-view.js?v=b5cada3bfd10';
-import {icon} from './nest-view.js?v=b5cada3bfd10';
-import {cover,painted} from './nest-loading.js?v=b5cada3bfd10';
-import {nestKeep} from './nest-keep.js?v=b5cada3bfd10';
-import {nestPage} from './nest-page.js?v=b5cada3bfd10';
-import {nestDrawer} from './nest-drawer.js?v=b5cada3bfd10';
-import {nestLessons} from './nest-lessons.js?v=b5cada3bfd10';
-import {nestModes} from './nest-modes.js?v=b5cada3bfd10';
-import {nestYard} from './nest-yard.js?v=b5cada3bfd10';
-import {nestTrial} from './nest-trial.js?v=b5cada3bfd10';
-import {nestHeld} from './nest-held.js?v=b5cada3bfd10';
-import {nestDraft} from './nest-draft.js?v=b5cada3bfd10';
-import {nestReview} from './nest-review.js?v=b5cada3bfd10';
-import {nestTouch} from './nest-touch.js?v=b5cada3bfd10';
-import {nestUse} from './nest-use.js?v=b5cada3bfd10';
-import {nestSheets} from './nest-sheets.js?v=b5cada3bfd10';
-import {nestRise} from './nest-rise.js?v=b5cada3bfd10';
-import {nestRooms} from './nest-rooms.js?v=b5cada3bfd10';
-import {nestVisits} from './nest-visits.js?v=b5cada3bfd10';
-import {nestGrand} from './nest-grand.js?v=b5cada3bfd10';
-import {nestPortals} from './nest-portals.js?v=b5cada3bfd10';
-import {nestMeet} from './nest-meet.js?v=b5cada3bfd10';
-import {nestTaps} from './nest-taps.js?v=b5cada3bfd10';
+import {releasePhoto} from './photo-export.js?v=101ac2e26f3e';
+import {counted,decode,leftOf,lotOf,nestState,packs,placed,tally} from './nest-rules.js?v=101ac2e26f3e';
+import {adoptDrafts,isVip,limitOf} from './nest-orders.js?v=101ac2e26f3e';
+import {ladders} from './nest-ladder.js?v=101ac2e26f3e';
+import * as view from './nest-view.js?v=101ac2e26f3e';
+import {icon} from './nest-view.js?v=101ac2e26f3e';
+import {cover,painted} from './nest-loading.js?v=101ac2e26f3e';
+import {nestKeep} from './nest-keep.js?v=101ac2e26f3e';
+import {nestPage} from './nest-page.js?v=101ac2e26f3e';
+import {nestDrawer} from './nest-drawer.js?v=101ac2e26f3e';
+import {nestLessons} from './nest-lessons.js?v=101ac2e26f3e';
+import {nestModes} from './nest-modes.js?v=101ac2e26f3e';
+import {nestYard} from './nest-yard.js?v=101ac2e26f3e';
+import {nestTrial} from './nest-trial.js?v=101ac2e26f3e';
+import {nestHeld} from './nest-held.js?v=101ac2e26f3e';
+import {nestDraft} from './nest-draft.js?v=101ac2e26f3e';
+import {nestReview} from './nest-review.js?v=101ac2e26f3e';
+import {nestTouch} from './nest-touch.js?v=101ac2e26f3e';
+import {nestUse} from './nest-use.js?v=101ac2e26f3e';
+import {nestSheets} from './nest-sheets.js?v=101ac2e26f3e';
+import {nestRise} from './nest-rise.js?v=101ac2e26f3e';
+import {nestRooms} from './nest-rooms.js?v=101ac2e26f3e';
+import {nestVisits} from './nest-visits.js?v=101ac2e26f3e';
+import {nestGrand} from './nest-grand.js?v=101ac2e26f3e';
+import {nestPortals} from './nest-portals.js?v=101ac2e26f3e';
+import {nestMeet} from './nest-meet.js?v=101ac2e26f3e';
+import {nestTaps} from './nest-taps.js?v=101ac2e26f3e';
 // Tổ Ấm: a home to build, furnish and walk through. This file joins the parts of the
 // screen; the rules live in nest-rules.js, the words in nest-view.js.
 
@@ -64,7 +64,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
  const free=()=>ui.ctx.kind==='job';
  const room=()=>free()?limitOf(ui.ctx.job):lotOf(ui.level).room;
  const vip=()=>free()&&isVip(ui.ctx.i);
- const seen=()=>({state:ui.state,placed:placed(ui.home),free:free(),coins:user.coins,gems:user.gems||0,user});
+ const seen=()=>({state:ui.state,f:ui.scene.view.f,placed:placed(ui.home),free:free(),coins:user.coins,gems:user.gems||0,user});
  // Placing freely: no grid, no walls that pull, pieces on top of each other.
  const isShelf=k=>['ngoc','canh'].includes(k);
  const left=key=>free()?Infinity:leftOf(ui.state,ui.home,key),usable=key=>left(key)>0;

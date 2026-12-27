@@ -1,10 +1,10 @@
-import {openSky} from './nest-weather.js?v=b5cada3bfd10';
-import {isShare,shareOf} from './nest-share.js?v=b5cada3bfd10';
-import {isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,squares,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js?v=b5cada3bfd10';
-import {vipAllowed} from './nest-vip.js?v=b5cada3bfd10';
-import {fairLadder,isPrize} from './nest-ladder.js?v=b5cada3bfd10';
-import {findsOf,validFinds} from './nest-finds.js?v=b5cada3bfd10';
-import {manors,isManor} from './nest-manors.js?v=b5cada3bfd10';
+import {openSky} from './nest-weather.js?v=101ac2e26f3e';
+import {isShare,shareOf} from './nest-share.js?v=101ac2e26f3e';
+import {isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,squares,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js?v=101ac2e26f3e';
+import {vipAllowed} from './nest-vip.js?v=101ac2e26f3e';
+import {fairLadder,isPrize} from './nest-ladder.js?v=101ac2e26f3e';
+import {findsOf,validFinds} from './nest-finds.js?v=101ac2e26f3e';
+import {manors,isManor} from './nest-manors.js?v=101ac2e26f3e';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
 // owns and how cosy a home is. The server uses validNest, so nothing here may
 // touch the page. How a guest judges a room is in nest-orders.js.
@@ -21,6 +21,8 @@ export const edge=(x,z,d)=>cell(x,z)*2+d;
 const int=(v,a,b,other=a)=>Number.isInteger(v)&&v>=a&&v<=b?v:other;
 const num=(v,a,b,other=0)=>typeof v==='number'&&Number.isFinite(v)?Math.min(b,Math.max(a,v)):other;
 export const lotOf=level=>levels[int(level,1,levels.length,1)-1];
+// A visit shows what is built, independent of what the visitor has unlocked.
+export const builtFloors=(home,level)=>home.floors.slice(0,lotOf(level).floors).flatMap((q,f)=>!f||q.tiles.size||q.walls.size?[f]:[]);
 export const inLot=(lot,x,z)=>x>=-lot.w/2&&x<lot.w/2&&z>=-lot.d/2&&z<lot.d/2;
 
 let serial=1;

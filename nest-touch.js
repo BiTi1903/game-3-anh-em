@@ -1,10 +1,10 @@
 // Fingers, mouse and keys on the picture of the home, and what each of them starts.
-import {items} from './nest-data.js?v=b5cada3bfd10';
-import {groundAt,kindAt,lotOf,thick} from './nest-rules.js?v=b5cada3bfd10';
-import {keepOn} from './nest-tops.js?v=b5cada3bfd10';
-import {carry,hang,ridersOf,settle,spotOf,topOver,trouble} from './nest-hands.js?v=b5cada3bfd10';
-import {gleams} from './nest-spells.js?v=b5cada3bfd10';
-import {canAct,canRide} from './nest-play.js?v=b5cada3bfd10';
+import {items} from './nest-data.js?v=101ac2e26f3e';
+import {groundAt,kindAt,lotOf,thick} from './nest-rules.js?v=101ac2e26f3e';
+import {keepOn} from './nest-tops.js?v=101ac2e26f3e';
+import {carry,hang,ridersOf,settle,spotOf,topOver,trouble} from './nest-hands.js?v=101ac2e26f3e';
+import {gleams} from './nest-spells.js?v=101ac2e26f3e';
+import {canAct,canRide} from './nest-play.js?v=101ac2e26f3e';
 
 export function nestTouch(app){
  const {
@@ -53,6 +53,7 @@ export function nestTouch(app){
   }
  }
  function walkTo(e){
+  if(ui.scene.view.peek){toast('Bấm định vị để về chỗ của bạn.');return}
   const pet=ui.scene.petAt(e.x,e.y);if(pet){ui.scene.pet(pet);tone('pet:pet',pet.id);return}
   if(ui.scene.crossing)return;
   const it=ui.scene.itemAt(e.x,e.y,o=>items[o.id].kind!=='r'),q=it&&items[it.id];

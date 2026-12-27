@@ -1,13 +1,13 @@
 // The farm save. gardenState reads any older save and returns a complete, bounded one.
-import {gardenScore,floors,gardenLevels,crops,recipes,scoreRule} from './farm-catalog.js?v=b5cada3bfd10';
-import {petGrades,eggs} from './pet-traits.js?v=b5cada3bfd10';
-import {foodRule} from './fish-food.js?v=b5cada3bfd10';
-import {levels,oven,routes,habitats,freight,story,daily,speedups,milestones} from './farm-numbers.js?v=b5cada3bfd10';
-import {petLevel,shiftFor,away} from './farm-rules-pets.js?v=b5cada3bfd10';
-import {furnitureCost,locationOf} from './farm-rules-isles.js?v=b5cada3bfd10';
-import {gilding} from './farm-rules-hatch.js?v=b5cada3bfd10';
-import {tiers,stride,perkSeconds} from './farm-rules-garden.js?v=b5cada3bfd10';
-import {larder,boostLimit} from './farm-rules-store.js?v=b5cada3bfd10';
+import {gardenScore,floors,gardenLevels,crops,recipes,scoreRule} from './farm-catalog.js?v=101ac2e26f3e';
+import {petGrades,eggs} from './pet-traits.js?v=101ac2e26f3e';
+import {foodRule} from './fish-food.js?v=101ac2e26f3e';
+import {levels,oven,routes,habitats,freight,story,daily,speedups,milestones} from './farm-numbers.js?v=101ac2e26f3e';
+import {petLevel,shiftFor,away} from './farm-rules-pets.js?v=101ac2e26f3e';
+import {furnitureCost,locationOf} from './farm-rules-isles.js?v=101ac2e26f3e';
+import {gilding} from './farm-rules-hatch.js?v=101ac2e26f3e';
+import {tiers,stride,perkSeconds} from './farm-rules-garden.js?v=101ac2e26f3e';
+import {larder,boostLimit} from './farm-rules-store.js?v=101ac2e26f3e';
 
 const restartFood=20;
 // Timestamps and ten-minute delivery IDs must not be clipped like inventory.
