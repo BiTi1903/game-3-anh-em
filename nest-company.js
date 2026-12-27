@@ -1,13 +1,13 @@
-import {companionMotion,walkingLook} from './nest-companions.js?v=535179a73c06';
-import * as T from './three.module.min.js?v=535179a73c06';
-import {animatePet,petBounds} from './pets.js?v=535179a73c06';
-import {items} from './nest-data.js?v=535179a73c06';
-import {model} from './nest-models.js?v=535179a73c06';
-import {bodyOf,stir} from './nest-motion.js?v=535179a73c06';
-import {person} from './nest-paint.js?v=535179a73c06';
-import {occupied} from './nest-seats.js?v=535179a73c06';
-import {canRide,driverFit,acts,takeSeat} from './nest-play.js?v=535179a73c06';
-import {handOver} from './nest-props.js?v=535179a73c06';
+import {companionMotion,walkingLook} from './nest-companions.js?v=d38629e638a6';
+import * as T from './three.module.min.js?v=d38629e638a6';
+import {animatePet,petBounds} from './pets.js?v=d38629e638a6';
+import {items} from './nest-data.js?v=d38629e638a6';
+import {model} from './nest-models.js?v=d38629e638a6';
+import {bodyOf,stir} from './nest-motion.js?v=d38629e638a6';
+import {person} from './nest-paint.js?v=d38629e638a6';
+import {occupied} from './nest-seats.js?v=d38629e638a6';
+import {canRide,driverFit,acts,takeSeat} from './nest-play.js?v=d38629e638a6';
+import {handOver} from './nest-props.js?v=d38629e638a6';
 // The other players: in this home and in the homes beside it. nest-meet.js says
 // who comes, where they are and when they leave. Here they get a body that walks,
 // sits, rides and plays just as its owner does on another screen.
@@ -229,6 +229,7 @@ export function company(host){
    if(on)for(const q of crowd.values())if(q.at===here&&q.it)mask|=occupied(q.it,q.to?.[1],it.id,it.x,it.z,it.f);
    return mask
   },
+  get here(){return here},
   takes:b=>[...crowd.values()].some(q=>q.ride?.real===b),
   loose:()=>[...crowd.values()].flatMap(q=>[q.root,q.ride?.b]).filter(Boolean),
   clear(){for(const id of [...crowd.keys()])leave(id)},

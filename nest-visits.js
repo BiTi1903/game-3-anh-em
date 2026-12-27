@@ -1,12 +1,12 @@
 // Visits: finding friends, calling on them, and the neighbours over the bridge.
-import {knownFriends,rememberFriend} from './known-friends.js?v=535179a73c06';
-import {walkways} from './nest-walk.js?v=535179a73c06';
-import {decode} from './nest-rules.js?v=535179a73c06';
-import * as view from './nest-view.js?v=535179a73c06';
-import {openSky} from './nest-weather.js?v=535179a73c06';
-import {neighbourhood} from './nest-neighbours.js?v=535179a73c06';
-import {offlineTime} from './plaza.js?v=535179a73c06';
-import {cover,sips} from './nest-loading.js?v=535179a73c06';
+import {knownFriends,rememberFriend} from './known-friends.js?v=d38629e638a6';
+import {walkways} from './nest-walk.js?v=d38629e638a6';
+import {decode} from './nest-rules.js?v=d38629e638a6';
+import * as view from './nest-view.js?v=d38629e638a6';
+import {openSky} from './nest-weather.js?v=d38629e638a6';
+import {neighbourhood} from './nest-neighbours.js?v=d38629e638a6';
+import {offlineTime} from './plaza.js?v=d38629e638a6';
+import {cover,sips} from './nest-loading.js?v=d38629e638a6';
 
 export function nestVisits(app){
  const {ui,name,profile,tone,toast,esc,offline,visit,find,mine,free,picture,count,bar,dock,drawer,setMode,skyline,furnish,openSheet,shut,visitor}=app;
@@ -123,7 +123,7 @@ export function nestVisits(app){
    const list=await lane.beside(at);if(!ui.alive||turn!==calls||ui.mode!=='walk'||free()||(ui.ctx.id||'')!==at)return;
    const near=mine()?ui.state.bridge:ui.ctx.bridge;
    const built=ui.scene.neighbours(list.map(({side,id,name:who,nest})=>id?{side,id,near,farStyle:nest.bridge,key:id+nest.score,label:'Nhà '+esc(who),name:'Nhà '+who,who,nest,home:decode(nest.plan,{level:nest.level}),level:nest.level,finds:nest.finds}:
-    {side,id,near,farStyle:ui.state.bridge,key:'me',label:'Nhà mình',name:'Nhà mình',home:decode(ui.state.plan,{level:ui.state.level,own:ui.state.own,paid:ui.state.skins}),level:ui.state.level,finds:ui.state.finds}));
+    {side,id,near,farStyle:ui.state.bridge,key:'me',label:'Nhà mình',name:'Nhà mình',home:decode(ui.state.plan,{level:ui.state.level,own:ui.state.own,paid:ui.state.skins}),level:ui.state.level,finds:ui.state.finds}),lane.me);
    if(!pointed&&list.some(q=>q.id)&&mine()&&!ui.guide.on){
     pointed=true;
     if(!ui.arriving&&!ui.sheetName)toast('Chạm cầu để sang '+list.filter(q=>q.id).map(q=>'nhà '+q.name).join(' và ')+'.')
