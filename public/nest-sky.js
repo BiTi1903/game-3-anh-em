@@ -358,7 +358,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
    scene.fog.near=mix(far*1.5+40,near,veil);scene.fog.far=mix(far*6+400,near+mix(14+far,60,room),Math.sqrt(veil));
   },
   // Under the loading screen: the pictures of the clouds and, at night, the universe.
-  async ready(){yonder.ready();stream.ready();if(cpu)return;await Promise.race([Promise.all([field.ready(),now?.night>.05?bodies.ready():null]),new Promise(done=>setTimeout(done,4000))])},
+  async ready(){await yonder.ready();await stream.ready();if(cpu)return;await fauna.ready();await Promise.race([Promise.all([field.ready(),now?.night>.05?bodies.ready():null]),new Promise(done=>setTimeout(done,4000))])},
   restore(){bodies.lost();envKey=skyKey='';if(now)settle()},
   end(){env?.dispose();skyTexture?.dispose();sheet?.remove();for(const o of bits){o.geometry.dispose();o.material.dispose()}bodies.end();field?.end();fauna.end();stream.end();yonder.end();for(const o of [bow,spark])if(o){o.geometry?.dispose?.();o.material.map?.dispose();o.material.dispose()}outside.cover.value=outside.wet.value=outside.fallen.value=0}
  };
