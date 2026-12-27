@@ -29,7 +29,6 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsHome b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:850;font-size:15px;line-height:1.2}
 .nsHome small{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:750;line-height:1.2;color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
 .nsHome small .nsIcon{width:14px;height:14px;color:#d2556a;fill:#f2909f}.nsHome small .nsStars .nsIcon{color:inherit;fill:none}.nsHome small .nsStars .on .nsIcon{fill:#ffc53a}
-#tableGames .nest .nsHead .nsHome.ready{background:var(--chosen);box-shadow:inset 0 0 0 2px var(--chosen-line)}.nsHome.ready small{color:var(--chosen-line)}
 .nsChip{min-height:44px;margin-left:auto;padding:0 12px 0 9px;border-radius:12px;font-size:15px}
 #tableGames .nest .nsHead .nsPurse{flex:none;gap:10px;margin-left:auto;padding:0 12px 0 9px;font-size:15px;font-weight:850}
 @container (max-width:640px){
@@ -527,3 +526,32 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 #tableGames .nest .nsPalette button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--chosen-line)}
 .nsAdjust{justify-content:space-between;font-size:14px}
 .nsResetPiece{width:100%}
+
+/* The home can grow. Its name plate turns to gold, a light runs over it and a ring calls. */
+#tableGames .nest .nsHead .nsHome.ready{position:relative;padding-right:42px;background:linear-gradient(100deg,#ffd75e 0 38%,#fff6cf 50%,#ffd75e 62%) 100% 0/280% 100%;box-shadow:inset 0 0 0 2px #e59a00;color:#4a2c00;animation:nsSheen 2.8s ease-in-out infinite}
+.nsHome.ready small,.nsHome.ready small .nsIcon{color:#7a4300}
+.nsHome.ready::after{content:'';position:absolute;inset:-2px;border:3px solid #ffc62e;border-radius:14px;pointer-events:none;animation:nsPulse 1.8s ease-out infinite}
+.nsRise{position:absolute;right:9px;top:50%;display:grid;place-items:center;width:26px;height:26px;margin-top:-13px;border-radius:50%;background:#fff;color:#a85c00;animation:nsHop 1.4s ease-in-out infinite}
+.nsRise .nsIcon{width:17px;height:17px;stroke-width:3}
+@keyframes nsSheen{0%,35%{background-position:100% 0}85%,to{background-position:0 0}}
+@keyframes nsHop{0%,55%,to{translate:0 0}28%{translate:0 -4px}}
+.nsFound.nsRiseCard{padding-block:6px 14px}
+#tableGames .nest .nsSheet[data-key=rise]>footer .go{flex:1.5;padding-inline:8px;white-space:nowrap}
+/* What a new level has opened */
+.nsFresh .nsThumb,.nsSign{flex:none;width:52px;height:52px;border-radius:14px;background-color:#eef4f1}
+.nsSign{display:grid;place-items:center;background:#fff0c9}.nsEarn .nsSign .nsIcon{width:26px;height:26px;color:#a85c00}
+#tableGames .nest .nsFresh button{min-width:78px;background:var(--go);color:var(--go-ink)}
+.nsRiseCard img{width:min(210px,56%);height:auto;animation:nsPop .5s cubic-bezier(.2,1.5,.4,1)}
+.nsRiseCard.nsFound{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;text-align:center}
+.nsRiseCard>.nsRays{left:50%;top:44%}
+.nsRiseCard small{display:inline-flex;align-items:center;gap:5px;padding:3px 12px;border-radius:99px;background:#fff;font-size:14px;font-weight:850;color:#7a4300}
+.nsRiseCard small .nsIcon{width:15px;height:15px;rotate:90deg}
+@container (orientation:landscape) and (max-height:480px){
+ .nsSheet[data-key=rise]{width:min(100%,640px)}
+ .nsSheet[data-key=rise] .nsBody{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:6px 14px;align-items:center;grid-auto-rows:max-content}
+ .nsSheet[data-key=rise] .nsNote{grid-column:1/-1}
+ .nsRiseCard img{width:128px}
+}
+@media (prefers-reduced-motion:reduce){#tableGames .nest .nsHead .nsHome.ready,.nsHome.ready::after,.nsRise,.nsRiseCard img{animation:none}}
+#tableGames .nest .nsNew{box-shadow:inset 0 0 0 2px #e59a00}
+.nsNew::before{content:'Mới';position:absolute;z-index:1;left:4px;top:4px;padding:1px 7px;border-radius:99px;background:#ffc83d;color:#4a2c00;font-size:12px;font-weight:900;line-height:1.4}

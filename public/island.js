@@ -65,7 +65,7 @@ export async function enterIsland(user,sendRoom,shown=()=>{}){
   // The window: which one is open, and the count of games that were asked for.
   mode:'',opening:0,
   // What was last drawn, to see what is new after a save.
-  catalog:unlocked(user),shownTasks:user.tasksDone,shownLevel:levelOf(user.xp),newDoors:[],shownXp:undefined,shownPage:0,
+  catalog:unlocked(user),shownTasks:user.tasksDone,shownLevel:levelOf(user.xp),newDoors:[],pictured:false,shownXp:undefined,shownPage:0,
   // Games stay here once they were opened.
   kitchen:undefined,duels:undefined,arena:undefined,bloom:undefined,puzzles:undefined,sideGame:undefined,bloomSeed:undefined,
   maze:null,selectedGarden:1,seats:2,

@@ -2,6 +2,15 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 27/12/2026 · Tổ Ấm báo khi nhà lên cấp được và chỉ những gì vừa mở (PR ???)
+
+- Đủ điểm ấm cúng và đủ vàng thì bảng tên nhà ngả vàng, có vệt sáng và mũi tên. Đang dạo chơi thì sao bay quanh nhà rồi hiện cửa sổ mời nâng cấp, mỗi cấp hỏi một lần cho tới khi mở lại game. Đang trang trí hay xây thì chỉ nhắc bằng một dòng chữ.
+- Nút Tổ Ấm ở sảnh có dấu ↑ khi nhà nâng được.
+- Nâng xong có pháo hoa, giấy màu, rồi cửa sổ **Cấp này đã mở**: tầng mới, đất, xe, đồ, Kho báu, Khách quý, mẫu tường, sàn, mái. Mỗi dòng nói cách dùng và có nút đưa tới đúng chỗ. Món mới trong danh sách có chữ **Mới**. Xem lại trong bảng nâng cấp nhà.
+- **Tất cả loại đồ** có thêm bộ lọc **Mới mở**.
+- Khai báo thiếu `ui.pictured` ở sảnh, làm `tests/screen-parts.test.mjs` báo lỗi.
+- Đã chạy các bài test Tổ Ấm và xem trên máy ảo rộng 320, 390, 667, 1280. Chưa thử trên điện thoại thật.
+
 ## 27/12/2026 · Sửa theo báo cáo rà soát, đợt 4: phim hỏi trước, giữ đăng nhập, chụp ảnh chọn bằng hình (PR 100)
 
 - Phim mở đầu hỏi trước khi tải: bản nhẹ 18 MB hoặc bản nét 2K 73 MB. Phim đã có trên máy thì phát ngay.
