@@ -2,7 +2,7 @@
 
 Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
 
-Đối chiếu tới commit `99e2186`.
+Đối chiếu tới commit `f3c7923`.
 
 ## Thứ tự CSS
 - Vòng hoàng đạo và sao trắng bán trong suốt đặt trên nền lâu đài. `welcome.css` điều khiển hào quang. Khi thử trên điện thoại, kiểm tra cả trạng thái giảm chuyển động.
