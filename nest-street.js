@@ -1,14 +1,15 @@
-import * as T from './three.module.min.js?v=cfaacaaa74ff';
-import {bridges,items,isStair} from './nest-data.js?v=cfaacaaa74ff';
-import {kit} from './nest-kit.js?v=cfaacaaa74ff';
-import {model} from './nest-models.js?v=cfaacaaa74ff';
-import {bodyOf} from './nest-motion.js?v=cfaacaaa74ff';
-import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,tallRule,wallSides,freeGroup} from './nest-build.js?v=cfaacaaa74ff';
-import {roomsOf,lotOf,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=cfaacaaa74ff';
-import {leafy,roofPicture} from './nest-sky.js?v=cfaacaaa74ff';
-import {cornerMesh} from './nest-season.js?v=cfaacaaa74ff';
-import {stageOf} from './nest-finds.js?v=cfaacaaa74ff';
-import {sips} from './nest-loading.js?v=cfaacaaa74ff';
+import * as T from './three.module.min.js?v=e6205a3a1187';
+import {bridges,items,isStair} from './nest-data.js?v=e6205a3a1187';
+import {kit} from './nest-kit.js?v=e6205a3a1187';
+import {model} from './nest-models.js?v=e6205a3a1187';
+import {bodyOf} from './nest-motion.js?v=e6205a3a1187';
+import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,tallRule,wallSides,freeGroup} from './nest-build.js?v=e6205a3a1187';
+import {roomsOf,lotOf,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=e6205a3a1187';
+import {leafy,roofPicture} from './nest-sky.js?v=e6205a3a1187';
+import {loadClay} from './nest-sculpt.js?v=e6205a3a1187';
+import {cornerMesh} from './nest-season.js?v=e6205a3a1187';
+import {stageOf} from './nest-finds.js?v=e6205a3a1187';
+import {sips} from './nest-loading.js?v=e6205a3a1187';
 // The islands beside a home and the bridges that lead to them. A home stands in
 // the middle of its own world, so a player who crosses is moved, together with
 // the camera, by the distance between the two homes and never notices.
@@ -178,7 +179,12 @@ function house(out,{home,level,finds},at,{low,cpu,paint}){
   // Until the new pieces are ready the old ones stay. False when nobody waits any more.
   async show(v,{rest,gone,seen}){
    const {build,fill}=wanted(v),names=new Set([...build,...fill].map(q=>q[0]));
-   for(const [key,make] of build)if(!made.has(key)){put(key,make(),!whole);await rest();if(gone())return false}
+   for(const [key,make] of build)if(!made.has(key)){
+    let o=make();
+    // A roof with a sculpted animal on it is made again when the animals are here.
+    if(o.userData.wait){freeGroup(o);await loadClay(low).catch(()=>{});if(gone())return false;o=make()}
+    put(key,o,!whole);await rest();if(gone())return false
+   }
    whole=true;for(const [key,o] of made)o.visible=names.has(key);
    // A few cut walls are kept for a camera that turns back.
    const spare=[...made.keys()].filter(key=>key.startsWith('walls')&&!names.has(key));for(const key of spare.slice(0,-(low?3:9))){freeGroup(made.get(key));made.delete(key)}

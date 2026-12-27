@@ -1,12 +1,12 @@
 // What a piece of the home offers somebody who walks up to it, and what happens
 // then. The button beside the player and a tap on the piece both come here.
-import {isStair,items} from './nest-data.js?v=cfaacaaa74ff';
-import {available,capacity} from './nest-seats.js?v=cfaacaaa74ff';
-import {canAct,canRide,verbOf} from './nest-play.js?v=cfaacaaa74ff';
-import {chores} from './nest-chores.js?v=cfaacaaa74ff';
-import {canCast,gleams,isSpecial} from './nest-spells.js?v=cfaacaaa74ff';
-import {soundOf} from './nest-acts.js?v=cfaacaaa74ff';
-import {refusal} from './nest-share.js?v=cfaacaaa74ff';
+import {isStair,items} from './nest-data.js?v=e6205a3a1187';
+import {available,capacity} from './nest-seats.js?v=e6205a3a1187';
+import {canAct,canRide,verbOf} from './nest-play.js?v=e6205a3a1187';
+import {chores} from './nest-chores.js?v=e6205a3a1187';
+import {canCast,gleams,isSpecial} from './nest-spells.js?v=e6205a3a1187';
+import {soundOf} from './nest-acts.js?v=e6205a3a1187';
+import {refusal} from './nest-share.js?v=e6205a3a1187';
 
 // One use for each piece, the most lively one first.
 export function useOf(id){

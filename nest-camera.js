@@ -1,8 +1,8 @@
 // The camera of Tổ Ấm. From above it is a map: the land stays under the fingers
 // that move it. The rear camera turns with the walk. In first person the
 // player looks around from eye height without orbiting the character.
-import {items} from './nest-data.js?v=cfaacaaa74ff';
-import {covers,edge,footprint,kindAt,lean,storey,wallHigh} from './nest-rules.js?v=cfaacaaa74ff';
+import {items} from './nest-data.js?v=e6205a3a1187';
+import {covers,edge,footprint,kindAt,lean,storey,wallHigh} from './nest-rules.js?v=e6205a3a1187';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=(dt,rate)=>1-Math.exp(-dt*rate);
 export const turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // How much each camera takes in, in degrees: [screen on its side, held upright].
@@ -47,11 +47,25 @@ export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false
  // chase: either camera attached to the player. held: a finger is on the picture. swayed: when the
  // player last turned or moved the view.
  let mode='free',chase=false,held=false,swayed=-1e9,went=-1e9,spin=0,rise=0,boom=99,lift=0,late=false,fov=0,reach=[2.4,9],glide=null,trail=[];
- let tour=null;
+ let tour=null,vast=0;
  const lens=(on=chase)=>lenses[on?mode==='first'?'first':'chase':'land'][see.w<see.h?1:0];
  // How far away the camera stands to see so much ground in the free part of the picture.
  function fits(across,deep){const t=Math.tan(lens(false)*Math.PI/360)*2/see.h;return Math.max(across/(t*free.w),deep/(t*free.h))}
  const overview=(k=1)=>{const l=lot();return fits(l.w+1,l.d*.85+5)*k};
+ // Stand back until every given point [x,y,z] is in the free part of the picture, and
+ // aim at the height that needs the least distance: a palace is taller than its lot.
+ function embrace(points){
+  const t=Math.tan(lens(false)*Math.PI/360)/see.h,side=t*free.w*.96,up=t*free.h*.94,c=Math.cos(goal.pitch),s=Math.sin(goal.pitch),a=Math.sin(goal.yaw),b=Math.cos(goal.yaw),top=Math.max(...points.map(p=>p[1]));
+  const tries=[];
+  for(let i=0;i<=24;i++){
+   const y0=top*i/24;let d=9;
+   for(const [x,y,z] of points){const dx=x-goal.x,dy=y-y0,dz=z-goal.z,out=dx*a+dz*b,near=out*c+dy*s;d=Math.max(d,near+Math.abs(dx*b-dz*a)/side,near+Math.abs(dy*c-out*s)/up)}
+   tries.push([d,y0])
+  }
+  // A tall narrow screen leaves room above and below: stay in the middle of it.
+  const least=Math.min(...tries.map(q=>q[0]))*1.01,good=tries.filter(q=>q[0]<=least);
+  goal.y=(good[0][1]+good.at(-1)[1])/2;goal.dist=vast=least
+ }
  // Keep the editing limits on the player's plot. While walking, let the whole
  // street fit at any bearing, with room above the roofs and in front of the lens.
  const panorama=lots=>{
@@ -64,7 +78,7 @@ export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false
   if(chase){goal.pitch=clamp(goal.pitch,-.1,1.2);goal.dist=clamp(goal.dist,...reach);return}
   // A little further than the edge, and it comes back by itself: see step().
   const b=bounds(),soft=held?1.6:0;for(const k of ['x','z'])goal[k]=clamp(goal[k],b[k][0]-soft,b[k][1]+soft);
-  goal.pitch=clamp(goal.pitch,open()?.12:.3,1.5);goal.dist=clamp(goal.dist,4,Math.max(16,overview(1.12),street()?panorama(b):0))
+  goal.pitch=clamp(goal.pitch,open()?.12:.3,1.5);goal.dist=clamp(goal.dist,4,Math.max(16,overview(1.12),open()?vast*1.05:0,street()?panorama(b):0))
  }
  // Fit every corner of the tilted box in the visible area, including the corners
  // closer to the lens. Use the final drawer dimensions, not the previous frame.
@@ -224,7 +238,7 @@ export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false
   settle(dt)
  }
  return {
-  eye,goal,pose,moving,watch,get touring(){return !!tour},drop(){const q=tour;if(!q)return;tour=null;camera.fov=fov;camera.updateProjectionMatrix();if(!q.back)q.done?.()},limit,resize,settle,step,show,hold,orbit,drag,fits,overview,framePiece,stopGlide(){glide=null},
+  eye,goal,pose,moving,watch,embrace,ordinary(){vast=0},get touring(){return !!tour},drop(){const q=tour;if(!q)return;tour=null;camera.fov=fov;camera.updateProjectionMatrix();if(!q.back)q.done?.()},limit,resize,settle,step,show,hold,orbit,drag,fits,overview,framePiece,stopGlide(){glide=null},
   get chase(){return chase},get mode(){return mode},
   // Another camera, or the same one for something larger. near, far: how close
   // and how far the fingers can bring it.

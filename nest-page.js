@@ -1,13 +1,13 @@
 // The page over the home: its frame, the bar, the buttons for the view, the dock and the hint line.
-import {items,levels,isStair} from './nest-data.js?v=cfaacaaa74ff';
-import {riseOf} from './nest-rise.js?v=cfaacaaa74ff';
-import {judge,newJobs} from './nest-orders.js?v=cfaacaaa74ff';
-import * as view from './nest-view.js?v=cfaacaaa74ff';
-import {icon,money} from './nest-view.js?v=cfaacaaa74ff';
-import {nestScene} from './nest-scene.js?v=cfaacaaa74ff';
-import {outingHTML,outings} from './nest-outing.js?v=cfaacaaa74ff';
-import {lightsOf} from './nest-use.js?v=cfaacaaa74ff';
-import {guide as guideOf,guideHTML} from './nest-guide.js?v=cfaacaaa74ff';
+import {items,levels,isStair} from './nest-data.js?v=e6205a3a1187';
+import {riseOf} from './nest-rise.js?v=e6205a3a1187';
+import {judge,newJobs} from './nest-orders.js?v=e6205a3a1187';
+import * as view from './nest-view.js?v=e6205a3a1187';
+import {icon,money} from './nest-view.js?v=e6205a3a1187';
+import {nestScene} from './nest-scene.js?v=e6205a3a1187';
+import {outingHTML,outings} from './nest-outing.js?v=e6205a3a1187';
+import {lightsOf} from './nest-use.js?v=e6205a3a1187';
+import {guide as guideOf,guideHTML} from './nest-guide.js?v=e6205a3a1187';
 
 export const modes=[['walk','walk','Dạo chơi'],['deco','sofa','Trang trí'],['build','hammer','Xây nhà'],['paint','brush','Sơn sửa'],['jobs','mail','Đơn khách']];
 export const views={
@@ -112,7 +112,7 @@ export function nestPage(app){
  function layout(){
   if(!ui.alive||!ui.scene)return;
   const land=wide(),at=q=>{const e=find(q);return e&&!e.hidden?e.getBoundingClientRect():null},r=box.getBoundingClientRect(),c=at('.nsView'),panelAt=at('.nsDrawer'),low=panelAt||at('.nsDock');
-  ui.scene.inset(ui.shooting?{top:0,right:0,bottom:0,left:0}:{top:find('.nsHead').getBoundingClientRect().bottom-c.top+(ui.guide?.cover||0),right:land&&panelAt?c.right-panelAt.left:0,bottom:!land&&panelAt?c.bottom-panelAt.top:0,left:0});
+  ui.scene.inset(ui.shooting?{top:0,right:0,bottom:ui.shooting==='try'?c.bottom-at('.nsShoot').top:0,left:0}:{top:find('.nsHead').getBoundingClientRect().bottom-c.top+(ui.guide?.cover||0),right:land&&panelAt?c.right-panelAt.left:0,bottom:!land&&panelAt?c.bottom-panelAt.top:0,left:0});
   if(ui.closeUp)app.fitHeld();
   box.style.setProperty('--drawer',(land||!low?0:r.bottom-low.top)+'px');reveal()
  }
