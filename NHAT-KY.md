@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 27/12/2026 · Tổ Ấm: dựng lại thú ngân hà, hết lộ khung và chớp giật (PR SOPR)
+## 27/12/2026 · Tổ Ấm: dựng lại thú ngân hà, hết lộ khung và chớp giật (PR 120)
 
 - Hươu, kỳ lân, cáo, sư tử, cá voi mẹ và con, cá đuối, sứa đều dựng lại từ đầu. Thân liền khối có cơ, mặt, tai, móng. Da là trời sao nhiều lớp có chòm sao và thiên hà nhỏ, viền sáng, bờm và đuôi bằng lụa sáng bay theo gió. Mỗi loài một màu: hươu xanh, kỳ lân tím hồng, cáo ba đuôi xanh lục, sư tử lửa. Ban ngày cùng mẫu đó màu ngọc trai và vàng.
 - Hết lộ khung: trước đây thân ghép từ nhiều mảnh chồng nhau và trong suốt khi hiện ra hoặc mờ đi nên thấy phần bên trong. Giờ thân kín, chỉ mặt ngoài được vẽ.
