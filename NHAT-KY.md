@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 28/12/2026 · Tổ Ấm: ba bộ Tele siêu phẩm
+
+- Cửa hàng Hiệu ứng Tele có nhóm Siêu phẩm: Phượng Hoàng Lửa 900, Song Long Chầu Nguyệt 1.400, Cổng Thần Vũ Trụ 2.200 kim cương. Giá sửa trong admin ở nhóm Hiệu ứng Tele.
+- Mỗi bộ dài 4 đến 5 giây, trời tối lại, có tiếng riêng, chạy cả lúc rời đi và lúc tới nơi khi về nhà. Rồng quấn trước và sau nhân vật, nhân vật luôn thấy rõ.
+- Bạn cùng nhà cũng thấy hiệu ứng, chỉ tối quanh người vừa tới. Máy chậm tự giảm số điểm ảnh của hiệu ứng.
+- Đã chạy bài test mua, trang bị, Tele ở bốn cỡ màn và xem trên máy ảo. Chưa đo độ mượt, chưa nghe tiếng trên máy thật.
+
 ## 27/12/2026 · Tổ Ấm: Tele về nhà, hiệu ứng Tele hết chéo (PR 115)
 
 - Đang ở nhà người khác, bấm nút quay lại hoặc Về nhà mình thì hiệu ứng Tele chạy ở chỗ đang đứng rồi chạy lần nữa trước cửa nhà mình. Dùng mẫu đang trang bị. Bấm quay lại nhiều lần không thoát ra sảnh.

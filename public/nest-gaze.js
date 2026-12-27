@@ -16,7 +16,7 @@ export function wordsOf(kind,dark){const q=calls[kind];return q?.[dark?'night':'
 export function nestGaze(app){
  const {ui,box,find,tone}=app;
  let looked=0,shown='';const seen=new Set();
- const calm=()=>ui.mode==='walk'&&ui.scene.hero&&!ui.arriving&&!ui.guide?.on&&!ui.sheetName&&!ui.shooting&&!ui.outing?.on()&&!ui.scene.crossing;
+ const calm=()=>ui.mode==='walk'&&ui.scene.hero&&!ui.arriving&&!ui.guide?.on&&!ui.sheetName&&!ui.shooting&&!ui.outing?.on()&&!ui.scene.crossing&&!document.querySelector('.nsFlash.grand');
  // The first that the player has neither seen nor waved away.
  const next=()=>calm()?ui.scene.rare.find(q=>q.left>enough&&!seen.has(q.id)):null;
  function hide(){if(shown){shown='';find('.nsCall').hidden=true}}

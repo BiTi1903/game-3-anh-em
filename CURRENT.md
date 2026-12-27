@@ -57,6 +57,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Tổ Ấm: ba bộ Tele siêu phẩm mua bằng kim cương. Chưa đo độ mượt và chưa nghe tiếng trên máy thật.
 - Tổ Ấm: nút quay lại ở nhà người khác chạy hiệu ứng Tele về nhà, vòng sáng Tele nằm đúng mặt đất. Chưa thử trên điện thoại thật.
 - Tổ Ấm: khách lái xe của chủ nhà tới cầu thì xe về chỗ cũ, khách đi bộ qua. Chưa thử bằng hai máy thật.
 - Sảnh: Tổ Ấm lên bãi cỏ cạnh Vườn Hộ Vệ, Danh Vọng xuống thanh dưới. Chưa thử trên điện thoại thật.
