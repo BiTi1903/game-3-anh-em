@@ -64,7 +64,7 @@ export function chefs(kit){
   if(armed)chefGun(kit,who);
   const {effects}=who;
   yield;
-  who.fabricMotion=yield* adorn(look,a,top,limbs,{bothSides,carve,sculpt,tailor,compact,silk:cloths,group,bar,ball,ring,cyl,box,glow,jewel,batch,star,color,apron,trim,bottom,boot,gold:metal(look)});
+  who.fabricMotion=yield* adorn(look,a,top,limbs,{geo:kit.geo,mesh:kit.mesh,bothSides,carve,sculpt,tailor,compact,silk:cloths,group,bar,ball,ring,cyl,box,glow,jewel,batch,star,color,apron,trim,bottom,boot,gold:metal(look)});
   chefMotion(kit,who);
   const {move,animate,animated}=who;
   if(who.arenaKit)chefTeamKit(kit,who);
