@@ -302,8 +302,11 @@ test('A friend can walk through a home without seeing the rest of the save',asyn
  const [none]=await list(undefined,host);assert.equal(none.name,'Khách');assert.equal(none.level,0);assert.equal((await list(undefined,host)).length,1);
  assert.deepEqual((await list('chủ')).map(f=>f.name),(await list('Chủ')).map(f=>f.name));assert.deepEqual(await list('Không ai'),[]);
  const seen=await (await ask({garden:'home',target:homes[0].id},guest)).json();
- assert.deepEqual(Object.keys(seen.nest).sort(),['bridge','finds','hour','level','plan','score','season','shine','sky']);assert.deepEqual(Object.keys(seen.nest.finds),['xuan','ha','thu','dong']);assert.equal(seen.nest.hour,'auto');assert.equal(seen.nest.level,3);assert.ok(seen.nest.score>300);
+ assert.deepEqual(Object.keys(seen.nest).sort(),['bridge','finds','hour','level','locked','plan','score','season','shine','sky']);assert.deepEqual(Object.keys(seen.nest.finds),['xuan','ha','thu','dong']);assert.equal(seen.nest.hour,'auto');assert.equal(seen.nest.level,3);assert.ok(seen.nest.score>300);
  assert.deepEqual(seen.nest.plan,encode(decode(nest.plan,{level:3,own:nest.own})));assert.doesNotMatch(JSON.stringify(seen),/4321|coins|own/);
+ // Friends are those the owner has called on. The owner may open the home to all, or to nobody.
+ const may=async()=>(await (await ask({garden:'home',target:homes[0].id},guest)).json()).nest.locked,friends=list=>db.prepare("UPDATE player_saves SET data=json_set(data,'$.friends',json(?)) WHERE json_extract(data,'$.name')='Chủ Nhà'").run(JSON.stringify(list));
+ assert.equal(await may(),'friends');put({...nest,share:'all'});assert.equal(await may(),'');put(nest);friends([none.id]);assert.equal(await may(),'');put({...nest,share:'none'});assert.equal(await may(),'none');put(nest);
  // Furniture its owner does not have is left out of the picture.
  put({...nest,plan:{...nest.plan,i:[...nest.plan.i,['piano',0,0,0,0,0,0,100]]}});
  assert.ok(!(await (await ask({garden:'home',target:homes[0].id},guest)).json()).nest.plan.i.some(r=>r[0]==='piano'));

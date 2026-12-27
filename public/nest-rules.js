@@ -1,4 +1,5 @@
 import {openSky} from './nest-weather.js';
+import {isShare,shareOf} from './nest-share.js';
 import {bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,jobs,shine,cosy,rooms as roomKinds,maxFloors} from './nest-data.js';
 import {vipAllowed} from './nest-vip.js';
 import {fairLadder,isPrize} from './nest-ladder.js';
@@ -192,6 +193,7 @@ export function nestState(raw){
  const collection=pick(raw.portals,paidPortal);
  return {
   bridge:typeof raw.bridge==='string'&&Object.hasOwn(bridges,raw.bridge)?raw.bridge:'wood',
+  share:shareOf(raw.share),
   portals:collection,portal:collection.includes(raw.portal)?raw.portal:'mist',
   v:1,start:raw.start,level,own,skins:pick([...pack.skins,...Object.keys(raw.jobs||{}).map(k=>jobs[k-1]?.skin),...(Array.isArray(raw.skins)?raw.skins:[])],k=>typeof k==='string'&&/^[a-z]\d+$/.test(k)&&!!skins[k[0]]?.[k.slice(1)]),
   shine:table(raw.shine,k=>Object.hasOwn(items,k),2),jobs:table(raw.jobs,k=>Number(k)>0&&!!jobs[k-1],3),
@@ -267,7 +269,7 @@ export const packs=plans.map(({name,say,look,extra,skins:paid})=>{
 });
 
 // ---- The server's check ----------------------------------------------------
-const keys=['bridge','portals','portal','v','start','level','own','skins','shine','jobs','plan','saves','day','order','look','guide','finds'];
+const keys=['bridge','share','portals','portal','v','start','level','own','skins','shine','jobs','plan','saves','day','order','look','guide','finds'];
 // The gold a save spent on the home, or false when something was not paid for.
 // The layout itself earns nothing on the server, so it is only kept small.
 export function validNest(next,prev){
@@ -279,6 +281,7 @@ export function validNest(next,prev){
  if(JSON.stringify([now.plan,now.saves,now.look]).length>400000)return false;
  if(now.guide!==undefined&&!(Array.isArray(now.guide)&&now.guide.length<=lessons.length&&now.guide.every(k=>lessons.includes(k))))return false;
  if(now.bridge!==undefined&&(typeof now.bridge!=='string'||!Object.hasOwn(bridges,now.bridge)))return false;
+ if(now.share!==undefined&&!isShare(now.share))return false;
  if(!validFinds(now.finds,old?.finds))return false;
  const was=old||{level:1,own:pack.own,skins:pack.skins,shine:{},jobs:{}},plain=v=>v&&typeof v==='object'&&!Array.isArray(v);
  if(!plain(now.own)||!plain(now.shine)||!plain(now.jobs)||!Array.isArray(now.skins))return false;

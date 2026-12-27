@@ -9,6 +9,13 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Khi bước vào nhà, cạnh nút camera hiện gợi ý **Xem bằng góc thứ nhất**. Bấm là đổi, bấm dấu đóng thì không nhắc lại trong lần chơi đó.
 - Ở góc thứ nhất, nút xem tường và xem mái được ẩn vì không cần.
 - Đã thử trên máy ảo ở 390x844, 844x390 và 320x568, nhà một tầng và hai tầng. Chưa thử trên điện thoại thật.
+## 27/12/2026 · Tổ Ấm: chủ nhà chọn ai được dùng đồ
+
+- Trong Tổ Ấm, nút ba chấm có mục **Ai được dùng đồ**: Bạn bè (mặc định), Tất cả mọi người, Chỉ mình tôi. Áp dụng cho ngồi, nằm, chơi, lái xe, bật đèn, phát nhạc. Đi lại và cầu thang luôn dùng được.
+- Bạn bè là người mà chủ nhà đã sang thăm nhà hoặc vườn, tối đa 24 người gần nhất.
+- Khách không được dùng thì thấy chữ **Chỉ xem** cạnh tên nhà và lý do khi chạm vào đồ. Chủ nhà đổi lúc khách đang ở đó thì khách biết ngay, đang ngồi hay đang chơi thì dừng.
+- Chủ nhà không ở Tổ Ấm thì khách qua cầu có thể thấy lựa chọn cũ tới 10 phút. Ghé chơi từ danh sách bạn luôn lấy lựa chọn mới.
+- Chưa thử trên hai điện thoại thật.
 
 ## 27/12/2026 · Tổ Ấm: rồng và cá voi chỉ bay ngoài trời, mọi người thấy chung một con
 
