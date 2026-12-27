@@ -33,6 +33,9 @@ const fireOf=`if(vSurf.x<.045){
  float fireH=fract(sin(dot(fireI,vec3(12.9898,78.233,37.719)))*43758.5453),fireS=step(.84,fireH)*smoothstep(.5,.16,max(fireF.x,max(fireF.y,fireF.z)));
  totalEmissiveRadiance+=mix(vec3(1.),.5+.5*cos(6.2832*(fireH*9.+vec3(0.,.33,.67))),.4)*fireS*.95;
 }`;
+// Snow melts on water: whatever is level and as blue as a pond, and all that a
+// model has drawn with the look 'wet', for water of another colour.
+const openWater='airSnow*=1.-max(step(1.5,vSurf.x),smoothstep(.1,.26,min(diffuseColor.g,diffuseColor.b)-diffuseColor.r)*smoothstep(.93,.97,airUp));';
 // `air` lets snow, rain and autumn reach a material: 'roof' and 'rim' are always
 // outdoors, 'leaf', 'ground' and 'rim' also turn red and gold. `floor` takes the
 // soft contact shadows kept in the map's alpha. `night` lets the glowing parts
@@ -65,7 +68,7 @@ if(airCover+airWet+airFallen>.002){
  float airUp=${air==='rim'?'step(-.42,vSpot.y)':'normalize(vFace).y*(gl_FrontFacing?1.:-1.)'},airFree=${air==='roof'||air==='rim'?'1.':'airOpen()'},airN=airNoise(vSpot.xz*.42${air==='roof'?'':'+vSpot.y'})*.62+airNoise(vSpot.xz*1.9${air==='roof'?'':'+vSpot.y*2.3'})*.38;
 ${air==='item'||air==='roof'?' airN=.2+airN*.35;':` float airGreen=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*7.,0.,1.)*airFree*airFallen;
  diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.62,.13,.02),vec3(.95,.50,.05),airNoise(vSpot.xz*.9+vSpot.y))*(.3+diffuseColor.g*1.5),airGreen*${air==='leaf'?'.9':'.5'});`}
- airSnow=airFree*smoothstep(${air==='item'?'.5,.95':'.2,.7'},airUp)*smoothstep(airN*.8,airN*.8+.35,airCover*1.15);airDamp=airFree*airWet*smoothstep(.3,.8,airUp)*(1.-airSnow);
+ airSnow=airFree*smoothstep(${air==='item'?'.5,.95':'.2,.7'},airUp)*smoothstep(airN*.8,airN*.8+.35,airCover*1.15);${air==='item'&&surf?openWater:''}airDamp=airFree*airWet*smoothstep(.3,.8,airUp)*(1.-airSnow);
  diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.3*airDamp),vec3(.84,.9,.97),airSnow);
 }`);
   if(surf)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=vSurf.x;'+(air?wetShine:'')).replace('#include <metalnessmap_fragment>','float metalnessFactor=vSurf.y;'+(air?'metalnessFactor*=1.-airSnow;':'')).replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*vSurf.z*glowPower;diffuseColor.rgb*=1.-vSurf.z*.55;'+(material.isMeshStandardMaterial?fireOf:''));
