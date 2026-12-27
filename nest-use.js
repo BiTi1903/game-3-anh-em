@@ -1,11 +1,12 @@
 // What a piece of the home offers somebody who walks up to it, and what happens
 // then. The button beside the player and a tap on the piece both come here.
-import {items} from './nest-data.js?v=d38629e638a6';
-import {available,capacity} from './nest-seats.js?v=d38629e638a6';
-import {canAct,canRide,verbOf} from './nest-play.js?v=d38629e638a6';
-import {chores} from './nest-chores.js?v=d38629e638a6';
-import {canCast,gleams,isSpecial} from './nest-spells.js?v=d38629e638a6';
-import {soundOf} from './nest-acts.js?v=d38629e638a6';
+import {items} from './nest-data.js?v=49ec145ba19e';
+import {available,capacity} from './nest-seats.js?v=49ec145ba19e';
+import {canAct,canRide,verbOf} from './nest-play.js?v=49ec145ba19e';
+import {chores} from './nest-chores.js?v=49ec145ba19e';
+import {canCast,gleams,isSpecial} from './nest-spells.js?v=49ec145ba19e';
+import {soundOf} from './nest-acts.js?v=49ec145ba19e';
+import {refusal} from './nest-share.js?v=49ec145ba19e';
 
 // One use for each piece, the most lively one first.
 export function useOf(id){
@@ -52,7 +53,7 @@ export function switchAll(home){
 }
 
 export function nestUse(app){
- const {ui,tone,toast,mine,done,castOn}=app;
+ const {ui,tone,toast,mine,done,castOn,bar}=app;
  const noWay=it=>{tone('error');toast('Chưa có lối đi tới '+items[it.id].name.toLowerCase()+'.')};
  // Beds, chairs, lamps, stairs and everything that only makes a sound. `at` is
  // where a finger touched the piece. True when the piece has answered.
@@ -78,10 +79,25 @@ export function nestUse(app){
   if(kind==='sound'){tone(soundOf(it.id));if(at)scene.go(it.f,it.x,it.z);else scene.face(it);return true}
   return false
  }
+ // In the home of somebody who keeps the things to themselves. Stairs are a way, not a thing.
+ const locked=it=>ui.ctx.kind==='guest'&&!!ui.ctx.locked&&!['','stairs'].includes(useOf(it.id));
+ const whyLocked=()=>ui.ctx.kind==='guest'&&ui.ctx.locked?refusal(ui.ctx.locked,ui.ctx.name):'';
+ function refuse(){tone('error');toast(whyLocked())}
+ // The owner has just chosen anew. A guest who sits, plays or drives stops.
+ function lockTo(why){
+  if(ui.ctx.kind!=='guest'||ui.ctx.locked===why)return;
+  ui.ctx.locked=why;bar();
+  if(!why){toast('Bạn dùng được đồ trong nhà '+ui.ctx.name+' rồi.');return}
+  const {playing,hero}=ui.scene;
+  // A car from another home is not a thing of this one.
+  if(playing){if(!playing.foreign){if(playing.kind==='ride')ui.outing.cut();else ui.outing.off()}}
+  else if(hero?.rest)ui.outing.off();
+  toast(whyLocked())
+ }
  // Only the owner has this button.
  function lights(){
   const now=mine()&&switchAll(ui.home);if(!now)return;
   ui.scene.refresh('items');tone('adjust',now==='on'?40:10);done();toast(now==='on'?'Đã bật lại đèn.':'Đã tắt hết đèn trong nhà.')
  }
- return {useAt,lights};
+ return {useAt,lights,locked,refuse,whyLocked,lockTo};
 }

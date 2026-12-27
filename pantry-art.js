@@ -1,6 +1,6 @@
-import * as T from './three.module.min.js?v=d38629e638a6';
-import {Batch,surface,cached,leaf,berry,emblem,pi,tau,ivory,gold,mint,mix} from './kitchen-geometry.js?v=d38629e638a6';
-export {hand,animateHand,utensil} from './kitchen-hands.js?v=d38629e638a6';
+import * as T from './three.module.min.js?v=49ec145ba19e';
+import {Batch,surface,cached,leaf,berry,emblem,pi,tau,ivory,gold,mint,mix} from './kitchen-geometry.js?v=49ec145ba19e';
+export {hand,animateHand,utensil} from './kitchen-hands.js?v=49ec145ba19e';
 const {sin,cos,max,min}=Math;
 
 // The counters, the grip and the raycast all use these same world units.

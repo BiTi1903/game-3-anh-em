@@ -1,5 +1,5 @@
-import {site} from './site.js?v=d38629e638a6';
-import {glyph} from './scene-ui.js?v=d38629e638a6';
+import {site} from './site.js?v=49ec145ba19e';
+import {glyph} from './scene-ui.js?v=49ec145ba19e';
 // The owner gives a one-time code after checking who is asking. Codes that players
 // saved before the game stopped giving them out still work here.
 export function openRecovery(api,account){

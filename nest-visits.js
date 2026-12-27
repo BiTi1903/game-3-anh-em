@@ -1,12 +1,12 @@
 // Visits: finding friends, calling on them, and the neighbours over the bridge.
-import {knownFriends,rememberFriend} from './known-friends.js?v=d38629e638a6';
-import {walkways} from './nest-walk.js?v=d38629e638a6';
-import {decode} from './nest-rules.js?v=d38629e638a6';
-import * as view from './nest-view.js?v=d38629e638a6';
-import {openSky} from './nest-weather.js?v=d38629e638a6';
-import {neighbourhood} from './nest-neighbours.js?v=d38629e638a6';
-import {offlineTime} from './plaza.js?v=d38629e638a6';
-import {cover,sips} from './nest-loading.js?v=d38629e638a6';
+import {knownFriends,rememberFriend} from './known-friends.js?v=49ec145ba19e';
+import {walkways} from './nest-walk.js?v=49ec145ba19e';
+import {decode} from './nest-rules.js?v=49ec145ba19e';
+import * as view from './nest-view.js?v=49ec145ba19e';
+import {openSky} from './nest-weather.js?v=49ec145ba19e';
+import {neighbourhood} from './nest-neighbours.js?v=49ec145ba19e';
+import {offlineTime} from './plaza.js?v=49ec145ba19e';
+import {cover,sips} from './nest-loading.js?v=49ec145ba19e';
 
 export function nestVisits(app){
  const {ui,name,profile,tone,toast,esc,offline,visit,find,mine,free,picture,count,bar,dock,drawer,setMode,skyline,furnish,openSheet,shut,visitor}=app;
@@ -58,7 +58,7 @@ export function nestVisits(app){
   },450)
  }
  function enterGuest(id,who,nest,next){
-  rememberFriend(id);shut();ui.outing.cut();ui.level=nest.level;ui.home=next;ui.ctx={kind:'guest',bridge:nest.bridge,id,name:who,score:nest.score,shine:nest.shine,finds:nest.finds};lane?.keep(id,who,nest);ui.last=picture();ui.past=[];ui.ahead=[];
+  rememberFriend(id);shut();ui.outing.cut();ui.level=nest.level;ui.home=next;ui.ctx={kind:'guest',locked:nest.locked||'',bridge:nest.bridge,id,name:who,score:nest.score,shine:nest.shine,finds:nest.finds};lane?.keep(id,who,nest);ui.last=picture();ui.past=[];ui.ahead=[];
    ui.scene.leave();ui.scene.view.f=0;ui.onFloor=0;ui.scene.load(ui.home,ui.level);ui.scene.setAir(openSky(),{now:true,calm:false});ui.scene.frameAll({yaw:.62,now:true});setMode('walk');
  }
  async function teleport(target,door){
@@ -99,7 +99,7 @@ export function nestVisits(app){
    if(change)await scene.prepare(sips());
    if(!ui.alive)return;
    way.close();tone('unlock');app.flash(ui.state.portal,scene.hero);app.announceArrival();
-   toast('Đã đến cạnh '+friend.name+'.')
+   toast((change&&app.whyLocked())||'Đã đến cạnh '+friend.name+'.')
   }catch(e){way.close();if(ui.alive)toast(e.message||'Chưa thể Tele. Thử lại nhé.')}
   finally{ui.arriving=null;way.close()}
  }
@@ -109,7 +109,7 @@ export function nestVisits(app){
    const {nest,name:who}=await visit({garden:'home',target:id});if(!ui.alive||way.open)return;
    const next=decode(nest.plan,{level:nest.level}),rest=sips();way.step(.3,'Đang sang nhà '+who+'…');if(!await furnish(way,rest,next.items,.35,.85)||way.open)return;
    way.take(null);enterGuest(id,who,nest,next);
-   way.step(.92);await ui.scene.prepare(rest);if(!ui.alive)return;await way.done();tone('bloom')
+   way.step(.92);await ui.scene.prepare(rest);if(!ui.alive)return;await way.done();tone('bloom');if(app.whyLocked())toast(app.whyLocked())
   }catch(e){way.close();if(ui.alive)toast(e.message||'Nhà này tạm đóng cửa.')}
  }
  // Friends live on the islands beside this one. A bridge leads over, and the
@@ -139,10 +139,10 @@ export function nestVisits(app){
  function land(n){
   if(!ui.alive||ui.mode!=='walk')return;
   shut();ui.trial=null;ui.past=[];ui.ahead=[];ui.onFloor=0;ui.unsaved=false;ui.level=n.level;
-  if(n.id){rememberFriend(n.id);ui.ctx={kind:'guest',bridge:n.nest.bridge,id:n.id,name:n.who,score:n.nest.score,shine:n.nest.shine,finds:n.nest.finds};ui.home=decode(n.nest.plan,{level:ui.level})}
+  if(n.id){rememberFriend(n.id);ui.ctx={kind:'guest',locked:n.nest.locked||'',bridge:n.nest.bridge,id:n.id,name:n.who,score:n.nest.score,shine:n.nest.shine,finds:n.nest.finds};ui.home=decode(n.nest.plan,{level:ui.level})}
   else{ui.ctx={kind:'mine'};ui.level=ui.state.level;ui.home=decode(ui.state.plan,{level:ui.level,own:ui.state.own,paid:ui.state.skins})}
   ui.last=picture();ui.scene.walkOn(n,ui.home,ui.level);ui.scene.setAir(openSky(),{calm:false});count();
-  dock();bar();drawer();visitor();skyline();tone('bloom');toast(n.id?'Bạn đang ở nhà '+n.who+'. Qua cầu để về.':'Về tới nhà rồi!');nextDoor()
+  dock();bar();drawer();visitor();skyline();tone('bloom');toast(app.whyLocked()||(n.id?'Bạn đang ở nhà '+n.who+'. Qua cầu để về.':'Về tới nhà rồi!'));nextDoor()
  }
  return {findFriends,searchFriends,callOn,teleport,nextDoor,crossTo};
 }

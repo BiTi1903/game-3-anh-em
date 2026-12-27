@@ -1,12 +1,14 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels,portals,bridges} from './nest-data.js?v=d38629e638a6';
-import {hasSkin,nestState,packs,shineCost} from './nest-rules.js?v=d38629e638a6';
-import {judge} from './nest-orders.js?v=d38629e638a6';
-import * as view from './nest-view.js?v=d38629e638a6';
-import {kindOf,lacks} from './nest-price.js?v=d38629e638a6';
-import {site} from './site.js?v=d38629e638a6';
-import {cover} from './nest-loading.js?v=d38629e638a6';
-import {modes,views} from './nest-page.js?v=d38629e638a6';
+import {items,levels,portals,bridges} from './nest-data.js?v=49ec145ba19e';
+import {hasSkin,nestState,packs,shineCost} from './nest-rules.js?v=49ec145ba19e';
+import {judge} from './nest-orders.js?v=49ec145ba19e';
+import * as view from './nest-view.js?v=49ec145ba19e';
+import {kindOf,lacks} from './nest-price.js?v=49ec145ba19e';
+import {site} from './site.js?v=49ec145ba19e';
+import {cover} from './nest-loading.js?v=49ec145ba19e';
+import {isShare,shares} from './nest-share.js?v=49ec145ba19e';
+import {knownFriends} from './known-friends.js?v=49ec145ba19e';
+import {modes,views} from './nest-page.js?v=49ec145ba19e';
 
 export function nestTaps(app){
  const {
@@ -26,6 +28,7 @@ export function nestTaps(app){
  }
  const actions={
   bridges(){openSheet('bridges',view.bridgeShop(ui.state));tone('more')},
+  shares(){openSheet('shares',view.shareSheet(ui.state,knownFriends().length));tone('more')},
   portals(){shop();tone('more')},
   equipPortal(){
    const state=ui.state,q=portals[chosen];if(!q||chosen===state.portal)return;
@@ -138,6 +141,9 @@ export function nestTaps(app){
   if(d.job){takeJob(Number(d.job));return}
   if(d.bridge&&mine()&&Object.hasOwn(bridges,d.bridge)){
    ui.state.bridge=d.bridge;remember();shut();tone('apply');app.nextDoor();toast('Đã chọn '+bridges[d.bridge].name+' cho nửa cầu nhà mình.');return
+  }
+  if(d.share&&mine()&&isShare(d.share)){
+   ui.state.share=d.share;remember();app.tellShare();shut();tone('apply');toast(shares[d.share].done);return
   }
   if(d.portal){shop(d.portal);tone('tab',1);return}
   if(d.tele){app.teleport(d.tele);return}
