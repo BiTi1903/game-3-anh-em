@@ -8,7 +8,7 @@ import {canAct,canRide} from './nest-play.js';
 
 export function nestTouch(app){
  const {
-  ui,tone,toast,find,scope,paints,free,done,jump,drawer,useAt,hold,drop,glow,after,buyHeld,stow,change,handTool,draft,surface,
+  ui,tone,toast,find,scope,paints,free,done,jump,drawer,useAt,locked,refuse,hold,drop,glow,after,buyHeld,stow,change,handTool,draft,pull,surface,
   paintAt,hangDoor
  }=app;
  // Where the pointer of a drag points for a piece that a table, a floor or a wall may
@@ -61,6 +61,7 @@ export function nestTouch(app){
    if(bridge)app.crossTo(bridge);else if(p)ui.scene.driveTo(p.x,p.z);
    return
   }
+  if(it&&locked(it)){refuse();return}
   // A fire goes on and off with a tap. The button beside it is for warming up.
   if(it&&(canRide(it.id)||canAct(it.id))&&it.id!=='campfire'&&ui.scene.playing?.it!==it){ui.outing.cut();ui.outing.use(it);return}
   if(ui.outing.on()){const same=ui.scene.playing.it===it;ui.outing.off();if(same)return}
@@ -112,6 +113,7 @@ export function nestTouch(app){
    }
    if(ui.tool==='door')return {...turn,tap:()=>hangDoor(e)};
    if(ui.tool==='roof'||ui.tool==='ground')return turn;
+   if(ui.tool==='join')return pull(e)||{...turn,tap:()=>toast('Chạm hoặc kéo đúng vào tường của một phòng.')};
    return draft(e)||turn
   }
   const point=e=>({x:e.clientX,y:e.clientY,button:e.button});

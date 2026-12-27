@@ -10,6 +10,23 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Cửa và cửa sổ có giá tính từng cái như đồ đạc, gỡ ra thì gắn lại chỗ khác không mất tiền. Cửa đã gắn từ trước giữ nguyên.
 - Chín món cơ bản miễn phí, đặt bao nhiêu cũng được: ghế đôn tròn, giường đơn, bàn ăn nhỏ, ghế ăn, đèn bàn, thảm chùi chân, bụi cây tròn, hàng rào gỗ trắng, lối đá. Admin đổi ở nhóm Đồ trang trí, cột **Miễn phí**.
 - Đã chạy bài test Tổ Ấm và thử trong trình duyệt màn dọc, ngang, máy tính. Chưa thử trên điện thoại thật.
+## 27/12/2026 · Tổ Ấm: xây nhà tự nối và có nút soát chỗ thiếu (PR 102)
+
+- Vẽ phòng gần phòng cũ thì tự dính vào tường chung, không còn khe 1 ô. Vẽ tường gần tường khác thì tự nối, có ghi còn hở đầu nào. Kích thước hiện ngay lúc kéo.
+- Sàn mới tự lấy mẫu của sàn bên cạnh. Muốn mẫu khác thì chọn trong danh sách sàn, chọn **Theo sàn bên cạnh** để quay lại.
+- Công cụ mới **Nối**: kéo tường để nới hoặc thu phòng, cửa và tranh đi theo tường. Chạm tường giữa hai phòng để thông.
+- Xây còn thiếu thì có nút **Còn … chỗ chưa xong**: tường hở, thiếu gạch, phòng chưa có cửa, tầng trên chưa có cầu thang. Bấm vào thì camera đưa tới nơi, sửa từng chỗ hoặc **Sửa hết**. Chỗ cố ý thì chọn **Để vậy**.
+- Sửa mái tầng dưới còn dính khi xây lầu: chỗ tầng trên đã che, kể cả ô thông tầng và lỗ cầu thang, không còn mái chui lên. Mái tầng trên che kín cả ô thông tầng.
+- Mọi thao tác hoàn tác được. Không đổi giá hay luật tính điểm.
+- Đã chạy các bài test Tổ Ấm và thử trên máy ảo từ 320 tới 1024, dọc và ngang. Chưa thử trên điện thoại thật.
+
+## 27/12/2026 · Tổ Ấm: chủ nhà chọn ai được dùng đồ
+
+- Trong Tổ Ấm, nút ba chấm có mục **Ai được dùng đồ**: Bạn bè (mặc định), Tất cả mọi người, Chỉ mình tôi. Áp dụng cho ngồi, nằm, chơi, lái xe, bật đèn, phát nhạc. Đi lại và cầu thang luôn dùng được.
+- Bạn bè là người mà chủ nhà đã sang thăm nhà hoặc vườn, tối đa 24 người gần nhất.
+- Khách không được dùng thì thấy chữ **Chỉ xem** cạnh tên nhà và lý do khi chạm vào đồ. Chủ nhà đổi lúc khách đang ở đó thì khách biết ngay, đang ngồi hay đang chơi thì dừng.
+- Chủ nhà không ở Tổ Ấm thì khách qua cầu có thể thấy lựa chọn cũ tới 10 phút. Ghé chơi từ danh sách bạn luôn lấy lựa chọn mới.
+- Chưa thử trên hai điện thoại thật.
 
 ## 27/12/2026 · Tổ Ấm: rồng và cá voi chỉ bay ngoài trời, mọi người thấy chung một con
 

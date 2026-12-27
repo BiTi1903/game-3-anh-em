@@ -14,6 +14,7 @@ import {nestYard} from './nest-yard.js';
 import {nestTrial} from './nest-trial.js';
 import {nestHeld} from './nest-held.js';
 import {nestDraft} from './nest-draft.js';
+import {nestReview} from './nest-review.js';
 import {nestTouch} from './nest-touch.js';
 import {nestUse} from './nest-use.js';
 import {nestSheets} from './nest-sheets.js';
@@ -40,7 +41,9 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   // The piece in hand, and where the camera stood before it came closer.
   held:null,ghost:false,wasAt:null,panel:'',told:0,closeUp:null,
   // The drawer: its tab, the tool, the finishes that are picked and the one on trial.
-  tab:'kho',tabs:[],tool:'room',skin:{w:'w0',f:'f0',o:'o1'},laid:'f0',samples:false,want:'',trial:null,coin:'coin',ask:'',open:false,
+  tab:'kho',tabs:[],tool:'room',skin:{w:'w0',f:'f0',o:'o1'},laid:'f0',follow:true,samples:false,want:'',trial:null,coin:'coin',ask:'',open:false,
+  // What is still unfinished: the one on show, what a guest's room may keep, and whether anything was built.
+  flaw:-1,passed:[],built:false,
   // Saving, undo and score.
   last:'',past:[],ahead:[],unsaved:false,stamped:0,score:null,known:null,
   // Sheets, photos and the rows a player was looking at.
@@ -69,7 +72,7 @@ export function openTable({root,user,save,name,profile,tone,toast,esc,onBack,off
   user,ui,box,save,name,profile,tone,toast,esc,onBack,offline,visit,session,find,wide,spot,scope,touched,paints,drafts,comeBackTo,
   mine,free,room,vip,seen,isShelf,left,usable,floorKey,back
  };
- for(const part of [nestKeep,nestPage,nestDrawer,nestLessons,nestModes,nestYard,nestUse,nestTrial,nestHeld,nestDraft,nestTouch,nestSheets,nestRooms,nestVisits,nestPortals,nestMeet,nestTaps])Object.assign(app,part(app));
+ for(const part of [nestKeep,nestPage,nestDrawer,nestLessons,nestModes,nestYard,nestUse,nestTrial,nestHeld,nestDraft,nestReview,nestTouch,nestSheets,nestRooms,nestVisits,nestPortals,nestMeet,nestTaps])Object.assign(app,part(app));
  const watch=new ResizeObserver(()=>{if(ui.scene)app.layout()});
  watch.observe(box);
  function back(){

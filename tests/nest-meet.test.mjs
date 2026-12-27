@@ -22,9 +22,9 @@ function street(t){
  t.after(()=>Object.assign(globalThis,{WebSocketPair,Response}));
  const ctx={acceptWebSocket:ws=>list.push(ws),getWebSockets:()=>list.filter(ws=>ws.readyState<3)};
  const o={ctx,nest:new NestStreet(ctx)};
- o.join=(id,name=id)=>{
-  o.nest.open({headers:new Headers({'X-Nest-Guest':encodeURIComponent(JSON.stringify({id,name,hero:0,look:[1,2],pet:null}))})});
-  const ws=list.at(-1);return Object.assign(ws,{say:d=>o.nest.message(ws,JSON.stringify(d)),take:()=>ws.heard.splice(0)})
+ o.join=(id,name=id,more={})=>{
+  o.nest.open({headers:new Headers({'X-Nest-Guest':encodeURIComponent(JSON.stringify({id,name,hero:0,look:[1,2],pet:null,...more}))})});
+  const ws=list.at(-1);return Object.assign(ws,{say:d=>o.nest.message(ws,JSON.stringify(d)),take:()=>ws.heard.splice(0).filter(d=>!('locked' in d)||!ws.told.push([d.locked,d.at])),told:[]})
  };
  return o
 }
@@ -117,6 +117,21 @@ test('Somebody next door is dressed, walks over the bridge without a jump and le
  enter('nap',[2,0,-2,.7,1,0],['bunk',0,100,-2,1,0]);run(80);
  assert.equal(crowd.guests().length,2);assert.equal(crowd.occupied(jeep),1);
  crowd.clear();assert.equal(world.children.length,0)
+});
+
+test('The owner decides who may use the things at home, and guests hear it at once',t=>{
+ const s=street(t),ann=s.join(a,'Ân',{share:'friends',friends:[b]}),bo=s.join(b),cy=s.join(c);
+ const told=ws=>{ws.take();return ws.told.splice(0)};
+ ann.say({at:'',by:[],p:stand()});bo.say({at:a,by:[],p:stand()});cy.say({at:a,by:[],p:stand()});
+ assert.deepEqual([told(ann),told(bo),told(cy)],[[],[['',a]],[['friends',a]]]);
+ ann.say({share:'all'});assert.deepEqual([told(ann),told(bo),told(cy)],[[],[['',a]],[['',a]]]);
+ ann.say({share:'none'});assert.deepEqual([told(bo),told(cy)],[[['none',a]],[['none',a]]]);
+ // The same choice again, one that does not exist and one from a guest change nothing.
+ for(const [who,share] of [[ann,'none'],[ann,'toString'],[ann,1],[bo,'all']])who.say({share});
+ assert.deepEqual([told(ann),told(bo),told(cy)],[[],[],[]]);
+ // Calling on somebody makes them a friend, also while they wait in the owner's home.
+ ann.say({share:'friends'});assert.deepEqual(told(cy),[['friends',a]]);
+ ann.say({at:c,by:[],p:stand()});assert.deepEqual(told(cy),[['',a]])
 });
 
 test('Tele resolves the current home, excludes private rooms, and shows only owned effects to people there',t=>{
