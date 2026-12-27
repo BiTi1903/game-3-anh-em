@@ -1,9 +1,9 @@
-import {numbers,table,derive} from './numbers.js?v=5a7c2d8359af';
-import {sets} from './nest-treasure.js?v=5a7c2d8359af';
-import {special} from './nest-special.js?v=5a7c2d8359af';
-import {purse} from './shop-numbers.js?v=5a7c2d8359af';
-import {vipJobs,ruleNames} from './nest-vip.js?v=5a7c2d8359af';
-export {nestPay} from './nest-pay.js?v=5a7c2d8359af';
+import {numbers,table,derive} from './numbers.js?v=535179a73c06';
+import {sets} from './nest-treasure.js?v=535179a73c06';
+import {special} from './nest-special.js?v=535179a73c06';
+import {purse} from './shop-numbers.js?v=535179a73c06';
+import {vipJobs,ruleNames} from './nest-vip.js?v=535179a73c06';
+export {nestPay} from './nest-pay.js?v=535179a73c06';
 // Everything that can stand in Tổ Ấm and what it costs. The page and the server
 // read the same tables. Ids are saved in player profiles: never rename one.
 
@@ -400,7 +400,9 @@ export const floors=[
  only(paper('Mặt nước trong','water','#49b9d6','#e8fdff',1200,5)),only(paper('Sàn vũ hội','ballroom','#f4ecdf','#8f3a4a',1500,6)),only(paper('Dung nham','lava','#2b2024','#ff7a1f',2600,8)),
  only(paper('Vòng tròn phép','sigil','#2a2350','#9fe3ff',2600,8)),only(paper('Kính ép hoa','pressed','#eef8f1','#f08fb0',3400,9)),
  paper('Thảm cỏ hoa','meadow','#8ccf6c','#74b853',800,5),paper('Băng xanh','frost','#a8daf2','#f4fcff',1700,7),paper('Cẩm thạch ngọc','jade','#7cc4a0','#e6fff1',2400,8),
- paper('Gạch dát vàng','goldtile','#d2911f','#7c4a0c',3600,9),paper('Mây bồng','cloudbed','#dcecff','#ffffff',5200,10)
+ paper('Gạch dát vàng','goldtile','#d2911f','#7c4a0c',3600,9),paper('Mây bồng','cloudbed','#dcecff','#ffffff',5200,10),
+ paper('Gạch terrazzo','terrazzo','#f5eee6','#d4605f'),paper('Gạch khối lập phương','cubes','#f4eee4','#6f8aa3',560,4),paper('Lục giác viền vàng','hexgold','#f7f4f0','#d6a548',980,5),
+ paper('Gạch men lam Bát Tràng','porcelain','#f6f9fd','#2756a6',1300,6),paper('Gạch vảy ngọc trai','pearlscale','#7fd8cf','#d8a94c',1800,7),paper('Gạch sao Địa Trung Hải','zellige','#f0dcb4','#0f7672',2200,8),paper('Gạch cực quang','aurora','#141c4a','#4dffb8',4400,10)
 ];
 // How the roof rises from its edge. The outline follows the walls.
 export const roofs=[
@@ -423,7 +425,10 @@ export const openings=[null,
 export const grounds=[{name:'Cỏ xanh',a:'#8fcf6a',b:'#79bd58',price:0,level:1},{name:'Cỏ mùa thu',a:'#d9b85e',b:'#c79f49',price:260,level:3},{name:'Tuyết trắng',a:'#f4f8fc',b:'#dfe9f3',price:320,level:2},{name:'Bãi cát',a:'#f3dcab',b:'#e6c98f',price:260,level:3},{name:'Đồng hoa',a:'#a6d977',b:'#8cc860',price:480,level:5},
  // `edge` is the colour of the soil and the tufts at the rim.
  only({name:'Vườn nấm tiên',pattern:'fairy',a:'#6cc48e',b:'#4da878',edge:0x5cb583,price:1200,level:5}),{name:'Biển mây',pattern:'cloudbed',a:'#cfe2fb',b:'#ffffff',edge:0xf1f6ff,price:5200,level:10},
- {name:'Rừng lá phong',pattern:'maple',a:'#c98a4a',b:'#a56a34',edge:0xd9713a,price:1300,level:6},{name:'Cát trăng',pattern:'lunar',a:'#b9bdd0',b:'#8f94ad',edge:0xa6abc2,price:3400,level:9}];
+ {name:'Rừng lá phong',pattern:'maple',a:'#c98a4a',b:'#a56a34',edge:0xd9713a,price:1300,level:6},
+ // Place 8 was Cát trăng: who bought that has Đồng hoa sao now.
+ {name:'Đồng hoa sao',pattern:'starmeadow',a:'#237a72',b:'#165a5f',edge:0x2f9488,price:3400,level:9},{name:'Thảm anh đào',pattern:'petalfall',a:'#6fb74c',b:'#ee6c9a',edge:0xf08bb0,price:1900,level:7},
+ {name:'Đồng oải hương',pattern:'lavender',a:'#7038c8',b:'#3f7f3a',edge:0x8355d0,price:2600,level:8},{name:'Sân ngọc hoàng cung',pattern:'jadecourt',a:'#2a9a78',b:'#dc9a24',edge:0x2f9a78,price:4600,level:10}];
 const skinRow={price:['Giá',gold],level:['Mở ở cấp nhà',step]};
 table('nest.walls',{area:'nest',title:'Giấy dán tường và sơn',name:p=>p.name},walls,skinRow);
 table('nest.floors',{area:'nest',title:'Sàn nhà',name:p=>p.name},floors,skinRow);

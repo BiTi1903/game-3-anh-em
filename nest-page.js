@@ -1,12 +1,12 @@
 // The page over the home: its frame, the bar, the buttons for the view, the dock and the hint line.
-import {items,levels} from './nest-data.js?v=5a7c2d8359af';
-import {judge,newJobs} from './nest-orders.js?v=5a7c2d8359af';
-import * as view from './nest-view.js?v=5a7c2d8359af';
-import {icon,money} from './nest-view.js?v=5a7c2d8359af';
-import {nestScene} from './nest-scene.js?v=5a7c2d8359af';
-import {outingHTML,outings} from './nest-outing.js?v=5a7c2d8359af';
-import {lightsOf} from './nest-use.js?v=5a7c2d8359af';
-import {guide as guideOf,guideHTML} from './nest-guide.js?v=5a7c2d8359af';
+import {items,levels} from './nest-data.js?v=535179a73c06';
+import {judge,newJobs} from './nest-orders.js?v=535179a73c06';
+import * as view from './nest-view.js?v=535179a73c06';
+import {icon,money} from './nest-view.js?v=535179a73c06';
+import {nestScene} from './nest-scene.js?v=535179a73c06';
+import {outingHTML,outings} from './nest-outing.js?v=535179a73c06';
+import {lightsOf} from './nest-use.js?v=535179a73c06';
+import {guide as guideOf,guideHTML} from './nest-guide.js?v=535179a73c06';
 
 export const modes=[['walk','walk','Dạo chơi'],['deco','sofa','Trang trí'],['build','hammer','Xây nhà'],['paint','brush','Sơn sửa'],['jobs','mail','Đơn khách']];
 export const views={

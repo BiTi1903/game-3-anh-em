@@ -1,4 +1,4 @@
-import {numbers} from './numbers.js?v=5a7c2d8359af';
+import {numbers} from './numbers.js?v=535179a73c06';
 
 // The same rules drive the score panel, solo play and durable online payouts.
 const xp={unit:'EXP',min:1},gold={unit:'vàng'};

@@ -59,7 +59,7 @@ const maple=(c,r,color)=>{c.fillStyle=color;c.beginPath();const pts=[[0,-1],[.18
 // Patterns that are drawn once for the whole height of a wall.
 export const tall=new Set(['panel','reef','circus','galaxy','heaven','forest']);
 // How much a surface shines: 1 is dull, 0 is a mirror.
-export const gloss={jelly:.16,antique:.32,parquet:.36,water:.05,ballroom:.12,lava:.62,sigil:.3,pressed:.08,frost:.08,jade:.1,goldtile:.2,cloudbed:.9,
+export const gloss={jelly:.16,antique:.32,parquet:.36,water:.05,ballroom:.12,lava:.62,sigil:.3,pressed:.08,frost:.08,jade:.1,goldtile:.2,cloudbed:.9,jadecourt:.3,terrazzo:.24,hexgold:.14,cubes:.2,porcelain:.12,pearlscale:.14,zellige:.2,aurora:.08,
  ice:.14,lacquer:.18,tufted:.5,palace:.5,scales:.34,galaxy:.5,moon:.7};
 
 export const rare={
@@ -270,6 +270,55 @@ export const rare={
   for(const [n,color,w] of [[15,b,3.4],[10,tone(a,-.4),2.4],[5,'#e2bd62',1.8]])for(let i=0;i<n;i++){const x=rnd()*N,y=rnd()*N,g=(rnd()-.5)*300,h=120+rnd()*180;q.wrap(x,y,430,()=>{c.globalAlpha=.3+rnd()*.45;line(c,color,.8+rnd()*w,()=>{c.moveTo(0,0);c.bezierCurveTo(g*.5,h*.25,-g*.3,h*.6,g,h)});c.globalAlpha=1})}
   for(const t of [0,M]){c.fillStyle='rgba(40,90,70,.45)';c.fillRect(t,0,2,N);c.fillRect(0,t,N,2)}
  },
+ // Small stones in pastel plaster, polished flat.
+ terrazzo(q,a,b){
+  const {c,rnd}=q,inks=[b,'#e8836c','#3f9d88','#eab03c','#4a6fb8','#ffffff','#96604c'];q.fill(a);q.specks(700,'#8a7f78',.8,2.2,.35);
+  for(let i=0;i<330;i++){const x=rnd()*N,y=rnd()*N,r=i<90?15+rnd()*13:4+rnd()*9,n=5+Math.floor(rnd()*3),t=rnd()*tau,p=Array.from({length:n},(_,k)=>[(k+rnd()*.7)/n*tau,r*(.65+rnd()*.45)]),ink=inks[i%7],k=(rnd()-.5)*.24;q.wrap(x,y,34,()=>{c.rotate(t);c.fillStyle=tone(ink,k);c.beginPath();p.forEach(([g,d],m)=>c[m?'lineTo':'moveTo'](Math.cos(g)*d,Math.sin(g)*d*.8));c.closePath();c.fill()})}
+ },
+ // White marble hexagons in gold joints. Seven across and eight rows repeat.
+ hexgold(q,a,b){
+  const {c,rnd}=q,w=N/7,h=N/8,hex=(x,y,r)=>{c.beginPath();for(let k=0;k<6;k++){const t=(k+.5)/6*tau;c.lineTo(x+Math.cos(t)*r,y+Math.sin(t)*r)}c.closePath()};q.fill(b);
+  for(let j=0;j<8;j++)for(let i=0;i<7;i++){const k=rnd(),dark=(i*3+j*5)%11===0,g=(rnd()-.5)*40,u=(rnd()-.5)*30,ink=dark?'#2f5d5a':a;q.wrap((i+(j%2)/2)*w+w/2,j*h+h/2,w,()=>{hex(0,0,w*.545);c.fillStyle=fade(c,-w/2,-w/2,w/2,w/2,[[0,tone(ink,.2)],[.6,tone(ink,-k*.06)],[1,tone(ink,-.1)]]);c.fill();c.save();c.clip();c.globalAlpha=.4;line(c,dark?'#9fd0c4':'#a7a2a6',1.1,()=>{c.moveTo(u,-w);c.bezierCurveTo(u+g,-w*.3,u-g,w*.3,u+g,w)});c.restore()})}
+ },
+ // Three shades of stone that look like steps of cubes.
+ cubes(q,a,b){
+  const {c,rnd}=q,w=N/5,h=N/6,r=N/9;q.fill(tone(b,-.3));
+  for(let j=0;j<6;j++)for(let i=0;i<5;i++){const k=(rnd()-.5)*.08;q.wrap((i+(j%2)/2)*w,j*h+h/2,w,()=>{for(const [ink,t,p] of [[a,.12,[[0,-r],[w/2,-r/2],[0,0],[-w/2,-r/2]]],[b,.1,[[-w/2,-r/2],[0,0],[0,r],[-w/2,r/2]]],[b,-.3,[[w/2,-r/2],[0,0],[0,r],[w/2,r/2]]]]){c.fillStyle=fade(c,p[0][0],p[0][1],p[2][0],p[2][1],[[0,tone(ink,t+k+.08)],[1,tone(ink,t+k-.06)]]);c.beginPath();p.forEach(([x,y],m)=>c[m?'lineTo':'moveTo'](x,y));c.closePath();c.fill();line(c,'#e3c07a',1.8,()=>{p.forEach(([x,y],m)=>c[m?'lineTo':'moveTo'](x,y));c.closePath()})}})}
+ },
+ // Porcelain painted in cobalt blue: a lotus in a ring, waves in the corners.
+ porcelain(q,a,b){
+  const {c}=q,s=M;q.fill(a);
+  for(let j=0;j<2;j++)for(let i=0;i<2;i++){const x=i*s,y=j*s;c.fillStyle=fade(c,x,y,x+s,y+s,[[0,'#ffffff'],[1,tone(a,-.05)]]);c.fillRect(x,y,s,s);c.save();c.beginPath();c.rect(x,y,s,s);c.clip();c.translate(x+s/2,y+s/2);
+   for(let k=0;k<4;k++){c.save();c.rotate(k*Math.PI/2);for(const [r,w,ink] of [[70,9,b],[56,3,tone(b,.35)],[44,3,tone(b,.35)],[30,3,tone(b,.35)]])line(c,ink,w,()=>c.arc(-128,-128,r,0,Math.PI/2));disc(c,-128,-128,16,b);c.strokeStyle=tone(b,.15);c.lineWidth=3.4;c.lineCap='round';for(const d of [-1,1]){c.save();c.translate(d*22,-104);curl(c,15,1.4,d);c.restore()}disc(c,0,-112,4.5,b);c.restore()}
+   line(c,b,5,()=>c.arc(0,0,84,0,tau));line(c,tone(b,.45),2,()=>c.arc(0,0,76,0,tau));
+   for(const [n,l,w,t,o] of [[8,70,19,.42,0],[8,56,16,.1,.5],[8,36,11,.55,0]])for(let k=0;k<n;k++){c.save();c.rotate((k+o)/n*tau);c.fillStyle=fade(c,0,0,0,-l,[[0,tone(b,.75)],[1,tone(b,t)]]);c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-w,-l*.35,-w*.8,-l*.8,0,-l);c.bezierCurveTo(w*.8,-l*.8,w,-l*.35,0,0);c.fill();line(c,b,1.5,()=>{c.moveTo(0,0);c.bezierCurveTo(-w,-l*.35,-w*.8,-l*.8,0,-l);c.bezierCurveTo(w*.8,-l*.8,w,-l*.35,0,0)});c.restore()}
+   disc(c,0,0,11,b);disc(c,0,0,7,'#f4d27a');c.restore()}
+  c.fillStyle='rgba(60,80,120,.3)';for(const t of [0,M]){c.fillRect(t,0,2,N);c.fillRect(0,t,N,2)}
+ },
+ // Scales of mother-of-pearl, each in a colour of its own.
+ pearlscale(q,a,b){
+  const {c,rnd}=q,r=32,inks=[a,'#6fbfe6','#a58df0','#f08dbd','#7fdcb0','#f5c777'];q.fill(b);
+  const ink=Array.from({length:128},(_,i)=>[inks[Math.floor(rnd()*6)],rnd()*.3-.08]);
+  // From the bottom up, so that every scale lies over the one below.
+  for(let j=17;j>=-1;j--)for(let i=-1;i<9;i++){const x=i*64+(j%2?32:0),y=j*32,[p,k]=ink[(j+16)%16*8+(i+8)%8];c.fillStyle=b;c.beginPath();c.arc(x,y,r,0,Math.PI);c.lineTo(x-r,y-r);c.lineTo(x+r,y-r);c.fill();c.fillStyle=fade(c,x-r,y-r,x+r,y+r,[[0,tone(p,.45)],[.5,tone(p,k)],[1,tone(p,-.16)]]);c.beginPath();c.arc(x,y,r-1.8,0,Math.PI);c.lineTo(x-r+1.8,y-r);c.lineTo(x+r-1.8,y-r);c.fill();line(c,'rgba(255,255,255,.6)',2,()=>c.arc(x,y,r-8,.5,1.5))}
+ },
+ // Stars and crosses of glazed clay, cut by hand.
+ zellige(q,a,b){
+  const {c,rnd}=q,s=128,gold='#e3b04e',star=r=>{c.beginPath();for(let k=0;k<16;k++){const t=k/16*tau,d=k%2?r*.765:r;c.lineTo(Math.sin(t)*d,Math.cos(t)*d)}c.closePath();c.fill()};q.fill(a);
+  for(let j=0;j<4;j++)for(let i=0;i<4;i++){const k=rnd()*.24-.1;q.wrap(i*s+s/2,j*s+s/2,s,()=>{const ink=(i+j)%2?b:'#c4552f';c.fillStyle=gold;star(66);c.fillStyle=fade(c,-50,-50,50,50,[[0,tone(ink,k+.24)],[1,tone(ink,k-.16)]]);star(61);c.fillStyle='#fbf1da';star(41);c.fillStyle=(i+j)%2?'#1d4f8f':b;star(35);c.fillStyle=gold;star(19);disc(c,0,0,7,'#fbf1da')});
+   q.wrap(i*s,j*s,s,()=>{c.rotate(Math.PI/4);c.fillStyle=gold;c.fillRect(-17,-17,34,34);c.fillStyle=tone('#1d4f8f',k+.1);c.fillRect(-13,-13,26,26);disc(c,0,0,5.5,'#fbf1da')})}
+ },
+ // Dark glass with northern lights inside. It shines after dark.
+ aurora(q,a,b){
+  const {c,rnd}=q,s=M;q.fill(a);
+  c.globalCompositeOperation='lighter';for(let i=0;i<42;i++){const x=rnd()*N,y=(M+110*Math.sin(x/N*tau)+(rnd()-.5)*190+N)%N,r=40+rnd()*70,ink=[rgba(b,1),'rgba(80,160,255,1)','rgba(180,110,255,1)','rgba(70,240,220,1)'][i%4],k=.16+.12*rnd();q.wrap(x,y,r,()=>glow(c,0,0,r,ink,k))}
+  for(let i=0;i<120;i++){const x=rnd()*N,y=rnd()*N,r=.6+rnd()*1.5;disc(c,x,y,r,'rgba(235,250,255,.85)')}c.globalCompositeOperation='source-over';
+  for(let j=0;j<2;j++)for(let i=0;i<2;i++){c.save();c.beginPath();c.rect(i*s,j*s,s,s);c.clip();c.translate(i*s+s/2,j*s+s/2);
+   for(let k=0;k<8;k++){const t=k/8*tau,u=(k+1)/8*tau;c.fillStyle=k%2?'rgba(255,255,255,.09)':'rgba(4,8,40,.16)';c.beginPath();c.moveTo(0,0);c.lineTo(Math.sin(t)*200,Math.cos(t)*200);c.lineTo(Math.sin(u)*200,Math.cos(u)*200);c.fill()}
+   line(c,'rgba(200,255,244,.75)',2,()=>{for(let k=0;k<8;k++){const t=k/8*tau;c.moveTo(Math.sin(t)*70,Math.cos(t)*70);c.lineTo(Math.sin(t+tau/8)*70,Math.cos(t+tau/8)*70)}});
+   c.fillStyle='rgba(225,255,250,.92)';c.beginPath();for(let k=0;k<16;k++){const t=k/16*tau,r=k%2?9:k%4?24:50;c.lineTo(Math.sin(t)*r,Math.cos(t)*r)}c.fill();glow(c,0,0,60,rgba(b,.8),.7);c.restore()}
+  for(const t of [0,M,N]){q.rect(t-2,0,4,N,'#cfe9ee');q.rect(0,t-2,N,4,'#cfe9ee')}
+ },
  // ---- Grounds
  fairy(q,a,b){
   const {c,rnd}=q;turf(q,a,b,1000);
@@ -278,10 +327,49 @@ export const rare={
   for(let i=0;i<40;i++){const x=rnd()*N,y=rnd()*N;q.wrap(x,y,10,()=>{glow(c,0,0,9,'rgba(255,248,190,.9)',.8);disc(c,0,0,1.4,'#fff')})}
  },
  maple(q,a,b){const {c,rnd}=q;q.fill(b);spots(q,180,a,10,46,.5);const inks=['#e2572e','#f0883c','#f7b548','#c93b2a','#d96f2c'];for(let i=0;i<190;i++){const x=rnd()*N,y=rnd()*N,r=13+rnd()*13,t=rnd()*tau;q.wrap(x,y,30,()=>{c.rotate(t);c.translate(2,3);c.globalAlpha=.24;maple(c,r,'#3a1a0a');c.globalAlpha=1;c.translate(-2,-3);maple(c,r,inks[i%5])})}},
- lunar(q,a,b){const {c,rnd}=q;q.fill(a);spots(q,420,b,3,18,.3);q.specks(600,'#fff',1,4,.3);for(let i=0;i<13;i++){const x=(i*173+i*i*31)%N,y=(i*127+i*i*7)%N,r=13+rnd()*38;q.wrap(x,y,r*1.4,()=>{disc(c,-r*.05,-r*.06,r*1.12,tone(a,.3));c.fillStyle=fade(c,-r,-r,r,r,[[0,tone(b,-.34)],[1,tone(a,.08)]]);c.beginPath();c.arc(0,0,r,0,tau);c.fill()})}}
+ // Dark teal grass where star flowers shine after sunset.
+ starmeadow(q,a,b){
+  const {c,rnd}=q;turf(q,a,b,1300);
+  for(let i=0;i<7;i++)q.wrap(rnd()*N,rnd()*N,110,()=>glow(c,0,0,110,i%2?'rgba(120,236,226,.3)':'rgba(150,150,255,.28)'));
+  for(let i=0;i<17;i++){const x=(i*167+i*i*5)%N,y=(i*83+i*i*19)%N,r=9+rnd()*12,t=rnd()*tau,ink=['#bff4ff','#ffe9a3','#d9ccff'][i%3];q.wrap(x,y,r*2.4,()=>{
+   glow(c,0,0,r*2,rgba(ink,.5),.8);c.rotate(t);for(let k=0;k<5;k++){c.save();c.rotate(k/5*tau);c.fillStyle=fade(c,0,0,0,-r,[[0,tone(ink,-.18)],[1,'#ffffff']]);c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-r*.5,-r*.5,0,-r);c.quadraticCurveTo(r*.5,-r*.5,0,0);c.fill();c.restore()}disc(c,0,0,r*.2,'#ffc94d')})}
+  for(let i=0;i<34;i++){const x=rnd()*N,y=rnd()*N,r=.9+rnd()*1.3;q.wrap(x,y,8,()=>{glow(c,0,0,7,'rgba(220,255,250,.9)',.6);disc(c,0,0,r,'#fff')})}
+ },
+ // Cherry petals blown together on soft grass, with a few whole flowers.
+ petalfall(q,a,b){
+  const {c,rnd}=q;turf(q,a,tone(a,-.16),900);
+  for(const [x,y,r] of [[120,120,190],[330,60,150],[390,300,200],[180,400,170],[60,270,130]])q.wrap(x,y,r,()=>{glow(c,0,0,r,rgba(b,.95));glow(c,0,0,r*.8,rgba(b,.6))})
+  for(let i=0;i<760;i++){const x=rnd()*N,y=rnd()*N,r=5+rnd()*6,t=rnd()*tau,k=[-.06,.12,.34,.62][i%4];q.wrap(x,y,14,()=>{c.rotate(t);c.fillStyle='rgba(110,60,70,.2)';c.beginPath();c.ellipse(1.5,2,r,r*.62,0,0,tau);c.fill();c.fillStyle=tone(b,k);c.beginPath();c.moveTo(-r,0);c.quadraticCurveTo(-r*.2,-r*.95,r,-r*.22);c.lineTo(r*.72,0);c.lineTo(r,r*.22);c.quadraticCurveTo(-r*.2,r*.95,-r,0);c.fill()})}
+  for(let i=0;i<15;i++){const x=(i*211+40)%N,y=(i*137+i*i*23)%N,r=17+rnd()*10,t=rnd()*tau;q.wrap(x,y,34,()=>{disc(c,2,3,r*.8,'rgba(110,60,70,.2)');c.rotate(t);blossom(c,r,i%3?b:'#ffe3ec')})}
+ },
+ // Rows of lavender in full bloom.
+ lavender(q,a,b){
+  const {c,rnd}=q,row=M/2;q.fill(b);spots(q,160,tone(b,-.25),8,30,.4);
+  for(let j=0;j<4;j++){
+   for(let i=0;i<120;i++){const x=rnd()*N,y=j*row+row/2+(rnd()-.5)*84,h=12+rnd()*12,t=(rnd()-.5)*12,k=.1+rnd()*.3;q.wrap(x,y,30,()=>line(c,tone(b,k),2.4,()=>{c.moveTo(0,0);c.lineTo(t,-h)}))}
+   for(let i=0;i<190;i++){const x=(i*199%190+rnd())/190*N,y=j*row+18+i/190*92,h=20+rnd()*14,t=(rnd()-.5)*.7,k=-.22+rnd()*.5;q.wrap(x,y,44,()=>{c.rotate(t);for(let m=0;m<5;m++){const w=5.4-m*.8;disc(c,m%2?1.6:-1.6,-m*h*.2,w,tone(a,k+m*.07))}})}
+  }
+  for(let i=0;i<9;i++){const x=(i*193+30)%N,y=(i*127+i*i*31)%N,t=rnd()*tau;q.wrap(x,y,16,()=>{c.rotate(t);const ink=i%2?'#fff3b8':'#ffffff';c.fillStyle=ink;for(const s of [-1,1]){c.beginPath();c.ellipse(s*5,-2,5.4,4,s*.6,0,tau);c.ellipse(s*4,4,3.6,3,s*-.5,0,tau);c.fill()}line(c,'#5b4a6b',1.8,()=>{c.moveTo(0,-6);c.lineTo(0,6)})})}
+ },
+ // A palace yard: jade slabs with gold in the joints and a lotus on every other one.
+ jadecourt(q,a,b){
+  const {c,rnd}=q,s=M,cut=44;q.fill(a);
+  for(let j=0;j<2;j++)for(let i=0;i<2;i++){
+   const x=i*s,y=j*s,lotus=(i+j)%2===0,k=lotus?-.12:.12;c.save();c.beginPath();c.rect(x,y,s,s);c.clip();c.fillStyle=fade(c,x,y,x+s,y+s,[[0,tone(a,k+.2)],[.5,tone(a,k)],[1,tone(a,k-.14)]]);c.fillRect(x,y,s,s);
+   for(let m=0;m<16;m++){const u=x+rnd()*s,v=y+rnd()*s,r=24+rnd()*56;glow(c,u,v,r,m%2?'rgba(236,255,244,.6)':'rgba(20,92,72,.5)',.5)}
+   for(let m=0;m<7;m++){const u=x+rnd()*s,g=(rnd()-.5)*150;c.globalAlpha=.4;line(c,'#effff6',.8+rnd()*1.6,()=>{c.moveTo(u,y);c.bezierCurveTo(u+g,y+s*.3,u-g,y+s*.7,u+g*.6,y+s)});c.globalAlpha=1}
+   c.restore();c.save();c.translate(x+s/2,y+s/2);
+   if(lotus){line(c,b,3,()=>c.arc(0,0,72,0,tau));for(const [n,l,w,t] of [[8,62,17,-.1],[8,42,12,.3]])for(let m=0;m<n;m++){c.save();c.rotate((m+(l<50?.5:0))/n*tau);c.fillStyle=fade(c,0,0,0,-l,[[0,tone(b,t-.1)],[1,tone(b,t+.35)]]);c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-w,-l*.35,-w*.7,-l*.8,0,-l);c.bezierCurveTo(w*.7,-l*.8,w,-l*.35,0,0);c.fill();line(c,tone(b,-.4),1.2,()=>{c.moveTo(0,-8);c.lineTo(0,-l*.8)});c.restore()}disc(c,0,0,11,tone(b,.45))}
+   else for(let m=0;m<4;m++){c.save();c.rotate(m*Math.PI/2);c.strokeStyle=b;c.lineWidth=3;c.lineCap='round';c.save();c.translate(-58,-58);curl(c,20,1.5,1);c.restore();c.beginPath();c.moveTo(-38,-62);c.lineTo(38,-62);c.stroke();c.restore()}
+   c.restore()
+  }
+  // Gold runs along the joints and around the small stones where four slabs meet.
+  for(const t of [0,M,N]){q.rect(t-3,0,6,N,b);q.rect(0,t-3,N,6,b)}
+  for(const x of [0,M,N])for(const y of [0,M,N]){c.save();c.translate(x,y);c.rotate(Math.PI/4);for(const [r,ink] of [[cut*.72,b],[cut*.6,'#17604f'],[cut*.34,b],[cut*.22,'#f6fff9']]){c.fillStyle=ink;c.fillRect(-r,-r,r*2,r*2)}c.restore()}
+ }
 };
 const dice=seed=>()=>(seed=seed*16807%2147483647)/2147483647;
 function turf(q,a,b,n){const {c,rnd}=q;q.fill(a);spots(q,130,b,16,58,.34);for(let i=0;i<n;i++){const x=rnd()*N,y=rnd()*N,h=6+rnd()*9,t=(rnd()-.5)*6;line(c,rnd()>.45?b:tone(a,.24),2.2,()=>{c.moveTo(x,y);c.lineTo(x+t,y-h)})}}
 function rareMarble(q,color,n){const {c,rnd}=q;for(let i=0;i<n;i++){const x=rnd()*N,y=rnd()*N,g=(rnd()-.5)*260,h=120+rnd()*180;q.wrap(x,y,420,()=>{c.globalAlpha=.2+rnd()*.3;line(c,color,.8+rnd()*2.6,()=>{c.moveTo(0,0);c.bezierCurveTo(g*.4,h*.3,-g*.2,h*.6,g,h)});c.globalAlpha=1})}}
 // The parts that keep shining after dark: how strongly, and which colours pass.
-export const night={lava:[1.1,.42],sigil:[.75,.5],galaxy:[.7,.24],forest:[.6,.5],runes:[.55,.45],reef:[.28,.5],moon:[.5,.5],water:[.25,.6],fairy:[.4,.75]};
+export const night={lava:[1.1,.42],sigil:[.75,.5],galaxy:[.7,.24],forest:[.6,.5],runes:[.55,.45],reef:[.28,.5],moon:[.5,.5],water:[.25,.6],fairy:[.4,.75],starmeadow:[.9,.6],aurora:[.8,.4]};
