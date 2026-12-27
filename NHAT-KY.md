@@ -10,6 +10,12 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Nhân vật ngồi ghế đàn thay vì đứng, tay đánh theo nốt, cầm đàn ghi-ta và dùi gõ. Camera lại gần khi vào bài.
 - Đánh đàn không có thưởng. Sao và bài đã đàn lưu trên máy đang chơi. Người ở cùng nhà thấy dáng đánh đàn nhưng không nghe bài.
 - Đã chơi thử cả bốn cách ở màn dọc, ngang và web 1272 x 605 trên máy ảo. Chưa kiểm tra: nghe bằng tai, độ trễ tiếng trên điện thoại thật và tai nghe bluetooth, nhịp hai bài Bắc kim thang và Lý cây đa.
+## 28/12/2026 · Tổ Ấm: ba bộ Tele siêu phẩm (PR 121)
+
+- Cửa hàng Hiệu ứng Tele có nhóm Siêu phẩm: Phượng Hoàng Lửa 900, Song Long Chầu Nguyệt 1.400, Cổng Thần Vũ Trụ 2.200 kim cương. Giá sửa trong admin ở nhóm Hiệu ứng Tele.
+- Mỗi bộ dài 4 đến 5 giây, trời tối lại, có tiếng riêng, chạy cả lúc rời đi và lúc tới nơi khi về nhà. Rồng quấn trước và sau nhân vật, nhân vật luôn thấy rõ.
+- Bạn cùng nhà cũng thấy hiệu ứng, chỉ tối quanh người vừa tới. Máy chậm tự giảm số điểm ảnh của hiệu ứng.
+- Đã chạy bài test mua, trang bị, Tele ở bốn cỡ màn và xem trên máy ảo. Chưa đo độ mượt, chưa nghe tiếng trên máy thật.
 
 ## 27/12/2026 · Tổ Ấm: dựng lại thú ngân hà, hết lộ khung và chớp giật (PR 120)
 

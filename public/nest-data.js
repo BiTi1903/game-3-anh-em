@@ -13,7 +13,9 @@ const prices=numbers('nest.tele',{area:'nest',title:'Hiệu ứng Tele'},{
  prism:[25,'Cánh Pha Lê',{unit:'kim cương',min:1}],nova:[60,'Thiên Hà',{unit:'kim cương',min:1}],
  ray:[650,'Trụ Ánh Sáng',{unit:'vàng',min:1}],sakura:[1900,'Mưa Hoa Đào',{unit:'vàng',min:1}],
  frost:[2700,'Băng Tinh',{unit:'vàng',min:1}],rune:[35,'Thánh Trận',{unit:'kim cương',min:1}],
- aurora:[48,'Cực Quang',{unit:'kim cương',min:1}]
+ aurora:[48,'Cực Quang',{unit:'kim cương',min:1}],
+ phoenix:[900,'Phượng Hoàng Lửa',{unit:'kim cương',min:1}],dragons:[1400,'Song Long Chầu Nguyệt',{unit:'kim cương',min:1}],
+ astral:[2200,'Cổng Thần Vũ Trụ',{unit:'kim cương',min:1}]
 });
 export const bridges={
  wood:{name:'Gỗ đèn lồng',half:1.15},
@@ -33,7 +35,11 @@ export const portals={
  sakura:{name:'Mưa Hoa Đào',get price(){return prices.sakura}},
  frost:{name:'Băng Tinh',get price(){return prices.frost}},
  rune:{name:'Thánh Trận',get gems(){return prices.rune}},
- aurora:{name:'Cực Quang',get gems(){return prices.aurora}}
+ aurora:{name:'Cực Quang',get gems(){return prices.aurora}},
+ // grand: the masterpieces, drawn in nest-portals-grand.js and listed first in the shop
+ phoenix:{name:'Phượng Hoàng Lửa',grand:true,get gems(){return prices.phoenix}},
+ dragons:{name:'Song Long Chầu Nguyệt',grand:true,get gems(){return prices.dragons}},
+ astral:{name:'Cổng Thần Vũ Trụ',grand:true,get gems(){return prices.astral}}
 };
 
 export const cats=[

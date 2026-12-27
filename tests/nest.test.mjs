@@ -344,7 +344,7 @@ test('The camera and the pets of a walk are kept with the home',()=>{
 });
 
 test('Tele purchases charge the matching currency once, and old homes get the free effect',()=>{
- const start=profile(own(0),{gems:100});delete start.nest.portals;delete start.nest.portal;
+ const start=profile(own(0),{gems:5000});delete start.nest.portals;delete start.nest.portal;
  const base={...start,nest:nestState(start.nest)};
  assert.equal(base.nest.portal,'mist');assert.ok(validEconomy(base,start,60000));
  for(const [key,q] of Object.entries(portals)){
