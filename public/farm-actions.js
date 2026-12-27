@@ -1,5 +1,5 @@
 // Every action that changes the save, and what the player sees and hears after it.
-import {span} from './farm-controls.js';
+import {button,span} from './farm-controls.js';
 import {foodGain,shardReward} from './pet-care.js';
 import {houseShare} from './home-goal.js';
 import {serverNow} from './clock.js';
@@ -16,12 +16,16 @@ import {paced} from './journey.js';
 import {rewardTap} from './scene-ui.js';
 import {art,farmIcon} from './farm-art.js';
 import {evolution} from './player.js';
-import {traits} from './pet-traits.js';
+import {petGrade,petSkill,traits} from './pet-traits.js';
 import {heroExp,specialty} from './farm-shared.js';
+import {money} from './format.js';
+import {hatchEgg} from './hatch-egg.js';
+import {eggStage} from './mystery-panel.js';
+import {paperRain} from './paper-rain.js';
 
 export function farmActions(app){
  const {
-  ui,user,root,$,page,popup,refresh,tone,names,rewardsGallery,rowsShown,batchPick,selectRow,simple,levelOf,open,newKeeper,firstHome,fly,notice,
+  ui,user,root,$,page,popup,refresh,tone,names,rewardsGallery,rowsShown,batchPick,selectRow,simple,levelOf,open,firstHome,fly,notice,dialog,
   closeTray,seedList,potInfo,comparison,portrait,careContent,reserved,refreshPlots,tick,reward,voice
  }=app;
  // One tap for every pot, crop, prize or resident in reach.
@@ -69,7 +73,7 @@ export function farmActions(app){
   if(!(sweeping?sweep(user,k,n,to,ui.crop,serverNow(),op==='sprinkle'):tend(user,k,op,n,feeding?0:ui.crop))){
    tone('error');
    const missing=picking&&harvestPlan(ui.f,ui.id,serverNow(),op==='plot'?n:undefined).missing;
-   if(missing)notice('Cần thêm '+missing+' chỗ · Mở Xưởng');
+   if(missing)notice('Cần thêm '+money(missing)+' chỗ · Mở Xưởng');
    else if(op==='customer'&&visitor(ui.f,serverNow()).turn!==n){app.render(true);notice('Khách vừa rời đi. Hàng vẫn còn trong kho.')}
    else if(stored(ui.f)>=capacity(ui.f))notice('Kho đầy · Xay hoặc giao hàng');
    else notice('Chưa đủ điều kiện');
@@ -81,11 +85,8 @@ export function farmActions(app){
   if(feeding){ui.calm=performance.now()+400;ui.asking=false}
   if((op==='hatch'||op==='breed')&&popup.open)popup.close();
   if(op==='hatch'){
-   const newborn=eggs[before.nest.index].pet;
+   const newborn=eggs[before.nest.index].pet,first=!before.hatched.length;
    voice('hatch',newborn);ui.section=3;ui.zone=homeFor(newborn);ui.selected=newborn;ui.caring=false;app.go(3);
-   if(newborn===1&&newKeeper()){
-    notice('Đã đón '+eggName(1,names[1],true));return
-   }
    popup.addEventListener('close',()=>{
     if(!ui.closed&&ui.zone===homeFor(newborn)){
      ui.pasture?.react(newborn,'play');
@@ -93,7 +94,11 @@ export function farmActions(app){
      if(egg&&!matchMedia('(prefers-reduced-motion: reduce)').matches)egg.animate([{opacity:0},{opacity:1}],{duration:540})
     }
    },{once:true});
-   reward((before.layout[ui.zone].length?'Đã đón ':'Mở '+habitats[ui.zone].name+' · ')+eggName(newborn,names[newborn])+(ui.f.variants.includes(newborn)?' · Ánh kim':''),'Chạm hình Pet trong danh sách để chăm sóc. Chạm lại để bỏ chọn.'+(firstHome()?' '+pointsText(ui.f,gates.cook)+' để mở bản đồ.':''),art('egg'));return
+   const name=eggName(newborn,names[newborn])+(ui.f.variants.includes(newborn)?' · Ánh kim':'');
+   dialog(first?'Pet đầu tiên của bạn!':(before.layout[ui.zone].length?'Đã đón ':'Mở '+habitats[ui.zone].name+' · ')+name,
+    '<p>'+(first?name:'')+petSkill(newborn,1).summary+'</p><p>Chạm hình Pet trong danh sách để chăm sóc.'+(firstHome()?' '+pointsText(ui.f,gates.cook)+' để mở bản đồ.':'')+'</p>',
+    eggStage('opened',petGrade(newborn),'<canvas class="petReward3d" width="320" height="320" aria-hidden="true"></canvas>',hatchEgg(newborn)),button('dismiss','Tuyệt quá!',0,false,'gold'));
+   app.showRewardPet(newborn);if(first)paperRain();return
   }
   if(feeding||op==='awaken')ui.preview=-1;
   if(op==='work'||op==='gather')ui.activityPet=0;

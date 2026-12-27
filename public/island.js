@@ -59,7 +59,7 @@ export async function enterIsland(user,sendRoom){
  const ui={
   // The room and the match.
   connection:null,running:false,busy:false,paused:false,stats:null,map:0,match:undefined,
-  paying:false,completed:false,homeRequested:false,pollTimer:undefined,inflight:undefined,
+  paying:false,completed:false,afterSave:null,pollTimer:undefined,inflight:undefined,
   // The window: which one is open, and the count of games that were asked for.
   mode:'',opening:0,
   // What was last drawn, to see what is new after a save.

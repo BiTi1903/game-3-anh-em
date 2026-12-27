@@ -15,6 +15,7 @@ import {landmark} from './orchard.js';
 import {potStyle} from './planters.js';
 import {art,farmIcon} from './farm-art.js';
 import {comma,icon} from './farm-shared.js';
+import {money} from './format.js';
 
 export function farmGarden(app){
  const {
@@ -93,7 +94,7 @@ export function farmGarden(app){
   if(ui.f.nest?.ready<=now)return 'Trứng đã nở · Đón Pet ›';
   if(plan){
    const {plots,missing}=plan;
-   if(missing||!plots.length)return (missing?'Cần thêm '+missing+' chỗ':'Thiếu chỗ')+' · Xưởng ›';
+   if(missing||!plots.length)return 'Thiếu '+(missing?money(missing)+' ':'')+'chỗ'+' · Xưởng ›';
    const i=plots[0].i;
    return 'Tầng '+(tierOf(ui.f,i)+1)+' · Hái ngay ›'
   }
@@ -200,7 +201,7 @@ export function farmGarden(app){
   if(op==='floor'){if(popup.open){popup.close();app.go(0);fly(Math.min(tiers(ui.f)-1,n),false)}floorInfo(n);return true}
   if(op==='season'){
    const sky=climate(serverNow());
-   dialog(sky.name,'<p>Từ '+points(gates.terrace)+' điểm vườn, hái '+crops[sky.favorite].name+' được thêm '+perks.season+' phần ăn mỗi '+perkMinutes()+' phút cây lớn. Cây đột biến cho '+rare.stars+' sao và '+rare.seeds+' hạt hiếm. Trời mưa đổi cơ hội đột biến từ '+comma(rare.chance)+'% thành '+comma(rare.rain)+'%.</p>',art(sky.favorite));return true
+   dialog(sky.name,'<p>Từ '+points(gates.terrace)+' điểm vườn, hái '+crops[sky.favorite].name+' được thêm '+perks.season+' phần ăn mỗi '+perkMinutes()+' phút cây lớn. Cây đột biến cho '+rare.stars+' sao và '+rare.seeds+' hạt hiếm. Trời mưa đổi cơ hội đột biến từ '+comma(rare.chance)+'% thành '+comma(rare.rain)+'%.</p><p>Mùa đổi cùng lúc với Tổ Ấm.</p>',art(sky.favorite));return true
   }
   if(op==='pinPick'){popup.close();jump(n);return true}
   if(op==='jump'){

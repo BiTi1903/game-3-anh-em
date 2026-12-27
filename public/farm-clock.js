@@ -10,6 +10,7 @@ import {firstCrop} from './play-guide.js';
 import {pinned} from './garden-guide.js';
 import {glyph} from './scene-ui.js';
 import {giftReady,reachesEggs} from './mystery-egg.js';
+import {money} from './format.js';
 
 export function farmClock(app){
  const {ui,user,root,$,page,popup,tone,names,levelOf,unlocked,teach,updatePlots,notice,seedGuide,starterTip,floorInfo,isleLabel,alerts,showPet}=app;
@@ -90,7 +91,7 @@ export function farmClock(app){
    if(all){
     const count=plan?plan.plots.length:0;
     const partial=count>0&&count<ripe;
-    const label=!ripe?'Chưa có chậu chín':!count?'Cần thêm '+plan.missing+' chỗ trong kho':partial?'Thu nhanh · '+count+'/'+ripe+' chậu (Kho sắp đầy)':'Thu nhanh · '+count+' chậu';
+    const label=!ripe?'Chưa có chậu chín':!count?'Cần thêm '+money(plan.missing)+' chỗ trong kho':partial?'Thu nhanh · '+count+'/'+ripe+' chậu (Kho sắp đầy)':'Thu nhanh · '+count+' chậu';
     const badge=all.querySelector('b');
     if(all.title!==label){all.title=label;all.setAttribute('aria-label',label)}
     const text=!ripe?'0':!count?'Đầy':partial?count+'/'+ripe:String(count);

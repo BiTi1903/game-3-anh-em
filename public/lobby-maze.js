@@ -1,6 +1,7 @@
 // The maze as seen from the lobby: choosing a garden or a race, going in and coming out.
 import {offline} from './profile.js';
 import {ic} from './art.js';
+import {seconds} from './format.js';
 import {mazeLevels,sharedGardens} from './arena-config.js';
 
 export function lobbyMaze(app){
@@ -22,7 +23,7 @@ export function lobbyMaze(app){
    const tabs=offline?'':'<div class="mazeTabs">'+tab('maze',ui.connection?'Chơi chung':'Tự chơi',!pvp)+tab('raceMenu','Đua PvP',pvp)+'</div>';
    const choices=()=>'<div class="gardenGrid">'+maps.map((n,i)=>{
     const [title,base,top]=gardens[n],time=user.gardenTimes?.['solo'+n],difficulty=n<3?['Dễ','Vừa'][n-1]:n<6?'Khó':n<10?'Rất khó':'Cực khó';
-    return act('gardenSelect','<span class="hedge10" style="--base:'+palette(base)+';--top:'+palette(top)+'"><i></i><em>'+(i+1)+'</em></span><b>'+title+'</b><small>'+difficulty+(time?' · '+(time/1000).toFixed(1)+' s':'')+'</small>','gardenChoice '+(ui.selectedGarden===n?'selected':''),n)
+    return act('gardenSelect','<span class="hedge10" style="--base:'+palette(base)+';--top:'+palette(top)+'"><i></i><em>'+(i+1)+'</em></span><b>'+title+'</b><small>'+difficulty+(time?' · '+seconds(time/1000,0):'')+'</small>','gardenChoice '+(ui.selectedGarden===n?'selected':''),n)
    }).join('')+'</div><div class="raceBtns">'+act('enterGarden','Vào '+gardens[ui.selectedGarden][0],'yellow primary')+'</div>';
    const race=()=>'<div class="raceRandom">'+mazeIcon+'<b>Bản đồ ngẫu nhiên · Khó</b></div>'+
     '<div class="seatPicker" role="group" aria-label="Số người đua"><span>'+ic('users')+' Số người</span>'+[2,3,4,5].map(n=>act('setSeats',n,n===ui.seats?'picked':'',n,n<needed)).join('')+'</div>'+

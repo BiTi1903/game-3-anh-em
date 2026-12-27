@@ -93,9 +93,9 @@ body :is(#modal,#tableGames) .r-egg>i{width:1.2em;height:1.5em;background-image:
 .eggStage{--tall:clamp(120px,36dvh,250px);position:relative;display:grid;grid-template:var(--tall)/100%;place-items:center;width:100%;height:var(--tall);flex:none;isolation:isolate}
 .eggStage>*{grid-area:1/1}
 .eggShell{position:relative;height:88%;aspect-ratio:448/558;filter:drop-shadow(0 10px 10px #22104a59)}
-.eggShell img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 90%}
-.eggShell img:first-child{clip-path:polygon(0 0,100% 0,100% 60%,95.9% 58.5%,90.1% 64.7%,81.8% 61.1%,71.4% 67.3%,59.2% 63.2%,46.8% 68.8%,34% 64%,23.2% 68.9%,13.1% 63.4%,6.7% 67.4%,0 61%)}
-.eggShell img:last-child{clip-path:polygon(0 100%,100% 100%,100% 59.6%,95.9% 58.1%,90.1% 64.3%,81.8% 60.7%,71.4% 66.9%,59.2% 62.8%,46.8% 68.4%,34% 63.6%,23.2% 68.5%,13.1% 63%,6.7% 67%,0 60.6%)}
+.eggShell>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 90%}
+.eggShell>:first-child{clip-path:polygon(0 0,100% 0,100% 60%,95.9% 58.5%,90.1% 64.7%,81.8% 61.1%,71.4% 67.3%,59.2% 63.2%,46.8% 68.8%,34% 64%,23.2% 68.9%,13.1% 63.4%,6.7% 67.4%,0 61%)}
+.eggShell>:last-child{clip-path:polygon(0 100%,100% 100%,100% 59.6%,95.9% 58.1%,90.1% 64.3%,81.8% 60.7%,71.4% 66.9%,59.2% 62.8%,46.8% 68.4%,34% 63.6%,23.2% 68.5%,13.1% 63%,6.7% 67%,0 60.6%)}
 .eggRays{width:min(120%,440px);height:190%;opacity:0;z-index:-1;background:repeating-conic-gradient(var(--ray,#e6d3ff) 0 9deg,transparent 9deg 22deg);mask:radial-gradient(circle closest-side,#000 18%,transparent);pointer-events:none}
 .eggFlash{width:64%;aspect-ratio:1;border-radius:50%;opacity:0;background:radial-gradient(circle,#fff,var(--ray,#ffe9a8) 34%,transparent 68%);pointer-events:none}
 .eggStage.shaking .eggShell{transform-origin:50% 92%;animation:eggShake 1.8s ease-in-out both}
@@ -103,8 +103,8 @@ body :is(#modal,#tableGames) .r-egg>i{width:1.2em;height:1.5em;background-image:
 .eggStage.opened .eggRays{animation:eggRays 26s linear infinite;opacity:.8}
 .eggStage.opened .eggFlash{animation:eggFlash .8s ease-out both;z-index:3}
 .eggStage.opened .eggShell{animation:eggGone .9s ease-in forwards;z-index:2;pointer-events:none}
-.eggStage.opened .eggShell img:first-child{animation:eggLid .8s cubic-bezier(.2,.75,.3,1) forwards}
-.eggStage.opened .eggShell img:last-child{animation:eggBowl .8s ease-in forwards}
+.eggStage.opened .eggShell>:first-child{animation:eggLid .8s cubic-bezier(.2,.75,.3,1) forwards}
+.eggStage.opened .eggShell>:last-child{animation:eggBowl .8s ease-in forwards}
 .eggPrize{display:grid;place-items:center;height:100%;animation:eggPrize .62s cubic-bezier(.2,1.5,.4,1) .16s both}
 #modal .skyFarm .farmPopup .eggPrize .petReward3d{width:var(--tall);height:var(--tall);margin:0}
 #modal .skyFarm .farmPopup[open]:has(.eggStage){overflow:hidden auto}
@@ -117,7 +117,7 @@ body :is(#modal,#tableGames) .r-egg>i{width:1.2em;height:1.5em;background-image:
  #modal .skyFarm .farmPopup[open]:has(.eggStage){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto auto auto 1fr;align-items:center;width:min(94vw,600px);gap:8px 16px;padding:12px 16px}
  #modal .skyFarm .farmPopup:has(.eggStage)>*{grid-column:2}
  #modal .skyFarm .farmPopup:has(.eggStage)>.eggStage{--tall:min(64dvh,250px);grid-area:1/1/-1/2}
- .eggStage.opened .eggShell img:first-child{animation-name:eggLidLeft}
+ .eggStage.opened .eggShell>:first-child{animation-name:eggLidLeft}
  #modal .skyFarm .farmPopup:has(.eggStage)>h2{align-self:end}
  #modal .skyFarm .farmPopup:has(.eggStage)>footer{align-self:start}
 }

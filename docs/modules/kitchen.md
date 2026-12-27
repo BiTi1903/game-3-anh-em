@@ -16,6 +16,7 @@ Quán bếp 3D: lấy nguyên liệu, làm món, phục vụ khách, xếp quán
 - Đồ tay (găng, móng, vòng) ở `hand-fashion.js`, mua bằng vàng hoặc mốc nhiệm vụ, giá sửa được ở admin mục Quần áo.
 
 ## Dễ sai
+- Góc nhìn thứ nhất trong `kitchen-camera.js` lùi lại tới 1,4 m khi mặt sát tường hoặc bếp.
 - Gửi lại cùng một lệnh không được tính tiền hai lần.
 - Bếp chung tối đa 4 người, hai người cùng lấy một món thì máy chủ quyết định.
 - `tests/shop.test.mjs` và `tests/touch.test.mjs` kiểm tra quán đời đầu trong `tests/fixtures/legacy`, không phải bếp hiện tại.

@@ -68,6 +68,7 @@
 | `public/mailbox.js` | Danh sách thư, số chưa đọc và thông báo chạy ngang | `mountMailbox` |
 | `public/main.js` | Điểm vào: đăng nhập, tải `island.js` rồi vào sảnh |  |
 | `public/mobile.js` | Cài lên màn hình chính, chia sẻ phòng, đăng ký `sw.js` | `installButton` `bindInstall` `offerInstall` `shareRoom` |
+| `public/paper-rain.js` | Giấy màu rơi khi thắng trận, tự dừng và tự gỡ; nghỉ khi máy bật giảm chuyển động | `paperRain` |
 | `public/places.js` | Tên ba đảo, chỉ khai ở đây | `places` |
 | `public/preferences.js` | Bảng Cài đặt, mức đồ họa, điều khiển | `deviceFields` `choices` `preset` `automaticQuality` `controlsLayout` `preferences` |
 | `public/tour.js` | Sổ khám phá | `tour` `discover` |

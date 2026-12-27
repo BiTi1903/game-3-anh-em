@@ -11,6 +11,7 @@ import {lockText} from './journey.js';
 import {art,farmIcon} from './farm-art.js';
 import {petDiet,traits} from './pet-traits.js';
 import {sortedSeeds} from './farm-shared.js';
+import {money} from './format.js';
 
 const hints=[
  ['Bắt đầu ở Đồng Cỏ','Chạm chậu trống, chọn giống để gieo. Vuốt ngang để chăm cả hàng. Kéo xuống để lên tầng, kéo lên để xuống tầng. Chạm tên tầng để sửa chậu. Chạm cây để tưới. Mở từ 6 chậu để dùng Thu nhanh cho mọi chậu chín.',art(0)],
@@ -92,7 +93,7 @@ export function farmGuide(app){
    ' giống</p>'+app.seedBalance(1)+'<div class="seedBook speciesBook">'+list.join('')+'</div>','',button('dismiss','Đóng'))
  }
  function works(){
-  const stations=[['Kho',ui.f.barn+1,capacity(ui.f)+' chỗ'],['Lò bánh',ui.f.oven+1,(oven.slots+ui.f.oven)+' món'],['Máy ép',ui.f.pressBuilt?ui.f.pressRank+1:0,ui.f.pressBuilt?span(pressSeconds(ui.f)*1000)+' mỗi mẻ':!open('press')?lockText('press'):ui.f.harvests>=gates.press?'Xây · '+press.build+' sao':'Mở ở '+points(gates.press)+' điểm vườn']];
+  const stations=[['Kho',ui.f.barn+1,money(capacity(ui.f))+' chỗ'],['Lò bánh',ui.f.oven+1,(oven.slots+ui.f.oven)+' món'],['Máy ép',ui.f.pressBuilt?ui.f.pressRank+1:0,ui.f.pressBuilt?span(pressSeconds(ui.f)*1000)+' mỗi mẻ':!open('press')?lockText('press'):ui.f.harvests>=gates.press?'Xây · '+press.build+' sao':'Mở ở '+points(gates.press)+' điểm vườn']];
   const tools=stations.map(([name,rank,info],i)=>button('station','<b>'+name+(rank?' · C'+rank:'')+'</b><small>'+info+'</small>',i,
    !unlocked(1)||i===1&&ui.f.harvests<gates.cook||i===2&&(ui.f.harvests<gates.press||!open('press'))&&!ui.f.pressBuilt)).join('');
   const rows=terraces.map(([name],i)=>button('floor',name+'<small>'+(tiers(ui.f)>i?(3*tierRows(ui.f,i)+' chậu'+(ui.f.improved.includes(i)?' · Đã nâng':'')):app.floorHint(i))+'</small>',i)).join('');

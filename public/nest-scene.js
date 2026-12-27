@@ -178,7 +178,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // ---- Sky, clouds and weather ----------------------------------------------
  // Small shifts of the sun wait for the next picture; the renderer without a
  // GPU keeps its picture, because its light never changes.
- const air=heavens({scene,extras,renderer,paint,low,cpu,canvas,camera,sun,sky,goal,view,lot:()=>lotOf(level),home:()=>home,say(at){if(home&&typeof at!=='string')stale.add('season');onSky?.(at)},
+ const air=heavens({scene,extras,renderer,paint,low,cpu,canvas,camera,sun,sky,goal,view,indoors:()=>{const {x,z}=eyed();return cam!=='free'&&!view.out&&!!rooms[view.f]?.at(x,z)?.inside},lot:()=>lotOf(level),home:()=>home,say(at){if(home&&typeof at!=='string')stale.add('season');onSky?.(at)},
   changed(light){if(!light){if(!cpu)shade=true;const g=groundNow();if(g!==laid){laid=g;stale.add('ground')}}dirty=Math.max(dirty,2)}});
  // Without shaders the lawn itself changes: it turns gold, or white under snow.
  let laid=-1;
@@ -432,7 +432,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   }
   air.beside(list.map(n=>({x:n.x,z:n.dz,r:lotOf(n.level).w*.7+7})));if(!cpu)stale.add('beside');redraw()},redraw});
  // The other players here and next door. nest-meet.js brings them.
- const crowd=company({world,extras,low,cpu,paint,bodies,lane,kit:hold,eye:()=>cam==='free'?goal:hero,active:()=>hero?.rest?.it,home:()=>home,shown:f=>shown(f),repose,ridden:()=>out.now?.b,changed:redraw,parked(){stale.add('items');redraw()}});
+ const crowd=company({world,extras,low,cpu,paint,bodies,lane,kit:hold,eye:()=>cam==='free'?goal:hero,lens:()=>camera.position,active:()=>hero?.rest?.it,home:()=>home,shown:f=>shown(f),repose,ridden:()=>out.now?.b,changed:redraw,parked(){stale.add('items');redraw()}});
  const footing=(f,x,z)=>(f?null:lane.ground(x,z))??groundAt(home,f,x,z);
  // Walk to a bridge and over it. `then` runs on the far side, where the next
  // home is loaded with walkOn(); the pets trot behind.

@@ -20,7 +20,7 @@ export function lobbyActions(app){
  const {
   ui,user,$,modal,closed,earn,locked,goDoor,save,fmt,act,toast,tone,mix,owner,people,cloud,loadBloom,loadDuels,loadArena,openMode,openKitchen,openCaro,
   playPuzzle,mapsGarden,openMaze,drawHeader,refresh,close,panel,characters,openEditor,gunModNames,guns,skins,quests,compareGrowth,canTopup,topup,trade,
-  wallet,profile,settings,help,maps,groupPhoto,schedule,perform,goHome,join,invitation,invite,showMembers,kick,copy,leave,launch,pause,home,spend,
+  wallet,profile,settings,help,maps,groupPhoto,schedule,perform,goHome,join,invitation,invite,showMembers,kick,copy,leave,launch,pause,home,again,spend,
   selectBloom,loadTank,isles,visitFarm,openSide,modePicker,openBook,joinInvitation
  }=app;
  const handlers={...cloud.actions,
@@ -71,7 +71,7 @@ export function lobbyActions(app){
   },
   visits:()=>app.plaza.openList(),
   farm:()=>visitFarm(),workshop:()=>visitFarm({workshop:true}),
-  profile,characters,dress:()=>openEditor(),pets:()=>visitFarm({album:true}),hatchery:()=>!closed('pets')&&visitFarm({hatchery:true}),poses:()=>openEditor('poses'),guns,quests,wallet,gems:()=>canTopup()?topup():wallet(),topup,help,settings,map:()=>openMode(loadArena,maps),close,invite,leave,pause,home,
+  profile,characters,dress:()=>openEditor(),pets:()=>visitFarm({album:true}),hatchery:()=>!closed('pets')&&visitFarm({hatchery:true}),poses:()=>openEditor('poses'),guns,quests,wallet,gems:()=>canTopup()?topup():wallet(),topup,help,settings,map:()=>openMode(loadArena,maps),close,invite,leave,pause,home,again,
   lastPrizes(){showPrizes(user.lastRewards)},
   revisit(){close();openBook('intro')},
   discoveries:()=>openBook('quests'),

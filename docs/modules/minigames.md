@@ -21,6 +21,9 @@
 - Bida chạy vật lý 120 Hz và máy chủ tính lại cú đánh bằng cùng mã.
 
 ## Dễ sai
+- Kết quả Đấu súng và Bom Hoa vẽ ở `lobby-match.js` (`standings`, `ending`). `ui.afterSave` là việc làm sau khi lưu xong: về sảnh hoặc chơi lại.
+- `garden.js` có `stepBack` để camera Mê cung lùi khi sát tường, đo bằng cùng tia với lúc sơn tường (`trace`).
+- Lớp phủ Tìm màu chỉ đục khi chưa có lớp `ended`, để người chơi thấy ô khác màu sau khi hết giờ.
 - `garden.js` là mê cung, không phải nông trại.
 - Đổi luật Tiến lên hay bida là đổi cả máy chủ, vì `worker/` nhập cùng tệp.
 - Trận chơi một mình và trận nhiều người đi qua cùng vòng lặp, thử cả hai.

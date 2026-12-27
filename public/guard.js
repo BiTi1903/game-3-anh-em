@@ -98,7 +98,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
  const landArt=i=>'<canvas data-land="'+i+'" aria-hidden="true"></canvas>';
  const foeArt=key=>'<canvas data-foe="'+key+'" aria-hidden="true"></canvas>';
  const head=(title,extra='')=>'<div class="gdHead"><button data-do="back" aria-label="Quay lại">'+icons.back+'</button><h2>'+title+'</h2>'+extra+'</div>';
- const wallet=()=>'<span class="gdChip" aria-label="'+totalStars(state)+' sao"><i class="on">'+icons.star+'</i>'+totalStars(state)+'</span><span class="gdChip" aria-label="'+state.seeds+' hạt giống">'+icons.seed+state.seeds+'</span>';
+ const wallet=()=>'<span class="gdChip" aria-label="'+money(totalStars(state))+' sao"><i class="on">'+icons.star+'</i>'+money(totalStars(state))+'</span><span class="gdChip" aria-label="'+money(state.seeds)+' hạt giống">'+icons.seed+money(state.seeds)+'</span>';
  function show(name,html){
   stopPlay?.();stopPlay=null;screen=name;
   box.dataset.screen=name;box.dataset.mode=plan?.mode||'';box.dataset.world=plan&&name!=='home'?Math.floor(plan.level/perWorld):world;
@@ -394,7 +394,7 @@ export function openTable({root,user,save,refresh,tone,toast,onBack,direct}){
    const stat=(label,v,next)=>'<dt>'+label+'</dt><dd>'+Math.round(v*power)+(n<topLevel?'<small> → '+Math.round(v*levelPower(n+1))+'</small>':'')+(next||'')+'</dd>';
    el.innerHTML=plantArt(k)+'<div><h3>'+p.name+' <span class="gdRank">Cấp '+n+'</span></h3><p>'+p.text+(p.star?' <b>Giọt sao:</b> '+p.star:'')+'</p><dl><dt>Giá</dt><dd>'+p.cost+' nắng</dd><dt>Hồi thẻ</dt><dd>'+p.cool+' giây</dd>'+
     (p.dmg?stat(p.kind==='heal'?'Hồi máu':'Sát thương',p.dmg):'')+(p.sun&&p.kind==='sun'?stat('Nắng',p.sun):'')+(p.kind==='bomb'?'':stat('Máu',p.hp))+'</dl>'+
-    (n<topLevel?'<button data-do="upgrade" class="gdGo"'+(state.seeds>=price?'':' disabled')+'>Nâng cấp '+icons.seed+price+'</button>'+(state.seeds<price?'<small>Còn thiếu '+(price-state.seeds)+' hạt giống. Qua màn để nhận thêm.</small>':''):'<small>Đã đạt cấp cao nhất.</small>')+(both.length?'<small>Hai dạng: '+both.map(f=>f.name).join(', ')+'. '+(formOpen(state,forms.indexOf(both[0]))?'Đổi miễn phí ở mục Dạng khi chọn đội.':'Thắng '+formGoals[forms.indexOf(both[0])>>1]+' màn để mở.')+'</small>':'')+'</div>'
+    (n<topLevel?'<button data-do="upgrade" class="gdGo"'+(state.seeds>=price?'':' disabled')+'>Nâng cấp '+icons.seed+money(price)+'</button>'+(state.seeds<price?'<small>Còn thiếu '+money(price-state.seeds)+' hạt giống. Qua màn để nhận thêm.</small>':''):'<small>Đã đạt cấp cao nhất.</small>')+(both.length?'<small>Hai dạng: '+both.map(f=>f.name).join(', ')+'. '+(formOpen(state,forms.indexOf(both[0]))?'Đổi miễn phí ở mục Dạng khi chọn đội.':'Thắng '+formGoals[forms.indexOf(both[0])>>1]+' màn để mở.')+'</small>':'')+'</div>'
   }
   paintPictures()
  }

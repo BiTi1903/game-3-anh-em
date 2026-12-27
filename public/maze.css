@@ -38,10 +38,6 @@
 .mStick i{pointer-events:none;width:46%;aspect-ratio:1;background:#fff6d5;border-radius:50%;border:.14em solid #e7a85e}
 #mGuide{left:50%;translate:-50% 0;bottom:6%;width:max-content;max-width:52%;text-align:center;pointer-events:none;border-radius:2em;border-color:#ffffff35}
 #mWin{position:absolute;inset:0;background:#15274471;backdrop-filter:blur(4px);display:grid;place-items:center}
-#mWin>div{display:grid;justify-items:center;gap:.89em;color:#17393c;background:#fff5d7;border:.24em solid #153537;border-radius:1.67em;padding:1.7em 2.26em;text-align:center;max-width:93%}
-#mWin h2{font-size:1.92em;color:#126b60}
-#mWin b{font-size:1.24em;display:flex;align-items:center;gap:.4em;color:#904914}
-#mWin button{width:100%}
 @media(max-aspect-ratio:1/1){
  #maze{font-size:min(3.3vw,1.85dvh)}
  #mGuide{max-width:90%;bottom:25%;font-size:max(12px,.97em)}

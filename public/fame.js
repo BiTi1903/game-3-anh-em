@@ -54,7 +54,7 @@ export function openTable({root,user,profile,offline,esc,tone,toast,onBack,door}
  function drawTags(){
   tags.innerHTML=[0,1,2].map(i=>{
    const r=rows()[i],p=who(r);
-   return p?'<button type="button" class="fameTag place'+(i+1)+(r[0]===data.me?' mine':'')+'" data-spot="'+i+'" aria-label="'+esc(places[i]+': '+p.name+', '+hall().value(r))+'"><i>'+(i+1)+'</i><b>'+esc(p.name)+'</b><small>'+esc(hall().value(r))+'</small></button>':
+   return p?'<button type="button" class="fameTag place'+(i+1)+(r[0]===data.me?' mine':'')+'" data-spot="'+i+'" aria-label="'+esc(places[i]+': '+p.name+', '+hall().value(r))+'"><i>'+(i+1)+'</i><b'+(p.name.split(/\s+/).some(w=>w.length>10)?' class="long"':'')+'>'+esc(p.name)+'</b><small>'+esc(hall().value(r))+'</small></button>':
     '<span class="fameTag empty place'+(i+1)+'"><i>'+(i+1)+'</i><b>'+(data?'Chờ chủ nhân':'…')+'</b></span>'
   }).join('')
  }
@@ -75,7 +75,7 @@ export function openTable({root,user,profile,offline,esc,tone,toast,onBack,door}
   const top=$('.fameTop').offsetHeight+4,dock=$('.fameDock').offsetHeight,sheet=panel.hidden?0:panel.offsetHeight,side=panel.hidden?0:panel.offsetWidth;
   if(!open&&tags.firstElementChild){
    width=box.clientWidth;tagWidth=tags.firstElementChild.offsetWidth;
-   tagBottom=box.clientHeight-dock-tags.firstElementChild.offsetHeight+8
+   tagBottom=box.clientHeight-dock-Math.max(...[...tags.children].map(e=>e.offsetHeight))+8
   }
   scene?.view(open&&wide()?{top,right:side,bottom:0,left:0}:{top,right:0,bottom:open?sheet:dock+(wide()?34:8),left:0})
  }

@@ -24,9 +24,9 @@ body #modal #rankRows>div{color:#283d31;background:#fff9ec;border:1.5px solid #d
 body #modal #rankRows>div.myRow{background:#ffecb7;border-color:#c28524}
 body #toast{border:0;background:color-mix(in srgb,var(--ui-bar) 97%,transparent);color:#fffbe8}
 body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button:is(.light,.blue,.yellow):not(.colorTile){
- border:0;background:var(--paper);color:#3a342d;text-shadow:none}
-body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button.blue{background:var(--evergreen);color:#fff6da}
-body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button.yellow{background:#f6cb73;color:#462510}
+ border:1.5px solid var(--ui-soft-edge);background:var(--paper);color:#3a342d;text-shadow:none}
+body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button.blue:not(.colorTile,:disabled){border-color:var(--ui-bar);background:var(--evergreen);color:#fff6da}
+body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button.yellow:not(.colorTile,:disabled){border-color:#c68a1e;background:#f6cb73;color:#462510}
 body :is(#tableGames .felt header,#duels .duelSide header,#colorGame .hueBar,#kitchen .panTop){background:var(--evergreen);border-color:#e3c486;color:var(--cream)}
 /* The harbour shows in grey only and fades out behind the tiles, so nothing there pulls the eye or shifts a hue. */
 body #colorGame{background:radial-gradient(circle at 50% 54%,#26343a 34%,#26343ab8 100%),url(art/harbor.webp) center/cover #26343a;background-blend-mode:normal,luminosity}
@@ -45,7 +45,6 @@ body #tableGames .cardMenu input{border:1.5px solid var(--ui-soft-edge)}
 #tableGames .showDeck .playingCard:nth-child(2){rotate:-7deg}
 #tableGames .showDeck .playingCard:nth-child(4){rotate:7deg}
 #tableGames .showDeck .playingCard:nth-child(5){rotate:14deg}
-body #colorGame .hueCard{background:var(--paper);border-color:#ba8a44;color:#34453d}
 body #modal:not(.farmView) .modal-head{outline-offset:-5px}
 body #modal :is(button,article) .illustration{filter:saturate(.78)}
 

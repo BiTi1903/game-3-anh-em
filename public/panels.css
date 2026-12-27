@@ -368,7 +368,7 @@ body #modal.farmView .skyFarm .lift button.stepTier{display:grid;place-items:cen
 @media(orientation:landscape) and (max-width:700px){#dock .dockName{letter-spacing:-.03em}}
 
 /* The other lists of the reef and the workshop follow the same rule. */
-#tableGames .lagoon :is(.pairCard,.seabed) button:enabled{border:0;border-radius:12px;background:var(--sky);color:var(--text)}
+#tableGames .lagoon .seabed button:enabled{border:0;border-radius:12px;background:var(--sky);color:var(--text)}
 #tableGames .lagoon .breedPicker button[aria-pressed=true],#tableGames .lagoon .schoolJump button:disabled{border-color:transparent}
 #tableGames .lagoon dialog .tankPay button:disabled{border:0;background:var(--off);color:var(--off-ink)}
 #modal .skyFarm .recipeGrid article,#modal .skyFarm .ovenRail article{border:1px solid var(--rule);background:#fff}

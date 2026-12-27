@@ -1,5 +1,5 @@
 // Which page is on screen: tabs, the way back and drawing the current page.
-import {money} from './format.js';
+import {brief,money} from './format.js';
 import {serverNow} from './clock.js';
 import {withIcons} from './resources.js';
 import {gates,homeFor,pointsText,tasks,unlockedIsland} from './farm.js';
@@ -29,10 +29,11 @@ export function farmPages(app){
  }
  function updateMoney(){
   const box=$('.farmMoney');
-  box.querySelector('b').textContent=ui.f.stars;
-  box.querySelector('b:last-child').textContent=ui.f.food;
+  const stars=brief(ui.f.stars),food=brief(ui.f.food);
+  box.querySelector('b').textContent=stars;
+  box.querySelector('b:last-child').textContent=food;
   box.setAttribute('aria-label',money(ui.f.stars)+' sao, '+money(ui.f.food)+' phần ăn. Xem cách kiếm');
-  box.classList.toggle('wideAmount',ui.f.stars>99999||ui.f.food>9999)
+  box.classList.toggle('wideAmount',(stars+food).length>8)
  }
  const kept=['tab','section','zone','petFilter','selected','caring','activityPet','detail','profileTab','daily','bench','shipping','zoomed','explorer','lastIsland'];
  // Only a trip to the aquarium needs a snapshot. Back follows the view hierarchy.

@@ -28,7 +28,8 @@
 #tableGames .fameTag i,.famePanel i{font-style:normal;display:grid;place-items:center;border-radius:50%;background:linear-gradient(#fff9,var(--medal,var(--ui-soft)) 75%),var(--medal,var(--ui-soft));color:var(--deep,var(--ui-text));font-weight:900}
 #tableGames .fameTag i{position:absolute;top:-13px;width:26px;height:26px;font-size:15px;border:2px solid #fff8da;box-shadow:0 0 0 2px var(--medal),0 2px 6px #0005}
 #tableGames .fameTag b,#tableGames .fameTag small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#tableGames .fameTag b{font-weight:850;font-size:14px;line-height:1.25}#tableGames .fameTag small{font-weight:700;font-size:12px;color:#ffe9b8}
+/* A name of 14 letters takes two lines. One long word is set smaller. */
+#tableGames .fameTag b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;font-weight:850;font-size:14px;line-height:1.15}#tableGames .fameTag b.long{font-size:12px}#tableGames .fameTag small{font-weight:700;font-size:12px;color:#ffe9b8}
 #tableGames .fameTag.mine{background:linear-gradient(145deg,#255b69,#142047);box-shadow:inset 0 0 0 2px #e7fcff33,0 0 14px #ffde83a8}#tableGames .fameTag.empty b{font-size:12px;color:#e6dcf4}
 .fame.moving .fameTags,.fame[data-open=card] .fameTags,.fame[data-open=list] .fameTags{opacity:0;pointer-events:none}
 .fame.moving .fameTag,.fame[data-open=card] .fameTag,.fame[data-open=list] .fameTag{pointer-events:none}
@@ -96,7 +97,7 @@
 @keyframes fameSide{from{transform:translateX(40px);opacity:0}}
 @container (orientation:landscape) and (max-height:430px){
  #tableGames .fameTop{padding-top:max(5px,env(safe-area-inset-top))}.fameName span{margin-top:1px;font-size:13px}
- #tableGames .fameTag{width:min(14cqw,24cqh,124px);margin-left:calc(min(14cqw,24cqh,124px)/-2);padding:11px 3px 3px}#tableGames .fameTag i{top:-14px;width:24px;height:24px}
+ #tableGames .fameTag{width:min(16cqw,27cqh,124px);margin-left:calc(min(16cqw,27cqh,124px)/-2);padding:11px 3px 3px}#tableGames .fameTag i{top:-14px;width:24px;height:24px}
  .famePanel dd{font-size:13px}
  .famePanel dl{gap:5px;margin:8px 0}.famePanel dl div{padding:4px 2px}.famePanel dt{letter-spacing:-.02em}#tableGames .fameDock{padding-bottom:max(6px,env(safe-area-inset-bottom))}
 }
