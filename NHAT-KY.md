@@ -2,6 +2,12 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 28/12/2026 · Tổ Ấm: thả tim cho nhà đẹp, bảng xếp hạng tuần (PR 126)
+
+- Sang nhà người khác thì hiện nút **Thả tim cho nhà đẹp**. Mỗi người thả một tim cho một nhà mỗi tuần, tối đa 10 tim một ngày. Không tự thả tim cho nhà mình được.
+- Nút cúp cạnh nút bạn bè mở bảng **Nhà đẹp**: tuần này, tuần trước, hạng của nhà mình và nút **Ghé** để sang ngắm. Sáng thứ Hai đếm lại từ đầu. Bằng tim thì nhà đạt trước đứng trên.
+- Số tim một ngày và số nhà trong bảng sửa trong admin, mục Tổ Ấm. Tim không có thưởng.
+- Đã thử bốn người chơi trên máy ảo ở khung 390 x 844, 844 x 390, 1272 x 605 và 320 x 568. Chưa kiểm tra trên điện thoại thật và với nhiều người chơi thật.
 ## 28/12/2026 · Tổ Ấm: tuyết không phủ trắng mặt nước (PR 125)
 
 - Mùa đông, nước trong hồ bơi, ao, đài phun và bồn sục giữ màu xanh. Trước đây tuyết phủ trắng cả đáy hồ, nhìn như hồ cạn. Thành hồ, sàn gỗ và đồ xung quanh vẫn có tuyết.

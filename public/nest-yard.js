@@ -51,6 +51,11 @@ export function nestYard(app){
  const visitorPay=()=>{const xp=Math.min(nestPay.guestMost,nestPay.guest+Math.floor(ui.score.total/nestPay.guestPer));return {xp,gold:xp*nestPay.guestGold}};
  function visitor(){
   const el=find('.nsVisitor'),day=gameDate(),here=mine()&&!ui.outing.on()&&!ui.scene.hero?.rest&&ui.mode==='walk'&&!ui.shooting,gift=here&&ui.state.day!==day,n=foundToday(ui.state.finds,day),seek=here&&!gift&&n<finds.most&&!ui.guide?.on;
+  const love=ui.ctx.kind==='guest'&&ui.love?.id===ui.ctx.id&&!ui.love.given&&ui.love.left>0&&ui.mode==='walk'&&!ui.outing.on()&&!ui.scene.hero?.rest&&!ui.shooting;
+  if(love){
+   el.hidden=false;el.dataset.do='love';
+   el.innerHTML='<i class="nsLove">'+view.icon('heart')+'</i><span><b>Thả tim cho nhà đẹp</b><small>'+(ui.love.n?money(ui.love.n)+' tim tuần này':'Chưa có tim tuần này')+'</small></span>';return
+  }
   el.hidden=!gift&&!seek;el.dataset.do=seek?'seek':'gift';if(el.hidden)return;
   if(seek){el.innerHTML=view.findChip(ui.scene.sky.season,n);return}
   const who=1+[...day].reduce((n,c)=>(n*31+c.charCodeAt(0))%9973,3)%(petNames.length-1),pay=visitorPay();
