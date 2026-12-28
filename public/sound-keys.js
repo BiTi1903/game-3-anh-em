@@ -11,7 +11,8 @@ const voice={
 export const instruments=Object.keys(voice);
 export const nearest=(kind,key)=>recorded[kind].reduce((a,b)=>Math.abs(b-key)<Math.abs(a-key)?b:a);
 const most=36;
-export function keyboard({context,bank,user}){
+export function keyboard(host){
+ const {context,bank,user}=host;
  let ctx=null,kind='',bus=null,held=new Map(),wait=null;const sounding=new Set();
  // A little of the room around the instrument: noise that dies away in a second.
  function hall(){
@@ -45,5 +46,7 @@ export function keyboard({context,bank,user}){
  function drop(){hush(.04);const old=bus;bus=null;wait=null;kind='';held=new Map();if(old)setTimeout(()=>old.disconnect(),400)}
  // How long after its time a sound leaves the speaker.
  const late=()=>Math.min(.25,ctx?.outputLatency||ctx?.baseLatency||0);
- return {ready,strike,hush,drop,late}
+ // One more of these, for somebody else who plays.
+ const another=()=>keyboard(host);
+ return {ready,strike,hush,drop,late,another}
 }

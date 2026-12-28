@@ -183,3 +183,14 @@ test('Only guests and neighbours see the changed home id, even when its owner ha
  an.readyState=2;s.nest.close(an);cy.say({at:'',by:[],p:stand()});bo.take();cy.take();
  s.nest.changed(a);assert.deepEqual(bo.take(),[{changed:a}]);assert.deepEqual(cy.take(),[])
 });
+
+test('What somebody plays is heard by the others in the same home, and nothing else gets through',t=>{
+ const s=street(t),an=s.join(a),bo=s.join(b),cy=s.join(c),p=stand(),it=['mroyal',0,100,0,0],notes=[[0,60,4,9],[120,64,4,8]];
+ an.say({at:'',by:[b],p,it});bo.say({at:a,by:[],p});cy.say({at:'',by:[a],p});an.take();bo.take();cy.take();
+ an.say({t:5000,notes:[],song:'elise'});assert.deepEqual(bo.take(),[{tune:[],t:5000,song:'elise',by:a,on:'mroyal'}]);
+ an.say({t:5100,notes});assert.deepEqual(bo.take(),[{tune:notes,t:5100,by:a,on:'mroyal'}]);assert.deepEqual(an.take(),[]);assert.deepEqual(cy.take(),[],'next door stays quiet');
+ for(const bad of [{t:1,notes:[[0,200,4,9]]},{t:1,notes:[[0,60,4]]},{t:1,notes:'x'},{t:-1,notes},{t:1,notes:Array(25).fill(notes[0])},{t:1,notes,song:'<b>'},{notes}])an.say(bad);
+ assert.deepEqual(bo.take(),[]);
+ bo.say({t:1,notes});assert.deepEqual(an.take(),[],'nobody plays without an instrument');
+ an.say({p});bo.take();an.say({t:1,notes});assert.deepEqual(bo.take(),[])
+});

@@ -2,6 +2,12 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 28/12/2026 · Tổ Ấm: bạn cùng nhà nghe được bài đang đàn (PR XXX)
+
+- Ai đàn, kể cả Nghe đàn và Đàn tự do, thì người khác trong cùng nhà nghe đúng nốt, đúng tiếng nhạc cụ đó, chậm khoảng nửa giây. Đứng xa hoặc khác tầng thì nhỏ hơn. Máy bạn hiện tên người đàn và tên bài. Nhà bên cạnh không nghe.
+- Máy chủ chỉ chuyển nốt hợp lệ của người đang ngồi ở nhạc cụ, không lưu gì. Bản lưu không đổi.
+- Đã thử hai trang nối qua phần máy chủ thật trên máy ảo. Chưa nghe bằng tai, chưa thử hai điện thoại thật trên mạng di động.
+
 ## 28/12/2026 · Tổ Ấm: tuyết không phủ trắng mặt nước (PR 125)
 
 - Mùa đông, nước trong hồ bơi, ao, đài phun và bồn sục giữ màu xanh. Trước đây tuyết phủ trắng cả đáy hồ, nhìn như hồ cạn. Thành hồ, sàn gỗ và đồ xung quanh vẫn có tuyết.

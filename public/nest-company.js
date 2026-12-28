@@ -255,6 +255,8 @@ export function company(host){
   },
   // The player crossed: everything moved by the distance between the two homes.
   walkOn(at,dx,dz){here=at;for(const q of crowd.values())for(const o of [q.actor?.a.position,q.dog])if(o&&o.x!==null){o.x-=dx;o.z-=dz}},
+  // Where one of them is, for what they can be heard doing.
+  spot(id){const q=crowd.get(id);return q?.to&&q.at===here?{name:q.name,f:q.to[1],x:q.to[2],z:q.to[4]}:null},
   // Who stands in this home, for doors that open.
   guests:()=>on?[...crowd.values()].filter(q=>q.at===here&&q.root?.visible&&q.now).map(q=>({x:q.now[2],y:q.now[3],z:q.now[4]})):[],
   // A parked vehicle that somebody is driving elsewhere.

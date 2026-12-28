@@ -26,6 +26,8 @@ export function nestMeet(app){
   if(place!==JSON.stringify([at(),ui.scene.beside]))tick();
   ws.send(JSON.stringify(q));ws.send(JSON.stringify(horn?{horn:true}:{engine:true}))
  }
+ // Notes only leave when somebody is there to hear them.
+ function sendNotes(d){if(ws?.readyState===1&&seen&&ws.bufferedAmount<4096&&at()!==null)ws.send(JSON.stringify(d))}
  function drop(){const old=ws;ws=null;place=told='';seen=0;ui.scene?.crowd.clear();if(old)try{old.close()}catch{}}
  function connect(now){
   next=now+wait;wait=Math.min(60000,wait*2);
@@ -47,6 +49,7 @@ export function nestMeet(app){
    if(!document.hidden&&at()!==null&&(d.at===at()||ui.scene.beside.includes(d.at))&&canRide(id))tone(d.horn?hornOf(id):startOf(id));
    return
   }
+  if(d.tune){app.overhear(d);return}
   if(d.seat!==undefined){
    const play=ui.scene.playing||ui.scene.hero?.rest;
    if(!play||play.show||play.seat!==d.it[5]||play.it.id!==d.it[0]||play.it.f!==d.f||Math.hypot(play.it.x-d.it[3],play.it.z-d.it[4])>.01)return;
@@ -115,5 +118,5 @@ export function nestMeet(app){
  }
  const timer=offline||!session||typeof WebSocket==='undefined'?0:setInterval(tick,beat);
  function partWays(){clearInterval(timer);drop()}
- return {partWays,announceArrival,tellShare,motor};
+ return {partWays,announceArrival,tellShare,motor,sendNotes};
 }
