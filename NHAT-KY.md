@@ -10,7 +10,13 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Canvas đảo không còn trắng một khung khi khung hình đổi cỡ. Thử đổi cỡ tám lần: trước trắng tám khung, nay không khung nào.
 - Đo trên máy ảo: đảo vẫn khoảng 60 khung mỗi giây như trước. Gói mẫu dựng sẵn tăng từ 26,7 lên 42,1 MB, nên ai tải trọn bộ phải tải thêm khoảng 15 MB.
 - Chưa thử trên điện thoại thật và Safari. Máy không có GPU có thể còn giật nhẹ khi Pet từ cử động trở về đứng yên.
-- Bài test "nest.js: what is on screen" và "food hints follow live timers" trượt cả trên bản `main` trước đợt này. Chưa sửa.
+- Bài test "food hints follow live timers" trượt cả trên bản `main` trước đợt này. Chưa sửa.
+## 28/12/2026 · Tổ Ấm: vẽ nhẹ hơn, giữ nguyên đồ họa (PR 138)
+
+- Đồ đạc trước đây vẽ từng món, nhà 317 món tốn hơn 900 lượt vẽ mỗi khung hình và thêm chừng đó khi vẽ lại bóng. Nay gộp lại còn khoảng 120. Số tam giác, vật liệu, bóng, hoạt ảnh giữ nguyên.
+- Sân nhà bên cạnh chia bốn góc, góc nào ngoài khung hình thì không vẽ.
+- Đo trên máy ảo với nhà thử 317 món, hai nhà bên: phần tính toán mỗi khung lúc đi dạo còn khoảng một nửa. So ảnh bản cũ và bản mới ở ngày, đêm, ba góc nhìn, mái, tầng 2, lúc cầm món đồ, lái xe, mất ngữ cảnh đồ họa: chỉ lệch vài trăm điểm ảnh lẻ ở mép.
+- Chưa đo trên điện thoại thật.
 ## 28/12/2026 · Tổ Ấm: đánh trống tự do (PR 135)
 
 - Ngồi vào Bộ trống là mở màn gõ có chín món: trống đạp, trống con, ba tom, chập khép, chập mở, hai chũm. Chạm nhiều ngón cùng lúc được, gõ gần giữa mặt trống thì to hơn. Trên máy tính, phím cần bấm ghi ngay trên mặt trống.
