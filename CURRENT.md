@@ -57,6 +57,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Nâng cấp trang trí: món 2, 3 sao ở Tổ Ấm, đồ bể cá, công trình Đảo Pet và chậu cây đổi hẳn vẻ ngoài theo cấp, giá nâng sao giảm. Chưa đo độ mượt trên điện thoại thật.
 - Tổ Ấm: sửa theo bản review, thưởng 3 sao mỗi bài đàn, cúp Nhà đẹp, tiệc không mất khi chủ nhà ra ngoài, cho riêng khách dùng đồ. Chưa thử trên điện thoại thật.
 - Tổ Ấm: tầng 4, sân thượng tám kiểu lan can, bốn hồ vô cực mới, chòi kính, rạp phim, đài ngắm sao, tháp ly, đèn rọi trời. Chưa đo độ mượt sân đầy đồ trên điện thoại thật.
 - Tổ Ấm: **Thêm → Tiệc Tổ Ấm** mời bạn tới cùng nhảy, đàn, bơi, bắn pháo hoa. Chưa nghe nhạc tiệc bằng tai và chưa thử bằng hai điện thoại thật.

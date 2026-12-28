@@ -142,9 +142,9 @@ export function nestModes(app){
   ui.scene.view.f=0;ui.onFloor=0;ui.scene.set({walls:['cut','full','low'].includes(ui.state.look.walls)?ui.state.look.walls:'cut'});ui.scene.load(ui.home,ui.level);ui.scene.setAir(openSky(),{now:true,calm:false});
   ui.scene.leave();count();ui.scene.frameAll({yaw:.62,now:true});setMode('walk');app.askHearts()
  }
- async function furnish(way,rest,list,from=.4,to=.76){
+ async function furnish(way,rest,list,from=.4,to=.76,shine=null){
   const kinds=[...new Map(list.map(it=>[it.id+':'+it.c,it])).values()];let clay=false;
-  for(const [i,it] of kinds.entries()){clay=ui.scene.warm(it)||clay;way.step(from+(to-from)*i/kinds.length,'Đang bày đồ vào nhà…');await rest();if(!ui.alive)return false}
+  for(const [i,it] of kinds.entries()){clay=ui.scene.warm(it,shine?shine[it.id]||0:undefined)||clay;way.step(from+(to-from)*i/kinds.length,'Đang bày đồ vào nhà…');await rest();if(!ui.alive)return false}
   if(clay)await Promise.race([ui.scene.clay().catch(()=>{}),new Promise(done=>setTimeout(done,2500))]);
   return ui.alive
  }

@@ -418,8 +418,8 @@ for(const [width,height] of [[390,844],[667,375]])test('A special piece is bough
  await press(p,'[data-mode=deco]');await press(p,'[data-tab=ngoc]');await press(p,'[data-coin=gem]');await press(p,'[data-item=zcrown]');await p.waitForTimeout(500);
  assert.equal((await saved(p)).gems,200);await press(p,'[data-do=buy]');await p.waitForTimeout(400);await snap(p,'crown-'+width);
  let s=await saved(p);assert.deepEqual([s.gems,s.coins,s.nest.own.zcrown],[200-items.zcrown.gems,90000,1]);assert.match(await p.locator('.nsPurse').getAttribute('aria-label'),new RegExp(' '+(200-items.zcrown.gems)+' kim cương'));
- // Two more stars, paid for in gold.
- await press(p,'[data-tool=more]');await press(p,'[data-do=shine]');await press(p,'[data-do=shine]');s=await saved(p);assert.equal(s.nest.shine.zcrown,2);assert.equal(s.gems,200-items.zcrown.gems);assert.ok(s.coins<90000);await press(p,'[data-tool=done]');
+ // The next star shows both looks first and is paid for in gold.
+ await press(p,'[data-tool=more]');await press(p,'[data-do=shine]');assert.equal(await p.locator('.nsSheet [data-stars]').count(),2);await still(p);await snap(p,'stars-'+width);assert.deepEqual(await faults(p),[]);await press(p,'[data-do=shineNow]');await still(p);s=await saved(p);assert.equal(s.nest.shine.zcrown,1);assert.equal(s.gems,200-items.zcrown.gems);assert.ok(s.coins<90000);
  // It is carried into the garden, and the old slipper stays just as it was.
  const kept=await row('zslipper');assert.deepEqual([kept[4],kept[6],kept[7],kept[9]],[60,3,260,25]);
  await still(p);const [,,x,z,y]=await row('zcrown');// The wheel turns over the home, not over the shelf below or beside it.

@@ -1,6 +1,6 @@
 import {companionMotion,steerCompanion,walkingLook} from './nest-companions.js';
 import * as T from './three.module.min.js';
-import {gameSurface,highRefreshCap,lowPower} from './render.js';
+import {gameSurface,highRefreshCap,lowPower,software} from './render.js';
 import {frameBudget} from './frame-budget.js';
 import {animatePet,petAction,petBounds} from './pets.js';
 import {studio} from './models.js';
@@ -8,7 +8,7 @@ import {gait} from './locomotion.js';
 import {isStair,items,openings,roofs} from './nest-data.js';
 import {model,forget} from './nest-models.js';
 import {paints,lamps,outside,around,surround,person} from './nest-paint.js';
-import {bodyOf,stir,eachMesh} from './nest-motion.js';
+import {bodyOf,boundsOf,stir,eachMesh} from './nest-motion.js';
 import {heavens,roofPicture,leafy} from './nest-sky.js';
 import {magic} from './nest-magic.js';
 import {lightField,adorn} from './nest-lights.js';
@@ -172,7 +172,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   if(b&&out.now?.b===b&&out.now.kind==='ride')return b;
   if(b&&b.userData.look!==look){b.removeFromParent();b=null}
   if(!b){
-   const g=model(it.id,it.c,low?.75:1,it.hung);b=bodyOf(g,key=>matOf(it,key),{plain:cpu,loose:true});if(!cpu)adorn(b,it,stars);
+   const g=model(it.id,it.c,low?.75:1,it.hung,stars);b=bodyOf(g,key=>matOf(it,key),{plain:cpu,loose:true});if(!cpu)adorn(b,it,stars);
    Object.assign(b.userData,{look:g.wait?'':look,it});if(b.userData.lively)stir(b,clock);
    bodies.set(it.n,b);world.add(b);if(g.wait)sculptures()
   }
@@ -682,7 +682,24 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  const api={
   cpu,low,camera,goal,eye,view,
   // Shape one piece ahead of time. True when it still waits for the animals' file.
-  warm:it=>!!model(it.id,it.c,low?.75:1).wait,clay:()=>loadClay(low),
+  warm:(it,n=shineOf(it.id))=>!!model(it.id,it.c,low?.75:1,it.hung,n).wait,clay:()=>loadClay(low),
+  // One piece alone on a small canvas, as it looks with `n` more stars than none.
+  // Every `n` is seen from the same place. The corner of the big picture serves as
+  // the drawing board and gets its own picture back before anybody sees it.
+  portrait(to,it,n){
+   const q=items[it.id],g=n=>model(it.id,it.c,low?.75:1,it.hung,n),stage=new T.Scene(),b=bodyOf(g(n),key=>key==='glass'?paint.glass:paint.solid,{plain:cpu}),box=boundsOf(g(2)),c=box.getCenter(new T.Vector3()),cam=new T.PerspectiveCamera(24,to.width/to.height,.02,90),
+    wall=kindAt(it)==='w',yaw=wall?.35:.6,pitch=q.kind==='r'?.9:wall?.2:.46,far=box.getSize(new T.Vector3()).length()*2.15*Math.max(1,to.height/to.width),day=new T.DirectionalLight(0xfff1d8,2.2),pen=to.getContext('2d');
+   stage.background=new T.Color(n?n>1?0xffeec2:0xdcecfb:0xe9e4da);stage.environment=scene.environment;day.position.set(3,8,6);stage.add(day,new T.HemisphereLight(0xdff1ff,0xe7d8bd,1.1),b);stir(b,1.3);
+   cam.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(far).add(c);cam.lookAt(c);
+   if(cpu){
+    const board=document.createElement('canvas'),r=software(board,false,to.width*to.height);r.setSize(to.width,to.height);r.render(stage,cam);pen.drawImage(board,0,0,to.width,to.height);r.dispose();return
+   }
+   const size=renderer.getSize(new T.Vector2()),ratio=renderer.getPixelRatio(),k=Math.min(1,size.x/to.width,size.y/to.height),w=Math.floor(to.width*k),h=Math.floor(to.height*k),{cover,wet}=outside,was=[cover.value,wet.value];
+   // No snow or rain on it, whatever the weather of the home.
+   cover.value=wet.value=0;renderer.setViewport(0,0,w,h);renderer.setScissor(0,0,w,h);renderer.setScissorTest(true);renderer.render(stage,cam);
+   pen.drawImage(renderer.domElement,0,Math.round((size.y-h)*ratio),Math.round(w*ratio),Math.round(h*ratio),0,0,to.width,to.height);
+   renderer.setScissorTest(false);renderer.setViewport(0,0,size.x,size.y);[cover.value,wet.value]=was;paintNow()
+  },
   // Everything the first picture needs, while a loading screen is up. The
   // graphics chip gets its programs without holding the page.
   async prepare(rest){

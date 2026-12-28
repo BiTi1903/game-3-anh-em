@@ -102,9 +102,15 @@ export function nestTaps(app){
    if(key[0]==='o'&&worn)toast('Đã gắn '+q.name.toLowerCase()+'. Muốn gắn chỗ khác thì mua thêm một cái.')
   },
   useSkin(){if(!ui.trial||app.short(ui.trial.key))return;tone('apply');wearTrial();drawer()},untry(){untry();ui.want='';tone('back');drawer()},
+  // Both looks side by side first, the gold after that.
   shine(){
-   const id=ui.held.id,to=(ui.state.shine[id]||0)+1;if(to>2||!spend(shineCost(id,to)))return;
-   ui.state.shine[id]=to;ui.told=0;tone('improve');ui.scene.cheer(ui.held,'star');ui.scene.refresh('items');keep(true);count();bar();drawer();toast(items[id].name+' đã lên '+(to+1)+' sao!')
+   const it=ui.held;if(!it||ui.ghost||(ui.state.shine[it.id]||0)>1)return;
+   openSheet('shine',view.starSheet(it,{state:ui.state,coins:user.coins,many:ui.home.items.filter(o=>o.id===it.id).length}));tone('more');
+   for(const c of box.querySelectorAll('.nsSheet [data-stars]'))ui.scene.portrait(c,it,Number(c.dataset.stars))
+  },
+  shineNow(){
+   const it=ui.held,id=it.id,to=(ui.state.shine[id]||0)+1;if(to>2||!spend(shineCost(id,to)))return;
+   ui.state.shine[id]=to;ui.told=0;tone('improve');shut();drop();ui.scene.cheer(it,'star');ui.scene.refresh('items');keep(true);count();bar();drawer();toast(items[id].name+' đã lên '+(to+1)+' sao!')
   },
   levelUp,deliver,lights:app.lights,...app.manorTaps,...app.moveTaps,leaveJob:goBack,gift:takeGift,seek,visit:findFriends,love:app.love,beauty(){app.openBeauty();tone('friends')},snap:()=>shoot(true),unshoot:()=>shoot(false),skyView:app.skyView,snapNow
  };
