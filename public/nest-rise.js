@@ -69,6 +69,10 @@ export function nestRise(app){
    ui.tool='room';app.setMode('build');if(ui.scene.view.f!==f)app.setFloor(f);
    toast('Kéo trên nhà để vẽ phòng tầng '+(f+1)+'. Xong thì đặt cầu thang ở tầng '+f+'.')
   },
+  deck(){
+   const f=ui.home.floors.findLastIndex(q=>q.tiles.size||q.walls.size)+1;ui.tool='deck';app.setMode('build');if(ui.scene.view.f!==f)app.setFloor(Math.min(f,app.floorsOf()-1));app.drawer();
+   toast('Kéo trên nóc nhà để lát sân thượng.')
+  },
   land(){ui.tool='room';app.setMode('build');if(ui.scene.view.f)app.setFloor(0);toast('Đất đã rộng hơn. Kéo từ mép nhà để vẽ thêm phòng.')},
   rides(){app.setMode('deco');if(ui.scene.view.f)app.setFloor(0);app.openTab('xe');
    const ride=Object.keys(items).filter(id=>items[id].cat==='xe'&&newItem(ui.state,id));if(ride.length)ui.coin=kindOf(items[ride[0]]);

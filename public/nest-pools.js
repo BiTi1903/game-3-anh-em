@@ -163,6 +163,31 @@ export function pools({pi,tau,sides,shade,around,glow,glass,gloss,cloth,wood,met
   for(const [x,z] of [[-3,-1.7],[2.98,.9]]){k.box(x,h-.02,z,.2,.4,.2,glass(0xfff2cf),.02);k.box(x,h+.36,z,.23,.03,.23,G,.01);k.cyl(x,h-.0,z,.05,.2,[0xfff6e0,'soft'],{s:10});k.lathe(x,h+.2,z,[[0,0],[.03,.03],[.024,.07],[0,.13]],glow(0xffc65c),8);k.halo(x,h+.25,z,.6,0xffd08a)}
   k.at(-2.3,h-.02,-1.72,()=>{k.lathe(0,0,0,[[0,0],[.12,0],[.16,.16],[.15,.24],[.11,.24],[0,.2]],dark,16);k.tube([[0,.2,0],[.03,.32,0],[0,.42,0]],.022,bark,{steps:5});k.ball(0,.5,0,.17,.15,.17,leaf2,11);k.ball(.06,.55,.05,.11,.09,.11,leaf1,9)});k.halo((a+b)/2,.9,.3,2,shade(p.a,.4))
  }],
+ // Water on three sides runs over a glass front, so that from the deck behind it
+ // the pool goes on into the sky. Low enough for a terrace.
+ wsky:[0x36c8e8,0xc89a6a,(k,p)=>{
+  const q=basins.wsky,a=q.at[0]-q.x,b=q.at[0]+q.x,c=q.at[1]-q.z,d=q.at[1]+q.z,h=.72,stone=[0xf7f4ee,'satin'],dark=[0x34506a,'satin'];
+  k.box(0,0,0,5.8,.08,4,dark,.02);
+  // The deck behind, with its steps.
+  k.box(.43,.08,(c-1.98)/2,4.84,h-.13,c+1.98,stone,.02);slats(k,-1.99,2.86,-1.98,c,h-.04,p.w,7);steps(k,-2.42,c,.84,h,stone,4,pi);
+  // The floor goes from pale to deep towards the horizon.
+  for(let i=0;i<8;i++){const w=q.z*2/8,t=[0xb4f3ee,0x8de9ea,0x67dbe8,0x48cbe6,0x33b7e0,0x27a2d8,0x208dcd,0x1c79bf][i];k.box(q.at[0],.08,c+w*(i+.5),q.x*2,.05,w+.004,[t,'wet'],.001)}
+  k.box(q.at[0],.1,c+.02,q.x*2,h-.2,.03,soft(0xbdf4f0),.002);
+  for(let i=0;i<26;i++)k.ball(a+.2+((i*37)%47)/47*(q.x*2-.4),.136,c+.2+((i*23)%31)/31*(q.z*2-.4),.016+.01*(i%3),.007,.016+.01*(i%3),glow([0xffffff,0xc8fbff,0xfff0b8][i%3]),6);
+  // Glass on three sides, a bright line along its foot and water running down it.
+  for(const [x,z,w,ry] of [[q.at[0],d+.03,q.x*2+.1,0],[a-.03,q.at[1],q.z*2,-pi/2],[b+.03,q.at[1],q.z*2,pi/2]])k.at(x,0,z,{ry},()=>{
+   k.box(0,.08,0,w,q.y-.08,.045,glass(0xaeeaff),.006);k.box(0,q.y,0,w,.016,.07,ice(0xeafcff),.005);k.box(0,.08,.03,w,.035,.03,glow(0x9ff0ff),.004);
+   k.weave((u,v)=>[(u-.5)*w,q.y+.014-v*(q.y-.12),.04+.012*Math.sin(u*w*13+v*9)],36,5,glass(0xffffff),true);
+   const n=Math.round(w*2.4);for(let i=0;i<n;i++)k.move(((i+.5)/n-.5)*w,q.y,.062,{rise:-(q.y-.14),rate:.5+.09*(i%4),phase:i*.31},()=>k.ball(0,0,0,.012,.085,.009,glow(0xf2fdff),5));
+   k.box(0,.03,.1,w+.04,.07,.13,soft(0x4fd2ea),.01)
+  });
+  light(k,q,.15,4,0xd6fbff);skin(k,q,q.y,0x9be9fb);glints(k,q,7);
+  // Fire bowls at both ends of the deck.
+  for(const x of [-1.84,2.6]){k.lathe(x,h-.02,-1.62,[[0,0],[.13,0],[.1,.06],[.24,.2],[.25,.24],[.2,.24],[0,.2]],dark,18);for(let i=0;i<5;i++){const t=i*1.26;k.move(x+Math.sin(t)*.07*(i?1:0),h+.24,-1.62+Math.cos(t)*.07*(i?1:0),{pulse:.18,rate:4+i*.7,phase:i},()=>k.lathe(0,0,0,[[0,0],[.055,.05],[.045,.13],[0,.27-.03*i]],glow([0xffc14d,0xff8a3c,0xffdf7e][i%3]),7))}k.halo(x,h+.36,-1.62,.8,0xffa24d)}
+  // Two loungers with a rolled towel.
+  for(const s of sides)k.at(s>0?1.55:-.95,h-.02,-1.5,{ry:s*pi/2},()=>{k.pad(0,.06,0,.56,.12,1.02,cloth(W),.25,16);k.at(0,.14,-.4,{rx:-.5},()=>k.pad(0,0,0,.54,.36,.1,cloth(W),.3,14));k.at(-.2,.21,.34,{rz:pi/2},()=>k.cyl(0,-.18,0,.055,.36,cloth(p.a),{s:12}))});
+  k.halo(q.at[0],.7,q.at[1],2.1,shade(p.a,.45))
+ }],
  wspa:[0xb59bff,0,(k,p)=>{
   const y=.62;for(let i=0;i<2;i++)k.lathe(0,i*.12,0,[[0,0],[1.23-i*.14,0],[1.24-i*.14,.02],[1.24-i*.14,.12],[1.2-i*.14,.14],[0,.14]],pearl(i?0xfff6ff:0xefe6ff),44);
   k.lathe(0,.24,0,[[1.02,0],[1.09,.2],[1.08,.42],[1.04,.5],[.95,.53],[.88,.49],[.86,.3],[.8,.1],[0,.06]],pearl(shade(p.a,.55)),44);

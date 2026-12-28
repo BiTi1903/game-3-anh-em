@@ -2,8 +2,9 @@ import * as T from './three.module.min.js';
 import {kit,shade} from './nest-kit.js';
 import {blaze,scallop} from './nest-tower-parts.js';
 import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js';
-import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded} from './nest-rules.js';
+import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js';
 import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js';
+import {seamless} from './nest-basins.js';
 import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js';
 import {bodyOf} from './nest-motion.js';
 import {dress} from './nest-paint.js';
@@ -207,7 +208,8 @@ export function buildWalls(home,f,rooms,{tall,paint,low}){
 }
 
 // ---- Floors ----------------------------------------------------------------
-export function buildFloor(home,f,{low,paint}){
+// `area` holds the rooms of this floor: a terrace gets its railing where no room is.
+export function buildFloor(home,f,{low,paint,area}){
  const out=new T.Group(),at=home.floors[f].tiles,holes=holesOf(home,f),all=sheets(),k=kit(f+9),up=f>0,deep=up?.1:.12;
  const has=(x,z)=>at.has(cell(x,z))&&!holes.has(cell(x,z));
  out.position.y=f*storey;
@@ -219,8 +221,45 @@ export function buildFloor(home,f,{low,paint}){
    const w=dx?.05:1,d=dz?.05:1;k.box(x+.5+dx*.485,-deep,z+.5+dz*.485,w,deep+.004,d,up?trim:0xd9d0c0,.012)
   }
  }
+ if(up&&home.rail)for(const e of railEdges(home,f,area))railing(k,home.rail,e);
  addMeshes(out,all,k,{low,paint});
  return out
+}
+// Where a terrace ends: [x, z, dx, dz] for the square and the side of it. The open
+// edge of a pool without a rim stays free, and so does the head of the stairs.
+export function railEdges(home,f,area){
+ const at=home.floors[f],holes=holesOf(home,f),out=[],pools=home.items.filter(it=>it.f===f&&seamless(it.id));
+ const inside=(x,z)=>!!area?.where.get(cell(x,z))?.inside,has=(x,z)=>at.tiles.has(cell(x,z))&&!holes.has(cell(x,z));
+ for(const {x,z} of at.tiles.values()){
+  if(!has(x,z)||inside(x,z))continue;
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const a=x+dx,b=z+dz;if(has(a,b)||between(at.walls,x,z,dx,dz)||pools.some(it=>covers(it,x+.5+dx*.5,z+.5+dz*.5,.45)))continue;
+   if(holes.has(cell(a,b))){
+    const it=home.items.find(o=>isStair(o.id)&&o.f===f-1&&covers(o,a+.5,b+.5,.1)),step=it&&stairStep(it);
+    if(step&&dx===-step[0]&&dz===-step[1])continue
+   }
+   out.push([x,z,dx,dz])
+  }
+ }
+ return out
+}
+// One metre of railing. u runs along the edge, from -.5 to .5.
+function railing(k,kind,[x,z,dx,dz]){
+ k.at(x+.5+dx*.44,0,z+.5+dz*.44,{ry:dx?Math.PI/2:0},()=>{
+  if(kind===1){
+   k.box(0,0,0,1,.09,.09,trim,.015);k.box(0,.09,0,.98,.8,.024,[0xbfeaf6,'glass'],.004);k.box(0,.88,0,1,.045,.06,[0xd8dfe6,'metal'],.012);k.box(0,.088,.03,.96,.012,.014,[0xfff0c4,'glow'],.003)
+  }else if(kind===2){
+   const iron=[0x2e2f3a,'metal'];for(const y of [.1,.88])k.box(0,y,0,1.02,.035,.05,iron,.01);k.box(-.5,0,0,.06,1,.06,iron,.012);k.ball(-.5,1.03,0,.045,.045,.045,[0xf0b94a,'metal'],8);
+   for(let i=1;i<6;i++)k.box(-.5+i/6,.1,0,.022,.8,.022,iron,.004);for(const u of [-.25,.25])k.hoop(u,.5,0,.11,.011,[0xf0b94a,'metal'],{s:14})
+  }else if(kind===3){
+   k.box(0,.1,0,1.02,.05,.06,trim,.012);k.box(0,.86,0,1.04,.06,.12,trim,.02);k.box(-.5,0,0,.11,1,.11,trim,.02);k.box(-.5,1,0,.15,.04,.15,trim,.012);
+   for(let i=1;i<5;i++)k.lathe(-.5+i/5,.14,0,[[.03,0],[.05,.1],[.052,.24],[.026,.42],[.022,.58],[.04,.72]],trim,8)
+  }else{
+   k.box(0,0,0,1.02,.46,.26,[0xe9dfd0,'satin'],.03);k.box(0,.43,0,1.04,.05,.3,trim,.015);
+   const petals=[0xff8fb4,0xffd45e,0xffffff,0xb79bff];
+   for(let i=0;i<5;i++){const u=-.4+i*.2,h=.09+.05*((i*7+x*3+z*5+300)%3);k.ball(u,.52+h*.5,.03*(i%2?1:-1),.13,.12+h*.4,.13,[i%2?0x5fae58:0x7cc268,'satin'],8);for(const s of [-1,1])k.ball(u+s*.05,.6+h,.05*s,.036,.03,.036,petals[(i+x+z+80+(s>0?1:0))%4],6)}
+  }
+ })
 }
 
 // ---- Roof ------------------------------------------------------------------
@@ -543,11 +582,11 @@ const warm=[1,.74,.42],hue={neon:[1,.36,.62],lava:[1,.45,.36],aquarium:[.42,.82,
  ilamp:[.62,.88,1],iswan:[.62,.88,1],ichand:[.72,.9,1],ithrone:[.62,.86,1],icastle:[.7,.88,1],rlan:[1,.52,.34],spod:[.5,.88,1],sbed:[.5,.88,1],sdesk:[.5,.82,1],sufo:[.6,1,.76],sgate:[.62,.52,1],hbed:[1,.74,.84],hphoenix:[1,.56,.26],
  zgeode:[.78,.56,1],zrose:[1,.6,.72],zglobe:[.66,.6,1],zvanity:[1,.8,.86],zspiral:[.9,.92,1],zcase:[.9,.92,1],ymoonway:[.6,.78,1],ybells:[.74,.72,1],yshroom:[.56,.9,1],ycrystal:[.76,.58,1],ylotus:[1,.74,.66],yrain:[.86,.84,1],yfount:[.62,.88,1],yisle:[.72,.88,1],
  zfiber:[.72,.7,1],zneon:[1,.5,.78],zplume:[1,.8,.84],zbubble:[.6,.84,1],zblossom:[1,.68,.84],zwhale:[.6,.74,1],zhearth:[1,.6,.5],zreef:[.42,.84,1],yjewel:[.78,.72,1],ytorch:[1,.64,.3],yfirepit:[1,.58,.3],ytunnel:[1,.78,.88],ydandel:[.96,.94,1],yjets:[.6,.86,1],ydome:[.8,.8,1],
- wpool:[.42,.88,1],wslide:[.42,.88,1],wlagoon:[.44,.94,.94],winfin:[.5,.62,1],wspa:[.8,.68,1],wlotus:[1,.66,.8]};
+ wpool:[.42,.88,1],wslide:[.42,.88,1],wlagoon:[.44,.94,.94],winfin:[.5,.62,1],wsky:[.44,.86,1],wspa:[.8,.68,1],wlotus:[1,.66,.8]};
 const reach={candles:2.6,lampmush:3,lava:2.8,neon:3.6,halloween:3,chandelier:6.6,postlamp:6,gardenlamp:3.6,campfire:5.5,fireplace:5.5,
  tjar:2.8,pcrystal:2.8,pbook:3,ktrain:5.5,hgate:5.5,hcarousel:6.5,hwheel:7,barch:5.6,bdolphin:5.6,tbutter:6,ttree:7,gtree:6.4,gmoon:6.8,pdragon:5.6,ichand:6.8,icastle:6.4,rlan:6.6,rdragon:6.2,splanet:6.4,sgate:6.4,hchand:7,hphoenix:6,hpalace:7,
  zstars:2.8,zgeode:2.6,zrose:2.4,zglobe:2.8,zcandle:3.2,zmoon:5.4,zspiral:7,ymoonway:2.8,yfence:2.4,ybells:3.4,yshroom:4.2,ystreet:6,ystring:6,ylantern:6,ymoon:5.6,yarch:6,ydeer:5.4,yfount:5.6,ytree:7.4,yisle:6.4,
- zfiber:3,zneon:3.8,zbubble:4.6,zblossom:6,zcourt:7.4,zwhale:6,zhearth:6,zreef:5.6,yjewel:3.2,ytorch:5.4,ymoons:4.8,yfirepit:6.4,ytunnel:6.6,ydandel:6.6,yjets:6.4,ydome:6,wpool:5.6,wslide:5.6,wlagoon:5.8,winfin:6,wspa:4.6,wlotus:2.4,wpalm:5.4};
+ zfiber:3,zneon:3.8,zbubble:4.6,zblossom:6,zcourt:7.4,zwhale:6,zhearth:6,zreef:5.6,yjewel:3.2,ytorch:5.4,ymoons:4.8,yfirepit:6.4,ytunnel:6.6,ydandel:6.6,yjets:6.4,ydome:6,wpool:5.6,wslide:5.6,wlagoon:5.8,winfin:6,wsky:5.8,wspa:4.6,wlotus:2.4,wpalm:5.4};
 const dense=6;
 export function lampPicture(home,rows,box,skip){
  const W=Math.round(box.w*dense),D=Math.round(box.d*dense),light=new Float32Array(W*D*rows*3),ao=new Float32Array(W*D*rows).fill(1),data=new Uint8Array(W*D*rows*4);

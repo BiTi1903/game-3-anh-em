@@ -25,8 +25,12 @@ export const basins={
  wlagoon:{y:.5,at:[.1,.25],x:2.55,z:1.78,shape:shore,rocks:[[-1.72,-.7,.62],[.2,-1.62,.85],[1.75,.5,.4]],starts:[[-.4,.9],[.7,.8],[-1.2,.5],[.9,-.2]],
   leap:['Nhảy thác',[[1.1,1.1,1.66,-1.7,'climb'],[.4,1.1,1.66,-1.45,'ready'],[.95,.75,.5,.35,'flip']]]},
  winfin:{y:.78,at:[-.62,.28],x:2.5,z:1.48,starts:[[.8,.8],[-.8,.8],[.8,-.6],[-.8,-.6]],
-  leap:['Nhảy bom',[[.8,2.45,.86,-.3,'hop'],[.55,1.98,.86,-.3,'walk'],[.8,.35,.78,.1,'bomb']]]}
+  leap:['Nhảy bom',[[.8,2.45,.86,-.3,'hop'],[.55,1.98,.86,-.3,'walk'],[.8,.35,.78,.1,'bomb']]]},
+ wsky:{y:.66,at:[0,.42],x:2.7,z:1.42,starts:[[1.4,.8],[-1.4,.8],[1.4,-.3],[-1.4,-.3]],
+  leap:['Nhảy lộn vòng',[[.8,0,.72,-1.5,'hop'],[.4,0,.72,-1.3,'walk'],[.35,0,.72,-1.2,'ready'],[.9,0,.66,.6,'flip']]]}
 };
+// The pools whose water runs over their front. A railing would stand in the view.
+export const seamless=id=>id==='winfin'||id==='wsky';
 export const canSwim=id=>Object.hasOwn(basins,id);
 // The way of a leap for somebody who swims at `s`: first to the bank nearest to
 // where it begins, then along the list. Every line is [seconds from the start, x, y, z, how].

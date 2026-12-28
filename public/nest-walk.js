@@ -1,10 +1,10 @@
 import {isStair,items} from './nest-data.js';
 import {gates} from './nest-special.js';
-import {lotOf,cell,isDoor,footprint,covers,holesOf,stairStep,storey,groundAt,kindAt} from './nest-rules.js';
+import {lotOf,risen,cell,isDoor,footprint,covers,holesOf,stairStep,storey,groundAt,kindAt} from './nest-rules.js';
 // Where feet can go. Each metre is four steps wide; stairs join the floors.
 const Q=4,rim=1.4;
 export function walkways(home,level){
- const lot=lotOf(level),X=-lot.w/2-rim,Z=-lot.d/2-rim,W=Math.round((lot.w+rim*2)*Q),D=Math.round((lot.d+rim*2)*Q),size=W*D,rows=lot.floors;
+ const lot=lotOf(level),X=-lot.w/2-rim,Z=-lot.d/2-rim,W=Math.round((lot.w+rim*2)*Q),D=Math.round((lot.d+rim*2)*Q),size=W*D,rows=risen(home,level);
  const shut=new Uint8Array(size*rows),links=new Map();
  const id=(f,x,z)=>{const i=Math.floor((x-X)*Q),j=Math.floor((z-Z)*Q);return i<0||j<0||i>=W||j>=D||f<0||f>=rows?-1:f*size+j*W+i};
  const spot=n=>({f:Math.floor(n/size),x:X+(n%size%W+.5)/Q,z:Z+(Math.floor(n%size/W)+.5)/Q});

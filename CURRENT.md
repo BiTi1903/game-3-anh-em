@@ -2,10 +2,10 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `9476987`.
+Đối chiếu tới commit `cd24dc4`.
 
 ## Đang chạy
-- Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 6 đặt ở T2 lên T3.
+- Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 6 đặt ở T2 lên T3, cấp 9 đặt ở T3 lên T4. Sân thượng mở từ cấp 4.
 - Khi dạo chơi ở góc Tổng quát, nút T1, T2, T3 đổi tầng cho nhà mình và các nhà bên cùng lúc. Nhà thấp hơn hiện tầng cao nhất của mình. Đã bỏ nút **Xem tầng** riêng.
 - Tổ Ấm có **Thêm → Chụp ảnh → Ngắm trời**, cá đuối, sứa, tinh vân và dải thú sáng rõ cả trong sương, hiện một phút rồi nghỉ năm phút. Đã bỏ các đảo trang trí xa.
 - Khi chủ nhà lưu, khách ở đó và nhà bên nhận bản mới cả khi điểm không đổi. Còi và tiếng khởi động xe truyền một lần cho người ở gần.
@@ -13,7 +13,6 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 - Tổ Ấm giữ mẫu từng món khi cất kho, cho đổi màu trong Thêm và tách công tắc đèn khỏi thao tác chính. Xe dùng ở tầng trệt. Khi tranh ghế lái, máy chủ có thể xếp người đến sau sang ghế phụ.
 - Vườn tưới từng chậu hoặc vuốt ngang. Admin có lịch sử giao dịch tự động và bộ lọc Cần xem.
 - Đo hình bằng `node scripts/measure-map.mjs --cpu` trên dữ liệu thử. Không chạy cùng lúc với lint hoặc build nếu cần so sánh.
-
 - Tổ Ấm thêm định vị, thu nhỏ đến các nhà đang thấy, tự căn đồ khi trang trí, chia chỗ theo từng món, năm hiệu ứng Tele và hai bộ Kho báu. Khi qua cầu, khách đi cùng xuống xe ở nhà hiện tại.
 
 - Tổ Ấm có ba góc nhìn. Chat giữ nguyên camera. Đổi công cụ giữ giờ và thời tiết. Bạn bè có Tele và cửa hàng hiệu ứng. Xe của mình có thể sang nhà bên qua cầu ghép từ hai nửa do từng chủ nhà chọn, xe của chủ nhà thì ở lại nhà họ.
@@ -58,6 +57,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Tổ Ấm: tầng 4, sân thượng có lan can, Hồ vô cực chân trời. Chưa đo độ mượt nhà bốn tầng trên điện thoại thật.
 - Tổ Ấm: **Thêm → Tiệc Tổ Ấm** mời bạn tới cùng nhảy, đàn, bơi, bắn pháo hoa. Chưa nghe nhạc tiệc bằng tai và chưa thử bằng hai điện thoại thật.
 - Tổ Ấm: khách thả tim cho nhà đẹp, bảng xếp hạng tuần ở nút cúp, không có thưởng. Chưa thử trên điện thoại thật.
 - Đã rà giá đồ mới theo số vàng và kim cương kiếm mỗi ngày. Mức kiếm khoảng 5.000 vàng mỗi ngày là ước tính, cần đối chiếu với người chơi thật.

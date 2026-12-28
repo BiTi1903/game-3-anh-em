@@ -24,7 +24,7 @@ const profile=(nest,more={})=>({...player({hero:0,name:'M'}),...more,...(nest?{n
 const fine=Object.values(items).filter(q=>isSpecial(q.id)),stones=fine.filter(q=>q.gems),room=(...list)=>{const h=emptyHome();for(const [id,x,z,o] of list)addItem(h,id,{x,z,...o});return h};
 
 test('Each special piece is sold for gold or for diamonds, and stands at the front of the shop',()=>{
- assert.deepEqual(cats.slice(0,4).map(([k])=>k),['ngoc','canh','nhac','ho']);assert.equal(fine.length,105);
+ assert.deepEqual(cats.slice(0,4).map(([k])=>k),['ngoc','canh','nhac','ho']);assert.equal(fine.length,106);
  for(const shelf of special){const list=fine.filter(q=>q.cat===shelf.id);assert.ok(list.length>=(shelf.id==='nhac'?8:16)&&list.some(q=>q.gems)&&list.some(q=>!q.gems),shelf.id)}
  for(const q of fine){
   assert.ok(q.price>0&&q.comfort>0&&q.level>=1,q.id);
@@ -62,7 +62,7 @@ test('A touch is answered: each spell has words, a sound that exists and a show 
  for(const id of Object.keys(plays))assert.ok(canAct(id),id);
  for(const id of Object.keys(spells)){assert.ok(!canAct(id)&&!canRide(id),id+' has one use');assert.equal(useOf(id),'cast');assert.equal(verbOf(id),spells[id].say);if(spells[id].sit)assert.ok(items[id].seat,id)}
  for(const {sound} of [...Object.values(spells),...Object.values(plays),{sound:'nest:spark'}])for(const [clip] of cue(sound).parts){assert.notEqual(clip,'tap',sound);assert.ok(known(clip),sound+' '+clip)}
- const all=[...Object.keys(spells).map(id=>[id,spells[id].show]),...Object.keys(plays).map(id=>[id,plays[id].show]),...Object.values(cheers).map(show=>['zstars',show])],used=new Set();
+ const all=[...Object.keys(spells).map(id=>[id,spells[id].show]),...Object.keys(plays).map(id=>[id,plays[id].show]),...Object.values(cheers).flatMap(q=>Array.isArray(q[0])?q:[q]).map(show=>['zstars',show])],used=new Set();
  for(const [id,show] of all)for(const few of [1,.28]){
   const {w,d,h}=items[id],bits=showOf(show,{w,d,h},{few});assert.ok(bits.length>2&&bits.length<400,id+' '+bits.length);
   for(const {kind} of show){assert.ok(flights.includes(kind),kind);used.add(kind)}
@@ -125,13 +125,14 @@ test('Stair cards explain the current flight in both shelves, storage and search
   assert.match(view.card(id,shop(2,0)),/T1 → T2 · Cần nhà cấp 3/);
   assert.match(view.card(id,shop(3,0)),/T1 → T2 · Nhà cấp 3.*class="cost"/);
   const above=shop(3,1);above.state.own[id]=1;
-  assert.match(view.card(id,above),/T2 → T3 · Cần nhà cấp 6.*Có 1/);
-  assert.match(view.card(id,shop(6,1)),/T2 → T3 · Nhà cấp 6/);
-  assert.match(view.card(id,shop(6,2)),/Đặt ở T2 để lên T3/);
+  assert.match(view.card(id,above),/T2 → Sân thượng · Cần nhà cấp 4.*Có 1/);
+  assert.match(view.card(id,shop(6,1)),/T2 → T3 · Nhà cấp/);
+  assert.match(view.card(id,shop(6,2)),/T3 → Sân thượng · Nhà cấp/);assert.match(view.card(id,shop(9,2)),/T3 → T4/);
+  assert.match(view.card(id,shop(9,4)),/Đặt ở T4 để lên T5/);
  }
  assert.doesNotMatch(view.finds({...shop(3,1),sieve:'mua'}),/data-item="stair/);
  assert.match(view.finds({...shop(6,1),sieve:'mua'}),/data-item="stairnight"/);
- assert.doesNotMatch(view.finds({...shop(6,2),sieve:'mua'}),/data-item="stair/);
+ assert.doesNotMatch(view.finds({...shop(9,4),sieve:'mua'}),/data-item="stair/);
 });
 
 test('The shop keeps gold and diamonds apart in words and pictures',()=>{

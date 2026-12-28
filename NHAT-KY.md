@@ -2,6 +2,15 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 28/12/2026 · Tổ Ấm: tầng 4, sân thượng, hồ vô cực (PR 130)
+
+- Nhà cấp 9 xây được tầng 4. Nhà từ cấp 4 lát được **sân thượng** trên nóc bằng công cụ mới trong Xây nhà, tầng trên nào cũng dùng được. Hai mốc nằm ở nhóm **Tổ Ấm · Tầng 4 và sân thượng** trong admin.
+- Bốn kiểu lan can: kính, sắt đen, gỗ trắng, bồn hoa, hoặc không lan can. Đều miễn phí, tự ôm theo mép sân và chừa lối cầu thang. Cầu thang đặt ở tầng dưới dẫn lên sân.
+- Kệ Hồ bơi thêm **Hồ vô cực chân trời**, 9.800 vàng, mở ở nhà cấp 4, bốn người bơi. Hồ này và Bể vô cực kéo gần mép sân thì tự khít mép và lan can chỗ đó tự mở. Hồ trên tầng cao phải nằm trọn trên sàn.
+- Nút T chỉ vòng qua các tầng đã xây và một tầng trống kế tiếp.
+- Sửa một bài test hiệu ứng đang hỏng từ PR 129 vì pháo hoa tiệc có nhiều kiểu.
+- Đã thử vẽ sân, đổi lan can và bơi trên máy ảo ở khung 360 x 740, 740 x 360, 568 x 320 và 1280 x 800. Chưa đo độ mượt nhà bốn tầng trên điện thoại thật và chưa thử hai người bơi trên sân thượng bằng hai máy thật.
+
 ## 28/12/2026 · Tiệc Tổ Ấm (PR 129)
 
 - **Thêm → Tiệc Tổ Ấm**: chủ nhà mở tiệc 15 phút, mời bạn đang online. Bạn nhận lời mời ở bất cứ đâu trong game, bấm **Tới dự** là Tele tới cạnh chủ nhà.

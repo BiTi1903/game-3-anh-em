@@ -120,6 +120,7 @@ export function nestTaps(app){
    tone('tab',1);drawer();if(ui.mode==='deco')app.visitShelf(d.tab);return
   }
   if(d.scope){rescope(d.scope);return}
+  if(d.rail){ui.home.rail=Number(d.rail);ui.scene.refresh('floors');tone('tab',ui.home.rail);done();drawer();return}
   if(d.coin){ui.coin=d.coin;spots.delete('deco:'+ui.tab);tone('tab',ui.coin==='gem'?2:1);drawer();return}
   if(d.away){shut();onBack({door:d.away});return}
   if(d.item){if(ui.sheetName){shut();if(ui.mode!=='deco')setMode('deco')}pick(d.item);return}

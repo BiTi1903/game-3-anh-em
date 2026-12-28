@@ -1,6 +1,6 @@
 // What a finger changes in the building: rooms, walls, floors, doors and paint.
 import {items,openings} from './nest-data.js';
-import {edge,lotOf,roomsOf,storey} from './nest-rules.js';
+import {cell,deckOnly,edge,lotOf,roomsOf,storey} from './nest-rules.js';
 import {canCarry,inWay,layFloor,layRoom,layWall,reach,span,sweep,upstairsFalls,wallRun,wipe} from './nest-hands.js';
 import {floorBeside,freeWay,meetRoom,meetWall,openUp,pushWall,stretch} from './nest-joins.js';
 
@@ -17,6 +17,7 @@ export function nestDraft(app){
  // Drawing on the ground.
  function draft(e){
   const f=ui.scene.view.f,y=f*storey+.03,first=squareAt(e);if(!first)return null;
+  if(ui.tool==='deck'&&!f){tone('error');toast('Sân thượng nằm trên tầng khác. Bấm nút T1 bên trái để lên tầng.');return null}
   const corner=p=>({x:Math.round(p.px),z:Math.round(p.pz)}),lot=lotOf(ui.level),hold=p=>({x:Math.min(lot.w/2-1,Math.max(-lot.w/2,p.x)),z:Math.min(lot.d/2-1,Math.max(-lot.d/2,p.z))}),knot=p=>({x:Math.min(lot.w/2,Math.max(-lot.w/2,p.x)),z:Math.min(lot.d/2,Math.max(-lot.d/2,p.z))});
   const rooms=roomsOf(ui.home,f,lot);let area=null,run=[],bad=false,shown='';app.closeReview();
   const show=now=>{
@@ -50,13 +51,23 @@ export function nestDraft(app){
      if(!moved){const hit=ui.scene.wallAt(e.x,e.y);if(hit){ui.home.floors[f].walls.delete(edge(hit.w.x,hit.w.z,hit.w.d));built('pan:cut')}else{const p=hold(first);wipe(ui.home,f,span(p,p),{tiles:true})&&built('pan:cut')}return}
      if(wipe(ui.home,f,area))built('pan:trash');return
     }
-    if(!moved&&ui.tool!=='tile')return;
+    if(!moved&&ui.tool!=='tile'&&ui.tool!=='deck')return;
     if(bad){tone('error');toast('Tầng trên chỉ được nhô ra 1 ô so với tầng dưới.');return}
-    if(ui.tool==='room'){if(area.x2-area.x1<2||area.z2-area.z1<2){toast('Phòng cần rộng ít nhất 2 ô mỗi chiều.');return}layRoom(ui.home,f,area,{tile:tileFor(f,area),paper:0,face:outside()})}
+    if(['room','wall'].includes(ui.tool)&&deckOnly(ui.level,f)){tone('error');toast('Trên nóc chỉ làm được sân thượng. Chọn Sân thượng để lát nhé.');return}
+    if(ui.tool==='deck'){if(!layDeck(f,area,rooms))return}
+    else if(ui.tool==='room'){if(area.x2-area.x1<2||area.z2-area.z1<2){toast('Phòng cần rộng ít nhất 2 ô mỗi chiều.');return}layRoom(ui.home,f,area,{tile:tileFor(f,area),paper:0,face:outside()})}
     else if(ui.tool==='tile')layFloor(ui.home,f,area,tileFor(f,area,hold(first)));
     else if(!layWall(ui.home,f,run,0))return;
     built('barn',0,true)
    }}
+ }
+ // An open floor with a railing. Rooms that stand there keep their own floor.
+ function layDeck(f,area,rooms){
+  const at=ui.home.floors[f].tiles,tile=tileFor(f,area),first=!ui.home.floors.some((q,i)=>i&&q.tiles.size&&!q.walls.size);let n=0;
+  for(let x=area.x1;x<area.x2;x++)for(let z=area.z1;z<area.z2;z++)if(!at.has(cell(x,z))&&!rooms.at(x+.5,z+.5)?.inside){layFloor(ui.home,f,{x1:x,z1:z,x2:x+1,z2:z+1},tile);n++}
+  if(!n){toast('Chỗ này đã có sàn rồi.');return false}
+  if(first&&!ui.home.rail)ui.home.rail=1;
+  return true
  }
  // New floor goes on with the one beside it, unless the player has chosen a pattern.
  const tileFor=(f,area,start)=>(ui.follow?floorBeside(ui.home,f,area,start):undefined)??Number(floorKey().slice(1));

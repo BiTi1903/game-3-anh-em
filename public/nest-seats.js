@@ -23,7 +23,7 @@ export const passengers={
  panthergt:front(.28,.5,-.13),neptunegt:front(.28,.5,-.13),diamondgt:front(.28,.5,-.13),dragongt:front(.28,.5,-.13),novagt:front(.28,.5,-.13),
  royallimo:[[.28,.6,.1],[-.28,.6,-.58],[.28,.6,-.58]]
 };
-const places={swing:2,tswing:2,seesaw:2,roundabout:2,hcarousel:6,jacuzzi:2,pool:3,wspa:4,wpool:4,wslide:4,wlagoon:4,winfin:4};
+const places={swing:2,tswing:2,seesaw:2,roundabout:2,hcarousel:6,jacuzzi:2,pool:3,wspa:4,wpool:4,wslide:4,wlagoon:4,winfin:4,wsky:4};
 export const capacity=id=>Object.hasOwn(passengers,id)?passengers[id].length+1:Object.hasOwn(places,id)?places[id]:restSpots(id).length;
 export function available(id,mask,prefer=0){
  const n=capacity(id);
