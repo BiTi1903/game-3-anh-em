@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 28/12/2026 · Tổ Ấm: Tele hút lên thả xuống, ba bộ Tele thần thoại, cổng không gian đứng yên (PR 145)
+
+- Tele hút nhân vật và Pet bay lên trong hiệu ứng, bay qua một luồng sáng cùng màu rồi rơi xuống nhà bên kia, nhún chân khi chạm đất. Không còn màn tải có hình nhà. Mạng chậm quá 9 giây mới hiện một dòng chữ và nút **Quay lại**. Bạn cùng nhà cũng thấy người mới tới rơi xuống.
+- Nút trở về ở nhà bạn: camera về lại nhân vật ngay khi bấm và người nhấc lên liền. Trước đây nếu đang nhìn chỗ khác thì đứng im một đến hai giây rồi mới chuyển.
+- Ba hiệu ứng mới trên kệ **Thần thoại**: Cửu Vĩ Thiên Hồ 3.200, Vạn Kiếm Quy Tông 4.500, Đồng Hồ Thời Không 6.800 kim cương. Giá sửa trong admin, nhóm Hiệu ứng Tele.
+- Cổng không gian trên trời bỏ khung đá, thành vết rách phát sáng có thiên hà bên trong, đứng cố định sau dãy nhà.
+- Đã thử hơn mười tình huống với nút trở về ở nhà mình và nhà bạn, không gặp lần nào treo hẳn. Chưa thử trên điện thoại thật, chưa nghe tiếng bằng tai, chưa thử hai máy thật.
+
 ## 28/12/2026 · Tổ Ấm: 21 món trang trí phẩm cao nhất (PR 144)
 
 - Kệ **Cảnh ngoài trời** thêm 10 món: Hàng rào pha lê cực quang (nối cột như các hàng rào khác), Đèn đường ngân hà, Đèn cánh thiên thần, Đèn cá chép hóa rồng, Tháp đồng hồ ánh trăng, Cổng song phượng (đi qua được), Thuyền hoa đăng (hai người ngồi), Cây pha lê bảy sắc, Đài phun kỳ lân, Nhà kính pha lê.
