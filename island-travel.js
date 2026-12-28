@@ -1,6 +1,6 @@
-import * as T from './three.module.min.js?v=f4e8484fd767';
-import {terraces,palaceZ,groundAt} from './island-realm.js?v=f4e8484fd767';
-import {islets} from './island-grand.js?v=f4e8484fd767';
+import * as T from './three.module.min.js?v=36dd6ad840dd';
+import {terraces,palaceZ,groundAt} from './island-realm.js?v=36dd6ad840dd';
+import {islets} from './island-grand.js?v=36dd6ad840dd';
 
 // What moves outside an island from rank 3 on. All travellers are one mesh, and
 // the graphics chip carries each one along its own way.

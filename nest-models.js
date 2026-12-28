@@ -1,17 +1,18 @@
-import {kit,shade} from './nest-kit.js?v=f4e8484fd767';
-import {items,rideSpeed,tints,woods} from './nest-data.js?v=f4e8484fd767';
-import {trim} from './nest-stars.js?v=f4e8484fd767';
-import {isRow} from './nest-rows.js?v=f4e8484fd767';
-import {wonders} from './nest-wonders.js?v=f4e8484fd767';
-import {tourers} from './nest-cars.js?v=f4e8484fd767';
-import {supers} from './nest-supers.js?v=f4e8484fd767';
-import {outdoor} from './nest-outdoor.js?v=f4e8484fd767';
-import {cuts} from './nest-cuts.js?v=f4e8484fd767';
-import {jewels} from './nest-jewels.js?v=f4e8484fd767';
-import {instruments} from './nest-instruments.js?v=f4e8484fd767';
-import {scenery} from './nest-scenery.js?v=f4e8484fd767';
-import {pools} from './nest-pools.js?v=f4e8484fd767';
-import {treats} from './nest-treats.js?v=f4e8484fd767';
+import {kit,shade} from './nest-kit.js?v=36dd6ad840dd';
+import {items,rideSpeed,tints,woods} from './nest-data.js?v=36dd6ad840dd';
+import {trim} from './nest-stars.js?v=36dd6ad840dd';
+import {isRow} from './nest-rows.js?v=36dd6ad840dd';
+import {wonders} from './nest-wonders.js?v=36dd6ad840dd';
+import {tourers} from './nest-cars.js?v=36dd6ad840dd';
+import {supers} from './nest-supers.js?v=36dd6ad840dd';
+import {outdoor} from './nest-outdoor.js?v=36dd6ad840dd';
+import {cuts} from './nest-cuts.js?v=36dd6ad840dd';
+import {jewels} from './nest-jewels.js?v=36dd6ad840dd';
+import {instruments} from './nest-instruments.js?v=36dd6ad840dd';
+import {scenery} from './nest-scenery.js?v=36dd6ad840dd';
+import {pools} from './nest-pools.js?v=36dd6ad840dd';
+import {regal} from './nest-regal.js?v=36dd6ad840dd';
+import {treats} from './nest-treats.js?v=36dd6ad840dd';
 // How every piece of Tổ Ấm looks. A model faces +z, stands on y=0 and fits the
 // size in nest-data.js. `a` is the colour a player may change, `w` its wood.
 const W=0xfbf7f0,K=0x3b3a42,cream=0xffefd6,G=[0xf0b94a,'metal'],S=[0xc9d1d8,'metal'],D=[0x5c626c,'metal'],leaf1=0x5fae62,leaf2=0x3f8a55,leaf3=0x8bc96b,bark=0x8a5f3e,soil=0x6b4a35,clayPot=0xd98d62,red=0xd8453d,sun=0xffcf4d;
@@ -455,7 +456,7 @@ function blossom(k,c,pot2,light){
 const lilac=c=>[16,8,0].reduce((n,i)=>n|Math.round((c>>i&255)*.62+(0x7a6cae>>i&255)*.38)<<i,0);
 const brushes={pi,tau,sides,shade,around,corners,glow,glass,gloss,cloth,wood,metal,G,S,K,W,red,sun,leaf1,leaf2,leaf3,bark,flame,bedding,pillow,screenOf,wheel,tassel,legs,trunk,treeCrown,D};
 const fine={...brushes,...cuts(brushes)};
-Object.assign(models,wonders(brushes),outdoor(brushes),tourers(brushes),supers(brushes),jewels(fine),scenery(fine),instruments(fine),pools(fine),treats(fine));
+Object.assign(models,wonders(brushes),outdoor(brushes),tourers(brushes),supers(brushes),jewels(fine),scenery(fine),instruments(fine),pools(fine),treats(fine),regal(fine));
 const cache=new Map();
 // One geometry per piece and colour, shared by every copy in the house.
 // `hung` leaves off the foot that a piece on the wall has no use for. `star` is 1 or 2 for a

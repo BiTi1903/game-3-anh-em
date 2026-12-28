@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=f4e8484fd767';
-import {atelier,swimStart} from './atelier.js?v=f4e8484fd767';
+import * as T from './three.module.min.js?v=36dd6ad840dd';
+import {atelier,swimStart} from './atelier.js?v=36dd6ad840dd';
 
 // Seaside sets. Suits cover the body like the rest of the wardrobe: a one-piece
 // with a frilled skirt, or a rash top with board shorts.

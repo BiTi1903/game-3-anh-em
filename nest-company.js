@@ -1,17 +1,17 @@
-import {companionMotion,walkingLook} from './nest-companions.js?v=f4e8484fd767';
-import * as T from './three.module.min.js?v=f4e8484fd767';
-import {animatePet,petBounds} from './pets.js?v=f4e8484fd767';
-import {items} from './nest-data.js?v=f4e8484fd767';
-import {model} from './nest-models.js?v=f4e8484fd767';
-import {bodyOf,stir} from './nest-motion.js?v=f4e8484fd767';
-import {person,sunlit} from './nest-paint.js?v=f4e8484fd767';
-import {capacity,occupied} from './nest-seats.js?v=f4e8484fd767';
-import {canRide,driverFit,acts,grounded,takeSeat} from './nest-play.js?v=f4e8484fd767';
-import {restFit} from './nest-fit.js?v=f4e8484fd767';
-import {stepOf,stepUnder} from './nest-work.js?v=f4e8484fd767';
-import {openAt,opening} from './nest-open.js?v=f4e8484fd767';
-import {breathe,doze,easer,joints,repose,rock,rocked,rocks,tuckIn} from './nest-body.js?v=f4e8484fd767';
-import {handOver} from './nest-props.js?v=f4e8484fd767';
+import {companionMotion,walkingLook} from './nest-companions.js?v=36dd6ad840dd';
+import * as T from './three.module.min.js?v=36dd6ad840dd';
+import {animatePet,petBounds} from './pets.js?v=36dd6ad840dd';
+import {items} from './nest-data.js?v=36dd6ad840dd';
+import {model} from './nest-models.js?v=36dd6ad840dd';
+import {bodyOf,stir} from './nest-motion.js?v=36dd6ad840dd';
+import {person,sunlit} from './nest-paint.js?v=36dd6ad840dd';
+import {capacity,occupied} from './nest-seats.js?v=36dd6ad840dd';
+import {canRide,driverFit,acts,grounded,takeSeat} from './nest-play.js?v=36dd6ad840dd';
+import {restFit} from './nest-fit.js?v=36dd6ad840dd';
+import {stepOf,stepUnder} from './nest-work.js?v=36dd6ad840dd';
+import {openAt,opening} from './nest-open.js?v=36dd6ad840dd';
+import {breathe,doze,easer,joints,repose,rock,rocked,rocks,tuckIn} from './nest-body.js?v=36dd6ad840dd';
+import {handOver} from './nest-props.js?v=36dd6ad840dd';
 // The other players: in this home and in the homes beside it. nest-meet.js says
 // who comes, where they are and when they leave. Here they get a body that walks,
 // sits, rides and plays just as its owner does on another screen.
