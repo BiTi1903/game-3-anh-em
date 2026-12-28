@@ -67,7 +67,10 @@ export function nestMeet(app){
   }
   if(d.locked!==undefined){if(d.at===at())app.lockTo(d.locked);return}
   if(d.flash){
-   if(d.at===at()&&d.p[1]===ui.scene.view.f)app.flash(d.flash,{x:d.p[2],y:d.p[3],z:d.p[4]},false)
+   if(d.at===at()&&d.p[1]===ui.scene.view.f){
+    app.flash(d.flash,{x:d.p[2],y:d.p[3],z:d.p[4]},false);
+    if(!matchMedia('(prefers-reduced-motion:reduce)').matches)crowd.drop(d.p[2],d.p[4],app.landing(d.flash))
+   }
   }else if(d.in){crowd.enter(d.in);greet(d.in)}
   else if(d.out)crowd.leave(d.out);
   else if(d.id)crowd.move(d.id,d.p,d.it);

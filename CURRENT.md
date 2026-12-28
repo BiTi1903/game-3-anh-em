@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `beee3d2`.
+Đối chiếu tới commit `621758d`.
 
 ## Đang chạy
 - Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 4 đặt ở T2 lên sân thượng, cấp 6 có phòng ở T3, cấp 9 có T4.
@@ -13,7 +13,7 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 - Tổ Ấm giữ mẫu từng món khi cất kho, cho đổi màu trong Thêm và tách công tắc đèn khỏi thao tác chính. Xe dùng ở tầng trệt. Khi tranh ghế lái, máy chủ có thể xếp người đến sau sang ghế phụ.
 - Vườn tưới từng chậu hoặc vuốt ngang. Admin có lịch sử giao dịch tự động và bộ lọc Cần xem.
 - Đo hình bằng `node scripts/measure-map.mjs --cpu` trên dữ liệu thử. Không chạy cùng lúc với lint hoặc build nếu cần so sánh.
-- Tổ Ấm thêm định vị, thu nhỏ đến các nhà đang thấy, tự căn đồ khi trang trí, chia chỗ theo từng món, năm hiệu ứng Tele và hai bộ Kho báu. Khi qua cầu, khách đi cùng xuống xe ở nhà hiện tại.
+- Tổ Ấm thêm định vị, thu nhỏ đến các nhà đang thấy, tự căn đồ khi trang trí, chia chỗ theo từng món, hiệu ứng Tele và hai bộ Kho báu. Khi qua cầu, khách đi cùng xuống xe ở nhà hiện tại.
 - Tổ Ấm có ba góc nhìn. Chat giữ nguyên camera. Đổi công cụ giữ giờ và thời tiết. Bạn bè có Tele và cửa hàng hiệu ứng. Xe của mình có thể sang nhà bên qua cầu ghép từ hai nửa do từng chủ nhà chọn, xe của chủ nhà thì ở lại nhà họ.
 - Tổ Ấm chỉ có một Pet đang trang bị đi theo. Tháo Pet hoặc cho nghỉ thì đi một mình. Mặt trời, trăng và cầu vồng theo vị trí trong cảnh 3D.
 - Admin chọn người nhận trong danh sách hoặc tìm theo tên, tài khoản, mã hồ sơ. Khi sảnh báo tin mới, game cập nhật ngay dải chữ và chấm đỏ. Phong bì chỉ đếm thư chưa đọc. Thông báo chỉ chạy ngang, không bấm mở, trên mọi màn hình sau đăng nhập. Chỉ người đang online lúc gửi thấy, chạy một lần, vào lại không nhận. Hai loại dùng chung lịch sử gửi để admin có thể thu hồi.
@@ -57,6 +57,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Tổ Ấm: Tele hút lên thả xuống không màn tải, ba bộ Tele thần thoại, cổng không gian đứng yên (PR 145). Chưa thử trên điện thoại thật.
 - Tổ Ấm: kệ đồ xếp theo giá và phẩm chất, thẻ ghi số đang có và số tim. Chưa thử trên điện thoại thật.
 - Tổ Ấm: 21 món trang trí phẩm cao nhất ở kệ Lấp lánh và Cảnh ngoài trời (PR 144). Giá là số tạm. Chưa đo độ mượt trên điện thoại thật.
 - Tổ Ấm: xuống xe hiện hai nút **Về chỗ cũ** và **Để tại đây**. Khách lái xong, kể cả khi tới cầu, thì xe tự về chỗ cũ (PR 142). Chưa thử bằng hai máy thật.
@@ -76,7 +77,6 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Tổ Ấm: ngồi vào đàn chọn một trong 23 bài rồi tự đánh, kệ Nhạc cụ có tám mẫu mới. Ngồi vào Bộ trống gõ tự do chín món. Bạn cùng nhà nghe được. Chưa nghe bằng tai, chưa đo độ trễ tiếng và chưa thử hai điện thoại thật.
 - Tổ Ấm: ngồi, nằm, nấu ăn, mở tủ, đu võng chạm đúng món đồ, có bục kê chân, chăn, đồ cầm tay. Chưa thử trên điện thoại thật và hai máy thật.
 - Tổ Ấm: sáu siêu xe đắt nhất, ba xe vàng và ba xe kim cương, cửa mở, lửa ống xả. Chưa thử trên điện thoại thật, tiếng máy chưa nghe bằng tai.
-- Tổ Ấm: ba bộ Tele siêu phẩm mua bằng kim cương. Chưa đo độ mượt và chưa nghe tiếng trên máy thật.
 - Tổ Ấm: dựng lại toàn bộ thú ngân hà, sửa lộ khung và chớp giật. Chưa đo độ mượt trên điện thoại thật.
 - Tổ Ấm: ngoại cảnh mới có cực quang quanh năm, ngân hà xoay dưới đảo, 12 cung hoàng đạo, trời ngọc trai ban ngày, thác quanh đảo. Chưa đo độ mượt trên điện thoại thật.
 - Thời trang: bốn cặp set đồ bơi, nền Bãi biển nắng. Chưa thử độ mượt trên điện thoại thật.

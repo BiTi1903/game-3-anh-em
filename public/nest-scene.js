@@ -28,7 +28,8 @@ import {isRow} from './nest-rows.js';
 import {restSpots,available} from './nest-seats.js';
 import {dance} from './nest-dance.js';
 import {beatNow} from './nest-fest.js';
-import {playground,gesture,driverFit,grounded} from './nest-play.js';
+import {playground,gesture,driverFit,grounded,limbs} from './nest-play.js';
+import {carry,liftAt} from './nest-lift.js';
 import {restFit} from './nest-fit.js';
 import {breathe,doze,easer,repose,rock,rocked,rocks,tuckIn} from './nest-body.js';
 import {street,mapBox,joined} from './nest-street.js';
@@ -336,7 +337,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  function enter(who,pet=null,guest){
   leave();const kitS=hold(),actor=kitS.chef(world,who.hero,walkingLook(who.look),'',true,false,null,'kitchen'),stride=gait();
   actor.a.scale.multiplyScalar(size);
-  fixed=false;hero={actor,scale:actor.a.scale.clone(),ease:easer(actor),stride,f:0,x:0,z:lotOf(level).d/2+.6,y:0,yaw:Math.PI,path:[],then:null,rest:null,guest};actor.a.position.set(hero.x,0,hero.z);
+  fixed=false;tele=null;hero={actor,scale:actor.a.scale.clone(),ease:easer(actor),stride,f:0,x:0,z:lotOf(level).d/2+.6,y:0,yaw:Math.PI,path:[],then:null,rest:null,guest};actor.a.position.set(hero.x,0,hero.z);
   person(actor.a);bring(pet);shade=true;dirty=3
  }
  function bring(p){
@@ -492,7 +493,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   }
   air.beside(list.map(n=>{const {w,d}=lotOf(n.level);return {x:n.x,z:n.dz,w,d,r:w*.7+7}}));if(!cpu)stale.add('beside');redraw()},redraw});
  // The other players here and next door. nest-meet.js brings them.
- const crowd=company({world,extras,low,cpu,paint,bodies,lane,kit:hold,eye:()=>cam==='free'?goal:hero,lens:()=>camera.position,active:()=>hero?.rest?.it,home:()=>home,shown,ridden:()=>out.now?.b,changed:redraw,parked(){stale.add('items');redraw()}});
+ const crowd=company({world,extras,low,cpu,paint,bodies,lane,kit:hold,eye:()=>cam==='free'?goal:hero,lens:()=>camera.position,active:()=>hero?.rest?.it,home:()=>home,shown,ridden:()=>out.now?.b,changed:redraw,stirred(){stirred=true;if(cpu)dirty=2},parked(){stale.add('items');redraw()}});
  const footing=(f,x,z)=>(f?null:lane.ground(x,z))??groundAt(home,f,x,z);
  // Walk to a bridge and over it. `then` runs on the far side, where the next
  // home is loaded with walkOn(); the pets trot behind.
@@ -528,8 +529,18 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    hero.actor.a.position.x-=dx;hero.actor.a.position.z-=dz
   }
  }
+ // ---- Tele -------------------------------------------------------------------
+ // {way,time,from,low,at}: see nest-lift.js. It runs on the clock of the browser, so
+ // that a slow picture does not fall behind the effect around it.
+ let tele=null;
+ const aloft=(late=0)=>tele&&liftAt({...tele,age:Math.max(0,(performance.now()-tele.at)/1000-late)});
+ function lift(way,o={}){
+  const low=way==='up'&&aloft()?.y||0;
+  tele=way?{way,...o,low,at:performance.now()}:null;fixed=false;shade=true;dirty=3
+ }
  let rocker=null;
  function people(dt,t){
+  if(tele&&!aloft())lift(null);
   const chair=hero?.rest&&!hero.rest.play&&rocks(hero.rest.it.id)&&bodies.get(hero.rest.it.n)||null;
   if(chair!==rocker){if(rocker)rocked(rocker);rocker=chair;fixed=false}
   if(hero){
@@ -552,7 +563,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    if(tuckIn(actor,rest?.pose,paint))dirty=2;breathe(actor,t);
    if(actor.disc)actor.disc.visible=!rest||!!now&&(now.pool?now.dry:grounded(now.it.id))&&!actor.step;
    if(hero.ease.step(now?'use'+now.it.n+now.kind+(now.seat||0):rest?'rest'+rest.it.n+':'+rest.seat:hero.dance?'dance'+hero.dance:'walk',dt,rest?.pose?.kind==='lie')&&cpu)dirty=2;
-   a.visible=rig.mode!=='first'&&shown(hero.f)
+   a.visible=rig.mode!=='first'&&shown(hero.f);
+   const q=aloft();if(q){carry(a,q,pose=>limbs(actor,pose));if(actor.disc&&q.y>.05)actor.disc.visible=false;if(cpu)dirty=2;stirred=true}
   }
   for(const p of herd){
    if(p.seat){animatePet(p.rig,t*1000);continue}
@@ -561,7 +573,9 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
     p.y=footing(p.f,p.x,p.z);
     p.yaw+=turn(Math.atan2(hero.x-p.x,hero.z-p.z)-p.yaw)*Math.min(1,dt*4)
    }
-   companionMotion(p,moving,dt,t);animatePet(p.rig,t*1000);p.rig.visible=shown(p.f)&&!(eyes()&&Math.hypot(p.x-hero.x,p.z-hero.z)<1)
+   companionMotion(p,moving,dt,t);animatePet(p.rig,t*1000);p.rig.visible=shown(p.f)&&!(eyes()&&Math.hypot(p.x-hero.x,p.z-hero.z)<1);
+   // The pet goes along, a moment later on the way up.
+   const q=aloft(tele?.way==='up'?.12:0);p.whole??=p.rig.scale.clone();p.rig.scale.copy(p.whole);if(q)carry(p.rig,q)
   }
   crowd.frame(dt,t);
   // Doors swing out of the way.
@@ -633,11 +647,13 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   else if(swims)head=Math.atan2(swims.x,swims.z);
   else if(pull)head=Math.atan2(pull.x,pull.z);
   else if(fast){const q=ahead(hero,1.6);if(Math.hypot(q.x-hero.x,q.z-hero.z)>.5)head=Math.atan2(q.x-hero.x,q.z-hero.z)}
+  // The eyes go all the way up, the camera behind the player looks after them.
+  const q=aloft(),climb=q?rig.mode==='first'?q.y:rig.chase?Math.min(tele.way==='down'?.4:1.1,q.y*.4):0:0;
   if(rig.mode==='first'&&drive?.fit){
    const a=hero.actor.a.position;
    return {x:a.x,eyes:a.y+drive.fit*1.08,z:a.z,head,fast,yaw:drive.yaw??hero.yaw}
   }
-  return {x:hero.x,y:hero.y,z:hero.z,head,fast,yaw:drive?.yaw??hero.yaw,stick:!!(drive?.stick||swims||pull),wide:!!drive,up:(drive?.r?.fly?hero.y*.8:hero.rest?Math.max(hero.f*storey,hero.y):hero.f*storey)+.6}
+  return {x:hero.x,y:hero.y+climb,z:hero.z,head,fast,yaw:drive?.yaw??hero.yaw,stick:!!(drive?.stick||swims||pull),wide:!!drive,up:(drive?.r?.fly?hero.y*.8:hero.rest?Math.max(hero.f*storey,hero.y):hero.f*storey)+.6}
  }
 
  function syncCamera(){
@@ -837,6 +853,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   },
   // A sheet covers the home: let it settle, then stop drawing what only moves by itself.
   hush(on){hushed=on?performance.now()+350:0;dirty=Math.max(dirty,2)},
+  // Drawn up by a Tele, or dropped by it. aloft: how that looks at the moment, or null.
+  lift,get aloft(){return aloft()},get lifting(){return tele?.way||''},
   enter,leave,go,rest,rise,face:it=>{if(hero&&!hero.rest)hero.yaw=Math.atan2(it.x-hero.x,it.z-hero.z)},nearestSeat,stand,ways,get hero(){return hero},herd,
   // Which way the player is pulled by a stick or a key, or nothing.
   walkBy(x,z){pull=hero&&!out.now&&Math.hypot(x,z)>.12?{x,z}:null},

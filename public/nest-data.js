@@ -16,7 +16,9 @@ const prices=numbers('nest.tele',{area:'nest',title:'Hiệu ứng Tele'},{
  frost:[2700,'Băng Tinh',{unit:'vàng',min:1}],rune:[35,'Thánh Trận',{unit:'kim cương',min:1}],
  aurora:[48,'Cực Quang',{unit:'kim cương',min:1}],
  phoenix:[900,'Phượng Hoàng Lửa',{unit:'kim cương',min:1}],dragons:[1400,'Song Long Chầu Nguyệt',{unit:'kim cương',min:1}],
- astral:[2200,'Cổng Thần Vũ Trụ',{unit:'kim cương',min:1}]
+ astral:[2200,'Cổng Thần Vũ Trụ',{unit:'kim cương',min:1}],
+ foxfire:[3200,'Cửu Vĩ Thiên Hồ',{unit:'kim cương',min:1}],swords:[4500,'Vạn Kiếm Quy Tông',{unit:'kim cương',min:1}],
+ chronos:[6800,'Đồng Hồ Thời Không',{unit:'kim cương',min:1}]
 });
 export const bridges={
  wood:{name:'Gỗ đèn lồng',half:1.15},
@@ -40,7 +42,11 @@ export const portals={
  // grand: the masterpieces, drawn in nest-portals-grand.js and listed first in the shop
  phoenix:{name:'Phượng Hoàng Lửa',grand:true,get gems(){return prices.phoenix}},
  dragons:{name:'Song Long Chầu Nguyệt',grand:true,get gems(){return prices.dragons}},
- astral:{name:'Cổng Thần Vũ Trụ',grand:true,get gems(){return prices.astral}}
+ astral:{name:'Cổng Thần Vũ Trụ',grand:true,get gems(){return prices.astral}},
+ // myth: dearer still, on a shelf of their own above them (nest-portals-myth.js)
+ foxfire:{name:'Cửu Vĩ Thiên Hồ',grand:true,myth:true,get gems(){return prices.foxfire}},
+ swords:{name:'Vạn Kiếm Quy Tông',grand:true,myth:true,get gems(){return prices.swords}},
+ chronos:{name:'Đồng Hồ Thời Không',grand:true,myth:true,get gems(){return prices.chronos}}
 };
 
 export const cats=[
