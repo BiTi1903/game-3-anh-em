@@ -32,6 +32,7 @@ import {nestEnsemble} from './nest-ensemble.js';
 import {nestRecital} from './nest-recital.js';
 import {nestParty} from './nest-party.js';
 import {nestTaps} from './nest-taps.js';
+import {renewHomes} from './nest-renewal.js';
 // Tổ Ấm: a home to build, furnish and walk through. This file joins the parts of the
 // screen; the rules live in nest-rules.js, the words in nest-view.js.
 
@@ -54,7 +55,7 @@ export function openTable({root,user,save,name,profile,tone,keys,audio,toast,esc
   // What is still unfinished: the one on show, what a guest's room may keep, and whether anything was built.
   flaw:-1,passed:[],built:false,
   // The house on show at another place, before the move is paid.
-  shift:null,
+  shift:null,hauls:null,moveCredit:0,medal:undefined,naming:null,
   // Saving, undo and score.
   last:'',past:[],ahead:[],unsaved:false,stamped:0,score:null,known:null,
   // Sheets, photos and the rows a player was looking at.
@@ -112,12 +113,16 @@ export function openTable({root,user,save,name,profile,tone,keys,audio,toast,esc
   onBack()
  }
  if(ui.state){
+  const gifts=renewHomes(ui.state);if(gifts.length){user.nest=ui.state;save()}
   const id=comeBack;comeBack='';
   app.moveIn(door||cover(),()=>{
    if(spot?.tele)return;
    app.teach('home');
    // Back from another island: open the collection the player came from.
    if(id&&!ui.guide.on&&ladders(ui.state,user).some(l=>l.set.id===id)){app.setMode('deco');ui.tab='bau';app.drawer();app.showSet(id)}
+  }).then(()=>{
+   // Said once the picture that covers the way in is gone.
+   for(const q of gifts)if(ui.alive)toast('Tặng bạn '+q.piece+(q.stands?', đã thay bể vầy của '+q.name+'.':' cho '+q.name+', nằm trong Kho.'))
   })
  }else{
   if(spot?.tele)toast('Chọn nhà đầu tiên để mở Tele.');
