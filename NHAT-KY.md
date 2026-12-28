@@ -7,6 +7,12 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Ai đàn, kể cả Nghe đàn và Đàn tự do, thì người khác trong cùng nhà nghe đúng nốt, đúng tiếng nhạc cụ đó, chậm khoảng nửa giây. Đứng xa hoặc khác tầng thì nhỏ hơn. Máy bạn hiện tên người đàn và tên bài. Nhà bên cạnh không nghe.
 - Máy chủ chỉ chuyển nốt hợp lệ của người đang ngồi ở nhạc cụ, không lưu gì. Bản lưu không đổi.
 - Đã thử hai trang nối qua phần máy chủ thật trên máy ảo. Chưa nghe bằng tai, chưa thử hai điện thoại thật trên mạng di động.
+## 28/12/2026 · Rà lại giá siêu xe và cung điện (PR 126)
+
+- Ba siêu xe mua bằng vàng tăng giá: Hắc Báo V12 26.000 lên 32.000, Hải Vương GT 34.000 lên 48.000, Long Xa Hoàng Đế 45.000 lên 70.000. Trước đây xe đắt nhất chỉ hơn món đắt nhất trong Kho báu 5.000 vàng.
+- Long Cung Đại Dương giảm từ 4.500 xuống 3.600 kim cương, nối đều với hai mẫu trước là 1.800 và 2.800.
+- Giữ giá Tele, hồ bơi, trang trí, nhạc cụ, đồ bơi, ba siêu xe kim cương và Thiên Cung Phượng Hoàng.
+- Mức so: làm đủ nhiệm vụ mỗi ngày được 2.190 vàng và 43 kim cương. Người chơi khoảng một giờ ước chừng 5.000 vàng, con số này là ước tính vì chưa có số liệu người chơi thật.
 
 ## 28/12/2026 · Tổ Ấm: tuyết không phủ trắng mặt nước (PR 125)
 
