@@ -622,6 +622,12 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 #tableGames .nest.riding .nsNear :is(.nsIcon,small){color:inherit}
 #tableGames .nest.riding:has(.nsNear:not([hidden])) .nsOut .go{background:var(--sheet);color:var(--text)}
 .nest.riding .nsOut{gap:14px}
+/* Where the vehicle goes that was just left: two equal buttons under its name. */
+.nsWhere{gap:10px;animation:nsNear .22s ease-out}.nsWhere small{justify-self:center;max-width:180px;padding:3px 12px;border-radius:12px;background:var(--sheet);color:var(--text);font-size:13px;font-weight:750;line-height:1.3;text-align:center}
+#tableGames .nest .nsWhere button{justify-content:flex-start;box-shadow:inset 0 0 0 2px var(--chosen-line),0 6px 18px #1d3a4a33}.nsWhere .nsIcon{color:var(--chosen-line)}
+.nest.asking :is(.nsHint,.nsVisitor){display:none!important}
+.nest.asking .nsOffer{bottom:calc(var(--drawer,0px) + 170px)!important}
+@container (orientation:landscape) and (max-height:360px){.nest.asking .nsOffer{display:none}}
 /* Without the tools at the bottom, on a visit, the weather reaches the edge of the screen. */
 .nest:has(.nsDock[hidden]) .nsAir{bottom:0}
 /* Finishes are reached from More, leaving the normal placement bar compact. */

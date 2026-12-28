@@ -555,8 +555,11 @@ for(const [width,height] of [[390,844],[844,390]])test('A scooter is driven thro
  await still(p);await unhint(p);await p.touchscreen.tap(...await at(p,-2,.5,6));const off=p.locator('[data-out=off]');await off.waitFor();assert.deepEqual(await faults(p),[]);await snap(p,'ride-'+width);
  const s=await p.locator('.nsStick').boundingBox(),x=s.x+s.width/2,y=s.y+s.height/2;await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+44,y);await p.waitForTimeout(1500);await p.mouse.up();
  await off.tap();await off.waitFor({state:'detached'});const now=await row();assert.ok(Math.hypot(now[2]-was[2],now[3]-was[3])>50,was+' to '+now);
- // The next stroll offers it again by a button beside the player.
- await p.locator('.nsNear').waitFor();assert.match(await p.locator('.nsNear').innerText(),/tay ga/i)
+ // The button beside the player offers it again.
+ await p.locator('.nsNear').waitFor();assert.match(await p.locator('.nsNear').innerText(),/tay ga/i);
+ // It stays there, and the owner may send it back to where it stood.
+ const answers=p.locator('.nsWhere button');await answers.first().waitFor();assert.deepEqual(await answers.allInnerTexts(),['Về chỗ cũ','Để tại đây']);await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'where-'+width);
+ await p.locator('[data-out=return]').tap();await p.locator('.nsWhere').waitFor({state:'detached'});assert.match(await p.locator('#toast').innerText(),/đã về chỗ cũ/);await snap(p,'returned-'+width);assert.deepEqual(await row(),was);
 });
 
 for(const [width,height] of [[390,844],[844,390]])test('A player swims with the stick, leaps from the board and gets out on a screen of '+width+' by '+height,async t=>{
@@ -1030,6 +1033,25 @@ for(const [width,height,id] of [[390,844,'coralgt'],[844,390,'auroragt']])test('
  await off.waitFor({state:'detached',timeout:12000});await snap(p,'given-back-'+width);
  await p.locator('.nsDock button').first().waitFor({timeout:25000});await still(p);await snap(p,'home-on-foot-'+width);
  assert.equal(await off.count(),0);assert.deepEqual((await saved(p)).nest.plan,before);assert.deepEqual(await faults(p),[])
+});
+
+for(const [width,height] of [[1272,605],[568,320]])test('A vehicle stays where the owner leaves it, and after a guest it is back in its place at '+width,async t=>{
+ const drive=async(p,id,x,z)=>{
+  await p.mouse.move(width/2,height/2);for(let i=0;i<14;i++)await p.mouse.wheel(0,90);
+  await still(p);await unhint(p);await p.touchscreen.tap(...await at(p,x,.5,z));const off=p.locator('[data-out=off]');await off.waitFor({timeout:18000});await still(p);
+  const s=await p.locator('.nsStick').boundingBox(),X=s.x+s.width/2,Y=s.y+s.height/2;await p.mouse.move(X,Y);await p.mouse.down();await p.mouse.move(X+44,Y);await p.waitForTimeout(1500);await p.mouse.up();
+  await off.tap();await off.waitFor({state:'detached'})
+ };
+ const mine=await open(t,{width,height},{nest:{start:0,level:6,day:'x',own:{...stateOf(0).own,scooter:1},plan:withItem('scooter',-2,6)}}),row=async()=>(await saved(mine)).nest.plan.i.find(r=>r[0]==='scooter'),was=await row();
+ await drive(mine,'scooter',-2,6);await mine.locator('.nsWhere').waitFor();await still(mine);assert.deepEqual(await faults(mine),[]);await snap(mine,'where-'+width);
+ // The stick of the view from behind leaves the two answers their room.
+ await press(mine,'[data-do=cam]');await still(mine);assert.ok(await mine.locator('.nsWhere').isVisible());assert.deepEqual(await faults(mine),[]);await snap(mine,'where-behind-'+width);
+ await mine.locator('[data-out=stay]').tap();await mine.locator('.nsWhere').waitFor({state:'detached'});assert.notDeepEqual(await row(),was);await mine.close();
+ const friends={a:{name:'Bé Sóc',nest:{level:6,plan:withItem('scooter',-2,6),score:900}}},p=await open(t,{width,height},{nest:stateOf(0)},page=>besideFriends(page,friends));
+ await press(p,'.nsBack [data-do=visit]');await press(p,'[data-friend=a]');await p.locator('.nsHome',{hasText:'Nhà Bé Sóc'}).waitFor({timeout:30000});await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});
+ await drive(p,'scooter',-2,6);assert.match(await p.locator('#toast').innerText(),/đã về chỗ cũ/);assert.equal(await p.locator('.nsWhere').count(),0);await still(p);await snap(p,'guest-returned-'+width);
+ // It stands in its old place again, where a tap finds it.
+ await p.touchscreen.tap(...await at(p,-2,.5,6));await p.locator('[data-out=off]').waitFor({timeout:18000});assert.deepEqual(await faults(p),[])
 });
 
 test('A stored legacy chair keeps its finish, then the owner can change just its colour',async t=>{
