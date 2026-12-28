@@ -1,8 +1,8 @@
-import {isStair,items,jobs,walls,floors,openings,kinds,styles,rooms as roomKinds,cosy,nestPay} from './nest-data.js?v=69435d1d9612';
-import {draft,decode,roomsOf,sidesOf,lotOf,covers,footprint,isDoor,kindAt} from './nest-rules.js?v=69435d1d9612';
-import {everyday,ranks,orderOpen,reach} from './nest-vip.js?v=69435d1d9612';
-import {placeOf} from './nest-ladder.js?v=69435d1d9612';
-import {money} from './format.js?v=69435d1d9612';
+import {isStair,items,jobs,walls,floors,openings,kinds,styles,rooms as roomKinds,cosy,nestPay} from './nest-data.js?v=b01db981fc0b';
+import {draft,decode,roomsOf,sidesOf,lotOf,covers,footprint,isDoor,kindAt} from './nest-rules.js?v=b01db981fc0b';
+import {everyday,ranks,orderOpen,reach} from './nest-vip.js?v=b01db981fc0b';
+import {placeOf} from './nest-ladder.js?v=b01db981fc0b';
+import {money} from './format.js?v=b01db981fc0b';
 // How a guest judges a room, and which guests are waiting. The list of orders is
 // in nest-data.js and nest-vip.js. Nothing here touches the page.
 

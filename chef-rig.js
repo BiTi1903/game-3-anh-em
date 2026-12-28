@@ -1,6 +1,6 @@
 // The jointed body of a game: team kit, a light copy for far away, and the gait.
-import {espresso,group,navy,pi} from './model-colors.js?v=69435d1d9612';
-import {gait} from './locomotion.js?v=69435d1d9612';
+import {espresso,group,navy,pi} from './model-colors.js?v=b01db981fc0b';
+import {gait} from './locomotion.js?v=b01db981fc0b';
 
 export function chefTeamKit(kit,who){
  const {cyl,bar,ball,box}=kit;

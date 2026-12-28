@@ -1,20 +1,20 @@
 // The barn, oven and press, and the orders and ships their goods leave on.
-import {button,span,time,timer} from './farm-controls.js?v=69435d1d9612';
-import {serverNow} from './clock.js?v=69435d1d9612';
-import {amount as resource} from './resources.js?v=69435d1d9612';
-import {cropTag,unseen} from './legend.js?v=69435d1d9612';
-import {arrow,versusRows} from './versus.js?v=69435d1d9612';
+import {button,span,time,timer} from './farm-controls.js?v=b01db981fc0b';
+import {serverNow} from './clock.js?v=b01db981fc0b';
+import {amount as resource} from './resources.js?v=b01db981fc0b';
+import {cropTag,unseen} from './legend.js?v=b01db981fc0b';
+import {arrow,versusRows} from './versus.js?v=b01db981fc0b';
 import {
  activePetSkill,capacity,cookSeconds,costOfBarn,costOfOven,crops,enough,fitsLarder,foodTrades,freight,gates,heldFood,larder,millRate,orderGold,orders,
  orderStars,oven,points,pointsText,press,pressCost,pressSeconds,recipes,seedFoodYield,shipments,store,stored,syrupFood,tend,trade,visitor
-} from './farm.js?v=69435d1d9612';
-import {exp} from './experience.js?v=69435d1d9612';
-import {lockText} from './journey.js?v=69435d1d9612';
-import {pinned} from './garden-guide.js?v=69435d1d9612';
-import {glyph} from './scene-ui.js?v=69435d1d9612';
-import {art,farmIcon} from './farm-art.js?v=69435d1d9612';
-import {heroExp,progress,sortedSeeds,step} from './farm-shared.js?v=69435d1d9612';
-import {money} from './format.js?v=69435d1d9612';
+} from './farm.js?v=b01db981fc0b';
+import {exp} from './experience.js?v=b01db981fc0b';
+import {lockText} from './journey.js?v=b01db981fc0b';
+import {pinned} from './garden-guide.js?v=b01db981fc0b';
+import {glyph} from './scene-ui.js?v=b01db981fc0b';
+import {art,farmIcon} from './farm-art.js?v=b01db981fc0b';
+import {heroExp,progress,sortedSeeds,step} from './farm-shared.js?v=b01db981fc0b';
+import {money} from './format.js?v=b01db981fc0b';
 
 export function farmWorkshop(app){
  const {ui,user,page,popup,refresh,tone,levelOf,open,unlocked,lockReason,newKeeper,notice,missing,reserved,reward}=app;

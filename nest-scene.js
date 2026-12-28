@@ -1,36 +1,37 @@
-import {companionMotion,steerCompanion,walkingLook} from './nest-companions.js?v=69435d1d9612';
-import * as T from './three.module.min.js?v=69435d1d9612';
-import {gameSurface,highRefreshCap,lowPower} from './render.js?v=69435d1d9612';
-import {frameBudget} from './frame-budget.js?v=69435d1d9612';
-import {animatePet,petAction,petBounds} from './pets.js?v=69435d1d9612';
-import {studio} from './models.js?v=69435d1d9612';
-import {gait} from './locomotion.js?v=69435d1d9612';
-import {isStair,items,openings,roofs} from './nest-data.js?v=69435d1d9612';
-import {model,forget} from './nest-models.js?v=69435d1d9612';
-import {paints,lamps,outside,around,surround,person} from './nest-paint.js?v=69435d1d9612';
-import {bodyOf,stir,eachMesh} from './nest-motion.js?v=69435d1d9612';
-import {heavens,roofPicture,leafy} from './nest-sky.js?v=69435d1d9612';
-import {magic} from './nest-magic.js?v=69435d1d9612';
-import {lightField,adorn} from './nest-lights.js?v=69435d1d9612';
-import {spells,cheers,splashes} from './nest-spells.js?v=69435d1d9612';
-import {loadClay} from './nest-sculpt.js?v=69435d1d9612';
-import {forgetSkins,texture} from './nest-skins.js?v=69435d1d9612';
-import {buildWalls,buildFloor,buildCeiling,buildRoof,buildIsland,lampPicture,tallRule,wallSides,freeGroup,forgetRoofs} from './nest-build.js?v=69435d1d9612';
-import {roomsOf,lotOf,risen,builtFloors,storey,wallHigh,cell,edge,footprint,groundAt,isDoor,kindAt,stairStep,lean as leanOf} from './nest-rules.js?v=69435d1d9612';
-import {isTable} from './nest-hands.js?v=69435d1d9612';
-import {beyond,holds,inside,laden,placesOf} from './nest-tops.js?v=69435d1d9612';
-import {walkways} from './nest-walk.js?v=69435d1d9612';
-import {bulky,nestCamera,room,slope} from './nest-camera.js?v=69435d1d9612';
-import {isRow} from './nest-rows.js?v=69435d1d9612';
-import {restSpots,available} from './nest-seats.js?v=69435d1d9612';
-import {dance} from './nest-dance.js?v=69435d1d9612';
-import {beatNow} from './nest-fest.js?v=69435d1d9612';
-import {playground,gesture,driverFit,grounded} from './nest-play.js?v=69435d1d9612';
-import {restFit} from './nest-fit.js?v=69435d1d9612';
-import {breathe,doze,easer,repose,rock,rocked,rocks,tuckIn} from './nest-body.js?v=69435d1d9612';
-import {street,mapBox,joined} from './nest-street.js?v=69435d1d9612';
-import {company,poseOf} from './nest-company.js?v=69435d1d9612';
-import {cornerLamp,cornerMesh,cornerSpot,yardThings} from './nest-season.js?v=69435d1d9612';
+import {companionMotion,steerCompanion,walkingLook} from './nest-companions.js?v=b01db981fc0b';
+import * as T from './three.module.min.js?v=b01db981fc0b';
+import {gameSurface,highRefreshCap,lowPower} from './render.js?v=b01db981fc0b';
+import {frameBudget} from './frame-budget.js?v=b01db981fc0b';
+import {animatePet,petAction,petBounds} from './pets.js?v=b01db981fc0b';
+import {studio} from './models.js?v=b01db981fc0b';
+import {gait} from './locomotion.js?v=b01db981fc0b';
+import {isStair,items,openings,roofs} from './nest-data.js?v=b01db981fc0b';
+import {model,forget} from './nest-models.js?v=b01db981fc0b';
+import {paints,lamps,outside,around,surround,person} from './nest-paint.js?v=b01db981fc0b';
+import {bodyOf,stir,eachMesh} from './nest-motion.js?v=b01db981fc0b';
+import {heavens,roofPicture,leafy} from './nest-sky.js?v=b01db981fc0b';
+import {magic} from './nest-magic.js?v=b01db981fc0b';
+import {lightField,adorn} from './nest-lights.js?v=b01db981fc0b';
+import {canPack,furniture,kept} from './nest-batch.js?v=b01db981fc0b';
+import {spells,cheers,splashes} from './nest-spells.js?v=b01db981fc0b';
+import {loadClay} from './nest-sculpt.js?v=b01db981fc0b';
+import {forgetSkins,texture} from './nest-skins.js?v=b01db981fc0b';
+import {buildWalls,buildFloor,buildCeiling,buildRoof,buildIsland,lampPicture,tallRule,wallSides,freeGroup,forgetRoofs} from './nest-build.js?v=b01db981fc0b';
+import {roomsOf,lotOf,risen,builtFloors,storey,wallHigh,cell,edge,footprint,groundAt,isDoor,kindAt,stairStep,lean as leanOf} from './nest-rules.js?v=b01db981fc0b';
+import {isTable} from './nest-hands.js?v=b01db981fc0b';
+import {beyond,holds,inside,laden,placesOf} from './nest-tops.js?v=b01db981fc0b';
+import {walkways} from './nest-walk.js?v=b01db981fc0b';
+import {bulky,nestCamera,room,slope} from './nest-camera.js?v=b01db981fc0b';
+import {isRow} from './nest-rows.js?v=b01db981fc0b';
+import {restSpots,available} from './nest-seats.js?v=b01db981fc0b';
+import {dance} from './nest-dance.js?v=b01db981fc0b';
+import {beatNow} from './nest-fest.js?v=b01db981fc0b';
+import {playground,gesture,driverFit,grounded} from './nest-play.js?v=b01db981fc0b';
+import {restFit} from './nest-fit.js?v=b01db981fc0b';
+import {breathe,doze,easer,repose,rock,rocked,rocks,tuckIn} from './nest-body.js?v=b01db981fc0b';
+import {street,mapBox,joined} from './nest-street.js?v=b01db981fc0b';
+import {company,poseOf} from './nest-company.js?v=b01db981fc0b';
+import {cornerLamp,cornerMesh,cornerSpot,yardThings} from './nest-season.js?v=b01db981fc0b';
 // Draws a home and answers where a finger points. It never changes the plan:
 // nest.js does, and then says which parts to draw again with refresh().
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.72;
@@ -42,6 +43,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  const sun=new T.DirectionalLight(0xffffff,2),sky=new T.HemisphereLight(0xffffff,0xffffff,1),world=new T.Group(),extras=new T.Group();
  sun.castShadow=!cpu;sun.shadow.mapSize.setScalar(low?1024:2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.radius=low?1:3;
  scene.add(sun,sun.target,sky,world,extras);
+ // These two never move, and what stands in them need not be placed anew each time.
+ scene.matrixAutoUpdate=world.matrixAutoUpdate=false;
  let home,level=1,view={f:0,street:null,walls:'cut',out:false},alive=true,frame=0,dirty=3,shade=true,lampMap=null,roofMap=null,W=1,H=1,inset={top:0,right:0,bottom:0,left:0};
  const parts={island:null,roofs:[],floors:[]},bodies=new Map();let rooms=[],shape='',stale=new Set(['all']),heldId=0,heldBad=false,waiting=behind,walk=null,loose=new Set(),fixed=false,hushed=0;
  const S={kit:null};
@@ -165,6 +168,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // How many stars the owner has given a kind of piece: they show on every one of it.
  let shineOf=()=>0;
  const field=cpu?null:lightField();if(field)extras.add(field.group);
+ // Every piece of furniture in a few draws. An old chip draws each by itself.
+ const crate=!cpu&&canPack(renderer)?furniture({scene,renderer,paint}):null;
  const matOf=(it,key)=>key==='glass'?paint.glass:it.n===heldId?(heldBad?paint.bad:paint.held):it.off?paint.off:leafy(it.id)?paint.leaf:paint.solid;
  function dress(it){
   let b=bodies.get(it.n);
@@ -213,7 +218,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  const groundNow=()=>!cpu||!home||!air.now?-1:air.now.cover>.6?2:air.now.autumn>.5&&!home.ground?1:-1;
 
  // ---- Pointing -------------------------------------------------------------
- const caster=new T.Raycaster(),ndc=new T.Vector2(),flatPlane=new T.Plane(new T.Vector3(0,1,0),0),spot=new T.Vector3();
+ const caster=new T.Raycaster();caster.layers.enable(kept);const ndc=new T.Vector2(),flatPlane=new T.Plane(new T.Vector3(0,1,0),0),spot=new T.Vector3();
  function aim(px,py){const r=canvas.getBoundingClientRect();ndc.set((px-r.left)/r.width*2-1,1-(py-r.top)/r.height*2);rig.pose();camera.updateMatrixWorld();caster.setFromCamera(ndc,camera);return caster.ray}
  // Where the ray meets a level height above floor f.
  function onFloor(px,py,f=view.f,y=0){const ray=aim(px,py);flatPlane.constant=-(f*storey+y);return ray.intersectPlane(flatPlane,spot)?{x:spot.x,z:spot.z,far:ray.origin.distanceTo(spot)}:null}
@@ -660,11 +665,11 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  function paintNow(dt=0){
   resize();fit(W,H,dt*pacing.fps/60,pacing.scale);
   if(!cpu&&shade){renderer.shadowMap.needsUpdate=true;shade=false}
-  gather();field?.update([...bodies.values(),...lives()]);
+  gather();field?.update([...bodies.values(),...lives()]);crate?.update(bodies.values(),camera);
   renderer.render(scene,camera)
  }
  const lost=e=>e.preventDefault();canvas.addEventListener('webglcontextlost',lost);
- canvas.addEventListener('webglcontextrestored',()=>{shade=true;stale.add('all');air.restore()});
+ canvas.addEventListener('webglcontextrestored',()=>{shade=true;stale.add('all');crate?.lost();air.restore()});
  frame=requestAnimationFrame(draw);
  // The smallest box around every wall, or nothing on an empty lot.
  function wallsBox(){
@@ -687,7 +692,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // graphics chip gets its programs without holding the page.
   async prepare(rest){
    waiting=true;air.tick(performance.now(),0);if(stale.size)rebuild();await rest(true);await air.ready();if(!alive)return;
-   rig.settle(Infinity);lean(1);resize();fit(W,H);
+   rig.settle(Infinity);lean(1);resize();fit(W,H);crate?.update(bodies.values(),camera);
    if(!cpu&&renderer.compileAsync)await Promise.race([renderer.compileAsync(scene,camera).catch(()=>{}),new Promise(done=>setTimeout(done,7000))]);
    if(!alive)return;
    waiting=false;shade=true;dirty=3;paintNow();await rest(true)
@@ -832,14 +837,14 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // Other players, and how this one stands for them to see.
   crowd,get beside(){return lane.list.map(n=>n.id||'')},pose:()=>hero&&poseOf(hero,out.now),
   // One still picture, without helpers, at the size of the screen or larger.
-  photo(scale=1){const g=guide.visible;guide.visible=grid.visible=false;if(stale.size)rebuild();rig.settle(Infinity);if(cpu)paintNow();else{const w=canvas.width,h=canvas.height,k=Math.min(scale,2400/Math.max(w,h));renderer.setSize(Math.round(w*k),Math.round(h*k),false);shade=true;renderer.shadowMap.needsUpdate=true;field.update([...bodies.values(),...lives()]);renderer.render(scene,camera)}guide.visible=g;return canvas},
+  photo(scale=1){const g=guide.visible;guide.visible=grid.visible=false;if(stale.size)rebuild();rig.settle(Infinity);if(cpu)paintNow();else{const w=canvas.width,h=canvas.height,k=Math.min(scale,2400/Math.max(w,h));renderer.setSize(Math.round(w*k),Math.round(h*k),false);shade=true;renderer.shadowMap.needsUpdate=true;field.update([...bodies.values(),...lives()]);crate?.update(bodies.values(),camera);renderer.render(scene,camera)}guide.visible=g;return canvas},
   afterPhoto(){fit(2,2);W=0;dirty=3},
   tall:w=>!!flat.floors[view.f]?.(w),
   flush(){if(stale.size)rebuild();rig.settle(Infinity);lean(1);paintNow()},
   stop(){
    alive=false;cancelAnimationFrame(frame);canvas.removeEventListener('webglcontextlost',lost);leave();crowd.clear();S.kit?.dispose(scene);
    for(const at of parts.floors)for(const key of ['walls','floor'])if(at[key])freeGroup(at[key]);for(const r of parts.roofs)if(r)freeGroup(r);if(parts.island)freeGroup(parts.island);
-   forget();forgetSkins();forgetRoofs();lampMap?.dispose();roofMap?.dispose();for(const map of shared)map.dispose();lane.clear();uncut();charm.end();field?.dispose();if(parts.corner)freeGroup(parts.corner);yard.end();air.end();sun.shadow.map?.dispose();for(const key of ['solid','leaf','glass','off','held','bad'])paint[key].dispose();
+   forget();forgetSkins();forgetRoofs();lampMap?.dispose();roofMap?.dispose();for(const map of shared)map.dispose();lane.clear();uncut();charm.end();field?.dispose();crate?.end();if(parts.corner)freeGroup(parts.corner);yard.end();air.end();sun.shadow.map?.dispose();for(const m of Object.values(paint))if(m.isMaterial)m.dispose();
    renderer.dispose();renderer.forceContextLoss()
   }
  };

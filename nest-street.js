@@ -1,15 +1,15 @@
-import * as T from './three.module.min.js?v=69435d1d9612';
-import {bridges,items,isStair} from './nest-data.js?v=69435d1d9612';
-import {kit} from './nest-kit.js?v=69435d1d9612';
-import {model} from './nest-models.js?v=69435d1d9612';
-import {bodyOf} from './nest-motion.js?v=69435d1d9612';
-import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,tallRule,wallSides,freeGroup} from './nest-build.js?v=69435d1d9612';
-import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=69435d1d9612';
-import {leafy,roofPicture} from './nest-sky.js?v=69435d1d9612';
-import {loadClay} from './nest-sculpt.js?v=69435d1d9612';
-import {cornerMesh} from './nest-season.js?v=69435d1d9612';
-import {stageOf} from './nest-finds.js?v=69435d1d9612';
-import {sips} from './nest-loading.js?v=69435d1d9612';
+import * as T from './three.module.min.js?v=b01db981fc0b';
+import {bridges,items,isStair} from './nest-data.js?v=b01db981fc0b';
+import {kit} from './nest-kit.js?v=b01db981fc0b';
+import {model} from './nest-models.js?v=b01db981fc0b';
+import {bodyOf} from './nest-motion.js?v=b01db981fc0b';
+import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,tallRule,wallSides,freeGroup} from './nest-build.js?v=b01db981fc0b';
+import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=b01db981fc0b';
+import {leafy,roofPicture} from './nest-sky.js?v=b01db981fc0b';
+import {loadClay} from './nest-sculpt.js?v=b01db981fc0b';
+import {cornerMesh} from './nest-season.js?v=b01db981fc0b';
+import {stageOf} from './nest-finds.js?v=b01db981fc0b';
+import {sips} from './nest-loading.js?v=b01db981fc0b';
 // The islands beside a home and the bridges that lead to them. A home stands in
 // the middle of its own world, so a player who crosses is moved, together with
 // the camera, by the distance between the two homes and never notices.
@@ -144,7 +144,8 @@ function house(out,{home,level,finds},at,{low,cpu,paint}){
   let lid=isStair(it.id)?it.f+2:it.f+1,key='';while(lid<lot.floors&&!home.floors[lid].tiles.has(cell(Math.floor(it.x),Math.floor(it.z))))lid++;
   const wall=kindAt(it)==='w'?wallOf(home,it):null;
   if(wall)key=[wall.d,wall.d?wall.x:wall.z,...sides(rooms[it.f],wall).map(r=>r?.inside?1:0)].join('');
-  key=[where,it.f,lid,key].join();if(!groups.has(key))groups.set(key,{where,f:it.f,lid:lid<lot.floors?lid:99,wall,list:[]});groups.get(key).list.push(it)
+  // The four quarters of a yard apart, so that a phone skips those out of the picture.
+  key=[where,it.f,lid,key,where==='out'?+(it.x>0)+2*(it.z>0):0].join();if(!groups.has(key))groups.set(key,{where,f:it.f,lid:lid<lot.floors?lid:99,wall,list:[]});groups.get(key).list.push(it)
  }
  // Where the camera stands, for the walls of the floor in view.
  const lines=home.floors.map(q=>wallSides(q.walls)),floorOf=v=>v.out?lot.floors-1:Math.min(v.f,top);
@@ -171,7 +172,7 @@ function house(out,{home,level,finds},at,{low,cpu,paint}){
   if(v.season)build.push(['corner'+v.season,()=>cornerMesh(home,level,v.season,stageOf(finds,v.season),options)||new T.Group()]);
   return {build,fill:[...groups].filter(([,q])=>v.out?q.where==='out':q.f<=f&&f<q.lid&&(!q.wall||q.f<f||rule(q.wall)))}
  }
- const put=(key,o,on)=>{o.traverse(q=>{q.castShadow=false;q.raycast=()=>{}});o.visible=on;o.name=key;made.set(key,o);out.add(o)};
+ const put=(key,o,on)=>{o.traverse(q=>{q.castShadow=false;q.raycast=()=>{}});o.visible=on;o.name=key;made.set(key,o);out.add(o);still(o)};
  let whole=false;
  return {
   maps:null,sides:v=>sideOf(v).key,
@@ -197,6 +198,8 @@ function house(out,{home,level,finds},at,{low,cpu,paint}){
 }
 const wallOf=(home,it)=>{const d=Math.round(it.r/90)%2,at=home.floors[it.f].walls;return at.get(d?edge(Math.round(it.x),Math.floor(it.z),1):edge(Math.floor(it.x),Math.round(it.z),0))};
 const sides=(area,w)=>[area.where.get(w.d?cell(w.x-1,w.z):cell(w.x,w.z-1)),area.where.get(cell(w.x,w.z))];
+// Nothing next door moves: its places are worked out once.
+const still=o=>{o.updateWorldMatrix(true,true);o.traverse(q=>{q.matrixAutoUpdate=false})};
 export function street({world,extras,low,cpu,paint,level,changed,redraw}){
  const tip=new T.Box3();let list=[],seen='',round=0,shown=true,sight=null,looked='';
  // Brings every home to the current view. A newer call takes over.
@@ -214,7 +217,7 @@ export function street({world,extras,low,cpu,paint,level,changed,redraw}){
    const key=next.map(n=>[n.side,n.key,n.name,n.level,n.near,n.farStyle]).join('|')+level();if(key===seen)return;clear();seen=key;
    // The bridges first: they are what the player looks for.
    for(const n of next){
-    const c=crossing(level(),n.level,n.side,n.near,n.farStyle),group=new T.Group(),far=new T.Group();far.position.set(c.x,0,c.dz);group.add(far,bridge(c,paint));group.visible=shown;world.add(group);
+    const c=crossing(level(),n.level,n.side,n.near,n.farStyle),group=new T.Group(),far=new T.Group();far.position.set(c.x,0,c.dz);group.add(far,bridge(c,paint));group.visible=shown;world.add(group);still(group);
     let sign=null;if(!cpu){sign=plate(n.name);sign.position.set(c.from+c.side*.5,2.15,c.z);sign.visible=shown;extras.add(sign)}
     list.push({...n,...c,levels:builtFloors(n.home,n.level),group,far,sign,house:house(far,n,c,{low,cpu,paint})})
    }

@@ -1,0 +1,177 @@
+import * as T from './three.module.min.js?v=b01db981fc0b';
+// All the furniture of a home in a handful of draws. A home of three hundred
+// pieces used to cost a phone nine hundred separate orders for every picture.
+// Here every part keeps its own place, its own movement and exactly the same
+// triangles, but parts with the same material go to the graphics chip together.
+//  - A shape that stands there `many` times is sent once and drawn at each place.
+//  - Every other shape is copied into one large set of buffers. Each corner knows
+//    the number of its part, and a small texture holds the place of every part.
+// Glass, and the piece in hand, are still drawn one by one: glass must be sorted
+// among everything else that can be looked through. The bodies stay in the scene
+// for pointing and for the rest of the game; layer 1 only hides them from the camera.
+export const kept=1;
+const many=4,spare=60000,names=['position','normal','color','surf'],kinds=['solid','leaf','off'];
+// The first gap that is large enough, and a gap given back joined to its neighbours.
+export function gaps(size){
+ let free=[[0,size]];
+ return {
+  take(n){const i=free.findIndex(g=>g[1]>=n);if(i<0)return -1;const g=free[i],at=g[0];g[0]+=n;g[1]-=n;if(!g[1])free.splice(i,1);return at},
+  give(at,n){
+   let i=free.findIndex(g=>g[0]>at);if(i<0)i=free.length;free.splice(i,0,[at,n]);
+   if(free[i+1]&&at+n===free[i+1][0]){free[i][1]+=free[i+1][1];free.splice(i+1,1)}
+   if(i&&free[i-1][0]+free[i-1][1]===at){free[i-1][1]+=free[i][1];free.splice(i,1)}
+  },
+  get list(){return free}
+ }
+}
+const countOf=g=>(g.index||g.attributes.position).count;
+// Every phone with WebGL 2 from the last years can do this. Another one draws piece by piece.
+export const canPack=renderer=>renderer.capabilities.isWebGL2&&!!renderer.getContext().getExtension('WEBGL_multi_draw');
+export function furniture({scene,renderer,paint}){
+ const gl=renderer.getContext(),group=new T.Group(),known=new Map(),shapes=new Map(),stacks=new Map(),frustum=new T.Frustum(),lens=new T.Matrix4(),m=new T.Matrix4(),eye=new T.Vector3(),ahead=new T.Vector3(),sides=new Float64Array(24);
+ group.matrixAutoUpdate=false;scene.add(group);
+ let store=null,turn=0;
+ // ---- One set of buffers for the shapes that differ ---------------------------------
+ // Written straight from the arrays of the models, without a second copy in memory.
+ function write(buffer,at,data){gl.bindBuffer(gl.COPY_WRITE_BUFFER,buffer);gl.bufferSubData(gl.COPY_WRITE_BUFFER,at,data);gl.bindBuffer(gl.COPY_WRITE_BUFFER,null)}
+ const empty=(bytes,to=gl.ARRAY_BUFFER)=>{const b=gl.createBuffer();gl.bindBuffer(to,b);gl.bufferData(to,bytes,gl.DYNAMIC_DRAW);gl.bindBuffer(to,null);return b};
+ function close(){
+  if(!store)return;
+  for(const q of store.draws){q.removeFromParent();q.geometry=null}
+  store.geometry.dispose();for(const b of store.buffers)gl.deleteBuffer(b);store.places.dispose();store=null
+ }
+ function open(corners,order,parts){
+  close();
+  const wide=Math.max(4,Math.ceil(Math.sqrt(parts*4)/4)*4),data=new Float32Array(wide*wide*4),places=new T.DataTexture(data,wide,wide,T.RGBAFormat,T.FloatType);
+  const geometry=new T.BufferGeometry(),buffers=[];
+  for(const name of names){const b=empty(corners*12);buffers.push(b);geometry.setAttribute(name,new T.GLBufferAttribute(b,gl.FLOAT,3,4,corners))}
+  // An index buffer has to be born as one, and the renderer keeps its own list of what
+  // is bound where: leave everything as it was.
+  const was=gl.getParameter(gl.VERTEX_ARRAY_BINDING);gl.bindVertexArray(null);
+  const ids=empty(corners*4),index=empty(order*4,gl.ELEMENT_ARRAY_BUFFER);buffers.push(ids,index);gl.bindVertexArray(was);
+  geometry.setAttribute('batchId',new T.GLBufferAttribute(ids,gl.FLOAT,1,4,corners));geometry.setIndex(new T.GLBufferAttribute(index,gl.UNSIGNED_INT,1,4,order));
+  geometry.boundingSphere=new T.Sphere(new T.Vector3(),Infinity);
+  const top=wide*wide/4;
+  store={geometry,buffers,ids,index,places,data,corners:gaps(corners),order:gaps(order),parts:gaps(top),draws:[]};
+  for(const kind of kinds){
+   const q=new T.Mesh(geometry,paint[kind+'Many']),n=top;
+   // What the renderer asks of a T.BatchedMesh, which cannot give a place back.
+   Object.assign(q,{isBatchedMesh:true,_matricesTexture:places,_multiDrawStarts:null,_multiDrawCounts:null,_multiDrawCount:0,frustumCulled:false,castShadow:true,receiveShadow:true,raycast(){}});
+   q.seen={starts:new Int32Array(n),counts:new Int32Array(n),n:0};q.all={starts:new Int32Array(n),counts:new Int32Array(n),n:0};q.list=[];
+   const use=({starts,counts,n})=>{q._multiDrawStarts=starts;q._multiDrawCounts=counts;q._multiDrawCount=n};
+   q.onBeforeShadow=()=>use(q.all);q.onBeforeRender=()=>use(q.seen);use(q.seen);
+   store.draws.push(q);group.add(q)
+  }
+ }
+ function put(e){
+  const g=e.mesh.geometry,n=g.attributes.position.count,k=countOf(g);
+  const id=store.parts.take(1),at=id<0?-1:store.corners.take(n),from=at<0?-1:store.order.take(k);
+  if(from<0){if(at>=0)store.corners.give(at,n);if(id>=0)store.parts.give(id,1);return false}
+  names.forEach((name,i)=>write(store.buffers[i],at*12,g.attributes[name].array));
+  write(store.ids,at*4,new Float32Array(n).fill(id));
+  const order=new Uint32Array(k),own=g.index?.array;for(let i=0;i<k;i++)order[i]=at+(own?own[i]:i);
+  write(store.index,from*4,order);
+  e.slot={id,at,n,from,k};e.stale=true;return true
+ }
+ function drop(e){if(!e.slot)return;if(store){const {id,at,n,from,k}=e.slot;store.parts.give(id,1);store.corners.give(at,n);store.order.give(from,k)}e.slot=null}
+ // Room for all that stands here now and a little more, laid out afresh.
+ function renew(){
+  let corners=0,order=0,parts=0;const list=[];
+  for(const e of entries())if(e.kind&&!e.shape.many){list.push(e);e.slot=null;corners+=e.mesh.geometry.attributes.position.count;order+=countOf(e.mesh.geometry);parts++}
+  open(Math.ceil(corners*1.1)+spare,Math.ceil(order*1.1)+spare*3,Math.ceil(parts*1.2)+128);
+  for(const e of list)put(e)
+ }
+ const entries=function*(){for(const b of known.values())yield* b.list};
+ // ---- One shape at many places --------------------------------------------------------
+ function stackOf(shape,kind){
+  const key=shape.g.uuid+kind;let s=stacks.get(key);
+  if(!s)stacks.set(key,s={shape,kind,mesh:null,room:0,list:[],was:[],n:0});return s
+ }
+ function grow(s,n){
+  if(s.mesh){s.mesh.removeFromParent();s.mesh.dispose()}
+  s.room=Math.max(8,Math.ceil(n*1.5));const q=s.mesh=new T.InstancedMesh(s.shape.g,paint[s.kind+'Many'],s.room);
+  q.instanceMatrix.setUsage(T.DynamicDrawUsage);q.frustumCulled=false;q.castShadow=q.receiveShadow=true;q.raycast=()=>{};q.matrixAutoUpdate=false;
+  q.onBeforeShadow=()=>{q.count=s.list.length};q.onBeforeRender=()=>{q.count=s.n};s.was.length=0;group.add(q)
+ }
+ function release(s){s.mesh?.removeFromParent();s.mesh?.dispose();s.mesh=null;s.room=0}
+ // ---- Which parts are here ---------------------------------------------------------------
+ function meet(b){
+  const list=[];
+  b.traverse(mesh=>{
+   if(!mesh.isMesh)return;const g=mesh.geometry;let shape=shapes.get(g);if(!shape)shapes.set(g,shape={g,uses:0,many:false});
+   if(!g.boundingSphere)g.computeBoundingSphere();
+   list.push({mesh,shape,part:mesh.parent===b?null:mesh.parent,kind:'',slot:null,stale:true,world:new T.Matrix4(),x:0,y:0,z:0,r:0,far:0})
+  });
+  // Placed below, and only when something has moved.
+  b.matrixWorldAutoUpdate=false;b.matrixWorldNeedsUpdate=false;
+  const q={b,list,at:new T.Matrix4().set(...Array(16).fill(NaN)),turn};known.set(b,q);return q
+ }
+ function kindOf({mesh}){const {material}=mesh;return mesh.userData.key!=='solid'?'':material===paint.solid?'solid':material===paint.leaf?'leaf':material===paint.off?'off':''}
+ function forget(q){
+  for(const e of q.list){drop(e);e.mesh.layers.set(0);if(e.kind&&!--e.shape.uses)shapes.delete(e.shape.g)}
+  q.b.matrixWorldAutoUpdate=true;known.delete(q.b)
+ }
+ function place(q){
+  const {b}=q,at=q.at.elements;b.updateMatrix();const now=b.matrix.elements;let moved=false;
+  for(let i=0;i<16;i++)if(at[i]!==now[i]){moved=true;break}
+  if(moved){q.at.copy(b.matrix);b.matrixWorld.copy(b.matrix)}
+  for(const e of q.list){
+   if(!moved&&!e.stale&&!e.part?.matrixWorldNeedsUpdate)continue;
+   if(e.part)e.world.multiplyMatrices(b.matrix,e.part.matrix);else e.world.copy(b.matrix);
+   e.mesh.matrixWorld.copy(e.world);if(e.part)e.part.matrixWorld.copy(e.world);
+   const {center:c,radius}=e.shape.g.boundingSphere,w=e.world.elements;
+   e.x=w[0]*c.x+w[4]*c.y+w[8]*c.z+w[12];e.y=w[1]*c.x+w[5]*c.y+w[9]*c.z+w[13];e.z=w[2]*c.x+w[6]*c.y+w[10]*c.z+w[14];e.r=radius*e.world.getMaxScaleOnAxis();
+   if(e.slot){store.data.set(w,e.slot.id*16);store.places.needsUpdate=true}
+   e.stale=false;e.fresh=true
+  }
+  for(const e of q.list)if(e.part)e.part.matrixWorldNeedsUpdate=false
+ }
+ const near=(a,b)=>a.far===b.far?0:a.far-b.far;
+ return {
+  group,
+  // bodies: whatever stands in the home, after it has moved for this picture.
+  update(bodies,camera){
+   turn++;let crowded=false;
+   for(const b of bodies){
+    const q=known.get(b)||meet(b);q.turn=turn;
+    for(const e of q.list){
+     const kind=kindOf(e);if(kind===e.kind)continue;
+     if(kind&&!e.kind){e.shape.uses++;if(e.shape.uses>=many)e.shape.many=true}else if(!kind&&!--e.shape.uses)e.shape.many=false;
+     e.kind=kind;e.mesh.layers.set(kind?kept:0);e.stale=true
+    }
+   }
+   for(const q of [...known.values()])if(q.turn!==turn)forget(q);
+   for(const e of entries()){
+    if(e.slot&&(!e.kind||e.shape.many))drop(e);
+    else if(e.kind&&!e.slot&&!e.shape.many&&!crowded&&!(store&&put(e)))crowded=true
+   }
+   if(crowded)renew();
+   for(const q of known.values())if(q.b.visible)place(q);
+   camera.updateMatrixWorld();frustum.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix,m.copy(camera.matrixWorld).invert()));eye.setFromMatrixPosition(camera.matrixWorld);frustum.planes.forEach((p,i)=>{p.normal.toArray(sides,i*4);sides[i*4+3]=p.constant});ahead.setFromMatrixColumn(camera.matrixWorld,2).negate();
+   for(const q of store?.draws||[])q.list.length=0;for(const s of stacks.values()){s.list.length=0;s.fresh=false}
+   for(const q of known.values())if(q.b.visible)for(const e of q.list)if(e.kind){
+    let seen=true;for(let i=0;i<24;i+=4)if(sides[i]*e.x+sides[i+1]*e.y+sides[i+2]*e.z+sides[i+3]<-e.r){seen=false;break}
+    // What is near comes first and hides the rest before it is painted.
+    const w=e.world.elements;e.far=seen?(w[12]-eye.x)*ahead.x+(w[13]-eye.y)*ahead.y+(w[14]-eye.z)*ahead.z:Infinity;
+    if(e.shape.many){const s=stackOf(e.shape,e.kind);s.list.push(e);if(e.fresh)s.fresh=true}else store.draws[kinds.indexOf(e.kind)].list.push(e);
+    e.fresh=false
+   }
+   for(const q of store?.draws||[]){
+    q.list.sort(near);q.seen.n=q.all.n=0;
+    for(const e of q.list)for(const to of e.far<Infinity?[q.seen,q.all]:[q.all]){to.starts[to.n]=e.slot.from*4;to.counts[to.n++]=e.slot.k}
+    q.visible=q.all.n>0
+   }
+   for(const [key,s] of stacks){
+    const {list}=s;if(!list.length){if(!shapes.has(s.shape.g)||!s.shape.many){release(s);stacks.delete(key)}else if(s.mesh)s.mesh.visible=false;continue}
+    list.sort(near);s.n=list.findIndex(e=>e.far===Infinity);if(s.n<0)s.n=list.length;
+    if(list.length>s.room)grow(s,list.length);s.mesh.visible=true;
+    if(s.fresh||list.length!==s.was.length||list.some((e,i)=>e!==s.was[i])){
+     list.forEach((e,i)=>s.mesh.instanceMatrix.array.set(e.world.elements,i*16));s.mesh.instanceMatrix.needsUpdate=true;s.was=list.slice()
+    }
+   }
+  },
+  // The chip has lost everything: lay it all out again before the next picture.
+  lost(){store=null;for(const e of entries())e.slot=null;for(const q of [...group.children])if(q.isBatchedMesh)q.removeFromParent()},
+  end(){for(const q of [...known.values()])forget(q);for(const s of stacks.values())release(s);stacks.clear();close();group.removeFromParent()}
+ }
+}

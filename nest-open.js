@@ -1,6 +1,6 @@
-import * as T from './three.module.min.js?v=69435d1d9612';
-import {kit} from './nest-kit.js?v=69435d1d9612';
-import {ray} from './nest-fit.js?v=69435d1d9612';
+import * as T from './three.module.min.js?v=b01db981fc0b';
+import {kit} from './nest-kit.js?v=b01db981fc0b';
+import {ray} from './nest-fit.js?v=b01db981fc0b';
 // Cupboards that open while somebody is busy with them. The models stay as they are:
 // a door or a drawer in the same colour is laid over the front, with the inside
 // behind it, and taken away again afterwards.
