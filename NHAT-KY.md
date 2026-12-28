@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 28/12/2026 · Rà lại giá siêu xe và cung điện (PR 126)
+
+- Ba siêu xe mua bằng vàng tăng giá: Hắc Báo V12 26.000 lên 32.000, Hải Vương GT 34.000 lên 48.000, Long Xa Hoàng Đế 45.000 lên 70.000. Trước đây xe đắt nhất chỉ hơn món đắt nhất trong Kho báu 5.000 vàng.
+- Long Cung Đại Dương giảm từ 4.500 xuống 3.600 kim cương, nối đều với hai mẫu trước là 1.800 và 2.800.
+- Giữ giá Tele, hồ bơi, trang trí, nhạc cụ, đồ bơi, ba siêu xe kim cương và Thiên Cung Phượng Hoàng.
+- Mức so: làm đủ nhiệm vụ mỗi ngày được 2.190 vàng và 43 kim cương. Người chơi khoảng một giờ ước chừng 5.000 vàng, con số này là ước tính vì chưa có số liệu người chơi thật.
+
 ## 28/12/2026 · Tổ Ấm: tuyết không phủ trắng mặt nước (PR 125)
 
 - Mùa đông, nước trong hồ bơi, ao, đài phun và bồn sục giữ màu xanh. Trước đây tuyết phủ trắng cả đáy hồ, nhìn như hồ cạn. Thành hồ, sàn gỗ và đồ xung quanh vẫn có tuyết.
