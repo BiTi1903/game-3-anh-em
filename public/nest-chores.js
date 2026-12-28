@@ -40,5 +40,6 @@ export const chores={
  mroyal:keys('t.grand',seated(1.2,{every:4})),mrose:keys('t.grand',seated(1.2,{every:4})),mgalaxy:keys('nest:tune',seated(1.2,{every:13})),maqua:keys('nest:tune',seated(1.2,{every:13})),
  mneon:keys('t.piano',seated(.56,{every:4})),mtranh:keys('t.guitar',seated(.5,{say:'Gảy đàn tranh',every:3.4})),mswan:keys('nest:harp',beside(.84,{say:'Gảy đàn hạc',every:3.4})),mxylo:keys('nest:harp',{say:'Gõ mộc cầm',arms:'mallets',prop:'mallet',every:3.4}),
  rdrum:keys('o.tom',{say:'Đánh trống',arms:'drum',every:1.3,end:'Thôi đánh'}),
- hbath:{do:'soak',say:'Ngâm bồn',at:[-.3,.2,0],face:Math.PI/2}
+ hbath:{do:'soak',say:'Ngâm bồn',at:[-.3,.2,0],face:Math.PI/2},
+ zlotustub:{do:'soak',say:'Ngâm bồn hoa sen',at:[0,.2,-.18],face:0}
 };

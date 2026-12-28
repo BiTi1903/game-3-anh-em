@@ -11,6 +11,7 @@ import {jewels} from './nest-jewels.js';
 import {instruments} from './nest-instruments.js';
 import {scenery} from './nest-scenery.js';
 import {pools} from './nest-pools.js';
+import {regal} from './nest-regal.js';
 import {treats} from './nest-treats.js';
 // How every piece of Tổ Ấm looks. A model faces +z, stands on y=0 and fits the
 // size in nest-data.js. `a` is the colour a player may change, `w` its wood.
@@ -453,7 +454,7 @@ function blossom(k,c,pot2,light){
 }
 const brushes={pi,tau,sides,shade,around,corners,glow,glass,gloss,cloth,wood,metal,G,S,K,W,red,sun,leaf1,leaf2,leaf3,bark,flame,bedding,pillow,screenOf,wheel,tassel,legs,trunk,treeCrown,D};
 const fine={...brushes,...cuts(brushes)};
-Object.assign(models,wonders(brushes),outdoor(brushes),tourers(brushes),supers(brushes),jewels(fine),scenery(fine),instruments(fine),pools(fine),treats(fine));
+Object.assign(models,wonders(brushes),outdoor(brushes),tourers(brushes),supers(brushes),jewels(fine),scenery(fine),instruments(fine),pools(fine),treats(fine),regal(fine));
 const cache=new Map();
 // One geometry per piece and colour, shared by every copy in the house.
 // `hung` leaves off the foot that a piece on the wall has no use for. `star` is 1 or 2 for a
