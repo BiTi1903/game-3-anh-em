@@ -25,6 +25,8 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Công cụ **Nối** (`pull` trong `nest-draft.js`): `stretch` lấy đoạn tường thẳng giữa hai nơi, `freeWay` cho biết dời được bao xa và vì sao dừng, `pushWall` dời tường kèm cửa, tranh, giấy và sàn. Đồ nằm trên đường thu nhỏ vào kho. Chạm tường giữa hai phòng thì `openUp` bỏ đoạn đó.
 - Mái: `roofCells` và `lidded` trong `nest-rules.js` quyết định ô nào có mái. Ô nằm dưới sàn, phòng kín hoặc lỗ cầu thang của tầng trên thì không có, và `buildRoof` cắt cả phần mái hiên lấn vào đó. `buildRoof` nhận danh sách phòng của mọi tầng.
 - Soát nhà: `flaws()` tìm tường hở, ô thiếu sàn, phòng không có lối vào, tầng trên thiếu cầu thang. `nest-review.js` hiện từng chỗ và gọi `repair()`. Chỗ người chơi chọn để vậy lưu ở `look.fine`, phòng đơn khách chỉ nhớ trong `ui.passed`. Rời Xây nhà mà còn thiếu thì nhắc một lần.
+- Thứ tự trên kệ: `listOf` trong `nest-view.js`. Bốn kệ đặc biệt, Xe cộ và Cầu thang xếp theo giá. Kệ khác chia nhóm theo `items[id].tier` (`nest-grades.js`) rồi mới tới giá, Kho để món quý lên đầu. Thêm món mới thì ghi `id` vào danh sách phẩm chất, không ghi thì suy từ giá. Phẩm chất chỉ để xếp kệ, không ảnh hưởng điểm hay giá nên không nằm trong admin.
+- Trên thẻ: **Có N** là tổng số đang có, **Kho N** là số chưa đặt, tim là điểm ấm cúng món tiếp theo cộng thêm (`nextComfort`, món trùng chỉ tính `cosy.repeat` phần trăm).
 - Đồ đặc biệt: bốn kệ **Lấp lánh**, **Cảnh ngoài trời**, **Nhạc cụ**, **Hồ bơi** (`shelfIds` trong `nest-special.js`) chia hai ngăn vàng và kim cương (`ui.coin`). `pay(q)` trừ đúng loại tiền, giá đọc qua `nest-price.js`. Nút tiền ở góc mở `purseSheet`, nói còn thiếu bao nhiêu và kiếm ở đâu.
 - Chạm món đặc biệt khi dạo chơi: `castOn` đưa nhân vật lại gần rồi `scene.cast` chạy `spells[id]` của `nest-spells.js`, `nest-magic.js` vẽ.
 - Sân thượng: tầng có sàn mà không có tường. `levels[].full` là số tầng xây được phòng, `levels[].floors` cộng thêm một tầng nóc từ cấp `nest.tall.deck`. Hỏi `deckOnly` để biết tầng nào chỉ lát được sân, `isDeck` để đặt tên. Công cụ **Sân thượng** (`layDeck` trong `nest-draft.js`) lát sàn, bỏ qua ô trong phòng. Lan can không lưu từng đoạn: bản vẽ chỉ có `k` (mẫu trong `rails`), `railEdges` tự tìm mép sân, chừa lối lên cầu thang và mép hồ vô cực. Nhà cũ có `k` bằng 0 nên không tự mọc lan can.
@@ -222,6 +224,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-flesh.js` | Dựng thân thú liền một khối từ danh sách xương tròn, không có đường nối | `bone` `nearest` `girth` `flesh` |
 | `public/nest-flyway.js` | Đường đi chung của rồng, cá voi, dải thú và đàn hạc quanh dãy nhà, tính theo giờ và nhà làm mốc | `flights` `steady` `between` `headAt` `halfTime` `depthAt` `flyway` `timedBy` |
 | `public/nest-gaze.js` | Lời mời khi đàn thú, rồng hoặc cá voi đi qua, bấm vào thì camera tới ngắm, có nút Góc cũ | `wordsOf` `nestGaze` |
+| `public/nest-grades.js` | Phẩm chất từng món, 0 (Thường) đến 4 (Siêu phẩm), so với món cùng loại. Món không có trong danh sách thì suy từ giá và nơi bán | `gradeNames` `listed` `gradeOf` |
 | `public/nest-grand.js` | Mẫu nhà trọn bộ trên trang: danh sách, trang chi tiết, xem thử, mua, dựng | `nestGrand` |
 | `public/nest-guide-art.js` | Hình động minh họa cho từng bước hướng dẫn | `picture` `pictured` |
 | `public/nest-guide.js` | Hướng dẫn bắt buộc: các chặng, từng bước, thẻ chữ, vùng sáng và bàn tay chỉ | `parts` `chapters` `partsOf` `chapterNames` `guideHTML` `keepStop` `stopOf` `guide` |
@@ -268,7 +271,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-pools.js` | Mẫu 3D của kệ **Hồ bơi**: năm hồ, bồn sục, phao, dù, quầy nước | `pools` |
 | `public/nest-portals-grand.js` ~400 | Ba hiệu ứng Tele siêu phẩm: phượng hoàng, song long chầu nguyệt, cổng vũ trụ | `grand` `paintGrand` `warmGrand` |
 | `public/nest-portals.js` | Vẽ hiệu ứng Tele trong cửa hàng và ở điểm đến của mình hoặc bạn cùng nhà | `nestPortals` |
-| `public/nest-price.js` | Giá bằng vàng hay kim cương, thiếu bao nhiêu, cách viết giá | `kindOf` `costOf` `units` `lacks` `canPay` `amount` `tag` `say` `earned` `trade` |
+| `public/nest-price.js` | Giá bằng vàng hay kim cương, thiếu bao nhiêu, cách viết giá | `kindOf` `costOf` `units` `lacks` `canPay` `byPrice` `amount` `tag` `say` `earned` `trade` |
 | `public/nest-props.js` | Đồ cầm tay khi làm việc: sách, cốc, bình tưới | `propNames` `handOver` |
 | `public/nest-recital.js` | Màn chọn bài, màn nốt rơi và bàn phím tự do | `nestRecital` |
 | `public/nest-renewal.js` | Tặng người đã mua mẫu nhà trọn bộ món mới của nhà đó và đổi chỗ với món cũ | `renewPlan` `renewHomes` |
@@ -306,7 +309,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-treats.js` | Mẫu 3D của đợt đồ đặc biệt thứ hai: đèn, lò sưởi, vách bể cá, vòm hoa, đài nhạc nước | `treats` |
 | `public/nest-trial.js` | Xem thử mẫu tường, sàn, mái, cửa trước khi mua | `nestTrial` |
 | `public/nest-use.js` | Món nào dùng để làm gì, nút cạnh nhân vật, tắt đèn cả nhà | `useOf` `isQuiet` `offerOf` `nearestOf` `lightsOf` `switchAll` `nestUse` |
-| `public/nest-view.js` ~600 | HTML của bảng đồ, cửa hàng, đơn, trời và mùa | `medal` `icon` `money` `gold` `purse` `starRow` `petFace` `across` `shelves` `buildCells` `thumb` `skinCells` `tabsOf` `onShelf` và 54 tên khác |
+| `public/nest-view.js` ~600 | HTML của bảng đồ, cửa hàng, đơn, trời và mùa | `medal` `icon` `money` `gold` `purse` `starRow` `petFace` `across` `shelves` `buildCells` `thumb` `skinCells` `tabsOf` `onShelf` và 55 tên khác |
 | `public/nest-vip.js` | Khách quý: hạng, đơn khó, cách mở | `everyday` `ranks` `reach` `ruleNames` `vipJobs` `starsOf` `rankOpen` `ordersOf` `orderOpen` `vipAllowed` |
 | `public/nest-visits.js` | Tìm bạn, thăm nhà, nhà bên cạnh và cây cầu | `nestVisits` |
 | `public/nest-walk.js` | Đường đi được trong nhà và cầu thang | `walkways` |
@@ -343,6 +346,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `tests/nest-play.test.mjs` | Xe và đồ chơi ngoài sân |  |
 | `tests/nest-rows.test.mjs` | Hàng rào nối liền, xoay quanh cột, nắn hàng cũ, đồ gióng thẳng với nhau |  |
 | `tests/nest-season.test.mjs` | Góc bốn mùa |  |
+| `tests/nest-shelves.test.mjs` | Kệ đồ xếp theo giá và phẩm chất, số đang có và số tim trên thẻ |  |
 | `tests/nest-shift.test.mjs` | Dời cả nhà: đồ đi theo, mép đất, món sân vào kho, máy chủ thu vàng |  |
 | `tests/nest-special.test.mjs` | Đồ đặc biệt: giá, mua bằng kim cương, đặt tự do, nghiêng, chạm |  |
 | `tests/nest-street.test.mjs` | Cầu sang nhà bạn |  |

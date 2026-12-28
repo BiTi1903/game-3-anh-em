@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 28/12/2026 · Tổ Ấm: xếp đồ theo giá và phẩm chất, ghi số đang có và số tim (PR SOPR)
+
+- Lấp lánh, Cảnh ngoài trời, Nhạc cụ, Hồ bơi, Xe cộ và Cầu thang xếp từ rẻ tới đắt, vàng và kim cương riêng. Tường, sàn, mái, cửa, mặt đất, mẫu nhà trọn bộ và Tele cũng theo giá.
+- Các kệ còn lại chia năm nhóm Thường, Đẹp, Cao cấp, Quý hiếm, Siêu phẩm, trong nhóm xếp theo giá. Phẩm chất so với món cùng loại, không theo cấp mở. Kho để món quý lên đầu.
+- Mỗi thẻ ghi **Có N** (tổng đang có), **Kho N** (chưa đặt) và số tim món tiếp theo cộng thêm. Bảng xem thử và Kho báu cũng ghi.
+- Chưa thử trên điện thoại thật. Phẩm chất từng món do Claude tự chia, chủ game chưa duyệt.
+
 ## 28/12/2026 · Tổ Ấm: đi dạo nhẹ hơn, bóng nắng đẹp hơn, bảng Thêm mới (PR 140)
 
 - Bóng của tường, cây, đồ đứng yên giữ sẵn, lúc đi dạo chỉ vẽ lại bóng của người và vật cử động. Nhà Long Cung có hai nhà bên: phần vẽ bóng mỗi khung từ khoảng 460.000 xuống 79.000 tam giác, và bóng nhân vật đi theo từng khung hình. Khi trời chuyển màu mà mặt trời chưa đổi chỗ thì không vẽ lại bóng.
