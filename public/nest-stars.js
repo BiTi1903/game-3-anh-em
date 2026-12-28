@@ -62,7 +62,7 @@ export function trim(k,q,n,{hung,row,drives}={}){
  const post=t*(gold?4.6:2.6);
  for(const s of sides)for(const e of sides){
   k.lathe(s*x,0,e*z,[[0,0],[t*1.25,0],[t*1.25,t*1.1],[t*.7,t*1.5],[t*.55,post*.8],[t*.95,post*.88],[t*.95,post],[0,post]],bar,small?8:12);
-  if(gold){badge(s*x,post+t*1.5,e*z,t*3.6);k.halo(s*x,post+t*1.5,e*z,t*5,light)}else jewel(s*x,post+t*1.1,e*z,t*.95)
+  if(gold){badge(s*x,post+t*1.5,e*z,t*3.6);k.halo(s*x,post+t*1.5,e*z,t*2.8,light)}else jewel(s*x,post+t*1.1,e*z,t*.95)
  }
  // A crest on the front, and on the sides of something large. What people may
  // walk through keeps its middle free.
@@ -72,5 +72,5 @@ export function trim(k,q,n,{hung,row,drives}={}){
   for(const s of sides)jewel(s*x*(wide?.78:.5),t*2.4,z,t*.8);
   if(!small&&big>1.4)for(const s of sides)k.at(s*(x+t*.3),0,0,{ry:s*Math.PI/2},()=>badge(0,up,0,c));
  }
- k.halo(0,t*2,z,clamp(big*(gold?.42:.24),.08,1.3),light);if(gold)k.halo(0,t*2,-z,clamp(big*.36,.08,1.1),light)
+ k.halo(0,t*2,z,clamp(big*(gold?.3:.22),.08,1.3),light);if(gold)k.halo(0,t*2,-z,clamp(big*.24,.08,.9),light)
 }
