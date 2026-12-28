@@ -18,6 +18,12 @@
 - Đảo có 5 cấp. Địa hình ở `pet-islands.js`, cấp 3 trở lên thêm `island-ranks.js`, `island-grand.js`, `island-realm.js`, cấp 5 có rồng ở `island-dragon.js`.
 - Build dựng sẵn mẫu Pet và đảo bằng chính mã này (`scripts/pack-models.mjs`), nên không cần xuất tay.
 
+## Pet không được lộ khung, chớp giật
+- Vỏ phải kín. Phần thân để hở như chỏm bụng, mặt, cánh màng, tinh thể thì mép phải chìm vào thân hoặc có đáy. Hai mặt cánh mỏng phải tách nhau một chút. `tests/pet-shell.test.mjs` đo phần mặt trong lộ ra.
+- Mẫu tĩnh (`pet-rest.js`) giữ đủ mọi mặt và tròn bằng mẫu sống. Không gộp đỉnh để nhẹ máy: mắt và miệng vỡ thành mảnh, và Pet đổi hình khi khớp gắn vào.
+- Khớp gắn vào phải bắt đầu đúng tư thế mẫu tĩnh (`wakeRig`), rồi chạy theo đồng hồ riêng `t + a.shift`. `swapRig` giữ cỡ, chỗ đứng, nhịp và phản ứng đang dở. Gọi `pet.react(kind, at)` thì `at` cũng theo đồng hồ đó.
+- Đổi cỡ canvas làm canvas trắng một khung. Khi đảo đang hiện, `resize()` chỉ đặt `view.resized`, còn `island-paint.js` đổi cỡ ngay trước khi vẽ. `auraTime` cũng đặt ngay trước khi vẽ.
+
 ## Dữ liệu và luật
 - Mã Pet từ 1 đến 42 là vĩnh viễn, `0` là không có. Tên lấy từ ô đồ 32 trong `closet.js` qua `pet-names.js`.
 - `farm.hatched` Pet đã có, `farm.fed` điểm trưởng thành, `farm.awakened`, `farm.mastery`, `farm.homes` ca làm theo đảo, `farm.trip` chuyến đi, `farm.layout` công trình. Đảo của từng loài ở `habitats` trong `farm-numbers.js`.
@@ -82,7 +88,7 @@
 | `public/pet-motion.js` | Nhịp thở, nhảy, chớp mắt chung | `flick` `temper` `stretch` |
 | `public/pet-names.js` | Tên loài theo mã Pet | `petNames` |
 | `public/pet-prism.js` ~500 | Mẫu Pet ngũ sắc | `prismScale` `prismPet` |
-| `public/pet-rest.js` | Tư thế nghỉ và mẫu dựng sẵn của Pet | `petFile` `petForms` `measure` `rest` `restingPet` `requestPet` `petReady` `petModelOf` |
+| `public/pet-rest.js` | Tư thế nghỉ và mẫu dựng sẵn của Pet | `petFile` `petForms` `measure` `restTime` `rest` `restingPet` `requestPet` `petReady` `petModelOf` |
 | `public/pet-titans.js` ~400 | Pet ngũ sắc cỡ lớn | `titanLooks` `titanReach` `titan` |
 | `public/pet-traits.js` | Phẩm, trứng, kỹ năng, món ruột, phụ kiện, di truyền của từng loài | `traits` `petDiet` `eggs` `petGrades` `hatching` `parentsNeeded` `petGrade` `talent` `petSkill` `skillRoles` `inherited` `accessories` `bonds` `equippedCharm` |
 | `public/pet-trials.js` | Thử thách tích lũy để ấp trứng hiếm | `trialProgress` |
@@ -102,5 +108,6 @@
 | `tests/pet-care.test.mjs` | Đói no và chăm sóc |  |
 | `tests/pet-islands.test.mjs` | Địa hình và cư dân các đảo |  |
 | `tests/pet-rig.test.mjs` | Khung xương Pet |  |
+| `tests/pet-shell.test.mjs` | Thân Pet kín, mẫu tĩnh đủ mặt, nhịp phản ứng riêng từng con |  |
 | `tests/pets.test.mjs` | Mẫu mọi loài, chạy khi phát hành |  |
 <!-- hết tệp -->

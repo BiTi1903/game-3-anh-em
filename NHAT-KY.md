@@ -2,6 +2,15 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 28/12/2026 · Đảo Pet: hết lộ khung, chớp giật (PR 137)
+
+- Lúc vừa vào đảo, Pet hiện bằng mẫu tĩnh đã bị giảm nét nên mắt, miệng và lông vỡ thành mảnh, có chỗ đen. Mẫu tĩnh nay giữ đủ chi tiết như mẫu sống.
+- Vá thân hở nhìn thấy bên trong ở tám Pet mã 4, 5, 7, 8, 37, 38, 39 và 42.
+- Pet không còn giật tư thế khi bắt đầu cử động, không đổi cỡ hay chỗ đứng khi được chọn.
+- Canvas đảo không còn trắng một khung khi khung hình đổi cỡ. Thử đổi cỡ tám lần: trước trắng tám khung, nay không khung nào.
+- Đo trên máy ảo: đảo vẫn khoảng 60 khung mỗi giây như trước. Gói mẫu dựng sẵn tăng từ 26,7 lên 42,1 MB, nên ai tải trọn bộ phải tải thêm khoảng 15 MB.
+- Chưa thử trên điện thoại thật và Safari. Máy không có GPU có thể còn giật nhẹ khi Pet từ cử động trở về đứng yên.
+- Bài test "nest.js: what is on screen" và "food hints follow live timers" trượt cả trên bản `main` trước đợt này. Chưa sửa.
 ## 28/12/2026 · Tổ Ấm: đánh trống tự do (PR 135)
 
 - Ngồi vào Bộ trống là mở màn gõ có chín món: trống đạp, trống con, ba tom, chập khép, chập mở, hai chũm. Chạm nhiều ngón cùng lúc được, gõ gần giữa mặt trống thì to hơn. Trên máy tính, phím cần bấm ghi ngay trên mặt trống.

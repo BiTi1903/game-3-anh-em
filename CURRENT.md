@@ -57,6 +57,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Đảo Pet: hết lộ khung, chớp giật, xem [pet.md](docs/modules/pet.md). Gói tải trọn bộ nặng thêm khoảng 15 MB. Chưa thử trên điện thoại thật.
 - Tổ Ấm: Biệt thự trong suốt có hồ bơi thật, người đã mua được tặng hồ. Chưa thử trên điện thoại thật.
 - Tổ Ấm: sửa theo bản review, thưởng 3 sao mỗi bài đàn, cúp Nhà đẹp, tiệc không mất khi chủ nhà ra ngoài, cho riêng khách dùng đồ. Chưa thử trên điện thoại thật.
 - Tổ Ấm: tầng 4, sân thượng tám kiểu lan can, bốn hồ vô cực mới, chòi kính, rạp phim, đài ngắm sao, tháp ly, đèn rọi trời. Chưa đo độ mượt sân đầy đồ trên điện thoại thật.
@@ -87,7 +88,6 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Tổ Ấm: nút cạnh nhân vật ghi rõ cách dùng từng món, hơn 70 việc trong nhà, tắt đèn cả nhà, bỏ Chỉnh, Tự do, Lái thử, Màu. Đồ đã đặt giữ nguyên.
 - Tổ Ấm: ban đêm là vũ trụ có dải ngân hà và hành tinh, mây mới theo mùa, trời chuyển dần, vài phút có rồng (ngày) hoặc cá voi ngân hà (đêm) bay ngoài đảo, mọi người thấy chung một con.
 - Âm thanh bớt lặp: tiếng nền, hộp nhạc, sấm, nhạc sảnh và nhạc mê cung đều bốc thăm mỗi lần, xem [AUDIO.md](AUDIO.md).
-- Tổ Ấm có kênh chat riêng, không lẫn với chat sảnh.
 - Nút rời trò ghi rõ nơi về, Tạm dừng cùng một chỗ, Bếp còn 5 nút ở hàng trên, nút qua cầu nổi bật khi lái xe.
 - Sửa giao diện điện thoại theo báo cáo UI/UX ngày 27/12: Khách quý, món Pet ăn, cửa hàng cá, lặn biển, lý do nút vườn chưa dùng được.
 - Máy nhỏ: thanh mục tạo nhân vật, cột nhóm ở Chọn trò, nhãn Đang mặc và móc áo trong tủ đồ, bóng áo khi chờ ảnh.

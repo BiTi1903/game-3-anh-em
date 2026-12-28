@@ -155,7 +155,7 @@ export function makePet(parent,id,kit,grade=0){
  if(dolphin){
   // Tapered body and a hinged horizontal fluke. The nose follows the head.
   const tail=hinge(0,.004,-.076,1,.16,3.1,.2,'x');
-  taper(body,[[0,0,.021,.177,.149,coat],[0,.004,-.046,.173,.151,coat,tail,.03],
+  taper(body,[[0,0,.021,.15,.126,coat],[0,.004,-.046,.163,.141,coat,tail,.03],
    [.004,.005,-.098,.158,.134,coat,tail,.29],[.011,.008,-.151,.139,.119,coat,tail,.57],
    [.022,.017,-.209,.109,.098,coat,tail,.83],[.034,.022,-.267,.083,.069,coat,tail],
    [.047,.031,-.31,.061,.051,coat,tail],[.061,.042,-.357,.045,.033,coat,tail],
@@ -233,7 +233,10 @@ export function makePet(parent,id,kit,grade=0){
  }
  if(fish||fox||berry||dolphin){
   const a=berry?0:1.88;
-  const geo=new T.SphereGeometry(1,32,10,0,2*Math.PI,a,berry?.893:Math.PI-a);
+  // Ten rows of a patch that sits proud of the body, and one more that turns
+  // its rim inwards. An open rim would show the hollow behind it.
+  const span=berry?.893:Math.PI-a,geo=new T.SphereGeometry(1,32,11,0,2*Math.PI,berry?0:a-span*.1,span*1.1),rim=geo.attributes.position;
+  for(let i=0;i<33;i++){const k=berry?363+i:i;rim.setXYZ(k,rim.getX(k)*.76,rim.getY(k)*.76,rim.getZ(k)*.76)}
   if(berry)geo.rotateX(Math.PI/2);
   mesh(body,geo,berry?0xffc9bf:cream,0,0,0).scale.set(...fish?[.197,.163,.174]:dolphin?[.196,.161,.205]:[.188,.16,.166])
  }
