@@ -1,17 +1,17 @@
-import {companionMotion,walkingLook} from './nest-companions.js?v=7c39c361ec5b';
-import * as T from './three.module.min.js?v=7c39c361ec5b';
-import {animatePet,petBounds} from './pets.js?v=7c39c361ec5b';
-import {items} from './nest-data.js?v=7c39c361ec5b';
-import {model} from './nest-models.js?v=7c39c361ec5b';
-import {bodyOf,stir} from './nest-motion.js?v=7c39c361ec5b';
-import {person} from './nest-paint.js?v=7c39c361ec5b';
-import {capacity,occupied} from './nest-seats.js?v=7c39c361ec5b';
-import {canRide,driverFit,acts,grounded,takeSeat} from './nest-play.js?v=7c39c361ec5b';
-import {restFit} from './nest-fit.js?v=7c39c361ec5b';
-import {stepOf,stepUnder} from './nest-work.js?v=7c39c361ec5b';
-import {openAt,opening} from './nest-open.js?v=7c39c361ec5b';
-import {breathe,doze,easer,joints,repose,rock,rocked,rocks,tuckIn} from './nest-body.js?v=7c39c361ec5b';
-import {handOver} from './nest-props.js?v=7c39c361ec5b';
+import {companionMotion,walkingLook} from './nest-companions.js?v=ecd3d052214a';
+import * as T from './three.module.min.js?v=ecd3d052214a';
+import {animatePet,petBounds} from './pets.js?v=ecd3d052214a';
+import {items} from './nest-data.js?v=ecd3d052214a';
+import {model} from './nest-models.js?v=ecd3d052214a';
+import {bodyOf,stir} from './nest-motion.js?v=ecd3d052214a';
+import {person} from './nest-paint.js?v=ecd3d052214a';
+import {capacity,occupied} from './nest-seats.js?v=ecd3d052214a';
+import {canRide,driverFit,acts,grounded,takeSeat} from './nest-play.js?v=ecd3d052214a';
+import {restFit} from './nest-fit.js?v=ecd3d052214a';
+import {stepOf,stepUnder} from './nest-work.js?v=ecd3d052214a';
+import {openAt,opening} from './nest-open.js?v=ecd3d052214a';
+import {breathe,doze,easer,joints,repose,rock,rocked,rocks,tuckIn} from './nest-body.js?v=ecd3d052214a';
+import {handOver} from './nest-props.js?v=ecd3d052214a';
 // The other players: in this home and in the homes beside it. nest-meet.js says
 // who comes, where they are and when they leave. Here they get a body that walks,
 // sits, rides and plays just as its owner does on another screen.
@@ -255,6 +255,8 @@ export function company(host){
   },
   // The player crossed: everything moved by the distance between the two homes.
   walkOn(at,dx,dz){here=at;for(const q of crowd.values())for(const o of [q.actor?.a.position,q.dog])if(o&&o.x!==null){o.x-=dx;o.z-=dz}},
+  // Where one of them is, for what they can be heard doing.
+  spot(id){const q=crowd.get(id);return q?.to&&q.at===here?{name:q.name,f:q.to[1],x:q.to[2],z:q.to[4]}:null},
   // Who stands in this home, for doors that open.
   guests:()=>on?[...crowd.values()].filter(q=>q.at===here&&q.root?.visible&&q.now).map(q=>({x:q.now[2],y:q.now[3],z:q.now[4]})):[],
   // A parked vehicle that somebody is driving elsewhere.

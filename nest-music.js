@@ -1,5 +1,5 @@
-import {numbers} from './numbers.js?v=7c39c361ec5b';
-import {score} from './nest-songs.js?v=7c39c361ec5b';
+import {numbers} from './numbers.js?v=ecd3d052214a';
+import {score} from './nest-songs.js?v=ecd3d052214a';
 // Playing a song on an instrument of Tổ Ấm: which instrument sounds how, how a
 // melody becomes the notes that are tapped, and how well they were tapped.
 export const tune=numbers('nest.tune',{area:'nest',title:'Tổ Ấm · Đánh đàn',note:'Cách chấm nốt khi người chơi tự đánh theo nhịp. Đánh đàn không có thưởng.'},{
@@ -45,3 +45,17 @@ export function tilesOf(song,gap=tune.gap/1000){
 export const judgeTap=off=>{const ms=Math.abs(off)*1000;return ms<=tune.perfect?2:ms<=Math.max(tune.good,tune.perfect)?1:0};
 export const percentOf=({perfect,good,total})=>total?Math.round((perfect+good*.6)/total*100):0;
 export const starsFor=percent=>tune.stars.filter(n=>percent>=n).length;
+// Notes on their way to the others at home: [milliseconds after the parcel began,
+// key, tenths of a second, loudness out of ten]. The server lets nothing else through.
+export const parcel={every:350,most:24};
+const whole=(v,a,b)=>Math.min(b,Math.max(a,Math.round(v)));
+export const packNote=(after,key,long,loud)=>[whole(after,0,1500),key,whole(long*10,1,80),whole(loud*10,1,10)];
+export const unpackNote=([after,key,long,loud])=>({after,key,long:long/10,loud:loud/10});
+const within=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
+export const validNotes=list=>Array.isArray(list)&&list.length<=parcel.most&&list.every(n=>Array.isArray(n)&&n.length===4&&within(n[0],0,1500)&&within(n[1],21,108)&&within(n[2],1,80)&&within(n[3],1,10));
+export const validTune=d=>validNotes(d.notes)&&within(d.t,0,1e10)&&(d.song===undefined||typeof d.song==='string'&&/^\w{0,20}$/.test(d.song));
+// How loud a player sounds from where somebody stands: {f, x, z} of each.
+export function near(from,to){
+ if(!from||!to)return .5;
+ const away=Math.hypot(from.x-to.x,from.z-to.z);return Math.max(.25,1/(1+(away/7)**2))*(from.f===to.f?.85:.4)
+}

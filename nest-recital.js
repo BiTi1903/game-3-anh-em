@@ -1,11 +1,11 @@
 // Playing music at home: the list of songs and the screen the notes fall on.
 // The songs are in nest-songs.js, the rules in nest-music.js, the sound in
 // sound-keys.js. The player is already sitting at the instrument.
-import {items} from './nest-data.js?v=7c39c361ec5b';
-import {groups,score,songOf,songs} from './nest-songs.js?v=7c39c361ec5b';
-import {canPlay,judgeTap,lanes,percentOf,starsFor,tilesOf,tune,voices} from './nest-music.js?v=7c39c361ec5b';
-import {fingers} from './nest-play.js?v=7c39c361ec5b';
-import {icon,starRow} from './nest-view.js?v=7c39c361ec5b';
+import {items} from './nest-data.js?v=ecd3d052214a';
+import {groups,score,songOf,songs} from './nest-songs.js?v=ecd3d052214a';
+import {canPlay,judgeTap,lanes,percentOf,starsFor,tilesOf,tune,voices} from './nest-music.js?v=ecd3d052214a';
+import {fingers} from './nest-play.js?v=ecd3d052214a';
+import {icon,starRow} from './nest-view.js?v=ecd3d052214a';
 
 const ways=[
  ['calm','tap','Thong thả','Nốt dừng lại chờ bạn chạm. Không cần nhanh, không sợ sai.'],
@@ -59,6 +59,7 @@ export function nestRecital(app){
   run.canvas=el.querySelector('canvas');run.g=run.canvas.getContext('2d');run.say=el.querySelector('.nsTuneSay');run.bar=el.querySelector('.nsTuneBar i');run.stars=el.querySelector('.nsTuneStars');
   run.canvas.addEventListener('pointerdown',press);for(const k of ['pointerup','pointercancel','lostpointercapture'])run.canvas.addEventListener(k,lift);run.canvas.addEventListener('pointermove',slide);
   app.layout();back??=ui.scene.concert(run.it,views[voices[run.it.id]]??.95);run.canvas.focus({preventScroll:true});
+  app.opening(song?.id);
   try{await tuneUp()}catch(e){if(r===run){end();toast(e?.message?.startsWith('Hãy')?e.message:'Chưa tải được tiếng đàn. Kiểm tra mạng rồi thử lại nhé.')}return}
   if(r!==run)return;
   el.querySelector('.nsTuneWait').remove();run.ready=true;run.paused=false;run.last=performance.now();cancelAnimationFrame(frame);frame=requestAnimationFrame(loop)
@@ -77,7 +78,9 @@ export function nestRecital(app){
   // Half a breath before the notes go on.
   if(!on&&r.way==='beat')r.hold=.7
  }
- const strike=(n,at=0,loud=.9)=>keys.strike(n.m,{at,loud,long:n.d??.4});
+ // The others at home hear the same key.
+ const playKey=(key,o)=>{keys.strike(key,o);app.share(key,o)};
+ const strike=(n,at=0,loud=.9)=>playKey(n.m,{at,loud,long:n.d??.4});
  function sing(tile,grade){
   const [first,...more]=tile.notes;strike(first,0,grade===2?.95:.8);for(const n of more)strike(n,Math.max(.03,n.t-r.T),.72);
   tile.done=grade;bow(tile.lane);r.flash[tile.lane]=performance.now()
@@ -194,7 +197,7 @@ export function nestRecital(app){
  function hold(id,key){
   const old=r.down.get(id);if(old?.key===key)return;if(old)old.bar.up=performance.now();
   if(key===null){r.down.delete(id);return}
-  const bar={key,born:performance.now()};r.bars.push(bar);r.down.set(id,{key,bar});keys.strike(key,{loud:.9,long:.7});bow(key%2?1:0)
+  const bar={key,born:performance.now()};r.bars.push(bar);r.down.set(id,{key,bar});playKey(key,{loud:.9,long:.7});bow(key%2?1:0)
  }
  function board(g,w,h,now){
   const {n,wide}=spread(w),y0=top(h),held=new Set([...r.down.values()].map(q=>q.key)),spot=key=>{const o=key-r.base,i=Math.floor(o/12)*7,k=o%12,j=white.indexOf(k);return j>=0?[(i+j)*wide+3,wide-6]:[(i+white.indexOf(k-1)+1)*wide-wide*.3,wide*.6]};
