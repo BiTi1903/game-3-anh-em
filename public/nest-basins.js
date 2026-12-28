@@ -27,10 +27,17 @@ export const basins={
  winfin:{y:.78,at:[-.62,.28],x:2.5,z:1.48,starts:[[.8,.8],[-.8,.8],[.8,-.6],[-.8,-.6]],
   leap:['Nhảy bom',[[.8,2.45,.86,-.3,'hop'],[.55,1.98,.86,-.3,'walk'],[.8,.35,.78,.1,'bomb']]]},
  wsky:{y:.66,at:[0,.42],x:2.7,z:1.42,starts:[[1.4,.8],[-1.4,.8],[1.4,-.3],[-1.4,-.3]],
-  leap:['Nhảy lộn vòng',[[.8,0,.72,-1.5,'hop'],[.4,0,.72,-1.3,'walk'],[.35,0,.72,-1.2,'ready'],[.9,0,.66,.6,'flip']]]}
+  leap:['Nhảy lộn vòng',[[.8,0,.72,-1.5,'hop'],[.4,0,.72,-1.3,'walk'],[.35,0,.72,-1.2,'ready'],[.9,0,.66,.6,'flip']]]},
+ wmoon:{y:.66,at:[0,.3],x:2.2,z:2,shape:()=>1,starts:[[.9,.7],[-.9,.7],[.8,-.6],[-.8,-.6]],
+  leap:['Nhảy dưới trăng',[[.8,0,.72,-2.15,'hop'],[.4,0,.72,-1.95,'walk'],[.35,0,.72,-1.8,'ready'],[.95,0,.66,.2,'flip']]]},
+ wroyal:{y:.74,at:[0,.3],x:2.6,z:1.5,starts:[[1.3,.8],[-1.3,.8],[.7,-.5],[-.7,-.5]],
+  leap:['Nhảy hóa rồng',[[.8,0,.8,-1.7,'hop'],[.4,0,.8,-1.42,'walk'],[.35,0,.8,-1.3,'ready'],[.95,0,.74,.5,'flip']]]},
+ wneon:{y:.68,at:[0,.36],x:2.75,z:1.42,starts:[[1.4,.8],[-1.4,.8],[1.4,-.4],[-1.4,-.4]],
+  leap:['Nhảy bom neon',[[.8,-1.4,.74,-1.6,'hop'],[.4,-1.4,.74,-1.35,'walk'],[.35,-1.4,.74,-1.2,'ready'],[.85,-.9,.68,.5,'bomb']]]}
 };
 // The pools whose water runs over their front. A railing would stand in the view.
-export const seamless=id=>id==='winfin'||id==='wsky';
+const open=new Set(['winfin','wsky','wmoon','wroyal','wneon']);
+export const seamless=id=>open.has(id);
 export const canSwim=id=>Object.hasOwn(basins,id);
 // The way of a leap for somebody who swims at `s`: first to the bank nearest to
 // where it begins, then along the list. Every line is [seconds from the start, x, y, z, how].
