@@ -27,6 +27,13 @@ export function pictureChoices(host,hero,groups){
  host.classList.add('picker');
  host.innerHTML='<div class="pickTabs" role="group" aria-label="Chọn phần muốn đổi">'+groups.map(g=>'<button type="button" data-pick="'+g.id+'">'+g.name+'</button>').join('')+'</div><div class="pickRow" role="group"></div>';
  const [tabs,row]=host.children;
+ // Which end of the row of tabs still hides some.
+ const edges=()=>{
+  const left=tabs.scrollLeft,over=tabs.scrollWidth-tabs.clientWidth;
+  tabs.classList.toggle('less',left>4);tabs.classList.toggle('more',left<over-4)
+ };
+ tabs.addEventListener('scroll',edges,{passive:true});
+ new ResizeObserver(edges).observe(tabs);
  function mark(show){
   for(const b of row.children){
    const on=+b.dataset.opt===open.value;

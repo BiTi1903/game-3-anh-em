@@ -2,7 +2,7 @@
 
 Bể cá 3D: mua, cho ăn, lai, tiến hóa, lặn, trang trí, ngọc và sổ cá.
 
-Đối chiếu tới commit `981e8c9`.
+Đối chiếu tới commit `9a8efa5`.
 
 ## Luồng chính
 - Khi bể đông trên màn hình nhỏ và tốc độ khung hình giảm, `reef.js` giãn nhịp hoạt ảnh vây cá xa. Cá được chọn hoặc đang đuổi mồi vẫn cập nhật đủ nhịp. Không thay đổi đói, thưởng hay cách tính bữa ăn.
@@ -18,6 +18,7 @@ Bể cá 3D: mua, cho ăn, lai, tiến hóa, lặn, trang trí, ngọc và sổ 
 - Bảng loài ở đầu `aquarium.js`, giá và thời gian ở `reef-numbers.js`, đồ trang trí ở `reef-decor.js`.
 
 ## Dễ sai
+- Lặn cần để lại một cá, nên bể phải có 2 cá. `doorNeed` báo điều này cả khi người chơi đã từng lặn.
 - Bốn mục cửa hàng nằm chung hàng với nút Về và ví khi màn ngang rộng trên 760 px, hẹp hơn thì xuống hàng riêng (`islands.css`).
 - Số cám và số ngọc trên đầu bể là hai nhãn riêng, `.feed` và `.pearls`. Đừng tìm theo thứ tự thẻ.
 - Máy chủ phát lại bằng cùng mã, nên luật ở đây cũng không dùng giờ máy hay số ngẫu nhiên thường. Xem [account.md](account.md).

@@ -35,7 +35,10 @@ export function lobbyFront(app){
   for(const {target,contentRect} of entries){
    const name=target.querySelector('.fullName');
    if(name&&contentRect.width&&name.offsetWidth){
-    name.style.scale=Math.min(1,contentRect.width/name.offsetWidth)+' 1'
+    // Letters squeezed any further cannot be read: a longer name ends in dots.
+    const least=.78,fits=contentRect.width/name.scrollWidth;
+    name.style.maxWidth=fits<least?contentRect.width/least+'px':'';
+    name.style.scale=Math.min(1,Math.max(least,fits))+' 1'
    }
   }
  });

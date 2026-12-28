@@ -4,9 +4,9 @@ import {places} from './places.js';
 import {requests} from './farm-numbers.js';
 import {arenaXp,bloomXp,colorPay,kitchenPay,mazePay} from './battle-rewards.js';
 import {guardPay} from './guard-pay.js';
-import {nestPay} from './nest-pay.js';
+import {nestPay,tune} from './nest-pay.js';
 import {money} from './format.js';
-import {site} from './site.js';
+import {isShut} from './site.js';
 
 // The order in which a new player meets the game. A profile made before this
 // list has no journey and keeps every door open.
@@ -46,7 +46,7 @@ export const openLevel=key=>needs[key]||1;
 export const isOpen=(user,key)=>!paced(user)||levelOf(user.xp)>=openLevel(key);
 export const lockText=key=>featureNames[key]+' mở ở cấp '+openLevel(key);
 // A game that the owner has closed for now is neither announced nor asked for.
-const shut=key=>site.closed.includes(key)||site.closed.includes(doorOf(key));
+const shut=key=>isShut(key)||isShut(doorOf(key));
 const steps=()=>ladder.map(([n,keys])=>[n,keys.filter(k=>!shut(k))]).filter(([,keys])=>keys.length);
 export const opensBetween=(from,to)=>steps().filter(([n])=>n>from&&n<=to).flatMap(([,keys])=>keys);
 
@@ -57,7 +57,7 @@ export const goals=[
  ['plant','farm','Hái cây đầu tiên',20,u=>u.farm?.harvests>0],
  ['hatch','pets','Đón Pet đầu tiên',15,u=>u.farm?.hatched?.length>0],
  ['meal','pets','Cho Pet ăn một bữa',15,u=>some(Object.values(u.farm?.fed||{}))],
- ['bloom','bloom','Chơi một trận Bom Hoa',15,u=>u.rounds>0],
+ ['bloom','bloom','Chơi một trận Bom Hoa',15,u=>u.blooms>0],
  ['cook','workshop','Nấu một món ở Xưởng',25,u=>u.farm?.cooked>0],
  ['order','orders','Giao một đơn hàng',30,u=>u.farm?.delivered>0],
  ['feed','fish','Cho cá ăn một bữa',25,u=>!!u.aquarium?.fish?.some(f=>f.meals>0)],
@@ -84,7 +84,11 @@ const later=numbers('hero.goalsLater',{area:'hero',title:'Mục tiêu hiện mu�
  family:[5,'Đón Pet thứ ba, hiện từ',{unit:'cấp',min:1}],tier:[6,'Mở tầng mây thứ hai, hiện từ',{unit:'cấp',min:1}]
 });
 const ready=(user,goal)=>isOpen(user,goal.feature)&&levelOf(user.xp)>=(later[goal.id]||1);
-export const openGoals=user=>paced(user)?goals.filter(g=>!user.journey.done.includes(g.id)&&!shut(g.feature)&&ready(user,g)):[];
+// The goal the player pinned comes first.
+export const openGoals=user=>paced(user)?goals.filter(g=>!user.journey.done.includes(g.id)&&!shut(g.feature)&&ready(user,g)).sort((a,b)=>(b.id===user.journey.pin)-(a.id===user.journey.pin)):[];
+export function pinGoal(user,id){
+ if(user.journey.pin===id)delete user.journey.pin;else user.journey.pin=id
+}
 export function settleGoals(user){
  const paid=[];
  for(let next;next=openGoals(user).find(g=>g.done(user));){
@@ -142,19 +146,26 @@ const listSources=()=>{
  ['trips','Pet thám hiểm về','+'+exp.trip[0]+' đến '+exp.trip[2]],
  ['workshop','Nhận một món nấu xong','+'+exp.dish],
  ['orders','Giao đơn vườn, theo số sao',span(exp.order(Math.min(...stars)),exp.order(Math.max(...stars)))],
- ['orders','Phục vụ khách ghé, gửi tàu mây',span(exp.guest,exp.cargo)],
+ ['orders','Phục vụ khách ghé vườn','+'+exp.guest],
+ ['cargo','Gửi kiện hàng hoặc tàu mây',span(Math.min(exp.crate,exp.cargo),Math.max(exp.crate,exp.cargo))],
  ['farmQuests','Nhận quà nhiệm vụ vườn','+'+exp.garden],
  ['fish','Cho một con cá ăn','+'+exp.fishMeal],
  ['fish','Gặp loài cá mới, theo phẩm','+'+exp.fishFound(0)+' đến '+exp.fishFound(3)],
  ['dive','Cá lặn biển về','+'+exp.dive(0)+' đến '+exp.dive(3)],
  ['bloom','Một trận Bom Hoa','+'+bloomXp.lose+' đến '+bloomXp.win],
  ['guard','Thắng một màn Vườn Hộ Vệ, lần đầu nhiều nhất','+'+guardPay.again+' đến '+(guardPay.first+3*guardPay.star)],
+ ['guard','Mỗi đợt trụ được ở Vườn vô tận','+'+guardPay.wave],
+ ['guard','Thắng Thử thách ngày lần đầu','+'+guardPay.daily],
+ ['guard','Thắng một chặng Viễn chinh','+'+guardPay.trek],
+ ['guard','Nhận một thành tựu Vườn Hộ Vệ','+'+guardPay.goal],
+ ['nest','Nâng cấp nhà ở Tổ Ấm','+'+nestPay.up],
+ ['nest','Đạt 3 sao lần đầu ở mỗi bài đàn','+'+Math.min(...tune.xp)+' đến '+Math.max(...tune.xp)],
  ['nest','Xong đơn thiết kế ở Tổ Ấm, theo số sao','+'+(nestPay.job+nestPay.star)+' đến '+(nestPay.job+3*nestPay.star)],
  ['nest','Khách ghé nhà mỗi ngày, theo điểm ấm cúng','+'+nestPay.guest+' đến '+nestPay.guestMost],
  ['map','Một trận Đấu súng, thêm '+arenaXp.xpKill+' mỗi lần hạ','+'+arenaXp.xp+', thắng +'+arenaXp.xpWin],
  ['kitchen','Bán một món ở Bếp, theo số sao','+'+kitchenPay.xp+' đến '+(5*kitchenPay.xp+kitchenPay.streakXp)],
  ['maze','Thoát mê cung','+'+mazePay.xp+', về sau +'+mazePay.xpLose],
- ['cards','Một ván Tiến lên, Bida hoặc Cờ caro online','+'+exp.table(false)+', thắng +'+exp.table(true)],
+ ...[['caro','Một ván Cờ caro online'],['cards','Một ván Tiến lên, với máy hoặc online'],['pool','Một ván Bida online']].map(([k,text])=>[k,text,'+'+exp.table(false)+', thắng +'+exp.table(true)]),
  ['colorFind','Qua một màn Tìm màu','+'+colorPay.xpAgain+', màn mới +'+colorPay.xp]
 ]};
 derive(()=>sources.splice(0,sources.length,...listSources()));
@@ -162,8 +173,9 @@ derive(()=>sources.splice(0,sources.length,...listSources()));
 export function journeyPanel(user,act,icon){
  const {level,have,need}=levelProgress(user.xp),on=paced(user),todo=openGoals(user);
  const bar='<div class="expHead"><b>Cấp '+level+'</b><span>'+have+'/'+need+' EXP</span><progress aria-label="EXP tới cấp tiếp theo" value="'+have+'" max="'+need+'"></progress></div>';
- const list=todo.slice(0,3).map((g,i)=>'<div class="row"><div>'+g.title+'<small>+'+g.pay+' EXP</small></div>'+
-  act('goalGo','Đi ›',i?'blue':'yellow',goals.indexOf(g))+'</div>').join('');
+ const goalRow=(g,i)=>'<div class="row"><div>'+g.title+'<small>+'+g.pay+' EXP</small></div>'+
+  (todo.length>1?act('goalPin',g.id===user.journey.pin?'Bỏ ghim':'Ghim','light',goals.indexOf(g)):'')+act('goalGo','Đi ›',i?'blue':'yellow',goals.indexOf(g))+'</div>';
+ const list=todo.slice(0,3).map(goalRow).join('')+(todo.length>3?'<details class="moreGoals"><summary>Xem tất cả '+todo.length+' mục tiêu</summary><div class="stack">'+todo.slice(3).map(g=>goalRow(g,1)).join('')+'</div></details>':'');
  const next=on?steps().filter(([n])=>n>level):[];
  const soon=next.slice(0,3).map(([n,keys])=>'<li><b>Cấp '+n+'</b><span>'+keys.map(k=>featureNames[k]).join(', ')+'</span></li>').join('');
  const rest=next.slice(3).reduce((n,[,keys])=>n+keys.length,0);
@@ -171,7 +183,8 @@ export function journeyPanel(user,act,icon){
  const waiting=waitingGifts(user),ahead=levelGifts.find(g=>g.level>level);
  const sum=list=>money(list.reduce((n,g)=>n+g.coins,0))+' vàng, '+list.reduce((n,g)=>n+g.gems,0)+' kim cương';
  const gifts=waiting.length?'<section><h3>Quà theo cấp</h3><div class="row"><div>'+(waiting.length>1?waiting.length+' mốc quà · Cấp ':'Quà cấp ')+waiting.map(g=>g.level).join(', ')+'<small>'+(waiting.length>1?'Tổng ':'')+'+'+sum(waiting)+'</small></div>'+act('levelGift','Nhận','yellow')+'</div></section>':
-  ahead&&(!on||!path)?'<section><h3>Quà theo cấp</h3><p class="note">Lên cấp '+ahead.level+' nhận '+sum([ahead])+'.</p></section>':'';
+  ahead&&(!on||!path)?'<section><h3>Quà theo cấp</h3><p class="note">Lên cấp '+ahead.level+' nhận '+sum([ahead])+'.</p></section>':
+  !ahead?'<section><h3>Quà theo cấp</h3><details><summary>✓ Đã nhận đủ '+levelGifts.length+'/'+levelGifts.length+' mốc quà, mốc cuối ở cấp '+levelGifts.at(-1).level+'</summary><ul class="ladder">'+levelGifts.map(g=>'<li><b>Cấp '+g.level+'</b><span>'+sum([g])+'</span></li>').join('')+'</ul></details></section>':'';
  const rows=sources.filter(([k])=>k==='mission'||isOpen(user,k)&&!shut(k)).map(([,text,pay])=>'<li><span>'+text+'</span><b>'+pay+'</b></li>').join('');
  return '<div class="journeyPanel">'+bar+(waiting.length?gifts:'')+(list?'<section><h3>Mục tiêu</h3><div class="stack">'+list+'</div></section>':'')+path+(waiting.length?'':gifts)+
   '<details class="expList"'+(on&&(list||soon)?'':' open')+'><summary>'+icon+'EXP nhận từ đâu</summary><ul>'+rows+'</ul></details></div>'
@@ -187,7 +200,8 @@ export function journeyHint(user){
  const [goal]=openGoals(user);
  if(goal)return '<span>'+goal.title+'</span><b>+'+goal.pay+' EXP ›</b>';
  const {level,have,need}=levelProgress(user.xp),next=steps().find(([n])=>n>level);
- return next?'<span>Cấp '+next[0]+' mở '+next[1].map(k=>featureNames[k]).join(', ')+'</span><b>'+(next[0]===level+1?have+'/'+need+' EXP':'Cấp '+level)+'</b>':''
+ const names=next?.[1].map(k=>featureNames[k]).join(', ');
+ return next?'<span aria-label="Cấp '+next[0]+' mở '+names+'"><i class="allNames">Cấp '+next[0]+' mở '+names+'</i><i class="fewWords">Cấp '+next[0]+' mở '+(next[1].length>1?next[1].length+' mục mới':names)+'</i></span><b>'+(next[0]===level+1?have+'/'+need+' EXP':'Cấp '+level)+'</b>':''
 }
 // Locked doors far ahead stay out of sight. The nearest ones show their level.
 const nearLevels=3;

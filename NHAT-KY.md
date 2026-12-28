@@ -2,6 +2,20 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 28/12/2026 · Sửa theo ba báo cáo rà soát (PR 139)
+
+Ba báo cáo có 32 mục (R01 đến R32) và 6 việc hiệu suất Tổ Ấm. R16, R17 và phần gộp lượt vẽ đã có từ trước. Các mục còn lại đúng và đã sửa.
+
+- Mục tạm đóng: đóng một đảo thì đóng luôn mục bên trong, kể cả lối vào từ nhiệm vụ và mục tiêu. Bảng xếp hạng ghi rõ cấp mở hoặc đang tạm đóng.
+- Nhiệm vụ: súng của nhân vật đang dùng đã tối đa thì làm nhiệm vụ nâng súng bằng một trận Đấu súng. Mục tiêu Bom Hoa chỉ tính trận Bom Hoa. Nhiệm vụ Bếp chọn sẵn Mở quán hoặc công thức. Xưởng, Tàu mây, Thám hiểm, Lặn biển, công trình và lai cá báo đúng điều còn thiếu.
+- Cấp nhân vật: ghim mục tiêu, xem tất cả mục tiêu, danh sách EXP đủ nguồn hơn, danh sách mốc quà đã nhận. Cấp 15 có số riêng trong admin, mốc cấp mặc định giữ nguyên.
+- Tiến lên và Bida trên một máy hỏi trước khi rời, giờ đứng lại trong lúc hỏi.
+- Màn thấp và nhỏ: ô Tìm màu ở cấp cao rộng ít nhất 29 px, phần hướng dẫn ở Chọn trò gọn lại, hàng thẻ Máy ảnh mờ dần ở mép còn vuốt được, tên dài có dấu ba chấm, nút tìm đồ ở Tổ Ấm không biến mất khi có gợi ý.
+- Tổ Ấm: cửa sổ nâng cấp thêm thanh vàng, nút tầng gọi đúng tên khi nhà bên cao hơn.
+- Tổ Ấm trên máy không có GPU, đo bằng trình duyệt 390 x 844: đi từ 11,3 lên 19,5 khung mỗi giây, xoay từ 10,8 lên 20, từ lúc bấm tới lúc vào được nhà từ 1,23 xuống 0,48 giây. Khi giả lập máy chậm 4 lần, nhịp vẽ giữ như cũ. Hình không đổi.
+- Kiểm thử: cập nhật các điều kiện cũ trong bài giao diện chung, Vườn Hộ Vệ, cầu thang ba tầng, thanh thời gian thức ăn và số trang phục.
+- Chưa thử trên điện thoại thật, Safari và phòng online nhiều máy thật.
+
 ## 28/12/2026 · Nâng cấp trang trí đáng tiền (PR 136)
 
 - Tổ Ấm: món 2 sao thành **Bạc băng** (gỗ, kim loại hóa ngọc trai và bạc, có bệ và pha lê), 3 sao thành **Vàng ngọc** (khung vàng, sao, hồng ngọc, viền sáng). Tranh có khung, đèn trần có vòng treo, thảm có viền, xe có vòng sáng đi theo. Trước đây chỉ thêm vài đốm sáng.

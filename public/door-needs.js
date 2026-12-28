@@ -12,7 +12,8 @@ export function doorPoints(farm,key){
  return Math.max(own,key in tabs?tabNeed(tabs[key]):0)
 }
 // '' when the player can use it now, else one short line on what is missing.
-export function doorNeed(user,key){
+export function doorNeed(user,key,offline=false){
+ if(key==='visits'&&offline)return 'Cần chơi online.';
  const farm=user.farm||{harvests:0},left=pointsLeft(farm,doorPoints(user.farm,key));
  if(left)return 'Còn thiếu '+points(left)+' điểm vườn. Hái cây để có thêm.';
  if(key==='trips'&&!farm.trip&&!farm.hatched?.some(id=>petLevel(user,id)>1))return 'Cần một Pet cấp 2. Cho Pet ăn để lên cấp.';
@@ -20,6 +21,8 @@ export function doorNeed(user,key){
  const bit=reefSteps[key];
  if(!bit)return '';
  const tank=aquarium(user.aquarium);
+ // A tank that has sold its fish keeps the door, but one has to stay at home.
+ if(key==='dive'&&!tank.dive&&tank.fish.length<2)return 'Cần 2 cá trong bể. Mua thêm ở Cửa hàng của đảo.';
  if(reefMilestones(tank,user.reefTools)&bit)return '';
  const grown=[...tank.fish,...tank.reserve].filter(f=>level(f)>1).length;
  return reefHints[bit]+(key==='breed'?' · Đang có '+grown+'/2':'')+'.'

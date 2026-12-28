@@ -39,7 +39,7 @@ test('Starter items respect each cut. Gold items cannot be unlocked by tasks or 
    u.purchases=[o.slot+':'+n];assert.ok(offer(u,o.slot,n).owned)
   }
  }
- assert.equal(premium,372+16*5+8+6*5) // Existing catalogue + festival + 6 luxury sets.
+ assert.equal(premium,372+16*5+8+6*5+8*5) // Existing catalogue + festival + 6 luxury sets + 8 swim sets.
 });
 test('All suggested dishes tolerate reverse ingredient order. Service, meal and payment are separate.',()=>{
  assert.equal(Object.keys(ingredient).length,59);

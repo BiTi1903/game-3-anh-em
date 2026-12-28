@@ -2,10 +2,10 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `331f0ff`.
+Đối chiếu tới commit `9a8efa5`.
 
 ## Đang chạy
-- Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 6 đặt ở T2 lên T3, cấp 9 đặt ở T3 lên T4. Sân thượng mở từ cấp 4.
+- Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 4 đặt ở T2 lên sân thượng, cấp 6 có phòng ở T3, cấp 9 có T4.
 - Khi dạo chơi ở góc Tổng quát, nút T1, T2, T3 đổi tầng cho nhà mình và các nhà bên cùng lúc. Nhà thấp hơn hiện tầng cao nhất của mình. Đã bỏ nút **Xem tầng** riêng.
 - Tổ Ấm có **Thêm → Chụp ảnh → Ngắm trời**, cá đuối, sứa, tinh vân và dải thú sáng rõ cả trong sương, hiện một phút rồi nghỉ năm phút. Đã bỏ các đảo trang trí xa.
 - Khi chủ nhà lưu, khách ở đó và nhà bên nhận bản mới cả khi điểm không đổi. Còi và tiếng khởi động xe truyền một lần cho người ở gần.
@@ -28,7 +28,7 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 
 ## Lỗi và giới hạn đã biết
 
-- Bài test giao diện "distant upper rooms" và "Things of the season" ở 844 x 390 trượt sẵn trên `main`.
+- Bài test Tổ Ấm "Nothing lies over a button" ở 568 x 320 có lúc trượt vì lời mời ngắm thú che cây đàn, tùy giờ chạy.
 - Máy ảo dựng nhà Tổ Ấm vẫn có khung dài 93 đến 140 ms.
 - Tổ Ấm mất khoảng 4 giây để vào trên máy giả lập chậm 4 lần, có màn tải che.
 - Nhiều tệp CSS đè nhau theo thứ tự nạp, xem [interface.md](docs/modules/interface.md).
@@ -57,6 +57,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Đã đối chiếu 32 mục và phần hiệu suất trong ba báo cáo ngày 28/12, sửa các mục đúng (PR 139). Tổ Ấm trên máy không có GPU đi và xoay mượt gần gấp đôi, vào nhà nhanh hơn. Chưa thử trên điện thoại thật.
 - Nâng cấp trang trí: món 2, 3 sao ở Tổ Ấm, đồ bể cá, công trình Đảo Pet và chậu cây đổi hẳn vẻ ngoài theo cấp, giá nâng sao giảm. Chưa đo độ mượt trên điện thoại thật.
 - Đảo Pet: hết lộ khung, chớp giật, xem [pet.md](docs/modules/pet.md). Gói tải trọn bộ nặng thêm khoảng 15 MB. Chưa thử trên điện thoại thật.
 - Tổ Ấm: đồ đạc cả nhà vẽ gộp, từ hơn 900 lượt vẽ còn khoảng 120, hình giữ nguyên. Chưa đo trên điện thoại thật.
@@ -86,7 +87,6 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Tổ Ấm: vẽ phòng, tường, gạch tự nối với phần bên cạnh, công cụ **Nối** để nới và thông phòng, nút soát chỗ xây thiếu. Chưa thử kéo tường trên điện thoại thật.
 - Tổ Ấm: chủ nhà chọn ai được dùng đồ trong nhà ở nút ba chấm, mặc định là bạn bè.
 - Tổ Ấm: bỏ đất Cát trăng, thêm bốn loại đất và bảy loại gạch lát sàn.
-- Đã sửa hết 54 mục trong báo cáo rà soát ngày 27/12 qua PR 97 đến 100, chi tiết trong NHAT-KY.md.
 - Tổ Ấm: nút cạnh nhân vật ghi rõ cách dùng từng món, hơn 70 việc trong nhà, tắt đèn cả nhà, bỏ Chỉnh, Tự do, Lái thử, Màu. Đồ đã đặt giữ nguyên.
 - Tổ Ấm: ban đêm là vũ trụ có dải ngân hà và hành tinh, mây mới theo mùa, trời chuyển dần, vài phút có rồng (ngày) hoặc cá voi ngân hà (đêm) bay ngoài đảo, mọi người thấy chung một con.
 - Âm thanh bớt lặp: tiếng nền, hộp nhạc, sấm, nhạc sảnh và nhạc mê cung đều bốc thăm mỗi lần, xem [AUDIO.md](AUDIO.md).

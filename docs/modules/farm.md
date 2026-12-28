@@ -2,7 +2,7 @@
 
 Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm bạn.
 
-Đối chiếu tới commit `981e8c9`.
+Đối chiếu tới commit `9a8efa5`.
 
 ## Luồng chính
 - Sảnh gọi `openFarm` trong `pet-farm.js` (qua `visitFarm` của `lobby-isles.js`). Màn này dựng cả Đảo Mây lẫn Đảo Pet trong `#modal.farmView`, gồm năm thẻ Vườn, Xưởng, Giao hàng, Đảo Pet, Nhiệm vụ. `openVisits` là lối vào riêng khi chỉ ghé thăm.
@@ -20,6 +20,7 @@ Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm b�
 - Sao, hạt hiếm, phần ăn nằm trong `user.farm`. Ngọc nằm trong `user.aquarium`. Vàng và EXP nằm ở `user`.
 
 ## Dễ sai
+- Tàu mây cần cả cấp nhân vật và điểm vườn. Hỏi `cargoLock` trong `farm-status.js`, hàm này trả về lý do để hiện cho người chơi.
 - Mùa của Đảo Mây lấy từ `seasonAt` trong `nest-weather.js`, cùng mùa với Tổ Ấm. Nông sản được thưởng theo mùa nằm trong `climate()` ở `farm-rules-day.js`. Đừng tính mùa theo tháng.
 - Nút dụng cụ vườn chưa dùng được thì gọi `hold(nút, lý do)` thay vì `disabled`, để chạm vào vẫn báo lý do. `farmTaps` đọc `data-lock` và dừng ở đó.
 - Có hai điều kiện cho một tính năng: cấp nhân vật (`journey.js`) và điểm vườn hay Pet, cá (`door-needs.js`). Báo mở phải hỏi `doorNeed`, đừng chỉ xem cấp.

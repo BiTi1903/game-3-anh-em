@@ -2,6 +2,7 @@ import {companionMotion,steerCompanion,walkingLook} from './nest-companions.js';
 import * as T from './three.module.min.js';
 import {gameSurface,highRefreshCap,lowPower,software} from './render.js';
 import {frameBudget} from './frame-budget.js';
+import {interacting} from './calm.js';
 import {animatePet,petAction,petBounds} from './pets.js';
 import {studio} from './models.js';
 import {gait} from './locomotion.js';
@@ -17,7 +18,7 @@ import {spells,cheers,splashes} from './nest-spells.js';
 import {loadClay} from './nest-sculpt.js';
 import {forgetSkins,texture} from './nest-skins.js';
 import {buildWalls,buildFloor,buildCeiling,buildRoof,buildIsland,lampPicture,tallRule,wallSides,freeGroup,forgetRoofs} from './nest-build.js';
-import {roomsOf,lotOf,risen,builtFloors,storey,wallHigh,cell,edge,footprint,groundAt,isDoor,kindAt,stairStep,lean as leanOf} from './nest-rules.js';
+import {roomsOf,lotOf,risen,builtFloors,storey,wallHigh,cell,edge,footprint,groundAt,isDoor,kindAt,stairStep,isDeck,lean as leanOf} from './nest-rules.js';
 import {isTable} from './nest-hands.js';
 import {beyond,holds,inside,laden,placesOf} from './nest-tops.js';
 import {walkways} from './nest-walk.js';
@@ -38,7 +39,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Ma
 // `behind`: nothing is drawn until prepare() has made the first picture.
 export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  const {renderer,size:fit}=gameSurface(canvas,{smooth:true,budget:1500000,dpr:2,pixelLimit:150000}),cpu=!!renderer.cpu,low=cpu||lowPower();
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.3,190),paint=paints(low),pacing=frameBudget({max:cpu?60:highRefreshCap(),floor:.7,software:cpu?90:0});
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.3,190),paint=paints(low),pacing=frameBudget({max:cpu?60:highRefreshCap(),floor:.7,software:cpu?90:0,brisk:cpu?50:0});
  if(!cpu){renderer.shadowMap.enabled=true;renderer.shadowMap.type=low?T.PCFShadowMap:T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false}
  const sun=new T.DirectionalLight(0xffffff,2),sky=new T.HemisphereLight(0xffffff,0xffffff,1),world=new T.Group(),extras=new T.Group();
  sun.castShadow=!cpu;sun.shadow.mapSize.setScalar(low?1024:2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.radius=low?1:3;
@@ -636,7 +637,9 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   dirty=3
  }
  // ---- Loop ------------------------------------------------------------------
- let live=false,follow=false,airAt=0,clock=0,cutAt=0,drawn=0,turnover=0;
+ let live=false,follow=false,airAt=0,clock=0,cutAt=0,drawn=0,turnover=0,urgent=false,wasX=0,wasZ=0;
+ // Somebody walks, or a finger turns the view. Only then is a quicker pace worth it.
+ const onTheMove=gliding=>{if(!cpu||!live||!follow||!hero)return false;const went=Math.hypot(hero.x-wasX,hero.z-wasZ)>.002;wasX=hero.x;wasZ=hero.z;return went||gliding||interacting()};
  function draw(now){
   frame=requestAnimationFrame(draw);if(!alive||!home||waiting||document.hidden)return;
   if(now>airAt){airAt=now+1000;air.tick(now,0)}
@@ -644,7 +647,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   if(!busy){pacing.reset();return}
   // Over a kept picture a frame costs next to nothing, so the piece in hand need
   // not wait for the slow pace of a whole one.
-  const dt=pacing.due(now,cpu&&fixed&&!live&&!gliding&&now-drawn>30);if(!dt)return;
+  const dt=pacing.due(now,urgent||cpu&&fixed&&!live&&!gliding&&now-drawn>30,gliding);if(!dt)return;
+  urgent=false;const began=performance.now();
   clock+=dt;drawn=now;
   if(live&&!calm){people(dt,clock);out.settle(dt);if(out.now?.kind==='ride'&&!cpu&&(!low||++turnover%6===0))shade=true}
   lamps.tick.value=clock;if(charm.busy){charm.frame(dt,clock);if(charm.opening&&!cpu&&!low&&++turnover%5===0)shade=true}
@@ -660,7 +664,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   clearView();
   air.tick(now,dt);air.drift(clock,dt,camera);
   paintNow(dt);if(dirty>0)dirty--;
-  onCamera?.()
+  onCamera?.();if(cpu)pacing.spent(performance.now()-began,onTheMove(gliding),now)
  }
  function paintNow(dt=0){
   resize();fit(W,H,dt*pacing.fps/60,pacing.scale);
@@ -708,7 +712,10 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // Everything the first picture needs, while a loading screen is up. The
   // graphics chip gets its programs without holding the page.
   async prepare(rest){
-   waiting=true;air.tick(performance.now(),0);if(stale.size)rebuild();await rest(true);await air.ready();if(!alive)return;
+   waiting=true;air.tick(performance.now(),0);
+   // The pieces first, a few at a time: rebuild() then finds them made.
+   for(const it of [...home.items]){dress(it);await rest();if(!alive)return}
+   if(stale.size)rebuild();await rest(true);await air.ready();if(!alive)return;
    rig.settle(Infinity);lean(1);resize();fit(W,H);crate?.update(bodies.values(),camera);
    if(!cpu&&renderer.compileAsync)await Promise.race([renderer.compileAsync(scene,camera).catch(()=>{}),new Promise(done=>setTimeout(done,7000))]);
    if(!alive)return;
@@ -722,6 +729,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    if(keep&&!keep.foreign&&keep.kind!=='passenger')bodies.set(keep.it.n,keep.b);
    heldId=0;stale.add('all');air.layClouds();rig.limit();dirty=3
   },
+  // The next picture answers a tap, so it does not wait for its turn.
+  soon(){urgent=true;dirty=Math.max(dirty,2)},
   refresh(...what){for(const w of what)stale.add(w);dirty=Math.max(dirty,2)},
   // Move one piece without rebuilding anything else.
   touch(it){if(!loose.has(it.n))fixed=false;dress(it);if(it.n===heldId){plate(it)}shade=!cpu;dirty=Math.max(dirty,2)},
@@ -837,6 +846,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    const at=ways().beside(f,hero.x,hero.z,[{x:hero.x,z:hero.z}])||ways().reach(f,hero.x,hero.z);if(at)stand(at);after?.()})},
   // The homes on both sides: what to show, where a finger or the player is, and crossing.
   get street(){return storeyOn()},get levelsBeside(){return lane.list.flatMap(n=>n.levels)},
+  // Whether floor f is a terrace in every home beside this one that has it.
+  deckBeside(f){const homes=lane.list.filter(n=>n.levels.includes(f));return homes.length>0&&homes.every(n=>isDeck(n.home,n.level,f))},
   neighbours(list,who){
    me=who||me;const built=lane.set(list);
    if(view.street!==null&&!lane.list.some(n=>n.levels.includes(view.street)))api.set({f:view.f});

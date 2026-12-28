@@ -2,7 +2,7 @@
 
 Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng hình, tải và giữ tài nguyên.
 
-Đối chiếu tới commit `53c292e`.
+Đối chiếu tới commit `9a8efa5`.
 
 ## Vẽ
 - Tạo renderer qua `rendererFor`, `gameSurface` hoặc `sceneSurface`, không tự gọi `new WebGLRenderer`. Máy không có GPU dùng `software()`, một renderer vẽ bằng CPU trên canvas 2D.
@@ -11,6 +11,8 @@ Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng
 - `present()` trong `frame-meter.js` đếm khung thật. Người chơi bật bảng đo trong Cài đặt.
 
 ## Không đứng hình
+
+- `frameBudget({software,brisk})`: `spent(ms,moving,now)` nhận thời gian vẽ thật của mỗi khung và chỉ tăng nhịp khi máy theo kịp. Xem test "Without a GPU the scene moves faster".
 - Dựng nặng viết thành generator rồi chạy bằng `spread()` (`steps.js`). `prepareGpu` nạp shader và ảnh từng bước.
 - Việc nền chờ `whenCalm` hoặc `whenIdle`. Bấm nút thì cho nút hiện trước bằng `afterPaint`.
 - Ảnh nhỏ vẽ trong worker qua `previewQueue`. Mã worker nạp không được đụng `document` lúc tải tệp, nếu không build báo lỗi.

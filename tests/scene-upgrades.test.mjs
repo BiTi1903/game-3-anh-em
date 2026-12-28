@@ -50,7 +50,7 @@ test('food hints follow live timers and pins do not move to the next customer',(
  const farm=gardenState({harvests:3});
  assert.match(nextFood(farm).label,/Gieo/);
  farm.plots[1]={crop:0,ready:3000};
- assert.match(nextFood(farm,1000).label,/2s/);
+ assert.match(nextFood(farm,1000).label,/2 giây/);
  assert.match(nextFood(farm,3000).label,/Hái cà rốt/);
  const recipe={kind:'recipe',index:0};
  assert.equal(pinned(farm,recipe,3000).ready,1);

@@ -2,7 +2,7 @@
 
 Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm nhà bạn.
 
-Đối chiếu tới commit `68e6d6b`.
+Đối chiếu tới commit `9a8efa5`.
 
 ## Luồng chính
 - Trong Trang trí, `visitShelf` tìm đồ cùng nhóm trên tầng đang mở. `framePiece` chiếu tám góc của món đã xoay, nghiêng và đổi cỡ vào phần màn hình còn lại sau khi mở bảng. Giữ góc rộng để nối hàng rào. Nhấn giữ để kéo giữ nguyên vị trí dưới ngón tay.
@@ -128,6 +128,9 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Số món, thưởng và số món để lớn một bậc ở nhóm **Tổ Ấm · Góc bốn mùa** (`nest.finds`).
 
 ## Dễ sai
+- Không có GPU thì cảnh vẽ mỗi 90 ms, và mỗi 50 ms khi đang đi, xoay hoặc kéo camera (`brisk` trong `frame-budget.js`, `onTheMove` trong `nest-scene.js`). Máy vẽ một khung lâu quá 55 ms tự về 90 ms và nghỉ 10 giây mới thử lại.
+- Tên tầng trên nút T lấy từ `streetFloor` trong `nest-modes.js`: tầng chỉ có ở nhà bên thì gọi theo nhà bên. Đừng gọi thẳng `floorName` với tầng của cả dãy.
+- Số của phần đánh đàn (`tune`) khai báo ở `nest-pay.js` để sảnh đọc được mà không nạp bài hát. `nest-music.js` chỉ xuất lại.
 - Người khác trong nhà tự suy ra bục, chăn, đồ cầm và cửa tủ từ món đang dùng (`busyWith` trong `nest-company.js`), không gửi thêm số nào. Đổi cách dùng đồ của mình thì sửa cả chỗ đó.
 - Tay nhân vật chỉ dài khoảng 0,2 mét. Điểm chạm ở quá xa thì tay chỉ duỗi về phía đó, nên cho người đứng gần lại hoặc cúi xuống.
 - `nest-fit.js` nạp mẫu 3D nên không được dùng trong `worker/`. Máy chủ chỉ đọc `nest-seats.js`.
@@ -256,7 +259,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-palaces.js` | Mái và tháp của Long Cung Đại Dương, Thiên Cung Phượng Hoàng, kể cả rồng, phượng, cá, sứa, đèn trời cử động | `palaces` `palaceTiles` `palaceShine` |
 | `public/nest-party.js` | Tiệc: bảng mở tiệc và mời bạn, thanh Nhảy và Pháo, nghe tin tiệc từ máy chủ A party at home: the owner opens it and calls friends, and everybody there | `nestParty` |
 | `public/nest-patterns.js` ~400 | Họa tiết hiếm | `N` `tone` `petals` `starAt` `tall` `gloss` `rare` `night` |
-| `public/nest-pay.js` | Vàng và EXP Tổ Ấm trả | `nestPay` |
+| `public/nest-pay.js` | Vàng và EXP Tổ Ấm trả | `nestPay` `tune` |
 | `public/nest-plan.js` | Cách ghi một bản thiết kế: tường, sàn, món đồ, và đếm mỗi mẫu đã dùng bao nhiêu. Tách riêng để `nest-manors.js` không vòng lại `nest-rules.js` | `cell` `edge` `int` `lotOf` `emptyHome` `addItem` `setWall` `setTile` `encode` `draft` `placed` `freeSkin` `usedIn` `bySquare` và 1 tên khác |
 | `public/nest-play.js` ~600 | Lái xe, ngồi, nằm, chơi nhạc cụ | `rides` `acts` `driverFit` `grounded` `takeSeat` `canRide` `verbOf` `limbs` `fingers` `gesture` `playground` |
 | `public/nest-pools.js` | Mẫu 3D của kệ **Hồ bơi**: năm hồ, bồn sục, phao, dù, quầy nước | `pools` |
@@ -299,7 +302,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-treats.js` | Mẫu 3D của đợt đồ đặc biệt thứ hai: đèn, lò sưởi, vách bể cá, vòm hoa, đài nhạc nước | `treats` |
 | `public/nest-trial.js` | Xem thử mẫu tường, sàn, mái, cửa trước khi mua | `nestTrial` |
 | `public/nest-use.js` | Món nào dùng để làm gì, nút cạnh nhân vật, tắt đèn cả nhà | `useOf` `isQuiet` `offerOf` `nearestOf` `lightsOf` `switchAll` `nestUse` |
-| `public/nest-view.js` ~500 | HTML của bảng đồ, cửa hàng, đơn, trời và mùa | `medal` `icon` `money` `gold` `purse` `starRow` `petFace` `across` `shelves` `buildCells` `thumb` `skinCells` `tabsOf` `onShelf` và 54 tên khác |
+| `public/nest-view.js` ~600 | HTML của bảng đồ, cửa hàng, đơn, trời và mùa | `medal` `icon` `money` `gold` `purse` `starRow` `petFace` `across` `shelves` `buildCells` `thumb` `skinCells` `tabsOf` `onShelf` và 54 tên khác |
 | `public/nest-vip.js` | Khách quý: hạng, đơn khó, cách mở | `everyday` `ranks` `reach` `ruleNames` `vipJobs` `starsOf` `rankOpen` `ordersOf` `orderOpen` `vipAllowed` |
 | `public/nest-visits.js` | Tìm bạn, thăm nhà, nhà bên cạnh và cây cầu | `nestVisits` |
 | `public/nest-walk.js` | Đường đi được trong nhà và cầu thang | `walkways` |

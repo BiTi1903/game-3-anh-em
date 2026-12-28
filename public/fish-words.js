@@ -27,7 +27,7 @@ export const dishMark=grade=>amount(feedType(grade),'');
 export const travelTime=s=>[s>=60?Math.floor(s/60)+' phút':'',s%60?s%60+' giây':''].filter(Boolean).join(' ');
 export const tips=[
  'Chạm ảnh để chọn cá, số sau dấu # là mã riêng của mỗi con. Thanh xanh là tốt, vàng là cần để ý, đỏ là thấp. Cho ăn đều để cá lên cấp và thân thiết hơn, đủ điều kiện thì nâng bậc để có thêm ngọc mỗi bữa. Bể phụ hiện ra khi bể đầy.',
- 'Ở đây chỉ có những loài bể của bạn nuôi được. Bóng đen là loài chưa gặp. Một số loài cần thêm vỏ ốc từ chuyến lặn. Nâng bể để tăng chỗ và bán thêm loài mới. Cá nuôi lớn bán được giá hơn, tối đa nửa giá mua.',
+ 'Ở đây chỉ có những loài bể của bạn nuôi được. Bóng đen là loài chưa gặp. Một số loài cần thêm vỏ ốc từ chuyến lặn. Nâng bể để tăng chỗ và bán thêm loài mới. Giá bán tùy loài, cấp và dạng cá, xem giá trước khi bán.',
  'Chọn cá bố/mẹ ngay phía trên rồi chọn bạn ghép. Cả hai cần cấp 2 và đang ở bể. Công thức lai loài mới luôn hiện trên cùng. Cá bố mẹ vẫn ở lại bể.',
  'Mỗi chuyến lặn nhận ngọc và vỏ ốc. Khi cá trở về, nhận quà để tính một lượt khảo sát. Đủ lượt sẽ có quà thêm.',
  'Lặn lần đầu để mở vùng biển. Chọn Dời, chọn hàng rồi chạm trong bể để đặt đồ. Thu hồi được hoàn nửa giá.',

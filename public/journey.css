@@ -42,3 +42,14 @@
 .newDoors .prizeList svg{width:1em;height:1em}
 .newDoors .prizeList .waiting{border-style:dashed;background:#fff9eb}
 .newDoors .prizeList .waiting small{color:#8a3d12}
+.journeyPanel .row button[data-act=goalPin]{min-width:60px;padding-inline:8px}
+.journeyPanel details:not(.expList) summary{display:flex;align-items:center;min-height:44px;cursor:pointer}
+#goal .fewWords{display:none}
+#goal i{font-style:inherit}
+/* Two doors do not fit in the narrow line of a low screen, so it counts them. */
+@media(orientation:landscape) and (max-width:700px),(max-width:350px){
+ #goal .allNames{display:none}
+ #goal .fewWords{display:inline}
+}
+.journeyPanel details:not(.expList) summary::after{content:'⌄';margin-left:8px;font-size:1.2em;line-height:1}
+.journeyPanel details[open]:not(.expList) summary::after{transform:rotate(180deg)}

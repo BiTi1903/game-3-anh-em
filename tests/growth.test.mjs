@@ -34,13 +34,17 @@ test('Completing objectives counts once, even before collecting coins, and growt
  assert.equal(rank(u),4);assert.equal(player(JSON.parse(JSON.stringify(u))).look[50],3)
 });
 
-test('A maxed player can complete the daily gun task without buying an upgrade',()=>{
- const u=player({gun:[[4,4,4],[4,4,4]]});
- advanceTasks(u,{play:1},'2030-05-02');
- assert.equal(u.daily.master,true);assert.ok(u.daily.done.includes('upgrade'));
- advanceTasks(u,{play:1},'2030-05-02');assert.equal(u.tasksDone,2);
- const fresh=player();advanceTasks(fresh,{play:1},'2030-05-02');
- assert.ok(!fresh.daily.done.includes('upgrade'))
+test('A maxed gun lets a match of Đấu súng do the daily gun task, and Bom Hoa does not',()=>{
+ const u=player({hero:0,gun:[[4,4,4],[0,0,0]]}),day='2030-05-02';
+ advanceTasks(u,{play:1},day);
+ assert.equal(u.daily.master,true);assert.ok(!u.daily.done.includes('upgrade'));
+ advanceTasks(u,{play:1,duel:1},day);assert.ok(u.daily.done.includes('upgrade'));
+ // Only the gun of the character in play counts. The shop offers no other.
+ const other=player({hero:1,gun:[[4,4,4],[0,0,0]]});advanceTasks(other,{play:1,duel:1},day);
+ assert.ok(!other.daily.done.includes('upgrade'));
+ // The last upgrade itself still counts.
+ const last=player({hero:0,gun:[[4,4,4],[0,0,0]]});advanceTasks(last,{upgrade:1},day);
+ assert.ok(last.daily.done.includes('upgrade'))
 });
 test('The page of missions quotes the EXP of the admin page and names the look, not a level',()=>{
  const act=(a,label)=>'<button>'+label+'</button>',ic=()=>'',page=u=>missionPanel(u,act,ic),u=player();

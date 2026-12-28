@@ -29,7 +29,7 @@ export function nestModes(app){
    ui.scene.grid(ui.mode==='build'&&!ui.scene.view.out)
   }
   hint(live?'walk':ui.mode==='deco'?'deco':ui.mode==='build'?ui.tool:paints()+':'+scope[paints()]);
-  dock();bar();drawer();app.visitor();if(live)app.nextDoor();
+  dock();bar();drawer();app.visitor();if(live)app.nextDoor();ui.scene.soon();
   // Walls are painted from closer by, once the drawer has taken its place.
   if(ui.mode==='build'&&from!=='build'&&from!=='walk')ui.scene.frameAll({pitch:1.05,k:.86});
   if(ui.mode==='paint'&&!app.facade()&&from==='walk')ui.scene.frameHome({pitch:.86})
@@ -102,6 +102,9 @@ export function nestModes(app){
  const floorsOf=()=>ui.ctx.kind==='guest'?builtFloors(ui.home,ui.level).length:free()&&!ui.ctx.job.build?1:Math.min(lotOf(ui.level).floors,risen(ui.home,ui.level)+1);
  // What a floor is called: a terrace has no number.
  const floorName=f=>isDeck(ui.home,ui.level,f)?'Sân thượng':'Tầng '+(f+1);
+ // The floor in view on the whole street. One that stands only next door is named
+ // after that home.
+ const streetFloor=()=>{const f=ui.scene.street;return builtFloors(ui.home,ui.level).includes(f)||!beside().includes(f)?floorName(f):ui.scene.deckBeside(f)?'Sân thượng':'Tầng '+(f+1)};
  // From above one button shows the same floor of every home on the street, so it
  // also counts the floors next door. Behind the player it only leads up the stairs.
  const beside=()=>ui.mode==='walk'&&camera()==='free'?ui.scene.levelsBeside:[];
@@ -137,11 +140,13 @@ export function nestModes(app){
   if(!mend(ui.home,ui.level))return;
   ui.past.push(ui.last);ui.last=picture();app.keep();setTimeout(()=>{if(ui.alive)toast('Hàng rào trong sân đã được nối thẳng lại.')},2600)
  }
- function enterMine(){
-  app.closeReview();ui.built=false;ui.outing.cut();ui.trial=null;ui.ctx={kind:'mine'};ui.level=ui.state.level;ui.past=[];ui.ahead=[];ui.home=decode(ui.state.plan,{level:ui.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts});ui.last=picture();ui.unsaved=false;straight();
+ // `ready`: the plan that has just been read, so that it is not read twice.
+ function enterMine(ready){
+  app.closeReview();ui.built=false;ui.outing.cut();ui.trial=null;ui.ctx={kind:'mine'};ui.level=ui.state.level;ui.past=[];ui.ahead=[];ui.home=ready||readMine();ui.last=picture();ui.unsaved=false;straight();
   ui.scene.view.f=0;ui.onFloor=0;ui.scene.set({walls:['cut','full','low'].includes(ui.state.look.walls)?ui.state.look.walls:'cut'});ui.scene.load(ui.home,ui.level);ui.scene.setAir(openSky(),{now:true,calm:false});
   ui.scene.leave();count();ui.scene.frameAll({yaw:.62,now:true});setMode('walk');app.askHearts()
  }
+ const readMine=()=>decode(ui.state.plan,{level:ui.state.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts});
  async function furnish(way,rest,list,from=.4,to=.76,shine=null){
   const kinds=[...new Map(list.map(it=>[it.id+':'+it.c,it])).values()];let clay=false;
   for(const [i,it] of kinds.entries()){clay=ui.scene.warm(it,shine?shine[it.id]||0:undefined)||clay;way.step(from+(to-from)*i/kinds.length,'Đang bày đồ vào nhà…');await rest();if(!ui.alive)return false}
@@ -153,9 +158,11 @@ export function nestModes(app){
   try{
    way.step(.34,'Đang dọn sân vườn…');await rest(true);if(!ui.alive)return;
    frame();await rest(true);
-   if(!ui.alive||!await furnish(way,rest,decode(ui.state.plan,{level:ui.state.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts}).items))return;
+   if(!ui.alive)return;
+   const {plan,level}=ui.state,home=readMine();
+   if(!await furnish(way,rest,home.items))return;
    way.step(.8,'Đang gọi mọi người về…');await rest(true);if(!ui.alive)return;
-   enterMine();then?.();
+   enterMine(ui.state.plan===plan&&ui.state.level===level?home:null);then?.();
    way.step(.9,'Đang bật đèn…');await rest(true);if(!ui.alive)return;
    await ui.scene.prepare(rest);if(!ui.alive)return;
    ui.arriving=null;
@@ -163,5 +170,5 @@ export function nestModes(app){
    else await way.done()
   }catch(e){if(ui.alive){console.error(e);way.close();toast('Chưa mở được Tổ Ấm. Thử lại nhé.');onBack()}}
  }
- return {setMode,equipped,pack,camera,walkView,arrive,put,gatherPets,follow,floorsOf,floorName,floorsSeen,setFloor,enterMine,furnish,moveIn};
+ return {setMode,equipped,pack,camera,walkView,arrive,put,gatherPets,follow,floorsOf,floorName,streetFloor,floorsSeen,setFloor,enterMine,furnish,moveIn};
 }
