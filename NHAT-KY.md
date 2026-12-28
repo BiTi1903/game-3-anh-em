@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 28/12/2026 · Tổ Ấm: vẽ nhẹ hơn, giữ nguyên đồ họa (PR 137)
+## 28/12/2026 · Tổ Ấm: vẽ nhẹ hơn, giữ nguyên đồ họa (PR 138)
 
 - Đồ đạc trước đây vẽ từng món, nhà 317 món tốn hơn 900 lượt vẽ mỗi khung hình và thêm chừng đó khi vẽ lại bóng. Nay gộp lại còn khoảng 120. Số tam giác, vật liệu, bóng, hoạt ảnh giữ nguyên.
 - Sân nhà bên cạnh chia bốn góc, góc nào ngoài khung hình thì không vẽ.
