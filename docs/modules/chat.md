@@ -53,7 +53,7 @@ Chat sảnh, chat Tổ Ấm, chat phòng, sticker, danh sách bạn, lời mời
 | `public/voice-processor.js` | AudioWorklet cắt gói âm |  |
 | `public/voice.js` | Thoại trong phòng: mic, loa, kết nối | `voiceChat` |
 | `worker/lobby-chat.js` | Tin sảnh trong bảng `lobby_chat`, tin Tổ Ấm trong `nest_chat` | `lobbyChat` `olderChat` `sayInLobby` `invitedLately` |
-| `worker/social.js` ~300 | Chat phòng, sảnh, bạn bè, ghé nhà, thành viên phòng | `roomMember` `closeChat` `roomChat` `plazaRoom` |
+| `worker/social.js` ~400 | Chat phòng, sảnh, bạn bè, ghé nhà, thành viên phòng | `roomMember` `closeChat` `roomChat` `plazaRoom` |
 | `worker/stickers.js` | Kiểm tra sticker đã mở | `lockedSticker` |
 | `worker/voice.js` | Durable Object `RoomVoice` chuyển tiếp gói thoại | `openVoice` `RoomVoice` |
 | `tests/game-chat.test.mjs` | Chat trong trò |  |

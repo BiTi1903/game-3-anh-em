@@ -12,6 +12,7 @@ import {sessionId} from './access.js';
 import {forgive,publicId} from './kick.js';
 import {invitedLately,lobbyChat,olderChat,sayInLobby} from './lobby-chat.js';
 import {answer,error,limit,slots,reader} from './responses.js';
+import {heartVisit} from './nest-hearts.js';
 import {cleanName,nameOf,nameSql,namePattern} from './names.js';
 
 // The accounts behind public ids. Ids alone sit in an index, so this never reads a save.
@@ -178,6 +179,7 @@ async function homeVisit(db,d,uid){
 async function gardenVisit(db,d,uid,me,now){
  const sql=reader(db);
  if(d.garden==='homes'||d.garden==='home')return homeVisit(db,d,uid);
+ if(['heart','hearts','beauty'].includes(d.garden))return heartVisit(db,d,uid,async id=>(await accountsOf(db,[id]))[0]);
  const day=farmDay(now),start=(day-1)*86400000-7*3600000;
  if(d.garden==='list'){
   const messages=await sql(`SELECT json_group_array(frame) AS rows FROM
