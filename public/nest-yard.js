@@ -49,17 +49,19 @@ export function nestYard(app){
  }
  // Once a day a pet from the island drops in and leaves something for a cosy home.
  const visitorPay=()=>{const xp=Math.min(nestPay.guestMost,nestPay.guest+Math.floor(ui.score.total/nestPay.guestPer));return {xp,gold:xp*nestPay.guestGold}};
+ // What is left of the words while the button is small.
+ const tag=text=>'<em class="nsTag" aria-hidden="true">'+text+'</em>';
  function visitor(){
   const el=find('.nsVisitor'),day=gameDate(),here=mine()&&!ui.outing.on()&&!ui.scene.hero?.rest&&ui.mode==='walk'&&!ui.shooting,gift=here&&ui.state.day!==day,n=foundToday(ui.state.finds,day),seek=here&&!gift&&n<finds.most&&!ui.guide?.on;
   const love=ui.ctx.kind==='guest'&&ui.love?.id===ui.ctx.id&&!ui.love.given&&ui.love.left>0&&ui.mode==='walk'&&!ui.outing.on()&&!ui.scene.hero?.rest&&!ui.shooting;
   if(love){
    el.hidden=false;el.dataset.do='love';
-   el.innerHTML='<i class="nsLove">'+view.icon('heart')+'</i><span><b>Thả tim cho nhà đẹp</b><small>'+(ui.love.n?money(ui.love.n)+' tim tuần này':'Chưa có tim tuần này')+'</small></span>';return
+   el.innerHTML='<i class="nsLove">'+view.icon('heart')+'</i><span><b>Thả tim cho nhà đẹp</b><small>'+(ui.love.n?money(ui.love.n)+' tim tuần này':'Chưa có tim tuần này')+'</small></span>'+tag(money(ui.love.n));return
   }
   el.hidden=!gift&&!seek;el.dataset.do=seek?'seek':'gift';if(el.hidden)return;
-  if(seek){el.innerHTML=view.findChip(ui.scene.sky.season,n);return}
+  if(seek){el.innerHTML=view.findChip(ui.scene.sky.season,n)+tag(n+'/'+finds.most);return}
   const who=1+[...day].reduce((n,c)=>(n*31+c.charCodeAt(0))%9973,3)%(petNames.length-1),pay=visitorPay();
-  el.innerHTML=view.petFace(who)+'<span><b>'+petNames[who]+' ghé chơi</b><small>Nhận quà '+money(pay.gold)+' vàng, '+pay.xp+' EXP</small></span>'
+  el.innerHTML=view.petFace(who)+'<span><b>'+petNames[who]+' ghé chơi</b><small>Nhận quà '+money(pay.gold)+' vàng, '+pay.xp+' EXP</small></span>'+tag(view.icon('gift'))
  }
  function seek(){if(!ui.scene.toFind()){tone('error');toast(ui.scene.finds?'Chưa có lối đi tới đó.':'Sân đang chật, dọn bớt đồ rồi quay lại nhé.')}else tone('tab',2)}
  function takeGift(){

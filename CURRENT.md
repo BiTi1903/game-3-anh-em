@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `a323ef2`.
+Đối chiếu tới commit `3a6d4ea`.
 
 ## Đang chạy
 - Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 6 đặt ở T2 lên T3, cấp 9 đặt ở T3 lên T4. Sân thượng mở từ cấp 4.
@@ -28,7 +28,7 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 
 ## Lỗi và giới hạn đã biết
 
-- Màn 568 x 320 ngang: chữ nút Đổi sàn trong Xây nhà bị lấn ra ngoài một chút.
+- Bài test giao diện "distant upper rooms" và "Things of the season" ở 844 x 390 trượt sẵn trên `main`.
 - Máy ảo dựng nhà Tổ Ấm vẫn có khung dài 93 đến 140 ms.
 - Tổ Ấm mất khoảng 4 giây để vào trên máy giả lập chậm 4 lần, có màn tải che.
 - Nhiều tệp CSS đè nhau theo thứ tự nạp, xem [interface.md](docs/modules/interface.md).
@@ -57,9 +57,10 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Tổ Ấm: sửa theo bản review, thưởng 3 sao mỗi bài đàn, cúp Nhà đẹp, tiệc không mất khi chủ nhà ra ngoài, cho riêng khách dùng đồ. Chưa thử trên điện thoại thật.
 - Tổ Ấm: tầng 4, sân thượng tám kiểu lan can, bốn hồ vô cực mới, chòi kính, rạp phim, đài ngắm sao, tháp ly, đèn rọi trời. Chưa đo độ mượt sân đầy đồ trên điện thoại thật.
 - Tổ Ấm: **Thêm → Tiệc Tổ Ấm** mời bạn tới cùng nhảy, đàn, bơi, bắn pháo hoa. Chưa nghe nhạc tiệc bằng tai và chưa thử bằng hai điện thoại thật.
-- Tổ Ấm: khách thả tim cho nhà đẹp, bảng xếp hạng tuần ở nút cúp, không có thưởng. Chưa thử trên điện thoại thật.
+- Tổ Ấm: khách thả tim cho nhà đẹp, bảng xếp hạng tuần ở nút cúp, ba nhà đầu đeo cúp tuần sau. Chưa thử trên điện thoại thật.
 - Đã rà giá đồ mới theo số vàng và kim cương kiếm mỗi ngày. Mức kiếm khoảng 5.000 vàng mỗi ngày là ước tính, cần đối chiếu với người chơi thật.
 - Tổ Ấm: kệ Hồ bơi có bốn hồ bơi được thật, thêm 22 món đèn và trang trí. Chưa thử độ mượt trên điện thoại thật và hai người bơi cùng hồ bằng hai máy thật.
 - Tổ Ấm: ngồi vào đàn chọn một trong 23 bài rồi tự đánh, kệ Nhạc cụ có tám mẫu mới. Bạn cùng nhà nghe được bài. Chưa nghe bằng tai, chưa thử hai điện thoại thật.
@@ -94,6 +95,5 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Tổ Ấm: hai camera làm lại, kéo và chụm theo ngón tay, camera sau lưng có cần gạt để đi.
 - Tổ Ấm: người chơi thấy nhau khi ở cùng nhà hoặc hai nhà cạnh nhau.
 - Tổ Ấm: hàng rào nối cột vào cột, nút Nối thêm đoạn, đồ gióng thẳng theo món bên cạnh, hàng rào cũ được nắn một lần.
-- Số vàng và kim cương ở sảnh cập nhật ngay khi rời Tổ Ấm, hiển thị đủ chữ số.
 - Tổ Ấm: nút Bạn bè cạnh nút chat, danh sách có online, cấp nhà và ghé chơi.
 - Tổ Ấm: 59 món đặc biệt mua bằng vàng hoặc kim cương, chạm vào là hoạt động, sao lấp lánh, đặt tự do.

@@ -41,7 +41,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 #tableGames .nest .nsHead .nsLack{flex:0 1 auto;flex-direction:column;align-items:flex-end;gap:0;margin-left:auto;padding:4px 12px;text-align:right}
 .nsLack b,.nsLack small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}.nsLack b{font-weight:850;font-size:14px}.nsLack small{font-size:13px;font-weight:700;color:var(--ink-soft)}
 .nsHead .nsHome+[data-do=extras]{margin-left:auto}
-.nsNeeds{order:5;flex:1 0 100%;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;border-radius:12px}
+.nsNeeds{order:5;flex:1 0 100%;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;border-radius:12px}.nsNeeds:not(.full){padding-right:24px;mask-image:linear-gradient(90deg,#000 calc(100% - 26px),#0000)}
 .nsNeeds li{display:flex;align-items:center;gap:4px;flex:none;padding:5px 10px;border-radius:12px;background:#fffcf3;color:var(--text);font-size:13px;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums}
 .nsNeeds .nsIcon{width:15px;height:15px}.nsNeeds .ok{background:var(--chosen);color:var(--chosen-line)}.nsNeeds .lead{background:var(--ui-fill);color:var(--shell-ink)}.nsNeeds .bonus .nsIcon{color:#d98a00}.nsNeeds .bonus.ok .nsIcon{fill:#ffc53a}
 
@@ -58,6 +58,8 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsEyes[hidden]{display:none}.nsEyes::before{content:'';position:absolute;left:-6px;top:50%;width:14px;height:14px;translate:0 -50%;rotate:45deg;background:inherit;border-radius:3px}
 #tableGames .nest .nsEyes button{position:relative;min-height:48px;background:none;box-shadow:none;color:var(--text)}#tableGames .nest .nsEyes [data-do=peek]{display:flex;align-items:center;flex:none;width:auto;gap:9px;padding:6px 2px 6px 13px;text-align:left}#tableGames .nest .nsEyes [data-do=unpeek]{flex:none;width:44px;padding:0;color:var(--ink-soft)}
 .nest:has(.nsEyes:not([hidden])) .nsHint{display:none}
+/* On its side a phone has one row down there, so the guest waits until the offer is gone. */
+@container (orientation:landscape) and (max-height:430px){.nest:has(.nsEyes:not([hidden])) .nsVisitor{visibility:hidden}}
 /* Something rare is in the sky: an invitation under the head bar, between the buttons */
 .nsCall{position:absolute;z-index:3;left:calc(max(8px,var(--safe-l)) + 52px);right:calc(max(8px,var(--safe-r)) + 52px);top:calc(max(8px,var(--notch)) + 54px);display:flex;align-items:center;margin-inline:auto;width:fit-content;border-radius:16px;background:linear-gradient(100deg,#2b2f7c,#6a3fa6);color:#fff;box-shadow:0 3px 14px #2f246159;animation:nsCall .4s ease-out}
 .nsCall[hidden]{display:none}
@@ -110,7 +112,8 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 @media (max-width:359px){.nest.afoot .nsVisitor .nsEmblem{display:none}#tableGames .nest.afoot .nsVisitor{padding-left:14px}}
 /* Keep the scene clear while offering an action. The gift stays tappable. */
 #tableGames .nest[data-mode=walk]:not(.afoot):has(.nsNear:not([hidden])) .nsVisitor{left:max(10px,var(--safe-l));translate:none;justify-content:center;padding:4px;width:52px;min-height:52px}
-.nest:not(.afoot):has(.nsNear:not([hidden])) .nsVisitor>span:last-child{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.nsTag{display:none}.nest:not(.afoot):has(.nsNear:not([hidden])) .nsVisitor .nsTag{display:grid;place-items:center;position:absolute;right:-7px;top:-7px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:var(--ui-fill);color:var(--ui-on);font-size:12px;font-style:normal;font-weight:850;font-variant-numeric:tabular-nums}.nsTag .nsIcon{width:15px;height:15px}
+.nest:not(.afoot):has(.nsNear:not([hidden])) .nsVisitor>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 @container (orientation:landscape){
  #tableGames .nest[data-mode=walk]:not(.afoot):has(.nsNear:not([hidden])) .nsVisitor{left:calc(140px + var(--safe-l))}
  .nest[data-mode=walk]:not(.afoot):has(.nsVisitor:not([hidden])) .nsOffer{max-width:calc(100% - 212px - var(--safe-l) - var(--safe-r))}
@@ -240,6 +243,9 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsHeld header b{font-size:17px;font-weight:850;line-height:1.2}.nsHeld header small{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:750;line-height:1.35;color:var(--ink-soft);font-variant-numeric:tabular-nums}
 .nsHeld header .nsIcon{width:14px;height:14px;flex:none;color:#d2556a;fill:#f2909f}.nsHeld header .told{color:var(--ui-text)}.nsHeld .told .nsIcon{color:inherit;fill:none;stroke-width:3.4}
 .nsHeld>.nsMid{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+/* More below: the last row fades until the list is at its end. Without support nothing changes. */
+@supports (animation-timeline:scroll()){.nsHeld>.nsMid,.nsSheet>.nsBody{animation:nsMore linear both;animation-timeline:scroll(self)}}
+@keyframes nsMore{from,97%{mask-image:linear-gradient(#000 calc(100% - 28px),#0000)}to{mask-image:none}}
 .nsTools{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
 #tableGames .nest .nsTools button{flex-direction:column;gap:1px;min-width:0;min-height:50px;padding:4px 0;font-size:13px;white-space:nowrap}
 #tableGames .nest .nsTools [aria-pressed=true]{background:var(--chosen);color:var(--chosen-line);box-shadow:inset 0 0 0 2px var(--chosen-line)}
@@ -288,6 +294,10 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 @keyframes nsShower{0%{opacity:0;transform:translate(-50%,0) scale(.3)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),var(--y)) scale(var(--s))}}
 @media (prefers-reduced-motion:reduce){.nsLove .nsIcon,.nsShower i{animation:none}}
 .nsWho{position:relative;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--ui-chosen)}.nsWho svg{width:30px;height:30px}.nsFriends .on .nsWho::after{content:"";position:absolute;right:0;bottom:0;width:11px;height:11px;border:2px solid var(--sheet);border-radius:50%;background:#35a867}.nsFriends .none .nsWho{opacity:.6}
+.nsSaves li:has(>p){flex-wrap:wrap}.nsSaves li>p{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1 0 100%}#tableGames .nest .nsSaves .nsOnly{flex:none;width:44px;padding:0}
+.nsSaves input{flex:1;min-width:0;min-height:44px;padding:0 12px;border:2px solid var(--chosen-line);border-radius:12px;background:#fff;color:var(--text);font:700 16px Nunito,sans-serif}
+.nsMedal{display:inline-flex;align-items:center;gap:1px;margin-left:5px;padding:0 6px 0 4px;border-radius:9px;background:#ffd257;color:#5a3400;font-style:normal;font-weight:900}.nsMedal.p2{background:#dfe6f0;color:#3d4a60}.nsMedal.p3{background:#f0bd92;color:#5b2c0c}.nest .nsMedal .nsIcon{width:14px;height:14px;color:inherit;fill:none}
+.nsAllowed{display:flex;align-items:center;gap:10px;margin-top:8px}.nsAllowed span{flex:1}.nsShares+h3{margin-top:16px}
 .nsSaves li>b{display:grid;place-items:center;width:26px;height:26px;border-radius:9px;background:var(--ui-chosen);font-size:13px}
 .nsLinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px}
 .nsHelp{display:grid;gap:12px}.nsHelp li{display:flex;gap:12px}.nsHelp .nsIcon{width:26px;height:26px;margin-top:1px;color:var(--ui-text-soft)}.nsHelp p{flex:1;font-size:14px;line-height:1.42;color:var(--ink-soft)}.nsHelp b{display:block;font-size:15px;color:var(--text)}
@@ -347,7 +357,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 /* The grand homes: the way in, the shelf and the page of one home */
 #tableGames .nest .nsManorDoor{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:10px;flex:none;min-height:48px;margin:6px 8px 0;padding:4px 10px 4px 4px;border-radius:14px;background:linear-gradient(100deg,#fff1cf,#ffdce9 60%,#dfe6ff);text-align:left}
 .nsDoors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;flex:none;margin:6px 8px 0}#tableGames .nest .nsDoors button{grid-template-columns:40px minmax(0,1fr);gap:8px;margin:0;padding:4px 8px 4px 4px}
-#tableGames .nest .nsMoveDoor{display:grid;align-items:center;min-height:48px;border-radius:14px;background:linear-gradient(100deg,#d9f4e6,#dcecff);text-align:left}.nsMoveDoor>.nsIcon{width:24px;height:24px;justify-self:center}.nsMoveDoor span{display:grid;min-width:0}.nsMoveDoor b{font-size:15px;font-weight:850;line-height:1.2}.nsMoveDoor small{font-size:13px;line-height:1.25;color:var(--ink-soft)}
+.nsDoors u{text-decoration:none}#tableGames .nest .nsMoveDoor{display:grid;align-items:center;min-height:48px;border-radius:14px;background:linear-gradient(100deg,#d9f4e6,#dcecff);text-align:left}.nsMoveDoor>.nsIcon{width:24px;height:24px;justify-self:center}.nsMoveDoor span{display:grid;min-width:0}.nsMoveDoor b{font-size:15px;font-weight:850;line-height:1.2}.nsMoveDoor small{font-size:13px;line-height:1.25;color:var(--ink-soft)}
 @container (orientation:landscape) and (max-width:1000px){:is(.nsManorDoor,.nsMoveDoor) small{display:none}#tableGames .nest .nsDoors button{grid-template-columns:32px minmax(0,1fr);gap:6px}.nsDoors b{font-size:14px}}
 .nsMove{display:grid;gap:8px;padding:8px 10px 10px}.nsMove p{font-size:14px;line-height:1.35;color:var(--ink-soft);text-wrap:balance}.nsMove p b{color:var(--text)}
 .nsWays{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#tableGames .nest .nsWays button{flex-direction:column;gap:1px;min-width:0;min-height:52px;padding:4px 0;font-size:14px;background:var(--ui-chosen)}
@@ -403,6 +413,9 @@ div.nsHome{display:flex;margin:0 auto 0 0}
  .nsList{padding:7px}.nsHeld{gap:5px;padding:7px 8px}.nsKit{gap:2px;padding:4px}#tableGames .nest .nsKit button{min-height:44px;gap:0}#tableGames .nest :is(.nsTools,.nsActs) button{min-height:46px}.nsErase{padding:7px 9px}
  .nsSheet>header{padding-top:4px;padding-bottom:0}
 }
+/* The builder keeps its last button on the shortest screens. */
+@container (orientation:landscape) and (max-width:760px){.nsDoors{margin-top:4px}.nsDoors u{display:none}#tableGames .nest .nsDoors button{min-height:44px;padding-block:2px}.nsManorDoor i{height:34px}}
+@container (orientation:landscape) and (max-height:350px){.nest[data-open=build] .nsBlueprint{padding:4px 8px 6px}.nest[data-open=build] .nsBlueprint>p{display:none}}
 /* Eight tools need two rows on a phone held upright, unless it is wide. */
 @container (orientation:portrait) and (max-width:385px){.nsKit[data-count="8"]{grid-template-columns:repeat(4,minmax(0,1fr))}#tableGames .nest .nsKit[data-count="8"] button{min-height:44px;gap:0}}
 /* A narrow phone, then a short one held upright */
@@ -648,11 +661,13 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 
 /* Playing a song: the list, then the notes that fall */
 .nsSongs{gap:10px}
-#tableGames .nest .nsWays,#tableGames .nest .nsGroups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0;overflow:visible}
-#tableGames .nest :is(.nsWays,.nsGroups) button{width:auto;min-height:46px;padding:4px 6px;font-size:14.5px;white-space:nowrap}
+#tableGames .nest .nsSongs .nsWays,#tableGames .nest .nsGroups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0;overflow:visible}
+#tableGames .nest .nsSongs :is(.nsWays,.nsGroups) button{width:auto;min-height:46px;padding:4px 6px;font-size:14.5px;white-space:nowrap}
 #tableGames .nest .nsGroups button{min-height:44px}
-#tableGames .nest :is(.nsWays,.nsGroups) [aria-pressed=true]{background:var(--ui-fill);color:var(--ui-on)}
-#tableGames .nest .nsWays button{flex-direction:column;gap:3px;min-height:60px}
+#tableGames .nest .nsSongs :is(.nsWays,.nsGroups) [aria-pressed=true]{background:var(--ui-fill);color:var(--ui-on)}
+#tableGames .nest .nsSongs .nsWays button{flex-direction:column;gap:3px;min-height:60px}
+.nsSongWays,.nsSongPick{display:grid;gap:10px;align-content:start;min-width:0}
+@container (orientation:landscape) and (max-height:520px){.nsSongs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px 12px;align-items:start}.nsSongs>.nsNote{grid-column:1/-1}.nsSongWays{position:sticky;top:0}#tableGames .nest .nsSongs .nsWays button{flex-direction:column;gap:1px;min-height:50px;padding:4px 2px;font-size:13.5px}}
 .nsWaySays{font-size:14px;line-height:1.4;color:var(--ink-soft);text-align:center;text-wrap:balance}
 #tableGames .nest .nsFreeKeys{justify-content:flex-start;gap:12px;min-height:58px;padding:7px 16px 7px 14px;border-radius:16px;background:var(--ui-fill);color:var(--ui-on);text-align:left}
 .nsFreeKeys span{flex:1;display:grid}.nsFreeKeys b{font-size:16px}.nsFreeKeys small{font-size:13px;color:var(--ui-on-soft)}.nsFreeKeys .nsIcon:first-child{width:28px;height:28px;color:var(--ui-go)}.nsFreeKeys .nsIcon:last-child{fill:currentColor}
@@ -691,18 +706,24 @@ div.nsHome{display:flex;margin:0 auto 0 0}
  .nest.tuning:not(.shooting):has(.nsDock:not([hidden])) :is(.nsView,.nsAir){left:0;width:100%;height:100%}
  .nsTuneEnd{gap:5px}.nsTuneSay{top:18%}
 }
-@container (orientation:landscape) and (max-height:430px){.nsTuneTop{padding-block:5px 3px}.nsTuneEnd h2{font-size:20px}.nsTuneBig .nsIcon,.nsTuneNote .nsIcon{width:32px;height:32px}.nsTuneNext{margin-top:2px}#tableGames .nest .nsTuneNext button{min-height:44px}#tableGames .nest .nsWays button{flex-direction:row;min-height:46px}}
+@container (orientation:landscape) and (max-height:430px){.nsTuneTop{padding-block:5px 3px}.nsTuneEnd h2{font-size:20px}.nsTuneBig .nsIcon,.nsTuneNote .nsIcon{width:32px;height:32px}.nsTuneNext{margin-top:2px}#tableGames .nest .nsTuneNext button{min-height:44px}}
 @media (prefers-reduced-motion:reduce){.nsTune,.nsTuneEnd,.nsTuneBig .on{animation:none}.nsTuneSay.pop{animation-timing-function:steps(1)}}
 /* A party: how long it goes on, and what everybody can do there */
 .nsParty{position:absolute;z-index:3;left:calc(max(8px,var(--safe-l)) + 52px);right:max(8px,var(--safe-r));top:calc(max(8px,var(--notch)) + 104px);display:flex;align-items:stretch;gap:3px;margin-inline:auto;width:fit-content;padding:4px;border-radius:18px;background:linear-gradient(100deg,#8b2f86,#4b3aa8);color:#fff;box-shadow:0 3px 14px #2f246159;animation:nsCall .4s ease-out}
 .nsParty[hidden]{display:none}
 #tableGames .nest .nsParty button{display:flex;align-items:center;justify-content:center;gap:5px;width:auto;min-height:46px;padding:4px 10px;border-radius:14px;background:#ffffff24;box-shadow:none;color:#fff;font-size:14px;white-space:nowrap}
 #tableGames .nest .nsParty [data-do=party]{background:none;text-align:left;padding-inline:6px 8px}#tableGames .nest .nsParty [aria-pressed=true]{background:#ffdd65;color:#3b2463}
-.nsParty span{display:grid}.nsParty :is(i,u){font-style:normal;text-decoration:none}#tableGames .nest .nsParty [data-do=dance]{min-width:112px}.nsParty b{font-size:15px;line-height:1.2}.nsParty small{font-size:12.5px;line-height:1.25;color:#ffe58a;font-variant-numeric:tabular-nums}.nsParty .nsIcon{flex:none;width:20px;height:20px}
+.nsParty span{display:grid}.nsParty :is(i,u){font-style:normal;text-decoration:none}#tableGames .nest .nsParty [data-do=dance]{min-width:112px}#tableGames .nest .nsParty button em{min-width:0;overflow:hidden;text-overflow:ellipsis;font-style:normal}.nsParty small .nsIcon{display:none}.nsParty b{font-size:15px;line-height:1.2}.nsParty small{font-size:12.5px;line-height:1.25;color:#ffe58a;font-variant-numeric:tabular-nums}.nsParty .nsIcon{flex:none;width:20px;height:20px}
 .nest.feast .nsCall{top:calc(max(8px,var(--notch)) + 166px)}
 .nest:is(.shooting,.tuning,.guided) .nsParty{display:none!important}
 #tableGames .nest .nsPartyDoor{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:12px;padding:10px 14px;border-radius:16px;background:linear-gradient(100deg,#8b2f86,#4b3aa8);color:#fff;text-align:left}
 .nsPartyDoor span{display:grid}.nsPartyDoor b{font-size:16px}.nsPartyDoor small{font-size:13px;color:#ffe58a;font-weight:600;line-height:1.35}.nsPartyDoor .nsIcon{flex:none;width:30px;height:30px}
 @container (orientation:landscape){.nsParty{top:calc(max(8px,var(--notch)) + 54px);left:calc(max(8px,var(--safe-l)) + 136px);right:calc(max(8px,var(--safe-r)) + 204px)}.nest.feast .nsCall{top:calc(max(8px,var(--notch)) + 116px)}}
 @container (max-width:350px){#tableGames .nest .nsParty [data-do=party] .nsIcon,.nsParty u{display:none}#tableGames .nest .nsParty button{padding-inline:7px}}
+/* Little room: a sign for the people, and the buttons are only as wide as they must be. */
+@container (max-width:385px){#tableGames .nest .nsParty [data-do=dance]{flex:0 1 auto;min-width:44px}.nsParty u{display:none}.nsParty small .nsIcon{display:inline-block;width:14px;height:14px;margin-left:2px;vertical-align:-2px}}
+@container (orientation:landscape) and (max-width:760px){.nsParty{top:calc(max(8px,var(--notch)) + 104px);right:max(8px,var(--safe-r));left:calc(max(8px,var(--safe-l)) + 176px);margin-right:0}.nest.feast .nsCall{top:calc(max(8px,var(--notch)) + 164px)}#tableGames .nest .nsParty [data-do=dance]{min-width:88px}}
+/* Notices stand below the bar of the party. */
+body:has(.nest.feast:not(.shooting,.tuning,.guided)) #toast{top:max(var(--row,0px),calc(max(8px,var(--notch,0px)) + 164px))}
+@media (orientation:landscape) and (min-width:761px){body:has(.nest.feast:not(.shooting,.tuning,.guided)) #toast{top:max(var(--row,0px),calc(max(8px,var(--notch,0px)) + 114px))}}
 @media (prefers-reduced-motion:reduce){.nsParty{animation:none}}

@@ -58,7 +58,9 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,bor
    const {dist,pitch}=scene.goal;view={dist,pitch,out:scene.view.out,cam:scene.cam};
    if(scene.playing?.kind==='ride')motor?.(false);
    if(r){low=!!scene.playing?.under;if(r.fly&&!low)scene.set({out:true});sight(r)}
-   started(it)
+   started(it);
+   // From above the view comes down to the pool, and goes back afterwards.
+   if(swimming()&&scene.cam==='free')scene.locate()
   })){tone('error');toast('Chưa có lối đi tới '+items[it.id].name.toLowerCase()+'.')}
  }
  function off(){

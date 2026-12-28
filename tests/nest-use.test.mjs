@@ -37,6 +37,7 @@ test('Friends may use the things unless the owner says otherwise, and the save k
  const id='a'.repeat(10),plain=nestState({start:0});
  assert.equal(plain.share,'friends');assert.equal(nestState({start:0,share:'none'}).share,'none');assert.equal(nestState({start:0,share:'constructor'}).share,'friends');
  assert.deepEqual([lockOf(undefined,[id],id),lockOf('friends',[],id),lockOf('friends',null,id),lockOf('all',[],id),lockOf('none',[id],id)],['','friends','friends','','none']);
+ assert.deepEqual([lockOf('friends',[],id,[id]),lockOf('none',[],id,[id]),lockOf('none',[],id,[])],['','','none']);
  const ok=share=>validNest({nest:{...plain,share}},{nest:plain});
  for(const k of ['friends','all','none',undefined])assert.equal(ok(k),0,k);
  for(const k of ['x','toString',1,null])assert.equal(ok(k),false,String(k))

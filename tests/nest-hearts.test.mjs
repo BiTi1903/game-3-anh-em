@@ -54,5 +54,8 @@ test('The board counts one week, puts who was first higher and names the own pla
  assert.match(beautySheet(b,false,pids[1]),/Nhà bạn hạng 1[\s\S]*Ở đây/);
  b=await call(0,'beauty',{last:true});
  assert.deepEqual(b.homes.map(h=>[h.name,h.n]),[['Ngọc',2],['Mây',1]]);assert.equal(b.mine,null);
- assert.doesNotMatch(beautySheet(b,true),/undefined|NaN/)
+ assert.doesNotMatch(beautySheet(b,true),/undefined|NaN/);
+ // The first three of last week wear a cup, for themselves and for whoever calls.
+ assert.deepEqual([await call(2,'medal'),await call(1,'medal'),await call(0,'medal')],[{medal:1},{medal:2},{}]);
+ assert.equal((await call(0,'hearts',{target:pids[2]})).medal,1);assert.equal((await call(2,'hearts',{target:pids[0]})).medal,undefined)
 });

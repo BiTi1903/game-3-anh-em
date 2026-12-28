@@ -72,11 +72,11 @@ export function nestPage(app){
   if(free()){
    const mark=judge(ui.ctx.job,ui.home),lack=!mark.done&&view.lackOf(mark);
    fill(head,back+'<button class="nsHome" data-do="brief"><b>'+ui.ctx.job.name+'</b><small>'+(mark.done?view.starRow(mark.stars)+(mark.stars<3?'Thêm sao':''):'Xem lời khách')+'</small></button>'+(lack?'<button class="nsLack" data-do="lack"><b>'+lack.text+'</b><small>'+lack.more+'</small></button>':'<button class="go" data-do="deliver">Giao phòng</button>')+view.needRow(ui.ctx.job,mark))
-  }else if(ui.ctx.kind==='guest')fill(head,back+'<div class="nsHome"><b>Nhà '+esc(ui.ctx.name)+'</b><small>'+levels[ui.level-1].name+' · '+icon('heart')+money(ui.ctx.score)+(ui.ctx.locked?' · '+icon('lock')+'Chỉ xem':'')+'</small></div>'+more);
+  }else if(ui.ctx.kind==='guest')fill(head,back+'<div class="nsHome"><b>Nhà '+esc(ui.ctx.name)+'</b><small>'+levels[ui.level-1].name+' · '+icon('heart')+money(ui.ctx.score)+view.medal(ui.love?.id===ui.ctx.id&&ui.love.medal)+(ui.ctx.locked?' · '+icon('lock')+'Chỉ xem':'')+'</small></div>'+more);
   else{
    const next=levels[ui.level],ready=!!riseOf(ui.state,ui.score,user.coins);
    const score='<span class="nsScore">'+money(ui.score.total)+(next?'<span class="nsGoal">/'+money(next.need)+'</span>':'')+(ready?' · ':'')+'</span>';
-   fill(head,back+'<button class="nsHome'+(ready?' ready':'')+'" data-do="grow" aria-label="Nhà cấp '+ui.level+', '+ui.score.total+' điểm ấm cúng. '+(ready?'Lên cấp được rồi':'Xem nâng cấp')+'"><b>'+levels[ui.level-1].name+'</b><small>'+icon('heart')+score+(ready?'Lên cấp!':'')+'</small>'+(ready?'<i class="nsRise">'+icon('up')+'</i>':'')+'</button>'+purse+more);
+   fill(head,back+'<button class="nsHome'+(ready?' ready':'')+'" data-do="grow" aria-label="Nhà cấp '+ui.level+', '+ui.score.total+' điểm ấm cúng. '+(ready?'Lên cấp được rồi':'Xem nâng cấp')+'"><b>'+levels[ui.level-1].name+'</b><small>'+icon('heart')+score+view.medal(ui.medal)+(ready?'Lên cấp!':'')+'</small>'+(ready?'<i class="nsRise">'+icon('up')+'</i>':'')+'</button>'+purse+more);
    app.watchRise()
   }
   const edit=ui.mode!=='walk'&&ui.ctx.kind!=='guest';

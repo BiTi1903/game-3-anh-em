@@ -2,10 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {groups,score,songOf,songs} from '../public/nest-songs.js';
 import {nestEnsemble} from '../public/nest-ensemble.js';
-import {canPlay,judgeTap,lanes,near,packNote,percentOf,starsFor,tilesOf,tune,validNotes,voices} from '../public/nest-music.js';
+import {canPlay,judgeTap,lanes,near,packNote,percentOf,starsFor,tilesOf,tune,tunePay,validNotes,voices} from '../public/nest-music.js';
 import {recorded} from '../public/sound-keys-list.js';
 import {chores as acts} from '../public/nest-chores.js';
 import {items} from '../public/nest-data.js';
+import {nestState,validNest} from '../public/nest-rules.js';
+import {goldPerExp} from '../public/battle-rewards.js';
+
+test('The save keeps which songs were paid and whom the owner let in, and nothing else gets in',()=>{
+ const nest=nestState({start:0,tunes:['jingle','x','jingle'],allow:['a'.repeat(10),'<b>',3]});assert.deepEqual([nest.tunes,nest.allow],[['jingle'],['a'.repeat(10)]]);
+ const may=(now,old=nest)=>validNest({nest:{...nest,...now}},{nest:old});
+ assert.equal(may({}),0);assert.equal(may({tunes:[songs[0].id,'jingle']}),0);
+ for(const tunes of [[],['x','jingle'],['jingle','jingle'],'jingle',[3]])assert.equal(may({tunes}),false,JSON.stringify(tunes));
+ assert.equal(may({allow:[]}),0);for(const allow of ['a',['b'],Array.from({length:25},(_,i)=>String(i).padStart(10,'0')),['a'.repeat(10),'a'.repeat(10)]])assert.equal(may({allow}),false);
+ for(const s of songs){const {xp,gold}=tunePay(s);assert.ok(xp>0&&gold/xp<=goldPerExp(),s.id)}
+});
 
 test('In every song both hands end together, and every note is one an instrument can sound',()=>{
  assert.ok(songs.length>=20);assert.equal(new Set(songs.map(s=>s.id)).size,songs.length);assert.equal(songOf('none'),undefined);

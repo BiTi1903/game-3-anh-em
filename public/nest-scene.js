@@ -741,7 +741,10 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // The whole home on its lot, up to the tip of the roof.
   frameWhole(o={}){
    api.frameAll(o);if(stale.size)rebuild();
-   const {w,d}=lotOf(level),points=[];for(const x of [-w/2,w/2])for(const z of [-d/2,d/2])points.push([x,0,z]);
+   // `near` leaves the rest of the lot out and keeps two squares around the walls.
+   const {w,d}=lotOf(level),q=o.near&&wallsBox(),points=[];
+   if(q){goal.x=(q.x1+q.x2)/2;goal.z=(q.z1+q.z2)/2}
+   for(const x of q?[q.x1-2,q.x2+2]:[-w/2,w/2])for(const z of q?[q.z1-2,q.z2+2]:[-d/2,d/2])points.push([x,0,z]);
    for(const r of parts.roofs){if(!r?.children.length)continue;const b=new T.Box3().setFromObject(r);if(!b.isEmpty())for(const x of [b.min.x,b.max.x])for(const z of [b.min.z,b.max.z])points.push([x*.5+(b.min.x+b.max.x)*.25,b.max.y,z*.5+(b.min.z+b.max.z)*.25])}
    rig.embrace(points);rig.limit();if(o.now)Object.assign(eye,goal);dirty=2
   },

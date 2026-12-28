@@ -1,4 +1,4 @@
-import {hearts,weekOf,daysLeft} from '../public/nest-hearts.js';
+import {hearts,medals,weekOf,daysLeft} from '../public/nest-hearts.js';
 import {farmDay} from '../public/farm.js';
 import {publicId} from './kick.js';
 import {answer,error} from './responses.js';
@@ -13,13 +13,17 @@ const keptWeeks=8;
 export async function heartVisit(db,d,uid,ownerOf){
  const now=Date.now(),week=weekOf(now),day=farmDay(now);
  const one=(sql,...v)=>db.prepare(sql).bind(...v).first();
+ const standing=(at,who)=>one(`WITH c AS (${count}) SELECT m.n,(SELECT count(*) FROM c WHERE c.n>m.n OR c.n=m.n AND (c.last<m.last OR c.last=m.last AND c.target<m.target))+1 AS rank FROM c m WHERE m.target=?`,at,who);
+ // The cup from last week, or nothing.
+ const cup=async who=>{const q=await standing(week-1,who);return q?.rank<=medals?{medal:q.rank}:{}};
+ if(d.garden==='medal')return answer(await cup(uid));
  if(d.garden==='beauty'){
   const at=week-(d.last?1:0);
   const [{results},mine]=await Promise.all([
    // Who reached the same number first stands higher.
    db.prepare(`SELECT c.*,${nameSql} AS name,json_extract(data,'$.hero') AS hero,json_extract(data,'$.nest.level') AS level,EXISTS(SELECT 1 FROM nest_hearts WHERE week=? AND target=c.target AND giver=?) AS given
     FROM (${count}) c JOIN player_saves ON id=c.target ORDER BY n DESC,last,c.target LIMIT ?`).bind(at,uid,at,hearts.listed).all(),
-   one(`WITH c AS (${count}) SELECT m.n,(SELECT count(*) FROM c WHERE c.n>m.n OR c.n=m.n AND (c.last<m.last OR c.last=m.last AND c.target<m.target))+1 AS rank FROM c m WHERE m.target=?`,at,uid)
+   standing(at,uid)
   ]);
   const homes=await Promise.all(results.map(async r=>({id:await publicId(r.target),name:cleanName(r.name,'Tân binh'),hero:r.hero===1?1:0,level:Number.isSafeInteger(r.level)?r.level:1,n:r.n,given:!!r.given,me:r.target===uid})));
   return answer({homes,mine:mine?{n:mine.n,rank:mine.rank}:null,days:daysLeft(now)})
@@ -39,5 +43,5 @@ export async function heartVisit(db,d,uid,ownerOf){
   if(!given)return error(hearts.daily?'Hôm nay bạn đã thả hết tim. Mai quay lại nhé!':'Thả tim đang tạm đóng.',409);
   if(used===1)await db.prepare('DELETE FROM nest_hearts WHERE week<?').bind(week-keptWeeks).run()
  }
- return answer({n,given:!!given,left:Math.max(0,hearts.daily-used)})
+ return answer({n,given:!!given,left:Math.max(0,hearts.daily-used),...await cup(owner)})
 }

@@ -63,5 +63,5 @@ test('A step ends when the player has done it',()=>{
  // A piece from the store room is not for sale: only putting it down counts.
  const own={...now,ghost:false};assert.ok(!buy.done(own,own));
  // The pay in the words is the pay of the game.
- assert.ok(step('Cách làm nhiệm vụ').say(now).includes(String(nestPay.job)+' EXP'))
+ assert.ok(step('Cách làm đơn khách').say(now).includes(String(nestPay.job)+' EXP'))
 });

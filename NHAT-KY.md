@@ -2,6 +2,21 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 28/12/2026 · Tổ Ấm: sửa theo bản review (PR 133)
+
+- Thưởng: lần đầu đạt 3 sao mỗi bài đàn được 40, 80 hoặc 120 vàng và 5, 10 hoặc 15 EXP theo độ khó, sửa trong admin. Ba nhà đứng đầu Nhà đẹp tuần trước đeo cúp trên bảng tên, không thưởng vàng.
+- Tiệc vẫn chạy khi chủ nhà ra ngoài. Tiệc tan thì khách trở lại đúng quyền dùng đồ của nhà đó.
+- Ghé nhà từ bảng Nhà đẹp không còn đẩy bạn cũ khỏi danh sách bạn bè. Chủ nhà cho riêng từng khách dùng đồ được.
+- Hoàn tác Dời cả nhà giữ số ô đã trả cho lần dời tới. Bản thiết kế có Đổi tên và Xóa.
+- Kệ Xe cộ tách Vàng và Kim cương. Đàn tự do có nút chọn bài và tên quãng. Xuống hồ thì camera lại gần. Đèn trần không giành nút của món khác.
+- Bước đổi góc nhìn cho kéo nhìn quanh. Quay lại giữa bài học đầu khi đang mở bảng hoặc đang trang trí thì chỉ tạm dừng.
+- Mẫu nhà trọn bộ: mua ngay khi xem thử, camera gần hơn, ghi rõ mẫu dùng không giới hạn ô. Bậc Khách quý chỉnh được tới cấp nhà 15. Kim cương của món đi kèm nhà không bị tính hai lần.
+- Màn nhỏ và nằm ngang: thanh tiệc, lời mời góc thứ nhất, bảng Xây nhà, danh sách bài, nút khách ghé, bảng Chỉnh mẫu.
+- Sửa câu hướng dẫn sai, tên bản thiết kế dài tới 40 chữ, số có dấu chấm, thống nhất chữ Đơn khách. Hồ bơi nông đổi tên Bể vầy sân vườn, mở từ cấp nhà 2.
+- Sửa luôn: bảng Dời cả nhà bị mất nút Xong ở màn 320 x 568.
+- Chưa làm: đánh trống tự do, đổi hồ thật trong Biệt thự trong suốt.
+- Bài test giao diện "distant upper rooms" (hai cỡ) và "Things of the season" ở 844 x 390 trượt cả trên bản `main` trước đợt này. Chưa sửa.
+- Chưa thử trên điện thoại thật và hai máy thật. Mức thưởng là số tạm.
 ## 28/12/2026 · Thông báo chạy ngang chỉ tới người đang online (PR 132)
 
 - Thông báo chỉ hiện một lần cho người đang online lúc admin gửi. Ai vào game sau, tải lại trang hoặc mất kết nối quá 35 giây rồi vào lại thì không nhận. Trước đây ai vào trong 24 giờ sau khi gửi vẫn thấy.

@@ -2,6 +2,7 @@
 // page, with the renderer that needs no GPU. Run after build:github.
 import {after,before,test} from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {launchBrowser,home,localRoutes,account,signIn} from './local-pages.mjs';
 import {gameServer} from './local-server.mjs';
 import {portals,items,levels,floors,openings,nestPay,moving} from '../public/nest-data.js';
@@ -284,7 +285,9 @@ test('A grand home is walked around, bought once and raised, and the old one com
  await press(p,'.nsManorDoor');await press(p,'[data-manor=colau]');await still(p);assert.deepEqual(await faults(p),[]);
  // Trying it on, by day, by night and floor by floor, changes nothing.
  await press(p,'[data-do=tryManor]');await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'manor-try');await press(p,'[data-do=tryLight]');for(let i=0;i<=q.floors;i++)await press(p,'[data-do=tryIn]');
- await p.setViewportSize({width:667,height:375});await still(p);assert.deepEqual(await faults(p),[]);await p.setViewportSize({width:320,height:568});await press(p,'[data-do=tryEnd]');
+ await p.setViewportSize({width:667,height:375});await still(p);assert.deepEqual(await faults(p),[]);await p.setViewportSize({width:320,height:568});await still(p);
+ // Buying asks once, right here.
+ await press(p,'[data-do=tryBuy]');assert.match(await p.locator('.nsShoot').innerText(),/Chắc chưa/);assert.deepEqual(await faults(p),[]);await press(p,'[data-do=tryEnd]');
  let s=await saved(p);assert.equal(s.coins,q.price+500);assert.deepEqual(s.nest.plan??null,old.plan??null);
  // One tap asks, the second pays.
  await press(p,'[data-do=buyManor]');assert.equal((await saved(p)).coins,q.price+500);await press(p,'[data-do=buyManor]');s=await saved(p);assert.ok(s.nest.manors.includes('colau'));assert.ok(s.coins>=500&&s.coins<q.price);
@@ -311,6 +314,9 @@ for(const [width,height] of [[320,568],[390,844],[667,375],[844,390]])test('The 
  const [x,y]=await at(p,now.x+3,1,now.z+3),to=await at(p,now.x+1,1,now.z+3);await drag(p,[x,y],to);assert.match(await p.locator('.nsMove').innerText(),/Dời [1-5] ô/);
  await press(p,'[data-mode=deco]');assert.deepEqual(await read(),now);
  await press(p,'[data-do=undo]');const back=await read();assert.deepEqual([back.x,back.z,back.arbour,back.coins],[was.x,was.z,true,now.coins]);
+ // What was paid is not lost: the same squares are free the next time, one more is not.
+ assert.match(await p.locator('#toast').innerText(),/3 ô đã trả được giữ lại/);await press(p,'[data-mode=build]');await press(p,'.nsMoveDoor');assert.match(await p.locator('.nsMove').innerText(),/Còn 3 ô đã trả/);
+ for(let i=0;i<3;i++)await right();await still(p);assert.match(await p.locator('[data-do=movePay]').innerText(),/đã trả/);assert.deepEqual(await faults(p),[]);await press(p,'[data-do=movePay]');const again=await read();assert.deepEqual([again.coins,again.moved],[now.coins,now.moved]);
  await press(p,'[data-mode=walk]');await still(p);assert.deepEqual(await faults(p),[])
 });
 
@@ -902,7 +908,8 @@ test('The lessons lead an old home too, go on where they were left and come once
  // Nothing else can be touched, and nothing is spent, before its turn has come.
  await p.locator('.nsDock [data-mode=jobs]').tap({force:true});await p.locator('.nsHome').tap({force:true});assert.ok(await p.locator('.nsVeil').isHidden());assert.equal(await titleOf(p),chapters.home[0].title);
  const first=await learn(p,'old','Chọn một món');assert.equal(first.length,6);
- await press(p,'[data-do=back]');await p.locator('#nest').tap();await coach(p).waitFor();assert.equal(await titleOf(p),'Chọn một món');
+ // With the shop open the way back only pauses the lessons. The next one leaves.
+ await press(p,'[data-do=back]');assert.equal(await titleOf(p),'');assert.equal(await p.getAttribute('.nest','data-mode'),'walk');assert.match(await p.locator('#toast').innerText(),/tạm dừng/);await press(p,'[data-do=back]');await p.locator('#nest').tap();await coach(p).waitFor();assert.equal(await titleOf(p),'Chọn một món');
  // Closing the game keeps the place, too. With a piece in hand it goes back to choosing one.
  const again=async()=>{await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await p.locator('#nest').tap();await coach(p).waitFor();await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});return titleOf(p)};
  assert.equal(await again(),'Chọn một món');await learn(p,'old1','Xoay rồi mua');assert.equal(await again(),'Chọn một món');assert.equal((await saved(p)).coins,4000);
@@ -1087,6 +1094,50 @@ test('A finger paints until the tiles run out, then asks to pay for the rest',as
  await press(p,'[data-do=buySkin]');const s=await saved(p);assert.equal(await laid(),4);assert.equal(s.nest.counts[key],4);assert.equal(s.coins,5000-2*unitOf(key));
  // A room drawn next to it has no tiles left: it gets the plain floor and says why.
  await press(p,'[data-mode=build]');await press(p,'[data-tab=tile]');await still(p);await drag(p,await at(p,-3.5,0,-1.5),await at(p,-1.5,0,-.5));await still(p);assert.equal(await laid(),4)
+});
+
+// The boxes of two parts lie over each other.
+const covers=(p,a,b)=>p.evaluate(([a,b])=>{const list=q=>[...document.querySelectorAll(q)].filter(e=>e.checkVisibility()).map(e=>e.getBoundingClientRect());return list(a).some(x=>list(b).some(y=>x.left<y.right-1&&y.left<x.right-1&&x.top<y.bottom-1&&y.top<x.bottom-1))},[a,b]);
+for(const [width,height] of [[568,320],[360,780],[320,568],[844,390],[1272,605]])test('Nothing lies over a button and every list has room on a screen of '+width+' by '+height,async t=>{
+ const p=await open(t,{width,height},{nest:{start:0,level:6,day:'x',own:{...stateOf(0).own,mrose:1},plan:withItem('mrose',-2,-2)}}),look=async name=>{assert.deepEqual(await faults(p),[],name);await snap(p,'tight-'+name+'-'+width)};
+ // Inside the house the view from the eyes is offered, beside the buttons.
+ await still(p);if(await p.locator('.nsEyes').isVisible())assert.equal(await covers(p,'.nsEyes','.nsSide button'),false);await snap(p,'tight-eyes-'+width);await unhint(p);
+ // Beside an instrument the way to the season is small, but still says how far it is.
+ await p.touchscreen.tap(...await at(p,-1,0,-.2));await p.locator('.nsNear').waitFor({timeout:15000});await still(p);await look('near');
+ const sit=async()=>{await p.touchscreen.tap(...await at(p,-2.4,.9,-2.3));await p.locator('.nsSongs').waitFor({timeout:8000})};await sit().catch(sit);await still(p);await look('songs');
+ const seen=await p.evaluate(()=>{const b=document.querySelector('.nsSongs').getBoundingClientRect();return [...document.querySelectorAll('.nsSongList button')].filter(e=>e.getBoundingClientRect().bottom<=b.bottom+1).length});assert.ok(seen>=2,'songs in view '+seen);
+ await press(p,'[data-tune=free]');await p.waitForFunction(()=>!document.querySelector('.nsTuneWait'));assert.match(await p.locator('.nsTuneTop').innerText(),/Âm giữa/);
+ await press(p,'[data-tune=lower]');await press(p,'[data-tune=lower]');assert.match(await p.locator('.nsTuneTop').innerText(),/rất trầm/);assert.ok(await p.locator('[data-tune=lower]').isDisabled());await look('keys');
+ await press(p,'[data-tune=list]');await p.locator('.nsSongs').waitFor();await press(p,'.nsSheet [data-do=shut]');await press(p,'[data-out=off]');
+ // A saved plan gets a name of its own and can be thrown away.
+ const plans=async()=>(await saved(p)).nest.saves;
+ await press(p,'[data-do=extras]');await press(p,'[data-keep="0"]');await press(p,'[data-rename="0"]');await still(p);await look('name');await p.locator('.nsSaves input').fill('Nhà <b>Tết</b> của cả gia đình mình');await p.keyboard.press('Enter');
+ assert.equal((await plans())[0].name,'Nhà <b>Tết</b> của cả gia đình mình');assert.match(await p.locator('.nsSaves').innerText(),/<b>Tết/);await still(p);await look('plans');
+ await press(p,'[data-scrap="0"]');assert.ok((await plans())[0]);await press(p,'[data-scrap="0"]');assert.equal((await plans())[0],null);await press(p,'.nsSheet [data-do=shut]');
+ // The bar of a party, and the notice that comes with it.
+ await press(p,'[data-do=extras]');await press(p,'.nsPartyDoor');await press(p,'[data-do=openParty]');await press(p,'.nsSheet [data-do=shut]');await p.locator('.nsParty').waitFor();await p.waitForTimeout(300);
+ await snap(p,'tight-party-'+width);for(const q of ['.nsSide button','.nsBack button','.nsTalk button','.nsHead button','#toast.show'])assert.equal(await covers(p,'.nsParty',q),false,q+' under the bar');assert.match(await p.locator('.nsParty').innerText(),/1[45]:\d\d · 1/);
+ await press(p,'[data-do=dance]');await still(p);await look('dance');assert.equal(await covers(p,'.nsParty','.nsBack button'),false);
+ // The builder, a car on its shelf with two purses, and a piece in hand.
+ await press(p,'[data-mode=build]');await still(p);await look('build');
+ await press(p,'[data-mode=deco]');await press(p,'[data-do=shelves]');await still(p);await snap(p,'tight-shelves-'+width);await press(p,'.nsSheet [data-tab=xe]');await still(p);assert.equal(await p.locator('.nsPays button').count(),2);await look('cars');
+ await press(p,'[data-coin=gem]');const cars=await p.locator('.nsCards [data-item]').evaluateAll(l=>l.map(e=>e.dataset.item));assert.ok(cars.length&&cars.every(id=>items[id].gems),'only gems on this side');
+ await press(p,'.nsTabs [data-tab=khach]');await press(p,'.nsDrawer [data-item=armchair]');await still(p);await look('held')
+});
+
+test('Three stars for a song pay once, also when it is played again',async t=>{
+ const p=await open(t,{width:844,height:390},{nest:{start:0,level:6,day:'x',own:{...stateOf(0).own,mrose:1},plan:withItem('mrose',-2,-2)}},async page=>{
+  // Any note that is hit is enough here.
+  const pack=readFileSync('dist/github/pack-nest.js','utf8');assert.match(pack,/\[50,75,92\]/);
+  await page.route(/\/pack-nest\.js/,r=>r.fulfill({contentType:'text/javascript',body:pack.replace('[50,75,92]','[1,1,1]')}))
+ });
+ await still(p);await p.touchscreen.tap(...await at(p,-2,.8,-2));await p.locator('.nsSongs').waitFor({timeout:15000});await press(p,'[data-way=beat]');await press(p,'[data-tune=group][data-group=le]');
+ const was=await saved(p),play=async()=>{for(let i=0;i<400&&!await p.locator('.nsTuneEnd').isVisible();i++){for(const k of 'dfjk')await p.keyboard.press(k);await p.waitForTimeout(60)}await p.locator('.nsTuneEnd').waitFor({timeout:60000})};
+ assert.match(await p.locator('[data-song=jingle]').innerText(),/\d0/);await press(p,'[data-song=jingle]');await p.waitForFunction(()=>!document.querySelector('.nsTuneWait'));await play();
+ assert.match(await p.locator('.nsTuneEnd').innerText(),/Thưởng 3 sao lần đầu/);await snap(p,'song-pay');assert.deepEqual(await faults(p),[]);
+ const now=await saved(p);assert.deepEqual(now.nest.tunes,['jingle']);assert.ok(now.coins>was.coins&&now.xp>was.xp);
+ await p.waitForTimeout(700);await press(p,'[data-tune=again]');await p.waitForFunction(()=>!document.querySelector('.nsTuneWait'));await play();
+ assert.doesNotMatch(await p.locator('.nsTuneEnd').innerText(),/Thưởng/);assert.equal((await saved(p)).coins,now.coins)
 });
 
 // Two pages on one street that lives here, so that one sees what the other does.

@@ -93,9 +93,11 @@ export function openTable({root,user,save,name,profile,tone,keys,audio,toast,esc
   if(ui.arriving){ui.arriving.close();onBack();return}
   // Lessons go on where they were left the next time. Seen again, they just end.
   if(ui.guide?.on){
-   const {on}=ui.guide,again=ui.state.guide.includes(on);ui.guide.stop();app.shut();tone('back');
+   const {on}=ui.guide,again=ui.state.guide.includes(on),busy=ui.sheetName||ui.mode!=='walk'||ui.held;ui.guide.stop();app.shut();tone('back');
    if(again){app.easy();app.side();return true}
    if(on==='job'){app.goHome();return true}
+   // With something open the first tap only closes it. The lessons wait in Cách chơi.
+   if(busy){app.drop();if(ui.mode!=='walk')app.setMode('walk');app.easy();app.side();toast('Hướng dẫn tạm dừng. Mở lại trong nút ba chấm, Cách chơi.');return true}
    onBack();return
   }
   if(app.shut()){if(ui.ctx.over)app.goHome();return true}

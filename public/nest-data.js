@@ -245,7 +245,7 @@ lounge|Ghế tắm nắng|vuon|.7|1.8|.75|170|8|2|f|hien|seat|b.38
 hammock|Võng mắc cây|vuon|2.5|.9|1.3|380|15|3|f|xanh|seat|b.5
 bbq|Bếp nướng ngoài trời|vuon|1|.6|1.1|330|12|3|f|hien|cook,fire|
 campfire|Lửa trại|vuon|1|1|.6|210|10|2|f|xanh|fire,light|l.4 a
-pool|Hồ bơi|vuon|4|2.6|.2|2600|60|7|f|hien|water|
+pool|Bể vầy sân vườn|vuon|4|2.6|.2|2600|60|2|f|hien|water|
 pond|Ao sen|vuon|2.4|1.9|.35|640|22|4|f|viet|water,flower|
 fountain|Đài phun nước|vuon|1.8|1.8|1.8|1800|46|7|f|sang|water|a
 well|Giếng đá|vuon|1.2|1.2|2|520|18|4|f|moc|water|

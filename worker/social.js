@@ -172,14 +172,14 @@ async function homeVisit(db,d,uid){
  const state=nestState(JSON.parse(saved?.nest||'null'));
  if(!state)return error('Nhà này tạm vắng. Mở lại danh sách nhé.',404);
  const home=decode(state.plan,{level:state.level,own:state.own,paid:state.skins,counts:state.counts});
- return answer({name:cleanName(saved.name,'Tân binh'),nest:{locked:lockOf(state.share,JSON.parse(saved.friends||'[]'),await publicId(uid)),bridge:state.bridge,level:state.level,plan:encode(home),hour:state.look.hour,sky:state.look.sky,season:state.look.season,shine:state.shine,finds:Object.fromEntries(cornerIds.map(k=>[k,state.finds[k]])),score:tally(home,state.level,state).total}})
+ return answer({name:cleanName(saved.name,'Tân binh'),nest:{locked:lockOf(state.share,JSON.parse(saved.friends||'[]'),await publicId(uid),state.allow),bridge:state.bridge,level:state.level,plan:encode(home),hour:state.look.hour,sky:state.look.sky,season:state.look.season,shine:state.shine,finds:Object.fromEntries(cornerIds.map(k=>[k,state.finds[k]])),score:tally(home,state.level,state).total}})
 }
 // Same roster as the plaza. Visits only expose garden scenery, never the
 // player's full save. Deliver assistance once per pair per Vietnamese day.
 async function gardenVisit(db,d,uid,me,now){
  const sql=reader(db);
  if(d.garden==='homes'||d.garden==='home')return homeVisit(db,d,uid);
- if(['heart','hearts','beauty'].includes(d.garden))return heartVisit(db,d,uid,async id=>(await accountsOf(db,[id]))[0]);
+ if(['heart','hearts','beauty','medal'].includes(d.garden))return heartVisit(db,d,uid,async id=>(await accountsOf(db,[id]))[0]);
  const day=farmDay(now),start=(day-1)*86400000-7*3600000;
  if(d.garden==='list'){
   const messages=await sql(`SELECT json_group_array(frame) AS rows FROM

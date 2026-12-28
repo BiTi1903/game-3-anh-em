@@ -1,10 +1,13 @@
 import {openSky} from './nest-weather.js';
-import {isShare,shareOf} from './nest-share.js';
-import {isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,squares,levels,jobs,shine,moving,cosy,rooms as roomKinds,maxFloors,rails} from './nest-data.js';
+import {allowed,isShare,mostAllowed,shareOf} from './nest-share.js';
+import {isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,squares,levels,jobs,shine,moving,cosy,rooms as roomKinds,rails} from './nest-data.js';
 import {vipAllowed} from './nest-vip.js';
 import {fairLadder,isPrize} from './nest-ladder.js';
 import {findsOf,validFinds} from './nest-finds.js';
 import {manors,isManor} from './nest-manors.js';
+import {isSong} from './nest-songs.js';
+import {cell,edge,int,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js';
+export {cell,edge,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
 // owns and how cosy a home is. The server uses validNest, so nothing here may
 // touch the page. How a guest judges a room is in nest-orders.js.
@@ -16,11 +19,7 @@ export const storey=2.8,wallHigh=2.7,thick=.12;
 // How far a player may go who places things freely: sizes in percent, metres above
 // the floor, and degrees to either side.
 export const most={small:30,big:300,high:8,lean:90};
-export const cell=(x,z)=>(x+40)*100+z+40;
-export const edge=(x,z,d)=>cell(x,z)*2+d;
-const int=(v,a,b,other=a)=>Number.isInteger(v)&&v>=a&&v<=b?v:other;
 const num=(v,a,b,other=0)=>typeof v==='number'&&Number.isFinite(v)?Math.min(b,Math.max(a,v)):other;
-export const lotOf=level=>levels[int(level,1,levels.length,1)-1];
 // A visit shows what is built, independent of what the visitor has unlocked.
 export const builtFloors=(home,level)=>home.floors.slice(0,lotOf(level).floors).flatMap((q,f)=>!f||q.tiles.size||q.walls.size?[f]:[]);
 // How many floors stand, from the ground to the highest one with anything on it.
@@ -30,17 +29,6 @@ export const deckOnly=(level,f)=>f>=lotOf(level).full;
 // A floor under the open sky: squares to stand on and no wall around them.
 export const isDeck=(home,level,f)=>f>0&&(deckOnly(level,f)||home.floors[f].tiles.size>0&&!home.floors[f].walls.size&&!home.floors[f+1]?.tiles.size);
 export const inLot=(lot,x,z)=>x>=-lot.w/2&&x<lot.w/2&&z>=-lot.d/2&&z<lot.d/2;
-
-let serial=1;
-export const emptyHome=()=>({floors:Array.from({length:maxFloors},()=>({walls:new Map(),tiles:new Map()})),items:[],stored:[],roof:[0,0],ground:0,rail:0});
-export function addItem(home,id,o={}){
- const it={n:serial++,id,f:0,x:0,z:0,y:0,r:0,c:0,s:100,off:0,...o};home.items.push(it);return it
-}
-export function setWall(home,f,x,z,d,o={}){
- const at=home.floors[f].walls,k=edge(x,z,d),old=at.get(k);
- const w={x,z,d,a:0,b:0,o:0,...old,...o};at.set(k,w);return w
-}
-export const setTile=(home,f,x,z,id)=>home.floors[f].tiles.set(cell(x,z),{x,z,id});
 
 // A stored finish belongs to one physical copy. Ownership and prices still
 // come exclusively from own. The most recently stored copy comes out first.
@@ -57,16 +45,6 @@ export function fromStore(home,it){
  const saved=home.stored[i];Object.assign(it,saved);
  // Only consume after placement succeeds.
  return ()=>home.stored.splice(i,1)
-}
-// Compact and plain: this is what a profile stores.
-export function encode(home){
- const lights=home.items.flatMap((it,i)=>it.off&&it.relight?[i]:[]);
- return {
-  ...(lights.length?{lights}:{}),
-  ...(home.stored?.length?{stored:home.stored.map(o=>[o.id,o.c,o.s,o.t,o.r,o.off,o.relight?1:0])}:{}),
-  f:home.floors.map(q=>({w:[...q.walls.values()].flatMap(w=>[w.x,w.z,w.d,w.a,w.b,w.o]),t:[...q.tiles.values()].flatMap(t=>[t.x,t.z,t.id])})),
-  i:home.items.map(i=>[i.id,i.f,Math.round(i.x*100),Math.round(i.z*100),Math.round(i.y*100),i.r,i.c,i.s,(i.off?1:0)+(i.hung?2:0),...(i.t?[i.t]:[])]),r:home.roof,g:home.ground,...(home.rail?{k:home.rail}:{})
- }
 }
 // Read any stored plan, however old or damaged. Things outside the land, on a
 // floor that is not there yet, or that nobody owns are left out. With `paid`, the
@@ -101,23 +79,6 @@ export function decode(plan,{level=levels.length,own,paid,counts}={}){
   home.stored.push({id,c:int(c,0,111),s:int(s,most.small,most.big,100),t:int(t,-most.lean,most.lean,0),r:int(r,0,359),off:off?1:0,relight:!!(off&&relight&&items[id].lamp)})
  }
  home.roof=[int(plan?.r?.[0],0,roofs.length-1),int(plan?.r?.[1],0,roofColors.length-1)];home.ground=int(plan?.g,0,grounds.length-1);home.rail=int(plan?.k,0,rails.length-1);
- return home
-}
-
-// A room, a wall line and a list of furniture in one short script.
-export function draft(write){
- const home=emptyHome();
- const line=(x1,z1,x2,z2,a=0,b=0,f=0)=>{if(x1===x2)for(let z=Math.min(z1,z2);z<Math.max(z1,z2);z++)setWall(home,f,x1,z,1,{a,b});else for(let x=Math.min(x1,x2);x<Math.max(x1,x2);x++)setWall(home,f,x,z1,0,{a,b})};
- // `inner` papers the inside of the room and `outer` the sides that face out.
- const room=(x1,z1,x2,z2,tile,inner=0,outer=0,f=0)=>{
-  for(let x=x1;x<x2;x++)for(let z=z1;z<z2;z++)setTile(home,f,x,z,tile);
-  const side=(x,z,d,key)=>{const old=home.floors[f].walls.get(edge(x,z,d)),o={...(old?{}:{a:outer,b:outer})};o[key]=inner;setWall(home,f,x,z,d,o)};
-  for(let x=x1;x<x2;x++){side(x,z1,0,'b');side(x,z2,0,'a')}
-  for(let z=z1;z<z2;z++){side(x1,z,1,'b');side(x2,z,1,'a')}
- };
- const open=(x,z,d,o,f=0)=>setWall(home,f,x,z,d,{o});
- const put=(id,x,z,r=0,o={})=>addItem(home,id,{x,z,r,...o});
- write({home,line,room,open,put,tile:(x1,z1,x2,z2,id,f=0)=>{for(let x=x1;x<x2;x++)for(let z=z1;z<z2;z++)setTile(home,f,x,z,id)}});
  return home
 }
 
@@ -199,30 +160,12 @@ export function roofCells(home,f,rooms){
  return out
 }
 export const groundAt=(home,f,x,z)=>f*storey-(!f&&!home.floors[0].tiles.has(cell(Math.floor(x),Math.floor(z)))?.05:0);
-export function placed(home){const out={};for(const it of home.items)out[it.id]=(out[it.id]||0)+1;return out}
 
 // ---- What a profile holds --------------------------------------------------
-export const freeSkin=key=>!skins[key[0]]?.[key.slice(1)]?.price;
 // A finish that only a guest gives. Its price is there for the cosy points.
 export const hasSkin=(state,key)=>freeSkin(key)||state.skins.includes(key);
 export const shineCost=(id,to)=>Math.round(items[id].price*shine.cost[to-1]);
 export const comfortOf=(state,id)=>items[id].comfort*(1+(state?.shine?.[id]||0)*shine.bonus/100);
-// How often a stored plan uses each finish: 'o8' on so many walls, 'f3' on so many squares.
-export function usedIn(plan){
- const n={},add=(k,id)=>{if(Number.isInteger(id))n[k+id]=(n[k+id]||0)+1},rows=v=>Array.isArray(v)?v:[];
- for(const q of rows(plan?.f)){
-  const w=rows(q?.w),t=rows(q?.t);
-  for(let i=0;i+5<w.length;i+=6){add('w',w[i+3]);add('w',w[i+4]);if(w[i+5])add('o',w[i+5])}
-  for(let i=0;i+2<t.length;i+=3)add('f',t[i+2])
- }
- return n
-}
-// Doors and windows are bought one by one, papers and floors square by square, a
-// wall has two of them. `counts` holds how many of each a player owns, under the key
-// of the finish. Roofs and lawns are one for the whole home, and what a guest gives
-// or what was bought before the counting is there for good: without a count.
-export const bySquare=key=>{const q=skins[key[0]]?.[key.slice(1)];return (key[0]==='f'||key[0]==='w')&&!!q?.price&&!q.only&&!q.manor};
-export const counted=key=>key[0]==='o'&&!freeSkin(key)||bySquare(key);
 // What one door or one square costs.
 export const unitOf=key=>{const {price}=skins[key[0]][key.slice(1)];return bySquare(key)?Math.max(1,Math.round(price/squares.room)):price};
 // A grand home comes with its papers and floors for good.
@@ -272,6 +215,8 @@ export function trimToStock(state,home,was,whole=false){
 const mostSquares=20000,mostMoved=999999,count=(v,most=999)=>Number.isInteger(v)&&v>0&&v<=most?v:0;
 export const lessons=['home','job'],cams=['free','back','first'];
 const paidPortal=k=>typeof k==='string'&&k!=='mist'&&Object.hasOwn(portals,k);
+// The longest name of a saved plan.
+export const saveName=40;
 export function nestState(raw){
  if(!raw||typeof raw!=='object'||!packs[raw.start])return null;
  const pack=packs[raw.start],own={},pick=(list,test)=>[...new Set((Array.isArray(list)?list:[]).filter(test))];
@@ -282,7 +227,9 @@ export function nestState(raw){
  const paid=pick([...pack.skins,...grand.flatMap(id=>manors[id].skins),...Object.keys(raw.jobs||{}).map(k=>jobs[k-1]?.skin),...(Array.isArray(raw.skins)?raw.skins:[])],k=>typeof k==='string'&&/^[a-z]\d+$/.test(k)&&!!skins[k[0]]?.[k.slice(1)]);
  return {
   bridge:typeof raw.bridge==='string'&&Object.hasOwn(bridges,raw.bridge)?raw.bridge:'wood',
-  share:shareOf(raw.share),
+  share:shareOf(raw.share),allow:allowed(raw.allow),
+  // Songs that were played with three stars. Each pays once.
+  tunes:pick(raw.tunes,isSong),
   portals:collection,portal:collection.includes(raw.portal)?raw.portal:'mist',
   // The grand homes that were bought. Their finishes always come with them.
   manors:grand,
@@ -290,7 +237,7 @@ export function nestState(raw){
   moved:count(raw.moved,mostMoved),
   v:1,start:raw.start,level,own,skins:paid,counts:countsOf({...raw,skins:paid}),
   shine:table(raw.shine,k=>Object.hasOwn(items,k),2),jobs:table(raw.jobs,k=>Number(k)>0&&!!jobs[k-1],3),
-  plan:raw.plan??pack.plan,saves:[0,1,2].map(i=>raw.saves?.[i]?.plan?{name:String(raw.saves[i].name||'').slice(0,24),plan:raw.saves[i].plan}:null),
+  plan:raw.plan??pack.plan,saves:[0,1,2].map(i=>raw.saves?.[i]?.plan?{name:String(raw.saves[i].name||'').slice(0,saveName),plan:raw.saves[i].plan}:null),
   day:typeof raw.day==='string'?raw.day.slice(0,10):'',order:typeof raw.order==='string'?raw.order.slice(0,10):'',
   look:{...openSky(),walls:String(raw.look?.walls||'cut').slice(0,8),cam:cams.includes(raw.look?.cam)?raw.look.cam:'free',pets:raw.look?.pets!==false,loose:raw.look?.loose===true,rows:raw.look?.rows===true,
    // What nest-joins.js found and the player wants to keep as it is.
@@ -365,7 +312,7 @@ export const packs=plans.map(({name,say,look,extra,skins:paid})=>{
 });
 
 // ---- The server's check ----------------------------------------------------
-const keys=['moved','manors','bridge','share','portals','portal','v','start','level','own','skins','counts','shine','jobs','plan','saves','day','order','look','guide','finds'];
+const keys=['allow','tunes','moved','manors','bridge','share','portals','portal','v','start','level','own','skins','counts','shine','jobs','plan','saves','day','order','look','guide','finds'];
 // The gold a save spent on the home, or false when something was not paid for.
 // The layout itself earns nothing on the server, so it is only kept small.
 export function validNest(next,prev){
@@ -378,6 +325,9 @@ export function validNest(next,prev){
  if(now.guide!==undefined&&!(Array.isArray(now.guide)&&now.guide.length<=lessons.length&&now.guide.every(k=>lessons.includes(k))))return false;
  if(now.bridge!==undefined&&(typeof now.bridge!=='string'||!Object.hasOwn(bridges,now.bridge)))return false;
  if(now.share!==undefined&&!isShare(now.share))return false;
+ if(now.allow!==undefined&&!(Array.isArray(now.allow)&&now.allow.length<=mostAllowed&&allowed(now.allow).length===now.allow.length))return false;
+ const played=now.tunes??[];
+ if(!Array.isArray(played)||!played.every(isSong)||new Set(played).size!==played.length||(old?.tunes||[]).some(k=>!played.includes(k)))return false;
  if(!validFinds(now.finds,old?.finds))return false;
  const was=old||{level:1,own:pack.own,skins:pack.skins,shine:{},jobs:{}},plain=v=>v&&typeof v==='object'&&!Array.isArray(v);
  if(!plain(now.own)||!plain(now.shine)||!plain(now.jobs)||!Array.isArray(now.skins))return false;
@@ -457,7 +407,17 @@ export function nestGems(next,prev){
  if(!now)return 0;
  for(const k of now.portals||[])if(!was.portals?.includes(k))gems+=portals[k].gems||0;
  for(const k of now.manors||[])if(!was.manors?.includes(k))gems+=manors[k].gems||0;
- for(const [id,n] of Object.entries(now.own))gems+=Math.max(0,n-(was.own?.[id]||0))*items[id].gems;
- for(const k of now.skins)if(!was.skins?.includes(k))gems+=skins[k[0]][k.slice(1)].gems||0;
+ // What a grand home or a guest brings along is paid already.
+ const gifts={},given=new Set();
+ for(const k of now.manors||[]){
+  for(const key of manors[k].skins)given.add(key);
+  if(!was.manors?.includes(k))for(const [id,n] of Object.entries(manors[k].own))gifts[id]=(gifts[id]||0)+n
+ }
+ for(const k in now.jobs||{}){
+  const {gift,skin}=jobs[k-1]||{};if(skin)given.add(skin);
+  if(gift&&!was.jobs?.[k])gifts[gift]=(gifts[gift]||0)+1
+ }
+ for(const [id,n] of Object.entries(now.own))gems+=Math.max(0,n-(was.own?.[id]||0)-(gifts[id]||0))*items[id].gems;
+ for(const k of now.skins)if(!was.skins?.includes(k)&&!given.has(k))gems+=skins[k[0]][k.slice(1)].gems||0;
  return gems
 }

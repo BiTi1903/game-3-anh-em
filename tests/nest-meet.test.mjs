@@ -199,6 +199,28 @@ test('A party is told to guests and neighbours, opens the things for all, and en
  ann.say({party:0});assert.deepEqual(word(bo),[{party:0,at:a}]);bo.take();assert.notEqual(bo.told.at(-1)[0],'');assert.equal(s.nest.feasting(a),false)
 });
 
+test('A party goes on while its owner is out, also after the object has rested, and is told when they are back',async t=>{
+ const s=street(t),kept=new Map(),word=ws=>ws.take().filter(d=>'party' in d||'works' in d);
+ s.ctx.storage={get:async k=>structuredClone(kept.get(k)),put:(k,v)=>kept.set(k,structuredClone(v))};let ready;s.ctx.blockConcurrencyWhile=run=>{ready=run()};
+ s.nest=new NestStreet(s.ctx);await ready;
+ const ann=s.join(a,'Ân',{share:'none'}),bo=s.join(b);ann.say({at:'',by:[],p:stand()});bo.say({at:a,by:[],p:stand()});ann.say({party:600});word(bo);
+ ann.readyState=3;s.nest.close(ann);assert.equal(word(bo).length,0);
+ s.nest=new NestStreet(s.ctx);await ready;assert.equal(s.nest.feasting(a),true);
+ // A guest who comes now may use the things and hears of the party. Rockets reach the others.
+ const cy=s.join(c);cy.say({at:a,by:[],p:stand()});assert.equal(word(cy).length,1);assert.equal(cy.told.at(-1)[0],'');
+ bo.say=d=>s.nest.message(bo,JSON.stringify(d));bo.say({works:7});assert.deepEqual(word(cy),[{works:7,at:a}]);
+ const back=s.join(a,'Ân',{share:'none'});back.say({at:'',by:[],p:stand()});const [d]=word(back);assert.equal(d.at,'');assert.ok(d.party>590000);
+ back.say({party:0});assert.equal(s.nest.feasting(a),false);assert.deepEqual(kept.get('parties'),[])
+});
+
+test('An owner lets one guest in by name, and a look at a home of the board makes no friend',t=>{
+ const s=street(t),ann=s.join(a,'Ân',{share:'none',allow:[]}),bo=s.join(b,'Bo',{share:'friends',friends:[]}),last=ws=>{ws.take();return ws.told.at(-1)?.[0]};
+ ann.say({at:'',by:[],p:stand()});bo.say({at:a,tour:true,by:[],p:stand()});assert.equal(last(bo),'none');
+ ann.say({share:'none',allow:[b]});assert.equal(last(bo),'');ann.say({share:'none',allow:[]});assert.equal(last(bo),'none');
+ bo.say({at:'',by:[],p:stand()});ann.say({at:b,by:[],p:stand()});assert.equal(last(ann),'friends','a tour is no friendship');
+ ann.say({at:'',by:[],p:stand()});bo.say({at:a,by:[],p:stand()});bo.say({at:'',by:[],p:stand()});ann.say({at:b,by:[],p:stand()});assert.equal(last(ann),'')
+});
+
 test('Every dance keeps the beat, stays near the ground and can be sent',()=>{
  for(const [name,move] of dances)for(let b=0;b<8;b+=.125){
   const p=move(b);for(const v of Object.values(p).flat())assert.ok(Number.isFinite(v)&&Math.abs(v)<7,name);

@@ -47,7 +47,12 @@ export function nestKeep(app){
   if(!from.length)return;
   // A house that is only on show at another place goes back first.
   if(app.putBack()){tone('undo');app.drawer();return}
-  app.closeReview();app.drop();const was=mine()&&placed(ui.home);to.push(ui.last);ui.last=from.pop();adopt(JSON.parse(ui.last));keep();tone('undo');count();app.bar();app.drawer();
+  app.closeReview();app.drop();const was=mine()&&placed(ui.home);const left=ui.last;to.push(left);ui.last=from.pop();adopt(JSON.parse(ui.last));keep();tone('undo');count();app.bar();app.drawer();
+  const back=from===ui.past,haul=ui.hauls?.find(q=>back?q.to===left&&q.from===ui.last:q.from===left&&q.to===ui.last);
+  if(haul){
+   ui.moveCredit=Math.max(0,(ui.moveCredit||0)+(back?haul.far:-haul.far));app.drawer();
+   if(back)toast('Nhà về chỗ cũ. '+haul.far+' ô đã trả được giữ lại cho lần dời tới trong lượt chơi này.');return
+  }
   // Taking back a purchase moves the piece, not the gold.
   if(!was)return;
   const now=placed(ui.home),id=Object.keys(was).find(id=>was[id]>(now[id]||0));if(id)toast('Đã cất '+items[id].name.toLowerCase()+' vào kho. Bạn vẫn sở hữu món này.')
@@ -67,7 +72,7 @@ export function nestKeep(app){
  }
  const rareNow=()=>mine()&&ui.known?.some(id=>isPrize(id)||canPay(items[id],user));
  function spend(price){
-  if(user.coins<price){tone('error');toast('Còn thiếu '+money(price-user.coins)+' vàng. Đơn của khách trả nhiều vàng lắm!');return false}
+  if(user.coins<price){tone('error');toast('Còn thiếu '+money(price-user.coins)+' vàng. Đơn khách trả nhiều vàng lắm!');return false}
   user.coins-=price;return true
  }
  // Pay for a piece or a finish, in gold or in diamonds.
