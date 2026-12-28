@@ -1,14 +1,14 @@
 // What lives around the player: sounds, the sky, the corner of the season, the guest of the day and parked vehicles.
-import {gameDate} from './clock.js?v=ecd3d052214a';
-import {petNames} from './pet-names.js?v=ecd3d052214a';
-import {nestPay} from './nest-data.js?v=ecd3d052214a';
-import {trouble} from './nest-hands.js?v=ecd3d052214a';
-import * as view from './nest-view.js?v=ecd3d052214a';
-import {money} from './nest-view.js?v=ecd3d052214a';
-import {plays,spells} from './nest-spells.js?v=ecd3d052214a';
-import {acts} from './nest-play.js?v=ecd3d052214a';
-import {partOf} from './nest-weather.js?v=ecd3d052214a';
-import {corners,finds,foundToday,pickUp,stageOf} from './nest-finds.js?v=ecd3d052214a';
+import {gameDate} from './clock.js?v=dab400c51a51';
+import {petNames} from './pet-names.js?v=dab400c51a51';
+import {nestPay} from './nest-data.js?v=dab400c51a51';
+import {trouble} from './nest-hands.js?v=dab400c51a51';
+import * as view from './nest-view.js?v=dab400c51a51';
+import {money} from './nest-view.js?v=dab400c51a51';
+import {plays,spells} from './nest-spells.js?v=dab400c51a51';
+import {acts} from './nest-play.js?v=dab400c51a51';
+import {partOf} from './nest-weather.js?v=dab400c51a51';
+import {corners,finds,foundToday,pickUp,stageOf} from './nest-finds.js?v=dab400c51a51';
 
 export function nestYard(app){
  const {ui,user,tone,toast,box,find,mine,keep,done,bar,side}=app;
@@ -51,6 +51,11 @@ export function nestYard(app){
  const visitorPay=()=>{const xp=Math.min(nestPay.guestMost,nestPay.guest+Math.floor(ui.score.total/nestPay.guestPer));return {xp,gold:xp*nestPay.guestGold}};
  function visitor(){
   const el=find('.nsVisitor'),day=gameDate(),here=mine()&&!ui.outing.on()&&!ui.scene.hero?.rest&&ui.mode==='walk'&&!ui.shooting,gift=here&&ui.state.day!==day,n=foundToday(ui.state.finds,day),seek=here&&!gift&&n<finds.most&&!ui.guide?.on;
+  const love=ui.ctx.kind==='guest'&&ui.love?.id===ui.ctx.id&&!ui.love.given&&ui.love.left>0&&ui.mode==='walk'&&!ui.outing.on()&&!ui.scene.hero?.rest&&!ui.shooting;
+  if(love){
+   el.hidden=false;el.dataset.do='love';
+   el.innerHTML='<i class="nsLove">'+view.icon('heart')+'</i><span><b>Thả tim cho nhà đẹp</b><small>'+(ui.love.n?money(ui.love.n)+' tim tuần này':'Chưa có tim tuần này')+'</small></span>';return
+  }
   el.hidden=!gift&&!seek;el.dataset.do=seek?'seek':'gift';if(el.hidden)return;
   if(seek){el.innerHTML=view.findChip(ui.scene.sky.season,n);return}
   const who=1+[...day].reduce((n,c)=>(n*31+c.charCodeAt(0))%9973,3)%(petNames.length-1),pay=visitorPay();

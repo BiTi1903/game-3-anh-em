@@ -1,13 +1,13 @@
 // The page over the home: its frame, the bar, the buttons for the view, the dock and the hint line.
-import {items,levels,isStair} from './nest-data.js?v=ecd3d052214a';
-import {riseOf} from './nest-rise.js?v=ecd3d052214a';
-import {judge,newJobs} from './nest-orders.js?v=ecd3d052214a';
-import * as view from './nest-view.js?v=ecd3d052214a';
-import {icon,money} from './nest-view.js?v=ecd3d052214a';
-import {nestScene} from './nest-scene.js?v=ecd3d052214a';
-import {outingHTML,outings} from './nest-outing.js?v=ecd3d052214a';
-import {lightsOf} from './nest-use.js?v=ecd3d052214a';
-import {guide as guideOf,guideHTML} from './nest-guide.js?v=ecd3d052214a';
+import {items,levels,isStair} from './nest-data.js?v=dab400c51a51';
+import {riseOf} from './nest-rise.js?v=dab400c51a51';
+import {judge,newJobs} from './nest-orders.js?v=dab400c51a51';
+import * as view from './nest-view.js?v=dab400c51a51';
+import {icon,money} from './nest-view.js?v=dab400c51a51';
+import {nestScene} from './nest-scene.js?v=dab400c51a51';
+import {outingHTML,outings} from './nest-outing.js?v=dab400c51a51';
+import {lightsOf} from './nest-use.js?v=dab400c51a51';
+import {guide as guideOf,guideHTML} from './nest-guide.js?v=dab400c51a51';
 
 export const modes=[['walk','walk','Dạo chơi'],['deco','sofa','Trang trí'],['build','hammer','Xây nhà'],['paint','brush','Sơn sửa'],['jobs','mail','Đơn khách']];
 export const views={
@@ -80,7 +80,7 @@ export function nestPage(app){
    app.watchRise()
   }
   const edit=ui.mode!=='walk'&&ui.ctx.kind!=='guest';
-  fill(find('.nsBack'),edit?'<button data-do="undo" aria-label="Hoàn tác" title="Hoàn tác · Ctrl + Z"'+(ui.past.length?'':' disabled')+'>'+icon('undo')+'</button><button data-do="redo" aria-label="Làm lại" title="Làm lại · Ctrl + Y"'+(ui.ahead.length?'':' disabled')+'>'+icon('redo')+'</button>':ui.mode==='walk'&&!free()?lamps()+'<button data-do="visit" aria-label="Bạn bè" title="Bạn bè">'+icon('friends')+'</button>':'');
+  fill(find('.nsBack'),edit?'<button data-do="undo" aria-label="Hoàn tác" title="Hoàn tác · Ctrl + Z"'+(ui.past.length?'':' disabled')+'>'+icon('undo')+'</button><button data-do="redo" aria-label="Làm lại" title="Làm lại · Ctrl + Y"'+(ui.ahead.length?'':' disabled')+'>'+icon('redo')+'</button>':ui.mode==='walk'&&!free()?lamps()+'<button data-do="beauty" aria-label="Nhà đẹp trong tuần" title="Nhà đẹp trong tuần">'+icon('trophy')+'</button><button data-do="visit" aria-label="Bạn bè" title="Bạn bè">'+icon('friends')+'</button>':'');
   side()
  }
  function side(){

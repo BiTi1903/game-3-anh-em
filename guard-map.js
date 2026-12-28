@@ -1,4 +1,4 @@
-import {lands,scenery,cottage,tree,dots,ball,oval,shape,line} from './guard-scene.js?v=ecd3d052214a';
+import {lands,scenery,cottage,tree,dots,ball,oval,shape,line} from './guard-scene.js?v=dab400c51a51';
 // The land behind the menus of Vườn Hộ Vệ. It fills the whole screen, the
 // buttons stand on it. Points run 0 to 1 inside `area`, the part of the screen
 // that the buttons leave free. The last point is the place behind the boss.

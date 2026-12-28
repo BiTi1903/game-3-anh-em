@@ -1,28 +1,28 @@
-import {hasTint,hasWood} from './nest-models.js?v=ecd3d052214a';
-import {useOf} from './nest-use.js?v=ecd3d052214a';
-import {isRow} from './nest-rows.js?v=ecd3d052214a';
-import {airWords,nextSky} from './nest-weather.js?v=ecd3d052214a';
-import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=ecd3d052214a';
-import {ic} from './art.js?v=ecd3d052214a';
-import {isStair,levelForFloor,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js?v=ecd3d052214a';
-import {bySquare,comfortOf,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=ecd3d052214a';
-import {manors} from './nest-manors.js?v=ecd3d052214a';
-import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js?v=ecd3d052214a';
-import {kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=ecd3d052214a';
-import {isSpecial} from './nest-spells.js?v=ecd3d052214a';
-import {shelfIds} from './nest-special.js?v=ecd3d052214a';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=ecd3d052214a';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=ecd3d052214a';
-import {sets,goals} from './nest-treasure.js?v=ecd3d052214a';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=ecd3d052214a';
-import {symbol} from './symbols.js?v=ecd3d052214a';
-import {emblem} from './nest-emblem.js?v=ecd3d052214a';
-import {parts as lessonParts,partsOf} from './nest-guide.js?v=ecd3d052214a';
-import {picture} from './nest-guide-art.js?v=ecd3d052214a';
-import {petNames} from './pet-names.js?v=ecd3d052214a';
-import {places} from './places.js?v=ecd3d052214a';
-import {shares} from './nest-share.js?v=ecd3d052214a';
-import {money} from './format.js?v=ecd3d052214a';
+import {hasTint,hasWood} from './nest-models.js?v=dab400c51a51';
+import {useOf} from './nest-use.js?v=dab400c51a51';
+import {isRow} from './nest-rows.js?v=dab400c51a51';
+import {airWords,nextSky} from './nest-weather.js?v=dab400c51a51';
+import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=dab400c51a51';
+import {ic} from './art.js?v=dab400c51a51';
+import {isStair,levelForFloor,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js?v=dab400c51a51';
+import {bySquare,comfortOf,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=dab400c51a51';
+import {manors} from './nest-manors.js?v=dab400c51a51';
+import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js?v=dab400c51a51';
+import {kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=dab400c51a51';
+import {isSpecial} from './nest-spells.js?v=dab400c51a51';
+import {shelfIds} from './nest-special.js?v=dab400c51a51';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=dab400c51a51';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=dab400c51a51';
+import {sets,goals} from './nest-treasure.js?v=dab400c51a51';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=dab400c51a51';
+import {symbol} from './symbols.js?v=dab400c51a51';
+import {emblem} from './nest-emblem.js?v=dab400c51a51';
+import {parts as lessonParts,partsOf} from './nest-guide.js?v=dab400c51a51';
+import {picture} from './nest-guide-art.js?v=dab400c51a51';
+import {petNames} from './pet-names.js?v=dab400c51a51';
+import {places} from './places.js?v=dab400c51a51';
+import {shares} from './nest-share.js?v=dab400c51a51';
+import {money} from './format.js?v=dab400c51a51';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  moon:'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z',
@@ -54,6 +54,7 @@ const paths={
  bao:'M3 8h10a2.700 2.700 0 1 0-2.700-2.700M3 12h15a2.800 2.800 0 1 1-2.800 2.800M3 16h7a2.500 2.500 0 1 1-2.500 2.500M18 5v.1M21 8v.1M15 21v.1M20 21v.1',nang:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600 19 19M5 19l1.400-1.400M17.600 6.400 19 5',
  xuan:'M12 12c-3-2-3-6 0-8 3 2 3 6 0 8ZM12 12c0-3.600 3.500-5.500 6.500-4 .500 3.500-2.500 5.500-6.500 4ZM12 12c3 2 3 6 0 8-3-2-3-6 0-8ZM12 12c-4 1.500-7-.500-6.500-4 3-1.500 6.500.400 6.500 4Z',ha:'M12 3a8 8 0 0 1 8 8H4a8 8 0 0 1 8-8ZM12 11v7a2.500 2.500 0 0 0 5 0',thu:'M5 19C4 10 9 4 20 4c0 11-6 16-15 15ZM5 19 14 10M10 14v-4M10 14h4',dong:'M12 4a3 3 0 0 1 2.300 5A4.500 4.500 0 0 1 12 19a4.500 4.500 0 0 1-2.300-10A3 3 0 0 1 12 4ZM12 13v.1M12 16v.1M10.900 6.500v.1M13.100 6.500v.1M4 8l4 4M20 8l-4 4',auto:'M20 12a8 8 0 1 1-2.400-5.700M20 3v4.500h-4.500M12 8v4l3 2',
  mua:'M7 15a4 4 0 0 1-.500-8A6 6 0 0 1 18 8.500 3.300 3.300 0 0 1 17.500 15M8 18l-1 3M12.500 18l-1 3M17 18l-1 3',
+ trophy:'M7 4h10v6a5 5 0 0 1-10 0zM7 6H3.500c0 3.500 1.200 5.200 3.800 5.500M17 6h3.500c0 3.500-1.200 5.200-3.800 5.500M12 15v3.500M8 20.500h8',
  lock:'M5 10.500h14V21H5zM8 10.500V7a4 4 0 0 1 8 0v3.500',star:'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.800z',
  gift:'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 7 7 6 7 4.500S9 2.500 12 7c3-4.500 5-4 5-2.500S15 7 12 7Z',
  friends:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21c0-4 3-7 7-7s7 3 7 7M16.500 4a3.500 3.500 0 0 1 0 6.600M18 14.500c2.500.800 4 3 4 6.500',
@@ -293,7 +294,7 @@ export function inspector(it,{state,free,ghost,shut,effects=[],coins,user,part:o
 }
 
 // ---- Sheets -------------------------------------------------------------------
-const sheet=(title,body,foot='')=>'<header><h2>'+title+'</h2><button data-do="shut" aria-label="Đóng">'+icon('close')+'</button></header><div class="nsBody">'+body+'</div>'+(foot?'<footer>'+foot+'</footer>':'');
+export const sheet=(title,body,foot='')=>'<header><h2>'+title+'</h2><button data-do="shut" aria-label="Đóng">'+icon('close')+'</button></header><div class="nsBody">'+body+'</div>'+(foot?'<footer>'+foot+'</footer>':'');
 const bar=(now,of)=>'<span class="nsBar"><i style="width:'+Math.min(100,now/of*100)+'%"></i></span>';
 // How to earn more of both. `want` is what the piece in hand still misses.
 export function purseSheet({coins,gems,want,topup,away}){
@@ -492,6 +493,7 @@ export const help=again=>sheet('Cách chơi',(again?'<div class="nsAgain">'+part
  ['up','Nâng cấp','Điểm ấm cúng đủ cao thì mở rộng đất, xây thêm tầng, đặt nhiều đồ hơn.'],
  ['wheel','Xe và đồ ngoài sân','Lại gần xe, xích đu, hồ bơi thì hiện nút để lái hoặc chơi. Bấm nút xuống để thôi.'],
  ['friends','Bạn bè','Bấm nút hai người ở góc phải lúc dạo chơi để xem ai đang online, tìm bạn theo tên và ghé chơi nhà bạn.'],
+ ['trophy','Nhà đẹp','Sang nhà bạn thì bấm Thả tim nếu thấy đẹp. Nút cúp cạnh nút bạn bè mở bảng nhà nhiều tim nhất tuần này và tuần trước, bấm Ghé để sang ngắm.'],
  ['lock','Ai được dùng đồ','Mặc định bạn bè ghé nhà dùng được đồ của bạn. Đổi thành tất cả mọi người hoặc chỉ mình bạn ở nút ba chấm.'],
  ['bridge','Nhà bạn bè','Có nhà bạn ở cạnh thì hai bên sân có cầu. Đi tới cầu hoặc chạm vào cầu để sang chơi. Ở góc Tổng quát, bấm nút T1 bên trái để đổi tầng, nhà mình và các nhà bên cùng hiện một tầng.'],
  ['xuan','Góc bốn mùa','Mỗi ngày có vài món theo mùa rơi trong sân, đi lại gần để nhặt. Nhặt nhiều thì cây đào, vườn hướng dương, góc Trung Thu và người tuyết lớn dần. Xem ở nút ba chấm.'],

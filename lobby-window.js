@@ -1,9 +1,9 @@
 // The shared window of the lobby, the short message at the top and the way a game is loaded.
-import {afterPaint} from './after-paint.js?v=ecd3d052214a';
-import {whenIdle} from './render-idle.js?v=ecd3d052214a';
-import {site} from './site.js?v=ecd3d052214a';
-import {drawFaces,ic} from './art.js?v=ecd3d052214a';
-import {money} from './format.js?v=ecd3d052214a';
+import {afterPaint} from './after-paint.js?v=dab400c51a51';
+import {whenIdle} from './render-idle.js?v=dab400c51a51';
+import {site} from './site.js?v=dab400c51a51';
+import {drawFaces,ic} from './art.js?v=dab400c51a51';
+import {money} from './format.js?v=dab400c51a51';
 
 export function lobbyWindow(app){
  const {ui,user,$,modal}=app;
