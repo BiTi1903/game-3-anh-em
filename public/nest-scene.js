@@ -18,7 +18,7 @@ import {shadeLayers} from './nest-shade.js';
 import {spells,cheers,splashes} from './nest-spells.js';
 import {loadClay} from './nest-sculpt.js';
 import {forgetSkins,texture} from './nest-skins.js';
-import {buildWalls,buildFloor,buildCeiling,buildRoof,buildIsland,lampPicture,tallRule,wallSides,freeGroup,forgetRoofs} from './nest-build.js';
+import {buildWalls,buildFloor,buildCeiling,buildRoof,buildIsland,lampPicture,gardenShade,tallRule,wallSides,freeGroup,forgetRoofs} from './nest-build.js';
 import {roomsOf,lotOf,risen,builtFloors,storey,wallHigh,cell,edge,footprint,groundAt,isDoor,kindAt,stairStep,isDeck,lean as leanOf} from './nest-rules.js';
 import {isTable} from './nest-hands.js';
 import {beyond,holds,inside,laden,placesOf} from './nest-tops.js';
@@ -146,8 +146,10 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   shape=cutKey();bigs=null;stale.clear();shade=true;fixed=false;
   const r=Math.hypot(lot.w,lot.d)/2+2.2,cam=sun.shadow.camera;cam.left=cam.bottom=-r;cam.right=cam.top=r;cam.near=.5;cam.far=r*2+34;cam.updateProjectionMatrix();around.past.value=.5/(cam.far-cam.near);air.sunPlace()
  }
+ const closeUp=()=>out.now?.r?out.now.r.fly?22:14:W<H?10:8;
+ let patches=null;
  function light(lot){
-  if(cpu)return;
+  if(cpu){patches?.removeFromParent();patches?.geometry.dispose();patches=gardenShade(home,out.now?.kind==='ride'?out.now.it.n:heldId);if(patches)extras.add(patches);return}
   const box=mapBox(lot);
   const rows=risen(home,level);lampMap?.dispose();lampMap=lampPicture({...home,items:[...home.items,...cornerLamp(home,level,outdoors(),bloom.stage(outdoors()))]},rows,box,out.now?.kind==='ride'?out.now.it.n:heldId);
   roofMap?.dispose();roofMap=roofPicture(home,rows,box,rooms);
@@ -822,10 +824,12 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   pan(dx,dy){const x=W/2,y=H/2;rig.drag({x,y},{x:x+dx,y:y+dy});dirty=2},
   // How a walk looks from above: the house in the middle, as far as the player
   // stays in the picture.
+  // Does the view still rest on the player, as `locate` left it?
+  get close(){if(!hero||rig.chase)return false;const who=strolling();return goal.dist<=closeUp()+.5&&Math.hypot(goal.x-who.x,goal.z-who.z)<1.5},
   locate(){
    if(!hero||rig.chase)return;
    if(storeyOn()!==hero.f)api.set({f:hero.f});
-   const who=strolling(),dist=out.now?.r?out.now.r.fly?22:14:W<H?10:8;
+   const who=strolling(),dist=closeUp();
    api.frameAll({x:who.x,z:who.z,y:who.up,dist,pitch:slope(dist)})
   },
   frameWalk(){
@@ -901,7 +905,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   stop(){
    alive=false;cancelAnimationFrame(frame);canvas.removeEventListener('webglcontextlost',lost);leave();crowd.clear();S.kit?.dispose(scene);
    for(const at of parts.floors)for(const key of ['walls','floor'])if(at[key])freeGroup(at[key]);for(const r of parts.roofs)if(r)freeGroup(r);if(parts.island)freeGroup(parts.island);
-   forget();forgetSkins();forgetRoofs();lampMap?.dispose();roofMap?.dispose();for(const map of shared)map.dispose();lane.clear();uncut();charm.end();field?.dispose();crate?.end();shades?.end();if(parts.corner)freeGroup(parts.corner);yard.end();air.end();sun.shadow.map?.dispose();for(const m of Object.values(paint))if(m.isMaterial)m.dispose();
+   forget();forgetSkins();forgetRoofs();patches?.geometry.dispose();lampMap?.dispose();roofMap?.dispose();for(const map of shared)map.dispose();lane.clear();uncut();charm.end();field?.dispose();crate?.end();shades?.end();if(parts.corner)freeGroup(parts.corner);yard.end();air.end();sun.shadow.map?.dispose();for(const m of Object.values(paint))if(m.isMaterial)m.dispose();
    renderer.dispose();renderer.forceContextLoss()
   }
  };

@@ -87,7 +87,8 @@ export function nestModes(app){
  let inside=false,looked=0,offered=0;
  function indoors(){
   const now=performance.now();if(now-looked<300)return;looked=now;
-  const el=find('.nsEyes'),h=ui.scene.hero,calm=ui.mode==='walk'&&h&&camera()!=='first'&&!ui.arriving&&!ui.guide?.on&&!ui.sheetName&&!ui.shooting&&!ui.scene.playing;if(!el)return;
+  if(ui.mode==='walk'&&camera()==='free'&&ui.scene.close!==ui.close){ui.close=ui.scene.close;side()}
+  const el=find('.nsEyes'),h=ui.scene.hero,calm=ui.mode==='walk'&&h&&camera()!=='first'&&!ui.arriving&&!ui.guide?.on&&!ui.sheetName&&!ui.shooting&&!ui.scene.playing&&find('.nsCall').hidden;if(!el)return;
   if(!calm){el.hidden=true;return}
   const was=inside;inside=!!ui.scene.rooms(h.f)?.at(h.x,h.z)?.inside;
   if(inside&&!was&&!ui.unpeeked&&(!offered||now-offered>20000)){

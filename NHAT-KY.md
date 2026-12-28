@@ -2,6 +2,33 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 28/12/2026 · Tổ Ấm: 21 món trang trí phẩm cao nhất (PR 144)
+
+- Kệ **Cảnh ngoài trời** thêm 10 món: Hàng rào pha lê cực quang (nối cột như các hàng rào khác), Đèn đường ngân hà, Đèn cánh thiên thần, Đèn cá chép hóa rồng, Tháp đồng hồ ánh trăng, Cổng song phượng (đi qua được), Thuyền hoa đăng (hai người ngồi), Cây pha lê bảy sắc, Đài phun kỳ lân, Nhà kính pha lê.
+- Kệ **Lấp lánh** thêm 11 món: Tranh biển sống động, Đèn hạc ngậm ngọc, Vách thác ánh sáng, Sofa cánh hồng (ba chỗ), Quầy nước đá ngọc, Bàn tiệc pha lê (bốn chỗ), Bồn tắm hoa sen pha lê (ngâm được), Cột bể sứa dạ quang, Thư viện cây cổ thụ, Đèn chùm thiên hà, Giường thiên nga hoàng gia (hai chỗ).
+- Giá 7.800 đến 17.000 vàng hoặc 300 đến 460 kim cương, riêng hàng rào 900 vàng một đoạn. Mở ở nhà cấp 4 đến 9. Giá là số tạm, sửa trong admin.
+- Món nào cũng có phần cử động hoặc ánh sáng riêng ban đêm. 15 món có hiệu ứng riêng khi chạm.
+- Chưa thử trên điện thoại thật, chưa đo độ mượt khi bày nhiều món cùng lúc trên máy yếu, chưa nghe tiếng bằng tai.
+
+## 28/12/2026 · Tổ Ấm: dùng xong thì để tại chỗ hoặc về chỗ cũ (PR 142)
+
+- Chủ nhà lái xe, cưỡi ngựa, đẩy xe hàng tới chỗ khác rồi xuống thì hiện hai nút bằng nhau: **Về chỗ cũ** và **Để tại đây**. Không chọn trong 20 giây hoặc làm việc khác thì món đồ ở lại chỗ vừa dừng.
+- Khách dùng đồ nhà bạn xong thì món đồ tự về chỗ cũ, có dòng báo. Trước đây máy của khách vẫn thấy xe nằm ở chỗ khách dừng.
+- Món về chỗ cũ có ánh sáng lấp lánh. Người đứng đúng chỗ đó tự bước sang bên. Nếu có bạn vừa lên xe thì xe ở lại.
+- Đồ khác (ghế, đàn, bếp, đồ cầm tay) không đổi chỗ khi dùng nên không hỏi.
+- Chưa thử trên điện thoại thật và bằng hai máy thật cùng lúc.
+
+## 28/12/2026 · Tổ Ấm: sửa theo báo cáo đồ họa (PR 141)
+
+- Đốm trắng cạnh đầu giường, sofa, trên mái là quầng sáng của món theo mùa ngoài sân, trước đây vẽ xuyên tường. Nay tường che được, và món mới nằm cách nhà ít nhất 0,75 m khi còn chỗ.
+- Mái ngói ban đêm không còn nhận đèn của phòng bên dưới nên hết sáng thành mảng, thêm chút ánh trăng để ngói giữ màu.
+- Ba nhà khởi đầu (chỉ người chọn nhà mới nhận): Nhà gỗ dời cửa sổ khỏi tủ, thêm đèn tường phòng tắm và hai cửa sổ tròn ở mặt tiền. Nhà quê thêm thảm sọc dưới bộ ghế mây và lối đá sang góc phải. Vẽ lại ảnh chọn nhà.
+- Mọi nhà: thảm mây có viền tím xám, Cửa hồng có khung đậm hơn, mép tường cắt và mép sàn sậm hơn để tách khỏi tuyết, chỉ giữa các tầng dày hơn, chân tường tầng trệt sậm hơn.
+- Nút định vị: đang ngắm nhân vật thì bấm nữa để xem toàn khu đất. Lên cấp thì phần đất mới sáng 6 giây. Gợi ý góc thứ nhất chờ khi đang có lời mời ngắm thú.
+- Máy không có GPU: đồ ngoài sân có bóng mềm sát đất, đo khoảng 4,3 lên 5 ms một lượt vẽ trên máy ảo.
+- Không làm: mẫu sân tùy chọn, tầng trên lùi vào, màu sàn theo tầng. Hồ bơi mới đã có dải đậm ở thành trong. Cây tạo hàng rào là do cách bày của cảnh thử.
+- Chưa thử trên điện thoại thật và máy có card đồ họa.
+
 ## 28/12/2026 · Tổ Ấm: đi dạo nhẹ hơn, bóng nắng đẹp hơn, bảng Thêm mới (PR 140)
 
 - Bóng của tường, cây, đồ đứng yên giữ sẵn, lúc đi dạo chỉ vẽ lại bóng của người và vật cử động. Nhà Long Cung có hai nhà bên: phần vẽ bóng mỗi khung từ khoảng 460.000 xuống 79.000 tam giác, và bóng nhân vật đi theo từng khung hình. Khi trời chuyển màu mà mặt trời chưa đổi chỗ thì không vẽ lại bóng.

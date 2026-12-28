@@ -11,6 +11,7 @@ import {jewels} from './nest-jewels.js';
 import {instruments} from './nest-instruments.js';
 import {scenery} from './nest-scenery.js';
 import {pools} from './nest-pools.js';
+import {regal} from './nest-regal.js';
 import {treats} from './nest-treats.js';
 // How every piece of Tổ Ấm looks. A model faces +z, stands on y=0 and fits the
 // size in nest-data.js. `a` is the colour a player may change, `w` its wood.
@@ -281,7 +282,7 @@ export const models={
  rugs:[0xe8a890,0,(k,p)=>{k.box(0,0,0,2.4,.013,1.6,cloth(p.ad),.005);k.box(0,0,0,2.26,.0155,1.46,cloth(p.a),.004);k.box(0,0,0,2.02,.0175,1.22,cloth(p.al),.003);k.box(0,0,0,1.96,.019,1.16,cloth(p.a),.003);for(let i=0;i<24;i++)for(const s of sides)k.box(s*1.22,0,-.76+i*.066,.05,.008,.02,W,.003)}],
  rugstripe:[0xffb3c1,0,(k,p)=>{for(let i=0;i<9;i++)k.box(-.98+i*.244,0,0,.244,.016,1.4,cloth([p.a,W,sun,W,0x9ad7bd,W,0x8cc4ef,W,p.a][i]),.004);for(let i=0;i<20;i++)for(const s of sides)k.box(-1.04+i*.11,0,s*.72,.03,.008,.06,W,.003)}],
  rugheart:[0xf58fa8,0,(k,p)=>{k.at(0,.0,.02,{rx:-pi/2},()=>{k.slab(0,0,0,'heart',1.6,1.55,.014,cloth(p.a),.004);k.slab(0,.01,.006,'heart',1.32,1.28,.012,cloth(p.al),.003)})}],
- rugcloud:[0xfafcff,0,(k,p)=>{k.at(0,0,-.05,{rx:-pi/2},()=>{k.slab(0,0,0,'cloud',2.2,1.75,.016,cloth(p.ad),.004);k.slab(0,.01,.006,'cloud',2.04,1.58,.014,cloth(p.a),.004)})}],
+ rugcloud:[0xfafcff,0,(k,p)=>{k.at(0,0,-.05,{rx:-pi/2},()=>{k.slab(0,0,0,'cloud',2.2,1.75,.016,cloth(lilac(p.a)),.004);k.slab(0,.01,.006,'cloud',2.04,1.58,.014,cloth(p.a),.004)})}],
  rugflower:[0xffa9bd,0,(k,p)=>{k.at(0,0,0,{rx:-pi/2},()=>{k.slab(0,0,0,'flower',1.8,1.8,.014,cloth(p.a),.004);k.slab(0,0,.006,'flower',1.34,1.34,.011,cloth(p.al),.003);k.dot(0,0,.021,.26,cloth(sun),26)})}],
  rugroyal:[0x9c3a48,0,(k,p)=>{const g=0xe0b45c,n=0x33456b;k.box(0,0,0,2.8,.013,1.9,cloth(p.ad),.005);k.box(0,0,0,2.68,.0155,1.78,cloth(g),.003);k.box(0,0,0,2.6,.017,1.7,cloth(n),.003);k.box(0,0,0,2.2,.0185,1.3,cloth(g),.003);k.box(0,0,0,2.14,.02,1.24,cloth(p.a),.003);k.at(0,.021,0,{rx:-pi/2},()=>{gem(k,0,0,0,.72,cloth(g),.5);gem(k,0,0,.001,.64,cloth(n),.44);k.slab(0,0,.001,'flower',.44,.44,.002,cloth(p.al),0);k.dot(0,0,.004,.07,cloth(g),12);corners(.82,.42,(x,y)=>{k.slab(x,y,0,'flower',.26,.26,.002,cloth(g),0);k.dot(x,y,.003,.05,cloth(n),10)});for(let i=0;i<10;i++)for(const s of sides)gem(k,-1.08+i*.24,s*.755,-.003,.05,cloth(p.al));for(let i=0;i<6;i++)for(const s of sides)gem(k,s*1.2,-.52+i*.21,-.003,.05,cloth(p.al))});for(let i=0;i<28;i++)for(const s of sides)k.box(s*1.42,0,-.9+i*.066,.05,.008,.022,cream,.003)}],
  rugbear:[0xc99466,0,(k,p)=>{k.ball(0,.012,.08,.56,.022,.6,cloth(p.a),26);for(const s of sides){k.at(s*.58,.012,-.28,{ry:s*.9},()=>k.ball(0,0,0,.15,.02,.3,cloth(p.a),14));k.at(s*.52,.012,.6,{ry:-s*.6},()=>k.ball(0,0,0,.15,.02,.28,cloth(p.a),14))}k.ball(0,.05,-.62,.28,.09,.24,cloth(p.a),18);for(const s of sides){k.ball(s*.2,.08,-.8,.08,.05,.07,cloth(p.a),10);k.ball(s*.2,.1,-.79,.045,.035,.04,cloth(p.al),9);k.ball(s*.1,.125,-.6,.02,.015,.022,K,8)}k.ball(0,.11,-.48,.11,.045,.085,cloth(p.al),12);k.ball(0,.15,-.44,.035,.02,.025,K,8);k.ball(0,.014,.1,.36,.024,.4,cloth(p.al),20)}],
@@ -451,9 +452,11 @@ function blossom(k,c,pot2,light){
  for(let i=0;i<5;i++){const [x,y,z]=tips[i*7+2];k.rod(x,y,z,x,y-.13,z,.003,sun,{s:4});k.box(x,y-.24,z,.055,.1,.01,red,.004);k.box(x,y-.2,z+.004,.02,.02,.008,sun,.002)}
  for(let i=0;i<10;i++)k.ball(Math.sin(i*2.4)*.42,.008,Math.cos(i*2.4)*.42,.025,.005,.02,c,5)
 }
+// The rim of a pale rug: the same colour with a little lilac shade, so that it shows on a pale floor.
+const lilac=c=>[16,8,0].reduce((n,i)=>n|Math.round((c>>i&255)*.62+(0x7a6cae>>i&255)*.38)<<i,0);
 const brushes={pi,tau,sides,shade,around,corners,glow,glass,gloss,cloth,wood,metal,G,S,K,W,red,sun,leaf1,leaf2,leaf3,bark,flame,bedding,pillow,screenOf,wheel,tassel,legs,trunk,treeCrown,D};
 const fine={...brushes,...cuts(brushes)};
-Object.assign(models,wonders(brushes),outdoor(brushes),tourers(brushes),supers(brushes),jewels(fine),scenery(fine),instruments(fine),pools(fine),treats(fine));
+Object.assign(models,wonders(brushes),outdoor(brushes),tourers(brushes),supers(brushes),jewels(fine),scenery(fine),instruments(fine),pools(fine),treats(fine),regal(fine));
 const cache=new Map();
 // One geometry per piece and colour, shared by every copy in the house.
 // `hung` leaves off the foot that a piece on the wall has no use for. `star` is 1 or 2 for a
