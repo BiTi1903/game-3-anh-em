@@ -10,6 +10,12 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Đảo San Hô: đồ trang trí cấp 2 có đế bạc, ngọc trai, pha lê, cấp 3 có bệ vàng, pha lê lớn và vòm sáng. Đảo Pet: công trình cấp 2 có nền bạc, hoa và đèn, cấp 3 có bậc vàng, pha lê và sao trên nóc. Đảo Mây: vẽ lại chậu cấp 2, 3, 4, cấp 4 là chậu vàng. Giá ba nơi này giữ nguyên.
 - Chưa thử trên điện thoại thật, chưa đo độ mượt của nhà có nhiều món 3 sao.
 
+## 28/12/2026 · Tổ Ấm: hồ bơi thật cho Biệt thự trong suốt (PR 134)
+
+- Biệt thự trong suốt có **Hồ vô cực chân trời** thay cho bể vầy: bơi được bốn người, có Nhảy lộn vòng. Sân gỗ rộng thêm một mét, hai ghế nằm và bàn dù dời ra sau hồ. Giá nhà giữ nguyên.
+- Ai đã mua nhà này được tặng hồ mới một lần khi vào Tổ Ấm. Bể vầy còn ở chỗ cũ và sân còn trống thì hồ tự thay vào, cả trong Bản thiết kế. Sân đã sửa thì hồ nằm trong Kho. Bể vầy cũ không mất, cũng nằm trong Kho.
+- Ảnh ngày và đêm của mẫu nhà đã vẽ lại.
+- Đã vào nhà mua từ trước và bơi thử trên máy ảo ở khung 390 x 844, 844 x 390 và 1272 x 605. Mua mới nhà này chỉ kiểm bằng test tự động. Chưa thử trên điện thoại thật.
 ## 28/12/2026 · Tổ Ấm: sửa theo bản review (PR 133)
 
 - Thưởng: lần đầu đạt 3 sao mỗi bài đàn được 40, 80 hoặc 120 vàng và 5, 10 hoặc 15 EXP theo độ khó, sửa trong admin. Ba nhà đứng đầu Nhà đẹp tuần trước đeo cúp trên bảng tên, không thưởng vàng.
