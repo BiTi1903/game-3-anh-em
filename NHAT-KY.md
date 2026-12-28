@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 28/12/2026 · Nâng cấp trang trí đáng tiền (PR @@)
+## 28/12/2026 · Nâng cấp trang trí đáng tiền (PR 136)
 
 - Tổ Ấm: món 2 sao thành **Bạc băng** (gỗ, kim loại hóa ngọc trai và bạc, có bệ và pha lê), 3 sao thành **Vàng ngọc** (khung vàng, sao, hồng ngọc, viền sáng). Tranh có khung, đèn trần có vòng treo, thảm có viền, xe có vòng sáng đi theo. Trước đây chỉ thêm vài đốm sáng.
 - Giá nâng sao giảm từ 1,5 và 3 lần giá món đồ còn 0,4 và 0,8 lần, sửa trong admin. Món đã nâng tự có vẻ ngoài mới, không hoàn lại vàng chênh.
