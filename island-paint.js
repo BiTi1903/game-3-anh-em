@@ -1,10 +1,10 @@
 // One frame of an island: finish the ground step by step, pose every resident, then draw.
-import {interacting} from './calm.js?v=b01db981fc0b';
-import {present} from './frame-meter.js?v=b01db981fc0b';
-import {park} from './park.js?v=b01db981fc0b';
-import {shoreArt} from './pet-islands.js?v=b01db981fc0b';
-import {auraTime} from './pet-aura.js?v=b01db981fc0b';
-import {petReady} from './pet-rest.js?v=b01db981fc0b';
+import {interacting} from './calm.js?v=acf15f1cbf80';
+import {present} from './frame-meter.js?v=acf15f1cbf80';
+import {park} from './park.js?v=acf15f1cbf80';
+import {shoreArt} from './pet-islands.js?v=acf15f1cbf80';
+import {auraTime} from './pet-aura.js?v=acf15f1cbf80';
+import {petReady} from './pet-rest.js?v=acf15f1cbf80';
 
 export function islandPaint(app){
  const {
@@ -66,17 +66,16 @@ export function islandPaint(app){
   const dt=pacing.due(now,view.dirty);
   if(!dt)return;
   const nextScale=motion.matches?1:pacing.scale;
-  if(view.scale!==nextScale){
-   view.scale=nextScale;
+  if(view.scale!==nextScale||view.resized){
+   view.scale=nextScale;view.resized=false;
    if(renderer.cpu)renderer.setSize(view.width,view.height,false,view.scale);
-   else renderer.setPixelRatio(view.ratio*view.scale);
+   else renderer.setDrawingBufferSize(view.width,view.height,view.ratio*view.scale);
    if(!view.bakeLand&&view.scale<1){view.bakeLand=true;view.rebuild=true}
    else if(view.bakeLand&&view.target&&canvas.width>view.target.width*1.32)view.rebuild=true
   }
   view.dirty=false;
   const t=now/1000;
   const reduced=motion.matches;
-  if(!reduced)auraTime.value=t;
   if(!waiting){
    if(view.bakeLand&&view.rebuild&&reuseTerrain()){scene.background=view.target.texture;scenery(false);view.rebuild=false}
    if(!view.bakeLand||view.rebuild){sunlight();terrain().animate(reduced?0:t);view.where.animate(reduced?0:t)}
@@ -100,6 +99,8 @@ export function islandPaint(app){
   if(view.shadows)view.shadows.instanceMatrix.needsUpdate=true;
   if(view.quest)view.quest.paint(reduced?0:t,view.rx,view.rz,view.width,view.height);
   liven(reduced?0:t,!waiting&&!view.quest);
+  // Posing or baking a pet above may have moved this shared clock.
+  auraTime.value=reduced?0:t;
   renderer.render(scene,camera);
   view.quest?.hide();
   gate.submitted();present(canvas,now);

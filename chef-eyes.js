@@ -1,7 +1,7 @@
 // Eyes, brows, blush and glasses, laid on the round face.
-import * as T from './three.module.min.js?v=b01db981fc0b';
-import {brass,espresso,ivory,navy,peach,pi,wood} from './model-colors.js?v=b01db981fc0b';
-import {eyes} from './closet.js?v=b01db981fc0b';
+import * as T from './three.module.min.js?v=acf15f1cbf80';
+import {brass,espresso,ivory,navy,peach,pi,wood} from './model-colors.js?v=acf15f1cbf80';
+import {eyes} from './closet.js?v=acf15f1cbf80';
 
 export function chefGaze(kit,who){
  const {top,iris,expression}=who;

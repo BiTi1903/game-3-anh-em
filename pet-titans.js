@@ -1,6 +1,6 @@
-import * as T from './three.module.min.js?v=b01db981fc0b';
-import {arc} from './pet-look.js?v=b01db981fc0b';
-import {flick} from './pet-motion.js?v=b01db981fc0b';
+import * as T from './three.module.min.js?v=acf15f1cbf80';
+import {arc} from './pet-look.js?v=acf15f1cbf80';
+import {flick} from './pet-motion.js?v=acf15f1cbf80';
 
 // Six more companions of the highest rank: a fire dragon, an ice phoenix and
 // four dinosaurs. Unlike the five-coloured guardians each one shines in a light
@@ -27,21 +27,27 @@ export function titan(id,api){
   const across=compact?2:4,rows=ribs[0].length,at=[],shade=[],index=[],tones=ramp.map(c=>new T.Color(c));
   const mix=k=>{const q=min(tones.length-1.001,max(0,k*(tones.length-1))),i=Math.floor(q);return tones[i].clone().lerp(tones[i+1],q-i)};
   const width=(ribs.length-1)*across+1;
-  for(const face of [1,-1])for(let j=0;j<rows;j++)for(let i=0;i<width;i++){
+  for(let face=0;face<2;face++)for(let j=0;j<rows;j++)for(let i=0;i<width;i++){
    const r=min(ribs.length-2,Math.floor(i/across)),u=i/across-r,a=ribs[r],b=ribs[r+1],v=j/(rows-1),dip=1-sag*sin(PI*u)*v;
    const o=a[0],to=k=>(a[j][k]*(1-u)+b[j][k]*u-o[k])*dip+o[k];
-   at.push(to(0),to(1),to(2)+face*.003-lift*sin(PI*u));
+   at.push(to(0),to(1),to(2)-lift*sin(PI*u));
    const c=mix(v*.92+.08*sin(PI*u));shade.push(c.r,c.g,c.b)
   }
   for(const face of [0,1])for(let j=0;j<rows-1;j++)for(let i=0;i<width-1;i++){
    const a=face*rows*width+j*width+i,b=a+1,c=a+width,d=c+1;
    index.push(...(face?[a,c,b,b,c,d]:[a,b,c,b,d,c]))
   }
-  const geo=new T.BufferGeometry();geo.setIndex(index);
-  geo.setAttribute('position',new T.Float32BufferAttribute(at,3));geo.setAttribute('color',new T.Float32BufferAttribute(shade,3));
-  // Wind both faces outwards whichever way the ribs run.
+  const geo=new T.BufferGeometry(),place=new T.Float32BufferAttribute(at,3);
+  geo.setIndex(index);geo.setAttribute('position',place);geo.setAttribute('color',new T.Float32BufferAttribute(shade,3));
   geo.computeVertexNormals();
-  if(geo.attributes.normal.getZ(width)<0){for(let i=0;i<index.length;i+=3)[index[i],index[i+1]]=[index[i+1],index[i]];geo.setIndex(index);geo.computeVertexNormals()}
+  // Part the faces along their own normals. Parted along z, a fold that turns
+  // sideways would put the back in front. Then join them all round the edge, or
+  // a view from the side looks in between.
+  const out=geo.attributes.normal,far=rows*width,hem=(a,b)=>index.push(b,a,a+far,b,a+far,b+far);
+  for(let i=0;i<place.count;i++)place.setXYZ(i,place.getX(i)+out.getX(i)*.003,place.getY(i)+out.getY(i)*.003,place.getZ(i)+out.getZ(i)*.003);
+  for(let i=0;i<width-1;i++){hem(i,i+1);hem(far-width+i+1,far-width+i)}
+  for(let j=0;j<rows-1;j++){hem(j*width+width-1,(j+1)*width+width-1);hem((j+1)*width,j*width)}
+  geo.setIndex(index);geo.computeVertexNormals();
   const m=kit.mesh(p,geo,kit.tinted,0,0,0);m.userData.tinted=true;return m
  }
  // One cut stone, dark at the root and bright at the point.
@@ -51,7 +57,8 @@ export function titan(id,api){
   const face=(...list)=>{for(const [v,c] of list){at.push(...v);shade.push(c.r,c.g,c.b)}};
   for(let i=0;i<6;i++){
    const j=(i+1)%6,edge=i%2?mid:mid.clone().lerp(to,.3);
-   face([foot[i],from],[belt[i],edge],[foot[j],from]);face([foot[j],from],[belt[i],edge],[belt[j],edge]);face([belt[i],edge],[point,to],[belt[j],edge])
+   face([foot[i],from],[belt[i],edge],[foot[j],from]);face([foot[j],from],[belt[i],edge],[belt[j],edge]);face([belt[i],edge],[point,to],[belt[j],edge]);
+   if(i&&i<5)face([foot[0],from],[foot[i],from],[foot[j],from])
   }
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(at,3));geo.setAttribute('color',new T.Float32BufferAttribute(shade,3));geo.computeVertexNormals();
   kit.mesh(g,geo,kit.tinted,0,0,0).userData.tinted=true;
@@ -191,7 +198,7 @@ export function titan(id,api){
   // Tyrant of amber: the body leans forward over two heavy legs.
   const amber=[0xb8500e,0xffb02a],spark=glow(0xffe38a);
   head.position.set(0,.2,.13);
-  tube(body,[[0,.12,.05],[0,.03,.03],[0,-.05,-.03],[0,-.07,-.12]],[.092,.128,.15,.112],coat,{seg:20,fine:16});
+  tube(body,[[0,.12,.06],[0,.04,.03],[0,-.035,-.035],[0,-.092,-.11]],[.092,.128,.15,.112],coat,{seg:20,fine:16});
   tube(body,[[0,.112,.088],[0,.03,.074],[0,-.05,.022],[0,-.1,-.05]],[.066,.1,.122,.07],belly,{seg:20,fine:16});
   for(let j=0;j<4;j++)arc(kit,body,0,.075-j*.04,.166+.012*sin(j*.9)-(j>2?.012:0),.058+.006*j,.0035,0xe6c48e,true);
   api.skull(.166,.142,.156);
@@ -351,7 +358,7 @@ export function titan(id,api){
     for(const [u,v] of outline){at.push(u,v,f*d*.5);q=low.clone().lerp(high,max(0,min(1,v*1.05)));shade.push(q.r,q.g,q.b)}
     for(let i=0;i<8;i++)index.push(...(f>0?[o,o+1+i,o+1+(i+1)%8]:[o,o+1+(i+1)%8,o+1+i]))
    }
-   for(let i=0;i<8;i++){const a=1+i,b=1+(i+1)%8;index.push(a,9+b,b,a,9+a,9+b)}
+   for(let i=0;i<8;i++){const a=1+i,b=1+(i+1)%8;index.push(a,b,9+b,a,9+b,9+a)}
    const flat=index.flatMap(i=>at.slice(i*3,i*3+3)),tone=index.flatMap(i=>shade.slice(i*3,i*3+3)),geo=new T.BufferGeometry();
    geo.setAttribute('position',new T.Float32BufferAttribute(flat,3));geo.setAttribute('color',new T.Float32BufferAttribute(tone,3));geo.computeVertexNormals();
    const m=kit.mesh(g,geo,kit.tinted,0,0,0);m.userData.tinted=true

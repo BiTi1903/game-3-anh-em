@@ -1,8 +1,8 @@
 // What a feature still asks for once the character level has opened its door. The
 // gift box, the level notice and the screen it leads to all read the same rules.
-import {gates,petLevel,pointsLeft,points,tabNeed} from './farm.js?v=b01db981fc0b';
-import {aquarium,level,reefMilestones} from './aquarium.js?v=b01db981fc0b';
-import {reefHints} from './play-guide.js?v=b01db981fc0b';
+import {gates,petLevel,pointsLeft,points,tabNeed} from './farm.js?v=acf15f1cbf80';
+import {aquarium,level,reefMilestones} from './aquarium.js?v=acf15f1cbf80';
+import {reefHints} from './play-guide.js?v=acf15f1cbf80';
 
 const tabs={workshop:1,orders:2,cargo:2,farmQuests:4,press:1};
 const reefSteps={dive:4,decor:8,breed:16};

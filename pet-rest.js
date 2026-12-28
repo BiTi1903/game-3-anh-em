@@ -1,10 +1,12 @@
-import * as T from './three.module.min.js?v=b01db981fc0b';
-import {collect,decode} from './model-pack.js?v=b01db981fc0b';
-import {traits} from './pet-traits.js?v=b01db981fc0b';
-import {loadModel} from './model-store.js?v=b01db981fc0b';
-import {offscreen} from './preview-queue.js?v=b01db981fc0b';
+import * as T from './three.module.min.js?v=acf15f1cbf80';
+import {collect,decode} from './model-pack.js?v=acf15f1cbf80';
+import {traits} from './pet-traits.js?v=acf15f1cbf80';
+import {loadModel} from './model-store.js?v=acf15f1cbf80';
+import {offscreen} from './preview-queue.js?v=acf15f1cbf80';
 
-// A resident that stands far away is one still, simplified mesh. The build
+// A resident that stands far away is one still mesh with the exact shape of the
+// live one. Eyes, lids and plumes lie a hair above each other, so vertices that
+// move at all would show the inside of the pet. The build
 // prepares every form a player can own. A pet with an inherited colour is
 // rare, so the preview worker or the island itself makes it when needed.
 export const petFile=(id,grade,mastery)=>['pet',id,grade,mastery].join('-');
@@ -17,16 +19,22 @@ export function measure(rig){
  const diameter=Math.max(size.x,size.y,.4);
  return {diameter,foot:-box.min.y/diameter}
 }
-// The two rings of an evolved pet read as a selection. Leave them out.
-export function rest(kit,body,rig,target,step){
- rig.animate(1.15);
+// The moment of the cycle a still model is taken from.
+export const restTime=1.15;
+// The two rings of an evolved pet read as a selection, and its sparks would hang
+// still in the air. Leave both out.
+export function rest(kit,body,rig,target){
+ rig.animate(restTime);
+ const sparks=rig.getObjectByName('stardust');
  if(rig.evolutionSeal)rig.evolutionSeal.visible=false;
- kit.snapshot(body,target,step);
+ if(sparks)sparks.visible=false;
+ kit.snapshot(body,target);
+ if(sparks)sparks.visible=true;
  return target
 }
 export function restingPet(kit,id,grade,mastery,kin=0){
  const body=new T.Group(),rig=kit.petModel(body,id,grade,mastery,kin);
- const meta=measure(rig),still=rest(kit,body,rig,new T.Group(),meta.diameter*.036);
+ const meta=measure(rig),still=rest(kit,body,rig,new T.Group());
  const data=collect(still,{material:()=>'batch',meta});
  kit.clear(body);kit.clear(still);
  return data

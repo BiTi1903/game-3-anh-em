@@ -1,21 +1,21 @@
 // The live view of one pet island: opening it, choosing a pet and closing it.
 // `view` is what the island shows now, `app` holds what the parts offer each other, the
 // same way as the farm screen in pet-farm.js.
-import * as T from './three.module.min.js?v=b01db981fc0b';
-import {outingScene} from './outing-scene.js?v=b01db981fc0b';
-import {studio} from './models.js?v=b01db981fc0b';
-import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=b01db981fc0b';
-import {constrained,softwareDriver} from './render.js?v=b01db981fc0b';
-import {defaultIslandPitch,islandFrame,wideScene} from './terrain-view.js?v=b01db981fc0b';
-import {islandFile} from './pet-islands.js?v=b01db981fc0b';
-import {loadModel} from './model-store.js?v=b01db981fc0b';
-import {petReady,requestPet} from './pet-rest.js?v=b01db981fc0b';
-import {prepareIsland} from './island-picture.js?v=b01db981fc0b';
-import {islandGround} from './island-ground.js?v=b01db981fc0b';
-import {answers,habits,islandRigs} from './island-rigs.js?v=b01db981fc0b';
-import {islandTouch} from './island-touch.js?v=b01db981fc0b';
-import {islandResidents} from './island-residents.js?v=b01db981fc0b';
-import {islandPaint} from './island-paint.js?v=b01db981fc0b';
+import * as T from './three.module.min.js?v=acf15f1cbf80';
+import {outingScene} from './outing-scene.js?v=acf15f1cbf80';
+import {studio} from './models.js?v=acf15f1cbf80';
+import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=acf15f1cbf80';
+import {constrained,softwareDriver} from './render.js?v=acf15f1cbf80';
+import {defaultIslandPitch,islandFrame,wideScene} from './terrain-view.js?v=acf15f1cbf80';
+import {islandFile} from './pet-islands.js?v=acf15f1cbf80';
+import {loadModel} from './model-store.js?v=acf15f1cbf80';
+import {petReady,requestPet} from './pet-rest.js?v=acf15f1cbf80';
+import {prepareIsland} from './island-picture.js?v=acf15f1cbf80';
+import {islandGround} from './island-ground.js?v=acf15f1cbf80';
+import {answers,habits,islandRigs} from './island-rigs.js?v=acf15f1cbf80';
+import {islandTouch} from './island-touch.js?v=acf15f1cbf80';
+import {islandResidents} from './island-residents.js?v=acf15f1cbf80';
+import {islandPaint} from './island-paint.js?v=acf15f1cbf80';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and camera drags never select or redirect a resident.
@@ -57,7 +57,7 @@ export function habitatScene(user){
   // and only the chosen pet keeps its joints. Both return once the view rests.
   moving:false,restAt:0,landAt:0,
   // Drawing: whether something changed, how sharp it is, and what waits for a frame.
-  frame:0,dirty:true,settle:0,covered:false,first:true,scale:pacing.scale,ratio:1,nextJoint:0,
+  frame:0,dirty:true,settle:0,covered:false,first:true,scale:pacing.scale,ratio:1,resized:false,nextJoint:0,
   // The ground is rendered once into GPU memory. The software renderer shares the
   // preview worker and keeps a bitmap instead.
   key:undefined,world:null,where:null,bakeLand:false,rebuild:false,target:null,baked:null,bitmap:null,cast:null,
@@ -126,7 +126,10 @@ export function habitatScene(user){
   view.ratio=Math.min(devicePixelRatio||1,small?1:detail?2.5:1.8,Math.sqrt((small?440000:detail?2100000:1260000)/(view.width*view.height)));
   if(prevRatio!==view.ratio||prevWidth!==view.width||prevHeight!==view.height){
    if(renderer.cpu)renderer.setSize(view.width,view.height,false,view.scale);
-   else renderer.setDrawingBufferSize(view.width,view.height,view.ratio*view.scale)
+   // A new size wipes the canvas. Once the island is on screen, wait for the frame
+   // that draws it again, or the whole island would blink.
+   else if(view.host.hasAttribute('data-arriving'))renderer.setDrawingBufferSize(view.width,view.height,view.ratio*view.scale);
+   else view.resized=true
   }
   const next=[view.area,view.rx,view.rz,view.host.dataset.rank,!!atlas.image,JSON.stringify(view.structures)].join('/');
   if(view.key!==next)app.changeLand(next);

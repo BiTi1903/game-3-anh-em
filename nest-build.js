@@ -1,13 +1,13 @@
-import * as T from './three.module.min.js?v=b01db981fc0b';
-import {kit,shade} from './nest-kit.js?v=b01db981fc0b';
-import {blaze,scallop} from './nest-tower-parts.js?v=b01db981fc0b';
-import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=b01db981fc0b';
-import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=b01db981fc0b';
-import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=b01db981fc0b';
-import {seamless} from './nest-basins.js?v=b01db981fc0b';
-import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=b01db981fc0b';
-import {bodyOf} from './nest-motion.js?v=b01db981fc0b';
-import {dress} from './nest-paint.js?v=b01db981fc0b';
+import * as T from './three.module.min.js?v=acf15f1cbf80';
+import {kit,shade} from './nest-kit.js?v=acf15f1cbf80';
+import {blaze,scallop} from './nest-tower-parts.js?v=acf15f1cbf80';
+import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=acf15f1cbf80';
+import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=acf15f1cbf80';
+import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=acf15f1cbf80';
+import {seamless} from './nest-basins.js?v=acf15f1cbf80';
+import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=acf15f1cbf80';
+import {bodyOf} from './nest-motion.js?v=acf15f1cbf80';
+import {dress} from './nest-paint.js?v=acf15f1cbf80';
 // Turns a plan into walls, floors, a roof and the island below it.
 const half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
 // Flat pieces that carry a picture: corners go around the way the front is seen.

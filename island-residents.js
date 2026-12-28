@@ -1,14 +1,14 @@
 // Every resident in one frame: where it goes, how it moves and where its label sits.
-import {group} from './models.js?v=b01db981fc0b';
-import {petGrade} from './pet-traits.js?v=b01db981fc0b';
-import {rest} from './pet-rest.js?v=b01db981fc0b';
-import {answers} from './island-rigs.js?v=b01db981fc0b';
+import {group} from './models.js?v=acf15f1cbf80';
+import {petGrade} from './pet-traits.js?v=acf15f1cbf80';
+import {rest} from './pet-rest.js?v=acf15f1cbf80';
+import {answers} from './island-rigs.js?v=acf15f1cbf80';
 
 // The side of a resident's label box. The projected size scales it.
 const petBox=100;
 
 export function islandResidents(app){
- const {view,small,detail,weak,pacing,actors,distant,shadowMatrix,point,screenMatrix,move}=app;
+ const {view,small,detail,weak,pacing,actors,distant,shadowMatrix,point,screenMatrix,move,wakeRig}=app;
  // Pick the next walk: a nap, a visit to a house or a game with a friend.
  function wander(a,now,chosen){
   const {homeX,homeZ,radius}=a;
@@ -110,10 +110,11 @@ export function islandResidents(app){
   body.scale.y=(reduced?1:1+(asleep?.028:.014)*Math.sin(t*(asleep?1.6:2.9)+seed))/a.diameter;
   body.rotation.x=settled&&visit.kind===1?.24+.12*stride:a.doze*1.6;
   // Leave the close-up at a smaller size than it starts at, so a slow pinch
-  // cannot swap the model back and forth.
+  // cannot swap the model back and forth. Only the player's own zoom ends it: the
+  // resolution drops and returns by itself, and would swap the model each time.
   if(chosen&&!detail&&!small){
-   const covered=side*view.ratio*view.scale;
-   if(view.near?covered<190:covered>=230){view.near=!view.near;view.primeAfterDraw=true}
+   const covered=side*view.ratio;
+   if(view.near?covered<190:covered*view.scale>=230){view.near=!view.near;view.primeAfterDraw=true}
   }
   // Without a graphics card the residents take turns, three at a time.
   const turn=(Math.floor(now/4500)+a.index)%Math.max(1,Math.ceil(view.count/3))===0;
@@ -125,16 +126,16 @@ export function islandResidents(app){
   // Hide them before baking the unselected pose as well.
   if(rig?.evolutionSeal)rig.evolutionSeal.visible=false;
   if(rigid&&!a.proxy){
-   a.proxy=rest(distant,body,rig,group(body),a.diameter*(small?.036:.022))
+   a.proxy=rest(distant,body,rig,group(body))
   }
   if(a.proxy)a.proxy.visible=rigid;
   // After sustained slow frames, batch the resting close-up once at full
   // precision. Breathing and light remain live. Any input restores the rig.
   if(rigid&&rig?.parent)rig.removeFromParent();
-  else if(!rigid&&!rig.parent)body.add(rig);
+  else if(!rigid&&!rig.parent)wakeRig(a,t);
   if(!rigid&&(!weak||chosen||responding||now>=(a.nextPose||0))){
    rig.sleeping=asleep;
-   rig.animate(reduced&&!responding?0:t);
+   rig.animate(reduced&&!responding?0:t+(a.shift||0));
    a.nextPose=now+80
   }
   if(a.aura){

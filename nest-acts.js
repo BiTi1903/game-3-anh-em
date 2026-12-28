@@ -1,8 +1,8 @@
-import {items,styles,rooms,cosy} from './nest-data.js?v=b01db981fc0b';
-import {money} from './format.js?v=b01db981fc0b';
-import {capacity} from './nest-seats.js?v=b01db981fc0b';
-import {canRide,canAct,rides,verbOf} from './nest-play.js?v=b01db981fc0b';
-import {canCast} from './nest-spells.js?v=b01db981fc0b';
+import {items,styles,rooms,cosy} from './nest-data.js?v=acf15f1cbf80';
+import {money} from './format.js?v=acf15f1cbf80';
+import {capacity} from './nest-seats.js?v=acf15f1cbf80';
+import {canRide,canAct,rides,verbOf} from './nest-play.js?v=acf15f1cbf80';
+import {canCast} from './nest-spells.js?v=acf15f1cbf80';
 // What a piece of Tổ Ấm does when somebody uses it, and how that is shown to a
 // player who is still thinking about buying it.
 const sounds={piano:'t.piano',grand:'t.grand',guitar:'t.guitar',drums:'t.drums',recorder:'t.flute',radio:'t.radio',arcade:'t.arcade',swing:'t.swing',fountain:'t.fountain'};

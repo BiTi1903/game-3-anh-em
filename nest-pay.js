@@ -1,5 +1,5 @@
-import {numbers} from './numbers.js?v=b01db981fc0b';
-import {payRate} from './battle-rewards.js?v=b01db981fc0b';
+import {numbers} from './numbers.js?v=acf15f1cbf80';
+import {payRate} from './battle-rewards.js?v=acf15f1cbf80';
 // What Tổ Ấm pays. The lobby reads these, so they stay apart from the big tables.
 const gold={unit:'vàng'};
 export const nestPay=numbers('nest.pay',{area:'nest',title:'Tổ Ấm · Thưởng'},{

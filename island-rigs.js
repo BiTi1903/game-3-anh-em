@@ -1,15 +1,15 @@
 // The residents: which model each one uses, and swapping it without a pause.
-import {interacting} from './calm.js?v=b01db981fc0b';
-import {whenIdle} from './render-idle.js?v=b01db981fc0b';
-import {changeCharm} from './island-companion.js?v=b01db981fc0b';
-import {group,studio} from './models.js?v=b01db981fc0b';
-import {assemble} from './model-pack.js?v=b01db981fc0b';
-import {petAura} from './pet-aura.js?v=b01db981fc0b';
-import {petGrowth} from './pets.js?v=b01db981fc0b';
-import {petGrade} from './pet-traits.js?v=b01db981fc0b';
-import {prismScale} from './pet-prism.js?v=b01db981fc0b';
-import {titanReach} from './pet-titans.js?v=b01db981fc0b';
-import {measure,petModelOf} from './pet-rest.js?v=b01db981fc0b';
+import {interacting} from './calm.js?v=acf15f1cbf80';
+import {whenIdle} from './render-idle.js?v=acf15f1cbf80';
+import {changeCharm} from './island-companion.js?v=acf15f1cbf80';
+import {group,studio} from './models.js?v=acf15f1cbf80';
+import {assemble} from './model-pack.js?v=acf15f1cbf80';
+import {petAura} from './pet-aura.js?v=acf15f1cbf80';
+import {petGrowth} from './pets.js?v=acf15f1cbf80';
+import {petGrade} from './pet-traits.js?v=acf15f1cbf80';
+import {prismScale} from './pet-prism.js?v=acf15f1cbf80';
+import {titanReach} from './pet-titans.js?v=acf15f1cbf80';
+import {measure,petModelOf,restTime} from './pet-rest.js?v=acf15f1cbf80';
 
 // Roaming cadence, hop height and favourite landmark by permanent species ID.
 export const habits=[null,
@@ -72,13 +72,16 @@ export function islandRigs(app){
   })
  }
  function swapRig(a){
-  const {button,index,x,z,reactUntil,goalX,goalZ,until,nap,wander,dx,dz,gait,commandUntil,visit,chase,lane,destination}=a;
+  const {button,index,x,z,reactUntil,reactFor,reaction,goalX,goalZ,until,nap,wander,dx,dz,gait,commandUntil,visit,chase,lane,destination,diameter,foot,shift,doze,nextDance}=a;
   actors.delete(a.id);retire(a);
   const next=attach(button,index);
+  // The closer model has a few more sparks and measures a little larger. Keep the
+  // size, the height and the clock, so that only the detail changes.
+  Object.assign(next,{diameter,foot,shift,doze,nextDance});
   place(next);
   Object.assign(next,{x,z,goalX,goalZ,until,nap,wander,dx,dz,gait,commandUntil,visit,chase,lane,destination});
   next.body.quaternion.copy(a.body.quaternion);
-  if(reactUntil>performance.now()){next.reactUntil=reactUntil;move(next,'pet')}
+  if(reactUntil>performance.now()){next.reactUntil=reactUntil;next.reactFor=reactFor;move(next,...reaction||['pet'])}else settle(next);
   trimReserve();view.dirty=true;app.wake()
  }
  function retire(a){
@@ -103,9 +106,20 @@ export function islandRigs(app){
   return [id,kin,grade,mastery,level].join('-')
  }
  // A pet may stand on the island before its moving parts exist.
- function move(a,kind){
-  if(a.rig)a.rig.react(kind);else a.greeting=kind
+ // Each one keeps its own clock, `shift` seconds away from the page's.
+ function move(a,kind,at=performance.now()/1000+(a.shift||0)){
+  a.reaction=[kind,at];
+  if(a.rig?.parent)a.rig.react(kind,at);else a.greeting=kind
  }
+ // The still model stands in one fixed pose. Start the clock of the live one from
+ // that pose, or the pet would jump the moment its joints take over.
+ function wakeRig(a,t){
+  a.shift=restTime-t;a.body.add(a.rig);
+  if(a.greeting&&a.reactUntil>performance.now())move(a,a.greeting,t+a.shift);else settle(a);
+  a.greeting=null
+ }
+ // An answer dated on another clock would never end.
+ function settle(a){a.reaction=null;a.rig?.react('pet',-9)}
  // Build the joints of a resident that was placed from a prepared model.
  function addRig(a){
   a.rig=a.maker.petModel(a.body,a.id,a.grade,a.mastery,a.kin);
@@ -113,9 +127,7 @@ export function islandRigs(app){
   renderer.compile?.(a.root,camera,scene);
   a.rig.removeFromParent();
   a.rigReady=performance.now()+(renderer.cpu?0:90);
-  shine(a);
-  if(a.greeting&&a.reactUntil>performance.now())a.rig.react(a.greeting);
-  a.greeting=null
+  shine(a)
  }
  // The light of the highest rank belongs to the resident, not to its joints, so
  // a still model far away glitters as well. The lotus on the floor stays out,
@@ -218,5 +230,5 @@ export function islandRigs(app){
   actors.set(id,actor);
   return actor
  }
- return {focal,levelFor,reserve,cancelPrime,promote,retire,trimReserve,tokenFor,move,addRig,stock,make,place,spec,attach};
+ return {focal,levelFor,reserve,cancelPrime,promote,retire,trimReserve,tokenFor,move,wakeRig,addRig,stock,make,place,spec,attach};
 }

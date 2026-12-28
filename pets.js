@@ -1,16 +1,16 @@
-import {prismPet,prismScale} from './pet-prism.js?v=b01db981fc0b';
-import {dragonModel} from './dragon.js?v=b01db981fc0b';
-import {taper} from './skin.js?v=b01db981fc0b';
-import {tube,smile,blush,whiskers,gaze} from './pet-look.js?v=b01db981fc0b';
-import {temper,stretch,flick} from './pet-motion.js?v=b01db981fc0b';
-import {talent,petGrade} from './pet-traits.js?v=b01db981fc0b';
-import {petGrowth,regalia,stardust} from './pet-evolution.js?v=b01db981fc0b';
+import {prismPet,prismScale} from './pet-prism.js?v=acf15f1cbf80';
+import {dragonModel} from './dragon.js?v=acf15f1cbf80';
+import {taper} from './skin.js?v=acf15f1cbf80';
+import {tube,smile,blush,whiskers,gaze} from './pet-look.js?v=acf15f1cbf80';
+import {temper,stretch,flick} from './pet-motion.js?v=acf15f1cbf80';
+import {talent,petGrade} from './pet-traits.js?v=acf15f1cbf80';
+import {petGrowth,regalia,stardust} from './pet-evolution.js?v=acf15f1cbf80';
 export {petGrowth};
-import {islandPet,fin as swimFin} from './island-pets.js?v=b01db981fc0b';
-import {guardian} from './guardians.js?v=b01db981fc0b';
+import {islandPet,fin as swimFin} from './island-pets.js?v=acf15f1cbf80';
+import {guardian} from './guardians.js?v=acf15f1cbf80';
 // Dimensions are in the same units as the chef. The outer transform is owned
 // by the scene, so petting and playing never displace the equipped companion.
-import * as T from './three.module.min.js?v=b01db981fc0b';
+import * as T from './three.module.min.js?v=acf15f1cbf80';
 
 const cream=0xfff7df,coral=0xff7890,gold=0xffb42c,ink=0x39203b,white=0xfffaff;
 const coats=[0,cream,0xff9939,0xeff8ff,0xf74068,0xffca31,0x39d3c2,0x51489b,0xff72ae,0xa16257,0xff912e,0xffbc44,0x32c3d9,0xff563b,0xf64c6c,0x6f9eff];
@@ -155,7 +155,7 @@ export function makePet(parent,id,kit,grade=0){
  if(dolphin){
   // Tapered body and a hinged horizontal fluke. The nose follows the head.
   const tail=hinge(0,.004,-.076,1,.16,3.1,.2,'x');
-  taper(body,[[0,0,.021,.177,.149,coat],[0,.004,-.046,.173,.151,coat,tail,.03],
+  taper(body,[[0,0,.021,.15,.126,coat],[0,.004,-.046,.163,.141,coat,tail,.03],
    [.004,.005,-.098,.158,.134,coat,tail,.29],[.011,.008,-.151,.139,.119,coat,tail,.57],
    [.022,.017,-.209,.109,.098,coat,tail,.83],[.034,.022,-.267,.083,.069,coat,tail],
    [.047,.031,-.31,.061,.051,coat,tail],[.061,.042,-.357,.045,.033,coat,tail],
@@ -233,7 +233,10 @@ export function makePet(parent,id,kit,grade=0){
  }
  if(fish||fox||berry||dolphin){
   const a=berry?0:1.88;
-  const geo=new T.SphereGeometry(1,32,10,0,2*Math.PI,a,berry?.893:Math.PI-a);
+  // Ten rows of a patch that sits proud of the body, and one more that turns
+  // its rim inwards. An open rim would show the hollow behind it.
+  const span=berry?.893:Math.PI-a,geo=new T.SphereGeometry(1,32,11,0,2*Math.PI,berry?0:a-span*.1,span*1.1),rim=geo.attributes.position;
+  for(let i=0;i<33;i++){const k=berry?363+i:i;rim.setXYZ(k,rim.getX(k)*.76,rim.getY(k)*.76,rim.getZ(k)*.76)}
   if(berry)geo.rotateX(Math.PI/2);
   mesh(body,geo,berry?0xffc9bf:cream,0,0,0).scale.set(...fish?[.197,.163,.174]:dolphin?[.196,.161,.205]:[.188,.16,.166])
  }
