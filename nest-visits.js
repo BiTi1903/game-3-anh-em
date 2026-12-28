@@ -1,13 +1,14 @@
 // Visits: finding friends, calling on them, and the neighbours over the bridge.
-import {knownFriends,rememberFriend} from './known-friends.js?v=48ce07992fe1';
-import {walkways} from './nest-walk.js?v=48ce07992fe1';
-import {decode,lotOf} from './nest-rules.js?v=48ce07992fe1';
-import * as view from './nest-view.js?v=48ce07992fe1';
-import {portals} from './nest-data.js?v=48ce07992fe1';
-import {openSky} from './nest-weather.js?v=48ce07992fe1';
-import {neighbourhood} from './nest-neighbours.js?v=48ce07992fe1';
-import {offlineTime} from './plaza.js?v=48ce07992fe1';
-import {cover,sips} from './nest-loading.js?v=48ce07992fe1';
+import {knownFriends,rememberFriend} from './known-friends.js?v=e9ded1d88b9d';
+import {walkways} from './nest-walk.js?v=e9ded1d88b9d';
+import {decode,lotOf} from './nest-rules.js?v=e9ded1d88b9d';
+import * as view from './nest-view.js?v=e9ded1d88b9d';
+import {portals} from './nest-data.js?v=e9ded1d88b9d';
+import {openSky} from './nest-weather.js?v=e9ded1d88b9d';
+import {neighbourhood} from './nest-neighbours.js?v=e9ded1d88b9d';
+import {offlineTime} from './plaza.js?v=e9ded1d88b9d';
+import {cover,sips} from './nest-loading.js?v=e9ded1d88b9d';
+import {warp} from './nest-warp.js?v=e9ded1d88b9d';
 
 export function nestVisits(app){
  const {ui,name,profile,tone,toast,esc,offline,visit,find,mine,free,picture,count,bar,dock,drawer,setMode,skyline,furnish,openSheet,shut,visitor,box}=app;
@@ -63,24 +64,60 @@ export function nestVisits(app){
   if(!tour)rememberFriend(id);shut();ui.outing.cut();ui.level=nest.level;ui.home=next;ui.ctx={kind:'guest',tour,locked:nest.locked||'',bridge:nest.bridge,id,name:who,score:nest.score,shine:nest.shine,finds:nest.finds};lane?.keep(id,who,nest);ui.last=picture();ui.past=[];ui.ahead=[];
    ui.scene.leave();ui.scene.view.f=0;ui.onFloor=0;ui.scene.load(ui.home,ui.level);ui.scene.setAir(openSky(),{now:true,calm:false});ui.scene.frameAll({yaw:.62,now:true});setMode('walk');app.askHearts();
  }
+ // ---- Tele -------------------------------------------------------------------
+ // The effect draws the player up into the air. A stream of light then hides that the
+ // next home is built, and the same effect drops them at the other end.
+ const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,wait=ms=>new Promise(done=>setTimeout(done,ms));
+ // One journey: `open` says that it was called off, close() does so.
+ const journey=()=>({open:false,veil:null,close(){this.open=true;this.veil?.close()}});
+ // The end of a journey, also of one that was called off: nobody is left in the air.
+ function settle(trip){
+  trip.veil?.close();if(ui.arriving!==trip)return;
+  ui.arriving=null;ui.homing=false;box.classList.remove('homing');
+  const way=ui.alive&&ui.scene?.lifting;if(way==='hover'||way==='up')ui.scene.lift('down',{time:.35,from:way==='up'?3:.42})
+ }
+ // Off the chair or out of the car, and with the camera on the player: whoever has
+ // looked elsewhere would see nothing happen.
+ function ready(){
+  const {scene}=ui;shut();app.drop();if(ui.mode!=='walk')setMode('walk');
+  ui.outing.cut();if(scene.hero.rest&&!scene.rise())scene.stand();
+  const {hero}=scene;hero.path=[];hero.then=null;hero.dance=0;ui.onFloor=hero.f;scene.set({f:hero.f,out:false});scene.locate();app.side();
+  if(!calm())scene.lift('hover')
+ }
+ // Everything that may take long runs behind the light. Called with nothing in the way.
+ async function ascend(trip){
+  const {portal}=ui.state,{scene}=ui,{hero}=scene,time=app.leaveTime(portal);
+  tone(portals[portal].grand?'tele:'+portal:'tele:up');app.flash(portal,{f:hero.f,x:hero.x,y:hero.y,z:hero.z});
+  if(!calm())scene.lift('up',{time:time/1000});
+  await wait(time-170);if(!ui.alive||trip.open)return false;
+  trip.veil=warp(portal,()=>{trip.open=true;settle(trip)});
+  await wait(260);return ui.alive&&!trip.open
+ }
+ function arrive(){
+  const {portal}=ui.state;app.unflash();
+  tone(portals[portal].grand?'tele:'+portal:'tele:down');app.flash(portal,ui.scene.hero);
+  if(!calm())ui.scene.lift('down',app.landing(portal));
+  app.announceArrival()
+ }
  async function teleport(target,door){
-  if(ui.arriving||!ui.alive||free()||!visit||offline)return;
-  const way=door||cover({title:'Tele',say:'Đang tìm bạn…',ready:'Đã đến nơi!'});
-  ui.arriving=way.take(null);
+  if(ui.arriving||!ui.alive||free()||!visit||offline||!door&&!ui.scene.hero)return;
+  const trip=journey(),rest=sips();ui.arriving=trip;trip.veil=door?.take(null);
+  if(!door)ready();
   try{
    const locate=()=>visit({garden:'tele',target});
    let friend=await locate();
-   if(!ui.alive||way.open)return;
-   const id=friend.at,change=id!==(ui.ctx.id||'');
-   let guest,home=ui.home,level=ui.level;
+   if(!ui.alive||trip.open)return;
+   const id=friend.at,change=id!==(ui.ctx.id||''),ask=change&&id?visit({garden:'home',target:id}):null;ask?.catch(()=>{});
+   // The way up is the time in which the home of the friend arrives.
+   if(!door&&!await ascend(trip))return;
+   let home=ui.home,level=ui.level;const guest=await ask;
+   if(!ui.alive||trip.open)return;
    if(change){
-    if(id)guest=await visit({garden:'home',target:id});
-    if(!ui.alive||way.open)return;
     const state=id?guest.nest:ui.state;
     level=state.level;home=decode(state.plan,{level,own:state.own,paid:state.skins,counts:state.counts});
-    if(!await furnish(way,sips(),home.items,door?.95:.25,door?.99:.75)||way.open)return;
+    if(!await furnish(trip.veil,rest,home.items,.95,.99,state.shine)||trip.open)return;
     friend=await locate();
-    if(!ui.alive||way.open)return;
+    if(!ui.alive||trip.open)return;
     if(friend.at!==id)throw Error('Bạn ấy vừa đổi nhà. Bấm Tele lại nhé.')
    }
    const {f,x,z}=friend,ways=change?walkways(home,level):ui.scene.ways();
@@ -95,14 +132,13 @@ export function nestVisits(app){
    const scene=ui.scene;
    scene.set({f,out:false});ui.onFloor=f;app.put(near);
    scene.hero.yaw=Math.atan2(x-near.x,z-near.z);
-   // A masterpiece needs the middle of the picture.
-   approach(portals[ui.state.portal].grand?near:{x:(near.x+x)/2,z:(near.z+z)/2});rememberFriend(target);
-   app.warmFlash(ui.state.portal);if(change)await scene.prepare(sips());
-   if(!ui.alive)return;
-   way.close();appear();
+   approach(near);rememberFriend(target);
+   app.warmFlash(ui.state.portal);if(change)await scene.prepare(rest);
+   if(!ui.alive||trip.open)return;
+   trip.veil.close();arrive();
    told((change&&app.whyLocked())||'Đã đến cạnh '+friend.name+'.')
-  }catch(e){way.close();if(ui.alive)toast(e.message||'Chưa thể Tele. Thử lại nhé.')}
-  finally{ui.arriving=null;way.close()}
+  }catch(e){if(ui.alive){toast(e.message||'Chưa thể Tele. Thử lại nhé.')}}
+  finally{settle(trip)}
  }
  // The camera waits at the spot before the picture opens.
  function approach({x,z}){
@@ -111,34 +147,25 @@ export function nestVisits(app){
   else{app.walkView();Object.assign(scene.goal,{x:hero.x,y:hero.y+1.3,z:hero.z})}
   app.side();scene.flush()
  }
- function appear(){const {portal}=ui.state;tone(portals[portal].grand?'tele:'+portal:'unlock');app.flash(portal,ui.scene.hero);app.announceArrival()}
  // Words wait until a masterpiece is over, so that they do not cover it.
  const told=words=>{const wait=portals[ui.state.portal].grand?app.flashTime(ui.state.portal):0,{id}=ui.ctx;if(!wait)toast(words);else setTimeout(()=>{if(ui.alive&&ui.ctx.id===id)toast(words)},wait)};
  // The way back from a friend: the effect takes the player away here and sets them
  // down at their own door. A room built for a guest is left as before.
  async function goBack(){
   if(ui.arriving)return;
-  const {portal}=ui.state;tone('back');
+  tone('back');
   if(ui.ctx.kind!=='guest'||ui.mode!=='walk'||!ui.scene.hero){app.goHome();return}
-  let way;
-  ui.homing=true;ui.arriving={close(){way?.close()}};box.classList.add('homing');
+  const trip=journey();ui.homing=true;ui.arriving=trip;box.classList.add('homing');
   try{
-   shut();
-   const p=ui.scene.pose()?.p;
-   if(p){
-    if(portals[portal].grand)tone('tele:'+portal);
-    app.flash(portal,{f:ui.scene.view.f,x:p[2],y:p[3],z:p[4],follow:true});
-    await new Promise(done=>setTimeout(done,app.leaveTime(portal)));if(!ui.alive)return
-   }
-   way=cover({title:'Tele',say:'Đang về nhà…',ready:'Về tới nhà rồi!',soft:true}).take(null);
-   const rest=sips(),{plan,level,own,skins:paid,counts}=ui.state;await new Promise(done=>setTimeout(done,200));
-   if(!ui.alive||!await furnish(way,rest,decode(plan,{level,own,paid,counts}).items,.2,.75,ui.state.shine))return;
-   app.unflash();app.goHome();approach(ui.scene.hero);
-   way.step(.9);await ui.scene.prepare(rest);if(!ui.alive)return;
-   way.close();appear();told('Về tới nhà rồi!')
+   ready();if(!await ascend(trip))return;
+   const rest=sips(),{plan,level,own,skins:paid,counts}=ui.state;
+   if(!await furnish(trip.veil,rest,decode(plan,{level,own,paid,counts}).items,.2,.75,ui.state.shine)||trip.open)return;
+   app.goHome();approach(ui.scene.hero);
+   await ui.scene.prepare(rest);if(!ui.alive)return;
+   trip.veil.close();arrive();told('Về tới nhà rồi!')
   }catch(e){
    console.error(e);if(ui.alive&&ui.ctx.kind==='guest')app.goHome()
-  }finally{ui.arriving=null;ui.homing=false;box.classList.remove('homing');way?.close()}
+  }finally{settle(trip)}
  }
  async function callOn(id,tour){
   const way=cover({title:'Thăm nhà bạn',say:'Đang gõ cửa…'});

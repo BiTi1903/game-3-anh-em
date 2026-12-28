@@ -1,17 +1,17 @@
-import * as T from './three.module.min.js?v=48ce07992fe1';
-import {hours,lamps,outside,surroundings} from './nest-paint.js?v=48ce07992fe1';
-import {glare} from './nest-motion.js?v=48ce07992fe1';
-import {kit} from './nest-kit.js?v=48ce07992fe1';
-import {items} from './nest-data.js?v=48ce07992fe1';
-import {cell,storey} from './nest-rules.js?v=48ce07992fe1';
-import {serverNow} from './clock.js?v=48ce07992fe1';
-import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=48ce07992fe1';
-import {halfTime,timedBy} from './nest-flyway.js?v=48ce07992fe1';
-import {orbs} from './nest-orbs.js?v=48ce07992fe1';
-import {cloudField} from './nest-clouds.js?v=48ce07992fe1';
-import {beasts} from './nest-beasts.js?v=48ce07992fe1';
-import {river} from './nest-river.js?v=48ce07992fe1';
-import {marvels} from './nest-marvels.js?v=48ce07992fe1';
+import * as T from './three.module.min.js?v=e9ded1d88b9d';
+import {hours,lamps,outside,surroundings} from './nest-paint.js?v=e9ded1d88b9d';
+import {glare} from './nest-motion.js?v=e9ded1d88b9d';
+import {kit} from './nest-kit.js?v=e9ded1d88b9d';
+import {items} from './nest-data.js?v=e9ded1d88b9d';
+import {cell,storey} from './nest-rules.js?v=e9ded1d88b9d';
+import {serverNow} from './clock.js?v=e9ded1d88b9d';
+import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=e9ded1d88b9d';
+import {halfTime,timedBy} from './nest-flyway.js?v=e9ded1d88b9d';
+import {orbs} from './nest-orbs.js?v=e9ded1d88b9d';
+import {cloudField} from './nest-clouds.js?v=e9ded1d88b9d';
+import {beasts} from './nest-beasts.js?v=e9ded1d88b9d';
+import {river} from './nest-river.js?v=e9ded1d88b9d';
+import {marvels} from './nest-marvels.js?v=e9ded1d88b9d';
 // Sun, moon, clouds, rain, snow and fog around a home. nest-weather.js says
 // what the sky is like; this file turns it into light and draws what falls.
 const tau=Math.PI*2,mix=(a,b,u)=>a+(b-a)*u,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
@@ -336,7 +336,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
    }
    // Rooms of guests and lamps on trial look at a plain sky.
    const clear=open?clamp(1.25-now.grey*1.25):0;
-   yonder.update(dt,{dark:now.night*clear,light:(1-now.night)*clear,mist:open?now.fog:1,dim:now.night});
+   yonder.update(dt,{dark:now.night*clear,light:(1-now.night)*clear,mist:open?now.fog:1,dim:now.night,scale});
    // The timed trail shines through clouds and fog, even during a storm.
    stream.update(t,dt,{amount:open?1:0,light:1-now.night,scale});
    fauna.update(dt,t,{px:scale,still:!!quiet?.matches});

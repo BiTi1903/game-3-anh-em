@@ -1,5 +1,5 @@
-import {kit,shade} from './nest-kit.js?v=48ce07992fe1';
-import {cuts} from './nest-cuts.js?v=48ce07992fe1';
+import {kit,shade} from './nest-kit.js?v=e9ded1d88b9d';
+import {cuts} from './nest-cuts.js?v=e9ded1d88b9d';
 // What stands behind the winners in each hall of Sảnh Danh Vọng, and what they
 // stand on. Built with the brushes of Tổ Ấm: metres, y up, the front is +z.
 const pi=Math.PI,tau=pi*2,sides=[-1,1],G=[0xf2bd4c,'metal'],GL=[0xffd980,'metal'],W=[0xfdf8ef,'pearl'],K=0x3b3146,leafy=[0x5fae62,0x3f8a55,0x8bc96b];

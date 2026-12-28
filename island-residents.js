@@ -1,8 +1,8 @@
 // Every resident in one frame: where it goes, how it moves and where its label sits.
-import {group} from './models.js?v=48ce07992fe1';
-import {petGrade} from './pet-traits.js?v=48ce07992fe1';
-import {rest} from './pet-rest.js?v=48ce07992fe1';
-import {answers} from './island-rigs.js?v=48ce07992fe1';
+import {group} from './models.js?v=e9ded1d88b9d';
+import {petGrade} from './pet-traits.js?v=e9ded1d88b9d';
+import {rest} from './pet-rest.js?v=e9ded1d88b9d';
+import {answers} from './island-rigs.js?v=e9ded1d88b9d';
 
 // The side of a resident's label box. The projected size scales it.
 const petBox=100;

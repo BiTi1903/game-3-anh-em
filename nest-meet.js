@@ -1,7 +1,7 @@
 // Meeting other players. This part tells the server where the player stands and
 // brings in whoever is in the same home or in one of the homes beside it.
-import {hornOf,startOf} from './nest-acts.js?v=48ce07992fe1';
-import {canRide} from './nest-play.js?v=48ce07992fe1';
+import {hornOf,startOf} from './nest-acts.js?v=e9ded1d88b9d';
+import {canRide} from './nest-play.js?v=e9ded1d88b9d';
 const beat=120,idle=3000,greetAgain=300000;
 export function nestMeet(app){
  const {ui,offline,session,tone,toast}=app;
@@ -67,7 +67,10 @@ export function nestMeet(app){
   }
   if(d.locked!==undefined){if(d.at===at())app.lockTo(d.locked);return}
   if(d.flash){
-   if(d.at===at()&&d.p[1]===ui.scene.view.f)app.flash(d.flash,{x:d.p[2],y:d.p[3],z:d.p[4]},false)
+   if(d.at===at()&&d.p[1]===ui.scene.view.f){
+    app.flash(d.flash,{x:d.p[2],y:d.p[3],z:d.p[4]},false);
+    if(!matchMedia('(prefers-reduced-motion:reduce)').matches)crowd.drop(d.p[2],d.p[4],app.landing(d.flash))
+   }
   }else if(d.in){crowd.enter(d.in);greet(d.in)}
   else if(d.out)crowd.leave(d.out);
   else if(d.id)crowd.move(d.id,d.p,d.it);

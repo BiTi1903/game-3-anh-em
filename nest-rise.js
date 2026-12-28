@@ -1,10 +1,10 @@
 // The home can grow: its name shines, gold rises over the house and a window asks once.
-import {items,levels} from './nest-data.js?v=48ce07992fe1';
-import {newItem,newSkins} from './nest-new.js?v=48ce07992fe1';
-import {interacting} from './calm.js?v=48ce07992fe1';
-import {kindOf} from './nest-price.js?v=48ce07992fe1';
-import {leaveNote} from './nest-note.js?v=48ce07992fe1';
-import {paperRain} from './paper-rain.js?v=48ce07992fe1';
+import {items,levels} from './nest-data.js?v=e9ded1d88b9d';
+import {newItem,newSkins} from './nest-new.js?v=e9ded1d88b9d';
+import {interacting} from './calm.js?v=e9ded1d88b9d';
+import {kindOf} from './nest-price.js?v=e9ded1d88b9d';
+import {leaveNote} from './nest-note.js?v=e9ded1d88b9d';
+import {paperRain} from './paper-rain.js?v=e9ded1d88b9d';
 
 // The next level, once the home is cosy enough and the gold for it is there.
 export function riseOf(state,score,coins){
@@ -18,7 +18,7 @@ export function nestRise(app){
  let timer=0,news=0,quiet=0,noted;
  const ready=()=>mine()&&ui.state&&riseOf(ui.state,ui.score,user.coins),key=()=>who+':'+ui.state.level;
  // Never over a finger, a lesson, a ride, a chat or another window.
- const busy=()=>performance.now()<quiet||ui.arriving||ui.sheetName||ui.guide?.on||ui.shooting||ui.held||ui.outing?.on()||interacting()||document.hidden||!!document.querySelector('.nestDoor,dialog[open]')||document.activeElement?.matches('input,textarea');
+ const busy=()=>performance.now()<quiet||ui.arriving||ui.sheetName||ui.guide?.on||ui.shooting||ui.held||ui.outing?.on()||interacting()||document.hidden||!!document.querySelector('.nestDoor,.nsWarp,dialog[open]')||document.activeElement?.matches('input,textarea');
  const cheer=what=>{if(!matchMedia('(prefers-reduced-motion:reduce)').matches)ui.scene.cheerHome(what)};
  function note(){
   const next=levels[ui.state.level],text=next&&ui.score.total>=next.need?{level:ui.state.level,cost:next.cost}:null,now=JSON.stringify(text);

@@ -1,7 +1,7 @@
 // The same effect plays on the shop card and over the spot where a player lands.
 // Coordinates are in a 200-unit circle, with the feet at (0,0). Everything stands
 // upright on the screen and is even on its left and right.
-import {grand,paintGrand,warmGrand} from './nest-portals-grand.js?v=48ce07992fe1';
+import {grand,paintGrand,warmGrand} from './nest-portals-grand.js?v=e9ded1d88b9d';
 const tau=Math.PI*2,clamp=x=>Math.max(0,Math.min(1,x));
 const light={
  mist:['#a9eaff','#eaffff'],lotus:['#22efc2','#ffa2e8'],solar:['#ff763d','#ffe672'],
@@ -207,7 +207,7 @@ export function nestPortals({ui,box}){
    }
    const t=calm?big?.56:.46:point?age:age%1;
    c.save();c.translate(x,y);c.scale(size,size);c.globalAlpha=calm?(point?clamp((1-age)*2):1):Math.min(clamp(t*10),clamp((1-t)*(big?9:3.5)));
-   if(size&&big)paintGrand(c,key,t,{reach:y/size+1,low:(h-y)/size+1,left:x/size+1,right:(w-x)/size+1,tilt:tilt??.29,own:local!==false,hero:!!point&&!(local&&ui.scene.cam==='first')});
+   if(size&&big)paintGrand(c,key,t,{reach:y/size+1,low:(h-y)/size+1,left:x/size+1,right:(w-x)/size+1,tilt:tilt??.29,own:local!==false,air:local&&point?scene.aloft:null,hero:!!point&&!(local&&scene.cam==='first')});
    else if(size)paint(c,key,t,Math.max(160,y/size+1),tilt);c.restore();
    if(point||!calm)requestAnimationFrame(frame)
   };
@@ -225,6 +225,8 @@ export function nestPortals({ui,box}){
  const unflash=()=>{for(const el of box.querySelectorAll('.nsFlash'))el.remove()};
  const preview=(canvas,key)=>play(canvas,key);
  // How long the effect is worth watching before the player is gone, and its pictures made early.
- const leaveTime=key=>grand[key]?.leave||900,flashTime=key=>grand[key]?.long||1900,warmFlash=warmGrand;
- return {flash,unflash,preview,leaveTime,flashTime,warmFlash};
+ const leaveTime=key=>grand[key]?.leave||1050,flashTime=key=>grand[key]?.long||1900,warmFlash=warmGrand;
+ // When and from how high somebody drops out of the effect: see nest-lift.js.
+ const landing=key=>({time:(grand[key]?.land||560)/1000,from:grand[key]?.from});
+ return {flash,unflash,preview,leaveTime,flashTime,landing,warmFlash};
 }

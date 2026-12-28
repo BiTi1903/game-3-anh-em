@@ -1,5 +1,5 @@
-import {basins,flumeAt} from './nest-basins.js?v=48ce07992fe1';
-import {terrace} from './nest-terrace.js?v=48ce07992fe1';
+import {basins,flumeAt} from './nest-basins.js?v=e9ded1d88b9d';
+import {terrace} from './nest-terrace.js?v=e9ded1d88b9d';
 // The shelf "Hồ bơi" of Tổ Ấm: pools that somebody can swim in, and what floats in
 // them or stands beside them. They use the brushes of nest-models.js and
 // nest-cuts.js. Where the water lies is written in nest-basins.js.
