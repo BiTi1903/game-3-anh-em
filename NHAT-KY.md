@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 28/12/2026 · Tổ Ấm: xếp đồ theo giá và phẩm chất, ghi số đang có và số tim (PR 142)
+## 28/12/2026 · Tổ Ấm: xếp đồ theo giá và phẩm chất, ghi số đang có và số tim (PR 143)
 
 - Lấp lánh, Cảnh ngoài trời, Nhạc cụ, Hồ bơi, Xe cộ và Cầu thang xếp từ rẻ tới đắt, vàng và kim cương riêng. Tường, sàn, mái, cửa, mặt đất, mẫu nhà trọn bộ và Tele cũng theo giá.
 - Các kệ còn lại chia năm nhóm Thường, Đẹp, Cao cấp, Quý hiếm, Siêu phẩm, trong nhóm xếp theo giá. Phẩm chất so với món cùng loại, không theo cấp mở. Kho để món quý lên đầu.
