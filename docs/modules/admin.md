@@ -21,7 +21,7 @@ Trang admin, số chỉnh được, cấu hình công khai, sửa hồ sơ ngư�
 - `checkpoint` ghi mốc vào `admin_events` với revision âm bằng `-rev-1`, mỗi phiên bản một mốc. `previewUndo` trả phần thay đổi có thể hiển thị, không ghi. `undoPlayer` kiểm tra lại phiên bản, yêu cầu lý do, cho hoàn tác một lần phần còn áp dụng được hoặc thay toàn bộ tiến độ và trạng thái khóa từ bản sao. Không đổi mật khẩu hay biên nhận thư. Không có bản sao đầy đủ nếu dữ liệu vượt ngưỡng `largest`.
 - Với một người nhận, `messages.js` tải danh sách tài khoản chưa khóa bằng `players` theo từng trang. Có thể tìm theo tên, tài khoản hoặc mã hồ sơ. Chọn người trước khi xem lại và gửi.
 - `messages.js` gọi `sendMail`, `sentMail`, `withdrawMail`. Lịch sử gửi của admin giữ cả hai loại để cho phép thu hồi. Chỉ `kind=letter` có trong hộp thư, số chưa đọc và biên nhận. Mọi truy vấn kiểm tra người nhận và trạng thái thu hồi.
-- `mailBadge` gửi riêng tối đa năm thông báo gần nhất trong 24 giờ sau mã thiết bị đã xem. Dải chữ tự chạy qua cả màn chơi và hộp thoại. Không có nút mở hay đóng, không ghi nội dung thông báo vào hồ sơ hay nhật ký thao tác. Thông báo cố định cần bấm Đã hiểu trong cấu hình trang hoạt động độc lập.
+- `mailBadge` gửi riêng tối đa năm thông báo gần nhất trong 24 giờ sau mã trang đã phát. Trang chỉ phát tin gửi khi đang online: lần đồng bộ đầu tiên, hoặc sau hơn 35 giây mất liên lạc, bỏ qua mọi tin đã có. Mốc 24 giờ chỉ để biết tin bị thu hồi. Dải chữ tự chạy qua cả màn chơi và hộp thoại. Không có nút mở hay đóng, không ghi nội dung thông báo vào hồ sơ hay nhật ký thao tác. Thông báo cố định cần bấm Đã hiểu trong cấu hình trang hoạt động độc lập.
 - `headSize` đo chiều cao thật của thanh đầu trang vào `--head`. Thanh tìm trang phục `.stick` dính ngay dưới đó, màn thấp thì dính sát mép trên. `countShop` đếm giá trong nháp khác bản đã xuất bản. Nút gửi `.sendBar` dính ở đáy và ghi tên cùng mã người nhận.
 - Thiết bị ký yêu cầu bằng khóa riêng. Chỉ duyệt qua workflow **Admin devices**.
 - Cấu hình nằm một dòng trong `game_settings`, kiểm tra bằng `cleanSettings`. Lịch sử ở `admin_events`.
@@ -66,7 +66,7 @@ Trang admin, số chỉnh được, cấu hình công khai, sửa hồ sơ ngư�
 | `worker/settings.js` | Cấu hình công khai và kiểm tra | `features` `textLimits` `themes` `settingKey` `plain` `record` `catalog` `cleanSettings` `defaults` `settings` `publicSettings` |
 | `worker/stats.js` | Thống kê theo ngày | `dayKey` `countDay` `stats` |
 | `worker/topup.js` | `/api/topup`: đơn nạp, SePay báo tiền, cộng quà | `today` `topupOpen` `codesIn` `receiveTransfer` `topup` `topupAdmin` |
-| `scripts/check-admin.mjs` | Trình duyệt: trang quản trị |  |
+| `scripts/check-admin.mjs` ~300 | Trình duyệt: trang quản trị |  |
 | `tests/admin-tools.test.mjs` | Hoàn tác, tặng quà, thống kê |  |
 | `tests/admin.test.mjs` | Trang quản trị; chạy khi phát hành |  |
 | `tests/fixtures/admin-sandbox.mjs` | Máy chủ quản trị giả cho test |  |

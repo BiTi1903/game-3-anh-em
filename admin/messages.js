@@ -32,7 +32,7 @@ export function messages({$,api,run,toast,esc,when,icon,confirmChange}){
    send.disabled=!all&&!to;
    send.textContent=all?'Xem trước · Toàn máy chủ':to?'Xem trước · '+to.name+' · '+to.id.slice(0,8):'Chọn người nhận trước';
    if(f.audience.value==='all'){
-    slot.innerHTML='<p class="warning">'+(f.kind.value==='notice'?'Mọi người chơi online trong 24 giờ tới đều có thể thấy thông báo này.':'Mọi tài khoản online đều có thể đọc, kể cả người đăng ký sau này, đến khi bạn thu hồi.')+'</p>';return
+    slot.innerHTML='<p class="warning">'+(f.kind.value==='notice'?'Chỉ người đang online lúc gửi thấy thông báo, chạy một lần. Ai vào game sau sẽ không nhận.':'Mọi tài khoản online đều có thể đọc, kể cả người đăng ký sau này, đến khi bạn thu hồi.')+'</p>';return
    }
    if(to){
     slot.innerHTML=`<div class="line"><b>${esc(to.name)} · ${esc(to.id.slice(0,8))}</b><button type="button">Đổi</button></div>`;

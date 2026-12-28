@@ -1,16 +1,21 @@
-import {mailbox,profileKey} from './profile.js';
+import {mailbox} from './profile.js';
 
 const envelope='<svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="#683c54" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="28" height="21" rx="5" fill="#ffcd65"/><path d="M3 24l10-9h6l10 9" fill="#ffe698"/><path d="M3 9q0-3 4-3h18q4 0 4 3L16 20Z" fill="#fff7dd"/><circle cx="16" cy="18" r="4.6" fill="#ef6180"/><path stroke="none" fill="white" d="m16 15 1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg>';
 const speaker='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h5l9-5v16l-9-5H3zM8 15l2 6H6l-2-6M20 9q3 3 0 6"/></svg>';
 
-// A broadcast never creates a letter or a read receipt. Retain only the
-// sequence number, scoped to this player on this device.
+// The plaza calls a player offline after this long without a heartbeat.
+const onlineFor=35000;
+
+// A broadcast never creates a letter or a read receipt. It reaches only the
+// players who are online when it is sent: whatever was sent before this page
+// joined, or while it was away, is skipped.
 function announcements(){
- const key='anh3.broadcast.'+profileKey(),strip=document.createElement('div');
+ const strip=document.createElement('div');
  strip.id='mailRibbon';strip.setAttribute('role','status');
  strip.innerHTML=speaker+'<span><b></b></span>';
  const line=strip.querySelector('span'),label=line.firstChild;
- let seen=0,current,queue=[],motion;
+ let seen=0,missed=0,current,queue=[],motion;
+ const waiting=n=>n.seq===current?.seq||queue.some(q=>q.seq===n.seq);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  // Resizing a phone changes the space for each step as well as the travel time.
  const dimensions=new ResizeObserver(()=>{if(current)layout()});
@@ -32,10 +37,8 @@ function announcements(){
  function finish(event){
   if(event.target!==motion)return;
   seen=current.seq;
-  try{localStorage.setItem(key,seen)}catch{/* This session only. */}
   stop();next()
  }
- try{seen=Number(localStorage.getItem(key))||0}catch{/* This session only. */}
  // Keep the same animation above a newly opened dialog or full-screen game.
  // A manual popover has no controls, focus target, light dismiss or Escape action.
  function raise(){
@@ -73,8 +76,10 @@ function announcements(){
    else next()
   },
   get seen(){return seen},
-  sync(notices){
-   queue=notices.filter(n=>n.seq>seen&&n.seq!==current?.seq);
+  sync(notices,joining){
+   // Lines that arrived before the connection dropped still get their turn.
+   if(joining)missed=Math.max(missed,...notices.filter(n=>!waiting(n)).map(n=>n.seq));
+   queue=notices.filter(n=>n.seq>seen&&n.seq!==current?.seq&&(n.seq>missed||waiting(n)));
    if(current&&!notices.some(n=>n.seq===current.seq))stop();
    next()
   }
@@ -89,9 +94,11 @@ export function mountMailbox(app){
  button.innerHTML=envelope+'<i hidden></i>';
  $('#plazaChat').append(button);
  const badge=button.querySelector('i'),news=announcements();
- let serial=0,loading=0,latest=0,stamp,retryAt=0;
+ let serial=0,loading=0,latest=0,stamp,retryAt=0,contact=0,joining=true;
  async function update(force=false,incoming){
   const now=Date.now();
+  if(now-contact>onlineFor)joining=true;
+  if(incoming!==undefined)contact=now;
   const changed=incoming!==undefined&&incoming!==stamp;
   if(!force&&(document.hidden||loading||now<retryAt||(!changed&&now-latest<90000)))return;
   const token=++serial;loading=token;
@@ -100,8 +107,8 @@ export function mountMailbox(app){
    if(token!==loading)return;
    badge.hidden=!count;badge.textContent=count>9?'9+':String(count);
    button.setAttribute('aria-label','Hộp thư'+(count?', '+badge.textContent+' thư chưa đọc':''));
-   news.sync(notices);
-   stamp=mailStamp;latest=Date.now();retryAt=0
+   news.sync(notices,joining);joining=false;
+   stamp=mailStamp;latest=contact=Date.now();retryAt=0
   }catch{
    if(token===loading){latest=0;retryAt=Date.now()+5000}
   }

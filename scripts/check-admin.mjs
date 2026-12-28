@@ -221,7 +221,11 @@ export async function checkAdmin(browser){
    if(width<height)assert.ok(logo.x+logo.width<=chat.x,'Chat overlaps brand at '+width)
   }
   const ribbon=page.locator('#mailRibbon');
-  await ribbon.waitFor();
+  // Sent before this player signed in, so it is not theirs to see.
+  assert.equal(await ribbon.count(),0);
+  const deliver=db.prepare("INSERT INTO game_mail(send_id,recipient,kind,title,body,sent) VALUES(?,'all',?,?,?,?)");
+  deliver.run(crypto.randomUUID(),'notice','Tin đảo',notice,Date.now());
+  await ribbon.waitFor({timeout:10000});
   assert.ok((await ribbon.textContent()).endsWith(notice));
   assert.equal(await ribbon.locator('button,a,[tabindex]').count(),0);
   assert.ok(await ribbon.evaluate(el=>{
@@ -240,7 +244,6 @@ export async function checkAdmin(browser){
   await click('#modal .exit');
   // New deliveries while the player stays in game must not wait for the directory.
   await page.emulateMedia({reducedMotion:'no-preference'});
-  const deliver=db.prepare("INSERT INTO game_mail(send_id,recipient,kind,title,body,sent) VALUES(?,'all',?,?,?,?)");
   deliver.run(crypto.randomUUID(),'notice','Tin trực tiếp','Đang chạy ngang',Date.now());
   await ribbon.waitFor({timeout:10000});
   assert.match(await ribbon.textContent(),/Đang chạy ngang/);
@@ -279,6 +282,9 @@ export async function checkAdmin(browser){
   assert.equal(await page.evaluate(()=>window.formFlashed),false);
   await page.waitForSelector('#profile .fullName:text("Bé Mây")');
   if(await page.isVisible('dialog.recovery button'))await click('dialog.recovery button');
+  // Coming back online never replays or catches up on a notice.
+  await page.waitForTimeout(4000);
+  assert.equal(await ribbon.count(),0);
   await click('#tools [data-act=settings]');await click('#modal [data-act=signout]');
   await page.waitForSelector('#gamePass');
   assert.equal(await page.inputValue('#gamePass'),'');
