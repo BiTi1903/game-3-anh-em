@@ -1,16 +1,16 @@
-import * as T from './three.module.min.js?v=dab400c51a51';
-import {items,rideSpeed,poolside} from './nest-data.js?v=dab400c51a51';
-import {footprint,kindAt} from './nest-rules.js?v=dab400c51a51';
-import {kit} from './nest-kit.js?v=dab400c51a51';
-import {passengers,available} from './nest-seats.js?v=dab400c51a51';
-import {stir} from './nest-motion.js?v=dab400c51a51';
-import {spells} from './nest-spells.js?v=dab400c51a51';
-import {chores} from './nest-chores.js?v=dab400c51a51';
-import {handOver} from './nest-props.js?v=dab400c51a51';
-import {basins,canSwim,keepIn,leapOf,reachOf,swim} from './nest-basins.js?v=dab400c51a51';
-import {inside} from './nest-tops.js?v=dab400c51a51';
-import {gestures,kneeling,labour,station,stepOf,stepUnder,support} from './nest-work.js?v=dab400c51a51';
-import {openAt,opening,openings} from './nest-open.js?v=dab400c51a51';
+import * as T from './three.module.min.js?v=ded8bd4f2f74';
+import {items,rideSpeed,poolside} from './nest-data.js?v=ded8bd4f2f74';
+import {footprint,kindAt} from './nest-rules.js?v=ded8bd4f2f74';
+import {kit} from './nest-kit.js?v=ded8bd4f2f74';
+import {passengers,available} from './nest-seats.js?v=ded8bd4f2f74';
+import {stir} from './nest-motion.js?v=ded8bd4f2f74';
+import {spells} from './nest-spells.js?v=ded8bd4f2f74';
+import {chores} from './nest-chores.js?v=ded8bd4f2f74';
+import {handOver} from './nest-props.js?v=ded8bd4f2f74';
+import {basins,canSwim,keepIn,leapOf,reachOf,swim} from './nest-basins.js?v=ded8bd4f2f74';
+import {inside} from './nest-tops.js?v=ded8bd4f2f74';
+import {gestures,kneeling,labour,station,stepOf,stepUnder,support} from './nest-work.js?v=ded8bd4f2f74';
+import {openAt,opening,openings} from './nest-open.js?v=ded8bd4f2f74';
 // Using what stands in the yard: driving, flying, swinging, sliding, swimming.
 // nest-scene.js asks for one frame at a time and nest.js decides what a tap means.
 const pi=Math.PI,tau=pi*2,turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -104,7 +104,7 @@ export function verbOf(id){
 }
 
 // ---- Arms and legs ------------------------------------------------------------
-function limbs(actor,{hip=[0,0],knee=[0,0],arm=[0,0],out=.12,wide=.09,elbow=0,spine=0,nod=0,look=0,bob=0}){
+export function limbs(actor,{hip=[0,0],knee=[0,0],arm=[0,0],out=.12,wide=.09,elbow=0,spine=0,nod=0,look=0,bob=0}){
  const j=actor.joints;
  if(j){j.spine.rotation.set(spine,0,0);j.spine.position.y=.5+bob}
  for(let i=0;i<2;i++){

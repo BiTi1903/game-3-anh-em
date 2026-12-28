@@ -1,7 +1,8 @@
-import {glyph} from './scene-ui.js?v=dab400c51a51';
+import {glyph} from './scene-ui.js?v=ded8bd4f2f74';
+import {festCode} from './nest-fest.js?v=ded8bd4f2f74';
 // Room codes can overlap across game types. Carry the destination in
 // the readable invitation text, with a fallback for older, textless invites.
-const titles={pool:'bàn Bida',tienlen:'bàn Tiến lên',arena:'phòng đấu',maze:'mê cung',kitchen:'bếp',caro:'phòng Caro',photo:'phòng ảnh'};
+const titles={pool:'bàn Bida',tienlen:'bàn Tiến lên',arena:'phòng đấu',maze:'mê cung',kitchen:'bếp',caro:'phòng Caro',photo:'phòng ảnh',party:'tiệc Tổ Ấm'};
 export const inviteText=kind=>'Mời vào '+titles[kind];
 export const inviteKind=msg=>Object.keys(titles).find(k=>inviteText(k)===msg.text)||'arena';
 // Older Android versions still start at the project path. Share the public
@@ -118,7 +119,7 @@ export function roomInvites({currentRoom,createRoom,join,copy,getState,send,toas
   if(!msg?.roomCode||msg.target&&msg.target!==getState().me)return;
   seenInvites.add(msg.id);
   if(active?.id===msg.id)finish();
-  readInvite(msg.id);join(msg.roomCode,inviteKind(msg))
+  readInvite(msg.id);join(msg.roomCode,inviteKind(msg),msg.from)
  }
  function respond(ask,approve){
   const room=currentRoom();
@@ -142,10 +143,10 @@ export function roomInvites({currentRoom,createRoom,join,copy,getState,send,toas
    const room=currentRoom();
    if(until<=Date.now()||m.roomCode&&room?.code===m.roomCode&&room.kind===inviteKind(m))continue;
    active=m;
-   notice.querySelector('h2').textContent=m.roomCode?'Lời mời chơi':'Xin vào phòng';
+   notice.querySelector('h2').textContent=m.roomCode===festCode?'Lời mời dự tiệc':m.roomCode?'Lời mời chơi':'Xin vào phòng';
    notice.querySelector('p').textContent=m.name+(m.roomCode?' mời bạn vào '+titles[inviteKind(m)]:' muốn vào phòng của bạn');
-   notice.querySelector('b').textContent=m.roomCode||'';
-   notice.querySelector('.yellow').textContent=m.roomCode?'Vào phòng':'Đồng ý';
+   notice.querySelector('b').textContent=m.roomCode===festCode?'':m.roomCode||'';
+   notice.querySelector('.yellow').textContent=m.roomCode===festCode?'Tới dự':m.roomCode?'Vào phòng':'Đồng ý';
    if(!notice.open)notice.showModal();
    chime();
    timer=setTimeout(finish,Math.max(1000,until-Date.now()));

@@ -1,6 +1,6 @@
-import {items} from './nest-data.js?v=dab400c51a51';
-import {special} from './nest-special.js?v=dab400c51a51';
-import {placeOf} from './nest-ladder.js?v=dab400c51a51';
+import {items} from './nest-data.js?v=ded8bd4f2f74';
+import {special} from './nest-special.js?v=ded8bd4f2f74';
+import {placeOf} from './nest-ladder.js?v=ded8bd4f2f74';
 // What the special pieces of Tổ Ấm do when somebody touches them. The words, the
 // sounds and the kind of light are here; nest-magic.js draws them.
 //
@@ -88,7 +88,8 @@ export const cheers={
  star:[fly('swirl',gold,{n:26}),fly('pop',gold,{shape:'star5',n:16})],
  rise:[fly('rise',gold,{shape:'star5',n:30}),fly('rise',pinks,{shape:'heart',n:10})],
  grown:[fly('works',rainbow,{n:5}),fly('rise',gold,{shape:'star5',n:24})],
- light:[fly('swirl',gold,{n:14}),fly('pop',ice,{n:8})]
+ light:[fly('swirl',gold,{n:14}),fly('pop',ice,{n:8})],
+ party:[[fly('works',rainbow,{n:4})],[fly('works',pinks,{n:3}),fly('rise',gold,{shape:'lamp',n:8})],[fly('works',gold,{n:3}),fly('pop',rainbow,{shape:'paper',n:30})],[fly('works',[...ice,...lilac],{n:4}),fly('rise',pinks,{shape:'heart',n:10})]]
 };
 const shelf=new Set(special.map(q=>q.id));
 export const canCast=id=>Object.hasOwn(spells,id);

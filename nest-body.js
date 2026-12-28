@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=dab400c51a51';
+import * as T from './three.module.min.js?v=ded8bd4f2f74';
 // How a body bends in Tổ Ấm: hands that reach a place, legs that hang over the edge
 // of a seat, a head on a pillow, and the short way from one posture to the next.
 // Lengths are those of the player model, which is 1.75 high and looks along +z.

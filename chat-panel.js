@@ -1,4 +1,5 @@
-import {messageLine} from './stickers.js?v=dab400c51a51';
+import {messageLine} from './stickers.js?v=ded8bd4f2f74';
+import {festCode} from './nest-fest.js?v=ded8bd4f2f74';
 
 const clock=at=>new Date(at).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
 // Keep existing rows and the place the player is reading while messages arrive
@@ -36,7 +37,7 @@ export function chatFeed(feed,currentRoom,join,older=()=>{}){
    else feed.insertBefore(row,place);
    const action=row.querySelector('button');
    if(offer&&!action){
-    const b=document.createElement('button');b.type='button';b.textContent='Vào '+m.roomCode;
+    const b=document.createElement('button');b.type='button';b.textContent=m.roomCode===festCode?'Tới dự tiệc':'Vào '+m.roomCode;
     b.className='pJoinLink';b.onclick=()=>join(m);row.append(b)
    }else if(!offer)action?.remove()
   }

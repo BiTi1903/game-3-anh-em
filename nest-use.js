@@ -1,12 +1,12 @@
 // What a piece of the home offers somebody who walks up to it, and what happens
 // then. The button beside the player and a tap on the piece both come here.
-import {isStair,items} from './nest-data.js?v=dab400c51a51';
-import {available,capacity} from './nest-seats.js?v=dab400c51a51';
-import {canAct,canRide,verbOf} from './nest-play.js?v=dab400c51a51';
-import {chores} from './nest-chores.js?v=dab400c51a51';
-import {canCast,gleams,isSpecial} from './nest-spells.js?v=dab400c51a51';
-import {soundOf} from './nest-acts.js?v=dab400c51a51';
-import {refusal} from './nest-share.js?v=dab400c51a51';
+import {isStair,items} from './nest-data.js?v=ded8bd4f2f74';
+import {available,capacity} from './nest-seats.js?v=ded8bd4f2f74';
+import {canAct,canRide,verbOf} from './nest-play.js?v=ded8bd4f2f74';
+import {chores} from './nest-chores.js?v=ded8bd4f2f74';
+import {canCast,gleams,isSpecial} from './nest-spells.js?v=ded8bd4f2f74';
+import {soundOf} from './nest-acts.js?v=ded8bd4f2f74';
+import {refusal} from './nest-share.js?v=ded8bd4f2f74';
 
 // One use for each piece, the most lively one first.
 export function useOf(id){
@@ -85,9 +85,10 @@ export function nestUse(app){
  function refuse(){tone('error');toast(whyLocked())}
  // The owner has just chosen anew. A guest who sits, plays or drives stops.
  function lockTo(why){
+  if(why&&app.feasting())why='';
   if(ui.ctx.kind!=='guest'||ui.ctx.locked===why)return;
   ui.ctx.locked=why;bar();
-  if(!why){toast('Bạn dùng được đồ trong nhà '+ui.ctx.name+' rồi.');return}
+  if(!why){if(!app.feasting())toast('Bạn dùng được đồ trong nhà '+ui.ctx.name+' rồi.');return}
   const {playing,hero}=ui.scene;
   // A car from another home is not a thing of this one.
   if(playing){if(!playing.foreign){if(playing.kind==='ride')ui.outing.cut();else ui.outing.off()}}

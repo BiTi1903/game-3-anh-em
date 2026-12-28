@@ -1,7 +1,7 @@
 // Meeting other players. This part tells the server where the player stands and
 // brings in whoever is in the same home or in one of the homes beside it.
-import {hornOf,startOf} from './nest-acts.js?v=dab400c51a51';
-import {canRide} from './nest-play.js?v=dab400c51a51';
+import {hornOf,startOf} from './nest-acts.js?v=ded8bd4f2f74';
+import {canRide} from './nest-play.js?v=ded8bd4f2f74';
 const beat=120,idle=3000,greetAgain=300000;
 export function nestMeet(app){
  const {ui,offline,session,tone,toast}=app;
@@ -18,7 +18,7 @@ export function nestMeet(app){
   else if(last?.it)last={p:[0,...last.p.slice(1,6)],it:null};
   return last
  };
- const tellShare=()=>{if(ws?.readyState===1)ws.send(JSON.stringify({share:ui.state.share}))};
+ const say=d=>{if(ws?.readyState===1)ws.send(JSON.stringify(d))},tellShare=()=>say({share:ui.state.share});
  function motor(horn){
   if(ws?.readyState!==1||ws.bufferedAmount>4096||at()===null||ui.mode!=='walk')return;
   // The first honk can precede the next movement tick or follow a bridge crossing.
@@ -35,7 +35,7 @@ export function nestMeet(app){
   let socket;try{socket=new WebSocket(url,['nest-v1','s'+session()])}catch{return}
   ws=socket;pinged=now;
   // The save may still be on its way, so the choice of the owner goes along.
-  socket.onopen=()=>{if(ws===socket){wait=3000;tellShare()}};
+  socket.onopen=()=>{if(ws===socket){wait=3000;tellShare();app.tellParty()}};
   socket.onclose=e=>{if(ws!==socket)return;drop();next=Date.now()+wait;
    // The same account was opened somewhere else and is there now.
    if(e.code===4000)over=true};
@@ -44,6 +44,8 @@ export function nestMeet(app){
  function hear(d){
   const {crowd}=ui.scene;
   if(d.changed){app.changedHome(d.changed);return}
+  if(d.party!==undefined){app.hearParty(d.at,d.party);return}
+  if(d.works!==undefined){app.hearWorks(d.at,d.works);return}
   if(d.horn||d.engine){
    const id=d.horn||d.engine;
    if(!document.hidden&&at()!==null&&(d.at===at()||ui.scene.beside.includes(d.at))&&canRide(id))tone(d.horn?hornOf(id):startOf(id));
@@ -118,5 +120,5 @@ export function nestMeet(app){
  }
  const timer=offline||!session||typeof WebSocket==='undefined'?0:setInterval(tick,beat);
  function partWays(){clearInterval(timer);drop()}
- return {partWays,announceArrival,tellShare,motor,sendNotes};
+ return {say,partWays,announceArrival,tellShare,motor,sendNotes};
 }

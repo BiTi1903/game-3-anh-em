@@ -1,17 +1,17 @@
-import {companionMotion,walkingLook} from './nest-companions.js?v=dab400c51a51';
-import * as T from './three.module.min.js?v=dab400c51a51';
-import {animatePet,petBounds} from './pets.js?v=dab400c51a51';
-import {items} from './nest-data.js?v=dab400c51a51';
-import {model} from './nest-models.js?v=dab400c51a51';
-import {bodyOf,stir} from './nest-motion.js?v=dab400c51a51';
-import {person} from './nest-paint.js?v=dab400c51a51';
-import {capacity,occupied} from './nest-seats.js?v=dab400c51a51';
-import {canRide,driverFit,acts,grounded,takeSeat} from './nest-play.js?v=dab400c51a51';
-import {restFit} from './nest-fit.js?v=dab400c51a51';
-import {stepOf,stepUnder} from './nest-work.js?v=dab400c51a51';
-import {openAt,opening} from './nest-open.js?v=dab400c51a51';
-import {breathe,doze,easer,joints,repose,rock,rocked,rocks,tuckIn} from './nest-body.js?v=dab400c51a51';
-import {handOver} from './nest-props.js?v=dab400c51a51';
+import {companionMotion,walkingLook} from './nest-companions.js?v=ded8bd4f2f74';
+import * as T from './three.module.min.js?v=ded8bd4f2f74';
+import {animatePet,petBounds} from './pets.js?v=ded8bd4f2f74';
+import {items} from './nest-data.js?v=ded8bd4f2f74';
+import {model} from './nest-models.js?v=ded8bd4f2f74';
+import {bodyOf,stir} from './nest-motion.js?v=ded8bd4f2f74';
+import {person} from './nest-paint.js?v=ded8bd4f2f74';
+import {capacity,occupied} from './nest-seats.js?v=ded8bd4f2f74';
+import {canRide,driverFit,acts,grounded,takeSeat} from './nest-play.js?v=ded8bd4f2f74';
+import {restFit} from './nest-fit.js?v=ded8bd4f2f74';
+import {stepOf,stepUnder} from './nest-work.js?v=ded8bd4f2f74';
+import {openAt,opening} from './nest-open.js?v=ded8bd4f2f74';
+import {breathe,doze,easer,joints,repose,rock,rocked,rocks,tuckIn} from './nest-body.js?v=ded8bd4f2f74';
+import {handOver} from './nest-props.js?v=ded8bd4f2f74';
 // The other players: in this home and in the homes beside it. nest-meet.js says
 // who comes, where they are and when they leave. Here they get a body that walks,
 // sits, rides and plays just as its owner does on another screen.
@@ -21,7 +21,7 @@ const turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),fine=v=>Math.round(v*1000)/100
 // Busy people add how the body is turned, how every joint is bent, and the
 // vehicle they are on.
 export function poseOf(hero,now){
- const {actor,rest}=hero,a=actor.a,busy=now||hero.gesture&&!hero.path.length;
+ const {actor,rest}=hero,a=actor.a,busy=now||(hero.gesture||hero.dance)&&!hero.path.length;
  if(!busy){
   const it=rest?.it;
   return {p:[rest?rest.lie?2:1:0,hero.f,hero.x,hero.y,hero.z,turn(hero.yaw)].map(fine),it:it&&rest.seat!==undefined?[it.id,it.c,it.s,fine(it.x),fine(it.z),rest.seat]:null}
@@ -266,6 +266,8 @@ export function company(host){
    if(on)for(const q of crowd.values())if(q.at===here&&q.it)mask|=occupied(q.it,q.to?.[1],it.id,it.x,it.z,it.f);
    return mask
   },
+  // Somebody here sits at a piece of this kind.
+  playing:is=>on&&[...crowd.values()].some(q=>q.at===here&&q.it&&is(q.it[0])),
   get here(){return here},
   takes:b=>[...crowd.values()].some(q=>q.ride?.real===b),
   loose:()=>[...crowd.values()].flatMap(q=>[q.root,q.ride?.b,q.work?.open?.body,q.chair]).filter(Boolean),
