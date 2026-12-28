@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 28/12/2026 · Thông báo chạy ngang chỉ tới người đang online (PR 132)
+
+- Thông báo chỉ hiện một lần cho người đang online lúc admin gửi. Ai vào game sau, tải lại trang hoặc mất kết nối quá 35 giây rồi vào lại thì không nhận. Trước đây ai vào trong 24 giờ sau khi gửi vẫn thấy.
+- Người mở game nhưng để ẩn trang quá 35 giây cũng tính là offline, giống dấu online ở danh sách bạn.
+- Thư trong hộp thư giữ nguyên, người offline vào lại vẫn đọc được. Câu nhắc trong admin đã đổi theo.
+- Chưa thử trên điện thoại thật.
+
 ## 28/12/2026 · Tổ Ấm: thêm mẫu xịn cho sân thượng và hồ vô cực (PR 131)
 
 - Kệ Hồ bơi thêm ba hồ vô cực, bốn người bơi, mỗi hồ một cú nhảy riêng: **Hồ trăng** (460 kim cương, nhà cấp 6), **Hồ rồng vàng** (18.000 vàng, cấp 8), **Hồ neon** (620 kim cương, cấp 9). Cả ba tự khít mép sân và mở lan can.
