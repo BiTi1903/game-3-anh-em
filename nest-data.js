@@ -1,10 +1,10 @@
-import {numbers,table,derive} from './numbers.js?v=8e8485d7e0e8';
-import {sets} from './nest-treasure.js?v=8e8485d7e0e8';
-import {special} from './nest-special.js?v=8e8485d7e0e8';
-import {purse} from './shop-numbers.js?v=8e8485d7e0e8';
-import {vipJobs,ruleNames} from './nest-vip.js?v=8e8485d7e0e8';
-import {hangs,heightOf} from './nest-tops.js?v=8e8485d7e0e8';
-export {nestPay} from './nest-pay.js?v=8e8485d7e0e8';
+import {numbers,table,derive} from './numbers.js?v=7c39c361ec5b';
+import {sets} from './nest-treasure.js?v=7c39c361ec5b';
+import {special} from './nest-special.js?v=7c39c361ec5b';
+import {purse} from './shop-numbers.js?v=7c39c361ec5b';
+import {vipJobs,ruleNames} from './nest-vip.js?v=7c39c361ec5b';
+import {hangs,heightOf} from './nest-tops.js?v=7c39c361ec5b';
+export {nestPay} from './nest-pay.js?v=7c39c361ec5b';
 // Everything that can stand in Tổ Ấm and what it costs. The page and the server
 // read the same tables. Ids are saved in player profiles: never rename one.
 
@@ -354,9 +354,9 @@ road|Đường nhựa|vuon|2|2|.03|60|3|1|r|hien|rug|
 coralgt|San Hô GT|xe|1.86|3.58|1.38|7200|110|5|f|sang|play,ride|
 tide|Thủy Triều S|xe|1.86|3.58|1.14|8400|124|7|f|sang|play,ride|
 auroragt|Xe bay Cực Quang|xe|2.68|3.62|1.37|12500|152|9|f|hien|play,ride|
-panthergt|Hắc Báo V12|xe|2|3.9|1.3|26000|210|8|f|hien|play,ride|
-neptunegt|Hải Vương GT|xe|2|4|1.3|34000|235|10|f|hien|play,ride|
-royallimo|Long Xa Hoàng Đế|xe|1.9|4|1.55|45000|270|12|f|sang|ride|
+panthergt|Hắc Báo V12|xe|2|3.9|1.3|32000|210|8|f|hien|play,ride|
+neptunegt|Hải Vương GT|xe|2|4|1.3|48000|235|10|f|hien|play,ride|
+royallimo|Long Xa Hoàng Đế|xe|1.9|4|1.55|70000|270|12|f|sang|ride|
 diamondgt|Kim Cương Hồng|xe|2.2|3.9|1.3|0|250|9|f|sang|play,ride,light|g650
 dragongt|Hỏa Long Thần Tốc|xe|2.4|4.1|1.6|0|290|11|f|sang|play,ride|g880
 novagt|Phi Thuyền Tinh Vân|xe|2.8|3.8|1.25|0|320|13|f|hien|play,ride,light|g1200

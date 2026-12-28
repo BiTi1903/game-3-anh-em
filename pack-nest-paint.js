@@ -1,4 +1,4 @@
-import*as j0 from"./three.module.min.js?v=8e8485d7e0e8";import{N as x1,J as g1,M as A2,a3 as N2}from"./pack-base.js?v=8e8485d7e0e8";import"./pack-player.js?v=8e8485d7e0e8";import"./pack-island.js?v=8e8485d7e0e8";const _2={kinds:"S\u1EDF h\u1EEFu {n} lo\u1EA1i \u0111\u1ED3, k\u1EC3 c\u1EA3 \u0111\u1ED3 trong kho",stars:"\u0110\u01B0\u1EE3c {n} sao t\u1EEB \u0111\u01A1n kh\xE1ch",full:"L\xE0m {n} \u0111\u01A1n kh\xE1ch \u0111\u1EA1t 3 sao",gleam:"N\xE2ng {n} lo\u1EA1i \u0111\u1ED3 l\xEAn 3 sao",skins:"S\u1EDF h\u1EEFu {n} m\u1EABu gi\u1EA5y d\xE1n, s\xE0n, c\u1EEDa, m\xE1i",hero:"Nh\xE2n v\u1EADt l\xEAn c\u1EA5p {n}",pets:"\u0110\xF3n {n} lo\u1EA1i Pet v\u1EC1 \u0111\u1EA3o",fish:"Nu\xF4i {n} lo\xE0i c\xE1 kh\xE1c nhau",garden:"\u0110\u1EA1t {n} \u0111i\u1EC3m v\u01B0\u1EDDn",guard:"Th\u1EAFng {n} m\xE0n V\u01B0\u1EDDn H\u1ED9 V\u1EC7"},h1=(f,o,t,c,M,w,C,V,X)=>({id:f,name:o,grade:X,style:t,level:c,ink:M,say:w,steps:C.map(([U,G])=>({goal:U,need:G})),rows:V,ids:V.trim().split(`
+import*as j0 from"./three.module.min.js?v=7c39c361ec5b";import{N as x1,J as g1,M as A2,a3 as N2}from"./pack-base.js?v=7c39c361ec5b";import"./pack-player.js?v=7c39c361ec5b";import"./pack-island.js?v=7c39c361ec5b";const _2={kinds:"S\u1EDF h\u1EEFu {n} lo\u1EA1i \u0111\u1ED3, k\u1EC3 c\u1EA3 \u0111\u1ED3 trong kho",stars:"\u0110\u01B0\u1EE3c {n} sao t\u1EEB \u0111\u01A1n kh\xE1ch",full:"L\xE0m {n} \u0111\u01A1n kh\xE1ch \u0111\u1EA1t 3 sao",gleam:"N\xE2ng {n} lo\u1EA1i \u0111\u1ED3 l\xEAn 3 sao",skins:"S\u1EDF h\u1EEFu {n} m\u1EABu gi\u1EA5y d\xE1n, s\xE0n, c\u1EEDa, m\xE1i",hero:"Nh\xE2n v\u1EADt l\xEAn c\u1EA5p {n}",pets:"\u0110\xF3n {n} lo\u1EA1i Pet v\u1EC1 \u0111\u1EA3o",fish:"Nu\xF4i {n} lo\xE0i c\xE1 kh\xE1c nhau",garden:"\u0110\u1EA1t {n} \u0111i\u1EC3m v\u01B0\u1EDDn",guard:"Th\u1EAFng {n} m\xE0n V\u01B0\u1EDDn H\u1ED9 V\u1EC7"},h1=(f,o,t,c,M,w,C,V,X)=>({id:f,name:o,grade:X,style:t,level:c,ink:M,say:w,steps:C.map(([U,G])=>({goal:U,need:G})),rows:V,ids:V.trim().split(`
 `).map(U=>U.split("|")[0])}),U1=[h1("ngot","X\u1EE9 s\u1EDF k\u1EB9o","keo",2,["#ffd9e6","#ff86ac"],"B\xE1nh k\u1EB9o to b\u1EB1ng c\xE1i nh\xE0, \u0111o\xE0n t\xE0u ch\u1EA1y v\xF2ng quanh.",[["kinds",52],["stars",8],["kinds",66],["gleam",2],["full",4],["stars",18],["kinds",82]],`
 kstool|Gh\u1EBF \u0111\xF4n macaron|.5|.5|.42|600|30|f|seat|q.42
 klolli|K\u1EB9o m\xFAt kh\u1ED5ng l\u1ED3|.8|.62|1.95|800|34|f|art,play,light|l1.5
@@ -496,9 +496,9 @@ road|\u0110\u01B0\u1EDDng nh\u1EF1a|vuon|2|2|.03|60|3|1|r|hien|rug|
 coralgt|San H\xF4 GT|xe|1.86|3.58|1.38|7200|110|5|f|sang|play,ride|
 tide|Th\u1EE7y Tri\u1EC1u S|xe|1.86|3.58|1.14|8400|124|7|f|sang|play,ride|
 auroragt|Xe bay C\u1EF1c Quang|xe|2.68|3.62|1.37|12500|152|9|f|hien|play,ride|
-panthergt|H\u1EAFc B\xE1o V12|xe|2|3.9|1.3|26000|210|8|f|hien|play,ride|
-neptunegt|H\u1EA3i V\u01B0\u01A1ng GT|xe|2|4|1.3|34000|235|10|f|hien|play,ride|
-royallimo|Long Xa Ho\xE0ng \u0110\u1EBF|xe|1.9|4|1.55|45000|270|12|f|sang|ride|
+panthergt|H\u1EAFc B\xE1o V12|xe|2|3.9|1.3|32000|210|8|f|hien|play,ride|
+neptunegt|H\u1EA3i V\u01B0\u01A1ng GT|xe|2|4|1.3|48000|235|10|f|hien|play,ride|
+royallimo|Long Xa Ho\xE0ng \u0110\u1EBF|xe|1.9|4|1.55|70000|270|12|f|sang|ride|
 diamondgt|Kim C\u01B0\u01A1ng H\u1ED3ng|xe|2.2|3.9|1.3|0|250|9|f|sang|play,ride,light|g650
 dragongt|H\u1ECFa Long Th\u1EA7n T\u1ED1c|xe|2.4|4.1|1.6|0|290|11|f|sang|play,ride|g880
 novagt|Phi Thuy\u1EC1n Tinh V\xE2n|xe|2.8|3.8|1.25|0|320|13|f|hien|play,ride,light|g1200

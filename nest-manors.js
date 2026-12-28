@@ -1,6 +1,6 @@
-import {numbers} from './numbers.js?v=8e8485d7e0e8';
-import {walls,floors,roofs,openings,skins} from './nest-data.js?v=8e8485d7e0e8';
-import {bySquare,counted,draft,encode,lotOf,placed,usedIn} from './nest-rules.js?v=8e8485d7e0e8';
+import {numbers} from './numbers.js?v=7c39c361ec5b';
+import {walls,floors,roofs,openings,skins} from './nest-data.js?v=7c39c361ec5b';
+import {bySquare,counted,draft,encode,lotOf,placed,usedIn} from './nest-rules.js?v=7c39c361ec5b';
 // The grand homes of Tổ Ấm. One purchase brings the whole house: its plan, its
 // walls, doors and roof, and the furniture that stands in it. Ids are saved in
 // player profiles: never rename one. nest-rules.js reads this file and this file
@@ -12,7 +12,7 @@ const n=numbers('nest.manors',{area:'nest',title:'Mẫu nhà trọn bộ',note:'
  phale:[1800,'Lâu đài pha lê',gem],phaleLevel:[8,'Lâu đài pha lê mở ở cấp nhà',step],
  hoanggia:[120000,'Cung điện hoàng gia',gold],hoanggiaLevel:[9,'Cung điện hoàng gia mở ở cấp nhà',step],
  nganha:[2800,'Cung điện ngân hà',gem],nganhaLevel:[10,'Cung điện ngân hà mở ở cấp nhà',step],
- longcung:[4500,'Long Cung Đại Dương',gem],longcungLevel:[11,'Long Cung Đại Dương mở ở cấp nhà',step],
+ longcung:[3600,'Long Cung Đại Dương',gem],longcungLevel:[11,'Long Cung Đại Dương mở ở cấp nhà',step],
  thiencung:[260000,'Thiên Cung Phượng Hoàng',gold],thiencungLevel:[12,'Thiên Cung Phượng Hoàng mở ở cấp nhà',step]
 });
 const find=(list,name)=>{const i=list.findIndex(q=>q?.name===name);if(i<0)throw Error('No finish '+name);return i};

@@ -1,11 +1,11 @@
 // Playing music at home: the list of songs and the screen the notes fall on.
 // The songs are in nest-songs.js, the rules in nest-music.js, the sound in
 // sound-keys.js. The player is already sitting at the instrument.
-import {items} from './nest-data.js?v=8e8485d7e0e8';
-import {groups,score,songOf,songs} from './nest-songs.js?v=8e8485d7e0e8';
-import {canPlay,judgeTap,lanes,percentOf,starsFor,tilesOf,tune,voices} from './nest-music.js?v=8e8485d7e0e8';
-import {fingers} from './nest-play.js?v=8e8485d7e0e8';
-import {icon,starRow} from './nest-view.js?v=8e8485d7e0e8';
+import {items} from './nest-data.js?v=7c39c361ec5b';
+import {groups,score,songOf,songs} from './nest-songs.js?v=7c39c361ec5b';
+import {canPlay,judgeTap,lanes,percentOf,starsFor,tilesOf,tune,voices} from './nest-music.js?v=7c39c361ec5b';
+import {fingers} from './nest-play.js?v=7c39c361ec5b';
+import {icon,starRow} from './nest-view.js?v=7c39c361ec5b';
 
 const ways=[
  ['calm','tap','Thong thả','Nốt dừng lại chờ bạn chạm. Không cần nhanh, không sợ sai.'],

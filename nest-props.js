@@ -1,7 +1,7 @@
-import * as T from './three.module.min.js?v=8e8485d7e0e8';
-import {kit} from './nest-kit.js?v=8e8485d7e0e8';
-import {items} from './nest-data.js?v=8e8485d7e0e8';
-import {model} from './nest-models.js?v=8e8485d7e0e8';
+import * as T from './three.module.min.js?v=7c39c361ec5b';
+import {kit} from './nest-kit.js?v=7c39c361ec5b';
+import {items} from './nest-data.js?v=7c39c361ec5b';
+import {model} from './nest-models.js?v=7c39c361ec5b';
 // What a player holds while they are busy: a book, a cup, a watering can, and the
 // stool under somebody who plays the piano. Every model stands upright and points
 // forward. It hangs on the forearm, so it follows

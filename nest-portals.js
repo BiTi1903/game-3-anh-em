@@ -1,7 +1,7 @@
 // The same effect plays on the shop card and over the spot where a player lands.
 // Coordinates are in a 200-unit circle, with the feet at (0,0). Everything stands
 // upright on the screen and is even on its left and right.
-import {grand,paintGrand,warmGrand} from './nest-portals-grand.js?v=8e8485d7e0e8';
+import {grand,paintGrand,warmGrand} from './nest-portals-grand.js?v=7c39c361ec5b';
 const tau=Math.PI*2,clamp=x=>Math.max(0,Math.min(1,x));
 const light={
  mist:['#a9eaff','#eaffff'],lotus:['#22efc2','#ffa2e8'],solar:['#ff763d','#ffe672'],
