@@ -607,7 +607,7 @@ test('A song played on one page is heard on the page of a friend in the same hom
   await besideFriends(page,{});
   await page.route(/\/pack-nest\.js/,r=>{const url=new URL(r.request().url());if(url.searchParams.has('real'))return r.fallback();url.searchParams.set('real',1);const real=JSON.stringify(url.href);
    return r.fulfill({contentType:'text/javascript',body:`export * from ${real};import {openTable as open} from ${real};export const openTable=o=>open({...o,offline:false,session:()=>'x',visit:window.callHome});`})});
-  await page.addInitScript(()=>{window.heard=[];const start=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(when,...o){if(when>this.context.currentTime+.02)window.heard.push([Math.round(when*1000),+this.playbackRate.value.toFixed(3)]);return start.call(this,when,...o)}});
+  await page.addInitScript(()=>{window.heard=[];const start=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(when,...o){const half=12*Math.log2(this.playbackRate.value);/* The birds and the wind are not in tune. */if(when>this.context.currentTime+.02&&Math.abs(half-Math.round(half))<.004)window.heard.push([Math.round(when*1000),+this.playbackRate.value.toFixed(3)]);return start.call(this,when,...o)}});
   // The guest's page believes this is its own home. On the street it is the host's.
   await page.routeWebSocket('**/api/live/nest',ws=>{
    nest.open({headers:new Headers({'X-Nest-Guest':encodeURIComponent(JSON.stringify({id,name:id===host?'Ân':'Bo',hero:0,look:[1,2],pet:null}))})});
