@@ -15,20 +15,20 @@ export function nestVisits(app){
   if(offline||!visit){toast('Vào mạng để xem bạn bè nhé.');return}
   const turn=++asking;tone('friends');openSheet('friends',view.neighbours(null,ui.ctx.kind==='guest'));
   try{
-   const homes=await neighbours();
+   const homes=await friendHomes();
    if(turn!==asking||!ui.alive||ui.sheetName!=='friends')return;
    openSheet('friends',view.neighbours(homes,ui.ctx.kind==='guest'));watchFriends(homes,turn)
   }
   catch(e){if(turn===asking&&ui.sheetName==='friends'&&ui.alive){shut();toast(e.message||'Chưa tải được danh sách bạn. Thử lại nhé.')}}
  }
  // Whoever is online comes first, then homes visited before, then the rest.
- async function neighbours(q){
+ async function friendHomes(q){
   const known=knownFriends(),{homes,now}=await visit({garden:'homes',all:true,known,q});
 
   const live=await visit({garden:'street',ids:homes.map(h=>h.id)}).catch(()=>null);
   const online=new Set(live?.inside);
   const place=f=>f.level===0?99:known.includes(f.id)?known.indexOf(f.id):98;
-  return homes.map(f=>({...f,tele:online.has(f.id),name:esc(f.name),seen:f.online?'Đang online':now?offlineTime(f.lastSeen,now):'',here:f.id===ui.ctx.id})).sort((a,b)=>b.tele-a.tele||!!b.online-!!a.online||place(a)-place(b))
+  return homes.map(f=>({...f,tele:online.has(f.id),name:esc(f.name),plain:f.name,seen:f.online?'Đang online':now?offlineTime(f.lastSeen,now):'',here:f.id===ui.ctx.id})).sort((a,b)=>b.tele-a.tele||!!b.online-!!a.online||place(a)-place(b))
  }
  // Typing asks once the player pauses, and only the last answer is shown.
  let asking=0;
@@ -54,7 +54,7 @@ export function nestVisits(app){
   const turn=++asking;
   setTimeout(async()=>{
    if(turn!==asking||!ui.alive)return;
-   try{const homes=await neighbours(q),list=find('.nsNeighbours');if(turn===asking&&ui.alive&&list){list.innerHTML=view.friendRows(homes,q);watchFriends(homes,turn,q)}}
+   try{const homes=await friendHomes(q),list=find('.nsNeighbours');if(turn===asking&&ui.alive&&list){list.innerHTML=view.friendRows(homes,q);watchFriends(homes,turn,q)}}
    catch(e){if(turn===asking&&ui.alive)toast(e.message||'Chưa tải được danh sách bạn. Thử lại nhé.')}
   },450)
  }
@@ -253,5 +253,5 @@ export function nestVisits(app){
   ui.last=picture();ui.scene.walkOn(n,ui.home,ui.level);ui.scene.setAir(openSky(),{calm:false});count();
   app.askHearts();dock();bar();drawer();visitor();skyline();tone('bloom');toast(app.whyLocked()||(n.id?'Bạn đang ở nhà '+n.who+'. Qua cầu để về.':'Về tới nhà rồi!'));nextDoor()
  }
- return {changedHome,findFriends,searchFriends,callOn,teleport,goBack,nextDoor,crossTo,borrowed};
+ return {friendHomes,changedHome,findFriends,searchFriends,callOn,teleport,goBack,nextDoor,crossTo,borrowed};
 }

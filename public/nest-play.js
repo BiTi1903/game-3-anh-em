@@ -104,7 +104,7 @@ export function verbOf(id){
 }
 
 // ---- Arms and legs ------------------------------------------------------------
-function limbs(actor,{hip=[0,0],knee=[0,0],arm=[0,0],out=.12,wide=.09,elbow=0,spine=0,nod=0,look=0,bob=0}){
+export function limbs(actor,{hip=[0,0],knee=[0,0],arm=[0,0],out=.12,wide=.09,elbow=0,spine=0,nod=0,look=0,bob=0}){
  const j=actor.joints;
  if(j){j.spine.rotation.set(spine,0,0);j.spine.position.y=.5+bob}
  for(let i=0;i<2;i++){

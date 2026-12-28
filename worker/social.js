@@ -5,6 +5,7 @@ import {cornerIds} from '../public/nest-finds.js';
 import {lockOf} from '../public/nest-share.js';
 import {aquarium} from '../public/aquarium.js';
 import {equippedCharm} from '../public/pet-traits.js';
+import {festCode,festInvite} from '../public/nest-fest.js';
 import {farmDay,gardenState} from '../public/farm.js';
 import {chatLimit,chatLifetime,chatText,EMOTES} from '../public/chat.js';
 import {sessionId} from './access.js';
@@ -220,6 +221,20 @@ async function gardenVisit(db,d,uid,me,now){
  await db.prepare("DELETE FROM rooms WHERE phase='plaza' AND code GLOB 'garden:*' AND touched<?").bind(start).run();
  return answer({sent:true,day})
 }
+// The owner of a home where a party is on calls a friend. It arrives like an
+// invitation to a room, wherever in the game that friend is.
+async function partyInvite(db,d,uid,me,now,arenas){
+ const {target}=d;
+ if(typeof target!=='string'||!/^[0-9a-f]{10}$/.test(target)||target===me)return error('Chọn lại người bạn muốn mời.');
+ const {on}=arenas?await (await arenas.getByName('nest-street').fetch('https://nest.invalid/party',{method:'POST',body:me})).json():{};
+ if(!on)return error('Tiệc đã tan. Mở tiệc lại rồi mời nhé.',409);
+ const [friend]=await accountsOf(db,[target]);
+ if(!friend)return error('Không tìm thấy bạn này.',404);
+ if(await invitedLately(db,now,{from:me,target,roomCode:festCode}))return error('Vui lòng chờ 5 giây giữa hai lời mời.',429);
+ const own=await db.prepare("SELECT json_extract(data,'$.hero') AS hero,"+nameSql+' AS name FROM player_saves WHERE id=?').bind(uid).first();
+ await sayInLobby(db,now,{from:me,name:cleanName(own?.name,'Tân binh'),hero:own?.hero===1?1:0,text:festInvite,emote:'invite',target,targetName:'',roomCode:festCode});
+ return answer({sent:true})
+}
 export async function plazaRoom(req,db,d,arenas){
  const uid=await sessionId(req,db);
  if(!uid)return error('Đăng nhập để xem bạn bè và trò chuyện ở sảnh.',401);
@@ -236,6 +251,7 @@ export async function plazaRoom(req,db,d,arenas){
   const result=await arenas.getByName('nest-street').fetch('https://nest.invalid/locate',{method:'POST',body:JSON.stringify({me:meId,ids,target,portals})});
   return answer(await result.json(),result.status)
  }
+ if(d.garden==='party')return partyInvite(db,d,uid,meId,now,arenas);
  if(d.garden)return gardenVisit(db,d,uid,meId,now);
  // Tổ Ấm has its own conversation. A page asks for it with `nest`, the last message
  // it holds, and speaks there with `place`.

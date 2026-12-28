@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 28/12/2026 · Tiệc Tổ Ấm (PR 129)
+
+- **Thêm → Tiệc Tổ Ấm**: chủ nhà mở tiệc 15 phút, mời bạn đang online. Bạn nhận lời mời ở bất cứ đâu trong game, bấm **Tới dự** là Tele tới cạnh chủ nhà.
+- Có nhạc tiệc tự ghép, năm điệu nhảy cùng nhịp trên mọi máy, pháo hoa tự bắn 24 giây một đợt và nút bắn thêm. Người trong nhà và nhà bên cạnh thấy cùng một màn pháo. Có người đàn thì nhạc tiệc im.
+- Trong lúc tiệc, khách nào tới cũng dùng được đồ, kể cả khi chủ nhà chọn Chỉ mình tôi. Tan tiệc thì về như cũ.
+- Tiệc không tốn vàng, không có thưởng, không ghi vào bản lưu. Bốn số nằm ở nhóm **Tổ Ấm · Tiệc** trong admin.
+- Đã thử hai trang nối qua phần máy chủ thật trên máy ảo, màn 390 x 844, 844 x 390 và 320 x 568. Chưa nghe nhạc bằng tai, chưa thử bằng hai điện thoại thật, chưa đo độ mượt khi đông người.
+
 ## 28/12/2026 · Tổ Ấm: thả tim cho nhà đẹp, bảng xếp hạng tuần (PR 128)
 
 - Sang nhà người khác thì hiện nút **Thả tim cho nhà đẹp**. Mỗi người thả một tim cho một nhà mỗi tuần, tối đa 10 tim một ngày. Không tự thả tim cho nhà mình được.

@@ -16,6 +16,7 @@ import {sets} from '../public/nest-treasure.js';
 import {manors} from '../public/nest-manors.js';
 import {chapters} from '../public/nest-guide.js';
 import {airNow,openSky} from '../public/nest-weather.js';
+import {NestStreet} from '../worker/nest-live.js';
 import {gameDate} from '../public/clock.js';
 
 let browser;
@@ -1087,6 +1088,47 @@ test('A finger paints until the tiles run out, then asks to pay for the rest',as
  // A room drawn next to it has no tiles left: it gets the plain floor and says why.
  await press(p,'[data-mode=build]');await press(p,'[data-tab=tile]');await still(p);await drag(p,await at(p,-3.5,0,-1.5),await at(p,-1.5,0,-.5));await still(p);assert.equal(await laid(),4)
 });
+
+// Two pages on one street that lives here, so that one sees what the other does.
+function liveStreet(){
+ const list=[],nest=new NestStreet({acceptWebSocket:ws=>list.push(ws),getWebSockets:()=>list.filter(ws=>ws.readyState===1)});
+ return {nest,seat:(page,who)=>page.routeWebSocket(/api\/live\/nest/,route=>{
+  const ws={readyState:1,serializeAttachment(v){ws.kept=structuredClone(v)},deserializeAttachment:()=>structuredClone(ws.kept),send:text=>route.send(text),close(){ws.readyState=3;route.close()}};
+  nest.ctx.acceptWebSocket(ws);nest.keep(ws,{nest:true,hero:0,look:[],pet:null,portals:[],share:'friends',friends:[],...who,at:null,by:[],p:null,it:null,seen:0,since:Date.now()});
+  route.onMessage(text=>{if(text==='ping')route.send('pong');else nest.message(ws,text)});route.onClose(()=>{ws.readyState=3;nest.close(ws)})
+ })}
+}
+for(const [width,height] of [[390,844],[844,390],[320,568]])test('A party is opened, a friend comes, both dance and let off fireworks at '+width,async t=>{
+ const street=liveStreet(),home={level:6,plan:packs[1].plan,score:900},asked=[];
+ const join=(id,name,hero,friends)=>open(t,{width,height},{name,hero,sound:false,nest:{...stateOf(1),level:6}},async page=>{
+  await page.exposeFunction('askedParty',target=>{asked.push(target)});await street.seat(page,{id,name,hero});await besideFriends(page,friends);
+  await page.route(/\/pack-nest\.js/,async r=>{const u=new URL(r.request().url());if(u.searchParams.has('real'))return r.fallback();u.searchParams.set('real',1);const real=JSON.stringify(u.href);
+   return r.fulfill({contentType:'text/javascript',body:`export * from ${real};import {openTable as open} from ${real};export const openTable=o=>open({...o,offline:false,session:()=>'x',visit:async q=>q.garden==='party'?window.askedParty(q.target):window.callHome(q)});`})})
+ });
+ const an='a'.repeat(10),bo='b'.repeat(10);
+ const p=await join(an,'Bé Mây',0,{[bo]:{name:'Bé Sóc',nest:home,hero:1,online:true},['c'.repeat(10)]:{name:'Gấu',nest:home}});
+ const bar=page=>page.locator('.nsParty'),words=page=>page.locator('#toast').innerText();
+ assert.equal(await bar(p).isVisible(),false);
+ await press(p,'[data-do=extras]');await still(p);await snap(p,'party-door-'+width);await press(p,'.nsPartyDoor');await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'party-ask-'+width);
+ await press(p,'[data-do=openParty]');await p.waitForSelector('[data-do=invite]');assert.equal(await p.locator('[data-do=invite]').count(),1,'only who is online');
+ await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'party-friends-'+width);
+ await press(p,'[data-do=invite]');await p.waitForFunction(()=>document.querySelector('[data-do=invite]').disabled);assert.deepEqual(asked,[bo]);
+ await press(p,'.nsSheet [data-do=shut]');await bar(p).waitFor();assert.match(await bar(p).innerText(),/1[45]:\d\d · 1/);await still(p);assert.deepEqual(await faults(p),[]);
+ const q=await join(bo,'Bé Sóc',1,{[an]:{name:'Bé Mây',nest:{...home,locked:'none'},online:true,spot:{at:an,f:0,x:0,z:4}}});
+ await q.evaluate(from=>window.dispatchEvent(new CustomEvent('nestparty',{detail:from,cancelable:true})),an);
+ await q.locator('.nsHome',{hasText:'Nhà Bé Mây'}).waitFor({timeout:30000});await bar(q).waitFor({timeout:20000});
+ await q.waitForSelector('.nestDoor',{state:'detached',timeout:30000});await q.waitForSelector('.nsFlash',{state:'detached',timeout:20000});
+ await p.waitForFunction(()=>/2 người/.test(document.querySelector('.nsParty').textContent),null,{timeout:20000});assert.match(await bar(q).innerText(),/· 2/);
+ assert.doesNotMatch(await q.locator('.nsHome').innerText(),/Chỉ xem/,'a guest may use the things');
+ const poses=[];const said=street.nest.message.bind(street.nest);street.nest.message=(ws,text)=>{const d=JSON.parse(text);if(d.p?.[0]===3)poses.push(ws.kept.id);if('works' in d)poses.push('works');said(ws,text)};
+ await press(q,'[data-do=dance]');await press(p,'[data-do=dance]');await press(p,'[data-do=dance]');await press(p,'[data-do=partyWorks]');
+ await p.waitForTimeout(1900);await snap(p,'party-dance-'+width);await snap(q,'party-guest-'+width);assert.deepEqual([...new Set(poses)].sort(),[an,bo,'works']);
+ assert.deepEqual([...await faults(p),...await faults(q)],[]);
+ await press(q,'.nsParty [data-do=party]');await still(q);assert.match(await q.locator('.nsSheet').innerText(),/Tiệc nhà Bé Mây[\s\S]*bạn, Bé Mây/);assert.deepEqual(await faults(q),[]);await snap(q,'party-guest-sheet-'+width);await press(q,'.nsSheet [data-do=shut]');
+ await press(p,'.nsParty [data-do=party]');await press(p,'[data-do=closeParty]');await bar(q).waitFor({state:'hidden'});assert.equal(await bar(p).isVisible(),false);
+ await q.waitForFunction(()=>/Chỉ xem/.test(document.querySelector('.nsHome').textContent))
+});
+
 test('A guest leaves a heart, and the board of the week shows the home, at every size',async t=>{
  const server=await gameServer(),pages=[];
  const nest=i=>({...stateOf(i%2),guide:[...lessons]});

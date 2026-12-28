@@ -23,6 +23,8 @@ import {walkways} from './nest-walk.js';
 import {bulky,nestCamera,room,slope} from './nest-camera.js';
 import {isRow} from './nest-rows.js';
 import {restSpots,available} from './nest-seats.js';
+import {dance} from './nest-dance.js';
+import {beatNow} from './nest-fest.js';
 import {playground,gesture,driverFit,grounded} from './nest-play.js';
 import {restFit} from './nest-fit.js';
 import {breathe,doze,easer,repose,rock,rocked,rocks,tuckIn} from './nest-body.js';
@@ -526,16 +528,17 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
     a.position.set(hero.x,hero.y,hero.z);a.rotation.set(0,hero.yaw,0);
     if(actor.ride)actor.ride(hero.x,hero.z,hero.yaw,dt,0);else actor.move(going?Math.sin(t*9)*.5:null,false,t);
     if(actor.ride&&!going)actor.animated&&actor.animate(t);
+    if(going)hero.dance=null;else if(hero.dance)dance(actor,a,hero.dance-1,beatNow());
     if(hero.gesture&&!going&&!actor.ride){if(t>hero.gesture.till)hero.gesture=null;else gesture(actor,hero.gesture.arms,t)}
     if(hero.later&&t>hero.later.at){const {run}=hero.later;hero.later=null;run()}
    }else{
     const {pose,since}=hero.rest;a.position.set(hero.x,hero.y,hero.z);a.rotation.set(pose.kind==='lie'?pose.tilt-Math.PI/2:0,hero.yaw,0,'YXZ');
     repose(actor,pose,t);actor.animated&&actor.animate(t);if(pose.kind==='lie')doze(actor,t-since);if(rocker)rock(rocker,a,t-since)
    }
-   const {rest}=hero,now=out.now;
+   const {rest}=hero,now=out.now;if(rest||now)hero.dance=null;
    if(tuckIn(actor,rest?.pose,paint))dirty=2;breathe(actor,t);
    if(actor.disc)actor.disc.visible=!rest||!!now&&(now.pool?now.dry:grounded(now.it.id))&&!actor.step;
-   if(hero.ease.step(now?'use'+now.it.n+now.kind+(now.seat||0):rest?'rest'+rest.it.n+':'+rest.seat:'walk',dt,rest?.pose?.kind==='lie')&&cpu)dirty=2;
+   if(hero.ease.step(now?'use'+now.it.n+now.kind+(now.seat||0):rest?'rest'+rest.it.n+':'+rest.seat:hero.dance?'dance'+hero.dance:'walk',dt,rest?.pose?.kind==='lie')&&cpu)dirty=2;
    a.visible=rig.mode!=='first'&&shown(hero.f)
   }
   for(const p of herd){
@@ -774,6 +777,15 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   cast,cheer(it,name){charm.flash(it,cheers[name])},
   // The same over the whole house. Fireworks climb from its floor in view.
   cheerHome(name){const q=wallsBox();if(q)charm.burst(cheers[name],{x:(q.x1+q.x2)/2,y:view.f*storey,z:(q.z1+q.z2)/2},{w:q.x2-q.x1,d:q.z2-q.z1,h:storey})},shines(fn){shineOf=fn;stale.add('items');dirty=Math.max(dirty,3)},
+  // One of the dances of nest-dance.js, counted from 1. A step ends it, 0 as well.
+  dance(i){if(hero)hero.dance=i},
+  // Fireworks of a party over this home or over the one of a neighbour. The same
+  // number is the same picture on every screen.
+  works(seed,home){
+   const n=lane.list.find(q=>q.id===home),{w,d}=lotOf(n?n.level:level),part=k=>(seed*k%97)/97-.5;
+   const at={x:(n?.x||0)+part(31)*w*.6,y:n?0:view.f*storey,z:(n?.dz||0)+part(53)*d*.6};
+   charm.burst(cheers.party[seed%cheers.party.length],at,{w:3,d:3,h:1},{seed:1+seed%99991})
+  },
   // A sheet covers the home: let it settle, then stop drawing what only moves by itself.
   hush(on){hushed=on?performance.now()+350:0;dirty=Math.max(dirty,2)},
   enter,leave,go,rest,rise,face:it=>{if(hero&&!hero.rest)hero.yaw=Math.atan2(it.x-hero.x,it.z-hero.z)},nearestSeat,stand,ways,get hero(){return hero},herd,

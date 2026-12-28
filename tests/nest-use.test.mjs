@@ -44,7 +44,7 @@ test('Friends may use the things unless the owner says otherwise, and the save k
 test('In a home that is not shared a guest gets no answer from its things, only the stairs',()=>{
  const said=[],home=emptyHome(),chair=addItem(home,'armchair',{x:0,z:1}),rug=addItem(home,'rugr',{x:0,z:0}),stairs=addItem(home,'stairs',{x:4,z:4});
  const ui={ctx:{kind:'guest',name:'An',locked:'none'},home,scene:{playing:null,hero:{}},outing:{cut:()=>said.push('cut'),off:()=>said.push('off')}};
- const {locked,lockTo,whyLocked}=nestUse({ui,tone(){},toast:text=>said.push(text),mine:()=>false,done(){},castOn(){},bar(){}});
+ const {locked,lockTo,whyLocked}=nestUse({ui,tone(){},toast:text=>said.push(text),mine:()=>false,done(){},castOn(){},bar(){},feasting:()=>false});
  assert.deepEqual([chair,rug,stairs].map(locked),[true,false,false]);assert.match(whyLocked(),/An chưa cho khách/);
  lockTo('');assert.deepEqual([locked(chair),whyLocked()],[false,'']);said.length=0;
  // Whoever sits, plays or drives stops. A car from another home drives on.
