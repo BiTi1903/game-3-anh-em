@@ -279,7 +279,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   fly(dark>.6?'whale':dark<.25?'dragon':'',{time:q.at,pace:q.pace,turned:q.n%2>0,at:by.x,course:courseOf(q.n,311)})
  }
  const fly=(kind,o={})=>{if(kind)fauna.start(kind,o)};
- function settle(){apply();reflect();const key=[now.x,now.y,now.z].map(n=>n.toFixed(1)).join();if(key!==sunAt){sunAt=key;sunPlace()}changed()}
+ function settle(){apply();reflect();const key=[now.x,now.y,now.z].map(n=>n.toFixed(1)).join();const moved=key!==sunAt;if(moved){sunAt=key;sunPlace()}changed(false,moved)}
  function strike(){
   const p=spark.geometry.attributes.position,r=rnd()*Math.PI*2,far=52;let x=Math.sin(r)*far,z=Math.cos(r)*far,y=26;
   for(let i=0;i<24;i++){const X=x+(rnd()-.5)*3.4,Z=z+(rnd()-.5)*3.4,Y=y-2.1;p.setXYZ(i*2,x,y,z);p.setXYZ(i*2+1,X,Y,Z);x=X;y=Y;z=Z}p.needsUpdate=true

@@ -334,7 +334,7 @@ function gains(state,count){
 const openedLink=state=>state.level>1?'<button data-do="fresh">'+icon('gift')+'Món mới của cấp '+state.level+' chưa có</button>':'';
 export function growth(state,score,coins,count){
  const now=levels[state.level-1],next=levels[state.level],row=fact,missing=rooms.map((r,i)=>i).filter(i=>!score.rooms.includes(i));
- const parts='<h3>Điểm ấm cúng '+money(score.total)+'</h3><ul class="nsFacts">'+row('Đồ trang trí',money(score.goods))+row('Phòng đủ đồ',score.rooms.length+' phòng','+'+score.rooms.length*cosy.room)+row('Phòng cùng phong cách',score.sets.length+' phòng','+'+score.sets.length*cosy.set)+row('Giấy dán, sàn, cửa, mái',Math.round(score.skins/Math.max(1,cosy.skin))+' loại','+'+score.skins)+'</ul>'+
+ const parts='<h3>Điểm ấm cúng '+money(score.total)+'</h3><ul class="nsFacts">'+row('Đồ trang trí',count+' món','+'+money(score.goods))+row('Phòng đủ đồ',score.rooms.length+' phòng','+'+score.rooms.length*cosy.room)+row('Phòng cùng phong cách',score.sets.length+' phòng','+'+score.sets.length*cosy.set)+row('Giấy dán, sàn, cửa, mái',Math.round(score.skins/Math.max(1,cosy.skin))+' loại','+'+score.skins)+'</ul>'+
   (missing.length?'<p class="nsNote">Làm thêm <b>'+rooms[missing[0]].name.toLowerCase()+'</b> để nhận '+cosy.room+' điểm: cần '+rooms[missing[0]].needs.map(k=>kinds[k]).join(', ')+' trong cùng một phòng kín.</p>':'<p class="nsNote">Đủ cả '+rooms.length+' loại phòng. Đặt 5 món cùng phong cách trong một phòng để thêm '+cosy.set+' điểm.</p>');
  if(!next)return sheet('Nhà của bạn','<p class="nsBig">'+now.name+'</p><p class="nsNote">Đây là ngôi nhà lớn nhất: '+now.w+' × '+now.d+' m, '+now.full+' tầng và sân thượng, '+now.room+' món đồ.</p>'+openedLink(state)+parts);
  const cosyOk=score.total>=next.need,goldOk=coins>=next.cost;
@@ -486,7 +486,7 @@ export function manorPage(state,user,m){
   (own?'<p class="nsNote">Khi dựng, đồ đang bày về Kho'+(state.saves.includes(null)?' và nhà hiện tại được giữ trong Bản thiết kế.':'. Ba ô Bản thiết kế đã đầy nên nhà hiện tại chỉ lấy lại được bằng nút hoàn tác.')+'</p>':''),
   '<button data-do="tryManor">'+icon('eye')+'Xem thử</button>'+(own?'<button class="go" data-do="raiseManor">'+icon('hammer')+'Dựng nhà này</button>':shut?'<button data-do="grow">'+icon('lock')+'Cần cấp nhà '+m.level+'</button>':short?'<button data-do="purse">Thiếu '+amount(short,kindOf(m))+'</button>':'<button class="go" data-do="buyManor">Mua '+tag(m)+'</button>'))
 }
-const portalLink='<button data-do="portals">'+icon('star')+'Hiệu ứng Tele</button>';
+const portalLink='<button data-do="portals">'+icon('star')+'Hiệu&nbsp;ứng Tele</button>';
 export function portalShop(state,user,key){
  const owned=k=>k==='mist'||state.portals.includes(k),active=state.portal===key,q=portals[key];
  const options=grand=>Object.entries(portals).filter(([,p])=>!!p.grand===grand).map(([k,p])=>'<button data-portal="'+k+'"'+(grand?' class="grand"':'')+' aria-pressed="'+(key===k)+'"><b>'+p.name+'</b>'+
@@ -513,9 +513,9 @@ const plainText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').repl
 const savedPlan=(s,i,naming)=>'<li><b>'+(i+1)+'</b>'+(naming===i?'<input type="text" maxlength="40" aria-label="Tên bản thiết kế '+(i+1)+'" value="'+plainText(s.name)+'"><button class="go" data-rename="'+i+'">Xong</button>':'<span>'+(s?plainText(s.name):'Trống')+'</span>'+
  (s?'<button class="nsOnly" data-rename="'+i+'" aria-label="Đổi tên bản thiết kế '+(i+1)+'">'+icon('pen')+'</button><button class="nsOnly" data-scrap="'+i+'" aria-label="Xóa bản thiết kế '+(i+1)+'">'+icon('bin')+'</button><p><button data-load="'+i+'">Dùng</button><button data-keep="'+i+'">Lưu đè</button></p>':'<button data-keep="'+i+'">Lưu nhà này</button>'))+'</li>';
 export const extras=(state,air,guest,naming)=>sheet('Thêm',(guest?'':partyDoor('Tiệc Tổ Ấm','Mời bạn tới nhảy, đàn, bơi, bắn pháo hoa'))+
+ '<div class="nsLinks">'+(guest?'':'<button data-do="manors">'+icon('home')+'Mẫu nhà trọn bộ</button><button data-do="move">'+icon('free')+'Dời cả nhà</button><button data-do="bridges">'+icon('bridge')+'Cầu nối nhà</button><button data-do="shares">'+icon('lock')+'Ai được dùng đồ</button>')+'<button data-do="snap">'+icon('camera')+'Chụp ảnh</button>'+(guest?'':'<button data-do="visit">'+icon('friends')+'Bạn bè</button>')+portalLink+'<button data-do="help">'+icon('help')+'Cách chơi</button></div>'+
  (air?'<p class="nsNote">Ngoài trời: '+airWords(air)+' Trời tự đổi sau khoảng '+Math.max(1,Math.round(nextSky()/60000))+' phút.</p>':'')+
- (guest?'':seasonCards(state,air?.season)+'<h3>Bản thiết kế</h3><ul class="nsSaves">'+state.saves.map((s,i)=>savedPlan(s,i,naming)).join('')+'</ul>')+
- '<div class="nsLinks">'+(guest?'':'<button data-do="manors">'+icon('home')+'Mẫu nhà trọn bộ</button><button data-do="move">'+icon('free')+'Dời cả nhà</button><button data-do="bridges">'+icon('bridge')+'Cầu nối nhà</button><button data-do="shares">'+icon('lock')+'Ai được dùng đồ</button>')+'<button data-do="snap">'+icon('camera')+'Chụp ảnh</button>'+(guest?'':'<button data-do="visit">'+icon('friends')+'Bạn bè</button>')+portalLink+'<button data-do="help">'+icon('help')+'Cách chơi</button></div>');
+ (guest?'':seasonCards(state,air?.season)+'<h3>Bản thiết kế</h3><ul class="nsSaves">'+state.saves.map((s,i)=>savedPlan(s,i,naming)).join('')+'</ul>'));
 // `again`: the chapter that can be seen again, whole or part by part.
 export const help=again=>sheet('Cách chơi',(again?'<div class="nsAgain">'+partsOf(again).map(p=>'<button data-do="replay" data-part="'+p+'">'+picture(lessonParts[p].cover)+'<b>'+lessonParts[p].name+'</b></button>').join('')+'</div>':'')+'<ul class="nsHelp">'+[
  ['walk','Dạo chơi','Chạm sàn để đi, chạm ghế hay giường để ngồi và nằm, chạm đèn để bật tắt. Nút bóng đèn cạnh nút bạn bè tắt hoặc bật hết đèn trong nhà.'],
