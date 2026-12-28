@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 28/12/2026 · Tổ Ấm: bạn cùng nhà nghe được bài đang đàn (PR XXX)
+## 28/12/2026 · Tổ Ấm: bạn cùng nhà nghe được bài đang đàn (PR 127)
 
 - Ai đàn, kể cả Nghe đàn và Đàn tự do, thì người khác trong cùng nhà nghe đúng nốt, đúng tiếng nhạc cụ đó, chậm khoảng nửa giây. Đứng xa hoặc khác tầng thì nhỏ hơn. Máy bạn hiện tên người đàn và tên bài. Nhà bên cạnh không nghe.
 - Máy chủ chỉ chuyển nốt hợp lệ của người đang ngồi ở nhạc cụ, không lưu gì. Bản lưu không đổi.
