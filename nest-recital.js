@@ -1,15 +1,16 @@
 // Playing music at home: the list of songs and the screen the notes fall on.
 // The songs are in nest-songs.js, the rules in nest-music.js, the sound in
 // sound-keys.js. The player is already sitting at the instrument.
-import {items} from './nest-data.js?v=4d1a19b6e784';
-import {groups,score,songOf,songs} from './nest-songs.js?v=4d1a19b6e784';
-import {canPlay,judgeTap,lanes,percentOf,starsFor,tilesOf,tune,voices} from './nest-music.js?v=4d1a19b6e784';
-import {fingers} from './nest-play.js?v=4d1a19b6e784';
-import {icon,starRow} from './nest-view.js?v=4d1a19b6e784';
+import {items} from './nest-data.js?v=abd88f3bfc0c';
+import {groups,score,songOf,songs} from './nest-songs.js?v=abd88f3bfc0c';
+import {canPlay,judgeTap,lanes,percentOf,starsFor,tilesOf,tune,tunePay,voices} from './nest-music.js?v=abd88f3bfc0c';
+import {fingers} from './nest-play.js?v=abd88f3bfc0c';
+import {icon,starRow} from './nest-view.js?v=abd88f3bfc0c';
+import {amount} from './nest-price.js?v=abd88f3bfc0c';
 
 const ways=[
  ['calm','tap','Thong thả','Nốt dừng lại chờ bạn chạm. Không cần nhanh, không sợ sai.'],
- ['beat','clock','Đúng nhịp','Nốt rơi theo nhạc. Chạm đúng lúc để được Tuyệt và ba sao.'],
+ ['beat','clock','Đúng nhịp','Nốt rơi theo nhạc. Chạm đúng lúc để được ba sao, lần đầu mỗi bài có thưởng.'],
  ['hear','ear','Nghe đàn','Nhân vật tự đàn trọn bài, bạn ngồi nghe.']
 ];
 const levels=['','Dễ','Vừa','Khó'],say=['Lỡ rồi','Được','Tuyệt!'];
@@ -19,7 +20,7 @@ const views={harp:.35,guitar:.45,marimba:.7,tranh:.8};
 const white=[0,2,4,5,7,9,11],whiteKeys='asdfghjkl;',blackKeys={w:1,e:3,t:6,y:8,u:10,o:13,p:15};
 const time=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
 export function nestRecital(app){
- const {ui,box,find,tone,toast,keys,user,profile,name}=app;
+ const {ui,box,find,tone,toast,keys,user,save,profile,name}=app;
  // What was reached stays on this device.
  const shelf='chibi-tunes:'+(profile??name);
  const book={way:'calm',best:{},done:[]};try{Object.assign(book,JSON.parse(localStorage.getItem(shelf)))}catch{}
@@ -32,13 +33,13 @@ export function nestRecital(app){
  // ---- The list -----------------------------------------------------------------
  function list(){
   const way=ways.find(w=>w[0]===book.way)||ways[0],it=at();
-  const row=s=>{const best=book.best[s.id]||0,done=book.done.includes(s.id);return '<li><button data-tune="song" data-song="'+s.id+'"><i class="nsSongArt" data-group="'+s.group+'">'+icon('music')+'</i><span><b>'+s.name+'</b><small>'+s.by+'</small></span><span class="nsSongMark">'+(best?starRow(best):done?'<em>'+icon('check')+'Đã đàn</em>':'')+'<small>'+levels[s.level]+' · '+time(score(s).length)+'</small></span></button></li>'};
+  const row=s=>{const best=book.best[s.id]||0,done=book.done.includes(s.id);return '<li><button data-tune="song" data-song="'+s.id+'"><i class="nsSongArt" data-group="'+s.group+'">'+icon('music')+'</i><span><b>'+s.name+'</b><small>'+s.by+'</small></span><span class="nsSongMark">'+(best?starRow(best):way[0]==='beat'&&!ui.state.tunes.includes(s.id)?amount(tunePay(s).gold):done?'<em>'+icon('check')+'Đã đàn</em>':'')+'<small>'+levels[s.level]+' · '+time(score(s).length)+'</small></span></button></li>'};
   return '<header><h2>'+(it?items[it.id].name:'Chọn bài')+'</h2><button data-do="shut" aria-label="Đóng">'+icon('close')+'</button></header><div class="nsBody nsSongs">'+
    (user.sound?'':'<p class="nsNote">Âm thanh đang tắt. Bật trong Cài đặt để nghe tiếng đàn.</p>')+
-   '<div class="nsTabs nsWays" role="group" aria-label="Cách chơi">'+ways.map(([k,i,t])=>'<button data-tune="way" data-way="'+k+'" aria-pressed="'+(k===way[0])+'">'+icon(i)+t+'</button>').join('')+'</div><p class="nsWaySays">'+way[3]+'</p>'+
-   '<button class="nsFreeKeys" data-tune="free">'+icon('ivory')+'<span><b>Đàn tự do</b><small>Cả bàn phím là của bạn</small></span>'+icon('tri')+'</button>'+
+   '<div class="nsSongWays"><div class="nsTabs nsWays" role="group" aria-label="Cách chơi">'+ways.map(([k,i,t])=>'<button data-tune="way" data-way="'+k+'" aria-pressed="'+(k===way[0])+'">'+icon(i)+t+'</button>').join('')+'</div><p class="nsWaySays">'+way[3]+'</p>'+
+   '<button class="nsFreeKeys" data-tune="free">'+icon('ivory')+'<span><b>Đàn tự do</b><small>Cả bàn phím là của bạn</small></span>'+icon('tri')+'</button></div><div class="nsSongPick">'+
    '<div class="nsTabs nsGroups" role="group" aria-label="Loại nhạc">'+groups.map(([k,t])=>'<button data-tune="group" data-group="'+k+'" aria-pressed="'+(k===group)+'">'+t+'</button>').join('')+'</div>'+
-   '<ul class="nsSongList">'+songs.filter(s=>s.group===group).map(row).join('')+'</ul></div>'
+   '<ul class="nsSongList">'+songs.filter(s=>s.group===group).map(row).join('')+'</ul></div></div>'
  }
  const openSongs=()=>{if(!at())return;tuneUp().catch(()=>{});app.openSheet('tunes',list())};
  // Sitting down at an instrument opens the list.
@@ -53,7 +54,7 @@ export function nestRecital(app){
    sparks:[],flash:Array(lanes).fill(-9),shake:Array(lanes).fill(-9),bars:[],down:new Map(),base:60,paused:true,over:false,ready:false,said:0};
   fingers.on=true;fingers.hit=[-9,-9];
   box.classList.add('tuning');const el=find('.nsTune');el.hidden=false;
-  el.innerHTML='<div class="nsTuneTop"><button data-tune="pause" aria-label="Tạm dừng">'+icon('pause')+'</button><p><b>'+(song?song.name:'Đàn tự do')+'</b><small>'+(song?ways.find(w=>w[0]===way)[2]:items[run.it.id].name)+'</small></p>'+(way==='beat'&&song?'<span class="nsTuneStars">'+starRow(0)+'</span>':song?'':'<span class="nsOctave"><button data-tune="lower" aria-label="Quãng trầm hơn">'+icon('minus')+'</button><button data-tune="higher" aria-label="Quãng cao hơn">'+icon('plus')+'</button></span>')+'<button data-tune="end" aria-label="Dừng đàn">'+icon('close')+'</button></div>'+(song?'<div class="nsTuneBar"><i></i></div>':'')+
+  el.innerHTML='<div class="nsTuneTop"><button data-tune="pause" aria-label="Tạm dừng">'+icon('pause')+'</button><p><b>'+(song?song.name:'Đàn tự do')+'</b><small'+(song?'':' role="status"')+'>'+(song?ways.find(w=>w[0]===way)[2]:reachOf(run.base))+'</small></p>'+(way==='beat'&&song?'<span class="nsTuneStars">'+starRow(0)+'</span>':song?'':'<button data-tune="list" aria-label="Chọn bài">'+icon('music')+'</button><span class="nsOctave"><button data-tune="lower" aria-label="Quãng trầm hơn">'+icon('minus')+'</button><button data-tune="higher" aria-label="Quãng cao hơn">'+icon('plus')+'</button></span>')+'<button data-tune="end" aria-label="Dừng đàn">'+icon('close')+'</button></div>'+(song?'<div class="nsTuneBar"><i></i></div>':'')+
    '<div class="nsTuneStage"><canvas tabindex="0" role="application" aria-label="'+(song?'Bốn làn nốt. Chạm làn có nốt, hoặc bấm phím D, F, J, K.':'Bàn phím đàn. Bấm các phím A tới L để đàn.')+'"></canvas><p class="nsTuneSay" aria-hidden="true"></p><div class="nsTuneEnd" hidden></div><p class="nsTuneWait" role="status">Đang lên dây đàn…</p></div>';
   el.querySelector('[data-tune=pause]').hidden=!song;
   run.canvas=el.querySelector('canvas');run.g=run.canvas.getContext('2d');run.say=el.querySelector('.nsTuneSay');run.bar=el.querySelector('.nsTuneBar i');run.stars=el.querySelector('.nsTuneStars');
@@ -112,8 +113,11 @@ export function nestRecital(app){
   r.over=true;r.ended=performance.now();find('.nsTune [data-tune=pause]').hidden=true;const el=find('.nsTuneEnd'),{song,way,tiles}=r,percent=percentOf({...r,total:tiles.length}),stars=way==='beat'?starsFor(percent):0,old=book.best[song.id]||0;
   if(way!=='hear'&&!book.done.includes(song.id))book.done.push(song.id);
   if(stars>old)book.best[song.id]=stars;note();
+  // Three stars pay once for every song. The save keeps which ones.
+  const pay=stars===3&&!ui.state.tunes.includes(song.id)?tunePay(song):null;
+  if(pay){ui.state.tunes.push(song.id);user.coins+=pay.gold;user.xp+=pay.xp;user.nest=ui.state;save(0);app.bar()}
   const text=way==='beat'?stars===3?'Đàn hay quá!':stars===2?'Rất có nhịp!':stars?'Đàn trọn bài!':'Thử lại nhé!':way==='calm'?'Đàn trọn bài!':'Hết bài';
-  el.innerHTML=(way==='beat'?'<div class="nsTuneBig">'+starRow(stars)+'</div>':'<div class="nsTuneNote">'+icon('music')+'</div>')+'<h2>'+text+'</h2><p>'+song.name+(way==='beat'?'</p><ul><li><b>'+percent+'%</b>đúng nhịp</li><li><b>'+r.perfect+'</b>Tuyệt</li><li><b>'+r.most+'</b>nốt liền</li></ul>'+(stars>old&&old?'<p>Kỷ lục mới của bạn!</p>':''):'</p>')+
+  el.innerHTML=(way==='beat'?'<div class="nsTuneBig">'+starRow(stars)+'</div>':'<div class="nsTuneNote">'+icon('music')+'</div>')+'<h2>'+text+'</h2><p>'+song.name+(way==='beat'?'</p><ul><li><b>'+percent+'%</b>đúng nhịp</li><li><b>'+r.perfect+'</b>Tuyệt</li><li><b>'+r.most+'</b>nốt liền</li></ul>'+(pay?'<p class="nsTunePay">Thưởng 3 sao lần đầu: '+amount(pay.gold)+' <b>+'+pay.xp+' EXP</b></p>':stars>old&&old?'<p>Kỷ lục mới của bạn!</p>':''):'</p>')+
    '<div class="nsTuneNext"><button data-tune="again">'+icon('turn')+'Đàn lại</button>'+(way==='beat'?'':'<button data-tune="try">'+icon('clock')+(way==='hear'?'Tự đánh':'Đúng nhịp')+'</button>')+'<button class="go" data-tune="list">'+icon('music')+'Bài khác</button></div>';
   el.hidden=false;el.querySelector('.go').focus({preventScroll:true});
   if(way!=='hear'){tone(stars===3||way==='calm'?'bloomWin':'reward');ui.scene.cheer(r.it,'star')}
@@ -231,12 +235,17 @@ export function nestRecital(app){
  }
  const up=e=>{if(r?.way==='free')hold('k'+e.key.toLowerCase(),null)},hidden=()=>{if(document.hidden)pause(true)};
  addEventListener('keydown',down,true);addEventListener('keyup',up);document.addEventListener('visibilitychange',hidden);
+ const reachOf=base=>'Âm '+{36:'rất trầm',48:'trầm',60:'giữa',72:'cao'}[base];
+ function octave(by){
+  r.base=Math.max(36,Math.min(72,r.base+by));tone('tab',by>0?2:1);find('.nsTuneTop small').textContent=reachOf(r.base);
+  find('[data-tune=lower]').disabled=r.base===36;find('[data-tune=higher]').disabled=r.base===72
+ }
  const actions={
   way(b){book.way=b.dataset.way;note();tone('tab',1);redraw('[data-way='+book.way+']')},
   group(b){group=b.dataset.group;tone('tab',1);redraw('[data-group='+group+']')},
   song(b){begin(b.dataset.song)},free(){begin('')},again(){begin(r.song.id,r.way)},try(){begin(r.song.id,'beat')},
   list(){end(true);leave();app.layout();openSongs()},end(){end()},pause(){pause()},
-  lower(){r.base=Math.max(36,r.base-12);tone('tab',1)},higher(){r.base=Math.min(72,r.base+12);tone('tab',2)}
+  lower(){octave(-12)},higher(){octave(12)}
  };
  const redraw=q=>{app.openSheet('tunes',list());find('.nsSheet '+q)?.focus({preventScroll:true})};
  box.addEventListener('click',e=>{const b=e.target.closest?.('[data-tune]');

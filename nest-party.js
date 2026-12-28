@@ -1,9 +1,9 @@
-import {dances} from './nest-dance.js?v=4d1a19b6e784';
-import {partyBeat} from './nest-beat.js?v=4d1a19b6e784';
-import {clockOf,fest,volleyNow} from './nest-fest.js?v=4d1a19b6e784';
-import {canPlay} from './nest-music.js?v=4d1a19b6e784';
-import * as view from './nest-view.js?v=4d1a19b6e784';
-import {icon} from './nest-view.js?v=4d1a19b6e784';
+import {dances} from './nest-dance.js?v=abd88f3bfc0c';
+import {partyBeat} from './nest-beat.js?v=abd88f3bfc0c';
+import {clockOf,fest,volleyNow} from './nest-fest.js?v=abd88f3bfc0c';
+import {canPlay} from './nest-music.js?v=abd88f3bfc0c';
+import * as view from './nest-view.js?v=abd88f3bfc0c';
+import {icon} from './nest-view.js?v=abd88f3bfc0c';
 // A party at home: the owner opens it and calls friends, and everybody there
 // dances, lets off fireworks and may use the things. nest-meet.js carries the word.
 export function nestParty(app){
@@ -47,7 +47,7 @@ export function nestParty(app){
   const was=left(home);
   if(ms>0)until.set(home,Date.now()+ms);else until.delete(home);
   if(home!==place())return;
-  if(ms>0&&!was){begin();missed='Nhà '+ui.ctx.name+' đang mở tiệc! Cứ dùng đồ thoải mái nhé.'}else if(!(ms>0)&&was)over()
+  if(ms>0&&!was){begin();missed=home?'Nhà '+ui.ctx.name+' đang mở tiệc! Cứ dùng đồ thoải mái nhé.':'Tiệc nhà bạn vẫn đang vui, còn '+clockOf(ms)+'.'}else if(!(ms>0)&&was)over()
  }
  function hearWorks(home,seed){if(left(home)&&!ui.sheetName&&ui.mode==='walk'){ui.scene.works(seed,home);if(home===place())tone('nest:works')}}
  // ---- What everybody does ---------------------------------------------------------
@@ -72,14 +72,14 @@ export function nestParty(app){
   // Only the clock changes every second, and the buttons stay under the finger.
   if(said!==n+':'+key){
    said=n+':'+key;
-   el.innerHTML='<button data-do="party" aria-label="Tiệc, '+n+' người. Xem tiệc">'+icon('party')+'<span><b>Tiệc</b><small><i></i> · '+n+'<u> người</u></small></span></button><button data-do="dance" aria-label="'+(key?'Đang nhảy '+dances[key-1][0]+'. Đổi điệu':'Nhảy')+'" aria-pressed="'+!!key+'">'+icon('music')+(key?dances[ui.scene.hero.dance-1][0]:'Nhảy')+'</button><button data-do="partyWorks" aria-label="Bắn pháo hoa">'+icon('works')+'Pháo</button>'
+   el.innerHTML='<button data-do="party" aria-label="Tiệc, '+n+' người. Xem tiệc">'+icon('party')+'<span><b>Tiệc</b><small><i></i> · '+n+'<u> người</u>'+icon('friends')+'</small></span></button><button data-do="dance" aria-label="'+(key?'Đang nhảy '+dances[key-1][0]+'. Đổi điệu':'Nhảy')+'" aria-pressed="'+!!key+'">'+icon('music')+'<em>'+(key?dances[key-1][0]:'Nhảy')+'</em></button><button data-do="partyWorks" aria-label="Bắn pháo hoa">'+icon('works')+'<em>Pháo</em></button>'
   }
   el.querySelector('i').textContent=clockOf(left())
  }
  function tick(){
   if(!ui.alive||!ui.scene)return;
   for(const [home,at] of until)if(at<=Date.now()){
-   until.delete(home);if(home==='')app.say({party:0});if(home===place()){if(ui.sheetName==='party')app.shut();over()}
+   until.delete(home);if(home==='')app.say({party:0});else if(home===ui.ctx.id)app.changedHome(home);if(home===place()){if(ui.sheetName==='party')app.shut();over()}
   }
   // Homes out of sight say nothing any more, not even that their party is over.
   if(!ui.arriving)for(const home of until.keys())if(home&&home!==place()&&!ui.scene.beside.includes(home))until.delete(home);
@@ -101,6 +101,6 @@ export function nestParty(app){
   app.teleport(e.detail)
  }
  window.addEventListener('nestparty',called);
- function endFest(){clearInterval(timer);window.removeEventListener('nestparty',called);if((until.get('')||0)>Date.now())app.say({party:0});until.clear();beat.end()}
+ function endFest(){clearInterval(timer);window.removeEventListener('nestparty',called);until.clear();beat.end()}
  return {party,openParty,closeParty,invite,tellParty,hearParty,hearWorks,dance,partyWorks,feasting,endFest};
 }

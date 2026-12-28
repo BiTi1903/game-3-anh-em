@@ -1,4 +1,4 @@
-import {packs} from './sound-list.js?v=4d1a19b6e784';
+import {packs} from './sound-list.js?v=abd88f3bfc0c';
 // Every clip is a recording kept in a small pack. A pack is downloaded the first
 // time one of its clips is needed and sw.js then keeps it on the device. A clip
 // is decoded when it is first heard. scripts/sound/ builds the packs.

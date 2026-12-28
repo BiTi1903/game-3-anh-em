@@ -1,11 +1,11 @@
-import {items} from './nest-data.js?v=4d1a19b6e784';
-import {footprint} from './nest-rules.js?v=4d1a19b6e784';
-import {canRide,canAct,rides} from './nest-play.js?v=4d1a19b6e784';
-import {isQuiet,nearestOf,offerOf,useOf} from './nest-use.js?v=4d1a19b6e784';
-import {icon} from './nest-view.js?v=4d1a19b6e784';
-import {startOf,hornOf} from './nest-acts.js?v=4d1a19b6e784';
-import {basins} from './nest-basins.js?v=4d1a19b6e784';
-import {canPlay} from './nest-music.js?v=4d1a19b6e784';
+import {items} from './nest-data.js?v=abd88f3bfc0c';
+import {footprint} from './nest-rules.js?v=abd88f3bfc0c';
+import {canRide,canAct,rides} from './nest-play.js?v=abd88f3bfc0c';
+import {isQuiet,nearestOf,offerOf,useOf} from './nest-use.js?v=abd88f3bfc0c';
+import {icon} from './nest-view.js?v=abd88f3bfc0c';
+import {startOf,hornOf} from './nest-acts.js?v=abd88f3bfc0c';
+import {basins} from './nest-basins.js?v=abd88f3bfc0c';
+import {canPlay} from './nest-music.js?v=abd88f3bfc0c';
 // The buttons of a stroll: one that offers what the piece beside the player is for,
 // and a stick, a horn and a way to get off or stand up again. On foot the stick is
 // there as well, in both views that follow the player.
@@ -58,7 +58,9 @@ export function outings({box,scene,home,free,tone,toast,parked,started,cross,bor
    const {dist,pitch}=scene.goal;view={dist,pitch,out:scene.view.out,cam:scene.cam};
    if(scene.playing?.kind==='ride')motor?.(false);
    if(r){low=!!scene.playing?.under;if(r.fly&&!low)scene.set({out:true});sight(r)}
-   started(it)
+   started(it);
+   // From above the view comes down to the pool, and goes back afterwards.
+   if(swimming()&&scene.cam==='free')scene.locate()
   })){tone('error');toast('Chưa có lối đi tới '+items[it.id].name.toLowerCase()+'.')}
  }
  function off(){

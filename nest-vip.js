@@ -1,5 +1,5 @@
-import {numbers,table} from './numbers.js?v=4d1a19b6e784';
-import {payRate} from './battle-rewards.js?v=4d1a19b6e784';
+import {numbers,table} from './numbers.js?v=abd88f3bfc0c';
+import {payRate} from './battle-rewards.js?v=abd88f3bfc0c';
 // Khách quý of Tổ Ấm: the hard orders for players who have been here a while.
 // Six ranks open with the home level and the stars earned so far, and inside a
 // rank one order opens after another. Every order gives a finish that no shop
@@ -19,7 +19,7 @@ export const ranks=[
  {name:'Khách thần tiên',ink:['#fff0c2','#9a6a00'],level:9,stars:95,xp:200,gold:1600,starXp:42,starGold:336}
 ];
 table('nest.ranks',{area:'nest',title:'Khách quý · Bậc và thưởng',name:r=>r.name},ranks,{
- level:['Mở ở cấp nhà',{unit:'cấp',min:1,max:10}],stars:['Tổng sao đơn khách cần có',{unit:'sao'}],
+ level:['Mở ở cấp nhà',{unit:'cấp',min:1,max:15}],stars:['Tổng sao đơn khách cần có',{unit:'sao'}],
  xp:['EXP hoàn thành đơn',pay],gold:['Vàng hoàn thành đơn',gold],starXp:['EXP mỗi sao',pay],starGold:['Vàng mỗi sao',gold]
 });
 payRate(()=>Math.max(...ranks.flatMap(r=>[r.gold/r.xp,r.starGold/r.starXp])));

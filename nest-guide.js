@@ -1,5 +1,5 @@
-import {nestPay} from './nest-data.js?v=4d1a19b6e784';
-import {picture} from './nest-guide-art.js?v=4d1a19b6e784';
+import {nestPay} from './nest-data.js?v=abd88f3bfc0c';
+import {picture} from './nest-guide-art.js?v=abd88f3bfc0c';
 // The lessons of Tổ Ấm. Everybody walks through them once: `home` when the game
 // opens, `job` in the first room of a guest. Most steps end when the player has
 // done the thing, the others with a button. Whoever leaves goes on where they
@@ -14,7 +14,6 @@ import {picture} from './nest-guide-art.js?v=4d1a19b6e784';
 //     selector, or a function that makes one
 // tap: what the hand shows inside `at`, when that is more than one button
 // finger: the move the hand shows in the home, or a function that names it
-// bright: the home stays bright behind the light, to see what changes in it
 // also: other parts that may be touched, `free` adds the home itself
 // place: where the step happens; nest.js opens it
 // say(now,was): one or two short sentences. The picture shows the rest
@@ -24,7 +23,7 @@ import {picture} from './nest-guide-art.js?v=4d1a19b6e784';
 const far=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),free=true,money=n=>Number(n).toLocaleString('vi-VN');
 // The parts, with a picture for the list in Cách chơi.
 export const parts={
- stroll:{name:'Đi dạo',icon:'walk',cover:'walk'},decor:{name:'Trang trí',icon:'sofa',cover:'deco'},build:{name:'Xây và sơn',icon:'hammer',cover:'build'},work:{name:'Nhiệm vụ',icon:'mail',cover:'jobs'},yard:{name:'Ra sân',icon:'wheel',cover:'yard'},
+ stroll:{name:'Đi dạo',icon:'walk',cover:'walk'},decor:{name:'Trang trí',icon:'sofa',cover:'deco'},build:{name:'Xây và sơn',icon:'hammer',cover:'build'},work:{name:'Đơn khách',icon:'mail',cover:'jobs'},yard:{name:'Ra sân',icon:'wheel',cover:'yard'},
  first:{name:'Đơn đầu tiên',icon:'mail',cover:'read'}
 };
 export const chapters={
@@ -32,7 +31,7 @@ export const chapters={
   {id:'hello',big:true,title:'Chào mừng tới Tổ Ấm',say:()=>'Đây là nhà riêng của bạn. Qua 5 chặng ngắn là chơi được hết.',go:'Bắt đầu',place:'walk'},
   {id:'walk',part:'stroll',title:'Đi lại',say:q=>q.mouse?'Bấm vào sàn để đi tới đó. Phím mũi tên cũng được.':'Chạm vào sàn hay sân để đi tới đó.',place:'walk',free,finger:'walk',done:(q,was)=>far(q,was)>.9},
   {id:'look',title:'Kéo và phóng to',say:q=>q.cam==='first'?'Kéo để nhìn quanh.':q.behind?(q.mouse?'Lăn chuột để lại gần hay ra xa.':'Chụm hoặc tách hai ngón để thu phóng.'):q.mouse?'Kéo chuột để dời góc nhìn, lăn để phóng to, kéo chuột phải để xoay.':'Kéo một ngón để dời góc nhìn. Hai ngón chụm để phóng to, vặn để xoay.',place:'walk',free,finger:'drag',done:(q,was)=>Math.abs(q.yaw-was.yaw)>.3||!q.behind&&Math.hypot(q.gx-was.gx,q.gz-was.gz)>.8||Math.abs(q.pitch-was.pitch)>.25||Math.abs(q.dist/was.dist-1)>.15},
-  {id:'cam',title:'Đổi góc nhìn',say:(q,was=q)=>q.cams===was.cams?'Bấm nút này để thử cả ba góc nhìn.':q.cam==='back'?'Góc thứ ba tự theo sau lưng. Bấm lần nữa để nhìn từ mắt nhân vật.':q.cam==='first'?'Góc thứ nhất cho phép vuốt nhìn quanh. Bấm lần nữa để về góc tổng quát.':'Góc tổng quát nhìn bao quát ngôi nhà. Bấm lần nữa để theo sau lưng.',place:'walk',at:'.nsSide [data-do=cam]',bright:true,done:(q,was)=>q.cams-was.cams>=3},
+  {id:'cam',title:'Đổi góc nhìn',say:(q,was=q)=>q.cams===was.cams?'Bấm nút này để thử cả ba góc nhìn.':q.cam==='back'?'Góc thứ ba tự theo sau lưng. Bấm lần nữa để nhìn từ mắt nhân vật.':q.cam==='first'?'Góc thứ nhất cho phép vuốt nhìn quanh. Bấm lần nữa để về góc tổng quát.':'Góc tổng quát nhìn bao quát ngôi nhà. Bấm lần nữa để theo sau lưng.',place:'walk',at:'.nsSide [data-do=cam]',free,done:(q,was)=>q.cams-was.cams>=3},
   {id:'use',title:'Dùng đồ trong nhà',say:()=>'Chạm ghế để ngồi, giường để nằm, đèn để bật tắt. Chạm thử nhé.',place:'walk',free,finger:'use',rest:1300,done:(q,was)=>q.using||q.changes!==was.changes},
   {id:'deco',part:'decor',title:'Mở Trang trí',say:()=>'Đồ đạc nằm hết ở đây. Bấm Trang trí để mở.',at:'.nsDock [data-mode=deco]',done:q=>q.mode==='deco'},
   {id:'pick',title:'Chọn một món',say:()=>'Chạm món này. Nó hiện ngay trong nhà để xem thử, chưa mất vàng.',place:'shop',at:q=>q.card,done:q=>q.held},
@@ -42,9 +41,9 @@ export const chapters={
   {id:'build',part:'build',title:'Mở Xây nhà',say:()=>'Thêm phòng, tường, cửa và mái ở đây. Bấm Xây nhà.',place:'shelf',at:'.nsDock [data-mode=build]',done:q=>q.mode==='build'},
   {id:'draw',title:'Vẽ phòng bằng tay',say:()=>'Chọn Phòng rồi kéo trên đất là có phòng mới. Vẽ và sửa không mất vàng.',place:'build',at:'.nsDrawer',free,also:'.nsBack'},
   {id:'paint',title:'Mở Sơn sửa',say:()=>'Đổi giấy dán tường và sàn nhà ở đây. Bấm Sơn sửa.',at:'.nsDock [data-mode=paint]',done:q=>q.mode==='paint'},
-  {id:'colour',title:'Xem thử màu',say:()=>'Chạm một mẫu để xem ngay trên tường. Mỗi mẫu mua một lần, dùng mãi.',place:'paint',at:'.nsDrawer',tap:'.nsSwatches [aria-pressed=false]',free,rest:1500,done:(q,was)=>q.trial||q.changes!==was.changes},
+  {id:'colour',title:'Xem thử màu',say:()=>'Chạm một mẫu để xem ngay trên tường. Ưng thì mua đủ số ô muốn dán.',place:'paint',at:'.nsDrawer',tap:'.nsSwatches [aria-pressed=false]',free,rest:1500,done:(q,was)=>q.trial||q.changes!==was.changes},
   {id:'jobs',part:'work',title:'Mở Đơn khách',say:()=>'Khách nhờ bạn trang trí phòng rồi trả vàng, EXP và quà. Bấm Đơn khách.',place:'walk',at:'.nsDock [data-mode=jobs]',done:q=>q.sheet==='orders'},
-  {id:'work',title:'Cách làm nhiệm vụ',say:()=>'Nhận đơn, đặt đủ đồ khách cần, bấm Giao phòng. Được '+money(nestPay.jobGold)+' vàng, '+nestPay.job+' EXP, mỗi sao thêm '+money(nestPay.starGold)+' vàng. Đồ mượn miễn phí.',place:'orders',at:'.nsJobs li'},
+  {id:'work',title:'Cách làm đơn khách',say:()=>'Nhận đơn, đặt đủ đồ khách cần, bấm Giao phòng. Được '+money(nestPay.jobGold)+' vàng, '+nestPay.job+' EXP, mỗi sao thêm '+money(nestPay.starGold)+' vàng. Đồ mượn miễn phí.',place:'orders',at:'.nsJobs li'},
   {id:'grow',title:'Lên cấp nhà',say:()=>'Thêm đồ thì điểm trái tim tăng. Đủ điểm và vàng, bấm đây để có đất rộng, thêm tầng, thêm xe.',place:'walk',at:'.nsHome'},
   {id:'yard',part:'yard',title:'Góc bốn mùa',say:()=>'Mỗi ngày có vài món theo mùa trong sân. Nhặt về thì góc vườn của mùa đó lớn dần.',place:'walk'},
   {id:'ride',title:'Lái xe và chơi ngoài sân',say:()=>'Mua xe, xích đu, hồ bơi trong Trang trí. Lại gần là hiện nút để chơi. Hai bên sân có cầu sang nhà bạn.',place:'walk'},
@@ -149,7 +148,7 @@ export function guide({box,face,icon,who,look,open,spot,finish,refit,tone}){
   const s=step();if(!s)return;
   const r=box.getBoundingClientRect(),W=r.width,H=r.height,rect=e=>{const q=e.getBoundingClientRect();return {x:q.left-r.left,y:q.top-r.top,w:q.width,h:q.height}},seen=q=>{const e=box.querySelector(q);return e?.checkVisibility()?rect(e):null};
   const el=target(),t=el&&rect(el),tip=s.tap&&shown(s.tap),wide=W>H,drawer=seen('.nsDrawer'),dock=seen('.nsDock'),head=seen('.nsHead'),w=card.offsetWidth,h=card.offsetHeight;
-  root.dataset.dim=t?s.free||s.bright?'soft':'spot':s.big?'all':'';
+  root.dataset.dim=t?s.free?'soft':'spot':s.big?'all':'';
   if(t){
    // The light never leaves the screen, however tall the panel is.
    const m=5,x=Math.max(2,t.x-m),y=Math.max(2,t.y-m);

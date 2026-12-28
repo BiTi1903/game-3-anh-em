@@ -1,11 +1,11 @@
 // The sheets over the home, the next level, Kho báu and photos.
-import {gameDate} from './clock.js?v=4d1a19b6e784';
-import {photoURL,releasePhoto} from './photo-export.js?v=4d1a19b6e784';
-import {items,levels,nestPay} from './nest-data.js?v=4d1a19b6e784';
-import {isVip,jobOfDay,judge,newJobs} from './nest-orders.js?v=4d1a19b6e784';
-import {isPrize,ladder,ladders,mayBuy,placeOf} from './nest-ladder.js?v=4d1a19b6e784';
-import * as view from './nest-view.js?v=4d1a19b6e784';
-import {icon} from './nest-view.js?v=4d1a19b6e784';
+import {gameDate} from './clock.js?v=abd88f3bfc0c';
+import {photoURL,releasePhoto} from './photo-export.js?v=abd88f3bfc0c';
+import {items,levels,nestPay} from './nest-data.js?v=abd88f3bfc0c';
+import {isVip,jobOfDay,judge,newJobs} from './nest-orders.js?v=abd88f3bfc0c';
+import {isPrize,ladder,ladders,mayBuy,placeOf} from './nest-ladder.js?v=abd88f3bfc0c';
+import * as view from './nest-view.js?v=abd88f3bfc0c';
+import {icon} from './nest-view.js?v=abd88f3bfc0c';
 
 export function nestSheets(app){
  const {ui,user,tone,toast,onBack,box,find,free,vip,seen,keep,adopt,count,spend,bar,dock,layout,drawer,setMode,drop,pick,visitor}=app;
@@ -14,7 +14,7 @@ export function nestSheets(app){
   const veil=find('.nsVeil'),el=find('.nsSheet');if(veil.hidden)opener=document.activeElement;
   ui.sheetName=key;const top=el.querySelector('.nsBody')?.scrollTop||0,same=el.dataset.key===key;
   el.innerHTML=html??{
-   grow:()=>view.growth(ui.state,ui.score,user.coins,ui.home.items.length),rise:()=>view.riseSheet(ui.state,ui.home.items.length),fresh:()=>view.freshSheet(ui.state,ui.home),orders:()=>view.orders(ui.state,{tab:ui.guests??=newJobs(ui.state).some(i=>!isVip(i))?'':'vip',daily:jobOfDay(ui.state,gameDate()),done:ui.state.order===gameDate(),user,coins:user.coins,score:ui.score.total}),catalogue:()=>view.catalogue(finding()),extras:()=>view.extras(ui.state,free()?null:ui.scene.sky,ui.ctx.kind!=='mine'),help:()=>view.help(ui.ctx.kind==='guest'?'':free()?'job':'home'),brief:()=>view.brief(ui.ctx.job,judge(ui.ctx.job,ui.home),{vip:vip(),half:ui.home.items.length>0})
+   grow:()=>view.growth(ui.state,ui.score,user.coins,ui.home.items.length),rise:()=>view.riseSheet(ui.state,ui.home.items.length),fresh:()=>view.freshSheet(ui.state,ui.home),orders:()=>view.orders(ui.state,{tab:ui.guests??=newJobs(ui.state).some(i=>!isVip(i))?'':'vip',daily:jobOfDay(ui.state,gameDate()),done:ui.state.order===gameDate(),user,coins:user.coins,score:ui.score.total}),catalogue:()=>view.catalogue(finding()),extras:()=>view.extras(ui.state,free()?null:ui.scene.sky,ui.ctx.kind!=='mine',ui.naming),help:()=>view.help(ui.ctx.kind==='guest'?'':free()?'job':'home'),brief:()=>view.brief(ui.ctx.job,judge(ui.ctx.job,ui.home),{vip:vip(),half:ui.home.items.length>0})
   }[key]();
   el.dataset.key=key;veil.hidden=false;el.setAttribute('aria-label',el.querySelector('h2')?.textContent||'Tổ Ấm');if(same)el.querySelector('.nsBody').scrollTop=top;
   (el.querySelector('footer .go:enabled')||el.querySelector('header button')).focus({preventScroll:true});

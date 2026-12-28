@@ -1,7 +1,7 @@
 // Meeting other players. This part tells the server where the player stands and
 // brings in whoever is in the same home or in one of the homes beside it.
-import {hornOf,startOf} from './nest-acts.js?v=4d1a19b6e784';
-import {canRide} from './nest-play.js?v=4d1a19b6e784';
+import {hornOf,startOf} from './nest-acts.js?v=abd88f3bfc0c';
+import {canRide} from './nest-play.js?v=abd88f3bfc0c';
 const beat=120,idle=3000,greetAgain=300000;
 export function nestMeet(app){
  const {ui,offline,session,tone,toast}=app;
@@ -18,7 +18,7 @@ export function nestMeet(app){
   else if(last?.it)last={p:[0,...last.p.slice(1,6)],it:null};
   return last
  };
- const say=d=>{if(ws?.readyState===1)ws.send(JSON.stringify(d))},tellShare=()=>say({share:ui.state.share});
+ const say=d=>{if(ws?.readyState===1)ws.send(JSON.stringify(d))},tellShare=()=>say({share:ui.state.share,allow:ui.state.allow});
  function motor(horn){
   if(ws?.readyState!==1||ws.bufferedAmount>4096||at()===null||ui.mode!=='walk')return;
   // The first honk can precede the next movement tick or follow a bridge crossing.
@@ -104,7 +104,7 @@ export function nestMeet(app){
   if(arrival){
    const {home,key,until}=arrival;arrival=null;
    if(q&&home===here&&here!==null&&now<until){
-    if(spot!==place)ws.send(JSON.stringify({at:here,by:ui.scene.beside,...q}));
+    if(spot!==place)ws.send(JSON.stringify({at:here,tour:ui.ctx.tour,by:ui.scene.beside,...q}));
     ws.send(said);ws.send(JSON.stringify({flash:key}));
     place=spot;told=said;sent=came=now;return
    }
@@ -112,7 +112,7 @@ export function nestMeet(app){
   if(spot!==place){
    if(here!==null&&!q)return;
    if(place.split(',')[0]!==spot.split(',')[0])came=now;
-   place=spot;told=said;sent=now;ws.send(JSON.stringify({at:here,by:ui.scene.beside,...here===null?{}:q}));return
+   place=spot;told=said;sent=now;ws.send(JSON.stringify({at:here,tour:ui.ctx.tour,by:ui.scene.beside,...here===null?{}:q}));return
   }
   // Nobody is watching: a word now and then, so that a guest finds the player in place.
   if(here===null||!q||said===told||!seen&&now-sent<idle)return;

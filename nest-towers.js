@@ -1,7 +1,7 @@
-import {shade} from './nest-kit.js?v=4d1a19b6e784';
-import {storey} from './nest-rules.js?v=4d1a19b6e784';
-import {tau,gold,cornersOf,footOf,cut,shard,finial,pennant,cone,lancet,away,middle} from './nest-tower-parts.js?v=4d1a19b6e784';
-import {palaces,palaceTiles,palaceShine} from './nest-palaces.js?v=4d1a19b6e784';
+import {shade} from './nest-kit.js?v=abd88f3bfc0c';
+import {storey} from './nest-rules.js?v=abd88f3bfc0c';
+import {tau,gold,cornersOf,footOf,cut,shard,finial,pennant,cone,lancet,away,middle} from './nest-tower-parts.js?v=abd88f3bfc0c';
+import {palaces,palaceTiles,palaceShine} from './nest-palaces.js?v=abd88f3bfc0c';
 export {cornersOf,footOf};
 // What stands on the roofs of the grand homes in nest-manors.js, and the towers
 // at their corners. A tower runs down to the ground, or to the first floor that

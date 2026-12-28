@@ -1,12 +1,12 @@
 // What a piece of the home offers somebody who walks up to it, and what happens
 // then. The button beside the player and a tap on the piece both come here.
-import {isStair,items} from './nest-data.js?v=4d1a19b6e784';
-import {available,capacity} from './nest-seats.js?v=4d1a19b6e784';
-import {canAct,canRide,verbOf} from './nest-play.js?v=4d1a19b6e784';
-import {chores} from './nest-chores.js?v=4d1a19b6e784';
-import {canCast,gleams,isSpecial} from './nest-spells.js?v=4d1a19b6e784';
-import {soundOf} from './nest-acts.js?v=4d1a19b6e784';
-import {refusal} from './nest-share.js?v=4d1a19b6e784';
+import {isStair,items} from './nest-data.js?v=abd88f3bfc0c';
+import {available,capacity} from './nest-seats.js?v=abd88f3bfc0c';
+import {canAct,canRide,verbOf} from './nest-play.js?v=abd88f3bfc0c';
+import {chores} from './nest-chores.js?v=abd88f3bfc0c';
+import {canCast,gleams,isSpecial} from './nest-spells.js?v=abd88f3bfc0c';
+import {soundOf} from './nest-acts.js?v=abd88f3bfc0c';
+import {refusal} from './nest-share.js?v=abd88f3bfc0c';
 
 // One use for each piece, the most lively one first.
 export function useOf(id){
@@ -18,6 +18,8 @@ export const isQuiet=id=>!!chores[id]||!['ride','act','cast'].includes(useOf(id)
 const icons={ride:'wheel',act:'play',cast:'star',lie:'sofa',sit:'sofa',stairs:'up',lamp:'sang',sound:'music'};
 // How near one must be, and how much a piece holds back for a livelier one.
 const reach={ride:1.3,act:1.3,cast:1.3,lie:1,sit:1,stairs:.9,lamp:.9,sound:.9},shy={lamp:.45,sound:.3,stairs:.2};
+// A lamp on the ceiling only when there is nothing else at hand.
+const overhead=3;
 // The words on the button for a piece, seen from floor f. `mask` says which seats are taken.
 export function offerOf(it,f,mask=0){
  const id=it.id,kind=useOf(id),n=capacity(id),full=available(id,mask)<0;
@@ -31,7 +33,7 @@ export function nearestOf(list,h,gap){
  for(const it of list){
   const kind=useOf(it.id);if(!kind||it.f!==h.f&&!(kind==='stairs'&&it.f+1===h.f))continue;
   const d=gap(it,kind);if(d>=reach[kind])continue;
-  const x=it.x-h.x,z=it.z-h.z,far=Math.hypot(x,z)||1,ahead=(x*Math.sin(h.yaw)+z*Math.cos(h.yaw))/far,cost=d+(shy[kind]||0)+.22*(1-ahead);
+  const x=it.x-h.x,z=it.z-h.z,far=Math.hypot(x,z)||1,ahead=(x*Math.sin(h.yaw)+z*Math.cos(h.yaw))/far,cost=d+(kind==='lamp'&&items[it.id].kind==='c'&&!it.hung?overhead:shy[kind]||0)+.22*(1-ahead);
   if(cost<least){least=cost;best=it}
  }
  return best

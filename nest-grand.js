@@ -1,11 +1,11 @@
 // The grand homes on the page: the sheet that shows them, a walk around one on the
 // player's own land before paying, buying it and putting it up.
-import {manors,isManor} from './nest-manors.js?v=4d1a19b6e784';
-import {bySquare,decode,encode,storePieces} from './nest-rules.js?v=4d1a19b6e784';
-import {openSky} from './nest-weather.js?v=4d1a19b6e784';
-import * as view from './nest-view.js?v=4d1a19b6e784';
-import {icon} from './nest-view.js?v=4d1a19b6e784';
-import {lacks,tag} from './nest-price.js?v=4d1a19b6e784';
+import {manors,isManor} from './nest-manors.js?v=abd88f3bfc0c';
+import {bySquare,decode,encode,storePieces} from './nest-rules.js?v=abd88f3bfc0c';
+import {openSky} from './nest-weather.js?v=abd88f3bfc0c';
+import * as view from './nest-view.js?v=abd88f3bfc0c';
+import {icon} from './nest-view.js?v=abd88f3bfc0c';
+import {lacks,tag} from './nest-price.js?v=abd88f3bfc0c';
 
 export function nestGrand(app){
  const {ui,user,box,find,tone,toast,keep,done,adopt,count,pay,bar,drawer,drop,setMode,openSheet,shut,layout,mine}=app;
@@ -13,9 +13,9 @@ export function nestGrand(app){
  const list=()=>{drop();openSheet('manors',view.manorList(ui.state,user));tone('homes')};
  const showManor=id=>{if(isManor(id)){openSheet('manor',view.manorPage(ui.state,user,manors[id]));find('.nsSheet').dataset.manor=id}};
  // One purchase brings the plan, every finish in it and every piece that stands there.
- function buyManor(id,button){
+ function buyManor(id,button,ask='Chạm lần nữa để mua'){
   const m=manors[id];if(!isManor(id)||owns(id)||m.level>ui.state.level)return;
-  if(!lacks(m,user)&&button?.dataset.sure!=='1'){if(button){button.dataset.sure='1';button.textContent='Chạm lần nữa để mua'}return}
+  if(!lacks(m,user)&&button?.dataset.sure!=='1'){if(button){button.dataset.sure='1';button.textContent=ask}return}
   if(!pay(m))return;
   ui.state.manors.push(id);
   for(const [k,n] of Object.entries(m.own))ui.state.own[k]=(ui.state.own[k]||0)+n;
@@ -46,16 +46,17 @@ export function nestGrand(app){
   app.putBack();
   shut();drop();ui.outing.cut();ui.scene.leave();ui.scene.live(false,false);trying={id,out:true,night:false};ui.shooting='try';box.classList.add('shooting');ui.scene.grid(false);
   const level=Math.max(ui.level,m.level);ui.scene.load(decode({...m.plan,g:ui.home.ground},{level}),level);
-  ui.scene.set({f:0,out:true});light();find('.nsShoot').hidden=false;tryBar();layout();app.visitor();ui.scene.frameWhole({yaw:.5,pitch:.3});tone('homes')
+  ui.scene.set({f:0,out:true});light();find('.nsShoot').hidden=false;tryBar();layout();app.visitor();ui.scene.frameWhole({yaw:.5,pitch:.3,near:true});tone('homes')
  }
  const light=()=>ui.scene.setAir({...openSky(),hour:trying.night?'toi':'sang',sky:'nang'},{now:true});
+ const ready=m=>m.level<=ui.state.level&&!lacks(m,user);
  function tryBar(){
   const m=manors[trying.id],more=trying.out?0:trying.f+1<m.floors?trying.f+1:-1;
-  find('.nsShoot').innerHTML='<button data-do="tryEnd" aria-label="Thôi xem thử">'+icon('back')+'<span>Thôi</span></button><button data-do="tryLight" aria-label="'+(trying.night?'Xem ban ngày':'Xem ban đêm')+'">'+icon(trying.night?'sun':'moon')+'</button><button data-do="tryIn">'+icon(more<0?'roof':'eye')+(more<0?'Xem mái':'Tầng '+(more+1))+'</button><button class="go" data-manor="'+m.id+'">'+(owns(m.id)?'Dựng':'Mua '+tag(m))+'</button>'
+  find('.nsShoot').innerHTML='<button data-do="tryEnd" aria-label="Thôi xem thử">'+icon('back')+'<span>Thôi</span></button><button data-do="tryLight" aria-label="'+(trying.night?'Xem ban ngày':'Xem ban đêm')+'">'+icon(trying.night?'sun':'moon')+'</button><button data-do="tryIn">'+icon(more<0?'roof':'eye')+(more<0?'Xem mái':'Tầng '+(more+1))+'</button><button class="go" '+(owns(m.id)?'data-do="tryRaise">Dựng':ready(m)?'data-do="tryBuy">Mua '+tag(m):'data-manor="'+m.id+'">Mua '+tag(m))+'</button>'
  }
  function tryIn(){
   const m=manors[trying.id];if(trying.out){trying.out=false;trying.f=0}else if(trying.f+1<m.floors)trying.f++;else trying.out=true;
-  ui.scene.set({f:trying.out?0:trying.f,out:trying.out,walls:'cut'});trying.out?ui.scene.frameWhole({pitch:.3}):ui.scene.frameAll({pitch:.86,k:.8});tone('tab',2);tryBar()
+  ui.scene.set({f:trying.out?0:trying.f,out:trying.out,walls:'cut'});trying.out?ui.scene.frameWhole({pitch:.3,near:true}):ui.scene.frameAll({pitch:.86,k:.8});tone('tab',2);tryBar()
  }
  function endTry(){
   if(!trying)return false;
@@ -66,6 +67,8 @@ export function nestGrand(app){
  const here=()=>find('.nsSheet').dataset.manor;
  const manorTaps={
   manors:list,tryManor:()=>tryManor(here()),buyManor:b=>buyManor(here(),b),raiseManor:b=>raiseManor(here(),b),tryIn,
+  // From the walk around it, without going back to its page.
+  tryBuy:b=>buyManor(trying.id,b,'Chắc chưa?'),tryRaise:b=>raiseManor(trying.id,b),
   tryEnd(){const id=trying?.id;endTry();tone('back');showManor(id)},tryLight(){trying.night=!trying.night;light();tone('tab',1);tryBar()}
  };
  return {endTry,showManor,manorTaps};

@@ -1,14 +1,14 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels,portals,bridges} from './nest-data.js?v=4d1a19b6e784';
-import {bySquare,gainSkin,hasSkin,nestState,packs,shineCost} from './nest-rules.js?v=4d1a19b6e784';
-import {judge} from './nest-orders.js?v=4d1a19b6e784';
-import * as view from './nest-view.js?v=4d1a19b6e784';
-import {kindOf,lacks} from './nest-price.js?v=4d1a19b6e784';
-import {site} from './site.js?v=4d1a19b6e784';
-import {cover} from './nest-loading.js?v=4d1a19b6e784';
-import {isShare,shares} from './nest-share.js?v=4d1a19b6e784';
-import {knownFriends} from './known-friends.js?v=4d1a19b6e784';
-import {modes,views} from './nest-page.js?v=4d1a19b6e784';
+import {items,levels,portals,bridges} from './nest-data.js?v=abd88f3bfc0c';
+import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=abd88f3bfc0c';
+import {judge} from './nest-orders.js?v=abd88f3bfc0c';
+import * as view from './nest-view.js?v=abd88f3bfc0c';
+import {kindOf,lacks} from './nest-price.js?v=abd88f3bfc0c';
+import {site} from './site.js?v=abd88f3bfc0c';
+import {cover} from './nest-loading.js?v=abd88f3bfc0c';
+import {isShare,mostAllowed,shares} from './nest-share.js?v=abd88f3bfc0c';
+import {knownFriends} from './known-friends.js?v=abd88f3bfc0c';
+import {modes,views} from './nest-page.js?v=abd88f3bfc0c';
 
 export function nestTaps(app){
  const {
@@ -26,11 +26,24 @@ export function nestTaps(app){
   active.scrollIntoView({block:'nearest',inline:'nearest'});
   app.preview(find('.nsSample canvas'),key)
  }
+ const here=()=>ui.scene.crowd.list.filter(q=>q.at==='').map(({id,name})=>({id,name:app.esc(name)}));
+ const shares_=()=>openSheet('shares',view.shareSheet(ui.state,knownFriends().length,here()));
+ // The name of a saved plan, typed in its row.
+ const nameField=()=>find('.nsSaves input');
+ function rename(i){
+  const field=nameField(),plan=ui.state.saves[i];
+  if(ui.naming===i&&field){
+   const name=field.value.trim().replace(/\s+/g,' ').slice(0,saveName);
+   ui.naming=null;if(name&&name!==plan.name){plan.name=name;keep(true)}tone('apply');openSheet('extras');return
+  }
+  ui.naming=i;tone('tab',1);openSheet('extras');nameField().focus({preventScroll:true});nameField().select()
+ }
+ box.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===nameField()){e.preventDefault();rename(ui.naming)}});
  const actions={
   gaze(){app.gaze()},ungaze(){app.ungaze()},gazeEnd(){app.gazeEnd()},
   bridges(){openSheet('bridges',view.bridgeShop(ui.state));tone('more')},
   party:app.party,openParty:app.openParty,closeParty:app.closeParty,dance:app.dance,partyWorks:app.partyWorks,invite(b){app.invite(b.dataset.id)},
-  shares(){openSheet('shares',view.shareSheet(ui.state,knownFriends().length));tone('more')},
+  shares(){shares_();tone('more')},allowNone(){ui.state.allow=[];remember();app.tellShare();tone('apply');shares_()},
   portals(){shop();tone('more')},
   equipPortal(){
    const state=ui.state,q=portals[chosen];if(!q||chosen===state.portal)return;
@@ -43,7 +56,7 @@ export function nestTaps(app){
   },
   back:app.back,shut(){shut();tone('close')},undo:()=>jump(ui.past,ui.ahead),redo:()=>jump(ui.ahead,ui.past),
   grow(){drop();openSheet('grow');tone('homes')},fresh(){openSheet('fresh');tone('more')},jobs(){drop();openSheet('orders');tone('mail')},vip(){drop();ui.guests='vip';openSheet('orders');tone('mail')},
-  restart(b){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Xóa phòng này?';return}takeJob(ui.ctx.i,true)},extras(){openSheet('extras');tone('more')},help(){openSheet('help');tone('guide')},brief(){openSheet('brief')},
+  restart(b){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Xóa phòng này?';return}takeJob(ui.ctx.i,true)},extras(){ui.naming=null;openSheet('extras');tone('more')},help(){openSheet('help');tone('guide')},brief(){openSheet('brief')},
   more(b){shut();setMode(b.dataset.to)},floor:()=>setFloor(ui.scene.street+1),
   walls(){const list=['cut','full','low'],v=ui.scene.view,open=v.out&&ui.mode==='walk',next=open?'cut':list[(list.indexOf(v.walls)+1)%3];ui.scene.set({walls:next,out:open?false:v.out});if(mine()){ui.state.look.walls=next;keep()}tone('tab',2);side()},
   out(){drop();ui.scene.set({out:!ui.scene.view.out});if(ui.mode!=='walk')ui.scene.grid(ui.mode==='build'&&!ui.scene.view.out);tone('tab',3);side()},
@@ -147,7 +160,12 @@ export function nestTaps(app){
   }
   if(d.keep!==undefined){
    const i=Number(d.keep),old=ui.state.saves[i];if(old&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Chắc chưa?';return}
-   ui.state.saves[i]={name:levels[ui.level-1].name+' · '+ui.score.total+' điểm',plan:JSON.parse(ui.last)};keep(true);tone('handSave');openSheet('extras');toast('Đã lưu bản thiết kế '+(i+1)+'.');return
+   ui.state.saves[i]={name:levels[ui.level-1].name+' · '+view.money(ui.score.total)+' điểm',plan:JSON.parse(ui.last)};keep(true);tone('handSave');openSheet('extras');toast('Đã lưu bản thiết kế '+(i+1)+'.');return
+  }
+  if(d.rename!==undefined){rename(Number(d.rename));return}
+  if(d.scrap!==undefined){
+   if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Xóa?';return}
+   ui.state.saves[d.scrap]=null;ui.naming=null;keep(true);tone('close');openSheet('extras');toast('Đã xóa bản thiết kế '+(Number(d.scrap)+1)+'. Ngôi nhà đang ở không đổi.');return
   }
   if(d.load!==undefined){drop();adopt(ui.state.saves[d.load].plan);done();shut();tone('homes');toast('Đã đổi sang bản thiết kế '+(Number(d.load)+1)+'. Bấm hoàn tác nếu muốn quay lại.');if(ui.mode==='walk'){ui.scene.leave();arrive()}return}
   if(d.job){takeJob(Number(d.job));return}
@@ -157,9 +175,14 @@ export function nestTaps(app){
   if(d.share&&mine()&&isShare(d.share)){
    ui.state.share=d.share;remember();app.tellShare();shut();tone('apply');toast(shares[d.share].done);return
   }
+  if(d.allow&&mine()){
+   const list=ui.state.allow,on=list.includes(d.allow);
+   if(!on&&list.length>=mostAllowed){tone('error');toast('Đã cho riêng '+mostAllowed+' người, nhiều nhất rồi.');return}
+   ui.state.allow=on?list.filter(id=>id!==d.allow):[...list,d.allow];remember();app.tellShare();tone(on?'tab':'apply');shares_();return
+  }
   if(d.portal){shop(d.portal);tone('tab',1);return}
   if(d.tele){app.teleport(d.tele);return}
-  if(d.friend)callOn(d.friend)
+  if(d.friend)callOn(d.friend,!!b.closest('.nsBeauty'))
  });
  return {};
 }

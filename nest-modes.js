@@ -1,12 +1,12 @@
-import {equippedPet,companionSpot} from './nest-companions.js?v=4d1a19b6e784';
-import {evolution} from './player.js?v=4d1a19b6e784';
+import {equippedPet,companionSpot} from './nest-companions.js?v=abd88f3bfc0c';
+import {evolution} from './player.js?v=abd88f3bfc0c';
 // Going from walking to building and back, up the stairs, and into the home behind its loading screen.
-import {builtFloors,deckOnly,isDeck,risen,decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=4d1a19b6e784';
-import * as view from './nest-view.js?v=4d1a19b6e784';
-import {rides} from './nest-play.js?v=4d1a19b6e784';
-import {openSky} from './nest-weather.js?v=4d1a19b6e784';
-import {sips} from './nest-loading.js?v=4d1a19b6e784';
-import {mend} from './nest-rows.js?v=4d1a19b6e784';
+import {builtFloors,deckOnly,isDeck,risen,decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=abd88f3bfc0c';
+import * as view from './nest-view.js?v=abd88f3bfc0c';
+import {rides} from './nest-play.js?v=abd88f3bfc0c';
+import {openSky} from './nest-weather.js?v=abd88f3bfc0c';
+import {sips} from './nest-loading.js?v=abd88f3bfc0c';
+import {mend} from './nest-rows.js?v=abd88f3bfc0c';
 
 export function nestModes(app){
  const {find,ui,user,tone,toast,onBack,box,wide,scope,paints,free,mine,seen,kit,picture,count,frame,bar,side,dock,hint,easy,drawer,shelve}=app;
@@ -92,8 +92,9 @@ export function nestModes(app){
   const was=inside;inside=!!ui.scene.rooms(h.f)?.at(h.x,h.z)?.inside;
   if(inside&&!was&&!ui.unpeeked&&(!offered||now-offered>20000)){
    const cam=find('.nsSide [data-do=cam]');if(!cam){inside=false;return}
-   const r=cam.getBoundingClientRect(),b=box.getBoundingClientRect();
-   el.style.left=r.right-b.left+10+'px';el.style.top=r.top-b.top+r.height/2+'px';el.hidden=false;offered=now
+   // The camera buttons may stand in two columns: the words go beside the last one.
+   const r=cam.getBoundingClientRect(),b=box.getBoundingClientRect(),right=Math.max(...[...find('.nsSide').children].map(e=>e.getBoundingClientRect().right));
+   el.style.left=right-b.left+10+'px';el.style.top=r.top-b.top+r.height/2+'px';el.hidden=false;offered=now
   }else if(!inside||now-offered>9000)el.hidden=true
  }
  // How many floors there are to switch between. A visitor sees those that stand
@@ -139,7 +140,7 @@ export function nestModes(app){
  function enterMine(){
   app.closeReview();ui.built=false;ui.outing.cut();ui.trial=null;ui.ctx={kind:'mine'};ui.level=ui.state.level;ui.past=[];ui.ahead=[];ui.home=decode(ui.state.plan,{level:ui.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts});ui.last=picture();ui.unsaved=false;straight();
   ui.scene.view.f=0;ui.onFloor=0;ui.scene.set({walls:['cut','full','low'].includes(ui.state.look.walls)?ui.state.look.walls:'cut'});ui.scene.load(ui.home,ui.level);ui.scene.setAir(openSky(),{now:true,calm:false});
-  ui.scene.leave();count();ui.scene.frameAll({yaw:.62,now:true});setMode('walk')
+  ui.scene.leave();count();ui.scene.frameAll({yaw:.62,now:true});setMode('walk');app.askHearts()
  }
  async function furnish(way,rest,list,from=.4,to=.76){
   const kinds=[...new Map(list.map(it=>[it.id+':'+it.c,it])).values()];let clay=false;

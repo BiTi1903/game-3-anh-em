@@ -1,16 +1,18 @@
 // Moving the whole house on the page: arrows and a finger show it at its new place
 // first, and only the button pays. Until then the plan knows nothing of it.
-import {moving} from './nest-data.js?v=4d1a19b6e784';
-import {cell,storePieces,storey} from './nest-rules.js?v=4d1a19b6e784';
-import {canShift,farOf,holdShift,houseOf,shiftFine,shiftHouse} from './nest-shift.js?v=4d1a19b6e784';
-import * as view from './nest-view.js?v=4d1a19b6e784';
+import {moving} from './nest-data.js?v=abd88f3bfc0c';
+import {cell,storePieces,storey} from './nest-rules.js?v=abd88f3bfc0c';
+import {canShift,farOf,holdShift,houseOf,shiftFine,shiftHouse} from './nest-shift.js?v=abd88f3bfc0c';
+import * as view from './nest-view.js?v=abd88f3bfc0c';
 
 export function nestMoving(app){
  const {ui,user,mine,tone,toast,shut,setMode,drawer,side,keep,done,spend}=app;
  // `ui.shift` is the house on show: how far it went, the home it makes and what is in the way.
  let known=null;
  const house=()=>{if(known?.home!==ui.home||known.last!==ui.last)known={home:ui.home,last:ui.last,...houseOf(ui.home,ui.level)};return known};
- const moveCost=()=>ui.shift?farOf(ui.shift.dx,ui.shift.dz)*moving.price:0;
+ // Undoing a move that was paid gives its squares back for the next one, not the gold.
+ const free=()=>Math.min(ui.moveCredit||0,ui.shift?farOf(ui.shift.dx,ui.shift.dz):0);
+ const moveCost=()=>ui.shift?(farOf(ui.shift.dx,ui.shift.dz)-free())*moving.price:0;
  function openMove(){
   if(!mine())return;
   if(!canShift(house())){tone('error');toast(house().cells.length?'Nhà đang kín khu đất nên chưa dời được. Nâng cấp nhà để có thêm đất.':'Vẽ phòng trước rồi mới dời nhà được.');return}
@@ -48,13 +50,14 @@ export function nestMoving(app){
  }
  function payMove(){
   const q=ui.shift;if(!q||!mine())return;
+  const far=farOf(q.dx,q.dz),kept=free(),from=ui.last;
   if(!spend(moveCost()))return;
-  ui.state.moved+=farOf(q.dx,q.dz);ui.state.look.fine=shiftFine(ui.state.look.fine,q.dx,q.dz);
+  ui.state.moved+=far-kept;ui.moveCredit=(ui.moveCredit||0)-kept;ui.state.look.fine=shiftFine(ui.state.look.fine,q.dx,q.dz);
   ui.shift=null;ui.scene.zone([]);ui.home=q.home;storePieces(ui.home,q.away);ui.scene.load(ui.home,ui.level);
-  tone('upgrade');done();keep(true);
+  tone('upgrade');done();(ui.hauls??=[]).push({from,to:ui.last,far});keep(true);
   toast('Đã dời nhà sang chỗ mới.'+(q.away.length?' '+q.away.length+' món ngoài sân đã được cất vào kho.':''))
  }
- const movePanel=()=>view.movePanel({far:ui.shift?farOf(ui.shift.dx,ui.shift.dz):0,cost:moveCost(),each:moving.price,away:ui.shift?.away||[],coins:user.coins,mouse:ui.mouse});
+ const movePanel=()=>view.movePanel({far:ui.shift?farOf(ui.shift.dx,ui.shift.dz):0,cost:moveCost(),each:moving.price,kept:ui.moveCredit||0,away:ui.shift?.away||[],coins:user.coins,mouse:ui.mouse});
  const moveTaps={move:openMove,moveTo:b=>nudge(b.dataset.way),moveEnd:leaveMove,movePay:payMove};
  return {putBack,nudge,haul,moveCost,movePanel,moveTaps};
 }
