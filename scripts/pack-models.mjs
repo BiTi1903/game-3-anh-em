@@ -10,7 +10,8 @@ import {islandModel,islandSpan,islandFile} from '../public/pet-islands.js';
 import {restingPet,petFile,petForms} from '../public/pet-rest.js';
 
 function* models(){
- const kit=studio({compact:true,distant:true});
+ // As round as the live pet, which takes its place a moment later.
+ const kit=studio({compact:true});
  for(const form of petForms())yield [petFile(...form),()=>restingPet(kit,...form)];
  for(let area=0;area<4;area++)for(let rank=1;rank<=5;rank++)for(const lite of [true,false])yield [islandFile(area,rank,lite),()=>{
   const {narrow,wide,depth}=islandSpan(rank);

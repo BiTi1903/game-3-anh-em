@@ -50,12 +50,12 @@ test('a packed island matches one built for the same screen',()=>{
 });
 
 test('the build prepares every form that a player can own',()=>{
- const forms=[...petForms()],kit=studio({compact:true,distant:true});
+ const forms=[...petForms()],kit=studio({compact:true,distant:false});
  assert.equal(new Set(forms.map(f=>f[0])).size,traits.length-1);
  for(const form of [[1,0,0],[8,6,2],[32,10,4]]){
   assert.ok(forms.some(f=>f.join()===form.join()));
   const {meta,meshes}=decode(encode(restingPet(kit,...form)));
   assert.ok(meta.diameter>.3&&Number.isFinite(meta.foot));
-  assert.ok(meshes[0].index.length/3<4500&&meshes[0].material==='batch')
+  assert.ok(meshes[0].index.length/3<12000&&meshes[0].material==='batch')
  }
 });

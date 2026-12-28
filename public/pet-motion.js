@@ -16,9 +16,10 @@ export function flick(t,id,rate=1.3){return Math.max(0,Math.sin(t*rate+id*1.7))*
 export function temper(pet,id){
  let start=-9,action='';
  pet.animated=true;
- pet.react=kind=>{
+ // `at` is the pet's own clock, for a scene that shifts it.
+ pet.react=(kind,at=performance.now()/1000)=>{
   if(kind!=='pet'&&kind!=='play'&&!(kind==='dance'&&pet.dances))return false;
-  start=performance.now()/1000;action=kind;return true
+  start=at;action=kind;return true
  };
  return t=>{
   const dance=action==='dance',p=clamp((t-start)/(dance?danceLength:length)),active=p<1,play=active&&action!=='pet',loved=active&&action==='pet';

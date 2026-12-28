@@ -57,7 +57,7 @@ export function habitatScene(user){
   // and only the chosen pet keeps its joints. Both return once the view rests.
   moving:false,restAt:0,landAt:0,
   // Drawing: whether something changed, how sharp it is, and what waits for a frame.
-  frame:0,dirty:true,settle:0,covered:false,first:true,scale:pacing.scale,ratio:1,nextJoint:0,
+  frame:0,dirty:true,settle:0,covered:false,first:true,scale:pacing.scale,ratio:1,resized:false,nextJoint:0,
   // The ground is rendered once into GPU memory. The software renderer shares the
   // preview worker and keeps a bitmap instead.
   key:undefined,world:null,where:null,bakeLand:false,rebuild:false,target:null,baked:null,bitmap:null,cast:null,
@@ -126,7 +126,10 @@ export function habitatScene(user){
   view.ratio=Math.min(devicePixelRatio||1,small?1:detail?2.5:1.8,Math.sqrt((small?440000:detail?2100000:1260000)/(view.width*view.height)));
   if(prevRatio!==view.ratio||prevWidth!==view.width||prevHeight!==view.height){
    if(renderer.cpu)renderer.setSize(view.width,view.height,false,view.scale);
-   else renderer.setDrawingBufferSize(view.width,view.height,view.ratio*view.scale)
+   // A new size wipes the canvas. Once the island is on screen, wait for the frame
+   // that draws it again, or the whole island would blink.
+   else if(view.host.hasAttribute('data-arriving'))renderer.setDrawingBufferSize(view.width,view.height,view.ratio*view.scale);
+   else view.resized=true
   }
   const next=[view.area,view.rx,view.rz,view.host.dataset.rank,!!atlas.image,JSON.stringify(view.structures)].join('/');
   if(view.key!==next)app.changeLand(next);
