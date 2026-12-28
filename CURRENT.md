@@ -58,6 +58,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Đã rà giá đồ mới theo số vàng và kim cương kiếm mỗi ngày. Mức kiếm khoảng 5.000 vàng mỗi ngày là ước tính, cần đối chiếu với người chơi thật.
 - Tổ Ấm: kệ Hồ bơi có bốn hồ bơi được thật, thêm 22 món đèn và trang trí. Chưa thử độ mượt trên điện thoại thật và hai người bơi cùng hồ bằng hai máy thật.
 - Tổ Ấm: ngồi vào đàn chọn một trong 23 bài rồi tự đánh, kệ Nhạc cụ có tám mẫu mới. Chưa nghe bằng tai và chưa đo độ trễ tiếng trên điện thoại thật.
 - Tổ Ấm: ngồi, nằm, nấu ăn, mở tủ, đu võng chạm đúng món đồ, có bục kê chân, chăn, đồ cầm tay. Chưa thử trên điện thoại thật và hai máy thật.
@@ -96,4 +97,3 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Tổ Ấm: 59 món đặc biệt mua bằng vàng hoặc kim cương, chạm vào là hoạt động, sao lấp lánh, đặt tự do.
 - Tổ Ấm: mặt trời, trăng sao, đom đóm và nét riêng của bốn mùa, Góc bốn mùa nhặt mỗi ngày, hướng dẫn mới năm chặng có hình.
 - Tổ Ấm: người và Pet hết bị đen, trời tự đổi, hai góc camera, nhà bên cạnh theo nút xem.
-- PR 70: mục tiêu ở sảnh dẫn thẳng tới chỗ làm, đảo Tổ Ấm rộng hơn, sửa lỗi theo hai báo cáo rà soát.
