@@ -1,6 +1,6 @@
-import {items} from './nest-data.js?v=675a31bcedd5';
-import {special} from './nest-special.js?v=675a31bcedd5';
-import {placeOf} from './nest-ladder.js?v=675a31bcedd5';
+import {items} from './nest-data.js?v=73cc03afec8d';
+import {special} from './nest-special.js?v=73cc03afec8d';
+import {placeOf} from './nest-ladder.js?v=73cc03afec8d';
 // What the special pieces of Tổ Ấm do when somebody touches them. The words, the
 // sounds and the kind of light are here; nest-magic.js draws them.
 //
@@ -64,6 +64,9 @@ export const spells={
  ytunnel:spell('Dạo đường hầm hoa',[fly('fall',pinks,{shape:'petal',n:28}),fly('swirl',gold,{n:14})],'nest:harp',{arms:'up'}),
  ydandel:spell('Thổi bồ công anh',[fly('rise',[0xffffff,0xfff3c4,0xe6ecff],{n:34}),fly('swirl',ice,{n:12})],'fx:swish'),
  yjets:spell('Bật nhạc nước',[fly('splash',ice,{shape:'drop',n:30}),fly('rise',rainbow,{shape:'note',n:7}),fly('fall',rainbow,{shape:'drop',n:20})],'nest:box',{arms:'wave'}),
+ yspark:spell('Nâng ly',[fly('pop',rainbow,{n:22}),fly('rise',gold,{shape:'star5',n:10})],'nest:harp',{arms:'up'}),
+ yskyl:spell('Rọi sáng trời',[fly('works',rainbow),fly('swirl',ice,{n:14})],'nest:works',{arms:'up'}),
+ yscope:spell('Ngắm sao',[fly('fall',gold,{shape:'star5',n:24}),fly('swirl',lilac,{n:18})],'nest:harp',{arms:'reach'}),
  wdolphin:spell('Đập tay cá heo',[fly('splash',ice,{shape:'drop',n:22}),fly('rise',pinks,{shape:'heart',n:6})],'fx:splash',{arms:'up'}),
  wflam:spell('Nhún phao hồng hạc',[fly('splash',ice,{shape:'drop',n:14}),fly('rise',pinks,{shape:'heart',n:6})],'fx:pop'),
  wball:spell('Tung bóng',[fly('pop',rainbow,{shape:'paper',n:12})],'fx:pop',{arms:'toss'}),

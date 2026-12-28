@@ -1,12 +1,12 @@
-import * as T from './three.module.min.js?v=675a31bcedd5';
-import {items} from './nest-data.js?v=675a31bcedd5';
-import {kindAt} from './nest-rules.js?v=675a31bcedd5';
-import {heightOf,inside,laden,outside,under} from './nest-tops.js?v=675a31bcedd5';
-import {capacity,restSpots} from './nest-seats.js?v=675a31bcedd5';
-import {ray,restFit} from './nest-fit.js?v=675a31bcedd5';
-import {kit} from './nest-kit.js?v=675a31bcedd5';
-import {reach,repose} from './nest-body.js?v=675a31bcedd5';
-import {openings} from './nest-open.js?v=675a31bcedd5';
+import * as T from './three.module.min.js?v=73cc03afec8d';
+import {items} from './nest-data.js?v=73cc03afec8d';
+import {kindAt} from './nest-rules.js?v=73cc03afec8d';
+import {heightOf,inside,laden,outside,under} from './nest-tops.js?v=73cc03afec8d';
+import {capacity,restSpots} from './nest-seats.js?v=73cc03afec8d';
+import {ray,restFit} from './nest-fit.js?v=73cc03afec8d';
+import {kit} from './nest-kit.js?v=73cc03afec8d';
+import {reach,repose} from './nest-body.js?v=73cc03afec8d';
+import {openings} from './nest-open.js?v=73cc03afec8d';
 // Working at a piece of furniture: where the player stands, the step that lifts short
 // people to a counter, a chair that already waits at the desk, and hands that touch
 // what they are busy with. nest-chores.js names the gesture, `gestures` bends the arms.

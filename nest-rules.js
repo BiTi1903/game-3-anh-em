@@ -1,10 +1,10 @@
-import {openSky} from './nest-weather.js?v=675a31bcedd5';
-import {isShare,shareOf} from './nest-share.js?v=675a31bcedd5';
-import {isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,squares,levels,jobs,shine,moving,cosy,rooms as roomKinds,maxFloors,rails} from './nest-data.js?v=675a31bcedd5';
-import {vipAllowed} from './nest-vip.js?v=675a31bcedd5';
-import {fairLadder,isPrize} from './nest-ladder.js?v=675a31bcedd5';
-import {findsOf,validFinds} from './nest-finds.js?v=675a31bcedd5';
-import {manors,isManor} from './nest-manors.js?v=675a31bcedd5';
+import {openSky} from './nest-weather.js?v=73cc03afec8d';
+import {isShare,shareOf} from './nest-share.js?v=73cc03afec8d';
+import {isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,squares,levels,jobs,shine,moving,cosy,rooms as roomKinds,maxFloors,rails} from './nest-data.js?v=73cc03afec8d';
+import {vipAllowed} from './nest-vip.js?v=73cc03afec8d';
+import {fairLadder,isPrize} from './nest-ladder.js?v=73cc03afec8d';
+import {findsOf,validFinds} from './nest-finds.js?v=73cc03afec8d';
+import {manors,isManor} from './nest-manors.js?v=73cc03afec8d';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
 // owns and how cosy a home is. The server uses validNest, so nothing here may
 // touch the page. How a guest judges a room is in nest-orders.js.

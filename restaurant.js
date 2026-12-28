@@ -1,19 +1,19 @@
-import {present} from './frame-meter.js?v=675a31bcedd5';
-import {roomArt,buildFurniture} from './restaurant-furniture.js?v=675a31bcedd5';
-import {finish,spread,prepareGpu} from './steps.js?v=675a31bcedd5';
-import {kitchenCamera} from './kitchen-camera.js?v=675a31bcedd5';
-import {actionDuration,performGesture} from './kitchen-actions.js?v=675a31bcedd5';
-import {sticker} from './stickers.js?v=675a31bcedd5';
-import {handCatalog,wornHands,handIndices} from './hand-fashion.js?v=675a31bcedd5';
-import * as T from './three.module.min.js?v=675a31bcedd5';
-import {studio,group} from './models.js?v=675a31bcedd5';
-import {frameGate} from './scene-surface.js?v=675a31bcedd5';
-import {frameBudget} from './frame-budget.js?v=675a31bcedd5';
-import {gameSurface,followPose,lowPower,preferCPU,highRefreshCap} from './render.js?v=675a31bcedd5';
-import {hand,animateHand,food,height,radius,liquid,tint,utensil,spoutOf} from './pantry-art.js?v=675a31bcedd5';
-import {center,facing,surface,cell,carried} from './pantry.js?v=675a31bcedd5';
-import {initialLook} from './player.js?v=675a31bcedd5';
-import {offscreen} from './preview-queue.js?v=675a31bcedd5';
+import {present} from './frame-meter.js?v=73cc03afec8d';
+import {roomArt,buildFurniture} from './restaurant-furniture.js?v=73cc03afec8d';
+import {finish,spread,prepareGpu} from './steps.js?v=73cc03afec8d';
+import {kitchenCamera} from './kitchen-camera.js?v=73cc03afec8d';
+import {actionDuration,performGesture} from './kitchen-actions.js?v=73cc03afec8d';
+import {sticker} from './stickers.js?v=73cc03afec8d';
+import {handCatalog,wornHands,handIndices} from './hand-fashion.js?v=73cc03afec8d';
+import * as T from './three.module.min.js?v=73cc03afec8d';
+import {studio,group} from './models.js?v=73cc03afec8d';
+import {frameGate} from './scene-surface.js?v=73cc03afec8d';
+import {frameBudget} from './frame-budget.js?v=73cc03afec8d';
+import {gameSurface,followPose,lowPower,preferCPU,highRefreshCap} from './render.js?v=73cc03afec8d';
+import {hand,animateHand,food,height,radius,liquid,tint,utensil,spoutOf} from './pantry-art.js?v=73cc03afec8d';
+import {center,facing,surface,cell,carried} from './pantry.js?v=73cc03afec8d';
+import {initialLook} from './player.js?v=73cc03afec8d';
+import {offscreen} from './preview-queue.js?v=73cc03afec8d';
 
 const mint=0x2f998d,gold=0xffbb38;
 const vec=(...a)=>new T.Vector3(...a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -472,4 +472,4 @@ export function restaurant({root,user,read,aim,tap,head,blocked,ready,failed}){
 }
 
 export {tint};
-export {preview,paintStock,paintMeal} from './kitchen-preview.js?v=675a31bcedd5';
+export {preview,paintStock,paintMeal} from './kitchen-preview.js?v=73cc03afec8d';

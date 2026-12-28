@@ -1,9 +1,9 @@
-import {button} from './farm-controls.js?v=675a31bcedd5';
-import {amount as resource} from './resources.js?v=675a31bcedd5';
-import {gradeName} from './grade-name.js?v=675a31bcedd5';
-import {glyph} from './scene-ui.js?v=675a31bcedd5';
-import {eggs,petGrades} from './pet-traits.js?v=675a31bcedd5';
-import {mystery,oddsOf,unmet,eggsLeft,giftTaken,giftReady,missionsDone,reachesEggs} from './mystery-egg.js?v=675a31bcedd5';
+import {button} from './farm-controls.js?v=73cc03afec8d';
+import {amount as resource} from './resources.js?v=73cc03afec8d';
+import {gradeName} from './grade-name.js?v=73cc03afec8d';
+import {glyph} from './scene-ui.js?v=73cc03afec8d';
+import {eggs,petGrades} from './pet-traits.js?v=73cc03afec8d';
+import {mystery,oddsOf,unmet,eggsLeft,giftTaken,giftReady,missionsDone,reachesEggs} from './mystery-egg.js?v=73cc03afec8d';
 
 const picture='<img alt="" src="art/mystery-egg.webp" width="448" height="558">';
 const percent=n=>n.toLocaleString('vi-VN',{maximumFractionDigits:1})+'%';

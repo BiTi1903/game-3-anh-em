@@ -1,13 +1,13 @@
-import * as T from './three.module.min.js?v=675a31bcedd5';
-import {kit,shade} from './nest-kit.js?v=675a31bcedd5';
-import {blaze,scallop} from './nest-tower-parts.js?v=675a31bcedd5';
-import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=675a31bcedd5';
-import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=675a31bcedd5';
-import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=675a31bcedd5';
-import {seamless} from './nest-basins.js?v=675a31bcedd5';
-import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=675a31bcedd5';
-import {bodyOf} from './nest-motion.js?v=675a31bcedd5';
-import {dress} from './nest-paint.js?v=675a31bcedd5';
+import * as T from './three.module.min.js?v=73cc03afec8d';
+import {kit,shade} from './nest-kit.js?v=73cc03afec8d';
+import {blaze,scallop} from './nest-tower-parts.js?v=73cc03afec8d';
+import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=73cc03afec8d';
+import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=73cc03afec8d';
+import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=73cc03afec8d';
+import {seamless} from './nest-basins.js?v=73cc03afec8d';
+import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=73cc03afec8d';
+import {bodyOf} from './nest-motion.js?v=73cc03afec8d';
+import {dress} from './nest-paint.js?v=73cc03afec8d';
 // Turns a plan into walls, floors, a roof and the island below it.
 const half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
 // Flat pieces that carry a picture: corners go around the way the front is seen.
@@ -254,6 +254,25 @@ function railing(k,kind,[x,z,dx,dz]){
   }else if(kind===3){
    k.box(0,.1,0,1.02,.05,.06,trim,.012);k.box(0,.86,0,1.04,.06,.12,trim,.02);k.box(-.5,0,0,.11,1,.11,trim,.02);k.box(-.5,1,0,.15,.04,.15,trim,.012);
    for(let i=1;i<5;i++)k.lathe(-.5+i/5,.14,0,[[.03,0],[.05,.1],[.052,.24],[.026,.42],[.022,.58],[.04,.72]],trim,8)
+  }else if(kind===5){
+   // Royal gold: marble below, scrolls and a rose of gold between two bars.
+   const gold=[0xf0b94a,'metal'],stone=[0xfffaf2,'satin'];k.box(0,0,0,1.02,.1,.16,stone,.02);for(const y of [.14,.82])k.box(0,y,0,1,.028,.04,gold,.008);k.box(0,.86,0,1.03,.055,.11,stone,.02);
+   k.box(-.5,0,0,.13,.98,.13,stone,.02);k.lathe(-.5,.98,0,[[.08,0],[.05,.03],[.075,.09],[.05,.15],[0,.2]],gold,12);
+   for(const s of [-1,1]){k.hoop(s*.27,.36,0,.12,.013,gold,{s:16});k.hoop(s*.27,.62,0,.12,.013,gold,{s:16});k.hoop(s*.27,.36,0,.055,.012,gold,{s:10});k.hoop(s*.27,.62,0,.055,.012,gold,{s:10})}
+   k.hoop(0,.49,0,.13,.014,gold,{s:18});k.ball(0,.49,0,.06,.06,.035,[0xe8506a,'gem'],8);for(const y of [.24,.74])k.ball(0,y,0,.03,.09,.02,gold,6)
+  }else if(kind===6){
+   // Neon: dark glass between two tubes of light, with a wave that runs through.
+   const hot=[0xff4fc8,'glow'],cold=[0x3ff0ff,'glow'],dark=[0x1c1b38,'gloss'];k.box(0,0,0,1.02,.09,.1,dark,.015);k.box(0,.09,0,.98,.78,.02,[0xb8a8ff,'glass'],.004);k.box(-.5,0,0,.05,.95,.06,dark,.01);
+   k.tube([[-.5,.92,0],[.5,.92,0]],.024,hot,{steps:1,s:7});k.box(0,.1,.03,1,.022,.02,cold,.004);k.tube(Array.from({length:9},(_,i)=>[-.5+i/8,.5+.16*Math.sin(i/8*Math.PI*2),.025]),.013,[0x9a6bff,'glow'],{steps:16,s:5});k.box(-.5,.2,.034,.018,.6,.01,cold,.003)
+  }else if(kind===7){
+   // Crystal: cut columns under a rail of pearl.
+   const tone=[0xbfe8ff,0xe2c8ff,0xffd0ec,0xc8fff0];k.box(0,0,0,1.02,.09,.14,[0xf4f0ff,'pearl'],.02);k.box(0,.84,0,1.03,.055,.12,[0xf4f0ff,'pearl'],.02);k.box(0,.088,.04,1,.012,.014,[0xbfe8ff,'glow'],.003);
+   for(let i=0;i<4;i++)k.lathe(-.375+i*.25,.09,0,[[.03,0],[.075,.16],[.045,.36],[.08,.56],[.03,.75]],[tone[(i+x+z+400)%4],'gem'],6);
+   k.lathe(-.5,.89,0,[[.05,0],[.09,.09],[.05,.2],[0,.27]],[tone[(x+z+400)%4],'gem'],6)
+  }else if(kind===8){
+   // Star lights: white posts, ropes that hang and small stars on them.
+   k.box(0,0,0,1.02,.07,.1,trim,.015);k.box(-.5,0,0,.09,.98,.09,trim,.018);k.ball(-.5,1.04,0,.075,.075,.075,[0xffe6a4,'glow'],10);
+   for(const [y,d] of [[.9,.14],[.6,.12],[.34,.1]]){const at=t=>[t-.5,y-d*Math.sin(Math.PI*t),0];k.tube([0,.25,.5,.75,1].map(at),.012,[0xe8d2b0,'cloth'],{steps:8,s:5});for(let i=1;i<4;i++){const [u,v]=at(i/4);if((i+Math.round(y*10))%2)k.slab(u,v-.055,-.01,'star',.11,.11,.02,[0xffdf80,'glow'],.004);else k.ball(u,v-.03,0,.024,.03,.024,[0xfff4d6,'glow'],6)}}
   }else{
    k.box(0,0,0,1.02,.46,.26,[0xe9dfd0,'satin'],.03);k.box(0,.43,0,1.04,.05,.3,trim,.015);
    const petals=[0xff8fb4,0xffd45e,0xffffff,0xb79bff];
@@ -582,11 +601,11 @@ const warm=[1,.74,.42],hue={neon:[1,.36,.62],lava:[1,.45,.36],aquarium:[.42,.82,
  ilamp:[.62,.88,1],iswan:[.62,.88,1],ichand:[.72,.9,1],ithrone:[.62,.86,1],icastle:[.7,.88,1],rlan:[1,.52,.34],spod:[.5,.88,1],sbed:[.5,.88,1],sdesk:[.5,.82,1],sufo:[.6,1,.76],sgate:[.62,.52,1],hbed:[1,.74,.84],hphoenix:[1,.56,.26],
  zgeode:[.78,.56,1],zrose:[1,.6,.72],zglobe:[.66,.6,1],zvanity:[1,.8,.86],zspiral:[.9,.92,1],zcase:[.9,.92,1],ymoonway:[.6,.78,1],ybells:[.74,.72,1],yshroom:[.56,.9,1],ycrystal:[.76,.58,1],ylotus:[1,.74,.66],yrain:[.86,.84,1],yfount:[.62,.88,1],yisle:[.72,.88,1],
  zfiber:[.72,.7,1],zneon:[1,.5,.78],zplume:[1,.8,.84],zbubble:[.6,.84,1],zblossom:[1,.68,.84],zwhale:[.6,.74,1],zhearth:[1,.6,.5],zreef:[.42,.84,1],yjewel:[.78,.72,1],ytorch:[1,.64,.3],yfirepit:[1,.58,.3],ytunnel:[1,.78,.88],ydandel:[.96,.94,1],yjets:[.6,.86,1],ydome:[.8,.8,1],
- wpool:[.42,.88,1],wslide:[.42,.88,1],wlagoon:[.44,.94,.94],winfin:[.5,.62,1],wsky:[.44,.86,1],wspa:[.8,.68,1],wlotus:[1,.66,.8]};
+ wpool:[.42,.88,1],wslide:[.42,.88,1],wlagoon:[.44,.94,.94],winfin:[.5,.62,1],wsky:[.44,.86,1],wmoon:[.62,.76,1],wroyal:[.5,.9,.86],wneon:[.86,.5,1],yspark:[1,.78,.5],yskyl:[.62,.8,1],yscope:[.72,.66,1],wspa:[.8,.68,1],wlotus:[1,.66,.8]};
 const reach={candles:2.6,lampmush:3,lava:2.8,neon:3.6,halloween:3,chandelier:6.6,postlamp:6,gardenlamp:3.6,campfire:5.5,fireplace:5.5,
  tjar:2.8,pcrystal:2.8,pbook:3,ktrain:5.5,hgate:5.5,hcarousel:6.5,hwheel:7,barch:5.6,bdolphin:5.6,tbutter:6,ttree:7,gtree:6.4,gmoon:6.8,pdragon:5.6,ichand:6.8,icastle:6.4,rlan:6.6,rdragon:6.2,splanet:6.4,sgate:6.4,hchand:7,hphoenix:6,hpalace:7,
  zstars:2.8,zgeode:2.6,zrose:2.4,zglobe:2.8,zcandle:3.2,zmoon:5.4,zspiral:7,ymoonway:2.8,yfence:2.4,ybells:3.4,yshroom:4.2,ystreet:6,ystring:6,ylantern:6,ymoon:5.6,yarch:6,ydeer:5.4,yfount:5.6,ytree:7.4,yisle:6.4,
- zfiber:3,zneon:3.8,zbubble:4.6,zblossom:6,zcourt:7.4,zwhale:6,zhearth:6,zreef:5.6,yjewel:3.2,ytorch:5.4,ymoons:4.8,yfirepit:6.4,ytunnel:6.6,ydandel:6.6,yjets:6.4,ydome:6,wpool:5.6,wslide:5.6,wlagoon:5.8,winfin:6,wsky:5.8,wspa:4.6,wlotus:2.4,wpalm:5.4};
+ zfiber:3,zneon:3.8,zbubble:4.6,zblossom:6,zcourt:7.4,zwhale:6,zhearth:6,zreef:5.6,yjewel:3.2,ytorch:5.4,ymoons:4.8,yfirepit:6.4,ytunnel:6.6,ydandel:6.6,yjets:6.4,ydome:6,wpool:5.6,wslide:5.6,wlagoon:5.8,winfin:6,wsky:5.8,wmoon:6,wroyal:6,wneon:6,yloft:6,ycine:5.6,yspark:4,yskyl:5.6,yscope:5.4,wspa:4.6,wlotus:2.4,wpalm:5.4};
 const dense=6;
 export function lampPicture(home,rows,box,skip){
  const W=Math.round(box.w*dense),D=Math.round(box.d*dense),light=new Float32Array(W*D*rows*3),ao=new Float32Array(W*D*rows).fill(1),data=new Uint8Array(W*D*rows*4);
@@ -618,9 +637,10 @@ export function lampPicture(home,rows,box,skip){
  }
  // Many lamps together stop short of white, and keep their colour.
  // Pale grass shines back more than a floor does, so a garden of lamps gets less.
- const inside=new Uint8Array(W*D*rows).fill(1),ground=home.floors[0].tiles;
+ // A terrace under the moon is as pale as the garden.
+ const open=Array.from({length:rows},(_,f)=>f>0&&!home.floors[f].walls.size&&!home.floors[f+1]?.tiles.size),inside=new Uint8Array(W*D*rows).fill(1),ground=home.floors[0].tiles;
  for(let j=0;j<D;j++)for(let i=0;i<W;i++)if(!ground.has(cell(Math.floor(box.x+(i+.5)/dense),Math.floor(box.z+(j+.5)/dense))))inside[j*W+i]=0;
- for(let k=0;k<ao.length;k++){const m=Math.max(light[k*3],light[k*3+1],light[k*3+2])*.62,[knee,more]=inside[k]?[.42,.3]:[.15,.12],soft=m>knee?(knee+more*(1-Math.exp((knee-m)/more)))/m*.62:.62;for(let c=0;c<3;c++)data[k*4+c]=255*Math.sqrt(light[k*3+c]*soft);data[k*4+3]=255*ao[k]}
+ for(let k=0;k<ao.length;k++){const m=Math.max(light[k*3],light[k*3+1],light[k*3+2])*.62,[knee,more]=!inside[k]?[.15,.12]:open[Math.floor(k/(W*D))]?[.18,.14]:[.42,.3],soft=m>knee?(knee+more*(1-Math.exp((knee-m)/more)))/m*.62:.62;for(let c=0;c<3;c++)data[k*4+c]=255*Math.sqrt(light[k*3+c]*soft);data[k*4+3]=255*ao[k]}
  const t=new T.DataTexture(data,W,D*rows);t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;return t
 }
 // How much light gets from one spot to another past the walls between them.

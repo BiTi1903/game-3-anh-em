@@ -1,5 +1,5 @@
 // Tiaras, hats and the plain cook's cap.
-import {brass,espresso,green,group,ivory,navy,oat,red} from './model-colors.js?v=675a31bcedd5';
+import {brass,espresso,green,group,ivory,navy,oat,red} from './model-colors.js?v=73cc03afec8d';
 
 export function chefHat(kit,who){
  const {ring,metal,bar,jewel,cyl,ball,box,orb}=kit;
