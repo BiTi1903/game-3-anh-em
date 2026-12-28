@@ -1,9 +1,9 @@
 // What the keeper can do now: which fish is free, which food is left, which page is still locked.
 // Questions and small writers only. Nothing here opens or draws a page.
-import {amount,withIcons,writeLine} from './resources.js?v=abd88f3bfc0c';
-import {dishes,stockOf} from './fish-food.js?v=abd88f3bfc0c';
-import {isOpen,lockText} from './journey.js?v=abd88f3bfc0c';
-import {hungerStage} from './aquarium.js?v=abd88f3bfc0c';
+import {amount,withIcons,writeLine} from './resources.js?v=0ea85fd662a1';
+import {dishes,stockOf} from './fish-food.js?v=0ea85fd662a1';
+import {isOpen,lockText} from './journey.js?v=0ea85fd662a1';
+import {hungerStage} from './aquarium.js?v=0ea85fd662a1';
 
 export function fishStatus(app){
  const {ui,user,$,save,tank,book}=app;
