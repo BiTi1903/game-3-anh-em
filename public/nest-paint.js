@@ -50,6 +50,9 @@ vec4 spot=vec4(transformed,1.);vec3 face=objectNormal;
 #ifdef USE_INSTANCING
  spot=instanceMatrix*spot;face=mat3(instanceMatrix)*face;
 #endif
+#ifdef USE_BATCHING
+ spot=batchingMatrix*spot;face=mat3(batchingMatrix)*face;
+#endif
 vSpot=(modelMatrix*spot).xyz;vFace=mat3(modelMatrix)*face;${surf?'vSurf=surf;':''}`);
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 ${head}${air?sky:''}${surf?'varying vec3 vSurf;':''}${surf||night?'uniform float glowPower;uniform float gemTick;':''}`).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
@@ -81,7 +84,10 @@ ${air==='item'||air==='roof'?' airN=.2+airN*.35;':` float airGreen=clamp((diffus
 // `low` is a weak phone or the CPU renderer: plain shading, no reflections.
 export function paints(low){
  const make=(o={},glow,air='item')=>dress(low?new T.MeshLambertMaterial({vertexColors:true,...o}):new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:1,envMapIntensity:1,...o}),{surf:true,glow,air}),clear={transparent:true,opacity:low?.34:.3,depthWrite:false};
- return {solid:make(),leaf:make({},undefined,'leaf'),glass:make(clear,undefined,''),off:make({},{value:.04}),held:make({emissive:0x2f8f6a,emissiveIntensity:.34}),bad:make({emissive:0xc8352b,emissiveIntensity:.55}),low}
+ const solid=()=>make(),leaf=()=>make({},undefined,'leaf'),off=()=>make({},{value:.04});
+ // The same three once more for nest-batch.js: a material that is drawn in two ways
+ // within one picture would look for its program again at every change.
+ return {solid:solid(),leaf:leaf(),glass:make(clear,undefined,''),off:off(),solidMany:solid(),leafMany:leaf(),offMany:off(),held:make({emissive:0x2f8f6a,emissiveIntensity:.34}),bad:make({emissive:0xc8352b,emissiveIntensity:.55}),low}
 }
 // The player, the friends and the pets come from other parts of the game, with
 // materials that know neither the lamps nor the light all around a home. person()

@@ -10,6 +10,12 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Đảo San Hô: đồ trang trí cấp 2 có đế bạc, ngọc trai, pha lê, cấp 3 có bệ vàng, pha lê lớn và vòm sáng. Đảo Pet: công trình cấp 2 có nền bạc, hoa và đèn, cấp 3 có bậc vàng, pha lê và sao trên nóc. Đảo Mây: vẽ lại chậu cấp 2, 3, 4, cấp 4 là chậu vàng. Giá ba nơi này giữ nguyên.
 - Chưa thử trên điện thoại thật, chưa đo độ mượt của nhà có nhiều món 3 sao.
 
+## 28/12/2026 · Tổ Ấm: vẽ nhẹ hơn, giữ nguyên đồ họa (PR 138)
+
+- Đồ đạc trước đây vẽ từng món, nhà 317 món tốn hơn 900 lượt vẽ mỗi khung hình và thêm chừng đó khi vẽ lại bóng. Nay gộp lại còn khoảng 120. Số tam giác, vật liệu, bóng, hoạt ảnh giữ nguyên.
+- Sân nhà bên cạnh chia bốn góc, góc nào ngoài khung hình thì không vẽ.
+- Đo trên máy ảo với nhà thử 317 món, hai nhà bên: phần tính toán mỗi khung lúc đi dạo còn khoảng một nửa. So ảnh bản cũ và bản mới ở ngày, đêm, ba góc nhìn, mái, tầng 2, lúc cầm món đồ, lái xe, mất ngữ cảnh đồ họa: chỉ lệch vài trăm điểm ảnh lẻ ở mép.
+- Chưa đo trên điện thoại thật.
 ## 28/12/2026 · Tổ Ấm: đánh trống tự do (PR 135)
 
 - Ngồi vào Bộ trống là mở màn gõ có chín món: trống đạp, trống con, ba tom, chập khép, chập mở, hai chũm. Chạm nhiều ngón cùng lúc được, gõ gần giữa mặt trống thì to hơn. Trên máy tính, phím cần bấm ghi ngay trên mặt trống.

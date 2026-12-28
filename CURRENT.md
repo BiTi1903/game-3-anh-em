@@ -58,6 +58,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 ## Đợt gần nhất
 
 - Nâng cấp trang trí: món 2, 3 sao ở Tổ Ấm, đồ bể cá, công trình Đảo Pet và chậu cây đổi hẳn vẻ ngoài theo cấp, giá nâng sao giảm. Chưa đo độ mượt trên điện thoại thật.
+- Tổ Ấm: đồ đạc cả nhà vẽ gộp, từ hơn 900 lượt vẽ còn khoảng 120, hình giữ nguyên. Chưa đo trên điện thoại thật.
 - Tổ Ấm: Biệt thự trong suốt có hồ bơi thật, người đã mua được tặng hồ. Chưa thử trên điện thoại thật.
 - Tổ Ấm: sửa theo bản review, thưởng 3 sao mỗi bài đàn, cúp Nhà đẹp, tiệc không mất khi chủ nhà ra ngoài, cho riêng khách dùng đồ. Chưa thử trên điện thoại thật.
 - Tổ Ấm: tầng 4, sân thượng tám kiểu lan can, bốn hồ vô cực mới, chòi kính, rạp phim, đài ngắm sao, tháp ly, đèn rọi trời. Chưa đo độ mượt sân đầy đồ trên điện thoại thật.
@@ -92,7 +93,6 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Nút rời trò ghi rõ nơi về, Tạm dừng cùng một chỗ, Bếp còn 5 nút ở hàng trên, nút qua cầu nổi bật khi lái xe.
 - Sửa giao diện điện thoại theo báo cáo UI/UX ngày 27/12: Khách quý, món Pet ăn, cửa hàng cá, lặn biển, lý do nút vườn chưa dùng được.
 - Máy nhỏ: thanh mục tạo nhân vật, cột nhóm ở Chọn trò, nhãn Đang mặc và móc áo trong tủ đồ, bóng áo khi chờ ảnh.
-- Sửa giao diện theo bản review: quà lên cấp, chat trong trận, sảnh máy nhỏ, Sổ Pet, số cám, vùng chạm.
 - [Sảnh Danh Vọng](docs/modules/fame.md) có bốn bảng riêng của ba đảo và Tổ Ấm. Chưa mở nạp nên để trống vị trí VIP, chưa hiển thị bảng VIP.
 - Tổ Ấm: hai camera làm lại, kéo và chụm theo ngón tay, camera sau lưng có cần gạt để đi.
 - Tổ Ấm: người chơi thấy nhau khi ở cùng nhà hoặc hai nhà cạnh nhau.
