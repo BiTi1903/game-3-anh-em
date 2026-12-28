@@ -2,6 +2,19 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 28/12/2026 · Tiệc Tổ Ấm (PR mới)
+
+- **Thêm → Tiệc Tổ Ấm**: chủ nhà mở tiệc 15 phút, mời bạn đang online. Bạn nhận lời mời ở bất cứ đâu trong game, bấm **Tới dự** là Tele tới cạnh chủ nhà.
+- Có nhạc tiệc tự ghép, năm điệu nhảy cùng nhịp trên mọi máy, pháo hoa tự bắn 24 giây một đợt và nút bắn thêm. Người trong nhà và nhà bên cạnh thấy cùng một màn pháo. Có người đàn thì nhạc tiệc im.
+- Trong lúc tiệc, khách nào tới cũng dùng được đồ, kể cả khi chủ nhà chọn Chỉ mình tôi. Tan tiệc thì về như cũ.
+- Tiệc không tốn vàng, không có thưởng, không ghi vào bản lưu. Bốn số nằm ở nhóm **Tổ Ấm · Tiệc** trong admin.
+- Đã thử hai trang nối qua phần máy chủ thật trên máy ảo, màn 390 x 844, 844 x 390 và 320 x 568. Chưa nghe nhạc bằng tai, chưa thử bằng hai điện thoại thật, chưa đo độ mượt khi đông người.
+
+## 28/12/2026 · Tổ Ấm: bạn cùng nhà nghe được bài đang đàn (PR 127)
+
+- Ai đàn, kể cả Nghe đàn và Đàn tự do, thì người khác trong cùng nhà nghe đúng nốt, đúng tiếng nhạc cụ đó, chậm khoảng nửa giây. Đứng xa hoặc khác tầng thì nhỏ hơn. Máy bạn hiện tên người đàn và tên bài. Nhà bên cạnh không nghe.
+- Máy chủ chỉ chuyển nốt hợp lệ của người đang ngồi ở nhạc cụ, không lưu gì. Bản lưu không đổi.
+- Đã thử hai trang nối qua phần máy chủ thật trên máy ảo. Chưa nghe bằng tai, chưa thử hai điện thoại thật trên mạng di động.
 ## 28/12/2026 · Rà lại giá siêu xe và cung điện (PR 126)
 
 - Ba siêu xe mua bằng vàng tăng giá: Hắc Báo V12 26.000 lên 32.000, Hải Vương GT 34.000 lên 48.000, Long Xa Hoàng Đế 45.000 lên 70.000. Trước đây xe đắt nhất chỉ hơn món đắt nhất trong Kho báu 5.000 vàng.

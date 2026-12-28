@@ -27,6 +27,7 @@ import {nestVisits} from './nest-visits.js';
 import {nestGrand} from './nest-grand.js';
 import {nestPortals} from './nest-portals.js';
 import {nestMeet} from './nest-meet.js';
+import {nestEnsemble} from './nest-ensemble.js';
 import {nestRecital} from './nest-recital.js';
 import {nestParty} from './nest-party.js';
 import {nestTaps} from './nest-taps.js';
@@ -83,7 +84,7 @@ export function openTable({root,user,save,name,profile,tone,keys,audio,toast,esc
   user,ui,box,save,name,profile,tone,keys,audio,toast,esc,onBack,offline,visit,session,find,wide,spot,scope,touched,paints,drafts,comeBackTo,
   mine,free,room,vip,seen,isShelf,left,short,usable,floorKey,back
  };
- for(const part of [nestKeep,nestPage,nestDrawer,nestLessons,nestModes,nestYard,nestUse,nestTrial,nestHeld,nestDraft,nestReview,nestTouch,nestSheets,nestGaze,nestRise,nestRooms,nestVisits,nestPortals,nestMeet,nestGrand,nestMoving,nestRecital,nestParty,nestTaps])Object.assign(app,part(app));
+ for(const part of [nestKeep,nestPage,nestDrawer,nestLessons,nestModes,nestYard,nestUse,nestTrial,nestHeld,nestDraft,nestReview,nestTouch,nestSheets,nestGaze,nestRise,nestRooms,nestVisits,nestPortals,nestMeet,nestGrand,nestMoving,nestEnsemble,nestRecital,nestParty,nestTaps])Object.assign(app,part(app));
  const watch=new ResizeObserver(()=>{if(ui.scene)app.layout()});
  watch.observe(box);
  function back(){
@@ -124,7 +125,7 @@ export function openTable({root,user,save,name,profile,tone,keys,audio,toast,esc
   back,
   stop(){
    if(!ui.alive)return;
-   app.stopRecital();app.endFest();app.partWays();ui.arriving?.close();ui.guide?.stop();app.drop();ui.outing?.cut();ui.outing?.stop();ui.alive=false;window.removeEventListener('progresskept',app.recheck);clearTimeout(ui.hush);clearTimeout(ui.stamped);app.restRise();watch.disconnect();if(ui.photoUrl)releasePhoto(ui.photoUrl);ui.scene?.stop();ui.scene=null;box.remove()
+   app.stopRecital();app.partBand();app.endFest();app.partWays();ui.arriving?.close();ui.guide?.stop();app.drop();ui.outing?.cut();ui.outing?.stop();ui.alive=false;window.removeEventListener('progresskept',app.recheck);clearTimeout(ui.hush);clearTimeout(ui.stamped);app.restRise();watch.disconnect();if(ui.photoUrl)releasePhoto(ui.photoUrl);ui.scene?.stop();ui.scene=null;box.remove()
   }
  }
 }

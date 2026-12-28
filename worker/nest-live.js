@@ -3,6 +3,7 @@ import {capacity,available,occupied} from '../public/nest-seats.js';
 import {petLevel} from '../public/farm-rules-pets.js';
 import {equippedPet} from '../public/nest-companions.js';
 import {festMost} from '../public/nest-fest.js';
+import {canPlay,validTune} from '../public/nest-music.js';
 import {isShare,lockOf,shareOf} from '../public/nest-share.js';
 // Who is in which home of Tổ Ấm right now. One object serves every home, so a
 // player who crosses a bridge keeps the same connection. It passes on where
@@ -103,6 +104,12 @@ export class NestStreet{
    if(now-(me[key]||0)<(horn?450:1800))return;
    this.keep(ws,{...me,[key]:now});
    for(const q of all)if(q.ws!==ws&&sees(q.who,me.at))this.send(q.ws,{[horn?'horn':'engine']:me.it[0],at:this.name(me.at,q.who)});
+   return
+  }
+  if(d.notes!==undefined){
+   // Only whoever is at an instrument is heard, by the others in the same home.
+   if(!me.at||!canPlay(me.it?.[0])||!validTune(d))return;
+   for(const q of all)if(q.ws!==ws&&q.who.at===me.at)this.send(q.ws,{tune:d.notes,t:d.t,song:d.song,by:me.id,on:me.it[0]});
    return
   }
   if(d.flash){
