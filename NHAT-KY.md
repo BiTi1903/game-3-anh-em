@@ -8,6 +8,14 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Các kệ còn lại chia năm nhóm Thường, Đẹp, Cao cấp, Quý hiếm, Siêu phẩm, trong nhóm xếp theo giá. Phẩm chất so với món cùng loại, không theo cấp mở. Kho để món quý lên đầu.
 - Mỗi thẻ ghi **Có N** (tổng đang có), **Kho N** (chưa đặt) và số tim món tiếp theo cộng thêm. Bảng xem thử và Kho báu cũng ghi.
 - Chưa thử trên điện thoại thật. Phẩm chất từng món do Claude tự chia, chủ game chưa duyệt.
+## 28/12/2026 · Tổ Ấm: dùng xong thì để tại chỗ hoặc về chỗ cũ (PR 142)
+
+- Chủ nhà lái xe, cưỡi ngựa, đẩy xe hàng tới chỗ khác rồi xuống thì hiện hai nút bằng nhau: **Về chỗ cũ** và **Để tại đây**. Không chọn trong 20 giây hoặc làm việc khác thì món đồ ở lại chỗ vừa dừng.
+- Khách dùng đồ nhà bạn xong thì món đồ tự về chỗ cũ, có dòng báo. Trước đây máy của khách vẫn thấy xe nằm ở chỗ khách dừng.
+- Món về chỗ cũ có ánh sáng lấp lánh. Người đứng đúng chỗ đó tự bước sang bên. Nếu có bạn vừa lên xe thì xe ở lại.
+- Đồ khác (ghế, đàn, bếp, đồ cầm tay) không đổi chỗ khi dùng nên không hỏi.
+- Chưa thử trên điện thoại thật và bằng hai máy thật cùng lúc.
+
 ## 28/12/2026 · Tổ Ấm: sửa theo báo cáo đồ họa (PR 141)
 
 - Đốm trắng cạnh đầu giường, sofa, trên mái là quầng sáng của món theo mùa ngoài sân, trước đây vẽ xuyên tường. Nay tường che được, và món mới nằm cách nhà ít nhất 0,75 m khi còn chỗ.
