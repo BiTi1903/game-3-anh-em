@@ -1,9 +1,11 @@
-// Playing music at home: the list of songs and the screen the notes fall on.
+// Playing music at home: the list of songs, the screen the notes fall on, the free
+// keyboard and the drums (nest-drums.js).
 // The songs are in nest-songs.js, the rules in nest-music.js, the sound in
 // sound-keys.js. The player is already sitting at the instrument.
 import {items} from './nest-data.js';
 import {groups,score,songOf,songs} from './nest-songs.js';
-import {canPlay,judgeTap,lanes,percentOf,starsFor,tilesOf,tune,tunePay,voices} from './nest-music.js';
+import {canPlay,freeOnly,judgeTap,lanes,percentOf,starsFor,tilesOf,tune,tunePay,voices} from './nest-music.js';
+import {drawPad,kitOn,padAt,padFor,pads} from './nest-drums.js';
 import {fingers} from './nest-play.js';
 import {icon,starRow} from './nest-view.js';
 import {amount} from './nest-price.js';
@@ -16,7 +18,7 @@ const ways=[
 const levels=['','Dễ','Vừa','Khó'],say=['Lỡ rồi','Được','Tuyệt!'];
 const paint=['#ff8cc0','#ffcf5c','#6fe6b6','#8fb6ff'],keysOf=['d','f','j','k'];
 // Where the view stands around each kind of instrument, from its front.
-const views={harp:.35,guitar:.45,marimba:.7,tranh:.8};
+const views={harp:.35,guitar:.45,marimba:.7,tranh:.8,kit:.12};
 const white=[0,2,4,5,7,9,11],whiteKeys='asdfghjkl;',blackKeys={w:1,e:3,t:6,y:8,u:10,o:13,p:15};
 const time=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
 export function nestRecital(app){
@@ -41,8 +43,8 @@ export function nestRecital(app){
    '<div class="nsTabs nsGroups" role="group" aria-label="Loại nhạc">'+groups.map(([k,t])=>'<button data-tune="group" data-group="'+k+'" aria-pressed="'+(k===group)+'">'+t+'</button>').join('')+'</div>'+
    '<ul class="nsSongList">'+songs.filter(s=>s.group===group).map(row).join('')+'</ul></div></div>'
  }
- const openSongs=()=>{if(!at())return;tuneUp().catch(()=>{});app.openSheet('tunes',list())};
- // Sitting down at an instrument opens the list.
+ const openSongs=()=>{const it=at();if(!it)return;if(freeOnly(it.id)){begin('');return}tuneUp().catch(()=>{});app.openSheet('tunes',list())};
+ // Sitting down at an instrument opens the list, at the drums it is time to play.
  function sitDown(it){if(canPlay(it?.id)&&at()&&!ui.guide?.on)openSongs()}
 
  // ---- One performance ----------------------------------------------------------
@@ -50,18 +52,18 @@ export function nestRecital(app){
   if(!at())return;
   const song=songOf(id),piece=song&&score(song);
   end(true);ui.sheetName&&app.shut();
-  const run=r=ui.recital={song,way:song?way:'free',it:at(),T:-1.8,li:0,ri:0,head:0,left:piece?.left||[],right:piece?.right||[],length:piece?piece.length:0,tiles:song?tilesOf(song):[],perfect:0,good:0,combo:0,most:0,
+  const it=at(),kit=freeOnly(it.id),run=r=ui.recital={song,way:song?way:'free',it,kit,hits:new Map(),strokes:0,seen:'',T:-1.8,li:0,ri:0,head:0,left:piece?.left||[],right:piece?.right||[],length:piece?piece.length:0,tiles:song?tilesOf(song):[],perfect:0,good:0,combo:0,most:0,
    sparks:[],flash:Array(lanes).fill(-9),shake:Array(lanes).fill(-9),bars:[],down:new Map(),base:60,paused:true,over:false,ready:false,said:0};
   fingers.on=true;fingers.hit=[-9,-9];
   box.classList.add('tuning');const el=find('.nsTune');el.hidden=false;
-  el.innerHTML='<div class="nsTuneTop"><button data-tune="pause" aria-label="Tạm dừng">'+icon('pause')+'</button><p><b>'+(song?song.name:'Đàn tự do')+'</b><small'+(song?'':' role="status"')+'>'+(song?ways.find(w=>w[0]===way)[2]:reachOf(run.base))+'</small></p>'+(way==='beat'&&song?'<span class="nsTuneStars">'+starRow(0)+'</span>':song?'':'<button data-tune="list" aria-label="Chọn bài">'+icon('music')+'</button><span class="nsOctave"><button data-tune="lower" aria-label="Quãng trầm hơn">'+icon('minus')+'</button><button data-tune="higher" aria-label="Quãng cao hơn">'+icon('plus')+'</button></span>')+'<button data-tune="end" aria-label="Dừng đàn">'+icon('close')+'</button></div>'+(song?'<div class="nsTuneBar"><i></i></div>':'')+
-   '<div class="nsTuneStage"><canvas tabindex="0" role="application" aria-label="'+(song?'Bốn làn nốt. Chạm làn có nốt, hoặc bấm phím D, F, J, K.':'Bàn phím đàn. Bấm các phím A tới L để đàn.')+'"></canvas><p class="nsTuneSay" aria-hidden="true"></p><div class="nsTuneEnd" hidden></div><p class="nsTuneWait" role="status">Đang lên dây đàn…</p></div>';
+  el.innerHTML='<div class="nsTuneTop"><button data-tune="pause" aria-label="Tạm dừng">'+icon('pause')+'</button><p><b>'+(song?song.name:kit?items[it.id].name:'Đàn tự do')+'</b><small'+(song?'':' role="status"')+'>'+(song?ways.find(w=>w[0]===way)[2]:!kit?reachOf(run.base):!user.sound?'Âm thanh đang tắt':ui.mouse?'Bấm phím ghi trên mặt trống':'Chạm mặt trống để gõ')+'</small></p>'+(way==='beat'&&song?'<span class="nsTuneStars">'+starRow(0)+'</span>':song||kit?'':'<button data-tune="list" aria-label="Chọn bài">'+icon('music')+'</button><span class="nsOctave"><button data-tune="lower" aria-label="Quãng trầm hơn">'+icon('minus')+'</button><button data-tune="higher" aria-label="Quãng cao hơn">'+icon('plus')+'</button></span>')+'<button data-tune="end" aria-label="'+(kit?'Thôi đánh trống':'Dừng đàn')+'">'+icon('close')+'</button></div>'+(song?'<div class="nsTuneBar"><i></i></div>':'')+
+   '<div class="nsTuneStage"><canvas tabindex="0" role="application" aria-label="'+(song?'Bốn làn nốt. Chạm làn có nốt, hoặc bấm phím D, F, J, K.':kit?'Bộ trống. '+pads.map(p=>p.name+' phím '+(p.hint===' '?'Cách':p.hint.toUpperCase())).join(', ')+'.':'Bàn phím đàn. Bấm các phím A tới L để đàn.')+'"></canvas><p class="nsTuneSay" aria-hidden="true"></p><div class="nsTuneEnd" hidden></div><p class="nsTuneWait" role="status">'+(kit?'Đang bày bộ trống…':'Đang lên dây đàn…')+'</p></div>';
   el.querySelector('[data-tune=pause]').hidden=!song;
   run.canvas=el.querySelector('canvas');run.g=run.canvas.getContext('2d');run.say=el.querySelector('.nsTuneSay');run.bar=el.querySelector('.nsTuneBar i');run.stars=el.querySelector('.nsTuneStars');
   run.canvas.addEventListener('pointerdown',press);for(const k of ['pointerup','pointercancel','lostpointercapture'])run.canvas.addEventListener(k,lift);run.canvas.addEventListener('pointermove',slide);
   app.layout();back??=ui.scene.concert(run.it,views[voices[run.it.id]]??.95);run.canvas.focus({preventScroll:true});
   app.opening(song?.id);
-  try{await tuneUp()}catch(e){if(r===run){end();toast(e?.message?.startsWith('Hãy')?e.message:'Chưa tải được tiếng đàn. Kiểm tra mạng rồi thử lại nhé.')}return}
+  try{await tuneUp()}catch(e){if(r===run){end();toast(e?.message?.startsWith('Hãy')?e.message:'Chưa tải được tiếng '+(run.kit?'trống':'đàn')+'. Kiểm tra mạng rồi thử lại nhé.')}return}
   if(r!==run)return;
   el.querySelector('.nsTuneWait').remove();run.ready=true;run.paused=false;run.last=performance.now();cancelAnimationFrame(frame);frame=requestAnimationFrame(loop)
  }
@@ -155,8 +157,26 @@ export function nestRecital(app){
   if(c.width!==Math.round(w*k)||c.height!==Math.round(h*k)){c.width=Math.round(w*k);c.height=Math.round(h*k)}
   r.g.setTransform(k,0,0,k,0,0);r.g.clearRect(0,0,w,h);return {g:r.g,w,h}
  }
+ // The drums stand still until somebody strikes them, and are only drawn when they move.
+ function drums(now){
+  const c=r.canvas,shape=c.clientWidth+'x'+c.clientHeight+(ui.mouse?'k':''),busy=now-(r.struck??-9999)<1600;
+  if(!busy&&r.seen===shape)return;
+  const {g,w,h}=size();if(!w||!h)return;r.seen=busy?'':shape;
+  for(const p of kitOn(w,h))drawPad(g,p,(now-(r.hits.get(p.key)??-1e6))/1000,{still:calm.matches,letters:ui.mouse});
+  r.sparks=r.sparks.filter(s=>now-s.born<s.life);
+  for(const s of r.sparks){const u=(now-s.born)/1000,left=1-(now-s.born)/s.life;star(g,s.x+s.vx*110*u,s.y+s.vy*110*u+150*u*u,s.big*(.5+left),s.color,left)}
+ }
+ function drumOn(p,loud,x,y){
+  if(!r?.ready)return;const now=performance.now();
+  playKey(p.key,{loud,long:3.5});r.hits.set(p.key,now);r.struck=now;
+  // One hand after the other. The big drum is for the foot.
+  if(p.kind!=='kick')bow(++r.strokes%2?0:lanes-1);
+  if(x===undefined){const q=kitOn(r.canvas.clientWidth,r.canvas.clientHeight).find(q=>q.key===p.key);x=q.x;y=q.y}
+  for(let i=0;i<(calm.matches?2:8);i++)r.sparks.push({x,y,vx:(Math.random()-.5)*2,vy:-.4-Math.random()*1.4,color:paint[i%4],born:now,life:380+Math.random()*380,big:2+Math.random()*3.5})
+ }
  const pill=(g,x,y,w,h,q)=>{g.beginPath();g.roundRect(x,y,w,h,Math.min(q,h/2,w/2))};
  function draw(now){
+  if(r.kit){drums(now);return}
   const {g,w,h}=size();if(!w||!h)return;
   if(r.way==='free'){board(g,w,h,now);return}
   // Wide panels keep the four lanes close together.
@@ -216,6 +236,8 @@ export function nestRecital(app){
  const spotOf=e=>{const q=r.canvas.getBoundingClientRect();return {x:e.clientX-q.left,y:e.clientY-q.top,w:q.width,h:q.height}};
  function press(e){
   if(!r)return;e.preventDefault();const {x,y,w,h}=spotOf(e);
+  // Nearer to the middle it sounds fuller. Every finger strikes for itself.
+  if(r.kit){const q=padAt(kitOn(w,h),x,y);if(q)drumOn(q.pad,.98-.3*Math.min(1,q.off),x,y);return}
   if(r.way==='free'){r.canvas.setPointerCapture?.(e.pointerId);const key=find_(x,y,w,h);if(key!==null&&r.ready)hold(e.pointerId,key);return}
   const wide=Math.min(w,460);tap(Math.max(0,Math.min(lanes-1,Math.floor((x-(w-wide)/2)/wide*lanes))))
  }
@@ -225,6 +247,10 @@ export function nestRecital(app){
   if(!r||!ui.alive||ui.sheetName||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,[contenteditable]'))return;
   const k=e.key.toLowerCase();
   if(k==='escape'){end();e.preventDefault();e.stopImmediatePropagation();return}
+  if(r.kit){
+   const p=padFor(k);if(!p||k===' '&&e.target.closest?.('button'))return;
+   if(!e.repeat)drumOn(p,.92);e.preventDefault();e.stopImmediatePropagation();return
+  }
   if(r.way==='free'){
    const i=whiteKeys.indexOf(k),key=i>=0?keyAt(i):Object.hasOwn(blackKeys,k)?r.base+blackKeys[k]:null;
    if(key!==null&&r.ready){if(!e.repeat)hold('k'+k,key);e.preventDefault();e.stopImmediatePropagation()}return
