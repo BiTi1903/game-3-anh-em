@@ -114,7 +114,7 @@ export function fishShop(app){
   const d=tank.decor[id],price=decorCost(d),look=rank=>({name:'Cấp '+rank,picture:'<canvas class="specimen" width="280" height="176" aria-hidden="true" data-specimen="d-'+d.type+'-'+rank+'"></canvas>'});
   app.trail.push({tab:4,entry:ui.entry,target:ui.target,shelf:ui.shelf,schoolFilter:ui.schoolFilter,preview:ui.preview,key:ui.active.key,top:book.scrollTop});
   paint('<div class="reefHead"><h3>Nâng '+furniture[d.type][0].toLowerCase()+'</h3>'+closeBook+'</div>'+
-   versus(look(d.rank),look(d.rank+1),[['Trang trí thêm',d.rank===1?'Chưa có':'Lá',d.rank===1?'Lá':'Lá và pha lê'],['Thu hồi được',amount('pearl',decorRefund(d)),amount('pearl',decorRefund({...d,rank:d.rank+1}))]])+
+   versus(look(d.rank),look(d.rank+1),[['Trang trí thêm',d.rank===1?'Chưa có':'Đế bạc, ngọc trai',d.rank===1?'Đế bạc, ngọc trai':'Bệ vàng, pha lê, vòm sáng'],['Thu hồi được',amount('pearl',decorRefund(d)),amount('pearl',decorRefund({...d,rank:d.rank+1}))]])+
    '<div class="farewell">'+btn('close','Để sau')+btn('polishNow',tank.pearls<price?'Thiếu '+amount('pearl',price-tank.pearls):'Nâng · '+amount('pearl',price),id,tank.pearls<price)+'</div>');
   images.draw();book.scrollTop=0
  }

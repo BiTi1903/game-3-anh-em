@@ -10,6 +10,8 @@ import {nestState,decode,encode,emptyHome,addItem,setWall,validNest,nestGems,shi
 import {ridersOf,spotOf,carry,settle} from '../public/nest-hands.js';
 import {walkways} from '../public/nest-walk.js';
 import {adorn} from '../public/nest-lights.js';
+import {model} from '../public/nest-models.js';
+import {isRow} from '../public/nest-rows.js';
 import {stir} from '../public/nest-motion.js';
 import {costOf,kindOf,lacks,canPay} from '../public/nest-price.js';
 import * as view from '../public/nest-view.js';
@@ -78,11 +80,26 @@ test('A touch is answered: each spell has words, a sound that exists and a show 
 test('Two stars twinkle and three also have gold sparks that circle the piece',()=>{
  const body=()=>({add(){},userData:{moves:[],stars:[],lights:[]}}),count=n=>{const b=body();adorn(b,{id:'ydeer'},n);return b};
  assert.equal(count(0).userData.lights.length,0);assert.ok(!count(0).userData.lively);
- const two=count(1).userData,three=count(2).userData;assert.equal(two.stars.length,2);assert.equal(two.moves.length,0);assert.ok(two.lively);
- assert.ok(three.stars.length>two.stars.length&&three.moves.length===3&&three.lights.length>three.stars.length);
+ const two=count(1).userData,three=count(2).userData;assert.equal(two.stars.length,4);assert.equal(two.moves.length,0);assert.ok(two.lively);
+ assert.ok(three.stars.length>two.stars.length&&three.moves.length===4&&three.lights.length>three.stars.length);
  const b=count(2),at=()=>b.userData.moves.map(o=>[...o.matrix.elements.slice(12,15)]);stir(b,0);const first=at();stir(b,2);
  for(const [i,p] of at().entries())assert.ok(Math.hypot(p[0]-first[i][0],p[2]-first[i][2])>.2,'spark '+i+' moves');
  for(const s of b.userData.stars)assert.ok(s.k>=0&&s.k<=1)
+});
+
+test('Each star changes the piece itself and never where it stands',()=>{
+ const g=(id,n)=>model(id,0,1,0,n),size=q=>q.solid.attributes.position.count;
+ for(const [id,q] of Object.entries(items)){
+  const looks=[0,1,2].map(n=>g(id,n));if(looks[0].wait||!looks[0].solid)continue;
+  const tone=s=>[...s.solid.attributes.color.array.slice(0,s.solid.attributes.color.array.length)].reduce((a,v,i)=>a+v*(i%3+1),0)+[...s.solid.attributes.surf.array].reduce((a,v)=>a+v,0);
+  if(!isRow({id})&&!q.tags.includes('stair'))assert.ok(size(looks[1])>size(looks[0])&&size(looks[2])>size(looks[1]),id+' has a finer setting with every star');
+  else assert.ok(tone(looks[0])!==tone(looks[1])&&tone(looks[1])!==tone(looks[2]),id+' is made of something finer with every star');
+  // The setting keeps close to the piece, so that it does not reach into its neighbours.
+  const [a,b]=[looks[0],looks[2]].map(s=>s.solid.boundingBox),room=Math.max(.2,Math.max(q.w,q.d)*.2)+(q.kind==='c'?.2:0);
+  assert.ok(b.max.x<=Math.max(a.max.x,q.w/2)+room&&b.min.z>=Math.min(a.min.z,-q.d/2)-room,id+' stays in its place')
+ }
+ // A star costs less than the piece, two of them hardly more.
+ for(const id of ['bed1','jpagoda'])assert.ok(shineCost(id,1)<items[id].price&&shineCost(id,1)+shineCost(id,2)<items[id].price*1.5)
 });
 
 test('A piece may lean, float and be far larger or smaller, and an older plan stays as it was',()=>{

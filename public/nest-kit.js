@@ -1,5 +1,6 @@
 import * as T from './three.module.min.js';
 import {clay} from './nest-sculpt.js';
+import {polish} from './nest-stars.js';
 // Shapes for the furniture of Tổ Ấm. One piece becomes one geometry: colour,
 // roughness, metal and glow live in its vertices, so a full house needs two
 // materials, solid and glass.
@@ -21,7 +22,8 @@ const outlines={
  half(s){s.absarc(0,0,.5,0,Math.PI);s.lineTo(.5,0)}
 };
 const layer=()=>({solid:{pos:[],nor:[],rgb:[],srf:[],idx:[]},glass:{pos:[],nor:[],rgb:[],srf:[],idx:[]},lights:[]});
-export function kit(seed=7,quality=1){
+// `star` makes every part of the piece out of something finer, see nest-stars.js.
+export function kit(seed=7,quality=1,star=0){
  const still=layer(),parts=[];let sets=still,wait=false;
  let m=new T.Matrix4(),now,dye=[1,1,1],feel=looks.matte,roll=seed;
  // A weak phone also gets simpler small parts: petals, stems and leaves are
@@ -30,7 +32,7 @@ export function kit(seed=7,quality=1){
  const seg=n=>n<6?n:few(n,5);
  const rnd=()=>(roll=(roll*16807)%2147483647)/2147483647;
  function ink(c){
-  const [hex,look='matte']=Array.isArray(c)?c:[c];
+  let [hex,look='matte']=Array.isArray(c)?c:[c];if(star)[hex,look]=polish(hex,look,star);
   tone.setHex(hex);dye=[tone.r,tone.g,tone.b];feel=looks[look];now=sets[look==='glass'?'glass':'solid'];
   n3.getNormalMatrix(m);return now.pos.length/3
  }
@@ -241,5 +243,5 @@ export function kit(seed=7,quality=1){
   if(wait)out.wait=true;
   return out
  }
- return {move,halo,stars,sculpt,face,weave,at,box,cyl,lathe,turned,rings,ball,pad,rod,tube,slab,flat,poly,dot,hoop,leaf,crown,bloom,ribbon,rnd,finish}
+ return {bare(){star=0},move,halo,stars,sculpt,face,weave,at,box,cyl,lathe,turned,rings,ball,pad,rod,tube,slab,flat,poly,dot,hoop,leaf,crown,bloom,ribbon,rnd,finish}
 }

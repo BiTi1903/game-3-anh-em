@@ -49,7 +49,7 @@ def color(key, hexcode=None):
         mat = materials[key] = bpy.data.materials.new(key)
         bs = mat.node_tree.nodes['Principled BSDF']
         bs.inputs['Roughness'].default_value = .23 if key != 'soil' else .95
-        bs.inputs['Metallic'].default_value = .43 if key == 'gold' else 0
+        bs.inputs['Metallic'].default_value = {'gold':.43,'silver':.35,'gilded':.12}.get(key,0)
     if hexcode:
         bs = materials[key].node_tree.nodes['Principled BSDF']
         bs.inputs['Base Color'].default_value = [pow(c/255, 2.2) for c in bytes.fromhex(hexcode)]+[1]
@@ -60,7 +60,7 @@ palette = [('ee7249','ffbc7d'), ('eb5483','ffb3c8'), ('e89222','ffcf65'),
 for key, value in {'clay':'ee7249','glaze':'ffbc7d','gold':'ffc243','milk':'fff1d1',
                    'soil':'42232a','rock':'885039','leaf':'39c293','bud':'b0ec52',
                    'eye':'341932','cheek':'ff647f','white':'ffffff','pink':'ff86bd',
-                   'lilac':'8d5dda','sun':'ffe661'}.items():
+                   'lilac':'8d5dda','silver':'dce8f6','gilded':'ffc02e','ice':'7fdcff','ruby':'ff3f78','sun':'ffe661'}.items():
     color(key,value)
 
 meshes = {}
@@ -127,12 +127,20 @@ def posy(x,y,z,petal,r):
         bead(x+r*.56*sin(a),y,z+r*.56*cos(a),r*.41,.048,r*.57,petal,a)
     bead(x,y-.047,z,.43*r,.049,.43*r,'gold')
 
+def star(x,y,z,r,mat):
+    for j in range(5):
+        a = j*2*pi/5
+        bead(x+r*.5*sin(a),y,z+r*.5*cos(a),r*.2,.045,r*.55,mat,a)
+    bead(x,y-.02,z,r*.36,.05,r*.36,mat)
+
+# Every rank changes the pot itself: silver bands with ice, golden ribs with
+# rubies and stars, and last a pot all of gold with wings.
 def vessel(style, rank):
-    for shape,mat in [('bowl','clay'),('lip',['milk','bud','pink','lilac'][style]),
-                      ('foot','gold' if rank else 'glaze'),('fillet','gold' if rank>=2 else 'glaze')]:
+    for shape,mat in [('bowl','gilded' if rank==3 else 'clay'),('lip',['milk','bud','pink','lilac'][style]),
+                      ('foot',['glaze','silver','gold','gold'][rank]),('fillet',['glaze','silver','gold','gold'][rank])]:
         part(shape,(0,0,0),mat)
-    if rank==3:
-        part('edge',(0,0,0),'gold')
+    if rank:
+        part('edge',(0,0,0),'silver' if rank==1 else 'gold')
     bead(0,0,.35,.746,.746,.069,'soil')
     rng = Random(49)
     for j in range(15):
@@ -166,9 +174,21 @@ def vessel(style, rank):
     if style==0:
         posy(-.624,-.647,.244,'white',.132)
     line([(i*.014,-.856,-.134+.052*(i/6)**2) for i in range(-6,7)],.022,'eye')
-    for j in range(rank):
-        x = (j-(rank-1)*.5)*.148
-        bead(x,-.786,-.354,.054,.034,.061,'gold')
+    gem,band = ('ice','silver') if rank==1 else ('ruby','gold')
+    if rank:
+        # A belt of stones below the face.
+        for j in range(-3,4):
+            a = j*.29
+            bead(.70*sin(a),-.70*cos(a),-.5,.07,.05,.07,band)
+            bead(.715*sin(a),-.735*cos(a),-.5,.046,.045,.05,gem)
+    if rank>=2:
+        for a in (-1.02,1.02):
+            line([(r*sin(a),-r*cos(a),z) for r,z in [(.70,-.53),(.775,-.42),(.825,-.28),(.85,-.08),(.85,.06),(.83,.2)]],.034,'gold')
+        for x in (-.5,.5):
+            star(x,-.80,.415,.17 if rank==2 else .2,'gold')
+    if rank==3:
+        star(0,-.90,.43,.3,'gold')
+        bead(0,-.97,.43,.075,.04,.075,'ruby')
 
 for rank in range(4):
     for style in range(4):

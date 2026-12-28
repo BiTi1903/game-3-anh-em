@@ -727,3 +727,6 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 body:has(.nest.feast:not(.shooting,.tuning,.guided)) #toast{top:max(var(--row,0px),calc(max(8px,var(--notch,0px)) + 164px))}
 @media (orientation:landscape) and (min-width:761px){body:has(.nest.feast:not(.shooting,.tuning,.guided)) #toast{top:max(var(--row,0px),calc(max(8px,var(--notch,0px)) + 114px))}}
 @media (prefers-reduced-motion:reduce){.nsParty{animation:none}}
+/* Two looks of one piece, before a star is paid for. */
+.nsSheet[data-key=shine] .versus{margin:0}.nsSheet[data-key=shine] .versus canvas{width:auto;height:clamp(96px,24cqh,190px);border-radius:12px}
+@container (orientation:landscape) and (max-height:480px){.nsSheet[data-key=shine] .nsBody{gap:4px;padding-bottom:6px}.nsSheet[data-key=shine] .versus canvas{height:clamp(84px,30cqh,150px)}.nsSheet[data-key=shine] .nsNote{display:none}.nsSheet[data-key=shine]>footer{padding-block:6px}}

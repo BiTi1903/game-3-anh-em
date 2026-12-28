@@ -134,7 +134,7 @@ export function joined(tiles){
 // with its roof, or without it down to one floor, and with the same walls cut
 // away. Each piece is made when a view first needs it, a little at a time, so
 // that the player who is walking here never stops.
-function house(out,{home,level,finds},at,{low,cpu,paint}){
+function house(out,{home,level,finds,shine},at,{low,cpu,paint}){
  const lot=lotOf(level),options={low,paint},made=new Map(),groups=new Map(),rooms=home.floors.slice(0,lot.floors).map((_,f)=>roomsOf(home,f,lot)),
   top=rooms.reduce((n,_,f)=>home.floors[f].walls.size||home.floors[f].tiles.size?f:n,0);
  // Furniture by what hides it: a roof, a floor above, or the wall that it hangs on.
@@ -153,7 +153,7 @@ function house(out,{home,level,finds},at,{low,cpu,paint}){
  async function furnish(list,rest,gone){
   const yard=new T.Group(),all=new T.Group();
   for(const it of list){
-   const g=model(it.id,it.c,.75,it.hung);await rest();if(gone())return null;if(g.wait)continue;
+   const g=model(it.id,it.c,.75,it.hung,shine?.[it.id]||0);await rest();if(gone())return null;if(g.wait)continue;
    const b=bodyOf(g,key=>key==='glass'?paint.glass:leafy(it.id)?paint.leaf:paint.solid,{plain:true});
    const {t,x,y,z}=lean(it);b.position.set(it.x+x,it.y+y+groundAt(home,it.f,it.x,it.z)+(items[it.id].kind==='r'?.006:0),it.z+z);b.rotation.set(0,it.r*Math.PI/180,t);b.scale.setScalar(it.s/100);yard.add(b)
   }

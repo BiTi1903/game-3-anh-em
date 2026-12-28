@@ -1,5 +1,7 @@
 import {kit,shade} from './nest-kit.js';
-import {items,tints,woods} from './nest-data.js';
+import {items,rideSpeed,tints,woods} from './nest-data.js';
+import {trim} from './nest-stars.js';
+import {isRow} from './nest-rows.js';
 import {wonders} from './nest-wonders.js';
 import {tourers} from './nest-cars.js';
 import {supers} from './nest-supers.js';
@@ -454,13 +456,14 @@ const fine={...brushes,...cuts(brushes)};
 Object.assign(models,wonders(brushes),outdoor(brushes),tourers(brushes),supers(brushes),jewels(fine),scenery(fine),instruments(fine),pools(fine),treats(fine));
 const cache=new Map();
 // One geometry per piece and colour, shared by every copy in the house.
-// `hung` leaves off the foot that a piece on the wall has no use for.
-export function model(id,colour=0,quality=1,hung=0){
- const key=id+':'+colour+':'+quality+(hung?'w':'');
+// `hung` leaves off the foot that a piece on the wall has no use for. `star` is 1 or 2 for a
+// piece that its owner has raised to two or three stars.
+export function model(id,colour=0,quality=1,hung=0,star=0){
+ const key=id+':'+colour+':'+quality+(hung?'w':'')+(star?'*'+star:'');
  if(cache.has(key))return cache.get(key);
  const [main,timber,draw]=models[id],a=tints[colour%16]??main??0xffffff,w=woods[Math.floor(colour/16)]??timber??0xc08a55;
- const p={a,al:shade(a,.32),ad:shade(a,-.22),w,wl:shade(w,.22),wd:shade(w,-.2),hung},k=kit([...id].reduce((n,c)=>n*31+c.charCodeAt(0)|0,7)&0x7ffffff||7,quality);
- draw(k,p);
+ const p={a,al:shade(a,.32),ad:shade(a,-.22),w,wl:shade(w,.22),wd:shade(w,-.2),hung},k=kit([...id].reduce((n,c)=>n*31+c.charCodeAt(0)|0,7)&0x7ffffff||7,quality,star);
+ draw(k,p);if(star){k.bare();trim(k,items[id],star,{hung,row:isRow({id}),drives:Object.hasOwn(rideSpeed,id)})}
  const made=k.finish(items[id].kind!=='w'&&items[id].kind!=='c');if(!made.wait)cache.set(key,made);return made
 }
 export const hasWood=id=>!!models[id][1],hasTint=id=>!!models[id][0];

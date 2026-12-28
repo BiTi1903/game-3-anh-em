@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 28/12/2026 · Nâng cấp trang trí đáng tiền (PR 136)
+
+- Tổ Ấm: món 2 sao thành **Bạc băng** (gỗ, kim loại hóa ngọc trai và bạc, có bệ và pha lê), 3 sao thành **Vàng ngọc** (khung vàng, sao, hồng ngọc, viền sáng). Tranh có khung, đèn trần có vòng treo, thảm có viền, xe có vòng sáng đi theo. Trước đây chỉ thêm vài đốm sáng.
+- Giá nâng sao giảm từ 1,5 và 3 lần giá món đồ còn 0,4 và 0,8 lần, sửa trong admin. Món đã nâng tự có vẻ ngoài mới, không hoàn lại vàng chênh.
+- Bấm **Xem bản 2 sao** hoặc **Xem bản 3 sao** thì thấy hai hình đặt cạnh nhau trước khi trả vàng.
+- Đảo San Hô: đồ trang trí cấp 2 có đế bạc, ngọc trai, pha lê, cấp 3 có bệ vàng, pha lê lớn và vòm sáng. Đảo Pet: công trình cấp 2 có nền bạc, hoa và đèn, cấp 3 có bậc vàng, pha lê và sao trên nóc. Đảo Mây: vẽ lại chậu cấp 2, 3, 4, cấp 4 là chậu vàng. Giá ba nơi này giữ nguyên.
+- Chưa thử trên điện thoại thật, chưa đo độ mượt của nhà có nhiều món 3 sao.
+
 ## 28/12/2026 · Đảo Pet: hết lộ khung, chớp giật (PR 137)
 
 - Lúc vừa vào đảo, Pet hiện bằng mẫu tĩnh đã bị giảm nét nên mắt, miệng và lông vỡ thành mảnh, có chỗ đen. Mẫu tĩnh nay giữ đủ chi tiết như mẫu sống.
