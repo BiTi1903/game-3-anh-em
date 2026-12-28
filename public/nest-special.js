@@ -115,7 +115,8 @@ wtowel|Ghế nằm có dù|2.4|2.5|2.5|980||33|2|f|seat|b.4
 wsplash|Vòm phun nước|2|.6|2.1|1250||39|3|f|play|
 wpalm|Dừa quấn đèn|2.1|2.1|3.4|1500||45|3|f|light|l1.6
 wbar|Quầy nước ép|2.1|1.4|2.7|2300||59|4|f|food,table|
-wcabana|Giường mây bên hồ|2.3|2.2|2.4|2700||64|5|f|seat|b.46`}
+wcabana|Giường mây bên hồ|2.3|2.2|2.4|2700||64|5|f|seat|b.46
+wsky|Hồ vô cực chân trời|5.8|4|1.3|9800||128|4|f|water,play|l.6`}
 ];
 // Arches: how much of their width is open to walk through.
 export const gates={yarch:.68,yrain:.5,ystring:.86,ytunnel:.62,wsplash:.6};

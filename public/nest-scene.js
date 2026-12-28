@@ -16,7 +16,7 @@ import {spells,cheers,splashes} from './nest-spells.js';
 import {loadClay} from './nest-sculpt.js';
 import {forgetSkins,texture} from './nest-skins.js';
 import {buildWalls,buildFloor,buildCeiling,buildRoof,buildIsland,lampPicture,tallRule,wallSides,freeGroup,forgetRoofs} from './nest-build.js';
-import {roomsOf,lotOf,builtFloors,storey,wallHigh,cell,edge,footprint,groundAt,isDoor,kindAt,stairStep,lean as leanOf} from './nest-rules.js';
+import {roomsOf,lotOf,risen,builtFloors,storey,wallHigh,cell,edge,footprint,groundAt,isDoor,kindAt,stairStep,lean as leanOf} from './nest-rules.js';
 import {isTable} from './nest-hands.js';
 import {beyond,holds,inside,laden,placesOf} from './nest-tops.js';
 import {walkways} from './nest-walk.js';
@@ -116,7 +116,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   if(all||stale.has('ground')){if(parts.island)freeGroup(parts.island);world.add(parts.island=buildIsland(laid<0?home:{...home,ground:laid},level,options))}
   for(let f=0;f<home.floors.length;f++){
    const at=parts.floors[f]??={walls:null,floor:null,shown:null};
-   if(all||stale.has('walls')||stale.has('floors')){if(at.floor)freeGroup(at.floor);at.floor=null;if(f<lot.floors)world.add(at.floor=buildFloor(home,f,options))}
+   if(all||stale.has('walls')||stale.has('floors')){if(at.floor)freeGroup(at.floor);at.floor=null;if(f<lot.floors)world.add(at.floor=buildFloor(home,f,{...options,area:rooms[f]}))}
    const anew=all||stale.has('walls')||stale.has('view');
    if(anew&&at.walls){freeGroup(at.walls);at.walls=null}
    if((anew||stale.has('cut')&&f===view.f)&&f<lot.floors&&(whole()||f<=view.f))raise(f,at,options);
@@ -141,9 +141,9 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  function light(lot){
   if(cpu)return;
   const box=mapBox(lot);
-  lampMap?.dispose();lampMap=lampPicture({...home,items:[...home.items,...cornerLamp(home,level,outdoors(),bloom.stage(outdoors()))]},lot.floors,box,out.now?.kind==='ride'?out.now.it.n:heldId);
-  roofMap?.dispose();roofMap=roofPicture(home,lot.floors,box,rooms);
-  mine={box,rows:lot.floors,lamp:lampMap,roof:roofMap};spread()
+  const rows=risen(home,level);lampMap?.dispose();lampMap=lampPicture({...home,items:[...home.items,...cornerLamp(home,level,outdoors(),bloom.stage(outdoors()))]},rows,box,out.now?.kind==='ride'?out.now.it.n:heldId);
+  roofMap?.dispose();roofMap=roofPicture(home,rows,box,rooms);
+  mine={box,rows,lamp:lampMap,roof:roofMap};spread()
  }
  // The maps of this home, with those of the homes beside it while they are in sight.
  let mine=null,shared=[];

@@ -152,8 +152,8 @@ test('The suggested flight leaves the lower stairwell free and the player can re
  const [dx,dz]=stairStep(first);
  addItem(home,'bed1',{f:1,x:first.x-2*dx,z:first.z-2*dz});
  assert.ok(!walkways(home,level).path(a,b)?.arrived);
- assert.match(stairFloor(2,0),/cấp 3/);assert.match(stairFloor(5,1),/cấp 6/);
- assert.equal(stairFloor(6,1),'');assert.match(stairFloor(6,2),/ở T2/)
+ assert.match(stairFloor(2,0),/cấp 3/);assert.match(stairFloor(3,1),/cấp 4 để làm sân thượng/);
+ for(const [lv,f] of [[4,1],[6,1],[6,2],[9,3]])assert.equal(stairFloor(lv,f),'');assert.match(stairFloor(6,3),/cấp 9 để xây|cấp 9 để làm/);assert.match(stairFloor(9,4),/ở T4/)
 });
 
 test('Upstairs wants stairs first and then a way into every room',()=>{

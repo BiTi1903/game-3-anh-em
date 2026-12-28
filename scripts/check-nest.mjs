@@ -267,7 +267,7 @@ test('A cosy home grows, gets a second floor and stairs',async t=>{
  // The button of an empty floor, touched on a walk, leads to the tool that draws it.
  await press(p,'[data-do=floor]');assert.equal(await p.getAttribute('.nest','data-mode'),'build');assert.equal(await p.innerText('.nsSide [data-do=floor]'),'T2');assert.equal(await p.getAttribute('[data-tab=room]','aria-pressed'),'true');await still(p);await snap(p,'empty-floor');await drag(p,await at(p,-4.5,2.8,-3.5),await at(p,4.5,2.8,.5));
  await press(p,'[data-mode=deco]');await press(p,'[data-tab=thang]');
- const night=p.locator('[data-item=stairnight]');await night.scrollIntoViewIfNeeded();assert.match(await night.innerText(),/Cần nhà cấp 6/);await snap(p,'stairs-from-2');
+ const night=p.locator('[data-item=stairnight]');await night.scrollIntoViewIfNeeded();assert.match(await night.innerText(),/Sân thượng\s+Cần nhà cấp 4/);await snap(p,'stairs-from-2');
  await press(p,'[data-do=floor]');await press(p,'[data-tab=khach]');
  assert.equal(await p.locator('.nsDrawer [data-item^=stair]').count(),5);
  await night.scrollIntoViewIfNeeded();assert.match(await night.innerText(),/Nhà cấp 3/);await still(p);await snap(p,'stairs-in-living');

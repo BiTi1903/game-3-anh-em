@@ -4,7 +4,7 @@ import {kit} from './nest-kit.js';
 import {model} from './nest-models.js';
 import {bodyOf} from './nest-motion.js';
 import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,tallRule,wallSides,freeGroup} from './nest-build.js';
-import {roomsOf,lotOf,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js';
+import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js';
 import {leafy,roofPicture} from './nest-sky.js';
 import {loadClay} from './nest-sculpt.js';
 import {cornerMesh} from './nest-season.js';
@@ -164,7 +164,7 @@ function house(out,{home,level,finds},at,{low,cpu,paint}){
   const f=floorOf(v),build=[['island',()=>buildIsland(home,level,options)]],rule=tallRule(rooms[f],v.walls,v.walls==='cut'?sideOf(v).side:null),cut=v.walls==='cut'&&!v.out?[...home.floors[f].walls.values()].map(w=>+!!rule(w)).join(''):'';
   for(let g=0;g<=f;g++){
    const {walls,tiles}=home.floors[g],how=v.out||g<f?'full':v.walls==='cut'?'cut'+cut:v.walls;
-   if(g?tiles.size:!v.out)build.push(['floor'+g,()=>buildFloor(home,g,options)]);
+   if(g?tiles.size:!v.out)build.push(['floor'+g,()=>buildFloor(home,g,{...options,area:rooms[g]})]);
    if(walls.size)build.push(['walls'+g+how,()=>buildWalls(home,g,rooms[g],{tall:how==='full'?()=>true:rule,...options})]);
    if(v.out)build.push(['roof'+g,()=>buildRoof(home,g,rooms,options)])
   }
@@ -175,7 +175,7 @@ function house(out,{home,level,finds},at,{low,cpu,paint}){
  let whole=false;
  return {
   maps:null,sides:v=>sideOf(v).key,
-  paintMaps(){const box=mapBox(lot);this.maps={rows:lot.floors,box,lamp:lampPicture(home,lot.floors,box,0),roof:roofPicture(home,lot.floors,box,rooms)}},
+  paintMaps(){const box=mapBox(lot);const rows=risen(home,level);this.maps={rows,box,lamp:lampPicture(home,rows,box,0),roof:roofPicture(home,rows,box,rooms)}},
   // Until the new pieces are ready the old ones stay. False when nobody waits any more.
   async show(v,{rest,gone,seen}){
    const {build,fill}=wanted(v),names=new Set([...build,...fill].map(q=>q[0]));

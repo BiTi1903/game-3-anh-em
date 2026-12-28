@@ -144,7 +144,7 @@ function build(id){
  const made1={plan,own:placed(home),skins:[...worn].filter(k=>skins[k[0]][k.slice(1)].price>0),counts:Object.fromEntries(Object.entries(usedIn(plan)).filter(([k])=>counted(k)&&!bySquare(k))),w:x,d:z,floors:high,count:home.items.length};
  made.set(id,made1);return made1
 }
-const fits=(b,lot)=>lot.w/2>=b.w&&lot.d/2>=b.d&&lot.floors>=b.floors&&lot.room>=b.count;
+const fits=(b,lot)=>lot.w/2>=b.w&&lot.d/2>=b.d&&lot.full>=b.floors&&lot.room>=b.count;
 const gemmed=new Set(['phale','nganha','longcung']);
 export const manors=Object.fromEntries(Object.entries(said).map(([id,[name,say]])=>[id,{
  id,name,say,get [gemmed.has(id)?'gems':'price'](){return n[id]},
