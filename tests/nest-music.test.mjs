@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {groups,score,songOf,songs} from '../public/nest-songs.js';
-import {canPlay,judgeTap,lanes,percentOf,starsFor,tilesOf,tune,voices} from '../public/nest-music.js';
+import {nestEnsemble} from '../public/nest-ensemble.js';
+import {canPlay,judgeTap,lanes,near,packNote,percentOf,starsFor,tilesOf,tune,validNotes,voices} from '../public/nest-music.js';
 import {recorded} from '../public/sound-keys-list.js';
 import {chores as acts} from '../public/nest-chores.js';
 import {items} from '../public/nest-data.js';
@@ -33,4 +34,21 @@ test('A touch is judged by how far it is from its note, and stars follow',()=>{
 test('Every instrument with songs is a piece the player sits or stands at, with a voice of its own',()=>{
  for(const [id,voice] of Object.entries(voices)){assert.ok(items[id]&&acts[id]&&recorded[voice],id);assert.ok(['keys','strum','mallets'].includes(acts[id].arms),id);assert.ok(canPlay(id))}
  assert.ok(!canPlay('rdrum')&&!canPlay('toString')&&!canPlay())
+});
+test('Notes arrive in time at the page of a friend, on their instrument, softer from further away',async t=>{
+ let now=1000;t.mock.timers.enable({apis:['setTimeout']});t.mock.method(performance,'now',()=>now);
+ globalThis.document??={hidden:false};t.after(()=>{delete globalThis.document});
+ const sent=[],struck=[],asked=[],words=[];let dropped=0;
+ const other=()=>({ready:async k=>{asked.push(k)},strike:(key,o)=>struck.push([key,o]),drop:()=>dropped++});
+ const spot={name:'Bo',f:0,x:0,z:0},ui={scene:{crowd:{spot:()=>spot},hero:{f:0,x:0,z:0}},recital:null};
+ const band=nestEnsemble({ui,user:{sound:true},keys:{another:other},toast:m=>words.push(m),sendNotes:d=>sent.push(d)});
+ band.opening('elise');band.share(64,{at:.05,loud:.9,long:.4});now+=100;band.share(62,{loud:.5,long:.4});assert.equal(sent.length,1);t.mock.timers.tick(350);
+ assert.deepEqual(sent,[{t:1000,notes:[],song:'elise'},{t:1000,notes:[[50,64,4,9],[100,62,4,5]]}]);assert.ok(validNotes(sent[1].notes));
+ // On the other page the clock shows another time.
+ const hear=d=>band.overhear({by:'b',on:'mroyal',t:d.t,tune:d.notes,song:d.song});
+ now=90000;hear(sent[0]);await null;assert.deepEqual(asked,['grand']);assert.deepEqual(words,['Bo đang đàn Für Elise.']);
+ now=90400;hear(sent[1]);assert.deepEqual(struck.map(([k,o])=>[k,Math.round(o.at*1000)]),[[64,200],[62,250]],'the gap between two notes stays');
+ now=90700;hear({t:1350,notes:[[0,60,4,9]]});assert.equal(Math.round(struck[2][1].at*1000),200,'the next parcel follows on the same clock');
+ assert.ok(near(spot,{f:0,x:9,z:0})<near(spot,{f:0,x:1,z:0})&&near(spot,{f:1,x:1,z:0})<near(spot,{f:0,x:1,z:0})&&near(null,null)>0);
+ t.mock.timers.tick(30000);assert.equal(dropped,1);assert.ok(validNotes([packNote(9999,60,99,9)])&&!validNotes([[0,20,1,1]]))
 });

@@ -8,6 +8,11 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Nút cúp cạnh nút bạn bè mở bảng **Nhà đẹp**: tuần này, tuần trước, hạng của nhà mình và nút **Ghé** để sang ngắm. Sáng thứ Hai đếm lại từ đầu. Bằng tim thì nhà đạt trước đứng trên.
 - Số tim một ngày và số nhà trong bảng sửa trong admin, mục Tổ Ấm. Tim không có thưởng.
 - Đã thử bốn người chơi trên máy ảo ở khung 390 x 844, 844 x 390, 1272 x 605 và 320 x 568. Chưa kiểm tra trên điện thoại thật và với nhiều người chơi thật.
+## 28/12/2026 · Tổ Ấm: bạn cùng nhà nghe được bài đang đàn (PR 127)
+
+- Ai đàn, kể cả Nghe đàn và Đàn tự do, thì người khác trong cùng nhà nghe đúng nốt, đúng tiếng nhạc cụ đó, chậm khoảng nửa giây. Đứng xa hoặc khác tầng thì nhỏ hơn. Máy bạn hiện tên người đàn và tên bài. Nhà bên cạnh không nghe.
+- Máy chủ chỉ chuyển nốt hợp lệ của người đang ngồi ở nhạc cụ, không lưu gì. Bản lưu không đổi.
+- Đã thử hai trang nối qua phần máy chủ thật trên máy ảo. Chưa nghe bằng tai, chưa thử hai điện thoại thật trên mạng di động.
 ## 28/12/2026 · Rà lại giá siêu xe và cung điện (PR 126)
 
 - Ba siêu xe mua bằng vàng tăng giá: Hắc Báo V12 26.000 lên 32.000, Hải Vương GT 34.000 lên 48.000, Long Xa Hoàng Đế 45.000 lên 70.000. Trước đây xe đắt nhất chỉ hơn món đắt nhất trong Kho báu 5.000 vàng.
