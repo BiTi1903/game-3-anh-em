@@ -2,7 +2,7 @@
 
 Bể cá 3D: mua, cho ăn, lai, tiến hóa, lặn, trang trí, ngọc và sổ cá.
 
-Đối chiếu tới commit `91601be`.
+Đối chiếu tới commit `981e8c9`.
 
 ## Luồng chính
 - Khi bể đông trên màn hình nhỏ và tốc độ khung hình giảm, `reef.js` giãn nhịp hoạt ảnh vây cá xa. Cá được chọn hoặc đang đuổi mồi vẫn cập nhật đủ nhịp. Không thay đổi đói, thưởng hay cách tính bữa ăn.
