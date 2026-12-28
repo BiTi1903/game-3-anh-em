@@ -1,17 +1,17 @@
 // The windows about the player: character, tasks, shop, profile, settings and help.
-import {site} from './site.js?v=3f36dc1eb8db';
-import {missionPanel} from './mission-panel.js?v=3f36dc1eb8db';
-import {emblem} from './farm-art.js?v=3f36dc1eb8db';
-import {reachesEggs} from './mystery-egg.js?v=3f36dc1eb8db';
-import {preferences} from './preferences.js?v=3f36dc1eb8db';
-import {milestones,progress,rank,steps as growthSteps} from './growth.js?v=3f36dc1eb8db';
-import {genders} from './player.js?v=3f36dc1eb8db';
-import {purse} from './shop-numbers.js?v=3f36dc1eb8db';
-import {offline} from './profile.js?v=3f36dc1eb8db';
-import {places} from './places.js?v=3f36dc1eb8db';
-import {levelProgress} from './experience.js?v=3f36dc1eb8db';
-import {isOpen} from './journey.js?v=3f36dc1eb8db';
-import {drawHero,face,ic} from './art.js?v=3f36dc1eb8db';
+import {site} from './site.js?v=fc66e2c5772d';
+import {missionPanel} from './mission-panel.js?v=fc66e2c5772d';
+import {emblem} from './farm-art.js?v=fc66e2c5772d';
+import {reachesEggs} from './mystery-egg.js?v=fc66e2c5772d';
+import {preferences} from './preferences.js?v=fc66e2c5772d';
+import {milestones,progress,rank,steps as growthSteps} from './growth.js?v=fc66e2c5772d';
+import {genders} from './player.js?v=fc66e2c5772d';
+import {purse} from './shop-numbers.js?v=fc66e2c5772d';
+import {offline} from './profile.js?v=fc66e2c5772d';
+import {places} from './places.js?v=fc66e2c5772d';
+import {levelProgress} from './experience.js?v=fc66e2c5772d';
+import {isOpen,lockText} from './journey.js?v=fc66e2c5772d';
+import {drawHero,face,ic} from './art.js?v=fc66e2c5772d';
 
 export function lobbyPanels(app){
  const {user,$,modal,playerName,resetMissions,save,fmt,esc,act,toast,tone,mix,cloud,openMode,refresh,close,panel}=app;
@@ -22,7 +22,7 @@ export function lobbyPanels(app){
   drawHero($('#myAvatar'),user.hero,user.look)
  }
  function openEditor(section='closet'){
-  return openMode(()=>import('./doll.js?v=3f36dc1eb8db'),({dressing})=>dressing({section,quests,user,refresh,panel,close,toast,tone}))
+  return openMode(()=>import('./doll.js?v=fc66e2c5772d'),({dressing})=>dressing({section,quests,user,refresh,panel,close,toast,tone}))
  }
  function quests(){
   resetMissions();panel('Nhiệm vụ hôm nay',missionPanel(user,act,ic),'quests')
@@ -50,14 +50,14 @@ export function lobbyPanels(app){
  }
  const canTopup=()=>!offline&&site.topup;
  function topup(){
-  if(canTopup())openMode(()=>import('./topup-shop.js?v=3f36dc1eb8db'),m=>m.openTopup({user,panel,modal,toast,tone,cloud,exchange:trade,close}))
+  if(canTopup())openMode(()=>import('./topup-shop.js?v=fc66e2c5772d'),m=>m.openTopup({user,panel,modal,toast,tone,cloud,exchange:trade,close}))
  }
  // `n` times the rate of the shop, as many as the player asked for at once.
  function trade(n){
   if(!Number.isSafeInteger(n)||n<1||user.gems<purse.trade*n)return false;
   user.gems-=purse.trade*n;user.coins+=purse.tradeGold*n;refresh();tone('exchange');return true
  }
- function wallet(){panel('Tạp hóa Đảo Bí Ẩn','<div class="balance">'+ic('coin')+fmt(user.coins)+ic('gem')+fmt(user.gems)+'</div><p>Nhận vàng sau mỗi trận và kiếm thêm kim cương từ nhiệm vụ hằng ngày.</p>'+act('dress',emblem(0)+' Thời trang','yellow primary')+(isOpen(user,'pets')&&reachesEggs(user.farm)?act('hatchery','<img class="eggIcon" alt="" src="art/mystery-egg.webp"> Trứng bí ẩn','yellow primary'):'')+(canTopup()?act('topup',ic('gem')+' Nạp kim cương','yellow primary'):'')+act('exchange',ic('gem')+purse.trade+' đổi '+ic('coin')+fmt(purse.tradeGold),'yellow primary','',user.gems<purse.trade)+(user.gems>=purse.trade*20?act('exchange',ic('gem')+fmt(purse.trade*10)+' đổi '+ic('coin')+fmt(purse.tradeGold*10),'yellow primary',10):'')+act('quests','Xem nhiệm vụ','blue primary'),'wallet')}
+ function wallet(){panel('Tạp hóa Đảo Bí Ẩn','<div class="balance">'+ic('coin')+fmt(user.coins)+ic('gem')+fmt(user.gems)+'</div><p>Nhận vàng sau mỗi trận và kiếm thêm kim cương từ nhiệm vụ hằng ngày.</p>'+act('dress',emblem(0)+' Thời trang','yellow primary')+(isOpen(user,'pets')&&reachesEggs(user.farm)?act('hatchery','<img class="eggIcon" alt="" src="art/mystery-egg.webp"> Trứng bí ẩn','yellow primary'):'')+(canTopup()?act('topup',ic('gem')+' Nạp kim cương','yellow primary'):'')+act('exchange',ic('gem')+purse.trade+' đổi '+ic('coin')+fmt(purse.tradeGold),'yellow primary','',user.gems<purse.trade)+(user.gems>=purse.trade*10?act('exchange',ic('gem')+fmt(purse.trade*10)+' đổi '+ic('coin')+fmt(purse.tradeGold*10),'yellow primary',10):'')+act('quests','Xem nhiệm vụ','blue primary'),'wallet')}
  function profile(){
   const {level,have,need}=levelProgress(user.xp),looks=rank(user);
   panel('Hồ sơ người chơi','<div class="identity">'+face(user.hero)+'<div><h3>'+esc(playerName())+'</h3>Cấp '+level+' · '+have+'/'+need+' EXP<br>Diện mạo '+looks+'/'+growthSteps.length+' · '+(looks<growthSteps.length?'thêm '+(growthSteps[looks]-(user.tasksDone||0))+' nhiệm vụ':'đã lớn nhất')+'</div></div>'+act('journey','Cách nhận EXP và lên cấp','blue primary')+'<label>Tên hiển thị<input id="nickname" value="'+esc(playerName())+'" maxlength="14" autocomplete="off"></label><div class="summary"><span>Trận đấu<b>'+fmt(user.rounds)+'</b></span><span>Hạ gục<b>'+fmt(user.kills)+'</b></span><span>Thắng<b>'+fmt(user.wins)+'</b></span></div><div class="summary"><span>Món đã bán<b>'+fmt(user.sales.pizza+user.sales.tea+(user.sales.cake||0))+'</b></span><span>Thoát mê cung<b>'+fmt(user.exits||0)+'</b></span></div>'+act('rename','Lưu tên','yellow primary')+(offline?'':act('signout','Đăng xuất','light primary')),'profile')
@@ -65,6 +65,6 @@ export function lobbyPanels(app){
  function settings(){
   preferences({user,offline,act,panel,modal,save,refresh,tone,toast,mix})
  }
- function help(){panel('Cách chơi','<div class="guide"><p><b>Mẹo trên điện thoại</b> · Xoay ngang để nhìn rộng hơn. Trong vườn, đảo và bể cá, chạm dấu ? để xem hướng dẫn từng khu.</p><p><b>'+places.farm+'</b> · Gieo cà rốt, hái khi chín, vào Xưởng để làm thức ăn cho cả cá và Pet. Kéo xuống để lên tầng cao.</p><p><b>'+places.fish+'</b> · Chạm nước để thả thức ăn. Chạm cá để chọn riêng. Mở Thư viện để xem loài, chọn Đàn cá để nâng bậc. Dùng ngọc mua cá và xây Đảo Pet.</p><p><b>'+places.pets+'</b> · Ấp trứng đầu miễn phí. Cho ăn để lên cấp rồi chọn Chăm vườn trong Hồ sơ.</p><p><b>Bom Hoa</b> · Di chuyển bằng cần trái hoặc WASD. Chạm bom hoặc nhấn cách rồi chạy ra khỏi đường nổ.</p><p><b>Kiếm vàng</b> · Hoàn thành trận, phục vụ khách rồi nhặt tiền hoặc thoát mê cung. Vào Nhiệm vụ để nhận thêm quà.</p><p><b>Bắn súng</b> · Kéo bên '+(user.leftHand?'phải':'trái')+' để đi, vuốt bên '+(user.leftHand?'trái':'phải')+' để ngắm. Chạm nút đỏ để bắn. Trên PC, dùng WASD, rê chuột ngắm, nhấp trái hoặc nhấn phím cách để bắn. Giữ tối đa 2 giây rồi thả để bắn đạn nổ. Esc thả chuột. Vạch đỏ báo hướng bị bắn.</p><p><b>Bếp</b> · Chạm để lấy và đặt đồ.</p><p><b>Mê cung</b> · Tìm cổng xanh.</p><p><b>Caro</b> · Chạm 2 lần cùng ô để đánh.</p></div>'+act('revisit','Xem giới thiệu','yellow primary'),'help')}
+ function help(){panel('Cách chơi','<div class="guide"><p><b>Mẹo trên điện thoại</b> · Xoay ngang để nhìn rộng hơn. Trong vườn, đảo và bể cá, chạm dấu ? để xem hướng dẫn từng khu.</p><p><b>'+places.farm+'</b> · Gieo cà rốt, hái khi chín. '+(isOpen(user,'workshop')?'Vào Xưởng để làm':lockText('workshop')+', nơi làm')+' thức ăn cho cả cá và Pet. Kéo xuống để lên tầng cao.</p><p><b>'+places.fish+'</b> · Bấm Cho ăn, chạm nước để thả thức ăn, xong bấm Dừng. Chạm cá để chọn riêng. Mở Thư viện để xem loài, chọn Đàn cá để nâng bậc. Dùng ngọc mua cá và xây Đảo Pet.</p><p><b>'+places.pets+'</b> · Ấp trứng đầu miễn phí. Cho ăn để lên cấp rồi chọn Chăm vườn trong Hồ sơ.</p><p><b>Bom Hoa</b> · Di chuyển bằng cần trái hoặc WASD. Chạm bom hoặc nhấn cách rồi chạy ra khỏi đường nổ.</p><p><b>Kiếm vàng</b> · Hoàn thành trận, phục vụ khách rồi nhặt tiền hoặc thoát mê cung. Vào Nhiệm vụ để nhận thêm quà.</p><p><b>Bắn súng</b> · Kéo bên '+(user.leftHand?'phải':'trái')+' để đi, vuốt bên '+(user.leftHand?'trái':'phải')+' để ngắm. Chạm nút đỏ để bắn. Trên PC, dùng WASD, rê chuột ngắm, nhấp trái hoặc nhấn phím cách để bắn. Giữ tối đa 2 giây rồi thả để bắn đạn nổ. Esc thả chuột. Vạch đỏ báo hướng bị bắn.</p><p><b>Bếp</b> · Chạm để lấy và đặt đồ.</p><p><b>Mê cung</b> · Tìm cổng xanh.</p><p><b>Caro</b> · Chạm 2 lần cùng ô để đánh.</p></div>'+act('revisit','Xem giới thiệu','yellow primary'),'help')}
  return {characters,openEditor,quests,compareGrowth,canTopup,topup,trade,wallet,profile,settings,help};
 }

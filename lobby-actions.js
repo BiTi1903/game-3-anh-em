@@ -1,20 +1,20 @@
 // Every button of the lobby by its data-act, and the keys.
-import {cover} from './nest-loading.js?v=3f36dc1eb8db';
-import {fameTips} from './fame-tips.js?v=3f36dc1eb8db';
-import {missionTarget} from './mission-panel.js?v=3f36dc1eb8db';
-import {emblem} from './farm-art.js?v=3f36dc1eb8db';
-import {tend} from './farm.js?v=3f36dc1eb8db';
-import {controlsLayout} from './preferences.js?v=3f36dc1eb8db';
-import {shareRoom} from './mobile.js?v=3f36dc1eb8db';
-import {missions} from './growth.js?v=3f36dc1eb8db';
-import {guns as gunPrices} from './shop-numbers.js?v=3f36dc1eb8db';
-import {symbol} from './symbols.js?v=3f36dc1eb8db';
-import {showPrizes} from './unlocks.js?v=3f36dc1eb8db';
-import {offline} from './profile.js?v=3f36dc1eb8db';
-import {places} from './places.js?v=3f36dc1eb8db';
-import {claimGifts,featureOf,goals,hintGoal,journeyPanel} from './journey.js?v=3f36dc1eb8db';
-import {ic,names} from './art.js?v=3f36dc1eb8db';
-import {bloomMapIds} from './arena-config.js?v=3f36dc1eb8db';
+import {cover} from './nest-loading.js?v=fc66e2c5772d';
+import {fameTips} from './fame-tips.js?v=fc66e2c5772d';
+import {kitchenWish,missionTarget} from './mission-panel.js?v=fc66e2c5772d';
+import {emblem} from './farm-art.js?v=fc66e2c5772d';
+import {tend} from './farm.js?v=fc66e2c5772d';
+import {controlsLayout} from './preferences.js?v=fc66e2c5772d';
+import {shareRoom} from './mobile.js?v=fc66e2c5772d';
+import {missions} from './growth.js?v=fc66e2c5772d';
+import {guns as gunPrices} from './shop-numbers.js?v=fc66e2c5772d';
+import {symbol} from './symbols.js?v=fc66e2c5772d';
+import {showPrizes} from './unlocks.js?v=fc66e2c5772d';
+import {offline} from './profile.js?v=fc66e2c5772d';
+import {places} from './places.js?v=fc66e2c5772d';
+import {claimGifts,featureOf,goals,hintGoal,journeyPanel,pinGoal} from './journey.js?v=fc66e2c5772d';
+import {ic,names} from './art.js?v=fc66e2c5772d';
+import {bloomMapIds} from './arena-config.js?v=fc66e2c5772d';
 
 export function lobbyActions(app){
  const {
@@ -25,17 +25,17 @@ export function lobbyActions(app){
  }=app;
  const handlers={...cloud.actions,
   groupPhoto:()=>groupPhoto(),makeBooth:()=>perform('create',{},true),joinBooth(){join();ui.mode='joinPhoto'},
-  modes:modePicker,isles,cards:()=>openSide(()=>import('./card-table.js?v=3f36dc1eb8db')),
-  guard:()=>openSide(()=>import("./guard.js?v=3f36dc1eb8db")),greenhouse:()=>openSide(()=>import('./guard.js?v=3f36dc1eb8db'),undefined,true),
+  modes:modePicker,isles,cards:()=>openSide(()=>import('./card-table.js?v=fc66e2c5772d')),
+  guard:()=>openSide(()=>import("./guard.js?v=fc66e2c5772d")),greenhouse:()=>openSide(()=>import('./guard.js?v=fc66e2c5772d'),undefined,true),
   nest(target){
    if(document.querySelector('.nestDoor'))return;
-   const door=cover({leave(){ui.opening++}});openSide(()=>import('./nest.js?v=3f36dc1eb8db'),undefined,true,undefined,undefined,door,typeof target==='string'?{tele:target}:undefined).finally(door.free)
+   const door=cover({leave(){ui.opening++}});openSide(()=>import('./nest.js?v=fc66e2c5772d'),undefined,true,undefined,undefined,door,typeof target==='string'?{tele:target}:undefined).finally(door.free)
   },
   fame(){
    if(document.querySelector('.nestDoor'))return;
-   const door=cover({title:'Sảnh Danh Vọng',say:'Đang trải thảm đỏ…',ready:'Mời vào!',slowly:'Sảnh đang thắp đèn, chờ thêm chút nữa.',picture:'app/laurels.webp',hints:fameTips,leave(){ui.opening++}});openSide(()=>import('./fame.js?v=3f36dc1eb8db'),undefined,true,undefined,undefined,door).finally(door.free)
+   const door=cover({title:'Sảnh Danh Vọng',say:'Đang trải thảm đỏ…',ready:'Mời vào!',slowly:'Sảnh đang thắp đèn, chờ thêm chút nữa.',picture:'app/laurels.webp',hints:fameTips,leave(){ui.opening++}});openSide(()=>import('./fame.js?v=fc66e2c5772d'),undefined,true,undefined,undefined,door).finally(door.free)
   },
-  pool:()=>openSide(()=>import('./pool.js?v=3f36dc1eb8db')),fish:()=>openSide(loadTank,null,true),
+  pool:()=>openSide(()=>import('./pool.js?v=fc66e2c5772d')),fish:()=>openSide(loadTank,null,true),
   follow(){
    const link=people().find(p=>p.id===0)?.activity;
    if(link&&!owner())joinInvitation(link.code,link.kind)
@@ -70,7 +70,7 @@ export function lobbyActions(app){
    perform(ui.connection?'duel':'create',{duel:3,seats:ui.seats})
   },
   visits:()=>app.plaza.openList(),
-  farm:()=>visitFarm(),workshop:()=>visitFarm({workshop:true}),
+  farm:()=>visitFarm(),workshop:()=>visitFarm({spot:'mill'}),
   profile,characters,dress:()=>openEditor(),pets:()=>visitFarm({album:true}),hatchery:()=>!closed('pets')&&visitFarm({hatchery:true}),poses:()=>openEditor('poses'),guns,quests,wallet,gems:()=>canTopup()?topup():wallet(),topup,help,settings,map:()=>openMode(loadArena,maps),close,invite,leave,pause,home,again,
   lastPrizes(){showPrizes(user.lastRewards)},
   revisit(){close();openBook('intro')},
@@ -85,19 +85,25 @@ export function lobbyActions(app){
    toast('Đã trang bị '+item.textContent)
   },
   cameraMenu:()=>panel('Máy ảnh','<div class="cameraTools">'+act('soloPhoto','Chụp một mình','yellow')+(offline?'':act('groupPhoto','Chụp nhóm','blue'))+act('poses',symbol('pose')+' Tạo dáng','light')+'</div>','camera'),
-  soloPhoto:()=>openMode(()=>import('./photo.js?v=3f36dc1eb8db'),m=>m.photo({panel,user})),
+  soloPhoto:()=>openMode(()=>import('./photo.js?v=fc66e2c5772d'),m=>m.photo({panel,user})),
   gunMod(i){const k=gunModNames[i]?.[0];if(!k)return;user.gunMods??={scope:true,muzzle:true,laser:true,charm:true};user.gunMods[k]=!user.gunMods[k];save();guns()},
   upgrade(i){const u=user.gun[user.hero];if(u[i]>=4)return;spend(gunPrices.cost[u[i]],()=>{u[i]++;earn({upgrade:1});guns()})},
   exchange(n){if(trade(n||1))wallet()},
   compareGrowth,
   journey:()=>panel('Cấp nhân vật',journeyPanel(user,act,ic('star')),'journey'),
   goalGo(i){close();goDoor(goals[i].feature,goals[i].id)},
+  goalPin(i){pinGoal(user,goals[i].id);save();tone('guide');handlers.journey()},
   goalHint(){const goal=hintGoal(user);if(goal)return goDoor(goal.feature,goal.id);handlers.journey()},
   levelGift(){
    const {count,coins,gems}=claimGifts(user);if(!count)return;
    refresh();handlers.journey();tone('reward');toast('Đã nhận '+(count>1?count+' mốc quà: ':'')+fmt(coins)+' vàng, '+gems+' kim cương')
   },
-  questGo(i){handlers[missionTarget(missions[i][0],user.daily,user)]()},
+  questGo(i){
+   const key=missions[i][0],to=missionTarget(key,user.daily,user),feature=featureOf(to);
+   if(closed(to)||feature&&!(ui.connection&&!owner())&&locked(feature))return;
+   if(to==='kitchen'){if(!ui.running&&!ui.busy)openKitchen('',kitchenWish(key));return}
+   handlers[to]()
+  },
   reward(i){const [k,,n,c,g]=missions[i];if(user.daily[k]<n||user.daily.claimed.includes(k))return;user.coins+=c;user.gems+=g;user.daily.claimed.push(k);refresh();quests();tone('reward')},
   eggGift(){
    if(!tend(user,0,'questEgg'))return;

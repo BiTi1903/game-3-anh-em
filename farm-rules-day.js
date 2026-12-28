@@ -1,8 +1,9 @@
 // What the day brings: weather, orders, the visitor and the task list.
-import {crops,gates} from './farm-catalog.js?v=3f36dc1eb8db';
-import {serverNow} from './clock.js?v=3f36dc1eb8db';
-import {seasonAt} from './nest-weather.js?v=3f36dc1eb8db';
-import {trade,requests,levels,story,daily,milestones} from './farm-numbers.js?v=3f36dc1eb8db';
+import {crops,gates} from './farm-catalog.js?v=fc66e2c5772d';
+import {serverNow} from './clock.js?v=fc66e2c5772d';
+import {money} from './format.js?v=fc66e2c5772d';
+import {seasonAt} from './nest-weather.js?v=fc66e2c5772d';
+import {trade,requests,levels,story,daily,milestones} from './farm-numbers.js?v=fc66e2c5772d';
 
 // A bigger order takes longer to grow, so its gold follows its stars.
 export const orderGold=stars=>trade.order+trade.orderStar*stars;
@@ -22,7 +23,7 @@ export function tasks(f,now=serverNow(),tank){
  const total={...f,welcome,keeper,voyager,varieties:f.research.filter(Boolean).length,reef:tank?.seen?.length,pets:f.hatched.length,best:1+levels.findLastIndex(n=>best>=n)};
  return [...story,...daily,...milestones].map(([name,key,goal,stars,food],i)=>{
   const today=i>=story.length&&i<story.length+daily.length,src=today?log:total;
-  return {key,name:name.replace('#',goal),goal,stars,food,today,value:Math.min(goal,src[key]||0),claimed:!!src.claimed?.includes(i)}
+  return {key,name:name.replace('#',goal).replace('@',money(gates.crate)),goal,stars,food,today,value:Math.min(goal,src[key]||0),claimed:!!src.claimed?.includes(i)}
  })
 }
 export const shipments=[[1,4],[3,2],[4,7],[5,9],[8,10],[11,12]];

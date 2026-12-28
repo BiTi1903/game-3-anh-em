@@ -1,6 +1,6 @@
 // Rows of small pictures to choose from, for the two photo rooms.
-import {paintSheet} from './wardrobe-thumbs.js?v=3f36dc1eb8db';
-import {renderFood} from './food-art.js?v=3f36dc1eb8db';
+import {paintSheet} from './wardrobe-thumbs.js?v=fc66e2c5772d';
+import {renderFood} from './food-art.js?v=fc66e2c5772d';
 
 const line=(fill,path)=>'<svg aria-hidden="true" viewBox="0 0 28 28" fill="'+fill+'" stroke="#412b47" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>';
 export const propArt={
@@ -27,6 +27,13 @@ export function pictureChoices(host,hero,groups){
  host.classList.add('picker');
  host.innerHTML='<div class="pickTabs" role="group" aria-label="Chọn phần muốn đổi">'+groups.map(g=>'<button type="button" data-pick="'+g.id+'">'+g.name+'</button>').join('')+'</div><div class="pickRow" role="group"></div>';
  const [tabs,row]=host.children;
+ // Which end of the row of tabs still hides some.
+ const edges=()=>{
+  const left=tabs.scrollLeft,over=tabs.scrollWidth-tabs.clientWidth;
+  tabs.classList.toggle('less',left>4);tabs.classList.toggle('more',left<over-4)
+ };
+ tabs.addEventListener('scroll',edges,{passive:true});
+ new ResizeObserver(edges).observe(tabs);
  function mark(show){
   for(const b of row.children){
    const on=+b.dataset.opt===open.value;

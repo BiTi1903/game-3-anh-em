@@ -1,15 +1,17 @@
-import {turnMs} from './turn-clock.js?v=3f36dc1eb8db';
-import {tableExp} from './experience.js?v=3f36dc1eb8db';
-import {portrait3d} from './doll.js?v=3f36dc1eb8db';
-import {roomHeaders,offline} from './profile.js?v=3f36dc1eb8db';
-import {side,winningLine} from './caro.js?v=3f36dc1eb8db';
-import {mazeLevels} from './arena-config.js?v=3f36dc1eb8db';
-import {aquarium} from './aquarium.js?v=3f36dc1eb8db';
-import {petLevel} from './farm.js?v=3f36dc1eb8db';
-import {places} from './places.js?v=3f36dc1eb8db';
-import {money,seconds} from './format.js?v=3f36dc1eb8db';
-import {kickButton,sure} from './kick.js?v=3f36dc1eb8db';
-import {wayOut} from './art.js?v=3f36dc1eb8db';
+import {turnMs} from './turn-clock.js?v=fc66e2c5772d';
+import {tableExp} from './experience.js?v=fc66e2c5772d';
+import {portrait3d} from './doll.js?v=fc66e2c5772d';
+import {roomHeaders,offline} from './profile.js?v=fc66e2c5772d';
+import {side,winningLine} from './caro.js?v=fc66e2c5772d';
+import {mazeLevels} from './arena-config.js?v=fc66e2c5772d';
+import {aquarium} from './aquarium.js?v=fc66e2c5772d';
+import {petLevel} from './farm.js?v=fc66e2c5772d';
+import {places} from './places.js?v=fc66e2c5772d';
+import {money,seconds} from './format.js?v=fc66e2c5772d';
+import {kickButton,sure} from './kick.js?v=fc66e2c5772d';
+import {wayOut} from './art.js?v=fc66e2c5772d';
+import {featureOf,isOpen,lockText,openLevel} from './journey.js?v=fc66e2c5772d';
+import {isShut} from './site.js?v=fc66e2c5772d';
 const title={pool:'Bida',caro:'Cờ caro',maze:'Đua mê cung',arena:'Đấu súng Pixel',bloom:'Bom Hoa',color:'Tìm màu',mazeSolo:'Mê cung một mình',guard:'Vườn Hộ Vệ',all:'Tổng PvP',...places};
 // The ranking window has two boards. Each keeps its own row of tabs.
 const gameTabs=['all','pool','caro','bloom','arena','maze','color','mazeSolo','guard'],islandTabs=['farm','pets','fish'];
@@ -120,8 +122,10 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
    const self=res.self||res.rows.find(r=>r.me);
    summary.textContent=title[kind]+' · '+(self?'Hạng của bạn #'+self.rank+' · '+value(self)+' · '+stats(self):'Bạn chưa có hạng');
    const start=$('#rankTry'),[act,label]=entrance[kind];
+   const door=featureOf(act),wait=door&&!isOpen(user,door);
    start.hidden=!!self;
-   if(!self)start.innerHTML='<span>'+(board?'Bắt đầu chăm đảo này':stageMode?'Vượt một '+unit:'Đấu xong một trận với bạn')+' là có tên trên bảng.</span><button data-act="'+act+'" class="yellow">'+label+'</button>';
+   if(!self&&(isShut(act)||wait))start.innerHTML='<span>'+(isShut(act)?'Mục này đang tạm đóng.':lockText(door)+'.')+'</span>'+(wait&&!isShut(act)?'<button data-act="journey" class="light">Mở ở cấp '+openLevel(door)+'</button>':'');
+   else if(!self)start.innerHTML='<span>'+(board?'Bắt đầu chăm đảo này':stageMode?'Vượt một '+unit:'Đấu xong một trận với bạn')+' là có tên trên bảng.</span><button data-act="'+act+'" class="yellow">'+label+'</button>';
    el.insertAdjacentHTML('beforeend',res.rows.map(r=>'<div class="'+(r.me?'myRow':'')+'"><b>'+r.rank+'</b><span>'+esc(r.name)+'</span><small>'+stats(r)+'</small><strong>'+value(r)+'</strong></div>').join(''));
    if(!el.children.length)el.textContent=board?'Chưa có ai có tiến độ trên đảo này.':stageMode?'Chưa có ai vượt '+unit+'.':'Chưa có trận đấu.';
    more.hidden=res.nextOffset==null;more.textContent='Xem thêm'

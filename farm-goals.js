@@ -1,19 +1,19 @@
 // What to do next: the way up the clouds, garden points and missions.
-import {button,span} from './farm-controls.js?v=3f36dc1eb8db';
-import {holdNote} from './pet-care.js?v=3f36dc1eb8db';
-import {serverNow} from './clock.js?v=3f36dc1eb8db';
-import {amount as resource} from './resources.js?v=3f36dc1eb8db';
+import {button,span} from './farm-controls.js?v=fc66e2c5772d';
+import {holdNote} from './pet-care.js?v=fc66e2c5772d';
+import {serverNow} from './clock.js?v=fc66e2c5772d';
+import {amount as resource} from './resources.js?v=fc66e2c5772d';
 import {
  crops,floors,gardenLevels,gardenRank,gates,habitats,helping,helpsLeft,homeFor,jobTarget,larder,needsBoth,pendingTasks,points,pointsLeft,pointsText,
  tasks,tiers
-} from './farm.js?v=3f36dc1eb8db';
-import {places} from './places.js?v=3f36dc1eb8db';
-import {paced} from './journey.js?v=3f36dc1eb8db';
-import {art,farmIcon} from './farm-art.js?v=3f36dc1eb8db';
-import {progress,sortedSeeds} from './farm-shared.js?v=3f36dc1eb8db';
+} from './farm.js?v=fc66e2c5772d';
+import {places} from './places.js?v=fc66e2c5772d';
+import {lockText,paced} from './journey.js?v=fc66e2c5772d';
+import {art,farmIcon} from './farm-art.js?v=fc66e2c5772d';
+import {progress,sortedSeeds} from './farm-shared.js?v=fc66e2c5772d';
 
 export function farmGoals(app){
- const {ui,user,$,popup,openTank,open,hasTrip,unlocked,notice,dialog,persistGuide,library}=app;
+ const {ui,user,$,popup,openTank,open,hasTrip,unlocked,cargoLock,notice,dialog,persistGuide,library}=app;
  const taskLinks=[['Ấp một Pet','Vườn ấp',3],['Nấu một món','Xưởng',1],['Giao một chuyến tàu','Tàu mây',2],['Nhận quà Pet làm việc','Đảo Pet',3]];
  const taskText=n=>pendingTasks(ui.f,n).map(i=>taskLinks[i][0]).join(needsBoth(n)?' và ':' hoặc ');
  function floorHint(n){
@@ -71,6 +71,8 @@ export function farmGoals(app){
    button('journey','Mốc mở khóa')+button('dismiss','Đóng',0,false,'gold'))
  }
  function quests(){
+  // A trip that the character cannot take yet is no task for today.
+  const noTrips=!open('trips')&&!ui.f.trip;
   const list=tasks(ui.f,serverNow(),user.aquarium);
   const priority=m=>m.claimed?2:m.value===m.goal?0:1;
   const counts=[0,0];
@@ -81,13 +83,13 @@ export function farmGoals(app){
    voyager:!ui.f.cargoCount?9:!ui.f.jobs?3:5};
   const routes=['Vườn','Xưởng','Giao hàng',places.pets,'',places.fish,'Giống cây','Thám hiểm','Ấp trứng','Tàu mây'];
   const cards=[],paid=[],total=counts[0]+counts[1];
-  const ordered=list.map((m,i)=>({m,i})).filter(({m})=>m.today===ui.daily)
+  const ordered=list.map((m,i)=>({m,i})).filter(({m})=>m.today===ui.daily&&!(noTrips&&m.today&&m.key==='trips'&&priority(m)))
    .sort((a,b)=>priority(a.m)-priority(b.m)||b.m.value/b.m.goal-a.m.value/a.m.goal);
   for(const {m,i} of ordered){
    if(m.claimed){paid.push('<div class="unlockLine"><b>✓</b><div>'+m.name+'</div></div>');continue}
    const ready=!priority(m),dest=targets[m.key];
    const action=ready?button('claim','Nhận',i,false,total>1?'':'gold'):
-    dest===undefined?button('tab','Xưởng',1):button('taskGo',routes[dest],dest);
+    dest===undefined?button('tab','Xưởng',1):dest===7&&noTrips?button('taskGo',lockText('trips'),7,true):dest===9&&cargoLock()?button('taskGo',cargoLock(),9,true):button('taskGo',routes[dest],dest);
    cards.push('<article class="taskCard'+(ready?' payable':'')+'"><div><b>'+m.name+'</b>'+
     progress(m.value,m.goal)+'<small><strong>'+m.value+'/'+m.goal+'</strong> '+resource('star',m.stars)+' '+resource('food',m.food)+'</small></div>'+action+'</article>')
   }
@@ -103,7 +105,7 @@ export function farmGoals(app){
   if(op==='taskGo'){
    if(n===5){openTank({view:app.snapshot()});return true}
    if(n===6){library();return true}
-   if(n===7){ui.zone=-1;ui.section=hasTrip()?2:1;app.go(3);return true}
+   if(n===7){ui.zone=-1;ui.section=hasTrip()?2:1;app.go(3);if(!hasTrip())notice(ui.f.hatched.length?'Cho một bé ăn tới cấp 2 để đi thám hiểm':'Đón Pet đầu tiên rồi nuôi lên cấp 2 để đi thám hiểm');return true}
    if(n===8){ui.zone=-1;ui.section=0;app.go(3);return true}
    if(n===9){ui.shipping=true;app.go(2);return true}
    if(n===1)ui.bench=1;
@@ -120,7 +122,7 @@ export function farmGoals(app){
   if(op==='journey'){if(popup.open)persistGuide();journey();return true}
   if(op==='journeyLink'){
    popup.close();
-   if(n===2){ui.shipping=true;app.go(2)}
+   if(n===2){if(cargoLock())notice(cargoLock());else{ui.shipping=true;app.go(2)}}
    else if(n===1){ui.bench=1;app.go(1)}
    else if(n===3){
     ui.selected=jobTarget(ui.f,serverNow());ui.activityPet=ui.selected;ui.caring=!!ui.selected;

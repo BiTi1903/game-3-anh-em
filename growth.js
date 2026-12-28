@@ -1,6 +1,6 @@
-import {gameDate} from './clock.js?v=3f36dc1eb8db';
-import {exp,gainExp} from './experience.js?v=3f36dc1eb8db';
-import {derive,numbers,table} from './numbers.js?v=3f36dc1eb8db';
+import {gameDate} from './clock.js?v=fc66e2c5772d';
+import {exp,gainExp} from './experience.js?v=fc66e2c5772d';
+import {derive,numbers,table} from './numbers.js?v=fc66e2c5772d';
 export const missions=[
  ['cook','Làm xong 1 món',1,120,2],
  ['serve','Phục vụ 1 khách',1,130,3],
@@ -45,7 +45,10 @@ export function resetDaily(user,date=gameDate()){
  if(user.daily?.date!==date)user.daily={date,claimed:[],done:[]};
  const d=user.daily;
  d.done??=[];d.claimed??=[];
- if(!d.upgrade&&[0,1].every(i=>user.gun?.[i]?.length===3&&user.gun[i].every(n=>n>=4)))d.master=true;
+ // The gun shop upgrades the gun of the character in play. With nothing left to
+ // upgrade there, a match of Đấu súng does the mission instead.
+ const gun=user.gun?.[user.hero];
+ if(!d.upgrade&&gun?.length===3&&gun.every(n=>n>=4))d.master=true;
  user.tasksDone??=0;
  for(const [key] of missions)d[key]??=0;
  return d
@@ -53,7 +56,7 @@ export function resetDaily(user,date=gameDate()){
 export function advanceTasks(user,add={},date){
  const d=resetDaily(user,date),before=rank(user),fresh=[];
  for(const [key,,target] of missions){
-  d[key]+=Math.max(0,Number(key==='upgrade'&&d.master?add.play:add[key])||0);
+  d[key]+=Math.max(0,Number(key==='upgrade'&&d.master?(add.upgrade||0)+(add.duel||0):add[key])||0);
   if(d[key]>=target&&!d.done.includes(key)){
    d.done.push(key);user.tasksDone++;gainExp(user,exp.mission);fresh.push(key)
   }

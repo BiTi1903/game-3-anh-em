@@ -1,11 +1,11 @@
 // What the player has opened and what a pet is free to do.
 // Questions about the save only: nothing here draws or changes anything.
-import {away,farmAccess,floors,gates,petLevel,pointsText,rowOf,rowStart,seedCost,shiftFor,tabNeed,tierOf,tiers} from './farm.js?v=3f36dc1eb8db';
-import {site} from './site.js?v=3f36dc1eb8db';
-import {isOpen,lockText} from './journey.js?v=3f36dc1eb8db';
-import {pinned} from './garden-guide.js?v=3f36dc1eb8db';
-import {petGrade} from './pet-traits.js?v=3f36dc1eb8db';
-import {tabs} from './farm-shared.js?v=3f36dc1eb8db';
+import {away,farmAccess,floors,gates,petLevel,pointsText,rowOf,rowStart,seedCost,shiftFor,tabNeed,tierOf,tiers} from './farm.js?v=fc66e2c5772d';
+import {site} from './site.js?v=fc66e2c5772d';
+import {isOpen,lockText} from './journey.js?v=fc66e2c5772d';
+import {pinned} from './garden-guide.js?v=fc66e2c5772d';
+import {petGrade} from './pet-traits.js?v=fc66e2c5772d';
+import {tabs} from './farm-shared.js?v=fc66e2c5772d';
 
 export function farmStatus(app){
  const {ui,user,rowsShown}=app;
@@ -27,6 +27,8 @@ export function farmStatus(app){
  const tabFeatures=['farm','workshop','orders','pets','farmQuests'];
  const unlocked=i=>!closedTab(i)&&open(tabFeatures[i])&&farmAccess(ui.f,'tab',i);
  const lockReason=i=>closedTab(i)?'Tạm đóng':!open(tabFeatures[i])?lockText(tabFeatures[i]):pointsText(ui.f,tabNeed(i))+' để mở '+tabs[i];
+ // '' when Tàu mây can be used, else what it still waits for.
+ const cargoLock=()=>ui.f.cargo?'':!open('cargo')?lockText('cargo'):ui.f.harvests<gates.crate?pointsText(ui.f,gates.crate)+' để mở Tàu mây':'';
  const newKeeper=()=>ui.f.harvests<floors[1]&&ui.f.hatched.length<=1&&!ui.f.fed[1]&&!ui.f.trip;
  const beginner=()=>!ui.f.hatched.length&&(!ui.f.nest||ui.f.nest.index===0);
  const firstHome=()=>ui.f.harvests<gates.cook&&ui.f.hatched.length===1&&!ui.f.nest&&!ui.f.trip;
@@ -47,7 +49,7 @@ export function farmStatus(app){
  const visibleSpecies=()=>[...ui.f.hatched].sort(byGrade);
  const jobOf=k=>ui.f.trip?.id===k?ui.f.trip:shiftFor(ui.f,k);
  return {
-  currentRow,idle,selectRow,owned,levelOf,byGrade,open,hasTrip,tabFeatures,unlocked,lockReason,newKeeper,beginner,firstHome,firstRun,nextPlot,
+  currentRow,idle,selectRow,owned,levelOf,byGrade,open,hasTrip,tabFeatures,unlocked,lockReason,cargoLock,newKeeper,beginner,firstHome,firstRun,nextPlot,
   plotLabel,missing,reserved,visibleSpecies,jobOf
  };
 }

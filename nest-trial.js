@@ -1,8 +1,8 @@
 // A finish on trial. The home wears it at once, so that nobody buys a paper, a roof or a door from
 // a small picture. The plan, the score and the save never learn of it.
-import {openings} from './nest-data.js?v=3f36dc1eb8db';
-import {edge,sidesOf,storey,tally} from './nest-rules.js?v=3f36dc1eb8db';
-import {inWay,reach} from './nest-hands.js?v=3f36dc1eb8db';
+import {openings} from './nest-data.js?v=fc66e2c5772d';
+import {edge,sidesOf,storey,tally} from './nest-rules.js?v=fc66e2c5772d';
+import {inWay,reach} from './nest-hands.js?v=fc66e2c5772d';
 
 export function nestTrial(app){
  const {ui,tone,toast,find,scope,touched,paints,usable,done,side,hint,drawer}=app;

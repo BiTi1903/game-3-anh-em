@@ -1,9 +1,9 @@
-import {turnMs,showClock} from './turn-clock.js?v=3f36dc1eb8db';
-import {tableExp} from './experience.js?v=3f36dc1eb8db';
-import {present} from './frame-meter.js?v=3f36dc1eb8db';
-import {kickButton,sure} from './kick.js?v=3f36dc1eb8db';
-import {wayOut} from './art.js?v=3f36dc1eb8db';
-import {rack,physics,strike,step,R,W,H,placeCue,expireShot,aimContact} from './pool-physics.js?v=3f36dc1eb8db';
+import {turnMs,showClock} from './turn-clock.js?v=fc66e2c5772d';
+import {tableExp} from './experience.js?v=fc66e2c5772d';
+import {present} from './frame-meter.js?v=fc66e2c5772d';
+import {kickButton,sure} from './kick.js?v=fc66e2c5772d';
+import {wayOut} from './art.js?v=fc66e2c5772d';
+import {rack,physics,strike,step,R,W,H,placeCue,expireShot,aimContact} from './pool-physics.js?v=fc66e2c5772d';
 export {rack,physics,strike};
 const colors=['#fff9e7','#ffce17','#2669dd','#ed3043','#763ebb','#ff822c','#139c76','#973752','#181e31'];
 export function openTable({root,user,save,onBack,tone,offline,esc,copy,toast,joinCode,tableChanged,invite}){
@@ -16,7 +16,7 @@ export function openTable({root,user,save,onBack,tone,offline,esc,copy,toast,joi
   btn('local','Hai người một máy','yellow')+'<small>'+turnMs/1000+' giây mỗi lượt. Kéo lùi rồi thả để đánh. Chạm đúng nhóm trước, sau đó phải có bi vào lỗ hoặc chạm băng. Dọn hết nhóm rồi đánh bi 8. Phạm lỗi hoặc hết giờ, đối thủ được đặt bi trắng.</small></section></div>';
  let cloth,clothKey,clock,deadline,turnLabel,placement;
  let board,c,pick,status,g,aim,portrait,scale,raf,prev,observer,elapsed=0;
- let room,request,timer,closed=false,sending=false,polling=false,confirming=false,settled=null,unlockAt=0;
+ let room,request,timer,closed=false,sending=false,polling=false,confirming=false,heldAt=0,settled=null,unlockAt=0;
  function mount(pockets){
   root.innerHTML='<div class="pool"><header>'+btn('exit',wayOut('Chọn trò'))+'<b>'+(room?'Bida · '+pockets+' lỗ':'Bida · 2 người')+'</b>'+
    (room?btn('copy',room.code):select)+'</header><div class="poolScore"><span role="status"></span><time></time></div><canvas aria-label="Bàn bida. Kéo lùi rồi thả để đánh."></canvas>'+
@@ -262,7 +262,7 @@ export function openTable({root,user,save,onBack,tone,offline,esc,copy,toast,joi
    else if(!room)for(const b of root.querySelectorAll('.cardMenu button'))b.disabled=true
   }
   try{
-   request??=(await import('./duels.js?v=3f36dc1eb8db')).request;
+   request??=(await import('./duels.js?v=fc66e2c5772d')).request;
    if(closed)return;
    const next=await request({op,kind:'pool',code,seq,...extra});
    if(closed){if(!code)leave(next.code);return}
@@ -282,8 +282,10 @@ export function openTable({root,user,save,onBack,tone,offline,esc,copy,toast,joi
   }
  }
  function back(){
-  if(!room){onBack();return}
+  if(!room&&(!board||g.winner!=null)){onBack();return}
   confirming=!confirming;aim=null;
+  // Two players at one table keep the time of their turn while the question is up.
+  if(!room){if(confirming)heldAt=Date.now();else deadline+=Date.now()-heldAt}
   if(!confirming){q('.poolConfirm')?.remove();if(board)paint();return}
   root.insertAdjacentHTML('beforeend','<div class="poolConfirm"><div><b>Rời bàn bida?</b><p>Ván đang chơi sẽ kết thúc.</p>'+btn('stay','Ở lại')+btn('leave','Rời bàn','yellow')+'</div></div>')
  }
@@ -303,7 +305,7 @@ export function openTable({root,user,save,onBack,tone,offline,esc,copy,toast,joi
  };
  root.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('.joinCards input'))q('[data-pool=join]').click()};
  const ticker=setInterval(()=>{
-  if(!board||g.rolling||g.winner!=null||Date.now()<unlockAt)return;
+  if(!board||g.rolling||g.winner!=null||Date.now()<unlockAt||confirming&&!room)return;
   if(clock.hidden)paint();
   if(!showClock(clock,deadline))return;
   placement=aim=null;

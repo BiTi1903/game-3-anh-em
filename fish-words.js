@@ -1,12 +1,12 @@
 // Words, small buttons and times that every page of the fish tank uses.
-import {serverNow} from './clock.js?v=3f36dc1eb8db';
-import {places} from './places.js?v=3f36dc1eb8db';
-import {amount} from './resources.js?v=3f36dc1eb8db';
-import {dishes,bag,fishTasks} from './fish-food.js?v=3f36dc1eb8db';
-import {gradeName} from './grade-name.js?v=3f36dc1eb8db';
-import {byRarity} from './fish-guide.js?v=3f36dc1eb8db';
-import {species,fishGrade,dives} from './aquarium.js?v=3f36dc1eb8db';
-import {glyph} from './scene-ui.js?v=3f36dc1eb8db';
+import {serverNow} from './clock.js?v=fc66e2c5772d';
+import {places} from './places.js?v=fc66e2c5772d';
+import {amount} from './resources.js?v=fc66e2c5772d';
+import {dishes,bag,fishTasks} from './fish-food.js?v=fc66e2c5772d';
+import {gradeName} from './grade-name.js?v=fc66e2c5772d';
+import {byRarity} from './fish-guide.js?v=fc66e2c5772d';
+import {species,fishGrade,dives} from './aquarium.js?v=fc66e2c5772d';
+import {glyph} from './scene-ui.js?v=fc66e2c5772d';
 
 export const btn=(op,text,id=0,off=false,form)=>'<button data-reef="'+op+'" data-id="'+id+'"'+(form?' data-form="'+form+'"':'')+(off?' disabled':'')+'>'+text+'</button>';
 export const closeBook='<button data-reef="close" aria-label="Về">'+glyph('back')+'Về</button>';
@@ -27,7 +27,7 @@ export const dishMark=grade=>amount(feedType(grade),'');
 export const travelTime=s=>[s>=60?Math.floor(s/60)+' phút':'',s%60?s%60+' giây':''].filter(Boolean).join(' ');
 export const tips=[
  'Chạm ảnh để chọn cá, số sau dấu # là mã riêng của mỗi con. Thanh xanh là tốt, vàng là cần để ý, đỏ là thấp. Cho ăn đều để cá lên cấp và thân thiết hơn, đủ điều kiện thì nâng bậc để có thêm ngọc mỗi bữa. Bể phụ hiện ra khi bể đầy.',
- 'Ở đây chỉ có những loài bể của bạn nuôi được. Bóng đen là loài chưa gặp. Một số loài cần thêm vỏ ốc từ chuyến lặn. Nâng bể để tăng chỗ và bán thêm loài mới. Cá nuôi lớn bán được giá hơn, tối đa nửa giá mua.',
+ 'Ở đây chỉ có những loài bể của bạn nuôi được. Bóng đen là loài chưa gặp. Một số loài cần thêm vỏ ốc từ chuyến lặn. Nâng bể để tăng chỗ và bán thêm loài mới. Giá bán tùy loài, cấp và dạng cá, xem giá trước khi bán.',
  'Chọn cá bố/mẹ ngay phía trên rồi chọn bạn ghép. Cả hai cần cấp 2 và đang ở bể. Công thức lai loài mới luôn hiện trên cùng. Cá bố mẹ vẫn ở lại bể.',
  'Mỗi chuyến lặn nhận ngọc và vỏ ốc. Khi cá trở về, nhận quà để tính một lượt khảo sát. Đủ lượt sẽ có quà thêm.',
  'Lặn lần đầu để mở vùng biển. Chọn Dời, chọn hàng rồi chạm trong bể để đặt đồ. Thu hồi được hoàn nửa giá.',

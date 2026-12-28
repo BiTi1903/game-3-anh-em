@@ -1,12 +1,13 @@
-import {missionOrder,progress} from './growth.js?v=3f36dc1eb8db';
-import {isOpen,missionFeature,paced} from './journey.js?v=3f36dc1eb8db';
-import {mysteryRow} from './mystery-panel.js?v=3f36dc1eb8db';
-import {farmDay} from './farm.js?v=3f36dc1eb8db';
-import {serverNow} from './clock.js?v=3f36dc1eb8db';
-import {exp} from './experience.js?v=3f36dc1eb8db';
+import {missionOrder,progress} from './growth.js?v=fc66e2c5772d';
+import {isOpen,missionFeature,paced} from './journey.js?v=fc66e2c5772d';
+import {mysteryRow} from './mystery-panel.js?v=fc66e2c5772d';
+import {farmDay} from './farm.js?v=fc66e2c5772d';
+import {serverNow} from './clock.js?v=fc66e2c5772d';
+import {exp} from './experience.js?v=fc66e2c5772d';
+import {isShut} from './site.js?v=fc66e2c5772d';
 
 export function missionTarget(key,daily,user={}){
- if(key==='play'&&!isOpen(user,'map'))return 'bloom';
+ if(key==='play'&&(!isOpen(user,'map')||isShut('map')))return 'bloom';
  if(key==='harvest')return 'farm';
  if(key==='mill')return 'workshop';
  if(key==='petMeal'||key==='islandJob')return 'pets';
@@ -15,6 +16,8 @@ export function missionTarget(key,daily,user={}){
  if(['play','kills','upgrade'].includes(key))return 'map';
  return key==='garden'||key==='gardens'?'maze':'kitchen'
 }
+// What the kitchen should have ready for a mission: open for guests, or a pinned recipe.
+export const kitchenWish=key=>({serve:{mode:'serve'},happy:{mode:'serve'},tea:{recipe:0},pizza:{recipe:1}})[key]||null;
 
 export function missionPanel(user,act,ic){
  const {daily}=user;
@@ -22,9 +25,9 @@ export function missionPanel(user,act,ic){
  const shown=key=>isOpen(user,missionFeature(key))||daily[key]>0;
  const rows=missionOrder(daily,shown).map(([[k,title,count,coins,gems],i])=>{
   const claimed=daily.claimed.includes(k),ready=daily[k]>=count;
-  const name=k==='upgrade'&&daily.master?'Đấu với súng tối đa':title;
+  const name=k==='upgrade'&&daily.master?'Hoàn thành '+count+' trận Đấu súng':title;
   const rewards=ic('coin')+coins+' '+ic('gem')+gems;
-  const button=claimed?act('reward','Đã nhận','light',i,true):ready?act('reward','Nhận','yellow',i):act('questGo',daily[k]+'/'+count+' ›','blue',i);
+  const button=claimed?act('reward','Đã nhận','light',i,true):ready?act('reward','Nhận','yellow',i):isShut(missionTarget(k,daily,user))?act('questGo','Tạm đóng','light',i,true):act('questGo',daily[k]+'/'+count+' ›','blue',i);
   return '<div class="row"><div>'+name+'<small>'+rewards+'</small></div>'+button+'</div>'
  }).join('');
  const prizes=user.lastRewards?.length?act('lastPrizes','Xem quà vừa mở','light'):'';

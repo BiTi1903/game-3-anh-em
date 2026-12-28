@@ -1,9 +1,9 @@
 // A match from start to reward: launch, pause, results and the receipt of the server.
-import {emblem} from './farm-art.js?v=3f36dc1eb8db';
-import {battleReward} from './battle-rewards.js?v=3f36dc1eb8db';
-import {matchReward} from './recipes.js?v=3f36dc1eb8db';
-import {drawFaces,face,ic} from './art.js?v=3f36dc1eb8db';
-import {paperRain} from './paper-rain.js?v=3f36dc1eb8db';
+import {emblem} from './farm-art.js?v=fc66e2c5772d';
+import {battleReward} from './battle-rewards.js?v=fc66e2c5772d';
+import {matchReward} from './recipes.js?v=fc66e2c5772d';
+import {drawFaces,face,ic} from './art.js?v=fc66e2c5772d';
+import {paperRain} from './paper-rain.js?v=fc66e2c5772d';
 
 export function lobbyMatch(app){
  const {ui,user,$,modal,closed,resetMissions,earn,save,fmt,esc,act,toast,tone,audio,me,owner,people,cloud,closeMaze,refresh,panel}=app;
@@ -63,7 +63,7 @@ export function lobbyMatch(app){
   if(ui.stats||!ui.running)return;
   ui.stats=frame;ui.completed=owner()&&!!ui.connection;ui.running=false;
   const {xp,coins}=battleReward('bloom',{id:me()},frame.winner);
-  resetMissions();if(!serverRound){user.rounds++;user.xp+=xp;user.coins+=coins}
+  resetMissions();user.blooms=(user.blooms||0)+1;if(!serverRound){user.rounds++;user.xp+=xp;user.coins+=coins}
   earn({play:1});save();tone(frame.winner===me()?'bloomWin':'bloomEnd');
   const won=frame.winner===me(),rows=[...frame.p].sort((a,b)=>b.hp-a.hp).map(p=>{
    const {name='Người chơi',hero=0,look}=team.find(q=>q.id===p.id)||{};
@@ -78,7 +78,7 @@ export function lobbyMatch(app){
   const {win}=matchReward(serverRound?{...user}:user,sorted,self,!!ui.connection&&sorted.some(p=>p.id!==me()&&!p.bot));
   const {xp,coins:reward}=battleReward('arena',self,win?self.id:-1);
   if(!serverRound){user.rounds++;user.kills+=self.k;user.xp+=xp;user.coins+=reward}
-  earn({play:1,kills:self.k});save();tone(win?'arenaWin':'arenaEnd');
+  earn({play:1,duel:1,kills:self.k});save();tone(win?'arenaWin':'arenaEnd');
   const level=(a,b)=>a.k===b.k&&a.d===b.d,[top,next]=sorted,tie=!top.k||!!next&&level(top,next);
   standings(win?'Bạn thắng!':tie?'Hòa!':esc(top.name)+' thắng!','+'+fmt(reward)+' vàng · +'+fmt(xp)+' EXP',['Hạ gục','Bị hạ'],sorted.map(p=>({id:p.id,name:p.name,hero:p.hero,look:p.look,k:p.k,d:p.d,cells:[p.k,p.d]})),level,win);
   if(ui.connection&&!ui.inflight)app.schedule()

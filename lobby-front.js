@@ -1,17 +1,17 @@
 // What the lobby shows around the character: header, dock, name plates and the room.
-import {kickButton} from './kick.js?v=3f36dc1eb8db';
-import {showScenery} from './fashion-scenes.js?v=3f36dc1eb8db';
-import {emblem} from './farm-art.js?v=3f36dc1eb8db';
-import {giftIcon} from './resources.js?v=3f36dc1eb8db';
-import {farmDay} from './farm.js?v=3f36dc1eb8db';
-import {giftReady,reachesEggs} from './mystery-egg.js?v=3f36dc1eb8db';
-import {missions} from './growth.js?v=3f36dc1eb8db';
-import {evolution} from './player.js?v=3f36dc1eb8db';
-import {offline} from './profile.js?v=3f36dc1eb8db';
-import {serverNow} from './clock.js?v=3f36dc1eb8db';
-import {levelProgress} from './experience.js?v=3f36dc1eb8db';
-import {isOpen} from './journey.js?v=3f36dc1eb8db';
-import {drawFaces,face,ic} from './art.js?v=3f36dc1eb8db';
+import {kickButton} from './kick.js?v=fc66e2c5772d';
+import {showScenery} from './fashion-scenes.js?v=fc66e2c5772d';
+import {emblem} from './farm-art.js?v=fc66e2c5772d';
+import {giftIcon} from './resources.js?v=fc66e2c5772d';
+import {farmDay} from './farm.js?v=fc66e2c5772d';
+import {giftReady,reachesEggs} from './mystery-egg.js?v=fc66e2c5772d';
+import {missions} from './growth.js?v=fc66e2c5772d';
+import {evolution} from './player.js?v=fc66e2c5772d';
+import {offline} from './profile.js?v=fc66e2c5772d';
+import {serverNow} from './clock.js?v=fc66e2c5772d';
+import {levelProgress} from './experience.js?v=fc66e2c5772d';
+import {isOpen} from './journey.js?v=fc66e2c5772d';
+import {drawFaces,face,ic} from './art.js?v=fc66e2c5772d';
 
 export function lobbyFront(app){
  const {ui,user,$,playerName,resetMissions,drawFame,drawNest,save,fmt,esc,act,toast,tone,me,owner,people}=app;
@@ -35,7 +35,10 @@ export function lobbyFront(app){
   for(const {target,contentRect} of entries){
    const name=target.querySelector('.fullName');
    if(name&&contentRect.width&&name.offsetWidth){
-    name.style.scale=Math.min(1,contentRect.width/name.offsetWidth)+' 1'
+    // Letters squeezed any further cannot be read: a longer name ends in dots.
+    const least=.78,fits=contentRect.width/name.scrollWidth;
+    name.style.maxWidth=fits<least?contentRect.width/least+'px':'';
+    name.style.scale=Math.min(1,Math.max(least,fits))+' 1'
    }
   }
  });

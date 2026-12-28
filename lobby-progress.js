@@ -1,16 +1,16 @@
 // What the player has reached: tasks, levels, the doors that open and the save after each change.
-import {discoveryLevel} from './discoveries.js?v=3f36dc1eb8db';
-import {site} from './site.js?v=3f36dc1eb8db';
-import {advanceTasks,milestones,rank,resetDaily} from './growth.js?v=3f36dc1eb8db';
-import {evolution} from './player.js?v=3f36dc1eb8db';
-import {symbol} from './symbols.js?v=3f36dc1eb8db';
-import {newItems,showPrizes,unlocked} from './unlocks.js?v=3f36dc1eb8db';
-import {gameDate} from './clock.js?v=3f36dc1eb8db';
-import {levelOf} from './experience.js?v=3f36dc1eb8db';
-import {offline,profileKey} from './profile.js?v=3f36dc1eb8db';
-import {mayRise} from './nest-note.js?v=3f36dc1eb8db';
-import {doorNeed} from './door-needs.js?v=3f36dc1eb8db';
-import {doorNotes,doorOf,featureNames,featureOf,goals,isOpen,journeyHint,lockText,opensBetween,paced,settleGoals,spotOf,waitingGifts} from './journey.js?v=3f36dc1eb8db';
+import {discoveryLevel} from './discoveries.js?v=fc66e2c5772d';
+import {site} from './site.js?v=fc66e2c5772d';
+import {advanceTasks,milestones,rank,resetDaily} from './growth.js?v=fc66e2c5772d';
+import {evolution} from './player.js?v=fc66e2c5772d';
+import {symbol} from './symbols.js?v=fc66e2c5772d';
+import {newItems,showPrizes,unlocked} from './unlocks.js?v=fc66e2c5772d';
+import {gameDate} from './clock.js?v=fc66e2c5772d';
+import {levelOf} from './experience.js?v=fc66e2c5772d';
+import {offline,profileKey} from './profile.js?v=fc66e2c5772d';
+import {mayRise} from './nest-note.js?v=fc66e2c5772d';
+import {doorNeed} from './door-needs.js?v=fc66e2c5772d';
+import {doorNotes,doorOf,featureNames,featureOf,goals,isOpen,journeyHint,lockText,opensBetween,paced,settleGoals,spotOf,waitingGifts} from './journey.js?v=fc66e2c5772d';
 
 export function lobbyProgress(app){
  const {ui,user,$,closed,toast,tone,cloud,openMode}=app;
@@ -37,7 +37,7 @@ export function lobbyProgress(app){
   return news
  }
  // What can be played now comes first, a door that waits for something else last.
- const byReady=doors=>doors.toSorted((a,b)=>!!doorNeed(user,a)-!!doorNeed(user,b));
+ const byReady=doors=>doors.toSorted((a,b)=>!!doorNeed(user,a,offline)-!!doorNeed(user,b,offline));
  function drawJourney(){
   const lobby=$('#lobby'),chip=$('#goal'),hint=journeyHint(user);
   lobby.dataset.hold=['ranks','cameraMenu'].filter(k=>!isOpen(user,featureOf(k))).join(' ');
@@ -51,7 +51,7 @@ export function lobbyProgress(app){
   const door=$('#greenhouse');
   door.hidden=!isOpen(user,'guard')||site.closed.includes('guard');
   if(door.hidden)return;
-  const {doorSign}=await import('./guard-door.js?v=3f36dc1eb8db'),{title,goal,gift,lit}=doorSign(user),mark=door.querySelector('.lit');
+  const {doorSign}=await import('./guard-door.js?v=fc66e2c5772d'),{title,goal,gift,lit}=doorSign(user),mark=door.querySelector('.lit');
   door.lastElementChild.innerHTML='<em>Vườn Hộ Vệ</em><b>'+title+'<i> · '+goal+'</i></b>'+(gift?'<small class="gift">'+gift+'</small>':'');
   door.setAttribute('aria-label','Vườn Hộ Vệ. '+[title,goal,gift].filter(Boolean).join('. '));
   mark.hidden=lit<0;if(lit>=0)mark.src='art/guard-mark'+lit+'.webp'
@@ -80,7 +80,7 @@ export function lobbyProgress(app){
   if(!doors.length)return;
   const d=document.createElement('dialog');
   d.id='prizes';d.className='newDoors';d.setAttribute('aria-labelledby','doorTitle');
-  const needs=doors.map(k=>doorNeed(user,k)),ready=needs.filter(need=>!need).length,wait=doors.length-ready;
+  const needs=doors.map(k=>doorNeed(user,k,offline)),ready=needs.filter(need=>!need).length,wait=doors.length-ready;
   const count=ready?'Chơi được ngay '+ready+' tính năng'+(wait?' · '+wait+' mục cần thêm một bước':''):'Thêm một bước nữa là dùng được';
   // Every door has its own button. One that still waits says what is missing.
   d.innerHTML='<div class="prizeHeader"><h2 id="doorTitle">Lên cấp '+ui.shownLevel+'!</h2><p>'+count+'</p></div><div class="prizeList">'+
@@ -95,7 +95,8 @@ export function lobbyProgress(app){
  // `goal`: the one that sent the player there. It may be done at another spot.
  function goDoor(key,goal){
   const action=doorOf(key),spot=spotOf(key,goal);
-  if(closed(action))return;
+  if(closed(key)||closed(action))return;
+  if(key==='visits'&&offline){toast('Ghé thăm bạn cần chơi online. Mở game có mạng và đăng nhập để dùng.');return}
   if(!spot)return app.handlers[action]();
   return action==='fish'?app.openSide(app.loadTank,null,true,undefined,undefined,undefined,spot):app.visitFarm({spot})
  }
@@ -123,7 +124,7 @@ export function lobbyProgress(app){
   user.look[51]=evolution(user);return cloud.save(wait)
  }
  function openBook(source){
-  openMode(()=>import('./tour.js?v=3f36dc1eb8db'),m=>{
+  openMode(()=>import('./tour.js?v=fc66e2c5772d'),m=>{
    if(source!=='quests'&&document.querySelector('dialog[open]'))return;
    ui.shownPage=discoveryLevel(user);
    m.discover(user,tone,source).then(action=>{

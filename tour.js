@@ -1,22 +1,25 @@
-import {discoveryLevel,discoveryPage,portraitPosition,eggName} from './discoveries.js?v=3f36dc1eb8db';
-import {icon as symbol} from './game-menu.js?v=3f36dc1eb8db';
-import {glyph} from './scene-ui.js?v=3f36dc1eb8db';
-import {places} from './places.js?v=3f36dc1eb8db';
+import {discoveryLevel,discoveryPage,portraitPosition,eggName} from './discoveries.js?v=fc66e2c5772d';
+import {icon as symbol} from './game-menu.js?v=fc66e2c5772d';
+import {glyph} from './scene-ui.js?v=fc66e2c5772d';
+import {places} from './places.js?v=fc66e2c5772d';
+import {offline} from './profile.js?v=fc66e2c5772d';
+import {lockText} from './journey.js?v=fc66e2c5772d';
 
 // Each step names the feature that has to be open before it is shown.
 const allSteps=[
  ['#goal','quest','Mục tiêu','Làm mục tiêu ở đây để nhận nhiều EXP. Lên cấp sẽ mở thêm đảo và trò mới.'],
  ['#menu [data-act=dress]','shirt','Thời trang','Thử đồ miễn phí, mua ngay tại chỗ bằng vàng hoặc làm nhiệm vụ để mở. Chọn đồ rồi chạm <b>Mặc ngay</b>.'],
- ['#map','pad','Chế độ chơi','Chọn trò để chơi ngay. Chạm <b>Tạo phòng</b> để mời bạn.'],
+ ['#map','pad','Chế độ chơi','Chọn trò để chơi ngay. '+(offline?'Chơi với máy hoặc hai người một máy.':'Chạm <b>Tạo phòng</b> để mời bạn.')],
  ['#menu [data-act=quests]','quest','Nhiệm vụ','Mỗi nhiệm vụ xong cho vàng, kim cương và EXP.'],
- ['#isles','sprout',places.farm,'Vào Đảo Kỳ Bí → '+places.farm+'. Gieo cà rốt, tưới rồi thu hoạch. Chế biến ở <b>Xưởng</b> để có thức ăn.','farm'],
+ ['#isles','sprout',places.farm,'Vào Đảo Kỳ Bí → '+places.farm+'. Gieo cà rốt, tưới rồi thu hoạch. Chế biến ở <b>Xưởng</b> để có thức ăn.','farm','workshop'],
  ['#isles','pet',places.pets,'Vào Đảo Kỳ Bí → '+places.pets+'. Ấp trứng, rồi chạm hình Pet trong danh sách để cho ăn. Chạm lại để bỏ chọn.','pets'],
  ['#isles','fish',places.fish,'Vào Đảo Kỳ Bí → '+places.fish+'. Bấm <b>Cho ăn</b>, rồi chạm nước để thả thức ăn. Bấm Dừng để ngắm cá.','fish'],
  ['#map','cook','Bếp','Vào Chọn trò → Bếp. Ghim công thức nếu cần. Mở quán, giao món đúng bàn rồi chạm đồng vàng để thu tiền.','kitchen'],
  ['#map','maze','Mê cung','Vào Chọn trò → Mê cung. Tìm cổng xanh trước đối thủ.','maze']
 ];
 export function tour(tone,open=()=>true){
- const steps=allSteps.filter(([target,,,,feature])=>(!feature||open(feature))&&!document.querySelector(target)?.hidden);
+ const later=key=>key&&!open(key)?' '+lockText(key)+'.':'';
+ const steps=allSteps.map(([at,icon,title,body,feature,next])=>[at,icon,title,body+later(next),feature]).filter(([target,,,,feature])=>(!feature||open(feature))&&!document.querySelector(target)?.hidden);
  return new Promise(resolve=>{
   const d=document.createElement('dialog');d.id='islandTour';d.setAttribute('aria-labelledby','tourTitle');
   d.innerHTML='<div class="beacon"></div><section><div class="tourTop"><b></b><button data-tour="skip">Bỏ qua</button></div><div class="tourStory" aria-live="polite"></div><div class="tourKeys"><button data-tour="prev" class="light" aria-label="Quay lại">'+symbol('prev')+'</button><div></div><button class="yellow" data-tour="next"></button></div></section>';
