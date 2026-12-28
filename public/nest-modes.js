@@ -92,8 +92,9 @@ export function nestModes(app){
   const was=inside;inside=!!ui.scene.rooms(h.f)?.at(h.x,h.z)?.inside;
   if(inside&&!was&&!ui.unpeeked&&(!offered||now-offered>20000)){
    const cam=find('.nsSide [data-do=cam]');if(!cam){inside=false;return}
-   const r=cam.getBoundingClientRect(),b=box.getBoundingClientRect();
-   el.style.left=r.right-b.left+10+'px';el.style.top=r.top-b.top+r.height/2+'px';el.hidden=false;offered=now
+   // The camera buttons may stand in two columns: the words go beside the last one.
+   const r=cam.getBoundingClientRect(),b=box.getBoundingClientRect(),right=Math.max(...[...find('.nsSide').children].map(e=>e.getBoundingClientRect().right));
+   el.style.left=right-b.left+10+'px';el.style.top=r.top-b.top+r.height/2+'px';el.hidden=false;offered=now
   }else if(!inside||now-offered>9000)el.hidden=true
  }
  // How many floors there are to switch between. A visitor sees those that stand
@@ -139,7 +140,7 @@ export function nestModes(app){
  function enterMine(){
   app.closeReview();ui.built=false;ui.outing.cut();ui.trial=null;ui.ctx={kind:'mine'};ui.level=ui.state.level;ui.past=[];ui.ahead=[];ui.home=decode(ui.state.plan,{level:ui.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts});ui.last=picture();ui.unsaved=false;straight();
   ui.scene.view.f=0;ui.onFloor=0;ui.scene.set({walls:['cut','full','low'].includes(ui.state.look.walls)?ui.state.look.walls:'cut'});ui.scene.load(ui.home,ui.level);ui.scene.setAir(openSky(),{now:true,calm:false});
-  ui.scene.leave();count();ui.scene.frameAll({yaw:.62,now:true});setMode('walk')
+  ui.scene.leave();count();ui.scene.frameAll({yaw:.62,now:true});setMode('walk');app.askHearts()
  }
  async function furnish(way,rest,list,from=.4,to=.76){
   const kinds=[...new Map(list.map(it=>[it.id+':'+it.c,it])).values()];let clay=false;

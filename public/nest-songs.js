@@ -116,6 +116,7 @@ export const songs=[
   ['roll',.5,'Am:4 Am Am Dm | Am E Am Dm | Am E Am Am | Dm Am'])
 ];
 export const songOf=id=>songs.find(s=>s.id===id);
+export const isSong=id=>typeof id==='string'&&!!songOf(id);
 
 // Both hands in seconds: right [{t, m, d}], where notes struck together keep the
 // highest one, and left [{t, m}].

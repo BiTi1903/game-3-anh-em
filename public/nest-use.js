@@ -18,6 +18,8 @@ export const isQuiet=id=>!!chores[id]||!['ride','act','cast'].includes(useOf(id)
 const icons={ride:'wheel',act:'play',cast:'star',lie:'sofa',sit:'sofa',stairs:'up',lamp:'sang',sound:'music'};
 // How near one must be, and how much a piece holds back for a livelier one.
 const reach={ride:1.3,act:1.3,cast:1.3,lie:1,sit:1,stairs:.9,lamp:.9,sound:.9},shy={lamp:.45,sound:.3,stairs:.2};
+// A lamp on the ceiling only when there is nothing else at hand.
+const overhead=3;
 // The words on the button for a piece, seen from floor f. `mask` says which seats are taken.
 export function offerOf(it,f,mask=0){
  const id=it.id,kind=useOf(id),n=capacity(id),full=available(id,mask)<0;
@@ -31,7 +33,7 @@ export function nearestOf(list,h,gap){
  for(const it of list){
   const kind=useOf(it.id);if(!kind||it.f!==h.f&&!(kind==='stairs'&&it.f+1===h.f))continue;
   const d=gap(it,kind);if(d>=reach[kind])continue;
-  const x=it.x-h.x,z=it.z-h.z,far=Math.hypot(x,z)||1,ahead=(x*Math.sin(h.yaw)+z*Math.cos(h.yaw))/far,cost=d+(shy[kind]||0)+.22*(1-ahead);
+  const x=it.x-h.x,z=it.z-h.z,far=Math.hypot(x,z)||1,ahead=(x*Math.sin(h.yaw)+z*Math.cos(h.yaw))/far,cost=d+(kind==='lamp'&&items[it.id].kind==='c'&&!it.hung?overhead:shy[kind]||0)+.22*(1-ahead);
   if(cost<least){least=cost;best=it}
  }
  return best

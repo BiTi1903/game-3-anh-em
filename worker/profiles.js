@@ -186,7 +186,7 @@ export async function handleProfile(req,db,ip='local',fresh=false,onHome){
   const prev=row?JSON.parse(row.data):null;
   // A visitor only needs a fresh copy after a visible change, never on a failed save.
   if(onHome&&prev&&u.nest){
-   const visible=v=>{const {level,plan,shine,bridge,finds,share}=v.nest||{};return JSON.stringify([level,plan,shine,bridge,finds,share,v.friends])};
+   const visible=v=>{const {level,plan,shine,bridge,finds,share,allow}=v.nest||{};return JSON.stringify([level,plan,shine,bridge,finds,share,allow,v.friends])};
    changedHome=visible(prev)!==visible(u)
   }
   // Before the first island action, preserve the server's original time
@@ -196,6 +196,8 @@ export async function handleProfile(req,db,ip='local',fresh=false,onHome){
   if(record(u.nest)&&record(prev?.nest?.counts)&&(u.nest.counts===undefined||record(u.nest.counts)))u.nest.counts={...prev.nest.counts,...u.nest.counts};
   // Nor does a page from before houses could move say how far this one went.
   if(record(u.nest)&&u.nest.moved===undefined&&prev?.nest?.moved)u.nest.moved=prev.nest.moved;
+  // Nor whom the owner let in by name, nor which songs were played with three stars.
+  if(record(u.nest))for(const k of ['allow','tunes'])if(u.nest[k]===undefined&&prev?.nest?.[k])u.nest[k]=prev.nest[k];
   if(!u.worldAt)u.worldStart=prev?.worldStart||row?.updated||now;
   const owned=new Set(prev?.purchases||[]);
   const buying=prev&&Array.isArray(u.purchases)&&u.purchases.some(k=>!owned.has(k));

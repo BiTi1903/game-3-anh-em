@@ -14,7 +14,7 @@ export function beautySheet(board,last,here){
  return sheet('Nhà đẹp',tabs(last)+
   '<p class="nsMine">'+icon('trophy')+'<span>'+(mine?'<b>Nhà bạn hạng '+money(mine.rank)+'</b>'+money(mine.n)+' tim '+(last?'tuần trước':'tuần này'):'<b>Nhà bạn chưa có tim '+(last?'tuần trước':'tuần này')+'</b>'+(last?'Tuần này còn '+days+' ngày.':'Rủ bạn bè sang chơi và thả tim nhé.'))+'</span></p>'+
   (homes.length?'<ol class="nsFriends nsBeauty">'+homes.map((h,i)=>row(h,i,here)).join('')+'</ol>':'<p class="nsNote">'+(last?'Tuần trước chưa có nhà nào nhận tim.':'Chưa có nhà nào nhận tim. Ghé nhà bạn bè và thả tim đầu tiên nhé.')+'</p>')+
-  '<p class="nsNote">Ghé nhà ai đẹp thì thả tim, mỗi nhà một tim một tuần, tối đa '+hearts.daily+' tim một ngày. '+(last?'':'Còn '+days+' ngày, sáng thứ Hai đếm lại từ đầu.')+'</p>')
+  '<p class="nsNote">Ghé nhà ai đẹp thì thả tim, mỗi nhà một tim một tuần, tối đa '+hearts.daily+' tim một ngày. '+(last?'':'Còn '+days+' ngày, sáng thứ Hai đếm lại từ đầu.')+' Ba nhà đứng đầu đeo cúp trên bảng tên suốt tuần sau.'+'</p>')
 }
 
 export function nestBeauty(app){
@@ -23,10 +23,14 @@ export function nestBeauty(app){
  // How many hearts the home on screen has, asked once on every arrival.
  async function askHearts(){
   const {id}=ui.ctx;ui.love=null;
+  if(app.mine()&&ui.medal===undefined&&visit&&!offline){
+   ui.medal=0;const cup=await visit({garden:'medal'}).catch(()=>null);
+   if(cup?.medal&&ui.alive){ui.medal=cup.medal;app.bar()}return
+  }
   if(ui.ctx.kind!=='guest'||!visit||offline)return;
   const got=await visit({garden:'hearts',target:id}).catch(()=>null);
   if(!got||!ui.alive||ui.ctx.id!==id)return;
-  ui.love={...got,id};visitor()
+  ui.love={...got,id};visitor();if(got.medal)app.bar()
  }
  async function love(){
   const {id,name}=ui.ctx;if(busy||ui.love?.id!==id)return;

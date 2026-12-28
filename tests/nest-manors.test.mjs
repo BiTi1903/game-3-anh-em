@@ -57,6 +57,11 @@ test('The server charges for a grand home once and gives nothing away',()=>{
  const old=structuredClone(prev);delete old.nest.manors;assert.equal(validNest(prev,old),0);assert.equal(validNest(old,old),0)
 });
 
+test('Diamonds are asked for a grand home, not again for what it brings',()=>{
+ const m=manors.nganha,prev=before(m.level),id=Object.keys(items).find(k=>items[k].gems&&!m.own[k]);m.own[id]=1;
+ try{const next=bought(prev,m.id);assert.equal(nestGems(next,prev),m.gems);next.nest.own[id]++;assert.equal(nestGems(next,prev),m.gems+items[id].gems)}finally{delete m.own[id]}
+});
+
 test('Towers stand at the outer corners and never come down through a room',()=>{
  const home=decode(manors.hoanggia.plan,{level:15}),cells=[...home.floors[1].tiles.values()].map(t=>[t.x,t.z]),corners=cornersOf(cells);
  assert.equal(corners.length,4);

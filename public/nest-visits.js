@@ -58,8 +58,9 @@ export function nestVisits(app){
    catch(e){if(turn===asking&&ui.alive)toast(e.message||'Chưa tải được danh sách bạn. Thử lại nhé.')}
   },450)
  }
- function enterGuest(id,who,nest,next){
-  rememberFriend(id);shut();ui.outing.cut();ui.level=nest.level;ui.home=next;ui.ctx={kind:'guest',locked:nest.locked||'',bridge:nest.bridge,id,name:who,score:nest.score,shine:nest.shine,finds:nest.finds};lane?.keep(id,who,nest);ui.last=picture();ui.past=[];ui.ahead=[];
+ // `tour` is a look at a home of the weekly board: its owner is no friend for that.
+ function enterGuest(id,who,nest,next,tour){
+  if(!tour)rememberFriend(id);shut();ui.outing.cut();ui.level=nest.level;ui.home=next;ui.ctx={kind:'guest',tour,locked:nest.locked||'',bridge:nest.bridge,id,name:who,score:nest.score,shine:nest.shine,finds:nest.finds};lane?.keep(id,who,nest);ui.last=picture();ui.past=[];ui.ahead=[];
    ui.scene.leave();ui.scene.view.f=0;ui.onFloor=0;ui.scene.load(ui.home,ui.level);ui.scene.setAir(openSky(),{now:true,calm:false});ui.scene.frameAll({yaw:.62,now:true});setMode('walk');app.askHearts();
  }
  async function teleport(target,door){
@@ -139,12 +140,12 @@ export function nestVisits(app){
    console.error(e);if(ui.alive&&ui.ctx.kind==='guest')app.goHome()
   }finally{ui.arriving=null;ui.homing=false;box.classList.remove('homing');way?.close()}
  }
- async function callOn(id){
+ async function callOn(id,tour){
   const way=cover({title:'Thăm nhà bạn',say:'Đang gõ cửa…'});
   try{
    const {nest,name:who}=await visit({garden:'home',target:id});if(!ui.alive||way.open)return;
    const next=decode(nest.plan,{level:nest.level}),rest=sips();way.step(.3,'Đang sang nhà '+who+'…');if(!await furnish(way,rest,next.items,.35,.85)||way.open)return;
-   way.take(null);enterGuest(id,who,nest,next);
+   way.take(null);enterGuest(id,who,nest,next,tour);
    way.step(.92);await ui.scene.prepare(rest);if(!ui.alive)return;await way.done();tone('bloom');if(app.whyLocked())toast(app.whyLocked())
   }catch(e){way.close();if(ui.alive)toast(e.message||'Nhà này tạm đóng cửa.')}
  }

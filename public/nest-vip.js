@@ -19,7 +19,7 @@ export const ranks=[
  {name:'Khách thần tiên',ink:['#fff0c2','#9a6a00'],level:9,stars:95,xp:200,gold:1600,starXp:42,starGold:336}
 ];
 table('nest.ranks',{area:'nest',title:'Khách quý · Bậc và thưởng',name:r=>r.name},ranks,{
- level:['Mở ở cấp nhà',{unit:'cấp',min:1,max:10}],stars:['Tổng sao đơn khách cần có',{unit:'sao'}],
+ level:['Mở ở cấp nhà',{unit:'cấp',min:1,max:15}],stars:['Tổng sao đơn khách cần có',{unit:'sao'}],
  xp:['EXP hoàn thành đơn',pay],gold:['Vàng hoàn thành đơn',gold],starXp:['EXP mỗi sao',pay],starGold:['Vàng mỗi sao',gold]
 });
 payRate(()=>Math.max(...ranks.flatMap(r=>[r.gold/r.xp,r.starGold/r.starXp])));

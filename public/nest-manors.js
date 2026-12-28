@@ -1,10 +1,9 @@
 import {numbers} from './numbers.js';
 import {walls,floors,roofs,openings,skins} from './nest-data.js';
-import {bySquare,counted,draft,encode,lotOf,placed,usedIn} from './nest-rules.js';
+import {bySquare,counted,draft,encode,lotOf,placed,usedIn} from './nest-plan.js';
 // The grand homes of Tổ Ấm. One purchase brings the whole house: its plan, its
 // walls, doors and roof, and the furniture that stands in it. Ids are saved in
-// player profiles: never rename one. nest-rules.js reads this file and this file
-// reads nest-rules.js, so nothing here may look into a plan while it loads.
+// player profiles: never rename one.
 const gold={unit:'vàng',min:1},gem={unit:'kim cương',min:1},step={unit:'cấp',min:1,max:15};
 const n=numbers('nest.manors',{area:'nest',title:'Mẫu nhà trọn bộ',note:'Giá đã gồm nhà và mọi món đồ bày sẵn. Mẫu nhà cần đủ đất và số tầng, nên không mở sớm hơn cấp nhà chứa vừa nó.'},{
  kinh:[45000,'Biệt thự trong suốt',gold],kinhLevel:[5,'Biệt thự trong suốt mở ở cấp nhà',step],
@@ -126,7 +125,7 @@ const plans={
  }
 };
 const said={
- kinh:['Biệt thự trong suốt','Hai tầng vách kính, mái kính bay, hồ bơi và sân gỗ. Đứng đâu cũng thấy trời.'],
+ kinh:['Biệt thự trong suốt','Hai tầng vách kính, mái kính bay, bể vầy và sân gỗ. Đứng đâu cũng thấy trời.'],
  colau:['Lâu đài cổ tích','Tháp mái nhọn cắm cờ, tường đá leo hoa hồng, phòng ngủ công chúa.'],
  phale:['Lâu đài pha lê','Tường, tháp và mái mài từ pha lê, ánh lên bảy sắc khi bạn xoay góc nhìn.'],
  hoanggia:['Cung điện hoàng gia','Vòm lớn dát vàng, cẩm thạch, cầu thang đôi, phòng tiệc và phòng nhạc.'],

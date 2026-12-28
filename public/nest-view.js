@@ -22,6 +22,7 @@ import {picture} from './nest-guide-art.js';
 import {petNames} from './pet-names.js';
 import {places} from './places.js';
 import {shares} from './nest-share.js';
+import {fest} from './nest-fest.js';
 import {money} from './format.js';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
@@ -65,7 +66,7 @@ const paths={
  works:'M12 21v-7M12 10V7M12 3v1M5 6l2 2M19 6l-2 2M3.500 12.500h2.500M18 12.500h2.500M7.500 16.500l1.500-1.500M16.500 16.500 15 15',
  music:'M9 17.500V5.500l10-2v12M9 17.500a2.600 2.600 0 1 1-5.200 0 2.600 2.600 0 0 1 5.200 0ZM19 15.500a2.600 2.600 0 1 1-5.200 0 2.600 2.600 0 0 1 5.200 0Z',
  wheel:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5ZM3.500 10.500l6.200.700M20.500 10.500l-6.200.700M12 14.500V21',play:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8.500 14c1.800 2.300 5.200 2.300 7 0M9 9.500v.1M15 9.500v.1',
- horn:'M3 10v4h4l7 5V5l-7 5zM17.500 9c1.300 1.800 1.300 4.200 0 6M20 6.500c2.600 3.300 2.600 7.700 0 11',bell:'M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21.500h4M12 5V3',
+ horn:'M3 10v4h4l7 5V5l-7 5zM17.500 9c1.300 1.800 1.300 4.200 0 6M20 6.500c2.600 3.300 2.600 7.700 0 11',pen:'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM13.500 7l3.500 3.500',bin:'M4 7h16M9.500 7V4h5v3M6.500 7l1 13h9l1-13M10.500 11v5M13.500 11v5',bell:'M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21.500h4M12 5V3',
  help:'M8 8.600a4 4 0 1 1 6.200 3.300Q12 13.300 12 15.400M12 20v.1',save:'M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-7h8v7',
  room:'M4 4h16v16H4zM4 13h7M15 20v-4',join:'M3 5h7v14H3zM14 5h7v14h-7zM7.500 12h9M14.500 9.500l2.500 2.500-2.500 2.500M9.500 9.500 7 12l2.500 2.500',alert:'M12 3.500 2.500 20h19zM12 10v4.500M12 17.300v.1',wall:'M3 6h18v12H3zM3 12h18M9 6v6M15 12v6',door:'M6 21V3h12v18M3 21h18M14.500 12v.1',tile:'M4 4h16v16H4zM12 4v16M4 12h16',
  erase:'M9 20h11M4 14 14 4l6 6-9 9H8zM9 9l6 6',ground:'M3 14c4-3 14-3 18 0M3 19c4-3 14-3 18 0M8 11c0-3 1-5 4-7M12 11c0-3 2-4 5-5',
@@ -73,6 +74,8 @@ const paths={
  pause:'M8.500 5v14M15.500 5v14',tri:'M8 4.500 19.500 12 8 19.500z',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3.500 2',ear:'M6.500 9.500a5.500 5.500 0 0 1 11 0c0 4.200-3.800 4.800-3.800 8.200a3 3 0 0 1-5.700 1.300M9.700 10a2.300 2.300 0 0 1 4.600 0c0 1.700-1.800 2-1.800 3.600',tap:'M9 12V5.500a1.900 1.900 0 0 1 3.800 0V11l4.700 1c1.500.400 2.100 1.500 1.800 3L18 21h-7.500l-4.300-6.200c1-1.300 2-1.100 2.800-.300M5 7a6 6 0 0 1 11.500-1.500',ivory:'M3 5h18v14H3zM9 19v-6M15 19v-6M7.500 5v8h3V5M13.500 5v8h3V5',
  hang:'M12 3 6 9M12 3l6 6M4 9h16v11H4z',down:'M12 3v11M8 10l4 4 4-4M4 20h16'
 };
+// The cup of a home that was among the first three of last week.
+export const medal=n=>n?'<i class="nsMedal p'+n+'" role="img" aria-label="Nhà đẹp hạng '+n+' tuần trước" title="Nhà đẹp hạng '+n+' tuần trước">'+icon('trophy')+n+'</i>':'';
 export const icon=k=>'<svg class="nsIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(k==='more'?3.4:2)+'"><path d="'+paths[k]+'"/></svg>';
 export {money};
 export const gold=n=>amount(n);
@@ -306,7 +309,7 @@ export function purseSheet({coins,gems,want,topup,away}){
  return sheet('Vàng và kim cương','<div class="nsWealth"><p class="coin">'+ic('coin')+'<b>'+money(coins)+'</b><small>vàng</small></p><p class="gem">'+ic('gem')+'<b>'+money(gems)+'</b><small>kim cương</small></p></div>'+
   (want?'<p class="nsNote">Bạn còn thiếu <b>'+money(want.n)+' '+units[want.kind]+'</b> để có '+want.name+'.</p>':'')+
   '<h3>Kiếm kim cương</h3><ul class="nsEarn">'+row('check','Nhiệm vụ hằng ngày','Mỗi nhiệm vụ được '+(low<high?low+' đến '+high:high)+' kim cương, ngày nào cũng có việc mới.',go('quests','Mở'))+row('up','Quà lên cấp','Cấp nhân vật càng cao, quà càng nhiều kim cương.',go('journey','Mở'))+(topup?row('plus','Nạp thêm','Nhận kim cương ngay.',go('topup','Nạp')):'')+'</ul>'+
-  '<h3>Kiếm vàng</h3><ul class="nsEarn">'+row('mail','Đơn của khách','Mỗi đơn mới được '+money(nestPay.jobGold)+' vàng, thêm '+money(nestPay.starGold)+' vàng mỗi sao.',away?'':'<button data-do="jobs">Mở</button>')+row('swap','Đổi kim cương',money(give)+' kim cương đổi được '+money(get)+' vàng.',go('wallet','Đổi'))+'</ul>')
+  '<h3>Kiếm vàng</h3><ul class="nsEarn">'+row('mail','Đơn khách','Mỗi đơn mới được '+money(nestPay.jobGold)+' vàng, thêm '+money(nestPay.starGold)+' vàng mỗi sao.',away?'':'<button data-do="jobs">Mở</button>')+row('swap','Đổi kim cương',money(give)+' kim cương đổi được '+money(get)+' vàng.',go('wallet','Đổi'))+'</ul>')
 }
 // `homes` says for each home how cosy it is and how many pieces stand in it.
 export function start(homes){
@@ -362,7 +365,7 @@ export function freshSheet(state,home){
 export function orders(state,{tab,daily,done,user,coins=0,score=0}){
  const vip=tab==='vip',fresh=newJobs(state),dot=k=>fresh.some(i=>isVip(i)===(k==='vip'));
  const tabs='<div class="nsTabs nsKinds" role="group" aria-label="Loại khách">'+[['','Khách quen','mail'],['vip','Khách quý','gem']].map(([k,t,i])=>'<button data-guests="'+k+'" aria-pressed="'+(k===tab)+'">'+icon(i)+t+(dot(k)&&k!==tab?'<em></em>':'')+'</button>').join('')+'</div>';
- return sheet('Đơn của khách',tabs+(vip?nobles(state,{user,coins,score}):regulars(state,daily,done)))
+ return sheet('Đơn khách',tabs+(vip?nobles(state,{user,coins,score}):regulars(state,daily,done)))
 }
 function regulars(state,daily,done){
  const open=openJobs(state),list=[...Array(open).keys()],row=i=>{
@@ -370,7 +373,7 @@ function regulars(state,daily,done){
   return '<li class="'+(stars?'did':'')+'">'+petFace(j.who)+'<div><b>'+j.name+'</b><p>'+j.say+'</p><small>'+(again?'Khách quen hôm nay · ':'')+(stars?starRow(stars):'Thích '+styles[j.like]+' · tặng '+items[j.gift].name.toLowerCase())+'</small></div><button data-job="'+i+'"'+(stars&&!again?'':' class="go"')+'>'+(stars&&!again?'Làm lại':'Nhận')+'</button></li>'
  };
  const today=daily>=0&&!done?[daily]:[],fresh=list.filter(i=>!state.jobs[i+1]),old=list.filter(i=>state.jobs[i+1]&&!today.includes(i));
- return '<p class="nsNote">Khách cho mượn đủ loại đồ, kể cả món bạn chưa mở. Mỗi đơn mới được '+nestPay.jobGold+' vàng, '+nestPay.job+' EXP, thêm '+nestPay.starGold+' vàng mỗi sao và một món quà.</p><ul class="nsJobs">'+[...today,...fresh,...old].map(row).join('')+'</ul>'+(open<everyday&&fresh.length?'<p class="nsNote">Xong một đơn, khách tiếp theo sẽ gõ cửa.</p>':'')
+ return '<p class="nsNote">Khách cho mượn đủ loại đồ, kể cả món bạn chưa mở. Mỗi đơn mới được '+money(nestPay.jobGold)+' vàng, '+nestPay.job+' EXP, thêm '+money(nestPay.starGold)+' vàng mỗi sao và một món quà.</p><ul class="nsJobs">'+[...today,...fresh,...old].map(row).join('')+'</ul>'+(open<everyday&&fresh.length?'<p class="nsNote">Xong một đơn, khách tiếp theo sẽ gõ cửa.</p>':'')
 }
 const skinWord={w:'Giấy dán',f:'Sàn',r:'',o:'',g:'Mặt đất'};
 const skinName=key=>(skinWord[key[0]]?skinWord[key[0]]+' ':'')+skinOf(key).name.replace(/^./,c=>skinWord[key[0]]?c.toLowerCase():c);
@@ -452,22 +455,24 @@ export const findChip=(season,n)=>emblem(season)+'<span><b>Nhặt '+corners[seas
 export const bridgeShop=state=>sheet('Cầu nối nhà','<p class="nsNote">Chọn nửa cầu phía nhà mình. Nửa bên kia do bạn chọn. Chạm cầu để đi bộ hoặc lái xe qua.</p><div class="nsSpans">'+
  Object.entries(bridges).map(([key,q],i)=>'<button data-bridge="'+key+'" aria-pressed="'+(key===state.bridge)+'"><i style="background-position:'+i%2*100+'% '+Math.floor(i/2)*50+'%"></i>'+q.name+(key===state.bridge?icon('check'):'')+'</button>').join('')+'</div>');
 // Who may use the things at home.
-export const shareSheet=(state,friends)=>sheet('Ai được dùng đồ','<p class="nsNote">Ngồi, nằm, chơi, lái xe, bật đèn ngay tại nhà mình. Khách không đem xe về nhà họ được. Bạn thì lúc nào cũng dùng được.</p><div class="nsShares" role="group" aria-label="Ai được dùng đồ">'+
- Object.entries(shares).map(([k,q])=>'<button data-share="'+k+'" aria-pressed="'+(k===state.share)+'"><span><b>'+q.name+'</b><small>'+q.say+(k==='friends'?friends?' Hiện có '+friends+' người.':' Hiện chưa có ai.':'')+'</small></span>'+(k===state.share?icon('check'):'')+'</button>').join('')+'</div>');
+export const shareSheet=(state,friends,here=[])=>sheet('Ai được dùng đồ','<p class="nsNote">Ngồi, nằm, chơi, lái xe, bật đèn ngay tại nhà mình. Khách không đem xe về nhà họ được. Bạn thì lúc nào cũng dùng được.</p><div class="nsShares" role="group" aria-label="Ai được dùng đồ">'+
+ Object.entries(shares).map(([k,q])=>'<button data-share="'+k+'" aria-pressed="'+(k===state.share)+'"><span><b>'+q.name+'</b><small>'+q.say+(k==='friends'?friends?' Hiện có '+friends+' người.':' Hiện chưa có ai.':'')+'</small></span>'+(k===state.share?icon('check'):'')+'</button>').join('')+'</div>'+
+ (state.share==='all'?'':'<h3>Cho riêng từng người</h3>'+(here.length?'<ul class="nsFriends">'+here.map(q=>{const on=state.allow.includes(q.id);return '<li><p><b>'+q.name+'</b><small>'+(on?'Dùng được đồ':'Đang ở nhà bạn')+'</small></p><button'+(on?'':' class="go"')+' data-allow="'+q.id+'" aria-pressed="'+on+'">'+(on?'Thôi cho':'Cho dùng đồ')+'</button></li>'}).join('')+'</ul>':'<p class="nsNote">Khi khách đang ở nhà bạn, mở lại đây để cho riêng người đó dùng đồ.</p>')+
+  (state.allow.length?'<p class="nsAllowed"><span>Đang cho riêng '+state.allow.length+' người.</span><button data-do="allowNone">Bỏ hết</button></p>':'')));
 // ---- Grand homes ----------------------------------------------------------------
 const manorArt=(id,night='')=>'<img alt="" width="720" height="480" loading="lazy" src="art/nest-manor-'+id+night+'.webp">';
 // The way in from the builder's panel.
-const manorDoor=state=>'<button class="nsManorDoor'+(anyManor(state)?' nsNew':'')+'" data-do="manors"><i style="background-image:url(art/nest-manor-hoanggia.webp)"></i><span><b>Mẫu nhà trọn bộ</b><small>Cung điện, lâu đài</small></span></button>';
-export const doors=state=>'<div class="nsDoors">'+manorDoor(state)+'<button class="nsMoveDoor" data-do="move">'+icon('free')+'<span><b>Dời cả nhà</b><small>'+money(moving.price)+' vàng mỗi ô</small></span></button></div>';
+const manorDoor=state=>'<button class="nsManorDoor'+(anyManor(state)?' nsNew':'')+'" data-do="manors"><i style="background-image:url(art/nest-manor-hoanggia.webp)"></i><span><b>Mẫu nhà<u> trọn bộ</u></b><small>Cung điện, lâu đài</small></span></button>';
+export const doors=state=>'<div class="nsDoors">'+manorDoor(state)+'<button class="nsMoveDoor" data-do="move">'+icon('free')+'<span><b>Dời<u> cả</u> nhà</b><small>'+money(moving.price)+' vàng mỗi ô</small></span></button></div>';
 // The arrows that push the house on show, and what the move costs so far.
-export const movePanel=({far,cost,each,away,coins,mouse})=>'<div class="nsMove"><div class="nsWays" role="group" aria-label="Hướng dời nhà">'+[['left','Trái'],['up','Tới'],['down','Lùi'],['right','Phải']].map(([k,t])=>'<button data-do="moveTo" data-way="'+k+'" aria-label="Dời nhà sang hướng '+t.toLowerCase()+'">'+icon('up')+'<span>'+t+'</span></button>').join('')+'</div>'+
- '<p role="status">'+(!far?'Kéo thẳng ngôi nhà hoặc '+(mouse?'bấm':'chạm')+' mũi tên. Đồ trong nhà đi theo, mỗi ô '+money(each)+' vàng.':'<b>Dời '+far+' ô.</b> '+(away.length?items[away[0].id].name+(away.length>1?' và '+(away.length-1)+' món khác':'')+' nằm trên chỗ mới, sẽ được cất vào kho.':'Đồ ngoài sân vẫn ở chỗ cũ.'))+'</p>'+
- '<div class="nsHaul"><button data-do="moveEnd">'+(far?'Thôi':'Xong')+'</button>'+(!far?'':coins<cost?'<button data-do="purse">Thiếu '+amount(cost-coins)+'</button>':'<button class="go" data-do="movePay">Dời nhà '+amount(cost)+'</button>')+'</div></div>';
+export const movePanel=({far,cost,each,away,coins,mouse,kept=0})=>'<div class="nsMove"><div class="nsWays" role="group" aria-label="Hướng dời nhà">'+[['left','Trái'],['up','Tới'],['down','Lùi'],['right','Phải']].map(([k,t])=>'<button data-do="moveTo" data-way="'+k+'" aria-label="Dời nhà sang hướng '+t.toLowerCase()+'">'+icon('up')+'<span>'+t+'</span></button>').join('')+'</div>'+
+ '<p role="status">'+(!far?kept?'Còn '+kept+' ô đã trả, thêm mỗi ô '+money(each)+' vàng. Kéo nhà hoặc '+(mouse?'bấm':'chạm')+' mũi tên.':'Kéo thẳng ngôi nhà hoặc '+(mouse?'bấm':'chạm')+' mũi tên. Đồ trong nhà đi theo, mỗi ô '+money(each)+' vàng.':'<b>Dời '+far+' ô.</b> '+(away.length?items[away[0].id].name+(away.length>1?' và '+(away.length-1)+' món khác':'')+' nằm trên chỗ mới, sẽ được cất vào kho.':'Đồ ngoài sân vẫn ở chỗ cũ.'))+'</p>'+
+ '<div class="nsHaul"><button data-do="moveEnd">'+(far?'Thôi':'Xong')+'</button>'+(!far?'':coins<cost?'<button data-do="purse">Thiếu '+amount(cost-coins)+'</button>':'<button class="go" data-do="movePay">Dời nhà '+(cost?amount(cost):'· đã trả')+'</button>')+'</div></div>';
 export const manorList=(state,user)=>sheet('Mẫu nhà trọn bộ','<p class="nsNote">Mua một lần là có cả nhà lẫn đồ đạc bên trong. Dựng xong bạn vẫn sửa được mọi thứ.</p><div class="nsManors">'+Object.values(manors).map(m=>
  '<button'+(newManor(state,m)?' class="nsNew"':'')+' data-manor="'+m.id+'">'+manorArt(m.id)+'<b>'+m.name+'</b>'+(state.manors.includes(m.id)?'<small class="have">'+icon('check')+'Đã có</small>':m.level>state.level?'<small class="lock">'+icon('lock')+'Cấp nhà '+m.level+' · '+tag(m)+'</small>':'<small class="cost">'+tag(m)+'</small>')+'</button>').join('')+'</div>');
 export function manorPage(state,user,m){
  const own=state.manors.includes(m.id),shut=m.level>state.level,worth=Object.entries(m.own).reduce((n,[id,k])=>n+(items[id].free?0:items[id].price*k),0),short=!own&&!shut&&lacks(m,user);
- return sheet(m.name,'<div class="nsManorArt">'+manorArt(m.id)+manorArt(m.id,'-toi')+'</div><p>'+m.say+'</p><ul class="nsFacts nsManorFacts"><li><span>Nhà</span><b>'+m.floors+' tầng, mở ở cấp nhà '+m.level+'</b></li><li><span>Đồ bày sẵn</span><b>'+m.count+' món, trị giá '+money(worth)+' vàng</b></li><li><span>Mẫu riêng</span><b>'+m.skins.map(skinOf).filter(q=>q.manor).map(q=>q.name).join(', ')+'</b></li></ul>'+
+ return sheet(m.name,'<div class="nsManorArt">'+manorArt(m.id)+manorArt(m.id,'-toi')+'</div><p>'+m.say+'</p><ul class="nsFacts nsManorFacts"><li><span>Nhà</span><b>'+m.floors+' tầng, mở ở cấp nhà '+m.level+'</b></li><li><span>Đồ bày sẵn</span><b>'+m.count+' món, trị giá '+money(worth)+' vàng</b></li><li><span>Mẫu riêng</span><b>'+m.skins.map(skinOf).filter(q=>q.manor).map(q=>q.name).join(', ')+'</b></li><li><span>Kèm theo</span><b>'+m.skins.filter(bySquare).length+' mẫu giấy dán và gạch, dán bao nhiêu ô cũng được</b></li></ul>'+
   (own?'<p class="nsNote">Khi dựng, đồ đang bày về Kho'+(state.saves.includes(null)?' và nhà hiện tại được giữ trong Bản thiết kế.':'. Ba ô Bản thiết kế đã đầy nên nhà hiện tại chỉ lấy lại được bằng nút hoàn tác.')+'</p>':''),
   '<button data-do="tryManor">'+icon('eye')+'Xem thử</button>'+(own?'<button class="go" data-do="raiseManor">'+icon('hammer')+'Dựng nhà này</button>':shut?'<button data-do="grow">'+icon('lock')+'Cần cấp nhà '+m.level+'</button>':short?'<button data-do="purse">Thiếu '+amount(short,kindOf(m))+'</button>':'<button class="go" data-do="buyManor">Mua '+tag(m)+'</button>'))
 }
@@ -493,26 +498,33 @@ export const partySheet=({mine,on,left,minutes,owner,here,friends,offline,waits}
  const row=f=>{const n=waits(f.id);return '<li class="on"><i class="nsWho">'+symbol(f.hero===1?'boy':'girl')+'</i><p><b>'+f.name+'</b><small>'+(f.tele?'Trong Tổ Ấm':'Đang online')+'</small></p><button class="go" data-do="invite" data-id="'+f.id+'" aria-label="Mời '+f.name+'"'+(n>0?' disabled':'')+'>'+(n>0?'Đã mời':'Mời')+'</button></li>'};
  return sheet('Tiệc Tổ Ấm',people+(offline?'<p class="nsNote">Vào mạng để mời bạn bè nhé.</p>':!friends?'<p class="nsNote">Đang tìm bạn online…</p>':friends.length?'<ul class="nsFriends">'+friends.map(row).join('')+'</ul>':'<p class="nsNote">Chưa có bạn nào online. Nhắn trong chat để rủ thêm nhé.</p>'),'<button data-do="closeParty">Tan tiệc</button>')
 };
-export const extras=(state,air,guest)=>sheet('Thêm',(guest?'':partyDoor('Tiệc Tổ Ấm','Mời bạn tới nhảy, đàn, bơi, bắn pháo hoa'))+
+const plainText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+// One saved plan. `naming` is the row whose name is being typed.
+const savedPlan=(s,i,naming)=>'<li><b>'+(i+1)+'</b>'+(naming===i?'<input type="text" maxlength="40" aria-label="Tên bản thiết kế '+(i+1)+'" value="'+plainText(s.name)+'"><button class="go" data-rename="'+i+'">Xong</button>':'<span>'+(s?plainText(s.name):'Trống')+'</span>'+
+ (s?'<button class="nsOnly" data-rename="'+i+'" aria-label="Đổi tên bản thiết kế '+(i+1)+'">'+icon('pen')+'</button><button class="nsOnly" data-scrap="'+i+'" aria-label="Xóa bản thiết kế '+(i+1)+'">'+icon('bin')+'</button><p><button data-load="'+i+'">Dùng</button><button data-keep="'+i+'">Lưu đè</button></p>':'<button data-keep="'+i+'">Lưu nhà này</button>'))+'</li>';
+export const extras=(state,air,guest,naming)=>sheet('Thêm',(guest?'':partyDoor('Tiệc Tổ Ấm','Mời bạn tới nhảy, đàn, bơi, bắn pháo hoa'))+
  (air?'<p class="nsNote">Ngoài trời: '+airWords(air)+' Trời tự đổi sau khoảng '+Math.max(1,Math.round(nextSky()/60000))+' phút.</p>':'')+
- (guest?'':seasonCards(state,air?.season)+'<h3>Bản thiết kế</h3><ul class="nsSaves">'+state.saves.map((s,i)=>'<li><b>'+(i+1)+'</b><span>'+(s?s.name:'Trống')+'</span>'+(s?'<button data-load="'+i+'">Dùng</button>':'')+'<button data-keep="'+i+'">'+(s?'Lưu đè':'Lưu nhà này')+'</button></li>').join('')+'</ul>')+
+ (guest?'':seasonCards(state,air?.season)+'<h3>Bản thiết kế</h3><ul class="nsSaves">'+state.saves.map((s,i)=>savedPlan(s,i,naming)).join('')+'</ul>')+
  '<div class="nsLinks">'+(guest?'':'<button data-do="manors">'+icon('home')+'Mẫu nhà trọn bộ</button><button data-do="move">'+icon('free')+'Dời cả nhà</button><button data-do="bridges">'+icon('bridge')+'Cầu nối nhà</button><button data-do="shares">'+icon('lock')+'Ai được dùng đồ</button>')+'<button data-do="snap">'+icon('camera')+'Chụp ảnh</button>'+(guest?'':'<button data-do="visit">'+icon('friends')+'Bạn bè</button>')+portalLink+'<button data-do="help">'+icon('help')+'Cách chơi</button></div>');
 // `again`: the chapter that can be seen again, whole or part by part.
 export const help=again=>sheet('Cách chơi',(again?'<div class="nsAgain">'+partsOf(again).map(p=>'<button data-do="replay" data-part="'+p+'">'+picture(lessonParts[p].cover)+'<b>'+lessonParts[p].name+'</b></button>').join('')+'</div>':'')+'<ul class="nsHelp">'+[
  ['walk','Dạo chơi','Chạm sàn để đi, chạm ghế hay giường để ngồi và nằm, chạm đèn để bật tắt. Nút bóng đèn cạnh nút bạn bè tắt hoặc bật hết đèn trong nhà.'],
- ['sofa','Trang trí','Chọn một món rồi kéo trong nhà. Xoay cho vừa góc, đặt đồ nhỏ lên bàn, treo tranh lên tường. Mỗi món có một dáng, một màu riêng của nó.'],
- ['star','Lấp lánh và Cảnh ngoài trời','Hai kệ đồ đặc biệt, món mua bằng vàng, món mua bằng kim cương. Chạm vào món đã đặt để mở nắp, xoay, bắn pháo hoa, thả đèn. Nâng 3 sao thì có đốm vàng bay quanh.'],
+ ['sofa','Trang trí','Chọn một món rồi kéo trong nhà. Xoay cho vừa góc, đặt đồ nhỏ lên bàn, treo tranh lên tường. Mỗi món có dáng riêng, chọn Chỉnh mẫu để đổi màu, cỡ, độ nghiêng.'],
+ ['star','Kệ đồ đặc biệt','Lấp lánh, Hồ bơi, Nhạc cụ và Cảnh ngoài trời có món mua bằng vàng, món mua bằng kim cương. Chạm vào món đã đặt để mở nắp, xoay, bắn pháo hoa, thả đèn. Nâng 3 sao thì có đốm vàng bay quanh.'],
  ['gem','Kho báu','Mỗi món mở ra khi bạn đạt mốc của nó và đã có món đứng trước. Đủ bảy món thì được tặng món thứ tám.'],
  ['hammer','Xây nhà','Kéo để vẽ phòng, tường, nền. Gắn cửa, đổi kiểu mái. Sửa bao nhiêu cũng miễn phí. Muốn đổi chỗ đứng của ngôi nhà thì chọn Dời cả nhà, tính vàng theo số ô.'],
  ['up','Xây tầng trên','Chạm tên nhà để nâng cấp. Nhà cấp '+levelForStorey(1)+' mở T2, cấp '+levelForStorey(2)+' mở T3, cấp '+levelForStorey(3)+' mở T4. Trong Xây nhà, bấm nút T bên trái đến tầng cần xây. Chọn Phòng rồi kéo trên sàn tầng dưới. Trở xuống một tầng, vào Trang trí → Cầu thang. Chừa lối trống ở hai đầu thang.'],
  ['deck','Sân thượng','Mở ở nhà cấp '+tall.deck+'. Trong Xây nhà, bấm nút T bên trái lên tầng trên cùng, chọn Sân thượng rồi kéo để lát. Chọn lan can kính, sắt, gỗ hoặc bồn hoa. Đặt cầu thang ở tầng dưới để đi lên. Hồ vô cực đặt sát mép thì lan can chỗ đó tự mở.'],
- ['brush','Sơn sửa','Chọn sơn từng mảng, cả bức, cả phòng, mặt ngoài hay mọi phòng. Rồi chọn mẫu và chạm vào tường, sàn. Mỗi mẫu chỉ mua một lần.'],
+ ['brush','Sơn sửa','Chọn sơn từng mảng, cả bức, cả phòng, mặt ngoài hay mọi phòng. Rồi chọn mẫu và chạm vào tường, sàn. Giấy dán và gạch mua theo số ô, cửa mua từng cái. Mái và mặt đất mua một lần dùng mãi.'],
  ['mail','Đơn khách','Trang trí phòng cho khách để nhận vàng, EXP và quà. Đồ được cho mượn hết, đồ khách cần phải đặt trong phòng. Khách quý khó tính hơn và tặng mẫu giấy dán, sàn, mái, cửa hiếm.'],
  ['up','Nâng cấp','Điểm ấm cúng đủ cao thì mở rộng đất, xây thêm tầng, đặt nhiều đồ hơn.'],
  ['wheel','Xe và đồ ngoài sân','Lại gần xe, xích đu, hồ bơi thì hiện nút để lái hoặc chơi. Bấm nút xuống để thôi.'],
+ ['music','Đánh đàn','Ngồi vào đàn rồi chọn bài. Thong thả thì nốt chờ bạn, Đúng nhịp chấm tới 3 sao, Đàn tự do dùng cả bàn phím. Lần đầu đạt 3 sao mỗi bài được thưởng vàng và EXP.'],
+ ['wave','Hồ bơi','Đặt hồ ở sân, lại gần rồi bấm nút để xuống bơi. Kéo cần gạt để bơi, bấm nút nhảy để làm một cú nhảy riêng của hồ đó.'],
+ ['party','Tiệc Tổ Ấm','Mở ở nút ba chấm, kéo dài '+fest.minutes+' phút và không tốn vàng. Mời bạn đang online tới nhảy, đàn, bơi, bắn pháo hoa. Trong lúc tiệc ai tới cũng dùng được đồ, bạn ra ngoài thì tiệc vẫn tiếp tục.'],
  ['friends','Bạn bè','Bấm nút hai người ở góc phải lúc dạo chơi để xem ai đang online, tìm bạn theo tên và ghé chơi nhà bạn.'],
- ['trophy','Nhà đẹp','Sang nhà bạn thì bấm Thả tim nếu thấy đẹp. Nút cúp cạnh nút bạn bè mở bảng nhà nhiều tim nhất tuần này và tuần trước, bấm Ghé để sang ngắm.'],
- ['lock','Ai được dùng đồ','Mặc định bạn bè ghé nhà dùng được đồ của bạn. Đổi thành tất cả mọi người hoặc chỉ mình bạn ở nút ba chấm.'],
+ ['trophy','Nhà đẹp','Sang nhà bạn thì bấm Thả tim nếu thấy đẹp. Nút cúp cạnh nút bạn bè mở bảng nhà nhiều tim nhất tuần này và tuần trước, bấm Ghé để sang ngắm. Ba nhà đứng đầu tuần trước đeo cúp trên bảng tên cả tuần.'],
+ ['lock','Ai được dùng đồ','Mặc định bạn bè ghé nhà dùng được đồ của bạn. Ở nút ba chấm, đổi thành tất cả mọi người, chỉ mình bạn, hoặc cho riêng khách đang ở nhà.'],
  ['bridge','Nhà bạn bè','Có nhà bạn ở cạnh thì hai bên sân có cầu. Đi tới cầu hoặc chạm vào cầu để sang chơi. Ở góc Tổng quát, bấm nút T1 bên trái để đổi tầng, nhà mình và các nhà bên cùng hiện một tầng.'],
  ['xuan','Góc bốn mùa','Mỗi ngày có vài món theo mùa rơi trong sân, đi lại gần để nhặt. Nhặt nhiều thì cây đào, vườn hướng dương, góc Trung Thu và người tuyết lớn dần. Xem ở nút ba chấm.'],
  ['nang','Trời và mùa','Ngày đêm, mưa nắng, bốn mùa tự thay đổi, bạn bè cùng thấy một bầu trời. Lúc trang trí, trời luôn sáng để dễ nhìn.'],
