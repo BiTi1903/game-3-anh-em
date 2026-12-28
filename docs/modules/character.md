@@ -2,7 +2,7 @@
 
 Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và thứ tự mở tính năng.
 
-Đối chiếu tới commit `53c292e`.
+Đối chiếu tới commit `9a8efa5`.
 
 ## Mẫu nhân vật
 - `studio()` trong `models.js` là hộp dụng cụ của một cảnh 3D: vật liệu, khối, chữ, bộ nhớ đệm. Nó ghép các phần `model-*.js` vào `kit`, phần sau dùng được đồ của phần trước. Mọi cảnh 3D trong game đều có một `studio` và phải gọi `dispose`.
