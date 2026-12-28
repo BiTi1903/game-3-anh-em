@@ -1,10 +1,10 @@
 // The home can grow: its name shines, gold rises over the house and a window asks once.
-import {items,levels} from './nest-data.js?v=2763ed4b88ac';
-import {newItem,newSkins} from './nest-new.js?v=2763ed4b88ac';
-import {interacting} from './calm.js?v=2763ed4b88ac';
-import {kindOf} from './nest-price.js?v=2763ed4b88ac';
-import {leaveNote} from './nest-note.js?v=2763ed4b88ac';
-import {paperRain} from './paper-rain.js?v=2763ed4b88ac';
+import {items,levels} from './nest-data.js?v=f4e8484fd767';
+import {newItem,newSkins} from './nest-new.js?v=f4e8484fd767';
+import {interacting} from './calm.js?v=f4e8484fd767';
+import {kindOf} from './nest-price.js?v=f4e8484fd767';
+import {leaveNote} from './nest-note.js?v=f4e8484fd767';
+import {paperRain} from './paper-rain.js?v=f4e8484fd767';
 
 // The next level, once the home is cosy enough and the gold for it is there.
 export function riseOf(state,score,coins){

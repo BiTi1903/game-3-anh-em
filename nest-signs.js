@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=2763ed4b88ac';
+import * as T from './three.module.min.js?v=f4e8484fd767';
 // The twelve signs of the zodiac around the night of Tổ Ấm, six above the horizon and six
 // below it, where the camera looks past the island. Their stars always shine. One sign
 // after the other wakes up: light runs along its lines and draws the figure.
