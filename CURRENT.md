@@ -57,6 +57,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Tổ Ấm: Biệt thự trong suốt có hồ bơi thật, người đã mua được tặng hồ. Chưa thử trên điện thoại thật.
 - Tổ Ấm: sửa theo bản review, thưởng 3 sao mỗi bài đàn, cúp Nhà đẹp, tiệc không mất khi chủ nhà ra ngoài, cho riêng khách dùng đồ. Chưa thử trên điện thoại thật.
 - Tổ Ấm: tầng 4, sân thượng tám kiểu lan can, bốn hồ vô cực mới, chòi kính, rạp phim, đài ngắm sao, tháp ly, đèn rọi trời. Chưa đo độ mượt sân đầy đồ trên điện thoại thật.
 - Tổ Ấm: **Thêm → Tiệc Tổ Ấm** mời bạn tới cùng nhảy, đàn, bơi, bắn pháo hoa. Chưa nghe nhạc tiệc bằng tai và chưa thử bằng hai điện thoại thật.
@@ -96,4 +97,3 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Tổ Ấm: người chơi thấy nhau khi ở cùng nhà hoặc hai nhà cạnh nhau.
 - Tổ Ấm: hàng rào nối cột vào cột, nút Nối thêm đoạn, đồ gióng thẳng theo món bên cạnh, hàng rào cũ được nắn một lần.
 - Tổ Ấm: nút Bạn bè cạnh nút chat, danh sách có online, cấp nhà và ghé chơi.
-- Tổ Ấm: 59 món đặc biệt mua bằng vàng hoặc kim cương, chạm vào là hoạt động, sao lấp lánh, đặt tự do.

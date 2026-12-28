@@ -78,6 +78,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Mẫu nhà trọn bộ (`nest-manors.js`): nút trong Xây nhà ở công cụ Phòng và Mái, hoặc **Thêm → Mẫu nhà trọn bộ**, mở `showManor` của `nest-grand.js`. **Xem thử** dựng nhà lên đảo mà không ghi vào bản lưu, dùng thanh `.nsShoot`. **Mua** cần chạm hai lần. **Dựng** cất đồ cũ vào kho, lưu nhà cũ vào ô Bản thiết kế còn trống, hoàn tác được.
 
 - Hoàn tác một lần dời đã trả thì số ô vào `ui.moveCredit` cho lần dời tới, không hoàn vàng. Mất khi đóng Tổ Ấm.
+- Đổi một món trong mẫu nhà đã bán: thêm hàng vào `renewals` của `nest-manors.js` (món cũ, món mới, món phải dời). Người mua trước được tặng món mới một lần khi vào Tổ Ấm (`renewHomes` của `nest-renewal.js`), ghi vào `renewed` trong bản lưu. Món cũ còn ở đúng chỗ bản vẽ và chỗ mới trống thì đổi luôn, cả trong Bản thiết kế, không thì món mới nằm trong Kho. `validNest` chỉ cho mỗi nhà một lần, và không cho bản lưu bỏ `renewed`. Không xóa hàng cũ trong `renewals`.
 - Dời cả nhà: nút cạnh **Mẫu nhà trọn bộ** trong Xây nhà, hoặc **Thêm → Dời cả nhà**, mở dụng cụ `move`. Mũi tên theo hướng màn hình, kéo nhà cũng được. `ui.shift` giữ nhà đang xem thử, `ui.home` chưa đổi cho tới khi trả vàng. Mọi lối ra gọi `putBack()`. `houseOf` tìm phần thuộc về nhà (tường, sàn, mọi tầng, đồ trong nhà, đồ treo tường), `shiftHouse` dời đi và trả về món ngoài sân bị vướng để cất vào kho. Hoàn tác đưa nhà về chỗ cũ, không trả lại vàng.
 
 - Tiệc: **Thêm → Tiệc Tổ Ấm** mở `party()` của `nest-party.js`. Chủ nhà mở thì `NestStreet` giữ giờ tan theo nhà trong `parties` và lưu vào `ctx.storage`, nên chủ nhà ra ngoài tiệc vẫn chạy và quay lại được báo còn bao lâu, báo cho người trong nhà và nhà bên, `permit` cho mọi khách dùng đồ tới khi tan. Máy nối lại tự gửi số giây còn lại (`tellParty`). Pháo hoa bấm tay đi qua `works`, pháo tự bắn không gửi gì: mỗi máy tính cùng một đợt từ giờ máy chủ (`volleyNow`). Tiệc không có thưởng và không ghi vào bản lưu.
@@ -136,7 +137,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Hiệu ứng Tele vẽ theo trục đứng của màn hình, điểm gốc là chân nhân vật. Vòng dưới đất lấy độ rộng và độ dẹt (`tilt`) từ một vòng tròn thật chiếu qua `scene.screen`, vẽ bằng `lie()`. Hình trong vòng phải cân trái phải, đừng xoay hình có góc vì nhìn nghiêng sẽ thành chéo.
 - Tele siêu phẩm (`grand:true` trong `portals`) vẽ ở `nest-portals-grand.js`, dài 4 đến 5 giây, tối cả màn hình với người đang Tele và chỉ tối quanh chỗ đứng với người xem. Chi tiết nhỏ vẽ sẵn một lần bằng `bake()`, `warmGrand` vẽ trước lúc còn màn chờ. Cộng sáng (`lighter`) làm đục lớp phủ, nên mọi thứ phía sau người phải vẽ trước `reveal()`, phía trước vẽ sau. Tiếng khớp thời điểm ở `tele:*` trong `sound-cues.js`. Câu báo chờ hiệu ứng xong mới hiện. `nest.tele` có thêm Trụ Ánh Sáng, Mưa Hoa Đào, Băng Tinh, Thánh Trận và Cực Quang. Giữ các mã cũ.
 - `nest-rules.js` và `nest-manors.js` nạp lẫn nhau. Vì vậy bản vẽ trong `nest-manors.js` chỉ được dựng khi hỏi tới, không dựng lúc nạp tệp. Bản vẽ gọi mẫu theo tên, nên hàng mới cứ thêm ở cuối bảng.
-- Đổi bản vẽ hoặc tháp thì chạy `node scripts/build-nest-art.mjs manor-<mã>` để vẽ lại ảnh ngày và đêm. Đồ thêm vào bản vẽ không tự tới tay người đã mua trước đó. Thêm mẫu tường, sàn thì vẽ lại `skins`, thêm cửa, mái thì vẽ lại `build`.
+- Đổi bản vẽ hoặc tháp thì chạy `node scripts/build-nest-art.mjs manor-<mã>` để vẽ lại ảnh ngày và đêm. Đồ thêm vào bản vẽ không tự tới tay người đã mua trước đó, trừ món khai trong `renewals`. Thêm mẫu tường, sàn thì vẽ lại `skins`, thêm cửa, mái thì vẽ lại `build`.
 - Phần cử động trên mái (`k.move()` trong `nest-palaces.js`) thành `roof.userData.life`, cảnh lắc và vẽ quầng sáng như đồ sống, xem `lives()` ở `nest-scene.js`. Nhà bên cạnh giữ phần này đứng yên. Rồng, cá heo lấy từ tệp đất sét, chưa tải xong thì `userData.wait` báo dựng lại mái.
 - Khung xem nhà trọn bộ dùng `frameWhole()`: lùi tới khi thấy cả khu đất lẫn đỉnh mái. `frameAll()` chỉ tính khu đất nên cắt mất đỉnh nhà cao.
 - `buildRoof(home, f, rooms)` nhận phòng của mọi tầng (mảng), không phải của một tầng.
@@ -226,7 +227,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-loading.js` | Màn tải từ sảnh vào nhà, chia nhỏ việc dựng | `painted` `sips` `cover` |
 | `public/nest-magic.js` | Hiệu ứng khi chạm: nắp mở, sao, cánh hoa, pháo hoa bay | `flights` `showOf` `magic` |
 | `public/nest-manor-skins.js` | Giấy tường riêng của mẫu nhà trọn bộ: kính trong, pha lê, hoàng cung, đá lâu đài, sao đêm | `manorSkins` `clear` `manorTall` `manorGloss` `manorNight` |
-| `public/nest-manors.js` | Bảy mẫu nhà trọn bộ: giá, cấp mở, bản vẽ kèm đồ đạc | `manors` `isManor` |
+| `public/nest-manors.js` | Bảy mẫu nhà trọn bộ: giá, cấp mở, bản vẽ kèm đồ đạc | `renewals` `manors` `isManor` |
 | `public/nest-marvels.js` | Cá đuối, cổng sao, sứa, tinh thể, khinh khí cầu và đàn hạc ở xa quanh dãy nhà, vài phút đổi chỗ | `places` `seatOf` `marvels` |
 | `public/nest-meet.js` | Nối tới máy chủ: báo mình đang ở đâu, đón và tiễn người khác | `nestMeet` |
 | `public/nest-models.js` ~500 | Mẫu đồ trong nhà | `models` `model` `hasWood` `forget` |
@@ -257,6 +258,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-price.js` | Giá bằng vàng hay kim cương, thiếu bao nhiêu, cách viết giá | `kindOf` `costOf` `units` `lacks` `canPay` `amount` `tag` `say` `earned` `trade` |
 | `public/nest-props.js` | Đồ cầm tay khi làm việc: sách, cốc, bình tưới | `propNames` `handOver` |
 | `public/nest-recital.js` | Màn chọn bài, màn nốt rơi và bàn phím tự do | `nestRecital` |
+| `public/nest-renewal.js` | Tặng người đã mua mẫu nhà trọn bộ món mới của nhà đó và đổi chỗ với món cũ | `renewPlan` `renewHomes` |
 | `public/nest-review.js` | Soát nhà: dẫn camera tới từng chỗ thiếu, sửa bằng một nút, nhớ chỗ người chơi muốn để vậy | `nestReview` |
 | `public/nest-rise.js` | Báo nhà lên cấp được, pháo hoa khi nâng và dẫn tới những gì cấp mới mở | `riseOf` `nestRise` |
 | `public/nest-river.js` | Dải ngân hà chảy quanh dãy nhà, chỗ của từng con thú trên đó, ban ngày là suối mây cầu vồng | `river` |

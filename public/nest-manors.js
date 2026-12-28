@@ -25,7 +25,7 @@ const plans={
  kinh:({home,room,open,put,tile,line})=>{
   const glass=w('Vách kính trong suốt'),white=w('Vôi trắng'),bath=w('Gạch men'),oak=f('Gỗ bạch dương'),deck=f('Sân gỗ'),door=o('Cửa kính khung đen'),wide=o('Cửa sổ lớn');
   room(1,-6,6,-2,f('Gạch kem'),bath,white);room(-8,-6,1,1,oak,glass,glass);line(1,-6,1,-2,white,bath);
-  tile(1,-2,8,4,deck);room(-8,-6,1,-1,oak,glass,glass,1);tile(-8,-1,1,1,deck,1);
+  tile(1,-2,8,5,deck);room(-8,-6,1,-1,oak,glass,glass,1);tile(-8,-1,1,1,deck,1);
   open(-2,1,0,door);open(-1,1,0,door);open(1,-1,1,door);open(1,-4,1,o('Cửa gỗ'));open(4,-6,0,wide);open(6,-5,1,wide);open(3,-2,0,wide);
   open(-4,-1,0,door,1);open(-3,-1,0,door,1);
   put('stairs',-7.5,-3.5);put('fridge',-6.1,-5.6);put('counter',-5.2,-5.64);put('stove',-4.3,-5.64);put('countersink',-3.4,-5.64);put('counter',-2.4,-5.64);put('coffeemaker',-2.4,-5.66,0,{y:.88});
@@ -37,7 +37,7 @@ const plans={
   put('bedcloud',-3.5,-4.8,0,up());put('night',-4.75,-5.65,0,up());put('night',-2.25,-5.65,0,up());put('lampmoon',-4.75,-5.65,0,up({y:.52}));put('lampmoon',-2.25,-5.65,0,up({y:.52}));put('rugcloud',-3.5,-2.9,0,up({s:120}));
   put('wardrobe3',.62,-4.6,270,up());put('vanity',.7,-2.2,270,up());put('stool',0,-2.2,0,up());put('armchair',-6,-2,60,up());put('telescope',-1.3,-1.8,200,up());put('bookcase',-.9,-5.75,0,up());
   for(const x of [-7.2,-5.8,-1.2,.2])put('planter',x,.7,0,up());put('lounge',-6.6,-.15,90,up());
-  put('pool',4,1);put('lounge',7,.2,270);put('lounge',7,1.5,270);put('umbrella',7,3.1);
+  put('wsky',4.4,3.1);put('lounge',3,-.45);put('lounge',5.4,-.45);put('umbrella',4.2,-.5);
   put('stones',-1,2.1);put('stones',-1,3.4,90);put('stones',-1,4.7);put('stones',-1,6);put('postlamp',-2.2,3.2);put('postlamp',.3,5.4);put('palm',-7.6,5.4);put('palm',7.6,6.4);put('sakura',-5.2,4);put('flowerbed',-5,2.1);put('flowerbed',-7,2.1);put('hedge',2,6.6);put('hedge',3,6.6);put('hedge',4,6.6);put('bush',5.2,6.5);
   home.roof=[r('Mái kính bay'),10]
  },
@@ -124,8 +124,14 @@ const plans={
   home.roof=[r('Mái ngói phượng hoàng'),0]
  }
 };
+// Homes that got a better piece after somebody bought them: the old piece, the new
+// one, and what makes room for it, each as [id, x, z, turn]. nest-renewal.js gives
+// it to the owners once. Never take a line away, or the server forgets who has it.
+export const renewals={
+ kinh:{old:['pool',4,1],fresh:['wsky',4.4,3.1],moves:[[['lounge',7,.2,270],['lounge',3,-.45]],[['lounge',7,1.5,270],['lounge',5.4,-.45]],[['umbrella',7,3.1],['umbrella',4.2,-.5]]]}
+};
 const said={
- kinh:['Biệt thự trong suốt','Hai tầng vách kính, mái kính bay, bể vầy và sân gỗ. Đứng đâu cũng thấy trời.'],
+ kinh:['Biệt thự trong suốt','Hai tầng vách kính, mái kính bay, hồ vô cực bơi được và sân gỗ. Đứng đâu cũng thấy trời.'],
  colau:['Lâu đài cổ tích','Tháp mái nhọn cắm cờ, tường đá leo hoa hồng, phòng ngủ công chúa.'],
  phale:['Lâu đài pha lê','Tường, tháp và mái mài từ pha lê, ánh lên bảy sắc khi bạn xoay góc nhìn.'],
  hoanggia:['Cung điện hoàng gia','Vòm lớn dát vàng, cẩm thạch, cầu thang đôi, phòng tiệc và phòng nhạc.'],
