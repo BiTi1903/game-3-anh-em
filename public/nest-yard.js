@@ -1,7 +1,7 @@
 // What lives around the player: sounds, the sky, the corner of the season, the guest of the day and parked vehicles.
 import {gameDate} from './clock.js';
 import {petNames} from './pet-names.js';
-import {nestPay} from './nest-data.js';
+import {items,nestPay} from './nest-data.js';
 import {trouble} from './nest-hands.js';
 import * as view from './nest-view.js';
 import {money} from './nest-view.js';
@@ -40,12 +40,25 @@ export function nestYard(app){
  }
  // Birds, rain, wind and crickets come from sound-scene.js, which reads these marks.
  const skyline=()=>{const {sky,t,season}=ui.scene.sky;box.dataset.season=season;box.dataset.sky={mua:'mua',giong:'giong',bao:'bao',tuyet:'tuyet'}[sky]||partOf(t)};
- // A vehicle stays where its owner parks it, as long as that is on their land.
+ // A vehicle stays where its owner leaves it, as long as that is on their land, and
+ // the true that comes back asks them where it should go. A guest never moves anything.
  function parked({kind,it,was,moved,foreign}){
-  if(foreign){visitor();toast('Xe đã về chỗ đậu ở nhà xuất phát.');return}
-  visitor();if(kind!=='ride'||!moved)return;
-  if(trouble(ui.home,it,ui.level)){Object.assign(it,was);toast('Chỗ đó nằm ngoài khu đất, xe đã về chỗ cũ.')}
-  ui.scene.refresh('items');if(mine())done()
+  if(foreign){visitor();toast('Xe đã về chỗ đậu ở nhà xuất phát.');return false}
+  visitor();if(kind!=='ride'||!moved)return false;
+  if(ui.ctx.kind==='guest'){settle(it,was);return false}
+  if(trouble(ui.home,it,ui.level)){settle(it,was,'Chỗ đó nằm ngoài khu đất. ');if(mine())done();return false}
+  ui.scene.refresh('items');if(mine())done();return true
+ }
+ // Back to where it stood before the ride. Whoever is in the way steps aside.
+ function settle(it,was,why=''){
+  const {scene}=ui,h=scene.hero;Object.assign(it,was);scene.refresh('items');scene.cheer(it,'light');
+  if(h&&!h.f){const ways=scene.ways.fresh(),at=!ways.free(0,h.x,h.z)&&ways.reach(0,h.x,h.z);if(at)scene.stand(at)}
+  tone('nest:spark');toast(why+items[it.id].name+' đã về chỗ cũ.')
+ }
+ // The owner sends it back. It stays when a friend has got in meanwhile.
+ function returned({it,was}){
+  if(ui.scene.crowd.occupied(it)){tone('error');toast('Có bạn đang ngồi trên '+items[it.id].name.toLowerCase()+', nên để tại đây nhé.');return}
+  settle(it,was);if(mine())done()
  }
  // Once a day a pet from the island drops in and leaves something for a cosy home.
  const visitorPay=()=>{const xp=Math.min(nestPay.guestMost,nestPay.guest+Math.floor(ui.score.total/nestPay.guestPer));return {xp,gold:xp*nestPay.guestGold}};
@@ -68,5 +81,5 @@ export function nestYard(app){
   const day=gameDate();if(ui.state.day===day)return;
   const pay=visitorPay();ui.state.day=day;user.coins+=pay.gold;user.xp+=pay.xp;keep(true);tone('reward');toast('Khách khen nhà ấm cúng! Bạn nhận '+money(pay.gold)+' vàng và '+pay.xp+' EXP.');visitor();bar()
  }
- return {played,castOn,skied,seasons,skyline,parked,visitor,seek,takeGift};
+ return {played,castOn,skied,seasons,skyline,parked,returned,visitor,seek,takeGift};
 }

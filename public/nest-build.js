@@ -9,7 +9,8 @@ import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './ne
 import {bodyOf} from './nest-motion.js';
 import {dress} from './nest-paint.js';
 // Turns a plan into walls, floors, a roof and the island below it.
-const half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
+// The top of a wall that is cut low is darker than snow and white tiles behind it.
+const cutTop=0xd3bfa3,half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
 // Flat pieces that carry a picture: corners go around the way the front is seen.
 class Sheet{
  pos=[];nor=[];uv=[];idx=[];
@@ -191,10 +192,10 @@ export function buildWalls(home,f,rooms,{tall,paint,low}){
   }
   const mid=(from+to)/2,len=to-from,ry=d?-Math.PI/2:0,cap=walls[w.b].cap||walls[w.a].cap,clear=seeThrough('w'+w.a);
   k.at(x,0,z,{ry},()=>{
-   if(!(form&&opened(form)&&!up))k.box(mid,high-.012,0,len,.035,thick+.012,cap||(up?trim:0xf2ebdf),.008);
-   else for(const [a,b] of [[from,.07],[.93,to]])k.box((a+b)/2,high-.012,0,b-a,.035,thick+.012,cap||0xf2ebdf,.008);
+   if(!(form&&opened(form)&&!up))k.box(mid,high-.012,0,len,.035,thick+.012,cap||(up?trim:cutTop),.008);
+   else for(const [a,b] of [[from,.07],[.93,to]])k.box((a+b)/2,high-.012,0,b-a,.035,thick+.012,cap||cutTop,.008);
    for(const s of [-1,1]){
-    const cx=d?(s<0?x:x-1):x,cz=d?z:(s<0?z-1:z),indoor=inside(cx,cz),own=walls[s<0?w.a:w.b].cap,h=clear?.06:indoor?.1:.16,deep=indoor?.022:.035,c=own||(indoor?trim:0xd9cfbf),side=d?-s:s;
+    const cx=d?(s<0?x:x-1):x,cz=d?z:(s<0?z-1:z),indoor=inside(cx,cz),own=walls[s<0?w.a:w.b].cap,band=!indoor&&!own&&!clear,h=clear?.06:indoor?.1:band?.2:.16,deep=indoor?.022:band&&f?.06:band?.045:.035,c=own||(indoor||f?trim:0xb9a78f),side=d?-s:s;
     for(const [a,b] of form&&opened(form)?[[from,.05],[.95,to]]:[[from,to]])if(b-a>.01)k.box((a+b)/2,0,(d?-side:side)*(half+deep/2),b-a,h,deep,c,.008);
     if(up&&indoor)k.box(mid,wallHigh-.07,(d?-side:side)*(half+.014),len,clear?.03:.055,.028,own||trim,.01)
    }
@@ -221,7 +222,7 @@ export function buildFloor(home,f,{low,paint,area}){
   all.of('f'+id).quad([x,0,z+1],[x+1,0,z+1],[x+1,0,z],[x,0,z],[0,1,0],[x/2,-(z+1)/2,(x+1)/2,-(z+1)/2,(x+1)/2,-z/2,x/2,-z/2]);
   if(up)all.of('ceiling').quad([x,-deep,z],[x+1,-deep,z],[x+1,-deep,z+1],[x,-deep,z+1],[0,-1,0],[0,0,1,0,1,1,0,1]);
   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])if(!has(x+dx,z+dz)){
-   const w=dx?.05:1,d=dz?.05:1;k.box(x+.5+dx*.485,-deep,z+.5+dz*.485,w,deep+.004,d,up?trim:0xd9d0c0,.012)
+   const w=dx?.05:1,d=dz?.05:1;k.box(x+.5+dx*.485,-deep,z+.5+dz*.485,w,deep+.004,d,up?trim:0xb9a78f,.012)
   }
  }
  if(up&&home.rail)for(const e of railEdges(home,f,area))railing(k,home.rail,e);
@@ -611,6 +612,27 @@ const reach={candles:2.6,lampmush:3,lava:2.8,neon:3.6,halloween:3,chandelier:6.6
  zstars:2.8,zgeode:2.6,zrose:2.4,zglobe:2.8,zcandle:3.2,zmoon:5.4,zspiral:7,ymoonway:2.8,yfence:2.4,ybells:3.4,yshroom:4.2,ystreet:6,ystring:6,ylantern:6,ymoon:5.6,yarch:6,ydeer:5.4,yfount:5.6,ytree:7.4,yisle:6.4,
  zfiber:3,zneon:3.8,zbubble:4.6,zblossom:6,zcourt:7.4,zwhale:6,zhearth:6,zreef:5.6,yjewel:3.2,ytorch:5.4,ymoons:4.8,yfirepit:6.4,ytunnel:6.6,ydandel:6.6,yjets:6.4,ydome:6,
  zlive:3.6,zcrane:5.6,zveil:5.4,zonyx:5,zbanquet:4.6,zlotustub:4,zjelly:5.6,ztome:5.4,zcosmos:7.6,zswanbed:5,yglow:3,yorb:7,ywings:6.4,ykois:6.4,yclock:7.6,yphgate:6.8,yboat:6,yprism:7.4,yunicorn:6.4,yorangery:7,wpool:5.6,wslide:5.6,wlagoon:5.8,winfin:6,wsky:5.8,wmoon:6,wroyal:6,wneon:6,yloft:6,ycine:5.6,yspark:4,yskyl:5.6,yscope:5.4,wspa:4.6,wlotus:2.4,wpalm:5.4};
+// Without a graphics chip the lawn has no such map. One mesh of soft patches does the
+// same for whatever stands in the garden. `skip` is the piece in hand or on the road.
+let patchMat=null;
+export function gardenShade(home,skip){
+ const tiles=home.floors[0].tiles,pos=[],uv=[],nor=[],idx=[];
+ for(const it of home.items){
+  const q=items[it.id];
+  if(it.f||it.n===skip||it.y>.3||kindAt(it)!=='f'||q.h<.3||tiles.has(cell(Math.floor(it.x),Math.floor(it.z))))continue;
+  const a=it.r*Math.PI/180,c=Math.cos(a),s=Math.sin(a),w0=q.w*it.s/200,d0=q.d*it.s/200,m=Math.min(.32,.06+Math.min(w0,d0)*.5),w=w0*1.1+m,d=d0*1.1+m,n=pos.length/3;
+  for(const [x,z] of [[-w,d],[w,d],[w,-d],[-w,-d]]){pos.push(it.x+x*c+z*s,-.03,it.z-x*s+z*c);uv.push(x>0?1:0,z>0?0:1);nor.push(0,1,0)}
+  idx.push(n,n+1,n+2,n,n+2,n+3)
+ }
+ if(!idx.length)return null;
+ if(!patchMat){
+  const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),p=g.createImageData(64,64);
+  for(let j=0;j<64;j++)for(let i=0;i<64;i++){const r=Math.hypot(Math.max(0,Math.abs(i-31.5)-15),Math.max(0,Math.abs(j-31.5)-15))/16,t=Math.max(0,1-r);p.data.set([24,34,48,255*.34*t*t*(3-2*t)],(j*64+i)*4)}
+  g.putImageData(p,0,0);patchMat=new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false})
+ }
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new T.Float32BufferAttribute(nor,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);
+ const m=new T.Mesh(geo,patchMat);m.raycast=()=>{};m.renderOrder=1;return m
+}
 const dense=6;
 export function lampPicture(home,rows,box,skip){
  const W=Math.round(box.w*dense),D=Math.round(box.d*dense),light=new Float32Array(W*D*rows*3),ao=new Float32Array(W*D*rows).fill(1),data=new Uint8Array(W*D*rows*4);
