@@ -3,13 +3,17 @@ import * as T from './three.module.min.js';
 // material: roughness, metal and glow come from the vertices. Lamps are painted
 // into a small map of the house, seen from above, so that a room full of lamps
 // costs no more than an empty one and light stops at the walls.
-export const lamps={tick:{value:0},map:{value:null},box:{value:new T.Vector4(-13,-11,1/26,1/22)},rows:{value:1},storey:{value:2.8},power:{value:0},glow:{value:.35}};
+export const lamps={tick:{value:0},map:{value:null},box:{value:new T.Vector4(-13,-11,1/26,1/22)},rows:{value:1},storey:{value:2.8},power:{value:0},glow:{value:.35},
+ // How much of the light of the sky a shadow takes away, so that a tree, a car and a
+ // chair stand on the ground and do not float over it. Less within closed rooms.
+ deep:{value:.3}};
 // Weather on the ground: where a roof keeps it off, how much snow lies, how wet it
 // is and how far leaves have turned. nest-sky.js sets them.
 export const outside={map:{value:null},cover:{value:0},wet:{value:0},fallen:{value:0}};
 const blank=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1);blank.needsUpdate=true;lamps.map.value=blank;outside.map.value=blank;
 const spotLamp=`varying vec3 vSpot;
 uniform sampler2D lampMap;uniform vec4 lampBox;uniform float lampRows,lampStorey,lampPower;
+uniform float shadeDeep;
 vec4 lampAt(vec3 n){
  float f=clamp(floor((vSpot.y+.06)/lampStorey),0.,lampRows-1.);
  vec2 q=clamp((vSpot.xz+n.xz*.24-lampBox.xy)*lampBox.zw,.012,.988);
@@ -43,7 +47,7 @@ const openWater='airSnow*=1.-max(step(1.5,vSurf.x),smoothstep(.1,.26,min(diffuse
 export function dress(material,{surf=false,floor=false,night=false,glow=lamps.glow,air=''}={}){
  material.onBeforeCompile=s=>{
   if(air)Object.assign(s.uniforms,{roofMap:outside.map,airCover:outside.cover,airWet:outside.wet,airFallen:outside.fallen});
-  Object.assign(s.uniforms,{gemTick:lamps.tick,lampMap:lamps.map,lampBox:lamps.box,lampRows:lamps.rows,lampStorey:lamps.storey,lampPower:lamps.power,glowPower:glow});
+  Object.assign(s.uniforms,{gemTick:lamps.tick,lampMap:lamps.map,lampBox:lamps.box,lampRows:lamps.rows,lampStorey:lamps.storey,lampPower:lamps.power,shadeDeep:lamps.deep,glowPower:glow});
   s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
 varying vec3 vSpot;varying vec3 vFace;${surf?'attribute vec3 surf;varying vec3 vSurf;':''}`).replace('#include <project_vertex>',`#include <project_vertex>
 vec4 spot=vec4(transformed,1.);vec3 face=objectNormal;
@@ -60,6 +64,11 @@ vec3 nestN=normalize(vFace)*(gl_FrontFacing?1.:-1.);vec4 nestL=lampAt(nestN);${a
 ${floor?'float nestA=nestN.y>.5?nestL.a:1.;reflectedLight.indirectDiffuse*=nestA;reflectedLight.indirectSpecular*=nestA;reflectedLight.directDiffuse*=.45+.55*nestA;nestL.rgb*=.4+.6*nestA;':''}
 vec3 nestC=material.diffuseColor;
 #ifdef STANDARD
+#if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS==1&&NUM_DIR_LIGHTS==1
+ // What the sun still gives here was worked out above. Only a side that faces it counts.
+ float nestS=mix(1.,directLight.color.g/max(directionalLights[0].color.g,.0001),shadeDeep*smoothstep(.05,.4,dot(normal,directLight.direction)));
+ reflectedLight.indirectDiffuse*=nestS;reflectedLight.indirectSpecular*=nestS;
+#endif
  // Gold and silver catch lamp light too; without it they go black at night.
  nestC+=diffuseColor.rgb*metalnessFactor*.55;reflectedLight.indirectDiffuse+=diffuseColor.rgb*metalnessFactor*.05;
 #endif
@@ -136,6 +145,9 @@ personLit=min((reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(
   }
  })
 }
+
+// Pets and friends throw a shadow of their own, like the player does.
+export const sunlit=root=>root.traverse(o=>{if(o.isMesh)o.castShadow=![o.material].flat().some(m=>m.transparent)});
 
 // Time of day: sky top, sky bottom, sun, sun strength, sky light, ground light,
 // ambient strength, sun place, lamp strength, glow, fog.

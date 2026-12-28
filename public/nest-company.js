@@ -4,7 +4,7 @@ import {animatePet,petBounds} from './pets.js';
 import {items} from './nest-data.js';
 import {model} from './nest-models.js';
 import {bodyOf,stir} from './nest-motion.js';
-import {person} from './nest-paint.js';
+import {person,sunlit} from './nest-paint.js';
 import {capacity,occupied} from './nest-seats.js';
 import {canRide,driverFit,acts,grounded,takeSeat} from './nest-play.js';
 import {restFit} from './nest-fit.js';
@@ -114,8 +114,8 @@ export function company(host){
  function* build(q){
   const kit=host.kit();q.root=new T.Group();q.root.visible=false;world.add(q.root);
   const actor=yield* kit.chefSteps(q.root,q.hero,walkingLook(q.look),'',true,false,null,'kitchen');
-  actor.a.scale.multiplyScalar(size);q.scale=actor.a.scale.clone();person(actor.a);yield;
-  if(q.pet&&(!low||!cpu)){const rig=kit.petModel(q.root,...q.pet),b=petBounds(rig),s=.62/Math.max(.4,b.max.y-b.min.y||1);person(rig);rig.scale.multiplyScalar(s);q.dog={rig,id:q.pet[0],foot:b.min.y*s,x:null,z:0,y:0,yaw:0};yield}
+  actor.a.scale.multiplyScalar(size);q.scale=actor.a.scale.clone();person(actor.a);if(!low)sunlit(actor.a);yield;
+  if(q.pet&&(!low||!cpu)){const rig=kit.petModel(q.root,...q.pet),b=petBounds(rig),s=.62/Math.max(.4,b.max.y-b.min.y||1);person(rig);if(!low)sunlit(rig);rig.scale.multiplyScalar(s);q.dog={rig,id:q.pet[0],foot:b.min.y*s,x:null,z:0,y:0,yaw:0};yield}
   if(!cpu){q.sign=tag(q.name);q.sign.visible=false;extras.add(q.sign)}
   q.actor=actor;q.fresh=true;host.changed()
  }

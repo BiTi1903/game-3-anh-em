@@ -305,7 +305,11 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsMedal{display:inline-flex;align-items:center;gap:1px;margin-left:5px;padding:0 6px 0 4px;border-radius:9px;background:#ffd257;color:#5a3400;font-style:normal;font-weight:900}.nsMedal.p2{background:#dfe6f0;color:#3d4a60}.nsMedal.p3{background:#f0bd92;color:#5b2c0c}.nest .nsMedal .nsIcon{width:14px;height:14px;color:inherit;fill:none}
 .nsAllowed{display:flex;align-items:center;gap:10px;margin-top:8px}.nsAllowed span{flex:1}.nsShares+h3{margin-top:16px}
 .nsSaves li>b{display:grid;place-items:center;width:26px;height:26px;border-radius:9px;background:var(--ui-chosen);font-size:13px}
-.nsLinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px}
+.nsLinks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+/* The doors of the menu: a picture over its name, each in a tint of its own. */
+#tableGames .nest .nsLinks button{--tint:#8a63d8;flex-direction:column;justify-content:flex-start;gap:6px;min-height:88px;padding:10px 4px 8px;border-radius:16px;background:color-mix(in srgb,var(--tint) 11%,var(--sheet));font-size:13px;line-height:1.2;text-align:center;text-wrap:balance}
+.nsLinks .nsIcon{box-sizing:border-box;width:40px;height:40px;padding:9px;border-radius:13px;background:color-mix(in srgb,var(--tint) 86%,#241447);color:#fff}
+#tableGames .nest .nsLinks :is([data-do=manors],[data-do=visit]){--tint:#d6528c}#tableGames .nest .nsLinks :is([data-do=move],[data-do=help]){--tint:#2f8f83}#tableGames .nest .nsLinks :is([data-do=bridges],[data-do=snap]){--tint:#c26a1c}#tableGames .nest .nsLinks [data-do=shares]{--tint:#4770d6}
 .nsHelp{display:grid;gap:12px}.nsHelp li{display:flex;gap:12px}.nsHelp .nsIcon{width:26px;height:26px;margin-top:1px;color:var(--ui-text-soft)}.nsHelp p{flex:1;font-size:14px;line-height:1.42;color:var(--ink-soft)}.nsHelp b{display:block;font-size:15px;color:var(--text)}
 .nsShot{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:12px;background:var(--ui-chosen)}
 
@@ -736,3 +740,23 @@ body:has(.nest.feast:not(.shooting,.tuning,.guided)) #toast{top:max(var(--row,0p
 /* Two looks of one piece, before a star is paid for. */
 .nsSheet[data-key=shine] .versus{margin:0}.nsSheet[data-key=shine] .versus canvas{width:auto;height:clamp(96px,24cqh,190px);border-radius:12px}
 @container (orientation:landscape) and (max-height:480px){.nsSheet[data-key=shine] .nsBody{gap:4px;padding-bottom:6px}.nsSheet[data-key=shine] .versus canvas{height:clamp(84px,30cqh,150px)}.nsSheet[data-key=shine] .nsNote{display:none}.nsSheet[data-key=shine]>footer{padding-block:6px}}
+/* Nine tools of the same size, three by three, wherever there is height for a third row. */
+@container (orientation:landscape) and (min-height:480px){.nsKit[data-count="9"]{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}#tableGames .nest .nsKit[data-count="9"] button{flex-direction:row;gap:7px;min-height:44px}.nsKit[data-count="9"] [data-tab=deck]{grid-column:auto}.nsKit[data-count="9"] .nsDotNew{left:auto;right:6px}}
+@container (orientation:portrait) and (min-height:700px){.nsKit[data-count="9"]{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}#tableGames .nest .nsKit[data-count="9"] button{flex-direction:row;gap:7px;min-height:44px}.nsKit[data-count="9"] [data-tab=deck]{grid-column:auto}.nsKit[data-count="9"] .nsDotNew{left:auto;right:6px}.nest[data-open=build] .nsDrawer{max-height:min(46%,396px)}}
+/* A wide screen shows more of a long sheet at once. */
+@container (orientation:landscape) and (min-width:800px){
+ .nsSheet:is([data-key=extras],[data-key=manors],[data-key=catalogue],[data-key=help]){width:min(calc(100% - 32px),840px)}
+ .nsSheet[data-key=extras] .nsLinks{grid-template-columns:repeat(8,minmax(0,1fr))}.nsSheet[data-key=extras] .nsLinks:not(:has(>:nth-child(4))){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .nsSheet[data-key=extras] .nsSeasons{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .nsSheet[data-key=help] .nsHelp{grid-template-columns:1fr 1fr;gap:14px 26px}
+ .nsSheet[data-key=manors] .nsManors{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+}
+/* A notice stands over the home, not over the panel beside it. */
+@media (orientation:landscape){body:has(.nest .nsDrawer:not([hidden])):not(:has(.nsVeil:not([hidden]))) #toast{left:calc((100% - min(38%,348px) + 68px)/2);max-width:calc(62% - 170px)}}
+/* With a mouse, what can be pressed answers before it is pressed. */
+@media (hover:hover) and (pointer:fine){
+ #tableGames .nest button:not(:disabled){transition:transform .14s ease-out,filter .14s ease-out,box-shadow .14s ease-out}
+ #tableGames .nest button:not(:disabled):hover{filter:brightness(1.05) saturate(1.08)}
+ #tableGames .nest :is(.nsLinks,.nsManors,.nsAlls,.nsAgain) button:not(:active):hover{transform:translateY(-2px);box-shadow:0 7px 16px #2b185c2e}
+}
+@media (hover:hover) and (prefers-reduced-motion:reduce){#tableGames .nest :is(.nsLinks,.nsManors,.nsAlls,.nsAgain) button:not(:active):hover{transform:none}}

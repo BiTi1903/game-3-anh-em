@@ -2,6 +2,15 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 28/12/2026 · Tổ Ấm: đi dạo nhẹ hơn, bóng nắng đẹp hơn, bảng Thêm mới (PR 140)
+
+- Bóng của tường, cây, đồ đứng yên giữ sẵn, lúc đi dạo chỉ vẽ lại bóng của người và vật cử động. Nhà Long Cung có hai nhà bên: phần vẽ bóng mỗi khung từ khoảng 460.000 xuống 79.000 tam giác, và bóng nhân vật đi theo từng khung hình. Khi trời chuyển màu mà mặt trời chưa đổi chỗ thì không vẽ lại bóng.
+- Sàn và bãi cỏ vẽ sau đồ đạc: cùng một khung hình trên máy ảo từ 161 xuống 140 ms, so từng điểm ảnh không lệch.
+- Mức hình cao: bóng nắng đậm và có chiều sâu hơn, Pet và bạn bè có bóng thật, bóng đồ cử động chạy theo đồ.
+- Bảng **Thêm**: tám lối vào thành ô có icon màu ngay trên đầu, trước đây nằm dưới cùng. Trên màn ngang rộng, bảng Thêm, Mẫu nhà, Tất cả loại đồ và Cách chơi rộng hơn, thấy nhiều hơn.
+- Chín dụng cụ xây xếp 3 x 3 bằng nhau. Thông báo hiện giữa phần nhà, không đè bảng bên cạnh. Bảng điểm ấm cúng gióng thẳng cột. Nút sáng lên khi rê chuột.
+- Chưa đo trên điện thoại thật và máy có card đồ họa. Bài test "A new owner picks a home" trượt cả trên `main` trước đợt này, vì món theo mùa có hôm nằm ngay lối đi.
+
 ## 28/12/2026 · Sửa theo ba báo cáo rà soát (PR 139)
 
 Ba báo cáo có 32 mục (R01 đến R32) và 6 việc hiệu suất Tổ Ấm. R16, R17 và phần gộp lượt vẽ đã có từ trước. Các mục còn lại đúng và đã sửa.

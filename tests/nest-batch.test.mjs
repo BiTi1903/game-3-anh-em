@@ -19,10 +19,10 @@ const look=()=>new T.MeshBasicMaterial(),paint=()=>Object.fromEntries(['solid','
 function shape(n){const g=new T.BoxGeometry(1,1,1,n);g.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count*3),3));g.setAttribute('surf',g.attributes.color.clone());return g}
 function body(scene,g,mat,x){const b=new T.Group(),m=new T.Mesh(g,mat);m.userData.key='solid';b.add(m);b.position.x=x;scene.add(b);return b}
 // Where each part drawn for the camera stands, read back as the shader reads it.
-function drawn(crate,all=false){
- const out=[];
+function drawn(crate,layer){
+ const out=[];crate.shade(layer);
  for(const q of crate.group.children)if(q.visible){
-  (all?q.onBeforeShadow:q.onBeforeRender)();
+  (layer?q.onBeforeShadow:q.onBeforeRender)();
   if(q.isInstancedMesh)for(let i=0;i<q.count;i++)out.push([q.instanceMatrix.array[i*16+12],q.geometry.index.count]);
   else for(let i=0;i<q._multiDrawCount;i++){
    const {index,attributes:a}=q.geometry,order=new Uint32Array(index.buffer.bytes.buffer),ids=new Float32Array(a.batchId.buffer.bytes.buffer),from=q._multiDrawStarts[i]/4,n=q._multiDrawCounts[i];
@@ -32,6 +32,8 @@ function drawn(crate,all=false){
  }
  return out.map(([x,n])=>Math.round(x)+':'+n).sort()
 }
+// The shadows of all that stand here, still or in motion.
+const shaded=crate=>[...drawn(crate,'still'),...drawn(crate,'live')];
 test('every piece is drawn once, wherever it goes',()=>{
  const scene=new T.Scene(),gl=chip(),looks=paint(),crate=furniture({scene,renderer:{getContext:()=>gl},paint:looks}),camera=new T.PerspectiveCamera(60,1,.1,500);
  camera.position.set(0,0,60);
@@ -47,11 +49,22 @@ test('every piece is drawn once, wherever it goes',()=>{
  assert.deepEqual(drawn(crate),['-6:84','10:84','4:60','8:84','9:84']);assert.ok(list[0].children[0].layers.test(camera.layers));
  list[0].children[0].material=looks.off;list[3].visible=true;crate.update(list,camera);assert.equal(drawn(crate).length,7);
  // Out of the picture, but its shadow stays.
- list[1].position.x=400;crate.update(list,camera);assert.equal(drawn(crate).length,6);assert.equal(drawn(crate,true).length,7);
- const gone=list.shift();crate.update(list,camera);assert.equal(drawn(crate,true).length,6);assert.ok(gone.children[0].layers.test(camera.layers));
+ list[1].position.x=400;crate.update(list,camera);assert.equal(drawn(crate).length,6);assert.equal(shaded(crate).length,7);
+ const gone=list.shift();crate.update(list,camera);assert.equal(shaded(crate).length,6);assert.ok(gone.children[0].layers.test(camera.layers));
  // After the chip has lost everything the same pieces come back.
- crate.lost();crate.update(list,camera);assert.equal(drawn(crate,true).length,6);
+ crate.lost();crate.update(list,camera);assert.equal(shaded(crate).length,6);
  crate.end();assert.equal(scene.children.includes(crate.group),false)
+});
+test('the shadow of a piece in motion leaves the still ones alone',()=>{
+ const scene=new T.Scene(),gl=chip(),looks=paint(),crate=furniture({scene,renderer:{getContext:()=>gl},paint:looks}),camera=new T.PerspectiveCamera(60,1,.1,500);camera.position.set(0,0,60);
+ const fence=shape(3),list=[body(scene,shape(1),looks.solid,0),body(scene,shape(2),looks.solid,4),...[6,7,8,9].map(x=>body(scene,fence,looks.solid,x))];
+ crate.update(list,camera);assert.equal(drawn(crate,'still').length,6);assert.deepEqual(drawn(crate,'live'),[]);assert.equal(crate.stirs,false);assert.equal(crate.shifted,false);
+ list[0].position.x=1;crate.update(list,camera);assert.equal(crate.shifted,true);assert.equal(crate.shifted,false);
+ assert.deepEqual(drawn(crate,'live'),['1:36']);assert.equal(drawn(crate,'still').length,5);assert.equal(crate.stirs,true);
+ // Pieces of one shape go together: none of them is drawn in both layers.
+ list[3].position.x=-7;crate.update(list,camera);assert.equal(crate.shifted,true);assert.deepEqual(drawn(crate,'live'),['-7:84','1:36','6:84','8:84','9:84']);assert.deepEqual(drawn(crate,'still'),['4:60']);
+ // A while after the last step everything is still again.
+ for(let i=0;i<60;i++)crate.update(list,camera);assert.equal(crate.shifted,true);assert.equal(drawn(crate,'still').length,6);assert.equal(crate.stirs,false);crate.end()
 });
 test('a home that outgrows its buffers is laid out again',()=>{
  const scene=new T.Scene(),gl=chip(),looks=paint(),crate=furniture({scene,renderer:{getContext:()=>gl},paint:looks}),camera=new T.PerspectiveCamera(60,1,.1,500);camera.position.set(0,0,400);
