@@ -1,7 +1,7 @@
 // Music that reaches the others at home. What somebody plays leaves in small
 // parcels, and every page strikes the same keys on the same instrument a moment
 // later. Nobody needs a recording: a note is four small numbers.
-import {canPlay,near,packNote,parcel,unpackNote,voices} from './nest-music.js';
+import {canPlay,freeOnly,near,packNote,parcel,unpackNote,voices} from './nest-music.js';
 import {songOf} from './nest-songs.js';
 const most=3,quiet=30000,cushion=150,sayAgain=20000;
 export function nestEnsemble(app){
@@ -24,7 +24,7 @@ export function nestEnsemble(app){
   if(!canPlay(on)||!ui.scene)return;
   const now=performance.now(),who=ui.scene.crowd.spot(by),kind=voices[on];
   if(song!==undefined&&who&&!ui.sheetName&&!ui.recital&&!ui.guide?.on&&now-(said.get(by+song)??-1e9)>sayAgain){
-   said.set(by+song,now);toast(who.name+(songOf(song)?' đang đàn '+songOf(song).name+'.':' đang đàn.'))
+   said.set(by+song,now);toast(who.name+(songOf(song)?' đang đàn '+songOf(song).name+'.':freeOnly(on)?' đang đánh trống.':' đang đàn.'))
   }
   if(!app.user.sound||document.hidden)return;
   let q=players.get(by);

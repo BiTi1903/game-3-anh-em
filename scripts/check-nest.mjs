@@ -583,6 +583,20 @@ for(const [width,height] of [[390,844],[844,390],[320,568]])test('A song is pick
  assert.equal(await p.locator('.nsTune.paused').count(),0);await press(p,'[data-tune=end]');await press(p,'[data-out=off]');await p.locator('.nsNear').waitFor()
 });
 
+for(const [width,height] of [[390,844],[844,390],[320,568],[1272,605]])test('The drums are struck piece by piece on a screen of '+width+' by '+height,async t=>{
+ const p=await open(t,{width,height},{nest:{start:0,level:6,day:'x',own:{...stateOf(0).own,drums:1},plan:withItem('drums',-2,-2)}}),look=async name=>{assert.deepEqual(await faults(p),[],name);await snap(p,'drums-'+name+'-'+width)};
+ await still(p);await p.touchscreen.tap(...await at(p,-2,.5,-1.8));await p.waitForFunction(()=>document.querySelector('.nsTune canvas')&&!document.querySelector('.nsTuneWait'),null,{timeout:20000});await still(p);await look('rest');
+ // Sitting down goes straight to the kit: no songs, no octaves, nothing to pause.
+ assert.equal(await p.locator('.nsSongs,.nsOctave,[data-tune=list],[data-tune=pause]:visible').count(),0);assert.match(await p.locator('.nsTuneTop').innerText(),/Bộ trống/);
+ const {kitOn}=await import('../public/nest-drums.js'),box=await p.locator('.nsTune canvas').boundingBox(),kit=kitOn(box.width,box.height);
+ const ink=q=>p.evaluate(([x,y])=>{const c=document.querySelector('.nsTune canvas'),k=c.width/c.clientWidth;return [...c.getContext('2d').getImageData(x*k,y*k,1,1).data].join()},[q.x,q.y+q.r*.6]);
+ for(const q of kit.filter(q=>q.kind!=='brass')){const was=await ink(q);await p.touchscreen.tap(box.x+q.x,box.y+q.y);await p.waitForFunction(([x,y,was])=>{const c=document.querySelector('.nsTune canvas'),k=c.width/c.clientWidth;return [...c.getContext('2d').getImageData(x*k,y*k,1,1).data].join()!==was},[q.x,q.y+q.r*.6,was],{timeout:3000})}
+ for(const q of [kit.find(q=>q.key===49),kit.find(q=>q.key===38)])await p.touchscreen.tap(box.x+q.x,box.y+q.y);await look('struck');
+ await p.keyboard.press('f');await p.keyboard.press(' ');assert.ok(await p.locator('.nsTune').isVisible());
+ await press(p,'[data-tune=end]');assert.match(await p.locator('[data-out=songs]').innerText(),/Gõ trống/);await press(p,'[data-out=songs]');await p.waitForFunction(()=>document.querySelector('.nsTune canvas')&&!document.querySelector('.nsTuneWait'));
+ await press(p,'[data-tune=end]');await press(p,'[data-out=off]');await p.locator('.nsNear').waitFor();assert.deepEqual(await faults(p),[])
+});
+
 // Two pages on the real street of the server, both in the home of the first.
 test('A song played on one page is heard on the page of a friend in the same home',async t=>{
  const {NestStreet}=await import('../worker/nest-live.js'),sockets=[],{WebSocketPair,Response}=globalThis;

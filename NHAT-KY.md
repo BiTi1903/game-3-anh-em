@@ -2,6 +2,12 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 28/12/2026 · Tổ Ấm: đánh trống tự do (PR 135)
+
+- Ngồi vào Bộ trống là mở màn gõ có chín món: trống đạp, trống con, ba tom, chập khép, chập mở, hai chũm. Chạm nhiều ngón cùng lúc được, gõ gần giữa mặt trống thì to hơn. Trên máy tính, phím cần bấm ghi ngay trên mặt trống.
+- Tiếng là bản thu thật từ kho VCSL (CC0), tải khoảng 127 KB khi ngồi vào trống. Chập khép làm chập mở im như trống thật.
+- Nhân vật cầm hai dùi, tay vung theo từng nhịp gõ. Bạn cùng nhà nghe được, giống lúc đánh đàn.
+- Chưa nghe bằng tai, chưa đo độ trễ tiếng trên điện thoại thật và chưa thử hai máy thật.
 ## 28/12/2026 · Tổ Ấm: sửa theo bản review (PR 133)
 
 - Thưởng: lần đầu đạt 3 sao mỗi bài đàn được 40, 80 hoặc 120 vàng và 5, 10 hoặc 15 EXP theo độ khó, sửa trong admin. Ba nhà đứng đầu Nhà đẹp tuần trước đeo cúp trên bảng tên, không thưởng vàng.

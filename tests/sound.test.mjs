@@ -10,6 +10,8 @@ import {between,deck} from '../public/sound-chance.js';
 import {rides} from '../public/nest-play.js';
 import {startOf,hornOf} from '../public/nest-acts.js';
 import {instruments,keyboard,nearest} from '../public/sound-keys.js';
+import {kitOn,padAt,padFor,pads} from '../public/nest-drums.js';
+import {packNote,validNotes} from '../public/nest-music.js';
 import {recorded} from '../public/sound-keys-list.js';
 import {traits} from '../public/pet-traits.js';
 
@@ -51,6 +53,19 @@ test('Every recorded key is in its pack, and a key between two recordings bends 
   for(let key=recorded[k][0];key<=recorded[k].at(-1);key++)assert.ok(Math.abs(nearest(k,key)-key)<=6,k+' '+key)
  }
 });
+test('Every piece of the drum kit has a sound and a letter of its own, and lies on the panel of every screen',()=>{
+ assert.deepEqual(pads.map(p=>p.key).sort((a,b)=>a-b),recorded.kit);assert.equal(new Set(pads.map(p=>p.hint)).size,pads.length);
+ for(const p of pads){assert.equal(padFor(p.hint),p);assert.ok(validNotes([packNote(0,p.key,3.5,.9)]),p.name)}
+ for(const [w,h] of [[380,430],[308,270],[450,330],[610,540],[300,262]]){
+  const list=kitOn(w,h);
+  list.forEach((p,i)=>{
+   assert.ok(p.x-p.r>-3&&p.x+p.r<w+3&&p.y-p.r>-3&&p.y+p.r<h+3,p.name+' '+w);assert.ok(p.r>=30,p.name+' is wide enough for a finger at '+w);
+   assert.equal(padAt(list,p.x,p.y).pad,p);assert.ok(padAt(list,p.x,p.y).off<.01);
+   for(const q of list.slice(i+1))assert.ok(Math.hypot(p.x-q.x,p.y-q.y)>(p.r+q.r)*.97,p.name+' and '+q.name+' at '+w)
+  });
+  assert.equal(padAt(list,-200,-200),null)
+ }
+});
 test('An instrument is silent until its keys are there, and stops when the player gets up',async()=>{
  const made=[],param=()=>({value:0,setValueAtTime(){},setTargetAtTime(){},cancelScheduledValues(){},linearRampToValueAtTime(){}});
  const node=()=>({gain:param(),threshold:param(),knee:param(),ratio:param(),attack:param(),release:param(),connect(o){return o},disconnect(){}});
@@ -61,7 +76,10 @@ test('An instrument is silent until its keys are there, and stops when the playe
  assert.equal(keys.strike(62,{at:.5}),true);assert.ok(Math.abs(made[0].at-1.502)<1e-9);assert.ok(Math.abs(made[0].playbackRate.value-2**((62-nearest('grand',62))/12))<1e-9);
  user.sound=false;assert.equal(keys.strike(62),false);user.sound=true;
  for(let i=0;i<60;i++)keys.strike(60);assert.ok(made[1].end<1.5,'the oldest note makes room');
- await keys.ready('grand');assert.equal(asked.length,recorded.grand.length);keys.drop();assert.equal(keys.strike(60),false)
+ await keys.ready('grand');assert.equal(asked.length,recorded.grand.length);
+ // The hi-hat that shuts ends the open one, and nothing else.
+ await keys.ready('kit');made.length=0;for(const key of [46,49,42])keys.strike(key,{long:3});assert.ok(made[0].end<1.3);assert.ok(made[1].end>4);
+ keys.drop();assert.equal(keys.strike(60),false)
 });
 test('All buttons share one sound, also the ones nobody has thought of yet',()=>{
  for(const key of ['tab','back','close','settings','modes','home','join','leave','start','journey','level','farm','wallet','seed','guide','a-new-button','constructor','toString'])assert.equal(clipOf(key),'tap',key)

@@ -4,7 +4,7 @@ import {groups,score,songOf,songs} from '../public/nest-songs.js';
 import {nestEnsemble} from '../public/nest-ensemble.js';
 import {canPlay,judgeTap,lanes,near,packNote,percentOf,starsFor,tilesOf,tune,tunePay,validNotes,voices} from '../public/nest-music.js';
 import {recorded} from '../public/sound-keys-list.js';
-import {chores as acts} from '../public/nest-chores.js';
+import {acts} from '../public/nest-play.js';
 import {items} from '../public/nest-data.js';
 import {nestState,validNest} from '../public/nest-rules.js';
 import {goldPerExp} from '../public/battle-rewards.js';
@@ -43,7 +43,7 @@ test('A touch is judged by how far it is from its note, and stars follow',()=>{
  assert.deepEqual([0,...tune.stars].map(starsFor),[0,1,2,3])
 });
 test('Every instrument with songs is a piece the player sits or stands at, with a voice of its own',()=>{
- for(const [id,voice] of Object.entries(voices)){assert.ok(items[id]&&acts[id]&&recorded[voice],id);assert.ok(['keys','strum','mallets'].includes(acts[id].arms),id);assert.ok(canPlay(id))}
+ for(const [id,voice] of Object.entries(voices)){assert.ok(items[id]&&acts[id]&&recorded[voice],id);assert.ok(['keys','strum','mallets','drum'].includes(acts[id].arms),id);assert.ok(canPlay(id))}
  assert.ok(!canPlay('rdrum')&&!canPlay('toString')&&!canPlay())
 });
 test('Notes arrive in time at the page of a friend, on their instrument, softer from further away',async t=>{
@@ -62,4 +62,5 @@ test('Notes arrive in time at the page of a friend, on their instrument, softer 
  now=90700;hear({t:1350,notes:[[0,60,4,9]]});assert.equal(Math.round(struck[2][1].at*1000),200,'the next parcel follows on the same clock');
  assert.ok(near(spot,{f:0,x:9,z:0})<near(spot,{f:0,x:1,z:0})&&near(spot,{f:1,x:1,z:0})<near(spot,{f:0,x:1,z:0})&&near(null,null)>0);
  t.mock.timers.tick(30000);assert.equal(dropped,1);assert.ok(validNotes([packNote(9999,60,99,9)])&&!validNotes([[0,20,1,1]]))
+ band.overhear({by:'c',on:'drums',t:1000,tune:[],song:''});await null;assert.equal(asked.pop(),'kit');assert.equal(words.pop(),'Bo đang đánh trống.');
 });
