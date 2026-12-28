@@ -279,15 +279,15 @@ export function tally(home,level,state){
 const plans=[
  {name:'Nhà gỗ ấm',say:'Gỗ sồi, sofa xanh và một góc bếp nhỏ.',look:draft(({room,open,put,home})=>{
   room(-5,-4,1,1,0,0,7);room(1,-4,5,-1,0,4,7);room(1,-1,5,1,3,3,7);
-  open(-2,1,0,1);open(-4,1,0,7);open(-4,-4,0,7);open(2,-4,0,7);open(-5,-2,1,7);open(-5,-3,1,7);open(1,-3,1,4);open(1,-1,1,1);open(5,-3,1,7);
+  open(-2,1,0,1);open(-4,1,0,7);open(-4,-4,0,7);open(3,-4,0,7);open(2,1,0,10);open(4,1,0,10);open(-5,-2,1,7);open(-5,-3,1,7);open(1,-3,1,4);open(1,-1,1,1);open(5,-3,1,7);
   put('sofa2',-4.46,-1.6,90);put('rugr',-3,-1.6);put('coffeer',-3,-1.6);put('mug',-2.9,-1.45,30,{y:.42});put('booklow',-4.28,-3.75);put('radio',-4.55,-3.75,0,{y:.85});put('monstera',-3.32,-3.6);
   put('counter',-2.34,-3.64);put('countersink',-1.34,-3.64);put('stove',-.46,-3.64);put('fridge',.42,-3.6);put('wallcab',-1.85,-3.94,0,{y:1.5});put('toaster',-2.4,-3.68,0,{y:.88});
   put('table2',-.7,-.9);put('chair',-1.45,-.9,90);put('chair',.05,-.9,270);put('fruit',-.7,-.9,0,{y:.75});put('pendant',-.7,-.9,0,{y:1.9});put('lampfloor',-4.6,.45);put('paint1',-4.94,-.5,90,{y:1.55});
   put('bed1',4.4,-2.9);put('night',3.55,-3.7);put('lamptable',3.55,-3.7,0,{y:.52});put('wardrobe',1.74,-3.64);put('rugs',2.9,-2,0,{s:80});put('bear',4.35,-3.45,0,{y:.6,s:80});put('clock',4.94,-1.55,270,{y:1.6});
-  put('toilet',4.5,-.6);put('basin',3.5,-.7);put('mirrorbath',3.5,-.94,0,{y:1.15});put('bathtub',3.3,.52,180);put('towel',4.94,.35,270,{y:.9});put('duck',2.6,.55,40,{y:.5});
+  put('toilet',4.5,-.6);put('basin',3.5,-.7);put('mirrorbath',3.5,-.94,0,{y:1.15});put('sconce',2.85,-.94,0,{y:1.5});put('bathtub',3.3,.52,180);put('towel',4.94,.35,270,{y:.9});put('duck',2.6,.55,40,{y:.5});
   put('stones',-1.5,1.9);put('stones',-1.45,2.95,90);put('stones',-1.5,4.05);put('mat',-1.5,1.42);put('mailbox',-.6,4.5);put('tree',-4.6,3.4);put('bush',-3.4,4.2,0,{s:80});put('flowerbed',3.4,1.75);put('benchout',3.2,3.3,200);put('postlamp',.6,2.2);put('sakura',5,3.9);
   for(const x of [-5.5,-4.5,-3.5,-2.5])put('fence',x,4.85);for(const x of [.4,1.4,2.4,3.4,4.4,5.4])put('fence',x,4.85);home.roof=[0,0]
- }),extra:{succulent:2,books:1,rugstripe:1,paint2:1,stool:2},skins:['w7']},
+ }),extra:{succulent:2,books:1,rugstripe:1,paint2:1,stool:2},skins:['w7','o10']},
  {name:'Nhà kẹo ngọt',say:'Hồng phấn, bạc hà và thật nhiều gối mềm.',look:draft(({room,open,put,home})=>{
   room(-5,-4,1,1,2,2,5);room(1,-4,5,1,2,3,5);
   open(-2,1,0,5);open(0,1,0,7);open(-4,1,0,7);open(-4,-4,0,7);open(-1,-4,0,7);open(2,-4,0,7);open(-5,-2,1,7);open(1,-2,1,4);open(5,-2,1,7);open(3,1,0,7);
@@ -301,10 +301,10 @@ const plans=[
   room(-5,-4,1,0,10,0,30);room(1,-4,5,0,10,0,30);
   for(let x=-5;x<5;x++)setTile(home,0,x,0,20);
   open(-2,0,0,1);open(-4,0,0,12);open(-1,0,0,12);open(-4,-4,0,12);open(3,-4,0,12);open(-5,-2,1,12);open(1,-2,1,4);open(3,0,0,12);open(5,-3,1,12);
-  put('chong',-3.9,-3.4);put('mamcom',-3.9,-3.4,0,{y:.42});put('phich',-4.55,-3.5,0,{y:.42});put('gachbong',-4.35,-1.7,90);put('gachbong',-4.35,-.7,90);put('stool',-3.45,-1.2);put('quatcoc',-3.45,-1.2,90,{y:.42});put('dongho',-2.4,-3.94,0,{y:1.4});put('nonla',-1.55,-3.94,0,{y:1.5});put('longden',-3.2,-1.6,0,{y:1.9});
+  put('chong',-3.9,-3.4);put('mamcom',-3.9,-3.4,0,{y:.42});put('phich',-4.55,-3.5,0,{y:.42});put('rugstripe',-3.8,-1.2,90,{c:1});put('gachbong',-4.35,-1.7,90);put('gachbong',-4.35,-.7,90);put('stool',-3.45,-1.2);put('quatcoc',-3.45,-1.2,90,{y:.42});put('dongho',-2.4,-3.94,0,{y:1.4});put('nonla',-1.55,-3.94,0,{y:1.5});put('longden',-3.2,-1.6,0,{y:1.9});
   put('counter',-.42,-3.64);put('stovewood',.44,-3.6);put('table2',-.6,-1.5);put('chair',-1.35,-1.5,90);put('chair',.15,-1.5,270);put('sencup',-.6,-1.5,0,{y:.75,s:80});put('pot',-.45,-3.66,0,{y:.88});
   put('bed1',4.4,-2.9,0,{c:15});put('night',3.55,-3.7);put('lamptable',3.55,-3.7,0,{y:.52});put('wardrobe',1.74,-3.64);put('desk',1.75,-.45,180);put('chair',1.75,-1.05);put('books',1.5,-.4,170,{y:.74});put('rugrun',3.6,-1.2,0,{s:80});
-  put('trada',2.6,1.9);put('lu',-4.6,.55);put('xemay',4.35,2.2,215);put('chuoi',-4.9,3.4);put('caumay',5.2,4.2);put('caumay',-2.9,4.2);put('caumay',.3,4.2);put('stones',-1.5,1.6);put('stones',-1.45,2.6,90);put('stones',-1.5,3.6);put('sencup',4.7,.5,0,{s:120});put('longdenday',-1.5,.07,0,{y:2.05});put('gardenlamp',-.4,2.6);
+  put('trada',2.6,1.9);put('lu',-4.6,.55);put('xemay',4.35,2.2,215);put('chuoi',-4.9,3.4);put('caumay',5.2,4.2);put('caumay',-2.9,4.2);put('caumay',.3,4.2);put('stones',-1.5,1.6);put('stones',-1.45,2.6,90);put('stones',-1.5,3.6);put('stones',-.4,3.45,60);put('stones',.7,3.2,20);put('stones',1.8,3.25,70);put('stones',2.9,3.3,10);put('sencup',4.7,.5,0,{s:120});put('longdenday',-1.5,.07,0,{y:2.05});put('gardenlamp',-.4,2.6);
   home.roof=[1,1]
  }),extra:{succulent:2,phao:1,longden:1,rugs:1,books:1},skins:['w30','f10','f20','o12']}
 ];

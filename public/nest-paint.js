@@ -40,6 +40,9 @@ const fireOf=`if(vSurf.x<.045){
 // Snow melts on water: whatever is level and as blue as a pond, and all that a
 // model has drawn with the look 'wet', for water of another colour.
 const openWater='airSnow*=1.-max(step(1.5,vSurf.x),smoothstep(.1,.26,min(diffuseColor.g,diffuseColor.b)-diffuseColor.r)*smoothstep(.93,.97,airUp));';
+// The map holds the light within the rooms: a roof over them keeps it in, or the lamps
+// of the storey below would paint their walls on the tiles.
+const roofLit='nestL.rgb*=airOpen()*(1.-.75*smoothstep(.2,.6,abs(nestN.y)));';
 // `air` lets snow, rain and autumn reach a material: 'roof' and 'rim' are always
 // outdoors, 'leaf', 'ground' and 'rim' also turn red and gold. `floor` takes the
 // soft contact shadows kept in the map's alpha. `night` lets the glowing parts
@@ -60,7 +63,7 @@ vec4 spot=vec4(transformed,1.);vec3 face=objectNormal;
 vSpot=(modelMatrix*spot).xyz;vFace=mat3(modelMatrix)*face;${surf?'vSurf=surf;':''}`);
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 ${head}${air?sky:''}${surf?'varying vec3 vSurf;':''}${surf||night?'uniform float glowPower;uniform float gemTick;':''}`).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
-vec3 nestN=normalize(vFace)*(gl_FrontFacing?1.:-1.);vec4 nestL=lampAt(nestN);${air==='rim'?'nestL.rgb*=smoothstep(-.7,-.1,vSpot.y);':''}
+vec3 nestN=normalize(vFace)*(gl_FrontFacing?1.:-1.);vec4 nestL=lampAt(nestN);${air==='rim'?'nestL.rgb*=smoothstep(-.7,-.1,vSpot.y);':''}${air==='roof'?roofLit:''}
 ${floor?'float nestA=nestN.y>.5?nestL.a:1.;reflectedLight.indirectDiffuse*=nestA;reflectedLight.indirectSpecular*=nestA;reflectedLight.directDiffuse*=.45+.55*nestA;nestL.rgb*=.4+.6*nestA;':''}
 vec3 nestC=material.diffuseColor;
 #ifdef STANDARD
@@ -72,7 +75,7 @@ vec3 nestC=material.diffuseColor;
  // Gold and silver catch lamp light too; without it they go black at night.
  nestC+=diffuseColor.rgb*metalnessFactor*.55;reflectedLight.indirectDiffuse+=diffuseColor.rgb*metalnessFactor*.05;
 #endif
-reflectedLight.indirectDiffuse+=lampLight(nestN,nestL)*nestC;`);
+reflectedLight.indirectDiffuse+=lampLight(nestN,nestL)*nestC;${air==='roof'?'\n// Moonlight, so that the tiles keep their colour at night.\nreflectedLight.indirectDiffuse+=vec3(.055,.06,.09)*lampPower*max(0.,nestN.y)*nestC;':''}`);
   // Snow lies in patches first and rain darkens what looks up.
   if(air)s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 float airSnow=0.,airDamp=0.;
