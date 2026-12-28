@@ -112,7 +112,7 @@ ywings|Đèn cánh thiên thần|2|.8|2.7|9600||127|6|f|light,art|l1.5
 ykois|Đèn cá chép hóa rồng|2.7|2|2.4|11000||137|6|f|light,water,pet,fest|l1.6
 yclock|Tháp đồng hồ ánh trăng|1.9|1.9|4.5|14000||160|7|f|light,art|l2.8
 yphgate|Cổng song phượng|3.6|1.1|3.4|16000||172|8|f|light,flower,pet|l2.2
-yboat|Thuyền hoa đăng|3.4|2|2.3||340|166|7|f|water,seat,light|q.5,l1.3
+yboat|Thuyền hoa đăng|3.4|2|2.55||340|166|7|f|water,seat,light|q.5,l1.3
 yprism|Cây pha lê bảy sắc|2.7|2.7|3.6||380|178|8|f|plant,light,art|l2.4
 yunicorn|Đài phun kỳ lân|2.7|2.7|3||420|190|8|f|water,pet,light|l1.4
 yorangery|Nhà kính pha lê|3.4|2.8|3.2||450|198|9|f|plant,flower,light|l1.7`},

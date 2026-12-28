@@ -4,8 +4,8 @@ import {regalRooms} from './nest-regal-rooms.js';
 // shelf "Cảnh ngoài trời" and use the brushes of nest-models.js and nest-cuts.js.
 // Those for the rooms are in nest-regal-rooms.js.
 export function regal(brushes){
- const {pi,tau,sides,shade,around,glow,glass,gloss,cloth,wood,metal,G,S,K,W,leaf1,leaf2,leaf3,
-  gem,pearl,soft,ice,satin,rose,fire,cut,jewel,drop,bead,spike,star,smallRose,rock,crescent,water,lily,pad,tuft}=brushes;
+ const {pi,tau,sides,shade,around,glow,glass,gloss,cloth,wood,G,K,W,leaf1,leaf2,leaf3,
+  gem,pearl,soft,ice,satin,rose,fire,cut,jewel,drop,spike,star,smallRose,crescent,water,lily,pad}=brushes;
  const marble=[0xfffaf2,'satin'],night=[0x262b66,'satin'],foam=[0xf4fdff,'soft'],rainbow=[0xff6f8f,0xffa24d,0xffd95a,0x6fdc8a,0x4fc8f4,0x7f8cff,0xc98bff];
  const line=(k,pts,r,c,n=pts.length*2,o={})=>k.tube(pts,r,c,{steps:n,s:6,...o});
  const ring=(k,x,y,z,r,t,c,s=36)=>k.hoop(x,y,z,r,t,c,{lie:true,s});
@@ -133,21 +133,21 @@ export function regal(brushes){
   for(const s of sides)k.at(s*.5,0,0,()=>{k.lathe(0,0,0,[[0,0],[.075,0],[.07,.05],[.036,.09],[.03,.72],[.055,.78],[.06,.82],[0,.82]],G,14);k.at(0,.82,0,()=>{spike(k,0,0,0,.05,.32,shade(p.a,.3));for(let i=0;i<4;i++){const a=i/4*tau+.4;spike(k,Math.sin(a)*.045,0,Math.cos(a)*.045,.022,.15,i%2?0xd3b8ff:0xffc2ea,{rz:-.3*Math.sin(a),rx:.3*Math.cos(a)})}});k.halo(0,1,0,.34,p.a)});
   for(const y of [.1,.7])k.box(0,y,0,.96,.03,.045,G,.008);k.box(0,.13,0,.94,.57,.014,glass(0xd6ecff),.002);
   // Curtains of northern light inside the pane.
-  for(const [z,base,tall,j] of [[-.012,.3,.34,0],[.012,.17,.3,2]])for(let i=0;i<8;i++){const c=[0x5ff0b0,0x4fe6d8,p.a,0x8fa0ff,0xb488ff,0xe58cf0,0xff93d0,0xffb3b0][(i+j)%8],f=(u,v)=>{const x=(i+u)/8,h=tall*(.55+.45*Math.sin(x*9+j)**2)*(1-.3*Math.abs(Math.sin(x*50)));return [(x-.5)*.92,base+.05*Math.sin(x*8+j*2)+v*h*.5,z+.006*Math.sin(x*25)]},g=(u,v)=>{const [x,y0,q]=f(u,1),[,y1]=f(u,0);return [x,y0+(y0-y1)*v,q]};both(k,f,6,1,glow(shade(c,-.04)));both(k,g,6,1,glow(shade(c,.16)))}
+  for(const [z,base,tall,j] of [[-.012,.3,.34,0],[.012,.17,.3,2]])for(let i=0;i<8;i++){const c=[0x5ff0b0,0x4fe6d8,p.a,0x8fa0ff,0xb488ff,0xe58cf0,0xff93d0,0xffb3b0][(i+j)%8],f=(u,v)=>{const x=(i+u)/8,h=tall*(.55+.45*Math.sin(x*9+j)**2)*(1-.3*Math.abs(Math.sin(x*50)));return [(x-.5)*.92,base+.05*Math.sin(x*8+j*2)+v*h*.5,z+.006*Math.sin(x*25)]},g=(u,v)=>{const [x,y0,q]=f(u,1),[,y1]=f(u,0);return [x,y0+(y0-y1)*v,q]};both(k,f,6,1,glow(shade(c,-.32)));both(k,g,6,1,glow(shade(c,-.1)))}
   for(let i=0;i<5;i++)star(k,-.36+i*.18,.6-.05*Math.cos(i*1.7),.025,.028,0xffffff,{look:'glow'});line(k,[[-.5,.8,0],[-.25,.755,0],[0,.8,0],[.25,.755,0],[.5,.8,0]],.009,G,18);jewel(k,0,.83,0,.036,p.a);k.halo(-.25,.4,.04,.3,0x8ff0d0);k.halo(.25,.45,.04,.3,0xb99cff);k.halo(.1,.55,.05,.07,0xffffff,true)
  }],
  yboat:[0xf2557a,0x8a4f33,(k,p)=>{
   water(k,0,.03,0,3.4,2,0x4fb4e6,0x2a6fb8);k.at(0,.03,0,{s:[1.7,1,1]},()=>k.hoop(0,0,0,.985,.018,foam,{lie:true,s:56}));
   // The hull curls up at both ends.
   const w=q=>.56*Math.max(0,1-Math.abs(q)**2.6)**.62,top=q=>.42+.52*Math.abs(q)**3,keel=q=>.03+.62*Math.abs(q)**3.4,X=1.42,hull=g=>(u,v)=>{const q=u*2-1,a=v*pi;return [q*X,top(q)-Math.sin(a)*(top(q)-keel(q))*g,Math.cos(a)*w(q)*g]};
-  k.weave(hull(1),40,10,wood(p.w));k.weave(hull(.93),40,10,wood(p.wl),true);k.weave((u,v)=>{const q=(u*2-1)*.84;return [q*X,.31,(1-v*2)*w(q)*.86]},24,2,wood(p.wl));
+  k.weave(hull(1),40,10,wood(p.w));k.weave(hull(.93),40,10,wood(p.wl),true);k.weave((u,v)=>{const q=(u*2-1)*.74;return [q*X,.31,(1-v*2)*w(q)*(.86-.2*Math.abs(q))]},24,2,wood(p.wl));
   for(const s of sides){line(k,Array.from({length:27},(_,i)=>{const q=i/13-1;return [q*X,top(q)+.012,s*w(q)]}),.03,G,54);line(k,Array.from({length:21},(_,i)=>{const q=(i/10-1)*.9;return [q*X,top(q)-.13,s*(w(q)*.965+.01)]}),.012,[p.a,'satin'],40);for(let i=0;i<9;i++){const q=(i-4)*.17;k.at(q*X,top(q)-.16,s*w(q)*.955,{ry:s>0?0:pi},()=>k.slab(0,0,.0,'flower',.12,.12,.03,G,.006))}
    // A lotus and a lamp at the tip of each end.
    k.at(s*1.47,.92,0,()=>{line(k,[[-s*.06,0,0],[s*.05,.12,0],[-s*.02,.25,0],[-s*.12,.2,0]],.036,G,12,{end:.016});k.ball(-s*.12,.14,0,.018,.018,.018,G,7);k.rod(-s*.12,-.02,0,-s*.12,.14,0,.004,G,{s:4});k.ball(-s*.12,-.1,0,.085,.1,.085,glow(0xffb45e),14);for(const y of [-.19,-.01])k.cyl(-s*.12,y,0,.045,.022,G,{s:12});k.halo(-s*.12,-.1,0,.55,0xffb866)})}
   // A roof of two curved tiers on red posts.
-  for(const s of sides)for(const q of sides){k.rod(s*.6,.31,q*.4,s*.6,1.5,q*.4,.032,satin(p.a),{s:10});for(const y of [.36,1.42])ring(k,s*.6,y,q*.4,.036,.012,G,14);k.at(s*.72,1.3,q*.47,()=>{k.move(0,.2,0,{axis:'z',sway:.07,rate:1.1,phase:s+q},()=>{k.rod(0,-.12,0,0,0,0,.004,G,{s:4});k.ball(0,-.2,0,.075,.085,.075,glow(0xff8a4a),12);for(const y of [-.29,-.13])k.cyl(0,y,0,.036,.02,G,{s:10});k.rod(0,-.4,0,0,-.29,0,.012,satin(0xffc94f),{s:5});k.halo(0,-.2,0,.42,0xffa05c)})})}
+  for(const s of sides)for(const q of sides){k.rod(s*.6,.31,q*.4,s*.6,1.74,q*.4,.032,satin(p.a),{s:10});for(const y of [.36,1.66])ring(k,s*.6,y,q*.4,.036,.012,G,14);k.at(s*.72,1.54,q*.47,()=>{k.move(0,.2,0,{axis:'z',sway:.07,rate:1.1,phase:s+q},()=>{k.rod(0,-.12,0,0,0,0,.004,G,{s:4});k.ball(0,-.2,0,.075,.085,.075,glow(0xff8a4a),12);for(const y of [-.29,-.13])k.cyl(0,y,0,.036,.02,G,{s:10});k.rod(0,-.4,0,0,-.29,0,.012,satin(0xffc94f),{s:5});k.halo(0,-.2,0,.42,0xffa05c)})})}
   const roof=(y,a,b,h)=>{k.weave((u,v)=>{const t=u*tau,m=Math.max(Math.abs(Math.sin(t)),Math.abs(Math.cos(t))),e=.86+.14/m,r=(1-v)**1.35*.92+.08;return [Math.sin(t)*a*e*r,y+h*v+.1*(1-v)**5*(e-.86)*7,Math.cos(t)*b*e*r]},40,7,satin(0x2f8f8a));for(const s of sides)for(const q of sides){line(k,Array.from({length:7},(_,i)=>{const v=i/6,r=(1-v)**1.35*.92+.08;return [s*a*.75*r,y+h*v+.1*(1-v)**5*1.4+.01,q*b*.75*r]}),.017,G,12);k.ball(s*a*.77,y+.17,q*b*.77,.026,.026,.026,G,8)}};
-  k.box(0,1.48,0,1.36,.05,.94,G,.012);roof(1.52,.95,.72,.3);k.box(0,1.78,0,.56,.12,.36,satin(p.a),.012);roof(1.88,.46,.34,.22);k.ball(0,2.14,0,.05,.05,.05,G,10);k.ball(0,2.22,0,.04,.055,.04,glow(0xffe08a),10);k.weave((u,v)=>{const t=u*tau;return [Math.sin(t)*.92,1.47,Math.cos(t)*.68*(.2+.8*v)]},24,2,satin(0xffe6b8),true);
+  k.box(0,1.72,0,1.36,.05,.94,G,.012);roof(1.76,.95,.72,.3);k.box(0,2.02,0,.56,.12,.36,satin(p.a),.012);roof(2.12,.46,.34,.22);k.ball(0,2.38,0,.05,.05,.05,G,10);k.ball(0,2.46,0,.04,.055,.04,glow(0xffe08a),10);k.weave((u,v)=>{const t=u*tau;return [Math.sin(t)*.92,1.71,Math.cos(t)*.68*(.2+.8*v)]},24,2,satin(0xffe6b8),true);
   // A bench with silk cushions.
   k.box(0,.31,-.08,1.06,.1,.46,wood(p.wd),.02);k.pad(0,.4,-.08,1.04,.13,.46,cloth(p.a),.32,18);k.box(0,.42,-.33,1.06,.44,.05,wood(p.wd),.015);for(const x of [-.27,.27]){k.pad(x,.52,-.26,.46,.32,.1,cloth(shade(p.a,.25)),.4,14);k.slab(x,.68,-.205,'flower',.12,.12,.014,G,.003)}
   k.at(-.98,.31,.02,()=>{for(let i=0;i<9;i++)smallRose(k,Math.sin(i*2.4)*.09,.08+.03*(i%3),Math.cos(i*2.4)*.09,.07,[0xffb3d0,0xffffff,0xffd98a][i%3],{rx:.4*Math.cos(i*2.4),rz:-.4*Math.sin(i*2.4)})});k.at(.98,.31,0,()=>{k.cyl(0,0,0,.12,.18,wood(p.w),{s:16});k.lathe(0,.18,0,[[0,0],[.05,0],[.06,.07],[.03,.1],[0,.1]],pearl(0xffffff),14)});

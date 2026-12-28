@@ -276,6 +276,8 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-price.js` | Giá bằng vàng hay kim cương, thiếu bao nhiêu, cách viết giá | `kindOf` `costOf` `units` `lacks` `canPay` `amount` `tag` `say` `earned` `trade` |
 | `public/nest-props.js` | Đồ cầm tay khi làm việc: sách, cốc, bình tưới | `propNames` `handOver` |
 | `public/nest-recital.js` | Màn chọn bài, màn nốt rơi và bàn phím tự do | `nestRecital` |
+| `public/nest-regal-rooms.js` | Mười một món nội thất phẩm cao nhất: đèn chùm thiên hà, giường thiên nga, sofa cánh hồng, quầy đá ngọc, vách nước, tranh biển. | `regalRooms` |
+| `public/nest-regal.js` | Mười món ngoài trời phẩm cao nhất: đèn đường ngân hà, cổng song phượng, tháp đồng hồ, thuyền hoa đăng, cây pha lê, nhà kính. | `regal` |
 | `public/nest-renewal.js` | Tặng người đã mua mẫu nhà trọn bộ món mới của nhà đó và đổi chỗ với món cũ | `renewPlan` `renewHomes` |
 | `public/nest-review.js` | Soát nhà: dẫn camera tới từng chỗ thiếu, sửa bằng một nút, nhớ chỗ người chơi muốn để vậy | `nestReview` |
 | `public/nest-rise.js` | Báo nhà lên cấp được, pháo hoa khi nâng và dẫn tới những gì cấp mới mở | `riseOf` `nestRise` |
@@ -335,7 +337,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `tests/nest-body.test.mjs` | Ngồi, nằm, với tay, bục, mở tủ, cầm đồ thật |  |
 | `tests/nest-builder.mjs` | Máy tự bày phòng, cho các bài test dùng |  |
 | `tests/nest-camera.test.mjs` | Camera: đất dính ngón tay, tự xoay êm, không xuyên tường |  |
-| `tests/nest-deck.test.mjs` | (mới, chưa mô tả) A tower with rooms on `n` floors and a terrace on top of it. |  |
+| `tests/nest-deck.test.mjs` | Nhà nhiều tầng và sân thượng trên cùng. |  |
 | `tests/nest-guide.test.mjs` | Hướng dẫn |  |
 | `tests/nest-hearts.test.mjs` | Tuần, giới hạn tim, nhà bị khóa và thứ hạng |  |
 | `tests/nest-joins.test.mjs` | Nối phòng, tường và sàn, dời tường, soát và sửa chỗ xây thiếu |  |
