@@ -17,6 +17,12 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Chưa làm: đánh trống tự do, đổi hồ thật trong Biệt thự trong suốt.
 - Bài test giao diện "distant upper rooms" (hai cỡ) và "Things of the season" ở 844 x 390 trượt cả trên bản `main` trước đợt này. Chưa sửa.
 - Chưa thử trên điện thoại thật và hai máy thật. Mức thưởng là số tạm.
+## 28/12/2026 · Thông báo chạy ngang chỉ tới người đang online (PR 132)
+
+- Thông báo chỉ hiện một lần cho người đang online lúc admin gửi. Ai vào game sau, tải lại trang hoặc mất kết nối quá 35 giây rồi vào lại thì không nhận. Trước đây ai vào trong 24 giờ sau khi gửi vẫn thấy.
+- Người mở game nhưng để ẩn trang quá 35 giây cũng tính là offline, giống dấu online ở danh sách bạn.
+- Thư trong hộp thư giữ nguyên, người offline vào lại vẫn đọc được. Câu nhắc trong admin đã đổi theo.
+- Chưa thử trên điện thoại thật.
 
 ## 28/12/2026 · Tổ Ấm: thêm mẫu xịn cho sân thượng và hồ vô cực (PR 131)
 
