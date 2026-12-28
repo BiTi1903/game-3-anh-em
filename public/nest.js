@@ -55,7 +55,7 @@ export function openTable({root,user,save,name,profile,tone,keys,audio,toast,esc
   // What is still unfinished: the one on show, what a guest's room may keep, and whether anything was built.
   flaw:-1,passed:[],built:false,
   // The house on show at another place, before the move is paid.
-  shift:null,hauls:null,moveCredit:0,
+  shift:null,hauls:null,moveCredit:0,medal:undefined,naming:null,
   // Saving, undo and score.
   last:'',past:[],ahead:[],unsaved:false,stamped:0,score:null,known:null,
   // Sheets, photos and the rows a player was looking at.
