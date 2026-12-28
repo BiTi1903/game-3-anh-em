@@ -95,6 +95,5 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Tổ Ấm: hai camera làm lại, kéo và chụm theo ngón tay, camera sau lưng có cần gạt để đi.
 - Tổ Ấm: người chơi thấy nhau khi ở cùng nhà hoặc hai nhà cạnh nhau.
 - Tổ Ấm: hàng rào nối cột vào cột, nút Nối thêm đoạn, đồ gióng thẳng theo món bên cạnh, hàng rào cũ được nắn một lần.
-- Số vàng và kim cương ở sảnh cập nhật ngay khi rời Tổ Ấm, hiển thị đủ chữ số.
 - Tổ Ấm: nút Bạn bè cạnh nút chat, danh sách có online, cấp nhà và ghé chơi.
 - Tổ Ấm: 59 món đặc biệt mua bằng vàng hoặc kim cương, chạm vào là hoạt động, sao lấp lánh, đặt tự do.

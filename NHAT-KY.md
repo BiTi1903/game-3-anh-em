@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 28/12/2026 · Tổ Ấm: sửa theo bản review (PR 132)
+## 28/12/2026 · Tổ Ấm: sửa theo bản review (PR 133)
 
 - Thưởng: lần đầu đạt 3 sao mỗi bài đàn được 40, 80 hoặc 120 vàng và 5, 10 hoặc 15 EXP theo độ khó, sửa trong admin. Ba nhà đứng đầu Nhà đẹp tuần trước đeo cúp trên bảng tên, không thưởng vàng.
 - Tiệc vẫn chạy khi chủ nhà ra ngoài. Tiệc tan thì khách trở lại đúng quyền dùng đồ của nhà đó.
