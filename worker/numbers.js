@@ -28,6 +28,7 @@ import '../public/nest-vip.js';
 import '../public/nest-data.js';
 import '../public/nest-manors.js';
 import '../public/nest-music.js';
+import '../public/nest-hearts.js';
 import '../public/pantry.js';
 import '../public/shop-numbers.js';
 import '../public/topup-packs.js';

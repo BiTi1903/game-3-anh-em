@@ -270,6 +270,18 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsSeasons span{display:grid;gap:2px;min-width:0}.nsSeasons b{font-size:15px;line-height:1.2}.nsSeasons small{font-size:13px;line-height:1.25;color:var(--ink-soft)}.nsDots{display:flex;gap:4px;margin:3px 0}.nsDots i{width:18px;height:6px;border-radius:3px;background:var(--rule)}.nsDots i.on{background:var(--go)}
 .nsSaves li,.nsFriends li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--rule)}.nsSaves li:last-child,.nsFriends li:last-child{border:0}.nsSaves span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nsFriends li{gap:11px;min-height:58px}.nsFriends p{flex:1}.nsFriends b,.nsFriends small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nsFriends b{font-size:15px;font-weight:850}.nsFriends small{font-size:13px;color:var(--ink-soft)}.nsFriends .on small{color:var(--chosen-line)}.nsFriends span{flex:none;font-size:13px;color:var(--ink-soft)}#tableGames .nest .nsFriends button{flex:none}
+/* Nhà đẹp: hearts of the week */
+#tableGames .nest .nsMine{display:flex;align-items:center;gap:12px;margin:10px 0 4px;padding:10px 14px;border-radius:16px;background:linear-gradient(100deg,#ffe9a8,#ffd3de);color:#5b2b3d;font-size:14px}.nsMine .nsIcon{flex:none;width:30px;height:30px;color:#a86400}.nsMine b{display:block;font-size:16px;font-weight:850}
+.nsBeauty{margin:0;padding:0;list-style:none}.nsBeauty .me{margin-inline:-8px;padding-inline:8px;border-radius:12px;background:var(--ui-chosen)}
+.nsBeauty em{flex:none;font-size:13px;font-style:normal;font-weight:750;color:var(--ink-soft)}
+.nsFriends .nsPlace{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:14px;color:var(--ink-soft)}
+.nsFriends .nsPlace:is(.p1,.p2,.p3){color:#4b2f00;box-shadow:inset 0 0 0 2px #ffffff8c,0 1px 4px #0003}.nsPlace.p1{background:linear-gradient(140deg,#ffe98a,#f0a500)}.nsPlace.p2{background:linear-gradient(140deg,#fff,#a9b6c9)}.nsPlace.p3{background:linear-gradient(140deg,#ffd0a3,#c97a3d)}
+.nsBeauty .nsTim{display:flex;align-items:center;gap:4px;font-size:15px;font-weight:850;font-variant-numeric:tabular-nums;color:#c2335b}.nsTim .nsIcon{width:18px;height:18px;fill:#ff6f91}
+.nsLove{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(140deg,#ff9db5,#ee3f70);color:#fff}.nsLove .nsIcon{width:25px;height:25px;fill:#fff;animation:nsBeat 1.5s ease-in-out infinite}
+.nsShower{position:absolute;z-index:6;pointer-events:none}.nsShower i{position:absolute;color:#ee3f70;opacity:0;animation:nsShower 1.7s ease-out var(--d) both}.nsShower .nsIcon{width:26px;height:26px;fill:#ff6f91}
+@keyframes nsBeat{0%,40%,100%{transform:scale(1)}20%{transform:scale(1.18)}}
+@keyframes nsShower{0%{opacity:0;transform:translate(-50%,0) scale(.3)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),var(--y)) scale(var(--s))}}
+@media (prefers-reduced-motion:reduce){.nsLove .nsIcon,.nsShower i{animation:none}}
 .nsWho{position:relative;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--ui-chosen)}.nsWho svg{width:30px;height:30px}.nsFriends .on .nsWho::after{content:"";position:absolute;right:0;bottom:0;width:11px;height:11px;border:2px solid var(--sheet);border-radius:50%;background:#35a867}.nsFriends .none .nsWho{opacity:.6}
 .nsSaves li>b{display:grid;place-items:center;width:26px;height:26px;border-radius:9px;background:var(--ui-chosen);font-size:13px}
 .nsLinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px}

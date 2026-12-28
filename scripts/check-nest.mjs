@@ -1087,3 +1087,31 @@ test('A finger paints until the tiles run out, then asks to pay for the rest',as
  // A room drawn next to it has no tiles left: it gets the plain floor and says why.
  await press(p,'[data-mode=build]');await press(p,'[data-tab=tile]');await still(p);await drag(p,await at(p,-3.5,0,-1.5),await at(p,-1.5,0,-.5));await still(p);assert.equal(await laid(),4)
 });
+test('A guest leaves a heart, and the board of the week shows the home, at every size',async t=>{
+ const server=await gameServer(),pages=[];
+ const nest=i=>({...stateOf(i%2),guide:[...lessons]});
+ for(const [i,[width,height,name]] of [[390,844,'Mây'],[844,390,'Bơ'],[1272,605,'Sóc'],[320,568,'Gạo']].entries()){
+  const p=await browser.newPage({viewport:{width,height},isMobile:width<1000,hasTouch:true,serviceWorkers:'block',deviceScaleFactor:shots?2:1}),errors=[];
+  p.on('pageerror',e=>errors.push(e.stack));t.after(async()=>{await p.close();assert.deepEqual(errors,[])});p.setDefaultTimeout(30000);
+  await localRoutes(p);await server.join(p,{hero:i%2,name,graphics:'speed',xp:900,coins:4000,gems:30,nest:nest(i)});pages.push({p,width,name})
+ }
+ // Everyone calls on the home of the next player.
+ await Promise.all(pages.map(async({p,width},i)=>{
+  const host=pages[(i+1)%pages.length].name,home=async()=>{await p.waitForSelector('.nestDoor',{state:'detached'});await still(p)};
+  await p.locator('#nest').tap();await p.waitForSelector('.nsDock button');await home();
+  assert.ok(await p.locator('.nsVisitor[data-do=love]').count()===0,'nobody hearts their own home');
+  await press(p,'.nsBack [data-do=visit]');await press(p,'.nsFriends li:has-text("'+host+'") [data-friend]');
+  await p.locator('.nsHome',{hasText:'Nhà '+host}).waitFor();await home();
+  const love=p.locator('.nsVisitor[data-do=love]');await love.waitFor();await unhint(p);assert.deepEqual(await faults(p),[]);await snap(p,'love-'+width);
+  await love.tap();await p.locator('.nsShower').waitFor({state:'attached'});await p.waitForTimeout(500);await snap(p,'loved-'+width);
+  await love.waitFor({state:'hidden'})
+ }));
+ await Promise.all(pages.map(async({p,width,name},i)=>{
+  await press(p,'.nsBack [data-do=beauty]');await p.locator('.nsBeauty li').nth(3).waitFor();
+  assert.equal(await p.locator('.nsBeauty li').count(),4);assert.match(await p.locator('.nsBeauty .me').innerText(),new RegExp(name));
+  assert.match(await p.locator('.nsMine').innerText(),/hạng [1-4]\s+1 tim tuần này/);assert.match(await p.locator('.nsBeauty li',{hasText:pages[(i+1)%4].name}).innerText(),/Đã thả tim[\s\S]*Ở đây/);
+  await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'beauty-'+width);
+  await press(p,'[data-beauty="1"]');await p.getByText('Tuần trước chưa có nhà nào nhận tim.').waitFor();
+  await press(p,'[data-beauty=""]');await press(p,'.nsBeauty [data-friend]');await p.waitForSelector('.nsSheet .nsBeauty',{state:'detached'})
+ }))
+});
