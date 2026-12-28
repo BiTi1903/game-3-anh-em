@@ -2,6 +2,12 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 28/12/2026 · Tổ Ấm: xếp đồ theo giá và phẩm chất, ghi số đang có và số tim (PR 143)
+
+- Lấp lánh, Cảnh ngoài trời, Nhạc cụ, Hồ bơi, Xe cộ và Cầu thang xếp từ rẻ tới đắt, vàng và kim cương riêng. Tường, sàn, mái, cửa, mặt đất, mẫu nhà trọn bộ và Tele cũng theo giá.
+- Các kệ còn lại chia năm nhóm Thường, Đẹp, Cao cấp, Quý hiếm, Siêu phẩm, trong nhóm xếp theo giá. Phẩm chất so với món cùng loại, không theo cấp mở. Kho để món quý lên đầu.
+- Mỗi thẻ ghi **Có N** (tổng đang có), **Kho N** (chưa đặt) và số tim món tiếp theo cộng thêm. Bảng xem thử và Kho báu cũng ghi.
+- Chưa thử trên điện thoại thật. Phẩm chất từng món do Claude tự chia, chủ game chưa duyệt.
 ## 28/12/2026 · Tổ Ấm: 21 món trang trí phẩm cao nhất (PR 144)
 
 - Kệ **Cảnh ngoài trời** thêm 10 món: Hàng rào pha lê cực quang (nối cột như các hàng rào khác), Đèn đường ngân hà, Đèn cánh thiên thần, Đèn cá chép hóa rồng, Tháp đồng hồ ánh trăng, Cổng song phượng (đi qua được), Thuyền hoa đăng (hai người ngồi), Cây pha lê bảy sắc, Đài phun kỳ lân, Nhà kính pha lê.

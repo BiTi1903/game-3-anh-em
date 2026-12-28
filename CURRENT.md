@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `2ac9b8c`.
+Đối chiếu tới commit `beee3d2`.
 
 ## Đang chạy
 - Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 4 đặt ở T2 lên sân thượng, cấp 6 có phòng ở T3, cấp 9 có T4.
@@ -57,6 +57,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Tổ Ấm: kệ đồ xếp theo giá và phẩm chất, thẻ ghi số đang có và số tim. Chưa thử trên điện thoại thật.
 - Tổ Ấm: 21 món trang trí phẩm cao nhất ở kệ Lấp lánh và Cảnh ngoài trời (PR 144). Giá là số tạm. Chưa đo độ mượt trên điện thoại thật.
 - Tổ Ấm: xuống xe hiện hai nút **Về chỗ cũ** và **Để tại đây**. Khách lái xong, kể cả khi tới cầu, thì xe tự về chỗ cũ (PR 142). Chưa thử bằng hai máy thật.
 - Tổ Ấm: sửa theo báo cáo đồ họa, hết đốm trắng xuyên tường, mái đêm đều màu, ba nhà khởi đầu gọn hơn (PR 141). Chưa thử trên điện thoại thật.
@@ -87,7 +88,6 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Tổ Ấm: đặt đồ lên ghế, giường, tủ. Tivi và vài món treo được lên tường. Cửa và cửa sổ không đè nhau, tính từng cái. Chín món cơ bản miễn phí.
 - Tổ Ấm: gạch lát và giấy dán tường mua theo ô. Mẫu mua trước đây dùng không giới hạn.
 - Tổ Ấm: mặt, đồ nhân vật và Pet đổi theo nắng, hoàng hôn, đêm, đèn và bóng cây. Bóng nhân vật đi theo người.
-- Tổ Ấm: vẽ phòng, tường, gạch tự nối với phần bên cạnh, công cụ **Nối** để nới và thông phòng, nút soát chỗ xây thiếu. Chưa thử kéo tường trên điện thoại thật.
 - Tổ Ấm: chủ nhà chọn ai được dùng đồ trong nhà ở nút ba chấm, mặc định là bạn bè.
 - Tổ Ấm: nút cạnh nhân vật ghi rõ cách dùng từng món, hơn 70 việc trong nhà, tắt đèn cả nhà, bỏ Chỉnh, Tự do, Lái thử, Màu. Đồ đã đặt giữ nguyên.
 - Tổ Ấm: ban đêm là vũ trụ có dải ngân hà và hành tinh, mây mới theo mùa, trời chuyển dần, vài phút có rồng (ngày) hoặc cá voi ngân hà (đêm) bay ngoài đảo, mọi người thấy chung một con.
