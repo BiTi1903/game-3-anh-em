@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=585445aeb814';
-import {items} from './nest-data.js?v=585445aeb814';
-import {kit} from './nest-kit.js?v=585445aeb814';
-import {bodyOf} from './nest-motion.js?v=585445aeb814';
-import {kindAt,lotOf} from './nest-rules.js?v=585445aeb814';
-import {finds} from './nest-finds.js?v=585445aeb814';
+import * as T from './three.module.min.js?v=2763ed4b88ac';
+import {items} from './nest-data.js?v=2763ed4b88ac';
+import {kit} from './nest-kit.js?v=2763ed4b88ac';
+import {bodyOf} from './nest-motion.js?v=2763ed4b88ac';
+import {kindAt,lotOf} from './nest-rules.js?v=2763ed4b88ac';
+import {finds} from './nest-finds.js?v=2763ed4b88ac';
 // The corner of the four seasons in 3D, and the things that lie in the yard.
 // A corner has five looks, from 0 to 4, and stands on the round tip of the
 // island, where nothing can be built.
@@ -116,15 +116,17 @@ export function yardThings({world,paint,low,cpu}){
   lay(o){clear();if(things[o.season])plan=this.each(o)},
   *each({home,level,rooms,season,day,gone,reach}){
    const lot=lotOf(level),seed=[...day].reduce((n,c)=>Math.imul(n,31)+c.charCodeAt(0)|0,7),shape=thingShape(season,low?.6:1),used=[];
+   // Its light is as wide as a chair and would come through a wall right next to it.
+   const beside=({x,z})=>[[.75,0],[-.75,0],[0,.75],[0,-.75]].some(([a,b])=>rooms?.at(x+a,z+b)?.inside);
    for(let i=0;i<finds.most;i++){
     let at=null;
     for(let n=0;n<60&&!at;n++){
      const x=(rnd(seed+i*977+n*31)-.5)*(lot.w-2.4),z=(rnd(seed+i*577+n*53+7)-.5)*(lot.d-2.4);if(rooms?.at(x,z)?.inside)continue;
-     if(used.some(u=>Math.hypot(u.x-x,u.z-z)<(n<40?3:1)))continue;const p=reach(x,z);if(p&&!rooms?.at(p.x,p.z)?.inside)at=p
+     if(used.some(u=>Math.hypot(u.x-x,u.z-z)<(n<40?3:1)))continue;const p=reach(x,z);if(p&&!rooms?.at(p.x,p.z)?.inside&&(n>=40||!beside(p)))at=p
     }
     if(!at)continue;used.push(at);if(gone(i))continue;
     const o=new T.Group(),body=bodyOf(shape,key=>key==='glass'?paint.glass:paint.solid,{plain:true});o.add(body);
-    if(halo){const s=new T.Sprite(new T.SpriteMaterial({map:halo,color:tint[season],transparent:true,opacity:.75,depthWrite:false,depthTest:false,fog:false,toneMapped:false,blending:T.AdditiveBlending}));s.scale.setScalar(1.35);s.raycast=()=>{};o.add(s)}
+    if(halo){const s=new T.Sprite(new T.SpriteMaterial({map:halo,color:tint[season],transparent:true,opacity:.75,depthWrite:false,fog:false,toneMapped:false,blending:T.AdditiveBlending}));s.scale.setScalar(1.35);s.raycast=()=>{};o.add(s)}
     o.traverse(q=>{q.raycast=()=>{};q.castShadow=false;q.userData.shared=true});o.position.set(at.x,.62,at.z);world.add(o);list.push({i,x:at.x,z:at.z,o,body});yield
    }
   },

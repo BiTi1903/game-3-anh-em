@@ -1,13 +1,13 @@
 // The page over the home: its frame, the bar, the buttons for the view, the dock and the hint line.
-import {items,levels,isStair} from './nest-data.js?v=585445aeb814';
-import {riseOf} from './nest-rise.js?v=585445aeb814';
-import {judge,newJobs} from './nest-orders.js?v=585445aeb814';
-import * as view from './nest-view.js?v=585445aeb814';
-import {icon,money} from './nest-view.js?v=585445aeb814';
-import {nestScene} from './nest-scene.js?v=585445aeb814';
-import {outingHTML,outings} from './nest-outing.js?v=585445aeb814';
-import {lightsOf} from './nest-use.js?v=585445aeb814';
-import {guide as guideOf,guideHTML} from './nest-guide.js?v=585445aeb814';
+import {items,levels,isStair} from './nest-data.js?v=2763ed4b88ac';
+import {riseOf} from './nest-rise.js?v=2763ed4b88ac';
+import {judge,newJobs} from './nest-orders.js?v=2763ed4b88ac';
+import * as view from './nest-view.js?v=2763ed4b88ac';
+import {icon,money} from './nest-view.js?v=2763ed4b88ac';
+import {nestScene} from './nest-scene.js?v=2763ed4b88ac';
+import {outingHTML,outings} from './nest-outing.js?v=2763ed4b88ac';
+import {lightsOf} from './nest-use.js?v=2763ed4b88ac';
+import {guide as guideOf,guideHTML} from './nest-guide.js?v=2763ed4b88ac';
 
 export const modes=[['walk','walk','Dạo chơi'],['deco','sofa','Trang trí'],['build','hammer','Xây nhà'],['paint','brush','Sơn sửa'],['jobs','mail','Đơn khách']];
 export const views={
@@ -92,7 +92,7 @@ export function nestPage(app){
     (edit?'':b('cam',current.name+'. Chuyển sang '+views[current.next].name,icon(current.icon),' data-view="'+cam+'" aria-pressed="'+(cam!=='free')+'"')+(app.equipped()?b('pets',ui.state.look.pets?'Pet đang đi theo. Cho Pet nghỉ':'Pet đang nghỉ. Gọi Pet đi theo',icon('paw'),' aria-pressed="'+ui.state.look.pets+'"'):''));
   const toggle=b('views',ui.open?'Thu gọn góc nhìn':'Thêm góc nhìn',icon('eye'),' aria-expanded="'+ui.open+'"');
   const buttons=ui.mode==='build'?floor+toggle+(ui.open?viewsMenu+turns:''):
-   ui.held?turns+toggle+(ui.open?floor+viewsMenu:''):(ui.mode==='walk'&&cam==='free'?b('locate','Về vị trí của mình',icon('locate')):'')+floor+viewsMenu+turns;
+   ui.held?turns+toggle+(ui.open?floor+viewsMenu:''):(ui.mode==='walk'&&cam==='free'?ui.scene.close?b('locate','Xem toàn khu đất',icon('lot')):b('locate','Về vị trí của mình',icon('locate')):'')+floor+viewsMenu+turns;
   fill(find('.nsSide'),buttons)
  }
  function dock(){

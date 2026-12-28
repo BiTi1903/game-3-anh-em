@@ -1,10 +1,10 @@
-import {numbers,table,derive} from './numbers.js?v=585445aeb814';
-import {sets} from './nest-treasure.js?v=585445aeb814';
-import {special} from './nest-special.js?v=585445aeb814';
-import {purse} from './shop-numbers.js?v=585445aeb814';
-import {vipJobs,ruleNames} from './nest-vip.js?v=585445aeb814';
-import {hangs,heightOf} from './nest-tops.js?v=585445aeb814';
-export {nestPay} from './nest-pay.js?v=585445aeb814';
+import {numbers,table,derive} from './numbers.js?v=2763ed4b88ac';
+import {sets} from './nest-treasure.js?v=2763ed4b88ac';
+import {special} from './nest-special.js?v=2763ed4b88ac';
+import {purse} from './shop-numbers.js?v=2763ed4b88ac';
+import {vipJobs,ruleNames} from './nest-vip.js?v=2763ed4b88ac';
+import {hangs,heightOf} from './nest-tops.js?v=2763ed4b88ac';
+export {nestPay} from './nest-pay.js?v=2763ed4b88ac';
 // Everything that can stand in Tổ Ấm and what it costs. The page and the server
 // read the same tables. Ids are saved in player profiles: never rename one.
 
@@ -453,7 +453,7 @@ export const roofColors=[['Ngói đỏ','#d9634a'],['Ngói cam','#e98d4c'],['H�
 // What fills an opening. `door` lets people through.
 export const openings=[null,
  {name:'Cửa gỗ',door:true,form:'door',color:0xa8683c,price:0,level:1},{name:'Cửa kính',door:true,form:'glassdoor',color:0xf4efe6,price:60,level:1},{name:'Cửa vòm',door:true,form:'archdoor',color:0x4f8f86,price:140,level:3},
- {name:'Lối đi',door:true,form:'arch',color:0xf4efe6,price:0,level:1},{name:'Cửa hồng',door:true,form:'door',color:0xf08ba0,price:60,level:1},{name:'Cửa xanh',door:true,form:'door',color:0x3f7fb0,price:60,level:1},
+ {name:'Lối đi',door:true,form:'arch',color:0xf4efe6,price:0,level:1},{name:'Cửa hồng',door:true,form:'door',color:0xcf5478,leaf:[0xf08ba0,'wood'],price:60,level:1},{name:'Cửa xanh',door:true,form:'door',color:0x3f7fb0,price:60,level:1},
  {name:'Cửa sổ',form:'window',color:0xfaf6ee,price:0,level:1},{name:'Cửa sổ gỗ',form:'window',color:0x9c6238,price:40,level:1},{name:'Cửa sổ lớn',form:'wide',color:0xfaf6ee,price:90,level:2},
  {name:'Cửa sổ tròn',form:'round',color:0xfaf6ee,price:120,level:2},{name:'Cửa sổ vòm',form:'archwin',color:0xe9dcc4,price:160,level:4},{name:'Cửa chớp xanh',form:'shutter',color:0x4f9d8d,price:110,level:2},
  only({name:'Cửa sổ kính màu',form:'stained',color:0x7a4a2c,price:1200,level:5}),only({name:'Cửa sổ tàu ngầm',form:'porthole',color:0xd99a3c,price:1900,level:7}),only({name:'Cửa nguyệt môn',door:true,form:'moongate',color:0x8a3b2c,price:1900,level:7}),

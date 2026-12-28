@@ -1,14 +1,14 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels,portals,bridges} from './nest-data.js?v=585445aeb814';
-import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=585445aeb814';
-import {judge} from './nest-orders.js?v=585445aeb814';
-import * as view from './nest-view.js?v=585445aeb814';
-import {kindOf,lacks} from './nest-price.js?v=585445aeb814';
-import {site} from './site.js?v=585445aeb814';
-import {cover} from './nest-loading.js?v=585445aeb814';
-import {isShare,mostAllowed,shares} from './nest-share.js?v=585445aeb814';
-import {knownFriends} from './known-friends.js?v=585445aeb814';
-import {modes,views} from './nest-page.js?v=585445aeb814';
+import {items,levels,portals,bridges} from './nest-data.js?v=2763ed4b88ac';
+import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=2763ed4b88ac';
+import {judge} from './nest-orders.js?v=2763ed4b88ac';
+import * as view from './nest-view.js?v=2763ed4b88ac';
+import {kindOf,lacks} from './nest-price.js?v=2763ed4b88ac';
+import {site} from './site.js?v=2763ed4b88ac';
+import {cover} from './nest-loading.js?v=2763ed4b88ac';
+import {isShare,mostAllowed,shares} from './nest-share.js?v=2763ed4b88ac';
+import {knownFriends} from './known-friends.js?v=2763ed4b88ac';
+import {modes,views} from './nest-page.js?v=2763ed4b88ac';
 
 export function nestTaps(app){
  const {
@@ -61,7 +61,7 @@ export function nestTaps(app){
   walls(){const list=['cut','full','low'],v=ui.scene.view,open=v.out&&ui.mode==='walk',next=open?'cut':list[(list.indexOf(v.walls)+1)%3];ui.scene.set({walls:next,out:open?false:v.out});if(mine()){ui.state.look.walls=next;keep()}tone('tab',2);side()},
   out(){drop();ui.scene.set({out:!ui.scene.view.out});if(ui.mode!=='walk')ui.scene.grid(ui.mode==='build'&&!ui.scene.view.out);tone('tab',3);side()},
   swing(){ui.scene.goal.yaw+=Math.PI/2;tone('zoom')},top(){const up=ui.scene.goal.pitch>1.4;ui.scene.goal.pitch=up?.86:1.5;tone('zoom');setTimeout(side,30)},
-  locate(){ui.scene.locate();side();tone('zoom')},
+  locate(){const {scene}=ui;if(scene.close)scene.frameAll({k:1,pitch:.75});else scene.locate();ui.close=scene.close;side();tone('zoom')},
   peek(){find('.nsEyes').hidden=true;actions.cam(null,'first')},
   unpeek(){find('.nsEyes').hidden=true;ui.unpeeked=true;tone('close')},
   cam(_,next=views[camera()].next){

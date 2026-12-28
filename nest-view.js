@@ -1,30 +1,30 @@
-import {hasTint,hasWood} from './nest-models.js?v=585445aeb814';
-import {useOf} from './nest-use.js?v=585445aeb814';
-import {isRow} from './nest-rows.js?v=585445aeb814';
-import {airWords,nextSky} from './nest-weather.js?v=585445aeb814';
-import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=585445aeb814';
-import {ic} from './art.js?v=585445aeb814';
-import {isStair,levelForFloor,levelForStorey,rails,tall,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js?v=585445aeb814';
-import {bySquare,comfortOf,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=585445aeb814';
-import {manors} from './nest-manors.js?v=585445aeb814';
-import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js?v=585445aeb814';
-import {kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=585445aeb814';
-import {isSpecial} from './nest-spells.js?v=585445aeb814';
-import {shelfIds} from './nest-special.js?v=585445aeb814';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=585445aeb814';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=585445aeb814';
-import {sets,goals} from './nest-treasure.js?v=585445aeb814';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=585445aeb814';
-import {symbol} from './symbols.js?v=585445aeb814';
-import {emblem} from './nest-emblem.js?v=585445aeb814';
-import {parts as lessonParts,partsOf} from './nest-guide.js?v=585445aeb814';
-import {picture} from './nest-guide-art.js?v=585445aeb814';
-import {petNames} from './pet-names.js?v=585445aeb814';
-import {places} from './places.js?v=585445aeb814';
-import {shares} from './nest-share.js?v=585445aeb814';
-import {fest} from './nest-fest.js?v=585445aeb814';
-import {money} from './format.js?v=585445aeb814';
-import {versus} from './versus.js?v=585445aeb814';
+import {hasTint,hasWood} from './nest-models.js?v=2763ed4b88ac';
+import {useOf} from './nest-use.js?v=2763ed4b88ac';
+import {isRow} from './nest-rows.js?v=2763ed4b88ac';
+import {airWords,nextSky} from './nest-weather.js?v=2763ed4b88ac';
+import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=2763ed4b88ac';
+import {ic} from './art.js?v=2763ed4b88ac';
+import {isStair,levelForFloor,levelForStorey,rails,tall,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js?v=2763ed4b88ac';
+import {bySquare,comfortOf,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=2763ed4b88ac';
+import {manors} from './nest-manors.js?v=2763ed4b88ac';
+import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js?v=2763ed4b88ac';
+import {kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=2763ed4b88ac';
+import {isSpecial} from './nest-spells.js?v=2763ed4b88ac';
+import {shelfIds} from './nest-special.js?v=2763ed4b88ac';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=2763ed4b88ac';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=2763ed4b88ac';
+import {sets,goals} from './nest-treasure.js?v=2763ed4b88ac';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=2763ed4b88ac';
+import {symbol} from './symbols.js?v=2763ed4b88ac';
+import {emblem} from './nest-emblem.js?v=2763ed4b88ac';
+import {parts as lessonParts,partsOf} from './nest-guide.js?v=2763ed4b88ac';
+import {picture} from './nest-guide-art.js?v=2763ed4b88ac';
+import {petNames} from './pet-names.js?v=2763ed4b88ac';
+import {places} from './places.js?v=2763ed4b88ac';
+import {shares} from './nest-share.js?v=2763ed4b88ac';
+import {fest} from './nest-fest.js?v=2763ed4b88ac';
+import {money} from './format.js?v=2763ed4b88ac';
+import {versus} from './versus.js?v=2763ed4b88ac';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  moon:'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z',
@@ -51,6 +51,7 @@ const paths={
  sang:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600 19 19M5 19l1.400-1.400M17.600 6.400 19 5',
  chieu:'M4 16a8 8 0 0 1 16 0M2 16h20M6 20h12M12 3v2M4.500 7.500 6 9M19.500 7.500 18 9',toi:'M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.5 10.5Z',
  chase:'M12 2l4 5h-3v3h-2V7H8zM12 12a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5ZM6.500 22c0-3 2.500-4.500 5.500-4.500s5.500 1.500 5.500 4.500',
+ lot:'M3 8V4a1 1 0 0 1 1-1h4M16 3h4a1 1 0 0 1 1 1v4M21 16v4a1 1 0 0 1-1 1h-4M8 21H4a1 1 0 0 1-1-1v-4M7 12l5-4 5 4M8.5 11v5h7v-5',
  locate:'M12 2v3M12 19v3M2 12h3M19 12h3M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
  cam:'M3 8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM15 11l6-3.500v9L15 13z',paw:'M12 12.500c2.600 0 5 2.400 5 4.900 0 1.700-1.200 2.600-2.600 2.600-1 0-1.600-.5-2.400-.5s-1.400.5-2.400.5C8.200 20 7 19.100 7 17.400c0-2.500 2.400-4.900 5-4.900ZM5.200 13.500a1.700 2.200 0 1 0 0-4.400 1.700 2.200 0 0 0 0 4.400ZM18.800 13.500a1.700 2.200 0 1 0 0-4.400 1.700 2.200 0 0 0 0 4.400ZM9.200 8.700a1.700 2.300 0 1 0 0-4.600 1.700 2.300 0 0 0 0 4.600ZM14.800 8.700a1.700 2.300 0 1 0 0-4.600 1.700 2.300 0 0 0 0 4.600Z',
  bridge:'M2 17c5-7 15-7 20 0M2 17v3M22 17v3M7 13V8M12 11.700V6.500M17 13V8M2 11c2 0 4-1 5-3 2 2.500 8 2.500 10 0 1 2 3 3 5 3',may:'M7 18a4.500 4.500 0 0 1-.500-9A6.500 6.500 0 0 1 19 10.500 3.800 3.800 0 0 1 18 18Z',giong:'M7 14a4 4 0 0 1-.500-8A6 6 0 0 1 18 7.500 3.300 3.300 0 0 1 17.500 14M13 11l-3 5h4l-3 5',suong:'M6 11a4 4 0 0 1 .500-5A6 6 0 0 1 18 7.500c1.500.500 2 2 1.500 3.500M3 14.500h18M5 18h14M8 21.500h8',tuyet:'M12 2v20M3.400 7l17.200 10M20.600 7 3.400 17M9.500 3.500 12 6l2.500-2.500M9.500 20.500 12 18l2.500 2.500',

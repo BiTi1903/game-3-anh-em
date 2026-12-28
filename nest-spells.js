@@ -1,6 +1,6 @@
-import {items} from './nest-data.js?v=585445aeb814';
-import {special} from './nest-special.js?v=585445aeb814';
-import {placeOf} from './nest-ladder.js?v=585445aeb814';
+import {items} from './nest-data.js?v=2763ed4b88ac';
+import {special} from './nest-special.js?v=2763ed4b88ac';
+import {placeOf} from './nest-ladder.js?v=2763ed4b88ac';
 // What the special pieces of Tổ Ấm do when somebody touches them. The words, the
 // sounds and the kind of light are here; nest-magic.js draws them.
 //
