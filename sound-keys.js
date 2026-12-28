@@ -1,11 +1,14 @@
-import {mixer} from './score.js?v=0ea85fd662a1';
-import {recorded} from './sound-keys-list.js?v=0ea85fd662a1';
+import {mixer} from './score.js?v=69435d1d9612';
+import {recorded} from './sound-keys-list.js?v=69435d1d9612';
 // An instrument that somebody plays note by note. Its recordings are decoded once
 // the player sits down and dropped when they get up. A key without a recording of
 // its own bends the nearest one.
 // ring: seconds a note goes on after its length, slow: how gently it is damped.
 const voice={
  grand:{ring:.35,slow:.16},upright:{ring:.25,slow:.12},crystal:{ring:1.4,slow:.4},neon:{ring:.4,slow:.16},
+ // The pieces of a drum kit ring out. The hi-hat that shuts silences the open one, and
+ // no two strokes are quite the same height.
+ kit:{ring:.5,slow:.3,shuts:{42:46},loose:.012},
  harp:{ring:2.2,slow:.5},tranh:{ring:1.6,slow:.35},guitar:{ring:1,slow:.25},marimba:{ring:2,slow:.4}
 };
 export const instruments=Object.keys(voice);
@@ -35,8 +38,8 @@ export function keyboard(host){
  function strike(key,{at=0,loud=1,long=.5}={}){
   if(!ctx||!kind||!user.sound||globalThis.document?.hidden)return false;
   const from=nearest(kind,key),clip=held.get(from);if(!clip)return false;
-  const when=ctx.currentTime+Math.max(0,at)+.002,{ring,slow}=voice[kind],source=ctx.createBufferSource(),level=ctx.createGain(),one={source,level};
-  source.buffer=clip.buffer;source.playbackRate.value=2**((key-from)/12);level.gain.setValueAtTime(loud,when);source.connect(level);level.connect(bus);
+  const when=ctx.currentTime+Math.max(0,at)+.002,{ring,slow,shuts,loose=0}=voice[kind],source=ctx.createBufferSource(),level=ctx.createGain(),one={source,level,key,when};
+  source.buffer=clip.buffer;source.playbackRate.value=2**((key-from)/12)*(1+(Math.random()*2-1)*loose);if(shuts?.[key])for(const s of sounding)if(s.key===shuts[key]&&s.when<=when)rest(s,when,.02);level.gain.setValueAtTime(loud,when);source.connect(level);level.connect(bus);
   source.onended=()=>{sounding.delete(one);level.disconnect()};
   source.start(when,clip.from);level.gain.setTargetAtTime(0,when+long+ring,slow);source.stop(when+long+ring+slow*7);
   sounding.add(one);if(sounding.size>most){const [first]=sounding;sounding.delete(first);rest(first,ctx.currentTime,.03)}

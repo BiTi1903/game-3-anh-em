@@ -1,7 +1,7 @@
-import * as T from './three.module.min.js?v=0ea85fd662a1';
-import {kit} from './nest-kit.js?v=0ea85fd662a1';
-import {items} from './nest-data.js?v=0ea85fd662a1';
-import {model} from './nest-models.js?v=0ea85fd662a1';
+import * as T from './three.module.min.js?v=69435d1d9612';
+import {kit} from './nest-kit.js?v=69435d1d9612';
+import {items} from './nest-data.js?v=69435d1d9612';
+import {model} from './nest-models.js?v=69435d1d9612';
 // What a player holds while they are busy: a book, a cup, a watering can, and the
 // stool under somebody who plays the piano. Every model stands upright and points
 // forward. It hangs on the forearm, so it follows
@@ -17,6 +17,7 @@ const draw={
  brush(k){k.rod(0,-.08,-.03,0,.13,.05,.012,wood);k.at(0,.12,.046,{rx:.36},()=>{k.cyl(0,0,0,.016,.03,steel,{s:9});k.cyl(0,.028,0,.018,.06,0x4f8fe0,{top:.006,s:9})})},
  book(k){for(const s of [-1,1])k.at(0,0,0,{ry:-s*.32},()=>{k.box(s*.105,-.13,-.008,.21,.26,.012,0xd9574a,.004);k.box(s*.1,-.12,.006,.19,.24,.02,W,.004);for(let i=0;i<5;i++)k.box(s*.1,-.07+i*.035,.026,.13,.006,.002,0xb9b4a8,0)})},
  mallet(k){k.rod(0,-.1,0,0,.2,0,.008,[0xf0d8b2,'wood']);k.ball(0,.22,0,.032,.032,.032,[0xff5f8f,'cloth'],10)},
+ sticks(k){k.rod(0,-.09,0,0,.27,0,.014,[0xe0b070,'wood'],{top:.009});k.ball(0,.278,0,.015,.02,.015,W,8)},
  // The seat is at zero, the feet a stool's height below it.
  stool(k){const gold=[0xe8bf5a,'metal'];k.pad(0,-.075,0,.4,.09,.32,[0xc4476a,'cloth'],.4,18);k.box(0,-.1,0,.38,.035,.3,[0xfff4e2,'gloss'],.012);k.tube([[-.19,-.035,.15],[.19,-.035,.15]],.006,gold,{steps:3,s:5});for(const x of [-1,1])for(const z of [-1,1]){k.lathe(x*.155,-.42,z*.115,[[.014,0],[.02,.02],[.014,.06],[.024,.2],[.018,.24],[.03,.33]],[0xfff4e2,'gloss'],10);k.ball(x*.155,-.41,z*.115,.02,.014,.02,gold,8)}},
  guitar(k){
@@ -35,7 +36,7 @@ export const propNames=Object.keys(draw);
 export function handOver(actor,name='',paint,thing=null){
  const key=thing?thing.id+':'+(thing.c||0)+':'+(thing.s||100):name;
  if((actor.held?.name||'')===key)return false;
- actor.held?.removeFromParent();actor.held=null;
+ actor.held?.userData.twin?.removeFromParent();actor.held?.removeFromParent();actor.held=null;
  const chest=!!thing&&name!=='cup',hand=['book','cue','stool','guitar'].includes(name)||chest?actor.a:actor.wrists?.[1];if(!key||!hand)return true;
  const m=actor.held=new T.Mesh(thing?model(thing.id,thing.c||0).solid:shape(name),paint.solid);m.name=key;m.castShadow=true;m.raycast=()=>{};
  const own=thing?(thing.s||100)/72:1;
@@ -46,5 +47,7 @@ export function handOver(actor,name='',paint,thing=null){
  else if(name==='book'){m.position.set(0,.76,.4);m.rotation.set(-.62,Math.PI,0)}
  // A handle lies in the palm: what is held stands upright while the forearm points ahead.
  else{m.position.set(.022,-.18,.07);m.rotation.x=Math.PI/2;m.scale.setScalar(thing?own:name==='can'?1.15:1.45);if(thing)m.position.z+=.03}
+ // The other stick is in the other hand.
+ if(name==='sticks'){const twin=m.userData.twin=m.clone(false);twin.userData={};twin.raycast=()=>{};twin.position.x*=-1;actor.wrists[0].add(twin)}
  hand.add(m);return true
 }

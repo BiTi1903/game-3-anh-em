@@ -1,5 +1,5 @@
-import {serverNow} from './clock.js?v=0ea85fd662a1';
-import {numbers,table} from './numbers.js?v=0ea85fd662a1';
+import {serverNow} from './clock.js?v=69435d1d9612';
+import {numbers,table} from './numbers.js?v=69435d1d9612';
 // Four grades of fish food, each with a stock of its own. A better grade keeps
 // a fish full for longer and is harder to come by: the lowest refills by
 // itself, the others come from chores, dives, garden food or pearls.

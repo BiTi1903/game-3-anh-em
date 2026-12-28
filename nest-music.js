@@ -1,6 +1,6 @@
-import {numbers} from './numbers.js?v=0ea85fd662a1';
-import {score} from './nest-songs.js?v=0ea85fd662a1';
-import {payRate} from './battle-rewards.js?v=0ea85fd662a1';
+import {numbers} from './numbers.js?v=69435d1d9612';
+import {score} from './nest-songs.js?v=69435d1d9612';
+import {payRate} from './battle-rewards.js?v=69435d1d9612';
 // Playing a song on an instrument of Tổ Ấm: which instrument sounds how, how a
 // melody becomes the notes that are tapped, and how well they were tapped.
 export const tune=numbers('nest.tune',{area:'nest',title:'Tổ Ấm · Đánh đàn',note:'Cách chấm nốt khi người chơi tự đánh theo nhịp. Mỗi bài thưởng một lần, khi lần đầu đạt 3 sao ở Đúng nhịp.'},{
@@ -14,12 +14,15 @@ export const tune=numbers('nest.tune',{area:'nest',title:'Tổ Ấm · Đánh đ
 });
 export const tunePay=song=>({xp:tune.xp[song.level-1],gold:tune.gold[song.level-1]});
 payRate(()=>Math.max(...tune.gold.map((g,i)=>g/tune.xp[i])));
-// The recordings and the look of each instrument. An item that is not here has no songs.
+// The recordings and the look of each instrument. An item that is not here cannot be played.
 export const voices={
  piano:'upright',grand:'grand',ipiano:'crystal',hharp:'harp',guitar:'guitar',
- mroyal:'grand',mrose:'grand',mgalaxy:'crystal',maqua:'crystal',mneon:'neon',mtranh:'tranh',mswan:'harp',mxylo:'marimba'
+ mroyal:'grand',mrose:'grand',mgalaxy:'crystal',maqua:'crystal',mneon:'neon',mtranh:'tranh',mswan:'harp',mxylo:'marimba',
+ drums:'kit'
 };
 export const canPlay=id=>Object.hasOwn(voices,id||'');
+// The drums have no tune to follow. They are only played freely.
+export const freeOnly=id=>canPlay(id)&&voices[id]==='kit';
 export const lanes=4;
 // Higher notes lie further right, seen against the notes around them. A new
 // note never stays in the lane of the one before, a repeated one always does.
