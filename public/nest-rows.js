@@ -3,7 +3,7 @@ import {footprint,inLot,kindAt,lotOf,roomsOf} from './nest-rules.js';
 // Fences and hedges stand in rows. Each piece ends in a post, and two pieces meet
 // where a post of one stands on a post of the other: in line, at a corner or at
 // any other angle. No drawing here.
-export const rows=new Set(['fence','fencestone','hedge','yrose','yfence']);
+export const rows=new Set(['fence','fencestone','hedge','yrose','yfence','yglow']);
 export const isRow=it=>rows.has(it?.id);
 const close=.03,rad=Math.PI/180,cents=v=>Math.round(v*100)/100;
 const half=it=>items[it.id].w*it.s/200;
