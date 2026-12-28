@@ -4,7 +4,7 @@ import {isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,gro
 import {vipAllowed} from './nest-vip.js';
 import {fairLadder,isPrize} from './nest-ladder.js';
 import {findsOf,validFinds} from './nest-finds.js';
-import {manors,isManor} from './nest-manors.js';
+import {manors,isManor,renewals} from './nest-manors.js';
 import {isSong} from './nest-songs.js';
 import {cell,edge,int,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js';
 export {cell,edge,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js';
@@ -233,6 +233,8 @@ export function nestState(raw){
   portals:collection,portal:collection.includes(raw.portal)?raw.portal:'mist',
   // The grand homes that were bought. Their finishes always come with them.
   manors:grand,
+  // Those among them whose later piece this player has.
+  renewed:pick(raw.renewed,k=>grand.includes(k)&&Object.hasOwn(renewals,k)),
   // How many squares the house was moved in all: the server takes the price from it.
   moved:count(raw.moved,mostMoved),
   v:1,start:raw.start,level,own,skins:paid,counts:countsOf({...raw,skins:paid}),
@@ -312,7 +314,7 @@ export const packs=plans.map(({name,say,look,extra,skins:paid})=>{
 });
 
 // ---- The server's check ----------------------------------------------------
-const keys=['allow','tunes','moved','manors','bridge','share','portals','portal','v','start','level','own','skins','counts','shine','jobs','plan','saves','day','order','look','guide','finds'];
+const keys=['allow','tunes','moved','manors','renewed','bridge','share','portals','portal','v','start','level','own','skins','counts','shine','jobs','plan','saves','day','order','look','guide','finds'];
 // The gold a save spent on the home, or false when something was not paid for.
 // The layout itself earns nothing on the server, so it is only kept small.
 export function validNest(next,prev){
@@ -356,6 +358,15 @@ export function validNest(next,prev){
   if(held.includes(k))continue;
   if(!(now.level>=m.level))return false;
   debit+=m.price||0;for(const id in m.own)gifts[id]=(gifts[id]||0)+m.own[id];for(const key in m.counts)fitted[key]=(fitted[key]||0)+m.counts[key]
+ }
+ // A piece that a home got later comes once: with the home, or afterwards to
+ // whoever had it already. A page from before that still brings the old one.
+ const fresh=now.renewed===undefined?[]:now.renewed,had0=was.renewed||[];
+ if(!Array.isArray(fresh)||new Set(fresh).size!==fresh.length||!fresh.every(k=>typeof k==='string'&&Object.hasOwn(renewals,k)&&grand.includes(k))||had0.some(k=>!fresh.includes(k)))return false;
+ for(const k of grand)if(Object.hasOwn(renewals,k)){
+  const [old]=renewals[k].old,[piece]=renewals[k].fresh,bought=!held.includes(k);
+  if(fresh.includes(k)){if(!bought&&!had0.includes(k))gifts[piece]=(gifts[piece]||0)+1}
+  else if(bought){gifts[piece]--;gifts[old]=(gifts[old]||0)+1}
  }
  if(!Number.isInteger(now.level)||!vipAllowed(now,was))return false;
  for(const [id,n] of Object.entries(now.own)){
