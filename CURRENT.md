@@ -59,6 +59,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 ## Đợt gần nhất
 
 - Tổ Ấm: khách thả tim cho nhà đẹp, bảng xếp hạng tuần ở nút cúp, không có thưởng. Chưa thử trên điện thoại thật.
+- Đã rà giá đồ mới theo số vàng và kim cương kiếm mỗi ngày. Mức kiếm khoảng 5.000 vàng mỗi ngày là ước tính, cần đối chiếu với người chơi thật.
 - Tổ Ấm: kệ Hồ bơi có bốn hồ bơi được thật, thêm 22 món đèn và trang trí. Chưa thử độ mượt trên điện thoại thật và hai người bơi cùng hồ bằng hai máy thật.
 - Tổ Ấm: ngồi vào đàn chọn một trong 23 bài rồi tự đánh, kệ Nhạc cụ có tám mẫu mới. Chưa nghe bằng tai và chưa đo độ trễ tiếng trên điện thoại thật.
 - Tổ Ấm: ngồi, nằm, nấu ăn, mở tủ, đu võng chạm đúng món đồ, có bục kê chân, chăn, đồ cầm tay. Chưa thử trên điện thoại thật và hai máy thật.
