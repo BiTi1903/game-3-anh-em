@@ -29,6 +29,7 @@ export function nestTaps(app){
  const actions={
   gaze(){app.gaze()},ungaze(){app.ungaze()},gazeEnd(){app.gazeEnd()},
   bridges(){openSheet('bridges',view.bridgeShop(ui.state));tone('more')},
+  party:app.party,openParty:app.openParty,closeParty:app.closeParty,dance:app.dance,partyWorks:app.partyWorks,invite(b){app.invite(b.dataset.id)},
   shares(){openSheet('shares',view.shareSheet(ui.state,knownFriends().length));tone('more')},
   portals(){shop();tone('more')},
   equipPortal(){

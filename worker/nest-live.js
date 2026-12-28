@@ -2,6 +2,7 @@ import {rideSpeed} from '../public/nest-data.js';
 import {capacity,available,occupied} from '../public/nest-seats.js';
 import {petLevel} from '../public/farm-rules-pets.js';
 import {equippedPet} from '../public/nest-companions.js';
+import {festMost} from '../public/nest-fest.js';
 import {isShare,lockOf,shareOf} from '../public/nest-share.js';
 // Who is in which home of Tổ Ấm right now. One object serves every home, so a
 // player who crosses a bridge keeps the same connection. It passes on where
@@ -111,6 +112,22 @@ export class NestStreet{
    for(const q of all)if(q.ws!==ws&&q.who.at===me.at)this.send(q.ws,{flash:effect,at:this.name(me.at,q.who),p:me.p.slice(0,5)});
    return
   }
+  // The owner opens a party for so many seconds, or ends it with 0. It stays with
+  // this connection. A page that connects again says how much is left.
+  if(d.party!==undefined){
+   if(!Number.isInteger(d.party)||d.party<0||d.party>festMost)return;
+   const host={...me,party:d.party?now+d.party*1000:0};this.keep(ws,host);
+   for(const q of all)if(q.ws!==ws&&sees(q.who,me.id))this.send(q.ws,this.feast(host,q.who,now));
+   this.permit(host,all);return
+  }
+  // A rocket is only for a party, from whoever is there.
+  if(d.works!==undefined){
+   const host=all.find(q=>q.who.id===me.at)?.who;
+   if(!Number.isInteger(d.works)||d.works<0||d.works>1e6||!(host?.party>now)||now-(me.fired||0)<900)return;
+   this.keep(ws,{...me,fired:now});
+   for(const q of all)if(q.ws!==ws&&sees(q.who,me.at))this.send(q.ws,{works:d.works,at:this.name(me.at,q.who)});
+   return
+  }
   // The owner chose anew who may use the things at home. Guests there hear it now.
   if(d.share!==undefined){
    if(!isShare(d.share)||d.share===me.share)return;
@@ -146,6 +163,7 @@ export class NestStreet{
    this.tell(q.ws,q.who,me,q.who,next);
    this.tell(ws,me,q.who,next,q.who)
   }
+  for(const {who} of all)if(who.id!==me.id&&who.party>now&&sees(next,who.id)&&!sees(me,who.id))this.send(ws,this.feast(who,next,now));
   if(next.at&&next.at!==me.at&&next.at!==me.id){
    const host=all.find(q=>q.who.id===next.at)?.who;
    if(host)this.permit(host,[{ws,who:next}]);
@@ -153,9 +171,14 @@ export class NestStreet{
   }
   this.count()
  }
+ feast(host,to,now){return {party:Math.max(0,host.party-now),at:this.name(host.id,to)}}
+ // Who gives a party now, for an invitation.
+ feasting(id){return this.people().some(({who})=>who.id===id&&who.party>Date.now())}
  // Tell guests in this owner's home whether they may use its things.
  permit(host,list){
-  for(const {ws,who} of list)if(who.id!==host.id&&who.at===host.id)this.send(ws,{locked:lockOf(host.share,host.friends,who.id),at:host.id})
+  // During a party everybody inside may use them.
+  const share=host.party>Date.now()?'all':host.share;
+  for(const {ws,who} of list)if(who.id!==host.id&&who.at===host.id)this.send(ws,{locked:lockOf(share,host.friends,who.id),at:host.id})
  }
  // What changes for one viewer when a viewer or the person in view has moved.
  tell(ws,viewer,person,viewerNow,personNow){

@@ -70,6 +70,10 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 
 - Dời cả nhà: nút cạnh **Mẫu nhà trọn bộ** trong Xây nhà, hoặc **Thêm → Dời cả nhà**, mở dụng cụ `move`. Mũi tên theo hướng màn hình, kéo nhà cũng được. `ui.shift` giữ nhà đang xem thử, `ui.home` chưa đổi cho tới khi trả vàng. Mọi lối ra gọi `putBack()`. `houseOf` tìm phần thuộc về nhà (tường, sàn, mọi tầng, đồ trong nhà, đồ treo tường), `shiftHouse` dời đi và trả về món ngoài sân bị vướng để cất vào kho. Hoàn tác đưa nhà về chỗ cũ, không trả lại vàng.
 
+- Tiệc: **Thêm → Tiệc Tổ Ấm** mở `party()` của `nest-party.js`. Chủ nhà mở thì `NestStreet` giữ `party` (giờ tan) trên kết nối của chủ nhà, báo cho người trong nhà và nhà bên, `permit` cho mọi khách dùng đồ tới khi tan. Máy nối lại tự gửi số giây còn lại (`tellParty`). Pháo hoa bấm tay đi qua `works`, pháo tự bắn không gửi gì: mỗi máy tính cùng một đợt từ giờ máy chủ (`volleyNow`). Tiệc không có thưởng và không ghi vào bản lưu.
+- Lời mời dự tiệc là tin `invite` trong chat sảnh với mã `festCode`, gửi qua API `garden:'party'`. Người nhận ở đâu trong game cũng thấy, `joinParty` trong `lobby-invites.js` đưa tới bằng Tele. Đang mở sẵn Tổ Ấm thì sự kiện `nestparty` để `nest-party.js` tự đi.
+- Nhảy: `hero.dance` là số điệu, `dance()` của `nest-dance.js` uốn khớp theo `beatNow()`. `poseOf` gửi khớp như lúc dùng đồ nên máy khác không cần biết điệu nào. Bước đi, ngồi hay dùng đồ thì thôi nhảy. Có người ngồi vào đàn thì nhạc tiệc im.
+
 ## Dữ liệu và luật
 - `moved` là tổng số ô nhà đã dời từ trước tới nay, chỉ tăng. `validNest` thu phần tăng thêm nhân giá mỗi ô (`nest.moving`). Trang bản cũ không gửi số này thì `worker/profiles.js` giữ số đã lưu.
 - Mẫu nhà đã mua nằm ở `manors`. Một lần mua cho luôn mọi mẫu tường, sàn, cửa, mái vào `skins` và đồ đạc vào `own`. Giá và cấp mở ở nhóm `nest.manors`, máy chủ thu bằng `validNest` hoặc `nestGems`. Mẫu tường, cửa, mái có cờ `manor` không bán lẻ.
@@ -168,6 +172,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-aurora.js` | Cực quang ban đêm và dải lụa ngọc trai ban ngày, kèm ảnh nhiễu dùng chung. The northern lights of Tổ Ấm, all year round, and veils of pearl by day. They are | `mist` `aurora` |
 | `public/nest-basins.js` | Nước của bốn hồ bơi: mép nước, đá, chỗ xuống, đường nhảy và cách một người bơi. Không vẽ gì | `shore` `flume` `flumeAt` `basins` `canSwim` `leapOf` `reachOf` `keepIn` `swim` |
 | `public/nest-beasts.js` | Rồng vàng ban ngày, cá voi ngân hà và cá voi con ban đêm: mẫu, cách uốn thân, vệt sao | `beasts` |
+| `public/nest-beat.js` | nhạc tiệc tự ghép trống, bè trầm và giai điệu, mọi máy cùng một nhịp theo giờ máy chủ The music of a party: drums, a bass and a small tune of its own, made up as it | `partyBeat` |
 | `public/nest-body.js` | Tay với tới một điểm, tư thế ngồi và nằm, chuyển tư thế từ từ, chăn, ghế bập bênh | `joints` `reach` `repose` `rocks` `rock` `doze` `easer` `tuckIn` `breathe` |
 | `public/nest-build.js` ~600 | Dựng tường, sàn, mái, đảo | `freeGroup` `wallSides` `tallRule` `buildWalls` `buildFloor` `forgetRoofs` `buildRoof` `buildCeiling` `buildIsland` `lampPicture` `roomsOf` `groundAt` |
 | `public/nest-camera.js` | Hai camera của Tổ Ấm: kéo, chụm, trượt, đi theo và tránh tường | `turn` `slope` `under` `damp` `bulky` `room` `nestCamera` |
@@ -178,12 +183,14 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-company.js` | Thân 3D của người chơi khác: đi, ngồi, nằm, lái xe, tên trên đầu, Pet đi theo | `poseOf` `between` `company` |
 | `public/nest-cosmos.js` | Vũ trụ ban đêm: dải ngân hà, tinh vân, thiên hà, hành tinh, sao, sao băng The night around Tổ Ấm: the islands hang in the middle of a dark universe with | `cosmos` |
 | `public/nest-cuts.js` | Cọ dựng khối cho đồ đặc biệt: đá quý nhiều mặt, vàng, cánh hoa, nước | `cuts` |
+| `public/nest-dance.js` | năm điệu nhảy ở tiệc, tính theo nhịp nhạc The dances of a party. `b` counts beats, see beatNow in nest-fest.js. Each says | `dances` `dance` |
 | `public/nest-data.js` ~600 | Bảng đồ đạc, tường, sàn, mái, cấp nhà, đơn khách thường. Mã nằm trong bản lưu | `nestPay` `bridges` `portals` `cats` `styles` `shopStyles` `kinds` `isStair` `items` `walls` `floors` `roofs` `roofColors` `openings` và 16 tên khác |
 | `public/nest-draft.js` | Ngón tay xây và sơn: phòng, tường, nền, cửa, giấy | `doorTrouble` `nestDraft` |
 | `public/nest-drawer.js` | Bảng làm việc: kệ đồ, công cụ xây, mẫu sơn | `nestDrawer` |
 | `public/nest-drifters.js` | Cá đuối và sứa giữa trời sao trên máy có chip đồ họa | `rays` `jellies` |
 | `public/nest-emblem.js` | Hình nhỏ của bốn mùa: hoa đào, hướng dương, lá phong, người tuyết | `emblem` |
 | `public/nest-falls.js` | Thác nước chảy quanh mép đảo, ban đêm là ánh sao. Springs well up along the rim of every island and fall into the sky: water with a | `falls` |
+| `public/nest-fest.js` | số chỉnh được của tiệc, nhịp chung, đợt pháo hoa chung và mã lời mời A party at a home of Tổ Ấm: how long it lasts, the beat everybody hears and | `fest` `festMost` `festCode` `beatNow` `volleyNow` `clockOf` |
 | `public/nest-finds.js` | Luật Góc bốn mùa: số món mỗi ngày, thưởng, bậc lớn, kiểm tra phía máy chủ | `finds` `stages` `corners` `cornerIds` `findsOf` `foundToday` `stageOf` `pickUp` `validFinds` |
 | `public/nest-fit.js` | Đo trên mẫu 3D: mặt đệm, lưng tựa, tay vịn, gối, để người ngồi nằm khớp món đồ | `ray` `topAt` `restFit` |
 | `public/nest-flesh.js` | Dựng thân thú liền một khối từ danh sách xương tròn, không có đường nối | `bone` `nearest` `girth` `flesh` |
@@ -226,9 +233,10 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-page.js` | Khung trang: thanh trên, nút góc nhìn, thanh dưới, dòng gợi ý | `modes` `views` `nestPage` |
 | `public/nest-paint.js` | Chất liệu, đèn, giờ trong ngày | `lamps` `outside` `dress` `paints` `around` `surround` `person` `hours` `surroundings` |
 | `public/nest-palaces.js` | Mái và tháp của Long Cung Đại Dương, Thiên Cung Phượng Hoàng, kể cả rồng, phượng, cá, sứa, đèn trời cử động | `palaces` `palaceTiles` `palaceShine` |
+| `public/nest-party.js` | tiệc: bảng mở tiệc và mời bạn, thanh Nhảy và Pháo, nghe tin tiệc từ máy chủ A party at home: the owner opens it and calls friends, and everybody there | `nestParty` |
 | `public/nest-patterns.js` ~400 | Họa tiết hiếm | `N` `tone` `petals` `starAt` `tall` `gloss` `rare` `night` |
 | `public/nest-pay.js` | Vàng và EXP Tổ Ấm trả | `nestPay` |
-| `public/nest-play.js` ~600 | Lái xe, ngồi, nằm, chơi nhạc cụ | `rides` `acts` `driverFit` `grounded` `takeSeat` `canRide` `verbOf` `fingers` `gesture` `playground` |
+| `public/nest-play.js` ~600 | Lái xe, ngồi, nằm, chơi nhạc cụ | `rides` `acts` `driverFit` `grounded` `takeSeat` `canRide` `verbOf` `limbs` `fingers` `gesture` `playground` |
 | `public/nest-pools.js` | Mẫu 3D của kệ **Hồ bơi**: bốn hồ, bồn sục, phao, dù, quầy nước | `pools` |
 | `public/nest-portals-grand.js` ~400 | Ba hiệu ứng Tele siêu phẩm: phượng hoàng, song long chầu nguyệt, cổng vũ trụ | `grand` `paintGrand` `warmGrand` |
 | `public/nest-portals.js` | Vẽ hiệu ứng Tele trong cửa hàng và ở điểm đến của mình hoặc bạn cùng nhà | `nestPortals` |
@@ -266,7 +274,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-treats.js` | Mẫu 3D của đợt đồ đặc biệt thứ hai: đèn, lò sưởi, vách bể cá, vòm hoa, đài nhạc nước | `treats` |
 | `public/nest-trial.js` | Xem thử mẫu tường, sàn, mái, cửa trước khi mua | `nestTrial` |
 | `public/nest-use.js` | Món nào dùng để làm gì, nút cạnh nhân vật, tắt đèn cả nhà | `useOf` `isQuiet` `offerOf` `nearestOf` `lightsOf` `switchAll` `nestUse` |
-| `public/nest-view.js` ~500 | HTML của bảng đồ, cửa hàng, đơn, trời và mùa | `icon` `money` `gold` `purse` `starRow` `petFace` `across` `shelves` `buildCells` `thumb` `skinCells` `tabsOf` `onShelf` `listOf` và 48 tên khác |
+| `public/nest-view.js` ~500 | HTML của bảng đồ, cửa hàng, đơn, trời và mùa | `icon` `money` `gold` `purse` `starRow` `petFace` `across` `shelves` `buildCells` `thumb` `skinCells` `tabsOf` `onShelf` `listOf` và 49 tên khác |
 | `public/nest-vip.js` | Khách quý: hạng, đơn khó, cách mở | `everyday` `ranks` `reach` `ruleNames` `vipJobs` `starsOf` `rankOpen` `ordersOf` `orderOpen` `vipAllowed` |
 | `public/nest-visits.js` | Tìm bạn, thăm nhà, nhà bên cạnh và cây cầu | `nestVisits` |
 | `public/nest-walk.js` | Đường đi được trong nhà và cầu thang | `walkways` |

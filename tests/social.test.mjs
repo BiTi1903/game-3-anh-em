@@ -5,6 +5,8 @@ import {readFileSync,readdirSync} from 'node:fs';
 import {issueSession,siteKey} from '../worker/access.js';
 import {room} from '../worker/index.js';
 import {duelApi} from '../worker/ranked.js';
+import {inviteKind} from '../public/room-invites.js';
+import {festCode} from '../public/nest-fest.js';
 import {lobbyChatLife,lobbyPage,mergeChat} from '../public/chat.js';
 
 const db=new DatabaseSync(':memory:');
@@ -171,4 +173,17 @@ test('Only a signed-in player can resolve a public Tele target, through the live
  assert.equal((await ask({garden:'tele',target:me[1]},200,2)).at,'');
  await ask({garden:'tele',target:me[1]},401,7);await ask({garden:'tele',target:me[0]},400);
  friends[0].at=null;await ask({garden:'tele',target:me[1]},404)
+});
+
+test('Only the owner of a party on right now can call a friend to it, and not twice at once',async()=>{
+ const ask=async(who,target,on,status)=>{
+  const arenas={getByName:()=>({fetch:async(url,{body})=>{assert.equal(body,me[who]);return Response.json({on})}})};
+  const r=await room(new Request('https://example.invalid/api/room',{method:'POST',headers:{'content-type':'application/json','X-Game-Session':tokens[who]},body:JSON.stringify({op:'plaza',garden:'party',target})}),DB,arenas);
+  assert.equal(r.status,status,JSON.stringify(await r.clone().json()));return r.json()
+ };
+ await ask(0,me[1],false,409);await ask(0,me[0],true,400);await ask(0,'0'.repeat(10),true,404);
+ assert.deepEqual(await ask(0,me[1],true,200),{sent:true});await ask(0,me[1],true,429);
+ const got=(await plaza(1)).chat.at(-1);
+ assert.deepEqual([got.emote,got.from,got.name,got.roomCode,inviteKind(got)],['invite',me[0],'Mai',festCode,'party']);
+ assert.ok(!(await plaza(2)).chat.some(m=>m.roomCode===festCode),'nobody else reads it')
 });

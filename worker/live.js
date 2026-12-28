@@ -13,6 +13,7 @@ export class ArenaLive {
   // Only openNest asks for this path. A page can reach nothing but /api/live/CODE.
   if(path==='/changed'){this.nest.changed(await request.text());return new Response(null,{status:204})}
   if(path==='/nest')return this.nest.open(request);
+  if(path==='/party')return Response.json({on:this.nest.feasting(await request.text())});
   if(path==='/locate'){
    const result=this.nest.locate(await request.json());
    return Response.json(result||{error:'Bạn ấy đã rời Tổ Ấm.'},{status:result?200:404,headers:{'cache-control':'no-store'}})

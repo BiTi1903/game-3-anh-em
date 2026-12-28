@@ -21,7 +21,7 @@ const turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),fine=v=>Math.round(v*1000)/100
 // Busy people add how the body is turned, how every joint is bent, and the
 // vehicle they are on.
 export function poseOf(hero,now){
- const {actor,rest}=hero,a=actor.a,busy=now||hero.gesture&&!hero.path.length;
+ const {actor,rest}=hero,a=actor.a,busy=now||(hero.gesture||hero.dance)&&!hero.path.length;
  if(!busy){
   const it=rest?.it;
   return {p:[rest?rest.lie?2:1:0,hero.f,hero.x,hero.y,hero.z,turn(hero.yaw)].map(fine),it:it&&rest.seat!==undefined?[it.id,it.c,it.s,fine(it.x),fine(it.z),rest.seat]:null}
@@ -264,6 +264,8 @@ export function company(host){
    if(on)for(const q of crowd.values())if(q.at===here&&q.it)mask|=occupied(q.it,q.to?.[1],it.id,it.x,it.z,it.f);
    return mask
   },
+  // Somebody here sits at a piece of this kind.
+  playing:is=>on&&[...crowd.values()].some(q=>q.at===here&&q.it&&is(q.it[0])),
   get here(){return here},
   takes:b=>[...crowd.values()].some(q=>q.ride?.real===b),
   loose:()=>[...crowd.values()].flatMap(q=>[q.root,q.ride?.b,q.work?.open?.body,q.chair]).filter(Boolean),

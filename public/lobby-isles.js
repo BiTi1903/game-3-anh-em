@@ -9,7 +9,7 @@ import {serverNow} from './clock.js';
 import {doorOf,featureOf} from './journey.js';
 
 export function lobbyIsles(app){
- const {ui,user,$,modal,closed,playerName,locked,save,esc,toast,tone,keys,cloud,openMode,party,refresh,close,panel,quests,copy,modePicker}=app;
+ const {ui,user,$,modal,closed,playerName,locked,save,esc,toast,tone,keys,audio,cloud,openMode,party,refresh,close,panel,quests,copy,modePicker}=app;
  function closeSideGame(){
   ui.sideGame?.stop();ui.sideGame=null;$('#tableGames').hidden=true
  }
@@ -76,7 +76,7 @@ export function lobbyIsles(app){
     // A goal of Tổ Ấm that is reached on another island.
     if(to?.door){const key=doorOf(to.door),feature=featureOf(key);if(!closed(key)&&!closed(feature)&&!(feature&&locked(feature)))app.handlers[key]();return}
     if(resumeView){visitFarm({resumeView},fromIsles);return}cloud.resume?.();if(fromIsles)isles();else if(!direct)modePicker()};
-   try{ui.sideGame=lib.openTable({root,user,save,refresh,name:playerName(),profile:profileKey(),offline,esc,tone,keys,toast,copy,onBack,joinCode,direct,tableChanged,door,spot,invite:()=>app.plaza.pickFriends(),visit:args=>app.call('plaza',args),session:()=>roomHeaders('plaza')['X-Game-Session']})}
+   try{ui.sideGame=lib.openTable({root,user,save,refresh,name:playerName(),profile:profileKey(),offline,esc,tone,keys,audio,toast,copy,onBack,joinCode,direct,tableChanged,door,spot,invite:()=>app.plaza.pickFriends(),visit:args=>app.call('plaza',args),session:()=>roomHeaders('plaza')['X-Game-Session']})}
    catch(e){onBack();throw e}
   })
  }

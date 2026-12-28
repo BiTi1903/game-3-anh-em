@@ -59,6 +59,8 @@ const paths={
  friends:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21c0-4 3-7 7-7s7 3 7 7M16.500 4a3.500 3.500 0 0 1 0 6.600M18 14.500c2.500.800 4 3 4 6.500',
  free:'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3',
  grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',find:'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13ZM15.500 15.500 21 21',minus:'M5 12h14',plus:'M12 5v14M5 12h14',eye:'M2 12c3-5 6.500-7 10-7s7 2 10 7c-3 5-6.500 7-10 7s-7-2-10-7ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',swap:'M4 8h14M15 4l4 4-4 4M20 16H6M9 12l-4 4 4 4',
+ party:'M5 21 9.500 8.500l6 6L5 21ZM14 8c0-2 1.500-2 1.500-4M17 11.500c2-1.500 3 0 4.500-1.500M19 5.500h.01M11 4h.01M20.500 15h.01',
+ works:'M12 21v-7M12 10V7M12 3v1M5 6l2 2M19 6l-2 2M3.500 12.500h2.500M18 12.500h2.500M7.500 16.500l1.500-1.500M16.500 16.500 15 15',
  music:'M9 17.500V5.500l10-2v12M9 17.500a2.600 2.600 0 1 1-5.200 0 2.600 2.600 0 0 1 5.200 0ZM19 15.500a2.600 2.600 0 1 1-5.200 0 2.600 2.600 0 0 1 5.200 0Z',
  wheel:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5ZM3.500 10.500l6.200.700M20.500 10.500l-6.200.700M12 14.500V21',play:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8.500 14c1.800 2.300 5.200 2.300 7 0M9 9.500v.1M15 9.500v.1',
  horn:'M3 10v4h4l7 5V5l-7 5zM17.500 9c1.300 1.800 1.300 4.200 0 6M20 6.500c2.600 3.300 2.600 7.700 0 11',bell:'M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21.500h4M12 5V3',
@@ -475,7 +477,19 @@ export function portalShop(state,user,key){
   '<p class="nsBalance">'+amount(user.coins)+' '+amount(user.gems||0,'gem')+'<span>Mua một lần</span></p></div>',
   '<button class="go" data-do="equipPortal"'+(active||!owned(key)&&!canPay(q,user)?' disabled':'')+'>'+label+'</button>')
 }
-export const extras=(state,air,guest)=>sheet('Thêm',
+const partyDoor=(big,small)=>'<button class="nsPartyDoor" data-do="party">'+icon('party')+'<span><b>'+big+'</b><small>'+small+'</small></span></button>';
+export const partySheet=({mine,on,left,minutes,owner,here,friends,offline,waits})=>{
+ if(!on)return sheet('Tiệc Tổ Ấm','<ul class="nsHelp">'+[
+  ['friends','Mời bạn bè','Bạn đang online nhận được lời mời dù đang ở đâu trong game, bấm một cái là tới nhà bạn.'],
+  ['music','Cùng nhảy, cùng đàn, cùng bơi','Nhạc tiệc vang lên, có '+minutes+' phút để vui. Trong lúc tiệc, ai tới cũng được dùng đồ trong nhà.'],
+  ['works','Pháo hoa','Tự bắn từng đợt, ai cũng bấm bắn thêm được. Mọi người thấy cùng một màn.']
+ ].map(([k,t,s])=>'<li>'+icon(k)+'<p><b>'+t+'</b>'+s+'</p></li>').join('')+'</ul>','<button class="go" data-do="openParty">'+icon('party')+'Mở tiệc</button>');
+ const people='<p class="nsNote">Còn <b>'+left+'</b>. '+(here.length?'Đang ở đây: <b>'+(mine?'':'bạn, ')+here.join(', ')+'</b>.':mine?'Chưa có ai tới.':'')+'</p>';
+ if(!mine)return sheet('Tiệc nhà '+owner,people+'<p class="nsNote">Nhảy, đàn, bơi, ngồi chơi tùy thích. Chủ nhà cho dùng chung đồ trong lúc tiệc.</p>');
+ const row=f=>{const n=waits(f.id);return '<li class="on"><i class="nsWho">'+symbol(f.hero===1?'boy':'girl')+'</i><p><b>'+f.name+'</b><small>'+(f.tele?'Trong Tổ Ấm':'Đang online')+'</small></p><button class="go" data-do="invite" data-id="'+f.id+'" aria-label="Mời '+f.name+'"'+(n>0?' disabled':'')+'>'+(n>0?'Đã mời':'Mời')+'</button></li>'};
+ return sheet('Tiệc Tổ Ấm',people+(offline?'<p class="nsNote">Vào mạng để mời bạn bè nhé.</p>':!friends?'<p class="nsNote">Đang tìm bạn online…</p>':friends.length?'<ul class="nsFriends">'+friends.map(row).join('')+'</ul>':'<p class="nsNote">Chưa có bạn nào online. Nhắn trong chat để rủ thêm nhé.</p>'),'<button data-do="closeParty">Tan tiệc</button>')
+};
+export const extras=(state,air,guest)=>sheet('Thêm',(guest?'':partyDoor('Tiệc Tổ Ấm','Mời bạn tới nhảy, đàn, bơi, bắn pháo hoa'))+
  (air?'<p class="nsNote">Ngoài trời: '+airWords(air)+' Trời tự đổi sau khoảng '+Math.max(1,Math.round(nextSky()/60000))+' phút.</p>':'')+
  (guest?'':seasonCards(state,air?.season)+'<h3>Bản thiết kế</h3><ul class="nsSaves">'+state.saves.map((s,i)=>'<li><b>'+(i+1)+'</b><span>'+(s?s.name:'Trống')+'</span>'+(s?'<button data-load="'+i+'">Dùng</button>':'')+'<button data-keep="'+i+'">'+(s?'Lưu đè':'Lưu nhà này')+'</button></li>').join('')+'</ul>')+
  '<div class="nsLinks">'+(guest?'':'<button data-do="manors">'+icon('home')+'Mẫu nhà trọn bộ</button><button data-do="move">'+icon('free')+'Dời cả nhà</button><button data-do="bridges">'+icon('bridge')+'Cầu nối nhà</button><button data-do="shares">'+icon('lock')+'Ai được dùng đồ</button>')+'<button data-do="snap">'+icon('camera')+'Chụp ảnh</button>'+(guest?'':'<button data-do="visit">'+icon('friends')+'Bạn bè</button>')+portalLink+'<button data-do="help">'+icon('help')+'Cách chơi</button></div>');

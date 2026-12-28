@@ -5,6 +5,7 @@ import {issueSession,siteKey} from '../worker/access.js';
 import {publicId} from '../worker/kick.js';
 import {between,company} from '../public/nest-company.js';
 import {Group} from '../public/three.module.min.js';
+import {dances} from '../public/nest-dance.js';
 import {studio} from '../public/models.js';
 
 // A street with sockets that live in memory. `heard` is what a page was told.
@@ -182,4 +183,27 @@ test('Only guests and neighbours see the changed home id, even when its owner ha
  assert.deepEqual(an.take(),[]);assert.deepEqual(bo.take(),[{changed:a}]);assert.deepEqual(cy.take(),[{changed:a}]);
  an.readyState=2;s.nest.close(an);cy.say({at:'',by:[],p:stand()});bo.take();cy.take();
  s.nest.changed(a);assert.deepEqual(bo.take(),[{changed:a}]);assert.deepEqual(cy.take(),[])
+});
+
+test('A party is told to guests and neighbours, opens the things for all, and ends',t=>{
+ const s=street(t),ann=s.join(a,'Ân',{share:'none'}),bo=s.join(b),cy=s.join(c),word=ws=>ws.take().filter(d=>'party' in d||'works' in d);
+ ann.say({at:'',by:[],p:stand()});bo.say({at:a,by:[],p:stand()});
+ bo.take();assert.notEqual(bo.told.at(-1)[0],'');
+ // No rocket without a party, and no party longer than an hour.
+ bo.say({works:5});ann.say({party:99999});assert.deepEqual([...word(ann),...word(bo)],[]);
+ ann.say({party:600});const [d]=word(bo);assert.equal(d.at,a);assert.ok(d.party>599000&&d.party<=600000);assert.equal(bo.told.at(-1)[0],'');
+ assert.equal(s.nest.feasting(a),true);assert.equal(s.nest.feasting(b),false);
+ // Whoever comes later, or lives next door, hears of it once.
+ cy.say({at:'',by:[a],p:stand()});assert.equal(word(cy).length,1);cy.say({at:a,by:[''],p:stand()});assert.equal(word(cy).length,0);
+ bo.say({works:7});bo.say({works:8});assert.deepEqual(word(ann),[{works:7,at:''}]);assert.deepEqual(word(cy),[{works:7,at:a}]);
+ ann.say({party:0});assert.deepEqual(word(bo),[{party:0,at:a}]);bo.take();assert.notEqual(bo.told.at(-1)[0],'');assert.equal(s.nest.feasting(a),false)
+});
+
+test('Every dance keeps the beat, stays near the ground and can be sent',()=>{
+ for(const [name,move] of dances)for(let b=0;b<8;b+=.125){
+  const p=move(b);for(const v of Object.values(p).flat())assert.ok(Number.isFinite(v)&&Math.abs(v)<7,name);
+  assert.ok((p.low||0)>-.3&&(p.low||0)<.1,name);
+  // Two bars later everybody stands the same way again.
+  const q=move(b+8);for(const k of ['hip','knee','arm'])p[k].forEach((v,i)=>assert.ok(Math.abs(v-q[k][i])<1e-6,name+' '+k))
+ }
 });

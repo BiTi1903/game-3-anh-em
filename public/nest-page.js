@@ -22,7 +22,7 @@ export function nestPage(app){
   box.innerHTML='<canvas class="nsView" tabindex="0" role="application" aria-label="Ngôi nhà. Kéo để đổi góc nhìn, phím mũi tên để đi hoặc dời món đồ."></canvas>'+
    '<header class="nsHead"></header><div class="nsSide" role="group" aria-label="Góc nhìn"></div><div class="nsBack" role="group" aria-label="Hoàn tác và bạn bè"></div><div class="nsTalk"></div>'+
    '<div class="nsEyes" role="status" hidden><button data-do="peek">'+icon('eye')+'<span><b>Xem bằng góc thứ nhất</b><small>Nhìn từ mắt nhân vật</small></span></button><button data-do="unpeek" aria-label="Đóng gợi ý">'+icon('close')+'</button></div>'+
-   '<div class="nsCall" role="status" hidden></div>'+
+   '<div class="nsCall" role="status" hidden></div><div class="nsParty" role="group" aria-label="Tiệc" hidden></div>'+
    '<span class="nsSaved" aria-hidden="true" hidden></span><p class="nsHint" role="status" hidden></p><button class="nsVisitor" data-do="gift" hidden></button>'+outingHTML+
    '<section class="nsDrawer" hidden></section><section class="nsTune" aria-label="Bản nhạc" hidden></section><nav class="nsDock" aria-label="Việc trong nhà"></nav><div class="nsShoot" hidden></div><div class="nsVeil" hidden><section class="nsSheet" role="dialog" aria-modal="true" aria-label="Tổ Ấm"></section></div>'+guideHTML;
   ui.scene=nestScene(find('.nsView'),{onCamera(){app.follow();app.gazeTick()},onPlay:app.played,onSky:app.skied,behind:true});

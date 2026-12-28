@@ -675,3 +675,16 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 }
 @container (orientation:landscape) and (max-height:430px){.nsTuneTop{padding-block:5px 3px}.nsTuneEnd h2{font-size:20px}.nsTuneBig .nsIcon,.nsTuneNote .nsIcon{width:32px;height:32px}.nsTuneNext{margin-top:2px}#tableGames .nest .nsTuneNext button{min-height:44px}#tableGames .nest .nsWays button{flex-direction:row;min-height:46px}}
 @media (prefers-reduced-motion:reduce){.nsTune,.nsTuneEnd,.nsTuneBig .on{animation:none}.nsTuneSay.pop{animation-timing-function:steps(1)}}
+/* A party: how long it goes on, and what everybody can do there */
+.nsParty{position:absolute;z-index:3;left:calc(max(8px,var(--safe-l)) + 52px);right:max(8px,var(--safe-r));top:calc(max(8px,var(--notch)) + 104px);display:flex;align-items:stretch;gap:3px;margin-inline:auto;width:fit-content;padding:4px;border-radius:18px;background:linear-gradient(100deg,#8b2f86,#4b3aa8);color:#fff;box-shadow:0 3px 14px #2f246159;animation:nsCall .4s ease-out}
+.nsParty[hidden]{display:none}
+#tableGames .nest .nsParty button{display:flex;align-items:center;justify-content:center;gap:5px;width:auto;min-height:46px;padding:4px 10px;border-radius:14px;background:#ffffff24;box-shadow:none;color:#fff;font-size:14px;white-space:nowrap}
+#tableGames .nest .nsParty [data-do=party]{background:none;text-align:left;padding-inline:6px 8px}#tableGames .nest .nsParty [aria-pressed=true]{background:#ffdd65;color:#3b2463}
+.nsParty span{display:grid}.nsParty :is(i,u){font-style:normal;text-decoration:none}#tableGames .nest .nsParty [data-do=dance]{min-width:112px}.nsParty b{font-size:15px;line-height:1.2}.nsParty small{font-size:12.5px;line-height:1.25;color:#ffe58a;font-variant-numeric:tabular-nums}.nsParty .nsIcon{flex:none;width:20px;height:20px}
+.nest.feast .nsCall{top:calc(max(8px,var(--notch)) + 166px)}
+.nest:is(.shooting,.tuning,.guided) .nsParty{display:none!important}
+#tableGames .nest .nsPartyDoor{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:12px;padding:10px 14px;border-radius:16px;background:linear-gradient(100deg,#8b2f86,#4b3aa8);color:#fff;text-align:left}
+.nsPartyDoor span{display:grid}.nsPartyDoor b{font-size:16px}.nsPartyDoor small{font-size:13px;color:#ffe58a;font-weight:600;line-height:1.35}.nsPartyDoor .nsIcon{flex:none;width:30px;height:30px}
+@container (orientation:landscape){.nsParty{top:calc(max(8px,var(--notch)) + 54px);left:calc(max(8px,var(--safe-l)) + 136px);right:calc(max(8px,var(--safe-r)) + 152px)}.nest.feast .nsCall{top:calc(max(8px,var(--notch)) + 116px)}}
+@container (max-width:350px){#tableGames .nest .nsParty [data-do=party] .nsIcon,.nsParty u{display:none}#tableGames .nest .nsParty button{padding-inline:7px}}
+@media (prefers-reduced-motion:reduce){.nsParty{animation:none}}
