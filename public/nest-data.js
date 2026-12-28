@@ -530,7 +530,7 @@ const storeys=levels.map(l=>l.floors);
 derive(()=>levels.forEach((l,i)=>{l.full=i+1>=tall.four?4:storeys[i];l.floors=l.full+(i+1>=tall.deck?1:0)}));
 export const maxFloors=5,roomMost=640;
 // What stands along the edge of a terrace. The number is what a plan stores.
-export const rails=['Không lan can','Kính','Sắt đen','Gỗ trắng','Bồn hoa'];
+export const rails=['Không lan can','Kính','Sắt đen','Gỗ trắng','Bồn hoa','Vàng hoàng gia','Neon','Pha lê','Đèn sao'];
 // Floors use zero-based indices. Zero means that even the largest house has no such floor.
 export const levelForStorey=f=>levels.findIndex(l=>l.full>f)+1;
 export const levelForFloor=f=>levels.findIndex(l=>l.floors>f)+1;

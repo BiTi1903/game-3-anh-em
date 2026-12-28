@@ -1,9 +1,11 @@
 import {basins,flumeAt} from './nest-basins.js';
+import {terrace} from './nest-terrace.js';
 // The shelf "Hồ bơi" of Tổ Ấm: pools that somebody can swim in, and what floats in
 // them or stands beside them. They use the brushes of nest-models.js and
 // nest-cuts.js. Where the water lies is written in nest-basins.js.
-export function pools({pi,tau,sides,shade,around,glow,glass,gloss,cloth,wood,metal,G,S,K,W,sun,leaf1,leaf2,leaf3,bark,
- gem,pearl,soft,ice,satin,white,drop,bead,spike,star,rock,lily,tuft,smallRose}){
+export function pools(brushes){
+ const {pi,tau,sides,shade,around,glow,glass,gloss,cloth,wood,G,S,K,W,sun,leaf1,leaf2,leaf3,bark,
+ pearl,soft,ice,satin,spike,star,rock,lily,tuft,smallRose}=brushes;
  const teal=0x3cc6e2,deep=0x1f93c8,foam=[0xf4fdff,'soft'],coping=[0xfffaf0,'satin'];
  // The skin of the water: soft waves that mirror the sky.
  const skin=(k,q,y=q.y,c=0x8fe6fa)=>q.shape?
@@ -82,6 +84,7 @@ export function pools({pi,tau,sides,shade,around,glow,glass,gloss,cloth,wood,met
  // A float for the arms of a swimmer.
  const tubeRing=(k,y,R,r,c,c2,n=8)=>{for(let i=0;i<n;i++)k.hoop(0,y,0,R,r,gloss(i%2?c2:c),{lie:true,s:6,arc:tau/n,from:i/n*tau});for(const s of sides)k.ball(s*(R*.72),y+r*.92,R*.7*s,.02,.016,.02,W,6)};
  return {
+ ...terrace({...brushes,skin,light,glints,slats,steps,arc,foam}),
  // ---- Pools ----------------------------------------------------------------------
  wpool:[0xff8fb0,0xd9a469,(k,p)=>{
   const q=basins.wpool;basin(k,q,[-3,3,-2.1,2.1],{deck:[0xf6efe2,'satin']});slats(k,-2.98,-2.24,-2.08,2.08,.57,p.w,16);

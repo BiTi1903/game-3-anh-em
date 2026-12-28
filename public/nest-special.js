@@ -89,7 +89,12 @@ yfirepit|Bếp lửa sân vườn|3|3|.85|2900||67|5|f|fire,seat,light|q.42,l.5
 ytunnel|Đường hầm hoa đèn|2.7|3.2|2.7|3600||76|6|f|flower,light|l1.8
 ydandel|Bồ công anh khổng lồ|2.1|2.1|3||115|80|4|f|plant,light|l2
 yjets|Đài nhạc nước|3|3|2.3||250|134|7|f|water,light,music|l.6 a
-ydome|Vòm kính ngắm sao|3|3|2.4||290|150|7|f|seat,light,art|q.46,l1.5`},
+ydome|Vòm kính ngắm sao|3|3|2.4||290|150|7|f|seat,light,art|q.46,l1.5
+yloft|Chòi kính đèn sao|3.2|2.6|2.5|4600||88|4|f|seat,light,flower|q.5,l1.6
+yspark|Tháp ly cầu vồng|1.1|1.1|2|3800||78|4|f|food,light|l1.2
+ycine|Rạp phim trên mái|3.4|3|2.6|6200||104|5|f|seat,play,light|q.46,l1.2
+yskyl|Đèn rọi trời|1.6|1.6|3.2||180|106|5|f|light,art|l1.4
+yscope|Đài ngắm sao pha lê|2.2|2.2|2.6||260|138|6|f|art,play,light|l1.4`},
  {id:'nhac',name:'Nhạc cụ',style:'dieu',icon:'music',rows:`
 mxylo|Mộc cầm cầu vồng|1.6|.7|.85|480||20|1|f|music|
 mtranh|Đàn tranh khảm trai|1.85|.5|.85|900||30|2|f|music,art|
@@ -116,7 +121,10 @@ wsplash|Vòm phun nước|2|.6|2.1|1250||39|3|f|play|
 wpalm|Dừa quấn đèn|2.1|2.1|3.4|1500||45|3|f|light|l1.6
 wbar|Quầy nước ép|2.1|1.4|2.7|2300||59|4|f|food,table|
 wcabana|Giường mây bên hồ|2.3|2.2|2.4|2700||64|5|f|seat|b.46
-wsky|Hồ vô cực chân trời|5.8|4|1.3|9800||128|4|f|water,play|l.6`}
+wsky|Hồ vô cực chân trời|5.8|4|1.3|9800||128|4|f|water,play|l.6
+wmoon|Hồ trăng vô cực|5.6|5.2|2.9||460|200|6|f|water,play,light|l.6
+wroyal|Hồ rồng vàng vô cực|6.6|4.6|2.4|18000||186|8|f|water,play,art|l.6
+wneon|Hồ neon vô cực|6|4|2.7||620|226|9|f|water,play,light|l.6`}
 ];
 // Arches: how much of their width is open to walk through.
 export const gates={yarch:.68,yrain:.5,ystring:.86,ytunnel:.62,wsplash:.6};

@@ -2,6 +2,15 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 28/12/2026 · Tổ Ấm: thêm mẫu xịn cho sân thượng và hồ vô cực (PR 131)
+
+- Kệ Hồ bơi thêm ba hồ vô cực, bốn người bơi, mỗi hồ một cú nhảy riêng: **Hồ trăng** (460 kim cương, nhà cấp 6), **Hồ rồng vàng** (18.000 vàng, cấp 8), **Hồ neon** (620 kim cương, cấp 9). Cả ba tự khít mép sân và mở lan can.
+- Kệ Cảnh ngoài trời thêm năm món: Chòi kính đèn sao (4.600 vàng, cấp 4), Tháp ly cầu vồng (3.800 vàng, cấp 4), Rạp phim trên mái (6.200 vàng, cấp 5), Đèn rọi trời (180 kim cương, cấp 5), Đài ngắm sao pha lê (260 kim cương, cấp 6). Chòi và rạp mỗi món hai chỗ ngồi.
+- Thêm bốn kiểu lan can miễn phí: Vàng hoàng gia, Neon, Pha lê, Đèn sao. Hàng chọn lan can vuốt ngang được.
+- Đèn trên sân thượng ban đêm dịu lại, vì nhiều món đèn đặt cạnh nhau làm sàn cháy trắng.
+- Bài test giao diện "Everything that stands on a table" chập chờn ở máy tính xách tay, bản `main` trước đợt này cũng vậy. Chưa sửa.
+- Giá là số tạm, sửa trong admin. Chưa đo độ mượt trên điện thoại thật và chưa thử hai người bơi bằng hai máy thật.
+
 ## 28/12/2026 · Tổ Ấm: tầng 4, sân thượng, hồ vô cực (PR 130)
 
 - Nhà cấp 9 xây được tầng 4. Nhà từ cấp 4 lát được **sân thượng** trên nóc bằng công cụ mới trong Xây nhà, tầng trên nào cũng dùng được. Hai mốc nằm ở nhóm **Tổ Ấm · Tầng 4 và sân thượng** trong admin.
