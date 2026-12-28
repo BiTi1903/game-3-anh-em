@@ -40,7 +40,7 @@ self.onmessage=async({data:{type,key,id}})=>{
   }
   if(type==='pet-mesh'){
    const [{studio},{restingPet},{transfers}]=await Promise.all([import('./models.js'),import('./pet-rest.js'),import('./model-pack.js')]);
-   resident??=studio({compact:true,distant:true});
+   resident??=studio({compact:true});
    const data=restingPet(resident,...key);
    self.postMessage({id,image:data},transfers(data));
    return
