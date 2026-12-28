@@ -1,13 +1,13 @@
-import * as T from './three.module.min.js?v=fc66e2c5772d';
-import {kit,shade} from './nest-kit.js?v=fc66e2c5772d';
-import {blaze,scallop} from './nest-tower-parts.js?v=fc66e2c5772d';
-import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=fc66e2c5772d';
-import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=fc66e2c5772d';
-import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=fc66e2c5772d';
-import {seamless} from './nest-basins.js?v=fc66e2c5772d';
-import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=fc66e2c5772d';
-import {bodyOf} from './nest-motion.js?v=fc66e2c5772d';
-import {dress} from './nest-paint.js?v=fc66e2c5772d';
+import * as T from './three.module.min.js?v=585445aeb814';
+import {kit,shade} from './nest-kit.js?v=585445aeb814';
+import {blaze,scallop} from './nest-tower-parts.js?v=585445aeb814';
+import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=585445aeb814';
+import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=585445aeb814';
+import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=585445aeb814';
+import {seamless} from './nest-basins.js?v=585445aeb814';
+import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=585445aeb814';
+import {bodyOf} from './nest-motion.js?v=585445aeb814';
+import {dress} from './nest-paint.js?v=585445aeb814';
 // Turns a plan into walls, floors, a roof and the island below it.
 const half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
 // Flat pieces that carry a picture: corners go around the way the front is seen.
@@ -126,6 +126,9 @@ function doorLeaf(o){
 
 // Hand the finished shapes and the tiled skins of one part over to the scene.
 const solidOnly=key=>key==='solid';
+// What lies flat under everything else is painted last. Most of it is covered by then,
+// and what is covered costs nothing: floors after the furniture, the lawn after both.
+const under=(out,order)=>{for(const m of out.children)if(m.isMesh&&!m.material.transparent)m.renderOrder=order;return out};
 function addShapes(out,k,paint,casts=()=>true){
  const made=k.finish(false);
  for(const key of ['solid','glass'])if(made[key]){const m=new T.Mesh(made[key],paint[key]);m.castShadow=casts(key);m.receiveShadow=true;out.add(m)}
@@ -223,7 +226,7 @@ export function buildFloor(home,f,{low,paint,area}){
  }
  if(up&&home.rail)for(const e of railEdges(home,f,area))railing(k,home.rail,e);
  addMeshes(out,all,k,{low,paint});
- return out
+ return under(out,1)
 }
 // Where a terrace ends: [x, z, dx, dz] for the square and the side of it. The open
 // edge of a pool without a rim stays free, and so does the head of the stairs.
@@ -535,7 +538,7 @@ export function buildIsland(home,level,{low,paint}){
  const top=new Sheet(),flat=T.ShapeUtils.triangulateShape(ring.map(p=>new T.Vector2(...p)),[]).flat();
  for(const [x,z] of ring){top.pos.push(x,-.05,z);top.nor.push(0,1,0);top.uv.push(x/2,-z/2)}
  for(let i=0;i<flat.length;i+=3){const [a,b,c]=[ring[flat[i]],ring[flat[i+1]],ring[flat[i+2]]],up=(b[1]-a[1])*(c[0]-a[0])-(b[0]-a[0])*(c[1]-a[1])>0;top.idx.push(flat[i],flat[i+(up?1:2)],flat[i+(up?2:1)])}
- const lawn=top.mesh(skinMaterial('g'+home.ground,low));lawn.castShadow=false;out.add(lawn);
+ const lawn=top.mesh(skinMaterial('g'+home.ground,low));lawn.castShadow=false;lawn.renderOrder=2;out.add(lawn);
  // Layers of soil and rock that taper into nothing.
  const grass=grounds[home.ground]?.edge??[0x7fbf5c,0xc9a24c,0xe6eef6,0xe8cf97,0x7fbf5c][home.ground]??0x7fbf5c;
  const layers=[[1,-.05,grass],[1.007,-.075,grass],[1.012,-.32,grass],[.985,-.42,0xb98a5a],[.955,-1.15,0x9c6f49],[.9,-1.22,0x98a2be],[.74,-2.35,0x808ab1],[.5,-3.5,0x696e9c],[.2,-4.6,0x515783],[0,-5.2,0x45466c]];

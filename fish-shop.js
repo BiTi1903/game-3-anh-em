@@ -1,17 +1,17 @@
 // The shop: fish, ornaments, the next tank and selling.
-import {amount,withIcons} from './resources.js?v=fc66e2c5772d';
-import {versus} from './versus.js?v=fc66e2c5772d';
-import {money} from './format.js?v=fc66e2c5772d';
-import {rationCapacity} from './fish-food.js?v=fc66e2c5772d';
-import {reefHints} from './play-guide.js?v=fc66e2c5772d';
-import {gradeName} from './grade-name.js?v=fc66e2c5772d';
-import {byRarity,discovered,mystery,portrait} from './fish-guide.js?v=fc66e2c5772d';
+import {amount,withIcons} from './resources.js?v=585445aeb814';
+import {versus} from './versus.js?v=585445aeb814';
+import {money} from './format.js?v=585445aeb814';
+import {rationCapacity} from './fish-food.js?v=585445aeb814';
+import {reefHints} from './play-guide.js?v=585445aeb814';
+import {gradeName} from './grade-name.js?v=585445aeb814';
+import {byRarity,discovered,mystery,portrait} from './fish-guide.js?v=585445aeb814';
 import {
  biomes,canSell,decorCost,decorRefund,filtration,fishGrade,fishLimit,formName,furniture,level,neededRank,needShells,nextTank,sellPrice,species,
  tankLimits
-} from './aquarium.js?v=fc66e2c5772d';
-import {glyph} from './scene-ui.js?v=fc66e2c5772d';
-import {btn,closeBook,fishTitle} from './fish-words.js?v=fc66e2c5772d';
+} from './aquarium.js?v=585445aeb814';
+import {glyph} from './scene-ui.js?v=585445aeb814';
+import {btn,closeBook,fishTitle} from './fish-words.js?v=585445aeb814';
 
 export function fishShop(app){
  const {ui,user,tone,tank,book,images,busy,paint,say,free}=app;

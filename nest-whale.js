@@ -1,7 +1,7 @@
-import * as T from './three.module.min.js?v=fc66e2c5772d';
-import {kit} from './nest-kit.js?v=fc66e2c5772d';
-import {bone,flesh} from './nest-flesh.js?v=fc66e2c5772d';
-import {auraF,gasBox,gasDone,ghostly,glowing,ribbonF,ribbons,signs,skinF,spread,tones,twice} from './nest-nebula.js?v=fc66e2c5772d';
+import * as T from './three.module.min.js?v=585445aeb814';
+import {kit} from './nest-kit.js?v=585445aeb814';
+import {bone,flesh} from './nest-flesh.js?v=585445aeb814';
+import {auraF,gasBox,gasDone,ghostly,glowing,ribbonF,ribbons,signs,skinF,spread,tones,twice} from './nest-nebula.js?v=585445aeb814';
 // The galaxy whale and her calves, made of night sky. They are modelled stretched out
 // straight, nose to +z, and bent along their way by the graphics chip.
 const tau=Math.PI*2;

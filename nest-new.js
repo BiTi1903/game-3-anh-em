@@ -1,7 +1,7 @@
-import {items,skins} from './nest-data.js?v=fc66e2c5772d';
-import {hasSkin} from './nest-rules.js?v=fc66e2c5772d';
-import {manors} from './nest-manors.js?v=fc66e2c5772d';
-import {sets} from './nest-treasure.js?v=fc66e2c5772d';
+import {items,skins} from './nest-data.js?v=585445aeb814';
+import {hasSkin} from './nest-rules.js?v=585445aeb814';
+import {manors} from './nest-manors.js?v=585445aeb814';
+import {sets} from './nest-treasure.js?v=585445aeb814';
 
 // What the home level of now has opened and the player has not bought yet. It wears
 // the word "Mới" until it is bought. The next level hands the word on to its own

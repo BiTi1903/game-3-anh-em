@@ -1,7 +1,7 @@
-import {airs,song} from './sound-list.js?v=fc66e2c5772d';
-import {between,deck} from './sound-chance.js?v=fc66e2c5772d';
-import {takesOf} from './sound-bank.js?v=fc66e2c5772d';
-import {mixer} from './score.js?v=fc66e2c5772d';
+import {airs,song} from './sound-list.js?v=585445aeb814';
+import {between,deck} from './sound-chance.js?v=585445aeb814';
+import {takesOf} from './sound-bank.js?v=585445aeb814';
+import {mixer} from './score.js?v=585445aeb814';
 // What plays quietly behind the place on screen: our song in the lobby, birds in
 // a garden, crickets at night, the weather in Tổ Ấm. It follows the page, so a
 // new screen needs no wiring, and it uses the "Nhạc nền" slider. Mazes and

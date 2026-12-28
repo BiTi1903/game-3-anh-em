@@ -1,21 +1,21 @@
-import {welcomeFilm,firstFilm} from './welcome-film.js?v=fc66e2c5772d';
-import {remember,remembered,forget,recalled} from './remember.js?v=fc66e2c5772d';
-import {mergeProgress,mergePartial,rescueCopies} from './save-merge.js?v=fc66e2c5772d';
-import {followServer,serverNow} from './clock.js?v=fc66e2c5772d';
-import {site,loadSettings,configRev,followConfig} from './site.js?v=fc66e2c5772d';
+import {welcomeFilm,firstFilm} from './welcome-film.js?v=585445aeb814';
+import {remember,remembered,forget,recalled} from './remember.js?v=585445aeb814';
+import {mergeProgress,mergePartial,rescueCopies} from './save-merge.js?v=585445aeb814';
+import {followServer,serverNow} from './clock.js?v=585445aeb814';
+import {site,loadSettings,configRev,followConfig} from './site.js?v=585445aeb814';
 function mergeBattle(user,receipt,rev){
  if(!receipt||receipt.base!==rev||receipt.rev!==rev+1)return false;
  for(const k of ['xp','coins','gems','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
  return true
 }
-import {progressSender} from './activity.js?v=fc66e2c5772d';
-import {deviceFields} from './preferences.js?v=fc66e2c5772d';
-import {formerSettings,openSave,packSave,settingFields} from './account-settings.js?v=fc66e2c5772d';
-import {installButton,bindInstall,offerInstall} from './mobile.js?v=fc66e2c5772d';
-import {symbol} from './symbols.js?v=fc66e2c5772d';
+import {progressSender} from './activity.js?v=585445aeb814';
+import {deviceFields} from './preferences.js?v=585445aeb814';
+import {formerSettings,openSave,packSave,settingFields} from './account-settings.js?v=585445aeb814';
+import {installButton,bindInstall,offerInstall} from './mobile.js?v=585445aeb814';
+import {symbol} from './symbols.js?v=585445aeb814';
 // Rides along with the sign-in code, so the first screen loads no extra file.
-export {dismissOutside} from './dismiss.js?v=fc66e2c5772d';
-const loadPlayer=()=>import('./player.js?v=fc66e2c5772d');
+export {dismissOutside} from './dismiss.js?v=585445aeb814';
+const loadPlayer=()=>import('./player.js?v=585445aeb814');
 let styles;
 export function loadStyles(){
  const pack=document.querySelector('link[data-game]');
@@ -29,7 +29,7 @@ export function loadStyles(){
  })
 }
 async function creator(){
- const [module]=await Promise.all([import('./creator.js?v=fc66e2c5772d'),loadStyles()]);
+ const [module]=await Promise.all([import('./creator.js?v=585445aeb814'),loadStyles()]);
  return module
 }
 function welcome(root){
@@ -144,7 +144,7 @@ export function resume(showForm=()=>{}){
   let tone=()=>{};const say=(...words)=>tone(...words);
   function reveal(){
    root.hidden=false;showForm();
-   if(!sounds){sounds=true;import('./sound.js?v=fc66e2c5772d').then(({soundscape})=>{({tone}=soundscape({sound:true}))}).catch(()=>{})}
+   if(!sounds){sounds=true;import('./sound.js?v=585445aeb814').then(({soundscape})=>{({tone}=soundscape({sound:true}))}).catch(()=>{})}
   }
   if(offline){
    offerInstall();
@@ -206,7 +206,7 @@ export function resume(showForm=()=>{}){
    if(start){
     welcome($('.pair'));bindInstall(root);setTimeout(fetchAhead,600);
     $('#watchFilm').onclick=()=>{if(!busy)welcomeFilm(warn)}
-   }else Promise.all([import('./doll.js?v=fc66e2c5772d'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
+   }else Promise.all([import('./doll.js?v=585445aeb814'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;
     busy=true;
@@ -550,6 +550,6 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
 }
 
 async function recovery(api,account){
- const [{openRecovery}]=await Promise.all([import('./recovery.js?v=fc66e2c5772d'),loadStyles()]);
+ const [{openRecovery}]=await Promise.all([import('./recovery.js?v=585445aeb814'),loadStyles()]);
  openRecovery(api,account)
 }

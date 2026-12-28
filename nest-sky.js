@@ -1,17 +1,17 @@
-import * as T from './three.module.min.js?v=fc66e2c5772d';
-import {hours,lamps,outside,surroundings} from './nest-paint.js?v=fc66e2c5772d';
-import {glare} from './nest-motion.js?v=fc66e2c5772d';
-import {kit} from './nest-kit.js?v=fc66e2c5772d';
-import {items} from './nest-data.js?v=fc66e2c5772d';
-import {cell,storey} from './nest-rules.js?v=fc66e2c5772d';
-import {serverNow} from './clock.js?v=fc66e2c5772d';
-import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=fc66e2c5772d';
-import {halfTime,timedBy} from './nest-flyway.js?v=fc66e2c5772d';
-import {orbs} from './nest-orbs.js?v=fc66e2c5772d';
-import {cloudField} from './nest-clouds.js?v=fc66e2c5772d';
-import {beasts} from './nest-beasts.js?v=fc66e2c5772d';
-import {river} from './nest-river.js?v=fc66e2c5772d';
-import {marvels} from './nest-marvels.js?v=fc66e2c5772d';
+import * as T from './three.module.min.js?v=585445aeb814';
+import {hours,lamps,outside,surroundings} from './nest-paint.js?v=585445aeb814';
+import {glare} from './nest-motion.js?v=585445aeb814';
+import {kit} from './nest-kit.js?v=585445aeb814';
+import {items} from './nest-data.js?v=585445aeb814';
+import {cell,storey} from './nest-rules.js?v=585445aeb814';
+import {serverNow} from './clock.js?v=585445aeb814';
+import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=585445aeb814';
+import {halfTime,timedBy} from './nest-flyway.js?v=585445aeb814';
+import {orbs} from './nest-orbs.js?v=585445aeb814';
+import {cloudField} from './nest-clouds.js?v=585445aeb814';
+import {beasts} from './nest-beasts.js?v=585445aeb814';
+import {river} from './nest-river.js?v=585445aeb814';
+import {marvels} from './nest-marvels.js?v=585445aeb814';
 // Sun, moon, clouds, rain, snow and fog around a home. nest-weather.js says
 // what the sky is like; this file turns it into light and draws what falls.
 const tau=Math.PI*2,mix=(a,b,u)=>a+(b-a)*u,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
@@ -279,7 +279,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   fly(dark>.6?'whale':dark<.25?'dragon':'',{time:q.at,pace:q.pace,turned:q.n%2>0,at:by.x,course:courseOf(q.n,311)})
  }
  const fly=(kind,o={})=>{if(kind)fauna.start(kind,o)};
- function settle(){apply();reflect();const key=[now.x,now.y,now.z].map(n=>n.toFixed(1)).join();if(key!==sunAt){sunAt=key;sunPlace()}changed()}
+ function settle(){apply();reflect();const key=[now.x,now.y,now.z].map(n=>n.toFixed(1)).join();const moved=key!==sunAt;if(moved){sunAt=key;sunPlace()}changed(false,moved)}
  function strike(){
   const p=spark.geometry.attributes.position,r=rnd()*Math.PI*2,far=52;let x=Math.sin(r)*far,z=Math.cos(r)*far,y=26;
   for(let i=0;i<24;i++){const X=x+(rnd()-.5)*3.4,Z=z+(rnd()-.5)*3.4,Y=y-2.1;p.setXYZ(i*2,x,y,z);p.setXYZ(i*2+1,X,Y,Z);x=X;y=Y;z=Z}p.needsUpdate=true

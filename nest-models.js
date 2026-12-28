@@ -1,17 +1,17 @@
-import {kit,shade} from './nest-kit.js?v=fc66e2c5772d';
-import {items,rideSpeed,tints,woods} from './nest-data.js?v=fc66e2c5772d';
-import {trim} from './nest-stars.js?v=fc66e2c5772d';
-import {isRow} from './nest-rows.js?v=fc66e2c5772d';
-import {wonders} from './nest-wonders.js?v=fc66e2c5772d';
-import {tourers} from './nest-cars.js?v=fc66e2c5772d';
-import {supers} from './nest-supers.js?v=fc66e2c5772d';
-import {outdoor} from './nest-outdoor.js?v=fc66e2c5772d';
-import {cuts} from './nest-cuts.js?v=fc66e2c5772d';
-import {jewels} from './nest-jewels.js?v=fc66e2c5772d';
-import {instruments} from './nest-instruments.js?v=fc66e2c5772d';
-import {scenery} from './nest-scenery.js?v=fc66e2c5772d';
-import {pools} from './nest-pools.js?v=fc66e2c5772d';
-import {treats} from './nest-treats.js?v=fc66e2c5772d';
+import {kit,shade} from './nest-kit.js?v=585445aeb814';
+import {items,rideSpeed,tints,woods} from './nest-data.js?v=585445aeb814';
+import {trim} from './nest-stars.js?v=585445aeb814';
+import {isRow} from './nest-rows.js?v=585445aeb814';
+import {wonders} from './nest-wonders.js?v=585445aeb814';
+import {tourers} from './nest-cars.js?v=585445aeb814';
+import {supers} from './nest-supers.js?v=585445aeb814';
+import {outdoor} from './nest-outdoor.js?v=585445aeb814';
+import {cuts} from './nest-cuts.js?v=585445aeb814';
+import {jewels} from './nest-jewels.js?v=585445aeb814';
+import {instruments} from './nest-instruments.js?v=585445aeb814';
+import {scenery} from './nest-scenery.js?v=585445aeb814';
+import {pools} from './nest-pools.js?v=585445aeb814';
+import {treats} from './nest-treats.js?v=585445aeb814';
 // How every piece of Tổ Ấm looks. A model faces +z, stands on y=0 and fits the
 // size in nest-data.js. `a` is the colour a player may change, `w` its wood.
 const W=0xfbf7f0,K=0x3b3a42,cream=0xffefd6,G=[0xf0b94a,'metal'],S=[0xc9d1d8,'metal'],D=[0x5c626c,'metal'],leaf1=0x5fae62,leaf2=0x3f8a55,leaf3=0x8bc96b,bark=0x8a5f3e,soil=0x6b4a35,clayPot=0xd98d62,red=0xd8453d,sun=0xffcf4d;

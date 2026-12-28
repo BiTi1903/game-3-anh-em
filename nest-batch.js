@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=fc66e2c5772d';
+import * as T from './three.module.min.js?v=585445aeb814';
 // All the furniture of a home in a handful of draws. A home of three hundred
 // pieces used to cost a phone nine hundred separate orders for every picture.
 // Here every part keeps its own place, its own movement and exactly the same
@@ -27,10 +27,13 @@ export function gaps(size){
 const countOf=g=>(g.index||g.attributes.position).count;
 // Every phone with WebGL 2 from the last years can do this. Another one draws piece by piece.
 export const canPack=renderer=>renderer.capabilities.isWebGL2&&!!renderer.getContext().getExtension('WEBGL_multi_draw');
-export function furniture({scene,renderer,paint}){
+export function furniture({scene,renderer,paint,lively=false}){
  const gl=renderer.getContext(),group=new T.Group(),known=new Map(),shapes=new Map(),stacks=new Map(),frustum=new T.Frustum(),lens=new T.Matrix4(),m=new T.Matrix4(),eye=new T.Vector3(),ahead=new T.Vector3(),sides=new Float64Array(24);
  group.matrixAutoUpdate=false;scene.add(group);
- let store=null,turn=0;
+ let store=null,turn=0,now='still',changed=false;
+ // For the shadows a part belongs to one of two layers, see nest-shade.js. What moves
+ // is live, and stays so for a moment after it has stopped.
+ const rests=40;
  // ---- One set of buffers for the shapes that differ ---------------------------------
  // Written straight from the arrays of the models, without a second copy in memory.
  function write(buffer,at,data){gl.bindBuffer(gl.COPY_WRITE_BUFFER,buffer);gl.bufferSubData(gl.COPY_WRITE_BUFFER,at,data);gl.bindBuffer(gl.COPY_WRITE_BUFFER,null)}
@@ -57,9 +60,9 @@ export function furniture({scene,renderer,paint}){
    const q=new T.Mesh(geometry,paint[kind+'Many']),n=top;
    // What the renderer asks of a T.BatchedMesh, which cannot give a place back.
    Object.assign(q,{isBatchedMesh:true,_matricesTexture:places,_multiDrawStarts:null,_multiDrawCounts:null,_multiDrawCount:0,frustumCulled:false,castShadow:true,receiveShadow:true,raycast(){}});
-   q.seen={starts:new Int32Array(n),counts:new Int32Array(n),n:0};q.all={starts:new Int32Array(n),counts:new Int32Array(n),n:0};q.list=[];
+   q.seen={starts:new Int32Array(n),counts:new Int32Array(n),n:0};q.still={starts:new Int32Array(n),counts:new Int32Array(n),n:0};q.live={starts:new Int32Array(n),counts:new Int32Array(n),n:0};q.list=[];
    const use=({starts,counts,n})=>{q._multiDrawStarts=starts;q._multiDrawCounts=counts;q._multiDrawCount=n};
-   q.onBeforeShadow=()=>use(q.all);q.onBeforeRender=()=>use(q.seen);use(q.seen);
+   q.onBeforeShadow=()=>use(q[now]);q.onBeforeRender=()=>use(q.seen);use(q.seen);
    store.draws.push(q);group.add(q)
   }
  }
@@ -85,13 +88,13 @@ export function furniture({scene,renderer,paint}){
  // ---- One shape at many places --------------------------------------------------------
  function stackOf(shape,kind){
   const key=shape.g.uuid+kind;let s=stacks.get(key);
-  if(!s)stacks.set(key,s={shape,kind,mesh:null,room:0,list:[],was:[],n:0});return s
+  if(!s)stacks.set(key,s={shape,kind,mesh:null,room:0,list:[],was:[],n:0,live:false,before:false});return s
  }
  function grow(s,n){
   if(s.mesh){s.mesh.removeFromParent();s.mesh.dispose()}
   s.room=Math.max(8,Math.ceil(n*1.5));const q=s.mesh=new T.InstancedMesh(s.shape.g,paint[s.kind+'Many'],s.room);
   q.instanceMatrix.setUsage(T.DynamicDrawUsage);q.frustumCulled=false;q.castShadow=q.receiveShadow=true;q.raycast=()=>{};q.matrixAutoUpdate=false;
-  q.onBeforeShadow=()=>{q.count=s.list.length};q.onBeforeRender=()=>{q.count=s.n};s.was.length=0;group.add(q)
+  q.onBeforeShadow=()=>{q.count=s.live===(now==='live')?s.list.length:0};q.onBeforeRender=()=>{q.count=s.n};s.was.length=0;group.add(q)
  }
  function release(s){s.mesh?.removeFromParent();s.mesh?.dispose();s.mesh=null;s.room=0}
  // ---- Which parts are here ---------------------------------------------------------------
@@ -100,11 +103,11 @@ export function furniture({scene,renderer,paint}){
   b.traverse(mesh=>{
    if(!mesh.isMesh)return;const g=mesh.geometry;let shape=shapes.get(g);if(!shape)shapes.set(g,shape={g,uses:0,many:false});
    if(!g.boundingSphere)g.computeBoundingSphere();
-   list.push({mesh,shape,part:mesh.parent===b?null:mesh.parent,kind:'',slot:null,stale:true,world:new T.Matrix4(),x:0,y:0,z:0,r:0,far:0})
+   list.push({mesh,shape,part:mesh.parent===b?null:mesh.parent,kind:'',slot:null,stale:true,live:false,stirred:-Infinity,world:new T.Matrix4(),x:0,y:0,z:0,r:0,far:0})
   });
   // Placed below, and only when something has moved.
   b.matrixWorldAutoUpdate=false;b.matrixWorldNeedsUpdate=false;
-  const q={b,list,at:new T.Matrix4().set(...Array(16).fill(NaN)),turn};known.set(b,q);return q
+  const q={b,list,at:new T.Matrix4().set(...Array(16).fill(NaN)),turn,placed:false,moved:-Infinity};known.set(b,q);return q
  }
  function kindOf({mesh}){const {material}=mesh;return mesh.userData.key!=='solid'?'':material===paint.solid?'solid':material===paint.leaf?'leaf':material===paint.off?'off':''}
  function forget(q){
@@ -114,8 +117,11 @@ export function furniture({scene,renderer,paint}){
  function place(q){
   const {b}=q,at=q.at.elements;b.updateMatrix();const now=b.matrix.elements;let moved=false;
   for(let i=0;i<16;i++)if(at[i]!==now[i]){moved=true;break}
-  if(moved){q.at.copy(b.matrix);b.matrixWorld.copy(b.matrix)}
+  if(moved){q.at.copy(b.matrix);b.matrixWorld.copy(b.matrix);if(q.placed)q.moved=turn;q.placed=true}
+  const live=turn-q.moved<rests;
   for(const e of q.list){
+   if(lively&&e.part?.matrixWorldNeedsUpdate)e.stirred=turn;
+   const own=live||turn-e.stirred<rests;if(own!==e.live){e.live=own;changed=true}
    if(!moved&&!e.stale&&!e.part?.matrixWorldNeedsUpdate)continue;
    if(e.part)e.world.multiplyMatrices(b.matrix,e.part.matrix);else e.world.copy(b.matrix);
    e.mesh.matrixWorld.copy(e.world);if(e.part)e.part.matrixWorld.copy(e.world);
@@ -148,21 +154,21 @@ export function furniture({scene,renderer,paint}){
    if(crowded)renew();
    for(const q of known.values())if(q.b.visible)place(q);
    camera.updateMatrixWorld();frustum.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix,m.copy(camera.matrixWorld).invert()));eye.setFromMatrixPosition(camera.matrixWorld);frustum.planes.forEach((p,i)=>{p.normal.toArray(sides,i*4);sides[i*4+3]=p.constant});ahead.setFromMatrixColumn(camera.matrixWorld,2).negate();
-   for(const q of store?.draws||[])q.list.length=0;for(const s of stacks.values()){s.list.length=0;s.fresh=false}
+   for(const q of store?.draws||[])q.list.length=0;for(const s of stacks.values()){s.list.length=0;s.fresh=false;s.before=s.live;s.live=false}
    for(const q of known.values())if(q.b.visible)for(const e of q.list)if(e.kind){
     let seen=true;for(let i=0;i<24;i+=4)if(sides[i]*e.x+sides[i+1]*e.y+sides[i+2]*e.z+sides[i+3]<-e.r){seen=false;break}
     // What is near comes first and hides the rest before it is painted.
     const w=e.world.elements;e.far=seen?(w[12]-eye.x)*ahead.x+(w[13]-eye.y)*ahead.y+(w[14]-eye.z)*ahead.z:Infinity;
-    if(e.shape.many){const s=stackOf(e.shape,e.kind);s.list.push(e);if(e.fresh)s.fresh=true}else store.draws[kinds.indexOf(e.kind)].list.push(e);
+    if(e.shape.many){const s=stackOf(e.shape,e.kind);s.list.push(e);if(e.fresh)s.fresh=true;if(e.live)s.live=true}else store.draws[kinds.indexOf(e.kind)].list.push(e);
     e.fresh=false
    }
    for(const q of store?.draws||[]){
-    q.list.sort(near);q.seen.n=q.all.n=0;
-    for(const e of q.list)for(const to of e.far<Infinity?[q.seen,q.all]:[q.all]){to.starts[to.n]=e.slot.from*4;to.counts[to.n++]=e.slot.k}
-    q.visible=q.all.n>0
+    q.list.sort(near);q.seen.n=q.still.n=q.live.n=0;
+    for(const e of q.list){const {from,k}=e.slot,to=e.live?q.live:q.still;to.starts[to.n]=from*4;to.counts[to.n++]=k;if(e.far<Infinity){q.seen.starts[q.seen.n]=from*4;q.seen.counts[q.seen.n++]=k}}
+    q.visible=q.list.length>0
    }
    for(const [key,s] of stacks){
-    const {list}=s;if(!list.length){if(!shapes.has(s.shape.g)||!s.shape.many){release(s);stacks.delete(key)}else if(s.mesh)s.mesh.visible=false;continue}
+    const {list}=s;if(s.live!==s.before)changed=true;if(!list.length){if(!shapes.has(s.shape.g)||!s.shape.many){release(s);stacks.delete(key)}else if(s.mesh)s.mesh.visible=false;continue}
     list.sort(near);s.n=list.findIndex(e=>e.far===Infinity);if(s.n<0)s.n=list.length;
     if(list.length>s.room)grow(s,list.length);s.mesh.visible=true;
     if(s.fresh||list.length!==s.was.length||list.some((e,i)=>e!==s.was[i])){
@@ -170,6 +176,12 @@ export function furniture({scene,renderer,paint}){
     }
    }
   },
+  // Which layer of the shadows is drawn next: 'still' or 'live'.
+  shade(which){now=which},
+  // Has a part gone from one layer to the other since the last time somebody asked?
+  get shifted(){const was=changed;changed=false;return was},
+  // Is anything in the live layer? Then its shadow moves along with it.
+  get stirs(){return !!store?.draws.some(q=>q.live.n)||[...stacks.values()].some(s=>s.live&&s.list.length)},
   // The chip has lost everything: lay it all out again before the next picture.
   lost(){store=null;for(const e of entries())e.slot=null;for(const q of [...group.children])if(q.isBatchedMesh)q.removeFromParent()},
   end(){for(const q of [...known.values()])forget(q);for(const s of stacks.values())release(s);stacks.clear();close();group.removeFromParent()}
