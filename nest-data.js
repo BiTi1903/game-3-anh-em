@@ -1,10 +1,10 @@
-import {numbers,table,derive} from './numbers.js?v=acf15f1cbf80';
-import {sets} from './nest-treasure.js?v=acf15f1cbf80';
-import {special} from './nest-special.js?v=acf15f1cbf80';
-import {purse} from './shop-numbers.js?v=acf15f1cbf80';
-import {vipJobs,ruleNames} from './nest-vip.js?v=acf15f1cbf80';
-import {hangs,heightOf} from './nest-tops.js?v=acf15f1cbf80';
-export {nestPay} from './nest-pay.js?v=acf15f1cbf80';
+import {numbers,table,derive} from './numbers.js?v=3f36dc1eb8db';
+import {sets} from './nest-treasure.js?v=3f36dc1eb8db';
+import {special} from './nest-special.js?v=3f36dc1eb8db';
+import {purse} from './shop-numbers.js?v=3f36dc1eb8db';
+import {vipJobs,ruleNames} from './nest-vip.js?v=3f36dc1eb8db';
+import {hangs,heightOf} from './nest-tops.js?v=3f36dc1eb8db';
+export {nestPay} from './nest-pay.js?v=3f36dc1eb8db';
 // Everything that can stand in Tổ Ấm and what it costs. The page and the server
 // read the same tables. Ids are saved in player profiles: never rename one.
 
@@ -550,7 +550,7 @@ export const moving=numbers('nest.moving',{area:'nest',title:'Tổ Ấm · Dời
  price:[100,'Giá dời nhà mỗi ô',{unit:'vàng',min:1}]
 });
 export const shine=numbers('nest.shine',{area:'nest',title:'Nâng sao đồ trang trí'},{
- cost:[[1.5,3],'Giá nâng, tính theo giá món đồ',{unit:'lần',step:.1,names:['2 sao','3 sao']}],bonus:[50,'Điểm ấm cúng thêm mỗi sao',{unit:'%'}]
+ cost:[[.4,.8],'Giá nâng, tính theo giá món đồ',{unit:'lần',step:.1,names:['2 sao','3 sao']}],bonus:[50,'Điểm ấm cúng thêm mỗi sao',{unit:'%'}]
 });
 export const cosy=numbers('nest.cosy',{area:'nest',title:'Cách tính điểm ấm cúng'},{
  repeat:[60,'Món trùng thứ hai trở đi được tính',{unit:'%',max:100}],set:[25,'Thưởng khi phòng có 5 món cùng phong cách',stars],room:[30,'Thưởng mỗi loại phòng đủ đồ',stars],skin:[4,'Mỗi loại giấy dán, sàn, cửa, mái có giá đang dùng',stars]

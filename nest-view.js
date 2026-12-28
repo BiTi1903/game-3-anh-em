@@ -1,29 +1,30 @@
-import {hasTint,hasWood} from './nest-models.js?v=acf15f1cbf80';
-import {useOf} from './nest-use.js?v=acf15f1cbf80';
-import {isRow} from './nest-rows.js?v=acf15f1cbf80';
-import {airWords,nextSky} from './nest-weather.js?v=acf15f1cbf80';
-import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=acf15f1cbf80';
-import {ic} from './art.js?v=acf15f1cbf80';
-import {isStair,levelForFloor,levelForStorey,rails,tall,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js?v=acf15f1cbf80';
-import {bySquare,comfortOf,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=acf15f1cbf80';
-import {manors} from './nest-manors.js?v=acf15f1cbf80';
-import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js?v=acf15f1cbf80';
-import {kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=acf15f1cbf80';
-import {isSpecial} from './nest-spells.js?v=acf15f1cbf80';
-import {shelfIds} from './nest-special.js?v=acf15f1cbf80';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=acf15f1cbf80';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=acf15f1cbf80';
-import {sets,goals} from './nest-treasure.js?v=acf15f1cbf80';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=acf15f1cbf80';
-import {symbol} from './symbols.js?v=acf15f1cbf80';
-import {emblem} from './nest-emblem.js?v=acf15f1cbf80';
-import {parts as lessonParts,partsOf} from './nest-guide.js?v=acf15f1cbf80';
-import {picture} from './nest-guide-art.js?v=acf15f1cbf80';
-import {petNames} from './pet-names.js?v=acf15f1cbf80';
-import {places} from './places.js?v=acf15f1cbf80';
-import {shares} from './nest-share.js?v=acf15f1cbf80';
-import {fest} from './nest-fest.js?v=acf15f1cbf80';
-import {money} from './format.js?v=acf15f1cbf80';
+import {hasTint,hasWood} from './nest-models.js?v=3f36dc1eb8db';
+import {useOf} from './nest-use.js?v=3f36dc1eb8db';
+import {isRow} from './nest-rows.js?v=3f36dc1eb8db';
+import {airWords,nextSky} from './nest-weather.js?v=3f36dc1eb8db';
+import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=3f36dc1eb8db';
+import {ic} from './art.js?v=3f36dc1eb8db';
+import {isStair,levelForFloor,levelForStorey,rails,tall,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js?v=3f36dc1eb8db';
+import {bySquare,comfortOf,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=3f36dc1eb8db';
+import {manors} from './nest-manors.js?v=3f36dc1eb8db';
+import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js?v=3f36dc1eb8db';
+import {kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=3f36dc1eb8db';
+import {isSpecial} from './nest-spells.js?v=3f36dc1eb8db';
+import {shelfIds} from './nest-special.js?v=3f36dc1eb8db';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=3f36dc1eb8db';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=3f36dc1eb8db';
+import {sets,goals} from './nest-treasure.js?v=3f36dc1eb8db';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=3f36dc1eb8db';
+import {symbol} from './symbols.js?v=3f36dc1eb8db';
+import {emblem} from './nest-emblem.js?v=3f36dc1eb8db';
+import {parts as lessonParts,partsOf} from './nest-guide.js?v=3f36dc1eb8db';
+import {picture} from './nest-guide-art.js?v=3f36dc1eb8db';
+import {petNames} from './pet-names.js?v=3f36dc1eb8db';
+import {places} from './places.js?v=3f36dc1eb8db';
+import {shares} from './nest-share.js?v=3f36dc1eb8db';
+import {fest} from './nest-fest.js?v=3f36dc1eb8db';
+import {money} from './format.js?v=3f36dc1eb8db';
+import {versus} from './versus.js?v=3f36dc1eb8db';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  moon:'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z',
@@ -279,6 +280,14 @@ function finishes(it){
   (resizable(it.id)?control('scale','Cỡ',it.s,'%')+control('tilt','Nghiêng',it.t||0,'°'):'')+
   '<button class="nsResetPiece" data-tool="original">Mẫu gốc</button>'
 }
+// The piece as it stands beside the one that the next star makes of it.
+export const starNames=['Bản thường','Bạc băng','Vàng ngọc'];
+export function starSheet(it,{state,coins,many}){
+ const q=items[it.id],n=state.shine[it.id]||0,cost=shineCost(it.id,n+1),side=n=>({name:(n+1)+' sao · '+starNames[n],picture:'<canvas width="320" height="270" data-stars="'+n+'" aria-hidden="true"></canvas>'}),worth=n=>Math.round(q.comfort*(1+n*shine.bonus/100));
+ return sheet('Nâng sao '+q.name.toLowerCase(),versus(side(n),side(n+1),[['Điểm ấm cúng mỗi món',worth(n),worth(n+1)]])+
+  '<p class="nsNote">'+(many>1?'Cả '+many+' món '+q.name.toLowerCase()+' trong nhà cùng đổi, món mua thêm sau này cũng vậy.':'Món cùng loại mua thêm sau này cũng có sẵn '+(n+2)+' sao.')+'</p>',
+  '<button data-do="shut">Để sau</button>'+(coins<cost?'<button data-do="purse">Thiếu '+gold(cost-coins)+'</button>':'<button class="go" data-do="shineNow">Nâng sao '+gold(cost)+'</button>'))
+}
 export function inspector(it,{state,free,ghost,shut,effects=[],coins,user,part:open,room,gain,short,told,stock}){
  const q=items[it.id],star=(state.shine[it.id]||0)+1,lack=lacks(q,user),low=q.name.toLowerCase();
  const tool=(k,ico,text,o={})=>'<button data-tool="'+k+'"'+(o.off?' disabled':'')+(o.fold?' aria-pressed="'+(open===k)+'"':o.on!==undefined?' aria-pressed="'+o.on+'"':'')+(o.key?' title="'+text+' · phím '+o.key+'"':'')+'>'+icon(ico)+'<span>'+text+'</span></button>';
@@ -286,7 +295,7 @@ export function inspector(it,{state,free,ghost,shut,effects=[],coins,user,part:o
  const head='<header><b>'+(ghost?'<i class="nsLive">'+icon('eye')+'Xem thử</i>':'')+q.name+'</b><small'+(told?' class="told"':'')+'>'+facts+'</small></header>';
  let more='';
  if(open==='more'&&!free)more='<div class="nsBuy">'+(isPrize(it.id)?'<p>Mỗi nhà chỉ có một '+low+'.</p>':'<p>Thêm một '+low+' nữa.</p>')+'<button data-tool="copy"'+(isPrize(it.id)?' disabled':'')+'>'+icon('copy')+'Nhân bản'+(isPrize(it.id)?'':stock>0?'<small>có '+stock+'</small>':tag(q))+'</button></div>'+
-  '<div class="nsBuy">'+(star>2?'<p>'+icon('star')+'Đã đạt 3 sao, cao nhất rồi.</p>':'<p>Mọi '+low+' từ '+star+' sao lên <b>'+(star+1)+' sao</b>, thêm '+Math.round(q.comfort*shine.bonus/100)+' điểm mỗi món'+(star>1?' và đốm vàng bay quanh':' và ánh lấp lánh')+'.</p>'+(coins<shineCost(it.id,star)?'<button data-do="purse">Thiếu '+gold(shineCost(it.id,star)-coins)+'</button>':'<button data-do="shine">'+icon('star')+'Nâng sao '+gold(shineCost(it.id,star))+'</button>'))+'</div>';
+  '<div class="nsBuy">'+(star>2?'<p>'+icon('star')+'Đã đạt 3 sao, cao nhất rồi.</p>':'<p>Lên <b>'+(star+1)+' sao · '+starNames[star]+'</b></p><button data-do="shine">'+icon('star')+'Xem bản '+(star+1)+' sao'+gold(shineCost(it.id,star))+'</button>')+'</div>';
  if(open==='more'&&!free&&(it.c||it.t||it.s!==100||hasTint(it.id)||hasWood(it.id)||resizable(it.id)))more='<div class="nsTools nsDetail">'+tool('finish','brush','Chỉnh mẫu')+'</div>'+more;
  if(open==='finish'&&!free)more=finishes(it);
  if(!open&&!ghost&&isRow(it))more='<button class="nsLink" data-tool="link">'+icon('plus')+'<span>Nối thêm đoạn</span>'+(free?'':stock>0?'<small>có '+stock+'</small>':tag(q))+'</button>';

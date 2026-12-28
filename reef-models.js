@@ -1,11 +1,11 @@
-import {sculpted} from './sculpt.js?v=acf15f1cbf80';
-import {reefData} from './reef-data.js?v=acf15f1cbf80';
-import * as T from './three.module.min.js?v=acf15f1cbf80';
-import {schoolKey,preparedSchool} from './school-cache.js?v=acf15f1cbf80';
-import {group} from './models.js?v=acf15f1cbf80';
-import {species,fishGrade} from './aquarium.js?v=acf15f1cbf80';
-import {prismShape,prismBuild,prismLook} from './reef-prism.js?v=acf15f1cbf80';
-import {giants,giantBody,giantParts} from './sea-giants.js?v=acf15f1cbf80';
+import {sculpted} from './sculpt.js?v=3f36dc1eb8db';
+import {reefData} from './reef-data.js?v=3f36dc1eb8db';
+import * as T from './three.module.min.js?v=3f36dc1eb8db';
+import {schoolKey,preparedSchool} from './school-cache.js?v=3f36dc1eb8db';
+import {group} from './models.js?v=3f36dc1eb8db';
+import {species,fishGrade} from './aquarium.js?v=3f36dc1eb8db';
+import {prismShape,prismBuild,prismLook} from './reef-prism.js?v=3f36dc1eb8db';
+import {giants,giantBody,giantParts} from './sea-giants.js?v=3f36dc1eb8db';
 
 // Geometry is decoded only for the species and ornaments in this tank.
 function shapes(kit,small){
@@ -535,19 +535,28 @@ export function reef(kit,scene,small,cpu=false){
   ball(p,0,.32,0,.14,.17,.14,0xffb52f,9);
   for(let j=0;j<5;j++)ball(p,.114*Math.cos(j*1.257),.39,.114*Math.sin(j*1.257),.047,.063,.047,0xfff2af,7)
  }
+ // What a polished piece stands on: a silver ring of pearls, then golden steps
+ // with stones and an arch of lights over it.
+ function setting(p,gold){
+  const rim=gold?0xffc33d:0xdfeaf7,pearl=kit.glow(gold?0xfff0a8:0xd8f6ff);
+  kit.cyl(p,0,.012,0,.44,.03,gold?0xf0a52c:0xaebfd6,.47,20);kit.ring(p,0,.035,0,.44,.032,rim,true,24);
+  if(gold){kit.cyl(p,0,-.035,0,.52,.06,0xffd873,.56,20);kit.ring(p,0,-.01,0,.54,.03,rim,true,24)}
+  const many=gold?10:7;for(let i=0;i<many;i++){const a=(i+.5)/many*6.283,r=gold?.54:.44,s=gold?.05:.042;ball(p,r*Math.sin(a),gold?.03:.07,r*Math.cos(a),s,s,s,gold&&i%2?0xff5d92:pearl,8)}
+  if(gold)for(let i=0;i<9;i++){const a=(i/8-.5)*2.5,s=i===4?.075:.04;ball(p,.62*Math.sin(a),.2+.62*Math.cos(a),-.12,s,s,s,pearl,7)}
+ }
  function furnish(list,reach){
   kit.clear(ornaments);
   for(const {x,z,type,rank=1} of list){
    const p=group(ornaments,x*reach,-2.28,z*1.84-.48);
-   p.scale.setScalar((list.length>5?1.14:1.48)+.1*(rank-1));
+   p.scale.setScalar((list.length>5?1.14:1.48)+.13*(rank-1));
    if(rank>1)for(const d of [-1,1]){
     const leaf=shape(p,'blade',type%2?0xa480e2:0x38cbb5,d*.221,0,-.073);
-    leaf.scale.setScalar(.51);leaf.rotation.z=-d*.58;
-    if(rank===3){
-     const gem=shape(p,'gem',0xffd683,d*.236,.02,.134);
-     gem.scale.setScalar(.52);gem.rotation.z=-d*.4
-    }
+    leaf.scale.setScalar(rank===3?.86:.7);leaf.rotation.z=-d*.58;
+    const gem=shape(p,'gem',rank===3?0xffc53a:0x8fe6ff,d*.33,.02,.1);
+    gem.scale.setScalar(rank===3?.72:.6);gem.rotation.z=-d*.42;
+    if(rank===3){const tall=shape(p,'gem',d<0?0xff8fd0:0xb59bff,d*.2,.02,-.2);tall.scale.set(.62,.95,.62);tall.rotation.z=-d*.2}
    }
+   if(rank>1)setting(p,rank===3)
    if(!type)coral(p,0xff827c);
    if(type===1)leaves(p);
    if(type===2)shell(p);

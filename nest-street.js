@@ -1,15 +1,15 @@
-import * as T from './three.module.min.js?v=acf15f1cbf80';
-import {bridges,items,isStair} from './nest-data.js?v=acf15f1cbf80';
-import {kit} from './nest-kit.js?v=acf15f1cbf80';
-import {model} from './nest-models.js?v=acf15f1cbf80';
-import {bodyOf} from './nest-motion.js?v=acf15f1cbf80';
-import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,tallRule,wallSides,freeGroup} from './nest-build.js?v=acf15f1cbf80';
-import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=acf15f1cbf80';
-import {leafy,roofPicture} from './nest-sky.js?v=acf15f1cbf80';
-import {loadClay} from './nest-sculpt.js?v=acf15f1cbf80';
-import {cornerMesh} from './nest-season.js?v=acf15f1cbf80';
-import {stageOf} from './nest-finds.js?v=acf15f1cbf80';
-import {sips} from './nest-loading.js?v=acf15f1cbf80';
+import * as T from './three.module.min.js?v=3f36dc1eb8db';
+import {bridges,items,isStair} from './nest-data.js?v=3f36dc1eb8db';
+import {kit} from './nest-kit.js?v=3f36dc1eb8db';
+import {model} from './nest-models.js?v=3f36dc1eb8db';
+import {bodyOf} from './nest-motion.js?v=3f36dc1eb8db';
+import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,tallRule,wallSides,freeGroup} from './nest-build.js?v=3f36dc1eb8db';
+import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=3f36dc1eb8db';
+import {leafy,roofPicture} from './nest-sky.js?v=3f36dc1eb8db';
+import {loadClay} from './nest-sculpt.js?v=3f36dc1eb8db';
+import {cornerMesh} from './nest-season.js?v=3f36dc1eb8db';
+import {stageOf} from './nest-finds.js?v=3f36dc1eb8db';
+import {sips} from './nest-loading.js?v=3f36dc1eb8db';
 // The islands beside a home and the bridges that lead to them. A home stands in
 // the middle of its own world, so a player who crosses is moved, together with
 // the camera, by the distance between the two homes and never notices.
@@ -134,7 +134,7 @@ export function joined(tiles){
 // with its roof, or without it down to one floor, and with the same walls cut
 // away. Each piece is made when a view first needs it, a little at a time, so
 // that the player who is walking here never stops.
-function house(out,{home,level,finds},at,{low,cpu,paint}){
+function house(out,{home,level,finds,shine},at,{low,cpu,paint}){
  const lot=lotOf(level),options={low,paint},made=new Map(),groups=new Map(),rooms=home.floors.slice(0,lot.floors).map((_,f)=>roomsOf(home,f,lot)),
   top=rooms.reduce((n,_,f)=>home.floors[f].walls.size||home.floors[f].tiles.size?f:n,0);
  // Furniture by what hides it: a roof, a floor above, or the wall that it hangs on.
@@ -153,7 +153,7 @@ function house(out,{home,level,finds},at,{low,cpu,paint}){
  async function furnish(list,rest,gone){
   const yard=new T.Group(),all=new T.Group();
   for(const it of list){
-   const g=model(it.id,it.c,.75,it.hung);await rest();if(gone())return null;if(g.wait)continue;
+   const g=model(it.id,it.c,.75,it.hung,shine?.[it.id]||0);await rest();if(gone())return null;if(g.wait)continue;
    const b=bodyOf(g,key=>key==='glass'?paint.glass:leafy(it.id)?paint.leaf:paint.solid,{plain:true});
    const {t,x,y,z}=lean(it);b.position.set(it.x+x,it.y+y+groundAt(home,it.f,it.x,it.z)+(items[it.id].kind==='r'?.006:0),it.z+z);b.rotation.set(0,it.r*Math.PI/180,t);b.scale.setScalar(it.s/100);yard.add(b)
   }

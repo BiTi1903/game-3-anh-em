@@ -1,6 +1,6 @@
-import * as T from './three.module.min.js?v=acf15f1cbf80';
-import {items} from './nest-data.js?v=acf15f1cbf80';
-import {soft,twinkle,strength,lightUp,lively} from './nest-motion.js?v=acf15f1cbf80';
+import * as T from './three.module.min.js?v=3f36dc1eb8db';
+import {items} from './nest-data.js?v=3f36dc1eb8db';
+import {soft,twinkle,strength,lightUp,lively} from './nest-motion.js?v=3f36dc1eb8db';
 // Every halo and twinkle of a home in two draws: one for the soft light, one for
 // the stars. The bodies from nest-motion.js only keep lists of their lights.
 const quad=()=>{const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));g.setIndex([0,1,2,0,2,3]);return g};
@@ -44,16 +44,17 @@ export function lightField(){
  }
 }
 // ---- Stars that show --------------------------------------------------------------
-// A piece of two stars twinkles. One of three also has gold sparks circling it, so
-// that a visitor sees at once what its owner has worked for. `n` is 0, 1 or 2.
+// nest-stars.js builds the setting of a piece with two or three stars. This is the
+// light on it: a twinkle for two, gold sparks that circle it for three. All of them
+// fall into the same two draws. `n` is 0, 1 or 2.
 export function adorn(b,it,n){
  if(!n)return;
- const {w,d,h,kind}=items[it.id],R=Math.min(1.3,Math.max(w,d)*.5),r=Math.min(.17,.05+Math.max(w,d,h)*.05),wall=kind==='w',flat=kind==='r';
- const spots=[[.42,.92,.4],[-.44,.7,.42],[.1,1.02,-.2],[-.2,.45,.5],[.46,.3,.3]].slice(0,n>1?5:2);
- for(const [i,[x,y,z]] of spots.entries())lightUp(b,{x:x*w,y:flat?.06:y*h,z:wall?d+.02:z*d,r:r*(i%2?.8:1.1),c:n>1?[0xffe08a,0xffffff,0xffc84a][i%3]:0xffffff,star:true});
- if(n>1&&!flat)for(let i=0;i<3;i++){
-  const o=new T.Group();o.matrixAutoUpdate=false;o.userData.part={base:new T.Matrix4().makeTranslation(0,h*(.35+.25*i),wall?d*.5:0),move:{axis:'y',spin:(i%2?-.13:.16),ride:[R*(1.05-.1*i),0,0],bob:.05*Math.min(1,h),rate:1.4,phase:i*2.1}};
-  b.add(o);b.userData.moves.push(o);lightUp(b,{x:0,y:0,z:0,r:r*.85,c:0xffcf5a},o);lightUp(b,{x:0,y:0,z:0,r:r*1.25,c:0xfff0b8,star:true},o)
+ const {w,d,h,kind}=items[it.id],R=Math.min(1.5,Math.max(w,d)*.5),r=Math.min(.24,.06+Math.max(w,d,h)*.07),wall=kind==='w',flat=kind==='r';
+ const spots=[[.42,.92,.4],[-.44,.7,.42],[.1,1.02,-.2],[-.2,.45,.5],[.46,.3,.3],[-.35,1,.1],[.25,.62,.52]].slice(0,n>1?7:4);
+ for(const [i,[x,y,z]] of spots.entries())lightUp(b,{x:x*w,y:flat?.06:y*h,z:wall?d+.02:z*d,r:r*(i%2?.8:1.1),c:n>1?[0xffe08a,0xffffff,0xffc84a][i%3]:[0xffffff,0xb8e6ff][i%2],star:true});
+ if(n>1&&!flat)for(let i=0;i<4;i++){
+  const o=new T.Group();o.matrixAutoUpdate=false;o.userData.part={base:new T.Matrix4().makeTranslation(0,h*(.25+.22*i),wall?d*.5:0),move:{axis:'y',spin:(i%2?-.13:.16),ride:[R*(1.08-.1*i),0,0],bob:.05*Math.min(1,h),rate:1.4,phase:i*2.1}};
+  b.add(o);b.userData.moves.push(o);lightUp(b,{x:0,y:0,z:0,r:r,c:0xffcf5a},o);lightUp(b,{x:0,y:0,z:0,r:r*1.4,c:0xfff0b8,star:true},o)
  }
  lively(b)
 }

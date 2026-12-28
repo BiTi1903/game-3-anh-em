@@ -1,12 +1,12 @@
-import {equippedPet,companionSpot} from './nest-companions.js?v=acf15f1cbf80';
-import {evolution} from './player.js?v=acf15f1cbf80';
+import {equippedPet,companionSpot} from './nest-companions.js?v=3f36dc1eb8db';
+import {evolution} from './player.js?v=3f36dc1eb8db';
 // Going from walking to building and back, up the stairs, and into the home behind its loading screen.
-import {builtFloors,deckOnly,isDeck,risen,decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=acf15f1cbf80';
-import * as view from './nest-view.js?v=acf15f1cbf80';
-import {rides} from './nest-play.js?v=acf15f1cbf80';
-import {openSky} from './nest-weather.js?v=acf15f1cbf80';
-import {sips} from './nest-loading.js?v=acf15f1cbf80';
-import {mend} from './nest-rows.js?v=acf15f1cbf80';
+import {builtFloors,deckOnly,isDeck,risen,decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=3f36dc1eb8db';
+import * as view from './nest-view.js?v=3f36dc1eb8db';
+import {rides} from './nest-play.js?v=3f36dc1eb8db';
+import {openSky} from './nest-weather.js?v=3f36dc1eb8db';
+import {sips} from './nest-loading.js?v=3f36dc1eb8db';
+import {mend} from './nest-rows.js?v=3f36dc1eb8db';
 
 export function nestModes(app){
  const {find,ui,user,tone,toast,onBack,box,wide,scope,paints,free,mine,seen,kit,picture,count,frame,bar,side,dock,hint,easy,drawer,shelve}=app;
@@ -142,9 +142,9 @@ export function nestModes(app){
   ui.scene.view.f=0;ui.onFloor=0;ui.scene.set({walls:['cut','full','low'].includes(ui.state.look.walls)?ui.state.look.walls:'cut'});ui.scene.load(ui.home,ui.level);ui.scene.setAir(openSky(),{now:true,calm:false});
   ui.scene.leave();count();ui.scene.frameAll({yaw:.62,now:true});setMode('walk');app.askHearts()
  }
- async function furnish(way,rest,list,from=.4,to=.76){
+ async function furnish(way,rest,list,from=.4,to=.76,shine=null){
   const kinds=[...new Map(list.map(it=>[it.id+':'+it.c,it])).values()];let clay=false;
-  for(const [i,it] of kinds.entries()){clay=ui.scene.warm(it)||clay;way.step(from+(to-from)*i/kinds.length,'Đang bày đồ vào nhà…');await rest();if(!ui.alive)return false}
+  for(const [i,it] of kinds.entries()){clay=ui.scene.warm(it,shine?shine[it.id]||0:undefined)||clay;way.step(from+(to-from)*i/kinds.length,'Đang bày đồ vào nhà…');await rest();if(!ui.alive)return false}
   if(clay)await Promise.race([ui.scene.clay().catch(()=>{}),new Promise(done=>setTimeout(done,2500))]);
   return ui.alive
  }

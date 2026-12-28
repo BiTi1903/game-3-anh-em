@@ -1,14 +1,14 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels,portals,bridges} from './nest-data.js?v=acf15f1cbf80';
-import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=acf15f1cbf80';
-import {judge} from './nest-orders.js?v=acf15f1cbf80';
-import * as view from './nest-view.js?v=acf15f1cbf80';
-import {kindOf,lacks} from './nest-price.js?v=acf15f1cbf80';
-import {site} from './site.js?v=acf15f1cbf80';
-import {cover} from './nest-loading.js?v=acf15f1cbf80';
-import {isShare,mostAllowed,shares} from './nest-share.js?v=acf15f1cbf80';
-import {knownFriends} from './known-friends.js?v=acf15f1cbf80';
-import {modes,views} from './nest-page.js?v=acf15f1cbf80';
+import {items,levels,portals,bridges} from './nest-data.js?v=3f36dc1eb8db';
+import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=3f36dc1eb8db';
+import {judge} from './nest-orders.js?v=3f36dc1eb8db';
+import * as view from './nest-view.js?v=3f36dc1eb8db';
+import {kindOf,lacks} from './nest-price.js?v=3f36dc1eb8db';
+import {site} from './site.js?v=3f36dc1eb8db';
+import {cover} from './nest-loading.js?v=3f36dc1eb8db';
+import {isShare,mostAllowed,shares} from './nest-share.js?v=3f36dc1eb8db';
+import {knownFriends} from './known-friends.js?v=3f36dc1eb8db';
+import {modes,views} from './nest-page.js?v=3f36dc1eb8db';
 
 export function nestTaps(app){
  const {
@@ -102,9 +102,15 @@ export function nestTaps(app){
    if(key[0]==='o'&&worn)toast('Đã gắn '+q.name.toLowerCase()+'. Muốn gắn chỗ khác thì mua thêm một cái.')
   },
   useSkin(){if(!ui.trial||app.short(ui.trial.key))return;tone('apply');wearTrial();drawer()},untry(){untry();ui.want='';tone('back');drawer()},
+  // Both looks side by side first, the gold after that.
   shine(){
-   const id=ui.held.id,to=(ui.state.shine[id]||0)+1;if(to>2||!spend(shineCost(id,to)))return;
-   ui.state.shine[id]=to;ui.told=0;tone('improve');ui.scene.cheer(ui.held,'star');ui.scene.refresh('items');keep(true);count();bar();drawer();toast(items[id].name+' đã lên '+(to+1)+' sao!')
+   const it=ui.held;if(!it||ui.ghost||(ui.state.shine[it.id]||0)>1)return;
+   openSheet('shine',view.starSheet(it,{state:ui.state,coins:user.coins,many:ui.home.items.filter(o=>o.id===it.id).length}));tone('more');
+   for(const c of box.querySelectorAll('.nsSheet [data-stars]'))ui.scene.portrait(c,it,Number(c.dataset.stars))
+  },
+  shineNow(){
+   const it=ui.held,id=it.id,to=(ui.state.shine[id]||0)+1;if(to>2||!spend(shineCost(id,to)))return;
+   ui.state.shine[id]=to;ui.told=0;tone('improve');shut();drop();ui.scene.cheer(it,'star');ui.scene.refresh('items');keep(true);count();bar();drawer();toast(items[id].name+' đã lên '+(to+1)+' sao!')
   },
   levelUp,deliver,lights:app.lights,...app.manorTaps,...app.moveTaps,leaveJob:goBack,gift:takeGift,seek,visit:findFriends,love:app.love,beauty(){app.openBeauty();tone('friends')},snap:()=>shoot(true),unshoot:()=>shoot(false),skyView:app.skyView,snapNow
  };

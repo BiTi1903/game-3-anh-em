@@ -1,17 +1,17 @@
 // The shop: fish, ornaments, the next tank and selling.
-import {amount,withIcons} from './resources.js?v=acf15f1cbf80';
-import {versus} from './versus.js?v=acf15f1cbf80';
-import {money} from './format.js?v=acf15f1cbf80';
-import {rationCapacity} from './fish-food.js?v=acf15f1cbf80';
-import {reefHints} from './play-guide.js?v=acf15f1cbf80';
-import {gradeName} from './grade-name.js?v=acf15f1cbf80';
-import {byRarity,discovered,mystery,portrait} from './fish-guide.js?v=acf15f1cbf80';
+import {amount,withIcons} from './resources.js?v=3f36dc1eb8db';
+import {versus} from './versus.js?v=3f36dc1eb8db';
+import {money} from './format.js?v=3f36dc1eb8db';
+import {rationCapacity} from './fish-food.js?v=3f36dc1eb8db';
+import {reefHints} from './play-guide.js?v=3f36dc1eb8db';
+import {gradeName} from './grade-name.js?v=3f36dc1eb8db';
+import {byRarity,discovered,mystery,portrait} from './fish-guide.js?v=3f36dc1eb8db';
 import {
  biomes,canSell,decorCost,decorRefund,filtration,fishGrade,fishLimit,formName,furniture,level,neededRank,needShells,nextTank,sellPrice,species,
  tankLimits
-} from './aquarium.js?v=acf15f1cbf80';
-import {glyph} from './scene-ui.js?v=acf15f1cbf80';
-import {btn,closeBook,fishTitle} from './fish-words.js?v=acf15f1cbf80';
+} from './aquarium.js?v=3f36dc1eb8db';
+import {glyph} from './scene-ui.js?v=3f36dc1eb8db';
+import {btn,closeBook,fishTitle} from './fish-words.js?v=3f36dc1eb8db';
 
 export function fishShop(app){
  const {ui,user,tone,tank,book,images,busy,paint,say,free}=app;
@@ -114,7 +114,7 @@ export function fishShop(app){
   const d=tank.decor[id],price=decorCost(d),look=rank=>({name:'Cấp '+rank,picture:'<canvas class="specimen" width="280" height="176" aria-hidden="true" data-specimen="d-'+d.type+'-'+rank+'"></canvas>'});
   app.trail.push({tab:4,entry:ui.entry,target:ui.target,shelf:ui.shelf,schoolFilter:ui.schoolFilter,preview:ui.preview,key:ui.active.key,top:book.scrollTop});
   paint('<div class="reefHead"><h3>Nâng '+furniture[d.type][0].toLowerCase()+'</h3>'+closeBook+'</div>'+
-   versus(look(d.rank),look(d.rank+1),[['Trang trí thêm',d.rank===1?'Chưa có':'Lá',d.rank===1?'Lá':'Lá và pha lê'],['Thu hồi được',amount('pearl',decorRefund(d)),amount('pearl',decorRefund({...d,rank:d.rank+1}))]])+
+   versus(look(d.rank),look(d.rank+1),[['Trang trí thêm',d.rank===1?'Chưa có':'Đế bạc, ngọc trai',d.rank===1?'Đế bạc, ngọc trai':'Bệ vàng, pha lê, vòm sáng'],['Thu hồi được',amount('pearl',decorRefund(d)),amount('pearl',decorRefund({...d,rank:d.rank+1}))]])+
    '<div class="farewell">'+btn('close','Để sau')+btn('polishNow',tank.pearls<price?'Thiếu '+amount('pearl',price-tank.pearls):'Nâng · '+amount('pearl',price),id,tank.pearls<price)+'</div>');
   images.draw();book.scrollTop=0
  }

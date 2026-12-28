@@ -1,7 +1,7 @@
-import {locationOf} from './farm.js?v=acf15f1cbf80';
-import {group} from './models.js?v=acf15f1cbf80';
-import {groundAt,footOf} from './island-realm.js?v=acf15f1cbf80';
-import {clay,grade,place,tilt} from './clay.js?v=acf15f1cbf80';
+import {locationOf} from './farm.js?v=3f36dc1eb8db';
+import {group} from './models.js?v=3f36dc1eb8db';
+import {groundAt,footOf} from './island-realm.js?v=3f36dc1eb8db';
+import {clay,grade,place,tilt} from './clay.js?v=3f36dc1eb8db';
 
 // Perimeter plots are distributed around the cove so the first four are
 // still usable before the later rings of building rights are unlocked.
@@ -13,11 +13,19 @@ export function park(parent,list,rx,rz,level=1){
   const {kind,pet,rank=1}=item,spot=locationOf(item);
   const x=rx*spot.x,z=rz*spot.z;
   stops.push({kind,pet,x,z:rz*footOf(level,spot.x,spot.z)});
-  const m=place(x,.02+groundAt(level,spot.x,spot.z),z,-.6*spot.x,(z>1.25?.74:.94)+.065*(rank-1));
-  if(rank>1)still.hoop(0,.03,0,.6,.035,0xfbd37b,m,true,20);
-  if(rank===3)for(const d of sides){
-   still.ball(d*.56,.16,.1,.05,.16,.05,grade(0x3fb7a4,0xb8fff0,0,.3),m,7);
-   light.ball(d*.56,.38,.1,.075,.085,.075,0xffea87,m,8)
+  const m=place(x,.02+groundAt(level,spot.x,spot.z),z,-.6*spot.x,(z>1.25?.74:.94)+.1*(rank-1)),gold=rank===3;
+  // Rank 2 stands on silver with flowers and two lanterns, rank 3 on golden steps
+  // with crystals, a ring of lights and a star over the roof.
+  if(rank>1){
+   const rim=gold?0xffc640:0xdfe9f7;
+   still.lathe([[.68,-.02],[.68,.02],[.6,.035],[.001,.036]],gold?grade(0xe79a24,0xffe08a,-.02,.04):grade(0x9fb0ca,0xf2f7ff,-.02,.04),m,22);still.hoop(0,.035,0,.66,.03,rim,m,true,24);
+   for(let i=0;i<10;i++){const a=(i+.5)*.6283,r=.66;gold?light.ball(r*Math.sin(a),.08,r*Math.cos(a),.036,.036,.036,i%2?0xff86b8:0xfff0a0,m,6):still.ball(r*Math.sin(a),.07,r*Math.cos(a),.045,.035,.045,[0xff8fc0,0xfff6e2,0xc79bff][i%3],m,6)}
+   for(const d of sides){
+    still.lathe([[.05,0],[.03,.06],[.026,gold?.52:.36]],gold?grade(0xd98a1e,0xffe08a,0,.5):grade(0x8fa2c0,0xf2f7ff,0,.36),tilt(d*.6,.03,.24,0,0,0,m),7);
+    light.ball(d*.6,gold?.62:.45,.24,gold?.1:.075,gold?.115:.085,gold?.1:.075,gold?0xffe27a:0xc8f2ff,m,8);
+    if(gold)for(const [a,b,h] of [[.52,-.2,.5],[.64,-.06,.32]])still.lathe([[.06,0],[.07,h*.65],[.001,h]],d<0?grade(0xd0509c,0xffd0ee,0,h):grade(0x5a5fd8,0xc9d4ff,0,h),tilt(d*a,.03,b,0,0,-d*.2,m),5)
+   }
+   if(gold){const y=[1.36,.98,.88,1.62][kind];light.lathe([[.001,-.13],[.1,0],[.001,.13]],0xffe680,tilt(0,y,0,0,0,0,m),4);light.hoop(0,y,0,.16,.014,0xfff3b8,m,true,16)}
   }
   if(!kind){
    still.lathe([[.45,0],[.45,.06],[.38,.08],[.37,.3],[.36,.56]],grade(0xe0ac68,0xfff0c8,0,.5),m,18);

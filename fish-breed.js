@@ -1,9 +1,9 @@
 // Breeding and diving: who can go, what it costs and what comes home.
-import {amount} from './resources.js?v=acf15f1cbf80';
-import {bag} from './fish-food.js?v=acf15f1cbf80';
-import {discovered,portrait} from './fish-guide.js?v=acf15f1cbf80';
-import {breedPlan,diveDuration,diveReward,dives,diveShells,hybrids,level,neededRank,pairing,species,surveys} from './aquarium.js?v=acf15f1cbf80';
-import {btn,byFish,feedType,fishTitle,row,timer,travelTime} from './fish-words.js?v=acf15f1cbf80';
+import {amount} from './resources.js?v=3f36dc1eb8db';
+import {bag} from './fish-food.js?v=3f36dc1eb8db';
+import {discovered,portrait} from './fish-guide.js?v=3f36dc1eb8db';
+import {breedPlan,diveDuration,diveReward,dives,diveShells,hybrids,level,neededRank,pairing,species,surveys} from './aquarium.js?v=3f36dc1eb8db';
+import {btn,byFish,feedType,fishTitle,row,timer,travelTime} from './fish-words.js?v=3f36dc1eb8db';
 
 export function fishBreed(app){
  const {ui,tank,remember,busy,tired,free}=app;
