@@ -17,7 +17,7 @@ export function lobbyGames(app){
  async function loadArena(){
   return ui.arena??=await import('./play.js')
  }
- const openKitchen=key=>!closed('kitchen')&&openMode(loadKitchen,game=>game.menu(key));
+ const openKitchen=(key,wish=null)=>!closed('kitchen')&&openMode(loadKitchen,game=>game.menu(key,wish));
  const openCaro=key=>!closed('caro')&&openMode(loadDuels,game=>game.room(key));
  async function playPuzzle(){
   if(ui.running||ui.busy)return;

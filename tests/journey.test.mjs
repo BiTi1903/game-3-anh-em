@@ -6,9 +6,9 @@ import {tend,orderGold,requests} from '../public/farm.js';
 import {goldPerExp,colorPay,colorReward} from '../public/battle-rewards.js';
 import {mergeProgress} from '../public/save-merge.js';
 import {expFor,levelOf,levelProgress,exp,gainExp} from '../public/experience.js';
-import {ladder,featureNames,doorNotes,isOpen,openLevel,opensBetween,goals,openGoals,settleGoals,waitingGifts,claimGifts,doorOf,featureOf,sources,spotOf,hintGoal,journeyPanel,journeyHint} from '../public/journey.js';
+import {ladder,featureNames,doorNotes,isOpen,openLevel,opensBetween,goals,openGoals,settleGoals,waitingGifts,claimGifts,doorOf,featureOf,sources,spotOf,hintGoal,journeyPanel,journeyHint,pinGoal} from '../public/journey.js';
 import {doorNeed,doorPoints} from '../public/door-needs.js';
-import {site} from '../public/site.js';
+import {site,isShut} from '../public/site.js';
 import {validEconomy} from '../worker/economy.js';
 
 const fresh=(extra={})=>player({hero:1,name:'Mây',journey:{done:[]},...extra});
@@ -114,7 +114,11 @@ test('A gift waits from level 20 on, once each, for old players too',()=>{
 test('The panel shows three goals, the next levels and only the EXP sources in reach',()=>{
  const act=(a,label,c,id)=>'<button data-act="'+a+'" data-id="'+(id??'')+'">'+label+'</button>';
  const u=fresh({xp:60}),html=journeyPanel(u,act,'');
- assert.equal((html.match(/data-act="goalGo"/g)||[]).length,3);
+ const [near,all]=html.split('<details class="moreGoals">');
+ assert.equal((near.match(/data-act="goalGo"/g)||[]).length,3);
+ assert.equal((html.match(/data-act="goalGo"/g)||[]).length,openGoals(u).length);assert.match(all,/Xem tất cả/);
+ const last=openGoals(u).at(-1);pinGoal(u,last.id);assert.equal(openGoals(u)[0],last);
+ pinGoal(u,last.id);assert.notEqual(openGoals(u)[0],last);
  assert.match(html,/Cấp 4/);assert.doesNotMatch(html,/Cá lặn biển về/);
  assert.match(journeyPanel(player({hero:1,name:'Cũ'}),act,''),/Cá lặn biển về/)
 });
@@ -140,4 +144,16 @@ test('Tìm màu pays in full only beyond the record',()=>{
  // A forged record no longer lifts the gold limit without end.
  const old=player({hero:1,name:'Cũ',colorBest:9000,colorBestTime:5});
  assert.ok(!validEconomy({...structuredClone(old),xp:8,coins:old.coins+8000},old,60000))
+});
+test('Closing a game closes what is inside it, and only that',()=>{
+ try{
+  site.closed=['farm'];
+  for(const key of ['farm','workshop','orders','farmQuests','cargo','press'])assert.ok(isShut(key),key);
+  for(const key of ['pets','trips','fish','dive','guard'])assert.ok(!isShut(key),key);
+  site.closed=['cargo'];assert.ok(isShut('cargo'));assert.ok(!isShut('farm'))
+ }finally{site.closed=[]}
+});
+test('Only a match of Bom Hoa reaches its goal',()=>{
+ const goal=goals.find(g=>g.id==='bloom');
+ assert.ok(!goal.done(fresh({rounds:3})));assert.ok(goal.done(fresh({rounds:3,blooms:1})))
 });

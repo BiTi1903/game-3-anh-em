@@ -14,7 +14,7 @@ function fan(cards,hand=false){
  }).join('')+'</div>'
 }
 export function openTable({root,user,save,name,offline,esc,tone,toast,copy,onBack,joinCode,tableChanged,invite}){
- let g,local,hint=[],selected=[],timer,countdown,submitting=false,inflight=false,pending,closed=false,offset=0,closing=false;
+ let g,local,hint=[],selected=[],timer,countdown,submitting=false,inflight=false,pending,closed=false,offset=0,closing=false,heldAt=0;
  const draw=body=>{
   root.innerHTML='<div class="felt"><header>'+button('exit',wayOut('Chọn trò'))+'<strong>Tiến lên</strong>'+(g?.code?button('copy',g.code):'<small>Miền Nam</small>')+'</header>'+body+'</div>'
  };
@@ -54,7 +54,7 @@ export function openTable({root,user,save,name,offline,esc,tone,toast,copy,onBac
  }
  function seconds(){
   const clock=root.querySelector('.cardClock');
-  if(!clock||!showClock(clock,g.until-offset))return;
+  if(!clock||local&&closing||!showClock(clock,g.until-offset))return;
   if(local){clearTimeout(timer);expireTurn(local);step()}
   else if(!inflight)send('poll')
  }
@@ -101,7 +101,7 @@ export function openTable({root,user,save,name,offline,esc,tone,toast,copy,onBac
    (shown&&!ended?'<div class="laid'+(table?'':' cleared')+'">'+fan(shown.cards)+'</div>':'')+
    (message?'<small class="passNote" role="status">'+esc(message)+'</small>':'')+'</div><div class="yourHand">'+
    (!ended?'<div class="seats ownSeat">'+own+'</div>':'')+(playing&&!ended&&hand.length?fan(hand,true):'')+'</div><footer>'+
-   (closing?'<span>Rời bàn?</span>'+button('cancel','Ở lại')+button('leave','Rời','yellow'):!playing||ended?go:
+   (closing?'<span>'+(local?'Rời ván đang chơi?':'Rời bàn?')+'</span>'+button('cancel','Ở lại')+button('leave','Rời','yellow'):!playing||ended?go:
     order.includes(me)?'<span>Hạng '+(order.indexOf(me)+1)+' · Đang xem</span>':
     button('pass','Bỏ lượt')+button('move','Đánh','yellow'))+'</footer>');
   actions();seconds()
@@ -113,6 +113,9 @@ export function openTable({root,user,save,name,offline,esc,tone,toast,copy,onBac
   g={...local,until:Date.now()+turnMs,me:0,hand:local.hands[0],playing:true,players:local.players.map((p,i)=>({...p,count:local.hands[i].length}))};
   selected=[];render(true);
   if(g.winner!=null){tableExp(user,save,g.winner===0,toast);return}
+  think()
+ }
+ function think(){
   if(g.turn)timer=setTimeout(()=>{
    playCards(local,g.turn,suggest(local,local.hands[g.turn]));step()
   },local.last?.skipped.length?1550:980)
@@ -169,7 +172,12 @@ export function openTable({root,user,save,name,offline,esc,tone,toast,copy,onBac
  }
  function back(){
   if(g?.code&&!closing){closing=true;render();return}
-  if(closing){closing=false;render();return}
+  // The round against the machines stands still while the question is up.
+  if(local&&g.winner==null&&!closing){closing=true;clearTimeout(timer);heldAt=Date.now();render();return}
+  if(closing){
+   closing=false;if(local)g.until+=Date.now()-heldAt;
+   render();if(local)think();return
+  }
   quit()
  }
  root.onclick=e=>{

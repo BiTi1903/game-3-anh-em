@@ -33,5 +33,11 @@ test('Every declared number is within its own limits and carries a name',()=>{
 
 test('Character levels keep their old thresholds',()=>{
  assert.deepEqual([1,2,5,14,15,16,40].map(expFor),[0,20,170,1230,1400,1500,3900]);
- assert.deepEqual([0,19,20,1229,1230,1399,1400,3899,3900].map(levelOf),[1,1,2,13,14,14,15,39,40])
+ assert.deepEqual([0,19,20,1229,1230,1399,1400,3899,3900].map(levelOf),[1,1,2,13,14,14,15,39,40]);
+ // The step from 15 to 16 follows from two numbers of the admin page.
+ try{
+  applyNumbers({'hero.levels.fifteen':1390,'hero.levels.later':120});
+  assert.deepEqual([14,15,16,17].map(expFor),[1230,1390,1510,1630]);
+  for(let n=1;n<60;n++)assert.equal(levelOf(expFor(n)),n)
+ }finally{applyNumbers({})}
 });

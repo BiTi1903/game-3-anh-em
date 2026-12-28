@@ -38,9 +38,9 @@ export function cover({title='Tổ Ấm',say='Đang mở cửa…',ready='Vào n
   // From here on somebody else opens the door.
   take(next){taken=true;leave=next;late=slowly;return door},
   get open(){return shut},
-  close(){if(shut)return;shut=true;clearTimeout(slow);el.classList.add('gone');setTimeout(()=>el.remove(),240)},
+  close(){if(shut)return;shut=true;clearTimeout(slow);el.classList.add('gone');setTimeout(()=>el.remove(),globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches?0:240)},
   // A look at a finished bar, and no flash when everything was already there.
-  async done(){door.step(1,ready);await wait(Math.max(140,420-(performance.now()-began)));door.close()},
+  async done(){door.step(1,ready);await wait(Math.max(60,420-(performance.now()-began)));door.close()},
   free(){if(!taken)door.close()}
  };
  back.onclick=()=>{door.close();leave?.()};

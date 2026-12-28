@@ -24,6 +24,9 @@ Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và th
 - Mục tiêu ở sảnh là `goals` trong `journey.js`, `doorOf` cho biết bấm vào thì mở màn nào, `spotOf` cho biết tới đúng chỗ nào trong màn đó (`arrive()` của `pet-farm.js`, `spot` của `fish.js`).
 
 ## Dễ sai
+- Nhiệm vụ nâng súng tính theo súng của nhân vật đang dùng. Súng đó tối đa thì thay bằng một trận Đấu súng, trận phải gửi `duel:1` trong `lobby-match.js`.
+- Mục tiêu Bom Hoa đọc `user.blooms`, không đọc `rounds` vì Đấu súng cũng tăng `rounds`.
+- Cấp 15 có số riêng (`fifteen`), `later` tính từ cấp 16. Thêm nguồn EXP mới thì thêm vào `listSources` trong `journey.js`.
 - Hộp quà lên cấp (`showDoors` trong `lobby-progress.js`) cho mỗi tính năng một nút riêng, mục dùng được ngay đứng trước. Sảnh Danh Vọng mở cùng lúc với `ranks`, mọi lối vào hỏi `featureOf('fame')`.
 - EXP mỗi lần lưu có trần (`cheat` trong `battle-rewards.js`). Thưởng lớn hơn trần làm máy chủ từ chối bản lưu.
 - Đổi mẫu nhân vật ảnh hưởng ảnh nhỏ quần áo, chân dung và worker, nên phải chạy lại script vẽ ảnh.
@@ -58,9 +61,9 @@ Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và th
 | `public/growth.js` | Nhiệm vụ hằng ngày và mốc Chibi | `missions` `missionOrder` `steps` `rank` `milestones` `resetDaily` `advanceTasks` `lifeTask` `progress` |
 | `public/hands.js` | Bàn tay góc nhìn thứ nhất trong mê cung | `hands` |
 | `public/journey.css` | Dòng mục tiêu, khóa và bảng cấp |  |
-| `public/journey.js` | Mục nào mở ở cấp nào, mục tiêu, quà lên cấp | `ladder` `featureNames` `doorNotes` `paced` `openLevel` `isOpen` `lockText` `opensBetween` `goals` `openGoals` `settleGoals` `levelGifts` `waitingGifts` `claimGifts` và 10 tên khác |
+| `public/journey.js` | Mục nào mở ở cấp nào, mục tiêu, quà lên cấp | `ladder` `featureNames` `doorNotes` `paced` `openLevel` `isOpen` `lockText` `opensBetween` `goals` `openGoals` `pinGoal` `settleGoals` `levelGifts` `waitingGifts` và 11 tên khác |
 | `public/locomotion.js` | Bước chân theo quãng đường đi | `gait` |
-| `public/mission-panel.js` | Bảng Nhiệm vụ | `missionTarget` `missionPanel` |
+| `public/mission-panel.js` | Bảng Nhiệm vụ | `missionTarget` `kitchenWish` `missionPanel` |
 | `public/model-colors.js` | Màu dùng chung, `group`, `V` | `pi` `wood` `teaColors` `group` `V` |
 | `public/model-pets.js` | Khoác lông cho Pet và ghép thành ít lần vẽ | `modelPets` |
 | `public/model-props.js` | Chậu cây, chai, cốc, đá quý, ngôi sao | `modelProps` |

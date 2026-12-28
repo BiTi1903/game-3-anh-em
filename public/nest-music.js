@@ -1,17 +1,9 @@
-import {numbers} from './numbers.js';
+import {tune} from './nest-pay.js';
 import {score} from './nest-songs.js';
 import {payRate} from './battle-rewards.js';
 // Playing a song on an instrument of Tổ Ấm: which instrument sounds how, how a
 // melody becomes the notes that are tapped, and how well they were tapped.
-export const tune=numbers('nest.tune',{area:'nest',title:'Tổ Ấm · Đánh đàn',note:'Cách chấm nốt khi người chơi tự đánh theo nhịp. Mỗi bài thưởng một lần, khi lần đầu đạt 3 sao ở Đúng nhịp.'},{
- perfect:[90,'Tuyệt khi lệch không quá',{unit:'phần nghìn giây',min:20,max:400}],
- good:[210,'Được khi lệch không quá',{unit:'phần nghìn giây',min:40,max:600}],
- gap:[240,'Hai lần chạm cách nhau ít nhất',{unit:'phần nghìn giây',min:80,max:1000,note:'Nốt dày hơn thì một lần chạm đánh cả cụm.'}],
- fall:[1900,'Nốt rơi từ trên xuống mất',{unit:'phần nghìn giây',min:600,max:6000}],
- stars:[[50,75,92],'Điểm cần có',{unit:'%',min:1,max:100,rising:true,names:['1 sao','2 sao','3 sao']}],
- xp:[[5,10,15],'EXP lần đầu đạt 3 sao',{unit:'EXP',min:1,names:['Bài dễ','Bài vừa','Bài khó']}],
- gold:[[40,80,120],'Vàng lần đầu đạt 3 sao',{unit:'vàng',names:['Bài dễ','Bài vừa','Bài khó']}]
-});
+export {tune};
 export const tunePay=song=>({xp:tune.xp[song.level-1],gold:tune.gold[song.level-1]});
 payRate(()=>Math.max(...tune.gold.map((g,i)=>g/tune.xp[i])));
 // The recordings and the look of each instrument. An item that is not here cannot be played.

@@ -24,7 +24,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
  const $=q=>root.querySelector(q),m=q=>modal.querySelector(q);
  user.served??=[0,0,0,0];
  let mode='free',view=null,state,code='',me=0,host=-1,players=[],rev,delta=0,visible=false,timer,busy=false,loading=false,epoch=0;
- let rackOnly=false,pin=-1,step=0,reached=-1,tab=0,kind='cup',style=0,color=palette[0],size=500,draft,selected,tool='',latest,aimed,aimTag='',paint,art,heldStart=0;
+ let wished=null,rackOnly=false,pin=-1,step=0,reached=-1,tab=0,kind='cup',style=0,color=palette[0],size=500,draft,selected,tool='',latest,aimed,aimTag='',paint,art,heldStart=0;
  const icons={tea:'🥛',sweet:'🍓',cold:'🧊',dairy:'🧀',savory:'🥬',oven:'🔥',cake:'🍰',bench:'🗄️',bar:'🧋',bakery:'🧁',dough:'🍕',serve:'🛎️',table:'🍽️',plant:'🪴',seat:'🪑','.':'✕'};
  let zoomGrid=false;
  const undo=[];
@@ -51,12 +51,15 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   }
   if(paint)for(const el of modal.querySelectorAll('[data-meal]'))paint(el,+el.dataset.meal)
  }
- function menu(invite=''){
+ // `wish`: what a mission asks for. Without one the last wish stays.
+ function menu(invite='',wish){
+  if(wish!==undefined){wished=wish;if(wish?.mode)mode=wish.mode}
   const recent=offline?stored(recentKey):user.lastKitchen;
   show('Bếp Đảo Bí Ẩn','<div class="chooseShop">'+btn('mode','<b>Làm tự do</b><small>Thử công thức</small>','free',mode==='free')+btn('mode','<b>Mở quán</b><small>Đón khách, thu vàng</small>','serve',mode==='serve')+'</div>'+
    btn('create','Vào bếp','','go')+
    '<div class="joinPan"><input aria-label="Mã bếp" placeholder="Nhập mã bếp" maxlength="6" id="panCode" value="'+esc(invite)+'">'+btn('join','Vào phòng')+'</div>'+
    (/^B[A-Z0-9]{5}$/.test(recent)?btn('resume','Mở lại bếp '+recent,recent):'')+
+   (wished?'<p class="panNote">'+(wished.mode?'Nhiệm vụ này cần khách, nên đã chọn sẵn Mở quán.':'Vào bếp là có sẵn công thức '+specials[wished.recipe][0]+'.')+'</p>':'')+
    '<p class="panNote">'+(offline?'Chỉ lưu trên máy':'Vào bếp rồi gửi mã cho bạn để nấu chung, tối đa 4 người')+'</p>',false);
   m('#panCode').onkeydown=e=>{if(e.key==='Enter')m('[data-pan=join]').click()}
  }
@@ -106,6 +109,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
     }
    });
    schedule(200);orders();
+   if(wished?.recipe>=0){pin=wished.recipe;step=0;reached=-1;tip()}wished=null;
    msg('Đang mở bếp…');
   }catch(e){console.error(e);if(visible)back();toast(e.status?e.message:'Chưa mở được bếp. Hãy thử lại.')}
   finally{loading=false}
@@ -518,7 +522,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   async reserve(key){
    await import('./restaurant.js');
    const room=await request({action:'join',code:key,mode});
-   return ()=>{menu(key);return enter(key,room)}
+   return ()=>{menu(key,null);return enter(key,room)}
   },
   roomInfo:()=>visible&&!offline?{kind:'kitchen',code,full:players.length>=4,members:players.filter(p=>p.id!==me).map(p=>p.name)}:null,
   active:()=>visible,back,hide}

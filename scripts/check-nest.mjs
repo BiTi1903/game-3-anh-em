@@ -239,9 +239,10 @@ for(const [width,height] of [[390,844],[844,390]])test('Build two flights to the
  await press(p,'[data-mode=deco]');
  const ids=['stairbamboo','stairnight'];
  for(const [f,id] of ids.entries()){
-  await press(p,floor);assert.equal(await p.innerText(floor),'T'+(f+1));
+  // The terrace above the third floor comes before the first floor again.
+  await press(p,floor);if(!f)await press(p,floor);assert.equal(await p.innerText(floor),'T'+(f+1));
   await press(p,'[data-tab=thang]');assert.equal(await p.locator('.nsDrawer [data-item]').count(),5);
-  const flight=p.locator('.nsDrawer .nsFlight').first();await flight.scrollIntoViewIfNeeded();assert.equal(await flight.innerText(),'T'+(f+1)+' → T'+(f+2)+'\nNhà cấp '+(f?6:3));
+  const flight=p.locator('.nsDrawer .nsFlight').first();await flight.scrollIntoViewIfNeeded();assert.equal(await flight.innerText(),'T'+(f+1)+' → T'+(f+2)+'\nNhà cấp '+(f?4:3));
   await still(p);
   if(width===390)assert.ok(await p.locator('.nsDrawer .nsList').evaluate(el=>el.scrollHeight<=el.clientHeight+1),'All five flights fit the portrait drawer');
   await snap(p,'flights-'+(f+1)+'-'+width);
@@ -1142,8 +1143,8 @@ for(const [width,height] of [[568,320],[360,780],[320,568],[844,390],[1272,605]]
 test('Three stars for a song pay once, also when it is played again',async t=>{
  const p=await open(t,{width:844,height:390},{nest:{start:0,level:6,day:'x',own:{...stateOf(0).own,mrose:1},plan:withItem('mrose',-2,-2)}},async page=>{
   // Any note that is hit is enough here.
-  const pack=readFileSync('dist/github/pack-nest.js','utf8');assert.match(pack,/\[50,75,92\]/);
-  await page.route(/\/pack-nest\.js/,r=>r.fulfill({contentType:'text/javascript',body:pack.replace('[50,75,92]','[1,1,1]')}))
+  const pack=readFileSync('dist/github/pack-island.js','utf8');assert.match(pack,/\[50,75,92\]/);
+  await page.route(/\/pack-island\.js/,r=>r.fulfill({contentType:'text/javascript',body:pack.replace('[50,75,92]','[1,1,1]')}))
  });
  await still(p);await p.touchscreen.tap(...await at(p,-2,.8,-2));await p.locator('.nsSongs').waitFor({timeout:15000});await press(p,'[data-way=beat]');await press(p,'[data-tune=group][data-group=le]');
  const was=await saved(p),play=async()=>{for(let i=0;i<400&&!await p.locator('.nsTuneEnd').isVisible();i++){for(const k of 'dfjk')await p.keyboard.press(k);await p.waitForTimeout(60)}await p.locator('.nsTuneEnd').waitFor({timeout:60000})};

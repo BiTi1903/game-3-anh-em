@@ -37,7 +37,7 @@ export function lobbyProgress(app){
   return news
  }
  // What can be played now comes first, a door that waits for something else last.
- const byReady=doors=>doors.toSorted((a,b)=>!!doorNeed(user,a)-!!doorNeed(user,b));
+ const byReady=doors=>doors.toSorted((a,b)=>!!doorNeed(user,a,offline)-!!doorNeed(user,b,offline));
  function drawJourney(){
   const lobby=$('#lobby'),chip=$('#goal'),hint=journeyHint(user);
   lobby.dataset.hold=['ranks','cameraMenu'].filter(k=>!isOpen(user,featureOf(k))).join(' ');
@@ -80,7 +80,7 @@ export function lobbyProgress(app){
   if(!doors.length)return;
   const d=document.createElement('dialog');
   d.id='prizes';d.className='newDoors';d.setAttribute('aria-labelledby','doorTitle');
-  const needs=doors.map(k=>doorNeed(user,k)),ready=needs.filter(need=>!need).length,wait=doors.length-ready;
+  const needs=doors.map(k=>doorNeed(user,k,offline)),ready=needs.filter(need=>!need).length,wait=doors.length-ready;
   const count=ready?'Chơi được ngay '+ready+' tính năng'+(wait?' · '+wait+' mục cần thêm một bước':''):'Thêm một bước nữa là dùng được';
   // Every door has its own button. One that still waits says what is missing.
   d.innerHTML='<div class="prizeHeader"><h2 id="doorTitle">Lên cấp '+ui.shownLevel+'!</h2><p>'+count+'</p></div><div class="prizeList">'+
@@ -95,7 +95,8 @@ export function lobbyProgress(app){
  // `goal`: the one that sent the player there. It may be done at another spot.
  function goDoor(key,goal){
   const action=doorOf(key),spot=spotOf(key,goal);
-  if(closed(action))return;
+  if(closed(key)||closed(action))return;
+  if(key==='visits'&&offline){toast('Ghé thăm bạn cần chơi online. Mở game có mạng và đăng nhập để dùng.');return}
   if(!spot)return app.handlers[action]();
   return action==='fish'?app.openSide(app.loadTank,null,true,undefined,undefined,undefined,spot):app.visitFarm({spot})
  }

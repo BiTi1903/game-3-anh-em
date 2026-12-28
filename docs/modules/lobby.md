@@ -27,6 +27,7 @@
 - Phòng nhiều người (`call`, `sync`, `perform` trong `lobby-room.js`, `launch` trong `lobby-match.js`) cũng nằm ở đây, xem [multiplayer.md](multiplayer.md).
 
 ## Dễ sai
+- Đóng một đảo trong admin là đóng cả mục bên trong. Luôn hỏi `isShut` trong `site.js`, đừng đọc thẳng `site.closed`. Thêm mục con thì thêm vào bảng `inside`.
 - `#toast` phải nằm trên cửa sổ vừa mở, ví dụ báo lên cấp cùng lúc với quà. `MutationObserver` trong `lobby-window.js` lo việc này, đừng tự đặt `top` cho nó.
 - Đổi mẫu nhân vật thì chạy lại `scripts/welcome-art.mjs` để vẽ ba bạn nhỏ ở màn đăng nhập.
 - Thêm một mục chơi cần: nút hoặc dòng trong `game-menu.js`, `handlers` trong `lobby-actions.js`, cấp mở trong `journey.js`, tên trong `features` của `worker/settings.js` để admin đóng được.

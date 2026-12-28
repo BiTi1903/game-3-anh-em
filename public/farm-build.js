@@ -5,7 +5,7 @@ import {dropHome,freeSlot,homeGoal,pinHome} from './home-goal.js';
 import {amount as resource} from './resources.js';
 import {versusRows} from './versus.js';
 import {eggName} from './discoveries.js';
-import {buildBonus,builds,furnitureCost,improveBuilding,islandStatus,locationOf,lodging,siteOpen,tend} from './farm.js';
+import {buildBonus,builds,furnitureCost,gates,pointsLeft,pointsText,improveBuilding,islandStatus,locationOf,lodging,siteOpen,tend} from './farm.js';
 import {icon,progress} from './farm-shared.js';
 
 export function farmBuild(app){
@@ -25,6 +25,9 @@ export function farmBuild(app){
  }
  const structures=['Nhà riêng','Thác nước','Hang đá','Đèn sao'];
  function construction(){
+  if(pointsLeft(ui.f,gates.deliver)&&!ui.f.builds[ui.zone].length){
+   dialog('Xây đảo','<p>'+pointsText(ui.f,gates.deliver)+' để xây nhà và đồ trang trí trên đảo. Hái cây trong vườn để có thêm điểm.</p>','',button('dismiss','Để sau')+button('toGarden','Đến vườn',0,false,'gold'));return
+  }
   const working=ui.f.homes[ui.zone].length>0;
   const list=ui.f.builds[ui.zone],limit=islandStatus(ui.f,ui.zone).slots,pearls=user.aquarium?.pearls||0;
   const hasHouse=[...list,...ui.f.vault[ui.zone]].some(b=>b.pet===ui.selected);
@@ -62,6 +65,7 @@ export function farmBuild(app){
  }
  // Buttons of this part. Returns true once a tap is dealt with.
  function buildTaps(op,n,b,e){
+  if(op==='toGarden'){popup.close();app.go(0);return true}
   if(op==='openHome'||op==='pinHome'||op==='dropHome'){
    if(op==='pinHome')pinHome(user,n,Array.from({length:12},(_,i)=>i).find(i=>freeSlot(ui.f,ui.zone,i)));
    if(op==='dropHome')dropHome(user);
@@ -87,7 +91,7 @@ export function farmBuild(app){
    const point=op==='confirmSite'?plotPin:undefined;
    if(!tend(user,ui.selected,fromSlot<0?'build':'moveBuild',n,{area:ui.zone,kind:building,from:fromSlot,point})){
     const feedback=popup.querySelector('.siteEditor button:last-child');
-    if(feedback)feedback.textContent='Vị trí đã chật. Chọn điểm khác trên sơ đồ.';
+    if(feedback)feedback.textContent=ui.f.homes[ui.zone].length?'Pet trên đảo đang làm việc':fromSlot<0&&(user.aquarium?.pearls||0)<furnitureCost(building)?'Chưa đủ ngọc':'Vị trí đã chật. Chọn điểm khác trên sơ đồ.';
     return true
    }
    ui.f=user.farm;

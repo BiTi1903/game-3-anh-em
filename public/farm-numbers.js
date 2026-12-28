@@ -113,7 +113,8 @@ export const land=numbers('garden.land',{area:'garden',title:'Mở thêm hàng c
 });
 
 // '#' in a name stands for the goal.
-const row=r=>r[0].replace('#','…');
+// '@' stands for the garden points of Tàu mây.
+const row=r=>r[0].replace('#','…').replace('@','…');
 export const story=[
  ['Hái cây đầu tiên','harvests',1,2,2],['Đón Pet đầu tiên','pets',1,2,2],['Làm món ở xưởng','cooked',1,4,3],
  ['Giao hàng','delivered',3,6,5],['Mở # tầng mây','opened',3,8,10],['Ấp # loài Pet','pets',5,10,12],
@@ -123,7 +124,7 @@ export const story=[
 export const daily=[['Hái nông sản','harvests',6,3,3],['Nướng bánh, nấu món','cooked',2,4,4],['Giao đơn hàng','delivered',2,5,5],['Đi thám hiểm','trips',1,5,4]];
 export const milestones=[
  ['Hái 1 ô, đón Pet và cho cá ăn','welcome',3,3,3],
- ['Mở Tàu mây, nuôi 2 Pet và gặp 3 loài cá','keeper',3,7,6],
+ ['Đạt @ điểm vườn, nuôi 2 Pet và gặp 3 loài cá','keeper',3,7,6],
  ['Giao tàu, nhận quà Pet và lặn biển','voyager',3,12,10],
  ['Nâng cấp # giống cây','varieties',3,5,4],
  ['Nhận quà # ca làm của Pet','jobs',8,7,6],

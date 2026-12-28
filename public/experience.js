@@ -5,17 +5,19 @@ import {requests,trade} from './farm-numbers.js';
 import {payRate} from './battle-rewards.js';
 
 // One character level for the whole game. The first levels come quickly. From
-// level 15 on, each level takes 100 EXP. No level needs more EXP than under the
+// level 16 on, each level takes 100 EXP. No level needs more EXP than under the
 // old flat 100 a level, so nobody dropped a level when this table arrived.
 const curve=numbers('hero.levels',{area:'hero',title:'Cấp nhân vật',note:'Tổng EXP để đạt mỗi cấp. Tăng số này thì người chơi có thể tụt cấp.'},{
  early:[[20,50,100,170,250,340,440,550,670,800,940,1080,1230],'EXP để đạt',{unit:'EXP',min:1,rising:true,names:Array.from({length:13},(_,i)=>'Cấp '+(i+2))}],
- later:[100,'Từ cấp 15, mỗi cấp thêm',{unit:'EXP',min:1}]
+ later:[100,'Từ cấp 16, mỗi cấp thêm',{unit:'EXP',min:1}],
+ fifteen:[1400,'EXP để đạt cấp 15',{unit:'EXP',min:1,note:'Luôn cao hơn cấp 14 ít nhất 1 EXP.'}]
 });
-export const expFor=level=>level<2?0:curve.early[level-2]??Math.max(curve.early.at(-1),curve.later*(level-1));
+const fifteenth=()=>Math.max(curve.early.at(-1)+1,curve.fifteen);
+export const expFor=level=>level<2?0:curve.early[level-2]??fifteenth()+curve.later*(level-15);
 export function levelOf(xp=0){
  let level=1;
  // Past the table every level costs the same, so start close to the answer.
- if(xp>=expFor(15))level=Math.max(15,Math.floor(xp/curve.later));
+ if(xp>=expFor(15))level=15+Math.floor((xp-fifteenth())/curve.later);
  while(xp>=expFor(level+1))level++;
  return level
 }

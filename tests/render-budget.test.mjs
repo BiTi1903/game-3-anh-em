@@ -269,3 +269,20 @@ test('scenery detail follows the size of the view and the player, not its shorte
  assert.equal(wideScene('auto',1280,600),true);assert.equal(wideScene('auto',768,1024),true);
  assert.equal(wideScene(undefined,932,430),false)
 });
+
+test('Without a GPU the scene moves faster only while something moves and the device keeps up',()=>{
+ const clock=frameBudget({max:60,software:90,brisk:50});
+ let now=1000;
+ const run=(n,ms,moving)=>{for(let i=0;i<n;i++)clock.spent(ms,moving,now+=60)};
+ assert.ok(clock.fps<12);
+ run(12,20,false);assert.ok(clock.fps<12,'standing still keeps the old pace');
+ run(1,20,true);assert.equal(clock.fps,20);
+ run(6,20,false);assert.ok(clock.fps<12,'and so does the moment after a walk');
+ run(1,20,true);assert.equal(clock.fps,20);
+ // A device that falls behind goes back and does not flicker between the two.
+ run(20,80,true);assert.ok(clock.fps<12);
+ run(20,20,true);assert.ok(clock.fps<12);
+ run(170,20,true);assert.equal(clock.fps,20);
+ const slow=frameBudget({max:60,software:90,brisk:50});
+ for(let i=0;i<60;i++){slow.spent(90,true,now+=90);assert.ok(slow.fps<12)}
+});

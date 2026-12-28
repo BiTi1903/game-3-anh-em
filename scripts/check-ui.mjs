@@ -95,7 +95,8 @@ try{
  const book='#discoveryBook[open]';
  await click('#menu [data-act=quests]');await click('[data-act=discoveries]');
  await reachable(book+' [data-card],'+book+' [data-tour]');
- assert.equal(await page.locator(book+' canvas,'+book+' [data-card="0"] i').count(),0);
+ assert.equal(await page.locator(book+' canvas').count(),0);
+ assert.match(await page.getAttribute(book+' [data-card="0"]','aria-label'),/ · Rồng sương/);
  assert.match(await page.innerText(book+' .eggName'),/Rồng sương/);
  assert.match(await page.innerText('.bookDetails'),/Rồng sương/);
  await click('[data-card="1"]');
@@ -164,6 +165,7 @@ try{
  assert.equal(await compare.getAttribute('aria-pressed'),'false');
  await page.locator('.mirror[data-scenery]').waitFor();
  const sheet='#swatch10.looks [data-tier="4"] canvas';
+ await page.locator(sheet).first().scrollIntoViewIfNeeded();
  await page.waitForFunction(q=>{
   const first=document.querySelector(q);
   return first&&first.getContext('2d').getImageData(0,0,100,100).data.some(v=>v)
@@ -178,7 +180,8 @@ try{
  assert.equal(await page.locator('#swatch10 [data-tier="4"]:visible').count(),0);
  await click('#modal .exit');
  await click('[data-act=cameraMenu]');await click('[data-act=soloPhoto]');
- await reachable('#snap10,#printName,.camTools button,.pickTabs button');
+ await reachable('#snap10,#printName,.camTools button');
+ for(const tab of await page.locator('.pickTabs button').all()){await tab.scrollIntoViewIfNeeded();assert.ok(await tab.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))}))};
  await page.setViewportSize({width:390,height:844});
  assert.ok(await page.locator('#snap10').evaluate(el=>{
   const b=el.getBoundingClientRect();return el.contains(document.elementFromPoint(b.left+b.width/2,b.bottom-3))
@@ -485,7 +488,7 @@ try{
  assert.equal(await page.locator('.residents .wild').count(),0);
  assert.equal(await page.locator('.wanderer').count(),1);
  assert.equal(await page.locator('.wanderer[data-index="1"]').count(),0);
- assert.match(await page.locator('.residents [data-index="1"] .tripClock').innerText(),/\d+p \d{2}s|Nhận/);
+ assert.match(await page.locator('.residents [data-index="1"] .tripClock').innerText(),/\d+p \d{2}s|\d+:\d{2}|Nhận/);
  const pet='.residents [data-index="2"]';
  const residentButton=await page.locator(pet).elementHandle();
  const residentRig=await page.locator('.clearing .petWorld').elementHandle();
@@ -547,7 +550,7 @@ try{
  assert.equal(afterJob.homes[0][0].id,2);
  assert.equal(afterJob.stock[0],beforeJob.stock[0]-1);
  assert.deepEqual(afterJob.plots,beforeJob.plots);
- assert.match(await page.innerText('.residents .working .tripClock'),/\d+p \d{2}s|Nhận/);
+ assert.match(await page.innerText('.residents .working .tripClock'),/\d+p \d{2}s|\d+:\d{2}|Nhận/);
  assert.ok(await page.locator('.carePanel [data-farm=gather]').isDisabled());
  await click('.residents .traveling');
  await click('.carePanel [data-farm=nursery]');

@@ -2,10 +2,11 @@
 import {dishes} from './fish-food.js';
 import {reefHints} from './play-guide.js';
 import {fishAction} from './world.js';
+import {evolve} from './reef-numbers.js';
 import {biomes,fishUpgrade,pairing,schoolMatches} from './aquarium.js';
 import {rewardTap} from './scene-ui.js';
 import {homeGoal} from './home-goal.js';
-import {btn,closeBook} from './fish-words.js';
+import {btn,closeBook,fishName} from './fish-words.js';
 
 export function fishTaps(app){
  const {
@@ -106,7 +107,7 @@ export function fishTaps(app){
   if(op==='pair'){
    if(levelLock(2)){book.close();say(levelLock(2));return}
    if(!(ui.access&16)){
-    paint('<div class="reefHead"><h3>Lai tạo</h3>'+closeBook+'</div><p>Nuôi hai cá đến cấp 2 để mở Lai tạo. Mỗi cá cần 3 bữa.</p>'+btn('tab','Xem đàn cá'));
+    paint('<div class="reefHead"><h3>Lai tạo</h3>'+closeBook+'</div><p>Cần hai cá cấp 2 để mở Lai tạo. Mỗi cá cần '+evolve.level+' điểm lớn.</p><p>'+[...tank.fish,...tank.reserve].sort((a,b)=>b.meals-a.meals).slice(0,2).map(f=>fishName(f)+(f.meals<evolve.level?' còn thiếu '+(evolve.level-f.meals)+' điểm':' đã đạt cấp 2')).join('<br>')+'</p><p>Mỗi bữa thêm: '+dishes.map(d=>d.name+' +'+d.growth).join(', ')+'.</p>'+btn('tab','Xem đàn cá'));
     return
    }
    ui.target=id;

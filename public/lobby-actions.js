@@ -1,7 +1,7 @@
 // Every button of the lobby by its data-act, and the keys.
 import {cover} from './nest-loading.js';
 import {fameTips} from './fame-tips.js';
-import {missionTarget} from './mission-panel.js';
+import {kitchenWish,missionTarget} from './mission-panel.js';
 import {emblem} from './farm-art.js';
 import {tend} from './farm.js';
 import {controlsLayout} from './preferences.js';
@@ -12,7 +12,7 @@ import {symbol} from './symbols.js';
 import {showPrizes} from './unlocks.js';
 import {offline} from './profile.js';
 import {places} from './places.js';
-import {claimGifts,featureOf,goals,hintGoal,journeyPanel} from './journey.js';
+import {claimGifts,featureOf,goals,hintGoal,journeyPanel,pinGoal} from './journey.js';
 import {ic,names} from './art.js';
 import {bloomMapIds} from './arena-config.js';
 
@@ -70,7 +70,7 @@ export function lobbyActions(app){
    perform(ui.connection?'duel':'create',{duel:3,seats:ui.seats})
   },
   visits:()=>app.plaza.openList(),
-  farm:()=>visitFarm(),workshop:()=>visitFarm({workshop:true}),
+  farm:()=>visitFarm(),workshop:()=>visitFarm({spot:'mill'}),
   profile,characters,dress:()=>openEditor(),pets:()=>visitFarm({album:true}),hatchery:()=>!closed('pets')&&visitFarm({hatchery:true}),poses:()=>openEditor('poses'),guns,quests,wallet,gems:()=>canTopup()?topup():wallet(),topup,help,settings,map:()=>openMode(loadArena,maps),close,invite,leave,pause,home,again,
   lastPrizes(){showPrizes(user.lastRewards)},
   revisit(){close();openBook('intro')},
@@ -92,12 +92,18 @@ export function lobbyActions(app){
   compareGrowth,
   journey:()=>panel('Cấp nhân vật',journeyPanel(user,act,ic('star')),'journey'),
   goalGo(i){close();goDoor(goals[i].feature,goals[i].id)},
+  goalPin(i){pinGoal(user,goals[i].id);save();tone('guide');handlers.journey()},
   goalHint(){const goal=hintGoal(user);if(goal)return goDoor(goal.feature,goal.id);handlers.journey()},
   levelGift(){
    const {count,coins,gems}=claimGifts(user);if(!count)return;
    refresh();handlers.journey();tone('reward');toast('Đã nhận '+(count>1?count+' mốc quà: ':'')+fmt(coins)+' vàng, '+gems+' kim cương')
   },
-  questGo(i){handlers[missionTarget(missions[i][0],user.daily,user)]()},
+  questGo(i){
+   const key=missions[i][0],to=missionTarget(key,user.daily,user),feature=featureOf(to);
+   if(closed(to)||feature&&!(ui.connection&&!owner())&&locked(feature))return;
+   if(to==='kitchen'){if(!ui.running&&!ui.busy)openKitchen('',kitchenWish(key));return}
+   handlers[to]()
+  },
   reward(i){const [k,,n,c,g]=missions[i];if(user.daily[k]<n||user.daily.claimed.includes(k))return;user.coins+=c;user.gems+=g;user.daily.claimed.push(k);refresh();quests();tone('reward')},
   eggGift(){
    if(!tend(user,0,'questEgg'))return;

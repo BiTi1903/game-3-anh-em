@@ -9,7 +9,6 @@ import {
  orderStars,oven,points,pointsText,press,pressCost,pressSeconds,recipes,seedFoodYield,shipments,store,stored,syrupFood,tend,trade,visitor
 } from './farm.js';
 import {exp} from './experience.js';
-import {lockText} from './journey.js';
 import {pinned} from './garden-guide.js';
 import {glyph} from './scene-ui.js';
 import {art,farmIcon} from './farm-art.js';
@@ -17,7 +16,7 @@ import {heroExp,progress,sortedSeeds,step} from './farm-shared.js';
 import {money} from './format.js';
 
 export function farmWorkshop(app){
- const {ui,user,page,popup,refresh,tone,levelOf,open,unlocked,lockReason,newKeeper,notice,missing,reserved,reward}=app;
+ const {ui,user,page,popup,refresh,tone,levelOf,unlocked,lockReason,cargoLock,newKeeper,notice,missing,reserved,reward}=app;
  // Batches chosen for a crop in the mill. Left alone, one tap grinds all it can.
  const batchPick=new Map();
  function ingredient(i,n=1){
@@ -36,7 +35,7 @@ export function farmWorkshop(app){
  }
  function pantry(){
   const dishes=ui.f.goods.map((v,i)=>v?button('serve',recipes[i].name+' × '+v+'<small>Đổi lấy '+recipes[i].food+' phần ăn</small>',i,!fitsLarder(ui.f,recipes[i].food)):'').join('');
-  return dishes?'<h3>Thành phẩm</h3><div class="farmStock">'+dishes+'</div>'+button('dispatch','Gửi tàu ›'):''
+  return dishes?'<h3>Thành phẩm</h3><div class="farmStock">'+dishes+'</div>'+button('dispatch',cargoLock()?'Gửi tàu<small>'+cargoLock()+'</small>':'Gửi tàu ›',0,!!cargoLock()):''
  }
  function pinButton(kind,i){
   const pin=pinned(ui.f,user.farmPin);
@@ -89,8 +88,7 @@ export function farmWorkshop(app){
    .map((recipe)=>'<article><b>'+recipe.name+' · '+span(cookSeconds(recipe,levelOf(ui.id),helperSkill)*1000)+'</b><div class="uses">'+needs(recipe.uses)+'</div>'+pinButton('recipe',recipe.i)+button('cook',recipe.i?'Làm · Cất kho':'Nấu +'+recipe.food+' phần',recipe.i,!enough(ui.f,recipe.uses)||ui.f.queue.length>=max)+'</article>').join('')+'</div>'
  }
  function dock(){
-  if(!open('cargo')&&!ui.f.cargo)return '<p>'+lockText('cargo')+'.</p>';
-  if(ui.f.harvests<gates.crate)return '<p>'+pointsText(ui.f,gates.crate)+' để mở Tàu mây.</p>';
+  if(cargoLock())return '<p>'+cargoLock()+'.</p>';
   const helperSkill=activePetSkill(ui.f);
   const parcels=shipments.map((pair,i)=>pair.every(k=>recipes[k].need<=ui.f.harvests)?
    '<article><div><b>'+pair.map(k=>recipes[k].name+' × '+ui.f.goods[k]).join(' + ')+'</b><small>Gửi mỗi món 1 · +'+trade.pearls[i]+' ngọc · +'+orderStars(trade.crate[i],helperSkill)+' sao</small></div>'+
@@ -115,9 +113,9 @@ export function farmWorkshop(app){
  function market(){
   const v=visitor(ui.f,serverNow());
   if(ui.f.harvests<gates.deliver)return '<div class="lockedPort">'+farmIcon(2)+'<h3>Chuyến hàng đầu tiên</h3><p>'+pointsText(ui.f,gates.deliver)+' để mở bến giao hàng và nâng cấp kho, lò.</p>'+progress(ui.f.harvests,gates.deliver)+button('tab','Về gieo hạt',0,false,'gold')+'</div>';
-  const bar=ui.f.harvests<gates.crate||!open('cargo')&&!ui.f.cargo?'':'<div class="farmTools segments">'+button('port','Đơn vườn',0,false,!ui.shipping?'gold':'')+
+  const bar=cargoLock()?'':'<div class="farmTools segments">'+button('port','Đơn vườn',0,false,!ui.shipping?'gold':'')+
    button('port','Tàu mây'+(ui.f.cargo?' · '+timer(ui.f.cargo.ready,'Sẵn sàng',true):''),1,false,ui.shipping?'gold':'')+'</div>';
-  if(ui.shipping&&(open('cargo')||ui.f.cargo))return bar+dock();
+  if(ui.shipping&&!cargoLock())return bar+dock();
   const helperSkill=activePetSkill(ui.f);
   const guestBonus=orderStars(0,helperSkill);
   // Leads to the pot that already grows this crop, or to an empty one.

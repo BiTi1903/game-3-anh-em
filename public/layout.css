@@ -403,6 +403,10 @@ body .gameWindow .body button.yellow:enabled{background:var(--ui-go);color:var(-
 .picker{grid-column:1/-1;min-width:0;display:grid;gap:6px}
 .picker>div{position:relative;display:flex;gap:6px;overflow:auto hidden;scrollbar-width:none;overscroll-behavior-x:contain;scroll-behavior:smooth}
 .picker>div::-webkit-scrollbar{display:none}
+/* A soft edge says that the row goes on. */
+.picker>.pickTabs.more{mask-image:linear-gradient(90deg,#000 calc(100% - 40px),#0003)}
+.picker>.pickTabs.less{mask-image:linear-gradient(90deg,#0003,#000 40px)}
+.picker>.pickTabs.more.less{mask-image:linear-gradient(90deg,#0003,#000 40px calc(100% - 40px),#0003)}
 body #modal .picker button{flex:none;margin:0;color:var(--ui-text);background:#fff;border:2px solid var(--ui-soft-edge);box-shadow:none}
 body #modal .pickTabs button{min-height:44px;padding:0 12px;border-radius:14px;font:750 14px/1 Nunito,sans-serif;white-space:nowrap}
 body #modal .pickRow button{display:grid;grid-template-rows:48px auto;justify-items:center;align-items:center;align-content:start;gap:2px;width:76px;height:94px;padding:4px 3px;border-radius:14px;font:700 12px/1.15 Nunito,sans-serif;text-align:center}
