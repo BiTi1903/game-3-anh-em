@@ -1,7 +1,7 @@
-import {ic} from './art.js?v=36dd6ad840dd';
-import {money} from './format.js?v=36dd6ad840dd';
-import {missions} from './growth.js?v=36dd6ad840dd';
-import {purse} from './shop-numbers.js?v=36dd6ad840dd';
+import {ic} from './art.js?v=48ce07992fe1';
+import {money} from './format.js?v=48ce07992fe1';
+import {missions} from './growth.js?v=48ce07992fe1';
+import {purse} from './shop-numbers.js?v=48ce07992fe1';
 // Gold or diamonds: what a thing of Tổ Ấm costs, whether the player can pay, and
 // the same picture for each of the two wherever a price stands. `q` is a piece or
 // a finish, `user` holds coins and gems.
@@ -11,6 +11,8 @@ export const costOf=q=>q.free?0:q.gems||q.price;
 export const units={coin:'vàng',gem:'kim cương'};
 export const lacks=(q,user)=>Math.max(0,costOf(q)-((q.gems?user.gems:user.coins)||0));
 export const canPay=(q,user)=>!lacks(q,user);
+// Gold first, then diamonds, the cheapest of each in front.
+export const byPrice=(a,b)=>!!a.gems-!!b.gems||costOf(a)-costOf(b);
 export const amount=(n,kind='coin')=>'<span class="nsGold'+(kind==='gem'?' nsGem':'')+'">'+ic(kind)+money(n)+'</span>';
 export const tag=q=>q.free?'<small>Miễn phí</small>':amount(costOf(q),kindOf(q));
 export const say=q=>q.free?'miễn phí':money(costOf(q))+' '+units[kindOf(q)];

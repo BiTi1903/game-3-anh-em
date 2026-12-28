@@ -1,10 +1,11 @@
-import {numbers,table,derive} from './numbers.js?v=36dd6ad840dd';
-import {sets} from './nest-treasure.js?v=36dd6ad840dd';
-import {special} from './nest-special.js?v=36dd6ad840dd';
-import {purse} from './shop-numbers.js?v=36dd6ad840dd';
-import {vipJobs,ruleNames} from './nest-vip.js?v=36dd6ad840dd';
-import {hangs,heightOf} from './nest-tops.js?v=36dd6ad840dd';
-export {nestPay} from './nest-pay.js?v=36dd6ad840dd';
+import {numbers,table,derive} from './numbers.js?v=48ce07992fe1';
+import {sets} from './nest-treasure.js?v=48ce07992fe1';
+import {special} from './nest-special.js?v=48ce07992fe1';
+import {purse} from './shop-numbers.js?v=48ce07992fe1';
+import {vipJobs,ruleNames} from './nest-vip.js?v=48ce07992fe1';
+import {hangs,heightOf} from './nest-tops.js?v=48ce07992fe1';
+import {gradeOf} from './nest-grades.js?v=48ce07992fe1';
+export {nestPay} from './nest-pay.js?v=48ce07992fe1';
 // Everything that can stand in Tổ Ấm and what it costs. The page and the server
 // read the same tables. Ids are saved in player profiles: never rename one.
 
@@ -382,6 +383,7 @@ export const items=Object.fromEntries([...rows.trim().split('\n'),...rare,...fan
  return [id,{id,name,cat,w:num(w),d:num(d),h:num(h),price:num(price),gems:stones[id]||extra.g||0,comfort:num(comfort),level:num(level),kind,style,tags:tags.split(','),
   free:basics.has(id)?1:0,top:heightOf(id),hang:hangs[id]||null,lamp:extra.l??0,seat:extra.q||0,lie:extra.b||0,up:extra.u||0,live:!!extra.a}]
 }));
+for(const q of Object.values(items)){const set=sets.find(k=>k.ids.includes(q.id));q.tier=gradeOf(q,set&&{grade:set.grade,prize:set.ids.at(-1)===q.id})}
 const gold={unit:'vàng'},stars={unit:'điểm'},step={unit:'cấp',min:1,max:15};
 const split=keep=>Object.fromEntries(Object.entries(items).filter(([,q])=>!q.level===keep&&!q.gems)),worth={price:['Giá',{...gold,min:1}],comfort:['Điểm ấm cúng',stars]};
 table('nest.items',{area:'nest',title:'Đồ trang trí',note:'Món miễn phí đặt bao nhiêu cũng được. Giá của nó chỉ dùng để tính giá nâng sao.',name:i=>i.name},split(false),{...worth,level:['Mở ở cấp nhà',step],free:['Miễn phí',{max:1,choices:['Không','Có']}]});

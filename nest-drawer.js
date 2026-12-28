@@ -1,10 +1,10 @@
 // The panel for work in the home: the shelves of the shop, the tools of the builder and the paints.
-import {items,levels,levelForFloor} from './nest-data.js?v=36dd6ad840dd';
-import {lotOf,storey} from './nest-rules.js?v=36dd6ad840dd';
-import {ladders} from './nest-ladder.js?v=36dd6ad840dd';
-import * as view from './nest-view.js?v=36dd6ad840dd';
-import {icon,money} from './nest-view.js?v=36dd6ad840dd';
-import {kindOf,units} from './nest-price.js?v=36dd6ad840dd';
+import {items,levels,levelForFloor} from './nest-data.js?v=48ce07992fe1';
+import {lotOf,storey} from './nest-rules.js?v=48ce07992fe1';
+import {ladders} from './nest-ladder.js?v=48ce07992fe1';
+import * as view from './nest-view.js?v=48ce07992fe1';
+import {icon,money} from './nest-view.js?v=48ce07992fe1';
+import {kindOf,units} from './nest-price.js?v=48ce07992fe1';
 
 const tools=[['room','Phòng'],['deck','Sân thượng'],['join','Nối'],['wall','Tường'],['door','Cửa'],['tile','Nền'],['roof','Mái'],['ground','Đất'],['erase','Xóa']];
 export function nestDrawer(app){
@@ -19,7 +19,7 @@ export function nestDrawer(app){
   else if(ui.mode==='deco'&&ui.held){kind='held';const plus=gain(),next=mine()&&levels[ui.level];html=view.inspector(ui.held,{...s,ghost:ui.ghost,shut:ui.ghost?app.shutBy(ui.held.id):null,effects:ui.ghost?effects():[],part:ui.panel,room:room()-ui.home.items.length+1,gain:plus,short:next?Math.max(0,next.need-ui.score.total-plus):-1,stock:(ui.state.own[ui.held.id]||0)-(s.placed[ui.held.id]||0),told:ui.told===ui.held.n?icon('check')+'Đã mua · còn '+money(items[ui.held.id].gems?user.gems:user.coins)+' '+units[kindOf(items[ui.held.id])]:''})}
   else if(ui.mode==='deco'){
    kind='deco:'+ui.tab;const all=view.listOf(ui.tab,{...s,job:ui.ctx.job,ask:ui.ask});
-   html=view.tabRow(ui.tabs,ui.tab,'Loại đồ',rareNow()?'bau':'',mine()?view.newTabs(ui.tabs,s):[])+list(kind,ui.tab==='bau'?view.treasury(ladders(ui.state,user),ui.state):isShelf(ui.tab)||ui.tab==='xe'?view.fineShelf(all,{...s,coin:ui.coin}):all.length?'<div class="nsCards">'+all.map(id=>view.card(id,s)).join('')+'</div>':'<p class="nsNote">'+(ui.tab==='kho'?'Kho đang trống. Đồ mua thêm, đồ được tặng và đồ bạn cất đi sẽ nằm ở đây.':'Chưa có món nào.')+'</p>')
+   html=view.tabRow(ui.tabs,ui.tab,'Loại đồ',rareNow()?'bau':'',mine()?view.newTabs(ui.tabs,s):[])+list(kind,ui.tab==='bau'?view.treasury(ladders(ui.state,user),ui.state):isShelf(ui.tab)||ui.tab==='xe'?view.fineShelf(all,{...s,coin:ui.coin}):all.length?view.shelf(ui.tab,all,s):'<p class="nsNote">'+(ui.tab==='kho'?'Kho đang trống. Đồ mua thêm, đồ được tặng và đồ bạn cất đi sẽ nằm ở đây.':'Chưa có món nào.')+'</p>')
   }else if(ui.mode==='build'){
    const tool=ui.tool,chosen=ui.want||{door:ui.skin.o,roof:'r'+ui.home.roof[0],ground:'g'+ui.home.ground}[tool];
    kind='build:'+tool;

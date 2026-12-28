@@ -1,8 +1,8 @@
-import * as T from './three.module.min.js?v=36dd6ad840dd';
-import {walls,floors,grounds} from './nest-data.js?v=36dd6ad840dd';
-import {dress} from './nest-paint.js?v=36dd6ad840dd';
-import {N,M,tau,tone,petals,starAt,rare,tall as tallRare,gloss as rareGloss,night as rareNight} from './nest-patterns.js?v=36dd6ad840dd';
-import {manorSkins,manorTall,manorGloss,manorNight,clear} from './nest-manor-skins.js?v=36dd6ad840dd';
+import * as T from './three.module.min.js?v=48ce07992fe1';
+import {walls,floors,grounds} from './nest-data.js?v=48ce07992fe1';
+import {dress} from './nest-paint.js?v=48ce07992fe1';
+import {N,M,tau,tone,petals,starAt,rare,tall as tallRare,gloss as rareGloss,night as rareNight} from './nest-patterns.js?v=48ce07992fe1';
+import {manorSkins,manorTall,manorGloss,manorNight,clear} from './nest-manor-skins.js?v=48ce07992fe1';
 const tall=new Set([...tallRare,...manorTall]),gloss={...rareGloss,...manorGloss},night={...rareNight,...manorNight};
 // Wallpaper, floors and grass, drawn on a canvas. One picture covers two metres
 // and repeats without a seam. Swatches in the panels use the same pictures.
