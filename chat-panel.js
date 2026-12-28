@@ -1,5 +1,5 @@
-import {messageLine} from './stickers.js?v=73cc03afec8d';
-import {festCode} from './nest-fest.js?v=73cc03afec8d';
+import {messageLine} from './stickers.js?v=4d1a19b6e784';
+import {festCode} from './nest-fest.js?v=4d1a19b6e784';
 
 const clock=at=>new Date(at).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
 // Keep existing rows and the place the player is reading while messages arrive
