@@ -57,6 +57,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Tổ Ấm: xuống xe hiện hai nút **Về chỗ cũ** và **Để tại đây**. Khách lái xong, kể cả khi tới cầu, thì xe tự về chỗ cũ (PR 142). Chưa thử bằng hai máy thật.
 - Tổ Ấm: sửa theo báo cáo đồ họa, hết đốm trắng xuyên tường, mái đêm đều màu, ba nhà khởi đầu gọn hơn (PR 141). Chưa thử trên điện thoại thật.
 - Tổ Ấm: giữ sẵn bóng đồ đứng yên, bóng nắng sâu hơn, Pet và bạn bè có bóng, bảng **Thêm** và dụng cụ xây xếp lại (PR 140). Chưa đo trên điện thoại thật và máy có card đồ họa.
 - Đã đối chiếu 32 mục và phần hiệu suất trong ba báo cáo ngày 28/12, sửa các mục đúng (PR 139). Tổ Ấm trên máy không có GPU đi và xoay mượt gần gấp đôi, vào nhà nhanh hơn. Chưa thử trên điện thoại thật.
@@ -78,7 +79,6 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Tổ Ấm: ngoại cảnh mới có cực quang quanh năm, ngân hà xoay dưới đảo, 12 cung hoàng đạo, trời ngọc trai ban ngày, thác quanh đảo. Chưa đo độ mượt trên điện thoại thật.
 - Thời trang: bốn cặp set đồ bơi, nền Bãi biển nắng. Chưa thử độ mượt trên điện thoại thật.
 - Tổ Ấm: nút quay lại ở nhà người khác chạy hiệu ứng Tele về nhà, vòng sáng Tele nằm đúng mặt đất. Chưa thử trên điện thoại thật.
-- Tổ Ấm: khách lái xe của chủ nhà tới cầu thì xe về chỗ cũ, khách đi bộ qua. Chưa thử bằng hai máy thật.
 - Sảnh: Tổ Ấm lên bãi cỏ cạnh Vườn Hộ Vệ, Danh Vọng xuống thanh dưới. Chưa thử trên điện thoại thật.
 - Tổ Ấm: đồ bay không xuyên nhà, ngoại cảnh đổi phía mỗi đợt, có lời mời đưa camera tới ngắm thú ngân hà, rồng, cá voi. Chưa thử trên điện thoại thật.
 - Tổ Ấm: **Dời cả nhà** tới, lùi, trái, phải, 100 vàng mỗi ô, xem trước rồi mới trả. Chưa thử kéo nhà trên điện thoại thật.
