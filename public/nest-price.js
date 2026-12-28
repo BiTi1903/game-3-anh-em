@@ -11,6 +11,8 @@ export const costOf=q=>q.free?0:q.gems||q.price;
 export const units={coin:'vàng',gem:'kim cương'};
 export const lacks=(q,user)=>Math.max(0,costOf(q)-((q.gems?user.gems:user.coins)||0));
 export const canPay=(q,user)=>!lacks(q,user);
+// Gold first, then diamonds, the cheapest of each in front.
+export const byPrice=(a,b)=>!!a.gems-!!b.gems||costOf(a)-costOf(b);
 export const amount=(n,kind='coin')=>'<span class="nsGold'+(kind==='gem'?' nsGem':'')+'">'+ic(kind)+money(n)+'</span>';
 export const tag=q=>q.free?'<small>Miễn phí</small>':amount(costOf(q),kindOf(q));
 export const say=q=>q.free?'miễn phí':money(costOf(q))+' '+units[kindOf(q)];
