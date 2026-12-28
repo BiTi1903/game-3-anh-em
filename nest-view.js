@@ -1,28 +1,28 @@
-import {hasTint,hasWood} from './nest-models.js?v=ded8bd4f2f74';
-import {useOf} from './nest-use.js?v=ded8bd4f2f74';
-import {isRow} from './nest-rows.js?v=ded8bd4f2f74';
-import {airWords,nextSky} from './nest-weather.js?v=ded8bd4f2f74';
-import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=ded8bd4f2f74';
-import {ic} from './art.js?v=ded8bd4f2f74';
-import {isStair,levelForFloor,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js?v=ded8bd4f2f74';
-import {bySquare,comfortOf,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=ded8bd4f2f74';
-import {manors} from './nest-manors.js?v=ded8bd4f2f74';
-import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js?v=ded8bd4f2f74';
-import {kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=ded8bd4f2f74';
-import {isSpecial} from './nest-spells.js?v=ded8bd4f2f74';
-import {shelfIds} from './nest-special.js?v=ded8bd4f2f74';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=ded8bd4f2f74';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=ded8bd4f2f74';
-import {sets,goals} from './nest-treasure.js?v=ded8bd4f2f74';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=ded8bd4f2f74';
-import {symbol} from './symbols.js?v=ded8bd4f2f74';
-import {emblem} from './nest-emblem.js?v=ded8bd4f2f74';
-import {parts as lessonParts,partsOf} from './nest-guide.js?v=ded8bd4f2f74';
-import {picture} from './nest-guide-art.js?v=ded8bd4f2f74';
-import {petNames} from './pet-names.js?v=ded8bd4f2f74';
-import {places} from './places.js?v=ded8bd4f2f74';
-import {shares} from './nest-share.js?v=ded8bd4f2f74';
-import {money} from './format.js?v=ded8bd4f2f74';
+import {hasTint,hasWood} from './nest-models.js?v=675a31bcedd5';
+import {useOf} from './nest-use.js?v=675a31bcedd5';
+import {isRow} from './nest-rows.js?v=675a31bcedd5';
+import {airWords,nextSky} from './nest-weather.js?v=675a31bcedd5';
+import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=675a31bcedd5';
+import {ic} from './art.js?v=675a31bcedd5';
+import {isStair,levelForFloor,levelForStorey,rails,tall,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js?v=675a31bcedd5';
+import {bySquare,comfortOf,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=675a31bcedd5';
+import {manors} from './nest-manors.js?v=675a31bcedd5';
+import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js?v=675a31bcedd5';
+import {kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=675a31bcedd5';
+import {isSpecial} from './nest-spells.js?v=675a31bcedd5';
+import {shelfIds} from './nest-special.js?v=675a31bcedd5';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=675a31bcedd5';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=675a31bcedd5';
+import {sets,goals} from './nest-treasure.js?v=675a31bcedd5';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=675a31bcedd5';
+import {symbol} from './symbols.js?v=675a31bcedd5';
+import {emblem} from './nest-emblem.js?v=675a31bcedd5';
+import {parts as lessonParts,partsOf} from './nest-guide.js?v=675a31bcedd5';
+import {picture} from './nest-guide-art.js?v=675a31bcedd5';
+import {petNames} from './pet-names.js?v=675a31bcedd5';
+import {places} from './places.js?v=675a31bcedd5';
+import {shares} from './nest-share.js?v=675a31bcedd5';
+import {money} from './format.js?v=675a31bcedd5';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  moon:'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z',
@@ -42,6 +42,7 @@ const paths={
  layers:'M12 3 2.500 8 12 13l9.500-5zM2.500 12.500l9.500 5 9.500-5M2.500 17l9.500 5 9.500-5',
  wallcut:'M3 20V9l6-4v15M3 20h18M21 20v-6h-8',wallfull:'M3 20V7l9-4 9 4v13zM12 3v17',walllow:'M3 20v-5h18v5zM3 15l4-3h10l4 3',
  gem:'M7 4h10l4 6-9 11L3 10zM3 10h18M12 4l-3 6 3 11 3-11z',
+ deck:'M2 11h20M4 11v9h16v-9M4 11V6M9 11V6M15 11V6M20 11V6M3 6h18',
  roof:'M2 12 12 4l10 8M5 10v10h14V10M10 20v-5h4v5',top:'M4 4h16v16H4zM4 11h8V4M12 11v3M12 20v-3',
  swing:'M12 6v12M4 9c4-3 12-3 16 0M20 9l-4.500.5M20 9l-.5-4M20 16c-4 3-12 3-16 0M4 16l4.500-.500M4 16l.500 4',
  camera:'M3 8h4l2-3h6l2 3h4v12H3zM8.500 13.500a3.500 3.500 0 1 0 7 0 3.500 3.500 0 1 0-7 0',
@@ -125,6 +126,7 @@ const toolSkins={roof:'r',door:'o',ground:'g'};
 export const toolGrid=(tools,on,state)=>'<div class="nsKit" role="group" aria-label="Dụng cụ" data-count="'+tools.length+'">'+tools.map(([k,t])=>'<button data-tab="'+k+'" aria-pressed="'+(k===on)+'">'+icon(k)+'<span>'+t+'</span>'+dot(state&&toolSkins[k]&&newSkins(state,toolSkins[k]).length)+'</button>').join('')+'</div>';
 export const floorPicker=(key,open,tip,follow)=>'<div class="nsBlueprint">'+tip+
  '<button data-do="samples" aria-expanded="'+!!open+'" aria-label="Đổi sàn, đang dùng '+(follow?'mẫu theo sàn bên cạnh':skinOf(key).name)+'">'+(follow?icon('join'):skinArt(key))+'<b>'+(follow?'Theo sàn bên cạnh':skinOf(key).name)+'</b>'+icon('back')+'</button></div>';
+export const railRow=on=>'<div class="nsScope" data-row="rail" role="group" aria-label="Lan can">'+rails.map((t,i)=>'<button data-rail="'+i+'" aria-pressed="'+(i===on)+'">'+t+'</button>').join('')+'</div>';
 export const followRow=on=>'<button class="nsFollow" data-do="follow" aria-pressed="'+!!on+'">'+icon('join')+'<span><b>Theo sàn bên cạnh</b><small>Tự lát cùng mẫu với sàn sát bên</small></span></button>';
 // ---- What is still unfinished ----
 export const flawRow=n=>'<button class="nsFlaws" data-do="review">'+icon('alert')+'<span>Còn '+n+' chỗ chưa xong</span><b>Xem</b></button>';
@@ -144,8 +146,8 @@ export const eraser=(text,can)=>'<div class="nsErase">'+icon('erase')+'<p>'+text
 function flight(id,f,state,stock){
  const next=levelForFloor(f+1);
  if(!next)return {locked:true,text:'Đặt ở T'+f+' để lên T'+(f+1)};
- const need=Math.max(next,stock>0?0:items[id].level),locked=state.level<need;
- return {locked,text:'T'+(f+1)+' → T'+(f+2)+' · '+(locked?'Cần nhà':'Nhà')+' cấp '+need}
+ const need=Math.max(next,stock>0?0:items[id].level),locked=state.level<need,onTop=levels[Math.max(need,state.level)-1].full<=f+1;
+ return {locked,text:'T'+(f+1)+' → '+(onTop?'Sân thượng':'T'+(f+2))+' · '+(locked?'Cần nhà':'Nhà')+' cấp '+need}
 }
 export function card(id,{state,placed,free,chosen,f=0,compact=false}){
  const q=items[id],stock=(state.own[id]||0)-(placed[id]||0),step=!free&&isStair(id)?flight(id,f,state,stock):null,shut=step?step.locked:!free&&q.level>state.level&&stock<1;
@@ -182,7 +184,7 @@ export const catalogue=o=>sheet('Tất cả loại đồ','<label class="nsFind"
 // ---- Short words over the home ----------------------------------------------------
 // The words fit what the player holds: fingers or a mouse.
 const words={
- room:['Kéo để vẽ phòng, sát phòng cũ thì tự nối.'],join:['Kéo tường để nới phòng. Chạm tường giữa hai phòng để thông.','Kéo tường để nới phòng. Bấm tường giữa hai phòng để thông.'],wall:['Kéo theo đường kẻ, gần tường khác thì tự nối.'],door:['Chạm mảng tường trống để gắn, chạm lại để tháo.'],tile:['Kéo từ gạch có sẵn để lát nối tiếp.'],
+ deck:['Kéo trên nóc nhà để lát sân thượng.'],room:['Kéo để vẽ phòng, sát phòng cũ thì tự nối.'],join:['Kéo tường để nới phòng. Chạm tường giữa hai phòng để thông.','Kéo tường để nới phòng. Bấm tường giữa hai phòng để thông.'],wall:['Kéo theo đường kẻ, gần tường khác thì tự nối.'],door:['Chạm mảng tường trống để gắn, chạm lại để tháo.'],tile:['Kéo từ gạch có sẵn để lát nối tiếp.'],
  erase:['Chạm để xóa tường, kéo để xóa vùng.'],roof:['Mái tự ôm theo tường nhà.'],ground:['Chọn mặt đất quanh nhà.'],
  deco:['Chạm món đồ trong nhà để sửa, hoặc chọn món mới.','Bấm món đồ trong nhà để sửa, hoặc chọn món mới.'],held:['Kéo món đồ để dời. Chạm chỗ trống để xong.','Kéo món đồ để dời. Bấm chỗ trống để xong.'],ghost:['Kéo món đồ tới chỗ ưng ý.'],
  'w:one':['Chạm từng mảng tường, hoặc kéo dọc tường để dán liền nhiều mảng.','Bấm từng mảng tường, hoặc kéo dọc tường để dán liền nhiều mảng.'],'w:line':['Chạm một bức tường, cả bức đổi theo.','Bấm một bức tường, cả bức đổi theo.'],
@@ -315,14 +317,14 @@ const fact=(a,b,c)=>'<li><span>'+a+'</span><b>'+b+'</b>'+(c?'<em>'+c+'</em>':'')
 function gains(state,count){
  const now=levels[state.level-1],next=levels[state.level],row=fact;
  const fresh=Object.values(items).filter(q=>q.level===state.level+1).length+[walls,floors,roofs,grounds,openings].flat().filter(q=>q?.level===state.level+1&&!q.only&&!q.manor).length;
- return '<ul class="nsFacts">'+row('Khu đất',now.w+' × '+now.d+' m',next.w*next.d>now.w*now.d?next.w+' × '+next.d+' m':'')+row('Số tầng',now.floors,next.floors>now.floors?next.floors:'')+row('Sức chứa',count+'/'+now.room+' món',next.room+' món')+(fresh?row('Đồ mới trong cửa hàng','',fresh+' món'):'')+sets.filter(q=>q.level===state.level+1).map(q=>row('Kho báu mới','',q.name)).join('')+ranks.filter(q=>q.level===state.level+1).map(q=>row('Khách quý mới','',q.name)).join('')+Object.values(manors).filter(q=>q.level===state.level+1).map(q=>row('Mẫu nhà mới','',q.name)).join('')+'</ul>'
+ return '<ul class="nsFacts">'+row('Khu đất',now.w+' × '+now.d+' m',next.w*next.d>now.w*now.d?next.w+' × '+next.d+' m':'')+row('Số tầng',now.full,next.full>now.full?next.full:'')+(next.floors-next.full>now.floors-now.full?row('Sân thượng','','Mở'):'')+row('Sức chứa',count+'/'+now.room+' món',next.room+' món')+(fresh?row('Đồ mới trong cửa hàng','',fresh+' món'):'')+sets.filter(q=>q.level===state.level+1).map(q=>row('Kho báu mới','',q.name)).join('')+ranks.filter(q=>q.level===state.level+1).map(q=>row('Khách quý mới','',q.name)).join('')+Object.values(manors).filter(q=>q.level===state.level+1).map(q=>row('Mẫu nhà mới','',q.name)).join('')+'</ul>'
 }
 const openedLink=state=>state.level>1?'<button data-do="fresh">'+icon('gift')+'Cấp '+state.level+' đã mở những gì?</button>':'';
 export function growth(state,score,coins,count){
  const now=levels[state.level-1],next=levels[state.level],row=fact,missing=rooms.map((r,i)=>i).filter(i=>!score.rooms.includes(i));
  const parts='<h3>Điểm ấm cúng '+money(score.total)+'</h3><ul class="nsFacts">'+row('Đồ trang trí',money(score.goods))+row('Phòng đủ đồ',score.rooms.length+' phòng','+'+score.rooms.length*cosy.room)+row('Phòng cùng phong cách',score.sets.length+' phòng','+'+score.sets.length*cosy.set)+row('Giấy dán, sàn, cửa, mái',Math.round(score.skins/Math.max(1,cosy.skin))+' loại','+'+score.skins)+'</ul>'+
   (missing.length?'<p class="nsNote">Làm thêm <b>'+rooms[missing[0]].name.toLowerCase()+'</b> để nhận '+cosy.room+' điểm: cần '+rooms[missing[0]].needs.map(k=>kinds[k]).join(', ')+' trong cùng một phòng kín.</p>':'<p class="nsNote">Đủ cả '+rooms.length+' loại phòng. Đặt 5 món cùng phong cách trong một phòng để thêm '+cosy.set+' điểm.</p>');
- if(!next)return sheet('Nhà của bạn','<p class="nsBig">'+now.name+'</p><p class="nsNote">Đây là ngôi nhà lớn nhất: '+now.w+' × '+now.d+' m, '+now.floors+' tầng, '+now.room+' món đồ.</p>'+openedLink(state)+parts);
+ if(!next)return sheet('Nhà của bạn','<p class="nsBig">'+now.name+'</p><p class="nsNote">Đây là ngôi nhà lớn nhất: '+now.w+' × '+now.d+' m, '+now.full+' tầng và sân thượng, '+now.room+' món đồ.</p>'+openedLink(state)+parts);
  const cosyOk=score.total>=next.need,goldOk=coins>=next.cost;
  return sheet('Nâng cấp nhà','<div class="nsGrow"><p><small>Cấp '+state.level+'</small><b>'+now.name+'</b></p>'+icon('up')+'<p><small>Cấp '+(state.level+1)+'</small><b>'+next.name+'</b></p></div>'+
   openedLink(state)+gains(state,count)+
@@ -341,10 +343,11 @@ export function freshSheet(state,home){
  const now=levels[state.level-1],was=levels[state.level-2]||now,own=q=>q.level===state.level,left=Object.keys(items).filter(id=>newItem(state,id)&&!placeOf(id)),rides=left.filter(id=>items[id].cat==='xe'&&items[id].tags.includes('ride')),rest=left.filter(id=>!rides.includes(id));
  const few=ids=>ids.slice(0,3).map(id=>items[id].name).join(', ')+(ids.length>3?' và '+(ids.length-3)+' món khác':''),fill=[...'wfrgo'].map(k=>newSkins(state,k).length),inks=fill[0]+fill[1],shell=fill[2]+fill[3]+fill[4];
  const row=(face,title,text,button)=>'<li>'+face+'<p><b>'+title+'</b>'+text+'</p>'+button+'</li>',sign=k=>'<i class="nsSign">'+icon(k)+'</i>',go=(k,t)=>'<button data-fresh="'+k+'">'+t+'</button>',list=[];
- if(now.floors>was.floors){
-  const f=home.floors.findIndex((q,i)=>i&&!q.tiles.size),up=f>0&&f<now.floors;
-  list.push(row(thumb('stairs'),'Xây được '+now.floors+' tầng',up?'Kéo để vẽ phòng ở tầng '+(f+1)+', rồi đặt cầu thang ở tầng dưới.':'Bấm nút T1 bên trái để đổi tầng.',go('floor',up?'Xây tầng '+(f+1):'Xem')))
+ if(now.full>was.full){
+  const f=home.floors.findIndex((q,i)=>i&&!q.tiles.size),up=f>0&&f<now.full;
+  list.push(row(thumb('stairs'),'Xây được '+now.full+' tầng',up?'Kéo để vẽ phòng ở tầng '+(f+1)+', rồi đặt cầu thang ở tầng dưới.':'Bấm nút T1 bên trái để đổi tầng.',go('floor',up?'Xây tầng '+(f+1):'Xem')))
  }
+ if(now.floors-now.full>was.floors-was.full)list.push(row(sign('deck'),'Sân thượng','Lát sân trên nóc nhà, chọn lan can, bày bàn ghế hoặc hồ vô cực.',go('deck','Làm sân')));
  if(now.w*now.d>was.w*was.d)list.push(row(sign('ground'),'Đất rộng '+now.w+' × '+now.d+' m','Vẽ thêm phòng hoặc bày sân vườn. Nhà chứa được '+now.room+' món.',go('land','Xây thêm')));
  if(rides.length)list.push(row(thumb(rides[0]),rides.length>1?rides.length+' xe mới':'Xe mới',few(rides)+'. Đặt ở sân rồi chạm vào xe để lái.',go('rides','Xem xe')));
  if(rest.length)list.push(row(thumb(rest[0]),rest.length+' món đồ mới',few(rest)+'.',go('goods','Xem đồ')));
@@ -501,7 +504,8 @@ export const help=again=>sheet('Cách chơi',(again?'<div class="nsAgain">'+part
  ['star','Lấp lánh và Cảnh ngoài trời','Hai kệ đồ đặc biệt, món mua bằng vàng, món mua bằng kim cương. Chạm vào món đã đặt để mở nắp, xoay, bắn pháo hoa, thả đèn. Nâng 3 sao thì có đốm vàng bay quanh.'],
  ['gem','Kho báu','Mỗi món mở ra khi bạn đạt mốc của nó và đã có món đứng trước. Đủ bảy món thì được tặng món thứ tám.'],
  ['hammer','Xây nhà','Kéo để vẽ phòng, tường, nền. Gắn cửa, đổi kiểu mái. Sửa bao nhiêu cũng miễn phí. Muốn đổi chỗ đứng của ngôi nhà thì chọn Dời cả nhà, tính vàng theo số ô.'],
- ['up','Xây tầng trên','Chạm tên nhà để nâng cấp. Nhà cấp '+levelForFloor(1)+' mở T2, cấp '+levelForFloor(2)+' mở T3. Trong Xây nhà, bấm nút T bên trái đến tầng cần xây. Chọn Phòng rồi kéo trên sàn tầng dưới. Trở xuống một tầng, vào Trang trí → Cầu thang. Chừa lối trống ở hai đầu thang.'],
+ ['up','Xây tầng trên','Chạm tên nhà để nâng cấp. Nhà cấp '+levelForStorey(1)+' mở T2, cấp '+levelForStorey(2)+' mở T3, cấp '+levelForStorey(3)+' mở T4. Trong Xây nhà, bấm nút T bên trái đến tầng cần xây. Chọn Phòng rồi kéo trên sàn tầng dưới. Trở xuống một tầng, vào Trang trí → Cầu thang. Chừa lối trống ở hai đầu thang.'],
+ ['deck','Sân thượng','Mở ở nhà cấp '+tall.deck+'. Trong Xây nhà, bấm nút T bên trái lên tầng trên cùng, chọn Sân thượng rồi kéo để lát. Chọn lan can kính, sắt, gỗ hoặc bồn hoa. Đặt cầu thang ở tầng dưới để đi lên. Hồ vô cực đặt sát mép thì lan can chỗ đó tự mở.'],
  ['brush','Sơn sửa','Chọn sơn từng mảng, cả bức, cả phòng, mặt ngoài hay mọi phòng. Rồi chọn mẫu và chạm vào tường, sàn. Mỗi mẫu chỉ mua một lần.'],
  ['mail','Đơn khách','Trang trí phòng cho khách để nhận vàng, EXP và quà. Đồ được cho mượn hết, đồ khách cần phải đặt trong phòng. Khách quý khó tính hơn và tặng mẫu giấy dán, sàn, mái, cửa hiếm.'],
  ['up','Nâng cấp','Điểm ấm cúng đủ cao thì mở rộng đất, xây thêm tầng, đặt nhiều đồ hơn.'],

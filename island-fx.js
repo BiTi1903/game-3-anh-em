@@ -1,10 +1,10 @@
-import * as T from './three.module.min.js?v=ded8bd4f2f74';
-import {islandSpan,wobble} from './pet-islands.js?v=ded8bd4f2f74';
-import {islets} from './island-grand.js?v=ded8bd4f2f74';
-import {terraces,palaceZ,falls} from './island-realm.js?v=ded8bd4f2f74';
-import {travellers,travelVertex,travelFragment,shield,airborne,leapSpeed} from './island-travel.js?v=ded8bd4f2f74';
-import {yardZ} from './island-ranks.js?v=ded8bd4f2f74';
-import {dragonSkin,dragonVertex,dragonFragment} from './island-dragon.js?v=ded8bd4f2f74';
+import * as T from './three.module.min.js?v=675a31bcedd5';
+import {islandSpan,wobble} from './pet-islands.js?v=675a31bcedd5';
+import {islets} from './island-grand.js?v=675a31bcedd5';
+import {terraces,palaceZ,falls} from './island-realm.js?v=675a31bcedd5';
+import {travellers,travelVertex,travelFragment,shield,airborne,leapSpeed} from './island-travel.js?v=675a31bcedd5';
+import {yardZ} from './island-ranks.js?v=675a31bcedd5';
+import {dragonSkin,dragonVertex,dragonFragment} from './island-dragon.js?v=675a31bcedd5';
 
 // Living effects of an upgraded island. They move on the graphics chip, in at
 // most six draw calls, so they also run over the still picture of the ground

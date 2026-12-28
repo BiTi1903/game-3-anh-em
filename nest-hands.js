@@ -1,8 +1,9 @@
-import {isStair,levelForFloor,items,openings,rideSpeed} from './nest-data.js?v=ded8bd4f2f74';
-import {isRow,join} from './nest-rows.js?v=ded8bd4f2f74';
-import {beyond,holds,inside,isDrape,keepOn,outside,placesOf,under} from './nest-tops.js?v=ded8bd4f2f74';
-import {kindAt,storePieces,sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey,stairCells,stairStep} from './nest-rules.js?v=ded8bd4f2f74';
-import {walkways} from './nest-walk.js?v=ded8bd4f2f74';
+import {isStair,levelForFloor,levelForStorey,items,openings,rideSpeed} from './nest-data.js?v=675a31bcedd5';
+import {isRow,join} from './nest-rows.js?v=675a31bcedd5';
+import {beyond,holds,inside,isDrape,keepOn,outside,placesOf,under} from './nest-tops.js?v=675a31bcedd5';
+import {kindAt,storePieces,sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey,stairCells,stairStep} from './nest-rules.js?v=675a31bcedd5';
+import {walkways} from './nest-walk.js?v=675a31bcedd5';
+import {canSwim,seamless} from './nest-basins.js?v=675a31bcedd5';
 // The hands of the builder: where a piece settles when it is let go, and what a
 // drag over the ground builds or takes away. No drawing here.
 export const step=.25;
@@ -54,6 +55,13 @@ const mates=(home,it,skip)=>home.items.filter(o=>{
 // beside it, in line with what stands near, and post to post in a row of fences.
 // `free` takes the grid away and leaves a light pull. `exact` takes all help away.
 // `marks` collects the lines that it was caught by, for the picture.
+// Where a pool stands when its open front ends with the floor: the way it looks and that place.
+function brink(home,it,x,z,p){
+ const q=Math.round(it.r/90)%4,axis=q%2?'x':'z',way=q<2?1:-1,at=home.floors[it.f].tiles,has=n=>at.has(axis==='x'?cell(n,Math.floor(z)):cell(Math.floor(x),n));
+ let n=Math.floor(axis==='x'?x:z);if(!has(n))return null;
+ while(has(n+way))n+=way;
+ return {axis,to:(way>0?n+1:n)-way*(axis==='x'?p.half:p.deep)}
+}
 export function settle(home,it,x,z,{free=false,exact=false,lot,skip,marks}={}){
  const q=items[it.id],row=isRow(it);
  if(isStair(it.id)){it.r=Math.round(it.r/90)%4*90;it.x=Math.floor(x)+.5;it.z=Math.floor(z)+.5}
@@ -75,6 +83,9 @@ export function settle(home,it,x,z,{free=false,exact=false,lot,skip,marks}={}){
      const to=w.z+side*(thick/2+p.deep),off=Math.abs(to-z);if(off<bz){bz=off;nz=to}
     }
    }
+   // A pool without a rim comes up to the edge of its terrace.
+   const rim=it.f&&seamless(it.id)&&brink(home,it,x,z,p);
+   if(rim){const {axis,to}=rim;if(Math.abs(to-(axis==='x'?x:z))<.75){if(axis==='x'){bx=0;nx=to}else{bz=0;nz=to}}}
    const reach=free?.1:.2;
    for(const o of list){
     if(o.r%90)continue;
@@ -143,6 +154,7 @@ export const inWay=(home,f,w,o)=>home.items.find(it=>it.f===f&&kindAt(it)==='w'&
 export function stairFloor(level,f){
  if(f+1<lotOf(level).floors)return '';
  const next=levelForFloor(f+1);
+ if(next&&next<levelForStorey(f+1)||next&&!levelForStorey(f+1))return 'Cần nhà cấp '+next+' để làm sân thượng trên tầng '+(f+1)+'.';
  return !next?'Đây là tầng cao nhất. Đặt cầu thang ở T'+f+' để lên T'+(f+1)+'.':
   'Cần nhà cấp '+next+' để xây tầng '+(f+2)+'.'+(f?' Muốn lên T'+(f+1)+' thì đặt thang ở T'+f+'.':'')
 }
@@ -164,6 +176,17 @@ export function trouble(home,it,level,existing=false){
   if(stairCells(it).some(([a,b])=>holes.has(cell(a,b))))return 'Đặt thang lệch sang bên để chừa lối từ tầng dưới.';
  }
  if(it.f&&(!home.floors[it.f].tiles.has(cell(x,z))||holesOf(home,it.f).has(cell(x,z))))return 'Tầng này chưa có sàn ở đây.';
+ // Water needs a floor under all of it.
+ if(it.f&&!existing&&canSwim(it.id)){
+  const p=footprint(it,-.35),holes=holesOf(home,it.f);
+  for(let a=it.x-p.half;;a=Math.min(a+.9,it.x+p.half)){
+   for(let b=it.z-p.deep;;b=Math.min(b+.9,it.z+p.deep)){
+    const k=cell(Math.floor(a),Math.floor(b));if(covers(it,a,b,-.3)&&(!home.floors[it.f].tiles.has(k)||holes.has(k)))return 'Hồ cần nằm trọn trên sàn. Vẽ sân rộng thêm nhé.';
+    if(b>=it.z+p.deep)break
+   }
+   if(a>=it.x+p.half)break
+  }
+ }
  return ''
 }
 const clash=(a,b)=>{const p=footprint(a,-.02),q=footprint(b,-.02);return Math.abs(a.x-b.x)<p.half+q.half&&Math.abs(a.z-b.z)<p.deep+q.deep};

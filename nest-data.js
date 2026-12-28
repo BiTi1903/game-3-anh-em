@@ -1,10 +1,10 @@
-import {numbers,table,derive} from './numbers.js?v=ded8bd4f2f74';
-import {sets} from './nest-treasure.js?v=ded8bd4f2f74';
-import {special} from './nest-special.js?v=ded8bd4f2f74';
-import {purse} from './shop-numbers.js?v=ded8bd4f2f74';
-import {vipJobs,ruleNames} from './nest-vip.js?v=ded8bd4f2f74';
-import {hangs,heightOf} from './nest-tops.js?v=ded8bd4f2f74';
-export {nestPay} from './nest-pay.js?v=ded8bd4f2f74';
+import {numbers,table,derive} from './numbers.js?v=675a31bcedd5';
+import {sets} from './nest-treasure.js?v=675a31bcedd5';
+import {special} from './nest-special.js?v=675a31bcedd5';
+import {purse} from './shop-numbers.js?v=675a31bcedd5';
+import {vipJobs,ruleNames} from './nest-vip.js?v=675a31bcedd5';
+import {hangs,heightOf} from './nest-tops.js?v=675a31bcedd5';
+export {nestPay} from './nest-pay.js?v=675a31bcedd5';
 // Everything that can stand in Tổ Ấm and what it costs. The page and the server
 // read the same tables. Ids are saved in player profiles: never rename one.
 
@@ -521,8 +521,18 @@ derive(()=>{
   below=[levels[i].w,levels[i].d]=[best.w,best.d]
  }
 });
-export const maxFloors=3,roomMost=640;
+// `full` counts the storeys a home may close with walls. `floors` counts every level
+// somebody can stand on: from some level on there is a terrace above the last storey.
+export const tall=numbers('nest.tall',{area:'nest',title:'Tầng 4 và sân thượng',note:'Tăng số này thì phần đã xây ở nhà cấp thấp hơn sẽ biến mất.'},{
+ four:[9,'Cấp nhà mở tầng 4',{unit:'cấp',min:6,max:15}],deck:[4,'Cấp nhà mở sân thượng',{unit:'cấp',min:3,max:15}]
+});
+const storeys=levels.map(l=>l.floors);
+derive(()=>levels.forEach((l,i)=>{l.full=i+1>=tall.four?4:storeys[i];l.floors=l.full+(i+1>=tall.deck?1:0)}));
+export const maxFloors=5,roomMost=640;
+// What stands along the edge of a terrace. The number is what a plan stores.
+export const rails=['Không lan can','Kính','Sắt đen','Gỗ trắng','Bồn hoa'];
 // Floors use zero-based indices. Zero means that even the largest house has no such floor.
+export const levelForStorey=f=>levels.findIndex(l=>l.full>f)+1;
 export const levelForFloor=f=>levels.findIndex(l=>l.floors>f)+1;
 table('nest.levels',{area:'nest',title:'Cấp nhà',name:l=>l.name},levels,{cost:['Giá nâng',gold],need:['Điểm ấm cúng cần có',stars],room:['Sức chứa đồ',{unit:'món',min:10,max:roomMost}]});
 // How fast each vehicle goes, in metres a second.

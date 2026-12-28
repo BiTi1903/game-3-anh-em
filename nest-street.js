@@ -1,15 +1,15 @@
-import * as T from './three.module.min.js?v=ded8bd4f2f74';
-import {bridges,items,isStair} from './nest-data.js?v=ded8bd4f2f74';
-import {kit} from './nest-kit.js?v=ded8bd4f2f74';
-import {model} from './nest-models.js?v=ded8bd4f2f74';
-import {bodyOf} from './nest-motion.js?v=ded8bd4f2f74';
-import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,tallRule,wallSides,freeGroup} from './nest-build.js?v=ded8bd4f2f74';
-import {roomsOf,lotOf,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=ded8bd4f2f74';
-import {leafy,roofPicture} from './nest-sky.js?v=ded8bd4f2f74';
-import {loadClay} from './nest-sculpt.js?v=ded8bd4f2f74';
-import {cornerMesh} from './nest-season.js?v=ded8bd4f2f74';
-import {stageOf} from './nest-finds.js?v=ded8bd4f2f74';
-import {sips} from './nest-loading.js?v=ded8bd4f2f74';
+import * as T from './three.module.min.js?v=675a31bcedd5';
+import {bridges,items,isStair} from './nest-data.js?v=675a31bcedd5';
+import {kit} from './nest-kit.js?v=675a31bcedd5';
+import {model} from './nest-models.js?v=675a31bcedd5';
+import {bodyOf} from './nest-motion.js?v=675a31bcedd5';
+import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,tallRule,wallSides,freeGroup} from './nest-build.js?v=675a31bcedd5';
+import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=675a31bcedd5';
+import {leafy,roofPicture} from './nest-sky.js?v=675a31bcedd5';
+import {loadClay} from './nest-sculpt.js?v=675a31bcedd5';
+import {cornerMesh} from './nest-season.js?v=675a31bcedd5';
+import {stageOf} from './nest-finds.js?v=675a31bcedd5';
+import {sips} from './nest-loading.js?v=675a31bcedd5';
 // The islands beside a home and the bridges that lead to them. A home stands in
 // the middle of its own world, so a player who crosses is moved, together with
 // the camera, by the distance between the two homes and never notices.
@@ -164,7 +164,7 @@ function house(out,{home,level,finds},at,{low,cpu,paint}){
   const f=floorOf(v),build=[['island',()=>buildIsland(home,level,options)]],rule=tallRule(rooms[f],v.walls,v.walls==='cut'?sideOf(v).side:null),cut=v.walls==='cut'&&!v.out?[...home.floors[f].walls.values()].map(w=>+!!rule(w)).join(''):'';
   for(let g=0;g<=f;g++){
    const {walls,tiles}=home.floors[g],how=v.out||g<f?'full':v.walls==='cut'?'cut'+cut:v.walls;
-   if(g?tiles.size:!v.out)build.push(['floor'+g,()=>buildFloor(home,g,options)]);
+   if(g?tiles.size:!v.out)build.push(['floor'+g,()=>buildFloor(home,g,{...options,area:rooms[g]})]);
    if(walls.size)build.push(['walls'+g+how,()=>buildWalls(home,g,rooms[g],{tall:how==='full'?()=>true:rule,...options})]);
    if(v.out)build.push(['roof'+g,()=>buildRoof(home,g,rooms,options)])
   }
@@ -175,7 +175,7 @@ function house(out,{home,level,finds},at,{low,cpu,paint}){
  let whole=false;
  return {
   maps:null,sides:v=>sideOf(v).key,
-  paintMaps(){const box=mapBox(lot);this.maps={rows:lot.floors,box,lamp:lampPicture(home,lot.floors,box,0),roof:roofPicture(home,lot.floors,box,rooms)}},
+  paintMaps(){const box=mapBox(lot);const rows=risen(home,level);this.maps={rows,box,lamp:lampPicture(home,rows,box,0),roof:roofPicture(home,rows,box,rooms)}},
   // Until the new pieces are ready the old ones stay. False when nobody waits any more.
   async show(v,{rest,gone,seen}){
    const {build,fill}=wanted(v),names=new Set([...build,...fill].map(q=>q[0]));

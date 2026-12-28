@@ -1,10 +1,10 @@
 // The home can grow: its name shines, gold rises over the house and a window asks once.
-import {items,levels} from './nest-data.js?v=ded8bd4f2f74';
-import {newItem,newSkins} from './nest-new.js?v=ded8bd4f2f74';
-import {interacting} from './calm.js?v=ded8bd4f2f74';
-import {kindOf} from './nest-price.js?v=ded8bd4f2f74';
-import {leaveNote} from './nest-note.js?v=ded8bd4f2f74';
-import {paperRain} from './paper-rain.js?v=ded8bd4f2f74';
+import {items,levels} from './nest-data.js?v=675a31bcedd5';
+import {newItem,newSkins} from './nest-new.js?v=675a31bcedd5';
+import {interacting} from './calm.js?v=675a31bcedd5';
+import {kindOf} from './nest-price.js?v=675a31bcedd5';
+import {leaveNote} from './nest-note.js?v=675a31bcedd5';
+import {paperRain} from './paper-rain.js?v=675a31bcedd5';
 
 // The next level, once the home is cosy enough and the gold for it is there.
 export function riseOf(state,score,coins){
@@ -68,6 +68,10 @@ export function nestRise(app){
    if(f<1||f>=n){if(ui.mode!=='build')app.setMode('build');toast('Bấm T'+(ui.scene.view.f+1)+' bên trái để đổi tầng.');return}
    ui.tool='room';app.setMode('build');if(ui.scene.view.f!==f)app.setFloor(f);
    toast('Kéo trên nhà để vẽ phòng tầng '+(f+1)+'. Xong thì đặt cầu thang ở tầng '+f+'.')
+  },
+  deck(){
+   const f=ui.home.floors.findLastIndex(q=>q.tiles.size||q.walls.size)+1;ui.tool='deck';app.setMode('build');if(ui.scene.view.f!==f)app.setFloor(Math.min(f,app.floorsOf()-1));app.drawer();
+   toast('Kéo trên nóc nhà để lát sân thượng.')
   },
   land(){ui.tool='room';app.setMode('build');if(ui.scene.view.f)app.setFloor(0);toast('Đất đã rộng hơn. Kéo từ mép nhà để vẽ thêm phòng.')},
   rides(){app.setMode('deco');if(ui.scene.view.f)app.setFloor(0);app.openTab('xe');

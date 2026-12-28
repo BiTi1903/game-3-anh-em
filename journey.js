@@ -1,12 +1,12 @@
-import {levelOf,levelProgress,exp} from './experience.js?v=ded8bd4f2f74';
-import {derive,numbers,table} from './numbers.js?v=ded8bd4f2f74';
-import {places} from './places.js?v=ded8bd4f2f74';
-import {requests} from './farm-numbers.js?v=ded8bd4f2f74';
-import {arenaXp,bloomXp,colorPay,kitchenPay,mazePay} from './battle-rewards.js?v=ded8bd4f2f74';
-import {guardPay} from './guard-pay.js?v=ded8bd4f2f74';
-import {nestPay} from './nest-pay.js?v=ded8bd4f2f74';
-import {money} from './format.js?v=ded8bd4f2f74';
-import {site} from './site.js?v=ded8bd4f2f74';
+import {levelOf,levelProgress,exp} from './experience.js?v=675a31bcedd5';
+import {derive,numbers,table} from './numbers.js?v=675a31bcedd5';
+import {places} from './places.js?v=675a31bcedd5';
+import {requests} from './farm-numbers.js?v=675a31bcedd5';
+import {arenaXp,bloomXp,colorPay,kitchenPay,mazePay} from './battle-rewards.js?v=675a31bcedd5';
+import {guardPay} from './guard-pay.js?v=675a31bcedd5';
+import {nestPay} from './nest-pay.js?v=675a31bcedd5';
+import {money} from './format.js?v=675a31bcedd5';
+import {site} from './site.js?v=675a31bcedd5';
 
 // The order in which a new player meets the game. A profile made before this
 // list has no journey and keeps every door open.

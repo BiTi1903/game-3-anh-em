@@ -1,13 +1,13 @@
 // The page over the home: its frame, the bar, the buttons for the view, the dock and the hint line.
-import {items,levels,isStair} from './nest-data.js?v=ded8bd4f2f74';
-import {riseOf} from './nest-rise.js?v=ded8bd4f2f74';
-import {judge,newJobs} from './nest-orders.js?v=ded8bd4f2f74';
-import * as view from './nest-view.js?v=ded8bd4f2f74';
-import {icon,money} from './nest-view.js?v=ded8bd4f2f74';
-import {nestScene} from './nest-scene.js?v=ded8bd4f2f74';
-import {outingHTML,outings} from './nest-outing.js?v=ded8bd4f2f74';
-import {lightsOf} from './nest-use.js?v=ded8bd4f2f74';
-import {guide as guideOf,guideHTML} from './nest-guide.js?v=ded8bd4f2f74';
+import {items,levels,isStair} from './nest-data.js?v=675a31bcedd5';
+import {riseOf} from './nest-rise.js?v=675a31bcedd5';
+import {judge,newJobs} from './nest-orders.js?v=675a31bcedd5';
+import * as view from './nest-view.js?v=675a31bcedd5';
+import {icon,money} from './nest-view.js?v=675a31bcedd5';
+import {nestScene} from './nest-scene.js?v=675a31bcedd5';
+import {outingHTML,outings} from './nest-outing.js?v=675a31bcedd5';
+import {lightsOf} from './nest-use.js?v=675a31bcedd5';
+import {guide as guideOf,guideHTML} from './nest-guide.js?v=675a31bcedd5';
 
 export const modes=[['walk','walk','Dạo chơi'],['deco','sofa','Trang trí'],['build','hammer','Xây nhà'],['paint','brush','Sơn sửa'],['jobs','mail','Đơn khách']];
 export const views={
@@ -88,7 +88,7 @@ export function nestPage(app){
   // Keep the floor switch handy. Fold the camera controls while building.
   const cam=app.camera(),current=views[cam];
   const turns=edit?b('swing','Xoay góc nhìn',icon('swing'))+b('top','Nhìn từ trên xuống',icon('top'),' aria-pressed="'+(ui.scene.goal.pitch>1.4)+'"'):'',
-   floor=(app.floorsSeen().length>1?b('floor','Đang xem tầng '+(ui.scene.street+1)+'. Đổi tầng','<b>T'+(ui.scene.street+1)+'</b>'):''),viewsMenu=(!edit&&cam==='first'?'':b('walls',names[v.walls][1]+'. Đổi cách xem tường',icon(names[v.walls][0]))+(free()&&!vip()?'':b('out','Xem mái nhà',icon('roof'),' aria-pressed="'+v.out+'"')))+
+   floor=(app.floorsSeen().length>1?b('floor','Đang xem '+app.floorName(ui.scene.street).toLowerCase()+'. Đổi tầng',app.floorName(ui.scene.street)==='Sân thượng'?icon('deck'):'<b>T'+(ui.scene.street+1)+'</b>'):''),viewsMenu=(!edit&&cam==='first'?'':b('walls',names[v.walls][1]+'. Đổi cách xem tường',icon(names[v.walls][0]))+(free()&&!vip()?'':b('out','Xem mái nhà',icon('roof'),' aria-pressed="'+v.out+'"')))+
     (edit?'':b('cam',current.name+'. Chuyển sang '+views[current.next].name,icon(current.icon),' data-view="'+cam+'" aria-pressed="'+(cam!=='free')+'"')+(app.equipped()?b('pets',ui.state.look.pets?'Pet đang đi theo. Cho Pet nghỉ':'Pet đang nghỉ. Gọi Pet đi theo',icon('paw'),' aria-pressed="'+ui.state.look.pets+'"'):''));
   const toggle=b('views',ui.open?'Thu gọn góc nhìn':'Thêm góc nhìn',icon('eye'),' aria-expanded="'+ui.open+'"');
   const buttons=ui.mode==='build'?floor+toggle+(ui.open?viewsMenu+turns:''):
@@ -104,7 +104,7 @@ export function nestPage(app){
   // The panel of the builder explains its own tools, so nothing is said twice.
   const stair=(key==='held'||key==='ghost')&&ui.held&&isStair(ui.held.id),f=ui.held?.f;
   const el=find('.nsHint'),text=ui.mode==='build'?'':stair?
-   (ui.home.floors[f+1]?.tiles.size?'T'+(f+1)+' → T'+(f+2)+'. Chừa một ô trống ở mỗi đầu thang.':'Vào Xây nhà, chọn T'+(f+2)+' rồi kéo để vẽ phòng phía trên thang.'):
+   (ui.home.floors[f+1]?.tiles.size?'T'+(f+1)+' → '+(app.floorName(f+1)==='Sân thượng'?'Sân thượng':'T'+(f+2))+'. Chừa một ô trống ở mỗi đầu thang.':'Vào Xây nhà, chọn T'+(f+2)+' rồi kéo để vẽ phòng phía trên thang.'):
    key==='inside'?'Kéo '+items[ui.held.id].name.toLowerCase()+' vào trong phòng nhé. Đồ ngoài sân chưa được tính.':view.hintOf(key==='walk'&&app.whyLocked()?'look':key,ui.mouse);clearTimeout(ui.hush);
   el.hidden=!text;el.textContent=text;el.dataset.stay=key==='inside'?'1':'';if(text)ui.hush=setTimeout(()=>{el.hidden=true},5200)
  }

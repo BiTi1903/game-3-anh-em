@@ -1,12 +1,15 @@
 // The piece in hand: taking it, trying it, turning and sizing it, buying it and putting it away.
-import {isStair,items} from './nest-data.js?v=ded8bd4f2f74';
-import {most,addItem,kindAt,storePieces,fromStore,lotOf,placed,wallHigh} from './nest-rules.js?v=ded8bd4f2f74';
-import {inRoom,lent} from './nest-orders.js?v=ded8bd4f2f74';
-import {isPrize,mayBuy,placeOf} from './nest-ladder.js?v=ded8bd4f2f74';
-import {carry,hangUp,headOf,onCeiling,openSpot,openTop,openWall,ridersOf,settle,spotOf,takeDown,trouble,vehicleFloor,stairFloor} from './nest-hands.js?v=ded8bd4f2f74';
-import * as view from './nest-view.js?v=ded8bd4f2f74';
-import {extend,isRow,swing} from './nest-rows.js?v=ded8bd4f2f74';
+import {seamless} from './nest-basins.js?v=675a31bcedd5';
+import {isStair,items} from './nest-data.js?v=675a31bcedd5';
+import {most,addItem,kindAt,storePieces,fromStore,lotOf,placed,wallHigh} from './nest-rules.js?v=675a31bcedd5';
+import {inRoom,lent} from './nest-orders.js?v=675a31bcedd5';
+import {isPrize,mayBuy,placeOf} from './nest-ladder.js?v=675a31bcedd5';
+import {carry,hangUp,headOf,onCeiling,openSpot,openTop,openWall,ridersOf,settle,spotOf,takeDown,trouble,vehicleFloor,stairFloor} from './nest-hands.js?v=675a31bcedd5';
+import * as view from './nest-view.js?v=675a31bcedd5';
+import {extend,isRow,swing} from './nest-rows.js?v=675a31bcedd5';
 
+// What changes the building around it: stairs open the floor above, a pool without a rim opens the railing.
+const reshapes=it=>isStair(it.id)||it.f>0&&seamless(it.id);
 export function nestHeld(app){
  const {ui,user,tone,toast,box,find,free,room,keep,done,pay,bar,side,hint,drawer,untry}=app;
  function hold(it,isNew=false,focus=true){
@@ -46,7 +49,7 @@ export function nestHeld(app){
    if(paid&&ui.wasAt&&!trouble(ui.home,Object.assign(it,ui.wasAt),ui.level,true))ui.scene.touch(it);
    else if(paid&&!free()){storePieces(ui.home,[it]);lost=true}else{ui.home.items=ui.home.items.filter(o=>o!==it);lost=paid}
   }
-  if(isStair(it.id))ui.scene.refresh('floors','walls');
+  if(reshapes(it))ui.scene.refresh('floors','walls');
   ui.scene.refresh('items');if(lost)done();if(ui.mode==='deco')drawer();side()
  }
  // A guest's bed that stands in the garden: light up the room it belongs in.
@@ -56,7 +59,7 @@ export function nestHeld(app){
   if(out)hint('inside');else if(free()&&find('.nsHint').dataset.stay)find('.nsHint').hidden=true
  }
  function after(it){
-  isStair(it.id)?ui.scene.refresh('floors','walls','items'):ui.scene.refresh('items');ui.wasAt=spotOf(it);if(!ui.ghost)done();glow();if(ui.held===it)drawer()
+  reshapes(it)?ui.scene.refresh('floors','walls','items'):ui.scene.refresh('items');ui.wasAt=spotOf(it);if(!ui.ghost)done();glow();if(ui.held===it)drawer()
  }
  function pick(id){
   const q=items[id],stock=(ui.state.own[id]||0)-(placed(ui.home)[id]||0),borrow=free();
@@ -104,7 +107,7 @@ export function nestHeld(app){
   const riders=ridersOf(ui.home,it);quiet();ui.held=null;ui.ghost=false;ui.scene.hold(null);ui.scene.zone([]);
   if(free())ui.home.items=ui.home.items.filter(o=>o!==it&&!riders.includes(o));
   else storePieces(ui.home,[...riders,it]);
-  tone('barn');isStair(it.id)?ui.scene.refresh('floors','walls','items'):ui.scene.refresh('items');done();drawer();side()
+  tone('barn');reshapes(it)?ui.scene.refresh('floors','walls','items'):ui.scene.refresh('items');done();drawer();side()
  }
  function change(fn){
   const it=ui.held,riders=ridersOf(ui.home,it),was=spotOf(it);ui.told=0;fn(it);

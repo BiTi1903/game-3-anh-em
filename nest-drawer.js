@@ -1,16 +1,16 @@
 // The panel for work in the home: the shelves of the shop, the tools of the builder and the paints.
-import {items,levels,levelForFloor} from './nest-data.js?v=ded8bd4f2f74';
-import {lotOf,storey} from './nest-rules.js?v=ded8bd4f2f74';
-import {ladders} from './nest-ladder.js?v=ded8bd4f2f74';
-import * as view from './nest-view.js?v=ded8bd4f2f74';
-import {icon,money} from './nest-view.js?v=ded8bd4f2f74';
-import {kindOf,units} from './nest-price.js?v=ded8bd4f2f74';
+import {items,levels,levelForFloor} from './nest-data.js?v=675a31bcedd5';
+import {lotOf,storey} from './nest-rules.js?v=675a31bcedd5';
+import {ladders} from './nest-ladder.js?v=675a31bcedd5';
+import * as view from './nest-view.js?v=675a31bcedd5';
+import {icon,money} from './nest-view.js?v=675a31bcedd5';
+import {kindOf,units} from './nest-price.js?v=675a31bcedd5';
 
-const tools=[['room','Phòng'],['join','Nối'],['wall','Tường'],['door','Cửa'],['tile','Nền'],['roof','Mái'],['ground','Đất'],['erase','Xóa']];
+const tools=[['room','Phòng'],['deck','Sân thượng'],['join','Nối'],['wall','Tường'],['door','Cửa'],['tile','Nền'],['roof','Mái'],['ground','Đất'],['erase','Xóa']];
 export function nestDrawer(app){
  const {ui,user,box,find,scope,mine,free,room,seen,isShelf,floorKey,gain,effects,rareNow,fill,layout}=app;
  let recent=[];
- const kit=()=>free()?tools.filter(([k])=>k!=='roof'&&k!=='ground'):tools;
+ const kit=()=>free()?tools.filter(([k])=>k!=='roof'&&k!=='ground'&&k!=='deck'):lotOf(ui.level).floors>1?tools:tools.filter(([k])=>k!=='deck');
  function drawer(){
   const el=find('.nsDrawer');if(!el||!ui.home)return;
   let html='',kind='';const list=(key,inner)=>'<div class="nsList" data-row="'+key+'">'+inner+'</div>';
@@ -33,6 +33,9 @@ export function nestDrawer(app){
     const f=ui.scene.view.f,tip=f&&tool==='room'?'Kéo trên sàn T'+f+' để vẽ phòng T'+(f+1)+'.':view.hintOf(tool,ui.mouse);
     html+=view.floorPicker(floor,ui.samples,row||'<p>'+tip+'</p>',ui.follow);
     if(ui.samples)html+=list(kind,view.followRow(ui.follow)+view.swatches('f',{...s,left:app.left,chosen:ui.follow?'':floor,owned:true}))
+   }else if(tool==='deck'){
+    const f=ui.scene.view.f;
+    html+='<p class="nsBuildTip">'+(f?'Kéo trên nóc T'+f+' để lát sân thượng.':'Bấm nút T1 bên trái để lên tầng trên trước.')+'</p>'+view.railRow(ui.home.rail)+(row&&'<div class="nsMissing">'+row+'</div>')
    }else if(tool==='wall'||tool==='join')html+='<p class="nsBuildTip">'+view.hintOf(tool,ui.mouse)+'</p>'+(row&&'<div class="nsMissing">'+row+'</div>');
    else{
     const options={...s,chosen,left:app.left};

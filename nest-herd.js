@@ -1,7 +1,7 @@
-import * as T from './three.module.min.js?v=ded8bd4f2f74';
-import {kit} from './nest-kit.js?v=ded8bd4f2f74';
-import {bone,flesh,girth,nearest} from './nest-flesh.js?v=ded8bd4f2f74';
-import {auraF,gasBox,gasDone,ghostly,glowing,ribbonF,ribbons,signs,skinF,spread,tones,twice} from './nest-nebula.js?v=ded8bd4f2f74';
+import * as T from './three.module.min.js?v=675a31bcedd5';
+import {kit} from './nest-kit.js?v=675a31bcedd5';
+import {bone,flesh,girth,nearest} from './nest-flesh.js?v=675a31bcedd5';
+import {auraF,gasBox,gasDone,ghostly,glowing,ribbonF,ribbons,signs,skinF,spread,tones,twice} from './nest-nebula.js?v=675a31bcedd5';
 // The herd of the river of light: stags, unicorns, foxes with three tails and lions.
 // Nose to +z, feet at 0. Every part of a body belongs to a limb: 0 the trunk, 1 to 4
 // the legs (front left, front right, back left, back right), 5 neck and head, 6 the tail.

@@ -1,6 +1,6 @@
-import {numbers} from './numbers.js?v=ded8bd4f2f74';
-import {walls,floors,roofs,openings,skins} from './nest-data.js?v=ded8bd4f2f74';
-import {bySquare,counted,draft,encode,lotOf,placed,usedIn} from './nest-rules.js?v=ded8bd4f2f74';
+import {numbers} from './numbers.js?v=675a31bcedd5';
+import {walls,floors,roofs,openings,skins} from './nest-data.js?v=675a31bcedd5';
+import {bySquare,counted,draft,encode,lotOf,placed,usedIn} from './nest-rules.js?v=675a31bcedd5';
 // The grand homes of Tổ Ấm. One purchase brings the whole house: its plan, its
 // walls, doors and roof, and the furniture that stands in it. Ids are saved in
 // player profiles: never rename one. nest-rules.js reads this file and this file
@@ -144,7 +144,7 @@ function build(id){
  const made1={plan,own:placed(home),skins:[...worn].filter(k=>skins[k[0]][k.slice(1)].price>0),counts:Object.fromEntries(Object.entries(usedIn(plan)).filter(([k])=>counted(k)&&!bySquare(k))),w:x,d:z,floors:high,count:home.items.length};
  made.set(id,made1);return made1
 }
-const fits=(b,lot)=>lot.w/2>=b.w&&lot.d/2>=b.d&&lot.floors>=b.floors&&lot.room>=b.count;
+const fits=(b,lot)=>lot.w/2>=b.w&&lot.d/2>=b.d&&lot.full>=b.floors&&lot.room>=b.count;
 const gemmed=new Set(['phale','nganha','longcung']);
 export const manors=Object.fromEntries(Object.entries(said).map(([id,[name,say]])=>[id,{
  id,name,say,get [gemmed.has(id)?'gems':'price'](){return n[id]},

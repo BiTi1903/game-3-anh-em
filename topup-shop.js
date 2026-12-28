@@ -1,11 +1,11 @@
-import {ic} from './art.js?v=ded8bd4f2f74';
-import {money} from './format.js?v=ded8bd4f2f74';
-import {photoLink} from './photo-export.js?v=ded8bd4f2f74';
-import {roomHeaders} from './profile.js?v=ded8bd4f2f74';
-import {purse} from './shop-numbers.js?v=ded8bd4f2f74';
-import {site} from './site.js?v=ded8bd4f2f74';
-import {symbol} from './symbols.js?v=ded8bd4f2f74';
-import {qrCode,vietQr} from './vietqr.js?v=ded8bd4f2f74';
+import {ic} from './art.js?v=675a31bcedd5';
+import {money} from './format.js?v=675a31bcedd5';
+import {photoLink} from './photo-export.js?v=675a31bcedd5';
+import {roomHeaders} from './profile.js?v=675a31bcedd5';
+import {purse} from './shop-numbers.js?v=675a31bcedd5';
+import {site} from './site.js?v=675a31bcedd5';
+import {symbol} from './symbols.js?v=675a31bcedd5';
+import {qrCode,vietQr} from './vietqr.js?v=675a31bcedd5';
 
 // Cells of art/topup.webp, drawn by scripts/build-topup-art.mjs.
 const art=['tanthu','thethang','kc10','kc20','kc50','kc100','kc200','kc500'];
