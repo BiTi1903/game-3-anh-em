@@ -576,6 +576,35 @@ for(const [width,height] of [[390,844],[844,390],[320,568]])test('A song is pick
  assert.equal(await p.locator('.nsTune.paused').count(),0);await press(p,'[data-tune=end]');await press(p,'[data-out=off]');await p.locator('.nsNear').waitFor()
 });
 
+// Two pages on the real street of the server, both in the home of the first.
+test('A song played on one page is heard on the page of a friend in the same home',async t=>{
+ const {NestStreet}=await import('../worker/nest-live.js'),sockets=[],{WebSocketPair,Response}=globalThis;
+ globalThis.WebSocketPair=class{constructor(){this[0]={};this[1]={readyState:1,serializeAttachment(v){this.kept=structuredClone(v)},deserializeAttachment(){return this.kept},close(){this.readyState=2}}}};
+ globalThis.Response=class{constructor(body,o){this.status=o.status}};t.after(()=>Object.assign(globalThis,{WebSocketPair,Response}));
+ const nest=new NestStreet({acceptWebSocket:ws=>sockets.push(ws),getWebSockets:()=>sockets.filter(ws=>ws.readyState===1)}),host='a'.repeat(10);
+ const join=id=>async page=>{
+  await besideFriends(page,{});
+  await page.route(/\/pack-nest\.js/,r=>{const url=new URL(r.request().url());if(url.searchParams.has('real'))return r.fallback();url.searchParams.set('real',1);const real=JSON.stringify(url.href);
+   return r.fulfill({contentType:'text/javascript',body:`export * from ${real};import {openTable as open} from ${real};export const openTable=o=>open({...o,offline:false,session:()=>'x',visit:window.callHome});`})});
+  await page.addInitScript(()=>{window.heard=[];const start=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(when,...o){if(when>this.context.currentTime+.02)window.heard.push([Math.round(when*1000),+this.playbackRate.value.toFixed(3)]);return start.call(this,when,...o)}});
+  // The guest's page believes this is its own home. On the street it is the host's.
+  await page.routeWebSocket('**/api/live/nest',ws=>{
+   nest.open({headers:new Headers({'X-Nest-Guest':encodeURIComponent(JSON.stringify({id,name:id===host?'Ân':'Bo',hero:0,look:[1,2],pet:null}))})});
+   const mine=sockets.at(-1);mine.send=text=>ws.send(id===host?text:text.replaceAll('"at":"'+host+'"','"at":""'));
+   ws.onMessage(raw=>{if(raw==='ping')return ws.send('pong');nest.message(mine,id===host?raw:raw.replace('"at":""','"at":"'+host+'"'))});ws.onClose(()=>nest.close(mine))
+  })
+ };
+ const save={nest:{start:0,level:6,day:'x',own:{...stateOf(0).own,mroyal:1},plan:withItem('mroyal',-2,-2)}},view={width:844,height:390};
+ const an=await open(t,view,save,join(host)),bo=await open(t,view,{...save,name:'Bo'},join('b'.repeat(10)));
+ await still(bo);await bo.touchscreen.tap(...await at(bo,2,0,3));
+ await still(an);await an.touchscreen.tap(...await at(an,-2,.8,-2));await an.locator('.nsSongs').waitFor({timeout:15000});
+ await press(an,'[data-way=hear]');await press(an,'[data-tune=song]');
+ await bo.getByText('Ân đang đàn Für Elise.').waitFor({timeout:20000});await bo.waitForFunction(()=>window.heard.length>12,null,{timeout:20000});await snap(bo,'band');
+ // The same keys in the same order, a moment later.
+ const [one,two]=await Promise.all([an,bo].map(p=>p.evaluate(()=>window.heard.filter(([,rate])=>rate>.6&&rate<1.5).map(([,rate])=>rate).slice(0,40).join())));
+ assert.ok(one.includes(two.split(',').slice(-8,-1).join())||two.includes(one.split(',').slice(2,9).join()),one+' / '+two)
+});
+
 for(const [width,height] of [[390,844],[844,390],[320,568]])test('The button beside the player names what each piece is for on a screen of '+width+' by '+height,async t=>{
  // One step inside the front door, where a stroll begins.
  const h=decode(packs[0].plan,{level:6}),plan=id=>{const o={...h,items:[]};addItem(o,id,{x:-1.5,z:-1.8,r:0});return encode(o)};

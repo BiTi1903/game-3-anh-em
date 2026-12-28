@@ -2,6 +2,11 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 28/12/2026 · Tổ Ấm: bạn cùng nhà nghe được bài đang đàn (PR 127)
+
+- Ai đàn, kể cả Nghe đàn và Đàn tự do, thì người khác trong cùng nhà nghe đúng nốt, đúng tiếng nhạc cụ đó, chậm khoảng nửa giây. Đứng xa hoặc khác tầng thì nhỏ hơn. Máy bạn hiện tên người đàn và tên bài. Nhà bên cạnh không nghe.
+- Máy chủ chỉ chuyển nốt hợp lệ của người đang ngồi ở nhạc cụ, không lưu gì. Bản lưu không đổi.
+- Đã thử hai trang nối qua phần máy chủ thật trên máy ảo. Chưa nghe bằng tai, chưa thử hai điện thoại thật trên mạng di động.
 ## 28/12/2026 · Rà lại giá siêu xe và cung điện (PR 126)
 
 - Ba siêu xe mua bằng vàng tăng giá: Hắc Báo V12 26.000 lên 32.000, Hải Vương GT 34.000 lên 48.000, Long Xa Hoàng Đế 45.000 lên 70.000. Trước đây xe đắt nhất chỉ hơn món đắt nhất trong Kho báu 5.000 vàng.
