@@ -963,29 +963,32 @@ for(const [width,height] of [[390,844],[844,390]])test('Tele previews, buys once
  const save=await saved(p);
  assert.equal(save.coins,4000-portals.lotus.price);assert.equal(save.gems,30-portals.prism.gems);
  assert.deepEqual(save.nest.portals,['lotus','prism']);assert.equal(save.nest.portal,'lotus');
+ // Drawn up at home, through the light, and down beside the friend.
+ const through=async()=>{await p.waitForSelector('.nsWarp',{timeout:20000});assert.equal(await p.locator('.nestDoor').count(),0);await p.waitForSelector('.nsWarp',{state:'detached',timeout:20000})};
  await press(p,'.nsSheet [data-do=shut]');await press(p,'.nsBack [data-do=visit]');await press(p,'[data-tele=a]');
- await p.waitForSelector('.nsFlash',{timeout:20000});await p.waitForTimeout(550);
+ await p.waitForSelector('.nsFlash');await through();
  assert.match(await p.locator('.nsHome').innerText(),/Nhà Chủ nhà/);
  await snap(p,'tele-arrive-'+width);await p.waitForSelector('.nsFlash',{state:'detached'});assert.deepEqual(await faults(p),[]);
- await press(p,'.nsBack [data-do=visit]');await press(p,'[data-tele=a]');await p.waitForSelector('.nsFlash');
+ await press(p,'.nsBack [data-do=visit]');await press(p,'[data-tele=a]');await through();
  await p.waitForSelector('.nsFlash',{state:'detached'});
  // The way back plays the effect twice, here and at one's own door, and a second press waits.
  await press(p,'.nsHead [data-do=back]');await p.waitForSelector('.nest.homing .nsFlash');assert.match(await p.locator('.nsHome').innerText(),/Nhà Chủ nhà/);
  await p.evaluate(()=>document.querySelector('.nsHead [data-do=back]').click());
- await p.waitForSelector('.nestDoor',{timeout:9000});await p.waitForSelector('.nest:not(.homing) .nsFlash',{timeout:20000});
+ // Light instead of a loading screen, and the player falls out of it.
+ await p.waitForSelector('.nsWarp',{timeout:9000});assert.equal(await p.locator('.nestDoor').count(),0);await p.waitForSelector('.nest:not(.homing) .nsFlash',{timeout:20000});
  assert.equal(await p.locator('.nsFlash').count(),1);assert.ok(await p.locator('.nsDock button').first().isVisible());assert.doesNotMatch(await p.locator('.nsHome').innerText(),/Chủ nhà/);
- await snap(p,'tele-home-'+width);await p.waitForSelector('.nestDoor',{state:'detached'});await p.waitForSelector('.nsFlash',{state:'detached'});assert.deepEqual(await faults(p),[]);
+ await snap(p,'tele-home-'+width);await p.waitForSelector('.nsWarp',{state:'detached'});await p.waitForSelector('.nsFlash',{state:'detached'});assert.deepEqual(await faults(p),[]);
  assert.deepEqual((await saved(p)).nest.plan,stateOf(0).plan)
 });
 
-for(const [width,height,key] of [[320,568,'phoenix'],[390,844,'dragons'],[844,390,'astral'],[1272,605,'dragons']])test('A masterpiece of Tele is bought with gems and is gone when it has played at '+width,async t=>{
+for(const [width,height,key] of [[320,568,'phoenix'],[390,844,'dragons'],[844,390,'astral'],[1272,605,'foxfire'],[390,844,'swords'],[1272,605,'chronos']])test('A masterpiece of Tele is bought with gems and is gone when it has played: '+key+' at '+width,async t=>{
  const nest={level:1,plan:packs[0].plan,score:900},friends={a:{name:'Bé Sóc',nest,online:true,spot:{at:'b',f:0,x:2,z:4}},b:{name:'Chủ nhà',nest,online:true}};
  const p=await open(t,{width,height},{nest:stateOf(0),gems:portals[key].gems+5},page=>besideFriends(page,friends));
  await press(p,'.nsBack [data-do=visit]');await press(p,'[data-do=portals]');assert.equal(await p.locator('.nsChoices .grand').count(),Object.values(portals).filter(q=>q.grand).length);
- await press(p,'[data-portal='+key+']');await p.waitForTimeout(1900);await snap(p,'grand-shop-'+width);assert.deepEqual(await faults(p),[]);
+ await press(p,'[data-portal='+key+']');await p.waitForTimeout(1900);await snap(p,'grand-shop-'+key);assert.deepEqual(await faults(p),[]);
  await press(p,'[data-do=equipPortal]');const s=await saved(p);assert.equal(s.gems,5);assert.equal(s.nest.portal,key);
  await press(p,'.nsSheet [data-do=shut]');await press(p,'.nsBack [data-do=visit]');await press(p,'[data-tele=a]');
- await p.waitForSelector('.nsFlash.grand',{timeout:20000});await p.waitForTimeout(1900);await snap(p,'grand-'+width);
+ await p.waitForSelector('.nsWarp',{timeout:20000});await p.waitForSelector('.nsWarp',{state:'detached'});await p.waitForSelector('.nsFlash.grand');await p.waitForTimeout(1500);await snap(p,'grand-'+key);
  await p.waitForSelector('.nsFlash',{state:'detached',timeout:9000});await p.waitForTimeout(300);assert.deepEqual(await faults(p),[])
 });
 

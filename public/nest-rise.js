@@ -18,7 +18,7 @@ export function nestRise(app){
  let timer=0,news=0,quiet=0,noted;
  const ready=()=>mine()&&ui.state&&riseOf(ui.state,ui.score,user.coins),key=()=>who+':'+ui.state.level;
  // Never over a finger, a lesson, a ride, a chat or another window.
- const busy=()=>performance.now()<quiet||ui.arriving||ui.sheetName||ui.guide?.on||ui.shooting||ui.held||ui.outing?.on()||interacting()||document.hidden||!!document.querySelector('.nestDoor,dialog[open]')||document.activeElement?.matches('input,textarea');
+ const busy=()=>performance.now()<quiet||ui.arriving||ui.sheetName||ui.guide?.on||ui.shooting||ui.held||ui.outing?.on()||interacting()||document.hidden||!!document.querySelector('.nestDoor,.nsWarp,dialog[open]')||document.activeElement?.matches('input,textarea');
  const cheer=what=>{if(!matchMedia('(prefers-reduced-motion:reduce)').matches)ui.scene.cheerHome(what)};
  function note(){
   const next=levels[ui.state.level],text=next&&ui.score.total>=next.need?{level:ui.state.level,cost:next.cost}:null,now=JSON.stringify(text);

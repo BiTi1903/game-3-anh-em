@@ -6,12 +6,13 @@ import {model} from './nest-models.js';
 import {bodyOf,stir} from './nest-motion.js';
 import {person,sunlit} from './nest-paint.js';
 import {capacity,occupied} from './nest-seats.js';
-import {canRide,driverFit,acts,grounded,takeSeat} from './nest-play.js';
+import {canRide,driverFit,acts,grounded,limbs,takeSeat} from './nest-play.js';
 import {restFit} from './nest-fit.js';
 import {stepOf,stepUnder} from './nest-work.js';
 import {openAt,opening} from './nest-open.js';
 import {breathe,doze,easer,joints,repose,rock,rocked,rocks,tuckIn} from './nest-body.js';
 import {handOver} from './nest-props.js';
+import {carry,liftAt} from './nest-lift.js';
 // The other players: in this home and in the homes beside it. nest-meet.js says
 // who comes, where they are and when they leave. Here they get a body that walks,
 // sits, rides and plays just as its owner does on another screen.
@@ -236,7 +237,8 @@ export function company(host){
    if(!chair)still(q);busyWith(q,dt);if(actor.disc)actor.disc.visible=p[0]===0||p[0]===3&&(!q.it||grounded(q.it[0]))&&!actor.step;
    // Whoever comes by, sits down or gets up goes there in one movement.
    q.ease??=easer(actor);q.ease.step(p[0]===3?'use'+(q.it?.[0]||''):p[0]?'rest'+(q.it?.join()||''):'walk',dt,pose?.kind==='lie');
-   follow(q,p,o,dt,t);
+   follow(q,p,o,dt,t);a.visible=true;
+   if(q.fall){const k=liftAt({...q.fall,age:(performance.now()-q.fall.at)/1000});if(k)carry(a,k,pose=>limbs(actor,pose));else q.fall=null;host.stirred?.()}
    if(q.sign)hang(q.sign,a.position.x,a.position.y+(p[0]===2?.8:q.ride?1.85:1.55*(q.it?driverFit(q.it[0],q.it[2]):1)),a.position.z,host.lens?.())
   }
  }
@@ -257,6 +259,11 @@ export function company(host){
   walkOn(at,dx,dz){here=at;for(const q of crowd.values())for(const o of [q.actor?.a.position,q.dog])if(o&&o.x!==null){o.x-=dx;o.z-=dz}},
   // Where one of them is, for what they can be heard doing.
   spot(id){const q=crowd.get(id);return q?.to&&q.at===here?{name:q.name,f:q.to[1],x:q.to[2],z:q.to[4]}:null},
+  // Somebody arrives here by Tele: whoever stands there falls out of the light.
+  drop(x,z,o){
+   let best=null,near=1.2;for(const q of crowd.values())if(q.at===here&&q.to){const d=Math.hypot(q.to[2]-x,q.to[4]-z);if(d<near){near=d;best=q}}
+   if(best)best.fall={way:'down',...o,at:performance.now()};return !!best
+  },
   // Who stands in this home, for doors that open.
   guests:()=>on?[...crowd.values()].filter(q=>q.at===here&&q.root?.visible&&q.now).map(q=>({x:q.now[2],y:q.now[3],z:q.now[4]})):[],
   // A parked vehicle that somebody is driving elsewhere.

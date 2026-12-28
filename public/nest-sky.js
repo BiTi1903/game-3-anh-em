@@ -336,7 +336,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
    }
    // Rooms of guests and lamps on trial look at a plain sky.
    const clear=open?clamp(1.25-now.grey*1.25):0;
-   yonder.update(dt,{dark:now.night*clear,light:(1-now.night)*clear,mist:open?now.fog:1,dim:now.night});
+   yonder.update(dt,{dark:now.night*clear,light:(1-now.night)*clear,mist:open?now.fog:1,dim:now.night,scale});
    // The timed trail shines through clouds and fog, even during a storm.
    stream.update(t,dt,{amount:open?1:0,light:1-now.night,scale});
    fauna.update(dt,t,{px:scale,still:!!quiet?.matches});

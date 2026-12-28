@@ -201,12 +201,21 @@ test('The river, its herd and all the marvels stay well outside of every home, b
 test('Neighbours see the same animals and the same marvels in the same place',async()=>{
  const a={w:24,d:20},b={w:34,d:28},gap=(a.w+b.w)/2+11,here=await behind([{x:0,...a},{x:gap,...b}]),next=await behind([{x:0,...b},{x:-gap,...a}],{at:-gap});
  for(const s of [0,40,111]){
-  const mid=q=>q.list[0].root.children.filter(o=>o.isMesh&&!o.isInstancedMesh).map(o=>o.position);here.draw(s,{dark:.5,light:.5});next.draw(s,{dark:.5,light:.5});
+  const mid=q=>q.list[0].root.children.filter(o=>o.isMesh&&!o.isInstancedMesh&&!o.userData.lens).map(o=>o.position);here.draw(s,{dark:.5,light:.5});next.draw(s,{dark:.5,light:.5});
   const p=mid(here),q=mid(next);assert.ok(p.length>5);p.forEach((v,i)=>assert.ok(Math.hypot(v.x-gap-q[i].x,v.y-q[i].y,v.z+(b.d-a.d)/2-q[i].z)<.05))
  }
  // Whoever crosses the bridge sees nothing jump.
  const homes=[{x:0,...a},{x:gap,...b}],walk=await behind(homes);walk.draw(5);const old=walk.list[0].root.children[0].position.clone();homes.splice(0,2,{x:0,...b},{x:-gap,...a});for(const q of walk.list)q.moved(gap);
  walk.list[0].update(0,{dark:1,light:0,mist:0,dim:1});const now=walk.list[0].root.children[0].position;assert.ok(Math.abs(old.x-gap-now.x)<.05,old.x-gap+' '+now.x);assert.ok(Math.abs(old.z+(b.d-a.d)/2-now.z)<.05)
+});
+
+test('The gate in the sky keeps its place whoever comes and whatever time it is, also over a bridge',async()=>{
+ const homes=[{x:0,w:24,d:20}],view=await behind(homes),gate=()=>view.list[0].root.children.find(q=>q.userData.lens);
+ view.draw(5);const at=gate().position.clone(),turned=gate().rotation.clone();
+ for(const s of [60,900,7200]){if(s===900)homes.push({x:42,w:34,d:28});view.draw(s,s===7200?{dark:0,light:1}:{});assert.ok(gate().visible&&gate().position.distanceTo(at)<1e-9&&gate().rotation.equals(turned),s+'')}
+ homes.splice(0,2,{x:0,w:24,d:20},{x:-30,w:24,d:20});for(const q of view.list)q.moved(30);view.draw(7201);assert.ok(Math.abs(gate().position.x-at.x+30)<1e-9&&gate().scale.x===1);
+ // Left far behind it closes, and opens again beside the home the player has reached.
+ for(const q of view.list)q.moved(40);for(let i=0;i<4;i++)view.draw(7210+i);assert.ok(gate().visible&&Math.abs(gate().position.x-at.x)<1e-9);view.end()
 });
 
 test('A shared one-minute trail fades out, rests five minutes and picks a new course',()=>{

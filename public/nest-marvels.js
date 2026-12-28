@@ -1,6 +1,7 @@
 import * as T from './three.module.min.js';
 import {kit} from './nest-kit.js';
 import {jellies as school,rays} from './nest-drifters.js';
+import {rift} from './nest-rift.js';
 import {serverNow} from './clock.js';
 import {chance,courseOf} from './nest-weather.js';
 import {depthAt,flyway,steady} from './nest-flyway.js';
@@ -9,14 +10,14 @@ import {depthAt,flyway,steady} from './nest-flyway.js';
 const tau=Math.PI*2,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
 // Everything here: x from the home that all measure from, y, how far outside the land.
 // From time to time each one fades away and comes back on another side: see seatOf().
+// The gate alone never moves. Its last number counts from the front edge of the street.
 export const places={
  rays:[[-16,10,32,1.3],[34,4,44,1.2],[-55,3,45,1.35],[7,-3,37,.92],[68,-6,39,1.5]],
- gate:[26,26,70],
+ gate:[17,9,92],
  balloons:[[-24,6,30],[17,9,40],[44,8,34],[-54,14,46],[76,12,50],[-86,8,36]],
  jellies:[[-21,6,27],[10,11,33],[-6,12,29],[38,7,37],[-46,10,38],[27,-9,32],[62,12,43],[-70,2,34],[84,5,40]],
  crystals:Array.from({length:24},(_,i)=>[-92+i*8+3*Math.sin(i*5.1),-13+((i*37)%29),27+((i*23)%31)])
 };
-const stone=0x8d7f96,dark=0x6b5f7c,gem=0x8fe9ff,pink=0xffa9e8;
 
 // ---- Shapes ------------------------------------------------------------------------
 // Rays and jellyfish for devices without a graphics chip, see nest-drifters.js for all others.
@@ -55,11 +56,6 @@ function balloon(low){
  for(let i=0;i<4;i++)k.ball(((i%2)*2-1)*.42,.3,(i>1?1:-1)*.42,.1,.14,.1,0xe8d3a8,6);
  return k.finish(false).solid
 }
-function gate(low){
- const k=kit(72,low?.6:1);k.hoop(0,0,0,5,.62,stone,{s:low?26:44});k.hoop(0,0,.42,4.62,.1,[gem,'glow'],{s:low?26:44});k.hoop(0,0,.34,5.44,.07,[pink,'glow'],{s:low?26:44});
- for(let i=0;i<12;i++)k.at(Math.sin(i*tau/12)*5.1,Math.cos(i*tau/12)*5.1,0,{rz:-i*tau/12},()=>{const big=i%3===0;k.box(0,-.62,0,big?1.25:.8,big?1.5:1.1,big?1.5:1.25,i%2?dark:stone,.12);k.ball(0,.08,big?.78:.66,big?.26:.16,big?.34:.2,.1,[i%2?pink:gem,'glow'],8);if(big)crystal(k,0,.8,0,1.5,.3,0,0,gem)});
- return k.finish(false).solid
-}
 function jelly(low){
  const k=kit(73,low?.6:1);
  k.weave((u,w)=>{const a=u*tau,r=Math.sin(w*Math.PI*.56)*1.08*(1+.053*Math.cos(a*12)*w);return [Math.sin(a)*r+.0001,Math.cos(w*Math.PI*.56)*1.08+.085*Math.cos(a*12)*w**5,Math.cos(a)*r]},24,10,0x9fdcff);
@@ -85,14 +81,6 @@ function crane(low){
 }
 
 // ---- Light -------------------------------------------------------------------------
-const noise=`float hash(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
-float noise(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}`;
-const plainV='varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
-const doorF=`varying vec2 vUv;uniform float uTime,uNight;${noise}
-void main(){vec2 p=(vUv-.5)*2.;float r=length(p),a=atan(p.y,p.x);if(r>1.)discard;float s=a*3./6.283+1./(r+.32)*1.6-uTime*.16,arm=.5+.5*cos(s*6.283),g=noise(vec2(cos(a),sin(a))*3.*r+vec2(uTime*.12,-uTime*.09)),g2=noise(p*8.+uTime*.2);
- vec3 c=mix(vec3(.10,.07,.42),vec3(.18,.62,1.),arm*g*1.3)+pow(arm,3.)*(.3+g2)*vec3(.75,.4,1.)+exp(-r*r*9.)*vec3(1.,.92,.85)*1.5+smoothstep(.8,1.,r)*vec3(.35,.8,1.)*.8;
- vec2 q=p*13.,id=floor(q);float h=hash(id);c+=step(.86,h)*(1.-smoothstep(.05,.24,length(fract(q)-.5)))*(.5+.5*sin(uTime*2.+h*90.));
- vec3 d=mix(vec3(.72,.9,1.),vec3(1.),arm)+exp(-r*r*7.)*vec3(1.,.9,.6);gl_FragColor=vec4(mix(d,c,uNight),mix(.5*(.35+.65*arm)+.5*exp(-r*r*6.),.94,uNight)*(1.-smoothstep(.96,1.,r)));}`;
 const shardV=`attribute vec4 beast;varying vec3 vN,vE;varying float vY,vA,vHue;void main(){vY=position.y;vA=beast.y;vHue=beast.z;vec4 m=modelViewMatrix*instanceMatrix*vec4(position,1.);vN=normalize(normalMatrix*mat3(instanceMatrix)*normal);vE=normalize(-m.xyz);gl_Position=projectionMatrix*m;}`;
 const shardF=`varying vec3 vN,vE;varying float vY,vA,vHue;uniform float uTime;
 void main(){vec3 n=normalize(vN);float f=abs(dot(n,vE)),rim=pow(1.-f,2.),spec=pow(max(0.,dot(reflect(-vE,n),normalize(vec3(.3,.8,.5)))),12.);vec3 a=mix(vec3(.16,.62,1.),vec3(.78,.3,1.),vHue),b=mix(vec3(.75,.95,1.),vec3(1.,.72,.95),vHue);
@@ -115,8 +103,7 @@ export function marvels({group,low,cpu,homes,anchor,camera,clock=serverNow}){
  const shaded=(vertexShader,fragmentShader,o={})=>new T.ShaderMaterial({transparent:true,fog:false,toneMapped:false,vertexColors:true,vertexShader,fragmentShader,uniforms:{uTime:time,uNight:night},...o});
  const M=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),p=new T.Vector3(),s=new T.Vector3(),w=new T.Vector3(),sight=new T.Frustum(),lens=new T.Matrix4(),ball=new T.Sphere(),z=new Map();
  const floats=[],swimmers=[],herd=(shape,material,n)=>{const beast=new T.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(T.DynamicDrawUsage);shape.setAttribute('beast',beast);const m=add(new T.InstancedMesh(shape,material,n),0);m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.beast=beast;return m};
- let door=null,ring=null,jellies=null,flock=null,bloom=null,shards=null,cranes=null,balloons=[],way=null,at=null,key='',made=false,secs=0,seen=false,seenAt=0,shows=0;
- const paint=glowing();
+ let gate=null,stands=places.gate[0],shut=0,jellies=null,flock=null,bloom=null,shards=null,cranes=null,balloons=[],way=null,at=null,key='',made=false,secs=0,seen=false,seenAt=0,shows=0;
  function* make(){
   if(!cpu)flock=rays({low,time,day});const ray=cpu&&manta(true),skin=cpu&&new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
   for(const where of places.rays.slice(0,cpu?3:low?4:5)){
@@ -130,7 +117,7 @@ export function marvels({group,low,cpu,homes,anchor,camera,clock=serverNow}){
    }
   }
   if(!cpu){
-   ring=add(new T.Mesh(gate(low),paint));ring.userData.size=1.35;door=new T.Mesh(new T.CircleGeometry(4.75,low?32:56),shaded(plainV,doorF,{vertexColors:false,depthWrite:false,side:T.DoubleSide}));door.raycast=()=>{};ring.add(door);floats.push([ring,places.gate]);yield;
+   gate=add(rift({low,time,night}));yield;
    bloom=school({low,time});jellies=bloom.shapes.map((g,i)=>{const o=herd(g,bloom.coats[i],low?5:9);o.renderOrder=3-i;return o});yield;
    shards=herd(shard(low),shaded(shardV,shardF,{side:T.DoubleSide}),low?7:12);yield;
    cranes=herd(crane(low),shaded(craneV,craneF,{side:T.DoubleSide}),low?5:9);yield
@@ -154,25 +141,30 @@ export function marvels({group,low,cpu,homes,anchor,camera,clock=serverNow}){
   root,
   get busy(){
    if(!shows||!made)return false;const now=performance.now();if(now-seenAt<400)return seen;seenAt=now;camera.updateMatrixWorld();sight.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
-   ball.radius=9;return seen=floats.some(([o])=>{ball.center.copy(o.position);return sight.intersectsSphere(ball)})
+   ball.radius=9;return seen=floats.some(([o])=>{ball.center.copy(o.position);return sight.intersectsSphere(ball)})||!!gate&&(ball.radius=20,ball.center.copy(gate.position),sight.intersectsSphere(ball))
   },
-  moved(dx){if(at!==null)at-=dx;key='';z.clear()},
+  moved(dx){stands-=dx;if(at!==null)at-=dx;key='';z.clear()},
   async ready(){while(!made){made=!!making.next().done;await new Promise(done=>setTimeout(done))}},
   // dark and light: how much of the clear night or the clear day there is. mist: 1
   // when nothing far away can be seen.
-  update(dt,{dark,light,mist,dim}){
+  update(dt,{dark,light,mist,dim,scale=700}){
    shows=mist<.8;root.visible=shows;if(!shows)return;
    if(!made){made=!!making.next().done;if(!made)return}
    const want=anchor(),k=at===null||Math.abs(want-at)>200?1:1-Math.exp(-dt*.5);at=k===1?want:at+(want-at)*k;
    // Large numbers are coarse on the graphics chip and make waves stutter: it counts from now.
    secs=tick(dt)/1000;const T0=secs%36000;first??=secs;if(z.size>240)z.clear();time.value=secs-first;night.value=dim;day.value=1-dim;glow.value=.25+1.1*dim;
+   // The gate does not follow the others: neither who is here nor what is built next door
+   // moves it. Over a bridge it stays where it was, until it is left far behind.
+   if(gate){
+    const [x,y,z]=places.gate,off=Math.abs(stands-x)>50;shut=clamp(shut+(off?dt:-dt)/1.6);if(shut===1&&off)stands=x;
+    gate.visible=shut<1;gate.scale.setScalar(1-soft(shut));gate.position.set(stands,y,homes()[0].d/2-z);gate.userData.lens(scale)
+   }
    floats.forEach(([o,where],i)=>{
     const ray=i<swimmers.length,phase=T0*.048+i*2.41;
     const seat=sit(i,where,k,ray?12*Math.sin(phase):0,ray?6*Math.cos(phase):0);
-    o.visible=(ray||o===ring||dark>.25)&&seat.k>.01;o.scale.setScalar(Math.max(.01,seat.k)*o.userData.size);
+    o.visible=(ray||dark>.25)&&seat.k>.01;o.scale.setScalar(Math.max(.01,seat.k)*o.userData.size);
     o.position.copy(p);o.position.y+=(ray?2.2:.7)*Math.sin(T0*.22+i*1.9);
     if(ray)o.rotation.set(.36+.24*Math.sin(phase*3),Math.atan2(Math.sin(phase),2*Math.cos(phase)),.16*Math.sin(T0*.22+i*1.9+1.57),'YXZ');
-    else if(o===ring)o.rotation.set(.04*Math.sin(T0*.17),(seat.side==='left'||seat.side==='right'?Math.PI/2:0)-.28+.06*Math.sin(T0*.11),T0*.015%tau)
    });
    balloons.forEach((m,i)=>{m.visible=light>.02;if(!m.visible)return;const seat=sit(40+i,places.balloons[i],k,7*Math.sin(T0*.021+i*2.1));m.visible=seat.k>.01;m.scale.setScalar(Math.max(.01,seat.k)*m.userData.size);m.position.copy(p);m.position.y+=1.6*Math.sin(T0*.13+i*1.7)+30*(1-soft(clamp(light)));m.rotation.set(0,T0*.03+i,.03*Math.sin(T0*.5+i))});
    if(jellies){for(const m of jellies)m.visible=dark>.02;if(dark>.02){for(let i=0;i<jellies[0].count;i++){const seat=sit(60+i,places.jellies[i],k,3.4*Math.sin(T0*.045+i*2.3),2*Math.sin(T0*.06+i));p.y+=1.5*Math.sin(T0*.11+i)+.22*Math.sin(time.value*1.7+i*1.7-.9);e.set(.16*Math.sin(T0*.3+i),0,.2*Math.sin(T0*.23+i*2));for(const m of jellies)put(m,i,(1.55+.65*((i*7)%4)/3)*Math.max(.01,seat.k),i*1.7,dark*seat.k,((i*5)%9)/8)}for(const m of jellies)m.instanceMatrix.needsUpdate=m.beast.needsUpdate=true}}

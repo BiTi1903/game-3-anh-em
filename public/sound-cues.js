@@ -102,6 +102,12 @@ const scores={
  'tele:phoenix':()=>[['trip',0,.8,.8],['g.fire',.35,.7,.8],['g.blaze',.95,1,1],['g.boom',1,.7,.85],...run('jewel',[0,4,7,12,16],.11,.42,1.3)],
  'tele:dragons':()=>[['g.wave',.1,.7,1],['o.dragon',.35,1.3,1.05],...run('jewel',[0,3,7,10,12,15,19],.14,.36,1.1),['o.dragon',2.15,1,.88],['g.star',2.4,.9,1]],
  'tele:astral':()=>[['g.omen',0,.6,1.1],['g.portal',.55,1,1],['g.boom',.8,.55,.7],...run('jewel',[12,7,16,11,19,14,24],.16,.34,1.1),['level',3.8,.5,1.1]],
+ 'tele:foxfire':()=>[['g.omen',0,.45,1.25],['g.fire',.12,.5,1.3],['g.fire',.5,.45,1.5],...run('jewel',[0,3,7,10,12,15,19,22,24],.12,.38,1.05),['g.boom',1.36,.5,.95],['g.kite',1.5,.7,.9],...run('jewel',[24,19,15,12,7],.22,.26,2.4)],
+ 'tele:swords':()=>[['g.dash',.1,.7,.9],['g.clink',.35,.6,1.15],['g.wind',.75,.8,.8],['g.stomp',1.66,.9,.85],['g.boom',1.68,.8,.75],...[1.9,2.15,2.4,2.7,3,3.3].map((at,i)=>['g.clink',at,.42,.95+i*.07]),['g.dash',4.5,.8,1.15],['g.star',5,.7,1]],
+ 'tele:chronos':()=>[['g.break',.1,.5,1.2],...[.45,.62,.8,1,1.22,1.48].map((at,i)=>['g.clink',at,.34,1.7-i*.09]),['g.vault',1.05,.6,1.1],['ding',1.8,1,.4],['ding',1.82,.7,.6],['g.boom',1.8,.6,.7],...run('jewel',[0,4,7,11,12,16,19],.2,.3,2.2),['g.break',4.8,.5,1.05]],
+ // Up into the light, and the landing at the other end: for the smaller effects.
+ 'tele:up':()=>[['g.dash',.1,.4,.95],...run('jewel',[0,4,7,12,16],.09,.34,.1),['g.wind',.45,.55,1.25]],
+ 'tele:down':()=>[['g.wind',0,.4,1.4],['bloom',.42,.7,1],...run('jewel',[16,12,7,12],.09,.32,.55)],
  'nest:works':()=>{
   const parts=[];let at=0;
   for(let i=0;i<4;i++){parts.push(['cannon',at,.5,1.1+Math.random()*.3],['blast',at+.75+Math.random()*.35,.42,.92+Math.random()*.4]);if(i%2)parts.push(['jewel',at+1.05,.35,1.1+Math.random()*.4]);at+=.35+Math.random()*.5}
