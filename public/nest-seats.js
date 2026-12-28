@@ -3,11 +3,11 @@
 // reads the same capacities without importing the renderer.
 const pair=(x,z=0)=>[[-x,z],[x,z]],double=pair(.38);
 const spots={
- bunk:[[0,0,0],[0,0,.95]],bed2:double,bedcloud:double,bedroyal:double,bedlow:double,kbed:double,bbed:double,gbed:double,sbed:pair(.34),hbed:double,
+ bunk:[[0,0,0],[0,0,.95]],bed2:double,bedcloud:double,bedroyal:double,bedlow:double,kbed:double,bbed:double,gbed:double,zswanbed:double,sbed:pair(.34),hbed:double,
  sofa2:pair(.35,.09),sofa3:[[-.65,.09],[0,.09],[.65,.09]],sofal:[[-.72,-.25],[.04,-.25],[.75,.47]],
  royalsofa:pair(.39,.11),cloudsofa:pair(.4,.1),bench:pair(.33),benchout:pair(.36),chong:pair(.4),sap:pair(.45),
  kdonut:pair(.33),ywist:pair(.32,-.105),ylog:pair(.32),yteatime:[[-.76,0,0,Math.PI/2],[.76,0,0,-Math.PI/2]],zvanity:[[0,.31,0,Math.PI]],
- wtowel:[[-.36,0]],wcabana:pair(.44),ydome:pair(.38,-.36),yloft:pair(.5,-.5),ycine:[[-.68,.56,0,Math.PI],[.68,.56,0,Math.PI]],yfirepit:[0,1,2,3].map(i=>[Math.sin(i*Math.PI/2)*1.12,Math.cos(i*Math.PI/2)*1.12,0,(i+2)*Math.PI/2])
+ wtowel:[[-.36,0]],wcabana:pair(.44),zpetal:[[-.66,.1],[0,.1],[.66,.1]],zbanquet:[[-.52,-.76],[.52,-.76],[-.52,.76,0,Math.PI],[.52,.76,0,Math.PI]],yboat:pair(.29,-.08),ydome:pair(.38,-.36),yloft:pair(.5,-.5),ycine:[[-.68,.56,0,Math.PI],[.68,.56,0,Math.PI]],yfirepit:[0,1,2,3].map(i=>[Math.sin(i*Math.PI/2)*1.12,Math.cos(i*Math.PI/2)*1.12,0,(i+2)*Math.PI/2])
 };
 const single=[[0,0]];
 export const restSpots=id=>Object.hasOwn(spots,id)?spots[id]:single;

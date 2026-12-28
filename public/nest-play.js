@@ -68,9 +68,9 @@ export const acts={
 };
 // The little driver sits inside the cockpit at every size of the car.
 // The same proportions on both screens. A toy may be resized in the editor.
-const seats={bunk:.8,chair:.9,chairpad:.9,chairdesk:.94,chairroyal:.94,stool:.86,barstool:.88,bench:.88,benchout:.92,sofa2:.93,sofa3:.92,sofal:.9,bed2:.98,bedlow:.98,bedcloud:.98,sbed:.9,yteatime:.7,ywist:.78,ylog:.82,kdonut:.86,zvanity:.72,campset:.85};
+const seats={bunk:.8,chair:.9,chairpad:.9,chairdesk:.94,chairroyal:.94,stool:.86,barstool:.88,bench:.88,benchout:.92,sofa2:.93,sofa3:.92,sofal:.9,bed2:.98,bedlow:.98,bedcloud:.98,sbed:.9,yteatime:.7,zbanquet:.84,ywist:.78,ylog:.82,kdonut:.86,zvanity:.72,campset:.85};
 const drivers={car:.56,jeep:.56,icecream:.53,police:.51,pickup:.53,camper:.6,firetruck:.56,bus:.48,helicopter:.54,biplane:.56,convertible:.52,racecar:.54,hotrod:.55,tuktuk:.53,golfcart:.55,tractor:.68,digger:.63,carriage:.58,scooter:.48,xemay:.48,tandem:.72,bicycle:.78,ebike:.77,trike:.53,sportbike:.69,hbumper:.75,airballoon:.73};
-const playFit={shower:.83,basin:.98,washer:.88,toilet:.71,bathtub:.77,hbath:.74,drums:.86,greenhouse:.8,picnic:.82,trada:.7,stonechess:.78,piano:.8,grand:.8,ipiano:.8,hharp:.8,mroyal:.8,mrose:.8,mgalaxy:.8,maqua:.8,mneon:.8,mtranh:.8,mswan:.8,clawtub:.77,jacuzzi:.81,pool:.84,basketboat:.78,swing:.6,tswing:.5,eggswing:.64,ymoon:.67,seesaw:.72,roundabout:.65,hcarousel:.56,hammock:.86,slide:.52,trampoline:.8,monkeybars:.84,treehouse:.65,wspa:.82};
+const playFit={shower:.83,basin:.98,washer:.88,toilet:.71,bathtub:.77,hbath:.74,zlotustub:.74,drums:.86,greenhouse:.8,picnic:.82,trada:.7,stonechess:.78,piano:.8,grand:.8,ipiano:.8,hharp:.8,mroyal:.8,mrose:.8,mgalaxy:.8,maqua:.8,mneon:.8,mtranh:.8,mswan:.8,clawtub:.77,jacuzzi:.81,pool:.84,basketboat:.78,swing:.6,tswing:.5,eggswing:.64,ymoon:.67,seesaw:.72,roundabout:.65,hcarousel:.56,hammock:.86,slide:.52,trampoline:.8,monkeybars:.84,treehouse:.65,wspa:.82};
 // Who stands beside a piece keeps their own size, however large the piece is.
 const beside=id=>acts[id]?.do==='use'&&!acts[id].at;
 export function driverFit(id,scale){

@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 28/12/2026 · Tổ Ấm: 21 món trang trí phẩm cao nhất (PR 144)
+
+- Kệ **Cảnh ngoài trời** thêm 10 món: Hàng rào pha lê cực quang (nối cột như các hàng rào khác), Đèn đường ngân hà, Đèn cánh thiên thần, Đèn cá chép hóa rồng, Tháp đồng hồ ánh trăng, Cổng song phượng (đi qua được), Thuyền hoa đăng (hai người ngồi), Cây pha lê bảy sắc, Đài phun kỳ lân, Nhà kính pha lê.
+- Kệ **Lấp lánh** thêm 11 món: Tranh biển sống động, Đèn hạc ngậm ngọc, Vách thác ánh sáng, Sofa cánh hồng (ba chỗ), Quầy nước đá ngọc, Bàn tiệc pha lê (bốn chỗ), Bồn tắm hoa sen pha lê (ngâm được), Cột bể sứa dạ quang, Thư viện cây cổ thụ, Đèn chùm thiên hà, Giường thiên nga hoàng gia (hai chỗ).
+- Giá 7.800 đến 17.000 vàng hoặc 300 đến 460 kim cương, riêng hàng rào 900 vàng một đoạn. Mở ở nhà cấp 4 đến 9. Giá là số tạm, sửa trong admin.
+- Món nào cũng có phần cử động hoặc ánh sáng riêng ban đêm. 15 món có hiệu ứng riêng khi chạm.
+- Chưa thử trên điện thoại thật, chưa đo độ mượt khi bày nhiều món cùng lúc trên máy yếu, chưa nghe tiếng bằng tai.
+
 ## 28/12/2026 · Tổ Ấm: dùng xong thì để tại chỗ hoặc về chỗ cũ (PR 142)
 
 - Chủ nhà lái xe, cưỡi ngựa, đẩy xe hàng tới chỗ khác rồi xuống thì hiện hai nút bằng nhau: **Về chỗ cũ** và **Để tại đây**. Không chọn trong 20 giây hoặc làm việc khác thì món đồ ở lại chỗ vừa dừng.

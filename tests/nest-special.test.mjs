@@ -26,7 +26,7 @@ const profile=(nest,more={})=>({...player({hero:0,name:'M'}),...more,...(nest?{n
 const fine=Object.values(items).filter(q=>isSpecial(q.id)),stones=fine.filter(q=>q.gems),room=(...list)=>{const h=emptyHome();for(const [id,x,z,o] of list)addItem(h,id,{x,z,...o});return h};
 
 test('Each special piece is sold for gold or for diamonds, and stands at the front of the shop',()=>{
- assert.deepEqual(cats.slice(0,4).map(([k])=>k),['ngoc','canh','nhac','ho']);assert.equal(fine.length,114);
+ assert.deepEqual(cats.slice(0,4).map(([k])=>k),['ngoc','canh','nhac','ho']);assert.equal(fine.length,135);
  for(const shelf of special){const list=fine.filter(q=>q.cat===shelf.id);assert.ok(list.length>=(shelf.id==='nhac'?8:16)&&list.some(q=>q.gems)&&list.some(q=>!q.gems),shelf.id)}
  for(const q of fine){
   assert.ok(q.price>0&&q.comfort>0&&q.level>=1,q.id);
