@@ -2,12 +2,21 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 29/12/2026 · Tổ Ấm: tự xây lối đi ra cổng (PR 161)
+## 29/12/2026 · Tổ Ấm: tự xây lối đi ra cổng (PR 162)
 
 - Lối từ cầu gỗ tới cửa không còn cố định. **Xây nhà → Lối đi** (hoặc **Thêm → Sân vườn → Xây lối đi**) cho kéo tay để vẽ với ba cỡ nét, xóa bớt, chạm một đoạn để đổi kiểu cả đoạn, hoàn tác được. Có ba cách: tự nối cửa, tự vẽ, không lối. Nhà cũ giữ nguyên lối tự nối cho tới khi người chơi đổi.
 - 16 kiểu mặt đường, mở dần từ cấp nhà 1 đến 12: đất, đá bước, sỏi, ván gỗ, gạch đỏ, đá lát, cát vỏ sò, đá phiến, đá cuội, xương cá, cánh hoa, ngọc bích, cẩm thạch, thảm đỏ, sao đêm, cực quang. Không tốn vàng. Mốc cấp nhà và cỡ nét sửa ở admin.
 - Lối đi chỉ để ngắm, không chiếm đất. Lên cấp thì lối tự dài ra tới cổng mới. Khách và nhà bên cũng thấy.
 - Chưa thử trên điện thoại thật và máy có card đồ họa.
+## 29/12/2026 · Tổ Ấm: nút Xem mái, Chọn mái và các nút đổi chế độ phản hồi nhanh hơn (PR 161)
+
+- Theo bảng đo độ trễ từng nút. Không giảm nét, không bớt chi tiết.
+- Tường, mái, trần đã dựng được giữ lại khi nhà không đổi, trước đây mỗi lần bấm Xem mái là dựng lại hết. Mái còn được dựng sẵn từng tầng lúc rảnh sau khi vào nhà.
+- Khi bấm nút, trang hiện nút và bảng trước, cảnh 3D theo ở khung hình sau.
+- Đo trên máy ảo không có GPU, từ lúc bấm tới khi cảnh 3D xong: Xem mái lần đầu khoảng 230 còn 130 ms, lần sau 180 còn khoảng 100 ms, Chọn mái 175 còn 75 đến 120 ms. CPU chậm 4 lần: Xem mái 674 còn 352 ms, lần sau 568 còn 265 ms, Chọn mái 650 còn 272 ms. Các nút khác gần như cũ ở phần 3D, nhưng nút và bảng thường hiện trong khoảng 25 ms.
+- Không làm: hạ độ phân giải lúc thao tác, bớt hiệu ứng ngoài trời khi mở bảng, vì giảm đồ họa.
+- So ảnh chín góc nhìn trước và sau: WebGL giống hệt, bộ vẽ CPU lệch 6 điểm ảnh ở một góc. Chưa thử trên điện thoại thật.
+
 ## 29/12/2026 · Tổ Ấm: máy không có GPU đi nhanh hơn, vào nhà bớt khựng (PR 159)
 
 - Theo báo cáo hiệu suất trên `f7cd5cb`, chỉ sửa mục đo lại thấy đúng, không giảm nét, không bớt chi tiết.
