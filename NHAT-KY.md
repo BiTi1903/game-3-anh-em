@@ -10,6 +10,15 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Camera nhìn được ra ngoài mép đất 7 m hai bên và quá hai đảo vườn trước cổng, thu nhỏ thêm khoảng 16 đến 24%.
 - Trước và sau, xoay quanh nhà cấp 9: card đồ họa giả lập ngày 219 còn 206 ms, đêm 240 còn 222 ms. Máy không có card đồ họa ngày 12 lên 13 đến 15 ms, đêm 12,3 lên 14 ms, đứng yên thì không thêm.
 - Chưa thử trên điện thoại thật và máy có card đồ họa.
+## 29/12/2026 · Tổ Ấm: sáu gói tiệc theo phẩm, có sân khấu (PR 181)
+
+- Tiệc Nhà vẫn miễn phí. Năm gói mua một lần, giữ mãi: Đêm Hoa Đăng 12.000 vàng, Vũ Trường Neon 36.000 vàng, Vũ Hội Hoàng Gia 680, Đại Nhạc Hội Ngân Hà 1.600, Lễ Hội Phượng Hoàng 2.800 kim cương. Kéo dài 20 tới 60 phút. Giá và thời lượng sửa trong admin, đều là số tạm.
+- Mỗi gói có sân khấu riêng nổi trước cổng, đi lên được: sàn nhảy, màn hình, đèn rọi chạy theo nhịp nhạc, nhạc phối riêng. Có nút Xem thử trước khi mua.
+- Tám kiểu pháo hoa: cầu, trái tim, ngôi sao, vòng đôi, liễu rủ, xoắn ốc, cọ vàng, cánh phượng. Gói cao có nhiều kiểu hơn và bắn dày hơn.
+- Nút Vui cho mọi người: thả tim, vỗ tay, gậy sáng, nâng ly, pháo giấy. Cả nhà bấm đầy thanh lửa thì đại tiệc bùng nổ. Thêm năm điệu nhảy.
+- Chủ nhà có bàn điều khiển: chọn kiểu pháo, phun lửa, thả giấy hoặc hoa hoặc đèn trời, đổi màu đèn, gọi mọi người cùng nhảy.
+- Đo trên máy ảo, trước và trong lúc tiệc: không có card đồ họa 11,2 và 11,2 khung mỗi giây. Có WebGL giả lập 6,7 và 6,7 khung mỗi giây, thêm khoảng 15 lượt vẽ, lúc dựng sân khấu có một khung dài khoảng 70 ms.
+- Chưa thử trên điện thoại thật, máy có card đồ họa và hai máy thật. Chưa nghe nhạc bằng tai.
 ## 30/12/2026 · Tổ Ấm: phần Hàng xóm qua bài test cấu trúc (PR 180)
 
 - `nest-linking.js` trả các hàm theo đúng mẫu các phần khác nên `screen-parts` đọc được. Game chạy như cũ, không có gì mới để thử.

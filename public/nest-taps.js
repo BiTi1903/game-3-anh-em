@@ -1,5 +1,6 @@
 // Every button of Tổ Ấm by its data attribute.
 import {items,levels,portals,bridges} from './nest-data.js';
+import {galas} from './nest-galas.js';
 import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js';
 import {judge} from './nest-orders.js';
 import * as view from './nest-view.js';
@@ -49,7 +50,7 @@ export function nestTaps(app){
  const actions={
   gaze(){app.gaze()},ungaze(){app.ungaze()},gazeEnd(){app.gazeEnd()},
   bridges(){openSheet('bridges',view.bridgeShop(ui.state));tone('more')},
-  party:app.party,openParty:app.openParty,closeParty:app.closeParty,dance:app.dance,partyWorks:app.partyWorks,invite(b){app.invite(b.dataset.id)},
+  party:app.party,openParty:app.openParty,closeParty:app.closeParty,dance:app.dance,partyWorks:app.partyWorks,buyGala:app.buyGala,tryGala:app.tryGala,toStage:app.toStage,tray:app.toggleTray,trayTurn:app.swapTray,invite(b){app.invite(b.dataset.id)},
   shares(){shares_();tone('more')},allowNone(){ui.state.allow=[];remember();app.tellShare();tone('apply');shares_()},
   portals(){shop();tone('more')},
   equipPortal(){
@@ -98,8 +99,8 @@ export function nestTaps(app){
    if(it){if(ui.scene.view.f!==it.f)ui.scene.set({f:it.f});hold(it);tone('pan:take');return}
    ui.tab='can';ui.ask=lack.kind;spots.delete('deco:can');tone('tab',1);drawer()
   },
-  purse(){
-   const q=ui.held&&ui.ghost?items[ui.held.id]:ui.shift?{price:app.moveCost(),name:'Dời nhà'}:app.laneCost()?{price:app.laneCost(),name:'Lát lối đi'}:null,n=q?lacks(q,user):0;tone('more');
+  purse(b){
+   const q=galas[b?.dataset.for]||(ui.held&&ui.ghost?items[ui.held.id]:ui.shift?{price:app.moveCost(),name:'Dời nhà'}:app.laneCost()?{price:app.laneCost(),name:'Lát lối đi'}:null),n=q?lacks(q,user):0;tone('more');
    openSheet('purse',view.purseSheet({coins:user.coins,gems:user.gems||0,want:n?{n,kind:kindOf(q),name:q.name.toLowerCase()}:null,topup:site.topup&&!offline,away:!mine()}))
   },
   buy:buyHeld,buySkin(){
@@ -196,6 +197,9 @@ export function nestTaps(app){
    if(!on&&list.length>=mostAllowed){tone('error');toast('Đã cho riêng '+mostAllowed+' người, nhiều nhất rồi.');return}
    ui.state.allow=on?list.filter(id=>id!==d.allow):[...list,d.allow];remember();app.tellShare();tone(on?'tab':'apply');shares_();return
   }
+  if(d.gala){app.pickGala(d.gala);return}
+  if(d.cheer){app.cheer(Number(d.cheer));return}
+  if(d.cue){app.cue(d.cue,Number(d.form)||0);return}
   if(d.portal){shop(d.portal);tone('tab',1);return}
   if(d.tele){app.teleport(d.tele);return}
   if(d.link){app.linkTo(d.link,d.who,b);return}

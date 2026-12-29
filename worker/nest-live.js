@@ -3,6 +3,7 @@ import {capacity,available,occupied} from '../public/nest-seats.js';
 import {petLevel} from '../public/farm-rules-pets.js';
 import {equippedPet} from '../public/nest-companions.js';
 import {festMost} from '../public/nest-fest.js';
+import {cheers,cues,isGala,shells} from '../public/nest-galas.js';
 import {canPlay,validTune} from '../public/nest-music.js';
 import {allowed,isShare,lockOf,shareOf} from '../public/nest-share.js';
 // Who is in which home of Tổ Ấm right now. One object serves every home, so a
@@ -25,11 +26,11 @@ export async function openNest(request,env){
  if(kind!==protocol||!auth?.startsWith('s'))return new Response(null,{status:401});
  const uid=await sessionId(new Request(request.url,{headers:{'X-Game-Session':auth.slice(1)}}),env.DB);
  // Name, clothes and pet come from the save, never from the page.
- const row=uid&&await env.DB.prepare("SELECT json_extract(data,'$.hero') AS hero,json_extract(data,'$.look') AS look,json_extract(data,'$.farm.hatched') AS hatched,json_extract(data,'$.farm.awakened') AS awakened,json_extract(data,'$.farm.fed') AS fed,json_extract(data,'$.farm.mastery') AS mastery,json_extract(data,'$.nest.look.pets') AS pets,json_extract(data,'$.nest.portals') AS portals,json_extract(data,'$.nest.share') AS share,json_extract(data,'$.nest.allow') AS allow,json_extract(data,'$.friends') AS friends,"+nameSql+' AS name FROM player_saves WHERE id=?').bind(uid).first();
+ const row=uid&&await env.DB.prepare("SELECT json_extract(data,'$.hero') AS hero,json_extract(data,'$.look') AS look,json_extract(data,'$.farm.hatched') AS hatched,json_extract(data,'$.farm.awakened') AS awakened,json_extract(data,'$.farm.fed') AS fed,json_extract(data,'$.farm.mastery') AS mastery,json_extract(data,'$.nest.look.pets') AS pets,json_extract(data,'$.nest.portals') AS portals,json_extract(data,'$.nest.galas') AS galas,json_extract(data,'$.nest.share') AS share,json_extract(data,'$.nest.allow') AS allow,json_extract(data,'$.friends') AS friends,"+nameSql+' AS name FROM player_saves WHERE id=?').bind(uid).first();
  if(!row)return new Response(null,{status:401});
  const list=text=>{const v=JSON.parse(text||'[]');return Array.isArray(v)?v:[]};
  const hero=row.hero===1?1:0,look=lookFor(hero,list(row.look)),pet=equippedPet(look,list(row.hatched));
- const guest={id:await publicId(uid),name:cleanName(row.name,'Tân binh'),hero,look,pet:null,dog:null,portals:list(row.portals),share:shareOf(row.share),friends:list(row.friends).slice(0,24),allow:allowed(list(row.allow))};
+ const guest={id:await publicId(uid),name:cleanName(row.name,'Tân binh'),hero,look,pet:null,dog:null,portals:list(row.portals),galas:list(row.galas),share:shareOf(row.share),friends:list(row.friends).slice(0,24),allow:allowed(list(row.allow))};
  if(pet){
   const fed=JSON.parse(row.fed||'{}'),mastery=JSON.parse(row.mastery||'{}')?.[pet];
   guest.dog=[pet,list(row.awakened).includes(pet)?10:petLevel({farm:{fed}},pet)-1];
@@ -47,18 +48,27 @@ const validItem=q=>Array.isArray(q)&&typeof q[0]==='string'&&itemId.test(q[0])&&
 const isVehicle=(q,n)=>Array.isArray(q)&&q.length===n+1&&typeof q[0]==='string'&&Object.hasOwn(rideSpeed,q[0])&&q.slice(1).every(v=>Number.isFinite(v)&&Math.abs(v)<1000);
 export class NestStreet{
  constructor(ctx){
-  this.ctx=ctx;this.known=new Map();this.rates=new Map();this.swept=0;this.parties=new Map();
+  this.ctx=ctx;this.known=new Map();this.rates=new Map();this.swept=0;this.parties=new Map();this.heat=new Map();
   const {storage}=ctx;
-  if(storage)ctx.blockConcurrencyWhile(async()=>{for(const [id,end] of await storage.get(partyKey)||[])this.parties.set(id,end)});
+  if(storage)ctx.blockConcurrencyWhile(async()=>{for(const [id,end,kind='home',need=10] of await storage.get(partyKey)||[])this.parties.set(id,{end,kind,need})});
   // Answered without waking the object up.
   const Pair=globalThis.WebSocketRequestResponsePair;if(Pair)ctx.setWebSocketAutoResponse(new Pair('ping','pong'))
  }
  // When the party at a home ends, or 0. It belongs to the home, not to a connection.
- party(id,now=Date.now()){const end=this.parties.get(id)||0;return end>now?end:0}
- setParty(id,end){
-  const now=Date.now();if(end)this.parties.set(id,end);else this.parties.delete(id);
-  for(const [k,v] of this.parties)if(v<=now)this.parties.delete(k);
-  this.ctx.storage?.put(partyKey,[...this.parties])
+ // `kind` is one of nest-galas.js, `need` how often each guest cheers for the big show.
+ party(id,now=Date.now()){const end=this.parties.get(id)?.end||0;return end>now?end:0}
+ setParty(id,end,kind='home',need=10){
+  const now=Date.now();if(end)this.parties.set(id,{end,kind,need});else this.parties.delete(id);
+  for(const [k,v] of this.parties)if(v.end<=now)this.parties.delete(k);
+  for(const k of this.heat.keys())if(!this.parties.has(k))this.heat.delete(k);
+  this.ctx.storage?.put(partyKey,[...this.parties].map(([k,v])=>[k,v.end,v.kind,v.need]))
+ }
+ // Everybody at a party warms it up, `n` cheers at once. At 100 all of them get the big show.
+ warm(home,n,all){
+  const inside=all.filter(q=>q.who.at===home).length||1,need=this.parties.get(home).need,heat=(this.heat.get(home)||0)+100*n/need/inside,full=heat>=99.5;
+  this.heat.set(home,full?0:heat);
+  const seed=Math.floor(Math.random()*1e6);
+  for(const q of all)if(q.who.at===home)this.send(q.ws,{heat:full?0:Math.round(heat),at:this.name(home,q.who),...(full?{show:seed}:{})});else if(full&&sees(q.who,home))this.send(q.ws,{heat:0,show:seed,at:this.name(home,q.who)})
  }
  // Everybody who is connected. After a rest the object reads them from their sockets.
  people(){
@@ -99,7 +109,16 @@ export class NestStreet{
  name(home,to){return home===to.id?'':home}
  shown(who,to){const {id,name,hero,look,pet,p,it}=who;return {in:{id,name,hero,look,pet,p,it,at:this.name(who.at,to)}}}
  // Only the public id. The usual home visit enforces which data may be seen.
- changed(home){
+ // `galas`: the kinds of party the owner has by now. The one they asked for a moment
+ // before their purchase was saved begins with that.
+ changed(home,galas=null){
+  if(galas!==null)for(const {ws,who} of this.people())if(who.id===home){
+   const own=galas.split(',').filter(isGala);this.keep(ws,{...who,galas:own});
+   const p=this.parties.get(home);if(who.want&&p&&p.kind!==who.want&&own.includes(who.want)){
+    this.setParty(home,p.end,who.want,p.need);const now=Date.now(),all=this.people();
+    for(const q of all)if(q.who.id===home||sees(q.who,home))this.send(q.ws,this.feast(home,q.who,now))
+   }
+  }
   for(const {ws,who} of this.people())if(who.id!==home&&sees(who,home))this.send(ws,{changed:home})
  }
  // Two owners joined their homes, or parted, or one asked the other. homes: every home
@@ -166,17 +185,33 @@ export class NestStreet{
   // The owner opens a party for so many seconds, or ends it with 0. It goes
   // on while they are out, and they hear how much is left when they come home.
   if(d.party!==undefined){
-   if(!Number.isInteger(d.party)||d.party<0||d.party>festMost)return;
-   this.setParty(me.id,d.party?now+d.party*1000:0);
+   if(!Number.isInteger(d.party)||d.party<0||d.party>festMost||d.kind!==undefined&&!isGala(d.kind))return;
+   const want=d.kind||'home',need=Number.isInteger(d.need)&&d.need>1&&d.need<=60?d.need:10;
+   this.keep(ws,{...me,want});
+   this.setParty(me.id,d.party?now+d.party*1000:0,want==='home'||me.galas?.includes(want)?want:'home',need);
    for(const q of all)if(q.ws!==ws&&sees(q.who,me.id))this.send(q.ws,this.feast(me.id,q.who,now));
    this.permit(me,all);return
   }
   // A rocket is only for a party, from whoever is there.
   if(d.works!==undefined){
    if(!Number.isInteger(d.works)||d.works<0||d.works>1e6||!this.party(me.at,now)||now-(me.fired||0)<900)return;
-   this.keep(ws,{...me,fired:now});
+   this.keep(ws,{...me,fired:now});this.warm(me.at,1,all);
    for(const q of all)if(q.ws!==ws&&sees(q.who,me.at))this.send(q.ws,{works:d.works,at:this.name(me.at,q.who)});
    return
+  }
+  // A cheer is for everybody in the same home.
+  if(d.cheer!==undefined){
+   if(!Number.isInteger(d.cheer)||!cheers[d.cheer]||!this.party(me.at,now)||!me.p||now-(me.cheered||0)<400)return;
+   this.keep(ws,{...me,cheered:now});
+   for(const q of all)if(q.ws!==ws&&q.who.at===me.at)this.send(q.ws,{cheer:d.cheer,by:me.id,at:this.name(me.at,q.who)});
+   this.warm(me.at,1,all);return
+  }
+  // What the host alone has at hand: a chosen rocket, flames, paper rain, other lights.
+  if(d.cue!==undefined){
+   if(!cues.includes(d.cue)||!Number.isInteger(d.v)||d.v<0||d.v>1e7||d.cue==='shell'&&!shells[d.v%10]||me.at!==me.id||!this.party(me.id,now)||now-(me.cued||0)<900)return;
+   this.keep(ws,{...me,cued:now});
+   for(const q of all)if(q.ws!==ws&&sees(q.who,me.id))this.send(q.ws,{cue:d.cue,v:d.v,at:this.name(me.id,q.who)});
+   this.warm(me.id,1,all);return
   }
   // The owner chose anew who may use the things at home. Guests there hear it now.
   if(d.share!==undefined){
@@ -227,7 +262,7 @@ export class NestStreet{
   }
   this.count()
  }
- feast(id,to,now){return {party:Math.max(0,this.party(id,now)-now),at:this.name(id,to)}}
+ feast(id,to,now){return {party:Math.max(0,this.party(id,now)-now),at:this.name(id,to),kind:this.parties.get(id)?.kind,heat:Math.round(this.heat.get(id)||0)}}
  // Who gives a party now, for an invitation.
  feasting(id){return !!this.party(id)}
  // Tell guests in this owner's home whether they may use its things.

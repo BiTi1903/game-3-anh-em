@@ -45,7 +45,7 @@ export function room({home,f,tall,big=[]},p,yaw,pitch,dist){
 
 // lot(): the land · open(): is the house seen with its roof · back(p,yaw,pitch,dist):
 // see room() · still(): somebody who wants no movement of its own.
-export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false,time=()=>performance.now()}){
+export function nestCamera({camera,lot,ahead=()=>0,open,back,street=()=>null,still=()=>false,time=()=>performance.now()}){
  const eye={x:0,y:0,z:0,yaw:.62,pitch:.82,dist:19},goal={...eye},see={half:0,w:1,h:1,ox:0,oy:0},free={w:1,h:1};
  // chase: either camera attached to the player. held: a finger is on the picture. swayed: when the
  // player last turned or moved the view.
@@ -78,7 +78,7 @@ export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false
  // The middle of the picture may leave the land: far enough to look at the garden islands
  // before the gate, and at the edges, with open space around them.
  const bounds=()=>{
-  const l=lot(),own={x:[-l.w/2-around,l.w/2+around],z:[-l.d/2-around*.6,l.d/2+deeper(l)+around*.7]},lots=street();
+  const l=lot(),own={x:[-l.w/2-around,l.w/2+around],z:[-l.d/2-around*.6,l.d/2+Math.max(deeper(l)+around*.7,ahead()||0)]},lots=street();
   return lots?{x:[Math.min(own.x[0],lots.x[0]),Math.max(own.x[1],lots.x[1])],z:[Math.min(own.z[0],lots.z[0]),Math.max(own.z[1],lots.z[1])]}:own
  };
  function limit(){

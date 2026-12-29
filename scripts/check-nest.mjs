@@ -18,6 +18,7 @@ import {manors} from '../public/nest-manors.js';
 import {chapters} from '../public/nest-guide.js';
 import {airNow,openSky} from '../public/nest-weather.js';
 import {NestStreet} from '../worker/nest-live.js';
+import {galas} from '../public/nest-galas.js';
 import {gameDate} from '../public/clock.js';
 import {layout} from '../public/nest-street.js';
 
@@ -1226,8 +1227,9 @@ for(const [width,height] of [[568,320],[360,780],[320,568],[844,390],[1272,605]]
  assert.equal((await plans())[0].name,'Nhà <b>Tết</b> của cả gia đình mình');assert.match(await p.locator('.nsSaves').innerText(),/<b>Tết/);await still(p);await look('plans');
  await press(p,'[data-scrap="0"]');assert.ok((await plans())[0]);await press(p,'[data-scrap="0"]');assert.equal((await plans())[0],null);await press(p,'.nsSheet [data-do=shut]');
  // The bar of a party, and the notice that comes with it.
- await press(p,'[data-do=extras]');await press(p,'.nsPartyDoor');await press(p,'[data-do=openParty]');await press(p,'.nsSheet [data-do=shut]');await p.locator('.nsParty').waitFor();await p.waitForTimeout(300);
+ await press(p,'[data-do=extras]');await press(p,'.nsPartyDoor');await still(p);await look('galas');await press(p,'[data-do=openParty]');await press(p,'.nsSheet [data-do=shut]');await p.locator('.nsParty').waitFor();await p.waitForTimeout(300);
  await snap(p,'tight-party-'+width);for(const q of ['.nsSide button','.nsBack button','.nsTalk button','.nsHead button','#toast.show'])assert.equal(await covers(p,'.nsParty',q),false,q+' under the bar');assert.match(await p.locator('.nsParty').innerText(),/1[45]:\d\d · 1/);
+ await press(p,'[data-do=tray]');await still(p);await look('tray');await press(p,'[data-do=trayTurn]');await press(p,'[data-cue=call]');await still(p);await look('host');await press(p,'[data-do=tray]');
  await press(p,'[data-do=dance]');await still(p);await look('dance');assert.equal(await covers(p,'.nsParty','.nsBack button'),false);
  // The builder, a car on its shelf with two purses, and a piece in hand.
  await press(p,'[data-mode=build]');await still(p);await look('build');
@@ -1339,7 +1341,7 @@ for(const [width,height] of [[1272,605],[390,844]])test('A friend never finds a 
 
 for(const [width,height] of [[390,844],[844,390],[320,568]])test('A party is opened, a friend comes, both dance and let off fireworks at '+width,async t=>{
  const street=liveStreet(),home={level:6,plan:packs[1].plan,score:900},asked=[];
- const join=(id,name,hero,friends)=>open(t,{width,height},{name,hero,sound:false,nest:{...stateOf(1),level:6}},async page=>{
+ const join=(id,name,hero,friends)=>open(t,{width,height},{name,hero,sound:false,coins:50000,gems:900,nest:{...stateOf(1),level:6}},async page=>{
   await page.exposeFunction('askedParty',target=>{asked.push(target)});await street.seat(page,{id,name,hero});await besideFriends(page,friends);
   await page.route(/\/pack-nest\.js/,async r=>{const u=new URL(r.request().url());if(u.searchParams.has('real'))return r.fallback();u.searchParams.set('real',1);const real=JSON.stringify(u.href);
    return r.fulfill({contentType:'text/javascript',body:`export * from ${real};import {openTable as open} from ${real};export const openTable=o=>open({...o,offline:false,session:()=>'x',visit:async q=>q.garden==='party'?window.askedParty(q.target):window.callHome(q)});`})})
@@ -1349,10 +1351,12 @@ for(const [width,height] of [[390,844],[844,390],[320,568]])test('A party is ope
  const bar=page=>page.locator('.nsParty'),words=page=>page.locator('#toast').innerText();
  assert.equal(await bar(p).isVisible(),false);
  await press(p,'[data-do=extras]');await still(p);await snap(p,'party-door-'+width);await press(p,'.nsPartyDoor');await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'party-ask-'+width);
+ await press(p,'[data-gala=phoenix]');await press(p,'.nsSheet [data-do=purse]');assert.match(await p.locator('.nsSheet').innerText(),/lễ hội phượng hoàng/i);await press(p,'.nsSheet [data-do=shut]');await press(p,'[data-do=extras]');await press(p,'.nsPartyDoor');
+ await press(p,'[data-gala=neon]');await press(p,'[data-do=buyGala]');await p.waitForFunction(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1')).nest.galas?.join()==='neon');assert.equal((await saved(p)).coins,50000-galas.neon.price);await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'party-bought-'+width);street.nest.changed(an,'neon');
  await press(p,'[data-do=openParty]');await p.waitForSelector('[data-do=invite]');assert.equal(await p.locator('[data-do=invite]').count(),1,'only who is online');
  await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'party-friends-'+width);
  await press(p,'[data-do=invite]');await p.waitForFunction(()=>document.querySelector('[data-do=invite]').disabled);assert.deepEqual(asked,[bo]);
- await press(p,'.nsSheet [data-do=shut]');await bar(p).waitFor();assert.match(await bar(p).innerText(),/1[45]:\d\d · 1/);await still(p);assert.deepEqual(await faults(p),[]);
+ await press(p,'.nsSheet [data-do=shut]');await bar(p).waitFor();assert.match(await bar(p).innerText(),/2[45]:\d\d · 1/);await still(p);assert.deepEqual(await faults(p),[]);
  const q=await join(bo,'Bé Sóc',1,{[an]:{name:'Bé Mây',nest:{...home,locked:'none'},online:true,spot:{at:an,f:0,x:0,z:4}}});
  await q.evaluate(from=>window.dispatchEvent(new CustomEvent('nestparty',{detail:from,cancelable:true})),an);
  await q.locator('.nsHome',{hasText:'Nhà Bé Mây'}).waitFor({timeout:30000});await bar(q).waitFor({timeout:20000});
@@ -1363,7 +1367,13 @@ for(const [width,height] of [[390,844],[844,390],[320,568]])test('A party is ope
  await press(q,'[data-do=dance]');await press(p,'[data-do=dance]');await press(p,'[data-do=dance]');await press(p,'[data-do=partyWorks]');
  await p.waitForTimeout(1900);await snap(p,'party-dance-'+width);await snap(q,'party-guest-'+width);assert.deepEqual([...new Set(poses)].sort(),[an,bo,'works']);
  assert.deepEqual([...await faults(p),...await faults(q)],[]);
+ // Cheers reach the others, and enough of them set off the big show.
+ const told=[];street.nest.message=(ws,text)=>{const d=JSON.parse(text);if('cheer' in d||'cue' in d)told.push([ws.kept.id,d.cheer??d.cue]);said(ws,text)};
+ await press(q,'[data-do=tray]');await still(q);assert.equal(await q.locator('[data-do=trayTurn]').count(),0,'only the host has a console');await press(q,'[data-cheer="1"]');await press(p,'[data-do=tray]');await press(p,'[data-do=trayTurn]');await still(p);await press(p,'[data-cue=shell][data-form="3"]');
+ await p.waitForFunction(()=>parseInt(document.querySelector('.nsHeat b').textContent)>0);await snap(p,'party-host-'+width);await snap(q,'party-cheer-'+width);assert.deepEqual([...await faults(p),...await faults(q)],[]);assert.deepEqual(told,[[bo,1],[an,'shell']]);
+ await press(q,'[data-do=tray]');await press(p,'[data-do=tray]');
  await press(q,'.nsParty [data-do=party]');await still(q);assert.match(await q.locator('.nsSheet').innerText(),/Tiệc nhà Bé Mây[\s\S]*bạn, Bé Mây/);assert.deepEqual(await faults(q),[]);await snap(q,'party-guest-sheet-'+width);await press(q,'.nsSheet [data-do=shut]');
+ await press(p,'.nsParty [data-do=party]');await press(p,'[data-do=toStage]');await p.waitForTimeout(6000);await snap(p,'party-stage-'+width);const spot=street.nest.people().find(x=>x.who.id===an).who.p;assert.ok(spot[4]>levels[5].d/2+2,'on the way to the stage '+spot);
  await press(p,'.nsParty [data-do=party]');await press(p,'[data-do=closeParty]');await bar(q).waitFor({state:'hidden'});assert.equal(await bar(p).isVisible(),false);
  await q.waitForFunction(()=>/Chỉ xem/.test(document.querySelector('.nsHome').textContent))
 });
