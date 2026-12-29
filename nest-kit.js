@@ -1,11 +1,11 @@
-import * as T from './three.module.min.js?v=e3c7d9dd0cef';
-import {clay} from './nest-sculpt.js?v=e3c7d9dd0cef';
-import {polish} from './nest-stars.js?v=e3c7d9dd0cef';
+import * as T from './three.module.min.js?v=66e2159e4019';
+import {clay} from './nest-sculpt.js?v=66e2159e4019';
+import {polish} from './nest-stars.js?v=66e2159e4019';
 // Shapes for the furniture of Tổ Ấm. One piece becomes one geometry: colour,
 // roughness, metal and glow live in its vertices, so a full house needs two
 // materials, solid and glass.
 const tau=Math.PI*2,looks={matte:[.86,0,0],wood:[.58,0,0],cloth:[1,0,0],gloss:[.2,0,0],metal:[.3,.9,0],glow:[.7,0,1],glass:[.05,0,0],pearl:[.22,.35,.04],ice:[.06,.12,.2],soft:[.6,0,.45],wet:[2.6,0,.45],satin:[.42,.12,0],gem:[.03,.12,.13],gilt:[.28,.72,.24],lumen:[.24,.2,.3]};
-const tone=new T.Color(),v=new T.Vector3(),q=new T.Vector3(),n3=new T.Matrix3();
+const tone=new T.Color(),v=new T.Vector3(),n3=new T.Matrix3();
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 // A lighter (up to 1) or a darker (down to -1) neighbour of a colour.
 export function shade(hex,k){
@@ -37,8 +37,10 @@ export function kit(seed=7,quality=1,star=0){
   n3.getNormalMatrix(m);return now.pos.length/3
  }
  function put(x,y,z,a,b,c){
-  v.set(x,y,z).applyMatrix4(m);q.set(a,b,c).applyMatrix3(n3).normalize();
-  now.pos.push(v.x,v.y,v.z);now.nor.push(q.x,q.y,q.z);now.rgb.push(...dye);now.srf.push(...feel)
+  // Written out, because a palace has a hundred thousand of them.
+  const e=m.elements,t=n3.elements,X=t[0]*a+t[3]*b+t[6]*c,Y=t[1]*a+t[4]*b+t[7]*c,Z=t[2]*a+t[5]*b+t[8]*c,k=1/(Math.sqrt(X*X+Y*Y+Z*Z)||1);
+  now.pos.push(e[0]*x+e[4]*y+e[8]*z+e[12],e[1]*x+e[5]*y+e[9]*z+e[13],e[2]*x+e[6]*y+e[10]*z+e[14]);
+  now.nor.push(X*k,Y*k,Z*k);now.rgb.push(dye[0],dye[1],dye[2]);for(let i=0;i<feel.length;i++)now.srf.push(feel[i])
  }
  // Do some work in a moved, turned or scaled space.
  function at(x,y,z,o,fn){

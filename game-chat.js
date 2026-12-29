@@ -1,6 +1,6 @@
-import {chatFeed,fitChat} from './chat-panel.js?v=e3c7d9dd0cef';
-import {openStickers,stickerButton,messageLine} from './stickers.js?v=e3c7d9dd0cef';
-import {chatText,EMOTES,reactions} from './chat.js?v=e3c7d9dd0cef';
+import {chatFeed,fitChat} from './chat-panel.js?v=66e2159e4019';
+import {openStickers,stickerButton,messageLine} from './stickers.js?v=66e2159e4019';
+import {chatText,EMOTES,reactions} from './chat.js?v=66e2159e4019';
 export {EMOTES,reactions};
 export const phrases={
  farm:['Ghé vườn nhé!','Vườn đẹp quá!','Tưới giúp mình'],

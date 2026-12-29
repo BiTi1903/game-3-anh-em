@@ -1,6 +1,6 @@
-import {shade} from './nest-kit.js?v=e3c7d9dd0cef';
-import {storey} from './nest-rules.js?v=e3c7d9dd0cef';
-import {tau,gilt as gold,footOf,lancet,away,middle,scallop,conch,eaves,blaze,embers} from './nest-tower-parts.js?v=e3c7d9dd0cef';
+import {shade} from './nest-kit.js?v=66e2159e4019';
+import {storey} from './nest-rules.js?v=66e2159e4019';
+import {tau,gilt as gold,footOf,lancet,away,middle,scallop,conch,eaves,blaze,embers} from './nest-tower-parts.js?v=66e2159e4019';
 // The two greatest homes of nest-manors.js: the palace of the sea dragon and the
 // palace of the phoenix. Heights count from the top of the walls that carry the
 // roof. What is made inside k.move() swims, flies or sways: nest-build.js hands it

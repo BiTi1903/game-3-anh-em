@@ -1,14 +1,14 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels,portals,bridges} from './nest-data.js?v=e3c7d9dd0cef';
-import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=e3c7d9dd0cef';
-import {judge} from './nest-orders.js?v=e3c7d9dd0cef';
-import * as view from './nest-view.js?v=e3c7d9dd0cef';
-import {kindOf,lacks} from './nest-price.js?v=e3c7d9dd0cef';
-import {site} from './site.js?v=e3c7d9dd0cef';
-import {cover} from './nest-loading.js?v=e3c7d9dd0cef';
-import {isShare,mostAllowed,shares} from './nest-share.js?v=e3c7d9dd0cef';
-import {knownFriends} from './known-friends.js?v=e3c7d9dd0cef';
-import {modes,views} from './nest-page.js?v=e3c7d9dd0cef';
+import {items,levels,portals,bridges} from './nest-data.js?v=66e2159e4019';
+import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=66e2159e4019';
+import {judge} from './nest-orders.js?v=66e2159e4019';
+import * as view from './nest-view.js?v=66e2159e4019';
+import {kindOf,lacks} from './nest-price.js?v=66e2159e4019';
+import {site} from './site.js?v=66e2159e4019';
+import {cover} from './nest-loading.js?v=66e2159e4019';
+import {isShare,mostAllowed,shares} from './nest-share.js?v=66e2159e4019';
+import {knownFriends} from './known-friends.js?v=66e2159e4019';
+import {modes,views} from './nest-page.js?v=66e2159e4019';
 
 export function nestTaps(app){
  const {
@@ -126,6 +126,7 @@ export function nestTaps(app){
   const b=e.target.closest('button');
   if(!b){if(e.target.classList.contains('nsVeil')&&ui.sheetName!=='thanks')shut();return}
   if(b.disabled)return;
+  ui.scene?.answer?.();
   const d=b.dataset;
   if(d.pack!==undefined){
    ui.chosen=Number(d.pack);for(const q of box.querySelectorAll('[data-pack]'))q.setAttribute('aria-pressed',q===b);
