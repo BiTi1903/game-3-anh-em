@@ -8,7 +8,7 @@ import {eggs} from '../public/pet-traits.js';
 import {species} from '../public/aquarium.js';
 import {levels as guardLevels} from '../public/guard-data.js';
 import {ladder,mayBuy,isPrize,openNow} from '../public/nest-ladder.js';
-import {packs,nestState,decode,encode,emptyHome,addItem,roomsOf,lotOf,tally,validNest,shineCost,isDoor,stairStep,footprint} from '../public/nest-rules.js';
+import {packs,nestState,decode,encode,emptyHome,addItem,roomsOf,lotOf,tally,placed,nextComfort,validNest,shineCost,isDoor,stairStep,footprint} from '../public/nest-rules.js';
 import {judge,jobRoom,openJobs,jobOfDay} from '../public/nest-orders.js';
 import {everyday} from '../public/nest-vip.js';
 import {settle,openSpot,openTop,openWall,trouble,ridersOf,spotOf,carry,layRoom,layWall,wallRun,wipe,sweep,upstairsFalls,canCarry,reach,scopes} from '../public/nest-hands.js';
@@ -59,6 +59,13 @@ test('A plan survives storage, and damaged or unpaid things are left out',()=>{
  const dear=floors.findIndex(q=>q.price>0),laid={f:[{w:[],t:[0,0,dear,1,0,0]}]},ids=o=>[...decode(laid,{level:1,...o}).floors[0].tiles.values()].map(t=>t.id);
  assert.deepEqual([ids({}),ids({paid:[]}),ids({paid:['f'+dear]})],[[dear,0],[0,0],[dear,0]]);
  assert.equal(nestState({start:9}),null);assert.equal(nestState(null),null)
+});
+
+test('One more piece brings exactly the hearts its card says',()=>{
+ for(const pack of packs)for(const shine of [{},{beanbag:1,coffeer:2}]){
+  const state={...own(),shine},home=decode(pack.plan,{level:3}),was=tally(home,3,state).goods,there=placed(home);
+  for(const id of ['coffeer','beanbag','bear','sofa2','lampfloor','piano']){const more=decode(pack.plan,{level:3});addItem(more,id,{x:0,z:5});assert.equal(tally(more,3,state).goods-was,nextComfort(state,id,there),pack.name+' '+id)}
+ }
 });
 
 test('A room closes at its walls and only then counts',()=>{

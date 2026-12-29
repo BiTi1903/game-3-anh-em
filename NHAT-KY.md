@@ -2,6 +2,18 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: sửa theo bản rà soát e9ded1d (PR @@)
+
+- Xoay máy khi còn gợi ý góc thứ nhất: gợi ý đi theo nút camera, không che nút nào. Hết chỗ thì tự ẩn.
+- Số tim trên thẻ đồ và Kho báu bằng đúng số nhà nhận được. Trước đây làm tròn hai lần nên có món lệch 1.
+- Nhà cấp cuối đã đầy: báo cất một món, nút **Chọn món để cất** thay cho Xem nâng cấp.
+- Mở mái khi dạo chơi thì nút định vị thành **Xem trọn ngôi nhà**, bấm nữa thì xem toàn khu đất. Đóng mái thì camera về góc cũ.
+- Bảng nhà ghi **Loại phòng đủ đồ** và **Bộ cùng phong cách**, kèm tên từng loại. Thẻ cầu thang và lời nhắc gọi tầng nóc là sân thượng, không gọi T5.
+- Hàng chọn phạm vi sơn ở màn ngang nhỏ mờ dần ở mép để biết còn vuốt được.
+- Sàn sen lửa và Sàn sóng ngọc trai dịu hoa văn khi nhìn xa, ở gần giữ nguyên. Nhà kẹo ngọt mới có bàn trà bạc hà, thảm mây xanh, bàn ăn gỗ. Nhà đã có giữ nguyên.
+- Máy chậm: tìm chỗ đặt món theo mùa chia ra nhiều khung hình, không còn dồn vào khung đầu lúc vào nhà.
+- Chưa thử trên điện thoại thật. Máy ảo không có GPU vẫn khựng khoảng 0,4 giây khi mở Trang trí ở CPU chậm 4 lần, phần lớn là tô hình.
+
 ## 28/12/2026 · Tổ Ấm: Tele hút lên thả xuống, ba bộ Tele thần thoại, cổng không gian đứng yên (PR 145)
 
 - Tele hút nhân vật và Pet bay lên trong hiệu ứng, bay qua một luồng sáng cùng màu rồi rơi xuống nhà bên kia, nhún chân khi chạm đất. Không còn màn tải có hình nhà. Mạng chậm quá 9 giây mới hiện một dòng chữ và nút **Quay lại**. Bạn cùng nhà cũng thấy người mới tới rơi xuống.

@@ -65,7 +65,7 @@ export function nestHeld(app){
   const q=items[id],stock=(ui.state.own[id]||0)-(placed(ui.home)[id]||0),borrow=free();
   // What cannot be bought yet may still be looked at in the home.
   if(borrow?!lent(ui.ctx.job,id):stock<1&&isPrize(id)&&ui.state.own[id]){tone('error');toast('Mỗi nhà chỉ có một '+q.name.toLowerCase()+'.');return}
-  if(ui.home.items.length>=room()&&(borrow||stock>0)){tone('error');toast(borrow?'Phòng này đã đầy đồ rồi.':'Nhà đã đầy '+room()+' món. Nâng cấp nhà để đặt thêm.');return}
+  if(ui.home.items.length>=room()&&(borrow||stock>0)){tone('error');toast(borrow?'Phòng này đã đầy đồ rồi.':view.fullHome(ui.level));return}
   const f=ui.scene.view.f,{x,z}=ui.scene.goal;
   if(vehicleFloor(id,f)){tone('error');toast(vehicleFloor(id,f));return}
   if(isStair(id)){const why=stairFloor(ui.level,f);if(why){tone('error');toast(why);return}}
@@ -87,7 +87,7 @@ export function nestHeld(app){
  const shutBy=id=>{const at=placeOf(id);return mayBuy(id,ui.state,user)?null:at?{set:at.set.id,name:at.set.name}:{level:items[id].level}};
  function buyHeld(){
   const q=items[ui.held.id];if(shutBy(ui.held.id))return;
-  if(ui.home.items.length>room()){toast('Nhà đã đầy. Nâng cấp nhà để đặt thêm.');return}
+  if(ui.home.items.length>room()){toast(view.fullHome(ui.level));return}
   const why=trouble(ui.home,ui.held,ui.level);if(why){tone('error');toast(why);return}
   if(!pay(q))return;
   ui.state.own[ui.held.id]=(ui.state.own[ui.held.id]||0)+1;ui.ghost=false;tone('buy');ui.scene.cheer(ui.held,'buy');after(ui.held);keep(true);ui.told=ui.held.n;ui.scene.hold(ui.held,false,ridersOf(ui.home,ui.held));bar();drawer();hint('held')
@@ -95,7 +95,7 @@ export function nestHeld(app){
  // One more length of the fence in hand, bought and set at the end of its row.
  function link(){
   const from=ui.held,id=from.id,q=items[id],borrow=free(),stock=(ui.state.own[id]||0)-(placed(ui.home)[id]||0);
-  if(ui.home.items.length>=room()){tone('error');toast(borrow?'Phòng này đã đầy đồ rồi.':'Nhà đã đầy '+room()+' món. Nâng cấp nhà để đặt thêm.');return}
+  if(ui.home.items.length>=room()){tone('error');toast(borrow?'Phòng này đã đầy đồ rồi.':view.fullHome(ui.level));return}
   const it=addItem(ui.home,id,{f:from.f}),back=()=>{ui.home.items=ui.home.items.filter(o=>o!==it)};
   const take=!borrow&&stock>0&&fromStore(ui.home,it);
   if(!extend(ui.home,it,from,ui.level)){back();tone('error');toast('Hai đầu hàng này đã kín. Kéo đoạn này ra chỗ trống nhé.');return}

@@ -5,7 +5,7 @@ import {airWords,nextSky} from './nest-weather.js';
 import {corners,finds as yard,stages,stageOf} from './nest-finds.js';
 import {ic} from './art.js';
 import {isStair,levelForFloor,levelForStorey,rails,tall,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js';
-import {bySquare,comfortOf,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js';
+import {bySquare,comfortOf,nextComfort,shortFloor,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js';
 import {manors} from './nest-manors.js';
 import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js';
 import {byPrice,kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js';
@@ -150,10 +150,10 @@ const flawWords={
  gap:q=>['Tường còn hở','Hở '+q.run.length+' m nên phòng chưa khép kín.','Xây kín','Để làm lối đi'],
  floor:q=>['Thiếu gạch sàn',q.cells.length+' ô trong phòng chưa lát.','Lát đủ','Để vậy'],
  door:()=>['Phòng chưa có cửa','Chưa có lối đi vào phòng này.','Gắn cửa','Để vậy'],
- stairs:q=>['Tầng '+(q.f+1)+' chưa có cầu thang','Đặt cầu thang ở tầng '+q.f+' để đi lên.','Chọn cầu thang','Để vậy']
+ stairs:(q,level)=>[shortFloor(level,q.f).replace('T','Tầng ').replace('sân','Sân')+' chưa có cầu thang','Đặt cầu thang ở tầng '+q.f+' để đi lên.','Chọn cầu thang','Để vậy']
 };
-export const flawPanel=(q,i,all)=>{
- const [name,say,fix,pass]=flawWords[q.kind](q),easy=all.filter(o=>o.kind!=='stairs').length;
+export const flawPanel=(q,i,all,level)=>{
+ const [name,say,fix,pass]=flawWords[q.kind](q,level),easy=all.filter(o=>o.kind!=='stairs').length;
  return '<div class="nsFlaw"><header>'+icon('alert')+'<p role="status"><b>'+name+'</b><span>'+say+'</span></p><button data-do="endReview" aria-label="Đóng">'+icon('close')+'</button></header><div><button data-do="passFlaw">'+pass+'</button><button class="go" data-do="fixFlaw">'+fix+'</button></div>'+
   (all.length>1?'<div><button data-do="nextFlaw">Chỗ khác '+(i+1)+'/'+all.length+'</button>'+(easy>1?'<button data-do="fixAll">Sửa hết '+easy+' chỗ</button>':'')+'</div>':'')+'</div>'
 };
@@ -161,17 +161,15 @@ export const eraser=(text,can)=>'<div class="nsErase">'+icon('erase')+'<p>'+text
 // Picking a flight also places it. Even an owned flight needs the next floor unlocked.
 function flight(id,f,state,stock){
  const next=levelForFloor(f+1);
- if(!next)return {locked:true,text:'Đặt ở T'+f+' để lên T'+(f+1)};
+ if(!next)return {locked:true,text:'Đặt ở T'+f+' để lên '+shortFloor(state.level,f)};
  const need=Math.max(next,stock>0?0:items[id].level),locked=state.level<need,onTop=levels[Math.max(need,state.level)-1].full<=f+1;
  return {locked,text:'T'+(f+1)+' → '+(onTop?'Sân thượng':'T'+(f+2))+' · '+(locked?'Cần nhà':'Nhà')+' cấp '+need}
 }
-// The hearts that one more of a piece brings: a second one of the same counts less.
-const nextComfort=(state,id,there)=>Math.round(comfortOf(state,id)*(there>0?cosy.repeat/100:1));
 export function card(id,{state,placed,free,chosen,f=0,compact=false}){
  const q=items[id],stock=(state.own[id]||0)-(placed[id]||0),step=!free&&isStair(id)?flight(id,f,state,stock):null,shut=step?step.locked:!free&&q.level>state.level&&stock<1;
  const name=compact&&isStair(id)?id==='stairs'?'Gỗ mộc':q.name.replace(/^Cầu thang /,''):q.name;
  const condition=step?'<small class="nsFlight'+(shut?' lock':'')+'">'+(shut?icon('lock'):'')+step.text.replace(' · ','<br>')+'</small>':'';
- const have=free?0:state.own[id]||0,plus=nextComfort(state,id,placed[id]);
+ const have=free?0:state.own[id]||0,plus=free?0:nextComfort(state,id,placed);
  const foot=free?'<small>Mượn</small>':stock>0?'<small class="have">'+icon('box')+'Kho '+stock+'</small>':shut&&!step?'<small class="lock">'+icon('lock')+'Mở ở cấp nhà '+q.level+'</small>':q.free?'<small class="have">Miễn phí</small>':'<small class="cost">'+ic(kindOf(q))+money(costOf(q))+'</small>',stars=state.shine[id]||0,fresh=!free&&!shut&&newItem(state,id);
  return '<button class="nsCard'+(shut?' shut':'')+(fresh?' nsNew':'')+(q.gems?' gem':isSpecial(id)?' fine':'')+'" data-item="'+id+'" aria-pressed="'+(id===chosen)+'" aria-label="'+q.name+', '+(fresh?'mới mở, ':'')+(step?step.text+', ':'')+(have?'đã có '+have+', ':'')+(free?'':'cộng '+plus+' tim, ')+(free?'cho mượn':stock>0?stock+' món trong kho':shut&&!step?'mở ở cấp nhà '+q.level:priceOf(q))+(stars?', '+(stars+1)+' sao':'')+'">'+thumb(id)+(stars?'<i class="nsShine">'+icon('star').repeat(stars+1)+'</i>':'')+(have?'<em class="nsOwn">Có '+have+'</em>':'')+'<b>'+name+'</b>'+condition+'<span class="nsFoot">'+(free?'':'<small class="nsPlus">'+icon('heart')+'+'+money(plus)+'</small>')+foot+'</span></button>'
 }
@@ -211,6 +209,7 @@ export const catalogue=o=>sheet('Tất cả loại đồ','<label class="nsFind"
 // The words fit what the player holds: fingers or a mouse.
 const words={
  deck:['Kéo trên nóc nhà để lát sân thượng.'],room:['Kéo để vẽ phòng, sát phòng cũ thì tự nối.'],join:['Kéo tường để nới phòng. Chạm tường giữa hai phòng để thông.','Kéo tường để nới phòng. Bấm tường giữa hai phòng để thông.'],wall:['Kéo theo đường kẻ, gần tường khác thì tự nối.'],door:['Chạm mảng tường trống để gắn, chạm lại để tháo.'],tile:['Kéo từ gạch có sẵn để lát nối tiếp.'],
+ clear:['Chạm món muốn cất trong nhà, rồi chọn Cất vào kho.','Bấm món muốn cất trong nhà, rồi chọn Cất vào kho.'],
  erase:['Chạm để xóa tường, kéo để xóa vùng.'],roof:['Mái tự ôm theo tường nhà.'],ground:['Chọn mặt đất quanh nhà.'],
  deco:['Chạm món đồ trong nhà để sửa, hoặc chọn món mới.','Bấm món đồ trong nhà để sửa, hoặc chọn món mới.'],held:['Kéo món đồ để dời. Chạm chỗ trống để xong.','Kéo món đồ để dời. Bấm chỗ trống để xong.'],ghost:['Kéo món đồ tới chỗ ưng ý.'],
  'w:one':['Chạm từng mảng tường, hoặc kéo dọc tường để dán liền nhiều mảng.','Bấm từng mảng tường, hoặc kéo dọc tường để dán liền nhiều mảng.'],'w:line':['Chạm một bức tường, cả bức đổi theo.','Bấm một bức tường, cả bức đổi theo.'],
@@ -238,7 +237,7 @@ export function collection(l,{state,placed,coins}){
   const text=q.state==='own'?'<small class="have">'+icon('check')+'Có '+state.own[q.id]+(stock>0?' · '+stock+' trong kho':', đã đặt trong nhà')+'</small>':q.state==='gift'?'<small>Quà cho người có đủ bảy món</small>':q.state==='open'?'<small>Đã mở, mua được rồi</small>':
    last?'<small>'+icon('gift')+'Quà khi đủ bảy món</small>':'<small>'+(q.state==='shut'?icon('lock'):'')+goalText(q)+'</small>'+(q.state==='next'?'<span class="nsStep"><span class="nsBar"><i style="width:'+Math.min(100,q.at/q.need*100)+'%"></i></span>'+money(q.at)+'/'+money(q.need)+'</span>':'');
   const act=q.state==='gift'?'<button class="go" data-take="'+q.id+'">Nhận</button>':q.state==='open'?coins<it.price?'<button disabled>Thiếu '+money(it.price-coins)+'</button>':'<button class="go" data-take="'+q.id+'">'+gold(it.price)+'</button>':q.state==='next'&&goalDoors[q.goal]?'<button data-goal="'+q.goal+'" aria-label="'+goalDoors[q.goal]+' để mở '+it.name+'">'+goalDoors[q.goal]+'</button>':q.state!=='own'?'':stock>0?'<button data-place="'+q.id+'">Đặt</button>':last?'':'<button data-take="'+q.id+'" aria-label="Mua thêm '+it.name+', '+it.price+' vàng"'+(coins<it.price?' disabled':'')+'>+ '+gold(it.price)+'</button>';
-  return '<li class="'+q.state+(last?' prize':'')+'">'+(q.state==='own'?thumb(q.id):'<button class="nsTry" data-try="'+q.id+'" aria-label="Xem thử '+it.name+' trong nhà" title="Xem thử trong nhà">'+thumb(q.id)+icon('eye')+'</button>')+'<div><b>'+it.name+'</b><small class="nsPlus">'+icon('heart')+'+'+money(nextComfort(state,q.id,placed[q.id]))+'</small>'+text+'</div>'+act+'</li>'
+  return '<li class="'+q.state+(last?' prize':'')+'">'+(q.state==='own'?thumb(q.id):'<button class="nsTry" data-try="'+q.id+'" aria-label="Xem thử '+it.name+' trong nhà" title="Xem thử trong nhà">'+thumb(q.id)+icon('eye')+'</button>')+'<div><b>'+it.name+'</b><small class="nsPlus">'+icon('heart')+'+'+money(nextComfort(state,q.id,placed))+'</small>'+text+'</div>'+act+'</li>'
  };
  return sheet(l.set.name,banner(l.set)+'<p class="nsNote">'+(l.set.grade?'<b>'+l.set.grade+'</b> · ':'')+l.set.say+' '+(l.closed?'Bộ này mở khi nhà lên <b>cấp '+l.set.level+'</b>, bạn đang ở cấp '+state.level+'.':'Có <b>'+l.have+'/'+l.list.length+'</b> món. Mỗi món mở sau món đứng trước.')+' Chạm hình để xem thử trong nhà.</p><ol class="nsLadder">'+l.list.map(row).join('')+'</ol>')
 }
@@ -313,6 +312,8 @@ export function starSheet(it,{state,coins,many}){
   '<p class="nsNote">'+(many>1?'Cả '+many+' món '+q.name.toLowerCase()+' trong nhà cùng đổi, món mua thêm sau này cũng vậy.':'Món cùng loại mua thêm sau này cũng có sẵn '+(n+2)+' sao.')+'</p>',
   '<button data-do="shut">Để sau</button>'+(coins<cost?'<button data-do="purse">Thiếu '+gold(cost-coins)+'</button>':'<button class="go" data-do="shineNow">Nâng sao '+gold(cost)+'</button>'))
 }
+// No room is left. The largest home has no next level to offer.
+export const fullHome=level=>'Nhà đã đủ '+levels[level-1].room+' món. '+(levels[level]?'Nâng cấp nhà hoặc cất bớt đồ để đặt thêm.':'Cất một món để đặt món mới.');
 export function inspector(it,{state,free,ghost,shut,effects=[],coins,user,part:open,room,gain,short,told,stock}){
  const q=items[it.id],star=(state.shine[it.id]||0)+1,lack=lacks(q,user),low=q.name.toLowerCase();
  const tool=(k,ico,text,o={})=>'<button data-tool="'+k+'"'+(o.off?' disabled':'')+(o.fold?' aria-pressed="'+(open===k)+'"':o.on!==undefined?' aria-pressed="'+o.on+'"':'')+(o.key?' title="'+text+' · phím '+o.key+'"':'')+'>'+icon(ico)+'<span>'+text+'</span></button>';
@@ -326,10 +327,10 @@ export function inspector(it,{state,free,ghost,shut,effects=[],coins,user,part:o
  if(!open&&!ghost&&isRow(it))more='<button class="nsLink" data-tool="link">'+icon('plus')+'<span>Nối thêm đoạn</span>'+(free?'':stock>0?'<small>có '+stock+'</small>':tag(q))+'</button>';
  if(ghost&&!more&&effects.length)more='<ul class="nsDoes">'+effects.map(([k,t,plus])=>'<li'+(plus?' class="plus"':'')+'>'+icon(k)+'<span>'+t+'</span></li>').join('')+'</ul>';
  if(shut)more='<p class="nsNote">'+(shut.set?'Món hiếm của bộ <b>'+shut.name+'</b> trong Kho báu.':'Mua được khi nhà lên cấp '+shut.level+', giá '+priceOf(q)+'.')+'</p>'+more;
- else if(ghost&&(room<1||lack))more='<p class="nsNote">'+(room<1?'Nhà đã đầy chỗ. Nâng cấp nhà hoặc cất bớt đồ.':q.gems?'Kim cương có từ nhiệm vụ hằng ngày và quà lên cấp.':'Làm đơn của khách để kiếm thêm vàng.')+'</p>'+more;
+ else if(ghost&&(room<1||lack))more='<p class="nsNote">'+(room<1?fullHome(state.level):q.gems?'Kim cương có từ nhiệm vụ hằng ngày và quà lên cấp.':'Làm đơn của khách để kiếm thêm vàng.')+'</p>'+more;
  const tools=(kindAt(it)==='w'?'':tool('turn','turn','Xoay',{key:'R'}))+(q.hang?tool('hang',it.hung?'down':'hang',it.hung?'Đặt xuống':'Treo tường'):'')+(ghost?'':free?tool('copy','copy','Nhân bản'):tool('more','more','Thêm',{fold:1})),row=tools&&'<div class="nsTools">'+tools+'</div>';
  // The way out and the way on keep their places before and after buying.
- const acts='<div class="nsActs">'+(ghost?'<button data-tool="drop" title="Hủy xem thử · phím Esc">Hủy xem thử</button>'+(shut?shut.set?'<button data-set="'+shut.set+'">'+icon('gem')+'Xem cách mở</button>':'<button data-do="grow">'+icon('lock')+'Mở ở cấp nhà '+shut.level+'</button>':room<1?'<button data-do="grow">Xem nâng cấp</button>':lack?'<button data-do="purse">Thiếu '+amount(lack,kindOf(q))+'</button>':'<button class="go'+(q.gems?' gem':'')+'" data-do="buy" title="Mua · phím Enter">Mua '+tag(q)+'</button>'):
+ const acts='<div class="nsActs">'+(ghost?'<button data-tool="drop" title="Hủy xem thử · phím Esc">Hủy xem thử</button>'+(shut?shut.set?'<button data-set="'+shut.set+'">'+icon('gem')+'Xem cách mở</button>':'<button data-do="grow">'+icon('lock')+'Mở ở cấp nhà '+shut.level+'</button>':room<1?levels[state.level]?'<button data-do="grow">Xem nâng cấp</button>':'<button data-do="clear">'+icon('box')+'Chọn món để cất</button>':lack?'<button data-do="purse">Thiếu '+amount(lack,kindOf(q))+'</button>':'<button class="go'+(q.gems?' gem':'')+'" data-do="buy" title="Mua · phím Enter">Mua '+tag(q)+'</button>'):
   '<button data-tool="store" title="'+(free?'Trả lại':'Cất vào kho')+' · phím Delete">'+icon('box')+(free?'Trả lại':'Cất vào kho')+'</button><button data-tool="done" title="Xong · phím Enter">'+icon('check')+'Xong</button>')+'</div>';
  return '<section class="nsHeld" aria-label="'+q.name+'">'+head+(more?'<div class="nsMid" data-row="mid:'+open+'">'+more+'</div>':'')+row+acts+'</section>'
 }
@@ -357,9 +358,11 @@ function gains(state,count){
  return '<ul class="nsFacts">'+row('Khu đất',now.w+' × '+now.d+' m',next.w*next.d>now.w*now.d?next.w+' × '+next.d+' m':'')+row('Số tầng',now.full,next.full>now.full?next.full:'')+(next.floors-next.full>now.floors-now.full?row('Sân thượng','','Mở'):'')+row('Sức chứa',count+'/'+now.room+' món',next.room+' món')+(fresh?row('Đồ mới trong cửa hàng','',fresh+' món'):'')+sets.filter(q=>q.level===state.level+1).map(q=>row('Kho báu mới','',q.name)).join('')+ranks.filter(q=>q.level===state.level+1).map(q=>row('Khách quý mới','',q.name)).join('')+Object.values(manors).filter(q=>q.level===state.level+1).map(q=>row('Mẫu nhà mới','',q.name)).join('')+'</ul>'
 }
 const openedLink=state=>state.level>1?'<button data-do="fresh">'+icon('gift')+'Món mới của cấp '+state.level+' chưa có</button>':'';
+// One room may be a kitchen and a dining room at once, so kinds are named, not counted as rooms.
+const tellSets=list=>{const n={};for(const k of list)n[k]=(n[k]||0)+1;return list.length?'<small>'+Object.keys(n).map(k=>k+(n[k]>1?' × '+n[k]:'')).join(', ')+'</small>':''};
 export function growth(state,score,coins,count){
  const now=levels[state.level-1],next=levels[state.level],row=fact,missing=rooms.map((r,i)=>i).filter(i=>!score.rooms.includes(i));
- const parts='<h3>Điểm ấm cúng '+money(score.total)+'</h3><ul class="nsFacts">'+row('Đồ trang trí',count+' món','+'+money(score.goods))+row('Phòng đủ đồ',score.rooms.length+' phòng','+'+score.rooms.length*cosy.room)+row('Phòng cùng phong cách',score.sets.length+' phòng','+'+score.sets.length*cosy.set)+row('Giấy dán, sàn, cửa, mái',Math.round(score.skins/Math.max(1,cosy.skin))+' loại','+'+score.skins)+'</ul>'+
+ const parts='<h3>Điểm ấm cúng '+money(score.total)+'</h3><ul class="nsFacts">'+row('Đồ trang trí',count+' món','+'+money(score.goods))+row('Loại phòng đủ đồ'+tellSets(score.rooms.map(i=>rooms[i].name)),score.rooms.length+' loại','+'+score.rooms.length*cosy.room)+row('Bộ cùng phong cách'+tellSets(score.sets.map(k=>styles[k])),score.sets.length+' bộ','+'+score.sets.length*cosy.set)+row('Giấy dán, sàn, cửa, mái',Math.round(score.skins/Math.max(1,cosy.skin))+' loại','+'+score.skins)+'</ul>'+
   (missing.length?'<p class="nsNote">Làm thêm <b>'+rooms[missing[0]].name.toLowerCase()+'</b> để nhận '+cosy.room+' điểm: cần '+rooms[missing[0]].needs.map(k=>kinds[k]).join(', ')+' trong cùng một phòng kín.</p>':'<p class="nsNote">Đủ cả '+rooms.length+' loại phòng. Đặt 5 món cùng phong cách trong một phòng để thêm '+cosy.set+' điểm.</p>');
  if(!next)return sheet('Nhà của bạn','<p class="nsBig">'+now.name+'</p><p class="nsNote">Đây là ngôi nhà lớn nhất: '+now.w+' × '+now.d+' m, '+now.full+' tầng và sân thượng, '+now.room+' món đồ.</p>'+openedLink(state)+parts);
  const cosyOk=score.total>=next.need,goldOk=coins>=next.cost;
