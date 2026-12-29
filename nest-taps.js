@@ -1,14 +1,14 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels,portals,bridges} from './nest-data.js?v=807f7f670ecd';
-import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=807f7f670ecd';
-import {judge} from './nest-orders.js?v=807f7f670ecd';
-import * as view from './nest-view.js?v=807f7f670ecd';
-import {kindOf,lacks} from './nest-price.js?v=807f7f670ecd';
-import {site} from './site.js?v=807f7f670ecd';
-import {cover} from './nest-loading.js?v=807f7f670ecd';
-import {isShare,mostAllowed,shares} from './nest-share.js?v=807f7f670ecd';
-import {knownFriends} from './known-friends.js?v=807f7f670ecd';
-import {modes,views} from './nest-page.js?v=807f7f670ecd';
+import {items,levels,portals,bridges} from './nest-data.js?v=e847cf0e7ca2';
+import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=e847cf0e7ca2';
+import {judge} from './nest-orders.js?v=e847cf0e7ca2';
+import * as view from './nest-view.js?v=e847cf0e7ca2';
+import {kindOf,lacks} from './nest-price.js?v=e847cf0e7ca2';
+import {site} from './site.js?v=e847cf0e7ca2';
+import {cover} from './nest-loading.js?v=e847cf0e7ca2';
+import {isShare,mostAllowed,shares} from './nest-share.js?v=e847cf0e7ca2';
+import {knownFriends} from './known-friends.js?v=e847cf0e7ca2';
+import {modes,views} from './nest-page.js?v=e847cf0e7ca2';
 
 export function nestTaps(app){
  const {
@@ -99,7 +99,7 @@ export function nestTaps(app){
    ui.tab='can';ui.ask=lack.kind;spots.delete('deco:can');tone('tab',1);drawer()
   },
   purse(){
-   const q=ui.held&&ui.ghost?items[ui.held.id]:ui.shift?{price:app.moveCost(),name:'Dời nhà'}:null,n=q?lacks(q,user):0;tone('more');
+   const q=ui.held&&ui.ghost?items[ui.held.id]:ui.shift?{price:app.moveCost(),name:'Dời nhà'}:app.laneCost()?{price:app.laneCost(),name:'Lát lối đi'}:null,n=q?lacks(q,user):0;tone('more');
    openSheet('purse',view.purseSheet({coins:user.coins,gems:user.gems||0,want:n?{n,kind:kindOf(q),name:q.name.toLowerCase()}:null,topup:site.topup&&!offline,away:!mine()}))
   },
   buy:buyHeld,buySkin(){

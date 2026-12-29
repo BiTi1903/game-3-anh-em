@@ -1,33 +1,33 @@
-import {hasTint,hasWood} from './nest-models.js?v=807f7f670ecd';
-import {useOf} from './nest-use.js?v=807f7f670ecd';
-import {isRow} from './nest-rows.js?v=807f7f670ecd';
-import {airWords,nextSky} from './nest-weather.js?v=807f7f670ecd';
-import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=807f7f670ecd';
-import {ic} from './art.js?v=807f7f670ecd';
-import {isStair,levelForFloor,levelForStorey,rails,tall,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js?v=807f7f670ecd';
-import {bySquare,comfortOf,nextComfort,shortFloor,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=807f7f670ecd';
-import {manors} from './nest-manors.js?v=807f7f670ecd';
-import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js?v=807f7f670ecd';
-import {byPrice,kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=807f7f670ecd';
-import {gradeNames} from './nest-grades.js?v=807f7f670ecd';
-import {gradeName} from './grade-name.js?v=807f7f670ecd';
-import {isSpecial} from './nest-spells.js?v=807f7f670ecd';
-import {shelfIds} from './nest-special.js?v=807f7f670ecd';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=807f7f670ecd';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=807f7f670ecd';
-import {sets,goals} from './nest-treasure.js?v=807f7f670ecd';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=807f7f670ecd';
-import {symbol} from './symbols.js?v=807f7f670ecd';
-import {emblem} from './nest-emblem.js?v=807f7f670ecd';
-import {parts as lessonParts,partsOf} from './nest-guide.js?v=807f7f670ecd';
-import {picture} from './nest-guide-art.js?v=807f7f670ecd';
-import {petNames} from './pet-names.js?v=807f7f670ecd';
-import {places} from './places.js?v=807f7f670ecd';
-import {shares} from './nest-share.js?v=807f7f670ecd';
-import {fest} from './nest-fest.js?v=807f7f670ecd';
-import {paths as lanes} from './nest-paths.js?v=807f7f670ecd';
-import {money} from './format.js?v=807f7f670ecd';
-import {versus} from './versus.js?v=807f7f670ecd';
+import {hasTint,hasWood} from './nest-models.js?v=e847cf0e7ca2';
+import {useOf} from './nest-use.js?v=e847cf0e7ca2';
+import {isRow} from './nest-rows.js?v=e847cf0e7ca2';
+import {airWords,nextSky} from './nest-weather.js?v=e847cf0e7ca2';
+import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=e847cf0e7ca2';
+import {ic} from './art.js?v=e847cf0e7ca2';
+import {isStair,levelForFloor,levelForStorey,rails,tall,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js?v=e847cf0e7ca2';
+import {bySquare,comfortOf,nextComfort,shortFloor,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=e847cf0e7ca2';
+import {manors} from './nest-manors.js?v=e847cf0e7ca2';
+import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js?v=e847cf0e7ca2';
+import {byPrice,kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=e847cf0e7ca2';
+import {gradeNames} from './nest-grades.js?v=e847cf0e7ca2';
+import {gradeName} from './grade-name.js?v=e847cf0e7ca2';
+import {isSpecial} from './nest-spells.js?v=e847cf0e7ca2';
+import {shelfIds} from './nest-special.js?v=e847cf0e7ca2';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=e847cf0e7ca2';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=e847cf0e7ca2';
+import {sets,goals} from './nest-treasure.js?v=e847cf0e7ca2';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=e847cf0e7ca2';
+import {symbol} from './symbols.js?v=e847cf0e7ca2';
+import {emblem} from './nest-emblem.js?v=e847cf0e7ca2';
+import {parts as lessonParts,partsOf} from './nest-guide.js?v=e847cf0e7ca2';
+import {picture} from './nest-guide-art.js?v=e847cf0e7ca2';
+import {petNames} from './pet-names.js?v=e847cf0e7ca2';
+import {places} from './places.js?v=e847cf0e7ca2';
+import {shares} from './nest-share.js?v=e847cf0e7ca2';
+import {fest} from './nest-fest.js?v=e847cf0e7ca2';
+import {paths as lanes} from './nest-paths.js?v=e847cf0e7ca2';
+import {money} from './format.js?v=e847cf0e7ca2';
+import {versus} from './versus.js?v=e847cf0e7ca2';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  moon:'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z',
@@ -271,9 +271,11 @@ const scopeNames={w:{one:'Từng mảng',line:'Cả bức',room:'Cả phòng',ou
 // The way over the lawn: how it is made, the brush, and the surfaces with their level.
 export const pathAcross=6;
 export const pathArt=id=>'<i class="nsSwatch" style="background-image:url(art/nest-paths.webp);'+cellAt(id,lanes.length,pathAcross)+'"></i>';
-export const pathPanel=({kind,pen,chosen,level},list)=>'<div class="nsScope" data-row="pen" role="group" aria-label="Bút vẽ lối đi">'+[['slim','Nét hẹp'],['mid','Nét vừa'],['wide','Nét rộng'],['off','Xóa lối']].map(([k,t])=>'<button data-pen="'+k+'" aria-pressed="'+(k===pen)+'">'+t+'</button>').join('')+'</div>'+
+export const pathPanel=({kind,pen,chosen,level,left},list)=>'<div class="nsScope" data-row="pen" role="group" aria-label="Bút vẽ lối đi">'+[['slim','Nét hẹp'],['mid','Nét vừa'],['wide','Nét rộng'],['off','Xóa lối']].map(([k,t])=>'<button data-pen="'+k+'" aria-pressed="'+(k===pen)+'">'+t+'</button>').join('')+'</div>'+
  list('<div class="nsScope" data-row="lane" role="group" aria-label="Cách làm lối đi">'+[['auto','Tự nối cửa'],['own','Tự vẽ'],['none','Không lối']].map(([k,t])=>'<button data-lane="'+k+'" aria-pressed="'+(k===kind)+'">'+t+'</button>').join('')+'</div><div class="nsSwatches">'+
- lanes.map((q,i)=>[q,i]).filter(([,i])=>i||kind==='auto').sort((a,b)=>(a[0]?.level||0)-(b[0]?.level||0)||a[1]-b[1]).map(([q,i])=>{const shut=q?.level>level,name=q?.name||'Theo cấp nhà';return '<button data-path="'+i+'" aria-pressed="'+(i===chosen)+'" aria-label="'+name+(shut?', mở ở cấp nhà '+q.level:'')+'">'+pathArt(i)+picked(i===chosen)+'<b>'+name+'</b>'+(shut?'<small class="lock">'+icon('lock')+'Mở ở cấp nhà '+q.level+'</small>':'')+'</button>'}).join('')+'</div>');
+ lanes.map((q,i)=>[q,i]).filter(([,i])=>i||kind==='auto').sort((a,b)=>(a[0]?.level||0)-(b[0]?.level||0)||a[1]-b[1]).map(([q,i])=>{const shut=q?.level>level,name=q?.name||'Theo cấp nhà';const have=q?Math.max(0,left(i)):0;return '<button data-path="'+i+'" aria-pressed="'+(i===chosen)+'" aria-label="'+name+(shut?', mở ở cấp nhà '+q.level:!q?', miễn phí':have?', còn '+have+' ô':', '+money(q.price)+' vàng một ô')+'">'+pathArt(i)+picked(i===chosen)+'<b>'+name+'</b>'+(shut?'<small class="lock">'+icon('lock')+'Mở ở cấp nhà '+q.level+'</small>':!q?'<small class="have">Miễn phí</small>':have?'<small class="have">Còn '+have+' ô</small>':'<small class="nsEach">'+amount(q.price)+'/ô</small>')+'</button>'}).join('')+'</div>');
+// A drawing on trial: how many squares it still needs, and the one step that keeps it.
+export const laneBar=(list,price,user)=>{const n=list.reduce((n,q)=>n+q.n,0),short=lacks({price},user);return '<div class="nsBuy nsLaneBill"><p><b>'+(list.length>1?list.length+' kiểu lối đi':lanes[list[0].id].name)+'</b> <span class="way">'+(list.length>1?list.map(q=>lanes[q.id].name+' '+q.n+' ô').join(', '):n+' ô, mỗi ô '+money(lanes[list[0].id].price)+' vàng')+'</span></p><button class="nsOff" data-do="untry" aria-label="Bỏ lối vừa vẽ" title="Bỏ lối vừa vẽ">'+icon('close')+'</button>'+(short?'<button data-do="purse">Thiếu '+amount(short)+'</button>':'<button class="go" data-do="payLane">Lát '+n+' ô '+amount(price)+'</button>')+'</div>'};
 export const paintTabs=(k,scope,state)=>'<div class="nsTabs nsPaint" role="group" aria-label="Sơn">'+[['w','wall','Tường'],['f','tile','Sàn']].map(([t,i,n])=>'<button data-tab="'+t+'" aria-pressed="'+(k===t)+'">'+icon(i)+n+dot(state&&newSkins(state,t).length)+'</button>').join('')+'</div><div class="nsScope" data-row="scope" role="group" aria-label="Mỗi lần chạm đổi bao nhiêu">'+Object.entries(scopeNames[k]).map(([s,t])=>'<button data-scope="'+s+'" aria-pressed="'+(s===scope)+'">'+t+'</button>').join('')+'</div>';
 export const roofRow=on=>'<div class="nsDots" data-row="roof" role="group" aria-label="Màu mái">'+roofColors.map(([n,c],i)=>'<button data-roof="'+i+'" aria-pressed="'+(i===on)+'" aria-label="'+n+'"><i class="'+(pale(parseInt(c.slice(1),16))?'':'deep')+'" style="background:'+c+'">'+(i===on?icon('check'):'')+'</i></button>').join('')+'</div>';
 // Under the list: what is on show in the home right now, what it adds, and the
@@ -398,7 +400,7 @@ export function freshSheet(state,home){
  }
  if(now.floors-now.full>was.floors-was.full)list.push(row(sign('deck'),'Sân thượng','Lát sân trên nóc nhà, chọn lan can, bày bàn ghế hoặc hồ vô cực.',go('deck','Làm sân')));
  if(now.w*now.d>was.w*was.d)list.push(row(sign('ground'),'Đất rộng '+now.w+' × '+now.d+' m','Vẽ thêm phòng hoặc bày sân vườn. Nhà chứa được '+now.room+' món.',go('land','Xây thêm')));
- const ways=lanes.filter(q=>q?.level===state.level);if(ways.length)list.push(row(sign('path'),ways.length>1?ways.length+' kiểu lối đi mới':'Kiểu lối đi mới',ways.map(q=>q.name).join(', ')+'. Vẽ trên sân, không tốn vàng.',go('path','Vẽ lối đi')));
+ const ways=lanes.filter(q=>q?.level===state.level);if(ways.length)list.push(row(sign('path'),ways.length>1?ways.length+' kiểu lối đi mới':'Kiểu lối đi mới',ways.map(q=>q.name).join(', ')+'. Vẽ trên sân, tính vàng theo ô.',go('path','Vẽ lối đi')));
  if(rides.length)list.push(row(thumb(rides[0]),rides.length>1?rides.length+' xe mới':'Xe mới',few(rides)+'. Đặt ở sân rồi chạm vào xe để lái.',go('rides','Xem xe')));
  if(rest.length)list.push(row(thumb(rest[0]),rest.length+' món đồ mới',few(rest)+'.',go('goods','Xem đồ')));
  for(const q of Object.values(manors).filter(m=>newManor(state,m)))list.push(row(sign('home'),q.name,'Mẫu nhà trọn bộ, có sẵn đồ bên trong. Xem thử trước khi mua.','<button data-manor="'+q.id+'">Xem nhà</button>'));
@@ -563,7 +565,7 @@ export const help=again=>sheet('Cách chơi',(again?'<div class="nsAgain">'+part
  ['hammer','Xây nhà','Kéo để vẽ phòng, tường, nền. Gắn cửa, đổi kiểu mái. Sửa bao nhiêu cũng miễn phí. Muốn đổi chỗ đứng của ngôi nhà thì chọn Dời cả nhà, tính vàng theo số ô.'],
  ['up','Xây tầng trên','Chạm tên nhà để nâng cấp. Nhà cấp '+levelForStorey(1)+' mở T2, cấp '+levelForStorey(2)+' mở T3, cấp '+levelForStorey(3)+' mở T4. Trong Xây nhà, bấm nút T bên trái đến tầng cần xây. Chọn Phòng rồi kéo trên sàn tầng dưới. Trở xuống một tầng, vào Trang trí → Cầu thang. Chừa lối trống ở hai đầu thang.'],
  ['deck','Sân thượng','Mở ở nhà cấp '+tall.deck+'. Trong Xây nhà, bấm nút T bên trái lên tầng trên cùng, chọn Sân thượng rồi kéo để lát. Chọn lan can kính, sắt, gỗ hoặc bồn hoa. Đặt cầu thang ở tầng dưới để đi lên. Hồ vô cực đặt sát mép thì lan can chỗ đó tự mở.'],
- ['path','Lối đi ra cổng','Trong Xây nhà, chọn Lối đi rồi kéo trên sân để vẽ, chọn Xóa để bỏ bớt. Tự nối cửa thì lối đi tự chạy từ cổng tới cửa nhà theo kiểu bạn chọn. Có '+(lanes.length-1)+' kiểu, mở dần theo cấp nhà và không tốn vàng.'],
+ ['path','Lối đi ra cổng','Trong Xây nhà, chọn Lối đi rồi kéo trên sân để vẽ, chọn Xóa để bỏ bớt. Có '+(lanes.length-1)+' kiểu mở dần theo cấp nhà, tính vàng theo ô 1 x 1 m, xem trước rồi mới trả. Ô đã mua xóa đi vẫn còn, lát lại chỗ khác không tốn thêm. Tự nối cửa với kiểu Theo cấp nhà thì miễn phí.'],
  ['brush','Sơn sửa','Chọn sơn từng mảng, cả bức, cả phòng, mặt ngoài hay mọi phòng. Rồi chọn mẫu và chạm vào tường, sàn. Giấy dán và gạch mua theo số ô, cửa mua từng cái. Mái và mặt đất mua một lần dùng mãi.'],
  ['mail','Đơn khách','Trang trí phòng cho khách để nhận vàng, EXP và quà. Đồ được cho mượn hết, đồ khách cần phải đặt trong phòng. Khách quý khó tính hơn và tặng mẫu giấy dán, sàn, mái, cửa hiếm.'],
  ['up','Nâng cấp','Điểm ấm cúng đủ cao thì mở rộng đất, xây thêm tầng, đặt nhiều đồ hơn.'],

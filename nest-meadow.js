@@ -1,13 +1,13 @@
-import * as T from './three.module.min.js?v=807f7f670ecd';
-import {kit,shade} from './nest-kit.js?v=807f7f670ecd';
-import {grounds} from './nest-data.js?v=807f7f670ecd';
-import {lotOf} from './nest-rules.js?v=807f7f670ecd';
-import {dress} from './nest-paint.js?v=807f7f670ecd';
-import {skinCanvas,texture} from './nest-skins.js?v=807f7f670ecd';
-import {rimLights} from './nest-rim.js?v=807f7f670ecd';
-import {terraceLights} from './nest-terraces.js?v=807f7f670ecd';
-import {frontDoors,yardMap,yardPath,yardStamp,yardWays,squareLamps,onWay,wayLamps,yardLights,themeOf} from './nest-ways.js?v=807f7f670ecd';
-import {layPath} from './nest-lanes.js?v=807f7f670ecd';
+import * as T from './three.module.min.js?v=e847cf0e7ca2';
+import {kit,shade} from './nest-kit.js?v=e847cf0e7ca2';
+import {grounds} from './nest-data.js?v=e847cf0e7ca2';
+import {lotOf} from './nest-rules.js?v=e847cf0e7ca2';
+import {dress} from './nest-paint.js?v=e847cf0e7ca2';
+import {skinCanvas,texture} from './nest-skins.js?v=e847cf0e7ca2';
+import {rimLights} from './nest-rim.js?v=e847cf0e7ca2';
+import {terraceLights} from './nest-terraces.js?v=e847cf0e7ca2';
+import {frontDoors,yardMap,yardPath,yardStamp,yardWays,squareLamps,onWay,wayLamps,yardLights,themeOf} from './nest-ways.js?v=e847cf0e7ca2';
+import {layPath} from './nest-lanes.js?v=e847cf0e7ca2';
 // What makes the lawn of Tổ Ấm a garden: tufts of grass and flowers in drifts, a few
 // stones, and the way from the jetty to the front door. All of it keeps clear of
 // floors and furniture and is never in anybody's way.

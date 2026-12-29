@@ -1,11 +1,11 @@
 // Saving, undo and score. Every finished change goes through done().
-import {items} from './nest-data.js?v=807f7f670ecd';
-import {decode,encode,placed,tally,trimToStock} from './nest-rules.js?v=807f7f670ecd';
-import {keepDraft} from './nest-orders.js?v=807f7f670ecd';
-import {isPrize,openNow} from './nest-ladder.js?v=807f7f670ecd';
-import {icon,money,skinOf} from './nest-view.js?v=807f7f670ecd';
-import {effectsOf} from './nest-acts.js?v=807f7f670ecd';
-import {canPay,lacks} from './nest-price.js?v=807f7f670ecd';
+import {items} from './nest-data.js?v=e847cf0e7ca2';
+import {decode,encode,placed,tally,trimToStock} from './nest-rules.js?v=e847cf0e7ca2';
+import {keepDraft} from './nest-orders.js?v=e847cf0e7ca2';
+import {isPrize,openNow} from './nest-ladder.js?v=e847cf0e7ca2';
+import {icon,money,skinOf} from './nest-view.js?v=e847cf0e7ca2';
+import {effectsOf} from './nest-acts.js?v=e847cf0e7ca2';
+import {canPay,lacks} from './nest-price.js?v=e847cf0e7ca2';
 
 export function nestKeep(app){
  const {ui,user,save,tone,toast,find,mine,vip}=app;
@@ -44,6 +44,8 @@ export function nestKeep(app){
   count();app.bar();if(ui.mode==='build')app.drawer()
  }
  function jump(from,to){
+  // A way that is not paid yet is what undo takes away first.
+  if(from===ui.past&&ui.trial?.key==='lane'){app.untry();tone('undo');app.drawer();return}
   if(!from.length)return;
   // A house that is only on show at another place goes back first.
   if(app.putBack()){tone('undo');app.drawer();return}

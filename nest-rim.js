@@ -1,8 +1,8 @@
-import {shade} from './nest-kit.js?v=807f7f670ecd';
-import {grounds} from './nest-data.js?v=807f7f670ecd';
-import {lotOf} from './nest-rules.js?v=807f7f670ecd';
-import {frontsOf,gapOf} from './nest-fronts.js?v=807f7f670ecd';
-import {themeOf} from './nest-ways.js?v=807f7f670ecd';
+import {shade} from './nest-kit.js?v=e847cf0e7ca2';
+import {grounds} from './nest-data.js?v=e847cf0e7ca2';
+import {lotOf} from './nest-rules.js?v=e847cf0e7ca2';
+import {frontsOf,gapOf} from './nest-fronts.js?v=e847cf0e7ca2';
+import {themeOf} from './nest-ways.js?v=e847cf0e7ca2';
 // What grows by itself on the edge of the island, where nothing can be built: a bed of
 // flowers at first, then a fence, a gate at the jetty, trees at the back and lamps. The
 // higher the home, the more of it. Its style follows the roof.

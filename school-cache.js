@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=807f7f670ecd';
-import {offscreen} from './preview-queue.js?v=807f7f670ecd';
+import * as T from './three.module.min.js?v=e847cf0e7ca2';
+import {offscreen} from './preview-queue.js?v=e847cf0e7ca2';
 
 // Only immutable shape data crosses the worker boundary. Each renderer owns
 // its BufferGeometry, skeleton, uniforms and lifetime. No save or player IDs.
