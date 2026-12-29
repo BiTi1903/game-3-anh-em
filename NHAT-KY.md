@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 30/12/2026 · Tổ Ấm: xe hết bị nhân đôi khi có bạn, rà lại đồng bộ (PR 174)
+## 30/12/2026 · Tổ Ấm: xe hết bị nhân đôi khi có bạn, rà lại đồng bộ (PR 177)
 
 - Chủ nhà lên xe thì máy bạn không còn chiếc thứ hai để lái. Trước đây máy bạn tự đoán chỗ xe đậu, lệch vài phân so với máy chủ nhà là hiện hai chiếc, và bấm **Về chỗ cũ** thì lệch mãi tới khi vào lại nhà.
 - Bạn thấy đúng xe đã nâng sao khi chủ nhà đang lái. Trước đây xe đang chạy luôn hiện bản chưa nâng cấp.
@@ -11,6 +11,22 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Cho Pet nghỉ hoặc gọi Pet ra thì bạn thấy ngay, trước đây phải vào lại Tổ Ấm.
 - Đã chạy hai trình duyệt chơi chung ở 1272 x 605 và 390 x 844, bản cũ ra hai xe, bản mới một xe. Chưa thử bằng hai điện thoại thật và mạng di động.
 
+## 29/12/2026 · Tổ Ấm: mỗi xe một tiếng kèn theo phẩm (PR 175)
+
+- 40 xe có kèn mới, không xe nào trùng xe nào. Trước đây gần hết ô tô dùng chung một tiếng.
+- Phẩm thấp là chuông, còi bóp, tiếng bíp. Cao cấp có hai nốt. Quý hiếm có hợp âm hoặc điệu riêng. Siêu phẩm có cả câu nhạc và tiếng vang: Long Xa Hoàng Đế thổi kèn cung đình, Hỏa Long gầm rồi thổi tù và, Phi Thuyền có tiếng vọt không gian.
+- Ngựa, trâu vẫn kêu tiếng của mình. Xe cảnh sát và xe kem giữ tiếng cũ vì đã riêng. Xe cứu hỏa hết dùng chung còi với xe cảnh sát.
+- Tiếng do máy tính tạo ra, không dùng bản thu. Vào Tổ Ấm tải thêm khoảng 450 KB một lần, sau đó giữ trên máy.
+- Đã đo từng tiếng trên máy ảo. Chưa ai nghe bằng tai, chưa thử hai điện thoại thật.
+
+## 29/12/2026 · Tổ Ấm: thú ngân hà dễ thương hơn, thêm cá heo hồng (PR 174)
+
+- Hươu, kỳ lân, cáo ba đuôi và sư tử: đầu và mắt to, mõm, chân ngắn, má hồng, miệng cười, màu sáng hơn trên nền vũ trụ.
+- Cá voi mẹ và con: thân tròn ngắn, mắt to, bụng nhạt, vây nhỏ, vòi phun bụi sao.
+- Đàn cá heo hồng ngân hà mới: sáu con (máy yếu bốn, không có card đồ họa ba) nhảy sóng quanh dãy nhà, thỉnh thoảng lộn vòng, mọi người thấy chung. Khoảng năm phút có một lời mời bấm để ngắm.
+- Cá đuối bơi vòng nhanh gần gấp đôi, vỗ cánh nhanh hơn, mắt to hơn.
+- Độ nặng riêng phần ngoại cảnh, trung bình 32 góc nhìn, trước và sau: ban đêm 21,4 và 22,3 lượt vẽ, 167 và 187 nghìn tam giác. Ban ngày 10,6 và 11 lượt vẽ, 38 và 52 nghìn tam giác.
+- Chưa đo trên điện thoại thật và máy có card đồ họa.
 ## 29/12/2026 · Tổ Ấm: nút bật tắt đèn cả nhà (PR 173)
 
 - Tắt đèn cả nhà thì tháp, vòm, cửa sổ, cổng, đèn lối đi và đèn viền đảo cũng tắt. Trước đây chỉ đồ đạc tắt, từ PR 172 tháp còn sáng rõ hơn nên nhà trông như chưa tắt.
