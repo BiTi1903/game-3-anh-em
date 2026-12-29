@@ -2,6 +2,12 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: Tele thẳng từ trên xuống (PR 164)
+
+- Luồng sáng giữa hai nhà trước đây tỏa tia xiên ra bốn phía và xoắn tròn nên trông bị chéo. Nay là cột sáng và mưa sao rơi thẳng đứng từ trên xuống, cho mọi bộ Tele, màu theo từng bộ.
+- Cột sáng đứng đúng chỗ người vừa bay lên, nối liền với cột ở hai đầu.
+- Đã xem ở góc Tổng quát, Góc thứ ba và Góc thứ nhất. Chưa thử trên điện thoại thật.
+
 ## 29/12/2026 · Tổ Ấm: đi ra và trang trí hai đảo vườn trước cổng (PR 163)
 
 - Nhân vật đi ra được hai đảo vườn hai bên cầu gỗ, qua khoảng hở mới ở hàng rào có đá lót. Đảo trái có từ nhà cấp 2, đảo phải từ cấp 4.

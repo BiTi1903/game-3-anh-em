@@ -1,8 +1,7 @@
-// What is seen between two homes on a Tele: the player shoots through a stream of
-// light while the next home is built behind it. It never shows a bar or a picture of a house.
+// What is seen between two homes on a Tele: light falls straight down past
+// the player while the next home is built behind it. It never shows a bar or a picture of a house.
 // Everything is painted once and then only moved and faded by the browser, so it goes on
 // while the page is busy.
-const tau=Math.PI*2;
 const tints={
  mist:['#123c68','#a9eaff','#ffffff'],lotus:['#0a3f45','#22efc2','#ffa2e8'],solar:['#4a1420','#ff763d','#ffe672'],prism:['#241a5c','#57eeff','#d89aff'],nova:['#1c1250','#9370ff','#62f4ff'],
  ray:['#0f2c5e','#49bdff','#ffe79b'],sakura:['#4b1742','#ff73b6','#ffddbd'],frost:['#0d2a63','#4c92ff','#99fcff'],rune:['#43210c','#ffa23b','#fff197'],aurora:['#1a1454','#936bff','#49ffd6'],
@@ -10,33 +9,38 @@ const tints={
  foxfire:['#2a1254','#c58bff','#ff9fd6'],swords:['#07323a','#4fe3d0','#ffe08a'],chronos:['#0d1b4c','#5fb4ff','#ffd46a']
 };
 const rnd=n=>{const q=Math.sin(n*127.1+31.7)*43758.5453;return q-Math.floor(q)};
-const paint=(size,draw)=>{const el=document.createElement('canvas');el.width=el.height=size;draw(el.getContext('2d'),size/2);return el};
-// Rays of light that run from the middle to the edge. Three of these grow one after another.
-const rays=(size,base,high,n)=>paint(size,(c,m)=>{
- c.translate(m,m);c.globalCompositeOperation='lighter';c.lineCap='round';
- for(let i=0;i<150;i++){
-  const k=n*500+i,a=rnd(k)*tau,r=m*(.12+.62*rnd(k+.3)),l=m*(.05+.24*rnd(k+.6))*(r/m+.35),w=(.6+2.6*rnd(k+.9)**3)*(size/900),x=Math.cos(a),y=Math.sin(a),far=Math.min(m*.99,r+l);
-  const g=c.createLinearGradient(x*r,y*r,x*far,y*far),color=[base,high,'#ffffff'][i%3];g.addColorStop(0,color+'00');g.addColorStop(.75,color+'d0');g.addColorStop(1,'#ffffff');
-  c.strokeStyle=g;c.lineWidth=w;c.beginPath();c.moveTo(x*r,y*r);c.lineTo(x*far,y*far);c.stroke();
-  if(i%9===0){const s=w*5;const q=c.createRadialGradient(x*far,y*far,0,x*far,y*far,s*2);q.addColorStop(0,'#ffffff');q.addColorStop(.3,color+'90');q.addColorStop(1,color+'00');c.fillStyle=q;c.fillRect(x*far-s*2,y*far-s*2,s*4,s*4)}
+const paint=(w,h,draw)=>{const el=document.createElement('canvas');el.width=w;el.height=h;draw(el.getContext('2d'));return el};
+// Light that falls straight down. The picture is two equal halves, one above the other, so
+// that moving it down by one half starts it again without a seam. near: 0 far to 1 close.
+const rain=(w,h,base,high,n,near)=>paint(w,h*2,c=>{
+ c.globalCompositeOperation='lighter';
+ for(let i=0,count=Math.round(w/(8+12*near));i<count;i++){
+  const k=n*500+i,x=(i+.15+.7*rnd(k))/count*w,y=rnd(k+.3)*h,l=h*(.12+.2*rnd(k+.6))*(.6+near),t=(.7+2.2*rnd(k+.9)**3)*(.6+near*.9),color=[base,high,'#ffffff'][i%3],bright=i%7===0;
+  for(const at of [y-h,y,y+h,y+h*2]){
+   const g=c.createLinearGradient(0,at-l,0,at);g.addColorStop(0,color+'00');g.addColorStop(.75,color+'b8');g.addColorStop(1,'#ffffff');
+   c.fillStyle=g;c.fillRect(x-t/2,at-l,t,l);
+   if(bright){const r=t*4,q=c.createRadialGradient(x,at,0,x,at,r);q.addColorStop(0,'#ffffff');q.addColorStop(.3,color+'90');q.addColorStop(1,color+'00');c.fillStyle=q;c.fillRect(x-r,at-r,r*2,r*2)}
+  }
  }
 });
-// Arms of mist that turn slowly around the middle.
-const mist=(size,base,high)=>paint(size,(c,m)=>{
- c.translate(m,m);c.globalCompositeOperation='lighter';
- for(let arm=0;arm<5;arm++)for(let i=0;i<34;i++){
-  const k=i/33,r=m*(.06+.80*k),a=arm*tau/5+k*3.1+(rnd(arm*40+i)-.5)*.34,s=m*(.07+.23*k),x=Math.cos(a)*r,y=Math.sin(a)*r,color=(arm+i%2)%2?base:high,g=c.createRadialGradient(x,y,0,x,y,s);
-  g.addColorStop(0,color+'26');g.addColorStop(1,color+'00');c.fillStyle=g;c.fillRect(x-s,y-s,s*2,s*2)
+// Upright curtains of light, the same on the left and on the right.
+const curtains=(base,high)=>paint(480,8,c=>{
+ c.globalCompositeOperation='lighter';
+ for(let i=0;i<9;i++)for(const side of [-1,1]){
+  const x=240+side*(18+i*26+rnd(i)*12),r=16+rnd(i+.5)*26,color=i%2?base:high,g=c.createLinearGradient(x-r,0,x+r,0);
+  g.addColorStop(0,color+'00');g.addColorStop(.5,color+['58','54','4e','46','3a','2c','20','16','0e'][i]);g.addColorStop(1,color+'00');c.fillStyle=g;c.fillRect(x-r,0,r*2,8)
  }
 });
 // key: the effect that is in use. cancel(): after a long wait the player may go back.
-export function warp(key,cancel){
- const [deep,base,high]=tints[key]||tints.mist,el=document.createElement('div'),size=Math.min(1100,Math.max(620,Math.round(Math.max(innerWidth,innerHeight)*.8)));let shut=false;
+// x: where on the screen the player left, so that the shaft stands in the same place.
+export function warp(key,cancel,x){
+ const [deep,base,high]=tints[key]||tints.mist,el=document.createElement('div'),k=Math.min(1,1000/Math.max(innerWidth,innerHeight)),w=Math.round(innerWidth*k),h=Math.round(innerHeight*k);let shut=false;
  el.className='nsWarp';el.setAttribute('role','status');el.setAttribute('aria-label','Đang Tele');
  el.style.setProperty('--deep',deep);el.style.setProperty('--base',base);el.style.setProperty('--high',high);
- const swirl=mist(size>>1,base,high);swirl.className='swirl';el.append(swirl);
- for(let i=0;i<3;i++){const q=rays(size,base,high,i);q.className='rays';q.style.animationDelay=-i*.42+'s';el.append(q)}
+ const veils=curtains(base,high);veils.className='curtains';el.append(veils);
+ for(let i=0;i<3;i++){const q=rain(w,h,base,high,i,i/2);q.className='rain';q.style.animationDuration=1.5-i*.42+'s';el.append(q)}
  el.insertAdjacentHTML('beforeend','<i></i><p hidden>Mạng hơi chậm, chờ thêm chút nhé.</p><button type="button" hidden>Quay lại</button>');
+ if(x>0&&x<innerWidth)el.querySelector('i').style.left=x+'px';
  const slow=setTimeout(()=>{for(const q of el.querySelectorAll('p,button'))q.hidden=false},9000);
  const veil={
   get open(){return shut},

@@ -90,7 +90,7 @@ export function nestVisits(app){
   tone(portals[portal].grand?'tele:'+portal:'tele:up');app.flash(portal,{f:hero.f,x:hero.x,y:hero.y,z:hero.z});
   if(!calm())scene.lift('up',{time:time/1000});
   await wait(time-170);if(!ui.alive||trip.open)return false;
-  trip.veil=warp(portal,()=>{trip.open=true;settle(trip)});
+  trip.veil=warp(portal,()=>{trip.open=true;settle(trip)},scene.cam==='first'?0:scene.screen(hero.x,hero.y,hero.z).x);
   await wait(260);return ui.alive&&!trip.open
  }
  function arrive(){

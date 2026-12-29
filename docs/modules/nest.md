@@ -2,7 +2,7 @@
 
 Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm nhà bạn.
 
-Đối chiếu tới commit `d489577`.
+Đối chiếu tới commit `b8e7afd`.
 
 ## Luồng chính
 - Trong Trang trí, `visitShelf` tìm đồ cùng nhóm trên tầng đang mở. `framePiece` chiếu tám góc của món đã xoay, nghiêng và đổi cỡ vào phần màn hình còn lại sau khi mở bảng. Giữ góc rộng để nối hàng rào. Nhấn giữ để kéo giữ nguyên vị trí dưới ngón tay.
@@ -172,7 +172,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Hiệu ứng Tele vẽ theo trục đứng của màn hình, điểm gốc là chân nhân vật. Vòng dưới đất lấy độ rộng và độ dẹt (`tilt`) từ một vòng tròn thật chiếu qua `scene.screen`, vẽ bằng `lie()`. Hình trong vòng phải cân trái phải, đừng xoay hình có góc vì nhìn nghiêng sẽ thành chéo. `nest.tele` có thêm Trụ Ánh Sáng, Mưa Hoa Đào, Băng Tinh, Thánh Trận và Cực Quang. Giữ các mã cũ.
 - Chỗ ngồi và hướng từng mẫu trong `nest-seats.js` dùng tọa độ cục bộ. Đổi hình học cần chỉnh đồng thời mốc tựa, độ cao và `driverFit` ở `nest-play.js`. Mọi máy dùng cùng kích thước và khớp ghế vào phần đang chuyển động. Chỉ người lái được đổi chỗ đậu.
 - Hiệu ứng Tele vẽ theo trục đứng của màn hình, điểm gốc là chân nhân vật. Vòng dưới đất lấy độ rộng và độ dẹt (`tilt`) từ một vòng tròn thật chiếu qua `scene.screen`, vẽ bằng `lie()`. Hình trong vòng phải cân trái phải, đừng xoay hình có góc vì nhìn nghiêng sẽ thành chéo.
-- Một chuyến Tele trong `nest-visits.js`: `ready` đưa camera về nhân vật và cho lơ lửng, `ascend` hút lên theo `leave` rồi mở `warp()`, nhà mới dựng sau luồng sáng, `arrive` thả người xuống đúng `land` của hiệu ứng, `settle` dọn khi xong hoặc bị hủy. Đừng dùng `cover()` ở đây, màn tải có hình nhà chỉ dành cho Ghé chơi và lúc vào từ sảnh. `scene.lift` chạy theo đồng hồ trình duyệt, `scene.aloft` cho hiệu ứng biết người đang ở đâu để chừa khoảng hở. Bạn cùng nhà rơi xuống qua `crowd.drop`.
+- Một chuyến Tele trong `nest-visits.js`: `ready` đưa camera về nhân vật và cho lơ lửng, `ascend` hút lên theo `leave` rồi mở `warp()`, nhà mới dựng sau luồng sáng, `arrive` thả người xuống đúng `land` của hiệu ứng, `settle` dọn khi xong hoặc bị hủy. Luồng sáng trong `nest-warp.js` rơi thẳng đứng từ trên xuống, không tỏa tia và không xoắn, vì nhìn như bị chéo. Đừng dùng `cover()` ở đây, màn tải có hình nhà chỉ dành cho Ghé chơi và lúc vào từ sảnh. `scene.lift` chạy theo đồng hồ trình duyệt, `scene.aloft` cho hiệu ứng biết người đang ở đâu để chừa khoảng hở. Bạn cùng nhà rơi xuống qua `crowd.drop`.
 - Bảng Tele là một danh sách chung, mọi mẫu cùng một kiểu thẻ, xếp theo `rank` rồi theo giá, đắt nhất ở dưới cùng. Màu tên (`gradeName`) cho biết phẩm chất, không thêm tiêu đề hay nền riêng.
 - Tele thần thoại có thêm `myth:true` và phải đắt hơn Siêu phẩm. Mỗi hiệu ứng lớn cần `long`, `leave`, `land`, hình ở `acts` hoặc `mythActs`, `rank` trong `nest-data.js`, màu luồng sáng trong `nest-warp.js` và tiếng `tele:<mã>`. Hình ghép từ nhiều mảnh chồng nhau thì làm mờ bằng `faded`, nếu không sẽ hiện sọc.
 - Tele siêu phẩm (`grand:true` trong `portals`) vẽ ở `nest-portals-grand.js`, dài 4 đến 5 giây, tối cả màn hình với người đang Tele và chỉ tối quanh chỗ đứng với người xem. Chi tiết nhỏ vẽ sẵn một lần bằng `bake()`, `warmGrand` vẽ trước lúc còn màn chờ. Cộng sáng (`lighter`) làm đục lớp phủ, nên mọi thứ phía sau người phải vẽ trước `reveal()`, phía trước vẽ sau. Tiếng khớp thời điểm ở `tele:*` trong `sound-cues.js`. Câu báo chờ hiệu ứng xong mới hiện. `nest.tele` có thêm Trụ Ánh Sáng, Mưa Hoa Đào, Băng Tinh, Thánh Trận và Cực Quang. Giữ các mã cũ.
@@ -368,7 +368,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-vip.js` | Khách quý: hạng, đơn khó, cách mở | `everyday` `ranks` `reach` `ruleNames` `vipJobs` `starsOf` `rankOpen` `ordersOf` `orderOpen` `vipAllowed` |
 | `public/nest-visits.js` | Tìm bạn, thăm nhà, nhà bên cạnh và cây cầu | `nestVisits` |
 | `public/nest-walk.js` | Đường đi được trong nhà và cầu thang | `walkways` |
-| `public/nest-warp.js` | Luồng sáng che lúc dựng nhà khi Tele, thay cho màn tải. Quá 9 giây mới hiện chữ và nút Quay lại | `warp` |
+| `public/nest-warp.js` | Luồng sáng rơi thẳng đứng che lúc dựng nhà khi Tele, thay cho màn tải. Quá 9 giây mới hiện chữ và nút Quay lại | `warp` |
 | `public/nest-ways.js` | Chỗ trống của sân, đường tới cửa, đèn lối đi và ánh sáng từ cửa sổ. | `themeOf` `overgrown` `yardMap` `frontDoors` `yardWays` `yardStamp` `onWay` `squaresOf` `yardPath` `squareLamps` `wayLamps` `yardLights` |
 | `public/nest-weather.js` | Giờ, mùa, tỉ lệ thời tiết theo giờ chung | `hourNames` `skyNames` `seasonNames` `climate` `openSky` `chance` `seasonAt` `weatherAt` `hourAt` `trailAt` `courseOf` `passAt` `flightAt` `airNow` và 3 tên khác |
 | `public/nest-whale.js` | Cá voi ngân hà và cá voi con: hình, xương sống uốn theo đường bay, vây lụa | `spine` `whales` |
