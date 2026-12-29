@@ -86,6 +86,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Hiệu ứng Tele dùng chung một bộ vẽ canvas cho xem thử và khi đến nơi. Mây trắng miễn phí. Giá nằm ở `nest.tele`. `portals` lưu mã đã mua, `portal` lưu mã đang dùng. `validNest` kiểm tra quyền sở hữu và tính vàng, `nestGems` tính kim cương. Gửi tư thế mới trước hiệu ứng. Máy chủ lấy quyền từ bản lưu và chỉ báo cho người cùng nhà.
 - Trong **Thêm → Cầu nối nhà**, chủ nhà chọn `bridge` cho nửa cầu của mình. `crossing` ghép hai mẫu và `planks` tính độ cao, bề rộng theo cùng một đường nối. Cầu vồng và đại lộ luôn ngang. Máy chủ gửi kiểu cầu cùng bản vẽ cho khách.
 - Xe của ai chỉ dùng ở nhà người đó. `borrowed()` trong `nest-visits.js` nhận ra khách đang lái xe của chủ nhà: nút cầu ghi **Xe ở lại đây**, `giveBack` của `nest-outing.js` cho hạ xuống, trả xe về chỗ cũ rồi khách đi bộ qua cầu. Chỉ xe của chính người chơi (`origin` bằng '') được qua cầu.
+- Mỗi xe chỉ có một chiếc trên mọi máy. Món trong nhà và xe người khác đang lái được ghép bằng loại và chỗ đậu cũ (`fixtureOf` trong `nest-company.js`), lệch chỗ là thành hai chiếc. Vì vậy máy khách không tự đoán chỗ xe đậu: chủ nhà gửi `parked` lúc xuống xe hoặc trả xe về chỗ cũ, bản lưu mới (`changed`) tới sau vài giây. Nếu vẫn lệch, xe chủ nhà đang lái kéo món cùng loại gần nhất về cho khớp. Khi chủ nhà lái qua nhà khác, `away` báo chỗ đậu ở nhà đang trống: khách không thấy, không lái được, máy chủ cũng từ chối. Nhà bên cạnh ẩn xe đang chạy qua `lane.miss`. Số sao đi theo tư thế ở vị trí thứ bảy của `it`. Pet nghỉ hay đi theo gửi bằng `pets`.
 - Xuống xe: `off()` trong `nest-outing.js` gọi `parked` của `nest-yard.js`. Món đã đổi chỗ thì `parked` lưu chỗ mới rồi trả `true`, và hai nút `.nsWhere` hiện 20 giây (`asked`). **Về chỗ cũ** gọi `returned`, đặt lại theo `old.was` và lưu lần nữa. Khách (`ctx.kind` là `guest`) không được hỏi, `settle` trả món về ngay và không lưu gì. `cut()` và lần dùng món khác xóa câu hỏi.
 - Đang lái có thể chạm cầu hoặc dùng nút sang nhà. `playground.cross` dẫn xe theo đường tới cầu, `walkOn` dời xe và người sang hệ tọa độ mới. Xe khách đi cùng người lái, không ghi vào bản vẽ. Khi xuống xe ở nhà khác, xe trở về chỗ cũ. Chỉ ghép lại với món gốc khi về đúng nhà.
 - Siêu xe trong `nest-supers.js`: thân dựng từ một dãy mặt cắt, cửa là khối riêng có `lid`. `trip.open` (0 đến 1) mở cửa khi lên xe, `settle` khép lại sau khi xuống. Lửa ống xả chỉ hiện khi xe chạy, và tắt khi `trip.gait` về 0. Xe có cửa mở ghi `doors:1` trong `rides`.
@@ -252,7 +253,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-chores.js` | Việc trong nhà và ngoài sân: đọc, nấu, tưới cây, chải đầu | `chores` |
 | `public/nest-clouds.js` | Mây: tan rồi tụ lại theo mùa và thời tiết, sáng tối theo mặt trời The clouds over Tổ Ấm. scripts/nest_clouds.py has baked eight of them as small | `cloudField` |
 | `public/nest-companions.js` | Kiểm tra Pet đang đeo, giữ khoảng cách, tìm đường và đổi dáng chạy hoặc bay theo loài | `equippedPet` `walkingLook` `companionMotion` `companionSpot` `steerCompanion` |
-| `public/nest-company.js` | Thân 3D của người chơi khác: đi, ngồi, nằm, lái xe, tên trên đầu, Pet đi theo | `poseOf` `between` `company` |
+| `public/nest-company.js` ~300 | Thân 3D của người chơi khác: đi, ngồi, nằm, lái xe, tên trên đầu, Pet đi theo | `poseOf` `between` `company` |
 | `public/nest-cosmos.js` | Vũ trụ ban đêm: dải ngân hà, tinh vân, thiên hà, hành tinh, sao, sao băng The night around Tổ Ấm: the islands hang in the middle of a dark universe with | `cosmos` |
 | `public/nest-cosy.js` | Cụm đồ nhỏ của đời sống hằng ngày: khay trà, gối tựa, nồi cơm, dép, đồ bàn học, balô, và quạt trần quay chậm | `cosy` |
 | `public/nest-cuts.js` | Cọ dựng khối cho đồ đặc biệt: đá quý nhiều mặt, vàng, cánh hoa, nước | `cuts` |
@@ -350,7 +351,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-scenery.js` | Mẫu 34 món kệ Cảnh ngoài trời | `scenery` |
 | `public/nest-sculpt.js` | Tải tượng thú nặn bằng Blender | `clay` `loadClay` |
 | `public/nest-season.js` | Mẫu 3D của góc bốn mùa và các món nằm trong sân | `cornerShape` `thingShape` `forgetSeasons` `cornerSpot` `cornerLamp` `cornerMesh` `yardThings` |
-| `public/nest-seats.js` | Số chỗ từng món, tìm chỗ trống và kiểm tra người đang dùng theo vị trí, tầng | `restSpots` `passengers` `capacity` `available` `occupied` |
+| `public/nest-seats.js` | Số chỗ từng món, tìm chỗ trống và kiểm tra người đang dùng theo vị trí, tầng | `restSpots` `passengers` `capacity` `available` `vehicleAt` `occupied` |
 | `public/nest-shade.js` | Bóng nắng hai lớp: đồ đứng yên giữ sẵn, người và vật cử động vẽ thêm lên trên | `shadeLayers` |
 | `public/nest-share.js` | Luật ai được dùng đồ trong nhà: ba mức, bạn bè là ai, câu báo cho khách | `shares` `isShare` `shareOf` `mostAllowed` `allowed` `lockOf` `refusal` |
 | `public/nest-sheets.js` | Các bảng phủ, lên cấp nhà, Kho báu, chụp ảnh | `nestSheets` |

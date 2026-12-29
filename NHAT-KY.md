@@ -2,6 +2,15 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 30/12/2026 · Tổ Ấm: xe hết bị nhân đôi khi có bạn, rà lại đồng bộ (PR 174)
+
+- Chủ nhà lên xe thì máy bạn không còn chiếc thứ hai để lái. Trước đây máy bạn tự đoán chỗ xe đậu, lệch vài phân so với máy chủ nhà là hiện hai chiếc, và bấm **Về chỗ cũ** thì lệch mãi tới khi vào lại nhà.
+- Bạn thấy đúng xe đã nâng sao khi chủ nhà đang lái. Trước đây xe đang chạy luôn hiện bản chưa nâng cấp.
+- Chủ nhà lái xe sang nhà khác thì chỗ đậu ở nhà trống với mọi người, máy chủ từ chối ai lên chiếc đó. Nhìn từ nhà bên cạnh cũng chỉ còn một chiếc.
+- Lái xe về nhà mình luôn nhập lại đúng chiếc cũ, kể cả khi xe đặt ở vị trí lẻ.
+- Cho Pet nghỉ hoặc gọi Pet ra thì bạn thấy ngay, trước đây phải vào lại Tổ Ấm.
+- Đã chạy hai trình duyệt chơi chung ở 1272 x 605 và 390 x 844, bản cũ ra hai xe, bản mới một xe. Chưa thử bằng hai điện thoại thật và mạng di động.
+
 ## 29/12/2026 · Tổ Ấm: nút bật tắt đèn cả nhà (PR 173)
 
 - Tắt đèn cả nhà thì tháp, vòm, cửa sổ, cổng, đèn lối đi và đèn viền đảo cũng tắt. Trước đây chỉ đồ đạc tắt, từ PR 172 tháp còn sáng rõ hơn nên nhà trông như chưa tắt.

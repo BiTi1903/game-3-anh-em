@@ -217,10 +217,19 @@ export function nestVisits(app){
   }
   later(100)
  }
+ // The owner has just got off. The save with the new place comes seconds later.
+ function parkedAt(id,[kind,x0,z0,x,z,r,y,t]){
+  if(ui.ctx.kind!=='guest'||ui.ctx.id!==id)return;
+  const it=ui.home.items.find(o=>o.id===kind&&!o.f&&Math.abs(o.x-x0)<.01&&Math.abs(o.z-z0)<.01);
+  if(!it||ui.scene.playing?.kind==='ride'&&ui.scene.playing.it===it)return;
+  Object.assign(it,{x,z,r,y});if(t)it.t=t;else delete it.t;
+  ui.last=picture();ui.scene.refresh('items')
+ }
  function refreshGuest(nest,who){
   const {scene}=ui,{level,score,shine,finds,bridge,locked,plan}=nest;
   app.lockTo(locked||'');
-  const layout=level!==ui.level||JSON.stringify(plan)!==ui.last;
+  // Against what stands here now, not what was loaded once: a piece may have moved since.
+  const layout=level!==ui.level||JSON.stringify(plan)!==app.picture();
   const stars=JSON.stringify(shine)!==JSON.stringify(ui.ctx.shine);
   Object.assign(ui.ctx,{score,shine,finds,bridge,name:who});
   if(layout){
@@ -284,5 +293,5 @@ export function nestVisits(app){
   ui.last=picture();ui.scene.walkOn(n,ui.home,ui.level);ui.scene.setAir(openSky(),{calm:false});count();
   app.askHearts();dock();bar();drawer();visitor();skyline();tone('bloom');toast(app.whyLocked()||(n.id?'Bạn đang ở nhà '+n.who+'. Qua cầu để về.':'Về tới nhà rồi!'));nextDoor()
  }
- return {friendHomes,changedHome,findFriends,searchFriends,callOn,teleport,goBack,nextDoor,crossTo,borrowed};
+ return {friendHomes,changedHome,parkedAt,findFriends,searchFriends,callOn,teleport,goBack,nextDoor,crossTo,borrowed};
 }
