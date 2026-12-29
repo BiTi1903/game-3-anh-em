@@ -38,7 +38,7 @@ export function nestSheets(app){
  function levelUp(){
   // Ask the home itself once more before any gold is spent.
   count();const next=levels[ui.state.level];if(!next||ui.score.total<next.need||!spend(next.cost))return;
-  const old=lotOf(ui.level);ui.state.level++;user.xp+=nestPay.up;ui.level=ui.state.level;adopt(JSON.parse(ui.last));keep(true);tone('upgrade');shut();count();ui.scene.frameAll({k:1});app.grown();newLand(old);bar();drawer();if(ui.mode==='walk')app.nextDoor();
+  const old=lotOf(ui.level);ui.state.level++;user.xp+=nestPay.up;ui.level=ui.state.level;adopt(app.grownPath(JSON.parse(ui.last),old));keep(true);tone('upgrade');shut();count();ui.scene.frameAll({k:1});app.grown();newLand(old);bar();drawer();if(ui.mode==='walk')app.nextDoor();
   toast('Chào mừng tới '+next.name+'! Được thêm '+nestPay.up+' EXP.')
  }
  const showSet=id=>{openSheet('set',view.collection(ladders(ui.state,user).find(l=>l.set.id===id),seen()));find('.nsSheet').dataset.set=id};

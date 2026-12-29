@@ -25,6 +25,7 @@ import {petNames} from './pet-names.js';
 import {places} from './places.js';
 import {shares} from './nest-share.js';
 import {fest} from './nest-fest.js';
+import {paths as lanes} from './nest-paths.js';
 import {money} from './format.js';
 import {versus} from './versus.js';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
@@ -73,7 +74,7 @@ const paths={
  horn:'M3 10v4h4l7 5V5l-7 5zM17.500 9c1.300 1.800 1.300 4.200 0 6M20 6.500c2.600 3.300 2.600 7.700 0 11',pen:'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM13.500 7l3.500 3.500',bin:'M4 7h16M9.500 7V4h5v3M6.500 7l1 13h9l1-13M10.500 11v5M13.500 11v5',bell:'M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21.500h4M12 5V3',
  help:'M8 8.600a4 4 0 1 1 6.200 3.300Q12 13.300 12 15.400M12 20v.1',save:'M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-7h8v7',
  room:'M4 4h16v16H4zM4 13h7M15 20v-4',join:'M3 5h7v14H3zM14 5h7v14h-7zM7.500 12h9M14.500 9.500l2.500 2.500-2.500 2.500M9.500 9.500 7 12l2.500 2.500',alert:'M12 3.500 2.500 20h19zM12 10v4.500M12 17.300v.1',wall:'M3 6h18v12H3zM3 12h18M9 6v6M15 12v6',door:'M6 21V3h12v18M3 21h18M14.500 12v.1',tile:'M4 4h16v16H4zM12 4v16M4 12h16',
- erase:'M9 20h11M4 14 14 4l6 6-9 9H8zM9 9l6 6',ground:'M3 14c4-3 14-3 18 0M3 19c4-3 14-3 18 0M8 11c0-3 1-5 4-7M12 11c0-3 2-4 5-5',
+ erase:'M9 20h11M4 14 14 4l6 6-9 9H8zM9 9l6 6',path:'M9 21c-1-5 6-6 5-10S7 7 9 3M17 21c-1-4 5-6 4-10s-6-5-5-8',ground:'M3 14c4-3 14-3 18 0M3 19c4-3 14-3 18 0M8 11c0-3 1-5 4-7M12 11c0-3 2-4 5-5',
  wave:'M2 8c2.500 0 2.500 2 5 2s2.500-2 5-2 2.500 2 5 2 2.500-2 5-2M2 14c2.500 0 2.500 2 5 2s2.500-2 5-2 2.500 2 5 2 2.500-2 5-2',jump:'M14 3.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM5 11l5-3.500 3 4-5 4M13 11.500l5 1.500M2 18c2.500 0 2.500 2 5 2s2.500-2 5-2 2.500 2 5 2 2.500-2 5-2',
  pause:'M8.500 5v14M15.500 5v14',tri:'M8 4.500 19.500 12 8 19.500z',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3.500 2',ear:'M6.500 9.500a5.500 5.500 0 0 1 11 0c0 4.200-3.800 4.800-3.800 8.200a3 3 0 0 1-5.700 1.300M9.700 10a2.300 2.300 0 0 1 4.600 0c0 1.700-1.800 2-1.800 3.600',tap:'M9 12V5.500a1.900 1.900 0 0 1 3.800 0V11l4.700 1c1.500.400 2.100 1.500 1.800 3L18 21h-7.500l-4.300-6.200c1-1.300 2-1.100 2.800-.300M5 7a6 6 0 0 1 11.500-1.500',ivory:'M3 5h18v14H3zM9 19v-6M15 19v-6M7.500 5v8h3V5M13.500 5v8h3V5',
  hang:'M12 3 6 9M12 3l6 6M4 9h16v11H4z',down:'M12 3v11M8 10l4 4 4-4M4 20h16'
@@ -211,7 +212,7 @@ export const catalogue=o=>sheet('Tất cả loại đồ','<label class="nsFind"
 const words={
  deck:['Kéo trên nóc nhà để lát sân thượng.'],room:['Kéo để vẽ phòng, sát phòng cũ thì tự nối.'],join:['Kéo tường để nới phòng. Chạm tường giữa hai phòng để thông.','Kéo tường để nới phòng. Bấm tường giữa hai phòng để thông.'],wall:['Kéo theo đường kẻ, gần tường khác thì tự nối.'],door:['Chạm mảng tường trống để gắn, chạm lại để tháo.'],tile:['Kéo từ gạch có sẵn để lát nối tiếp.'],
  clear:['Chạm món muốn cất trong nhà, rồi chọn Cất vào kho.','Bấm món muốn cất trong nhà, rồi chọn Cất vào kho.'],
- erase:['Chạm để xóa tường, kéo để xóa vùng.'],roof:['Mái tự ôm theo tường nhà.'],ground:['Chọn mặt đất quanh nhà.'],
+ erase:['Chạm để xóa tường, kéo để xóa vùng.'],roof:['Mái tự ôm theo tường nhà.'],ground:['Chọn mặt đất quanh nhà.'],path:['Kéo trên sân để vẽ lối đi. Chạm một đoạn để đổi kiểu cả đoạn.','Kéo trên sân để vẽ lối đi. Bấm một đoạn để đổi kiểu cả đoạn.'],
  deco:['Chạm món đồ trong nhà để sửa, hoặc chọn món mới.','Bấm món đồ trong nhà để sửa, hoặc chọn món mới.'],held:['Kéo món đồ để dời. Chạm chỗ trống để xong.','Kéo món đồ để dời. Bấm chỗ trống để xong.'],ghost:['Kéo món đồ tới chỗ ưng ý.'],
  'w:one':['Chạm từng mảng tường, hoặc kéo dọc tường để dán liền nhiều mảng.','Bấm từng mảng tường, hoặc kéo dọc tường để dán liền nhiều mảng.'],'w:line':['Chạm một bức tường, cả bức đổi theo.','Bấm một bức tường, cả bức đổi theo.'],
  'w:room':['Chạm một bức tường, cả phòng đổi theo.','Bấm một bức tường, cả phòng đổi theo.'],'w:out':['Chạm vào nhà, toàn bộ mặt ngoài đổi theo.','Bấm vào nhà, toàn bộ mặt ngoài đổi theo.'],'w:all':['Chạm một bức tường, mọi phòng trong nhà đổi theo.','Bấm một bức tường, mọi phòng trong nhà đổi theo.'],
@@ -267,6 +268,12 @@ export const swatches=(kind,{state,free,chosen,owned,left=plenty})=>'<div class=
 export const parts=(kind,{state,free,chosen,left=plenty})=>'<div class="nsCards">'+(kind==='o'?'<button class="nsCard nsNoDoor" data-skin="o0" aria-pressed="'+(chosen==='o0')+'">'+icon('erase')+picked(chosen==='o0')+'<b>Gỡ cửa</b><small class="have">Tường trơn</small></button>':'')+buildCells.filter(key=>key[0]===kind).sort(bySkin).map(key=>{const n=left(key);const fresh=!free&&newSkin(state,key);return '<button class="nsCard'+(fresh?' nsNew':'')+'" data-skin="'+key+'" aria-pressed="'+(key===chosen)+'" aria-label="'+label(state,key,free,n)+(fresh?', mới mở':'')+'">'+part(key)+picked(key===chosen)+'<b>'+skinOf(key).name+'</b>'+(cost(state,key,free,n)||'<small class="have">'+(free?'Mượn':freeSkin(key)?'Miễn phí':key[0]==='o'?'Có '+n:'Đã có')+'</small>')+'</button>'}).join('')+'</div>';
 // Walls or floors, and how much one touch changes.
 const scopeNames={w:{one:'Từng mảng',line:'Cả bức',room:'Cả phòng',out:'Mặt ngoài',all:'Mọi phòng'},f:{one:'Từng ô',room:'Cả phòng',all:'Mọi phòng'}};
+// The way over the lawn: how it is made, the brush, and the surfaces with their level.
+export const pathAcross=6;
+export const pathArt=id=>'<i class="nsSwatch" style="background-image:url(art/nest-paths.webp);'+cellAt(id,lanes.length,pathAcross)+'"></i>';
+export const pathPanel=({kind,pen,chosen,level},list)=>'<div class="nsScope" data-row="pen" role="group" aria-label="Bút vẽ lối đi">'+[['slim','Nét hẹp'],['mid','Nét vừa'],['wide','Nét rộng'],['off','Xóa lối']].map(([k,t])=>'<button data-pen="'+k+'" aria-pressed="'+(k===pen)+'">'+t+'</button>').join('')+'</div>'+
+ list('<div class="nsScope" data-row="lane" role="group" aria-label="Cách làm lối đi">'+[['auto','Tự nối cửa'],['own','Tự vẽ'],['none','Không lối']].map(([k,t])=>'<button data-lane="'+k+'" aria-pressed="'+(k===kind)+'">'+t+'</button>').join('')+'</div><div class="nsSwatches">'+
+ lanes.map((q,i)=>[q,i]).filter(([,i])=>i||kind==='auto').sort((a,b)=>(a[0]?.level||0)-(b[0]?.level||0)||a[1]-b[1]).map(([q,i])=>{const shut=q?.level>level,name=q?.name||'Theo cấp nhà';return '<button data-path="'+i+'" aria-pressed="'+(i===chosen)+'" aria-label="'+name+(shut?', mở ở cấp nhà '+q.level:'')+'">'+pathArt(i)+picked(i===chosen)+'<b>'+name+'</b>'+(shut?'<small class="lock">'+icon('lock')+'Mở ở cấp nhà '+q.level+'</small>':'')+'</button>'}).join('')+'</div>');
 export const paintTabs=(k,scope,state)=>'<div class="nsTabs nsPaint" role="group" aria-label="Sơn">'+[['w','wall','Tường'],['f','tile','Sàn']].map(([t,i,n])=>'<button data-tab="'+t+'" aria-pressed="'+(k===t)+'">'+icon(i)+n+dot(state&&newSkins(state,t).length)+'</button>').join('')+'</div><div class="nsScope" data-row="scope" role="group" aria-label="Mỗi lần chạm đổi bao nhiêu">'+Object.entries(scopeNames[k]).map(([s,t])=>'<button data-scope="'+s+'" aria-pressed="'+(s===scope)+'">'+t+'</button>').join('')+'</div>';
 export const roofRow=on=>'<div class="nsDots" data-row="roof" role="group" aria-label="Màu mái">'+roofColors.map(([n,c],i)=>'<button data-roof="'+i+'" aria-pressed="'+(i===on)+'" aria-label="'+n+'"><i class="'+(pale(parseInt(c.slice(1),16))?'':'deep')+'" style="background:'+c+'">'+(i===on?icon('check'):'')+'</i></button>').join('')+'</div>';
 // Under the list: what is on show in the home right now, what it adds, and the
@@ -391,6 +398,7 @@ export function freshSheet(state,home){
  }
  if(now.floors-now.full>was.floors-was.full)list.push(row(sign('deck'),'Sân thượng','Lát sân trên nóc nhà, chọn lan can, bày bàn ghế hoặc hồ vô cực.',go('deck','Làm sân')));
  if(now.w*now.d>was.w*was.d)list.push(row(sign('ground'),'Đất rộng '+now.w+' × '+now.d+' m','Vẽ thêm phòng hoặc bày sân vườn. Nhà chứa được '+now.room+' món.',go('land','Xây thêm')));
+ const ways=lanes.filter(q=>q?.level===state.level);if(ways.length)list.push(row(sign('path'),ways.length>1?ways.length+' kiểu lối đi mới':'Kiểu lối đi mới',ways.map(q=>q.name).join(', ')+'. Vẽ trên sân, không tốn vàng.',go('path','Vẽ lối đi')));
  if(rides.length)list.push(row(thumb(rides[0]),rides.length>1?rides.length+' xe mới':'Xe mới',few(rides)+'. Đặt ở sân rồi chạm vào xe để lái.',go('rides','Xem xe')));
  if(rest.length)list.push(row(thumb(rest[0]),rest.length+' món đồ mới',few(rest)+'.',go('goods','Xem đồ')));
  for(const q of Object.values(manors).filter(m=>newManor(state,m)))list.push(row(sign('home'),q.name,'Mẫu nhà trọn bộ, có sẵn đồ bên trong. Xem thử trước khi mua.','<button data-manor="'+q.id+'">Xem nhà</button>'));
@@ -555,6 +563,7 @@ export const help=again=>sheet('Cách chơi',(again?'<div class="nsAgain">'+part
  ['hammer','Xây nhà','Kéo để vẽ phòng, tường, nền. Gắn cửa, đổi kiểu mái. Sửa bao nhiêu cũng miễn phí. Muốn đổi chỗ đứng của ngôi nhà thì chọn Dời cả nhà, tính vàng theo số ô.'],
  ['up','Xây tầng trên','Chạm tên nhà để nâng cấp. Nhà cấp '+levelForStorey(1)+' mở T2, cấp '+levelForStorey(2)+' mở T3, cấp '+levelForStorey(3)+' mở T4. Trong Xây nhà, bấm nút T bên trái đến tầng cần xây. Chọn Phòng rồi kéo trên sàn tầng dưới. Trở xuống một tầng, vào Trang trí → Cầu thang. Chừa lối trống ở hai đầu thang.'],
  ['deck','Sân thượng','Mở ở nhà cấp '+tall.deck+'. Trong Xây nhà, bấm nút T bên trái lên tầng trên cùng, chọn Sân thượng rồi kéo để lát. Chọn lan can kính, sắt, gỗ hoặc bồn hoa. Đặt cầu thang ở tầng dưới để đi lên. Hồ vô cực đặt sát mép thì lan can chỗ đó tự mở.'],
+ ['path','Lối đi ra cổng','Trong Xây nhà, chọn Lối đi rồi kéo trên sân để vẽ, chọn Xóa để bỏ bớt. Tự nối cửa thì lối đi tự chạy từ cổng tới cửa nhà theo kiểu bạn chọn. Có '+(lanes.length-1)+' kiểu, mở dần theo cấp nhà và không tốn vàng.'],
  ['brush','Sơn sửa','Chọn sơn từng mảng, cả bức, cả phòng, mặt ngoài hay mọi phòng. Rồi chọn mẫu và chạm vào tường, sàn. Giấy dán và gạch mua theo số ô, cửa mua từng cái. Mái và mặt đất mua một lần dùng mãi.'],
  ['mail','Đơn khách','Trang trí phòng cho khách để nhận vàng, EXP và quà. Đồ được cho mượn hết, đồ khách cần phải đặt trong phòng. Khách quý khó tính hơn và tặng mẫu giấy dán, sàn, mái, cửa hiếm.'],
  ['up','Nâng cấp','Điểm ấm cúng đủ cao thì mở rộng đất, xây thêm tầng, đặt nhiều đồ hơn.'],

@@ -22,7 +22,7 @@ import {forgetSkins,texture} from './nest-skins.js';
 import {finish,paced} from './steps.js';
 import {buildWalls,buildFloor,buildCeiling,buildRoof,islandSteps,lampPicture,dayPicture,gardenShade,tallRule,wallSides,freeGroup,forgetRoofs} from './nest-build.js';
 import {birds} from './nest-birds.js';
-import {buildMeadow,meadowOf,yardGlow} from './nest-meadow.js';
+import {buildMeadow,buildPath,meadowOf,yardGlow} from './nest-meadow.js';
 import {themeOf} from './nest-ways.js';
 import {roomsOf,lotOf,risen,builtFloors,storey,wallHigh,cell,edge,footprint,groundAt,isDoor,kindAt,stairStep,isDeck,lean as leanOf} from './nest-rules.js';
 import {isTable} from './nest-hands.js';
@@ -185,12 +185,12 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   }
   yield* pause();
   syncItems();yield* pause();
-  if(all||['ground','walls','floors','items','lamps','roof'].some(k=>todo.has(k))){
+  if(all||['ground','walls','floors','items','lamps','roof','path'].some(k=>todo.has(k))){
    const o={...options,cpu,rooms:rooms[0],ground:laid<0?home.ground:laid},made=meadowOf(home,level,o);
    if(all||made.length!==meadow.length||made.some((v,i)=>v!==meadow[i])){meadow=made;if(parts.meadow)freeGroup(parts.meadow);world.add(parts.meadow=buildMeadow(home,level,o))}
   }
   yield* pause();
-  if(all||['ground','walls','floors','items','lamps','season'].some(k=>todo.has(k))){walk=null;light(lot)}else if(todo.has('beside'))spread();
+  if(all||['ground','walls','floors','items','lamps','season','path'].some(k=>todo.has(k))){walk=null;light(lot)}else if(todo.has('beside'))spread();
   if(all||['walls','floors','items','season'].some(k=>todo.has(k)))placeCorner();
   lane.view({out:whole(),walls:view.walls,f:storeyOn(),...lookAt(),season:outdoors()});
   lamps.deep.value=eyes()?.14:.3;lamps.indoors=eyes()?.45:1;
@@ -822,6 +822,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   },
   // The next picture answers a tap, so it does not wait for its turn.
   soon(){urgent=tapped=true;dirty=Math.max(dirty,2)},
+  // Only the way over the lawn, while a finger is still drawing it.
+  lay(){const o=parts.meadow;if(!o)return;freeGroup(o.userData.path);o.add(o.userData.path=buildPath(home,level,{low,paint,cpu,rooms:rooms[0]}));dirty=Math.max(dirty,2)},
   refresh(...what){for(const w of what)stale.add(w);dirty=Math.max(dirty,2)},
   // Move one piece without rebuilding anything else.
   touch(it){if(!loose.has(it.n))fixed=false;dress(it);if(it.n===heldId){plate(it)}if(loose.has(it.n))stirred=true;else shade=!cpu;dirty=Math.max(dirty,2)},

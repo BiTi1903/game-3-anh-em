@@ -114,6 +114,7 @@ export function nestTouch(app){
    }
    if(ui.tool==='door')return {...turn,tap:()=>hangDoor(e)};
    if(ui.tool==='roof'||ui.tool==='ground')return turn;
+   if(ui.tool==='path')return app.lay(e)||turn;
    if(ui.tool==='move')return app.haul(e)||turn;
    if(ui.tool==='join')return pull(e)||{...turn,tap:()=>toast('Chạm hoặc kéo đúng vào tường của một phòng.')};
    return draft(e)||turn

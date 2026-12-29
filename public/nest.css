@@ -793,3 +793,4 @@ body:has(.nest.roofed) #toast{top:auto;bottom:calc(144px + env(safe-area-inset-b
 @keyframes warpRush{0%{transform:scale(.16);opacity:0}22%{opacity:1}72%{opacity:1}100%{transform:scale(1.9);opacity:0}}
 @keyframes warpBeat{from{transform:scale(.8)}to{transform:scale(1.12)}}
 @media(prefers-reduced-motion:reduce){.nsWarp,.nsWarp *{animation:none!important}.nsWarp .rays~.rays{display:none}}
+@container (orientation:portrait){.nsKit[data-count="10"]{grid-template-columns:repeat(6,minmax(0,1fr))}}

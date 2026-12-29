@@ -4,9 +4,11 @@ import {items,openings} from '../public/nest-data.js';
 import {lampPicture} from '../public/nest-build.js';
 import {addItem,decode,emptyHome,encode,lotOf,packs,roomsOf} from '../public/nest-rules.js';
 import {trouble} from '../public/nest-hands.js';
-import {frontDoors,onWay,wayLamps,yardLights,yardMap,yardWays} from '../public/nest-ways.js';
+import {frontDoors,onWay,wayLamps,yardLights,squareLamps,squaresOf,yardMap,yardPath,yardWays} from '../public/nest-ways.js';
+import {decodePath,encodePath,middle,openPaths,pathAt,paths,refit,spotAt,stretchPath,stroke} from '../public/nest-paths.js';
 import {rimLights} from '../public/nest-rim.js';
 import {growTerraces,terraceLights,terraceSpots} from '../public/nest-terraces.js';
+import {meadowOf} from '../public/nest-meadow.js';
 import {kit} from '../public/nest-kit.js';
 import {manors} from '../public/nest-manors.js';
 import {gardens,gardenLevel,gardenNeeds,gardenSpot} from '../public/nest-gardens.js';
@@ -56,6 +58,35 @@ test('the gardens in front of the island lie outside the lot, clear of the jetty
  const seen=new Set(),draw=(home,level)=>{const k=kit(3,1),h=kit(4,1),Z=lotOf(level).d/2+1.5;growTerraces(k,h,home,level,Z,false);const all=[k,h].map(q=>q.finish(false).solid).filter(Boolean);for(const g of all){const p=g.attributes.position;let low=99;for(let i=2;i<p.array.length;i+=3)low=Math.min(low,p.array[i]);assert.ok(low>lotOf(level).d/2,'inside the lot')}return all.reduce((n,g)=>n+g.attributes.position.count,0)};
  for(const m of Object.values(manors)){const home=decode(m.plan,{level:m.level});seen.add(draw(home,12));assert.ok(terraceLights(home,12).every(q=>items[q.id].lamp))}
  for(const pack of [packs[0],packs[2]])seen.add(draw(decode(pack.plan,{level:12}),12));assert.equal(seen.size,Object.keys(manors).length+2)
+});
+test('A way the player draws is kept with the home, stays on the land and follows a new gate',()=>{
+ const lot=lotOf(3),home=decode(packs[0].plan,{level:3});assert.equal(home.path,null);assert.equal(encode(home).q,undefined);assert.equal(encode(home).p,undefined);
+ home.path=new Map();assert.ok(stroke(home.path,lot,{x:0,z:lot.d/2+1.2},{x:-4,z:3},1.5,5));assert.ok(stroke(home.path,lot,{x:-4,z:3},{x:-40,z:3},1.5,2));assert.equal(stroke(home.path,lot,{x:60,z:60},{x:61,z:60},2,1),false);
+ const plan=encode(home),again=decode(JSON.parse(JSON.stringify(plan)),{level:3});
+ assert.deepEqual([...again.path].sort((a,b)=>a[0]-b[0]),[...home.path].sort((a,b)=>a[0]-b[0]));assert.ok(plan.q.length<home.path.size*2);
+ for(const k of home.path.keys()){const [x,z]=middle(k);assert.ok(Math.abs(x)<lot.w/2&&z<lot.d/2||Math.abs(x)<1.5&&z<lot.d/2+1.5)}
+ // An empty drawing is no way at all, which is not the same as the one that finds itself.
+ home.path=new Map();assert.equal(decode(encode(home),{level:3}).path.size,0);
+ // Numbers that nobody could have drawn are left out.
+ assert.equal(decode({...plan,q:[0,0,4,99,0,0,-3,1,900,0,2,1,'a',0,1,1,0,30,5,1]},{level:3}).path.size,0);assert.equal(decode({...plan,q:{}},{level:3}).path,null);assert.equal(decode({...plan,p:99},{level:3}).way,0);
+ // The eraser takes squares off again, a touch changes a whole stretch.
+ const path=new Map(again.path),at=spotAt(-3.8,3),n=path.size;assert.ok(refit(path,at,7));assert.equal(path.get(at),7);assert.equal(path.size,n);assert.ok(stroke(path,lot,{x:-40,z:3},{x:40,z:3},3,0));assert.ok(path.size<n);
+ // With more land the way still reaches the jetty.
+ const far=lotOf(4),grown=decodePath(stretchPath(encodePath(again.path),lot,far),far),end=lotOf(5),later=decodePath(stretchPath(encodePath(grown),far,end),end);assert.ok(later.has(spotAt(.1,end.d/2+1.2)))
+});
+test('What the player has drawn is what is seen, also without the wild lawn, and nothing of it indoors',()=>{
+ const home=decode(packs[0].plan,{level:10}),rooms=roomsOf(home,0,lotOf(10)),inside=rooms.list.find(r=>r.inside).cells[0],spot=[inside[0]+.5,inside[1]+.5];
+ const auto=squaresOf(home,10,rooms);assert.ok(auto.size>10);
+ home.path=new Map(auto);stroke(home.path,lotOf(10),{x:spot[0],z:spot[1]},{x:spot[0]+.1,z:spot[1]},1,3);
+ let path=yardPath(home,10,rooms);assert.ok(!path.cells.has(spotAt(...spot)));assert.ok(path.cells.size>=auto.size);assert.equal(path.ways.length,0);
+ home.bare=1;path=yardPath(home,10,rooms);assert.ok(path.cells.size>10);assert.ok(squareLamps(10,path,yardMap(home,10,rooms)).length>1);
+ home.path=null;assert.equal(yardPath(home,10,rooms).ways.length,0);home.way=5;assert.ok([...yardPath(home,10,rooms).cells.values()].every(id=>id===5));
+ // A surface for every level of the game, in an order that plans rely on.
+ assert.equal(paths[0],null);assert.ok(openPaths(1).length>=4);assert.equal(openPaths(15).length,paths.length-1);for(let l=1;l<=15;l++)assert.ok(openPaths(l).includes(pathAt(l)));
+ assert.deepEqual(paths.slice(1).map(p=>p.name.length>2&&p.pattern).slice(0,3),['soil','plain','gravel']);
+ // The lawn stays while neither the yard nor the drawing has changed.
+ home.path=new Map(auto);home.way=0;const was=meadowOf(home,10,{rooms}),same=now=>now.length===was.length&&now.every((v,i)=>v===was[i]);
+ assert.ok(same(meadowOf(home,10,{rooms})));home.path=new Map(auto);assert.ok(!same(meadowOf(home,10,{rooms})))
 });
 
 test('the ways and the lamps that are kept are the ones a new count would give',()=>{

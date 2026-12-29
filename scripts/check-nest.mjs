@@ -96,6 +96,25 @@ async function learn(p,name,until){
  return seen
 }
 
+test('The way to the gate is drawn with a finger, changes its surface and is kept',async t=>{
+ for(const [name,width,height] of [['ngang',844,390],['doc',390,844]]){
+  const p=await open(t,{width,height},{coins:900,nest:{start:0,level:3,plan:packs[0].plan}});await press(p,'[data-mode=build]');await press(p,'[data-tab=path]');await still(p);
+  assert.deepEqual(await faults(p),[]);assert.equal(await p.locator('[data-lane][aria-pressed=true]').getAttribute('data-lane'),'auto');await snap(p,'loi-'+name);
+  // The way that finds itself puts on another surface, and a shut one says when it opens.
+  await press(p,'[data-path="5"]');let {nest}=await saved(p);assert.equal(nest.plan.p,5);assert.equal(nest.plan.q,undefined);
+  await press(p,'[data-path="14"]');assert.match(await p.locator('#toast').textContent(),/mở ở nhà cấp 10/);assert.equal((await saved(p)).nest.plan.p,5);
+  // A finger over the grass goes on from the way that is there.
+  await press(p,'[data-path="4"]');await press(p,'[data-pen=wide]');await drag(p,await at(p,-4.5,0,5.5),await at(p,4.5,0,5.5));await still(p);
+  ({nest}=await saved(p));assert.ok(nest.plan.q.length>12);assert.equal(await p.locator('[data-lane][aria-pressed=true]').getAttribute('data-lane'),'own');await snap(p,'loi-ve-'+name);
+  const all=nest.plan.q.join();
+  // The eraser cuts through it, and the way back brings it again.
+  await press(p,'[data-pen=off]');await drag(p,await at(p,-4.5,0,5.5),await at(p,-1,0,5.5));await still(p);assert.notEqual((await saved(p)).nest.plan.q.join(),all);
+  await press(p,'[data-do=undo]');await still(p);assert.equal((await saved(p)).nest.plan.q.join(),all);
+  await press(p,'[data-lane=none]');await still(p);assert.deepEqual((await saved(p)).nest.plan.q,[]);
+  await press(p,'[data-lane=own]');await still(p);assert.equal((await saved(p)).nest.plan.q.join(),all);
+  await press(p,'[data-lane=auto]');await still(p);assert.equal((await saved(p)).nest.plan.q,undefined);assert.deepEqual(await faults(p),[])
+ }
+});
 test('A new owner picks a home, buys a chair, moves it, takes it back and finds it all after a reload',async t=>{
  const p=await open(t,{width:390,height:844});
  assert.equal(await p.locator('[data-pack]').count(),3);await snap(p,'start');
@@ -376,7 +395,7 @@ test('Hands that are building are told, not stopped, and the window grows the ho
  assert.equal((await saved(p)).nest.level,3);assert.equal(await sheet.count(),0);
  // Every button of the new things leads to its place. The name of the home brings the list back.
  await fresh.waitFor();const places={floor:['build','T2'],land:['build','T1'],shell:['build'],rides:['deco'],paint:['paint']},again=async()=>{await press(p,'.nsHome');await press(p,'[data-do=fresh]')};
- const shown=await fresh.locator('[data-fresh]').evaluateAll(list=>list.map(b=>b.dataset.fresh));assert.deepEqual(shown,['floor','land','rides','goods','paint','shell']);
+ const shown=await fresh.locator('[data-fresh]').evaluateAll(list=>list.map(b=>b.dataset.fresh));assert.deepEqual(shown,['floor','land','path','rides','goods','paint','shell']);
  for(const k of shown.filter(k=>places[k])){await press(p,'[data-fresh='+k+']');assert.equal(await p.getAttribute('.nest','data-mode'),places[k][0]);if(places[k][1])assert.equal(await p.innerText('.nsSide [data-do=floor]'),places[k][1]);await p.waitForTimeout(400);await snap(p,'fresh-'+k);if(['rides','paint','shell'].includes(k)){const tag=p.locator('.nsDrawer .nsNew').first();assert.ok(await tag.evaluate(e=>{const r=e.getBoundingClientRect(),l=e.closest('.nsList').getBoundingClientRect();return r.top>=l.top-1&&r.bottom<=l.bottom+1&&getComputedStyle(e).position!=='static'}),k)}assert.deepEqual(await faults(p),[]);await again()}
 });
 

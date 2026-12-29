@@ -3,7 +3,7 @@
 // the three starter homes and the house in the lobby. A collection of Kho báu also gets a banner. Run it
 // again after a model or a table row changes:
 // The grand homes are photographed by day and by night on their own island.
-//   node scripts/build-nest-art.mjs [shelf … | bridges | build | skins | set-<collection> | manor-<home> …]
+//   node scripts/build-nest-art.mjs [shelf … | bridges | build | skins | paths | set-<collection> | manor-<home> …]
 import {readFile} from 'node:fs/promises';
 import {atlasPage,savePicture} from './atlas-page.mjs';
 
@@ -75,6 +75,19 @@ await page.evaluate(async()=>{
   const S=await import('/nest-skins.js'),wide=V.skinAcross,w=144,high=88,out=document.createElement('canvas');out.width=wide*w;out.height=Math.ceil(V.skinCells.length/wide)*high;const g=out.getContext('2d');g.imageSmoothingQuality='high';
   V.skinCells.forEach((key,i)=>{const c=S.skinCanvas(key),N=c.width,tallOne=S.tallPaper(key),part=tallOne?N:key[0]==='f'?N*.72:N*.56,x=i%wide*w,y=Math.floor(i/wide)*high;g.drawImage(c,0,tallOne?N*.34:0,part,part*high/w,x,y,w,high)});
   return out.toDataURL('image/webp',.86)
+ };
+ // Every surface of a way, bent over a lawn. The first one shows how it changes with the home.
+ window.paths=async()=>{
+  const P=await import('/nest-paths.js'),{layPath}=await import('/nest-lanes.js'),{skinMaterial}=await import('/nest-skins.js'),wide=V.pathAcross,w=216,high=132,out=document.createElement('canvas'),r=make(w*2,high*2),env2=surroundings(r),yard={X:-20,Z:-20,at:()=>0};
+  out.width=wide*w;out.height=Math.ceil(P.paths.length/wide)*high;const g=out.getContext('2d');g.imageSmoothingQuality='high';r.toneMappingExposure=.82;
+  P.paths.forEach((q,i)=>{
+   const s=stage(4,new T.Vector3()),lot=R.lotOf(9),cells=new Map(),draw=(a,b,id)=>P.stroke(cells,lot,a,b,1.5,id),k=kit(5),lane=new T.Group(),at=[{x:-3,z:1.1},{x:-.9,z:.5},{x:.9,z:-.5},{x:3,z:-1.1}];s.environment=env2.texture;
+   const lawn=new T.Mesh(new T.PlaneGeometry(12,12).rotateX(-Math.PI/2),skinMaterial('g0',false));lawn.geometry.attributes.uv.array.forEach((v,n,a)=>{a[n]=v*6});lawn.position.y=-.05;lawn.receiveShadow=true;s.add(lawn);
+   for(let n=0;n<3;n++)draw(at[n],at[n+1],i||[1,6,13][n]);
+   layPath(lane,k,cells,yard,{});s.add(lane,bodyOf(k.finish(),key=>paint[key]));
+   const cam=new T.PerspectiveCamera(20,w/high,.1,60);cam.position.set(0,8.4,6);cam.lookAt(0,0,0);r.render(s,cam);g.drawImage(r.domElement,i%wide*w,Math.floor(i/wide)*high,w,high)
+  });
+  r.dispose();return out.toDataURL('image/webp',.86)
  };
  // A whole home: its roof on for the lobby, or open from above for the first choice.
  const whole=(home,w,high,o)=>{
@@ -173,6 +186,7 @@ const collections=await page.evaluate(async()=>(await import('/nest-treasure.js'
 for(const cat of shelves)if(all||want.includes(cat))await save('nest-'+cat,await page.evaluate(c=>window.shelf(c),cat));
 for(const id of collections)if(all||want.includes('set-'+id))await save('nest-set-'+id,await page.evaluate(k=>window.banner(k),id));
 if(all||want.includes('skins'))await save('nest-skins',await page.evaluate(()=>window.finishes()));
+if(all||want.includes('paths'))await save('nest-paths',await page.evaluate(()=>window.paths()));
 if(all||want.includes('bridges'))await save('nest-bridges',await page.evaluate(()=>window.bridges()));
 if(all||want.includes('build'))await save('nest-build',await page.evaluate(()=>window.build()));
 for(const i of [0,1,2])if(all||want.includes('start'))await save('nest-start'+i,await page.evaluate(n=>window.start(n),i));

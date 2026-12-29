@@ -6,6 +6,7 @@ import {fairLadder,isPrize} from './nest-ladder.js';
 import {findsOf,validFinds} from './nest-finds.js';
 import {manors,isManor,renewals,laterFor} from './nest-manors.js';
 import {isSong} from './nest-songs.js';
+import {decodePath,paths} from './nest-paths.js';
 import {cell,edge,int,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js';
 export {cell,edge,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
@@ -80,6 +81,8 @@ export function decode(plan,{level=levels.length,own,paid,counts}={}){
   home.stored.push({id,c:int(c,0,111),s:int(s,most.small,most.big,100),t:int(t,-most.lean,most.lean,0),r:int(r,0,359),off:off?1:0,relight:!!(off&&relight&&items[id].lamp)})
  }
  home.roof=[int(plan?.r?.[0],0,roofs.length-1),int(plan?.r?.[1],0,roofColors.length-1)];home.ground=int(plan?.g,0,grounds.length-1);home.rail=int(plan?.k,0,rails.length-1);home.bare=int(plan?.b,0,1);
+ // The way to the gate: how the one that finds itself looks, or the squares the player has drawn.
+ home.way=int(plan?.p,0,paths.length-1);home.path=decodePath(plan?.q,lot);
  return home
 }
 
