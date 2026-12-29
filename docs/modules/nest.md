@@ -389,5 +389,6 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `tests/nest-tops.test.mjs` | Đo mặt để đồ trên mẫu 3D, treo tường, cửa và cửa sổ không đè nhau, tính cửa từng cái, món miễn phí |  |
 | `tests/nest-use.test.mjs` | Cách dùng từng món, việc trong nhà, tắt đèn cả nhà |  |
 | `tests/nest-weather.test.mjs` | Giờ, mùa, thời tiết |  |
+| `tests/nest-yard.test.mjs` | (mới, chưa mô tả) |  |
 | `tests/nest.test.mjs` ~400 | Luật nhà, giá, kiểm tra phía máy chủ |  |
 <!-- hết tệp -->
