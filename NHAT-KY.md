@@ -13,6 +13,7 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Sửa lỗi cảnh đứng im khi nhà có mái cung điện mà đồ ngoài sân chắn hết lối vào.
 - Không làm: hạ độ phân giải, mẫu ít chi tiết ở xa, bớt lớp trong suốt, vì làm hình kém đi.
 - Đo trên máy ảo. Chưa thử trên điện thoại thật và máy có card đồ họa.
+
 ## 29/12/2026 · Ba mức đồ họa kèm FPS, chỉnh bóng và răng cưa (PR 160)
 
 - Cài đặt có Thấp 30 FPS, Vừa 60 FPS, Cao tối đa 90 FPS và Tự động theo cấu hình máy. Mức Cao giữ nguyên đồ họa cũ. Mức Thấp trước đây chạy tới 60 FPS, nay 30.
