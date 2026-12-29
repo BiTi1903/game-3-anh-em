@@ -28,25 +28,26 @@ export const bridges={
  royal:{name:'Hoàng gia',half:1.78},
  city:{name:'Đại lộ ánh sao',half:1.95}
 };
+// `rank` orders the shop and colours the name (grade-name.js), 0 plain to 4 rarest.
 export const portals={
- mist:{name:'Mây trắng',price:0},
- lotus:{name:'Sen Ngọc',get price(){return prices.lotus}},
- solar:{name:'Nhật Thực',get price(){return prices.solar}},
- prism:{name:'Cánh Pha Lê',get gems(){return prices.prism}},
- nova:{name:'Thiên Hà',get gems(){return prices.nova}},
- ray:{name:'Trụ Ánh Sáng',get price(){return prices.ray}},
- sakura:{name:'Mưa Hoa Đào',get price(){return prices.sakura}},
- frost:{name:'Băng Tinh',get price(){return prices.frost}},
- rune:{name:'Thánh Trận',get gems(){return prices.rune}},
- aurora:{name:'Cực Quang',get gems(){return prices.aurora}},
- // grand: the masterpieces, drawn in nest-portals-grand.js and listed first in the shop
- phoenix:{name:'Phượng Hoàng Lửa',grand:true,get gems(){return prices.phoenix}},
- dragons:{name:'Song Long Chầu Nguyệt',grand:true,get gems(){return prices.dragons}},
- astral:{name:'Cổng Thần Vũ Trụ',grand:true,get gems(){return prices.astral}},
- // myth: dearer still, on a shelf of their own above them (nest-portals-myth.js)
- foxfire:{name:'Cửu Vĩ Thiên Hồ',grand:true,myth:true,get gems(){return prices.foxfire}},
- swords:{name:'Vạn Kiếm Quy Tông',grand:true,myth:true,get gems(){return prices.swords}},
- chronos:{name:'Đồng Hồ Thời Không',grand:true,myth:true,get gems(){return prices.chronos}}
+ mist:{name:'Mây trắng',rank:0,price:0},
+ lotus:{name:'Sen Ngọc',rank:0,get price(){return prices.lotus}},
+ solar:{name:'Nhật Thực',rank:1,get price(){return prices.solar}},
+ prism:{name:'Cánh Pha Lê',rank:2,get gems(){return prices.prism}},
+ nova:{name:'Thiên Hà',rank:2,get gems(){return prices.nova}},
+ ray:{name:'Trụ Ánh Sáng',rank:0,get price(){return prices.ray}},
+ sakura:{name:'Mưa Hoa Đào',rank:1,get price(){return prices.sakura}},
+ frost:{name:'Băng Tinh',rank:1,get price(){return prices.frost}},
+ rune:{name:'Thánh Trận',rank:2,get gems(){return prices.rune}},
+ aurora:{name:'Cực Quang',rank:2,get gems(){return prices.aurora}},
+ // grand: the masterpieces, drawn in nest-portals-grand.js
+ phoenix:{name:'Phượng Hoàng Lửa',rank:3,grand:true,get gems(){return prices.phoenix}},
+ dragons:{name:'Song Long Chầu Nguyệt',rank:3,grand:true,get gems(){return prices.dragons}},
+ astral:{name:'Cổng Thần Vũ Trụ',rank:3,grand:true,get gems(){return prices.astral}},
+ // myth: dearer still, drawn in nest-portals-myth.js
+ foxfire:{name:'Cửu Vĩ Thiên Hồ',rank:4,grand:true,myth:true,get gems(){return prices.foxfire}},
+ swords:{name:'Vạn Kiếm Quy Tông',rank:4,grand:true,myth:true,get gems(){return prices.swords}},
+ chronos:{name:'Đồng Hồ Thời Không',rank:4,grand:true,myth:true,get gems(){return prices.chronos}}
 };
 
 export const cats=[

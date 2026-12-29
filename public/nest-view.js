@@ -10,6 +10,7 @@ import {manors} from './nest-manors.js';
 import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js';
 import {byPrice,kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js';
 import {gradeNames} from './nest-grades.js';
+import {gradeName} from './grade-name.js';
 import {isSpecial} from './nest-spells.js';
 import {shelfIds} from './nest-special.js';
 import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js';
@@ -517,10 +518,11 @@ export function manorPage(state,user,m){
 const portalLink='<button data-do="portals">'+icon('star')+'Hiệu&nbsp;ứng Tele</button>';
 export function portalShop(state,user,key){
  const owned=k=>k==='mist'||state.portals.includes(k),active=state.portal===key,q=portals[key];
- const shelf=p=>p.myth?2:p.grand?1:0,options=n=>Object.entries(portals).filter(([,p])=>shelf(p)===n).sort((a,b)=>byPrice(a[1],b[1])).map(([k,p])=>'<button data-portal="'+k+'"'+(n?' class="grand"':'')+' aria-pressed="'+(key===k)+'"><b>'+p.name+'</b>'+
+ // One list for all, from the plainest down to the rarest. The colour of the name is its rank.
+ const options=Object.entries(portals).sort(([,a],[,b])=>a.rank-b.rank||byPrice(a,b)).map(([k,p])=>'<button data-portal="'+k+'" aria-pressed="'+(key===k)+'">'+gradeName(p.rank,p.name)+
   (state.portal===k?'<small>Đang dùng</small>':owned(k)?'<small>'+(k==='mist'?'Miễn phí':'Đã có')+'</small>':tag(p))+'</button>').join('');
  const label=active?'Đang dùng':owned(key)?'Trang bị':canPay(q,user)?'Mua và dùng · '+priceOf(q):'Thiếu '+amount(lacks(q,user),kindOf(q));
- return sheet('Hiệu ứng Tele','<div class="nsPortals"><div class="nsSample"><canvas aria-hidden="true"></canvas><b>'+q.name+'</b></div><div class="nsChoices" role="group" aria-label="Chọn mẫu Tele"><h3>'+icon('star')+'Thần thoại</h3>'+options(2)+'<h3>'+icon('star')+'Siêu phẩm</h3>'+options(1)+'<h3>Hiệu ứng khác</h3>'+options(0)+'</div>'+
+ return sheet('Hiệu ứng Tele','<div class="nsPortals"><div class="nsSample"><canvas aria-hidden="true"></canvas>'+gradeName(q.rank,q.name,true)+'</div><div class="nsChoices" role="group" aria-label="Chọn mẫu Tele">'+options+'</div>'+
   '<p class="nsBalance">'+amount(user.coins)+' '+amount(user.gems||0,'gem')+'<span>Mua một lần</span></p></div>',
   '<button class="go" data-do="equipPortal"'+(active||!owned(key)&&!canPay(q,user)?' disabled':'')+'>'+label+'</button>')
 }
