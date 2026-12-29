@@ -48,7 +48,7 @@ export function sceneOf(doc){
 export function packsFor(doc){
  const up=seen(doc);
  if(up('.guard'))return ['guard','boss','farm'];
- if(up('.nest'))return ['prize','kitchen','farm','yard','tune','sky'];
+ if(up('.nest'))return ['prize','kitchen','farm','yard','tune','sky','horn','call'];
  if(up('.lagoon'))return ['farm'];
  if(up('.fame'))return [];
  if(up('#kitchen'))return ['prize','kitchen'];
