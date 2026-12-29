@@ -1,4 +1,5 @@
 import {welcomeFilm,firstFilm} from './welcome-film.js';
+import {filmShown} from './film-asset.js';
 import {remember,remembered,forget,recalled} from './remember.js';
 import {mergeProgress,mergePartial,rescueCopies} from './save-merge.js';
 import {followServer,serverNow} from './clock.js';
@@ -180,7 +181,7 @@ export function resume(showForm=()=>{}){
    root.innerHTML=`<section class="welcome">
     <div class="intro">
      <div id="mark"></div>
-     ${start?`<button type="button" id="watchFilm" title="Xem phim mở đầu" aria-label="Xem phim mở đầu Đảo Bí Ẩn" aria-haspopup="dialog">
+     ${start&&filmShown?`<button type="button" id="watchFilm" title="Xem phim mở đầu" aria-label="Xem phim mở đầu Đảo Bí Ẩn" aria-haspopup="dialog">
       <svg aria-hidden="true" viewBox="0 0 36 36">
        <rect x="3" y="11" width="30" height="22" rx="5" fill="#153f61"/>
        <path d="M3 11 2 6Q2 4 4 4L29 1Q31 1 31.5 3L32 7Z" fill="#153f61"/>
@@ -205,7 +206,7 @@ export function resume(showForm=()=>{}){
    $('#mark').append(brand);applyGate();reveal();
    if(start){
     welcome($('.pair'));bindInstall(root);setTimeout(fetchAhead,600);
-    $('#watchFilm').onclick=()=>{if(!busy)welcomeFilm(warn)}
+    if(filmShown)$('#watchFilm').onclick=()=>{if(!busy)welcomeFilm(warn)}
    }else Promise.all([import('./doll.js'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;

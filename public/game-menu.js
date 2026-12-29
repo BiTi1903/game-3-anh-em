@@ -1,7 +1,7 @@
 import {symbol} from './symbols.js';
 import {turnMs} from './turn-clock.js';
 import {places} from './places.js';
-import {featureOf,isNear,isOpen,openLevel} from './journey.js';
+import {featureOf,isOpen,openLevel} from './journey.js';
 import {arenaMaps,bloomMapIds} from './arena-config.js';
 import {boards} from './fame-rules.js';
 const pictures={
@@ -71,7 +71,7 @@ export function gameMenu(act,others,offline,user={}){
  const card=(action,label,note,key=action)=>{
   const door=featureOf(action);
   if(!isOpen(user,door)){
-   if(!isNear(user,door)){hidden++;return ''}
+   hidden++;
    return act(action,'<i>'+icon('lock')+'</i><span>'+label+'<small>Mở ở cấp '+openLevel(door)+'</small></span>','light lockedGame')
   }
   tips+='<p><b>'+label+'</b> '+(['cards','pool','caro'].includes(action)?turnMs/1000+' giây mỗi lượt. ':'')+(action==='map'?aimGuide(user):guides[action])+'</p>';
@@ -95,5 +95,5 @@ export function gameMenu(act,others,offline,user={}){
  // One or two groups need no list of their own.
  const nav=groups.length<3?'':'<nav class="shelfNav" aria-label="Nhóm trò">'+groups.map((name,i)=>'<button type="button" data-shelf="'+i+'"'+(i?'':' aria-current="true"')+'>'+name+'</button>').join('')+'</nav>';
  return nav+'<div class="gameShelf">'+shelf+
-  (hidden?'<p class="note moreGames">Còn '+hidden+' trò mở dần khi lên cấp. '+act('journey','Xem lộ trình','light')+'</p>':'')+'</div>'
+  (hidden?'<p class="note moreGames">'+hidden+' trò mở dần khi lên cấp. '+act('doorMap','Xem lộ trình','light')+'</p>':'')+'</div>'
 }

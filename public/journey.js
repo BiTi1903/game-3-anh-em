@@ -47,7 +47,7 @@ export const isOpen=(user,key)=>!paced(user)||levelOf(user.xp)>=openLevel(key);
 export const lockText=key=>featureNames[key]+' mở ở cấp '+openLevel(key);
 // A game that the owner has closed for now is neither announced nor asked for.
 const shut=key=>isShut(key)||isShut(doorOf(key));
-const steps=()=>ladder.map(([n,keys])=>[n,keys.filter(k=>!shut(k))]).filter(([,keys])=>keys.length);
+export const steps=()=>ladder.map(([n,keys])=>[n,keys.filter(k=>!shut(k))]).filter(([,keys])=>keys.length);
 export const opensBetween=(from,to)=>steps().filter(([n])=>n>from&&n<=to).flatMap(([,keys])=>keys);
 
 // Goals read the profile itself, so an action counts wherever it was done and
@@ -179,7 +179,7 @@ export function journeyPanel(user,act,icon){
  const next=on?steps().filter(([n])=>n>level):[];
  const soon=next.slice(0,3).map(([n,keys])=>'<li><b>Cấp '+n+'</b><span>'+keys.map(k=>featureNames[k]).join(', ')+'</span></li>').join('');
  const rest=next.slice(3).reduce((n,[,keys])=>n+keys.length,0);
- const path=soon?'<section><h3>Sắp mở</h3><ol class="ladder">'+soon+'</ol>'+(rest?'<p class="note">Còn '+rest+' tính năng nữa ở các cấp sau.</p>':'')+'</section>':'';
+ const path=soon?'<section><h3>Sắp mở</h3><ol class="ladder">'+soon+'</ol>'+(rest?'<p class="note">Còn '+rest+' tính năng nữa ở các cấp sau.</p>':'')+act('doorMap','Xem lộ trình mở khóa','light primary')+'</section>':'';
  const waiting=waitingGifts(user),ahead=levelGifts.find(g=>g.level>level);
  const sum=list=>money(list.reduce((n,g)=>n+g.coins,0))+' vàng, '+list.reduce((n,g)=>n+g.gems,0)+' kim cương';
  const gifts=waiting.length?'<section><h3>Quà theo cấp</h3><div class="row"><div>'+(waiting.length>1?waiting.length+' mốc quà · Cấp ':'Quà cấp ')+waiting.map(g=>g.level).join(', ')+'<small>'+(waiting.length>1?'Tổng ':'')+'+'+sum(waiting)+'</small></div>'+act('levelGift','Nhận','yellow')+'</div></section>':
