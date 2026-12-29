@@ -10,6 +10,13 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Lâu đài cổ tích có hoa leo quanh tháp, Lâu đài pha lê tách ba lớp trắng, xanh, tím, Long Cung còn một tông mái, Thiên Cung có nhiều ô tường và sàn trơn hơn, kính Biệt thự có khung dày.
 - Hai bài test giao diện ("Everything can be seen in the home before it is bought" và "…the same exact balance…") trượt cả ở bản trước lần sửa này.
 - Chưa thử trên điện thoại thật, chưa đo độ mượt trên máy có card đồ họa.
+## 29/12/2026 · Tổ Ấm: nút trở về hết đứng ở lần bấm đầu (PR 154)
+
+- Nguyên nhân thật: khi rời nhà, game dọn cảnh 3D và gặp lỗi ở thú ngân hà (mỗi con dùng hai lớp vật liệu), nên lần bấm đầu dừng giữa chừng và màn hình đứng im, lần hai mới ra sảnh. Chỉ xảy ra khi hình ở mức cao. Đã sửa, và từ nay dù một trò có lỗi lúc dọn thì một lần bấm vẫn ra được.
+- Theo yêu cầu: đang Trang trí, Xây nhà, Sơn sửa thì bấm một lần về Dạo chơi. Đang Dạo chơi thì bấm một lần về sảnh. Thay cho cách của PR 147 là đưa thẳng ra sảnh.
+- Nút trở về không bị vẽ lại khi số vàng đổi đúng lúc đang bấm, trước đây lần bấm đó bị mất.
+- Chưa thử trên máy có card đồ họa và điện thoại thật.
+
 ## 29/12/2026 · Tổ Ấm: sân vườn, lối đi và cảnh quanh đảo (PR 152)
 
 - Quanh và dưới đảo có thung lũng, sông hồ, rừng và núi xa, đổi màu theo giờ, thời tiết, mùa. Ngân hà, cực quang, thú sao giữ nguyên.

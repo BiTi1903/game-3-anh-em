@@ -25,7 +25,7 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false,ski
  const {chef,chefSteps}=chefs(kit);
  const meal=mealModel({V,box,cyl,mesh,bar,flat,ball,batch,label,ring,group,icon,teaColors,pi,brass,espresso,green,ivory,oat,red});
  function clear(p){
-  p.traverse(o=>{o.skeleton?.dispose();if(o.isMesh){if(!o.geometry.shared)o.geometry.dispose();if(!o.material.shared){o.material.map?.dispose();o.material.dispose()}}});p.clear()
+  p.traverse(o=>{o.skeleton?.dispose();if(o.isMesh){if(!o.geometry.shared)o.geometry.dispose();for(const m of [o.material].flat())if(!m.shared){m.map?.dispose();m.dispose()}}});p.clear()
  }
  function dispose(p){fabrics.dispose();clear(p);dynamicLabels.length=0;for(const cache of [materials,textures,geos]){cache.forEach(t=>t.dispose());cache.clear()}}
  return {geo,carve,mesh,jewel,metal,box,ball,ring,bar,cyl,plant,bottle,cup,tex,flat,label,shade,chef,chefSteps,meal,mat,glow,batch,bindParts,batchLook,snapshot,rigProbe,tinted,clear,dispose,icon,petModel}

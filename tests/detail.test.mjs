@@ -113,3 +113,10 @@ test('Kitchen sockets relay coordinates only, invalidate after an action and rev
  await relay(ctx,db,source,meta,'[3,2,1]');
  assert.ok(closed);assert.equal(messages.length,2)
 });
+
+test('A scene with two-layer shapes is cleared to the end, so that one press leaves the home',async()=>{
+ const T=await import('../public/three.module.min.js'),{twice}=await import('../public/nest-nebula.js');
+ const S=studio({compact:true}),root=new T.Group(),gone=[],coat=name=>{const m=new T.MeshBasicMaterial();m.addEventListener('dispose',()=>gone.push(name));return m};
+ root.add(new T.Mesh(twice(new T.BoxGeometry()),[coat('near'),coat('far')]),new T.Mesh(new T.BoxGeometry(),coat('plain')));
+ S.dispose(root);assert.deepEqual(gone,['near','far','plain']);assert.equal(root.children.length,0)
+});
