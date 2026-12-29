@@ -22,6 +22,9 @@ const fragment=`varying vec4 vKind;varying vec3 vAt,vN;varying float vFar;
 uniform vec3 uSky,uLow,uSunAt,uSun,uWood,uField;uniform float uNight,uGrey,uFog,uSnow,uTime,uShow;
 float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}
+// The same shores as river() and lake() above, drawn point by point: the corners of the
+// mesh lie too far apart for a clear edge.
+float shore(vec2 p){return min(abs(p.x*.42+p.y*.91-26.*sin(p.x*.021+.8)-9.*sin(p.x*.057))/7.,min(length(vec2((p.x-74.)*.8,p.y-52.))/24.,length(vec2(p.x+88.,(p.y+46.)*.75))/20.));}
 void main(){
  vec3 n=normalize(vN);float r=length(vAt.xz)/${reach.toFixed(1)},fine=1.-smoothstep(90.,190.,vFar),wood=mix(.5,n2(vAt.xz*1.15)*.6+n2(vAt.xz*2.6)*.4,fine),big=n2(vAt.xz*.07+3.),high=vAt.y;
  // Woods on the slopes, a patchwork of fields in the valley, bare rock and snow above.
@@ -32,11 +35,16 @@ void main(){
  c=mix(c,vec3(.50,.52,.66)*(.8+.34*n2(vAt.xz*vec2(.35,.35)+vAt.y*.4)),smoothstep(.25,.7,vKind.z+wood*.22));
  c=mix(c,vec3(.94,.96,1.),max(smoothstep(.45,.8,vKind.w+wood*.2),uSnow*(1.-vKind.x)*.78*smoothstep(.2,.7,n.y+wood*.3)));
  float lit=.52+.62*max(0.,dot(n,uSunAt));c*=mix(vec3(lit),uSun*lit,.55);
- // Still water carries the sky.
- vec3 water=mix(uLow,uSky,.42)*(1.02+.08*n2(vAt.xz*vec2(.4,1.7)+uTime*.12));c=mix(c,water,vKind.x);
+ // Still water carries the sky: pale over the sand, deeper towards the middle, with
+ // slow bands of light. A strip of sand runs around it. At night it holds the glow above.
+ float edge=shore(vAt.xz)+(n2(vAt.xz*.32)-.5)*.13,wet=1.-smoothstep(.93,.97,edge),deep=1.-smoothstep(.35,.95,edge);
+ float swell=n2(vAt.xz*vec2(.16,.62)+vec2(uTime*.05,uTime*.02)),band=smoothstep(.62,.86,swell*.6+n2(vAt.xz*vec2(.5,2.1)-uTime*.09)*.4)*mix(.35,1.,fine);
+ vec3 water=mix(uLow,uSky,.42)*mix(vec3(.80,.97,.98),vec3(.46,.70,.86),deep)*(.94+.14*swell)+uSun*band*.16;
+ c=mix(c,vec3(.90,.84,.66)*lit*(1.-.5*uSnow)+uSnow*.45,(1.-wet)*(1.-smoothstep(1.02,1.14,edge))*(.8-.5*uNight));c=mix(c,water,wet);
  float light=mix(1.,.115,uNight);c*=light*mix(vec3(1.),vec3(.72,.82,1.5),uNight);
+ c+=wet*uNight*(1.-uGrey*.6)*(mix(vec3(.018,.060,.085),vec3(.060,.034,.105),n2(vAt.xz*.045+5.))*(.55+.75*swell)+vec3(.10,.15,.20)*band*.3);
  // Villages keep their windows lit.
- vec2 q=vAt.xz/2.6,cell=floor(q),o=vec2(h2(cell+3.),h2(cell+7.))*.5+.25;float home=step(.955,h2(cell))*step(.42,n2(vAt.xz*.05+11.))*(1.-woods*.75)*(1.-vKind.x)*smoothstep(-20.,-44.,high);
+ vec2 q=vAt.xz/2.6,cell=floor(q),o=vec2(h2(cell+3.),h2(cell+7.))*.5+.25;float home=step(.955,h2(cell))*step(.42,n2(vAt.xz*.05+11.))*(1.-woods*.75)*(1.-wet)*smoothstep(-20.,-44.,high);
  c+=vec3(1.,.66,.28)*home*exp(-dot(fract(q)-o,fract(q)-o)*26.)*uNight*1.15;
  // Mist lies in the valley and thickens with distance, so every range is paler than the one before.
  float bank=n2(vAt.xz*.028+vec2(uTime*.011,0.)),low=smoothstep(-34.,-58.,high)*(.02+.26*bank*bank*1.6),away=smoothstep(92.,275.,vFar);

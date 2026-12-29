@@ -146,7 +146,9 @@ if(airCover+airWet+airFallen>.002){
 ${air==='item'||air==='roof'?' airN=.2+airN*.35;':` float airGreen=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*7.,0.,1.)*airFree*airFallen;
  diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.62,.13,.02),vec3(.95,.50,.05),airNoise(vSpot.xz*.9+vSpot.y))*(.3+diffuseColor.g*1.5),airGreen*${air==='leaf'?'.9':'.5'});`}
  airSnow=airFree*smoothstep(${air==='item'?'.5,.95':'.2,.7'},airUp)*smoothstep(airN*.8,airN*.8+.35,airCover*1.15);${air==='item'&&surf?openWater:''}${air==='path'?'airSnow*=.3;':''}airDamp=airFree*airWet*smoothstep(.3,.8,airUp)*(1.-airSnow);
- diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.3*airDamp),vec3(.84,.9,.97),airSnow);
+ // Snow has blue hollows and pale crests. One white all over would burn out under a bright sky.
+ vec3 airWhite=mix(vec3(.33,.46,.70),vec3(.63,.73,.88),smoothstep(.22,.72,airNoise(vSpot.xz*.26+5.)*.66+airNoise(vSpot.xz*1.1+3.)*.34));
+ diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.3*airDamp),airWhite,airSnow);
 }`);
   if(air!=='roof'&&air!=='rim')s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+calmWhite+(fine?stuff:'')+(pane?slant:'')+(surf&&!night?ripple:''));
   // A lawn is never one green: broad patches lean to yellow or blue, and rain leaves puddles.

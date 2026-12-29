@@ -2,6 +2,16 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: bớt vẽ thừa ngoài khung hình, hồ nước, ngày tuyết và đèn chùm (PR 171)
+
+- Cá đuối và sứa trên trời chỉ vẽ khi nằm trong khung hình. Nhìn quanh 16 hướng lúc ban đêm, mức Cao: nhà cấp 1 trung bình từ 473 còn 318 nghìn tam giác mỗi khung hình, Thiên Cung từ 922 còn 744 nghìn.
+- Cực quang tính lại 30 lần mỗi giây thay vì mỗi khung hình, và nghỉ khi mặt đất lấp kín màn hình.
+- Hồ dưới thung lũng có bờ cát, chỗ nông sâu và gợn sáng, ban đêm phản chiếu màu trời. Trước đây ban ngày là vệt nhạt, ban đêm là mảng đen.
+- Tuyết có hõm xanh và gờ sáng nên sân, nhà và mây tách nhau rõ hơn.
+- Dạo chơi ở góc Tổng quát, đèn chùm và chậu treo không còn che đầu nhân vật.
+- Đo lại phần khác: mỗi khung hình tốn 3 đến 5 ms CPU trên máy thử, khoảng 90 lượt vẽ, vào ra nhiều lần không rò bộ nhớ.
+- Chưa đo trên máy có card đồ họa và điện thoại thật.
+
 ## 29/12/2026 · Tổ Ấm: sửa các nút và món chậm nhất, giữ nguyên hình (PR 170)
 
 - Sửa theo bảng đo toàn bộ Tổ Ấm. Số dưới đây là bản cũ và bản mới chạy song song trên máy ảo không có card đồ họa, máy yếu là CPU chậm 4 lần.

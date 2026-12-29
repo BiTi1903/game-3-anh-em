@@ -10,6 +10,7 @@ import {between,flyway,halfTime,steady,timedBy} from '../public/nest-flyway.js';
 import {bone,flesh} from '../public/nest-flesh.js';
 import {river} from '../public/nest-river.js';
 import {marvels} from '../public/nest-marvels.js';
+import {aurora,grounded} from '../public/nest-aurora.js';
 import {levels} from '../public/nest-data.js';
 import {nestState} from '../public/nest-rules.js';
 import {jobs} from '../public/nest-data.js';
@@ -167,7 +168,7 @@ test('At any moment one flight at most is in the air, for the whole time it take
 
 // Everything that stands or runs around the homes, as boxes in the world.
 async function behind(homes,{at=0,cpu=false,low=true}={}){
- const group=new T.Group(),camera=new T.PerspectiveCamera(58,2,.3,190),time={now:start},o={group,low,cpu,camera,homes:()=>homes,anchor:()=>at,clock:()=>time.now},list=[marvels(o),river(o)];
+ const group=new T.Group(),camera=new T.PerspectiveCamera(58,2,.3,190),time={now:start},o={group,low,cpu,camera,homes:()=>homes,anchor:()=>at,clock:()=>time.now},list=[marvels({...o,sees:()=>true}),river(o)];
  for(const q of list)await q.ready();
  return {group,list,draw(s,{dark=1,light=0,mist=0,open=true}={}){
   time.now=start+s*1000;camera.position.set(0,3,8);camera.lookAt(0,4,-30);
@@ -210,6 +211,31 @@ test('Neighbours see the same animals and the same marvels in the same place',as
  walk.list[0].update(0,{dark:1,light:0,mist:0,dim:1});const now=walk.list[0].root.children[0].position;assert.ok(Math.abs(old.x-gap-now.x)<.05,old.x-gap+' '+now.x);assert.ok(Math.abs(old.z+(b.d-a.d)/2-now.z)<.05)
 });
 
+test('Animals outside of the picture are not drawn, and those in it all are',async()=>{
+ const homes=[{x:0,w:24,d:20}],camera=new T.PerspectiveCamera(32,2,.3,190),make=async sees=>{const q=marvels({group:new T.Group(),low:false,cpu:false,camera,homes:()=>homes,anchor:()=>0,clock:()=>start+3e5,sees});await q.ready();return q};
+ const all=await make(()=>true),some=await make(),sight=new T.Frustum(),M=new T.Matrix4(),v=new T.Vector3();let drawn=0,every=0;
+ const spots=q=>{const list=[];q.root.traverseVisible(o=>{if(!o.isMesh||o.userData.lens)return;if(!o.isInstancedMesh)list.push(o.position.toArray());else if(o.geometry.attributes.what)for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);list.push(v.setFromMatrixPosition(M).toArray())}});return list.filter(p=>p.some(Boolean)).map(p=>p.map(n=>n.toFixed(2)).join())};
+ for(let i=0;i<12;i++){
+  const a=i*Math.PI/6;camera.position.set(Math.sin(a)*24,i%3*9+4,Math.cos(a)*24);camera.lookAt(0,0,0);
+  for(const q of [all,some])q.update(1,{dark:1,light:0,mist:0,dim:1});
+  sight.setFromProjectionMatrix(M.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+  const now=new Set(spots(some)),full=spots(all);drawn+=now.size;every+=full.length;
+  // Whatever has its middle in the picture is there, in the same place.
+  for(const p of full)if(sight.containsPoint(v.set(...p.split(',').map(Number))))assert.ok(now.has(p),i+' '+p);
+  for(const p of now)assert.ok(full.includes(p))
+ }
+ assert.ok(drawn>0&&drawn<every*.6,drawn+' of '+every);all.end();some.end()
+});
+test('The curtains of light are painted thirty times a second, and at once when the view turns',()=>{
+ let folds=0,rays=0,target=null;const renderer={shadowMap:{needsUpdate:false},getDrawingBufferSize:v=>v.set(900,600),getRenderTarget:()=>null,setRenderTarget(t){target=t},render(){target.width===256?folds++:rays++}};
+ const q=aurora({add:o=>o,low:true,renderer,noise:null}),camera=new T.PerspectiveCamera(32,1.5,.3,190),run=(from,turning)=>{folds=rays=0;for(let i=0;i<60;i++){if(turning)camera.rotation.y+=.01;q.update({t:from+i/60,dt:1/60,camera,night:1,day:0,season:'ha',still:false})}return [folds,rays]};
+ camera.position.set(0,6,20);const [f,r]=run(100,false);assert.ok(f>=28&&f<=31&&r===f,f+' '+r);const [g,h]=run(200,true);assert.ok(g<=31&&h===60,g+' '+h);q.end()
+});
+test('The sky rests only while the ground of a home fills the whole picture',()=>{
+ const camera=new T.PerspectiveCamera(32,2,.3,190),lots=[{x:0,z:0,w:36,d:30},{x:60,z:2,w:20,d:20}],look=(from,to)=>{camera.position.set(...from);camera.lookAt(...to);camera.updateMatrixWorld();return grounded(camera,lots)};
+ assert.ok(look([0,14,6],[0,0,0]));assert.ok(look([60,8,5],[60,0,2]));
+ assert.ok(!look([0,14,40],[0,0,0]),'past the edge');assert.ok(!look([0,2,0],[0,2,-9]),'at the horizon');assert.ok(!look([0,60,1],[0,0,0]),'from high above');assert.ok(!look([0,-6,0],[0,0,3]),'from below');assert.ok(!look([32,14,6],[32,0,0]),'between two homes');assert.ok(!grounded(camera))
+});
 test('The gate in the sky keeps its place whoever comes and whatever time it is, also over a bridge',async()=>{
  const homes=[{x:0,w:24,d:20}],view=await behind(homes),gate=()=>view.list[0].root.children.find(q=>q.userData.lens);
  view.draw(5);const at=gate().position.clone(),turned=gate().rotation.clone();

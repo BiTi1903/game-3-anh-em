@@ -707,9 +707,12 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
     next.add(b)
    }
   }
-  if(rig.mode==='back'&&hero)for(const b of bodies.values()){
+  // A lamp or a plant under the ceiling never hangs in front of the player's own head,
+  // behind them as well as from above. While the home is being furnished all of them stay.
+  const from=!hero?null:rig.mode==='back'?eye:live&&follow&&!rig.high&&!view.out?{x:hero.x,y:hero.y+.75,z:hero.z}:null;
+  if(from&&!eyes())for(const b of bodies.values()){
    const {it,show}=b.userData,q=items[it.id];if(!show||q.kind!=='c'||it.n===heldId||it.f!==hero.f)continue;
-   const c=camera.position,s=it.s/100,dx=eye.x-c.x,dy=eye.y-c.y,dz=eye.z-c.z,x=b.position.x-c.x,y=b.position.y+q.h*s/2-c.y,z=b.position.z-c.z,k=clamp((x*dx+y*dy+z*dz)/(dx*dx+dy*dy+dz*dz),0,.9);
+   const c=camera.position,s=it.s/100,dx=from.x-c.x,dy=from.y-c.y,dz=from.z-c.z,x=b.position.x-c.x,y=b.position.y+q.h*s/2-c.y,z=b.position.z-c.z,k=clamp((x*dx+y*dy+z*dz)/(dx*dx+dy*dy+dz*dz),0,.9);
    if(Math.hypot(x-dx*k,y-dy*k,z-dz*k)<Math.max(q.w,q.h)*s/2+.35)next.add(b)
   }
   for(const b of [...hung,...next]){const on=!next.has(b)&&b.userData.show;if(b.visible!==on){b.visible=on;fixed=false}}
