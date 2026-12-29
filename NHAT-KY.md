@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 29/12/2026 · Tổ Ấm: sáu gói tiệc theo phẩm, có sân khấu (PR PRNUM)
+## 29/12/2026 · Tổ Ấm: sáu gói tiệc theo phẩm, có sân khấu (PR 181)
 
 - Tiệc Nhà vẫn miễn phí. Năm gói mua một lần, giữ mãi: Đêm Hoa Đăng 12.000 vàng, Vũ Trường Neon 36.000 vàng, Vũ Hội Hoàng Gia 680, Đại Nhạc Hội Ngân Hà 1.600, Lễ Hội Phượng Hoàng 2.800 kim cương. Kéo dài 20 tới 60 phút. Giá và thời lượng sửa trong admin, đều là số tạm.
 - Mỗi gói có sân khấu riêng nổi trước cổng, đi lên được: sàn nhảy, màn hình, đèn rọi chạy theo nhịp nhạc, nhạc phối riêng. Có nút Xem thử trước khi mua.
