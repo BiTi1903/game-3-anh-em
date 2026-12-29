@@ -1,10 +1,10 @@
 // Laying the way from the jetty to the door with a finger: brush, surface and the three
 // kinds of way (one that finds itself, one drawn by the player, none). A drawing that
 // needs more square metres than the player has is on show as a trial until it is paid.
-import {growLanes,lanesOf,lotOf} from './nest-rules.js?v=e847cf0e7ca2';
-import {areaOf,encodePath,most,openPaths,pathAt,paths,pens,refit,runsOf,spotAt,stretchPath,stroke} from './nest-paths.js?v=e847cf0e7ca2';
-import {squaresOf,yardMap} from './nest-ways.js?v=e847cf0e7ca2';
-import * as view from './nest-view.js?v=e847cf0e7ca2';
+import {growLanes,lanesOf,lotOf} from './nest-rules.js?v=eb3d18c27d5d';
+import {areaOf,encodePath,most,openPaths,pathAt,paths,pens,refit,runsOf,spotAt,stretchPath,stroke} from './nest-paths.js?v=eb3d18c27d5d';
+import {squaresOf,yardMap} from './nest-ways.js?v=eb3d18c27d5d';
+import * as view from './nest-view.js?v=eb3d18c27d5d';
 
 export function nestPathway(app){
  const {ui,user,mine,tone,toast,shut,setMode,done,drawer}=app;

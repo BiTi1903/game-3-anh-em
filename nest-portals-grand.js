@@ -1,8 +1,9 @@
-// The three grand Tele effects: a phoenix, two dragons under the moon and a gate
-// to the stars. Everything is even on its left and right. The three mythical ones are
+// The three grand Tele effects: a phoenix, two dragons around the moon and a gate to the
+// stars. All of it lies level around the player and comes down on them out of the sky,
+// because a Tele is seen from straight above. The three mythical ones are
 // in nest-portals-myth.js, what they share in nest-portals-kit.js.
-import {bake,chance,clamp,glow,glowOf,mix,out,pi,star,step,tau,tools} from './nest-portals-kit.js?v=e847cf0e7ca2';
-import {mythActs,myths} from './nest-portals-myth.js?v=e847cf0e7ca2';
+import {bake,chance,clamp,drop,glow,glowOf,mix,out,pi,star,step,tau,tools} from './nest-portals-kit.js?v=eb3d18c27d5d';
+import {mythActs,myths} from './nest-portals-myth.js?v=eb3d18c27d5d';
 // long: how many milliseconds · leave: how much of it plays before the player is gone ·
 // land: when somebody who arrives touches the ground · from: how many metres they fall
 export const grand={phoenix:{long:4200,leave:1900,land:960},dragons:{long:4800,leave:2350,land:1250},astral:{long:4600,leave:2150,land:1380,from:3.1},...myths};
@@ -68,47 +69,46 @@ function bird(c,{t,open,flap}){
   const [x,y]=at(1),[a,b]=at(.94);c.save();c.translate(x,y);c.rotate(Math.atan2(x-a,b-y)+pi);c.drawImage(eyeOf(),-10,-19,20,27);c.restore()
  }
  for(const side of [-1,1]){c.save();c.scale(side,1);c.translate(7,-14);wing(c,open,flap);c.restore()}
- // Breast, neck and head look straight at the player.
- const g=c.createLinearGradient(0,-52,0,34);g.addColorStop(0,'#fff0a8');g.addColorStop(.45,'#ffa52e');g.addColorStop(1,'#c21f2a');
- c.beginPath();c.moveTo(0,-52);c.bezierCurveTo(9,-40,8,-30,17,-14);c.bezierCurveTo(25,8,9,30,0,38);c.bezierCurveTo(-9,30,-25,8,-17,-14);c.bezierCurveTo(-8,-30,-9,-40,0,-52);c.fillStyle=g;c.fill();
+ // Back, neck and head from above: it looks ahead, to the top of the picture.
+ const g=c.createLinearGradient(0,-62,0,34);g.addColorStop(0,'#fff0a8');g.addColorStop(.45,'#ffa52e');g.addColorStop(1,'#c21f2a');
+ c.beginPath();c.moveTo(0,-62);c.bezierCurveTo(9,-48,8,-32,18,-14);c.bezierCurveTo(26,8,9,30,0,40);c.bezierCurveTo(-9,30,-26,8,-18,-14);c.bezierCurveTo(-8,-32,-9,-48,0,-62);c.fillStyle=g;c.fill();
  const scale=featherOf('short');
- for(let r=0;r<6;r++)for(let i=0;i<=r%2+3;i++){const n=r%2+3,x=(i/n-.5)*(20-Math.abs(r-2)*3.4),y=20-r*8;c.save();c.translate(x,y);c.rotate(pi+x*-.02);c.drawImage(scale,-4,-13,8,14);c.restore()}
- for(let i=-3;i<=3;i++){const l=30-Math.abs(i)*4;c.save();c.translate(i*1.6,-55);c.rotate(i*.27+Math.sin(t*16+i)*.03*i);c.drawImage(featherOf(i%2?'mid':'long'),-4.5,-l,9,l);c.restore()}
- c.beginPath();c.ellipse(0,-50,9,10.5,0,0,tau);c.fillStyle='#ffc046';c.fill();c.lineWidth=1.2;c.strokeStyle='#fff3bd';c.stroke();
- for(const s of [-1,1]){
-  c.beginPath();c.moveTo(s*1.8,-49);c.quadraticCurveTo(s*5,-55.5,s*8.6,-55);c.quadraticCurveTo(s*7,-48.6,s*1.8,-49);c.fillStyle='#fff';c.fill();c.beginPath();c.arc(s*5,-52,1.4,0,tau);c.fillStyle='#8e1030';c.fill();
- }
- c.beginPath();c.moveTo(-3.6,-48);c.quadraticCurveTo(0,-51.5,3.6,-48);c.quadraticCurveTo(2,-41,0,-37.5);c.quadraticCurveTo(-2,-41,-3.6,-48);c.fillStyle='#fff2b8';c.fill();c.lineWidth=.8;c.strokeStyle='#c2571b';c.stroke()
+ for(let r=0;r<8;r++)for(let i=0;i<=r%2+3;i++){const n=r%2+3,x=(i/n-.5)*(22-Math.abs(r-2)*2.6),y=22-r*8;c.save();c.translate(x,y);c.rotate(pi+x*-.02);c.drawImage(scale,-4,-13,8,14);c.restore()}
+ // The beak, the skull, and a crest that lies back over the neck.
+ c.beginPath();c.moveTo(-5,-68);c.quadraticCurveTo(-3.6,-79,0,-87);c.quadraticCurveTo(3.6,-79,5,-68);c.closePath();c.fillStyle='#fff2b8';c.fill();c.lineWidth=.9;c.strokeStyle='#c2571b';c.stroke();c.beginPath();c.moveTo(0,-85);c.lineTo(0,-70);c.stroke();
+ c.beginPath();c.ellipse(0,-62,9.4,11.5,0,0,tau);c.fillStyle='#ffc046';c.fill();c.lineWidth=1.2;c.strokeStyle='#fff3bd';c.stroke();
+ for(const s of [-1,1]){c.beginPath();c.ellipse(s*7.4,-65,1.9,3.2,s*.4,0,tau);c.fillStyle='#ffffff';c.fill();c.beginPath();c.ellipse(s*7.9,-65.6,1,1.9,s*.4,0,tau);c.fillStyle='#8e1030';c.fill()}
+ for(let i=-3;i<=3;i++){const l=34-Math.abs(i)*4;c.save();c.translate(i*1.8,-64);c.rotate(pi-i*.24+Math.sin(t*16+i)*.03*i);c.drawImage(featherOf(i%2?'mid':'long'),-4.5,-l,9,l);c.restore()}
 }
 function phoenix(c,t,view){
- const {alpha,add,night,ground,shock,shaft,sparks,reveal}=tools(c,t,view),{tilt,reach,fit,tall}=view;
- const dive=step(.03,.24,t),land=clamp((t-.23)*5),wide=out((t-.2)*4.2),gone=step(.74,.96,t),lift=step(.5,.95,t);
+ const {alpha,add,night,ground,shock,shaft,sparks,reveal,level,at,post,up,far}=tools(c,t,view),{fit}=view;
+ const dive=step(.03,.24,t),land=clamp((t-.23)*5),wide=out((t-.2)*4.2),gone=step(.74,.96,t);
  night(step(0,.12,t)*(1-step(.78,1,t)),'#3a0d2c','#12041c');
- const flames=(front,a)=>alpha(a,()=>add(()=>{for(let i=0;i<30;i++){
-  const q=i*tau/30,z=Math.sin(q);if(z>0!==front)continue;
-  const l=(30+22*chance(i))*(.7+.3*Math.sin(t*46+i*2.4))*land*(1-gone*.7),w=l*.42;c.drawImage(tongueOf(),Math.cos(q)*94-w/2,z*94*tilt-l,w,l+3)
+ const flames=(front,a)=>alpha(a,()=>add(()=>{for(let i=0;i<34;i++){
+  const q=i*tau/34;if(Math.sin(q)>0!==front)continue;
+  const l=(34+24*chance(i))*(.7+.3*Math.sin(t*46+i*2.4))*land*(1-gone*.7);post(q,100,l,.75,h=>c.drawImage(tongueOf(),-l*.24,-h,l*.48,h+3))
  }}));
  ground('phoenix','#ff5a22','#ffd35a',8,out((t-.15)*5),t*1.5);flames(false,.9);
- shaft(58,'#ff5a1e','#ffc84a',0,step(.17,.25,t)*(1-step(.3,.62,t)));
- const h=mix(-reach-150,-190*tall,dive)-lift*26*tall+Math.sin(t*24)*2.4*wide;
+ shaft(58,'#ff5a1e','#ffc84a',step(.17,.25,t)*(1-step(.3,.62,t)));
+ // It dives out of the sky with folded wings, opens them on the ground around the
+ // player, and at the end flies on, up past the one who looks down.
+ const h=drop(dive,far)+gone**2*far*.62+4;
  add(()=>{
-  // A comet's trail while it falls, the sun behind it once it is there.
-  if(t<.3)for(let i=0;i<16;i++)glow(c,Math.sin(i*2+t*40)*5,h-i*17,(46-i*2.3)*(1-land*.8),i%2?'#ff8a2a':'#ffd86a');
-  alpha(wide*(1-gone),()=>{glow(c,0,h,178*fit,'#ff5a1e');glow(c,0,h,96*fit,'#ffc04a');c.save();c.translate(0,h-6);c.rotate(t*.9);const r=178*fit*(.86+.14*wide);c.drawImage(sunOf(),-r,-r,r*2,r*2);c.restore()})
+  if(t<.3)for(let i=0;i<16;i++){const q=at(0,0,Math.min(far*.84,h+i*24));glow(c,q.x,q.y,(46-i*2.3)*(1-land*.8)*q.k,i%2?'#ff8a2a':'#ffd86a')}
+  alpha(wide*(1-gone),()=>level(0,()=>{glow(c,0,0,190*fit,'#ff5a1e');glow(c,0,0,110*fit,'#ffc04a');c.rotate(t*.9);const r=196*fit*(.86+.14*wide);c.drawImage(sunOf(),-r,-r,r*2,r*2)}))
  });
- reveal();
- alpha(step(.02,.08,t)*(1-gone),()=>{
-  c.save();c.translate(0,h);const k=fit*mix(.62,1,wide)*(1+gone*.35);c.scale(k,k);
-  bird(c,{t,open:mix(.12,1,wide),flap:Math.sin(t*24)*.13*wide-.5*(1-wide)*dive});c.restore()
- });
- if(view.air?.y>.8)reveal();
- add(()=>{for(const s of [-1,1])for(let i=0;i<9;i++){const k=i/8;glow(c,s*fit*(20+k*150)*mix(.3,1,wide),h+(-70+k*60+Math.sin(t*30+i*2)*7)*fit,(10+7*chance(i))*wide*(1-gone),i%2?'#ffb040':'#ff6a24')}});
+ const fly=()=>alpha(step(.02,.12,t)*(1-gone),()=>level(h,()=>{
+  c.translate(0,-10*fit);const k=fit*mix(.7,1.02,wide);c.scale(k,k);
+  bird(c,{t,open:mix(.12,1,wide),flap:Math.sin(t*24)*.1*wide-.5*(1-wide)*dive});
+ }));
+ fly();reveal();
+ add(()=>{for(const s of [-1,1])for(let i=0;i<9;i++){const k=i/8,q=at(s*fit*(28+k*140)*mix(.3,1,wide),(-70+k*50+Math.sin(t*30+i*2)*7)*fit,h);glow(c,q.x,q.y,(10+7*chance(i))*wide*(1-gone)*q.k,i%2?'#ffb040':'#ff6a24')}});
  flames(true,1);shock((t-.23)*3.1,'#ffb03a');shock((t-.36)*3,'#ff5a2a',250);
- alpha((1-Math.abs(t-.25)/.05)*.8,()=>add(()=>glow(c,0,-60,250,'#fff0c0')));
- sparks(46,{colors:['#ffb23c','#ff6a2a','#ffe894'],wide:140*fit,high:Math.min(reach,330),speed:1.3,size:7});
- // Feathers of fire drift down on both sides, and at the end the bird is embers.
- for(let i=0;i<14;i++){const f=clamp((t-.3-.02*(i>>1))/.62);if(!f||f===1)continue;const s=i%2?-1:1,x=s*(26+chance(i>>1)*115+Math.sin(f*9+i)*9)*fit,y=mix(h-30,-4,f);c.save();c.globalAlpha*=Math.sin(f*pi);c.translate(x,y);c.rotate(s*(1.9+Math.sin(f*11+(i>>1))*.6));c.drawImage(featherOf(i%4<2?'mid':'short'),-5,-17,10,34);c.restore()}
- if(gone)add(()=>{for(let i=0;i<60;i++){const s=i%2?-1:1,q=out(gone),x=s*(chance(i)*150+q*50)*fit,y=h+(chance(i+40)-.55)*120*fit-q*90;glow(c,x,y,7*(1-gone)*(.6+chance(i+9)),i%3?'#ff8a2c':'#ffe08a')}})
+ alpha((1-Math.abs(t-.25)/.05)*.8,()=>add(()=>level(0,()=>glow(c,0,0,260,'#fff0c0'))));
+ sparks(46,{colors:['#ffb23c','#ff6a2a','#ffe894'],wide:160*fit,high:240,speed:1.3,size:7});
+ // Feathers of fire float down all around, and at the end the bird is embers.
+ for(let i=0;i<16;i++){const f=clamp((t-.3-.02*(i>>1))/.62);if(!f||f===1)continue;const a=i*tau/16+f*.7,r=(56+chance(i)*92)*fit,q=at(Math.cos(a)*r,Math.sin(a)*r,(1-f)*230);c.save();c.globalAlpha*=Math.sin(f*pi);c.translate(q.x,q.y);c.rotate(a+pi/2+Math.sin(f*11+i)*.6);c.scale(q.k,q.k*mix(1,.7,up));c.drawImage(featherOf(i%4<2?'mid':'short'),-5,-17,10,34);c.restore()}
+ if(gone)add(()=>{for(let i=0;i<64;i++){const a=chance(i)*tau,q=out(gone),r=(30+chance(i+40)*130+q*50)*fit,p=at(Math.cos(a)*r,Math.sin(a)*r*.8,q*120*chance(i+20));glow(c,p.x,p.y,7*(1-gone)*(.6+chance(i+9))*p.k,i%3?'#ff8a2c':'#ffe08a')}})
 }
 
 // ---- Song Long Chầu Nguyệt ---------------------------------------------------
@@ -153,40 +153,39 @@ const moonOf=()=>bake('moon',320,320,c=>{
  for(const [x,y,r] of [[-42,-22,26],[30,-48,17],[44,18,30],[-20,44,20],[-66,30,13],[8,2,11],[4,78,16],[72,-30,10]]){c.beginPath();c.arc(x,y,r,0,tau);c.fillStyle='#d9b67c55';c.fill();c.beginPath();c.arc(x+2,y+2,r*.86,0,tau);c.fillStyle='#fff3d066';c.fill()}
  c.restore();c.beginPath();c.arc(0,0,122,0,tau);c.lineWidth=1.6;c.strokeStyle='#fff3cc90';c.stroke()
 });
-// The road of a dragon: up in rings around the player, then in towards the moon.
+// The road of a dragon: down out of the sky in rings that close around the moon, then around
+// it for as long as the effect lasts, and in the end up again past the one who looks down.
 // n turns it half around, so that the two never touch. z is towards the viewer.
-function road(k,n,{tilt,fit,tall}){
- const sign=n?-1:1,up=clamp(k),over=Math.max(0,k-1),a=(1-k)*tau*1.75,r=mix(108,84,up**1.6)*(1-.72*clamp(over));
- return {x:Math.cos(a)*r*sign*fit,y:(-8-176*up**1.1-215*over)*tall+Math.sin(a)*r*sign*mix(tilt*.6,.17,up),z:Math.sin(a)*r*sign}
+function road(k,n,{t,fit,far},at){
+ const up=clamp(k),over=Math.max(0,k-1),a=(k-1)*tau*1.5+t*tau*.8+n*pi,r=(mix(84,112,out(up))+5*Math.sin(a*3+n))*fit*(1-.3*clamp(over)),h=drop(up,far)+over**2*far*.8+8;
+ const x=Math.cos(a)*r,z=Math.sin(a)*r,p=at(x,z,Math.min(h,far*.84)),mid=at(0,0,Math.min(h,far*.84));return {x:p.x,y:p.y,k:p.k,z,ox:p.x-mid.x,oy:p.y-mid.y,h}
 }
-function serpent(c,n,head,view,t,front){
- const q=hides[n],{fit}=view,count=96,list=[];
- for(let i=0;i<=count;i++){const s=i/count,k=head-1.04*(1-s);if(k<0)continue;const p=road(k,n,view);p.s=s;p.y+=Math.sin(s*19-t*30)*1.6;list.push(p)}
+function serpent(c,n,head,view,t,front,all,at){
+ const q=hides[n],{fit}=view,count=72,list=[];
+ for(let i=0;i<=count;i++){const s=i/count,k=head-.3*(1-s);if(k<0)continue;const p=road(k,n,view,at);p.s=s;list.push(p)}
  if(list.length<3)return;
- // Half the width: thin at the tail, full in the middle, slimmer at the neck. The back is up.
+ // Half the width: thin at the tail, full in the middle, slimmer at the neck. The back is outside.
  list.forEach((p,i)=>{
-  const a=list[Math.max(0,i-1)],b=list[Math.min(list.length-1,i+1)],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,side=dx>0?1:-1;
-  p.w=fit*8.8*Math.min(1,p.s*2.4)**.8*(1-.26*step(.82,1,p.s));p.dx=dx/d;p.dy=dy/d;p.nx=dy/d*side;p.ny=-dx/d*side;p.side=side
+  const a=list[Math.max(0,i-1)],b=list[Math.min(list.length-1,i+1)],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,side=dy*p.ox-dx*p.oy>0?1:-1;
+  p.w=fit*12.5*Math.min(1,p.s*2.4)**.8*(1-.26*step(.82,1,p.s))*p.k*(1+.05*Math.sin(p.s*30-t*40));p.dx=dx/d;p.dy=dy/d;p.nx=dy/d*side;p.ny=-dx/d*side;p.side=side
  });
- // Behind the player it fades where they stand.
+ // At a slant the far half passes behind the player and fades where they stand.
  const tint=(color,a=1)=>{
-  if(front)return color+Math.round(a*255).toString(16).padStart(2,'0');
+  if(front||all)return color+Math.round(a*255).toString(16).padStart(2,'0');
   const g=c.createLinearGradient(-60,0,60,0);for(const [x,k] of [[0,.9],[.14,.86],[.36,.16],[.64,.16],[.86,.86],[1,.9]])g.addColorStop(x,color+Math.round(a*k*255).toString(16).padStart(2,'0'));return g
  };
  const deep=tint(q.deep),base=tint(q.base),high=tint(q.high),pale=tint(q.pale),soft=tint(q.pale,.62),mane=tint(q.mane),white=tint('#ffffff',.9);
  const runs=[];let run=null;
- list.forEach((p,i)=>{const here=p.z>=0===front;if(here){if(!run){run=i?[list[i-1]]:[];runs.push(run)}run.push(p)}else if(run){run.push(p);run=null}});
+ list.forEach((p,i)=>{const here=all||p.z>=0===front;if(here){if(!run){run=i?[list[i-1]]:[];runs.push(run)}run.push(p)}else if(run){run.push(p);run=null}});
  for(const line of runs){
   // A ribbon between two heights over the middle of the body, from -1 (belly) to 1 (back).
   const ribbon=(low,up,fill)=>{c.beginPath();for(const p of line)c.lineTo(p.x+p.nx*p.w*up,p.y+p.ny*p.w*up);for(const p of [...line].reverse())c.lineTo(p.x+p.nx*p.w*low,p.y+p.ny*p.w*low);c.closePath();c.fillStyle=fill;c.fill()};
   // Flames along the back lean towards the tail.
   for(let i=2;i<line.length;i+=2){
-   const a=line[i-2],b=line[i],l=b.w*(i%4?1.05:1.5);if(b.w<2||Math.abs(b.dx)<.4)continue;
+   const a=line[i-2],b=line[i],l=b.w*(i%4?.9:1.25);if(b.w<2)continue;
    const x=a.x-b.dx*l*.9+a.nx*(a.w+l),y=a.y-b.dy*l*.9+a.ny*(a.w+l);
    c.beginPath();c.moveTo(a.x+a.nx*a.w*.7,a.y+a.ny*a.w*.7);c.quadraticCurveTo(a.x+a.nx*(a.w+l*.45),a.y+a.ny*(a.w+l*.45),x,y);c.quadraticCurveTo(b.x+b.nx*(b.w+l*.5),b.y+b.ny*(b.w+l*.5),b.x+b.nx*b.w*.7,b.y+b.ny*b.w*.7);c.closePath();c.fillStyle=mane;c.fill();c.lineWidth=.7;c.strokeStyle=pale;c.stroke()
   }
-  // Round where the body turns to go behind.
-  for(const p of [line[1],line.at(-2)])if(p){c.beginPath();c.arc(p.x,p.y,p.w*1.08,0,tau);c.fillStyle=base;c.fill()}
   ribbon(-1.12,1.12,deep);ribbon(-.98,.98,base);ribbon(-.98,-.5,pale);ribbon(.1,.62,high);
   c.lineWidth=.8;
   for(let i=1;i<line.length;i++){
@@ -199,37 +198,36 @@ function serpent(c,n,head,view,t,front){
  }
 }
 function dragons(c,t,view){
- const {alpha,add,night,ground,shock,shaft,sparks,reveal}=tools(c,t,view),{reach,fit,tall}=view;
- const head=mix(-.05,1,1-(1-clamp((t-.06)/.44))**1.7)+step(.76,1,t)*1.05,moon=out((t-.05)*4)*(1-step(.86,1,t)),meet=step(.45,.54,t),gone=step(.82,.98,t),top=-268*tall;
+ const {alpha,add,night,ground,shock,shaft,sparks,heaven,reveal,level,at,up,far}=tools(c,t,view),{fit}=view,all=up<.55,way={...view,t,far};
+ const head=mix(-.02,1,1-(1-clamp((t-.05)/.42))**1.7)+step(.78,1,t),moon=out((t-.05)*4)*(1-step(.86,1,t)),meet=step(.45,.54,t),gone=step(.84,.98,t);
  night(step(0,.12,t)*(1-step(.8,1,t)),'#141a56','#060722');
- add(()=>{for(let i=0;i<70;i++){const s=i%2?-1:1,x=s*chance(i)*Math.min(view.own?600:220,Math.max(view.left,view.right)),y=-chance(i+50)*reach;const r=(1.5+3.4*chance(i+9))*moon*(.6+.4*Math.sin(t*30+i));if(i%7)glow(c,x,y,r,'#cfe4ff');else star(c,x,y,r*3.2,'#bfe0ff')}});
- const r=(38+5*meet)*fit*moon;
- add(()=>{glow(c,0,top,r*5.2,'#6f7cff');glow(c,0,top,r*2.7,'#ffe9b0');alpha(meet*(1-gone),()=>{c.save();c.translate(0,top);for(let i=0;i<24;i++){c.rotate(tau/24);const l=r*(i%2?2.1:3)*(.92+.08*Math.sin(t*34+i%4));c.beginPath();c.moveTo(-1.8,-r*1.2);c.lineTo(0,-l);c.lineTo(1.8,-r*1.2);c.fillStyle='#fff0bca0';c.fill()}c.restore()})});
- ground('dragons','#4a7dff','#9ff6ff',12,out((t-.03)*5),-t*1.4);
- const both=front=>{for(const n of [0,1])alpha(1-gone,()=>serpent(c,n,head,view,t,front))};
- add(()=>{for(const n of [0,1])for(let i=0;i<=16;i++){const k=head-i*.062;if(k<0)continue;const p=road(k,n,view);glow(c,p.x,p.y,(30-i*.8)*fit*(1-gone),hides[n].glow)}});
- both(false);
- shaft(40,'#5a7dff','#c8f2ff',0,(meet*.42+.2*step(.1,.2,t))*(1-step(.78,.94,t)));
- if(r>1)c.drawImage(moonOf(),-r*1.48,top-r*1.48,r*2.96,r*2.96);
+ heaven(70,moon,['#cfe4ff','#bfe0ff']);
+ ground('dragons','#4a7dff','#9ff6ff',12,out((t-.03)*5),-t*1.4,150*fit);
+ // The moon lies under the player, and shines when the two have closed the ring.
+ const r=(58+6*meet)*fit*moon;
+ add(()=>level(0,()=>{glow(c,0,0,r*3.4,'#6f7cff');glow(c,0,0,r*2,'#ffe9b0');alpha(meet*(1-gone),()=>{for(let i=0;i<24;i++){c.rotate(tau/24);const l=r*(i%2?1.5:1.85)*(.94+.06*Math.sin(t*34+i%4));c.beginPath();c.moveTo(-2.4,-r*1.1);c.lineTo(0,-l);c.lineTo(2.4,-r*1.1);c.fillStyle='#fff0bcb0';c.fill()}})}));
+ if(r>1)level(0,()=>c.drawImage(moonOf(),-r*1.48,-r*1.48,r*2.96,r*2.96));
+ add(()=>{for(const n of [0,1])for(let i=0;i<=10;i++){const k=head-i*.03;if(k<0)continue;const p=road(k,n,way,at);glow(c,p.x,p.y,(36-i*1.6)*fit*(1-gone)*p.k,hides[n].glow)}});
+ const both=front=>{for(const n of [0,1])alpha((1-gone)*step(0,.12,head),()=>serpent(c,n,head,way,t,front,all,at))};
+ if(!all)both(false);
+ shaft(40,'#5a7dff','#c8f2ff',(meet*.2+.3*step(.02,.1,t)*(1-step(.4,.5,t)))*(1-step(.78,.94,t)));
  reveal();both(true);
  for(const n of [0,1]){
   if(head<=.02)continue;
-  const p=road(head,n,view),b=road(head-.03,n,view),sign=n?-1:1,dx=p.x-b.x,dy=p.y-b.y;
-  // It looks where it swims, and at the moon in the end. Turning shows it from the front for a moment.
-  const swim=clamp(dx/(Math.hypot(dx,dy)+.01)*1.7,-1,1),face=mix(swim,-sign,step(.84,.98,head)*(1-step(1.04,1.2,head))),k=Math.max(.34,Math.abs(face))*(face<0?-1:1),rise=-.42*step(.86,1,head)-.7*step(1,1.2,head)+clamp(dy/9,-.3,.3)*(1-step(.8,.95,head));
-  alpha((1-gone)*(p.z<0&&head<.9?mix(.3,.9,step(16,46,Math.abs(p.x))):1),()=>{
-   c.save();c.translate(p.x,p.y);const size=1.06*fit;c.scale(k*size,size);c.rotate(rise+Math.sin(t*22+n*2)*.04);
-   // Whiskers wave in front of the nose.
+  // The head from its side, as on a medal: the nose ahead, the horns outside.
+  const p=road(head,n,way,at),b=road(head-.012,n,way,at),dx=p.x-b.x,dy=p.y-b.y,flip=dy*p.ox-dx*p.oy>0?1:-1;
+  alpha((1-gone)*step(0,.12,head),()=>{
+   c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(dy,dx)+flip*.2);const size=1.02*fit*p.k;c.scale(size,size*flip);c.rotate(Math.sin(t*22+n*2)*.04);
    for(const s of [-1,1]){c.beginPath();c.moveTo(34,-7+s);c.bezierCurveTo(48,-20*s-6+Math.sin(t*26+s)*5,30,-32*s,6+Math.sin(t*20)*4,-34*s+Math.sin(t*24+s)*6);c.lineWidth=1.9;c.strokeStyle=hides[n].pale;c.stroke()}
    c.drawImage(headOf(n),-56,-52,112,96);c.restore()
   });
-  add(()=>glow(c,p.x,p.y-6,34*fit*(1-gone),hides[n].glow))
+  add(()=>glow(c,p.x,p.y,34*fit*(1-gone)*p.k,hides[n].glow))
  }
  shock((t-.07)*3,'#5fd8ff',240);shock((t-.49)*3.2,'#ffe9a8');shock((t-.56)*3.2,'#a58bff',260);
- alpha((1-Math.abs(t-.5)/.045)*.75,()=>add(()=>glow(c,0,top,230,'#fff6d6')));
- // Pearls of light fall from the moon onto the player.
- add(()=>{for(let i=0;i<26;i++){const f=((t-.5)*2.1+chance(i))%1;if(t<.5||f<0)continue;const s=i%2?-1:1;star(c,s*(6+chance(i+3)*74)*fit,mix(top,0,f),8*Math.sin(f*pi)*(1-gone),i%3?'#bfeaff':'#ffe9a8')}});
- sparks(34,{colors:['#7ae6ff','#ff9ae4','#fff2b8'],wide:120*fit,high:Math.min(reach,280),size:6})
+ alpha((1-Math.abs(t-.5)/.045)*.75,()=>add(()=>level(0,()=>glow(c,0,0,240,'#fff6d6'))));
+ // Pearls of light fall from high above onto the moon.
+ add(()=>{for(let i=0;i<30;i++){const f=((t-.45)*2.1+chance(i))%1;if(t<.45||f<0)continue;const a=chance(i+3)*tau,q=at(Math.cos(a)*(16+chance(i+6)*70)*fit,Math.sin(a)*(16+chance(i+6)*70)*fit,(1-f)*far*.55);star(c,q.x,q.y,8*Math.sin(f*pi)*(1-gone)*q.k,i%3?'#bfeaff':'#ffe9a8')}});
+ sparks(34,{colors:['#7ae6ff','#ff9ae4','#fff2b8'],wide:150*fit,high:220,size:6})
 }
 
 // ---- Cổng Thần Vũ Trụ --------------------------------------------------------
@@ -273,57 +271,50 @@ const worldOf=n=>bake('world'+n,160,128,c=>{
  c.beginPath();c.arc(0,0,34,0,tau);c.lineWidth=1.4;c.strokeStyle=light+'c0';c.stroke();band(false)
 });
 function astral(c,t,view){
- const {alpha,add,night,ground,shock,shaft,sparks,reveal}=tools(c,t,view),{tilt,reach,left,right,fit,own}=view,tall=clamp((reach-10)/336,.5,1);
- const open=out((t-.12)*3.6),close=step(.8,.95,t),wide=open*(1-close),y=-206*tall,R=98*Math.min(fit,tall)*(.06+.94*wide),side=Math.max(left,right);
+ const {alpha,add,night,ground,shock,shaft,sparks,heaven,reveal,level,at,post,far}=tools(c,t,view),{fit}=view;
+ const open=out((t-.12)*3.6),close=step(.8,.95,t),wide=open*(1-close),R=122*fit*(.06+.94*wide);
  night(step(0,.12,t)*(1-step(.82,1,t)),'#1d0f52','#05031c');
- // The sky opens: far stars, and meteors that fall straight down on both sides.
- add(()=>{
-  for(let i=0;i<90;i++){const s=i%2?-1:1,r=(1.4+3.6*chance(i+9))*step(.02,.16,t)*(1-close)*(.62+.38*Math.sin(t*34+i));const x=s*chance(i)*Math.min(own?620:230,side),h=-chance(i+50)*reach;if(i%6)glow(c,x,h,r,i%2?'#d8c8ff':'#bfe8ff');else star(c,x,h,r*3.2,'#d8d0ff')}
-  for(let i=0;i<14;i++){
-   const f=((t*1.7+chance(i>>1)*1.3)%1)*1.25,s=i%2?-1:1,x=s*(mix(.42,1,chance((i>>1)+20))*Math.min(own?420:170,side)),h=mix(-reach-60,0,f),l=60+50*chance(i>>1);if(f>1||t<.14||t>.84)continue;
-   const g=c.createLinearGradient(0,h-l,0,h);g.addColorStop(0,'#8a7bff00');g.addColorStop(1,'#e8f4ff');c.fillStyle=g;c.globalAlpha=.9*(1-f*.6);c.fillRect(x-1.1,h-l,2.2,l);star(c,x,h,9,'#bfe0ff')
-  }
-  c.globalAlpha=1
- });
+ heaven(96,step(.02,.16,t)*(1-close),['#d8c8ff','#bfe8ff','#d8d0ff']);
  ground('astral','#8a5cff','#ffd978',8,out((t-.04)*5)*(1-close*.4),t*1.2);
- // Eight pillars around the circle: the far ones first, the near ones after the gate.
- const pillars=front=>alpha(step(.16,.3,t)*(1-close),()=>add(()=>{for(let i=0;i<8;i++){
-  const a=(i+.5)*tau/8,z=Math.sin(a);if(z>0!==front)continue;
-  const x=Math.cos(a)*96,b=z*96*tilt,l=(84+22*Math.sin(t*20+Math.abs(Math.cos(a))*9))*tall*out((t-.16)*6),g=c.createLinearGradient(0,b-l,0,b);g.addColorStop(0,'#8a6bff00');g.addColorStop(.6,'#a07cffa0');g.addColorStop(1,'#ffffffe0');
-  c.fillStyle=g;c.fillRect(x-3.4,b-l,6.8,l);c.fillStyle='#ffffffb0';c.fillRect(x-.8,b-l*.8,1.6,l*.8);star(c,x,b-l*.82,9,'#ffe6a0');glow(c,x,b,15,'#b08aff',15*tilt)
- }}));
- pillars(false);
- add(()=>{glow(c,0,y,R*2.5,'#6a3cff');glow(c,0,y,R*1.7,'#3a8cff')});
+ // The gate opens in the ground: the player stands over the middle of a galaxy. Its
+ // wheels come down out of the sky, one after the other, and close around it.
+ add(()=>level(0,()=>{glow(c,0,0,R*2.1,'#6a3cff');glow(c,0,0,R*1.5,'#3a8cff')}));
  if(R>3){
-  c.save();c.translate(0,y);
-  c.save();c.beginPath();c.arc(0,0,R*.9,0,tau);c.clip();c.fillStyle='#0a0634';c.fillRect(-R,-R,R*2,R*2);
-  add(()=>{for(const [k,turn,a] of [[1.12,-t*5,1],[.66,-t*8,.5]]){c.save();c.rotate(turn);c.globalAlpha=a;const r=R*k;c.drawImage(spiralOf(),-r,-r,r*2,r*2);c.restore()}});c.restore();
-  for(const [big,k,turn] of [[true,1.12,t*1.1],[false,1.3,-t*1.6]]){c.save();c.rotate(turn);const r=R*k;c.drawImage(wheelOf(big),-r,-r,r*2,r*2);c.restore()}
-  c.restore()
+  level(0,()=>{
+   c.beginPath();c.arc(0,0,R*.9,0,tau);c.clip();c.fillStyle='#0a0634';c.fillRect(-R,-R,R*2,R*2);
+   add(()=>{for(const [k,turn,a] of [[1.12,-t*5,1],[.66,-t*8,.5]]){c.save();c.rotate(turn);c.globalAlpha*=a;const r=R*k;c.drawImage(spiralOf(),-r,-r,r*2,r*2);c.restore()}})
+  });
+  for(const [big,k,turn,from] of [[true,1.12,t*1.1,.1],[false,1.3,-t*1.6,.16]]){const come=clamp((t-from)/.16);alpha(come*2,()=>level(drop(come,far),()=>{c.rotate(turn);const r=122*fit*(1-close)*k;c.drawImage(wheelOf(big),-r,-r,r*2,r*2)}))}
  }
- shaft(mix(20,52,open),'#7a5cff','#d8ccff',0,.85*step(.1,.17,t)*(1-step(.22,.42,t)*.74)*(1-step(.8,.94,t)));
+ // Light stands on the rim, and stars come straight down onto it.
+ alpha(step(.2,.34,t)*(1-close),()=>add(()=>{for(let i=0;i<16;i++){
+  const a=(i+.5)*tau/16,l=(i%2?58:84)+14*Math.sin(t*20+i*tau/4);
+  post(a,R*1.02,l,.25,h=>{const g=c.createLinearGradient(0,0,0,-h);g.addColorStop(0,'#ffffffe0');g.addColorStop(.4,'#a07cffa0');g.addColorStop(1,'#8a6bff00');c.fillStyle=g;c.fillRect(-3,-h,6,h)});
+  const p=at(Math.cos(a)*R*1.02,Math.sin(a)*R*1.02);star(c,p.x,p.y,9,'#ffe6a0')
+ }}));
+ add(()=>{if(t>.14&&t<.84)for(let i=0;i<18;i++){const f=(t*1.7+chance(i)*1.3)%1,a=i*tau/18,q=at(Math.cos(a)*R*1.12,Math.sin(a)*R*1.12,(1-f)*far*.7);star(c,q.x,q.y,13*Math.sin(f*pi)*q.k,i%2?'#bfe0ff':'#ffe6a0')}});
+ shaft(mix(20,48,open),'#7a5cff','#d8ccff',.85*step(.1,.17,t)*(1-step(.22,.42,t)*.74)*(1-step(.8,.94,t)));
  reveal();
- // Worlds go around the gate on two level roads, half of them behind it at any time.
- const list=worlds.map((_,n)=>{const far=n%2,a=n*tau/6+t*(far?5.2:6.6),r=R*(far?1.72:1.36);return {n,x:Math.cos(a)*r,z:Math.sin(a),y:y+Math.sin(a)*r*.2,s:(13+5*(n%3))*fit*(1+.24*Math.sin(a))*wide}}).sort((a,b)=>a.z-b.z);
- for(const far of [1,0])alpha(.55*wide,()=>{c.beginPath();c.ellipse(0,y,R*(far?1.72:1.36),R*(far?1.72:1.36)*.2,0,0,pi);c.lineWidth=1.2;c.strokeStyle='#cbbcff';c.stroke()});
- for(const p of list)if(p.s>1){const hide=p.z<0&&Math.abs(p.x)<R*1.1;if(!hide)alpha(1,()=>{add(()=>glow(c,p.x,p.y,p.s*1.7,worlds[p.n][1]));c.drawImage(worldOf(p.n),-p.s*1.25+p.x,p.y-p.s,p.s*2.5,p.s*2)})}
- pillars(true);
+ // Worlds go around the gate on two roads.
+ for(const far2 of [1,0])alpha(.6*wide,()=>level(12,()=>{c.beginPath();c.arc(0,0,R*(far2?1.36:.72),0,tau);c.lineWidth=1.3;c.strokeStyle='#cbbcff';c.stroke()}));
+ for(let n=0;n<6;n++){const out2=n%2,a=n*tau/6+t*(out2?3.2:-4.4),r=R*(out2?1.36:.72),p=at(Math.cos(a)*r,Math.sin(a)*r,12),s=(out2?19:13)*(1+.14*(n%3))*fit*wide*p.k;if(s>1){add(()=>glow(c,p.x,p.y,s*1.8,worlds[n][1]));c.drawImage(worldOf(n),p.x-s*1.25,p.y-s,s*2.5,s*2)}}
  shock((t-.17)*3,'#a98bff');shock((t-.25)*3,'#ffd978',260);shock((t-.86)*7,'#ffffff',300);
- alpha((1-Math.abs(t-.17)/.045)*.7,()=>add(()=>glow(c,0,y,250,'#e8deff')));
- alpha(1-Math.abs(t-.88)/.07,()=>add(()=>{star(c,0,y,150*fit,'#cdbdff');glow(c,0,y,120,'#ffffff')}));
- sparks(44,{colors:['#c0a4ff','#8fe8ff','#ffe6a0'],wide:135*fit,high:Math.min(reach,300),fall:true,size:7})
+ alpha((1-Math.abs(t-.17)/.045)*.7,()=>add(()=>level(0,()=>glow(c,0,0,250,'#e8deff'))));
+ alpha(1-Math.abs(t-.88)/.07,()=>add(()=>level(0,()=>{star(c,0,0,170*fit,'#cdbdff');glow(c,0,0,120,'#ffffff')})));
+ sparks(44,{colors:['#c0a4ff','#8fe8ff','#ffe6a0'],wide:160*fit,high:230,fall:true,size:7})
 }
 
 const acts={phoenix,dragons,astral,...mythActs};
 // view: reach, low, left, right: how far the picture goes from the feet · tilt: how
-// round the ground looks · hero: somebody stands there and stays in sight · air: how high a Tele holds them · own: the player's own arrival takes the whole screen.
+// round the ground looks · far: how high the camera is · hero: somebody stands there and stays in sight · air: how high a Tele holds them · own: the player's own arrival takes the whole screen.
 export function paintGrand(c,key,t,view){
- const fit=clamp(Math.min(view.left,view.right)/172,.62,1),tall=clamp((view.reach-14)/290,.55,1);
- c.save();c.lineCap=c.lineJoin='round';acts[key](c,t,{...view,fit,tall});c.restore()
+ // The whole of it fits into the picture of the one who arrives. A friend's is as large as life.
+ const fit=view.own?clamp(Math.min(view.left,view.right,Math.max(view.reach,view.low)/view.tilt)/178,.6,1):1;
+ c.save();c.lineCap=c.lineJoin='round';acts[key](c,t,{...view,fit});c.restore()
 }
 // Draws the small pictures ahead of time, while a loading screen is still up.
 export function warmGrand(key){
  if(!Object.hasOwn(acts,key))return;
  const c=document.createElement('canvas').getContext('2d');
- for(const t of [.2,.6])paintGrand(c,key,t,{reach:300,low:60,left:200,right:200,tilt:.5,own:true})
+ for(const t of [.2,.6])paintGrand(c,key,t,{reach:300,low:60,left:200,right:200,tilt:1,own:true})
 }

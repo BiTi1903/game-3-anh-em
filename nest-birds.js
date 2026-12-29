@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=e847cf0e7ca2';
+import * as T from './three.module.min.js?v=eb3d18c27d5d';
 // A few small birds on the fence around the yard. They look about, change places now and
 // then and fly up when somebody comes close. One mesh for all of them, by day and in dry
 // weather only. nest-scene.js moves them once a drawn frame.

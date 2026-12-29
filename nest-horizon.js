@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=e847cf0e7ca2';
+import * as T from './three.module.min.js?v=eb3d18c27d5d';
 // The world far below and around the islands of Tổ Ấm: a valley with a river, lakes,
 // fields and woods, and mountains that rise out of the mist around it. One mesh and one
 // draw. Its colours follow the sky, so at night it is a dark shape with a few lit

@@ -1,12 +1,12 @@
 // Every button of the tank. A tap that changes the save goes through commit.
-import {dishes} from './fish-food.js?v=e847cf0e7ca2';
-import {reefHints} from './play-guide.js?v=e847cf0e7ca2';
-import {fishAction} from './world.js?v=e847cf0e7ca2';
-import {evolve} from './reef-numbers.js?v=e847cf0e7ca2';
-import {biomes,fishUpgrade,pairing,schoolMatches} from './aquarium.js?v=e847cf0e7ca2';
-import {rewardTap} from './scene-ui.js?v=e847cf0e7ca2';
-import {homeGoal} from './home-goal.js?v=e847cf0e7ca2';
-import {btn,closeBook,fishName} from './fish-words.js?v=e847cf0e7ca2';
+import {dishes} from './fish-food.js?v=eb3d18c27d5d';
+import {reefHints} from './play-guide.js?v=eb3d18c27d5d';
+import {fishAction} from './world.js?v=eb3d18c27d5d';
+import {evolve} from './reef-numbers.js?v=eb3d18c27d5d';
+import {biomes,fishUpgrade,pairing,schoolMatches} from './aquarium.js?v=eb3d18c27d5d';
+import {rewardTap} from './scene-ui.js?v=eb3d18c27d5d';
+import {homeGoal} from './home-goal.js?v=eb3d18c27d5d';
+import {btn,closeBook,fishName} from './fish-words.js?v=eb3d18c27d5d';
 
 export function fishTaps(app){
  const {

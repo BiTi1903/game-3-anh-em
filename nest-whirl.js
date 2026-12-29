@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=e847cf0e7ca2';
+import * as T from './three.module.min.js?v=eb3d18c27d5d';
 // Deep below the islands turns a galaxy: arms of gas with thousands of stars in them.
 // It has a place in the world, so it slides past the edge of the land when the camera
 // moves. By day the same whirl is a sea of pearl-coloured cloud.

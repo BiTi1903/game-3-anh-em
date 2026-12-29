@@ -1,9 +1,9 @@
 // The camera of Tổ Ấm. From above it is a map: the land stays under the fingers
 // that move it. The rear camera turns with the walk. In first person the
 // player looks around from eye height without orbiting the character.
-import {deeper} from './nest-fronts.js?v=e847cf0e7ca2';
-import {items} from './nest-data.js?v=e847cf0e7ca2';
-import {covers,edge,footprint,kindAt,lean,storey,wallHigh} from './nest-rules.js?v=e847cf0e7ca2';
+import {deeper} from './nest-fronts.js?v=eb3d18c27d5d';
+import {items} from './nest-data.js?v=eb3d18c27d5d';
+import {covers,edge,footprint,kindAt,lean,storey,wallHigh} from './nest-rules.js?v=eb3d18c27d5d';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=(dt,rate)=>1-Math.exp(-dt*rate);
 export const turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // How much each camera takes in, in degrees: [screen on its side, held upright].
@@ -102,13 +102,36 @@ export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false
   }
   goal.dist=dist;glide=null;limit()
  }
- function pose(){
-  stand();if(!tour)return;
+ function pose(){stand();if(tour)sail();if(high)climb()}
+ function sail(){
   // On the way there and back the camera rises a little, over whatever stands between.
   const u=tour.k*tour.k*(3-2*tour.k),{at,on,look,rot}=tour;
   rot.copy(camera.quaternion);at.copy(camera.position).lerp(on,u);at.y+=Math.sin(Math.PI*u)*7;
   camera.position.copy(on);camera.lookAt(look);camera.quaternion.copy(rot.slerp(camera.quaternion,u));camera.position.copy(at);
   camera.fov=fov+((see.w<see.h?58:46)-fov)*u;camera.updateProjectionMatrix()
+ }
+ // A Tele is seen from straight above: circles on the ground are round, and what
+ // comes down from the sky comes down on the player. It lies over whatever camera is in use.
+ // at: the spot on the ground · hold: seconds until it goes back by itself, or when the player walks.
+ let high=null;
+ function above(at,{now=false,hold=0}={}){
+  if(!at){if(high)high.on=false;return}
+  const k=now?1:high?.k||0;high={x:at.x,y:at.y,z:at.z,on:true,k,till:hold?time()+hold*1000:0,rot:camera.quaternion.clone(),dist:9}
+ }
+ function climb(){
+  const u=high.k*high.k*(3-2*high.k),tall=see.w<see.h?1:0,wide=lenses.land[tall],t=Math.tan(wide*Math.PI/360),p=Math.PI/2-1e-4;
+  // As much of the ground as the largest effect covers.
+  const d=high.dist=Math.max(2.75/t,2.15/(t*see.w/see.h)),at=camera.position,x=at.x,y=at.y,z=at.z;high.rot.copy(camera.quaternion);
+  camera.position.set(high.x+Math.sin(eye.yaw)*Math.cos(p)*d,high.y+Math.sin(p)*d,high.z+Math.cos(eye.yaw)*Math.cos(p)*d);camera.lookAt(high.x,high.y,high.z);
+  camera.quaternion.copy(high.rot.slerp(camera.quaternion,u));
+  camera.position.set(x+(camera.position.x-x)*u,y+(camera.position.y-y)*u,z+(camera.position.z-z)*u);
+  camera.fov=camera.fov+(wide-camera.fov)*u;camera.updateProjectionMatrix()
+ }
+ function soar(dt,who){
+  if(!high)return;
+  if(high.till&&high.on&&(time()>high.till||who&&Math.hypot(who.x-high.x,who.z-high.z)>.35))high.on=false;
+  high.k=clamp(high.k+(high.on?dt/.42:-dt/.7),0,1);
+  if(!high.on&&!high.k){high=null;camera.fov=fov;camera.updateProjectionMatrix()}
  }
  // Leave the player for a moment and go to see something far away. sight(look,on,tall)
  // fills in what to look at and from where, and answers the seconds that are left, or
@@ -126,6 +149,7 @@ export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false
   if(tour.back&&!tour.k){tour=null;camera.fov=fov;camera.updateProjectionMatrix()}
  }
  function stand(){
+  if(high&&camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
   const p=clamp(eye.pitch,-1.5,1.55),c=Math.cos(p),d=chase?Math.min(eye.dist,boom):eye.dist,low=chase?eye.y-1:-1e9;
   const far=d>100?Math.ceil((d+230)/100)*100:300;
   if(camera.far!==far){camera.far=far;camera.updateProjectionMatrix()}
@@ -136,7 +160,7 @@ export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false
   camera.position.set(eye.x+Math.sin(eye.yaw)*c*d,Math.max(low,eye.y+Math.sin(p)*d),eye.z+Math.cos(eye.yaw)*c*d);camera.lookAt(eye.x,eye.y,eye.z)
  }
  const aimed=()=>goal.pitch+rise+lift;
- const moving=()=>!!tour||!!glide||late||fov!==lens()||Math.abs(goal.x-eye.x)+Math.abs(goal.y-eye.y)+Math.abs(goal.z-eye.z)+Math.abs(goal.dist-eye.dist)*.3+Math.abs(turn(goal.yaw-eye.yaw))*4+Math.abs(aimed()-eye.pitch)*4>.004;
+ const moving=()=>!!tour||!!high&&high.k!==+high.on||!!glide||late||fov!==lens()||Math.abs(goal.x-eye.x)+Math.abs(goal.y-eye.y)+Math.abs(goal.z-eye.z)+Math.abs(goal.dist-eye.dist)*.3+Math.abs(turn(goal.yaw-eye.yaw))*4+Math.abs(aimed()-eye.pitch)*4>.004;
  function widen(k){const to=lens();if(fov===to)return;fov=k===1||Math.abs(to-fov)<.05?to:fov+(to-fov)*k;camera.fov=fov;camera.updateProjectionMatrix()}
  function resize(w,h,ox,oy,inset){
   Object.assign(see,{w,h,ox,oy,half:Math.tan(lens()*Math.PI/360)});Object.assign(free,{w:Math.max(120,w-inset.left-inset.right),h:Math.max(120,h-inset.top-inset.bottom)});
@@ -230,7 +254,7 @@ export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false
   goal.x+=(da*c-db*s)*far;goal.z+=(-da*s-db*c)*far
  }
  function step(dt,now,who,hidden){
-  travel(dt);
+  travel(dt);soar(dt,who);
   if(glide){
    const slow=Math.exp(-dt*4.4);for(const k in glide){goal[k]+=glide[k]*dt;glide[k]*=slow}limit();
    if(Math.hypot(glide.x,glide.z)<eye.dist*.012&&Math.abs(glide.yaw)+Math.abs(glide.pitch)<.03)glide=null
@@ -240,7 +264,7 @@ export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false
   settle(dt)
  }
  return {
-  eye,goal,pose,moving,watch,embrace,ordinary(){vast=0;aloft=false},get touring(){return !!tour},drop(){const q=tour;if(!q)return;tour=null;camera.fov=fov;camera.updateProjectionMatrix();if(!q.back)q.done?.()},limit,resize,settle,step,show,hold,orbit,drag,fits,overview,framePiece,stopGlide(){glide=null},
+  eye,goal,pose,moving,watch,above,get high(){return high},embrace,ordinary(){vast=0;aloft=false},get touring(){return !!tour},drop(){const q=tour;if(!q)return;tour=null;camera.fov=fov;camera.updateProjectionMatrix();if(!q.back)q.done?.()},limit,resize,settle,step,show,hold,orbit,drag,fits,overview,framePiece,stopGlide(){glide=null},
   get chase(){return chase},get mode(){return mode},
   // Another camera, or the same one for something larger. near, far: how close
   // and how far the fingers can bring it.
