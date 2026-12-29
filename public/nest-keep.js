@@ -44,6 +44,8 @@ export function nestKeep(app){
   count();app.bar();if(ui.mode==='build')app.drawer()
  }
  function jump(from,to){
+  // A way that is not paid yet is what undo takes away first.
+  if(from===ui.past&&ui.trial?.key==='lane'){app.untry();tone('undo');app.drawer();return}
   if(!from.length)return;
   // A house that is only on show at another place goes back first.
   if(app.putBack()){tone('undo');app.drawer();return}

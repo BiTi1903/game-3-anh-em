@@ -59,7 +59,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 ## Đợt gần nhất
 
 - Tổ Ấm: đi ra và đặt đồ lên hai đảo vườn trước cổng, đồ đi theo đảo khi lên cấp (PR 163). Chưa thử trên điện thoại thật.
-- Tổ Ấm: tự xây lối đi ra cổng, 16 kiểu mặt đường, vẽ và xóa bằng tay (PR 162). Mốc cấp nhà là số tạm. Chưa thử trên điện thoại thật.
+- Tổ Ấm: tự xây lối đi ra cổng (PR 162), nay 26 kiểu có viền và đồ nhỏ hai bên, tính vàng theo ô 1 x 1 m, xem trước rồi mới trả (PR 166). Giá và mốc cấp nhà là số tạm. Chưa thử trên điện thoại thật.
 - Tổ Ấm: máy không có GPU vẽ nhanh hơn khoảng 30%, vào nhà dựng từng bước, cầm và đặt đồ hết tính lại cả sân, hình giữ nguyên (PR 159). Xem mái, Chọn mái nhanh khoảng gấp đôi, nút hiện trước cảnh 3D (PR 161). Chưa thử trên điện thoại thật.
 - Ba mức đồ họa Thấp 30, Vừa 60, Cao 90 FPS, tự chọn theo máy, chỉnh riêng bóng đổ và khử răng cưa (PR 160). Chưa thử trên điện thoại thật và màn hình trên 60 Hz.
 - Tổ Ấm: camera xem trọn nhà không cắt đỉnh mái, mỗi kiểu nhà có hai khoảnh vườn riêng trước đảo, cảnh nền xa cho cả máy không có card đồ họa (PR 157). Chưa thử trên điện thoại thật.

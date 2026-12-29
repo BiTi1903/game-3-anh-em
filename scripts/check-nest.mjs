@@ -100,19 +100,23 @@ test('The way to the gate is drawn with a finger, changes its surface and is kep
  for(const [name,width,height] of [['ngang',844,390],['doc',390,844]]){
   const p=await open(t,{width,height},{coins:900,nest:{start:0,level:3,plan:packs[0].plan}});await press(p,'[data-mode=build]');await press(p,'[data-tab=path]');await still(p);
   assert.deepEqual(await faults(p),[]);assert.equal(await p.locator('[data-lane][aria-pressed=true]').getAttribute('data-lane'),'auto');await snap(p,'loi-'+name);
-  // The way that finds itself puts on another surface, and a shut one says when it opens.
-  await press(p,'[data-path="5"]');let {nest}=await saved(p);assert.equal(nest.plan.p,5);assert.equal(nest.plan.q,undefined);
-  await press(p,'[data-path="14"]');assert.match(await p.locator('#toast').textContent(),/mở ở nhà cấp 10/);assert.equal((await saved(p)).nest.plan.p,5);
+  // Another surface along the way that finds itself is on show first, with its price.
+  await press(p,'[data-path="5"]');await still(p);assert.match(await p.locator('.nsLaneBill').innerText(),/16 vàng/);assert.deepEqual(await faults(p),[]);await snap(p,'loi-gia-'+name);let {nest,coins}=await saved(p);assert.equal(nest.plan.q,undefined);assert.equal(coins,900);
+  await press(p,'.nsLaneBill [data-do=untry]');await still(p);assert.equal(await p.locator('.nsLaneBill').count(),0);assert.equal(await p.locator('[data-lane][aria-pressed=true]').getAttribute('data-lane'),'auto');
+  await press(p,'[data-path="14"]');assert.match(await p.locator('#toast').textContent(),/mở ở nhà cấp 10/);assert.equal((await saved(p)).nest.plan.p,undefined);
   // A finger over the grass goes on from the way that is there.
   await press(p,'[data-path="4"]');await press(p,'[data-pen=wide]');await drag(p,await at(p,-4.5,0,5.5),await at(p,4.5,0,5.5));await still(p);
-  ({nest}=await saved(p));assert.ok(nest.plan.q.length>12);assert.equal(await p.locator('[data-lane][aria-pressed=true]').getAttribute('data-lane'),'own');await snap(p,'loi-ve-'+name);
+  assert.equal((await saved(p)).nest.plan.q,undefined);await press(p,'[data-do=payLane]');await still(p);
+  ({nest,coins}=await saved(p));const paid=nest.lanes[4]*12;assert.ok(nest.lanes[4]>10);assert.equal(coins,900-paid);assert.equal(await p.locator('.nsLaneBill').count(),0);assert.ok(nest.plan.q.length>12);assert.equal(await p.locator('[data-lane][aria-pressed=true]').getAttribute('data-lane'),'own');await snap(p,'loi-ve-'+name);
   const all=nest.plan.q.join();
   // The eraser cuts through it, and the way back brings it again.
   await press(p,'[data-pen=off]');await drag(p,await at(p,-4.5,0,5.5),await at(p,-1,0,5.5));await still(p);assert.notEqual((await saved(p)).nest.plan.q.join(),all);
+  // What was taken up can be laid somewhere else for nothing.
+  assert.match(await p.locator('[data-path="4"] small').innerText(),/Còn \d+ ô/);
   await press(p,'[data-do=undo]');await still(p);assert.equal((await saved(p)).nest.plan.q.join(),all);
   await press(p,'[data-lane=none]');await still(p);assert.deepEqual((await saved(p)).nest.plan.q,[]);
   await press(p,'[data-lane=own]');await still(p);assert.equal((await saved(p)).nest.plan.q.join(),all);
-  await press(p,'[data-lane=auto]');await still(p);assert.equal((await saved(p)).nest.plan.q,undefined);assert.deepEqual(await faults(p),[])
+  await press(p,'[data-lane=auto]');await still(p);assert.equal((await saved(p)).nest.plan.q,undefined);assert.equal((await saved(p)).coins,900-paid);assert.deepEqual(await faults(p),[])
  }
 });
 test('A piece is put on the garden in front of the gate, and the player walks out there',async t=>{

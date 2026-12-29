@@ -1,19 +1,26 @@
 import {numbers,table} from './numbers.js';
 // The ways a player lays over the lawn of Tổ Ấm: which surfaces there are, the squares
 // of half a metre a finger covers, and how a plan keeps them. No drawing here.
-// `edge` runs along both sides. `soft` fades into the grass. `glow` shines after dark.
-// A plan keeps the place in this list, so new ones go to the end.
+// `edge` runs along both sides: blocks, rails or loose things, `trim` is what grows or
+// stands on the grass next to it. `soft` fades into the grass. `glow` shines after dark.
+// `steps` lays single pieces a step apart instead of a surface. `price` is gold for one
+// square metre. A plan keeps the place in this list, so new ones go to the end.
 export const paths=[null,
- {name:'Đường đất',pattern:'soil',a:'#a87748',b:'#7d5532',soft:.5,level:1},{name:'Đá bước trên cỏ',pattern:'plain',a:'#c9c4b8',b:'#a8a294',steps:true,level:1},
- {name:'Sỏi trắng',pattern:'gravel',a:'#e4ddcf',b:'#b3a994',edge:['stones',0xb9b3a6],level:1},{name:'Ván gỗ',pattern:'deck',a:'#c79a68',b:'#a67b4c',edge:['curb',0x8a5f38],level:1},
- {name:'Gạch đỏ',pattern:'brick',a:'#c4623f',b:'#d9b79a',edge:['brick',0xa94f32],level:2},{name:'Đá lát sân',pattern:'stone',a:'#d3cfc5',b:'#a29d92',edge:['curb',0xb9ad99],level:3},
- {name:'Cát và vỏ sò',pattern:'sand',a:'#ebcb8c',b:'#cfa45c',soft:.35,edge:['shells',0xffe3dc],level:3},{name:'Đá phiến rêu',pattern:'flags',a:'#a9adb0',b:'#6f8f58',soft:.15,level:4},
- {name:'Đá cuội phố cổ',pattern:'cobble',a:'#9aa0a8',b:'#5f656d',edge:['curb',0x7f858d],level:5},{name:'Xương cá đỏ gạch',pattern:'herring',a:'#b9765a',b:'#e4cdb8',edge:['brick',0x8f4f3a],level:6},
- {name:'Cánh hoa rơi',pattern:'petalfall',a:'#ff9fc0',b:'#ff6d9e',soft:.55,level:7},{name:'Ngọc bích',pattern:'jade',a:'#7cc4a0',b:'#e6fff1',edge:['gold',0xdff5e8],level:8},
- {name:'Cẩm thạch viền vàng',pattern:'marble',a:'#ddd8cf',b:'#6f6863',edge:['gold',0xf7f1e3],level:9},{name:'Thảm đỏ hoàng gia',pattern:'redcarpet',a:'#b3202c',b:'#e7b64c',edge:['gold',0xc99a3a],level:10},
- {name:'Đường sao đêm',pattern:'starpath',a:'#262f63',b:'#9fd4ff',edge:['glow',0x9fd4ff],glow:true,level:11},{name:'Cực quang',pattern:'aurora',a:'#141c4a',b:'#4dffb8',edge:['glow',0x8affd6],glow:true,level:12}
+ {name:'Đường đất',pattern:'soil',a:'#a87748',b:'#7d5532',soft:.5,trim:['tuft',0x6fa84c],price:3,level:1},{name:'Đá bước trên cỏ',pattern:'plain',a:'#c9c4b8',b:'#a8a294',steps:'stone',price:6,level:1},
+ {name:'Sỏi trắng',pattern:'pebbles',a:'#cfc8ba',b:'#8f8776',edge:['stones',0xb9b3a6],price:8,level:1},{name:'Ván gỗ',pattern:'planks',a:'#b98a5a',b:'#4f351f',edge:['log',0x8a5f38],price:12,level:1},
+ {name:'Gạch đỏ',pattern:'bricks',a:'#b4573a',b:'#cdb79f',edge:['brick',0x9a4630],price:16,level:2},{name:'Đá lát sân',pattern:'slabs',a:'#b7b0a2',b:'#7d8a66',edge:['block',0xa79f90],trim:['tuft',0x6fa84c],price:20,level:3},
+ {name:'Cát và vỏ sò',pattern:'shore',a:'#ecd09a',b:'#c99b58',soft:.35,edge:['shells',0xffe3dc],price:18,level:3},{name:'Đá phiến rêu',pattern:'flags',a:'#a9adb0',b:'#6f8f58',soft:.15,trim:['fern',0x5f9a4e],price:24,level:4},
+ {name:'Đá cuội phố cổ',pattern:'cobble',a:'#8d929a',b:'#4c5159',edge:['block',0x7f858d],price:28,level:5},{name:'Xương cá đỏ gạch',pattern:'chevron',a:'#b9765a',b:'#5e4236',edge:['brick',0x8f4f3a],trim:['bloom',0xff936e],price:36,level:6},
+ {name:'Cánh hoa rơi',pattern:'petalfall',a:'#ff9fc0',b:'#ff6d9e',soft:.55,trim:['bloom',0xff9fc2],price:45,level:7},{name:'Ngọc bích',pattern:'nephrite',a:'#6fbf98',b:'#e6fff1',edge:['gold',0xbfe3cf],price:90,level:8},
+ {name:'Cẩm thạch viền vàng',pattern:'carrara',a:'#cfc9be',b:'#7d756f',edge:['gold',0xe6dccb],trim:['topiary',0x3f8a45],price:110,level:9},{name:'Thảm đỏ hoàng gia',pattern:'redcarpet',a:'#a51c28',b:'#e7b64c',edge:['gold',0xc99a3a],trim:['rope',0xb3202c],price:130,level:10},
+ {name:'Đường sao đêm',pattern:'starpath',a:'#262f63',b:'#9fd4ff',edge:['glow',0x9fd4ff],trim:['star',0xffe39c],glow:true,price:160,level:11},{name:'Cực quang',pattern:'aurora',a:'#141c4a',b:'#4dffb8',edge:['glow',0x8affd6],trim:['crystal',0x7dffd6],glow:true,price:200,level:12},
+ {name:'Khoanh gỗ nở hoa',pattern:'plain',a:'#b98a5a',b:'#8a5f38',steps:'wood',trim:['bloom',0xfff4c7],price:14,level:2},{name:'Gạch bông Đông Dương',pattern:'encaustic',a:'#ece2cc',b:'#3f7f86',edge:['block',0xb98a63],trim:['pot',0xb9573a],price:32,level:4},
+ {name:'Lá phong thu',pattern:'maples',a:'#e2652c',b:'#d98a2b',soft:.5,trim:['tuft',0xd9a13c],price:38,level:5},{name:'Suối cá koi',pattern:'brook',a:'#3fa7b8',b:'#d8fbff',edge:['stones',0x9aa09a],trim:['reed',0x5f9a4e],price:75,level:7},
+ {name:'Đá mặt trăng',pattern:'plain',a:'#dfe6ff',b:'#9fb4ff',steps:'moon',trim:['star',0xcfe0ff],price:85,level:8},{name:'Vảy rồng vàng',pattern:'dragon',a:'#2f8a72',b:'#d8a63a',edge:['gold',0x8f2f24],trim:['lantern',0xf4572f],price:120,level:9},
+ {name:'Thảm mây bồng',pattern:'clouds',a:'#d5defa',b:'#8ea4de',edge:['puff',0xffffff],trim:['star',0xffe39c],price:140,level:10},{name:'Pha lê cầu vồng',pattern:'gems',a:'#8fd8ff',b:'#b79bff',edge:['glow',0xffb3ea],trim:['crystal',0xc6a4ff],glow:true,price:180,level:11},
+ {name:'Dải ngân hà',pattern:'galaxy',a:'#1a1650',b:'#6a4bd8',edge:['glow',0xd9a4ff],trim:['planet',0xffc98a],glow:true,price:240,level:13},{name:'Lá sen trên nước',pattern:'brook',a:'#2f8f9a',b:'#cfeff0',steps:'lotus',edge:['stones',0x8f958f],trim:['reed',0x5f9a4e],price:95,level:8}
 ];
-table('nest.paths',{area:'nest',title:'Tổ Ấm · Kiểu lối đi',note:'Lối đi không tốn vàng, chỉ để ngắm. Đổi mốc không làm mất lối đã vẽ.',name:p=>p.name},paths,{level:['Mở ở cấp nhà',{step:1,min:1}]});
+table('nest.paths',{area:'nest',title:'Tổ Ấm · Kiểu lối đi',note:'Giá tính theo ô 1 x 1 mét. Ô đã mua dùng lại được khi xóa hoặc vẽ chỗ khác. Đổi giá hay mốc không làm mất lối đã vẽ.',name:p=>p.name},paths,{price:['Giá mỗi ô',{unit:'vàng',step:1}],level:['Mở ở cấp nhà',{step:1,min:1}]});
 // How wide one stroke is, in metres.
 export const pens=numbers('nest.pens',{area:'nest',title:'Tổ Ấm · Bút vẽ lối đi'},{
  slim:[.9,'Nét hẹp',{unit:'m',min:.6,max:6,step:.1}],mid:[1.5,'Nét vừa',{unit:'m',min:.6,max:6,step:.1}],wide:[2.6,'Nét rộng',{unit:'m',min:.6,max:6,step:.1}]
@@ -77,4 +84,14 @@ export function stretchPath(list,old,lot){
 }
 // What the way of a home without a choice looks like, for whoever goes on drawing it.
 export const pathAt=level=>level<3?1:level<6?3:level<12?6:13;
+// Ways are bought by the square metre, four of the squares above. What a list of a plan
+// covers, surface by surface.
+export function areaOf(list){
+ const out={};if(Array.isArray(list))for(let n=0;n+3<list.length;n+=4){const w=list[n+2],id=list[n+3];if(paths[id]&&Number.isInteger(w)&&w>0&&w<=H)out[id]=(out[id]||0)+w}
+ for(const id in out)out[id]=Math.ceil(out[id]/4);return out
+}
+// The most of each that any of these plans needs.
+export function areasOf(plans){const out={};for(const p of plans)for(const [id,n] of Object.entries(areaOf(p?.q)))out[id]=Math.max(out[id]||0,n);return out}
+// The surface of a level comes with enough squares for the way to the door.
+export const laneGift=numbers('nest.laneGift',{area:'nest',title:'Tổ Ấm · Ô lối đi được tặng'},{each:[1.4,'Ô tặng cho mỗi mét chiều sâu đất',{unit:'ô',min:0,max:20,step:.1}]});
 export const openPaths=level=>paths.map((p,i)=>i).filter(i=>i&&paths[i].level<=level);
