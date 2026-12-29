@@ -1,13 +1,13 @@
-import {openSky} from './nest-weather.js?v=6affde55c18f';
-import {allowed,isShare,mostAllowed,shareOf} from './nest-share.js?v=6affde55c18f';
-import {isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,squares,levels,jobs,shine,moving,cosy,rooms as roomKinds,rails} from './nest-data.js?v=6affde55c18f';
-import {vipAllowed} from './nest-vip.js?v=6affde55c18f';
-import {fairLadder,isPrize} from './nest-ladder.js?v=6affde55c18f';
-import {findsOf,validFinds} from './nest-finds.js?v=6affde55c18f';
-import {manors,isManor,renewals,laterFor} from './nest-manors.js?v=6affde55c18f';
-import {isSong} from './nest-songs.js?v=6affde55c18f';
-import {cell,edge,int,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js?v=6affde55c18f';
-export {cell,edge,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js?v=6affde55c18f';
+import {openSky} from './nest-weather.js?v=7f56da0e51dd';
+import {allowed,isShare,mostAllowed,shareOf} from './nest-share.js?v=7f56da0e51dd';
+import {isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,squares,levels,jobs,shine,moving,cosy,rooms as roomKinds,rails} from './nest-data.js?v=7f56da0e51dd';
+import {vipAllowed} from './nest-vip.js?v=7f56da0e51dd';
+import {fairLadder,isPrize} from './nest-ladder.js?v=7f56da0e51dd';
+import {findsOf,validFinds} from './nest-finds.js?v=7f56da0e51dd';
+import {manors,isManor,renewals,laterFor} from './nest-manors.js?v=7f56da0e51dd';
+import {isSong} from './nest-songs.js?v=7f56da0e51dd';
+import {cell,edge,int,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js?v=7f56da0e51dd';
+export {cell,edge,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js?v=7f56da0e51dd';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
 // owns and how cosy a home is. The server uses validNest, so nothing here may
 // touch the page. How a guest judges a room is in nest-orders.js.
@@ -305,8 +305,8 @@ const plans=[
   for(let x=-5;x<5;x++)setTile(home,0,x,0,20);
   open(-2,0,0,1);open(-4,0,0,12);open(-1,0,0,12);open(-4,-4,0,12);open(3,-4,0,12);open(-5,-2,1,12);open(1,-2,1,4);open(3,0,0,12);open(5,-3,1,12);
   put('chong',-3.9,-3.4);put('mamcom',-3.9,-3.4,0,{y:.42});put('phich',-4.55,-3.5,0,{y:.42});put('rugstripe',-3.8,-1.2,90,{c:1});put('gachbong',-4.35,-1.7,90);put('gachbong',-4.35,-.7,90);put('stool',-3.45,-1.2);put('quatcoc',-3.45,-1.2,90,{y:.42});put('dongho',-2.4,-3.94,0,{y:1.4});put('nonla',-1.55,-3.94,0,{y:1.5});put('longden',-3.2,-1.6,0,{y:1.9});
-  put('counter',-.42,-3.64);put('stovewood',.44,-3.6);put('table2',-.6,-1.5);put('chair',-1.35,-1.5,90);put('chair',.15,-1.5,270);put('sencup',-.6,-1.5,0,{y:.75,s:80});put('pot',-.45,-3.66,0,{y:.88});put('ceilfan',-.9,-2.4,0,{y:2.24});
-  put('bed1',4.4,-2.9,0,{c:15});put('night',3.55,-3.7);put('lamptable',3.55,-3.7,0,{y:.52});put('wardrobe',1.74,-3.64);put('desk',1.75,-.45,180);put('chair',1.75,-1.05);put('books',1.5,-.4,170,{y:.74});put('deskkit',2.05,-.45,180,{y:.755});put('slippers',3.62,-2.1,90);put('rugrun',3.6,-1.2,0,{s:80});
+  put('counter',-.42,-3.64);put('stovewood',.44,-3.6);put('table2',-.6,-1.5);put('chair',-1.35,-1.5,90);put('chair',.15,-1.5,270);put('sencup',-.6,-1.5,0,{y:.75,s:80});put('pot',-.45,-3.66,0,{y:.88});put('ceilfan',-.9,-2.4,0,{y:2.24});put('wallcab',-.42,-3.94,0,{y:1.5});put('basket',-1.3,-3.6);put('shoebox',-.35,-.28,180);
+  put('bed1',4.4,-2.9,0,{c:15});put('night',3.55,-3.7);put('lamptable',3.55,-3.7,0,{y:.52});put('wardrobe',1.74,-3.64);put('desk',1.75,-.45,180);put('chair',1.75,-1.05);put('books',1.5,-.4,170,{y:.74});put('deskkit',2.05,-.45,180,{y:.755});put('backpack',2.75,-.35,200);put('curtain',3.5,-3.94,0,{y:.3,c:15});put('cushions',4.4,-2.35,0,{y:.5});put('slippers',3.62,-2.1,90);put('rugrun',3.6,-1.2,0,{s:80});
   put('trada',2.6,1.9);put('lu',-4.6,.55);put('xemay',4.35,2.2,215);put('chuoi',-4.9,3.4);put('caumay',5.2,4.2);put('caumay',-2.9,4.2);put('caumay',.3,4.2);put('stones',-1.5,1.6);put('stones',-1.45,2.6,90);put('stones',-1.5,3.6);put('stones',-.4,3.45,60);put('stones',.7,3.2,20);put('stones',1.8,3.25,70);put('stones',2.9,3.3,10);put('sencup',4.7,.5,0,{s:120});put('longdenday',-1.5,.07,0,{y:2.05});put('gardenlamp',-.4,2.6);
   home.roof=[1,1]
  }),extra:{succulent:2,phao:1,longden:1,rugs:1,books:1},skins:['w30','f10','f20','o12']}

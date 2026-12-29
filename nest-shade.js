@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=6affde55c18f';
+import * as T from './three.module.min.js?v=7f56da0e51dd';
 // The shadow picture of a home in two layers. Walls, trees and furniture that stand
 // still are drawn into it once and kept aside. After that only what moves is drawn
 // over a copy of them, so a walk through a full home costs the shadow of one person

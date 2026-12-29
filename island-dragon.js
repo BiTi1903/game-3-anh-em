@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=6affde55c18f';
+import * as T from './three.module.min.js?v=7f56da0e51dd';
 
 // The dragon of a rank 5 island. One skin follows a curve around the palace:
 // `along` runs from the head (0) to the tail (1), and `position` is the offset

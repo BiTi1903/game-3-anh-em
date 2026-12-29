@@ -1,12 +1,12 @@
-import {art,farmIcon} from './farm-art.js?v=6affde55c18f';
-import {button,span} from './farm-controls.js?v=6affde55c18f';
-import {legend} from './legend.js?v=6affde55c18f';
-import {versus} from './versus.js?v=6affde55c18f';
-import {work} from './farm-numbers.js?v=6affde55c18f';
-import {petNames} from './pet-names.js?v=6affde55c18f';
-import {eggs,crops,awakenCrops,habitats,routes,foodTrades,lodging,gilding,helping,bondStep,awakenCost,heldFood,larder,millRate,points,pointsText,seedCost,syrupFood,homeFor} from './farm.js?v=6affde55c18f';
-import {trialProgress} from './pet-trials.js?v=6affde55c18f';
-import {mystery} from './mystery-egg.js?v=6affde55c18f';
+import {art,farmIcon} from './farm-art.js?v=7f56da0e51dd';
+import {button,span} from './farm-controls.js?v=7f56da0e51dd';
+import {legend} from './legend.js?v=7f56da0e51dd';
+import {versus} from './versus.js?v=7f56da0e51dd';
+import {work} from './farm-numbers.js?v=7f56da0e51dd';
+import {petNames} from './pet-names.js?v=7f56da0e51dd';
+import {eggs,crops,awakenCrops,habitats,routes,foodTrades,lodging,gilding,helping,bondStep,awakenCost,heldFood,larder,millRate,points,pointsText,seedCost,syrupFood,homeFor} from './farm.js?v=7f56da0e51dd';
+import {trialProgress} from './pet-trials.js?v=7f56da0e51dd';
+import {mystery} from './mystery-egg.js?v=7f56da0e51dd';
 
 const chip=type=>'<span class="resource r-'+type+'" aria-hidden="true"><i></i></span>';
 const range=list=>{const a=Math.min(...list),b=Math.max(...list);return a===b?String(a):a+' đến '+b};

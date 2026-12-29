@@ -1,8 +1,8 @@
-import * as T from './three.module.min.js?v=6affde55c18f';
-import {walls,floors,grounds} from './nest-data.js?v=6affde55c18f';
-import {dress} from './nest-paint.js?v=6affde55c18f';
-import {N,M,tau,tone,petals,starAt,rare,tall as tallRare,gloss as rareGloss,night as rareNight} from './nest-patterns.js?v=6affde55c18f';
-import {manorSkins,manorTall,manorGloss,manorNight,clear} from './nest-manor-skins.js?v=6affde55c18f';
+import * as T from './three.module.min.js?v=7f56da0e51dd';
+import {walls,floors,grounds} from './nest-data.js?v=7f56da0e51dd';
+import {dress} from './nest-paint.js?v=7f56da0e51dd';
+import {N,M,tau,tone,petals,starAt,rare,tall as tallRare,gloss as rareGloss,night as rareNight} from './nest-patterns.js?v=7f56da0e51dd';
+import {manorSkins,manorTall,manorGloss,manorNight,clear} from './nest-manor-skins.js?v=7f56da0e51dd';
 const tall=new Set([...tallRare,...manorTall]),gloss={...rareGloss,...manorGloss},night={...rareNight,...manorNight};
 // Wallpaper, floors and grass, drawn on a canvas. One picture covers two metres
 // and repeats without a seam. Swatches in the panels use the same pictures.
@@ -89,7 +89,7 @@ export function texture(canvas){
 }
 // Rich floors calm down from far away, so that small pieces and steps stand out. Near the
 // player the picture is whole: only its smaller copies move towards their mean colour.
-const busy={sunlotus:.5,tidepearl:.36};
+const busy={sunlotus:.5,tidepearl:.15};
 export function calmer(t,k){
  const mean=document.createElement('canvas').getContext('2d',{willReadFrequently:true});mean.canvas.width=mean.canvas.height=1;mean.imageSmoothingQuality='high';mean.drawImage(shrunk(t.image,8),0,0,1,1);
  const [r,g,b]=mean.getImageData(0,0,1,1).data,list=[t.image];

@@ -1,10 +1,10 @@
-import {handCatalog,handTabs,handAccess} from './hand-fashion.js?v=6affde55c18f';
-import {options,fits} from './closet.js?v=6affde55c18f';
-import {items,access} from './wardrobe.js?v=6affde55c18f';
-import {foods,rewards,earned} from './recipes.js?v=6affde55c18f';
-import {milestones,rank} from './growth.js?v=6affde55c18f';
-import {symbol} from './symbols.js?v=6affde55c18f';
-import {slotArt} from './slot-rail.js?v=6affde55c18f';
+import {handCatalog,handTabs,handAccess} from './hand-fashion.js?v=7f56da0e51dd';
+import {options,fits} from './closet.js?v=7f56da0e51dd';
+import {items,access} from './wardrobe.js?v=7f56da0e51dd';
+import {foods,rewards,earned} from './recipes.js?v=7f56da0e51dd';
+import {milestones,rank} from './growth.js?v=7f56da0e51dd';
+import {symbol} from './symbols.js?v=7f56da0e51dd';
+import {slotArt} from './slot-rail.js?v=7f56da0e51dd';
 
 // A prize wears the picture of its tab in the wardrobe. The other slots of a
 // group share one.

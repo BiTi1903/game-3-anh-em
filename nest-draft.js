@@ -1,8 +1,8 @@
 // What a finger changes in the building: rooms, walls, floors, doors and paint.
-import {items,openings} from './nest-data.js?v=6affde55c18f';
-import {cell,deckOnly,edge,lotOf,roomsOf,storey} from './nest-rules.js?v=6affde55c18f';
-import {canCarry,inWay,layFloor,layRoom,layWall,reach,span,sweep,upstairsFalls,wallRun,wipe} from './nest-hands.js?v=6affde55c18f';
-import {floorBeside,freeWay,meetRoom,meetWall,openUp,pushWall,stretch} from './nest-joins.js?v=6affde55c18f';
+import {items,openings} from './nest-data.js?v=7f56da0e51dd';
+import {cell,deckOnly,edge,lotOf,roomsOf,storey} from './nest-rules.js?v=7f56da0e51dd';
+import {canCarry,inWay,layFloor,layRoom,layWall,reach,span,sweep,upstairsFalls,wallRun,wipe} from './nest-hands.js?v=7f56da0e51dd';
+import {floorBeside,freeWay,meetRoom,meetWall,openUp,pushWall,stretch} from './nest-joins.js?v=7f56da0e51dd';
 
 // Why a door or a window cannot go here, or '' when it can.
 export function doorTrouble(home,f,w,id){
