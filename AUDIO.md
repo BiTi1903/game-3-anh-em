@@ -48,6 +48,8 @@ Kiểm tra: `node --test tests/sound.test.mjs`. Sau `npm run build:github`, `nod
 
 ## Nguồn
 
+Kèn của từng xe Tổ Ấm (`h.<mã xe>`) do `scripts/sound/horns.py` tính ra: phẩm Thường và Đẹp là chuông, còi bóp, tiếng bíp, Cao cấp có hai nốt, Quý hiếm có hợp âm hoặc điệu riêng, Siêu phẩm là cả câu nhạc có tiếng vang. Xe mới phải thêm kèn ở đây, `tests/sound.test.mjs` báo nếu thiếu, trùng hoặc sai phẩm.
+
 Tiếng khởi động của sáu siêu xe (`o.hyper`, `o.limo`, `o.wyrm`, `o.nova`) do `scripts/sound/cars.py` tính ra, không dùng bản thu nào.
 
 Chỉ dùng bản thu CC0 hoặc thuộc phạm vi công cộng. Tên, tác giả và địa chỉ từng bản nằm ở `scripts/sound/sources.json`.

@@ -37,6 +37,7 @@ Cách làm, công thức và nguồn bản thu nằm ở [AUDIO.md](../../AUDIO.
 | `scripts/sound/fetch.py` | Tải bản thu gốc |  |
 | `scripts/sound/fx.py` | Nút, vườn, bếp, trò nhỏ |  |
 | `scripts/sound/guard.py` | Vườn Hộ Vệ |  |
+| `scripts/sound/horns.py` | Kèn riêng của từng xe Tổ Ấm, phẩm càng cao càng nhiều bè, không dùng bản thu |  |
 | `scripts/sound/keys.py` | Tám bộ tiếng nhạc cụ từ kho VCSL |  |
 | `scripts/sound/more.py` | Bản thu thêm cho tiếng hay nghe, sấm, rồng gầm, cá voi |  |
 | `scripts/sound/pack.py` | Đóng gói và ghi `sound-list.js` |  |

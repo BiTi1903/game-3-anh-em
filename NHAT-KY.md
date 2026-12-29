@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: mỗi xe một tiếng kèn theo phẩm (PR 000)
+
+- 40 xe có kèn mới, không xe nào trùng xe nào. Trước đây gần hết ô tô dùng chung một tiếng.
+- Phẩm thấp là chuông, còi bóp, tiếng bíp. Cao cấp có hai nốt. Quý hiếm có hợp âm hoặc điệu riêng. Siêu phẩm có cả câu nhạc và tiếng vang: Long Xa Hoàng Đế thổi kèn cung đình, Hỏa Long gầm rồi thổi tù và, Phi Thuyền có tiếng vọt không gian.
+- Ngựa, trâu vẫn kêu tiếng của mình. Xe cảnh sát và xe kem giữ tiếng cũ vì đã riêng. Xe cứu hỏa hết dùng chung còi với xe cảnh sát.
+- Tiếng do máy tính tạo ra, không dùng bản thu. Vào Tổ Ấm tải thêm khoảng 450 KB một lần, sau đó giữ trên máy.
+- Đã đo từng tiếng trên máy ảo. Chưa ai nghe bằng tai, chưa thử hai điện thoại thật.
+
 ## 29/12/2026 · Tổ Ấm: nút bật tắt đèn cả nhà (PR 173)
 
 - Tắt đèn cả nhà thì tháp, vòm, cửa sổ, cổng, đèn lối đi và đèn viền đảo cũng tắt. Trước đây chỉ đồ đạc tắt, từ PR 172 tháp còn sáng rõ hơn nên nhà trông như chưa tắt.

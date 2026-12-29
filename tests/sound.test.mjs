@@ -8,6 +8,7 @@ import {soundscape} from '../public/sound.js';
 import {sceneOf,packsFor,sceneAir,places} from '../public/sound-scene.js';
 import {between,deck} from '../public/sound-chance.js';
 import {rides} from '../public/nest-play.js';
+import {items} from '../public/nest-data.js';
 import {startOf,hornOf} from '../public/nest-acts.js';
 import {instruments,keyboard,nearest} from '../public/sound-keys.js';
 import {kitOn,padAt,padFor,pads} from '../public/nest-drums.js';
@@ -41,9 +42,9 @@ test('Every clip in the list is in its pack, and every pack is one the game can 
 });
 test('A pack stays small enough for a phone on a slow connection',async()=>{
  // The keys of an instrument are only fetched by somebody who sits down at it.
- let total=0,keys=0;
- for(const name of await readdir(folder)){const size=(await load(name.replace('.bin',''))).byteLength;if(name.startsWith('keys-'))keys+=size;else total+=size;assert.ok(size<420*1024,name+' '+size)}
- assert.ok(total<8*1024*1024,String(total));assert.ok(keys<2*1024*1024,String(keys))
+ let total=0,keys=0,horns=0;
+ for(const name of await readdir(folder)){const size=(await load(name.replace('.bin',''))).byteLength;if(name.startsWith('keys-'))keys+=size;else if(['horn','call'].includes(name.replace('.bin','')))horns+=size;else total+=size;assert.ok(size<420*1024,name+' '+size)}
+ assert.ok(total<8*1024*1024,String(total));assert.ok(horns<500*1024,String(horns));assert.ok(keys<2*1024*1024,String(keys))
 });
 test('Every recorded key is in its pack, and a key between two recordings bends the nearest',async()=>{
  assert.deepEqual(Object.keys(recorded).sort(),[...instruments].sort());
@@ -190,7 +191,11 @@ test('Each place has its own air, and a match or a video has none',()=>{
 });
 test('Every vehicle has a sound for setting off and one for its horn',()=>{
  for(const id of Object.keys(rides))for(const name of [startOf(id),hornOf(id)])assert.notEqual(clipOf(name),'tap',id+' '+name);
- assert.equal(hornOf('police'),'o.siren');assert.equal(hornOf('car'),'o.horn');assert.equal(startOf('xemay'),'o.motor');assert.equal(hornOf('pony'),'o.whinny')
+ assert.equal(hornOf('police'),'o.siren');assert.equal(startOf('xemay'),'o.motor');assert.equal(hornOf('pony'),'o.whinny');
+ // No two share a horn, and the rarest have the long calls.
+ assert.equal(new Set(Object.keys(rides).map(hornOf)).size,Object.keys(rides).length);
+ for(const id of Object.keys(rides))if(hornOf(id).startsWith('h.'))assert.equal(packOf(hornOf(id)),items[id].tier===4?'call':'horn',id);
+ for(const pack of ['horn','call'])for(const name of packs[pack].split(' '))assert.ok(rides[name.slice(2)],name)
 });
 // Places on screen by selector, and every recording the scene starts there.
 function stage(...open){
