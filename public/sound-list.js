@@ -9,7 +9,9 @@ export const packs={
  boss:'g.bigdown g.stomp g.wave g.big g.omen g.portal g.tide g.ebb g.gale g.erupt g.bolt g.win g.lose g.boss0 g.boss1 g.boss2 g.boss3 g.boss4 g.boss5 g.boss6 g.boss7 g.honey g.root g.freeze g.eclipse g.ink g.vault',
  tune:'t.piano:4 t.grand:3 t.guitar:3 t.drums:3 t.flute:3 t.radio:3 t.arcade:3 t.swing t.fountain',
  yard:'o.motor o.car o.horn o.bike o.heli o.plane o.burner o.skate o.siren o.sleigh o.whinny o.moo o.icecream o.boing:2 o.basket o.slide o.tom:2 o.door o.doorbell o.snow o.hyper o.wyrm o.limo o.nova',
- sky:'o.thunder:5 o.dragon:3 o.whale:3'
+ sky:'o.thunder:5 o.dragon:3 o.whale:3',
+ horn:'h.bicycle h.trike h.kickscooter h.skateboard h.ebike h.tandem h.scooter h.xemay h.xichlo h.sportbike h.foodcart h.tuktuk h.golfcart h.car h.pickup h.tractor h.jeep h.firetruck h.digger h.camper h.hotrod h.convertible h.bus h.hbumper h.gcloud',
+ call:'h.racecar h.carriage h.sleigh h.airballoon h.helicopter h.biplane h.coralgt h.tide h.auroragt h.panthergt h.neptunegt h.royallimo h.diamondgt h.dragongt h.novagt'
 };
 // The air of a place: seconds of its loop, then what lives there and in how many takes.
 export const airs={
