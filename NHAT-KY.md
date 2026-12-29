@@ -2,6 +2,18 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: máy không có GPU đi nhanh hơn, vào nhà bớt khựng (PR 159)
+
+- Theo báo cáo hiệu suất trên `f7cd5cb`, chỉ sửa mục đo lại thấy đúng, không giảm nét, không bớt chi tiết.
+- Bộ vẽ CPU: chỉ tính màu và độ sâu cho tam giác thật sự hiện, vẽ từ gần ra xa để một điểm không bị tô nhiều lần, giữ màu đã tô khi tường mở ra lúc xoay. Ảnh so với bản cũ lệch nhiều nhất một điểm ảnh.
+- Nhà thử 640 món, đi trong sân: mỗi khung từ khoảng 38 còn 27 ms. CPU chậm 4 lần từ 5,8 lên khoảng 8 khung mỗi giây, chậm 2 lần từ 11 lên 15.
+- Nhịp vẽ không còn rơi thẳng từ 20 xuống 11 khung khi một khung lâu quá 55 ms, mà giãn dần.
+- Vào nhà: đảo, tường, mái, đồ dựng thành nhiều bước sau màn tải. Đoạn khựng dài nhất ở CPU chậm 4 lần từ khoảng 430 còn 260 ms. Tổng thời gian tải gần như cũ.
+- Thao tác bớt khựng, cả máy có card đồ họa: cầm, đặt, bật đèn, sơn trước đây tính lại ánh sáng mọi đèn và từ PR 152 dựng lại cả lối đi, cỏ hoa. Nay chỉ tính lại phần đổi. Nhà thử 327 món: mỗi lần cầm hoặc đặt từ khoảng 85 còn 25 ms, đổi sang nhìn mái từ 85 còn 5 ms. Bản đồ sáng giống hệt bản cũ trên 28 sân thử.
+- Sửa lỗi cảnh đứng im khi nhà có mái cung điện mà đồ ngoài sân chắn hết lối vào.
+- Không làm: hạ độ phân giải, mẫu ít chi tiết ở xa, bớt lớp trong suốt, vì làm hình kém đi.
+- Đo trên máy ảo. Chưa thử trên điện thoại thật và máy có card đồ họa.
+
 ## 29/12/2026 · Ba mức đồ họa kèm FPS, chỉnh bóng và răng cưa (PR 160)
 
 - Cài đặt có Thấp 30 FPS, Vừa 60 FPS, Cao tối đa 90 FPS và Tự động theo cấu hình máy. Mức Cao giữ nguyên đồ họa cũ. Mức Thấp trước đây chạy tới 60 FPS, nay 30.

@@ -213,6 +213,29 @@ test('cached scenery matches full renders after camera, visibility, lighting and
  cached.renderer.dispose();full.renderer.dispose()
 });
 
+test('scenery drawn from near to far looks as if drawn in its own order',()=>{
+ const target=()=>{
+  const ctx={createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(image){this.frame=image.data}},renderer=software({getContext:()=>ctx},false);
+  renderer.setSize(144,80);return {ctx,renderer}
+ };
+ const sorted=target(),plain=target(),scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1.8,.1,60),all=[];
+ const put=(geometry,color,[x,y,z],turn=0,more={})=>{const m=new T.Mesh(geometry,new T.MeshLambertMaterial({color,...more}));m.position.set(x,y,z);m.rotation.y=turn;all.push(m);scene.add(m);return m};
+ // The far ones first, a picture on a wall in the same plane, one that is quite
+ // hidden, one around the eye, glass in the middle of the row and a mirrored one.
+ put(new T.PlaneGeometry(30,30).rotateX(-Math.PI/2),0x66aa55,[0,-1,0]);
+ put(new T.PlaneGeometry(4,3),0xddccbb,[0,.5,-6]);put(new T.PlaneGeometry(1.5,1),0xaa3322,[.4,.5,-6]);put(new T.PlaneGeometry(1,1.5),0x2233aa,[0,.5,-6]);
+ put(new T.SphereGeometry(.4,12,8),0xffffff,[0,.4,-9]);put(new T.TorusGeometry(1,.3,8,20).toNonIndexed(),0xffbb22,[-1.5,0,-4],.4);
+ put(new T.BoxGeometry(1,1,1),0x88ccff,[1.4,-.5,-3.5],.6,{opacity:.4});put(new T.BoxGeometry(.6,2,.6),0x775544,[1.2,0,-5]);
+ put(new T.BoxGeometry(1,1,1),0xff66aa,[-.6,-.6,-3],.3).scale.x=-1;put(new T.BoxGeometry(3,.2,3),0x334455,[0,-.9,0]);
+ sorted.renderer.setStatic(...all);
+ for(let i=0;i<16;i++){
+  cam.position.set(Math.sin(i*.7)*1.5,.4,1-i*.1);cam.rotation.y=Math.sin(i)*.3;
+  if(i===8){all[7].rotation.y=.5;all[8].material.color.set(0x11ff44);sorted.renderer.setStatic(...all)}
+  for(const {renderer} of [sorted,plain])renderer.render(scene,cam);
+  assert.ok(Buffer.from(sorted.ctx.frame).equals(Buffer.from(plain.ctx.frame)),'frame '+i)
+ }
+});
+
 test('merging duplicate vertices keeps every triangle and colour in place',()=>{
  const {position,normal}=new T.SphereGeometry(1,24,16).toNonIndexed().attributes,data=[],order=[];
  for(let i=0;i<position.count;i++){
@@ -287,6 +310,9 @@ test('Without a GPU the scene moves faster only while something moves and the de
  run(1,20,true);assert.equal(clock.fps,20);
  run(6,20,false);assert.ok(clock.fps<12,'and so does the moment after a walk');
  run(1,20,true);assert.equal(clock.fps,20);
+ // Pictures a little too slow for that pace lengthen the wait, not by half at once.
+ run(30,60,true);assert.ok(clock.fps>14&&clock.fps<15);
+ run(30,20,true);assert.equal(clock.fps,20);
  // A device that falls behind goes back and does not flicker between the two.
  run(20,80,true);assert.ok(clock.fps<12);
  run(20,20,true);assert.ok(clock.fps<12);
