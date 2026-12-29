@@ -1,17 +1,17 @@
 // What the lobby shows around the character: header, dock, name plates and the room.
-import {kickButton} from './kick.js?v=eb3d18c27d5d';
-import {showScenery} from './fashion-scenes.js?v=eb3d18c27d5d';
-import {emblem} from './farm-art.js?v=eb3d18c27d5d';
-import {giftIcon} from './resources.js?v=eb3d18c27d5d';
-import {farmDay} from './farm.js?v=eb3d18c27d5d';
-import {giftReady,reachesEggs} from './mystery-egg.js?v=eb3d18c27d5d';
-import {missions} from './growth.js?v=eb3d18c27d5d';
-import {evolution} from './player.js?v=eb3d18c27d5d';
-import {offline} from './profile.js?v=eb3d18c27d5d';
-import {serverNow} from './clock.js?v=eb3d18c27d5d';
-import {levelProgress} from './experience.js?v=eb3d18c27d5d';
-import {isOpen} from './journey.js?v=eb3d18c27d5d';
-import {drawFaces,face,ic} from './art.js?v=eb3d18c27d5d';
+import {kickButton} from './kick.js?v=e3c7d9dd0cef';
+import {showScenery} from './fashion-scenes.js?v=e3c7d9dd0cef';
+import {emblem} from './farm-art.js?v=e3c7d9dd0cef';
+import {giftIcon} from './resources.js?v=e3c7d9dd0cef';
+import {farmDay} from './farm.js?v=e3c7d9dd0cef';
+import {giftReady,reachesEggs} from './mystery-egg.js?v=e3c7d9dd0cef';
+import {missions} from './growth.js?v=e3c7d9dd0cef';
+import {evolution} from './player.js?v=e3c7d9dd0cef';
+import {offline} from './profile.js?v=e3c7d9dd0cef';
+import {serverNow} from './clock.js?v=e3c7d9dd0cef';
+import {levelProgress} from './experience.js?v=e3c7d9dd0cef';
+import {isOpen} from './journey.js?v=e3c7d9dd0cef';
+import {drawFaces,face,ic} from './art.js?v=e3c7d9dd0cef';
 
 export function lobbyFront(app){
  const {ui,user,$,playerName,resetMissions,drawFame,drawNest,save,fmt,esc,act,toast,tone,me,owner,people}=app;

@@ -1,58 +1,15 @@
-import * as T from './three.module.min.js?v=eb3d18c27d5d';
-import {kit,shade} from './nest-kit.js?v=eb3d18c27d5d';
-import {serverNow} from './clock.js?v=eb3d18c27d5d';
-import {spine,whales} from './nest-whale.js?v=eb3d18c27d5d';
-import {between,flights,flyway,halfTime,headAt,steady} from './nest-flyway.js?v=eb3d18c27d5d';
+import * as T from './three.module.min.js?v=e3c7d9dd0cef';
+import {kit} from './nest-kit.js?v=e3c7d9dd0cef';
+import {serverNow} from './clock.js?v=e3c7d9dd0cef';
+import {spine,whales} from './nest-whale.js?v=e3c7d9dd0cef';
+import {breeze,dragon,dragonParts,hinge,reach} from './nest-dragon.js?v=e3c7d9dd0cef';
+import {between,flights,flyway,halfTime,headAt,steady} from './nest-flyway.js?v=e3c7d9dd0cef';
 // The travellers of the sky: a golden dragon crosses it by day and roars, a galaxy
 // whale and her calf glide by at night and sing. Both are modelled stretched out
 // straight, nose to +z, and bent along their way in every picture, so the body
 // follows the head like a real one.
-const tau=Math.PI*2,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,u)=>a+(b-a)*u,soft=u=>u*u*(3-2*u);
+const tau=Math.PI*2,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
 const ease=(u,a,b)=>soft(clamp((u-a)/(b-a)));
-
-// ---- The dragon -------------------------------------------------------------------
-// z from 0 to -22 is the body. Everything in front of z=0 is the head and stays stiff.
-const long=22,girth=v=>(v<.1?mix(.6,.92,soft(v/.1)):v<.42?.92+.1*Math.sin((v-.1)/.32*Math.PI):.92*(1-soft((v-.42)/.58))**.8+.07);
-function dragonParts(low){
- const k=kit(41,low?.62:1),gold=0xf59a12,deep=0xb4460f,cream=0xffe3a6,fire=0xe22c1c,ember=0xf56a12,horn=0xfff0cf,jade=0x37c2a0;
- // Back and belly, a seam between them.
- k.weave((u,w)=>{const a=(u-.5)*tau*.7,r=girth(w);return [Math.sin(a)*r,Math.cos(a)*r*1.06,-w*long]},18,low?40:64,gold,true);
- k.weave((u,w)=>{const a=Math.PI+(u-.5)*tau*.34,r=girth(w)*.985;return [Math.sin(a)*r,Math.cos(a)*r*1.02,-w*long]},8,low?40:64,cream,true);
- // Flames along the spine, and a plume at the end.
- const n=low?26:46;for(let i=0;i<n;i++){const u=(i+.6)/n,z=-u*long*.965,h=(.86+.3*Math.sin(i*2.4))*(1-u*.42),r=girth(u);k.face([[0,r*.9,z+.42],[0,r+h*.62,z-.1],[0,r+h,z-.85*(.8+h*.4)],[0,r+h*.24,z-.42],[0,r*.86,z-.5]],i%2?fire:ember,true)}
- for(let i=0;i<9;i++){const a=(i-4)*.33,s=1.9+.8*Math.cos(a*1.4);k.face([[0,0,-long+.35],[Math.sin(a)*.5,Math.cos(a)*.14+Math.sin(a*2)*.1,-long-.5*s],[Math.sin(a)*1.15,Math.cos(a*2)*.2,-long-1.25*s],[Math.sin(a)*.28,-.06,-long-.62*s]],[fire,ember,0xffc24a][i%3],true)}
- // Four legs, folded back in flight.
- for(const [z,s] of [[-5,1],[-12.6,.94]])for(const x of [-1,1])k.at(x*.72,-.42,z,{s},()=>{
-  k.ball(x*.1,0,0,.44,.6,.68,gold,12);k.rod(x*.16,-.2,-.1,x*.5,-.95,-.75,.3,gold,{top:.2,s:9});k.rod(x*.5,-.95,-.75,x*.56,-1.02,.18,.19,gold,{top:.15,s:9});k.ball(x*.56,-1.02,.3,.24,.17,.28,gold,10);
-  for(const q of [-1,0,1])k.rod(x*.56+q*.15,-1.04,.42,x*.56+q*.24,-1.24,.86,.075,horn,{top:.012,s:6});
-  for(let i=0;i<3;i++)k.face([[x*.5,-.84-.1*i,-.8],[x*(.62+.1*i),-.55-.16*i,-1.55],[x*.5,-1.02,-.72]],i%2?ember:fire,true)
- });
- // ---- Head, a good deal larger than life so that its face is read from afar.
- k.at(0,.1,-.1,{s:1.42},()=>{
- k.ball(0,.02,.1,.74,.7,.86,gold,18);k.ball(0,.16,.62,.66,.5,.72,gold,16);
- k.at(0,.02,1.42,()=>{k.ball(0,0,0,.46,.33,.86,gold,16);k.ball(0,-.1,.02,.44,.2,.84,cream,14);for(const x of [-1,1]){k.ball(x*.2,.18,.68,.17,.14,.18,shade(gold,.18),10);k.ball(x*.23,.2,.83,.07,.05,.05,deep,8);k.rod(x*.3,-.1,.5,x*.3,-.42,.56,.062,horn,{top:.006,s:6});k.rod(x*.36,-.12,-.05,x*.37,-.28,-.02,.045,horn,{top:.006,s:5})}});
- k.ball(0,.36,1.02,.2,.13,.42,shade(gold,.25),10);
- for(const x of [-1,1]){
-  // Eyes that glow, below a flaming brow.
-  k.ball(x*.5,.4,.78,.2,.21,.24,[0xfffbe6,'gloss'],12);k.ball(x*.6,.41,.88,.115,.15,.13,[jade,'glow'],10);k.ball(x*.67,.42,.93,.045,.1,.055,[0x10202a,'gloss'],8);
-  k.at(x*.45,.66,.78,{rz:-x*.42},()=>k.ball(0,0,0,.3,.07,.28,deep,10));k.face([[x*.36,.62,1.0],[x*.72,.72,.62],[x*.86,1.02,.02],[x*.5,.74,.4]],fire,true);
-  // Antlers with two branches.
-  k.tube([[x*.3,.6,.28],[x*.46,1.08,-.02],[x*.62,1.52,-.5],[x*.92,1.94,-.78]],.13,horn,{steps:9,s:8,end:.02});k.tube([[x*.5,1.18,-.1],[x*.84,1.44,-.02],[x*1.02,1.76,.06]],.085,horn,{steps:6,s:7,end:.015});k.tube([[x*.6,1.48,-.46],[x*.5,1.8,-.72],[x*.52,2.06,-1.02]],.07,horn,{steps:5,s:6,end:.012});
-  // Ears, cheeks and a mane of flames.
-  k.face([[x*.58,.42,.2],[x*1.12,.78,-.2],[x*1.42,.7,-.72],[x*.96,.42,-.42],[x*.62,.2,-.05]],jade,true);
-  for(let i=0;i<(low?6:9);i++){const a=.35+i*.27,s=1.25+.42*((i*7)%3),r=.62,X=x*Math.sin(a)*r,Y=Math.cos(a)*r*1.02;k.face([[X*.8,Y*.8,.3],[X*1.5+x*.05,Y*1.5,-.35],[X*1.9,Y*1.75+.1,-.6-s],[X*1.25,Y*1.2,-.55-s*.45],[X*.7,Y*.7,-.4]],[fire,ember,0xffb63c][i%3],true)}
-  // Whiskers reach back beside the body and wave with it.
-  k.tube([[x*.4,-.04,2.02],[x*1.15,.18,1.75],[x*1.6,.34,.4],[x*1.5,.12,-1.8],[x*1.85,.3,-4.2]],.062,0xffd76a,{steps:low?10:18,s:5,end:.008})
- }
- for(let i=0;i<5;i++)k.face([[(i-2)*.12,-.3,.4],[(i-2)*.2,-.95-.12*(i%2),-.15],[(i-2)*.22,-1.25+.12*Math.abs(i-2),-.95],[(i-2)*.1,-.62,-.2]],i%2?ember:0xffc24a,true);
- });
- // ---- The jaw turns around its hinge.
- const jaw=kit(42,low?.62:1);jaw.at(0,-.07,.68,{s:1.42},()=>{jaw.ball(0,-.1,.72,.38,.15,.84,gold,14);jaw.ball(0,.0,.74,.31,.08,.72,0xb0303a,12);jaw.ball(0,.06,.62,.15,.05,.52,0xff8d8d,10);
- for(const x of [-1,1]){jaw.rod(x*.25,0,1.28,x*.26,.26,1.32,.052,horn,{top:.006,s:6});jaw.rod(x*.3,0,.72,x*.31,.17,.74,.04,horn,{top:.006,s:5})}
- for(let i=0;i<3;i++)jaw.face([[(i-1)*.12,-.2,1.2],[(i-1)*.22,-.74+.1*Math.abs(i-1),1.02],[(i-1)*.18,-1.05+.16*Math.abs(i-1),.5],[(i-1)*.08,-.24,.72]],i===1?0xffc24a:ember,true)
- });
- return [k.finish(false).solid,jaw.finish(false).solid]
-}
 
 // ---- The whale ----------------------------------------------------------------------
 // Rows from the nose to the tail: place, half width, height above and below the middle.
@@ -87,8 +44,8 @@ const dustF=`uniform vec3 uOne,uTwo;varying float vA,vPick;void main(){vec2 q=gl
 // One creature as a mesh whose points follow a line in space.
 function creature(parts,material,{pivot=null,reach}){
  let n=0,m=0;for(const g of parts){n+=g.attributes.position.count;m+=g.index.count}
- const rest=new Float32Array(n*3),nor=new Float32Array(n*3),rgb=new Float32Array(n*3),flag=new Uint8Array(n),index=n>65535?new Uint32Array(m):new Uint16Array(m);let at=0,to=0;
- for(const [i,g] of parts.entries()){rest.set(g.attributes.position.array,at*3);nor.set(g.attributes.normal.array,at*3);rgb.set(g.attributes.color.array,at*3);flag.fill(i,at,at+g.attributes.position.count);for(const x of g.index.array)index[to++]=x+at;at+=g.attributes.position.count;g.dispose()}
+ const rest=new Float32Array(n*3),nor=new Float32Array(n*3),sway=new Float32Array(n),rgb=new Float32Array(n*3),flag=new Uint8Array(n),index=n>65535?new Uint32Array(m):new Uint16Array(m);let at=0,to=0;
+ for(const [i,g] of parts.entries()){rest.set(g.attributes.position.array,at*3);nor.set(g.attributes.normal.array,at*3);rgb.set(g.attributes.color.array,at*3);if(g.attributes.coat)for(let v=0;v<g.attributes.coat.count;v++)sway[at+v]=g.attributes.coat.array[v*4+3];flag.fill(i,at,at+g.attributes.position.count);for(const x of g.index.array)index[to++]=x+at;at+=g.attributes.position.count;g.dispose()}
  const g=new T.BufferGeometry(),pos=new T.BufferAttribute(new Float32Array(n*3),3).setUsage(T.DynamicDrawUsage),dir=new T.BufferAttribute(new Float32Array(n*3),3).setUsage(T.DynamicDrawUsage);
  g.setAttribute('position',pos);g.setAttribute('normal',dir);g.setAttribute('color',new T.BufferAttribute(rgb,3));g.setAttribute('rest',new T.BufferAttribute(rest,3));g.setIndex(new T.BufferAttribute(index,1));g.boundingSphere=new T.Sphere(new T.Vector3(),1e4);g.boundingBox=new T.Box3(new T.Vector3(-1e4,-1e4,-1e4),new T.Vector3(1e4,1e4,1e4));
  const mesh=new T.Mesh(g,material);mesh.frustumCulled=false;mesh.raycast=()=>{};mesh.visible=false;
@@ -97,12 +54,13 @@ function creature(parts,material,{pivot=null,reach}){
   mesh,frames,count,
   // line(d,out): the place d units behind the nose. bend(point): a last turn of
   // fins, given the straight point. open: how wide the jaw is.
-  pose(line,scale,{open=0,roll=0,bend=null}={}){
+  pose(line,scale,{open=0,roll=0,time=0,bend=null}={}){
    const step=spine(frames,count,reach,line,scale,roll),ca=Math.cos(open),sa=Math.sin(open);
    const P=pos.array,N=dir.array,F=frames,stiff=front/step;
    for(let v=0;v<n;v++){
     const o=v*3;let a=rest[o],b=rest[o+1],c=rest[o+2],e=nor[o],f=nor[o+1],h=nor[o+2];
     if(flag[v]&&pivot){const u=b-pivot[1],w=c-pivot[2];b=pivot[1]+u*ca-w*sa;c=pivot[2]+u*sa+w*ca;const m=f*ca-h*sa;h=f*sa+h*ca;f=m}
+    if(sway[v]){const [x,y]=breeze(c,time);a+=x*sway[v];b+=y*sway[v]}
     if(bend){const r=bend(a,b,c);b+=r}
     let i=clamp((front-c)/step,0,count-1.001),along=0;
     // In front of the neck everything hangs on the one frame of the neck.
@@ -118,16 +76,6 @@ function creature(parts,material,{pivot=null,reach}){
   end(){g.dispose();material.dispose()}
  }
 }
-// Scales on the dragon's back and rings on its belly, painted where it is lit.
-function scaly(material){
- material.onBeforeCompile=s=>{
-  s.vertexShader='attribute vec3 rest;varying vec3 vRest;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRest=rest;');
-  s.fragmentShader='varying vec3 vRest;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-  if(vRest.z<.3&&length(vRest.xy)<1.12){float w=atan(vRest.x,vRest.y),g=smoothstep(.40,.46,abs(w)/6.283);vec2 q=vec2(w*3.4,vRest.z*2.1);q.y+=.5*mod(floor(q.x),2.);vec2 f=fract(q)-.5;float d=length(vec2(f.x,f.y-.18)*vec2(1.,.86)),edge=smoothstep(.40,.56,d),ring=smoothstep(.8,.98,abs(fract(vRest.z*1.7)*2.-1.));diffuseColor.rgb*=mix(mix(1.18,.62,edge),mix(1.03,.74,ring),step(2.2,abs(w)));}`)
- };
- return material
-}
-
 // The way comes from nest-flyway.js. homes(): the land of the homes in sight, the one in
 // the middle first. clock(): the time that all players share. say('dragon'|'whale'):
 // time to be heard.
@@ -137,9 +85,9 @@ export function beasts({group,low,cpu,camera,homes,say,clock=serverNow}){
  function get(kind){
   if(made[kind])return made[kind];
   const whale=kind==='whale';
-  const material=()=>cpu?new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}):scaly(low?new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,emissive:0x3a1c06}):new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.4,metalness:.16,envMapIntensity:.45,emissive:0x1c0c02}));
+  const material=()=>new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
   const some=pod.slice(0,low||cpu?2:4),school=whale&&!cpu?whales({low}):null;
-  const list=school?some.map((_,i)=>school.one(i)):whale?some.map(()=>creature(whaleParts(),material(),{reach:[2.95,6.9]})):[creature(dragonParts(low),material(),{reach:[3.4,long+3.4],pivot:[0,-.07,.68]})];
+  const list=school?some.map((_,i)=>school.one(i)):whale?some.map(()=>creature(whaleParts(),material(),{reach:[2.95,6.9]})):[cpu?creature(dragonParts(2),material(),{reach,pivot:hinge}):dragon({low})];
   for(const c of list){if(!school)c.mesh.renderOrder=1;group.add(c.mesh)}
   let dust=null;
   if(!cpu){
@@ -199,7 +147,7 @@ export function beasts({group,low,cpu,camera,homes,say,clock=serverNow}){
    }else{
     const c=q.list[0],open=Math.max(...calls.map(at=>ease(s-at,0,.22)*(1-ease(s-at,2,2.8))));
     const line=(d,to)=>{const x=head-d,f=ease(d,0,5*k)*.75+.25;P.way.place(x,to,w);to.addScaledVector(w,Math.sin(x/(4.6*k)+1-time*.5)*1.6*k*f*wave);to.y+=Math.sin(x/(3.5*k)-time*.9)*2.1*k*f*wave;return to};
-    c.pose(line,k,{open:.09+.62*open,roll:-out*.3+Math.sin(time*.8)*.22*wave});c.mesh.visible=true;P.open=open
+    c.pose(line,k,{open:.09+.62*open,roll:-out*.3+Math.sin(time*.8)*.22*wave,time:t%3600});c.mesh.visible=true;P.open=open
    }
    if(q.dust)trail(q,P,dt,px)
   },

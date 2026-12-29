@@ -1,6 +1,6 @@
-import {hairOf,shirtOf} from './garment-colors.js?v=eb3d18c27d5d';
-import {skinPaint,eyes} from './closet.js?v=eb3d18c27d5d';
-import {seas} from './arena-config.js?v=eb3d18c27d5d';
+import {hairOf,shirtOf} from './garment-colors.js?v=e3c7d9dd0cef';
+import {skinPaint,eyes} from './closet.js?v=e3c7d9dd0cef';
+import {seas} from './arena-config.js?v=e3c7d9dd0cef';
 
 const navy='#142045',gold='#ffb12f',cream='#fff8da',ice='#84ffff',steel='#3f6095';
 export const ink=n=>'#'+n.toString(16).padStart(6,'0');

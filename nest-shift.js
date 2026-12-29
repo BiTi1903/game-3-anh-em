@@ -1,7 +1,7 @@
 // Moving the whole house over its land: what goes along, how far it can go, and
 // what stood in its way. No drawing here.
-import {covers,footprint,kindAt,lotOf,cell,edge,roomsOf} from './nest-rules.js?v=eb3d18c27d5d';
-import {ridersOf} from './nest-hands.js?v=eb3d18c27d5d';
+import {covers,footprint,kindAt,lotOf,cell,edge,roomsOf} from './nest-rules.js?v=e3c7d9dd0cef';
+import {ridersOf} from './nest-hands.js?v=e3c7d9dd0cef';
 
 // The house as it stands: its squares on the ground, how far it reaches and the
 // pieces that belong to it. What stands in the yard is not one of them.
