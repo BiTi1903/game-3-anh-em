@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {besides,neighbourhood,rowOf} from '../public/nest-neighbours.js';
 import * as T from '../public/three.module.min.js';
-import {crossing,planks,street,joined} from '../public/nest-street.js';
+import {crossing,layout,planks,slant,street,joined} from '../public/nest-street.js';
 import {packs,decode,lotOf,roomsOf,edge,emptyHome,addItem,builtFloors} from '../public/nest-rules.js';
 import {layRoom} from '../public/nest-hands.js';
 import {walkways} from '../public/nest-walk.js';
@@ -82,7 +82,7 @@ test('The homes beside are looked at like the own one: roof, walls and floor',as
  const lane=street({world,extras:new T.Group(),low:true,cpu:true,paint:paints(true),level:()=>6,changed(){},redraw(){drawn++}});
  const shown=i=>lane.list[i].far.children.filter(o=>o.visible).map(o=>o.name),has=(i,q)=>shown(i).some(k=>k.startsWith(q)),still=async()=>{for(let was=-1;was!==drawn;){was=drawn;await new Promise(r=>setTimeout(r,250))}};
  lane.view({out:true,walls:'cut',f:0,face:[1,1]});
- await lane.set([{side:1,key:'a',name:'A',home:two,level:15},{side:-1,key:'b',name:'B',home:one,level:3}]);
+ await lane.set([{slot:0,key:'a',name:'A',home:two,level:15},{slot:1,key:'b',name:'B',home:one,level:3}]);
  for(const i of [0,1]){assert.ok(has(i,'roof0'));assert.ok(has(i,'walls0full'));assert.ok(!has(i,'in,'),'nothing is drawn under a roof')}
  for(const [v,walls] of [[{walls:'cut',face:[1,1]},'walls0cut'],[{walls:'cut',face:[-1,1]},'walls0cut'],[{walls:'low',face:[1,1]},'walls0low'],[{walls:'full',face:[1,1]},'walls0full']]){
   lane.view({out:false,f:0,...v});await still();
@@ -98,7 +98,7 @@ test('The homes beside are looked at like the own one: roof, walls and floor',as
  // Fill the ground floor budget before placing a smaller piece upstairs.
  for(let i=0;i<14;i++)addItem(friend,'bed1',{f:0,x:i%5-2,z:Math.floor(i/5)-2});
  addItem(friend,'stool',{f:2,x:0,z:0});
- await lane.set([1,-1].map(side=>({side,key:'home'+side,id:String(side),name:'Home',home:friend,level:6})));
+ await lane.set([0,1].map(slot=>({slot,key:'home'+slot,id:String(slot),name:'Home',home:friend,level:6})));
  const view={out:false,f:0,walls:'cut',face:[1,1]};
  // One floor for the whole street: both sides show the same pieces.
  for(const f of [2,1,0]){
@@ -143,7 +143,7 @@ test('A home next door brings every map that the home in the middle has',async()
   // As with a graphics card: only then the light of every home is painted into maps.
   const lane=street({world:new T.Group(),extras:new T.Group(),low:true,cpu:false,paint:paints(true),level:()=>6,changed(){},redraw(){}});
   lane.view({out:true,walls:'cut',f:0,face:[1,1]});
-  await lane.set([{side:1,key:'a',name:'A',home:decode(packs[0].plan,{level:3}),level:3}]);
+  await lane.set([{slot:0,key:'a',name:'A',home:decode(packs[0].plan,{level:3}),level:3}]);
   const [q]=lane.maps();assert.ok(q.box.x>5);
   for(const key of ['lamp','roof','day'])assert.ok(q[key]?.image?.data,key);
   lane.clear()
@@ -198,14 +198,43 @@ test('A friend\'s vehicle stays in their home, and only a player\'s own one cros
  const steps=[];let playing=null,landed=null;
  const ui={alive:true,mode:'walk',ctx:{kind:'guest',id:'a'.repeat(10),name:'Bé Sóc'},scene:{get playing(){return playing},cross(side){steps.push('cross '+side+(playing?' riding':' on foot'));return true}},
   outing:{riding:()=>playing?.kind==='ride',cut(){steps.push('cut');playing=null},giveBack(then){steps.push('give back');landed=()=>{playing=null;then()}}}};
- const {crossTo,borrowed}=nestVisits({ui,toast(){},tone(){}}),bridge={side:1,id:''},go=()=>{steps.length=0;crossTo(bridge);return [...steps]};
+ const {crossTo,borrowed}=nestVisits({ui,toast(){},tone(){}}),bridge={side:1,slot:0,id:''},go=()=>{steps.length=0;crossTo(bridge);return [...steps]};
  // The friend's: down on the ground first, then on foot.
- playing={kind:'ride'};assert.equal(borrowed(),true);assert.deepEqual(go(),['give back']);landed();assert.deepEqual(steps,['give back','cross 1 on foot']);
+ playing={kind:'ride'};assert.equal(borrowed(),true);assert.deepEqual(go(),['give back']);landed();assert.deepEqual(steps,['give back','cross 0 on foot']);
  // The view may have changed while a balloon came down.
  playing={kind:'ride'};go();ui.mode='deco';landed();assert.deepEqual(steps,['give back']);ui.mode='walk';
  // The player's own, on the way back from a friend and out from home.
- playing={kind:'ride',origin:'',foreign:true};assert.equal(borrowed(),false);assert.deepEqual(go(),['cross 1 riding']);
- ui.ctx={kind:'mine'};playing={kind:'ride'};assert.deepEqual(go(),['cross 1 riding']);assert.equal(playing.origin,'');
+ playing={kind:'ride',origin:'',foreign:true};assert.equal(borrowed(),false);assert.deepEqual(go(),['cross 0 riding']);
+ ui.ctx={kind:'mine'};playing={kind:'ride'};assert.deepEqual(go(),['cross 0 riding']);assert.equal(playing.origin,'');
  // A swing or a seat beside the driver is left where it is.
- ui.ctx={kind:'guest',id:'b'.repeat(10),name:'Mây'};playing={kind:'passenger'};assert.equal(borrowed(),false);assert.deepEqual(go(),['cut','cross 1 on foot'])
+ ui.ctx={kind:'guest',id:'b'.repeat(10),name:'Mây'};playing={kind:'passenger'};assert.equal(borrowed(),false);assert.deepEqual(go(),['cut','cross 0 on foot'])
+});
+
+test('The home behind and the one in front share a bridge that starts and ends on grass',()=>{
+ for(const a of [1,4,8,15])for(const b of [1,4,8,15]){
+  const go=slant(a,b,2),back=slant(b,a,3),home=emptyHome();
+  for(const [p,q] of [[go.ax,back.bx+go.x],[go.az,back.bz+go.dz],[go.bx,back.ax+go.x],[go.bz,back.az+go.dz],[go.x,-back.x],[go.dz,-back.dz]])assert.ok(Math.abs(p-q)<1e-9,a+' '+b);
+  assert.ok(planks(go,(go.ax+go.bx)/2,(go.az+go.bz)/2)>.4);for(const [x,z] of [[go.ax,go.az],[go.bx,go.bz]])assert.notEqual(planks(go,x,z),null);assert.equal(planks(go,0,0),null);
+  // One who walks to it gets there, and finds the lawn on the far side.
+  for(const [level,x,z] of [[a,go.ax-go.ux*.5,go.az-go.uz*.5],[b,back.ax-back.ux*.5,back.az-back.uz*.5]]){const at=walkways(home,level).reach(0,x,z);assert.ok(at&&Math.hypot(at.x-x,at.z-z)<1.6,level+' '+JSON.stringify(at))}
+ }
+});
+
+test('Four homes of any size stand clear of each other and of the one in the middle',()=>{
+ const sizes=[1,5,9,15];
+ for(const own of sizes)for(const r of sizes)for(const l of sizes)for(const b of sizes)for(const f of sizes){
+  const levels=[r,l,b,f],boxes=[{x:0,z:0,...lotOf(own)},...layout(own,levels.map((level,slot)=>({slot,level}))).map((c,i)=>({x:c.x,z:c.dz,...lotOf(levels[i])}))];
+  for(let i=0;i<5;i++)for(let j=0;j<i;j++){const p=boxes[i],q=boxes[j];assert.ok(Math.abs(p.x-q.x)>(p.w+q.w)/2+4||Math.abs(p.z-q.z)>(p.d+q.d)/2+4,[own,...levels].join()+' '+j+i)}
+  // Nobody stands before the front door.
+  assert.ok(boxes[4].x+boxes[4].w/2<1,[own,f].join())
+ }
+});
+
+test('Chosen neighbours stand beside a home from both sides, and only they',async()=>{
+ const me='m'.repeat(10),near={a:[{id:me,slot:1},{id:'c',slot:2}],c:[{id:'a',slot:3}]};
+ const visit=async q=>q.garden==='links'?{me,near:[{id:'a',slot:0}]}:q.garden==='homes'?{me,homes:people(2)}:{name:q.target,nest:{level:1},near:near[q.target]||null},lane=neighbourhood({profile:'chosen',visit,known:()=>[]}),at=async id=>(await lane.beside(id)).map(q=>[q.slot,q.id]);
+ assert.deepEqual(await at(''),[[0,'a']]);assert.deepEqual(await at('a'),[[1,''],[2,'c']]);assert.deepEqual(await at('c'),[[3,'a']]);
+ // Somebody who never chose lives on a street without those who did.
+ assert.deepEqual(await at('p0'),[[0,'p1']]);
+ lane.learn({me,near:[]});assert.deepEqual(await at(''),[])
 });

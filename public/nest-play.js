@@ -346,10 +346,10 @@ export function playground(host){
  }
  function cross(n,then){
   const d=now;if(d?.kind!=='ride'||d.show||d.span||d.land)return false;
-  const entry={f:0,x:n.from-n.side*1.65,z:n.z};
+  const entry={f:0,x:n.ax-n.ux*1.65,z:n.az-n.uz*1.65};
   const route=d.r.fly&&!d.under?{points:[entry],arrived:true}:host.ways(d.it).path({f:0,x:d.x,z:d.z},entry);
   if(!route?.arrived||route.points.some(p=>p.f))return false;
-  d.stick=null;d.span={n,then};d.path=[...route.points,{x:n.from,z:n.z},{x:n.to+n.side*2.4,z:n.z}];
+  d.stick=null;d.span={n,then};d.path=[...route.points,{x:n.ax,z:n.az},{x:n.bx+n.ux*2.4,z:n.bz+n.uz*2.4}];
   return true
  }
  function driveTo(x,z){

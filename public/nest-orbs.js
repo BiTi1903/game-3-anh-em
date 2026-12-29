@@ -81,7 +81,7 @@ export function orbs({group,low,cpu,renderer}){
   },
   // The colour that the aurora throws on the land, or null.
   get glow(){return lights?.glow||null},
-  moved(dx){deepest?.moved(dx);stream?.moved(dx)},
+  moved(dx,dz){deepest?.moved(dx,dz);stream?.moved(dx,dz)},
   get busy(){return !!deep.busy},
   ready:()=>deep.ready(),lost(){deep.lost?.();lights?.lost()},
   end(){deep.end();lights?.end();zodiac?.end();noise?.dispose();for(const o of all)o.traverse(q=>{if(!q.isSprite)q.geometry?.dispose();q.material?.map?.dispose();q.material?.dispose()})}

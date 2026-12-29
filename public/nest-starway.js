@@ -27,9 +27,9 @@ export function starway({add,low,noise}){
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('flow',new T.Float32BufferAttribute(flow,2));g.setIndex(idx);
  const u={uMist:{value:noise},uTime:{value:0},uShow:{value:0}},mesh=add(new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,fog:false,toneMapped:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:u,vertexShader:vertex,fragmentShader:fragment})),-1.5);
- let x=0;
+ let x=0,z=0;
  return {
-  moved(dx){x-=dx},
-  update({t,dt,show,still}){x*=Math.exp(-dt*.05);mesh.visible=show>.02;u.uShow.value=show;u.uTime.value=still?0:t%(tau*600);mesh.position.x=x}
+  moved(dx,dz=0){x-=dx;z-=dz},
+  update({t,dt,show,still}){x*=Math.exp(-dt*.05);z*=Math.exp(-dt*.05);mesh.visible=show>.02;u.uShow.value=show;u.uTime.value=still?0:t%(tau*600);mesh.position.set(x,0,z)}
  }
 }

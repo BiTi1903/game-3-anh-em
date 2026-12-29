@@ -52,6 +52,7 @@ export function nestMeet(app){
  function hear(d){
   const {crowd}=ui.scene;
   if(d.changed){app.changedHome(d.changed);return}
+  if(d.link){app.hearLink(d);return}
   if(d.parked){app.parkedAt(d.at,d.parked);return}
   if(d.away!==undefined){crowd.away(d.at,d.away);return}
   if(d.party!==undefined){app.hearParty(d.at,d.party);return}

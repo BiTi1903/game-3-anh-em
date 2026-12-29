@@ -13,6 +13,7 @@ import {forgive,publicId} from './kick.js';
 import {invitedLately,lobbyChat,olderChat,sayInLobby} from './lobby-chat.js';
 import {answer,error,limit,slots,reader} from './responses.js';
 import {heartVisit} from './nest-hearts.js';
+import {linkVisit,linksAround,settledIds} from './nest-links.js';
 import {cleanName,nameOf,nameSql,namePattern} from './names.js';
 
 // The accounts behind public ids. Ids alone sit in an index, so this never reads a save.
@@ -158,7 +159,10 @@ async function requestHost(sql,friend,now){
 // and the score, whether they may use the things, and nothing else of the save.
 async function homeVisit(db,d,uid){
  if(d.garden==='homes'){
-  const homes=(await people(db,{uid,known:d.known,q:d.q,homes:true})).map(({id,name,hero,level})=>({id,name,hero:hero===1?1:0,level:Number.isSafeInteger(level)?level:1}));
+  const all=await people(db,{uid,known:d.known,q:d.q,homes:true});
+  // Whoever chose their neighbours is not on the street of those who did not.
+  const chosen=d.all?new Set():await settledIds(db,all.map(p=>p.uid));
+  const homes=all.filter(p=>!chosen.has(p.uid)).map(({id,name,hero,level})=>({id,name,hero:hero===1?1:0,level:Number.isSafeInteger(level)?level:1}));
   // The street asks for homes alone. The list of friends also names whoever has
   // not built one yet, and says who is online.
   if(!d.all)return answer({homes,me:await publicId(uid)});
@@ -172,13 +176,14 @@ async function homeVisit(db,d,uid){
  const state=nestState(JSON.parse(saved?.nest||'null'));
  if(!state)return error('Nhà này tạm vắng. Mở lại danh sách nhé.',404);
  const home=decode(state.plan,{level:state.level,own:state.own,paid:state.skins,counts:state.counts});
- return answer({name:cleanName(saved.name,'Tân binh'),nest:{locked:lockOf(state.share,JSON.parse(saved.friends||'[]'),await publicId(uid),state.allow),bridge:state.bridge,level:state.level,plan:encode(home),hour:state.look.hour,sky:state.look.sky,season:state.look.season,shine:state.shine,finds:Object.fromEntries(cornerIds.map(k=>[k,state.finds[k]])),score:tally(home,state.level,state).total}})
+ return answer({name:cleanName(saved.name,'Tân binh'),near:await linksAround(db,owner),nest:{locked:lockOf(state.share,JSON.parse(saved.friends||'[]'),await publicId(uid),state.allow),bridge:state.bridge,level:state.level,plan:encode(home),hour:state.look.hour,sky:state.look.sky,season:state.look.season,shine:state.shine,finds:Object.fromEntries(cornerIds.map(k=>[k,state.finds[k]])),score:tally(home,state.level,state).total}})
 }
 // Same roster as the plaza. Visits only expose garden scenery, never the
 // player's full save. Deliver assistance once per pair per Vietnamese day.
-async function gardenVisit(db,d,uid,me,now){
+async function gardenVisit(db,d,uid,me,now,arenas){
  const sql=reader(db);
  if(d.garden==='homes'||d.garden==='home')return homeVisit(db,d,uid);
+ if(['links','link-ask','link-yes','link-no','link-end'].includes(d.garden))return linkVisit(db,d,uid,async id=>(await accountsOf(db,[id]))[0],arenas);
  if(['heart','hearts','beauty','medal'].includes(d.garden))return heartVisit(db,d,uid,async id=>(await accountsOf(db,[id]))[0]);
  const day=farmDay(now),start=(day-1)*86400000-7*3600000;
  if(d.garden==='list'){
@@ -252,7 +257,7 @@ export async function plazaRoom(req,db,d,arenas){
   return answer(await result.json(),result.status)
  }
  if(d.garden==='party')return partyInvite(db,d,uid,meId,now,arenas);
- if(d.garden)return gardenVisit(db,d,uid,meId,now);
+ if(d.garden)return gardenVisit(db,d,uid,meId,now,arenas);
  // Tổ Ấm has its own conversation. A page asks for it with `nest`, the last message
  // it holds, and speaks there with `place`.
  const place=d.place==='nest'?'nest':'lobby';

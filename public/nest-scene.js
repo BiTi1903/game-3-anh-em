@@ -612,19 +612,20 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    x[0]=Math.min(x[0],n.x-w/2);x[1]=Math.max(x[1],n.x+w/2);
    z[0]=Math.min(z[0],n.dz-d/2);z[1]=Math.max(z[1],n.dz+d/2)
   }
-  air.beside(list.map(n=>{const {w,d}=lotOf(n.level);return {x:n.x,z:n.dz,w,d,r:w*.7+7}}));if(!cpu)stale.add('beside');redraw()},redraw});
+  // deep, fore: how far a home reaches behind and before the line of the front edges.
+  air.beside(list.map(n=>{const {w,d}=lotOf(n.level),ahead=n.dz+d/2-l.d/2;return {x:n.x,z:n.dz,w,d,r:w*.7+7,deep:Math.max(0,d-ahead),fore:Math.max(0,ahead),dry:n.slot===2?'front':n.slot===3?'back':''}}),list.map(n=>n.slot===3?'front':n.slot===2?'back':''));if(!cpu)stale.add('beside');redraw()},redraw});
  // The other players here and next door. nest-meet.js brings them.
  const crowd=company({world,extras,low,cpu,paint,bodies,lane,kit:hold,eye:()=>cam==='free'?goal:hero,lens:()=>camera.position,active:()=>hero?.rest?.it,home:()=>home,shown,ridden:()=>out.now?.b,changed:redraw,stirred(){stirred=true;if(cpu)dirty=2},parked(){stale.add('items');redraw()}});
  const footing=(f,x,z)=>(f?null:lane.ground(x,z))??groundAt(home,f,x,z);
  // Walk to a bridge and over it. `then` runs on the far side, where the next
  // home is loaded with walkOn(); the pets trot behind.
- function cross(side,then){
-  const n=lane.list.find(q=>q.side===side);if(!hero||!n)return false;
+ function cross(slot,then){
+  const n=lane.list.find(q=>q.slot===slot);if(!hero||!n)return false;
   if(out.now?.kind==='ride')return out.cross(n,then);
-  const ok=go(0,n.from-n.side*.5,n.z,()=>then(n));if(!ok)return false;
+  const along=(x,z,far)=>({f:0,x:x+n.ux*far,z:z+n.uz*far,y:0}),start=along(n.ax,n.az,-.5),ok=go(0,start.x,start.z,()=>then(n));if(!ok)return false;
   hero.over=hero.then;
-  hero.path.push({f:0,x:n.from,z:n.z,y:0},{f:0,x:(n.from+n.to)/2,z:n.z,y:0},{f:0,x:n.to+n.side*.9,z:n.z,y:0});
-  for(const p of herd){const q=ways().path(p,{f:0,x:n.from-n.side*.5,z:n.z});if(!q)continue;p.path=[...q.points,...[n.from,n.to].map(x=>({f:0,x,z:n.z-.4,y:0}))]}
+  hero.path.push(along(n.ax,n.az,0),along((n.ax+n.bx)/2,(n.az+n.bz)/2,0),along(n.bx,n.bz,.9));
+  for(const p of herd){const q=ways().path(p,{f:0,x:start.x,z:start.z});if(!q)continue;p.path=[...q.points,...[[n.ax,n.az],[n.bx,n.bz]].map(([x,z])=>along(x+n.uz*n.side*.4,z-n.ux*n.side*.4,0))]}
   return true
  }
  // The player steps off the bridge into the next home. Everything that is on
@@ -632,13 +633,14 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  function walkOn(n,next,lv){
   const ride=out.now?.kind==='ride'?out.now:null;
   if(!ride)out.end();
-  const dx=n.x,dz=n.dz;lane.clear();crowd.walkOn(n.id||'',dx,dz);
+  const dx=n.x,dz=n.dz,line=dz+(lotOf(lv).d-lotOf(level).d)/2;lane.clear();crowd.walkOn(n.id||'',dx,dz);
   for(const o of [hero,goal,eye,...herd]){o.x-=dx;o.z-=dz}
   hero.ease.shift(-dx,-dz);
   hero.path=[];hero.then=null;home=next;level=lv;
-  const side=-n.side,into=ways.fresh().reach(0,hero.x-side*1.6,hero.z);if(into)hero.path=[{...into,y:groundAt(home,0,into.x,into.z)}];
-  for(const p of herd){p.f=0;p.y=0;p.check=clock+.55;p.x=hero.x+side*.9;p.z=hero.z-.35;p.path=into?[{f:0,x:hero.x-side*.9,z:hero.z-.5,y:0}]:[]}
-  view.f=0;api.load(next,lv);air.moved(dx);
+  // Behind a home the player stops at the bridge: further on the wall hides them.
+  const on=n.uz>0?.1:1.6,into=ways.fresh().reach(0,hero.x+n.ux*on,hero.z+n.uz*on);if(into)hero.path=[{...into,y:groundAt(home,0,into.x,into.z)}];
+  for(const p of herd){p.f=0;p.y=0;p.check=clock+.55;p.x=hero.x-n.ux*.9;p.z=hero.z-n.uz*.9-.35;p.path=into?[{f:0,x:hero.x+n.ux*.9,z:hero.z+n.uz*.9-.5,y:0}]:[]}
+  view.f=0;api.load(next,lv);air.moved(dx,Math.abs(line)<.01?0:line);
   if(ride){
    // Carry the mesh, never insert a guest's vehicle into the new floor plan.
    // Rejoin the original parked piece only on returning to its actual home.
