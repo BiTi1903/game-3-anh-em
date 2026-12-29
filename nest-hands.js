@@ -1,9 +1,9 @@
-import {isStair,levelForFloor,levelForStorey,items,openings,rideSpeed} from './nest-data.js?v=e9ded1d88b9d';
-import {isRow,join} from './nest-rows.js?v=e9ded1d88b9d';
-import {beyond,holds,inside,isDrape,keepOn,outside,placesOf,under} from './nest-tops.js?v=e9ded1d88b9d';
-import {kindAt,storePieces,sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey,stairCells,stairStep} from './nest-rules.js?v=e9ded1d88b9d';
-import {walkways} from './nest-walk.js?v=e9ded1d88b9d';
-import {canSwim,seamless} from './nest-basins.js?v=e9ded1d88b9d';
+import {isStair,levelForFloor,levelForStorey,items,openings,rideSpeed} from './nest-data.js?v=462153df536e';
+import {isRow,join} from './nest-rows.js?v=462153df536e';
+import {beyond,holds,inside,isDrape,keepOn,outside,placesOf,under} from './nest-tops.js?v=462153df536e';
+import {kindAt,storePieces,sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey,stairCells,stairStep,shortFloor} from './nest-rules.js?v=462153df536e';
+import {walkways} from './nest-walk.js?v=462153df536e';
+import {canSwim,seamless} from './nest-basins.js?v=462153df536e';
 // The hands of the builder: where a piece settles when it is let go, and what a
 // drag over the ground builds or takes away. No drawing here.
 export const step=.25;
@@ -155,8 +155,8 @@ export function stairFloor(level,f){
  if(f+1<lotOf(level).floors)return '';
  const next=levelForFloor(f+1);
  if(next&&next<levelForStorey(f+1)||next&&!levelForStorey(f+1))return 'Cần nhà cấp '+next+' để làm sân thượng trên tầng '+(f+1)+'.';
- return !next?'Đây là tầng cao nhất. Đặt cầu thang ở T'+f+' để lên T'+(f+1)+'.':
-  'Cần nhà cấp '+next+' để xây tầng '+(f+2)+'.'+(f?' Muốn lên T'+(f+1)+' thì đặt thang ở T'+f+'.':'')
+ return !next?'Đây là tầng cao nhất. Đặt cầu thang ở T'+f+' để lên '+shortFloor(level,f)+'.':
+  'Cần nhà cấp '+next+' để xây tầng '+(f+2)+'.'+(f?' Muốn lên '+shortFloor(level,f)+' thì đặt thang ở T'+f+'.':'')
 }
 // Why a piece can't stand here, or '' when it can.
 export const vehicleFloor=(id,f)=>f&&Object.hasOwn(rideSpeed,id)?'Đặt xe ở tầng trệt để lái.':'';

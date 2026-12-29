@@ -1,18 +1,18 @@
-import {equippedPet,companionSpot} from './nest-companions.js?v=e9ded1d88b9d';
-import {evolution} from './player.js?v=e9ded1d88b9d';
+import {equippedPet,companionSpot} from './nest-companions.js?v=462153df536e';
+import {evolution} from './player.js?v=462153df536e';
 // Going from walking to building and back, up the stairs, and into the home behind its loading screen.
-import {builtFloors,deckOnly,isDeck,risen,decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=e9ded1d88b9d';
-import * as view from './nest-view.js?v=e9ded1d88b9d';
-import {rides} from './nest-play.js?v=e9ded1d88b9d';
-import {openSky} from './nest-weather.js?v=e9ded1d88b9d';
-import {sips} from './nest-loading.js?v=e9ded1d88b9d';
-import {mend} from './nest-rows.js?v=e9ded1d88b9d';
+import {builtFloors,deckOnly,isDeck,risen,decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=462153df536e';
+import * as view from './nest-view.js?v=462153df536e';
+import {rides} from './nest-play.js?v=462153df536e';
+import {openSky} from './nest-weather.js?v=462153df536e';
+import {sips} from './nest-loading.js?v=462153df536e';
+import {mend} from './nest-rows.js?v=462153df536e';
 
 export function nestModes(app){
  const {find,ui,user,tone,toast,onBack,box,wide,scope,paints,free,mine,seen,kit,picture,count,frame,bar,side,dock,hint,easy,drawer,shelve}=app;
  function setMode(next,key){
   if(next==='jobs'){app.openSheet('orders');return}
-  app.drop();ui.outing.cut();const from=ui.mode;if(from==='build')app.leaveBuild(next);ui.mode=next;ui.want='';ui.open=false;ui.samples=false;box.dataset.mode=ui.mode;
+  app.drop();ui.outing.cut();const from=ui.mode;ui.before=null;ui.fitted=false;if(from==='build')app.leaveBuild(next);ui.mode=next;ui.want='';ui.open=false;ui.samples=false;box.dataset.mode=ui.mode;
   // The tool of another home may not exist in this one.
   if(!kit().some(t=>t[0]===ui.tool))ui.tool='room';
   const live=ui.mode==='walk';easy();ui.scene.sideBy(live);if(live)app.seasons();
@@ -92,11 +92,18 @@ export function nestModes(app){
   if(!calm){el.hidden=true;return}
   const was=inside;inside=!!ui.scene.rooms(h.f)?.at(h.x,h.z)?.inside;
   if(inside&&!was&&!ui.unpeeked&&(!offered||now-offered>20000)){
-   const cam=find('.nsSide [data-do=cam]');if(!cam){inside=false;return}
-   // The camera buttons may stand in two columns: the words go beside the last one.
-   const r=cam.getBoundingClientRect(),b=box.getBoundingClientRect(),right=Math.max(...[...find('.nsSide').children].map(e=>e.getBoundingClientRect().right));
-   el.style.left=right-b.left+10+'px';el.style.top=r.top-b.top+r.height/2+'px';el.hidden=false;offered=now
+   if(!find('.nsSide [data-do=cam]')){inside=false;return}
+   el.hidden=false;offered=now;placeEyes()
   }else if(!inside||now-offered>9000)el.hidden=true
+ }
+ // Beside the button for the camera, wherever that stands now. The camera buttons may
+ // stand in two columns: the words go beside the last one. Without room they go away.
+ function placeEyes(){
+  const el=find('.nsEyes');if(!el||el.hidden)return;
+  const cam=find('.nsSide [data-do=cam]');if(!cam){el.hidden=true;return}
+  const r=cam.getBoundingClientRect(),b=box.getBoundingClientRect(),right=Math.max(...[...find('.nsSide').children].map(e=>e.getBoundingClientRect().right))-b.left+10;
+  el.style.left=right+'px';el.style.top=r.top-b.top+r.height/2+'px';
+  if(right+el.offsetWidth>b.width-4)el.hidden=true
  }
  // How many floors there are to switch between. A visitor sees those that stand
  // there: an empty one would only offer the owner a place to build.
@@ -119,7 +126,7 @@ export function nestModes(app){
   if(ui.mode==='walk'&&scene.hero){
    if(scene.crossing)return;
    const h=scene.hero,here=built.includes(f),last=here?f:built.filter(i=>i<f).at(-1),above=!scene.chase;
-   if(!here&&!near){toast('Tầng '+(f+1)+' chưa có chỗ đứng.');tone('error');return}
+   if(!here&&!near){toast(floorName(f)+' chưa có chỗ đứng.');tone('error');return}
    if(scene.playing&&!above){toast('Dừng hoạt động hiện tại để đổi tầng.');return}
    // Whoever sits in a car or on a swing stays there and only looks.
    const spot=here&&!scene.playing?scene.ways().landing(f,h.x,h.z):null;
@@ -127,7 +134,7 @@ export function nestModes(app){
    if(spot){if(h.rest)scene.stand();put(spot);ui.onFloor=f}
    else if(!here)toast((mine()?'Nhà mình':'Nhà này')+' chưa có tầng '+(f+1)+', vẫn hiện tầng '+(last+1)+'.');
    else if(!scene.playing)toast('Tầng này kín chỗ. Bạn đang xem từ bên ngoài.');
-   scene.set({f:last,street:here?null:f,out:false});
+   ui.before=null;scene.set({f:last,street:here?null:f,out:false});
    if(above)scene.climb(f);
    tone('floor',f);side();return
   }
@@ -171,5 +178,5 @@ export function nestModes(app){
    else await way.done()
   }catch(e){if(ui.alive){console.error(e);way.close();toast('Chưa mở được Tổ Ấm. Thử lại nhé.');onBack()}}
  }
- return {setMode,equipped,pack,camera,walkView,arrive,put,gatherPets,follow,floorsOf,floorName,streetFloor,floorsSeen,setFloor,enterMine,furnish,moveIn};
+ return {placeEyes,setMode,equipped,pack,camera,walkView,arrive,put,gatherPets,follow,floorsOf,floorName,streetFloor,floorsSeen,setFloor,enterMine,furnish,moveIn};
 }

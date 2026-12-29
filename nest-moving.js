@@ -1,9 +1,9 @@
 // Moving the whole house on the page: arrows and a finger show it at its new place
 // first, and only the button pays. Until then the plan knows nothing of it.
-import {moving} from './nest-data.js?v=e9ded1d88b9d';
-import {cell,storePieces,storey} from './nest-rules.js?v=e9ded1d88b9d';
-import {canShift,farOf,holdShift,houseOf,shiftFine,shiftHouse} from './nest-shift.js?v=e9ded1d88b9d';
-import * as view from './nest-view.js?v=e9ded1d88b9d';
+import {levels,moving} from './nest-data.js?v=462153df536e';
+import {cell,storePieces,storey} from './nest-rules.js?v=462153df536e';
+import {canShift,farOf,holdShift,houseOf,shiftFine,shiftHouse} from './nest-shift.js?v=462153df536e';
+import * as view from './nest-view.js?v=462153df536e';
 
 export function nestMoving(app){
  const {ui,user,mine,tone,toast,shut,setMode,drawer,side,keep,done,spend}=app;
@@ -15,7 +15,7 @@ export function nestMoving(app){
  const moveCost=()=>ui.shift?(farOf(ui.shift.dx,ui.shift.dz)-free())*moving.price:0;
  function openMove(){
   if(!mine())return;
-  if(!canShift(house())){tone('error');toast(house().cells.length?'Nhà đang kín khu đất nên chưa dời được. Nâng cấp nhà để có thêm đất.':'Vẽ phòng trước rồi mới dời nhà được.');return}
+  if(!canShift(house())){tone('error');toast(house().cells.length?'Nhà đang kín khu đất nên chưa dời được.'+(levels[ui.level]?' Nâng cấp nhà để có thêm đất.':''):'Vẽ phòng trước rồi mới dời nhà được.');return}
   shut();if(ui.mode!=='build')setMode('build');
   app.closeReview();ui.tool='move';ui.want='';ui.samples=false;ui.open=false;tone('homes');
   ui.scene.set({f:0,out:true});ui.scene.grid(true);side();drawer();ui.scene.frameAll({pitch:.72,k:.95})

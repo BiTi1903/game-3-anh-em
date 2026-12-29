@@ -1,13 +1,13 @@
-import {openSky} from './nest-weather.js?v=e9ded1d88b9d';
-import {allowed,isShare,mostAllowed,shareOf} from './nest-share.js?v=e9ded1d88b9d';
-import {isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,squares,levels,jobs,shine,moving,cosy,rooms as roomKinds,rails} from './nest-data.js?v=e9ded1d88b9d';
-import {vipAllowed} from './nest-vip.js?v=e9ded1d88b9d';
-import {fairLadder,isPrize} from './nest-ladder.js?v=e9ded1d88b9d';
-import {findsOf,validFinds} from './nest-finds.js?v=e9ded1d88b9d';
-import {manors,isManor,renewals} from './nest-manors.js?v=e9ded1d88b9d';
-import {isSong} from './nest-songs.js?v=e9ded1d88b9d';
-import {cell,edge,int,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js?v=e9ded1d88b9d';
-export {cell,edge,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js?v=e9ded1d88b9d';
+import {openSky} from './nest-weather.js?v=462153df536e';
+import {allowed,isShare,mostAllowed,shareOf} from './nest-share.js?v=462153df536e';
+import {isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,squares,levels,jobs,shine,moving,cosy,rooms as roomKinds,rails} from './nest-data.js?v=462153df536e';
+import {vipAllowed} from './nest-vip.js?v=462153df536e';
+import {fairLadder,isPrize} from './nest-ladder.js?v=462153df536e';
+import {findsOf,validFinds} from './nest-finds.js?v=462153df536e';
+import {manors,isManor,renewals} from './nest-manors.js?v=462153df536e';
+import {isSong} from './nest-songs.js?v=462153df536e';
+import {cell,edge,int,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js?v=462153df536e';
+export {cell,edge,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js?v=462153df536e';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
 // owns and how cosy a home is. The server uses validNest, so nothing here may
 // touch the page. How a guest judges a room is in nest-orders.js.
@@ -26,6 +26,7 @@ export const builtFloors=(home,level)=>home.floors.slice(0,lotOf(level).floors).
 export const risen=(home,level)=>(builtFloors(home,level).at(-1)??0)+1;
 // The level above the last storey takes a terrace and no rooms.
 export const deckOnly=(level,f)=>f>=lotOf(level).full;
+export const shortFloor=(level,f)=>deckOnly(level,f)?'sân thượng':'T'+(f+1);
 // A floor under the open sky: squares to stand on and no wall around them.
 export const isDeck=(home,level,f)=>f>0&&(deckOnly(level,f)||home.floors[f].tiles.size>0&&!home.floors[f].walls.size&&!home.floors[f+1]?.tiles.size);
 export const inLot=(lot,x,z)=>x>=-lot.w/2&&x<lot.w/2&&z>=-lot.d/2&&z<lot.d/2;
@@ -166,6 +167,10 @@ export const groundAt=(home,f,x,z)=>f*storey-(!f&&!home.floors[0].tiles.has(cell
 export const hasSkin=(state,key)=>freeSkin(key)||state.skins.includes(key);
 export const shineCost=(id,to)=>Math.round(items[id].price*shine.cost[to-1]);
 export const comfortOf=(state,id)=>items[id].comfort*(1+(state?.shine?.[id]||0)*shine.bonus/100);
+// The hearts of all pieces, `there` of each kind: a second one of the same counts less.
+// Only the whole sum is rounded, so what one more piece brings is asked with nextComfort.
+const goodsOf=(state,there)=>{let n=0;for(const id in there)if(there[id]>0)n+=comfortOf(state,id)*(1+(there[id]-1)*cosy.repeat/100);return Math.round(Math.round(n*1000)/1000)};
+export const nextComfort=(state,id,there)=>goodsOf(state,{...there,[id]:(there[id]||0)+1})-goodsOf(state,there);
 // What one door or one square costs.
 export const unitOf=key=>{const {price}=skins[key[0]][key.slice(1)];return bySquare(key)?Math.max(1,Math.round(price/squares.room)):price};
 // A grand home comes with its papers and floors for good.
@@ -253,11 +258,10 @@ export function nestState(raw){
 
 // ---- How cosy a home is ----------------------------------------------------
 export function tally(home,level,state){
- const lot=lotOf(level),seen={},parts={goods:0,sets:[],rooms:[],skins:0},areas=[];
+ const lot=lotOf(level),parts={goods:goodsOf(state,placed(home)),sets:[],rooms:[],skins:0},areas=[];
  for(let f=0;f<lot.floors;f++){const r=roomsOf(home,f,lot);areas[f]=r;for(const q of r.list)Object.assign(q,{styles:{},tags:{},count:0})}
  for(const it of home.items){
-  const q=items[it.id],first=!seen[it.id];seen[it.id]=1;
-  parts.goods+=comfortOf(state,it.id)*(first?1:cosy.repeat/100);
+  const q=items[it.id];
   const room=areas[it.f]?.at(it.x,it.z);if(!room)continue;
   room.count++;room.styles[q.style]=(room.styles[q.style]||0)+1;for(const t of q.tags)room.tags[t]=(room.tags[t]||0)+1
  }
@@ -270,7 +274,6 @@ export function tally(home,level,state){
  wears('r'+home.roof[0]);wears('g'+home.ground);
  // One tile alone does not make a floor: what is paid by the square covers a few of them.
  for(const k in used)if(!freeSkin(k)&&(!state||!bySquare(k)||endless(state,k)||used[k]>=squares.fill))parts.skins+=cosy.skin;
- parts.goods=Math.round(parts.goods);
  parts.total=parts.goods+parts.sets.length*cosy.set+parts.rooms.length*cosy.room+parts.skins;
  return parts
 }
@@ -291,9 +294,9 @@ const plans=[
  {name:'Nhà kẹo ngọt',say:'Hồng phấn, bạc hà và thật nhiều gối mềm.',look:draft(({room,open,put,home})=>{
   room(-5,-4,1,1,2,2,5);room(1,-4,5,1,2,3,5);
   open(-2,1,0,5);open(0,1,0,7);open(-4,1,0,7);open(-4,-4,0,7);open(-1,-4,0,7);open(2,-4,0,7);open(-5,-2,1,7);open(1,-2,1,4);open(5,-2,1,7);open(3,1,0,7);
-  put('sofa2',-3.4,-3.5,0,{c:2});put('rugheart',-3.3,-1.9);put('coffeer',-3.3,-2.1);put('cake',-3.3,-2.1,0,{y:.42});put('beanbag',-4.4,-1.3,70);put('beanbag',-2.2,-1.1,320,{c:7});put('shelfcube',-4.78,.2,90);put('bunny',-4.8,.45,90,{y:1.2,s:70});
-  put('counter',-.42,-3.64,0,{c:5});put('stove',.52,-3.64);put('fridgeretro',-1.32,-3.6);put('table2',-.5,-.8,0,{c:80});put('chairpad',-1.25,-.8,90);put('chairpad',.25,-.8,270);put('teaset',-.5,-.8,0,{y:.75});put('paperlamp',-.5,-.8,0,{y:1.95});put('paint4',-2.5,-3.94,0,{y:1.6});put('flags',-1.6,-3.94,0,{y:2.05});
-  put('bed1',4.4,-2.9,0,{c:2});put('night',3.55,-3.7,0,{c:80});put('lampmush',3.55,-3.7,0,{y:.52});put('vanity',4.68,-.2,270);put('stool',4,-.2,0,{c:2});put('rugcloud',2.9,-1.5,0,{s:90});put('toybox',1.75,-3.68);put('bear',2.6,-1.5,20);put('tent',1.95,.05,120);put('neon',4.94,-2.9,270,{y:1.55});
+  put('sofa2',-3.4,-3.5,0,{c:2});put('rugheart',-3.3,-1.9);put('coffeer',-3.3,-2.1,0,{c:5});put('cake',-3.3,-2.1,0,{y:.42});put('beanbag',-4.4,-1.3,70);put('beanbag',-2.2,-1.1,320,{c:7});put('shelfcube',-4.78,.2,90);put('bunny',-4.8,.45,90,{y:1.2,s:70});
+  put('counter',-.42,-3.64,0,{c:5});put('stove',.52,-3.64);put('fridgeretro',-1.32,-3.6);put('table2',-.5,-.8,0,{c:16});put('chairpad',-1.25,-.8,90);put('chairpad',.25,-.8,270);put('teaset',-.5,-.8,0,{y:.75});put('paperlamp',-.5,-.8,0,{y:1.95});put('paint4',-2.5,-3.94,0,{y:1.6});put('flags',-1.6,-3.94,0,{y:2.05});
+  put('bed1',4.4,-2.9,0,{c:2});put('night',3.55,-3.7,0,{c:80});put('lampmush',3.55,-3.7,0,{y:.52});put('vanity',4.68,-.2,270);put('stool',4,-.2,0,{c:2});put('rugcloud',2.9,-1.5,0,{s:90,c:7});put('toybox',1.75,-3.68);put('bear',2.6,-1.5,20);put('tent',1.95,.05,120);put('neon',4.94,-2.9,270,{y:1.55});
   put('stones',-1.5,1.9);put('stones',-1.45,2.95,90);put('stones',-1.5,4.05);put('mat',-1.5,1.42);put('mailbox',-.6,4.5,0,{c:2});put('sakura',-4.5,3.2);put('sakura',4.9,3.6);put('flowerbed',-3.6,1.6);put('trampoline',2.4,3);put('postlamp',.6,2.2);
   for(const x of [-5.5,-4.5,-3.5,-2.5])put('fence',x,4.85);for(const x of [.4,1.4,2.4,3.4,4.4,5.4])put('fence',x,4.85);home.roof=[0,2]
  }),extra:{succulent:2,blocks:1,rugstripe:1,tulips:1,fairy:1},skins:['o5']},

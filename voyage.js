@@ -1,8 +1,8 @@
-import {hasCoreLook} from './outfit-sets.js?v=e9ded1d88b9d';
-import {festival} from './festival.js?v=e9ded1d88b9d';
-import {gala} from './gala.js?v=e9ded1d88b9d';
-import {atelier,swimStart} from './atelier.js?v=e9ded1d88b9d';
-import {swimwear} from './swimwear.js?v=e9ded1d88b9d';
+import {hasCoreLook} from './outfit-sets.js?v=462153df536e';
+import {festival} from './festival.js?v=462153df536e';
+import {gala} from './gala.js?v=462153df536e';
+import {atelier,swimStart} from './atelier.js?v=462153df536e';
+import {swimwear} from './swimwear.js?v=462153df536e';
 
 // Runs in steps, one per garment, see chefSteps.
 // Six pairs of silhouettes. Each part can also be combined with older pieces.

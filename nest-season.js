@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=e9ded1d88b9d';
-import {items} from './nest-data.js?v=e9ded1d88b9d';
-import {kit} from './nest-kit.js?v=e9ded1d88b9d';
-import {bodyOf} from './nest-motion.js?v=e9ded1d88b9d';
-import {kindAt,lotOf} from './nest-rules.js?v=e9ded1d88b9d';
-import {finds} from './nest-finds.js?v=e9ded1d88b9d';
+import * as T from './three.module.min.js?v=462153df536e';
+import {items} from './nest-data.js?v=462153df536e';
+import {kit} from './nest-kit.js?v=462153df536e';
+import {bodyOf} from './nest-motion.js?v=462153df536e';
+import {kindAt,lotOf} from './nest-rules.js?v=462153df536e';
+import {finds} from './nest-finds.js?v=462153df536e';
 // The corner of the four seasons in 3D, and the things that lie in the yard.
 // A corner has five looks, from 0 to 4, and stands on the round tip of the
 // island, where nothing can be built.
@@ -122,7 +122,9 @@ export function yardThings({world,paint,low,cpu}){
     let at=null;
     for(let n=0;n<60&&!at;n++){
      const x=(rnd(seed+i*977+n*31)-.5)*(lot.w-2.4),z=(rnd(seed+i*577+n*53+7)-.5)*(lot.d-2.4);if(rooms?.at(x,z)?.inside)continue;
-     if(used.some(u=>Math.hypot(u.x-x,u.z-z)<(n<40?3:1)))continue;const p=reach(x,z);if(p&&!rooms?.at(p.x,p.z)?.inside&&(n>=40||!beside(p)))at=p
+     if(used.some(u=>Math.hypot(u.x-x,u.z-z)<(n<40?3:1)))continue;const p=reach(x,z);if(p&&!rooms?.at(p.x,p.z)?.inside&&(n>=40||!beside(p)))at=p;
+     // Every try looks for a way through the whole yard: one a frame, or a slow phone stands still.
+     else yield
     }
     if(!at)continue;used.push(at);if(gone(i))continue;
     const o=new T.Group(),body=bodyOf(shape,key=>key==='glass'?paint.glass:paint.solid,{plain:true});o.add(body);

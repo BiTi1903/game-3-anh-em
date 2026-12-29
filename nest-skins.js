@@ -1,8 +1,8 @@
-import * as T from './three.module.min.js?v=e9ded1d88b9d';
-import {walls,floors,grounds} from './nest-data.js?v=e9ded1d88b9d';
-import {dress} from './nest-paint.js?v=e9ded1d88b9d';
-import {N,M,tau,tone,petals,starAt,rare,tall as tallRare,gloss as rareGloss,night as rareNight} from './nest-patterns.js?v=e9ded1d88b9d';
-import {manorSkins,manorTall,manorGloss,manorNight,clear} from './nest-manor-skins.js?v=e9ded1d88b9d';
+import * as T from './three.module.min.js?v=462153df536e';
+import {walls,floors,grounds} from './nest-data.js?v=462153df536e';
+import {dress} from './nest-paint.js?v=462153df536e';
+import {N,M,tau,tone,petals,starAt,rare,tall as tallRare,gloss as rareGloss,night as rareNight} from './nest-patterns.js?v=462153df536e';
+import {manorSkins,manorTall,manorGloss,manorNight,clear} from './nest-manor-skins.js?v=462153df536e';
 const tall=new Set([...tallRare,...manorTall]),gloss={...rareGloss,...manorGloss},night={...rareNight,...manorNight};
 // Wallpaper, floors and grass, drawn on a canvas. One picture covers two metres
 // and repeats without a seam. Swatches in the panels use the same pictures.
@@ -87,6 +87,21 @@ const shiny={...gloss,tile:.24,marble:.14,checker:.22,moroc:.3,planks:.5,herring
 export function texture(canvas){
  const t=new T.CanvasTexture(canvas);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t
 }
+// Rich floors calm down from far away, so that small pieces and steps stand out. Near the
+// player the picture is whole: only its smaller copies move towards their mean colour.
+const busy={sunlotus:.5,tidepearl:.36};
+export function calmer(t,k){
+ const mean=document.createElement('canvas').getContext('2d',{willReadFrequently:true});mean.canvas.width=mean.canvas.height=1;mean.imageSmoothingQuality='high';mean.drawImage(shrunk(t.image,8),0,0,1,1);
+ const [r,g,b]=mean.getImageData(0,0,1,1).data,list=[t.image];
+ for(let n=t.image.width/2,i=1;n>=1;n/=2,i++){
+  const el=shrunk(list.at(-1),n),c=el.getContext('2d');list.push(el);
+  // Each copy starts from the one before, which has already lost a part.
+  const now=k*Math.min(1,Math.max(0,i-1)/3),was=k*Math.min(1,Math.max(0,i-2)/3);
+  c.globalAlpha=(now-was)/(1-was);c.fillStyle='rgb('+r+','+g+','+b+')';c.fillRect(0,0,n,n)
+ }
+ t.mipmaps=list;t.generateMipmaps=false;return t
+}
+function shrunk(from,n){const el=document.createElement('canvas'),c=el.getContext('2d');el.width=el.height=n;c.imageSmoothingQuality='high';c.drawImage(from,0,0,n,n);return el}
 // The bright parts of a picture on black, for finishes that shine after dark.
 function lights(key,cut){
  const el=document.createElement('canvas'),n=el.width=el.height=M,g=el.getContext('2d',{willReadFrequently:true});g.drawImage(skinCanvas(key),0,0,n,n);
@@ -97,7 +112,7 @@ function lights(key,cut){
 export function skinMaterial(key,low){
  const id=key+(low?'l':'');
  if(mats.has(id))return mats.get(id);
- const {pattern}=look(key),onFloor=key[0]==='f',map=texture(skinCanvas(key)),shine=night[pattern],o={map,...(clear.has(pattern)?{transparent:true,depthWrite:false}:{})};
+ const {pattern}=look(key),onFloor=key[0]==='f',map=texture(skinCanvas(key)),shine=night[pattern],o={map:busy[pattern]?calmer(map,busy[pattern]):map,...(clear.has(pattern)?{transparent:true,depthWrite:false}:{})};
  if(shine)Object.assign(o,{emissive:0xffffff,emissiveIntensity:shine[0],emissiveMap:texture(lights(key,shine[1]))});
  const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness:onFloor?shiny[pattern]??.95:gloss[pattern]??.94,metalness:0,envMapIntensity:onFloor||gloss[pattern]?.85:.55}),{floor:key[0]!=='w',night:!!shine,air:key[0]==='g'?'ground':key[0]==='f'?'item':''});
  mats.set(id,m);return m
