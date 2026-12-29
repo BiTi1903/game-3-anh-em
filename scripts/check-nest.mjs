@@ -1301,6 +1301,40 @@ function liveStreet(){
   route.onMessage(text=>{if(text==='ping')route.send('pong');else nest.message(ws,text)});route.onClose(()=>{ws.readyState=3;nest.close(ws)})
  })}
 }
+// The owner drives, gets off and drives again. The friend keeps the copy of the home
+// that was loaded at the door, as in the seconds before the save arrives.
+for(const [width,height] of [[1272,605],[390,844]])test('A friend never finds a second copy of the vehicle that its owner drives at '+width,async t=>{
+ const street=liveStreet(),an='a'.repeat(10),bo='b'.repeat(10),id='tide',plan=withItem(id,-2,6.5),shine={[id]:2},home={level:6,plan,shine,score:900};
+ const join=(me,name,hero,nest,friends)=>open(t,{width,height},{name,hero,sound:false,nest},async page=>{
+  await street.seat(page,{id:me,name,hero});await besideFriends(page,friends);
+  await page.route(/\/pack-nest\.js/,async r=>{const u=new URL(r.request().url());if(u.searchParams.has('real'))return r.fallback();u.searchParams.set('real',1);const real=JSON.stringify(u.href);
+   return r.fulfill({contentType:'text/javascript',body:`export * from ${real};import {openTable as open} from ${real};export const openTable=o=>open({...o,offline:false,session:()=>'x',visit:window.callHome});`})})
+ });
+ const p=await join(an,'Bé Mây',0,{start:0,level:6,day:'x',shine,own:{...stateOf(0).own,[id]:1},plan},{});
+ const q=await join(bo,'Bé Sóc',1,stateOf(0),{[an]:{name:'Bé Mây',nest:home}});
+ await press(q,'.nsBack [data-do=visit]');await press(q,'[data-friend="'+an+'"]');await q.locator('.nsHome',{hasText:'Nhà Bé Mây'}).waitFor({timeout:30000});await q.waitForSelector('.nestDoor',{state:'detached',timeout:30000});
+ for(const page of [p,q]){await page.mouse.move(width/2,height/2);for(let i=0;i<14;i++)await page.mouse.wheel(0,90);await still(page);await unhint(page)}
+ const off=p.locator('[data-out=off]'),pose=()=>street.nest.people().find(o=>o.who.id===an).who,row=async()=>(await saved(p)).nest.plan.i.find(r=>r[0]===id);
+ const drive=async(x,z)=>{
+  await p.touchscreen.tap(...await at(p,x,.5,z));await off.waitFor({timeout:18000});await still(p);
+  const s=await p.locator('.nsStick').boundingBox(),X=s.x+s.width/2,Y=s.y+s.height/2;await p.mouse.move(X,Y);await p.mouse.down();await p.mouse.move(X+44,Y);await p.waitForTimeout(1500);await p.mouse.up();await still(p)
+ };
+ // Whoever taps an empty place walks there. Nobody but the owner is ever at the wheel.
+ const tries=async(x,z,what)=>{
+  await q.touchscreen.tap(...await at(q,x,.5,z));await q.waitForTimeout(5000);await snap(q,'one-car-'+what+'-'+width);
+  assert.equal(await q.locator('[data-out=horn]').count(),0,'a second vehicle '+what);assert.ok(!street.nest.people().some(o=>o.who.id===bo&&o.who.it?.[5]===0),'a second driver '+what);
+  // Off again when it was the seat beside the owner, who can then send the vehicle back.
+  const out=q.locator('[data-out=off]');if(await out.isVisible()){await out.tap();await out.waitFor({state:'detached'})}
+ };
+ await drive(-2,6.5);assert.equal(pose().it[6],2);await tries(-2,6.5,'first');
+ await off.tap();await p.locator('[data-out=stay]').tap();await still(p);
+ const [,,X,Z]=await row();assert.ok(Math.hypot(X/100+2,Z/100-6.5)>.3);
+ await drive(X/100,Z/100);await tries(X/100,Z/100,'moved');
+ // Sent back to its place: the friend finds it there, once.
+ await off.tap();await p.locator('[data-out=return]').tap();await still(p);assert.deepEqual((await row()).slice(2,4),[X,Z]);
+ await drive(...(await row()).slice(2,4).map(v=>v/100));await tries(...(await row()).slice(2,4).map(v=>v/100),'returned')
+});
+
 for(const [width,height] of [[390,844],[844,390],[320,568]])test('A party is opened, a friend comes, both dance and let off fireworks at '+width,async t=>{
  const street=liveStreet(),home={level:6,plan:packs[1].plan,score:900},asked=[];
  const join=(id,name,hero,friends)=>open(t,{width,height},{name,hero,sound:false,nest:{...stateOf(1),level:6}},async page=>{

@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 29/12/2026 · Tổ Ấm: đảo nằm giữa vũ trụ, camera ra xa hơn (PR 175)
+## 29/12/2026 · Tổ Ấm: đảo nằm giữa vũ trụ, camera ra xa hơn (PR 178)
 
 - Bỏ hẳn thung lũng, ruộng, sông, núi dưới đảo. Bốn phía và bên dưới là vũ trụ, cả ban ngày: sao, tinh vân, thiên hà, sáu loại hành tinh, cung hoàng đạo, ngân hà xoay, cực quang, thêm sông sao chảy uốn dưới đảo.
 - Màu và hình theo mô tả ảnh của NASA, ESA: vách bụi sáng ở gờ, lõi vàng và rãnh tối của dải ngân hà, thiên hà lõi sáng.
@@ -10,6 +10,22 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Camera nhìn được ra ngoài mép đất 7 m hai bên và quá hai đảo vườn trước cổng, thu nhỏ thêm khoảng 16 đến 24%.
 - Trước và sau, xoay quanh nhà cấp 9: card đồ họa giả lập ngày 219 còn 206 ms, đêm 240 còn 222 ms. Máy không có card đồ họa ngày 12 lên 13 đến 15 ms, đêm 12,3 lên 14 ms, đứng yên thì không thêm.
 - Chưa thử trên điện thoại thật và máy có card đồ họa.
+## 30/12/2026 · Tổ Ấm: xe hết bị nhân đôi khi có bạn, rà lại đồng bộ (PR 177)
+
+- Chủ nhà lên xe thì máy bạn không còn chiếc thứ hai để lái. Trước đây máy bạn tự đoán chỗ xe đậu, lệch vài phân so với máy chủ nhà là hiện hai chiếc, và bấm **Về chỗ cũ** thì lệch mãi tới khi vào lại nhà.
+- Bạn thấy đúng xe đã nâng sao khi chủ nhà đang lái. Trước đây xe đang chạy luôn hiện bản chưa nâng cấp.
+- Chủ nhà lái xe sang nhà khác thì chỗ đậu ở nhà trống với mọi người, máy chủ từ chối ai lên chiếc đó. Nhìn từ nhà bên cạnh cũng chỉ còn một chiếc.
+- Lái xe về nhà mình luôn nhập lại đúng chiếc cũ, kể cả khi xe đặt ở vị trí lẻ.
+- Cho Pet nghỉ hoặc gọi Pet ra thì bạn thấy ngay, trước đây phải vào lại Tổ Ấm.
+- Đã chạy hai trình duyệt chơi chung ở 1272 x 605 và 390 x 844, bản cũ ra hai xe, bản mới một xe. Chưa thử bằng hai điện thoại thật và mạng di động.
+
+## 29/12/2026 · Tổ Ấm: mỗi xe một tiếng kèn theo phẩm (PR 175)
+
+- 40 xe có kèn mới, không xe nào trùng xe nào. Trước đây gần hết ô tô dùng chung một tiếng.
+- Phẩm thấp là chuông, còi bóp, tiếng bíp. Cao cấp có hai nốt. Quý hiếm có hợp âm hoặc điệu riêng. Siêu phẩm có cả câu nhạc và tiếng vang: Long Xa Hoàng Đế thổi kèn cung đình, Hỏa Long gầm rồi thổi tù và, Phi Thuyền có tiếng vọt không gian.
+- Ngựa, trâu vẫn kêu tiếng của mình. Xe cảnh sát và xe kem giữ tiếng cũ vì đã riêng. Xe cứu hỏa hết dùng chung còi với xe cảnh sát.
+- Tiếng do máy tính tạo ra, không dùng bản thu. Vào Tổ Ấm tải thêm khoảng 450 KB một lần, sau đó giữ trên máy.
+- Đã đo từng tiếng trên máy ảo. Chưa ai nghe bằng tai, chưa thử hai điện thoại thật.
 
 ## 29/12/2026 · Tổ Ấm: thú ngân hà dễ thương hơn, thêm cá heo hồng (PR 174)
 
