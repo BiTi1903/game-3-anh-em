@@ -44,6 +44,7 @@ export function nestMeet(app){
  function hear(d){
   const {crowd}=ui.scene;
   if(d.changed){app.changedHome(d.changed);return}
+  if(d.link){app.hearLink(d);return}
   if(d.party!==undefined){app.hearParty(d.at,d.party);return}
   if(d.works!==undefined){app.hearWorks(d.at,d.works);return}
   if(d.horn||d.engine){

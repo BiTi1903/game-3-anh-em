@@ -1,4 +1,5 @@
 import {hasTint,hasWood} from './nest-models.js';
+import {slotNames} from './nest-links.js';
 import {useOf} from './nest-use.js';
 import {isRow} from './nest-rows.js';
 import {airWords,nextSky} from './nest-weather.js';
@@ -573,18 +574,42 @@ export const help=again=>sheet('Cách chơi',(again?'<div class="nsAgain">'+part
  ['music','Đánh đàn','Ngồi vào đàn rồi chọn bài. Thong thả thì nốt chờ bạn, Đúng nhịp chấm tới 3 sao, Đàn tự do dùng cả bàn phím. Lần đầu đạt 3 sao mỗi bài được thưởng vàng và EXP.'],
  ['wave','Hồ bơi','Đặt hồ ở sân, lại gần rồi bấm nút để xuống bơi. Kéo cần gạt để bơi, bấm nút nhảy để làm một cú nhảy riêng của hồ đó.'],
  ['party','Tiệc Tổ Ấm','Mở ở nút ba chấm, kéo dài '+fest.minutes+' phút và không tốn vàng. Mời bạn đang online tới nhảy, đàn, bơi, bắn pháo hoa. Trong lúc tiệc ai tới cũng dùng được đồ, bạn ra ngoài thì tiệc vẫn tiếp tục.'],
- ['friends','Bạn bè','Bấm nút hai người ở góc phải lúc dạo chơi để xem ai đang online, tìm bạn theo tên và ghé chơi nhà bạn.'],
+ ['friends','Bạn bè','Bấm nút hai người ở góc phải lúc dạo chơi để xem ai đang online, tìm bạn theo tên và thăm nhà bạn.'],
  ['trophy','Nhà đẹp','Sang nhà bạn thì bấm Thả tim nếu thấy đẹp. Nút cúp cạnh nút bạn bè mở bảng nhà nhiều tim nhất tuần này và tuần trước, bấm Ghé để sang ngắm. Ba nhà đứng đầu tuần trước đeo cúp trên bảng tên cả tuần.'],
  ['lock','Ai được dùng đồ','Mặc định bạn bè ghé nhà dùng được đồ của bạn. Ở nút ba chấm, đổi thành tất cả mọi người, chỉ mình bạn, hoặc cho riêng khách đang ở nhà.'],
- ['bridge','Nhà bạn bè','Có nhà bạn ở cạnh thì hai bên sân có cầu. Đi tới cầu hoặc chạm vào cầu để sang chơi. Ở góc Tổng quát, bấm nút T1 bên trái để đổi tầng, nhà mình và các nhà bên cùng hiện một tầng.'],
+ ['bridge','Hàng xóm','Trong Bạn bè, bấm Mời kế bên. Bạn ấy đồng ý thì hai đảo có cầu nối. Mỗi nhà có tối đa bốn hàng xóm: bên phải, bên trái, phía sau, phía trước. Hủy lúc nào cũng được, hai bên vẫn là bạn bè. Đi tới cầu hoặc chạm vào cầu để sang chơi. Ở góc Tổng quát, bấm nút T1 bên trái để đổi tầng, nhà mình và các nhà bên cùng hiện một tầng.'],
  ['xuan','Góc bốn mùa','Mỗi ngày có vài món theo mùa rơi trong sân, đi lại gần để nhặt. Nhặt nhiều thì cây đào, vườn hướng dương, góc Trung Thu và người tuyết lớn dần. Xem ở nút ba chấm.'],
  ['nang','Trời và mùa','Ngày đêm, mưa nắng, bốn mùa tự thay đổi, bạn bè cùng thấy một bầu trời. Lúc trang trí, trời luôn sáng để dễ nhìn.'],
  ['turn','Góc nhìn','Nhìn tổng quát: một ngón kéo để dời, hai ngón chụm để phóng to, vặn để xoay. Góc thứ ba theo sau lưng, tự xoay khi đi và chỉ cho thu phóng. Góc thứ nhất nhìn từ mắt nhân vật, vuốt để nhìn quanh. Gạt cần để đi ở cả hai góc. Đổi góc bằng nút camera bên trái.']
 ].map(([k,t,s])=>'<li>'+icon(k)+'<p><b>'+t+'</b>'+s+'</p></li>').join('')+'</ul>',again?'<button class="go" data-do="replay">Xem lại tất cả</button>':'');
+// Hàng xóm: what nest-linking.js does when it is pressed is in data-link.
+const linkAct=(op,q,words,more='')=>'<button data-link="'+op+'" data-who="'+q.id+'"'+more+'>'+words+'</button>';
+const linkRow=(q,small,buttons)=>'<li><p><b>'+q.name+'</b><small>'+small+'</small></p><div class="nsActs">'+buttons+'</div></li>';
+// Above the list of friends. Names arrive escaped.
+export function linkPanel(state){
+ if(!state)return '';
+ const {homes,asks,sent,max}=state,places=slotNames.map((name,slot)=>({name,q:homes.find(h=>h.slot===slot)})),room=Math.max(0,max-homes.length);
+ // Which side a home gets is decided when both agree, so a free place has no name yet.
+ return '<section class="nsBeside" aria-label="Hàng xóm"><h3>'+icon('bridge')+'Hàng xóm<b>'+homes.length+'/'+max+'</b></h3>'+
+  (asks.length?'<ul class="nsAsks">'+asks.map(q=>linkRow(q,'Mời nối nhà · Nhà cấp '+q.level,linkAct('yes',q,'Đồng ý',' class="go" aria-label="Đồng ý nối với nhà '+q.name+'"')+linkAct('no',q,'Từ chối',' aria-label="Từ chối nhà '+q.name+'"'))).join('')+'</ul>':'')+
+  '<ul class="nsPlaces">'+places.filter(p=>p.q).map(({name,q})=>'<li><small>'+name+'</small><b>'+q.name+'</b><div class="nsActs"><button data-friend="'+q.id+'" aria-label="Thăm nhà '+q.name+'">Thăm nhà</button>'+linkAct('end',q,'Hủy',' aria-label="Hủy liên kết với nhà '+q.name+'"')+'</div></li>').join('')+
+  Array(room).fill('<li class="none">'+icon('home')+'<small>Còn trống</small></li>').join('')+'</ul>'+
+  (sent.length?'<ul class="nsAsks">'+sent.map(q=>linkRow(q,'Đang chờ trả lời',linkAct('no',q,'Rút lời mời',' aria-label="Rút lời mời nhà '+q.name+'"'))).join('')+'</ul>':'')+
+  '<p class="nsNote">'+(room?'Bấm <b>Mời kế bên</b> ở một người bạn. Bạn ấy đồng ý thì có cầu nối hai nhà.':'Đã đủ hàng xóm. Hủy bớt một nhà thì mời thêm được.')+'</p></section>'
+}
+// The button in the row of a friend.
+export function linkButton(f,state){
+ if(!state||f.level===0)return '';
+ const has=list=>list.some(q=>q.id===f.id);
+ if(has(state.homes))return '<span>Hàng xóm</span>';
+ if(has(state.sent))return '<span>Đã mời</span>';
+ if(has(state.asks))return linkAct('yes',f,'Đồng ý kế bên',' aria-label="Đồng ý nối với nhà '+f.name+'"');
+ return state.homes.length<state.max?linkAct('ask',f,icon('bridge')+'Mời kế bên',' aria-label="Mời '+f.name+' làm nhà kế bên"'):''
+}
 // A friend without a home stands in the list too, only there is nowhere to call.
-const friendRow=f=>'<li class="'+(f.online?'on':'')+(f.level===0?' none':'')+'"><i class="nsWho">'+symbol(f.hero===1?'boy':'girl')+'</i><p><b>'+f.name+'</b><small>'+[f.tele?'Trong Tổ Ấm':f.seen,f.level===0?'Chưa xây nhà':f.level?'Nhà cấp '+f.level:''].filter(Boolean).join(' · ')+'</small></p>'+
+const friendRow=(f,state)=>'<li class="'+(f.online?'on':'')+(f.level===0?' none':'')+'"><i class="nsWho">'+symbol(f.hero===1?'boy':'girl')+'</i><p><b>'+f.name+'</b><small>'+[f.tele?'Trong Tổ Ấm':f.seen,f.level===0?'Chưa xây nhà':f.level?'Nhà cấp '+f.level:''].filter(Boolean).join(' · ')+'</small></p><div class="nsActs">'+
  (f.tele?'<button class="go" data-tele="'+f.id+'" aria-label="Tele đến '+f.name+'">Tele</button>':'')+
- (f.here?'<span>Đang ở đây</span>':f.level===0?'':'<button data-friend="'+f.id+'" aria-label="Ghé chơi nhà '+f.name+'">Ghé chơi</button>')+'</li>';
-export const friendRows=(list,q)=>list.length?'<ul class="nsFriends">'+list.map(friendRow).join('')+'</ul>':'<p class="nsNote">'+(q?'Không có ai tên này.':'Chưa có bạn nào. Rủ bạn vào game rồi quay lại nhé.')+'</p>';
-export const neighbours=(list,away)=>sheet('Bạn bè',!list?'<p class="nsNote">Đang tìm bạn bè…</p>':'<label class="nsFind">'+icon('find')+'<input type="search" data-friends="1" maxlength="14" enterkeyhint="search" autocomplete="off" placeholder="Tìm bạn theo tên" aria-label="Tìm bạn theo tên"></label><div class="nsNeighbours" aria-live="polite">'+friendRows(list)+'</div>',portalLink+(away?'<button data-do="leaveJob">'+icon('back')+'Về nhà mình</button>':''));
+ (f.here?'<span>Đang ở đây</span>':f.level===0?'':'<button data-friend="'+f.id+'" aria-label="Thăm nhà '+f.name+'">Thăm nhà</button>')+linkButton(f,state)+'</div></li>';
+export const friendRows=(list,q,state)=>list.length?'<ul class="nsFriends">'+list.map(f=>friendRow(f,state)).join('')+'</ul>':'<p class="nsNote">'+(q?'Không có ai tên này.':'Chưa có bạn nào. Rủ bạn vào game rồi quay lại nhé.')+'</p>';
+export const neighbours=(list,away,state)=>sheet('Bạn bè',!list?'<p class="nsNote">Đang tìm bạn bè…</p>':linkPanel(state)+'<label class="nsFind">'+icon('find')+'<input type="search" data-friends="1" maxlength="14" enterkeyhint="search" autocomplete="off" placeholder="Tìm bạn theo tên" aria-label="Tìm bạn theo tên"></label><div class="nsNeighbours" aria-live="polite">'+friendRows(list,'',state)+'</div>',portalLink+(away?'<button data-do="leaveJob">'+icon('back')+'Về nhà mình</button>':''));
 export const photo=url=>sheet('Ảnh nhà bạn','<img class="nsShot" alt="Ảnh ngôi nhà vừa chụp" src="'+url+'">','<button data-do="shut">Đóng</button><a class="go" download="to-am.png" href="'+url+'">Lưu ảnh</a>');

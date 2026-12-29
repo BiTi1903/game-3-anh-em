@@ -49,11 +49,12 @@ export function falls({add,low,noise}){
  // Two on each side of the land: in front they leave room for the jetty, left and right
  // for the bridges, which meet the land near its front.
  function place(lots,cold){
-  const now=lots.map(l=>[l.x,l.z||0,l.w,l.d].join()).join('|')+(cold>.5);if(now===key)return;key=now;let n=0;
-  for(const l of lots.slice(0,3)){
+  const now=lots.map(l=>[l.x,l.z||0,l.w,l.d,l.dry].join()).join('|')+(cold>.5);if(now===key)return;key=now;let n=0;
+  for(const l of lots.slice(0,5)){
    const X=l.w/2+1.5,Z=l.d/2+1.5,own=l===lots[0],put=(x,z,turn,wide,deep)=>{if(n>=most)return;const id=((Math.round(l.x*7)+n*37)%89+89)%89/89;spot.setXYZW(n,l.x+x,0,(l.z||0)+z,turn);look.setXYZW(n++,wide,id,deep,cold>.5?1:0)};
    const list=[[X*.52,Z,0,.86,13],[-X*.62,Z,0,.62,10],[X,-Z*.62,Math.PI/2,.74,12],[-X,-Z*.08,-Math.PI/2,.8,13],[-X*.4,-Z,Math.PI,.9,14],[X*.5,-Z,Math.PI,.66,11],[X,-Z*.12,Math.PI/2,.5,9],[-X,-Z*.68,-Math.PI/2,.56,10]];
-   for(const q of list.slice(0,own?low?6:8:low?3:5))put(...q)
+   // A bridge that leaves here takes the place of the water.
+   for(const [i,q] of list.slice(0,own?low?6:8:low?3:5).entries())if(!(i===1&&l.dry?.includes('front')||i===5&&l.dry?.includes('back')))put(...q)
   }
   g.instanceCount=n;spot.needsUpdate=look.needsUpdate=true
  }

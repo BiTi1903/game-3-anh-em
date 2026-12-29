@@ -198,6 +198,7 @@ export function nestTaps(app){
   }
   if(d.portal){shop(d.portal);tone('tab',1);return}
   if(d.tele){app.teleport(d.tele);return}
+  if(d.link){app.linkTo(d.link,d.who,b);return}
   if(d.friend)callOn(d.friend,!!b.closest('.nsBeauty'))
  });
  return {};

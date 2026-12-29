@@ -19,6 +19,7 @@ import {chapters} from '../public/nest-guide.js';
 import {airNow,openSky} from '../public/nest-weather.js';
 import {NestStreet} from '../worker/nest-live.js';
 import {gameDate} from '../public/clock.js';
+import {layout} from '../public/nest-street.js';
 
 let browser;
 before(async()=>{browser=await launchBrowser()});
@@ -734,6 +735,7 @@ test('A finished hard room pays, gives its finish and brings the next guest',asy
 // The page of a player with friends: the server is played by the test.
 const besideFriends=(page,homes)=>Promise.all([
  page.addInitScript(homes=>{window.callHome=async q=>{
+  if(q.garden==='links')return {homes:[],asks:[],sent:[],near:null,max:4};
   if(q.garden==='street')return {inside:q.ids.filter(id=>homes[id]?.spot)};
   if(q.garden==='tele')return {name:homes[q.target].name,...homes[q.target].spot};
   if(q.garden==='homes')return {now:Date.now(),homes:Object.entries(homes).filter(([,h])=>(h.nest||q.all)&&(!q.q||h.name.includes(q.q))).map(([id,h])=>({id,name:h.name,hero:h.hero||0,level:h.nest?.level||0,online:!!h.online,lastSeen:h.seen||0}))};if(q.garden==='home')return homes[q.target];throw Error('Không thử việc này')}},homes),
@@ -957,7 +959,7 @@ for(const [width,height] of [[390,844],[844,390],[320,568]])test('The list of fr
  const lamps=async()=>(await saved(p)).nest.plan.i.filter(r=>items[r[0]].lamp).map(r=>r[8]);assert.ok((await lamps()).length>1);
  await press(p,'[aria-label="Tắt đèn cả nhà"]');assert.ok((await lamps()).every(v=>v===1));await p.waitForTimeout(400);await snap(p,'dark-'+width);await press(p,'[aria-label="Bật đèn cả nhà"]');assert.ok((await lamps()).every(v=>v===0));
  await press(p,'.nsBack [data-do=visit]');await rows.first().waitFor();
- assert.equal(await rows.count(),10);assert.match(await rows.first().innerText(),/Anh Hai\s+Đang online · Nhà cấp 3\s+Ghé chơi/);assert.match(await rows.last().innerText(),/Gấu Con Tinh Nghịch\s+Đang vắng · Chưa xây nhà$/);
+ assert.equal(await rows.count(),10);assert.match(await rows.first().innerText(),/Anh Hai\s+Đang online · Nhà cấp 3\s+Thăm nhà\s+Mời kế bên/);assert.match(await rows.last().innerText(),/Gấu Con Tinh Nghịch\s+Đang vắng · Chưa xây nhà$/);
  assert.equal(await rows.last().locator('button').count(),0);assert.match(await p.locator('.nsFriends').innerText(),/Vắng 2 giờ · Nhà cấp 6/);await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'friends-'+width);
  await p.locator('.nsFind input').fill('Sóc');await p.waitForFunction(()=>document.querySelectorAll('.nsFriends li').length===1);await press(p,'[data-friend=a]');
  await p.locator('.nsHome',{hasText:'Nhà Bé Sóc'}).waitFor({timeout:30000});await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});assert.deepEqual(await faults(p),[]);
@@ -1359,4 +1361,41 @@ test('A guest leaves a heart, and the board of the week shows the home, at every
   await press(p,'[data-beauty="1"]');await p.getByText('Tuần trước chưa có nhà nào nhận tim.').waitFor();
   await press(p,'[data-beauty=""]');await press(p,'.nsBeauty [data-friend]');await p.waitForSelector('.nsSheet .nsBeauty',{state:'detached'})
  }))
+});
+
+// Hàng xóm: two owners join their homes over the real rooms of the Worker.
+for(const [width,height] of [[390,844],[844,390],[1272,605],[320,568]])test('Friends are asked to live next door, four at most, and a bridge can be taken down again at '+width,async t=>{
+ const server=await gameServer(),save=(name,i=0,more={})=>({hero:i%2,name,graphics:'speed',xp:900,coins:4000,gems:30,nest:{...stateOf(i%2),guide:[...lessons]},...more});
+ const others=[];for(const [i,name] of ['An','Bình','Chi','Dũng','Giang'].entries())others.push(await server.add(save(name,i)));
+ const p=await browser.newPage({viewport:{width,height},isMobile:width<1000,hasTouch:true,serviceWorkers:'block',deviceScaleFactor:shots?2:1}),errors=[];
+ p.on('pageerror',e=>errors.push(e.stack));t.after(async()=>{await p.close();assert.deepEqual(errors,[])});p.setDefaultTimeout(20000);
+ await localRoutes(p);const me=await server.join(p,save('Mây'));
+ // Asked while still in the lobby: the invitation pops up there and leads to the list.
+ await others[0].ask({garden:'link-ask',target:me.id});
+ const notice=p.locator('#roomNotice');await notice.filter({hasText:'mời bạn nối hai nhà'}).waitFor();await snap(p,'link-notice-'+width);await notice.locator('.yellow').tap();
+ const asks=p.locator('.nsAsks li'),places=p.locator('.nsPlaces li:not(.none)'),toast=p.locator('#toast');
+ await asks.first().waitFor({timeout:40000});await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});
+ await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'link-asked-'+width);
+ await press(p,'.nsAsks [data-link=yes]');await places.first().waitFor();assert.match(await places.first().innerText(),/An/);assert.match(await toast.innerText(),/Đã nối với nhà An/);
+ // The next ones are asked from here and agree.
+ for(const [i,name] of ['Bình','Chi','Dũng'].entries()){
+  await press(p,'.nsFriends li:has-text("'+name+'") [data-link=ask]');await p.locator('.nsAsks li',{hasText:name}).waitFor();
+  await others[i+1].ask({garden:'link-yes',target:me.id})
+ }
+ await still(p);assert.deepEqual(await faults(p),[]);
+ await press(p,'.nsSheet [data-do=shut]');await press(p,'.nsBack [data-do=visit]');await places.nth(3).waitFor();
+ assert.equal(await p.locator('[data-link=ask]').count(),0,'a fifth is not offered');await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'link-full-'+width);
+ // Over the bridge behind the home and back again.
+ await press(p,'.nsSheet [data-do=shut]');await p.waitForTimeout(6000);await p.mouse.move(width/2,height/2);for(let i=0;i<14;i++)await p.mouse.wheel(0,260);await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'link-street-'+width);
+ // Both slanted bridges are walked over and back.
+ if(width!==844)for(const [slot,name] of [[2,'Chi'],[3,'Dũng']]){
+  const c=layout(1,[0,1,2,3].map(slot=>({slot,level:1,near:'wood',farStyle:'wood'})))[slot],near=p.locator('.nsNear');
+  await p.mouse.move(width/2,height/2);for(let i=0;i<14;i++)await p.mouse.wheel(0,260);await still(p);await p.touchscreen.tap(...await at(p,c.ax-c.ux*1.2,0,c.az-c.uz*1.2));await near.filter({hasText:'Nhà '+name}).waitFor();assert.deepEqual(await faults(p),[]);
+  await near.tap();await p.locator('.nsHome',{hasText:'Nhà '+name}).waitFor();await near.filter({hasText:'Về nhà mình'}).waitFor();await still(p);await snap(p,'link-over-'+slot+'-'+width);
+  await near.tap();await p.locator('.nsDock button').first().waitFor();await near.filter({hasText:'Sang nhà bạn'}).waitFor();await still(p);await snap(p,'link-back-'+slot+'-'+width)
+ }
+ // Parting takes two taps.
+ await press(p,'.nsBack [data-do=visit]');await places.nth(3).waitFor();const end=p.locator('.nsPlaces [data-link=end]').first();await end.tap();assert.equal(await end.innerText(),'Chắc chưa?');assert.equal(await places.count(),4);await end.tap();
+ await p.locator('.nsPlaces .none').waitFor();assert.equal(await places.count(),3);assert.match(await toast.innerText(),/Đã gỡ cầu/);
+ assert.equal((await me.ask({garden:'links'})).homes.length,3)
 });

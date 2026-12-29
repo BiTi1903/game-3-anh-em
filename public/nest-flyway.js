@@ -35,13 +35,15 @@ const far=118,dense=1.5,around=12,sway=18;
 export const headAt=(kind,s)=>{const {v,c}=flights[kind];return s*(v+c*s*s)};
 export const halfTime=Object.fromEntries(['dragon','whale'].map(kind=>{let s=0;while(headAt(kind,s)<far)s+=.05;return [kind,s]}));
 // How deep the land is at x. The front edges of all homes stand in one line, so the
-// depth says where the back ends. homes: [{x,w,d}]. A deep home is passed in a wide
+// depth says where the back ends. homes: [{x,w,d}], with `deep` and `fore` for one that
+// stands behind or before that line. A deep home is passed in a wide
 // bow that starts before its neighbour ends.
 // far: over how many units that bow goes, long for what runs far behind the homes.
+export const foreOf=homes=>Math.max(0,...homes.map(h=>h.fore||0));
 export function depthAt(homes,x,far=sway){
  const xs=homes.map(h=>h.x),left=Math.min(...xs),right=Math.max(...xs);let sum=0,all=0;
  for(const h of homes){
-  const out=x<h.x&&h.x===left||x>h.x&&h.x===right?0:Math.abs(x-h.x)-h.w/2-around/2,d=h.d*(1-soft(clamp(out/far))),k=Math.exp(d*.7);
+  const out=x<h.x&&h.x===left||x>h.x&&h.x===right?0:Math.abs(x-h.x)-h.w/2-around/2,d=(h.deep??h.d)*(1-soft(clamp(out/far))),k=Math.exp(d*.7);
   sum+=d*k;all+=k
  }
  return sum/all
@@ -57,7 +59,7 @@ export function flyway(homes,{front,at=0,turned=false,kind,course}){
  for(let i=0;i<=n;i++){
   const u=sign*(i-half)*dense;
   if(where==='back'){x[i]=at+u;z[i]=front-depthAt(homes,x[i],bow)-clear-off(u)}
-  else if(where==='front'){x[i]=at+u;z[i]=front+ahead+off(u)}
+  else if(where==='front'){x[i]=at+u;z[i]=front+foreOf(homes)+ahead+off(u)}
   else{x[i]=edge+m*off(u);z[i]=front-11+u}
   if(i)s[i]=s[i-1]+Math.hypot(x[i]-x[i-1],z[i]-z[i-1])}
  const zero=s[half],X=new Float64Array(n+1),Z=new Float64Array(n+1);

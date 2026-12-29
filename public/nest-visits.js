@@ -16,9 +16,9 @@ export function nestVisits(app){
   if(offline||!visit){toast('Vào mạng để xem bạn bè nhé.');return}
   const turn=++asking;tone('friends');openSheet('friends',view.neighbours(null,ui.ctx.kind==='guest'));
   try{
-   const homes=await friendHomes();
+   const [homes]=await Promise.all([friendHomes(),app.loadLinks()]);
    if(turn!==asking||!ui.alive||ui.sheetName!=='friends')return;
-   openSheet('friends',view.neighbours(homes,ui.ctx.kind==='guest'));watchFriends(homes,turn)
+   ui.friends=homes;sought='';openSheet('friends',view.neighbours(homes,ui.ctx.kind==='guest',ui.links));watchFriends(homes,turn)
   }
   catch(e){if(turn===asking&&ui.sheetName==='friends'&&ui.alive){shut();toast(e.message||'Chưa tải được danh sách bạn. Thử lại nhé.')}}
  }
@@ -31,6 +31,12 @@ export function nestVisits(app){
   const place=f=>f.level===0?99:known.includes(f.id)?known.indexOf(f.id):98;
   return homes.map(f=>({...f,tele:online.has(f.id),name:esc(f.name),plain:f.name,seen:f.online?'Đang online':now?offlineTime(f.lastSeen,now):'',here:f.id===ui.ctx.id})).sort((a,b)=>b.tele-a.tele||!!b.online-!!a.online||place(a)-place(b))
  }
+ // The same list after an invitation or an answer, without asking again.
+ function drawFriends(){
+  if(ui.sheetName!=='friends')return;const list=find('.nsNeighbours'),panel=find('.nsBeside');
+  if(panel)panel.outerHTML=view.linkPanel(ui.links);if(list&&ui.friends)list.innerHTML=view.friendRows(ui.friends,sought,ui.links)
+ }
+ let sought='';
  // Typing asks once the player pauses, and only the last answer is shown.
  let asking=0;
  function watchFriends(homes,turn,q){
@@ -45,7 +51,7 @@ export function nestVisits(app){
     const inside=new Set(reply?.inside);
     if(homes.some(f=>f.tele!==inside.has(f.id))){
      for(const f of homes)f.tele=inside.has(f.id);
-     list.innerHTML=view.friendRows(homes,q)
+     list.innerHTML=view.friendRows(homes,q,ui.links)
     }
    }
    watchFriends(homes,turn,q)
@@ -55,13 +61,13 @@ export function nestVisits(app){
   const turn=++asking;
   setTimeout(async()=>{
    if(turn!==asking||!ui.alive)return;
-   try{const homes=await friendHomes(q),list=find('.nsNeighbours');if(turn===asking&&ui.alive&&list){list.innerHTML=view.friendRows(homes,q);watchFriends(homes,turn,q)}}
+   try{const homes=await friendHomes(q),list=find('.nsNeighbours');if(turn===asking&&ui.alive&&list){ui.friends=homes;sought=q;list.innerHTML=view.friendRows(homes,q,ui.links);watchFriends(homes,turn,q)}}
    catch(e){if(turn===asking&&ui.alive)toast(e.message||'Chưa tải được danh sách bạn. Thử lại nhé.')}
   },450)
  }
  // `tour` is a look at a home of the weekly board: its owner is no friend for that.
- function enterGuest(id,who,nest,next,tour){
-  if(!tour)rememberFriend(id);shut();ui.outing.cut();ui.level=nest.level;ui.home=next;ui.ctx={kind:'guest',tour,locked:nest.locked||'',bridge:nest.bridge,id,name:who,score:nest.score,shine:nest.shine,finds:nest.finds};lane?.keep(id,who,nest);ui.last=picture();ui.past=[];ui.ahead=[];
+ function enterGuest(id,who,nest,next,tour,near){
+  if(!tour)rememberFriend(id);shut();ui.outing.cut();ui.level=nest.level;ui.home=next;ui.ctx={kind:'guest',tour,locked:nest.locked||'',bridge:nest.bridge,id,name:who,score:nest.score,shine:nest.shine,finds:nest.finds};lane?.keep(id,who,nest,near);ui.last=picture();ui.past=[];ui.ahead=[];
    ui.scene.leave();ui.scene.view.f=0;ui.onFloor=0;ui.scene.load(ui.home,ui.level);ui.scene.setAir(openSky(),{now:true,calm:false});ui.scene.frameAll({yaw:.62,now:true});setMode('walk');app.askHearts();
  }
  // ---- Tele -------------------------------------------------------------------
@@ -129,7 +135,7 @@ export function nestVisits(app){
    if(!near||Math.hypot(near.x-x,near.z-z)>4)throw Error('Chưa có chỗ đứng gần bạn ấy.');
    shut();app.drop();ui.outing.cut();
    if(change){
-    if(guest)enterGuest(id,guest.name,guest.nest,home);
+    if(guest)enterGuest(id,guest.name,guest.nest,home,false,guest.near||null);
     else app.goHome()
    }else if(ui.mode!=='walk')setMode('walk');
    const scene=ui.scene;
@@ -173,9 +179,9 @@ export function nestVisits(app){
  async function callOn(id,tour){
   const way=cover({title:'Thăm nhà bạn',say:'Đang gõ cửa…'});
   try{
-   const {nest,name:who}=await visit({garden:'home',target:id});if(!ui.alive||way.open)return;
+   const {nest,name:who,near}=await visit({garden:'home',target:id});if(!ui.alive||way.open)return;
    const next=decode(nest.plan,{level:nest.level}),rest=sips();way.step(.3,'Đang sang nhà '+who+'…');if(!await furnish(way,rest,next.items,.35,.85,nest.shine||{})||way.open)return;
-   way.take(null);enterGuest(id,who,nest,next,tour);
+   way.take(null);enterGuest(id,who,nest,next,tour,near||null);
    way.step(.92);await ui.scene.prepare(rest);if(!ui.alive)return;await way.done();tone('bloom');if(app.whyLocked())toast(app.whyLocked())
   }catch(e){way.close();if(ui.alive)toast(e.message||'Nhà này tạm đóng cửa.')}
  }
@@ -210,8 +216,8 @@ export function nestVisits(app){
    if(!ui.alive||!visible()){pending.delete(id);return}
    if(job.again||busy()){later(200);return}
    pending.delete(id);
-   const {nest,name:who}=reply;
-   if(!lane.keep(id,who,nest)&&ui.ctx.id!==id)return;
+   const {nest,name:who,near}=reply;
+   if(!lane.keep(id,who,nest,near||null)&&ui.ctx.id!==id)return;
    if(ui.ctx.id===id)refreshGuest(nest,who);
    nextDoor()
   }
@@ -251,8 +257,8 @@ export function nestVisits(app){
   try{
    const list=await lane.beside(at);if(!ui.alive||turn!==calls||ui.mode!=='walk'||free()||(ui.ctx.id||'')!==at)return;
    const near=mine()?ui.state.bridge:ui.ctx.bridge;
-   const built=ui.scene.neighbours(list.map(({side,id,name:who,nest})=>id?{side,id,near,farStyle:nest.bridge,key:id+JSON.stringify(nest),label:'Nhà '+esc(who),name:'Nhà '+who,who,nest,home:decode(nest.plan,{level:nest.level}),level:nest.level,finds:nest.finds,shine:nest.shine}:
-    {side,id,near,farStyle:ui.state.bridge,key:'me',label:'Nhà mình',name:'Nhà mình',home:decode(ui.state.plan,{level:ui.state.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts}),level:ui.state.level,finds:ui.state.finds,shine:ui.state.shine}),lane.me);
+   const built=ui.scene.neighbours(list.map(({slot,id,name:who,nest})=>id?{slot,id,near,farStyle:nest.bridge,key:id+JSON.stringify(nest),label:'Nhà '+esc(who),name:'Nhà '+who,who,nest,home:decode(nest.plan,{level:nest.level}),level:nest.level,finds:nest.finds,shine:nest.shine}:
+    {slot,id,near,farStyle:ui.state.bridge,key:'me',label:'Nhà mình',name:'Nhà mình',home:decode(ui.state.plan,{level:ui.state.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts}),level:ui.state.level,finds:ui.state.finds,shine:ui.state.shine}),lane.me);
    app.side();
    if(!pointed&&list.some(q=>q.id)&&mine()&&!ui.guide.on){
     pointed=true;
@@ -274,7 +280,7 @@ export function nestVisits(app){
   walkOver(n)
  }
  function walkOver(n){
-  if(!ui.scene.cross(n.side,land)){tone('error');toast('Chưa có lối đi tới cây cầu.')}
+  if(!ui.scene.cross(n.slot,land)){tone('error');toast('Chưa có lối đi tới cây cầu.')}
  }
  function land(n){
   if(!ui.alive||ui.mode!=='walk')return;
@@ -284,5 +290,5 @@ export function nestVisits(app){
   ui.last=picture();ui.scene.walkOn(n,ui.home,ui.level);ui.scene.setAir(openSky(),{calm:false});count();
   app.askHearts();dock();bar();drawer();visitor();skyline();tone('bloom');toast(app.whyLocked()||(n.id?'Bạn đang ở nhà '+n.who+'. Qua cầu để về.':'Về tới nhà rồi!'));nextDoor()
  }
- return {friendHomes,changedHome,findFriends,searchFriends,callOn,teleport,goBack,nextDoor,crossTo,borrowed};
+ return {lane,drawFriends,friendHomes,changedHome,findFriends,searchFriends,callOn,teleport,goBack,nextDoor,crossTo,borrowed};
 }

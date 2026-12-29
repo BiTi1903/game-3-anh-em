@@ -119,7 +119,7 @@ export function beasts({group,low,cpu,camera,homes,say,clock=serverNow}){
   // Other homes came into sight.
   relay(){if(pass)lay()},
   // The player crossed a bridge: everything stands dx further to the left now.
-  moved(dx){if(pass){pass.at-=dx;pass.way.dx-=dx;pass.known=pass.known.map(h=>({...h,x:h.x-dx}))}},
+  moved(dx,dz=0){if(pass){pass.at-=dx;pass.way.dx-=dx;pass.way.dz-=dz;pass.known=pass.known.map(h=>({...h,x:h.x-dx}))}},
   // As in nest-river.js. Seen from outside, with the homes behind it.
   view(to,from,tall){
    if(!pass)return null;
