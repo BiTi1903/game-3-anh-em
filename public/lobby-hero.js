@@ -1,5 +1,7 @@
 // The character on the lawn: turning, tapping, the picture quality and what the pet says.
 import {registerPortrait} from './art.js';
+import {setPicture} from './preferences.js';
+import {pictureLook} from './render.js';
 
 export function lobbyHero(app){
  const {ui,user,$,modal,quality,drawStage,party}=app;
@@ -43,20 +45,20 @@ export function lobbyHero(app){
   canvas.onlostpointercapture=()=>{canvas.style.cursor='grab'};
   canvas.addEventListener('click',e=>{if(justDragged){e.preventDefault();e.stopPropagation();justDragged=false}},true);
   return app.stage(canvas,false,false,ms=>{
-   if(document.body.dataset.graphics!=='detail'||!quality.sample(user.graphics,ms,false))return false;
+   if(document.body.dataset.graphics==='speed'||!quality.sample(user.graphics,ms,false))return false;
    applyQuality();return true
   })
  }
  let heroCanvas=$('#hero canvas');
  ui.avatar=lobbyStage(heroCanvas);
- if(ui.avatar.software&&quality.sample(user.graphics,0,true))document.body.dataset.graphics='speed';
+ if(ui.avatar.software&&quality.sample(user.graphics,0,true))setPicture(user,quality.resolve(user.graphics));
  const stageSize=new ResizeObserver(()=>{if(heroCanvas.clientWidth)ui.avatar.resize()});
  stageSize.observe(heroCanvas);
  function applyQuality(){
   if(ui.avatar.software)quality.sample(user.graphics,0,true);
-  const mode=quality.resolve(user.graphics);
-  if(mode===document.body.dataset.graphics)return;
-  document.body.dataset.graphics=mode;
+  const before=pictureLook();
+  setPicture(user,quality.resolve(user.graphics));
+  if(before===pictureLook())return;
   // Antialiasing is fixed when a WebGL context is created.
   stageSize.disconnect();ui.avatar.dispose();
   const fresh=heroCanvas.cloneNode(false);heroCanvas.replaceWith(fresh);

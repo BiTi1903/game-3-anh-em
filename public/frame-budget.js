@@ -8,15 +8,17 @@ export function frameBudget({max=60,initial=60,initialScale=1,software=0,brisk=0
  const start=fps;
  let proven=0,since=0;
  // `brisk`: a shorter wait without a GPU, for as long as something moves and the
- // pictures are quick enough. A device that takes too long gets its rest back.
+ // pictures are quick enough. Past 55 ms the wait grows with the picture, so the
+ // pace eases off instead of dropping by half. A device that takes nearly as long
+ // as the slow pace gets its rest back.
  let cost=software,quick=false,busyTill=-Infinity,rested=-Infinity;
  function spent(ms,moving,now){
   if(!brisk)return;
   cost+=(ms-cost)*.25;if(moving)busyTill=now+280;
-  if(quick&&cost>=55){quick=false;rested=now+10000}
+  if(quick&&cost>=software*.87){quick=false;rested=now+10000}
   else if(quick&&now>busyTill)quick=false;
-  else if(!quick&&now<=busyTill&&cost<45&&now>=rested){quick=true;next=Math.min(next,last+brisk)}
-  fps=quick?1000/brisk:start
+  else if(!quick&&now<=busyTill&&cost<software*.72&&now>=rested){quick=true;next=Math.min(next,last+brisk)}
+  fps=quick?1000/(cost<55?brisk:Math.min(software,cost*1.15)):start
  }
  function reset(){
   next=last=callback=spare=late=stalls=heavy=missed=cooldown=0
@@ -96,5 +98,8 @@ export function frameBudget({max=60,initial=60,initialScale=1,software=0,brisk=0
   settle(now,delay);
   fps=start;scale=Math.max(scale,floor,proven);raised=-Infinity;retry=0;hold=15000
  }
- return {due,spent,reset,settle,restart,get scale(){return scale},get fps(){return fps}}
+ return {due,spent,reset,settle,restart,
+  // Fallen back to 30 because the device is late, not because 30 was asked for.
+  get strained(){return !software&&fps<=30&&max>30},
+  get scale(){return scale},get fps(){return fps}}
 }

@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `df5936b`.
+Đối chiếu tới commit `2fca4f5`.
 
 ## Đang chạy
 - Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 4 đặt ở T2 lên sân thượng, cấp 6 có phòng ở T3, cấp 9 có T4.
@@ -29,7 +29,7 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 
 - Bài test Tổ Ấm "A new owner picks a home" trượt vào hôm món theo mùa nằm ngay lối đi, đếm 1/5 thay vì 0/5.
 - Bài test Tổ Ấm "Nothing lies over a button" ở 568 x 320 có lúc trượt vì lời mời ngắm thú che cây đàn, tùy giờ chạy.
-- Bài test giao diện Tổ Ấm "Everything can be seen in the home before it is bought" trượt trên `main` từ trước PR 153.
+- Ba bài test giao diện Tổ Ấm trượt sẵn trên `main`: "Everything can be seen in the home before it is bought", "With the roof on the whole house fits the picture" và "The hearts on a card are the hearts the home wins" (beanbag).
 - Máy ảo dựng nhà Tổ Ấm vẫn có khung dài 93 đến 140 ms.
 - Tổ Ấm mất khoảng 4 giây để vào trên máy giả lập chậm 4 lần, có màn tải che.
 - Nhiều tệp CSS đè nhau theo thứ tự nạp, xem [interface.md](docs/modules/interface.md).
@@ -59,6 +59,8 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 ## Đợt gần nhất
 
 - Tổ Ấm: tự xây lối đi ra cổng, 16 kiểu mặt đường, vẽ và xóa bằng tay (PR 161). Mốc cấp nhà là số tạm. Chưa thử trên điện thoại thật.
+- Tổ Ấm: máy không có GPU vẽ nhanh hơn khoảng 30%, vào nhà dựng từng bước, cầm và đặt đồ hết tính lại cả sân, hình giữ nguyên (PR 159). Chưa thử trên điện thoại thật.
+- Ba mức đồ họa Thấp 30, Vừa 60, Cao 90 FPS, tự chọn theo máy, chỉnh riêng bóng đổ và khử răng cưa (PR 160). Chưa thử trên điện thoại thật và màn hình trên 60 Hz.
 - Tổ Ấm: camera xem trọn nhà không cắt đỉnh mái, mỗi kiểu nhà có hai khoảnh vườn riêng trước đảo, cảnh nền xa cho cả máy không có card đồ họa (PR 157). Chưa thử trên điện thoại thật.
 - Tổ Ấm: sàn Long Cung màu ngọc trai, sàn Phượng Hoàng bớt hoa văn, vách và mái pha lê khác màu, nắng bớt gắt, trời mưa bớt xám (PR 156). Chưa thử trên điện thoại thật.
 - Tổ Ấm: phòng có bóng chân đồ và ánh cửa sổ, mười món đồ nhỏ mới, cân màu mười mẫu nhà (PR 153). Hết đứng hình khi vừa vào mà có nhà bạn bên cạnh (PR 158). Giá món mới là số tạm. Chưa thử trên điện thoại thật.
@@ -67,7 +69,6 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Mỗi lúc chỉ một tab chơi được, tab mở sau hỏi rồi mới chuyển (PR 148). Chưa thử trên Safari và điện thoại thật.
 - Đầu game có Lộ trình mở khóa, Tổ Ấm ở trên cùng, mục chưa đủ cấp có ổ khóa. Phim mở đầu tạm ẩn (PR 149). Chưa thử trên điện thoại thật.
 - Tổ Ấm: Tele hút lên thả xuống không màn tải, ba bộ Tele thần thoại, cổng không gian đứng yên (PR 145). Bảng Tele một kiểu thẻ, màu tên là phẩm chất (PR 155). Chưa thử trên điện thoại thật.
-- Tổ Ấm: 21 món trang trí phẩm cao nhất ở kệ Lấp lánh và Cảnh ngoài trời (PR 144). Giá là số tạm. Chưa đo độ mượt trên điện thoại thật.
 - Tổ Ấm: xuống xe hiện hai nút **Về chỗ cũ** và **Để tại đây**. Khách lái xong, kể cả khi tới cầu, thì xe tự về chỗ cũ (PR 142). Chưa thử bằng hai máy thật.
 - Tổ Ấm: sửa theo báo cáo đồ họa, hết đốm trắng xuyên tường, mái đêm đều màu, ba nhà khởi đầu gọn hơn (PR 141). Chưa thử trên điện thoại thật.
 - Tổ Ấm: giữ sẵn bóng đồ đứng yên, bóng nắng sâu hơn, Pet và bạn bè có bóng, bảng **Thêm** và dụng cụ xây xếp lại (PR 140). Chưa đo trên điện thoại thật và máy có card đồ họa.
@@ -92,8 +93,6 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Tổ Ấm: đồ bay không xuyên nhà, ngoại cảnh đổi phía mỗi đợt, có lời mời đưa camera tới ngắm thú ngân hà, rồng, cá voi. Chưa thử trên điện thoại thật.
 - Tổ Ấm: **Dời cả nhà** tới, lùi, trái, phải, 100 vàng mỗi ô, xem trước rồi mới trả. Chưa thử kéo nhà trên điện thoại thật.
 - Tổ Ấm: bảy mẫu nhà trọn bộ, mới thêm Long Cung Đại Dương và Thiên Cung Phượng Hoàng có mái cử động. Chưa thử độ mượt trên điện thoại thật, hai nhà mới nặng hơn cung điện hoàng gia khoảng 45%.
-- Tổ Ấm: đặt đồ lên ghế, giường, tủ. Tivi và vài món treo được lên tường. Cửa và cửa sổ không đè nhau, tính từng cái. Chín món cơ bản miễn phí.
-- Tổ Ấm: chủ nhà chọn ai được dùng đồ trong nhà ở nút ba chấm, mặc định là bạn bè.
 - Tổ Ấm: nút cạnh nhân vật ghi rõ cách dùng từng món, hơn 70 việc trong nhà, tắt đèn cả nhà, bỏ Chỉnh, Tự do, Lái thử, Màu. Đồ đã đặt giữ nguyên.
 - Tổ Ấm: ban đêm là vũ trụ có dải ngân hà và hành tinh, mây mới theo mùa, trời chuyển dần, vài phút có rồng (ngày) hoặc cá voi ngân hà (đêm) bay ngoài đảo, mọi người thấy chung một con.
 - [Sảnh Danh Vọng](docs/modules/fame.md) có bốn bảng riêng của ba đảo và Tổ Ấm. Chưa mở nạp nên để trống vị trí VIP, chưa hiển thị bảng VIP.

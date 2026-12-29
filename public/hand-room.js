@@ -2,7 +2,7 @@ import {present} from './frame-meter.js';
 import {frameBudget} from './frame-budget.js';
 import {confirmPurchase} from './purchase.js';
 import * as T from './three.module.min.js';
-import {rendererFor,software,highRefreshCap} from './render.js';
+import {rendererFor,software,highRefreshCap,fineness} from './render.js';
 import {hand,animateHand,food} from './pantry-art.js';
 import {handTabs,handCatalog,handAccess,wornHands,purchaseHand,equipHands} from './hand-fashion.js';
 import {ic} from './art.js';
@@ -29,7 +29,7 @@ function handStage(canvas,user,tile=false){
   const width=tile?114:canvas.clientWidth||320,height=tile?90:canvas.clientHeight||260;
   if(width!==w||height!==h||clock.scale!==resolution){
    w=width;h=height;resolution=clock.scale;
-   renderer.setPixelRatio(resolution*Math.min(1.6,globalThis.devicePixelRatio||1));renderer.setSize(w,h,false)
+   renderer.setPixelRatio(resolution*Math.min(1.6,globalThis.devicePixelRatio||1)*(renderer.cpu?1:fineness()));renderer.setSize(w,h,false)
   }
   const span=tile?slot===2?.089:.109:Math.max(.171,.213*h/w);
   cam.top=span;cam.bottom=-span;cam.left=-span*w/h;cam.right=-cam.left;

@@ -2,11 +2,15 @@
 
 Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng hình, tải và giữ tài nguyên.
 
-Đối chiếu tới commit `9a8efa5`.
+Đối chiếu tới commit `2fca4f5`.
 
 ## Vẽ
 - Tạo renderer qua `rendererFor`, `gameSurface` hoặc `sceneSurface`, không tự gọi `new WebGLRenderer`. Máy không có GPU dùng `software()`, một renderer vẽ bằng CPU trên canvas 2D.
-- `lowPower()` là mức Thấp, `constrained()` thêm cả máy giả lập GPU. Mức Tự động do `preferences.js` chọn.
+- `software()` chỉ tính vị trí màn hình cho mọi đỉnh, còn độ sâu và màu chỉ tính cho tam giác có điểm ảnh (`place`, `sift`). Cảnh đứng yên đưa qua `setStatic` được vẽ từ gần ra xa, `turn` giữ thứ tự cũ cho hai mặt trùng nhau. Vật liệu trong suốt hoặc ảnh có lỗ thì giữ nguyên thứ tự. Màu đã tô của vật đứng yên giữ lại qua các lần `setStatic`, sửa màu đỉnh tại chỗ thì phải đặt `needsUpdate`.
+- Ba mức hình `speed`, `balanced`, `detail` (Thấp, Vừa, Cao) đi với 30, 60, 90 FPS (`frameRates` trong `preferences.js`). Mọi cảnh lấy trần FPS từ `highRefreshCap()`. `automaticQuality` chọn theo máy và hạ từng mức khi sảnh chậm.
+- `lowPower()` là mức Thấp, `constrained()` thêm cả máy giả lập GPU.
+- Bóng đổ và khử răng cưa người chơi chỉnh riêng, `setPicture` ghi lên `body`. Cảnh có bóng nắng đọc `shadowLevel()` (0 đến 3) và `shadowSize()`. `rendererFor` tự áp lựa chọn răng cưa, `fineness()` nhân độ phân giải ở mức Cao. Canvas dùng lại phải so `pictureLook()`.
+- Muốn biết máy đang đuối thì dùng `pacing.strained`, không so `pacing.fps` với số, vì mức Thấp vốn chạy 30.
 - `frameBudget` quyết định khung nào được vẽ và khi nào hạ độ phân giải. Chỉ hạ độ phân giải cảnh, chữ và nút giữ nguyên.
 - `present()` trong `frame-meter.js` đếm khung thật. Người chơi bật bảng đo trong Cài đặt.
 
@@ -56,9 +60,9 @@ Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng
 | `public/preview-queue.js` | Hàng đợi ảnh nhỏ gửi worker | `warmPreviews` `offscreen` `previewQueue` |
 | `public/preview-worker.js` | Web Worker vẽ ảnh nhỏ |  |
 | `public/render-idle.js` | Hoãn một việc tới lúc trình duyệt rảnh | `whenIdle` `idleSlot` |
-| `public/render.js` | Tạo renderer, chọn GPU hay CPU, độ phân giải, máy yếu | `lowPower` `resolutionScale` `gameSurface` `followPose` `constrained` `highRefreshCap` `softwareDriver` `preferCPU` `rendererFor` `software` |
+| `public/render.js` ~400 | Tạo renderer, chọn GPU hay CPU, độ phân giải, máy yếu | `lowPower` `shadowLevel` `shadowSize` `fineness` `pictureLook` `resolutionScale` `gameSurface` `followPose` `constrained` `highRefreshCap` `softwareDriver` `preferCPU` `rendererFor` `software` |
 | `public/scene-surface.js` | Canvas WebGL dùng lại giữa đảo và bể cá | `habitatBudget` `sceneSurface` `frameGate` |
-| `public/steps.js` | Chia việc dựng cảnh ra nhiều khung | `finish` `spread` `prepareGpu` |
+| `public/steps.js` | Chia việc dựng cảnh ra nhiều khung | `finish` `paced` `spread` `prepareGpu` |
 | `public/sw.js` | Service worker giữ tệp game, không giữ dữ liệu tài khoản |  |
 | `scripts/pack-assets.mjs` | Ghi `asset-list.json` |  |
 | `scripts/pack-models.mjs` | Dựng sẵn mẫu lúc build |  |
@@ -70,7 +74,7 @@ Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng
 | `tests/mobile-render.test.mjs` | Gộp lưới, vải nén, ít mặt |  |
 | `tests/model-pack.test.mjs` | Mẫu dựng sẵn |  |
 | `tests/preview-queue.test.mjs` | Hàng đợi ảnh nhỏ |  |
-| `tests/render-budget.test.mjs` | Nhịp khung và renderer CPU |  |
+| `tests/render-budget.test.mjs` ~300 | Nhịp khung và renderer CPU |  |
 | `tests/scene-upgrades.test.mjs` | Hạ độ phân giải, bộ đồ, gợi ý |  |
 | `tests/steps.test.mjs` | Chia việc dựng |  |
 | `tests/streaming.test.mjs` | Chọn nhanh, đàn cá, thử đồ |  |

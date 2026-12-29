@@ -1,12 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {items} from '../public/nest-data.js';
+import {items,openings} from '../public/nest-data.js';
+import {lampPicture} from '../public/nest-build.js';
 import {addItem,decode,emptyHome,encode,lotOf,packs,roomsOf} from '../public/nest-rules.js';
 import {trouble} from '../public/nest-hands.js';
 import {frontDoors,onWay,wayLamps,yardLights,squareLamps,squaresOf,yardMap,yardPath,yardWays} from '../public/nest-ways.js';
 import {decodePath,encodePath,middle,openPaths,pathAt,paths,refit,spotAt,stretchPath,stroke} from '../public/nest-paths.js';
 import {rimLights} from '../public/nest-rim.js';
 import {growTerraces,terraceLights,terraceSpots} from '../public/nest-terraces.js';
+import {meadowOf} from '../public/nest-meadow.js';
 import {kit} from '../public/nest-kit.js';
 import {manors} from '../public/nest-manors.js';
 import {gardens,gardenLevel,gardenNeeds,gardenSpot} from '../public/nest-gardens.js';
@@ -81,5 +83,20 @@ test('What the player has drawn is what is seen, also without the wild lawn, and
  home.path=null;assert.equal(yardPath(home,10,rooms).ways.length,0);home.way=5;assert.ok([...yardPath(home,10,rooms).cells.values()].every(id=>id===5));
  // A surface for every level of the game, in an order that plans rely on.
  assert.equal(paths[0],null);assert.ok(openPaths(1).length>=4);assert.equal(openPaths(15).length,paths.length-1);for(let l=1;l<=15;l++)assert.ok(openPaths(l).includes(pathAt(l)));
- assert.deepEqual(paths.slice(1).map(p=>p.name.length>2&&p.pattern).slice(0,3),['soil','plain','gravel'])
+ assert.deepEqual(paths.slice(1).map(p=>p.name.length>2&&p.pattern).slice(0,3),['soil','plain','gravel']);
+ // The lawn stays while neither the yard nor the drawing has changed.
+ home.path=new Map(auto);home.way=0;const was=meadowOf(home,10,{rooms}),same=now=>now.length===was.length&&now.every((v,i)=>v===was[i]);
+ assert.ok(same(meadowOf(home,10,{rooms})));home.path=new Map(auto);assert.ok(!same(meadowOf(home,10,{rooms})))
+});
+
+test('the ways and the lamps that are kept are the ones a new count would give',()=>{
+ const q=manors.hoanggia,home=decode(q.plan,{level:15}),lot=lotOf(15),rooms=roomsOf(home,0,lot),box={x:-20,z:-18,w:40,d:36};
+ const first=yardOf(home,15).ways;assert.equal(yardOf(home,15).ways,first);
+ // Something inside changes nothing in the yard, something on the way does.
+ const seat=addItem(home,'postlamp',{x:first[0].points[4][0],z:first[0].points[4][1],r:0}),other=yardOf(home,15).ways;assert.notEqual(other,first);
+ const map=()=>Buffer.from(lampPicture(home,1,box,0).image.data),lit=map();assert.ok(map().equals(lit));
+ seat.off=1;const dark=map();assert.ok(!dark.equals(lit));seat.off=0;assert.ok(map().equals(lit));
+ // A wall in the light counts at once.
+ const wall=[...home.floors[0].walls.values()].find(w=>!w.o),was=map();wall.o=Object.keys(openings)[0]*1||1;assert.ok(!map().equals(was));wall.o=0;assert.ok(map().equals(was));
+ home.items=home.items.filter(i=>i!==seat);assert.equal(yardOf(home,15).ways,first);assert.ok(rooms)
 });

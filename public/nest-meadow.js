@@ -6,7 +6,7 @@ import {dress} from './nest-paint.js';
 import {skinCanvas,texture} from './nest-skins.js';
 import {rimLights} from './nest-rim.js';
 import {terraceLights} from './nest-terraces.js';
-import {frontDoors,yardMap,yardPath,squareLamps,onWay,wayLamps,yardLights,themeOf} from './nest-ways.js';
+import {frontDoors,yardMap,yardPath,yardStamp,yardWays,squareLamps,onWay,wayLamps,yardLights,themeOf} from './nest-ways.js';
 import {layPath} from './nest-lanes.js';
 // What makes the lawn of Tổ Ấm a garden: tufts of grass and flowers in drifts, a few
 // stones, and the way from the jetty to the front door. All of it keeps clear of
@@ -67,12 +67,12 @@ function trimmings(k,ways,yard,level,theme,lampsAt,rnd,cpu){
    for(let i=1;i<w.points.length;i++){const [ax,az]=w.points[i-1],[x,z]=w.points[i],l=Math.hypot(x-ax,z-az);run+=l;if(run<.56)continue;run=0;side=-side;if(yard.at(x,z))continue;
     const sx=-(z-az)/l,sz=(x-ax)/l,r=.2+.07*rnd();k.at(x+sx*side*.11,-.055,z+sz*side*.11,{ry:rnd()*6,s:[1,1,.78+.2*rnd()]},()=>k.cyl(0,0,0,r,.05,shade(cpu?0xc9c5bb:0xb8b2a6,(rnd()-.5)*.24),{top:r*.93,s:9,b:.012}))}
   }
-  if(level<6||cpu)continue;
+  if(level<6||cpu)continue;const rest=ways.filter((_,m)=>m!==n);
   for(const s of [-1,1]){
    let line=[];const flush=()=>{if(line.length>2)k.tube(line,.052,gold?[pale,'satin']:[dark],{steps:Math.min(90,line.length*2),s:5});if(gold&&line.length>2)k.tube(line.map(([x,y,z])=>[x,y+.045,z]),.018,[0xe2b45c,'gilt'],{steps:Math.min(90,line.length*2),s:5});line=[]};
    for(let i=1;i<w.points.length;i++){
     const [ax,az]=w.points[i-1],[bx,bz]=w.points[i],l=Math.hypot(bx-ax,bz-az)||1,x=bx-(bz-az)/l*s*(w.half+.04),z=bz+(bx-ax)/l*s*(w.half+.04);
-    if(yard.at(x,z)||onWay(ways.filter((_,m)=>m!==n),x,z,.03)||z>lotEnd(yard)){flush();continue}
+    if(yard.at(x,z)||onWay(rest,x,z,.03)||z>lotEnd(yard)){flush();continue}
     line.push([x,-.045,z])
    }
    flush()
@@ -89,7 +89,11 @@ export function yardGlow(home,level,rooms){
  const yard=yardMap(home,level,rooms),path=yardPath(home,level,rooms,yard),shining=yardLights(home,rooms,lampSpots(home,level,path,yard));
  return home.bare?shining:[...shining,...rimLights(home,level),...terraceLights(home,level)]
 }
-// `ground`: which lawn is seen, snow in winter for one.
+// What a meadow is made of. While all of it stays, the one that is there can stay too.
+export const meadowOf=(home,level,{rooms,ground=home.ground})=>{
+ if(home.bare&&!home.path&&!home.way)return [level,'bare'];
+ return [level,home.bare,ground,themeOf(home),home.way,home.path,home.path?yardStamp(yardMap(home,level,rooms)):yardWays(home,level,rooms)]
+};
 // The way alone, so that it can follow a finger while the lawn stays as it is.
 export function buildPath(home,level,{low,paint,rooms,cpu=false},yard=yardMap(home,level,rooms),path=yardPath(home,level,rooms,yard)){
  const out=new T.Group(),{ways,cells}=path,theme=themeOf(home);let roll=1237;const rnd=()=>(roll=roll*16807%2147483647)/2147483647;
@@ -102,6 +106,7 @@ export function buildPath(home,level,{low,paint,rooms,cpu=false},yard=yardMap(ho
  }
  out.traverse(o=>{o.castShadow=false;o.raycast=()=>{}});return out
 }
+// `ground`: which lawn is seen, snow in winter for one.
 export function buildMeadow(home,level,{low,paint,rooms,cpu=false,thin=low,ground=home.ground}){
  const out=new T.Group(),lot=lotOf(level),lawn=lawns[ground]||lawns[0];let roll=1237;const rnd=()=>(roll=roll*16807%2147483647)/2147483647;
  const yard=yardMap(home,level,rooms),path=yardPath(home,level,rooms,yard);

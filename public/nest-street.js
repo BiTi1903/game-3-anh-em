@@ -3,7 +3,7 @@ import {bridges,items,isStair} from './nest-data.js';
 import {kit} from './nest-kit.js';
 import {model} from './nest-models.js';
 import {bodyOf} from './nest-motion.js';
-import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,dayPicture,tallRule,wallSides,freeGroup} from './nest-build.js';
+import {islandSteps,buildFloor,buildWalls,buildRoof,lampPicture,dayPicture,tallRule,wallSides,freeGroup} from './nest-build.js';
 import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js';
 import {leafy,roofPicture} from './nest-sky.js';
 import {loadClay} from './nest-sculpt.js';
@@ -163,7 +163,7 @@ function house(out,{home,level,finds,shine},at,{low,cpu,paint}){
  }
  // What this view shows: the building first, then what stands in it.
  function wanted(v){
-  const f=floorOf(v),build=[['island',()=>buildIsland(home,level,{...options,thin:true})],['meadow',()=>buildMeadow(home,level,{...options,cpu,thin:true,rooms:rooms[0]})]],rule=tallRule(rooms[f],v.walls,v.walls==='cut'?sideOf(v).side:null),cut=v.walls==='cut'&&!v.out?[...home.floors[f].walls.values()].map(w=>+!!rule(w)).join(''):'';
+  const f=floorOf(v),build=[['island',()=>islandSteps(home,level,{...options,thin:true})],['meadow',()=>buildMeadow(home,level,{...options,cpu,thin:true,rooms:rooms[0]})]],rule=tallRule(rooms[f],v.walls,v.walls==='cut'?sideOf(v).side:null),cut=v.walls==='cut'&&!v.out?[...home.floors[f].walls.values()].map(w=>+!!rule(w)).join(''):'';
   for(let g=0;g<=f;g++){
    const {walls,tiles}=home.floors[g],how=v.out||g<f?'full':v.walls==='cut'?'cut'+cut:v.walls;
    if(g?tiles.size:!v.out)build.push(['floor'+g,()=>buildFloor(home,g,{...options,area:rooms[g]})]);
@@ -183,6 +183,8 @@ function house(out,{home,level,finds,shine},at,{low,cpu,paint}){
    const {build,fill}=wanted(v),names=new Set([...build,...fill].map(q=>q[0]));
    for(const [key,make] of build)if(!made.has(key)){
     let o=make();
+    // The island comes in steps, see islandSteps().
+    if(o.next){let step;while(!(step=o.next()).done){await rest();if(gone())return false}o=step.value}
     // A roof with a sculpted animal on it is made again when the animals are here.
     if(o.userData.wait){freeGroup(o);await loadClay(low).catch(()=>{});if(gone())return false;o=make()}
     put(key,o,!whole);await rest();if(gone())return false

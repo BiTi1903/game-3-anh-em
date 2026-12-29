@@ -118,7 +118,7 @@ export function islandResidents(app){
   }
   // Without a graphics card the residents take turns, three at a time.
   const turn=(Math.floor(now/4500)+a.index)%Math.max(1,Math.ceil(view.count/3))===0;
-  const lively=!weak||chosen||responding||turn&&!view.moving&&pacing.fps>=35;
+  const lively=!weak||chosen||responding||turn&&!view.moving&&!pacing.strained;
   // Without joints the prepared model hops and turns in one piece.
   if(lively&&!a.rig&&(!shot.jointless||chosen))shot.jointless=a;
   const rigid=!lively||!a.rig||now<a.rigReady;
