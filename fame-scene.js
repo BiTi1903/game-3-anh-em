@@ -1,17 +1,17 @@
-import * as T from './three.module.min.js?v=69e0afd8ecc5';
-import {constrained,gameSurface,highRefreshCap,lowPower} from './render.js?v=69e0afd8ecc5';
-import {frameBudget} from './frame-budget.js?v=69e0afd8ecc5';
-import {present} from './frame-meter.js?v=69e0afd8ecc5';
-import {prepareGpu,spread} from './steps.js?v=69e0afd8ecc5';
-import {studio} from './models.js?v=69e0afd8ecc5';
-import {animatePet,petBounds} from './pets.js?v=69e0afd8ecc5';
-import {forget,model} from './nest-models.js?v=69e0afd8ecc5';
-import {loadClay} from './nest-sculpt.js?v=69e0afd8ecc5';
-import {bodyOf,stir} from './nest-motion.js?v=69e0afd8ecc5';
-import {lamps,outside,paints,surroundings} from './nest-paint.js?v=69e0afd8ecc5';
-import {effects,forgetPictures,picture} from './fame-fx.js?v=69e0afd8ecc5';
-import {crown,draw,horizon,podiums,scenery} from './fame-sets.js?v=69e0afd8ecc5';
-import {groundPicture,reach,themes} from './fame-themes.js?v=69e0afd8ecc5';
+import * as T from './three.module.min.js?v=86182a19d968';
+import {constrained,gameSurface,highRefreshCap,lowPower,shadowLevel,shadowSize} from './render.js?v=86182a19d968';
+import {frameBudget} from './frame-budget.js?v=86182a19d968';
+import {present} from './frame-meter.js?v=86182a19d968';
+import {prepareGpu,spread} from './steps.js?v=86182a19d968';
+import {studio} from './models.js?v=86182a19d968';
+import {animatePet,petBounds} from './pets.js?v=86182a19d968';
+import {forget,model} from './nest-models.js?v=86182a19d968';
+import {loadClay} from './nest-sculpt.js?v=86182a19d968';
+import {bodyOf,stir} from './nest-motion.js?v=86182a19d968';
+import {lamps,outside,paints,surroundings} from './nest-paint.js?v=86182a19d968';
+import {effects,forgetPictures,picture} from './fame-fx.js?v=86182a19d968';
+import {crown,draw,horizon,podiums,scenery} from './fame-sets.js?v=86182a19d968';
+import {groundPicture,reach,themes} from './fame-themes.js?v=86182a19d968';
 // One hall of Sảnh Danh Vọng at a time: three winners on their podiums, the set
 // behind them and the air around them. fame.js holds the page and the data.
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u),spring=u=>1+2.2*(u-1)**3+1.2*(u-1)**2;
@@ -22,13 +22,13 @@ export function fameScene(canvas,{onTags,onLost,backdrop}={}){
  const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches,paint=paints(low),kept=[lamps.power.value,lamps.glow.value,outside.cover.value,outside.wet.value,outside.fallen.value];
  lamps.power.value=outside.cover.value=outside.wet.value=outside.fallen.value=0;
  scene.add(root,air);
- const sun=new T.DirectionalLight(0xffffff,2.4),fill=new T.HemisphereLight(0xffffff,0xffffff,1.3),left=new T.DirectionalLight(0xffffff,.9),right=new T.DirectionalLight(0xffffff,.9),shadows=!weak;
+ const sun=new T.DirectionalLight(0xffffff,2.4),fill=new T.HemisphereLight(0xffffff,0xffffff,1.3),left=new T.DirectionalLight(0xffffff,.9),right=new T.DirectionalLight(0xffffff,.9),shadows=cpu?0:shadowLevel(weak?0:undefined);
  sun.position.set(2.6,8.5,8);left.position.set(-7,3.6,-2.5);right.position.set(7,3.6,-2.5);
  // Light from below, or hats and hair leave the faces in the dark.
  const bounce=new T.DirectionalLight(0xfff0e6,.7);bounce.position.set(.6,-2.2,6);root.add(sun,sun.target,fill,left,right,bounce);
  if(shadows){
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
-  sun.castShadow=true;sun.shadow.mapSize.setScalar(2048);sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;sun.shadow.radius=3;
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=shadows<2?T.PCFShadowMap:T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+  sun.castShadow=true;sun.shadow.mapSize.setScalar(shadowSize(shadows));sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;sun.shadow.radius=3;
   Object.assign(sun.shadow.camera,{left:-6.5,right:6.5,top:7,bottom:-5,near:1,far:26})
  }
  const S=studio({compact:weak,avatar:weak?undefined:document.body.dataset.graphics==='detail'?'portrait':'player',skinned:!cpu,redraw:cpu?undefined:()=>{dirty=true}});
@@ -66,7 +66,7 @@ export function fameScene(canvas,{onTags,onLost,backdrop}={}){
  // ---- Building a hall ----------------------------------------------------------------
  const places=()=>{const s=wide?2.63:1.36;return [{x:0,z:-.5,h:wide?1.55:1.99,r:1.04},{x:-s,z:.73,h:.92,r:.88},{x:s,z:.73,h:.62,r:.88}]};
  const matOf=key=>paint[key];
- function piece(geometry,into=root){const b=bodyOf(geometry,matOf,{plain:true});for(const m of b.children)if(m.isMesh)m.castShadow=shadows&&m.castShadow;into.add(b);return b}
+ function piece(geometry,into=root){const b=bodyOf(geometry,matOf,{plain:true});for(const m of b.children)if(m.isMesh)m.castShadow=shadows>0&&m.castShadow;into.add(b);return b}
  function collect(list,geometry,matrix){
   const v=new T.Vector3(),s=matrix.getMaxScaleOnAxis(),take=(from,m)=>{for(const l of from||[]){v.set(l.x,l.y,l.z).applyMatrix4(m);list.push({x:v.x,y:v.y,z:v.z,r:l.r*s,c:l.c,star:l.star})}};
   take(geometry.lights,matrix);for(const part of geometry.parts||[])take(part.lights,new T.Matrix4().multiplyMatrices(matrix,part.base))
@@ -93,7 +93,7 @@ export function fameScene(canvas,{onTags,onLost,backdrop}={}){
   const painted=backdrop&&(!backdrop.complete||backdrop.naturalWidth>0);
   if(!painted)hall.fx.sky(theme.sky);
   yield;
-  const ground=hall.ground=new T.Mesh(new T.CircleGeometry(reach,cpu?40:72),groundMaterial(theme.ground));ground.rotation.x=-Math.PI/2;ground.receiveShadow=shadows;root.add(ground);yield;
+  const ground=hall.ground=new T.Mesh(new T.CircleGeometry(reach,cpu?40:72),groundMaterial(theme.ground));ground.rotation.x=-Math.PI/2;ground.receiveShadow=shadows>0;root.add(ground);yield;
   const edge=theme.ground.edge,rim=made(k=>{k.lathe(0,-.5,0,[[reach-.5,0],[reach-.1,.1],[reach+.16,.28],[reach+.2,.42],[reach+.12,.5],[reach-.1,.505]],[edge,theme.ground.shine?'gloss':'matte'],80);k.lathe(0,-3.4,0,[[0,0],[1.6,.5],[3.6,1.5],[5.2,2.4],[reach-.4,2.95]],theme.ground.kind==='grass'||theme.ground.kind==='sand'?0x8a684c:0x8d7fb5,34);if(theme.ground.shine)k.hoop(0,-.12,0,reach+.2,.05,[0xf2bd4c,'metal'],{lie:true,s:80})});
   const rimBody=piece(rim);hall.bodies.push(rimBody);hall.rim=rimBody;yield;
   if(!painted&&wide){
@@ -108,7 +108,7 @@ export function fameScene(canvas,{onTags,onLost,backdrop}={}){
   }
   for(const [id,x,z,s,ry=0,o={}] of theme.props){
    if(o.skip||o.wide===1&&!wide||o.wide===2&&wide)continue;
-   const g=model(id,o.colour||0,quality),b=piece(g);b.position.set(x,o.y||0,z);b.rotation.y=ry;b.scale.setScalar(s);b.updateMatrix();b.traverse(m=>{if(m.isMesh)m.castShadow=shadows&&m.userData.key==='solid'});collect(hall.lights,g,b.matrix);hall.bodies.push(b);yield
+   const g=model(id,o.colour||0,quality),b=piece(g);b.position.set(x,o.y||0,z);b.rotation.y=ry;b.scale.setScalar(s);b.updateMatrix();b.traverse(m=>{if(m.isMesh)m.castShadow=shadows>0&&m.userData.key==='solid'});collect(hall.lights,g,b.matrix);hall.bodies.push(b);yield
   }
   if(theme.pets&&wide)for(const [id,x,z,ry] of [[16,-4.36,.45,.5],[26,4.36,.45,-.5]]){
    const rig=S.petModel(root,id,2),b=petBounds(rig),s=1.3/Math.max(.4,b.max.y-b.min.y);rig.scale.multiplyScalar(s);rig.position.set(x,-b.min.y*s,z);rig.rotation.y=ry;hall.pets.push(rig);yield
@@ -138,7 +138,7 @@ export function fameScene(canvas,{onTags,onLost,backdrop}={}){
    const g=hall.star??=made(k=>{k.move(0,1.05,0,{spin:.12,bob:.08,beat:1.2},()=>k.slab(0,0,-.09,'star',1,1,.18,[0xffe6a8,'gem'],.05))}),b=piece(g);w.crown=b;hall.bodies.push(b);w.top=1.5;return
   }
   const actor=yield* S.chefSteps(root,person.hero,person.look,'',true,false);w.actor=actor;const a=actor.a;
-  a.scale.multiplyScalar(i?(wide?1.27:1.15):1.38);a.traverse(o=>{if(o.isMesh)o.castShadow=shadows&&!o.material.transparent});actor.move(null,false,null);
+  a.scale.multiplyScalar(i?(wide?1.27:1.15):1.38);a.traverse(o=>{if(o.isMesh)o.castShadow=shadows>0&&!o.material.transparent});actor.move(null,false,null);
   w.top=clamp(headTop(a),1.7,tall*1.38+.2);
   if(!w.crown){
    w.crown=piece(made(k=>crown(k,i)));w.crown.scale.setScalar(i?.92:1.15);hall.bodies.push(w.crown)

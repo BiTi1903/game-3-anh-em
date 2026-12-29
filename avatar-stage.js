@@ -1,13 +1,13 @@
-import {showScenery} from './fashion-scenes.js?v=69e0afd8ecc5';
-import {present} from './frame-meter.js?v=69e0afd8ecc5';
-import * as T from './three.module.min.js?v=69e0afd8ecc5';
-import {petAction,petBounds} from './pets.js?v=69e0afd8ecc5';
-import {petGrade} from './pet-traits.js?v=69e0afd8ecc5';
-import {studio} from './models.js?v=69e0afd8ecc5';
-import {frameBudget} from './frame-budget.js?v=69e0afd8ecc5';
-import {rendererFor,software,constrained,softwareDriver,highRefreshCap} from './render.js?v=69e0afd8ecc5';
-import {idleSlot} from './render-idle.js?v=69e0afd8ecc5';
-import {arrive,interacting,whenCalm} from './calm.js?v=69e0afd8ecc5';
+import {showScenery} from './fashion-scenes.js?v=86182a19d968';
+import {present} from './frame-meter.js?v=86182a19d968';
+import * as T from './three.module.min.js?v=86182a19d968';
+import {petAction,petBounds} from './pets.js?v=86182a19d968';
+import {petGrade} from './pet-traits.js?v=86182a19d968';
+import {studio} from './models.js?v=86182a19d968';
+import {frameBudget} from './frame-budget.js?v=86182a19d968';
+import {rendererFor,software,constrained,softwareDriver,highRefreshCap,fineness,pictureLook} from './render.js?v=86182a19d968';
+import {idleSlot} from './render-idle.js?v=86182a19d968';
+import {arrive,interacting,whenCalm} from './calm.js?v=86182a19d968';
 
 // Clothes are tried on without the pet: it stands in front of them and makes
 // the player small. Slot 32 holds the pet.
@@ -23,7 +23,7 @@ export function closeRoom(){
 }
 globalThis.addEventListener?.('pagehide',closeRoom);
 export function fittingRoom(placeholder){
- const preset=document.body.dataset.graphics;
+ const preset=pictureLook();
  if(room?.preset!==preset||!room.view.alive())closeRoom();
  const view=room?.view??stage(placeholder);
  if(room){room=null;view.resume(placeholder)}
@@ -40,7 +40,7 @@ function prepareRoom(hero,look){
   const mirror=document.createElement('div');
   mirror.className='mirror';mirror.append(document.createElement('canvas'));
   const view=stage(mirror.firstChild);
-  view.park();room={view,preset:document.body.dataset.graphics};
+  view.park();room={view,preset:pictureLook()};
   return true
  }
  return room.view.prepare(hero,look)
@@ -333,8 +333,8 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
    if(renderer.cpu)renderer.setSize(w,h,false);
    else{
     const quality=limited?(still?1.5:1):document.body.dataset.graphics==='detail'?2.75:lobby?1.5:2;
-    const pixels=still?Math.max(1.5,window.devicePixelRatio||1):window.devicePixelRatio||1;
-    const ratio=Math.min(quality,pixels,Math.sqrt((limited?310000:960000)/(w*h)));
+    const fine=fineness(),pixels=(still?Math.max(1.5,window.devicePixelRatio||1):window.devicePixelRatio||1)*fine;
+    const ratio=Math.min(quality*fine,pixels,fine*Math.sqrt((limited?310000:960000)/(w*h)));
     const density=preview?Math.max(Math.min(1,ratio),resolution*ratio):resolution*ratio;
     renderer.setDrawingBufferSize(w,h,density)
    }
@@ -383,7 +383,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   if(fence&&gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED)return;
   if(!pacing.due(now)||!petStage&&!canvas.clientWidth)return;
   if(garden){
-   const slow=pacing.scale<=.75||pacing.fps<=30;
+   const slow=pacing.scale<=.75||pacing.strained;
    if(slow!==quiet&&(slow||pacing.scale===1)){
     quiet=slow;garden.classList.toggle('quietGarden',quiet)
    }

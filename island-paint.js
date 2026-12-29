@@ -1,10 +1,10 @@
 // One frame of an island: finish the ground step by step, pose every resident, then draw.
-import {interacting} from './calm.js?v=69e0afd8ecc5';
-import {present} from './frame-meter.js?v=69e0afd8ecc5';
-import {park} from './park.js?v=69e0afd8ecc5';
-import {shoreArt} from './pet-islands.js?v=69e0afd8ecc5';
-import {auraTime} from './pet-aura.js?v=69e0afd8ecc5';
-import {petReady} from './pet-rest.js?v=69e0afd8ecc5';
+import {interacting} from './calm.js?v=86182a19d968';
+import {present} from './frame-meter.js?v=86182a19d968';
+import {park} from './park.js?v=86182a19d968';
+import {shoreArt} from './pet-islands.js?v=86182a19d968';
+import {auraTime} from './pet-aura.js?v=86182a19d968';
+import {petReady} from './pet-rest.js?v=86182a19d968';
 
 export function islandPaint(app){
  const {
@@ -44,7 +44,7 @@ export function islandPaint(app){
   // Keep a GPU slot free for a new camera or selection on constrained
   // devices. Coalesce gestures while both submissions are in flight.
   if(gate.busy(small&&!view.dirty?1:2))return;
-  if(pending.length&&!view.dirty&&(!actors.size||pacing.fps>=42||!gate.busy(1))){
+  if(pending.length&&!view.dirty&&(!actors.size||!pacing.strained||!gate.busy(1))){
    const i=pending.findIndex(({button})=>now>view.deadline||petReady(...spec(button).slice(0,4)));
    if(i>=0){
     const {button,index}=pending.splice(i,1)[0];place(attach(button,index));view.dirty=true;

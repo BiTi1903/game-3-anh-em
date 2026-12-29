@@ -1,8 +1,8 @@
 // Every resident in one frame: where it goes, how it moves and where its label sits.
-import {group} from './models.js?v=69e0afd8ecc5';
-import {petGrade} from './pet-traits.js?v=69e0afd8ecc5';
-import {rest} from './pet-rest.js?v=69e0afd8ecc5';
-import {answers} from './island-rigs.js?v=69e0afd8ecc5';
+import {group} from './models.js?v=86182a19d968';
+import {petGrade} from './pet-traits.js?v=86182a19d968';
+import {rest} from './pet-rest.js?v=86182a19d968';
+import {answers} from './island-rigs.js?v=86182a19d968';
 
 // The side of a resident's label box. The projected size scales it.
 const petBox=100;
@@ -118,7 +118,7 @@ export function islandResidents(app){
   }
   // Without a graphics card the residents take turns, three at a time.
   const turn=(Math.floor(now/4500)+a.index)%Math.max(1,Math.ceil(view.count/3))===0;
-  const lively=!weak||chosen||responding||turn&&!view.moving&&pacing.fps>=35;
+  const lively=!weak||chosen||responding||turn&&!view.moving&&!pacing.strained;
   // Without joints the prepared model hops and turns in one piece.
   if(lively&&!a.rig&&(!shot.jointless||chosen))shot.jointless=a;
   const rigid=!lively||!a.rig||now<a.rigReady;

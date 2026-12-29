@@ -1,16 +1,16 @@
-import * as T from './three.module.min.js?v=69e0afd8ecc5';
-import {bridges,items,isStair} from './nest-data.js?v=69e0afd8ecc5';
-import {kit} from './nest-kit.js?v=69e0afd8ecc5';
-import {model} from './nest-models.js?v=69e0afd8ecc5';
-import {bodyOf} from './nest-motion.js?v=69e0afd8ecc5';
-import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,dayPicture,tallRule,wallSides,freeGroup} from './nest-build.js?v=69e0afd8ecc5';
-import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=69e0afd8ecc5';
-import {leafy,roofPicture} from './nest-sky.js?v=69e0afd8ecc5';
-import {loadClay} from './nest-sculpt.js?v=69e0afd8ecc5';
-import {buildMeadow,yardGlow} from './nest-meadow.js?v=69e0afd8ecc5';
-import {cornerMesh} from './nest-season.js?v=69e0afd8ecc5';
-import {stageOf} from './nest-finds.js?v=69e0afd8ecc5';
-import {sips} from './nest-loading.js?v=69e0afd8ecc5';
+import * as T from './three.module.min.js?v=86182a19d968';
+import {bridges,items,isStair} from './nest-data.js?v=86182a19d968';
+import {kit} from './nest-kit.js?v=86182a19d968';
+import {model} from './nest-models.js?v=86182a19d968';
+import {bodyOf} from './nest-motion.js?v=86182a19d968';
+import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,dayPicture,tallRule,wallSides,freeGroup} from './nest-build.js?v=86182a19d968';
+import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=86182a19d968';
+import {leafy,roofPicture} from './nest-sky.js?v=86182a19d968';
+import {loadClay} from './nest-sculpt.js?v=86182a19d968';
+import {buildMeadow,yardGlow} from './nest-meadow.js?v=86182a19d968';
+import {cornerMesh} from './nest-season.js?v=86182a19d968';
+import {stageOf} from './nest-finds.js?v=86182a19d968';
+import {sips} from './nest-loading.js?v=86182a19d968';
 // The islands beside a home and the bridges that lead to them. A home stands in
 // the middle of its own world, so a player who crosses is moved, together with
 // the camera, by the distance between the two homes and never notices.

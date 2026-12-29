@@ -1,8 +1,8 @@
-import * as T from './three.module.min.js?v=69e0afd8ecc5';
-import {collect,decode} from './model-pack.js?v=69e0afd8ecc5';
-import {traits} from './pet-traits.js?v=69e0afd8ecc5';
-import {loadModel} from './model-store.js?v=69e0afd8ecc5';
-import {offscreen} from './preview-queue.js?v=69e0afd8ecc5';
+import * as T from './three.module.min.js?v=86182a19d968';
+import {collect,decode} from './model-pack.js?v=86182a19d968';
+import {traits} from './pet-traits.js?v=86182a19d968';
+import {loadModel} from './model-store.js?v=86182a19d968';
+import {offscreen} from './preview-queue.js?v=86182a19d968';
 
 // A resident that stands far away is one still mesh with the exact shape of the
 // live one. Eyes, lids and plumes lie a hair above each other, so vertices that

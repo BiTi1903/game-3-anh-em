@@ -1,4 +1,4 @@
-import {interacting,stumble} from './calm.js?v=69e0afd8ecc5';
+import {interacting,stumble} from './calm.js?v=86182a19d968';
 // The browser clock and the render clock are separate. A skipped draw on
 // 90/120/144 Hz displays isn't a slow frame. Physics uses elapsed seconds.
 export function frameBudget({max=60,initial=60,initialScale=1,software=0,brisk=0,floor=.75,emergencyFloor=.5}={}){
@@ -96,5 +96,8 @@ export function frameBudget({max=60,initial=60,initialScale=1,software=0,brisk=0
   settle(now,delay);
   fps=start;scale=Math.max(scale,floor,proven);raised=-Infinity;retry=0;hold=15000
  }
- return {due,spent,reset,settle,restart,get scale(){return scale},get fps(){return fps}}
+ return {due,spent,reset,settle,restart,
+  // Fallen back to 30 because the device is late, not because 30 was asked for.
+  get strained(){return !software&&fps<=30&&max>30},
+  get scale(){return scale},get fps(){return fps}}
 }

@@ -1,52 +1,52 @@
-import {companionMotion,steerCompanion,walkingLook} from './nest-companions.js?v=69e0afd8ecc5';
-import * as T from './three.module.min.js?v=69e0afd8ecc5';
-import {gameSurface,highRefreshCap,lowPower,software} from './render.js?v=69e0afd8ecc5';
-import {frameBudget} from './frame-budget.js?v=69e0afd8ecc5';
-import {interacting} from './calm.js?v=69e0afd8ecc5';
-import {animatePet,petAction,petBounds} from './pets.js?v=69e0afd8ecc5';
-import {studio} from './models.js?v=69e0afd8ecc5';
-import {gait} from './locomotion.js?v=69e0afd8ecc5';
-import {isStair,items,openings,roofs} from './nest-data.js?v=69e0afd8ecc5';
-import {model,forget} from './nest-models.js?v=69e0afd8ecc5';
-import {paints,lamps,outside,around,surround,person,sunlit} from './nest-paint.js?v=69e0afd8ecc5';
-import {bodyOf,boundsOf,stir,eachMesh} from './nest-motion.js?v=69e0afd8ecc5';
-import {heavens,roofPicture,leafy} from './nest-sky.js?v=69e0afd8ecc5';
-import {magic} from './nest-magic.js?v=69e0afd8ecc5';
-import {lightField,adorn} from './nest-lights.js?v=69e0afd8ecc5';
-import {canPack,furniture,kept} from './nest-batch.js?v=69e0afd8ecc5';
-import {shadeLayers} from './nest-shade.js?v=69e0afd8ecc5';
-import {spells,cheers,splashes} from './nest-spells.js?v=69e0afd8ecc5';
-import {loadClay} from './nest-sculpt.js?v=69e0afd8ecc5';
-import {forgetSkins,texture} from './nest-skins.js?v=69e0afd8ecc5';
-import {buildWalls,buildFloor,buildCeiling,buildRoof,buildIsland,lampPicture,dayPicture,gardenShade,tallRule,wallSides,freeGroup,forgetRoofs} from './nest-build.js?v=69e0afd8ecc5';
-import {birds} from './nest-birds.js?v=69e0afd8ecc5';
-import {buildMeadow,yardGlow} from './nest-meadow.js?v=69e0afd8ecc5';
-import {roomsOf,lotOf,risen,builtFloors,storey,wallHigh,cell,edge,footprint,groundAt,isDoor,kindAt,stairStep,isDeck,lean as leanOf} from './nest-rules.js?v=69e0afd8ecc5';
-import {isTable} from './nest-hands.js?v=69e0afd8ecc5';
-import {beyond,holds,inside,laden,placesOf} from './nest-tops.js?v=69e0afd8ecc5';
-import {walkways} from './nest-walk.js?v=69e0afd8ecc5';
-import {bulky,nestCamera,room,slope} from './nest-camera.js?v=69e0afd8ecc5';
-import {isRow} from './nest-rows.js?v=69e0afd8ecc5';
-import {restSpots,available} from './nest-seats.js?v=69e0afd8ecc5';
-import {dance} from './nest-dance.js?v=69e0afd8ecc5';
-import {beatNow} from './nest-fest.js?v=69e0afd8ecc5';
-import {playground,gesture,driverFit,grounded,limbs} from './nest-play.js?v=69e0afd8ecc5';
-import {carry,liftAt} from './nest-lift.js?v=69e0afd8ecc5';
-import {restFit} from './nest-fit.js?v=69e0afd8ecc5';
-import {breathe,doze,easer,repose,rock,rocked,rocks,tuckIn} from './nest-body.js?v=69e0afd8ecc5';
-import {street,mapBox,joined} from './nest-street.js?v=69e0afd8ecc5';
-import {company,poseOf} from './nest-company.js?v=69e0afd8ecc5';
-import {cornerLamp,cornerMesh,cornerSpot,yardThings} from './nest-season.js?v=69e0afd8ecc5';
+import {companionMotion,steerCompanion,walkingLook} from './nest-companions.js?v=86182a19d968';
+import * as T from './three.module.min.js?v=86182a19d968';
+import {gameSurface,highRefreshCap,lowPower,shadowLevel,shadowSize,software} from './render.js?v=86182a19d968';
+import {frameBudget} from './frame-budget.js?v=86182a19d968';
+import {interacting} from './calm.js?v=86182a19d968';
+import {animatePet,petAction,petBounds} from './pets.js?v=86182a19d968';
+import {studio} from './models.js?v=86182a19d968';
+import {gait} from './locomotion.js?v=86182a19d968';
+import {isStair,items,openings,roofs} from './nest-data.js?v=86182a19d968';
+import {model,forget} from './nest-models.js?v=86182a19d968';
+import {paints,lamps,outside,around,surround,person,sunlit} from './nest-paint.js?v=86182a19d968';
+import {bodyOf,boundsOf,stir,eachMesh} from './nest-motion.js?v=86182a19d968';
+import {heavens,roofPicture,leafy} from './nest-sky.js?v=86182a19d968';
+import {magic} from './nest-magic.js?v=86182a19d968';
+import {lightField,adorn} from './nest-lights.js?v=86182a19d968';
+import {canPack,furniture,kept} from './nest-batch.js?v=86182a19d968';
+import {shadeLayers} from './nest-shade.js?v=86182a19d968';
+import {spells,cheers,splashes} from './nest-spells.js?v=86182a19d968';
+import {loadClay} from './nest-sculpt.js?v=86182a19d968';
+import {forgetSkins,texture} from './nest-skins.js?v=86182a19d968';
+import {buildWalls,buildFloor,buildCeiling,buildRoof,buildIsland,lampPicture,dayPicture,gardenShade,tallRule,wallSides,freeGroup,forgetRoofs} from './nest-build.js?v=86182a19d968';
+import {birds} from './nest-birds.js?v=86182a19d968';
+import {buildMeadow,yardGlow} from './nest-meadow.js?v=86182a19d968';
+import {roomsOf,lotOf,risen,builtFloors,storey,wallHigh,cell,edge,footprint,groundAt,isDoor,kindAt,stairStep,isDeck,lean as leanOf} from './nest-rules.js?v=86182a19d968';
+import {isTable} from './nest-hands.js?v=86182a19d968';
+import {beyond,holds,inside,laden,placesOf} from './nest-tops.js?v=86182a19d968';
+import {walkways} from './nest-walk.js?v=86182a19d968';
+import {bulky,nestCamera,room,slope} from './nest-camera.js?v=86182a19d968';
+import {isRow} from './nest-rows.js?v=86182a19d968';
+import {restSpots,available} from './nest-seats.js?v=86182a19d968';
+import {dance} from './nest-dance.js?v=86182a19d968';
+import {beatNow} from './nest-fest.js?v=86182a19d968';
+import {playground,gesture,driverFit,grounded,limbs} from './nest-play.js?v=86182a19d968';
+import {carry,liftAt} from './nest-lift.js?v=86182a19d968';
+import {restFit} from './nest-fit.js?v=86182a19d968';
+import {breathe,doze,easer,repose,rock,rocked,rocks,tuckIn} from './nest-body.js?v=86182a19d968';
+import {street,mapBox,joined} from './nest-street.js?v=86182a19d968';
+import {company,poseOf} from './nest-company.js?v=86182a19d968';
+import {cornerLamp,cornerMesh,cornerSpot,yardThings} from './nest-season.js?v=86182a19d968';
 // Draws a home and answers where a finger points. It never changes the plan:
 // nest.js does, and then says which parts to draw again with refresh().
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.72;
 // `behind`: nothing is drawn until prepare() has made the first picture.
 export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
- const {renderer,size:fit}=gameSurface(canvas,{smooth:true,budget:1500000,dpr:2,pixelLimit:150000}),cpu=!!renderer.cpu,low=cpu||lowPower();
+ const {renderer,size:fit}=gameSurface(canvas,{smooth:true,budget:1500000,dpr:2,pixelLimit:150000}),cpu=!!renderer.cpu,low=cpu||lowPower(),shadows=cpu?0:shadowLevel();
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.3,190),paint=paints(low),pacing=frameBudget({max:cpu?60:highRefreshCap(),floor:.7,software:cpu?90:0,brisk:cpu?50:0});
- if(!cpu){renderer.shadowMap.enabled=true;renderer.shadowMap.type=low?T.PCFShadowMap:T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false}
+ if(!cpu){renderer.shadowMap.enabled=shadows>0;renderer.shadowMap.type=shadows<2?T.PCFShadowMap:T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false}
  const sun=new T.DirectionalLight(0xffffff,2),sky=new T.HemisphereLight(0xffffff,0xffffff,1),world=new T.Group(),extras=new T.Group();
- sun.castShadow=!cpu;sun.shadow.mapSize.setScalar(low?1024:2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.radius=low?1:3;
+ sun.castShadow=shadows>0;sun.shadow.mapSize.setScalar(shadowSize(shadows));sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.radius=[1,1,2,3][shadows];
  scene.add(sun,sun.target,sky,world,extras);
  // These two never move, and what stands in them need not be placed anew each time.
  scene.matrixAutoUpdate=world.matrixAutoUpdate=false;
@@ -355,7 +355,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  function bring(p){
   if(!p)return;
   const rig=hold().petModel(world,p.id,p.grade||0,p.mastery||0),b=petBounds(rig),tall=b.max.y-b.min.y||1,s=.62/Math.max(.4,tall);
-  person(rig);if(!low)sunlit(rig);rig.scale.multiplyScalar(s);
+  person(rig);if(shadows>1)sunlit(rig);rig.scale.multiplyScalar(s);
   herd.push({rig,id:p.id,foot:b.min.y*s,check:0,f:0,y:0,x:hero.x-.8,z:hero.z-.4,yaw:Math.PI,path:[]})
  }
  function dismiss(){for(const p of herd){S.kit.clear(p.rig);p.rig.removeFromParent()}herd.length=0}
@@ -646,7 +646,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // feet only, or the shadow would stay behind where the walk began.
  let shadow=null,trod={x:0,z:0};
  function shadeHero(){
-  const on=!low||out.now?.kind==='ride',a=hero.actor.a;
+  const on=shadows>1||shadows&&out.now?.kind==='ride',a=hero.actor.a;
   if(shadow?.a!==a||shadow.on!==on){shadow={a,on};a.traverse(o=>{if(o.isMesh)o.castShadow=on&&!o.material.transparent});shade=true}
   // Somebody who only breathes needs a new shadow less often.
   const walks=Math.hypot(a.position.x-trod.x,a.position.z-trod.z)>.002;if(walks)trod={x:a.position.x,z:a.position.z};
@@ -687,8 +687,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   const dt=pacing.due(now,urgent||cpu&&fixed&&!live&&!gliding&&now-drawn>30,gliding);if(!dt)return;
   urgent=false;const began=performance.now();
   clock+=dt;drawn=now;
-  if(live&&!calm){people(dt,clock);out.settle(dt);if(out.now?.kind==='ride'&&!cpu&&(!low||++turnover%3===0))stirred=true}
-  lamps.tick.value=clock;if(charm.busy){charm.frame(dt,clock);if(charm.opening&&!low)stirred=true}
+  if(live&&!calm){people(dt,clock);out.settle(dt);if(out.now?.kind==='ride'&&!cpu&&(shadows>1||++turnover%3===0))stirred=true}
+  lamps.tick.value=clock;if(charm.busy){charm.frame(dt,clock);if(charm.opening&&shadows>1)stirred=true}
   if(show){for(const b of bodies.values())if(b.visible&&b.userData.lively)stir(b,clock);if(!cpu)for(const b of lives())stir(b,clock)}
   if(live&&!calm)lookAround(dt);
   if(!cpu){if(air.now)surround(air.now,low);if(hero)shadeHero()}
@@ -708,7 +708,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   gather();field?.update([...bodies.values(),...lives()]);crate?.update(bodies.values(),camera);
   if(!cpu){
    if(shade||crate?.shifted){shades.anew();renderer.shadowMap.needsUpdate=true}
-   else if(stirred||!low&&++turnover%2===0&&crate?.stirs)renderer.shadowMap.needsUpdate=true;
+   else if(stirred||shadows>1&&++turnover%2===0&&crate?.stirs)renderer.shadowMap.needsUpdate=true;
    shade=stirred=false
   }
   renderer.render(scene,camera)

@@ -1,11 +1,11 @@
-import {rendererFor,constrained,softwareDriver,software,preferCPU,highRefreshCap} from './render.js?v=69e0afd8ecc5';
-import {frameBudget} from './frame-budget.js?v=69e0afd8ecc5';
+import {rendererFor,constrained,softwareDriver,software,preferCPU,highRefreshCap,pictureLook} from './render.js?v=86182a19d968';
+import {frameBudget} from './frame-budget.js?v=86182a19d968';
 
 // The two 3D habitats share a resolution policy. HUD and touch coordinates
 // stay native while the world adjusts to sustained frame pressure.
 export function habitatBudget(renderer){
  const initialScale=!renderer.cpu&&softwareDriver()?.75:1;
- return frameBudget({max:renderer.cpu?60:highRefreshCap(),initialScale,floor:.625,emergencyFloor:Math.min(innerWidth,innerHeight)<400?.625:.5})
+ return frameBudget({max:highRefreshCap(),initialScale,floor:.625,emergencyFloor:Math.min(innerWidth,innerHeight)<400?.625:.5})
 }
 
 // Reuse at most one detached, transparent WebGL surface during quick trips
@@ -19,7 +19,7 @@ function discard(){
 }
 globalThis.addEventListener?.('pagehide',discard);
 export function sceneSurface(placeholder){
- const preset=document.body.dataset.graphics;
+ const preset=pictureLook();
  if(spare&&(spare.preset!==preset||spare.renderer.getContext().isContextLost()))discard();
  let renderer=spare?.renderer;
  const canvas=renderer?.domElement||placeholder||document.createElement('canvas');
