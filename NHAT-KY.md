@@ -2,6 +2,33 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: Thăm nhà, mời làm hàng xóm, bốn nhà quanh một nhà (PR 176)
+
+- Nút **Thăm nhà** có chữ ở Dạo chơi. Bảng Bạn bè có mục Hàng xóm và nút **Mời kế bên**.
+- Hai chủ nhà đồng ý thì có cầu, cả hai thấy cùng một cầu. Tối đa bốn nhà: phải, trái, sau, trước. Trước đây chỉ có hai nhà tự xếp hai bên.
+- Hủy từ một phía, bấm hai lần. Cầu mất ở cả hai đầu, chỗ đó để trống, vẫn là bạn bè, tim và đồ giữ nguyên. Người bị hủy hoặc bị từ chối chờ 24 giờ mới mời lại được.
+- Lời mời hết hạn sau 7 ngày, tối đa 8 lời mời đang chờ. Các số này sửa trong admin, nhóm **Tổ Ấm · Hàng xóm**, là số tạm.
+- Nhà chưa nối ai vẫn đứng trong dãy tự xếp như cũ. Nối lần đầu thì chỉ còn hàng xóm đã đồng ý.
+- D1 thêm ba bảng mới, không đổi bảng cũ.
+- Đo trên máy ảo, nhà cấp 6, hai hàng xóm bản cũ và bốn hàng xóm bản mới: nhìn gần 52 và 67 lượt vẽ, nhìn cả xóm 119 và 181. Hai hàng xóm bản mới là 54 và 125. Số khung hình và thời gian vào nhà ngang nhau.
+- Đã thử mời, đồng ý, hủy, đi qua lại hai cầu mới ở bốn cỡ màn hình. Chưa thử trên điện thoại thật và bằng hai máy thật.
+
+## 29/12/2026 · Tổ Ấm: thú ngân hà dễ thương hơn, thêm cá heo hồng (PR 174)
+
+- Hươu, kỳ lân, cáo ba đuôi và sư tử: đầu và mắt to, mõm, chân ngắn, má hồng, miệng cười, màu sáng hơn trên nền vũ trụ.
+- Cá voi mẹ và con: thân tròn ngắn, mắt to, bụng nhạt, vây nhỏ, vòi phun bụi sao.
+- Đàn cá heo hồng ngân hà mới: sáu con (máy yếu bốn, không có card đồ họa ba) nhảy sóng quanh dãy nhà, thỉnh thoảng lộn vòng, mọi người thấy chung. Khoảng năm phút có một lời mời bấm để ngắm.
+- Cá đuối bơi vòng nhanh gần gấp đôi, vỗ cánh nhanh hơn, mắt to hơn.
+- Độ nặng riêng phần ngoại cảnh, trung bình 32 góc nhìn, trước và sau: ban đêm 21,4 và 22,3 lượt vẽ, 167 và 187 nghìn tam giác. Ban ngày 10,6 và 11 lượt vẽ, 38 và 52 nghìn tam giác.
+- Chưa đo trên điện thoại thật và máy có card đồ họa.
+## 29/12/2026 · Tổ Ấm: nút bật tắt đèn cả nhà (PR 173)
+
+- Tắt đèn cả nhà thì tháp, vòm, cửa sổ, cổng, đèn lối đi và đèn viền đảo cũng tắt. Trước đây chỉ đồ đạc tắt, từ PR 172 tháp còn sáng rõ hơn nên nhà trông như chưa tắt.
+- Bật đèn cả nhà thì mọi đèn đều sáng. Trước đây đèn nào từng tắt riêng sẽ bị bỏ lại, bấm bao nhiêu lần cũng không sáng.
+- Nhà bạn bên cạnh tắt đèn thì nhìn sang cũng thấy tối.
+- Đã bấm thử ở nhà cấp 4, 5, 8, 9, 12, màn ngang và dọc, bằng card đồ họa giả lập. Chưa thử trên máy có card đồ họa và điện thoại thật.
+- Máy không có card đồ họa vẽ ban đêm bằng một lớp tối phủ đều nên bật tắt đèn gần như không thấy khác, có từ trước, chưa sửa.
+
 ## 29/12/2026 · Tổ Ấm: đồ họa rõ hơn, vẽ gộp kính, dời nhà nhanh hơn (PR 172)
 
 - Kính của mọi món vẽ gộp thay vì từng tấm. Nhà cấp 14 nhìn từ ngoài từ 345 còn 248 lượt vẽ, nhìn trong nhà từ 282 còn 178.

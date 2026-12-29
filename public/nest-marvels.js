@@ -1,6 +1,7 @@
 import * as T from './three.module.min.js';
 import {kit} from './nest-kit.js';
 import {jellies as school,rays} from './nest-drifters.js';
+import {dolphins} from './nest-dolphins.js';
 import {rift} from './nest-rift.js';
 import {serverNow} from './clock.js';
 import {chance,courseOf} from './nest-weather.js';
@@ -111,6 +112,7 @@ export function marvels({group,low,cpu,homes,anchor,camera,clock=serverNow,sees=
    const o=add(cpu?new T.Mesh(ray,skin):flock.one());o.userData.size=where[3];swimmers.push(o);floats.push([o,where])
   }
   yield;
+  pod=dolphins({low,cpu,time,day,add,within:(at,r)=>within(at,r)});yield* pod.make();yield;
   if(cpu){
    const cap=jelly(true),pearl=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
    for(const where of places.jellies.slice(0,3)){
@@ -126,7 +128,7 @@ export function marvels({group,low,cpu,homes,anchor,camera,clock=serverNow,sees=
   const shape=balloon(low||cpu),dyes=[0xff8a80,0x7ec8ff,0xffc757,0xa58bf0,0x7ddba3,0xff9fce];
   balloons=places.balloons.slice(0,cpu?2:low?4:6).map((where,i)=>{const m=add(new T.Mesh(shape,glowing({color:dyes[i]})));m.userData.size=1.15+.2*(i%3);return m})
  }
- const making=make(),tick=steady(clock);let first=null;
+ let pod=null;const making=make(),tick=steady(clock);let first=null;
  // From a seat to the world, into p. Things move over slowly when a deeper home comes
  // into sight. dx, dz: how far they roam around it.
  function sit(id,where,k,dx=0,dz=0){
@@ -146,7 +148,9 @@ export function marvels({group,low,cpu,homes,anchor,camera,clock=serverNow,sees=
    if(!shows||!made)return false;const now=performance.now();if(now-seenAt<400)return seen;seenAt=now;camera.updateMatrixWorld();sight.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
    ball.radius=9;return seen=floats.some(([o])=>{ball.center.copy(o.position);return sight.intersectsSphere(ball)})||!!gate&&(ball.radius=20,ball.center.copy(gate.position),sight.intersectsSphere(ball))
   },
-  moved(dx,dz=0){stands-=dx;aside-=dz;drift-=dz;if(at!==null)at-=dx;key='';z.clear()},
+  // The dolphins, for whoever wants to look: see view() in nest-river.js.
+  get podId(){return pod?.id},get podBusy(){return shows&&!!pod?.busy},view:(to,from,tall)=>shows?pod?.view(to,from,tall)??null:null,
+  moved(dx,dz=0){pod?.moved();stands-=dx;aside-=dz;drift-=dz;if(at!==null)at-=dx;key='';z.clear()},
   async ready(){while(!made){made=!!making.next().done;await new Promise(done=>setTimeout(done))}},
   // dark and light: how much of the clear night or the clear day there is. mist: 1
   // when nothing far away can be seen.
@@ -164,7 +168,7 @@ export function marvels({group,low,cpu,homes,anchor,camera,clock=serverNow,sees=
     gate.visible=shut<1;gate.scale.setScalar(1-soft(shut));gate.position.set(stands,y,homes()[0].d/2-z+aside);gate.userData.lens(scale)
    }
    floats.forEach(([o,where],i)=>{
-    const ray=i<swimmers.length,phase=T0*.048+i*2.41;
+    const ray=i<swimmers.length,phase=T0*.09+i*2.41;
     const seat=sit(i,where,k,ray?12*Math.sin(phase):0,ray?6*Math.cos(phase):0);
     o.scale.setScalar(Math.max(.01,seat.k)*o.userData.size);
     o.position.copy(p);o.position.y+=(ray?2.2:.7)*Math.sin(T0*.22+i*1.9);
@@ -181,12 +185,13 @@ export function marvels({group,low,cpu,homes,anchor,camera,clock=serverNow,sees=
     }
     for(const m of jellies){m.visible=n>0;m.count=n;if(n)m.instanceMatrix.needsUpdate=m.beast.needsUpdate=true}
    }
+   pod.update({homes:homes(),from:at,secs,show:Math.max(dark,light),scale});
    if(shards){shards.visible=dark>.02;if(dark>.02){for(let i=0;i<shards.count;i++){const seat=sit(80+i,places.crystals[(i*2+1)%24],k);p.y+=.8*Math.sin(T0*.16+i*2.7);e.set(i+T0*.05*(i%2?1:-1),i*2+T0*.07,i*.7);put(shards,i,(.55+.75*((i*11)%7)/6)*Math.max(.01,seat.k),i,dark*seat.k,((i*5)%8)/7)}shards.instanceMatrix.needsUpdate=shards.beast.needsUpdate=true}}
    if(cranes){cranes.visible=light>.02;if(light>.02){
     const list=homes(),lap=(secs*5.2+20)/270,round=Math.floor(lap),now=list.map(h=>[h.x,h.w,h.deep??h.d,h.fore||0].map(v=>v.toFixed(1))).join('|')+at.toFixed(1)+'/'+round;if(now!==key){key=now;way=flyway(list,{front:list[0].d/2,at,turned:round%2===0,kind:'cranes',course:courseOf(round,977)})}
     for(let i=0;i<cranes.count;i++){const row=(i+1)>>1,side=i%2?1:-1,along=(lap-round)*270-125-row*2.1;way.place(along,p,w);way.place(along+.8,s);const X=s.x-p.x,Y=s.y-p.y,Z=s.z-p.z;p.addScaledVector(w,side*row*1.75);p.y+=.35*Math.sin(T0*.7+i)+.3*row;e.set(-Math.atan2(Y,Math.hypot(X,Z))*.6,Math.atan2(X,Z),0,'YXZ');put(cranes,i,1.35,i*.9,light*soft(clamp((125-Math.abs(along))/20)),5.2+.5*(i%3))}e.order='XYZ';
     cranes.instanceMatrix.needsUpdate=cranes.beast.needsUpdate=true}}
   },
-  end(){flock?.end();bloom?.end();root.removeFromParent();root.traverse(o=>{o.geometry?.dispose();o.material?.dispose();if(o.isInstancedMesh)o.dispose()})}
+  end(){pod?.end();flock?.end();bloom?.end();root.removeFromParent();root.traverse(o=>{o.geometry?.dispose();for(const m of [o.material].flat())m?.dispose();if(o.isInstancedMesh)o.dispose()})}
  }
 }

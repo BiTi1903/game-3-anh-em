@@ -9,7 +9,10 @@ import {acts} from '../public/nest-play.js';
 import {chores} from '../public/nest-chores.js';
 import {propNames} from '../public/nest-props.js';
 import {lockOf} from '../public/nest-share.js';
-import {nestUse,isQuiet,lightsOf,nearestOf,offerOf,switchAll,useOf} from '../public/nest-use.js';
+import {nestUse,isQuiet,nearestOf,offerOf,switchAll,useOf} from '../public/nest-use.js';
+import {dimmed,flood,isDark,lightsOf} from '../public/nest-dusk.js';
+import {yardGlow} from '../public/nest-meadow.js';
+import {roomsOf,lotOf,packs} from '../public/nest-rules.js';
 
 test('Every quiet doing belongs to a piece and has words, a movement, a sound and a prop that exist',()=>{
  const play=readFileSync(new URL('../public/nest-play.js',import.meta.url),'utf8');
@@ -54,13 +57,22 @@ test('In a home that is not shared a guest gets no answer from its things, only 
  }
  ui.ctx={kind:'mine'};assert.equal(locked(chair),false)
 });
-test('The master switch restores the same lamps after a reload',()=>{
- const home=emptyHome();assert.equal(switchAll(home),'');assert.deepEqual(lightsOf(home),{n:0,lit:false});
+test('The master switch turns every lamp off, then every lamp on, also after a reload',()=>{
+ const home=emptyHome();assert.equal(switchAll(home),'');assert.deepEqual(lightsOf(home),{n:0,lit:false});assert.ok(!isDark(home));
  const a=addItem(home,'lampfloor',{x:1,z:1}),b=addItem(home,'lampfloor',{x:2,z:1}),chair=addItem(home,'armchair');a.off=1;
- assert.equal(switchAll(home),'off');assert.deepEqual([a.off,b.off,chair.off],[1,1,chair.off]);assert.ok(!chair.off);assert.deepEqual(lightsOf(home),{n:2,lit:false});
- const reload=decode(encode(home));assert.equal(switchAll(reload),'on');assert.deepEqual(reload.items.slice(0,2).map(it=>it.off),[1,0]);
- assert.equal(switchAll(home),'on');assert.deepEqual([a.off,b.off],[1,0]);
- b.off=1;assert.equal(switchAll(home),'on');assert.deepEqual([a.off,b.off],[0,0])
+ assert.equal(switchAll(home),'off');assert.deepEqual([a.off,b.off],[1,1]);assert.ok(!chair.off);assert.deepEqual(lightsOf(home),{n:2,lit:false});assert.ok(isDark(home));
+ // One that was dark before comes on with the others. Plans of older versions named those that shone.
+ const reload=decode({...encode(home),lights:[1]});assert.equal(switchAll(reload),'on');assert.deepEqual(reload.items.slice(0,2).map(it=>it.off),[0,0]);
+ a.off=0;assert.equal(switchAll(home),'off');assert.equal(switchAll(home),'on');assert.deepEqual([a.off,b.off],[0,0]);assert.ok(!isDark(home))
+});
+test('With every lamp off the gate, the way and the towers go dark too, and come back',()=>{
+ const level=12,home=decode(packs[0].plan,{level}),rooms=roomsOf(home,0,lotOf(level));if(!lightsOf(home).n)addItem(home,'lampfloor');
+ const lamps=home.items.filter(it=>items[it.id].lamp);for(const it of lamps)it.off=0;
+ assert.ok(yardGlow(home,level,rooms).length);switchAll(home);assert.deepEqual(yardGlow(home,level,rooms),[]);switchAll(home);assert.ok(yardGlow(home,level,rooms).length);
+ const paint={solid:{},leaf:{},dimSolid:{},dimLeaf:{},glass:{}},all=[{material:paint.solid},{material:paint.leaf},{material:paint.glass}],halo={visible:true},group={userData:{life:{userData:{lights:[halo]}}},traverse:fn=>all.forEach(fn)};
+ dimmed(group,paint,true);assert.deepEqual(all.map(o=>Object.keys(paint).find(k=>paint[k]===o.material)),['dimSolid','dimLeaf','glass']);assert.ok(!halo.visible);
+ dimmed(group,paint,false);assert.deepEqual(all.map(o=>Object.keys(paint).find(k=>paint[k]===o.material)),['solid','leaf','glass']);assert.ok(halo.visible);
+ const map={image:{data:new Uint8Array(8).fill(255)}};flood(map,false);assert.deepEqual([...map.image.data],[0,255,255,255,0,255,255,255]);flood(map,true);assert.equal(map.image.data[4],255)
 });
 
 test('Stored copies keep their own finish, consume no stock until placed and cannot grant items',()=>{

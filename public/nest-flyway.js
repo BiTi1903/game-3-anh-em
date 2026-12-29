@@ -12,8 +12,9 @@ export const flights={
  dragon:{clear:4.6,front:15,end:9,roam:7,climb:4,high:3.6,v:4,c:.021,size:.64,calls:[-8.5,-.4]},
  whale:{clear:7.8,front:24,end:14,roam:8,climb:5,high:6.6,v:1.6,c:.0006,size:1.35,calls:[-15,7]},
  // The bed of the river and the way of the cranes, further out than both. See
- // nest-river.js and nest-marvels.js.
+ // nest-river.js, nest-dolphins.js and nest-marvels.js.
  river:{bow:75,clear:18,front:40,end:20,roam:12,climb:5,high:4.5,v:1,c:0,size:1,calls:[]},
+ dolphins:{bow:75,clear:12,front:29,end:16,roam:7,climb:4,high:5.5,v:1,c:0,size:1,calls:[]},
  cranes:{bow:75,clear:27,front:42,end:24,roam:8,climb:4,high:11,v:1,c:0,size:1,calls:[]}
 };
 // The clock of the server moves in uneven steps between two pictures, and an answer may set
