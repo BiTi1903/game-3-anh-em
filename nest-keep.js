@@ -1,11 +1,11 @@
 // Saving, undo and score. Every finished change goes through done().
-import {items} from './nest-data.js?v=516e6c66f00f';
-import {decode,encode,placed,tally,trimToStock} from './nest-rules.js?v=516e6c66f00f';
-import {keepDraft} from './nest-orders.js?v=516e6c66f00f';
-import {isPrize,openNow} from './nest-ladder.js?v=516e6c66f00f';
-import {icon,money,skinOf} from './nest-view.js?v=516e6c66f00f';
-import {effectsOf} from './nest-acts.js?v=516e6c66f00f';
-import {canPay,lacks} from './nest-price.js?v=516e6c66f00f';
+import {items} from './nest-data.js?v=529a18f37c04';
+import {decode,encode,placed,tally,trimToStock} from './nest-rules.js?v=529a18f37c04';
+import {keepDraft} from './nest-orders.js?v=529a18f37c04';
+import {isPrize,openNow} from './nest-ladder.js?v=529a18f37c04';
+import {icon,money,skinOf} from './nest-view.js?v=529a18f37c04';
+import {effectsOf} from './nest-acts.js?v=529a18f37c04';
+import {canPay,lacks} from './nest-price.js?v=529a18f37c04';
 
 export function nestKeep(app){
  const {ui,user,save,tone,toast,find,mine,vip}=app;

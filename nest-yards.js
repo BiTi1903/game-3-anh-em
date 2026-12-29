@@ -1,11 +1,11 @@
 // The sheet of ready-made garden corners: choose one, see what is missing, put it up.
-import {addItem,fromStore,lotOf} from './nest-rules.js?v=516e6c66f00f';
-import {clearFront,frontsOf} from './nest-fronts.js?v=516e6c66f00f';
-import {isPrize} from './nest-ladder.js?v=516e6c66f00f';
-import {gardens,gardenOf,gardenLevel,gardenNeeds,gardenSpot} from './nest-gardens.js?v=516e6c66f00f';
-import * as view from './nest-view.js?v=516e6c66f00f';
-import {icon,thumb} from './nest-view.js?v=516e6c66f00f';
-import {amount,lacks,tag} from './nest-price.js?v=516e6c66f00f';
+import {addItem,fromStore,lotOf} from './nest-rules.js?v=529a18f37c04';
+import {clearFront,frontsOf} from './nest-fronts.js?v=529a18f37c04';
+import {isPrize} from './nest-ladder.js?v=529a18f37c04';
+import {gardens,gardenOf,gardenLevel,gardenNeeds,gardenSpot} from './nest-gardens.js?v=529a18f37c04';
+import * as view from './nest-view.js?v=529a18f37c04';
+import {icon,thumb} from './nest-view.js?v=529a18f37c04';
+import {amount,lacks,tag} from './nest-price.js?v=529a18f37c04';
 
 const card=(g,state,home,user)=>{
  const level=gardenLevel(g),{price}=gardenNeeds(state,home,g),short=lacks({price},user),ids=[...new Set(g.pieces.map(p=>p[0]))].slice(0,4);
