@@ -1,4 +1,4 @@
-import {mailbox} from './profile.js?v=86182a19d968';
+import {mailbox} from './profile.js?v=488def5c0d98';
 
 const envelope='<svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="#683c54" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="28" height="21" rx="5" fill="#ffcd65"/><path d="M3 24l10-9h6l10 9" fill="#ffe698"/><path d="M3 9q0-3 4-3h18q4 0 4 3L16 20Z" fill="#fff7dd"/><circle cx="16" cy="18" r="4.6" fill="#ef6180"/><path stroke="none" fill="white" d="m16 15 1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg>';
 const speaker='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h5l9-5v16l-9-5H3zM8 15l2 6H6l-2-6M20 9q3 3 0 6"/></svg>';

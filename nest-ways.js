@@ -1,5 +1,5 @@
-import {items,roofs} from './nest-data.js?v=86182a19d968';
-import {lotOf,cell,isDoor,footprint,covers,kindAt} from './nest-rules.js?v=86182a19d968';
+import {items,roofs} from './nest-data.js?v=488def5c0d98';
+import {lotOf,cell,isDoor,footprint,covers,kindAt} from './nest-rules.js?v=488def5c0d98';
 // Where the yard of a home stays green and where the way from the jetty to its front
 // door runs. The way is only looked at: it goes around whatever the player has put
 // down and never takes a spot from anything.
@@ -29,7 +29,16 @@ export function frontDoors(home,rooms){
  return out
 }
 // The ways of a yard, the main one first: {points:[[x,z]],half}. More of them as the home grows.
+// Every tap in the home asks for them, so the last few answers are kept. The same
+// yard gets the same array back, which also says that its grass can stay.
+const known=[],grand=['gazebo','pond','fountain','greenhouse','well','ylily','pool'];
+const same=(a,b)=>{if(a.length!==b.length)return false;for(let i=0;i<a.length;i++)if(a[i]!==b[i])return false;return true};
 export function yardWays(home,level,rooms,yard=yardMap(home,level,rooms)){
+ const key=JSON.stringify([level,[...home.floors[0].walls.values()].map(w=>[w.x,w.z,w.d,w.o]),home.items.filter(i=>!i.f&&grand.includes(i.id)).map(i=>[i.id,i.x,i.z,i.r,i.s,i.w])]);
+ const at=known.findIndex(q=>q.key===key&&same(q.map,yard.map)),q=at<0?{key,map:yard.map,ways:findWays(home,level,rooms,yard)}:known.splice(at,1)[0];
+ known.unshift(q);if(known.length>6)known.pop();return q.ways
+}
+function findWays(home,level,rooms,yard){
  const lot=lotOf(level),X=lot.w/2+rim,Z=lot.d/2+rim,W=Math.round(X*2*G)+1,D=Math.round(Z*2*G)+1,size=W*D,cost=new Float32Array(size);
  const at=n=>[-X+(n%W)/G,-Z+Math.floor(n/W)/G],id=(x,z)=>Math.min(D-1,Math.max(0,Math.round((z+Z)*G)))*W+Math.min(W-1,Math.max(0,Math.round((x+X)*G)));
  const walls=home.floors[0].walls,near=new Uint8Array(size);
@@ -68,14 +77,34 @@ export function yardWays(home,level,rooms,yard=yardMap(home,level,rooms)){
  // Without a house the way ends in a small round place.
  if(!main.length){const w=trace(0,Math.min(Z-3.4,0));if(w)ways.push({points:w.points,half:wide,round:true})}
  // From level 10 on, to what the yard is proud of.
- if(level>9)for(const it of home.items.filter(i=>!i.f&&!rooms.at(i.x,i.z)?.inside&&['gazebo','pond','fountain','greenhouse','well','ylily','pool'].includes(i.id)).sort((a,b)=>items[b.id].w-items[a.id].w).slice(0,2)){
+ if(level>9)for(const it of home.items.filter(i=>!i.f&&!rooms.at(i.x,i.z)?.inside&&grand.includes(i.id)).sort((a,b)=>items[b.id].w-items[a.id].w).slice(0,2)){
   const p=footprint(it,.45);let best=null;for(let k=0;k<12;k++){const a=k/12*Math.PI*2,r=Math.max(p.half,p.deep)+.25,x=it.x+Math.sin(a)*r,z=it.z+Math.cos(a)*r,n=id(x,z);if(cost[n]&&(!best||far[n]<best.far))best={far:far[n],x,z}}
   const w=best&&best.far<1e9&&trace(best.x,best.z);if(w){ways.push({points:w.points,half:wide*.66});branch()}
  }
  return ways
 }
 // Are you on a way, or closer than `gap` to one?
+// The pieces of the ways near each square metre: a lawn asks thousands of times.
+const near=new WeakMap(),wide=.5;
+function piecesAt(ways,x,z){
+ let q=near.get(ways);
+ if(!q){
+  near.set(ways,q=new Map());
+  for(const w of ways)for(let i=1;i<w.points.length;i++){
+   const [ax,az]=w.points[i-1],[bx,bz]=w.points[i],r=w.half+wide,one=[ax,az,bx,bz,w.half];
+   for(let j=Math.floor(Math.min(az,bz)-r);j<=Math.max(az,bz)+r;j++)for(let k=Math.floor(Math.min(ax,bx)-r);k<=Math.max(ax,bx)+r;k++){const id=j*4096+k;let l=q.get(id);if(!l)q.set(id,l=[]);l.push(one)}
+  }
+ }
+ return q.get(Math.floor(z)*4096+Math.floor(x))
+}
 export function onWay(ways,x,z,gap=0){
+ if(gap<=wide){
+  for(const [ax,az,bx,bz,half] of piecesAt(ways,x,z)||[]){
+   const dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz,t=l?Math.min(1,Math.max(0,((x-ax)*dx+(z-az)*dz)/l)):0;
+   if((x-ax-dx*t)**2+(z-az-dz*t)**2<(half+gap)**2)return true
+  }
+  return false
+ }
  for(const w of ways)for(let i=1;i<w.points.length;i++){
   const [ax,az]=w.points[i-1],[bx,bz]=w.points[i],dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz,t=l?Math.min(1,Math.max(0,((x-ax)*dx+(z-az)*dz)/l)):0;
   if((x-ax-dx*t)**2+(z-az-dz*t)**2<(w.half+gap)**2)return true

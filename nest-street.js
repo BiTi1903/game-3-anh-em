@@ -1,16 +1,16 @@
-import * as T from './three.module.min.js?v=86182a19d968';
-import {bridges,items,isStair} from './nest-data.js?v=86182a19d968';
-import {kit} from './nest-kit.js?v=86182a19d968';
-import {model} from './nest-models.js?v=86182a19d968';
-import {bodyOf} from './nest-motion.js?v=86182a19d968';
-import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,dayPicture,tallRule,wallSides,freeGroup} from './nest-build.js?v=86182a19d968';
-import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=86182a19d968';
-import {leafy,roofPicture} from './nest-sky.js?v=86182a19d968';
-import {loadClay} from './nest-sculpt.js?v=86182a19d968';
-import {buildMeadow,yardGlow} from './nest-meadow.js?v=86182a19d968';
-import {cornerMesh} from './nest-season.js?v=86182a19d968';
-import {stageOf} from './nest-finds.js?v=86182a19d968';
-import {sips} from './nest-loading.js?v=86182a19d968';
+import * as T from './three.module.min.js?v=488def5c0d98';
+import {bridges,items,isStair} from './nest-data.js?v=488def5c0d98';
+import {kit} from './nest-kit.js?v=488def5c0d98';
+import {model} from './nest-models.js?v=488def5c0d98';
+import {bodyOf} from './nest-motion.js?v=488def5c0d98';
+import {islandSteps,buildFloor,buildWalls,buildRoof,lampPicture,dayPicture,tallRule,wallSides,freeGroup} from './nest-build.js?v=488def5c0d98';
+import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=488def5c0d98';
+import {leafy,roofPicture} from './nest-sky.js?v=488def5c0d98';
+import {loadClay} from './nest-sculpt.js?v=488def5c0d98';
+import {buildMeadow,yardGlow} from './nest-meadow.js?v=488def5c0d98';
+import {cornerMesh} from './nest-season.js?v=488def5c0d98';
+import {stageOf} from './nest-finds.js?v=488def5c0d98';
+import {sips} from './nest-loading.js?v=488def5c0d98';
 // The islands beside a home and the bridges that lead to them. A home stands in
 // the middle of its own world, so a player who crosses is moved, together with
 // the camera, by the distance between the two homes and never notices.
@@ -163,7 +163,7 @@ function house(out,{home,level,finds,shine},at,{low,cpu,paint}){
  }
  // What this view shows: the building first, then what stands in it.
  function wanted(v){
-  const f=floorOf(v),build=[['island',()=>buildIsland(home,level,{...options,thin:true})],['meadow',()=>buildMeadow(home,level,{...options,cpu,thin:true,rooms:rooms[0]})]],rule=tallRule(rooms[f],v.walls,v.walls==='cut'?sideOf(v).side:null),cut=v.walls==='cut'&&!v.out?[...home.floors[f].walls.values()].map(w=>+!!rule(w)).join(''):'';
+  const f=floorOf(v),build=[['island',()=>islandSteps(home,level,{...options,thin:true})],['meadow',()=>buildMeadow(home,level,{...options,cpu,thin:true,rooms:rooms[0]})]],rule=tallRule(rooms[f],v.walls,v.walls==='cut'?sideOf(v).side:null),cut=v.walls==='cut'&&!v.out?[...home.floors[f].walls.values()].map(w=>+!!rule(w)).join(''):'';
   for(let g=0;g<=f;g++){
    const {walls,tiles}=home.floors[g],how=v.out||g<f?'full':v.walls==='cut'?'cut'+cut:v.walls;
    if(g?tiles.size:!v.out)build.push(['floor'+g,()=>buildFloor(home,g,{...options,area:rooms[g]})]);
@@ -183,6 +183,8 @@ function house(out,{home,level,finds,shine},at,{low,cpu,paint}){
    const {build,fill}=wanted(v),names=new Set([...build,...fill].map(q=>q[0]));
    for(const [key,make] of build)if(!made.has(key)){
     let o=make();
+    // The island comes in steps, see islandSteps().
+    if(o.next){let step;while(!(step=o.next()).done){await rest();if(gone())return false}o=step.value}
     // A roof with a sculpted animal on it is made again when the animals are here.
     if(o.userData.wait){freeGroup(o);await loadClay(low).catch(()=>{});if(gone())return false;o=make()}
     put(key,o,!whole);await rest();if(gone())return false

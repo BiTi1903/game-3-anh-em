@@ -1,15 +1,16 @@
-import * as T from './three.module.min.js?v=86182a19d968';
-import {kit,shade} from './nest-kit.js?v=86182a19d968';
-import {blaze,scallop} from './nest-tower-parts.js?v=86182a19d968';
-import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=86182a19d968';
-import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=86182a19d968';
-import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=86182a19d968';
-import {seamless} from './nest-basins.js?v=86182a19d968';
-import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=86182a19d968';
-import {bodyOf} from './nest-motion.js?v=86182a19d968';
-import {dress} from './nest-paint.js?v=86182a19d968';
-import {growRim} from './nest-rim.js?v=86182a19d968';
-import {growTerraces} from './nest-terraces.js?v=86182a19d968';
+import {finish} from './steps.js?v=488def5c0d98';
+import * as T from './three.module.min.js?v=488def5c0d98';
+import {kit,shade} from './nest-kit.js?v=488def5c0d98';
+import {blaze,scallop} from './nest-tower-parts.js?v=488def5c0d98';
+import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=488def5c0d98';
+import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=488def5c0d98';
+import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=488def5c0d98';
+import {seamless} from './nest-basins.js?v=488def5c0d98';
+import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=488def5c0d98';
+import {bodyOf} from './nest-motion.js?v=488def5c0d98';
+import {dress} from './nest-paint.js?v=488def5c0d98';
+import {growRim} from './nest-rim.js?v=488def5c0d98';
+import {growTerraces} from './nest-terraces.js?v=488def5c0d98';
 // Turns a plan into walls, floors, a roof and the island below it.
 // The top of a wall that is cut low is darker than snow and white tiles behind it.
 const cutTop=0xd3bfa3,half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
@@ -535,7 +536,10 @@ export function buildCeiling(home,f,rooms,{low,paint}){
 }
 
 // ---- The island in the sky -------------------------------------------------
-export function buildIsland(home,level,{low,paint,thin=low}){
+// In steps, because the edge, the terraces and the crystals together hold a slow
+// phone for a fifth of a second.
+export const buildIsland=(...a)=>finish(islandSteps(...a));
+export function* islandSteps(home,level,{low,paint,thin=low}){
  const lot=lotOf(level),out=new T.Group(),X=lot.w/2+1.5,Z=lot.d/2+1.5,R=2.6,ring=[],k=kit(31,low?.65:1);
  for(const [cx,cz,a] of [[X-R,Z-R,0],[X-R,R-Z,1],[R-X,R-Z,2],[R-X,Z-R,3]])for(let i=0;i<=9;i++){const t=(a+i/9)*Math.PI/2;ring.push([cx+Math.sin(t)*R,cz+Math.cos(t)*R])}
  const top=new Sheet(),flat=T.ShapeUtils.triangulateShape(ring.map(p=>new T.Vector2(...p)),[]).flat();
@@ -569,6 +573,7 @@ export function buildIsland(home,level,{low,paint,thin=low}){
    }
   }
  }
+ yield;
  // Crystals grow out of the rock below and glow, so the island is never a black shape at
  // night: a ring of clusters where it narrows, and one long drop at the tip.
  const gems=[0x5fe3ff,0xa987ff,0xff8fd2,0x7dffd6],cluster=(x,y,z,size,i)=>k.at(x,y,z,{rx:Math.PI},()=>{
@@ -594,8 +599,11 @@ export function buildIsland(home,level,{low,paint,thin=low}){
   k.lathe(x,.97,z,[[.21,0],[.205,.035],[.12,.087],[.065,.17],[0,.21]],jade,8);
   k.cyl(x,.968,z,.211,.019,gold,{s:8});k.ball(x,1.17,z,.05,.06,.05,gold,8)
  }
- const hard=kit(47,thin?.65:.8);out.userData.seats=home.bare?[]:growRim(k,hard,home,level,X,Z,thin);if(!home.bare)growTerraces(k,hard,home,level,Z,thin);
- addShapes(out,k,{...paint,solid:paint.leaf||paint.solid},solidOnly);if(!home.bare)addShapes(out,hard,paint,solidOnly);
+ yield;
+ const hard=kit(47,thin?.65:.8);out.userData.seats=home.bare?[]:growRim(k,hard,home,level,X,Z,thin);yield;
+ if(!home.bare)growTerraces(k,hard,home,level,Z,thin);yield;
+ addShapes(out,k,{...paint,solid:paint.leaf||paint.solid},solidOnly);yield;
+ if(!home.bare)addShapes(out,hard,paint,solidOnly);
  return out
 }
 // The rock keeps a little violet light of its own, or it would be black at night.
@@ -637,8 +645,26 @@ export function gardenShade(home,skip){
  const m=new T.Mesh(geo,patchMat);m.raycast=()=>{};m.renderOrder=1;return m
 }
 const dense=6;
+// The light of one lamp over the ground: what the walls let through, less with every
+// step. It stays the same while the lamp and the walls around it do, and most of the
+// time goes into it, so the lamps of the last maps are kept.
+const pools=new Map();
+function poolOf(at,sign,up,lx,lz,R,box,i0,i1,j0,j1){
+ const key=[sign,up?1:0,lx,lz,R,box.x,box.z,i0,i1,j0,j1].join(),was=pools.get(key);if(was){pools.delete(key);pools.set(key,was);return was}
+ const wide=i1-i0,out=new Float32Array(wide*(j1-j0));
+ // First what the walls let through, then a soft edge only where that changes.
+ const hard=new Float32Array(wide*(j1-j0)).fill(-1),get=(i,j)=>i<i0||j<j0||i>=i1||j>=j1?-1:hard[(j-j0)*wide+i-i0];
+ for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){const x=box.x+(i+.5)/dense,z=box.z+(j+.5)/dense;if(Math.hypot(x-lx,z-lz)<R)hard[(j-j0)*wide+i-i0]=through(at,lx,lz,x,z)}
+ for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){
+  let pass=get(i,j);if(pass<0)continue;
+  const x=box.x+(i+.5)/dense,z=box.z+(j+.5)/dense,far=Math.hypot(x-lx,z-lz),other=v=>v>=0&&v!==pass;
+  if(other(get(i-2,j))||other(get(i+2,j))||other(get(i,j-2))||other(get(i,j+2)))pass=lamped(at,lx,lz,x,z,far,pass);
+  if(pass)out[(j-j0)*wide+i-i0]=(1-(far/R)**2)**2/(1+(far/1.5)**2)*(up?.8:1.15)*pass
+ }
+ pools.set(key,out);if(pools.size>260)pools.delete(pools.keys().next().value);return out
+}
 export function lampPicture(home,rows,box,skip){
- const seen=[];
+ const seen=[],signs=[];
  const W=Math.round(box.w*dense),D=Math.round(box.d*dense),light=new Float32Array(W*D*rows*3),ao=new Float32Array(W*D*rows).fill(1),data=new Uint8Array(W*D*rows*4);
  for(const it of home.items){
   const q=items[it.id];if(it.f>=rows||it.n===skip)continue;
@@ -656,17 +682,9 @@ export function lampPicture(home,rows,box,skip){
   // What stands taller than a storey also lights the air above it.
   const j0=Math.max(0,Math.floor((lz-R-box.z)*dense)),j1=Math.min(D,Math.ceil((lz+R-box.z)*dense)),i0=Math.max(0,Math.floor((lx-R-box.x)*dense)),i1=Math.min(W,Math.ceil((lx+R-box.x)*dense)),wide=i1-i0;if(wide<1||j1<=j0)continue;
   for(let up=0,at;up*storey<q.h*it.s/100-.05&&it.f+up<rows&&(at=seen[it.f+up]??=screens(home.floors[it.f+up].walls));up++){
-   // First what the walls let through, then a soft edge only where that changes.
-   const hard=new Float32Array(wide*(j1-j0)).fill(-1),get=(i,j)=>i<i0||j<j0||i>=i1||j>=j1?-1:hard[(j-j0)*wide+i-i0];
-   for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){const x=box.x+(i+.5)/dense,z=box.z+(j+.5)/dense;if(Math.hypot(x-lx,z-lz)<R)hard[(j-j0)*wide+i-i0]=through(at,lx,lz,x,z)}
-   for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){
-    let pass=get(i,j);if(pass<0)continue;
-    const x=box.x+(i+.5)/dense,z=box.z+(j+.5)/dense,far=Math.hypot(x-lx,z-lz),other=v=>v>=0&&v!==pass;
-    if(other(get(i-2,j))||other(get(i+2,j))||other(get(i,j-2))||other(get(i,j+2)))pass=lamped(at,lx,lz,x,z,far,pass);
-    if(!pass)continue;
-    const fall=(1-(far/R)**2)**2/(1+(far/1.5)**2)*(up?.8:1.15)*pass,k=((row+up*D+j)*W+i)*3;
-    light[k]+=color[0]*fall;light[k+1]+=color[1]*fall;light[k+2]+=color[2]*fall
-   }
+   const sign=signs[it.f+up]??=[...home.floors[it.f+up].walls.values()].map(w=>w.x+' '+w.z+' '+w.d+' '+(!w.o?0:isDoor(w)?2:1)).join('/');
+   const pool=poolOf(at,sign,up,lx,lz,R,box,i0,i1,j0,j1);
+   for(let j=j0,n=0;j<j1;j++)for(let k=((row+up*D+j)*W+i0)*3,end=k+wide*3;k<end;k+=3,n++){const fall=pool[n];if(fall){light[k]+=color[0]*fall;light[k+1]+=color[1]*fall;light[k+2]+=color[2]*fall}}
   }
  }
  // Corners along the walls are a little darker.
