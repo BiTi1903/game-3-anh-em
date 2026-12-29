@@ -25,10 +25,10 @@ const dusk={sky:0x54487f,low:0xf0a48c,sun:0xff9c74,power:.5,over:0xb59acb,under:
 const day=[[0,toi],[4.6,toi],[6,dawn],[8,{...sang,at:[6,11,10]}],[11,{...sang,at:[-2,15,9]}],[14,sang],[15.8,sang],[17.5,chieu],[18.5,dusk],[19.4,toi],[24,toi]];
 const kinds={
  nang:{},
- may:{grey:.6,top:0x9db1c1,low:0xd3dee6,power:.58,fill:1.12,cloud:.45,lamp:.2,glow:.2},
- mua:{grey:.95,top:0x8ea6b8,low:0xc8d6de,power:.44,fill:1.2,cloud:.75,lamp:.4,glow:.5,rain:.6,wet:1,wind:.12,fog:.1},
- giong:{grey:1,top:0x53656f,low:0x8c9ca6,power:.26,fill:1.1,cloud:1,lamp:.75,glow:.8,rain:1,wet:1,wind:.45,fog:.22,storm:1},
- suong:{grey:.9,top:0xc0ccd4,low:0xe3e9ec,power:.42,fill:1.12,cloud:.2,lamp:.4,glow:.4,fog:1},
+ may:{grey:.6,top:0x9db1c1,low:0xd3dee6,power:.72,fill:1.02,cloud:.45,lamp:.2,glow:.2},
+ mua:{grey:.95,top:0x8ea6b8,low:0xc8d6de,power:.56,fill:1.04,cloud:.75,lamp:.4,glow:.5,rain:.6,wet:1,wind:.12,fog:.1},
+ giong:{grey:1,top:0x53656f,low:0x8c9ca6,power:.42,fill:.98,cloud:1,lamp:.75,glow:.8,rain:1,wet:1,wind:.45,fog:.22,storm:1},
+ suong:{grey:.9,top:0xc0ccd4,low:0xe3e9ec,power:.5,fill:1.05,cloud:.2,lamp:.4,glow:.4,fog:1},
  tuyet:{grey:.7,top:0xb2c5d6,low:0xe4ebf2,power:.62,fill:1.06,cloud:.35,lamp:.35,glow:.4,snow:.42,cover:.86,wind:.1,fog:.08},
  bao:{grey:1,top:0x9cadbd,low:0xd0dbe4,power:.34,fill:1,cloud:.7,lamp:.65,glow:.7,snow:1,cover:1,wind:1,fog:.55}
 };
@@ -238,7 +238,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
    }
   }
   sun.color.setHex(n.sun);sun.intensity=n.power*k;sky.color.setHex(n.over);sky.groundColor.setHex(n.under);sky.intensity=n.fill*(low?1.7:1)*(1+flash*1.6);
-  lamps.power.value=n.lamp*2.1;lamps.glow.value=n.glow;lamps.room.value=(.3-.16*n.night)*(lamps.indoors??1);glare(n.glow);
+  lamps.power.value=n.lamp*2.1;lamps.mood.value.set(clamp(n.power/2.2)*(1-n.grey)*(1-n.night),n.grey*(1-.6*n.night));lamps.glow.value=n.glow;lamps.room.value=(.3-.16*n.night)*(lamps.indoors??1);glare(n.glow);
   outside.cover.value=n.cover;outside.wet.value=n.wet;outside.fallen.value=n.autumn;
   puffMat?.color.setHex(0xffffff).lerp(b.setHex(0x7d8a96),n.cloud*.75);
   if(!cpu&&!low){const shineNow=mix(.72,.5,n.night);if(Math.abs(shineNow-shine)>.004||shine===1){shine=shineNow;for(const m of Object.values(paint))if(m.isMaterial)m.envMapIntensity=shine}}
