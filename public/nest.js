@@ -109,9 +109,9 @@ export function openTable({root,user,save,name,profile,tone,keys,audio,toast,esc
   if(!ui.state){onBack();return}
   if(ui.held&&!mine()){app.drop();tone('back');return true}
   if(!mine()){app.goBack();return true}
-  // One press leaves the home, also in the middle of decorating or building. What
-  // was only on show goes back first. Dạo chơi in the dock is the way to stay.
-  app.drop();if(ui.mode==='build')app.leaveBuild('walk');
+  // One press ends decorating, building or painting, also with a piece in hand. What
+  // was only on show goes back. From the walk one press leaves the home.
+  if(ui.mode!=='walk'){app.setMode('walk');tone('back');return true}
   onBack()
  }
  if(ui.state){
@@ -135,7 +135,7 @@ export function openTable({root,user,save,name,profile,tone,keys,audio,toast,esc
   back,
   stop(){
    if(!ui.alive)return;
-   app.stopRecital();app.partBand();app.endFest();app.partWays();ui.arriving?.close();ui.guide?.stop();app.drop();ui.outing?.cut();ui.outing?.stop();ui.alive=false;window.removeEventListener('progresskept',app.recheck);clearTimeout(ui.hush);clearTimeout(ui.stamped);app.restRise();watch.disconnect();if(ui.photoUrl)releasePhoto(ui.photoUrl);ui.scene?.stop();ui.scene=null;box.remove()
+   app.stopRecital();app.partBand();app.endFest();app.partWays();ui.arriving?.close();ui.guide?.stop();app.drop();ui.outing?.cut();ui.outing?.stop();ui.alive=false;window.removeEventListener('progresskept',app.recheck);clearTimeout(ui.hush);clearTimeout(ui.stamped);app.restRise();watch.disconnect();if(ui.photoUrl)releasePhoto(ui.photoUrl);try{ui.scene?.stop()}finally{ui.scene=null;box.remove()}
   }
  }
 }

@@ -832,15 +832,22 @@ for(const [width,height] of [[390,844],[844,390]])test('Fingers move, zoom and t
  await press(p,'[data-mode=deco]');await p.locator('.nsStick').waitFor({state:'detached'});await press(p,'[data-mode=walk]');await p.locator('.nsStick').waitFor();await press(p,'.nsSide [data-do=cam]');await p.locator('.nsStick').waitFor();await press(p,'.nsSide [data-do=cam]');await p.locator('.nsStick').waitFor({state:'detached'});assert.deepEqual(await faults(p),[])
 });
 
-test('One press on the way back leaves the home from every tool, and keeps what was done',async t=>{
- const p=await open(t,{width:1272,height:605},{nest:stateOf(0)}),back=p.locator('.nsHead [data-do=back]'),leave=async press=>{await press();await p.waitForSelector('#nest',{state:'visible',timeout:4000})},enter=async()=>{await p.locator('#nest').click();await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});await p.locator('.nsDock button').first().waitFor()};
- for(const mode of ['walk','deco','build','paint']){if(mode!=='walk')await press(p,'.nsDock [data-mode='+mode+']');await leave(()=>back.click());await enter();assert.equal(await p.getAttribute('.nest','data-mode'),'walk')}
- // The same with the button of the browser, and with a house that is only on show elsewhere.
- const plan=(await saved(p)).nest.plan;await press(p,'.nsDock [data-mode=paint]');await leave(()=>p.goBack());await enter();
- await press(p,'[data-do=extras]');await press(p,'.nsSheet [data-do=move]');await press(p,'[data-do=moveTo]');await leave(()=>back.click());assert.deepEqual((await saved(p)).nest.plan,plan);await enter();
+test('One press on the way back ends a tool, one more leaves the home, with the best picture and the galaxy beasts too',async t=>{
+ const p=await open(t,{width:1272,height:605},{graphics:'detail',nest:stateOf(0)}),back=p.locator('.nsHead [data-do=back]'),mode=()=>p.getAttribute('.nest','data-mode'),enter=async()=>{await p.locator('#nest').click();await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});await p.locator('.nsDock button').first().waitFor()};
+ const leave=async press=>{assert.equal(await mode(),'walk');await press();await p.waitForSelector('#nest',{state:'visible',timeout:4000});await enter()},end=async press=>{await press();await p.waitForFunction(()=>document.querySelector('.nest').dataset.mode==='walk',null,{timeout:4000});assert.ok(await p.locator('#nest').isHidden())};
+ await leave(()=>back.click());await leave(()=>p.goBack());await leave(()=>p.keyboard.press('Escape'));
+ for(const to of ['deco','build','paint']){await press(p,'.nsDock [data-mode='+to+']');await end(()=>back.click())}
+ await press(p,'.nsDock [data-mode=paint]');await end(()=>p.goBack());
+ // A house that is only on show elsewhere stands where it was.
+ const plan=(await saved(p)).nest.plan;await press(p,'[data-do=extras]');await press(p,'.nsSheet [data-do=move]');await press(p,'[data-do=moveTo]');await end(()=>back.click());assert.deepEqual((await saved(p)).nest.plan,plan);
  // A new piece in hand goes back to the shop, one that was bought stays.
- await press(p,'.nsDock [data-mode=deco]');await press(p,'[data-tab=ngu]');await press(p,'[data-item=bed2]');await leave(()=>back.click());assert.deepEqual((await saved(p)).nest.plan,plan);await enter();
- await press(p,'.nsDock [data-mode=deco]');await press(p,'[data-tab=ngu]');await press(p,'[data-item=bed2]');await press(p,'[data-do=buy]');await leave(()=>back.click());assert.notDeepEqual((await saved(p)).nest.plan,plan)
+ const pickBed=async()=>{await press(p,'.nsDock [data-mode=deco]');await press(p,'[data-tab=ngu]');await press(p,'[data-item=bed2]')};
+ await pickBed();await end(()=>back.click());assert.deepEqual((await saved(p)).nest.plan,plan);
+ await pickBed();await press(p,'[data-do=buy]');await end(()=>back.click());assert.notDeepEqual((await saved(p)).nest.plan,plan);
+ // The numbers beside the button may change while the mouse is down on it.
+ const r=await back.boundingBox();await p.mouse.move(r.x+20,r.y+20);await p.mouse.down();const same=await back.elementHandle();
+ await p.evaluate(()=>{const h=document.querySelector('.nsHead');h.said=''});await p.evaluate(()=>document.querySelector('.nsDock [data-mode=deco]').click());
+ assert.ok(await same.evaluate(e=>e.isConnected));await p.mouse.up();await p.waitForFunction(()=>document.querySelector('.nest').dataset.mode==='walk',null,{timeout:4000})
 });
 
 test('A loading picture covers the way in from the first moment',async t=>{
