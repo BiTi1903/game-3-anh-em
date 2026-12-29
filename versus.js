@@ -1,6 +1,6 @@
 // Every upgrade shows the version in use beside the one it leads to, so the
 // player sees what changes before paying. `rows` is [label, now, next].
-import {plain} from './format.js?v=f7cd5cb4cf79';
+import {plain} from './format.js?v=69e0afd8ecc5';
 
 const say=v=>typeof v==='number'?plain(v):v;
 const side=({picture='',name},title,cls)=>'<figure class="'+cls+'"><figcaption>'+title+'</figcaption>'+picture+'<b>'+name+'</b></figure>';

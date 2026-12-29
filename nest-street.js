@@ -1,16 +1,16 @@
-import * as T from './three.module.min.js?v=f7cd5cb4cf79';
-import {bridges,items,isStair} from './nest-data.js?v=f7cd5cb4cf79';
-import {kit} from './nest-kit.js?v=f7cd5cb4cf79';
-import {model} from './nest-models.js?v=f7cd5cb4cf79';
-import {bodyOf} from './nest-motion.js?v=f7cd5cb4cf79';
-import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,dayPicture,tallRule,wallSides,freeGroup} from './nest-build.js?v=f7cd5cb4cf79';
-import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=f7cd5cb4cf79';
-import {leafy,roofPicture} from './nest-sky.js?v=f7cd5cb4cf79';
-import {loadClay} from './nest-sculpt.js?v=f7cd5cb4cf79';
-import {buildMeadow,yardGlow} from './nest-meadow.js?v=f7cd5cb4cf79';
-import {cornerMesh} from './nest-season.js?v=f7cd5cb4cf79';
-import {stageOf} from './nest-finds.js?v=f7cd5cb4cf79';
-import {sips} from './nest-loading.js?v=f7cd5cb4cf79';
+import * as T from './three.module.min.js?v=69e0afd8ecc5';
+import {bridges,items,isStair} from './nest-data.js?v=69e0afd8ecc5';
+import {kit} from './nest-kit.js?v=69e0afd8ecc5';
+import {model} from './nest-models.js?v=69e0afd8ecc5';
+import {bodyOf} from './nest-motion.js?v=69e0afd8ecc5';
+import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,dayPicture,tallRule,wallSides,freeGroup} from './nest-build.js?v=69e0afd8ecc5';
+import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=69e0afd8ecc5';
+import {leafy,roofPicture} from './nest-sky.js?v=69e0afd8ecc5';
+import {loadClay} from './nest-sculpt.js?v=69e0afd8ecc5';
+import {buildMeadow,yardGlow} from './nest-meadow.js?v=69e0afd8ecc5';
+import {cornerMesh} from './nest-season.js?v=69e0afd8ecc5';
+import {stageOf} from './nest-finds.js?v=69e0afd8ecc5';
+import {sips} from './nest-loading.js?v=69e0afd8ecc5';
 // The islands beside a home and the bridges that lead to them. A home stands in
 // the middle of its own world, so a player who crosses is moved, together with
 // the camera, by the distance between the two homes and never notices.
@@ -230,7 +230,7 @@ export function street({world,extras,low,cpu,paint,level,changed,redraw}){
   view(v){const key=(v.season||'')+(v.out?'out':v.f+v.walls+(v.walls==='cut'?this.sides(v):''));if(key===looked)return;looked=key;sight=v;if(list.length)work()},
   sides:v=>shown?list.map(n=>n.house.sides(v)).join('|'):'',
   // The maps of the homes in sight, in the world of the home in the middle.
-  maps:()=>shown?list.filter(n=>n.house.maps).map(n=>{const {rows,box,lamp,roof}=n.house.maps;return {rows,box:{...box,x:box.x+n.x,z:box.z+n.dz},lamp,roof}}):[],
+  maps:()=>shown?list.filter(n=>n.house.maps).map(n=>{const {box,...rest}=n.house.maps;return {...rest,box:{...box,x:box.x+n.x,z:box.z+n.dz}}}):[],
   show(on){let was=false;shown=on;for(const n of list){was||=n.group.visible!==on;n.group.visible=on;if(n.sign)n.sign.visible=on}if(was)changed(on?list:[])},
   clear(){if(list.length){clear();changed(list)}},
   get list(){return list},

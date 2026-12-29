@@ -1,13 +1,13 @@
-import {openSky} from './nest-weather.js?v=f7cd5cb4cf79';
-import {allowed,isShare,mostAllowed,shareOf} from './nest-share.js?v=f7cd5cb4cf79';
-import {isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,squares,levels,jobs,shine,moving,cosy,rooms as roomKinds,rails} from './nest-data.js?v=f7cd5cb4cf79';
-import {vipAllowed} from './nest-vip.js?v=f7cd5cb4cf79';
-import {fairLadder,isPrize} from './nest-ladder.js?v=f7cd5cb4cf79';
-import {findsOf,validFinds} from './nest-finds.js?v=f7cd5cb4cf79';
-import {manors,isManor,renewals,laterFor} from './nest-manors.js?v=f7cd5cb4cf79';
-import {isSong} from './nest-songs.js?v=f7cd5cb4cf79';
-import {cell,edge,int,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js?v=f7cd5cb4cf79';
-export {cell,edge,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js?v=f7cd5cb4cf79';
+import {openSky} from './nest-weather.js?v=69e0afd8ecc5';
+import {allowed,isShare,mostAllowed,shareOf} from './nest-share.js?v=69e0afd8ecc5';
+import {isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,squares,levels,jobs,shine,moving,cosy,rooms as roomKinds,rails} from './nest-data.js?v=69e0afd8ecc5';
+import {vipAllowed} from './nest-vip.js?v=69e0afd8ecc5';
+import {fairLadder,isPrize} from './nest-ladder.js?v=69e0afd8ecc5';
+import {findsOf,validFinds} from './nest-finds.js?v=69e0afd8ecc5';
+import {manors,isManor,renewals,laterFor} from './nest-manors.js?v=69e0afd8ecc5';
+import {isSong} from './nest-songs.js?v=69e0afd8ecc5';
+import {cell,edge,int,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js?v=69e0afd8ecc5';
+export {cell,edge,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js?v=69e0afd8ecc5';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
 // owns and how cosy a home is. The server uses validNest, so nothing here may
 // touch the page. How a guest judges a room is in nest-orders.js.

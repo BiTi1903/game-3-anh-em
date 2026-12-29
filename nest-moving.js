@@ -1,9 +1,9 @@
 // Moving the whole house on the page: arrows and a finger show it at its new place
 // first, and only the button pays. Until then the plan knows nothing of it.
-import {levels,moving} from './nest-data.js?v=f7cd5cb4cf79';
-import {cell,storePieces,storey} from './nest-rules.js?v=f7cd5cb4cf79';
-import {canShift,farOf,holdShift,houseOf,shiftFine,shiftHouse} from './nest-shift.js?v=f7cd5cb4cf79';
-import * as view from './nest-view.js?v=f7cd5cb4cf79';
+import {levels,moving} from './nest-data.js?v=69e0afd8ecc5';
+import {cell,storePieces,storey} from './nest-rules.js?v=69e0afd8ecc5';
+import {canShift,farOf,holdShift,houseOf,shiftFine,shiftHouse} from './nest-shift.js?v=69e0afd8ecc5';
+import * as view from './nest-view.js?v=69e0afd8ecc5';
 
 export function nestMoving(app){
  const {ui,user,mine,tone,toast,shut,setMode,drawer,side,keep,done,spend}=app;
