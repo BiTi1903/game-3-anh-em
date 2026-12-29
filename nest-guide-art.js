@@ -1,4 +1,4 @@
-import {emblem} from './nest-emblem.js?v=462153df536e';
+import {emblem} from './nest-emblem.js?v=ea382aaf0427';
 // The little moving pictures of the lessons. Each shows the one thing a step
 // asks for, so that it can be done without reading. The classes that start with
 // p- move; their rules are in nest.css.
