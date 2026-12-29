@@ -1,9 +1,9 @@
-import {symbol} from './symbols.js?v=ea382aaf0427';
-import {places} from './places.js?v=ea382aaf0427';
-import {isOpen,openLevel} from './journey.js?v=ea382aaf0427';
-import {tiers,crops} from './farm.js?v=ea382aaf0427';
-import {options} from './closet.js?v=ea382aaf0427';
-import {site} from './site.js?v=ea382aaf0427';
+import {places} from './places.js?v=0c396180319b';
+import {isOpen} from './journey.js?v=0c396180319b';
+import {seal} from './door-marks.js?v=0c396180319b';
+import {tiers,crops} from './farm.js?v=0c396180319b';
+import {options} from './closet.js?v=0c396180319b';
+import {site} from './site.js?v=0c396180319b';
 
 // Đảo Kỳ Bí: one island in the lobby, and the page behind it with the three
 // islands the player comes back to every day.
@@ -36,10 +36,8 @@ const visiting=(user,key)=>isOpen(user,key)&&!site.closed.includes(key);
 
 export function drawIsles(page,user,news){
  for(const b of page.querySelectorAll('#hobbies [data-act]')){
-  const key=b.dataset.act,sealed=!isOpen(user,key),tag=b.querySelector('.sealTag');
-  b.classList.toggle('sealed',sealed);
-  if(sealed&&!tag)b.insertAdjacentHTML('beforeend','<span class="sealTag">'+symbol('lock')+'Cấp '+openLevel(key)+'</span>');
-  else if(!sealed)tag?.remove();
+  const key=b.dataset.act;
+  seal(b,user,key);
   if(!b.disabled)b.querySelector('small').textContent=progress(user,key);
   flag(b,visiting(user,key)?news[key]:'')
  }

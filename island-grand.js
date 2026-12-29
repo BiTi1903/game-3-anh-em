@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=ea382aaf0427';
-import {grade,place,tilt} from './clay.js?v=ea382aaf0427';
+import * as T from './three.module.min.js?v=0c396180319b';
+import {grade,place,tilt} from './clay.js?v=0c396180319b';
 
 // The big pieces around an upgraded island. island-ranks.js dresses the
 // clearing and island-realm.js builds the hill and the home on it:

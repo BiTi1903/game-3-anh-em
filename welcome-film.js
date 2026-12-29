@@ -1,8 +1,9 @@
-import {filmAsset,filmSeconds,plays2K,savedFilm,saveFilm,downloadFilm} from './film-asset.js?v=ea382aaf0427';
-import {assetPlan,setAssets} from './asset-store.js?v=ea382aaf0427';
+import {filmShown,filmAsset,filmSeconds,plays2K,savedFilm,saveFilm,downloadFilm} from './film-asset.js?v=0c396180319b';
+import {assetPlan,setAssets} from './asset-store.js?v=0c396180319b';
 
 const seen='anh3.welcomeFilm.v1';
 export function firstFilm(invite,localKey){
+ if(!filmShown)return;
  try{
   const store=localStorage;
   if(store.getItem(seen)||invite||store.getItem(localKey)||store.getItem('anh3.lastName')||

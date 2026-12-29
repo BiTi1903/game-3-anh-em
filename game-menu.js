@@ -1,9 +1,9 @@
-import {symbol} from './symbols.js?v=ea382aaf0427';
-import {turnMs} from './turn-clock.js?v=ea382aaf0427';
-import {places} from './places.js?v=ea382aaf0427';
-import {featureOf,isNear,isOpen,openLevel} from './journey.js?v=ea382aaf0427';
-import {arenaMaps,bloomMapIds} from './arena-config.js?v=ea382aaf0427';
-import {boards} from './fame-rules.js?v=ea382aaf0427';
+import {symbol} from './symbols.js?v=0c396180319b';
+import {turnMs} from './turn-clock.js?v=0c396180319b';
+import {places} from './places.js?v=0c396180319b';
+import {featureOf,isOpen,openLevel} from './journey.js?v=0c396180319b';
+import {arenaMaps,bloomMapIds} from './arena-config.js?v=0c396180319b';
+import {boards} from './fame-rules.js?v=0c396180319b';
 const pictures={
  bloom:'<circle cx="13" cy="16" r="10" fill="#374475"/><path d="M15 6q3-8 8 0" stroke="#ffae30"/><path d="M7 15q0-4 4-5" stroke="white"/><path d="m21 6-3-3m5 0 1-2m0 6 3-1" stroke="#fa5a50"/>',
  guard:'<path d="M14 2.5 24 6v8q0 8-10 12Q4 22 4 14V6z" fill="#4fbf8b"/><path d="M14 21v-7" stroke="#fff6c9"/><path d="M14 15q-6.5 0-6.5-6 6.5 0 6.5 6m0-1q0-5.5 6.5-5.5 0 5.5-6.5 5.5" fill="#fff6c9" stroke-width="1.3"/>',
@@ -71,7 +71,7 @@ export function gameMenu(act,others,offline,user={}){
  const card=(action,label,note,key=action)=>{
   const door=featureOf(action);
   if(!isOpen(user,door)){
-   if(!isNear(user,door)){hidden++;return ''}
+   hidden++;
    return act(action,'<i>'+icon('lock')+'</i><span>'+label+'<small>Mở ở cấp '+openLevel(door)+'</small></span>','light lockedGame')
   }
   tips+='<p><b>'+label+'</b> '+(['cards','pool','caro'].includes(action)?turnMs/1000+' giây mỗi lượt. ':'')+(action==='map'?aimGuide(user):guides[action])+'</p>';
@@ -95,5 +95,5 @@ export function gameMenu(act,others,offline,user={}){
  // One or two groups need no list of their own.
  const nav=groups.length<3?'':'<nav class="shelfNav" aria-label="Nhóm trò">'+groups.map((name,i)=>'<button type="button" data-shelf="'+i+'"'+(i?'':' aria-current="true"')+'>'+name+'</button>').join('')+'</nav>';
  return nav+'<div class="gameShelf">'+shelf+
-  (hidden?'<p class="note moreGames">Còn '+hidden+' trò mở dần khi lên cấp. '+act('journey','Xem lộ trình','light')+'</p>':'')+'</div>'
+  (hidden?'<p class="note moreGames">'+hidden+' trò mở dần khi lên cấp. '+act('doorMap','Xem lộ trình','light')+'</p>':'')+'</div>'
 }

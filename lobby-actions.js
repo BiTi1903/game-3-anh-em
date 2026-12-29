@@ -1,41 +1,41 @@
 // Every button of the lobby by its data-act, and the keys.
-import {cover} from './nest-loading.js?v=ea382aaf0427';
-import {fameTips} from './fame-tips.js?v=ea382aaf0427';
-import {kitchenWish,missionTarget} from './mission-panel.js?v=ea382aaf0427';
-import {emblem} from './farm-art.js?v=ea382aaf0427';
-import {tend} from './farm.js?v=ea382aaf0427';
-import {controlsLayout} from './preferences.js?v=ea382aaf0427';
-import {shareRoom} from './mobile.js?v=ea382aaf0427';
-import {missions} from './growth.js?v=ea382aaf0427';
-import {guns as gunPrices} from './shop-numbers.js?v=ea382aaf0427';
-import {symbol} from './symbols.js?v=ea382aaf0427';
-import {showPrizes} from './unlocks.js?v=ea382aaf0427';
-import {offline} from './profile.js?v=ea382aaf0427';
-import {places} from './places.js?v=ea382aaf0427';
-import {claimGifts,featureOf,goals,hintGoal,journeyPanel,pinGoal} from './journey.js?v=ea382aaf0427';
-import {ic,names} from './art.js?v=ea382aaf0427';
-import {bloomMapIds} from './arena-config.js?v=ea382aaf0427';
+import {cover} from './nest-loading.js?v=0c396180319b';
+import {fameTips} from './fame-tips.js?v=0c396180319b';
+import {kitchenWish,missionTarget} from './mission-panel.js?v=0c396180319b';
+import {emblem} from './farm-art.js?v=0c396180319b';
+import {tend} from './farm.js?v=0c396180319b';
+import {controlsLayout} from './preferences.js?v=0c396180319b';
+import {shareRoom} from './mobile.js?v=0c396180319b';
+import {missions} from './growth.js?v=0c396180319b';
+import {guns as gunPrices} from './shop-numbers.js?v=0c396180319b';
+import {symbol} from './symbols.js?v=0c396180319b';
+import {showPrizes} from './unlocks.js?v=0c396180319b';
+import {offline} from './profile.js?v=0c396180319b';
+import {places} from './places.js?v=0c396180319b';
+import {claimGifts,featureOf,goals,hintGoal,journeyPanel,pinGoal} from './journey.js?v=0c396180319b';
+import {ic,names} from './art.js?v=0c396180319b';
+import {bloomMapIds} from './arena-config.js?v=0c396180319b';
 
 export function lobbyActions(app){
  const {
   ui,user,$,modal,closed,earn,locked,goDoor,save,fmt,act,toast,tone,mix,owner,people,cloud,loadBloom,loadDuels,loadArena,openMode,openKitchen,openCaro,
   playPuzzle,mapsGarden,openMaze,drawHeader,refresh,close,panel,characters,openEditor,gunModNames,guns,skins,quests,compareGrowth,canTopup,topup,trade,
   wallet,profile,settings,help,maps,groupPhoto,schedule,perform,goHome,join,invitation,invite,showMembers,kick,copy,leave,launch,pause,home,again,spend,
-  selectBloom,loadTank,isles,visitFarm,openSide,modePicker,openBook,joinInvitation
+  selectBloom,loadTank,isles,visitFarm,openSide,modePicker,openBook,openDoors,joinInvitation
  }=app;
  const handlers={...cloud.actions,
   groupPhoto:()=>groupPhoto(),makeBooth:()=>perform('create',{},true),joinBooth(){join();ui.mode='joinPhoto'},
-  modes:modePicker,isles,cards:()=>openSide(()=>import('./card-table.js?v=ea382aaf0427')),
-  guard:()=>openSide(()=>import("./guard.js?v=ea382aaf0427")),greenhouse:()=>openSide(()=>import('./guard.js?v=ea382aaf0427'),undefined,true),
+  modes:modePicker,isles,cards:()=>openSide(()=>import('./card-table.js?v=0c396180319b')),
+  guard:()=>openSide(()=>import("./guard.js?v=0c396180319b")),greenhouse:()=>openSide(()=>import('./guard.js?v=0c396180319b'),undefined,true),
   nest(target){
    if(document.querySelector('.nestDoor,.nsWarp'))return;
-   const door=cover({leave(){ui.opening++}});openSide(()=>import('./nest.js?v=ea382aaf0427'),undefined,true,undefined,undefined,door,typeof target==='string'?{tele:target}:undefined).finally(door.free)
+   const door=cover({leave(){ui.opening++}});openSide(()=>import('./nest.js?v=0c396180319b'),undefined,true,undefined,undefined,door,typeof target==='string'?{tele:target}:undefined).finally(door.free)
   },
   fame(){
    if(document.querySelector('.nestDoor,.nsWarp'))return;
-   const door=cover({title:'Sảnh Danh Vọng',say:'Đang trải thảm đỏ…',ready:'Mời vào!',slowly:'Sảnh đang thắp đèn, chờ thêm chút nữa.',picture:'app/laurels.webp',hints:fameTips,leave(){ui.opening++}});openSide(()=>import('./fame.js?v=ea382aaf0427'),undefined,true,undefined,undefined,door).finally(door.free)
+   const door=cover({title:'Sảnh Danh Vọng',say:'Đang trải thảm đỏ…',ready:'Mời vào!',slowly:'Sảnh đang thắp đèn, chờ thêm chút nữa.',picture:'app/laurels.webp',hints:fameTips,leave(){ui.opening++}});openSide(()=>import('./fame.js?v=0c396180319b'),undefined,true,undefined,undefined,door).finally(door.free)
   },
-  pool:()=>openSide(()=>import('./pool.js?v=ea382aaf0427')),fish:()=>openSide(loadTank,null,true),
+  pool:()=>openSide(()=>import('./pool.js?v=0c396180319b')),fish:()=>openSide(loadTank,null,true),
   follow(){
    const link=people().find(p=>p.id===0)?.activity;
    if(link&&!owner())joinInvitation(link.code,link.kind)
@@ -85,12 +85,13 @@ export function lobbyActions(app){
    toast('Đã trang bị '+item.textContent)
   },
   cameraMenu:()=>panel('Máy ảnh','<div class="cameraTools">'+act('soloPhoto','Chụp một mình','yellow')+(offline?'':act('groupPhoto','Chụp nhóm','blue'))+act('poses',symbol('pose')+' Tạo dáng','light')+'</div>','camera'),
-  soloPhoto:()=>openMode(()=>import('./photo.js?v=ea382aaf0427'),m=>m.photo({panel,user})),
+  soloPhoto:()=>openMode(()=>import('./photo.js?v=0c396180319b'),m=>m.photo({panel,user})),
   gunMod(i){const k=gunModNames[i]?.[0];if(!k)return;user.gunMods??={scope:true,muzzle:true,laser:true,charm:true};user.gunMods[k]=!user.gunMods[k];save();guns()},
   upgrade(i){const u=user.gun[user.hero];if(u[i]>=4)return;spend(gunPrices.cost[u[i]],()=>{u[i]++;earn({upgrade:1});guns()})},
   exchange(n){if(trade(n||1))wallet()},
   compareGrowth,
   journey:()=>panel('Cấp nhân vật',journeyPanel(user,act,ic('star')),'journey'),
+  doorMap(){close();openDoors()},
   goalGo(i){close();goDoor(goals[i].feature,goals[i].id)},
   goalPin(i){pinGoal(user,goals[i].id);save();tone('guide');handlers.journey()},
   goalHint(){const goal=hintGoal(user);if(goal)return goDoor(goal.feature,goal.id);handlers.journey()},
@@ -135,7 +136,13 @@ export function lobbyActions(app){
   if(closed(({shoot:'map',practice:'map',bloomStart:'bloom',enterGarden:'maze',duel:'maze',raceMenu:'maze',greenhouse:'guard'})[a]||a))return;
   // A guest follows the host, so only the player's own choices are held back.
   const feature=featureOf(a);
-   if(feature&&!(ui.connection&&!owner())&&locked(feature)){tone('error');if(!modal.open||['modes','isles'].includes(ui.mode))handlers.journey();return}
+   if(feature&&!(ui.connection&&!owner())&&locked(feature)){
+    tone('error');
+    if(!modal.open||['modes','isles'].includes(ui.mode)){
+     if(feature==='nest'){close();openDoors({focus:feature})}else handlers.journey()
+    }
+    return
+   }
    // sound.js gives every button its press sound.
   handlers[a]?.(Number(b.dataset.id))
  });

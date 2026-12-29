@@ -1,5 +1,5 @@
-import {stage} from './doll.js?v=ea382aaf0427';
-import {previewQueue} from './preview-queue.js?v=ea382aaf0427';
+import {stage} from './doll.js?v=0c396180319b';
+import {previewQueue} from './preview-queue.js?v=0c396180319b';
 
 // Two device pixels per CSS pixel on the largest card.
 export const portraitSize=200;
