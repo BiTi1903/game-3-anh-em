@@ -58,6 +58,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Tổ Ấm: tự xây lối đi ra cổng, 16 kiểu mặt đường, vẽ và xóa bằng tay (PR 161). Mốc cấp nhà là số tạm. Chưa thử trên điện thoại thật.
 - Tổ Ấm: camera xem trọn nhà không cắt đỉnh mái, mỗi kiểu nhà có hai khoảnh vườn riêng trước đảo, cảnh nền xa cho cả máy không có card đồ họa (PR 157). Chưa thử trên điện thoại thật.
 - Tổ Ấm: sàn Long Cung màu ngọc trai, sàn Phượng Hoàng bớt hoa văn, vách và mái pha lê khác màu, nắng bớt gắt, trời mưa bớt xám (PR 156). Chưa thử trên điện thoại thật.
 - Tổ Ấm: phòng có bóng chân đồ và ánh cửa sổ, mười món đồ nhỏ mới, cân màu mười mẫu nhà (PR 153). Hết đứng hình khi vừa vào mà có nhà bạn bên cạnh (PR 158). Giá món mới là số tạm. Chưa thử trên điện thoại thật.
@@ -66,7 +67,6 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Mỗi lúc chỉ một tab chơi được, tab mở sau hỏi rồi mới chuyển (PR 148). Chưa thử trên Safari và điện thoại thật.
 - Đầu game có Lộ trình mở khóa, Tổ Ấm ở trên cùng, mục chưa đủ cấp có ổ khóa. Phim mở đầu tạm ẩn (PR 149). Chưa thử trên điện thoại thật.
 - Tổ Ấm: Tele hút lên thả xuống không màn tải, ba bộ Tele thần thoại, cổng không gian đứng yên (PR 145). Bảng Tele một kiểu thẻ, màu tên là phẩm chất (PR 155). Chưa thử trên điện thoại thật.
-- Tổ Ấm: kệ đồ xếp theo giá và phẩm chất, thẻ ghi số đang có và số tim. Chưa thử trên điện thoại thật.
 - Tổ Ấm: 21 món trang trí phẩm cao nhất ở kệ Lấp lánh và Cảnh ngoài trời (PR 144). Giá là số tạm. Chưa đo độ mượt trên điện thoại thật.
 - Tổ Ấm: xuống xe hiện hai nút **Về chỗ cũ** và **Để tại đây**. Khách lái xong, kể cả khi tới cầu, thì xe tự về chỗ cũ (PR 142). Chưa thử bằng hai máy thật.
 - Tổ Ấm: sửa theo báo cáo đồ họa, hết đốm trắng xuyên tường, mái đêm đều màu, ba nhà khởi đầu gọn hơn (PR 141). Chưa thử trên điện thoại thật.

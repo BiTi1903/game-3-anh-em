@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: tự xây lối đi ra cổng (PR 161)
+
+- Lối từ cầu gỗ tới cửa không còn cố định. **Xây nhà → Lối đi** (hoặc **Thêm → Sân vườn → Xây lối đi**) cho kéo tay để vẽ với ba cỡ nét, xóa bớt, chạm một đoạn để đổi kiểu cả đoạn, hoàn tác được. Có ba cách: tự nối cửa, tự vẽ, không lối. Nhà cũ giữ nguyên lối tự nối cho tới khi người chơi đổi.
+- 16 kiểu mặt đường, mở dần từ cấp nhà 1 đến 12: đất, đá bước, sỏi, ván gỗ, gạch đỏ, đá lát, cát vỏ sò, đá phiến, đá cuội, xương cá, cánh hoa, ngọc bích, cẩm thạch, thảm đỏ, sao đêm, cực quang. Không tốn vàng. Mốc cấp nhà và cỡ nét sửa ở admin.
+- Lối đi chỉ để ngắm, không chiếm đất. Lên cấp thì lối tự dài ra tới cổng mới. Khách và nhà bên cũng thấy.
+- Chưa thử trên điện thoại thật và máy có card đồ họa.
+
 ## 29/12/2026 · Tổ Ấm: hết đứng hình khi vừa vào (PR 158)
 
 - Nguyên nhân: từ PR 153, ánh sáng cửa sổ cần thêm một bản đồ sáng cho từng nhà, nhưng nhà bạn bên cạnh không gửi bản đồ này. Nhà bạn vừa hiện ra là mọi khung hình đều lỗi và cảnh đứng im. Chỉ xảy ra khi có nhà bạn bên cạnh và máy vẽ bằng WebGL.

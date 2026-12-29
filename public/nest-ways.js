@@ -1,5 +1,6 @@
 import {items,roofs} from './nest-data.js';
 import {lotOf,cell,isDoor,footprint,covers,kindAt} from './nest-rules.js';
+import {middle,onLand,pathAt,side,spot,spotAt} from './nest-paths.js';
 // Where the yard of a home stays green and where the way from the jetty to its front
 // door runs. The way is only looked at: it goes around whatever the player has put
 // down and never takes a spot from anything.
@@ -81,6 +82,39 @@ export function onWay(ways,x,z,gap=0){
   if((x-ax-dx*t)**2+(z-az-dz*t)**2<(w.half+gap)**2)return true
  }
  return false
+}
+// The squares that the ways of a home cover, for whoever goes on drawing them.
+export function squaresOf(home,level,rooms,id=home.way||pathAt(level),yard=yardMap(home,level,rooms),ways=yardWays(home,level,rooms,yard)){
+ const lot=lotOf(level),out=new Map();
+ for(const w of ways){
+  const gap=w.round?w.half*1.6:0;
+  for(const [n,[x,z]] of w.points.entries()){const r=w.half+.06+(n===w.points.length-1?gap:0);for(let j=Math.floor((z-r)/side);j<=(z+r)/side;j++)for(let i=Math.floor((x-r)/side);i<=(x+r)/side;i++){const X=(i+.5)*side,Z=(j+.5)*side,q=yard.at(X,Z);if(onLand(lot,i,j)&&q!==1&&q!==3&&Math.hypot(X-x,Z-z)<r)out.set(spot(i,j),id)}}
+ }
+ return out
+}
+// The way of a home as it is to be seen: the one that finds itself, or squares in a
+// surface the player has chosen. `on` answers whether a point lies on it or close by.
+export function yardPath(home,level,rooms,yard=yardMap(home,level,rooms)){
+ if(!home.path&&!home.way){const ways=home.bare?[]:yardWays(home,level,rooms,yard);return {ways,cells:null,on:(x,z,gap=0)=>onWay(ways,x,z,gap)}}
+ const cells=new Map();
+ // Indoors and under a floor nothing of it is left.
+ for(const [k,id] of home.path||squaresOf(home,level,rooms,home.way,yard)){const [x,z]=middle(k),q=yard.at(x,z);if(q!==1&&q!==3)cells.set(k,id)}
+ const near=(x,z,g)=>cells.has(spotAt(x+g,z))||cells.has(spotAt(x-g,z))||cells.has(spotAt(x,z+g))||cells.has(spotAt(x,z-g));
+ return {ways:[],cells,on:(x,z,gap=0)=>near(x,z,0)||gap>.05&&near(x,z,gap+.1)}
+}
+// Lamps along a drawn way stand on its grass side, a few steps from each other.
+export function squareLamps(level,{cells,on},yard){
+ if(level<10||!cells?.size)return [];
+ const out=[];
+ for(const k of [...cells.keys()].sort((a,b)=>b-a)){
+  if(out.length>17)break;const [x,z]=middle(k);
+  for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   if(cells.has(spotAt(x+a*side,z+b*side)))continue;
+   const X=x+a*(side/2+.24),Z=z+b*(side/2+.24);if(yard.at(X,Z)||on(X,Z,.12)||out.some(([u,v])=>Math.hypot(u-X,v-Z)<3.2)||Math.abs(X)>-yard.X-rim||Math.abs(Z)>-yard.Z-rim)continue;
+   out.push([X,Z]);break
+  }
+ }
+ return out
 }
 // Small lamps along the main way of a grown home.
 export function wayLamps(home,level,ways,yard){

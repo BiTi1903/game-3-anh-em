@@ -2,7 +2,7 @@ import {table} from './numbers.js';
 import {items} from './nest-data.js';
 import {addItem,lotOf,placed,roomsOf} from './nest-rules.js';
 import {trouble} from './nest-hands.js';
-import {yardMap,yardWays,onWay} from './nest-ways.js';
+import {yardMap,yardPath} from './nest-ways.js';
 // Corners of a garden that come as one: which pieces, how they stand to each other and
 // a free place in the yard for them. Nothing that is there is ever moved.
 // Pieces: [id, x, z, turn]. The front looks at +z. `side`: before or behind the house.
@@ -32,9 +32,9 @@ const turned=(g,q)=>{const a=q*Math.PI/2,c=Math.round(Math.cos(a)),s=Math.round(
 // A free place for the whole set: near the house, on its side of it, off the way to the
 // door. Answers where every piece goes, or null when the yard has no room.
 export function gardenSpot(home,level,g){
- const lot=lotOf(level),rooms=roomsOf(home,0,lot),yard=yardMap(home,level,rooms),ways=yardWays(home,level,rooms,yard),inside=rooms.list.filter(r=>r.inside).flatMap(r=>r.cells);
+ const lot=lotOf(level),rooms=roomsOf(home,0,lot),yard=yardMap(home,level,rooms),path=yardPath(home,level,rooms,yard),inside=rooms.list.filter(r=>r.inside).flatMap(r=>r.cells);
  const mx=inside.length?inside.reduce((n,c)=>n+c[0]+.5,0)/inside.length:0,mz=inside.length?inside.reduce((n,c)=>n+c[1]+.5,0)/inside.length:0,X=lot.w/2,Z=lot.d/2,step=.5,busy=new Map();
- const shut=(x,z)=>{const k=Math.round(x*2)*1000+Math.round(z*2);if(!busy.has(k))busy.set(k,yard.at(x,z)>0||onWay(ways,x,z,.15));return busy.get(k)},spots=[];
+ const shut=(x,z)=>{const k=Math.round(x*2)*1000+Math.round(z*2);if(!busy.has(k))busy.set(k,yard.at(x,z)>0||path.on(x,z,.15));return busy.get(k)},spots=[];
  for(let q=0;q<4;q++){
   const w=(q%2?g.d:g.w)/2,d=(q%2?g.w:g.d)/2;
   for(let x=-X+w;x<=X-w+.01;x+=step)for(let z=-Z+d;z<=Z-d+.01;z+=step)spots.push({q,x,z,w,d,far:Math.hypot(x-mx,(z-mz)*.9)+(g.side*(z-mz)<0?9:0)+(q===0?0:q===2?.8:1.6)})

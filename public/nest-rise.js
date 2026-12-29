@@ -74,6 +74,7 @@ export function nestRise(app){
    toast('Kéo trên nóc nhà để lát sân thượng.')
   },
   land(){ui.tool='room';app.setMode('build');if(ui.scene.view.f)app.setFloor(0);toast('Đất đã rộng hơn. Kéo từ mép nhà để vẽ thêm phòng.')},
+  path(){app.pathTaps.lanes()},
   rides(){app.setMode('deco');if(ui.scene.view.f)app.setFloor(0);app.openTab('xe');
    const ride=Object.keys(items).filter(id=>items[id].cat==='xe'&&newItem(ui.state,id));if(ride.length)ui.coin=kindOf(items[ride[0]]);
    app.drawer();

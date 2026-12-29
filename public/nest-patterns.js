@@ -28,7 +28,7 @@ const cloudAt=(c,s,shade)=>{for(const [u,v,r] of [[-46,6,22],[46,6,22],[-20,-10,
 function curl(c,r,turns=1.6,dir=1){c.beginPath();for(let i=0;i<=40;i++){const t=i/40,a=t*turns*tau*dir,k=r*(1-t*.86);c.lineTo(Math.cos(a)*k,Math.sin(a)*k)}c.stroke()}
 // Cells that repeat at every edge: for each point the distance to the nearest
 // seed, to the second nearest, and which seed it was.
-function cells(rnd,n,size,each){
+export function cells(rnd,n,size,each){
  const seeds=Array.from({length:n},()=>[rnd()*size,rnd()*size]);
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
   let a=1e9,b=1e9,id=0;

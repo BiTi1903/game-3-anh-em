@@ -11,8 +11,8 @@ const card=(g,state,home,user)=>{
  return '<li><span class="nsYardArt">'+ids.map(thumb).join('')+'</span><p><b>'+g.name+'</b><small>'+g.say+' '+g.pieces.length+' món.</small></p>'+
   (level>state.level?'<button data-do="grow">'+icon('lock')+'Cấp nhà '+level+'</button>':short?'<button data-do="purse">Thiếu '+amount(short)+'</button>':'<button class="go" data-do="yard" data-yard="'+g.id+'">'+(price?'Dựng '+tag({price}):'Dựng, đủ đồ')+'</button>')+'</li>'
 };
-export const yardSheet=(state,home,user)=>view.sheet('Sân vườn','<p class="nsNote">Mẫu tự tìm chỗ trống trong sân, không đụng tới đồ đang bày. Món có sẵn trong Kho được dùng trước, bạn chỉ trả phần còn thiếu.</p><ul class="nsYards">'+[...gardens].sort((a,b)=>gardenLevel(a)-gardenLevel(b)).map(g=>card(g,state,home,user)).join('')+'</ul><h3>Cảnh sân tự nhiên</h3><p class="nsNote">Cỏ hoa, lối đi, hàng rào, cổng và cây ở mép đất tự lớn theo cấp nhà. Chúng chỉ để ngắm, không chiếm đất.</p>',
- '<button data-do="wild" aria-pressed="'+!home.bare+'">'+icon(home.bare?'eye':'check')+(home.bare?'Hiện cảnh tự nhiên':'Đang hiện cảnh tự nhiên')+'</button>');
+export const yardSheet=(state,home,user)=>view.sheet('Sân vườn','<p class="nsNote">Mẫu tự tìm chỗ trống trong sân, không đụng tới đồ đang bày. Món có sẵn trong Kho được dùng trước, bạn chỉ trả phần còn thiếu.</p><ul class="nsYards">'+[...gardens].sort((a,b)=>gardenLevel(a)-gardenLevel(b)).map(g=>card(g,state,home,user)).join('')+'</ul><h3>Cảnh sân tự nhiên</h3><p class="nsNote">Cỏ hoa, hàng rào, cổng và cây ở mép đất tự lớn theo cấp nhà. Chúng chỉ để ngắm, không chiếm đất. Lối đi bạn tự vẽ vẫn hiện khi ẩn cảnh này.</p>',
+ '<button data-do="wild" aria-pressed="'+!home.bare+'">'+icon(home.bare?'eye':'check')+(home.bare?'Hiện cảnh tự nhiên':'Đang hiện cảnh tự nhiên')+'</button><button class="go" data-do="lanes">'+icon('path')+'Xây lối đi</button>');
 
 export function nestYards(app){
  const {ui,user,mine,tone,toast,openSheet,shut,keep,done,pay,bar,drawer,setMode,room}=app;
