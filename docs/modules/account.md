@@ -25,7 +25,7 @@ Phiên đăng nhập, tự lưu lên máy chủ, trộn khi hai máy cùng chơi
 - Bếp, trận đấu và nạp tiền trả thưởng ngay trên máy chủ, trang nhận qua `battleReceipt` và `reconcile`.
 
 ## Kiểm thử
-`node --test tests/progress.test.mjs tests/resilience.test.mjs tests/account-settings.test.mjs tests/clock.test.mjs`. Hai máy cùng tài khoản: xem `scripts/check-devices.mjs`.
+`node --test tests/progress.test.mjs tests/resilience.test.mjs tests/account-settings.test.mjs tests/clock.test.mjs`. Hai máy cùng tài khoản: xem `scripts/check-devices.mjs`. Hai tab: `npm run test:ui:tabs` sau khi build. Đừng thêm bài vào `check-release-ui.mjs`, `test-core.mjs` giữ đúng 12 bài ở đó và Chibi release sẽ dừng nếu lệch.
 
 ## Tệp
 
@@ -47,6 +47,7 @@ Phiên đăng nhập, tự lưu lên máy chủ, trộn khi hai máy cùng chơi
 | `worker/profiles.js` | `/api/profile`: tạo, đăng nhập, lưu theo `rev`, chép dự phòng | `handleProfile` |
 | `worker/world.js` | Phát lại `steps` của ba đảo và so với bản gửi lên | `validWorld` `rebaseWorld` `sameJournal` `resumeWorld` `checkpointWorld` |
 | `scripts/check-devices.mjs` | Trình duyệt: hai máy cùng một tài khoản |  |
+| `scripts/check-tabs.mjs` | Trình duyệt: hai tab cùng một tài khoản |  |
 | `tests/account-settings.test.mjs` | Cài đặt theo tài khoản |  |
 | `tests/firestore.test.mjs` | Kho lưu đời trước |  |
 | `tests/fixtures/previous-storage.mjs` | Bộ nối kho lưu đời trước, chỉ cho test |  |
