@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 29/12/2026 · Tổ Ấm: sân vườn, lối đi và cảnh quanh đảo (PR SO)
+## 29/12/2026 · Tổ Ấm: sân vườn, lối đi và cảnh quanh đảo (PR 152)
 
 - Quanh và dưới đảo có thung lũng, sông hồ, rừng và núi xa, đổi màu theo giờ, thời tiết, mùa. Ngân hà, cực quang, thú sao giữ nguyên.
 - Cỏ đậm nhạt theo mảng, có bụi cỏ, hoa, đá. Lối đi tự nối cầu gỗ với cửa, né đồ đang bày, từ đường đất lên sỏi, đá, cẩm thạch. Cung điện có thảm đỏ.
