@@ -4,7 +4,7 @@ const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),tau=Math.PI*2,hover=.42,high=
 const soft=k=>{const u=clamp(k);return u*u*(3-2*u)};
 // way: 'hover' waits in the air, 'up' goes from there, 'down' falls and lands.
 // age, time: seconds, time is how long an 'up' takes and when a 'down' lands. from: how
-// far up a fall begins. Returns y in metres, spin, how tall, wide and bent the body is, how
+// far up a fall begins and a rise ends. Returns y in metres, spin, how tall, wide and bent the body is, how
 // high the arms are, 0 to 1, and what is left of the body, 0 to 1. null once it is over.
 export function liftAt({way,age,time=1,from,low=0}){
  from??=high;const bob=Math.sin(age*3.4)*.035;
@@ -12,7 +12,7 @@ export function liftAt({way,age,time=1,from,low=0}){
  if(way==='up'){
   // It floats for a while, then something pulls.
   const u=clamp(age/time),float=soft(age/.45),k=clamp((u-.42)/.58),pull=k*k*k;
-  return {y:mix(low,hover,float)+bob*float*(1-k)+(high-hover)*pull,spin:tau*3*k*k,tall:1+.32*soft(k*1.3),wide:1-.62*soft(k),arms:Math.max(.45*float,soft(k*2.4)),bend:.35*float*(1-k),there:1-soft((k-.82)/.18)}
+  return {y:mix(low,hover,float)+bob*float*(1-k)+(from-hover)*pull,spin:tau*3*k*k,tall:1+.32*soft(k*1.3),wide:1-.62*soft(k),arms:Math.max(.45*float,soft(k*2.4)),bend:.35*float*(1-k),there:1-soft((k-.82)/.18)}
  }
  const fall=Math.min(.62,time),began=time-fall,u=(age-began)/fall;
  if(age>time+settle)return null;
