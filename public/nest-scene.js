@@ -3,6 +3,7 @@ import * as T from './three.module.min.js';
 import {gameSurface,highRefreshCap,lowPower,shadowLevel,shadowSize,software} from './render.js';
 import {frameBudget} from './frame-budget.js';
 import {interacting} from './calm.js';
+import {idleSlot} from './render-idle.js';
 import {animatePet,petAction,petBounds} from './pets.js';
 import {studio} from './models.js';
 import {gait} from './locomotion.js';
@@ -112,6 +113,26 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // Walls cut in another way are kept for a while, because the view swings back
  // and forth behind the player.
  const cuts=new Map(),uncut=()=>{for(const g of cuts.values())freeGroup(g);cuts.clear()};
+ // Everything in the plan that shapes walls, roofs and ceilings. While it stays the
+ // same, those that were made are shown and hidden, not made again.
+ const planOf=()=>JSON.stringify([level,home.roof,home.rail,home.floors.map(q=>[[...q.walls.values()].map(Object.values),[...q.tiles.values()].map(Object.values)]),
+  home.items.filter(it=>isStair(it.id)||items[it.id].tags.includes('fire')).map(it=>[it.id,it.f,it.x,it.z,it.r,it.s])]);
+ let planned='';
+ const putAway=at=>{if(at.walls){at.walls.removeFromParent();cuts.set(at.walls.userData.cut,at.walls);at.walls=null}};
+ // A roof of an unchanged plan can stay, unless its animals were still on the way.
+ const keeps=g=>g?.userData.plan===planned&&!g.userData.wait;
+ // The roofs, before anybody asks for them: one at a time, while nothing else happens.
+ const spare=idleSlot();
+ function readyRoofs(){
+  spare.schedule(()=>{
+   if(!alive||!home||waiting||job||stale.size||whole())return;
+   if(interacting()||rig.moving()){readyRoofs();return}
+   const lot=lotOf(level),f=home.floors.findIndex((_,n)=>n<lot.floors&&!keeps(parts.roofs[n])&&!parts.roofs[n]?.userData.wait);if(f<0)return;
+   if(parts.roofs[f])freeGroup(parts.roofs[f]);
+   const g=parts.roofs[f]=buildRoof(home,f,rooms,{low,paint});g.userData.plan=planned;g.visible=false;world.add(g);
+   if(g.userData.wait)sculptures('roof');readyRoofs()
+  })
+ }
  function raise(f,at,options){
   const tall=flat.floors[f]=tallFor(f),key=f+':'+[...home.floors[f].walls.values()].map(w=>+!!tall(w)).join('');if(at.walls?.userData.cut===key)return;
   if(at.walls){at.walls.removeFromParent();cuts.set(at.walls.userData.cut,at.walls)}
@@ -135,7 +156,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   const grown=aimedAt&&todo.has('roof')&&!todo.has('view');
   swinging.clear();
   const all=todo.has('all'),lot=lotOf(level),options={low,paint};
-  if(all||['walls','floors','view'].some(k=>todo.has(k)))uncut();
+  const plan=planOf(),other=all||plan!==planned;planned=plan;
+  if(other){for(const at of parts.floors)if(at)putAway(at);uncut()}
   if(all||todo.has('walls'))rooms=home.floors.slice(0,lot.floors).map((_,f)=>roomsOf(home,f,lot));
   if(all||todo.has('walls'))wallLines=home.floors.map(q=>wallSides(q.walls));
   const soil=[level,laid<0?home.ground:laid,home.bare,themeOf(home)].join();
@@ -145,16 +167,17 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    const at=parts.floors[f]??={walls:null,floor:null,shown:null};
    if(all||todo.has('walls')||todo.has('floors')){if(at.floor)freeGroup(at.floor);at.floor=null;if(f<lot.floors)world.add(at.floor=buildFloor(home,f,{...options,area:rooms[f]}))}
    yield* pause();
-   const anew=all||todo.has('walls')||todo.has('view');
-   if(anew&&at.walls){freeGroup(at.walls);at.walls=null}
+   const anew=other||todo.has('walls')||todo.has('view');
+   if(anew&&!(f<lot.floors&&(whole()||f<=view.f)))putAway(at);
    if((anew||todo.has('cut')&&f===view.f)&&f<lot.floors&&(whole()||f<=view.f))raise(f,at,options);
    yield* pause();
-   if(all||todo.has('walls')||todo.has('floors')||todo.has('roof')||todo.has('view')&&whole()&&!parts.roofs[f]){
-    if(parts.roofs[f])freeGroup(parts.roofs[f]);parts.roofs[f]=null;
-    if(f<lot.floors&&whole()){world.add(parts.roofs[f]=buildRoof(home,f,rooms,options));if(parts.roofs[f].userData.wait)sculptures('roof')}
+   if(all||todo.has('walls')||todo.has('floors')||todo.has('roof')||todo.has('view')&&whole()){
+    if(parts.roofs[f]&&(all||f>=lot.floors||!keeps(parts.roofs[f]))){freeGroup(parts.roofs[f]);parts.roofs[f]=null}
+    if(f<lot.floors&&whole()&&!parts.roofs[f]){world.add(parts.roofs[f]=buildRoof(home,f,rooms,options));parts.roofs[f].userData.plan=planned;if(parts.roofs[f].userData.wait)sculptures('roof')}
    }
-   if(all||todo.has('walls')||todo.has('floors')||todo.has('roof')||todo.has('view')&&eyes()&&!at.lid){
-    if(at.lid)freeGroup(at.lid);at.lid=null;if(f<lot.floors&&eyes())world.add(at.lid=buildCeiling(home,f,rooms,options))
+   if(all||todo.has('walls')||todo.has('floors')||todo.has('roof')||todo.has('view')&&eyes()){
+    if(at.lid&&(all||f>=lot.floors||!keeps(at.lid))){freeGroup(at.lid);at.lid=null}
+    if(f<lot.floors&&eyes()&&!at.lid){world.add(at.lid=buildCeiling(home,f,rooms,options));at.lid.userData.plan=planned}
    }
    if(at.lid)at.lid.visible=eyes();
    if(at.floor)at.floor.visible=whole()||f<=view.f;
@@ -694,11 +717,14 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   dirty=3
  }
  // ---- Loop ------------------------------------------------------------------
- let live=false,follow=false,airAt=0,clock=0,cutAt=0,drawn=0,turnover=0,urgent=false,wasX=0,wasZ=0;
+ let live=false,follow=false,airAt=0,clock=0,cutAt=0,drawn=0,turnover=0,urgent=false,tapped=false,gave=false,wasX=0,wasZ=0;
  // Somebody walks, or a finger turns the view. Only then is a quicker pace worth it.
  const onTheMove=gliding=>{if(!cpu||!live||!follow||!hero)return false;const went=Math.hypot(hero.x-wasX,hero.z-wasZ)>.002;wasX=hero.x;wasZ=hero.z;return went||gliding||interacting()};
  function draw(now){
   frame=requestAnimationFrame(draw);if(!alive||!home||waiting||document.hidden)return;
+  // A tap shows on its button and its panel first. The page is painted, and the
+  // home follows with the next picture, never more than one behind.
+  gave=tapped&&!gave;tapped=false;if(gave)return;
   if(now>airAt){airAt=now+1000;air.tick(now,0)}
   const gliding=rig.moving(),calm=hushed&&now>hushed,show=!calm&&(live||!cpu&&lively()),busy=show||charm.busy||gliding||!calm&&air.busy||dirty>0;
   if(!busy){pacing.reset();return}
@@ -784,7 +810,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    rig.settle(Infinity);lean(1);resize();fit(W,H);crate?.update(bodies.values(),camera);
    if(!cpu&&renderer.compileAsync)await Promise.race([renderer.compileAsync(scene,camera).catch(()=>{}),new Promise(done=>setTimeout(done,7000))]);
    if(!alive)return;
-   waiting=false;shade=true;dirty=3;paintNow();await rest(true)
+   waiting=false;shade=true;dirty=3;paintNow();await rest(true);readyRoofs()
   },
   load(next,lv,keep=null){
    rig.drop();
@@ -795,20 +821,20 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    heldId=0;stale.add('all');air.layClouds();rig.limit();dirty=3
   },
   // The next picture answers a tap, so it does not wait for its turn.
-  soon(){urgent=true;dirty=Math.max(dirty,2)},
+  soon(){urgent=tapped=true;dirty=Math.max(dirty,2)},
   refresh(...what){for(const w of what)stale.add(w);dirty=Math.max(dirty,2)},
   // Move one piece without rebuilding anything else.
   touch(it){if(!loose.has(it.n))fixed=false;dress(it);if(it.n===heldId){plate(it)}if(loose.has(it.n))stirred=true;else shade=!cpu;dirty=Math.max(dirty,2)},
   // `riders` stand on the piece and move with it.
-  hold(it,bad=false,riders=[]){const old=heldId,was=[...loose].join();heldId=it?.n||0;heldBad=bad;loose=new Set(it?[it.n,...riders.map(o=>o.n)]:[]);if(was!==[...loose].join())fixed=false;if(!it)clearGuide();else{dress(it);plate(it)}if(old!==heldId){for(const q of home.items)if(q.n===old)dress(q);stale.add('lamps')}dirty=Math.max(dirty,2)},
+  hold(it,bad=false,riders=[]){const old=heldId,was=[...loose].join();heldId=it?.n||0;heldBad=bad;loose=new Set(it?[it.n,...riders.map(o=>o.n)]:[]);if(was!==[...loose].join())fixed=false;if(!it)clearGuide();else{dress(it);plate(it)}if(old!==heldId){tapped=true;for(const q of home.items)if(q.n===old)dress(q);stale.add('lamps')}dirty=Math.max(dirty,2)},
   // `lit` lets the lamp in hand shine, so that a buyer sees its light.
   moves:it=>!!bodies.get(it.n)?.userData.lively&&items[it.id].tags.every(t=>t!=='ride'),
-  set(o){const before=JSON.stringify(view);if(o.f!==undefined)view.street=null;Object.assign(view,o);if(before!==JSON.stringify(view)){stale.add('view');if(view.out)stale.add('roof')}if(grid.visible)showGrid(true);rig.limit();dirty=3},
+  set(o){const before=JSON.stringify(view);if(o.f!==undefined)view.street=null;Object.assign(view,o);if(before!==JSON.stringify(view)){tapped=true;stale.add('view');if(view.out)stale.add('roof')}if(grid.visible)showGrid(true);rig.limit();dirty=3},
   // The sky: {hour,sky,season}, each 'auto' or fixed. `calm` is the light for lessons.
   setAir:(look,o)=>air.set(look,o),calm:on=>air.calm(on),fly:(kind,o)=>{air.fly(kind,o);dirty=3},get air(){return air.look},get sky(){return air.at},get rare(){return live?air.rare:[]},
   // Go and see it from near, or come back. See watch() in nest-camera.js.
   gaze(kind,done){return rig.watch(kind?(look,on,tall)=>air.view(kind,look,on,tall):null,done)},get gazing(){return rig.touring},rooms:f=>rooms[f]??roomsOf(home,f,lotOf(level)),
-  inset(o){const was=JSON.stringify(inset);inset={...inset,...o};if(was!==JSON.stringify(inset)){resize();rig.resize(W,H,shift.x,shift.y,inset);refit()}dirty=Math.max(dirty,2)},
+  inset(o){const was=JSON.stringify(inset);inset={...inset,...o};if(was!==JSON.stringify(inset)){tapped=true;resize();rig.resize(W,H,shift.x,shift.y,inset);refit()}dirty=Math.max(dirty,2)},
   // The house without the rest of the lot: on a large lot its walls are small.
   frameHome(o={}){
    const q=wallsBox();if(!q){api.frameAll(o);return}
@@ -899,7 +925,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   get pulled(){return !!pull},
   walkBy(x,z){pull=hero&&!out.now&&Math.hypot(x,z)>.12?{x,z}:null},
   pets(pet){dismiss();if(hero)bring(pet);fixed=false;shade=true;dirty=3},
-  near:yaw=>goal.yaw+turn(yaw-goal.yaw),get chase(){return rig.chase},get cam(){return cam},set cam(kind){cam=kind;syncCamera()},reach(near,far){rig.set(rig.mode,near,far)},pet(p){petAction(p.rig)},
+  near:yaw=>goal.yaw+turn(yaw-goal.yaw),get chase(){return rig.chase},get cam(){return cam},set cam(kind){cam=kind;tapped=true;syncCamera()},reach(near,far){rig.set(rig.mode,near,far)},pet(p){petAction(p.rig)},
   // Walk to a vehicle, a swing or a pool and use it.
   use(it,then){
    const lift=crowd.lift(it),g=lift?.position||out.gate(it);
@@ -945,7 +971,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   stop(){
    alive=false;cancelAnimationFrame(frame);canvas.removeEventListener('webglcontextlost',lost);leave();crowd.clear();S.kit?.dispose(scene);
    for(const at of parts.floors)for(const key of ['walls','floor'])if(at[key])freeGroup(at[key]);for(const r of parts.roofs)if(r)freeGroup(r);if(parts.island)freeGroup(parts.island);if(parts.meadow)freeGroup(parts.meadow);flock?.end();
-   forget();forgetSkins();forgetRoofs();patches?.geometry.dispose();lampMap?.dispose();roofMap?.dispose();dayMap?.dispose();for(const map of shared)map.dispose();lane.clear();uncut();charm.end();field?.dispose();crate?.end();shades?.end();if(parts.corner)freeGroup(parts.corner);yard.end();air.end();sun.shadow.map?.dispose();for(const m of Object.values(paint))if(m.isMaterial)m.dispose();
+   spare.cancel();forget();forgetSkins();forgetRoofs();patches?.geometry.dispose();lampMap?.dispose();roofMap?.dispose();dayMap?.dispose();for(const map of shared)map.dispose();lane.clear();uncut();charm.end();field?.dispose();crate?.end();shades?.end();if(parts.corner)freeGroup(parts.corner);yard.end();air.end();sun.shadow.map?.dispose();for(const m of Object.values(paint))if(m.isMaterial)m.dispose();
    renderer.dispose();renderer.forceContextLoss()
   }
  };
