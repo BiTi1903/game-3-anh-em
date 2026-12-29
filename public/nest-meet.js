@@ -18,7 +18,7 @@ export function nestMeet(app){
   else if(last?.it)last={p:[0,...last.p.slice(1,6)],it:null};
   return last
  };
- const say=d=>{if(ws?.readyState===1)ws.send(JSON.stringify(d))},tellShare=()=>say({share:ui.state.share,allow:ui.state.allow});
+ const say=d=>{if(ws?.readyState!==1)return false;ws.send(JSON.stringify(d));return true},tellShare=()=>say({share:ui.state.share,allow:ui.state.allow});
  function motor(horn){
   if(ws?.readyState!==1||ws.bufferedAmount>4096||at()===null||ui.mode!=='walk')return;
   // The first honk can precede the next movement tick or follow a bridge crossing.
@@ -44,7 +44,10 @@ export function nestMeet(app){
  function hear(d){
   const {crowd}=ui.scene;
   if(d.changed){app.changedHome(d.changed);return}
-  if(d.party!==undefined){app.hearParty(d.at,d.party);return}
+  if(d.party!==undefined){app.hearParty(d.at,d.party,d.kind,d.heat);return}
+  if(d.heat!==undefined){app.hearHeat(d.at,d.heat,d.show);return}
+  if(d.cheer!==undefined){app.hearCheer(d.at,d.cheer,d.by);return}
+  if(d.cue!==undefined){app.hearCue(d.at,d.cue,d.v);return}
   if(d.works!==undefined){app.hearWorks(d.at,d.works);return}
   if(d.horn||d.engine){
    const id=d.horn||d.engine;

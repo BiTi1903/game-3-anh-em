@@ -85,7 +85,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Tổ Ấm: Biệt thự trong suốt có hồ bơi thật, người đã mua được tặng hồ. Chưa thử trên điện thoại thật.
 - Tổ Ấm: sửa theo bản review, thưởng 3 sao mỗi bài đàn, cúp Nhà đẹp, tiệc không mất khi chủ nhà ra ngoài, cho riêng khách dùng đồ. Chưa thử trên điện thoại thật.
 - Tổ Ấm: tầng 4, sân thượng tám kiểu lan can, bốn hồ vô cực mới, chòi kính, rạp phim, đài ngắm sao, tháp ly, đèn rọi trời. Chưa đo sân đầy đồ trên điện thoại thật.
-- Tổ Ấm: **Thêm → Tiệc Tổ Ấm** mời bạn tới cùng nhảy, đàn, bơi, bắn pháo hoa. Chưa nghe nhạc tiệc bằng tai và chưa thử bằng hai điện thoại thật.
+- Tổ Ấm: **Thêm → Tiệc Tổ Ấm** có sáu gói theo phẩm, năm gói có sân khấu trước cổng, nút Vui cho khách, bàn điều khiển cho chủ nhà (PR PRNUM). Giá là số tạm. Chưa nghe nhạc tiệc bằng tai và chưa thử bằng hai điện thoại thật.
 - Tổ Ấm: khách thả tim cho nhà đẹp, bảng xếp hạng tuần ở nút cúp, ba nhà đầu đeo cúp tuần sau. Chưa thử trên điện thoại thật.
 - Đã rà giá đồ mới theo số vàng và kim cương kiếm mỗi ngày. Mức kiếm khoảng 5.000 vàng mỗi ngày là ước tính, cần đối chiếu với người chơi thật.
 - Tổ Ấm: kệ Hồ bơi có bốn hồ bơi được thật, thêm 22 món đèn và trang trí. Chưa thử độ mượt trên điện thoại thật và hai người bơi cùng hồ bằng hai máy thật.

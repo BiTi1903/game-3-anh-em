@@ -108,6 +108,10 @@ const scores={
  // Up into the light, and the landing at the other end: for the smaller effects.
  'tele:up':()=>[['g.dash',.1,.4,.95],...run('jewel',[0,4,7,12,16],.09,.34,.1),['g.wind',.45,.55,1.25]],
  'tele:down':()=>[['g.wind',0,.4,1.4],['bloom',.42,.7,1],...run('jewel',[16,12,7,12],.09,.32,.55)],
+ // A party: flames, a hand clap, and the big show that all guests have earned.
+ 'nest:jets':()=>[['g.fire',0,.8,1.1],['g.blaze',.18,.6,1.2]],
+ 'nest:clap':()=>[0,.17,.34,.51].map(at=>['lid',at,.4,2.1+Math.random()*.3]),
+ 'nest:show':()=>[['level',0,.6,1],['g.blaze',.3,.8,1],...run('jewel',[0,4,7,12,16,19,24],.1,.45,.3),['cannon',.6,.5,1.1],['blast',1.3,.5,.9],['cannon',1.2,.5,1.3],['blast',2,.5,1.1],['blast',2.7,.45,.85]],
  'nest:works':()=>{
   const parts=[];let at=0;
   for(let i=0;i<4;i++){parts.push(['cannon',at,.5,1.1+Math.random()*.3],['blast',at+.75+Math.random()*.35,.42,.92+Math.random()*.4]);if(i%2)parts.push(['jewel',at+1.05,.35,1.1+Math.random()*.4]);at+=.35+Math.random()*.5}

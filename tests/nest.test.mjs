@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,existsSync} from 'node:fs';
+import {galas,podium,ring,shells} from '../public/nest-galas.js';
+import {festMost} from '../public/nest-fest.js';
 import {portals,items,cats,styles,kinds,walls,floors,grounds,openings,levels,jobs,rooms,roomMost,nestPay,shine} from '../public/nest-data.js';
 import {models} from '../public/nest-models.js';
 import {sets,goals} from '../public/nest-treasure.js';
@@ -8,7 +10,7 @@ import {eggs} from '../public/pet-traits.js';
 import {species} from '../public/aquarium.js';
 import {levels as guardLevels} from '../public/guard-data.js';
 import {ladder,mayBuy,isPrize,openNow} from '../public/nest-ladder.js';
-import {packs,nestState,decode,encode,emptyHome,addItem,roomsOf,lotOf,tally,placed,nextComfort,validNest,shineCost,isDoor,stairStep,footprint} from '../public/nest-rules.js';
+import {packs,nestState,decode,encode,emptyHome,addItem,roomsOf,lotOf,groundAt,tally,placed,nextComfort,validNest,shineCost,isDoor,stairStep,footprint} from '../public/nest-rules.js';
 import {judge,jobRoom,openJobs,jobOfDay} from '../public/nest-orders.js';
 import {everyday} from '../public/nest-vip.js';
 import {settle,openSpot,openTop,openWall,trouble,ridersOf,spotOf,carry,layRoom,layWall,wallRun,wipe,sweep,upstairsFalls,canCarry,reach,scopes} from '../public/nest-hands.js';
@@ -363,6 +365,27 @@ test('Tele purchases charge the matching currency once, and old homes get the fr
   assert.ok(validEconomy(next,base,60000),key);assert.equal(validNest(base,next),false);
   const swap=copy(next);swap.nest.portal='mist';assert.ok(validEconomy(swap,next,60000));
   swap.nest.portals.push(key);assert.equal(validNest(swap,next),false)
+ }
+});
+test('Each kind of party is paid for once, kept for good and never given away',()=>{
+ const start=profile(own(0),{coins:90000,gems:9000});delete start.nest.galas;delete start.nest.gala;
+ const base={...start,nest:nestState(start.nest)};assert.deepEqual([base.nest.galas,base.nest.gala],[[],'home']);assert.ok(validEconomy(base,start,60000));
+ const ranks=Object.values(galas).map(q=>q.rank);assert.deepEqual(ranks,[...ranks].sort());
+ for(const [key,q] of Object.entries(galas)){
+  assert.ok(q.minutes>0&&q.minutes*60<=festMost,key);assert.ok(q.shells.every(i=>shells[i]));if(key==='home')continue;assert.ok(!!q.price!==!!q.gems,key);
+  const next=copy(base);next.nest.gala=key;assert.equal(validNest(next,base),false);
+  next.nest.galas.push(key);assert.ok(!validEconomy(next,base,60000));next.coins-=q.price||0;next.gems-=q.gems||0;assert.ok(validEconomy(next,base,60000),key);assert.equal(validNest(base,next),false);
+  const twice=copy(next);twice.nest.galas.push(key);assert.equal(validNest(twice,next),false);assert.deepEqual(nestState(next.nest).galas,[key])
+ }
+ const odd=copy(base);odd.nest.galas=['home'];assert.equal(validNest(odd,base),false)
+});
+test('While there is a stage the way leads over the podium to the dance floor, and nowhere else',()=>{
+ for(const level of [1,6,14]){
+  const home=decode(packs[1].plan,{level}),z=lotOf(level).d/2,gate={f:0,x:0,z:z+.6},floor={f:0,x:1,z:z+ring.z+1};
+  assert.ok(!walkways(home,level).path(gate,floor)?.arrived);
+  home.gala={kind:'neon',z};const ways=walkways(home,level);assert.ok(ways.path(gate,floor)?.arrived,'level '+level);
+  assert.ok(Math.abs(groundAt(home,0,0,z+7)-podium.high)<1e-9);assert.equal(groundAt(home,0,0,z+ring.z),0);
+  assert.equal(ways.free(0,2.75,z+6.2),false,'a screen');assert.equal(ways.free(0,5.6,z+ring.z),false,'over the edge')
  }
 });
 test('What a starter home brings later is free for those who live there already',()=>{

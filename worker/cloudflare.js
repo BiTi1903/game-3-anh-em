@@ -62,8 +62,8 @@ export default {
     }
     // Notify after D1 committed, even if the owner has already left Tổ Ấm.
     // A failed notification must never change the result of a save.
-    const onHome=uid=>ctx?.waitUntil(publicId(uid).then(id=>
-      env.ARENAS.getByName('nest-street').fetch('https://nest.invalid/changed',{method:'POST',body:id})
+    const onHome=(uid,galas=[])=>ctx?.waitUntil(publicId(uid).then(id=>
+      env.ARENAS.getByName('nest-street').fetch('https://nest.invalid/changed',{method:'POST',body:id,headers:{'X-Nest-Galas':galas.join()}})
     ).catch(()=>console.warn('Could not notify home visitors')));
     const response=await game.fetch(request,{onHome,DB:env.DB,ARENAS:env.ARENAS,D1_FRESH:true,CHIBI_RELEASE:env.CHIBI_RELEASE});
     response.headers.set('X-Chibi-Release',env.CHIBI_RELEASE||'local');
