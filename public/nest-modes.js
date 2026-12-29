@@ -76,10 +76,11 @@ export function nestModes(app){
   h.path=[];h.then=null;Object.assign(h,{f:spot.f,x:spot.x,z:spot.z,y:groundAt(ui.home,spot.f,spot.x,spot.z)});
   gatherPets()
  }
- // The view climbs the stairs with the player.
+ // The view climbs the stairs with the player, and comes back from another floor
+ // when the stick moves them.
  function follow(){
   ui.outing?.tick();
-  if(ui.mode==='walk'&&ui.scene.hero&&ui.scene.hero.f!==ui.onFloor){ui.onFloor=ui.scene.hero.f;ui.scene.set({f:ui.onFloor});side()}
+  if(ui.mode==='walk'&&ui.scene.hero&&(ui.scene.hero.f!==ui.onFloor||ui.scene.pulled&&ui.scene.street!==ui.scene.hero.f)){ui.onFloor=ui.scene.hero.f;ui.scene.set({f:ui.onFloor});side()}
   indoors()
  }
  // Whoever steps into the house is offered the view from the eyes, next to the button
@@ -114,7 +115,7 @@ export function nestModes(app){
  // after that home.
  const streetFloor=()=>{const f=ui.scene.street;return builtFloors(ui.home,ui.level).includes(f)||!beside().includes(f)?floorName(f):ui.scene.deckBeside(f)?'Sân thượng':'Tầng '+(f+1)};
  // From above one button shows the same floor of every home on the street, so it
- // also counts the floors next door. Behind the player it only leads up the stairs.
+ // also counts the floors next door. Behind the player there is no such button.
  const beside=()=>ui.mode==='walk'&&camera()==='free'?ui.scene.levelsBeside:[];
  const floorsSeen=()=>[...new Set([...(ui.ctx.kind==='guest'?builtFloors(ui.home,ui.level):Array(floorsOf()).keys()),...beside()])].sort((a,b)=>a-b);
  function setFloor(f){
@@ -123,19 +124,13 @@ export function nestModes(app){
   if(ui.mode==='walk'&&f&&mine()&&!near&&!ui.home.floors[f].tiles.size){
    const top=deckOnly(ui.level,f);ui.tool=top?'deck':'room';setMode('build');toast(top?'Nóc nhà còn trống. Kéo trên nhà để lát sân thượng nhé.':'Tầng '+(f+1)+' còn trống. Kéo trên nhà để vẽ phòng nhé.')
   }
+  // On a walk the button only looks: the player stays where they are and goes up by the stairs.
   if(ui.mode==='walk'&&scene.hero){
    if(scene.crossing)return;
-   const h=scene.hero,here=built.includes(f),last=here?f:built.filter(i=>i<f).at(-1),above=!scene.chase;
+   const here=built.includes(f),last=here?f:built.filter(i=>i<f).at(-1);
    if(!here&&!near){toast(floorName(f)+' chưa có chỗ đứng.');tone('error');return}
-   if(scene.playing&&!above){toast('Dừng hoạt động hiện tại để đổi tầng.');return}
-   // Whoever sits in a car or on a swing stays there and only looks.
-   const spot=here&&!scene.playing?scene.ways().landing(f,h.x,h.z):null;
-   if(here&&!spot&&!above){toast('Tầng này kín chỗ. Chuyển sang Tổng quát để xem.');return}
-   if(spot){if(h.rest)scene.stand();put(spot);ui.onFloor=f}
-   else if(!here)toast((mine()?'Nhà mình':'Nhà này')+' chưa có tầng '+(f+1)+', vẫn hiện tầng '+(last+1)+'.');
-   else if(!scene.playing)toast('Tầng này kín chỗ. Bạn đang xem từ bên ngoài.');
-   ui.before=null;scene.set({f:last,street:here?null:f,out:false});
-   if(above)scene.climb(f);
+   if(!here)toast((mine()?'Nhà mình':'Nhà này')+' chưa có tầng '+(f+1)+', vẫn hiện tầng '+(last+1)+'.');
+   ui.before=null;scene.set({f:last,street:here?null:f,out:false});scene.climb(f);
    tone('floor',f);side();return
   }
   app.drop();if(ui.mode==='build'&&deckOnly(ui.level,f)&&['room','wall','join','door'].includes(ui.tool)){ui.tool='deck';hint('deck')}

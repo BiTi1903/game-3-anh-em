@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: nút T1, T2, T3 chỉ để xem tầng (PR 151)
+
+- Khi dạo chơi, bấm T1, T2, T3 chỉ đổi tầng đang xem. Nhân vật đứng yên, đang ngồi hay đang chơi cũng không bị ngắt. Trước đây nhân vật bị đưa thẳng lên tầng đó.
+- Muốn lên tầng thì đi cầu thang hoặc chạm vào sàn đang xem. Chưa có cầu thang thì game báo. Gạt cần đi thì góc nhìn tự về tầng nhân vật đang đứng.
+- Góc sau lưng và góc nhìn từ mắt không còn nút này, vì hai góc đó luôn theo nhân vật.
+- Chưa thử trên điện thoại thật.
+
 ## 29/12/2026 · Mỗi lúc chỉ một tab chơi được (PR 148)
 
 - Mở game ở tab thứ hai thì tab đó báo **Game đang mở ở tab khác**, có nút **Chơi ở tab này**. Bấm thì tab kia lưu tiến độ rồi dừng, tab mới vào với bản vừa lưu. Đang chơi ở tab đầu thì không bị ngắt nếu chưa bấm. Chơi không tài khoản cũng vậy.
