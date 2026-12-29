@@ -2,6 +2,11 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: rồng bay ngoài trời đẹp và chi tiết hơn (PR 168)
+
+- Dựng lại con rồng vàng ban ngày: đầu và hàm liền khối có mí mắt, lông mày lửa, răng nanh, sừng nhiều nhánh, tai ngọc bích, bờm và râu từng lọn bay theo gió. Vảy xếp lớp có viền vàng, bụng có đốt, chân có bắp và năm móng, móng trước giữ viên ngọc, đuôi xòe thành chùm lửa.
+- Đường bay, giờ bay, cỡ và tiếng gầm giữ nguyên. Máy có card đồ họa uốn thân rồng trong shader nên CPU nhẹ hơn trước. Máy vẽ bằng CPU dùng mẫu gọn, mỗi khung hình có rồng nặng thêm khoảng 1 đến 2 ms trên máy thử.
+- Đã xem trong game bằng GPU giả lập và khi tắt WebGL. Chưa thử trên điện thoại thật và máy có card đồ họa.
 ## 29/12/2026 · Tổ Ấm: Tele nhìn thẳng từ trên xuống (PR 167)
 
 - Lúc Tele, camera lên ngay trên đầu nhân vật và nhìn thẳng xuống, ở cả ba góc nhìn. Xong thì tự về góc cũ, bước đi là về luôn.
