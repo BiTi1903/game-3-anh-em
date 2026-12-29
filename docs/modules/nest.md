@@ -209,12 +209,16 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Bài đàn trong `nest-songs.js` chỉ lấy giai điệu đã hết bản quyền, không chép bản phối của người khác. Hai tay phải dài bằng nhau, `tests/nest-music.test.mjs` báo nếu lệch.
 - Ghế đàn, đàn ghi-ta và dùi gõ là đồ cầm (`nest-props.js`) nên người khác cũng thấy. Ghế cao 0,42, nhân vật ngồi thu còn 0,8 (`playFit`). Đổi một trong hai thì đổi cả hai.
 - Lúc đang đánh đàn, `ui.recital` có giá trị: nút dạo chơi và tiếng nhịp của món đồ đều nghỉ. Thêm nút mới ở màn dạo chơi thì xét cả biến này.
-- Đồ đạc do `nest-batch.js` vẽ gộp, không vẽ từng món. `update()` chạy trước mỗi khung hình: mẫu có từ bốn chỗ trở lên dùng `InstancedMesh`, mẫu khác chép vào một bộ đệm chung, vẽ bằng một lệnh nhiều phần. Mesh gốc vẫn nằm trong cảnh ở lớp 1 (`kept`) để ngón tay chạm trúng, camera không vẽ lớp đó. Kính và món đang cầm vẫn vẽ riêng. Máy không có `WEBGL_multi_draw` thì vẽ từng món như trước.
+- Đồ đạc do `nest-batch.js` vẽ gộp, không vẽ từng món. `update()` chạy trước mỗi khung hình: mẫu có từ bốn chỗ trở lên dùng `InstancedMesh`, mẫu khác chép vào một bộ đệm chung, vẽ bằng một lệnh nhiều phần. Mesh gốc vẫn nằm trong cảnh ở lớp 1 (`kept`) để ngón tay chạm trúng, camera không vẽ lớp đó. Kính cũng gộp: `panes()` xếp từ xa tới gần và ngắt lượt vẽ ở chỗ có vật trong suốt khác (nước, quầng sáng) chen giữa, nên thứ tự nhìn xuyên vẫn đúng. Chỉ món đang cầm vẽ riêng. Máy không có `WEBGL_multi_draw` thì vẽ từng món như trước.
 - Vì vậy phần trong một món chỉ được đổi qua vị trí của món, ma trận của `moves` (nhớ bật `matrixWorldNeedsUpdate` như `stir`) và vật liệu do `matOf` chọn. Gắn mesh khác vào món sau khi đã hiện thì không thấy: đặt nó vào `world` như `nest-open.js`. Đổi `dress()` trong `nest-paint.js` thì giữ nhánh `USE_BATCHING`.
 - `scene` và `world` đứng yên (`matrixAutoUpdate` tắt), nhà bên cạnh cũng vậy. Muốn dời thứ gì ở nhà bên thì tự gọi `updateMatrix`.
 - Đèn và sao của cả nhà nằm trong danh sách `lights`, `stars` của từng món, không phải từng `Sprite`. Thêm đèn thì dùng `lightUp()`.
 - Bóng nắng có hai lớp (`nest-shade.js`). Lớp đứng yên vẽ một lần rồi giữ lại, mỗi lần cần chỉ chép ra và vẽ thêm lớp cử động. Trong `nest-scene.js`: `shade=true` là đồ đứng yên đã đổi, vẽ lại cả hai lớp. `stirred=true` là chỉ có thứ cử động đổi. Thứ mới biết đi, biết bay mà không nằm trong `nest-batch.js` thì thêm vào `movers()`, nếu không bóng của nó đứng lại chỗ cũ. Đồ trong `nest-batch.js` tự chuyển lớp khi bị dời hoặc có phần cử động. Mức hình thấp chỉ vẽ lại lớp cử động khi lái xe hoặc kéo đồ.
 - Bóng ở mức hình cao còn bớt một phần ánh trời (`lamps.deep` trong `nest-paint.js`), nhìn từ mắt nhân vật thì bớt ít hơn để phòng kín không tối.
+- Màu cuối khung hình là `CustomToneMapping` trong `nest-paint.js`: ACES rồi thêm tương phản và độ đậm. Muốn đổi độ rực của cả Tổ Ấm thì sửa ở đó. Máy vẽ bằng CPU không dùng.
+- Bản đồ đèn không biết độ cao trên tầng trên cùng, nên `lampLight()` tắt dần ánh đèn sân theo `up` và thêm đèn hắt đều cho tháp, vòm.
+- Mái, sàn, tường nổi khối bằng chính ảnh vân (`bumpMap`), chỉ khi `low` tắt.
+- Dời nhà không dựng lại mái: `planOf()` tính khóa theo góc nhà (`cornerOf`), `roofAt()` đẩy mái cũ theo. Mái phụ thuộc thêm thứ gì theo vị trí thì đưa vào khóa. `readyHome()` dựng trước đất và mái khi đang đọc thẻ mẫu nhà.
 - Sàn và bãi cỏ có `renderOrder` 1 và 2 để vẽ sau đồ đạc, phần bị che khỏi tô màu. Thêm mặt phẳng lớn nằm dưới đồ thì làm như vậy.
 - Mỗi phần chuyển động là một lượt vẽ. Món mới nên dưới 12 phần và 15.000 tam giác.
 - Máy yếu dùng bộ vẽ bằng CPU (`render.js`), chỉ vẽ được lưới. Hạt, vệt sáng bằng điểm không hiện, nên thứ gì quan trọng phải có bản bằng lưới.
@@ -341,7 +345,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-rooms.js` | Đơn khách: nhận, giao, về nhà | `nestRooms` |
 | `public/nest-rows.js` | Hàng rào nối cột vào cột, nối thêm đoạn, nắn hàng đã đặt lệch | `rows` `isRow` `postsOf` `joints` `join` `hinge` `swing` `extend` `mend` |
 | `public/nest-rules.js` ~500 | Luật nhà: `nestState`, `encode`/`decode` bản vẽ, phòng, điểm ấm cúng, `validNest` cho máy chủ | `cell` `edge` `lotOf` `emptyHome` `addItem` `setWall` `setTile` `encode` `draft` `placed` `freeSkin` `usedIn` `bySquare` `counted` và 46 tên khác |
-| `public/nest-scene.js` ~1000 | Cảnh 3D ngôi nhà: camera, chạm, nhân vật, Pet | `nestScene` |
+| `public/nest-scene.js` ~1100 | Cảnh 3D ngôi nhà: camera, chạm, nhân vật, Pet | `nestScene` |
 | `public/nest-scenery.js` | Mẫu 34 món kệ Cảnh ngoài trời | `scenery` |
 | `public/nest-sculpt.js` | Tải tượng thú nặn bằng Blender | `clay` `loadClay` |
 | `public/nest-season.js` | Mẫu 3D của góc bốn mùa và các món nằm trong sân | `cornerShape` `thingShape` `forgetSeasons` `cornerSpot` `cornerLamp` `cornerMesh` `yardThings` |

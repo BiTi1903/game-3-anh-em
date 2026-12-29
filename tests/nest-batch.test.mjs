@@ -66,6 +66,17 @@ test('the shadow of a piece in motion leaves the still ones alone',()=>{
  // A while after the last step everything is still again.
  for(let i=0;i<60;i++)crate.update(list,camera);assert.equal(crate.shifted,true);assert.equal(drawn(crate,'still').length,6);assert.equal(crate.stirs,false);crate.end()
 });
+test('glass is drawn from far to near, in one order between two things that can be looked through',()=>{
+ const scene=new T.Scene(),gl=chip(),looks={...paint(),glass:new T.MeshBasicMaterial({transparent:true}),glassMany:new T.MeshBasicMaterial({transparent:true})},crate=furniture({scene,renderer:{getContext:()=>gl},paint:looks}),camera=new T.PerspectiveCamera(60,1,.1,500);camera.position.set(0,0,60);
+ const list=[shape(1),shape(2),shape(3)].map((g,i)=>{const b=body(scene,g,looks.glass,i);b.position.z=[0,20,-20][i];b.children[0].userData.key='glass';return b});
+ const runs=()=>crate.group.children.filter(q=>q.visible&&q.material===looks.glassMany).map(q=>[...q._multiDrawCounts].slice(0,q._multiDrawCount));
+ crate.update(list,camera);assert.deepEqual(runs(),[[84,36,60]]);assert.equal(drawn(crate).length,3);
+ // Water between the first pane and the second keeps its turn.
+ const water=new T.Mesh(shape(1),new T.MeshBasicMaterial({transparent:true}));water.position.z=-10;scene.add(water);
+ crate.update(list,camera);assert.deepEqual(runs(),[[84],[36,60]]);
+ water.visible=false;crate.update(list,camera);assert.deepEqual(runs(),[[84,36,60]]);
+ list[1].visible=false;crate.update(list,camera);assert.deepEqual(runs(),[[84,36]]);crate.end()
+});
 test('a home that outgrows its buffers is laid out again',()=>{
  const scene=new T.Scene(),gl=chip(),looks=paint(),crate=furniture({scene,renderer:{getContext:()=>gl},paint:looks}),camera=new T.PerspectiveCamera(60,1,.1,500);camera.position.set(0,0,400);
  const list=[body(scene,shape(1),looks.solid,0)];crate.update(list,camera);const before=gl.live;

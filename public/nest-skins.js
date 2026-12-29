@@ -119,7 +119,9 @@ export function skinMaterial(key,low,edge=false){
  if(mats.has(id))return mats.get(id);
  const {pattern}=look(key),onFloor=key[0]==='f'||key[0]==='p',map=texture(skinCanvas(key)),shine=own(key,pathNight,night,pattern),o={map:busy[pattern]?calmer(map,busy[pattern]):map,...(clear.has(pattern)||edge?{transparent:true,depthWrite:false}:{}),...(edge?{vertexColors:true}:{})};
  if(shine)Object.assign(o,{emissive:0xffffff,emissiveIntensity:shine[0],emissiveMap:texture(lights(key,shine[1]))});
- const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness:onFloor?own(key,pathGloss,shiny,pattern)??.95:gloss[pattern]??.94,metalness:0,envMapIntensity:onFloor||gloss[pattern]?.85:.55}),{floor:key[0]!=='w',night:!!shine,pane:clear.has(pattern),air:key[0]==='g'?'ground':key[0]==='p'?'path':key[0]==='f'?'item':''});
+ // The picture is its own relief: what is painted dark lies a little deeper.
+ const relief=key[0]==='g'||clear.has(pattern)?{}:{bumpMap:o.map,bumpScale:onFloor?1.6:1.1};
+ const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,...relief,roughness:onFloor?own(key,pathGloss,shiny,pattern)??.95:gloss[pattern]??.94,metalness:0,envMapIntensity:onFloor||gloss[pattern]?.85:.55}),{floor:key[0]!=='w',night:!!shine,pane:clear.has(pattern),air:key[0]==='g'?'ground':key[0]==='p'?'path':key[0]==='f'?'item':''});
  if(key[0]==='p'&&pathTone[pattern])m.color.setScalar(pathTone[pattern]);
  mats.set(id,m);return m
 }

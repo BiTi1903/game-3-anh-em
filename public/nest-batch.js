@@ -6,11 +6,12 @@ import * as T from './three.module.min.js';
 //  - A shape that stands there `many` times is sent once and drawn at each place.
 //  - Every other shape is copied into one large set of buffers. Each corner knows
 //    the number of its part, and a small texture holds the place of every part.
-// Glass, and the piece in hand, are still drawn one by one: glass must be sorted
-// among everything else that can be looked through. The bodies stay in the scene
+//  - Glass goes from the far end to the near one, and so must everything else that can
+//    be looked through. All glass between two such things is one order, see panes().
+// The piece in hand is still drawn by itself. The bodies stay in the scene
 // for pointing and for the rest of the game; layer 1 only hides them from the camera.
 export const kept=1;
-const many=4,spare=60000,names=['position','normal','color','surf'],kinds=['solid','leaf','off'];
+const many=4,spare=60000,names=['position','normal','color','surf'],kinds=['solid','leaf','off'],spot=new T.Vector3();
 // The first gap that is large enough, and a gap given back joined to its neighbours.
 export function gaps(size){
  let free=[[0,size]];
@@ -40,7 +41,7 @@ export function furniture({scene,renderer,paint,lively=false}){
  const empty=(bytes,to=gl.ARRAY_BUFFER)=>{const b=gl.createBuffer();gl.bindBuffer(to,b);gl.bufferData(to,bytes,gl.DYNAMIC_DRAW);gl.bindBuffer(to,null);return b};
  function close(){
   if(!store)return;
-  for(const q of store.draws){q.removeFromParent();q.geometry=null}
+  for(const q of [...store.draws,...store.panes]){q.removeFromParent();q.geometry=null}
   store.geometry.dispose();for(const b of store.buffers)gl.deleteBuffer(b);store.places.dispose();store=null
  }
  function open(corners,order,parts){
@@ -55,7 +56,7 @@ export function furniture({scene,renderer,paint,lively=false}){
   geometry.setAttribute('batchId',new T.GLBufferAttribute(ids,gl.FLOAT,1,4,corners));geometry.setIndex(new T.GLBufferAttribute(index,gl.UNSIGNED_INT,1,4,order));
   geometry.boundingSphere=new T.Sphere(new T.Vector3(),Infinity);
   const top=wide*wide/4;
-  store={geometry,buffers,ids,index,places,data,corners:gaps(corners),order:gaps(order),parts:gaps(top),draws:[]};
+  store={geometry,buffers,ids,index,places,data,corners:gaps(corners),order:gaps(order),parts:gaps(top),top,draws:[],panes:[]};
   for(const kind of kinds){
    const q=new T.Mesh(geometry,paint[kind+'Many']),n=top;
    // What the renderer asks of a T.BatchedMesh, which cannot give a place back.
@@ -65,6 +66,11 @@ export function furniture({scene,renderer,paint,lively=false}){
    q.onBeforeShadow=()=>use(q[now]);q.onBeforeRender=()=>use(q.seen);use(q.seen);
    store.draws.push(q);group.add(q)
   }
+ }
+ function pane(){
+  const n=store.top,q=new T.Mesh(store.geometry,paint.glassMany);
+  Object.assign(q,{isBatchedMesh:true,_matricesTexture:store.places,_multiDrawStarts:new Int32Array(n),_multiDrawCounts:new Int32Array(n),_multiDrawCount:0,frustumCulled:false,castShadow:false,receiveShadow:true,boundingSphere:new T.Sphere(new T.Vector3(),Infinity),raycast(){}});
+  store.panes.push(q);group.add(q);return q
  }
  function put(e){
   const g=e.mesh.geometry,n=g.attributes.position.count,k=countOf(g);
@@ -99,17 +105,19 @@ export function furniture({scene,renderer,paint,lively=false}){
  function release(s){s.mesh?.removeFromParent();s.mesh?.dispose();s.mesh=null;s.room=0}
  // ---- Which parts are here ---------------------------------------------------------------
  function meet(b){
-  const list=[];
+  const list=[],clear=[];
   b.traverse(mesh=>{
+   if(seeThrough(mesh)&&!pack(mesh))clear.push(mesh);
    if(!mesh.isMesh)return;const g=mesh.geometry;let shape=shapes.get(g);if(!shape)shapes.set(g,shape={g,uses:0,many:false});
    if(!g.boundingSphere)g.computeBoundingSphere();
    list.push({mesh,shape,part:mesh.parent===b?null:mesh.parent,kind:'',slot:null,stale:true,live:false,stirred:-Infinity,world:new T.Matrix4(),x:0,y:0,z:0,r:0,far:0})
   });
   // Placed below, and only when something has moved.
   b.matrixWorldAutoUpdate=false;b.matrixWorldNeedsUpdate=false;
-  const q={b,list,at:new T.Matrix4().set(...Array(16).fill(NaN)),turn,placed:false,moved:-Infinity};known.set(b,q);return q
+  const q={b,list,clear,at:new T.Matrix4().set(...Array(16).fill(NaN)),turn,placed:false,moved:-Infinity};known.set(b,q);return q
  }
- function kindOf({mesh}){const {material}=mesh;return mesh.userData.key!=='solid'?'':material===paint.solid?'solid':material===paint.leaf?'leaf':material===paint.off?'off':''}
+ const pack=mesh=>!!paint.glassMany&&mesh.userData.key==='glass'&&mesh.material===paint.glass;
+ function kindOf({mesh}){const {material}=mesh;return mesh.userData.key!=='solid'?pack(mesh)?'glass':'':material===paint.solid?'solid':material===paint.leaf?'leaf':material===paint.off?'off':''}
  function forget(q){
   for(const e of q.list){drop(e);e.mesh.layers.set(0);if(e.kind&&!--e.shape.uses)shapes.delete(e.shape.g)}
   q.b.matrixWorldAutoUpdate=true;known.delete(q.b)
@@ -132,6 +140,34 @@ export function furniture({scene,renderer,paint,lively=false}){
   }
   for(const e of q.list)if(e.part)e.part.matrixWorldNeedsUpdate=false
  }
+ // ---- Glass -------------------------------------------------------------------------------
+ // The renderer paints what can be looked through by the depth of its middle. Glass keeps
+ // exactly that order: wherever something else belongs in between, one order ends and the
+ // next begins, and each stands in the line where its first pane would.
+ const seeThrough=o=>(o.isMesh||o.isSprite||o.isPoints||o.isLine)&&!o.renderOrder&&(Array.isArray(o.material)?o.material.some(m=>m.transparent):!!o.material?.transparent);
+ const glass=[],cuts=[];
+ function cut(o){
+  if(o.isSprite)spot.setFromMatrixPosition(o.matrixWorld);
+  else{const {geometry:g}=o;if(!o.boundingSphere&&!g.boundingSphere)g.computeBoundingSphere();spot.copy((o.boundingSphere||g.boundingSphere).center).applyMatrix4(o.matrixWorld)}
+  cuts.push(spot.applyMatrix4(lens).z)
+ }
+ const inSight=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
+ function look(o){if(!o.visible||o===group||known.has(o))return;if(seeThrough(o))cut(o);for(const c of o.children)look(c)}
+ function panes(){
+  let used=0;
+  if(glass.length){
+   cuts.length=0;look(scene);for(const q of known.values())if(q.b.visible)for(const o of q.clear)if(o.layers.mask&1&&inSight(o))cut(o);
+   cuts.sort((a,b)=>b-a);for(const e of glass)e.deep=spot.set(e.x,e.y,e.z).applyMatrix4(lens).z;
+   glass.sort((a,b)=>b.deep-a.deep||a.mesh.id-b.mesh.id);
+   let q=null,c=0;
+   for(const e of glass){
+    let split=!q;while(c<cuts.length&&cuts[c]>=e.deep){c++;split=true}
+    if(split){q=store.panes[used++]||pane();q._multiDrawCount=0;q.visible=true;q.boundingSphere.center.set(e.x,e.y,e.z)}
+    q._multiDrawStarts[q._multiDrawCount]=e.slot.from*4;q._multiDrawCounts[q._multiDrawCount++]=e.slot.k
+   }
+  }
+  for(let i=used;i<(store?.panes.length||0);i++)store.panes[i].visible=false
+ }
  const near=(a,b)=>a.far===b.far?0:a.far-b.far;
  return {
   group,
@@ -142,7 +178,7 @@ export function furniture({scene,renderer,paint,lively=false}){
     const q=known.get(b)||meet(b);q.turn=turn;
     for(const e of q.list){
      const kind=kindOf(e);if(kind===e.kind)continue;
-     if(kind&&!e.kind){e.shape.uses++;if(e.shape.uses>=many)e.shape.many=true}else if(!kind&&!--e.shape.uses)e.shape.many=false;
+     if(kind&&!e.kind){e.shape.uses++;if(kind!=='glass'&&e.shape.uses>=many)e.shape.many=true}else if(!kind&&!--e.shape.uses)e.shape.many=false;
      e.kind=kind;e.mesh.layers.set(kind?kept:0);e.stale=true
     }
    }
@@ -154,14 +190,15 @@ export function furniture({scene,renderer,paint,lively=false}){
    if(crowded)renew();
    for(const q of known.values())if(q.b.visible)place(q);
    camera.updateMatrixWorld();frustum.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix,m.copy(camera.matrixWorld).invert()));eye.setFromMatrixPosition(camera.matrixWorld);frustum.planes.forEach((p,i)=>{p.normal.toArray(sides,i*4);sides[i*4+3]=p.constant});ahead.setFromMatrixColumn(camera.matrixWorld,2).negate();
-   for(const q of store?.draws||[])q.list.length=0;for(const s of stacks.values()){s.list.length=0;s.fresh=false;s.before=s.live;s.live=false}
+   glass.length=0;for(const q of store?.draws||[])q.list.length=0;for(const s of stacks.values()){s.list.length=0;s.fresh=false;s.before=s.live;s.live=false}
    for(const q of known.values())if(q.b.visible)for(const e of q.list)if(e.kind){
     let seen=true;for(let i=0;i<24;i+=4)if(sides[i]*e.x+sides[i+1]*e.y+sides[i+2]*e.z+sides[i+3]<-e.r){seen=false;break}
     // What is near comes first and hides the rest before it is painted.
     const w=e.world.elements;e.far=seen?(w[12]-eye.x)*ahead.x+(w[13]-eye.y)*ahead.y+(w[14]-eye.z)*ahead.z:Infinity;
-    if(e.shape.many){const s=stackOf(e.shape,e.kind);s.list.push(e);if(e.fresh)s.fresh=true;if(e.live)s.live=true}else store.draws[kinds.indexOf(e.kind)].list.push(e);
+    if(e.kind==='glass'){if(seen)glass.push(e)}else if(e.shape.many){const s=stackOf(e.shape,e.kind);s.list.push(e);if(e.fresh)s.fresh=true;if(e.live)s.live=true}else store.draws[kinds.indexOf(e.kind)].list.push(e);
     e.fresh=false
    }
+   panes();
    for(const q of store?.draws||[]){
     q.list.sort(near);q.seen.n=q.still.n=q.live.n=0;
     for(const e of q.list){const {from,k}=e.slot,to=e.live?q.live:q.still;to.starts[to.n]=from*4;to.counts[to.n++]=k;if(e.far<Infinity){q.seen.starts[q.seen.n]=from*4;q.seen.counts[q.seen.n++]=k}}

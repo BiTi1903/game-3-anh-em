@@ -46,6 +46,8 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Ma
 // `behind`: nothing is drawn until prepare() has made the first picture.
 export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  const {renderer,size:fit}=gameSurface(canvas,{smooth:true,budget:1500000,dpr:2,pixelLimit:150000}),cpu=!!renderer.cpu,low=cpu||lowPower(),shadows=cpu?0:shadowLevel();
+ // Fuller colours than the other games have, see nest-paint.js.
+ if(!cpu)renderer.toneMapping=T.CustomToneMapping;
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.3,190),paint=paints(low),pacing=frameBudget({max:cpu?60:highRefreshCap(),floor:.7,software:cpu?90:0,brisk:cpu?50:0});
  if(!cpu){renderer.shadowMap.enabled=shadows>0;renderer.shadowMap.type=shadows<2?T.PCFShadowMap:T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false}
  const sun=new T.DirectionalLight(0xffffff,2),sky=new T.HemisphereLight(0xffffff,0xffffff,1),world=new T.Group(),extras=new T.Group();
@@ -120,9 +122,21 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  const wallsNow=()=>home.floors.map((q,f)=>JSON.stringify([f,level,[...q.walls.values()].map(Object.values)]));
  // Everything in the plan that shapes roofs and ceilings. While it stays the same,
  // those that were made are shown and hidden, not made again.
- const planOf=()=>JSON.stringify([level,home.rail,home.floors.map(q=>[[...q.walls.values()].map(Object.values),[...q.tiles.values()].map(Object.values)]),
-  home.items.filter(it=>isStair(it.id)||items[it.id].tags.includes('fire')).map(it=>[it.id,it.f,it.x,it.z,it.r,it.s])]);
- let planned='',shaped='';
+ const planOf=(h=home,lv=level)=>JSON.stringify([lv,h.rail,h.floors.map(q=>[[...q.walls.values()].map(Object.values),[...q.tiles.values()].map(Object.values)]),
+  h.items.filter(it=>isStair(it.id)||items[it.id].tags.includes('fire')).map(it=>[it.id,it.f,it.x,it.z,it.r,it.s])]);
+ // The same plan counted from its own corner: a house that is moved over the land as a
+ // whole keeps its roof, which only has to go along.
+ function cornerOf(h=home,lv=level){
+  let x=Infinity,z=Infinity;for(const q of h.floors)for(const at of [q.walls,q.tiles])for(const v of at.values()){x=Math.min(x,v.x);z=Math.min(z,v.z)}
+  if(x===Infinity)return {x:0,z:0,key:''};
+  let inside=null;
+  const under=it=>h.floors[it.f]?.tiles.has(cell(Math.floor(it.x),Math.floor(it.z)))||!!(inside??=h.floors.map((_,f)=>roomsOf(h,f,lotOf(lv))))[it.f]?.at(it.x,it.z)?.inside;
+  const near=v=>Math.round(v*1e3)/1e3,from=v=>Object.values({...v,x:v.x-x,z:v.z-z});
+  return {x,z,key:JSON.stringify([lv,h.roof,h.rail,h.floors.map(q=>[[...q.walls.values()].map(from),[...q.tiles.values()].map(from)]),
+   // A campfire out in the yard has no chimney.
+   h.items.filter(it=>isStair(it.id)||items[it.id].tags.includes('fire')&&under(it)).map(it=>[it.id,it.f,near(it.x-x),near(it.z-z),it.r,it.s])])}
+ }
+ let planned='',shaped='',corner={x:0,z:0,key:''};
  // Roofs of the plans before this one, for undo and for a look at another roof.
  const attic=new Map();
  function stow(g){
@@ -133,7 +147,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   const [style,color]=home.roof,key=f+planned;let kept=attic.get(key);attic.delete(key);
   // The same roof in another colour, when only its tiles show it.
   if(!kept)for(const [k,g] of attic)if(g.userData.at===f&&g.userData.shape===shaped&&g.userData.style===style&&recolour(g,style,color,low)){kept=g;attic.delete(k);break}
-  const g=kept||buildRoof(home,f,rooms,{low,paint});Object.assign(g.userData,{plan:planned,shape:shaped,style,at:f});world.add(g);return g
+  if(!kept&&corner.key)for(const [k,g] of attic){const was=g.userData.corner;if(g.userData.at===f&&was?.key===corner.key){kept=g;attic.delete(k);g.position.x+=corner.x-was.x;g.position.z+=corner.z-was.z;break}}
+  const g=kept||buildRoof(home,f,rooms,{low,paint});Object.assign(g.userData,{plan:planned,shape:shaped,style,at:f,corner});world.add(g);return g
  }
  const cutOf=(f,tall)=>built[f]+[...home.floors[f].walls.values()].map(w=>+!!tall(w)).join('');
  const shelfOf=key=>key.includes('0',key.lastIndexOf(']'))?cuts:full;
@@ -177,16 +192,33 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   if(stale.size)finish(rebuilding());
   if(overview){const {o,at}=overview;overview=null;if(at===aimNow())api.frameWhole(o)}
  }
+ const soilFor=(h,lv)=>[lv,laid<0?h.ground:laid,h.bare,h.cleared,themeOf(h)].join();
+ // The land and the roofs of another home, made in quiet moments before anybody asks to
+ // see it. They wait where those of the plans before this one do.
+ function* readyHome(h,lv){
+  const soil=soilFor(h,lv),options={low,paint},lot=lotOf(lv);
+  if(soil!==soilOf&&!lands.has(soil)){
+   const land=yield* islandSteps(laid<0?h:{...h,ground:laid},lv,options);land.userData.soil=soil;
+   if(lands.has(soil)||soil===soilOf||!alive)freeGroup(land);else{lands.set(soil,land);if(lands.size>2){const [k,old]=lands.entries().next().value;lands.delete(k);freeGroup(old)}}
+   yield
+  }
+  const shape=planOf(h,lv),plan=h.roof+shape;if(plan===planned)return;
+  const inside=h.floors.slice(0,lot.floors).map((_,f)=>roomsOf(h,f,lot)),at=cornerOf(h,lv);
+  for(let f=0;f<inside.length;f++){
+   yield;if(!alive)return;if(attic.has(f+plan)||planned===plan)continue;
+   const g=buildRoof(h,f,inside,options);Object.assign(g.userData,{plan,shape,style:h.roof[0],at:f,corner:at});stow(g)
+  }
+ }
  function* rebuilding(){
   // What gets out of date while the page draws in between waits for the next time.
   const todo=stale,late=stale=new Set(),pause=function*(){stale=late;yield;stale=new Set()};stale=new Set();
   const grown=aimedAt&&todo.has('roof')&&!todo.has('view');
   swinging.clear();
   const all=todo.has('all'),lot=lotOf(level),options={low,paint};
-  shaped=planOf();const plan=home.roof+shaped,other=all||plan!==planned;planned=plan;built=wallsNow();
+  shaped=planOf();const plan=home.roof+shaped,other=all||plan!==planned;if(plan!==planned)corner=cornerOf();planned=plan;built=wallsNow();
   if(all||todo.has('walls'))rooms=home.floors.slice(0,lot.floors).map((_,f)=>roomsOf(home,f,lot));
   if(all||todo.has('walls'))wallLines=home.floors.map(q=>wallSides(q.walls));
-  const soil=[level,laid<0?home.ground:laid,home.bare,home.cleared,themeOf(home)].join();
+  const soil=soilFor(home,level);
   // Another roof changes the gardens only when it brings another style.
   if((all||todo.has('ground')||todo.has('roof'))&&soil!==soilOf){soilOf=soil;const kept=lands.get(soil);lands.delete(soil);
    const land=kept||(yield* paced(islandSteps(laid<0?home:{...home,ground:laid},level,options),pause));land.userData.soil=soil;
@@ -814,6 +846,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  const api={
   cpu,low,camera,goal,eye,view,
   // Shape one piece ahead of time. True when it still waits for the animals' file.
+  readyHome,
   warm:(it,n=shineOf(it.id))=>!!model(it.id,it.c,low?.75:1,it.hung,n).wait,clay:()=>loadClay(low),
   // One piece alone on a small canvas, as it looks with `n` more stars than none.
   // Every `n` is seen from the same place. The corner of the big picture serves as
