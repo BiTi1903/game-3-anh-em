@@ -295,17 +295,18 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   moved(dx){bodies.moved(dx);fauna.moved(dx);fauna.relay();stream.moved(dx);yonder.moved(dx)},
   layClouds(){field?.lay(lot().w);if(!clouds)return;const r=lot().w*.8+7;clouds.children.forEach((m,i)=>{const a=i*2.4,d=r+((i*37)%11);const y=-7.5+((i*53)%9)*.95+(i%4?0:1);m.userData={a,d,y,s:1+((i*29)%7)/5};m.position.set(Math.sin(a)*d,y,Math.cos(a)*d);m.scale.setScalar(m.userData.s);m.rotation.y=a})},
   sunPlace,fly,
-  // What is rare in the sky now, the herd first: [{kind: 'river', 'dragon' or 'whale', id of
+  // What is rare in the sky now, the herd first: [{kind: 'river', 'dragon', 'whale' or 'dolphins', id of
   // this pass, left: seconds, dark}]. view(): where a camera sees it best.
   get rare(){
-   const dark=!!now&&now.night>.5,list=[],herd=stream.view(v,w,false),beast=fauna.view(v,w,false);
+   const dark=!!now&&now.night>.5,list=[],herd=stream.view(v,w,false),beast=fauna.view(v,w,false),pod=yonder.view(v,w,false);
    if(herd!==null)list.push({kind:'river',id:'river'+stream.now.n,left:herd,dark});
    if(beast!==null)list.push({kind:fauna.now.kind,id:fauna.now.kind+fauna.now.time,left:beast,dark});
+   if(pod!==null)list.push({kind:'dolphins',id:'dolphins'+yonder.podId,left:pod,dark});
    return list
   },
-  view(kind,to,from,tall){return kind==='river'?stream.view(to,from,tall):fauna.now?.kind===kind?fauna.view(to,from,tall):null},
+  view(kind,to,from,tall){return kind==='river'?stream.view(to,from,tall):kind==='dolphins'?yonder.view(to,from,tall):fauna.now?.kind===kind?fauna.view(to,from,tall):null},
   // Does anything here need new pictures? A still sky lets the game rest.
-  get busy(){return easing||bodies.busy||flash>0||fauna.busy||stream.busy||!cpu&&yonder.busy||!cpu&&!!now&&(now.rain+now.snow+now.petal+now.leaf+now.flutter+now.fluff+now.fly+now.lantern+now.night*(now.grey<.9?1:0)>.02||blossom)},
+  get busy(){return easing||bodies.busy||flash>0||fauna.busy||stream.busy||yonder.podBusy||!cpu&&yonder.busy||!cpu&&!!now&&(now.rain+now.snow+now.petal+now.leaf+now.flutter+now.fluff+now.fly+now.lantern+now.night*(now.grey<.9?1:0)>.02||blossom)},
   tick(at,dt){
    if(!now)return;if(at>next)aim(at);watch(at);
    if(easing){easing=blend(1-Math.exp(-dt*(quick?1.5:.7)));settle()}

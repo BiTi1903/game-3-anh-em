@@ -2,6 +2,7 @@ import * as T from './three.module.min.js';
 import {kit,shade} from './nest-kit.js';
 import {grounds} from './nest-data.js';
 import {lotOf} from './nest-rules.js';
+import {isDark} from './nest-dusk.js';
 import {dress} from './nest-paint.js';
 import {skinCanvas,texture} from './nest-skins.js';
 import {rimLights} from './nest-rim.js';
@@ -86,6 +87,7 @@ const lampSpots=(home,level,path,yard)=>path.cells?squareLamps(level,path,yard):
 // What shines in the yard without being furniture, for the map of the lamps: the lamps of
 // the way, of the gate and of the edge, and the windows of lit rooms.
 export function yardGlow(home,level,rooms){
+ if(isDark(home))return [];
  const yard=yardMap(home,level,rooms),path=yardPath(home,level,rooms,yard),shining=yardLights(home,rooms,lampSpots(home,level,path,yard));
  return home.bare?shining:[...shining,...rimLights(home,level),...terraceLights(home,level)]
 }

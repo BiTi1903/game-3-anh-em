@@ -2,6 +2,31 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: đảo nằm giữa vũ trụ, camera ra xa hơn (PR 175)
+
+- Bỏ hẳn thung lũng, ruộng, sông, núi dưới đảo. Bốn phía và bên dưới là vũ trụ, cả ban ngày: sao, tinh vân, thiên hà, sáu loại hành tinh, cung hoàng đạo, ngân hà xoay, cực quang, thêm sông sao chảy uốn dưới đảo.
+- Màu và hình theo mô tả ảnh của NASA, ESA: vách bụi sáng ở gờ, lõi vàng và rãnh tối của dải ngân hà, thiên hà lõi sáng.
+- Máy không có card đồ họa trước đây chỉ có nền một màu và ít sao, nay thấy cùng vũ trụ đó bằng tranh vẽ sẵn (thêm khoảng 0,5 MB, chỉ tải khi cần, hành tinh dùng chung).
+- Camera nhìn được ra ngoài mép đất 7 m hai bên và quá hai đảo vườn trước cổng, thu nhỏ thêm khoảng 16 đến 24%.
+- Trước và sau, xoay quanh nhà cấp 9: card đồ họa giả lập ngày 219 còn 206 ms, đêm 240 còn 222 ms. Máy không có card đồ họa ngày 12 lên 13 đến 15 ms, đêm 12,3 lên 14 ms, đứng yên thì không thêm.
+- Chưa thử trên điện thoại thật và máy có card đồ họa.
+
+## 29/12/2026 · Tổ Ấm: thú ngân hà dễ thương hơn, thêm cá heo hồng (PR 174)
+
+- Hươu, kỳ lân, cáo ba đuôi và sư tử: đầu và mắt to, mõm, chân ngắn, má hồng, miệng cười, màu sáng hơn trên nền vũ trụ.
+- Cá voi mẹ và con: thân tròn ngắn, mắt to, bụng nhạt, vây nhỏ, vòi phun bụi sao.
+- Đàn cá heo hồng ngân hà mới: sáu con (máy yếu bốn, không có card đồ họa ba) nhảy sóng quanh dãy nhà, thỉnh thoảng lộn vòng, mọi người thấy chung. Khoảng năm phút có một lời mời bấm để ngắm.
+- Cá đuối bơi vòng nhanh gần gấp đôi, vỗ cánh nhanh hơn, mắt to hơn.
+- Độ nặng riêng phần ngoại cảnh, trung bình 32 góc nhìn, trước và sau: ban đêm 21,4 và 22,3 lượt vẽ, 167 và 187 nghìn tam giác. Ban ngày 10,6 và 11 lượt vẽ, 38 và 52 nghìn tam giác.
+- Chưa đo trên điện thoại thật và máy có card đồ họa.
+## 29/12/2026 · Tổ Ấm: nút bật tắt đèn cả nhà (PR 173)
+
+- Tắt đèn cả nhà thì tháp, vòm, cửa sổ, cổng, đèn lối đi và đèn viền đảo cũng tắt. Trước đây chỉ đồ đạc tắt, từ PR 172 tháp còn sáng rõ hơn nên nhà trông như chưa tắt.
+- Bật đèn cả nhà thì mọi đèn đều sáng. Trước đây đèn nào từng tắt riêng sẽ bị bỏ lại, bấm bao nhiêu lần cũng không sáng.
+- Nhà bạn bên cạnh tắt đèn thì nhìn sang cũng thấy tối.
+- Đã bấm thử ở nhà cấp 4, 5, 8, 9, 12, màn ngang và dọc, bằng card đồ họa giả lập. Chưa thử trên máy có card đồ họa và điện thoại thật.
+- Máy không có card đồ họa vẽ ban đêm bằng một lớp tối phủ đều nên bật tắt đèn gần như không thấy khác, có từ trước, chưa sửa.
+
 ## 29/12/2026 · Tổ Ấm: đồ họa rõ hơn, vẽ gộp kính, dời nhà nhanh hơn (PR 172)
 
 - Kính của mọi món vẽ gộp thay vì từng tấm. Nhà cấp 14 nhìn từ ngoài từ 345 còn 248 lượt vẽ, nhìn trong nhà từ 282 còn 178.

@@ -60,7 +60,7 @@ Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng
 | `public/preview-queue.js` | Hàng đợi ảnh nhỏ gửi worker | `warmPreviews` `offscreen` `previewQueue` |
 | `public/preview-worker.js` | Web Worker vẽ ảnh nhỏ |  |
 | `public/render-idle.js` | Hoãn một việc tới lúc trình duyệt rảnh | `whenIdle` `idleSlot` |
-| `public/render.js` ~400 | Tạo renderer, chọn GPU hay CPU, độ phân giải, máy yếu | `lowPower` `shadowLevel` `shadowSize` `fineness` `pictureLook` `resolutionScale` `gameSurface` `followPose` `constrained` `highRefreshCap` `softwareDriver` `preferCPU` `rendererFor` `software` |
+| `public/render.js` ~500 | Tạo renderer, chọn GPU hay CPU, độ phân giải, máy yếu | `lowPower` `shadowLevel` `shadowSize` `fineness` `pictureLook` `resolutionScale` `gameSurface` `followPose` `constrained` `highRefreshCap` `softwareDriver` `preferCPU` `rendererFor` `software` |
 | `public/scene-surface.js` | Canvas WebGL dùng lại giữa đảo và bể cá | `habitatBudget` `sceneSurface` `frameGate` |
 | `public/steps.js` | Chia việc dựng cảnh ra nhiều khung | `finish` `paced` `spread` `prepareGpu` |
 | `public/sw.js` | Service worker giữ tệp game, không giữ dữ liệu tài khoản |  |
