@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {checkAdmin} from './check-admin.mjs';
 import {account,launchBrowser,home,localRoutes,openIsle,leftGoals,signIn} from './local-pages.mjs';
 import {boards} from '../public/fame-rules.js';
+import {filmShown} from '../public/film-asset.js';
+import {player} from '../public/player.js';
 
 let browser;
 before(async()=>{browser=await launchBrowser()});
@@ -420,7 +422,7 @@ test('The goal in the lobby is two taps from done, and an order keeps its place 
   assert.equal(await back.count(),0)
  }
 });
-test('A Full HD film is downloaded once',async t=>{
+test('A Full HD film is downloaded once',{skip:!filmShown&&'the opening film is hidden'},async t=>{
  const p=await browser.newPage({viewport:portrait,serviceWorkers:'block'});
  t.after(()=>p.close());
  p.setDefaultTimeout(20000);
@@ -444,6 +446,33 @@ test('A Full HD film is downloaded once',async t=>{
   assert.equal(asked.length,requests);
   await p.waitForFunction(async()=>(await (await caches.open('anh3-intro')).keys()).length===1);
   await p.reload()
+ }
+});
+
+test('A new player meets the map of doors, finds Tổ Ấm locked and downloads no film',async t=>{
+ for(const viewport of [portrait,landscape,{width:320,height:568},{width:568,height:320},{width:1272,height:605}]){
+  const p=await browser.newPage({viewport,serviceWorkers:'block'}),films=[],errors=[];
+  t.after(()=>p.close());p.setDefaultTimeout(20000);
+  p.on('request',r=>{if(r.url().includes('/intro/'))films.push(r.url())});p.on('pageerror',e=>errors.push(e.message));
+  await localRoutes(p);
+  await p.addInitScript(()=>{localStorage.setItem('anh3.installSeen','1');window.showDoorMap=true});
+  await signIn(p,account(player({hero:0,name:'Mây',journey:{done:[]}})));
+  await p.waitForSelector('#doorMap[open]');
+  assert.match(await p.innerText('.nestLock'),/cấp 7/);await p.waitForTimeout(500);
+  assert.ok(await p.locator('.nestPromise').evaluate(e=>e.offsetHeight>=e.scrollHeight&&e.offsetHeight>150),'Tổ Ấm stands in full');
+  const fits=q=>p.locator(q).evaluateAll(list=>list.every(e=>{const r=e.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&e.scrollWidth<=e.clientWidth+1}));
+  assert.ok(await fits('#doorMap .body,#doorMap .doorCard,.nestPromise,.houseSteps li'),'fits '+viewport.width);
+  if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/map-'+viewport.width+'.png'});
+  if(process.env.SHOTS){await p.locator('.doorPath').evaluate(e=>e.scrollIntoView({block:'start'}));await p.screenshot({path:process.env.SHOTS+'/path-'+viewport.width+'.png'})}
+  await p.locator('.doorCard[data-door=fish]').click();
+  assert.match(await p.innerText('.doorFoot p'),/Đảo San Hô · Cấp 5/);
+  if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/map2-'+viewport.width+'.png'});
+  await p.locator('.doorFoot button').click();await p.waitForSelector('#doorMap',{state:'detached'});
+  assert.match(await p.textContent('#nest .sealTag'),/Cấp\s7/);assert.match(await p.textContent('#greenhouse .sealTag'),/Cấp\s6/);
+  if(process.env.SHOTS){await p.waitForTimeout(600);await p.screenshot({path:process.env.SHOTS+'/lobby-'+viewport.width+'.png'})}
+  await p.locator('#nest').click();await p.waitForSelector('#doorMap[open]');
+  assert.match(await p.innerText('.doorFoot p'),/Tổ Ấm · Cấp 7/);
+  assert.deepEqual(films,[]);assert.deepEqual(errors,[]);await p.close()
  }
 });
 

@@ -57,6 +57,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Đầu game có Lộ trình mở khóa, Tổ Ấm ở trên cùng, mục chưa đủ cấp có ổ khóa. Phim mở đầu tạm ẩn (PR 147). Chưa thử trên điện thoại thật.
 - Tổ Ấm: sửa theo bản rà soát e9ded1d (PR 146): gợi ý camera khi xoay máy, số tim đúng, nhà cuối đã đầy, xem trọn nhà khi mở mái. Chưa thử trên điện thoại thật.
 - Tổ Ấm: Tele hút lên thả xuống không màn tải, ba bộ Tele thần thoại, cổng không gian đứng yên (PR 145). Chưa thử trên điện thoại thật.
 - Tổ Ấm: kệ đồ xếp theo giá và phẩm chất, thẻ ghi số đang có và số tim. Chưa thử trên điện thoại thật.
@@ -95,5 +96,4 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Âm thanh bớt lặp: tiếng nền, hộp nhạc, sấm, nhạc sảnh và nhạc mê cung đều bốc thăm mỗi lần, xem [AUDIO.md](AUDIO.md).
 - Nút rời trò ghi rõ nơi về, Tạm dừng cùng một chỗ, Bếp còn 5 nút ở hàng trên, nút qua cầu nổi bật khi lái xe.
 - Sửa giao diện điện thoại theo báo cáo UI/UX ngày 27/12: Khách quý, món Pet ăn, cửa hàng cá, lặn biển, lý do nút vườn chưa dùng được.
-- Máy nhỏ: thanh mục tạo nhân vật, cột nhóm ở Chọn trò, nhãn Đang mặc và móc áo trong tủ đồ, bóng áo khi chờ ảnh.
 - [Sảnh Danh Vọng](docs/modules/fame.md) có bốn bảng riêng của ba đảo và Tổ Ấm. Chưa mở nạp nên để trống vị trí VIP, chưa hiển thị bảng VIP.

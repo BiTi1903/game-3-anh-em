@@ -13,6 +13,9 @@
 - Dải chữ tạm dừng khi trang ở nền. Chạy hết mới ghi mã thứ tự theo `profileKey()` trên thiết bị. Không tạo biên nhận thư. Thu hồi có hiệu lực ở lần đồng bộ kế tiếp.
 - Ba cổng trên bãi cỏ là Đảo Kỳ Bí, Tổ Ấm (`#nest`) và Vườn Hộ Vệ. Sảnh Danh Vọng (`#fameDoor`) ở thanh dưới. Màn ngang có nhóm thì Tổ Ấm và Vườn Hộ Vệ thu nhỏ để cùng nằm trên cột nút chơi.
 - Màn dọc đặt ba cổng ở cùng một hàng. Ảnh trong `app/` dùng lại cho nút, nhóm đảo và chuyển cảnh. Kiểm tra cả trường hợp có nhiệm vụ, thư mới và thông báo ở 320 × 568 và 568 × 320.
+- Phim mở đầu đang tạm ẩn: `filmShown` trong `film-asset.js` là `false` nên không có nút, không hỏi, không tải. Đổi thành `true` là phim hiện lại và các bài test phim chạy lại.
+- Người mới vào sảnh gặp **Lộ trình mở khóa** (`door-map.js`) rồi mới tới hướng dẫn ngắn. Người còn mục chưa mở thấy một lần, dấu đã xem lưu trên máy theo hồ sơ (`mapDue` trong `door-marks.js`). Mở lại bằng `data-act="doorMap"` trong Cấp nhân vật hoặc Chọn trò.
+- Mục chưa đủ cấp vẫn hiện ở sảnh, thanh dưới và Chọn trò, kèm ổ khóa do `seal` gắn. Chạm Tổ Ấm khi còn khóa thì mở lộ trình, mục khác mở Cấp nhân vật.
 - Trong `welcome-film.js`, `.filmLoad` bọc cả lâu đài và thẻ tiến độ. Ẩn cả lớp khi phim phát. Vòng hoàng đạo và sao trong `app/` xoay bằng CSS nếu thiết bị cho phép. Đây là màn tải tài nguyên trước trailer.
 - Phim mở đầu hỏi trước khi tải: bản nhẹ 18 MB hoặc 2K 73 MB (`ask`). Phim đã có trên máy phát ngay, không hỏi. Test trình duyệt đi qua câu hỏi bằng `choose` trong `check-welcome-film.mjs`.
 - Nút `#cardLink` chỉ hiện khi hết phiên, chưa lưu được hoặc mất kết nối. Cửa sổ Tài khoản mở từ Cài đặt.
@@ -49,7 +52,9 @@
 | `public/discoveries.js` | Nội dung Sổ khám phá theo cấp | `eggName` `discoveryLevel` `portraitPosition` `discoveryPage` |
 | `public/dismiss.js` | Chạm ra ngoài để đóng cửa sổ | `dismissOutside` |
 | `public/doc.html` | Trang xem game trong khung điện thoại dọc trên máy tính |  |
-| `public/film-asset.js` | Tải và giữ phim theo từng phần | `partSize` `filmSeconds` `filmAsset` `plays2K` `savedFilm` `saveFilm` `filmBytes` `clearFilms` `downloadFilm` |
+| `public/door-map.js` | Lộ trình mở khóa: Tổ Ấm, các đảo, trò chơi theo cấp | `houseSteps` `doorMapBody` `doorMap` |
+| `public/door-marks.js` | Ổ khóa trên nút chưa đủ cấp và dấu đã xem lộ trình | `seal` `mapDue` `mapSeen` |
+| `public/film-asset.js` | Tải và giữ phim theo từng phần | `filmShown` `partSize` `filmSeconds` `filmAsset` `plays2K` `savedFilm` `saveFilm` `filmBytes` `clearFilms` `downloadFilm` |
 | `public/game-menu.js` | Danh sách Chọn trò | `icon` `shelfNav` `gameMenu` |
 | `public/index.html` | Khung trang, thứ tự CSS và các vùng màn hình |  |
 | `public/island.js` | Mở sảnh: chuẩn bị hồ sơ, trạng thái `ui`, nối các phần `lobby-*.js`, đọc liên kết mời | `enterIsland` |

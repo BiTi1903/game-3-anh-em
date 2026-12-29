@@ -1,3 +1,6 @@
+// The owner has put the opening film away for now (29/12/2026): no button, no question
+// and no download. The files stay in the repository. Set this to true to bring it back.
+export const filmShown=false;
 // The first visit can precede service worker activation. Keep the original
 // file URL for existing downloads. Pages adds hashes for resumable ranges.
 const cacheName='anh3-intro';

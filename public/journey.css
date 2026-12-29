@@ -1,6 +1,4 @@
 /* Doors that open with the character level: lobby chip, locks and the panel. */
-#lobby[data-hold~=ranks] #menu [data-act=ranks],
-#lobby[data-hold~=cameraMenu] #soloCamera{display:none}
 #lobby #goal{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:var(--tap);min-width:0;padding:4px 12px;border:0;border-radius:14px;background:#fffbea;color:var(--ui-text);box-shadow:none;text-shadow:none;font:750 clamp(13px,1.9vmin,16px)/1.2 Nunito;text-align:left}
 #lobby #goal[hidden]{display:none}
 #goal span{min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
@@ -53,3 +51,95 @@
 }
 .journeyPanel details:not(.expList) summary::after{content:'⌄';margin-left:8px;font-size:1.2em;line-height:1}
 .journeyPanel details[open]:not(.expList) summary::after{transform:rotate(180deg)}
+
+/* Lộ trình mở khóa (door-map.js): Tổ Ấm large, the islands, then every level. */
+body #doorMap{width:min(96vw,900px);max-width:none;height:auto;max-height:94dvh;overflow:hidden}
+#doorMap[open]{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
+#doorMap .body{min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-auto-rows:max-content;gap:16px;padding:14px;align-content:start}
+#doorMap h3{margin:0 0 8px;font:850 18px/1.2 Nunito;color:var(--ui-text)}
+#doorMap progress{height:12px;border:0;border-radius:8px;overflow:hidden;background:#d5cbe6;appearance:none}
+#doorMap progress::-webkit-progress-bar{background:#d5cbe6}
+#doorMap progress::-webkit-progress-value{background:#f0b429;border-radius:8px}
+#doorMap progress::-moz-progress-bar{background:#f0b429;border-radius:8px}
+.doorNow{display:flex;align-items:center;gap:10px;font:750 15px/1.2 Nunito;color:var(--ui-text);font-variant-numeric:tabular-nums}
+.doorNow progress{flex:1;min-width:40px;width:0}
+.doorNow span{white-space:nowrap}
+.nestPromise{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 14px;border-radius:20px;overflow:hidden;color:#fff8f2;background:linear-gradient(#1a103373,#1a1033b8),#33246b url(app/twilight.webp) center/cover}
+.nestPicture{position:relative;display:grid;place-items:center;padding:12px 0 0 12px}
+.nestPicture::before{content:"";position:absolute;inset:0;background:radial-gradient(closest-side,#ffe9b88c,#ffe9b800)}
+.nestPicture img{position:relative;width:100%;height:auto;filter:drop-shadow(0 10px 14px #1a103399)}
+.nestLock{position:absolute;left:50%;bottom:2px;translate:-50% 0;display:flex;align-items:center;gap:6px;padding:5px 14px 6px;border-radius:14px;border:1.5px solid #ffe196;background:var(--ui-bar);color:#fff;font:850 16px/1.2 Nunito;white-space:nowrap;box-shadow:0 4px 10px #1a103380}
+.nestLock svg{width:18px;height:18px;flex:none}
+.nestStory{display:grid;align-content:center;gap:8px;padding:14px 14px 10px 0;min-width:0}
+#doorMap .nestStory h3{margin:0;font:400 clamp(28px,5vmin,40px)/1.1 Titan,Nunito;color:#ffe9b8;text-shadow:0 2px 6px #1a1033}
+#doorMap .nestStory p{font:700 15px/1.4 Nunito;color:#fff8f2}
+.nestJoys{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.nestJoys li{padding:3px 10px 4px;border-radius:12px;background:#ffffff29;font:750 13px/1.3 Nunito}
+.nestBar{display:flex;align-items:center;gap:10px;font:750 14px/1.2 Nunito;font-variant-numeric:tabular-nums}
+.nestBar progress{flex:1;min-width:40px;width:0}
+.nestBar span{white-space:nowrap}
+.houseSteps{grid-column:1/-1;list-style:none;margin:8px 0 0;padding:9px 6px 10px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:#1a1033a6}
+.houseSteps li{position:relative;display:grid;justify-items:center;align-content:start;gap:1px;padding-top:13px;text-align:center;font:750 14px/1.2 Nunito}
+.houseSteps li::before{content:"";position:absolute;top:0;width:9px;height:9px;border-radius:50%;background:#fcca68;z-index:1}
+.houseSteps li+li::after{content:"";position:absolute;top:4px;right:50%;width:100%;height:2px;background:#fcca6880}
+.houseSteps small{color:#e4d9f0;font:700 12px/1.2 Nunito}
+.doorIsles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+body #doorMap .doorCard{position:relative;margin:0;border:1.5px solid var(--ui-soft-edge);border-radius:16px;background:var(--ui-soft);color:var(--ui-text);box-shadow:none;text-shadow:none;font:800 15px/1.2 Nunito;cursor:pointer;transition:scale .14s ease-out}
+#doorMap .doorCard:active{scale:.97}
+body #doorMap .doorCard.locked{background:var(--ui-chosen)}
+body #doorMap .doorCard.picked{border-color:var(--ui-line);box-shadow:0 0 0 2px var(--ui-line)}
+body #doorMap .doorCard.isle{display:grid;justify-items:center;gap:2px;padding:8px 6px 10px}
+.doorCard.isle img{width:min(100%,150px);height:auto}
+.doorCard.locked img{filter:grayscale(.8);opacity:.72}
+.doorCard.locked>i{filter:grayscale(.8);opacity:.7}
+.doorTag{display:inline-flex;align-items:center;gap:4px;font:800 14px/1.2 Nunito;padding:3px 9px 4px;border-radius:11px;background:var(--ui-bar);color:#fff;white-space:nowrap}
+.doorTag.open{background:#26734d}
+.doorTag svg{width:14px;height:14px;flex:none}
+.doorCard.isle .doorTag{margin-top:-20px;position:relative}
+.doorPath{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.doorPath li{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:8px}
+.doorLevel{padding:7px 0;border-radius:12px;text-align:center;background:var(--ui-chosen);color:var(--ui-text);font:850 14px/1.2 Nunito}
+.doorPath .reached .doorLevel{background:#26734d;color:#fff}
+.doorPath .next .doorLevel{background:var(--ui-go);color:var(--ui-go-ink)}
+.doorPath li>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+body #doorMap .doorPath .doorCard{display:flex;align-items:center;gap:8px;min-height:48px;padding:5px 8px;text-align:left}
+.doorPath .doorCard>i{flex:none;display:grid}
+.doorPath .doorCard>i svg{width:30px;height:30px}
+.doorPath .doorCard>span{flex:1;min-width:0}
+.doorPath .doorTag{flex:none;padding:4px 6px}
+.doorFoot{display:flex;align-items:center;gap:12px;padding:10px 14px max(10px,var(--home,0px));border-top:1px solid var(--ui-soft-edge);background:var(--paper)}
+.doorFoot p{flex:1;min-width:0;margin:0;font:700 14px/1.35 Nunito;color:var(--ui-text)}
+.doorFoot p b{display:block}
+body #doorMap .doorFoot button{flex:none;min-height:48px;min-width:112px;margin:0;padding:8px 18px;border-radius:14px;background:var(--ui-go);color:var(--ui-go-ink);border:1.5px solid #c68a1e;font:850 17px/1.2 Nunito;text-shadow:none}
+#doorMap :is(button):focus-visible{outline:3px solid #ffb627;outline-offset:2px}
+@media(orientation:portrait) and (max-width:560px){
+ .nestPromise{grid-template-columns:minmax(0,1fr)}
+ .nestPicture{padding:8px 0 0}
+ .nestPicture img{width:min(72%,30dvh)}
+ .nestStory{padding:12px 14px 6px;text-align:center}
+ .nestJoys{justify-content:center}
+ .doorIsles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .houseSteps{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 0}
+ .houseSteps li:nth-child(4)::after{content:none}
+ .doorPath li{grid-template-columns:54px minmax(0,1fr)}
+}
+@media(orientation:landscape) and (max-height:480px){
+ body #doorMap{max-height:98dvh}
+ #doorMap .body{padding:10px 12px}
+ .nestStory{gap:5px;padding-block:8px 4px}
+ .nestPicture{align-content:start}
+ .nestPicture img{width:min(100%,44dvh)}
+ .nestLock{top:calc(min(100%,44dvh) * .72);bottom:auto;padding:3px 10px 4px;font-size:14px}
+ .doorFoot{padding-block:6px}
+ body #doorMap .doorFoot button{min-height:44px}
+}
+@media(max-width:359px){
+ #doorMap .modal-head h2{font-size:20px}
+ .doorPath li>div{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:760px){.doorPath{grid-template-columns:1fr 1fr;column-gap:16px}}
+@media(prefers-reduced-motion:no-preference){
+ .nestPicture img{animation:houseFloat 5.600s ease-in-out infinite}
+ body[data-graphics=speed] .nestPicture img{animation:none}
+ @keyframes houseFloat{50%{transform:translateY(-7px)}}
+}

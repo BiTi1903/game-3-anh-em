@@ -29,6 +29,8 @@ export async function localRoutes(page,navigations=[],scripts=[]){
 // gone, `taken` are the saves that arrived.
 export const account=data=>({up:true,rev:1,data,taken:[]});
 export async function signIn(page,server){
+ // The map of doors greets a player once. A test of that map takes this note away.
+ await page.addInitScript(()=>{const note='anh3.doorMap.v1.'+'a'.repeat(24);if(!window.showDoorMap)localStorage.setItem(note,'1')});
  await page.route('**/api/profile',route=>{
   if(!server.up)return route.abort('internetdisconnected');
   const {op,...sent}=route.request().postDataJSON(),session='a'.repeat(24)+'.test';

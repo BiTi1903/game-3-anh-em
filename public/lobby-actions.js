@@ -21,7 +21,7 @@ export function lobbyActions(app){
   ui,user,$,modal,closed,earn,locked,goDoor,save,fmt,act,toast,tone,mix,owner,people,cloud,loadBloom,loadDuels,loadArena,openMode,openKitchen,openCaro,
   playPuzzle,mapsGarden,openMaze,drawHeader,refresh,close,panel,characters,openEditor,gunModNames,guns,skins,quests,compareGrowth,canTopup,topup,trade,
   wallet,profile,settings,help,maps,groupPhoto,schedule,perform,goHome,join,invitation,invite,showMembers,kick,copy,leave,launch,pause,home,again,spend,
-  selectBloom,loadTank,isles,visitFarm,openSide,modePicker,openBook,joinInvitation
+  selectBloom,loadTank,isles,visitFarm,openSide,modePicker,openBook,openDoors,joinInvitation
  }=app;
  const handlers={...cloud.actions,
   groupPhoto:()=>groupPhoto(),makeBooth:()=>perform('create',{},true),joinBooth(){join();ui.mode='joinPhoto'},
@@ -91,6 +91,7 @@ export function lobbyActions(app){
   exchange(n){if(trade(n||1))wallet()},
   compareGrowth,
   journey:()=>panel('Cấp nhân vật',journeyPanel(user,act,ic('star')),'journey'),
+  doorMap(){close();openDoors()},
   goalGo(i){close();goDoor(goals[i].feature,goals[i].id)},
   goalPin(i){pinGoal(user,goals[i].id);save();tone('guide');handlers.journey()},
   goalHint(){const goal=hintGoal(user);if(goal)return goDoor(goal.feature,goal.id);handlers.journey()},
@@ -135,7 +136,13 @@ export function lobbyActions(app){
   if(closed(({shoot:'map',practice:'map',bloomStart:'bloom',enterGarden:'maze',duel:'maze',raceMenu:'maze',greenhouse:'guard'})[a]||a))return;
   // A guest follows the host, so only the player's own choices are held back.
   const feature=featureOf(a);
-   if(feature&&!(ui.connection&&!owner())&&locked(feature)){tone('error');if(!modal.open||['modes','isles'].includes(ui.mode))handlers.journey();return}
+   if(feature&&!(ui.connection&&!owner())&&locked(feature)){
+    tone('error');
+    if(!modal.open||['modes','isles'].includes(ui.mode)){
+     if(feature==='nest'){close();openDoors({focus:feature})}else handlers.journey()
+    }
+    return
+   }
    // sound.js gives every button its press sound.
   handlers[a]?.(Number(b.dataset.id))
  });

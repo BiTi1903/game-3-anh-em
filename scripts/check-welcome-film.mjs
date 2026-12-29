@@ -4,6 +4,10 @@ import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {devices} from 'playwright-core';
 import {home,launchBrowser,localRoutes} from './local-pages.mjs';
+import {filmShown} from '../public/film-asset.js';
+
+// The film is put away for now. These tests wait for it to come back.
+const film={skip:!filmShown&&'the opening film is hidden'};
 
 let browser;
 before(async()=>{browser=await launchBrowser()});
@@ -77,7 +81,7 @@ const films=media=>media.filter(f=>f.endsWith('.mp4'));
 const anyFilm='**/intro/*.mp4*';
 
 for(const [name,w,h] of [['doc',390,844],['ngang',1280,720]]){
- test('The '+name+' film plays with audio to the end without a scrub or reload on rotation',async t=>{
+ test('The '+name+' film plays with audio to the end without a scrub or reload on rotation',film,async t=>{
   const {page,media}=await visitor(t,w,h);
   await network(page,{downlink:8});
   await page.goto(home);
@@ -109,7 +113,7 @@ for(const [name,w,h] of [['doc',390,844],['ngang',1280,720]]){
  })
 }
 
-test('Playback is held until the very last bytes have arrived',async t=>{
+test('Playback is held until the very last bytes have arrived',film,async t=>{
  const {page,media}=await visitor(t,390,844,{deviceScaleFactor:3});
  await network(page,{effectiveType:'4g',downlink:24});
  await page.addInitScript(()=>{
@@ -135,7 +139,7 @@ test('Playback is held until the very last bytes have arrived',async t=>{
  assert.deepEqual(films(media),['doc-1440.mp4'])
 });
 
-test('Metered and slow links still request only the 2K file on replay. Partial and low resolution responses never play',async t=>{
+test('Metered and slow links still request only the 2K file on replay. Partial and low resolution responses never play',film,async t=>{
  for(const [net,status] of [[{downlink:1.8},206],[{downlink:10,saveData:true},200]]){
   const {page,media}=await visitor(t,1280,720);
   await network(page,net);
@@ -151,7 +155,7 @@ test('Metered and slow links still request only the 2K file on replay. Partial a
  }
 });
 
-test('A device without a 2K decoder gets the Full HD film',async t=>{
+test('A device without a 2K decoder gets the Full HD film',film,async t=>{
  for(const honest of [true,false]){
   const {page,media}=await visitor(t,390,844);
   // One phone says so in advance, the other fails while opening the file.
@@ -168,7 +172,7 @@ test('A device without a 2K decoder gets the Full HD film',async t=>{
  }
 });
 
-test('The Full HD film is kept on the device and replays without a request, sideways and after the first visit too',async t=>{
+test('The Full HD film is kept on the device and replays without a request, sideways and after the first visit too',film,async t=>{
  for(const [name,w,h,fresh,honest] of [['ngang',1280,720,false,true],['doc',390,844,true,true],['doc',390,844,false,false]]){
   const {page,media}=await visitor(t,w,h,{},fresh);
   await page.addInitScript(()=>localStorage.setItem('anh3.installSeen','1'));
@@ -198,7 +202,7 @@ test('The Full HD film is kept on the device and replays without a request, side
  }
 });
 
-test('Room links and reduced motion skip all film downloads',async t=>{
+test('Room links and reduced motion skip all film downloads',film,async t=>{
  for(const query of ['?phong=ABCDEF','']){
   const {page,media}=await visitor(t,568,320,{reducedMotion:query?'no-preference':'reduce'},true);
   await page.goto(home+query);
@@ -208,7 +212,7 @@ test('Room links and reduced motion skip all film downloads',async t=>{
  }
 });
 
-test('The film can be left at any time and never blocks the first visit',async t=>{
+test('The film can be left at any time and never blocks the first visit',film,async t=>{
  // Playing, still loading and offline, by the button, Escape and Back.
  for(const [state,leave] of [['play','button'],['load','key'],['gone','back'],['gone','button']]){
   const {page,media}=await visitor(t,...(leave==='button'?[390,844]:[568,320]),{isMobile:true,hasTouch:true},true);
@@ -239,7 +243,7 @@ test('The film can be left at any time and never blocks the first visit',async t
  }
 });
 
-test('A missing film does not block sign-in',async t=>{
+test('A missing film does not block sign-in',film,async t=>{
  const {page,media}=await visitor(t,390,844);
  await network(page,{downlink:8});
  await page.route(anyFilm,r=>r.abort());
@@ -252,7 +256,7 @@ test('A missing film does not block sign-in',async t=>{
  await page.fill('#accountName','May')
 });
 
-test('A WebView blocking audio allows a fresh attempt from the film icon',async t=>{
+test('A WebView blocking audio allows a fresh attempt from the film icon',film,async t=>{
  const {page}=await visitor(t,568,320);
  await page.addInitScript(()=>{
   const play=HTMLMediaElement.prototype.play;
@@ -271,7 +275,7 @@ test('A WebView blocking audio allows a fresh attempt from the film icon',async 
  assert.equal(await page.locator('.warn').innerText(),'')
 });
 
-test('A stalled player releases the form and the movie element',async t=>{
+test('A stalled player releases the form and the movie element',film,async t=>{
  const {page}=await visitor(t,390,844);
  await page.addInitScript(()=>{
   HTMLMediaElement.prototype.play=()=>new Promise(()=>{});
@@ -287,7 +291,7 @@ test('A stalled player releases the form and the movie element',async t=>{
  await page.fill('#accountName','May')
 });
 
-test('First visit plays before the form, recovers blocked autoplay, and reloads without media',async t=>{
+test('First visit plays before the form, recovers blocked autoplay, and reloads without media',film,async t=>{
  const {page,media}=await visitor(t,390,844,{},true);
  await page.addInitScript(()=>{
   const play=HTMLMediaElement.prototype.play;
@@ -316,7 +320,7 @@ test('First visit plays before the form, recovers blocked autoplay, and reloads 
 });
 
 for(const name of ['iPhone 13','Pixel 7']){
- test('A first visit on '+name+' keeps the install guide closed until the film ends',async t=>{
+ test('A first visit on '+name+' keeps the install guide closed until the film ends',film,async t=>{
   const {page}=await visitor(t,390,664,{...devices[name]},true);
   await page.goto(home);
   await choose(page);
@@ -377,7 +381,7 @@ test('The install guide keeps its play button in reach before sign-in on every p
  }
 });
 
-test('A first install can retry a partial download and keeps the choice of extra files',async t=>{
+test('A first install can retry a partial download and keeps the choice of extra files',film,async t=>{
  const {page,media}=await visitor(t,844,390,{isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 Android Anh3Android/3.5.1'},true);
  await page.addInitScript(()=>localStorage.setItem('anh3.installSeen','1'));
  let broken=true;
@@ -425,7 +429,7 @@ test('A first install can retry a partial download and keeps the choice of extra
  assert.deepEqual(films(media),[],'The icon plays the kept copy')
 });
 
-test('A film download resumes after losing Wi-Fi, retries a damaged range and replays offline',async t=>{
+test('A film download resumes after losing Wi-Fi, retries a damaged range and replays offline',film,async t=>{
  const {page}=await visitor(t,390,844,{isMobile:true,hasTouch:true});
  await page.addInitScript(()=>localStorage.setItem('anh3.installSeen','1'));
  const data=await readFile('dist/github/intro/doc-1440.mp4');

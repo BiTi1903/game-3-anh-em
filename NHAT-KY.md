@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Lộ trình mở khóa đầu game, tạm ẩn phim mở đầu (PR 147)
+
+- Phim mở đầu tạm ẩn: bỏ nút ở màn đăng nhập, không hỏi, không tải. Tệp phim vẫn còn trong kho, bật lại bằng `filmShown` trong `film-asset.js`.
+- Người mới vào sảnh thấy bảng **Khám phá Đảo Bí Ẩn**: Tổ Ấm ở trên cùng kèm số EXP còn thiếu và các mốc nhà lớn dần, rồi bốn đảo, rồi từng trò theo cấp. Người chơi còn mục chưa mở thấy một lần. Cấp mở đọc từ số trong admin.
+- Tổ Ấm, Vườn Hộ Vệ, Danh Vọng, Xếp hạng, Máy ảnh và mọi trò trong Chọn trò hiện từ đầu, chưa đủ cấp thì có ổ khóa ghi cấp. Trước đây bị giấu đi. Chạm Tổ Ấm khi còn khóa thì mở lộ trình.
+- Người chơi cũ từ trước khi có mốc cấp vẫn mở hết như trước.
+- Chưa thử trên điện thoại thật.
+
 ## 29/12/2026 · Tổ Ấm: sửa theo bản rà soát e9ded1d (PR 146)
 
 - Xoay máy khi còn gợi ý góc thứ nhất: gợi ý đi theo nút camera, không che nút nào. Hết chỗ thì tự ẩn.

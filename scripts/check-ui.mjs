@@ -51,7 +51,7 @@ try{
  assert.equal(page.url(),invite);
  assert.deepEqual(navigations,['/dao-bi-an/','/dao-bi-an/']);
  // The checkbox's whole label is a target, not just its painted square.
- const signIn='#accountName,#gamePass,#forgot,.loginOptions label,#watchFilm,#installGame';
+ const signIn='#accountName,#gamePass,#forgot,.loginOptions label,#installGame';
  await reachable(signIn);
  for(const viewport of sizes){
   await page.setViewportSize(viewport);
@@ -76,14 +76,15 @@ try{
  assert.equal(await page.locator('#firstFit .firstTitle span').isVisible(),true);
  await click('#choosePin');
  // A new player gets a short guide and only the doors of level 1.
+ await reachable('#doorMap .doorFoot button');await click('#doorMap .doorFoot button');
  await click('#islandTour [data-tour=skip]');
  await reachable('#goal, #map, #menu [data-act=dress], #menu [data-act=quests]');
  await click('#isles');
- assert.match(await page.innerText('#hobbies [data-act=fish]'),/Cấp 5/);
+ assert.match(await page.innerText('#hobbies [data-act=fish]'),/Cấp\s+5/);
  await openIsle(page,'pets');
  await reachable('.journeyPanel [data-act=goalGo]');
  await click('#modal .exit');await click('#map');
- assert.equal(await page.locator('.gameShelf [data-act=map]').count(),0);
+ assert.match(await page.innerText('.gameShelf .lockedGame[data-act=map]'),/Mở ở cấp 9/);
  await click('#modal .exit');
  // The rest of this walk visits every screen, as a player from before the levels.
  await page.addInitScript(()=>{

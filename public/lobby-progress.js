@@ -10,6 +10,7 @@ import {levelOf} from './experience.js';
 import {offline,profileKey} from './profile.js';
 import {mayRise} from './nest-note.js';
 import {doorNeed} from './door-needs.js';
+import {mapSeen,seal} from './door-marks.js';
 import {doorNotes,doorOf,featureNames,featureOf,goals,isOpen,journeyHint,lockText,opensBetween,paced,settleGoals,spotOf,waitingGifts} from './journey.js';
 
 export function lobbyProgress(app){
@@ -39,32 +40,37 @@ export function lobbyProgress(app){
  // What can be played now comes first, a door that waits for something else last.
  const byReady=doors=>doors.toSorted((a,b)=>!!doorNeed(user,a,offline)-!!doorNeed(user,b,offline));
  function drawJourney(){
-  const lobby=$('#lobby'),chip=$('#goal'),hint=journeyHint(user);
-  lobby.dataset.hold=['ranks','cameraMenu'].filter(k=>!isOpen(user,featureOf(k))).join(' ');
+  const chip=$('#goal'),hint=journeyHint(user);
   drawGreenhouse();drawNest();drawFame();
   chip.hidden=!hint;
   if(chip.dataset.hint!==hint){chip.innerHTML=hint;chip.dataset.hint=hint}
  }
- // The gate of Vườn Hộ Vệ stands on the lawn once Vườn Hộ Vệ is open. Its sign needs
- // the tables of that game, so it is filled in a moment later.
+ // The gate of Vườn Hộ Vệ stands on the lawn from the start, with a lock until its level.
+ // Its sign needs the tables of that game, so it is filled in a moment later.
  async function drawGreenhouse(){
   const door=$('#greenhouse');
-  door.hidden=!isOpen(user,'guard')||site.closed.includes('guard');
+  door.hidden=site.closed.includes('guard');
   if(door.hidden)return;
+  if(seal(door,user,'guard')){
+   door.querySelector('.gateSign').innerHTML='<em>Vườn Hộ Vệ</em>';door.setAttribute('aria-label',lockText('guard'));return
+  }
   const {doorSign}=await import('./guard-door.js'),{title,goal,gift,lit}=doorSign(user),mark=door.querySelector('.lit');
-  door.lastElementChild.innerHTML='<em>Vườn Hộ Vệ</em><b>'+title+'<i> · '+goal+'</i></b>'+(gift?'<small class="gift">'+gift+'</small>':'');
+  door.querySelector('.gateSign').innerHTML='<em>Vườn Hộ Vệ</em><b>'+title+'<i> · '+goal+'</i></b>'+(gift?'<small class="gift">'+gift+'</small>':'');
   door.setAttribute('aria-label','Vườn Hộ Vệ. '+[title,goal,gift].filter(Boolean).join('. '));
   mark.hidden=lit<0;if(lit>=0)mark.src='art/guard-mark'+lit+'.webp'
  }
  // Sảnh Danh Vọng in the dock, which is drawn again with every menu.
+ // What the level has not opened stays in the dock with a lock.
  function drawFame(){
-  const door=$('#fameDoor');
-  if(door)door.hidden=offline||!isOpen(user,featureOf('fame'))||site.closed.includes('fame')
+  const door=$('#fameDoor'),ranks=$('#menu [data-act=ranks]');
+  if(door)door.hidden=offline||site.closed.includes('fame');
+  for(const b of [door,ranks,$('#soloCamera')])if(b)seal(b,user,featureOf(b.dataset.act))
  }
  // Tổ Ấm on the lawn: its badge says that a guest or a new house waits there.
  function drawNest(){
   const door=$('#nest'),home=user.nest;
-  door.hidden=!isOpen(user,'nest')||site.closed.includes('nest');
+  door.hidden=site.closed.includes('nest');
+  if(seal(door,user,'nest')){door.querySelector('.badge').hidden=true;door.title=door.ariaLabel=lockText('nest');return}
   const rise=!!home&&mayRise(profileKey(),home,user.coins),gift=!home?'Nhận nhà mới':rise?'Nhà lên cấp được rồi':home.day!==gameDate()?'Có khách ghé chơi':'',badge=door.querySelector('.badge');
   badge.hidden=!gift;badge.textContent=rise?'↑':'1';badge.classList.toggle('rise',rise);
   door.title=door.ariaLabel='Tổ Ấm. '+(gift||'Nhà cấp '+home.level)
@@ -133,5 +139,14 @@ export function lobbyProgress(app){
    })
   })
  }
- return {resetMissions,earn,drawFame,drawNest,locked,showDoors,goDoor,save,openBook};
+ // The map of every door. `after`: what follows when the player just closes it.
+ function openDoors({intro=false,focus,after}={}){
+  openMode(()=>import('./door-map.js'),m=>{
+   mapSeen(profileKey());
+   m.doorMap(user,{intro,focus,offline,tone}).then(answer=>{
+    if(answer==='goal')app.handlers.journey();else if(answer)goDoor(answer);else after?.()
+   })
+  })
+ }
+ return {openDoors,resetMissions,earn,drawFame,drawNest,locked,showDoors,goDoor,save,openBook};
 }

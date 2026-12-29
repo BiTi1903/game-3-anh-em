@@ -100,8 +100,8 @@
 #lobby #greenhouse[hidden]{display:none}
 #greenhouse img{position:relative;display:block;width:100%;height:auto;pointer-events:none;transition:translate .28s var(--out)}
 #greenhouse .lit{position:absolute;left:-7%;bottom:62%;width:36%}#greenhouse .lit[hidden]{display:none}
-#greenhouse span{position:relative;display:grid;justify-items:center;width:max-content;max-width:calc(var(--house) * 1.16);margin:-14% 50% 0;text-wrap:balance;translate:-50% 0;left:0;padding:4px 9px 5px;border-radius:12px;background:#fffbea;color:var(--ui-text);font:750 clamp(12.5px,calc(var(--house) * .1),17px)/1.2 Nunito;text-align:center}
-#greenhouse span:empty{display:none}#greenhouse em{font-weight:900}#greenhouse :is(i,em){font-style:normal}
+#greenhouse .gateSign{position:relative;display:grid;justify-items:center;width:max-content;max-width:calc(var(--house) * 1.16);margin:-14% 50% 0;text-wrap:balance;translate:-50% 0;left:0;padding:4px 9px 5px;border-radius:12px;background:#fffbea;color:var(--ui-text);font:750 clamp(12.5px,calc(var(--house) * .1),17px)/1.2 Nunito;text-align:center}
+#greenhouse .gateSign:empty{display:none}#greenhouse em{font-weight:900}#greenhouse :is(i,em){font-style:normal}
 #greenhouse b{font-weight:700;color:#ffebbb}#greenhouse small{font-size:max(12px,.88em)}#greenhouse .gift{color:#ffbdcc}
 
 /* Tổ Ấm, small, in the space beside the player. */
@@ -109,7 +109,7 @@
 #lobby #nest[hidden]{display:none}
 /* The picture has a clear rim, so it is drawn larger than its button. */
 #nest img{display:block;width:100%;height:auto;scale:1.22;transform-origin:50% 100%;pointer-events:none;transition:translate .28s var(--out)}
-#nest span{position:relative;display:block;width:max-content;margin:-14% 50% 0;translate:-50% 0;padding:3px 8px 4px;border-radius:12px;background:#fffbea;color:var(--ui-text);font:750 clamp(12.5px,calc(var(--nest) * .12),17px)/1.2 Nunito;white-space:nowrap}
+#nest .gateSign{position:relative;display:block;width:max-content;margin:-14% 50% 0;translate:-50% 0;padding:3px 8px 4px;border-radius:12px;background:#fffbea;color:var(--ui-text);font:750 clamp(12.5px,calc(var(--nest) * .12),17px)/1.2 Nunito;white-space:nowrap}
 
 /* Dock */
 #dock{grid-area:dock;display:flex;align-self:end;justify-self:start;z-index:3;min-width:0;padding:4px;border-radius:20px;border:0;background:var(--plate)}
@@ -207,14 +207,14 @@
 /* A small dot stands for the line about a prize where only the name fits. */
 @media(orientation:portrait),(orientation:landscape) and (max-width:900px),(orientation:landscape) and (max-height:469px){
  #lobby #greenhouse:has(.gift)::after{content:'';position:absolute;right:4%;top:8%;width:11px;height:11px;border:2px solid #fff;border-radius:50%;background:#d42b50}
- #greenhouse span{max-width:none;white-space:nowrap}
+ #greenhouse .gateSign{max-width:none;white-space:nowrap}
 }
 @media(orientation:landscape) and (max-width:900px),(orientation:landscape) and (max-height:469px){
  #lobby{--isle:min(23vw,38dvh);--house:min(16vw,24dvh);--nest:min(14vw,23dvh)}
  #lobby #isles{align-self:end;margin:0 0 calc(var(--dock-h) + var(--gap) + 4px)}
  #greenhouse :is(small,b){display:none}
  #greenhouse em{display:block}
- #greenhouse span{margin-top:-10%}
+ #greenhouse .gateSign{margin-top:-10%}
  /* Joining and opening a room share one line. */
  #lobby aside{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
  #lobby aside>:is(#goal,#party),#lobby #map:has(~#play[hidden]),#lobby #map[hidden]~#play{grid-column:1/-1}
@@ -226,7 +226,7 @@
  #lobby aside>#party.solo .joinCode,#lobby aside>#play[data-act=create]{font-size:clamp(13px,3.4vh,16px);padding:0 4px;min-height:44px}
 }
 @media(orientation:landscape) and (max-width:700px){
- #lobby :is(#isles .placeName,#greenhouse span){padding-inline:7px;font-size:12.5px;letter-spacing:-.02em}
+ #lobby :is(#isles .placeName,#greenhouse .gateSign){padding-inline:7px;font-size:12.5px;letter-spacing:-.02em}
  #lobby aside>#party.solo .joinCode,#lobby aside>#play[data-act=create]{font-size:12px;letter-spacing:-.03em;padding:0}
  #lobby #plazaChat .plazaToggle{width:44px;padding:0;gap:0;font-size:0}
 }
@@ -255,7 +255,7 @@
  #lobby :is(#isles,#greenhouse,#nest){grid-row:3;justify-self:center;align-self:center}
  #lobby #nest{grid-column:2}
  #nest img{scale:1.14}
- #lobby :is(#isles .placeName,#greenhouse span,#nest span){padding:3px 5px;font-size:clamp(12px,3.5vw,17px);letter-spacing:-.02em}
+ #lobby :is(#isles .placeName,#greenhouse .gateSign,#nest .gateSign){padding:3px 5px;font-size:clamp(12px,3.5vw,17px);letter-spacing:-.02em}
  #greenhouse :is(small,b){display:none}
  #greenhouse em{display:block}
  #lobby aside{grid-template-columns:1.25fr 1fr}
@@ -278,7 +278,7 @@
 @media(orientation:landscape) and (max-height:365px){
  #lobby{--isle:min(21vw,32dvh)}
  #lobby:has(#goal:not([hidden])){--house:clamp(44px,100dvh - 278px,66px);--nest:var(--house)}
- #lobby:has(#goal:not([hidden])) :is(#nest,#greenhouse) span{margin-top:-21%}
+ #lobby:has(#goal:not([hidden])) :is(#nest,#greenhouse) .gateSign{margin-top:-21%}
  #lobby:has(#goal:not([hidden])) #greenhouse{margin-right:calc(46px - var(--house) / 2)}
  #lobby:has(#goal:not([hidden])) #nest{margin-right:calc(135px - var(--house) / 2)}
  #lobby #greenhouse{margin-right:5px}
