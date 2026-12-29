@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=0ae8c5f801bf';
+import * as T from './three.module.min.js?v=edee0c5ab7df';
 // The world far below and around the islands of Tổ Ấm: a valley with a river, lakes,
 // fields and woods, and mountains that rise out of the mist around it. One mesh and one
 // draw. Its colours follow the sky, so at night it is a dark shape with a few lit
@@ -33,8 +33,8 @@ void main(){
  float woods=clamp(max(vKind.y,smoothstep(.40,.50,big+wood*.10-.05)),0.,1.);
  vec3 c=mix(field,uWood*(.36+.86*wood+.42*n2(vAt.xz*.22+5.)),woods);
  c=mix(c,vec3(.50,.52,.66)*(.8+.34*n2(vAt.xz*vec2(.35,.35)+vAt.y*.4)),smoothstep(.25,.7,vKind.z+wood*.22));
- c=mix(c,vec3(.94,.96,1.),max(smoothstep(.45,.8,vKind.w+wood*.2),uSnow*(1.-vKind.x)*.78*smoothstep(.2,.7,n.y+wood*.3)));
- float lit=.52+.62*max(0.,dot(n,uSunAt));c*=mix(vec3(lit),uSun*lit,.55);
+ c=mix(c,vec3(.94,.96,1.),max(smoothstep(.45,.8,vKind.w+wood*.2+(n2(vAt.xz*.085+17.)-.5)*1.5*(1.-vKind.w*vKind.w*.6)*smoothstep(.02,.3,vKind.w)-smoothstep(.75,.35,n.y)*.45),uSnow*(1.-vKind.x)*.78*smoothstep(.2,.7,n.y+wood*.3)));
+ float lit=.42+.76*max(0.,dot(n,uSunAt));c*=mix(vec3(lit),uSun*lit,.55);
  // Still water carries the sky: pale over the sand, deeper towards the middle, with
  // slow bands of light. A strip of sand runs around it. At night it holds the glow above.
  float edge=shore(vAt.xz)+(n2(vAt.xz*.32)-.5)*.13,wet=1.-smoothstep(.93,.97,edge),deep=1.-smoothstep(.35,.95,edge);
@@ -49,7 +49,7 @@ void main(){
  // Mist lies in the valley and thickens with distance, so every range is paler than the one before.
  float bank=n2(vAt.xz*.028+vec2(uTime*.011,0.)),low=smoothstep(-34.,-58.,high)*(.02+.26*bank*bank*1.6),away=smoothstep(92.,275.,vFar);
  vec3 air=mix(uLow,uSky,.38*(1.-uNight))*mix(1.,.86,uNight);
- float haze=clamp(low+away*.56+uGrey*.2+uFog*.6,0.,.97);c=mix(c,air,haze*mix(1.,.62,uNight));
+ float haze=clamp(low*.75+away*.4+uGrey*.2+uFog*.6,0.,.97);c=mix(c,air,haze*mix(1.,.62,uNight));
  gl_FragColor=vec4(c,uShow*smoothstep(1.,.8,r)*(1.-uFog*.55));
  #include <colorspace_fragment>
 }`;

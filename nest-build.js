@@ -1,17 +1,17 @@
-import {finish} from './steps.js?v=0ae8c5f801bf';
-import * as T from './three.module.min.js?v=0ae8c5f801bf';
-import {kit,shade} from './nest-kit.js?v=0ae8c5f801bf';
-import {blaze,scallop} from './nest-tower-parts.js?v=0ae8c5f801bf';
-import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=0ae8c5f801bf';
-import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=0ae8c5f801bf';
-import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=0ae8c5f801bf';
-import {seamless} from './nest-basins.js?v=0ae8c5f801bf';
-import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=0ae8c5f801bf';
-import {bodyOf} from './nest-motion.js?v=0ae8c5f801bf';
-import {dress} from './nest-paint.js?v=0ae8c5f801bf';
-import {growRim} from './nest-rim.js?v=0ae8c5f801bf';
-import {growTerraces} from './nest-terraces.js?v=0ae8c5f801bf';
-import {frontsOf,gapOf} from './nest-fronts.js?v=0ae8c5f801bf';
+import {finish} from './steps.js?v=edee0c5ab7df';
+import * as T from './three.module.min.js?v=edee0c5ab7df';
+import {kit,shade} from './nest-kit.js?v=edee0c5ab7df';
+import {blaze,scallop} from './nest-tower-parts.js?v=edee0c5ab7df';
+import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=edee0c5ab7df';
+import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=edee0c5ab7df';
+import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=edee0c5ab7df';
+import {seamless} from './nest-basins.js?v=edee0c5ab7df';
+import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=edee0c5ab7df';
+import {bodyOf} from './nest-motion.js?v=edee0c5ab7df';
+import {dress} from './nest-paint.js?v=edee0c5ab7df';
+import {growRim} from './nest-rim.js?v=edee0c5ab7df';
+import {growTerraces} from './nest-terraces.js?v=edee0c5ab7df';
+import {frontsOf,gapOf} from './nest-fronts.js?v=edee0c5ab7df';
 // Turns a plan into walls, floors, a roof and the island below it.
 // The top of a wall that is cut low is darker than snow and white tiles behind it.
 const cutTop=0xd3bfa3,half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
@@ -203,6 +203,8 @@ export function buildWalls(home,f,rooms,{tall,paint,low}){
     for(const [a,b] of form&&opened(form)?[[from,.05],[.95,to]]:[[from,to]])if(b-a>.01)k.box((a+b)/2,0,(d?-side:side)*(half+deep/2),b-a,h,deep,c,.008);
     if(up&&indoor)k.box(mid,wallHigh-.07,(d?-side:side)*(half+.014),len,clear?.03:.055,.028,own||trim,.01)
    }
+   // A sill under the leaf, or the lawn shows through below it.
+   if(form&&isDoor(w)&&!bare(form))k.box(.5,0,0,.9,.021,thick+.02,[shade(openings[o].color??0x9a6a42,-.22),'wood'],.004);
    if(form)frame(k,o,high)
   });
   if(isDoor(w)&&up&&!bare(openings[o].form)){
@@ -333,10 +335,10 @@ function roofMaterial(style,color,low){
   const c=document.createElement('canvas');c.width=c.height=256;(rareTiles[look]||manorTiles[look])(c.getContext('2d'),256,roofColors[color][1]);
   const o={map:texture(c),side:T.DoubleSide,...(look==='glass'||look==='crystal'?{transparent:true,depthWrite:false}:{})},[roughness,metalness,shiny=.9]={palace:[.38,.1],gold:[.26,.72],cream:[.24,0],glass:[.08,.1],...manorShine}[look];
   if(manorEmber[look])Object.assign(o,{emissive:0xffffff,emissiveIntensity:manorEmber[look],emissiveMap:o.map});
-  const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness,metalness,envMapIntensity:look==='gold'?1.5:shiny}),{air:look==='glass'?'':'roof'});roofMats.set(id,m);return m
+  const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,bumpMap:o.map,bumpScale:1.8,roughness,metalness,envMapIntensity:look==='gold'?1.5:shiny}),{air:look==='glass'?'':'roof'});roofMats.set(id,m);return m
  }
  const tone=roofColors[color][1],o={map:texture(shingles(roofs[style].form,low&&tone)),color:low?0xffffff:tone,side:T.DoubleSide};
- const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness:.72,metalness:0,envMapIntensity:.6}),{air:'roof'});roofMats.set(id,m);return m
+ const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,bumpMap:o.map,bumpScale:3.6,roughness:.62,metalness:0,envMapIntensity:.7}),{air:'roof'});roofMats.set(id,m);return m
 }
 // Give a finished roof another colour. False when more than its tiles has to change.
 export function recolour(roof,style,color,low){

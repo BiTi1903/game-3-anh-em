@@ -1,21 +1,21 @@
 // The other games of the lobby. Each one is loaded when it is first opened.
-import {updateMenu} from './site.js?v=0ae8c5f801bf';
-import {gameMenu,shelfNav} from './game-menu.js?v=0ae8c5f801bf';
-import {offline} from './profile.js?v=0ae8c5f801bf';
+import {updateMenu} from './site.js?v=edee0c5ab7df';
+import {gameMenu,shelfNav} from './game-menu.js?v=edee0c5ab7df';
+import {offline} from './profile.js?v=edee0c5ab7df';
 
 export function lobbyGames(app){
  const {ui,user,$,modal,closed,playerName,earn,save,esc,act,toast,tone,me,owner,people,cloud,openMode,party,refresh,close,panel,copy}=app;
- async function loadBloom(){return ui.bloom??=await import('./bloom.js?v=0ae8c5f801bf')}
+ async function loadBloom(){return ui.bloom??=await import('./bloom.js?v=edee0c5ab7df')}
  async function loadKitchen(){
-  const {bootKitchen}=await import('./kitchen.js?v=0ae8c5f801bf');
+  const {bootKitchen}=await import('./kitchen.js?v=edee0c5ab7df');
   return ui.kitchen??=bootKitchen({cloud,offline,copy,inviteOnline:()=>app.plaza.pickFriends(),request:extra=>app.call('pantry',extra),groupPhoto:app.groupPhoto,earn,me,people,playerName,roomCode:()=>ui.connection?.code,user,save,panel,close,toast,chime:()=>tone('sold'),tone,esc,onBack:()=>{$('#lobby').hidden=false;refresh();cloud.resume?.()}});
  }
  async function loadDuels(){
-  const {bootDuels}=await import('./duels.js?v=0ae8c5f801bf');
+  const {bootDuels}=await import('./duels.js?v=edee0c5ab7df');
   return ui.duels??=bootDuels({user,save:()=>{save();if(offline)party()},panel,close,tone,toast,esc,inviteOnline:()=>app.plaza.pickFriends(),busy:()=>ui.busy||ui.running||!!ui.connection&&!owner()});
  }
  async function loadArena(){
-  return ui.arena??=await import('./play.js?v=0ae8c5f801bf')
+  return ui.arena??=await import('./play.js?v=edee0c5ab7df')
  }
  const openKitchen=(key,wish=null)=>!closed('kitchen')&&openMode(loadKitchen,game=>game.menu(key,wish));
  const openCaro=key=>!closed('caro')&&openMode(loadDuels,game=>game.room(key));
@@ -23,7 +23,7 @@ export function lobbyGames(app){
   if(ui.running||ui.busy)return;
   close();ui.busy=true;
   try{
-   const {bootColor}=await import('./color-game.js?v=0ae8c5f801bf');
+   const {bootColor}=await import('./color-game.js?v=edee0c5ab7df');
    ui.puzzles??=bootColor({user,save,toast,tone,onBack:()=>{$('#lobby').hidden=false;refresh();cloud.resume?.()}});
    if(!ui.running&&!$('#lobby').hidden)ui.puzzles.openColor()
   }catch{toast('Chưa tải được trò chơi. Thử lại nhé.')}

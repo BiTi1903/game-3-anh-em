@@ -1,17 +1,17 @@
-import * as T from './three.module.min.js?v=0ae8c5f801bf';
-import {bridges,items,isStair} from './nest-data.js?v=0ae8c5f801bf';
-import {kit} from './nest-kit.js?v=0ae8c5f801bf';
-import {model} from './nest-models.js?v=0ae8c5f801bf';
-import {bodyOf} from './nest-motion.js?v=0ae8c5f801bf';
-import {islandSteps,buildFloor,buildWalls,buildRoof,lampPicture,dayPicture,tallRule,wallSides,freeGroup} from './nest-build.js?v=0ae8c5f801bf';
-import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=0ae8c5f801bf';
-import {leafy,roofPicture} from './nest-sky.js?v=0ae8c5f801bf';
-import {loadClay} from './nest-sculpt.js?v=0ae8c5f801bf';
-import {buildMeadow,yardGlow} from './nest-meadow.js?v=0ae8c5f801bf';
-import {deeper} from './nest-fronts.js?v=0ae8c5f801bf';
-import {cornerMesh} from './nest-season.js?v=0ae8c5f801bf';
-import {stageOf} from './nest-finds.js?v=0ae8c5f801bf';
-import {sips} from './nest-loading.js?v=0ae8c5f801bf';
+import * as T from './three.module.min.js?v=edee0c5ab7df';
+import {bridges,items,isStair} from './nest-data.js?v=edee0c5ab7df';
+import {kit} from './nest-kit.js?v=edee0c5ab7df';
+import {model} from './nest-models.js?v=edee0c5ab7df';
+import {bodyOf} from './nest-motion.js?v=edee0c5ab7df';
+import {islandSteps,buildFloor,buildWalls,buildRoof,lampPicture,dayPicture,tallRule,wallSides,freeGroup} from './nest-build.js?v=edee0c5ab7df';
+import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=edee0c5ab7df';
+import {leafy,roofPicture} from './nest-sky.js?v=edee0c5ab7df';
+import {loadClay} from './nest-sculpt.js?v=edee0c5ab7df';
+import {buildMeadow,yardGlow} from './nest-meadow.js?v=edee0c5ab7df';
+import {deeper} from './nest-fronts.js?v=edee0c5ab7df';
+import {cornerMesh} from './nest-season.js?v=edee0c5ab7df';
+import {stageOf} from './nest-finds.js?v=edee0c5ab7df';
+import {sips} from './nest-loading.js?v=edee0c5ab7df';
 // The islands beside a home and the bridges that lead to them. A home stands in
 // the middle of its own world, so a player who crosses is moved, together with
 // the camera, by the distance between the two homes and never notices.

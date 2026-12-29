@@ -1,3 +1,3 @@
-import {options} from './closet.js?v=0ae8c5f801bf';
+import {options} from './closet.js?v=edee0c5ab7df';
 // The species names by permanent pet id. Id 0 is no pet.
 export const petNames=options.find(o=>o.slot===32).list;

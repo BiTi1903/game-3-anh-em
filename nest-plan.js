@@ -1,6 +1,6 @@
-import {skins,levels,maxFloors} from './nest-data.js?v=0ae8c5f801bf';
-import {encodePath} from './nest-paths.js?v=0ae8c5f801bf';
-import {frontAt,frontsOf} from './nest-fronts.js?v=0ae8c5f801bf';
+import {skins,levels,maxFloors} from './nest-data.js?v=edee0c5ab7df';
+import {encodePath} from './nest-paths.js?v=edee0c5ab7df';
+import {frontAt,frontsOf} from './nest-fronts.js?v=edee0c5ab7df';
 // How a plan of Tổ Ấm is written down: walls, floors and pieces, and how often each
 // finish is used. nest-rules.js and nest-manors.js both stand on this file, and it
 // needs neither of them.

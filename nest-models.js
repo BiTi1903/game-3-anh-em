@@ -1,19 +1,19 @@
-import {kit,shade} from './nest-kit.js?v=0ae8c5f801bf';
-import {items,rideSpeed,tints,woods} from './nest-data.js?v=0ae8c5f801bf';
-import {trim} from './nest-stars.js?v=0ae8c5f801bf';
-import {isRow} from './nest-rows.js?v=0ae8c5f801bf';
-import {wonders} from './nest-wonders.js?v=0ae8c5f801bf';
-import {tourers} from './nest-cars.js?v=0ae8c5f801bf';
-import {supers} from './nest-supers.js?v=0ae8c5f801bf';
-import {outdoor} from './nest-outdoor.js?v=0ae8c5f801bf';
-import {cuts} from './nest-cuts.js?v=0ae8c5f801bf';
-import {jewels} from './nest-jewels.js?v=0ae8c5f801bf';
-import {instruments} from './nest-instruments.js?v=0ae8c5f801bf';
-import {scenery} from './nest-scenery.js?v=0ae8c5f801bf';
-import {pools} from './nest-pools.js?v=0ae8c5f801bf';
-import {regal} from './nest-regal.js?v=0ae8c5f801bf';
-import {cosy} from './nest-cosy.js?v=0ae8c5f801bf';
-import {treats} from './nest-treats.js?v=0ae8c5f801bf';
+import {kit,shade} from './nest-kit.js?v=edee0c5ab7df';
+import {items,rideSpeed,tints,woods} from './nest-data.js?v=edee0c5ab7df';
+import {trim} from './nest-stars.js?v=edee0c5ab7df';
+import {isRow} from './nest-rows.js?v=edee0c5ab7df';
+import {wonders} from './nest-wonders.js?v=edee0c5ab7df';
+import {tourers} from './nest-cars.js?v=edee0c5ab7df';
+import {supers} from './nest-supers.js?v=edee0c5ab7df';
+import {outdoor} from './nest-outdoor.js?v=edee0c5ab7df';
+import {cuts} from './nest-cuts.js?v=edee0c5ab7df';
+import {jewels} from './nest-jewels.js?v=edee0c5ab7df';
+import {instruments} from './nest-instruments.js?v=edee0c5ab7df';
+import {scenery} from './nest-scenery.js?v=edee0c5ab7df';
+import {pools} from './nest-pools.js?v=edee0c5ab7df';
+import {regal} from './nest-regal.js?v=edee0c5ab7df';
+import {cosy} from './nest-cosy.js?v=edee0c5ab7df';
+import {treats} from './nest-treats.js?v=edee0c5ab7df';
 // How every piece of Tổ Ấm looks. A model faces +z, stands on y=0 and fits the
 // size in nest-data.js. `a` is the colour a player may change, `w` its wood.
 const W=0xfbf7f0,K=0x3b3a42,cream=0xffefd6,G=[0xf0b94a,'metal'],S=[0xc9d1d8,'metal'],D=[0x5c626c,'metal'],leaf1=0x5fae62,leaf2=0x3f8a55,leaf3=0x8bc96b,bark=0x8a5f3e,soil=0x6b4a35,clayPot=0xd98d62,red=0xd8453d,sun=0xffcf4d;
@@ -292,7 +292,7 @@ export const models={
  rugcloud:[0xfafcff,0,(k,p)=>{k.at(0,0,-.05,{rx:-pi/2},()=>{k.slab(0,0,0,'cloud',2.2,1.75,.016,cloth(lilac(p.a)),.004);k.slab(0,.01,.006,'cloud',2.04,1.58,.014,cloth(p.a),.004)})}],
  rugflower:[0xffa9bd,0,(k,p)=>{k.at(0,0,0,{rx:-pi/2},()=>{k.slab(0,0,0,'flower',1.8,1.8,.014,cloth(p.a),.004);k.slab(0,0,.006,'flower',1.34,1.34,.011,cloth(p.al),.003);k.dot(0,0,.021,.26,cloth(sun),26)})}],
  rugroyal:[0x9c3a48,0,(k,p)=>{const g=0xe0b45c,n=0x33456b;k.box(0,0,0,2.8,.013,1.9,cloth(p.ad),.005);k.box(0,0,0,2.68,.0155,1.78,cloth(g),.003);k.box(0,0,0,2.6,.017,1.7,cloth(n),.003);k.box(0,0,0,2.2,.0185,1.3,cloth(g),.003);k.box(0,0,0,2.14,.02,1.24,cloth(p.a),.003);k.at(0,.021,0,{rx:-pi/2},()=>{gem(k,0,0,0,.72,cloth(g),.5);gem(k,0,0,.001,.64,cloth(n),.44);k.slab(0,0,.001,'flower',.44,.44,.002,cloth(p.al),0);k.dot(0,0,.004,.07,cloth(g),12);corners(.82,.42,(x,y)=>{k.slab(x,y,0,'flower',.26,.26,.002,cloth(g),0);k.dot(x,y,.003,.05,cloth(n),10)});for(let i=0;i<10;i++)for(const s of sides)gem(k,-1.08+i*.24,s*.755,-.003,.05,cloth(p.al));for(let i=0;i<6;i++)for(const s of sides)gem(k,s*1.2,-.52+i*.21,-.003,.05,cloth(p.al))});for(let i=0;i<28;i++)for(const s of sides)k.box(s*1.42,0,-.9+i*.066,.05,.008,.022,cream,.003)}],
- rugbear:[0xc99466,0,(k,p)=>{k.ball(0,.012,.08,.56,.022,.6,cloth(p.a),26);for(const s of sides){k.at(s*.58,.012,-.28,{ry:s*.9},()=>k.ball(0,0,0,.15,.02,.3,cloth(p.a),14));k.at(s*.52,.012,.6,{ry:-s*.6},()=>k.ball(0,0,0,.15,.02,.28,cloth(p.a),14))}k.ball(0,.05,-.62,.28,.09,.24,cloth(p.a),18);for(const s of sides){k.ball(s*.2,.08,-.8,.08,.05,.07,cloth(p.a),10);k.ball(s*.2,.1,-.79,.045,.035,.04,cloth(p.al),9);k.ball(s*.1,.125,-.6,.02,.015,.022,K,8)}k.ball(0,.11,-.48,.11,.045,.085,cloth(p.al),12);k.ball(0,.15,-.44,.035,.02,.025,K,8);k.ball(0,.014,.1,.36,.024,.4,cloth(p.al),20)}],
+ rugbear:[0xc99466,0,(k,p)=>{k.ball(0,.012,.08,.56,.022,.6,cloth(p.a),26);for(const s of sides){k.at(s*.46,.012,-.26,{ry:s*.9},()=>k.ball(0,0,0,.15,.02,.3,cloth(p.a),14));k.at(s*.37,.012,.5,{ry:-s*.6},()=>k.ball(0,0,0,.15,.02,.28,cloth(p.a),14))}k.ball(0,.05,-.62,.28,.09,.24,cloth(p.a),18);for(const s of sides){k.ball(s*.2,.08,-.8,.08,.05,.07,cloth(p.a),10);k.ball(s*.2,.1,-.79,.045,.035,.04,cloth(p.al),9);k.ball(s*.1,.125,-.6,.02,.015,.022,K,8)}k.ball(0,.11,-.48,.11,.045,.085,cloth(p.al),12);k.ball(0,.15,-.44,.035,.02,.025,K,8);k.ball(0,.014,.1,.36,.024,.4,cloth(p.al),20)}],
  rugrun:[0xa8364a,0,(k,p)=>{k.box(0,0,0,3,.013,.8,cloth(0xe0b45c),.004);k.box(0,0,0,2.96,.0155,.7,cloth(p.a),.003);k.at(0,.0165,0,{rx:-pi/2},()=>{for(let i=0;i<9;i++)gem(k,-1.28+i*.32,0,0,.12,cloth(i%2?p.al:0xe0b45c),.2)})}],
  mat:[0xb99a6a,0,(k,p)=>{k.box(0,0,0,.8,.018,.5,cloth(p.a),.006);k.box(0,0,0,.7,.0195,.4,cloth(p.al),.003);k.at(0,.02,.02,{rx:-pi/2},()=>{k.slab(-.0,.02,0,'heart',.2,.2,.003,cloth(red),0);for(const s of sides)k.dot(s*.22,0,.001,.035,cloth(p.ad),10)})}],
 

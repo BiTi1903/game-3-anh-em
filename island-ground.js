@@ -1,13 +1,13 @@
 // The ground of an island: its trees and houses, baked once and shown behind the pets.
 // Also the photo of the island and the plan under the building sheet.
-import * as T from './three.module.min.js?v=0ae8c5f801bf';
-import {group} from './models.js?v=0ae8c5f801bf';
-import {offscreen} from './preview-queue.js?v=0ae8c5f801bf';
-import {terrainPadding,terrainWindow} from './terrain-view.js?v=0ae8c5f801bf';
-import {buildIsland} from './pet-islands.js?v=0ae8c5f801bf';
-import {castLight,stuffLook,stuffs,taps} from './clay-looks.js?v=0ae8c5f801bf';
-import {islandEffects} from './island-fx.js?v=0ae8c5f801bf';
-import {readyModel} from './model-store.js?v=0ae8c5f801bf';
+import * as T from './three.module.min.js?v=edee0c5ab7df';
+import {group} from './models.js?v=edee0c5ab7df';
+import {offscreen} from './preview-queue.js?v=edee0c5ab7df';
+import {terrainPadding,terrainWindow} from './terrain-view.js?v=edee0c5ab7df';
+import {buildIsland} from './pet-islands.js?v=edee0c5ab7df';
+import {castLight,stuffLook,stuffs,taps} from './clay-looks.js?v=edee0c5ab7df';
+import {islandEffects} from './island-fx.js?v=edee0c5ab7df';
+import {readyModel} from './model-store.js?v=edee0c5ab7df';
 
 export function islandGround(app){
  const {canvas,small,renderer,scene,camera,detail,actors,distant,terrainKit,view,pending,atlas}=app;

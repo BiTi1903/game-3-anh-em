@@ -1,13 +1,13 @@
-import * as T from './three.module.min.js?v=0ae8c5f801bf';
-import {kit,shade} from './nest-kit.js?v=0ae8c5f801bf';
-import {grounds} from './nest-data.js?v=0ae8c5f801bf';
-import {lotOf} from './nest-rules.js?v=0ae8c5f801bf';
-import {dress} from './nest-paint.js?v=0ae8c5f801bf';
-import {skinCanvas,texture} from './nest-skins.js?v=0ae8c5f801bf';
-import {rimLights} from './nest-rim.js?v=0ae8c5f801bf';
-import {terraceLights} from './nest-terraces.js?v=0ae8c5f801bf';
-import {frontDoors,yardMap,yardPath,yardStamp,yardWays,squareLamps,onWay,wayLamps,yardLights,themeOf} from './nest-ways.js?v=0ae8c5f801bf';
-import {layPath} from './nest-lanes.js?v=0ae8c5f801bf';
+import * as T from './three.module.min.js?v=edee0c5ab7df';
+import {kit,shade} from './nest-kit.js?v=edee0c5ab7df';
+import {grounds} from './nest-data.js?v=edee0c5ab7df';
+import {lotOf} from './nest-rules.js?v=edee0c5ab7df';
+import {dress} from './nest-paint.js?v=edee0c5ab7df';
+import {skinCanvas,texture} from './nest-skins.js?v=edee0c5ab7df';
+import {rimLights} from './nest-rim.js?v=edee0c5ab7df';
+import {terraceLights} from './nest-terraces.js?v=edee0c5ab7df';
+import {frontDoors,yardMap,yardPath,yardStamp,yardWays,squareLamps,onWay,wayLamps,yardLights,themeOf} from './nest-ways.js?v=edee0c5ab7df';
+import {layPath} from './nest-lanes.js?v=edee0c5ab7df';
 // What makes the lawn of Tổ Ấm a garden: tufts of grass and flowers in drifts, a few
 // stones, and the way from the jetty to the front door. All of it keeps clear of
 // floors and furniture and is never in anybody's way.
@@ -118,6 +118,8 @@ export function buildMeadow(home,level,{low,paint,rooms,cpu=false,thin=low,groun
  const tufts=[],blooms=[],stones=[],tries=Math.min(9000,X*Z*4*(thin?3:9));
  for(let i=0;i<tries&&tufts.length<most;i++){
   const x=(rnd()*2-1)*X,z=(rnd()*2-1)*Z,luck=rnd();if(yard.at(x,z))continue;
+  // A tuft leans a hand's breadth to every side, and no blade may come through a wall.
+  if([[.26,0],[-.26,0],[0,.26],[0,-.26]].some(([a,b])=>{const q=yard.at(x+a,z+b);return q===1||q===3}))continue;
   let near=.0;for(const [a,b] of [[.45,0],[-.45,0],[0,.45],[0,-.45]]){const q=yard.at(x+a,z+b);if(q===1||q===3)near=Math.max(near,.75);else if(q===2)near=Math.max(near,.5)}
   if(path.on(x,z,.1))continue;if(path.on(x,z,.42))near=Math.max(near,.6);
   if(Math.max(Math.abs(x)-lot.w/2,Math.abs(z)-lot.d/2)>.1)near=Math.max(near,.55);

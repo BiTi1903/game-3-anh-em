@@ -1,16 +1,16 @@
 // Which page is on screen: tabs, the way back and drawing the current page.
-import {brief,money} from './format.js?v=0ae8c5f801bf';
-import {serverNow} from './clock.js?v=0ae8c5f801bf';
-import {withIcons} from './resources.js?v=0ae8c5f801bf';
-import {gates,homeFor,pointsText,tasks,unlockedIsland} from './farm.js?v=0ae8c5f801bf';
-import {alignResidents,updateCare} from './resident-rail.js?v=0ae8c5f801bf';
-import {site} from './site.js?v=0ae8c5f801bf';
-import {places} from './places.js?v=0ae8c5f801bf';
-import {lockTool} from './play-guide.js?v=0ae8c5f801bf';
-import {isNear,lockText} from './journey.js?v=0ae8c5f801bf';
-import {doorPoints} from './door-needs.js?v=0ae8c5f801bf';
-import {mountMap} from './cloud-map.js?v=0ae8c5f801bf';
-import {tabs} from './farm-shared.js?v=0ae8c5f801bf';
+import {brief,money} from './format.js?v=edee0c5ab7df';
+import {serverNow} from './clock.js?v=edee0c5ab7df';
+import {withIcons} from './resources.js?v=edee0c5ab7df';
+import {gates,homeFor,pointsText,tasks,unlockedIsland} from './farm.js?v=edee0c5ab7df';
+import {alignResidents,updateCare} from './resident-rail.js?v=edee0c5ab7df';
+import {site} from './site.js?v=edee0c5ab7df';
+import {places} from './places.js?v=edee0c5ab7df';
+import {lockTool} from './play-guide.js?v=edee0c5ab7df';
+import {isNear,lockText} from './journey.js?v=edee0c5ab7df';
+import {doorPoints} from './door-needs.js?v=edee0c5ab7df';
+import {mountMap} from './cloud-map.js?v=edee0c5ab7df';
+import {tabs} from './farm-shared.js?v=edee0c5ab7df';
 
 export function farmPages(app){
  const {
