@@ -2,6 +2,7 @@
 // part of the model itself, so it costs no extra draw: polish() changes what the
 // piece is made of, trim() builds a setting around it. Two stars are silver and
 // ice, three are gold and gems. `n` is 1 or 2, as in the profile.
+import {livery} from './nest-livery.js?v=807f7f670ecd';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),sides=[-1,1];
 const mix=(a,b,k)=>{let out=0;for(const s of [16,8,0]){const x=a>>s&255,y=b>>s&255;out|=Math.round(x+(y-x)*k)<<s}return out};
 // Fuller, for cloth that has turned to satin.
@@ -18,19 +19,13 @@ export function polish(hex,look,n){
 const styles=[null,
  {plate:[0xe6eefb,'pearl'],bar:[0xdfe8f5,'metal'],line:[0x9fdcff,'glow'],stone:[0x9be4ff,'gem'],star:[0xf2f7ff,'pearl'],light:0xa9dcff},
  {plate:[0xfff0cf,'pearl'],bar:[0xf6b93a,'gilt'],line:[0xffe08a,'glow'],stone:[0xff4f7d,'gem'],star:[0xffc93c,'gilt'],light:0xffcf6a}];
-export function trim(k,q,n,{hung,row,drives}={}){
+export function trim(k,q,n,{hung,row,drives,ride}={}){
  const {plate,bar,line,stone,star,light}=styles[n],{w,d,h,kind,tags}=q,big=Math.max(w,d),gold=n>1;
  const jewel=(x,y,z,r)=>k.lathe(x,y,z,[[0,-r*1.25],[r,0],[r*.55,r*.7],[0,r*.8]],stone,6);
  // Shows its face to the front and to the back.
  const badge=(x,y,z,s)=>{k.slab(x,y,z-s*.14,'star',s,s,s*.28,star);if(gold)k.ball(x,y,z+s*.12,s*.13,s*.13,s*.08,stone,8)};
  if(row||hung||tags.includes('stair'))return;
- if(drives){
-  // A ring of light goes along on the ground.
-  k.at(0,.035,0,{s:[w*.56,1,d*.56]},()=>{k.hoop(0,0,0,1,.022,line,{lie:true,s:48});if(gold)k.hoop(0,0,0,1.09,.03,bar,{lie:true,s:48})});
-  const many=gold?8:4;for(let i=0;i<many;i++){const a=(i+.5)/many*Math.PI*2,x=Math.sin(a)*w*.61,z=Math.cos(a)*d*.61;gold?k.at(x,.05,z,{ry:a,rx:-.5},()=>k.slab(0,.04,0,'star',.17,.17,.04,star)):jewel(x,.09,z,.05)}
-  for(const s of sides)for(const e of sides)k.halo(s*w*.38,.1,e*d*.34,clamp(big*.3,.3,1),gold?(s*e>0?0xffc44d:0xff6fae):light);
-  return
- }
+ if(drives){livery(k,q,n,ride);return}
  if(kind==='w'){
   const t=clamp(Math.min(w,h)*.07,.016,.05),x=w/2+t*.9,y=h+t*1.8;
   const frame=(o,r,c,z)=>{for(const s of sides){k.box(s*(x+o),-t*.9-o,z,r,y+o*2,r,c,r*.3);k.box(0,s>0?y-t*.9+o-r/2:-t*.9-o-r/2,z,(x+o)*2+r,r,r,c,r*.3)}};

@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=529a18f37c04';
+import * as T from './three.module.min.js?v=807f7f670ecd';
 // The northern lights of Tổ Ấm, all year round, and veils of pearl by day. They are
 // real curtains: a map of folded ribbons is drawn first, then every ray of the eye
 // climbs through it and gathers light. That happens in a small picture which the sky

@@ -1,11 +1,11 @@
 // What the player has opened and what a pet is free to do.
 // Questions about the save only: nothing here draws or changes anything.
-import {away,farmAccess,floors,gates,petLevel,pointsText,rowOf,rowStart,seedCost,shiftFor,tabNeed,tierOf,tiers} from './farm.js?v=529a18f37c04';
-import {site} from './site.js?v=529a18f37c04';
-import {isOpen,lockText} from './journey.js?v=529a18f37c04';
-import {pinned} from './garden-guide.js?v=529a18f37c04';
-import {petGrade} from './pet-traits.js?v=529a18f37c04';
-import {tabs} from './farm-shared.js?v=529a18f37c04';
+import {away,farmAccess,floors,gates,petLevel,pointsText,rowOf,rowStart,seedCost,shiftFor,tabNeed,tierOf,tiers} from './farm.js?v=807f7f670ecd';
+import {site} from './site.js?v=807f7f670ecd';
+import {isOpen,lockText} from './journey.js?v=807f7f670ecd';
+import {pinned} from './garden-guide.js?v=807f7f670ecd';
+import {petGrade} from './pet-traits.js?v=807f7f670ecd';
+import {tabs} from './farm-shared.js?v=807f7f670ecd';
 
 export function farmStatus(app){
  const {ui,user,rowsShown}=app;

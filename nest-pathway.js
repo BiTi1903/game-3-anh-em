@@ -1,9 +1,9 @@
 // Laying the way from the jetty to the door with a finger: brush, surface and the three
 // kinds of way (one that finds itself, one drawn by the player, none).
-import {lotOf} from './nest-rules.js?v=529a18f37c04';
-import {most,openPaths,pathAt,paths,pens,refit,runsOf,spotAt,stretchPath,stroke} from './nest-paths.js?v=529a18f37c04';
-import {squaresOf,yardMap} from './nest-ways.js?v=529a18f37c04';
-import * as view from './nest-view.js?v=529a18f37c04';
+import {lotOf} from './nest-rules.js?v=807f7f670ecd';
+import {most,openPaths,pathAt,paths,pens,refit,runsOf,spotAt,stretchPath,stroke} from './nest-paths.js?v=807f7f670ecd';
+import {squaresOf,yardMap} from './nest-ways.js?v=807f7f670ecd';
+import * as view from './nest-view.js?v=807f7f670ecd';
 
 export function nestPathway(app){
  const {ui,mine,tone,toast,shut,setMode,done,drawer}=app;

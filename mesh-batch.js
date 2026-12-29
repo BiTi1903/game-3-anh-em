@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=529a18f37c04';
-import {compactSurface,raw} from './mesh-lod.js?v=529a18f37c04';
+import * as T from './three.module.min.js?v=807f7f670ecd';
+import {compactSurface,raw} from './mesh-lod.js?v=807f7f670ecd';
 
 // A batch shares only the owning studio's material pool. No renderer or scene globals.
 export function meshBatch({compact,materials,mesh,cached,satinSpec}){
