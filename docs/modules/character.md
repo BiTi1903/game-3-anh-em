@@ -61,7 +61,7 @@ Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và th
 | `public/growth.js` | Nhiệm vụ hằng ngày và mốc Chibi | `missions` `missionOrder` `steps` `rank` `milestones` `resetDaily` `advanceTasks` `lifeTask` `progress` |
 | `public/hands.js` | Bàn tay góc nhìn thứ nhất trong mê cung | `hands` |
 | `public/journey.css` | Dòng mục tiêu, khóa và bảng cấp |  |
-| `public/journey.js` | Mục nào mở ở cấp nào, mục tiêu, quà lên cấp | `ladder` `featureNames` `doorNotes` `paced` `openLevel` `isOpen` `lockText` `opensBetween` `goals` `openGoals` `pinGoal` `settleGoals` `levelGifts` `waitingGifts` và 11 tên khác |
+| `public/journey.js` | Mục nào mở ở cấp nào, mục tiêu, quà lên cấp | `ladder` `featureNames` `doorNotes` `paced` `openLevel` `isOpen` `lockText` `steps` `opensBetween` `goals` `openGoals` `pinGoal` `settleGoals` `levelGifts` và 12 tên khác |
 | `public/locomotion.js` | Bước chân theo quãng đường đi | `gait` |
 | `public/mission-panel.js` | Bảng Nhiệm vụ | `missionTarget` `kitchenWish` `missionPanel` |
 | `public/model-colors.js` | Màu dùng chung, `group`, `V` | `pi` `wood` `teaColors` `group` `V` |

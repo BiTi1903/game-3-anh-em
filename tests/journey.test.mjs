@@ -9,6 +9,7 @@ import {expFor,levelOf,levelProgress,exp,gainExp} from '../public/experience.js'
 import {ladder,featureNames,doorNotes,isOpen,openLevel,opensBetween,goals,openGoals,settleGoals,waitingGifts,claimGifts,doorOf,featureOf,sources,spotOf,hintGoal,journeyPanel,journeyHint,pinGoal} from '../public/journey.js';
 import {doorNeed,doorPoints} from '../public/door-needs.js';
 import {site,isShut} from '../public/site.js';
+import {doorMapBody,houseSteps} from '../public/door-map.js';
 import {validEconomy} from '../worker/economy.js';
 
 const fresh=(extra={})=>player({hero:1,name:'Mây',journey:{done:[]},...extra});
@@ -156,4 +157,18 @@ test('Closing a game closes what is inside it, and only that',()=>{
 test('Only a match of Bom Hoa reaches its goal',()=>{
  const goal=goals.find(g=>g.id==='bloom');
  assert.ok(!goal.done(fresh({rounds:3})));assert.ok(goal.done(fresh({rounds:3,blooms:1})))
+});
+test('The map of doors puts Tổ Ấm first, locks what is ahead and follows closed games',()=>{
+ const u=fresh(),html=doorMapBody(u);
+ assert.ok(html.indexOf('nestPromise')<html.indexOf('doorIsles'));
+ for(const [level,keys] of ladder)for(const k of keys){
+  const at=html.indexOf('data-door="'+k+'"');assert.ok(at>0,k);
+  if(k!=='nest')assert.equal(html.slice(html.lastIndexOf('<button',at),at).includes(' locked'),level>1,k)
+ }
+ assert.match(html,/Mở ở cấp 7/);assert.ok(html.includes('Còn '+expFor(7)+' EXP'));
+ assert.doesNotMatch(doorMapBody(player({hero:1,name:'Cũ'})),/ locked/);
+ site.closed.push('nest','fish');
+ try{assert.doesNotMatch(doorMapBody(u),/nestPromise|data-door="(fish|dive|breed)"/)}finally{site.closed.length=0}
+ const levels=houseSteps().map(([level])=>level);
+ assert.equal(levels[0],1);assert.deepEqual(levels,levels.toSorted((a,b)=>a-b))
 });

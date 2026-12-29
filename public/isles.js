@@ -1,6 +1,6 @@
-import {symbol} from './symbols.js';
 import {places} from './places.js';
-import {isOpen,openLevel} from './journey.js';
+import {isOpen} from './journey.js';
+import {seal} from './door-marks.js';
 import {tiers,crops} from './farm.js';
 import {options} from './closet.js';
 import {site} from './site.js';
@@ -36,10 +36,8 @@ const visiting=(user,key)=>isOpen(user,key)&&!site.closed.includes(key);
 
 export function drawIsles(page,user,news){
  for(const b of page.querySelectorAll('#hobbies [data-act]')){
-  const key=b.dataset.act,sealed=!isOpen(user,key),tag=b.querySelector('.sealTag');
-  b.classList.toggle('sealed',sealed);
-  if(sealed&&!tag)b.insertAdjacentHTML('beforeend','<span class="sealTag">'+symbol('lock')+'Cấp '+openLevel(key)+'</span>');
-  else if(!sealed)tag?.remove();
+  const key=b.dataset.act;
+  seal(b,user,key);
   if(!b.disabled)b.querySelector('small').textContent=progress(user,key);
   flag(b,visiting(user,key)?news[key]:'')
  }

@@ -14,9 +14,10 @@ import {bootPlaza} from './plaza.js';
 import {soundscape} from './sound.js';
 import {advanceTasks} from './growth.js';
 import {unlocked} from './unlocks.js';
-import {firstVisit,offline,playerCloud,roomHeaders} from './profile.js';
+import {firstVisit,offline,playerCloud,profileKey,roomHeaders} from './profile.js';
 import {levelOf} from './experience.js';
 import {isOpen,paced} from './journey.js';
+import {mapDue} from './door-marks.js';
 import {defaults,ic,names} from './art.js';
 import {lobbyWindow} from './lobby-window.js';
 import {lobbyProgress} from './lobby-progress.js';
@@ -138,10 +139,15 @@ export async function enterIsland(user,sendRoom,shown=()=>{}){
  const atLeisure=()=>!invitationDuel&&!linked&&!invitedKitchen&&!ui.linkedMaze&&!modal.open&&!document.querySelector('dialog[open]');
  if(atLeisure())await offerAssets({panel:app.panel,modal,close:app.close,free:atLeisure});
  resumeAssets();
- if(firstVisit&&!invitationDuel&&!linked&&!invitedKitchen&&!modal.open)
-  app.openMode(()=>import('./tour.js'),m=>m.tour(tone,key=>isOpen(user,key)));
+ // A new player first sees what opens at which level, then the short guide. A player
+ // from before that map sees it once.
+ const quiet=!invitationDuel&&!linked&&!invitedKitchen&&!modal.open;
+ if(firstVisit&&quiet)
+  app.openDoors({intro:true,after:()=>app.openMode(()=>import('./tour.js'),m=>m.tour(tone,key=>isOpen(user,key)))});
+ const map=!firstVisit&&atLeisure()&&mapDue(user,profileKey());
+ if(map)app.openDoors({intro:true,after:()=>showNotice(user,app.save)});
  if(invitationDuel&&!offline)app.openCaro(invitationDuel.slice(0,6));
  if(linked)app.join(linked.slice(0,6));
  if(invitedKitchen?.length===6&&!modal.open)app.openKitchen(invitedKitchen);
- if(!firstVisit&&!invitationDuel&&!linked&&!invitedKitchen&&!modal.open)showNotice(user,app.save);
+ if(!firstVisit&&!map&&quiet)showNotice(user,app.save);
 }

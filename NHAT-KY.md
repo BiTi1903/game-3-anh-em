@@ -8,6 +8,12 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Trước đây hai tab dùng chung một phiên đăng nhập nên máy chủ coi là một người và cho chơi cả hai, đồng thời hai tab ghi đè bản lưu tạm của nhau trên máy.
 - Hai tài khoản khác nhau ở hai tab, hoặc hai trình duyệt khác nhau, không thuộc phần này. Cùng tài khoản ở máy hay trình duyệt khác vẫn theo luật cũ: đăng nhập sau thì bên trước bị thoát.
 - Chưa thử trên Safari, iPhone và tab bị điện thoại cho ngủ.
+## 29/12/2026 · Lộ trình mở khóa đầu game, tạm ẩn phim mở đầu (PR 149)
+
+- Phim mở đầu tạm ẩn: bỏ nút ở màn đăng nhập, không hỏi, không tải. Tệp phim vẫn còn trong kho, bật lại bằng `filmShown` trong `film-asset.js`.
+- Người mới vào sảnh thấy bảng **Khám phá Đảo Bí Ẩn**: Tổ Ấm ở trên cùng kèm số EXP còn thiếu và các mốc nhà lớn dần, rồi bốn đảo, rồi từng trò theo cấp. Người chơi còn mục chưa mở thấy một lần. Cấp mở đọc từ số trong admin.
+- Tổ Ấm, Vườn Hộ Vệ, Danh Vọng, Xếp hạng, Máy ảnh và mọi trò trong Chọn trò hiện từ đầu, chưa đủ cấp thì có ổ khóa ghi cấp. Trước đây bị giấu đi. Chạm Tổ Ấm khi còn khóa thì mở lộ trình.
+- Người chơi cũ từ trước khi có mốc cấp vẫn mở hết như trước.
 ## 29/12/2026 · Tổ Ấm: bấm trở về một lần là ra sảnh (PR 147)
 
 - Đang Trang trí, Xây nhà hoặc Sơn sửa ở nhà mình, lần bấm trở về đầu chỉ đổi sang Dạo chơi nên trông như đứng im, phải bấm lần hai mới ra. Nay một lần là ra sảnh, cả nút trong game, phím Esc lẫn nút lùi của trình duyệt. Những gì đã mua, đã đặt vẫn được lưu, món đang cầm thử và nhà đang kéo thử trả về như cũ.
