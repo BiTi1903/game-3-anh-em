@@ -1,17 +1,17 @@
-import {serverNow} from './clock.js?v=54578ac16deb';
-import {frameGate,habitatBudget} from './scene-surface.js?v=54578ac16deb';
-import {present} from './frame-meter.js?v=54578ac16deb';
-import * as T from './three.module.min.js?v=54578ac16deb';
-import {studio,group} from './models.js?v=54578ac16deb';
-import {rendererFor,constrained,softwareDriver,fineness} from './render.js?v=54578ac16deb';
-import {frameBudget} from './frame-budget.js?v=54578ac16deb';
-import {swimmer,reef,schoolModels,forgetShapes,flat} from './reef-models.js?v=54578ac16deb';
-import {water} from './reef-water.js?v=54578ac16deb';
-import {reefTime,prismBuild} from './reef-prism.js?v=54578ac16deb';
-import {reefSpells} from './reef-spells.js?v=54578ac16deb';
-import {fishGrade,level,wait,nature,filtration,hungerStage} from './aquarium.js?v=54578ac16deb';
-import {wideScene} from './terrain-view.js?v=54578ac16deb';
-import {habits,nextLeg,wish} from './reef-swim.js?v=54578ac16deb';
+import {serverNow} from './clock.js?v=08911e8e5001';
+import {frameGate,habitatBudget} from './scene-surface.js?v=08911e8e5001';
+import {present} from './frame-meter.js?v=08911e8e5001';
+import * as T from './three.module.min.js?v=08911e8e5001';
+import {studio,group} from './models.js?v=08911e8e5001';
+import {rendererFor,constrained,softwareDriver,fineness} from './render.js?v=08911e8e5001';
+import {frameBudget} from './frame-budget.js?v=08911e8e5001';
+import {swimmer,reef,schoolModels,forgetShapes,flat} from './reef-models.js?v=08911e8e5001';
+import {water} from './reef-water.js?v=08911e8e5001';
+import {reefTime,prismBuild} from './reef-prism.js?v=08911e8e5001';
+import {reefSpells} from './reef-spells.js?v=08911e8e5001';
+import {fishGrade,level,wait,nature,filtration,hungerStage} from './aquarium.js?v=08911e8e5001';
+import {wideScene} from './terrain-view.js?v=08911e8e5001';
+import {habits,nextLeg,wish} from './reef-swim.js?v=08911e8e5001';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){

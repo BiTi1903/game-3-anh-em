@@ -1,5 +1,5 @@
-import {mixer} from './score.js?v=54578ac16deb';
-import {recorded} from './sound-keys-list.js?v=54578ac16deb';
+import {mixer} from './score.js?v=08911e8e5001';
+import {recorded} from './sound-keys-list.js?v=08911e8e5001';
 // An instrument that somebody plays note by note. Its recordings are decoded once
 // the player sits down and dropped when they get up. A key without a recording of
 // its own bends the nearest one.

@@ -1,5 +1,5 @@
-import {known} from './sound-bank.js?v=54578ac16deb';
-import {deck} from './sound-chance.js?v=54578ac16deb';
+import {known,packOf} from './sound-bank.js?v=08911e8e5001';
+import {deck} from './sound-chance.js?v=08911e8e5001';
 // Which recording answers each action. Every button in the game shares one
 // sound, `tap`; a name that is not listed here is a button.
 //
@@ -125,8 +125,8 @@ export function cue(name,value,level=1){
   const voice='g.boss'+world;
   return {key:moment,pet:false,gap:.3,vary:.03,parts:moment==='boss'?[['g.big',0,.9,1],[voice,.95,1,1]]:moment==='omen'?[['g.omen',0,.9,1],[voice,.1,.7,1.06]]:[['g.bigdown',0,1,1],[voice,.12,.9,.82]]}
  }
- let hit=Object.hasOwn(cues,name)?cues[name]:/^[gto]\./.test(name)&&known(name)?name:name.startsWith('fx:')&&known(name.slice(3))?name.slice(3):'tap';
+ let hit=Object.hasOwn(cues,name)?cues[name]:/^[ghot]\./.test(name)&&known(name)?name:name.startsWith('fx:')&&known(name.slice(3))?name.slice(3):'tap';
  if(typeof hit==='function')hit=hit(value,level);
- const [clip,own={}]=Array.isArray(hit)?hit:[hit],set={gap:.038,vary:tunes.has(clip)||clip.startsWith('t.')?.006:.03,rate:1,gain:1,...small[clip],...own};
+ const [clip,own={}]=Array.isArray(hit)?hit:[hit],set={gap:.038,vary:tunes.has(clip)||clip.startsWith('t.')?.006:.03,rate:1,gain:1,...clip.startsWith('h.')&&{gap:packOf(clip)==='call'?1.1:.45,vary:.004,gain:1.3},...small[clip],...own};
  return {key:clip,pet:false,gap:set.gap,vary:set.vary,parts:[[clip,0,set.gain,set.rate]]}
 }

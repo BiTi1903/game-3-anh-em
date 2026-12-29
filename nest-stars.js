@@ -2,7 +2,7 @@
 // part of the model itself, so it costs no extra draw: polish() changes what the
 // piece is made of, trim() builds a setting around it. Two stars are silver and
 // ice, three are gold and gems. `n` is 1 or 2, as in the profile.
-import {livery} from './nest-livery.js?v=54578ac16deb';
+import {livery} from './nest-livery.js?v=08911e8e5001';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),sides=[-1,1];
 const mix=(a,b,k)=>{let out=0;for(const s of [16,8,0]){const x=a>>s&255,y=b>>s&255;out|=Math.round(x+(y-x)*k)<<s}return out};
 // Fuller, for cloth that has turned to satin.

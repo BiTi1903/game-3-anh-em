@@ -1,18 +1,20 @@
-import {items,styles,rooms,cosy} from './nest-data.js?v=54578ac16deb';
-import {money} from './format.js?v=54578ac16deb';
-import {capacity} from './nest-seats.js?v=54578ac16deb';
-import {canRide,canAct,rides,verbOf} from './nest-play.js?v=54578ac16deb';
-import {canCast} from './nest-spells.js?v=54578ac16deb';
+import {items,styles,rooms,cosy} from './nest-data.js?v=08911e8e5001';
+import {money} from './format.js?v=08911e8e5001';
+import {capacity} from './nest-seats.js?v=08911e8e5001';
+import {canRide,canAct,rides,verbOf} from './nest-play.js?v=08911e8e5001';
+import {canCast} from './nest-spells.js?v=08911e8e5001';
 // What a piece of Tổ Ấm does when somebody uses it, and how that is shown to a
 // player who is still thinking about buying it.
 const sounds={piano:'t.piano',grand:'t.grand',guitar:'t.guitar',drums:'t.drums',recorder:'t.flute',radio:'t.radio',arcade:'t.arcade',swing:'t.swing',fountain:'t.fountain'};
 export const soundOf=id=>items[id].live||items[id].tags.includes('music')?sounds[id]||'soundOn':'';
 // How a vehicle sounds when it sets off and when its horn is pressed.
 const setsOff={auroragt:'fx:dash',panthergt:'o.hyper',neptunegt:'o.hyper',diamondgt:'o.hyper',dragongt:'o.wyrm',royallimo:'o.limo',novagt:'o.nova',helicopter:'o.heli',biplane:'o.plane',airballoon:'o.burner',gcloud:'fx:dash',sleigh:'o.sleigh',carriage:'o.whinny',buffalo:'o.moo',ebike:'o.bike',foodcart:'fx:serve'};
-const calls={police:'o.siren',firetruck:'o.siren',icecream:'o.icecream',sleigh:'o.sleigh',carriage:'o.whinny',buffalo:'o.moo',foodcart:'fx:serve',ebike:'o.bike'};
+// Every vehicle has a horn of its own, richer the rarer it is: see scripts/sound/horns.py.
+// Animals answer with their voice, and two are known by their tune already.
+const voices={pony:'o.whinny',buffalo:'o.moo',police:'o.siren',icecream:'o.icecream'};
 const heldBy={saddle:'o.whinny',bike:'o.bike',kick:'o.skate',board:'o.skate',moto:'o.motor'};
 export const startOf=id=>setsOff[id]||heldBy[rides[id].sit]||'o.car';
-export const hornOf=id=>calls[id]||(rides[id].sit==='saddle'?'o.whinny':['bike','kick'].includes(rides[id].sit)?'o.bike':'o.horn');
+export const hornOf=id=>voices[id]||'h.'+id;
 // [icon, words] for each effect. `now` and `then` are the score of the home
 // without and with the piece.
 export function effectsOf(it,{now,then,moves}){
