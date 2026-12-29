@@ -1,4 +1,4 @@
-import {serverNow} from './clock.js?v=290123f9e3ab';
+import {serverNow} from './clock.js?v=292fd5531269';
 
 const split=ms=>{
  const t=Math.max(0,Math.ceil(ms/1000));

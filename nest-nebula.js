@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=290123f9e3ab';
+import * as T from './three.module.min.js?v=292fd5531269';
 // What the animals of the galaxy are made of: a piece of the night sky under a clear
 // skin. Gas and stars lie at several depths and shift against each other when the eye
 // moves, and a constellation is drawn on the flank. Hair, veils and trails are ribbons
@@ -37,10 +37,18 @@ vec3 inside(vec3 p,vec3 look,float t,float lit){
  vec4 deep=gas(r*.24+b.gra*.16+.37);
  float cloud=a.r*.55+b.r*.45,fold=smoothstep(.55,.98,b.b*.62+a.b*.42),dark=smoothstep(.42,.66,deep.g);
  vec3 c=uTone[0]*(.55+.95*lit);
+#ifdef CHEEK
  c+=uTone[1]*(smoothstep(.44,.80,cloud)*(.20+.80*deep.r)+.14*fold*fold);
+#else
+ c+=uTone[1]*(smoothstep(.47,.80,cloud)*(.16+.80*deep.r)+.26*fold*fold);
+#endif
  c+=uTone[2]*(smoothstep(.50,.80,deep.g*.5+b.g*.5)*.74+.08*fold);
  c+=(uTone[1]+uTone[2]+.35)*pow(max(0.,b.b*.55+deep.b*.45),9.)*.95;
+#ifdef CHEEK
  c*=1.-.26*dark*(1.-fold);
+#else
+ c*=1.-.56*dark*(1.-fold);
+#endif
 #ifdef FINE
  vec4 fine=gas(p*1.55+b.xyz*.5);c*=.74+.52*fine.r;c+=uTone[3]*pow(fine.b,8.)*.16;
  c+=starsIn(r*13.,t,.80,.34,px*13.)*vec3(.62,.74,1.)*.8;
@@ -57,6 +65,8 @@ vec2 sign_(vec2 p,float t){float line=9.,star=0.;
 
 // The skin of every animal of the sky. SPAN: how large it is next to a horse. vSkin: shade in the
 // folds, kind (0 skin, .3 a thin fin, 1 horn that glows, 2 an eye), how much of it shows, a number of its own.
+// CHEEK: how the whales and the dolphins look, like toys: large dark eyes, a smile, rosy
+// cheeks and lighter colours. The herd and the rays go without it.
 export const skinF=`varying vec3 vRest,vRestN,vNor,vEye,vLook;varying vec4 vSkin;varying float vHue;uniform float uTime,uDay;uniform vec2 uSwirl;uniform vec3 uEye;
 #ifdef FACE
 uniform vec2 uFace[3];
@@ -72,21 +82,36 @@ void main(){vec3 n=normalize(vNor),e=normalize(vEye);if(dot(n,e)<0.&&!gl_FrontFa
 #else
   vec2 o=(vRest.zy-uEye.xy)/uEye.z;
 #endif
+#ifdef CHEEK
   // Large, dark and shining, lighter below, and now and then they close.
   float r=length(o),beat=fract(uTime*.19+vSkin.w*.618),lid=smoothstep(.955,.97,beat)*(1.-smoothstep(.985,1.,beat));
   c=mix(vec3(.035,.025,.12),mix(uTone[1],uTone[3],smoothstep(-.25,-.8,o.y)),smoothstep(.15,-.75,o.y)*(1.-smoothstep(.74,.84,r))*.92);
   c=mix(c,vec3(1.),smoothstep(.87,.93,r)*.85);
   c=mix(c,vec3(1.15),max(1.-smoothstep(.24,.29,length(o-vec2(.26,.34))),max(1.-smoothstep(.10,.14,length(o-vec2(-.30,-.34))),.8*(1.-smoothstep(.05,.09,length(o-vec2(.42,-.18)))))));
   c=mix(c,mix(uTone[1],vec3(1.),.25+.3*uDay)*.9-.7*(1.-smoothstep(.05,.13,abs(o.y+.25-.35*o.x*o.x)))*(1.-smoothstep(.7,.85,abs(o.x))),lid);}
+#else
+  float r=length(o*vec2(1.,1.12)),spark=1.-smoothstep(.10,.24,length(o-vec2(.24,.34)));
+  c=mix(mix(uTone[3],vec3(1.),.25)*1.15,uTone[1]*.9+.12,smoothstep(.40,.72,r));c=mix(vec3(.03,.02,.10),c,smoothstep(.34,.46,r));c=mix(c,vec3(.98,.99,1.),smoothstep(.80,.92,r));
+  c=mix(c,vec3(.10,.07,.24)+(1.-smoothstep(.3,.9,r))*.0+smoothstep(.45,.9,r)*uTone[1]*.35,uDay*.85)+spark*1.2;}
+#endif
  else if(kind>.5){float run=.5+.5*sin(vRest.y*7.+vRest.z*4.-uTime*2.6);
+#ifdef CHEEK
   c=mix(mix(vec3(1.,.90,.62),vec3(1.),.35+.4*run),uTone[3],edge*.35)*1.12*(.80+.24*lit)+gloss*.5;
+#else
+  c=mix(mix(uTone[3],vec3(1.),.52+.4*run),uTone[2]*1.1,edge*.42)*(.80+.24*lit)+gloss*.5;
+#endif
   c=mix(c,mix(vec3(.93,.66,.25),vec3(1.,.93,.66),lit*.75+.25*run)+gloss*.4,uDay);}
  else{
   float line=0.,lips=1.;
 #ifdef FACE
   // The mouth and the nostrils are drawn on.
+#ifdef CHEEK
   vec2 o=vRest.zy,d=uFace[1]-uFace[0];float u=clamp(dot(o-uFace[0],d)/dot(d,d),0.,1.);lips=length(o-uFace[0]-d*u-uEye.z*vec2(0.,.30*u*u-.42*sin(u*3.14)));float nose=length((o-uFace[2])*vec2(1.,1.3));
   line=max(1.-smoothstep(.06,.17,lips/uEye.z),(1.-smoothstep(.12,.24,nose/uEye.z))*smoothstep(.2,.5,abs(vRestN.x)));
+#else
+  vec2 o=vRest.zy,d=uFace[1]-uFace[0];float u=clamp(dot(o-uFace[0],d)/dot(d,d),0.,1.);lips=length(o-uFace[0]-d*u-vec2(0.,-.012*sin(u*3.14)));float nose=length((o-uFace[2])*vec2(1.,1.3));
+  line=max(1.-smoothstep(.003,.011,lips),(1.-smoothstep(.009,.02,nose))*smoothstep(.2,.5,abs(vRestN.x)));
+#endif
 #endif
 #ifdef FLAT
   vec2 side=vRest.xz;float facing=smoothstep(.55,.85,vRestN.y);
@@ -95,7 +120,11 @@ void main(){vec3 n=normalize(vNor),e=normalize(vEye);if(dot(n,e)<0.&&!gl_FrontFa
 #endif
   vec2 mark=sign_(side/SPAN,t)*facing;
   if(night>.01){
+#ifdef CHEEK
    c=(inside(p,vLook,t,lit)+uTone[1]*.13*lit)*(.52+.48*ao)*(.70+.36*lit);
+#else
+   c=inside(p,vLook,t,lit)*(.34+.66*ao)*(.62+.38*lit);
+#endif
    // A small galaxy turns on the haunch.
    vec2 g=(side-uSwirl)*vec2(1.,1.25)/SPAN;float r=length(g),arm=pow(.5+.5*cos(2.*atan(g.y,g.x)+r*24.-uTime*.3),2.2)*exp(-r*r*34.)+exp(-r*r*420.)*1.6;
    c+=arm*facing*mix(vec3(1.,.9,.78),uTone[1]+.2,clamp(r*5.,0.,1.))*.62;
@@ -125,10 +154,12 @@ void main(){vec3 n=normalize(vNor),e=normalize(vEye);if(dot(n,e)<0.&&!gl_FrontFa
 #endif
    c=night>.01?mix(c,d,uDay):d;
   }
+#ifdef CHEEK
   c=mix(c,uTone[0]*.4+uDay*vec3(.30,.18,.26),line*.9);
   // Rosy cheeks.
-#ifndef FLAT
   vec2 cheek=(vRest.zy-uEye.xy)/uEye.z-CHEEK;c=mix(c,mix(vec3(1.,.42,.66),uTone[3],.12)*(.75+.3*lit),.85*exp(-dot(cheek,cheek)*2.)*smoothstep(.25,.6,abs(vRestN.x)));
+#else
+  c=mix(c,uTone[0]*.5+uDay*vec3(.30,.18,.26),line*.85)+(1.-smoothstep(.0,.03,abs(lips-.017)))*.10*uTone[3];
 #endif
  }
  gl_FragColor=vec4(c,vSkin.z);}`;

@@ -1,12 +1,12 @@
 // Island actions: buildings, island levels, shifts and the order of the residents.
-import {crops} from './farm-catalog.js?v=290123f9e3ab';
-import {aquarium} from './aquarium.js?v=290123f9e3ab';
-import {habitats} from './farm-numbers.js?v=290123f9e3ab';
-import {homeFor,away,petStage,petPace} from './farm-rules-pets.js?v=290123f9e3ab';
-import {islandStatus,siteOpen,locationOf,furnitureCost,lodgedCycles,lodging,period,islandPrize,improveBuilding} from './farm-rules-isles.js?v=290123f9e3ab';
-import {canGild,gilding} from './farm-rules-hatch.js?v=290123f9e3ab';
-import {storePrize} from './farm-rules-store.js?v=290123f9e3ab';
-import {spend} from './farm-step-shared.js?v=290123f9e3ab';
+import {crops} from './farm-catalog.js?v=292fd5531269';
+import {aquarium} from './aquarium.js?v=292fd5531269';
+import {habitats} from './farm-numbers.js?v=292fd5531269';
+import {homeFor,away,petStage,petPace} from './farm-rules-pets.js?v=292fd5531269';
+import {islandStatus,siteOpen,locationOf,furnitureCost,lodgedCycles,lodging,period,islandPrize,improveBuilding} from './farm-rules-isles.js?v=292fd5531269';
+import {canGild,gilding} from './farm-rules-hatch.js?v=292fd5531269';
+import {storePrize} from './farm-rules-store.js?v=292fd5531269';
+import {spend} from './farm-step-shared.js?v=292fd5531269';
 
 function stashBuilding({farm,id,action,index,crop}){
  const {area}=crop||{};

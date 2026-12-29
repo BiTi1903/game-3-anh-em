@@ -1,7 +1,7 @@
-import * as T from './three.module.min.js?v=290123f9e3ab';
-import {kit} from './nest-kit.js?v=290123f9e3ab';
-import {bone,flesh,girth,nearest} from './nest-flesh.js?v=290123f9e3ab';
-import {auraF,gasBox,gasDone,ghostly,glowing,ribbonF,ribbons,signs,skinF,spread,tones,twice} from './nest-nebula.js?v=290123f9e3ab';
+import * as T from './three.module.min.js?v=292fd5531269';
+import {kit} from './nest-kit.js?v=292fd5531269';
+import {bone,flesh,girth,nearest} from './nest-flesh.js?v=292fd5531269';
+import {auraF,gasBox,gasDone,ghostly,glowing,ribbonF,ribbons,signs,skinF,spread,tones,twice} from './nest-nebula.js?v=292fd5531269';
 // The herd of the river of light: stags, unicorns, foxes with three tails and lions.
 // Nose to +z, feet at 0. Every part of a body belongs to a limb: 0 the trunk, 1 to 4
 // the legs (front left, front right, back left, back right), 5 neck and head, 6 the tail.
@@ -15,7 +15,7 @@ const paw=(p,x,z,r)=>[B(p,[x,r*.95,z-.02],[x,r*.82,z+r*1.5],r,r*.92,{k:.05}),...
 
 // joints: [along, up] of hip, knee, ankle, in front and behind. neck: where it turns.
 const kinds={
- stag:{n:5,size:1.12,tones:[[.07,.17,.50],[.16,.66,.96],[.56,.36,.98],[.66,.97,1]],sole:.125,
+ stag:{n:5,size:1.12,tones:[[.022,.05,.23],[.03,.52,.72],[.46,.16,.86],[.42,.93,1]],sole:.125,
   front:[[.52,1.52],[.7,1.13],[.585,.66],[.555,.2],[.63,.06]],back:[[-.62,1.46],[-.5,1.06],[-.93,.66],[-.85,.2],[-.77,.06]],neck:[.68,1.56],legs:[[.19,.15,.066,.046],[.27,.185,.068,.047]],x:.165,
   bones:q=>[B(0,[0,1.42,.6],[0,1.49,.2],.35,.345,{k:.2,f:.78}),B(0,[0,1.47,.2],[0,1.52,-.36],.345,.3,{k:.2,f:.82}),B(0,[0,1.52,-.4],[0,1.5,-.84],.3,.225,{k:.2,f:.84}),B(0,[0,1.7,.4],[0,1.66,-.05],.15,.12,{k:.18}),B(0,[0,1.27,.84],[0,1.4,.6],.17,.25,{k:.16}),
    B(5,[0,1.6,.68],[0,2.04,.98],.235,.15,{k:.2,f:.72}),B(5,[0,2.04,.98],[0,2.37,1.17],.15,.12,{k:.12,f:.78}),B(5,[0,1.42,.86],[0,1.8,.98],.13,.1,{k:.16}),
@@ -28,10 +28,10 @@ const kinds={
    const c=[0xffffff,'glow'];
    for(const x of [-1,1]){
     const o=[x*.06,2.54,1.2];
-    k.tube([o,[x*.2,2.78,1.04],[x*.5,3.06,.86],[x*.68,3.38,.86],[x*.6,3.72,1.06]],.055,c,{steps:16,s:7,end:.012});
-    for(const [a,b,d,r] of [[[.1,2.62,1.13],[.2,2.76,1.34],[.17,2.98,1.52],.05],[[.36,2.93,.95],[.52,2.98,1.16],[.5,3.18,1.36],.05],[[.6,3.18,.85],[.84,3.26,.96],[.98,3.5,1.04],.05],[[.67,3.36,.85],[.82,3.52,.72],[.86,3.76,.66],.05],[[.45,3.02,.88],[.52,3.16,.64],[.66,3.34,.5],.05],[[.66,3.52,.92],[.5,3.7,.86],[.42,3.92,.84],.05]])k.tube([[x*a[0],a[1],a[2]],[x*b[0],b[1],b[2]],[x*d[0],d[1],d[2]]],r,c,{steps:8,s:6,end:.006});
+    k.tube([o,[x*.2,2.78,1.04],[x*.5,3.06,.86],[x*.68,3.38,.86],[x*.6,3.72,1.06]],.044,c,{steps:16,s:7,end:.012});
+    for(const [a,b,d,r] of [[[.1,2.62,1.13],[.2,2.76,1.34],[.17,2.98,1.52],.032],[[.36,2.93,.95],[.52,2.98,1.16],[.5,3.18,1.36],.032],[[.6,3.18,.85],[.84,3.26,.96],[.98,3.5,1.04],.03],[[.67,3.36,.85],[.82,3.52,.72],[.86,3.76,.66],.028],[[.45,3.02,.88],[.52,3.16,.64],[.66,3.34,.5],.027],[[.66,3.52,.92],[.5,3.7,.86],[.42,3.92,.84],.022]])k.tube([[x*a[0],a[1],a[2]],[x*b[0],b[1],b[2]],[x*d[0],d[1],d[2]]],r,c,{steps:8,s:6,end:.006});
     // A drop of starlight on every point.
-    for(const [X,y,z,s] of [[.17,3.01,1.54,.07],[.5,3.21,1.38,.075],[.99,3.54,1.05,.075],[.86,3.8,.65,.07],[.67,3.38,.48,.06],[.6,3.77,1.08,.085],[.42,3.95,.84,.06]])k.at(x*X,y,z,()=>{for(const m of [1,-1])k.cyl(0,m>0?0:-s*1.1,0,m>0?s:.002,m>0?s*2:s*1.1,c,{top:m>0?.002:s,s:6,b:.001})})
+    for(const [X,y,z,s] of [[.17,3.01,1.54,.04],[.5,3.21,1.38,.045],[.99,3.54,1.05,.045],[.86,3.8,.65,.04],[.67,3.38,.48,.035],[.6,3.77,1.08,.055],[.42,3.95,.84,.035]])k.at(x*X,y,z,()=>{for(const m of [1,-1])k.cyl(0,m>0?0:-s*1.1,0,m>0?s:.002,m>0?s*2:s*1.1,c,{top:m>0?.002:s,s:6,b:.001})})
    }
   },
   hair(add){
@@ -41,7 +41,7 @@ const kinds={
    for(const x of [-1,1])for(const [X,y,z] of [[.99,3.54,1.05],[.86,3.8,.65],[.6,3.77,1.08],[.67,3.38,.48],[.5,3.21,1.38]])add({p:[[x*X,y,z],[x*(X+.02),y+.06,z-.32],[x*(X+.07),y+.02,z-.75],[x*(X+.05),y+.1,z-1.35]],w:.05,limb:[5,1],hue:X,sway:.7});
    for(let i=0;i<16;i++){const u=i/15,x=(i%3-1)*.05;add({p:[[x,2.42-.72*u,1.02-.62*u],[x*1.5,2.5-.72*u,.86-.62*u],[x*2.5,2.44-.72*u,.62-.62*u],[x*3,2.36-.7*u,.34-.64*u]],w:.07,limb:[5,1-.75*u],hue:1-u})}
   }},
- horse:{n:4,size:1.18,tones:[[.22,.12,.52],[.68,.36,1],[1,.50,.80],[.94,.80,1]],sole:.14,
+ horse:{n:4,size:1.18,tones:[[.055,.035,.26],[.52,.17,.92],[1,.34,.66],[.74,.70,1]],sole:.14,
   front:[[.52,1.5],[.72,1.06],[.6,.62],[.57,.2],[.65,.06]],back:[[-.62,1.42],[-.48,1],[-.96,.64],[-.88,.2],[-.8,.06]],neck:[.66,1.5],legs:[[.23,.18,.084,.058],[.32,.225,.086,.06]],x:.19,
   bones:q=>[B(0,[0,1.36,.58],[0,1.42,.15],.4,.4,{k:.2,f:.8}),B(0,[0,1.4,.15],[0,1.43,-.4],.4,.37,{k:.2,f:.86}),B(0,[0,1.47,-.45],[0,1.43,-.85],.37,.29,{k:.2,f:.88}),B(0,[0,1.7,.36],[0,1.64,-.05],.16,.13,{k:.2}),B(0,[0,1.2,.86],[0,1.32,.55],.19,.3,{k:.18}),
    B(5,[0,1.52,.68],[0,1.98,1],.3,.2,{k:.2,f:.66}),B(5,[0,1.98,1],[0,2.32,1.18],.2,.145,{k:.14,f:.7}),B(5,[0,1.8,.72],[0,2.36,1.07],.13,.09,{k:.14,f:.7}),
@@ -61,7 +61,7 @@ const kinds={
    for(let i=0;i<5;i++)add({p:[[0,2.52,1.3],[(i-2)*.05,2.5,1.45],[(i-2)*.08,2.36-.03*i,1.6]],w:.05,n:8,limb:[5,1],hue:.2*i});
    for(let i=0;i<34;i++){const a=(i%9)/8-.5,l=1.7+.55*Math.sin(i*1.9);add({p:[[a*.06,1.62,-1.18],[a*.22,1.78+.07*(i%3),-1.5],[a*.5,1.5+.07*(i%5),-1.32-.5*l],[a*.8,1.2+.16*(i%6)-.2,-1.2-l]],w:.16,n:16,limb:[6,.6],hue:(i%7)/6})}
   }},
- fox:{n:4,size:.98,tones:[[.04,.22,.36],[.14,.80,.60],[.50,.40,.98],[.66,1,.84]],sole:.05,
+ fox:{n:4,size:.98,tones:[[.02,.045,.17],[.02,.58,.33],[.44,.12,.86],[.44,1,.68]],sole:.05,
   front:[[.4,.92],[.52,.68],[.43,.4],[.41,.13],[.46,.05]],back:[[-.46,.9],[-.36,.65],[-.68,.4],[-.61,.13],[-.56,.05]],neck:[.52,.94],legs:[[.13,.1,.05,.037],[.18,.125,.05,.038]],x:.115,
   bones:q=>[B(0,[0,.84,.44],[0,.88,.1],.235,.22,{k:.15,f:.78}),B(0,[0,.88,.1],[0,.92,-.34],.215,.175,{k:.15,f:.84}),B(0,[0,.92,-.35],[0,.9,-.62],.185,.15,{k:.14,f:.88}),B(0,[0,.78,.6],[0,.88,.42],.13,.18,{k:.12}),
    B(5,[0,.94,.52],[0,1.16,.8],.19,.145,{k:.14,f:.82}),lump(5,[0,.96,.72],.15,{k:.12,f:.86}),
@@ -78,7 +78,7 @@ const kinds={
    for(let i=0;i<20;i++){const a=(i/19-.5)*4.4,s=Math.sin(a),c=-Math.cos(a);add({p:[[s*.11,1.1+c*.1,.8],[s*.2,1.04+c*.17,.72],[s*.25,.98+c*.22,.55],[s*.24,.94+c*.22,.34]],w:.07,limb:[5,.7],hue:(i%4)/3})}
    for(const x of [-1,1])for(let i=0;i<4;i++)add({p:[[x*.16,1.72,.845],[x*(.18+.02*i),1.8,.72],[x*(.2+.03*i),1.78,.5-.08*i]],w:.03,n:8,limb:[5,1],hue:i/3})
   }},
- lion:{n:3,size:1.2,tones:[[.58,.22,.10],[1,.62,.22],[1,.46,.30],[1,.92,.62]],sole:.07,
+ lion:{n:3,size:1.2,tones:[[.085,.035,.17],[1,.47,.07],[.80,.13,.34],[1,.82,.46]],sole:.07,
   front:[[.46,1.14],[.6,.76],[.52,.4],[.5,.15],[.54,.06]],back:[[-.6,1.08],[-.46,.74],[-.84,.42],[-.76,.15],[-.72,.06]],neck:[.62,1.16],legs:[[.2,.155,.088,.074],[.25,.18,.08,.066]],x:.195,
   bones:q=>[B(0,[0,1.02,.56],[0,1.08,.15],.35,.33,{k:.2,f:.8}),B(0,[0,1.07,.15],[0,1.12,-.4],.325,.27,{k:.18,f:.84}),B(0,[0,1.13,-.45],[0,1.1,-.82],.28,.21,{k:.18,f:.9}),B(0,[0,1.32,.42],[0,1.26,0],.14,.11,{k:.18}),B(0,[0,.92,.78],[0,1.02,.5],.19,.27,{k:.16}),
    B(5,[0,1.18,.62],[0,1.42,.95],.31,.25,{k:.18,f:.86}),
@@ -101,34 +101,6 @@ const kinds={
    for(let i=0;i<14;i++){const u=i/13;add({p:[[0,1.38-.1*u,.5-1.2*u],[.02,1.46-.1*u,.4-1.2*u],[.04*(i%3-1),1.44-.1*u,.18-1.2*u]],w:.06,n:7,limb:[0,0],hue:u})}
   }}
 };
-// Drawn like toys: short thick legs, a round body and a large head with a short nose.
-// head: [along, up] of its middle, how much it grows, from where the nose is short and how
-// short, and the same for antlers. leg, neck, long, fat: what becomes of the rest.
-const toy={
- stag:{head:[1.3,2.36],grow:2.1,nose:[.1,.3],crown:[.2,.4],belly:1.12,leg:.6,neck:.5,long:.78,fat:1.14,foot:1.5,eye:1.9},
- horse:{head:[1.36,2.24],grow:1.86,nose:[.1,.3],crown:[.24,.55],belly:1.04,leg:.6,neck:.5,long:.78,fat:1.06,foot:1.4,eye:1.9},
- fox:{head:[.98,1.2],grow:2.0,nose:[.14,.4],crown:[.16,.6],belly:.66,leg:.66,neck:.7,long:.82,fat:1.16,foot:1.35,eye:1.85},
- lion:{head:[1.2,1.5],grow:1.62,nose:[.14,.42],crown:[.3,.8],belly:.76,leg:.64,neck:.75,long:.8,fat:1.12,foot:1.22,eye:2}
-};
-for(const [name,q] of Object.entries(kinds)){
- const t=toy[name],[hz,hy]=t.head,[nz,ny]=q.neck,up=y=>{const v=y<t.belly?y*t.leg:y-t.belly*(1-t.leg),n=ny-t.belly*(1-t.leg);return v>n?n+(v-n)*t.neck:v},size=1/((hz-nz)**2+(hy-ny)**2);
- const mine=(p,y,z)=>p===5?soft(.42,.92,((y-ny)*(hy-ny)+(z-nz)*(hz-nz))*size):0;
- // The place of a point of part p once all that is done.
- const warp=(p,[x,y,z])=>{
-  const w=mine(p,y,z),a=y-hy,b=z-hz,c=1+(t.crown[1]-1)*soft(t.crown[0],t.crown[0]+.45,a),far=b>t.nose[0]?t.nose[0]+(b-t.nose[0])*t.nose[1]:b,m=(u,v)=>u+(v-u)*w,wide=p?1:t.fat;
-  return [m(x*wide,x*t.grow*c),m(up(y),up(hy)+a*t.grow*c),m(z*t.long,hz*t.long+far*t.grow*c)]
- };
- const flat=(p,[z,y])=>{const v=warp(p,[0,y,z]);return [v[2],v[1]]},old={...q};
- q.warp=warp;q.claws=q.sole<.1;q.x=q.x*1.12;q.sole*=t.leg*1.25;
- q.front=q.front.map(v=>flat(1,v));q.back=q.back.map(v=>flat(3,v));q.neck=flat(0,q.neck);q.legs=q.legs.map(l=>l.map((v,i)=>v*(i>1?t.foot:1.1)));
- q.eye=[...warp(5,q.eye),q.eye[3]*t.grow*t.eye];q.eye[0]*=name==='lion'?1.07:.99;
- q.face=[0,2,4].flatMap(i=>flat(5,q.face.slice(i,i+2)));q.sign=q.sign.map(l=>[0,2].flatMap(i=>{const p=l[i]>old.neck[0]&&l[i+1]>old.neck[1]?5:0;return flat(p,l.slice(i,i+2))}));
- q.bones=()=>old.bones(q).map(o=>{
-  const a=[o.x,o.y,o.z],b=[o.x+o.X*o.f,o.y+o.Y,o.z+o.Z],paw=o.part===1||o.part===3,g=v=>{const w=mine(o.part,v[1],v[2]);return paw?t.foot:(o.part===6?1.2:t.fat)*(1-w)+t.grow*w};
-  return bone(o.part,warp(o.part,a),warp(o.part,b),o.r*g(a),(o.r+o.s)*g(b),{k:o.k*Math.max(1,g(a)*.9),f:o.f,cut:o.cut})
- });
- q.hair=add=>old.hair(o=>add({...o,p:o.p.map(v=>warp(o.limb[0]===5?5:o.limb[0],v)),w:o.w*(o.limb[0]===5?1.3:1.1)}))
-}
 export const names=Object.keys(kinds),counts=names.map(name=>kinds[name].n);
 
 // The skin of one kind as a geometry: skin holds limb, how much it follows it, shade
@@ -140,22 +112,23 @@ function body(q,cell,far=false){
  for(let i=0;i<ao.length;i++){
   const x=pos[i*3],y=pos[i*3+1],z=pos[i*3+2],d=nearest(bones,x,y,z);let id=0,w=0;
   const own=(p,k)=>{const v=soft(-.05,.11,d[0]-d[p])*k;if(v>w){w=v;id=p}};
-  for(const [p,line] of [[1,q.front],[3,q.back]])if(d[p]<d[5]+.05){const hip=line[0][1];own(p,1-soft(hip-.27,hip+.04,y))}
+  for(const [p,line] of [[1,q.front],[3,q.back]])if(d[p]<d[5]+.05){const hip=line[0][1];own(p,1-soft(hip-.42,hip+.02,y))}
   own(5,soft(0,.36,(y-q.neck[1])*.75+(z-q.neck[0])*.66));own(6,1);
   if((id===1||id===3)&&x>0)id++;
   skin.push(id,w,ao[i],far?.4*(1-clamp(girth(bones,x,y,z)/.15,.3)):0)
  }
- const add=(limb,kind,draw,turn=true)=>{const k=kit(5,cell[0]>.05?.6:1);draw(k);const g=k.finish(false).solid,o=skin.length/4,p=g.attributes.position.array;if(turn)for(let i=0;i<p.length;i+=3)p.set(q.warp(limb,[p[i],p[i+1],p[i+2]]),i);pos.push(...p);nor.push(...g.attributes.normal.array);for(const i of g.index.array)idx.push(i+o);for(let i=0;i<p.length/3;i++)skin.push(limb,1,1,kind);g.dispose()};
- if(!far||!q.claws)add(5,1,k=>q.hard(k));if(q===kinds.lion)add(6,far?.3:0,k=>q.hard(k,true));
+ const add=(limb,kind,draw)=>{const k=kit(5,cell[0]>.05?.6:1);draw(k);const g=k.finish(false).solid,o=skin.length/4,p=g.attributes.position.array;pos.push(...p);nor.push(...g.attributes.normal.array);for(const i of g.index.array)idx.push(i+o);for(let i=0;i<p.length/3;i++)skin.push(limb,1,1,kind);g.dispose()};
+ if(!far||q.sole>.1)add(5,1,k=>q.hard(k));if(q===kinds.lion)add(6,0,k=>q.hard(k,true));
  // An ear is a leaf rolled into a cup, open to the front and the side.
  if(q.ear)add(5,far?.26:0,k=>{const [a,b,wide,deep]=q.ear;for(const x of [-1,1]){
   const from=new T.Vector3(x*a[0],a[1],a[2]),axis=new T.Vector3(x*b[0],b[1],b[2]).sub(from),front=new T.Vector3(x*.55,0,1).projectOnPlane(axis).normalize(),side=new T.Vector3().crossVectors(axis,front).normalize();
   k.weave((u,w)=>{const t=u*tau,s=Math.cos(t),f=Math.sin(t),r=Math.sin(Math.PI*(.24+.76*w))**.85+.004,d=f>0?f*(.55-1.15*Math.sin(Math.PI*Math.min(1,w*1.1+.12)))*(1-s*s*.4):f;return from.clone().addScaledVector(axis,w).addScaledVector(side,s*r*wide).addScaledVector(front,d*r*deep).toArray()},16,far?7:12,0xffffff)
  }});
- const [X,Y,Z,r]=q.eye;add(5,2,k=>{for(const x of [-1,1])k.at(x*X,Y,Z,{ry:x*.95,rz:-x*.18},()=>k.ball(0,0,0,r,r*1.06,r*.42,0xffffff,18))},false);
- if(!q.claws)for(const [i,[x,line]] of [[-1,q.front],[1,q.front],[-1,q.back],[1,q.back]].entries())add(i+1,1,k=>{const [z]=line[4],r=q.legs[i>1?1:0][3]*1.34;
-  // Hooves are split in two.
-  for(const s of [-1,1])k.cyl(x*q.x+s*r*.34,0,z+.012,r*.9,q.sole,[0xffffff,'glow'],{top:r*.62,s:10,flat:1.25})},false);
+ const [X,Y,Z,r]=q.eye;add(5,2,k=>{for(const x of [-1,1])k.at(x*X,Y,Z,{ry:x*.95,rz:-x*.18},()=>k.ball(0,0,0,r*1.12,r*.8,r*.72,0xffffff,14))});
+ if(!far||q.sole>.1)for(const [i,[x,line]] of [[-1,q.front],[1,q.front],[-1,q.back],[1,q.back]].entries())add(i+1,1,k=>{const [z]=line[4],r=q.legs[i>1?1:0][3]*1.34;
+  // Hooves are split in two, paws have claws.
+  if(q.sole<.1){for(const s of [-1,0,1])k.rod(x*q.x+s*r*.6,r*.6,z+r*(1.95-.15*Math.abs(s)),x*q.x+s*r*.66,r*.14,z+r*(2.45-.2*Math.abs(s)),r*.16,[0xffffff,'glow'],{top:.002,s:6});return}
+  for(const s of [-1,1])k.cyl(x*q.x+s*r*.34,0,z+.012,r*.9,q.sole,[0xffffff,'glow'],{top:r*.62,s:10,flat:1.25})});
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('skin',new T.Float32BufferAttribute(skin,4));g.setIndex(idx);return g
 }
 function plume(q,low){const list=[];q.hair(o=>list.push(o));
@@ -208,7 +181,7 @@ export function herd({low,time,day,add,count}){
  function* make(){
   for(const [i,q] of Object.values(kinds).entries()){
    const n=count(q.n),flip=([z,y])=>new T.Vector2(y,z),uniforms={uTime:time,uDay:day,uGas:{value:gas},uTone:tones(q.tones),uSign:signs(q.sign),uJoint:{value:[q.front[0],q.back[0],q.front[2],q.back[2],q.front[3],q.back[3]].map(flip)},uNeck:{value:flip(q.neck)},uTail:{value:new T.Vector2(1,q.back[0][0]-.3)},uFace:{value:[0,2,4].map(i=>new T.Vector2(q.face[i],q.face[i+1]))},uEye:{value:new T.Vector3(q.eye[2]+.004,q.eye[1],q.eye[3])},uSwirl:{value:new T.Vector2(q.back[0][0]+.02,q.back[0][1]-.1)}};
-   const defines={SIGNS:q.sign.length,SPAN:'1.',FACE:1,CHEEK:'vec2(-.05,-1.35)'};if(!low)defines.FINE=1;
+   const defines={SIGNS:q.sign.length,SPAN:'1.',FACE:1};if(!low)defines.FINE=1;
    const solid=new T.ShaderMaterial({defines,side:T.DoubleSide,fog:false,toneMapped:false,vertexShader:bodyV,fragmentShader:skinF,uniforms});
    const born=(g,m,order)=>{const beast=new T.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(T.DynamicDrawUsage);g.setAttribute('beast',beast);const o=add(new T.InstancedMesh(g,m,n),order);o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.count=0;o.visible=false;o.beast=beast;return o};
    const k=low?1.5:1,near=born(body(q,[.033*k,.044*k,.037*k]),solid,0);yield;
