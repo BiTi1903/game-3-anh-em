@@ -1,7 +1,7 @@
-import {timed} from './frame-meter.js?v=18a2f2c22eda';
-import * as T from './three.module.min.js?v=18a2f2c22eda';
+import {timed} from './frame-meter.js?v=46d17cac327c';
+import * as T from './three.module.min.js?v=46d17cac327c';
 
-import {frameRates,preset} from './preferences.js?v=18a2f2c22eda';
+import {frameRates,preset} from './preferences.js?v=46d17cac327c';
 
 export function lowPower(){
  const mode=globalThis.document?.body?.dataset?.graphics;
@@ -159,7 +159,7 @@ export function software(canvas,alpha,pixelLimit=302000){
   // A picture without a clear spot hides what is behind it, like paint.
   const raw={width:a.width,height:a.height,data:a.data,words:new Uint32Array(a.data.buffer,a.data.byteOffset,a.width*a.height),full:true};
   for(let i=3;i<a.data.length;i+=4)if(a.data[i]!==255){raw.full=false;break}
-  maps.set(t,raw);return raw
+  raw.soft=t.userData?.soft===true;maps.set(t,raw);return raw
  };
  const colors=new Uint8Array(1025);
  for(let i=0;i<1025;i++)colors[i]=Math.round(255*Math.pow(i/1024,.45));
@@ -169,7 +169,10 @@ export function software(canvas,alpha,pixelLimit=302000){
  // World-space lighting does not change when the camera turns, so the shade of
  // a vertex of static scenery is worked out once, when it first shows.
  const fixed=new Set(),lastClip=new T.Matrix4(),shades=new WeakMap(),boxes=new WeakMap();
- let plate,depth,ready=false,seen=false,background;
+ let plate,depth,ready=false,seen=false,background,far=new Set();
+ // What lies endlessly far away and moves with the eye only: it is kept with the scenery.
+ // Call it again when one of them changes.
+ function backdrop(list){far=new Set(list);ready=seen=false}
  function setStatic(...roots){
   fixed.clear();ready=seen=false;
   for(const root of roots)root.traverseVisible(m=>{if(m.isMesh&&!m.material.transparent){fixed.add(m);const was=shades.get(m);if(was)was.sure=false}})
@@ -294,15 +297,41 @@ export function software(canvas,alpha,pixelLimit=302000){
     }
     continue
    }
+   if(picture&&map.soft){
+    // A picture seen larger than it is: mix the four points around, two colours at a time.
+    // Each sum grows by the same step to the right. The place in the picture is worked out
+    // at every eighth pixel and runs straight in between.
+    const data=map.words,q0=1/wi,q1=1/wj,q2=1/wk,k=mu*2048,l=mv*2048,inside=n=>{const p=A+ax*n,q=B+bx*n;return p>=-.00001&&q>=-.00001&&p+q<=1.00001};
+    let n=to-px;while(n>=0&&!inside(n))n--;
+    if(n<0)continue;
+    const C0=1-A-B,w=A*q0+B*q1+C0*q2,u=(A*ui+B*uj+C0*uk)*k,v=(A*vi+B*vj+C0*vk)*l,d0=zk+A*zi+B*zj;
+    const dw=ax*q0+bx*q1+cx*q2,du=(ax*ui+bx*uj+cx*uk)*k,dv=(ax*vi+bx*vj+cx*vk)*l,dd=ax*zi+bx*zj,last=mh-1;
+    let x0=u/w,y0=v/w;
+    for(let at=0;at<=n;at+=8){
+     const e=Math.min(8,n-at+1),t=at+e,x1=(u+du*t)/(w+dw*t),y1=(v+dv*t)/(w+dw*t),dx=(x1-x0)/e|0,dy=(y0-y1)/e|0;
+     let x=x0+mw*2048-1024|0,y=l-1024-y0|0,o=off+at,d=d0+dd*at;x0=x1;y0=y1;
+     for(const end=o+e;o<end;o++,x+=dx,y+=dy,d+=dd){
+      if(d>zbuf[o])continue;
+      let tx=x>>11;if(tx>=mw)tx-=mw;
+      const sx=x>>6&31,sy=y>>6&31,ty=y>>11,nx=tx+1===mw?0:tx+1,r0=(ty<0?0:ty)*mw,r1=(ty<last?ty+1:last)*mw;
+      const p=data[r0+tx],q=data[r0+nx],r=data[r1+tx],s=data[r1+nx],ks=sx*sy>>5,kq=sx-ks,kr=sy-ks,kp=32-sx-kr;
+      words[o]=((p&0xff00ff)*kp+(q&0xff00ff)*kq+(r&0xff00ff)*kr+(s&0xff00ff)*ks>>>5)&0xff00ff|((p>>>8&0xff)*kp+(q>>>8&0xff)*kq+(r>>>8&0xff)*kr+(s>>>8&0xff)*ks<<3)&0xff00|0xff000000
+     }
+    }
+    continue
+   }
    if(picture){
-    for(;px<=to&&A>=-.00001&&B>=-.00001&&A+B<=1.00001;px++,A+=ax,B+=bx,off++){
+    // As above: sums that grow by the same step, and one division a pixel.
+    const data=map.words,q0=1/wi,q1=1/wj,q2=1/wk,C0=1-A-B;
+    let w=A*q0+B*q1+C0*q2,u=(A*ui+B*uj+C0*uk)*mu,v=(A*vi+B*vj+C0*vk)*mv;
+    const dw=ax*q0+bx*q1+cx*q2,du=(ax*ui+bx*uj+cx*uk)*mu,dv=(ax*vi+bx*vj+cx*vk)*mv;
+    for(;px<=to&&A>=-.00001&&B>=-.00001&&A+B<=1.00001;px++,A+=ax,B+=bx,off++,w+=dw,u+=du,v+=dv){
      const d=zk+A*zi+B*zj,z=zbuf[off];
      if(d>z+.0000001||d< -1||d>1||turn<turns[off]&&d>=z-.0000001)continue;
      zbuf[off]=d;turns[off]=turn;
-     const C=1-A-B,inv=1/(A/wi+B/wj+C/wk);
-     let tx=Math.floor((A*ui+B*uj+C*uk)*inv*mu),ty=Math.floor((1-(A*vi+B*vj+C*vk)*inv)*mv);
+     const inv=1/w;let tx=Math.floor(u*inv),ty=Math.floor(mv-v*inv);
      if(tx<0||tx>=mw)tx=(mw+tx%mw)%mw;if(ty<0||ty>=mh)ty=(mh+ty%mh)%mh;
-     words[off]=map.words[tx+ty*mw]
+     words[off]=data[tx+ty*mw]
     }
     continue
    }
@@ -408,23 +437,25 @@ export function software(canvas,alpha,pixelLimit=302000){
    }
    flush();turn=65535
   }
+  const paintFar=()=>{for(const m of far)if(m.visible)draw(m)};
   if(fixed.size&&!ready){
- paintFixed();
+   paintFixed();paintFar();
    // Kept at once: the next picture is often the same, and a copy costs far less than
    // drawing the whole home again.
    plate??=new Uint8ClampedArray(pixels.length);depth??=new Float32Array(zbuf.length);
    plate.set(pixels);depth.set(zbuf);ready=seen=true;lastClip.copy(clip);background=color
   }
-  scene.traverseVisible(m=>{if(m.isMesh){if(m.material.transparent)transparent.push(m);else if(!fixed.has(m))draw(m)}});
+  scene.traverseVisible(m=>{if(m.isMesh){if(m.material.transparent){if(!far.has(m))transparent.push(m)}else if(!fixed.has(m)&&!far.has(m))draw(m)}});
+  if(!fixed.size)paintFar();
   for(const m of transparent)draw(m);
   ctx.putImageData(buffer,0,0)
  }
- return {cpu:true,render,setStatic,setPixelRatio(){},setSize(w,h,style=false,scale=1){
+ return {cpu:true,render,setStatic,backdrop,setPixelRatio(){},setSize(w,h,style=false,scale=1){
   const r=Math.min(1.4,Math.sqrt(pixelLimit/Math.max(1,w*h)))*scale;
   const width=Math.max(1,Math.round(w*r)),height=Math.max(1,Math.round(h*r));
   if(W===width&&H===height&&canvas.width===width&&canvas.height===height&&buffer)return;
   plate=depth=null;ready=seen=false;
   W=canvas.width=width;H=canvas.height=height;
   buffer=ctx.createImageData(W,H);pixels=buffer.data;packed=new Uint32Array(pixels.buffer,pixels.byteOffset,W*H);zbuf=new Float32Array(W*H);turns=new Uint16Array(W*H)
- },dispose(){fixed.clear();transparent.length=0;plate=depth=flat=deep=loose=found=order=turns=bytes=zs=rgba=rgbas=src=nr=rgb=col=uv=world=material=map=tex=buffer=pixels=packed=zbuf=null},forceContextLoss(){}}
+ },dispose(){fixed.clear();far.clear();transparent.length=0;plate=depth=flat=deep=loose=found=order=turns=bytes=zs=rgba=rgbas=src=nr=rgb=col=uv=world=material=map=tex=buffer=pixels=packed=zbuf=null},forceContextLoss(){}}
 }

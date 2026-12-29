@@ -1,9 +1,10 @@
-import * as T from './three.module.min.js?v=18a2f2c22eda';
-import {cosmos} from './nest-cosmos.js?v=18a2f2c22eda';
-import {aurora,mist} from './nest-aurora.js?v=18a2f2c22eda';
-import {whirl} from './nest-whirl.js?v=18a2f2c22eda';
-import {signs} from './nest-signs.js?v=18a2f2c22eda';
-import {falls} from './nest-falls.js?v=18a2f2c22eda';
+import * as T from './three.module.min.js?v=46d17cac327c';
+import {cosmos} from './nest-cosmos.js?v=46d17cac327c';
+import {aurora,mist} from './nest-aurora.js?v=46d17cac327c';
+import {whirl} from './nest-whirl.js?v=46d17cac327c';
+import {signs} from './nest-signs.js?v=46d17cac327c';
+import {starway} from './nest-starway.js?v=46d17cac327c';
+import {falls} from './nest-falls.js?v=46d17cac327c';
 // Keep celestial objects in world space. The low horizon is intentional:
 // a camera looking down over a floating island can still see it when tilted up.
 const tau=Math.PI*2,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),far=112;
@@ -25,7 +26,7 @@ export function orbs({group,low,cpu,renderer}){
  const plain=o=>({transparent:true,depthWrite:false,fog:false,toneMapped:false,...o}),all=[],color=new T.Color(),bright={blending:T.AdditiveBlending};
  const add=(o,order=-2)=>{o.visible=false;o.frustumCulled=false;o.raycast=()=>{};o.renderOrder=order;group.add(o);all.push(o);return o};
  const sprite=(map,o,order)=>add(new T.Sprite(new T.SpriteMaterial(plain({map,...o}))),order);
- let sun,moon,noise=null,lights=null,deepest=null,zodiac=null,springs=null;
+ let sun,moon,noise=null,lights=null,deepest=null,zodiac=null,springs=null,stream=null;
  if(cpu){
   // Flat pieces for the renderer that knows no sprites.
   const disc=(r,c,opacity,n=40)=>new T.Mesh(new T.CircleGeometry(r,n),new T.MeshBasicMaterial(plain({color:c,opacity,side:T.DoubleSide}))),beams=()=>{const p=[];for(let i=0;i<12;i++){const a=i*tau/12,q=(r,b)=>[Math.sin(a+b)*r,Math.cos(a+b)*r,0];p.push(...q(.56,-.12),...q(.56,.12),...q(i%2?.72:.86,0))}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.computeVertexNormals();return new T.Mesh(g,new T.MeshBasicMaterial(plain({color:0xffdf7a,opacity:.9,side:T.DoubleSide})))};
@@ -35,7 +36,7 @@ export function orbs({group,low,cpu,renderer}){
   const soft=canvas(256,256,glow);
   sun={haze:sprite(soft,{color:0xffe09a,...bright}),rays:sprite(canvas(256,256,sunRays),{}),body:sprite(canvas(256,256,sunFace),{}),flare:low?null:sprite(soft,{color:0xffd58a,depthTest:false,...bright},6)};
   moon={haze:sprite(soft,{color:0x9db4ff,...bright}),body:sprite(canvas(256,256,moonFace),{rotation:-.35})};
-  noise=mist(low?128:256);lights=aurora({add,low,renderer,noise});deepest=whirl({add,low,noise});zodiac=signs({add,low});springs=falls({add,low,noise})
+  noise=mist(low?128:256);lights=aurora({add,low,renderer,noise});deepest=whirl({add,low,noise});zodiac=signs({add,low});stream=starway({add,low,noise});springs=falls({add,low,noise})
  }
  const deep=cosmos({group,low,cpu,renderer});
  const facing=new T.Vector3(),centre=new T.Vector3(),way=new T.Vector3();let shown=false;
@@ -73,13 +74,15 @@ export function orbs({group,low,cpu,renderer}){
    // Clouds dim the aurora but hardly ever put it out. By day the veils need a clear sky.
    const here=open?1:0,polar=here*n.aurora*night*clamp(1.2-n.grey),silk=here*lit*clamp(n.power*.6)*.85;
    lights.update({t,dt,camera,night:polar,day:silk,season,still,lots});
-   deepest.update({t,dt,night:here*n.night*clamp(1.1-n.grey),day:here*lit*.8*(1-n.fog),scale,still});
-   zodiac.update({t,dt,camera,night:here*dark,still});
+   const under=here*Math.max(n.night*clamp(1.1-n.grey)*.85,(1-n.night)*clamp(1.1-n.grey)*(1-n.fog)*.4);
+   deepest.update({t,dt,night:under,scale,still});stream.update({t,dt,show:under,still});
+   zodiac.update({t,dt,camera,night:here*Math.max(dark,lit*.8),still});
    springs.update({t,lots,night:n.night,dim:(1-.3*n.grey)*clamp(.35+n.power*.5),cold:n.cover,still})
   },
   // The colour that the aurora throws on the land, or null.
   get glow(){return lights?.glow||null},
-  moved(dx,dz){deepest?.moved(dx,dz)},
+  moved(dx,dz){deepest?.moved(dx,dz);stream?.moved(dx,dz)},
+  get busy(){return !!deep.busy},
   ready:()=>deep.ready(),lost(){deep.lost?.();lights?.lost()},
   end(){deep.end();lights?.end();zodiac?.end();noise?.dispose();for(const o of all)o.traverse(q=>{if(!q.isSprite)q.geometry?.dispose();q.material?.map?.dispose();q.material?.dispose()})}
  }

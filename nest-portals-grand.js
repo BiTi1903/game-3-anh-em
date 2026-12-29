@@ -2,8 +2,8 @@
 // stars. All of it lies level around the player and comes down on them out of the sky,
 // because a Tele is seen from straight above. The three mythical ones are
 // in nest-portals-myth.js, what they share in nest-portals-kit.js.
-import {bake,chance,clamp,drop,glow,glowOf,mix,out,pi,star,step,tau,tools} from './nest-portals-kit.js?v=18a2f2c22eda';
-import {mythActs,myths} from './nest-portals-myth.js?v=18a2f2c22eda';
+import {bake,chance,clamp,drop,glow,glowOf,mix,out,pi,star,step,tau,tools} from './nest-portals-kit.js?v=46d17cac327c';
+import {mythActs,myths} from './nest-portals-myth.js?v=46d17cac327c';
 // long: how many milliseconds · leave: how much of it plays before the player is gone ·
 // land: when somebody who arrives touches the ground · from: how many metres they fall
 export const grand={phoenix:{long:4200,leave:1900,land:960},dragons:{long:4800,leave:2350,land:1250},astral:{long:4600,leave:2150,land:1380,from:3.1},...myths};

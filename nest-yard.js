@@ -1,14 +1,14 @@
 // What lives around the player: sounds, the sky, the corner of the season, the guest of the day and parked vehicles.
-import {gameDate} from './clock.js?v=18a2f2c22eda';
-import {petNames} from './pet-names.js?v=18a2f2c22eda';
-import {items,nestPay} from './nest-data.js?v=18a2f2c22eda';
-import {trouble} from './nest-hands.js?v=18a2f2c22eda';
-import * as view from './nest-view.js?v=18a2f2c22eda';
-import {money} from './nest-view.js?v=18a2f2c22eda';
-import {plays,spells} from './nest-spells.js?v=18a2f2c22eda';
-import {acts} from './nest-play.js?v=18a2f2c22eda';
-import {partOf} from './nest-weather.js?v=18a2f2c22eda';
-import {corners,finds,foundToday,pickUp,stageOf} from './nest-finds.js?v=18a2f2c22eda';
+import {gameDate} from './clock.js?v=46d17cac327c';
+import {petNames} from './pet-names.js?v=46d17cac327c';
+import {items,nestPay} from './nest-data.js?v=46d17cac327c';
+import {trouble} from './nest-hands.js?v=46d17cac327c';
+import * as view from './nest-view.js?v=46d17cac327c';
+import {money} from './nest-view.js?v=46d17cac327c';
+import {plays,spells} from './nest-spells.js?v=46d17cac327c';
+import {acts} from './nest-play.js?v=46d17cac327c';
+import {partOf} from './nest-weather.js?v=46d17cac327c';
+import {corners,finds,foundToday,pickUp,stageOf} from './nest-finds.js?v=46d17cac327c';
 
 export function nestYard(app){
  const {ui,user,tone,toast,box,find,mine,keep,done,bar,side}=app;

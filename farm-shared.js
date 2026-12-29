@@ -1,10 +1,10 @@
 // Names, marks and small pieces of markup that every part of the farm uses.
-import {places} from './places.js?v=18a2f2c22eda';
-import {crops} from './farm.js?v=18a2f2c22eda';
-import {options} from './closet.js?v=18a2f2c22eda';
-import {hatchEgg} from './hatch-egg.js?v=18a2f2c22eda';
-import {portraitPosition} from './discoveries.js?v=18a2f2c22eda';
-import {talent,traits} from './pet-traits.js?v=18a2f2c22eda';
+import {places} from './places.js?v=46d17cac327c';
+import {crops} from './farm.js?v=46d17cac327c';
+import {options} from './closet.js?v=46d17cac327c';
+import {hatchEgg} from './hatch-egg.js?v=46d17cac327c';
+import {portraitPosition} from './discoveries.js?v=46d17cac327c';
+import {talent,traits} from './pet-traits.js?v=46d17cac327c';
 
 export const comma=n=>String(n).replace('.',',');
 // Pets have XP of their own, so EXP for the character names who gets it.

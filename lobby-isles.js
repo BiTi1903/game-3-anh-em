@@ -1,12 +1,12 @@
 // The way to the islands and the tables that take over the screen, and the way back.
-import {warmWardrobe} from './wardrobe-thumbs.js?v=18a2f2c22eda';
-import {lifeStatus} from './life-status.js?v=18a2f2c22eda';
-import {drawIsles,islesPage} from './isles.js?v=18a2f2c22eda';
-import {glyph} from './scene-ui.js?v=18a2f2c22eda';
-import {updateMenu} from './site.js?v=18a2f2c22eda';
-import {offline,profileKey,roomHeaders} from './profile.js?v=18a2f2c22eda';
-import {serverNow} from './clock.js?v=18a2f2c22eda';
-import {doorOf,featureOf} from './journey.js?v=18a2f2c22eda';
+import {warmWardrobe} from './wardrobe-thumbs.js?v=46d17cac327c';
+import {lifeStatus} from './life-status.js?v=46d17cac327c';
+import {drawIsles,islesPage} from './isles.js?v=46d17cac327c';
+import {glyph} from './scene-ui.js?v=46d17cac327c';
+import {updateMenu} from './site.js?v=46d17cac327c';
+import {offline,profileKey,roomHeaders} from './profile.js?v=46d17cac327c';
+import {serverNow} from './clock.js?v=46d17cac327c';
+import {doorOf,featureOf} from './journey.js?v=46d17cac327c';
 
 export function lobbyIsles(app){
  const {ui,user,$,modal,closed,playerName,locked,save,esc,toast,tone,keys,audio,cloud,openMode,party,refresh,close,panel,quests,copy,modePicker}=app;
@@ -21,10 +21,10 @@ export function lobbyIsles(app){
  }
  function enterTable(kind,code){
   if(closed(kind==='pool'?'pool':'cards'))return;
-  return openSide(kind==='pool'?()=>import('./pool.js?v=18a2f2c22eda'):()=>import('./card-table.js?v=18a2f2c22eda'),code)
+  return openSide(kind==='pool'?()=>import('./pool.js?v=46d17cac327c'):()=>import('./card-table.js?v=46d17cac327c'),code)
  }
- const loadFarm=()=>import('./pet-farm.js?v=18a2f2c22eda');
- const loadTank=()=>import('./fish.js?v=18a2f2c22eda');
+ const loadFarm=()=>import('./pet-farm.js?v=46d17cac327c');
+ const loadTank=()=>import('./fish.js?v=46d17cac327c');
  // Preload code for previously visited areas only, never a renderer.
  const connectionInfo=navigator.connection;
  const warmTank=()=>loadTank().then(lib=>lib.warmSchool(user.aquarium?.fish,
