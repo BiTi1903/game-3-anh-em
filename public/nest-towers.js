@@ -124,8 +124,8 @@ export function skyline(look,o){
 export const manorTiles={
  ...palaceTiles,
  crystal(g,N,tone){
-  const css=(h,k)=>'rgba('+(h>>16)+','+(h>>8&255)+','+(h&255)+','+k+')',base=Number.parseInt(tone.slice(1),16),inks=[0x5fb0ee,0x5f7de6,0xa870ea,0x45b9dc,shade(base,.1)],s=N/2;g.clearRect(0,0,N,N);
-  for(let j=0;j<2;j++)for(let i=0;i<2;i++){const x=i*s,y=j*s,m=[x+s/2,y+s/2],p=[[x,y],[x+s,y],[x+s,y+s],[x,y+s]];p.forEach((a,n)=>{const b=p[(n+1)%4],q=g.createLinearGradient(...m,(a[0]+b[0])/2,(a[1]+b[1])/2);q.addColorStop(0,css(inks[(i*2+j+n)%5],.95));q.addColorStop(1,css(inks[(i+j*3+n*2)%5],.6));g.fillStyle=q;g.beginPath();g.moveTo(...m);g.lineTo(...a);g.lineTo(...b);g.fill();g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2.5;g.stroke()})}
+  const css=(h,k)=>'rgba('+(h>>16)+','+(h>>8&255)+','+(h&255)+','+k+')',base=Number.parseInt(tone.slice(1),16),inks=[0x3f86dc,0x4a62d2,0x7a52cf,0x3d9ad6,shade(base,-.12)],s=N/2;g.clearRect(0,0,N,N);
+  for(let j=0;j<2;j++)for(let i=0;i<2;i++){const x=i*s,y=j*s,m=[x+s/2,y+s/2],p=[[x,y],[x+s,y],[x+s,y+s],[x,y+s]];p.forEach((a,n)=>{const b=p[(n+1)%4],q=g.createLinearGradient(...m,(a[0]+b[0])/2,(a[1]+b[1])/2);q.addColorStop(0,css(inks[(i*2+j+n)%5],.95));q.addColorStop(1,css(inks[(i+j*3+n*2)%5],.8));g.fillStyle=q;g.beginPath();g.moveTo(...m);g.lineTo(...a);g.lineTo(...b);g.fill();g.strokeStyle='rgba(214,232,255,.7)';g.lineWidth=2.2;g.stroke()})}
  },
  astral(g,N,tone){
   const q=g.createLinearGradient(0,0,N,N);q.addColorStop(0,'#17184a');q.addColorStop(.5,'#2a2370');q.addColorStop(1,'#17184a');g.fillStyle=q;g.fillRect(0,0,N,N);
@@ -136,6 +136,6 @@ export const manorTiles={
   for(const [x,y] of [[40,190],[84,150],[132,166],[170,112],[222,96]]){g.fillStyle='#ffeeb0';g.beginPath();g.arc(x,y,4,0,7);g.fill()}
  }
 };
-export const manorShine={crystal:[.05,.05],astral:[.22,.12],...palaceShine};
+export const manorShine={crystal:[.55,.02,.35],astral:[.22,.12],...palaceShine};
 // Roofs that shine a little by themselves, so that the night does not swallow them.
 export const manorEmber={astral:.35,sea:.2,phoenix:.3};

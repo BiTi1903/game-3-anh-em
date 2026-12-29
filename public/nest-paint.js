@@ -9,14 +9,17 @@ export const lamps={tick:{value:0},map:{value:null},box:{value:new T.Vector4(-13
  deep:{value:.3},
  // Where the light of the day falls within the rooms (dayPicture in nest-build.js), and
  // how much of it a corner far from every window goes without.
- day:{value:null},room:{value:.24}};
+ day:{value:null},room:{value:.24},
+ // x: how hard the sun burns on white. y: how grey the sky is, which gets a little of its
+ // contrast and colour back. nest-sky.js sets both.
+ mood:{value:new T.Vector2(1,0)}};
 // Weather on the ground: where a roof keeps it off, how much snow lies, how wet it
 // is and how far leaves have turned. nest-sky.js sets them.
 export const outside={map:{value:null},cover:{value:0},wet:{value:0},fallen:{value:0},wind:{value:1}};
 const blank=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1);blank.needsUpdate=true;lamps.map.value=blank;outside.map.value=blank;lamps.day.value=blank;
 const spotLamp=`varying vec3 vSpot;
 uniform sampler2D lampMap;uniform vec4 lampBox;uniform float lampRows,lampStorey,lampPower;
-uniform float shadeDeep;
+uniform float shadeDeep;uniform vec2 lampMood;
 vec4 lampAt(vec3 n){
  float f=clamp(floor((vSpot.y+.06)/lampStorey),0.,lampRows-1.);
  vec2 q=clamp((vSpot.xz+n.xz*.24-lampBox.xy)*lampBox.zw,.012,.988);
@@ -67,7 +70,7 @@ const stuff=`if(abs(vSurf.x-.58)<.02&&vSurf.z<.01){
  diffuseColor.rgb*=.95+.24*sheen*sheen*sheen;
 }`;
 // Pure white leaves no room for light and shade: it is held a little below.
-const calmWhite='diffuseColor.rgb*=1.-.15*smoothstep(.55,1.,min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)));';
+const calmWhite='diffuseColor.rgb*=1.-(.13+.13*lampMood.x)*smoothstep(.55,1.,min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)));';
 // Glass seen at a slant mirrors more and lets less through.
 const slant='float paneS=1.-abs(dot(normalize(vFace),normalize(cameraPosition-vSpot)));diffuseColor.a=min(.94,diffuseColor.a+.42*paneS*paneS*paneS);';
 // The map holds the light within the rooms: a roof over them keeps it in, or the lamps
@@ -99,7 +102,7 @@ export function dress(material,{surf=false,floor=false,night=false,glow=lamps.gl
  const fine=surf&&!!material.isMeshStandardMaterial&&!material.transparent;
  material.onBeforeCompile=s=>{
   if(air)Object.assign(s.uniforms,{roofMap:outside.map,airCover:outside.cover,airWet:outside.wet,airFallen:outside.fallen});
-  Object.assign(s.uniforms,{gemTick:lamps.tick,lampMap:lamps.map,lampBox:lamps.box,lampRows:lamps.rows,lampStorey:lamps.storey,lampPower:lamps.power,shadeDeep:lamps.deep,glowPower:glow,dayMap:lamps.day,roomDim:lamps.room});if(sway||surf)s.uniforms.airWind=outside.wind;
+  Object.assign(s.uniforms,{gemTick:lamps.tick,lampMap:lamps.map,lampBox:lamps.box,lampRows:lamps.rows,lampStorey:lamps.storey,lampPower:lamps.power,shadeDeep:lamps.deep,glowPower:glow,lampMood:lamps.mood,dayMap:lamps.day,roomDim:lamps.room});if(sway||surf)s.uniforms.airWind=outside.wind;
   s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
 varying vec3 vSpot;varying vec3 vFace;${surf?'attribute vec3 surf;varying vec3 vSurf;':''}${fine?'varying vec3 vGrain;':''}${sway?'uniform float gemTick,airWind;':''}`).replace('#include <project_vertex>',`${sway?swaying(sway):''}#include <project_vertex>
 vec4 spot=vec4(transformed,1.);vec3 face=objectNormal;
@@ -127,7 +130,14 @@ vec3 nestC=material.diffuseColor;
  // Gold and silver catch lamp light too; without it they go black at night.
  nestC+=diffuseColor.rgb*metalnessFactor*.55;reflectedLight.indirectDiffuse+=diffuseColor.rgb*metalnessFactor*.05;
 #endif
-reflectedLight.indirectDiffuse+=lampLight(nestN,nestL)*nestC;${air==='roof'?'\n// Moonlight, so that the tiles keep their colour at night.\nreflectedLight.indirectDiffuse+=vec3(.055,.06,.09)*lampPower*max(0.,nestN.y)*nestC;':''}`);
+reflectedLight.indirectDiffuse+=lampLight(nestN,nestL)*nestC;${fine?`
+// Dark pieces keep a thin light along their edges, so that a dark room does not swallow them.
+reflectedLight.indirectDiffuse+=vec3(.34,.38,.52)*(1.-smoothstep(.04,.3,dot(diffuseColor.rgb,vec3(.3,.5,.2))))*pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.5)*(1.-.6*dayAt(nestN));`:''}${air==='roof'?'\n// Moonlight, so that the tiles keep their colour at night.\nreflectedLight.indirectDiffuse+=vec3(.055,.06,.09)*lampPower*max(0.,nestN.y)*nestC;':''}`);
+  s.fragmentShader=s.fragmentShader.replace('#include <tonemapping_fragment>',`if(lampMood.y>.01){
+ float moodL=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722))+.0001,moodK=clamp(pow(moodL/.3,.15*lampMood.y),.76,1.12);
+ gl_FragColor.rgb=max(vec3(0.),mix(vec3(moodL),gl_FragColor.rgb,1.+.06*lampMood.y))*moodK;
+}
+#include <tonemapping_fragment>`);
   // Snow lies in patches first and rain darkens what looks up.
   if(air)s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 float airSnow=0.,airDamp=0.;

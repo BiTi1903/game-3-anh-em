@@ -38,7 +38,7 @@ const later={
   put('cushions',1.1,-4,0,up({y:.59}));put('alarm',2.4,-5.65,0,up({y:.55}))
  },
  hoanggia:put=>{
-  put('rugroyal',0,2.6);put('ceilfan',0,-3.6,0,{y:2.24});pair(put,'chairroyal',3.4,-.9,90);pair(put,'planter',2.6,3.6);pair(put,'swords',2.9,-5.94,0,{y:1.2});
+  put('rugroyal',-7,-1.6);put('ceilfan',0,-3.6,0,{y:2.24});pair(put,'chairroyal',3.4,-.9,90);pair(put,'planter',2.6,3.6);pair(put,'swords',2.9,-5.94,0,{y:1.2});
   put('chopping',-8.45,-4.66,0,{y:.88});put('traytea',7.2,.4,0,{y:.84});put('deskkit',5.3,-2.2,180,{y:.755});
   put('cushions',0,-3.95,0,up({y:.59}));put('slippers',1.4,-4.6,200,up())
  },

@@ -2,6 +2,22 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: camera xem trọn nhà, vườn riêng theo mẫu nhà, cảnh nền xa (PR 157)
+
+- Xem trọn nhà không còn cắt phượng, rồng, đỉnh tháp. Lỗi cũ: vừa căn xong thì góc nhìn tự hạ về nền nhà. Tượng tải xong sau thì căn lại.
+- Khi đang xem mái, thông báo nằm thấp trên sân, bỏ gợi ý góc nhìn thứ nhất. Câu báo tặng món ngắn hơn.
+- Mỗi kiểu nhà có hai khoảnh vườn riêng nhô ra trước đảo, không chiếm đất xây: ao sen và giàn bầu, hồ gương và thông uốn, cầu nhỏ và giàn hồng, cây pha lê, đài phun nước đối xứng, thiên thạch và cây phát quang, đầm san hô và cầu đá, hồ sen và cây phong. Bên trái có từ nhà cấp 2, bên phải từ cấp 4. Theo kiểu mái nên nhà đã mua cũng có.
+- Cảnh nền xa rõ hơn, bớt sương, có đồi gần và ruộng bậc thang. Máy không có card đồ họa trước đây chỉ có nền trời trống, nay cũng có núi, rừng, sông.
+- Mặt nước ngoài trời lăn tăn, cây đu đưa theo gió, đứng yên khi máy bật giảm chuyển động.
+- Thời gian vẽ mỗi khung trên máy ảo không đổi. Chưa thử trên điện thoại thật.
+
+## 29/12/2026 · Tổ Ấm: màu nội thất và ánh sáng theo thời tiết (PR 156)
+
+- Sửa theo góp ý của chủ dự án, phần nội thất và ánh sáng. Sàn Long Cung đổi sang ngọc trai với đường sóng xanh, sàn Phượng Hoàng còn một bông sen mỗi bốn ô với màu dịu, tường bớt mây và ô sơn.
+- Lâu đài pha lê có tường trắng xanh, mái xanh tím đậm, hết khe hở giữa các mặt pha lê và hết đốm trắng lóa trên mái. Kính Biệt thự đậm hơn. Bếp ăn Cung điện hoàng gia có thảm dưới bàn, sảnh bớt một thảm (nhà mua mới).
+- Trời nắng thì mặt trắng được hạ sáng. Trời mây, mưa, giông, sương có hướng nắng rõ hơn và thêm tương phản. Đồ tối có viền sáng mỏng để không chìm vào phòng tối.
+- Nhà quê Việt có thêm tủ bếp trên, giỏ mây, tủ giày, balô, rèm, gối tựa cho người chọn nhà mới.
+- Chưa thử trên điện thoại thật và máy có card đồ họa.
 ## 29/12/2026 · Tổ Ấm: bảng Tele một kiểu thẻ, màu tên là phẩm chất (PR 155)
 
 - Sáu bộ Siêu phẩm và Thần thoại bỏ thanh màu lớn ở đầu bảng, nay dùng cùng kiểu thẻ với các mẫu cũ và nằm dưới cùng, xếp từ thường tới hiếm rồi theo giá.

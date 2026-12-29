@@ -2,7 +2,7 @@
 
 Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm nhà bạn.
 
-Đối chiếu tới commit `e957a17`.
+Đối chiếu tới commit `e3e33d7`.
 
 ## Luồng chính
 - Trong Trang trí, `visitShelf` tìm đồ cùng nhóm trên tầng đang mở. `framePiece` chiếu tám góc của món đã xoay, nghiêng và đổi cỡ vào phần màn hình còn lại sau khi mở bảng. Giữ góc rộng để nối hàng rào. Nhấn giữ để kéo giữ nguyên vị trí dưới ngón tay.
@@ -42,6 +42,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Tuyết không nằm trên nước: `openWater` trong `nest-paint.js` bỏ tuyết ở mặt phẳng màu xanh nước, và ở mọi chỗ vẽ bằng chất liệu `'wet'` của `nest-kit.js` khi nước có màu khác (tím, hồng). Vẽ nước mới thì xem thử cả mùa đông.
 - Bản đồ đèn chỉ chứa ánh sáng trong phòng. Vật liệu `air:'roof'` nhân với `airOpen()` để đèn của tầng dưới không hắt lên ngói, và có thêm chút ánh trăng. Thêm vật liệu nằm trên mái thì cũng dùng `'roof'`.
 - Ánh sáng ban ngày trong phòng: `dayPicture` trong `nest-build.js` ghi vào alpha mỗi chỗ nhận bao nhiêu trời qua cửa, cửa sổ và vách kính (1 là ngoài trời). `lamps.day`, `lamps.room` trong `nest-paint.js` dùng nó để góc trong tối hơn chỗ gần cửa. Chỉ dựng lại khi đổi tường, dời đồ thì không. Khi ở góc Nhân vật, `lamps.indoors` giảm phần tối. Nhà bên ghép bản đồ này trong `joined` như bản đồ đèn.
+- `lamps.mood` do `nest-sky.js` đặt: x là độ gắt của nắng (`calmWhite` hạ màu trắng theo nó), y là độ xám của trời (thêm lại chút tương phản và màu trước tone mapping). Đổi `power`, `fill` của một kiểu trời trong `kinds` thì xem lại cả nhà trắng lẫn bãi cỏ.
 - Bóng chân đồ nằm trong alpha của `lampPicture`. Ngoài sàn, `grounded` trong `nest-paint.js` cũng làm tối phần chân của đồ và tường theo bóng đó. Tường được hỏi qua `screens()` để vẽ nhanh, `lamped()` chỉ làm mềm mép sáng ở nơi có tường chắn.
 - `stuff` thêm vân gỗ và lớp sợi vải theo độ nhám ghi trong `surf` (`wood` 0,58, `cloth` 1), chỉ ở mức hình có `MeshStandardMaterial`. Màu trắng bị giữ dưới mức cháy bởi `calmWhite`. Kính (`pane`) đậm dần khi nhìn xiên.
 - Quầng sáng của món theo mùa ngoài sân rộng hơn nửa mét: phải để `depthTest` và cách tường nhà 0,75 m, không thì sáng xuyên vào phòng.
