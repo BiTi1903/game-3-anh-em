@@ -6,6 +6,12 @@ export function finish(steps){
  while(!(step=steps.next()).done);
  return step.value
 }
+// The steps of a part of a longer build, with `pause` after each of them.
+export function* paced(steps,pause){
+ let step;
+ while(!(step=steps.next()).done)yield* pause();
+ return step.value
+}
 export function spread(steps,done,failed,budget=11){
  let frame=requestAnimationFrame(run),over=false;
  function cancel(){over=true;cancelAnimationFrame(frame)}

@@ -1,3 +1,4 @@
+import {finish} from './steps.js';
 import * as T from './three.module.min.js';
 import {kit,shade} from './nest-kit.js';
 import {blaze,scallop} from './nest-tower-parts.js';
@@ -535,7 +536,10 @@ export function buildCeiling(home,f,rooms,{low,paint}){
 }
 
 // ---- The island in the sky -------------------------------------------------
-export function buildIsland(home,level,{low,paint,thin=low}){
+// In steps, because the edge, the terraces and the crystals together hold a slow
+// phone for a fifth of a second.
+export const buildIsland=(...a)=>finish(islandSteps(...a));
+export function* islandSteps(home,level,{low,paint,thin=low}){
  const lot=lotOf(level),out=new T.Group(),X=lot.w/2+1.5,Z=lot.d/2+1.5,R=2.6,ring=[],k=kit(31,low?.65:1);
  for(const [cx,cz,a] of [[X-R,Z-R,0],[X-R,R-Z,1],[R-X,R-Z,2],[R-X,Z-R,3]])for(let i=0;i<=9;i++){const t=(a+i/9)*Math.PI/2;ring.push([cx+Math.sin(t)*R,cz+Math.cos(t)*R])}
  const top=new Sheet(),flat=T.ShapeUtils.triangulateShape(ring.map(p=>new T.Vector2(...p)),[]).flat();
@@ -569,6 +573,7 @@ export function buildIsland(home,level,{low,paint,thin=low}){
    }
   }
  }
+ yield;
  // Crystals grow out of the rock below and glow, so the island is never a black shape at
  // night: a ring of clusters where it narrows, and one long drop at the tip.
  const gems=[0x5fe3ff,0xa987ff,0xff8fd2,0x7dffd6],cluster=(x,y,z,size,i)=>k.at(x,y,z,{rx:Math.PI},()=>{
@@ -594,8 +599,11 @@ export function buildIsland(home,level,{low,paint,thin=low}){
   k.lathe(x,.97,z,[[.21,0],[.205,.035],[.12,.087],[.065,.17],[0,.21]],jade,8);
   k.cyl(x,.968,z,.211,.019,gold,{s:8});k.ball(x,1.17,z,.05,.06,.05,gold,8)
  }
- const hard=kit(47,thin?.65:.8);out.userData.seats=home.bare?[]:growRim(k,hard,home,level,X,Z,thin);if(!home.bare)growTerraces(k,hard,home,level,Z,thin);
- addShapes(out,k,{...paint,solid:paint.leaf||paint.solid},solidOnly);if(!home.bare)addShapes(out,hard,paint,solidOnly);
+ yield;
+ const hard=kit(47,thin?.65:.8);out.userData.seats=home.bare?[]:growRim(k,hard,home,level,X,Z,thin);yield;
+ if(!home.bare)growTerraces(k,hard,home,level,Z,thin);yield;
+ addShapes(out,k,{...paint,solid:paint.leaf||paint.solid},solidOnly);yield;
+ if(!home.bare)addShapes(out,hard,paint,solidOnly);
  return out
 }
 // The rock keeps a little violet light of its own, or it would be black at night.

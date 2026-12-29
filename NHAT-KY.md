@@ -2,6 +2,16 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: máy không có GPU đi nhanh hơn, vào nhà bớt khựng (PR 159)
+
+- Theo báo cáo hiệu suất trên `f7cd5cb`, chỉ sửa mục đo lại thấy đúng, không giảm nét, không bớt chi tiết.
+- Bộ vẽ CPU: chỉ tính màu và độ sâu cho tam giác thật sự hiện, vẽ từ gần ra xa để một điểm không bị tô nhiều lần, giữ màu đã tô khi tường mở ra lúc xoay. Ảnh so với bản cũ lệch nhiều nhất một điểm ảnh.
+- Nhà thử 640 món, đi trong sân: mỗi khung từ khoảng 38 còn 27 ms. CPU chậm 4 lần từ 5,8 lên khoảng 8 khung mỗi giây, chậm 2 lần từ 11 lên 15.
+- Nhịp vẽ không còn rơi thẳng từ 20 xuống 11 khung khi một khung lâu quá 55 ms, mà giãn dần.
+- Vào nhà: đảo, tường, mái, đồ dựng thành nhiều bước sau màn tải. Đoạn khựng dài nhất ở CPU chậm 4 lần từ khoảng 430 còn 260 ms. Tổng thời gian tải gần như cũ.
+- Không làm: hạ độ phân giải, mẫu ít chi tiết ở xa, bớt lớp trong suốt, vì làm hình kém đi.
+- Đo trên máy ảo. Chưa thử trên điện thoại thật và máy có card đồ họa.
+
 ## 29/12/2026 · Tổ Ấm: camera xem trọn nhà, vườn riêng theo mẫu nhà, cảnh nền xa (PR 157)
 
 - Xem trọn nhà không còn cắt phượng, rồng, đỉnh tháp. Lỗi cũ: vừa căn xong thì góc nhìn tự hạ về nền nhà. Tượng tải xong sau thì căn lại.
