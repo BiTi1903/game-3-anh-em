@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: Tele nhìn thẳng từ trên xuống (PR 167)
+
+- Lúc Tele, camera lên ngay trên đầu nhân vật và nhìn thẳng xuống, ở cả ba góc nhìn. Xong thì tự về góc cũ, bước đi là về luôn.
+- Vẽ lại cả 16 bộ cho nằm tròn quanh nhân vật và rơi từ trên cao xuống. Đồng hồ nằm dưới chân có 12 bánh răng quanh viền, hai rồng cuộn quanh mặt trăng, chín đuôi xòe quanh người, tám kiếm lớn chụm vào giữa. Giá và thời lượng giữ nguyên.
+- Người đứng xem từ góc nghiêng thấy cùng hình đó nằm đúng trên mặt đất. Hình xem thử trong cửa hàng cũng nhìn từ trên.
+- Chưa thử trên điện thoại thật và máy có card đồ họa.
+
 ## 29/12/2026 · Tổ Ấm: lối đi đẹp hơn, tính vàng theo ô (PR 166)
 
 - Làm đẹp 16 kiểu cũ (mặt đường, viền hoặc đồ hai bên), thêm 10 kiểu: Khoanh gỗ nở hoa, Gạch bông Đông Dương, Lá phong thu, Suối cá koi, Đá mặt trăng, Vảy rồng vàng, Thảm mây bồng, Pha lê cầu vồng, Dải ngân hà, Lá sen trên nước. Nhiều kiểu có viền nổi và đồ nhỏ hai bên: chậu hoa, đèn lồng, cột vàng, tinh thể, sao, lau sậy. Đồ này chỉ để ngắm, không chiếm đất.

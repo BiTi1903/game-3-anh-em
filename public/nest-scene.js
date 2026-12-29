@@ -91,7 +91,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // view counts, and a little more of it is needed to change a wall back.
  let sides=[1,1],wallLines=[];
  // From the eyes nothing is cut or left out: every wall, every floor and the roof stand.
- const eyes=()=>rig.mode==='first',whole=()=>view.out||eyes();
+ const eyes=()=>rig.mode==='first'&&!rig.high,whole=()=>view.out||eyes();
  function facing(){const side=(v,was)=>Math.abs(v)<(was?.08:.16)?0:Math.sign(v);return sides=[side(Math.sin(goal.yaw),sides[0]),side(Math.cos(goal.yaw),sides[1])]}
  const spotOf=()=>{const flat=Math.cos(goal.pitch)*goal.dist;return {x:goal.x+Math.sin(goal.yaw)*flat,z:goal.z+Math.cos(goal.yaw)*flat,far:goal.dist}};
  const lookAt=()=>rig.chase?{face:facing()}:{cam:spotOf()};
@@ -618,7 +618,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    if(tuckIn(actor,rest?.pose,paint))dirty=2;breathe(actor,t);
    if(actor.disc)actor.disc.visible=!rest||!!now&&(now.pool?now.dry:grounded(now.it.id))&&!actor.step;
    if(hero.ease.step(now?'use'+now.it.n+now.kind+(now.seat||0):rest?'rest'+rest.it.n+':'+rest.seat:hero.dance?'dance'+hero.dance:'walk',dt,rest?.pose?.kind==='lie')&&cpu)dirty=2;
-   a.visible=rig.mode!=='first'&&shown(hero.f);
+   a.visible=!eyes()&&shown(hero.f);
    const q=aloft();if(q){carry(a,q,pose=>limbs(actor,pose));if(actor.disc&&q.y>.05)actor.disc.visible=false;if(cpu)dirty=2;stirred=true}
   }
   for(const p of herd){
@@ -713,11 +713,11 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
 
  function syncCamera(){
   const mode=follow?cam:'free';
-  if(mode!==rig.mode){const was=eyes();rig.set(mode);if(was!==eyes()&&home)stale.add('view');fixed=false;shade=true}
+  if(mode!==rig.mode){rig.set(mode);if(saw!==eyes()&&home){saw=eyes();stale.add('view')}fixed=false;shade=true}
   dirty=3
  }
  // ---- Loop ------------------------------------------------------------------
- let live=false,follow=false,airAt=0,clock=0,cutAt=0,drawn=0,turnover=0,urgent=false,tapped=false,gave=false,wasX=0,wasZ=0;
+ let live=false,follow=false,airAt=0,clock=0,cutAt=0,drawn=0,turnover=0,urgent=false,tapped=false,gave=false,wasX=0,wasZ=0,saw=false;
  // Somebody walks, or a finger turns the view. Only then is a quicker pace worth it.
  const onTheMove=gliding=>{if(!cpu||!live||!follow||!hero)return false;const went=Math.hypot(hero.x-wasX,hero.z-wasZ)>.002;wasX=hero.x;wasZ=hero.z;return went||gliding||interacting()};
  function draw(now){
@@ -737,6 +737,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   lamps.tick.value=clock;if(charm.busy){charm.frame(dt,clock);if(charm.opening&&shadows>1)stirred=true}
   if(show){for(const b of bodies.values())if(b.visible&&b.userData.lively)stir(b,clock);if(!cpu)for(const b of lives())stir(b,clock)}
   if(live&&!calm)lookAround(dt);
+  // A Tele looks down from above, also on somebody who sees through their own eyes.
+  if(saw!==eyes()){saw=eyes();stale.add('view');fixed=false;shade=true}
   if(!cpu){if(air.now)surround(air.now,low);if(hero)shadeHero()}
   const who=follow&&hero?strolling():null;
   if(who&&!rig.chase&&!who.fast&&storeyOn()!==hero.f)who.up=storeyOn()*storey+.6;
@@ -921,6 +923,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // A sheet covers the home: let it settle, then stop drawing what only moves by itself.
   hush(on){hushed=on?performance.now()+350:0;dirty=Math.max(dirty,2)},
   // Drawn up by a Tele, or dropped by it. aloft: how that looks at the moment, or null.
+  above(spot,o){rig.above(spot,o);fixed=false;shade=true;dirty=3},get overhead(){return rig.high},
   lift,get aloft(){return aloft()},get lifting(){return tele?.way||''},
   enter,leave,go,rest,rise,face:it=>{if(hero&&!hero.rest)hero.yaw=Math.atan2(it.x-hero.x,it.z-hero.z)},nearestSeat,stand,ways,get hero(){return hero},herd,
   // Which way the player is pulled by a stick or a key, or nothing.
