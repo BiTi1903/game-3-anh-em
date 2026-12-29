@@ -2,6 +2,12 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: bấm trở về một lần là ra sảnh (PR 147)
+
+- Đang Trang trí, Xây nhà hoặc Sơn sửa ở nhà mình, lần bấm trở về đầu chỉ đổi sang Dạo chơi nên trông như đứng im, phải bấm lần hai mới ra. Nay một lần là ra sảnh, cả nút trong game, phím Esc lẫn nút lùi của trình duyệt. Những gì đã mua, đã đặt vẫn được lưu, món đang cầm thử và nhà đang kéo thử trả về như cũ.
+- Bảng đang mở, chụp ảnh và hướng dẫn vẫn đóng trước ở lần bấm đầu.
+- Chưa thử trên điện thoại thật.
+
 ## 29/12/2026 · Tổ Ấm: sửa theo bản rà soát e9ded1d (PR 146)
 
 - Xoay máy khi còn gợi ý góc thứ nhất: gợi ý đi theo nút camera, không che nút nào. Hết chỗ thì tự ẩn.
