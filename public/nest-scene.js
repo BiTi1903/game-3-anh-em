@@ -808,14 +808,16 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    for(const r of parts.roofs){if(!r?.children.length)continue;const b=new T.Box3().setFromObject(r);if(!b.isEmpty())for(const x of [b.min.x,b.max.x])for(const z of [b.min.z,b.max.z])points.push([x*.5+(b.min.x+b.max.x)*.25,b.max.y,z*.5+(b.min.z+b.max.z)*.25])}
    rig.embrace(points);rig.limit();if(o.now)Object.assign(eye,goal);dirty=2
   },
+  // Remember where the camera is. Returns the way back.
+  keepView(){const {x,y,z,dist,pitch,yaw}=goal;return ()=>{if(rig.chase)return;rig.stopGlide();rig.ordinary();Object.assign(goal,{x,y,z,dist,pitch,yaw});rig.limit();dirty=3}},
   // A finger or the mouse is on the picture, or has let go of it.
   // Come close to somebody who plays music, and go back to where the view was.
   // Returns the way back, or null for a camera that is already with the player.
   concert(it,yaw,high=.9){
-   if(rig.chase)return null;const {x,y,z,dist,pitch,yaw:was}=goal;
+   if(rig.chase)return null;const back=api.keepView();
    const near=hero||it,wide=Math.max(items[it.id].w,items[it.id].d)*it.s/100;
    api.frameAll({x:(it.x+near.x)/2,z:(it.z+near.z)/2,y:groundAt(home,it.f,it.x,it.z)+high,yaw:goal.yaw+turn(it.r*Math.PI/180+yaw-goal.yaw),pitch:.5,dist:(W<H?6:4.6)+wide*1.2});
-   return ()=>{if(rig.chase)return;rig.stopGlide();Object.assign(goal,{x,y,z,dist,pitch,yaw:was});rig.limit();dirty=3}
+   return back
   },
   grip:on=>{rig.hold(on);dirty=2},
   orbit(dx,dy){rig.orbit(dx,dy);dirty=2},

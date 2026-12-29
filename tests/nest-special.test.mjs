@@ -145,7 +145,7 @@ test('Stair cards explain the current flight in both shelves, storage and search
   assert.match(view.card(id,above),/T2 → Sân thượng · Cần nhà cấp 4.*Có 1/);
   assert.match(view.card(id,shop(6,1)),/T2 → T3 · Nhà cấp/);
   assert.match(view.card(id,shop(6,2)),/T3 → Sân thượng · Nhà cấp/);assert.match(view.card(id,shop(9,2)),/T3 → T4/);
-  assert.match(view.card(id,shop(9,4)),/Đặt ở T4 để lên T5/);
+  assert.match(view.card(id,shop(9,4)),/Đặt ở T4 để lên sân thượng/);
  }
  assert.doesNotMatch(view.finds({...shop(3,1),sieve:'mua'}),/data-item="stair/);
  assert.match(view.finds({...shop(6,1),sieve:'mua'}),/data-item="stairnight"/);

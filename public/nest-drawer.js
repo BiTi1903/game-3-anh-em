@@ -25,7 +25,7 @@ export function nestDrawer(app){
    kind='build:'+tool;
    const missing=app.missing(),on=missing[ui.flaw],row=missing.length?view.flawRow(missing.length):'';
    html=(mine()&&!ui.want&&!on&&['room','roof'].includes(tool)&&!ui.samples?view.doors(ui.state):'')+(tool==='move'?'':view.toolGrid(kit(),tool,mine()&&ui.state));
-   if(on)html+=view.flawPanel(on,ui.flaw,missing);
+   if(on)html+=view.flawPanel(on,ui.flaw,missing,ui.level);
    else if(tool==='move')html+=app.movePanel();
    else if(tool==='erase')html+=view.eraser(view.hintOf(tool,ui.mouse),ui.past.length);
    else if(tool==='room'||tool==='tile'){

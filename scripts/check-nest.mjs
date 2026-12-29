@@ -1165,6 +1165,41 @@ for(const [width,height] of [[568,320],[360,780],[320,568],[844,390],[1272,605]]
  await press(p,'.nsTabs [data-tab=khach]');await press(p,'.nsDrawer [data-item=armchair]');await still(p);await look('held')
 });
 
+for(const [from,to] of [[[320,568],[568,320]],[[390,844],[844,390]],[[568,320],[320,568]]])test('The offer of the first person stays off the buttons when the phone turns from '+from+' to '+to,async t=>{
+ const p=await open(t,{width:from[0],height:from[1]},{nest:{start:0,day:'x'}});await p.locator('.nsEyes').waitFor({timeout:8000});
+ await p.setViewportSize({width:to[0],height:to[1]});await p.waitForTimeout(150);
+ if(await p.locator('.nsEyes').isVisible()){assert.equal(await covers(p,'.nsEyes','.nsSide button'),false);assert.deepEqual(await faults(p),[]);await snap(p,'eyes-turned-'+to[0])}
+ // The middle of the camera button leads where its name says.
+ const r=await p.locator('[data-do=cam]').boundingBox();await p.touchscreen.tap(r.x+r.width/2,r.y+r.height/2);assert.equal(await p.locator('[data-do=cam]').getAttribute('data-view'),'back')
+});
+
+test('The largest home, full to the last place, says to store a piece and takes a new one after that',async t=>{
+ const home=decode(packs[0].plan,{level:15}),most=levels[14].room,own={...stateOf(0).own,stones:0};let n=0;
+ for(let z=6;home.items.length<most;z+=.5)for(let x=-19;x<19&&home.items.length<most;x+=.5){addItem(home,'stones',{x,z,r:0});n++}
+ own.stones=n+20;const p=await open(t,{width:390,height:844},{coins:9000,nest:{start:0,level:15,day:'x',own,plan:encode(home)}});
+ assert.doesNotMatch(await p.locator('.nsHome').getAttribute('aria-label'),/nâng cấp/i);
+ await press(p,'[data-mode=deco]');await press(p,'[data-tab=khach]');await press(p,'[data-item=sofa2]');const words=await p.locator('.nsHeld').innerText();
+ assert.match(words,/Nhà đã đủ 640 món\. Cất một món để đặt món mới/);assert.doesNotMatch(words,/[Nn]âng cấp/);assert.deepEqual(await faults(p),[]);await snap(p,'full-home');
+ await press(p,'[data-do=clear]');assert.equal(await p.locator('.nsHeld').count(),0);assert.match(await p.locator('.nsHint').innerText(),/Cất vào kho/)
+});
+
+for(const [width,height] of [[844,390],[320,568]])test('With the roof on the whole house fits the picture, and the old view comes back at '+width,async t=>{
+ const q=manors.longcung,p=await open(t,{width,height},{nest:{start:0,level:q.level,day:'x',manors:['longcung'],own:q.own,plan:q.plan}}),spot=()=>at(p,0,0,0),button=p.locator('[data-do=locate]');
+ await unhint(p);await press(p,'[data-do=locate]');await still(p);const before=await spot();
+ await press(p,'[data-do=out]');assert.equal(await button.getAttribute('aria-label'),'Xem trọn ngôi nhà');await press(p,'[data-do=locate]');await still(p);await still(p);
+ const xs=q.plan.f[0].w.filter((v,i)=>i%6===0);assert.ok(xs.length);for(const [x,z] of [[-10,-8],[10,-8],[-10,8],[10,8]]){const [u,v]=await at(p,x,0,z);assert.ok(u>-width*.2&&u<width*1.2&&v>0&&v<height,'corner '+[x,z,u,v])}
+ await snap(p,'roof-fit-'+width);assert.deepEqual(await faults(p),[]);assert.equal(await button.getAttribute('aria-label'),'Xem toàn khu đất');
+ await press(p,'[data-do=out]');await still(p);await still(p);const after=await spot();assert.ok(Math.hypot(after[0]-before[0],after[1]-before[1])<12,'back to '+before+', not '+after)
+});
+
+test('The hearts on a card are the hearts the home wins',async t=>{
+ const p=await open(t,{width:390,height:844},{coins:4000,nest:{start:1,day:'x'}});await press(p,'[data-mode=deco]');await press(p,'[data-tab=khach]');
+ for(const id of ['coffeer','beanbag']){
+  const said=Number((await p.locator('.nsDrawer [data-item='+id+'] .nsPlus').innerText()).replace(/\D/g,''));await press(p,'.nsDrawer [data-item='+id+']');
+  const tried=Number((await p.locator('.nsHeld header small').innerText()).match(/\+(\d+)/)[1]);assert.equal(said,tried,id);await press(p,'[data-tool=drop]')
+ }
+});
+
 test('Three stars for a song pay once, also when it is played again',async t=>{
  const p=await open(t,{width:844,height:390},{nest:{start:0,level:6,day:'x',own:{...stateOf(0).own,mrose:1},plan:withItem('mrose',-2,-2)}},async page=>{
   // Any note that is hit is enough here.
