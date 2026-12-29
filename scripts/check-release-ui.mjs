@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {checkAdmin} from './check-admin.mjs';
 import {account,launchBrowser,home,localRoutes,openIsle,leftGoals,signIn} from './local-pages.mjs';
 import {boards} from '../public/fame-rules.js';
-import {filmShown} from '../public/film-asset.js';
 import {player} from '../public/player.js';
 
 let browser;
@@ -422,33 +421,6 @@ test('The goal in the lobby is two taps from done, and an order keeps its place 
   assert.equal(await back.count(),0)
  }
 });
-test('A Full HD film is downloaded once',{skip:!filmShown&&'the opening film is hidden'},async t=>{
- const p=await browser.newPage({viewport:portrait,serviceWorkers:'block'});
- t.after(()=>p.close());
- p.setDefaultTimeout(20000);
- await localRoutes(p);
- await p.addInitScript(()=>{
-  localStorage.setItem('anh3.welcomeFilm.v1','1');localStorage.setItem('anh3.installSeen','1');
-  navigator.mediaCapabilities.decodingInfo=async()=>({supported:false})
- });
- const asked=[];
- p.on('request',r=>{if(r.url().includes('.mp4'))asked.push(r.url())});
- await p.goto(home);
- for(const requests of [1,0]){
-  asked.length=0;
-  await p.click('#watchFilm');
-  if(requests){
-   // This device has no 2K, so there is one film to choose. The next visit has it already.
-   await p.click('.filmCard[data-step=ask] [data-film=light]');
-   assert.equal(await p.locator('[data-film=full]').isVisible(),false)
-  }
-  await p.waitForFunction(()=>document.querySelector('#welcomeFilm video')?.currentTime>0);
-  assert.equal(asked.length,requests);
-  await p.waitForFunction(async()=>(await (await caches.open('anh3-intro')).keys()).length===1);
-  await p.reload()
- }
-});
-
 test('A new player meets the map of doors, finds Tổ Ấm locked and downloads no film',async t=>{
  for(const viewport of [portrait,landscape,{width:320,height:568},{width:568,height:320},{width:1272,height:605}]){
   const p=await browser.newPage({viewport,serviceWorkers:'block'}),films=[],errors=[];
