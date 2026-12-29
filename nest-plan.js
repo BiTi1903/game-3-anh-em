@@ -1,4 +1,4 @@
-import {skins,levels,maxFloors} from './nest-data.js?v=e2d174adef93';
+import {skins,levels,maxFloors} from './nest-data.js?v=59cacf65c303';
 // How a plan of Tổ Ấm is written down: walls, floors and pieces, and how often each
 // finish is used. nest-rules.js and nest-manors.js both stand on this file, and it
 // needs neither of them.
@@ -7,7 +7,7 @@ export const edge=(x,z,d)=>cell(x,z)*2+d;
 export const int=(v,a,b,other=a)=>Number.isInteger(v)&&v>=a&&v<=b?v:other;
 export const lotOf=level=>levels[int(level,1,levels.length,1)-1];
 let serial=1;
-export const emptyHome=()=>({floors:Array.from({length:maxFloors},()=>({walls:new Map(),tiles:new Map()})),items:[],stored:[],roof:[0,0],ground:0,rail:0});
+export const emptyHome=()=>({floors:Array.from({length:maxFloors},()=>({walls:new Map(),tiles:new Map()})),items:[],stored:[],roof:[0,0],ground:0,rail:0,bare:0});
 export function addItem(home,id,o={}){
  const it={n:serial++,id,f:0,x:0,z:0,y:0,r:0,c:0,s:100,off:0,...o};home.items.push(it);return it
 }
@@ -24,7 +24,7 @@ export function encode(home){
   ...(lights.length?{lights}:{}),
   ...(home.stored?.length?{stored:home.stored.map(o=>[o.id,o.c,o.s,o.t,o.r,o.off,o.relight?1:0])}:{}),
   f:home.floors.map(q=>({w:[...q.walls.values()].flatMap(w=>[w.x,w.z,w.d,w.a,w.b,w.o]),t:[...q.tiles.values()].flatMap(t=>[t.x,t.z,t.id])})),
-  i:home.items.map(i=>[i.id,i.f,Math.round(i.x*100),Math.round(i.z*100),Math.round(i.y*100),i.r,i.c,i.s,(i.off?1:0)+(i.hung?2:0),...(i.t?[i.t]:[])]),r:home.roof,g:home.ground,...(home.rail?{k:home.rail}:{})
+  i:home.items.map(i=>[i.id,i.f,Math.round(i.x*100),Math.round(i.z*100),Math.round(i.y*100),i.r,i.c,i.s,(i.off?1:0)+(i.hung?2:0),...(i.t?[i.t]:[])]),r:home.roof,g:home.ground,...(home.rail?{k:home.rail}:{}),...(home.bare?{b:1}:{})
  }
 }
 // A room, a wall line and a list of furniture in one short script.

@@ -1,0 +1,106 @@
+import {items,roofs} from './nest-data.js?v=59cacf65c303';
+import {lotOf,cell,isDoor,footprint,covers,kindAt} from './nest-rules.js?v=59cacf65c303';
+// Where the yard of a home stays green and where the way from the jetty to its front
+// door runs. The way is only looked at: it goes around whatever the player has put
+// down and never takes a spot from anything.
+const G=2,rim=1.4,pathPiece=id=>id==='stones'||id==='ymoonway'||id==='ystreet'||id==='rugrun';
+// What a home wears outside follows its roof.
+const themes={royal:'royal',palace:'royal',gold:'royal',crystal:'crystal',glass:'crystal',sky:'crystal',snow:'crystal',astral:'astral',sea:'sea',phoenix:'phoenix',fairy:'fairy',cream:'fairy'};
+export const themeOf=home=>{const r=roofs[home.roof[0]]||roofs[0];return themes[r.look]||(r.form==='curve'?'viet':r.form==='dome'||r.form==='steep'?'fairy':'wood')};
+// Everything on the ground: 1 inside a room, 2 under a piece, 3 on a tile, 4 on a path piece.
+export function yardMap(home,level,rooms,fine=4){
+ const lot=lotOf(level),X=-lot.w/2-rim,Z=-lot.d/2-rim,W=Math.round((lot.w+rim*2)*fine),D=Math.round((lot.d+rim*2)*fine),map=new Uint8Array(W*D),tiles=home.floors[0].tiles;
+ for(let j=0;j<D;j++)for(let i=0;i<W;i++){const x=Math.floor(X+(i+.5)/fine),z=Math.floor(Z+(j+.5)/fine);if(rooms?.at(x+.5,z+.5)?.inside)map[j*W+i]=1;else if(tiles.has(cell(x,z)))map[j*W+i]=3}
+ for(const it of home.items){
+  const kind=kindAt(it);if(it.f||kind!=='f'&&kind!=='r'||it.y>1.2)continue;
+  const p=footprint(it,.1),what=pathPiece(it.id)?4:2,r=Math.hypot(p.half,p.deep)+.1;
+  for(let j=Math.max(0,Math.floor((it.z-r-Z)*fine));j<Math.min(D,(it.z+r-Z)*fine);j++)for(let i=Math.max(0,Math.floor((it.x-r-X)*fine));i<Math.min(W,(it.x+r-X)*fine);i++)
+   if(map[j*W+i]!==1&&map[j*W+i]!==2&&covers(it,X+(i+.5)/fine,Z+(j+.5)/fine,.1))map[j*W+i]=what
+ }
+ return {map,W,D,X,Z,at(x,z){const i=Math.floor((x-X)*fine),j=Math.floor((z-Z)*fine);return i<0||j<0||i>=W||j>=D?0:map[j*W+i]}}
+}
+// The doors that lead out, each with the spot in front of it.
+export function frontDoors(home,rooms){
+ const out=[];
+ for(const w of home.floors[0].walls.values())if(isDoor(w)){
+  const cx=w.d?w.x:w.x+.5,cz=w.d?w.z+.5:w.z,a=!!rooms.at(w.d?cx-.5:cx,w.d?cz:cz-.5)?.inside,b=!!rooms.at(w.d?cx+.5:cx,w.d?cz:cz+.5)?.inside;
+  if(a!==b){const s=a?1:-1;out.push({x:cx+(w.d?s*.55:0),z:cz+(w.d?0:s*.55),ix:cx,iz:cz})}
+ }
+ return out
+}
+// The ways of a yard, the main one first: {points:[[x,z]],half}. More of them as the home grows.
+export function yardWays(home,level,rooms,yard=yardMap(home,level,rooms)){
+ const lot=lotOf(level),X=lot.w/2+rim,Z=lot.d/2+rim,W=Math.round(X*2*G)+1,D=Math.round(Z*2*G)+1,size=W*D,cost=new Float32Array(size);
+ const at=n=>[-X+(n%W)/G,-Z+Math.floor(n/W)/G],id=(x,z)=>Math.min(D-1,Math.max(0,Math.round((z+Z)*G)))*W+Math.min(W-1,Math.max(0,Math.round((x+X)*G)));
+ const walls=home.floors[0].walls,near=new Uint8Array(size);
+ for(const w of walls.values())for(let t=0;t<=1;t+=.5)near[id(w.d?w.x:w.x+t,w.d?w.z+t:w.z)]=1;
+ for(let n=0;n<size;n++){
+  const [x,z]=at(n),here=yard.at(x,z);let c=here===1||here===2?0:here===4?.35:1;
+  if(c)for(const [a,b] of [[.5,0],[-.5,0],[0,.5],[0,-.5],[.36,.36],[-.36,.36],[.36,-.36],[-.36,-.36]]){const q=yard.at(x+a,z+b);if(q===2)c+=1.1;else if(q===1)c+=.7}
+  // The rim belongs to its flowers.
+  if(c&&(Math.abs(x)>lot.w/2-.2||z<-lot.d/2+.2))c+=2.5;
+  if(near[n])c=0;cost[n]=c
+ }
+ const doors=frontDoors(home,rooms),start=id(0,Z-.1);let far,from;
+ for(const d of doors)cost[id(d.x,d.z)]||=1.5;cost[start]=1;
+ const search=()=>{
+  far=new Float32Array(size).fill(1e9);from=new Int32Array(size).fill(-1);far[start]=0;const done=new Uint8Array(size),bins=[[start]];
+  for(let b=0;b<bins.length;b++)for(const n of bins[b]||[]){
+  if(done[n])continue;done[n]=1;const i=n%W,j=Math.floor(n/W);
+  for(let a=-1;a<2;a++)for(let e=-1;e<2;e++){
+   if(!a&&!e||i+a<0||j+e<0||i+a>=W||j+e>=D)continue;const m=n+e*W+a;if(!cost[m]||a&&e&&(!cost[n+a]||!cost[n+e*W]))continue;
+   const c=far[n]+cost[m]*(a&&e?1.414:1);if(c<far[m]-1e-4){far[m]=c;from[m]=n;(bins[Math.floor(c*2)]??=[]).push(m)}
+  }
+  }
+ };search();
+ const trace=(x,z,end)=>{
+  const n=id(x,z);if(far[n]>=1e9)return null;
+  let list=[];for(let m=n;m>=0;m=from[m])list.unshift(at(m));
+  if(end)list.push(end);list[0]=[0,Z+.05];
+  // Bends grow soft, both ends stay.
+  for(let k=0;k<14;k++)list=list.map((p,i)=>i<2||i>list.length-3?p:[(list[i-1][0]+p[0]*2+list[i+1][0])/4,(list[i-1][1]+p[1]*2+list[i+1][1])/4]);
+  return {points:list,cost:far[n]}
+ };
+ const wide=level<3?.4:level<6?.46:level<9?.52:level<12?.6:.68,main=doors.map(d=>trace(d.x,d.z,[d.ix,d.iz])).filter(Boolean).sort((a,b)=>a.cost-b.cost).slice(0,1),ways=main.map(w=>({points:w.points,half:wide}));
+ // What branches off follows the main way as long as it can.
+ const branch=()=>{for(const [x,z] of ways.at(-1).points){const n=id(x,z);if(cost[n])cost[n]=Math.min(cost[n],.22)}search()};if(main.length)branch();
+ if(main.length&&level>5)for(const w of doors.map(d=>trace(d.x,d.z,[d.ix,d.iz])).filter(Boolean).sort((a,b)=>a.cost-b.cost).slice(1,level>9?3:2)){ways.push({points:w.points,half:wide*.72});branch()}
+ // Without a house the way ends in a small round place.
+ if(!main.length){const w=trace(0,Math.min(Z-3.4,0));if(w)ways.push({points:w.points,half:wide,round:true})}
+ // From level 10 on, to what the yard is proud of.
+ if(level>9)for(const it of home.items.filter(i=>!i.f&&!rooms.at(i.x,i.z)?.inside&&['gazebo','pond','fountain','greenhouse','well','ylily','pool'].includes(i.id)).sort((a,b)=>items[b.id].w-items[a.id].w).slice(0,2)){
+  const p=footprint(it,.45);let best=null;for(let k=0;k<12;k++){const a=k/12*Math.PI*2,r=Math.max(p.half,p.deep)+.25,x=it.x+Math.sin(a)*r,z=it.z+Math.cos(a)*r,n=id(x,z);if(cost[n]&&(!best||far[n]<best.far))best={far:far[n],x,z}}
+  const w=best&&best.far<1e9&&trace(best.x,best.z);if(w){ways.push({points:w.points,half:wide*.66});branch()}
+ }
+ return ways
+}
+// Are you on a way, or closer than `gap` to one?
+export function onWay(ways,x,z,gap=0){
+ for(const w of ways)for(let i=1;i<w.points.length;i++){
+  const [ax,az]=w.points[i-1],[bx,bz]=w.points[i],dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz,t=l?Math.min(1,Math.max(0,((x-ax)*dx+(z-az)*dz)/l)):0;
+  if((x-ax-dx*t)**2+(z-az-dz*t)**2<(w.half+gap)**2)return true
+ }
+ return false
+}
+// Small lamps along the main way of a grown home.
+export function wayLamps(home,level,ways,yard){
+ if(level<10||!ways.length)return [];
+ const out=[],w=ways[0],gap=3.1;let run=1.6,side=1;
+ for(let i=1;i<w.points.length;i++){
+  const [ax,az]=w.points[i-1],[bx,bz]=w.points[i],l=Math.hypot(bx-ax,bz-az);run+=l;if(run<gap)continue;
+  const x=bx-(bz-az)/l*side*(w.half+.34),z=bz+(bx-ax)/l*side*(w.half+.34);if(yard.at(x,z)||onWay(ways,x,z,.12))continue;
+  run=0;side=-side;out.push([x,z])
+ }
+ return out.slice(0,10)
+}
+// What lights the ground outside without being furniture: the lamps of the way and the
+// windows of lit rooms. In the shape that lampPicture reads.
+export function yardLights(home,rooms,lampsAt){
+ const out=lampsAt.map(([x,z])=>({id:'gardenlamp',x,z,s:60}));
+ const lit=new Set(home.items.filter(i=>!i.f&&!i.off&&items[i.id].lamp).map(i=>rooms.at(i.x,i.z)).filter(r=>r?.inside));
+ if(lit.size)for(const w of home.floors[0].walls.values()){
+  if(!w.o||isDoor(w))continue;const cx=w.d?w.x:w.x+.5,cz=w.d?w.z+.5:w.z,a=rooms.at(w.d?cx-.5:cx,w.d?cz:cz-.5),b=rooms.at(w.d?cx+.5:cx,w.d?cz:cz+.5),s=lit.has(a)&&!b?.inside?1:lit.has(b)&&!a?.inside?-1:0;
+  if(s)out.push({id:'gardenlamp',x:cx+(w.d?s*.75:0),z:cz+(w.d?0:s*.75),s:42});if(out.length>26)break
+ }
+ return out.map((q,i)=>({n:-900-i,f:0,y:.6,r:0,...q}))
+}

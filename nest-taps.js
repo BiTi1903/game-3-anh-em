@@ -1,14 +1,14 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels,portals,bridges} from './nest-data.js?v=e2d174adef93';
-import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=e2d174adef93';
-import {judge} from './nest-orders.js?v=e2d174adef93';
-import * as view from './nest-view.js?v=e2d174adef93';
-import {kindOf,lacks} from './nest-price.js?v=e2d174adef93';
-import {site} from './site.js?v=e2d174adef93';
-import {cover} from './nest-loading.js?v=e2d174adef93';
-import {isShare,mostAllowed,shares} from './nest-share.js?v=e2d174adef93';
-import {knownFriends} from './known-friends.js?v=e2d174adef93';
-import {modes,views} from './nest-page.js?v=e2d174adef93';
+import {items,levels,portals,bridges} from './nest-data.js?v=59cacf65c303';
+import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=59cacf65c303';
+import {judge} from './nest-orders.js?v=59cacf65c303';
+import * as view from './nest-view.js?v=59cacf65c303';
+import {kindOf,lacks} from './nest-price.js?v=59cacf65c303';
+import {site} from './site.js?v=59cacf65c303';
+import {cover} from './nest-loading.js?v=59cacf65c303';
+import {isShare,mostAllowed,shares} from './nest-share.js?v=59cacf65c303';
+import {knownFriends} from './known-friends.js?v=59cacf65c303';
+import {modes,views} from './nest-page.js?v=59cacf65c303';
 
 export function nestTaps(app){
  const {
@@ -120,7 +120,7 @@ export function nestTaps(app){
    const it=ui.held,id=it.id,to=(ui.state.shine[id]||0)+1;if(to>2||!spend(shineCost(id,to)))return;
    ui.state.shine[id]=to;ui.told=0;tone('improve');shut();drop();ui.scene.cheer(it,'star');ui.scene.refresh('items');keep(true);count();bar();drawer();toast(items[id].name+' đã lên '+(to+1)+' sao!')
   },
-  levelUp,deliver,lights:app.lights,...app.manorTaps,...app.moveTaps,leaveJob:goBack,gift:takeGift,seek,visit:findFriends,love:app.love,beauty(){app.openBeauty();tone('friends')},snap:()=>shoot(true),unshoot:()=>shoot(false),skyView:app.skyView,snapNow
+  levelUp,deliver,lights:app.lights,...app.manorTaps,...app.moveTaps,...app.yardTaps,leaveJob:goBack,gift:takeGift,seek,visit:findFriends,love:app.love,beauty(){app.openBeauty();tone('friends')},snap:()=>shoot(true),unshoot:()=>shoot(false),skyView:app.skyView,snapNow
  };
  box.addEventListener('click',e=>{
   const b=e.target.closest('button');

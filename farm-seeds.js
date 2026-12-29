@@ -1,19 +1,19 @@
 // Choosing what to sow: the tray over the dock, the seed book and rare seeds.
-import {button,span} from './farm-controls.js?v=e2d174adef93';
-import {cropPicture} from './garden-plots.js?v=e2d174adef93';
-import {serverNow} from './clock.js?v=e2d174adef93';
-import {amount as resource,withIcons} from './resources.js?v=e2d174adef93';
-import {cropTag,unseen} from './legend.js?v=e2d174adef93';
-import {versus} from './versus.js?v=e2d174adef93';
+import {button,span} from './farm-controls.js?v=59cacf65c303';
+import {cropPicture} from './garden-plots.js?v=59cacf65c303';
+import {serverNow} from './clock.js?v=59cacf65c303';
+import {amount as resource,withIcons} from './resources.js?v=59cacf65c303';
+import {cropTag,unseen} from './legend.js?v=59cacf65c303';
+import {versus} from './versus.js?v=59cacf65c303';
 import {
  cropRanks,crops,cropUpgrade,floors,floorSeeds,freight,gates,growTime,habitats,harvestBonus,homeFor,millRate,orders,points,pointsText,rare,recipes,
  routes,seedCost,seeding,seedPots,seedPrice,seedSwaps,seedTrades,tend,tierOf,visitor,work
-} from './farm.js?v=e2d174adef93';
-import {pinned} from './garden-guide.js?v=e2d174adef93';
-import {glyph,rewardTap} from './scene-ui.js?v=e2d174adef93';
-import {art} from './farm-art.js?v=e2d174adef93';
-import {petDiet,traits} from './pet-traits.js?v=e2d174adef93';
-import {icon,sortedSeeds} from './farm-shared.js?v=e2d174adef93';
+} from './farm.js?v=59cacf65c303';
+import {pinned} from './garden-guide.js?v=59cacf65c303';
+import {glyph,rewardTap} from './scene-ui.js?v=59cacf65c303';
+import {art} from './farm-art.js?v=59cacf65c303';
+import {petDiet,traits} from './pet-traits.js?v=59cacf65c303';
+import {icon,sortedSeeds} from './farm-shared.js?v=59cacf65c303';
 
 export function farmSeeds(app){
  const {ui,user,root,$,page,popup,refresh,tone,names,selectRow,owned,hasTrip,unlocked,newKeeper,notice,dialog,library,nextPlot,plotLabel,missing}=app;

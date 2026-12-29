@@ -1,31 +1,31 @@
-import {hasTint,hasWood} from './nest-models.js?v=e2d174adef93';
-import {useOf} from './nest-use.js?v=e2d174adef93';
-import {isRow} from './nest-rows.js?v=e2d174adef93';
-import {airWords,nextSky} from './nest-weather.js?v=e2d174adef93';
-import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=e2d174adef93';
-import {ic} from './art.js?v=e2d174adef93';
-import {isStair,levelForFloor,levelForStorey,rails,tall,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js?v=e2d174adef93';
-import {bySquare,comfortOf,nextComfort,shortFloor,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=e2d174adef93';
-import {manors} from './nest-manors.js?v=e2d174adef93';
-import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js?v=e2d174adef93';
-import {byPrice,kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=e2d174adef93';
-import {gradeNames} from './nest-grades.js?v=e2d174adef93';
-import {isSpecial} from './nest-spells.js?v=e2d174adef93';
-import {shelfIds} from './nest-special.js?v=e2d174adef93';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=e2d174adef93';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=e2d174adef93';
-import {sets,goals} from './nest-treasure.js?v=e2d174adef93';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=e2d174adef93';
-import {symbol} from './symbols.js?v=e2d174adef93';
-import {emblem} from './nest-emblem.js?v=e2d174adef93';
-import {parts as lessonParts,partsOf} from './nest-guide.js?v=e2d174adef93';
-import {picture} from './nest-guide-art.js?v=e2d174adef93';
-import {petNames} from './pet-names.js?v=e2d174adef93';
-import {places} from './places.js?v=e2d174adef93';
-import {shares} from './nest-share.js?v=e2d174adef93';
-import {fest} from './nest-fest.js?v=e2d174adef93';
-import {money} from './format.js?v=e2d174adef93';
-import {versus} from './versus.js?v=e2d174adef93';
+import {hasTint,hasWood} from './nest-models.js?v=59cacf65c303';
+import {useOf} from './nest-use.js?v=59cacf65c303';
+import {isRow} from './nest-rows.js?v=59cacf65c303';
+import {airWords,nextSky} from './nest-weather.js?v=59cacf65c303';
+import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=59cacf65c303';
+import {ic} from './art.js?v=59cacf65c303';
+import {isStair,levelForFloor,levelForStorey,rails,tall,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js?v=59cacf65c303';
+import {bySquare,comfortOf,nextComfort,shortFloor,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=59cacf65c303';
+import {manors} from './nest-manors.js?v=59cacf65c303';
+import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js?v=59cacf65c303';
+import {byPrice,kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=59cacf65c303';
+import {gradeNames} from './nest-grades.js?v=59cacf65c303';
+import {isSpecial} from './nest-spells.js?v=59cacf65c303';
+import {shelfIds} from './nest-special.js?v=59cacf65c303';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=59cacf65c303';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=59cacf65c303';
+import {sets,goals} from './nest-treasure.js?v=59cacf65c303';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=59cacf65c303';
+import {symbol} from './symbols.js?v=59cacf65c303';
+import {emblem} from './nest-emblem.js?v=59cacf65c303';
+import {parts as lessonParts,partsOf} from './nest-guide.js?v=59cacf65c303';
+import {picture} from './nest-guide-art.js?v=59cacf65c303';
+import {petNames} from './pet-names.js?v=59cacf65c303';
+import {places} from './places.js?v=59cacf65c303';
+import {shares} from './nest-share.js?v=59cacf65c303';
+import {fest} from './nest-fest.js?v=59cacf65c303';
+import {money} from './format.js?v=59cacf65c303';
+import {versus} from './versus.js?v=59cacf65c303';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  moon:'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z',
@@ -541,7 +541,7 @@ const plainText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').repl
 const savedPlan=(s,i,naming)=>'<li><b>'+(i+1)+'</b>'+(naming===i?'<input type="text" maxlength="40" aria-label="Tên bản thiết kế '+(i+1)+'" value="'+plainText(s.name)+'"><button class="go" data-rename="'+i+'">Xong</button>':'<span>'+(s?plainText(s.name):'Trống')+'</span>'+
  (s?'<button class="nsOnly" data-rename="'+i+'" aria-label="Đổi tên bản thiết kế '+(i+1)+'">'+icon('pen')+'</button><button class="nsOnly" data-scrap="'+i+'" aria-label="Xóa bản thiết kế '+(i+1)+'">'+icon('bin')+'</button><p><button data-load="'+i+'">Dùng</button><button data-keep="'+i+'">Lưu đè</button></p>':'<button data-keep="'+i+'">Lưu nhà này</button>'))+'</li>';
 export const extras=(state,air,guest,naming)=>sheet('Thêm',(guest?'':partyDoor('Tiệc Tổ Ấm','Mời bạn tới nhảy, đàn, bơi, bắn pháo hoa'))+
- '<div class="nsLinks">'+(guest?'':'<button data-do="manors">'+icon('home')+'Mẫu nhà trọn bộ</button><button data-do="move">'+icon('free')+'Dời cả nhà</button><button data-do="bridges">'+icon('bridge')+'Cầu nối nhà</button><button data-do="shares">'+icon('lock')+'Ai được dùng đồ</button>')+'<button data-do="snap">'+icon('camera')+'Chụp ảnh</button>'+(guest?'':'<button data-do="visit">'+icon('friends')+'Bạn bè</button>')+portalLink+'<button data-do="help">'+icon('help')+'Cách chơi</button></div>'+
+ '<div class="nsLinks">'+(guest?'':'<button data-do="manors">'+icon('home')+'Mẫu nhà trọn bộ</button><button data-do="move">'+icon('free')+'Dời cả nhà</button><button data-do="yards">'+icon('xuan')+'Sân vườn</button><button data-do="bridges">'+icon('bridge')+'Cầu nối nhà</button><button data-do="shares">'+icon('lock')+'Ai được dùng đồ</button>')+'<button data-do="snap">'+icon('camera')+'Chụp ảnh</button>'+(guest?'':'<button data-do="visit">'+icon('friends')+'Bạn bè</button>')+portalLink+'<button data-do="help">'+icon('help')+'Cách chơi</button></div>'+
  (air?'<p class="nsNote">Ngoài trời: '+airWords(air)+' Trời tự đổi sau khoảng '+Math.max(1,Math.round(nextSky()/60000))+' phút.</p>':'')+
  (guest?'':seasonCards(state,air?.season)+'<h3>Bản thiết kế</h3><ul class="nsSaves">'+state.saves.map((s,i)=>savedPlan(s,i,naming)).join('')+'</ul>'));
 // `again`: the chapter that can be seen again, whole or part by part.

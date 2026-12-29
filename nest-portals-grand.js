@@ -1,8 +1,8 @@
 // The three grand Tele effects: a phoenix, two dragons under the moon and a gate
 // to the stars. Everything is even on its left and right. The three mythical ones are
 // in nest-portals-myth.js, what they share in nest-portals-kit.js.
-import {bake,chance,clamp,glow,glowOf,mix,out,pi,star,step,tau,tools} from './nest-portals-kit.js?v=e2d174adef93';
-import {mythActs,myths} from './nest-portals-myth.js?v=e2d174adef93';
+import {bake,chance,clamp,glow,glowOf,mix,out,pi,star,step,tau,tools} from './nest-portals-kit.js?v=59cacf65c303';
+import {mythActs,myths} from './nest-portals-myth.js?v=59cacf65c303';
 // long: how many milliseconds · leave: how much of it plays before the player is gone ·
 // land: when somebody who arrives touches the ground · from: how many metres they fall
 export const grand={phoenix:{long:4200,leave:1900,land:960},dragons:{long:4800,leave:2350,land:1250},astral:{long:4600,leave:2150,land:1380,from:3.1},...myths};

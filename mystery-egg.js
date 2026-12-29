@@ -1,6 +1,6 @@
-import {numbers} from './numbers.js?v=e2d174adef93';
-import {eggs,petGrades} from './pet-traits.js?v=e2d174adef93';
-import {gates} from './farm-catalog.js?v=e2d174adef93';
+import {numbers} from './numbers.js?v=59cacf65c303';
+import {eggs,petGrades} from './pet-traits.js?v=59cacf65c303';
+import {gates} from './farm-catalog.js?v=59cacf65c303';
 
 // The mystery egg is bought with gold or earned with the daily missions. It
 // needs no parents, garden points or waiting, and opens into a random Pet.
