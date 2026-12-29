@@ -104,7 +104,9 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 ### Sân và cảnh quanh đảo
 - Cảnh tự nhiên chỉ để ngắm: không vào `home.items`, không chặn đường đi, không chiếm đất. `nest-ways.js` đọc nhà rồi tìm đường từ cầu gỗ tới cửa, né đồ và tường. `nest-meadow.js` vẽ lối đi, cỏ, hoa. `nest-rim.js` trồng cây, rào, cổng trong viền 1,5 m không xây được. Rào có từ cấp 2, cổng từ cấp 3, vòm hoa cấp 6, cột đá cấp 9, đèn dọc lối cấp 10, đèn quanh đất cấp 11, chậu hoa cấp 12. Kiểu dáng theo mái qua `themeOf`. Những mốc này chỉ đổi hình nên để trong code.
 - `home.bare` (khóa `b` trong bản lưu) ẩn cảnh tự nhiên, khách cũng thấy như chủ nhà chọn.
-- `nest-horizon.js` là núi rừng và thung lũng ở xa, vẽ sau mặt trời và trước ngân hà. Máy không có GPU không vẽ.
+- `nest-horizon.js` là núi rừng và thung lũng ở xa, vẽ sau mặt trời và trước ngân hà. Máy không có GPU vẽ bản ít góc của cùng vùng đất đó (`plain()`), màu tính sẵn theo trời. Hình đứng yên giữ lại như mọi thứ khác nên không tốn thêm.
+- `nest-terraces.js` thêm hai khoảnh vườn ngoài mép trước, trái và phải cầu gỗ, theo `themeOf()` của mái: nhà gỗ, nhà quê Việt, biệt thự kính, cổ tích, pha lê, hoàng gia, ngân hà, Long Cung, Phượng Hoàng. Bên trái có từ cấp 2, bên phải từ cấp 4. Ẩn cùng cảnh tự nhiên.
+- Mặt nước lăn tăn và ngọn cây đu đưa do `ripple` và `sway` trong `nest-paint.js`, mạnh theo gió, đứng yên khi máy bật giảm chuyển động.
 - `yardGlow` đưa đèn của cảnh tự nhiên và cửa sổ phòng đang sáng vào bản đồ đèn dưới dạng `gardenlamp` có `n` âm.
 - Mẫu sân vườn (`nest-gardens.js`, bảng `nest.gardens` trong admin) là đồ thật, mua vào kho rồi đặt ở chỗ trống.
 
@@ -169,7 +171,8 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - `nest-rules.js` và `nest-manors.js` nạp lẫn nhau. Vì vậy bản vẽ trong `nest-manors.js` chỉ được dựng khi hỏi tới, không dựng lúc nạp tệp. Bản vẽ gọi mẫu theo tên, nên hàng mới cứ thêm ở cuối bảng.
 - Đổi bản vẽ hoặc tháp thì chạy `node scripts/build-nest-art.mjs manor-<mã>` để vẽ lại ảnh ngày và đêm. Đồ thêm vào bản vẽ không tự tới tay người đã mua trước đó, trừ món khai trong `renewals`. Thêm mẫu tường, sàn thì vẽ lại `skins`, thêm cửa, mái thì vẽ lại `build`.
 - Phần cử động trên mái (`k.move()` trong `nest-palaces.js`) thành `roof.userData.life`, cảnh lắc và vẽ quầng sáng như đồ sống, xem `lives()` ở `nest-scene.js`. Nhà bên cạnh giữ phần này đứng yên. Rồng, cá heo lấy từ tệp đất sét, chưa tải xong thì `userData.wait` báo dựng lại mái.
-- Khung xem nhà trọn bộ dùng `frameWhole()`: lùi tới khi thấy cả khu đất lẫn đỉnh mái. `frameAll()` chỉ tính khu đất nên cắt mất đỉnh nhà cao.
+- Khung xem nhà trọn bộ dùng `frameWhole()`: lùi tới khi thấy cả khu đất lẫn đỉnh mái. `frameAll()` chỉ tính khu đất nên cắt mất đỉnh nhà cao. Phượng, rồng trên mái tải xong sau thì `refit()` căn lại, trừ khi người chơi đã tự đổi góc.
+- Đang xem mái (`.nest.roofed`) thì thông báo nằm thấp, không che nhà.
 - `buildRoof(home, f, rooms)` nhận phòng của mọi tầng (mảng), không phải của một tầng.
 - `flaws()` không được báo gì ở ba nhà khởi đầu và các phòng đơn khách, trừ cầu thang khách để người chơi tự đặt. `tests/nest-joins.test.mjs` kiểm tra điều này. Lối đi hở giữa hai phòng trong nhà không tính là tường hở. Cửa tự gắn không bao giờ thay cửa sổ.
 - Thêm lớp CSS mới thì `git grep` trước. `.nsRank` là một hạng Khách quý, `.nsGrade` là nhãn trên bìa Kho báu: từng trùng tên nên danh sách Khách quý bay chồng lên nhau.
@@ -207,7 +210,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Mẫu rồng và cá voi dựng duỗi thẳng, mũi hướng +z, rồi `pose()` uốn từng đỉnh theo đường bay. Phần trước z=0 của rồng là đầu, không bị uốn.
 - `scene.background` chỉ là nền dự phòng dưới lớp vũ trụ. Màu đêm sửa ở `hours.toi` và ở `nest-cosmos.js`.
 - Thêm bước hướng dẫn thì thêm hình cùng `id`, giữ `id` cũ vì chỗ dừng lưu theo đó. Câu dưới 125 chữ cái, xem lại ở 320×568 và 667×375.
-- Viền đất phải chừa thác, cầu hai bên, cầu gỗ và bốn góc mùa: `taken()` trong `nest-rim.js`. Đổi chỗ thác trong `nest-falls.js` thì sửa ở đó.
+- Viền đất phải chừa thác, cầu hai bên, cầu gỗ và bốn góc mùa: `taken()` trong `nest-rim.js`. Đổi chỗ thác trong `nest-falls.js` thì sửa ở đó và `terraceSpots()` trong `nest-terraces.js`.
 - Vật cứng (rào, cổng) dùng `paint.solid`, cây lá dùng `paint.leaf` vì lá đung đưa theo gió, để lẫn thì cổng cũng lắc.
 
 ## Kiểm thử
@@ -339,6 +342,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-supers.js` ~400 | Sáu siêu xe đắt nhất: Hắc Báo V12, Hải Vương GT, Long Xa Hoàng Đế, Kim Cương Hồng, Hỏa Long Thần Tốc, Phi Thuyền Tinh Vân | `supers` |
 | `public/nest-taps.js` | Mọi nút của Tổ Ấm theo thuộc tính data | `nestTaps` |
 | `public/nest-terrace.js` | Mẫu 3D của ba hồ vô cực và năm món sân thượng, dùng cọ nước của `nest-pools.js` | `terrace` |
+| `public/nest-terraces.js` | Hai khoảnh vườn nhô ra trước đảo, mỗi kiểu nhà một cặp: ao sen, vườn san hô, cây pha lê. | `terraceSpots` `growTerraces` `terraceLights` |
 | `public/nest-tops.js` | Mặt để đồ của từng món (bàn, ghế, giường, tủ), giữ đồ nằm gọn trên mặt, món nào treo được lên tường | `tops` `placesOf` `heightOf` `inside` `outside` `beyond` `under` `holds` `keepOn` `laden` `hangs` `isDrape` |
 | `public/nest-touch.js` | Chạm, kéo, phím trên hình ngôi nhà và việc mỗi thao tác mở ra | `nestTouch` |
 | `public/nest-tower-parts.js` | Khối dùng chung khi dựng tháp: chóp, cờ, vỏ sò, ngọn lửa, diềm mái | `tau` `cornersOf` `footOf` `cut` `shard` `finial` `pennant` `cone` `lancet` `away` `middle` `scallop` `conch` `eaves` và 2 tên khác |

@@ -5,6 +5,9 @@ import {addItem,decode,emptyHome,encode,lotOf,packs,roomsOf} from '../public/nes
 import {trouble} from '../public/nest-hands.js';
 import {frontDoors,onWay,wayLamps,yardLights,yardMap,yardWays} from '../public/nest-ways.js';
 import {rimLights} from '../public/nest-rim.js';
+import {growTerraces,terraceLights,terraceSpots} from '../public/nest-terraces.js';
+import {kit} from '../public/nest-kit.js';
+import {manors} from '../public/nest-manors.js';
 import {gardens,gardenLevel,gardenNeeds,gardenSpot} from '../public/nest-gardens.js';
 
 const yardOf=(home,level)=>{const rooms=roomsOf(home,0,lotOf(level)),yard=yardMap(home,level,rooms);return {rooms,yard,ways:yardWays(home,level,rooms,yard)}};
@@ -43,4 +46,13 @@ test('every garden corner finds a free place, touches nothing and costs only wha
 test('a full yard has no place for one more corner',()=>{
  const home=emptyHome(),{w,d}=lotOf(9);for(let x=-w/2+1;x<w/2;x+=2)for(let z=-d/2+1;z<d/2;z+=2)addItem(home,'pine',{x,z});
  assert.equal(gardenSpot(home,9,gardens[0]),null)
+});
+test('the gardens in front of the island lie outside the lot, clear of the jetty and the waterfalls, and every grand home has its own',()=>{
+ for(let level=1;level<16;level++){
+  const lot=lotOf(level),X=lot.w/2+1.5,spots=terraceSpots(level);assert.equal(spots.length,level<2?0:level<4?1:2,'level '+level);
+  for(const {x,a} of spots){assert.ok(Math.abs(x)-a>1.8,'jetty at level '+level);for(const [fall,r] of [[X*.52,1.2],[-X*.62,1]])assert.ok(Math.abs(x-fall)>a+r*.9,'waterfall at level '+level)}
+ }
+ const seen=new Set(),draw=(home,level)=>{const k=kit(3,1),h=kit(4,1),Z=lotOf(level).d/2+1.5;growTerraces(k,h,home,level,Z,false);const all=[k,h].map(q=>q.finish(false).solid).filter(Boolean);for(const g of all){const p=g.attributes.position;let low=99;for(let i=2;i<p.array.length;i+=3)low=Math.min(low,p.array[i]);assert.ok(low>lotOf(level).d/2,'inside the lot')}return all.reduce((n,g)=>n+g.attributes.position.count,0)};
+ for(const m of Object.values(manors)){const home=decode(m.plan,{level:m.level});seen.add(draw(home,12));assert.ok(terraceLights(home,12).every(q=>items[q.id].lamp))}
+ for(const pack of [packs[0],packs[2]])seen.add(draw(decode(pack.plan,{level:12}),12));assert.equal(seen.size,Object.keys(manors).length+2)
 });

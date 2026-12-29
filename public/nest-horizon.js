@@ -13,7 +13,7 @@ const river=(x,z)=>Math.abs(x*.42+z*.91-26*Math.sin(x*.021+.8)-9*Math.sin(x*.057
 const lake=(x,z)=>Math.min(Math.hypot((x-74)*.8,z-52)/24,Math.hypot(x+88,(z+46)*.75)/20);
 export function land(x,z){
  const r=Math.hypot(x,z),far=step(62,176,r),wet=Math.min(river(x,z)/7,lake(x,z)),dry=step(.9,2.6,wet);
- const hills=9*fbm(x*.03+4,z*.03)*dry,peaks=(10+43*ridge(x*.017+3,z*.017+8)**2.4+8*ridge(x*.055,z*.055))*far*(.35+.65*step(.8,3.2,wet));
+ const hills=(7+11*step(34,92,r))*fbm(x*.03+4,z*.03)*dry,peaks=(10+43*ridge(x*.017+3,z*.017+8)**2.4+8*ridge(x*.055,z*.055))*far*(.35+.65*step(.8,3.2,wet));
  return {y:floor+hills+peaks,wet:1-step(.75,1.05,wet)}
 }
 const vertex=`attribute vec4 kind;varying vec4 vKind;varying vec3 vAt,vN;varying float vFar;
@@ -25,9 +25,9 @@ float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i)
 void main(){
  vec3 n=normalize(vN);float r=length(vAt.xz)/${reach.toFixed(1)},fine=1.-smoothstep(90.,190.,vFar),wood=mix(.5,n2(vAt.xz*1.15)*.6+n2(vAt.xz*2.6)*.4,fine),big=n2(vAt.xz*.07+3.),high=vAt.y;
  // Woods on the slopes, a patchwork of fields in the valley, bare rock and snow above.
- vec2 lot=vAt.xz*mat2(.94,-.34,.34,.94)/vec2(6.4,4.6);float plot=h2(floor(lot)),hedge=max(abs(fract(lot.x)-.5),abs(fract(lot.y)-.5));
- vec3 field=mix(uField,uField*vec3(1.16,1.03,.68),step(.5,plot))*(.86+.24*plot)*(1.-.16*smoothstep(.40,.5,hedge));
- float woods=clamp(max(vKind.y,smoothstep(.5,.58,big+wood*.08-.04)),0.,1.);
+ vec2 bent=vAt.xz+vec2(n2(vAt.xz*.06),n2(vAt.xz*.06+9.))*13.,lot=bent*mat2(.94,-.34,.34,.94)/vec2(8.2,5.4);float plot=h2(floor(lot)),hedge=max(abs(fract(lot.x)-.5),abs(fract(lot.y)-.5));
+ vec3 field=mix(uField,uField*vec3(1.16,1.03,.68),step(.5,plot))*(.86+.24*plot)*(1.+.07*fine*sin((plot>.45?lot.x:lot.y)*38.))*(1.-.09*smoothstep(.36,.5,hedge));
+ float woods=clamp(max(vKind.y,smoothstep(.40,.50,big+wood*.10-.05)),0.,1.);
  vec3 c=mix(field,uWood*(.36+.86*wood+.42*n2(vAt.xz*.22+5.)),woods);
  c=mix(c,vec3(.50,.52,.66)*(.8+.34*n2(vAt.xz*vec2(.35,.35)+vAt.y*.4)),smoothstep(.25,.7,vKind.z+wood*.22));
  c=mix(c,vec3(.94,.96,1.),max(smoothstep(.45,.8,vKind.w+wood*.2),uSnow*(1.-vKind.x)*.78*smoothstep(.2,.7,n.y+wood*.3)));
@@ -39,14 +39,43 @@ void main(){
  vec2 q=vAt.xz/2.6,cell=floor(q),o=vec2(h2(cell+3.),h2(cell+7.))*.5+.25;float home=step(.955,h2(cell))*step(.42,n2(vAt.xz*.05+11.))*(1.-woods*.75)*(1.-vKind.x)*smoothstep(-20.,-44.,high);
  c+=vec3(1.,.66,.28)*home*exp(-dot(fract(q)-o,fract(q)-o)*26.)*uNight*1.15;
  // Mist lies in the valley and thickens with distance, so every range is paler than the one before.
- float bank=n2(vAt.xz*.028+vec2(uTime*.011,0.)),low=smoothstep(-30.,-58.,high)*(.04+.4*bank),away=smoothstep(70.,260.,vFar);
+ float bank=n2(vAt.xz*.028+vec2(uTime*.011,0.)),low=smoothstep(-34.,-58.,high)*(.02+.26*bank*bank*1.6),away=smoothstep(92.,275.,vFar);
  vec3 air=mix(uLow,uSky,.38*(1.-uNight))*mix(1.,.86,uNight);
- float haze=clamp(low+away*.62+uGrey*.22+uFog*.6,0.,.97);c=mix(c,air,haze*mix(1.,.62,uNight));
+ float haze=clamp(low+away*.56+uGrey*.2+uFog*.6,0.,.97);c=mix(c,air,haze*mix(1.,.62,uNight));
  gl_FragColor=vec4(c,uShow*smoothstep(1.,.8,r)*(1.-uFog*.55));
  #include <colorspace_fragment>
 }`;
-const woods={xuan:0x6fae7c,ha:0x2f8a62,thu:0xc8743c,dong:0x6f93ad},fields={xuan:0xe6b3c4,ha:0xa6d46e,thu:0xe8c56c,dong:0xd8e4ee};
-export function horizon({group,low}){
+const woods={xuan:0x6fae7c,ha:0x2f8a62,thu:0xc8743c,dong:0x6f93ad},fields={xuan:0xc3d98a,ha:0xa6d46e,thu:0xe8c56c,dong:0xd8e4ee};
+// Without a graphics chip: the same land with few corners. Its colours are mixed here,
+// when the light has changed, and cost nothing after that.
+function plain(group){
+ const rows=15,cols=54,pos=[],kind=[],idx=[],size=.8;
+ for(let j=0;j<=rows;j++)for(let i=0;i<cols;i++){
+  const r=reach*(j/rows)**.72,a=(i+(j%2)*.5)/cols*tau,x=Math.sin(a)*r,z=Math.cos(a)*r,{y,wet}=land(x,z);
+  pos.push(x*size,y*size-3,z*size);kind.push([wet,step(floor+4,floor+13,y+9*fbm(x*.07,z*.07+3)-4),step(-30,-12,y+6*fbm(x*.2,z*.2)),step(-16,-4,y),r/reach])
+ }
+ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const n=(i+1)%cols,a=j*cols+i,b=j*cols+n,c=a+cols,d=b+cols;j%2?idx.push(a,c,d,a,d,b):idx.push(a,c,b,b,c,d)}
+ const g=new T.BufferGeometry(),rgb=new Float32Array(pos.length);g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.BufferAttribute(rgb,3));g.setIndex(idx);g.computeVertexNormals();
+ const mesh=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,fog:false,toneMapped:false}));mesh.frustumCulled=false;mesh.raycast=()=>{};mesh.visible=false;group.add(mesh);
+ const c=new T.Color(),q=new T.Color(),air=new T.Color(),sky=new T.Color(),lit=new T.Vector3(),n=g.attributes.normal;let key='';
+ return {mesh,moved(){},end(){g.dispose();mesh.material.dispose()},
+  update(now,{show,season='ha',back}){
+   mesh.visible=show;if(!show)return;
+   const mix=[now.sky,now.low,now.sun,season,Math.round(now.night*12),Math.round(now.grey*8),Math.round(now.fog*8),Math.round(now.cover*6)].join();if(mix===key)return;key=mix;
+   sky.setHex(now.sky);air.setHex(now.low);lit.set(now.x,now.y,now.z).normalize();const water=air.clone().lerp(sky,.5),sun=q.setHex(now.sun).clone(),light=1-.86*now.night,to=back||air;
+   for(let i=0;i<kind.length;i++){
+    const [wet,wood,rock,snow,r]=kind[i],plot=hash(i,7);
+    c.setHex(fields[season]||fields.ha).multiplyScalar(.8+.3*plot).lerp(q.setHex(woods[season]||woods.ha).multiplyScalar(.7+.5*plot),wood).lerp(q.setRGB(.42,.45,.6),rock).lerp(q.setRGB(.93,.95,1),Math.max(snow,now.cover*.75*(1-wet)));
+    const l=.55+.6*Math.max(0,n.getX(i)*lit.x+n.getY(i)*lit.y+n.getZ(i)*lit.z);c.r*=l*(.5+.5*sun.r);c.g*=l*(.5+.5*sun.g);c.b*=l*(.5+.5*sun.b);
+    c.lerp(water,wet).multiplyScalar(light);if(now.night>0){c.r*=1-.25*now.night;c.b*=1+.5*now.night}
+    c.lerp(to,Math.min(1,step(.28,.98,r)*.72+now.grey*.18+now.fog*.55+step(.9,1,r)));rgb[i*3]=c.r;rgb[i*3+1]=c.g;rgb[i*3+2]=c.b
+   }
+   g.attributes.color.needsUpdate=true
+  }
+ }
+}
+export function horizon({group,low,cpu=false}){
+ if(cpu)return plain(group);
  const rows=low?26:50,cols=low?84:168,pos=[],kind=[],idx=[];
  for(let j=0;j<=rows;j++)for(let i=0;i<cols;i++){
   const r=reach*(j/rows)**.8,a=(i+(j%2)*.5)/cols*tau,x=Math.sin(a)*r,z=Math.cos(a)*r,{y,wet}=land(x,z),steep=Math.hypot(land(x+2,z).y-y,land(x,z+2).y-y)/2;

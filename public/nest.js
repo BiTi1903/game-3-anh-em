@@ -125,7 +125,7 @@ export function openTable({root,user,save,name,profile,tone,keys,audio,toast,esc
   }).then(()=>{
    // Said once the picture that covers the way in is gone.
    for(const q of gifts)if(ui.alive&&q.piece)toast('Tặng bạn '+q.piece+(q.stands?', đã thay bể vầy của '+q.name+'.':' cho '+q.name+', nằm trong Kho.'));
-   const small=gifts.filter(q=>!q.piece);if(small.length&&ui.alive)toast('Tặng '+small.reduce((n,q)=>n+q.count,0)+' món mới cho '+(small.length>1?small.length+' mẫu nhà của bạn':small[0].name)+', nằm trong Kho. Dựng lại nhà thì các món đứng sẵn đúng chỗ.')
+   const small=gifts.filter(q=>!q.piece);if(small.length&&ui.alive)toast('Tặng '+small.reduce((n,q)=>n+q.count,0)+' món mới cho '+(small.length>1?small.length+' mẫu nhà của bạn':small[0].name)+', nằm trong Kho.')
   })
  }else{
   if(spot?.tele)toast('Chọn nhà đầu tiên để mở Tele.');

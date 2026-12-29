@@ -5,8 +5,8 @@ import {lotOf,cell,isDoor,footprint,covers,kindAt} from './nest-rules.js';
 // down and never takes a spot from anything.
 const G=2,rim=1.4,pathPiece=id=>id==='stones'||id==='ymoonway'||id==='ystreet'||id==='rugrun';
 // What a home wears outside follows its roof.
-const themes={royal:'royal',palace:'royal',gold:'royal',crystal:'crystal',glass:'crystal',sky:'crystal',snow:'crystal',astral:'astral',sea:'sea',phoenix:'phoenix',fairy:'fairy',cream:'fairy'};
-export const themeOf=home=>{const r=roofs[home.roof[0]]||roofs[0];return themes[r.look]||(r.form==='curve'?'viet':r.form==='dome'||r.form==='steep'?'fairy':'wood')};
+const themes={royal:'royal',palace:'royal',gold:'royal',crystal:'crystal',glass:'modern',sky:'modern',snow:'crystal',astral:'astral',sea:'sea',phoenix:'phoenix',fairy:'fairy',cream:'fairy'};
+export const themeOf=home=>{const r=roofs[home.roof[0]]||roofs[0];return themes[r.look]||(r.form==='curve'||r.form==='hip'?'viet':r.form==='dome'||r.form==='steep'?'fairy':'wood')};
 // Everything on the ground: 1 inside a room, 2 under a piece, 3 on a tile, 4 on a path piece.
 export function yardMap(home,level,rooms,fine=4){
  const lot=lotOf(level),X=-lot.w/2-rim,Z=-lot.d/2-rim,W=Math.round((lot.w+rim*2)*fine),D=Math.round((lot.d+rim*2)*fine),map=new Uint8Array(W*D),tiles=home.floors[0].tiles;

@@ -1217,6 +1217,14 @@ for(const [width,height] of [[844,390],[320,568]])test('With the roof on the who
  await press(p,'[data-do=out]');await still(p);await still(p);const after=await spot();assert.ok(Math.hypot(after[0]-before[0],after[1]-before[1])<12,'back to '+before+', not '+after)
 });
 
+for(const [width,height] of [[1280,800],[844,390],[390,844]])for(const id of ['thiencung','longcung'])test('What stands on the roof of '+id+' is in the picture, below the notices and off the edge, at '+width,async t=>{
+ const q=manors[id],p=await open(t,{width,height},{nest:{start:0,level:12,day:'x',manors:[id],own:q.own,plan:q.plan}});
+ await press(p,'[data-do=out]');await press(p,'[data-do=locate]');await p.waitForTimeout(2500);await still(p);await still(p);
+ const [x,y]=await at(p,0,id==='thiencung'?20.9:19.2,-2.5);assert.ok(y>height*.02&&x>0&&x<width,'the tip is at '+[x,y]);
+ assert.equal(await p.locator('.nsEyes').isVisible(),false);await p.evaluate(()=>{const e=document.querySelector('#toast');e.textContent='Tặng 13 món mới, nằm trong Kho.';e.showPopover?.();e.classList.add('show')});
+ const note=await p.locator('#toast').boundingBox();assert.ok(note.y>height*.6,'the notice is low');assert.deepEqual(await faults(p),[]);await snap(p,'tip-'+id+'-'+width)
+});
+
 test('The hearts on a card are the hearts the home wins',async t=>{
  const p=await open(t,{width:390,height:844},{coins:4000,nest:{start:1,day:'x'}});await press(p,'[data-mode=deco]');await press(p,'[data-tab=khach]');
  for(const id of ['coffeer','beanbag']){
