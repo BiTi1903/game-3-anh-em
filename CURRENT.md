@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `7b64487`.
+Đối chiếu tới commit `7a68088`.
 
 ## Đang chạy
 - Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 4 đặt ở T2 lên sân thượng, cấp 6 có phòng ở T3, cấp 9 có T4.
@@ -58,6 +58,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Tổ Ấm: dựng lại rồng bay ban ngày với vảy xếp lớp, bờm bay theo gió, móng giữ ngọc (PR 168). Chưa thử trên điện thoại thật.
 - Tổ Ấm: đi ra và đặt đồ lên hai đảo vườn trước cổng, đồ đi theo đảo khi lên cấp (PR 163). Chưa thử trên điện thoại thật.
 - Tổ Ấm: tự xây lối đi ra cổng (PR 162), nay 26 kiểu có viền và đồ nhỏ hai bên, tính vàng theo ô 1 x 1 m, xem trước rồi mới trả (PR 166). Giá và mốc cấp nhà là số tạm. Chưa thử trên điện thoại thật.
 - Tổ Ấm: máy không có GPU vẽ nhanh hơn khoảng 30%, vào nhà dựng từng bước, cầm và đặt đồ hết tính lại cả sân, hình giữ nguyên (PR 159). Xem mái, Chọn mái nhanh khoảng gấp đôi, nút hiện trước cảnh 3D (PR 161). Mọi nút phản hồi trước, Xem thử nhà và Hoàn tác nhanh hơn, tám mẫu sàn gỗ, ốp gỗ, mây, ngân hà về đúng hình cũ (PR 169). Chưa thử trên điện thoại thật.

@@ -2,7 +2,7 @@
 
 Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm nhà bạn.
 
-Đối chiếu tới commit `7b64487`.
+Đối chiếu tới commit `7a68088`.
 
 ## Luồng chính
 - Trong Trang trí, `visitShelf` tìm đồ cùng nhóm trên tầng đang mở. `framePiece` chiếu tám góc của món đã xoay, nghiêng và đổi cỡ vào phần màn hình còn lại sau khi mở bảng. Giữ góc rộng để nối hàng rào. Nhấn giữ để kéo giữ nguyên vị trí dưới ngón tay.
@@ -218,6 +218,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Sàn và bãi cỏ có `renderOrder` 1 và 2 để vẽ sau đồ đạc, phần bị che khỏi tô màu. Thêm mặt phẳng lớn nằm dưới đồ thì làm như vậy.
 - Mỗi phần chuyển động là một lượt vẽ. Món mới nên dưới 12 phần và 15.000 tam giác.
 - Máy yếu dùng bộ vẽ bằng CPU (`render.js`), chỉ vẽ được lưới. Hạt, vệt sáng bằng điểm không hiện, nên thứ gì quan trọng phải có bản bằng lưới.
+- Mẫu rồng (`nest-dragon.js`) có ba mức: máy có card đồ họa, máy yếu và máy vẽ bằng CPU (`dragonParts(0|1|2)`). Thuộc tính `coat` của mỗi điểm ghi tọa độ vảy, chất liệu (vảy, da, lông, sừng, sáng, ướt) và độ bay theo gió. Có card đồ họa thì uốn thân trong shader (`bent`), không thì `creature()` trong `nest-beasts.js` uốn, hai chỗ phải tính giống nhau.
 - Mẫu rồng và cá voi dựng duỗi thẳng, mũi hướng +z, rồi `pose()` uốn từng đỉnh theo đường bay. Phần trước z=0 của rồng là đầu, không bị uốn.
 - `scene.background` chỉ là nền dự phòng dưới lớp vũ trụ. Màu đêm sửa ở `hours.toi` và ở `nest-cosmos.js`.
 - Thêm bước hướng dẫn thì thêm hình cùng `id`, giữ `id` cũ vì chỗ dừng lưu theo đó. Câu dưới 125 chữ cái, xem lại ở 320×568 và 667×375.
@@ -236,7 +237,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-aurora.js` | Cực quang ban đêm và dải lụa ngọc trai ban ngày, kèm ảnh nhiễu dùng chung. The northern lights of Tổ Ấm, all year round, and veils of pearl by day. They are | `mist` `aurora` |
 | `public/nest-basins.js` | Nước của năm hồ bơi: mép nước, đá, chỗ xuống, đường nhảy và cách một người bơi. Không vẽ gì | `shore` `flume` `flumeAt` `basins` `seamless` `canSwim` `leapOf` `reachOf` `keepIn` `swim` |
 | `public/nest-batch.js` | Gộp đồ đạc cả nhà thành vài lượt vẽ, giữ nguyên hình | `kept` `gaps` `canPack` `furniture` |
-| `public/nest-beasts.js` | Rồng vàng ban ngày, cá voi ngân hà và cá voi con ban đêm: mẫu, cách uốn thân, vệt sao | `beasts` |
+| `public/nest-beasts.js` | Chuyến bay của rồng ban ngày, cá voi ngân hà và cá voi con ban đêm: uốn thân bằng CPU, vệt sao, camera ngắm | `beasts` |
 | `public/nest-beat.js` | Nhạc tiệc tự ghép trống, bè trầm và giai điệu, mọi máy cùng một nhịp theo giờ máy chủ The music of a party: drums, a bass and a small tune of its own, made up as it | `partyBeat` |
 | `public/nest-beauty.js` | Nhà đẹp: hỏi và thả tim khi thăm nhà, bảng tuần này và tuần trước | `beautySheet` `nestBeauty` |
 | `public/nest-birds.js` | Chim nhỏ đậu hàng rào ban ngày, bay lên khi có người tới gần. | `birds` |
@@ -254,6 +255,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-dance.js` | Năm điệu nhảy ở tiệc, tính theo nhịp nhạc The dances of a party. `b` counts beats, see beatNow in nest-fest.js. Each says | `dances` `dance` |
 | `public/nest-data.js` ~600 | Bảng đồ đạc, tường, sàn, mái, cấp nhà, đơn khách thường. Mã nằm trong bản lưu | `nestPay` `bridges` `portals` `cats` `styles` `shopStyles` `kinds` `isStair` `items` `walls` `floors` `roofs` `roofColors` `openings` và 19 tên khác |
 | `public/nest-draft.js` | Ngón tay xây và sơn: phòng, tường, nền, cửa, giấy | `doorTrouble` `nestDraft` |
+| `public/nest-dragon.js` | Mẫu rồng vàng bay ban ngày: đầu, hàm, chân, bờm, vây, đuôi, ngọc, vảy vẽ trong shader và cách uốn thân | `long` `dragonParts` `breeze` `dragon` |
 | `public/nest-drawer.js` | Bảng làm việc: kệ đồ, công cụ xây, mẫu sơn | `nestDrawer` |
 | `public/nest-drifters.js` | Cá đuối và sứa giữa trời sao trên máy có chip đồ họa | `rays` `jellies` |
 | `public/nest-drums.js` | Chín mặt trống và chũm chọe trên màn gõ: chỗ đặt, phím bấm, chạm trúng món nào, cách vẽ | `pads` `padFor` `kitOn` `padAt` `drawPad` |

@@ -5,6 +5,7 @@ import * as T from '../public/three.module.min.js';
 import {orbs} from '../public/nest-orbs.js';
 import {airMix} from '../public/nest-sky.js';
 import {beasts} from '../public/nest-beasts.js';
+import {dragonParts,long} from '../public/nest-dragon.js';
 import {between,flyway,halfTime,steady,timedBy} from '../public/nest-flyway.js';
 import {bone,flesh} from '../public/nest-flesh.js';
 import {river} from '../public/nest-river.js';
@@ -251,4 +252,16 @@ test('Bodies of the herd are closed: nobody sees into them',()=>{
  const ball=flesh([bone(0,[0,1,0],[0,1.4,.6],.3,.2),bone(1,[.2,.9,0],[.2,.2,.1],.1,.06)],[.05,.06,.05]),edges=new Map();
  for(let i=0;i<ball.idx.length;i+=3)for(const [a,b] of [[0,1],[1,2],[2,0]]){const u=ball.idx[i+a],v=ball.idx[i+b],k=Math.min(u,v)*1e6+Math.max(u,v);edges.set(k,(edges.get(k)||0)+1)}
  assert.ok(ball.ao.length>500);assert.ok([...edges.values()].every(n=>n%2===0));assert.ok(ball.pos.every(Number.isFinite)&&ball.nor.every(Number.isFinite))
+});
+
+test('The dragon is whole on every device, and light enough for the weak ones',()=>{
+ for(const [level,most] of [[0,95000],[1,50000],[2,15000]]){
+  let faces=0;const parts=dragonParts(level);assert.equal(parts.length,2);
+  for(const g of parts){
+   const {position:p,normal:n,color:c,coat}=g.attributes;faces+=g.index.count/3;assert.ok(g.index.array.every(i=>i<p.count));
+   for(const a of [p,n,c,coat])assert.ok(a.count===p.count&&a.array.every(Number.isFinite));
+   for(let i=0;i<p.count;i++)assert.ok(Math.abs(p.getX(i))<3.2&&p.getZ(i)<3.4&&p.getZ(i)>-long-6&&coat.getZ(i)>=0&&coat.getZ(i)<=5)
+  }
+  assert.ok(faces<most,level+': '+faces)
+ }
 });
