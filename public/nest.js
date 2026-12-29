@@ -104,12 +104,13 @@ export function openTable({root,user,save,name,profile,tone,keys,audio,toast,esc
   if(app.shut()){if(ui.ctx.over)app.goHome();return true}
   if(ui.recital){app.endRecital();return true}
   if(app.endTry()||app.gazeEnd())return true;
-  if(ui.mode==='build'&&ui.tool==='move'){app.moveTaps.moveEnd();return true}
   if(ui.shooting){app.shoot(false);return true}
-  if(ui.held){app.drop();tone('back');return true}
   if(!ui.state){onBack();return}
-  if(ui.ctx.kind!=='mine'){app.goBack();return true}
-  if(ui.mode!=='walk'){app.setMode('walk');tone('back');return true}
+  if(ui.held&&!mine()){app.drop();tone('back');return true}
+  if(!mine()){app.goBack();return true}
+  // One press leaves the home, also in the middle of decorating or building. What
+  // was only on show goes back first. Dạo chơi in the dock is the way to stay.
+  app.drop();if(ui.mode==='build')app.leaveBuild('walk');
   onBack()
  }
  if(ui.state){
