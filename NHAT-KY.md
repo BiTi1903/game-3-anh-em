@@ -8,6 +8,7 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Theo yêu cầu: đang Trang trí, Xây nhà, Sơn sửa thì bấm một lần về Dạo chơi. Đang Dạo chơi thì bấm một lần về sảnh. Thay cho cách của PR 147 là đưa thẳng ra sảnh.
 - Nút trở về không bị vẽ lại khi số vàng đổi đúng lúc đang bấm, trước đây lần bấm đó bị mất.
 - Chưa thử trên máy có card đồ họa và điện thoại thật.
+
 ## 29/12/2026 · Tổ Ấm: sân vườn, lối đi và cảnh quanh đảo (PR 152)
 
 - Quanh và dưới đảo có thung lũng, sông hồ, rừng và núi xa, đổi màu theo giờ, thời tiết, mùa. Ngân hà, cực quang, thú sao giữ nguyên.
