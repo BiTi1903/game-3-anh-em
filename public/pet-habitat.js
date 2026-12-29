@@ -5,7 +5,7 @@ import * as T from './three.module.min.js';
 import {outingScene} from './outing-scene.js';
 import {studio} from './models.js';
 import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js';
-import {constrained,softwareDriver} from './render.js';
+import {constrained,softwareDriver,fineness} from './render.js';
 import {defaultIslandPitch,islandFrame,wideScene} from './terrain-view.js';
 import {islandFile} from './pet-islands.js';
 import {loadModel} from './model-store.js';
@@ -123,7 +123,7 @@ export function habitatScene(user){
   view.railEdge=rail?rail.getBoundingClientRect().right-view.host.getBoundingClientRect().left:0;
   camera.left=-half*view.width/view.height;camera.right=-camera.left;
   camera.top=half+lift;camera.bottom=lift-half;
-  view.ratio=Math.min(devicePixelRatio||1,small?1:detail?2.5:1.8,Math.sqrt((small?440000:detail?2100000:1260000)/(view.width*view.height)));
+  view.ratio=Math.min(devicePixelRatio||1,small?1:detail?2.5:1.8,Math.sqrt((small?440000:detail?2100000:1260000)/(view.width*view.height)))*(renderer.cpu?1:fineness());
   if(prevRatio!==view.ratio||prevWidth!==view.width||prevHeight!==view.height){
    if(renderer.cpu)renderer.setSize(view.width,view.height,false,view.scale);
    // A new size wipes the canvas. Once the island is on screen, wait for the frame

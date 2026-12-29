@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `df5936b`.
+Đối chiếu tới commit `c363221`.
 
 ## Đang chạy
 - Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 4 đặt ở T2 lên sân thượng, cấp 6 có phòng ở T3, cấp 9 có T4.
@@ -58,6 +58,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Ba mức đồ họa Thấp 30, Vừa 60, Cao 90 FPS, tự chọn theo máy, chỉnh riêng bóng đổ và khử răng cưa (PR 160). Chưa thử trên điện thoại thật và màn hình trên 60 Hz.
 - Tổ Ấm: camera xem trọn nhà không cắt đỉnh mái, mỗi kiểu nhà có hai khoảnh vườn riêng trước đảo, cảnh nền xa cho cả máy không có card đồ họa (PR 157). Chưa thử trên điện thoại thật.
 - Tổ Ấm: sàn Long Cung màu ngọc trai, sàn Phượng Hoàng bớt hoa văn, vách và mái pha lê khác màu, nắng bớt gắt, trời mưa bớt xám (PR 156). Chưa thử trên điện thoại thật.
 - Tổ Ấm: phòng có bóng chân đồ và ánh cửa sổ, mười món đồ nhỏ mới, cân màu mười mẫu nhà (PR 153). Hết đứng hình khi vừa vào mà có nhà bạn bên cạnh (PR 158). Giá món mới là số tạm. Chưa thử trên điện thoại thật.

@@ -55,7 +55,7 @@ Game thủ vườn 80 màn: trồng cây chặn quái, trùm, thử thách ngày
 
 ### [Giao diện chung](docs/modules/interface.md)
 Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
-`arrival.css`, `art.js`, `desktop.css`, `format.js`, `grade-name.js`, `island-theme.css`, `island.css`, `island3d.css` ~400, `islands.css` ~500, `layout.css` ~500, `mobile.css`, `panels.css` ~400, `polish.css` ~300, `resources.js`, `scene-ui.js`, `spell-shapes.js`, `storybook.css`, `studio.css`, `style.css`, `symbols.js`, `theme.css`, `touch.css` ~800, `scripts/titan_vietnamese.py`
+`arrival.css`, `art.js`, `desktop.css`, `format.js`, `grade-name.js`, `island-theme.css`, `island.css`, `island3d.css` ~400, `islands.css` ~500, `layout.css` ~500, `mobile.css`, `panels.css` ~400, `polish.css` ~400, `resources.js`, `scene-ui.js`, `spell-shapes.js`, `storybook.css`, `studio.css`, `style.css`, `symbols.js`, `theme.css`, `touch.css` ~800, `scripts/titan_vietnamese.py`
 
 ### [Bếp](docs/modules/kitchen.md)
 Quán bếp 3D: lấy nguyên liệu, làm món, phục vụ khách, xếp quán, bếp chung và đồ tay.
@@ -79,7 +79,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 
 ### [Hiệu suất và tài nguyên](docs/modules/performance.md)
 Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng hình, tải và giữ tài nguyên.
-`after-paint.js`, `asset-list.js`, `asset-panel.js`, `asset-release.js`, `asset-store.js`, `assets.css`, `calm.js`, `frame-budget.js`, `frame-meter.js`, `mesh-batch.js`, `mesh-lod.js`, `model-pack.js`, `model-store.js`, `picture.js`, `preview-queue.js`, `preview-worker.js`, `render-idle.js`, `render.js`, `scene-surface.js`, `steps.js`, `sw.js`, `scripts/pack-assets.mjs`, `scripts/pack-models.mjs`
+`after-paint.js`, `asset-list.js`, `asset-panel.js`, `asset-release.js`, `asset-store.js`, `assets.css`, `calm.js`, `frame-budget.js`, `frame-meter.js`, `mesh-batch.js`, `mesh-lod.js`, `model-pack.js`, `model-store.js`, `picture.js`, `preview-queue.js`, `preview-worker.js`, `render-idle.js`, `render.js` ~300, `scene-surface.js`, `steps.js`, `sw.js`, `scripts/pack-assets.mjs`, `scripts/pack-models.mjs`
 
 ### [Đảo Pet](docs/modules/pet.md)
 42 loài Pet trên bốn đảo 3D: ấp trứng, chăm sóc, ca làm, thám hiểm, xây đảo và mọi mẫu Pet.

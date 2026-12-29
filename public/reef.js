@@ -3,7 +3,7 @@ import {frameGate,habitatBudget} from './scene-surface.js';
 import {present} from './frame-meter.js';
 import * as T from './three.module.min.js';
 import {studio,group} from './models.js';
-import {rendererFor,constrained,softwareDriver} from './render.js';
+import {rendererFor,constrained,softwareDriver,fineness} from './render.js';
 import {frameBudget} from './frame-budget.js';
 import {swimmer,reef,schoolModels,forgetShapes,flat} from './reef-models.js';
 import {water} from './reef-water.js';
@@ -65,7 +65,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
  function density(){
   if(renderer.cpu){renderer.setSize(w,h,false,scale);return}
   const budget=small?520000:detail?1800000:1200000;
-  renderer.setDrawingBufferSize(w,h,Math.min(devicePixelRatio,small?1.25:2,Math.sqrt(budget/(w*h)))*scale)
+  renderer.setDrawingBufferSize(w,h,Math.min(devicePixelRatio,small?1.25:2,Math.sqrt(budget/(w*h)))*scale*(renderer.cpu?1:fineness()))
  }
  function resize(){
   if(w===canvas.clientWidth&&h===canvas.clientHeight)return;
@@ -505,7 +505,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
    // Keep the selected fish, food chase and aerobatics at display rate.
    // Only distant fins ease off when a crowded tank misses its frame budget.
    const skip=!featured&&!hunting&&!close&&p>=1;
-   const busy=small&&visibleFish.length>8&&pacing.fps<45;
+   const busy=small&&visibleFish.length>8&&pacing.strained;
    a.poseAt=elapsed+(skip&&weak?far?.16:.05:skip&&busy&&far?.05:0)
   }
  }

@@ -27,7 +27,7 @@ export function restaurant({root,user,read,aim,tap,head,blocked,ready,failed}){
  let room;
  let changed=true;
  const economy=lowPower();
- const activeClock=frameBudget({max:renderer.cpu?60:highRefreshCap(),floor:.625});
+ const activeClock=frameBudget({max:highRefreshCap(),floor:.625});
  const idleClock=frameBudget({max:30});
  let clock,turnUntil=0;
  const tickets=root.querySelector('.panOrders');

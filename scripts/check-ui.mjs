@@ -121,7 +121,7 @@ try{
  await click('[data-act=settings]');
  await click('[data-act=showFps]');
  assert.equal(await page.locator('[data-act=showFps]').innerText(),'Bật');
- for(const [id,mode] of [[1,'speed'],[2,'detail'],[0,null]]){
+ for(const [id,mode] of [[1,'speed'],[2,'balanced'],[3,'detail'],[0,null]]){
   const q='[data-act=graphics][data-id="'+id+'"]';
   await click(q);
   assert.equal(await page.locator(q).getAttribute('aria-pressed'),'true');
