@@ -2,6 +2,15 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: mọi nút hiện phản hồi trước, xem thử và hoàn tác nhanh hơn, trả lại tám mẫu trong nhà (PR 169)
+
+- Theo bảng đo nút mới, đo lại từng nút rồi mới sửa. Không giảm nét, không bớt chi tiết.
+- Bấm nút nào trang cũng hiện nút và bảng trước, cảnh 3D theo ở khung sau. CPU chậm 4 lần: Xem thử nhà từ 718 còn 35 ms, Hoàn tác từ 695 còn 68 ms, Dán giấy từ 246 còn 54 ms, Lát sàn từ 507 còn 47 ms, Chọn màu mái từ 585 còn 68 ms.
+- Cảnh 3D xong sớm hơn ở cùng máy: Xem thử nhà 823 còn 508 ms, Hoàn tác màu mái 679 còn 320 ms, Hoàn tác dựng nhà 694 còn 406 ms, Chọn mái 604 còn 341 ms. Mái của vài bản vẽ gần nhất và hòn đảo được giữ lại khi không đổi.
+- Sửa lỗi có từ đợt làm lối đi (PR 162, 166): tám mẫu trong nhà bị vẽ nhầm bằng mặt lối đi trùng tên, gồm sàn Gỗ sồi, Gỗ óc chó, Gỗ bạch dương, Gỗ trắng, Ốp gỗ, Ốp gỗ trắng, giấy Mây trời và Dải ngân hà. Nay giống hệt hình trước đợt đó, và sàn gỗ hết khựng khi lát lần đầu.
+- Camera về Tổng quát: đo lại khoảng 50 ms, chưa thấy chậm riêng nên không sửa. Chọn màu mái lần đầu vẫn phải dựng mái mới nên cảnh 3D gần như cũ.
+- So ảnh 13 góc nhìn trước và sau: WebGL giống hệt, bộ vẽ CPU lệch nhiều nhất 29 điểm ảnh thấy được ở chỗ hai mặt trùng nhau. Chưa thử trên điện thoại thật.
+
 ## 29/12/2026 · Tổ Ấm: Tele nhìn thẳng từ trên xuống (PR 167)
 
 - Lúc Tele, camera lên ngay trên đầu nhân vật và nhìn thẳng xuống, ở cả ba góc nhìn. Xong thì tự về góc cũ, bước đi là về luôn.

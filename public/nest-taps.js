@@ -126,6 +126,7 @@ export function nestTaps(app){
   const b=e.target.closest('button');
   if(!b){if(e.target.classList.contains('nsVeil')&&ui.sheetName!=='thanks')shut();return}
   if(b.disabled)return;
+  ui.scene?.answer?.();
   const d=b.dataset;
   if(d.pack!==undefined){
    ui.chosen=Number(d.pack);for(const q of box.querySelectorAll('[data-pack]'))q.setAttribute('aria-pressed',q===b);

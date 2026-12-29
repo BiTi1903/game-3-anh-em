@@ -118,6 +118,16 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  const planOf=()=>JSON.stringify([level,home.roof,home.rail,home.floors.map(q=>[[...q.walls.values()].map(Object.values),[...q.tiles.values()].map(Object.values)]),
   home.items.filter(it=>isStair(it.id)||items[it.id].tags.includes('fire')).map(it=>[it.id,it.f,it.x,it.z,it.r,it.s])]);
  let planned='';
+ // Roofs of the plans before this one, for undo and for a look at another roof.
+ const attic=new Map();
+ function stow(g){
+  g.removeFromParent();if(g.userData.wait||!g.userData.plan){freeGroup(g);return}
+  attic.set(g.userData.at+g.userData.plan,g);while(attic.size>12){const [k,old]=attic.entries().next().value;attic.delete(k);freeGroup(old)}
+ }
+ function roofAt(f){
+  const key=f+planned,kept=attic.get(key);attic.delete(key);
+  const g=kept||buildRoof(home,f,rooms,{low,paint});g.userData.plan=planned;g.userData.at=f;world.add(g);return g
+ }
  const putAway=at=>{if(at.walls){at.walls.removeFromParent();cuts.set(at.walls.userData.cut,at.walls);at.walls=null}};
  // A roof of an unchanged plan can stay, unless its animals were still on the way.
  const keeps=g=>g?.userData.plan===planned&&!g.userData.wait;
@@ -128,8 +138,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    if(!alive||!home||waiting||job||stale.size||whole())return;
    if(interacting()||rig.moving()){readyRoofs();return}
    const lot=lotOf(level),f=home.floors.findIndex((_,n)=>n<lot.floors&&!keeps(parts.roofs[n])&&!parts.roofs[n]?.userData.wait);if(f<0)return;
-   if(parts.roofs[f])freeGroup(parts.roofs[f]);
-   const g=parts.roofs[f]=buildRoof(home,f,rooms,{low,paint});g.userData.plan=planned;g.visible=false;world.add(g);
+   if(parts.roofs[f])stow(parts.roofs[f]);
+   const g=parts.roofs[f]=roofAt(f);g.visible=false;
    if(g.userData.wait)sculptures('roof');readyRoofs()
   })
  }
@@ -145,10 +155,11 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  function refit(){const a=aimedAt;if(!a)return;if(a.at!==aimNow()||!view.out){aimedAt=null;return}api.frameWhole({...a.o,yaw:goal.yaw,now:false})}
  // `job` is a rebuilding that prepare() has begun and shares with the loading
  // screen. Whoever needs the home at once has the rest of it done first.
- let job=null,soilOf='',meadow=[];
+ let job=null,soilOf='',meadow=[],overview=null;
  function rebuild(){
   if(job){const mine=job;job=null;finish(mine)}
-  if(stale.size)finish(rebuilding())
+  if(stale.size)finish(rebuilding());
+  if(overview){const {o,at}=overview;overview=null;if(at===aimNow())api.frameWhole(o)}
  }
  function* rebuilding(){
   // What gets out of date while the page draws in between waits for the next time.
@@ -162,7 +173,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   if(all||todo.has('walls'))wallLines=home.floors.map(q=>wallSides(q.walls));
   const soil=[level,laid<0?home.ground:laid,home.bare,home.cleared,themeOf(home)].join();
   // Another roof changes the gardens only when it brings another style.
-  if(all||(todo.has('ground')||todo.has('roof'))&&soil!==soilOf){soilOf=soil;const land=yield* paced(islandSteps(laid<0?home:{...home,ground:laid},level,options),pause);if(parts.island)freeGroup(parts.island);world.add(parts.island=land);flock?.lay(home,level,parts.island.userData.seats)}
+  if((all||todo.has('ground')||todo.has('roof'))&&soil!==soilOf){soilOf=soil;const land=yield* paced(islandSteps(laid<0?home:{...home,ground:laid},level,options),pause);if(parts.island)freeGroup(parts.island);world.add(parts.island=land);flock?.lay(home,level,parts.island.userData.seats)}
   for(let f=0;f<home.floors.length;f++){
    const at=parts.floors[f]??={walls:null,floor:null,shown:null};
    if(all||todo.has('walls')||todo.has('floors')){if(at.floor)freeGroup(at.floor);at.floor=null;if(f<lot.floors)world.add(at.floor=buildFloor(home,f,{...options,area:rooms[f]}))}
@@ -172,11 +183,11 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    if((anew||todo.has('cut')&&f===view.f)&&f<lot.floors&&(whole()||f<=view.f))raise(f,at,options);
    yield* pause();
    if(all||todo.has('walls')||todo.has('floors')||todo.has('roof')||todo.has('view')&&whole()){
-    if(parts.roofs[f]&&(all||f>=lot.floors||!keeps(parts.roofs[f]))){freeGroup(parts.roofs[f]);parts.roofs[f]=null}
-    if(f<lot.floors&&whole()&&!parts.roofs[f]){world.add(parts.roofs[f]=buildRoof(home,f,rooms,options));parts.roofs[f].userData.plan=planned;if(parts.roofs[f].userData.wait)sculptures('roof')}
+    if(parts.roofs[f]&&(f>=lot.floors||!keeps(parts.roofs[f]))){stow(parts.roofs[f]);parts.roofs[f]=null}
+    if(f<lot.floors&&whole()&&!parts.roofs[f]){parts.roofs[f]=roofAt(f);if(parts.roofs[f].userData.wait)sculptures('roof')}
    }
    if(all||todo.has('walls')||todo.has('floors')||todo.has('roof')||todo.has('view')&&eyes()){
-    if(at.lid&&(all||f>=lot.floors||!keeps(at.lid))){freeGroup(at.lid);at.lid=null}
+    if(at.lid&&(f>=lot.floors||!keeps(at.lid))){freeGroup(at.lid);at.lid=null}
     if(f<lot.floors&&eyes()&&!at.lid){world.add(at.lid=buildCeiling(home,f,rooms,options));at.lid.userData.plan=planned}
    }
    if(at.lid)at.lid.visible=eyes();
@@ -740,6 +751,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // A Tele looks down from above, also on somebody who sees through their own eyes.
   if(saw!==eyes()){saw=eyes();stale.add('view');fixed=false;shade=true}
   if(!cpu){if(air.now)surround(air.now,low);if(hero)shadeHero()}
+  if(overview)rebuild();
   const who=follow&&hero?strolling():null;
   if(who&&!rig.chase&&!who.fast&&storeyOn()!==hero.f)who.up=storeyOn()*storey+.6;
   rig.step(dt,now,who,!!who&&hidden(now));lean(1-Math.exp(-dt*14));
@@ -762,7 +774,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   renderer.render(scene,camera)
  }
  const lost=e=>e.preventDefault();canvas.addEventListener('webglcontextlost',lost);
- canvas.addEventListener('webglcontextrestored',()=>{shade=true;stale.add('all');crate?.lost();shades.lost();air.restore()});
+ canvas.addEventListener('webglcontextrestored',()=>{shade=true;soilOf='';stale.add('all');crate?.lost();shades.lost();air.restore()});
  frame=requestAnimationFrame(draw);
  // The smallest box around every wall, or nothing on an empty lot.
  function wallsBox(){
@@ -822,6 +834,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    if(keep&&!keep.foreign&&keep.kind!=='passenger')bodies.set(keep.it.n,keep.b);
    heldId=0;stale.add('all');air.layClouds();rig.limit();dirty=3
   },
+  // A button was tapped: it and its panel are painted before the home is.
+  answer(){tapped=true},
   // The next picture answers a tap, so it does not wait for its turn.
   soon(){urgent=tapped=true;dirty=Math.max(dirty,2)},
   // Only the way over the lawn, while a finger is still drawing it.
@@ -863,11 +877,12 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   framePiece(it,keepAngle){
    resize();rig.framePiece(it,groundAt(home,it.f,it.x,it.z),W,H,inset,keepAngle);dirty=3
   },
-  frameAll(o={}){rig.stopGlide();goal.x=o.x??0;goal.z=o.z??0;goal.y=o.y??view.f*storey;goal.yaw=o.yaw??goal.yaw;goal.pitch=o.pitch??goal.pitch;if(o.now)lean(1);resize();rig.ordinary();goal.dist=o.dist??rig.overview(o.k);rig.limit();if(o.now)Object.assign(eye,goal);dirty=2},
+  frameAll(o={}){overview=null;rig.stopGlide();goal.x=o.x??0;goal.z=o.z??0;goal.y=o.y??view.f*storey;goal.yaw=o.yaw??goal.yaw;goal.pitch=o.pitch??goal.pitch;if(o.now)lean(1);resize();rig.ordinary();goal.dist=o.dist??rig.overview(o.k);rig.limit();if(o.now)Object.assign(eye,goal);dirty=2},
   // The whole home on its lot, up to the tip of the roof.
   // A phoenix or a dragon on it may arrive a moment later: see `refit`.
   frameWhole(o={}){
-   api.frameAll(o);if(job||stale.size)rebuild();
+   // The house on its way shows how far to stand back: the next picture knows.
+   api.frameAll(o);if(job||stale.size){overview={o,at:aimNow()};tapped=true;return}
    // `near` leaves the rest of the lot out and keeps two squares around the walls.
    const {w,d}=lotOf(level),q=o.near&&wallsBox(),points=[];
    if(q){goal.x=(q.x1+q.x2)/2;goal.z=(q.z1+q.z2)/2}
@@ -975,7 +990,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   flush(){if(job||stale.size)rebuild();rig.settle(Infinity);lean(1);paintNow()},
   stop(){
    alive=false;cancelAnimationFrame(frame);canvas.removeEventListener('webglcontextlost',lost);leave();crowd.clear();S.kit?.dispose(scene);
-   for(const at of parts.floors)for(const key of ['walls','floor'])if(at[key])freeGroup(at[key]);for(const r of parts.roofs)if(r)freeGroup(r);if(parts.island)freeGroup(parts.island);if(parts.meadow)freeGroup(parts.meadow);flock?.end();
+   for(const at of parts.floors)for(const key of ['walls','floor'])if(at[key])freeGroup(at[key]);for(const r of [...parts.roofs,...attic.values()])if(r)freeGroup(r);if(parts.island)freeGroup(parts.island);if(parts.meadow)freeGroup(parts.meadow);flock?.end();
    spare.cancel();forget();forgetSkins();forgetRoofs();patches?.geometry.dispose();lampMap?.dispose();roofMap?.dispose();dayMap?.dispose();for(const map of shared)map.dispose();lane.clear();uncut();charm.end();field?.dispose();crate?.end();shades?.end();if(parts.corner)freeGroup(parts.corner);yard.end();air.end();sun.shadow.map?.dispose();for(const m of Object.values(paint))if(m.isMaterial)m.dispose();
    renderer.dispose();renderer.forceContextLoss()
   }
