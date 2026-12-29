@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Nhà và nội thất Tổ Ấm có chiều sâu hơn (PR 152)
+
+- Sửa theo bản nhận xét của chủ dự án, phần nhà và bên trong nhà. Đồ, tường có bóng ở chân, góc phòng tối dịu, gần cửa sổ sáng hơn, đèn hắt qua cửa có mép mềm. Màu trắng không còn cháy, gỗ có vân, vải có sợi, kính thấy rõ khi nhìn xiên.
+- Mười món mới: khay trà, gối tựa, đồng hồ báo thức, thớt dao gia vị, nồi cơm điện, bộ đồ phòng tắm, dép, đồ bàn học, balô, quạt trần quay chậm. Rèm lay nhẹ, bếp và nồi có khói mỏng. Giá là số tạm.
+- Ba nhà khởi đầu có rèm và đồ sinh hoạt. Nhà kẹo ngọt đổi sàn gỗ ấm để bớt nhạt. Bảy nhà trọn bộ được lấp phòng trống, người đã mua nhận các món này vào Kho một lần, nhà đang ở giữ nguyên.
+- Lâu đài cổ tích có hoa leo quanh tháp, Lâu đài pha lê tách ba lớp trắng, xanh, tím, Long Cung còn một tông mái, Thiên Cung có nhiều ô tường và sàn trơn hơn, kính Biệt thự có khung dày.
+- Hai bài test giao diện ("Everything can be seen in the home before it is bought" và "…the same exact balance…") trượt cả ở bản trước lần sửa này.
+- Chưa thử trên điện thoại thật, chưa đo độ mượt trên máy có card đồ họa.
 ## 29/12/2026 · Mỗi lúc chỉ một tab chơi được (PR 148)
 
 - Mở game ở tab thứ hai thì tab đó báo **Game đang mở ở tab khác**, có nút **Chơi ở tab này**. Bấm thì tab kia lưu tiến độ rồi dừng, tab mới vào với bản vừa lưu. Đang chơi ở tab đầu thì không bị ngắt nếu chưa bấm. Chơi không tài khoản cũng vậy.

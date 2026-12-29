@@ -18,7 +18,7 @@ import {shadeLayers} from './nest-shade.js';
 import {spells,cheers,splashes} from './nest-spells.js';
 import {loadClay} from './nest-sculpt.js';
 import {forgetSkins,texture} from './nest-skins.js';
-import {buildWalls,buildFloor,buildCeiling,buildRoof,buildIsland,lampPicture,gardenShade,tallRule,wallSides,freeGroup,forgetRoofs} from './nest-build.js';
+import {buildWalls,buildFloor,buildCeiling,buildRoof,buildIsland,lampPicture,dayPicture,gardenShade,tallRule,wallSides,freeGroup,forgetRoofs} from './nest-build.js';
 import {roomsOf,lotOf,risen,builtFloors,storey,wallHigh,cell,edge,footprint,groundAt,isDoor,kindAt,stairStep,isDeck,lean as leanOf} from './nest-rules.js';
 import {isTable} from './nest-hands.js';
 import {beyond,holds,inside,laden,placesOf} from './nest-tops.js';
@@ -48,7 +48,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  scene.add(sun,sun.target,sky,world,extras);
  // These two never move, and what stands in them need not be placed anew each time.
  scene.matrixAutoUpdate=world.matrixAutoUpdate=false;
- let home,level=1,view={f:0,street:null,walls:'cut',out:false},alive=true,frame=0,dirty=3,shade=true,stirred=false,lampMap=null,roofMap=null,W=1,H=1,inset={top:0,right:0,bottom:0,left:0};
+ let home,level=1,view={f:0,street:null,walls:'cut',out:false},alive=true,frame=0,dirty=3,shade=true,stirred=false,lampMap=null,roofMap=null,dayMap=null,dayOf='',W=1,H=1,inset={top:0,right:0,bottom:0,left:0};
  const parts={island:null,roofs:[],floors:[]},bodies=new Map();let rooms=[],shape='',stale=new Set(['all']),heldId=0,heldBad=false,waiting=behind,walk=null,loose=new Set(),fixed=false,hushed=0;
  const S={kit:null};
 
@@ -142,7 +142,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   if(all||['walls','floors','items','lamps','season'].some(k=>stale.has(k))){walk=null;light(lot)}else if(stale.has('beside'))spread();
   if(all||['walls','floors','items','season'].some(k=>stale.has(k)))placeCorner();
   lane.view({out:whole(),walls:view.walls,f:storeyOn(),...lookAt(),season:outdoors()});
-  lamps.deep.value=eyes()?.14:.3;
+  lamps.deep.value=eyes()?.14:.3;lamps.indoors=eyes()?.45:1;
   shape=cutKey();bigs=null;stale.clear();shade=true;fixed=false;
   const r=Math.hypot(lot.w,lot.d)/2+2.2,cam=sun.shadow.camera;cam.left=cam.bottom=-r;cam.right=cam.top=r;cam.near=.5;cam.far=r*2+34;cam.updateProjectionMatrix();around.past.value=.5/(cam.far-cam.near);air.sunPlace()
  }
@@ -153,15 +153,18 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   const box=mapBox(lot);
   const rows=risen(home,level);lampMap?.dispose();lampMap=lampPicture({...home,items:[...home.items,...cornerLamp(home,level,outdoors(),bloom.stage(outdoors()))]},rows,box,out.now?.kind==='ride'?out.now.it.n:heldId);
   roofMap?.dispose();roofMap=roofPicture(home,rows,box,rooms);
-  mine={box,rows,lamp:lampMap,roof:roofMap};spread()
+  // The day comes in through the walls alone, so furniture does not ask for a new map.
+  const built=JSON.stringify([box,rows,home.floors.map(f=>[...f.walls.values()].map(w=>[w.x,w.z,w.d,w.o,w.a,w.b]))]);
+  if(built!==dayOf){dayOf=built;dayMap?.dispose();dayMap=dayPicture(home,rows,box,rooms)}
+  mine={box,rows,lamp:lampMap,roof:roofMap,day:dayMap};spread()
  }
  // The maps of this home, with those of the homes beside it while they are in sight.
  let mine=null,shared=[];
  function spread(){
   if(!mine)return;for(const map of shared)map.dispose();
-  const all=[mine,...lane.maps()],lamp=joined(all.map(({box,rows,lamp})=>({box,rows,map:lamp}))),roof=joined(all.map(({box,rows,roof})=>({box,rows,map:roof}))),{box}=lamp;
-  shared=all.length>1?[lamp.map,roof.map]:[];
-  lamps.map.value=lamp.map;outside.map.value=roof.map;lamps.box.value.set(box.x,box.z,1/box.w,1/box.d);lamps.rows.value=lamp.rows;lamps.storey.value=storey
+  const all=[mine,...lane.maps()],lamp=joined(all.map(({box,rows,lamp})=>({box,rows,map:lamp}))),roof=joined(all.map(({box,rows,roof})=>({box,rows,map:roof}))),day=joined(all.map(({box,rows,day})=>({box,rows,map:day}))),{box}=lamp;
+  shared=all.length>1?[lamp.map,roof.map,day.map]:[];
+  lamps.map.value=lamp.map;outside.map.value=roof.map;lamps.day.value=day.map;lamps.box.value.set(box.x,box.z,1/box.w,1/box.d);lamps.rows.value=lamp.rows;lamps.storey.value=storey
  }
  // Everybody and everything that moves by itself or in a hand.
  const movers=()=>[hero?.actor.a,...crowd.loose(),...out.loose(),...charm.loose(),...herd.map(p=>p.rig),...swinging,...[...loose].map(n=>bodies.get(n))].filter(Boolean),swinging=new Set();
@@ -907,7 +910,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   stop(){
    alive=false;cancelAnimationFrame(frame);canvas.removeEventListener('webglcontextlost',lost);leave();crowd.clear();S.kit?.dispose(scene);
    for(const at of parts.floors)for(const key of ['walls','floor'])if(at[key])freeGroup(at[key]);for(const r of parts.roofs)if(r)freeGroup(r);if(parts.island)freeGroup(parts.island);
-   forget();forgetSkins();forgetRoofs();patches?.geometry.dispose();lampMap?.dispose();roofMap?.dispose();for(const map of shared)map.dispose();lane.clear();uncut();charm.end();field?.dispose();crate?.end();shades?.end();if(parts.corner)freeGroup(parts.corner);yard.end();air.end();sun.shadow.map?.dispose();for(const m of Object.values(paint))if(m.isMaterial)m.dispose();
+   forget();forgetSkins();forgetRoofs();patches?.geometry.dispose();lampMap?.dispose();roofMap?.dispose();dayMap?.dispose();for(const map of shared)map.dispose();lane.clear();uncut();charm.end();field?.dispose();crate?.end();shades?.end();if(parts.corner)freeGroup(parts.corner);yard.end();air.end();sun.shadow.map?.dispose();for(const m of Object.values(paint))if(m.isMaterial)m.dispose();
    renderer.dispose();renderer.forceContextLoss()
   }
  };

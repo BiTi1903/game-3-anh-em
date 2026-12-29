@@ -3,7 +3,7 @@ import {bridges,items,isStair} from './nest-data.js';
 import {kit} from './nest-kit.js';
 import {model} from './nest-models.js';
 import {bodyOf} from './nest-motion.js';
-import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,tallRule,wallSides,freeGroup} from './nest-build.js';
+import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,dayPicture,tallRule,wallSides,freeGroup} from './nest-build.js';
 import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js';
 import {leafy,roofPicture} from './nest-sky.js';
 import {loadClay} from './nest-sculpt.js';
@@ -176,7 +176,7 @@ function house(out,{home,level,finds,shine},at,{low,cpu,paint}){
  let whole=false;
  return {
   maps:null,sides:v=>sideOf(v).key,
-  paintMaps(){const box=mapBox(lot);const rows=risen(home,level);this.maps={rows,box,lamp:lampPicture(home,rows,box,0),roof:roofPicture(home,rows,box,rooms)}},
+  paintMaps(){const box=mapBox(lot);const rows=risen(home,level);this.maps={rows,box,lamp:lampPicture(home,rows,box,0),roof:roofPicture(home,rows,box,rooms),day:dayPicture(home,rows,box,rooms)}},
   // Until the new pieces are ready the old ones stay. False when nobody waits any more.
   async show(v,{rest,gone,seen}){
    const {build,fill}=wanted(v),names=new Set([...build,...fill].map(q=>q[0]));
@@ -193,7 +193,7 @@ function house(out,{home,level,finds,shine},at,{low,cpu,paint}){
    for(const [key,{list}] of fill)if(!made.has(key)){const o=await furnish(list,rest,gone);if(!o)return false;put(key,o,true);seen()}
    return true
   },
-  end(){this.maps?.lamp.dispose();this.maps?.roof.dispose();this.maps=null}
+  end(){this.maps?.lamp.dispose();this.maps?.roof.dispose();this.maps?.day.dispose();this.maps=null}
  }
 }
 const wallOf=(home,it)=>{const d=Math.round(it.r/90)%2,at=home.floors[it.f].walls;return at.get(d?edge(Math.round(it.x),Math.floor(it.z),1):edge(Math.floor(it.x),Math.round(it.z),0))};

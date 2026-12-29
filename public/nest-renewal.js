@@ -1,6 +1,6 @@
 import {items} from './nest-data.js';
 import {addItem,decode,encode,footprint} from './nest-rules.js';
-import {isManor,manors,renewals} from './nest-manors.js';
+import {isManor,laterFor,manors,renewals} from './nest-manors.js';
 import {trouble} from './nest-hands.js';
 // A grand home can get a better piece after it was bought. Its owners receive that
 // piece once, and where the old one still stands on the spot of the plan it changes
@@ -15,6 +15,7 @@ function clear(home,it,level){
  return ![...home.floors[0].walls.values()].some(w=>w.x+(w.d?0:1)>it.x-p.half&&w.x<it.x+p.half&&w.z+(w.d?1:0)>it.z-p.deep&&w.z<it.z+p.deep)
 }
 // The plan with the new piece, or null when it has to wait in the store.
+// Homes without an old piece keep their plan: what is new waits in the store.
 export function renewPlan(plan,{old,fresh,moves},{level,own,paid,counts}){
  const home=decode(plan,{level,own,paid,counts}),was=home.items.find(it=>at(it,old));if(!was)return null;
  home.items=home.items.filter(it=>it!==was);
@@ -22,16 +23,18 @@ export function renewPlan(plan,{old,fresh,moves},{level,own,paid,counts}){
  const [id,x,z,r=0]=fresh,it=addItem(home,id,{x,z,r});
  return clear(home,it,level)?encode(home):null
 }
-// Changes the state. Returns the homes that got something: [{name, piece, stands}].
+// Changes the state. Returns the homes that got something: [{name, piece, count, stands}].
 export function renewHomes(state){
  const out=[];
- for(const id of state?.manors||[]){
-  const q=renewals[id];if(!isManor(id)||!q||state.renewed.includes(id))continue;
-  const piece=q.fresh[0];state.renewed.push(id);state.own[piece]=(state.own[piece]||0)+1;
+ for(const id of state?.manors||[])for(const key of isManor(id)?laterFor(id):[]){
+  if(state.renewed.includes(key))continue;
+  const q=renewals[key];let count=0;state.renewed.push(key);for(const k in q.gives){state.own[k]=(state.own[k]||0)+q.gives[k];count+=q.gives[k]}
+  if(!q.fresh){out.push({name:manors[id].name,count,stands:false});continue}
+  const piece=q.fresh[0];
   const more={level:state.level,own:state.own,paid:state.skins,counts:state.counts},plan=renewPlan(state.plan,q,more);
   if(plan)state.plan=plan;
   for(const s of state.saves)if(s)s.plan=renewPlan(s.plan,q,more)||s.plan;
-  out.push({name:manors[id].name,piece:items[piece].name,stands:!!plan})
+  out.push({name:manors[id].name,piece:items[piece].name,count,stands:!!plan})
  }
  return out
 }

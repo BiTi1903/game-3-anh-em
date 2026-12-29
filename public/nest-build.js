@@ -635,13 +635,14 @@ export function gardenShade(home,skip){
 }
 const dense=6;
 export function lampPicture(home,rows,box,skip){
+ const seen=[];
  const W=Math.round(box.w*dense),D=Math.round(box.d*dense),light=new Float32Array(W*D*rows*3),ao=new Float32Array(W*D*rows).fill(1),data=new Uint8Array(W*D*rows*4);
  for(const it of home.items){
   const q=items[it.id];if(it.f>=rows||it.n===skip)continue;
   const row=it.f*D;
   if(kindAt(it)==='f'&&!isStair(it.id)&&it.y<.5){
    // Soft dark ground below and around furniture.
-   const a=it.r*Math.PI/180,c=Math.cos(a),s=Math.sin(a),w=q.w*it.s/200,d=q.d*it.s/200,r=Math.hypot(w,d)+.4,deep=Math.min(.42,.2+q.h*.3);
+   const a=it.r*Math.PI/180,c=Math.cos(a),s=Math.sin(a),w=q.w*it.s/200,d=q.d*it.s/200,r=Math.hypot(w,d)+.4,deep=Math.min(.54,.26+q.h*.36);
    for(let j=Math.max(0,Math.floor((it.z-r-box.z)*dense));j<Math.min(D,(it.z+r-box.z)*dense);j++)for(let i=Math.max(0,Math.floor((it.x-r-box.x)*dense));i<Math.min(W,(it.x+r-box.x)*dense);i++){
     const x=box.x+(i+.5)/dense-it.x,z=box.z+(j+.5)/dense-it.z,u=Math.abs(x*c-z*s)-w,v=Math.abs(x*s+z*c)-d,off=u>0||v>0?Math.hypot(Math.max(0,u),Math.max(0,v)):Math.max(u,v),t=Math.min(1,Math.max(0,(off+.16)/.46)),k=(row+j)*W+i;
     ao[k]=Math.min(ao[k],1-deep*(1-t*t*(3-2*t)))
@@ -650,17 +651,25 @@ export function lampPicture(home,rows,box,skip){
   if(!q.lamp||it.off)continue;
   const R=(reach[it.id]||4.6)*Math.sqrt(it.s/100),color=hue[it.id]||warm,a=it.r*Math.PI/180,ahead=kindAt(it)==='w'?.3:0,lx=it.x+Math.sin(a)*ahead,lz=it.z+Math.cos(a)*ahead;
   // What stands taller than a storey also lights the air above it.
-  for(let up=0,at;up*storey<q.h*it.s/100-.05&&it.f+up<rows&&(at=home.floors[it.f+up].walls);up++)for(let j=Math.max(0,Math.floor((lz-R-box.z)*dense));j<Math.min(D,(lz+R-box.z)*dense);j++)for(let i=Math.max(0,Math.floor((lx-R-box.x)*dense));i<Math.min(W,(lx+R-box.x)*dense);i++){
-   const x=box.x+(i+.5)/dense,z=box.z+(j+.5)/dense,far=Math.hypot(x-lx,z-lz);if(far>=R)continue;
-   const pass=through(at,lx,lz,x,z);if(!pass)continue;
-   const fall=(1-(far/R)**2)**2/(1+(far/1.5)**2)*(up?.8:1.15)*pass,k=((row+up*D+j)*W+i)*3;
-   light[k]+=color[0]*fall;light[k+1]+=color[1]*fall;light[k+2]+=color[2]*fall
+  const j0=Math.max(0,Math.floor((lz-R-box.z)*dense)),j1=Math.min(D,Math.ceil((lz+R-box.z)*dense)),i0=Math.max(0,Math.floor((lx-R-box.x)*dense)),i1=Math.min(W,Math.ceil((lx+R-box.x)*dense)),wide=i1-i0;if(wide<1||j1<=j0)continue;
+  for(let up=0,at;up*storey<q.h*it.s/100-.05&&it.f+up<rows&&(at=seen[it.f+up]??=screens(home.floors[it.f+up].walls));up++){
+   // First what the walls let through, then a soft edge only where that changes.
+   const hard=new Float32Array(wide*(j1-j0)).fill(-1),get=(i,j)=>i<i0||j<j0||i>=i1||j>=j1?-1:hard[(j-j0)*wide+i-i0];
+   for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){const x=box.x+(i+.5)/dense,z=box.z+(j+.5)/dense;if(Math.hypot(x-lx,z-lz)<R)hard[(j-j0)*wide+i-i0]=through(at,lx,lz,x,z)}
+   for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){
+    let pass=get(i,j);if(pass<0)continue;
+    const x=box.x+(i+.5)/dense,z=box.z+(j+.5)/dense,far=Math.hypot(x-lx,z-lz),other=v=>v>=0&&v!==pass;
+    if(other(get(i-2,j))||other(get(i+2,j))||other(get(i,j-2))||other(get(i,j+2)))pass=lamped(at,lx,lz,x,z,far,pass);
+    if(!pass)continue;
+    const fall=(1-(far/R)**2)**2/(1+(far/1.5)**2)*(up?.8:1.15)*pass,k=((row+up*D+j)*W+i)*3;
+    light[k]+=color[0]*fall;light[k+1]+=color[1]*fall;light[k+2]+=color[2]*fall
+   }
   }
  }
  // Corners along the walls are a little darker.
  for(let f=0;f<rows;f++)for(const w of home.floors[f].walls.values())for(let n=0;n<dense;n++)for(let m=0;m<3;m++)for(const s of [-1,1]){
   const u=(w.d?w.z:w.x)*dense+n,v=(w.d?w.x:w.z)*dense+(s<0?-m-1:m),i=Math.round((w.d?v:u)-box.x*dense),j=Math.round((w.d?u:v)-box.z*dense);
-  if(i>=0&&j>=0&&i<W&&j<D){const k=(f*D+j)*W+i;ao[k]=Math.min(ao[k],isDoor(w)?1:[.74,.86,.95][m])}
+  if(i>=0&&j>=0&&i<W&&j<D){const k=(f*D+j)*W+i;ao[k]=Math.min(ao[k],isDoor(w)?1:[.66,.8,.92][m])}
  }
  // Many lamps together stop short of white, and keep their colour.
  // Pale grass shines back more than a floor does, so a garden of lamps gets less.
@@ -670,14 +679,50 @@ export function lampPicture(home,rows,box,skip){
  for(let k=0;k<ao.length;k++){const m=Math.max(light[k*3],light[k*3+1],light[k*3+2])*.62,[knee,more]=!inside[k]?[.15,.12]:open[Math.floor(k/(W*D))]?[.18,.14]:[.42,.3],soft=m>knee?(knee+more*(1-Math.exp((knee-m)/more)))/m*.62:.62;for(let c=0;c<3;c++)data[k*4+c]=255*Math.sqrt(light[k*3+c]*soft);data[k*4+3]=255*ao[k]}
  const t=new T.DataTexture(data,W,D*rows);t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;return t
 }
+// A lamp is as wide as a hand, so what a door lets through ends in a soft edge.
+function lamped(at,lx,lz,x,z,far,mid){
+ if(far<.3)return mid;
+ const u=-(z-lz)/far*.17,v=(x-lx)/far*.17;
+ return (mid*2+through(at,lx+u,lz+v,x,z)+through(at,lx-u,lz-v,x,z))/4
+}
+// How much daylight reaches each spot: all of it outside, and within a room what its
+// windows, glass doors and panes let in. Kept in the alpha, where the maps of the
+// homes beside this one also mean open air (see joined in nest-street.js).
+const wideOpen={wide:1.35,archwin:1.1,glassdoor:1.2,arch:1.1};
+export function dayPicture(home,rows,box,rooms){
+ const W=Math.round(box.w*dense),D=Math.round(box.d*dense),sum=new Float32Array(W*D*rows),data=new Uint8Array(W*D*rows*4).fill(255),inside=(f,x,z)=>!!rooms[f]?.at(x+.5,z+.5)?.inside;
+ for(let f=0;f<rows;f++){
+  const at=screens(home.floors[f].walls);
+  for(const w of home.floors[f].walls.values()){
+   const form=w.o?openings[w.o]:null,pane=seeThrough('w'+w.a)&&seeThrough('w'+w.b),here=inside(f,w.x,w.z),there=inside(f,w.x-(w.d?1:0),w.z-(w.d?0:1));
+   if(!form&&!pane||here===there)continue;
+   const s=here?1:-1,much=pane?.95:form.door&&!wideOpen[form.form]?.4:wideOpen[form.form]||.95,mx=w.x+(w.d?0:.5),mz=w.z+(w.d?.5:0),R=5;
+   for(let j=Math.max(0,Math.floor((mz-R-box.z)*dense));j<Math.min(D,(mz+R-box.z)*dense);j++)for(let i=Math.max(0,Math.floor((mx-R-box.x)*dense));i<Math.min(W,(mx+R-box.x)*dense);i++){
+    const x=box.x+(i+.5)/dense-mx,z=box.z+(j+.5)/dense-mz,deep=(w.d?x:z)*s,side=w.d?z:x;if(deep<=0||deep>R)continue;
+    const k=much*Math.exp(-((side/(.62+deep*.5))**2))*Math.max(0,1-deep/R)/(1+(deep/2)**2);if(k<.01)continue;
+    // Not around a corner, and only weakly through one more door.
+    sum[(f*D+j)*W+i]+=k*(at.size>4?through(at,mx+(w.d?s*.02:0),mz+(w.d?0:s*.02),x+mx,z+mz):1)
+   }
+  }
+  for(let j=0;j<D;j++)for(let i=0;i<W;i++)if(inside(f,Math.floor(box.x+(i+.5)/dense),Math.floor(box.z+(j+.5)/dense)))data[((f*D+j)*W+i)*4+3]=255*(1-Math.exp(-1.5*sum[(f*D+j)*W+i]))
+ }
+ const t=new T.DataTexture(data,W,D*rows);t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;return t
+}
 // How much light gets from one spot to another past the walls between them.
+// The walls of a storey as two grids (across x, across z), much quicker to ask than the plan.
+function screens(walls){
+ let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const w of walls.values()){x0=Math.min(x0,w.x);x1=Math.max(x1,w.x);z0=Math.min(z0,w.z);z1=Math.max(z1,w.z)}
+ const w=Math.max(0,x1-x0+1),d=Math.max(0,z1-z0+1),pass=new Float32Array(w*d*2).fill(1);
+ for(const q of walls.values())pass[((q.z-z0)*w+q.x-x0)*2+(q.d?1:0)]=!q.o?0:isDoor(q)?.55:.28;
+ return {x:x0,z:z0,w,d,pass,size:walls.size}
+}
+const past=(at,x,z,d)=>{x-=at.x;z-=at.z;return x<0||z<0||x>=at.w||z>=at.d?1:at.pass[(z*at.w+x)*2+d]};
 function through(at,x,z,X,Z){
  const dx=X-x,dz=Z-z,sx=Math.sign(dx),sz=Math.sign(dz);let cx=Math.floor(x),cz=Math.floor(z),left=1,
   tx=dx?((sx>0?cx+1:cx)-x)/dx:9,tz=dz?((sz>0?cz+1:cz)-z)/dz:9;
  while(Math.min(tx,tz)<1){
-  let w;
-  if(tx<tz){w=at.get(edge(sx>0?cx+1:cx,cz,1));cx+=sx;tx+=sx/dx}else{w=at.get(edge(cx,sz>0?cz+1:cz,0));cz+=sz;tz+=sz/dz}
-  if(w){if(!w.o)return 0;left*=isDoor(w)?.55:.28;if(left<.06)return 0}
+  if(tx<tz){left*=past(at,sx>0?cx+1:cx,cz,1);cx+=sx;tx+=sx/dx}else{left*=past(at,cx,sz>0?cz+1:cz,0);cz+=sz;tz+=sz/dz}
+  if(left<.06)return 0
  }
  return left
 }

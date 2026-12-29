@@ -365,3 +365,9 @@ test('Tele purchases charge the matching currency once, and old homes get the fr
   swap.nest.portals.push(key);assert.equal(validNest(swap,next),false)
  }
 });
+test('What a starter home brings later is free for those who live there already',()=>{
+ for(const [start,pack] of packs.entries()){
+  const now=profile(own(start)),was=copy(now),id=['traytea','ricecook','ceilfan'][start];assert.ok(pack.own[id]);delete was.nest.own[id];
+  assert.equal(validNest(now,was),0);const two=copy(now);two.nest.own[id]=pack.own[id]+1;assert.equal(validNest(two,was),items[id].price)
+ }
+});

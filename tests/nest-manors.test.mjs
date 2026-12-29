@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
-import {isManor,manors,renewals} from '../public/nest-manors.js';
+import {isManor,laterFor,manors,renewals} from '../public/nest-manors.js';
 import {renewHomes} from '../public/nest-renewal.js';
 import {items,levels,skins} from '../public/nest-data.js';
 import {addItem,cell,decode,encode,hasSkin,isDoor,lotOf,nestGems,nestState,roomsOf,validNest} from '../public/nest-rules.js';
@@ -12,7 +12,7 @@ import {flaws} from '../public/nest-joins.js';
 import {walkways} from '../public/nest-walk.js';
 
 const all=Object.values(manors),before=level=>({coins:0,nest:nestState({start:0,level})});
-const bought=(prev,...ids)=>{const nest=structuredClone(prev.nest);for(const id of ids){const m=manors[id];nest.manors.push(id);if(renewals[id])(nest.renewed??=[]).push(id);for(const [k,n] of Object.entries(m.own))nest.own[k]=(nest.own[k]||0)+n;for(const k of m.skins)if(!nest.skins.includes(k))nest.skins.push(k);for(const [k,n] of Object.entries(m.counts))nest.counts[k]=(nest.counts[k]||0)+n}return {...prev,nest}};
+const bought=(prev,...ids)=>{const nest=structuredClone(prev.nest);for(const id of ids){const m=manors[id];nest.manors.push(id);(nest.renewed??=[]).push(...laterFor(id));for(const [k,n] of Object.entries(m.own))nest.own[k]=(nest.own[k]||0)+n;for(const k of m.skins)if(!nest.skins.includes(k))nest.skins.push(k);for(const [k,n] of Object.entries(m.counts))nest.counts[k]=(nest.counts[k]||0)+n}return {...prev,nest}};
 
 test('Every grand home stands whole on the land of its level, and each room can be reached',()=>{
  assert.equal(all.length,7);assert.ok(!isManor('toString')&&!isManor(3));
@@ -76,7 +76,7 @@ const early=()=>{
  const m=manors.kinh,user=bought(before(m.level),'kinh'),home=decode(m.plan,{level:m.level,own:m.own,paid:m.skins,counts:m.counts}),{old,fresh,moves}=renewals.kinh;
  home.items=home.items.filter(it=>it.id!==fresh[0]);addItem(home,old[0],{x:old[1],z:old[2]});
  for(const [from,to] of moves){const it=home.items.find(q=>q.id===to[0]&&q.x===to[1]&&q.z===to[2]);assert.ok(it,to.join());Object.assign(it,{x:from[1],z:from[2],r:from[3]||0})}
- delete user.nest.own[fresh[0]];user.nest.own[old[0]]=1;delete user.nest.renewed;user.nest.plan=encode(home);user.nest.saves=[{name:'Nhà kính',plan:encode(home)},null,null];return user
+ delete user.nest.own[fresh[0]];user.nest.own[old[0]]=1;user.nest.renewed=['kinh-song'];user.nest.plan=encode(home);user.nest.saves=[{name:'Nhà kính',plan:encode(home)},null,null];return user
 };
 test('Owners of the glass villa get its real pool once, in the place of the old one',()=>{
  const prev=early(),next={...prev,nest:nestState(structuredClone(prev.nest))},got=renewHomes(next.nest);
@@ -87,7 +87,7 @@ test('Owners of the glass villa get its real pool once, in the place of the old 
  assert.equal(validNest(next,prev),0);assert.equal(nestGems(next,prev),0);assert.equal(validNest(next,next),0);
  const two=structuredClone(next);two.nest.own.wsky=2;assert.equal(validNest(two,prev),items.wsky.price);
  const again=structuredClone(next);again.nest.own.wsky=2;assert.equal(validNest(again,next),items.wsky.price);
- const forgot=structuredClone(next);delete forgot.nest.renewed;assert.equal(validNest(forgot,next),false);
+ const forgot=structuredClone(next);forgot.nest.renewed=['kinh-song'];assert.equal(validNest(forgot,next),false);
  const unasked=structuredClone(prev);unasked.nest.own.wsky=1;assert.equal(validNest(unasked,prev),items.wsky.price);
  const stranger=before(8),claim=structuredClone(stranger);claim.nest.renewed=['kinh'];claim.nest.own.wsky=1;assert.equal(validNest(claim,stranger),false);
  for(const bad of [['kinh','kinh'],['colau'],'kinh',['toString']]){const n=structuredClone(next);n.nest.renewed=bad;assert.equal(validNest(n,prev),false)}
@@ -99,8 +99,19 @@ test('A yard that was changed keeps its old pool, and the new one waits in the s
  // Whoever put the villa up nowhere just owns the piece.
  const plain=early();plain.nest.plan=before(5).nest.plan;plain.nest.saves=[null,null,null];assert.equal(renewHomes(plain.nest=nestState(plain.nest))[0].stands,false);assert.equal(plain.nest.own.wsky,1)
 });
-test('A page from before the new pool still buys the villa at its price',()=>{
- const prev=before(manors.kinh.level),next=bought(prev,'kinh');delete next.nest.renewed;delete next.nest.own.wsky;next.nest.own.pool=1;
+test('Owners of every grand home get the small pieces that came later, once and for nothing',()=>{
+ for(const id of Object.keys(manors)){
+  const key=id+'-song',{gives}=renewals[key],now=bought(before(manors[id].level),id),prev=structuredClone(now);
+  prev.nest.renewed=laterFor(id).filter(k=>k!==key);for(const k in gives){prev.nest.own[k]-=gives[k];if(!prev.nest.own[k])delete prev.nest.own[k]}
+  const next={...prev,nest:nestState(structuredClone(prev.nest))},plan=JSON.stringify(next.nest.plan),got=renewHomes(next.nest);
+  assert.equal(got.length,1,id);assert.equal(got[0].count,Object.values(gives).reduce((a,b)=>a+b));assert.equal(got[0].stands,false);assert.equal(JSON.stringify(next.nest.plan),plan);
+  for(const k in gives)assert.equal(next.nest.own[k],(prev.nest.own[k]||0)+gives[k]);
+  assert.equal(validNest(next,prev),0,id);assert.equal(nestGems(next,prev),0);assert.deepEqual(renewHomes(next.nest),[]);
+  const [first]=Object.keys(gives),greedy=structuredClone(next);greedy.nest.own[first]++;assert.equal(validNest(greedy,prev),items[first].price)
+ }
+});
+test('A page from before the later pieces still buys the villa at its price',()=>{
+ const prev=before(manors.kinh.level),next=bought(prev,'kinh');delete next.nest.renewed;for(const k of laterFor('kinh'))for(const [id,n] of Object.entries(renewals[k].gives))if(!(next.nest.own[id]-=n))delete next.nest.own[id];next.nest.own.pool=1;
  assert.equal(validNest(next,prev),manors.kinh.price);
  const late=nestState(structuredClone(next.nest));renewHomes(late);assert.equal(validNest({...next,nest:late},next),0);assert.equal(late.own.wsky,1)
 });
