@@ -29,7 +29,7 @@ export function lobbyActions(app){
   guard:()=>openSide(()=>import("./guard.js")),greenhouse:()=>openSide(()=>import('./guard.js'),undefined,true),
   nest(target){
    if(document.querySelector('.nestDoor,.nsWarp'))return;
-   const door=cover({leave(){ui.opening++}});openSide(()=>import('./nest.js'),undefined,true,undefined,undefined,door,typeof target==='string'?{tele:target}:undefined).finally(door.free)
+   const door=cover({leave(){ui.opening++}});openSide(()=>import('./nest.js'),undefined,true,undefined,undefined,door,typeof target==='string'?{tele:target}:target?.links===true?{links:true}:undefined).finally(door.free)
   },
   fame(){
    if(document.querySelector('.nestDoor,.nsWarp'))return;

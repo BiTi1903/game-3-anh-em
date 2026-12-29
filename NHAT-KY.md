@@ -2,6 +2,16 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: Thăm nhà, mời làm hàng xóm, bốn nhà quanh một nhà (PR 176)
+
+- Nút **Thăm nhà** có chữ ở Dạo chơi. Bảng Bạn bè có mục Hàng xóm và nút **Mời kế bên**.
+- Hai chủ nhà đồng ý thì có cầu, cả hai thấy cùng một cầu. Tối đa bốn nhà: phải, trái, sau, trước. Trước đây chỉ có hai nhà tự xếp hai bên.
+- Hủy từ một phía, bấm hai lần. Cầu mất ở cả hai đầu, chỗ đó để trống, vẫn là bạn bè, tim và đồ giữ nguyên. Người bị hủy hoặc bị từ chối chờ 24 giờ mới mời lại được.
+- Lời mời hết hạn sau 7 ngày, tối đa 8 lời mời đang chờ. Các số này sửa trong admin, nhóm **Tổ Ấm · Hàng xóm**, là số tạm.
+- Nhà chưa nối ai vẫn đứng trong dãy tự xếp như cũ. Nối lần đầu thì chỉ còn hàng xóm đã đồng ý.
+- D1 thêm ba bảng mới, không đổi bảng cũ.
+- Đo trên máy ảo, nhà cấp 6, hai hàng xóm bản cũ và bốn hàng xóm bản mới: nhìn gần 52 và 67 lượt vẽ, nhìn cả xóm 119 và 181. Hai hàng xóm bản mới là 54 và 125. Số khung hình và thời gian vào nhà ngang nhau.
+- Đã thử mời, đồng ý, hủy, đi qua lại hai cầu mới ở bốn cỡ màn hình. Chưa thử trên điện thoại thật và bằng hai máy thật.
 ## 30/12/2026 · Tổ Ấm: xe hết bị nhân đôi khi có bạn, rà lại đồng bộ (PR 177)
 
 - Chủ nhà lên xe thì máy bạn không còn chiếc thứ hai để lái. Trước đây máy bạn tự đoán chỗ xe đậu, lệch vài phân so với máy chủ nhà là hiện hai chiếc, và bấm **Về chỗ cũ** thì lệch mãi tới khi vào lại nhà.

@@ -94,7 +94,7 @@ test('Each level opens more land, and the last ones open the largest garden',()=
 
 test('Every fine car makes a complete crossing and keeps its driver and original plan',()=>{
  for(const id of ['coralgt','tide','auroragt','panthergt','neptunegt','royallimo','diamondgt','dragongt','novagt']){
-  const {home,hero,play}=yard(h=>addItem(h,id,{x:6,z:7,r:90})),it=home.items[0],bridge={from:11.5,to:19.5,z:7.8,side:1};
+  const {home,hero,play}=yard(h=>addItem(h,id,{x:6,z:7,r:90})),it=home.items[0],bridge={ax:11.5,az:7.8,bx:19.5,bz:7.8,ux:1,uz:0};
   const original={...it};let landed=0,landingX;
   assert.ok(play.start(it));assert.ok(play.cross(bridge,n=>{assert.equal(n,bridge);landingX=hero.x;landed++}));
   play.stick(-1,0);assert.equal(play.driveTo(0,0),false);

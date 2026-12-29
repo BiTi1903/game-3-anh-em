@@ -102,6 +102,17 @@ export class NestStreet{
  changed(home){
   for(const {ws,who} of this.people())if(who.id!==home&&sees(who,home))this.send(ws,{changed:home})
  }
+ // Two owners joined their homes, or parted, or one asked the other. homes: every home
+ // whose neighbours are different now.
+ linked({to,news,id,name,homes}){
+  let heard=false;
+  for(const {ws,who} of this.people()){
+   if(who.id===to){heard=true;this.send(ws,{link:news,id,name})}
+   else if(homes.includes(who.id)&&who.id!==id)this.send(ws,{link:'move'})
+  }
+  for(const h of homes)this.changed(h);
+  return heard
+ }
  message(ws,raw){
   if(typeof raw!=='string'||raw.length>longest)return ws.close(1009,'frame');
   const now=Date.now(),r=this.rates.get(ws)||{left:burst,at:now};
@@ -181,7 +192,7 @@ export class NestStreet{
   // Occupancy lives only as long as this connection's current pose.
   if(d.at!==undefined){
    const real=v=>v===''?me.id:typeof v==='string'&&homeId.test(v)?v:null;
-   next.at=real(d.at);next.by=next.at?(Array.isArray(d.by)?d.by:[]).slice(0,3).map(real).filter(Boolean):[];
+   next.at=real(d.at);next.by=next.at?(Array.isArray(d.by)?d.by:[]).slice(0,4).map(real).filter(Boolean):[];
    if(!d.p)next.it=null;
    // Whoever calls on a home counts its owner as a friend, like known-friends.js.
    // Someone who only looks at a home of the weekly board does not.
