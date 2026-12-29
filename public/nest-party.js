@@ -82,8 +82,8 @@ export function nestParty(app){
  }
  // Up to the dance floor, from wherever the player is.
  function toStage(){
-  const {scene}=ui;app.shut();if(!feasting()||scene.playing||scene.hero?.rest&&!scene.rise())return;
-  if(!scene.go(0,(Math.random()-.5)*4,scene.stageAt+(Math.random()-.5)*3))toast('Đường ra sân khấu đang bị chắn.');else tone('tab',3)
+  const {scene}=ui,at=scene.stageAt;app.shut();if(!feasting()||scene.playing||scene.hero?.rest&&!scene.rise())return;
+  if(!scene.go(0,at.x+(Math.random()-.5)*4,at.z+(Math.random()-.5)*3))toast('Đường ra sân khấu đang bị chắn.');else tone('tab',3)
  }
  function closeParty(){if(!mine()||!feasting())return;forgetHome('');app.say({party:0});app.shut();over()}
  function begin(){volley=volleyNow();tone('nest:works');fire(volley*4+2,place());bar()}

@@ -61,21 +61,23 @@ export function lobbyInvites(app){
   const kind=ui.booth?.active()?'photo':inMaze()||ui.connection.race?'maze':'arena';
   return {kind,code:ui.connection.code,full:people().length>=(ui.connection.race?.seats||4),locked:ui.connection.phase!=='lobby'||!!ui.connection.race?.start}
  }
- // The page of Tổ Ấm goes there itself when it is open.
+ // The page of Tổ Ấm goes there itself when it is open. Without `from` it is an
+ // invitation to join two homes, which is answered in the list of friends.
  function joinParty(from){
-  if(ui.busy||!window.dispatchEvent(new CustomEvent('nestparty',{detail:from,cancelable:true})))return;
-  if(!isOpen(user,'nest')||site.closed.includes('nest')){toast('Bạn chưa mở được Tổ Ấm, nên chưa tới dự tiệc được.');return}
+  if(ui.busy||!window.dispatchEvent(new CustomEvent(from?'nestparty':'nestlinks',{detail:from,cancelable:true})))return;
+  if(!isOpen(user,'nest')||site.closed.includes('nest')){toast('Bạn chưa mở được Tổ Ấm, nên chưa '+(from?'tới dự tiệc':'xem lời mời')+' được.');return}
   const go=()=>{
    if(ui.busy)return;
    if(ui.kitchen?.pending()){toast('Đợi bếp lưu xong nhé…');return}
-   close();releasePreviousRoom();goHome();app.handlers.nest(from)
+   close();releasePreviousRoom();goHome();app.handlers.nest(from||{links:true})
   };
   if(!ui.connection&&!$('#lobby').hidden)return go();
-  panel('Tới dự tiệc?','Bạn sẽ rời trò đang chơi.<button type="button" class="yellow primary" id="confirmSwitch">Tới dự tiệc</button>'+act('close','Ở lại','light primary'),'switchRoom');
+  panel(from?'Tới dự tiệc?':'Vào Tổ Ấm?','Bạn sẽ rời trò đang chơi.<button type="button" class="yellow primary" id="confirmSwitch">'+(from?'Tới dự tiệc':'Xem lời mời')+'</button>'+act('close','Ở lại','light primary'),'switchRoom');
   $('#confirmSwitch').onclick=go
  }
  function joinInvitation(code,kind='arena',from){
   if(kind==='party')return joinParty(from);
+  if(kind==='xom')return joinParty();
   if(!/^[A-Z0-9]{6}$/.test(code)||ui.busy)return;
   const isTable=kind==='pool'||kind==='tienlen';
   if(isTable&&!$('#lobby').hidden)return enterTable(kind,code);

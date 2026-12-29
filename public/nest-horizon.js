@@ -104,9 +104,9 @@ export function horizon({group,low,cpu=false}){
    u.uWood.value.lerp(to.setHex(woods[now]||woods.ha),near);u.uField.value.lerp(to.setHex(fields[now]||fields.ha),near);
    u.uNight.value=n.night;u.uGrey.value=n.grey;u.uFog.value=n.fog;u.uSnow.value=n.cover;u.uTime.value=t%3600;
    // The land is far away: it hardly slides while somebody walks from home to home.
-   mesh.position.x+=(camera.position.x*.8-mesh.position.x)*Math.min(1,dt*.05)
+   mesh.position.x+=(camera.position.x*.8-mesh.position.x)*Math.min(1,dt*.05);mesh.position.z-=mesh.position.z*Math.min(1,dt*.05)
   },
-  moved(dx){mesh.position.x-=dx},
+  moved(dx,dz=0){mesh.position.x-=dx;mesh.position.z-=dz},
   end(){g.dispose();mesh.material.dispose()}
  }
 }

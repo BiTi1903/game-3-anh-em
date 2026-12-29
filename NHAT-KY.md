@@ -11,6 +11,38 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Chủ nhà có bàn điều khiển: chọn kiểu pháo, phun lửa, thả giấy hoặc hoa hoặc đèn trời, đổi màu đèn, gọi mọi người cùng nhảy.
 - Đo trên máy ảo, trước và trong lúc tiệc: không có card đồ họa 11,2 và 11,2 khung mỗi giây. Có WebGL giả lập 6,7 và 6,7 khung mỗi giây, thêm khoảng 15 lượt vẽ, lúc dựng sân khấu có một khung dài khoảng 70 ms.
 - Chưa thử trên điện thoại thật, máy có card đồ họa và hai máy thật. Chưa nghe nhạc bằng tai.
+## 29/12/2026 · Tổ Ấm: trả thú ngân hà về hình cũ (PR 179)
+
+- Hươu, kỳ lân, cáo ba đuôi, sư tử và cá đuối về đúng hình trước PR 174. Ảnh thử hươu, kỳ lân, cáo, sư tử trùng khớp từng điểm ảnh với bản cũ.
+- Cá voi mới, đàn cá heo hồng và tốc độ cá đuối giữ nguyên.
+- Chưa thử trên điện thoại thật.
+
+## 29/12/2026 · Tổ Ấm: Thăm nhà, mời làm hàng xóm, bốn nhà quanh một nhà (PR 176)
+
+- Nút **Thăm nhà** có chữ ở Dạo chơi. Bảng Bạn bè có mục Hàng xóm và nút **Mời kế bên**.
+- Hai chủ nhà đồng ý thì có cầu, cả hai thấy cùng một cầu. Tối đa bốn nhà: phải, trái, sau, trước. Trước đây chỉ có hai nhà tự xếp hai bên.
+- Hủy từ một phía, bấm hai lần. Cầu mất ở cả hai đầu, chỗ đó để trống, vẫn là bạn bè, tim và đồ giữ nguyên. Người bị hủy hoặc bị từ chối chờ 24 giờ mới mời lại được.
+- Lời mời hết hạn sau 7 ngày, tối đa 8 lời mời đang chờ. Các số này sửa trong admin, nhóm **Tổ Ấm · Hàng xóm**, là số tạm.
+- Nhà chưa nối ai vẫn đứng trong dãy tự xếp như cũ. Nối lần đầu thì chỉ còn hàng xóm đã đồng ý.
+- D1 thêm ba bảng mới, không đổi bảng cũ.
+- Đo trên máy ảo, nhà cấp 6, hai hàng xóm bản cũ và bốn hàng xóm bản mới: nhìn gần 52 và 67 lượt vẽ, nhìn cả xóm 119 và 181. Hai hàng xóm bản mới là 54 và 125. Số khung hình và thời gian vào nhà ngang nhau.
+- Đã thử mời, đồng ý, hủy, đi qua lại hai cầu mới ở bốn cỡ màn hình. Chưa thử trên điện thoại thật và bằng hai máy thật.
+## 30/12/2026 · Tổ Ấm: xe hết bị nhân đôi khi có bạn, rà lại đồng bộ (PR 177)
+
+- Chủ nhà lên xe thì máy bạn không còn chiếc thứ hai để lái. Trước đây máy bạn tự đoán chỗ xe đậu, lệch vài phân so với máy chủ nhà là hiện hai chiếc, và bấm **Về chỗ cũ** thì lệch mãi tới khi vào lại nhà.
+- Bạn thấy đúng xe đã nâng sao khi chủ nhà đang lái. Trước đây xe đang chạy luôn hiện bản chưa nâng cấp.
+- Chủ nhà lái xe sang nhà khác thì chỗ đậu ở nhà trống với mọi người, máy chủ từ chối ai lên chiếc đó. Nhìn từ nhà bên cạnh cũng chỉ còn một chiếc.
+- Lái xe về nhà mình luôn nhập lại đúng chiếc cũ, kể cả khi xe đặt ở vị trí lẻ.
+- Cho Pet nghỉ hoặc gọi Pet ra thì bạn thấy ngay, trước đây phải vào lại Tổ Ấm.
+- Đã chạy hai trình duyệt chơi chung ở 1272 x 605 và 390 x 844, bản cũ ra hai xe, bản mới một xe. Chưa thử bằng hai điện thoại thật và mạng di động.
+
+## 29/12/2026 · Tổ Ấm: mỗi xe một tiếng kèn theo phẩm (PR 175)
+
+- 40 xe có kèn mới, không xe nào trùng xe nào. Trước đây gần hết ô tô dùng chung một tiếng.
+- Phẩm thấp là chuông, còi bóp, tiếng bíp. Cao cấp có hai nốt. Quý hiếm có hợp âm hoặc điệu riêng. Siêu phẩm có cả câu nhạc và tiếng vang: Long Xa Hoàng Đế thổi kèn cung đình, Hỏa Long gầm rồi thổi tù và, Phi Thuyền có tiếng vọt không gian.
+- Ngựa, trâu vẫn kêu tiếng của mình. Xe cảnh sát và xe kem giữ tiếng cũ vì đã riêng. Xe cứu hỏa hết dùng chung còi với xe cảnh sát.
+- Tiếng do máy tính tạo ra, không dùng bản thu. Vào Tổ Ấm tải thêm khoảng 450 KB một lần, sau đó giữ trên máy.
+- Đã đo từng tiếng trên máy ảo. Chưa ai nghe bằng tai, chưa thử hai điện thoại thật.
 
 ## 29/12/2026 · Tổ Ấm: thú ngân hà dễ thương hơn, thêm cá heo hồng (PR 174)
 

@@ -12,6 +12,7 @@ export class ArenaLive {
   const path=new URL(request.url).pathname,code=path.split('/').pop();
   // Only openNest asks for this path. A page can reach nothing but /api/live/CODE.
   if(path==='/changed'){this.nest.changed(await request.text(),request.headers.get('X-Nest-Galas'));return new Response(null,{status:204})}
+  if(path==='/linked')return Response.json({heard:this.nest.linked(await request.json())});
   if(path==='/nest')return this.nest.open(request);
   if(path==='/party')return Response.json({on:this.nest.feasting(await request.text())});
   if(path==='/locate'){

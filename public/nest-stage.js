@@ -1,9 +1,10 @@
 import * as T from './three.module.min.js';
 import {kit} from './nest-kit.js';
 import {bodyOf,stir} from './nest-motion.js';
-import {podium,ring} from './nest-galas.js';
+import {pier,podium,ring} from './nest-galas.js';
 // The stages of the parties in nest-galas.js: a podium and a round dance floor that float
-// in front of the jetty. What stands still is one solid and one glass mesh. The dance
+// in front of the jetty, a little to the right. Everything is drawn around the middle
+// of the floor (ring.x). What stands still is one solid and one glass mesh. The dance
 // floor, the screens and the beams of light are one draw each and follow the beat that
 // everybody hears. Without a GPU plain meshes stand in for those three.
 const tau=Math.PI*2,{sin,cos,PI}=Math,Y=podium.high,back=6.25;
@@ -38,9 +39,10 @@ function ground(k,q){
  k.box(0,Y-.09,podium.z2+.015,podium.half*2-.1,.05,.05,lit,.01);
  for(const [z,h] of [[8.52,.2],[8.72,.1]])k.box(0,0,z,4.6,h,.26,deck,.02);
  k.hoop(0,.03,ring.z,4.5,.05,lit,{lie:true,s:60});
- // Planks on from the jetty, with lights along both sides.
- k.box(0,-.12,3.85,1.84,.12,2.8,deck,.02);k.at(0,Y/2-.12,5.6,{rx:-.4},()=>k.box(0,0,0,1.84,.12,.86,deck,.02));
- for(const s of [-1,1])for(let i=0;i<4;i++){const z=2.75+i*.95;k.rod(s*.88,0,z,s*.88,.42,z,.03,[0xe8c27a,'metal'],{s:6});k.ball(s*.88,.48,z,.075,.075,.075,lit,8);if(i<3)k.tube([[s*.88,.42,z],[s*.88,.3,z+.47],[s*.88,.42,z+.95]],.014,0xffe6b8,{steps:5,s:5})}
+ // The pier on from the jetty, with lights where nothing else begins.
+ const mid=-ring.x,wide=pier.half*2,far=ring.x-ring.r+.5;
+ k.box(mid,-.12,(pier.z+2.45)/2,wide,.12,pier.z-2.45,deck,.02);k.box(mid+pier.half+(far-pier.half)/2,-.12,(pier.turn+pier.z)/2,far-pier.half,.12,pier.z-pier.turn,deck,.02);
+ for(const [s,zs] of [[-1,[2.75,4.25,5.75,7.25,8.75,10.25,11.7]],[1,[2.75,4.25,5.4]]])for(const [i,z] of zs.entries()){const x=mid+s*(pier.half-.05),n=zs[i+1];k.rod(x,0,z,x,.42,z,.03,[0xe8c27a,'metal'],{s:6});k.ball(x,.48,z,.075,.075,.075,lit,8);if(i%2)k.halo(x,.5,z,.5,rim);if(n)k.tube([[x,.42,z],[x,.27,(z+n)/2],[x,.42,n]],.014,0xffe6b8,{steps:6,s:5})}
  // Lamps in the edge of the round floor, seen from everywhere.
  for(let i=0;i<14;i++){const a=(i+.5)/14*tau*.78-tau*.39;k.ball(sin(a)*4.5,.07,ring.z+cos(a)*4.5,.1,.08,.1,lit,8);if(i%2)k.halo(sin(a)*4.5,.12,ring.z+cos(a)*4.5,.5,rim)}
 }

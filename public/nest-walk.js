@@ -1,13 +1,13 @@
 import {isStair,items} from './nest-data.js';
 import {gates} from './nest-special.js';
 import {deeper,footing,planted,frontsOf} from './nest-fronts.js';
-import {blocked,front,standAt} from './nest-galas.js';
+import {blocked,front,ring,standAt} from './nest-galas.js';
 import {themeOf} from './nest-ways.js';
 import {lotOf,risen,cell,isDoor,footprint,covers,holesOf,stairStep,storey,groundAt,kindAt} from './nest-rules.js';
 // Where feet can go. Each metre is four steps wide; stairs join the floors.
 const Q=4,rim=1.4;
 export function walkways(home,level){
- const lot=lotOf(level),X=-lot.w/2-rim,Z=-lot.d/2-rim,W=Math.round((lot.w+rim*2)*Q),gala=home.gala,D=Math.round((lot.d+rim*2+Math.max(deeper(lot),gala?front-rim:0))*Q),size=W*D,rows=risen(home,level);
+ const lot=lotOf(level),X=-lot.w/2-rim,Z=-lot.d/2-rim,gala=home.gala,W=Math.round(Math.max(lot.w+rim*2,gala?lot.w/2+rim+ring.x+ring.r:0)*Q),D=Math.round((lot.d+rim*2+Math.max(deeper(lot),gala?front-rim:0))*Q),size=W*D,rows=risen(home,level);
  const shut=new Uint8Array(size*rows),links=new Map();
  const id=(f,x,z)=>{const i=Math.floor((x-X)*Q),j=Math.floor((z-Z)*Q);return i<0||j<0||i>=W||j>=D||f<0||f>=rows?-1:f*size+j*W+i};
  const spot=n=>({f:Math.floor(n/size),x:X+(n%size%W+.5)/Q,z:Z+(Math.floor(n%size/W)+.5)/Q});
@@ -15,6 +15,8 @@ export function walkways(home,level){
  // them the way to the stage while there is a party.
  if(deeper(lot)||gala){const theme=themeOf(home),wild=Object.fromEntries(frontsOf(lot).map(t=>[t.side,planted(home,t.side)&&theme]));
   for(let j=Math.floor((lot.d/2+1-Z)*Q);j<D;j++)for(let i=0;i<W;i++){const x=X+(i+.5)/Q,off=Z+(j+.5)/Q-lot.d/2;if(gala&&standAt(x,off)!==null){if(blocked(x,off))shut[j*W+i]=1}else if(footing(lot,home.bare?1:level,wild[x<0?-1:1],x,Z+(j+.5)/Q)===false)shut[j*W+i]=1}}
+ // The map is wider then: nobody walks on the air beside the land.
+ if(gala)for(let j=0;j<Math.min(D,(lot.d/2+1-Z)*Q);j++)for(let i=Math.round((lot.w+rim*2)*Q);i<W;i++)shut[j*W+i]=1;
  const holes=[];
  for(let f=0;f<rows;f++){
   const at=home.floors[f],gone=holes[f]=holesOf(home,f);

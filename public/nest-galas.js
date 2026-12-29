@@ -33,15 +33,18 @@ export const cheers=[
 ];
 export const cues=['shell','jets','rain','tint','call'];
 // ---- The ground of a stage ---------------------------------------------------------
-// It floats in front of the jetty. z is counted from the front edge of the lot: the way
-// over, the podium with its ramp and steps, and a round floor to dance on.
-export const podium={z1:5.9,z2:8.4,half:4.7,high:.3},ring={z:10.7,r:4.5},front=ring.z+ring.r;
+// It floats in front of the jetty and to the right, because a neighbour may stand in
+// front on the left. z is counted from the front edge of the lot, x from the middle. A
+// pier goes straight on from the jetty and turns to the round floor to dance on, behind
+// it the podium with its steps.
+export const podium={z1:5.9,z2:8.4,half:4.7,high:.3},ring={x:5.7,z:10.7,r:4.5},pier={half:.92,z:11.85,turn:9.7},front=ring.z+ring.r;
 export function standAt(x,z){
  if(z<1||z>front)return null;
- const a=Math.abs(x);
- if(z<podium.z1)return a<.82?Math.max(0,(z-5.2)/(podium.z1-5.2))*podium.high:null;
- if(z<=podium.z2)return a<podium.half-.2?podium.high:null;
- return Math.hypot(x,z-ring.z)<ring.r-.2?Math.max(0,1-(z-podium.z2)/.5)*podium.high:null
+ const b=x-ring.x,a=Math.abs(b);
+ if(a<podium.half-.2&&z>podium.z1&&z<=podium.z2)return podium.high;
+ if(z>podium.z2&&Math.hypot(b,z-ring.z)<ring.r-.2)return a<2.3?Math.max(0,1-(z-podium.z2)/.5)*podium.high:0;
+ return Math.abs(x)<pier.half-.1&&z<pier.z-.1||z>pier.turn+.1&&z<pier.z-.1&&x>0&&x<ring.x-ring.r+.6?0:null
 }
-// Screens, columns and loudspeakers stand here.
-export const blocked=(x,z)=>{const a=Math.abs(x);return a>.95&&z>5.7&&z<6.75||a>3.45&&z>7.1&&z<8.55||a>1.75&&a<3.35&&z>7.2&&z<7.95};
+// Screens, columns and loudspeakers stand here, and the podium can only be entered by
+// its steps.
+export const blocked=(x,z)=>{const b=x-ring.x,a=Math.abs(b);return a<podium.half+.15&&(a>.95&&z>5.7&&z<6.75||a>3.45&&z>7.1&&z<8.55||a>1.75&&a<3.35&&z>7.2&&z<7.95||a>2.3&&z>8.3&&z<8.6)};

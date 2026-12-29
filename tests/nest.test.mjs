@@ -381,11 +381,11 @@ test('Each kind of party is paid for once, kept for good and never given away',(
 });
 test('While there is a stage the way leads over the podium to the dance floor, and nowhere else',()=>{
  for(const level of [1,6,14]){
-  const home=decode(packs[1].plan,{level}),z=lotOf(level).d/2,gate={f:0,x:0,z:z+.6},floor={f:0,x:1,z:z+ring.z+1};
-  assert.ok(!walkways(home,level).path(gate,floor)?.arrived);
-  home.gala={kind:'neon',z};const ways=walkways(home,level);assert.ok(ways.path(gate,floor)?.arrived,'level '+level);
-  assert.ok(Math.abs(groundAt(home,0,0,z+7)-podium.high)<1e-9);assert.equal(groundAt(home,0,0,z+ring.z),0);
-  assert.equal(ways.free(0,2.75,z+6.2),false,'a screen');assert.equal(ways.free(0,5.6,z+ring.z),false,'over the edge')
+  const home=decode(packs[1].plan,{level}),z=lotOf(level).d/2,gate={f:0,x:0,z:z+.6},floor={f:0,x:ring.x+1,z:z+ring.z+1};
+  assert.ok(ring.x-ring.r>0,'clear of the neighbour in front');assert.ok(!walkways(home,level).path(gate,floor)?.arrived);
+  home.gala={kind:'neon',z};const ways=walkways(home,level);assert.ok(ways.path(gate,floor)?.arrived,'level '+level);assert.ok(ways.path(gate,{f:0,x:ring.x,z:z+7})?.arrived,'up the steps');assert.ok(!ways.free(0,lotOf(level).w/2+2,z-3),'beside the land');
+  assert.ok(Math.abs(groundAt(home,0,ring.x,z+7)-podium.high)<1e-9);assert.equal(groundAt(home,0,ring.x,z+ring.z),0);
+  assert.equal(ways.free(0,ring.x+2.75,z+6.2),false,'a screen');assert.equal(ways.free(0,ring.x+5.6,z+ring.z),false,'over the edge')
  }
 });
 test('What a starter home brings later is free for those who live there already',()=>{

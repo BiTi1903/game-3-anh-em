@@ -33,6 +33,7 @@ import '../public/nest-music.js';
 import '../public/nest-fest.js';
 import '../public/nest-galas.js';
 import '../public/nest-hearts.js';
+import '../public/nest-links.js';
 import '../public/pantry.js';
 import '../public/shop-numbers.js';
 import '../public/topup-packs.js';

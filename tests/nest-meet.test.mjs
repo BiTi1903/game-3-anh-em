@@ -265,3 +265,54 @@ test('What somebody plays is heard by the others in the same home, and nothing e
  bo.say({t:1,notes});assert.deepEqual(an.take(),[],'nobody plays without an instrument');
  an.say({p});bo.take();an.say({t:1,notes});assert.deepEqual(bo.take(),[])
 });
+
+test('Guests move a parked vehicle at once, and one that is out with its owner cannot be driven at home',t=>{
+ const s=street(t),an=s.join(a),bo=s.join(b),cy=s.join(c),p=[3,...Array(35).fill(0)],spot=['tide',1,2,5,6,90,0,0];
+ an.say({at:'',by:[b],p:stand()});bo.say({at:a,by:[''],p:stand()});cy.say({at:'',by:[],p:stand()});
+ an.take();bo.take();cy.take();
+ an.say({parked:spot});assert.deepEqual(bo.take(),[{parked:spot,at:a}]);assert.deepEqual([...an.take(),...cy.take()],[]);
+ // Only the owner, at home, and only a vehicle.
+ bo.say({parked:spot});an.say({parked:['sofa2',...spot.slice(1)]});an.say({parked:spot.slice(0,4)});assert.deepEqual([...an.take(),...bo.take()],[]);
+ // Its stars go along with the pose.
+ an.say({p,it:['tide',0,100,5,6,0,2]});assert.deepEqual(bo.take()[0].it,['tide',0,100,5,6,0,2]);
+ an.say({p,it:['tide',0,100,5,6,0,3]});assert.deepEqual(bo.take(),[]);
+ // Over the bridge with it: the place at home is empty for everybody who sees it.
+ an.say({away:['tide',5,6]});assert.deepEqual(bo.take(),[{away:['tide',5,6],at:a}]);
+ an.say({at:b,by:[''],p,it:['tide',0,100,999,999,0,2]});bo.take();
+ cy.say({at:a,by:[],p:stand()});assert.ok(cy.take().some(d=>d.away?.[0]==='tide'&&d.at===a),'also for whoever comes later');
+ cy.say({p,it:['tide',0,100,5,6,0,2]});assert.equal(cy.take().at(-1).seat,-1);
+ cy.say({p,it:['tide',0,100,1,1,0,2]});assert.deepEqual(cy.take(),[],'another one is free');
+ an.say({away:null});assert.ok(cy.take().some(d=>d.away===null&&d.at===a));cy.say({p,it:['tide',0,100,5,6,0,2]});assert.deepEqual(cy.take(),[]);
+ // Whoever loses the network has left it at home.
+ an.say({away:['tide',5,6]});cy.take();an.readyState=3;s.nest.close(an);assert.ok(cy.take().some(d=>d.away===null&&d.at===a))
+});
+
+test('A vehicle is there once: the parked one follows its owner, wears its stars and is gone while they are out',t=>{
+ const {document,Image}=globalThis,ctx=new Proxy({},{get:()=>()=>ctx});t.after(()=>Object.assign(globalThis,{document,Image}));
+ globalThis.document={createElement:()=>({getContext:()=>ctx})};globalThis.Image=class{};
+ const car={n:1,id:'jeep',c:0,s:100,f:0,x:1,z:2,y:0,r:0},other={...car,n:2,x:-8},items=[car,other],bodies=new Map(items.map(it=>[it.n,new Group()])),world=new Group(),kit=studio({compact:true});
+ const crowd=company({world,extras:new Group(),low:true,cpu:true,paint:{},bodies,lane:{list:[]},kit:()=>kit,home:()=>({items}),shown:f=>f===0,ridden(){},changed(){},parked(){}});
+ const run=()=>{for(let i=0;i<40;i++)crowd.frame(.05,i*.05)},ride=Array(36).fill(0);ride[0]=3;ride[9]=1;ride[26]=4;ride[28]=2;
+ crowd.settle(a);crowd.show(true);crowd.enter({id:a,name:'An',hero:1,look:[],pet:null,at:a,p:ride,it:['jeep',0,100,1,2,0,2]});run();
+ assert.ok(crowd.takes(bodies.get(1)));assert.equal(crowd.takes(bodies.get(2)),false);
+ const vertices=()=>{let n=0;for(const o of crowd.loose())if(o.position.x===4)o.traverse(m=>{n+=m.geometry?.attributes.position.count||0});return n},starred=vertices();
+ crowd.move(a,ride,['jeep',0,100,1,2,0,0]);run();assert.ok(starred>vertices()&&vertices()>0,'three stars look like three stars');
+ // Off again: no place is made up here.
+ crowd.move(a,stand(4),null);run();assert.deepEqual([car.x,car.z],[1,2]);assert.equal(crowd.takes(bodies.get(1)),false);
+ // This copy is behind. The owner takes the car from another place, and it is still the same one.
+ crowd.move(a,ride,['jeep',0,100,3,2.5,0,0]);run();
+ assert.ok(crowd.takes(bodies.get(1)));assert.deepEqual([car.x,car.z],[3,2.5]);assert.equal(crowd.occupied(car),1);assert.equal(other.x,-8);
+ assert.deepEqual(crowd.outOf(a),[['jeep',3,2.5]]);
+ // Out over the bridge.
+ crowd.leave(a);crowd.away(a,['jeep',3,2.5]);assert.ok(crowd.gone(car));assert.equal(crowd.gone(other),false);assert.deepEqual(crowd.outOf(a),[['jeep',3,2.5]]);
+ crowd.away(a,null);assert.equal(crowd.gone(car),false);crowd.clear()
+});
+
+test('A pet that rests leaves the picture of the others too, and comes back',t=>{
+ const dog=[3,2],s=street(t),an=s.join(a,'Ân',{pet:dog,dog}),bo=s.join(b);
+ an.say({at:'',by:[],p:stand()});bo.say({at:a,by:[],p:stand()});an.take();bo.take();
+ an.say({pets:true});assert.deepEqual(bo.take(),[]);
+ an.say({pets:false});assert.deepEqual(bo.take().map(d=>[d.in.id,d.in.pet]),[[a,null]]);
+ an.say({pets:true});assert.deepEqual(bo.take().map(d=>d.in.pet),[dog]);assert.deepEqual(an.take(),[]);
+ bo.say({pets:true});assert.deepEqual(an.take(),[],'nobody gets a pet that way')
+});

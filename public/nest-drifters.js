@@ -26,7 +26,7 @@ function rayShape(low){
    for(let i=0;i<13;i++){const w=.10+.066*i,[x,y,z]=wing(.38+.09*Math.sin(i*1.9),w,side,1);k.ball(x,y+.005,z,i%4?.036:.07,.024,i%4?.036:.07,0xffffff,8)}
    for(let i=0;i<5;i++)k.tube([[1.0-.24*i,-.31+.01*i,side*.34],[.95-.24*i,-.27,side*.55],[1.0-.24*i,-.2,side*.72]],.014,0xffffff,{steps:8,s:5,end:.006})
   }});
-  add(2,k=>{for(const side of [-1,1])k.at(1.24,.17,side*.74,{rx:-side*.35},()=>k.ball(0,0,0,.23,.23,.09,0xffffff,20))})
+  add(2,k=>{for(const side of [-1,1])k.at(1.28,.13,side*.70,{ry:0},()=>k.ball(0,0,0,.13,.13,.075,0xffffff,16))})
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('skin',new T.Float32BufferAttribute(skin,2));g.setIndex(idx);return g
 }
@@ -51,7 +51,7 @@ void main(){vec3 a=(modelViewMatrix*vec4(flow(position),1.)).xyz,b=(modelViewMat
 const manta=[[1.1,.0,.35,1.0],[.35,1.0,-.5,.55],[-.5,.55,-1.3,1.3],[1.1,.0,.35,-1.0],[.35,-1.0,-.5,-.55],[-.5,-.55,-1.3,-1.3],[-.5,.55,-.5,-.55]].map(l=>l.map(v=>v*.62));
 export function rays({low,time,day}){
  const gas=gasBox(low),shapes=[rayShape(low),rayTrails(low)];
- const uniforms={uTime:time,uDay:day,uGas:{value:gas},uTone:tones([[.05,.13,.44],[.12,.58,.90],[.58,.36,.96],[.62,.94,1]]),uSign:signs(manta),uSwirl:{value:new T.Vector2(-.1,0)},uEye:{value:new T.Vector3(1.24,.17,.23)}},defines={SIGNS:manta.length,SPAN:'1.6',FLAT:1};if(!low)defines.FINE=1;
+ const uniforms={uTime:time,uDay:day,uGas:{value:gas},uTone:tones([[.02,.05,.24],[.04,.50,.78],[.52,.18,.90],[.50,.92,1]]),uSign:signs(manta),uSwirl:{value:new T.Vector2(-.1,0)},uEye:{value:new T.Vector3(1.28,.13,.13)}},defines={SIGNS:manta.length,SPAN:'1.6',FLAT:1};if(!low)defines.FINE=1;
  const coats=[new T.ShaderMaterial({defines,fog:false,toneMapped:false,side:T.DoubleSide,vertexShader:rayV,fragmentShader:skinF,uniforms}),new T.ShaderMaterial({...glowing,vertexShader:trailV,fragmentShader:ribbonF,uniforms})];
  return {
   one(){const [body,trail]=shapes.map((g,i)=>{const o=new T.Mesh(g,coats[i]);o.frustumCulled=false;o.raycast=()=>{};o.renderOrder=i*2;return o});body.add(trail);return body},
