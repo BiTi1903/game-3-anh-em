@@ -8,7 +8,7 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Mười món mới: khay trà, gối tựa, đồng hồ báo thức, thớt dao gia vị, nồi cơm điện, bộ đồ phòng tắm, dép, đồ bàn học, balô, quạt trần quay chậm. Rèm lay nhẹ, bếp và nồi có khói mỏng. Giá là số tạm.
 - Ba nhà khởi đầu có rèm và đồ sinh hoạt. Nhà kẹo ngọt đổi sàn gỗ ấm để bớt nhạt. Bảy nhà trọn bộ được lấp phòng trống, người đã mua nhận các món này vào Kho một lần, nhà đang ở giữ nguyên.
 - Lâu đài cổ tích có hoa leo quanh tháp, Lâu đài pha lê tách ba lớp trắng, xanh, tím, Long Cung còn một tông mái, Thiên Cung có nhiều ô tường và sàn trơn hơn, kính Biệt thự có khung dày.
-- Hai bài test giao diện ("Everything can be seen in the home before it is bought" và "…the same exact balance…") trượt cả ở bản trước lần sửa này.
+- Bài test giao diện "Everything can be seen in the home before it is bought" trượt cả ở bản trước lần sửa này.
 - Chưa thử trên điện thoại thật, chưa đo độ mượt trên máy có card đồ họa.
 ## 29/12/2026 · Tổ Ấm: nút trở về hết đứng ở lần bấm đầu (PR 154)
 
