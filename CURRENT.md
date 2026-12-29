@@ -58,6 +58,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Tổ Ấm: cá voi và đàn thú ngân hà dáng tròn, mắt to, má hồng, thêm đàn cá heo hồng ngân hà, cá đuối bơi nhanh gần gấp đôi (PR 174). Chưa thử trên điện thoại thật.
 - Tổ Ấm: vẽ gộp kính, dời nhà và xem thử mẫu nhà nhanh hơn, màu đậm hơn, mái sàn tường nổi khối, tháp sáng đều ban đêm, sửa sáu lỗi hình (PR 172). Chưa đo trên máy có card đồ họa và điện thoại thật.
 - Tổ Ấm: cá đuối, sứa, cực quang không vẽ khi nằm ngoài khung hình, hồ dưới thung lũng và ngày tuyết rõ hơn, đèn chùm hết che đầu nhân vật (PR 171). Chưa thử trên điện thoại thật.
 - Tổ Ấm: dựng lại rồng bay ban ngày với vảy xếp lớp, bờm bay theo gió, móng giữ ngọc (PR 168). Chưa thử trên điện thoại thật.

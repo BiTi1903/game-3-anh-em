@@ -2,6 +2,15 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: thú ngân hà dễ thương hơn, thêm cá heo hồng (PR 174)
+
+- Hươu, kỳ lân, cáo ba đuôi và sư tử: đầu và mắt to, mõm, chân ngắn, má hồng, miệng cười, màu sáng hơn trên nền vũ trụ.
+- Cá voi mẹ và con: thân tròn ngắn, mắt to, bụng nhạt, vây nhỏ, vòi phun bụi sao.
+- Đàn cá heo hồng ngân hà mới: sáu con (máy yếu bốn, không có card đồ họa ba) nhảy sóng quanh dãy nhà, thỉnh thoảng lộn vòng, mọi người thấy chung. Khoảng năm phút có một lời mời bấm để ngắm.
+- Cá đuối bơi vòng nhanh gần gấp đôi, vỗ cánh nhanh hơn, mắt to hơn.
+- Độ nặng riêng phần ngoại cảnh, trung bình 32 góc nhìn, trước và sau: ban đêm 21,4 và 22,3 lượt vẽ, 167 và 187 nghìn tam giác. Ban ngày 10,6 và 11 lượt vẽ, 38 và 52 nghìn tam giác.
+- Chưa đo trên điện thoại thật và máy có card đồ họa.
+
 ## 29/12/2026 · Tổ Ấm: đồ họa rõ hơn, vẽ gộp kính, dời nhà nhanh hơn (PR 172)
 
 - Kính của mọi món vẽ gộp thay vì từng tấm. Nhà cấp 14 nhìn từ ngoài từ 345 còn 248 lượt vẽ, nhìn trong nhà từ 282 còn 178.

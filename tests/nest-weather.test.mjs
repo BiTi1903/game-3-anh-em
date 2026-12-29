@@ -10,6 +10,8 @@ import {between,flyway,halfTime,steady,timedBy} from '../public/nest-flyway.js';
 import {bone,flesh} from '../public/nest-flesh.js';
 import {river} from '../public/nest-river.js';
 import {marvels} from '../public/nest-marvels.js';
+import {lap,pace} from '../public/nest-dolphins.js';
+import {wordsOf} from '../public/nest-gaze.js';
 import {aurora,grounded} from '../public/nest-aurora.js';
 import {levels} from '../public/nest-data.js';
 import {nestState} from '../public/nest-rules.js';
@@ -211,6 +213,23 @@ test('Neighbours see the same animals and the same marvels in the same place',as
  walk.list[0].update(0,{dark:1,light:0,mist:0,dim:1});const now=walk.list[0].root.children[0].position;assert.ok(Math.abs(old.x-gap-now.x)<.05,old.x-gap+' '+now.x);assert.ok(Math.abs(old.z+(b.d-a.d)/2-now.z)<.05)
 });
 
+test('The pink dolphins leap past at the same moment for all, with an invitation once in nine passes',async()=>{
+ const a={w:24,d:20},b={w:34,d:28},gap=(a.w+b.w)/2+11,round=lap/pace,first=Math.ceil(start/1000/round/9)*9*round-start/1000;
+ for(const cpu of [false,true]){
+  const here=await behind([{x:0,...a},{x:gap,...b}],{cpu}),next=await behind([{x:0,...b},{x:-gap,...a}],{at:-gap,cpu}),M=new T.Matrix4(),to=new T.Vector3(),from=new T.Vector3();
+  const pod=q=>{const list=[];for(const o of q.list[0].root.children)if(o.visible&&o.isInstancedMesh&&o.geometry.attributes.beast.count<=4&&!o.userData.aura&&o.geometry.attributes.skin)for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);list.push(new T.Vector3().setFromMatrixPosition(M))}return list};
+  let low=99,high=-99;
+  for(const s of [12,14,16,18,20,22]){
+   for(const q of [here,next])q.draw(first+s);
+   const p=pod(here),r=pod(next);if(!cpu){assert.equal(p.length,4);p.forEach((v,i)=>assert.ok(Math.hypot(v.x-gap-r[i].x,v.y-r[i].y,v.z+(b.d-a.d)/2-r[i].z)<.05));low=Math.min(low,p[0].y);high=Math.max(high,p[0].y);for(let i=0;i<4;i++)for(let j=0;j<i;j++)assert.ok(p[i].distanceTo(p[j])>1.8)}
+   assert.ok(here.list[0].podBusy);assert.ok(here.list[0].view(to,from,false)>5);assert.ok(from.distanceTo(to)<30)
+  }
+  if(!cpu)assert.ok(high-low>2);
+  here.draw(first+18+round);assert.equal(here.list[0].view(to,from,false),null);assert.equal(here.list[0].podBusy,!cpu);
+  here.end();next.end()
+ }
+ assert.ok(wordsOf('dolphins',true)[0].includes('cá heo hồng')&&wordsOf('dolphins',false))
+});
 test('Animals outside of the picture are not drawn, and those in it all are',async()=>{
  const homes=[{x:0,w:24,d:20}],camera=new T.PerspectiveCamera(32,2,.3,190),make=async sees=>{const q=marvels({group:new T.Group(),low:false,cpu:false,camera,homes:()=>homes,anchor:()=>0,clock:()=>start+3e5,sees});await q.ready();return q};
  const all=await make(()=>true),some=await make(),sight=new T.Frustum(),M=new T.Matrix4(),v=new T.Vector3();let drawn=0,every=0;
