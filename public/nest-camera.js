@@ -47,7 +47,7 @@ export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false
  // chase: either camera attached to the player. held: a finger is on the picture. swayed: when the
  // player last turned or moved the view.
  let mode='free',chase=false,held=false,swayed=-1e9,went=-1e9,spin=0,rise=0,boom=99,lift=0,late=false,fov=0,reach=[2.4,9],glide=null,trail=[];
- let tour=null,vast=0;
+ let tour=null,vast=0,aloft=false;
  const lens=(on=chase)=>lenses[on?mode==='first'?'first':'chase':'land'][see.w<see.h?1:0];
  // How far away the camera stands to see so much ground in the free part of the picture.
  function fits(across,deep){const t=Math.tan(lens(false)*Math.PI/360)*2/see.h;return Math.max(across/(t*free.w),deep/(t*free.h))}
@@ -55,7 +55,7 @@ export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false
  // Stand back until every given point [x,y,z] is in the free part of the picture, and
  // aim at the height that needs the least distance: a palace is taller than its lot.
  function embrace(points){
-  const t=Math.tan(lens(false)*Math.PI/360)/see.h,side=t*free.w*.96,up=t*free.h*.94,c=Math.cos(goal.pitch),s=Math.sin(goal.pitch),a=Math.sin(goal.yaw),b=Math.cos(goal.yaw),top=Math.max(...points.map(p=>p[1]));
+  const t=Math.tan(lens(false)*Math.PI/360)/see.h,side=t*free.w*.94,up=t*free.h*.9,c=Math.cos(goal.pitch),s=Math.sin(goal.pitch),a=Math.sin(goal.yaw),b=Math.cos(goal.yaw),top=Math.max(...points.map(p=>p[1]));
   const tries=[];
   for(let i=0;i<=24;i++){
    const y0=top*i/24;let d=9;
@@ -64,7 +64,7 @@ export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false
   }
   // A tall narrow screen leaves room above and below: stay in the middle of it.
   const least=Math.min(...tries.map(q=>q[0]))*1.01,good=tries.filter(q=>q[0]<=least);
-  goal.y=(good[0][1]+good.at(-1)[1])/2;goal.dist=vast=least
+  goal.y=(good[0][1]+good.at(-1)[1])/2;goal.dist=vast=least;aloft=true
  }
  // Keep the editing limits on the player's plot. While walking, let the whole
  // street fit at any bearing, with room above the roofs and in front of the lens.
@@ -218,7 +218,8 @@ export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false
  // From above the player goes about in the middle of the picture, and the view
  // only comes along when they are about to leave it.
  function keep(who,dt,now){
-  goal.y+=(who.up-goal.y)*ease(dt,5);
+  // The view of the whole home keeps its height until the player walks or comes closer.
+  if(who.fast>.05||goal.dist<vast*.7)aloft=false;if(!aloft)goal.y+=(who.up-goal.y)*ease(dt,5);
   if(!held&&!glide&&who.fast>.05&&now-swayed>900)show(who,who.wide?.1:.22,ease(dt,who.wide?6:4.5))
  }
  // Bring the player into so much of the picture, from the middle to every side.
@@ -238,7 +239,7 @@ export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false
   settle(dt)
  }
  return {
-  eye,goal,pose,moving,watch,embrace,ordinary(){vast=0},get touring(){return !!tour},drop(){const q=tour;if(!q)return;tour=null;camera.fov=fov;camera.updateProjectionMatrix();if(!q.back)q.done?.()},limit,resize,settle,step,show,hold,orbit,drag,fits,overview,framePiece,stopGlide(){glide=null},
+  eye,goal,pose,moving,watch,embrace,ordinary(){vast=0;aloft=false},get touring(){return !!tour},drop(){const q=tour;if(!q)return;tour=null;camera.fov=fov;camera.updateProjectionMatrix();if(!q.back)q.done?.()},limit,resize,settle,step,show,hold,orbit,drag,fits,overview,framePiece,stopGlide(){glide=null},
   get chase(){return chase},get mode(){return mode},
   // Another camera, or the same one for something larger. near, far: how close
   // and how far the fingers can bring it.

@@ -189,7 +189,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   for(let i=0;i<13;i++)clouds.add(new T.Mesh(puff[i%3],puffMat))
  }else field=cloudField({group,low});
  // ---- Sun, moon and stars, rainbow, lightning ------------------------------------
- let bow=null,spark=null;const world=cpu?null:horizon({group,low}),bodies=orbs({group,low,cpu,renderer}),land=()=>[{x:0,w:lot().w,d:lot().d},...isles],fauna=beasts({group,low,cpu,camera,homes:land,say:what=>say?.(what)});
+ let bow=null,spark=null;const world=horizon({group,low,cpu}),bodies=orbs({group,low,cpu,renderer}),land=()=>[{x:0,w:lot().w,d:lot().d},...isles],fauna=beasts({group,low,cpu,camera,homes:land,say:what=>say?.(what)});
  // What stands and runs far behind the homes, measured from the home that all share.
  const mark=()=>timedBy(people()).x,stream=river({group,low,cpu,camera,homes:land,anchor:mark}),yonder=marvels({group,low,cpu,camera,homes:land,anchor:mark});
  let passed=null,watched=0,timed=null;const rnd=(n=>()=>(n=n*16807%2147483647)/2147483647)(77);
@@ -239,7 +239,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   }
   sun.color.setHex(n.sun);sun.intensity=n.power*k;sky.color.setHex(n.over);sky.groundColor.setHex(n.under);sky.intensity=n.fill*(low?1.7:1)*(1+flash*1.6);
   lamps.power.value=n.lamp*2.1;lamps.mood.value.set(clamp(n.power/2.2)*(1-n.grey)*(1-n.night),n.grey*(1-.6*n.night));lamps.glow.value=n.glow;lamps.room.value=(.3-.16*n.night)*(lamps.indoors??1);glare(n.glow);
-  outside.cover.value=n.cover;outside.wet.value=n.wet;outside.fallen.value=n.autumn;
+  outside.cover.value=n.cover;outside.wet.value=n.wet;outside.fallen.value=n.autumn;outside.wind.value=quiet?.matches?0:1+1.3*n.wind;
   puffMat?.color.setHex(0xffffff).lerp(b.setHex(0x7d8a96),n.cloud*.75);
   if(!cpu&&!low){const shineNow=mix(.72,.5,n.night);if(Math.abs(shineNow-shine)>.004||shine===1){shine=shineNow;for(const m of Object.values(paint))if(m.isMaterial)m.envMapIntensity=shine}}
   if(sheet){
@@ -326,7 +326,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
    const open=look.season==='auto'&&look.hour==='auto',scale=cpu?600:renderer.getDrawingBufferSize(size2).y*camera.projectionMatrix.elements[5]*.5;
    if(!cpu||t-seenAt>.05){seenAt=t;bodies.update(now,{t,dt,camera,px:cpu?1:renderer.getPixelRatio(),still:!!quiet?.matches,open,season:was.season,scale,lots:[{x:0,z:0,...lot()},...isles]})}
    // Rooms of guests have no season, and no land around them.
-   world?.update(now,{t,dt,camera,show:look.season!==null,season:was.season||'ha'});
+   world?.update(now,{t,dt,camera,show:look.season!==null,season:was.season||'ha',back:cpu?scene.background:null});
    // The aurora wanders over roofs and lawn, too.
    if(!cpu&&bodies.glow){const k=open?.34*now.aurora*now.night*clamp(1.1-now.grey):0;sky.color.setHex(now.over).lerp(a.copy(bodies.glow).multiplyScalar(.8),k)}
    // The bow is on the horizon opposite the sun, independent of walking or orbiting.

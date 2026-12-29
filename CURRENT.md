@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `e3e33d7`.
+Đối chiếu tới commit `00e62df`.
 
 ## Đang chạy
 - Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 4 đặt ở T2 lên sân thượng, cấp 6 có phòng ở T3, cấp 9 có T4.
@@ -58,6 +58,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Tổ Ấm: camera xem trọn nhà không cắt đỉnh mái, mỗi kiểu nhà có hai khoảnh vườn riêng trước đảo, cảnh nền xa cho cả máy không có card đồ họa (PR 157). Chưa thử trên điện thoại thật.
 - Tổ Ấm: sàn Long Cung màu ngọc trai, sàn Phượng Hoàng bớt hoa văn, vách và mái pha lê khác màu, nắng bớt gắt, trời mưa bớt xám (PR 156). Chưa thử trên điện thoại thật.
 - Tổ Ấm: phòng có bóng chân đồ và ánh cửa sổ, mười món đồ nhỏ mới, cân màu mười mẫu nhà (PR 153). Giá món mới là số tạm. Chưa thử trên điện thoại thật.
 - Tổ Ấm: nút trở về hết đứng ở lần bấm đầu, từ Trang trí về Dạo chơi rồi ra sảnh (PR 154). Chưa thử trên máy có card đồ họa và điện thoại thật.
@@ -92,7 +93,6 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Tổ Ấm: **Dời cả nhà** tới, lùi, trái, phải, 100 vàng mỗi ô, xem trước rồi mới trả. Chưa thử kéo nhà trên điện thoại thật.
 - Tổ Ấm: bảy mẫu nhà trọn bộ, mới thêm Long Cung Đại Dương và Thiên Cung Phượng Hoàng có mái cử động. Chưa thử độ mượt trên điện thoại thật, hai nhà mới nặng hơn cung điện hoàng gia khoảng 45%.
 - Tổ Ấm: đặt đồ lên ghế, giường, tủ. Tivi và vài món treo được lên tường. Cửa và cửa sổ không đè nhau, tính từng cái. Chín món cơ bản miễn phí.
-- Tổ Ấm: gạch lát và giấy dán tường mua theo ô. Mẫu mua trước đây dùng không giới hạn.
 - Tổ Ấm: chủ nhà chọn ai được dùng đồ trong nhà ở nút ba chấm, mặc định là bạn bè.
 - Tổ Ấm: nút cạnh nhân vật ghi rõ cách dùng từng món, hơn 70 việc trong nhà, tắt đèn cả nhà, bỏ Chỉnh, Tự do, Lái thử, Màu. Đồ đã đặt giữ nguyên.
 - Tổ Ấm: ban đêm là vũ trụ có dải ngân hà và hành tinh, mây mới theo mùa, trời chuyển dần, vài phút có rồng (ngày) hoặc cá voi ngân hà (đêm) bay ngoài đảo, mọi người thấy chung một con.

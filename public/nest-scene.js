@@ -116,7 +116,12 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   at.walls=cuts.get(key)||buildWalls(home,f,rooms[f],{tall,...options});cuts.delete(key);at.walls.userData.cut=key;world.add(at.walls);
   if(cuts.size>12){const [old,g]=cuts.entries().next().value;cuts.delete(old);freeGroup(g)}
  }
+ // The view of the whole home, as long as nobody has moved it: when more of the roof
+ // arrives or the screen turns, it is worked out once more.
+ let aimedAt=null;const aimNow=()=>[goal.x,goal.y,goal.z,goal.dist,goal.pitch].map(v=>v.toFixed(3)).join();
+ function refit(){const a=aimedAt;if(!a)return;if(a.at!==aimNow()||!view.out){aimedAt=null;return}api.frameWhole({...a.o,yaw:goal.yaw,now:false})}
  function rebuild(){
+  const grown=aimedAt&&stale.has('roof')&&!stale.has('view');
   swinging.clear();
   const all=stale.has('all'),lot=lotOf(level),options={low,paint};
   if(all||['walls','floors','view'].some(k=>stale.has(k)))uncut();
@@ -147,7 +152,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   lane.view({out:whole(),walls:view.walls,f:storeyOn(),...lookAt(),season:outdoors()});
   lamps.deep.value=eyes()?.14:.3;lamps.indoors=eyes()?.45:1;
   shape=cutKey();bigs=null;stale.clear();shade=true;fixed=false;
-  const r=Math.hypot(lot.w,lot.d)/2+2.2,cam=sun.shadow.camera;cam.left=cam.bottom=-r;cam.right=cam.top=r;cam.near=.5;cam.far=r*2+34;cam.updateProjectionMatrix();around.past.value=.5/(cam.far-cam.near);air.sunPlace()
+  const r=Math.hypot(lot.w,lot.d)/2+2.2,cam=sun.shadow.camera;cam.left=cam.bottom=-r;cam.right=cam.top=r;cam.near=.5;cam.far=r*2+34;cam.updateProjectionMatrix();around.past.value=.5/(cam.far-cam.near);air.sunPlace();
+  if(grown)refit()
  }
  const closeUp=()=>out.now?.r?out.now.r.fly?22:14:W<H?10:8;
  let patches=null;const flock=cpu?null:birds({extras,low});
@@ -778,7 +784,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   setAir:(look,o)=>air.set(look,o),calm:on=>air.calm(on),fly:(kind,o)=>{air.fly(kind,o);dirty=3},get air(){return air.look},get sky(){return air.at},get rare(){return live?air.rare:[]},
   // Go and see it from near, or come back. See watch() in nest-camera.js.
   gaze(kind,done){return rig.watch(kind?(look,on,tall)=>air.view(kind,look,on,tall):null,done)},get gazing(){return rig.touring},rooms:f=>rooms[f]??roomsOf(home,f,lotOf(level)),
-  inset(o){inset={...inset,...o};dirty=Math.max(dirty,2)},
+  inset(o){const was=JSON.stringify(inset);inset={...inset,...o};if(was!==JSON.stringify(inset)){resize();rig.resize(W,H,shift.x,shift.y,inset);refit()}dirty=Math.max(dirty,2)},
   // The house without the rest of the lot: on a large lot its walls are small.
   frameHome(o={}){
    const q=wallsBox();if(!q){api.frameAll(o);return}
@@ -805,14 +811,15 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   },
   frameAll(o={}){rig.stopGlide();goal.x=o.x??0;goal.z=o.z??0;goal.y=o.y??view.f*storey;goal.yaw=o.yaw??goal.yaw;goal.pitch=o.pitch??goal.pitch;if(o.now)lean(1);resize();rig.ordinary();goal.dist=o.dist??rig.overview(o.k);rig.limit();if(o.now)Object.assign(eye,goal);dirty=2},
   // The whole home on its lot, up to the tip of the roof.
+  // A phoenix or a dragon on it may arrive a moment later: see `refit`.
   frameWhole(o={}){
    api.frameAll(o);if(stale.size)rebuild();
    // `near` leaves the rest of the lot out and keeps two squares around the walls.
    const {w,d}=lotOf(level),q=o.near&&wallsBox(),points=[];
    if(q){goal.x=(q.x1+q.x2)/2;goal.z=(q.z1+q.z2)/2}
    for(const x of q?[q.x1-2,q.x2+2]:[-w/2,w/2])for(const z of q?[q.z1-2,q.z2+2]:[-d/2,d/2])points.push([x,0,z]);
-   for(const r of parts.roofs){if(!r?.children.length)continue;const b=new T.Box3().setFromObject(r);if(!b.isEmpty())for(const x of [b.min.x,b.max.x])for(const z of [b.min.z,b.max.z])points.push([x*.5+(b.min.x+b.max.x)*.25,b.max.y,z*.5+(b.min.z+b.max.z)*.25])}
-   rig.embrace(points);rig.limit();if(o.now)Object.assign(eye,goal);dirty=2
+   for(const r of parts.roofs){if(!r?.children.length)continue;const b=new T.Box3().setFromObject(r);if(!b.isEmpty())for(const x of [b.min.x,b.max.x])for(const z of [b.min.z,b.max.z])points.push([x*.5+(b.min.x+b.max.x)*.25,b.max.y*1.03+.35,z*.5+(b.min.z+b.max.z)*.25])}
+   rig.embrace(points);rig.limit();if(o.now)Object.assign(eye,goal);dirty=2;aimedAt={o,W,H,at:aimNow()}
   },
   // Remember where the camera is. Returns the way back.
   keepView(){const {x,y,z,dist,pitch,yaw}=goal;return ()=>{if(rig.chase)return;rig.stopGlide();rig.ordinary();Object.assign(goal,{x,y,z,dist,pitch,yaw});rig.limit();dirty=3}},

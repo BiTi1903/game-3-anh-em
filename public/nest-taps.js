@@ -43,7 +43,7 @@ export function nestTaps(app){
  // comes back once the roof is off, unless the player has walked away from there.
  function fit(){
   const {scene}=ui;if(!ui.before){const near=scene.close,back=scene.keepView();ui.before=()=>{back();if(near&&!scene.close)scene.locate()}}
-  ui.fitted=!ui.fitted;ui.fitted?scene.frameWhole({near:true,pitch:.3}):scene.frameAll({k:1,pitch:.75})
+  ui.fitted=!ui.fitted;ui.fitted?scene.frameWhole({near:true,pitch:.3}):scene.frameWhole({pitch:.62});if(ui.fitted)find('.nsEyes').hidden=true
  }
  function unfit(){ui.before?.();ui.before=null;ui.fitted=false}
  const actions={

@@ -9,6 +9,7 @@ import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './ne
 import {bodyOf} from './nest-motion.js';
 import {dress} from './nest-paint.js';
 import {growRim} from './nest-rim.js';
+import {growTerraces} from './nest-terraces.js';
 // Turns a plan into walls, floors, a roof and the island below it.
 // The top of a wall that is cut low is darker than snow and white tiles behind it.
 const cutTop=0xd3bfa3,half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
@@ -593,7 +594,7 @@ export function buildIsland(home,level,{low,paint,thin=low}){
   k.lathe(x,.97,z,[[.21,0],[.205,.035],[.12,.087],[.065,.17],[0,.21]],jade,8);
   k.cyl(x,.968,z,.211,.019,gold,{s:8});k.ball(x,1.17,z,.05,.06,.05,gold,8)
  }
- const hard=kit(47,thin?.65:.8);out.userData.seats=home.bare?[]:growRim(k,hard,home,level,X,Z,thin);
+ const hard=kit(47,thin?.65:.8);out.userData.seats=home.bare?[]:growRim(k,hard,home,level,X,Z,thin);if(!home.bare)growTerraces(k,hard,home,level,Z,thin);
  addShapes(out,k,{...paint,solid:paint.leaf||paint.solid},solidOnly);if(!home.bare)addShapes(out,hard,paint,solidOnly);
  return out
 }

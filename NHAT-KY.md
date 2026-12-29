@@ -2,6 +2,15 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: camera xem trọn nhà, vườn riêng theo mẫu nhà, cảnh nền xa (PR 157)
+
+- Xem trọn nhà không còn cắt phượng, rồng, đỉnh tháp. Lỗi cũ: vừa căn xong thì góc nhìn tự hạ về nền nhà. Tượng tải xong sau thì căn lại.
+- Khi đang xem mái, thông báo nằm thấp trên sân, bỏ gợi ý góc nhìn thứ nhất. Câu báo tặng món ngắn hơn.
+- Mỗi kiểu nhà có hai khoảnh vườn riêng nhô ra trước đảo, không chiếm đất xây: ao sen và giàn bầu, hồ gương và thông uốn, cầu nhỏ và giàn hồng, cây pha lê, đài phun nước đối xứng, thiên thạch và cây phát quang, đầm san hô và cầu đá, hồ sen và cây phong. Bên trái có từ nhà cấp 2, bên phải từ cấp 4. Theo kiểu mái nên nhà đã mua cũng có.
+- Cảnh nền xa rõ hơn, bớt sương, có đồi gần và ruộng bậc thang. Máy không có card đồ họa trước đây chỉ có nền trời trống, nay cũng có núi, rừng, sông.
+- Mặt nước ngoài trời lăn tăn, cây đu đưa theo gió, đứng yên khi máy bật giảm chuyển động.
+- Thời gian vẽ mỗi khung trên máy ảo không đổi. Chưa thử trên điện thoại thật.
+
 ## 29/12/2026 · Tổ Ấm: màu nội thất và ánh sáng theo thời tiết (PR 156)
 
 - Sửa theo góp ý của chủ dự án, phần nội thất và ánh sáng. Sàn Long Cung đổi sang ngọc trai với đường sóng xanh, sàn Phượng Hoàng còn một bông sen mỗi bốn ô với màu dịu, tường bớt mây và ô sơn.

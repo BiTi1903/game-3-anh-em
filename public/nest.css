@@ -766,6 +766,9 @@ body:has(.nest.feast:not(.shooting,.tuning,.guided)) #toast{top:max(var(--row,0p
  .nsSheet[data-key=manors] .nsManors{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 }
 /* A notice stands over the home, not over the panel beside it. */
+/* With the roof on somebody looks at the house: a notice stays low, over the lawn. */
+body:has(.nest.roofed) #toast{top:auto;bottom:calc(144px + env(safe-area-inset-bottom,0px));padding:8px 16px;font-size:15px;max-width:min(86vw,440px)}
+@media (orientation:landscape){body:has(.nest.roofed) #toast{bottom:14px;max-width:min(44vw,440px)}}
 @media (orientation:landscape){body:has(.nest .nsDrawer:not([hidden])):not(:has(.nsVeil:not([hidden]))) #toast{left:calc((100% - min(38%,348px) + 68px)/2);max-width:calc(62% - 170px)}}
 /* With a mouse, what can be pressed answers before it is pressed. */
 @media (hover:hover) and (pointer:fine){

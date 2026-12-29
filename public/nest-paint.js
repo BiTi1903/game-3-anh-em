@@ -54,6 +54,12 @@ const fireOf=`if(vSurf.x<.045){
 const openWater='airSnow*=1.-max(step(1.5,vSurf.x),smoothstep(.1,.26,min(diffuseColor.g,diffuseColor.b)-diffuseColor.r)*smoothstep(.93,.97,airUp));';
 // What tells one stuff from another close by: the grain of wood runs along a board, and
 // cloth is a little brighter where the eye only brushes it. Both fade out far away.
+// Water outdoors is never quite still: slow rings of light wander over whatever lies level
+// and is drawn as water, a pond, a fountain or the pools of the terraces.
+const ripple=`if(vSpot.y<.42&&normalize(vFace).y>.96&&(vSurf.x>1.5||diffuseColor.a<.95&&min(diffuseColor.g,diffuseColor.b)-diffuseColor.r>.2)){
+ vec2 wavP=vSpot.xz*2.3;float wavT=gemTick*airWind,wavA=sin(wavP.x*1.9+wavT*.9+1.7*sin(wavP.y*.8+wavT*.37))+sin(wavP.y*2.3-wavT*.8+1.5*sin(wavP.x*.9-wavT*.31)),wavB=sin(wavP.x*3.7+wavP.y*2.9+wavT*1.6);
+ float wavL=smoothstep(1.15,1.9,wavA+.35*wavB);diffuseColor.rgb=diffuseColor.rgb*(1.+.07*wavA)+vec3(.62,.72,.72)*wavL*.42;diffuseColor.a=min(1.,diffuseColor.a+.2*wavL);
+}`;
 const stuff=`if(abs(vSurf.x-.58)<.02&&vSurf.z<.01){
  vec3 grainN=abs(normalize(vFace));vec2 grainP=grainN.y>.6?vGrain.xz:grainN.x>grainN.z?vGrain.yz:vGrain.yx;
  float grainFar=smoothstep(.05,.012,fwidth(grainP.y));
@@ -84,7 +90,7 @@ const swaying=how=>`vec3 airAt=transformed;
 #ifdef USE_BATCHING
  airAt=(batchingMatrix*vec4(transformed,1.)).xyz;
 #endif
-float airBend=${how==='grass'?'max(0.,position.y+.02)*.42':'.013*max(0.,airAt.y-.5)'}*airWind;
+float airBend=${how==='grass'?'max(0.,position.y+.02)*.42':'.024*max(0.,airAt.y-.5)'}*airWind;
 transformed.xz+=airBend*vec2(sin(gemTick*1.5+airAt.x*.7+airAt.z*.45)+.35*sin(gemTick*3.7+airAt.x*2.6),.7*sin(gemTick*1.2+airAt.z*.8+airAt.x*.3));
 `;
 // `air` lets snow, rain and autumn reach a material: 'roof' and 'rim' are always
@@ -96,7 +102,7 @@ export function dress(material,{surf=false,floor=false,night=false,glow=lamps.gl
  const fine=surf&&!!material.isMeshStandardMaterial&&!material.transparent;
  material.onBeforeCompile=s=>{
   if(air)Object.assign(s.uniforms,{roofMap:outside.map,airCover:outside.cover,airWet:outside.wet,airFallen:outside.fallen});
-  Object.assign(s.uniforms,{gemTick:lamps.tick,lampMap:lamps.map,lampBox:lamps.box,lampRows:lamps.rows,lampStorey:lamps.storey,lampPower:lamps.power,shadeDeep:lamps.deep,glowPower:glow,lampMood:lamps.mood,dayMap:lamps.day,roomDim:lamps.room});if(sway)s.uniforms.airWind=outside.wind;
+  Object.assign(s.uniforms,{gemTick:lamps.tick,lampMap:lamps.map,lampBox:lamps.box,lampRows:lamps.rows,lampStorey:lamps.storey,lampPower:lamps.power,shadeDeep:lamps.deep,glowPower:glow,lampMood:lamps.mood,dayMap:lamps.day,roomDim:lamps.room});if(sway||surf)s.uniforms.airWind=outside.wind;
   s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
 varying vec3 vSpot;varying vec3 vFace;${surf?'attribute vec3 surf;varying vec3 vSurf;':''}${fine?'varying vec3 vGrain;':''}${sway?'uniform float gemTick,airWind;':''}`).replace('#include <project_vertex>',`${sway?swaying(sway):''}#include <project_vertex>
 vec4 spot=vec4(transformed,1.);vec3 face=objectNormal;
@@ -111,7 +117,7 @@ vSpot=(modelMatrix*spot).xyz;vFace=mat3(modelMatrix)*face;${surf?'vSurf=surf;':'
 ${head}${air?sky:''}${surf?'varying vec3 vSurf;':''}${fine?`varying vec3 vGrain;
 float stuffHash(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*45758.5453);}
 float stuffNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(stuffHash(i),stuffHash(i+vec2(1.,0.)),f.x),mix(stuffHash(i+vec2(0.,1.)),stuffHash(i+1.),f.x),f.y);}
-`:''}${surf||night?'uniform float glowPower;uniform float gemTick;':''}`).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+`:''}${surf||night?'uniform float glowPower;uniform float gemTick;':''}${surf?'uniform float airWind;':''}`).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
 vec3 nestN=normalize(vFace)*(gl_FrontFacing?1.:-1.);vec4 nestL=lampAt(nestN);${air==='rim'?'nestL.rgb*=smoothstep(-.7,-.1,vSpot.y);':''}${air==='roof'?roofLit:''}
 ${floor?'float nestA=nestN.y>.5?nestL.a:1.;reflectedLight.indirectDiffuse*=nestA;reflectedLight.indirectSpecular*=nestA;reflectedLight.directDiffuse*=.45+.55*nestA;nestL.rgb*=.4+.6*nestA;':air==='roof'||air==='rim'?'':grounded}${air==='roof'||air==='rim'?'':indoors}
 vec3 nestC=material.diffuseColor;
@@ -142,7 +148,7 @@ ${air==='item'||air==='roof'?' airN=.2+airN*.35;':` float airGreen=clamp((diffus
  airSnow=airFree*smoothstep(${air==='item'?'.5,.95':'.2,.7'},airUp)*smoothstep(airN*.8,airN*.8+.35,airCover*1.15);${air==='item'&&surf?openWater:''}${air==='path'?'airSnow*=.3;':''}airDamp=airFree*airWet*smoothstep(.3,.8,airUp)*(1.-airSnow);
  diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.3*airDamp),vec3(.84,.9,.97),airSnow);
 }`);
-  if(air!=='roof'&&air!=='rim')s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+calmWhite+(fine?stuff:'')+(pane?slant:''));
+  if(air!=='roof'&&air!=='rim')s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+calmWhite+(fine?stuff:'')+(pane?slant:'')+(surf&&!night?ripple:''));
   // A lawn is never one green: broad patches lean to yellow or blue, and rain leaves puddles.
   if(air==='ground')s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 float lawnA=airNoise(vSpot.xz*.21+7.)*.62+airNoise(vSpot.xz*.83+2.)*.38,lawnB=airNoise(vSpot.xz*.34+19.),lawnG=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*7.,0.,1.);
