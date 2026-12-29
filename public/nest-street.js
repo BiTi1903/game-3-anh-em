@@ -8,6 +8,7 @@ import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './
 import {leafy,roofPicture} from './nest-sky.js';
 import {loadClay} from './nest-sculpt.js';
 import {buildMeadow,yardGlow} from './nest-meadow.js';
+import {deeper} from './nest-fronts.js';
 import {cornerMesh} from './nest-season.js';
 import {stageOf} from './nest-finds.js';
 import {sips} from './nest-loading.js';
@@ -116,7 +117,8 @@ function gather(yard){
  })
 }
 // The lamps of a home and its roofs, each painted into a small map from above.
-export const mapBox=lot=>({x:-lot.w/2-1,z:-lot.d/2-1,w:lot.w+2,d:lot.d+2});
+// It reaches over the terraces in front once something stands there.
+export const mapBox=(lot,home)=>({x:-lot.w/2-1,z:-lot.d/2-1,w:lot.w+2,d:lot.d+2+(home.items.some(i=>!i.f&&i.z>lot.d/2+1)?Math.ceil(deeper(lot))+1:0)});
 // Joins the maps of homes that stand side by side. Where no home stands there is
 // no lamp, no shadow and open sky; above its last floor a home repeats that one.
 // tiles: [{map,box,rows}], the first one is always the home in the middle.
@@ -177,7 +179,7 @@ function house(out,{home,level,finds,shine},at,{low,cpu,paint}){
  let whole=false;
  return {
   maps:null,sides:v=>sideOf(v).key,
-  paintMaps(){const box=mapBox(lot);const rows=risen(home,level);this.maps={rows,box,lamp:lampPicture({...home,items:[...home.items,...yardGlow(home,level,rooms[0])]},rows,box,0),roof:roofPicture(home,rows,box,rooms),day:dayPicture(home,rows,box,rooms)}},
+  paintMaps(){const box=mapBox(lot,home);const rows=risen(home,level);this.maps={rows,box,lamp:lampPicture({...home,items:[...home.items,...yardGlow(home,level,rooms[0])]},rows,box,0),roof:roofPicture(home,rows,box,rooms),day:dayPicture(home,rows,box,rooms)}},
   // Until the new pieces are ready the old ones stay. False when nobody waits any more.
   async show(v,{rest,gone,seen}){
    const {build,fill}=wanted(v),names=new Set([...build,...fill].map(q=>q[0]));

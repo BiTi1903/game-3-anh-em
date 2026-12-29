@@ -2,7 +2,7 @@
 
 Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm nhà bạn.
 
-Đối chiếu tới commit `858c8a6`.
+Đối chiếu tới commit `d489577`.
 
 ## Luồng chính
 - Trong Trang trí, `visitShelf` tìm đồ cùng nhóm trên tầng đang mở. `framePiece` chiếu tám góc của món đã xoay, nghiêng và đổi cỡ vào phần màn hình còn lại sau khi mở bảng. Giữ góc rộng để nối hàng rào. Nhấn giữ để kéo giữ nguyên vị trí dưới ngón tay.
@@ -109,7 +109,8 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Kiểu lối đi trong `paths` lưu theo thứ tự, kiểu mới thêm ở cuối, rồi chạy `node scripts/build-nest-art.mjs paths` để vẽ lại ảnh mẫu. Mốc cấp nhà sửa ở admin, nhóm Kiểu lối đi. Mốc chỉ khóa nút chọn, lối đã vẽ không mất.
 - `home.bare` (khóa `b` trong bản lưu) ẩn cảnh tự nhiên, khách cũng thấy như chủ nhà chọn.
 - `nest-horizon.js` là núi rừng và thung lũng ở xa, vẽ sau mặt trời và trước ngân hà. Máy không có GPU vẽ bản ít góc của cùng vùng đất đó (`plain()`), màu tính sẵn theo trời. Hình đứng yên giữ lại như mọi thứ khác nên không tốn thêm.
-- `nest-terraces.js` thêm hai khoảnh vườn ngoài mép trước, trái và phải cầu gỗ, theo `themeOf()` của mái: nhà gỗ, nhà quê Việt, biệt thự kính, cổ tích, pha lê, hoàng gia, ngân hà, Long Cung, Phượng Hoàng. Bên trái có từ cấp 2, bên phải từ cấp 4. Ẩn cùng cảnh tự nhiên.
+- `nest-terraces.js` thêm hai khoảnh vườn ngoài mép trước, trái và phải cầu gỗ, theo `themeOf()` của mái: nhà gỗ, nhà quê Việt, biệt thự kính, cổ tích, pha lê, hoàng gia, ngân hà, Long Cung, Phượng Hoàng. Bên trái có từ cấp 2, bên phải từ cấp 4. Cây, hồ ẩn cùng cảnh tự nhiên, còn đất luôn có.
+- `nest-fronts.js` coi hai khoảnh đó là đất: đi ra qua khoảng hở của rào (`footing`, dùng trong `nest-walk.js`), đặt đồ được (`frontSeat`, `fits`), trừ xe và cầu thang. Đồ ở đó lưu theo tọa độ của đảo với số tầng -1 (trái), -2 (phải), nên lên cấp thì đi theo đảo. `home.level` cần có để `encode()` biết. Đặt đồ trúng cây hồ (`solids`, phải khớp hình vẽ trong `nest-terraces.js`) thì vườn đó tự dọn, lưu ở khóa `e` của bản nhà, bật lại trong **Thêm → Sân vườn**. Bản đồ đèn chỉ dài ra trước khi có đồ ở đó.
 - Mặt nước lăn tăn và ngọn cây đu đưa do `ripple` và `sway` trong `nest-paint.js`, mạnh theo gió, đứng yên khi máy bật giảm chuyển động.
 - `yardGlow` đưa đèn của cảnh tự nhiên và cửa sổ phòng đang sáng vào bản đồ đèn dưới dạng `gardenlamp` có `n` âm.
 - Mẫu sân vườn (`nest-gardens.js`, bảng `nest.gardens` trong admin) là đồ thật, mua vào kho rồi đặt ở chỗ trống.
@@ -217,7 +218,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Mẫu rồng và cá voi dựng duỗi thẳng, mũi hướng +z, rồi `pose()` uốn từng đỉnh theo đường bay. Phần trước z=0 của rồng là đầu, không bị uốn.
 - `scene.background` chỉ là nền dự phòng dưới lớp vũ trụ. Màu đêm sửa ở `hours.toi` và ở `nest-cosmos.js`.
 - Thêm bước hướng dẫn thì thêm hình cùng `id`, giữ `id` cũ vì chỗ dừng lưu theo đó. Câu dưới 125 chữ cái, xem lại ở 320×568 và 667×375.
-- Viền đất phải chừa thác, cầu hai bên, cầu gỗ và bốn góc mùa: `taken()` trong `nest-rim.js`. Đổi chỗ thác trong `nest-falls.js` thì sửa ở đó và `terraceSpots()` trong `nest-terraces.js`.
+- Viền đất phải chừa thác, cầu hai bên, cầu gỗ và bốn góc mùa: `taken()` trong `nest-rim.js`. Đổi chỗ thác trong `nest-falls.js` thì sửa ở đó và `frontsOf()` trong `nest-fronts.js`.
 - Vật cứng (rào, cổng) dùng `paint.solid`, cây lá dùng `paint.leaf` vì lá đung đưa theo gió, để lẫn thì cổng cũng lắc.
 
 ## Kiểm thử
@@ -261,6 +262,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-fit.js` | Đo trên mẫu 3D: mặt đệm, lưng tựa, tay vịn, gối, để người ngồi nằm khớp món đồ | `ray` `topAt` `restFit` |
 | `public/nest-flesh.js` | Dựng thân thú liền một khối từ danh sách xương tròn, không có đường nối | `bone` `nearest` `girth` `flesh` |
 | `public/nest-flyway.js` | Đường đi chung của rồng, cá voi, dải thú và đàn hạc quanh dãy nhà, tính theo giờ và nhà làm mốc | `flights` `steady` `between` `headAt` `halfTime` `depthAt` `flyway` `timedBy` |
+| `public/nest-fronts.js` | Hai đảo vườn trước cổng là đất: vị trí, chỗ đi được, chỗ đặt được, cây hồ có sẵn chiếm đâu | `frontsOf` `frontAt` `frontSeat` `fits` `planted` `clearFront` `rooted` `deeper` `footing` `gapOf` |
 | `public/nest-gardens.js` | Mười mẫu sân vườn, tìm chỗ trống trong sân và tính phần còn thiếu. | `gardens` `gardenOf` `gardenLevel` `gardenNeeds` `gardenSpot` |
 | `public/nest-gaze.js` | Lời mời khi đàn thú, rồng hoặc cá voi đi qua, bấm vào thì camera tới ngắm, có nút Góc cũ | `wordsOf` `nestGaze` |
 | `public/nest-grades.js` | Phẩm chất từng món, 0 (Thường) đến 4 (Siêu phẩm), so với món cùng loại. Món không có trong danh sách thì suy từ giá và nơi bán | `gradeNames` `listed` `gradeOf` |
@@ -312,7 +314,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-pathway.js` | Dụng cụ **Lối đi** trong Xây nhà: vẽ, xóa, đổi kiểu, tự nối cửa. | `nestPathway` |
 | `public/nest-patterns.js` ~400 | Họa tiết hiếm | `N` `tone` `petals` `starAt` `cells` `tall` `gloss` `rare` `night` |
 | `public/nest-pay.js` | Vàng và EXP Tổ Ấm trả | `nestPay` `tune` |
-| `public/nest-plan.js` | Cách ghi một bản thiết kế: tường, sàn, món đồ, và đếm mỗi mẫu đã dùng bao nhiêu. Tách riêng để `nest-manors.js` không vòng lại `nest-rules.js` | `cell` `edge` `int` `lotOf` `emptyHome` `addItem` `setWall` `setTile` `encode` `draft` `placed` `freeSkin` `usedIn` `bySquare` và 1 tên khác |
+| `public/nest-plan.js` | Cách ghi một bản thiết kế: tường, sàn, món đồ, và đếm mỗi mẫu đã dùng bao nhiêu. Tách riêng để `nest-manors.js` không vòng lại `nest-rules.js` | `cell` `edge` `int` `lotOf` `emptyHome` `addItem` `setWall` `setTile` `frontOf` `encode` `draft` `placed` `freeSkin` `usedIn` và 2 tên khác |
 | `public/nest-play.js` ~600 | Lái xe, ngồi, nằm, chơi nhạc cụ | `rides` `acts` `driverFit` `grounded` `takeSeat` `canRide` `verbOf` `limbs` `fingers` `gesture` `playground` |
 | `public/nest-pools.js` | Mẫu 3D của kệ **Hồ bơi**: năm hồ, bồn sục, phao, dù, quầy nước | `pools` |
 | `public/nest-portals-grand.js` ~300 | Ba hiệu ứng Tele siêu phẩm (phượng hoàng, song long chầu nguyệt, cổng vũ trụ) và nơi gọi vẽ cho cả ba bộ thần thoại | `grand` `paintGrand` `warmGrand` |
@@ -367,7 +369,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-visits.js` | Tìm bạn, thăm nhà, nhà bên cạnh và cây cầu | `nestVisits` |
 | `public/nest-walk.js` | Đường đi được trong nhà và cầu thang | `walkways` |
 | `public/nest-warp.js` | Luồng sáng che lúc dựng nhà khi Tele, thay cho màn tải. Quá 9 giây mới hiện chữ và nút Quay lại | `warp` |
-| `public/nest-ways.js` | Chỗ trống của sân, đường tới cửa, đèn lối đi và ánh sáng từ cửa sổ. | `themeOf` `yardMap` `frontDoors` `yardWays` `yardStamp` `onWay` `squaresOf` `yardPath` `squareLamps` `wayLamps` `yardLights` |
+| `public/nest-ways.js` | Chỗ trống của sân, đường tới cửa, đèn lối đi và ánh sáng từ cửa sổ. | `themeOf` `overgrown` `yardMap` `frontDoors` `yardWays` `yardStamp` `onWay` `squaresOf` `yardPath` `squareLamps` `wayLamps` `yardLights` |
 | `public/nest-weather.js` | Giờ, mùa, tỉ lệ thời tiết theo giờ chung | `hourNames` `skyNames` `seasonNames` `climate` `openSky` `chance` `seasonAt` `weatherAt` `hourAt` `trailAt` `courseOf` `passAt` `flightAt` `airNow` và 3 tên khác |
 | `public/nest-whale.js` | Cá voi ngân hà và cá voi con: hình, xương sống uốn theo đường bay, vây lụa | `spine` `whales` |
 | `public/nest-whirl.js` | Ngân hà xoay sâu dưới đảo, ban ngày là xoáy mây ngọc. Deep below the islands turns a galaxy: arms of gas with thousands of stars in them. | `whirl` |
@@ -383,7 +385,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `scripts/nest-signs.mjs` | Vẽ ảnh mười hai cung `public/art/nest-signs.webp`. Draws the twelve signs in the night sky of Tổ Ấm (public/nest-signs.js): each figure as |  |
 | `worker/nest-hearts.js` | Nhận tim, đếm tim trong tuần và xếp hạng nhà | `heartVisit` |
 | `worker/nest-live.js` | Máy chủ: ai đang ở nhà nào, chuyển tư thế cho người nhìn thấy | `openNest` `NestStreet` |
-| `scripts/check-nest.mjs` ~1300 | Trình duyệt: xây, bày, đơn, hướng dẫn, thăm nhà |  |
+| `scripts/check-nest.mjs` ~1400 | Trình duyệt: xây, bày, đơn, hướng dẫn, thăm nhà |  |
 | `tests/nest-basins.test.mjs` | Bơi không ra khỏi nước, nhảy một lần rồi nổi lên, né phao, tốc độ chỉnh được |  |
 | `tests/nest-batch.test.mjs` | Gộp lượt vẽ đồ đạc |  |
 | `tests/nest-body.test.mjs` | Ngồi, nằm, với tay, bục, mở tủ, cầm đồ thật |  |

@@ -6,6 +6,8 @@ import {inRoom,lent} from './nest-orders.js';
 import {isPrize,mayBuy,placeOf} from './nest-ladder.js';
 import {carry,hangUp,headOf,onCeiling,openSpot,openTop,openWall,ridersOf,settle,spotOf,takeDown,trouble,vehicleFloor,stairFloor} from './nest-hands.js';
 import * as view from './nest-view.js';
+import {clearFront} from './nest-fronts.js';
+import {overgrown} from './nest-ways.js';
 import {extend,isRow,swing} from './nest-rows.js';
 
 // What changes the building around it: stairs open the floor above, a pool without a rim opens the railing.
@@ -59,7 +61,10 @@ export function nestHeld(app){
   if(out)hint('inside');else if(free()&&find('.nsHint').dataset.stay)find('.nsHint').hidden=true
  }
  function after(it){
-  reshapes(it)?ui.scene.refresh('floors','walls','items'):ui.scene.refresh('items');ui.wasAt=spotOf(it);if(!ui.ghost)done();glow();if(ui.held===it)drawer()
+  reshapes(it)?ui.scene.refresh('floors','walls','items'):ui.scene.refresh('items');ui.wasAt=spotOf(it);
+  const side=ui.ghost?0:overgrown(ui.home,ui.level,it);
+  if(side){clearFront(ui.home,side);ui.scene.refresh('ground');toast('Đã dọn vườn có sẵn bên '+(side<0?'trái':'phải')+' để đặt đồ.')}
+  if(!ui.ghost)done();glow();if(ui.held===it)drawer()
  }
  function pick(id){
   const q=items[id],stock=(ui.state.own[id]||0)-(placed(ui.home)[id]||0),borrow=free();

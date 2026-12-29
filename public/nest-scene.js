@@ -160,7 +160,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   if(other){for(const at of parts.floors)if(at)putAway(at);uncut()}
   if(all||todo.has('walls'))rooms=home.floors.slice(0,lot.floors).map((_,f)=>roomsOf(home,f,lot));
   if(all||todo.has('walls'))wallLines=home.floors.map(q=>wallSides(q.walls));
-  const soil=[level,laid<0?home.ground:laid,home.bare,themeOf(home)].join();
+  const soil=[level,laid<0?home.ground:laid,home.bare,home.cleared,themeOf(home)].join();
   // Another roof changes the gardens only when it brings another style.
   if(all||(todo.has('ground')||todo.has('roof'))&&soil!==soilOf){soilOf=soil;const land=yield* paced(islandSteps(laid<0?home:{...home,ground:laid},level,options),pause);if(parts.island)freeGroup(parts.island);world.add(parts.island=land);flock?.lay(home,level,parts.island.userData.seats)}
   for(let f=0;f<home.floors.length;f++){
@@ -202,7 +202,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  let patches=null;const flock=cpu?null:birds({extras,low});
  function light(lot){
   if(cpu){patches?.removeFromParent();patches?.geometry.dispose();patches=gardenShade(home,out.now?.kind==='ride'?out.now.it.n:heldId);if(patches)extras.add(patches);return}
-  const box=mapBox(lot);
+  const box=mapBox(lot,home);
   const rows=risen(home,level);lampMap?.dispose();lampMap=lampPicture({...home,items:[...home.items,...yardGlow(home,level,rooms[0]),...cornerLamp(home,level,outdoors(),bloom.stage(outdoors()))]},rows,box,out.now?.kind==='ride'?out.now.it.n:heldId);
   roofMap?.dispose();roofMap=roofPicture(home,rows,box,rooms);
   // The day comes in through the walls alone, so furniture does not ask for a new map.

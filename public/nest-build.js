@@ -11,6 +11,7 @@ import {bodyOf} from './nest-motion.js';
 import {dress} from './nest-paint.js';
 import {growRim} from './nest-rim.js';
 import {growTerraces} from './nest-terraces.js';
+import {frontsOf,gapOf} from './nest-fronts.js';
 // Turns a plan into walls, floors, a roof and the island below it.
 // The top of a wall that is cut low is darker than snow and white tiles behind it.
 const cutTop=0xd3bfa3,half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
@@ -562,7 +563,7 @@ export function* islandSteps(home,level,{low,paint,thin=low}){
   const span=(front?X:Z)-1.35,n=Math.ceil(span*1.25);
   for(let i=0;i<=n;i++){
    const at=span*(2*i/n-1),edge=side*((front?Z:X)-.26-rnd()*.28),x=front?at:edge,z=front?edge:at;
-   if(front&&side>0&&Math.abs(x)<1.65||!front&&Math.abs(z)<1.5)continue;
+   if(front&&side>0&&(Math.abs(x)<1.65||frontsOf(lot).some(t=>Math.abs(x-t.x)<gapOf(t)+.3))||!front&&Math.abs(z)<1.5)continue;
    if(i%4===1){
     for(const [dx,h,col] of [[0,.66,0x6ad5eb],[.18,.4,0xb7a4ff],[-.14,.3,0xa1f9eb]])
      k.lathe(x+dx,-.06,z+dx*.42,[[.09,0],[.11,h*.64],[0,h]],[col,'ice'],5)
@@ -601,9 +602,9 @@ export function* islandSteps(home,level,{low,paint,thin=low}){
  }
  yield;
  const hard=kit(47,thin?.65:.8);out.userData.seats=home.bare?[]:growRim(k,hard,home,level,X,Z,thin);yield;
- if(!home.bare)growTerraces(k,hard,home,level,Z,thin);yield;
+ growTerraces(k,hard,home,level,Z,thin);yield;
  addShapes(out,k,{...paint,solid:paint.leaf||paint.solid},solidOnly);yield;
- if(!home.bare)addShapes(out,hard,paint,solidOnly);
+ addShapes(out,hard,paint,solidOnly);
  return out
 }
 // The rock keeps a little violet light of its own, or it would be black at night.

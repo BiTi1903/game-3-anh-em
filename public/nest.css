@@ -323,7 +323,8 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsYards{display:grid;gap:8px}.nsYards li{display:grid;grid-template-columns:112px minmax(0,1fr) 128px;align-items:center;gap:12px;padding:8px;border-radius:16px;background:var(--ui-chosen)}
 .nsYardArt{display:grid;grid-template-columns:1fr 1fr;gap:2px;justify-items:center;padding:4px;border-radius:12px;background:var(--sheet)}.nsYardArt .nsThumb{width:50px}
 .nsYards b{display:block;font-size:16px;font-weight:850;line-height:1.25}.nsYards small{display:block;font-size:14px;line-height:1.35;color:var(--ink-soft)}#tableGames .nest .nsYards button{width:100%;min-height:48px;padding:6px 8px;flex-wrap:wrap;justify-content:center;font-size:14px;line-height:1.2}
-@container (max-width:460px){.nsYards li{grid-template-columns:84px minmax(0,1fr);gap:8px 10px}.nsYardArt .nsThumb{width:36px}#tableGames .nest .nsYards button{grid-column:1/-1;min-height:44px}}
+.nsFronts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#tableGames .nest .nsFronts button{width:100%;min-height:52px;padding:6px 8px;justify-content:center;font-size:15px;line-height:1.2}.nsFronts span{text-align:left}.nsFronts small{display:block;font-size:13px;font-weight:700}
+@container (max-width:460px){.nsFronts{grid-template-columns:repeat(2,minmax(0,1fr))}.nsFronts .go{grid-column:1/-1}.nsYards li{grid-template-columns:84px minmax(0,1fr);gap:8px 10px}.nsYardArt .nsThumb{width:36px}#tableGames .nest .nsYards button{grid-column:1/-1;min-height:44px}}
 .nsHelp{display:grid;gap:12px}.nsHelp li{display:flex;gap:12px}.nsHelp .nsIcon{width:26px;height:26px;margin-top:1px;color:var(--ui-text-soft)}.nsHelp p{flex:1;font-size:14px;line-height:1.42;color:var(--ink-soft)}.nsHelp b{display:block;font-size:15px;color:var(--text)}
 .nsShot{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:12px;background:var(--ui-chosen)}
 

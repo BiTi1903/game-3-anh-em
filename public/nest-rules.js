@@ -7,7 +7,7 @@ import {findsOf,validFinds} from './nest-finds.js';
 import {manors,isManor,renewals,laterFor} from './nest-manors.js';
 import {isSong} from './nest-songs.js';
 import {decodePath,paths} from './nest-paths.js';
-import {cell,edge,int,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js';
+import {cell,edge,int,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted,frontOf} from './nest-plan.js';
 export {cell,edge,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
 // owns and how cosy a home is. The server uses validNest, so nothing here may
@@ -56,6 +56,7 @@ export function fromStore(home,it){
 export function decode(plan,{level=levels.length,own,paid,counts}={}){
  const home=emptyHome(),lot=lotOf(level),left=own&&{...own},laid=id=>!paid||hasSkin({skins:paid},'f'+id)?within('f',id):0,spare={...counts},within=(k,id)=>spare[k+id]===undefined||spare[k+id]-->0?id:0,
   fitted=o=>!counts||!counted('o'+o)||spare['o'+o]-->0?o:openings.findIndex(q=>q&&!q.price&&!q.door===!openings[o].door);
+ home.level=level;
  for(const [f,q] of (Array.isArray(plan?.f)?plan.f:[]).entries()){
   if(f>=lot.floors)break;
   const w=Array.isArray(q?.w)?q.w:[],t=Array.isArray(q?.t)?q.t:[];
@@ -69,10 +70,10 @@ export function decode(plan,{level=levels.length,own,paid,counts}={}){
  const lights=new Set(Array.isArray(plan?.lights)?plan.lights.slice(0,lot.room):[]);
  for(const [idx,row] of (Array.isArray(plan?.i)?plan.i:[]).slice(0,lot.room).entries()){
   if(!Array.isArray(row)||!Object.hasOwn(items,row[0]))continue;
-  const [id,f,x,z,y,r,c,s,off,t]=row;
+  const [id,at,X,Z,y,r,c,s,off,t]=row,t0=frontOf(level,at),f=t0?0:at,x=t0?num(X,-t0.a*100,t0.a*100)+t0.x*100:num(X,-lot.w*50,lot.w*50),z=t0?num(Z,0,t0.b*100)+t0.z*100:num(Z,-lot.d*50,lot.d*50);
   if(left){if(!(left[id]>0))continue;left[id]--}
   if(int(f,0,lot.floors-1,-1)<0)continue;
-  addItem(home,id,{f,x:num(x,-lot.w*50,lot.w*50)/100,z:num(z,-lot.d*50,lot.d*50)/100,y:num(y,-20,most.high*100)/100,r:int(r,0,359),c:int(c,0,111),s:int(s,most.small,most.big,100),off:off&1,...(off&2&&items[id].hang?{hung:1}:{}),...(off&1&&lights.has(idx)&&items[id].lamp?{relight:true}:{}),...(int(t,-most.lean,most.lean,0)?{t}:{})})
+  addItem(home,id,{f,x:x/100,z:z/100,y:num(y,-20,most.high*100)/100,r:int(r,0,359),c:int(c,0,111),s:int(s,most.small,most.big,100),off:off&1,...(off&2&&items[id].hang?{hung:1}:{}),...(off&1&&lights.has(idx)&&items[id].lamp?{relight:true}:{}),...(int(t,-most.lean,most.lean,0)?{t}:{})})
  }
  for(const row of Array.isArray(plan?.stored)?plan.stored:[]){
   if(!Array.isArray(row)||!Object.hasOwn(items,row[0]))continue;
@@ -80,7 +81,7 @@ export function decode(plan,{level=levels.length,own,paid,counts}={}){
   if(left){if(!(left[id]>0))continue;left[id]--}
   home.stored.push({id,c:int(c,0,111),s:int(s,most.small,most.big,100),t:int(t,-most.lean,most.lean,0),r:int(r,0,359),off:off?1:0,relight:!!(off&&relight&&items[id].lamp)})
  }
- home.roof=[int(plan?.r?.[0],0,roofs.length-1),int(plan?.r?.[1],0,roofColors.length-1)];home.ground=int(plan?.g,0,grounds.length-1);home.rail=int(plan?.k,0,rails.length-1);home.bare=int(plan?.b,0,1);
+ home.roof=[int(plan?.r?.[0],0,roofs.length-1),int(plan?.r?.[1],0,roofColors.length-1)];home.ground=int(plan?.g,0,grounds.length-1);home.rail=int(plan?.k,0,rails.length-1);home.bare=int(plan?.b,0,1);home.cleared=int(plan?.e,0,3);
  // The way to the gate: how the one that finds itself looks, or the squares the player has drawn.
  home.way=int(plan?.p,0,paths.length-1);home.path=decodePath(plan?.q,lot);
  return home

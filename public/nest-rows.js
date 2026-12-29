@@ -1,3 +1,4 @@
+import {frontAt} from './nest-fronts.js';
 import {items} from './nest-data.js';
 import {footprint,inLot,kindAt,lotOf,roomsOf} from './nest-rules.js';
 // Fences and hedges stand in rows. Each piece ends in a post, and two pieces meet
@@ -22,7 +23,7 @@ export function joints(home,it){
 function pin(it,e,{x,z}){const a=it.r*rad,h=half(it)*e;it.x=cents(x-h*Math.cos(a));it.z=cents(z+h*Math.sin(a));return it}
 // Two pieces along one line that share more than half of their length.
 const doubled=(it,o)=>{const d=Math.abs(it.r-o.r)%180;return Math.min(d,180-d)<20&&Math.hypot(it.x-o.x,it.z-o.z)<(half(it)+half(o))*.45};
-const within=(it,lot)=>!lot||Math.abs(it.x)<=lot.w/2-.1&&Math.abs(it.z)<=lot.d/2-.1;
+const within=(it,lot)=>!lot||Math.abs(it.x)<=lot.w/2-.1&&Math.abs(it.z)<=lot.d/2-.1||!it.f&&!!frontAt(lot,it.x,it.z,.12);
 // An angle that is almost in line with a neighbour, or almost square to it, was
 // meant to be exactly that.
 function straighten(r,by){const off=((r-by)%90+135)%90-45;return Math.abs(off)<=10?(r-off+360)%360:r}
@@ -69,7 +70,7 @@ export function extend(home,it,from,level){
   const [a,b]=postsOf(at),side=inside(from.x,from.z);if(!within(at,lot)||list.some(o=>doubled(at,o)))return false;
   for(let i=1;i<10;i++){
    const x=a.x+(b.x-a.x)*i/10,z=a.z+(b.z-a.z)*i/10;
-   if(!inLot(lot,Math.floor(x),Math.floor(z))||inside(x,z)!==side||solid.some(o=>{const p=footprint(o,.02);return Math.abs(x-o.x)<p.half&&Math.abs(z-o.z)<p.deep}))return false
+   if(!inLot(lot,Math.floor(x),Math.floor(z))&&(at.f||!frontAt(lot,x,z))||inside(x,z)!==side||solid.some(o=>{const p=footprint(o,.02);return Math.abs(x-o.x)<p.half&&Math.abs(z-o.z)<p.deep}))return false
   }
   return true
  };

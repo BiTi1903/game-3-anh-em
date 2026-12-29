@@ -11,6 +11,11 @@ import {growTerraces,terraceLights,terraceSpots} from '../public/nest-terraces.j
 import {meadowOf} from '../public/nest-meadow.js';
 import {kit} from '../public/nest-kit.js';
 import {manors} from '../public/nest-manors.js';
+import {clearFront,fits,frontAt,frontsOf} from '../public/nest-fronts.js';
+import {walkways} from '../public/nest-walk.js';
+import {openSpot,settle,sweep} from '../public/nest-hands.js';
+import {footprint} from '../public/nest-rules.js';
+import {overgrown} from '../public/nest-ways.js';
 import {gardens,gardenLevel,gardenNeeds,gardenSpot} from '../public/nest-gardens.js';
 
 const yardOf=(home,level)=>{const rooms=roomsOf(home,0,lotOf(level)),yard=yardMap(home,level,rooms);return {rooms,yard,ways:yardWays(home,level,rooms,yard)}};
@@ -99,4 +104,40 @@ test('the ways and the lamps that are kept are the ones a new count would give',
  // A wall in the light counts at once.
  const wall=[...home.floors[0].walls.values()].find(w=>!w.o),was=map();wall.o=Object.keys(openings)[0]*1||1;assert.ok(!map().equals(was));wall.o=0;assert.ok(map().equals(was));
  home.items=home.items.filter(i=>i!==seat);assert.equal(yardOf(home,15).ways,first);assert.ok(rooms)
+});
+test('Feet can go from the gate to both gardens in front of the island, in every style and with or without what grows there',()=>{
+ for(const [level,plan] of [[2,packs[0].plan],[4,packs[2].plan],[8,packs[1].plan],...Object.values(manors).map(m=>[Math.max(12,m.level),m.plan])])for(const cleared of [0,3])for(const bare of [0,1]){
+  const home=decode(plan,{level}),lot=lotOf(level);Object.assign(home,{cleared,bare});const ways=walkways(home,level),gate={f:0,x:0,z:lot.d/2+.6};
+  for(const t of frontsOf(lot)){
+   let open=0,met=0,all=0;
+   for(let x=t.x-t.a;x<t.x+t.a;x+=.3)for(let z=t.z+.3;z<t.z+t.b;z+=.3){all++;if(!ways.free(0,x,z))continue;open++;assert.ok(frontAt(lot,x,z),'over the edge');if(ways.path(gate,{f:0,x,z})?.arrived)met++}
+   assert.ok(open>all*(cleared||bare?.4:.12),level+' '+t.side+' has room: '+open+'/'+all);assert.ok(met>open*(cleared||bare?.99:.6),level+' '+t.side+' can be reached: '+met+'/'+open)
+  }
+  assert.equal(ways.free(0,0,lot.d/2+2.5),false,'nobody walks on air')
+ }
+});
+test('A piece stands on a terrace, is kept with the plan and goes along when the land grows',()=>{
+ const level=8,lot=lotOf(level),home=decode(packs[0].plan,{level}),before=home.items.length;
+ for(const t of frontsOf(lot)){
+  const it=addItem(home,'gardenlamp');settle(home,it,t.x+.5,t.z+t.b*.4,{lot});assert.equal(trouble(home,it,level),'');assert.ok(frontAt(lot,it.x,it.z));
+  // A finger beyond the kerb leaves the piece at the kerb, and a point beside the lot in the lot.
+  settle(home,it,t.x,t.z+t.b+3,{lot});assert.ok(fits(frontAt(lot,it.x,it.z),it.x,it.z,footprint(it)));settle(home,it,lot.w/2+4,0,{lot});assert.ok(Math.abs(it.x)<lot.w/2);
+  settle(home,it,t.x+.5,t.z+t.b*.4,{lot})
+ }
+ const lamps=home.items.slice(before),plan=JSON.parse(JSON.stringify(encode(home)));assert.deepEqual(plan.i.slice(before).map(r=>r[1]),[-1,-2]);
+ for(const next of [8,9,12,15]){
+  const back=decode(plan,{level:next}),land=lotOf(next),there=back.items.slice(before);assert.equal(there.length,2);
+  there.forEach((it,i)=>{const t=frontAt(land,it.x,it.z),was=frontAt(lot,lamps[i].x,lamps[i].z);assert.equal(t.side,was.side);assert.ok(Math.abs(it.x-t.x-lamps[i].x+was.x)<.02&&Math.abs(it.z-t.z-lamps[i].z+was.z)<.02)});
+  assert.equal(sweep(back,next).filter(it=>there.includes(it)).length,0);assert.deepEqual(encode(back).i.slice(before),plan.i.slice(before))
+ }
+ // The land of level one has no terrace: nothing breaks, the piece is only not out.
+ assert.equal(decode(plan,{level:1}).items.filter(it=>it.id==='gardenlamp').length,decode(packs[0].plan,{level:1}).items.filter(it=>it.id==='gardenlamp').length);
+ const car=addItem(home,'xemay',{x:lamps[0].x,z:lamps[0].z});assert.match(trouble(home,car,level),/xe trong sân/);
+ const stray=addItem(home,'gardenlamp',{x:0,z:lot.d/2+2.5});assert.match(trouble(home,stray,level),/ngoài khu đất/);
+ const near=frontsOf(lot)[0],fresh=addItem(home,'gardenlamp');openSpot(home,fresh,near.x,near.z+1.5,level);assert.equal(trouble(home,fresh,level),'')
+});
+test('The garden of a terrace gives way only to what stands in it, and stays away until it is asked back',()=>{
+ const level=12,lot=lotOf(level),home=decode(manors[Object.keys(manors)[0]].plan,{level}),[left]=frontsOf(lot),it=addItem(home,'gardenlamp',{x:left.x,z:left.z+left.b*.44});
+ assert.equal(overgrown(home,level,it),-1);clearFront(home,-1);assert.equal(overgrown(home,level,it),0);assert.equal(decode(encode(home),{level}).cleared,1);
+ clearFront(home,-1,false);it.x=left.x-left.a*.05;it.z=left.z+.15;assert.equal(encode(home).e,undefined)
 });
