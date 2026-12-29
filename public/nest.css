@@ -589,21 +589,10 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nsPortals{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;gap:9px}
 .nsSample{position:relative;height:clamp(124px,25cqh,206px);overflow:hidden;border-radius:18px;background:radial-gradient(ellipse at 50% 78%,#304188,#181937 68%,#101128);color:#fff}
 .nsSample canvas{position:absolute;inset:0;width:100%;height:calc(100% - 17px)}
-.nsSample b{position:absolute;bottom:6px;left:0;right:0;text-align:center;text-shadow:0 1px 3px #111338;font-size:14px}
+.nsSample .eggName{position:absolute;bottom:6px;left:0;right:0;text-align:center;text-shadow:0 1px 3px #111338;font-size:14px}
 .nsChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-height:0;overflow:auto;overscroll-behavior:contain;align-content:start;padding:1px}
-#tableGames .nest .nsChoices button{flex-direction:column;gap:3px;padding:7px 4px;font-size:14px;line-height:1.15;background:var(--ui-soft)}
+#tableGames .nest .nsChoices button{flex-direction:column;gap:1px;padding:7px 4px;font-size:14px;line-height:1.15;background:var(--ui-soft)}
 #tableGames .nest .nsChoices [aria-pressed=true]{background:var(--ui-chosen);box-shadow:inset 0 0 0 2px var(--chosen-line)}
-/* The masterpieces: one to a row, each in the colours of its own sky. */
-.nsChoices h3{grid-column:1/-1;display:flex;align-items:center;gap:6px;margin:2px 2px 0;font-size:14px}
-.nsChoices h3 svg{width:18px;height:18px}
-#tableGames .nest .nsChoices .grand{grid-column:1/-1;flex-direction:row;justify-content:space-between;gap:10px;min-height:48px;padding:8px 13px;text-align:left;color:#fff;background:linear-gradient(105deg,#5a1236,#c93a24 60%,#f2a03a);text-shadow:0 1px 3px #14062ecc}
-#tableGames .nest .nsChoices .grand[data-portal=dragons]{background:linear-gradient(105deg,#0f2d78,#1b7fae 52%,#a83a94)}
-#tableGames .nest .nsChoices .grand[data-portal=astral]{background:linear-gradient(105deg,#1d1264,#5a35c4 58%,#b557c0)}
-#tableGames .nest .nsChoices .grand[data-portal=foxfire]{background:linear-gradient(105deg,#35106e,#8a45d6 55%,#e873b4)}
-#tableGames .nest .nsChoices .grand[data-portal=swords]{background:linear-gradient(105deg,#063a46,#0f8278 56%,#c08a24)}
-#tableGames .nest .nsChoices .grand[data-portal=chronos]{background:linear-gradient(105deg,#0c1750,#2450c0 54%,#c98f22)}
-#tableGames .nest .nsChoices .grand[aria-pressed=true]{box-shadow:inset 0 0 0 3px #ffe08a}
-#tableGames .nest .nsChoices .grand :is(small,span){flex:none;color:#fff}
 .nsChoices small,.nsChoices .nsGold{font-size:13px;line-height:18px}
 .nsBalance{display:flex;align-items:center;justify-content:center;gap:6px 12px;flex-wrap:wrap;font-size:14px}
 .nsBalance>span:last-child{margin-left:auto;font-size:13px;color:var(--ink-soft)}

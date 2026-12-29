@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `762df23`.
+Đối chiếu tới commit `e957a17`.
 
 ## Đang chạy
 - Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 4 đặt ở T2 lên sân thượng, cấp 6 có phòng ở T3, cấp 9 có T4.
@@ -63,7 +63,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Tổ Ấm: lối đi, cỏ hoa, rào và cổng lớn theo cấp nhà, núi rừng quanh đảo, mười mẫu trong **Thêm → Sân vườn** (PR 152). Chưa thử trên điện thoại thật.
 - Mỗi lúc chỉ một tab chơi được, tab mở sau hỏi rồi mới chuyển (PR 148). Chưa thử trên Safari và điện thoại thật.
 - Đầu game có Lộ trình mở khóa, Tổ Ấm ở trên cùng, mục chưa đủ cấp có ổ khóa. Phim mở đầu tạm ẩn (PR 149). Chưa thử trên điện thoại thật.
-- Tổ Ấm: Tele hút lên thả xuống không màn tải, ba bộ Tele thần thoại, cổng không gian đứng yên (PR 145). Chưa thử trên điện thoại thật.
+- Tổ Ấm: Tele hút lên thả xuống không màn tải, ba bộ Tele thần thoại, cổng không gian đứng yên (PR 145). Bảng Tele một kiểu thẻ, màu tên là phẩm chất (PR 155). Chưa thử trên điện thoại thật.
 - Tổ Ấm: kệ đồ xếp theo giá và phẩm chất, thẻ ghi số đang có và số tim. Chưa thử trên điện thoại thật.
 - Tổ Ấm: 21 món trang trí phẩm cao nhất ở kệ Lấp lánh và Cảnh ngoài trời (PR 144). Giá là số tạm. Chưa đo độ mượt trên điện thoại thật.
 - Tổ Ấm: xuống xe hiện hai nút **Về chỗ cũ** và **Để tại đây**. Khách lái xong, kể cả khi tới cầu, thì xe tự về chỗ cũ (PR 142). Chưa thử bằng hai máy thật.

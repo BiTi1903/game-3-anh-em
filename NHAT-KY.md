@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: bảng Tele một kiểu thẻ, màu tên là phẩm chất (PR 155)
+
+- Sáu bộ Siêu phẩm và Thần thoại bỏ thanh màu lớn ở đầu bảng, nay dùng cùng kiểu thẻ với các mẫu cũ và nằm dưới cùng, xếp từ thường tới hiếm rồi theo giá.
+- Bỏ các tiêu đề nhóm. Màu tên cho biết phẩm chất, cùng bộ màu với Pet và cá: xanh lá, tím, vàng, đỏ, năm màu.
+- Phẩm của từng mẫu nằm ở `rank` trong `nest-data.js`, giá không đổi.
+- Chưa thử trên điện thoại thật.
+
 ## 29/12/2026 · Nhà và nội thất Tổ Ấm có chiều sâu hơn (PR 153)
 
 - Sửa theo bản nhận xét của chủ dự án, phần nhà và bên trong nhà. Đồ, tường có bóng ở chân, góc phòng tối dịu, gần cửa sổ sáng hơn, đèn hắt qua cửa có mép mềm. Màu trắng không còn cháy, gỗ có vân, vải có sợi, kính thấy rõ khi nhìn xiên.
