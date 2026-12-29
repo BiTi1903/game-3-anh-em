@@ -10,6 +10,8 @@ export const turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const lenses={land:[32,40],chase:[50,64],first:[58,76]};
 // From near the view is low, like somebody looking into a room, and from far
 // away it is high, like a map.
+// How far past the edge of the land the view may be drawn, in metres.
+const around=7;
 export const slope=dist=>.56+.42*clamp((dist-6)/22,0,1);
 
 // Where the ray through a point of the screen meets the floor the camera looks
@@ -73,13 +75,18 @@ export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false
   const w=lots.x[1]-lots.x[0],d=lots.z[1]-lots.z[0],a=Math.abs(Math.cos(goal.yaw)),b=Math.abs(Math.sin(goal.yaw));
   return fits(w*a+d*b+4,w*b+d*a+12)+.5*(w*b+d*a)+7
  };
- const bounds=()=>{const lots=street();if(lots)return lots;const l=lot();return {x:[-l.w/2-1,l.w/2+1],z:[-l.d/2-1,l.d/2+Math.max(2,deeper(l)+1.2)]}};
+ // The middle of the picture may leave the land: far enough to look at the garden islands
+ // before the gate, and at the edges, with open space around them.
+ const bounds=()=>{
+  const l=lot(),own={x:[-l.w/2-around,l.w/2+around],z:[-l.d/2-around*.6,l.d/2+deeper(l)+around*.7]},lots=street();
+  return lots?{x:[Math.min(own.x[0],lots.x[0]),Math.max(own.x[1],lots.x[1])],z:[Math.min(own.z[0],lots.z[0]),Math.max(own.z[1],lots.z[1])]}:own
+ };
  function limit(){
   if(mode==='first'){goal.pitch=clamp(goal.pitch,-1.25,1.35);goal.dist=0;return}
   if(chase){goal.pitch=clamp(goal.pitch,-.1,1.2);goal.dist=clamp(goal.dist,...reach);return}
   // A little further than the edge, and it comes back by itself: see step().
   const b=bounds(),soft=held?1.6:0;for(const k of ['x','z'])goal[k]=clamp(goal[k],b[k][0]-soft,b[k][1]+soft);
-  goal.pitch=clamp(goal.pitch,open()?.12:.3,1.5);goal.dist=clamp(goal.dist,4,Math.max(16,overview(1.12),open()?vast*1.05:0,street()?panorama(b):0))
+  goal.pitch=clamp(goal.pitch,open()?.12:.3,1.5);goal.dist=clamp(goal.dist,4,Math.max(16,overview(1.3),open()?vast*1.3:0,street()?panorama(b):0))
  }
  // Fit every corner of the tilted box in the visible area, including the corners
  // closer to the lens. Use the final drawer dimensions, not the previous frame.
