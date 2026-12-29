@@ -1,8 +1,8 @@
 // The maze as seen from the lobby: choosing a garden or a race, going in and coming out.
-import {offline} from './profile.js?v=f8a262bc7e13';
-import {ic} from './art.js?v=f8a262bc7e13';
-import {seconds} from './format.js?v=f8a262bc7e13';
-import {mazeLevels,sharedGardens} from './arena-config.js?v=f8a262bc7e13';
+import {offline} from './profile.js?v=9b347b27f364';
+import {ic} from './art.js?v=9b347b27f364';
+import {seconds} from './format.js?v=9b347b27f364';
+import {mazeLevels,sharedGardens} from './arena-config.js?v=9b347b27f364';
 
 export function lobbyMaze(app){
  const {ui,user,$,modal,closed,earn,save,act,toast,tone,audio,me,owner,people,refresh,panel}=app;
@@ -14,7 +14,7 @@ export function lobbyMaze(app){
  }
  async function mapsGarden(pvp=false){
   try{
-   const {gardens,previewGardens}=await import('./maze.js?v=f8a262bc7e13');
+   const {gardens,previewGardens}=await import('./maze.js?v=9b347b27f364');
    const needed=Math.max(2,...people().map(p=>p.id+1));ui.seats=Math.max(needed,ui.seats);
    const palette=n=>'#'+n.toString(16).padStart(6,'0');
    const maps=ui.connection?mazeLevels.filter(n=>n<=sharedGardens):mazeLevels;
@@ -38,7 +38,7 @@ export function lobbyMaze(app){
   const root=$('#maze'),session=++mazeSession;
   $('#lobby').hidden=true;root.hidden=false;root.textContent='Đang mở mê cung…';
   try{
-   const {startMaze}=await import('./maze.js?v=f8a262bc7e13');
+   const {startMaze}=await import('./maze.js?v=9b347b27f364');
    if(session!==mazeSession)return;
    ui.maze=startMaze({root,audio,earn,me,people,user,save,toast,chime:()=>tone('mazeClear'),tone,initial,live:()=>ui.connection?.race,submit:()=>{if(!ui.inflight)app.schedule()},code:()=>ui.connection?.code,onLeave:()=>{if(ui.connection?.race){app.perform('leave');return}closeMaze();$('#lobby').hidden=false;refresh()}})
   }catch(e){

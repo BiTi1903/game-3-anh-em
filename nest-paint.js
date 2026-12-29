@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=f8a262bc7e13';
+import * as T from './three.module.min.js?v=9b347b27f364';
 // Materials and light of Tổ Ấm. Furniture shares one solid and one glass
 // material: roughness, metal and glow come from the vertices. Lamps are painted
 // into a small map of the house, seen from above, so that a room full of lamps
@@ -6,11 +6,14 @@ import * as T from './three.module.min.js?v=f8a262bc7e13';
 export const lamps={tick:{value:0},map:{value:null},box:{value:new T.Vector4(-13,-11,1/26,1/22)},rows:{value:1},storey:{value:2.8},power:{value:0},glow:{value:.35},
  // How much of the light of the sky a shadow takes away, so that a tree, a car and a
  // chair stand on the ground and do not float over it. Less within closed rooms.
- deep:{value:.3}};
+ deep:{value:.3},
+ // Where the light of the day falls within the rooms (dayPicture in nest-build.js), and
+ // how much of it a corner far from every window goes without.
+ day:{value:null},room:{value:.24}};
 // Weather on the ground: where a roof keeps it off, how much snow lies, how wet it
 // is and how far leaves have turned. nest-sky.js sets them.
 export const outside={map:{value:null},cover:{value:0},wet:{value:0},fallen:{value:0},wind:{value:1}};
-const blank=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1);blank.needsUpdate=true;lamps.map.value=blank;outside.map.value=blank;
+const blank=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1);blank.needsUpdate=true;lamps.map.value=blank;outside.map.value=blank;lamps.day.value=blank;
 const spotLamp=`varying vec3 vSpot;
 uniform sampler2D lampMap;uniform vec4 lampBox;uniform float lampRows,lampStorey,lampPower;
 uniform float shadeDeep;
@@ -20,7 +23,13 @@ vec4 lampAt(vec3 n){
  return texture2D(lampMap,vec2(q.x,(f+q.y)/lampRows));
 }
 `,head=`varying vec3 vFace;
-${spotLamp}vec3 lampLight(vec3 n,vec4 c){return c.rgb*c.rgb*lampPower*(.86+.14*n.y);}`;
+${spotLamp}uniform sampler2D dayMap;uniform float roomDim;
+float dayAt(vec3 n){
+ float f=clamp(floor((vSpot.y+.06)/lampStorey),0.,lampRows-1.);
+ vec2 q=clamp((vSpot.xz+n.xz*.24-lampBox.xy)*lampBox.zw,.012,.988);
+ return texture2D(dayMap,vec2(q.x,(f+q.y)/lampRows)).a;
+}
+vec3 lampLight(vec3 n,vec4 c){return c.rgb*c.rgb*lampPower*(.86+.14*n.y);}`;
 const wetShine='roughnessFactor=mix(mix(roughnessFactor,.3,airDamp*.6),.9,airSnow);';
 const sky=`uniform sampler2D roofMap;uniform float airCover,airWet,airFallen;
 float airHash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
@@ -40,9 +49,31 @@ const fireOf=`if(vSurf.x<.045){
 // Snow melts on water: whatever is level and as blue as a pond, and all that a
 // model has drawn with the look 'wet', for water of another colour.
 const openWater='airSnow*=1.-max(step(1.5,vSurf.x),smoothstep(.1,.26,min(diffuseColor.g,diffuseColor.b)-diffuseColor.r)*smoothstep(.93,.97,airUp));';
+// What tells one stuff from another close by: the grain of wood runs along a board, and
+// cloth is a little brighter where the eye only brushes it. Both fade out far away.
+const stuff=`if(abs(vSurf.x-.58)<.02&&vSurf.z<.01){
+ vec3 grainN=abs(normalize(vFace));vec2 grainP=grainN.y>.6?vGrain.xz:grainN.x>grainN.z?vGrain.yz:vGrain.yx;
+ float grainFar=smoothstep(.05,.012,fwidth(grainP.y));
+ float grainW=stuffNoise(vec2(grainP.x*1.6,grainP.y*21.))*.6+stuffNoise(vec2(grainP.x*3.5+7.,grainP.y*64.))*.4;
+ diffuseColor.rgb*=1.+(grainW-.56)*.3*grainFar;
+}else if(vSurf.x>.98&&vSurf.x<1.02){
+ float sheen=1.-abs(dot(normalize(vFace),normalize(cameraPosition-vSpot)));
+ diffuseColor.rgb*=.95+.24*sheen*sheen*sheen;
+}`;
+// Pure white leaves no room for light and shade: it is held a little below.
+const calmWhite='diffuseColor.rgb*=1.-.15*smoothstep(.55,1.,min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)));';
+// Glass seen at a slant mirrors more and lets less through.
+const slant='float paneS=1.-abs(dot(normalize(vFace),normalize(cameraPosition-vSpot)));diffuseColor.a=min(.94,diffuseColor.a+.42*paneS*paneS*paneS);';
 // The map holds the light within the rooms: a roof over them keeps it in, or the lamps
 // of the storey below would paint their walls on the tiles.
 const roofLit='nestL.rgb*=airOpen()*(1.-.75*smoothstep(.2,.6,abs(nestN.y)));';
+// Furniture and walls darken towards the floor where the map keeps a soft shadow, so
+// that a white cupboard stands on its floor and a wall meets it in a corner.
+const grounded=`float nestH=vSpot.y+.06-clamp(floor((vSpot.y+.06)/lampStorey),0.,lampRows-1.)*lampStorey,nestA=mix(1.,mix(nestL.a,1.,smoothstep(.06,.62,nestH)),.72);
+reflectedLight.indirectDiffuse*=nestA;reflectedLight.indirectSpecular*=nestA;reflectedLight.directDiffuse*=.5+.5*nestA;nestL.rgb*=.4+.6*nestA;`;
+// Bright by the window, dimmer in the depth of a room.
+const indoors=`float nestD=1.-roomDim*(1.-dayAt(nestN));
+reflectedLight.indirectDiffuse*=nestD;reflectedLight.indirectSpecular*=nestD;reflectedLight.directDiffuse*=nestD;`;
 const swaying=how=>`vec3 airAt=transformed;
 #ifdef USE_INSTANCING
  airAt=(instanceMatrix*vec4(transformed,1.)).xyz;
@@ -58,12 +89,13 @@ transformed.xz+=airBend*vec2(sin(gemTick*1.5+airAt.x*.7+airAt.z*.45)+.35*sin(gem
 // soft contact shadows kept in the map's alpha. `night` lets the glowing parts
 // of a picture grow stronger after dark. `sway`: 'grass' bends from its foot in the wind,
 // 'crown' only moves high above the ground.
-export function dress(material,{surf=false,floor=false,night=false,glow=lamps.glow,air='',sway=''}={}){
+export function dress(material,{surf=false,floor=false,night=false,glow=lamps.glow,air='',pane=false,sway=''}={}){
+ const fine=surf&&!!material.isMeshStandardMaterial&&!material.transparent;
  material.onBeforeCompile=s=>{
   if(air)Object.assign(s.uniforms,{roofMap:outside.map,airCover:outside.cover,airWet:outside.wet,airFallen:outside.fallen});
-  Object.assign(s.uniforms,{gemTick:lamps.tick,lampMap:lamps.map,lampBox:lamps.box,lampRows:lamps.rows,lampStorey:lamps.storey,lampPower:lamps.power,shadeDeep:lamps.deep,glowPower:glow});if(sway)s.uniforms.airWind=outside.wind;
+  Object.assign(s.uniforms,{gemTick:lamps.tick,lampMap:lamps.map,lampBox:lamps.box,lampRows:lamps.rows,lampStorey:lamps.storey,lampPower:lamps.power,shadeDeep:lamps.deep,glowPower:glow,dayMap:lamps.day,roomDim:lamps.room});if(sway)s.uniforms.airWind=outside.wind;
   s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
-varying vec3 vSpot;varying vec3 vFace;${surf?'attribute vec3 surf;varying vec3 vSurf;':''}${sway?'uniform float gemTick,airWind;':''}`).replace('#include <project_vertex>',`${sway?swaying(sway):''}#include <project_vertex>
+varying vec3 vSpot;varying vec3 vFace;${surf?'attribute vec3 surf;varying vec3 vSurf;':''}${fine?'varying vec3 vGrain;':''}${sway?'uniform float gemTick,airWind;':''}`).replace('#include <project_vertex>',`${sway?swaying(sway):''}#include <project_vertex>
 vec4 spot=vec4(transformed,1.);vec3 face=objectNormal;
 #ifdef USE_INSTANCING
  spot=instanceMatrix*spot;face=mat3(instanceMatrix)*face;
@@ -71,11 +103,14 @@ vec4 spot=vec4(transformed,1.);vec3 face=objectNormal;
 #ifdef USE_BATCHING
  spot=batchingMatrix*spot;face=mat3(batchingMatrix)*face;
 #endif
-vSpot=(modelMatrix*spot).xyz;vFace=mat3(modelMatrix)*face;${surf?'vSurf=surf;':''}`);
+vSpot=(modelMatrix*spot).xyz;vFace=mat3(modelMatrix)*face;${surf?'vSurf=surf;':''}${fine?'vGrain=position;':''}`);
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-${head}${air?sky:''}${surf?'varying vec3 vSurf;':''}${surf||night?'uniform float glowPower;uniform float gemTick;':''}`).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+${head}${air?sky:''}${surf?'varying vec3 vSurf;':''}${fine?`varying vec3 vGrain;
+float stuffHash(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*45758.5453);}
+float stuffNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(stuffHash(i),stuffHash(i+vec2(1.,0.)),f.x),mix(stuffHash(i+vec2(0.,1.)),stuffHash(i+1.),f.x),f.y);}
+`:''}${surf||night?'uniform float glowPower;uniform float gemTick;':''}`).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
 vec3 nestN=normalize(vFace)*(gl_FrontFacing?1.:-1.);vec4 nestL=lampAt(nestN);${air==='rim'?'nestL.rgb*=smoothstep(-.7,-.1,vSpot.y);':''}${air==='roof'?roofLit:''}
-${floor?'float nestA=nestN.y>.5?nestL.a:1.;reflectedLight.indirectDiffuse*=nestA;reflectedLight.indirectSpecular*=nestA;reflectedLight.directDiffuse*=.45+.55*nestA;nestL.rgb*=.4+.6*nestA;':''}
+${floor?'float nestA=nestN.y>.5?nestL.a:1.;reflectedLight.indirectDiffuse*=nestA;reflectedLight.indirectSpecular*=nestA;reflectedLight.directDiffuse*=.45+.55*nestA;nestL.rgb*=.4+.6*nestA;':air==='roof'||air==='rim'?'':grounded}${air==='roof'||air==='rim'?'':indoors}
 vec3 nestC=material.diffuseColor;
 #ifdef STANDARD
 #if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS==1&&NUM_DIR_LIGHTS==1
@@ -97,6 +132,7 @@ ${air==='item'||air==='roof'?' airN=.2+airN*.35;':` float airGreen=clamp((diffus
  airSnow=airFree*smoothstep(${air==='item'?'.5,.95':'.2,.7'},airUp)*smoothstep(airN*.8,airN*.8+.35,airCover*1.15);${air==='item'&&surf?openWater:''}${air==='path'?'airSnow*=.3;':''}airDamp=airFree*airWet*smoothstep(.3,.8,airUp)*(1.-airSnow);
  diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.3*airDamp),vec3(.84,.9,.97),airSnow);
 }`);
+  if(air!=='roof'&&air!=='rim')s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+calmWhite+(fine?stuff:'')+(pane?slant:''));
   // A lawn is never one green: broad patches lean to yellow or blue, and rain leaves puddles.
   if(air==='ground')s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 float lawnA=airNoise(vSpot.xz*.21+7.)*.62+airNoise(vSpot.xz*.83+2.)*.38,lawnB=airNoise(vSpot.xz*.34+19.),lawnG=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*7.,0.,1.);
@@ -106,16 +142,16 @@ float airPool=airWet*airOpen()*(1.-smoothstep(.0,.5,airCover))*smoothstep(.6,.72
   else if(air)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+wetShine+(air==='ground'?'roughnessFactor=mix(roughnessFactor,.07,airPool);':''));
   if(night)s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=glowPower;')
  };
- material.customProgramCacheKey=()=>'nest'+(surf?1:0)+(floor?1:0)+(night?1:0)+air+sway;
+ material.customProgramCacheKey=()=>'nest'+(surf?1:0)+(floor?1:0)+(night?1:0)+(fine?1:0)+(pane?1:0)+air+sway;
  return material
 }
 // `low` is a weak phone or the CPU renderer: plain shading, no reflections.
 export function paints(low){
- const make=(o={},glow,air='item')=>dress(low?new T.MeshLambertMaterial({vertexColors:true,...o}):new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:1,envMapIntensity:1,...o}),{surf:true,glow,air,sway:air==='leaf'?'crown':''}),clear={transparent:true,opacity:low?.34:.3,depthWrite:false};
+ const make=(o={},glow,air='item',pane=false)=>dress(low?new T.MeshLambertMaterial({vertexColors:true,...o}):new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:1,envMapIntensity:1,...o}),{surf:true,glow,air,pane,sway:air==='leaf'?'crown':''}),clear={transparent:true,opacity:low?.34:.3,depthWrite:false};
  const solid=()=>make(),leaf=()=>make({},undefined,'leaf'),off=()=>make({},{value:.04});
  // The same three once more for nest-batch.js: a material that is drawn in two ways
  // within one picture would look for its program again at every change.
- return {solid:solid(),leaf:leaf(),glass:make(clear,undefined,''),off:off(),solidMany:solid(),leafMany:leaf(),offMany:off(),held:make({emissive:0x2f8f6a,emissiveIntensity:.34}),bad:make({emissive:0xc8352b,emissiveIntensity:.55}),low}
+ return {solid:solid(),leaf:leaf(),glass:make(clear,undefined,'',true),off:off(),solidMany:solid(),leafMany:leaf(),offMany:off(),held:make({emissive:0x2f8f6a,emissiveIntensity:.34}),bad:make({emissive:0xc8352b,emissiveIntensity:.55}),low}
 }
 // The player, the friends and the pets come from other parts of the game, with
 // materials that know neither the lamps nor the light all around a home. person()

@@ -1,7 +1,7 @@
-import {shade} from './nest-kit.js?v=f8a262bc7e13';
-import {storey} from './nest-rules.js?v=f8a262bc7e13';
-import {tau,gold,cornersOf,footOf,cut,shard,finial,pennant,cone,lancet,away,middle} from './nest-tower-parts.js?v=f8a262bc7e13';
-import {palaces,palaceTiles,palaceShine} from './nest-palaces.js?v=f8a262bc7e13';
+import {shade} from './nest-kit.js?v=9b347b27f364';
+import {storey} from './nest-rules.js?v=9b347b27f364';
+import {tau,gold,cornersOf,footOf,cut,shard,finial,pennant,cone,lancet,away,middle} from './nest-tower-parts.js?v=9b347b27f364';
+import {palaces,palaceTiles,palaceShine} from './nest-palaces.js?v=9b347b27f364';
 export {cornersOf,footOf};
 // What stands on the roofs of the grand homes in nest-manors.js, and the towers
 // at their corners. A tower runs down to the ground, or to the first floor that
@@ -22,10 +22,16 @@ const looks={
  },
  // Lâu đài cổ tích: round towers with pointed hats, windows that are lit, flags.
  fairy({k,home,f,corners,rects,H,X,Z,Q,tint,low}){
-  const stone=[0xfbeee6,'satin'],band=[0xf2bfc6,'satin'],s=low?14:24,inks=[[tint,'cloth'],[0xffd76a,'cloth'],[0xf08bb0,'cloth']];
+  const stone=[0xf5e0d4,'satin'],band=[0xe9a8b2,'satin'],s=low?14:24,inks=[[tint,'cloth'],[0xffd76a,'cloth'],[0xf08bb0,'cloth']];
   const tower=(x,z,r,up,hat,foot,a,i)=>{
    k.cyl(x,foot,z,r*1.12,.3,band,{s});k.cyl(x,foot+.25,z,r,up-foot-.25,stone,{s,top:r*.94});
    for(let y=foot+1.9;y<up-.6;y+=storey/2)k.cyl(x,y,z,r*1.02,.07,band,{s});
+   // Roses climb the foot of every tower that stands on the ground, once around it.
+   if(foot<.6&&!low){
+    const high=Math.min(3.1,(up-foot)*.62),on=t=>[x+Math.sin(a+t*5.2+i)*r*1.03,foot+.1+t*high,z+Math.cos(a+t*5.2+i)*r*1.03];
+    k.tube(Array.from({length:12},(_,n)=>on(n/11)),.035,0x5d8a52,{steps:26,s:5,end:.014});
+    for(let n=0;n<34;n++){const t=(n+.5)/34,[u,v,w]=on(t),o=(n%3-1)*.13,c=[0x6fae62,0x528f52,0x8cc476][n%3];k.ball(u+Math.sin(n*2.4)*.05,v+o,w+Math.cos(n*2.4)*.05,.1-.04*t,.085-.03*t,.1-.04*t,[c,'cloth'],6);if(n%4===1)k.ball(u*1+(u-x)*.09,v+o*.6,w+(w-z)*.09,.075,.065,.075,[n%8===1?0xf08bab:0xffc2d2,'cloth'],7)}
+   }
    // The gallery under the hat stands on little brackets.
    k.lathe(x,up-.34,z,[[r*.94,0],[r*1.2,.2],[r*1.26,.24],[r*1.26,.5],[r*1.14,.52]],stone,s);k.cyl(x,up-.14,z,r*1.29,.06,gold,{s});
    for(let n=0;n<12;n++){const t=n/12*tau;k.box(x+Math.sin(t)*r*1.12,up-.4,z+Math.cos(t)*r*1.12,.09,.24,.09,band,.02)}

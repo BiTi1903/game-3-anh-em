@@ -1,6 +1,6 @@
-import {numbers} from './numbers.js?v=f8a262bc7e13';
-import {walls,floors,roofs,openings,skins} from './nest-data.js?v=f8a262bc7e13';
-import {bySquare,counted,draft,encode,lotOf,placed,usedIn} from './nest-plan.js?v=f8a262bc7e13';
+import {numbers} from './numbers.js?v=9b347b27f364';
+import {walls,floors,roofs,openings,skins} from './nest-data.js?v=9b347b27f364';
+import {bySquare,counted,draft,encode,lotOf,placed,usedIn} from './nest-plan.js?v=9b347b27f364';
 // The grand homes of Tổ Ấm. One purchase brings the whole house: its plan, its
 // walls, doors and roof, and the furniture that stands in it. Ids are saved in
 // player profiles: never rename one.
@@ -21,6 +21,39 @@ const around=(put,id,list)=>{for(const [x,z,turn] of list)put(id,x,z,turn)};
 // The same piece on the left and on the right.
 const pair=(put,id,x,z,turn=0,more={})=>{put(id,-x,z,turn,more);put(id,x,z,(360-turn)%360,more)};
 const up=more=>({f:1,...more});
+// What came along later. It belongs to the plan, and those who had the home already
+// get the same pieces for their store: see `renewals` below.
+const later={
+ kinh:put=>{
+  put('traytea',-4.7,-1.2,0,{y:.45});put('chopping',-5.2,-5.66,0,{y:.88});put('hanging',-7.3,-.7,0,{y:1.75});put('bathkit',1.3,-2.5,90,{y:1.34});put('slippers',2.6,-4.9,20);
+  put('alarm',-2.25,-5.6,0,up({y:.52}));put('cushions',-3.5,-4,0,up({y:.55}));put('curtain',-7.94,-4.7,90,up({y:.3}));put('curtain',-7.94,-2.8,90,up({y:.3}));put('monstera',-5.6,-5.4,0,up())
+ },
+ colau:put=>{
+  put('traytea',1,-3.5,0,{y:.42});put('chopping',-6.45,-4.66,0,{y:.88});put('snake',2.6,-.9);put('ficus',-2.5,.2);put('hanging',5.8,-1,0,{y:1.75});
+  put('cushions',1.1,-4,0,up({y:.59}));put('alarm',-.2,-5.65,0,up({y:.52}));put('slippers',2.4,-4.3,200,up());pair(put,'curtain',1,2.94,180,up({y:.3}))
+ },
+ phale:put=>{
+  put('rugflower',0,-3.1,0,{s:130});put('bench',0,-3.1);put('snake',-3.5,-1.6);pair(put,'armchair',1.2,1.7,200);
+  put('bathkit',5.3,-3.68,0,{y:.76});put('slippers',6.7,-2.1,60);put('traytea',-5.6,-1.1,20,{y:.45});put('bookcase',-7.7,-.2,90);
+  put('cushions',1.1,-4,0,up({y:.59}));put('alarm',2.4,-5.65,0,up({y:.55}))
+ },
+ hoanggia:put=>{
+  put('rugroyal',0,2.6);put('ceilfan',0,-3.6,0,{y:2.24});pair(put,'chairroyal',3.4,-.9,90);pair(put,'planter',2.6,3.6);pair(put,'swords',2.9,-5.94,0,{y:1.2});
+  put('chopping',-8.45,-4.66,0,{y:.88});put('traytea',7.2,.4,0,{y:.84});put('deskkit',5.3,-2.2,180,{y:.755});
+  put('cushions',0,-3.95,0,up({y:.59}));put('slippers',1.4,-4.6,200,up())
+ },
+ nganha:put=>{
+  pair(put,'lampfloor',4.4,.9);put('cloudsofa',-2.6,1.7,60);put('rugcloud',-1.6,.9);pair(put,'snake',1.7,3.5);put('coffeer',2.5,1.4);put('traytea',2.5,1.4,0,{y:.42});put('armchair',3.5,1.7,270);put('beanbag',1.4,2.3,150);
+  put('deskkit',-9.6,-3.85,90,{y:.755});put('ricecook',6,-4.66,0,{y:.88});put('backpack',-6.3,-4.6);put('cushions',1,-3.9,0,up({y:.55}))
+ },
+ longcung:put=>{
+  pair(put,'palmpot',6.4,-3.6);pair(put,'planter',3.2,4.5);pair(put,'bench',2.6,3.3,180);pair(put,'ottoman',2.2,-4.7);
+  put('traytea',-3.9,2.3,90,{y:.45});put('chopping',-10.9,-3.9,0,{y:.92});put('slippers',11.5,-.6,90);put('bathkit',8.2,-5.68,0,{y:.76});put('cushions',0,-3,0,{f:2,y:.59})
+ },
+ thiencung:put=>{
+  pair(put,'palmpot',6.4,-4.3);pair(put,'planter',3.2,3.5);pair(put,'chairroyal',2.4,2.2,90);put('ottoman',4.4,-.7);put('slippers',13.4,-1.4,90);put('bathkit',11.4,-6.68,0,{y:.76});put('cushions',0,-3,0,{f:2,y:.59})
+ }
+};
 const plans={
  kinh:({home,room,open,put,tile,line})=>{
   const glass=w('Vách kính trong suốt'),white=w('Vôi trắng'),bath=w('Gạch men'),oak=f('Gỗ bạch dương'),deck=f('Sân gỗ'),door=o('Cửa kính khung đen'),wide=o('Cửa sổ lớn');
@@ -127,9 +160,13 @@ const plans={
 // Homes that got a better piece after somebody bought them: the old piece, the new
 // one, and what makes room for it, each as [id, x, z, turn]. nest-renewal.js gives
 // it to the owners once. Never take a line away, or the server forgets who has it.
+const givenBy=draw=>{const out={};draw(id=>{out[id]=(out[id]||0)+1});return out};
 export const renewals={
- kinh:{old:['pool',4,1],fresh:['wsky',4.4,3.1],moves:[[['lounge',7,.2,270],['lounge',3,-.45]],[['lounge',7,1.5,270],['lounge',5.4,-.45]],[['umbrella',7,3.1],['umbrella',4.2,-.5]]]}
+ kinh:{home:'kinh',gives:{wsky:1},old:['pool',4,1],fresh:['wsky',4.4,3.1],moves:[[['lounge',7,.2,270],['lounge',3,-.45]],[['lounge',7,1.5,270],['lounge',5.4,-.45]],[['umbrella',7,3.1],['umbrella',4.2,-.5]]]},
+ // The pieces of daily life that came in one go for all seven homes.
+ ...Object.fromEntries(Object.entries(later).map(([home,draw])=>[home+'-song',{home,gives:givenBy(draw)}]))
 };
+export const laterFor=home=>Object.keys(renewals).filter(k=>renewals[k].home===home);
 const said={
  kinh:['Biệt thự trong suốt','Hai tầng vách kính, mái kính bay, hồ vô cực bơi được và sân gỗ. Đứng đâu cũng thấy trời.'],
  colau:['Lâu đài cổ tích','Tháp mái nhọn cắm cờ, tường đá leo hoa hồng, phòng ngủ công chúa.'],
@@ -143,7 +180,7 @@ const made=new Map();
 // Everything one house brings, worked out the first time somebody asks.
 function build(id){
  if(made.has(id))return made.get(id);
- const home=draft(plans[id]),plan=encode(home),worn=new Set(['r'+home.roof[0]]);let x=0,z=0,high=0;
+ const home=draft(o=>{plans[id](o);later[id](o.put)}),plan=encode(home),worn=new Set(['r'+home.roof[0]]);let x=0,z=0,high=0;
  home.floors.forEach((q,i)=>{for(const t of q.tiles.values()){high=Math.max(high,i+1);x=Math.max(x,-t.x,t.x+1);z=Math.max(z,-t.z,t.z+1);worn.add('f'+t.id)}for(const v of q.walls.values()){worn.add('w'+v.a);worn.add('w'+v.b);if(v.o)worn.add('o'+v.o)}});
  for(const it of home.items){x=Math.max(x,Math.abs(it.x));z=Math.max(z,Math.abs(it.z))}
  const made1={plan,own:placed(home),skins:[...worn].filter(k=>skins[k[0]][k.slice(1)].price>0),counts:Object.fromEntries(Object.entries(usedIn(plan)).filter(([k])=>counted(k)&&!bySquare(k))),w:x,d:z,floors:high,count:home.items.length};

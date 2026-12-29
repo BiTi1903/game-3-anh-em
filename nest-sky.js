@@ -1,18 +1,18 @@
-import * as T from './three.module.min.js?v=f8a262bc7e13';
-import {hours,lamps,outside,surroundings} from './nest-paint.js?v=f8a262bc7e13';
-import {glare} from './nest-motion.js?v=f8a262bc7e13';
-import {kit} from './nest-kit.js?v=f8a262bc7e13';
-import {items} from './nest-data.js?v=f8a262bc7e13';
-import {cell,storey} from './nest-rules.js?v=f8a262bc7e13';
-import {serverNow} from './clock.js?v=f8a262bc7e13';
-import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=f8a262bc7e13';
-import {halfTime,timedBy} from './nest-flyway.js?v=f8a262bc7e13';
-import {orbs} from './nest-orbs.js?v=f8a262bc7e13';
-import {cloudField} from './nest-clouds.js?v=f8a262bc7e13';
-import {horizon} from './nest-horizon.js?v=f8a262bc7e13';
-import {beasts} from './nest-beasts.js?v=f8a262bc7e13';
-import {river} from './nest-river.js?v=f8a262bc7e13';
-import {marvels} from './nest-marvels.js?v=f8a262bc7e13';
+import * as T from './three.module.min.js?v=9b347b27f364';
+import {hours,lamps,outside,surroundings} from './nest-paint.js?v=9b347b27f364';
+import {glare} from './nest-motion.js?v=9b347b27f364';
+import {kit} from './nest-kit.js?v=9b347b27f364';
+import {items} from './nest-data.js?v=9b347b27f364';
+import {cell,storey} from './nest-rules.js?v=9b347b27f364';
+import {serverNow} from './clock.js?v=9b347b27f364';
+import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=9b347b27f364';
+import {halfTime,timedBy} from './nest-flyway.js?v=9b347b27f364';
+import {orbs} from './nest-orbs.js?v=9b347b27f364';
+import {cloudField} from './nest-clouds.js?v=9b347b27f364';
+import {horizon} from './nest-horizon.js?v=9b347b27f364';
+import {beasts} from './nest-beasts.js?v=9b347b27f364';
+import {river} from './nest-river.js?v=9b347b27f364';
+import {marvels} from './nest-marvels.js?v=9b347b27f364';
 // Sun, moon, clouds, rain, snow and fog around a home. nest-weather.js says
 // what the sky is like; this file turns it into light and draws what falls.
 const tau=Math.PI*2,mix=(a,b,u)=>a+(b-a)*u,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
@@ -238,7 +238,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
    }
   }
   sun.color.setHex(n.sun);sun.intensity=n.power*k;sky.color.setHex(n.over);sky.groundColor.setHex(n.under);sky.intensity=n.fill*(low?1.7:1)*(1+flash*1.6);
-  lamps.power.value=n.lamp*2.1;lamps.glow.value=n.glow;glare(n.glow);
+  lamps.power.value=n.lamp*2.1;lamps.glow.value=n.glow;lamps.room.value=(.3-.16*n.night)*(lamps.indoors??1);glare(n.glow);
   outside.cover.value=n.cover;outside.wet.value=n.wet;outside.fallen.value=n.autumn;
   puffMat?.color.setHex(0xffffff).lerp(b.setHex(0x7d8a96),n.cloud*.75);
   if(!cpu&&!low){const shineNow=mix(.72,.5,n.night);if(Math.abs(shineNow-shine)>.004||shine===1){shine=shineNow;for(const m of Object.values(paint))if(m.isMaterial)m.envMapIntensity=shine}}

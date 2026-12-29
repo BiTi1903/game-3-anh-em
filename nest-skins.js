@@ -1,8 +1,8 @@
-import * as T from './three.module.min.js?v=f8a262bc7e13';
-import {walls,floors,grounds} from './nest-data.js?v=f8a262bc7e13';
-import {dress} from './nest-paint.js?v=f8a262bc7e13';
-import {N,M,tau,tone,petals,starAt,rare,tall as tallRare,gloss as rareGloss,night as rareNight} from './nest-patterns.js?v=f8a262bc7e13';
-import {manorSkins,manorTall,manorGloss,manorNight,clear} from './nest-manor-skins.js?v=f8a262bc7e13';
+import * as T from './three.module.min.js?v=9b347b27f364';
+import {walls,floors,grounds} from './nest-data.js?v=9b347b27f364';
+import {dress} from './nest-paint.js?v=9b347b27f364';
+import {N,M,tau,tone,petals,starAt,rare,tall as tallRare,gloss as rareGloss,night as rareNight} from './nest-patterns.js?v=9b347b27f364';
+import {manorSkins,manorTall,manorGloss,manorNight,clear} from './nest-manor-skins.js?v=9b347b27f364';
 const tall=new Set([...tallRare,...manorTall]),gloss={...rareGloss,...manorGloss},night={...rareNight,...manorNight};
 // Wallpaper, floors and grass, drawn on a canvas. One picture covers two metres
 // and repeats without a seam. Swatches in the panels use the same pictures.
@@ -114,7 +114,7 @@ export function skinMaterial(key,low){
  if(mats.has(id))return mats.get(id);
  const {pattern}=look(key),onFloor=key[0]==='f',map=texture(skinCanvas(key)),shine=night[pattern],o={map:busy[pattern]?calmer(map,busy[pattern]):map,...(clear.has(pattern)?{transparent:true,depthWrite:false}:{})};
  if(shine)Object.assign(o,{emissive:0xffffff,emissiveIntensity:shine[0],emissiveMap:texture(lights(key,shine[1]))});
- const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness:onFloor?shiny[pattern]??.95:gloss[pattern]??.94,metalness:0,envMapIntensity:onFloor||gloss[pattern]?.85:.55}),{floor:key[0]!=='w',night:!!shine,air:key[0]==='g'?'ground':key[0]==='f'?'item':''});
+ const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness:onFloor?shiny[pattern]??.95:gloss[pattern]??.94,metalness:0,envMapIntensity:onFloor||gloss[pattern]?.85:.55}),{floor:key[0]!=='w',night:!!shine,pane:clear.has(pattern),air:key[0]==='g'?'ground':key[0]==='f'?'item':''});
  mats.set(id,m);return m
 }
 export function forgetSkins(){for(const m of mats.values()){m.map.dispose();m.emissiveMap?.dispose();m.dispose()}mats.clear();canvases.clear()}

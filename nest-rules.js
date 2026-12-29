@@ -1,13 +1,13 @@
-import {openSky} from './nest-weather.js?v=f8a262bc7e13';
-import {allowed,isShare,mostAllowed,shareOf} from './nest-share.js?v=f8a262bc7e13';
-import {isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,squares,levels,jobs,shine,moving,cosy,rooms as roomKinds,rails} from './nest-data.js?v=f8a262bc7e13';
-import {vipAllowed} from './nest-vip.js?v=f8a262bc7e13';
-import {fairLadder,isPrize} from './nest-ladder.js?v=f8a262bc7e13';
-import {findsOf,validFinds} from './nest-finds.js?v=f8a262bc7e13';
-import {manors,isManor,renewals} from './nest-manors.js?v=f8a262bc7e13';
-import {isSong} from './nest-songs.js?v=f8a262bc7e13';
-import {cell,edge,int,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js?v=f8a262bc7e13';
-export {cell,edge,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js?v=f8a262bc7e13';
+import {openSky} from './nest-weather.js?v=9b347b27f364';
+import {allowed,isShare,mostAllowed,shareOf} from './nest-share.js?v=9b347b27f364';
+import {isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,squares,levels,jobs,shine,moving,cosy,rooms as roomKinds,rails} from './nest-data.js?v=9b347b27f364';
+import {vipAllowed} from './nest-vip.js?v=9b347b27f364';
+import {fairLadder,isPrize} from './nest-ladder.js?v=9b347b27f364';
+import {findsOf,validFinds} from './nest-finds.js?v=9b347b27f364';
+import {manors,isManor,renewals,laterFor} from './nest-manors.js?v=9b347b27f364';
+import {isSong} from './nest-songs.js?v=9b347b27f364';
+import {cell,edge,int,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js?v=9b347b27f364';
+export {cell,edge,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js?v=9b347b27f364';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
 // owns and how cosy a home is. The server uses validNest, so nothing here may
 // touch the page. How a guest judges a room is in nest-orders.js.
@@ -239,7 +239,7 @@ export function nestState(raw){
   // The grand homes that were bought. Their finishes always come with them.
   manors:grand,
   // Those among them whose later piece this player has.
-  renewed:pick(raw.renewed,k=>grand.includes(k)&&Object.hasOwn(renewals,k)),
+  renewed:pick(raw.renewed,k=>Object.hasOwn(renewals,k)&&grand.includes(renewals[k].home)),
   // How many squares the house was moved in all: the server takes the price from it.
   moved:count(raw.moved,mostMoved),
   v:1,start:raw.start,level,own,skins:paid,counts:countsOf({...raw,skins:paid}),
@@ -283,20 +283,20 @@ const plans=[
  {name:'Nhà gỗ ấm',say:'Gỗ sồi, sofa xanh và một góc bếp nhỏ.',look:draft(({room,open,put,home})=>{
   room(-5,-4,1,1,0,0,7);room(1,-4,5,-1,0,4,7);room(1,-1,5,1,3,3,7);
   open(-2,1,0,1);open(-4,1,0,7);open(-4,-4,0,7);open(3,-4,0,7);open(2,1,0,10);open(4,1,0,10);open(-5,-2,1,7);open(-5,-3,1,7);open(1,-3,1,4);open(1,-1,1,1);open(5,-3,1,7);
-  put('sofa2',-4.46,-1.6,90);put('rugr',-3,-1.6);put('coffeer',-3,-1.6);put('mug',-2.9,-1.45,30,{y:.42});put('booklow',-4.28,-3.75);put('radio',-4.55,-3.75,0,{y:.85});put('monstera',-3.32,-3.6);
+  put('sofa2',-4.46,-1.6,90);put('rugr',-3,-1.6);put('coffeer',-3,-1.6);put('traytea',-3,-1.6,0,{y:.42});put('curtain',-4.94,-2,90,{y:.3});put('booklow',-4.28,-3.75);put('radio',-4.55,-3.75,0,{y:.85});put('monstera',-3.32,-3.6);
   put('counter',-2.34,-3.64);put('countersink',-1.34,-3.64);put('stove',-.46,-3.64);put('fridge',.42,-3.6);put('wallcab',-1.85,-3.94,0,{y:1.5});put('toaster',-2.4,-3.68,0,{y:.88});
-  put('table2',-.7,-.9);put('chair',-1.45,-.9,90);put('chair',.05,-.9,270);put('fruit',-.7,-.9,0,{y:.75});put('pendant',-.7,-.9,0,{y:1.9});put('lampfloor',-4.6,.45);put('paint1',-4.94,-.5,90,{y:1.55});
-  put('bed1',4.4,-2.9);put('night',3.55,-3.7);put('lamptable',3.55,-3.7,0,{y:.52});put('wardrobe',1.74,-3.64);put('rugs',2.9,-2,0,{s:80});put('bear',4.35,-3.45,0,{y:.6,s:80});put('clock',4.94,-1.55,270,{y:1.6});
+  put('table2',-.7,-.9);put('chair',-1.45,-.9,90);put('chair',.05,-.9,270);put('fruit',-.7,-.9,0,{y:.75});put('pendant',-.7,-.9,0,{y:1.9});put('hanging',-4.3,-3.3,0,{y:1.75});put('lampfloor',-4.6,.45);put('paint1',-4.94,-.5,90,{y:1.55});
+  put('bed1',4.4,-2.9);put('night',3.55,-3.7);put('lamptable',3.55,-3.7,0,{y:.52});put('wardrobe',1.74,-3.64);put('rugs',2.9,-2,0,{s:80});put('bear',4.35,-3.45,0,{y:.6,s:80});put('curtain',3.5,-3.94,0,{y:.3});put('clock',4.94,-1.55,270,{y:1.6});
   put('toilet',4.5,-.6);put('basin',3.5,-.7);put('mirrorbath',3.5,-.94,0,{y:1.15});put('sconce',2.85,-.94,0,{y:1.5});put('bathtub',3.3,.52,180);put('towel',4.94,.35,270,{y:.9});put('duck',2.6,.55,40,{y:.5});
   put('stones',-1.5,1.9);put('stones',-1.45,2.95,90);put('stones',-1.5,4.05);put('mat',-1.5,1.42);put('mailbox',-.6,4.5);put('tree',-4.6,3.4);put('bush',-3.4,4.2,0,{s:80});put('flowerbed',3.4,1.75);put('benchout',3.2,3.3,200);put('postlamp',.6,2.2);put('sakura',5,3.9);
   for(const x of [-5.5,-4.5,-3.5,-2.5])put('fence',x,4.85);for(const x of [.4,1.4,2.4,3.4,4.4,5.4])put('fence',x,4.85);home.roof=[0,0]
  }),extra:{succulent:2,books:1,rugstripe:1,paint2:1,stool:2},skins:['w7','o10']},
  {name:'Nhà kẹo ngọt',say:'Hồng phấn, bạc hà và thật nhiều gối mềm.',look:draft(({room,open,put,home})=>{
-  room(-5,-4,1,1,2,2,5);room(1,-4,5,1,2,3,5);
+  room(-5,-4,1,1,0,2,5);room(1,-4,5,1,0,3,5);
   open(-2,1,0,5);open(0,1,0,7);open(-4,1,0,7);open(-4,-4,0,7);open(-1,-4,0,7);open(2,-4,0,7);open(-5,-2,1,7);open(1,-2,1,4);open(5,-2,1,7);open(3,1,0,7);
   put('sofa2',-3.4,-3.5,0,{c:2});put('rugheart',-3.3,-1.9);put('coffeer',-3.3,-2.1,0,{c:5});put('cake',-3.3,-2.1,0,{y:.42});put('beanbag',-4.4,-1.3,70);put('beanbag',-2.2,-1.1,320,{c:7});put('shelfcube',-4.78,.2,90);put('bunny',-4.8,.45,90,{y:1.2,s:70});
-  put('counter',-.42,-3.64,0,{c:5});put('stove',.52,-3.64);put('fridgeretro',-1.32,-3.6);put('table2',-.5,-.8,0,{c:16});put('chairpad',-1.25,-.8,90);put('chairpad',.25,-.8,270);put('teaset',-.5,-.8,0,{y:.75});put('paperlamp',-.5,-.8,0,{y:1.95});put('paint4',-2.5,-3.94,0,{y:1.6});put('flags',-1.6,-3.94,0,{y:2.05});
-  put('bed1',4.4,-2.9,0,{c:2});put('night',3.55,-3.7,0,{c:80});put('lampmush',3.55,-3.7,0,{y:.52});put('vanity',4.68,-.2,270);put('stool',4,-.2,0,{c:2});put('rugcloud',2.9,-1.5,0,{s:90,c:7});put('toybox',1.75,-3.68);put('bear',2.6,-1.5,20);put('tent',1.95,.05,120);put('neon',4.94,-2.9,270,{y:1.55});
+  put('counter',-.42,-3.64,0,{c:5});put('stove',.52,-3.64);put('fridgeretro',-1.32,-3.6);put('table2',-.5,-.8,0,{c:16});put('chairpad',-1.25,-.8,90);put('chairpad',.25,-.8,270);put('teaset',-.5,-.8,0,{y:.75});put('paperlamp',-.5,-.8,0,{y:1.95});put('paint4',-2.5,-3.94,0,{y:1.6});put('flags',-1.6,-3.94,0,{y:2.05});put('curtain',-4.94,-1.5,90,{y:.3,c:2});put('ricecook',-.42,-3.64,0,{y:.88});
+  put('bed1',4.4,-2.9,0,{c:2});put('night',3.55,-3.7,0,{c:80});put('lampmush',3.55,-3.7,0,{y:.52});put('vanity',4.68,-.2,270);put('stool',4,-.2,0,{c:2});put('rugcloud',2.9,-1.5,0,{s:90,c:7});put('toybox',1.75,-3.68);put('bear',2.6,-1.5,20);put('tent',1.95,.05,120);put('neon',4.94,-2.9,270,{y:1.55});put('curtain',2.5,-3.94,0,{y:.3,c:2});put('slippers',3.6,-2.4,90);put('cushions',4.4,-2.35,0,{y:.5});
   put('stones',-1.5,1.9);put('stones',-1.45,2.95,90);put('stones',-1.5,4.05);put('mat',-1.5,1.42);put('mailbox',-.6,4.5,0,{c:2});put('sakura',-4.5,3.2);put('sakura',4.9,3.6);put('flowerbed',-3.6,1.6);put('trampoline',2.4,3);put('postlamp',.6,2.2);
   for(const x of [-5.5,-4.5,-3.5,-2.5])put('fence',x,4.85);for(const x of [.4,1.4,2.4,3.4,4.4,5.4])put('fence',x,4.85);home.roof=[0,2]
  }),extra:{succulent:2,blocks:1,rugstripe:1,tulips:1,fairy:1},skins:['o5']},
@@ -305,8 +305,8 @@ const plans=[
   for(let x=-5;x<5;x++)setTile(home,0,x,0,20);
   open(-2,0,0,1);open(-4,0,0,12);open(-1,0,0,12);open(-4,-4,0,12);open(3,-4,0,12);open(-5,-2,1,12);open(1,-2,1,4);open(3,0,0,12);open(5,-3,1,12);
   put('chong',-3.9,-3.4);put('mamcom',-3.9,-3.4,0,{y:.42});put('phich',-4.55,-3.5,0,{y:.42});put('rugstripe',-3.8,-1.2,90,{c:1});put('gachbong',-4.35,-1.7,90);put('gachbong',-4.35,-.7,90);put('stool',-3.45,-1.2);put('quatcoc',-3.45,-1.2,90,{y:.42});put('dongho',-2.4,-3.94,0,{y:1.4});put('nonla',-1.55,-3.94,0,{y:1.5});put('longden',-3.2,-1.6,0,{y:1.9});
-  put('counter',-.42,-3.64);put('stovewood',.44,-3.6);put('table2',-.6,-1.5);put('chair',-1.35,-1.5,90);put('chair',.15,-1.5,270);put('sencup',-.6,-1.5,0,{y:.75,s:80});put('pot',-.45,-3.66,0,{y:.88});
-  put('bed1',4.4,-2.9,0,{c:15});put('night',3.55,-3.7);put('lamptable',3.55,-3.7,0,{y:.52});put('wardrobe',1.74,-3.64);put('desk',1.75,-.45,180);put('chair',1.75,-1.05);put('books',1.5,-.4,170,{y:.74});put('rugrun',3.6,-1.2,0,{s:80});
+  put('counter',-.42,-3.64);put('stovewood',.44,-3.6);put('table2',-.6,-1.5);put('chair',-1.35,-1.5,90);put('chair',.15,-1.5,270);put('sencup',-.6,-1.5,0,{y:.75,s:80});put('pot',-.45,-3.66,0,{y:.88});put('ceilfan',-.9,-2.4,0,{y:2.24});
+  put('bed1',4.4,-2.9,0,{c:15});put('night',3.55,-3.7);put('lamptable',3.55,-3.7,0,{y:.52});put('wardrobe',1.74,-3.64);put('desk',1.75,-.45,180);put('chair',1.75,-1.05);put('books',1.5,-.4,170,{y:.74});put('deskkit',2.05,-.45,180,{y:.755});put('slippers',3.62,-2.1,90);put('rugrun',3.6,-1.2,0,{s:80});
   put('trada',2.6,1.9);put('lu',-4.6,.55);put('xemay',4.35,2.2,215);put('chuoi',-4.9,3.4);put('caumay',5.2,4.2);put('caumay',-2.9,4.2);put('caumay',.3,4.2);put('stones',-1.5,1.6);put('stones',-1.45,2.6,90);put('stones',-1.5,3.6);put('stones',-.4,3.45,60);put('stones',.7,3.2,20);put('stones',1.8,3.25,70);put('stones',2.9,3.3,10);put('sencup',4.7,.5,0,{s:120});put('longdenday',-1.5,.07,0,{y:2.05});put('gardenlamp',-.4,2.6);
   home.roof=[1,1]
  }),extra:{succulent:2,phao:1,longden:1,rugs:1,books:1},skins:['w30','f10','f20','o12']}
@@ -365,17 +365,18 @@ export function validNest(next,prev){
  // A piece that a home got later comes once: with the home, or afterwards to
  // whoever had it already. A page from before that still brings the old one.
  const fresh=now.renewed===undefined?[]:now.renewed,had0=was.renewed||[];
- if(!Array.isArray(fresh)||new Set(fresh).size!==fresh.length||!fresh.every(k=>typeof k==='string'&&Object.hasOwn(renewals,k)&&grand.includes(k))||had0.some(k=>!fresh.includes(k)))return false;
- for(const k of grand)if(Object.hasOwn(renewals,k)){
-  const [old]=renewals[k].old,[piece]=renewals[k].fresh,bought=!held.includes(k);
-  if(fresh.includes(k)){if(!bought&&!had0.includes(k))gifts[piece]=(gifts[piece]||0)+1}
-  else if(bought){gifts[piece]--;gifts[old]=(gifts[old]||0)+1}
+ if(!Array.isArray(fresh)||new Set(fresh).size!==fresh.length||!fresh.every(k=>typeof k==='string'&&Object.hasOwn(renewals,k)&&grand.includes(renewals[k].home))||had0.some(k=>!fresh.includes(k)))return false;
+ for(const home of grand)for(const k of laterFor(home)){
+  const {old,gives}=renewals[k],bought=!held.includes(home);
+  if(fresh.includes(k)){if(!bought&&!had0.includes(k))for(const id in gives)gifts[id]=(gifts[id]||0)+gives[id]}
+  else if(bought){for(const id in gives)gifts[id]-=gives[id];if(old)gifts[old[0]]=(gifts[old[0]]||0)+1}
  }
  if(!Number.isInteger(now.level)||!vipAllowed(now,was))return false;
  for(const [id,n] of Object.entries(now.own)){
   if(!Object.hasOwn(items,id)||!Number.isInteger(n)||n<0||n>999||n<(was.own?.[id]||0))return false;
   // The last piece of a collection is a gift.
-  if(!isPrize(id)&&!items[id].gems&&!items[id].free)debit+=Math.max(0,n-(was.own?.[id]||0)-(gifts[id]||0))*items[id].price
+  // What a starter home brings now is free for those who chose it earlier, too.
+  if(!isPrize(id)&&!items[id].gems&&!items[id].free)debit+=Math.max(0,n-Math.max(was.own?.[id]||0,pack.own[id]||0)-(gifts[id]||0))*items[id].price
  }
  for(const id in was.own)if(!(now.own[id]>=was.own[id]))return false;
  const had=new Set(was.skins);

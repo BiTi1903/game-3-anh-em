@@ -1,16 +1,16 @@
-import {photoURL,releasePhoto} from './photo-export.js?v=f8a262bc7e13';
-import {fashionScene,sceneImage} from './fashion-scenes.js?v=f8a262bc7e13';
-import {present} from './frame-meter.js?v=f8a262bc7e13';
-import {frameBudget} from './frame-budget.js?v=f8a262bc7e13';
-import {hold,portraitMotion} from './photo-hold.js?v=f8a262bc7e13';
-import {photoBook,dishName} from './dish-reward.js?v=f8a262bc7e13';
-import {cleanLook} from './closet.js?v=f8a262bc7e13';
-import * as T from './three.module.min.js?v=f8a262bc7e13';
-import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=f8a262bc7e13';
-import {rendererFor,lowPower,highRefreshCap} from './render.js?v=f8a262bc7e13';
-import {names} from './art.js?v=f8a262bc7e13';
-import {options,offer} from './closet.js?v=f8a262bc7e13';
-import {pictureChoices,propArt,angleArt,swatch} from './picture-choices.js?v=f8a262bc7e13';
+import {photoURL,releasePhoto} from './photo-export.js?v=9b347b27f364';
+import {fashionScene,sceneImage} from './fashion-scenes.js?v=9b347b27f364';
+import {present} from './frame-meter.js?v=9b347b27f364';
+import {frameBudget} from './frame-budget.js?v=9b347b27f364';
+import {hold,portraitMotion} from './photo-hold.js?v=9b347b27f364';
+import {photoBook,dishName} from './dish-reward.js?v=9b347b27f364';
+import {cleanLook} from './closet.js?v=9b347b27f364';
+import * as T from './three.module.min.js?v=9b347b27f364';
+import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=9b347b27f364';
+import {rendererFor,lowPower,highRefreshCap} from './render.js?v=9b347b27f364';
+import {names} from './art.js?v=9b347b27f364';
+import {options,offer} from './closet.js?v=9b347b27f364';
+import {pictureChoices,propArt,angleArt,swatch} from './picture-choices.js?v=9b347b27f364';
 const backgrounds=[
  ['Kẹo bông','#f4abd2','#fff1d6','#a13261'],['Biển xanh','#77d1ff','#c8fff6','#086590'],
  ['Đêm sao','#221458','#925ba6','#442483'],['Bơ sữa','#80d2a1','#f4ffbe','#156049'],
