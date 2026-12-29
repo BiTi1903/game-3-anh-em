@@ -28,12 +28,13 @@ export async function openNest(request,env){
  const row=uid&&await env.DB.prepare("SELECT json_extract(data,'$.hero') AS hero,json_extract(data,'$.look') AS look,json_extract(data,'$.farm.hatched') AS hatched,json_extract(data,'$.farm.awakened') AS awakened,json_extract(data,'$.farm.fed') AS fed,json_extract(data,'$.farm.mastery') AS mastery,json_extract(data,'$.nest.look.pets') AS pets,json_extract(data,'$.nest.portals') AS portals,json_extract(data,'$.nest.share') AS share,json_extract(data,'$.nest.allow') AS allow,json_extract(data,'$.friends') AS friends,"+nameSql+' AS name FROM player_saves WHERE id=?').bind(uid).first();
  if(!row)return new Response(null,{status:401});
  const list=text=>{const v=JSON.parse(text||'[]');return Array.isArray(v)?v:[]};
- const hero=row.hero===1?1:0,look=lookFor(hero,list(row.look)),pet=row.pets===0?0:equippedPet(look,list(row.hatched));
- const guest={id:await publicId(uid),name:cleanName(row.name,'Tân binh'),hero,look,pet:null,portals:list(row.portals),share:shareOf(row.share),friends:list(row.friends).slice(0,24),allow:allowed(list(row.allow))};
+ const hero=row.hero===1?1:0,look=lookFor(hero,list(row.look)),pet=equippedPet(look,list(row.hatched));
+ const guest={id:await publicId(uid),name:cleanName(row.name,'Tân binh'),hero,look,pet:null,dog:null,portals:list(row.portals),share:shareOf(row.share),friends:list(row.friends).slice(0,24),allow:allowed(list(row.allow))};
  if(pet){
   const fed=JSON.parse(row.fed||'{}'),mastery=JSON.parse(row.mastery||'{}')?.[pet];
-  guest.pet=[pet,list(row.awakened).includes(pet)?10:petLevel({farm:{fed}},pet)-1];
-  if(Number.isInteger(mastery)&&mastery>0)guest.pet.push(Math.min(4,mastery))
+  guest.dog=[pet,list(row.awakened).includes(pet)?10:petLevel({farm:{fed}},pet)-1];
+  if(Number.isInteger(mastery)&&mastery>0)guest.dog.push(Math.min(4,mastery));
+  if(row.pets!==0)guest.pet=guest.dog
  }
  return env.ARENAS.getByName(streetKey).fetch('https://nest.invalid/nest',{headers:{Upgrade:'websocket','X-Nest-Guest':encodeURIComponent(JSON.stringify(guest))}})
 }
@@ -41,7 +42,9 @@ export async function openNest(request,env){
 const homeId=/^[0-9a-f]{10}$/,itemId=/^\w{1,20}$/;
 // How somebody stands: the kind, the floor, and then only numbers.
 const validPose=p=>Array.isArray(p)&&p.length>=6&&p.length<=36&&p.every(v=>Number.isFinite(v)&&Math.abs(v)<10000)&&[0,1,2,3].includes(p[0])&&Math.abs(p[2])<80&&Math.abs(p[3])<80&&Math.abs(p[4])<80;
-const validItem=q=>Array.isArray(q)&&typeof q[0]==='string'&&itemId.test(q[0])&&(q.length===5||q.length===6&&Number.isInteger(q[5])&&q[5]>=0&&q[5]<capacity(q[0]))&&q.slice(1).every(v=>Number.isFinite(v)&&Math.abs(v)<1000);
+const validItem=q=>Array.isArray(q)&&typeof q[0]==='string'&&itemId.test(q[0])&&(q.length===5||(q.length===6||q.length===7&&[0,1,2].includes(q[6]))&&Number.isInteger(q[5])&&q[5]>=0&&q[5]<capacity(q[0]))&&q.slice(1).every(v=>Number.isFinite(v)&&Math.abs(v)<1000);
+// A vehicle and so many numbers: where it stands or stood.
+const isVehicle=(q,n)=>Array.isArray(q)&&q.length===n+1&&typeof q[0]==='string'&&Object.hasOwn(rideSpeed,q[0])&&q.slice(1).every(v=>Number.isFinite(v)&&Math.abs(v)<1000);
 export class NestStreet{
  constructor(ctx){
   this.ctx=ctx;this.known=new Map();this.rates=new Map();this.swept=0;this.parties=new Map();
@@ -116,6 +119,26 @@ export class NestStreet{
    for(const q of all)if(q.ws!==ws&&sees(q.who,me.at))this.send(q.ws,{[horn?'horn':'engine']:me.it[0],at:this.name(me.at,q.who)});
    return
   }
+  // The owner got off at another place. Whoever sees the home moves their copy at once.
+  if(d.parked!==undefined){
+   if(me.at!==me.id||!isVehicle(d.parked,7))return;
+   for(const q of all)if(q.ws!==ws&&sees(q.who,me.id))this.send(q.ws,{parked:d.parked,at:me.id});
+   return
+  }
+  // The owner is out with a vehicle of their home, or no longer (null).
+  if(d.away!==undefined){
+   if(d.away!==null&&!isVehicle(d.away,2))return;
+   this.keep(ws,{...me,away:d.away});
+   for(const q of all)if(q.ws!==ws&&sees(q.who,me.id))this.send(q.ws,{away:d.away,at:me.id});
+   return
+  }
+  // The pet goes home to rest, or comes along again. Which pet it is stays with the save.
+  if(typeof d.pets==='boolean'){
+   const next={...me,pet:d.pets&&me.dog||null};if(!next.pet===!me.pet)return;
+   this.keep(ws,next);
+   for(const q of all)if(q.ws!==ws&&me.p&&sees(q.who,me.at))this.send(q.ws,this.shown(next,q.who));
+   return
+  }
   if(d.notes!==undefined){
    // Only whoever is at an instrument is heard, by the others in the same home.
    if(!me.at||!canPlay(me.it?.[0])||!validTune(d))return;
@@ -164,11 +187,13 @@ export class NestStreet{
    // Someone who only looks at a home of the weekly board does not.
    if(!d.tour&&next.at&&next.at!==me.id)next.friends=[next.at,...(me.friends||[]).filter(id=>id!==next.at)].slice(0,24)
   }
-  if(next.at&&next.it?.length===6){
+  if(next.at&&next.it?.length>=6){
    const [id,,,x,z,seat]=next.it;
    let mask=0;
    for(const q of all)if(q.ws!==ws&&q.who.at===next.at)mask|=occupied(q.who.it,q.who.p?.[1],id,x,z,next.p[1]);
-   const free=available(id,mask,seat);
+   // What its owner is driving in another home cannot be driven here as well.
+   const away=next.at!==me.id&&all.find(q=>q.who.id===next.at)?.who.away;
+   const free=away&&occupied([away[0],0,0,away[1],away[2]],0,id,x,z,next.p[1])?-1:available(id,mask,seat);
    if(free!==seat){this.send(ws,{seat:free,it:next.it,f:next.p[1]});return}
   }
   if(d.at===undefined){
@@ -182,6 +207,7 @@ export class NestStreet{
    this.tell(q.ws,q.who,me,q.who,next);
    this.tell(ws,me,q.who,next,q.who)
   }
+  for(const {who} of all)if(who.id!==me.id&&who.away&&sees(next,who.id)&&!sees(me,who.id))this.send(ws,{away:who.away,at:who.id});
   for(const id of this.parties.keys())if(this.party(id,now)&&sees(next,id)&&!sees(me,id))this.send(ws,this.feast(id,next,now));
   if(next.at&&next.at!==me.at&&next.at!==me.id){
    const host=all.find(q=>q.who.id===next.at)?.who;
@@ -218,6 +244,7 @@ export class NestStreet{
   if(!who||who.gone)return;
   try{this.keep(ws,{...who,gone:true})}catch{}
   for(const q of this.people())if(q.ws!==ws&&sees(q.who,who.at))this.send(q.ws,{out:who.id});
+  if(who.away)for(const q of this.people())if(q.ws!==ws&&sees(q.who,who.id))this.send(q.ws,{away:null,at:who.id});
   this.count()
  }
  close(ws){this.leave(ws);this.known.delete(ws)}
