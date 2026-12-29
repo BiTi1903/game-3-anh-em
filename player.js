@@ -1,6 +1,6 @@
-import {petLevel,gardenState} from './farm.js?v=292fd5531269';
-import {purse} from './shop-numbers.js?v=292fd5531269';
-import {cleanLook,lookFor,retiredKey,offer} from './closet.js?v=292fd5531269';
+import {petLevel,gardenState} from './farm.js?v=fec2b00a17f2';
+import {purse} from './shop-numbers.js?v=fec2b00a17f2';
+import {cleanLook,lookFor,retiredKey,offer} from './closet.js?v=fec2b00a17f2';
 export function evolution(user,id=user.look[32]){
  if(!id||!offer(user,32,id).owned)return 0;
  return user.farm.awakened?.includes(id)?10:petLevel(user,id)-1
