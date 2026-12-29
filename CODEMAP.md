@@ -19,7 +19,7 @@ Tìm module theo việc cần làm rồi mở trang của module đó. Tên tệ
 <!-- bản đồ -->
 ### [Tài khoản, lưu và đồng bộ](docs/modules/account.md)
 Phiên đăng nhập, tự lưu lên máy chủ, trộn khi hai máy cùng chơi và kiểm tra gian lận.
-`functions/api/profile.js`, `account-settings.js`, `activity.js`, `clock.js`, `known-friends.js`, `recovery.js`, `remember.js`, `save-merge.js`, `worker/access.js`, `worker/economy.js`, `worker/names.js`, `worker/profiles.js`, `worker/world.js`
+`functions/api/profile.js`, `account-settings.js`, `activity.js`, `clock.js`, `known-friends.js`, `one-tab.js`, `recovery.js`, `remember.js`, `save-merge.js`, `worker/access.js`, `worker/economy.js`, `worker/names.js`, `worker/profiles.js`, `worker/world.js`
 
 ### [Quản trị, Con số và nạp tiền](docs/modules/admin.md)
 Trang admin, số chỉnh được, cấu hình công khai, sửa hồ sơ người chơi, tặng quà và gói nạp.

@@ -2,6 +2,7 @@ import {welcomeFilm,firstFilm} from './welcome-film.js';
 import {filmShown} from './film-asset.js';
 import {remember,remembered,forget,recalled} from './remember.js';
 import {mergeProgress,mergePartial,rescueCopies} from './save-merge.js';
+import {beforeLeaving,claimTab} from './one-tab.js';
 import {followServer,serverNow} from './clock.js';
 import {site,loadSettings,configRev,followConfig} from './site.js';
 function mergeBattle(user,receipt,rev){
@@ -149,9 +150,10 @@ export function resume(showForm=()=>{}){
   }
   if(offline){
    offerInstall();
-   const old=read(localKey);
-   if(old){loadPlayer().then(({player})=>{root.remove();resolve(player(old))}).catch(reject);return}
    const create=async()=>{
+    await claimTab('may');
+    const old=read(localKey);
+    if(old){const {player}=await loadPlayer();root.remove();resolve(player(old));return}
     const [{createPlayer},{player}]=await Promise.all([creator(),loadPlayer()]);
     createPlayer(root,null,()=>{root.querySelector('#firstName')?.focus()},u=>{
      firstVisit=true;u.heroNames={[u.hero]:u.name};root.remove();resolve(player(u))
@@ -252,7 +254,8 @@ export function resume(showForm=()=>{}){
     for(const b of root.querySelectorAll('button,input'))b.disabled=true;
     try{
      const r=await api(start?'load':'new',payload);
-     firstVisit=!start&&!invite;loginName=account;
+     firstVisit=!start&&!invite;loginName=account;session=r.session;
+     await claimTab(profileKey(),true);
      if(start?$('#rememberName').checked:!keepNot()){
       try{await remember(account,r.session);remove('anh3.lastName')}
       catch{await forget();rememberFailed=true}
@@ -277,7 +280,13 @@ export function resume(showForm=()=>{}){
    // Keep the initial splash mounted while the server verifies the saved
    // session. Only mount the sign-in form if this actually fails.
    try{
-    const saved=await recalled();
+    let saved=await recalled();
+    const profile=saved.session.split('.')[0];
+    session=saved.session;
+    await claimTab(profileKey());
+    // The other tab may have renewed the session, signed out or changed account meanwhile.
+    saved=await recalled();
+    if(saved.session.split('.')[0]!==profile){location.reload();return}
     session=saved.session;loginName=saved.account;
     const r=await api('latest',{rev:0});
     if(!r.data)throw Error('Missing profile');
@@ -297,13 +306,15 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
  const badge=document.querySelector('#cardLink');
  if(rememberFailed)toast('Máy này chưa lưu được đăng nhập. Lần sau bạn cần nhập lại mật khẩu.');
  if(offline){
-  const save=()=>{try{localStorage.setItem(localKey,JSON.stringify(user));badge.textContent='✓ Trên máy';return true}catch{toast('Không đủ chỗ lưu trên máy.');return false}};
+  let moved=false;
+  const save=()=>{if(moved)return false;try{localStorage.setItem(localKey,JSON.stringify(user));badge.textContent='✓ Trên máy';return true}catch{toast('Không đủ chỗ lưu trên máy.');return false}};
+  beforeLeaving(stolen=>{if(!stolen)save();moved=true});
   return {save,actions:{account:()=>panel('Chơi trên máy','<p>Tiến độ lưu trên thiết bị này. Xóa dữ liệu ứng dụng sẽ xóa tiến độ.</p>'+(location.hostname==='appassets.androidplatform.net'?'':act('online','Đăng nhập online','blue primary'))+act('close','Đóng','yellow primary')),online:()=>location.assign(location.pathname)}}
  }
  const submit=progressSender(payload=>api('save',{...payload,config:playedRev??configRev()}));
  const idle=()=>!dirty&&!inFlight&&!user._steps?.length;
  const newer=r=>followConfig(r.config,idle);
- let autoRecover=false,recoverTimer=0,pause=300,checking,storedPrefs,retry,pulling,lastPull=Date.now(),pendingPull=false,stale=false,leaving='';
+ let autoRecover=false,recoverTimer=0,pause=300,checking,storedPrefs,retry,pulling,lastPull=Date.now(),pendingPull=false,stale=false,leaving='',moving=false;
  // Nothing is saved from here on, so this window stays in front of the game until
  // the player signs in again. It is a dialog of its own: the shared window can be
  // closed, or replaced by whatever opens next.
@@ -322,13 +333,24 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   if(expired)return;
   expired=true;
   clearTimeout(timer);clearTimeout(recoverTimer);
-  forget().catch(()=>{});
+  // While moving to another tab, the kept sign-in already belongs to that tab.
+  if(!moving)forget().catch(()=>{});
   // Keep unsaved local edits so signing back in can resume and merge them.
   if(dirty)cache();else remove(cacheKey);
   onKick();
   update();
-  signedOut()
+  if(!moving)signedOut()
  }
+ // Another tab of this browser takes the game over. Send what is left, then never touch
+ // the save again: from here on the copy on this device belongs to the other tab.
+ beforeLeaving(async stolen=>{
+  moving=true;
+  if(!stolen&&!expired){
+   await Promise.race([flush().catch(()=>{}),new Promise(done=>setTimeout(done,2500))]);
+   if(!expired){save();if(dirty)cache(true)}
+  }
+  expired=true;clearTimeout(timer);clearTimeout(recoverTimer)
+ });
  function receive(payment,version){
   if(payment?.rev!==version||!mergeBattle(user,payment,rev))return false;
   if(baseline){
@@ -399,6 +421,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   retry=null;
   const steps=user._steps?.slice(0,Math.max(0,user._steps.length-((user.worldSeq||0)-count)))||[];
   inFlight=submit(data,rev,steps,()=>{}).then(r=>{
+   if(moving&&expired)return;
    user._steps?.splice(0,steps.length);
    rev=r.rev;baseline=snap;dirty=last!==snap;lastPull=Date.now();
    const warned=!stored;
@@ -411,6 +434,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
    update();
    if(stale&&!dirty)setTimeout(()=>checkLatest(),0)
   }).catch(e=>{
+   if(moving&&expired)return;
    if(e.status===401){onExpired();return}
    if(e.status===409&&receive(e.receipt,e.rev))return;
    if(e.status===409){
@@ -445,7 +469,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   newer(r);update();
   if(!r.data||r.rev<at||expired){if(force){autoRecover=false;if(dirty)timer=setTimeout(upload,300)}return}
   const {player}=await loadPlayer();
-  if(at!==rev||inFlight||checking||!canSync()||stale&&dirty&&!force){pendingPull=true;return}
+  if(at!==rev||expired||inFlight||checking||!canSync()||stale&&dirty&&!force){pendingPull=true;return}
   delete r.data.battleReceipt;
   const latest=progressData(player(openSave(r.data)));
   const base=baseline&&JSON.parse(baseline),local=progressData(user);
