@@ -1,6 +1,6 @@
-import {couture} from './couture.js?v=7f56da0e51dd';
-import * as T from './three.module.min.js?v=7f56da0e51dd';
-import {atelier} from './atelier.js?v=7f56da0e51dd';
+import {couture} from './couture.js?v=f7cd5cb4cf79';
+import * as T from './three.module.min.js?v=f7cd5cb4cf79';
+import {atelier} from './atelier.js?v=f7cd5cb4cf79';
 
 const sides=[-1,1],cream=0xfff6e2;
 export function hairLocks(head,style,bang,color,{carve,ball,sew,group,sculpt,compact,batch,motion,strands=color}){

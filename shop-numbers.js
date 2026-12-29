@@ -1,4 +1,4 @@
-import {numbers} from './numbers.js?v=7f56da0e51dd';
+import {numbers} from './numbers.js?v=f7cd5cb4cf79';
 // Gold, gems and gun upgrades outside the clothes shop.
 export const purse=numbers('shop.purse',{area:'shop',title:'Vàng & kim cương'},{
  coins:[0,'Vàng lúc tạo tài khoản',{unit:'vàng'}],gems:[30,'Kim cương lúc tạo tài khoản',{unit:'kim cương'}],

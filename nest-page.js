@@ -1,13 +1,13 @@
 // The page over the home: its frame, the bar, the buttons for the view, the dock and the hint line.
-import {items,levels,isStair} from './nest-data.js?v=7f56da0e51dd';
-import {riseOf} from './nest-rise.js?v=7f56da0e51dd';
-import {judge,newJobs} from './nest-orders.js?v=7f56da0e51dd';
-import * as view from './nest-view.js?v=7f56da0e51dd';
-import {icon,money} from './nest-view.js?v=7f56da0e51dd';
-import {nestScene} from './nest-scene.js?v=7f56da0e51dd';
-import {outingHTML,outings} from './nest-outing.js?v=7f56da0e51dd';
-import {lightsOf} from './nest-use.js?v=7f56da0e51dd';
-import {guide as guideOf,guideHTML} from './nest-guide.js?v=7f56da0e51dd';
+import {items,levels,isStair} from './nest-data.js?v=f7cd5cb4cf79';
+import {riseOf} from './nest-rise.js?v=f7cd5cb4cf79';
+import {judge,newJobs} from './nest-orders.js?v=f7cd5cb4cf79';
+import * as view from './nest-view.js?v=f7cd5cb4cf79';
+import {icon,money} from './nest-view.js?v=f7cd5cb4cf79';
+import {nestScene} from './nest-scene.js?v=f7cd5cb4cf79';
+import {outingHTML,outings} from './nest-outing.js?v=f7cd5cb4cf79';
+import {lightsOf} from './nest-use.js?v=f7cd5cb4cf79';
+import {guide as guideOf,guideHTML} from './nest-guide.js?v=f7cd5cb4cf79';
 
 export const modes=[['walk','walk','Dạo chơi'],['deco','sofa','Trang trí'],['build','hammer','Xây nhà'],['paint','brush','Sơn sửa'],['jobs','mail','Đơn khách']];
 export const views={
@@ -97,7 +97,7 @@ export function nestPage(app){
   const toggle=b('views',ui.open?'Thu gọn góc nhìn':'Thêm góc nhìn',icon('eye'),' aria-expanded="'+ui.open+'"');
   const buttons=ui.mode==='build'?floor+toggle+(ui.open?viewsMenu+turns:''):
    ui.held?turns+toggle+(ui.open?floor+viewsMenu:''):(ui.mode==='walk'&&cam==='free'?v.out&&!ui.fitted?b('locate','Xem trọn ngôi nhà',icon('lot')):v.out||ui.scene.close?b('locate','Xem toàn khu đất',icon('lot')):b('locate','Về vị trí của mình',icon('locate')):'')+floor+viewsMenu+turns;
-  fill(find('.nsSide'),buttons)
+  fill(find('.nsSide'),buttons);box.classList.toggle('roofed',!!ui.scene.view.out&&ui.mode==='walk')
  }
  function dock(){
   const list=ui.ctx.kind==='guest'?[]:free()?modes.slice(1,4).filter(m=>m[0]!=='build'||ui.ctx.job.build):modes,fresh=mine()&&newJobs(ui.state).length>0;
@@ -115,6 +115,7 @@ export function nestPage(app){
  // Panels leave the middle of the home in the middle of what is left.
  function layout(){
   if(!ui.alive||!ui.scene)return;
+  box.classList.toggle('roofed',!!ui.scene.view.out&&ui.mode==='walk');
   const land=wide(),at=q=>{const e=find(q);return e&&!e.hidden?e.getBoundingClientRect():null},r=box.getBoundingClientRect(),c=at('.nsView'),panelAt=at('.nsTune')||at('.nsDrawer'),low=panelAt||at('.nsDock');
   ui.scene.inset(ui.shooting?{top:0,right:0,bottom:ui.shooting==='try'?c.bottom-at('.nsShoot').top:0,left:0}:{top:find('.nsHead').getBoundingClientRect().bottom-c.top+(ui.guide?.cover||0),right:land&&panelAt?c.right-panelAt.left:0,bottom:!land&&panelAt?c.bottom-panelAt.top:0,left:0});
   if(ui.closeUp)app.fitHeld();

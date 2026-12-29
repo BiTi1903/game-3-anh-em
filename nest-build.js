@@ -1,14 +1,15 @@
-import * as T from './three.module.min.js?v=7f56da0e51dd';
-import {kit,shade} from './nest-kit.js?v=7f56da0e51dd';
-import {blaze,scallop} from './nest-tower-parts.js?v=7f56da0e51dd';
-import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=7f56da0e51dd';
-import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=7f56da0e51dd';
-import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=7f56da0e51dd';
-import {seamless} from './nest-basins.js?v=7f56da0e51dd';
-import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=7f56da0e51dd';
-import {bodyOf} from './nest-motion.js?v=7f56da0e51dd';
-import {dress} from './nest-paint.js?v=7f56da0e51dd';
-import {growRim} from './nest-rim.js?v=7f56da0e51dd';
+import * as T from './three.module.min.js?v=f7cd5cb4cf79';
+import {kit,shade} from './nest-kit.js?v=f7cd5cb4cf79';
+import {blaze,scallop} from './nest-tower-parts.js?v=f7cd5cb4cf79';
+import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=f7cd5cb4cf79';
+import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=f7cd5cb4cf79';
+import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=f7cd5cb4cf79';
+import {seamless} from './nest-basins.js?v=f7cd5cb4cf79';
+import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=f7cd5cb4cf79';
+import {bodyOf} from './nest-motion.js?v=f7cd5cb4cf79';
+import {dress} from './nest-paint.js?v=f7cd5cb4cf79';
+import {growRim} from './nest-rim.js?v=f7cd5cb4cf79';
+import {growTerraces} from './nest-terraces.js?v=f7cd5cb4cf79';
 // Turns a plan into walls, floors, a roof and the island below it.
 // The top of a wall that is cut low is darker than snow and white tiles behind it.
 const cutTop=0xd3bfa3,half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
@@ -593,7 +594,7 @@ export function buildIsland(home,level,{low,paint,thin=low}){
   k.lathe(x,.97,z,[[.21,0],[.205,.035],[.12,.087],[.065,.17],[0,.21]],jade,8);
   k.cyl(x,.968,z,.211,.019,gold,{s:8});k.ball(x,1.17,z,.05,.06,.05,gold,8)
  }
- const hard=kit(47,thin?.65:.8);out.userData.seats=home.bare?[]:growRim(k,hard,home,level,X,Z,thin);
+ const hard=kit(47,thin?.65:.8);out.userData.seats=home.bare?[]:growRim(k,hard,home,level,X,Z,thin);if(!home.bare)growTerraces(k,hard,home,level,Z,thin);
  addShapes(out,k,{...paint,solid:paint.leaf||paint.solid},solidOnly);if(!home.bare)addShapes(out,hard,paint,solidOnly);
  return out
 }

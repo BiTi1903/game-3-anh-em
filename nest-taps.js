@@ -1,14 +1,14 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels,portals,bridges} from './nest-data.js?v=7f56da0e51dd';
-import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=7f56da0e51dd';
-import {judge} from './nest-orders.js?v=7f56da0e51dd';
-import * as view from './nest-view.js?v=7f56da0e51dd';
-import {kindOf,lacks} from './nest-price.js?v=7f56da0e51dd';
-import {site} from './site.js?v=7f56da0e51dd';
-import {cover} from './nest-loading.js?v=7f56da0e51dd';
-import {isShare,mostAllowed,shares} from './nest-share.js?v=7f56da0e51dd';
-import {knownFriends} from './known-friends.js?v=7f56da0e51dd';
-import {modes,views} from './nest-page.js?v=7f56da0e51dd';
+import {items,levels,portals,bridges} from './nest-data.js?v=f7cd5cb4cf79';
+import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=f7cd5cb4cf79';
+import {judge} from './nest-orders.js?v=f7cd5cb4cf79';
+import * as view from './nest-view.js?v=f7cd5cb4cf79';
+import {kindOf,lacks} from './nest-price.js?v=f7cd5cb4cf79';
+import {site} from './site.js?v=f7cd5cb4cf79';
+import {cover} from './nest-loading.js?v=f7cd5cb4cf79';
+import {isShare,mostAllowed,shares} from './nest-share.js?v=f7cd5cb4cf79';
+import {knownFriends} from './known-friends.js?v=f7cd5cb4cf79';
+import {modes,views} from './nest-page.js?v=f7cd5cb4cf79';
 
 export function nestTaps(app){
  const {
@@ -43,7 +43,7 @@ export function nestTaps(app){
  // comes back once the roof is off, unless the player has walked away from there.
  function fit(){
   const {scene}=ui;if(!ui.before){const near=scene.close,back=scene.keepView();ui.before=()=>{back();if(near&&!scene.close)scene.locate()}}
-  ui.fitted=!ui.fitted;ui.fitted?scene.frameWhole({near:true,pitch:.3}):scene.frameAll({k:1,pitch:.75})
+  ui.fitted=!ui.fitted;ui.fitted?scene.frameWhole({near:true,pitch:.3}):scene.frameWhole({pitch:.62});if(ui.fitted)find('.nsEyes').hidden=true
  }
  function unfit(){ui.before?.();ui.before=null;ui.fitted=false}
  const actions={

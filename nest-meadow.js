@@ -1,11 +1,12 @@
-import * as T from './three.module.min.js?v=7f56da0e51dd';
-import {kit,shade} from './nest-kit.js?v=7f56da0e51dd';
-import {grounds} from './nest-data.js?v=7f56da0e51dd';
-import {lotOf} from './nest-rules.js?v=7f56da0e51dd';
-import {dress} from './nest-paint.js?v=7f56da0e51dd';
-import {skinCanvas,texture} from './nest-skins.js?v=7f56da0e51dd';
-import {rimLights} from './nest-rim.js?v=7f56da0e51dd';
-import {frontDoors,yardMap,yardWays,onWay,wayLamps,yardLights,themeOf} from './nest-ways.js?v=7f56da0e51dd';
+import * as T from './three.module.min.js?v=f7cd5cb4cf79';
+import {kit,shade} from './nest-kit.js?v=f7cd5cb4cf79';
+import {grounds} from './nest-data.js?v=f7cd5cb4cf79';
+import {lotOf} from './nest-rules.js?v=f7cd5cb4cf79';
+import {dress} from './nest-paint.js?v=f7cd5cb4cf79';
+import {skinCanvas,texture} from './nest-skins.js?v=f7cd5cb4cf79';
+import {rimLights} from './nest-rim.js?v=f7cd5cb4cf79';
+import {terraceLights} from './nest-terraces.js?v=f7cd5cb4cf79';
+import {frontDoors,yardMap,yardWays,onWay,wayLamps,yardLights,themeOf} from './nest-ways.js?v=f7cd5cb4cf79';
 // What makes the lawn of Tổ Ấm a garden: tufts of grass and flowers in drifts, a few
 // stones, and the way from the jetty to the front door. All of it keeps clear of
 // floors and furniture and is never in anybody's way.
@@ -32,7 +33,7 @@ const shapes=()=>made??={
 const grown={},grassMat=low=>grown[low?1:0]??=dress(low?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshStandardMaterial({vertexColors:true,roughness:.9,metalness:0,envMapIntensity:.4}),{surf:true,air:'leaf',sway:'grass'});
 // Floors that a way wears, from trodden earth to marble: picture, tint, edge.
 const pave=level=>level<3?['f22',[.62,.43,.27]]:level<4?['f22',[.72,.53,.35]]:level<6?['f22',[.97,.9,.78]]:level<9?['f20',[.98,.94,.86]]:level<12?['f20',[1.08,1.03,.97]]:['f11',[.86,.82,.76]];
-const edges={wood:[0xb9ad99,0xe9e1d2],viet:[0xa8674c,0xc98a63],fairy:[0xcdb9c6,0xf6dfe8],royal:[0xe6ddca,0xf7f1e3],crystal:[0xb9d3e6,0xe4f4ff],astral:[0x6d6f9c,0x9ea2d8],sea:[0x8fc4c4,0xd6f3ee],phoenix:[0xc98a63,0xf3d9b8]};
+const edges={wood:[0xb9ad99,0xe9e1d2],viet:[0xa8674c,0xc98a63],fairy:[0xcdb9c6,0xf6dfe8],royal:[0xe6ddca,0xf7f1e3],crystal:[0xb9d3e6,0xe4f4ff],modern:[0xaab1b9,0xe8ecef],astral:[0x6d6f9c,0x9ea2d8],sea:[0x8fc4c4,0xd6f3ee],phoenix:[0xc98a63,0xf3d9b8]};
 const laidMat={};
 function wayMat(key,low){return laidMat[key+(low?1:0)]??=dress(low?new T.MeshLambertMaterial({map:texture(skinCanvas(key)),vertexColors:true,transparent:true,depthWrite:false}):new T.MeshStandardMaterial({map:texture(skinCanvas(key)),vertexColors:true,transparent:true,depthWrite:false,roughness:.88,metalness:0,envMapIntensity:.5}),{floor:true,air:'path'})}
 // A flat band along a way whose sides fade into the grass.
@@ -76,7 +77,7 @@ function trimmings(k,ways,yard,level,theme,lampsAt,rnd,cpu){
    flush()
   }
  }
- const post={royal:0xf4efe3,crystal:0xdcefff,astral:0x3c3f78,sea:0x2f8d92,phoenix:0x9d3b2c,fairy:0xf3dbe6,viet:0x6e3b2b,wood:0x4a4f5c}[theme],cap=theme==='wood'?0x343945:0xe2b45c;
+ const post={royal:0xf4efe3,crystal:0xdcefff,modern:0x59616c,astral:0x3c3f78,sea:0x2f8d92,phoenix:0x9d3b2c,fairy:0xf3dbe6,viet:0x6e3b2b,wood:0x4a4f5c}[theme],cap=theme==='wood'?0x343945:0xe2b45c;
  for(const [x,z] of lampsAt){k.cyl(x,-.05,z,.075,.05,cap,{s:8});k.cyl(x,0,z,.032,.34,post,{s:7});k.lathe(x,.34,z,[[.05,0],[.078,.05],[.07,.15],[.03,.17]],[theme==='crystal'?0xc9f1ff:theme==='astral'?0xcbbcff:0xffdf96,'glow'],8);k.lathe(x,.5,z,[[.1,0],[.06,.05],[0,.09]],[cap,'satin'],8)}
 }
 const lotEnd=yard=>-yard.Z-.45;
@@ -84,7 +85,7 @@ const lotEnd=yard=>-yard.Z-.45;
 // the way, of the gate and of the edge, and the windows of lit rooms.
 export function yardGlow(home,level,rooms){
  if(home.bare)return yardLights(home,rooms,[]);
- const yard=yardMap(home,level,rooms);return [...yardLights(home,rooms,wayLamps(home,level,yardWays(home,level,rooms,yard),yard)),...rimLights(home,level)]
+ const yard=yardMap(home,level,rooms);return [...yardLights(home,rooms,wayLamps(home,level,yardWays(home,level,rooms,yard),yard)),...rimLights(home,level),...terraceLights(home,level)]
 }
 // `ground`: which lawn is seen, snow in winter for one.
 export function buildMeadow(home,level,{low,paint,rooms,cpu=false,thin=low,ground=home.ground}){

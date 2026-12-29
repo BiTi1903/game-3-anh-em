@@ -1,12 +1,12 @@
-import {equippedPet,companionSpot} from './nest-companions.js?v=7f56da0e51dd';
-import {evolution} from './player.js?v=7f56da0e51dd';
+import {equippedPet,companionSpot} from './nest-companions.js?v=f7cd5cb4cf79';
+import {evolution} from './player.js?v=f7cd5cb4cf79';
 // Going from walking to building and back, up the stairs, and into the home behind its loading screen.
-import {builtFloors,deckOnly,isDeck,risen,decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=7f56da0e51dd';
-import * as view from './nest-view.js?v=7f56da0e51dd';
-import {rides} from './nest-play.js?v=7f56da0e51dd';
-import {openSky} from './nest-weather.js?v=7f56da0e51dd';
-import {sips} from './nest-loading.js?v=7f56da0e51dd';
-import {mend} from './nest-rows.js?v=7f56da0e51dd';
+import {builtFloors,deckOnly,isDeck,risen,decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=f7cd5cb4cf79';
+import * as view from './nest-view.js?v=f7cd5cb4cf79';
+import {rides} from './nest-play.js?v=f7cd5cb4cf79';
+import {openSky} from './nest-weather.js?v=f7cd5cb4cf79';
+import {sips} from './nest-loading.js?v=f7cd5cb4cf79';
+import {mend} from './nest-rows.js?v=f7cd5cb4cf79';
 
 export function nestModes(app){
  const {find,ui,user,tone,toast,onBack,box,wide,scope,paints,free,mine,seen,kit,picture,count,frame,bar,side,dock,hint,easy,drawer,shelve}=app;
@@ -89,7 +89,7 @@ export function nestModes(app){
  function indoors(){
   const now=performance.now();if(now-looked<300)return;looked=now;
   if(ui.mode==='walk'&&camera()==='free'&&ui.scene.close!==ui.close){ui.close=ui.scene.close;side()}
-  const el=find('.nsEyes'),h=ui.scene.hero,calm=ui.mode==='walk'&&h&&camera()!=='first'&&!ui.arriving&&!ui.guide?.on&&!ui.sheetName&&!ui.shooting&&!ui.scene.playing&&find('.nsCall').hidden;if(!el)return;
+  const el=find('.nsEyes'),h=ui.scene.hero,calm=ui.mode==='walk'&&h&&camera()!=='first'&&!ui.arriving&&!ui.guide?.on&&!ui.sheetName&&!ui.shooting&&!ui.scene.playing&&find('.nsCall').hidden&&!ui.scene.view.out;if(!el)return;
   if(!calm){el.hidden=true;return}
   const was=inside;inside=!!ui.scene.rooms(h.f)?.at(h.x,h.z)?.inside;
   if(inside&&!was&&!ui.unpeeked&&(!offered||now-offered>20000)){

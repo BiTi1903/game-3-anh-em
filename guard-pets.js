@@ -1,7 +1,7 @@
-import {petLevel} from './farm.js?v=7f56da0e51dd';
-import {petSkill} from './pet-traits.js?v=7f56da0e51dd';
-import {petName} from './garden-guide.js?v=7f56da0e51dd';
-import {options} from './closet.js?v=7f56da0e51dd';
+import {petLevel} from './farm.js?v=f7cd5cb4cf79';
+import {petSkill} from './pet-traits.js?v=f7cd5cb4cf79';
+import {petName} from './garden-guide.js?v=f7cd5cb4cf79';
+import {options} from './closet.js?v=f7cd5cb4cf79';
 // The player's own pets, strongest first. Bé Mochi helps anyone who has not
 // hatched a pet yet, as in the first version of the game.
 export function petData(user){
