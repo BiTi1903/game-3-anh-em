@@ -275,7 +275,14 @@ test('A cosy home grows, gets a second floor and stairs',async t=>{
  await night.scrollIntoViewIfNeeded();assert.match(await night.innerText(),/Nhà cấp 3/);await still(p);await snap(p,'stairs-in-living');
  await p.locator('[data-item=stairs]').scrollIntoViewIfNeeded();await press(p,'[data-item=stairs]');await press(p,'[data-do=buy]');await press(p,'[data-tool=done]');await still(p);await snap(p,'stairs');
  s=await saved(p);assert.ok(s.nest.plan.f[1].t.length>=100&&s.nest.plan.i.some(r=>r[0]==='stairs'));
- await press(p,'[data-mode=walk]');await press(p,'[data-do=floor]');await p.waitForFunction(()=>document.querySelector('.nsSide [data-do=floor]').textContent==='T2');await still(p);await snap(p,'upstairs')
+ await press(p,'[data-mode=walk]');await press(p,'[data-do=floor]');await p.waitForFunction(()=>document.querySelector('.nsSide [data-do=floor]').textContent==='T2');await still(p);await snap(p,'upstairs');
+ // The button only looks. The player stays below, the stick brings the view back,
+ // and a tap on the floor in view walks up the stairs.
+ const label=()=>p.textContent('.nsSide [data-do=floor]'),who=()=>p.evaluate(()=>document.querySelector('.nsView').heroOf()),before=await who();
+ assert.equal(before.f,0);await press(p,'[data-do=floor]');assert.equal(await label(),'T1');await press(p,'[data-do=floor]');assert.equal(await label(),'T2');assert.deepEqual(await who(),before);
+ await p.evaluate(()=>document.activeElement?.blur());await p.keyboard.down('ArrowLeft');await p.waitForFunction(()=>document.querySelector('.nsSide [data-do=floor]').textContent==='T1');await p.keyboard.up('ArrowLeft');assert.equal((await who()).f,0);
+ await press(p,'[data-do=floor]');await still(p);const [x,y]=await at(p,-3,2.8,-2);await p.touchscreen.tap(x,y);await p.waitForFunction(()=>document.querySelector('.nsView').heroOf().f===1,null,{timeout:20000});assert.equal(await label(),'T2');
+ await p.waitForFunction(()=>!document.querySelector('.nsMoving')); await press(p,'[data-do=cam]');assert.equal(await p.locator('.nsSide [data-do=floor]').count(),0)
 });
 
 test('A grand home is walked around, bought once and raised, and the old one comes back with undo',async t=>{

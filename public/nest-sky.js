@@ -9,6 +9,7 @@ import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js';
 import {halfTime,timedBy} from './nest-flyway.js';
 import {orbs} from './nest-orbs.js';
 import {cloudField} from './nest-clouds.js';
+import {horizon} from './nest-horizon.js';
 import {beasts} from './nest-beasts.js';
 import {river} from './nest-river.js';
 import {marvels} from './nest-marvels.js';
@@ -188,7 +189,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   for(let i=0;i<13;i++)clouds.add(new T.Mesh(puff[i%3],puffMat))
  }else field=cloudField({group,low});
  // ---- Sun, moon and stars, rainbow, lightning ------------------------------------
- let bow=null,spark=null;const bodies=orbs({group,low,cpu,renderer}),land=()=>[{x:0,w:lot().w,d:lot().d},...isles],fauna=beasts({group,low,cpu,camera,homes:land,say:what=>say?.(what)});
+ let bow=null,spark=null;const world=cpu?null:horizon({group,low}),bodies=orbs({group,low,cpu,renderer}),land=()=>[{x:0,w:lot().w,d:lot().d},...isles],fauna=beasts({group,low,cpu,camera,homes:land,say:what=>say?.(what)});
  // What stands and runs far behind the homes, measured from the home that all share.
  const mark=()=>timedBy(people()).x,stream=river({group,low,cpu,camera,homes:land,anchor:mark}),yonder=marvels({group,low,cpu,camera,homes:land,anchor:mark});
  let passed=null,watched=0,timed=null;const rnd=(n=>()=>(n=n*16807%2147483647)/2147483647)(77);
@@ -292,7 +293,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   // The homes next door: a cloud that drifts there sinks below them.
   beside(list){isles=list;fauna.relay()},
   // The player walked over a bridge: the next home is the middle now.
-  moved(dx){bodies.moved(dx);fauna.moved(dx);fauna.relay();stream.moved(dx);yonder.moved(dx)},
+  moved(dx){bodies.moved(dx);world?.moved(dx);fauna.moved(dx);fauna.relay();stream.moved(dx);yonder.moved(dx)},
   layClouds(){field?.lay(lot().w);if(!clouds)return;const r=lot().w*.8+7;clouds.children.forEach((m,i)=>{const a=i*2.4,d=r+((i*37)%11);const y=-7.5+((i*53)%9)*.95+(i%4?0:1);m.userData={a,d,y,s:1+((i*29)%7)/5};m.position.set(Math.sin(a)*d,y,Math.cos(a)*d);m.scale.setScalar(m.userData.s);m.rotation.y=a})},
   sunPlace,fly,
   // What is rare in the sky now, the herd first: [{kind: 'river', 'dragon' or 'whale', id of
@@ -324,6 +325,8 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
    if(!now)return;
    const open=look.season==='auto'&&look.hour==='auto',scale=cpu?600:renderer.getDrawingBufferSize(size2).y*camera.projectionMatrix.elements[5]*.5;
    if(!cpu||t-seenAt>.05){seenAt=t;bodies.update(now,{t,dt,camera,px:cpu?1:renderer.getPixelRatio(),still:!!quiet?.matches,open,season:was.season,scale,lots:[{x:0,z:0,...lot()},...isles]})}
+   // Rooms of guests have no season, and no land around them.
+   world?.update(now,{t,dt,camera,show:look.season!==null,season:was.season||'ha'});
    // The aurora wanders over roofs and lawn, too.
    if(!cpu&&bodies.glow){const k=open?.34*now.aurora*now.night*clamp(1.1-now.grey):0;sky.color.setHex(now.over).lerp(a.copy(bodies.glow).multiplyScalar(.8),k)}
    // The bow is on the horizon opposite the sun, independent of walking or orbiting.
@@ -360,7 +363,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   // Under the loading screen: the pictures of the clouds and, at night, the universe.
   async ready(){await yonder.ready();await stream.ready();if(cpu)return;await fauna.ready();await Promise.race([Promise.all([field.ready(),now?.night>.05?bodies.ready():null]),new Promise(done=>setTimeout(done,4000))])},
   restore(){bodies.lost();envKey=skyKey='';if(now)settle()},
-  end(){env?.dispose();skyTexture?.dispose();sheet?.remove();for(const o of bits){o.geometry.dispose();o.material.dispose()}bodies.end();field?.end();fauna.end();stream.end();yonder.end();for(const o of [bow,spark])if(o){o.geometry?.dispose?.();o.material.map?.dispose();o.material.dispose()}outside.cover.value=outside.wet.value=outside.fallen.value=0}
+  end(){env?.dispose();skyTexture?.dispose();sheet?.remove();for(const o of bits){o.geometry.dispose();o.material.dispose()}bodies.end();world?.end();field?.end();fauna.end();stream.end();yonder.end();for(const o of [bow,spark])if(o){o.geometry?.dispose?.();o.material.map?.dispose();o.material.dispose()}outside.cover.value=outside.wet.value=outside.fallen.value=0}
  };
 }
 const size2=new T.Vector2();

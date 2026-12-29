@@ -79,7 +79,7 @@ export function decode(plan,{level=levels.length,own,paid,counts}={}){
   if(left){if(!(left[id]>0))continue;left[id]--}
   home.stored.push({id,c:int(c,0,111),s:int(s,most.small,most.big,100),t:int(t,-most.lean,most.lean,0),r:int(r,0,359),off:off?1:0,relight:!!(off&&relight&&items[id].lamp)})
  }
- home.roof=[int(plan?.r?.[0],0,roofs.length-1),int(plan?.r?.[1],0,roofColors.length-1)];home.ground=int(plan?.g,0,grounds.length-1);home.rail=int(plan?.k,0,rails.length-1);
+ home.roof=[int(plan?.r?.[0],0,roofs.length-1),int(plan?.r?.[1],0,roofColors.length-1)];home.ground=int(plan?.g,0,grounds.length-1);home.rail=int(plan?.k,0,rails.length-1);home.bare=int(plan?.b,0,1);
  return home
 }
 

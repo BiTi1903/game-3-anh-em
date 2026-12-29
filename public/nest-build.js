@@ -8,6 +8,7 @@ import {seamless} from './nest-basins.js';
 import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js';
 import {bodyOf} from './nest-motion.js';
 import {dress} from './nest-paint.js';
+import {growRim} from './nest-rim.js';
 // Turns a plan into walls, floors, a roof and the island below it.
 // The top of a wall that is cut low is darker than snow and white tiles behind it.
 const cutTop=0xd3bfa3,half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
@@ -533,7 +534,7 @@ export function buildCeiling(home,f,rooms,{low,paint}){
 }
 
 // ---- The island in the sky -------------------------------------------------
-export function buildIsland(home,level,{low,paint}){
+export function buildIsland(home,level,{low,paint,thin=low}){
  const lot=lotOf(level),out=new T.Group(),X=lot.w/2+1.5,Z=lot.d/2+1.5,R=2.6,ring=[],k=kit(31,low?.65:1);
  for(const [cx,cz,a] of [[X-R,Z-R,0],[X-R,R-Z,1],[R-X,R-Z,2],[R-X,Z-R,3]])for(let i=0;i<=9;i++){const t=(a+i/9)*Math.PI/2;ring.push([cx+Math.sin(t)*R,cz+Math.cos(t)*R])}
  const top=new Sheet(),flat=T.ShapeUtils.triangulateShape(ring.map(p=>new T.Vector2(...p)),[]).flat();
@@ -592,7 +593,8 @@ export function buildIsland(home,level,{low,paint}){
   k.lathe(x,.97,z,[[.21,0],[.205,.035],[.12,.087],[.065,.17],[0,.21]],jade,8);
   k.cyl(x,.968,z,.211,.019,gold,{s:8});k.ball(x,1.17,z,.05,.06,.05,gold,8)
  }
- addShapes(out,k,{...paint,solid:paint.leaf||paint.solid},solidOnly);
+ const hard=kit(47,thin?.65:.8);out.userData.seats=home.bare?[]:growRim(k,hard,home,level,X,Z,thin);
+ addShapes(out,k,{...paint,solid:paint.leaf||paint.solid},solidOnly);if(!home.bare)addShapes(out,hard,paint,solidOnly);
  return out
 }
 // The rock keeps a little violet light of its own, or it would be black at night.

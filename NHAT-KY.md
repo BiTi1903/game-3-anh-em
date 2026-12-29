@@ -8,6 +8,23 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Theo yêu cầu: đang Trang trí, Xây nhà, Sơn sửa thì bấm một lần về Dạo chơi. Đang Dạo chơi thì bấm một lần về sảnh. Thay cho cách của PR 147 là đưa thẳng ra sảnh.
 - Nút trở về không bị vẽ lại khi số vàng đổi đúng lúc đang bấm, trước đây lần bấm đó bị mất.
 - Chưa thử trên máy có card đồ họa và điện thoại thật.
+## 29/12/2026 · Tổ Ấm: sân vườn, lối đi và cảnh quanh đảo (PR 152)
+
+- Quanh và dưới đảo có thung lũng, sông hồ, rừng và núi xa, đổi màu theo giờ, thời tiết, mùa. Ngân hà, cực quang, thú sao giữ nguyên.
+- Cỏ đậm nhạt theo mảng, có bụi cỏ, hoa, đá. Lối đi tự nối cầu gỗ với cửa, né đồ đang bày, từ đường đất lên sỏi, đá, cẩm thạch. Cung điện có thảm đỏ.
+- Mép đất tự đẹp dần theo cấp nhà: hoa, hàng rào, cổng, cây, đèn, kiểu dáng theo mái. Chỉ để ngắm, không chiếm đất. Tắt được trong **Thêm → Sân vườn**.
+- **Thêm → Sân vườn** có mười mẫu tự tìm chỗ trống, dùng đồ trong kho trước. Cấp mở sửa trong admin, giá lấy theo từng món.
+- Ban đêm cửa sổ phòng có đèn hắt sáng ra sân, đèn cổng và lối đi sáng. Mưa có vũng nước, hoàng hôn bóng dài hơn, cỏ cây đung đưa, chim đậu hàng rào.
+- Trên máy ảo thời gian vẽ một hình gần như không đổi (cấp 8: 173 và 179 ms, cung điện cấp 15: 341 và 340 ms).
+- Bài test giao diện "Tổ Ấm and the lobby show the same exact balance" trượt cả ở bản trước khi sửa.
+- Chưa thử trên điện thoại thật. Chưa thêm đồ vào sân của các nhà trọn bộ đã bán.
+
+## 29/12/2026 · Tổ Ấm: nút T1, T2, T3 chỉ để xem tầng (PR 151)
+
+- Khi dạo chơi, bấm T1, T2, T3 chỉ đổi tầng đang xem. Nhân vật đứng yên, đang ngồi hay đang chơi cũng không bị ngắt. Trước đây nhân vật bị đưa thẳng lên tầng đó.
+- Muốn lên tầng thì đi cầu thang hoặc chạm vào sàn đang xem. Chưa có cầu thang thì game báo. Gạt cần đi thì góc nhìn tự về tầng nhân vật đang đứng.
+- Góc sau lưng và góc nhìn từ mắt không còn nút này, vì hai góc đó luôn theo nhân vật.
+- Chưa thử trên điện thoại thật.
 
 ## 29/12/2026 · Mỗi lúc chỉ một tab chơi được (PR 148)
 
