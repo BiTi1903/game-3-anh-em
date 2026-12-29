@@ -95,14 +95,15 @@ export function seatOf(id,[x,y,clear],now){
  const long=(7+id%5*2)*60,t=now/long+chance(id+611),n=Math.floor(t),age=(t-n)*long,roll=k=>chance(n*53+id*7+k),way=roll(1),side=way<.38?'back':way<.74?'front':way<.87?'left':'right',end=side==='left'||side==='right';
  return {n,side,x:end?(roll(2)-.5)*76:x*(.65+.4*roll(3))+(roll(2)-.5)*34,y:Math.max(-7,y+(roll(4)-.5)*6),clear:side==='front'?clear+28:end?clear-8:clear,k:soft(clamp(Math.min(age,long-age)/6))}
 }
-// homes() and anchor() as in nest-river.js.
-export function marvels({group,low,cpu,homes,anchor,camera,clock=serverNow}){
+// homes() and anchor() as in nest-river.js. sees(position, radius): what is worth a
+// drawing, by default whatever the camera has in its picture.
+export function marvels({group,low,cpu,homes,anchor,camera,clock=serverNow,sees=null}){
  const root=new T.Group();root.visible=false;group.add(root);
  const time={value:0},night={value:0},day={value:0},glow={value:0},glowing=o=>{const m=new T.MeshLambertMaterial({vertexColors:true,...o});if(!cpu)m.onBeforeCompile=s=>{s.uniforms.uGlow=glow;s.uniforms.uDim=night;s.vertexShader='attribute vec3 surf;varying float vLamp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLamp=surf.z;');s.fragmentShader='uniform float uGlow,uDim;varying float vLamp;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*(clamp(vLamp,0.,1.)*uGlow+vec3(.13,.16,.3)*uDim);')};return m};
  const add=(o,order=0)=>{o.raycast=()=>{};o.renderOrder=order;o.visible=false;root.add(o);return o};
  const shaded=(vertexShader,fragmentShader,o={})=>new T.ShaderMaterial({transparent:true,fog:false,toneMapped:false,vertexColors:true,vertexShader,fragmentShader,uniforms:{uTime:time,uNight:night},...o});
  const M=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),p=new T.Vector3(),s=new T.Vector3(),w=new T.Vector3(),sight=new T.Frustum(),lens=new T.Matrix4(),ball=new T.Sphere(),z=new Map();
- const floats=[],swimmers=[],herd=(shape,material,n)=>{const beast=new T.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(T.DynamicDrawUsage);shape.setAttribute('beast',beast);const m=add(new T.InstancedMesh(shape,material,n),0);m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.beast=beast;return m};
+ const many=low?5:9,floats=[],swimmers=[],herd=(shape,material,n)=>{const beast=new T.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(T.DynamicDrawUsage);shape.setAttribute('beast',beast);const m=add(new T.InstancedMesh(shape,material,n),0);m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.beast=beast;return m};
  let gate=null,stands=places.gate[0],shut=0,jellies=null,flock=null,bloom=null,shards=null,cranes=null,balloons=[],way=null,at=null,key='',made=false,secs=0,seen=false,seenAt=0,shows=0;
  function* make(){
   if(!cpu)flock=rays({low,time,day});const ray=cpu&&manta(true),skin=cpu&&new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
@@ -118,7 +119,7 @@ export function marvels({group,low,cpu,homes,anchor,camera,clock=serverNow}){
   }
   if(!cpu){
    gate=add(rift({low,time,night}));yield;
-   bloom=school({low,time});jellies=bloom.shapes.map((g,i)=>{const o=herd(g,bloom.coats[i],low?5:9);o.renderOrder=3-i;return o});yield;
+   bloom=school({low,time});jellies=bloom.shapes.map((g,i)=>{const o=herd(g,bloom.coats[i],many);o.renderOrder=3-i;return o});yield;
    shards=herd(shard(low),shaded(shardV,shardF,{side:T.DoubleSide}),low?7:12);yield;
    cranes=herd(crane(low),shaded(craneV,craneF,{side:T.DoubleSide}),low?5:9);yield
   }
@@ -136,6 +137,8 @@ export function marvels({group,low,cpu,homes,anchor,camera,clock=serverNow}){
   p.z+=dz;
   return seat
  }
+ // Is any of it in the picture? From above most of the animals are outside of it, and cost nothing there.
+ const within=sees||((at,r)=>{ball.center.copy(at);ball.radius=r;return sight.intersectsSphere(ball)});
  const put=(m,i,size,a,b=0,hue=0)=>{q.setFromEuler(e);m.setMatrixAt(i,M.compose(p,q,s.setScalar(size)));m.beast.setXYZW(i,a,b,hue,0)};
  return {
   root,
@@ -152,6 +155,7 @@ export function marvels({group,low,cpu,homes,anchor,camera,clock=serverNow}){
    if(!made){made=!!making.next().done;if(!made)return}
    const want=anchor(),k=at===null||Math.abs(want-at)>200?1:1-Math.exp(-dt*.5);at=k===1?want:at+(want-at)*k;
    // Large numbers are coarse on the graphics chip and make waves stutter: it counts from now.
+   camera.updateMatrixWorld();sight.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
    secs=tick(dt)/1000;const T0=secs%36000;first??=secs;if(z.size>240)z.clear();time.value=secs-first;night.value=dim;day.value=1-dim;glow.value=.25+1.1*dim;
    // The gate does not follow the others: neither who is here nor what is built next door
    // moves it. Over a bridge it stays where it was, until it is left far behind.
@@ -162,12 +166,21 @@ export function marvels({group,low,cpu,homes,anchor,camera,clock=serverNow}){
    floats.forEach(([o,where],i)=>{
     const ray=i<swimmers.length,phase=T0*.048+i*2.41;
     const seat=sit(i,where,k,ray?12*Math.sin(phase):0,ray?6*Math.cos(phase):0);
-    o.visible=(ray||dark>.25)&&seat.k>.01;o.scale.setScalar(Math.max(.01,seat.k)*o.userData.size);
+    o.scale.setScalar(Math.max(.01,seat.k)*o.userData.size);
     o.position.copy(p);o.position.y+=(ray?2.2:.7)*Math.sin(T0*.22+i*1.9);
+    o.visible=(ray||dark>.25)&&seat.k>.01&&within(o.position,12*o.scale.x);
     if(ray)o.rotation.set(.36+.24*Math.sin(phase*3),Math.atan2(Math.sin(phase),2*Math.cos(phase)),.16*Math.sin(T0*.22+i*1.9+1.57),'YXZ');
    });
    balloons.forEach((m,i)=>{m.visible=light>.02;if(!m.visible)return;const seat=sit(40+i,places.balloons[i],k,7*Math.sin(T0*.021+i*2.1));m.visible=seat.k>.01;m.scale.setScalar(Math.max(.01,seat.k)*m.userData.size);m.position.copy(p);m.position.y+=1.6*Math.sin(T0*.13+i*1.7)+30*(1-soft(clamp(light)));m.rotation.set(0,T0*.03+i,.03*Math.sin(T0*.5+i))});
-   if(jellies){for(const m of jellies)m.visible=dark>.02;if(dark>.02){for(let i=0;i<jellies[0].count;i++){const seat=sit(60+i,places.jellies[i],k,3.4*Math.sin(T0*.045+i*2.3),2*Math.sin(T0*.06+i));p.y+=1.5*Math.sin(T0*.11+i)+.22*Math.sin(time.value*1.7+i*1.7-.9);e.set(.16*Math.sin(T0*.3+i),0,.2*Math.sin(T0*.23+i*2));for(const m of jellies)put(m,i,(1.55+.65*((i*7)%4)/3)*Math.max(.01,seat.k),i*1.7,dark*seat.k,((i*5)%9)/8)}for(const m of jellies)m.instanceMatrix.needsUpdate=m.beast.needsUpdate=true}}
+   if(jellies){
+    let n=0;
+    if(dark>.02)for(let i=0;i<many;i++){
+     const seat=sit(60+i,places.jellies[i],k,3.4*Math.sin(T0*.045+i*2.3),2*Math.sin(T0*.06+i)),big=(1.55+.65*((i*7)%4)/3)*Math.max(.01,seat.k);
+     p.y+=1.5*Math.sin(T0*.11+i)+.22*Math.sin(time.value*1.7+i*1.7-.9);if(!within(p,7*big))continue;
+     e.set(.16*Math.sin(T0*.3+i),0,.2*Math.sin(T0*.23+i*2));for(const m of jellies)put(m,n,big,i*1.7,dark*seat.k,((i*5)%9)/8);n++
+    }
+    for(const m of jellies){m.visible=n>0;m.count=n;if(n)m.instanceMatrix.needsUpdate=m.beast.needsUpdate=true}
+   }
    if(shards){shards.visible=dark>.02;if(dark>.02){for(let i=0;i<shards.count;i++){const seat=sit(80+i,places.crystals[(i*2+1)%24],k);p.y+=.8*Math.sin(T0*.16+i*2.7);e.set(i+T0*.05*(i%2?1:-1),i*2+T0*.07,i*.7);put(shards,i,(.55+.75*((i*11)%7)/6)*Math.max(.01,seat.k),i,dark*seat.k,((i*5)%8)/7)}shards.instanceMatrix.needsUpdate=shards.beast.needsUpdate=true}}
    if(cranes){cranes.visible=light>.02;if(light>.02){
     const list=homes(),lap=(secs*5.2+20)/270,round=Math.floor(lap),now=list.map(h=>[h.x,h.w,h.d].map(v=>v.toFixed(1))).join('|')+at.toFixed(1)+'/'+round;if(now!==key){key=now;way=flyway(list,{front:list[0].d/2,at,turned:round%2===0,kind:'cranes',course:courseOf(round,977)})}

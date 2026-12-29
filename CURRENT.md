@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `11ea69f`.
+Đối chiếu tới commit `d3319fd`.
 
 ## Đang chạy
 - Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 4 đặt ở T2 lên sân thượng, cấp 6 có phòng ở T3, cấp 9 có T4.
@@ -28,7 +28,7 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 ## Lỗi và giới hạn đã biết
 
 - Bài test Tổ Ấm "A new owner picks a home" trượt vào hôm món theo mùa nằm ngay lối đi, đếm 1/5 thay vì 0/5.
-- Bài test Tổ Ấm "Nothing lies over a button" ở 568 x 320 có lúc trượt vì lời mời ngắm thú che cây đàn, tùy giờ chạy.
+- Bài test Tổ Ấm "Nothing lies over a button" ở 568 x 320 có lúc trượt vì lời mời ngắm thú che cây đàn, tùy giờ chạy. "A cosy home grows" cũng có lúc trượt sẵn trên `main` vì cửa sổ mời lên cấp hiện đúng lúc bấm.
 - Bài test Tổ Ấm "The hearts on a card are the hearts the home wins" trượt sẵn trên `main` (beanbag).
 - Máy ảo dựng nhà Tổ Ấm vẫn có khung dài 93 đến 140 ms.
 - Tổ Ấm mất khoảng 4 giây để vào trên máy giả lập chậm 4 lần, có màn tải che.
@@ -58,6 +58,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Tổ Ấm: cá đuối, sứa, cực quang không vẽ khi nằm ngoài khung hình, hồ dưới thung lũng và ngày tuyết rõ hơn, đèn chùm hết che đầu nhân vật (PR 171). Chưa thử trên điện thoại thật.
 - Tổ Ấm: dựng lại rồng bay ban ngày với vảy xếp lớp, bờm bay theo gió, móng giữ ngọc (PR 168). Chưa thử trên điện thoại thật.
 - Tổ Ấm: đi ra và đặt đồ lên hai đảo vườn trước cổng, đồ đi theo đảo khi lên cấp (PR 163). Chưa thử trên điện thoại thật.
 - Tổ Ấm: tự xây lối đi ra cổng (PR 162), nay 26 kiểu có viền và đồ nhỏ hai bên, tính vàng theo ô 1 x 1 m, xem trước rồi mới trả (PR 166). Giá và mốc cấp nhà là số tạm. Chưa thử trên điện thoại thật.
@@ -91,7 +92,6 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Tổ Ấm: dựng lại toàn bộ thú ngân hà, sửa lộ khung và chớp giật. Chưa đo độ mượt trên điện thoại thật.
 - Tổ Ấm: ngoại cảnh mới có cực quang quanh năm, ngân hà xoay dưới đảo, 12 cung hoàng đạo, trời ngọc trai ban ngày, thác quanh đảo. Chưa đo độ mượt trên điện thoại thật.
 - Thời trang: bốn cặp set đồ bơi, nền Bãi biển nắng. Chưa thử độ mượt trên điện thoại thật.
-- Sảnh: Tổ Ấm lên bãi cỏ cạnh Vườn Hộ Vệ, Danh Vọng xuống thanh dưới. Chưa thử trên điện thoại thật.
 - Tổ Ấm: **Dời cả nhà** tới, lùi, trái, phải, 100 vàng mỗi ô, xem trước rồi mới trả. Chưa thử kéo nhà trên điện thoại thật.
 - Tổ Ấm: bảy mẫu nhà trọn bộ, mới thêm Long Cung Đại Dương và Thiên Cung Phượng Hoàng có mái cử động. Chưa thử độ mượt trên điện thoại thật, hai nhà mới nặng hơn cung điện hoàng gia khoảng 45%.
 - Tổ Ấm: nút cạnh nhân vật ghi rõ cách dùng từng món, hơn 70 việc trong nhà, tắt đèn cả nhà, bỏ Chỉnh, Tự do, Lái thử, Màu. Đồ đã đặt giữ nguyên.

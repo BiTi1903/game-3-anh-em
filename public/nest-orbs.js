@@ -72,7 +72,7 @@ export function orbs({group,low,cpu,renderer}){
    if(moon.haze.visible)place(moon.haze,size*3.4);
    // Clouds dim the aurora but hardly ever put it out. By day the veils need a clear sky.
    const here=open?1:0,polar=here*n.aurora*night*clamp(1.2-n.grey),silk=here*lit*clamp(n.power*.6)*.85;
-   lights.update({t,dt,camera,night:polar,day:silk,season,still});
+   lights.update({t,dt,camera,night:polar,day:silk,season,still,lots});
    deepest.update({t,dt,night:here*n.night*clamp(1.1-n.grey),day:here*lit*.8*(1-n.fog),scale,still});
    zodiac.update({t,dt,camera,night:here*dark,still});
    springs.update({t,lots,night:n.night,dim:(1-.3*n.grey)*clamp(.35+n.power*.5),cold:n.cover,still})
@@ -80,7 +80,7 @@ export function orbs({group,low,cpu,renderer}){
   // The colour that the aurora throws on the land, or null.
   get glow(){return lights?.glow||null},
   moved(dx){deepest?.moved(dx)},
-  ready:()=>deep.ready(),lost(){deep.lost?.()},
+  ready:()=>deep.ready(),lost(){deep.lost?.();lights?.lost()},
   end(){deep.end();lights?.end();zodiac?.end();noise?.dispose();for(const o of all)o.traverse(q=>{if(!q.isSprite)q.geometry?.dispose();q.material?.map?.dispose();q.material?.dispose()})}
  }
 }
