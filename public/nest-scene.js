@@ -852,7 +852,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // The light of a lamp in hand follows it, a few times a second.
   if(job||stale.size)rebuild();
   clearView();
-  air.tick(now,dt);air.drift(clock,dt,camera);flock?.update(air.now,{t:clock,dt,hero,still:quiet?.matches,light:air.look.season!==null});
+  air.tick(now,dt);rig.after();air.drift(clock,dt,camera);flock?.update(air.now,{t:clock,dt,hero,still:quiet?.matches,light:air.look.season!==null});
   paintNow(dt);if(dirty>0)dirty--;
   onCamera?.();if(cpu)pacing.spent(performance.now()-began,onTheMove(gliding),now)
  }

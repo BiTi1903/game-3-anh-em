@@ -151,10 +151,13 @@ export function nestCamera({camera,lot,ahead=()=>0,open,back,street=()=>null,sti
  }
  function travel(dt){
   if(!tour)return;
-  if(!tour.back){const left=tour.sight(tour.look,tour.on,see.w<see.h);if(left===null||left<1.6)watch(null)}
+  // Also on the way back it goes along for as long as there is something: no sudden stop.
+  const left=tour.sight(tour.look,tour.on,see.w<see.h);if(!tour.back&&(left===null||left<1.6))watch(null)
   tour.k=still()?+!tour.back:clamp(tour.k+(tour.back?-dt/1.7:dt/2.4),0,1);
   if(tour.back&&!tour.k){tour=null;camera.fov=fov;camera.updateProjectionMatrix()}
  }
+ // The animals have moved since step(): go along at once, or they tremble in the picture.
+ function after(){if(tour&&tour.sight(tour.look,tour.on,see.w<see.h)!==null)pose()}
  function stand(){
   if(high&&camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
   const p=clamp(eye.pitch,-1.5,1.55),c=Math.cos(p),d=chase?Math.min(eye.dist,boom):eye.dist,low=chase?eye.y-1:-1e9;
@@ -271,7 +274,7 @@ export function nestCamera({camera,lot,ahead=()=>0,open,back,street=()=>null,sti
   settle(dt)
  }
  return {
-  eye,goal,pose,moving,watch,above,get high(){return high},embrace,ordinary(){vast=0;aloft=false},get touring(){return !!tour},drop(){const q=tour;if(!q)return;tour=null;camera.fov=fov;camera.updateProjectionMatrix();if(!q.back)q.done?.()},limit,resize,settle,step,show,hold,orbit,drag,fits,overview,framePiece,stopGlide(){glide=null},
+  eye,goal,pose,moving,watch,above,get high(){return high},embrace,ordinary(){vast=0;aloft=false},get touring(){return !!tour},after,drop(){const q=tour;if(!q)return;tour=null;camera.fov=fov;camera.updateProjectionMatrix();if(!q.back)q.done?.()},limit,resize,settle,step,show,hold,orbit,drag,fits,overview,framePiece,stopGlide(){glide=null},
   get chase(){return chase},get mode(){return mode},
   // Another camera, or the same one for something larger. near, far: how close
   // and how far the fingers can bring it.

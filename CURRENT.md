@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `d779665`.
+Đối chiếu tới commit `01c009e`.
 
 ## Đang chạy
 - Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 4 đặt ở T2 lên sân thượng, cấp 6 có phòng ở T3, cấp 9 có T4.
@@ -62,7 +62,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Tổ Ấm: nút **Thăm nhà**, **Mời kế bên**, tối đa bốn hàng xóm nối cầu, hủy được từ hai phía (PR 176). Chưa thử trên điện thoại thật và hai máy thật.
 - Tổ Ấm: xe hết bị nhân đôi khi có bạn, xe đang chạy hiện đúng số sao, xe đi vắng thì chỗ đậu trống, Pet nghỉ thì bạn thấy ngay (PR 177). Chưa thử bằng hai điện thoại thật.
 - Tổ Ấm: mỗi xe một tiếng kèn riêng theo phẩm. Chưa nghe bằng tai.
-- Tổ Ấm: cá voi dáng tròn, mắt to, thêm đàn cá heo hồng ngân hà, cá đuối bơi nhanh gần gấp đôi (PR 174). Hươu, kỳ lân, cáo, sư tử, cá đuối giữ hình cũ theo ý chủ game (PR 179). Chưa thử trên điện thoại thật.
+- Tổ Ấm: cá voi dáng tròn, mắt to, thêm đàn cá heo hồng ngân hà, cá đuối bơi nhanh gần gấp đôi (PR 174). Hươu, kỳ lân, cáo, sư tử, cá đuối giữ hình cũ theo ý chủ game (PR 179). Camera ngắm thú hết giật, cá heo hết mờ (PR 182). Chưa thử trên điện thoại thật.
 - Tổ Ấm: nút đèn cả nhà tắt cả tháp, cửa sổ, cổng, lối đi và bật lại đủ mọi đèn (PR 173). Chưa thử trên điện thoại thật.
 - Tổ Ấm: vẽ gộp kính, dời nhà và xem thử mẫu nhà nhanh hơn, màu đậm hơn, mái sàn tường nổi khối, tháp sáng đều ban đêm, sửa sáu lỗi hình (PR 172). Chưa đo trên máy có card đồ họa và điện thoại thật.
 - Tổ Ấm: cá đuối, sứa, cực quang không vẽ khi nằm ngoài khung hình, ngày tuyết rõ hơn, đèn chùm hết che đầu nhân vật (PR 171). Chưa thử trên điện thoại thật.

@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 30/12/2026 · Tổ Ấm: camera ngắm thú hết giật, cá heo hết mờ (PR 182)
+
+- Có nhà hàng xóm phía sau thì đường bay của rồng, cá voi, cá heo bị gấp khúc, camera ngắm thú giật và xoay mạnh. Nay đường bay cong mềm. Mô phỏng năm nhà, mức giật lớn nhất của camera từ 435 còn 5 mét mỗi giây.
+- Camera ngắm thú đi cùng khung hình với thú nên hết rung, và không khựng lại khi quay về.
+- Cá heo vẽ đặc cả khi trời nhiều mây, tuyết hoặc hoàng hôn. Trước đây bị nửa trong suốt.
+- Cá heo lộn vòng liền mạch, không bay qua trước nhà sát ống kính nữa. Sứa, cá đuối, hạc sát camera tự nhường chỗ.
+- Chưa thử trên điện thoại thật.
+
 ## 29/12/2026 · Tổ Ấm: đảo nằm giữa vũ trụ, camera ra xa hơn (PR 178)
 
 - Bỏ hẳn thung lũng, ruộng, sông, núi dưới đảo. Bốn phía và bên dưới là vũ trụ, cả ban ngày: sao, tinh vân, thiên hà, sáu loại hành tinh, cung hoàng đạo, ngân hà xoay, cực quang, thêm sông sao chảy uốn dưới đảo.

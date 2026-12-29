@@ -3,7 +3,7 @@ import {kit} from './nest-kit.js';
 import {counts,herd,sizes} from './nest-herd.js';
 import {serverNow} from './clock.js';
 import {chance,climate,courseOf,trailAt} from './nest-weather.js';
-import {between,flyway,steady} from './nest-flyway.js';
+import {aside,between,flyway,steady} from './nest-flyway.js';
 // A river of light runs through the sky around the homes, each time on another side, and a herd gallops along on
 // it: the Milky Way with animals of stars at night, a band of rainbow cloud with
 // animals of pearl by day. Like the dragon it follows the street and the clock, so
@@ -157,7 +157,7 @@ export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow})
   // slower than they run, so that one after another passes close by.
   view(to,from,tall){
    if(!way||!made||!pass||show.value<.3)return null;
-   const s=(pass.age-climate.trail/2)*1.7;point(s+(tall?13:9),from,w).addScaledVector(w,tall?-11:-12);point(s-(tall?5:3),to);to.y+=1.2;from.y=Math.max(from.y,to.y)+(tall?4:3.2);return climate.trail-pass.age
+   const s=(pass.age-climate.trail/2)*1.7;aside({place:point},s+(tall?13:9),from,w).addScaledVector(w,tall?-11:-12);point(s-(tall?5:3),to);to.y+=1.2;from.y=Math.max(from.y,to.y)+(tall?4:3.2);return climate.trail-pass.age
   },
   // Shape everything while a loading screen is up.
   // The page may draw between two steps.

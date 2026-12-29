@@ -141,6 +141,8 @@ export function marvels({group,low,cpu,homes,anchor,camera,clock=serverNow,sees=
  }
  // Is any of it in the picture? From above most of the animals are outside of it, and cost nothing there.
  const within=sees||((at,r)=>{ball.center.copy(at);ball.radius=r;return sight.intersectsSphere(ball)});
+ // Close to the eye they would cover everything: there they make room.
+ const near=(at,from,to)=>soft(clamp((camera.position.distanceTo(at)-from)/(to-from)));
  const put=(m,i,size,a,b=0,hue=0)=>{q.setFromEuler(e);m.setMatrixAt(i,M.compose(p,q,s.setScalar(size)));m.beast.setXYZW(i,a,b,hue,0)};
  return {
   root,
@@ -172,7 +174,7 @@ export function marvels({group,low,cpu,homes,anchor,camera,clock=serverNow,sees=
     const seat=sit(i,where,k,ray?12*Math.sin(phase):0,ray?6*Math.cos(phase):0);
     o.scale.setScalar(Math.max(.01,seat.k)*o.userData.size);
     o.position.copy(p);o.position.y+=(ray?2.2:.7)*Math.sin(T0*.22+i*1.9);
-    o.visible=(ray||dark>.25)&&seat.k>.01&&within(o.position,12*o.scale.x);
+    const room=sees?1:near(o.position,5,10);o.scale.multiplyScalar(Math.max(.01,room));o.visible=(ray||dark>.25)&&seat.k>.01&&room>.01&&within(o.position,12*o.scale.x);
     if(ray)o.rotation.set(.36+.24*Math.sin(phase*3),Math.atan2(Math.sin(phase),2*Math.cos(phase)),.16*Math.sin(T0*.22+i*1.9+1.57),'YXZ');
    });
    balloons.forEach((m,i)=>{m.visible=light>.02;if(!m.visible)return;const seat=sit(40+i,places.balloons[i],k,7*Math.sin(T0*.021+i*2.1));m.visible=seat.k>.01;m.scale.setScalar(Math.max(.01,seat.k)*m.userData.size);m.position.copy(p);m.position.y+=1.6*Math.sin(T0*.13+i*1.7)+30*(1-soft(clamp(light)));m.rotation.set(0,T0*.03+i,.03*Math.sin(T0*.5+i))});
@@ -181,15 +183,15 @@ export function marvels({group,low,cpu,homes,anchor,camera,clock=serverNow,sees=
     if(dark>.02)for(let i=0;i<many;i++){
      const seat=sit(60+i,places.jellies[i],k,3.4*Math.sin(T0*.045+i*2.3),2*Math.sin(T0*.06+i)),big=(1.55+.65*((i*7)%4)/3)*Math.max(.01,seat.k);
      p.y+=1.5*Math.sin(T0*.11+i)+.22*Math.sin(time.value*1.7+i*1.7-.9);if(!within(p,7*big))continue;
-     e.set(.16*Math.sin(T0*.3+i),0,.2*Math.sin(T0*.23+i*2));for(const m of jellies)put(m,n,big,i*1.7,dark*seat.k,((i*5)%9)/8);n++
+     e.set(.16*Math.sin(T0*.3+i),0,.2*Math.sin(T0*.23+i*2));for(const m of jellies)put(m,n,big,i*1.7,dark*seat.k*near(p,17,25),((i*5)%9)/8);n++
     }
     for(const m of jellies){m.visible=n>0;m.count=n;if(n)m.instanceMatrix.needsUpdate=m.beast.needsUpdate=true}
    }
-   pod.update({homes:homes(),from:at,secs,show:Math.max(dark,light),scale});
+   pod.update({homes:homes(),from:at,secs,show:soft(clamp((dark+light-.1)/.2)),scale});
    if(shards){shards.visible=dark>.02;if(dark>.02){for(let i=0;i<shards.count;i++){const seat=sit(80+i,places.crystals[(i*2+1)%24],k);p.y+=.8*Math.sin(T0*.16+i*2.7);e.set(i+T0*.05*(i%2?1:-1),i*2+T0*.07,i*.7);put(shards,i,(.55+.75*((i*11)%7)/6)*Math.max(.01,seat.k),i,dark*seat.k,((i*5)%8)/7)}shards.instanceMatrix.needsUpdate=shards.beast.needsUpdate=true}}
    if(cranes){cranes.visible=light>.02;if(light>.02){
     const list=homes(),lap=(secs*5.2+20)/270,round=Math.floor(lap),now=list.map(h=>[h.x,h.w,h.deep??h.d,h.fore||0].map(v=>v.toFixed(1))).join('|')+at.toFixed(1)+'/'+round;if(now!==key){key=now;way=flyway(list,{front:list[0].d/2,at,turned:round%2===0,kind:'cranes',course:courseOf(round,977)})}
-    for(let i=0;i<cranes.count;i++){const row=(i+1)>>1,side=i%2?1:-1,along=(lap-round)*270-125-row*2.1;way.place(along,p,w);way.place(along+.8,s);const X=s.x-p.x,Y=s.y-p.y,Z=s.z-p.z;p.addScaledVector(w,side*row*1.75);p.y+=.35*Math.sin(T0*.7+i)+.3*row;e.set(-Math.atan2(Y,Math.hypot(X,Z))*.6,Math.atan2(X,Z),0,'YXZ');put(cranes,i,1.35,i*.9,light*soft(clamp((125-Math.abs(along))/20)),5.2+.5*(i%3))}e.order='XYZ';
+    for(let i=0;i<cranes.count;i++){const row=(i+1)>>1,side=i%2?1:-1,along=(lap-round)*270-125-row*2.1;way.place(along,p,w);way.place(along+.8,s);const X=s.x-p.x,Y=s.y-p.y,Z=s.z-p.z;p.addScaledVector(w,side*row*1.75);p.y+=.35*Math.sin(T0*.7+i)+.3*row;e.set(-Math.atan2(Y,Math.hypot(X,Z))*.6,Math.atan2(X,Z),0,'YXZ');put(cranes,i,1.35,i*.9,light*soft(clamp((125-Math.abs(along))/20))*near(p,9,17),5.2+.5*(i%3))}e.order='XYZ';
     cranes.instanceMatrix.needsUpdate=cranes.beast.needsUpdate=true}}
   },
   end(){pod?.end();flock?.end();bloom?.end();root.removeFromParent();root.traverse(o=>{o.geometry?.dispose();for(const m of [o.material].flat())m?.dispose();if(o.isInstancedMesh)o.dispose()})}
