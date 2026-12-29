@@ -1,7 +1,7 @@
 // Public, plain-text configuration only. Offline profiles retain bundled defaults.
-import {applyNumbers} from './numbers.js?v=bdbba99e609c';
-import {applyLook,recallLook} from './look.js?v=bdbba99e609c';
-import {noticeMark} from './account-settings.js?v=bdbba99e609c';
+import {applyNumbers} from './numbers.js?v=54578ac16deb';
+import {applyLook,recallLook} from './look.js?v=54578ac16deb';
+import {noticeMark} from './account-settings.js?v=54578ac16deb';
 // A place inside a closed game is closed with it.
 const inside={workshop:'farm',orders:'farm',farmQuests:'farm',cargo:'farm',press:'farm',trips:'pets',build:'pets',hatchery:'pets',dive:'fish',decor:'fish',breed:'fish'};
 export const isShut=key=>site.closed.includes(key)||site.closed.includes(inside[key]);

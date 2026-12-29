@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=bdbba99e609c';
-import {kit} from './nest-kit.js?v=bdbba99e609c';
-import {serverNow} from './clock.js?v=bdbba99e609c';
-import {spine,whales} from './nest-whale.js?v=bdbba99e609c';
-import {breeze,dragon,dragonParts,hinge,reach} from './nest-dragon.js?v=bdbba99e609c';
-import {between,flights,flyway,halfTime,headAt,steady} from './nest-flyway.js?v=bdbba99e609c';
+import * as T from './three.module.min.js?v=54578ac16deb';
+import {kit} from './nest-kit.js?v=54578ac16deb';
+import {serverNow} from './clock.js?v=54578ac16deb';
+import {spine,whales} from './nest-whale.js?v=54578ac16deb';
+import {breeze,dragon,dragonParts,hinge,reach} from './nest-dragon.js?v=54578ac16deb';
+import {between,flights,flyway,halfTime,headAt,steady} from './nest-flyway.js?v=54578ac16deb';
 // The travellers of the sky: a golden dragon crosses it by day and roars, a galaxy
 // whale and her calf glide by at night and sing. Both are modelled stretched out
 // straight, nose to +z, and bent along their way in every picture, so the body
@@ -27,7 +27,7 @@ function whaleParts(){
   const sheet=(f,c)=>{for(const s of [1,-1])k.weave((u,w)=>{const p=f(u,w);p[1]+=s*.055*Math.sin(Math.PI*u)*(1-w*.7);return p},low?7:9,low?9:14,c,s*x>0)};
   sheet((u,w)=>{const wide=.98*(1-w)**.55*(.75+.5*w),sweep=-1.5*w*w-.35*w;return [x*(.98+2.5*w),-.52-.62*w,1.18+sweep-u*wide]},top);
   sheet((u,w)=>{const wide=1.05*(1-w)**.6+.02;return [x*2.05*w,.02+.1*w,-5.2-.95*w**1.5+.42*(1-w)-u*wide]},top);
-  k.ball(x*1.0,-.1,1.92,.1,.2,.21,[0xf3fbff,'glow'],12);k.ball(x*1.07,-.09,1.95,.06,.145,.15,[0x04060f,'gloss'],10);k.ball(x*1.115,-.03,2.0,.03,.05,.05,[0xf3fbff,'glow'],8);
+  k.ball(x*.98,.04,1.86,.1,.31,.31,[0xf3fbff,'glow'],12);k.ball(x*1.05,.04,1.88,.07,.26,.26,[0x0a0a20,'gloss'],10);k.ball(x*1.11,.13,1.96,.03,.09,.09,[0xf3fbff,'glow'],8);k.ball(x*1.08,-.36,1.62,.05,.14,.2,0xff9cc4,8);
   // A long mouth that ends in a smile.
   k.tube([[x*.16,-.14,2.86],[x*.62,-.26,2.58],[x*.98,-.46,2.0],[x*1.12,-.42,1.62],[x*1.14,-.28,1.5]],.028,[0xe9f6ff,'glow'],{steps:12,s:5,end:.016})
  }
@@ -103,7 +103,7 @@ export function beasts({group,low,cpu,camera,homes,say,clock=serverNow}){
  // The picture and the camera follow the even clock.
  const moment=(at=flow!==null&&Math.abs(flow-clock())<1500?flow:clock())=>(at-pass.time)/1000*pass.pace;
  function hide(){if(!pass)return;const q=made[pass.kind];if(q){for(const c of q.list)c.mesh.visible=false;if(q.dust){q.dust.mesh.visible=false;q.dust.life.fill(0)}}pass=null}
- const lengths={dragon:27,whale:24};
+ const lengths={dragon:27,whale:20};
  function seen(){
   const P=pass,size=flights[P.kind].size,body=lengths[P.kind]*size;camera.updateMatrixWorld();sight.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   P.way.place(P.way.along(headAt(P.kind,moment()))-body*.45,ball.center);ball.radius=body*.62+3;return sight.intersectsSphere(ball)
@@ -124,7 +124,7 @@ export function beasts({group,low,cpu,camera,homes,say,clock=serverNow}){
   view(to,from,tall){
    if(!pass)return null;
    const P=pass,s=moment(),end=halfTime[P.kind],size=flights[P.kind].size,whale=P.kind==='whale',d=whale?tall?31:25:tall?33:19,head=P.way.along(headAt(P.kind,s));if(Math.abs(s)>end-2.5)return null;
-   P.way.place(head+3,from,w).addScaledVector(w,d);P.way.place(head-(whale?tall?2.7:7:lengths.dragon*size*.45),to);from.y=to.y+d*.2;return (end-2.5-s)/P.pace
+   P.way.place(head+3,from,w).addScaledVector(w,d);P.way.place(head-(whale?tall?2.7:5.4:lengths.dragon*size*.45),to);from.y=to.y+d*.2;return (end-2.5-s)/P.pace
   },
   // Several times a second, also while nothing is drawn.
   tick(){

@@ -1,8 +1,8 @@
-import * as T from './three.module.min.js?v=bdbba99e609c';
-import {items} from './nest-data.js?v=bdbba99e609c';
-import {model} from './nest-models.js?v=bdbba99e609c';
-import {pose} from './nest-motion.js?v=bdbba99e609c';
-import {restSpots} from './nest-seats.js?v=bdbba99e609c';
+import * as T from './three.module.min.js?v=54578ac16deb';
+import {items} from './nest-data.js?v=54578ac16deb';
+import {model} from './nest-models.js?v=54578ac16deb';
+import {pose} from './nest-motion.js?v=54578ac16deb';
+import {restSpots} from './nest-seats.js?v=54578ac16deb';
 // Where a body touches a piece of furniture, measured on its 3D model: how high the
 // cushion is, where it ends, what is behind it, the armrests and the pillow. Nobody
 // writes these numbers down, so a new or changed model fits by itself. Everything is

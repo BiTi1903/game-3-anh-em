@@ -1,8 +1,8 @@
 // The lock on a door that the character level has not opened yet, and the note that
 // this player has seen the map of all doors. Light enough for the lobby to load at once.
-import {symbol} from './symbols.js?v=bdbba99e609c';
-import {isOpen,ladder,openLevel,paced} from './journey.js?v=bdbba99e609c';
-import {levelOf} from './experience.js?v=bdbba99e609c';
+import {symbol} from './symbols.js?v=54578ac16deb';
+import {isOpen,ladder,openLevel,paced} from './journey.js?v=54578ac16deb';
+import {levelOf} from './experience.js?v=54578ac16deb';
 
 // Greys the button and hangs "Cấp n" on it, or takes both away.
 export function seal(button,user,key){

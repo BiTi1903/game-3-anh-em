@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=bdbba99e609c';
+import * as T from './three.module.min.js?v=54578ac16deb';
 // What the animals of the galaxy are made of: a piece of the night sky under a clear
 // skin. Gas and stars lie at several depths and shift against each other when the eye
 // moves, and a constellation is drawn on the flank. Hair, veils and trails are ribbons
@@ -37,10 +37,10 @@ vec3 inside(vec3 p,vec3 look,float t,float lit){
  vec4 deep=gas(r*.24+b.gra*.16+.37);
  float cloud=a.r*.55+b.r*.45,fold=smoothstep(.55,.98,b.b*.62+a.b*.42),dark=smoothstep(.42,.66,deep.g);
  vec3 c=uTone[0]*(.55+.95*lit);
- c+=uTone[1]*(smoothstep(.47,.80,cloud)*(.16+.80*deep.r)+.26*fold*fold);
+ c+=uTone[1]*(smoothstep(.44,.80,cloud)*(.20+.80*deep.r)+.14*fold*fold);
  c+=uTone[2]*(smoothstep(.50,.80,deep.g*.5+b.g*.5)*.74+.08*fold);
  c+=(uTone[1]+uTone[2]+.35)*pow(max(0.,b.b*.55+deep.b*.45),9.)*.95;
- c*=1.-.56*dark*(1.-fold);
+ c*=1.-.26*dark*(1.-fold);
 #ifdef FINE
  vec4 fine=gas(p*1.55+b.xyz*.5);c*=.74+.52*fine.r;c+=uTone[3]*pow(fine.b,8.)*.16;
  c+=starsIn(r*13.,t,.80,.34,px*13.)*vec3(.62,.74,1.)*.8;
@@ -72,18 +72,21 @@ void main(){vec3 n=normalize(vNor),e=normalize(vEye);if(dot(n,e)<0.&&!gl_FrontFa
 #else
   vec2 o=(vRest.zy-uEye.xy)/uEye.z;
 #endif
-  float r=length(o*vec2(1.,1.12)),spark=1.-smoothstep(.10,.24,length(o-vec2(.24,.34)));
-  c=mix(mix(uTone[3],vec3(1.),.25)*1.15,uTone[1]*.9+.12,smoothstep(.40,.72,r));c=mix(vec3(.03,.02,.10),c,smoothstep(.34,.46,r));c=mix(c,vec3(.98,.99,1.),smoothstep(.80,.92,r));
-  c=mix(c,vec3(.10,.07,.24)+(1.-smoothstep(.3,.9,r))*.0+smoothstep(.45,.9,r)*uTone[1]*.35,uDay*.85)+spark*1.2;}
+  // Large, dark and shining, lighter below, and now and then they close.
+  float r=length(o),beat=fract(uTime*.19+vSkin.w*.618),lid=smoothstep(.955,.97,beat)*(1.-smoothstep(.985,1.,beat));
+  c=mix(vec3(.035,.025,.12),mix(uTone[1],uTone[3],smoothstep(-.25,-.8,o.y)),smoothstep(.15,-.75,o.y)*(1.-smoothstep(.74,.84,r))*.92);
+  c=mix(c,vec3(1.),smoothstep(.87,.93,r)*.85);
+  c=mix(c,vec3(1.15),max(1.-smoothstep(.24,.29,length(o-vec2(.26,.34))),max(1.-smoothstep(.10,.14,length(o-vec2(-.30,-.34))),.8*(1.-smoothstep(.05,.09,length(o-vec2(.42,-.18)))))));
+  c=mix(c,mix(uTone[1],vec3(1.),.25+.3*uDay)*.9-.7*(1.-smoothstep(.05,.13,abs(o.y+.25-.35*o.x*o.x)))*(1.-smoothstep(.7,.85,abs(o.x))),lid);}
  else if(kind>.5){float run=.5+.5*sin(vRest.y*7.+vRest.z*4.-uTime*2.6);
-  c=mix(mix(uTone[3],vec3(1.),.52+.4*run),uTone[2]*1.1,edge*.42)*(.80+.24*lit)+gloss*.5;
+  c=mix(mix(vec3(1.,.90,.62),vec3(1.),.35+.4*run),uTone[3],edge*.35)*1.12*(.80+.24*lit)+gloss*.5;
   c=mix(c,mix(vec3(.93,.66,.25),vec3(1.,.93,.66),lit*.75+.25*run)+gloss*.4,uDay);}
  else{
   float line=0.,lips=1.;
 #ifdef FACE
   // The mouth and the nostrils are drawn on.
-  vec2 o=vRest.zy,d=uFace[1]-uFace[0];float u=clamp(dot(o-uFace[0],d)/dot(d,d),0.,1.);lips=length(o-uFace[0]-d*u-vec2(0.,-.012*sin(u*3.14)));float nose=length((o-uFace[2])*vec2(1.,1.3));
-  line=max(1.-smoothstep(.003,.011,lips),(1.-smoothstep(.009,.02,nose))*smoothstep(.2,.5,abs(vRestN.x)));
+  vec2 o=vRest.zy,d=uFace[1]-uFace[0];float u=clamp(dot(o-uFace[0],d)/dot(d,d),0.,1.);lips=length(o-uFace[0]-d*u-uEye.z*vec2(0.,.30*u*u-.42*sin(u*3.14)));float nose=length((o-uFace[2])*vec2(1.,1.3));
+  line=max(1.-smoothstep(.06,.17,lips/uEye.z),(1.-smoothstep(.12,.24,nose/uEye.z))*smoothstep(.2,.5,abs(vRestN.x)));
 #endif
 #ifdef FLAT
   vec2 side=vRest.xz;float facing=smoothstep(.55,.85,vRestN.y);
@@ -92,7 +95,7 @@ void main(){vec3 n=normalize(vNor),e=normalize(vEye);if(dot(n,e)<0.&&!gl_FrontFa
 #endif
   vec2 mark=sign_(side/SPAN,t)*facing;
   if(night>.01){
-   c=inside(p,vLook,t,lit)*(.34+.66*ao)*(.62+.38*lit);
+   c=(inside(p,vLook,t,lit)+uTone[1]*.13*lit)*(.52+.48*ao)*(.70+.36*lit);
    // A small galaxy turns on the haunch.
    vec2 g=(side-uSwirl)*vec2(1.,1.25)/SPAN;float r=length(g),arm=pow(.5+.5*cos(2.*atan(g.y,g.x)+r*24.-uTime*.3),2.2)*exp(-r*r*34.)+exp(-r*r*420.)*1.6;
    c+=arm*facing*mix(vec3(1.,.9,.78),uTone[1]+.2,clamp(r*5.,0.,1.))*.62;
@@ -100,23 +103,33 @@ void main(){vec3 n=normalize(vNor),e=normalize(vEye);if(dot(n,e)<0.&&!gl_FrontFa
    // Light gathers in the folds of the muscles and along the edge.
    c+=pow(1.-ao,2.)*uTone[1]*.22+rim*uTone[3]*.9+pow(edge,1.6)*uTone[2]*.12+pow(edge,8.)*.6*thin;
 #ifdef WHALE
-   // Lines of light down the throat, a pale belly, and lamps in rows along the side.
-   float under=smoothstep(.10,-.45,vRest.y)*smoothstep(-2.6,-.4,vRest.z)*(1.-smoothstep(1.15,1.45,abs(vRest.x))),fold=pow(.5+.5*cos(atan(vRest.x,-vRest.y+.2)*30.),3.);
-   c=mix(c,mix(uTone[0]*1.6,mix(uTone[1],uTone[3],.55)*.95,fold)*(.55+.45*ao)+rim*uTone[3]*.7,under*.72);
-   float wave=.5+.5*sin(vRest.z*1.7-uTime*1.4);for(int i=0;i<3;i++){float h=float(i);vec2 cell=vec2(vRest.z*(3.4+h)+h*.4,(vRest.y-.10-.27*h-.05*sin(vRest.z*1.2+h))*7.);cell.x=fract(cell.x)-.5;
-    c+=(1.-under)*smoothstep(.35,.7,abs(vRestN.x))*smoothstep(-5.2,-3.6,vRest.z)*(1.-smoothstep(1.2,1.8,vRest.z))*(exp(-dot(cell,cell)*70.)*1.1+exp(-dot(cell,cell)*9.)*.18)*mix(uTone[3],vec3(1.),.4)*(.35+.75*wave);}
+   // A pale belly with soft folds, and lamps in a row along the side.
+   float under=smoothstep(.10,-.45,vRest.y)*smoothstep(-2.9,-.6,vRest.z)*(1.-smoothstep(1.3,1.55,abs(vRest.x))),fold=pow(.5+.5*cos(atan(vRest.x,-vRest.y+.2)*18.),4.);
+   c=mix(c,mix(mix(uTone[3],vec3(1.),.25)*.86,uTone[1]*.75,fold)*(.66+.34*ao)+rim*uTone[3]*.4,under*.86);
+   float wave=.5+.5*sin(vRest.z*1.7-uTime*1.4);for(int i=0;i<1;i++){float h=float(i);vec2 cell=vec2(vRest.z*(2.6+h)+h*.4,(vRest.y-.34-.27*h-.05*sin(vRest.z*1.2+h))*7.);cell.x=fract(cell.x)-.5;
+    c+=(1.-under)*smoothstep(.35,.7,abs(vRestN.x))*smoothstep(-3.6,-2.6,vRest.z)*(1.-smoothstep(.5,1.,vRest.z))*(exp(-dot(cell,cell)*70.)*1.1+exp(-dot(cell,cell)*9.)*.18)*mix(uTone[3],vec3(1.),.4)*(.35+.75*wave);}
 #endif
    c+=sheen*(.10+.14*cos(6.283*(edge*1.3+vec3(0.,.33,.67))))+gloss*.42*thin;
   }
+#ifdef BELLY
+  c=mix(c,mix(uTone[3],vec3(1.),.35)*(.72+.26*ao)+rim*uTone[1]*.4,smoothstep(.02,-BELLY,vRest.y)*.72);
+#endif
   if(uDay>.01){
    vec4 a=gas(p*.3+vLook*.1+vec3(0.,0.,t*.01)),b=gas(p*.9+a.xyz*.4);
    vec3 opal=.5+.5*cos(6.283*(edge*.85+vRest.y*.30+vRest.z*.20+a.r*.7+vec3(0.,.33,.67)));
    vec3 d=mix(vec3(.62,.66,.90),vec3(1.,.985,.99),lit*.7+.3*ao)*(.66+.28*ao)*(.86+.14*lit);d=mix(d,d*(.62+.56*opal),.62);
    d=mix(d,mix(uTone[1],vec3(1.),.62),.34*smoothstep(.45,.75,b.r))+pow(b.b,7.)*.20*vec3(1.,.86,.62);
    d=mix(d,vec3(.95,.70,.32),clamp(mark.x*.5+mark.y*.75,0.,.9))+gloss*.4+sheen*.05+rim*vec3(.34,.24,.10);
+#ifdef BELLY
+   d*=mix(vec3(1.,.60,.80),vec3(1.,.93,.96),smoothstep(.12,-BELLY,vRest.y));
+#endif
    c=night>.01?mix(c,d,uDay):d;
   }
-  c=mix(c,uTone[0]*.5+uDay*vec3(.30,.18,.26),line*.85)+(1.-smoothstep(.0,.03,abs(lips-.017)))*.10*uTone[3];
+  c=mix(c,uTone[0]*.4+uDay*vec3(.30,.18,.26),line*.9);
+  // Rosy cheeks.
+#ifndef FLAT
+  vec2 cheek=(vRest.zy-uEye.xy)/uEye.z-CHEEK;c=mix(c,mix(vec3(1.,.42,.66),uTone[3],.12)*(.75+.3*lit),.85*exp(-dot(cheek,cheek)*2.)*smoothstep(.25,.6,abs(vRestN.x)));
+#endif
  }
  gl_FragColor=vec4(c,vSkin.z);}`;
 // While a body comes and goes it is half transparent. Its nearest surface is laid down
@@ -148,6 +161,10 @@ export const ribbonF=`${gasF}uniform vec3 uTone[4];uniform float uTime,uDay;vary
 void main(){float x=vHair.x,v=vHair.y,s=vHair.w;
  float flow=gas(vec3(x*.22+s,v*.62-uTime*.16,s*.37)).r,silk=gas(vec3(x*.95+s*2.,v*.30-uTime*.07,s)).a,far=clamp(fwidth(x)*1.3-.15,0.,1.);silk=mix(silk,.56,far);
  float body=pow(max(0.,1.-x*x),1.4),core=exp(-x*x*22.),k=(1.-smoothstep(.35,1.,v))*smoothstep(0.,.05,v+.02);
+ // Veils that leave a fin come out of nothing, so no edge shows where they start.
+#ifdef LATE
+ k*=smoothstep(0.,LATE,v);
+#endif
  float a=k*(body*(.17+.95*smoothstep(.40,.72,silk)*(.3+flow))+core*(.34-.2*v))*vMore.y;
  vec3 night=mix(mix(uTone[3],vec3(1.),.12),mix(uTone[1],uTone[2],vMore.x),smoothstep(0.,.62,v+.25*(flow-.5)));
  night+=vec3(1.)*pow(max(0.,1.-abs(fract(v*3.-uTime*.35+s)-.5)*9.),2.)*core*.5;

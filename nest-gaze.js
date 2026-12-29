@@ -1,4 +1,4 @@
-import {icon} from './nest-view.js?v=bdbba99e609c';
+import {icon} from './nest-view.js?v=54578ac16deb';
 // Something rare runs or flies past the homes, often behind the player's back. A line
 // at the top says so, and one tap takes the camera to it. The way back is one tap too,
 // and it comes back by itself when the show is over.
@@ -8,7 +8,11 @@ const calls={
   day:['Đàn thú cầu vồng đang chạy qua','Bấm để tới ngắm','Đàn thú chạy dọc dải mây cầu vồng']
  },
  dragon:{day:['Rồng đang lượn quanh đảo','Bấm để tới ngắm','Rồng bay ngang qua đảo']},
- whale:{night:['Cá voi ngân hà đang bơi qua','Bấm để tới ngắm','Cá voi ngân hà bơi giữa trời sao']}
+ whale:{night:['Cá voi ngân hà đang bơi qua','Bấm để tới ngắm','Cá voi ngân hà bơi giữa trời sao']},
+ dolphins:{
+  night:['Đàn cá heo hồng ngân hà đang bơi qua','Bấm để tới ngắm','Đàn cá heo hồng ngân hà nhảy múa giữa trời sao'],
+  day:['Đàn cá heo hồng đang bơi qua','Bấm để tới ngắm','Đàn cá heo hồng nhảy múa giữa trời mây']
+ }
 };
 const enough=9; // seconds that must be left to be worth the way
 export function wordsOf(kind,dark){const q=calls[kind];return q?.[dark?'night':'day']||q?.day||q?.night||null}

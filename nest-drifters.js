@@ -1,6 +1,6 @@
-import * as T from './three.module.min.js?v=bdbba99e609c';
-import {kit} from './nest-kit.js?v=bdbba99e609c';
-import {gasBox,gasF,gasDone,glowing,ribbonF,ribbons,signs,skinF,spread,tones} from './nest-nebula.js?v=bdbba99e609c';
+import * as T from './three.module.min.js?v=54578ac16deb';
+import {kit} from './nest-kit.js?v=54578ac16deb';
+import {gasBox,gasF,gasDone,glowing,ribbonF,ribbons,signs,skinF,spread,tones} from './nest-nebula.js?v=54578ac16deb';
 // The rays and the jellyfish between the stars, as a graphics chip draws them.
 // nest-marvels.js tells where they are and keeps plain ones for devices without a chip.
 const tau=Math.PI*2;
@@ -26,7 +26,7 @@ function rayShape(low){
    for(let i=0;i<13;i++){const w=.10+.066*i,[x,y,z]=wing(.38+.09*Math.sin(i*1.9),w,side,1);k.ball(x,y+.005,z,i%4?.036:.07,.024,i%4?.036:.07,0xffffff,8)}
    for(let i=0;i<5;i++)k.tube([[1.0-.24*i,-.31+.01*i,side*.34],[.95-.24*i,-.27,side*.55],[1.0-.24*i,-.2,side*.72]],.014,0xffffff,{steps:8,s:5,end:.006})
   }});
-  add(2,k=>{for(const side of [-1,1])k.at(1.28,.13,side*.70,{ry:0},()=>k.ball(0,0,0,.13,.13,.075,0xffffff,16))})
+  add(2,k=>{for(const side of [-1,1])k.at(1.24,.17,side*.74,{rx:-side*.35},()=>k.ball(0,0,0,.23,.23,.09,0xffffff,20))})
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('skin',new T.Float32BufferAttribute(skin,2));g.setIndex(idx);return g
 }
@@ -40,18 +40,18 @@ const beat=`uniform float uTime;float own(){return length(modelMatrix[0].xyz);}
 void flap(inout vec3 p,float t){float s=abs(p.z)*.23,tail=max(0.,-p.x-1.9);p.y+=s*(1.32*sin(t-s*1.54+.28*max(p.x,-3.))+.25)*smoothstep(0.,.18,s);p.z*=1.-.08*s*abs(cos(t-s));p.z+=.19*tail*sin(t*.87-tail*1.0);p.y+=.1*tail*cos(t-tail*.9);}`;
 const rayV=`attribute vec2 skin;varying vec3 vRest,vRestN,vNor,vEye,vLook;varying vec4 vSkin;varying float vHue;
 ${beat}
-void main(){vec3 p=position,n=normal;float t=uTime*1.33+own()*4.;
+void main(){vec3 p=position,n=normal;float t=uTime*2.1+own()*4.;
  // The normal turns with the wing: two neighbours are moved along.
  vec3 a=normalize(cross(n,vec3(.31,.2,.93))),b=cross(n,a),q=p+a*.02,r=p+b*.02;flap(p,t);flap(q,t);flap(r,t);n=normalize(cross(q-p,r-p));
  vRest=position;vRestN=normal;vSkin=vec4(skin,1.,own()*2.);vHue=0.;vec4 w=modelMatrix*vec4(p,1.),m=viewMatrix*w;vNor=normalize(normalMatrix*n);vEye=normalize(-m.xyz);vLook=normalize((w.xyz-cameraPosition)*mat3(modelMatrix));gl_Position=projectionMatrix*m;}`;
 const trailV=`attribute vec3 way;attribute vec4 hair,strand;varying vec4 vHair;varying vec2 vMore;
 ${beat}${spread}
-vec3 flow(vec3 p){float v=hair.y,t=uTime*1.4+hair.w,k=v*(.3+.7*v)*strand.w;p.y+=(sin(t-v*4.)*.16+sin(t*1.8-v*7.)*.05)*k;p.z+=cos(t*.8-v*3.6)*.13*k;flap(p,uTime*1.33+own()*4.);return p;}
+vec3 flow(vec3 p){float v=hair.y,t=uTime*1.4+hair.w,k=v*(.3+.7*v)*strand.w;p.y+=(sin(t-v*4.)*.16+sin(t*1.8-v*7.)*.05)*k;p.z+=cos(t*.8-v*3.6)*.13*k;flap(p,uTime*2.1+own()*4.);return p;}
 void main(){vec3 a=(modelViewMatrix*vec4(flow(position),1.)).xyz,b=(modelViewMatrix*vec4(flow(position+way*.04),1.)).xyz;float v=hair.y;vHair=hair;vMore=vec2(strand.z,.9);gl_Position=projectionMatrix*vec4(spread(a,b,hair.x,max(hair.z*own()*(.4+.9*v)*(1.-.5*v*v),-a.z*.0011)),1.);}`;
 const manta=[[1.1,.0,.35,1.0],[.35,1.0,-.5,.55],[-.5,.55,-1.3,1.3],[1.1,.0,.35,-1.0],[.35,-1.0,-.5,-.55],[-.5,-.55,-1.3,-1.3],[-.5,.55,-.5,-.55]].map(l=>l.map(v=>v*.62));
 export function rays({low,time,day}){
  const gas=gasBox(low),shapes=[rayShape(low),rayTrails(low)];
- const uniforms={uTime:time,uDay:day,uGas:{value:gas},uTone:tones([[.02,.05,.24],[.04,.50,.78],[.52,.18,.90],[.50,.92,1]]),uSign:signs(manta),uSwirl:{value:new T.Vector2(-.1,0)},uEye:{value:new T.Vector3(1.28,.13,.13)}},defines={SIGNS:manta.length,SPAN:'1.6',FLAT:1};if(!low)defines.FINE=1;
+ const uniforms={uTime:time,uDay:day,uGas:{value:gas},uTone:tones([[.05,.13,.44],[.12,.58,.90],[.58,.36,.96],[.62,.94,1]]),uSign:signs(manta),uSwirl:{value:new T.Vector2(-.1,0)},uEye:{value:new T.Vector3(1.24,.17,.23)}},defines={SIGNS:manta.length,SPAN:'1.6',FLAT:1};if(!low)defines.FINE=1;
  const coats=[new T.ShaderMaterial({defines,fog:false,toneMapped:false,side:T.DoubleSide,vertexShader:rayV,fragmentShader:skinF,uniforms}),new T.ShaderMaterial({...glowing,vertexShader:trailV,fragmentShader:ribbonF,uniforms})];
  return {
   one(){const [body,trail]=shapes.map((g,i)=>{const o=new T.Mesh(g,coats[i]);o.frustumCulled=false;o.raycast=()=>{};o.renderOrder=i*2;return o});body.add(trail);return body},
