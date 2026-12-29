@@ -1,10 +1,10 @@
 // Fingers, mouse and keys on the picture of the home, and what each of them starts.
-import {items} from './nest-data.js?v=0ab269fc483d';
-import {groundAt,kindAt,lotOf,thick} from './nest-rules.js?v=0ab269fc483d';
-import {keepOn} from './nest-tops.js?v=0ab269fc483d';
-import {carry,hang,ridersOf,settle,spotOf,topOver,trouble} from './nest-hands.js?v=0ab269fc483d';
-import {gleams} from './nest-spells.js?v=0ab269fc483d';
-import {canAct,canRide} from './nest-play.js?v=0ab269fc483d';
+import {items} from './nest-data.js?v=e2d174adef93';
+import {groundAt,kindAt,lotOf,thick} from './nest-rules.js?v=e2d174adef93';
+import {keepOn} from './nest-tops.js?v=e2d174adef93';
+import {carry,hang,ridersOf,settle,spotOf,topOver,trouble} from './nest-hands.js?v=e2d174adef93';
+import {gleams} from './nest-spells.js?v=e2d174adef93';
+import {canAct,canRide} from './nest-play.js?v=e2d174adef93';
 
 export function nestTouch(app){
  const {
@@ -69,7 +69,7 @@ export function nestTouch(app){
   if(it&&useAt(it,e,it.id==='campfire'?'lamp':undefined))return;
   if(q&&gleams(it.id)){ui.scene.cheer(it,'light');tone('nest:spark')}
   const p=q?{x:it.x,z:it.z}:ui.scene.onFloor(e.x,e.y),next=p&&!q&&!ui.scene.view.f&&ui.scene.bridgeAt(p.x,p.z);if(next){app.crossTo(next);return}
-  if(p)ui.scene.go(ui.scene.view.f,p.x,p.z)
+  const f=ui.scene.view.f;if(p&&!ui.scene.go(f,p.x,p.z)&&f!==ui.scene.hero?.f){tone('error');toast('Chưa có cầu thang tới tầng này.')}
  }
  function hands(canvas){
   const fingers=new Map();let act=null,start=null,pair=null,long=0;
