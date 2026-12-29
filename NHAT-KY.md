@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 29/12/2026 · Tổ Ấm: nút trở về hết đứng ở lần bấm đầu (PR 153)
+## 29/12/2026 · Tổ Ấm: nút trở về hết đứng ở lần bấm đầu (PR 154)
 
 - Nguyên nhân thật: khi rời nhà, game dọn cảnh 3D và gặp lỗi ở thú ngân hà (mỗi con dùng hai lớp vật liệu), nên lần bấm đầu dừng giữa chừng và màn hình đứng im, lần hai mới ra sảnh. Chỉ xảy ra khi hình ở mức cao. Đã sửa, và từ nay dù một trò có lỗi lúc dọn thì một lần bấm vẫn ra được.
 - Theo yêu cầu: đang Trang trí, Xây nhà, Sơn sửa thì bấm một lần về Dạo chơi. Đang Dạo chơi thì bấm một lần về sảnh. Thay cho cách của PR 147 là đưa thẳng ra sảnh.

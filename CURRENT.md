@@ -57,7 +57,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
-- Tổ Ấm: nút trở về hết đứng ở lần bấm đầu, từ Trang trí về Dạo chơi rồi ra sảnh (PR 153). Chưa thử trên máy có card đồ họa và điện thoại thật.
+- Tổ Ấm: nút trở về hết đứng ở lần bấm đầu, từ Trang trí về Dạo chơi rồi ra sảnh (PR 154). Chưa thử trên máy có card đồ họa và điện thoại thật.
 - Tổ Ấm: lối đi, cỏ hoa, rào và cổng lớn theo cấp nhà, núi rừng quanh đảo, mười mẫu trong **Thêm → Sân vườn** (PR 152). Chưa thử trên điện thoại thật.
 - Mỗi lúc chỉ một tab chơi được, tab mở sau hỏi rồi mới chuyển (PR 148). Chưa thử trên Safari và điện thoại thật.
 - Đầu game có Lộ trình mở khóa, Tổ Ấm ở trên cùng, mục chưa đủ cấp có ổ khóa. Phim mở đầu tạm ẩn (PR 149). Chưa thử trên điện thoại thật.
