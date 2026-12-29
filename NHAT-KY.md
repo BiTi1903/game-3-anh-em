@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: nút bật tắt đèn cả nhà (PR 173)
+
+- Tắt đèn cả nhà thì tháp, vòm, cửa sổ, cổng, đèn lối đi và đèn viền đảo cũng tắt. Trước đây chỉ đồ đạc tắt, từ PR 172 tháp còn sáng rõ hơn nên nhà trông như chưa tắt.
+- Bật đèn cả nhà thì mọi đèn đều sáng. Trước đây đèn nào từng tắt riêng sẽ bị bỏ lại, bấm bao nhiêu lần cũng không sáng.
+- Nhà bạn bên cạnh tắt đèn thì nhìn sang cũng thấy tối.
+- Đã bấm thử ở nhà cấp 4, 5, 8, 9, 12, màn ngang và dọc, bằng card đồ họa giả lập. Chưa thử trên máy có card đồ họa và điện thoại thật.
+- Máy không có card đồ họa vẽ ban đêm bằng một lớp tối phủ đều nên bật tắt đèn gần như không thấy khác, có từ trước, chưa sửa.
+
 ## 29/12/2026 · Tổ Ấm: đồ họa rõ hơn, vẽ gộp kính, dời nhà nhanh hơn (PR 172)
 
 - Kính của mọi món vẽ gộp thay vì từng tấm. Nhà cấp 14 nhìn từ ngoài từ 345 còn 248 lượt vẽ, nhìn trong nhà từ 282 còn 178.
