@@ -1,6 +1,6 @@
-import * as T from './three.module.min.js?v=08911e8e5001';
-import {grade,place,tilt} from './clay.js?v=08911e8e5001';
-import {group} from './models.js?v=08911e8e5001';
+import * as T from './three.module.min.js?v=db65233fbc1e';
+import {grade,place,tilt} from './clay.js?v=db65233fbc1e';
+import {group} from './models.js?v=db65233fbc1e';
 
 // The land and the home of ranks 3 to 5. Each rank is another place, and not
 // the same meadow with more things on it:

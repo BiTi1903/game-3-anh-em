@@ -1,16 +1,16 @@
-import * as T from './three.module.min.js?v=08911e8e5001';
-import {items,rideSpeed,poolside} from './nest-data.js?v=08911e8e5001';
-import {footprint,kindAt} from './nest-rules.js?v=08911e8e5001';
-import {kit} from './nest-kit.js?v=08911e8e5001';
-import {passengers,available} from './nest-seats.js?v=08911e8e5001';
-import {stir} from './nest-motion.js?v=08911e8e5001';
-import {spells} from './nest-spells.js?v=08911e8e5001';
-import {chores} from './nest-chores.js?v=08911e8e5001';
-import {handOver} from './nest-props.js?v=08911e8e5001';
-import {basins,canSwim,keepIn,leapOf,reachOf,swim} from './nest-basins.js?v=08911e8e5001';
-import {inside} from './nest-tops.js?v=08911e8e5001';
-import {gestures,kneeling,labour,station,stepOf,stepUnder,support} from './nest-work.js?v=08911e8e5001';
-import {openAt,opening,openings} from './nest-open.js?v=08911e8e5001';
+import * as T from './three.module.min.js?v=db65233fbc1e';
+import {items,rideSpeed,poolside} from './nest-data.js?v=db65233fbc1e';
+import {footprint,kindAt} from './nest-rules.js?v=db65233fbc1e';
+import {kit} from './nest-kit.js?v=db65233fbc1e';
+import {passengers,available} from './nest-seats.js?v=db65233fbc1e';
+import {stir} from './nest-motion.js?v=db65233fbc1e';
+import {spells} from './nest-spells.js?v=db65233fbc1e';
+import {chores} from './nest-chores.js?v=db65233fbc1e';
+import {handOver} from './nest-props.js?v=db65233fbc1e';
+import {basins,canSwim,keepIn,leapOf,reachOf,swim} from './nest-basins.js?v=db65233fbc1e';
+import {inside} from './nest-tops.js?v=db65233fbc1e';
+import {gestures,kneeling,labour,station,stepOf,stepUnder,support} from './nest-work.js?v=db65233fbc1e';
+import {openAt,opening,openings} from './nest-open.js?v=db65233fbc1e';
 // Using what stands in the yard: driving, flying, swinging, sliding, swimming.
 // nest-scene.js asks for one frame at a time and nest.js decides what a tap means.
 const pi=Math.PI,tau=pi*2,turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));

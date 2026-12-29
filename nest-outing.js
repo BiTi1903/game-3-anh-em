@@ -1,11 +1,11 @@
-import {items} from './nest-data.js?v=08911e8e5001';
-import {footprint} from './nest-rules.js?v=08911e8e5001';
-import {canRide,canAct,rides} from './nest-play.js?v=08911e8e5001';
-import {isQuiet,nearestOf,offerOf,useOf} from './nest-use.js?v=08911e8e5001';
-import {icon} from './nest-view.js?v=08911e8e5001';
-import {startOf,hornOf} from './nest-acts.js?v=08911e8e5001';
-import {basins} from './nest-basins.js?v=08911e8e5001';
-import {canPlay,freeOnly} from './nest-music.js?v=08911e8e5001';
+import {items} from './nest-data.js?v=db65233fbc1e';
+import {footprint} from './nest-rules.js?v=db65233fbc1e';
+import {canRide,canAct,rides} from './nest-play.js?v=db65233fbc1e';
+import {isQuiet,nearestOf,offerOf,useOf} from './nest-use.js?v=db65233fbc1e';
+import {icon} from './nest-view.js?v=db65233fbc1e';
+import {startOf,hornOf} from './nest-acts.js?v=db65233fbc1e';
+import {basins} from './nest-basins.js?v=db65233fbc1e';
+import {canPlay,freeOnly} from './nest-music.js?v=db65233fbc1e';
 // The buttons of a stroll: one that offers what the piece beside the player is for,
 // and a stick, a horn and a way to get off or stand up again. On foot the stick is
 // there as well, in both views that follow the player.
@@ -22,7 +22,7 @@ export function outings({box,scene,home,free,tone,toast,parked,returned,started,
  function gap(it,h){const p=footprint(it),c=Math.cos(p.a),s=Math.sin(p.a),x=h.x-it.x,z=h.z-it.z;return Math.hypot(Math.max(0,Math.abs(x*c-z*s)-p.w),Math.max(0,Math.abs(x*s+z*c)-p.d))}
  function look(){
   const h=scene.hero;let best=null;
-  if(h&&!h.rest&&!on()&&free())best=nearestOf(home().items,h,(it,kind)=>{if(locked(it))return Infinity;const lift=kind==='ride'&&scene.crowd.lift(it);return lift?Math.hypot(h.x-lift.position.x,h.z-lift.position.z)-.6:gap(it,h)});
+  if(h&&!h.rest&&!on()&&free())best=nearestOf(home().items,h,(it,kind)=>{if(locked(it)||scene.crowd.gone(it))return Infinity;const lift=kind==='ride'&&scene.crowd.lift(it);return lift?Math.hypot(h.x-lift.position.x,h.z-lift.position.z)-.6:gap(it,h)});
   // Beside a bridge the quiet things wait. A vehicle or something to play with does not.
   if(h&&(!on()||riding())&&free()&&(!best||isQuiet(best.id)))best=scene.bridgeNear()||best;
   const deal=best&&!best.side?offerOf(best,h.f,scene.crowd.occupied(best)):null,light=deal&&items[best.id].lamp&&useOf(best.id)!=='lamp',stays=!!best?.side&&borrowed(),said=deal?deal.say+deal.name+best.off:stays?'stays':'';

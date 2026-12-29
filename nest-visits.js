@@ -1,14 +1,14 @@
 // Visits: finding friends, calling on them, and the neighbours over the bridge.
-import {knownFriends,rememberFriend} from './known-friends.js?v=08911e8e5001';
-import {walkways} from './nest-walk.js?v=08911e8e5001';
-import {decode,lotOf} from './nest-rules.js?v=08911e8e5001';
-import * as view from './nest-view.js?v=08911e8e5001';
-import {portals} from './nest-data.js?v=08911e8e5001';
-import {openSky} from './nest-weather.js?v=08911e8e5001';
-import {neighbourhood} from './nest-neighbours.js?v=08911e8e5001';
-import {offlineTime} from './plaza.js?v=08911e8e5001';
-import {cover,sips} from './nest-loading.js?v=08911e8e5001';
-import {warp} from './nest-warp.js?v=08911e8e5001';
+import {knownFriends,rememberFriend} from './known-friends.js?v=db65233fbc1e';
+import {walkways} from './nest-walk.js?v=db65233fbc1e';
+import {decode,lotOf} from './nest-rules.js?v=db65233fbc1e';
+import * as view from './nest-view.js?v=db65233fbc1e';
+import {portals} from './nest-data.js?v=db65233fbc1e';
+import {openSky} from './nest-weather.js?v=db65233fbc1e';
+import {neighbourhood} from './nest-neighbours.js?v=db65233fbc1e';
+import {offlineTime} from './plaza.js?v=db65233fbc1e';
+import {cover,sips} from './nest-loading.js?v=db65233fbc1e';
+import {warp} from './nest-warp.js?v=db65233fbc1e';
 
 export function nestVisits(app){
  const {ui,name,profile,tone,toast,esc,offline,visit,find,mine,free,picture,count,bar,dock,drawer,setMode,skyline,furnish,openSheet,shut,visitor,box}=app;
@@ -217,10 +217,19 @@ export function nestVisits(app){
   }
   later(100)
  }
+ // The owner has just got off. The save with the new place comes seconds later.
+ function parkedAt(id,[kind,x0,z0,x,z,r,y,t]){
+  if(ui.ctx.kind!=='guest'||ui.ctx.id!==id)return;
+  const it=ui.home.items.find(o=>o.id===kind&&!o.f&&Math.abs(o.x-x0)<.01&&Math.abs(o.z-z0)<.01);
+  if(!it||ui.scene.playing?.kind==='ride'&&ui.scene.playing.it===it)return;
+  Object.assign(it,{x,z,r,y});if(t)it.t=t;else delete it.t;
+  ui.last=picture();ui.scene.refresh('items')
+ }
  function refreshGuest(nest,who){
   const {scene}=ui,{level,score,shine,finds,bridge,locked,plan}=nest;
   app.lockTo(locked||'');
-  const layout=level!==ui.level||JSON.stringify(plan)!==ui.last;
+  // Against what stands here now, not what was loaded once: a piece may have moved since.
+  const layout=level!==ui.level||JSON.stringify(plan)!==app.picture();
   const stars=JSON.stringify(shine)!==JSON.stringify(ui.ctx.shine);
   Object.assign(ui.ctx,{score,shine,finds,bridge,name:who});
   if(layout){
@@ -284,5 +293,5 @@ export function nestVisits(app){
   ui.last=picture();ui.scene.walkOn(n,ui.home,ui.level);ui.scene.setAir(openSky(),{calm:false});count();
   app.askHearts();dock();bar();drawer();visitor();skyline();tone('bloom');toast(app.whyLocked()||(n.id?'Bạn đang ở nhà '+n.who+'. Qua cầu để về.':'Về tới nhà rồi!'));nextDoor()
  }
- return {friendHomes,changedHome,findFriends,searchFriends,callOn,teleport,goBack,nextDoor,crossTo,borrowed};
+ return {friendHomes,changedHome,parkedAt,findFriends,searchFriends,callOn,teleport,goBack,nextDoor,crossTo,borrowed};
 }

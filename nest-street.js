@@ -1,18 +1,19 @@
-import * as T from './three.module.min.js?v=08911e8e5001';
-import {bridges,items,isStair} from './nest-data.js?v=08911e8e5001';
-import {kit} from './nest-kit.js?v=08911e8e5001';
-import {model} from './nest-models.js?v=08911e8e5001';
-import {bodyOf} from './nest-motion.js?v=08911e8e5001';
-import {islandSteps,buildFloor,buildWalls,buildRoof,lampPicture,dayPicture,tallRule,wallSides,freeGroup} from './nest-build.js?v=08911e8e5001';
-import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=08911e8e5001';
-import {leafy,roofPicture} from './nest-sky.js?v=08911e8e5001';
-import {loadClay} from './nest-sculpt.js?v=08911e8e5001';
-import {dimmed,flood,isDark} from './nest-dusk.js?v=08911e8e5001';
-import {buildMeadow,yardGlow} from './nest-meadow.js?v=08911e8e5001';
-import {deeper} from './nest-fronts.js?v=08911e8e5001';
-import {cornerMesh} from './nest-season.js?v=08911e8e5001';
-import {stageOf} from './nest-finds.js?v=08911e8e5001';
-import {sips} from './nest-loading.js?v=08911e8e5001';
+import * as T from './three.module.min.js?v=db65233fbc1e';
+import {bridges,items,isStair,rideSpeed} from './nest-data.js?v=db65233fbc1e';
+import {vehicleAt} from './nest-seats.js?v=db65233fbc1e';
+import {kit} from './nest-kit.js?v=db65233fbc1e';
+import {model} from './nest-models.js?v=db65233fbc1e';
+import {bodyOf} from './nest-motion.js?v=db65233fbc1e';
+import {islandSteps,buildFloor,buildWalls,buildRoof,lampPicture,dayPicture,tallRule,wallSides,freeGroup} from './nest-build.js?v=db65233fbc1e';
+import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=db65233fbc1e';
+import {leafy,roofPicture} from './nest-sky.js?v=db65233fbc1e';
+import {loadClay} from './nest-sculpt.js?v=db65233fbc1e';
+import {dimmed,flood,isDark} from './nest-dusk.js?v=db65233fbc1e';
+import {buildMeadow,yardGlow} from './nest-meadow.js?v=db65233fbc1e';
+import {deeper} from './nest-fronts.js?v=db65233fbc1e';
+import {cornerMesh} from './nest-season.js?v=db65233fbc1e';
+import {stageOf} from './nest-finds.js?v=db65233fbc1e';
+import {sips} from './nest-loading.js?v=db65233fbc1e';
 // The islands beside a home and the bridges that lead to them. A home stands in
 // the middle of its own world, so a player who crosses is moved, together with
 // the camera, by the distance between the two homes and never notices.
@@ -149,7 +150,9 @@ function house(out,{home,level,finds,shine},at,{low,cpu,paint}){
   const wall=kindAt(it)==='w'?wallOf(home,it):null;
   if(wall)key=[wall.d,wall.d?wall.x:wall.z,...sides(rooms[it.f],wall).map(r=>r?.inside?1:0)].join('');
   // The four quarters of a yard apart, so that a phone skips those out of the picture.
-  key=[where,it.f,lid,key,where==='out'?+(it.x>0)+2*(it.z>0):0].join();if(!groups.has(key))groups.set(key,{where,f:it.f,lid:lid<lot.floors?lid:99,wall,list:[]});groups.get(key).list.push(it)
+  key=[where,it.f,lid,key,where==='out'?+(it.x>0)+2*(it.z>0):0,
+   // A vehicle by itself: it is out of sight while somebody drives it.
+   Object.hasOwn(rideSpeed,it.id)?it.n:''].join();if(!groups.has(key))groups.set(key,{where,f:it.f,lid:lid<lot.floors?lid:99,wall,list:[]});groups.get(key).list.push(it)
  }
  // Where the camera stands, for the walls of the floor in view.
  const lines=home.floors.map(q=>wallSides(q.walls)),floorOf=v=>v.out?lot.floors-1:Math.min(v.f,top);
@@ -174,11 +177,13 @@ function house(out,{home,level,finds,shine},at,{low,cpu,paint}){
    if(v.out)build.push(['roof'+g,()=>buildRoof(home,g,rooms,options)])
   }
   if(v.season)build.push(['corner'+v.season,()=>cornerMesh(home,level,v.season,stageOf(finds,v.season),options)||new T.Group()]);
-  return {build,fill:[...groups].filter(([,q])=>v.out?q.where==='out':q.f<=f&&f<q.lid&&(!q.wall||q.f<f||rule(q.wall)))}
+  return {build,fill:[...groups].filter(([,q])=>!missing.has(q.list[0])&&(v.out?q.where==='out':q.f<=f&&f<q.lid&&(!q.wall||q.f<f||rule(q.wall))))}
  }
  const dark=isDark(home),put=(key,o,on)=>{if(dark&&!groups.has(key))dimmed(o,paint,true);o.traverse(q=>{q.castShadow=false;q.raycast=()=>{}});o.visible=on;o.name=key;made.set(key,o);out.add(o);still(o)};
- let whole=false;
+ let whole=false,missing=new Set(),told='';
  return {
+  // Which vehicles are not in their places. True when that has changed.
+  miss(list){const key=list.join('|');if(key===told)return false;told=key;missing=new Set(list.map(q=>vehicleAt(home.items,...q)));return true},
   maps:null,sides:v=>sideOf(v).key,
   paintMaps(){const box=mapBox(lot,home);const rows=risen(home,level);this.maps={rows,box,lamp:lampPicture({...home,items:[...home.items,...yardGlow(home,level,rooms[0])]},rows,box,0),roof:roofPicture(home,rows,box,rooms),day:flood(dayPicture(home,rows,box,rooms),!isDark(home))}},
   // Until the new pieces are ready the old ones stay. False when nobody waits any more.
@@ -233,6 +238,7 @@ export function street({world,extras,low,cpu,paint,level,changed,redraw}){
   // How the home in the middle is looked at: {out,walls,f,season} with the place of
   // the camera from above, `cam`, or its turn behind the player, `face`.
   view(v){const key=(v.season||'')+(v.out?'out':v.f+v.walls+(v.walls==='cut'?this.sides(v):''));if(key===looked)return;looked=key;sight=v;if(list.length)work()},
+  miss(listOf){let was=false;for(const n of list)was=n.house.miss(listOf(n.id||''))||was;if(was)work()},
   sides:v=>shown?list.map(n=>n.house.sides(v)).join('|'):'',
   // The maps of the homes in sight, in the world of the home in the middle.
   maps:()=>shown?list.filter(n=>n.house.maps).map(n=>{const {box,...rest}=n.house.maps;return {...rest,box:{...box,x:box.x+n.x,z:box.z+n.dz}}}):[],

@@ -1,18 +1,18 @@
-import {companionMotion,walkingLook} from './nest-companions.js?v=08911e8e5001';
-import * as T from './three.module.min.js?v=08911e8e5001';
-import {animatePet,petBounds} from './pets.js?v=08911e8e5001';
-import {items} from './nest-data.js?v=08911e8e5001';
-import {model} from './nest-models.js?v=08911e8e5001';
-import {bodyOf,stir} from './nest-motion.js?v=08911e8e5001';
-import {person,sunlit} from './nest-paint.js?v=08911e8e5001';
-import {capacity,occupied} from './nest-seats.js?v=08911e8e5001';
-import {canRide,driverFit,acts,grounded,limbs,takeSeat} from './nest-play.js?v=08911e8e5001';
-import {restFit} from './nest-fit.js?v=08911e8e5001';
-import {stepOf,stepUnder} from './nest-work.js?v=08911e8e5001';
-import {openAt,opening} from './nest-open.js?v=08911e8e5001';
-import {breathe,doze,easer,joints,repose,rock,rocked,rocks,tuckIn} from './nest-body.js?v=08911e8e5001';
-import {handOver} from './nest-props.js?v=08911e8e5001';
-import {carry,liftAt} from './nest-lift.js?v=08911e8e5001';
+import {companionMotion,walkingLook} from './nest-companions.js?v=db65233fbc1e';
+import * as T from './three.module.min.js?v=db65233fbc1e';
+import {animatePet,petBounds} from './pets.js?v=db65233fbc1e';
+import {items} from './nest-data.js?v=db65233fbc1e';
+import {model} from './nest-models.js?v=db65233fbc1e';
+import {bodyOf,stir} from './nest-motion.js?v=db65233fbc1e';
+import {person,sunlit} from './nest-paint.js?v=db65233fbc1e';
+import {capacity,occupied,vehicleAt} from './nest-seats.js?v=db65233fbc1e';
+import {canRide,driverFit,acts,grounded,limbs,takeSeat} from './nest-play.js?v=db65233fbc1e';
+import {restFit} from './nest-fit.js?v=db65233fbc1e';
+import {stepOf,stepUnder} from './nest-work.js?v=db65233fbc1e';
+import {openAt,opening} from './nest-open.js?v=db65233fbc1e';
+import {breathe,doze,easer,joints,repose,rock,rocked,rocks,tuckIn} from './nest-body.js?v=db65233fbc1e';
+import {handOver} from './nest-props.js?v=db65233fbc1e';
+import {carry,liftAt} from './nest-lift.js?v=db65233fbc1e';
 // The other players: in this home and in the homes beside it. nest-meet.js says
 // who comes, where they are and when they leave. Here they get a body that walks,
 // sits, rides and plays just as its owner does on another screen.
@@ -20,7 +20,7 @@ const turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),fine=v=>Math.round(v*1000)/100
 // What somebody looks like now, as plain numbers: the kind (0 on foot, 1 sitting,
 // 2 lying, 3 busy with something), the floor, the place and the way they face.
 // Busy people add how the body is turned, how every joint is bent, and the
-// vehicle they are on.
+// vehicle they are on, with its stars.
 export function poseOf(hero,now){
  const {actor,rest}=hero,a=actor.a,busy=now||(hero.gesture||hero.dance)&&!hero.path.length;
  if(!busy){
@@ -31,7 +31,7 @@ export function poseOf(hero,now){
  if(!now)return {p:p.map(fine),it:null};
  if(!now.b)return null;
  const {it,b}=now,{run,rev,gait,steer}=b.userData.trip,was=now.foreign?{x:999,z:999}:now.was||it,r=b.rotation;
- return {p:[...p,...b.position.toArray(),r.x,turn(r.y),r.z,run,rev,gait,steer].map(fine),it:[it.id,it.c,it.s,fine(was.x),fine(was.z),...now.seat===undefined?[]:[now.seat]]}
+ return {p:[...p,...b.position.toArray(),r.x,turn(r.y),r.z,run,rev,gait,steer].map(fine),it:[it.id,it.c,it.s,fine(was.x),fine(was.z),...now.seat===undefined?[]:[now.seat,...canRide(it.id)?[b.userData.star||0]:[]]]}
 }
 // The name over somebody's head, as wide as the name.
 function tag(text){
@@ -77,12 +77,12 @@ export function company(host){
   if(!evict)closeTap(q);tidy(q);if(q.actor){handOver(q.actor);tuckIn(q.actor,null)}
   if(q.root){host.kit().clear(q.root);q.root.removeFromParent()}
   if(q.sign){q.sign.material.map.dispose();q.sign.material.dispose();q.sign.removeFromParent()}
-  unride(q,!evict);q.root=q.actor=q.sign=q.dog=q.steps=q.ease=q.pose=null;host.changed()
+  unride(q);q.root=q.actor=q.sign=q.dog=q.steps=q.ease=q.pose=null;host.changed()
  }
- function unride(q,park=true){
+ // The piece itself stays where it was. Only its owner says that it stands elsewhere
+ // now (`parked` in nest-meet.js): a place guessed here would no longer match theirs.
+ function unride(q){
   const w=q.ride;if(!w)return;
-  // The owner leaves it where it now stands. After a guest it is back in its place.
-  if(park&&w.it&&q.id===here)Object.assign(w.it,{x:w.b.position.x,z:w.b.position.z,y:0,r:(Math.round(w.b.rotation.y*180/Math.PI)+360)%360});
   w.b.removeFromParent();q.ride=null;host.parked()
  }
  // What somebody takes along while they are busy: the step under their feet, the
@@ -137,28 +137,37 @@ export function company(host){
   q.from=q.now&&Math.hypot(q.now[2]-p[2],q.now[3]-p[3],q.now[4]-p[4])<5?q.now:p;q.to=p;q.it=it||null;q.since=0
  }
  function leave(id){const q=crowd.get(id);if(q){undress(q);crowd.delete(id)}}
+ // The piece of this home that somebody uses, matched once per floor and position
+ // and not once per animation frame.
+ function fixtureOf(q){
+  const list=q.at===here&&host.home().items,old=q.fixture,[id,,,x,z]=q.it,f=q.to[1];
+  if(!list)return q.fixture=null;
+  if(old&&old.list===list&&old.id===id&&old.f===f&&old.x===x&&old.z===z&&old.it&&host.bodies.has(old.it.n))return old;
+  let it=list.find(v=>v.id===id&&v.f===f&&Math.abs(x-v.x)<.01&&Math.abs(z-v.z)<.01);
+  // The owner knows where it stood. This copy of the home is behind, so it follows:
+  // otherwise the old one stays in the yard and somebody else could drive it.
+  if(!it&&q.id===here&&driver(q)&&Math.abs(x)<900){
+   it=vehicleAt(list,id,x,z,v=>host.ridden()!==host.bodies.get(v.n)&&![...crowd.values()].some(o=>o!==q&&o.at===here&&o.it&&occupied(o.it,o.to?.[1],v.id,v.x,v.z,v.f)));
+   if(it){Object.assign(it,{x,z});host.parked()}
+  }
+  return q.fixture={list,id,f,x,z,it}
+ }
  // The vehicle under somebody. The one that is parked here stays hidden meanwhile.
  function drive(q,p,o,t){
-  const [id,c,s,x,z]=q.it,inside=q.at===here,ride=canRide(id);
+  const [id,c,s,,,,star=0]=q.it,ride=canRide(id);
   // Only the driver draws a vehicle. A passenger sends their own seated pose.
   if(ride&&q.it[5]>0){unride(q);return}
-  // Match a fixture once per floor/position, not once per animation frame.
-  const list=inside&&host.home().items,old=q.fixture;
-  if(!list)q.fixture=null;
-  else if(!old||old.list!==list||old.id!==id||old.f!==p[1]||old.x!==x||old.z!==z||!old.it||!host.bodies.has(old.it.n)){
-   const it=list.find(v=>v.id===id&&v.f===p[1]&&Math.abs(x-v.x)<.01&&Math.abs(z-v.z)<.01);
-   q.fixture={list,id,f:p[1],x,z,it}
-  }
-  const real=q.fixture?.it,b=real&&host.bodies.get(real.n);
+  const real=fixtureOf(q)?.it,b=real&&host.bodies.get(real.n);
   if(!ride){
    // A swing or a wheel goes round here as well.
    if(b&&host.ridden()!==b){b.userData.trip={run:p[32],rev:p[33],gait:p[34],steer:p[35]};stir(b,t)}
    if(b&&q.it.length===6&&acts[id]?.do==='ride')takeSeat(q.actor.a,b,id,q.it[5],driverFit(id,s));
    unride(q);return
   }
-  if(q.ride?.key!==id+':'+c+':'+s){
-   unride(q);const g=model(id,Number.isInteger(c)?c:0,low?.75:1);if(g.wait)return;
-   q.ride={key:id+':'+c+':'+s,b:bodyOf(g,key=>key==='glass'?paint.glass:paint.solid,{plain:true}),real:null,it:null};q.ride.b.rotation.order='YXZ';q.ride.b.scale.setScalar(Math.min(300,Math.max(30,s))/100);world.add(q.ride.b);host.changed()
+  const key=[id,c,s,star].join(':');
+  if(q.ride?.key!==key){
+   unride(q);const g=model(id,Number.isInteger(c)?c:0,low?.75:1,false,star);if(g.wait)return;
+   q.ride={key,b:bodyOf(g,key=>key==='glass'?paint.glass:paint.solid,{plain:true}),real:null,it:null};q.ride.b.rotation.order='YXZ';q.ride.b.scale.setScalar(Math.min(300,Math.max(30,s))/100);world.add(q.ride.b);host.changed()
   }
   const w=q.ride,taken=b&&host.ridden()!==b?b:null;if(taken!==w.real){w.real=taken;w.it=taken?real:null;host.parked()}
   w.b.visible=q.root.visible;w.b.position.set(p[26]+o.x,p[27],p[28]+o.z);w.b.rotation.set(p[29],p[30],p[31]);w.b.userData.trip={run:p[32],rev:p[33],gait:p[34],steer:p[35]};stir(w.b,t)
@@ -190,16 +199,21 @@ export function company(host){
   }
   return null
  }
+ // Vehicles that an owner has driven to another home: home -> [id,x,z].
+ const trips=new Map();
+ const gone=it=>{const w=trips.get(here);return !!w&&w[0]===it.id&&vehicleAt(host.home().items,...w)===it};
  const visible=[];
  function frame(dt,t){
   visible.length=0;
   const eye=host.eye?.(),active=host.active?.();
   for(const q of crowd.values()){
    const o=offset(q.at),p=q.to;
+   // Before the driver is dressed or in view, so that nobody takes the parked one.
+   if(p&&q.at===here&&driver(q))fixtureOf(q);
    if(!o||!p||!host.shown(p[1],q.at===here?null:q.at)){
     if(q.root?.visible){q.root.visible=false;host.changed()}tidy(q);
     if(q.sign)q.sign.visible=false;
-    if(q.ride)unride(q,false);
+    if(q.ride)unride(q);
     continue
    }
    const same=active&&q.it&&q.at===here&&occupied(q.it,p[1],active.id,active.x,active.z,active.f);
@@ -268,6 +282,15 @@ export function company(host){
   guests:()=>on?[...crowd.values()].filter(q=>q.at===here&&q.root?.visible&&q.now).map(q=>({x:q.now[2],y:q.now[3],z:q.now[4]})):[],
   // A parked vehicle that somebody is driving elsewhere.
   lift,
+  // The owner is out with it, in another home. Nothing stands here until they are back.
+  gone,
+  away(home,what){if(what)trips.set(home,what);else trips.delete(home);host.parked()},
+  forget(keeps){for(const home of [...trips.keys()])if(!keeps(home))trips.delete(home);host.parked()},
+  // The vehicles of a home that are not in their places, for the homes next door.
+  outOf(home){
+   const list=[...crowd.values()].filter(q=>q.at===home&&driver(q)&&Math.abs(q.it[3])<900).map(({it})=>[it[0],it[3],it[4]]);
+   if(trips.has(home))list.push(trips.get(home));return list
+  },
   occupied(it){
    let mask=0;
    if(on)for(const q of crowd.values())if(q.at===here&&q.it)mask|=occupied(q.it,q.to?.[1],it.id,it.x,it.z,it.f);
@@ -278,7 +301,7 @@ export function company(host){
   get here(){return here},
   takes:b=>[...crowd.values()].some(q=>q.ride?.real===b),
   loose:()=>[...crowd.values()].flatMap(q=>[q.root,q.ride?.b,q.work?.open?.body,q.chair]).filter(Boolean),
-  clear(){for(const id of [...crowd.keys()])leave(id)},
+  clear(){for(const id of [...crowd.keys()])leave(id);trips.clear()},
   get list(){return [...crowd.values()].map(({id,name,at,actor,root,now})=>({id,name,at,dressed:!!actor,shown:!!root?.visible,now}))}
  }
 }

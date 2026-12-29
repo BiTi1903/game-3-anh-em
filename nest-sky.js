@@ -1,18 +1,18 @@
-import * as T from './three.module.min.js?v=08911e8e5001';
-import {hours,lamps,outside,surroundings} from './nest-paint.js?v=08911e8e5001';
-import {glare} from './nest-motion.js?v=08911e8e5001';
-import {kit} from './nest-kit.js?v=08911e8e5001';
-import {items} from './nest-data.js?v=08911e8e5001';
-import {cell,storey} from './nest-rules.js?v=08911e8e5001';
-import {serverNow} from './clock.js?v=08911e8e5001';
-import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=08911e8e5001';
-import {halfTime,timedBy} from './nest-flyway.js?v=08911e8e5001';
-import {orbs} from './nest-orbs.js?v=08911e8e5001';
-import {cloudField} from './nest-clouds.js?v=08911e8e5001';
-import {horizon} from './nest-horizon.js?v=08911e8e5001';
-import {beasts} from './nest-beasts.js?v=08911e8e5001';
-import {river} from './nest-river.js?v=08911e8e5001';
-import {marvels} from './nest-marvels.js?v=08911e8e5001';
+import * as T from './three.module.min.js?v=db65233fbc1e';
+import {hours,lamps,outside,surroundings} from './nest-paint.js?v=db65233fbc1e';
+import {glare} from './nest-motion.js?v=db65233fbc1e';
+import {kit} from './nest-kit.js?v=db65233fbc1e';
+import {items} from './nest-data.js?v=db65233fbc1e';
+import {cell,storey} from './nest-rules.js?v=db65233fbc1e';
+import {serverNow} from './clock.js?v=db65233fbc1e';
+import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=db65233fbc1e';
+import {halfTime,timedBy} from './nest-flyway.js?v=db65233fbc1e';
+import {orbs} from './nest-orbs.js?v=db65233fbc1e';
+import {cloudField} from './nest-clouds.js?v=db65233fbc1e';
+import {horizon} from './nest-horizon.js?v=db65233fbc1e';
+import {beasts} from './nest-beasts.js?v=db65233fbc1e';
+import {river} from './nest-river.js?v=db65233fbc1e';
+import {marvels} from './nest-marvels.js?v=db65233fbc1e';
 // Sun, moon, clouds, rain, snow and fog around a home. nest-weather.js says
 // what the sky is like; this file turns it into light and draws what falls.
 const tau=Math.PI*2,mix=(a,b,u)=>a+(b-a)*u,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);

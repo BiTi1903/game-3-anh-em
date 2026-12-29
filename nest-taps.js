@@ -1,14 +1,14 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels,portals,bridges} from './nest-data.js?v=08911e8e5001';
-import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=08911e8e5001';
-import {judge} from './nest-orders.js?v=08911e8e5001';
-import * as view from './nest-view.js?v=08911e8e5001';
-import {kindOf,lacks} from './nest-price.js?v=08911e8e5001';
-import {site} from './site.js?v=08911e8e5001';
-import {cover} from './nest-loading.js?v=08911e8e5001';
-import {isShare,mostAllowed,shares} from './nest-share.js?v=08911e8e5001';
-import {knownFriends} from './known-friends.js?v=08911e8e5001';
-import {modes,views} from './nest-page.js?v=08911e8e5001';
+import {items,levels,portals,bridges} from './nest-data.js?v=db65233fbc1e';
+import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=db65233fbc1e';
+import {judge} from './nest-orders.js?v=db65233fbc1e';
+import * as view from './nest-view.js?v=db65233fbc1e';
+import {kindOf,lacks} from './nest-price.js?v=db65233fbc1e';
+import {site} from './site.js?v=db65233fbc1e';
+import {cover} from './nest-loading.js?v=db65233fbc1e';
+import {isShare,mostAllowed,shares} from './nest-share.js?v=db65233fbc1e';
+import {knownFriends} from './known-friends.js?v=db65233fbc1e';
+import {modes,views} from './nest-page.js?v=db65233fbc1e';
 
 export function nestTaps(app){
  const {
@@ -80,7 +80,7 @@ export function nestTaps(app){
    if(!ui.guide.on)toast(views[next].name+' · '+views[next].hint)
   },
   pets(){
-   const on=ui.state.look.pets=!ui.state.look.pets;remember();ui.scene.pets(pack());
+   const on=ui.state.look.pets=!ui.state.look.pets;remember();ui.scene.pets(pack());app.tellPets();
    if(on&&ui.scene.hero)gatherPets()
    tone(on?'pan:take':'pan:place');side();toast(on?'Pet ra chơi cùng bạn.':'Pet ở nhà nghỉ, không đi theo nữa.')
   },
