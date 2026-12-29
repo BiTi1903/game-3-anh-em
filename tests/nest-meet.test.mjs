@@ -196,7 +196,32 @@ test('A party is told to guests and neighbours, opens the things for all, and en
  // Whoever comes later, or lives next door, hears of it once.
  cy.say({at:'',by:[a],p:stand()});assert.equal(word(cy).length,1);cy.say({at:a,by:[''],p:stand()});assert.equal(word(cy).length,0);
  bo.say({works:7});bo.say({works:8});assert.deepEqual(word(ann),[{works:7,at:''}]);assert.deepEqual(word(cy),[{works:7,at:a}]);
- ann.say({party:0});assert.deepEqual(word(bo),[{party:0,at:a}]);bo.take();assert.notEqual(bo.told.at(-1)[0],'');assert.equal(s.nest.feasting(a),false)
+ ann.say({party:0});assert.deepEqual(word(bo),[{party:0,at:a,heat:0}]);bo.take();assert.notEqual(bo.told.at(-1)[0],'');assert.equal(s.nest.feasting(a),false)
+});
+
+test('A party of a rank needs to be owned, and begins with it once the purchase is saved',t=>{
+ const s=street(t),ann=s.join(a,'Ân'),bo=s.join(b),party=ws=>ws.take().filter(d=>'party' in d);
+ ann.say({at:'',by:[],p:stand()});bo.say({at:a,by:[],p:stand()});bo.take();
+ ann.say({party:600,kind:'toString'});assert.equal(party(bo).length,0);
+ ann.say({party:600,kind:'neon'});assert.equal(party(bo)[0].kind,'home','not hers yet');
+ s.nest.changed(a,'neon');const [d]=party(bo);assert.equal(d.kind,'neon');assert.equal(d.at,a);assert.ok(d.party>590000);
+ s.nest.changed(a,'neon,royal');assert.equal(party(bo).length,0);
+ const cy=s.join(c);cy.say({at:a,by:[],p:stand()});assert.equal(party(cy)[0].kind,'neon')
+});
+
+test('Guests cheer, the host alone gives cues, and all together set off the big show',t=>{
+ const s=street(t),ann=s.join(a,'Ân',{galas:['royal']}),bo=s.join(b),cy=s.join(c),of=(ws,key)=>ws.take().filter(d=>key in d);
+ let now=Date.now();t.mock.method(Date,'now',()=>now);
+ ann.say({at:'',by:[],p:stand()});bo.say({at:a,by:[],p:stand()});cy.say({at:'',by:[a],p:stand()});
+ bo.say({cheer:0});assert.equal(of(ann,'cheer').length,0,'no party yet');
+ ann.say({party:600,kind:'royal',need:2});for(const p of [ann,bo,cy])p.take();
+ bo.say({cheer:0});bo.say({cheer:1});assert.deepEqual(ann.take(),[{cheer:0,by:b,at:''},{heat:25,at:''}]);assert.deepEqual(cy.take(),[],'next door hears nothing');
+ now+=1000;for(const d of [{cheer:99},{cheer:-1},{cheer:'0'},{cue:'jets',v:1}])bo.say(d);assert.deepEqual(ann.take(),[]);
+ for(const d of [{cue:'boom',v:1},{cue:'shell',v:9},{cue:'shell',v:-1},{cue:'tint'}])ann.say(d);bo.take();assert.deepEqual(cy.take(),[]);
+ ann.say({cue:'shell',v:13});assert.deepEqual(bo.take(),[{cue:'shell',v:13,at:a},{heat:50,at:a}]);assert.deepEqual(cy.take(),[{cue:'shell',v:13,at:a}]);
+ now+=1000;bo.say({cheer:2});now+=1000;bo.say({cheer:2});
+ const show=bo.take().at(-1);assert.equal(show.heat,0);assert.ok(Number.isInteger(show.show));assert.deepEqual(cy.take(),[{...show}]);
+ now+=1000;bo.say({cheer:2});assert.equal(bo.take().at(-1).heat,25,'and from the start again')
 });
 
 test('A party goes on while its owner is out, also after the object has rested, and is told when they are back',async t=>{
