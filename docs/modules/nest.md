@@ -2,7 +2,7 @@
 
 Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm nhà bạn.
 
-Đối chiếu tới commit `6d24cbc`.
+Đối chiếu tới commit `11ea69f`.
 
 ## Luồng chính
 - Trong Trang trí, `visitShelf` tìm đồ cùng nhóm trên tầng đang mở. `framePiece` chiếu tám góc của món đã xoay, nghiêng và đổi cỡ vào phần màn hình còn lại sau khi mở bảng. Giữ góc rộng để nối hàng rào. Nhấn giữ để kéo giữ nguyên vị trí dưới ngón tay.
@@ -49,7 +49,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Máy không có GPU: `gardenShade` trong `nest-build.js` vẽ bóng mềm dưới đồ ngoài sân bằng một lưới chung, dựng lại trong `light()`.
 - Lên cấp mà đất rộng ra thì `newLand` trong `nest-sheets.js` tô sáng phần đất mới 6 giây.
 - Trong nước không có bóng dưới chân: `now.dry` chỉ đúng lúc đi trên bờ, `nest-scene.js` đọc để ẩn `actor.disc`.
-- `openSpot` trong `nest-hands.js` nhớ điểm đã xét. Bỏ phần nhớ này thì máy tự bày sân có hồ lớn chạy rất lâu.
+- `openSpot` trong `nest-hands.js` nhớ điểm đã xét. Bỏ phần nhớ này thì máy tự bày sân có hồ lớn chạy rất lâu. `hopeless` bỏ qua chỗ chắc chắn vướng trước khi gọi `settle`: `settle` mà dời món xa hơn `slip` thì phải tăng `slip`. Hàng rào và cầu thang luôn được thử.
 - Hàng rào (`rows` trong `nest-rows.js`) nối cột vào cột, thẳng, vuông góc hay chéo đều được. Kéo tới gần thì `settle()` gọi `join()`, xoay thì `hinge()` giữ cột chung, nút **Nối thêm đoạn** gọi `extend()` đặt tiếp ở đầu hàng.
 - Món khác thả xuống thì `settle()` hút theo tường, mép món bên cạnh, rồi tới tâm hoặc mép của món gần đó. Thứ đã hút ghi vào `marks`, `scene.lines()` vẽ thành vạch và vòng tròn hồng lúc đang kéo. Phím mũi tên dùng `exact`, không hút.
 - Đặt đồ lên đồ: `tops` trong `nest-tops.js` ghi từng mặt phẳng (độ cao, bề rộng) đo trên mẫu 3D. `keepOn` giữ món nằm gọn trong mặt, `holds` không cho món quá to lên ghế. Đồ mới tìm bàn trước, chỉ lên ghế, giường khi không có bàn (`openTop`). Ghế đang để đồ thì không ngồi được (`laden`). Sửa mẫu 3D thì chạy `tests/nest-tops.test.mjs` để đo lại.
@@ -162,7 +162,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Không có GPU thì cảnh vẽ mỗi 90 ms, và mỗi 50 ms khi đang đi, xoay hoặc kéo camera (`brisk` trong `frame-budget.js`, `onTheMove` trong `nest-scene.js`). Máy vẽ một khung lâu quá 55 ms thì nhịp giãn dần theo thời gian vẽ, gần 80 ms mới về 90 ms và nghỉ 10 giây.
 - Mỗi lần cầm hay đặt đồ đều qua `light()`, nên `lampPicture` giữ quầng sáng từng đèn (`poolOf`), `yardWays` giữ vài kết quả gần nhất và trả lại đúng mảng cũ khi sân không đổi. `meadowOf` liệt kê mọi thứ mà cỏ hoa, lối đi phụ thuộc: thêm thứ mới vào `buildMeadow` thì thêm vào đó, nếu không sân sẽ không dựng lại. Đảo cũng vậy với `soilOf` trong `nest-scene.js`. Đừng sửa mảng mà `yardWays` trả về.
 - `rebuilding()` trong `nest-scene.js` dựng nhà theo từng bước. Lúc vào nhà `prepare()` nghỉ giữa các bước, các lúc khác `rebuild()` làm liền một mạch. Trong lúc nghỉ, thứ gì cần dựng lại thì ghi vào `stale` như thường và được làm ở lượt sau. Bên trong hàm chỉ đọc `todo`, không đọc `stale`.
-- Tường, mái, trần chỉ dựng lại khi `planOf()` trong `nest-scene.js` đổi, đổi góc nhìn thì ẩn hiện. Thêm thứ gì mới làm đổi hình tường, mái, trần (loại đồ, trường mới của bản vẽ) thì phải thêm vào `planOf()`. `readyRoofs()` dựng sẵn mái lúc rảnh. `tapped` nhường một khung cho trang hiện nút trước khi vẽ 3D. `attic` giữ mái của vài bản vẽ trước cho hoàn tác và xem thử. `answer()` được gọi ở mọi lần bấm nút. `frameWhole()` khi nhà chưa dựng xong thì đợi khung sau mới lùi máy.
+- Mái, trần chỉ dựng lại khi `planOf()` trong `nest-scene.js` đổi, tường khi `wallsNow()` đổi, đổi góc nhìn thì ẩn hiện. Thêm thứ gì mới làm đổi hình tường, mái, trần (loại đồ, trường mới của bản vẽ) thì phải thêm vào hai hàm đó. `cuts`, `attic`, `lands`, `aside` giữ tường, mái, đảo, đồ của bản vẽ trước cho hoàn tác và đường về nhà. `recolour()` đổi màu mái mà không dựng lại, chỉ khi mái không dùng `tint` ngoài lớp ngói. Lúc rảnh `readyRoofs()` dựng sẵn mái, tường cao và lối đi lại. `tapped` nhường một khung cho trang hiện nút trước khi vẽ 3D. `answer()` được gọi ở mọi lần bấm nút, và cho khung tiếp theo vẽ ngay, không chờ nhịp. `frameWhole()` khi nhà chưa dựng xong thì đợi khung sau mới lùi máy.
 - Mẫu lối đi trong `nest-path-art.js` có thể trùng tên mẫu trong nhà (`planks`, `clouds`, `galaxy`, `petalfall`). `own()` trong `nest-skins.js` tách hai loại theo chữ `p` đầu mã, đừng gộp chung vào `patterns`.
 - Tên tầng trên nút T lấy từ `streetFloor` trong `nest-modes.js`: tầng chỉ có ở nhà bên thì gọi theo nhà bên. Đừng gọi thẳng `floorName` với tầng của cả dãy.
 - Số của phần đánh đàn (`tune`) khai báo ở `nest-pay.js` để sảnh đọc được mà không nạp bài hát. `nest-music.js` chỉ xuất lại.
@@ -242,7 +242,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-beauty.js` | Nhà đẹp: hỏi và thả tim khi thăm nhà, bảng tuần này và tuần trước | `beautySheet` `nestBeauty` |
 | `public/nest-birds.js` | Chim nhỏ đậu hàng rào ban ngày, bay lên khi có người tới gần. | `birds` |
 | `public/nest-body.js` | Tay với tới một điểm, tư thế ngồi và nằm, chuyển tư thế từ từ, chăn, ghế bập bênh | `joints` `reach` `repose` `rocks` `rock` `doze` `easer` `tuckIn` `breathe` |
-| `public/nest-build.js` ~800 | Dựng tường, sàn, mái, đảo | `freeGroup` `wallSides` `tallRule` `buildWalls` `buildFloor` `railEdges` `forgetRoofs` `buildRoof` `buildCeiling` `buildIsland` `islandSteps` `gardenShade` `lampPicture` `dayPicture` và 2 tên khác |
+| `public/nest-build.js` ~800 | Dựng tường, sàn, mái, đảo | `freeGroup` `wallSides` `tallRule` `buildWalls` `buildFloor` `railEdges` `recolour` `forgetRoofs` `buildRoof` `buildCeiling` `buildIsland` `islandSteps` `gardenShade` `lampPicture` và 3 tên khác |
 | `public/nest-camera.js` | Hai camera của Tổ Ấm: kéo, chụm, trượt, đi theo, tránh tường và nhìn thẳng từ trên xuống lúc Tele | `turn` `slope` `under` `damp` `bulky` `room` `nestCamera` |
 | `public/nest-cars.js` | Dựng San Hô GT, Thủy Triều S và xe bay Cực Quang cùng huy hiệu đảo, khoang lái, bánh và quạt nâng | `tourers` |
 | `public/nest-chores.js` | Việc trong nhà và ngoài sân: đọc, nấu, tưới cây, chải đầu | `chores` |
