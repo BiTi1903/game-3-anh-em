@@ -17,6 +17,7 @@ import {nestHeld} from './nest-held.js';
 import {nestDraft} from './nest-draft.js';
 import {nestReview} from './nest-review.js';
 import {nestMoving} from './nest-moving.js';
+import {nestYards} from './nest-yards.js';
 import {nestTouch} from './nest-touch.js';
 import {nestUse} from './nest-use.js';
 import {nestSheets} from './nest-sheets.js';
@@ -86,7 +87,7 @@ export function openTable({root,user,save,name,profile,tone,keys,audio,toast,esc
   user,ui,box,save,name,profile,tone,keys,audio,toast,esc,onBack,offline,visit,session,find,wide,spot,scope,touched,paints,drafts,comeBackTo,
   mine,free,room,vip,seen,isShelf,left,short,usable,floorKey,back
  };
- for(const part of [nestKeep,nestPage,nestDrawer,nestLessons,nestModes,nestYard,nestUse,nestTrial,nestHeld,nestDraft,nestReview,nestTouch,nestSheets,nestGaze,nestRise,nestRooms,nestVisits,nestBeauty,nestPortals,nestMeet,nestGrand,nestMoving,nestEnsemble,nestRecital,nestParty,nestTaps])Object.assign(app,part(app));
+ for(const part of [nestKeep,nestPage,nestDrawer,nestLessons,nestModes,nestYard,nestUse,nestTrial,nestHeld,nestDraft,nestReview,nestTouch,nestSheets,nestGaze,nestRise,nestRooms,nestVisits,nestBeauty,nestPortals,nestMeet,nestGrand,nestMoving,nestYards,nestEnsemble,nestRecital,nestParty,nestTaps])Object.assign(app,part(app));
  const watch=new ResizeObserver(()=>{if(ui.scene)app.layout()});
  watch.observe(box);
  function back(){

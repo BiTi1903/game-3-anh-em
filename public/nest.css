@@ -318,6 +318,12 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 #tableGames .nest .nsLinks button{--tint:#8a63d8;flex-direction:column;justify-content:flex-start;gap:6px;min-height:88px;padding:10px 4px 8px;border-radius:16px;background:color-mix(in srgb,var(--tint) 11%,var(--sheet));font-size:13px;line-height:1.2;text-align:center;text-wrap:balance}
 .nsLinks .nsIcon{box-sizing:border-box;width:40px;height:40px;padding:9px;border-radius:13px;background:color-mix(in srgb,var(--tint) 86%,#241447);color:#fff}
 #tableGames .nest .nsLinks :is([data-do=manors],[data-do=visit]){--tint:#d6528c}#tableGames .nest .nsLinks :is([data-do=move],[data-do=help]){--tint:#2f8f83}#tableGames .nest .nsLinks :is([data-do=bridges],[data-do=snap]){--tint:#c26a1c}#tableGames .nest .nsLinks [data-do=shares]{--tint:#4770d6}
+#tableGames .nest .nsLinks [data-do=yards]{--tint:#3f8a35}.nsSheet[data-key=extras] .nsLinks:has(>:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}
+/* Ready-made corners of a garden. */
+.nsYards{display:grid;gap:8px}.nsYards li{display:grid;grid-template-columns:112px minmax(0,1fr) 128px;align-items:center;gap:12px;padding:8px;border-radius:16px;background:var(--ui-chosen)}
+.nsYardArt{display:grid;grid-template-columns:1fr 1fr;gap:2px;justify-items:center;padding:4px;border-radius:12px;background:var(--sheet)}.nsYardArt .nsThumb{width:50px}
+.nsYards b{display:block;font-size:16px;font-weight:850;line-height:1.25}.nsYards small{display:block;font-size:14px;line-height:1.35;color:var(--ink-soft)}#tableGames .nest .nsYards button{width:100%;min-height:48px;padding:6px 8px;flex-wrap:wrap;justify-content:center;font-size:14px;line-height:1.2}
+@container (max-width:460px){.nsYards li{grid-template-columns:84px minmax(0,1fr);gap:8px 10px}.nsYardArt .nsThumb{width:36px}#tableGames .nest .nsYards button{grid-column:1/-1;min-height:44px}}
 .nsHelp{display:grid;gap:12px}.nsHelp li{display:flex;gap:12px}.nsHelp .nsIcon{width:26px;height:26px;margin-top:1px;color:var(--ui-text-soft)}.nsHelp p{flex:1;font-size:14px;line-height:1.42;color:var(--ink-soft)}.nsHelp b{display:block;font-size:15px;color:var(--text)}
 .nsShot{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:12px;background:var(--ui-chosen)}
 
@@ -765,7 +771,7 @@ body:has(.nest.feast:not(.shooting,.tuning,.guided)) #toast{top:max(var(--row,0p
 /* A wide screen shows more of a long sheet at once. */
 @container (orientation:landscape) and (min-width:800px){
  .nsSheet:is([data-key=extras],[data-key=manors],[data-key=catalogue],[data-key=help]){width:min(calc(100% - 32px),840px)}
- .nsSheet[data-key=extras] .nsLinks{grid-template-columns:repeat(8,minmax(0,1fr))}.nsSheet[data-key=extras] .nsLinks:not(:has(>:nth-child(4))){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .nsSheet[data-key=extras] .nsLinks{grid-template-columns:repeat(8,minmax(0,1fr))}.nsSheet[data-key=extras] .nsLinks:not(:has(>:nth-child(4))){grid-template-columns:repeat(3,minmax(0,1fr))}.nsSheet[data-key=extras] .nsLinks:has(>:nth-child(9)){grid-template-columns:repeat(9,minmax(0,1fr))}
  .nsSheet[data-key=extras] .nsSeasons{grid-template-columns:repeat(4,minmax(0,1fr))}
  .nsSheet[data-key=help] .nsHelp{grid-template-columns:1fr 1fr;gap:14px 26px}
  .nsSheet[data-key=manors] .nsManors{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}

@@ -34,11 +34,11 @@ void main(){vec2 q=gl_PointCoord-.5;float l=length(q),dot1=1.-smoothstep(.1,.5,l
 
 export function whirl({add,low,noise}){
  const time={value:0},night={value:0},day={value:0},px={value:600},over={transparent:true,depthWrite:false,fog:false,toneMapped:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor};let roll=99;const rnd=()=>(roll=roll*16807%2147483647)/2147483647;
- const gas=add(new T.Mesh(new T.CircleGeometry(wide,48).rotateX(-Math.PI/2),new T.ShaderMaterial({...over,vertexShader:gasV,fragmentShader:gasF,uniforms:{uMist:{value:noise},uTime:time,uNight:night,uDay:day},side:T.DoubleSide})),-6);
+ const gas=add(new T.Mesh(new T.CircleGeometry(wide,48).rotateX(-Math.PI/2),new T.ShaderMaterial({...over,vertexShader:gasV,fragmentShader:gasF,uniforms:{uMist:{value:noise},uTime:time,uNight:night,uDay:day},side:T.DoubleSide})),-1.7);
  const n=low?1100:4200,at=new Float32Array(n*3),seed=new Float32Array(n*4),g=new T.BufferGeometry();
  for(let i=0;i<n;i++){const spread=(rnd()+rnd()+rnd()-1.5)*(i%4?.62:2);at[i*3+1]=(rnd()+rnd()-1)*3.4;seed.set([rnd(),(i%2)*Math.PI+spread,rnd(),rnd()],i*4)}
  g.setAttribute('position',new T.BufferAttribute(at,3));g.setAttribute('seed',new T.BufferAttribute(seed,4));
- const stars=add(new T.Points(g,new T.ShaderMaterial({...over,vertexShader:starsV,fragmentShader:starsF,uniforms:{uTime:time,uPx:px,uNight:night}})),-5);
+ const stars=add(new T.Points(g,new T.ShaderMaterial({...over,vertexShader:starsV,fragmentShader:starsF,uniforms:{uTime:time,uPx:px,uNight:night}})),-1.6);
  let x=0;
  return {
   // The player crossed a bridge: the whirl stays where it was and comes along slowly.

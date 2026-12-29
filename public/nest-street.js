@@ -7,6 +7,7 @@ import {buildIsland,buildFloor,buildWalls,buildRoof,lampPicture,tallRule,wallSid
 import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js';
 import {leafy,roofPicture} from './nest-sky.js';
 import {loadClay} from './nest-sculpt.js';
+import {buildMeadow,yardGlow} from './nest-meadow.js';
 import {cornerMesh} from './nest-season.js';
 import {stageOf} from './nest-finds.js';
 import {sips} from './nest-loading.js';
@@ -162,7 +163,7 @@ function house(out,{home,level,finds,shine},at,{low,cpu,paint}){
  }
  // What this view shows: the building first, then what stands in it.
  function wanted(v){
-  const f=floorOf(v),build=[['island',()=>buildIsland(home,level,options)]],rule=tallRule(rooms[f],v.walls,v.walls==='cut'?sideOf(v).side:null),cut=v.walls==='cut'&&!v.out?[...home.floors[f].walls.values()].map(w=>+!!rule(w)).join(''):'';
+  const f=floorOf(v),build=[['island',()=>buildIsland(home,level,{...options,thin:true})],['meadow',()=>buildMeadow(home,level,{...options,cpu,thin:true,rooms:rooms[0]})]],rule=tallRule(rooms[f],v.walls,v.walls==='cut'?sideOf(v).side:null),cut=v.walls==='cut'&&!v.out?[...home.floors[f].walls.values()].map(w=>+!!rule(w)).join(''):'';
   for(let g=0;g<=f;g++){
    const {walls,tiles}=home.floors[g],how=v.out||g<f?'full':v.walls==='cut'?'cut'+cut:v.walls;
    if(g?tiles.size:!v.out)build.push(['floor'+g,()=>buildFloor(home,g,{...options,area:rooms[g]})]);
@@ -176,7 +177,7 @@ function house(out,{home,level,finds,shine},at,{low,cpu,paint}){
  let whole=false;
  return {
   maps:null,sides:v=>sideOf(v).key,
-  paintMaps(){const box=mapBox(lot);const rows=risen(home,level);this.maps={rows,box,lamp:lampPicture(home,rows,box,0),roof:roofPicture(home,rows,box,rooms)}},
+  paintMaps(){const box=mapBox(lot);const rows=risen(home,level);this.maps={rows,box,lamp:lampPicture({...home,items:[...home.items,...yardGlow(home,level,rooms[0])]},rows,box,0),roof:roofPicture(home,rows,box,rooms)}},
   // Until the new pieces are ready the old ones stay. False when nobody waits any more.
   async show(v,{rest,gone,seen}){
    const {build,fill}=wanted(v),names=new Set([...build,...fill].map(q=>q[0]));
