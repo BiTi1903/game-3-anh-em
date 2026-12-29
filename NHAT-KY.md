@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Mỗi lúc chỉ một tab chơi được (PR 148)
+
+- Mở game ở tab thứ hai thì tab đó báo **Game đang mở ở tab khác**, có nút **Chơi ở tab này**. Bấm thì tab kia lưu tiến độ rồi dừng, tab mới vào với bản vừa lưu. Đang chơi ở tab đầu thì không bị ngắt nếu chưa bấm. Chơi không tài khoản cũng vậy.
+- Trước đây hai tab dùng chung một phiên đăng nhập nên máy chủ coi là một người và cho chơi cả hai, đồng thời hai tab ghi đè bản lưu tạm của nhau trên máy.
+- Hai tài khoản khác nhau ở hai tab, hoặc hai trình duyệt khác nhau, không thuộc phần này. Cùng tài khoản ở máy hay trình duyệt khác vẫn theo luật cũ: đăng nhập sau thì bên trước bị thoát.
+- Chưa thử trên Safari, iPhone và tab bị điện thoại cho ngủ.
+
 ## 29/12/2026 · Tổ Ấm: sửa theo bản rà soát e9ded1d (PR 146)
 
 - Xoay máy khi còn gợi ý góc thứ nhất: gợi ý đi theo nút camera, không che nút nào. Hết chỗ thì tự ẩn.

@@ -12,6 +12,8 @@ function progress(n,next=n){
 }
 const creep=setInterval(()=>{
  if(loading.hidden)return;
+ // A question on top of the splash waits for the player, not for the network.
+ if(document.querySelector('dialog[open]')){began=Date.now();return}
  at+=(until-at)*.035;
  track.style.setProperty('--ready',at.toFixed(1)+'%');
  if(Date.now()-began>9000&&words.textContent===hello)words.textContent='Mạng đang chậm, game vẫn đang tải…'
