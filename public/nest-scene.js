@@ -859,6 +859,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   lift,get aloft(){return aloft()},get lifting(){return tele?.way||''},
   enter,leave,go,rest,rise,face:it=>{if(hero&&!hero.rest)hero.yaw=Math.atan2(it.x-hero.x,it.z-hero.z)},nearestSeat,stand,ways,get hero(){return hero},herd,
   // Which way the player is pulled by a stick or a key, or nothing.
+  get pulled(){return !!pull},
   walkBy(x,z){pull=hero&&!out.now&&Math.hypot(x,z)>.12?{x,z}:null},
   pets(pet){dismiss();if(hero)bring(pet);fixed=false;shade=true;dirty=3},
   near:yaw=>goal.yaw+turn(yaw-goal.yaw),get chase(){return rig.chase},get cam(){return cam},set cam(kind){cam=kind;syncCamera()},reach(near,far){rig.set(rig.mode,near,far)},pet(p){petAction(p.rig)},

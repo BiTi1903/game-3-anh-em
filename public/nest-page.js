@@ -31,7 +31,7 @@ export function nestPage(app){
   ui.guide=guideOf({box,face:view.petFace(1),icon,who:profile??name,look:app.doing,open:app.goTo,spot:app.pointAt,finish:app.taught,refit:layout,tone});
   app.hands(find('.nsView'));
   // scripts/check-nest.mjs asks the picture where a spot of the home is.
-  Object.assign(find('.nsView'),{pointOf:ui.scene.screen,yawOf:()=>ui.scene.goal.yaw});
+  Object.assign(find('.nsView'),{pointOf:ui.scene.screen,yawOf:()=>ui.scene.goal.yaw,heroOf:()=>{const {f,x,z}=ui.scene.hero||{};return {f,x,z}}});
  }
  // Fill a part of the page and keep the player's place in it: what the keyboard
  // was on, and how far every row had been moved. `spots` remembers the rows of
@@ -88,7 +88,7 @@ export function nestPage(app){
   // Keep the floor switch handy. Fold the camera controls while building.
   const cam=app.camera(),current=views[cam];
   const turns=edit?b('swing','Xoay góc nhìn',icon('swing'))+b('top','Nhìn từ trên xuống',icon('top'),' aria-pressed="'+(ui.scene.goal.pitch>1.4)+'"'):'',
-   floor=(app.floorsSeen().length>1?b('floor','Đang xem '+app.streetFloor().toLowerCase()+'. Đổi tầng',app.streetFloor()==='Sân thượng'?icon('deck'):'<b>T'+(ui.scene.street+1)+'</b>'):''),viewsMenu=(!edit&&cam==='first'?'':b('walls',names[v.walls][1]+'. Đổi cách xem tường',icon(names[v.walls][0]))+(free()&&!vip()?'':b('out','Xem mái nhà',icon('roof'),' aria-pressed="'+v.out+'"')))+
+   floor=((edit||cam==='free')&&app.floorsSeen().length>1?b('floor','Đang xem '+app.streetFloor().toLowerCase()+'. Đổi tầng',app.streetFloor()==='Sân thượng'?icon('deck'):'<b>T'+(ui.scene.street+1)+'</b>'):''),viewsMenu=(!edit&&cam==='first'?'':b('walls',names[v.walls][1]+'. Đổi cách xem tường',icon(names[v.walls][0]))+(free()&&!vip()?'':b('out','Xem mái nhà',icon('roof'),' aria-pressed="'+v.out+'"')))+
     (edit?'':b('cam',current.name+'. Chuyển sang '+views[current.next].name,icon(current.icon),' data-view="'+cam+'" aria-pressed="'+(cam!=='free')+'"')+(app.equipped()?b('pets',ui.state.look.pets?'Pet đang đi theo. Cho Pet nghỉ':'Pet đang nghỉ. Gọi Pet đi theo',icon('paw'),' aria-pressed="'+ui.state.look.pets+'"'):''));
   const toggle=b('views',ui.open?'Thu gọn góc nhìn':'Thêm góc nhìn',icon('eye'),' aria-expanded="'+ui.open+'"');
   const buttons=ui.mode==='build'?floor+toggle+(ui.open?viewsMenu+turns:''):

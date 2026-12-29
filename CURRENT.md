@@ -6,7 +6,7 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 
 ## Đang chạy
 - Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 4 đặt ở T2 lên sân thượng, cấp 6 có phòng ở T3, cấp 9 có T4.
-- Khi dạo chơi ở góc Tổng quát, nút T1, T2, T3 đổi tầng cho nhà mình và các nhà bên cùng lúc. Nhà thấp hơn hiện tầng cao nhất của mình. Đã bỏ nút **Xem tầng** riêng.
+- Khi dạo chơi ở góc Tổng quát, nút T1, T2, T3 chỉ đổi tầng đang xem cho nhà mình và các nhà bên, nhân vật đứng yên. Nhà thấp hơn hiện tầng cao nhất của mình. Đã bỏ nút **Xem tầng** riêng.
 - Tổ Ấm có **Thêm → Chụp ảnh → Ngắm trời**, cá đuối, sứa, tinh vân và dải thú sáng rõ cả trong sương, hiện một phút rồi nghỉ năm phút. Đã bỏ các đảo trang trí xa.
 - Khi chủ nhà lưu, khách ở đó và nhà bên nhận bản mới cả khi điểm không đổi. Còi và tiếng khởi động xe truyền một lần cho người ở gần.
 - Tổ Ấm báo khi nhà lên cấp được (bảng tên, cửa sổ, dấu ở sảnh), nâng xong liệt kê những gì vừa mở và dẫn tới chỗ dùng. Đồ của cấp hiện tại giữ chữ Mới tới khi mua hoặc lên cấp nữa.
