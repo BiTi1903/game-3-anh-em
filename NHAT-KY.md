@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 29/12/2026 · Nhà và nội thất Tổ Ấm có chiều sâu hơn (PR 152)
+## 29/12/2026 · Nhà và nội thất Tổ Ấm có chiều sâu hơn (PR 153)
 
 - Sửa theo bản nhận xét của chủ dự án, phần nhà và bên trong nhà. Đồ, tường có bóng ở chân, góc phòng tối dịu, gần cửa sổ sáng hơn, đèn hắt qua cửa có mép mềm. Màu trắng không còn cháy, gỗ có vân, vải có sợi, kính thấy rõ khi nhìn xiên.
 - Mười món mới: khay trà, gối tựa, đồng hồ báo thức, thớt dao gia vị, nồi cơm điện, bộ đồ phòng tắm, dép, đồ bàn học, balô, quạt trần quay chậm. Rèm lay nhẹ, bếp và nồi có khói mỏng. Giá là số tạm.
@@ -10,6 +10,17 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Lâu đài cổ tích có hoa leo quanh tháp, Lâu đài pha lê tách ba lớp trắng, xanh, tím, Long Cung còn một tông mái, Thiên Cung có nhiều ô tường và sàn trơn hơn, kính Biệt thự có khung dày.
 - Hai bài test giao diện ("Everything can be seen in the home before it is bought" và "…the same exact balance…") trượt cả ở bản trước lần sửa này.
 - Chưa thử trên điện thoại thật, chưa đo độ mượt trên máy có card đồ họa.
+## 29/12/2026 · Tổ Ấm: sân vườn, lối đi và cảnh quanh đảo (PR 152)
+
+- Quanh và dưới đảo có thung lũng, sông hồ, rừng và núi xa, đổi màu theo giờ, thời tiết, mùa. Ngân hà, cực quang, thú sao giữ nguyên.
+- Cỏ đậm nhạt theo mảng, có bụi cỏ, hoa, đá. Lối đi tự nối cầu gỗ với cửa, né đồ đang bày, từ đường đất lên sỏi, đá, cẩm thạch. Cung điện có thảm đỏ.
+- Mép đất tự đẹp dần theo cấp nhà: hoa, hàng rào, cổng, cây, đèn, kiểu dáng theo mái. Chỉ để ngắm, không chiếm đất. Tắt được trong **Thêm → Sân vườn**.
+- **Thêm → Sân vườn** có mười mẫu tự tìm chỗ trống, dùng đồ trong kho trước. Cấp mở sửa trong admin, giá lấy theo từng món.
+- Ban đêm cửa sổ phòng có đèn hắt sáng ra sân, đèn cổng và lối đi sáng. Mưa có vũng nước, hoàng hôn bóng dài hơn, cỏ cây đung đưa, chim đậu hàng rào.
+- Trên máy ảo thời gian vẽ một hình gần như không đổi (cấp 8: 173 và 179 ms, cung điện cấp 15: 341 và 340 ms).
+- Bài test giao diện "Tổ Ấm and the lobby show the same exact balance" trượt cả ở bản trước khi sửa.
+- Chưa thử trên điện thoại thật. Chưa thêm đồ vào sân của các nhà trọn bộ đã bán.
+
 ## 29/12/2026 · Tổ Ấm: nút T1, T2, T3 chỉ để xem tầng (PR 151)
 
 - Khi dạo chơi, bấm T1, T2, T3 chỉ đổi tầng đang xem. Nhân vật đứng yên, đang ngồi hay đang chơi cũng không bị ngắt. Trước đây nhân vật bị đưa thẳng lên tầng đó.

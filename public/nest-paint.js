@@ -12,7 +12,7 @@ export const lamps={tick:{value:0},map:{value:null},box:{value:new T.Vector4(-13
  day:{value:null},room:{value:.24}};
 // Weather on the ground: where a roof keeps it off, how much snow lies, how wet it
 // is and how far leaves have turned. nest-sky.js sets them.
-export const outside={map:{value:null},cover:{value:0},wet:{value:0},fallen:{value:0}};
+export const outside={map:{value:null},cover:{value:0},wet:{value:0},fallen:{value:0},wind:{value:1}};
 const blank=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1);blank.needsUpdate=true;lamps.map.value=blank;outside.map.value=blank;lamps.day.value=blank;
 const spotLamp=`varying vec3 vSpot;
 uniform sampler2D lampMap;uniform vec4 lampBox;uniform float lampRows,lampStorey,lampPower;
@@ -74,17 +74,28 @@ reflectedLight.indirectDiffuse*=nestA;reflectedLight.indirectSpecular*=nestA;ref
 // Bright by the window, dimmer in the depth of a room.
 const indoors=`float nestD=1.-roomDim*(1.-dayAt(nestN));
 reflectedLight.indirectDiffuse*=nestD;reflectedLight.indirectSpecular*=nestD;reflectedLight.directDiffuse*=nestD;`;
+const swaying=how=>`vec3 airAt=transformed;
+#ifdef USE_INSTANCING
+ airAt=(instanceMatrix*vec4(transformed,1.)).xyz;
+#endif
+#ifdef USE_BATCHING
+ airAt=(batchingMatrix*vec4(transformed,1.)).xyz;
+#endif
+float airBend=${how==='grass'?'max(0.,position.y+.02)*.42':'.013*max(0.,airAt.y-.5)'}*airWind;
+transformed.xz+=airBend*vec2(sin(gemTick*1.5+airAt.x*.7+airAt.z*.45)+.35*sin(gemTick*3.7+airAt.x*2.6),.7*sin(gemTick*1.2+airAt.z*.8+airAt.x*.3));
+`;
 // `air` lets snow, rain and autumn reach a material: 'roof' and 'rim' are always
-// outdoors, 'leaf', 'ground' and 'rim' also turn red and gold. `floor` takes the
+// outdoors, a 'path' is swept clear of most snow, 'leaf', 'ground' and 'rim' also turn red and gold. `floor` takes the
 // soft contact shadows kept in the map's alpha. `night` lets the glowing parts
-// of a picture grow stronger after dark.
-export function dress(material,{surf=false,floor=false,night=false,glow=lamps.glow,air='',pane=false}={}){
+// of a picture grow stronger after dark. `sway`: 'grass' bends from its foot in the wind,
+// 'crown' only moves high above the ground.
+export function dress(material,{surf=false,floor=false,night=false,glow=lamps.glow,air='',pane=false,sway=''}={}){
  const fine=surf&&!!material.isMeshStandardMaterial&&!material.transparent;
  material.onBeforeCompile=s=>{
   if(air)Object.assign(s.uniforms,{roofMap:outside.map,airCover:outside.cover,airWet:outside.wet,airFallen:outside.fallen});
-  Object.assign(s.uniforms,{gemTick:lamps.tick,lampMap:lamps.map,lampBox:lamps.box,lampRows:lamps.rows,lampStorey:lamps.storey,lampPower:lamps.power,shadeDeep:lamps.deep,glowPower:glow,dayMap:lamps.day,roomDim:lamps.room});
+  Object.assign(s.uniforms,{gemTick:lamps.tick,lampMap:lamps.map,lampBox:lamps.box,lampRows:lamps.rows,lampStorey:lamps.storey,lampPower:lamps.power,shadeDeep:lamps.deep,glowPower:glow,dayMap:lamps.day,roomDim:lamps.room});if(sway)s.uniforms.airWind=outside.wind;
   s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
-varying vec3 vSpot;varying vec3 vFace;${surf?'attribute vec3 surf;varying vec3 vSurf;':''}${fine?'varying vec3 vGrain;':''}`).replace('#include <project_vertex>',`#include <project_vertex>
+varying vec3 vSpot;varying vec3 vFace;${surf?'attribute vec3 surf;varying vec3 vSurf;':''}${fine?'varying vec3 vGrain;':''}${sway?'uniform float gemTick,airWind;':''}`).replace('#include <project_vertex>',`${sway?swaying(sway):''}#include <project_vertex>
 vec4 spot=vec4(transformed,1.);vec3 face=objectNormal;
 #ifdef USE_INSTANCING
  spot=instanceMatrix*spot;face=mat3(instanceMatrix)*face;
@@ -118,20 +129,25 @@ if(airCover+airWet+airFallen>.002){
  float airUp=${air==='rim'?'step(-.42,vSpot.y)':'normalize(vFace).y*(gl_FrontFacing?1.:-1.)'},airFree=${air==='roof'||air==='rim'?'1.':'airOpen()'},airN=airNoise(vSpot.xz*.42${air==='roof'?'':'+vSpot.y'})*.62+airNoise(vSpot.xz*1.9${air==='roof'?'':'+vSpot.y*2.3'})*.38;
 ${air==='item'||air==='roof'?' airN=.2+airN*.35;':` float airGreen=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*7.,0.,1.)*airFree*airFallen;
  diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.62,.13,.02),vec3(.95,.50,.05),airNoise(vSpot.xz*.9+vSpot.y))*(.3+diffuseColor.g*1.5),airGreen*${air==='leaf'?'.9':'.5'});`}
- airSnow=airFree*smoothstep(${air==='item'?'.5,.95':'.2,.7'},airUp)*smoothstep(airN*.8,airN*.8+.35,airCover*1.15);${air==='item'&&surf?openWater:''}airDamp=airFree*airWet*smoothstep(.3,.8,airUp)*(1.-airSnow);
+ airSnow=airFree*smoothstep(${air==='item'?'.5,.95':'.2,.7'},airUp)*smoothstep(airN*.8,airN*.8+.35,airCover*1.15);${air==='item'&&surf?openWater:''}${air==='path'?'airSnow*=.3;':''}airDamp=airFree*airWet*smoothstep(.3,.8,airUp)*(1.-airSnow);
  diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.3*airDamp),vec3(.84,.9,.97),airSnow);
 }`);
   if(air!=='roof'&&air!=='rim')s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+calmWhite+(fine?stuff:'')+(pane?slant:''));
+  // A lawn is never one green: broad patches lean to yellow or blue, and rain leaves puddles.
+  if(air==='ground')s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+float lawnA=airNoise(vSpot.xz*.21+7.)*.62+airNoise(vSpot.xz*.83+2.)*.38,lawnB=airNoise(vSpot.xz*.34+19.),lawnG=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*7.,0.,1.);
+diffuseColor.rgb*=mix(vec3(1.-.13*(1.-lawnA)+.06*lawnA),mix(vec3(.60,.79,.57),vec3(1.10,1.04,.80),smoothstep(.2,.78,lawnA))*(.93+.14*lawnB),lawnG);
+float airPool=airWet*airOpen()*(1.-smoothstep(.0,.5,airCover))*smoothstep(.6,.72,airNoise(vSpot.xz*.46+31.)*.7+airNoise(vSpot.xz*1.7)*.3);diffuseColor.rgb*=1.-.38*airPool;`);
   if(surf)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=vSurf.x;'+(air?wetShine:'')).replace('#include <metalnessmap_fragment>','float metalnessFactor=vSurf.y;'+(air?'metalnessFactor*=1.-airSnow;':'')).replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*vSurf.z*glowPower;diffuseColor.rgb*=1.-vSurf.z*.55;'+(material.isMeshStandardMaterial?fireOf:''));
-  else if(air)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+wetShine);
+  else if(air)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+wetShine+(air==='ground'?'roughnessFactor=mix(roughnessFactor,.07,airPool);':''));
   if(night)s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=glowPower;')
  };
- material.customProgramCacheKey=()=>'nest'+(surf?1:0)+(floor?1:0)+(night?1:0)+(fine?1:0)+(pane?1:0)+air;
+ material.customProgramCacheKey=()=>'nest'+(surf?1:0)+(floor?1:0)+(night?1:0)+(fine?1:0)+(pane?1:0)+air+sway;
  return material
 }
 // `low` is a weak phone or the CPU renderer: plain shading, no reflections.
 export function paints(low){
- const make=(o={},glow,air='item',pane=false)=>dress(low?new T.MeshLambertMaterial({vertexColors:true,...o}):new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:1,envMapIntensity:1,...o}),{surf:true,glow,air,pane}),clear={transparent:true,opacity:low?.34:.3,depthWrite:false};
+ const make=(o={},glow,air='item',pane=false)=>dress(low?new T.MeshLambertMaterial({vertexColors:true,...o}):new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:1,envMapIntensity:1,...o}),{surf:true,glow,air,pane,sway:air==='leaf'?'crown':''}),clear={transparent:true,opacity:low?.34:.3,depthWrite:false};
  const solid=()=>make(),leaf=()=>make({},undefined,'leaf'),off=()=>make({},{value:.04});
  // The same three once more for nest-batch.js: a material that is drawn in two ways
  // within one picture would look for its program again at every change.
@@ -192,7 +208,7 @@ export const sunlit=root=>root.traverse(o=>{if(o.isMesh)o.castShadow=![o.materia
 // ambient strength, sun place, lamp strength, glow, fog.
 export const hours={
  sang:{name:'Buổi sáng',sky:0x8fd0f7,low:0xe6f5ff,sun:0xfff1d8,power:2.2,over:0xdff1ff,under:0xe7d8bd,fill:.95,at:[-8,13,9],lamp:.16,glow:.3},
- chieu:{name:'Chiều hoàng hôn',sky:0xf6a58a,low:0xffe3b8,sun:0xffb878,power:2.1,over:0xffdcc4,under:0xd8a98c,fill:.8,at:[-13,7.5,7],lamp:.62,glow:.85},
+ chieu:{name:'Chiều hoàng hôn',sky:0xf6a58a,low:0xffe3b8,sun:0xffb878,power:2.1,over:0xffdcc4,under:0xd8a98c,fill:.8,at:[-13,5.8,7],lamp:.62,glow:.85},
  toi:{name:'Buổi tối',sky:0x0d1636,low:0x273463,sun:0x9db8ff,power:.62,over:0x6f86c4,under:0x3a3f5e,fill:.48,at:[7,13,6],lamp:1.5,glow:1.5},
  mua:{name:'Ngày mưa',sky:0x8ea6b8,low:0xc8d6de,sun:0xe6eef4,power:.95,over:0xd6e4ee,under:0xb9b6ae,fill:1.15,at:[-5,14,6],lamp:.55,glow:.8}
 };
