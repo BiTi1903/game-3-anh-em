@@ -1,12 +1,13 @@
 // What a piece of the home offers somebody who walks up to it, and what happens
 // then. The button beside the player and a tap on the piece both come here.
-import {isStair,items} from './nest-data.js?v=edee0c5ab7df';
-import {available,capacity} from './nest-seats.js?v=edee0c5ab7df';
-import {canAct,canRide,verbOf} from './nest-play.js?v=edee0c5ab7df';
-import {chores} from './nest-chores.js?v=edee0c5ab7df';
-import {canCast,gleams,isSpecial} from './nest-spells.js?v=edee0c5ab7df';
-import {soundOf} from './nest-acts.js?v=edee0c5ab7df';
-import {refusal} from './nest-share.js?v=edee0c5ab7df';
+import {isStair,items} from './nest-data.js?v=bdbba99e609c';
+import {available,capacity} from './nest-seats.js?v=bdbba99e609c';
+import {canAct,canRide,verbOf} from './nest-play.js?v=bdbba99e609c';
+import {chores} from './nest-chores.js?v=bdbba99e609c';
+import {canCast,gleams,isSpecial} from './nest-spells.js?v=bdbba99e609c';
+import {soundOf} from './nest-acts.js?v=bdbba99e609c';
+import {refusal} from './nest-share.js?v=bdbba99e609c';
+import {lampsOf} from './nest-dusk.js?v=bdbba99e609c';
 
 // One use for each piece, the most lively one first.
 export function useOf(id){
@@ -38,19 +39,12 @@ export function nearestOf(list,h,gap){
  }
  return best
 }
-// Every lamp of a home, and whether one of them still shines.
-const lampsOf=home=>home.items.filter(it=>items[it.id].lamp);
-export const lightsOf=home=>{const lamps=lampsOf(home);return {n:lamps.length,lit:lamps.some(it=>!it.off)}};
-// Remember only lit fixtures, including through undo and reload. If every
-// fixture was turned off manually there is no scene to restore, so light all.
+// All of them off while one still shines, otherwise all of them on: the button says "cả
+// nhà", so no lamp stays behind because it was dark before.
 export function switchAll(home){
  const lamps=lampsOf(home);
  if(!lamps.length)return '';
- const lit=lamps.some(it=>!it.off),restore=lamps.some(it=>it.relight);
- for(const it of lamps){
-  if(lit){it.relight=!it.off;it.off=1}
-  else{it.off=restore&&!it.relight?1:0;delete it.relight}
- }
+ const lit=lamps.some(it=>!it.off);for(const it of lamps)it.off=lit?1:0;
  return lit?'off':'on'
 }
 
@@ -73,7 +67,6 @@ export function nestUse(app){
    return true
   }
   if(kind==='lamp'){
-   for(const lamp of lampsOf(ui.home))delete lamp.relight;
    it.off=it.off?0:1;scene.refresh('items');tone('adjust',it.off?10:40);
    if(!it.off&&gleams(it.id)){scene.cheer(it,'light');tone('nest:spark')}
    if(mine())done();return true
@@ -100,7 +93,7 @@ export function nestUse(app){
  // Only the owner has this button.
  function lights(){
   const now=mine()&&switchAll(ui.home);if(!now)return;
-  ui.scene.refresh('items');tone('adjust',now==='on'?40:10);done();toast(now==='on'?'Đã bật lại đèn.':'Đã tắt hết đèn trong nhà.')
+  ui.scene.refresh('items');tone('adjust',now==='on'?40:10);done();toast(now==='on'?'Đã bật hết đèn trong nhà.':'Đã tắt hết đèn trong nhà.')
  }
  return {useAt,lights,locked,refuse,whyLocked,lockTo};
 }

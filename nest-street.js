@@ -1,17 +1,18 @@
-import * as T from './three.module.min.js?v=edee0c5ab7df';
-import {bridges,items,isStair} from './nest-data.js?v=edee0c5ab7df';
-import {kit} from './nest-kit.js?v=edee0c5ab7df';
-import {model} from './nest-models.js?v=edee0c5ab7df';
-import {bodyOf} from './nest-motion.js?v=edee0c5ab7df';
-import {islandSteps,buildFloor,buildWalls,buildRoof,lampPicture,dayPicture,tallRule,wallSides,freeGroup} from './nest-build.js?v=edee0c5ab7df';
-import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=edee0c5ab7df';
-import {leafy,roofPicture} from './nest-sky.js?v=edee0c5ab7df';
-import {loadClay} from './nest-sculpt.js?v=edee0c5ab7df';
-import {buildMeadow,yardGlow} from './nest-meadow.js?v=edee0c5ab7df';
-import {deeper} from './nest-fronts.js?v=edee0c5ab7df';
-import {cornerMesh} from './nest-season.js?v=edee0c5ab7df';
-import {stageOf} from './nest-finds.js?v=edee0c5ab7df';
-import {sips} from './nest-loading.js?v=edee0c5ab7df';
+import * as T from './three.module.min.js?v=bdbba99e609c';
+import {bridges,items,isStair} from './nest-data.js?v=bdbba99e609c';
+import {kit} from './nest-kit.js?v=bdbba99e609c';
+import {model} from './nest-models.js?v=bdbba99e609c';
+import {bodyOf} from './nest-motion.js?v=bdbba99e609c';
+import {islandSteps,buildFloor,buildWalls,buildRoof,lampPicture,dayPicture,tallRule,wallSides,freeGroup} from './nest-build.js?v=bdbba99e609c';
+import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=bdbba99e609c';
+import {leafy,roofPicture} from './nest-sky.js?v=bdbba99e609c';
+import {loadClay} from './nest-sculpt.js?v=bdbba99e609c';
+import {dimmed,flood,isDark} from './nest-dusk.js?v=bdbba99e609c';
+import {buildMeadow,yardGlow} from './nest-meadow.js?v=bdbba99e609c';
+import {deeper} from './nest-fronts.js?v=bdbba99e609c';
+import {cornerMesh} from './nest-season.js?v=bdbba99e609c';
+import {stageOf} from './nest-finds.js?v=bdbba99e609c';
+import {sips} from './nest-loading.js?v=bdbba99e609c';
 // The islands beside a home and the bridges that lead to them. A home stands in
 // the middle of its own world, so a player who crosses is moved, together with
 // the camera, by the distance between the two homes and never notices.
@@ -157,7 +158,7 @@ function house(out,{home,level,finds,shine},at,{low,cpu,paint}){
   const yard=new T.Group(),all=new T.Group();
   for(const it of list){
    const g=model(it.id,it.c,.75,it.hung,shine?.[it.id]||0);await rest();if(gone())return null;if(g.wait)continue;
-   const b=bodyOf(g,key=>key==='glass'?paint.glass:leafy(it.id)?paint.leaf:paint.solid,{plain:true});
+   const b=bodyOf(g,key=>key==='glass'?paint.glass:it.off?paint.off:leafy(it.id)?paint.leaf:paint.solid,{plain:true});
    const {t,x,y,z}=lean(it);b.position.set(it.x+x,it.y+y+groundAt(home,it.f,it.x,it.z)+(items[it.id].kind==='r'?.006:0),it.z+z);b.rotation.set(0,it.r*Math.PI/180,t);b.scale.setScalar(it.s/100);yard.add(b)
   }
   for(const piece of gather(yard)){all.add(piece());await rest();if(gone()){freeGroup(all);return null}}
@@ -175,11 +176,11 @@ function house(out,{home,level,finds,shine},at,{low,cpu,paint}){
   if(v.season)build.push(['corner'+v.season,()=>cornerMesh(home,level,v.season,stageOf(finds,v.season),options)||new T.Group()]);
   return {build,fill:[...groups].filter(([,q])=>v.out?q.where==='out':q.f<=f&&f<q.lid&&(!q.wall||q.f<f||rule(q.wall)))}
  }
- const put=(key,o,on)=>{o.traverse(q=>{q.castShadow=false;q.raycast=()=>{}});o.visible=on;o.name=key;made.set(key,o);out.add(o);still(o)};
+ const dark=isDark(home),put=(key,o,on)=>{if(dark&&!groups.has(key))dimmed(o,paint,true);o.traverse(q=>{q.castShadow=false;q.raycast=()=>{}});o.visible=on;o.name=key;made.set(key,o);out.add(o);still(o)};
  let whole=false;
  return {
   maps:null,sides:v=>sideOf(v).key,
-  paintMaps(){const box=mapBox(lot,home);const rows=risen(home,level);this.maps={rows,box,lamp:lampPicture({...home,items:[...home.items,...yardGlow(home,level,rooms[0])]},rows,box,0),roof:roofPicture(home,rows,box,rooms),day:dayPicture(home,rows,box,rooms)}},
+  paintMaps(){const box=mapBox(lot,home);const rows=risen(home,level);this.maps={rows,box,lamp:lampPicture({...home,items:[...home.items,...yardGlow(home,level,rooms[0])]},rows,box,0),roof:roofPicture(home,rows,box,rooms),day:flood(dayPicture(home,rows,box,rooms),!isDark(home))}},
   // Until the new pieces are ready the old ones stay. False when nobody waits any more.
   async show(v,{rest,gone,seen}){
    const {build,fill}=wanted(v),names=new Set([...build,...fill].map(q=>q[0]));

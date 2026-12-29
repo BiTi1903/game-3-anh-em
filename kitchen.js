@@ -1,11 +1,11 @@
-import {photoLink} from './photo-export.js?v=edee0c5ab7df';
-import {kitchenActions,actionDuration} from './kitchen-actions.js?v=edee0c5ab7df';
-import {reservation,kitchenLink} from './kitchen-link.js?v=edee0c5ab7df';
-import {ic,wayOut} from './art.js?v=edee0c5ab7df';
-import {kickButton,sure} from './kick.js?v=edee0c5ab7df';
-import {stock,counters,rackKeys as stockKeys,rackStock,ingredient,vessels,specials,stepParts,judge,pizzaStatus,addShelves,center,facing,defaultLayout,furniture,carried,operate,startRoom,drinks} from './pantry.js?v=edee0c5ab7df';
-import {applyDish} from './dish-reward.js?v=edee0c5ab7df';
-import {money} from './format.js?v=edee0c5ab7df';
+import {photoLink} from './photo-export.js?v=bdbba99e609c';
+import {kitchenActions,actionDuration} from './kitchen-actions.js?v=bdbba99e609c';
+import {reservation,kitchenLink} from './kitchen-link.js?v=bdbba99e609c';
+import {ic,wayOut} from './art.js?v=bdbba99e609c';
+import {kickButton,sure} from './kick.js?v=bdbba99e609c';
+import {stock,counters,rackKeys as stockKeys,rackStock,ingredient,vessels,specials,stepParts,judge,pizzaStatus,addShelves,center,facing,defaultLayout,furniture,carried,operate,startRoom,drinks} from './pantry.js?v=bdbba99e609c';
+import {applyDish} from './dish-reward.js?v=bdbba99e609c';
+import {money} from './format.js?v=bdbba99e609c';
 
 // The last argument is true for the choice that is on, or 'go' for the main button of a window.
 const btn=(key,name,v='',active=false)=>'<button type="button" data-pan="'+key+'" data-value="'+v+'" class="'+(active===true?'on':active||'')+'">'+name+'</button>';
@@ -74,7 +74,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   if(key&&!/^B[A-Z0-9]{5}$/.test(key)){toast('Nhập mã bếp gồm 6 ký tự, bắt đầu bằng B.');return}
   loading=true;const id=++epoch,accept=reservation(modal,request);
   try{
-   const lib=await import('./restaurant.js?v=edee0c5ab7df');
+   const lib=await import('./restaurant.js?v=bdbba99e609c');
    if(!accept(reserved)||id!==epoch)return;
    const r=offline?null:reserved||await request({action:key?'join':'create',code:key,mode});
    if(!accept(r)||id!==epoch)return;
@@ -465,7 +465,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
   if(k==='hands'){
    if(modal.open)close();
    const id=epoch;
-   import('./hand-room.js?v=edee0c5ab7df').then(({handRoom})=>{
+   import('./hand-room.js?v=bdbba99e609c').then(({handRoom})=>{
     if(visible&&epoch===id&&!modal.open)handRoom({user,panel,close,save,toast,tone})
    });return
   }
@@ -520,7 +520,7 @@ export function bootKitchen({cloud,earn,offline,copy,inviteOnline,request,user,s
  window.addEventListener('pagehide',()=>{if(visible&&!offline)request({action:'leave',code,visit}).catch(()=>{})});
  return {menu,pending:()=>loading||queue.length>0,
   async reserve(key){
-   await import('./restaurant.js?v=edee0c5ab7df');
+   await import('./restaurant.js?v=bdbba99e609c');
    const room=await request({action:'join',code:key,mode});
    return ()=>{menu(key,null);return enter(key,room)}
   },

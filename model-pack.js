@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=edee0c5ab7df';
-import {raw} from './mesh-lod.js?v=edee0c5ab7df';
+import * as T from './three.module.min.js?v=bdbba99e609c';
+import {raw} from './mesh-lod.js?v=bdbba99e609c';
 
 // One format for every prepared model. Nothing here knows about pets, islands
 // or outfits. The same plain data serves three jobs:

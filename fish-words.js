@@ -1,12 +1,12 @@
 // Words, small buttons and times that every page of the fish tank uses.
-import {serverNow} from './clock.js?v=edee0c5ab7df';
-import {places} from './places.js?v=edee0c5ab7df';
-import {amount} from './resources.js?v=edee0c5ab7df';
-import {dishes,bag,fishTasks} from './fish-food.js?v=edee0c5ab7df';
-import {gradeName} from './grade-name.js?v=edee0c5ab7df';
-import {byRarity} from './fish-guide.js?v=edee0c5ab7df';
-import {species,fishGrade,dives} from './aquarium.js?v=edee0c5ab7df';
-import {glyph} from './scene-ui.js?v=edee0c5ab7df';
+import {serverNow} from './clock.js?v=bdbba99e609c';
+import {places} from './places.js?v=bdbba99e609c';
+import {amount} from './resources.js?v=bdbba99e609c';
+import {dishes,bag,fishTasks} from './fish-food.js?v=bdbba99e609c';
+import {gradeName} from './grade-name.js?v=bdbba99e609c';
+import {byRarity} from './fish-guide.js?v=bdbba99e609c';
+import {species,fishGrade,dives} from './aquarium.js?v=bdbba99e609c';
+import {glyph} from './scene-ui.js?v=bdbba99e609c';
 
 export const btn=(op,text,id=0,off=false,form)=>'<button data-reef="'+op+'" data-id="'+id+'"'+(form?' data-form="'+form+'"':'')+(off?' disabled':'')+'>'+text+'</button>';
 export const closeBook='<button data-reef="close" aria-label="Về">'+glyph('back')+'Về</button>';

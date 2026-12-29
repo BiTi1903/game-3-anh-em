@@ -1,14 +1,14 @@
-import {openSky} from './nest-weather.js?v=edee0c5ab7df';
-import {allowed,isShare,mostAllowed,shareOf} from './nest-share.js?v=edee0c5ab7df';
-import {isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,squares,levels,jobs,shine,moving,cosy,rooms as roomKinds,rails} from './nest-data.js?v=edee0c5ab7df';
-import {vipAllowed} from './nest-vip.js?v=edee0c5ab7df';
-import {fairLadder,isPrize} from './nest-ladder.js?v=edee0c5ab7df';
-import {findsOf,validFinds} from './nest-finds.js?v=edee0c5ab7df';
-import {manors,isManor,renewals,laterFor} from './nest-manors.js?v=edee0c5ab7df';
-import {isSong} from './nest-songs.js?v=edee0c5ab7df';
-import {areasOf,decodePath,laneGift,pathAt,paths} from './nest-paths.js?v=edee0c5ab7df';
-import {cell,edge,int,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted,frontOf} from './nest-plan.js?v=edee0c5ab7df';
-export {cell,edge,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js?v=edee0c5ab7df';
+import {openSky} from './nest-weather.js?v=bdbba99e609c';
+import {allowed,isShare,mostAllowed,shareOf} from './nest-share.js?v=bdbba99e609c';
+import {isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,squares,levels,jobs,shine,moving,cosy,rooms as roomKinds,rails} from './nest-data.js?v=bdbba99e609c';
+import {vipAllowed} from './nest-vip.js?v=bdbba99e609c';
+import {fairLadder,isPrize} from './nest-ladder.js?v=bdbba99e609c';
+import {findsOf,validFinds} from './nest-finds.js?v=bdbba99e609c';
+import {manors,isManor,renewals,laterFor} from './nest-manors.js?v=bdbba99e609c';
+import {isSong} from './nest-songs.js?v=bdbba99e609c';
+import {areasOf,decodePath,laneGift,pathAt,paths} from './nest-paths.js?v=bdbba99e609c';
+import {cell,edge,int,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted,frontOf} from './nest-plan.js?v=bdbba99e609c';
+export {cell,edge,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js?v=bdbba99e609c';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
 // owns and how cosy a home is. The server uses validNest, so nothing here may
 // touch the page. How a guest judges a room is in nest-orders.js.
@@ -37,7 +37,7 @@ export const inLot=(lot,x,z)=>x>=-lot.w/2&&x<lot.w/2&&z>=-lot.d/2&&z<lot.d/2;
 export function storePieces(home,list){
  const lost=new Set(list);
  for(const it of list){
-  if(it.c||it.s!==100||it.t||it.r||it.off)home.stored.push({id:it.id,c:it.c,s:it.s,t:it.t||0,r:it.r,off:it.off||0,relight:!!it.relight})
+  if(it.c||it.s!==100||it.t||it.r||it.off)home.stored.push({id:it.id,c:it.c,s:it.s,t:it.t||0,r:it.r,off:it.off||0})
  }
  home.items=home.items.filter(it=>!lost.has(it))
 }
@@ -67,19 +67,18 @@ export function decode(plan,{level=levels.length,own,paid,counts}={}){
   }
   for(let i=0;i+2<t.length;i+=3){const [x,z,id]=t.slice(i,i+3);if([x,z].every(Number.isInteger)&&inLot(lot,x,z))setTile(home,f,x,z,laid(int(id,0,floors.length-1)))}
  }
- const lights=new Set(Array.isArray(plan?.lights)?plan.lights.slice(0,lot.room):[]);
- for(const [idx,row] of (Array.isArray(plan?.i)?plan.i:[]).slice(0,lot.room).entries()){
+ for(const row of (Array.isArray(plan?.i)?plan.i:[]).slice(0,lot.room)){
   if(!Array.isArray(row)||!Object.hasOwn(items,row[0]))continue;
   const [id,at,X,Z,y,r,c,s,off,t]=row,t0=frontOf(level,at),f=t0?0:at,x=t0?num(X,-t0.a*100,t0.a*100)+t0.x*100:num(X,-lot.w*50,lot.w*50),z=t0?num(Z,0,t0.b*100)+t0.z*100:num(Z,-lot.d*50,lot.d*50);
   if(left){if(!(left[id]>0))continue;left[id]--}
   if(int(f,0,lot.floors-1,-1)<0)continue;
-  addItem(home,id,{f,x:x/100,z:z/100,y:num(y,-20,most.high*100)/100,r:int(r,0,359),c:int(c,0,111),s:int(s,most.small,most.big,100),off:off&1,...(off&2&&items[id].hang?{hung:1}:{}),...(off&1&&lights.has(idx)&&items[id].lamp?{relight:true}:{}),...(int(t,-most.lean,most.lean,0)?{t}:{})})
+  addItem(home,id,{f,x:x/100,z:z/100,y:num(y,-20,most.high*100)/100,r:int(r,0,359),c:int(c,0,111),s:int(s,most.small,most.big,100),off:off&1,...(off&2&&items[id].hang?{hung:1}:{}),...(int(t,-most.lean,most.lean,0)?{t}:{})})
  }
  for(const row of Array.isArray(plan?.stored)?plan.stored:[]){
   if(!Array.isArray(row)||!Object.hasOwn(items,row[0]))continue;
-  const [id,c,s,t,r,off,relight]=row;
+  const [id,c,s,t,r,off]=row;
   if(left){if(!(left[id]>0))continue;left[id]--}
-  home.stored.push({id,c:int(c,0,111),s:int(s,most.small,most.big,100),t:int(t,-most.lean,most.lean,0),r:int(r,0,359),off:off?1:0,relight:!!(off&&relight&&items[id].lamp)})
+  home.stored.push({id,c:int(c,0,111),s:int(s,most.small,most.big,100),t:int(t,-most.lean,most.lean,0),r:int(r,0,359),off:off?1:0})
  }
  home.roof=[int(plan?.r?.[0],0,roofs.length-1),int(plan?.r?.[1],0,roofColors.length-1)];home.ground=int(plan?.g,0,grounds.length-1);home.rail=int(plan?.k,0,rails.length-1);home.bare=int(plan?.b,0,1);home.cleared=int(plan?.e,0,3);
  // The way to the gate: how the one that finds itself looks, or the squares the player has drawn.

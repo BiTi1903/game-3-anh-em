@@ -1,13 +1,14 @@
-import * as T from './three.module.min.js?v=edee0c5ab7df';
-import {kit,shade} from './nest-kit.js?v=edee0c5ab7df';
-import {grounds} from './nest-data.js?v=edee0c5ab7df';
-import {lotOf} from './nest-rules.js?v=edee0c5ab7df';
-import {dress} from './nest-paint.js?v=edee0c5ab7df';
-import {skinCanvas,texture} from './nest-skins.js?v=edee0c5ab7df';
-import {rimLights} from './nest-rim.js?v=edee0c5ab7df';
-import {terraceLights} from './nest-terraces.js?v=edee0c5ab7df';
-import {frontDoors,yardMap,yardPath,yardStamp,yardWays,squareLamps,onWay,wayLamps,yardLights,themeOf} from './nest-ways.js?v=edee0c5ab7df';
-import {layPath} from './nest-lanes.js?v=edee0c5ab7df';
+import * as T from './three.module.min.js?v=bdbba99e609c';
+import {kit,shade} from './nest-kit.js?v=bdbba99e609c';
+import {grounds} from './nest-data.js?v=bdbba99e609c';
+import {lotOf} from './nest-rules.js?v=bdbba99e609c';
+import {isDark} from './nest-dusk.js?v=bdbba99e609c';
+import {dress} from './nest-paint.js?v=bdbba99e609c';
+import {skinCanvas,texture} from './nest-skins.js?v=bdbba99e609c';
+import {rimLights} from './nest-rim.js?v=bdbba99e609c';
+import {terraceLights} from './nest-terraces.js?v=bdbba99e609c';
+import {frontDoors,yardMap,yardPath,yardStamp,yardWays,squareLamps,onWay,wayLamps,yardLights,themeOf} from './nest-ways.js?v=bdbba99e609c';
+import {layPath} from './nest-lanes.js?v=bdbba99e609c';
 // What makes the lawn of Tổ Ấm a garden: tufts of grass and flowers in drifts, a few
 // stones, and the way from the jetty to the front door. All of it keeps clear of
 // floors and furniture and is never in anybody's way.
@@ -86,6 +87,7 @@ const lampSpots=(home,level,path,yard)=>path.cells?squareLamps(level,path,yard):
 // What shines in the yard without being furniture, for the map of the lamps: the lamps of
 // the way, of the gate and of the edge, and the windows of lit rooms.
 export function yardGlow(home,level,rooms){
+ if(isDark(home))return [];
  const yard=yardMap(home,level,rooms),path=yardPath(home,level,rooms,yard),shining=yardLights(home,rooms,lampSpots(home,level,path,yard));
  return home.bare?shining:[...shining,...rimLights(home,level),...terraceLights(home,level)]
 }
