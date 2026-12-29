@@ -203,8 +203,9 @@ function scales(g,N,ink,edge,across,rows){
  }
 }
 export const palaceTiles={
- sea(g,N){const inks=[[0x7ff0ea,0x0fa8b8,0x045b86],[0x7ed0ff,0x1478cc,0x0a3f8e],[0xc3a6ff,0x5f56d0,0x2f2f92],[0x86f5cc,0x10ab8c,0x04606e]];scales(g,N,(i,j)=>inks[(i*3+j*5+(i*j)%3)%4],0xf3c65a,4,4)},
- phoenix(g,N){const inks=[[0xffc04a,0xf06a12,0xa62a08],[0xff8a3a,0xd22e10,0x7a0f0c],[0xff6a3a,0xb81a14,0x5e0812],[0xffa63c,0xe04a10,0x8c1a08]];scales(g,N,(i,j)=>inks[(i+j*2+(i*j)%2)%4],0xffd76a,4,4)}
+ // One sea, a little lighter in every other row, with a single scale of green light.
+ sea(g,N){const inks=[[0x7ce4ec,0x159fc0,0x07588c],[0x74c8f4,0x1781c4,0x0a4488]];scales(g,N,(i,j)=>i===1&&j===2?[0x9cf5dc,0x25b8a4,0x07687a]:inks[j%2],0xf3c65a,4,4)},
+ phoenix(g,N){const inks=[[0xffc04a,0xf06a12,0xa62a08],[0xff8a3a,0xd22e10,0x7a0f0c],[0xff6a3a,0xb81a14,0x5e0812],[0xffa63c,0xe04a10,0x8c1a08]];scales(g,N,(i,j)=>inks[[1,1,3,3][(i+j*2)%4]],0xf0b858,4,4)}
 };
 // How rough and how metallic they are, and how much they shine after dark.
 export const palaceShine={sea:[.36,.1,.35],phoenix:[.45,.05,.35]};

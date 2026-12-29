@@ -367,6 +367,16 @@ royallimo|Long Xa Hoàng Đế|xe|1.9|4|1.55|70000|270|12|f|sang|ride|
 diamondgt|Kim Cương Hồng|xe|2.2|3.9|1.3|0|250|9|f|sang|play,ride,light|g650
 dragongt|Hỏa Long Thần Tốc|xe|2.4|4.1|1.6|0|290|11|f|sang|play,ride|g880
 novagt|Phi Thuyền Tinh Vân|xe|2.8|3.8|1.25|0|320|13|f|hien|play,ride,light|g1200
+traytea|Khay trà và điều khiển|khach|.5|.3|.24|110|5|1|t|hien|food,book|
+cushions|Gối tựa và chăn gấp|ngu|.5|.46|.4|130|6|1|t|moc|art|
+alarm|Đồng hồ báo thức đầu giường|ngu|.28|.2|.24|75|4|1|t|moc|book|
+chopping|Thớt, dao và gia vị|bep|.48|.34|.3|95|5|1|t|moc|food,cook|
+ricecook|Nồi cơm điện|bep|.38|.32|.32|140|6|2|t|hien|cook,food|
+bathkit|Khăn gấp và dầu gội|tam|.42|.26|.24|85|4|1|t|hien|store|
+slippers|Đôi dép bông|tam|.32|.32|.14|45|3|1|f|keo|store|
+deskkit|Ống bút, vở và lịch bàn|lam|.5|.32|.2|90|5|1|t|hien|book|
+backpack|Balô đi học|lam|.44|.4|.5|120|5|1|f|hien|store|
+ceilfan|Quạt trần đèn vàng|den|1.3|1.3|.46|420|13|2|c|moc|light,store|l.1
 `;
 const num=s=>Number(s)||0;
 // A piece of a collection opens in its own way, so its row has no level.

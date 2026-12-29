@@ -12,21 +12,24 @@ export const manorSkins={
  // Clear panes a metre wide in a slim frame, with the sky running over them.
  clearpane(q,a,b){
   const {c}=q;c.clearRect(0,0,N,N);
-  c.fillStyle=fade(c,0,0,0,N,[[0,rgba(a,.34)],[.55,rgba(a,.15)],[1,rgba(a,.26)]]);c.fillRect(0,0,N,N);
+  c.fillStyle=fade(c,0,0,0,N,[[0,rgba(a,.42)],[.55,rgba(a,.18)],[.66,rgba(a,.2)],[1,rgba(a,.36)]]);c.fillRect(0,0,N,N);
   for(const x of [0,M]){
    c.save();c.beginPath();c.rect(x,0,M,N);c.clip();
    for(const [u,w,k] of [[30,54,.3],[104,16,.24],[190,30,.15]]){c.fillStyle=fade(c,0,0,0,N,[[0,'rgba(255,255,255,'+k+')'],[1,'rgba(255,255,255,'+k*.25+')']]);c.beginPath();c.moveTo(x+u+120,0);c.lineTo(x+u+w+120,0);c.lineTo(x+u+w-90,N);c.lineTo(x+u-90,N);c.fill()}
    c.restore()
   }
-  for(const x of [0,M,N]){q.rect(x-7,0,14,N,b);q.rect(x-2,0,3,N,tone(b,.4))}
+  for(const x of [0,M,N]){q.rect(x-9,0,18,N,b);q.rect(x-2,0,3,N,tone(b,.4))}
+  // A rail at the height of a hand tells where the glass is.
+  q.rect(0,330,N,9,b);q.rect(0,330,N,2,tone(b,.4));
   q.rect(0,0,N,15,b);q.rect(0,N-20,N,20,b);q.rect(0,13,N,2,tone(b,.4));q.rect(0,N-20,N,2,tone(b,.4))
  },
  // Large cut faces of ice blue, rose and violet between bright edges.
  facets(q,a,b){
   const {c,rnd}=q,cols=4,rows=6,at=[];c.clearRect(0,0,N,N);
   for(let j=0;j<=rows;j++){at[j]=[];for(let i=0;i<cols;i++)at[j][i]=[(i+(j%2)/2+(rnd()-.5)*.42)*N/cols,j===0?0:j===rows?N:(j+(rnd()-.5)*.4)*N/rows];for(let i=0;i<=cols;i++)at[j][cols+i]=[at[j][i][0]+N,at[j][i][1]]}
-  const inks=[a,'#9adcff','#5f86ee',b,'#8a68e6','#58c8e0','#f09ad8'],tri=(p,o,r,n)=>across(q,0,N,()=>{
-   const g=c.createLinearGradient(...p,(o[0]+r[0])/2,(o[1]+r[1])/2),ink=inks[n%inks.length];g.addColorStop(0,rgba(ink,.94));g.addColorStop(1,rgba(ink,.62));
+  // White on top, ice blue in the middle and violet at the foot, with one rose face here and there.
+  const bands=[['#eef8ff','#d3ecfd','#e6e4ff'],['#bfe4fb','#dff3ff','#a9d6f8'],['#8ecbf6','#b4def9',a],['#a7b9f6','#8fc4f4','#c3c0fa'],['#a893ee','#8f9cf0',b],['#8a6fe0','#a58be8','#7f86e6']],tri=(p,o,r,n)=>across(q,0,N,()=>{
+   const g=c.createLinearGradient(...p,(o[0]+r[0])/2,(o[1]+r[1])/2),ink=bands[Math.min(5,Math.max(0,Math.floor((p[1]+o[1]+r[1])/3/N*6)))][n%3];g.addColorStop(0,rgba(ink,.94));g.addColorStop(1,rgba(ink,.62));
    c.fillStyle=g;c.beginPath();c.moveTo(...p);c.lineTo(...o);c.lineTo(...r);c.closePath();c.fill();c.strokeStyle='rgba(255,255,255,.95)';c.lineWidth=2.6;c.lineJoin='round';c.stroke()});
   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
    const p=at[j],o=at[j+1],n=j*5+i*3;
@@ -64,8 +67,8 @@ export const manorSkins={
   for(let j=0;j<12;j++){let x=-(j%2)*42;const list=[];while(x<N-(j%2)*42-30){const w=Math.min(N-(j%2)*42-x,66+rnd()*52);list.push([x,w]);x+=w}
    for(const [u,w] of list){const k=(rnd()-.4)*.2,ink=rnd()>.86?tone(b,.5):tone(a,k);for(const s of [0,N]){c.fillStyle=ink;c.beginPath();c.roundRect(u+s+2,j*h+2,w-4,h-4,8);c.fill();q.rect(u+s+6,j*h+4,w-14,4,'rgba(255,255,255,.45)',2);q.rect(u+s+6,j*h+h-8,w-12,4,'rgba(110,70,80,.14)',2)}}}
   for(let i=0;i<8;i++){c.fillStyle=tone(a,.35);c.beginPath();c.moveTo(i*64+3,0);c.lineTo(i*64+3,20);c.arc(i*64+32,20,29,Math.PI,0,true);c.lineTo(i*64+61,0);c.fill();stroke(c,tone(a,-.22),2.5,()=>c.arc(i*64+32,20,29,0,Math.PI))}
-  for(let i=0;i<9;i++){
-   const x=(i*61+20)%N,high=110+((i*83)%170);let px=x,py=N;const pts=[];for(let t=0;t<=1;t+=.05){px=x+Math.sin(t*7+i)*20;py=N-t*high;pts.push([px,py])}
+  for(let i=0;i<11;i++){
+   const x=(i*61+20)%N,high=130+((i*83)%230);let px=x,py=N;const pts=[];for(let t=0;t<=1;t+=.05){px=x+Math.sin(t*7+i)*20;py=N-t*high;pts.push([px,py])}
    across(q,0,N,()=>stroke(c,'#5f8a55',4,()=>pts.forEach(p=>c.lineTo(...p))));
    pts.forEach(([u,v],n)=>{for(const s of [-1,1])across(q,u+s*9,20,()=>{c.save();c.translate(0,v);c.rotate(s*(.7+rnd()*.6));c.fillStyle=['#6fa765','#8cc07c','#548a55'][(n+i)%3];c.beginPath();c.ellipse(0,0,6,10,0,0,tau);c.fill();c.restore()});
     if(n%4===2)across(q,u+(n%8===2?-7:8),26,()=>round(c,0,v,()=>{for(const [r,k] of [[14,-.12],[10,.14],[6,-.2]]){c.fillStyle=tone(b,k);c.beginPath();for(let m=0;m<5;m++){const t=m/5*tau+r;c.moveTo(0,0);c.arc(Math.cos(t)*r*.45,Math.sin(t)*r*.45,r*.62,0,tau)}c.fill()}}))})
@@ -92,7 +95,7 @@ export const manorSkins={
   c.fillStyle=fade(c,0,0,0,N,[[0,'#f3d9f2'],[.35,'#a9dcec'],[.7,'#5cb6d2'],[1,'#1f7fae']]);c.fillRect(0,0,N,N);
   for(let i=0;i<30;i++){const x=rnd()*N,y=rnd()*N*.7,r=50+rnd()*80,ink=['#ffc9e6','#b9f3ec','#d3c6ff','#fff3cf'][i%4];across(q,x,r,()=>{const g=c.createRadialGradient(0,y,0,0,y,r);g.addColorStop(0,rgba(ink,.5));g.addColorStop(1,rgba(ink,0));c.fillStyle=g;c.fillRect(-r,y-r,r*2,r*2)})}
   // Rows of waves, each made of three rings.
-  for(let j=0;j<6;j++)for(let i=0;i<8;i++)across(q,i*64+(j%2?32:0),34,()=>{const y=372+j*21;for(const [r,ink] of [[32,b],[29,['#0f86a6','#1fa3bd','#5a66d0','#129484'][(i*3+j)%4]],[20,'#e9fdff'],[16,['#3fb9d0','#7c88ea','#3fc9b0','#39a2dc'][(i+j)%4]],[7,'#fff6fd']]){c.fillStyle=ink;c.beginPath();c.ellipse(0,y+26,r,r*.86,0,Math.PI,0);c.fill()}});
+  for(let j=2;j<6;j++)for(let i=0;i<8;i++)across(q,i*64+(j%2?32:0),34,()=>{const y=372+j*21;for(const [r,ink] of [[32,b],[29,['#0f86a6','#1fa3bd','#5a66d0','#129484'][(i*3+j)%4]],[20,'#e9fdff'],[16,['#3fb9d0','#7c88ea','#3fc9b0','#39a2dc'][(i+j)%4]],[7,'#fff6fd']]){c.fillStyle=ink;c.beginPath();c.ellipse(0,y+26,r,r*.86,0,Math.PI,0);c.fill()}});
   for(const x0 of [128,384])across(q,x0,140,()=>{
    for(const [w,ink] of [[9,deep],[6,b],[2,lit]])stroke(c,ink,w,()=>{c.moveTo(-84,356);c.lineTo(-84,170);c.bezierCurveTo(-84,84,-34,62,0,60);c.bezierCurveTo(34,62,84,84,84,170);c.lineTo(84,356)});
    // The scallop.
@@ -115,7 +118,8 @@ export const manorSkins={
   const {c,rnd}=q,gilt='#efb740',deep='#a86d16',lit='#ffe7a0',dark=tone(b,-.32);
   c.fillStyle=fade(c,0,0,0,N,[[0,'#fff3dc'],[.6,'#ffe3bd'],[1,'#f6bf92']]);c.fillRect(0,0,N,N);
   for(let i=0;i<10;i++){const x=rnd()*N,y=rnd()*N,g=(rnd()-.5)*150;across(q,x,200,()=>{c.globalAlpha=.18;stroke(c,'#d9a06a',1+rnd()*2,()=>{c.moveTo(0,y-90);c.bezierCurveTo(g,y-30,-g,y+40,g*.6,y+110)});c.globalAlpha=1})}
-  for(const x0 of [M/2,M*1.5])across(q,x0,140,()=>round(c,0,232,()=>{c.scale(.66,.66);
+  across(q,M*1.5,140,()=>{for(const [o,w,ink] of [[0,5,deep],[0,3,gilt],[12,1.6,gilt]]){c.strokeStyle=ink;c.lineWidth=w;c.beginPath();c.roundRect(-84+o,92+o*.74,168-o*2,300-o*1.5,26);c.stroke()}round(c,0,242,()=>{for(const [r,ink] of [[17,deep],[14,gilt],[7,b]]){c.fillStyle=ink;c.beginPath();c.arc(0,0,r,0,tau);c.fill()}})});
+  for(const x0 of [M/2])across(q,x0,140,()=>round(c,0,232,()=>{c.scale(.66,.66);
    for(const [r,w,ink] of [[150,12,deep],[149,8,gilt],[147,3,lit],[132,2.4,gilt]])stroke(c,ink,w,()=>c.arc(0,0,r,0,tau));
    const g=c.createRadialGradient(0,-10,10,0,0,130);g.addColorStop(0,'#fff6cf');g.addColorStop(.55,'#ffd9a0');g.addColorStop(1,'#ffb98a');c.fillStyle=g;c.beginPath();c.arc(0,0,130,0,tau);c.fill();
    c.save();c.beginPath();c.arc(0,0,130,0,tau);c.clip();
@@ -127,7 +131,7 @@ export const manorSkins={
    c.restore()
   }));
   // Clouds in the corners of the panel and along its foot.
-  for(const [x,y,s,d] of [[72,104,.8,1],[184,104,.8,-1],[128,410,1.5,1],[70,428,.8,-1],[190,428,.8,1]].flatMap(([x,...o])=>[[x,...o],[x+M,...o]]))across(q,x,80,()=>round(c,0,y,()=>{for(const [w,ink] of [[8,'#fff'],[4,b]])for(const [u,v,r,e] of [[-24,4,16,1],[0,-8,20,-1],[26,4,15,-1]])stroke(c,ink,w*s,()=>{for(let i=0;i<=22;i++){const t=i/22*7.4*e*d,k=r*s*(1-i/27);c.lineTo(u*s+Math.cos(t)*k,v*s+Math.sin(t)*k)}})}));
+  for(const [x,y,s,d] of [[72,104,.8,1],[184,104,.8,-1],[128,410,1.5,1],[70,428,.8,-1],[190,428,.8,1]])across(q,x,80,()=>round(c,0,y,()=>{for(const [w,ink] of [[8,'#fff'],[4,b]])for(const [u,v,r,e] of [[-24,4,16,1],[0,-8,20,-1],[26,4,15,-1]])stroke(c,ink,w*s,()=>{for(let i=0;i<=22;i++){const t=i/22*7.4*e*d,k=r*s*(1-i/27);c.lineTo(u*s+Math.cos(t)*k,v*s+Math.sin(t)*k)}})}));
   for(const x0 of [0,M])across(q,x0,44,()=>{c.fillStyle=fade(c,-32,0,32,0,[[0,dark],[.32,tone(b,.28)],[.6,b],[1,dark]]);c.fillRect(-22,46,44,420);for(const [y,h] of [[78,8],[92,14],[112,8],[404,8],[418,14]]){c.fillStyle=fade(c,0,y,0,y+h,[[0,lit],[.5,gilt],[1,deep]]);c.fillRect(-24,y,48,h)}round(c,0,256,()=>{c.fillStyle=gilt;starAt(c,13)})
    c.fillStyle=fade(c,-34,0,34,0,[[0,'#d8b48c'],[.4,'#fffaf0'],[1,'#c9a27a']]);c.fillRect(-28,456,56,30)});
   // The beam with its painted fields.
@@ -137,14 +141,16 @@ export const manorSkins={
  },
  // Rings of waves laid in turquoise and pearl, joined by thin gold.
  tidepearl(q,a,b){
-  const {c}=q,s=N/4,inks=['#2aa9c9',a,'#8fe9e4','#7f9cf0'];q.fill('#1c8fb4');
-  for(let j=9;j>=-1;j--)for(let i=-1;i<5;i++){const x=i*s+(j&1?s/2:0),y=j*s/2;for(const [r,ink] of [[s*.5,b],[s*.475,inks[((i+4)%4*3+(j+10)%4)%4]],[s*.36,'#fbf3ff'],[s*.335,inks[((i+4)%4+(j+10)%4*3+1)%4]],[s*.2,b],[s*.18,'#fff7fd']]){c.fillStyle=ink;c.beginPath();c.arc(x+s/2,y,r,0,tau);c.fill()}}
-  for(let j=-1;j<9;j++)for(let i=-1;i<5;i++){const x=i*s+(j&1?s/2:0)+s/2,y=j*s/2,g=c.createRadialGradient(x-6,y-6,1,x,y,s*.13);g.addColorStop(0,'#fff');g.addColorStop(.6,'#ffe3f3');g.addColorStop(1,'#c9a9e2');c.fillStyle=g;c.beginPath();c.arc(x,y,s*.11,0,tau);c.fill()}
+  const {c}=q,s=N/4,inks=['#4bbfd2',a,'#74dcdc','#62c6dc'];q.fill('#1c8fb4');
+  for(let j=9;j>=-1;j--)for(let i=-1;i<5;i++){const x=i*s+(j&1?s/2:0),y=j*s/2;for(const [r,ink] of [[s*.5,b],[s*.482,inks[((i+4)%4*3+(j+10)%4)%4]],[s*.33,'#e8fbfb'],[s*.312,inks[((i+4)%4*3+(j+10)%4)%4]]]){c.fillStyle=ink;c.beginPath();c.arc(x+s/2,y,r,0,tau);c.fill()}}
+  for(let j=-1;j<9;j++)for(let i=-1;i<5;i++)if(!((j+8)%4)&&!((i+4)%2)){const x=i*s+(j&1?s/2:0)+s/2,y=j*s/2,g=c.createRadialGradient(x-6,y-6,1,x,y,s*.13);g.addColorStop(0,'#fff');g.addColorStop(.6,'#ffe3f3');g.addColorStop(1,'#c9a9e2');c.fillStyle=g;c.beginPath();c.arc(x,y,s*.11,0,tau);c.fill()}
  },
  // Marble squares, each with a burning lotus in a ring of gold.
  sunlotus(q,a,b){
   const {c,rnd}=q;q.fill(a);for(let i=0;i<22;i++){const x=rnd()*N,y=rnd()*N,g=(rnd()-.5)*160;q.wrap(x,y,200,()=>{c.globalAlpha=.2;stroke(c,'#d08a50',1+rnd()*2,()=>{c.moveTo(0,-90);c.bezierCurveTo(g,-30,-g,30,g*.5,90)});c.globalAlpha=1})}
-  for(const [x,y,r] of [[M/2,M/2,108],[M*1.5,M*1.5,108],[M*1.5,M/2,108],[M/2,M*1.5,108]]){
+  // Two squares in four stay plain, so that the eye and the furniture have room.
+  for(const [x,y] of [[M*1.5,M/2],[M/2,M*1.5]]){c.strokeStyle='rgba(168,109,22,.4)';c.lineWidth=2.5;c.strokeRect(x-98,y-98,196,196)}
+  for(const [x,y,r] of [[M/2,M/2,100],[M*1.5,M*1.5,100]]){
    c.save();c.translate(x,y);for(const [k,w,ink] of [[1,9,'#a86d16'],[1,6,'#efb740'],[.98,2,'#ffe7a0'],[.86,2,'#efb740']])stroke(c,ink,w,()=>c.arc(0,0,r*k,0,tau));
    for(const [n,l,w,o,ink,edge] of [[12,.8,.17,0,b,'#8c1f18'],[12,.66,.15,.26,'#ff8a3d','#b8431c'],[8,.44,.13,0,'#ffc65a','#c97a1c']])for(let i=0;i<n;i++){c.save();c.rotate(i/n*tau+o);c.fillStyle=ink;c.strokeStyle=edge;c.lineWidth=1.8;c.beginPath();c.moveTo(0,0);c.bezierCurveTo(r*w*1.5,-r*l*.4,r*w,-r*l*.8,0,-r*l);c.bezierCurveTo(-r*w,-r*l*.8,-r*w*1.5,-r*l*.4,0,0);c.fill();c.stroke();c.restore()}
    c.fillStyle='#ffe7a0';c.beginPath();c.arc(0,0,r*.15,0,tau);c.fill();stroke(c,'#c97a1c',3,()=>c.arc(0,0,r*.15,0,tau));c.restore()

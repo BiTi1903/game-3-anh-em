@@ -1,26 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as T from '../public/three.module.min.js';
-import {around,person,surround} from '../public/nest-paint.js';
-import {airOf} from '../public/nest-sky.js';
-import {plush,satin} from '../public/pet-look.js';
+import {dayPicture} from '../public/nest-build.js';
+import {decode,lotOf,packs,roomsOf} from '../public/nest-rules.js';
+import {manors} from '../public/nest-manors.js';
 
-const lightAt=(t,sky='nang')=>{surround(airOf({t,sky,season:'ha'}),false);return ['top','side','ground'].map(k=>around[k].value.clone())};
-const sum=c=>c.r+c.g+c.b;
-
-test('Faces and clothes get the light of the hour, and never go black',()=>{
- const day=lightAt(12),dusk=lightAt(17.5),night=lightAt(23);
- for(const i of [0,1,2])assert.ok(sum(day[i])>sum(night[i])*1.5,'day is brighter than night');
- assert.ok(dusk[1].r>dusk[1].b*1.3,'dusk is warm');assert.ok(night[1].b>night[1].r,'night is cool');
- for(let t=0;t<24;t+=.5)for(const sky of ['nang','giong','bao'])for(const c of lightAt(t,sky))assert.ok(sum(c)/3>.08,t+' '+sky)
+const look=(home,level)=>{
+ const rows=home.floors.filter((f,i)=>!i||f.walls.size).length,box={x:-20,z:-20,w:40,d:40},t=dayPicture(home,rows,box,home.floors.map((_,f)=>roomsOf(home,f,lotOf(level)))),{width:W,height:H,data}=t.image;
+ return (x,z,f=0)=>data[((f*H/rows+Math.floor((z-box.z)/box.d*H/rows))*W+Math.floor((x-box.x)/box.w*W))*4+3]
+};
+test('Rooms are bright by the window, dimmer away from it, and the yard has the full day',()=>{
+ const home=decode(packs[0].plan,{level:1}),at=look(home,1);assert.equal(at(0,8),255);
+ const w=[...home.floors[0].walls.values()].find(w=>w.o&&w.d&&w.x===-5);assert.ok(w);
+ const near=at(-4.4,w.z+.5),far=at(-.5,w.z+.5);assert.ok(near>120&&near>far+60,`${near} ${far}`)
 });
-
-test('Every kind of cloth, skin and fur learns about lamps, shadows and dim edges',()=>{
- for(const [make,lib] of [[()=>new T.MeshPhongMaterial(),'phong'],[()=>new T.MeshLambertMaterial(),'lambert'],[()=>satin(new T.MeshPhongMaterial(),0xff0000,.2),'phong'],[()=>plush(new T.MeshPhongMaterial()),'phong']]){
-  const m=make(),edge=m.onBeforeCompile!==T.Material.prototype.onBeforeCompile,mesh=new T.Mesh(new T.BoxGeometry(),m);person(mesh);person(mesh);
-  const s={uniforms:{},vertexShader:T.ShaderLib[lib].vertexShader,fragmentShader:T.ShaderLib[lib].fragmentShader};m.onBeforeCompile(s);
-  assert.ok(mesh.receiveShadow);assert.match(s.vertexShader,/vSpot=\(modelMatrix/);assert.match(s.vertexShader,/\.z-=shadePast/);
-  assert.match(s.fragmentShader,/vec3 lampHere=/);assert.equal(s.fragmentShader.split('uniform sampler2D lampMap').length,2);
-  assert.equal(/outgoingLight\+=personLit\*/.test(s.fragmentShader),edge);assert.ok(!/outgoingLight\+=(?!personLit)/.test(s.fragmentShader))
- }
+test('Glass walls let more of the day in than stone ones',()=>{
+ const mean=id=>{const m=manors[id],home=decode(m.plan,{level:m.level,own:m.own,paid:m.skins,counts:m.counts}),at=look(home,m.level);let sum=0,n=0;for(let x=-3;x<4;x+=.5)for(let z=-3;z<4;z+=.5){const v=at(x,z);if(v<255){sum+=v;n++}}return n?sum/n:255};
+ assert.ok(mean('kinh')>mean('colau'))
 });

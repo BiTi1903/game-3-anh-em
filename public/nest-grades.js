@@ -6,14 +6,14 @@ const lists=[
 `stool coffee side coatrack shoebox fan booklow tvstand beanbag bed1 night counter wallcab table2 chair toilet mirrorbath towel laundry duck blocks desk
  lampfloor lamptable candles pendant clock shelf flags curtain paint1 paint2 mat rugr rugs succulent flowerpot snake books mug fruit bread pot toaster frame pumpkin basket
  bush hedge fence bed_veg stones mailbox roadsign sprinkler road parking nonla phich quatcoc trada lu banhchung phao gifts stockings petbed petbowl yarn stairs
- skateboard kickscooter trike bicycle ypin wball wring`,
+ skateboard kickscooter trike bicycle ypin wball wring alarm slippers`,
 `sofa2 armchair ottoman rocker coffeer bookcase shelfcube console retrotv bed2 wardrobe dresser mirrorfloor bench toybox crib countersink stove fridge hood table4 chairpad barstool trolley
  basin bathshelf washer chairdesk guitar easel globe rocket paperlamp sconce fairy paint3 paint4 mirrorwall shelfplant map aircon rugstripe rugrun rugheart
  monstera cactus palmpot tulips hanging planter teaset bear bunny vase microwave radio tree pine fencestone flowerbed benchout picnic gardenlamp rock gnome sandbox goalpost seesaw trafficlight hoop
- chong dongho mamcom chuoi gachbong wreath caudoi nguqua halloween pethouse cattree stairbamboo ebike tandem scooter xemay buffalo xichlo`,
+ chong dongho mamcom chuoi gachbong wreath caudoi nguqua halloween pethouse cattree stairbamboo ebike tandem scooter xemay buffalo xichlo traytea cushions chopping ricecook bathkit deskkit backpack`,
 `sofa3 sofal glasstable tv screen bedlow bunk wardrobe3 vanity tent fridgeretro island tableround bathtub shower computer laptop treadmill telescope lamparc lampmoon lampmush lava
  tapestry rugcloud rugflower rugbear ficus roses sunflower cake coffeemaker snowglobe palm topiary flowerround umbrella lounge hammock bbq campfire postlamp slide swing roundabout monkeybars basketboat stonechess
- longden caumay sencup longdenday snowman mai dao birdcage stairbloom pony foodcart tuktuk golfcart car tractor sportbike pickup`,
+ longden caumay sencup longdenday snowman mai dao birdcage stairbloom pony foodcart tuktuk golfcart car tractor sportbike pickup ceilfan`,
 `cloudsofa royalsofa cabinet fireplace clockbig bedcloud vanityroyal stovewood vending chairroyal clawtub deskgame drums recorder arcade piano pooltable neon mirrorsun swords portrait rugroyal bonsai trophy aquarium
  sakura gate pond well bridge greenhouse eggswing campset trampoline gaspump pool garage tuche sap liena xmastree reindeer stairroyal
  jeep icecream police digger camper firetruck hotrod convertible bus`,
