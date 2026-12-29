@@ -13,6 +13,20 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Bài test giao diện "Tổ Ấm and the lobby show the same exact balance" trượt cả ở bản trước khi sửa.
 - Chưa thử trên điện thoại thật. Chưa thêm đồ vào sân của các nhà trọn bộ đã bán.
 
+## 29/12/2026 · Tổ Ấm: nút T1, T2, T3 chỉ để xem tầng (PR 151)
+
+- Khi dạo chơi, bấm T1, T2, T3 chỉ đổi tầng đang xem. Nhân vật đứng yên, đang ngồi hay đang chơi cũng không bị ngắt. Trước đây nhân vật bị đưa thẳng lên tầng đó.
+- Muốn lên tầng thì đi cầu thang hoặc chạm vào sàn đang xem. Chưa có cầu thang thì game báo. Gạt cần đi thì góc nhìn tự về tầng nhân vật đang đứng.
+- Góc sau lưng và góc nhìn từ mắt không còn nút này, vì hai góc đó luôn theo nhân vật.
+- Chưa thử trên điện thoại thật.
+
+## 29/12/2026 · Mỗi lúc chỉ một tab chơi được (PR 148)
+
+- Mở game ở tab thứ hai thì tab đó báo **Game đang mở ở tab khác**, có nút **Chơi ở tab này**. Bấm thì tab kia lưu tiến độ rồi dừng, tab mới vào với bản vừa lưu. Đang chơi ở tab đầu thì không bị ngắt nếu chưa bấm. Chơi không tài khoản cũng vậy.
+- Trước đây hai tab dùng chung một phiên đăng nhập nên máy chủ coi là một người và cho chơi cả hai, đồng thời hai tab ghi đè bản lưu tạm của nhau trên máy.
+- Hai tài khoản khác nhau ở hai tab, hoặc hai trình duyệt khác nhau, không thuộc phần này. Cùng tài khoản ở máy hay trình duyệt khác vẫn theo luật cũ: đăng nhập sau thì bên trước bị thoát.
+- Bài kiểm thử hai tab nằm ở `scripts/check-tabs.mjs`, vì bộ kiểm thử phát hành giữ đúng 12 bài. Lần gộp đầu để nhầm chỗ nên bản phát hành bị dừng.
+- Chưa thử trên Safari, iPhone và tab bị điện thoại cho ngủ.
 ## 29/12/2026 · Lộ trình mở khóa đầu game, tạm ẩn phim mở đầu (PR 149)
 
 - Phim mở đầu tạm ẩn: bỏ nút ở màn đăng nhập, không hỏi, không tải. Tệp phim vẫn còn trong kho, bật lại bằng `filmShown` trong `film-asset.js`.

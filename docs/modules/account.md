@@ -2,7 +2,7 @@
 
 Phiên đăng nhập, tự lưu lên máy chủ, trộn khi hai máy cùng chơi và kiểm tra gian lận.
 
-Đối chiếu tới commit `c1ed9b0`.
+Đối chiếu tới commit `98d22e3`.
 
 ## Luồng lưu
 1. Màn nào cũng gọi `save()`. `playerCloud` trong `profile.js` ghi ngay vào `localStorage`, rồi gửi sau khoảng 0,3 giây.
@@ -18,13 +18,14 @@ Phiên đăng nhập, tự lưu lên máy chủ, trộn khi hai máy cùng chơi
 ## Khác
 - Lệnh `inbox`, `mailBadge` và `readMail` ở `worker/profiles.js` chỉ dùng mã tài khoản lấy từ phiên hiện hành. Không nhận mã người đọc từ nội dung yêu cầu. Dữ liệu thư không tham gia trộn tiến độ.
 - Tài khoản mới đăng nhập ở máy khác thì phiên cũ hết hạn, mỗi tài khoản một phiên. Máy cũ hiện cửa sổ `#signedOut` che cả game và chỉ có nút **Đăng nhập lại**, vì từ lúc đó `save()` không lưu gì nữa. Đừng thêm nút đóng.
+- Hai tab cùng trình duyệt dùng chung phiên và bản lưu tạm, nên máy chủ không phân biệt được. `one-tab.js` giữ khóa `navigator.locks` theo mã hồ sơ: tab mở sau hiện `#otherTab` và nút **Chơi ở tab này**. Bấm thì tab đang chơi lưu xong, nhả khóa rồi tải lại. Vừa đăng nhập bằng mật khẩu thì chuyển luôn, không hỏi. Tab ngủ quá 5 giây không trả lời thì bị lấy khóa. Sau khi nhường (`moving&&expired`) không được ghi `localStorage` hay gọi `forget()`, vì chúng đã thuộc về tab mới. Trình duyệt không có Web Locks thì bỏ qua bước này.
 - **Giữ đăng nhập 7 ngày** bật sẵn, cả khi vừa tạo tài khoản. Người chơi bỏ chọn thì máy nhớ lựa chọn đó ở `anh3.keepLogin.v1`.
 - Mật khẩu 6 số, máy chủ chỉ giữ bản băm. Quên thì chủ game cấp mã ở trang admin.
 - Thời gian trong game lấy từ `serverNow()`, không lấy `Date.now()`.
 - Bếp, trận đấu và nạp tiền trả thưởng ngay trên máy chủ, trang nhận qua `battleReceipt` và `reconcile`.
 
 ## Kiểm thử
-`node --test tests/progress.test.mjs tests/resilience.test.mjs tests/account-settings.test.mjs tests/clock.test.mjs`. Hai máy cùng tài khoản: xem `scripts/check-devices.mjs`.
+`node --test tests/progress.test.mjs tests/resilience.test.mjs tests/account-settings.test.mjs tests/clock.test.mjs`. Hai máy cùng tài khoản: xem `scripts/check-devices.mjs`. Hai tab: `npm run test:ui:tabs` sau khi build. Đừng thêm bài vào `check-release-ui.mjs`, `test-core.mjs` giữ đúng 12 bài ở đó và Chibi release sẽ dừng nếu lệch.
 
 ## Tệp
 
@@ -36,6 +37,7 @@ Phiên đăng nhập, tự lưu lên máy chủ, trộn khi hai máy cùng chơi
 | `public/activity.js` | Ghi từng thao tác đảo vào `_steps` và gửi theo lô | `recordStep` `drawFor` `batchSize` `progressSender` |
 | `public/clock.js` | Giờ máy chủ cho mọi đồng hồ trong game | `serverNow` `followServer` `resetClock` `gameDate` `actionTime` |
 | `public/known-friends.js` | Bạn đã ghé thăm | `bindFriends` `knownFriends` `rememberFriend` |
+| `public/one-tab.js` | Mỗi trình duyệt chỉ một tab chơi một tài khoản, hỏi rồi chuyển tab | `beforeLeaving` `claimTab` |
 | `public/recovery.js` | Đặt lại mật khẩu bằng mã | `openRecovery` |
 | `public/remember.js` | Nhớ phiên đăng nhập bằng khóa của trình duyệt | `remembered` `forget` `remember` `recalled` |
 | `public/save-merge.js` | Trộn ba phía khi hai máy cùng lưu | `mergePartial` `mergeProgress` `rescueCopies` |
@@ -45,6 +47,7 @@ Phiên đăng nhập, tự lưu lên máy chủ, trộn khi hai máy cùng chơi
 | `worker/profiles.js` | `/api/profile`: tạo, đăng nhập, lưu theo `rev`, chép dự phòng | `handleProfile` |
 | `worker/world.js` | Phát lại `steps` của ba đảo và so với bản gửi lên | `validWorld` `rebaseWorld` `sameJournal` `resumeWorld` `checkpointWorld` |
 | `scripts/check-devices.mjs` | Trình duyệt: hai máy cùng một tài khoản |  |
+| `scripts/check-tabs.mjs` | Trình duyệt: hai tab cùng một tài khoản |  |
 | `tests/account-settings.test.mjs` | Cài đặt theo tài khoản |  |
 | `tests/firestore.test.mjs` | Kho lưu đời trước |  |
 | `tests/fixtures/previous-storage.mjs` | Bộ nối kho lưu đời trước, chỉ cho test |  |
