@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../public/three.module.min.js';
 import {bulky,damp,nestCamera,room,slope,under} from '../public/nest-camera.js';
+import {deeper,frontsOf} from '../public/nest-fronts.js';
 import {addItem,decode,edge,groundAt,packs} from '../public/nest-rules.js';
 
 const none={top:0,right:0,bottom:0,left:0};
@@ -47,7 +48,7 @@ test('Two fingers zoom and turn about the place between them, and the land never
  cam.hold(false);run(1);
  // However far somebody pulls, the home stays in the picture and comes back to the edge.
  for(let i=0;i<60;i++){cam.hold(true);cam.drag({x:300,y:500},{x:80,y:300},{scale:1.2});run(1/60);cam.hold(false)}run(3);
- assert.ok(Math.abs(cam.goal.x)<=11.001&&cam.goal.z<=10.001&&cam.goal.z>=-9.001);assert.ok(cam.goal.dist<=cam.overview(1.12)+1e-9);assert.equal(cam.moving(),false);
+ assert.ok(Math.abs(cam.goal.x)<=17.001&&cam.goal.z<=8+deeper({w:20,d:16})+4.901&&cam.goal.z>=-12.201);assert.ok(cam.goal.dist<=cam.overview(1.3)+1e-9);assert.equal(cam.moving(),false);
  for(let i=0;i<60;i++)cam.drag(m,m,{scale:.8});assert.ok(cam.goal.dist>=4&&cam.goal.pitch>=.3)
 });
 
@@ -142,5 +143,13 @@ test('A palace that is taller than its lot is seen whole, up to its tip',()=>{
   for(const p of points){const q=seen(...p);assert.ok(q.x>=0&&q.x<=w&&q.y>=0&&q.y<=h,w+'x'+h+' '+p+' '+JSON.stringify(q))}
   // The next ordinary view keeps to its usual limit.
   const far=cam.goal.dist;cam.ordinary();cam.limit();assert.ok(cam.goal.dist<=far)
+ }
+});
+
+test('The view reaches past both garden islands before the gate, with neighbours too',()=>{
+ const lot={w:20,d:16};
+ for(const street of [()=>null,()=>({x:[-10,40],z:[-8,8]})]){
+  const {cam,run}=rig({street});
+  for(const t of frontsOf(lot))for(const by of [-1,1]){Object.assign(cam.goal,{x:t.x+by*t.a,z:lot.d/2+t.b+2,dist:18});cam.hold(true);cam.drag({x:200,y:400},{x:200,y:400});cam.hold(false);run(1);assert.ok(Math.abs(cam.goal.x-t.x-by*t.a)<.01&&Math.abs(cam.goal.z-lot.d/2-t.b-2)<.01,JSON.stringify(cam.goal))}
  }
 });

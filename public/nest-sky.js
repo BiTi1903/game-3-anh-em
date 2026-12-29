@@ -9,7 +9,6 @@ import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js';
 import {halfTime,timedBy} from './nest-flyway.js';
 import {orbs} from './nest-orbs.js';
 import {cloudField} from './nest-clouds.js';
-import {horizon} from './nest-horizon.js';
 import {beasts} from './nest-beasts.js';
 import {river} from './nest-river.js';
 import {marvels} from './nest-marvels.js';
@@ -189,7 +188,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   for(let i=0;i<13;i++)clouds.add(new T.Mesh(puff[i%3],puffMat))
  }else field=cloudField({group,low});
  // ---- Sun, moon and stars, rainbow, lightning ------------------------------------
- let bow=null,spark=null;const world=horizon({group,low,cpu}),bodies=orbs({group,low,cpu,renderer}),land=()=>[{x:0,w:lot().w,d:lot().d,dry},...isles],fauna=beasts({group,low,cpu,camera,homes:land,say:what=>say?.(what)});
+ let bow=null,spark=null;const bodies=orbs({group,low,cpu,renderer}),land=()=>[{x:0,w:lot().w,d:lot().d,dry},...isles],fauna=beasts({group,low,cpu,camera,homes:land,say:what=>say?.(what)});
  // What stands and runs far behind the homes, measured from the home that all share.
  const mark=()=>timedBy(people()).x,stream=river({group,low,cpu,camera,homes:land,anchor:mark}),yonder=marvels({group,low,cpu,camera,homes:land,anchor:mark});
  let passed=null,watched=0,timed=null;const rnd=(n=>()=>(n=n*16807%2147483647)/2147483647)(77);
@@ -295,7 +294,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   beside(list,edges=[]){isles=list;dry=edges.join();fauna.relay()},
   // The player walked over a bridge: the next home is the middle now. dz: how far its
   // front edge lies before that of the last one.
-  moved(dx,dz=0){bodies.moved(dx,dz);world?.moved(dx,dz);fauna.moved(dx,dz);fauna.relay();stream.moved(dx,dz);yonder.moved(dx,dz)},
+  moved(dx,dz=0){bodies.moved(dx,dz);fauna.moved(dx,dz);fauna.relay();stream.moved(dx,dz);yonder.moved(dx,dz)},
   layClouds(){field?.lay(lot().w);if(!clouds)return;const r=lot().w*.8+7;clouds.children.forEach((m,i)=>{const a=i*2.4,d=r+((i*37)%11);const y=-7.5+((i*53)%9)*.95+(i%4?0:1);m.userData={a,d,y,s:1+((i*29)%7)/5};m.position.set(Math.sin(a)*d,y,Math.cos(a)*d);m.scale.setScalar(m.userData.s);m.rotation.y=a})},
   sunPlace,fly,
   // What is rare in the sky now, the herd first: [{kind: 'river', 'dragon', 'whale' or 'dolphins', id of
@@ -309,7 +308,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   },
   view(kind,to,from,tall){return kind==='river'?stream.view(to,from,tall):kind==='dolphins'?yonder.view(to,from,tall):fauna.now?.kind===kind?fauna.view(to,from,tall):null},
   // Does anything here need new pictures? A still sky lets the game rest.
-  get busy(){return easing||flash>0||fauna.busy||stream.busy||yonder.podBusy||!cpu&&yonder.busy||!cpu&&!!now&&(now.rain+now.snow+now.petal+now.leaf+now.flutter+now.fluff+now.fly+now.lantern+now.night*(now.grey<.9?1:0)>.02||blossom)},
+  get busy(){return easing||bodies.busy||flash>0||fauna.busy||stream.busy||yonder.podBusy||!cpu&&yonder.busy||!cpu&&!!now&&(now.rain+now.snow+now.petal+now.leaf+now.flutter+now.fluff+now.fly+now.lantern+now.night*(now.grey<.9?1:0)>.02||blossom)},
   tick(at,dt){
    if(!now)return;if(at>next)aim(at);watch(at);
    if(easing){easing=blend(1-Math.exp(-dt*(quick?1.5:.7)));settle()}
@@ -322,14 +321,12 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   },
   // Once a drawn frame.
   drift(t,dt,camera,tall){
-   if(clouds)for(const [i,m] of clouds.children.entries()){m.visible=!now||now.night<.5||now.grey>.4||i%3===0;const u=m.userData;const x=m.position.x=Math.sin(u.a+t*.008)*u.d,z=m.position.z=Math.cos(u.a+t*.008)*u.d;m.position.y=u.y-7*Math.max(0,...isles.map(n=>Math.min(1,(n.r-Math.hypot(x-n.x,z-n.z))/4)));
+   if(clouds)for(const [i,m] of clouds.children.entries()){m.visible=!now||now.night<.5||now.grey>.4||i%6===0;const u=m.userData;const x=m.position.x=Math.sin(u.a+t*.008)*u.d,z=m.position.z=Math.cos(u.a+t*.008)*u.d;m.position.y=u.y-7*Math.max(0,...isles.map(n=>Math.min(1,(n.r-Math.hypot(x-n.x,z-n.z))/4)));
     // A cloud melts where it would hide the sun or the moon.
     const face=bodies.facing;m.scale.setScalar(u.s*(face?1-.999*soft(clamp((v.copy(m.position).sub(camera.position).normalize().dot(face)-.955)/.03)):1))}
    if(!now)return;
    const open=look.season==='auto'&&look.hour==='auto',scale=cpu?600:renderer.getDrawingBufferSize(size2).y*camera.projectionMatrix.elements[5]*.5;
    if(!cpu||t-seenAt>.05){seenAt=t;bodies.update(now,{t,dt,camera,px:cpu?1:renderer.getPixelRatio(),still:!!quiet?.matches,open,season:was.season,scale,lots:[{x:0,z:0,...lot()},...isles]})}
-   // Rooms of guests have no season, and no land around them.
-   world?.update(now,{t,dt,camera,show:look.season!==null,season:was.season||'ha',back:cpu?scene.background:null});
    // The aurora wanders over roofs and lawn, too.
    if(!cpu&&bodies.glow){const k=open?.34*now.aurora*now.night*clamp(1.1-now.grey):0;sky.color.setHex(now.over).lerp(a.copy(bodies.glow).multiplyScalar(.8),k)}
    // The bow is on the horizon opposite the sun, independent of walking or orbiting.
@@ -364,9 +361,9 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
    scene.fog.near=mix(far*1.5+40,near,veil);scene.fog.far=mix(far*6+400,near+mix(14+far,60,room),Math.sqrt(veil));
   },
   // Under the loading screen: the pictures of the clouds and, at night, the universe.
-  async ready(){await yonder.ready();await stream.ready();if(cpu)return;await fauna.ready();await Promise.race([Promise.all([field.ready(),now?.night>.05?bodies.ready():null]),new Promise(done=>setTimeout(done,4000))])},
+  async ready(){await yonder.ready();await stream.ready();if(cpu)return bodies.ready();await fauna.ready();await Promise.race([Promise.all([field.ready(),bodies.ready()]),new Promise(done=>setTimeout(done,4000))])},
   restore(){bodies.lost();envKey=skyKey='';if(now)settle()},
-  end(){env?.dispose();skyTexture?.dispose();sheet?.remove();for(const o of bits){o.geometry.dispose();o.material.dispose()}bodies.end();world?.end();field?.end();fauna.end();stream.end();yonder.end();for(const o of [bow,spark])if(o){o.geometry?.dispose?.();o.material.map?.dispose();o.material.dispose()}outside.cover.value=outside.wet.value=outside.fallen.value=0}
+  end(){env?.dispose();skyTexture?.dispose();sheet?.remove();for(const o of bits){o.geometry.dispose();o.material.dispose()}bodies.end();field?.end();fauna.end();stream.end();yonder.end();for(const o of [bow,spark])if(o){o.geometry?.dispose?.();o.material.map?.dispose();o.material.dispose()}outside.cover.value=outside.wet.value=outside.fallen.value=0}
  };
 }
 const size2=new T.Vector2();
