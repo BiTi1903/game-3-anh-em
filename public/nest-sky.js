@@ -237,11 +237,11 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
     skyTexture.needsUpdate=true;scene.background=skyTexture;scene.fog.color.setHex(n.low)
    }
   }
-  sun.color.setHex(n.sun);sun.intensity=n.power*k;sky.color.setHex(n.over);sky.groundColor.setHex(n.under);sky.intensity=n.fill*(low?1.7:1)*(1+flash*1.6);
+  sun.color.setHex(n.sun);sun.intensity=n.power*k*(1.2-.2*n.night);sky.color.setHex(n.over);sky.groundColor.setHex(n.under);sky.intensity=n.fill*(low?1.7:1)*(1+flash*1.6)*(low?1:.7+.3*n.night);
   lamps.power.value=n.lamp*2.1;lamps.mood.value.set(clamp(n.power/2.2)*(1-n.grey)*(1-n.night),n.grey*(1-.6*n.night));lamps.glow.value=n.glow;lamps.room.value=(.3-.16*n.night)*(lamps.indoors??1);glare(n.glow);
   outside.cover.value=n.cover;outside.wet.value=n.wet;outside.fallen.value=n.autumn;outside.wind.value=quiet?.matches?0:1+1.3*n.wind;
   puffMat?.color.setHex(0xffffff).lerp(b.setHex(0x7d8a96),n.cloud*.75);
-  if(!cpu&&!low){const shineNow=mix(.72,.5,n.night);if(Math.abs(shineNow-shine)>.004||shine===1){shine=shineNow;for(const m of Object.values(paint))if(m.isMaterial)m.envMapIntensity=shine}}
+  if(!cpu&&!low){const shineNow=mix(.56,.5,n.night);if(Math.abs(shineNow-shine)>.004||shine===1){shine=shineNow;for(const m of Object.values(paint))if(m.isMaterial)m.envMapIntensity=shine}}
   if(sheet){
    const s=sheet.style;s.setProperty('--dark',(n.night*.42+n.storm*.16).toFixed(2));s.setProperty('--mist',(n.fog*.5).toFixed(2));s.setProperty('--lit',flash.toFixed(2));
    sheet.dataset.fall=n.rain>.05?'rain':n.snow>.2?'snow':'';sheet.dataset.hard=n.rain>.8||n.snow>.8?'1':''

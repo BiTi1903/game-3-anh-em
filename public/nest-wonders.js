@@ -152,7 +152,7 @@ export function wonders({pi,tau,sides,shade,around,corners,glow,glass,gloss,clot
   k.move(0,.71,0,{axis:'y',sway:.42,rate:1.12},()=>{
    k.hoop(0,0,0,.61,.018,inkBlue,{s:32});
    for(let i=-7;i<=7;i++){const a=i*.295,b=.143-.016*Math.abs(i);k.ball(-.47*Math.cos(a),.47*Math.sin(a),0,b,.108,b,G,10)}
-   nova(k,.19,.04,0,.335,p.a);k.halo(.2,.05,0,.97,p.a);
+   nova(k,.19,.04,0,.335,p.a);k.halo(.2,.05,0,.66,p.a);
    for(const i of sides)gem(k,i*.48,-.37,0,.13,p.a)
   })
  }],

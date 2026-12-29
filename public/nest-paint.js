@@ -17,6 +17,13 @@ export const lamps={tick:{value:0},map:{value:null},box:{value:new T.Vector4(-13
 // is and how far leaves have turned. nest-sky.js sets them.
 export const outside={map:{value:null},cover:{value:0},wet:{value:0},fallen:{value:0},wind:{value:1}};
 const blank=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1);blank.needsUpdate=true;lamps.map.value=blank;outside.map.value=blank;lamps.day.value=blank;
+// The film look of the other games with deeper shades and fuller colours, so that a bright
+// day is not milky. Three leaves this one function open for a look of one's own.
+const plainTone='vec3 CustomToneMapping( vec3 color ) { return color; }';
+T.ShaderChunk.tonemapping_pars_fragment=T.ShaderChunk.tonemapping_pars_fragment.replace(plainTone,`vec3 CustomToneMapping( vec3 color ) {
+ vec3 c=ACESFilmicToneMapping(color);c=mix(c,c*c*(3.-2.*c),.22);
+ return saturate(mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,1.1));
+}`);
 const spotLamp=`varying vec3 vSpot;
 uniform sampler2D lampMap;uniform vec4 lampBox;uniform float lampRows,lampStorey,lampPower;
 uniform float shadeDeep;uniform vec2 lampMood;
@@ -32,7 +39,14 @@ float dayAt(vec3 n){
  vec2 q=clamp((vSpot.xz+n.xz*.24-lampBox.xy)*lampBox.zw,.012,.988);
  return texture2D(dayMap,vec2(q.x,(f+q.y)/lampRows)).a;
 }
-vec3 lampLight(vec3 n,vec4 c){return c.rgb*c.rgb*lampPower*(.86+.14*n.y);}`;
+// The map knows no height above the topmost storey: there the light of the garden fades
+// out, and towers and domes get the same soft floodlight from below all around. Right
+// beside a lamp the light stops short of white.
+vec3 lampLight(vec3 n,vec4 c){
+ float up=vSpot.y-lampRows*lampStorey-.4;vec3 l=c.rgb*c.rgb*lampPower*(.86+.14*n.y)*mix(1.,.1,smoothstep(0.,3.4,up));
+ l/=1.+.3*max(0.,max(l.r,max(l.g,l.b))-.8);
+ return l+vec3(.68,.52,.31)*min(lampPower,1.)*step(1.5,lampRows)*smoothstep(.2,1.6,up)*(1.-.55*smoothstep(3.,11.,up))*(.62-.38*n.y);
+}`;
 const wetShine='roughnessFactor=mix(mix(roughnessFactor,.3,airDamp*.6),.9,airSnow);';
 const sky=`uniform sampler2D roofMap;uniform float airCover,airWet,airFallen;
 float airHash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
@@ -169,7 +183,7 @@ export function paints(low){
  const solid=()=>make(),leaf=()=>make({},undefined,'leaf'),off=()=>make({},{value:.04});
  // The same three once more for nest-batch.js: a material that is drawn in two ways
  // within one picture would look for its program again at every change.
- return {solid:solid(),leaf:leaf(),glass:make(clear,undefined,'',true),off:off(),solidMany:solid(),leafMany:leaf(),offMany:off(),held:make({emissive:0x2f8f6a,emissiveIntensity:.34}),bad:make({emissive:0xc8352b,emissiveIntensity:.55}),low}
+ return {solid:solid(),leaf:leaf(),glass:make(clear,undefined,'',true),off:off(),solidMany:solid(),leafMany:leaf(),offMany:off(),glassMany:make(clear,undefined,'',true),held:make({emissive:0x2f8f6a,emissiveIntensity:.34}),bad:make({emissive:0xc8352b,emissiveIntensity:.55}),low}
 }
 // The player, the friends and the pets come from other parts of the game, with
 // materials that know neither the lamps nor the light all around a home. person()

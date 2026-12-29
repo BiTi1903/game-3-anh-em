@@ -15,13 +15,16 @@ export function nestGrand(app){
  const showManor=id=>{if(isManor(id)){openSheet('manor',view.manorPage(ui.state,user,manors[id]));find('.nsSheet').dataset.manor=id;unpack(id)}};
  // While somebody reads about a house, its furniture is shaped piece by piece, so that
  // the look at it opens without a wait.
- const spare=idleSlot();
+ const spare=idleSlot(),planFor=(id,level)=>decode({...manors[id].plan,g:ui.home.ground},{level});
  function unpack(id){
-  let list=null;const next=()=>spare.schedule(()=>{
+  let list=null,home=null,steps=null;const next=()=>spare.schedule(()=>{
    if(!ui.alive||ui.sheetName!=='manor'||find('.nsSheet').dataset.manor!==id)return;
-   list||=[...new Map(decode(manors[id].plan,{level:Math.max(ui.level,manors[id].level)}).items.map(it=>[it.id+':'+it.c+!!it.hung,it])).values()];
+   const level=Math.max(ui.level,manors[id].level);home||=planFor(id,level);
+   list||=[...new Map(home.items.map(it=>[it.id+':'+it.c+!!it.hung,it])).values()];
    const until=performance.now()+6;while(list.length&&performance.now()<until)ui.scene.warm(list.pop());
-   if(list.length)next()
+   // Then its land and its roofs, one step at a time.
+   if(!list.length){steps||=ui.scene.readyHome(home,level);if(steps.next().done)return}
+   next()
   });
   next()
  }
@@ -58,7 +61,7 @@ export function nestGrand(app){
   const m=manors[id];if(!isManor(id)||trying)return;
   app.putBack();
   shut();drop();ui.outing.cut();ui.scene.leave();ui.scene.live(false,false);trying={id,out:true,night:false};ui.shooting='try';box.classList.add('shooting');ui.scene.grid(false);
-  const level=Math.max(ui.level,m.level);ui.scene.load(decode({...m.plan,g:ui.home.ground},{level}),level);
+  const level=Math.max(ui.level,m.level);ui.scene.load(planFor(id,level),level);
   ui.scene.set({f:0,out:true});light();find('.nsShoot').hidden=false;tryBar();layout();app.visitor();ui.scene.frameWhole({yaw:.5,pitch:.3,near:true});tone('homes')
  }
  const light=()=>ui.scene.setAir({...openSky(),hour:trying.night?'toi':'sang',sky:'nang'},{now:true});

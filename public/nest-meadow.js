@@ -118,6 +118,8 @@ export function buildMeadow(home,level,{low,paint,rooms,cpu=false,thin=low,groun
  const tufts=[],blooms=[],stones=[],tries=Math.min(9000,X*Z*4*(thin?3:9));
  for(let i=0;i<tries&&tufts.length<most;i++){
   const x=(rnd()*2-1)*X,z=(rnd()*2-1)*Z,luck=rnd();if(yard.at(x,z))continue;
+  // A tuft leans a hand's breadth to every side, and no blade may come through a wall.
+  if([[.26,0],[-.26,0],[0,.26],[0,-.26]].some(([a,b])=>{const q=yard.at(x+a,z+b);return q===1||q===3}))continue;
   let near=.0;for(const [a,b] of [[.45,0],[-.45,0],[0,.45],[0,-.45]]){const q=yard.at(x+a,z+b);if(q===1||q===3)near=Math.max(near,.75);else if(q===2)near=Math.max(near,.5)}
   if(path.on(x,z,.1))continue;if(path.on(x,z,.42))near=Math.max(near,.6);
   if(Math.max(Math.abs(x)-lot.w/2,Math.abs(z)-lot.d/2)>.1)near=Math.max(near,.55);

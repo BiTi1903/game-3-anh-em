@@ -2,6 +2,17 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: đồ họa rõ hơn, vẽ gộp kính, dời nhà nhanh hơn (PR 172)
+
+- Kính của mọi món vẽ gộp thay vì từng tấm. Nhà cấp 14 nhìn từ ngoài từ 345 còn 248 lượt vẽ, nhìn trong nhà từ 282 còn 178.
+- Dời cả nhà ở cấp 11: mỗi ô mới từ 435 đến 622 ms còn 141 đến 296 ms. Xem thử mẫu nhà từ 289 đến 450 ms còn 211 ms.
+- Màu đậm và tương phản hơn, mái, sàn, tường nổi khối, đường tuyết trên núi tự nhiên, hết dải mờ phẳng ngang núi.
+- Đèn đêm: tháp và vòm sáng đều, đèn trăng và đèn sân bớt chói trắng.
+- Cỏ hết xuyên tường, cửa có ngưỡng che khe, thảm gấu liền chân.
+- Xem mái nhà đo lại chỉ 16 đến 21 ms nên không sửa.
+- Thời gian vẽ mỗi khung hình ở cấp 9 và 14 ngang bản cũ, trong sai số của máy ảo.
+- Chưa đo trên máy có card đồ họa và điện thoại thật.
+
 ## 29/12/2026 · Tổ Ấm: bớt vẽ thừa ngoài khung hình, hồ nước, ngày tuyết và đèn chùm (PR 171)
 
 - Cá đuối và sứa trên trời chỉ vẽ khi nằm trong khung hình. Nhìn quanh 16 hướng lúc ban đêm, mức Cao: nhà cấp 1 trung bình từ 473 còn 318 nghìn tam giác mỗi khung hình, Thiên Cung từ 922 còn 744 nghìn.
