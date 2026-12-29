@@ -71,7 +71,7 @@ Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng
 | `tests/mobile-render.test.mjs` | Gộp lưới, vải nén, ít mặt |  |
 | `tests/model-pack.test.mjs` | Mẫu dựng sẵn |  |
 | `tests/preview-queue.test.mjs` | Hàng đợi ảnh nhỏ |  |
-| `tests/render-budget.test.mjs` | Nhịp khung và renderer CPU |  |
+| `tests/render-budget.test.mjs` ~300 | Nhịp khung và renderer CPU |  |
 | `tests/scene-upgrades.test.mjs` | Hạ độ phân giải, bộ đồ, gợi ý |  |
 | `tests/steps.test.mjs` | Chia việc dựng |  |
 | `tests/streaming.test.mjs` | Chọn nhanh, đàn cá, thử đồ |  |
