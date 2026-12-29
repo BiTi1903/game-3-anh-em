@@ -1,15 +1,15 @@
 // The studio of 3D models. Every scene owns one, with its own geometry, materials and textures.
-import {tailoring} from './tailoring.js?v=59cacf65c303';
-import {meshBatch} from './mesh-batch.js?v=59cacf65c303';
-import {avatarDetail} from './avatar-detail.js?v=59cacf65c303';
-import {mealModel} from './meal-model.js?v=59cacf65c303';
-import {modelShapes} from './model-shapes.js?v=59cacf65c303';
-import {modelSurfaces} from './model-surfaces.js?v=59cacf65c303';
-import {modelProps} from './model-props.js?v=59cacf65c303';
-import {modelPets} from './model-pets.js?v=59cacf65c303';
-import {chefs} from './chef.js?v=59cacf65c303';
-import {V,group,pi,ivory,brass,espresso,green,oat,red,teaColors} from './model-colors.js?v=59cacf65c303';
-export {pi,wood,oat,honey,ivory,brass,red,espresso,navy,green,peach,teaColors,group} from './model-colors.js?v=59cacf65c303';
+import {tailoring} from './tailoring.js?v=f8a262bc7e13';
+import {meshBatch} from './mesh-batch.js?v=f8a262bc7e13';
+import {avatarDetail} from './avatar-detail.js?v=f8a262bc7e13';
+import {mealModel} from './meal-model.js?v=f8a262bc7e13';
+import {modelShapes} from './model-shapes.js?v=f8a262bc7e13';
+import {modelSurfaces} from './model-surfaces.js?v=f8a262bc7e13';
+import {modelProps} from './model-props.js?v=f8a262bc7e13';
+import {modelPets} from './model-pets.js?v=f8a262bc7e13';
+import {chefs} from './chef.js?v=f8a262bc7e13';
+import {V,group,pi,ivory,brass,espresso,green,oat,red,teaColors} from './model-colors.js?v=f8a262bc7e13';
+export {pi,wood,oat,honey,ivory,brass,red,espresso,navy,green,peach,teaColors,group} from './model-colors.js?v=f8a262bc7e13';
 export function studio({compact=false,redraw,distant=false,avatar,etc2=false,skinned=false,pets=skinned}={}){
  const detail=avatarDetail(avatar,compact);
  const swatchSize=avatar==='player'?384:512;
@@ -25,7 +25,7 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false,ski
  const {chef,chefSteps}=chefs(kit);
  const meal=mealModel({V,box,cyl,mesh,bar,flat,ball,batch,label,ring,group,icon,teaColors,pi,brass,espresso,green,ivory,oat,red});
  function clear(p){
-  p.traverse(o=>{o.skeleton?.dispose();if(o.isMesh){if(!o.geometry.shared)o.geometry.dispose();if(!o.material.shared){o.material.map?.dispose();o.material.dispose()}}});p.clear()
+  p.traverse(o=>{o.skeleton?.dispose();if(o.isMesh){if(!o.geometry.shared)o.geometry.dispose();for(const m of [o.material].flat())if(!m.shared){m.map?.dispose();m.dispose()}}});p.clear()
  }
  function dispose(p){fabrics.dispose();clear(p);dynamicLabels.length=0;for(const cache of [materials,textures,geos]){cache.forEach(t=>t.dispose());cache.clear()}}
  return {geo,carve,mesh,jewel,metal,box,ball,ring,bar,cyl,plant,bottle,cup,tex,flat,label,shade,chef,chefSteps,meal,mat,glow,batch,bindParts,batchLook,snapshot,rigProbe,tinted,clear,dispose,icon,petModel}

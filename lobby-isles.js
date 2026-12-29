@@ -1,17 +1,19 @@
 // The way to the islands and the tables that take over the screen, and the way back.
-import {warmWardrobe} from './wardrobe-thumbs.js?v=59cacf65c303';
-import {lifeStatus} from './life-status.js?v=59cacf65c303';
-import {drawIsles,islesPage} from './isles.js?v=59cacf65c303';
-import {glyph} from './scene-ui.js?v=59cacf65c303';
-import {updateMenu} from './site.js?v=59cacf65c303';
-import {offline,profileKey,roomHeaders} from './profile.js?v=59cacf65c303';
-import {serverNow} from './clock.js?v=59cacf65c303';
-import {doorOf,featureOf} from './journey.js?v=59cacf65c303';
+import {warmWardrobe} from './wardrobe-thumbs.js?v=f8a262bc7e13';
+import {lifeStatus} from './life-status.js?v=f8a262bc7e13';
+import {drawIsles,islesPage} from './isles.js?v=f8a262bc7e13';
+import {glyph} from './scene-ui.js?v=f8a262bc7e13';
+import {updateMenu} from './site.js?v=f8a262bc7e13';
+import {offline,profileKey,roomHeaders} from './profile.js?v=f8a262bc7e13';
+import {serverNow} from './clock.js?v=f8a262bc7e13';
+import {doorOf,featureOf} from './journey.js?v=f8a262bc7e13';
 
 export function lobbyIsles(app){
  const {ui,user,$,modal,closed,playerName,locked,save,esc,toast,tone,keys,audio,cloud,openMode,party,refresh,close,panel,quests,copy,modePicker}=app;
  function closeSideGame(){
-  ui.sideGame?.stop();ui.sideGame=null;$('#tableGames').hidden=true
+  // Whatever goes wrong while a game clears up, one press still leaves it.
+  const game=ui.sideGame;ui.sideGame=null;$('#tableGames').hidden=true;
+  try{game?.stop()}catch(e){console.error(e)}
  }
  function tableChanged(){
   app.plaza.refresh();
@@ -19,10 +21,10 @@ export function lobbyIsles(app){
  }
  function enterTable(kind,code){
   if(closed(kind==='pool'?'pool':'cards'))return;
-  return openSide(kind==='pool'?()=>import('./pool.js?v=59cacf65c303'):()=>import('./card-table.js?v=59cacf65c303'),code)
+  return openSide(kind==='pool'?()=>import('./pool.js?v=f8a262bc7e13'):()=>import('./card-table.js?v=f8a262bc7e13'),code)
  }
- const loadFarm=()=>import('./pet-farm.js?v=59cacf65c303');
- const loadTank=()=>import('./fish.js?v=59cacf65c303');
+ const loadFarm=()=>import('./pet-farm.js?v=f8a262bc7e13');
+ const loadTank=()=>import('./fish.js?v=f8a262bc7e13');
  // Preload code for previously visited areas only, never a renderer.
  const connectionInfo=navigator.connection;
  const warmTank=()=>loadTank().then(lib=>lib.warmSchool(user.aquarium?.fish,

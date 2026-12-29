@@ -1,10 +1,10 @@
-import {choose,items} from './wardrobe.js?v=59cacf65c303';
-import {symbol} from './symbols.js?v=59cacf65c303';
-import {genders,choices,initialLook,player} from './player.js?v=59cacf65c303';
-import {options,starterChoices} from './closet.js?v=59cacf65c303';
-import {preset} from './preferences.js?v=59cacf65c303';
-import {warmPreviews} from './preview-queue.js?v=59cacf65c303';
-import {stage,outfitPreviews} from './doll.js?v=59cacf65c303';
+import {choose,items} from './wardrobe.js?v=f8a262bc7e13';
+import {symbol} from './symbols.js?v=f8a262bc7e13';
+import {genders,choices,initialLook,player} from './player.js?v=f8a262bc7e13';
+import {options,starterChoices} from './closet.js?v=f8a262bc7e13';
+import {preset} from './preferences.js?v=f8a262bc7e13';
+import {warmPreviews} from './preview-queue.js?v=f8a262bc7e13';
+import {stage,outfitPreviews} from './doll.js?v=f8a262bc7e13';
 
 const tabs=[
  ['Da','skin',15],['Tóc','hair',7],['Mặt','face',12,10,11,13,40],
