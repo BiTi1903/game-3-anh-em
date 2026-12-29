@@ -8,6 +8,11 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Trước đây hai tab dùng chung một phiên đăng nhập nên máy chủ coi là một người và cho chơi cả hai, đồng thời hai tab ghi đè bản lưu tạm của nhau trên máy.
 - Hai tài khoản khác nhau ở hai tab, hoặc hai trình duyệt khác nhau, không thuộc phần này. Cùng tài khoản ở máy hay trình duyệt khác vẫn theo luật cũ: đăng nhập sau thì bên trước bị thoát.
 - Chưa thử trên Safari, iPhone và tab bị điện thoại cho ngủ.
+## 29/12/2026 · Tổ Ấm: bấm trở về một lần là ra sảnh (PR 147)
+
+- Đang Trang trí, Xây nhà hoặc Sơn sửa ở nhà mình, lần bấm trở về đầu chỉ đổi sang Dạo chơi nên trông như đứng im, phải bấm lần hai mới ra. Nay một lần là ra sảnh, cả nút trong game, phím Esc lẫn nút lùi của trình duyệt. Những gì đã mua, đã đặt vẫn được lưu, món đang cầm thử và nhà đang kéo thử trả về như cũ.
+- Bảng đang mở, chụp ảnh và hướng dẫn vẫn đóng trước ở lần bấm đầu.
+- Chưa thử trên điện thoại thật.
 
 ## 29/12/2026 · Tổ Ấm: sửa theo bản rà soát e9ded1d (PR 146)
 
