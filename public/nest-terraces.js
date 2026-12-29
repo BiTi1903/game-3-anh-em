@@ -1,17 +1,12 @@
 import {shade} from './nest-kit.js';
 import {lotOf} from './nest-rules.js';
+import {frontsOf,planted} from './nest-fronts.js';
 import {themeOf} from './nest-ways.js';
 // Two terraces that grow out of the front of the island, left and right of the jetty,
 // each with a garden that belongs to the style of the home: a lotus pond and a gourd
 // trellis for a country home, corals for the sea palace. They lie outside the lot, so
 // they never take a spot from the player. nest-build.js draws them with the island.
-const tau=Math.PI*2,least=2.4;
-// Where they fit: between the jetty and the waterfalls of nest-falls.js. {x, a, side}, a half as wide.
-export function terraceSpots(level){
- const X=lotOf(level).w/2+1.5,out=[];
- for(const [side,far] of [[-1,X*.62-1.2],[1,X*.52-1.4]]){const w=far-1.95;if(w>=least)out.push({side,a:Math.min(4.3,w/2),x:side*(1.95+Math.min(4.3,w/2))})}
- return out
-}
+const tau=Math.PI*2;
 const lamp=[0xffdb87,'glow'],bark=[0x6d4a33,'wood'],water={blue:[0x4fb4cf,'wet'],deep:[0x2f8fae,'wet'],mint:[0x58cdb9,'wet'],night:[0x4a63c8,'wet'],ice:[0x9fdcf4,'wet']};
 // ---- Things that more than one garden uses ------------------------------------------
 const ring=(n,fn)=>{for(let i=0;i<n;i++)fn(i/n*tau,i)};
@@ -164,20 +159,23 @@ function ground(h,k,{a,b,style,ice,soil,name,low}){
  const rows=[[1,-.052,top],[1.02,-.09,shade(top,-.12)],[1.02,-.3,shade(top,-.18)],[.97,-.4,0xb98a5a],[.9,-.95,0x9c6f49],[.72,-1.5,0x808ab1],[.36,-2.3,0x696e9c]],at=(j,i)=>{const [q,y]=rows[j],[x,z]=line[i],w=j>3?.93+.14*((i*7+j*5)%5)/4:1;return [x*q*w,y+(j>3?((i*3+j)%4-1.5)*.1:0),z*q*w-(j>4?.3:0)]};
  for(let j=0;j<rows.length-1;j++)for(let i=0;i<N;i++)h.face([at(j,i),at(j+1,i),at(j+1,i+1),at(j,i+1)],[shade(rows[j+1][2],((i*7+j)%5-2)*.025)]);
  // Tufts and small flowers near the kerb, or pebbles where no grass grows.
- const grass=!ice&&!['sea','crystal','astral'].includes(name),dots={sea:[0xffffff,0xf7b8a6,0xd9c79c],crystal:[0xffffff,0x9fe3ff,0xd6c4ff],astral:[0xc79bff,0x7fe3ff,0xfff3c4]}[name];
+ const grass=!ice&&!['sea','crystal','astral','cloud'].includes(name),dots={sea:[0xffffff,0xf7b8a6,0xd9c79c],crystal:[0xffffff,0x9fe3ff,0xd6c4ff],astral:[0xc79bff,0x7fe3ff,0xfff3c4]}[name];
  for(let i=0;i<(low?10:26);i++){const t=Math.PI*(.06+.88*((i*.618)%1)),q=.68+.2*((i*.381)%1),x=-Math.sign(Math.cos(t))*Math.abs(Math.cos(t))**.72*a*q,z=Math.sin(t)**.8*b*q;
   if(dots)h.ball(x,-.035,z,.05,.025,.045,[dots[i%3],name==='sea'?'pearl':'soft'],5);else if(grass){for(let j=0;j<2;j++)k.leaf(x+j*.05,-.055,z,.17,.045,i*2.4+j*2.5,1.2,j?0x7cbc5c:0x64a84a,.6);if(i%3===0)k.ball(x+.06,.04,z+.05,.032,.022,.032,[0xffffff,0xffe08a,0xffb3cf][i%9/3],6)}}
+ // Stones that lead through the gap in the fence.
+ for(let i=0;i<4;i++)h.cyl((i%2-.5)*.24,i<3?-.048:-.05,-1.02+i*.44,.25,.022,[shade(soil[0],(i%3-1)*.06)],{s:low?7:9,flat:.8,b:.006});
  // A low kerb, so that nobody would fall off.
  const kerb=soil[0],n=Math.round((a+b)*3.2);for(let i=1;i<n;i++){const t=Math.PI*i/n,c=Math.cos(t),s=Math.sin(t);h.ball(-Math.sign(c)*Math.abs(c)**.72*a*.965,-.01,s**.8*b*.965,.15,.085+.03*(i%2),.13,[shade(kerb,(i%3-1)*.07)],6)}
 }
 const kerbs={wood:[0xc9bfae],viet:[0xb08a66],modern:[0xd5d9dd],fairy:[0xf0dbe5],crystal:[0xdcefff],royal:[0xf1ead9],astral:[0x5c5f94],sea:[0xe9dcc0],phoenix:[0xc9bfae]};
+export const terraceSpots=level=>frontsOf(lotOf(level));
 export function growTerraces(k,h,home,level,Z,low){
- const name=themeOf(home),style=gardens[name];if(!style||home.ground===6)return;const ice=home.ground===2;
- for(const {side,a,x} of terraceSpots(level)){const b=Math.min(3.9,a*1.12+.35),o={a,b,s:Math.min(1.12,.45+a*.19),low,style,ice,name,soil:kerbs[name]};
-  k.at(x,0,Z-.12,{},()=>h.at(x,0,Z-.12,{},()=>{ground(h,k,o);style[side<0?'left':'right'](k,h,o)}))}
+ const name=themeOf(home),cloud=home.ground===6,style=gardens[name]||gardens.wood,ice=home.ground===2;
+ for(const {side,a,b,x} of terraceSpots(level)){const o={a,b,s:Math.min(1.12,.45+a*.19),low,style:cloud?{top:0xe9effa}:style,ice,name:cloud?'cloud':name,soil:kerbs[name]||kerbs.wood};
+  k.at(x,0,Z-.12,{},()=>h.at(x,0,Z-.12,{},()=>{ground(h,k,o);if(planted(home,side))style[side<0?'left':'right'](k,h,o)}))}
 }
 // Their lamps, for the light on the lawn at night.
 export function terraceLights(home,level){
- const theme=themeOf(home);if(home.bare||!gardens[theme]||!['astral','crystal','phoenix','modern'].includes(theme))return [];
- const Z=lotOf(level).d/2+1.5;return terraceSpots(level).map(({x},i)=>({n:-1300-i,id:'gardenlamp',f:0,x,z:Z-.3,y:.6,r:0,s:70}))
+ const theme=themeOf(home);if(!['astral','crystal','phoenix','modern'].includes(theme))return [];
+ return terraceSpots(level).filter(t=>planted(home,t.side)).map(({x,z},i)=>({n:-1300-i,id:'gardenlamp',f:0,x,z:z-.18,y:.6,r:0,s:70}))
 }

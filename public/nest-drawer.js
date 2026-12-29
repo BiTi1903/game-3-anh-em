@@ -1,4 +1,5 @@
 // The panel for work in the home: the shelves of the shop, the tools of the builder and the paints.
+import {deeper} from './nest-fronts.js';
 import {items,levels,levelForFloor} from './nest-data.js';
 import {lotOf,storey} from './nest-rules.js';
 import {ladders} from './nest-ladder.js';
@@ -62,6 +63,8 @@ export function nestDrawer(app){
  function visitShelf(tab){
   const scene=ui.scene,{f}=scene.view,area=scene.rooms(f),g=scene.goal;
   if(['kho','bau','can'].includes(tab))return;
+  // Whoever decorates the terraces in front of the gate stays there while choosing.
+  if(!f&&tab!=='xe'&&deeper(lotOf(ui.level))&&g.z>lotOf(ui.level).d/2+.8){scene.set({out:false});return}
   const outdoor=['canh','ho','xe','vuon'].includes(tab),match=ui.home.items.filter(it=>it.f===f&&
    view.onShelf(tab,it.id));
   const distance=it=>Math.hypot(it.x-g.x,it.z-g.z);

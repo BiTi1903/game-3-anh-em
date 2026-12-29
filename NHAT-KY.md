@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: đi ra và trang trí hai đảo vườn trước cổng (PR 163)
+
+- Nhân vật đi ra được hai đảo vườn hai bên cầu gỗ, qua khoảng hở mới ở hàng rào có đá lót. Đảo trái có từ nhà cấp 2, đảo phải từ cấp 4.
+- Đặt đồ của mình lên đảo được, trừ xe và cầu thang. Món to hơn đảo thì game báo. Lên cấp, đồ đi theo đảo. Ban đêm đèn đặt ở đó sáng xuống đảo.
+- Đặt trúng cây hay hồ có sẵn thì vườn bên đó tự dọn, hoàn tác được. **Thêm → Sân vườn** có nút chọn từng đảo để vườn có sẵn hay đất trống, và nút Ra trang trí. Ẩn cảnh tự nhiên thì đảo vẫn còn, chỉ bớt cây hồ.
+- Chưa thử trên điện thoại thật và máy có card đồ họa.
+
 ## 29/12/2026 · Tổ Ấm: tự xây lối đi ra cổng (PR 162)
 
 - Lối từ cầu gỗ tới cửa không còn cố định. **Xây nhà → Lối đi** (hoặc **Thêm → Sân vườn → Xây lối đi**) cho kéo tay để vẽ với ba cỡ nét, xóa bớt, chạm một đoạn để đổi kiểu cả đoạn, hoàn tác được. Có ba cách: tự nối cửa, tự vẽ, không lối. Nhà cũ giữ nguyên lối tự nối cho tới khi người chơi đổi.

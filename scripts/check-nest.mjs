@@ -115,6 +115,27 @@ test('The way to the gate is drawn with a finger, changes its surface and is kep
   await press(p,'[data-lane=auto]');await still(p);assert.equal((await saved(p)).nest.plan.q,undefined);assert.deepEqual(await faults(p),[])
  }
 });
+test('A piece is put on the garden in front of the gate, and the player walks out there',async t=>{
+ for(const [name,width,height] of [['ngang',844,390],['doc',390,844]]){
+  const nest=stateOf(0);Object.assign(nest,{level:8});const p=await open(t,{width,height},{coins:9000,nest});
+  await press(p,'[data-mode=deco]');await press(p,'[data-do=extras]');await press(p,'.nsSheet [data-do=yards]');
+  await p.locator('.nsFronts').scrollIntoViewIfNeeded();assert.equal(await p.locator('.nsFronts [aria-pressed=true]').count(),2);assert.deepEqual(await faults(p),[]);await snap(p,'dao-bang-'+name);
+  // One garden is cleared and comes back.
+  await press(p,'[data-side="1"]');assert.equal((await saved(p)).nest.plan.e,2);await press(p,'[data-side="1"]');assert.equal((await saved(p)).nest.plan.e,undefined);
+  await press(p,'[data-do=toFront]');await still(p);const lot={d:20},[x,z]=[-4.87,lot.d/2+1.38+1.5];
+  // A new piece starts out there, beside what grows.
+  const row=async()=>(await saved(p)).nest.plan.i.findLast(r=>r[0]==='gardenlamp');
+  await press(p,'[data-item=gardenlamp]');await press(p,'[data-do=buy]');await still(p);let now=await row();assert.ok(now[1]<0,JSON.stringify(now));assert.equal((await saved(p)).nest.plan.e,undefined);
+  const base=now[1]===-1?[-4.87,11.38]:[4.045,11.38];
+  await drag(p,await at(p,now[2]/100+base[0],.3,now[3]/100+base[1]),await at(p,x,.3,z));await still(p);
+  now=await row();assert.equal(now[1],-1,JSON.stringify(now));assert.equal((await saved(p)).nest.plan.e,1);
+  await snap(p,'dao-dat-'+name);await press(p,'[data-tool=done]');await press(p,'[data-mode=walk]');await still(p);
+  // Out through the gap in the fence.
+  const far=()=>p.evaluate(()=>document.querySelector('.nsView').heroOf().z);let was;do{was=await far();await still(p)}while(Math.abs(await far()-was)>.02);
+  for(let i=0;i<8&&await far()<12;i++){const [a,b]=await at(p,-4.87,0,13.9),mid=[width*.55,height*.5];if(await p.evaluate(q=>!!document.elementFromPoint(...q)?.closest('canvas'),[a,b])){const from=await far();await p.touchscreen.tap(a,b);await still(p);if(await far()>from+.1)break;continue}const cut=v=>Math.max(-150,Math.min(150,v));await drag(p,mid,[mid[0]+cut(mid[0]-a),mid[1]+cut(mid[1]-b)]);await still(p)}
+  await p.waitForFunction(()=>document.querySelector('.nsView').heroOf().z>12,null,{timeout:20000});await still(p);await snap(p,'dao-di-'+name)
+ }
+});
 test('A new owner picks a home, buys a chair, moves it, takes it back and finds it all after a reload',async t=>{
  const p=await open(t,{width:390,height:844});
  assert.equal(await p.locator('[data-pack]').count(),3);await snap(p,'start');
