@@ -7,6 +7,7 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Mở game ở tab thứ hai thì tab đó báo **Game đang mở ở tab khác**, có nút **Chơi ở tab này**. Bấm thì tab kia lưu tiến độ rồi dừng, tab mới vào với bản vừa lưu. Đang chơi ở tab đầu thì không bị ngắt nếu chưa bấm. Chơi không tài khoản cũng vậy.
 - Trước đây hai tab dùng chung một phiên đăng nhập nên máy chủ coi là một người và cho chơi cả hai, đồng thời hai tab ghi đè bản lưu tạm của nhau trên máy.
 - Hai tài khoản khác nhau ở hai tab, hoặc hai trình duyệt khác nhau, không thuộc phần này. Cùng tài khoản ở máy hay trình duyệt khác vẫn theo luật cũ: đăng nhập sau thì bên trước bị thoát.
+- Bài kiểm thử hai tab nằm ở `scripts/check-tabs.mjs`, vì bộ kiểm thử phát hành giữ đúng 12 bài. Lần gộp đầu để nhầm chỗ nên bản phát hành bị dừng.
 - Chưa thử trên Safari, iPhone và tab bị điện thoại cho ngủ.
 ## 29/12/2026 · Lộ trình mở khóa đầu game, tạm ẩn phim mở đầu (PR 149)
 
