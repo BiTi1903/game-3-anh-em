@@ -99,7 +99,7 @@ export function nestTaps(app){
    ui.tab='can';ui.ask=lack.kind;spots.delete('deco:can');tone('tab',1);drawer()
   },
   purse(){
-   const q=ui.held&&ui.ghost?items[ui.held.id]:ui.shift?{price:app.moveCost(),name:'Dời nhà'}:null,n=q?lacks(q,user):0;tone('more');
+   const q=ui.held&&ui.ghost?items[ui.held.id]:ui.shift?{price:app.moveCost(),name:'Dời nhà'}:app.laneCost()?{price:app.laneCost(),name:'Lát lối đi'}:null,n=q?lacks(q,user):0;tone('more');
    openSheet('purse',view.purseSheet({coins:user.coins,gems:user.gems||0,want:n?{n,kind:kindOf(q),name:q.name.toLowerCase()}:null,topup:site.topup&&!offline,away:!mine()}))
   },
   buy:buyHeld,buySkin(){

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {items,openings} from '../public/nest-data.js';
 import {lampPicture} from '../public/nest-build.js';
-import {addItem,decode,emptyHome,encode,lotOf,packs,roomsOf} from '../public/nest-rules.js';
+import {addItem,decode,emptyHome,encode,growLanes,lanesGiven,lotOf,nestState,packs,roomsOf,validNest} from '../public/nest-rules.js';
 import {trouble} from '../public/nest-hands.js';
 import {frontDoors,onWay,wayLamps,yardLights,squareLamps,squaresOf,yardMap,yardPath,yardWays} from '../public/nest-ways.js';
 import {decodePath,encodePath,middle,openPaths,pathAt,paths,refit,spotAt,stretchPath,stroke} from '../public/nest-paths.js';
@@ -88,12 +88,29 @@ test('What the player has drawn is what is seen, also without the wild lawn, and
  home.path=null;assert.equal(yardPath(home,10,rooms).ways.length,0);home.way=5;assert.ok([...yardPath(home,10,rooms).cells.values()].every(id=>id===5));
  // A surface for every level of the game, in an order that plans rely on.
  assert.equal(paths[0],null);assert.ok(openPaths(1).length>=4);assert.equal(openPaths(15).length,paths.length-1);for(let l=1;l<=15;l++)assert.ok(openPaths(l).includes(pathAt(l)));
- assert.deepEqual(paths.slice(1).map(p=>p.name.length>2&&p.pattern).slice(0,3),['soil','plain','gravel']);
+ assert.deepEqual(paths.slice(1).map(p=>p.name.length>2&&p.pattern).slice(0,3),['soil','plain','pebbles']);
  // The lawn stays while neither the yard nor the drawing has changed.
  home.path=new Map(auto);home.way=0;const was=meadowOf(home,10,{rooms}),same=now=>now.length===was.length&&now.every((v,i)=>v===was[i]);
  assert.ok(same(meadowOf(home,10,{rooms})));home.path=new Map(auto);assert.ok(!same(meadowOf(home,10,{rooms})))
 });
 
+test('A way costs gold by the square metre, once, and what was drawn before stays for nothing',()=>{
+ const home=q=>({...packs[0].plan,...(q?{q}:{})}),row=(id,w,j=8)=>[j,-8,w,id,j+1,-8,w,id],who=(coins,nest)=>({xp:0,coins,nest}),state=o=>JSON.parse(JSON.stringify(nestState({start:0,level:6,plan:home(),...o})));
+ const was=state({}),price=paths[7].price;assert.deepEqual(was.lanes,{});
+ const next=lanes=>({...was,plan:home(row(7,16)),lanes});
+ assert.equal(validNest(who(0,next({7:8})),who(0,was)),8*price);
+ assert.equal(validNest(who(0,{...next({7:8}),plan:home()}),who(0,next({7:8}))),0,'taking it up costs nothing');
+ assert.equal(validNest(who(0,next({7:7})),who(0,next({7:8}))),false,'nothing is sold');
+ assert.equal(validNest(who(0,next({7:1.5})),who(0,was)),false);assert.equal(validNest(who(0,next({99:1})),who(0,was)),false);
+ // Drawn when it was free: the squares belong to the player now.
+ const {lanes,...old}={...was,plan:home(row(9,20))},kept=nestState(old);assert.equal(kept.lanes[9],10);
+ assert.equal(validNest(who(0,JSON.parse(JSON.stringify(kept))),who(0,old)),0);
+ // The surface of the level is given for the way to the door, and no more.
+ const gift=lanesGiven(pathAt(6),6);assert.ok(gift>10);assert.equal(validNest(who(0,next({[pathAt(6)]:gift+2})),who(0,was)),2*paths[pathAt(6)].price);
+ // A new gate: the way goes on to it for nothing.
+ const from=state({level:4,plan:home([15,-3,6,10,16,-3,6,10,17,-3,6,10,18,-3,6,10]),lanes:{10:6}}),to={...from,level:5,plan:{...from.plan,q:stretchPath(from.plan.q,lotOf(4),lotOf(5))},lanes:{...from.lanes}};growLanes(to,to.plan);
+ assert.ok(to.lanes[10]>6);assert.equal(validNest(who(0,to),who(0,from)),validNest(who(0,{...to,lanes:from.lanes}),who(0,from)));
+});
 test('the ways and the lamps that are kept are the ones a new count would give',()=>{
  const q=manors.hoanggia,home=decode(q.plan,{level:15}),lot=lotOf(15),rooms=roomsOf(home,0,lot),box={x:-20,z:-18,w:40,d:36};
  const first=yardOf(home,15).ways;assert.equal(yardOf(home,15).ways,first);

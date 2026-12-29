@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: lối đi đẹp hơn, tính vàng theo ô (PR 166)
+
+- Làm đẹp 16 kiểu cũ (mặt đường, viền hoặc đồ hai bên), thêm 10 kiểu: Khoanh gỗ nở hoa, Gạch bông Đông Dương, Lá phong thu, Suối cá koi, Đá mặt trăng, Vảy rồng vàng, Thảm mây bồng, Pha lê cầu vồng, Dải ngân hà, Lá sen trên nước. Nhiều kiểu có viền nổi và đồ nhỏ hai bên: chậu hoa, đèn lồng, cột vàng, tinh thể, sao, lau sậy. Đồ này chỉ để ngắm, không chiếm đất.
+- Lối đi tính vàng theo ô 1 x 1 m, từ 3 tới 240 vàng tùy kiểu. Vẽ xong thấy trước số ô và tổng tiền, bấm **Lát** mới trả, bỏ hoặc hoàn tác thì không mất gì. Ô đã mua xóa đi vẫn còn, lát chỗ khác không tốn thêm.
+- Lối đã vẽ lúc còn miễn phí được giữ nguyên. **Tự nối cửa** với kiểu Theo cấp nhà vẫn miễn phí, kiểu theo cấp nhà còn được tặng sẵn một số ô. Lên cấp nhà, đoạn nối tới cổng mới không tính tiền.
+- Giá mỗi ô, số ô tặng và mốc mở sửa ở admin. Giá là số tạm.
+- Chưa thử trên điện thoại thật và máy có card đồ họa.
 ## 29/12/2026 · Tổ Ấm: xe nâng sao đính bạc, vàng, kim cương trên thân (PR 165)
 
 - Bỏ vòng sáng dưới gầm và các đốm sáng bay quanh xe ở bản 2 sao, 3 sao, cho cả 44 loại xe và thú cưỡi.

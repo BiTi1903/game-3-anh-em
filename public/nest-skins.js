@@ -3,7 +3,7 @@ import {walls,floors,grounds} from './nest-data.js';
 import {dress} from './nest-paint.js';
 import {N,M,tau,tone,petals,starAt,rare,tall as tallRare,gloss as rareGloss,night as rareNight} from './nest-patterns.js';
 import {paths} from './nest-paths.js';
-import {pathSkins,pathGloss,pathNight} from './nest-path-art.js';
+import {pathSkins,pathGloss,pathNight,pathTone} from './nest-path-art.js';
 import {manorSkins,manorTall,manorGloss,manorNight,clear} from './nest-manor-skins.js';
 const tall=new Set([...tallRare,...manorTall]),gloss={...rareGloss,...manorGloss,...pathGloss},night={...rareNight,...manorNight,...pathNight};
 // Wallpaper, floors and grass, drawn on a canvas. One picture covers two metres
@@ -118,6 +118,7 @@ export function skinMaterial(key,low,edge=false){
  const {pattern}=look(key),onFloor=key[0]==='f'||key[0]==='p',map=texture(skinCanvas(key)),shine=night[pattern],o={map:busy[pattern]?calmer(map,busy[pattern]):map,...(clear.has(pattern)||edge?{transparent:true,depthWrite:false}:{}),...(edge?{vertexColors:true}:{})};
  if(shine)Object.assign(o,{emissive:0xffffff,emissiveIntensity:shine[0],emissiveMap:texture(lights(key,shine[1]))});
  const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness:onFloor?shiny[pattern]??.95:gloss[pattern]??.94,metalness:0,envMapIntensity:onFloor||gloss[pattern]?.85:.55}),{floor:key[0]!=='w',night:!!shine,pane:clear.has(pattern),air:key[0]==='g'?'ground':key[0]==='p'?'path':key[0]==='f'?'item':''});
+ if(key[0]==='p'&&pathTone[pattern])m.color.setScalar(pathTone[pattern]);
  mats.set(id,m);return m
 }
 export function forgetSkins(){for(const m of mats.values()){m.map.dispose();m.emissiveMap?.dispose();m.dispose()}mats.clear();canvases.clear()}

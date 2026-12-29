@@ -6,7 +6,7 @@ import {fairLadder,isPrize} from './nest-ladder.js';
 import {findsOf,validFinds} from './nest-finds.js';
 import {manors,isManor,renewals,laterFor} from './nest-manors.js';
 import {isSong} from './nest-songs.js';
-import {decodePath,paths} from './nest-paths.js';
+import {areasOf,decodePath,laneGift,pathAt,paths} from './nest-paths.js';
 import {cell,edge,int,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted,frontOf} from './nest-plan.js';
 export {cell,edge,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
@@ -226,6 +226,14 @@ export const lessons=['home','job'],cams=['free','back','first'];
 const paidPortal=k=>typeof k==='string'&&k!=='mist'&&Object.hasOwn(portals,k);
 // The longest name of a saved plan.
 export const saveName=40;
+// How many square metres of a way a home may show: the surface that belongs to a level
+// is given with it, everything else is bought. What lay there before it cost gold stays.
+export function lanesGiven(id,level){let n=0;for(let i=1;i<=level;i++)if(pathAt(i)===Number(id))n=Math.round(lotOf(i).d*laneGift.each);return n}
+export const lanesOf=(state,id)=>Math.max(state.lanes?.[id]||0,lanesGiven(id,state.level));
+const plansOf=raw=>[raw?.plan,...(Array.isArray(raw?.saves)?raw.saves:[]).map(s=>s?.plan)];
+// More land carries a way on to the new gate for nothing: this many metres at most.
+const lanesGrown=(from,to)=>to>from?Math.ceil(1.5*(lotOf(to).d-lotOf(from).d))+1:0;
+export function growLanes(state,plan){for(const [id,n] of Object.entries(areasOf([plan])))if(n>lanesOf(state,id))state.lanes[id]=n}
 export function nestState(raw){
  if(!raw||typeof raw!=='object'||!packs[raw.start])return null;
  const pack=packs[raw.start],own={},pick=(list,test)=>[...new Set((Array.isArray(list)?list:[]).filter(test))];
@@ -246,6 +254,7 @@ export function nestState(raw){
   renewed:pick(raw.renewed,k=>Object.hasOwn(renewals,k)&&grand.includes(renewals[k].home)),
   // How many squares the house was moved in all: the server takes the price from it.
   moved:count(raw.moved,mostMoved),
+  lanes:raw.lanes&&typeof raw.lanes==='object'?table(raw.lanes,k=>Number(k)>0&&!!paths[k],mostSquares):areasOf(plansOf(raw)),
   v:1,start:raw.start,level,own,skins:paid,counts:countsOf({...raw,skins:paid}),
   shine:table(raw.shine,k=>Object.hasOwn(items,k),2),jobs:table(raw.jobs,k=>Number(k)>0&&!!jobs[k-1],3),
   plan:raw.plan??pack.plan,saves:[0,1,2].map(i=>raw.saves?.[i]?.plan?{name:String(raw.saves[i].name||'').slice(0,saveName),plan:raw.saves[i].plan}:null),
@@ -321,7 +330,7 @@ export const packs=plans.map(({name,say,look,extra,skins:paid})=>{
 });
 
 // ---- The server's check ----------------------------------------------------
-const keys=['allow','tunes','moved','manors','renewed','bridge','share','portals','portal','v','start','level','own','skins','counts','shine','jobs','plan','saves','day','order','look','guide','finds'];
+const keys=['lanes','allow','tunes','moved','manors','renewed','bridge','share','portals','portal','v','start','level','own','skins','counts','shine','jobs','plan','saves','day','order','look','guide','finds'];
 // The gold a save spent on the home, or false when something was not paid for.
 // The layout itself earns nothing on the server, so it is only kept small.
 export function validNest(next,prev){
@@ -409,6 +418,16 @@ export function validNest(next,prev){
   }
   for(const k in was.counts)if(!(now.counts[k]>=was.counts[k])&&!(given.has(k)&&bySquare(k)))return false
  }
+ if(now.lanes!==undefined){
+  if(!plain(now.lanes))return false;
+  const before=was.lanes||{},used=areasOf(plansOf(now)),first=was.lanes?null:areasOf([...plansOf(was),...plansOf(now)]),more=lanesGrown(was.level,now.level);
+  for(const [id,n] of Object.entries(now.lanes)){
+   if(!paths[id]||String(Number(id))!==id||!Number.isInteger(n)||n<1||n>mostSquares)return false;
+   const had=Math.max(before[id]||0,first?.[id]||0,lanesGiven(id,now.level));
+   debit+=Math.max(0,n-Math.max(had,more?Math.min(used[id]||0,had+more):0))*paths[id].price
+  }
+  for(const id in before)if(!(now.lanes[id]>=before[id]))return false
+ }else if(was.lanes&&Object.keys(was.lanes).length)return false;
  for(const [id,n] of Object.entries(now.shine)){
   const from=was.shine?.[id]||0;
   if(!Object.hasOwn(items,id)||!Number.isInteger(n)||n<1||n>2||n<from)return false;
