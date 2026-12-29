@@ -10,6 +10,14 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Cá heo lộn vòng liền mạch, không bay qua trước nhà sát ống kính nữa. Sứa, cá đuối, hạc sát camera tự nhường chỗ.
 - Chưa thử trên điện thoại thật.
 
+## 29/12/2026 · Tổ Ấm: đảo nằm giữa vũ trụ, camera ra xa hơn (PR 178)
+
+- Bỏ hẳn thung lũng, ruộng, sông, núi dưới đảo. Bốn phía và bên dưới là vũ trụ, cả ban ngày: sao, tinh vân, thiên hà, sáu loại hành tinh, cung hoàng đạo, ngân hà xoay, cực quang, thêm sông sao chảy uốn dưới đảo.
+- Màu và hình theo mô tả ảnh của NASA, ESA: vách bụi sáng ở gờ, lõi vàng và rãnh tối của dải ngân hà, thiên hà lõi sáng.
+- Máy không có card đồ họa trước đây chỉ có nền một màu và ít sao, nay thấy cùng vũ trụ đó bằng tranh vẽ sẵn (thêm khoảng 0,5 MB, chỉ tải khi cần, hành tinh dùng chung).
+- Camera nhìn được ra ngoài mép đất 7 m hai bên và quá hai đảo vườn trước cổng, thu nhỏ thêm khoảng 16 đến 24%.
+- Trước và sau, xoay quanh nhà cấp 9: card đồ họa giả lập ngày 219 còn 206 ms, đêm 240 còn 222 ms. Máy không có card đồ họa ngày 12 lên 13 đến 15 ms, đêm 12,3 lên 14 ms, đứng yên thì không thêm.
+- Chưa thử trên điện thoại thật và máy có card đồ họa.
 ## 29/12/2026 · Tổ Ấm: sáu gói tiệc theo phẩm, có sân khấu (PR 181)
 
 - Tiệc Nhà vẫn miễn phí. Năm gói mua một lần, giữ mãi: Đêm Hoa Đăng 12.000 vàng, Vũ Trường Neon 36.000 vàng, Vũ Hội Hoàng Gia 680, Đại Nhạc Hội Ngân Hà 1.600, Lễ Hội Phượng Hoàng 2.800 kim cương. Kéo dài 20 tới 60 phút. Giá và thời lượng sửa trong admin, đều là số tạm.

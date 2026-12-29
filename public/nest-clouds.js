@@ -83,7 +83,7 @@ export function cloudField({group,low}){
     const u=c.age/c.life;let k=soft(clamp(Math.min(u,1-u)/.16));const want=clamp((amount-c.rank)*6+.5);c.here=fresh||c.here===undefined?want:c.here+(want-c.here)*(1-Math.exp(-dt*.12));k*=c.here;
     v.set(c.x,y,c.z).sub(camera.position);c.far=v.lengthSq();
     if(facing){const wide=c.size*.5/Math.sqrt(c.far),at=v.normalize().dot(facing);k*=1-.92*soft(clamp((at-Math.cos(wide+.09))/(1-Math.cos(wide+.09))*2.2))}
-    c.k=k*shown*mix(1,.62,night*(1-grey));c.at=y
+    c.k=k*shown*mix(1,.4,night*(1-grey));c.at=y
    }
    list.sort((p,q)=>q.far-p.far);let i=0;
    for(const c of list){if(c.k<.01)continue;spot.setXYZW(i,c.x,c.at,c.z,c.size);look.setXYZW(i,c.tile,c.flip,c.k,c.seed);i++}
