@@ -49,6 +49,18 @@ export function depthAt(homes,x,far=sway){
  }
  return sum/all
 }
+const wide=16;
+function eased(list){
+ const top=[],out=[];for(let i=wide;i<list.length-wide;i++)top.push(Math.max(...list.slice(i-wide,i+wide+1)));
+ for(let i=wide;i<top.length-wide;i++){let sum=0,all=0;for(let k=-wide;k<=wide;k++){const w=1+Math.cos(k/(wide+1)*Math.PI);sum+=top[i+k]*w;all+=w}out.push(sum/all)}
+ return out
+}
+// Sideways as seen over a long piece of the way: a camera that stands far beside it
+// must not swing with every bend. Fills in out (the point at d) and side.
+export function aside(way,d,out,side,span=30){
+ let x=0,z=0;for(let k=-4;k<=4;k++){way.place(d+k*span/4,out,side);const w=5-Math.abs(k);x+=side.x*w;z+=side.z*w}
+ const l=Math.hypot(x,z)||1;way.place(d,out);side.set(x/l,0,z/l);return out
+}
 // The way past these homes, in the world of the home whose front edge is at `front`.
 // at: where the home stands that the flight is timed by. turned: from right to left.
 // course: see courseOf; without it straight behind them. place(s,out): the point s units behind that home along the way, and the way sideways.
@@ -57,9 +69,13 @@ export function flyway(homes,{front,at=0,turned=false,kind,course}){
   // Bends only ever lead further away from the land.
   off=u=>out*roam+Math.abs(slant)*.09*(Math.hypot(u,30)+(slant<0?-u:u))+wave*2.2*(1+Math.sin(u*.045+phase)),
   edge=where==='right'?Math.max(...homes.map(h=>h.x+h.w/2))+end:Math.min(...homes.map(h=>h.x-h.w/2))-end,sign=turned?-1:1,n=Math.ceil((far+42)*2/dense),half=n/2,x=new Float64Array(n+1),z=new Float64Array(n+1),s=new Float64Array(n+1);
+ // Where one home reaches far behind the others the way would bend sharply, and whoever flies
+ // along it would be thrown around. It takes the deepest within reach, then the mean of
+ // that: as far from every home as before, but in one soft bow.
+ const deep=where==='back'?eased(Array.from({length:n+1+wide*4},(_,i)=>depthAt(homes,at+sign*(i-wide*2-half)*dense,bow))):null;
  for(let i=0;i<=n;i++){
   const u=sign*(i-half)*dense;
-  if(where==='back'){x[i]=at+u;z[i]=front-depthAt(homes,x[i],bow)-clear-off(u)}
+  if(where==='back'){x[i]=at+u;z[i]=front-deep[i]-clear-off(u)}
   else if(where==='front'){x[i]=at+u;z[i]=front+foreOf(homes)+ahead+off(u)}
   else{x[i]=edge+m*off(u);z[i]=front-11+u}
   if(i)s[i]=s[i-1]+Math.hypot(x[i]-x[i-1],z[i]-z[i-1])}

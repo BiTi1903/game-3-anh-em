@@ -6,7 +6,7 @@ import {orbs} from '../public/nest-orbs.js';
 import {airMix} from '../public/nest-sky.js';
 import {beasts} from '../public/nest-beasts.js';
 import {dragonParts,long} from '../public/nest-dragon.js';
-import {between,flyway,halfTime,steady,timedBy} from '../public/nest-flyway.js';
+import {aside,between,flyway,halfTime,steady,timedBy} from '../public/nest-flyway.js';
 import {bone,flesh} from '../public/nest-flesh.js';
 import {river} from '../public/nest-river.js';
 import {marvels} from '../public/nest-marvels.js';
@@ -229,6 +229,28 @@ test('The pink dolphins leap past at the same moment for all, with an invitation
   here.end();next.end()
  }
  assert.ok(wordsOf('dolphins',true)[0].includes('cá heo hồng')&&wordsOf('dolphins',false))
+});
+test('Whoever goes to look at an animal is carried along evenly, also with neighbours on every side',async()=>{
+ const homes=[{x:0,w:24,d:20},{x:35,w:24,d:20},{x:-35,w:24,d:20},{x:14,w:24,d:20,deep:51,fore:0},{x:-14,w:24,d:20,deep:0,fore:31}],to=new T.Vector3(),from=new T.Vector3(),side=new T.Vector3();
+ for(const kind of ['dragon','whale','dolphins','river'])for(let n=0;n<12;n++){
+  const way=flyway(homes,{front:10,kind,turned:n%2>0,course:courseOf(n)});let old=null,turned=0,ahead=null;
+  for(let d=-80;d<80;d+=.1){
+   aside(way,d,from,side).addScaledVector(side,31);way.place(d,to);
+   if(old){const step=from.distanceTo(old);assert.ok(step<.32,kind+n+' '+step)}
+   const a=Math.atan2(to.x-from.x,to.z-from.z);if(ahead!==null)turned=Math.max(turned,Math.abs(Math.atan2(Math.sin(a-ahead),Math.cos(a-ahead))));ahead=a;old=from.clone();
+   for(const h of homes)if(Math.abs(to.x-h.x)<h.w/2)assert.ok(to.z<10-(h.deep??h.d)-4||to.z>10+(h.fore||0)+4,kind+n)
+  }
+  assert.ok(turned<.012,kind+n+' '+turned)
+ }
+});
+test('Clouds hide no more than the dolphins that come and go: under an open or a grey sky they are solid',async()=>{
+ const view=await behind([{x:0,w:24,d:20}]),middle=Math.ceil(start/1000/(lap/pace))*(lap/pace)-start/1000+lap/pace*.5;
+ for(const [dark,light,solid] of [[1,0,true],[0,1,true],[0,.5,true],[.19,.19,true],[0,.06,false]]){
+  view.draw(middle,{dark,light});let whole=0,pale=0;
+  for(const o of view.list[0].root.children)if(o.isInstancedMesh&&o.visible&&!o.userData.aura&&o.geometry.attributes.beast.count<=4&&o.geometry.attributes.skin)Array.isArray(o.material)?pale+=o.count:whole+=o.count;
+  assert.deepEqual([whole,pale],solid?[4,0]:[0,0],[dark,light,whole,pale].join())
+ }
+ view.end()
 });
 test('Animals outside of the picture are not drawn, and those in it all are',async()=>{
  const homes=[{x:0,w:24,d:20}],camera=new T.PerspectiveCamera(32,2,.3,190),make=async sees=>{const q=marvels({group:new T.Group(),low:false,cpu:false,camera,homes:()=>homes,anchor:()=>0,clock:()=>start+3e5,sees});await q.ready();return q};

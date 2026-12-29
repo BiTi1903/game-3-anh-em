@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 30/12/2026 · Tổ Ấm: camera ngắm thú hết giật, cá heo hết mờ (PR 182)
+
+- Có nhà hàng xóm phía sau thì đường bay của rồng, cá voi, cá heo bị gấp khúc, camera ngắm thú giật và xoay mạnh. Nay đường bay cong mềm. Mô phỏng năm nhà, mức giật lớn nhất của camera từ 435 còn 5 mét mỗi giây.
+- Camera ngắm thú đi cùng khung hình với thú nên hết rung, và không khựng lại khi quay về.
+- Cá heo vẽ đặc cả khi trời nhiều mây, tuyết hoặc hoàng hôn. Trước đây bị nửa trong suốt.
+- Cá heo lộn vòng liền mạch, không bay qua trước nhà sát ống kính nữa. Sứa, cá đuối, hạc sát camera tự nhường chỗ.
+- Chưa thử trên điện thoại thật.
+
 ## 29/12/2026 · Tổ Ấm: sáu gói tiệc theo phẩm, có sân khấu (PR 181)
 
 - Tiệc Nhà vẫn miễn phí. Năm gói mua một lần, giữ mãi: Đêm Hoa Đăng 12.000 vàng, Vũ Trường Neon 36.000 vàng, Vũ Hội Hoàng Gia 680, Đại Nhạc Hội Ngân Hà 1.600, Lễ Hội Phượng Hoàng 2.800 kim cương. Kéo dài 20 tới 60 phút. Giá và thời lượng sửa trong admin, đều là số tạm.
