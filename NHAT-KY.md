@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 29/12/2026 · Tổ Ấm: mỗi xe một tiếng kèn theo phẩm (PR 000)
+## 29/12/2026 · Tổ Ấm: mỗi xe một tiếng kèn theo phẩm (PR 175)
 
 - 40 xe có kèn mới, không xe nào trùng xe nào. Trước đây gần hết ô tô dùng chung một tiếng.
 - Phẩm thấp là chuông, còi bóp, tiếng bíp. Cao cấp có hai nốt. Quý hiếm có hợp âm hoặc điệu riêng. Siêu phẩm có cả câu nhạc và tiếng vang: Long Xa Hoàng Đế thổi kèn cung đình, Hỏa Long gầm rồi thổi tù và, Phi Thuyền có tiếng vọt không gian.
