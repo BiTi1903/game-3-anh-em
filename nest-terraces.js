@@ -1,7 +1,7 @@
-import {shade} from './nest-kit.js?v=db65233fbc1e';
-import {lotOf} from './nest-rules.js?v=db65233fbc1e';
-import {frontsOf,planted} from './nest-fronts.js?v=db65233fbc1e';
-import {themeOf} from './nest-ways.js?v=db65233fbc1e';
+import {shade} from './nest-kit.js?v=290123f9e3ab';
+import {lotOf} from './nest-rules.js?v=290123f9e3ab';
+import {frontsOf,planted} from './nest-fronts.js?v=290123f9e3ab';
+import {themeOf} from './nest-ways.js?v=290123f9e3ab';
 // Two terraces that grow out of the front of the island, left and right of the jetty,
 // each with a garden that belongs to the style of the home: a lotus pond and a gourd
 // trellis for a country home, corals for the sea palace. They lie outside the lot, so

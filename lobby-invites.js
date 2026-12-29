@@ -1,9 +1,9 @@
 // Inviting, joining, moving to another room, the list of members and the group photo.
-import {sure} from './kick.js?v=db65233fbc1e';
-import {roomLink} from './room-invites.js?v=db65233fbc1e';
-import {ic} from './art.js?v=db65233fbc1e';
-import {isOpen} from './journey.js?v=db65233fbc1e';
-import {site} from './site.js?v=db65233fbc1e';
+import {sure} from './kick.js?v=290123f9e3ab';
+import {roomLink} from './room-invites.js?v=290123f9e3ab';
+import {ic} from './art.js?v=290123f9e3ab';
+import {isOpen} from './journey.js?v=290123f9e3ab';
+import {site} from './site.js?v=290123f9e3ab';
 
 export function lobbyInvites(app){
  const {
@@ -18,7 +18,7 @@ export function lobbyInvites(app){
   }
   const code=ui.connection.code;
   try{
-   const {enterBooth}=await import('./booth.js?v=db65233fbc1e');
+   const {enterBooth}=await import('./booth.js?v=290123f9e3ab');
    if(ui.connection?.code!==code||ui.running||inMaze())return;
    ui.booth?.dispose();
    ui.booth=enterBooth({user,room:code,info,people,me,panel,dish,previous,toast,chime:()=>tone('shutter'),tone,
@@ -61,21 +61,23 @@ export function lobbyInvites(app){
   const kind=ui.booth?.active()?'photo':inMaze()||ui.connection.race?'maze':'arena';
   return {kind,code:ui.connection.code,full:people().length>=(ui.connection.race?.seats||4),locked:ui.connection.phase!=='lobby'||!!ui.connection.race?.start}
  }
- // The page of Tổ Ấm goes there itself when it is open.
+ // The page of Tổ Ấm goes there itself when it is open. Without `from` it is an
+ // invitation to join two homes, which is answered in the list of friends.
  function joinParty(from){
-  if(ui.busy||!window.dispatchEvent(new CustomEvent('nestparty',{detail:from,cancelable:true})))return;
-  if(!isOpen(user,'nest')||site.closed.includes('nest')){toast('Bạn chưa mở được Tổ Ấm, nên chưa tới dự tiệc được.');return}
+  if(ui.busy||!window.dispatchEvent(new CustomEvent(from?'nestparty':'nestlinks',{detail:from,cancelable:true})))return;
+  if(!isOpen(user,'nest')||site.closed.includes('nest')){toast('Bạn chưa mở được Tổ Ấm, nên chưa '+(from?'tới dự tiệc':'xem lời mời')+' được.');return}
   const go=()=>{
    if(ui.busy)return;
    if(ui.kitchen?.pending()){toast('Đợi bếp lưu xong nhé…');return}
-   close();releasePreviousRoom();goHome();app.handlers.nest(from)
+   close();releasePreviousRoom();goHome();app.handlers.nest(from||{links:true})
   };
   if(!ui.connection&&!$('#lobby').hidden)return go();
-  panel('Tới dự tiệc?','Bạn sẽ rời trò đang chơi.<button type="button" class="yellow primary" id="confirmSwitch">Tới dự tiệc</button>'+act('close','Ở lại','light primary'),'switchRoom');
+  panel(from?'Tới dự tiệc?':'Vào Tổ Ấm?','Bạn sẽ rời trò đang chơi.<button type="button" class="yellow primary" id="confirmSwitch">'+(from?'Tới dự tiệc':'Xem lời mời')+'</button>'+act('close','Ở lại','light primary'),'switchRoom');
   $('#confirmSwitch').onclick=go
  }
  function joinInvitation(code,kind='arena',from){
   if(kind==='party')return joinParty(from);
+  if(kind==='xom')return joinParty();
   if(!/^[A-Z0-9]{6}$/.test(code)||ui.busy)return;
   const isTable=kind==='pool'||kind==='tienlen';
   if(isTable&&!$('#lobby').hidden)return enterTable(kind,code);

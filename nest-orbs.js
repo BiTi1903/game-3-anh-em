@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=db65233fbc1e';
-import {cosmos} from './nest-cosmos.js?v=db65233fbc1e';
-import {aurora,mist} from './nest-aurora.js?v=db65233fbc1e';
-import {whirl} from './nest-whirl.js?v=db65233fbc1e';
-import {signs} from './nest-signs.js?v=db65233fbc1e';
-import {falls} from './nest-falls.js?v=db65233fbc1e';
+import * as T from './three.module.min.js?v=290123f9e3ab';
+import {cosmos} from './nest-cosmos.js?v=290123f9e3ab';
+import {aurora,mist} from './nest-aurora.js?v=290123f9e3ab';
+import {whirl} from './nest-whirl.js?v=290123f9e3ab';
+import {signs} from './nest-signs.js?v=290123f9e3ab';
+import {falls} from './nest-falls.js?v=290123f9e3ab';
 // Keep celestial objects in world space. The low horizon is intentional:
 // a camera looking down over a floating island can still see it when tilted up.
 const tau=Math.PI*2,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),far=112;
@@ -79,7 +79,7 @@ export function orbs({group,low,cpu,renderer}){
   },
   // The colour that the aurora throws on the land, or null.
   get glow(){return lights?.glow||null},
-  moved(dx){deepest?.moved(dx)},
+  moved(dx,dz){deepest?.moved(dx,dz)},
   ready:()=>deep.ready(),lost(){deep.lost?.();lights?.lost()},
   end(){deep.end();lights?.end();zodiac?.end();noise?.dispose();for(const o of all)o.traverse(q=>{if(!q.isSprite)q.geometry?.dispose();q.material?.map?.dispose();q.material?.dispose()})}
  }

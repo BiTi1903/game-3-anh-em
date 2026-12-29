@@ -1,18 +1,18 @@
-import * as T from './three.module.min.js?v=db65233fbc1e';
-import {hours,lamps,outside,surroundings} from './nest-paint.js?v=db65233fbc1e';
-import {glare} from './nest-motion.js?v=db65233fbc1e';
-import {kit} from './nest-kit.js?v=db65233fbc1e';
-import {items} from './nest-data.js?v=db65233fbc1e';
-import {cell,storey} from './nest-rules.js?v=db65233fbc1e';
-import {serverNow} from './clock.js?v=db65233fbc1e';
-import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=db65233fbc1e';
-import {halfTime,timedBy} from './nest-flyway.js?v=db65233fbc1e';
-import {orbs} from './nest-orbs.js?v=db65233fbc1e';
-import {cloudField} from './nest-clouds.js?v=db65233fbc1e';
-import {horizon} from './nest-horizon.js?v=db65233fbc1e';
-import {beasts} from './nest-beasts.js?v=db65233fbc1e';
-import {river} from './nest-river.js?v=db65233fbc1e';
-import {marvels} from './nest-marvels.js?v=db65233fbc1e';
+import * as T from './three.module.min.js?v=290123f9e3ab';
+import {hours,lamps,outside,surroundings} from './nest-paint.js?v=290123f9e3ab';
+import {glare} from './nest-motion.js?v=290123f9e3ab';
+import {kit} from './nest-kit.js?v=290123f9e3ab';
+import {items} from './nest-data.js?v=290123f9e3ab';
+import {cell,storey} from './nest-rules.js?v=290123f9e3ab';
+import {serverNow} from './clock.js?v=290123f9e3ab';
+import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=290123f9e3ab';
+import {halfTime,timedBy} from './nest-flyway.js?v=290123f9e3ab';
+import {orbs} from './nest-orbs.js?v=290123f9e3ab';
+import {cloudField} from './nest-clouds.js?v=290123f9e3ab';
+import {horizon} from './nest-horizon.js?v=290123f9e3ab';
+import {beasts} from './nest-beasts.js?v=290123f9e3ab';
+import {river} from './nest-river.js?v=290123f9e3ab';
+import {marvels} from './nest-marvels.js?v=290123f9e3ab';
 // Sun, moon, clouds, rain, snow and fog around a home. nest-weather.js says
 // what the sky is like; this file turns it into light and draws what falls.
 const tau=Math.PI*2,mix=(a,b,u)=>a+(b-a)*u,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
@@ -181,7 +181,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
  if(!cpu)scene.fog=new T.Fog(0xffffff,900,1000);
  const group=new T.Group();extras.add(group);
  // ---- Clouds ------------------------------------------------------------------
- let isles=[],field=null,clouds=null,puffMat=null;
+ let isles=[],dry='',field=null,clouds=null,puffMat=null;
  if(cpu){
   // The renderer without a graphics chip draws plain round puffs.
   clouds=new T.Group();group.add(clouds);puffMat=new T.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.9});
@@ -189,7 +189,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   for(let i=0;i<13;i++)clouds.add(new T.Mesh(puff[i%3],puffMat))
  }else field=cloudField({group,low});
  // ---- Sun, moon and stars, rainbow, lightning ------------------------------------
- let bow=null,spark=null;const world=horizon({group,low,cpu}),bodies=orbs({group,low,cpu,renderer}),land=()=>[{x:0,w:lot().w,d:lot().d},...isles],fauna=beasts({group,low,cpu,camera,homes:land,say:what=>say?.(what)});
+ let bow=null,spark=null;const world=horizon({group,low,cpu}),bodies=orbs({group,low,cpu,renderer}),land=()=>[{x:0,w:lot().w,d:lot().d,dry},...isles],fauna=beasts({group,low,cpu,camera,homes:land,say:what=>say?.(what)});
  // What stands and runs far behind the homes, measured from the home that all share.
  const mark=()=>timedBy(people()).x,stream=river({group,low,cpu,camera,homes:land,anchor:mark}),yonder=marvels({group,low,cpu,camera,homes:land,anchor:mark});
  let passed=null,watched=0,timed=null;const rnd=(n=>()=>(n=n*16807%2147483647)/2147483647)(77);
@@ -291,9 +291,11 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   set(next,o={}){look={hour:'sang',sky:'nang',...next};if(o.now){fauna.stop();passed=null;watched=performance.now()+1500}if('calm' in o)calm=o.calm;aim(performance.now(),!!o.now||!now)},
   calm(on){if(calm!==on){calm=on;aim()}},
   // The homes next door: a cloud that drifts there sinks below them.
-  beside(list){isles=list;fauna.relay()},
-  // The player walked over a bridge: the next home is the middle now.
-  moved(dx){bodies.moved(dx);world?.moved(dx);fauna.moved(dx);fauna.relay();stream.moved(dx);yonder.moved(dx)},
+  // dry: the edges of this home where a bridge took the place of a spring.
+  beside(list,edges=[]){isles=list;dry=edges.join();fauna.relay()},
+  // The player walked over a bridge: the next home is the middle now. dz: how far its
+  // front edge lies before that of the last one.
+  moved(dx,dz=0){bodies.moved(dx,dz);world?.moved(dx,dz);fauna.moved(dx,dz);fauna.relay();stream.moved(dx,dz);yonder.moved(dx,dz)},
   layClouds(){field?.lay(lot().w);if(!clouds)return;const r=lot().w*.8+7;clouds.children.forEach((m,i)=>{const a=i*2.4,d=r+((i*37)%11);const y=-7.5+((i*53)%9)*.95+(i%4?0:1);m.userData={a,d,y,s:1+((i*29)%7)/5};m.position.set(Math.sin(a)*d,y,Math.cos(a)*d);m.scale.setScalar(m.userData.s);m.rotation.y=a})},
   sunPlace,fly,
   // What is rare in the sky now, the herd first: [{kind: 'river', 'dragon', 'whale' or 'dolphins', id of

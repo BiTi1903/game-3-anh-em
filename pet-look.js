@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=db65233fbc1e';
-import {raw} from './mesh-lod.js?v=db65233fbc1e';
+import * as T from './three.module.min.js?v=290123f9e3ab';
+import {raw} from './mesh-lod.js?v=290123f9e3ab';
 
 // Shared face and coat of all companions. Every species keeps its own
 // silhouette, but blinks, smiles and catches the light like its neighbours.

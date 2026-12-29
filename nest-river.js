@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=db65233fbc1e';
-import {kit} from './nest-kit.js?v=db65233fbc1e';
-import {counts,herd,sizes} from './nest-herd.js?v=db65233fbc1e';
-import {serverNow} from './clock.js?v=db65233fbc1e';
-import {chance,climate,courseOf,trailAt} from './nest-weather.js?v=db65233fbc1e';
-import {between,flyway,steady} from './nest-flyway.js?v=db65233fbc1e';
+import * as T from './three.module.min.js?v=290123f9e3ab';
+import {kit} from './nest-kit.js?v=290123f9e3ab';
+import {counts,herd,sizes} from './nest-herd.js?v=290123f9e3ab';
+import {serverNow} from './clock.js?v=290123f9e3ab';
+import {chance,climate,courseOf,trailAt} from './nest-weather.js?v=290123f9e3ab';
+import {between,flyway,steady} from './nest-flyway.js?v=290123f9e3ab';
 // A river of light runs through the sky around the homes, each time on another side, and a herd gallops along on
 // it: the Milky Way with animals of stars at night, a band of rainbow cloud with
 // animals of pearl by day. Like the dragon it follows the street and the clock, so
@@ -151,7 +151,7 @@ export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow})
    return root.userData.seen
   },
   get now(){return pass},
-  moved(dx){if(at!==null)at-=dx;if(way)way.dx-=dx;key=''},
+  moved(dx,dz=0){if(at!==null)at-=dx;if(way){way.dx-=dx;way.dz-=dz}key=''},
   // While it can be seen well: what to look at, from where, and the seconds left. The
   // camera flies along between the homes and the river, ahead of those that come and
   // slower than they run, so that one after another passes close by.
@@ -170,7 +170,7 @@ export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow})
    show.value=amount;day.value=light;root.visible=amount>.02;if(!root.visible)return;
    if(!made)made=!!making.next().done;
    const want=anchor();at=at===null||Math.abs(want-at)>200?want:Math.abs(want-at)<.05?want:at+(want-at)*(1-Math.exp(-dt*.5));
-   const look=homes().map(h=>[h.x,h.w,h.d].map(v=>v.toFixed(1))).join('|'),now=look+at.toFixed(2);if(now!==key||way.to){key=now;lay(look,dt)}
+   const look=homes().map(h=>[h.x,h.w,h.deep??h.d,h.fore||0].map(v=>v.toFixed(1))).join('|'),now=look+at.toFixed(2);if(now!==key||way.to){key=now;lay(look,dt)}
    const T0=pass.age+pass.phase*8;time.value=T0;px.value=scale;
    if(!made)return;
    if(strewn!==pass.n)strew(pass.n);

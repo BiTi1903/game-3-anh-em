@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=db65233fbc1e';
+import * as T from './three.module.min.js?v=290123f9e3ab';
 // The world far below and around the islands of Tổ Ấm: a valley with a river, lakes,
 // fields and woods, and mountains that rise out of the mist around it. One mesh and one
 // draw. Its colours follow the sky, so at night it is a dark shape with a few lit
@@ -104,9 +104,9 @@ export function horizon({group,low,cpu=false}){
    u.uWood.value.lerp(to.setHex(woods[now]||woods.ha),near);u.uField.value.lerp(to.setHex(fields[now]||fields.ha),near);
    u.uNight.value=n.night;u.uGrey.value=n.grey;u.uFog.value=n.fog;u.uSnow.value=n.cover;u.uTime.value=t%3600;
    // The land is far away: it hardly slides while somebody walks from home to home.
-   mesh.position.x+=(camera.position.x*.8-mesh.position.x)*Math.min(1,dt*.05)
+   mesh.position.x+=(camera.position.x*.8-mesh.position.x)*Math.min(1,dt*.05);mesh.position.z-=mesh.position.z*Math.min(1,dt*.05)
   },
-  moved(dx){mesh.position.x-=dx},
+  moved(dx,dz=0){mesh.position.x-=dx;mesh.position.z-=dz},
   end(){g.dispose();mesh.material.dispose()}
  }
 }

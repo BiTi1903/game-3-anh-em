@@ -1,9 +1,9 @@
-import {dances} from './nest-dance.js?v=db65233fbc1e';
-import {partyBeat} from './nest-beat.js?v=db65233fbc1e';
-import {clockOf,fest,volleyNow} from './nest-fest.js?v=db65233fbc1e';
-import {canPlay} from './nest-music.js?v=db65233fbc1e';
-import * as view from './nest-view.js?v=db65233fbc1e';
-import {icon} from './nest-view.js?v=db65233fbc1e';
+import {dances} from './nest-dance.js?v=290123f9e3ab';
+import {partyBeat} from './nest-beat.js?v=290123f9e3ab';
+import {clockOf,fest,volleyNow} from './nest-fest.js?v=290123f9e3ab';
+import {canPlay} from './nest-music.js?v=290123f9e3ab';
+import * as view from './nest-view.js?v=290123f9e3ab';
+import {icon} from './nest-view.js?v=290123f9e3ab';
 // A party at home: the owner opens it and calls friends, and everybody there
 // dances, lets off fireworks and may use the things. nest-meet.js carries the word.
 export function nestParty(app){

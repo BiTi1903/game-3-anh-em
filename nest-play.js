@@ -1,16 +1,16 @@
-import * as T from './three.module.min.js?v=db65233fbc1e';
-import {items,rideSpeed,poolside} from './nest-data.js?v=db65233fbc1e';
-import {footprint,kindAt} from './nest-rules.js?v=db65233fbc1e';
-import {kit} from './nest-kit.js?v=db65233fbc1e';
-import {passengers,available} from './nest-seats.js?v=db65233fbc1e';
-import {stir} from './nest-motion.js?v=db65233fbc1e';
-import {spells} from './nest-spells.js?v=db65233fbc1e';
-import {chores} from './nest-chores.js?v=db65233fbc1e';
-import {handOver} from './nest-props.js?v=db65233fbc1e';
-import {basins,canSwim,keepIn,leapOf,reachOf,swim} from './nest-basins.js?v=db65233fbc1e';
-import {inside} from './nest-tops.js?v=db65233fbc1e';
-import {gestures,kneeling,labour,station,stepOf,stepUnder,support} from './nest-work.js?v=db65233fbc1e';
-import {openAt,opening,openings} from './nest-open.js?v=db65233fbc1e';
+import * as T from './three.module.min.js?v=290123f9e3ab';
+import {items,rideSpeed,poolside} from './nest-data.js?v=290123f9e3ab';
+import {footprint,kindAt} from './nest-rules.js?v=290123f9e3ab';
+import {kit} from './nest-kit.js?v=290123f9e3ab';
+import {passengers,available} from './nest-seats.js?v=290123f9e3ab';
+import {stir} from './nest-motion.js?v=290123f9e3ab';
+import {spells} from './nest-spells.js?v=290123f9e3ab';
+import {chores} from './nest-chores.js?v=290123f9e3ab';
+import {handOver} from './nest-props.js?v=290123f9e3ab';
+import {basins,canSwim,keepIn,leapOf,reachOf,swim} from './nest-basins.js?v=290123f9e3ab';
+import {inside} from './nest-tops.js?v=290123f9e3ab';
+import {gestures,kneeling,labour,station,stepOf,stepUnder,support} from './nest-work.js?v=290123f9e3ab';
+import {openAt,opening,openings} from './nest-open.js?v=290123f9e3ab';
 // Using what stands in the yard: driving, flying, swinging, sliding, swimming.
 // nest-scene.js asks for one frame at a time and nest.js decides what a tap means.
 const pi=Math.PI,tau=pi*2,turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -346,10 +346,10 @@ export function playground(host){
  }
  function cross(n,then){
   const d=now;if(d?.kind!=='ride'||d.show||d.span||d.land)return false;
-  const entry={f:0,x:n.from-n.side*1.65,z:n.z};
+  const entry={f:0,x:n.ax-n.ux*1.65,z:n.az-n.uz*1.65};
   const route=d.r.fly&&!d.under?{points:[entry],arrived:true}:host.ways(d.it).path({f:0,x:d.x,z:d.z},entry);
   if(!route?.arrived||route.points.some(p=>p.f))return false;
-  d.stick=null;d.span={n,then};d.path=[...route.points,{x:n.from,z:n.z},{x:n.to+n.side*2.4,z:n.z}];
+  d.stick=null;d.span={n,then};d.path=[...route.points,{x:n.ax,z:n.az},{x:n.bx+n.ux*2.4,z:n.bz+n.uz*2.4}];
   return true
  }
  function driveTo(x,z){

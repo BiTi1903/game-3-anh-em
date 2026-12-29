@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=db65233fbc1e';
-import {kit} from './nest-kit.js?v=db65233fbc1e';
-import {bone,flesh} from './nest-flesh.js?v=db65233fbc1e';
-import {auraF,gasBox,gasDone,ghostly,glowing,ribbonF,ribbons,signs,skinF,spread,tones,twice} from './nest-nebula.js?v=db65233fbc1e';
-import {chance,courseOf} from './nest-weather.js?v=db65233fbc1e';
-import {flyway} from './nest-flyway.js?v=db65233fbc1e';
+import * as T from './three.module.min.js?v=290123f9e3ab';
+import {kit} from './nest-kit.js?v=290123f9e3ab';
+import {bone,flesh} from './nest-flesh.js?v=290123f9e3ab';
+import {auraF,gasBox,gasDone,ghostly,glowing,ribbonF,ribbons,signs,skinF,spread,tones,twice} from './nest-nebula.js?v=290123f9e3ab';
+import {chance,courseOf} from './nest-weather.js?v=290123f9e3ab';
+import {flyway} from './nest-flyway.js?v=290123f9e3ab';
 // Pink dolphins of the galaxy. They pass the homes in long leaps, one after another, and
 // now and then one of them rolls in the air. Where they are follows from the clock that
 // everybody shares. Nose to +z, about four units long.
@@ -92,7 +92,7 @@ export function dolphins({low,cpu,time,day,add,within}){
   update({homes,from,secs,show,scale}){
    for(const m of [...kinds,...calves]){m.visible=false;if(m.count!==undefined)m.count=0}if(sparks)sparks.visible=false;known=shown=false;
    const all=secs*pace/lap;round=Math.floor(all);along=(all-round)*lap-lap/2;if(show<.02||cpu&&round%every)return;known=true;
-   const name=homes.map(h=>[h.x,h.w,h.d].map(v=>v.toFixed(1))).join('|')+from.toFixed(1)+'/'+round;
+   const name=homes.map(h=>[h.x,h.w,h.deep??h.d,h.fore||0].map(v=>v.toFixed(1))).join('|')+from.toFixed(1)+'/'+round;
    if(name!==key){key=name;way=flyway(homes,{front:homes[0].d/2,at:from,turned:chance(round+517)<.5,kind:'dolphins',course:courseOf(round,1733)})}
    px.value=scale;
    for(let i=0;i<n;i++){

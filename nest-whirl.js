@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=db65233fbc1e';
+import * as T from './three.module.min.js?v=290123f9e3ab';
 // Deep below the islands turns a galaxy: arms of gas with thousands of stars in them.
 // It has a place in the world, so it slides past the edge of the land when the camera
 // moves. By day the same whirl is a sea of pearl-coloured cloud.
@@ -39,13 +39,13 @@ export function whirl({add,low,noise}){
  for(let i=0;i<n;i++){const spread=(rnd()+rnd()+rnd()-1.5)*(i%4?.62:2);at[i*3+1]=(rnd()+rnd()-1)*3.4;seed.set([rnd(),(i%2)*Math.PI+spread,rnd(),rnd()],i*4)}
  g.setAttribute('position',new T.BufferAttribute(at,3));g.setAttribute('seed',new T.BufferAttribute(seed,4));
  const stars=add(new T.Points(g,new T.ShaderMaterial({...over,vertexShader:starsV,fragmentShader:starsF,uniforms:{uTime:time,uPx:px,uNight:night}})),-1.6);
- let x=0;
+ let x=0,z=0;
  return {
   // The player crossed a bridge: the whirl stays where it was and comes along slowly.
-  moved(dx){x-=dx},
+  moved(dx,dz=0){x-=dx;z-=dz},
   update({t,dt,night:k,day:q,scale,still}){
-   x*=Math.exp(-dt*.05);gas.visible=k+q>.02;stars.visible=k>.02;night.value=k;day.value=q;time.value=still?0:t%3600;px.value=scale;
-   gas.position.set(x,deep,0);stars.position.copy(gas.position)
+   x*=Math.exp(-dt*.05);z*=Math.exp(-dt*.05);gas.visible=k+q>.02;stars.visible=k>.02;night.value=k;day.value=q;time.value=still?0:t%3600;px.value=scale;
+   gas.position.set(x,deep,z);stars.position.copy(gas.position)
   }
  }
 }

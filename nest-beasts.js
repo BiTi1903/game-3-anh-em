@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=db65233fbc1e';
-import {kit} from './nest-kit.js?v=db65233fbc1e';
-import {serverNow} from './clock.js?v=db65233fbc1e';
-import {spine,whales} from './nest-whale.js?v=db65233fbc1e';
-import {breeze,dragon,dragonParts,hinge,reach} from './nest-dragon.js?v=db65233fbc1e';
-import {between,flights,flyway,halfTime,headAt,steady} from './nest-flyway.js?v=db65233fbc1e';
+import * as T from './three.module.min.js?v=290123f9e3ab';
+import {kit} from './nest-kit.js?v=290123f9e3ab';
+import {serverNow} from './clock.js?v=290123f9e3ab';
+import {spine,whales} from './nest-whale.js?v=290123f9e3ab';
+import {breeze,dragon,dragonParts,hinge,reach} from './nest-dragon.js?v=290123f9e3ab';
+import {between,flights,flyway,halfTime,headAt,steady} from './nest-flyway.js?v=290123f9e3ab';
 // The travellers of the sky: a golden dragon crosses it by day and roars, a galaxy
 // whale and her calf glide by at night and sing. Both are modelled stretched out
 // straight, nose to +z, and bent along their way in every picture, so the body
@@ -119,7 +119,7 @@ export function beasts({group,low,cpu,camera,homes,say,clock=serverNow}){
   // Other homes came into sight.
   relay(){if(pass)lay()},
   // The player crossed a bridge: everything stands dx further to the left now.
-  moved(dx){if(pass){pass.at-=dx;pass.way.dx-=dx;pass.known=pass.known.map(h=>({...h,x:h.x-dx}))}},
+  moved(dx,dz=0){if(pass){pass.at-=dx;pass.way.dx-=dx;pass.way.dz-=dz;pass.known=pass.known.map(h=>({...h,x:h.x-dx}))}},
   // As in nest-river.js. Seen from outside, with the homes behind it.
   view(to,from,tall){
    if(!pass)return null;
