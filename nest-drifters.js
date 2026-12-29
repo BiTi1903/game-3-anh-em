@@ -1,6 +1,6 @@
-import * as T from './three.module.min.js?v=2259bd1afa50';
-import {kit} from './nest-kit.js?v=2259bd1afa50';
-import {gasBox,gasF,gasDone,glowing,ribbonF,ribbons,signs,skinF,spread,tones} from './nest-nebula.js?v=2259bd1afa50';
+import * as T from './three.module.min.js?v=0ae8c5f801bf';
+import {kit} from './nest-kit.js?v=0ae8c5f801bf';
+import {gasBox,gasF,gasDone,glowing,ribbonF,ribbons,signs,skinF,spread,tones} from './nest-nebula.js?v=0ae8c5f801bf';
 // The rays and the jellyfish between the stars, as a graphics chip draws them.
 // nest-marvels.js tells where they are and keeps plain ones for devices without a chip.
 const tau=Math.PI*2;

@@ -1,9 +1,9 @@
 // A match from start to reward: launch, pause, results and the receipt of the server.
-import {emblem} from './farm-art.js?v=2259bd1afa50';
-import {battleReward} from './battle-rewards.js?v=2259bd1afa50';
-import {matchReward} from './recipes.js?v=2259bd1afa50';
-import {drawFaces,face,ic} from './art.js?v=2259bd1afa50';
-import {paperRain} from './paper-rain.js?v=2259bd1afa50';
+import {emblem} from './farm-art.js?v=0ae8c5f801bf';
+import {battleReward} from './battle-rewards.js?v=0ae8c5f801bf';
+import {matchReward} from './recipes.js?v=0ae8c5f801bf';
+import {drawFaces,face,ic} from './art.js?v=0ae8c5f801bf';
+import {paperRain} from './paper-rain.js?v=0ae8c5f801bf';
 
 export function lobbyMatch(app){
  const {ui,user,$,modal,closed,resetMissions,earn,save,fmt,esc,act,toast,tone,audio,me,owner,people,cloud,closeMaze,refresh,panel}=app;
