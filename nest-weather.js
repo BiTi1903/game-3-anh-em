@@ -1,5 +1,5 @@
-import {numbers} from './numbers.js?v=0c396180319b';
-import {serverNow} from './clock.js?v=0c396180319b';
+import {numbers} from './numbers.js?v=0ab269fc483d';
+import {serverNow} from './clock.js?v=0ab269fc483d';
 // The sky over every home of Tổ Ấm. Time, weather and season come from the
 // clock alone, the one of the server, so friends who visit each other stand under the same sky. `look`
 // is what a scene asks for: hour, sky and season, each 'auto' or fixed.

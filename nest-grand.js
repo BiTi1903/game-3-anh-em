@@ -1,11 +1,11 @@
 // The grand homes on the page: the sheet that shows them, a walk around one on the
 // player's own land before paying, buying it and putting it up.
-import {manors,isManor,renewals} from './nest-manors.js?v=0c396180319b';
-import {bySquare,decode,encode,storePieces} from './nest-rules.js?v=0c396180319b';
-import {openSky} from './nest-weather.js?v=0c396180319b';
-import * as view from './nest-view.js?v=0c396180319b';
-import {icon} from './nest-view.js?v=0c396180319b';
-import {lacks,tag} from './nest-price.js?v=0c396180319b';
+import {manors,isManor,renewals} from './nest-manors.js?v=0ab269fc483d';
+import {bySquare,decode,encode,storePieces} from './nest-rules.js?v=0ab269fc483d';
+import {openSky} from './nest-weather.js?v=0ab269fc483d';
+import * as view from './nest-view.js?v=0ab269fc483d';
+import {icon} from './nest-view.js?v=0ab269fc483d';
+import {lacks,tag} from './nest-price.js?v=0ab269fc483d';
 
 export function nestGrand(app){
  const {ui,user,box,find,tone,toast,keep,done,adopt,count,pay,bar,drawer,drop,setMode,openSheet,shut,layout,mine}=app;

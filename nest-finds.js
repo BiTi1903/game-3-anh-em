@@ -1,5 +1,5 @@
-import {numbers} from './numbers.js?v=0c396180319b';
-import {payRate} from './battle-rewards.js?v=0c396180319b';
+import {numbers} from './numbers.js?v=0ab269fc483d';
+import {payRate} from './battle-rewards.js?v=0ab269fc483d';
 // The corner of the four seasons. Every day a few things of the season lie in
 // the yard. Whoever walks over them gets gold and EXP, and the corner of that
 // season grows: a peach tree, sunflowers, a Mid-Autumn corner, a snowman.

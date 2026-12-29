@@ -1,5 +1,5 @@
-import {ball,oval,shape,line,star} from './guard-scene.js?v=0c396180319b';
-import {foes,cols} from './guard-data.js?v=0c396180319b';
+import {ball,oval,shape,line,star} from './guard-scene.js?v=0ab269fc483d';
+import {foes,cols} from './guard-data.js?v=0ab269fc483d';
 // How the garden answers a hit or a bite in Vườn Hộ Vệ: foes flinch, stay
 // stained, lose their gear and tumble, plants are tugged and lose bites of
 // themselves. The rules never read any of this, so it cannot change a match.
