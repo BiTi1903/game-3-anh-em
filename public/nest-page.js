@@ -6,7 +6,7 @@ import * as view from './nest-view.js';
 import {icon,money} from './nest-view.js';
 import {nestScene} from './nest-scene.js';
 import {outingHTML,outings} from './nest-outing.js';
-import {lightsOf} from './nest-use.js';
+import {lightsOf} from './nest-dusk.js';
 import {guide as guideOf,guideHTML} from './nest-guide.js';
 
 export const modes=[['walk','walk','Dạo chơi'],['deco','sofa','Trang trí'],['build','hammer','Xây nhà'],['paint','brush','Sơn sửa'],['jobs','mail','Đơn khách']];

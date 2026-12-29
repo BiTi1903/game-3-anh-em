@@ -22,6 +22,7 @@ import {forgetSkins,texture} from './nest-skins.js';
 import {finish,paced} from './steps.js';
 import {buildWalls,buildFloor,buildCeiling,buildRoof,islandSteps,lampPicture,dayPicture,gardenShade,tallRule,wallSides,freeGroup,forgetRoofs,recolour} from './nest-build.js';
 import {birds} from './nest-birds.js';
+import {dimmed,flood,isDark} from './nest-dusk.js';
 import {buildMeadow,buildPath,meadowOf,yardGlow} from './nest-meadow.js';
 import {themeOf} from './nest-ways.js';
 import {roomsOf,lotOf,risen,builtFloors,storey,wallHigh,cell,edge,footprint,groundAt,isDoor,kindAt,stairStep,isDeck,lean as leanOf} from './nest-rules.js';
@@ -253,6 +254,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   yield* pause();
   if(all||['ground','walls','floors','items','lamps','season','path'].some(k=>todo.has(k))){walk=null;light(lot)}else if(todo.has('beside'))spread();
   if(all||['walls','floors','items','season'].some(k=>todo.has(k)))placeCorner();
+  dusk();
   lane.view({out:whole(),walls:view.walls,f:storeyOn(),...lookAt(),season:outdoors()});
   lamps.deep.value=eyes()?.14:.3;lamps.indoors=eyes()?.45:1;
   shape=cutKey();bigs=null;stale=late;shade=true;fixed=false;
@@ -260,17 +262,19 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   if(grown)refit();
   if(!whole())readyRoofs()
  }
+ // With every lamp off, the lights that belong to the building and the yard go out too.
+ const dusk=()=>{const dark=isDark(home);for(const g of [parts.island,parts.meadow,parts.corner,...parts.roofs,...parts.floors.flatMap(p=>[p.walls,p.floor,p.lid])])if(g)dimmed(g,paint,dark)};
  const closeUp=()=>out.now?.r?out.now.r.fly?22:14:W<H?10:8;
  let patches=null;const flock=cpu?null:birds({extras,low});
  function light(lot){
   if(cpu){patches?.removeFromParent();patches?.geometry.dispose();patches=gardenShade(home,out.now?.kind==='ride'?out.now.it.n:heldId);if(patches)extras.add(patches);return}
   const box=mapBox(lot,home);
-  const rows=risen(home,level);lampMap?.dispose();lampMap=lampPicture({...home,items:[...home.items,...yardGlow(home,level,rooms[0]),...cornerLamp(home,level,outdoors(),bloom.stage(outdoors()))]},rows,box,out.now?.kind==='ride'?out.now.it.n:heldId);
+  const rows=risen(home,level);lampMap?.dispose();lampMap=lampPicture({...home,items:[...home.items,...yardGlow(home,level,rooms[0]),...(isDark(home)?[]:cornerLamp(home,level,outdoors(),bloom.stage(outdoors())))]},rows,box,out.now?.kind==='ride'?out.now.it.n:heldId);
   roofMap?.dispose();roofMap=roofPicture(home,rows,box,rooms);
   // The day comes in through the walls alone, so furniture does not ask for a new map.
   const built=JSON.stringify([box,rows,home.floors.map(f=>[...f.walls.values()].map(w=>[w.x,w.z,w.d,w.o,w.a,w.b]))]);
   if(built!==dayOf){dayOf=built;dayMap?.dispose();dayMap=dayPicture(home,rows,box,rooms)}
-  mine={box,rows,lamp:lampMap,roof:roofMap,day:dayMap};spread()
+  flood(dayMap,!isDark(home));mine={box,rows,lamp:lampMap,roof:roofMap,day:dayMap};spread()
  }
  // The maps of this home, with those of the homes beside it while they are in sight.
  let mine=null,shared=[];
@@ -897,7 +901,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // The next picture answers a tap, so it does not wait for its turn.
   soon(){urgent=tapped=true;dirty=Math.max(dirty,2)},
   // Only the way over the lawn, while a finger is still drawing it.
-  lay(){const o=parts.meadow;if(!o)return;freeGroup(o.userData.path);o.add(o.userData.path=buildPath(home,level,{low,paint,cpu,rooms:rooms[0]}));dirty=Math.max(dirty,2)},
+  lay(){const o=parts.meadow;if(!o)return;freeGroup(o.userData.path);o.add(o.userData.path=buildPath(home,level,{low,paint,cpu,rooms:rooms[0]}));dusk();dirty=Math.max(dirty,2)},
   refresh(...what){for(const w of what)stale.add(w);dirty=Math.max(dirty,2)},
   // Move one piece without rebuilding anything else.
   touch(it){if(!loose.has(it.n))fixed=false;dress(it);if(it.n===heldId){plate(it)}if(loose.has(it.n))stirred=true;else shade=!cpu;dirty=Math.max(dirty,2)},

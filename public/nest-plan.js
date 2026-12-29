@@ -25,10 +25,8 @@ const spotIn=(home,i)=>{const t=home.level&&!i.f&&frontAt(lotOf(home.level),i.x,
 export const frontOf=(level,f)=>frontsOf(lotOf(level)).find(t=>t.side===(f===-1?-1:f===-2?1:0));
 // Compact and plain: this is what a profile stores.
 export function encode(home){
- const lights=home.items.flatMap((it,i)=>it.off&&it.relight?[i]:[]);
  return {
-  ...(lights.length?{lights}:{}),
-  ...(home.stored?.length?{stored:home.stored.map(o=>[o.id,o.c,o.s,o.t,o.r,o.off,o.relight?1:0])}:{}),
+  ...(home.stored?.length?{stored:home.stored.map(o=>[o.id,o.c,o.s,o.t,o.r,o.off])}:{}),
   f:home.floors.map(q=>({w:[...q.walls.values()].flatMap(w=>[w.x,w.z,w.d,w.a,w.b,w.o]),t:[...q.tiles.values()].flatMap(t=>[t.x,t.z,t.id])})),
   i:home.items.map(i=>[i.id,...spotIn(home,i),Math.round(i.y*100),i.r,i.c,i.s,(i.off?1:0)+(i.hung?2:0),...(i.t?[i.t]:[])]),r:home.roof,g:home.ground,...(home.rail?{k:home.rail}:{}),...(home.bare?{b:1}:{}),...(home.cleared?{e:home.cleared}:{}),...(home.way?{p:home.way}:{}),...(home.path?{q:encodePath(home.path)}:{})
  }
