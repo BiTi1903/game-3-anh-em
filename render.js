@@ -1,7 +1,7 @@
-import {timed} from './frame-meter.js?v=66e2159e4019';
-import * as T from './three.module.min.js?v=66e2159e4019';
+import {timed} from './frame-meter.js?v=2259bd1afa50';
+import * as T from './three.module.min.js?v=2259bd1afa50';
 
-import {frameRates,preset} from './preferences.js?v=66e2159e4019';
+import {frameRates,preset} from './preferences.js?v=2259bd1afa50';
 
 export function lowPower(){
  const mode=globalThis.document?.body?.dataset?.graphics;
@@ -410,11 +410,10 @@ export function software(canvas,alpha,pixelLimit=302000){
   }
   if(fixed.size&&!ready){
  paintFixed();
-   if(stable){
-    plate??=new Uint8ClampedArray(pixels.length);depth??=new Float32Array(zbuf.length);
-    plate.set(pixels);depth.set(zbuf);ready=true
-   }
-   seen=true;lastClip.copy(clip);background=color
+   // Kept at once: the next picture is often the same, and a copy costs far less than
+   // drawing the whole home again.
+   plate??=new Uint8ClampedArray(pixels.length);depth??=new Float32Array(zbuf.length);
+   plate.set(pixels);depth.set(zbuf);ready=seen=true;lastClip.copy(clip);background=color
   }
   scene.traverseVisible(m=>{if(m.isMesh){if(m.material.transparent)transparent.push(m);else if(!fixed.has(m))draw(m)}});
   for(const m of transparent)draw(m);

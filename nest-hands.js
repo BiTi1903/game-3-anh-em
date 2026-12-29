@@ -1,11 +1,11 @@
-import {isStair,levelForFloor,levelForStorey,items,openings,rideSpeed} from './nest-data.js?v=66e2159e4019';
-import {isRow,join} from './nest-rows.js?v=66e2159e4019';
-import {beyond,holds,inside,isDrape,keepOn,outside,placesOf,under} from './nest-tops.js?v=66e2159e4019';
-import {kindAt,storePieces,sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey,stairCells,stairStep,shortFloor} from './nest-rules.js?v=66e2159e4019';
-import {walkways} from './nest-walk.js?v=66e2159e4019';
-import {canSwim,seamless} from './nest-basins.js?v=66e2159e4019';
-import {overgrown} from './nest-ways.js?v=66e2159e4019';
-import {fits,frontAt,frontSeat} from './nest-fronts.js?v=66e2159e4019';
+import {isStair,levelForFloor,levelForStorey,items,openings,rideSpeed} from './nest-data.js?v=2259bd1afa50';
+import {isRow,join} from './nest-rows.js?v=2259bd1afa50';
+import {beyond,holds,inside,isDrape,keepOn,outside,placesOf,under} from './nest-tops.js?v=2259bd1afa50';
+import {kindAt,storePieces,sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey,stairCells,stairStep,shortFloor} from './nest-rules.js?v=2259bd1afa50';
+import {walkways} from './nest-walk.js?v=2259bd1afa50';
+import {canSwim,seamless} from './nest-basins.js?v=2259bd1afa50';
+import {overgrown} from './nest-ways.js?v=2259bd1afa50';
+import {fits,frontAt,frontSeat} from './nest-fronts.js?v=2259bd1afa50';
 // The hands of the builder: where a piece settles when it is let go, and what a
 // drag over the ground builds or takes away. No drawing here.
 export const step=.25;
@@ -64,7 +64,7 @@ function brink(home,it,x,z,p){
  while(has(n+way))n+=way;
  return {axis,to:(way>0?n+1:n)-way*(axis==='x'?p.half:p.deep)}
 }
-export function settle(home,it,x,z,{free=false,exact=false,lot,skip,marks}={}){
+export function settle(home,it,x,z,{free=false,exact=false,lot,skip,marks,around}={}){
  const q=items[it.id],row=isRow(it);
  if(isStair(it.id)){it.r=Math.round(it.r/90)%4*90;it.x=Math.floor(x)+.5;it.z=Math.floor(z)+.5}
  else if(exact){it.x=Math.round(x*100)/100;it.z=Math.round(z*100)/100}
@@ -74,7 +74,7 @@ export function settle(home,it,x,z,{free=false,exact=false,lot,skip,marks}={}){
   // The first fence of a row keeps its posts on half metres, so that two rows can meet.
   const grid=free||q.kind==='t'&&it.y>.04?.05:row&&it.r%90===0&&it.s===100?.5:step;it.x=snap(x,grid);it.z=snap(z,grid);
   if(grid===.5&&lot&&!frontAt(lot,it.x,it.z)){if(Math.abs(it.x)>lot.w/2-.1)it.x-=Math.sign(it.x)*.5;if(Math.abs(it.z)>lot.d/2-.1)it.z-=Math.sign(it.z)*.5}
-  const square=it.r%90===0,p=footprint(it),list=mates(home,it,skip),beside=new Map();let bx=free?.1:.32,bz=bx,nx=null,nz=null;
+  const square=it.r%90===0,p=footprint(it),list=around?around(x,z,p):mates(home,it,skip),beside=new Map();let bx=free?.1:.32,bz=bx,nx=null,nz=null;
   if((q.kind==='f'||q.kind==='r')&&square){
    for(const w of home.floors[it.f].walls.values())for(const side of [-1,1]){
     if(w.d){
@@ -198,7 +198,6 @@ export function trouble(home,it,level,existing=false){
  }
  return ''
 }
-const clash=(a,b)=>{const p=footprint(a,-.02),q=footprint(b,-.02);return Math.abs(a.x-b.x)<p.half+q.half&&Math.abs(a.z-b.z)<p.deep+q.deep};
 // Before cutting the new opening, look for clear landings on both floors.
 // Keep the exit of any flight below free, even when both rooms have the same centre.
 function stairSite(home,it,level){
@@ -237,12 +236,28 @@ export function openSpot(home,it,x,z,level,front){
  // The passes ask for the same points again: a full garden and a large pool would
  // otherwise hold up the picture.
  const known=new Map(),span=footprint(it),far0=Math.min(span.half,span.deep)-1.5;
+ // Most of a full garden is taken so clearly that settling there cannot help: it moves
+ // a piece by less than `slip`, and further only at the edge of the land, on the brink
+ // of a terrace. A fence, which looks for a post, and stairs are always tried.
+ const solid=items[it.id].kind==='f',firm=solid&&!isRow(it)&&!isStair(it.id),far1=it.f&&seamless(it.id),shapes=new Map(turns.map(r=>[r,footprint({...it,r},-.02)]));
+ const boxOf=o=>{const q=footprint(o,-.02);return [o.x,o.z,q.half,q.deep,o]},blocks=solid?others.map(boxOf):[],pals=mates(home,tried).map(boxOf);
+ function hopeless(X,Z,r){
+  if(!firm)return false;
+  const slip=far1||Math.abs(X)>lot.w/2-1||Math.abs(Z)>lot.d/2-1?.8:.36,p=shapes.get(r),w=p.half-slip,d=p.deep-slip;
+  if(Z+slip<lot.d/2+1&&(Math.abs(X)+w>lot.w/2+.01||Math.abs(Z)+d>lot.d/2+.01))return true;
+  for(const [x,z,half,deep] of blocks)if(Math.abs(x-X)<half+w&&Math.abs(z-Z)<deep+d)return true;
+  return false
+ }
+ // Only what stands within four metres can pull a piece into line.
+ const around=(x,z,p)=>{const near=[];for(const [a,b,half,deep,o] of pals)if(Math.abs(a-x)<half+p.half+4.1&&Math.abs(b-z)<deep+p.deep+4.1)near.push(o);return near};
+ const taken=(at,p)=>{for(const [x,z,half,deep] of blocks)if(Math.abs(at.x-x)<p.half+half&&Math.abs(at.z-z)<p.deep+deep)return true;return false};
  function look(X,Z,r){
   if((Math.abs(X)>lot.w/2-far0||Math.abs(Z)>lot.d/2-far0)&&!frontAt(lot,X,Z))return null;
   const key=X+','+Z+','+r;if(known.has(key))return known.get(key);
-  settle(home,Object.assign(tried,{r}),X,Z,{lot});
+  if(hopeless(X,Z,r)){known.set(key,null);return null}
+  settle(home,Object.assign(tried,{r}),X,Z,{lot,around});
   const p=footprint(tried,-.02),corners=[[-1,-1],[1,-1],[-1,1],[1,1],[0,0]].map(([i,j])=>[tried.x+p.half*i,tried.z+p.deep*j]);
-  const ok=(!!frontAt(lot,tried.x,tried.z)||!corners.some(c=>!inLot(lot,Math.floor(c[0]),Math.floor(c[1]))))&&!(items[it.id].kind==='f'&&others.some(o=>clash(tried,o)))&&!trouble(home,tried,level);
+  const ok=(!!frontAt(lot,tried.x,tried.z)||!corners.some(c=>!inLot(lot,Math.floor(c[0]),Math.floor(c[1]))))&&!taken(tried,p)&&!trouble(home,tried,level);
   const found=ok?{x:tried.x,z:tried.z,r:tried.r,rooms:corners.map(c=>rooms.at(...c))}:null;if(found&&!here)found.rooms.wild=overgrown(home,level,tried);
   known.set(key,found);return found
  }

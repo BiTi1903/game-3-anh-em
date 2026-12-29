@@ -1,17 +1,30 @@
 // The grand homes on the page: the sheet that shows them, a walk around one on the
 // player's own land before paying, buying it and putting it up.
-import {manors,isManor,laterFor} from './nest-manors.js?v=66e2159e4019';
-import {bySquare,decode,encode,storePieces} from './nest-rules.js?v=66e2159e4019';
-import {openSky} from './nest-weather.js?v=66e2159e4019';
-import * as view from './nest-view.js?v=66e2159e4019';
-import {icon} from './nest-view.js?v=66e2159e4019';
-import {lacks,tag} from './nest-price.js?v=66e2159e4019';
+import {manors,isManor,laterFor} from './nest-manors.js?v=2259bd1afa50';
+import {bySquare,decode,encode,storePieces} from './nest-rules.js?v=2259bd1afa50';
+import {openSky} from './nest-weather.js?v=2259bd1afa50';
+import {idleSlot} from './render-idle.js?v=2259bd1afa50';
+import * as view from './nest-view.js?v=2259bd1afa50';
+import {icon} from './nest-view.js?v=2259bd1afa50';
+import {lacks,tag} from './nest-price.js?v=2259bd1afa50';
 
 export function nestGrand(app){
  const {ui,user,box,find,tone,toast,keep,done,adopt,count,pay,bar,drawer,drop,setMode,openSheet,shut,layout,mine}=app;
  const owns=id=>ui.state.manors.includes(id);
  const list=()=>{drop();openSheet('manors',view.manorList(ui.state,user));tone('homes')};
- const showManor=id=>{if(isManor(id)){openSheet('manor',view.manorPage(ui.state,user,manors[id]));find('.nsSheet').dataset.manor=id}};
+ const showManor=id=>{if(isManor(id)){openSheet('manor',view.manorPage(ui.state,user,manors[id]));find('.nsSheet').dataset.manor=id;unpack(id)}};
+ // While somebody reads about a house, its furniture is shaped piece by piece, so that
+ // the look at it opens without a wait.
+ const spare=idleSlot();
+ function unpack(id){
+  let list=null;const next=()=>spare.schedule(()=>{
+   if(!ui.alive||ui.sheetName!=='manor'||find('.nsSheet').dataset.manor!==id)return;
+   list||=[...new Map(decode(manors[id].plan,{level:Math.max(ui.level,manors[id].level)}).items.map(it=>[it.id+':'+it.c+!!it.hung,it])).values()];
+   const until=performance.now()+6;while(list.length&&performance.now()<until)ui.scene.warm(list.pop());
+   if(list.length)next()
+  });
+  next()
+ }
  // One purchase brings the plan, every finish in it and every piece that stands there.
  function buyManor(id,button,ask='Chạm lần nữa để mua'){
   const m=manors[id];if(!isManor(id)||owns(id)||m.level>ui.state.level)return;

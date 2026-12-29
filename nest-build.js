@@ -1,17 +1,17 @@
-import {finish} from './steps.js?v=66e2159e4019';
-import * as T from './three.module.min.js?v=66e2159e4019';
-import {kit,shade} from './nest-kit.js?v=66e2159e4019';
-import {blaze,scallop} from './nest-tower-parts.js?v=66e2159e4019';
-import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=66e2159e4019';
-import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=66e2159e4019';
-import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=66e2159e4019';
-import {seamless} from './nest-basins.js?v=66e2159e4019';
-import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=66e2159e4019';
-import {bodyOf} from './nest-motion.js?v=66e2159e4019';
-import {dress} from './nest-paint.js?v=66e2159e4019';
-import {growRim} from './nest-rim.js?v=66e2159e4019';
-import {growTerraces} from './nest-terraces.js?v=66e2159e4019';
-import {frontsOf,gapOf} from './nest-fronts.js?v=66e2159e4019';
+import {finish} from './steps.js?v=2259bd1afa50';
+import * as T from './three.module.min.js?v=2259bd1afa50';
+import {kit,shade} from './nest-kit.js?v=2259bd1afa50';
+import {blaze,scallop} from './nest-tower-parts.js?v=2259bd1afa50';
+import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=2259bd1afa50';
+import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=2259bd1afa50';
+import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=2259bd1afa50';
+import {seamless} from './nest-basins.js?v=2259bd1afa50';
+import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=2259bd1afa50';
+import {bodyOf} from './nest-motion.js?v=2259bd1afa50';
+import {dress} from './nest-paint.js?v=2259bd1afa50';
+import {growRim} from './nest-rim.js?v=2259bd1afa50';
+import {growTerraces} from './nest-terraces.js?v=2259bd1afa50';
+import {frontsOf,gapOf} from './nest-fronts.js?v=2259bd1afa50';
 // Turns a plan into walls, floors, a roof and the island below it.
 // The top of a wall that is cut low is darker than snow and white tiles behind it.
 const cutTop=0xd3bfa3,half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
@@ -338,6 +338,11 @@ function roofMaterial(style,color,low){
  const tone=roofColors[color][1],o={map:texture(shingles(roofs[style].form,low&&tone)),color:low?0xffffff:tone,side:T.DoubleSide};
  const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness:.72,metalness:0,envMapIntensity:.6}),{air:'roof'});roofMats.set(id,m);return m
 }
+// Give a finished roof another colour. False when more than its tiles has to change.
+export function recolour(roof,style,color,low){
+ const m=roof.userData.skin;if(!m)return false;
+ m.material=roofMaterial(style,color,low);return true
+}
 export function forgetRoofs(){for(const m of roofMats.values()){m.map.dispose();m.dispose()}roofMats.clear();for(const parts of leaves.values())for(const g of Object.values(parts))g.dispose();leaves.clear()}
 const Q=4,over=.5; // quarter metres; how far the eaves reach out
 const rise={hip:d=>d*.66,steep:d=>Math.min(5,d*1.45),mansard:d=>d<.85?d*1.75:1.4875+(d-.85)*.34,curve:d=>d*.4+Math.min(d,3.4)**2*.12,onion:d=>1.05*(1-Math.exp(-d*.95))};
@@ -498,6 +503,8 @@ export function buildRoof(home,f,rooms,{low,paint}){
   if(hasSkyline(look))grand({H,X,Z,tips});
   else if(look)trimRoof({k,look,rim,tips,H,X,Z,W,D,sq,low,tint,out,skin,cells});
   const m=skin.mesh(roofMaterial(style,color,low));if(look==='glass'||look==='crystal')m.castShadow=false;out.add(m);
+  // Where nothing but the tiles takes the colour, another colour needs no new shapes.
+  if(!look||isPalace(look))out.userData.skin=m;
   // Close the gap between the top of the wall and the roof with the same paper.
   for(const [x,z,dx,dz] of outside){
    const w=between(home.floors[f].walls,x,z,dx,dz),key='w'+(w?dx+dz>0?w.b:w.a:1);
