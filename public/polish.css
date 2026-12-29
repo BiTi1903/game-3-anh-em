@@ -331,6 +331,11 @@
  #modal .duelMenu:has(.caroRules) :is(button,input){min-height:37px;font-size:14px;margin:0;padding:4px}
 }
 #modal .preferences .quality>.row button{flex:0 0 68px}
+body #modal .preferences .quality>.picks{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+body #modal .preferences .quality>.picks button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:0;padding:4px 1px;font-size:13px;line-height:1.15;white-space:normal}
+#modal .preferences .picks i{display:block;white-space:nowrap;font-style:normal;font-size:12px;opacity:.85}
+#modal .preferences .quality small{margin-top:0;min-width:0}
+#modal .preferences .quality{grid-template-columns:minmax(0,1fr)}
 
 .gameShelf .modeTips{margin:0 0 5px;color:var(--ui-text);line-height:1.35;font-size:14px}
 .gameShelf .modeTips summary{display:flex;align-items:center;gap:8px;list-style:none;font-size:16px;cursor:pointer;min-height:36px}

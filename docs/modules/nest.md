@@ -195,7 +195,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Khi dạo chơi, nút T chỉ để xem: nhân vật đứng yên, không dời bằng `put`. Cần gạt (`scene.pulled`) hoặc nút về vị trí của mình đưa góc nhìn về tầng nhân vật, chạm vào sàn đang xem thì đi bằng cầu thang. Nút T chỉ hiện ở góc Tổng quát.
 - Khi ghé chơi, nút T dùng `builtFloors` để bỏ tầng trống và mở mái. `walkways.landing` tìm điểm đứng trên cả tầng nếu phòng nằm xa cổng. Tầng kín chỗ vẫn xem được trong góc Tổng quát. Kiểm tra lại khi chủ nhà sửa trong lúc khách đang đứng trên tầng.
 - Người và Pet dùng chất liệu khác đồ trong nhà. `person()` trong `nest-paint.js` cho chất liệu đó đọc bản đồ đèn, bóng nắng và ánh trời tại từng điểm, nên mỗi người sáng theo chỗ mình đứng. `surround()` đặt ánh trời theo giờ và giữ mức sáng tối thiểu ban đêm. Viền sáng của vải và lông (`outgoingLight+=` trong `pet-look.js`) cũng giảm theo, đổi chỗ đó thì chạy `tests/nest-light.test.mjs`.
-- Bản đồ bóng chỉ vẽ lại khi `shade` bật. `shadeHero()` bật nó khi nhân vật đi. Máy ở mức hình thấp chỉ có bóng tròn dưới chân, trừ lúc lái xe.
+- Bản đồ bóng chỉ vẽ lại khi `shade` bật. `shadeHero()` bật nó khi nhân vật đi. Bóng đổ mức Thấp (`shadowLevel()` là 1) chỉ có bóng tròn dưới chân, trừ lúc lái xe. Mức Tắt không vẽ bản đồ bóng.
 - Khi đổi mẫu xe hay cầu, chạy `node scripts/build-nest-art.mjs xe bridges` để cập nhật ảnh từ mô hình 3D.
 - Ảnh cửa hàng tìm theo thứ tự hàng trong `nest-special.js`, nên chỉ thêm món ở cuối kệ rồi chạy `node scripts/build-nest-art.mjs ngoc canh nhac ho`.
 - Bài đàn trong `nest-songs.js` chỉ lấy giai điệu đã hết bản quyền, không chép bản phối của người khác. Hai tay phải dài bằng nhau, `tests/nest-music.test.mjs` báo nếu lệch.

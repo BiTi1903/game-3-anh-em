@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {aquarium,level,care,species} from '../public/aquarium.js';
-import {preset,deviceFields,automaticQuality} from '../public/preferences.js';
+import {preset,deviceFields,automaticQuality,frameRates,setPicture} from '../public/preferences.js';
 import {brilliantCut} from '../public/gem-cut.js';
 import {studio} from '../public/models.js';
 import {Group,Vector3} from '../public/three.module.min.js';
@@ -12,16 +12,18 @@ test('Graphics default follows hardware with per-device overrides',()=>{
  assert.ok(deviceFields.includes('graphics'));
  const fast={hardwareConcurrency:8,deviceMemory:8};
  assert.equal(preset('auto',fast),'detail');
- for(const d of [{deviceMemory:2},{deviceMemory:4,hardwareConcurrency:4},{hardwareConcurrency:2},{connection:{saveData:true}}]){
+ for(const d of [{deviceMemory:2},{deviceMemory:4,hardwareConcurrency:4},{hardwareConcurrency:2}]){
   assert.equal(preset('auto',{...fast,...d}),'speed');
   assert.equal(preset('detail',d),'detail')
  }
  assert.equal(preset('speed',fast),'speed');
  // Chromium reports 4 for a phone with 6 GB.
- assert.equal(preset('auto',{...fast,deviceMemory:4}),'detail');
+ assert.equal(preset('auto',{...fast,deviceMemory:4}),'balanced');
+ assert.equal(preset('auto',{...fast,connection:{saveData:true}}),'balanced');
+ assert.equal(preset('balanced',{deviceMemory:2}),'balanced');
  // Safari on iPhone: 4 cores whatever the chip, and no deviceMemory.
  assert.equal(preset('auto',{hardwareConcurrency:4}),'detail');
- assert.equal(preset('auto',{hardwareConcurrency:4,deviceMemory:8}),'speed')
+ assert.equal(preset('auto',{hardwareConcurrency:4,deviceMemory:8}),'balanced')
 });
 
 test('Auto ignores isolated spikes and background tabs, then backs off on sustained stalls',()=>{
@@ -30,6 +32,10 @@ test('Auto ignores isolated spikes and background tabs, then backs off on sustai
  for(let i=0;i<30;i++)assert.equal(q.sample('detail',110),false);
  for(let i=0;i<30;i++)assert.equal(q.sample('auto',2000),false);
  assert.equal(q.resolve('auto',device),'detail');
+ for(let i=0;i<14;i++)q.sample('auto',100);
+ // One level at a time, and the frames of the change itself do not count.
+ assert.equal(q.resolve('auto',device),'balanced');
+ for(let i=0;i<90;i++)assert.equal(q.sample('auto',100),false);
  for(let i=0;i<14;i++)q.sample('auto',100);
  assert.equal(q.resolve('auto',device),'speed');
  assert.equal(q.resolve('detail',device),'detail');
@@ -40,13 +46,28 @@ test('Auto ignores isolated spikes and background tabs, then backs off on sustai
  try{
   const first=automaticQuality();
   for(let i=0;i<14;i++)first.sample('auto',100);
-  assert.equal(automaticQuality().resolve('auto',device),'speed');
+  assert.equal(automaticQuality().resolve('auto',device),'balanced');
   assert.equal(automaticQuality().resolve('detail',device),'detail');
-  for(const k of kept.keys())kept.set(k,String(Date.now()-1));
+  // A device held back before there were three levels stays at the lowest.
+  kept.delete('anh3.slowLevel');assert.equal(automaticQuality().resolve('auto',device),'speed');
+  kept.set('anh3.slowUntil',String(Date.now()-1));
   assert.equal(automaticQuality().resolve('auto',device),'detail')
  }finally{
   if(before)Object.defineProperty(globalThis,'localStorage',before);else delete globalThis.localStorage
  }
+});
+
+test('Each level has its pace, and shadows and edges follow it unless the player says otherwise',async()=>{
+ const {highRefreshCap,shadowLevel,fineness,pictureLook}=await import('../public/render.js'),before=globalThis.document,body={dataset:{}};
+ globalThis.document={body,createElement:()=>({getContext:()=>({RENDERER:1,getExtension:()=>null,getParameter:()=>'Adreno 740'})})};
+ try{
+  const seen=['speed','balanced','detail'].map(mode=>{setPicture({},mode);return [highRefreshCap(),shadowLevel(),fineness()]});
+  assert.deepEqual(seen,[[30,1,1],[60,2,1],[90,3,1]]);assert.deepEqual(Object.values(frameRates),[30,60,90]);
+  const plain=pictureLook();
+  setPicture({shadows:'off',edges:'high'},'detail');assert.equal(shadowLevel(),0);assert.ok(fineness()>1);assert.notEqual(pictureLook(),plain);
+  setPicture({shadows:'high',edges:'off'},'speed');assert.equal(shadowLevel(),3);assert.equal(fineness(),1);assert.equal(highRefreshCap(),30);
+  setPicture({shadows:'x',edges:7},'speed');assert.deepEqual({...body.dataset},{graphics:'speed',shadows:'auto',edges:'auto'})
+ }finally{globalThis.document=before}
 });
 
 test('Care, growth, water quality and adoption survive a reload without duplicate pearls',()=>{

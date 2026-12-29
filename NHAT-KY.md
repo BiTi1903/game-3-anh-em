@@ -13,6 +13,13 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Sửa lỗi cảnh đứng im khi nhà có mái cung điện mà đồ ngoài sân chắn hết lối vào.
 - Không làm: hạ độ phân giải, mẫu ít chi tiết ở xa, bớt lớp trong suốt, vì làm hình kém đi.
 - Đo trên máy ảo. Chưa thử trên điện thoại thật và máy có card đồ họa.
+## 29/12/2026 · Ba mức đồ họa kèm FPS, chỉnh bóng và răng cưa (PR 160)
+
+- Cài đặt có Thấp 30 FPS, Vừa 60 FPS, Cao tối đa 90 FPS và Tự động theo cấu hình máy. Mức Cao giữ nguyên đồ họa cũ. Mức Thấp trước đây chạy tới 60 FPS, nay 30.
+- Tự động hạ từng mức một khi sảnh chậm, trước đây rơi thẳng xuống Thấp. Điện thoại 4 GB RAM nay mặc định Vừa, trước là Cao.
+- Bóng đổ: Tự động, Tắt, Thấp, Vừa, Cao, dùng cho Tổ Ấm và Sảnh Danh Vọng. Khử răng cưa: Tự động, Tắt, Vừa, Cao, dùng cho các cảnh 3D. Lưu riêng từng máy.
+- Chưa thử trên điện thoại thật, màn hình 90 hoặc 120 Hz và máy có card đồ họa.
+
 ## 29/12/2026 · Tổ Ấm: hết đứng hình khi vừa vào (PR 158)
 
 - Nguyên nhân: từ PR 153, ánh sáng cửa sổ cần thêm một bản đồ sáng cho từng nhà, nhưng nhà bạn bên cạnh không gửi bản đồ này. Nhà bạn vừa hiện ra là mọi khung hình đều lỗi và cảnh đứng im. Chỉ xảy ra khi có nhà bạn bên cạnh và máy vẽ bằng WebGL.

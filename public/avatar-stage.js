@@ -5,7 +5,7 @@ import {petAction,petBounds} from './pets.js';
 import {petGrade} from './pet-traits.js';
 import {studio} from './models.js';
 import {frameBudget} from './frame-budget.js';
-import {rendererFor,software,constrained,softwareDriver,highRefreshCap} from './render.js';
+import {rendererFor,software,constrained,softwareDriver,highRefreshCap,fineness,pictureLook} from './render.js';
 import {idleSlot} from './render-idle.js';
 import {arrive,interacting,whenCalm} from './calm.js';
 
@@ -23,7 +23,7 @@ export function closeRoom(){
 }
 globalThis.addEventListener?.('pagehide',closeRoom);
 export function fittingRoom(placeholder){
- const preset=document.body.dataset.graphics;
+ const preset=pictureLook();
  if(room?.preset!==preset||!room.view.alive())closeRoom();
  const view=room?.view??stage(placeholder);
  if(room){room=null;view.resume(placeholder)}
@@ -40,7 +40,7 @@ function prepareRoom(hero,look){
   const mirror=document.createElement('div');
   mirror.className='mirror';mirror.append(document.createElement('canvas'));
   const view=stage(mirror.firstChild);
-  view.park();room={view,preset:document.body.dataset.graphics};
+  view.park();room={view,preset:pictureLook()};
   return true
  }
  return room.view.prepare(hero,look)
@@ -333,8 +333,8 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
    if(renderer.cpu)renderer.setSize(w,h,false);
    else{
     const quality=limited?(still?1.5:1):document.body.dataset.graphics==='detail'?2.75:lobby?1.5:2;
-    const pixels=still?Math.max(1.5,window.devicePixelRatio||1):window.devicePixelRatio||1;
-    const ratio=Math.min(quality,pixels,Math.sqrt((limited?310000:960000)/(w*h)));
+    const fine=fineness(),pixels=(still?Math.max(1.5,window.devicePixelRatio||1):window.devicePixelRatio||1)*fine;
+    const ratio=Math.min(quality*fine,pixels,fine*Math.sqrt((limited?310000:960000)/(w*h)));
     const density=preview?Math.max(Math.min(1,ratio),resolution*ratio):resolution*ratio;
     renderer.setDrawingBufferSize(w,h,density)
    }
@@ -383,7 +383,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   if(fence&&gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED)return;
   if(!pacing.due(now)||!petStage&&!canvas.clientWidth)return;
   if(garden){
-   const slow=pacing.scale<=.75||pacing.fps<=30;
+   const slow=pacing.scale<=.75||pacing.strained;
    if(slow!==quiet&&(slow||pacing.scale===1)){
     quiet=slow;garden.classList.toggle('quietGarden',quiet)
    }

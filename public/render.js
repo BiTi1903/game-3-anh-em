@@ -1,12 +1,27 @@
 import {timed} from './frame-meter.js';
 import * as T from './three.module.min.js';
 
-import {preset} from './preferences.js';
+import {frameRates,preset} from './preferences.js';
 
 export function lowPower(){
  const mode=globalThis.document?.body?.dataset?.graphics;
  return preset(mode)==='speed'
 }
+
+// The player's own choice of shadows and smooth edges, or what the picture level gives.
+// Shadows: 0 none, 1 plain, 2 soft, 3 soft and fine. Scenes read it once, when they open.
+const pick=name=>globalThis.document?.body?.dataset?.[name];
+export function shadowLevel(usual={speed:1,balanced:2,detail:3}[preset(pick('graphics'))]){
+ const own=['off','low','mid','high'].indexOf(pick('shadows'));
+ return own<0?usual:own
+}
+export const shadowSize=level=>[512,1024,1536,2048][level];
+const edges=usual=>{const own=pick('edges');return own==='off'?false:own==='mid'||own==='high'||usual};
+// The finest edges draw more pixels than the screen has, on top of the multisampling.
+export const fineness=()=>pick('edges')==='high'?1.4:1;
+
+// Two scenes may share a WebGL canvas only when this is the same for both.
+export const pictureLook=()=>pick('graphics')+'/'+(pick('edges')||'');
 
 // Adjust only the world buffer. The independent HUD keeps its native scale.
 // A short slow streak lowers resolution. Recovery takes longer to avoid oscillation.
@@ -30,12 +45,14 @@ export function gameSurface(canvas,{cpu=false,alpha=false,pixelLimit=150000,budg
  const quality=resolutionScale();
  if(lowPower()){budget*=.68;dpr=Math.min(1,dpr)}
  if(mode==='detail'&&!renderer.cpu){budget*=1.45;dpr=Math.max(dpr,1.65)}
+ const fine=renderer.cpu?1:fineness();
+ budget*=fine*fine;dpr*=fine;
  let width,height,scale;
  function size(w,h,dt=0,cap=1){
   const next=Math.max(minScale,Math.min(cap,quality(dt)));
   if(!w||!h||width===w&&height===h&&scale===next)return;
   width=w;height=h;scale=next;
-  const ratio=scale*Math.min(dpr,window.devicePixelRatio||1,Math.sqrt((renderer.cpu?pixelLimit:budget)/(w*h)));
+  const ratio=scale*Math.min(dpr,(window.devicePixelRatio||1)*fine,Math.sqrt((renderer.cpu?pixelLimit:budget)/(w*h)));
   if(renderer.cpu){renderer.setSize(w,h,false,scale);return}
   renderer.setSize(Math.max(1,Math.round(w*ratio)),Math.max(1,Math.round(h*ratio)),false)
  }
@@ -55,11 +72,11 @@ export function followPose(body,x,z,yaw,dt){
 // Interactions remain in CSS coordinates whichever path draws the scene.
 let accelerated,probed=false;
 export function constrained(){return lowPower()||softwareDriver()}
+// Each picture level has its own pace. frameBudget only goes above 60 when the
+// screen is faster than that and the device has time to spare.
 export function highRefreshCap(){
- if(lowPower()||typeof document?.createElement!=='function'||softwareDriver())return 60;
- const mem=globalThis.navigator?.deviceMemory;
- const cores=globalThis.navigator?.hardwareConcurrency||0;
- return (mem>=6||cores>=6||(mem===undefined&&cores>=4))?90:60
+ const pace=frameRates[preset(pick('graphics'))];
+ return pace>60&&(typeof globalThis.document?.createElement!=='function'||softwareDriver())?60:pace
 }
 // Firefox and private modes may hide the debug extension, yet still name a
 // software renderer in the plain RENDERER string.
@@ -87,7 +104,7 @@ export function preferCPU(){return lowPower()&&softwareDriver()}
 // Use the same scene, meshes, depth testing, perspective and interaction coordinates
 // on browsers where the GPU or WebGL is unavailable.
 export function rendererFor(canvas,alpha=false,{antialias=true,pixelLimit}={}){
- const opts={alpha,antialias,powerPreference:'high-performance'};
+ const opts={alpha,antialias:edges(antialias),powerPreference:'high-performance'};
  const context=preferCPU()?null:contextOf(canvas,opts);
  if(context){
   accelerated??=hardware(context);

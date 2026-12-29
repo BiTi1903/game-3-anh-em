@@ -1,6 +1,6 @@
 import {companionMotion,steerCompanion,walkingLook} from './nest-companions.js';
 import * as T from './three.module.min.js';
-import {gameSurface,highRefreshCap,lowPower,software} from './render.js';
+import {gameSurface,highRefreshCap,lowPower,shadowLevel,shadowSize,software} from './render.js';
 import {frameBudget} from './frame-budget.js';
 import {interacting} from './calm.js';
 import {animatePet,petAction,petBounds} from './pets.js';
@@ -44,11 +44,11 @@ import {cornerLamp,cornerMesh,cornerSpot,yardThings} from './nest-season.js';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.72;
 // `behind`: nothing is drawn until prepare() has made the first picture.
 export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
- const {renderer,size:fit}=gameSurface(canvas,{smooth:true,budget:1500000,dpr:2,pixelLimit:150000}),cpu=!!renderer.cpu,low=cpu||lowPower();
+ const {renderer,size:fit}=gameSurface(canvas,{smooth:true,budget:1500000,dpr:2,pixelLimit:150000}),cpu=!!renderer.cpu,low=cpu||lowPower(),shadows=cpu?0:shadowLevel();
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.3,190),paint=paints(low),pacing=frameBudget({max:cpu?60:highRefreshCap(),floor:.7,software:cpu?90:0,brisk:cpu?50:0});
- if(!cpu){renderer.shadowMap.enabled=true;renderer.shadowMap.type=low?T.PCFShadowMap:T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false}
+ if(!cpu){renderer.shadowMap.enabled=shadows>0;renderer.shadowMap.type=shadows<2?T.PCFShadowMap:T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false}
  const sun=new T.DirectionalLight(0xffffff,2),sky=new T.HemisphereLight(0xffffff,0xffffff,1),world=new T.Group(),extras=new T.Group();
- sun.castShadow=!cpu;sun.shadow.mapSize.setScalar(low?1024:2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.radius=low?1:3;
+ sun.castShadow=shadows>0;sun.shadow.mapSize.setScalar(shadowSize(shadows));sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.radius=[1,1,2,3][shadows];
  scene.add(sun,sun.target,sky,world,extras);
  // These two never move, and what stands in them need not be placed anew each time.
  scene.matrixAutoUpdate=world.matrixAutoUpdate=false;
@@ -375,7 +375,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  function bring(p){
   if(!p)return;
   const rig=hold().petModel(world,p.id,p.grade||0,p.mastery||0),b=petBounds(rig),tall=b.max.y-b.min.y||1,s=.62/Math.max(.4,tall);
-  person(rig);if(!low)sunlit(rig);rig.scale.multiplyScalar(s);
+  person(rig);if(shadows>1)sunlit(rig);rig.scale.multiplyScalar(s);
   herd.push({rig,id:p.id,foot:b.min.y*s,check:0,f:0,y:0,x:hero.x-.8,z:hero.z-.4,yaw:Math.PI,path:[]})
  }
  function dismiss(){for(const p of herd){S.kit.clear(p.rig);p.rig.removeFromParent()}herd.length=0}
@@ -666,7 +666,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // feet only, or the shadow would stay behind where the walk began.
  let shadow=null,trod={x:0,z:0};
  function shadeHero(){
-  const on=!low||out.now?.kind==='ride',a=hero.actor.a;
+  const on=shadows>1||shadows&&out.now?.kind==='ride',a=hero.actor.a;
   if(shadow?.a!==a||shadow.on!==on){shadow={a,on};a.traverse(o=>{if(o.isMesh)o.castShadow=on&&!o.material.transparent});shade=true}
   // Somebody who only breathes needs a new shadow less often.
   const walks=Math.hypot(a.position.x-trod.x,a.position.z-trod.z)>.002;if(walks)trod={x:a.position.x,z:a.position.z};
@@ -707,8 +707,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   const dt=pacing.due(now,urgent||cpu&&fixed&&!live&&!gliding&&now-drawn>30,gliding);if(!dt)return;
   urgent=false;const began=performance.now();
   clock+=dt;drawn=now;
-  if(live&&!calm){people(dt,clock);out.settle(dt);if(out.now?.kind==='ride'&&!cpu&&(!low||++turnover%3===0))stirred=true}
-  lamps.tick.value=clock;if(charm.busy){charm.frame(dt,clock);if(charm.opening&&!low)stirred=true}
+  if(live&&!calm){people(dt,clock);out.settle(dt);if(out.now?.kind==='ride'&&!cpu&&(shadows>1||++turnover%3===0))stirred=true}
+  lamps.tick.value=clock;if(charm.busy){charm.frame(dt,clock);if(charm.opening&&shadows>1)stirred=true}
   if(show){for(const b of bodies.values())if(b.visible&&b.userData.lively)stir(b,clock);if(!cpu)for(const b of lives())stir(b,clock)}
   if(live&&!calm)lookAround(dt);
   if(!cpu){if(air.now)surround(air.now,low);if(hero)shadeHero()}
@@ -728,7 +728,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   gather();field?.update([...bodies.values(),...lives()]);crate?.update(bodies.values(),camera);
   if(!cpu){
    if(shade||crate?.shifted){shades.anew();renderer.shadowMap.needsUpdate=true}
-   else if(stirred||!low&&++turnover%2===0&&crate?.stirs)renderer.shadowMap.needsUpdate=true;
+   else if(stirred||shadows>1&&++turnover%2===0&&crate?.stirs)renderer.shadowMap.needsUpdate=true;
    shade=stirred=false
   }
   renderer.render(scene,camera)

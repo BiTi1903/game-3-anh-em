@@ -4,7 +4,7 @@ import {fameTips} from './fame-tips.js';
 import {kitchenWish,missionTarget} from './mission-panel.js';
 import {emblem} from './farm-art.js';
 import {tend} from './farm.js';
-import {controlsLayout} from './preferences.js';
+import {controlsLayout,edgeChoices,levels,shadowChoices} from './preferences.js';
 import {shareRoom} from './mobile.js';
 import {missions} from './growth.js';
 import {guns as gunPrices} from './shop-numbers.js';
@@ -113,7 +113,9 @@ export function lobbyActions(app){
   rename(){let s=$('#nickname').value.trim().replace(/[<>]/g,'');if(!s){toast('Nhập tên xạ thủ của bạn.');return}user.name=s;user.followName=false;names[user.hero]=s;close();refresh()},
   sound(){user.sound=!user.sound;mix();if(user.sound)tone('soundOn');drawHeader();save();if(ui.mode==='settings')settings();if(ui.mode==='pause')pause()},
   showFps(){user.showFps=!user.showFps;controlsLayout(user);save();settings()},
-  graphics(i){user.graphics=['auto','speed','detail'][i]||'auto';app.applyQuality();save();settings()},
+  graphics(i){user.graphics=levels[i]||'auto';app.applyQuality();save();settings()},
+  shadows(i){user.shadows=shadowChoices[i]||'auto';app.applyQuality();save();settings()},
+  edges(i){user.edges=edgeChoices[i]||'auto';app.applyQuality();save();settings()},
   leftHand(){user.leftHand=!user.leftHand;controlsLayout(user);save();settings()},
   mazeGuide(){user.mazeGuide=!user.mazeGuide;save();settings()},
   largeTouch(){user.largeTouch=user.largeTouch===false;document.body.classList.toggle('largeTouch',user.largeTouch);save();settings()},
