@@ -1,10 +1,10 @@
 // The panel for work in the home: the shelves of the shop, the tools of the builder and the paints.
-import {items,levels,levelForFloor} from './nest-data.js?v=488def5c0d98';
-import {lotOf,storey} from './nest-rules.js?v=488def5c0d98';
-import {ladders} from './nest-ladder.js?v=488def5c0d98';
-import * as view from './nest-view.js?v=488def5c0d98';
-import {icon,money} from './nest-view.js?v=488def5c0d98';
-import {kindOf,units} from './nest-price.js?v=488def5c0d98';
+import {items,levels,levelForFloor} from './nest-data.js?v=2c10495ef722';
+import {lotOf,storey} from './nest-rules.js?v=2c10495ef722';
+import {ladders} from './nest-ladder.js?v=2c10495ef722';
+import * as view from './nest-view.js?v=2c10495ef722';
+import {icon,money} from './nest-view.js?v=2c10495ef722';
+import {kindOf,units} from './nest-price.js?v=2c10495ef722';
 
 const tools=[['room','Phòng'],['deck','Sân thượng'],['join','Nối'],['wall','Tường'],['door','Cửa'],['tile','Nền'],['roof','Mái'],['ground','Đất'],['erase','Xóa']];
 export function nestDrawer(app){

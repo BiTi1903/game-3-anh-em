@@ -1,4 +1,4 @@
-import {numbers,derive} from './numbers.js?v=488def5c0d98';
+import {numbers,derive} from './numbers.js?v=2c10495ef722';
 const turn=numbers('games.turn',{area:'games',title:'Cờ Caro, đánh bài, bi-a'},{seconds:[20,'Thời gian mỗi lượt',{time:'s',min:5,max:600}]});
 export let turnMs;
 derive(()=>{turnMs=turn.seconds*1000});

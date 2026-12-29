@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=488def5c0d98';
+import * as T from './three.module.min.js?v=2c10495ef722';
 // The night around Tổ Ấm: the islands hang in the middle of a dark universe with
 // a river of stars, clouds of gas, far galaxies and a few planets. It lies all
 // around, below the islands too, because the camera mostly looks down.

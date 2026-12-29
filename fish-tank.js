@@ -1,12 +1,12 @@
 // The living tank under the page: wiping the glass, zooming, and what a tap on the water or on a fish does.
-import {serverNow} from './clock.js?v=488def5c0d98';
-import {reefGlass} from './reef-care.js?v=488def5c0d98';
-import {gradeName} from './grade-name.js?v=488def5c0d98';
-import {fishAction} from './world.js?v=488def5c0d98';
-import {filtration,fishGrade,glassPatches,level,rarity,species,wait} from './aquarium.js?v=488def5c0d98';
-import {rewardTap} from './scene-ui.js?v=488def5c0d98';
-import {tankView} from './tank-view.js?v=488def5c0d98';
-import {dishMark,fishTitle,soon} from './fish-words.js?v=488def5c0d98';
+import {serverNow} from './clock.js?v=2c10495ef722';
+import {reefGlass} from './reef-care.js?v=2c10495ef722';
+import {gradeName} from './grade-name.js?v=2c10495ef722';
+import {fishAction} from './world.js?v=2c10495ef722';
+import {filtration,fishGrade,glassPatches,level,rarity,species,wait} from './aquarium.js?v=2c10495ef722';
+import {rewardTap} from './scene-ui.js?v=2c10495ef722';
+import {tankView} from './tank-view.js?v=2c10495ef722';
+import {dishMark,fishTitle,soon} from './fish-words.js?v=2c10495ef722';
 
 export function fishTank(app){
  const {ui,user,$,canvas,save,tone,tank,book,surface,spot,disarm,observing,remember,canServe,anyFood,say,hud,pantry,display,view,unlock,zoomReset,panel,commit}=app;
