@@ -1,9 +1,11 @@
-import * as T from './three.module.min.js?v=2c10495ef722';
-import {walls,floors,grounds} from './nest-data.js?v=2c10495ef722';
-import {dress} from './nest-paint.js?v=2c10495ef722';
-import {N,M,tau,tone,petals,starAt,rare,tall as tallRare,gloss as rareGloss,night as rareNight} from './nest-patterns.js?v=2c10495ef722';
-import {manorSkins,manorTall,manorGloss,manorNight,clear} from './nest-manor-skins.js?v=2c10495ef722';
-const tall=new Set([...tallRare,...manorTall]),gloss={...rareGloss,...manorGloss},night={...rareNight,...manorNight};
+import * as T from './three.module.min.js?v=aaf572c89171';
+import {walls,floors,grounds} from './nest-data.js?v=aaf572c89171';
+import {dress} from './nest-paint.js?v=aaf572c89171';
+import {N,M,tau,tone,petals,starAt,rare,tall as tallRare,gloss as rareGloss,night as rareNight} from './nest-patterns.js?v=aaf572c89171';
+import {paths} from './nest-paths.js?v=aaf572c89171';
+import {pathSkins,pathGloss,pathNight} from './nest-path-art.js?v=aaf572c89171';
+import {manorSkins,manorTall,manorGloss,manorNight,clear} from './nest-manor-skins.js?v=aaf572c89171';
+const tall=new Set([...tallRare,...manorTall]),gloss={...rareGloss,...manorGloss,...pathGloss},night={...rareNight,...manorNight,...pathNight};
 // Wallpaper, floors and grass, drawn on a canvas. One picture covers two metres
 // and repeats without a seam. Swatches in the panels use the same pictures.
 const dice=seed=>()=>(seed=seed*16807%2147483647)/2147483647;
@@ -70,10 +72,10 @@ const patterns={
  // Drawn for the full height of a wall, like the others in `tall`.
  panel(q,a,b){q.fill(a);const {c}=q,line=(x,y,w,h)=>{c.lineWidth=5;c.strokeStyle=tone(b,-.12);c.strokeRect(x+2,y+2,w,h);c.strokeStyle='#fff';c.lineWidth=3;c.strokeRect(x,y,w,h)};for(let i=0;i<2;i++){line(i*M+26,52,M-52,250);line(i*M+26,352,M-52,116)}q.rect(0,322,N,12,tone(b,.1));q.rect(0,322,N,3,'#fff')},
  grass(q,a,b){q.fill(a);const {c,rnd}=q;q.specks(240,b,16,58,.34);for(let i=0;i<1100;i++){const x=rnd()*N,y=rnd()*N,h=6+rnd()*9,t=(rnd()-.5)*6;c.strokeStyle=rnd()>.45?b:tone(a,.24);c.globalAlpha=.55;c.lineWidth=2.2;c.beginPath();c.moveTo(x,y);c.lineTo(x+t,y-h);c.stroke()}c.globalAlpha=1},
- ...rare,...manorSkins
+ ...rare,...manorSkins,...pathSkins
 };
 const canvases=new Map(),mats=new Map();
-const look=key=>key[0]==='w'?walls[key.slice(1)]:key[0]==='f'?floors[key.slice(1)]:key[0]==='g'?{pattern:'grass',...grounds[key.slice(1)]}:{pattern:'plain',a:'#fbf9f4',b:'#fbf9f4'};
+const look=key=>key[0]==='w'?walls[key.slice(1)]:key[0]==='f'?floors[key.slice(1)]:key[0]==='p'?paths[key.slice(1)]:key[0]==='g'?{pattern:'grass',...grounds[key.slice(1)]}:{pattern:'plain',a:'#fbf9f4',b:'#fbf9f4'};
 export function skinCanvas(key){
  if(canvases.has(key))return canvases.get(key);
  const {pattern,a,b}=look(key),el=document.createElement('canvas');el.width=el.height=N;
@@ -109,12 +111,13 @@ function lights(key,cut){
  for(let i=0;i<d.length;i+=4){const k=Math.min(1,Math.max(0,(Math.max(d[i],d[i+1],d[i+2])/255-cut)/(1-cut)));d[i]*=k;d[i+1]*=k;d[i+2]*=k}
  g.putImageData(img,0,0);return el
 }
-export function skinMaterial(key,low){
- const id=key+(low?'l':'');
+// `edge`: the finish fades out where its shape says so, as the sides of a way do.
+export function skinMaterial(key,low,edge=false){
+ const id=key+(low?'l':'')+(edge?'e':'');
  if(mats.has(id))return mats.get(id);
- const {pattern}=look(key),onFloor=key[0]==='f',map=texture(skinCanvas(key)),shine=night[pattern],o={map:busy[pattern]?calmer(map,busy[pattern]):map,...(clear.has(pattern)?{transparent:true,depthWrite:false}:{})};
+ const {pattern}=look(key),onFloor=key[0]==='f'||key[0]==='p',map=texture(skinCanvas(key)),shine=night[pattern],o={map:busy[pattern]?calmer(map,busy[pattern]):map,...(clear.has(pattern)||edge?{transparent:true,depthWrite:false}:{}),...(edge?{vertexColors:true}:{})};
  if(shine)Object.assign(o,{emissive:0xffffff,emissiveIntensity:shine[0],emissiveMap:texture(lights(key,shine[1]))});
- const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness:onFloor?shiny[pattern]??.95:gloss[pattern]??.94,metalness:0,envMapIntensity:onFloor||gloss[pattern]?.85:.55}),{floor:key[0]!=='w',night:!!shine,pane:clear.has(pattern),air:key[0]==='g'?'ground':key[0]==='f'?'item':''});
+ const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness:onFloor?shiny[pattern]??.95:gloss[pattern]??.94,metalness:0,envMapIntensity:onFloor||gloss[pattern]?.85:.55}),{floor:key[0]!=='w',night:!!shine,pane:clear.has(pattern),air:key[0]==='g'?'ground':key[0]==='p'?'path':key[0]==='f'?'item':''});
  mats.set(id,m);return m
 }
 export function forgetSkins(){for(const m of mats.values()){m.map.dispose();m.emissiveMap?.dispose();m.dispose()}mats.clear();canvases.clear()}

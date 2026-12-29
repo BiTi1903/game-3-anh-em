@@ -1,10 +1,10 @@
 // Fingers, mouse and keys on the picture of the home, and what each of them starts.
-import {items} from './nest-data.js?v=2c10495ef722';
-import {groundAt,kindAt,lotOf,thick} from './nest-rules.js?v=2c10495ef722';
-import {keepOn} from './nest-tops.js?v=2c10495ef722';
-import {carry,hang,ridersOf,settle,spotOf,topOver,trouble} from './nest-hands.js?v=2c10495ef722';
-import {gleams} from './nest-spells.js?v=2c10495ef722';
-import {canAct,canRide} from './nest-play.js?v=2c10495ef722';
+import {items} from './nest-data.js?v=aaf572c89171';
+import {groundAt,kindAt,lotOf,thick} from './nest-rules.js?v=aaf572c89171';
+import {keepOn} from './nest-tops.js?v=aaf572c89171';
+import {carry,hang,ridersOf,settle,spotOf,topOver,trouble} from './nest-hands.js?v=aaf572c89171';
+import {gleams} from './nest-spells.js?v=aaf572c89171';
+import {canAct,canRide} from './nest-play.js?v=aaf572c89171';
 
 export function nestTouch(app){
  const {
@@ -114,6 +114,7 @@ export function nestTouch(app){
    }
    if(ui.tool==='door')return {...turn,tap:()=>hangDoor(e)};
    if(ui.tool==='roof'||ui.tool==='ground')return turn;
+   if(ui.tool==='path')return app.lay(e)||turn;
    if(ui.tool==='move')return app.haul(e)||turn;
    if(ui.tool==='join')return pull(e)||{...turn,tap:()=>toast('Chạm hoặc kéo đúng vào tường của một phòng.')};
    return draft(e)||turn

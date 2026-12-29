@@ -1,12 +1,13 @@
-import * as T from './three.module.min.js?v=2c10495ef722';
-import {kit,shade} from './nest-kit.js?v=2c10495ef722';
-import {grounds} from './nest-data.js?v=2c10495ef722';
-import {lotOf} from './nest-rules.js?v=2c10495ef722';
-import {dress} from './nest-paint.js?v=2c10495ef722';
-import {skinCanvas,texture} from './nest-skins.js?v=2c10495ef722';
-import {rimLights} from './nest-rim.js?v=2c10495ef722';
-import {terraceLights} from './nest-terraces.js?v=2c10495ef722';
-import {frontDoors,yardMap,yardWays,onWay,wayLamps,yardLights,themeOf} from './nest-ways.js?v=2c10495ef722';
+import * as T from './three.module.min.js?v=aaf572c89171';
+import {kit,shade} from './nest-kit.js?v=aaf572c89171';
+import {grounds} from './nest-data.js?v=aaf572c89171';
+import {lotOf} from './nest-rules.js?v=aaf572c89171';
+import {dress} from './nest-paint.js?v=aaf572c89171';
+import {skinCanvas,texture} from './nest-skins.js?v=aaf572c89171';
+import {rimLights} from './nest-rim.js?v=aaf572c89171';
+import {terraceLights} from './nest-terraces.js?v=aaf572c89171';
+import {frontDoors,yardMap,yardPath,yardStamp,yardWays,squareLamps,onWay,wayLamps,yardLights,themeOf} from './nest-ways.js?v=aaf572c89171';
+import {layPath} from './nest-lanes.js?v=aaf572c89171';
 // What makes the lawn of Tổ Ấm a garden: tufts of grass and flowers in drifts, a few
 // stones, and the way from the jetty to the front door. All of it keeps clear of
 // floors and furniture and is never in anybody's way.
@@ -81,25 +82,36 @@ function trimmings(k,ways,yard,level,theme,lampsAt,rnd,cpu){
  for(const [x,z] of lampsAt){k.cyl(x,-.05,z,.075,.05,cap,{s:8});k.cyl(x,0,z,.032,.34,post,{s:7});k.lathe(x,.34,z,[[.05,0],[.078,.05],[.07,.15],[.03,.17]],[theme==='crystal'?0xc9f1ff:theme==='astral'?0xcbbcff:0xffdf96,'glow'],8);k.lathe(x,.5,z,[[.1,0],[.06,.05],[0,.09]],[cap,'satin'],8)}
 }
 const lotEnd=yard=>-yard.Z-.45;
+const lampSpots=(home,level,path,yard)=>path.cells?squareLamps(level,path,yard):wayLamps(home,level,path.ways,yard);
 // What shines in the yard without being furniture, for the map of the lamps: the lamps of
 // the way, of the gate and of the edge, and the windows of lit rooms.
 export function yardGlow(home,level,rooms){
- if(home.bare)return yardLights(home,rooms,[]);
- const yard=yardMap(home,level,rooms);return [...yardLights(home,rooms,wayLamps(home,level,yardWays(home,level,rooms,yard),yard)),...rimLights(home,level),...terraceLights(home,level)]
+ const yard=yardMap(home,level,rooms),path=yardPath(home,level,rooms,yard),shining=yardLights(home,rooms,lampSpots(home,level,path,yard));
+ return home.bare?shining:[...shining,...rimLights(home,level),...terraceLights(home,level)]
 }
 // What a meadow is made of. While all of it stays, the one that is there can stay too.
-export const meadowOf=(home,level,{rooms,ground=home.ground})=>home.bare?[level,'bare']:[level,ground,themeOf(home),yardWays(home,level,rooms)];
+export const meadowOf=(home,level,{rooms,ground=home.ground})=>{
+ if(home.bare&&!home.path&&!home.way)return [level,'bare'];
+ return [level,home.bare,ground,themeOf(home),home.way,home.path,home.path?yardStamp(yardMap(home,level,rooms)):yardWays(home,level,rooms)]
+};
+// The way alone, so that it can follow a finger while the lawn stays as it is.
+export function buildPath(home,level,{low,paint,rooms,cpu=false},yard=yardMap(home,level,rooms),path=yardPath(home,level,rooms,yard)){
+ const out=new T.Group(),{ways,cells}=path,theme=themeOf(home);let roll=1237;const rnd=()=>(roll=roll*16807%2147483647)/2147483647;
+ const k=kit(5,low?.6:1);if(cells)layPath(out,k,cells,yard,{low,cpu});trimmings(k,ways,yard,level,theme,lampSpots(home,level,path,yard),rnd,cpu);
+ const {solid}=k.finish(false);if(solid?.attributes.position.count){const m=new T.Mesh(solid,paint.solid);m.receiveShadow=true;out.add(m)}
+ if(!cpu&&ways.length){
+  out.add(band(ways,yard,level,low,rnd));
+  // A palace rolls out a red carpet.
+  if(theme==='royal'&&level>8&&frontDoors(home,rooms).length){const m=band([{points:ways[0].points,half:ways[0].half*.56}],yard,9,low,rnd,['f13',[.74,.13,.17]],.008);m.renderOrder=-.8;out.add(m)}
+ }
+ out.traverse(o=>{o.castShadow=false;o.raycast=()=>{}});return out
+}
 // `ground`: which lawn is seen, snow in winter for one.
 export function buildMeadow(home,level,{low,paint,rooms,cpu=false,thin=low,ground=home.ground}){
  const out=new T.Group(),lot=lotOf(level),lawn=lawns[ground]||lawns[0];let roll=1237;const rnd=()=>(roll=roll*16807%2147483647)/2147483647;
- if(home.bare)return out;
- const yard=yardMap(home,level,rooms),ways=yardWays(home,level,rooms,yard),lampsAt=wayLamps(home,level,ways,yard),theme=themeOf(home);
- const k=kit(5,low?.6:1);trimmings(k,ways,yard,level,theme,lampsAt,rnd,cpu);
- const {solid}=k.finish(false);if(solid?.attributes.position.count){const m=new T.Mesh(solid,paint.solid);m.receiveShadow=true;out.add(m)}
- if(cpu)return out;
- if(ways.length)out.add(band(ways,yard,level,low,rnd));
- // A palace rolls out a red carpet.
- if(ways.length&&theme==='royal'&&level>8&&frontDoors(home,rooms).length){const m=band([{points:ways[0].points,half:ways[0].half*.56}],yard,9,low,rnd,['f13',[.74,.13,.17]],.008);m.renderOrder=-.8;out.add(m)}
+ const yard=yardMap(home,level,rooms),path=yardPath(home,level,rooms,yard);
+ out.add(out.userData.path=buildPath(home,level,{low,paint,rooms,cpu},yard,path));
+ if(cpu||home.bare)return out;
  // Drifts: grass gathers where a slow noise is high, at the foot of the house, along
  // the way and at the rim. The middle of a lawn stays open.
  const X=lot.w/2+1.2,Z=lot.d/2+1.2,most=thin?380:1500,rich=.45+.55*Math.min(1,level/9),wave=(x,z,s,p)=>.5+.25*Math.sin(x*s+p+Math.sin(z*s*.7+p)*1.6)+.25*Math.sin(z*s*1.13-p*2+Math.sin(x*s*.6)*1.9);
@@ -107,7 +119,7 @@ export function buildMeadow(home,level,{low,paint,rooms,cpu=false,thin=low,groun
  for(let i=0;i<tries&&tufts.length<most;i++){
   const x=(rnd()*2-1)*X,z=(rnd()*2-1)*Z,luck=rnd();if(yard.at(x,z))continue;
   let near=.0;for(const [a,b] of [[.45,0],[-.45,0],[0,.45],[0,-.45]]){const q=yard.at(x+a,z+b);if(q===1||q===3)near=Math.max(near,.75);else if(q===2)near=Math.max(near,.5)}
-  if(onWay(ways,x,z,.1))continue;if(onWay(ways,x,z,.42))near=Math.max(near,.6);
+  if(path.on(x,z,.1))continue;if(path.on(x,z,.42))near=Math.max(near,.6);
   if(Math.max(Math.abs(x)-lot.w/2,Math.abs(z)-lot.d/2)>.1)near=Math.max(near,.55);
   const drift=wave(x,z,.62,1.3),want=lawn.much*rich*Math.max(near,Math.max(0,drift-.52)*2.1);
   if(luck<want*.62){

@@ -1,12 +1,12 @@
 // The sheets over the home, the next level, Kho báu and photos.
-import {gameDate} from './clock.js?v=2c10495ef722';
-import {photoURL,releasePhoto} from './photo-export.js?v=2c10495ef722';
-import {items,levels,nestPay} from './nest-data.js?v=2c10495ef722';
-import {inLot,lotOf} from './nest-rules.js?v=2c10495ef722';
-import {isVip,jobOfDay,judge,newJobs} from './nest-orders.js?v=2c10495ef722';
-import {isPrize,ladder,ladders,mayBuy,placeOf} from './nest-ladder.js?v=2c10495ef722';
-import * as view from './nest-view.js?v=2c10495ef722';
-import {icon} from './nest-view.js?v=2c10495ef722';
+import {gameDate} from './clock.js?v=aaf572c89171';
+import {photoURL,releasePhoto} from './photo-export.js?v=aaf572c89171';
+import {items,levels,nestPay} from './nest-data.js?v=aaf572c89171';
+import {inLot,lotOf} from './nest-rules.js?v=aaf572c89171';
+import {isVip,jobOfDay,judge,newJobs} from './nest-orders.js?v=aaf572c89171';
+import {isPrize,ladder,ladders,mayBuy,placeOf} from './nest-ladder.js?v=aaf572c89171';
+import * as view from './nest-view.js?v=aaf572c89171';
+import {icon} from './nest-view.js?v=aaf572c89171';
 
 export function nestSheets(app){
  const {ui,user,tone,toast,onBack,box,find,free,vip,seen,keep,adopt,count,spend,bar,dock,layout,drawer,setMode,drop,pick,visitor}=app;
@@ -38,7 +38,7 @@ export function nestSheets(app){
  function levelUp(){
   // Ask the home itself once more before any gold is spent.
   count();const next=levels[ui.state.level];if(!next||ui.score.total<next.need||!spend(next.cost))return;
-  const old=lotOf(ui.level);ui.state.level++;user.xp+=nestPay.up;ui.level=ui.state.level;adopt(JSON.parse(ui.last));keep(true);tone('upgrade');shut();count();ui.scene.frameAll({k:1});app.grown();newLand(old);bar();drawer();if(ui.mode==='walk')app.nextDoor();
+  const old=lotOf(ui.level);ui.state.level++;user.xp+=nestPay.up;ui.level=ui.state.level;adopt(app.grownPath(JSON.parse(ui.last),old));keep(true);tone('upgrade');shut();count();ui.scene.frameAll({k:1});app.grown();newLand(old);bar();drawer();if(ui.mode==='walk')app.nextDoor();
   toast('Chào mừng tới '+next.name+'! Được thêm '+nestPay.up+' EXP.')
  }
  const showSet=id=>{openSheet('set',view.collection(ladders(ui.state,user).find(l=>l.set.id===id),seen()));find('.nsSheet').dataset.set=id};

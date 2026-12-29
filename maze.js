@@ -1,20 +1,20 @@
-import {mazeReward} from './battle-rewards.js?v=2c10495ef722';
-import {present} from './frame-meter.js?v=2c10495ef722';
-import {nightScore} from './score.js?v=2c10495ef722';
-import {spread,prepareGpu} from './steps.js?v=2c10495ef722';
-import {frameBudget} from './frame-budget.js?v=2c10495ef722';
-import {gameSurface,followPose,constrained,highRefreshCap} from './render.js?v=2c10495ef722';
-import * as T from './three.module.min.js?v=2c10495ef722';
-import {mazeLevels,sharedGardens} from './arena-config.js?v=2c10495ef722';
-import {garden,timeCode,vanishMs,raceGarden,mazeRecord} from './garden.js?v=2c10495ef722';
-import {mazeActions} from './maze-actions.js?v=2c10495ef722';
-import {studio,group,pi,ivory,wood,brass} from './models.js?v=2c10495ef722';
-import {hands} from './hands.js?v=2c10495ef722';
-import {ic,wayOut} from './art.js?v=2c10495ef722';
-import {clay,grade,place} from './clay.js?v=2c10495ef722';
-import {skyDome,hedgeTexture,pathTexture,lampTexture,panels} from './maze-scenery.js?v=2c10495ef722';
-import {seconds} from './format.js?v=2c10495ef722';
-import {paperRain} from './paper-rain.js?v=2c10495ef722';
+import {mazeReward} from './battle-rewards.js?v=aaf572c89171';
+import {present} from './frame-meter.js?v=aaf572c89171';
+import {nightScore} from './score.js?v=aaf572c89171';
+import {spread,prepareGpu} from './steps.js?v=aaf572c89171';
+import {frameBudget} from './frame-budget.js?v=aaf572c89171';
+import {gameSurface,followPose,constrained,highRefreshCap} from './render.js?v=aaf572c89171';
+import * as T from './three.module.min.js?v=aaf572c89171';
+import {mazeLevels,sharedGardens} from './arena-config.js?v=aaf572c89171';
+import {garden,timeCode,vanishMs,raceGarden,mazeRecord} from './garden.js?v=aaf572c89171';
+import {mazeActions} from './maze-actions.js?v=aaf572c89171';
+import {studio,group,pi,ivory,wood,brass} from './models.js?v=aaf572c89171';
+import {hands} from './hands.js?v=aaf572c89171';
+import {ic,wayOut} from './art.js?v=aaf572c89171';
+import {clay,grade,place} from './clay.js?v=aaf572c89171';
+import {skyDome,hedgeTexture,pathTexture,lampTexture,panels} from './maze-scenery.js?v=aaf572c89171';
+import {seconds} from './format.js?v=aaf572c89171';
+import {paperRain} from './paper-rain.js?v=aaf572c89171';
 const unit=2.43,lemon=0xffdc49;
 // Keyed by level, in the order of mazeLevels.
 export const gardens={

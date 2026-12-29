@@ -1,16 +1,16 @@
-import {finish} from './steps.js?v=2c10495ef722';
-import * as T from './three.module.min.js?v=2c10495ef722';
-import {kit,shade} from './nest-kit.js?v=2c10495ef722';
-import {blaze,scallop} from './nest-tower-parts.js?v=2c10495ef722';
-import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=2c10495ef722';
-import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=2c10495ef722';
-import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=2c10495ef722';
-import {seamless} from './nest-basins.js?v=2c10495ef722';
-import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=2c10495ef722';
-import {bodyOf} from './nest-motion.js?v=2c10495ef722';
-import {dress} from './nest-paint.js?v=2c10495ef722';
-import {growRim} from './nest-rim.js?v=2c10495ef722';
-import {growTerraces} from './nest-terraces.js?v=2c10495ef722';
+import {finish} from './steps.js?v=aaf572c89171';
+import * as T from './three.module.min.js?v=aaf572c89171';
+import {kit,shade} from './nest-kit.js?v=aaf572c89171';
+import {blaze,scallop} from './nest-tower-parts.js?v=aaf572c89171';
+import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=aaf572c89171';
+import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=aaf572c89171';
+import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=aaf572c89171';
+import {seamless} from './nest-basins.js?v=aaf572c89171';
+import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=aaf572c89171';
+import {bodyOf} from './nest-motion.js?v=aaf572c89171';
+import {dress} from './nest-paint.js?v=aaf572c89171';
+import {growRim} from './nest-rim.js?v=aaf572c89171';
+import {growTerraces} from './nest-terraces.js?v=aaf572c89171';
 // Turns a plan into walls, floors, a roof and the island below it.
 // The top of a wall that is cut low is darker than snow and white tiles behind it.
 const cutTop=0xd3bfa3,half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;

@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=2c10495ef722';
+import * as T from './three.module.min.js?v=aaf572c89171';
 // All the furniture of a home in a handful of draws. A home of three hundred
 // pieces used to cost a phone nine hundred separate orders for every picture.
 // Here every part keeps its own place, its own movement and exactly the same

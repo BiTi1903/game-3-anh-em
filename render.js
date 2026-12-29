@@ -1,7 +1,7 @@
-import {timed} from './frame-meter.js?v=2c10495ef722';
-import * as T from './three.module.min.js?v=2c10495ef722';
+import {timed} from './frame-meter.js?v=aaf572c89171';
+import * as T from './three.module.min.js?v=aaf572c89171';
 
-import {frameRates,preset} from './preferences.js?v=2c10495ef722';
+import {frameRates,preset} from './preferences.js?v=aaf572c89171';
 
 export function lowPower(){
  const mode=globalThis.document?.body?.dataset?.graphics;

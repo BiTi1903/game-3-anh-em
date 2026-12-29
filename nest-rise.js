@@ -1,10 +1,10 @@
 // The home can grow: its name shines, gold rises over the house and a window asks once.
-import {items,levels} from './nest-data.js?v=2c10495ef722';
-import {newItem,newSkins} from './nest-new.js?v=2c10495ef722';
-import {interacting} from './calm.js?v=2c10495ef722';
-import {kindOf} from './nest-price.js?v=2c10495ef722';
-import {leaveNote} from './nest-note.js?v=2c10495ef722';
-import {paperRain} from './paper-rain.js?v=2c10495ef722';
+import {items,levels} from './nest-data.js?v=aaf572c89171';
+import {newItem,newSkins} from './nest-new.js?v=aaf572c89171';
+import {interacting} from './calm.js?v=aaf572c89171';
+import {kindOf} from './nest-price.js?v=aaf572c89171';
+import {leaveNote} from './nest-note.js?v=aaf572c89171';
+import {paperRain} from './paper-rain.js?v=aaf572c89171';
 
 // The next level, once the home is cosy enough and the gold for it is there.
 export function riseOf(state,score,coins){
@@ -74,6 +74,7 @@ export function nestRise(app){
    toast('Kéo trên nóc nhà để lát sân thượng.')
   },
   land(){ui.tool='room';app.setMode('build');if(ui.scene.view.f)app.setFloor(0);toast('Đất đã rộng hơn. Kéo từ mép nhà để vẽ thêm phòng.')},
+  path(){app.pathTaps.lanes()},
   rides(){app.setMode('deco');if(ui.scene.view.f)app.setFloor(0);app.openTab('xe');
    const ride=Object.keys(items).filter(id=>items[id].cat==='xe'&&newItem(ui.state,id));if(ride.length)ui.coin=kindOf(items[ride[0]]);
    app.drawer();
