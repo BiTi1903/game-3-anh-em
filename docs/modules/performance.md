@@ -2,7 +2,7 @@
 
 Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng hình, tải và giữ tài nguyên.
 
-Đối chiếu tới commit `9a8efa5`.
+Đối chiếu tới commit `b01994b`.
 
 ## Vẽ
 - Tạo renderer qua `rendererFor`, `gameSurface` hoặc `sceneSurface`, không tự gọi `new WebGLRenderer`. Máy không có GPU dùng `software()`, một renderer vẽ bằng CPU trên canvas 2D.
