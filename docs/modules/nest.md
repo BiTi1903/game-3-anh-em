@@ -2,7 +2,7 @@
 
 Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm nhà bạn.
 
-Đối chiếu tới commit `b6dd378`.
+Đối chiếu tới commit `86fdf32`.
 
 ## Luồng chính
 - Trong Trang trí, `visitShelf` tìm đồ cùng nhóm trên tầng đang mở. `framePiece` chiếu tám góc của món đã xoay, nghiêng và đổi cỡ vào phần màn hình còn lại sau khi mở bảng. Giữ góc rộng để nối hàng rào. Nhấn giữ để kéo giữ nguyên vị trí dưới ngón tay.
@@ -160,7 +160,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Thú ngân hà không được lộ khung hay chớp giật, giữ các điều sau. Thân là một khối kín từ `flesh()`, không ghép mảnh chồng nhau. Lúc hiện ra và mờ đi thì dùng cặp vật liệu `ghostly()`: vẽ độ sâu trước rồi mới tô màu, nên không thấy bên trong. Vị trí lấy qua `steady(clock)` chứ không đọc thẳng giờ máy chủ, vì giờ được chỉnh lại sẽ làm thú nhảy. Nhà bên hiện thêm hoặc lên cấp thì đường bay chuyển dần bằng `between()`. Đốm sao trên da tự to và nhạt ra khi ở xa (`starsIn()`). Bản gần và bản xa đổi nhau ở hai khoảng cách khác nhau. Hình và chương trình vẽ được dựng sau màn tải (`ready()`).
 - Mỗi đợt ngoại cảnh đi một phía: `courseOf(n)` trong `nest-weather.js` chia sáu đợt thành hai lần sau nhà, hai lần trước nhà, mỗi đầu phố một lần, kèm độ xa, độ cao và độ uốn. Độ uốn chỉ được đẩy ra xa đất. Rồng, cá voi, dải thú và đàn hạc dùng chung qua `flyway({course})`. Cá đuối, sứa, tinh thể và khinh khí cầu dùng `seatOf()`, vài phút mờ đi rồi hiện ở chỗ khác. Cổng không gian (`nest-rift.js`) luôn đứng một chỗ sau dãy nhà theo `places.gate`, cả khi có khách tới hay đổi giờ. Mọi thứ tính từ giờ chung nên bạn bè thấy giống nhau.
 - Đàn cá heo hồng (`nest-dolphins.js`) nhảy sóng một vòng quanh dãy nhà mỗi 35 giây, đường đi là `flights.dolphins`, chỉ vẽ con nằm trong khung hình. Cứ chín vòng mới có một lần mời ngắm (`every`). Máy không có card đồ họa chỉ vẽ đúng vòng có lời mời, để lúc khác không phải vẽ lại khung hình.
-- Dáng dễ thương của bốn loài trên dải thú nằm ở bảng `toy` trong `nest-herd.js`: đầu, mõm, chân, thân, mắt. Bảng này nắn cả xương, sừng, bờm và khớp nên chỉ sửa số ở đó. Má hồng là `CHEEK`, miệng là `uFace`, bụng nhạt là `BELLY`, lụa mờ ở gốc vây là `LATE` trong `nest-nebula.js`.
+- Chỉ cá voi và cá heo có dáng đồ chơi (mắt to, miệng cười, má hồng, màu sáng), bật bằng `CHEEK` trong `skinF`. Chủ game đã chọn giữ hươu, kỳ lân, cáo, sư tử và cá đuối theo mẫu cũ, nên đổi phần dùng chung trong `nest-nebula.js` phải nằm trong `#ifdef CHEEK`. Bụng nhạt là `BELLY`, lụa mờ ở gốc vây là `LATE`.
 - Lời mời ngắm (`nest-gaze.js`) hỏi `scene.rare`, camera đi bằng `watch()` trong `nest-camera.js`: góc của người chơi giữ nguyên bên dưới nên hết đợt là về đúng chỗ cũ. Không hiện khi đang lái, sửa nhà, mở bảng, chụp ảnh hay học.
 - Món biết bay (`fly` trong `rides`) không xuyên nhà: `mayFly()` chỉ cho qua khi cao hơn `host.tall()`, là đỉnh thật của mái, cây và nhà bên. Dưới mái (`d.under`) thì lướt thấp ra bằng cửa rồi mới bay lên, và chỉ hạ xuống chỗ không có mái.
 
