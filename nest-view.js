@@ -1,31 +1,32 @@
-import {hasTint,hasWood} from './nest-models.js?v=9b347b27f364';
-import {useOf} from './nest-use.js?v=9b347b27f364';
-import {isRow} from './nest-rows.js?v=9b347b27f364';
-import {airWords,nextSky} from './nest-weather.js?v=9b347b27f364';
-import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=9b347b27f364';
-import {ic} from './art.js?v=9b347b27f364';
-import {isStair,levelForFloor,levelForStorey,rails,tall,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js?v=9b347b27f364';
-import {bySquare,comfortOf,nextComfort,shortFloor,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=9b347b27f364';
-import {manors} from './nest-manors.js?v=9b347b27f364';
-import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js?v=9b347b27f364';
-import {byPrice,kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=9b347b27f364';
-import {gradeNames} from './nest-grades.js?v=9b347b27f364';
-import {isSpecial} from './nest-spells.js?v=9b347b27f364';
-import {shelfIds} from './nest-special.js?v=9b347b27f364';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=9b347b27f364';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=9b347b27f364';
-import {sets,goals} from './nest-treasure.js?v=9b347b27f364';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=9b347b27f364';
-import {symbol} from './symbols.js?v=9b347b27f364';
-import {emblem} from './nest-emblem.js?v=9b347b27f364';
-import {parts as lessonParts,partsOf} from './nest-guide.js?v=9b347b27f364';
-import {picture} from './nest-guide-art.js?v=9b347b27f364';
-import {petNames} from './pet-names.js?v=9b347b27f364';
-import {places} from './places.js?v=9b347b27f364';
-import {shares} from './nest-share.js?v=9b347b27f364';
-import {fest} from './nest-fest.js?v=9b347b27f364';
-import {money} from './format.js?v=9b347b27f364';
-import {versus} from './versus.js?v=9b347b27f364';
+import {hasTint,hasWood} from './nest-models.js?v=6affde55c18f';
+import {useOf} from './nest-use.js?v=6affde55c18f';
+import {isRow} from './nest-rows.js?v=6affde55c18f';
+import {airWords,nextSky} from './nest-weather.js?v=6affde55c18f';
+import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=6affde55c18f';
+import {ic} from './art.js?v=6affde55c18f';
+import {isStair,levelForFloor,levelForStorey,rails,tall,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js?v=6affde55c18f';
+import {bySquare,comfortOf,nextComfort,shortFloor,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=6affde55c18f';
+import {manors} from './nest-manors.js?v=6affde55c18f';
+import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js?v=6affde55c18f';
+import {byPrice,kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=6affde55c18f';
+import {gradeNames} from './nest-grades.js?v=6affde55c18f';
+import {gradeName} from './grade-name.js?v=6affde55c18f';
+import {isSpecial} from './nest-spells.js?v=6affde55c18f';
+import {shelfIds} from './nest-special.js?v=6affde55c18f';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=6affde55c18f';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=6affde55c18f';
+import {sets,goals} from './nest-treasure.js?v=6affde55c18f';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=6affde55c18f';
+import {symbol} from './symbols.js?v=6affde55c18f';
+import {emblem} from './nest-emblem.js?v=6affde55c18f';
+import {parts as lessonParts,partsOf} from './nest-guide.js?v=6affde55c18f';
+import {picture} from './nest-guide-art.js?v=6affde55c18f';
+import {petNames} from './pet-names.js?v=6affde55c18f';
+import {places} from './places.js?v=6affde55c18f';
+import {shares} from './nest-share.js?v=6affde55c18f';
+import {fest} from './nest-fest.js?v=6affde55c18f';
+import {money} from './format.js?v=6affde55c18f';
+import {versus} from './versus.js?v=6affde55c18f';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  moon:'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z',
@@ -517,10 +518,11 @@ export function manorPage(state,user,m){
 const portalLink='<button data-do="portals">'+icon('star')+'Hiệu&nbsp;ứng Tele</button>';
 export function portalShop(state,user,key){
  const owned=k=>k==='mist'||state.portals.includes(k),active=state.portal===key,q=portals[key];
- const shelf=p=>p.myth?2:p.grand?1:0,options=n=>Object.entries(portals).filter(([,p])=>shelf(p)===n).sort((a,b)=>byPrice(a[1],b[1])).map(([k,p])=>'<button data-portal="'+k+'"'+(n?' class="grand"':'')+' aria-pressed="'+(key===k)+'"><b>'+p.name+'</b>'+
+ // One list for all, from the plainest down to the rarest. The colour of the name is its rank.
+ const options=Object.entries(portals).sort(([,a],[,b])=>a.rank-b.rank||byPrice(a,b)).map(([k,p])=>'<button data-portal="'+k+'" aria-pressed="'+(key===k)+'">'+gradeName(p.rank,p.name)+
   (state.portal===k?'<small>Đang dùng</small>':owned(k)?'<small>'+(k==='mist'?'Miễn phí':'Đã có')+'</small>':tag(p))+'</button>').join('');
  const label=active?'Đang dùng':owned(key)?'Trang bị':canPay(q,user)?'Mua và dùng · '+priceOf(q):'Thiếu '+amount(lacks(q,user),kindOf(q));
- return sheet('Hiệu ứng Tele','<div class="nsPortals"><div class="nsSample"><canvas aria-hidden="true"></canvas><b>'+q.name+'</b></div><div class="nsChoices" role="group" aria-label="Chọn mẫu Tele"><h3>'+icon('star')+'Thần thoại</h3>'+options(2)+'<h3>'+icon('star')+'Siêu phẩm</h3>'+options(1)+'<h3>Hiệu ứng khác</h3>'+options(0)+'</div>'+
+ return sheet('Hiệu ứng Tele','<div class="nsPortals"><div class="nsSample"><canvas aria-hidden="true"></canvas>'+gradeName(q.rank,q.name,true)+'</div><div class="nsChoices" role="group" aria-label="Chọn mẫu Tele">'+options+'</div>'+
   '<p class="nsBalance">'+amount(user.coins)+' '+amount(user.gems||0,'gem')+'<span>Mua một lần</span></p></div>',
   '<button class="go" data-do="equipPortal"'+(active||!owned(key)&&!canPay(q,user)?' disabled':'')+'>'+label+'</button>')
 }

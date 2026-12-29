@@ -1,9 +1,9 @@
-import {mixer} from './score.js?v=9b347b27f364';
-import {soundBank,takesOf} from './sound-bank.js?v=9b347b27f364';
-import {deck} from './sound-chance.js?v=9b347b27f364';
-import {cue} from './sound-cues.js?v=9b347b27f364';
-import {sceneAir} from './sound-scene.js?v=9b347b27f364';
-import {keyboard} from './sound-keys.js?v=9b347b27f364';
+import {mixer} from './score.js?v=6affde55c18f';
+import {soundBank,takesOf} from './sound-bank.js?v=6affde55c18f';
+import {deck} from './sound-chance.js?v=6affde55c18f';
+import {cue} from './sound-cues.js?v=6affde55c18f';
+import {sceneAir} from './sound-scene.js?v=6affde55c18f';
+import {keyboard} from './sound-keys.js?v=6affde55c18f';
 
 // Anything the player can press. They all share one sound, heard only when the
 // press itself did not already make a more telling one.
