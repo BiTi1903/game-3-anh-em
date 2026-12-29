@@ -29,7 +29,7 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 
 - Bài test Tổ Ấm "A new owner picks a home" trượt vào hôm món theo mùa nằm ngay lối đi, đếm 1/5 thay vì 0/5.
 - Bài test Tổ Ấm "Nothing lies over a button" ở 568 x 320 có lúc trượt vì lời mời ngắm thú che cây đàn, tùy giờ chạy.
-- Ba bài test giao diện Tổ Ấm trượt sẵn trên `main`: "Everything can be seen in the home before it is bought", "With the roof on the whole house fits the picture" và "The hearts on a card are the hearts the home wins" (beanbag).
+- Bài test Tổ Ấm "The hearts on a card are the hearts the home wins" trượt sẵn trên `main` (beanbag).
 - Máy ảo dựng nhà Tổ Ấm vẫn có khung dài 93 đến 140 ms.
 - Tổ Ấm mất khoảng 4 giây để vào trên máy giả lập chậm 4 lần, có màn tải che.
 - Nhiều tệp CSS đè nhau theo thứ tự nạp, xem [interface.md](docs/modules/interface.md).
