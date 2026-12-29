@@ -435,8 +435,8 @@ export const walls=[
  paper('Kẹo que','candy','#fff4f6','#ff86ac',900,5),paper('Rừng đom đóm','forest','#17363f','#ffe88a',1400,6),paper('Băng pha lê','ice','#bfe3f8','#ffffff',1900,7),
  paper('Sơn mài sen vàng','lacquer','#2b1210','#e2a842',2600,8),paper('Sóng vàng','scales','#12605f','#f0c869',3400,9),paper('Nhung nút ngọc','tufted','#5a2a78','#f4d9ff',5000,10),
  // `cap` is what the top and the foot of such a wall are made of.
- {...grand('kinh',paper('Vách kính trong suốt','clearpane','#cfeaf5','#39424e',3000,5)),cap:[0x39424e,'metal']},{...grand('colau',paper('Đá lâu đài leo hồng','keep','#f8e6dc','#ee86a4',3000,7)),cap:[0xf6d9d6,'satin']},
- {...grand('hoanggia',paper('Cẩm thạch hoàng cung','court','#f7f0e2','#e0aa3e',4000,9)),cap:[0xf0bd4e,'metal']},{...grand('phale',paper('Vách pha lê','facets','#55aef0','#dc7cea',5000,8)),cap:[0xe4ecf8,'metal']},
+ {...grand('kinh',paper('Vách kính trong suốt','clearpane','#a9dcf0','#39424e',3000,5)),cap:[0x39424e,'metal']},{...grand('colau',paper('Đá lâu đài leo hồng','keep','#f8e6dc','#ee86a4',3000,7)),cap:[0xf6d9d6,'satin']},
+ {...grand('hoanggia',paper('Cẩm thạch hoàng cung','court','#f7f0e2','#e0aa3e',4000,9)),cap:[0xf0bd4e,'metal']},{...grand('phale',paper('Vách pha lê','facets','#a6d8f6','#dc7cea',5000,8)),cap:[0xe4ecf8,'metal']},
  {...grand('nganha',paper('Đá đêm sao vàng','firmament','#1f1d56','#ecbf5c',5000,10)),cap:[0xe8b850,'metal']},
  {...grand('longcung',paper('Khảm xà cừ long cung','nacre','#e4f7fb','#e2ad45',6000,11)),cap:[0xf0bd4e,'metal']},{...grand('thiencung',paper('Bạch ngọc phượng hoàng','phoenixcourt','#fff3df','#d9482f',6000,12)),cap:[0xf0bd4e,'metal']}
 ];
@@ -454,7 +454,7 @@ export const floors=[
  paper('Gạch dát vàng','goldtile','#d2911f','#7c4a0c',3600,9),paper('Mây bồng','cloudbed','#dcecff','#ffffff',5200,10),
  paper('Gạch terrazzo','terrazzo','#f5eee6','#d4605f'),paper('Gạch khối lập phương','cubes','#f4eee4','#6f8aa3',560,4),paper('Lục giác viền vàng','hexgold','#f7f4f0','#d6a548',980,5),
  paper('Gạch men lam Bát Tràng','porcelain','#f6f9fd','#2756a6',1300,6),paper('Gạch vảy ngọc trai','pearlscale','#7fd8cf','#d8a94c',1800,7),paper('Gạch sao Địa Trung Hải','zellige','#f0dcb4','#0f7672',2200,8),paper('Gạch cực quang','aurora','#141c4a','#4dffb8',4400,10),
- grand('longcung',paper('Sàn sóng ngọc trai','tidepearl','#58d3dc','#f1c35a',6000,11)),grand('thiencung',paper('Sàn sen lửa','sunlotus','#fff1da','#e0523a',6000,12))
+ grand('longcung',paper('Sàn sóng ngọc trai','tidepearl','#c6e3df','#f1c35a',6000,11)),grand('thiencung',paper('Sàn sen lửa','sunlotus','#fff1da','#e0523a',6000,12))
 ];
 // How the roof rises from its edge. The outline follows the walls.
 export const roofs=[

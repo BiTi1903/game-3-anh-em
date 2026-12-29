@@ -89,7 +89,7 @@ export function texture(canvas){
 }
 // Rich floors calm down from far away, so that small pieces and steps stand out. Near the
 // player the picture is whole: only its smaller copies move towards their mean colour.
-const busy={sunlotus:.5,tidepearl:.36};
+const busy={sunlotus:.5,tidepearl:.15};
 export function calmer(t,k){
  const mean=document.createElement('canvas').getContext('2d',{willReadFrequently:true});mean.canvas.width=mean.canvas.height=1;mean.imageSmoothingQuality='high';mean.drawImage(shrunk(t.image,8),0,0,1,1);
  const [r,g,b]=mean.getImageData(0,0,1,1).data,list=[t.image];
