@@ -1,7 +1,7 @@
 // Nose, mouth and the joke glasses.
-import * as T from './three.module.min.js?v=aaf572c89171';
-import {espresso,group,ivory,navy,peach,pi} from './model-colors.js?v=aaf572c89171';
-import {makeup} from './closet.js?v=aaf572c89171';
+import * as T from './three.module.min.js?v=516e6c66f00f';
+import {espresso,group,ivory,navy,peach,pi} from './model-colors.js?v=516e6c66f00f';
+import {makeup} from './closet.js?v=516e6c66f00f';
 
 export function chefFace(kit,who){
  const {ball,badge,mesh,bar,box,ring,orb}=kit;

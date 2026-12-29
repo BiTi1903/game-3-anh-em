@@ -1,10 +1,11 @@
 // The panel for work in the home: the shelves of the shop, the tools of the builder and the paints.
-import {items,levels,levelForFloor} from './nest-data.js?v=aaf572c89171';
-import {lotOf,storey} from './nest-rules.js?v=aaf572c89171';
-import {ladders} from './nest-ladder.js?v=aaf572c89171';
-import * as view from './nest-view.js?v=aaf572c89171';
-import {icon,money} from './nest-view.js?v=aaf572c89171';
-import {kindOf,units} from './nest-price.js?v=aaf572c89171';
+import {deeper} from './nest-fronts.js?v=516e6c66f00f';
+import {items,levels,levelForFloor} from './nest-data.js?v=516e6c66f00f';
+import {lotOf,storey} from './nest-rules.js?v=516e6c66f00f';
+import {ladders} from './nest-ladder.js?v=516e6c66f00f';
+import * as view from './nest-view.js?v=516e6c66f00f';
+import {icon,money} from './nest-view.js?v=516e6c66f00f';
+import {kindOf,units} from './nest-price.js?v=516e6c66f00f';
 
 const tools=[['room','Phòng'],['deck','Sân thượng'],['join','Nối'],['wall','Tường'],['door','Cửa'],['tile','Nền'],['roof','Mái'],['ground','Đất'],['path','Lối đi'],['erase','Xóa']];
 export function nestDrawer(app){
@@ -62,6 +63,8 @@ export function nestDrawer(app){
  function visitShelf(tab){
   const scene=ui.scene,{f}=scene.view,area=scene.rooms(f),g=scene.goal;
   if(['kho','bau','can'].includes(tab))return;
+  // Whoever decorates the terraces in front of the gate stays there while choosing.
+  if(!f&&tab!=='xe'&&deeper(lotOf(ui.level))&&g.z>lotOf(ui.level).d/2+.8){scene.set({out:false});return}
   const outdoor=['canh','ho','xe','vuon'].includes(tab),match=ui.home.items.filter(it=>it.f===f&&
    view.onShelf(tab,it.id));
   const distance=it=>Math.hypot(it.x-g.x,it.z-g.z);

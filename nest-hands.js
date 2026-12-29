@@ -1,9 +1,11 @@
-import {isStair,levelForFloor,levelForStorey,items,openings,rideSpeed} from './nest-data.js?v=aaf572c89171';
-import {isRow,join} from './nest-rows.js?v=aaf572c89171';
-import {beyond,holds,inside,isDrape,keepOn,outside,placesOf,under} from './nest-tops.js?v=aaf572c89171';
-import {kindAt,storePieces,sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey,stairCells,stairStep,shortFloor} from './nest-rules.js?v=aaf572c89171';
-import {walkways} from './nest-walk.js?v=aaf572c89171';
-import {canSwim,seamless} from './nest-basins.js?v=aaf572c89171';
+import {isStair,levelForFloor,levelForStorey,items,openings,rideSpeed} from './nest-data.js?v=516e6c66f00f';
+import {isRow,join} from './nest-rows.js?v=516e6c66f00f';
+import {beyond,holds,inside,isDrape,keepOn,outside,placesOf,under} from './nest-tops.js?v=516e6c66f00f';
+import {kindAt,storePieces,sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey,stairCells,stairStep,shortFloor} from './nest-rules.js?v=516e6c66f00f';
+import {walkways} from './nest-walk.js?v=516e6c66f00f';
+import {canSwim,seamless} from './nest-basins.js?v=516e6c66f00f';
+import {overgrown} from './nest-ways.js?v=516e6c66f00f';
+import {fits,frontAt,frontSeat} from './nest-fronts.js?v=516e6c66f00f';
 // The hands of the builder: where a piece settles when it is let go, and what a
 // drag over the ground builds or takes away. No drawing here.
 export const step=.25;
@@ -71,7 +73,7 @@ export function settle(home,it,x,z,{free=false,exact=false,lot,skip,marks}={}){
   if(joined){const {post,...at}=joined;marks?.push({post});return Object.assign(it,at)}
   // The first fence of a row keeps its posts on half metres, so that two rows can meet.
   const grid=free||q.kind==='t'&&it.y>.04?.05:row&&it.r%90===0&&it.s===100?.5:step;it.x=snap(x,grid);it.z=snap(z,grid);
-  if(grid===.5&&lot){if(Math.abs(it.x)>lot.w/2-.1)it.x-=Math.sign(it.x)*.5;if(Math.abs(it.z)>lot.d/2-.1)it.z-=Math.sign(it.z)*.5}
+  if(grid===.5&&lot&&!frontAt(lot,it.x,it.z)){if(Math.abs(it.x)>lot.w/2-.1)it.x-=Math.sign(it.x)*.5;if(Math.abs(it.z)>lot.d/2-.1)it.z-=Math.sign(it.z)*.5}
   const square=it.r%90===0,p=footprint(it),list=mates(home,it,skip),beside=new Map();let bx=free?.1:.32,bz=bx,nx=null,nz=null;
   if((q.kind==='f'||q.kind==='r')&&square){
    for(const w of home.floors[it.f].walls.values())for(const side of [-1,1]){
@@ -105,6 +107,8 @@ export function settle(home,it,x,z,{free=false,exact=false,lot,skip,marks}={}){
   if(nx!==null)it.x=nx;else if(lx){it.x=lx.to;marks?.push({x:lx.line,z:[lx.o.z,z]})}
   if(nz!==null)it.z=nz;else if(lz){it.z=lz.to;marks?.push({z:lz.line,x:[lz.o.x,x]})}
  }
+ const front=lot&&!it.f&&['f','r','t'].includes(q.kind)&&!isStair(it.id)&&!Object.hasOwn(rideSpeed,it.id)&&frontSeat(lot,it.x,it.z,q.kind==='f'?footprint(it):{half:0,deep:0});
+ if(front){it.x=Math.round(front.x*100)/100;it.z=Math.round(front.z*100)/100;return it}
  if(lot){const edgeX=lot.w/2-.1,edgeZ=lot.d/2-.1;it.x=clamp(it.x,-edgeX,edgeX);it.z=clamp(it.z,-edgeZ,edgeZ)}
  return it
 }
@@ -163,7 +167,12 @@ export const vehicleFloor=(id,f)=>f&&Object.hasOwn(rideSpeed,id)?'Đặt xe ở 
 export function trouble(home,it,level,existing=false){
  if(!existing&&vehicleFloor(it.id,it.f))return vehicleFloor(it.id,it.f);
  const lot=lotOf(level),wall=kindAt(it)==='w',x=Math.floor(it.x),z=Math.floor(it.z);
- if(!inLot(lot,x,z)&&!wall)return 'Chỗ này nằm ngoài khu đất.';
+ const front=!it.f&&!wall&&frontAt(lot,it.x,it.z);
+ if(!inLot(lot,x,z)&&!wall){
+  if(!front)return 'Chỗ này nằm ngoài khu đất.';
+  if(isStair(it.id)||Object.hasOwn(rideSpeed,it.id))return 'Đảo vườn chỉ để đồ trang trí. Đặt '+(isStair(it.id)?'cầu thang trong nhà':'xe trong sân')+' nhé.';
+  return !existing&&kindAt(it)==='f'&&!fits(front,it.x,it.z,footprint(it))?'Món này to hơn chỗ trống ở đây. Dời vào giữa đảo vườn hoặc chọn món nhỏ hơn.':''
+ }
  if(isStair(it.id)&&it.f+1>=lot.floors)return stairFloor(level,it.f);
  if(wall){
   if(!wallBehind(home,it))return 'Món này cần một bức tường.';
@@ -218,6 +227,8 @@ export function openSpot(home,it,x,z,level,front){
  // What is taller than a storey belongs under the sky.
  const garden=c=>c.every(q=>q&&!q.inside),yard={x,z};if(front)for(let n=0;n<24&&rooms.at(yard.x,yard.z)?.inside;n++){yard.x+=front.x*.5;yard.z+=front.z*.5}
  const passes=[...items[it.id].h*it.s/100>storey+.1?[garden]:[],c=>c.every(q=>q===here),c=>c[0]?.inside&&c.every(q=>q===c[0]),garden,()=>true],from={x,z};
+ // In front of the gate first where nothing grows, so that a garden stays whole.
+ if(!here)passes.unshift(c=>c.every(q=>!q)&&!c.wild);
  if(isStair(it.id)&&home.floors[it.f+1]?.tiles.size){
   const fits=stairSite(home,it,level);
   passes.unshift(c=>c.every(q=>q===c[0])&&fits(tried))
@@ -227,12 +238,12 @@ export function openSpot(home,it,x,z,level,front){
  // otherwise hold up the picture.
  const known=new Map(),span=footprint(it),far0=Math.min(span.half,span.deep)-1.5;
  function look(X,Z,r){
-  if(Math.abs(X)>lot.w/2-far0||Math.abs(Z)>lot.d/2-far0)return null;
+  if((Math.abs(X)>lot.w/2-far0||Math.abs(Z)>lot.d/2-far0)&&!frontAt(lot,X,Z))return null;
   const key=X+','+Z+','+r;if(known.has(key))return known.get(key);
   settle(home,Object.assign(tried,{r}),X,Z,{lot});
   const p=footprint(tried,-.02),corners=[[-1,-1],[1,-1],[-1,1],[1,1],[0,0]].map(([i,j])=>[tried.x+p.half*i,tried.z+p.deep*j]);
-  const ok=!corners.some(c=>!inLot(lot,Math.floor(c[0]),Math.floor(c[1])))&&!(items[it.id].kind==='f'&&others.some(o=>clash(tried,o)))&&!trouble(home,tried,level);
-  const found=ok?{x:tried.x,z:tried.z,r:tried.r,rooms:corners.map(c=>rooms.at(...c))}:null;
+  const ok=(!!frontAt(lot,tried.x,tried.z)||!corners.some(c=>!inLot(lot,Math.floor(c[0]),Math.floor(c[1]))))&&!(items[it.id].kind==='f'&&others.some(o=>clash(tried,o)))&&!trouble(home,tried,level);
+  const found=ok?{x:tried.x,z:tried.z,r:tried.r,rooms:corners.map(c=>rooms.at(...c))}:null;if(found&&!here)found.rooms.wild=overgrown(home,level,tried);
   known.set(key,found);return found
  }
  for(const fits of passes)for(let ring=0;ring<30;ring++){

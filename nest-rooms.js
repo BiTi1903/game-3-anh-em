@@ -1,10 +1,10 @@
 // Rooms built for guests: taking one, handing it over and the way home.
-import {gameDate} from './clock.js?v=aaf572c89171';
-import {jobs} from './nest-data.js?v=aaf572c89171';
-import {decode,encode,gainSkin,hasSkin,lotOf} from './nest-rules.js?v=aaf572c89171';
-import {findDraft,forgetDraft,isVip,jobOfDay,jobReady,jobRoom,judge,keepDraft,levelOf,newJobs,payOf} from './nest-orders.js?v=aaf572c89171';
-import {rankOpen,ranks} from './nest-vip.js?v=aaf572c89171';
-import * as view from './nest-view.js?v=aaf572c89171';
+import {gameDate} from './clock.js?v=516e6c66f00f';
+import {jobs} from './nest-data.js?v=516e6c66f00f';
+import {decode,encode,gainSkin,hasSkin,lotOf} from './nest-rules.js?v=516e6c66f00f';
+import {findDraft,forgetDraft,isVip,jobOfDay,jobReady,jobRoom,judge,keepDraft,levelOf,newJobs,payOf} from './nest-orders.js?v=516e6c66f00f';
+import {rankOpen,ranks} from './nest-vip.js?v=516e6c66f00f';
+import * as view from './nest-view.js?v=516e6c66f00f';
 
 export function nestRooms(app){
  const {ui,user,save,tone,toast,drafts,free,vip,recheck,picture,teach,setMode,enterMine,drop,openSheet,shut}=app;
@@ -13,7 +13,7 @@ export function nestRooms(app){
   shut();drop();app.closeReview();ui.built=false;ui.passed=[];
   const job=jobs[i],hard=isVip(i);ui.ctx={kind:'job',job,i};ui.level=levelOf(job);
   if(fresh){forgetDraft(user,i);save(900)}ui.unsaved=false;ui.ask='';
-  ui.home=hard?findDraft(user,i,job)||jobRoom(job):drafts[i]?decode(drafts[i],{level:ui.level}):jobRoom(job);ui.last=picture();ui.past=[];ui.ahead=[];ui.score=null;
+  ui.home=hard?findDraft(user,i,job)||jobRoom(job):drafts[i]?decode(drafts[i],{level:ui.level}):jobRoom(job);ui.home.level=ui.level;ui.last=picture();ui.past=[];ui.ahead=[];ui.score=null;
   ui.scene.leave();ui.scene.live(false,false);ui.onFloor=0;ui.scene.set({f:0,out:false});ui.scene.load(ui.home,ui.level);ui.scene.setAir({hour:job.hour==='mua'?'sang':job.hour||'sang',sky:job.hour==='mua'?'mua':'nang',season:null},{now:true,calm:false});ui.mode='deco';
   const k=Math.max(job.size[0]/lotOf(ui.level).w,job.size[1]/lotOf(ui.level).d)*1.25;setMode('deco','new');ui.scene.frameAll({k:Math.min(1,k),yaw:.62,pitch:.86,now:true});openSheet('brief');tone('bloom');teach('job')
  }

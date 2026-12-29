@@ -1,13 +1,18 @@
-import {isStair,items} from './nest-data.js?v=aaf572c89171';
-import {gates} from './nest-special.js?v=aaf572c89171';
-import {lotOf,risen,cell,isDoor,footprint,covers,holesOf,stairStep,storey,groundAt,kindAt} from './nest-rules.js?v=aaf572c89171';
+import {isStair,items} from './nest-data.js?v=516e6c66f00f';
+import {gates} from './nest-special.js?v=516e6c66f00f';
+import {deeper,footing,planted,frontsOf} from './nest-fronts.js?v=516e6c66f00f';
+import {themeOf} from './nest-ways.js?v=516e6c66f00f';
+import {lotOf,risen,cell,isDoor,footprint,covers,holesOf,stairStep,storey,groundAt,kindAt} from './nest-rules.js?v=516e6c66f00f';
 // Where feet can go. Each metre is four steps wide; stairs join the floors.
 const Q=4,rim=1.4;
 export function walkways(home,level){
- const lot=lotOf(level),X=-lot.w/2-rim,Z=-lot.d/2-rim,W=Math.round((lot.w+rim*2)*Q),D=Math.round((lot.d+rim*2)*Q),size=W*D,rows=risen(home,level);
+ const lot=lotOf(level),X=-lot.w/2-rim,Z=-lot.d/2-rim,W=Math.round((lot.w+rim*2)*Q),D=Math.round((lot.d+rim*2+deeper(lot))*Q),size=W*D,rows=risen(home,level);
  const shut=new Uint8Array(size*rows),links=new Map();
  const id=(f,x,z)=>{const i=Math.floor((x-X)*Q),j=Math.floor((z-Z)*Q);return i<0||j<0||i>=W||j>=D||f<0||f>=rows?-1:f*size+j*W+i};
  const spot=n=>({f:Math.floor(n/size),x:X+(n%size%W+.5)/Q,z:Z+(Math.floor(n%size/W)+.5)/Q});
+ // The two terraces in front of the gate, each behind a gap in the fence.
+ if(deeper(lot)){const theme=themeOf(home),wild=Object.fromEntries(frontsOf(lot).map(t=>[t.side,planted(home,t.side)&&theme]));
+  for(let j=Math.floor((lot.d/2+1-Z)*Q);j<D;j++)for(let i=0;i<W;i++){const x=X+(i+.5)/Q;if(footing(lot,home.bare?1:level,wild[x<0?-1:1],x,Z+(j+.5)/Q)===false)shut[j*W+i]=1}}
  const holes=[];
  for(let f=0;f<rows;f++){
   const at=home.floors[f],gone=holes[f]=holesOf(home,f);

@@ -1,12 +1,14 @@
 // The piece in hand: taking it, trying it, turning and sizing it, buying it and putting it away.
-import {seamless} from './nest-basins.js?v=aaf572c89171';
-import {isStair,items} from './nest-data.js?v=aaf572c89171';
-import {most,addItem,kindAt,storePieces,fromStore,lotOf,placed,wallHigh} from './nest-rules.js?v=aaf572c89171';
-import {inRoom,lent} from './nest-orders.js?v=aaf572c89171';
-import {isPrize,mayBuy,placeOf} from './nest-ladder.js?v=aaf572c89171';
-import {carry,hangUp,headOf,onCeiling,openSpot,openTop,openWall,ridersOf,settle,spotOf,takeDown,trouble,vehicleFloor,stairFloor} from './nest-hands.js?v=aaf572c89171';
-import * as view from './nest-view.js?v=aaf572c89171';
-import {extend,isRow,swing} from './nest-rows.js?v=aaf572c89171';
+import {seamless} from './nest-basins.js?v=516e6c66f00f';
+import {isStair,items} from './nest-data.js?v=516e6c66f00f';
+import {most,addItem,kindAt,storePieces,fromStore,lotOf,placed,wallHigh} from './nest-rules.js?v=516e6c66f00f';
+import {inRoom,lent} from './nest-orders.js?v=516e6c66f00f';
+import {isPrize,mayBuy,placeOf} from './nest-ladder.js?v=516e6c66f00f';
+import {carry,hangUp,headOf,onCeiling,openSpot,openTop,openWall,ridersOf,settle,spotOf,takeDown,trouble,vehicleFloor,stairFloor} from './nest-hands.js?v=516e6c66f00f';
+import * as view from './nest-view.js?v=516e6c66f00f';
+import {clearFront} from './nest-fronts.js?v=516e6c66f00f';
+import {overgrown} from './nest-ways.js?v=516e6c66f00f';
+import {extend,isRow,swing} from './nest-rows.js?v=516e6c66f00f';
 
 // What changes the building around it: stairs open the floor above, a pool without a rim opens the railing.
 const reshapes=it=>isStair(it.id)||it.f>0&&seamless(it.id);
@@ -59,7 +61,10 @@ export function nestHeld(app){
   if(out)hint('inside');else if(free()&&find('.nsHint').dataset.stay)find('.nsHint').hidden=true
  }
  function after(it){
-  reshapes(it)?ui.scene.refresh('floors','walls','items'):ui.scene.refresh('items');ui.wasAt=spotOf(it);if(!ui.ghost)done();glow();if(ui.held===it)drawer()
+  reshapes(it)?ui.scene.refresh('floors','walls','items'):ui.scene.refresh('items');ui.wasAt=spotOf(it);
+  const side=ui.ghost?0:overgrown(ui.home,ui.level,it);
+  if(side){clearFront(ui.home,side);ui.scene.refresh('ground');toast('Đã dọn vườn có sẵn bên '+(side<0?'trái':'phải')+' để đặt đồ.')}
+  if(!ui.ghost)done();glow();if(ui.held===it)drawer()
  }
  function pick(id){
   const q=items[id],stock=(ui.state.own[id]||0)-(placed(ui.home)[id]||0),borrow=free();

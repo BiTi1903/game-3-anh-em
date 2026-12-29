@@ -1,19 +1,19 @@
-import {kit,shade} from './nest-kit.js?v=aaf572c89171';
-import {items,rideSpeed,tints,woods} from './nest-data.js?v=aaf572c89171';
-import {trim} from './nest-stars.js?v=aaf572c89171';
-import {isRow} from './nest-rows.js?v=aaf572c89171';
-import {wonders} from './nest-wonders.js?v=aaf572c89171';
-import {tourers} from './nest-cars.js?v=aaf572c89171';
-import {supers} from './nest-supers.js?v=aaf572c89171';
-import {outdoor} from './nest-outdoor.js?v=aaf572c89171';
-import {cuts} from './nest-cuts.js?v=aaf572c89171';
-import {jewels} from './nest-jewels.js?v=aaf572c89171';
-import {instruments} from './nest-instruments.js?v=aaf572c89171';
-import {scenery} from './nest-scenery.js?v=aaf572c89171';
-import {pools} from './nest-pools.js?v=aaf572c89171';
-import {regal} from './nest-regal.js?v=aaf572c89171';
-import {cosy} from './nest-cosy.js?v=aaf572c89171';
-import {treats} from './nest-treats.js?v=aaf572c89171';
+import {kit,shade} from './nest-kit.js?v=516e6c66f00f';
+import {items,rideSpeed,tints,woods} from './nest-data.js?v=516e6c66f00f';
+import {trim} from './nest-stars.js?v=516e6c66f00f';
+import {isRow} from './nest-rows.js?v=516e6c66f00f';
+import {wonders} from './nest-wonders.js?v=516e6c66f00f';
+import {tourers} from './nest-cars.js?v=516e6c66f00f';
+import {supers} from './nest-supers.js?v=516e6c66f00f';
+import {outdoor} from './nest-outdoor.js?v=516e6c66f00f';
+import {cuts} from './nest-cuts.js?v=516e6c66f00f';
+import {jewels} from './nest-jewels.js?v=516e6c66f00f';
+import {instruments} from './nest-instruments.js?v=516e6c66f00f';
+import {scenery} from './nest-scenery.js?v=516e6c66f00f';
+import {pools} from './nest-pools.js?v=516e6c66f00f';
+import {regal} from './nest-regal.js?v=516e6c66f00f';
+import {cosy} from './nest-cosy.js?v=516e6c66f00f';
+import {treats} from './nest-treats.js?v=516e6c66f00f';
 // How every piece of Tổ Ấm looks. A model faces +z, stands on y=0 and fits the
 // size in nest-data.js. `a` is the colour a player may change, `w` its wood.
 const W=0xfbf7f0,K=0x3b3a42,cream=0xffefd6,G=[0xf0b94a,'metal'],S=[0xc9d1d8,'metal'],D=[0x5c626c,'metal'],leaf1=0x5fae62,leaf2=0x3f8a55,leaf3=0x8bc96b,bark=0x8a5f3e,soil=0x6b4a35,clayPot=0xd98d62,red=0xd8453d,sun=0xffcf4d;

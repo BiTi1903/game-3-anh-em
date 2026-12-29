@@ -1,5 +1,6 @@
-import {skins,levels,maxFloors} from './nest-data.js?v=aaf572c89171';
-import {encodePath} from './nest-paths.js?v=aaf572c89171';
+import {skins,levels,maxFloors} from './nest-data.js?v=516e6c66f00f';
+import {encodePath} from './nest-paths.js?v=516e6c66f00f';
+import {frontAt,frontsOf} from './nest-fronts.js?v=516e6c66f00f';
 // How a plan of Tổ Ấm is written down: walls, floors and pieces, and how often each
 // finish is used. nest-rules.js and nest-manors.js both stand on this file, and it
 // needs neither of them.
@@ -8,7 +9,7 @@ export const edge=(x,z,d)=>cell(x,z)*2+d;
 export const int=(v,a,b,other=a)=>Number.isInteger(v)&&v>=a&&v<=b?v:other;
 export const lotOf=level=>levels[int(level,1,levels.length,1)-1];
 let serial=1;
-export const emptyHome=()=>({floors:Array.from({length:maxFloors},()=>({walls:new Map(),tiles:new Map()})),items:[],stored:[],roof:[0,0],ground:0,rail:0,bare:0,way:0,path:null});
+export const emptyHome=()=>({floors:Array.from({length:maxFloors},()=>({walls:new Map(),tiles:new Map()})),items:[],stored:[],roof:[0,0],ground:0,rail:0,bare:0,cleared:0,way:0,path:null});
 export function addItem(home,id,o={}){
  const it={n:serial++,id,f:0,x:0,z:0,y:0,r:0,c:0,s:100,off:0,...o};home.items.push(it);return it
 }
@@ -18,6 +19,10 @@ export function setWall(home,f,x,z,d,o={}){
 }
 export const setTile=(home,f,x,z,id)=>home.floors[f].tiles.set(cell(x,z),{x,z,id});
 
+// A piece on a terrace in front of the gate is measured from there, because the next
+// level moves the terrace: floor -1 is the left one, -2 the right one.
+const spotIn=(home,i)=>{const t=home.level&&!i.f&&frontAt(lotOf(home.level),i.x,i.z);return [t?t.side<0?-1:-2:i.f,Math.round((i.x-(t?t.x:0))*100),Math.round((i.z-(t?t.z:0))*100)]};
+export const frontOf=(level,f)=>frontsOf(lotOf(level)).find(t=>t.side===(f===-1?-1:f===-2?1:0));
 // Compact and plain: this is what a profile stores.
 export function encode(home){
  const lights=home.items.flatMap((it,i)=>it.off&&it.relight?[i]:[]);
@@ -25,7 +30,7 @@ export function encode(home){
   ...(lights.length?{lights}:{}),
   ...(home.stored?.length?{stored:home.stored.map(o=>[o.id,o.c,o.s,o.t,o.r,o.off,o.relight?1:0])}:{}),
   f:home.floors.map(q=>({w:[...q.walls.values()].flatMap(w=>[w.x,w.z,w.d,w.a,w.b,w.o]),t:[...q.tiles.values()].flatMap(t=>[t.x,t.z,t.id])})),
-  i:home.items.map(i=>[i.id,i.f,Math.round(i.x*100),Math.round(i.z*100),Math.round(i.y*100),i.r,i.c,i.s,(i.off?1:0)+(i.hung?2:0),...(i.t?[i.t]:[])]),r:home.roof,g:home.ground,...(home.rail?{k:home.rail}:{}),...(home.bare?{b:1}:{}),...(home.way?{p:home.way}:{}),...(home.path?{q:encodePath(home.path)}:{})
+  i:home.items.map(i=>[i.id,...spotIn(home,i),Math.round(i.y*100),i.r,i.c,i.s,(i.off?1:0)+(i.hung?2:0),...(i.t?[i.t]:[])]),r:home.roof,g:home.ground,...(home.rail?{k:home.rail}:{}),...(home.bare?{b:1}:{}),...(home.cleared?{e:home.cleared}:{}),...(home.way?{p:home.way}:{}),...(home.path?{q:encodePath(home.path)}:{})
  }
 }
 // A room, a wall line and a list of furniture in one short script.

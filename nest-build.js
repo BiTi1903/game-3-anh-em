@@ -1,16 +1,17 @@
-import {finish} from './steps.js?v=aaf572c89171';
-import * as T from './three.module.min.js?v=aaf572c89171';
-import {kit,shade} from './nest-kit.js?v=aaf572c89171';
-import {blaze,scallop} from './nest-tower-parts.js?v=aaf572c89171';
-import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=aaf572c89171';
-import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=aaf572c89171';
-import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=aaf572c89171';
-import {seamless} from './nest-basins.js?v=aaf572c89171';
-import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=aaf572c89171';
-import {bodyOf} from './nest-motion.js?v=aaf572c89171';
-import {dress} from './nest-paint.js?v=aaf572c89171';
-import {growRim} from './nest-rim.js?v=aaf572c89171';
-import {growTerraces} from './nest-terraces.js?v=aaf572c89171';
+import {finish} from './steps.js?v=516e6c66f00f';
+import * as T from './three.module.min.js?v=516e6c66f00f';
+import {kit,shade} from './nest-kit.js?v=516e6c66f00f';
+import {blaze,scallop} from './nest-tower-parts.js?v=516e6c66f00f';
+import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=516e6c66f00f';
+import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=516e6c66f00f';
+import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=516e6c66f00f';
+import {seamless} from './nest-basins.js?v=516e6c66f00f';
+import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=516e6c66f00f';
+import {bodyOf} from './nest-motion.js?v=516e6c66f00f';
+import {dress} from './nest-paint.js?v=516e6c66f00f';
+import {growRim} from './nest-rim.js?v=516e6c66f00f';
+import {growTerraces} from './nest-terraces.js?v=516e6c66f00f';
+import {frontsOf,gapOf} from './nest-fronts.js?v=516e6c66f00f';
 // Turns a plan into walls, floors, a roof and the island below it.
 // The top of a wall that is cut low is darker than snow and white tiles behind it.
 const cutTop=0xd3bfa3,half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
@@ -562,7 +563,7 @@ export function* islandSteps(home,level,{low,paint,thin=low}){
   const span=(front?X:Z)-1.35,n=Math.ceil(span*1.25);
   for(let i=0;i<=n;i++){
    const at=span*(2*i/n-1),edge=side*((front?Z:X)-.26-rnd()*.28),x=front?at:edge,z=front?edge:at;
-   if(front&&side>0&&Math.abs(x)<1.65||!front&&Math.abs(z)<1.5)continue;
+   if(front&&side>0&&(Math.abs(x)<1.65||frontsOf(lot).some(t=>Math.abs(x-t.x)<gapOf(t)+.3))||!front&&Math.abs(z)<1.5)continue;
    if(i%4===1){
     for(const [dx,h,col] of [[0,.66,0x6ad5eb],[.18,.4,0xb7a4ff],[-.14,.3,0xa1f9eb]])
      k.lathe(x+dx,-.06,z+dx*.42,[[.09,0],[.11,h*.64],[0,h]],[col,'ice'],5)
@@ -601,9 +602,9 @@ export function* islandSteps(home,level,{low,paint,thin=low}){
  }
  yield;
  const hard=kit(47,thin?.65:.8);out.userData.seats=home.bare?[]:growRim(k,hard,home,level,X,Z,thin);yield;
- if(!home.bare)growTerraces(k,hard,home,level,Z,thin);yield;
+ growTerraces(k,hard,home,level,Z,thin);yield;
  addShapes(out,k,{...paint,solid:paint.leaf||paint.solid},solidOnly);yield;
- if(!home.bare)addShapes(out,hard,paint,solidOnly);
+ addShapes(out,hard,paint,solidOnly);
  return out
 }
 // The rock keeps a little violet light of its own, or it would be black at night.

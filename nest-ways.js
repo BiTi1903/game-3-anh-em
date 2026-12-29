@@ -1,6 +1,7 @@
-import {items,roofs} from './nest-data.js?v=aaf572c89171';
-import {lotOf,cell,isDoor,footprint,covers,kindAt} from './nest-rules.js?v=aaf572c89171';
-import {middle,onLand,pathAt,side,spot,spotAt} from './nest-paths.js?v=aaf572c89171';
+import {items,roofs} from './nest-data.js?v=516e6c66f00f';
+import {lotOf,cell,isDoor,footprint,covers,kindAt} from './nest-rules.js?v=516e6c66f00f';
+import {frontAt,planted,rooted} from './nest-fronts.js?v=516e6c66f00f';
+import {middle,onLand,pathAt,side,spot,spotAt} from './nest-paths.js?v=516e6c66f00f';
 // Where the yard of a home stays green and where the way from the jetty to its front
 // door runs. The way is only looked at: it goes around whatever the player has put
 // down and never takes a spot from anything.
@@ -8,6 +9,13 @@ const G=2,rim=1.4,pathPiece=id=>id==='stones'||id==='ymoonway'||id==='ystreet'||
 // What a home wears outside follows its roof.
 const themes={royal:'royal',palace:'royal',gold:'royal',crystal:'crystal',glass:'modern',sky:'modern',snow:'crystal',astral:'astral',sea:'sea',phoenix:'phoenix',fairy:'fairy',cream:'fairy'};
 export const themeOf=home=>{const r=roofs[home.roof[0]]||roofs[0];return themes[r.look]||(r.form==='curve'||r.form==='hip'?'viet':r.form==='dome'||r.form==='steep'?'fairy':'wood')};
+// What of the garden on a terrace is under a piece: that garden gives way to it.
+export function overgrown(home,level,it){
+ const t=!it.f&&it.y<.3&&['f','r'].includes(kindAt(it))&&frontAt(lotOf(level),it.x,it.z);if(!t||!planted(home,t.side))return 0;
+ const p=footprint(it),theme=themeOf(home);
+ for(let x=-p.half;;x=Math.min(x+.2,p.half)){for(let z=-p.deep;;z=Math.min(z+.2,p.deep)){if(covers(it,it.x+x,it.z+z,.01)&&rooted(theme,t,it.x+x,it.z+z))return t.side;if(z>=p.deep)break}if(x>=p.half)break}
+ return 0
+}
 // Everything on the ground: 1 inside a room, 2 under a piece, 3 on a tile, 4 on a path piece.
 export function yardMap(home,level,rooms,fine=4){
  const lot=lotOf(level),X=-lot.w/2-rim,Z=-lot.d/2-rim,W=Math.round((lot.w+rim*2)*fine),D=Math.round((lot.d+rim*2)*fine),map=new Uint8Array(W*D),tiles=home.floors[0].tiles;

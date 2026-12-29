@@ -1,16 +1,17 @@
-import * as T from './three.module.min.js?v=aaf572c89171';
-import {bridges,items,isStair} from './nest-data.js?v=aaf572c89171';
-import {kit} from './nest-kit.js?v=aaf572c89171';
-import {model} from './nest-models.js?v=aaf572c89171';
-import {bodyOf} from './nest-motion.js?v=aaf572c89171';
-import {islandSteps,buildFloor,buildWalls,buildRoof,lampPicture,dayPicture,tallRule,wallSides,freeGroup} from './nest-build.js?v=aaf572c89171';
-import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=aaf572c89171';
-import {leafy,roofPicture} from './nest-sky.js?v=aaf572c89171';
-import {loadClay} from './nest-sculpt.js?v=aaf572c89171';
-import {buildMeadow,yardGlow} from './nest-meadow.js?v=aaf572c89171';
-import {cornerMesh} from './nest-season.js?v=aaf572c89171';
-import {stageOf} from './nest-finds.js?v=aaf572c89171';
-import {sips} from './nest-loading.js?v=aaf572c89171';
+import * as T from './three.module.min.js?v=516e6c66f00f';
+import {bridges,items,isStair} from './nest-data.js?v=516e6c66f00f';
+import {kit} from './nest-kit.js?v=516e6c66f00f';
+import {model} from './nest-models.js?v=516e6c66f00f';
+import {bodyOf} from './nest-motion.js?v=516e6c66f00f';
+import {islandSteps,buildFloor,buildWalls,buildRoof,lampPicture,dayPicture,tallRule,wallSides,freeGroup} from './nest-build.js?v=516e6c66f00f';
+import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=516e6c66f00f';
+import {leafy,roofPicture} from './nest-sky.js?v=516e6c66f00f';
+import {loadClay} from './nest-sculpt.js?v=516e6c66f00f';
+import {buildMeadow,yardGlow} from './nest-meadow.js?v=516e6c66f00f';
+import {deeper} from './nest-fronts.js?v=516e6c66f00f';
+import {cornerMesh} from './nest-season.js?v=516e6c66f00f';
+import {stageOf} from './nest-finds.js?v=516e6c66f00f';
+import {sips} from './nest-loading.js?v=516e6c66f00f';
 // The islands beside a home and the bridges that lead to them. A home stands in
 // the middle of its own world, so a player who crosses is moved, together with
 // the camera, by the distance between the two homes and never notices.
@@ -116,7 +117,8 @@ function gather(yard){
  })
 }
 // The lamps of a home and its roofs, each painted into a small map from above.
-export const mapBox=lot=>({x:-lot.w/2-1,z:-lot.d/2-1,w:lot.w+2,d:lot.d+2});
+// It reaches over the terraces in front once something stands there.
+export const mapBox=(lot,home)=>({x:-lot.w/2-1,z:-lot.d/2-1,w:lot.w+2,d:lot.d+2+(home.items.some(i=>!i.f&&i.z>lot.d/2+1)?Math.ceil(deeper(lot))+1:0)});
 // Joins the maps of homes that stand side by side. Where no home stands there is
 // no lamp, no shadow and open sky; above its last floor a home repeats that one.
 // tiles: [{map,box,rows}], the first one is always the home in the middle.
@@ -177,7 +179,7 @@ function house(out,{home,level,finds,shine},at,{low,cpu,paint}){
  let whole=false;
  return {
   maps:null,sides:v=>sideOf(v).key,
-  paintMaps(){const box=mapBox(lot);const rows=risen(home,level);this.maps={rows,box,lamp:lampPicture({...home,items:[...home.items,...yardGlow(home,level,rooms[0])]},rows,box,0),roof:roofPicture(home,rows,box,rooms),day:dayPicture(home,rows,box,rooms)}},
+  paintMaps(){const box=mapBox(lot,home);const rows=risen(home,level);this.maps={rows,box,lamp:lampPicture({...home,items:[...home.items,...yardGlow(home,level,rooms[0])]},rows,box,0),roof:roofPicture(home,rows,box,rooms),day:dayPicture(home,rows,box,rooms)}},
   // Until the new pieces are ready the old ones stay. False when nobody waits any more.
   async show(v,{rest,gone,seen}){
    const {build,fill}=wanted(v),names=new Set([...build,...fill].map(q=>q[0]));

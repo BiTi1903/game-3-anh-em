@@ -1,8 +1,9 @@
 // The camera of Tổ Ấm. From above it is a map: the land stays under the fingers
 // that move it. The rear camera turns with the walk. In first person the
 // player looks around from eye height without orbiting the character.
-import {items} from './nest-data.js?v=aaf572c89171';
-import {covers,edge,footprint,kindAt,lean,storey,wallHigh} from './nest-rules.js?v=aaf572c89171';
+import {deeper} from './nest-fronts.js?v=516e6c66f00f';
+import {items} from './nest-data.js?v=516e6c66f00f';
+import {covers,edge,footprint,kindAt,lean,storey,wallHigh} from './nest-rules.js?v=516e6c66f00f';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=(dt,rate)=>1-Math.exp(-dt*rate);
 export const turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // How much each camera takes in, in degrees: [screen on its side, held upright].
@@ -72,7 +73,7 @@ export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false
   const w=lots.x[1]-lots.x[0],d=lots.z[1]-lots.z[0],a=Math.abs(Math.cos(goal.yaw)),b=Math.abs(Math.sin(goal.yaw));
   return fits(w*a+d*b+4,w*b+d*a+12)+.5*(w*b+d*a)+7
  };
- const bounds=()=>{const lots=street();if(lots)return lots;const l=lot();return {x:[-l.w/2-1,l.w/2+1],z:[-l.d/2-1,l.d/2+2]}};
+ const bounds=()=>{const lots=street();if(lots)return lots;const l=lot();return {x:[-l.w/2-1,l.w/2+1],z:[-l.d/2-1,l.d/2+Math.max(2,deeper(l)+1.2)]}};
  function limit(){
   if(mode==='first'){goal.pitch=clamp(goal.pitch,-1.25,1.35);goal.dist=0;return}
   if(chase){goal.pitch=clamp(goal.pitch,-.1,1.2);goal.dist=clamp(goal.dist,...reach);return}
