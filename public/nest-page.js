@@ -38,11 +38,15 @@ export function nestPage(app){
  // panels that are closed, too.
  const spots=new Map();
  const nameOf=el=>{const q=Object.entries(el.dataset)[0];return q?'[data-'+q[0]+'="'+q[1]+'"]':''};
- function fill(el,html){
+ // `keep` is a first button that stays as it is: one drawn anew under a finger or a
+ // mouse that is already down never hears its click.
+ function fill(el,html,keep=''){
   if(el.said===html)return;
   const at=document.activeElement,inside=el!==at&&el.contains(at),key=inside&&nameOf(at);
   for(const r of el.querySelectorAll('[data-row]'))spots.set(r.dataset.row,[r.scrollLeft,r.scrollTop]);
-  el.innerHTML=html;el.said=html;
+  const first=keep&&el.firstElementChild;
+  if(first){while(first.nextSibling)first.nextSibling.remove();first.insertAdjacentHTML('afterend',html)}else el.innerHTML=keep+html;
+  el.said=html;
   for(const r of el.querySelectorAll('[data-row]')){const p=spots.get(r.dataset.row);if(p){r.scrollLeft=p[0];r.scrollTop=p[1]}}
   if(!inside)return;
   for(const q of [key,'[data-tool=done]','[aria-pressed=true]','button:enabled']){const to=q&&el.querySelector(q);to?.focus({preventScroll:true});if(to&&document.activeElement===to)return}
@@ -71,12 +75,12 @@ export function nestPage(app){
   const back='<button data-do="back" aria-label="Quay lại">'+icon('back')+'</button>',purse=view.purse(user),more='<button data-do="extras" aria-label="Thêm">'+icon('more')+'</button>';
   if(free()){
    const mark=judge(ui.ctx.job,ui.home),lack=!mark.done&&view.lackOf(mark);
-   fill(head,back+'<button class="nsHome" data-do="brief"><b>'+ui.ctx.job.name+'</b><small>'+(mark.done?view.starRow(mark.stars)+(mark.stars<3?'Thêm sao':''):'Xem lời khách')+'</small></button>'+(lack?'<button class="nsLack" data-do="lack"><b>'+lack.text+'</b><small>'+lack.more+'</small></button>':'<button class="go" data-do="deliver">Giao phòng</button>')+view.needRow(ui.ctx.job,mark))
-  }else if(ui.ctx.kind==='guest')fill(head,back+'<div class="nsHome"><b>Nhà '+esc(ui.ctx.name)+'</b><small>'+levels[ui.level-1].name+' · '+icon('heart')+money(ui.ctx.score)+view.medal(ui.love?.id===ui.ctx.id&&ui.love.medal)+(ui.ctx.locked?' · '+icon('lock')+'Chỉ xem':'')+'</small></div>'+more);
+   fill(head,'<button class="nsHome" data-do="brief"><b>'+ui.ctx.job.name+'</b><small>'+(mark.done?view.starRow(mark.stars)+(mark.stars<3?'Thêm sao':''):'Xem lời khách')+'</small></button>'+(lack?'<button class="nsLack" data-do="lack"><b>'+lack.text+'</b><small>'+lack.more+'</small></button>':'<button class="go" data-do="deliver">Giao phòng</button>')+view.needRow(ui.ctx.job,mark),back)
+  }else if(ui.ctx.kind==='guest')fill(head,'<div class="nsHome"><b>Nhà '+esc(ui.ctx.name)+'</b><small>'+levels[ui.level-1].name+' · '+icon('heart')+money(ui.ctx.score)+view.medal(ui.love?.id===ui.ctx.id&&ui.love.medal)+(ui.ctx.locked?' · '+icon('lock')+'Chỉ xem':'')+'</small></div>'+more,back);
   else{
    const next=levels[ui.level],ready=!!riseOf(ui.state,ui.score,user.coins);
    const score='<span class="nsScore">'+money(ui.score.total)+(next?'<span class="nsGoal">/'+money(next.need)+'</span>':'')+(ready?' · ':'')+'</span>';
-   fill(head,back+'<button class="nsHome'+(ready?' ready':'')+'" data-do="grow" aria-label="Nhà cấp '+ui.level+', '+ui.score.total+' điểm ấm cúng. '+(ready?'Lên cấp được rồi':next?'Xem nâng cấp':'Xem điểm của nhà')+'"><b>'+levels[ui.level-1].name+'</b><small>'+icon('heart')+score+view.medal(ui.medal)+(ready?'Lên cấp!':'')+'</small>'+(ready?'<i class="nsRise">'+icon('up')+'</i>':'')+'</button>'+purse+more);
+   fill(head,'<button class="nsHome'+(ready?' ready':'')+'" data-do="grow" aria-label="Nhà cấp '+ui.level+', '+ui.score.total+' điểm ấm cúng. '+(ready?'Lên cấp được rồi':next?'Xem nâng cấp':'Xem điểm của nhà')+'"><b>'+levels[ui.level-1].name+'</b><small>'+icon('heart')+score+view.medal(ui.medal)+(ready?'Lên cấp!':'')+'</small>'+(ready?'<i class="nsRise">'+icon('up')+'</i>':'')+'</button>'+purse+more,back);
    app.watchRise()
   }
   const edit=ui.mode!=='walk'&&ui.ctx.kind!=='guest';

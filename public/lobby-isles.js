@@ -11,7 +11,9 @@ import {doorOf,featureOf} from './journey.js';
 export function lobbyIsles(app){
  const {ui,user,$,modal,closed,playerName,locked,save,esc,toast,tone,keys,audio,cloud,openMode,party,refresh,close,panel,quests,copy,modePicker}=app;
  function closeSideGame(){
-  ui.sideGame?.stop();ui.sideGame=null;$('#tableGames').hidden=true
+  // Whatever goes wrong while a game clears up, one press still leaves it.
+  const game=ui.sideGame;ui.sideGame=null;$('#tableGames').hidden=true;
+  try{game?.stop()}catch(e){console.error(e)}
  }
  function tableChanged(){
   app.plaza.refresh();
