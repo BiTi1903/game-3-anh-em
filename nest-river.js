@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=fec2b00a17f2';
-import {kit} from './nest-kit.js?v=fec2b00a17f2';
-import {counts,herd,sizes} from './nest-herd.js?v=fec2b00a17f2';
-import {serverNow} from './clock.js?v=fec2b00a17f2';
-import {chance,climate,courseOf,trailAt} from './nest-weather.js?v=fec2b00a17f2';
-import {between,flyway,steady} from './nest-flyway.js?v=fec2b00a17f2';
+import * as T from './three.module.min.js?v=18a2f2c22eda';
+import {kit} from './nest-kit.js?v=18a2f2c22eda';
+import {counts,herd,sizes} from './nest-herd.js?v=18a2f2c22eda';
+import {serverNow} from './clock.js?v=18a2f2c22eda';
+import {chance,climate,courseOf,trailAt} from './nest-weather.js?v=18a2f2c22eda';
+import {between,flyway,steady} from './nest-flyway.js?v=18a2f2c22eda';
 // A river of light runs through the sky around the homes, each time on another side, and a herd gallops along on
 // it: the Milky Way with animals of stars at night, a band of rainbow cloud with
 // animals of pearl by day. Like the dragon it follows the street and the clock, so

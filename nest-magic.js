@@ -1,8 +1,8 @@
-import * as T from './three.module.min.js?v=fec2b00a17f2';
-import {items} from './nest-data.js?v=fec2b00a17f2';
-import {stir} from './nest-motion.js?v=fec2b00a17f2';
-import {spells,plays} from './nest-spells.js?v=fec2b00a17f2';
-import {chores} from './nest-chores.js?v=fec2b00a17f2';
+import * as T from './three.module.min.js?v=18a2f2c22eda';
+import {items} from './nest-data.js?v=18a2f2c22eda';
+import {stir} from './nest-motion.js?v=18a2f2c22eda';
+import {spells,plays} from './nest-spells.js?v=18a2f2c22eda';
+import {chores} from './nest-chores.js?v=18a2f2c22eda';
 // The light that a touch wakes: lids that open, and stars, petals and fireworks
 // that fly up and are gone. Every flight is a formula of its age, so a picture
 // may come late without anything jumping. nest-scene.js asks for one frame at a time.
@@ -26,6 +26,18 @@ const shapeOf=name=>{if(!flat.has(name))flat.set(name,new T.ShapeGeometry(drawn[
 // and lists them: [shape, colour, wait, life, size, spin, place at age a].
 // `box` is {w,h,d}: the piece at its real size. Everything is measured from its foot.
 const each=(n,fn)=>Array.from({length:n},(_,i)=>fn(i,(i+.5)/n));
+// The shapes of `shells` in nest-galas.js: where spark j of n flies, in sizes of the
+// burst, how fast it slows down, how fast it sinks and how much longer it glows.
+const blooms=[
+ (j,n)=>{const u=1-(j+.5)/n*2,r=Math.sqrt(1-u*u),a=j*2.4,q=j%3?1:.62;return [Math.sin(a)*r*q,u*q,Math.cos(a)*r*q]},
+ (j,n)=>{const a=j/n*tau,q=.066;return [16*Math.sin(a)**3*q,(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*q,0,3,.3]},
+ (j,n)=>{const u=j/n*10,i=Math.floor(u),f=u-i,p=k=>{const a=k*tau/10,r=k%2?.46:1.1;return [Math.sin(a)*r,Math.cos(a)*r]},a=p(i),b=p(i+1);return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,0,3,.3]},
+ (j,n)=>{const a=j/n*2*tau,s=j<n/2?1:-1;return [Math.cos(a),Math.sin(a)*.42*s+Math.cos(a)*.5*s,Math.sin(a)*.8,3,.35]},
+ (j,n)=>{const u=1-(j+.5)/n*1.1,r=Math.sqrt(Math.max(0,1-u*u)),a=j*2.4;return [Math.sin(a)*r*1.05,u*.8,Math.cos(a)*r*1.05,2.4,.95,1.1]},
+ (j,n)=>{const u=j/n,a=u*tau*2.5,r=.15+u;return [Math.sin(a)*r,Math.cos(a)*r,0,3.4,.3,.3]},
+ (j,n)=>{const i=j%7,u=Math.floor(j/7)/Math.max(1,Math.ceil(n/7)-1),a=i/7*tau,r=.3+.85*u;return [Math.sin(a)*r,.75*u-.5*u*u+.25,Math.cos(a)*r,2.6,.8,.9]},
+ (j,n)=>{const s=j%2?1:-1,u=(j>>1)/(n/2),row=(j>>1)%3,w=.25+u*1.25;return [s*w,.75*Math.sin(u*2.4)-row*.27*(.4+u),row*.06,2.6,.35,.8]}
+];
 const bits={
  pop({rnd,box,n,colors,shape='star'}){const R=clamp(Math.max(box.w,box.d,box.h)*.62,.3,1.7);
   return each(n,i=>{const a=i*2.4+rnd(),up=.7+rnd()*.9,out=.35+rnd()*.8,x=Math.sin(a)*out*R,z=Math.cos(a)*out*R,g=R*1.7,y0=box.h*(.45+rnd()*.35);
@@ -42,9 +54,11 @@ const bits={
   return each(n,i=>{const a=i*2.4,out=(.3+rnd()*.7)*R,up=1.6+rnd()*1.3,g=6.4;return [shape,colors[i%colors.length],rnd()*.07,2*up/g+.02,.035+rnd()*.025,0,t=>[ox+Math.sin(a)*out*t*1.5,top+up*t-g*.5*t*t,oz+Math.cos(a)*out*t*1.5]]})},
  mist({rnd,box,n,colors}){const R=clamp(Math.max(box.w,box.d,box.h)*.5,.15,1);
   return each(n,i=>{const a=rnd()*tau,v=.4+rnd()*.5;return ['puff',colors[i%colors.length],i*.05,1.1+rnd()*.5,R*(.2+rnd()*.16),0,t=>[Math.sin(a)*R*.5*t,box.h*.85+R*v*t,Math.cos(a)*R*.5*t],.4]})},
+ // Sparks shoot up from two bowls and rain down again.
+ jet({rnd,box,n,colors}){return [-1,1].flatMap(s=>each(n,(i,u)=>{const a=i*2.4,out=.12+rnd()*.42,up=5.2+rnd()*1.7;return ['star',colors[i%colors.length],u*.9,1.15+rnd()*.35,.13+rnd()*.1,3,t=>[s*box.w*.5+Math.sin(a)*out*t,box.h+up*t-3.1*t*t,Math.cos(a)*out*t]]}))},
  // Rockets climb one after the other and burst over the garden, low enough to be
  // in the picture when the player stands beside them.
- works({rnd,box,n=6,colors,rays=34}){
+ works({rnd,box,n=6,colors,rays=34,form=0}){
   const out=[];
   for(let k=0;k<n;k++){
    const wait=k*.62+rnd()*.2,x=(rnd()-.5)*6,z=(rnd()-.5)*5,top=4.2+rnd()*2.1,climb=.85,c=colors[k%colors.length],c2=colors[(k+2)%colors.length],size=1.7+rnd()*.9;
@@ -52,8 +66,8 @@ const bits={
    for(let j=0;j<4;j++)out.push(['star',0xffc65c,wait+.08+j*.07,.5,.07,0,t=>{const w=.08+j*.07,u=1-(1-w/climb)**2;return [x*u,box.h*.8+(top-box.h*.8)*u-.5*t,z*u]}]);
    out.push(['puff',c,wait+climb,.35,1.3,0,()=>[x,top,z],.35]);
    for(let j=0;j<rays;j++){
-    const u=1-(j+.5)/rays*2,r=Math.sqrt(1-u*u),a=j*2.4,q=j%3?1:.62,far=size*q;
-    out.push(['star',j%3?c:c2,wait+climb,1.35+rnd()*.6,.18*(.7+rnd()*.6),2,t=>{const e=(1-Math.exp(-3*t))/3*3;return [x+Math.sin(a)*r*far*e,top+u*far*e-.55*t*t,z+Math.cos(a)*r*far*e]}])
+    const [dx,dy,dz,drag=3,fall=.55,longer=0]=(blooms[form]||blooms[0])(j,rays,rnd);
+    out.push(['star',form===7?colors[Math.min(colors.length-1,Math.floor(Math.hypot(dx,dy)*3))]:j%3?c:c2,wait+climb+(form===5?j/rays*.5:0),1.35+longer+rnd()*.6,.18*(.7+rnd()*.6),2,t=>{const e=1-Math.exp(-drag*t);return [x+dx*size*e,top+dy*size*e-fall*t*t,z+dz*size*e]}])
    }
   }
   return out
@@ -63,7 +77,7 @@ export const flights=Object.keys(bits);
 // All the bits of one show. `few` thins it out for a weak phone.
 export function showOf(show,box,{few=1,seed=5}={}){
  let roll=seed;const rnd=()=>(roll=(roll*16807)%2147483647)/2147483647;for(let i=0;i<3;i++)rnd();
- return show.flatMap(({kind,colors,shape,n=kind==='works'?6:12,low})=>bits[kind]({rnd,box,colors,shape,low,n:kind==='works'?Math.max(2,Math.round(n*Math.sqrt(few))):Math.max(3,Math.round(n*few)),rays:Math.max(9,Math.round(34*few))}))
+ return show.flatMap(({kind,colors,shape,n=kind==='works'?6:12,low,form})=>bits[kind]({rnd,box,colors,shape,low,form,n:kind==='works'?Math.max(2,Math.round(n*Math.sqrt(few))):Math.max(3,Math.round(n*few)),rays:Math.max(9,Math.round(34*few))}))
 }
 // How big a bit is at u of its life: it appears at once and fades slowly.
 const swell=u=>u<.14?u/.14:u>.6?Math.max(0,(1-u)/.4):1;
@@ -74,7 +88,7 @@ export function magic(host){
  const shows=[],open=new Map(),sheets=new Map(),m=new T.Matrix4(),v=new T.Vector3(),q=new T.Quaternion(),s=new T.Vector3(),z=new T.Vector3(0,0,1),roll=new T.Quaternion(),tone=new T.Color();
  const sheet=(alpha,c)=>{const key=alpha+(host.cpu?':'+c:'');if(!sheets.has(key))sheets.set(key,new T.MeshBasicMaterial({color:host.cpu?c:0xffffff,transparent:true,opacity:alpha,depthWrite:false,toneMapped:false,fog:false,side:T.DoubleSide}));return sheets.get(key)};
  function burst(show,at,box,o={}){
-  if(shows.length>7)end(shows[0]);
+  if(shows.length>(host.low?7:13))end(shows[0]);
   const list=showOf(show,box,{few:host.cpu?.28:host.low?.55:1,seed:1+Math.floor(performance.now())%99991,...o}),sets=new Map(),one={age:0,life:0,group:new T.Group(),sets:[]};
   for(const b of list){one.life=Math.max(one.life,b[2]+b[3]);const key=b[0]+'|'+(b[7]||1);if(!sets.has(key))sets.set(key,[]);sets.get(key).push(b)}
   one.group.position.set(at.x,at.y,at.z);one.group.rotation.y=at.a||0;

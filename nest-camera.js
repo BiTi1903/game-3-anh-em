@@ -1,9 +1,9 @@
 // The camera of Tổ Ấm. From above it is a map: the land stays under the fingers
 // that move it. The rear camera turns with the walk. In first person the
 // player looks around from eye height without orbiting the character.
-import {deeper} from './nest-fronts.js?v=fec2b00a17f2';
-import {items} from './nest-data.js?v=fec2b00a17f2';
-import {covers,edge,footprint,kindAt,lean,storey,wallHigh} from './nest-rules.js?v=fec2b00a17f2';
+import {deeper} from './nest-fronts.js?v=18a2f2c22eda';
+import {items} from './nest-data.js?v=18a2f2c22eda';
+import {covers,edge,footprint,kindAt,lean,storey,wallHigh} from './nest-rules.js?v=18a2f2c22eda';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=(dt,rate)=>1-Math.exp(-dt*rate);
 export const turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // How much each camera takes in, in degrees: [screen on its side, held upright].
@@ -43,7 +43,7 @@ export function room({home,f,tall,big=[]},p,yaw,pitch,dist){
 
 // lot(): the land · open(): is the house seen with its roof · back(p,yaw,pitch,dist):
 // see room() · still(): somebody who wants no movement of its own.
-export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false,time=()=>performance.now()}){
+export function nestCamera({camera,lot,ahead=()=>0,open,back,street=()=>null,still=()=>false,time=()=>performance.now()}){
  const eye={x:0,y:0,z:0,yaw:.62,pitch:.82,dist:19},goal={...eye},see={half:0,w:1,h:1,ox:0,oy:0},free={w:1,h:1};
  // chase: either camera attached to the player. held: a finger is on the picture. swayed: when the
  // player last turned or moved the view.
@@ -73,7 +73,10 @@ export function nestCamera({camera,lot,open,back,street=()=>null,still=()=>false
   const w=lots.x[1]-lots.x[0],d=lots.z[1]-lots.z[0],a=Math.abs(Math.cos(goal.yaw)),b=Math.abs(Math.sin(goal.yaw));
   return fits(w*a+d*b+4,w*b+d*a+12)+.5*(w*b+d*a)+7
  };
- const bounds=()=>{const lots=street();if(lots)return lots;const l=lot();return {x:[-l.w/2-1,l.w/2+1],z:[-l.d/2-1,l.d/2+Math.max(2,deeper(l)+1.2)]}};
+ const bounds=()=>{
+  const l=lot(),q=street()||{x:[-l.w/2-1,l.w/2+1],z:[-l.d/2-1,l.d/2+Math.max(2,deeper(l)+1.2)]},far=ahead();
+  return far?{x:q.x,z:[q.z[0],Math.max(q.z[1],l.d/2+far)]}:q
+ };
  function limit(){
   if(mode==='first'){goal.pitch=clamp(goal.pitch,-1.25,1.35);goal.dist=0;return}
   if(chase){goal.pitch=clamp(goal.pitch,-.1,1.2);goal.dist=clamp(goal.dist,...reach);return}

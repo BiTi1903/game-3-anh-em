@@ -1,6 +1,6 @@
-import {glyph} from './scene-ui.js?v=fec2b00a17f2';
-import {festCode} from './nest-fest.js?v=fec2b00a17f2';
-import {linkCode} from './nest-links.js?v=fec2b00a17f2';
+import {glyph} from './scene-ui.js?v=18a2f2c22eda';
+import {festCode} from './nest-fest.js?v=18a2f2c22eda';
+import {linkCode} from './nest-links.js?v=18a2f2c22eda';
 // Room codes can overlap across game types. Carry the destination in
 // the readable invitation text, with a fallback for older, textless invites.
 const titles={pool:'bàn Bida',tienlen:'bàn Tiến lên',arena:'phòng đấu',maze:'mê cung',kitchen:'bếp',caro:'phòng Caro',photo:'phòng ảnh',party:'tiệc Tổ Ấm',xom:'xóm Tổ Ấm'};

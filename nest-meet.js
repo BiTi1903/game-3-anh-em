@@ -1,7 +1,7 @@
 // Meeting other players. This part tells the server where the player stands and
 // brings in whoever is in the same home or in one of the homes beside it.
-import {hornOf,startOf} from './nest-acts.js?v=fec2b00a17f2';
-import {canRide} from './nest-play.js?v=fec2b00a17f2';
+import {hornOf,startOf} from './nest-acts.js?v=18a2f2c22eda';
+import {canRide} from './nest-play.js?v=18a2f2c22eda';
 const beat=120,idle=3000,greetAgain=300000;
 export function nestMeet(app){
  const {ui,offline,session,tone,toast}=app;
@@ -18,7 +18,7 @@ export function nestMeet(app){
   else if(last?.it)last={p:[0,...last.p.slice(1,6)],it:null};
   return last
  };
- const say=d=>{if(ws?.readyState===1)ws.send(JSON.stringify(d))},tellShare=()=>say({share:ui.state.share,allow:ui.state.allow}),tellPets=()=>say({pets:!!ui.state.look.pets});
+ const say=d=>{if(ws?.readyState!==1)return false;ws.send(JSON.stringify(d));return true},tellShare=()=>say({share:ui.state.share,allow:ui.state.allow}),tellPets=()=>say({pets:!!ui.state.look.pets});
  function motor(horn){
   if(ws?.readyState!==1||ws.bufferedAmount>4096||at()===null||ui.mode!=='walk')return;
   // The first honk can precede the next movement tick or follow a bridge crossing.
@@ -55,7 +55,10 @@ export function nestMeet(app){
   if(d.link){app.hearLink(d);return}
   if(d.parked){app.parkedAt(d.at,d.parked);return}
   if(d.away!==undefined){crowd.away(d.at,d.away);return}
-  if(d.party!==undefined){app.hearParty(d.at,d.party);return}
+  if(d.party!==undefined){app.hearParty(d.at,d.party,d.kind,d.heat);return}
+  if(d.heat!==undefined){app.hearHeat(d.at,d.heat,d.show);return}
+  if(d.cheer!==undefined){app.hearCheer(d.at,d.cheer,d.by);return}
+  if(d.cue!==undefined){app.hearCue(d.at,d.cue,d.v);return}
   if(d.works!==undefined){app.hearWorks(d.at,d.works);return}
   if(d.horn||d.engine){
    const id=d.horn||d.engine;

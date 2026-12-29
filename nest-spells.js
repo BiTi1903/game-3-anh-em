@@ -1,6 +1,6 @@
-import {items} from './nest-data.js?v=fec2b00a17f2';
-import {special} from './nest-special.js?v=fec2b00a17f2';
-import {placeOf} from './nest-ladder.js?v=fec2b00a17f2';
+import {items} from './nest-data.js?v=18a2f2c22eda';
+import {special} from './nest-special.js?v=18a2f2c22eda';
+import {placeOf} from './nest-ladder.js?v=18a2f2c22eda';
 // What the special pieces of Tổ Ấm do when somebody touches them. The words, the
 // sounds and the kind of light are here; nest-magic.js draws them.
 //
@@ -107,8 +107,14 @@ export const cheers={
  rise:[fly('rise',gold,{shape:'star5',n:30}),fly('rise',pinks,{shape:'heart',n:10})],
  grown:[fly('works',rainbow,{n:5}),fly('rise',gold,{shape:'star5',n:24})],
  light:[fly('swirl',gold,{n:14}),fly('pop',ice,{n:8})],
+ // What the guests of a party throw, by the number of `cheers` in nest-galas.js.
+ cheer0:[fly('rise',pinks,{shape:'heart',n:9})],cheer1:[fly('pop',gold,{n:10})],cheer2:[fly('swirl',[0x5cf0e0,0xff5fb8,0xffe14d],{n:16})],cheer3:[fly('rise',gold,{n:9}),fly('pop',ice,{n:7})],cheer4:[fly('pop',rainbow,{shape:'paper',n:24})],
+ jets:[fly('jet',[0xffe9a8,0xffb03a,0xff7a2c],{n:34})],rain:[fly('fall',rainbow,{shape:'paper',n:60}),fly('fall',gold,{shape:'star5',n:18})],petals:[fly('fall',pinks,{shape:'petal',n:46})],lamps:[fly('rise',gold,{shape:'lamp',n:14})],
  party:[[fly('works',rainbow,{n:4})],[fly('works',pinks,{n:3}),fly('rise',gold,{shape:'lamp',n:8})],[fly('works',gold,{n:3}),fly('pop',rainbow,{shape:'paper',n:30})],[fly('works',[...ice,...lilac],{n:4}),fly('rise',pinks,{shape:'heart',n:10})]]
 };
+// Rockets of one shape. The colours change with the number of the shot.
+const palettes=[rainbow,pinks,gold,[...ice,...lilac],greens,[0xff3d5e,0xff7a2c,0xffc93f,0xfff0b8]];
+export const shell=(form,seed,n=2)=>[fly('works',form===1?palettes[1]:form===7?palettes[5]:palettes[seed%palettes.length],{form,n})];
 const shelf=new Set(special.map(q=>q.id));
 export const canCast=id=>Object.hasOwn(spells,id);
 export const isSpecial=id=>shelf.has(items[id].cat);

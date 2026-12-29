@@ -1,5 +1,5 @@
-import {group} from './models.js?v=fec2b00a17f2';
-import {accessories,equippedCharm} from './pet-traits.js?v=fec2b00a17f2';
+import {group} from './models.js?v=18a2f2c22eda';
+import {accessories,equippedCharm} from './pet-traits.js?v=18a2f2c22eda';
 
 export function changeCharm(actor,user,guestCharm){
  const kind=user?equippedCharm(user.farm,user.petCharms,actor.id):accessories[guestCharm]?guestCharm:0;

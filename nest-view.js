@@ -1,34 +1,35 @@
-import {hasTint,hasWood} from './nest-models.js?v=fec2b00a17f2';
-import {slotNames} from './nest-links.js?v=fec2b00a17f2';
-import {useOf} from './nest-use.js?v=fec2b00a17f2';
-import {isRow} from './nest-rows.js?v=fec2b00a17f2';
-import {airWords,nextSky} from './nest-weather.js?v=fec2b00a17f2';
-import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=fec2b00a17f2';
-import {ic} from './art.js?v=fec2b00a17f2';
-import {isStair,levelForFloor,levelForStorey,rails,tall,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js?v=fec2b00a17f2';
-import {bySquare,comfortOf,nextComfort,shortFloor,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=fec2b00a17f2';
-import {manors} from './nest-manors.js?v=fec2b00a17f2';
-import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js?v=fec2b00a17f2';
-import {byPrice,kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=fec2b00a17f2';
-import {gradeNames} from './nest-grades.js?v=fec2b00a17f2';
-import {gradeName} from './grade-name.js?v=fec2b00a17f2';
-import {isSpecial} from './nest-spells.js?v=fec2b00a17f2';
-import {shelfIds} from './nest-special.js?v=fec2b00a17f2';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=fec2b00a17f2';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=fec2b00a17f2';
-import {sets,goals} from './nest-treasure.js?v=fec2b00a17f2';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=fec2b00a17f2';
-import {symbol} from './symbols.js?v=fec2b00a17f2';
-import {emblem} from './nest-emblem.js?v=fec2b00a17f2';
-import {parts as lessonParts,partsOf} from './nest-guide.js?v=fec2b00a17f2';
-import {picture} from './nest-guide-art.js?v=fec2b00a17f2';
-import {petNames} from './pet-names.js?v=fec2b00a17f2';
-import {places} from './places.js?v=fec2b00a17f2';
-import {shares} from './nest-share.js?v=fec2b00a17f2';
-import {fest} from './nest-fest.js?v=fec2b00a17f2';
-import {paths as lanes} from './nest-paths.js?v=fec2b00a17f2';
-import {money} from './format.js?v=fec2b00a17f2';
-import {versus} from './versus.js?v=fec2b00a17f2';
+import {hasTint,hasWood} from './nest-models.js?v=18a2f2c22eda';
+import {slotNames} from './nest-links.js?v=18a2f2c22eda';
+import {useOf} from './nest-use.js?v=18a2f2c22eda';
+import {isRow} from './nest-rows.js?v=18a2f2c22eda';
+import {airWords,nextSky} from './nest-weather.js?v=18a2f2c22eda';
+import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=18a2f2c22eda';
+import {ic} from './art.js?v=18a2f2c22eda';
+import {isStair,levelForFloor,levelForStorey,rails,tall,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js?v=18a2f2c22eda';
+import {bySquare,comfortOf,nextComfort,shortFloor,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=18a2f2c22eda';
+import {manors} from './nest-manors.js?v=18a2f2c22eda';
+import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js?v=18a2f2c22eda';
+import {byPrice,kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=18a2f2c22eda';
+import {gradeNames} from './nest-grades.js?v=18a2f2c22eda';
+import {gradeName} from './grade-name.js?v=18a2f2c22eda';
+import {isSpecial} from './nest-spells.js?v=18a2f2c22eda';
+import {shelfIds} from './nest-special.js?v=18a2f2c22eda';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=18a2f2c22eda';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=18a2f2c22eda';
+import {sets,goals} from './nest-treasure.js?v=18a2f2c22eda';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=18a2f2c22eda';
+import {symbol} from './symbols.js?v=18a2f2c22eda';
+import {emblem} from './nest-emblem.js?v=18a2f2c22eda';
+import {parts as lessonParts,partsOf} from './nest-guide.js?v=18a2f2c22eda';
+import {picture} from './nest-guide-art.js?v=18a2f2c22eda';
+import {petNames} from './pet-names.js?v=18a2f2c22eda';
+import {places} from './places.js?v=18a2f2c22eda';
+import {shares} from './nest-share.js?v=18a2f2c22eda';
+import {cheers,galas,shells} from './nest-galas.js?v=18a2f2c22eda';
+import {fest} from './nest-fest.js?v=18a2f2c22eda';
+import {paths as lanes} from './nest-paths.js?v=18a2f2c22eda';
+import {money} from './format.js?v=18a2f2c22eda';
+import {versus} from './versus.js?v=18a2f2c22eda';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  moon:'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z',
@@ -69,6 +70,22 @@ const paths={
  free:'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3',
  grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',find:'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13ZM15.500 15.500 21 21',minus:'M5 12h14',plus:'M12 5v14M5 12h14',eye:'M2 12c3-5 6.500-7 10-7s7 2 10 7c-3 5-6.500 7-10 7s-7-2-10-7ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',swap:'M4 8h14M15 4l4 4-4 4M20 16H6M9 12l-4 4 4 4',
  party:'M5 21 9.500 8.500l6 6L5 21ZM14 8c0-2 1.500-2 1.500-4M17 11.500c2-1.500 3 0 4.500-1.500M19 5.500h.01M11 4h.01M20.500 15h.01',
+ clap:'M8 21c-3-2-4.500-5-5-8l1.500-.500L7 15 5.500 6.500 7 6l2.500 6L9 4.500l1.500-.200 1.500 7 .500-5.500h1.500l.300 6 1.200-3h1.500c0 5-1 9-4 12ZM17 3v3M20.500 5 18.500 7M21.500 9h-2.500',
+ stick:'M5 21 15.500 6.500l2.500 1.800L7.500 22.500ZM17.500 3V1.500M20 4.500l1.500-1.500M21.500 8H23M13.500 4l-1-1.500',
+ glass:'M6 3h5.500l-.500 6a3 3 0 0 1-5 0ZM8.500 11v8M5.500 20h6M14 6l5.500-1.500 1 6a3 3 0 0 1-4.800 1.300ZM18.700 12.300l1.800 6.500M17.500 20l5-1.300',
+ flame:'M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 1.500-4.500 2.500-6.500.500 1.500 1 2 2 2.500C10.500 7 10.500 4.500 12 2ZM12 20a2.800 2.800 0 0 0 2.800-2.800c0-2-1.800-2.700-2.800-4.700-1 2-2.800 2.700-2.800 4.700A2.800 2.800 0 0 0 12 20Z',
+ jets:'M5 21h4M15 21h4M7 18c-2.500-3-2-6 0-9 2 3 2.500 6 0 9ZM17 18c-2.500-3-2-6 0-9 2 3 2.500 6 0 9ZM7 5V3M17 5V3M3.500 8 2.500 6.500M20.500 8l1-1.500M10.500 6.500l1-1.500',
+ rain:'M4 3l3 2-2 2.500-3-2ZM12 5l3-1 .800 3-3 1ZM18 3l3 1.500-1.500 2.800-2.800-1.500ZM6 11l3 .5-.5 3-3-.5ZM15 11.500l2.500 1.800-1.800 2.500-2.500-1.800ZM3.500 18l2.800-1 1 2.800-2.800 1ZM11 18.500l3 .300-.300 3-3-.300ZM19 17l2.500 1.500-1.500 2.500-2.500-1.500Z',
+ palette:'M12 3a9 9 0 1 0 0 18c2.500 0 2-2 1.500-3-.700-1.800.300-3 2-3H18a3 3 0 0 0 3-3c0-5-4-9-9-9ZM7.500 12.500v.1M9 8v.1M13.500 6.800v.1M17.300 9.500v.1',
+ stage:'M3 20h18M5 20v-4h14v4M12 16v-5M10 5.500a2 2 0 0 1 4 0V9a2 2 0 0 1-4 0ZM8 9a4 4 0 0 0 8 0M3 3l3.500 6M21 3l-3.500 6',
+ shell0:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
+ shell1:'M12 20.500C5 15.500 3 12.500 3 9a4.500 4.500 0 0 1 9-1.500A4.500 4.500 0 0 1 21 9c0 3.500-2 6.500-9 11.500Z',
+ shell2:'M12 2.500l2.900 6.100 6.600.800-4.900 4.500 1.300 6.600L12 17.200l-5.900 3.300 1.300-6.600-4.900-4.500 6.600-.800Z',
+ shell3:'M12 7.500c5.500 0 10 2 10 4.500s-4.500 4.500-10 4.500S2 14.500 2 12s4.500-4.500 10-4.500ZM12 2c2.500 0 4.500 4.500 4.500 10S14.500 22 12 22s-4.500-4.500-4.500-10S9.500 2 12 2Z',
+ shell4:'M12 6c-4-3-8 0-8.500 14M12 6c4-3 8 0 8.500 14M12 6c-2.500-1-4.500 3-4.500 14M12 6c2.500-1 4.500 3 4.500 14M12 6v14',
+ shell5:'M12 12c0-2 3-2 3 .500 0 3-4.500 4-6.500 1.500-2.500-3.500.500-8 5-7.500 5.500.500 7.500 6.500 4.500 11-3 4-9.500 4.500-13 1',
+ shell6:'M12 22V10M12 10C10 6 6 5 3 8M12 10c2-4 6-5 9-2M12 10c-4-1-7 1-8 6M12 10c4-1 7 1 8 6M12 10c-1-3 0-6 0-8',
+ shell7:'M12 20c-1-4-1-6 0-9 1 3 1 5 0 9ZM11 13C9 7 5 4 1.500 4c0 3 1 4 2 5-.500 1.500 1 3 2.500 3.200C6 14 8 15 11 13ZM13 13c2-6 6-9 9.500-9 0 3-1 4-2 5 .500 1.500-1 3-2.500 3.200C18 14 16 15 13 13Z',
  works:'M12 21v-7M12 10V7M12 3v1M5 6l2 2M19 6l-2 2M3.500 12.500h2.500M18 12.500h2.500M7.500 16.500l1.500-1.500M16.500 16.500 15 15',
  music:'M9 17.500V5.500l10-2v12M9 17.500a2.600 2.600 0 1 1-5.200 0 2.600 2.600 0 0 1 5.200 0ZM19 15.500a2.600 2.600 0 1 1-5.200 0 2.600 2.600 0 0 1 5.200 0Z',
  wheel:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5ZM3.500 10.500l6.200.700M20.500 10.500l-6.200.700M12 14.500V21',play:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8.500 14c1.800 2.300 5.200 2.300 7 0M9 9.500v.1M15 9.500v.1',
@@ -537,23 +554,33 @@ export function portalShop(state,user,key){
   '<p class="nsBalance">'+amount(user.coins)+' '+amount(user.gems||0,'gem')+'<span>Mua một lần</span></p></div>',
   '<button class="go" data-do="equipPortal"'+(active||!owned(key)&&!canPay(q,user)?' disabled':'')+'>'+label+'</button>')
 }
+// The kinds of party: the same shelf as the Tele effects, with a stage as its sample.
+export function galaShop(state,user,key){
+ const owned=k=>k==='home'||state.galas.includes(k),q=galas[key],long=q.minutes+' phút · '+q.shells.length+' kiểu pháo';
+ const options=Object.entries(galas).sort(([,a],[,b])=>a.rank-b.rank||byPrice(a,b)).map(([k,p])=>'<button data-gala="'+k+'" aria-pressed="'+(key===k)+'">'+gradeName(p.rank,p.name)+(owned(k)?'<small>'+(k==='home'?'Miễn phí':'Đã có')+'</small>':tag(p))+'</button>').join('');
+ return sheet('Tiệc Tổ Ấm','<div class="nsPortals nsGalas"><div class="nsSample">'+(key==='home'?'<span class="nsPlainParty">'+icon('party')+icon('music')+icon('works')+'</span>':'<canvas aria-hidden="true"></canvas>')+gradeName(q.rank,q.name,true)+'</div><div class="nsChoices" role="group" aria-label="Chọn gói tiệc">'+options+'</div>'+
+  '<div class="nsGalaSay"><p>'+q.say+'</p><p class="nsBalance">'+amount(user.coins)+' '+amount(user.gems||0,'gem')+'<span>'+long+'</span></p></div></div>',
+  (key==='home'?'':'<button data-do="tryGala">'+icon('eye')+'Xem thử</button>')+
+  (owned(key)?'<button class="go" data-do="openParty">'+icon('party')+'Mở tiệc</button>':canPay(q,user)?'<button class="go" data-do="buyGala">Mua '+tag(q)+'</button>':'<button data-do="purse" data-for="'+key+'">Thiếu '+amount(lacks(q,user),kindOf(q))+'</button>'))
+}
+// Under the bar of a party: what everybody can do, or what the host has at hand.
+export function partyTray(tray,mine,q,kind){
+ const key=(data,name,i)=>'<button '+data+' aria-label="'+name+'" title="'+name+'">'+icon(i)+'</button>',turn=mine?key('data-do="trayTurn" class="nsTurn"',tray==='host'?'Khuấy động':'Bàn điều khiển của chủ nhà',tray==='host'?'clap':'stage'):'';
+ return '<div class="nsTray"><p class="nsHeat">'+icon('flame')+'<b></b><span>'+(tray==='host'?'Bàn điều khiển của chủ nhà':'Đầy là bùng nổ đại tiệc')+'</span></p><div class="nsList">'+turn+(tray==='host'?q.shells.map(i=>key('data-cue="shell" data-form="'+i+'"','Pháo '+shells[i],'shell'+i)).join('')+key('data-cue="jets"','Phun lửa','jets')+key('data-cue="rain"','Thả giấy, hoa, đèn','rain')+(kind==='home'?'':key('data-cue="tint"','Đổi màu đèn','palette'))+key('data-cue="call"','Gọi mọi người nhảy','music')
+  :cheers.map((c,i)=>key('data-cheer="'+i+'"',c.name,c.icon)).join(''))+'</div></div>'
+}
 const partyDoor=(big,small)=>'<button class="nsPartyDoor" data-do="party">'+icon('party')+'<span><b>'+big+'</b><small>'+small+'</small></span></button>';
-export const partySheet=({mine,on,left,minutes,owner,here,friends,offline,waits})=>{
- if(!on)return sheet('Tiệc Tổ Ấm','<ul class="nsHelp">'+[
-  ['friends','Mời bạn bè','Bạn đang online nhận được lời mời dù đang ở đâu trong game, bấm một cái là tới nhà bạn.'],
-  ['music','Cùng nhảy, cùng đàn, cùng bơi','Nhạc tiệc vang lên, có '+minutes+' phút để vui. Trong lúc tiệc, ai tới cũng được dùng đồ trong nhà.'],
-  ['works','Pháo hoa','Tự bắn từng đợt, ai cũng bấm bắn thêm được. Mọi người thấy cùng một màn.']
- ].map(([k,t,s])=>'<li>'+icon(k)+'<p><b>'+t+'</b>'+s+'</p></li>').join('')+'</ul>','<button class="go" data-do="openParty">'+icon('party')+'Mở tiệc</button>');
- const people='<p class="nsNote">Còn <b>'+left+'</b>. '+(here.length?'Đang ở đây: <b>'+(mine?'':'bạn, ')+here.join(', ')+'</b>.':mine?'Chưa có ai tới.':'')+'</p>';
- if(!mine)return sheet('Tiệc nhà '+owner,people+'<p class="nsNote">Nhảy, đàn, bơi, ngồi chơi tùy thích. Chủ nhà cho dùng chung đồ trong lúc tiệc.</p>');
+export const partySheet=({mine,kind,left,owner,here,friends,offline,waits})=>{
+ const walk=kind.rank?'<button data-do="toStage">'+icon('stage')+'Ra sân khấu</button>':'',people=(kind.rank?'<p class="nsGalaName">'+gradeName(kind.rank,kind.name)+'</p>':'')+'<p class="nsNote">Còn <b>'+left+'</b>. '+(here.length?'Đang ở đây: <b>'+(mine?'':'bạn, ')+here.join(', ')+'</b>.':mine?'Chưa có ai tới.':'')+'</p>';
+ if(!mine)return sheet('Tiệc nhà '+owner,people+'<p class="nsNote">Nhảy, đàn, bơi, ngồi chơi tùy thích. Chủ nhà cho dùng chung đồ trong lúc tiệc.</p>',walk);
  const row=f=>{const n=waits(f.id);return '<li class="on"><i class="nsWho">'+symbol(f.hero===1?'boy':'girl')+'</i><p><b>'+f.name+'</b><small>'+(f.tele?'Trong Tổ Ấm':'Đang online')+'</small></p><button class="go" data-do="invite" data-id="'+f.id+'" aria-label="Mời '+f.name+'"'+(n>0?' disabled':'')+'>'+(n>0?'Đã mời':'Mời')+'</button></li>'};
- return sheet('Tiệc Tổ Ấm',people+(offline?'<p class="nsNote">Vào mạng để mời bạn bè nhé.</p>':!friends?'<p class="nsNote">Đang tìm bạn online…</p>':friends.length?'<ul class="nsFriends">'+friends.map(row).join('')+'</ul>':'<p class="nsNote">Chưa có bạn nào online. Nhắn trong chat để rủ thêm nhé.</p>'),'<button data-do="closeParty">Tan tiệc</button>')
+ return sheet('Tiệc Tổ Ấm',people+(offline?'<p class="nsNote">Vào mạng để mời bạn bè nhé.</p>':!friends?'<p class="nsNote">Đang tìm bạn online…</p>':friends.length?'<ul class="nsFriends">'+friends.map(row).join('')+'</ul>':'<p class="nsNote">Chưa có bạn nào online. Nhắn trong chat để rủ thêm nhé.</p>'),'<button data-do="closeParty">Tan tiệc</button>'+walk)
 };
 const plainText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 // One saved plan. `naming` is the row whose name is being typed.
 const savedPlan=(s,i,naming)=>'<li><b>'+(i+1)+'</b>'+(naming===i?'<input type="text" maxlength="40" aria-label="Tên bản thiết kế '+(i+1)+'" value="'+plainText(s.name)+'"><button class="go" data-rename="'+i+'">Xong</button>':'<span>'+(s?plainText(s.name):'Trống')+'</span>'+
  (s?'<button class="nsOnly" data-rename="'+i+'" aria-label="Đổi tên bản thiết kế '+(i+1)+'">'+icon('pen')+'</button><button class="nsOnly" data-scrap="'+i+'" aria-label="Xóa bản thiết kế '+(i+1)+'">'+icon('bin')+'</button><p><button data-load="'+i+'">Dùng</button><button data-keep="'+i+'">Lưu đè</button></p>':'<button data-keep="'+i+'">Lưu nhà này</button>'))+'</li>';
-export const extras=(state,air,guest,naming)=>sheet('Thêm',(guest?'':partyDoor('Tiệc Tổ Ấm','Mời bạn tới nhảy, đàn, bơi, bắn pháo hoa'))+
+export const extras=(state,air,guest,naming)=>sheet('Thêm',(guest?'':partyDoor('Tiệc Tổ Ấm','Chọn sân khấu, mời bạn tới nhảy và bắn pháo hoa'))+
  '<div class="nsLinks">'+(guest?'':'<button data-do="manors">'+icon('home')+'Mẫu nhà trọn bộ</button><button data-do="move">'+icon('free')+'Dời cả nhà</button><button data-do="yards">'+icon('xuan')+'Sân vườn</button><button data-do="bridges">'+icon('bridge')+'Cầu nối nhà</button><button data-do="shares">'+icon('lock')+'Ai được dùng đồ</button>')+'<button data-do="snap">'+icon('camera')+'Chụp ảnh</button>'+(guest?'':'<button data-do="visit">'+icon('friends')+'Bạn bè</button>')+portalLink+'<button data-do="help">'+icon('help')+'Cách chơi</button></div>'+
  (air?'<p class="nsNote">Ngoài trời: '+airWords(air)+' Trời tự đổi sau khoảng '+Math.max(1,Math.round(nextSky()/60000))+' phút.</p>':'')+
  (guest?'':seasonCards(state,air?.season)+'<h3>Bản thiết kế</h3><ul class="nsSaves">'+state.saves.map((s,i)=>savedPlan(s,i,naming)).join('')+'</ul>'));
@@ -573,7 +600,8 @@ export const help=again=>sheet('Cách chơi',(again?'<div class="nsAgain">'+part
  ['wheel','Xe và đồ ngoài sân','Lại gần xe, xích đu, hồ bơi thì hiện nút để lái hoặc chơi. Bấm nút xuống để thôi.'],
  ['music','Đánh đàn','Ngồi vào đàn rồi chọn bài. Thong thả thì nốt chờ bạn, Đúng nhịp chấm tới 3 sao, Đàn tự do dùng cả bàn phím. Lần đầu đạt 3 sao mỗi bài được thưởng vàng và EXP.'],
  ['wave','Hồ bơi','Đặt hồ ở sân, lại gần rồi bấm nút để xuống bơi. Kéo cần gạt để bơi, bấm nút nhảy để làm một cú nhảy riêng của hồ đó.'],
- ['party','Tiệc Tổ Ấm','Mở ở nút ba chấm, kéo dài '+fest.minutes+' phút và không tốn vàng. Mời bạn đang online tới nhảy, đàn, bơi, bắn pháo hoa. Trong lúc tiệc ai tới cũng dùng được đồ, bạn ra ngoài thì tiệc vẫn tiếp tục.'],
+ ['party','Tiệc Tổ Ấm','Mở ở nút ba chấm. Tiệc Nhà miễn phí, kéo dài '+fest.minutes+' phút. Năm gói lớn có sân khấu trước cổng, sàn nhảy, đèn và nhiều kiểu pháo hơn, mua một lần là giữ mãi. Trong lúc tiệc ai tới cũng dùng được đồ, bạn ra ngoài thì tiệc vẫn tiếp tục.'],
+   ['flame','Khuấy động','Nút Vui có thả tim, vỗ tay, gậy sáng, nâng ly, pháo giấy. Cả nhà bấm cho đầy thanh lửa là đại tiệc bùng nổ. Chủ nhà có thêm bàn điều khiển: chọn kiểu pháo, phun lửa, thả giấy, đổi màu đèn, gọi mọi người cùng nhảy.'],
  ['friends','Bạn bè','Bấm nút hai người ở góc phải lúc dạo chơi để xem ai đang online, tìm bạn theo tên và thăm nhà bạn.'],
  ['trophy','Nhà đẹp','Sang nhà bạn thì bấm Thả tim nếu thấy đẹp. Nút cúp cạnh nút bạn bè mở bảng nhà nhiều tim nhất tuần này và tuần trước, bấm Ghé để sang ngắm. Ba nhà đứng đầu tuần trước đeo cúp trên bảng tên cả tuần.'],
  ['lock','Ai được dùng đồ','Mặc định bạn bè ghé nhà dùng được đồ của bạn. Ở nút ba chấm, đổi thành tất cả mọi người, chỉ mình bạn, hoặc cho riêng khách đang ở nhà.'],

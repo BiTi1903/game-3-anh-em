@@ -1,11 +1,11 @@
-import {serverNow} from './clock.js?v=fec2b00a17f2';
-import {numbers,table} from './numbers.js?v=fec2b00a17f2';
-import {dishes,bag,feedRule,loadFood,spendMeal,addFood,startBag,foodStock,countTask,getFood} from './fish-food.js?v=fec2b00a17f2';
-import {activePower,fishPower} from './fish-powers.js?v=fec2b00a17f2';
-import {companionMeal} from './companion.js?v=fec2b00a17f2';
-import {rareEffort} from './farm-catalog.js?v=fec2b00a17f2';
-import {tankPlan,sale,evolve,breeding,diving} from './reef-numbers.js?v=fec2b00a17f2';
-import {decorate,decorPoint,ornaments,polishCost,salvage} from './reef-decor.js?v=fec2b00a17f2';
+import {serverNow} from './clock.js?v=18a2f2c22eda';
+import {numbers,table} from './numbers.js?v=18a2f2c22eda';
+import {dishes,bag,feedRule,loadFood,spendMeal,addFood,startBag,foodStock,countTask,getFood} from './fish-food.js?v=18a2f2c22eda';
+import {activePower,fishPower} from './fish-powers.js?v=18a2f2c22eda';
+import {companionMeal} from './companion.js?v=18a2f2c22eda';
+import {rareEffort} from './farm-catalog.js?v=18a2f2c22eda';
+import {tankPlan,sale,evolve,breeding,diving} from './reef-numbers.js?v=18a2f2c22eda';
+import {decorate,decorPoint,ornaments,polishCost,salvage} from './reef-decor.js?v=18a2f2c22eda';
 // Species IDs 0–7 are the original collection. A separate permanent key
 // identifies individuals so selling a fish never changes another fish's meals.
 // The table keeps plain prices and shell costs. Grades above the lowest are

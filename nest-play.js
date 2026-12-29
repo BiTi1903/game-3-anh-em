@@ -1,16 +1,16 @@
-import * as T from './three.module.min.js?v=fec2b00a17f2';
-import {items,rideSpeed,poolside} from './nest-data.js?v=fec2b00a17f2';
-import {footprint,kindAt} from './nest-rules.js?v=fec2b00a17f2';
-import {kit} from './nest-kit.js?v=fec2b00a17f2';
-import {passengers,available} from './nest-seats.js?v=fec2b00a17f2';
-import {stir} from './nest-motion.js?v=fec2b00a17f2';
-import {spells} from './nest-spells.js?v=fec2b00a17f2';
-import {chores} from './nest-chores.js?v=fec2b00a17f2';
-import {handOver} from './nest-props.js?v=fec2b00a17f2';
-import {basins,canSwim,keepIn,leapOf,reachOf,swim} from './nest-basins.js?v=fec2b00a17f2';
-import {inside} from './nest-tops.js?v=fec2b00a17f2';
-import {gestures,kneeling,labour,station,stepOf,stepUnder,support} from './nest-work.js?v=fec2b00a17f2';
-import {openAt,opening,openings} from './nest-open.js?v=fec2b00a17f2';
+import * as T from './three.module.min.js?v=18a2f2c22eda';
+import {items,rideSpeed,poolside} from './nest-data.js?v=18a2f2c22eda';
+import {footprint,kindAt} from './nest-rules.js?v=18a2f2c22eda';
+import {kit} from './nest-kit.js?v=18a2f2c22eda';
+import {passengers,available} from './nest-seats.js?v=18a2f2c22eda';
+import {stir} from './nest-motion.js?v=18a2f2c22eda';
+import {spells} from './nest-spells.js?v=18a2f2c22eda';
+import {chores} from './nest-chores.js?v=18a2f2c22eda';
+import {handOver} from './nest-props.js?v=18a2f2c22eda';
+import {basins,canSwim,keepIn,leapOf,reachOf,swim} from './nest-basins.js?v=18a2f2c22eda';
+import {inside} from './nest-tops.js?v=18a2f2c22eda';
+import {gestures,kneeling,labour,station,stepOf,stepUnder,support} from './nest-work.js?v=18a2f2c22eda';
+import {openAt,opening,openings} from './nest-open.js?v=18a2f2c22eda';
 // Using what stands in the yard: driving, flying, swinging, sliding, swimming.
 // nest-scene.js asks for one frame at a time and nest.js decides what a tap means.
 const pi=Math.PI,tau=pi*2,turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -161,6 +161,10 @@ const arms={
  rock:t=>({arm:both(-1.02),out:.02+.05*Math.sin(t*2),elbow:-.2,spine:.1+.05*Math.sin(t*2),nod:.2,look:.1*Math.sin(t)}),
  admire:t=>({arm:both(-.72),out:-.16,elbow:-.9,look:.22*Math.sin(t*.8),nod:-.06+.05*Math.sin(t*1.6)}),
  pet:t=>({arm:[-.15,-1.18+.2*Math.sin(t*3)],out:.04,elbow:-.1,spine:.1,nod:.14}),
+ // At a party: a clap, a light stick swung overhead and a raised glass.
+ clap:t=>{const s=Math.abs(Math.sin(t*9));return {arm:both(-1.75),out:-.3+.42*s,elbow:-.35,nod:.06*s,look:.1*Math.sin(t*2)}},
+ stick:t=>({arm:[-.4,-2.8],out:.1+.34*Math.sin(t*5.6),look:.2*Math.sin(t*2.8),nod:-.08}),
+ cheers:t=>({arm:[-.15,-1.9-.35*Math.min(1,Math.abs(Math.sin(t*1.6))*1.6)],out:.06,elbow:-.35,nod:-.1}),
  hug:t=>({arm:both(-1.3),out:-.12+.03*Math.sin(t*4),elbow:-.4,spine:.14,look:.12*Math.sin(t*3)})
 };
 // One short movement of somebody who stands beside a piece.

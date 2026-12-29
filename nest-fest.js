@@ -1,13 +1,15 @@
-import {numbers} from './numbers.js?v=fec2b00a17f2';
-import {serverNow} from './clock.js?v=fec2b00a17f2';
+import {numbers} from './numbers.js?v=18a2f2c22eda';
+import {serverNow} from './clock.js?v=18a2f2c22eda';
 // A party at a home of Tổ Ấm: how long it lasts, the beat everybody hears and
 // dances to, and what an invitation says. The screen is in nest-party.js, the
-// server side in worker/nest-live.js. A party costs nothing and pays nothing.
-export const fest=numbers('nest.party',{area:'nest',title:'Tổ Ấm · Tiệc',note:'Tiệc không tốn vàng và không có thưởng.'},{
- minutes:[15,'Một buổi tiệc kéo dài',{unit:'phút',min:1,max:60}],
+// server side in worker/nest-live.js. A party pays nothing. Its kinds
+// and their prices are in nest-galas.js.
+export const fest=numbers('nest.party',{area:'nest',title:'Tổ Ấm · Tiệc',note:'Mở tiệc không tốn vàng và không có thưởng. Giá gói tiệc ở nhóm Gói tiệc.'},{
+ minutes:[15,'Tiệc Nhà (miễn phí) kéo dài',{unit:'phút',min:1,max:60}],
  works:[24,'Pháo hoa tự bắn mỗi',{unit:'giây',min:8,max:600}],
  wait:[3,'Hai lần bấm pháo hoa cách nhau ít nhất',{unit:'giây',min:1,max:60}],
- pace:[112,'Nhịp nhạc tiệc',{unit:'nhịp/phút',min:70,max:160}]
+ pace:[112,'Nhịp nhạc tiệc',{unit:'nhịp/phút',min:70,max:160}],
+ heat:[10,'Số lần khuấy động mỗi người để bung đại tiệc',{unit:'lần',min:2,max:60}]
 });
 // No party is longer than this on the server, whatever a page asks for.
 export const festMost=3600;

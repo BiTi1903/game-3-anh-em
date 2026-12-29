@@ -1,14 +1,15 @@
-import {openSky} from './nest-weather.js?v=fec2b00a17f2';
-import {allowed,isShare,mostAllowed,shareOf} from './nest-share.js?v=fec2b00a17f2';
-import {isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,squares,levels,jobs,shine,moving,cosy,rooms as roomKinds,rails} from './nest-data.js?v=fec2b00a17f2';
-import {vipAllowed} from './nest-vip.js?v=fec2b00a17f2';
-import {fairLadder,isPrize} from './nest-ladder.js?v=fec2b00a17f2';
-import {findsOf,validFinds} from './nest-finds.js?v=fec2b00a17f2';
-import {manors,isManor,renewals,laterFor} from './nest-manors.js?v=fec2b00a17f2';
-import {isSong} from './nest-songs.js?v=fec2b00a17f2';
-import {areasOf,decodePath,laneGift,pathAt,paths} from './nest-paths.js?v=fec2b00a17f2';
-import {cell,edge,int,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted,frontOf} from './nest-plan.js?v=fec2b00a17f2';
-export {cell,edge,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js?v=fec2b00a17f2';
+import {openSky} from './nest-weather.js?v=18a2f2c22eda';
+import {allowed,isShare,mostAllowed,shareOf} from './nest-share.js?v=18a2f2c22eda';
+import {galas,paidGala,standAt} from './nest-galas.js?v=18a2f2c22eda';
+import {isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,squares,levels,jobs,shine,moving,cosy,rooms as roomKinds,rails} from './nest-data.js?v=18a2f2c22eda';
+import {vipAllowed} from './nest-vip.js?v=18a2f2c22eda';
+import {fairLadder,isPrize} from './nest-ladder.js?v=18a2f2c22eda';
+import {findsOf,validFinds} from './nest-finds.js?v=18a2f2c22eda';
+import {manors,isManor,renewals,laterFor} from './nest-manors.js?v=18a2f2c22eda';
+import {isSong} from './nest-songs.js?v=18a2f2c22eda';
+import {areasOf,decodePath,laneGift,pathAt,paths} from './nest-paths.js?v=18a2f2c22eda';
+import {cell,edge,int,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted,frontOf} from './nest-plan.js?v=18a2f2c22eda';
+export {cell,edge,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js?v=18a2f2c22eda';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
 // owns and how cosy a home is. The server uses validNest, so nothing here may
 // touch the page. How a guest judges a room is in nest-orders.js.
@@ -163,7 +164,8 @@ export function roofCells(home,f,rooms){
  for(const r of rooms[f]?.list||[])if(r.inside)for(const [x,z] of r.cells)if(!lid(x,z)&&home.floors.slice(0,f+1).some(q=>q.tiles.has(cell(x,z))))out.push([x,z]);
  return out
 }
-export const groundAt=(home,f,x,z)=>f*storey-(!f&&!home.floors[0].tiles.has(cell(Math.floor(x),Math.floor(z)))?.05:0);
+// The stage of a party in front of the jetty (`home.gala`) has a height of its own.
+export const groundAt=(home,f,x,z)=>(!f&&home.gala?standAt(x,z-home.gala.z):null)??f*storey-(!f&&!home.floors[0].tiles.has(cell(Math.floor(x),Math.floor(z)))?.05:0);
 
 // ---- What a profile holds --------------------------------------------------
 // A finish that only a guest gives. Its price is there for the cosy points.
@@ -222,6 +224,7 @@ export function trimToStock(state,home,was,whole=false){
 }
 const mostSquares=20000,mostMoved=999999,count=(v,most=999)=>Number.isInteger(v)&&v>0&&v<=most?v:0;
 export const lessons=['home','job'],cams=['free','back','first'];
+export const paidGalas=raw=>[...new Set((Array.isArray(raw)?raw:[]).filter(paidGala))];
 const paidPortal=k=>typeof k==='string'&&k!=='mist'&&Object.hasOwn(portals,k);
 // The longest name of a saved plan.
 export const saveName=40;
@@ -247,6 +250,8 @@ export function nestState(raw){
   // Songs that were played with three stars. Each pays once.
   tunes:pick(raw.tunes,isSong),
   portals:collection,portal:collection.includes(raw.portal)?raw.portal:'mist',
+  // The kinds of party that were bought, and the one given last.
+  galas:paidGalas(raw.galas),gala:paidGalas(raw.galas).includes(raw.gala)?raw.gala:'home',
   // The grand homes that were bought. Their finishes always come with them.
   manors:grand,
   // Those among them whose later piece this player has.
@@ -329,7 +334,7 @@ export const packs=plans.map(({name,say,look,extra,skins:paid})=>{
 });
 
 // ---- The server's check ----------------------------------------------------
-const keys=['lanes','allow','tunes','moved','manors','renewed','bridge','share','portals','portal','v','start','level','own','skins','counts','shine','jobs','plan','saves','day','order','look','guide','finds'];
+const keys=['galas','gala','lanes','allow','tunes','moved','manors','renewed','bridge','share','portals','portal','v','start','level','own','skins','counts','shine','jobs','plan','saves','day','order','look','guide','finds'];
 // The gold a save spent on the home, or false when something was not paid for.
 // The layout itself earns nothing on the server, so it is only kept small.
 export function validNest(next,prev){
@@ -353,6 +358,9 @@ export function validNest(next,prev){
  if(!Array.isArray(owned)||owned.length>=Object.keys(portals).length||!owned.every(paidPortal)||new Set(owned).size!==owned.length||
     previous.some(k=>!owned.includes(k))||now.portal!==undefined&&now.portal!=='mist'&&!owned.includes(now.portal))return false;
  for(const k of owned)if(!previous.includes(k))debit+=portals[k].price||0;
+ const feasts=now.galas??[],held0=was.galas||[];
+ if(!Array.isArray(feasts)||paidGalas(feasts).length!==feasts.length||held0.some(k=>!feasts.includes(k))||now.gala!==undefined&&now.gala!=='home'&&!feasts.includes(now.gala))return false;
+ for(const k of feasts)if(!held0.includes(k))debit+=galas[k].price||0;
  const far=was.moved||0,moved=now.moved??far;
  if(!Number.isInteger(moved)||moved<far||moved>mostMoved)return false;
  debit+=(moved-far)*moving.price;
@@ -443,6 +451,7 @@ export function nestGems(next,prev){
  const now=next.nest,was=prev?.nest||{own:packs[now?.start]?.own,skins:[]};let gems=0;
  if(!now)return 0;
  for(const k of now.portals||[])if(!was.portals?.includes(k))gems+=portals[k].gems||0;
+ for(const k of now.galas||[])if(!was.galas?.includes(k))gems+=galas[k].gems||0;
  for(const k of now.manors||[])if(!was.manors?.includes(k))gems+=manors[k].gems||0;
  // What a grand home or a guest brings along is paid already.
  const gifts={},given=new Set();
