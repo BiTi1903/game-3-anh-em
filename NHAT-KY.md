@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 29/12/2026 · Tổ Ấm: xe nâng sao đính bạc, vàng, kim cương trên thân (PR 0)
+## 29/12/2026 · Tổ Ấm: xe nâng sao đính bạc, vàng, kim cương trên thân (PR 165)
 
 - Bỏ vòng sáng dưới gầm và các đốm sáng bay quanh xe ở bản 2 sao, 3 sao, cho cả 44 loại xe và thú cưỡi.
 - 2 sao: nẹp bạc chạy dọc thân, nắp máy và mui, đính đá xanh, sao bạc trước mũi, đá ở mâm xe.
