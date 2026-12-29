@@ -2,6 +2,17 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: sân vườn, lối đi và cảnh quanh đảo (PR SO)
+
+- Quanh và dưới đảo có thung lũng, sông hồ, rừng và núi xa, đổi màu theo giờ, thời tiết, mùa. Ngân hà, cực quang, thú sao giữ nguyên.
+- Cỏ đậm nhạt theo mảng, có bụi cỏ, hoa, đá. Lối đi tự nối cầu gỗ với cửa, né đồ đang bày, từ đường đất lên sỏi, đá, cẩm thạch. Cung điện có thảm đỏ.
+- Mép đất tự đẹp dần theo cấp nhà: hoa, hàng rào, cổng, cây, đèn, kiểu dáng theo mái. Chỉ để ngắm, không chiếm đất. Tắt được trong **Thêm → Sân vườn**.
+- **Thêm → Sân vườn** có mười mẫu tự tìm chỗ trống, dùng đồ trong kho trước. Cấp mở sửa trong admin, giá lấy theo từng món.
+- Ban đêm cửa sổ phòng có đèn hắt sáng ra sân, đèn cổng và lối đi sáng. Mưa có vũng nước, hoàng hôn bóng dài hơn, cỏ cây đung đưa, chim đậu hàng rào.
+- Trên máy ảo thời gian vẽ một hình gần như không đổi (cấp 8: 173 và 179 ms, cung điện cấp 15: 341 và 340 ms).
+- Bài test giao diện "Tổ Ấm and the lobby show the same exact balance" trượt cả ở bản trước khi sửa.
+- Chưa thử trên điện thoại thật. Chưa thêm đồ vào sân của các nhà trọn bộ đã bán.
+
 ## 29/12/2026 · Lộ trình mở khóa đầu game, tạm ẩn phim mở đầu (PR 149)
 
 - Phim mở đầu tạm ẩn: bỏ nút ở màn đăng nhập, không hỏi, không tải. Tệp phim vẫn còn trong kho, bật lại bằng `filmShown` trong `film-asset.js`.
