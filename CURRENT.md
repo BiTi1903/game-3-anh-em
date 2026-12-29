@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `621758d`.
+Đối chiếu tới commit `7ef147d`.
 
 ## Đang chạy
 - Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 4 đặt ở T2 lên sân thượng, cấp 6 có phòng ở T3, cấp 9 có T4.
@@ -57,7 +57,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
-- Tổ Ấm: sửa theo bản rà soát e9ded1d (PR @@): gợi ý camera khi xoay máy, số tim đúng, nhà cuối đã đầy, xem trọn nhà khi mở mái. Chưa thử trên điện thoại thật.
+- Tổ Ấm: sửa theo bản rà soát e9ded1d (PR 146): gợi ý camera khi xoay máy, số tim đúng, nhà cuối đã đầy, xem trọn nhà khi mở mái. Chưa thử trên điện thoại thật.
 - Tổ Ấm: Tele hút lên thả xuống không màn tải, ba bộ Tele thần thoại, cổng không gian đứng yên (PR 145). Chưa thử trên điện thoại thật.
 - Tổ Ấm: kệ đồ xếp theo giá và phẩm chất, thẻ ghi số đang có và số tim. Chưa thử trên điện thoại thật.
 - Tổ Ấm: 21 món trang trí phẩm cao nhất ở kệ Lấp lánh và Cảnh ngoài trời (PR 144). Giá là số tạm. Chưa đo độ mượt trên điện thoại thật.

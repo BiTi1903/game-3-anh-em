@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 29/12/2026 · Tổ Ấm: sửa theo bản rà soát e9ded1d (PR @@)
+## 29/12/2026 · Tổ Ấm: sửa theo bản rà soát e9ded1d (PR 146)
 
 - Xoay máy khi còn gợi ý góc thứ nhất: gợi ý đi theo nút camera, không che nút nào. Hết chỗ thì tự ẩn.
 - Số tim trên thẻ đồ và Kho báu bằng đúng số nhà nhận được. Trước đây làm tròn hai lần nên có món lệch 1.
