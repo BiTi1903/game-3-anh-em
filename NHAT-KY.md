@@ -10,6 +10,12 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Camera nhìn được ra ngoài mép đất 7 m hai bên và quá hai đảo vườn trước cổng, thu nhỏ thêm khoảng 16 đến 24%.
 - Trước và sau, xoay quanh nhà cấp 9: card đồ họa giả lập ngày 219 còn 206 ms, đêm 240 còn 222 ms. Máy không có card đồ họa ngày 12 lên 13 đến 15 ms, đêm 12,3 lên 14 ms, đứng yên thì không thêm.
 - Chưa thử trên điện thoại thật và máy có card đồ họa.
+## 29/12/2026 · Tổ Ấm: trả thú ngân hà về hình cũ (PR 179)
+
+- Hươu, kỳ lân, cáo ba đuôi, sư tử và cá đuối về đúng hình trước PR 174. Ảnh thử hươu, kỳ lân, cáo, sư tử trùng khớp từng điểm ảnh với bản cũ.
+- Cá voi mới, đàn cá heo hồng và tốc độ cá đuối giữ nguyên.
+- Chưa thử trên điện thoại thật.
+
 ## 29/12/2026 · Tổ Ấm: Thăm nhà, mời làm hàng xóm, bốn nhà quanh một nhà (PR 176)
 
 - Nút **Thăm nhà** có chữ ở Dạo chơi. Bảng Bạn bè có mục Hàng xóm và nút **Mời kế bên**.
