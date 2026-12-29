@@ -17,7 +17,7 @@ function store(values){
 
 test('Every choice of the settings window travels with the account, except the picture quality',()=>{
  for(const k of choices)assert.ok(settingFields.includes(k),k);
- assert.deepEqual(deviceFields,['graphics']);
+ assert.deepEqual(deviceFields,['graphics','shadows','edges']);
  const user={name:'Mây',sound:false,musicVolume:20,leftHand:true,quietChat:true,coins:5},data=packSave(user);
  assert.deepEqual(data,{name:'Mây',coins:5,settings:{sound:false,musicVolume:20,leftHand:true,quietChat:true}});
  assert.deepEqual(openSave(data),user);

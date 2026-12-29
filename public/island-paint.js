@@ -44,7 +44,7 @@ export function islandPaint(app){
   // Keep a GPU slot free for a new camera or selection on constrained
   // devices. Coalesce gestures while both submissions are in flight.
   if(gate.busy(small&&!view.dirty?1:2))return;
-  if(pending.length&&!view.dirty&&(!actors.size||pacing.fps>=42||!gate.busy(1))){
+  if(pending.length&&!view.dirty&&(!actors.size||!pacing.strained||!gate.busy(1))){
    const i=pending.findIndex(({button})=>now>view.deadline||petReady(...spec(button).slice(0,4)));
    if(i>=0){
     const {button,index}=pending.splice(i,1)[0];place(attach(button,index));view.dirty=true;

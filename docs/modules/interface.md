@@ -46,7 +46,7 @@ Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
 | `public/layout.css` ~500 | Khoảng cách chung, nạp cuối cùng |  |
 | `public/mobile.css` | Vùng an toàn của điện thoại |  |
 | `public/panels.css` ~400 | Ngôn ngữ chung của mọi bảng |  |
-| `public/polish.css` ~300 | Chỉnh cuộn và nút chính của các bảng |  |
+| `public/polish.css` ~400 | Chỉnh cuộn và nút chính của các bảng |  |
 | `public/resources.js` | Hình và chữ của sao, ngọc, cám, hạt | `unseen` `amount` `withIcons` `writeLine` `giftIcon` |
 | `public/scene-ui.js` | Bộ icon nét, đóng bảng, chạm nhận quà | `glyph` `dismissSheet` `rewardTap` |
 | `public/spell-shapes.js` | Hình ánh sáng dùng chung cho Pet và cá | `noise` `signs` `bits` `kinds` |

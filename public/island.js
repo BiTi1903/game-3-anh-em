@@ -8,7 +8,7 @@ import {bindFriends} from './known-friends.js';
 import {showNotice,site,updateMenu} from './site.js';
 import {setShopPrices} from './closet.js';
 import {emblem} from './farm-art.js';
-import {automaticQuality,controlsLayout} from './preferences.js';
+import {automaticQuality,controlsLayout,setPicture} from './preferences.js';
 import {setHandPrices} from './hand-fashion.js';
 import {bootPlaza} from './plaza.js';
 import {soundscape} from './sound.js';
@@ -40,7 +40,7 @@ export async function enterIsland(user,sendRoom,shown=()=>{}){
  const $=s=>document.querySelector(s);
  const modal=$('#modal');
  const quality=automaticQuality();
- document.body.dataset.graphics=quality.resolve(user.graphics);
+ setPicture(user,quality.resolve(user.graphics));
  controlsLayout(user);
  user.largeTouch??=true;
  document.body.classList.toggle('largeTouch',user.largeTouch);

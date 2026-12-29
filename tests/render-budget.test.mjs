@@ -270,6 +270,14 @@ test('scenery detail follows the size of the view and the player, not its shorte
  assert.equal(wideScene(undefined,932,430),false)
 });
 
+test('A pace of 30 that was asked for is not a sign of a late device',()=>{
+ const low=frameBudget({max:30}),high=frameBudget({max:60});let drawn=0;
+ for(let i=0,t=1;i<240;i++,t+=1000/60)if(low.due(t))drawn++;
+ assert.ok(drawn>=118&&drawn<=122,'drew '+drawn);assert.equal(low.scale,1);assert.equal(low.strained,false);
+ for(let i=0,t=1;i<90;i++,t+=100)high.due(t);
+ assert.equal(high.fps,30);assert.equal(high.strained,true)
+});
+
 test('Without a GPU the scene moves faster only while something moves and the device keeps up',()=>{
  const clock=frameBudget({max:60,software:90,brisk:50});
  let now=1000;
