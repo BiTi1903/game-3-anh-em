@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=46d17cac327c';
-import {kit} from './nest-kit.js?v=46d17cac327c';
-import {bone,flesh} from './nest-flesh.js?v=46d17cac327c';
-import {auraF,gasBox,gasDone,ghostly,glowing,ribbonF,ribbons,signs,skinF,spread,tones,twice} from './nest-nebula.js?v=46d17cac327c';
-import {chance,courseOf} from './nest-weather.js?v=46d17cac327c';
-import {flyway} from './nest-flyway.js?v=46d17cac327c';
+import * as T from './three.module.min.js?v=ac896599f3a0';
+import {kit} from './nest-kit.js?v=ac896599f3a0';
+import {bone,flesh} from './nest-flesh.js?v=ac896599f3a0';
+import {auraF,gasBox,gasDone,ghostly,glowing,ribbonF,ribbons,signs,skinF,spread,tones,twice} from './nest-nebula.js?v=ac896599f3a0';
+import {chance,courseOf} from './nest-weather.js?v=ac896599f3a0';
+import {aside,flyway} from './nest-flyway.js?v=ac896599f3a0';
 // Pink dolphins of the galaxy. They pass the homes in long leaps, one after another, and
 // now and then one of them rolls in the air. Where they are follows from the clock that
 // everybody shares. Nose to +z, about four units long.
@@ -93,13 +93,14 @@ export function dolphins({low,cpu,time,day,add,within}){
    for(const m of [...kinds,...calves]){m.visible=false;if(m.count!==undefined)m.count=0}if(sparks)sparks.visible=false;known=shown=false;
    const all=secs*pace/lap;round=Math.floor(all);along=(all-round)*lap-lap/2;if(show<.02||cpu&&round%every)return;known=true;
    const name=homes.map(h=>[h.x,h.w,h.deep??h.d,h.fore||0].map(v=>v.toFixed(1))).join('|')+from.toFixed(1)+'/'+round;
-   if(name!==key){key=name;way=flyway(homes,{front:homes[0].d/2,at:from,turned:chance(round+517)<.5,kind:'dolphins',course:courseOf(round,1733)})}
+   // Never in front: there they would come right before the usual view.
+   if(name!==key){key=name;const course=courseOf(round,1733);way=flyway(homes,{front:homes[0].d/2,at:from,turned:chance(round+517)<.5,kind:'dolphins',course:{...course,side:course.side==='front'?'back':course.side}})}
    px.value=scale;
    for(let i=0;i<n;i++){
     const o=seat(i),a=along-o.lag+8,alpha=show*soft(clamp((end-Math.abs(a))/18));if(alpha<.02)continue;
     at(a,o,p);if(!within(p,4.5*o.size))continue;at(a+.7,o,q);z.copy(q).sub(p).normalize();x.crossVectors(up,z).normalize();y.crossVectors(z,x);
     // One leap in five it rolls once around itself, at the top.
-    const leap=(a+o.lag*.35)/hop,k=Math.floor(leap),turn=chance(k*13+i*7+round*31)<.2?soft(clamp((leap-k)*2.2-.05))*tau:.18*Math.sin(secs*1.3+i);
+    const leap=(a+o.lag*.35)/hop,k=Math.floor(leap),turn=.18*Math.sin(secs*1.3+i)+(chance(k*13+i*7+round*31)<.2?soft(clamp((leap-k)*1.6-.2))*tau:0);
     g3.copy(x);x.multiplyScalar(Math.cos(turn)).addScaledVector(y,Math.sin(turn));y.multiplyScalar(Math.cos(turn)).addScaledVector(g3,-Math.sin(turn));M.makeBasis(x,y,z).scale(g3.setScalar(o.size)).setPosition(p);
     shown=true;
     if(cpu){const c=calves[i];c.visible=true;c.position.copy(p);c.quaternion.setFromRotationMatrix(M.makeBasis(x,y,z));c.scale.setScalar(o.size*Math.max(.05,alpha));continue}
@@ -121,7 +122,7 @@ export function dolphins({low,cpu,time,day,add,within}){
   // As in nest-river.js.
   view(to,from,tall){
    if(!known||!way||round%every||Math.abs(along)>92)return null;const mid=along-(n-1)*2.1;
-   way.place(mid+(tall?5:7),from,w).addScaledVector(w,tall?25:19);way.place(mid,to);to.y+=.6;from.y=to.y+2.2;return (92-along)/pace
+   aside(way,mid+(tall?5:7),from,w).addScaledVector(w,tall?28:20);way.place(mid,to);to.y+=.6;from.y=to.y+2.2;return (92-along)/pace
   },
   moved(){key=''},
   end(){if(gas)gasDone()}

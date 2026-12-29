@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=46d17cac327c';
-import {kit} from './nest-kit.js?v=46d17cac327c';
-import {serverNow} from './clock.js?v=46d17cac327c';
-import {spine,whales} from './nest-whale.js?v=46d17cac327c';
-import {breeze,dragon,dragonParts,hinge,reach} from './nest-dragon.js?v=46d17cac327c';
-import {between,flights,flyway,halfTime,headAt,steady} from './nest-flyway.js?v=46d17cac327c';
+import * as T from './three.module.min.js?v=ac896599f3a0';
+import {kit} from './nest-kit.js?v=ac896599f3a0';
+import {serverNow} from './clock.js?v=ac896599f3a0';
+import {spine,whales} from './nest-whale.js?v=ac896599f3a0';
+import {breeze,dragon,dragonParts,hinge,reach} from './nest-dragon.js?v=ac896599f3a0';
+import {aside,between,flights,flyway,halfTime,headAt,steady} from './nest-flyway.js?v=ac896599f3a0';
 // The travellers of the sky: a golden dragon crosses it by day and roars, a galaxy
 // whale and her calf glide by at night and sing. Both are modelled stretched out
 // straight, nose to +z, and bent along their way in every picture, so the body
@@ -124,7 +124,7 @@ export function beasts({group,low,cpu,camera,homes,say,clock=serverNow}){
   view(to,from,tall){
    if(!pass)return null;
    const P=pass,s=moment(),end=halfTime[P.kind],size=flights[P.kind].size,whale=P.kind==='whale',d=whale?tall?31:25:tall?33:19,head=P.way.along(headAt(P.kind,s));if(Math.abs(s)>end-2.5)return null;
-   P.way.place(head+3,from,w).addScaledVector(w,d);P.way.place(head-(whale?tall?2.7:5.4:lengths.dragon*size*.45),to);from.y=to.y+d*.2;return (end-2.5-s)/P.pace
+   aside(P.way,head+3,from,w).addScaledVector(w,d);P.way.place(head-(whale?tall?2.7:5.4:lengths.dragon*size*.45),to);from.y=to.y+d*.2;return (end-2.5-s)/P.pace
   },
   // Several times a second, also while nothing is drawn.
   tick(){
