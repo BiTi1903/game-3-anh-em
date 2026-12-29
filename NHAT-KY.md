@@ -7,6 +7,12 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Dựng lại con rồng vàng ban ngày: đầu và hàm liền khối có mí mắt, lông mày lửa, răng nanh, sừng nhiều nhánh, tai ngọc bích, bờm và râu từng lọn bay theo gió. Vảy xếp lớp có viền vàng, bụng có đốt, chân có bắp và năm móng, móng trước giữ viên ngọc, đuôi xòe thành chùm lửa.
 - Đường bay, giờ bay, cỡ và tiếng gầm giữ nguyên. Máy có card đồ họa uốn thân rồng trong shader nên CPU nhẹ hơn trước. Máy vẽ bằng CPU dùng mẫu gọn, mỗi khung hình có rồng nặng thêm khoảng 1 đến 2 ms trên máy thử.
 - Đã xem trong game bằng GPU giả lập và khi tắt WebGL. Chưa thử trên điện thoại thật và máy có card đồ họa.
+## 29/12/2026 · Tổ Ấm: Tele nhìn thẳng từ trên xuống (PR 167)
+
+- Lúc Tele, camera lên ngay trên đầu nhân vật và nhìn thẳng xuống, ở cả ba góc nhìn. Xong thì tự về góc cũ, bước đi là về luôn.
+- Vẽ lại cả 16 bộ cho nằm tròn quanh nhân vật và rơi từ trên cao xuống. Đồng hồ nằm dưới chân có 12 bánh răng quanh viền, hai rồng cuộn quanh mặt trăng, chín đuôi xòe quanh người, tám kiếm lớn chụm vào giữa. Giá và thời lượng giữ nguyên.
+- Người đứng xem từ góc nghiêng thấy cùng hình đó nằm đúng trên mặt đất. Hình xem thử trong cửa hàng cũng nhìn từ trên.
+- Chưa thử trên điện thoại thật và máy có card đồ họa.
 
 ## 29/12/2026 · Tổ Ấm: lối đi đẹp hơn, tính vàng theo ô (PR 166)
 

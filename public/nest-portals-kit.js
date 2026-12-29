@@ -1,6 +1,6 @@
 // What the grand Tele effects are made of: small pictures that are baked once, sparks,
-// the circle on the ground, night, shafts and waves of light. Units are those of
-// nest-portals.js: 200 for the circle on the ground, the feet at (0,0).
+// the circle on the ground, the room above it, night, shafts and waves of light. Units are
+// those of nest-portals.js: 200 for the circle on the ground, the feet at (0,0).
 export const tau=Math.PI*2,pi=Math.PI,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,k)=>a+(b-a)*k;
 export const step=(a,b,x)=>{const k=clamp((x-a)/(b-a));return k*k*(3-2*k)},out=k=>1-(1-clamp(k))**3;
 // A steady number from 0 to 1 for each spark.
@@ -29,7 +29,7 @@ export function glow(c,x,y,rx,color,ry=rx){c.drawImage(glowOf(color),x-rx,y-ry,r
 
 // ---- The circle on the ground ------------------------------------------------
 // Two layers: a band of signs that may turn, because it looks the same all around,
-// and a star that stands still, because a turning one looks crooked from the side.
+// and a star that stands still, because a turning one looks crooked at a slant.
 const bandOf=(key,base,high)=>bake('band'+key,640,640,c=>{
  c.translate(320,320);c.shadowColor=base;c.shadowBlur=9;
  const ring=(r,w,color)=>{c.beginPath();c.arc(0,0,r,0,tau);c.lineWidth=w;c.strokeStyle=color;c.stroke()};
@@ -67,24 +67,53 @@ const heartOf=(key,base,high,points)=>bake('heart'+key,640,640,c=>{
  for(let i=0;i<points;i++){const a=i*tau/points-pi/2;c.drawImage(flareOf(high),232*Math.cos(a)-24,232*Math.sin(a)-24,48,48)}
 });
 
-// ---- What the three have in common -------------------------------------------
-export function tools(c,t,{tilt,reach,left,right,low,own,hero,air}){
+// ---- The room around the player ----------------------------------------------
+// Everything lies level, one above the other, around whoever stands in the middle: from
+// straight above a circle is round, from the side the same circle is flat on the ground.
+// tilt: 1 from straight above, 0 from the side · far: how high the camera is.
+export function space(c,tilt,far=660){
+ const up=Math.sqrt(Math.max(0,1-tilt*tilt)),near=h=>far/(far-Math.min(h,far*.86));
+ // A point on the picture: x to the right, z towards the viewer, h above the ground.
+ const at=(x,z,h=0)=>{const k=near(h);return {x:x*k,y:(z*tilt-h*up)*k,k}};
+ // Draws something flat that hangs level at this height. (0,0) is over the player.
+ function level(h,draw,size=1){const k=near(h);c.save();c.translate(0,-h*up*k);c.scale(k*size,k*size*tilt);draw();c.restore()}
+ // Something that stands on the ground at an angle around the player and leans outwards.
+ // draw(l) gets it upright, its foot at (0,0), l long as seen from here.
+ function post(a,r,l,lean,draw){
+  const x=Math.cos(a),z=Math.sin(a),p=at(x*r,z*r),q=at(x*(r+l*lean),z*(r+l*lean),l*Math.sqrt(Math.max(0,1-lean*lean)));
+  c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(q.x-p.x,p.y-q.y));draw(Math.hypot(q.x-p.x,q.y-p.y));c.restore()
+ }
+ return {up,near,at,level,post}
+}
+// The picture lies over the home, so what should be behind the player is opened
+// where they are, on the ground or in the air. What is drawn after this passes in front of them.
+export function showing(c,{up,near},air){
+ if(air?.there===0)return;
+ const y=(air?.y||0)*71,k=near(y+40),h=108*up+44;c.save();c.globalCompositeOperation='destination-out';c.globalAlpha=air?.there??1;c.translate(0,(-h*.46+20-y*up)*k);c.scale(k*mix(.92,1,up),k*(h*.5+10)/40);
+ const g=c.createRadialGradient(0,0,0,0,0,40);g.addColorStop(0,'#000000f0');g.addColorStop(.66,'#000000d8');g.addColorStop(1,'#00000000');c.fillStyle=g;c.fillRect(-40,-40,80,80);c.restore()
+}
+// How far something still is above its place, when it comes down out of the sky.
+export const drop=(k,far)=>far*.8*(1-clamp(k))**2;
+
+// ---- What the large ones have in common --------------------------------------
+export function tools(c,t,{tilt,reach,left,right,low,own,hero,air,far}){
+ const place=space(c,tilt,far),{up,at,level}=place;far??=660;
  const alpha=(a,draw)=>{if(a<=.004)return;c.save();c.globalAlpha*=Math.min(1,a);draw();c.restore()};
  const add=draw=>{c.save();c.globalCompositeOperation='lighter';draw();c.restore()};
  // Night falls around the player, so that the light has something to shine in.
  // It leaves the player in sight. Around somebody else only their own corner darkens.
- function night(a,near,far){
+ function night(a,dim,deep){
   alpha(a,()=>{
-   const r=own?Math.max(300,Math.hypot(Math.max(left,right),reach)*.86):300,g=c.createRadialGradient(0,-52,0,0,-52,r),at=d=>Math.min(.4,d/r);
-   g.addColorStop(0,near+'1c');g.addColorStop(at(34),near+'30');
-   if(own){g.addColorStop(at(92),near+'a6');g.addColorStop(.46,near+'c4');g.addColorStop(1,far+'f2')}
-   else{g.addColorStop(at(92),near+'98');g.addColorStop(.55,near+'7c');g.addColorStop(1,far+'00')}
+   const r=own?Math.max(300,Math.hypot(Math.max(left,right),Math.max(reach,low))*.95):300,y=-52*up,g=c.createRadialGradient(0,y,0,0,y,r),stop=d=>Math.min(.4,d/r);
+   g.addColorStop(0,dim+'1c');g.addColorStop(stop(34),dim+'30');
+   if(own){g.addColorStop(stop(92),dim+'b0');g.addColorStop(.46,dim+'d0');g.addColorStop(1,deep+'f4')}
+   else{g.addColorStop(stop(92),dim+'98');g.addColorStop(.55,dim+'7c');g.addColorStop(1,deep+'00')}
    c.fillStyle=g;c.fillRect(-left,-reach,left+right,reach+low)
   })
  }
- function ground(key,base,high,points,open,turn){
+ function ground(key,base,high,points,open,turn,size=96){
   if(open<=0)return;
-  const r=96*open;
+  const r=size*open;
   c.save();c.scale(1,tilt);add(()=>glow(c,0,0,r*1.55,base));
   c.drawImage(heartOf(key,base,high,points),-r,-r,r*2,r*2);
   c.save();c.rotate(turn);c.drawImage(bandOf(key,base,high),-r,-r,r*2,r*2);c.restore();c.restore()
@@ -96,26 +125,30 @@ export function tools(c,t,{tilt,reach,left,right,low,own,hero,air}){
    const r=mix(50,wide,q);c.globalAlpha*=1-k;c.beginPath();c.ellipse(0,0,r,r*tilt,0,0,tau);c.lineWidth=w*(1-q)+.8;c.strokeStyle=d?'#ffffff':color;c.stroke()
   }})
  }
- function shaft(w,color,core,from,a){
-  alpha(a,()=>add(()=>{
+ // A shaft of light. From the side it is a column. From above it is a pool of light, and
+ // its hoops come down one after another and close around the player.
+ function shaft(w,color,core,a){
+  alpha(a*Math.min(1,up*1.5),()=>add(()=>{
    const g=c.createLinearGradient(-w,0,w,0);for(const [p,q] of [[0,color+'00'],[.25,color+'3c'],[.42,core+'96'],[.5,'#ffffffe6'],[.58,core+'96'],[.75,color+'3c'],[1,color+'00']])g.addColorStop(p,q);
-   c.fillStyle=g;c.beginPath();c.moveTo(-w,-reach);c.lineTo(-w,from);c.ellipse(0,from,w,w*tilt,0,pi,0,true);c.lineTo(w,-reach);c.fill()
+   c.fillStyle=g;c.beginPath();c.moveTo(-w,-reach);c.lineTo(-w,0);c.ellipse(0,0,w,w*tilt,0,pi,0,true);c.lineTo(w,-reach);c.fill()
+  }));
+  alpha(a*(1-up*.7),()=>add(()=>{
+   level(0,()=>{glow(c,0,0,w*2.6,color);glow(c,0,0,w*1.5,core)});
+   for(let i=0;i<4;i++){const f=(t*3.2+i/4)%1,h=far*.8*(1-f);c.save();c.globalAlpha*=Math.sin(f*pi)*.62;level(h,()=>{for(const [r,l,q] of [[w*1.25,3.4,color],[w*1.21,1.1,core]]){c.beginPath();c.arc(0,0,r,0,tau);c.lineWidth=l;c.strokeStyle=q;c.stroke()}});c.restore()}
   }))
  }
- // Sparks that climb or fall in a tube around the player.
+ // Sparks that climb or fall all around the player.
  function sparks(n,{colors,wide=120,high=250,fall=false,speed=1,size=6}){
   add(()=>{for(let i=0;i<n;i++){
-   const f=(t*speed*(1.1+chance(i))+chance(i+90))%1,side=i%2?-1:1,x=side*(10+chance(i+30)*wide)+Math.sin(t*9+i)*5;
-   const y=-(fall?1-f:f)*high*(.5+chance(i+60)*.5),r=size*(.45+chance(i+7))*Math.sin(f*pi);
-   if(i%3)glow(c,x,y,r*.8,colors[i%colors.length]);else star(c,x,y,r*1.5,colors[i%colors.length])
+   const f=(t*speed*(1.1+chance(i))+chance(i+90))%1,a=chance(i+15)*tau+t*1.4,r=14+Math.sqrt(chance(i+30))*wide,q=at(Math.cos(a)*r,Math.sin(a)*r,(fall?1-f:f)*high*(.5+chance(i+60)*.5)),s=size*(.45+chance(i+7))*Math.sin(f*pi)*q.k;
+   if(i%3)glow(c,q.x,q.y,s*.8,colors[i%colors.length]);else star(c,q.x,q.y,s*1.5,colors[i%colors.length])
   }})
  }
- // The picture lies over the home, so what should be behind the player is opened
- // where they are, on the ground or in the air. What is drawn after this passes in front of them.
- function reveal(){
-  if(!hero||air?.there===0)return;
-  const up=Math.sqrt(1-tilt*tilt),h=108*up+16;c.save();c.globalCompositeOperation='destination-out';c.globalAlpha=air?.there??1;c.translate(0,-h*.46-(air?.y||0)*71*up);c.scale(1,(h*.5+14)/40);
-  const g=c.createRadialGradient(0,0,0,0,0,40);g.addColorStop(0,'#000000e0');g.addColorStop(.62,'#000000d0');g.addColorStop(1,'#00000000');c.fillStyle=g;c.fillRect(-40,-40,80,80);c.restore()
+ // Far stars all over the picture: behind the player from the side, on every side from above.
+ function heaven(n,a,colors,wide){
+  const x=Math.min(own?620:wide||220,Math.max(left,right)),deep=mix(own?low:60,0,step(.45,.8,up)),high=own?reach:Math.min(reach,260);
+  if(a>0)add(()=>{for(let i=0;i<n;i++){const s=i%2?-1:1,r=(1.5+3.6*chance(i+9))*a*(.6+.4*Math.sin(t*34+i)),px=s*chance(i)*x,py=mix(-high,deep,chance(i+50));if(Math.hypot(px,py)<46)continue;if(i%6)glow(c,px,py,r,colors[i%2]);else star(c,px,py,r*3.2,colors[2]||colors[0])}})
  }
- return {alpha,add,night,ground,shock,shaft,sparks,reveal}
+ const reveal=()=>{if(hero)showing(c,place,air)};
+ return {...place,far,alpha,add,night,ground,shock,shaft,sparks,heaven,reveal}
 }

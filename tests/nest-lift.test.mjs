@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {liftAt} from '../public/nest-lift.js';
+import {drop,space} from '../public/nest-portals-kit.js';
 import {portals} from '../public/nest-data.js';
 import {grand} from '../public/nest-portals-grand.js';
 
@@ -21,4 +22,13 @@ test('Every grand Tele has a picture, and its landing comes before its end',()=>
  for(const q of Object.values(grand))assert.ok(q.land>=600&&q.land<q.leave&&q.leave<q.long);
  // The dearer shelf is dearer.
  const of=myth=>Object.values(portals).filter(p=>p.grand&&!!p.myth===myth).map(p=>p.gems);assert.ok(Math.min(...of(true))>Math.max(...of(false)))
+});
+test('From straight above everything of a Tele stays centred on the player at any height',()=>{
+ const above=space(null,1,670),aside=space(null,.5,670);
+ for(const h of [0,40,200,500]){
+  assert.ok(Math.hypot(above.at(0,0,h).x,above.at(0,0,h).y)<1e-9);
+  const p=above.at(50,0,h),q=above.at(0,50,h);assert.ok(Math.abs(p.x-q.y)<1e-9&&p.x>=50);
+  if(h)assert.ok(aside.at(0,0,h).y<0)
+ }
+ assert.equal(drop(1,670),0);assert.ok(drop(0,670)>500)
 });
