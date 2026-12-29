@@ -54,5 +54,6 @@ export function nestLinking(app){
  function called(e){if(ui.alive&&ui.state&&ui.scene){e.preventDefault();app.findFriends()}}
  window.addEventListener('nestlinks',called);
  loadLinks().then(()=>{const n=ui.links?.asks.length;if(n&&ui.alive)setTimeout(()=>{if(ui.alive&&!ui.sheetName&&!ui.guide?.on)toast(n>1?n+' bạn mời làm hàng xóm. Bấm nút Thăm nhà để trả lời.':ui.links.asks[0]?.plain+' mời bạn làm hàng xóm. Bấm nút Thăm nhà để trả lời.')},6000)});
- return {linkTo,hearLink,loadLinks,endLinks(){window.removeEventListener('nestlinks',called)}}
+ function endLinks(){window.removeEventListener('nestlinks',called)}
+ return {linkTo,hearLink,loadLinks,endLinks};
 }

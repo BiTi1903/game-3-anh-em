@@ -11,6 +11,10 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Chủ nhà có bàn điều khiển: chọn kiểu pháo, phun lửa, thả giấy hoặc hoa hoặc đèn trời, đổi màu đèn, gọi mọi người cùng nhảy.
 - Đo trên máy ảo, trước và trong lúc tiệc: không có card đồ họa 11,2 và 11,2 khung mỗi giây. Có WebGL giả lập 6,7 và 6,7 khung mỗi giây, thêm khoảng 15 lượt vẽ, lúc dựng sân khấu có một khung dài khoảng 70 ms.
 - Chưa thử trên điện thoại thật, máy có card đồ họa và hai máy thật. Chưa nghe nhạc bằng tai.
+## 30/12/2026 · Tổ Ấm: phần Hàng xóm qua bài test cấu trúc (PR 180)
+
+- `nest-linking.js` trả các hàm theo đúng mẫu các phần khác nên `screen-parts` đọc được. Game chạy như cũ, không có gì mới để thử.
+
 ## 29/12/2026 · Tổ Ấm: trả thú ngân hà về hình cũ (PR 179)
 
 - Hươu, kỳ lân, cáo ba đuôi, sư tử và cá đuối về đúng hình trước PR 174. Ảnh thử hươu, kỳ lân, cáo, sư tử trùng khớp từng điểm ảnh với bản cũ.
