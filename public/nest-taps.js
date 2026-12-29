@@ -80,7 +80,7 @@ export function nestTaps(app){
    if(!ui.guide.on)toast(views[next].name+' · '+views[next].hint)
   },
   pets(){
-   const on=ui.state.look.pets=!ui.state.look.pets;remember();ui.scene.pets(pack());
+   const on=ui.state.look.pets=!ui.state.look.pets;remember();ui.scene.pets(pack());app.tellPets();
    if(on&&ui.scene.hero)gatherPets()
    tone(on?'pan:take':'pan:place');side();toast(on?'Pet ra chơi cùng bạn.':'Pet ở nhà nghỉ, không đi theo nữa.')
   },

@@ -14,6 +14,7 @@ export function nestYard(app){
  const {ui,user,tone,toast,box,find,mine,keep,done,bar,side}=app;
  const sounds={score:'reward',bounce:'o.boing',slide:'o.slide',swim:'fx:splash',stroke:'fx:bubble',bump:'fx:bump',cook:'fx:sizzle',pour:'water',drum:'o.tom',toss:'fx:bubble',pull:'cue',dig:'fx:dig',well:'water',arcade:'t.arcade',hoop:'o.basket',goalpost:'fx:bump'};
  const played=(what,it=ui.scene.playing?.it)=>{if(what==='landed'){ui.outing.off();toast('Bạn đã xuống xe.');return}
+  if(what==='away'){toast('Chủ nhà đang lái xe này đi chơi. Chờ xe về nhé!');return}
   if(what==='gone'){toast('Xe đã đi xa. Hãy đến gần xe nhé!');return}
   if(what==='ground'){toast('Cất xe vào kho rồi đặt lại ở tầng trệt để lái.');return}
   if(what==='laden'){toast('Chỗ này đang để đồ. Dời món đó để ngồi nhé.');return}
@@ -47,7 +48,7 @@ export function nestYard(app){
   visitor();if(kind!=='ride'||!moved)return false;
   if(ui.ctx.kind==='guest'){settle(it,was);return false}
   if(trouble(ui.home,it,ui.level)){settle(it,was,'Chỗ đó nằm ngoài khu đất. ');if(mine())done();return false}
-  ui.scene.refresh('items');if(mine())done();return true
+  ui.scene.refresh('items');if(mine()){app.tellParked(was,it);done()}return true
  }
  // Back to where it stood before the ride. Whoever is in the way steps aside.
  function settle(it,was,why=''){
@@ -58,7 +59,7 @@ export function nestYard(app){
  // The owner sends it back. It stays when a friend has got in meanwhile.
  function returned({it,was}){
   if(ui.scene.crowd.occupied(it)){tone('error');toast('Có bạn đang ngồi trên '+items[it.id].name.toLowerCase()+', nên để tại đây nhé.');return}
-  settle(it,was);if(mine())done()
+  const from={x:it.x,z:it.z};settle(it,was);if(mine()){app.tellParked(from,it);done()}
  }
  // Once a day a pet from the island drops in and leaves something for a cosy home.
  const visitorPay=()=>{const xp=Math.min(nestPay.guestMost,nestPay.guest+Math.floor(ui.score.total/nestPay.guestPer));return {xp,gold:xp*nestPay.guestGold}};

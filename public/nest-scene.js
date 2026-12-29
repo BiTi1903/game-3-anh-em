@@ -308,7 +308,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   if(b&&b.userData.look!==look){b.removeFromParent();b=null}
   if(!b){
    const g=model(it.id,it.c,low?.75:1,it.hung,stars);b=bodyOf(g,key=>matOf(it,key),{plain:cpu,loose:true});if(!cpu)adorn(b,it,stars);
-   Object.assign(b.userData,{look:g.wait?'':look,it});if(b.userData.lively)stir(b,clock);
+   Object.assign(b.userData,{look:g.wait?'':look,it,star:stars});if(b.userData.lively)stir(b,clock);
    bodies.set(it.n,b);world.add(b);if(g.wait)sculptures()
   }
   const {t,x,y,z}=leanOf(it);b.position.set(it.x+x,it.y+y+groundAt(home,it.f,it.x,it.z)+(items[it.id].kind==='r'?.004+(it.n%7)*.0022:0),it.z+z);b.rotation.set(0,it.r*Math.PI/180,t);b.scale.setScalar(it.s/100);
@@ -330,7 +330,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    if(show&&kindAt(it)==='w'&&it.n!==heldId&&it.f===view.f&&!whole()){const w=wallOf(it);if(w&&!flat.floors[it.f]?.(w))show=false}
    // Under a roof only the big pieces can be seen through a window.
    if(show&&(view.out&&!eyes()||eyes()&&it.f!==view.f)&&(cpu||'trc'.includes(q.kind)&&roofs[home.roof[0]].look!=='glass')&&it.n!==heldId&&rooms[it.f]?.at(it.x,it.z)?.inside)show=false;
-   if(crowd.takes(b))show=false;
+   if(crowd.takes(b)||crowd.gone(it))show=false;
    b.visible=b.userData.show=show
   }
   for(const [n,b] of bodies)if(!seen.has(n)){b.removeFromParent();bodies.delete(n)}
@@ -644,7 +644,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   if(ride){
    // Carry the mesh, never insert a guest's vehicle into the new floor plan.
    // Rejoin the original parked piece only on returning to its actual home.
-   const original=n.id===ride.origin&&next.items.find(it=>it.id===ride.it.id&&it.c===ride.it.c&&it.s===ride.it.s&&it.x===ride.was.x&&it.z===ride.was.z);
+   const original=n.id===ride.origin&&next.items.find(it=>it.id===ride.it.id&&it.c===ride.it.c&&it.s===ride.it.s&&Math.abs(it.x-ride.was.x)<.01&&Math.abs(it.z-ride.was.z)<.01);
    ride.foreign=!original;ride.it=original||{...ride.it,n:-1};ride.b.userData.it=ride.it;
    if(original)bodies.set(original.n,ride.b);
    world.add(ride.b);hero.path=[];hero.rest.it=ride.it;
@@ -701,6 +701,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    const q=aloft(tele?.way==='up'?.12:0);p.whole??=p.rig.scale.clone();p.rig.scale.copy(p.whole);if(q)carry(p.rig,q)
   }
   crowd.frame(dt,t);
+  // Next door as well a vehicle that is on the road is not in its place.
+  lane.miss(id=>{const {foreign,it,was}=out.now||{};return [...crowd.outOf(id),...!id&&foreign?[[it.id,was.x,was.z]]:[]]});
   // Doors swing out of the way.
   for(const at of parts.floors)for(const d of at.walls?.userData.doors||[]){
    const w=d.userData.wall,x=w.d?w.x:w.x+.5,z=w.d?w.z+.5:w.z,near=[hero,...herd,...crowd.guests()].some(p=>p&&Math.abs(p.y-d.parent.position.y)<1&&Math.hypot(p.x-x,p.z-z)<1.15),want=near?1.5:0;
@@ -1012,8 +1014,10 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   near:yaw=>goal.yaw+turn(yaw-goal.yaw),get chase(){return rig.chase},get cam(){return cam},set cam(kind){cam=kind;tapped=true;syncCamera()},reach(near,far){rig.set(rig.mode,near,far)},pet(p){petAction(p.rig)},
   // Walk to a vehicle, a swing or a pool and use it.
   use(it,then){
+   if(crowd.gone(it)){onPlay?.('away');return true}
    const lift=crowd.lift(it),g=lift?.position||out.gate(it);
    return go(it.f,g.x,g.z,()=>{
+    if(crowd.gone(it)){onPlay?.('away');return}
     const current=crowd.lift(it);
     if(lift&&(!current||Math.hypot(hero.x-current.position.x,hero.z-current.position.z)>3)){onPlay?.('gone');return}
     if(out.start(it))then?.()

@@ -170,9 +170,9 @@ test('Seen from the eyes a room is closed by a ceiling wherever only the roof is
 
 test('A newer save supersedes an in-flight visit, even at the same score, without touching the guest save',async t=>{
  const {nestVisits}=await import('../public/nest-visits.js');
- const {encode}=await import('../public/nest-rules.js');
+ const {encode,decode}=await import('../public/nest-rules.js');
  const plan=structuredClone(packs[0].plan),id='a'.repeat(10),loaded=[];
- const ui={alive:true,mode:'walk',level:1,ctx:{kind:'guest',id,score:100},state:{plan},last:JSON.stringify(plan),
+ const ui={alive:true,mode:'walk',level:1,ctx:{kind:'guest',id,score:100},state:{plan},last:JSON.stringify(plan),home:decode(plan,{level:1}),
   scene:{beside:[],load(home){loaded.push(encode(home))},neighbours(){}},outing:{cut(){}}};
  const requests=[];
  const visit=q=>q.garden==='homes'?{homes:[]}:new Promise(resolve=>requests.push(resolve));

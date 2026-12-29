@@ -31,5 +31,16 @@ export function available(id,mask,prefer=0){
  for(let i=0;i<n;i++)if(!(mask>>i&1))return i;
  return -1
 }
+// The parked vehicle that a message is about. A copy of the home that is a moment
+// old has it at another place, so then the nearest free one of its kind counts.
+export function vehicleAt(list,id,x,z,free=()=>true){
+ let best=null,near=Infinity;
+ for(const it of list){
+  if(it.id!==id||it.f)continue;
+  const d=Math.max(Math.abs(it.x-x),Math.abs(it.z-z));if(d<.01)return it;
+  if(d<near&&free(it)){near=d;best=it}
+ }
+ return best
+}
 // A home can contain several identical toys, including one directly upstairs.
 export const occupied=(it,f,id,x,z,floor)=>it&&it[0]===id&&f===floor&&Math.abs(x-it[3])<.01&&Math.abs(z-it[4])<.01?1<<(it[5]||0):0;
