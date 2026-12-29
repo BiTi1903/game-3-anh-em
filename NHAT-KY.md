@@ -2,6 +2,12 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: hết đứng hình khi vừa vào (PR 158)
+
+- Nguyên nhân: từ PR 153, ánh sáng cửa sổ cần thêm một bản đồ sáng cho từng nhà, nhưng nhà bạn bên cạnh không gửi bản đồ này. Nhà bạn vừa hiện ra là mọi khung hình đều lỗi và cảnh đứng im. Chỉ xảy ra khi có nhà bạn bên cạnh và máy vẽ bằng WebGL.
+- Đã thêm bài test cho bản đồ sáng của nhà bên. Đã chạy lại đúng tình huống lỗi ở mức hình cao với hai nhà bên.
+- Chưa thử trên máy có card đồ họa thật và điện thoại thật.
+
 ## 29/12/2026 · Tổ Ấm: camera xem trọn nhà, vườn riêng theo mẫu nhà, cảnh nền xa (PR 157)
 
 - Xem trọn nhà không còn cắt phượng, rồng, đỉnh tháp. Lỗi cũ: vừa căn xong thì góc nhìn tự hạ về nền nhà. Tượng tải xong sau thì căn lại.

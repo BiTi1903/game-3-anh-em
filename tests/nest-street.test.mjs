@@ -135,6 +135,21 @@ test('Lamps and roofs of homes side by side share one map without mixing',()=>{
  assert.deepEqual([at(6,-3,0),at(6,-3,1),at(-8,1,0),at(4,0,0),at(-8,-3,1)],[[50,200],[51,200],[90,200],[0,255],[0,255]])
 });
 
+test('A home next door brings every map that the home in the middle has',async()=>{
+ globalThis.requestAnimationFrame??=fn=>setTimeout(fn,0);
+ const pen={canvas:{},createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),measureText:()=>({width:0})},real=globalThis.document;
+ globalThis.document={createElement:()=>({getContext:()=>new Proxy(pen,{get:(o,k)=>o[k]??(()=>({addColorStop(){}})),set:()=>true})})};
+ try{
+  // As with a graphics card: only then the light of every home is painted into maps.
+  const lane=street({world:new T.Group(),extras:new T.Group(),low:true,cpu:false,paint:paints(true),level:()=>6,changed(){},redraw(){}});
+  lane.view({out:true,walls:'cut',f:0,face:[1,1]});
+  await lane.set([{side:1,key:'a',name:'A',home:decode(packs[0].plan,{level:3}),level:3}]);
+  const [q]=lane.maps();assert.ok(q.box.x>5);
+  for(const key of ['lamp','roof','day'])assert.ok(q[key]?.image?.data,key);
+  lane.clear()
+ }finally{globalThis.document=real}
+});
+
 test('Half spans line up for every pair, including the level road of a rainbow',async()=>{
  const {bridges}=await import('../public/nest-data.js');
  for(const a of Object.keys(bridges))for(const b of Object.keys(bridges)){
