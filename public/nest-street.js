@@ -232,7 +232,7 @@ export function street({world,extras,low,cpu,paint,level,changed,redraw}){
   view(v){const key=(v.season||'')+(v.out?'out':v.f+v.walls+(v.walls==='cut'?this.sides(v):''));if(key===looked)return;looked=key;sight=v;if(list.length)work()},
   sides:v=>shown?list.map(n=>n.house.sides(v)).join('|'):'',
   // The maps of the homes in sight, in the world of the home in the middle.
-  maps:()=>shown?list.filter(n=>n.house.maps).map(n=>{const {rows,box,lamp,roof}=n.house.maps;return {rows,box:{...box,x:box.x+n.x,z:box.z+n.dz},lamp,roof}}):[],
+  maps:()=>shown?list.filter(n=>n.house.maps).map(n=>{const {box,...rest}=n.house.maps;return {...rest,box:{...box,x:box.x+n.x,z:box.z+n.dz}}}):[],
   show(on){let was=false;shown=on;for(const n of list){was||=n.group.visible!==on;n.group.visible=on;if(n.sign)n.sign.visible=on}if(was)changed(on?list:[])},
   clear(){if(list.length){clear();changed(list)}},
   get list(){return list},
