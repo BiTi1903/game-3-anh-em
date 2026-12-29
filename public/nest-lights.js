@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {items} from './nest-data.js';
+import {items,rideSpeed} from './nest-data.js';
 import {soft,twinkle,strength,lightUp,lively} from './nest-motion.js';
 // Every halo and twinkle of a home in two draws: one for the soft light, one for
 // the stars. The bodies from nest-motion.js only keep lists of their lights.
@@ -48,7 +48,8 @@ export function lightField(){
 // light on it: a twinkle for two, gold sparks that circle it for three. All of them
 // fall into the same two draws. `n` is 0, 1 or 2.
 export function adorn(b,it,n){
- if(!n)return;
+ // A vehicle carries its twinkles on its own stones, see nest-livery.js.
+ if(!n||Object.hasOwn(rideSpeed,it.id))return;
  const {w,d,h,kind}=items[it.id],R=Math.min(1.5,Math.max(w,d)*.5),r=Math.min(.24,.06+Math.max(w,d,h)*.07),wall=kind==='w',flat=kind==='r';
  const spots=[[.42,.92,.4],[-.44,.7,.42],[.1,1.02,-.2],[-.2,.45,.5],[.46,.3,.3],[-.35,1,.1],[.25,.62,.52]].slice(0,n>1?7:4);
  for(const [i,[x,y,z]] of spots.entries())lightUp(b,{x:x*w,y:flat?.06:y*h,z:wall?d+.02:z*d,r:r*(i%2?.8:1.1),c:n>1?[0xffe08a,0xffffff,0xffc84a][i%3]:[0xffffff,0xb8e6ff][i%2],star:true});

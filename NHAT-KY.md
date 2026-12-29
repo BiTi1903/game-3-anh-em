@@ -9,6 +9,13 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Lối đã vẽ lúc còn miễn phí được giữ nguyên. **Tự nối cửa** với kiểu Theo cấp nhà vẫn miễn phí, kiểu theo cấp nhà còn được tặng sẵn một số ô. Lên cấp nhà, đoạn nối tới cổng mới không tính tiền.
 - Giá mỗi ô, số ô tặng và mốc mở sửa ở admin. Giá là số tạm.
 - Chưa thử trên điện thoại thật và máy có card đồ họa.
+## 29/12/2026 · Tổ Ấm: xe nâng sao đính bạc, vàng, kim cương trên thân (PR 165)
+
+- Bỏ vòng sáng dưới gầm và các đốm sáng bay quanh xe ở bản 2 sao, 3 sao, cho cả 44 loại xe và thú cưỡi.
+- 2 sao: nẹp bạc chạy dọc thân, nắp máy và mui, đính đá xanh, sao bạc trước mũi, đá ở mâm xe.
+- 3 sao: hai nẹp vàng mỗi bên kẹp hàng kim cương và hồng ngọc, hoa đá trên vòm bánh, huy hiệu sao có cánh vàng, viên kim cương đứng trên nắp máy, mâm viền vàng nạm đá.
+- Chi tiết trên cửa mở theo cửa, đá ở mâm quay theo bánh. Yên và chỗ ngồi để trống. Giá nâng giữ nguyên.
+- Đã xem hình cả 44 xe ở ba cấp trên máy ảo. Chưa đo độ mượt trên điện thoại thật.
 
 ## 29/12/2026 · Tổ Ấm: Tele thẳng từ trên xuống (PR 164)
 

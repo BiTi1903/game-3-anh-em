@@ -217,6 +217,47 @@ export function kit(seed=7,quality=1,star=0){
   }
   for(const i of g.idx)now.idx.push(base+i)
  }
+ // Work in the space of the whole piece, but on part i: what is made there moves
+ // with that part. -1 is what stands still.
+ function on(i,fn){const old=m,into=sets,p=parts[i];if(p){sets=p.sets;m=p.base.clone().invert()}else{sets=still;m=new T.Matrix4()}fn();m=old;sets=into}
+ // Looks at the finished piece from outside, along x, y or z. The answer holds the
+ // point p, the normal n and its part, or nothing at a gap or a pane of glass.
+ // Wheels and other parts that keep turning are only seen when asked for by number.
+ function skin(){
+  const grids=new Map(),cell=.12,free=p=>!Object.keys(p.move).some(q=>!['axis','lid','when','phase'].includes(q)),p=new T.Vector3();
+  const shells=[[-1,still,null],...parts.map((q,i)=>[i,q.sets,q])].map(([i,from,q])=>({i,free:!q||free(q),sets:['solid','glass'].map(name=>{
+   const {pos,idx}=from[name],at=new Float32Array(pos.length);
+   for(let j=0;j<pos.length;j+=3){p.set(pos[j],pos[j+1],pos[j+2]);if(q)p.applyMatrix4(q.base);at.set([p.x,p.y,p.z],j)}
+   return {at,idx:idx.slice(),glass:name==='glass'}
+  })}));
+  const grid=(axis,only)=>{
+   const key=axis+':'+only,[u,o]=axis===0?[1,2]:axis===1?[0,2]:[0,1];let g=grids.get(key);if(g)return g;
+   g={u,o,cells:new Map()};grids.set(key,g);
+   for(const s of shells)if(only===undefined?s.free:s.i===only)for(const set of s.sets)for(let j=0;j<set.idx.length;j+=3){
+    const [a,b,c]=[set.idx[j]*3,set.idx[j+1]*3,set.idx[j+2]*3],f=(e,k)=>Math.floor(Math[k](set.at[a+e],set.at[b+e],set.at[c+e])/cell);
+    for(let x=f(u,'min');x<=f(u,'max');x++)for(let y=f(o,'min');y<=f(o,'max');y++){const id=x*4096+y;let l=g.cells.get(id);if(!l)g.cells.set(id,l=[]);l.push(set,s.i,a,b,c)}
+   }
+   return g
+  };
+  return (axis,side,x,y,only)=>{
+   const A='xyz'.indexOf(axis),{u,o,cells}=grid(A,only),l=cells.get(Math.floor(x/cell)*4096+Math.floor(y/cell));let best=-1e9,hit=null;
+   if(l)for(let j=0;j<l.length;j+=5){
+    const at=l[j].at,a=l[j+2],b=l[j+3],c=l[j+4],bu=at[b+u]-at[a+u],bo=at[b+o]-at[a+o],cu=at[c+u]-at[a+u],co=at[c+o]-at[a+o],area=bu*co-bo*cu;
+    if(Math.abs(area)<1e-9)continue;
+    const pu=x-at[a+u],po=y-at[a+o],s=(pu*co-po*cu)/area,t=(bu*po-bo*pu)/area;if(s<0||t<0||s+t>1)continue;
+    const z=(at[a+A]+s*(at[b+A]-at[a+A])+t*(at[c+A]-at[a+A]))*side;if(z>best){best=z;hit=j}
+   }
+   if(hit===null||l[hit].glass)return null;
+   const {at}=l[hit],[a,b,c]=[l[hit+2],l[hit+3],l[hit+4]],e=[0,1,2].map(i=>at[b+i]-at[a+i]),f=[0,1,2].map(i=>at[c+i]-at[a+i]),n=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]],d=Math.hypot(...n)*(n[A]*side<0?-1:1),out=[0,0,0];
+   out[A]=best*side;out[u]=x;out[o]=y;return {p:out,n:n.map(q=>q/d),part:l[hit+1]}
+  }
+ }
+ // Every part that rolls along the road: its middle, half its width and its radius.
+ const wheels=()=>parts.flatMap(({sets:s,base,move},i)=>{
+  if(!move.roll||(move.axis||'y')!=='x')return [];
+  let x=0,r=0;const {pos}=s.solid;for(let j=0;j<pos.length;j+=3){x=Math.max(x,Math.abs(pos[j]));r=Math.max(r,pos[j+1])}
+  v.setFromMatrixPosition(base);return [{part:{i,x:v.x,y:v.y,z:v.z},size:[x,r]}]
+ });
  function close(from,low){
   const out={};
   for(const name of ['solid','glass']){
@@ -243,5 +284,5 @@ export function kit(seed=7,quality=1,star=0){
   if(wait)out.wait=true;
   return out
  }
- return {bare(){star=0},move,halo,stars,sculpt,face,weave,at,box,cyl,lathe,turned,rings,ball,pad,rod,tube,slab,flat,poly,dot,hoop,leaf,crown,bloom,ribbon,rnd,finish}
+ return {bare(){star=0},on,skin,wheels,move,halo,stars,sculpt,face,weave,at,box,cyl,lathe,turned,rings,ball,pad,rod,tube,slab,flat,poly,dot,hoop,leaf,crown,bloom,ribbon,rnd,finish}
 }
