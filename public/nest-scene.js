@@ -21,7 +21,8 @@ import {forgetSkins,texture} from './nest-skins.js';
 import {finish,paced} from './steps.js';
 import {buildWalls,buildFloor,buildCeiling,buildRoof,islandSteps,lampPicture,dayPicture,gardenShade,tallRule,wallSides,freeGroup,forgetRoofs} from './nest-build.js';
 import {birds} from './nest-birds.js';
-import {buildMeadow,yardGlow} from './nest-meadow.js';
+import {buildMeadow,meadowOf,yardGlow} from './nest-meadow.js';
+import {themeOf} from './nest-ways.js';
 import {roomsOf,lotOf,risen,builtFloors,storey,wallHigh,cell,edge,footprint,groundAt,isDoor,kindAt,stairStep,isDeck,lean as leanOf} from './nest-rules.js';
 import {isTable} from './nest-hands.js';
 import {beyond,holds,inside,laden,placesOf} from './nest-tops.js';
@@ -123,7 +124,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  function refit(){const a=aimedAt;if(!a)return;if(a.at!==aimNow()||!view.out){aimedAt=null;return}api.frameWhole({...a.o,yaw:goal.yaw,now:false})}
  // `job` is a rebuilding that prepare() has begun and shares with the loading
  // screen. Whoever needs the home at once has the rest of it done first.
- let job=null;
+ let job=null,soilOf='',meadow=[];
  function rebuild(){
   if(job){const mine=job;job=null;finish(mine)}
   if(stale.size)finish(rebuilding())
@@ -137,7 +138,9 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   if(all||['walls','floors','view'].some(k=>todo.has(k)))uncut();
   if(all||todo.has('walls'))rooms=home.floors.slice(0,lot.floors).map((_,f)=>roomsOf(home,f,lot));
   if(all||todo.has('walls'))wallLines=home.floors.map(q=>wallSides(q.walls));
-  if(all||todo.has('ground')||todo.has('roof')){const land=yield* paced(islandSteps(laid<0?home:{...home,ground:laid},level,options),pause);if(parts.island)freeGroup(parts.island);world.add(parts.island=land);flock?.lay(home,level,parts.island.userData.seats)}
+  const soil=[level,laid<0?home.ground:laid,home.bare,themeOf(home)].join();
+  // Another roof changes the gardens only when it brings another style.
+  if(all||(todo.has('ground')||todo.has('roof'))&&soil!==soilOf){soilOf=soil;const land=yield* paced(islandSteps(laid<0?home:{...home,ground:laid},level,options),pause);if(parts.island)freeGroup(parts.island);world.add(parts.island=land);flock?.lay(home,level,parts.island.userData.seats)}
   for(let f=0;f<home.floors.length;f++){
    const at=parts.floors[f]??={walls:null,floor:null,shown:null};
    if(all||todo.has('walls')||todo.has('floors')){if(at.floor)freeGroup(at.floor);at.floor=null;if(f<lot.floors)world.add(at.floor=buildFloor(home,f,{...options,area:rooms[f]}))}
@@ -159,7 +162,10 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   }
   yield* pause();
   syncItems();yield* pause();
-  if(all||['ground','walls','floors','items','lamps','roof'].some(k=>todo.has(k))){if(parts.meadow)freeGroup(parts.meadow);world.add(parts.meadow=buildMeadow(home,level,{...options,cpu,rooms:rooms[0],ground:laid<0?home.ground:laid}))}
+  if(all||['ground','walls','floors','items','lamps','roof'].some(k=>todo.has(k))){
+   const o={...options,cpu,rooms:rooms[0],ground:laid<0?home.ground:laid},made=meadowOf(home,level,o);
+   if(all||made.length!==meadow.length||made.some((v,i)=>v!==meadow[i])){meadow=made;if(parts.meadow)freeGroup(parts.meadow);world.add(parts.meadow=buildMeadow(home,level,o))}
+  }
   yield* pause();
   if(all||['ground','walls','floors','items','lamps','season'].some(k=>todo.has(k))){walk=null;light(lot)}else if(todo.has('beside'))spread();
   if(all||['walls','floors','items','season'].some(k=>todo.has(k)))placeCorner();

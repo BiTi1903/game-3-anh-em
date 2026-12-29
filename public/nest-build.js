@@ -645,8 +645,26 @@ export function gardenShade(home,skip){
  const m=new T.Mesh(geo,patchMat);m.raycast=()=>{};m.renderOrder=1;return m
 }
 const dense=6;
+// The light of one lamp over the ground: what the walls let through, less with every
+// step. It stays the same while the lamp and the walls around it do, and most of the
+// time goes into it, so the lamps of the last maps are kept.
+const pools=new Map();
+function poolOf(at,sign,up,lx,lz,R,box,i0,i1,j0,j1){
+ const key=[sign,up?1:0,lx,lz,R,box.x,box.z,i0,i1,j0,j1].join(),was=pools.get(key);if(was){pools.delete(key);pools.set(key,was);return was}
+ const wide=i1-i0,out=new Float32Array(wide*(j1-j0));
+ // First what the walls let through, then a soft edge only where that changes.
+ const hard=new Float32Array(wide*(j1-j0)).fill(-1),get=(i,j)=>i<i0||j<j0||i>=i1||j>=j1?-1:hard[(j-j0)*wide+i-i0];
+ for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){const x=box.x+(i+.5)/dense,z=box.z+(j+.5)/dense;if(Math.hypot(x-lx,z-lz)<R)hard[(j-j0)*wide+i-i0]=through(at,lx,lz,x,z)}
+ for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){
+  let pass=get(i,j);if(pass<0)continue;
+  const x=box.x+(i+.5)/dense,z=box.z+(j+.5)/dense,far=Math.hypot(x-lx,z-lz),other=v=>v>=0&&v!==pass;
+  if(other(get(i-2,j))||other(get(i+2,j))||other(get(i,j-2))||other(get(i,j+2)))pass=lamped(at,lx,lz,x,z,far,pass);
+  if(pass)out[(j-j0)*wide+i-i0]=(1-(far/R)**2)**2/(1+(far/1.5)**2)*(up?.8:1.15)*pass
+ }
+ pools.set(key,out);if(pools.size>260)pools.delete(pools.keys().next().value);return out
+}
 export function lampPicture(home,rows,box,skip){
- const seen=[];
+ const seen=[],signs=[];
  const W=Math.round(box.w*dense),D=Math.round(box.d*dense),light=new Float32Array(W*D*rows*3),ao=new Float32Array(W*D*rows).fill(1),data=new Uint8Array(W*D*rows*4);
  for(const it of home.items){
   const q=items[it.id];if(it.f>=rows||it.n===skip)continue;
@@ -664,17 +682,9 @@ export function lampPicture(home,rows,box,skip){
   // What stands taller than a storey also lights the air above it.
   const j0=Math.max(0,Math.floor((lz-R-box.z)*dense)),j1=Math.min(D,Math.ceil((lz+R-box.z)*dense)),i0=Math.max(0,Math.floor((lx-R-box.x)*dense)),i1=Math.min(W,Math.ceil((lx+R-box.x)*dense)),wide=i1-i0;if(wide<1||j1<=j0)continue;
   for(let up=0,at;up*storey<q.h*it.s/100-.05&&it.f+up<rows&&(at=seen[it.f+up]??=screens(home.floors[it.f+up].walls));up++){
-   // First what the walls let through, then a soft edge only where that changes.
-   const hard=new Float32Array(wide*(j1-j0)).fill(-1),get=(i,j)=>i<i0||j<j0||i>=i1||j>=j1?-1:hard[(j-j0)*wide+i-i0];
-   for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){const x=box.x+(i+.5)/dense,z=box.z+(j+.5)/dense;if(Math.hypot(x-lx,z-lz)<R)hard[(j-j0)*wide+i-i0]=through(at,lx,lz,x,z)}
-   for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){
-    let pass=get(i,j);if(pass<0)continue;
-    const x=box.x+(i+.5)/dense,z=box.z+(j+.5)/dense,far=Math.hypot(x-lx,z-lz),other=v=>v>=0&&v!==pass;
-    if(other(get(i-2,j))||other(get(i+2,j))||other(get(i,j-2))||other(get(i,j+2)))pass=lamped(at,lx,lz,x,z,far,pass);
-    if(!pass)continue;
-    const fall=(1-(far/R)**2)**2/(1+(far/1.5)**2)*(up?.8:1.15)*pass,k=((row+up*D+j)*W+i)*3;
-    light[k]+=color[0]*fall;light[k+1]+=color[1]*fall;light[k+2]+=color[2]*fall
-   }
+   const sign=signs[it.f+up]??=[...home.floors[it.f+up].walls.values()].map(w=>w.x+' '+w.z+' '+w.d+' '+(!w.o?0:isDoor(w)?2:1)).join('/');
+   const pool=poolOf(at,sign,up,lx,lz,R,box,i0,i1,j0,j1);
+   for(let j=j0,n=0;j<j1;j++)for(let k=((row+up*D+j)*W+i0)*3,end=k+wide*3;k<end;k+=3,n++){const fall=pool[n];if(fall){light[k]+=color[0]*fall;light[k+1]+=color[1]*fall;light[k+2]+=color[2]*fall}}
   }
  }
  // Corners along the walls are a little darker.

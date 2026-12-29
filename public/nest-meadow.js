@@ -66,12 +66,12 @@ function trimmings(k,ways,yard,level,theme,lampsAt,rnd,cpu){
    for(let i=1;i<w.points.length;i++){const [ax,az]=w.points[i-1],[x,z]=w.points[i],l=Math.hypot(x-ax,z-az);run+=l;if(run<.56)continue;run=0;side=-side;if(yard.at(x,z))continue;
     const sx=-(z-az)/l,sz=(x-ax)/l,r=.2+.07*rnd();k.at(x+sx*side*.11,-.055,z+sz*side*.11,{ry:rnd()*6,s:[1,1,.78+.2*rnd()]},()=>k.cyl(0,0,0,r,.05,shade(cpu?0xc9c5bb:0xb8b2a6,(rnd()-.5)*.24),{top:r*.93,s:9,b:.012}))}
   }
-  if(level<6||cpu)continue;
+  if(level<6||cpu)continue;const rest=ways.filter((_,m)=>m!==n);
   for(const s of [-1,1]){
    let line=[];const flush=()=>{if(line.length>2)k.tube(line,.052,gold?[pale,'satin']:[dark],{steps:Math.min(90,line.length*2),s:5});if(gold&&line.length>2)k.tube(line.map(([x,y,z])=>[x,y+.045,z]),.018,[0xe2b45c,'gilt'],{steps:Math.min(90,line.length*2),s:5});line=[]};
    for(let i=1;i<w.points.length;i++){
     const [ax,az]=w.points[i-1],[bx,bz]=w.points[i],l=Math.hypot(bx-ax,bz-az)||1,x=bx-(bz-az)/l*s*(w.half+.04),z=bz+(bx-ax)/l*s*(w.half+.04);
-    if(yard.at(x,z)||onWay(ways.filter((_,m)=>m!==n),x,z,.03)||z>lotEnd(yard)){flush();continue}
+    if(yard.at(x,z)||onWay(rest,x,z,.03)||z>lotEnd(yard)){flush();continue}
     line.push([x,-.045,z])
    }
    flush()
@@ -87,6 +87,8 @@ export function yardGlow(home,level,rooms){
  if(home.bare)return yardLights(home,rooms,[]);
  const yard=yardMap(home,level,rooms);return [...yardLights(home,rooms,wayLamps(home,level,yardWays(home,level,rooms,yard),yard)),...rimLights(home,level),...terraceLights(home,level)]
 }
+// What a meadow is made of. While all of it stays, the one that is there can stay too.
+export const meadowOf=(home,level,{rooms,ground=home.ground})=>home.bare?[level,'bare']:[level,ground,themeOf(home),yardWays(home,level,rooms)];
 // `ground`: which lawn is seen, snow in winter for one.
 export function buildMeadow(home,level,{low,paint,rooms,cpu=false,thin=low,ground=home.ground}){
  const out=new T.Group(),lot=lotOf(level),lawn=lawns[ground]||lawns[0];let roll=1237;const rnd=()=>(roll=roll*16807%2147483647)/2147483647;
@@ -97,7 +99,7 @@ export function buildMeadow(home,level,{low,paint,rooms,cpu=false,thin=low,groun
  if(cpu)return out;
  if(ways.length)out.add(band(ways,yard,level,low,rnd));
  // A palace rolls out a red carpet.
- if(theme==='royal'&&level>8&&frontDoors(home,rooms).length){const m=band([{points:ways[0].points,half:ways[0].half*.56}],yard,9,low,rnd,['f13',[.74,.13,.17]],.008);m.renderOrder=-.8;out.add(m)}
+ if(ways.length&&theme==='royal'&&level>8&&frontDoors(home,rooms).length){const m=band([{points:ways[0].points,half:ways[0].half*.56}],yard,9,low,rnd,['f13',[.74,.13,.17]],.008);m.renderOrder=-.8;out.add(m)}
  // Drifts: grass gathers where a slow noise is high, at the foot of the house, along
  // the way and at the rim. The middle of a lawn stays open.
  const X=lot.w/2+1.2,Z=lot.d/2+1.2,most=thin?380:1500,rich=.45+.55*Math.min(1,level/9),wave=(x,z,s,p)=>.5+.25*Math.sin(x*s+p+Math.sin(z*s*.7+p)*1.6)+.25*Math.sin(z*s*1.13-p*2+Math.sin(x*s*.6)*1.9);

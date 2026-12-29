@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {items} from '../public/nest-data.js';
+import {items,openings} from '../public/nest-data.js';
+import {lampPicture} from '../public/nest-build.js';
 import {addItem,decode,emptyHome,encode,lotOf,packs,roomsOf} from '../public/nest-rules.js';
 import {trouble} from '../public/nest-hands.js';
 import {frontDoors,onWay,wayLamps,yardLights,yardMap,yardWays} from '../public/nest-ways.js';
@@ -55,4 +56,16 @@ test('the gardens in front of the island lie outside the lot, clear of the jetty
  const seen=new Set(),draw=(home,level)=>{const k=kit(3,1),h=kit(4,1),Z=lotOf(level).d/2+1.5;growTerraces(k,h,home,level,Z,false);const all=[k,h].map(q=>q.finish(false).solid).filter(Boolean);for(const g of all){const p=g.attributes.position;let low=99;for(let i=2;i<p.array.length;i+=3)low=Math.min(low,p.array[i]);assert.ok(low>lotOf(level).d/2,'inside the lot')}return all.reduce((n,g)=>n+g.attributes.position.count,0)};
  for(const m of Object.values(manors)){const home=decode(m.plan,{level:m.level});seen.add(draw(home,12));assert.ok(terraceLights(home,12).every(q=>items[q.id].lamp))}
  for(const pack of [packs[0],packs[2]])seen.add(draw(decode(pack.plan,{level:12}),12));assert.equal(seen.size,Object.keys(manors).length+2)
+});
+
+test('the ways and the lamps that are kept are the ones a new count would give',()=>{
+ const q=manors.hoanggia,home=decode(q.plan,{level:15}),lot=lotOf(15),rooms=roomsOf(home,0,lot),box={x:-20,z:-18,w:40,d:36};
+ const first=yardOf(home,15).ways;assert.equal(yardOf(home,15).ways,first);
+ // Something inside changes nothing in the yard, something on the way does.
+ const seat=addItem(home,'postlamp',{x:first[0].points[4][0],z:first[0].points[4][1],r:0}),other=yardOf(home,15).ways;assert.notEqual(other,first);
+ const map=()=>Buffer.from(lampPicture(home,1,box,0).image.data),lit=map();assert.ok(map().equals(lit));
+ seat.off=1;const dark=map();assert.ok(!dark.equals(lit));seat.off=0;assert.ok(map().equals(lit));
+ // A wall in the light counts at once.
+ const wall=[...home.floors[0].walls.values()].find(w=>!w.o),was=map();wall.o=Object.keys(openings)[0]*1||1;assert.ok(!map().equals(was));wall.o=0;assert.ok(map().equals(was));
+ home.items=home.items.filter(i=>i!==seat);assert.equal(yardOf(home,15).ways,first);assert.ok(rooms)
 });
