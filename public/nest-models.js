@@ -464,6 +464,10 @@ const lilac=c=>[16,8,0].reduce((n,i)=>n|Math.round((c>>i&255)*.62+(0x7a6cae>>i&2
 const brushes={pi,tau,sides,shade,around,corners,glow,glass,gloss,cloth,wood,metal,G,S,K,W,red,sun,leaf1,leaf2,leaf3,bark,flame,bedding,pillow,screenOf,wheel,tassel,legs,trunk,treeCrown,D};
 const fine={...brushes,...cuts(brushes)};
 Object.assign(models,cosy({...brushes,steam}),wonders(brushes),outdoor(brushes),tourers(brushes),supers(brushes),jewels(fine),scenery(fine),instruments(fine),pools(fine),treats(fine),regal(fine));
+// These are sat upon, so their top stays free of stones.
+const saddled=new Set('bicycle ebike tandem trike kickscooter skateboard scooter xemay sportbike pony buffalo xichlo foodcart gcloud airballoon bus carriage'.split(' '));
+// How high the badge sits, where the middle of the front is a wheel or a muzzle.
+const noses={pony:.5,buffalo:.74,bicycle:.62,scooter:.6,xemay:.58};
 const cache=new Map();
 // One geometry per piece and colour, shared by every copy in the house.
 // `hung` leaves off the foot that a piece on the wall has no use for. `star` is 1 or 2 for a
@@ -473,7 +477,7 @@ export function model(id,colour=0,quality=1,hung=0,star=0){
  if(cache.has(key))return cache.get(key);
  const [main,timber,draw]=models[id],a=tints[colour%16]??main??0xffffff,w=woods[Math.floor(colour/16)]??timber??0xc08a55;
  const p={a,al:shade(a,.32),ad:shade(a,-.22),w,wl:shade(w,.22),wd:shade(w,-.2),hung},k=kit([...id].reduce((n,c)=>n*31+c.charCodeAt(0)|0,7)&0x7ffffff||7,quality,star);
- draw(k,p);if(star){k.bare();trim(k,items[id],star,{hung,row:isRow({id}),drives:Object.hasOwn(rideSpeed,id)})}
+ draw(k,p);if(star){k.bare();trim(k,items[id],star,{hung,row:isRow({id}),drives:Object.hasOwn(rideSpeed,id),ride:{astride:saddled.has(id),nose:noses[id]}})}
  const made=k.finish(items[id].kind!=='w'&&items[id].kind!=='c');if(!made.wait)cache.set(key,made);return made
 }
 export const hasWood=id=>!!models[id][1],hasTint=id=>!!models[id][0];

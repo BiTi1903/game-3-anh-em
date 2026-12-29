@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: xe nâng sao đính bạc, vàng, kim cương trên thân (PR 165)
+
+- Bỏ vòng sáng dưới gầm và các đốm sáng bay quanh xe ở bản 2 sao, 3 sao, cho cả 44 loại xe và thú cưỡi.
+- 2 sao: nẹp bạc chạy dọc thân, nắp máy và mui, đính đá xanh, sao bạc trước mũi, đá ở mâm xe.
+- 3 sao: hai nẹp vàng mỗi bên kẹp hàng kim cương và hồng ngọc, hoa đá trên vòm bánh, huy hiệu sao có cánh vàng, viên kim cương đứng trên nắp máy, mâm viền vàng nạm đá.
+- Chi tiết trên cửa mở theo cửa, đá ở mâm quay theo bánh. Yên và chỗ ngồi để trống. Giá nâng giữ nguyên.
+- Đã xem hình cả 44 xe ở ba cấp trên máy ảo. Chưa đo độ mượt trên điện thoại thật.
+
 ## 29/12/2026 · Tổ Ấm: Tele thẳng từ trên xuống (PR 164)
 
 - Luồng sáng giữa hai nhà trước đây tỏa tia xiên ra bốn phía và xoắn tròn nên trông bị chéo. Nay là cột sáng và mưa sao rơi thẳng đứng từ trên xuống, cho mọi bộ Tele, màu theo từng bộ.

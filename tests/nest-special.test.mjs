@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {items,cats,jobs} from '../public/nest-data.js';
+import {items,cats,jobs,rideSpeed} from '../public/nest-data.js';
 import {special,gates} from '../public/nest-special.js';
 import {spells,plays,cheers,canCast,isSpecial,gleams} from '../public/nest-spells.js';
 import {showOf,flights} from '../public/nest-magic.js';
@@ -100,6 +100,21 @@ test('Each star changes the piece itself and never where it stands',()=>{
  }
  // A star costs less than the piece, two of them hardly more.
  for(const id of ['bed1','jpagoda'])assert.ok(shineCost(id,1)<items[id].price&&shineCost(id,1)+shineCost(id,2)<items[id].price*1.5)
+});
+
+test('A raised vehicle wears its silver, gold and stones on the bodywork, with nothing on the ground',()=>{
+ const box=(m,k)=>[m,...m.parts||[]].filter(s=>s.solid&&!s.base).map(s=>s.solid.boundingBox)[0][k];
+ for(const id of Object.keys(rideSpeed)){
+  const [plain,...raised]=[0,1,2].map(n=>model(id,0,1,0,n));
+  for(const m of raised){
+   for(const k of ['x','z'])assert.ok(box(m,'max')[k]<=Math.max(box(plain,'max')[k],items[id][k==='x'?'w':'d']/2)+.16,id+' has no ring around it');
+   assert.ok(box(m,'min').y>=box(plain,'min').y-.02,id);assert.equal((m.parts||[]).length,(plain.parts||[]).length,id);
+   for(const s of [m,...m.parts||[]])if(s.solid)assert.ok(s.solid.attributes.position.array.every(Number.isFinite),id)
+  }
+ }
+ // What lies on a door opens with it, and the stones of a wheel turn with it.
+ const [a,b]=[0,2].map(n=>model('neptunegt',0,1,0,n).parts),grown=k=>a.filter((p,i)=>p.move[k]&&b[i].solid.index.count>p.solid.index.count).length;
+ assert.equal(grown('lid'),2);assert.equal(grown('roll'),2)
 });
 
 test('A piece may lean, float and be far larger or smaller, and an older plan stays as it was',()=>{
