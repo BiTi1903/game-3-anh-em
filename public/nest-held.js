@@ -43,7 +43,8 @@ export function nestHeld(app){
   ui.closeUp=null
  }
  // Let go. A piece that was never paid for goes back to the shop.
- function drop(){
+ // `next`: another piece is on its way into the hand, and with it another panel.
+ function drop(next=false){
   if(untry()){ui.want='';drawer()}
   if(!ui.held)return;quiet();
   const it=ui.held,paid=!ui.ghost;let lost=false;ui.held=null;ui.ghost=false;ui.scene.hold(null);ui.scene.zone([]);
@@ -52,7 +53,7 @@ export function nestHeld(app){
    else if(paid&&!free()){storePieces(ui.home,[it]);lost=true}else{ui.home.items=ui.home.items.filter(o=>o!==it);lost=paid}
   }
   if(reshapes(it))ui.scene.refresh('floors','walls');
-  ui.scene.refresh('items');if(lost)done();if(ui.mode==='deco')drawer();side()
+  ui.scene.refresh('items');if(lost)done();if(next)return;if(ui.mode==='deco')drawer();side()
  }
  // A guest's bed that stands in the garden: light up the room it belongs in.
  function glow(){
@@ -74,8 +75,8 @@ export function nestHeld(app){
   const f=ui.scene.view.f,{x,z}=ui.scene.goal;
   if(vehicleFloor(id,f)){tone('error');toast(vehicleFloor(id,f));return}
   if(isStair(id)){const why=stairFloor(ui.level,f);if(why){tone('error');toast(why);return}}
-  drop();
-  const it=addItem(ui.home,id,{f,x,z}),lost=()=>{ui.home.items=ui.home.items.filter(o=>o!==it);tone('error')};
+  const full=!!ui.held;drop(true);
+  const it=addItem(ui.home,id,{f,x,z}),lost=()=>{ui.home.items=ui.home.items.filter(o=>o!==it);tone('error');if(full){drawer();side()}};
   const take=!borrow&&stock>0&&fromStore(ui.home,it);
   if(q.kind==='w'){if(!openWall(ui.home,it,x,z,ui.scene.tall)&&!openWall(ui.home,it,x,z,()=>true)){lost();toast('Tầng này chưa có mảng tường trống để treo.');return}}
   else if(q.kind==='c'){openSpot(ui.home,it,x,z,ui.level);const at=ui.scene.rooms(f).at(x,z);if(at?.inside){const c=at.cells;it.x=c.reduce((n,p)=>n+p[0]+.5,0)/c.length;it.z=c.reduce((n,p)=>n+p[1]+.5,0)/c.length;settle(ui.home,it,it.x,it.z)}onCeiling(it)}
@@ -150,7 +151,7 @@ export function nestHeld(app){
    }
   }
   if(k==='turn'){change(o=>{o.r=(Math.round(o.r/45)*45+(isStair(o.id)?90:45))%360;if(isStair(o.id)||kindAt(o)!=='t'&&o.r%90===0)settle(ui.home,o,o.x,o.z,{lot:lotOf(ui.level)})});tone('adjust',it.r/12);drawer();return}
-  if(k==='copy'){const {r,id,c,s,t,hung}=it;pick(id);if(ui.held&&ui.held!==it&&ui.held.id===id&&!isRow(it)&&items[id].kind!=='w'){change(o=>{if(hung)hangUp(ui.home,o,ui.scene.tall);else o.r=r;if(ui.ghost)Object.assign(o,{s,c,t})});drawer()}return}
+  if(k==='copy'){const {r,id,c,s,t,hung}=it;pick(id);if(ui.held&&ui.held!==it&&ui.held.id===id&&!isRow(it)&&items[id].kind!=='w'){change(o=>{if(hung)hangUp(ui.home,o,ui.scene.tall);else o.r=r;if(ui.ghost)Object.assign(o,{s,c,t})})}return}
   ui.panel=ui.panel===k?'':k;tone('tab',1);drawer()
  }
  box.addEventListener('input',e=>{

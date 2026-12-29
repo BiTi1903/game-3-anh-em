@@ -338,6 +338,11 @@ function roofMaterial(style,color,low){
  const tone=roofColors[color][1],o={map:texture(shingles(roofs[style].form,low&&tone)),color:low?0xffffff:tone,side:T.DoubleSide};
  const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,roughness:.72,metalness:0,envMapIntensity:.6}),{air:'roof'});roofMats.set(id,m);return m
 }
+// Give a finished roof another colour. False when more than its tiles has to change.
+export function recolour(roof,style,color,low){
+ const m=roof.userData.skin;if(!m)return false;
+ m.material=roofMaterial(style,color,low);return true
+}
 export function forgetRoofs(){for(const m of roofMats.values()){m.map.dispose();m.dispose()}roofMats.clear();for(const parts of leaves.values())for(const g of Object.values(parts))g.dispose();leaves.clear()}
 const Q=4,over=.5; // quarter metres; how far the eaves reach out
 const rise={hip:d=>d*.66,steep:d=>Math.min(5,d*1.45),mansard:d=>d<.85?d*1.75:1.4875+(d-.85)*.34,curve:d=>d*.4+Math.min(d,3.4)**2*.12,onion:d=>1.05*(1-Math.exp(-d*.95))};
@@ -498,6 +503,8 @@ export function buildRoof(home,f,rooms,{low,paint}){
   if(hasSkyline(look))grand({H,X,Z,tips});
   else if(look)trimRoof({k,look,rim,tips,H,X,Z,W,D,sq,low,tint,out,skin,cells});
   const m=skin.mesh(roofMaterial(style,color,low));if(look==='glass'||look==='crystal')m.castShadow=false;out.add(m);
+  // Where nothing but the tiles takes the colour, another colour needs no new shapes.
+  if(!look||isPalace(look))out.userData.skin=m;
   // Close the gap between the top of the wall and the roof with the same paper.
   for(const [x,z,dx,dz] of outside){
    const w=between(home.floors[f].walls,x,z,dx,dz),key='w'+(w?dx+dz>0?w.b:w.a:1);

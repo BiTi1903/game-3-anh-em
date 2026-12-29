@@ -410,11 +410,10 @@ export function software(canvas,alpha,pixelLimit=302000){
   }
   if(fixed.size&&!ready){
  paintFixed();
-   if(stable){
-    plate??=new Uint8ClampedArray(pixels.length);depth??=new Float32Array(zbuf.length);
-    plate.set(pixels);depth.set(zbuf);ready=true
-   }
-   seen=true;lastClip.copy(clip);background=color
+   // Kept at once: the next picture is often the same, and a copy costs far less than
+   // drawing the whole home again.
+   plate??=new Uint8ClampedArray(pixels.length);depth??=new Float32Array(zbuf.length);
+   plate.set(pixels);depth.set(zbuf);ready=seen=true;lastClip.copy(clip);background=color
   }
   scene.traverseVisible(m=>{if(m.isMesh){if(m.material.transparent)transparent.push(m);else if(!fixed.has(m))draw(m)}});
   for(const m of transparent)draw(m);

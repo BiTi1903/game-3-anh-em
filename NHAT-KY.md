@@ -2,6 +2,16 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 29/12/2026 · Tổ Ấm: sửa các nút và món chậm nhất, giữ nguyên hình (PR 170)
+
+- Sửa theo bảng đo toàn bộ Tổ Ấm. Số dưới đây là bản cũ và bản mới chạy song song trên máy ảo không có card đồ họa, máy yếu là CPU chậm 4 lần.
+- Xem thử Lều cắm trại, Nhà để xe, Bồn sục, Bể vầy khi sân đầy: máy thường khoảng 270 còn 33 ms, máy yếu khoảng 1.030 còn 120 ms. Chỗ đặt chọn được giống hệt bản cũ trong 3.888 lần thử.
+- Cấp 12 và 15, máy yếu, tới khi cảnh 3D xong: Đổi màu mái 630 còn 278 ms, Hoàn tác khi xây 525 còn 341 ms, Rời phòng khách 532 còn 407 ms, Thôi xem mẫu nhà 461 còn 340 ms, Xem thử mẫu nhà 472 còn 397 ms, Đất 342 còn 265 ms.
+- Tab Sàn hiện sau 44 ms thay vì 258 ms, Nhân bản 72 thay vì 141 ms (máy yếu).
+- Tường, mái, đảo và đồ của bản vẽ trước được giữ lại. Mái chỉ đổi lớp ngói thì không dựng lại. Mái, tường cao và lối đi lại được dựng sẵn lúc rảnh. Khung sau cú bấm không chờ nhịp vẽ.
+- Chưa nhanh hơn: xoay nhà, thời gian vào nhà, Nhận đơn, các nút chỉ đổi góc nhìn trên máy yếu. Phần còn lại là thời gian vẽ khung hình.
+- So 26 cặp ảnh ở Thiên Cung (WebGL và bộ vẽ CPU): giống hệt. Long Cung trên bộ vẽ CPU: 10 trong 13 ảnh giống hệt, 3 ảnh lệch 3 đến 4 điểm ảnh ở chỗ hai mặt trùng nhau. Chưa thử trên điện thoại thật.
+
 ## 29/12/2026 · Tổ Ấm: mọi nút hiện phản hồi trước, xem thử và hoàn tác nhanh hơn, trả lại tám mẫu trong nhà (PR 169)
 
 - Theo bảng đo nút mới, đo lại từng nút rồi mới sửa. Không giảm nét, không bớt chi tiết.
