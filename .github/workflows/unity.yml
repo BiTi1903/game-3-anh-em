@@ -64,6 +64,8 @@ jobs:
           node unity/tools/collect-shaders.mjs "$RUNNER_TEMP/programs.json" dress clothes nest
           node unity/tools/collect-shaders.mjs "$RUNNER_TEMP/programs.json" yard0 yard1
           node unity/tools/collect-shaders.mjs "$RUNNER_TEMP/programs.json" yard2 low
+          node unity/tools/collect-shaders.mjs "$RUNNER_TEMP/programs.json" friends0 friends1
+          node unity/tools/collect-shaders.mjs "$RUNNER_TEMP/programs.json" lowFriends
           node unity/tools/translate.mjs "$RUNNER_TEMP/programs.json" unity/Assets/Resources/Looks
       - name: Record a game
         if: steps.played.outputs.cache-hit != 'true'
