@@ -95,6 +95,5 @@ Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm b�
 | `tests/ecosystem.test.mjs` | Vườn, Pet và cá dùng chung tài nguyên |  |
 | `tests/farm-steps.test.mjs` | Mỗi thao tác có đúng một chủ, tên lạ bị từ chối, các tệp luật không nhập vòng nhau |  |
 | `tests/first-steps.test.mjs` | Hướng dẫn lần đầu |  |
-| `tests/play-store.test.mjs` | (mới, chưa mô tả) What Google Play asks for. Outside the fixed number of release cases, see scripts/test-core.mjs. |  |
 | `tests/screen-parts.test.mjs` | Các phần của màn nông trại nối đúng với nhau: tên lấy từ `app` và `ui` đều có thật The parts of the farm screen hand each other functions through `app`. Lint cannot see |  |
 <!-- hết tệp -->
