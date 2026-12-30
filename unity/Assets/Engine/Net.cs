@@ -58,7 +58,7 @@ public sealed partial class Page {
                     got.Write(room, 0, r.Count); if (!r.EndOfMessage) continue; var data = got.ToArray(); got.SetLength(0);
                     if (r.MessageType == WebSocketMessageType.Text) Tell(4, id, "2|0|" + Encoding.UTF8.GetString(data)); else Tell(4, id, "3|0|", data);
                 }
-            } catch (Exception e) { Over(5, 1006, e.Message.Replace('|', ' ')); }
+            } catch (Exception e) { var why = e.Message; for (var x = e.InnerException; x != null; x = x.InnerException) why += " < " + x.Message; Over(5, 1006, why.Replace('|', ' ')); }
         });
     }
 }

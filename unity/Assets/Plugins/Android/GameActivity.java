@@ -90,6 +90,11 @@ public final class GameActivity extends com.unity3d.player.UnityPlayerActivity {
         return true;
     }
 
+    // Unity would hold the screen the way it was at the start when the player has locked it. The manifest already says it well:
+    // the phone turns as its owner wishes.
+    private boolean turning;
+    @Override public void setRequestedOrientation(int way) { if (turning) super.setRequestedOrientation(way); }
+
     // ---- Keyboard: a field nobody sees takes the words, the game shows them.
     private final class Words extends EditText {
         boolean own;
@@ -149,7 +154,7 @@ public final class GameActivity extends com.unity3d.player.UnityPlayerActivity {
                 break;
             }
             case "copy": ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Đảo Bí Ẩn", a)); break;
-            case "turn": setRequestedOrientation(a.startsWith("portrait") ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT : a.startsWith("landscape") ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_FULL_USER); break;
+            case "turn": turning = true; setRequestedOrientation(a.startsWith("portrait") ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT : a.startsWith("landscape") ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_FULL_USER); turning = false; break;
             case "share": {
                 Intent i = new Intent(Intent.ACTION_SEND); String text = b.isEmpty() ? c : c.isEmpty() ? b : b + "\n" + c; if (!text.isEmpty()) i.putExtra(Intent.EXTRA_TEXT, text);
                 Uri at = data == null ? null : keep(data, a.isEmpty() ? "Dao-Bi-An" : a);

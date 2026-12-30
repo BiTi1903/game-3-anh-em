@@ -26,5 +26,8 @@ for await(const line of createInterface({input:log.stdout})){
   else if(m[1]==='turn'){turned=turned==='1'?'0':'1';adb('shell','settings','put','system','accelerometer_rotation','0');adb('shell','settings','put','system','user_rotation',turned);await wait(2500);
    console.log('  ',String(adb('shell','dumpsys window displays | grep -iE "mUserRotation|mCurrentRotation|LastOrientation|mCurrentAppOrientation|init=|cur=" | head -8')).replace(/\s+/g,' ').slice(0,500))}
  }
- if(line.startsWith('STEPS done')){console.log(String(adb('shell','dumpsys','meminfo','vn.biti1903.daobian.unity')).split('\n').filter(l=>/Native Heap|Graphics|GL mtrack|TOTAL|Java Heap|Unknown/.test(l)).map(l=>l.trim().slice(0,110)).join('\n'));end(true,'played')}
+ if(line.startsWith('STEPS done')){console.log(String(adb('shell','dumpsys','meminfo','vn.biti1903.daobian.unity')).split('\n').filter(l=>/Native Heap|Graphics|GL mtrack|TOTAL|Java Heap|Unknown/.test(l)).map(l=>l.trim().slice(0,110)).join('\n'));
+  // Out to the other apps and back.
+  adb('shell','input','keyevent','3');await wait(6000);await shot('8-man-hinh-chinh');adb('shell','am','start','-n','vn.biti1903.daobian.unity/vn.game3anhem.anh3.GameActivity');await wait(12000);await shot('9-mo-lai');
+  end(!!String(adb('shell','pidof vn.biti1903.daobian.unity || true')).trim(),'played')}
 }
