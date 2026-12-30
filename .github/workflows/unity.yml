@@ -1,5 +1,5 @@
 # The trial of one Tổ Ấm home in Unity. The home comes out of the game itself, then
-# GameCI builds an .apk. Needs the secrets UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD.
+# GameCI builds an .apk. Needs the secrets UNITY_EMAIL and UNITY_PASSWORD.
 name: Unity trial
 on:
   workflow_dispatch:
@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
-      LICENSED: ${{ secrets.UNITY_LICENSE != '' && secrets.UNITY_EMAIL != '' && secrets.UNITY_PASSWORD != '' }}
+      LICENSED: ${{ secrets.UNITY_EMAIL != '' && secrets.UNITY_PASSWORD != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,12 +44,11 @@ jobs:
         if: env.LICENSED != 'true'
         run: |
           docker run --rm -v "$PWD/unity:/unity:ro" ${{ steps.image.outputs.name }} bash /unity/tools/check/check.sh
-          echo "::notice::Chưa có UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD nên chưa build được."
+          echo "::notice::Chưa có UNITY_EMAIL, UNITY_PASSWORD nên chưa build được."
       - name: Build
         if: env.LICENSED == 'true'
-        uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00 # v4.8.2: v6 cannot read the licence file of a Personal account
+        uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
