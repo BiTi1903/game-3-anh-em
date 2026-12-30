@@ -16,6 +16,8 @@ trap 'adb emu kill || true' EXIT
 timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
 adb install "$apk"
 package=vn.biti1903.daobian
+# Android's own full screen tip would lie over the page.
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell am start -W -n $package/vn.game3anhem.anh3.GameActivity
 sleep 60
@@ -51,6 +53,6 @@ screen 3-ngang
 adb shell input keyevent KEYCODE_BACK; sleep 3
 picture 4-thoat
 adb logcat -d > "$shots/logcat.txt"
-grep -E "chromium|WebView|AndroidRuntime" "$shots/logcat.txt" | cut -c1-240 | tail -25 || true
+grep -E "chromium|WebView|E AndroidRuntime" "$shots/logcat.txt" | cut -c1-240 | tail -25 || true
 adb shell pidof $package
 ! grep -E "FATAL EXCEPTION" "$shots/logcat.txt"
