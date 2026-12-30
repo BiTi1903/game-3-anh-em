@@ -2,6 +2,17 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 30/12/2026 · Tổ Ấm: sửa theo báo cáo hiệu suất (PR 184)
+
+- Máy không có card đồ họa, góc Tổng quát đứng yên: mỗi khung từ 23 còn 6 ms ở nhà cấp 6, từ 37 còn 5,5 ms ở nhà cấp 15 đông đồ. Trước đây camera còn nhích một khoảng quá nhỏ để thấy trong nhiều giây nên cả nhà bị vẽ lại mỗi khung.
+- Ngắm rồng, cá voi, đàn thú: một khung khựng không còn làm nhịp tụt từ 20 xuống 11 khung mỗi giây suốt 10 giây.
+- Ngắm trời chạy 20 khung mỗi giây thay vì 11.
+- Nút **Chụp** mờ đi báo đã nhận trước khi dựng ảnh: từ khoảng 128 còn 64 ms, bấm hai lần không chụp hai ảnh. Thời gian có ảnh và cỡ ảnh giữ nguyên.
+- Xoay nhà đông đồ: khoảng 38 còn 36 ms mỗi khung, hình giống từng điểm ảnh. Việc bỏ sớm vật ngoài khung hình đã có sẵn.
+- Máy có card đồ họa: quầng sáng và lông của thú ở xa ít điểm hơn, cả cảnh bớt khoảng 15% tam giác ở mức Cao, 11% ở mức Thấp, ảnh so cạnh nhau không khác.
+- Hai lần khựng 243 và 198 ms ở góc thứ nhất trong báo cáo không lặp lại được khi đo lại nên chưa sửa.
+- Đo trên máy ảo, bản cũ và mới chạy song song. Chưa thử trên điện thoại thật và máy có card đồ họa.
+
 ## 30/12/2026 · Tổ Ấm: sửa theo báo cáo đồ họa (PR 183)
 
 - Phần lớn lỗi chỉ có trên máy vẽ bằng CPU (không có card đồ họa). Các mục dưới đây là cho máy đó, trừ khi ghi khác.

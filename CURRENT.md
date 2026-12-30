@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `b0a3616`.
+Đối chiếu tới commit `dc68a9c`.
 
 ## Đang chạy
 - Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 4 đặt ở T2 lên sân thượng, cấp 6 có phòng ở T3, cấp 9 có T4.
@@ -58,6 +58,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Tổ Ấm: sửa theo báo cáo hiệu suất, góc Tổng quát đứng yên nhẹ hơn khoảng bốn lần trên máy không có card đồ họa, ngắm thú và Ngắm trời giữ 20 khung mỗi giây, thú xa nhẹ hơn trên card đồ họa (PR 184). Chưa thử trên điện thoại thật.
 - Tổ Ấm: sửa theo báo cáo đồ họa 30/12, chủ yếu cho máy không có card đồ họa: ảnh chụp đêm, mưa trong phòng, bật tắt đèn, thú bay, bóng đồ (PR 183). Chưa thử trên điện thoại thật.
 - Tổ Ấm: đảo nằm giữa vũ trụ cả ngày lẫn đêm, bỏ ruộng và núi bên dưới, camera ra xa hơn quanh hai đảo vườn (PR 178). Chưa thử trên điện thoại thật.
 - Tổ Ấm: nút **Thăm nhà**, **Mời kế bên**, tối đa bốn hàng xóm nối cầu, hủy được từ hai phía (PR 176). Chưa thử trên điện thoại thật và hai máy thật.
@@ -80,7 +81,6 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Đầu game có Lộ trình mở khóa, Tổ Ấm ở trên cùng, mục chưa đủ cấp có ổ khóa. Phim mở đầu tạm ẩn (PR 149). Chưa thử trên điện thoại thật.
 - Tổ Ấm: Tele hút lên thả xuống không màn tải, ba bộ Tele thần thoại, cổng không gian đứng yên (PR 145). Bảng Tele một kiểu thẻ, màu tên là phẩm chất (PR 155). Luồng sáng rơi thẳng (PR 164), camera và cả 16 bộ nhìn thẳng từ trên xuống (PR 167). Chưa thử trên điện thoại thật.
 - Tổ Ấm: xuống xe hiện hai nút **Về chỗ cũ** và **Để tại đây**. Khách lái xong, kể cả khi tới cầu, thì xe tự về chỗ cũ (PR 142). Chưa thử bằng hai máy thật.
-- Tổ Ấm: sửa theo báo cáo đồ họa, hết đốm trắng xuyên tường, mái đêm đều màu, ba nhà khởi đầu gọn hơn (PR 141). Chưa thử trên điện thoại thật.
 - Tổ Ấm: giữ sẵn bóng đồ đứng yên, bóng nắng sâu hơn, Pet và bạn bè có bóng, bảng **Thêm** và dụng cụ xây xếp lại (PR 140). Chưa đo trên điện thoại thật và máy có card đồ họa.
 - Đã đối chiếu 32 mục và phần hiệu suất trong ba báo cáo ngày 28/12, sửa các mục đúng (PR 139). Tổ Ấm trên máy không có GPU đi và xoay mượt gần gấp đôi, vào nhà nhanh hơn. Chưa thử trên điện thoại thật.
 - Nâng cấp trang trí: món 2, 3 sao ở Tổ Ấm, đồ bể cá, công trình Đảo Pet và chậu cây đổi hẳn vẻ ngoài theo cấp, giá nâng sao giảm. Xe nâng sao đính bạc, vàng, đá quý trên thân, bỏ vòng dưới gầm. Chưa đo độ mượt trên điện thoại thật.

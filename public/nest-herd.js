@@ -131,10 +131,12 @@ function body(q,cell,far=false){
   for(const s of [-1,1])k.cyl(x*q.x+s*r*.34,0,z+.012,r*.9,q.sole,[0xffffff,'glow'],{top:r*.62,s:10,flat:1.25})});
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('skin',new T.Float32BufferAttribute(skin,4));g.setIndex(idx);return g
 }
-function plume(q,low){const list=[];q.hair(o=>list.push(o));
+// far: the same ribbons with half the steps along each.
+function plume(q,low,far=false){const list=[];q.hair(o=>list.push(o));
  // Fetlocks burn like small comets.
  for(const [i,[x,line]] of [[-1,q.front],[1,q.front],[-1,q.back],[1,q.back]].entries())for(let j=0;j<4;j++){const [z,y]=line[3];list.push({p:[[x*q.x+(j-1.5)*.03,y+.02,z-.03],[x*q.x+(j-1.5)*.06,y-.02+.03*j,z-.16],[x*q.x+(j-1.5)*.08,y+.05*j,z-.36],[x*q.x+(j-1.5)*.08,y+.04+.07*j,z-.62]],w:.05,n:7,limb:[i+1,1],hue:j/3,sway:.6})}
- return ribbons(low?list.filter((_,i)=>i%3).map(o=>({...o,w:o.w*1.35,n:Math.round((o.n||12)*.6)})):list)
+ const kept=low?list.filter((_,i)=>i%3).map(o=>({...o,w:o.w*1.35,n:Math.round((o.n||12)*.6)})):list;
+ return ribbons(far?kept.map(o=>({...o,n:Math.max(3,Math.ceil((o.n||12)/2))})):kept)
 }
 
 // The gallop: legs swing around the hip and fold at knee and ankle, the back bends,
@@ -175,7 +177,7 @@ void main(){mat4 m=modelViewMatrix*instanceMatrix;vec3 a=(m*vec4(flow(position),
 
 // add(object, order): puts it into the scene. time and day are shared with the river.
 // Returns what to draw for each kind: near and far, the two again for those that come
-// and go, aura, hair, all with one entry a beast.
+// and go, aura and hair, also for near and far, all with one entry a beast.
 export function herd({low,time,day,add,count}){
  const gas=gasBox(low),kindsMade=[];
  function* make(){
@@ -189,9 +191,13 @@ export function herd({low,time,day,add,count}){
    // The same shape once more, with beasts of its own.
    const again=o=>{const g=new T.BufferGeometry();for(const a of ['position','normal','skin'])g.setAttribute(a,o.attributes[a]);g.setIndex(o.index);return g};
    const pale=ghostly(solid),dimNear=born(twice(again(near.geometry)),pale,0),dimFar=born(twice(again(outline)),pale,0);
-   const aura=born(again(outline),new T.ShaderMaterial({...glowing,side:T.BackSide,defines:{AURA:'.15'},vertexShader:bodyV,fragmentShader:auraF,uniforms}),1);aura.userData.aura=true;
-   const hair=born(plume(q,low),new T.ShaderMaterial({...glowing,vertexShader:hairV,fragmentShader:ribbonF,uniforms}),2);hair.userData.aura=true;
-   kindsMade[i]={near,far,dimNear,dimFar,aura,hair,all:[near,far,dimNear,dimFar,aura,hair]};yield
+   // The glow and the hair of those far away have fewer points than the ones close by:
+   // a glow is soft, and half a step of a ribbon is less than a pixel there.
+   const glow=new T.ShaderMaterial({...glowing,side:T.BackSide,defines:{AURA:'.15'},vertexShader:bodyV,fragmentShader:auraF,uniforms}),silk=new T.ShaderMaterial({...glowing,vertexShader:hairV,fragmentShader:ribbonF,uniforms});
+   const aura=born(again(outline),glow,1),farAura=born(body(q,[.076*k,.106*k,.084*k],true),glow,1);yield;
+   const hair=born(plume(q,low),silk,2),farHair=born(plume(q,low,true),silk,2);
+   const all=[near,far,dimNear,dimFar,aura,farAura,hair,farHair];for(const o of all.slice(4))o.userData.aura=true;
+   kindsMade[i]={near,far,dimNear,dimFar,aura,farAura,hair,farHair,all};yield
   }
  }
  return {kinds:kindsMade,make,end:gasDone}

@@ -61,6 +61,12 @@ test('From above the view comes along only when the player is about to leave it'
  Object.assign(who,{fast:0,head:null,move(){}});cam.hold(true);cam.drag({x:300,y:400},{x:100,y:400});cam.hold(false);run(1,who);const {x}=cam.goal;run(3,who);assert.equal(cam.goal.x,x)
 });
 
+test('A view from above comes to a full rest soon, so that the picture can be kept',()=>{
+ const {cam,camera,run}=rig();Object.assign(cam.goal,{x:0,y:1.3,z:0,yaw:.62,pitch:.8,dist:18});cam.settle(Infinity);
+ const who={x:0,y:0,z:0,head:null,yaw:0,fast:0,up:.6};run(2.5,who);
+ camera.updateMatrixWorld();const was=camera.matrixWorld.toArray();run(1,who,()=>{camera.updateMatrixWorld();assert.deepEqual(camera.matrixWorld.toArray(),was)});near(cam.goal.y,.6,1e-9)
+});
+
 test('Behind the player the camera turns after them smoothly, and fingers only zoom',()=>{
  const {cam,camera,run}=rig();cam.set('back');Object.assign(cam.goal,{x:0,z:0,yaw:0,pitch:.34,dist:5.8});
  const who={x:0,y:0,z:0,head:null,yaw:Math.PI,fast:0,move(){}};run(1,who);near(camera.position.z,5.8*Math.cos(.34),.05);
