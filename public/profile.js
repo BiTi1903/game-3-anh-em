@@ -132,6 +132,20 @@ async function activate(r){
  for(const key of deviceFields)if(prefs[key]!==undefined)u[key]=prefs[key];
  return u
 }
+const privacyLink='<a class="privacyLink" href="privacy.html">Chính sách quyền riêng tư</a>';
+// Keep the login form and any unsynced progress open while reading.
+document.addEventListener('click',e=>{
+ const link=e.target.closest?.('a.privacyLink');
+ if(!link||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();
+ const d=document.createElement('dialog');
+ d.className='privacySheet';
+ d.setAttribute('aria-label','Chính sách quyền riêng tư');
+ d.innerHTML='<button type="button">Đóng</button><iframe title="Chính sách quyền riêng tư" src="privacy.html"></iframe>';
+ d.querySelector('button').onclick=()=>d.close();
+ d.onclose=()=>d.remove();
+ document.body.append(d);d.showModal()
+});
 // The same for one profile on this device, whatever name it shows.
 export const profileKey=()=>offline?'may':session.split('.')[0].slice(0,24);
 export const offline=location.hostname==='appassets.androidplatform.net'||new URL(location.href).searchParams.has('may');
@@ -204,6 +218,7 @@ export function resume(showForm=()=>{}){
       <p role="alert" class="warn"></p>
       <button type="submit" class="sun">${symbol(start?'enter':'lock')}${start?'Vào chơi':'Tạo tài khoản'} </button>
       ${start?'<button type="button" id="createGame" class="sea">'+symbol('add')+' Tạo tài khoản</button>'+(installButton?'<div class="gateLinks">'+installButton+'</div>':''):'<button type="button" id="goBack">'+symbol('prev')+' Quay lại</button>'}
+      ${privacyLink}
     </form></section>`;
    $('#mark').append(brand);applyGate();reveal();
    if(start){
@@ -309,7 +324,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   let moved=false;
   const save=()=>{if(moved)return false;try{localStorage.setItem(localKey,JSON.stringify(user));badge.textContent='✓ Trên máy';return true}catch{toast('Không đủ chỗ lưu trên máy.');return false}};
   beforeLeaving(stolen=>{if(!stolen)save();moved=true});
-  return {save,actions:{account:()=>panel('Chơi trên máy','<p>Tiến độ lưu trên thiết bị này. Xóa dữ liệu ứng dụng sẽ xóa tiến độ.</p>'+(location.hostname==='appassets.androidplatform.net'?'':act('online','Đăng nhập online','blue primary'))+act('close','Đóng','yellow primary')),online:()=>location.assign(location.pathname)}}
+  return {save,actions:{account:()=>panel('Chơi trên máy','<p>Tiến độ lưu trên thiết bị này. Xóa dữ liệu ứng dụng sẽ xóa tiến độ.</p>'+privacyLink+(location.hostname==='appassets.androidplatform.net'?'':act('online','Đăng nhập online','blue primary'))+act('close','Đóng','yellow primary')),online:()=>location.assign(location.pathname)}}
  }
  const submit=progressSender(payload=>api('save',{...payload,config:playedRev??configRev()}));
  const idle=()=>!dirty&&!inFlight&&!user._steps?.length;
@@ -540,7 +555,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   panel('Tài khoản','<div class="cardForm"><p id="syncNote" role="status" hidden></p>'+
    (kept?.data?'<p>Máy này còn giữ một bản tiến độ chưa lưu được'+(kept.at?' lúc '+new Date(kept.at).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' ngày '+new Date(kept.at).toLocaleDateString('vi-VN',{day:'numeric',month:'numeric'}).replace('-','/'):'')+'.</p>'+act('rescue','Thử lấy lại','light primary'):'')+'<p>Mỗi tài khoản chỉ chơi trên một thiết bị cùng lúc. Nhớ mật khẩu để vào lại sau khi đăng xuất.</p>'+
    (expired?act('reenter','Đăng nhập lại','yellow primary'):'')+
-   act('signout','Đăng xuất','light primary')+'</div>','account');
+   act('signout','Đăng xuất','light primary')+privacyLink+'</div>','account');
   update(trouble)
  }
  const resumeSync=()=>{if(expired)return;if(autoRecover)checkLatest(true);else if(dirty)upload();else checkLatest()};

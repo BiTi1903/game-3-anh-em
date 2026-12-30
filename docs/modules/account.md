@@ -56,3 +56,6 @@ Phiên đăng nhập, tự lưu lên máy chủ, trộn khi hai máy cùng chơi
 | `tests/resilience.test.mjs` ~800 | Mất mạng, gửi lại, không trả thưởng hai lần |  |
 | `tests/save-retry.test.mjs` | lưu lại khi máy đầy bộ nhớ hoặc mất mạng |  |
 <!-- hết tệp -->
+
+## Quyền riêng tư
+Trang `public/privacy.html` có thể đọc trước khi đăng nhập. `profile.js` mở trang trong hộp thoại để giữ nguyên phiên và biểu mẫu. Địa chỉ sau khi xuất bản là https://biti1903.github.io/game-3-anh-em/privacy.html#xoa cho hướng dẫn yêu cầu xóa qua email. Cần rà soát nội dung khi thay đổi thời gian lưu, dịch vụ hoặc bật mua hàng.

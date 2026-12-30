@@ -2,6 +2,10 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 30/12/2026 · Chính sách quyền riêng tư (chưa có PR)
+
+Thêm trang công khai và liên kết ở đăng nhập, tạo tài khoản, tài khoản online và chơi trên máy. Có hướng dẫn yêu cầu xóa qua email. Chưa kiểm tra trên WebView thật hoặc xử lý yêu cầu xóa trên máy chủ.
+
 ## 30/12/2026 · Tổ Ấm: chòm sao nằm thật trong vũ trụ (PR 185)
 
 - Trước đây mười hai cung hoàng đạo dán vào nền trời nên bị cắt ở hai bên màn hình. Nay mỗi cung đứng một chỗ cố định quanh đảo, sáu cung thấp hơn mặt đảo, sáu cung cao ở vòng ngoài. Xoay, kéo, thu phóng thì cung dịch theo như vật thật.
