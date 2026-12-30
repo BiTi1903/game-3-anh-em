@@ -289,7 +289,7 @@ public sealed class App : MonoBehaviour
         closed = true; page.bell.Set(); work.Set(); game.Join(3000); brush?.Join(1000); while (said.TryDequeue(out Word m)) m.look?.done.Set(); while (scenes.TryDequeue(out Easel.Scene s)) Take(s); while (strokes.TryDequeue(out _)) { }
         painter.Forget(); foreach (Sheet3D v in sheets.Values) foreach (RenderTexture t in new[] { v.made, v.glowing }) if (t != null) { t.Release(); Painter.Toss(t); } sheets.Clear(); now = null; page = null; closed = false; sound?.Anew(); Open(test);
     }
-    void OnApplicationPause(bool away) { asleep = away; if (page == null) return; page.Tell(8, away ? 0 : 1); if (away) page.Tell(17); if (sound != null) sound.band.resting = away; }
+    void OnApplicationPause(bool away) { asleep = away; if (!away) changed = true; /* the phone gives a new, empty screen */ if (page == null) return; page.Tell(8, away ? 0 : 1); if (away) page.Tell(17); if (sound != null) sound.band.resting = away; }
     void OnApplicationQuit() { Shut(); }
     void OnDestroy() { Pipe.draw = null; Shut(); }
     public void Shut() { if (closed) return; closed = true; page?.bell.Set(); work.Set(); game?.Join(1500); }
