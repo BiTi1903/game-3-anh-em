@@ -1,6 +1,7 @@
 // Packs scripts for the engine inside the app. That engine knows no unicode classes, so \p{L} and friends become plain ranges.
 import {build} from 'esbuild';
-import {readFile} from 'node:fs/promises';
+import {readFile,rm,writeFile} from 'node:fs/promises';
+import {join,resolve} from 'node:path';
 
 const made=new Map();
 export function ranges(kind){
@@ -23,4 +24,13 @@ export function plain(code){
 }
 export const classes={name:'classes',setup(b){b.onLoad({filter:/\.m?js$/},async a=>{const code=await readFile(a.path,'utf8');return code.includes('\\p{')?{contents:plain(code),loader:'js'}:undefined;});}};
 export const pack=(entry,out,more={})=>build({entryPoints:[entry],outfile:out,bundle:true,format:'iife',target:'chrome136',plugins:[classes,...more.plugins||[]],logLevel:'warning',...Object.fromEntries(Object.entries(more).filter(([k])=>k!=='plugins'))});
+const root=resolve(import.meta.dirname,'../..');
+/** The rules of the game in one script. `change` rewrites parts of it for a test: {'nest-page.js':[[from,to]]}. */
+export async function rules(out,{minify=true,change={}}={}){
+  // The entry waits for some of its parts, which only a module may do at the top.
+  const main=await readFile(join(root,'public/main.js'),'utf8'),own=/^import\s[^;]*?;$/gms,entry=join(root,'public/.app-entry.js');
+  const other={name:'other',setup(b){for(const [name,list] of Object.entries(change))b.onLoad({filter:new RegExp(`public[\\\\/]${name.replace('.','\\.')}$`)},async a=>{let code=plain(await readFile(a.path,'utf8'));for(const [x,y] of list){if(!code.includes(x))throw Error(`${name} has no ${x}`);code=code.replace(x,y)}return {contents:code,loader:'js'};});}};
+  await writeFile(entry,[...main.matchAll(own)].map(m=>m[0]).join('\n')+'\n(async()=>{'+main.replace(own,'')+'\n})();\n');
+  try{await build({entryPoints:[entry],outfile:out,bundle:true,format:'iife',target:'chrome136',plugins:[other,classes],logLevel:'warning',minify});}finally{await rm(entry);}
+}
 if(process.argv[1]===new URL(import.meta.url).pathname&&process.argv[2])await pack(process.argv[2],process.argv[3]);

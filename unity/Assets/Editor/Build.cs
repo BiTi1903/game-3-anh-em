@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
-using UnityEditor.Android;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
@@ -11,7 +10,8 @@ using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
 
-// Builds the app. unity/tools/translate.mjs must have written Assets/Resources/Looks first.
+// Builds the app. Three scripts in unity/tools go first: libs.mjs fetches the libraries, pack.mjs the game itself and
+// translate.mjs its ways to draw.
 public static class Build
 {
     const string Made = "Assets/Made";
@@ -41,6 +41,8 @@ public static class Build
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, Arg("-gameId", "vn.biti1903.daobian.unity"));
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = Arg("-testServer", "") == "" ? AndroidArchitecture.ARM64 | AndroidArchitecture.X86_64 : AndroidArchitecture.X86_64;
+            // Phones get a file of their own, half the size; the other one is for an emulator.
+            PlayerSettings.Android.buildApkPerCpuArchitecture = true;
             PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
             PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)26; PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36;
             PlayerSettings.Android.useCustomKeystore = false; PlayerSettings.Android.renderOutsideSafeArea = true; PlayerSettings.Android.startInFullscreen = true;
@@ -68,19 +70,15 @@ public static class Build
         Shell(); AssetDatabase.SaveAssets(); AssetDatabase.Refresh();
     }
 
-    // What the Java side needs: where the game lives, and the pictures of the first screen.
+    // The pictures of the first screen.
     static void Shell()
     {
-        string root = Path.GetFullPath("../"), plugins = "Assets/Plugins/Android/";
-        // The page of the game is not where its server is: the server answers only what the page asks it.
-        var page = new Uri(System.Text.RegularExpressions.Regex.Match(File.ReadAllText(root + "public/index.html"), "rel=\"canonical\" href=\"([^\"]+)\"").Groups[1].Value); string host = page.Host, home = Arg("-testServer", "") == "" ? page.AbsolutePath : "/";
-        File.WriteAllText(plugins + "ReleaseHost.java", $"package vn.game3anhem.anh3; final class ReleaseHost {{ static final String VALUE = \"{host}\"; static final String PATH = \"{home}\"; static final String EXTRA = \"\"; static final String TEST = \"{Arg("-testServer", "")}\"; }}\n");
-        string lib = plugins + "Game.androidlib/", res = lib + "src/main/res/";
+        string root = Path.GetFullPath("../"), lib = "Assets/Plugins/Android/Game.androidlib/", res = lib + "src/main/res/";
         Directory.CreateDirectory(res + "drawable"); Directory.CreateDirectory(res + "drawable-nodpi");
         foreach (string f in new[] { "drawable/dawn.xml", "drawable/star_gate.xml", "drawable-nodpi/icon.png" }) File.Copy(root + "android/res/" + f, res + f, true);
-        Debug.Log("Opens https://" + host + home);
         File.WriteAllText(lib + "src/main/AndroidManifest.xml", "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"/>\n");
         File.WriteAllText(lib + "build.gradle", "apply plugin: 'com.android.library'\nandroid { namespace 'vn.game3anhem.shell'; compileSdk 36; defaultConfig { minSdk 26 } }\n");
+        Debug.Log("Plays " + File.ReadAllText("Assets/StreamingAssets/game/app.json"));
     }
 
     // The chip of a build server forgives what a phone does not, so the words of the shaders for
@@ -104,41 +102,34 @@ public static class Build
         Debug.Log($"Shaders for phones: {read} read, {bad} bad");
     }
 
-    // Draws what unity/tools/record.mjs kept of the game, as no emulator of a build server can.
+    // Plays the whole game right here, as unity/tools/look.mjs says, and takes pictures of it.
     static void Check(string folder)
     {
         Directory.CreateDirectory(folder); ShaderUtil.allowAsyncCompilation = false;
         Debug.Log("Pictures by " + SystemInfo.graphicsDeviceType + ", " + SystemInfo.graphicsDeviceName);
-        if (!Directory.Exists("Record")) return;
-        const int W = 824, H = 1784; var play = new GameObject("Check").AddComponent<Play>(); play.enabled = false;
-        foreach (string file in Directory.GetFiles("Record", "*.rec"))
+        if (!Directory.Exists("Look")) return;
+        // V8 looks for its sister library by name, so that one has to be there already.
+        if (dlopen(Path.GetFullPath("Assets/Plugins/x86_64/libPuertsCore.so"), 0x102) == IntPtr.Zero) Debug.LogWarning("No PuertsCore");
+        foreach (string file in Directory.GetFiles("Look", "steps-*.js").OrderBy(f => f))
         {
-            Painter painter = Play.Make(); using var r = new BinaryReader(File.OpenRead(file)); double spent = 0; int heard = 0;
-            while (r.BaseStream.Position < r.BaseStream.Length)
+            string steps = File.ReadAllText(file), wanted = null; var m = System.Text.RegularExpressions.Regex.Match(steps, @"^//\s*(\d+)x(\d+)@([\d.]+)\s+(\S*)\s+(\d+)"); float ratio = float.Parse(m.Groups[3].Value, System.Globalization.CultureInfo.InvariantCulture); int W = 0, H = 0;
+            var taken = new System.Threading.AutoResetEvent(false); var app = new GameObject("Check").AddComponent<App>(); app.enabled = false; double spent = 0; int steps_ = 0;
+            app.Open(new App.Test { w = Mathf.RoundToInt(int.Parse(m.Groups[1].Value) * ratio), h = Mathf.RoundToInt(int.Parse(m.Groups[2].Value) * ratio), ratio = ratio, search = m.Groups[4].Value, steps = steps, shot = n => { wanted = n; taken.WaitOne(120000); } });
+            var clock = System.Diagnostics.Stopwatch.StartNew(); double calm = 0;
+            while (!app.ended && !app.closed && clock.Elapsed.TotalSeconds < int.Parse(m.Groups[5].Value))
             {
-                uint n = r.ReadUInt32();
-                if (n != 0xffffffff) { byte[] m = r.ReadBytes((int)n); var t = System.Diagnostics.Stopwatch.StartNew(); painter.Hear(m); spent += t.Elapsed.TotalMilliseconds; heard++; continue; }
-                string name = System.Text.Encoding.UTF8.GetString(r.ReadBytes((int)r.ReadUInt32()));
-                Painter.Frame f = painter.views[painter.last]; f.shade |= f.shades; int w = Mathf.RoundToInt(f.place.width * W), h = Mathf.RoundToInt(f.place.height * H);
-                var sheet = new RenderTexture(new RenderTextureDescriptor(w, h, GraphicsFormat.R8G8B8A8_UNorm, 24) { msaaSamples = 4 }) { wrapMode = TextureWrapMode.Clamp }; sheet.Create();
-                var screen = new RenderTexture(new RenderTextureDescriptor(W, H, GraphicsFormat.R8G8B8A8_SRGB, 24)); screen.Create();
-                var c = new CommandBuffer(); painter.drawn = 0; painter.Draw(c, ref f, sheet, w, h, false); play.Finish(c, sheet, screen, new Rect(f.place.x * W, (1 - f.place.yMax) * H, w, h), painter.Back(painter.last), new Rect(0, 0, W, H)); Graphics.ExecuteCommandBuffer(c); c.Release();
+                var t = System.Diagnostics.Stopwatch.StartNew(); app.Step(); spent += t.Elapsed.TotalMilliseconds; steps_++;
+                if (wanted == null || !app.Calm) { calm = clock.Elapsed.TotalSeconds; System.Threading.Thread.Sleep(4); continue; }
+                if (clock.Elapsed.TotalSeconds - calm < .1) { System.Threading.Thread.Sleep(4); continue; }
+                W = app.width; H = app.height; var screen = new RenderTexture(new RenderTextureDescriptor(W, H, GraphicsFormat.R8G8B8A8_SRGB, 24)); screen.Create(); t.Restart();
+                var c = new CommandBuffer(); app.Compose(c, screen, W, H); Graphics.ExecuteCommandBuffer(c); c.Release();
                 RenderTexture.active = screen; var p = new Texture2D(W, H, TextureFormat.RGB24, false); p.ReadPixels(new Rect(0, 0, W, H), 0, 0); p.Apply(); RenderTexture.active = null;
-                File.WriteAllBytes(Path.Combine(folder, name + ".jpg"), p.EncodeToJPG(72)); sheet.Release(); screen.Release();
-                Debug.Log($"{name}: {painter.drawn} draws, {heard} messages in {spent:0} ms, {painter.failed} failed, {painter.missing.Count} unknown {string.Join("; ", painter.missing.Take(12))}");
+                File.WriteAllBytes(Path.Combine(folder, wanted + ".jpg"), p.EncodeToJPG(80)); screen.Release(); UnityEngine.Object.DestroyImmediate(p);
+                Debug.Log($"{wanted}: {clock.Elapsed.TotalSeconds:0.0} s, drawn in {t.Elapsed.TotalMilliseconds:0} ms, {app.painter.drawn} draws, {app.painter.failed} failed, {app.painter.missing.Count} unknown {string.Join("; ", app.painter.missing.Take(12))}");
+                wanted = null; taken.Set();
             }
+            Debug.Log($"{Path.GetFileName(file)}: {(app.ended ? "done" : "NOT DONE")} after {clock.Elapsed.TotalSeconds:0} s, heard the page in {spent:0} ms over {steps_} turns"); taken.Set(); app.Shut(); UnityEngine.Object.DestroyImmediate(app.gameObject);
         }
-        UnityEngine.Object.DestroyImmediate(play.gameObject);
     }
-}
-
-// The page speaks through androidx.webkit.
-public sealed class Gradle : IPostGenerateGradleAndroidProject
-{
-    public int callbackOrder => 1;
-    public void OnPostGenerateGradleAndroidProject(string path)
-    {
-        string f = Path.Combine(path, "build.gradle"), s = File.ReadAllText(f); int i = s.IndexOf("dependencies {", StringComparison.Ordinal) + "dependencies {".Length;
-        File.WriteAllText(f, s.Insert(i, "\n    implementation 'androidx.webkit:webkit:1.12.1'"));
-    }
+    [System.Runtime.InteropServices.DllImport("libdl.so.2")] static extern IntPtr dlopen(string name, int how);
 }

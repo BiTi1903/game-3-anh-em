@@ -1,0 +1,40 @@
+// Writes what the editor plays in the app while it is built (Check in Build.cs) and what a test build plays on an
+// emulator: node unity/tools/look.mjs [folder] [names]. The first line of a script says how large the screen is, how the
+// page is opened and how many seconds it may take.
+import {cp,mkdir,readFile,rm,writeFile} from 'node:fs/promises';
+import {join,resolve} from 'node:path';
+import {rules} from './bundle.mjs';
+import {homeSave} from './home.mjs';
+
+const into=resolve(process.argv[2]||'unity/Look'),wanted=process.argv.slice(3),begin=save=>`{const late=${Date.parse('2026-06-10T03:00:00Z')}-Date.now(),real=Date.now.bind(Date);Date.now=()=>real()+late}
+localStorage.setItem('anh3.d1.local.v1',${JSON.stringify(JSON.stringify(save))});
+await until(()=>find('#nest')&&!find('#islandLoad'),60000);await wait(1500);
+const shut=async()=>{for(let i=0;i<3;i++){const c=[...document.querySelectorAll('.nestSheet [data-do=close],dialog[open] [data-close],.nsSheet [data-do=shut],.nsAsk [data-do=shut]')].filter(shows);if(!c.length)break;c.at(-1).click();await wait(250)}};
+const home=async()=>{await tap('#nest');await until(()=>find('.nsDock button'),90000);await until(()=>!find('.nestDoor'),120000);await wait(2500);await shut();await wait(300)};
+const air=async(hour,sky,season,ms=2500)=>{const s=nestUI.scene;s.setAir({hour,sky,season},{now:true});s.flush();await wait(ms)};
+`;
+const steps={
+ nha:['412x915@2 ?may=1 600',homeSave(9),`await shot('sanh');await home();await shot('nha');
+await tap('[data-mode=deco]');await wait(700);await shot('trang-tri');await tap('[data-mode=build]');await wait(700);await shot('xay');await tap('[data-mode=walk]');await wait(500);
+await tap('[data-do=extras]');await wait(500);await shot('them');await shut();
+await air('toi','nang','ha');await shot('nha-toi');await air('sang','tuyet','dong');await shot('nha-tuyet');await air('chieu','mua','thu');await shot('nha-mua');
+{const s=nestUI.scene;s.setAir({hour:'sang',sky:'nang',season:'xuan'},{now:true});s.set({out:true});s.frameWhole();s.flush()}await wait(5000);await shot('nha-ngoai');
+{const s=nestUI.scene,gala=s.gala;s.gala=()=>{};s.setAir({hour:'toi',sky:'nang',season:'ha'},{now:true});gala([{here:true,kind:'phoenix',tint:1}]);s.viewStage();s.flush()}await wait(5000);await shot('tiec');
+nestUI.scene.gaze('whale',()=>{});await wait(7000);await shot('ca-voi')`],
+ ngang:['915x412@2 ?may=1 300',homeSave(9),`await shot('ngang-sanh');await home();await shot('ngang-nha');await tap('[data-mode=deco]');await wait(700);await shot('ngang-trang-tri')`]
+};
+export const words=async name=>{const [head,save,what]=steps[name];return `// ${head}\n${await readFile(join(import.meta.dirname,'../desk/steps.js'),'utf8')}\n(async()=>{try{\n${begin(save)}${what}\n}catch(x){console.error('steps',x)}__copy('desk-end')})();\n`};
+// On an emulator a real finger presses now and then, sent by unity/tools/try.mjs.
+steps.emulator=['412x915@2 ?may=1 600',homeSave(9),`const hand=async(q,ms=1500)=>{const [x,y]=middle(await until(()=>shows(find(q))&&find(q)));__copy('desk-hand|tap|'+x+'|'+y);await wait(ms)};
+print('SIZE '+innerWidth+' '+innerHeight+' '+devicePixelRatio+' cores '+navigator.hardwareConcurrency);await wait(4000);await shot('1-sanh');
+await hand('#nest',6000);print('door '+!!find('.nestDoor')+' dock '+!!find('.nsDock button'));if(!find('.nestDoor')&&!find('.nsDock button'))await tap('#nest');
+await until(()=>find('.nsDock button'),240000);await until(()=>!find('.nestDoor'),240000);await wait(9000);await shut();await wait(4000);await shot('2-nha');
+{let n=0,on=true;const f=()=>{n++;if(on)requestAnimationFrame(f)};f();const t=performance.now();await wait(4000);on=false;print('page frames each second '+(n*1000/(performance.now()-t)).toFixed(1))}
+await hand('[data-mode=deco]',5000);print('deco '+find('[data-mode=deco]').getAttribute('aria-pressed'));await shot('3-trang-tri');await hand('[data-mode=walk]',3000);
+await air('toi','nang','ha',9000);await shot('4-nha-toi');__copy('desk-hand|turn|0|0');await wait(9000);print('SIZE '+innerWidth+' '+innerHeight);await shot('5-ngang');__copy('desk-hand|turn|0|0|back');await wait(9000);
+__copy('desk-hand|back|0|0');await wait(6000);await shot('6-tro-ve');{const c=new AudioContext();print('sound '+c.state+' '+c.sampleRate+' '+c.currentTime.toFixed(2))}`];
+await rm(into,{recursive:true,force:true});await mkdir(into,{recursive:true});
+await rules(join(into,'main.js'),{change:{'nest-page.js':[['ui.scene=nestScene(','window.nestUI=ui;ui.scene=nestScene(']]}});
+await mkdir(join(into,'emulator'));await cp(join(into,'main.js'),join(into,'emulator/main.js'));await writeFile(join(into,'emulator/steps.js'),await words('emulator'));
+for(const name of Object.keys(steps))if(name!=='emulator'&&(!wanted.length||wanted.includes(name)))await writeFile(join(into,`steps-${name}.js`),await words(name));
+process.exit(0);

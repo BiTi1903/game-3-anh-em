@@ -18,14 +18,14 @@ public static class Bag
         lock (once)
         {
             if (list != null || folder != null) return; string at = Application.streamingAssetsPath; int cut = at.IndexOf("!/", StringComparison.Ordinal);
-            if (cut < 0) { folder = at + "/game/"; return; }
+            if (cut < 0) { folder = at + "/game/"; return; } // in the editor, where a test has its own rules in Look
             file = at.Substring(at.IndexOf("file://", StringComparison.Ordinal) + 7, cut - at.IndexOf("file://", StringComparison.Ordinal) - 7); list = Index(file, "assets/game/");
         }
     }
     public static byte[] Read(string name)
     {
         int q = name.IndexOf('?'); if (q >= 0) name = name.Substring(0, q); if (name.Contains("..")) return null;
-        if (folder != null) return File.Exists(folder + name) ? File.ReadAllBytes(folder + name) : null;
+        if (folder != null) { if (File.Exists("Look/" + name)) return File.ReadAllBytes("Look/" + name); return File.Exists(folder + name) ? File.ReadAllBytes(folder + name) : null; }
         if (list == null || !list.TryGetValue(name, out Place p)) return null;
         using (var f = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read, 4096))
         {

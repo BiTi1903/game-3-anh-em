@@ -61,13 +61,11 @@ Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng
 | `public/preview-queue.js` | Hàng đợi ảnh nhỏ gửi worker | `warmPreviews` `offscreen` `previewQueue` |
 | `public/preview-worker.js` | Web Worker vẽ ảnh nhỏ |  |
 | `public/render-idle.js` | Hoãn một việc tới lúc trình duyệt rảnh | `whenIdle` `idleSlot` |
-| `public/render.js` ~500 | Tạo renderer, chọn GPU hay CPU, độ phân giải, máy yếu | `lowPower` `shadowLevel` `shadowSize` `fineness` `pictureLook` `resolutionScale` `gameSurface` `followPose` `constrained` `highRefreshCap` `softwareDriver` `preferCPU` `rendererFor` `software` |
+| `public/render.js` ~500 | Tạo renderer, chọn GPU hay CPU, độ phân giải, máy yếu | `lowPower` `shadowLevel` `shadowSize` `fineness` `ownPace` `pictureLook` `resolutionScale` `gameSurface` `followPose` `constrained` `highRefreshCap` `softwareDriver` `preferCPU` `rendererFor` và 1 tên khác |
 | `public/scene-surface.js` | Canvas WebGL dùng lại giữa đảo và bể cá | `habitatBudget` `sceneSurface` `frameGate` |
 | `public/steps.js` | Chia việc dựng cảnh ra nhiều khung | `finish` `paced` `spread` `prepareGpu` |
 | `public/sw.js` | Service worker giữ tệp game, không giữ dữ liệu tài khoản |  |
-| `public/unity-page.js` | App Unity: chép nền sau cảnh 3D thành một ảnh rồi làm trong suốt chỗ đó | `behind` |
-| `public/unity-view.js` ~300 | Trong app Unity, thay chỗ của WebGL: gửi cảnh một lần rồi chỉ gửi phần thay đổi. Xem `unity/THIET-KE.md` | `parts` `Message` `sceneWords` `words` `programOf` `countLights` `unityRenderer` `unityPort` `printer` `baked` |
-| `public/unity.css` | App Unity: chỗ trong suốt và nút trò chơi ẩn ở sảnh |  |
+| `public/unity-view.js` ~500 | Trong app Unity, thay chỗ của WebGL: gửi cảnh một lần rồi chỉ gửi phần thay đổi. Xem `unity/THIET-KE.md` | `parts` `language` `Message` `sceneWords` `words` `programOf` `countLights` `unityRenderer` `unityPort` `printer` `shine` |
 | `scripts/pack-assets.mjs` | Ghi `asset-list.json` |  |
 | `scripts/pack-models.mjs` | Dựng sẵn mẫu lúc build |  |
 | `scripts/check-assets.mjs` | Trình duyệt: tải lần đầu và cập nhật |  |

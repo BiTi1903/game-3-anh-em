@@ -21,7 +21,7 @@ public sealed class App : MonoBehaviour
         public override byte[] File(string n) => Bag.Read(n);
         public override string Told(string w) => w == "agent" ? agent : w == "cores" ? app.cores : w == "memory" ? app.memory : w == "unity" ? "1" : app.sound == null ? "" : w == "rate" ? app.sound.band.rate.ToString() : w == "late" ? app.sound.late.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
         public override void Say(string l, bool bad) { if (bad) Debug.LogWarning("GAME " + l); else Debug.Log("GAME " + l); }
-        public override void Ask(string what, string a, string b, string c, byte[] d) => app.later.Enqueue(() => app.Asked(what, a, b, c, d));
+        public override void Ask(string what, string a, string b, string c, byte[] d) { if (app.steps != null && what == "copy" && a.StartsWith("desk-")) app.Driven(a.Split('|')); else app.later.Enqueue(() => app.Asked(what, a, b, c, d)); }
         public override void Type(int how, string t, int from, int to, string kind, int most, string enter, string hint) => app.later.Enqueue(() => Phone.Type(how, t, from, to, kind, most, enter));
         public override string Keep => keep;
         public override unsafe void Message(byte* d, int n) { byte[] b = app.Room(n); Marshal.Copy((IntPtr)d, b, 0, n); app.said.Enqueue(new Word { bytes = b, size = n }); }
@@ -32,7 +32,7 @@ public sealed class App : MonoBehaviour
     public static App one; public Painter painter; public Page page; Easel easel; Tale tale; Mixer sound;
     readonly ConcurrentQueue<Word> said = new ConcurrentQueue<Word>(); readonly ConcurrentQueue<Action> later = new ConcurrentQueue<Action>(); readonly ConcurrentBag<byte[]> rooms = new ConcurrentBag<byte[]>();
     byte[] Room(int n) { if (rooms.TryTake(out byte[] b) && b.Length >= n) return b; return new byte[Math.Max(n, 65536)]; }
-    string cores = "4", memory = "4", words; Thread game, brush; volatile bool closed; long beat = -1; readonly AutoResetEvent work = new AutoResetEvent(false); readonly ConcurrentQueue<Action> strokes = new ConcurrentQueue<Action>(); readonly ConcurrentQueue<Easel.Scene> scenes = new ConcurrentQueue<Easel.Scene>(); volatile bool ordered; Exception broken;
+    string cores = "4", memory = "4", words; Thread game, brush; public volatile bool closed; long beat = -1; readonly AutoResetEvent work = new AutoResetEvent(false); readonly ConcurrentQueue<Action> strokes = new ConcurrentQueue<Action>(); readonly ConcurrentQueue<Easel.Scene> scenes = new ConcurrentQueue<Easel.Scene>(); volatile bool ordered; Exception broken;
     Easel.Scene now; readonly Stack<Texture2D> tiles = new Stack<Texture2D>(); RenderTexture paper; bool changed = true, seen; int idle;
     readonly Dictionary<int, Sheet3D> sheets = new Dictionary<int, Sheet3D>(); sealed class Sheet3D { public RenderTexture made, glowing; public float sharp = 1; public bool lit; public int shown; }
     Material pane, copy;
@@ -47,7 +47,7 @@ public sealed class App : MonoBehaviour
 
     // ---- opening ---------------------------------------------------------------------------
     public int width = 1, height = 1; public float ratio = 2; Phone.Room edge;
-    /** `test` says how a test opens it: {w,h,ratio,search,keep,agent}. */
+
     public void Open(Test test)
     {
         this.test = test; one = this; int hz = (int)Math.Round(Screen.currentResolution.refreshRateRatio.value); Application.targetFrameRate = hz > 0 ? hz : 60; QualitySettings.vSyncCount = 0; Screen.sleepTimeout = SleepTimeout.NeverSleep;
@@ -55,12 +55,31 @@ public sealed class App : MonoBehaviour
         painter = Make(); copy = new Material(Resources.Load<Shader>("Tools/Copy")); pane = new Material(Resources.Load<Shader>("Tools/Pane")); Pipe.draw = Draw; Bag.Open(); Phone.Open(); edge = test == null ? Phone.Edge() : default;
         width = test?.w ?? Screen.width; height = test?.h ?? Screen.height; ratio = test?.ratio ?? Phone.Ratio(); tale = new Tale { app = this, keep = test != null ? test.keep : Application.persistentDataPath + "/game.keep", agent = $"Mozilla/5.0 (Linux; Android {Phone.Version()}; {SystemInfo.deviceModel}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36 Anh3Android/4.0.0 Anh3Unity/2" };
         string live = System.Text.Encoding.UTF8.GetString(Bag.Read("app.json") ?? new byte[0]); string Part(string k) { var m = System.Text.RegularExpressions.Regex.Match(live, "\"" + k + "\"\\s*:\\s*\"([^\"]*)\""); return m.Success ? m.Groups[1].Value : ""; }
-        string site = Part("site"), api = test?.api ?? Part("api"); words = $"{{\"site\":\"{site}\",\"api\":\"{api}\",\"search\":\"{test?.search ?? Phone.Link()}\",{Sizes()}}}"; string origin = new Uri(site).GetLeftPart(UriPartial.Authority);
+        string site = Part("site"), api = test?.api ?? Part("api"); words = $"{{\"site\":\"{site}\",\"api\":\"{api}\",\"search\":\"{test?.search ?? (steps != null ? "?may=1" : Phone.Link())}\",{Sizes()}}}"; string origin = new Uri(site).GetLeftPart(UriPartial.Authority);
+        byte[] own = test == null ? Bag.Read("steps.js") : null; steps = own != null ? System.Text.Encoding.UTF8.GetString(own) : test?.steps; ended = false;
         if (test == null && sound == null) sound = Mixer.On(gameObject);
         game = new Thread(() => Play(origin), 8 << 20) { Name = "Game", IsBackground = true }; game.Start();
     }
-    public sealed class Test { public int w = 824, h = 1830; public float ratio = 2; public string search = "?may=1", keep, api = "http://127.0.0.1:9", before; }
-    public Test test;
+    // A test says how large it is and what happens in it: `steps` runs before the game, see unity/desk/steps.js. A test
+    // build for a phone has its steps in a file of the game, and tells the computer when to take a picture.
+    public sealed class Test { public int w = 824, h = 1830; public float ratio = 2; public string search = "?may=1", keep, api = "http://127.0.0.1:9", steps; public Action<string> shot; }
+    Test test; string steps; public volatile bool ended;
+    public bool Calm => strokes.IsEmpty && !ordered && !painting && scenes.IsEmpty && said.IsEmpty && later.IsEmpty; volatile bool painting;
+    void Driven(string[] q)
+    {
+        switch (q[0])
+        {
+            case "desk-tell": page.Tell(int.Parse(q[1]), int.Parse(q[2]), string.Join("|", q, 3, q.Length - 3)); break;
+            case "desk-shot": if (test != null) test.shot(q[1]); else { Debug.Log("SHOT " + q[1]); Thread.Sleep(5000); } break;
+            case "desk-size": later.Enqueue(() => Size(int.Parse(q[1]), int.Parse(q[2]), float.Parse(q[3], System.Globalization.CultureInfo.InvariantCulture))); break;
+            case "desk-hand": Debug.Log($"HAND {q[1]} {(int)(float.Parse(q[2]) * ratio)} {(int)(float.Parse(q[3]) * ratio)} {string.Join(" ", q, 4, q.Length - 4)}"); break;
+            case "desk-end": ended = true; Debug.Log("STEPS done"); break;
+        }
+    }
+    void Size(int w, int h, float r)
+    {
+        width = w; height = h; ratio = r; strokes.Enqueue(() => { easel.width = w; easel.height = h; easel.ratio = r; ordered = true; }); work.Set(); page.Tell(7, 0, "{" + Sizes() + "}");
+    }
     string N(float v) => v.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture);
     string Sizes() => $"\"w\":{N(width / ratio)},\"h\":{N(height / ratio)},\"ratio\":{N(ratio)},\"env\":{{\"safe-area-inset-top\":{N(edge.top / ratio)},\"safe-area-inset-right\":{N(edge.right / ratio)},\"safe-area-inset-bottom\":{N(edge.bottom / ratio)},\"safe-area-inset-left\":{N(edge.left / ratio)}}}";
 
@@ -74,7 +93,7 @@ public sealed class App : MonoBehaviour
             page.DrawNow = f => { using (var done = new ManualResetEventSlim()) { strokes.Enqueue(() => { try { f(); } finally { done.Set(); } }); work.Set(); done.Wait(); } };
             page.Ordered = () => { ordered = true; };
             brush = new Thread(Paint, 2 << 20) { Name = "Brush", IsBackground = true }; brush.Start();
-            if (test?.before != null) page.Run(test.before, "before.js"); page.Open(words);
+            if (steps != null) page.Run(steps, "steps.js"); page.Open(words);
             while (!closed)
             {
                 double due = BitConverter.Int64BitsToDouble(Interlocked.Exchange(ref beat, BitConverter.DoubleToInt64Bits(-1))); if (!page.wants) due = -1;
@@ -90,9 +109,9 @@ public sealed class App : MonoBehaviour
     {
         while (!closed)
         {
-            bool any = false; while (strokes.TryDequeue(out Action f)) { any = true; try { f(); } catch (Exception e) { Debug.LogException(e); } }
+            painting = true; bool any = false; while (strokes.TryDequeue(out Action f)) { any = true; try { f(); } catch (Exception e) { Debug.LogException(e); } }
             if (ordered) { ordered = false; try { scenes.Enqueue(easel.Paint()); } catch (Exception e) { Debug.LogException(e); } continue; }
-            if (!any) work.WaitOne(500);
+            painting = false; if (!any) work.WaitOne(500);
         }
     }
 
@@ -199,7 +218,7 @@ public sealed class App : MonoBehaviour
         Painter.Toss(p); foreach (var x in new[] { t, flat }) { x.Release(); Painter.Toss(x); } return o;
     }
 
-    static readonly int[] steps = { Id("glow1"), Id("glow2"), Id("glow3"), Id("glow4"), Id("glow5") };
+    static readonly int[] glows = { Id("glow1"), Id("glow2"), Id("glow3"), Id("glow4"), Id("glow5") };
     void Lay(CommandBuffer c, RenderTargetIdentifier from, RenderTargetIdentifier to, int pass, float x, float y, RenderBufferLoadAction load)
     {
         c.SetRenderTarget(to, load, RenderBufferStoreAction.Store); c.SetGlobalTexture(picture, from); c.SetGlobalVector("dot_", new Vector4(x, y)); c.DrawMesh(Painter.Sheet, Matrix4x4.identity, copy, 0, pass, g);
@@ -209,13 +228,13 @@ public sealed class App : MonoBehaviour
     void Glow(CommandBuffer c, RenderTexture from, RenderTexture to, float glow)
     {
         g ??= new MaterialPropertyBlock(); int w = from.width, h = from.height, n = 0; g.SetVector("clip", Painter.Clip(SystemInfo.graphicsUVStartsAtTop));
-        for (int i = 0; i < steps.Length && Math.Min(w, h) > 8; i++, n++)
+        for (int i = 0; i < glows.Length && Math.Min(w, h) > 8; i++, n++)
         {
-            float x = 1f / w, y = 1f / h; w /= 2; h /= 2; c.GetTemporaryRT(steps[i], w, h, 0, FilterMode.Bilinear, GraphicsFormat.B10G11R11_UFloatPack32);
-            Lay(c, i == 0 ? from : (RenderTargetIdentifier)steps[i - 1], steps[i], i == 0 ? 1 : 2, x, y, RenderBufferLoadAction.DontCare);
+            float x = 1f / w, y = 1f / h; w /= 2; h /= 2; c.GetTemporaryRT(glows[i], w, h, 0, FilterMode.Bilinear, GraphicsFormat.B10G11R11_UFloatPack32);
+            Lay(c, i == 0 ? from : (RenderTargetIdentifier)glows[i - 1], glows[i], i == 0 ? 1 : 2, x, y, RenderBufferLoadAction.DontCare);
         }
-        for (int i = n - 1; i > 0; i--) Lay(c, steps[i], steps[i - 1], 3, 1f / Math.Max(1, from.width >> (i + 1)), 1f / Math.Max(1, from.height >> (i + 1)), RenderBufferLoadAction.Load);
-        c.SetGlobalTexture("glow", n > 0 ? (RenderTargetIdentifier)steps[0] : Texture2D.blackTexture); c.SetGlobalFloat("shine", glow * .16f); Lay(c, from, to, 4, 0, 0, RenderBufferLoadAction.DontCare); for (int i = 0; i < n; i++) c.ReleaseTemporaryRT(steps[i]);
+        for (int i = n - 1; i > 0; i--) Lay(c, glows[i], glows[i - 1], 3, 1f / Math.Max(1, from.width >> (i + 1)), 1f / Math.Max(1, from.height >> (i + 1)), RenderBufferLoadAction.Load);
+        c.SetGlobalTexture("glow", n > 0 ? (RenderTargetIdentifier)glows[0] : Texture2D.blackTexture); c.SetGlobalFloat("shine", glow * .16f); Lay(c, from, to, 4, 0, 0, RenderBufferLoadAction.DontCare); for (int i = 0; i < n; i++) c.ReleaseTemporaryRT(glows[i]);
     }
 
     // ---- the phone -------------------------------------------------------------------------
@@ -223,7 +242,7 @@ public sealed class App : MonoBehaviour
     {
         if (test == null)
         {
-            Phone.Room e = Phone.Edge(); if (Screen.width != width || Screen.height != height || !e.Same(edge)) { width = Screen.width; height = Screen.height; ratio = Phone.Ratio(); edge = e; int w = width, h = height; float r = ratio; strokes.Enqueue(() => { easel.width = w; easel.height = h; easel.ratio = r; ordered = true; }); work.Set(); page.Tell(7, 0, "{" + Sizes() + "}"); }
+            Phone.Room e = Phone.Edge(); if (Screen.width != width || Screen.height != height || !e.Same(edge)) { edge = e; Size(Screen.width, Screen.height, Phone.Ratio()); }
             string s; while ((s = Phone.Heard()) != null)
             {
                 int i = s.IndexOf('|'); string k = i < 0 ? s : s.Substring(0, i), v = i < 0 ? "" : s.Substring(i + 1);
@@ -238,7 +257,6 @@ public sealed class App : MonoBehaviour
     }
     void Asked(string what, string a, string x, string y, byte[] d)
     {
-        if (asked != null && asked(what, a)) return;
         switch (what)
         {
             case "open": Application.OpenURL(a); break;
@@ -246,7 +264,6 @@ public sealed class App : MonoBehaviour
             default: Phone.Ask(what, a, x, y, d); break;
         }
     }
-    public Func<string, string, bool> asked;
     // The page wants to begin anew: another account, or a new version of the rules.
     void Again()
     {
