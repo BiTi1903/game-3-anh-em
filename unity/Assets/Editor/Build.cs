@@ -94,7 +94,7 @@ public static class Build
             var pass = ShaderUtil.GetShaderData(AssetDatabase.LoadAssetAtPath<Shader>(f)).GetSubshader(0).GetPass(0);
             foreach (string word in f.EndsWith("Shade.shader") ? new[] { "CROWD", "BONES" } : new[] { "" })
             {
-                var v = pass.CompileVariant(ShaderType.Vertex, word == "" ? new string[0] : new[] { word }, UnityEditor.Rendering.ShaderCompilerPlatform.GLES3x, BuildTarget.Android); read++;
+                var v = pass.CompileVariant(UnityEditor.Rendering.ShaderType.Vertex, word == "" ? new string[0] : new[] { word }, UnityEditor.Rendering.ShaderCompilerPlatform.GLES3x, BuildTarget.Android); read++;
                 string text = System.Text.Encoding.ASCII.GetString(v.ShaderData ?? new byte[0]);
                 string[] lines = text.Split('\n').Where(l => System.Text.RegularExpressions.Regex.IsMatch(l, @"\bbuffer\b|sampler2D.*(copies_|boneTexture|ShadowMap)")).Select(l => l.Trim()).Distinct().ToArray();
                 if (read <= 3 || word != "") Debug.Log($"PHONE {Path.GetFileName(f)} {word} {v.Success} {text.Length}: {string.Join(" / ", lines)}");
