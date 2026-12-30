@@ -2,9 +2,12 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 30/12/2026 · Bản thử Unity (PR 188)
+## 30/12/2026 · App Unity (PR 188)
 
-Thư mục `unity` lấy một nhà Tổ Ấm cấp 9 từ game rồi dựng bằng Unity 6.3 để so độ đẹp và độ mượt, xem `unity/README.md`. Game hiện tại không đổi. Chưa build được vì cần tài khoản Unity của chủ game.
+- Thư mục `unity` là app Android mới: Unity vẽ 3D của sảnh, Thời trang và Tổ Ấm, giao diện web nằm trong suốt lên trên, dùng chung tài khoản và máy chủ. Cách làm ở `unity/THIET-KE.md`. Thay cho bản thử một nhà.
+- Trang game chỉ đổi cách chạy khi mở trong app đó: ẩn phần trò chơi, ba đảo ghi **Sắp có**. Ảnh chụp và ảnh trong cửa hàng vẫn do trang vẽ. Trình duyệt và APK hiện tại giữ nguyên.
+- Kiểu vẽ được lấy và dịch tự động từ game. Thêm hiệu ứng mới có shader riêng thì phải build lại app mới thấy.
+- Chưa kiểm tra: điện thoại thật.
 
 ## 30/12/2026 · Chuẩn bị bản Google Play (PR 186)
 

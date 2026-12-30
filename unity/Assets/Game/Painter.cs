@@ -45,7 +45,7 @@ public sealed class Painter
     public Texture Back(int view) => backs.TryGetValue(view, out int id) && all.TryGetValue(id, out Kept k) ? ((Picture)k).texture : null;
     public readonly List<Frame> asides = new List<Frame>();
     public readonly HashSet<string> missing = new HashSet<string>();
-    public int last, drawn, failed; public Rect page = new Rect(0, 0, 1, 1);
+    public int last, drawn, failed; public bool fresh; public Rect page = new Rect(0, 0, 1, 1);
     readonly Material shadeOne, sky;
     static int Id(string s) => Shader.PropertyToID(s);
     static readonly int modelMatrix = Id("modelMatrix"), modelView = Id("modelViewMatrix"), normalMatrix = Id("normalMatrix_4"), takes = Id("receiveShadow_1"), clipFix = Id("clipFix"), pictureSize = Id("pictureSize");
@@ -126,7 +126,7 @@ public sealed class Painter
         if (f.into != 0) { asides.RemoveAll(a => a.into == f.into && a.side == f.side); asides.Add(f); return; }
         // A shadow that was asked for by a frame nobody saw is still due.
         if (views.TryGetValue(f.view, out Frame had) && had.shade) f.shade = true;
-        views[f.view] = f; last = f.view;
+        views[f.view] = f; last = f.view; fresh = true;
     }
 
     Recipe Nearest(string key, string type, string name, string[] words)

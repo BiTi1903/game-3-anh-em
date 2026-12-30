@@ -8,7 +8,7 @@ public sealed class Play : MonoBehaviour
 {
     public static Painter painter;
     // How sharp and how smooth: the page says so when the player changes the graphics.
-    public float sharp = 1; public int smooth = 4; public float glow = .5f;
+    public float more = 1.6f; float sharp = 1; public int smooth = 4; public float glow = .5f;
     Material copy; RenderTexture sheet; readonly Overlay page = new Overlay();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -43,13 +43,19 @@ public sealed class Play : MonoBehaviour
         int W = camera.pixelWidth, H = camera.pixelHeight;
         if (!painter.views.TryGetValue(painter.last, out Painter.Frame f)) { c.SetRenderTarget(BuiltinRenderTextureType.CameraTarget); c.ClearRenderTarget(true, true, Color.black); return; }
         Rect o = painter.page; f.place = new Rect(o.x + f.place.x * o.width, o.y + f.place.y * o.height, f.place.width * o.width, f.place.height * o.height); Rect lies = f.place;
+        // The page picks how many dots it can afford by the level of graphics. Unity draws some
+        // more of them, up to all there are, and does not follow every small change.
+        float want = Mathf.Min(1, Mathf.Sqrt(more * f.w * f.h / Mathf.Max(1, f.place.width * W * f.place.height * H))); if (sheet == null || Mathf.Abs(want - sharp) > .12f || want == 1) sharp = want;
         int w = Mathf.Clamp(Mathf.RoundToInt(f.place.width * W * sharp), 1, 4096), h = Mathf.Clamp(Mathf.RoundToInt(f.place.height * H * sharp), 1, 4096);
+        bool anew = sheet == null || sheet.width != w || sheet.height != h;
         if (sheet == null || sheet.width != w || sheet.height != h || sheet.antiAliasing != smooth)
         {
             if (sheet != null) { sheet.Release(); Destroy(sheet); }
             sheet = new RenderTexture(new RenderTextureDescriptor(w, h, GraphicsFormat.R8G8B8A8_UNorm, 24) { msaaSamples = smooth }) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp }; sheet.Create();
         }
-        bool due = f.shade; painter.Draw(c, ref f, sheet, w, h, false);
+        // Nothing new was said: the last picture still stands.
+        if (!painter.fresh && !anew) { Finish(c, sheet, BuiltinRenderTextureType.CameraTarget, new Rect(lies.x * W, (1 - lies.yMax) * H, lies.width * W, lies.height * H), painter.Back(painter.last), new Rect(o.x * W, (1 - o.yMax) * H, o.width * W, o.height * H)); return; }
+        painter.fresh = false; bool due = f.shade; painter.Draw(c, ref f, sheet, w, h, false);
         if (due && !f.shade) { var kept = painter.views[painter.last]; kept.shade = false; painter.views[painter.last] = kept; }
         Finish(c, sheet, BuiltinRenderTextureType.CameraTarget, new Rect(lies.x * W, (1 - lies.yMax) * H, lies.width * W, lies.height * H), painter.Back(painter.last), new Rect(o.x * W, (1 - o.yMax) * H, o.width * W, o.height * H));
     }
