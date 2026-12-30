@@ -11,8 +11,10 @@ export const loose=new Set();
 export function spoil(b){for(;b;b=b.parent){if(b.dirty)return;b.dirty=true;b.memo=null;b.wide=null;b.items=null;if(b.kind!=='text'&&b.kind!=='break'&&outOfFlow(b.s)&&b.base&&!b.base.dirty){loose.add(b);return;}}}
 
 const share=(l,pw)=>typeof l==='number'?l:pw===no||pw!==pw?0:len(l,pw);
+// lines are whole dots of the screen
+const thin=v=>v?Math.max(1,Math.floor(v*world.ratio+.01))/world.ratio:0;
 function edges(b,pw){
-  const s=b.s;b.bt=s.bt;b.br=s.br;b.bb=s.bb;b.bl=s.bl;
+  const s=b.s;b.bt=thin(s.bt);b.br=thin(s.br);b.bb=thin(s.bb);b.bl=thin(s.bl);
   b.pt=share(s.pt,pw);b.pr=share(s.pr,pw);b.pb=share(s.pb,pw);b.pl=share(s.pl,pw);
   b.auto=(s.mt===AUTO?1:0)|(s.mr===AUTO?2:0)|(s.mb===AUTO?4:0)|(s.ml===AUTO?8:0);
   b.mt=s.mt===AUTO?0:share(s.mt,pw);b.mr=s.mr===AUTO?0:share(s.mr,pw);b.mb=s.mb===AUTO?0:share(s.mb,pw);b.ml=s.ml===AUTO?0:share(s.ml,pw);
@@ -68,10 +70,20 @@ const sizeW2=(b,v,pw)=>word(v)?no:said(v,pw,b,false),lowW2=(b,pw)=>{const v=size
 
 // ---- how narrow and how wide a box could be (outside, without margins, not looking at its own written width)
 function span(b){
-  if(b.wide)return b.wide;edges(b,no);const pad=padW(b);let m;
+  if(b.wide)return b.wide;
+  // shares of an unknown width count as nothing here; the real margins come back afterwards
+  const {mt,mr,mb,ml,pt,pr,pb,pl}=b;edges(b,no);const w=spanOf(b);b.mt=mt;b.mr=mr;b.mb=mb;b.ml=ml;b.pt=pt;b.pr=pr;b.pb=pb;b.pl=pl;return w;
+}
+function spanOf(b){
+  const pad=padW(b);let m;
   if(b.kind==='atom'){const w=atomSize(b,no,no,no,no)[0];m=[w,w];return b.wide=m;}
   if(b.kind==='flex'){
     const row=!/^column/.test(b.s.flexDirection),gap=share(b.s.colGap,0),k=b.kids.filter(c=>!outOfFlow(c.s));let lo=0,hi=0;
+    if(!row&&b.s.flexWrap!=='nowrap'&&b.capH<1e9){
+      // columns that fill up go on beside each other
+      const step=share(b.s.rowGap,0);let y=0,wide_=0,all=0;for(const c of k){const [a,z]=reach(c,b.givenH);lo=Math.max(lo,a);const t=(c.kind==='atom'?atomSize(c,no,no,z-c.ml-c.mr,no)[1]:tallAt(c,z-c.ml-c.mr,no,no))+c.mt+c.mb;if(y&&y+step+t>b.capH+.02){all+=wide_+gap;y=0;wide_=0;}y+=(y?step:0)+t;wide_=Math.max(wide_,z);}
+      m=[lo,all+wide_];return b.wide=[m[0]+pad,Math.max(m[0],m[1])+pad];
+    }
     for(const c of k){const [a,z]=reach(c,b.givenH);if(row){hi+=z;if(b.s.flexWrap==='nowrap')lo+=a;else lo=Math.max(lo,a);}else{lo=Math.max(lo,a);hi=Math.max(hi,z);}}
     if(row&&k.length>1){hi+=gap*(k.length-1);if(b.s.flexWrap==='nowrap')lo+=gap*(k.length-1);}m=[lo,hi];
   }else if(b.kind==='grid')m=gridSpan(b);
@@ -96,7 +108,7 @@ function reach(c,ph){
 export function layout(b,W,H,ph){
   if(!b.dirty&&near(b.dW,W)&&(H===no?b.dH===-1:near(b.dH,H))&&(ph===no?b.dP===-1:b.dP===ph))return;
   b.w=W;b.dW=W;b.dH=H===no?-1:H;b.dP=ph===no?-1:ph;b.tp=b.tn=b.bp=b.bn=0;b.thru=false;b.line=b.lastLine=-1;
-  const s=b.s;
+  const s=b.s;if(b.kind==='flex')b.capH=topH(b,ph)-padH(b);
   if(b.kind==='atom'){b.h=H!==no?H:atomSize(b,no,ph,W,no)[1];keep(b,W,H,ph);b.dirty=false;held(b);return;}
   let given=H;
   if(given===no){given=said(s.height,ph,b,true);if(given!==no)given=fit(given,lowH(b,ph),topH(b,ph));if(given!==no&&lowH(b,ph)>given)given=lowH(b,ph);}
@@ -264,7 +276,7 @@ function lines(b,W,H){
     let w=li?0:share(s.textIndent,cw);const base0=w;for(let i=start;i<to;i++){const u=it[i];if(i<end||u.t==='shut'||u.t==='open')w+=u.t==='br'?0:u.w||0;}
     const shortBy=floats?.(li)||0,offL=shortBy?fl:0;let x=left+offL+Math.max(0,(cw-shortBy-w))*edge+base0;
     // heights: how far each thing goes above and below the line of the letters
-    const half=(f)=>{const lead=(f.line-f.up-f.down)/2;return [f.up+lead,f.down+lead];};
+    const half=f=>f.half||=(()=>{const r=world.ratio,a=f.up+Math.floor((f.line-f.up-f.down)/2*r+1e-6)/r;return [a,f.line-a];})();
     let [A,D]=half(f0);const lift=[0];let dy=0;const later=[];
     const raise=(st,f,parentF)=>{const v=st.valign;if(typeof v==='number')return -v;if(typeof v==='object')return -len(v,f.line);return v==='sub'?parentF.size*.2:v==='super'?-parentF.size*.34:v==='middle'?0:0;};
     // boxes still open from the line before count too
@@ -361,7 +373,7 @@ function flex(b,W,H){
   }
   // rows
   const rows=[];
-  if(!wraps||mainRoom===no)rows.push(list);else{let r=[],x=0;for(const it of list){const w=it.size+it.out;if(r.length&&x+gap+w>mainRoom+.02){rows.push(r);r=[];x=0;}x+=(r.length?gap:0)+w;r.push(it);}if(r.length||!rows.length)rows.push(r);}
+  const limit=mainRoom===no&&!row&&b.capH<1e9?b.capH:mainRoom;if(!wraps||limit===no)rows.push(list);else{let r=[],x=0;for(const it of list){const w=it.size+it.out;if(r.length&&x+gap+w>limit+.02){rows.push(r);r=[];x=0;}x+=(r.length?gap:0)+w;r.push(it);}if(r.length||!rows.length)rows.push(r);}
   // main sizes: share what is left, or take back what is missing
   let widest=0;
   for(const r of rows){
@@ -569,7 +581,8 @@ export function putFree(c){
   if(H!==no)H=fit(H,lowH(c,ph),topH(c,ph)),H=Math.max(H,lowH(c,ph));
   if(c.kind==='atom'){const z=atomSize(c,pw,ph,no,no,room);w=z[0];H=z[1];}
   else{
-    w=sizeW(c,s.width,pw);
+    if(c.kind==='flex'){const cap=topH(c,ph)-padH(c);if(cap!==c.capH){c.capH=cap;c.wide=null;}}
+    w=sizeW(c,s.width,word(s.width)?room+c.ml+c.mr:pw);
     if(H===no&&T!==no&&B!==no&&s.height===AUTO&&!(s.ratio&&!(L!==no&&R!==no)&&false)){if(!(s.ratio&&(w!==no||L!==no&&R!==no)))H=Math.max(padH(c),Math.max(lowH(c,ph),Math.min(topH(c,ph),ph-T-B-c.mt-c.mb)));}
     if(w===no&&s.ratio&&H!==no&&!(L!==no&&R!==no))w=s.boxSizing==='border-box'?H*s.ratio:(H-padH(c))*s.ratio+padW(c);
     if(w===no){if(L!==no&&R!==no&&s.width===AUTO)w=Math.max(0,room);else{c.givenH=H===no?no:H-padH(c);const m=span(c);let all=room;if(L===no&&R===no&&!pl)all=pw-c.ml-c.mr-Math.max(0,bx+c.sx-ox);w=Math.min(Math.max(m[0],all),m[1]);}}

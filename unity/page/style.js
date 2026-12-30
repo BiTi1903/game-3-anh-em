@@ -181,8 +181,9 @@ function query(text){
   });
   return b=>alts.some(f=>f(b));
 }
-const splitAnd=t=>{const out=[];let d=0,from=0;for(let i=0;i<t.length;i++){if(t[i]==='(')d++;else if(t[i]===')')d--;else if(!d&&/\s/.test(t[i])&&/^\s+and\s/.test(t.slice(i))){out.push(t.slice(from,i));i+=t.slice(i).match(/^\s+and\s/)[0].length-1;from=i+1;}}out.push(t.slice(from));return out;};
+const splitAnd=t=>{const out=[];let d=0,from=0;for(let i=0;i<t.length;i++){if(t[i]==='(')d++;else if(t[i]===')')d--;else if(!d&&/[\s)]/.test(t[i-1]||'')&&/^and[\s(]/i.test(t.slice(i,i+4))){out.push(t.slice(from,i));i+=2;from=i+1;}}out.push(t.slice(from));return out;};
 const context=()=>({em:16,rem:16,vw:world.width/100,vh:world.height/100,cqw:world.width/100,cqh:world.height/100,ch:8,env:world.env});
+let zero=s=>s.fontSize*.56;export const measureZero=f=>{zero=f;};
 const ratio=x=>{const m=/^([\d.]+)\s*\/\s*([\d.]+)$/.exec(x);if(m)return m[1]/m[2];const n=+x;return isNaN(n)?length(x,context()):n;};
 export const media=text=>query(text)({w:world.width,h:world.height});
 
@@ -289,16 +290,17 @@ function compute(el,list,parent,inline,m,part){
     for(const [n,x] of expand(k,v)){if(long.has(n)){
         // a value nobody here can read never beats one that can be read
         if(x!==undefined&&!/^(inherit|initial|unset|revert)$/.test(x)&&n!=='font-size'&&n!=='color'&&TABLE[n]&&!RELATIVE.test(x)&&readValue(n,x,{em:16,rem:16,vw:1,vh:1,cqw:1,cqh:1,color:0,parentColor:0,parentWeight:400,env:world.env})===undefined)continue;long.delete(n);}long.set(n,x);}}
-  const c={em:parent?.fontSize||16,rem:rem||16,vw:world.width/100,vh:world.height/100,ch:8,env:world.env,color:s.color,parentColor:parent?.color??0xff000000,parentWeight:parent?.fontWeight??400,cqw:0,cqh:0};
+  const c={em:parent?.fontSize||16,rem:rem||16,vw:world.width/100,vh:world.height/100,get ch(){return zero(s);},env:world.env,color:s.color,parentColor:parent?.color??0xff000000,parentWeight:parent?.fontWeight??400,cqw:0,cqh:0};
   s.leans=!!parent?.leans;let asked=false;
   const box_=()=>{if(asked)return;asked=true;const b=boxOf(el,null);if(b){const q=n=>{for(let x=b;x;x=boxOf(x,null)){const r=sizeOf(x);if(r&&(n==='w'||x.look0.contain==='size'))return r[n]/100;}return (n==='w'?world.width:world.height)/100;};c.cqw=q('w');c.cqh=q('h');}else{c.cqw=c.vw;c.cqh=c.vh;}};
   let cqUsed=false;for(const v of long.values())if(v!==undefined&&v.includes('cq')&&/\dcq/.test(v)){cqUsed=true;box_();break;}
   const wide=(k,v,t)=>{const inh=v==='inherit'||(v==='unset'||v==='revert'||v==='revert-layer')&&t[1];return inh?(parent?parent[t[0]]:t[2]):t[2];};
   const fs=long.get('font-size');
   if(fs!==undefined){let v;if(/^(inherit|unset|revert)$/.test(fs))v=c.em;else if(fs==='initial')v=16;else if(FONT_SIZES[fs])v=FONT_SIZES[fs];else if(fs==='smaller')v=c.em/1.2;else if(fs==='larger')v=c.em*1.2;else{const l=length(fs,c);if(l!==undefined)v=len(l,c.em);}if(v!==undefined&&v>=0)s.fontSize=v;}
-  c.em=s.fontSize;if(!parent)c.rem=s.fontSize;c.ch=s.fontSize*world.ch;
+  c.em=s.fontSize;if(!parent)c.rem=s.fontSize;
   const col=long.get('color');if(col!==undefined){if(/^(inherit|initial|unset|revert)$/.test(col))s.color=wide('color',col,TABLE.color);else{const v=colour(col,c.parentColor,c);if(v!==undefined)s.color=v;}}c.color=s.color;
   const lh=long.get('line-height');
+  for(const k of ['font-family','font-weight','font-style'])if(long.has(k)){const v=long.get(k);long.delete(k);const m=[...long];long.clear();long.set(k,v);for(const [a,b] of m)long.set(a,b);}
   for(const [k,v] of long){
     if(k==='font-size'||k==='color')continue;const t=TABLE[k];if(!t||v===undefined)continue;
     if(v==='inherit'||v==='initial'||v==='unset'||v==='revert'||v==='revert-layer'){s[t[0]]=wide(k,v,t);continue;}

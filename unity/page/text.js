@@ -1,5 +1,5 @@
 // Words: which font, how wide, where a line may break.
-import {world} from './style.js';
+import {world,measureZero} from './style.js';
 const fonts=new Map(),blank=new Map();
 class Font{
   constructor(family,weight,slant,figures){this.id=__font(family,weight,slant,figures);const m=new Float64Array(4);__fontSize(this.id,m);this.up=m[0];this.down=m[1];this.gap=m[2];this.x=m[3];this.widths=new Map();this.space=this.wide(' ');}
@@ -15,6 +15,7 @@ export function face(s){
   const k=typeof s.letterSpacing==='number'?s.letterSpacing:0;
   return s.face={font,size:z,up,down,line,apart:k,space:font.space*z+k,age:fonts};
 }
+measureZero(s=>{const f=face(s);s.face=undefined;return f.font.wide('0')*f.size;});
 export const wide=(f,t)=>{if(!t)return 0;let w=f.font.wide(t)*f.size;if(f.apart)w+=f.apart*count(t);return w;};
 const count=t=>{let n=0;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);if(c>=0xdc00&&c<0xe000||c>=0x300&&c<0x370||c===0xfe0f||c===0x200d)continue;n++;}return n;};
 export const letters=t=>{const out=[];for(const c of t){const n=c.codePointAt(0);if(out.length&&(n>=0x300&&n<0x370||n===0xfe0f||n===0x200d||n>=0x1f3fb&&n<=0x1f3ff||out.at(-1).endsWith('\u200d')))out[out.length-1]+=c;else out.push(c);}return out;};

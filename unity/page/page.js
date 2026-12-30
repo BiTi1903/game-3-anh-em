@@ -75,15 +75,14 @@ function dressPartsOf(el){if(el.matched?.before||el.matched?.after||el.beforePar
 export function compare(el,was,now){
   if(was===now)return;const p=isPart(el)?el.host:el.parentNode;
   if(!was||was.display!==now.display||was.shown!==now.shown||was.float!==now.float||was.position!==now.position||was.textTransform!==now.textTransform||was.content!==now.content){let q=p;while(q&&q.look&&q.look.display==='contents')q=q.parentNode;if(q&&q.nodeType===1){q.regrow=true;structure.add(q);}if(was&&was.textTransform!==now.textTransform||was?.display==='contents'!==(now.display==='contents')){el.regrow=true;structure.add(el);}held=true;}
-  const b=el.box;if(b){b.s=now;
+  const b=el.box;if(b){b.s=now;if(b.kids)for(const k of b.kids)if(k.el===null)refreshRun(k,now);
     if(!was||layoutChanged(was,now)){spoil(b);if(b.kind==='inline'&&b.parent)spoil(b.parent);if(was&&was.order!==now.order||was&&was.alignSelf!==now.alignSelf){if(b.parent)spoil(b.parent);}
       if(was&&(was.ox!==now.ox||was.contain!==now.contain))held=true;else if(outOfFlow(now)&&b.base)loose.add(b);}
     if(was&&!!makesRoom(was)!==!!makesRoom(now))held=true;
-    if(b.kids)for(const k of b.kids)if(k.el===null){refreshRun(k,now);}
   }
   dirtyPaint.add(el);
 }
-const refreshRun=(k,s)=>{if(k.kind==='text'){k.s=s;return;}const a=quiet(s);k.s=a;if(k.kids)for(const t of k.kids)if(t.kind==='text'||t.kind==='break')t.s=t.kind==='break'?t.s:s;};
+const refreshRun=(k,s)=>{if(k.kind==='text'){k.s=s;return;}const a=quiet(s);k.s=a;spoil(k);if(k.kids)for(const t of k.kids)if(t.kind==='text'||t.kind==='break')t.s=t.kind==='break'?t.s:s;};
 function walk(el,parent){const go=dress(el,parent,true);if(el.kids)for(const k of el.kids){if(k.nodeType===1)walk(k,el.look0);else if(k.box&&k.nodeType===3&&k.box.s!==el.look){k.box.s=el.look;}}}
 function under(el){ // the style of the parent changed: children follow
   if(!el.kids)return;for(const k of el.kids)if(k.nodeType===1){const old=k.look0;dress(k,el.look0);if(k.look0!==old)under(k);}else if(k.box)k.box.s=el.look;

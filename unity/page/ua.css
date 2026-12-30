@@ -18,3 +18,5 @@ dialog:not([open]){display:none}
 dialog{position:absolute;inset-inline:0;width:fit-content;height:fit-content;margin:auto;border:solid;padding:1em;color:black;background-color:white}
 dialog:modal{position:fixed;inset-block:0;max-width:calc(100% - 6px - 2em);max-height:calc(100% - 6px - 2em);overflow:auto}
 table{display:table;border-spacing:2px;box-sizing:border-box;text-indent:initial}thead,tbody,tfoot{display:contents}tr{display:contents}td,th{display:block;padding:1px;vertical-align:inherit}th{font-weight:bold;text-align:center}
+[popover]:not(:popover-open){display:none}[popover]{position:fixed;inset:0;width:fit-content;height:fit-content;margin:auto;border:solid;padding:.25em;overflow:auto;color:black;background-color:white}
+input{overflow:clip}

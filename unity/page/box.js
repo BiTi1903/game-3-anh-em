@@ -41,10 +41,13 @@ export function dressParts(el){
 // the look of a box nobody named: letters like around it, nothing else
 export const quiet=s=>{let a=s.quiet;if(!a){a=s.quiet=new Style(s);a.display=a.shown='block';a.bt=a.br=a.bb=a.bl=a.outlineWidth=0;}return a;};
 
+// Nothing under a hidden element has a place.
+function forgetBoxes(el){el.box=null;el.regrow=true;if(el.beforePart)el.beforePart.box=null;if(el.afterPart)el.afterPart.box=null;if(el.kids)for(const k of el.kids)if(k.box||k.nodeType===1&&k.look?.display==='contents')forgetBoxes(k);}
+
 // Makes or refreshes the box of an element; its children are looked at again only when something under it changed.
 export function grow(el,holder){
   const s=el.look;let b=el.box;
-  if(!s||s.display==='none'){if(b){el.box=null;}return null;}
+  if(!s||s.display==='none'){if(b)forgetBoxes(el);return null;}
   const kind=kindOf(el,s);
   if(!b||b.kind!==kind){b=el.box=new Box(el,s,kind);b.replaced=kind==='atom';el.regrow=true;}
   b.s=s;
@@ -100,7 +103,7 @@ export function holders(root){
     if(b.el!==null||b.kind!=='block'){if(b!==root&&b.kind!=='text'&&makesRoom(s))rel=b;if(b!==root&&b.kind!=='text'&&makesFixedRoom(s))fix=b;}
     if(!b.kids)return;
     for(const k of b.kids){
-      if(k.kind!=='text'&&k.kind!=='break'&&outOfFlow(k.s)){const h=k.s.position==='fixed'?fix:rel;k.base=h;}else k.base=b;
+      if(k.kind!=='text'&&k.kind!=='break'&&outOfFlow(k.s)){const h=k.el?.state&160?root:k.s.position==='fixed'?fix:rel;k.base=h;}else k.base=b;
       walk(k,rel,fix);
     }
     for(const k of b.kids)if(k.kind!=='text'&&k.kind!=='break'&&outOfFlow(k.s))(k.base.held||=[]).push(k);

@@ -74,7 +74,7 @@ function pseudo(p,arg,c){
   c.b++;
   switch(p){
     case 'hover':return flag(1,p);case 'active':return flag(2,p);case 'focus':return flag(4,p);case 'focus-visible':return flag(8,p);
-    case 'modal':return flag(32,p);
+    case 'modal':return flag(32,p);case 'popover-open':return flag(128,p);
     case 'checked':f=el=>el.checked===true||el.selected===true;f.state=p;return f;
     case 'indeterminate':f=el=>el.localName==='progress'&&!el.attrs.has('value');f.attr='value';return f;
     case 'focus-within':f=el=>{for(let n=el.ownerDocument.focused;n;n=n.parentNode)if(n===el)return true;return false;};f.state='focus';f.within=true;return f;
@@ -83,7 +83,7 @@ function pseudo(p,arg,c){
     case 'required':f=el=>el.attrs.has('required');f.attr='required';return f;
     case 'placeholder-shown':f=el=>el.attrs.has('placeholder')&&!el.value;f.state='value';return f;
     case 'invalid':case 'user-invalid':f=()=>false;return f;case 'valid':f=()=>true;return f;
-    case 'link':case 'any-link':f=el=>el.localName==='a'&&el.attrs.has('href');return f;case 'visited':case 'target':case 'fullscreen':case 'popover-open':case 'autofill':case '-webkit-autofill':case '-webkit-full-screen':case 'picture-in-picture':return ()=>false;
+    case 'link':case 'any-link':f=el=>el.localName==='a'&&el.attrs.has('href');return f;case 'visited':case 'target':case 'fullscreen':case 'autofill':case '-webkit-autofill':case '-webkit-full-screen':case 'picture-in-picture':return ()=>false;
     case 'open':f=el=>el.attrs.has('open');f.attr='open';return f;
     case 'root':return el=>el===el.ownerDocument.documentElement;
     case 'scope':return (el,s)=>el===s;

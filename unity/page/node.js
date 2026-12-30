@@ -233,12 +233,16 @@ export class Element extends Node{
   animate(frames,o){return hooks.animate(this,frames,o);}
   getAnimations(o){return hooks.animations(this,o);}
   checkVisibility(o){hooks.flush();const s=hooks.style(this);if(!this.isConnected||!this.box||!s)return false;if(o?.visibilityProperty||o?.checkVisibilityCSS)if(s.visibility!=='visible')return false;if(o?.opacityProperty||o?.checkOpacity)for(let n=this;n?.nodeType===1;n=n.parentNode)if(hooks.style(n)?.opacity===0)return false;return true;}
+  get popover(){return this.attrs.has('popover')?this.attrs.get('popover')||'auto':null;}set popover(v){v===null?this.removeAttribute('popover'):this.setAttribute('popover',v);}
+  showPopover(){if(!this.attrs.has('popover')||!this.isConnected||this.state&128)return;this.mark(128,true);hooks.toplayer(this,true);}
+  hidePopover(){if(!(this.state&128))return;this.mark(128,false);hooks.toplayer(this,false);}
+  togglePopover(on){(on??!(this.state&128))?this.showPopover():this.hidePopover();return !!(this.state&128);}
   requestFullscreen(){return Promise.resolve();}
   requestPointerLock(){}
   computedStyleMap(){return {get:k=>hooks.style(this)?.[k]};}
 }
 for(const k of ['role','label','hidden','pressed','expanded','selected','current','live','checked','disabled','valuenow','busy','controls','haspopup','modal']){const name='aria'+k[0].toUpperCase()+k.slice(1);Object.defineProperty(Element.prototype,name,{get(){return this.getAttribute('aria-'+k);},set(v){v==null?this.removeAttribute('aria-'+k):this.setAttribute('aria-'+k,v);},configurable:true});}
-export const STATES={hover:1,active:2,focus:4,'focus-visible':8,checked:16,modal:32,open:64};const STATE_NAMES=Object.fromEntries(Object.entries(STATES).map(([k,v])=>[v,k]));
+export const STATES={hover:1,active:2,focus:4,'focus-visible':8,checked:16,modal:32,open:64,'popover-open':128};const STATE_NAMES=Object.fromEntries(Object.entries(STATES).map(([k,v])=>[v,k]));
 
 const walk=(root,f)=>{const kids=root.kids;if(!kids)return false;for(const k of kids)if(k.nodeType===1&&(f(k)||walk(k,f)))return true;return false;};
 const queries={
