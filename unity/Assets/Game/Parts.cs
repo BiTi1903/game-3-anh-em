@@ -13,6 +13,7 @@ public ref struct Reader
     ReadOnlySpan<byte> all; int at;
     public Reader(ReadOnlySpan<byte> bytes) { all = bytes; at = 0; }
     public bool More => at < all.Length;
+    public int Peek => MemoryMarshal.Read<int>(all.Slice(at));
     public int Int() { int v = MemoryMarshal.Read<int>(all.Slice(at)); at += 4; return v; }
     public float Num() { float v = MemoryMarshal.Read<float>(all.Slice(at)); at += 4; return v; }
     public ReadOnlySpan<T> List<T>(int count) where T : struct { int n = count * Marshal.SizeOf<T>(); var v = MemoryMarshal.Cast<byte, T>(all.Slice(at, n)); at += n; return v; }

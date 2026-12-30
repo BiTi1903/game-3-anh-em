@@ -43,7 +43,6 @@ public sealed class Painter
     // The picture of the page that lies behind a view.
     readonly Dictionary<int, int> backs = new Dictionary<int, int>();
     public Texture Back(int view) => backs.TryGetValue(view, out int id) && all.TryGetValue(id, out Kept k) ? ((Picture)k).texture : null;
-    public readonly List<Frame> asides = new List<Frame>();
     public readonly HashSet<string> missing = new HashSet<string>();
     public int last, drawn, failed; public bool fresh; public Rect page = new Rect(0, 0, 1, 1);
     readonly Material shadeOne, sky;
@@ -90,7 +89,16 @@ public sealed class Painter
             case 1: Shape.Read(ref r, all); break;
             case 2: Shape.Patch(ref r, all); break;
             case 3: ReadLook(ref r); break;
-            case 4: Picture.Read(ref r, all); break;
+            case 4:
+                int name = r.Peek; Texture old = all.TryGetValue(name, out Kept past) ? ((Picture)past).texture : null; Picture.Read(ref r, all);
+                Texture fresh = ((Picture)all[name]).texture; if (old is null || ReferenceEquals(old, fresh)) break;
+                // Another size means another texture: whoever used the old one takes the new one.
+                foreach (Kept o in all.Values)
+                    if (o is Look u) foreach (var (what, v) in u.values) if (v.Map().At("picture") is double d && (int)d == name)
+                    {
+                        if (what == "map") u.mask = fresh; if (u.front != null) Set(u.recipe, u.front, what, v); if (u.back != null) Set(u.recipe, u.back, what, v);
+                    }
+                break;
             case 5: Thing.Read(ref r, all); break;
             case 6:
                 for (int n = r.Int(); n > 0; n--)
@@ -123,7 +131,7 @@ public sealed class Painter
         f.stage = r.Int(); f.into = r.Int(); f.side = r.Int(); f.w = r.Int(); f.h = r.Int();
         if (f.turn == 0) { views.Remove(f.view); backs.Remove(f.view); if (last == f.view) last = 0; return; }
         f.place = new Rect(r.Num(), r.Num(), r.Num(), r.Num()); f.near = r.Num(); f.far = r.Num(); f.lens = r.Matrix(); f.eye = r.Matrix();
-        if (f.into != 0) { asides.RemoveAll(a => a.into == f.into && a.side == f.side); asides.Add(f); return; }
+        if (f.into != 0) { Aside(f); return; }
         // A shadow that was asked for by a frame nobody saw is still due.
         if (views.TryGetValue(f.view, out Frame had) && had.shade) f.shade = true;
         views[f.view] = f; last = f.view; fresh = true;
@@ -367,7 +375,7 @@ public sealed class Painter
         }
         Matrix4x4 see = Turned(sun.At("see").List()).transpose; GeometryUtility.CalculateFrustumPlanes(see, walls);
         c.SetRenderTarget(s.shade); c.ClearRenderTarget(true, true, Color.white);
-        c.SetGlobalMatrix("shadeSee", see); c.SetGlobalVector(clipFix, Clip(top));
+        c.SetInvertCulling(!top); c.SetGlobalMatrix("shadeSee", see); c.SetGlobalVector(clipFix, Clip(top));
         foreach (int id in s.shown)
         {
             if (!all.TryGetValue(id, out Kept k) || !(k is Thing t) || !t.casts || t.kind > 1 || !all.TryGetValue(t.shape, out Kept q)) continue;
@@ -382,7 +390,7 @@ public sealed class Painter
                 t.block.SetMatrix("shadeAt", t.at); Issue(c, t, look, shape, m, r, start, many);
             }
         }
-        s.shaded = true;
+        c.SetInvertCulling(false); s.shaded = true;
     }
     readonly Recipe[] shades = new Recipe[6]; readonly Dictionary<(int, int), Material> shadeLooks = new Dictionary<(int, int), Material>();
     static Recipe ShadeWay(int way)
@@ -426,13 +434,13 @@ public sealed class Painter
         Lights(c, s, view);
         c.SetGlobalMatrix("viewMatrix", view.transpose); c.SetGlobalMatrix("projectionMatrix", f.lens.transpose); c.SetGlobalVector("cameraPosition", f.eye.GetColumn(3));
         c.SetGlobalFloat("isOrthographic_1", f.flat ? 1 : 0); c.SetGlobalVector(clipFix, Clip(aside ? top : true)); c.SetGlobalVector(pictureSize, new Vector4(f.w, f.h)); c.SetGlobalFloat("scale", f.h * .5f);
-        c.SetRenderTarget(to, 0, aside && f.side > 0 ? (CubemapFace)f.side : CubemapFace.Unknown); c.SetViewport(new Rect(0, 0, w, h));
+        c.SetRenderTarget(to, 0, aside && all.TryGetValue(f.into, out Kept o) && ((Picture)o).texture is Texture box && box.dimension == TextureDimension.Cube ? (CubemapFace)f.side : CubemapFace.Unknown); c.SetViewport(new Rect(0, 0, w, h));
         var back = s.light.At("back"); Vector4 ink = back.List() != null ? Vec(back) : Vector4.zero;
         // The colours of a scene are linear, the picture is not.
         var paper = back.List() != null ? new Color(Mathf.LinearToGammaSpace(ink.x), Mathf.LinearToGammaSpace(ink.y), Mathf.LinearToGammaSpace(ink.z), 1) : new Color(0, 0, 0, f.clear || aside ? 0 : 1);
         c.ClearRenderTarget(true, true, paper);
         if (back.Map() != null && TextureOf(back) is Texture t2) { sky.SetTexture("picture", t2); sky.SetVector("clip", Clip(true)); c.DrawMesh(Sheet, Matrix4x4.identity, sky, 0, 1); }
-        foreach (Job j in solid) Do(c, j, view); foreach (Job j in clear) Do(c, j, view);
+        c.SetInvertCulling(aside && !top); foreach (Job j in solid) Do(c, j, view); foreach (Job j in clear) Do(c, j, view); c.SetInvertCulling(false);
     }
 
     static Mesh sheet;
@@ -451,13 +459,12 @@ public sealed class Painter
     }
 
     // The pictures the game draws for itself come first, in the order it asked for them.
-    public void Asides(CommandBuffer c)
+    void Aside(Frame f)
     {
-        for (int i = 0; i < asides.Count; i++)
-        {
-            Frame f = asides[i]; if (!all.TryGetValue(f.into, out Kept k) || !(((Picture)k).texture is RenderTexture t)) continue;
-            Draw(c, ref f, t, t.width, t.height, true); if (t.useMipMap) c.GenerateMips(t);
-        }
-        asides.Clear();
+        // At once: by the next picture the game may have changed what is in it, or thrown it away.
+        if (!all.TryGetValue(f.into, out Kept k) || !(((Picture)k).texture is RenderTexture t)) return;
+        aside ??= new CommandBuffer(); aside.Clear(); Draw(aside, ref f, t, t.width, t.height, true); if (t.useMipMap) aside.GenerateMips(t);
+        Graphics.ExecuteCommandBuffer(aside);
     }
+    CommandBuffer aside;
 }

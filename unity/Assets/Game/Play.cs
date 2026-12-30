@@ -39,7 +39,7 @@ public sealed class Play : MonoBehaviour
 
     void Draw(CommandBuffer c, Camera camera)
     {
-        painter.drawn = 0; painter.Asides(c);
+        painter.drawn = 0;
         int W = camera.pixelWidth, H = camera.pixelHeight;
         if (!painter.views.TryGetValue(painter.last, out Painter.Frame f)) { c.SetRenderTarget(BuiltinRenderTextureType.CameraTarget); c.ClearRenderTarget(true, true, Color.black); return; }
         Rect o = painter.page; f.place = new Rect(o.x + f.place.x * o.width, o.y + f.place.y * o.height, f.place.width * o.width, f.place.height * o.height); Rect lies = f.place;

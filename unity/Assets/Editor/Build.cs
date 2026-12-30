@@ -98,7 +98,7 @@ public static class Build
                 Painter.Frame f = painter.views[painter.last]; f.shade |= f.shades; int w = Mathf.RoundToInt(f.place.width * W), h = Mathf.RoundToInt(f.place.height * H);
                 var sheet = new RenderTexture(new RenderTextureDescriptor(w, h, GraphicsFormat.R8G8B8A8_UNorm, 24) { msaaSamples = 4 }) { wrapMode = TextureWrapMode.Clamp }; sheet.Create();
                 var screen = new RenderTexture(new RenderTextureDescriptor(W, H, GraphicsFormat.R8G8B8A8_SRGB, 24)); screen.Create();
-                var c = new CommandBuffer(); painter.drawn = 0; painter.Asides(c); painter.Draw(c, ref f, sheet, w, h, false); play.Finish(c, sheet, screen, new Rect(f.place.x * W, (1 - f.place.yMax) * H, w, h), painter.Back(painter.last), new Rect(0, 0, W, H)); Graphics.ExecuteCommandBuffer(c); c.Release();
+                var c = new CommandBuffer(); painter.drawn = 0; painter.Draw(c, ref f, sheet, w, h, false); play.Finish(c, sheet, screen, new Rect(f.place.x * W, (1 - f.place.yMax) * H, w, h), painter.Back(painter.last), new Rect(0, 0, W, H)); Graphics.ExecuteCommandBuffer(c); c.Release();
                 RenderTexture.active = screen; var p = new Texture2D(W, H, TextureFormat.RGB24, false); p.ReadPixels(new Rect(0, 0, W, H), 0, 0); p.Apply(); RenderTexture.active = null;
                 File.WriteAllBytes(Path.Combine(folder, name + ".jpg"), p.EncodeToJPG(72)); sheet.Release(); screen.Release();
                 Debug.Log($"{name}: {painter.drawn} draws, {heard} messages in {spent:0} ms, {painter.failed} failed, {painter.missing.Count} unknown {string.Join("; ", painter.missing.Take(12))}");

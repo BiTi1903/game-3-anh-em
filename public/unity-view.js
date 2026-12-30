@@ -109,7 +109,7 @@ export function unityRenderer(canvas,send,{alpha=false}={}){
  // A picture that the game draws itself, such as the curtains of the northern light:
  // Unity keeps an empty one and draws into it.
  function canvasOf(t){
-  const w=t.image?.width||1,h=t.image?.height||1,stamp=w+','+h;let had=pictures.get(t.uuid);
+  const q=t.image?.width?t.image:t.image?.[0],w=q?.width||1,h=q?.height||1,stamp=w+','+h;let had=pictures.get(t.uuid);
   if(had?.version===stamp)return had.id;
   if(!had){pictures.set(t.uuid,had={id:next++});t.addEventListener('dispose',()=>gone(pictures,t.uuid))}
   had.version=stamp;out.begin(parts.picture);out.int(had.id,w,h,t.isCubeTexture?5:4,marks(t));out.bytes(new Uint8Array(0));out.end();return had.id
