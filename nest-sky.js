@@ -1,19 +1,20 @@
-import * as T from './three.module.min.js?v=3b8e1ecd3dd8';
-import {hours,lamps,outside,surroundings} from './nest-paint.js?v=3b8e1ecd3dd8';
-import {glare} from './nest-motion.js?v=3b8e1ecd3dd8';
-import {kit} from './nest-kit.js?v=3b8e1ecd3dd8';
-import {items} from './nest-data.js?v=3b8e1ecd3dd8';
-import {cell,storey} from './nest-rules.js?v=3b8e1ecd3dd8';
-import {serverNow} from './clock.js?v=3b8e1ecd3dd8';
-import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=3b8e1ecd3dd8';
-import {halfTime,timedBy} from './nest-flyway.js?v=3b8e1ecd3dd8';
-import {orbs} from './nest-orbs.js?v=3b8e1ecd3dd8';
-import {cloudField} from './nest-clouds.js?v=3b8e1ecd3dd8';
-import {beasts} from './nest-beasts.js?v=3b8e1ecd3dd8';
-import {river} from './nest-river.js?v=3b8e1ecd3dd8';
-import {marvels} from './nest-marvels.js?v=3b8e1ecd3dd8';
-import {veil} from './nest-veil.js?v=3b8e1ecd3dd8';
-import {isDark} from './nest-dusk.js?v=3b8e1ecd3dd8';
+import * as T from './three.module.min.js?v=f31e3864b624';
+import {hours,lamps,outside,surroundings} from './nest-paint.js?v=f31e3864b624';
+import {glare} from './nest-motion.js?v=f31e3864b624';
+import {kit} from './nest-kit.js?v=f31e3864b624';
+import {items} from './nest-data.js?v=f31e3864b624';
+import {cell,storey} from './nest-rules.js?v=f31e3864b624';
+import {serverNow} from './clock.js?v=f31e3864b624';
+import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=f31e3864b624';
+import {halfTime,timedBy} from './nest-flyway.js?v=f31e3864b624';
+import {orbs} from './nest-orbs.js?v=f31e3864b624';
+import {signOn,signTour,spread} from './nest-signs.js?v=f31e3864b624';
+import {cloudField} from './nest-clouds.js?v=f31e3864b624';
+import {beasts} from './nest-beasts.js?v=f31e3864b624';
+import {river} from './nest-river.js?v=f31e3864b624';
+import {marvels} from './nest-marvels.js?v=f31e3864b624';
+import {veil} from './nest-veil.js?v=f31e3864b624';
+import {isDark} from './nest-dusk.js?v=f31e3864b624';
 // Sun, moon, clouds, rain, snow and fog around a home. nest-weather.js says
 // what the sky is like; this file turns it into light and draws what falls.
 const mix=(a,b,u)=>a+(b-a)*u,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
@@ -194,7 +195,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
  // ---- Sun, moon and stars, rainbow, lightning ------------------------------------
  let bow=null,spark=null;const bodies=orbs({group,low,cpu,renderer}),land=()=>[{x:0,w:lot().w,d:lot().d,dry},...isles],fauna=beasts({group,low,cpu,camera,homes:land,say:what=>say?.(what)});
  // What stands and runs far behind the homes, measured from the home that all share.
- const mark=()=>timedBy(people()).x,stream=river({group,low,cpu,camera,homes:land,anchor:mark}),yonder=marvels({group,low,cpu,camera,homes:land,anchor:mark});
+ const zodiac=signTour(),mark=()=>timedBy(people()).x,stream=river({group,low,cpu,camera,homes:land,anchor:mark}),yonder=marvels({group,low,cpu,camera,homes:land,anchor:mark});
  let passed=null,watched=0,timed=null;const rnd=(n=>()=>(n=n*16807%2147483647)/2147483647)(77);
  const plain=o=>({transparent:true,depthWrite:false,fog:false,toneMapped:false,...o});
  {
@@ -305,7 +306,11 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
    if(pod!==null)list.push({kind:'dolphins',id:'dolphins'+yonder.podId,left:pod,dark});
    return list
   },
-  view(kind,to,from,tall){return kind==='river'?stream.view(to,from,tall):kind==='dolphins'?yonder.view(to,from,tall):fauna.now?.kind===kind?fauna.view(to,from,tall):null},
+  view(kind,to,from,tall){return kind==='sign'?zodiac.view(to,from,tall,spread(land()),performance.now()):kind==='river'?stream.view(to,from,tall):kind==='dolphins'?yonder.view(to,from,tall):fauna.now?.kind===kind?fauna.view(to,from,tall):null},
+  // The signs of the zodiac: which one a ray meets, and which one the camera goes to see.
+  get signsOut(){return !!(open&&now&&now.grey<.45)},
+  signOn(ray){const all=land();return this.signsOut?signOn(ray,spread(all),p=>all.some(l=>Math.abs(p.x-l.x)<l.w/2+1.5&&Math.abs(p.z-(l.z||0))<l.d/2+1.5)):-1},
+  seeSign(id){zodiac.choose(id)},
   // Does anything here need new pictures? A still sky lets the game rest.
   get busy(){return easing||bodies.busy||flash>0||fauna.busy||stream.busy||yonder.podBusy||!cpu&&yonder.busy||!cpu&&!!now&&(now.rain+now.snow+now.petal+now.leaf+now.flutter+now.fluff+now.fly+now.lantern+now.night*(now.grey<.9?1:0)>.02||blossom)},
   tick(at,dt){
@@ -320,7 +325,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   },
   // Once a drawn frame.
   drift(t,dt,camera,tall){
-   if(clouds)for(const [i,m] of clouds.children.entries()){m.visible=!now||now.night<.5||now.grey>.4||i%6===0;const u=m.userData;const x=m.position.x=Math.sin(u.a+t*.008)*u.d,z=m.position.z=Math.cos(u.a+t*.008)*u.d;m.position.y=u.y-7*Math.max(0,...isles.map(n=>Math.min(1,(n.r-Math.hypot(x-n.x,z-n.z))/4)));
+   if(clouds)for(const m of clouds.children){m.visible=!now||now.night<.5||now.grey>.4;const u=m.userData;const x=m.position.x=Math.sin(u.a+t*.008)*u.d,z=m.position.z=Math.cos(u.a+t*.008)*u.d;m.position.y=u.y-7*Math.max(0,...isles.map(n=>Math.min(1,(n.r-Math.hypot(x-n.x,z-n.z))/4)));
     // A cloud melts where it would hide the sun or the moon.
     const face=bodies.facing;m.scale.setScalar(u.s*(face?1-.999*soft(clamp((v.copy(m.position).sub(camera.position).normalize().dot(face)-.955)/.03)):1))}
    if(!now)return;

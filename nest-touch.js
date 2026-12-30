@@ -1,10 +1,10 @@
 // Fingers, mouse and keys on the picture of the home, and what each of them starts.
-import {items} from './nest-data.js?v=3b8e1ecd3dd8';
-import {groundAt,kindAt,lotOf,thick} from './nest-rules.js?v=3b8e1ecd3dd8';
-import {keepOn} from './nest-tops.js?v=3b8e1ecd3dd8';
-import {carry,hang,ridersOf,settle,spotOf,topOver,trouble} from './nest-hands.js?v=3b8e1ecd3dd8';
-import {gleams} from './nest-spells.js?v=3b8e1ecd3dd8';
-import {canAct,canRide} from './nest-play.js?v=3b8e1ecd3dd8';
+import {items} from './nest-data.js?v=f31e3864b624';
+import {groundAt,kindAt,lotOf,thick} from './nest-rules.js?v=f31e3864b624';
+import {keepOn} from './nest-tops.js?v=f31e3864b624';
+import {carry,hang,ridersOf,settle,spotOf,topOver,trouble} from './nest-hands.js?v=f31e3864b624';
+import {gleams} from './nest-spells.js?v=f31e3864b624';
+import {canAct,canRide} from './nest-play.js?v=f31e3864b624';
 
 export function nestTouch(app){
  const {
@@ -67,6 +67,7 @@ export function nestTouch(app){
   if(it&&(canRide(it.id)||canAct(it.id))&&it.id!=='campfire'&&ui.scene.playing?.it!==it){ui.outing.cut();ui.outing.use(it);return}
   if(ui.outing.on()){const same=ui.scene.playing.it===it;ui.outing.off();if(same)return}
   if(it&&useAt(it,e,it.id==='campfire'?'lamp':undefined))return;
+  if(!it){const sign=ui.scene.signAt(e.x,e.y);if(sign>=0&&app.gazeSign(sign))return}
   if(q&&gleams(it.id)){ui.scene.cheer(it,'light');tone('nest:spark')}
   const p=q?{x:it.x,z:it.z}:ui.scene.onFloor(e.x,e.y),next=p&&!q&&!ui.scene.view.f&&ui.scene.bridgeAt(p.x,p.z);if(next){app.crossTo(next);return}
   const f=ui.scene.view.f;if(p&&!ui.scene.go(f,p.x,p.z)&&f!==ui.scene.hero?.f){tone('error');toast('Chưa có cầu thang tới tầng này.')}

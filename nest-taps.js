@@ -1,15 +1,15 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels,portals,bridges} from './nest-data.js?v=3b8e1ecd3dd8';
-import {galas} from './nest-galas.js?v=3b8e1ecd3dd8';
-import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=3b8e1ecd3dd8';
-import {judge} from './nest-orders.js?v=3b8e1ecd3dd8';
-import * as view from './nest-view.js?v=3b8e1ecd3dd8';
-import {kindOf,lacks} from './nest-price.js?v=3b8e1ecd3dd8';
-import {site} from './site.js?v=3b8e1ecd3dd8';
-import {cover} from './nest-loading.js?v=3b8e1ecd3dd8';
-import {isShare,mostAllowed,shares} from './nest-share.js?v=3b8e1ecd3dd8';
-import {knownFriends} from './known-friends.js?v=3b8e1ecd3dd8';
-import {modes,views} from './nest-page.js?v=3b8e1ecd3dd8';
+import {items,levels,portals,bridges} from './nest-data.js?v=f31e3864b624';
+import {galas} from './nest-galas.js?v=f31e3864b624';
+import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=f31e3864b624';
+import {judge} from './nest-orders.js?v=f31e3864b624';
+import * as view from './nest-view.js?v=f31e3864b624';
+import {kindOf,lacks} from './nest-price.js?v=f31e3864b624';
+import {site} from './site.js?v=f31e3864b624';
+import {cover} from './nest-loading.js?v=f31e3864b624';
+import {isShare,mostAllowed,shares} from './nest-share.js?v=f31e3864b624';
+import {knownFriends} from './known-friends.js?v=f31e3864b624';
+import {modes,views} from './nest-page.js?v=f31e3864b624';
 
 export function nestTaps(app){
  const {
@@ -48,7 +48,7 @@ export function nestTaps(app){
  }
  function unfit(){ui.before?.();ui.before=null;ui.fitted=false}
  const actions={
-  gaze(){app.gaze()},ungaze(){app.ungaze()},gazeEnd(){app.gazeEnd()},
+  gaze(){app.gaze()},ungaze(){app.ungaze()},gazeEnd(){app.gazeEnd()},signs(){app.signs()},signNext(){app.signStep(1)},signBack(){app.signStep(-1)},
   bridges(){openSheet('bridges',view.bridgeShop(ui.state));tone('more')},
   party:app.party,openParty:app.openParty,closeParty:app.closeParty,dance:app.dance,partyWorks:app.partyWorks,buyGala:app.buyGala,tryGala:app.tryGala,toStage:app.toStage,tray:app.toggleTray,trayTurn:app.swapTray,invite(b){app.invite(b.dataset.id)},
   shares(){shares_();tone('more')},allowNone(){ui.state.allow=[];remember();app.tellShare();tone('apply');shares_()},

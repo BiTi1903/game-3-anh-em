@@ -1,4 +1,5 @@
-import {icon} from './nest-view.js?v=3b8e1ecd3dd8';
+import {icon} from './nest-view.js?v=f31e3864b624';
+import {signNames} from './nest-signs.js?v=f31e3864b624';
 // Something rare runs or flies past the homes, often behind the player's back. A line
 // at the top says so, and one tap takes the camera to it. The way back is one tap too,
 // and it comes back by itself when the show is over.
@@ -18,7 +19,7 @@ const enough=9; // seconds that must be left to be worth the way
 export function wordsOf(kind,dark){const q=calls[kind];return q?.[dark?'night':'day']||q?.day||q?.night||null}
 
 export function nestGaze(app){
- const {ui,box,find,tone}=app;
+ const {ui,box,find,tone,toast}=app;
  let looked=0,shown='';const seen=new Set();
  const calm=()=>ui.mode==='walk'&&ui.scene.hero&&!ui.arriving&&!ui.guide?.on&&!ui.sheetName&&!ui.shooting&&!ui.outing?.on()&&!ui.scene.crossing&&!document.querySelector('.nsFlash.grand');
  // A notice lies where the invitation would. It waits, and if too little of the flight is
@@ -40,13 +41,30 @@ export function nestGaze(app){
  // Every panel steps aside, as for a photo.
  function gaze(){
   const rare=next();if(!rare){hide();return}
-  const {out}=ui.scene.view,back=()=>{if(!ui.alive)return;ui.shooting=false;box.classList.remove('shooting','gazing');find('.nsShoot').hidden=true;ui.scene.set({out});app.layout();app.visitor()};
-  if(!ui.scene.gaze(rare.kind,back)){hide();return}
-  seen.add(rare.id);hide();tone('homes');ui.shooting=true;box.classList.add('shooting','gazing');ui.scene.set({out:true});
-  const el=find('.nsShoot');el.innerHTML='<p>'+wordsOf(rare.kind,rare.dark)[2]+'</p><button class="go" data-do="gazeEnd">'+icon('back')+'Góc cũ</button>';el.hidden=false;app.layout()
+  if(!go(rare.kind,'<p>'+wordsOf(rare.kind,rare.dark)[2]+'</p>'+home)){hide();return}
+  seen.add(rare.id)
  }
+ const home='<button class="go" data-do="gazeEnd">'+icon('back')+'Góc cũ</button>';
+ function go(kind,words){
+  const {out}=ui.scene.view,back=()=>{if(!ui.alive)return;ui.shooting=false;box.classList.remove('shooting','gazing');find('.nsShoot').hidden=true;ui.scene.set({out});app.layout();app.visitor()};
+  if(!ui.scene.gaze(kind,back))return false;
+  hide();tone('homes');ui.shooting=true;box.classList.add('shooting','gazing');ui.scene.set({out:true});
+  const el=find('.nsShoot');el.innerHTML=words;el.hidden=false;app.layout();return true
+ }
+ // A tap on a sign of the zodiac takes the camera to it, and from there to the next ones.
+ let sign=0;
+ const signWords=()=>'<button data-do="signBack" aria-label="Cung trước">'+icon('back')+'</button><p>Cung '+signNames[sign]+'</p><button class="nsNextSign" data-do="signNext" aria-label="Cung kế tiếp">'+icon('back')+'</button>'+home;
+ function gazeSign(id){
+  if(!calm())return false;sign=id;ui.scene.seeSign(id);return go('sign',signWords())
+ }
+ // The same from the menu, for a view with no sign in it.
+ function signs(){
+  app.shut();if(ui.mode!=='walk')app.setMode('walk');
+  if(!ui.scene.signsOut)toast('Mây đang che trời sao. Trời quang hơn rồi ngắm nhé.');else if(!gazeSign(sign))toast('Xong việc đang làm rồi ngắm chòm sao nhé.')
+ }
+ function signStep(by){sign=(sign+by+signNames.length)%signNames.length;ui.scene.seeSign(sign);tone('tab');find('.nsShoot').innerHTML=signWords()}
  // True when there was something to come back from.
  function gazeEnd(){if(!box.classList.contains('gazing'))return false;ui.scene.gaze('');tone('back');return true}
  function ungaze(){seen.add(shown);hide();tone('tab')}
- return {gazeTick,gaze,gazeEnd,ungaze};
+ return {gazeTick,gaze,gazeEnd,ungaze,gazeSign,signs,signStep};
 }
