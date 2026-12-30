@@ -21,6 +21,9 @@ adb install "$apk"
 package=vn.biti1903.daobian.unity
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell wm size 540x1200; adb shell wm density 210
+# The launcher starts again after a new size, and a slow one brings up a box over the game.
+adb shell settings put global hide_error_dialogs 1
+sleep 30
 adb logcat -c
 adb shell monkey -p $package -c android.intent.category.LAUNCHER 1 > /dev/null
 sleep 90
@@ -30,10 +33,12 @@ picture 1-ngay
 adb shell input tap 95 1140; sleep 25; picture 2-dem
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 25; picture 3-ngang
 adb logcat -d > "$shots/logcat.txt"
-grep -E " Unity +:|FATAL|AndroidRuntime: FATAL|CRASH" "$shots/logcat.txt" | cut -c1-260 | head -70 || true
+adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" || true
+grep -E "ActivityManager|ActivityTaskManager|lowmemorykiller|am_|libc +:|DEBUG +:" "$shots/logcat.txt" | grep -iE "unity|anr|kill|fatal|died" | cut -c1-240 | head -40 || true
+grep -v "Handle cmd" "$shots/logcat.txt" | grep -E " Unity +:|FATAL|AndroidRuntime: FATAL|CRASH" | cut -c1-260 | head -70 || true
 python3 -c 'import PIL' 2> /dev/null || pip install --quiet --break-system-packages pillow
 python3 - "$shots" <<'P'
-import sys
+import base64, sys
 from PIL import Image
 bad = False
 for name in ('1-ngay', '2-dem', '3-ngang'):
@@ -45,6 +50,9 @@ for name in ('1-ngay', '2-dem', '3-ngang'):
     tiny = im.resize((6, 12) if im.height > im.width else (12, 6), Image.BOX)
     for y in range(tiny.height): print('  ', ' '.join('%02x%02x%02x' % tiny.getpixel((x, y)) for x in range(tiny.width)))
     bad |= pink > .02 or len({(r >> 4, g >> 4, b >> 4) for r, g, b in px}) < 40
+    im.resize((im.width * 3 // 4, im.height * 3 // 4)).save(f'{sys.argv[1]}/{name}.jpg', quality=62)
+    # The log is the only thing some readers can open, so the picture goes there too.
+    print('PICTURE', name, base64.b64encode(open(f'{sys.argv[1]}/{name}.jpg', 'rb').read()).decode())
 sys.exit('The picture looks broken' if bad else 0)
 P
 adb shell pidof $package
