@@ -62,7 +62,7 @@ jobs:
           key: unity-played-${{ hashFiles('public/**', 'unity/tools/*.mjs') }}
       - name: Take the ways to draw out of the game
         if: steps.played.outputs.cache-hit != 'true'
-        timeout-minutes: 25
+        timeout-minutes: 40
         run: |
           node unity/tools/collect-shaders.mjs "$RUNNER_TEMP/programs.json" dress clothes nest
           node unity/tools/collect-shaders.mjs "$RUNNER_TEMP/programs.json" yard0 yard1

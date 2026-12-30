@@ -53,17 +53,17 @@ for(const [i,plan] of ['longcung','thiencung','nganha'].entries())scenes['yard'+
 // Friends in a home, each with a Pet and half of them in a vehicle, and every Pet of one's own.
 for(const half of [0,1])scenes['friends'+half]=async g=>{
  await g.nest();await g.calm(count,8000);await g.page.keyboard.press('Escape');await g.page.setViewportSize({width:160,height:300});
- for(let round=half*6;round<half*6+6;round++)await g.page.evaluate(async round=>{
-  globalThis.unityHaste=0;
+ for(let round=half*4;round<half*4+4;round++)await g.page.evaluate(async round=>{
+  globalThis.unityHaste=15000;
   const s=nestUI.scene,c=s.crowd,[{poseOf},{options,cleanLook,fits},{items},{canRide}]=await Promise.all(['/nest-company.js','/closet.js','/nest-data.js','/nest-play.js'].map(f=>import(f)));
   const cars=Object.keys(items).filter(canRide),was=poseOf(s.hero).p;c.settle('t');
   for(let i=0;i<4;i++){
    const n=round*4+i,hero=i%2,look=cleanLook([]),x=was[2]+(i-1.5)*1.6,z=was[4]+1.5;
    for(const [k,o] of options.entries()){const v=(n*3+k)%o.list.length,at=o.slot??k+7;look[at]=fits(hero,at,v)?v:0}
-   const p=was.slice(0,6);p[2]=x;p[4]=z;c.enter({id:'f'+i,name:'Bạn '+i,hero,look:cleanLook(look),pet:[n%42,3],at:'t',p,it:null});
+   const p=was.slice(0,6);p[2]=x;p[4]=z;c.enter({id:'f'+i,name:'Bạn '+i,hero,look:cleanLook(look),pet:[Math.floor(n*42/32),3],at:'t',p,it:null});
    if(i%2)c.move('f'+i,[3,0,x,was[3],z,0,0,0,0,1,...Array(16).fill(0),x,was[3],z+3,0,0,0,1,0,1,0],[cars[(n>>1)%cars.length],0,100,999,999,0,round%3])
   }
-  s.pets([round*3+1,3]);for(const end=Date.now()+12000;Date.now()<end&&!c.list.every(q=>q.dressed&&q.shown);await new Promise(done=>setTimeout(done,200)))c.settle('t');
+  s.pets([round*5+1,3]);for(const end=Date.now()+70000;Date.now()<end&&!c.list.every(q=>q.dressed&&q.shown);await new Promise(done=>setTimeout(done,200)))c.settle('t');
   await new Promise(done=>setTimeout(done,2500));if(!c.list.some(q=>q.dressed))throw Error('No friend came '+JSON.stringify(c.list))
  },round)
 };
