@@ -21,6 +21,9 @@ const steps={
   for(const [name,hour,sky,season] of [['nha-toi','toi','nang','ha'],['nha-tuyet','sang','tuyet','dong']]){
    await g.page.evaluate(a=>{const s=nestUI.scene;s.setAir(a,{now:true});s.flush()},{hour,sky,season});await g.page.waitForTimeout(4000);await shot(name)
   }
+  // The whole home on a clear day, and a party in the evening.
+  await g.page.evaluate(()=>{const s=nestUI.scene;s.setAir({hour:'sang',sky:'nang',season:'xuan'},{now:true});s.set({out:true});s.frameWhole();s.flush()});await g.page.waitForTimeout(6000);await shot('nha-ngoai');
+  await g.page.evaluate(()=>{const s=nestUI.scene,gala=s.gala;s.gala=()=>{};s.setAir({hour:'toi',sky:'nang',season:'ha'},{now:true});gala([{here:true,kind:'phoenix',tint:1}]);s.viewStage();s.flush()});await g.page.waitForTimeout(5000);await shot('tiec')
  }
 };
 for(const [name,run] of Object.entries(steps)){

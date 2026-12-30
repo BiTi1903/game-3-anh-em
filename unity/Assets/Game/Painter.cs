@@ -195,7 +195,8 @@ public sealed class Painter
         var m = new Material(r.shader) { hideFlags = HideFlags.HideAndDontSave };
         foreach (var (_, q) in r.names)
         {
-            if (q.type == "Texture2D" && q.size == 0) m.SetTexture(q.id, Texture2D.blackTexture);
+            // What a material has itself hides what all share, so the picture of the sun is left out.
+            if (q.type == "Texture2D" && q.size == 0 && !q.how.Contains("ShadowMap")) m.SetTexture(q.id, Texture2D.blackTexture);
             if (q.type == "TextureCube") m.SetTexture(q.id, Dark);
         }
         return m;
