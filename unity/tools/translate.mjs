@@ -50,17 +50,23 @@ export async function translate(key,{source,copies=[]}){
  try{
   let [vert,frag]=await Promise.all([plainText(dir,'vert',source[0]),plainText(dir,'frag',source[1])]);
   const points=/\bgl_PointSize\b/.test(vert)||/\bgl_PointCoord\b/.test(frag),head='#version 460\n#define average averageOf\n#define sample sampleOf\n';
+  // What goes from the corners to the dots has the same place on both sides.
+  const spots={};let spot=points?1:0;
+  const ways=(src,dir,one)=>src.replace(/(?<=^|[;}\s])((?:(?:flat|smooth|centroid)\s+)?)(in|out)\s+(?:(?:lowp|mediump|highp)\s+)?(\w+)\s+([^;(){}]+);/g,(all,flat,d,type,names)=>d!==dir?all:names.split(',').map(q=>{const [,name,size]=q.trim().match(/^(\w+)\s*(?:\[\s*([^\]]+)\s*\])?$/);return one(flat,type,name,size?eval(size):0)}).join(''));
+  const say=(flat,dir,type,name,n)=>`layout(location=${spots[name]}) ${flat}${dir} ${type} ${name}${n?`[${n}]`:''};`;
+  vert=ways(vert,'out',(flat,type,name,n)=>{spots[name]=spot;spot+=(n||1)*(+type.match(/^mat(\d)$/)?.[1]||1);return say(flat,'out',type,name,n)});
+  frag=ways(frag,'in',(flat,type,name,n)=>name in spots?say(flat,'in',type,name,n):`${type} ${name}${n?`[${n}]`:''};`);
   let a,b;[vert,a]=settable(vert);[frag,b]=settable(frag);
   // Unity keeps depth as a plain number, not packed in four bytes.
   frag=frag.replace(/float unpackRGBAToDepth\s*\([^)]*\)\s*\{[^}]*\}/,'float unpackRGBAToDepth( const in vec4 v ) { return v.x; }');
-  vert=head+vert.replace(/void\s+main\s*\(\s*(void)?\s*\)/,'void gameMain()').replace(/\bgl_PointSize\b/g,'pointSize').replace(/^/,'uniform vec4 clipFix,pictureSize;float pointSize=1.;\n'+(points?'in vec2 corner;out vec2 pointAt;\n':''))+`
+  vert=head+vert.replace(/void\s+main\s*\(\s*(void)?\s*\)/,'void gameMain()').replace(/\bgl_PointSize\b/g,'pointSize').replace(/^/,'uniform vec4 clipFix,pictureSize;float pointSize=1.;\n'+(points?'in vec2 corner;layout(location=0) out vec2 pointAt;\n':''))+`
 void main(){
 ${a}
 gameMain();
 ${points?'gl_Position.xy+=corner*pointSize/pictureSize.xy*gl_Position.w;pointAt=vec2(corner.x*.5+.5,.5-corner.y*.5);':''}
 gl_Position.y*=clipFix.x;gl_Position.z=gl_Position.z*clipFix.y+gl_Position.w*clipFix.z;
 }`;
-  frag=head+frag.replace(/void\s+main\s*\(\s*(void)?\s*\)/,'void gameMain()').replace(/\bgl_PointCoord\b/g,'pointAt').replace(/^/,points?'in vec2 pointAt;\n':'')+`\nvoid main(){\n${b}\ngameMain();\n}`;
+  frag=head+frag.replace(/void\s+main\s*\(\s*(void)?\s*\)/,'void gameMain()').replace(/\bgl_PointCoord\b/g,'pointAt').replace(/^/,points?'layout(location=0) in vec2 pointAt;\n':'')+`\nvoid main(){\n${b}\ngameMain();\n}`;
   await writeFile(join(dir,'a.vert'),vert);await writeFile(join(dir,'a.frag'),frag);
   await run('glslangValidator',['-G','-l','--auto-map-locations','--auto-map-bindings','a.vert','a.frag'],{cwd:dir,maxBuffer:1e8}).catch(e=>{throw Error(e.stdout.split('\n').filter(l=>l.includes('ERROR')).slice(0,4).join('\n'))});
   const hlsl=await Promise.all(['vert','frag'].map(async stage=>(await run('spirv-cross',[stage+'.spv','--hlsl','--shader-model','50'],{cwd:dir,maxBuffer:1e8})).stdout));
