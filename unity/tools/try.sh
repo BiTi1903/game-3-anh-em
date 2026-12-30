@@ -26,7 +26,7 @@ adb shell wm size 540x1200; adb shell wm density 210
 adb reverse tcp:8137 tcp:8137; adb reverse tcp:8138 tcp:8138
 adb install "$apk"; sleep 20; adb logcat -c
 adb shell am start -n vn.biti1903.daobian.unity/vn.game3anhem.anh3.GameActivity
-ok=0; timeout 900 node unity/tools/try.mjs "$shots" "${3:-}" || ok=1
+ok=0; timeout 1600 node unity/tools/try.mjs "$shots" "${3:-}" || ok=1
 # The file for phones, on the released server.
 echo "Chips: $(adb shell getprop ro.product.cpu.abilist)"
 if [ -n "${4:-}" ] && adb shell getprop ro.product.cpu.abilist | grep -q arm64-v8a; then

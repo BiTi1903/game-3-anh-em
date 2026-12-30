@@ -23,6 +23,7 @@ Sửa game web thì app chưa đổi: phải build lại app thì luật mới m
 ## Thử
 - Commit có chữ `[look]`: Unity mở app ngay lúc build, tự chơi theo `look.mjs`, in ảnh ra nhật ký.
 - `[try]`: build cho máy ảo, chơi với máy chủ thử, có ngón tay thật do `try.mjs` gửi. Không chụp ảnh lúc build. Dòng `PACE` trong nhật ký nói mỗi luồng tốn bao lâu. Card đồ họa của máy ảo chỉ là giả lập nên rất chậm, đừng lấy số khung hình ở đó làm chuẩn.
+- `[try] [arm]`: như trên nhưng dựng cho chip điện thoại (arm64), máy ảo dịch lại nên chậm hơn nhiều.
 - `[again]`: chơi lại bản máy ảo gần nhất.
 - Không có chữ nào: đủ ảnh, tệp cài cho người chơi và mở thử tệp đó với máy chủ thật.
 

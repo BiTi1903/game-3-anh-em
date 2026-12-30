@@ -40,7 +40,7 @@ public static class Build
             // Another id than the game in the store, so that the two can stand on one phone while this one is tried.
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, Arg("-gameId", "vn.biti1903.daobian.unity"));
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
-            PlayerSettings.Android.targetArchitectures = Arg("-testServer", "") == "" ? AndroidArchitecture.ARM64 | AndroidArchitecture.X86_64 : AndroidArchitecture.X86_64;
+            PlayerSettings.Android.targetArchitectures = Arg("-testServer", "") == "" ? AndroidArchitecture.ARM64 | AndroidArchitecture.X86_64 : Arg("-chip", "") == "arm64" ? AndroidArchitecture.ARM64 : AndroidArchitecture.X86_64;
             // Phones get a file of their own, half the size; the other one is for an emulator.
             PlayerSettings.Android.buildApkPerCpuArchitecture = true;
             PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;

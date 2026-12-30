@@ -112,7 +112,13 @@ jobs:
           node unity/tools/translate.mjs "$RUNNER_TEMP"/played/look-*.json unity/Assets/Resources/Looks
       # A commit that says [look] only wants the pictures, one that says [try] plays on an emulator.
       - id: what
-        run: if git log -1 --format=%B HEAD^2 2> /dev/null | grep -qF '[look]'; then echo "args=-only look" >> "$GITHUB_OUTPUT"; elif git log -1 --format=%B HEAD^2 2> /dev/null | grep -qF '[try]'; then echo "args=-testServer http://localhost:8137" >> "$GITHUB_OUTPUT"; echo "try=yes" >> "$GITHUB_OUTPUT"; fi
+        run: |
+          said=$(git log -1 --format=%B HEAD^2 2> /dev/null || true)
+          case "$said" in
+            *'[look]'*) echo "args=-only look" >> "$GITHUB_OUTPUT";;
+            *'[try] [arm]'*) { echo "args=-testServer http://localhost:8137 -chip arm64"; echo "try=yes"; echo "chip=arm64"; } >> "$GITHUB_OUTPUT";;
+            *'[try]'*) { echo "args=-testServer http://localhost:8137"; echo "try=yes"; } >> "$GITHUB_OUTPUT";;
+          esac
       - name: Put the game and its libraries into the app
         env:
           TRY: ${{ steps.what.outputs.try }}
@@ -192,8 +198,8 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: env.LICENSED == 'true' && steps.what.outputs.args != '-only look'
         with:
-          name: test-build
-          path: build/apk/*x86_64*.apk
+          name: ${{ steps.what.outputs.try == 'yes' && 'test-build' || 'live-build' }}
+          path: build/apk/*${{ steps.what.outputs.chip || 'x86_64' }}*.apk
           if-no-files-found: error
           retention-days: 3
     outputs:
@@ -222,7 +228,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=test-build&per_page=20" --jq '.artifacts|max_by(.created_at).id')
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=${LIVE:-test}-build&per_page=20" --jq '.artifacts|max_by(.created_at).id')
           mkdir -p "$RUNNER_TEMP/app"; gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/app.zip"; unzip -q "$RUNNER_TEMP/app.zip" -d "$RUNNER_TEMP/app"
           # The very file that players get is for the chips of phones. The emulator can read that too.
           id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=dao-bi-an-unity&per_page=20" --jq '.artifacts|max_by(.created_at).id')
