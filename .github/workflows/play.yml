@@ -34,7 +34,7 @@ jobs:
           base64 -d <<< "$KEYSTORE" > "$RUNNER_TEMP/key.p12"
       - name: Throwaway key
         if: github.event_name == 'pull_request'
-        run: keytool -genkeypair -storetype PKCS12 -keystore "$RUNNER_TEMP/key.p12" -storepass throwaway -alias anh3 -keyalg RSA -keysize 2048 -validity 30 -dname CN=test
+        run: keytool -genkeypair -storetype PKCS12 -keystore "$RUNNER_TEMP/key.p12" -storepass throwaway -alias dao-bi-an -keyalg RSA -keysize 2048 -validity 30 -dname CN=test
       - name: Build
         env:
           ANH3_VARIANT: play
@@ -42,6 +42,10 @@ jobs:
           ANH3_PATH: /dao-bi-an/
           ANH3_KEYSTORE: ${{ runner.temp }}/key.p12
           ANH3_STORE_PASS: ${{ github.event_name == 'pull_request' && 'throwaway' || secrets.ANH3_STORE_PASS }}
+          # Only when the key has a password of its own.
+          ANH3_KEY_PASS: ${{ github.event_name != 'pull_request' && secrets.ANH3_KEY_PASS || '' }}
+          # The key of the 3.5.3 bundle (code 14), so an update is never signed with another.
+          ANH3_CERT: ${{ github.event_name != 'pull_request' && '255907871ab786e74896144b3b6cf73a71f1e692876e7208b041e643c4e71a2b' || '' }}
         run: |
           export ANH3_CODE=$((100 + GITHUB_RUN_NUMBER)) BUNDLETOOL_JAR="$RUNNER_TEMP/bundletool.jar"
           bash android/build.sh

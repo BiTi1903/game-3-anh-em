@@ -23,7 +23,7 @@ case "$variant" in
     }
     : "${BUNDLETOOL_JAR:?Set the path of bundletool-all.jar}"
     code=${ANH3_CODE:?Set a version code higher than every one sent to Google Play}
-    [[ "$code" =~ ^[1-9][0-9]{0,8}$ && "$code" -gt 12 ]] || { echo "Invalid ANH3_CODE" >&2; exit 1; }
+    [[ "$code" =~ ^[1-9][0-9]{0,8}$ && "$code" -gt 14 ]] || { echo "Invalid ANH3_CODE" >&2; exit 1; }
     version=3.6.0
     package=vn.biti1903.daobian
     extra=" Anh3Play/$version"
@@ -77,12 +77,19 @@ if [ -n "${ECJ_JAR:-}" ]; then
 else
   javac -encoding UTF-8 -source 8 -target 8 -classpath "$platform" -d "$b/classes" src/vn/game3anhem/anh3/*.java "$b/ReleaseHost.java"
 fi
+alias=anh3
+if [[ "$variant" = play ]]; then
+  # The key made for Google Play (3.5.3) goes by another name than the APK's.
+  alias=$(LC_ALL=C keytool -list -keystore "$ANH3_KEYSTORE" -storepass:env ANH3_STORE_PASS | awk -F, '/PrivateKeyEntry/{print $1}')
+  [[ -n "$alias" && $(wc -l <<< "$alias") = 1 ]] || { echo "The keystore must hold exactly one key" >&2; exit 1; }
+fi
+export ANH3_KEY_PASS=${ANH3_KEY_PASS:-$ANH3_STORE_PASS}
 "$tools/aapt2" compile --dir res -o "$b/resources.zip"
 "$tools/aapt2" link --manifest "$manifest" "${assets[@]}" -I "$platform" -o "$b/base.apk" "$b/resources.zip"
 java -cp "$tools/lib/d8.jar" com.android.tools.r8.D8 --release --lib "$platform" --min-api 26 --output "$b/dex" "$b"/classes/vn/game3anhem/anh3/*.class
 (cd "$b/dex"; "$tools/aapt" add "$b/base.apk" classes.dex)
 "$tools/zipalign" -f 4 "$b/base.apk" "$b/aligned.apk"
-java -jar "$tools/lib/apksigner.jar" sign --ks "$ANH3_KEYSTORE" --ks-key-alias anh3 --ks-pass env:ANH3_STORE_PASS --v4-signing-enabled false --out "$b/signed.apk" "$b/aligned.apk"
+java -jar "$tools/lib/apksigner.jar" sign --ks "$ANH3_KEYSTORE" --ks-key-alias "$alias" --ks-pass env:ANH3_STORE_PASS --key-pass env:ANH3_KEY_PASS --v4-signing-enabled false --out "$b/signed.apk" "$b/aligned.apk"
 java -jar "$tools/lib/apksigner.jar" verify --verbose --print-certs "$b/signed.apk" | tee "$b/cert"
 "$tools/zipalign" -c 4 "$b/signed.apk"
 if [[ "$variant" = island || "$variant" = mic ]]; then
@@ -94,6 +101,9 @@ if [[ "$variant" = island || "$variant" = mic ]]; then
   grep -Fq "uses-permission: name='android.permission.RECORD_AUDIO'" "$b/info"
 fi
 if [[ "$variant" = play ]]; then
+  if [[ -n "${ANH3_CERT:-}" ]] && ! grep -Fxq "Signer #1 certificate SHA-256 digest: $ANH3_CERT" "$b/cert"; then
+    echo "This is not the key that signed the bundle on Google Play" >&2; exit 1
+  fi
   "$tools/aapt" dump badging "$b/signed.apk" > "$b/info"
   grep -Fq "package: name='$package' versionCode='$code' versionName='$version'" "$b/info"
   grep -Fxq "targetSdkVersion:'36'" "$b/info"
@@ -105,7 +115,7 @@ if [[ "$variant" = play ]]; then
   bundle="${output%.apk}.aab"
   rm -f "$bundle"
   java -jar "$BUNDLETOOL_JAR" build-bundle --modules="$b/base.zip" --output="$b/play.aab"
-  jarsigner -keystore "$ANH3_KEYSTORE" -storepass:env ANH3_STORE_PASS -sigalg SHA256withRSA -digestalg SHA-256 "$b/play.aab" anh3 > /dev/null
+  jarsigner -keystore "$ANH3_KEYSTORE" -storepass:env ANH3_STORE_PASS -keypass:env ANH3_KEY_PASS -sigalg SHA256withRSA -digestalg SHA-256 "$b/play.aab" "$alias" > /dev/null
   jarsigner -verify "$b/play.aab" | grep -Fq 'jar verified'
   java -jar "$BUNDLETOOL_JAR" validate --bundle="$b/play.aab" > /dev/null
   cp "$b/play.aab" "$bundle"
