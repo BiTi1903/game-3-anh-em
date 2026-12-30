@@ -32,7 +32,7 @@ public sealed class App : MonoBehaviour
     public static App one; public Painter painter; public Page page; Easel easel; Tale tale; Mixer sound;
     readonly ConcurrentQueue<Word> said = new ConcurrentQueue<Word>(); readonly ConcurrentQueue<Action> later = new ConcurrentQueue<Action>(); readonly ConcurrentBag<byte[]> rooms = new ConcurrentBag<byte[]>();
     byte[] Room(int n) { if (rooms.TryTake(out byte[] b) && b.Length >= n) return b; return new byte[Math.Max(n, 65536)]; }
-    string cores = "4", memory = "4", words; Thread game, brush; public volatile bool closed; long beat = -1; readonly AutoResetEvent work = new AutoResetEvent(false); readonly ConcurrentQueue<Action> strokes = new ConcurrentQueue<Action>(); readonly ConcurrentQueue<Easel.Scene> scenes = new ConcurrentQueue<Easel.Scene>(); volatile bool ordered; Exception broken;
+    string cores = "4", memory = "4", words; Thread game, brush; public volatile bool closed; long beat = -1; readonly AutoResetEvent work = new AutoResetEvent(false); readonly ConcurrentQueue<Action> strokes = new ConcurrentQueue<Action>(); readonly ConcurrentQueue<Easel.Scene> scenes = new ConcurrentQueue<Easel.Scene>(); volatile bool ordered; public Exception broken;
     Easel.Scene now; readonly Stack<Texture2D> tiles = new Stack<Texture2D>(); RenderTexture paper; bool changed = true, seen; int idle;
     readonly Dictionary<int, Sheet3D> sheets = new Dictionary<int, Sheet3D>(); sealed class Sheet3D { public RenderTexture made, glowing; public float sharp = 1; public bool lit; public int shown; }
     Material pane, copy;

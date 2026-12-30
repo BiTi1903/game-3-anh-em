@@ -108,7 +108,9 @@ public static class Build
         Directory.CreateDirectory(folder); ShaderUtil.allowAsyncCompilation = false;
         Debug.Log("Pictures by " + SystemInfo.graphicsDeviceType + ", " + SystemInfo.graphicsDeviceName);
         if (!Directory.Exists("Look")) return;
-        // V8 looks for its sister library by name, so that one has to be there already.
+        // V8 looks for its sister library by name, so that one has to be there already. The editor's image has no libatomic:
+        // the workflow puts one into Look.
+        foreach (string f in new[] { "/usr/lib/x86_64-linux-gnu/libatomic.so.1", "Look/libatomic.so.1" }) if (File.Exists(f) && dlopen(Path.GetFullPath(f), 0x102) != IntPtr.Zero) break;
         if (dlopen(Path.GetFullPath("Assets/Plugins/x86_64/libPuertsCore.so"), 0x102) == IntPtr.Zero) Debug.LogWarning("No PuertsCore");
         foreach (string file in Directory.GetFiles("Look", "steps-*.js").OrderBy(f => f))
         {
@@ -116,7 +118,7 @@ public static class Build
             var taken = new System.Threading.AutoResetEvent(false); var app = new GameObject("Check").AddComponent<App>(); app.enabled = false; double spent = 0; int steps_ = 0;
             app.Open(new App.Test { w = Mathf.RoundToInt(int.Parse(m.Groups[1].Value) * ratio), h = Mathf.RoundToInt(int.Parse(m.Groups[2].Value) * ratio), ratio = ratio, search = m.Groups[4].Value, steps = steps, shot = n => { wanted = n; taken.WaitOne(120000); } });
             var clock = System.Diagnostics.Stopwatch.StartNew(); double calm = 0;
-            while (!app.ended && !app.closed && clock.Elapsed.TotalSeconds < int.Parse(m.Groups[5].Value))
+            while (!app.ended && !app.closed && app.broken == null && clock.Elapsed.TotalSeconds < int.Parse(m.Groups[5].Value))
             {
                 var t = System.Diagnostics.Stopwatch.StartNew(); app.Step(); spent += t.Elapsed.TotalMilliseconds; steps_++;
                 if (wanted == null || !app.Calm) { calm = clock.Elapsed.TotalSeconds; System.Threading.Thread.Sleep(4); continue; }
