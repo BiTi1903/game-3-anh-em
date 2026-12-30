@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 30/12/2026 · Tổ Ấm: chòm sao nằm thật trong vũ trụ (PR 185)
+
+- Trước đây mười hai cung hoàng đạo dán vào nền trời nên bị cắt ở hai bên màn hình. Nay mỗi cung đứng một chỗ cố định quanh đảo, sáu cung thấp hơn mặt đảo, sáu cung cao ở vòng ngoài. Xoay, kéo, thu phóng thì cung dịch theo như vật thật.
+- Khi dạo chơi, chạm vào một cung thì camera bay tới xem trọn cung đó. Thanh dưới có tên cung, nút sang cung trước, cung sau và **Góc cũ**. Thêm nút **Thêm → Ngắm chòm sao**. Trời nhiều mây thì báo chờ trời quang.
+- Đêm quang bỏ các cụm mây tối màu che trời sao. Nét nối, sao và hình vẽ sáng hơn. Máy không có card đồ họa cũng vậy.
+- Đo trên máy ảo không card đồ họa, nhà cấp 9, xoay camera, trung vị mỗi khung trước và sau: ngày khoảng 29 và 31 ms, đêm khoảng 30 và 33 ms.
+- Chưa đo trên máy có card đồ họa, chưa thử trên điện thoại thật.
+
 ## 30/12/2026 · Tổ Ấm: sửa theo báo cáo hiệu suất (PR 184)
 
 - Máy không có card đồ họa, góc Tổng quát đứng yên: mỗi khung từ 23 còn 6 ms ở nhà cấp 6, từ 37 còn 5,5 ms ở nhà cấp 15 đông đồ. Trước đây camera còn nhích một khoảng quá nhỏ để thấy trong nhiều giây nên cả nhà bị vẽ lại mỗi khung.
