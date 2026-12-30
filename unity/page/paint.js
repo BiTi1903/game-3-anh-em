@@ -265,7 +265,7 @@ export function draw(root,time=0){
   if(!root)return null;
   root.pass=0;paintContext(root);
   for(const el of top){const b=el.box;if(!b)continue;atTop=el;const back=el.state&32?backdropOf(el,el.look0):null;if(back&&(back.bg>>>24)){const key=back.id+'|'+world.width+'|'+world.height;if(el.veilKey!==key){el.veilKey=key;ink.clear();ink.ints(30,0,back.bg|0).op(62,0,0,world.width,world.height);el.veil=finish([0,0,world.width,world.height]);}out.push({p:el.veil,m:I,mv:null,cl:null,b});if(back.backdrop)out.splice(-1,0,{glass:back.backdrop,b:{w:world.width,h:world.height},m:I,mv:null,cl:null,r:null});}
-    hits.push({veil:el});paintContext(b);}
+    if(el.state&32)hits.push({veil:el});paintContext(b);}
   return layers();
 }
 const boundsOf=q=>place(q.m,q.p.b);
