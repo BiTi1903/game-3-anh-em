@@ -21,21 +21,36 @@ adb shell am start -W -n $package/vn.game3anhem.anh3.GameActivity
 sleep 60
 picture() { adb exec-out screencap -p > "$shots/$1.png"; }
 picture 1-doc
-# The first text field of the sign-in page, wherever the page puts it.
-adb shell uiautomator dump /sdcard/ui.xml > /dev/null || true
-adb pull /sdcard/ui.xml "$shots/ui.xml" || true
-field=$(grep -oE 'class="android.widget.EditText"[^>]*bounds="[^"]+"' "$shots/ui.xml" | head -1 | grep -oE '[0-9]+' | tail -4 | tr '\n' ' ' || true)
+# What is on screen, in words, so the log alone says how the page sits.
+screen() {
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null || true
+  adb pull /sdcard/ui.xml "$shots/$1.xml" > /dev/null || true
+  echo "== $1"
+  grep -oE '<node [^>]*>' "$shots/$1.xml" | sed -E 's/.* text="([^"]*)".* class="([^"]*)".*content-desc="([^"]*)".*bounds="([^"]*)".*/\2 \4 \1 \3/' | head -60 || true
+}
+# A page shows its fields to the dump only some time after the first one.
+field=
+for try in 1 2 3 4 5 6; do
+  screen 1-doc
+  field=$(grep -oE 'class="android.widget.EditText"[^>]*bounds="[^"]+"' "$shots/1-doc.xml" | head -1 | grep -oE 'bounds=.*' | grep -oE '[0-9]+' | tr '\n' ' ' || true)
+  [[ -n "$field" ]] && break
+  sleep 10
+done
 if [[ -n "$field" ]]; then
   read -r x1 y1 x2 y2 <<< "$field"
   adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)); sleep 6
   picture 2-ban-phim
+  screen 2-ban-phim
+  adb shell dumpsys window InputMethod | grep -E 'frame=|mGivenContentInsets' | head -4 || true
   adb shell input keyevent KEYCODE_BACK; sleep 2
 fi
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1; sleep 8
 picture 3-ngang
+screen 3-ngang
 adb shell input keyevent KEYCODE_BACK; sleep 3
 picture 4-thoat
 adb logcat -d > "$shots/logcat.txt"
+grep -E "chromium|WebView|AndroidRuntime" "$shots/logcat.txt" | cut -c1-240 | tail -25 || true
 adb shell pidof $package
 ! grep -E "FATAL EXCEPTION" "$shots/logcat.txt"
