@@ -11,17 +11,18 @@ sudo chmod 666 /dev/kvm
 export ANDROID_USER_HOME="${RUNNER_TEMP:-/tmp}/android" ANDROID_AVD_HOME="${RUNNER_TEMP:-/tmp}/android/avd"; mkdir -p "$ANDROID_AVD_HOME"
 echo no | avdmanager create avd --force -n try -k "$image" -d pixel_6 > /dev/null
 emulator -version | head -1; ls "$ANDROID_HOME/emulator/lib64/vulkan" || true
-emulator -avd try -no-window -no-audio -no-boot-anim -no-snapshot -gpu "${GPU:-swiftshader}" -feature Vulkan -memory 6144 -cores 4 > "$shots/emulator.txt" 2>&1 &
+emulator -avd try -no-window -no-audio -no-boot-anim -no-snapshot -gpu "${GPU:-lavapipe}" -feature Vulkan -memory 6144 -cores 4 > "$shots/emulator.txt" 2>&1 &
 trap 'adb emu kill || true' EXIT
 timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
 grep -iE "vulkan|gpu|renderer" "$shots/emulator.txt" | cut -c1-200 | head -20 || true
-adb shell cmd gpu vkjson 2> /dev/null | grep -E "deviceName|apiVersion" | head -4 || true
+adb shell cmd gpu vkjson 2> /dev/null | grep -E 'deviceName|apiVersion|driverVersion|textureCompression|"(vertexPipelineStoresAndAtomics|fragmentStoresAndAtomics|independentBlend|sampleRateShading)' | sort | uniq | head -12 || true
 adb shell settings put secure immersive_mode_confirmations confirmed; adb shell settings put global hide_error_dialogs 1
 adb shell wm size 540x1200; adb shell wm density 210
 adb reverse tcp:8137 tcp:8137
 adb install "$apk"; sleep 20; adb logcat -c
 adb shell am start -n vn.biti1903.daobian.unity/vn.game3anhem.anh3.GameActivity
 node unity/tools/try.mjs "$shots" || echo "The game did not go all the way"
-adb logcat -d > "$shots/logcat.txt"; adb logcat -b crash -d | cut -c1-220 | head -60 || true
+adb logcat -d > "$shots/logcat.txt"; grep -iE 'vulkan|vk[A-Z]|gralloc|Unity' "$shots/logcat.txt" | grep -vE 'IGameManager|SurfaceFlinger' | cut -c7-260 | head -70 || true
+adb logcat -b crash -d | cut -c1-220 | head -60 || true
 grep -vE "chromium.*(component_update|variations|tile_manager)" "$shots/logcat.txt" | grep -E " Unity +:|FATAL|AndroidRuntime|DEBUG +:|chromium.*(ERROR|Uncaught)|WebViewFactory: Loading|vulkan|Vulkan|daobian.*(died|crash|ANR)|lowmemory|has died|am_proc|CRASH" | cut -c7-300 | uniq | head -160 || true
 for f in "$shots"/*.png; do python3 -c "import sys;from PIL import Image;Image.open(sys.argv[1]).convert('RGB').save(sys.argv[1][:-3]+'jpg',quality=60)" "$f" && echo "PICTURE emu-$(basename "$f" .png) $(base64 -w0 "${f%.png}.jpg")" || true; done
