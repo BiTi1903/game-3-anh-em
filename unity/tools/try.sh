@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Opens a test build on an Android emulator against a server of this computer and plays it
 # with unity/tools/try.mjs: unity/tools/try.sh app.apk folder
+# With `live` behind it: the app for players, on the page that is released.
 set -euo pipefail
 apk=$1 shots=$2; mkdir -p "$shots"
 image='system-images;android-36;google_apis;x86_64'
@@ -21,6 +22,10 @@ adb shell wm size 540x1200; adb shell wm density 210
 adb reverse tcp:8137 tcp:8137
 adb install "$apk"; sleep 20; adb logcat -c
 adb shell am start -n vn.biti1903.daobian.unity/vn.game3anhem.anh3.GameActivity
+if [ "${3:-}" = live ]; then
+  ok=0; timeout 900 node unity/tools/live.cjs "$shots" || ok=1
+  adb logcat -d | grep -E " Unity +:|FATAL|AndroidRuntime" | cut -c7-300 | tail -40 || true; exit $ok
+fi
 timeout 900 node unity/tools/try.mjs "$shots" || echo "The game did not go all the way"
 adb logcat -d > "$shots/logcat.txt"; grep -iE 'vulkan|vk[A-Z]|gralloc|Unity' "$shots/logcat.txt" | grep -vE 'IGameManager|SurfaceFlinger' | cut -c7-260 | head -70 || true
 adb logcat -b crash -d | cut -c1-220 | head -60 || true

@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 30/12/2026 · App Unity mở đúng trang game (PR 189)
+
+- Bản cài đầu mở nhầm địa chỉ máy chủ nên báo "Chưa kết nối được". Nay app lấy địa chỉ từ thẻ canonical của `public/index.html`.
+- Mỗi lần dựng, đúng tệp gửi người chơi được mở trên máy ảo Android với trang đã phát hành: đăng nhập, sảnh và Tổ Ấm chơi trên máy, không dùng tài khoản thật (`unity/tools/live.cjs`).
+- Nút **Thử lại** nền vàng chữ đậm, hết dải đen cạnh camera.
+- Chưa kiểm tra: điện thoại thật, đăng nhập online thật.
+
 ## 30/12/2026 · App Unity (PR 188)
 
 - Thư mục `unity` là app Android mới: Unity vẽ 3D của sảnh, Thời trang và Tổ Ấm, giao diện web nằm trong suốt lên trên, dùng chung tài khoản và máy chủ. Cách làm ở `unity/THIET-KE.md`. Thay cho bản thử một nhà.

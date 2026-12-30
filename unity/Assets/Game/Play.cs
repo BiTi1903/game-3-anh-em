@@ -28,6 +28,8 @@ public sealed class Play : MonoBehaviour
         painter = Make(); copy = new Material(Resources.Load<Shader>("Tools/Copy")); Pipe.draw = Draw;
         page.Open();
     }
+    // Beside the camera of a phone, where the page does not reach.
+    static readonly Color dusk = new Color(.129f, .106f, .302f).linear;
     void OnDestroy() { Pipe.draw = null; }
 
     void Update()
@@ -41,7 +43,7 @@ public sealed class Play : MonoBehaviour
     {
         painter.drawn = 0;
         int W = camera.pixelWidth, H = camera.pixelHeight;
-        if (!painter.views.TryGetValue(painter.last, out Painter.Frame f)) { c.SetRenderTarget(BuiltinRenderTextureType.CameraTarget); c.ClearRenderTarget(true, true, Color.black); return; }
+        if (!painter.views.TryGetValue(painter.last, out Painter.Frame f)) { c.SetRenderTarget(BuiltinRenderTextureType.CameraTarget); c.ClearRenderTarget(true, true, dusk); return; }
         Rect o = painter.page; f.place = new Rect(o.x + f.place.x * o.width, o.y + f.place.y * o.height, f.place.width * o.width, f.place.height * o.height); Rect lies = f.place;
         // The page picks how many dots it can afford by the level of graphics. Unity draws some
         // more of them, up to all there are, and does not follow every small change.
@@ -84,7 +86,7 @@ public sealed class Play : MonoBehaviour
             for (int i = n - 1; i > 0; i--) Lay(c, steps[i], steps[i - 1], 4, 1f / Math.Max(1, from.width >> (i + 1)), 1f / Math.Max(1, from.height >> (i + 1)), RenderBufferLoadAction.Load);
         }
         var last = new MaterialPropertyBlock(); last.SetVector("clip", Painter.Clip(!SystemInfo.graphicsUVStartsAtTop));
-        c.SetRenderTarget(to); c.ClearRenderTarget(true, true, Color.black);
+        c.SetRenderTarget(to); c.ClearRenderTarget(true, true, dusk);
         if (back != null) { c.SetViewport(whole); c.SetGlobalTexture("picture", back); c.SetGlobalTexture("glow", Texture2D.blackTexture); c.SetGlobalFloat("shine", 0); b.SetVector("clip", Painter.Clip(false)); c.DrawMesh(Painter.Sheet, Matrix4x4.identity, copy, 0, 5, b); }
         c.SetViewport(place);
         c.SetGlobalTexture("picture", from); if (n > 0) c.SetGlobalTexture("glow", steps[0]); else c.SetGlobalTexture("glow", Texture2D.blackTexture);

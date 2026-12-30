@@ -23,7 +23,7 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 - Cửa hàng nạp tiền có sẵn nhưng chỉ hiện khi chủ game bấm **Mở bán** trong admin.
 
 ## Đang làm
-- App Android bằng Unity (PR 188, chủ game chọn 30/12/2026 sau khi xem bản thử một nhà): đăng nhập, Thời trang, Tổ Ấm trước, ba đảo sau, phần trò chơi không đưa vào. Gửi một file cài khi xong hết. Xem `unity/THIET-KE.md`.
+- App Android bằng Unity (PR 188, 189): đăng nhập, Thời trang, Tổ Ấm đã có, ba đảo làm sau, phần trò chơi không đưa vào. Bản cài lấy ở workflow **Unity app**. Chờ khóa 3.5.3 trong GitHub Secrets để ký cố định, và chủ game thử trên điện thoại. Xem `unity/THIET-KE.md`.
 - Google Play: chủ game đã có tệp 3.5.3 (mã 14) ở thử nghiệm nội bộ, bản này chưa ẩn Tiến lên và cửa hàng nạp. Chờ chủ game: khóa của tệp 3.5.3 trong GitHub Secrets, 12 người thử, hỏi giấy phép game.
 - Cần thử hai máy chơi cùng lúc trên mạng di động, đặc biệt là hành khách và việc nhường ghế. Màn Android mới cần ký bằng khóa gốc trước khi thay APK 3.5.1.
 

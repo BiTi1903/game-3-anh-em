@@ -77,7 +77,7 @@ public final class GameActivity extends com.unity3d.player.UnityPlayerActivity {
         FrameLayout root = new FrameLayout(this);
         web = new WebView(this);
         web.setBackgroundColor(Color.TRANSPARENT);
-        root.addView(web);
+        root.addView(web,new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.MATCH_PARENT));
         notice = new LinearLayout(this);
         notice.setGravity(Gravity.CENTER);
         notice.setOrientation(LinearLayout.VERTICAL);
@@ -99,24 +99,25 @@ public final class GameActivity extends com.unity3d.player.UnityPlayerActivity {
         retry.setOnClickListener(new View.OnClickListener(){
             public void onClick(View v){ load(); }
         });
-        notice.addView(retry);
+        retry.setTextColor(Color.rgb(43,31,82));retry.setTextSize(17);retry.setAllCaps(false);
+        android.graphics.drawable.GradientDrawable gold=new android.graphics.drawable.GradientDrawable();
+        gold.setColor(Color.rgb(255,206,84));gold.setCornerRadius(24*getResources().getDisplayMetrics().density);retry.setBackground(gold);
+        notice.addView(retry,Math.round(190*getResources().getDisplayMetrics().density),Math.round(50*getResources().getDisplayMetrics().density));
         root.addView(notice);
         addContentView(root, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         immersive();
+        // Only the page keeps clear of the camera and the keyboard, what lies around it is drawn to the edge.
+        FrameLayout.LayoutParams lies=(FrameLayout.LayoutParams)web.getLayoutParams();
         if (android.os.Build.VERSION.SDK_INT >= 28) {
             root.setOnApplyWindowInsetsListener((v, insets) -> {
                 android.view.DisplayCutout c = insets.getDisplayCutout();
-                // From Android 15 the window always reaches every edge and no longer
-                // shrinks for the keyboard, so the page has to be lifted here.
-                if (android.os.Build.VERSION.SDK_INT >= 35) {
-                    android.graphics.Insets edge = insets.getInsets(android.view.WindowInsets.Type.displayCutout());
-                    int keys = insets.getInsets(android.view.WindowInsets.Type.ime()).bottom;
-                    v.setPadding(edge.left,edge.top,edge.right,Math.max(edge.bottom,keys));
-                    return android.view.WindowInsets.CONSUMED;
-                }
-                v.setPadding(c == null ? 0 : c.getSafeInsetLeft(),c == null ? 0 : c.getSafeInsetTop(),
-                    c == null ? 0 : c.getSafeInsetRight(),c == null ? 0 : c.getSafeInsetBottom());
-                return insets;
+                int bottom = c == null ? 0 : c.getSafeInsetBottom();
+                // From Android 15 the window no longer shrinks for the keyboard.
+                boolean edges = android.os.Build.VERSION.SDK_INT >= 35;
+                if (edges) bottom = Math.max(bottom,insets.getInsets(android.view.WindowInsets.Type.ime()).bottom);
+                lies.setMargins(c == null ? 0 : c.getSafeInsetLeft(),c == null ? 0 : c.getSafeInsetTop(),c == null ? 0 : c.getSafeInsetRight(),bottom);
+                web.setLayoutParams(lies);
+                return edges ? android.view.WindowInsets.CONSUMED : insets;
             });
         }
         // Unity fills the whole window, the page may not: part 12 says where the page lies.
@@ -124,12 +125,12 @@ public final class GameActivity extends com.unity3d.player.UnityPlayerActivity {
             if (r-l<1 || b-t<1) return;
             float W=r-l,H=b-t;
             said.add(java.nio.ByteBuffer.allocate(24).order(java.nio.ByteOrder.LITTLE_ENDIAN).putInt(12).putInt(16)
-                .putFloat(v.getPaddingLeft()/W).putFloat(v.getPaddingTop()/H)
-                .putFloat((W-v.getPaddingLeft()-v.getPaddingRight())/W).putFloat((H-v.getPaddingTop()-v.getPaddingBottom())/H).array());
+                .putFloat(lies.leftMargin/W).putFloat(lies.topMargin/H)
+                .putFloat((W-lies.leftMargin-lies.rightMargin)/W).putFloat((H-lies.topMargin-lies.bottomMargin)/H).array());
         });
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
-        if (!ReleaseHost.TEST.isEmpty()) WebView.setWebContentsDebuggingEnabled(true);
+        if (!ReleaseHost.TEST.isEmpty() || android.os.Build.SUPPORTED_ABIS[0].startsWith("x86")) WebView.setWebContentsDebuggingEnabled(true);
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);

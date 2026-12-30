@@ -149,9 +149,13 @@ jobs:
           retention-days: 3
     outputs:
       try: ${{ steps.what.outputs.try }}
+      made: ${{ env.LICENSED == 'true' && steps.what.outputs.args == '' }}
   play:
     needs: [what, build]
-    if: ${{ !cancelled() && (needs.what.outputs.again == 'yes' || needs.build.outputs.try == 'yes') }}
+    if: ${{ !cancelled() && (needs.what.outputs.again == 'yes' || needs.build.outputs.try == 'yes' || needs.build.outputs.made == 'true') }}
+    env:
+      # The app for players opens the page that is released.
+      LIVE: ${{ needs.what.outputs.again != 'yes' && needs.build.outputs.made == 'true' && 'live' || '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -165,11 +169,12 @@ jobs:
         run: |
           npm ci --ignore-scripts
           sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libpulse0 libxkbfile1 libnss3 libxcomposite1 libxcursor1 libxi6 libxtst6 libxdamage1 python3-pil > /dev/null
-      - name: Find the last test build
+      - name: Find the app
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=test-build&per_page=1" --jq '.artifacts[0].id')
+          name=test-build; [ -z "$LIVE" ] || name=dao-bi-an-unity
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$name&per_page=1" --jq '.artifacts[0].id')
           mkdir -p "$RUNNER_TEMP/app"; gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/app.zip"; unzip -q "$RUNNER_TEMP/app.zip" -d "$RUNNER_TEMP/app"
       - name: Play it on an emulator
-        run: bash unity/tools/try.sh "$(ls "$RUNNER_TEMP"/app/*.apk)" "$RUNNER_TEMP/shots"
+        run: bash unity/tools/try.sh "$(ls "$RUNNER_TEMP"/app/*.apk)" "$RUNNER_TEMP/shots" $LIVE
