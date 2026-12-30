@@ -146,7 +146,7 @@ public final class GameActivity extends com.unity3d.player.UnityPlayerActivity {
     private void asked(String what, String a, String b, String c, byte[] data) {
         switch (what) {
             case "leave":
-                if (!isFinishing()) new AlertDialog.Builder(this).setTitle("Thoát Đảo Bí Ẩn?").setNegativeButton("Ở lại", null).setPositiveButton("Thoát", (dialog, which) -> finish()).show();
+                if (!isFinishing()) new AlertDialog.Builder(this, android.R.style.Theme_Material_Light_Dialog_Alert).setTitle("Thoát Đảo Bí Ẩn?").setNegativeButton("Ở lại", null).setPositiveButton("Thoát", (dialog, which) -> finish()).show();
                 break;
             case "shake": {
                 String[] parts = a.split(","); long[] list = new long[parts.length + 1]; for (int i = 0; i < parts.length; i++) list[i + 1] = Math.max(0, Math.min(2000, (long) Double.parseDouble(parts[i])));

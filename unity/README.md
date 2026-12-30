@@ -22,7 +22,8 @@ Sửa game web thì app chưa đổi: phải build lại app thì luật mới m
 
 ## Thử
 - Commit có chữ `[look]`: Unity mở app ngay lúc build, tự chơi theo `look.mjs`, in ảnh ra nhật ký.
-- `[try]`: build cho máy ảo, chơi với máy chủ thử, có ngón tay thật do `try.mjs` gửi.
+- `[try]`: build cho máy ảo, chơi với máy chủ thử, có ngón tay thật do `try.mjs` gửi. Không chụp ảnh lúc build. Dòng `PACE` trong nhật ký nói mỗi luồng tốn bao lâu. Card đồ họa của máy ảo chỉ là giả lập nên rất chậm, đừng lấy số khung hình ở đó làm chuẩn.
 - `[again]`: chơi lại bản máy ảo gần nhất.
+- Không có chữ nào: đủ ảnh, tệp cài cho người chơi và mở thử tệp đó với máy chủ thật.
 
 `Looks`, `Look`, `Made`, `StreamingAssets`, thư viện tải về đều tự sinh, không lưu trong kho. Workflow cần hai secret `UNITY_EMAIL`, `UNITY_PASSWORD`.
