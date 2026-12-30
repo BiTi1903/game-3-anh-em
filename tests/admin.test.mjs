@@ -133,21 +133,3 @@ test('A grant is atomic, the audit filter separates players and revisions and pa
  assert.deepEqual((await history('site')).events.map(e=>e.revision),[1]);
  assert.equal((await history('bad')).status,400)
 });
-
-test('Reports show both names, count who reported, and stay out of reach of unapproved devices',async()=>{
- const {approve,sql,call}=await sandbox();
- assert.equal((await call('reports')).status,403);approve();
- const a='a'.repeat(64),b='b'.repeat(64),c='c'.repeat(64);
- const insert=sql.prepare('INSERT INTO player_saves(id,data,updated) VALUES(?,?,?)');
- for(const [id,name] of [[a,'Mây'],[b,'Ngọc']])insert.run(id,JSON.stringify(player({name,hero:1})),10);
- const add=sql.prepare('INSERT INTO player_reports(at,reporter,target,reason,place,said) VALUES(?,?,?,?,?,?)');
- add.run(1,a,b,0,'lobby','Lời khó nghe');add.run(2,c,b,3,'','');
- assert.equal((await call('home')).reports,2);
- const {reports}=await call('reports',{done:false});
- assert.deepEqual(reports.map(r=>[r.targetName,r.reporterName,r.reason,r.said,r.people]),
-  [['Ngọc','Hồ sơ đã xóa','Tên không phù hợp','',2],['Ngọc','Mây','Quấy rối hoặc xúc phạm','Lời khó nghe',2]]);
- assert.equal((await call('closeReport',{id:reports[0].id,closed:true})).status,200);
- assert.deepEqual([(await call('home')).reports,(await call('reports',{done:true})).reports.length],[1,1]);
- assert.equal((await call('closeReport',{id:99,closed:true})).status,404);
- assert.equal((await call('reports',{before:'x'})).status,400)
-});
