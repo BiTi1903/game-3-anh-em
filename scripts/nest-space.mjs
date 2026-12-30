@@ -2,8 +2,7 @@
 //   node scripts/nest-space.mjs worlds   the planets, art/nest-worlds.webp
 //   node scripts/nest-space.mjs sky      all around by night and by day, for devices without
 //                                        a graphics chip: art/nest-night.webp, nest-day.webp
-// Draw the sky again after a change in nest-cosmos.js, nest-whirl.js, nest-starway.js or
-// nest-signs.js.
+// Draw the sky again after a change in nest-cosmos.js, nest-whirl.js, or nest-starway.js.
 import {atlasPage,savePicture} from './atlas-page.mjs';
 import {readFile} from 'node:fs/promises';
 const want=process.argv.slice(2),all=!want.length;
@@ -15,11 +14,11 @@ await atlasPage(async page=>{
  }
  if(all||want.includes('sky'))for(const [name,day] of [['nest-night',0],['nest-day',1]]){
   await savePicture(name,await page.evaluate(async day=>{
-   const load=f=>import('/'+f),T=await load('three.module.min.js'),{cosmos}=await load('nest-cosmos.js'),{whirl}=await load('nest-whirl.js'),{signs}=await load('nest-signs.js'),{starway}=await load('nest-starway.js'),{mist}=await load('nest-aurora.js');
+   const load=f=>import('/'+f),T=await load('three.module.min.js'),{cosmos}=await load('nest-cosmos.js'),{whirl}=await load('nest-whirl.js'),{starway}=await load('nest-starway.js'),{mist}=await load('nest-aurora.js');
    const size=1024,renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}),scene=new T.Scene(),group=new T.Group(),noise=mist(256);renderer.setPixelRatio(1);renderer.setSize(size,size);scene.background=new T.Color(day?0xa8d8ff:0x0b1030);scene.add(group);
-   const add=(o,order)=>{o.frustumCulled=false;o.renderOrder=order;group.add(o);return o},sky=cosmos({group,low:false,cpu:false,renderer}),parts=[whirl({add,low:false,noise}),starway({add,low:false,noise}),signs({add,low:false})];
+   const add=(o,order)=>{o.frustumCulled=false;o.renderOrder=order;group.add(o);return o},sky=cosmos({group,low:false,cpu:false,renderer}),parts=[whirl({add,low:false,noise}),starway({add,low:false,noise})];
    const camera=new T.PerspectiveCamera(90,1,.1,400);camera.position.set(.7,20,.4);camera.updateMatrixWorld();await sky.ready();
-   const n={night:1-day,grey:0,power:2,low:0x9fd8ff,hot:0},go=()=>{sky.update(n,{t:5,dt:3,camera,px:1,still:true,dark:1-day,sun:new T.Vector3(.5,.7,.3).normalize()});const k=day?.4:1.1;parts[0].update({t:5,dt:3,night:k,scale:800,still:true});parts[1].update({t:5,dt:3,show:k,still:true});parts[2].update({t:5,dt:3,camera,night:day?.8:1,still:true})};
+   const n={night:1-day,grey:0,power:2,low:0x9fd8ff,hot:0},go=()=>{sky.update(n,{t:5,dt:3,camera,px:1,still:true,dark:1-day,sun:new T.Vector3(.5,.7,.3).normalize()});const k=day?.4:1.1;parts[0].update({t:5,dt:3,night:k,scale:800,still:true});parts[1].update({t:5,dt:3,show:k,still:true});};
    for(let i=0;i<40;i++){go();await new Promise(done=>setTimeout(done,100))}
    for(const o of group.children)if(o.isSprite)o.material.visible=false;
    const sides=[];

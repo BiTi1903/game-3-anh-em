@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs';
 import {launchBrowser,home,localRoutes,account,signIn} from './local-pages.mjs';
 import {gameServer} from './local-server.mjs';
 import {portals,items,levels,floors,openings,nestPay,moving} from '../public/nest-data.js';
-import {packs,lessons,nestState as stateFrom,decode,encode,addItem,draft,cell,edge,emptyHome,storey,unitOf} from '../public/nest-rules.js';
+import {packs,lessons,nestState as stateFrom,decode,encode,addItem,draft,cell,edge,emptyHome,storey,unitOf,lotOf} from '../public/nest-rules.js';
 import {walkways} from '../public/nest-walk.js';
 import {hang} from '../public/nest-hands.js';
 import {heightOf} from '../public/nest-tops.js';
@@ -20,6 +20,7 @@ import {airNow,openSky} from '../public/nest-weather.js';
 import {NestStreet} from '../worker/nest-live.js';
 import {galas} from '../public/nest-galas.js';
 import {gameDate} from '../public/clock.js';
+import {places,signNames,spread} from '../public/nest-signs.js';
 import {layout} from '../public/nest-street.js';
 
 let browser;
@@ -1456,4 +1457,30 @@ for(const [width,height] of [[390,844],[844,390],[1272,605],[320,568]])test('Fri
  await press(p,'.nsBack [data-do=visit]');await places.nth(3).waitFor();const end=p.locator('.nsPlaces [data-link=end]').first();await end.tap();assert.equal(await end.innerText(),'Chắc chưa?');assert.equal(await places.count(),4);await end.tap();
  await p.locator('.nsPlaces .none').waitFor();assert.equal(await places.count(),3);assert.match(await toast.innerText(),/Đã gỡ cầu/);
  assert.equal((await me.ask({garden:'links'})).homes.length,3)
+});
+
+// The signs of the zodiac hang in the space around the homes, so the view can go to each of them.
+for(const [width,height] of [[1280,720],[390,844],[568,320]])test('A tap on a sign of the zodiac shows it whole, '+width+'x'+height,async t=>{
+ let night=Date.now();while(!(({t,sky})=>sky==='nang'&&t>21&&t<21.4)(airNow({hour:'auto',sky:'auto',season:'auto'},{now:night})))night+=30000;
+ const p=await open(t,{width,height},{nest:{start:0,level:2,day:'x',own:{},plan:packs[0].plan}},page=>page.addInitScript(by=>{const now=Date.now;Date.now=()=>now()+by},night-Date.now()));
+ await unhint(p);const spots=places(spread([lotOf(2)].map(l=>({x:0,z:0,...l}))));
+ const name=()=>p.innerText('.nsShoot p'),gone=async()=>{await press(p,'[data-do=gazeEnd]');await p.waitForFunction(()=>!document.querySelector('.nest.gazing'));assert.ok(await p.locator('.nsShoot').isHidden())};
+ const whole=async id=>{
+  const {x,y,z,r}=spots.find(q=>q.id===id);let a,b,c,d;
+  for(let i=0;i<40;i++){await p.waitForTimeout(500);const was=[a,b];[a,b]=await at(p,x,y,z);if(Math.abs(a-width/2)<width*.1&&Math.abs(b-height/2)<height*.2&&Math.hypot(a-was[0],b-was[1])<1)break}
+  assert.ok(Math.abs(a-width/2)<width*.1&&Math.abs(b-height/2)<height*.2,'In the middle '+[a,b]);
+  [,c]=await at(p,x,y+r*.8,z);[,d]=await at(p,x,y-r*.8,z);assert.ok(c>0&&d<height,'Whole '+[c,d]);assert.deepEqual(await faults(p),[])
+ };
+ // The menu leads there from any view.
+ await press(p,'[data-do=extras]');await press(p,'[data-do=signs]');assert.equal(await name(),'Cung '+signNames[0]);await whole(0);await snap(p,'sign-'+width);
+ await press(p,'[data-do=signNext]');assert.equal(await name(),'Cung '+signNames[1]);await whole(1);await snap(p,'sign-next-'+width);
+ await press(p,'[data-do=signBack]');await press(p,'[data-do=signBack]');assert.equal(await name(),'Cung '+signNames[11]);await gone();if(height<400)return;
+ // The view turns until a sign stands clear of the island and of every button.
+ await p.waitForTimeout(2500);let hit=null;for(let i=0;i<26&&!hit;i++){
+  for(const s of spots){const {x,y,front}=await p.evaluate(s=>{const {x,y,front}=document.querySelector('.nsView').pointOf(s.x,s.y,s.z);return {x,y,front}},s);if(!front||x<4||y<4||x>width-4||y>height-4)continue;
+   if(!await p.evaluate(([x,y])=>!!document.elementFromPoint(x,y)?.closest('.nsView'),[x,y]))continue;
+   await p.touchscreen.tap(x,y);await p.waitForTimeout(150);if(await p.locator('.nest.gazing').count()){hit=s;break}}
+  if(!hit){await drag(p,[width*.75,height*.45],[width*.75-70,height*.45-(i%4<2?30:-30)]);await still(p)}
+ }
+ assert.ok(hit,'A sign can be reached');assert.equal(await name(),'Cung '+signNames[hit.id]);await whole(hit.id);await gone()
 });
