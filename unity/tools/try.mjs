@@ -10,14 +10,15 @@ const to=process.argv[2],adb=(...a)=>execFileSync('adb',a,{maxBuffer:1e8}),wait=
 const shot=async n=>writeFile(to+'/'+n+'.png',adb('exec-out','screencap','-p'));
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,DB_PATH:':memory:',PORT:'8137',HOST:'127.0.0.1'},stdio:['ignore','pipe','inherit']});await once(server.stdout,'data');
 let page;
-for(let i=0;i<40&&!page;i++){
+for(let i=0;i<14&&!page;i++){
+ if(i===3)await shot('0-mo').catch(()=>{});
  await wait(3000);
  try{
   const name=String(adb('shell','cat','/proc/net/unix')).match(/webview_devtools_remote_\d+/)?.[0];if(!name)continue;
-  adb('forward','tcp:9333','localabstract:'+name);const b=await chromium.connectOverCDP('http://127.0.0.1:9333');page=b.contexts()[0]?.pages()[0]
- }catch(e){if(i===39)console.log(String(e).slice(0,300))}
+  adb('forward','tcp:9333','localabstract:'+name);const b=await chromium.connectOverCDP('http://127.0.0.1:9333',{timeout:20000});page=b.contexts()[0]?.pages()[0]
+ }catch(e){if(i>11)console.log(String(e).slice(0,300))}
 }
-if(!page)throw Error('No page');
+if(!page){await shot('0-khong-mo').catch(()=>{});console.log(String(adb('shell','ps','-A')).split('\n').filter(l=>/daobian|webview/i.test(l)).join('\n'));console.log(String(adb('shell','top','-b','-n1','-m8')).split('\n').slice(0,16).join('\n'));throw Error('No page')}
 page.on('pageerror',e=>console.log('PAGE ERROR',String(e.stack).slice(0,300)));
 console.log('opened',page.url(),await page.evaluate(()=>navigator.userAgent),await page.evaluate(()=>typeof window.anh3Unity));
 await page.waitForTimeout(6000);await shot('1-dang-nhap');
