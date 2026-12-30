@@ -1,11 +1,20 @@
 # Bản Unity thật: thiết kế
 
-Chủ game (30/12/2026): làm lại từ đầu theo code cũ, gồm đăng nhập, thời trang, Tổ Ấm. Ba đảo làm sau. Phần trò chơi không đưa vào. Chỉ gửi một file cài khi xong hết.
+Chủ game (30/12/2026): làm như các game 3D lớn, app không có trang web bên trong, giao diện và luật giống hệt bản cũ. Làm Tổ Ấm trước, rồi tới sảnh. Chỉ gửi một file cài khi xong trọn Tổ Ấm.
 
-## Ba lớp
-1. **Trang game** (WebView trong suốt, nằm trên): code hiện có giữ luật chơi, giao diện, tài khoản, lưu. Trình duyệt thường không đổi gì.
-2. **Đường nối** `public/unity-view.js`: đứng vào chỗ của `T.WebGLRenderer` khi trang có `window.anh3Unity`. Gửi cảnh một lần, sau đó chỉ gửi phần thay đổi (7 đến 9 KB mỗi khung ở sảnh, thời trang, Tổ Ấm).
-3. **Unity**: đọc tin, giữ mẫu và vật liệu, vẽ dưới trang.
+## Vì sao dùng chung luật với bản web
+Viết lại Tổ Ấm bằng C# là viết lại khoảng 170 tệp, và từ đó mỗi lần sửa game phải sửa hai nơi. Các game lớn thường viết luật bằng Lua hoặc JavaScript rồi nhúng máy chạy vào Unity. App làm y vậy: `main.js` là toàn bộ luật của bản web gói thành một tệp, không sửa dòng nào cho riêng app.
+
+## Các phần
+1. **Luật chơi** chạy trong V8 trên luồng riêng (`Page.cs`, `Script.cs`).
+2. **Trang của app** (`unity/page`) thay cho trình duyệt: cây thẻ, CSS, xếp chỗ, chuyển động, ngón tay. Viết đúng phần mà game dùng, đo từng thẻ của hơn 150 màn chụp từ Chrome, lệch dưới 0,6 điểm.
+3. **Bút vẽ** trên luồng thứ hai: Skia và HarfBuzz tô chữ, nút, hình vào các ô 256 điểm. Chỉ ô có thay đổi mới tô lại.
+4. **Unity** ở luồng chính: vẽ nhà 3D theo tin của `public/unity-view.js`, rồi ghép 3D và các ô theo đúng thứ tự trước sau của trang. Màn hình đứng yên thì không vẽ lại. Khi mở nhà lớn (khoảng 80 MB tin), luật chơi dừng chờ phần vẽ như trong trình duyệt, để màn tải chỉ đóng khi nhà đã vẽ xong (`Tell` trong `App.cs`).
+5. **Loa**: `sound.js` đứng vào chỗ của Web Audio, `Band.cs` trộn tiếng trong luồng âm thanh của Unity.
+
+`public/unity-view.js` đứng vào chỗ của `T.WebGLRenderer` khi có `anh3Unity`. Nó gửi cảnh một lần, sau đó chỉ gửi phần thay đổi.
+
+Phiên đăng nhập nằm trong thư mục riêng của app (`unity/page/remember.js`), không lưu mật khẩu.
 
 ## Kiểu vẽ
 Game vá shader của three.js ở nhiều chỗ (`dress`, `person`, thú bay, trời). Không viết tay lại: mở game, lấy GLSL cuối cùng của từng chương trình, dịch bằng `glslangValidator` rồi `spirv-cross` sang HLSL, bọc thành shader Unity. Lấy được khoảng 120 chương trình ở thời trang, Tổ Ấm ba mẫu nhà, năm sân khấu tiệc và mức đồ họa Thấp, dịch được hết. `gl_PointSize` đổi thành ô vuông.
@@ -19,14 +28,17 @@ Phải nhớ khi viết:
 - Hai nửa của một shader phải nối nhau bằng `layout(location=)` do `translate.mjs` đặt. Không có nó, màu, mùa và ánh sáng lẫn vào nhau mà không báo lỗi.
 - Kiểu tự sáng không phụ thuộc đèn, nên tên của nó không kèm số đèn (`programOf`).
 - Đường vẽ của Unity là `Pipe.cs`, nhỏ và riêng, không dùng URP.
-- Cảnh nào muốn Unity vẽ phải xin bằng `unity:true`: nhân vật ở sảnh, gương thời trang, Tổ Ấm. Phần còn lại vẫn là WebGL của trang.
-- Nền của trang sau nhân vật được chép thành một ảnh gửi sang Unity (`unity-page.js`). Ánh sáng môi trường nung bằng WebGL rồi gửi sang.
+- Cảnh nào muốn Unity vẽ phải xin bằng `unity:true`: nhân vật ở sảnh, gương thời trang, Tổ Ấm. Cảnh khác trong app vẽ bằng bộ xử lý nên chậm và thô.
+- Hình phản chiếu trên đồ bóng tính bằng bộ xử lý (`shine` trong `unity-view.js`), lệch dưới 2% so với three.js.
+- Bảng ghép ảnh `BatchedMesh` của đồ đạc gửi thành từng đoạn (`runs`), vị trí nằm trong ảnh số thực.
 - Vật vẽ hàng loạt (`InstancedMesh`) đọc vị trí từ ảnh số thực, 256 ô một hàng (`Shape.Wide`, `ACROSS` trong `translate.mjs`, `Shade.shader`). Không dùng `StructuredBuffer`: card Mali không cho vertex shader đọc, Unity sẽ tô hồng vật đó. Máy ảo cho đọc nên không lộ lỗi.
 - Trên điện thoại Unity đọc ảnh ở độ chính xác thấp trừ khi khai báo `Texture2D_float`. Ảnh chứa vị trí, xương, bóng đổ khai báo bằng `DEEP`. `Build.Phone` đọc lại shader GLES lúc dựng để kiểm hai điều này.
-- Khóa nhận ra chương trình phải tính được cả lúc dịch lẫn lúc chạy, vì app có thể cũ hơn trang game. Thiếu shader thì dùng kiểu gần nhất.
+- Thiếu shader cho một vật thì dùng kiểu gần nhất và ghi vào nhật ký (`Painter.missing`).
 
 ## Đẹp hơn bản web ở đâu
 Nét hơn trang khoảng 1,6 lần số điểm ảnh, khử răng cưa 4 lần, lóa sáng quanh đèn.
 
 ## Kiểm tra
-App vẽ bằng OpenGL ES 3.1: máy ảo chạy được, và ảnh lúc build cũng vẽ bằng OpenGL nên kiểm được đúng thứ người chơi thấy. Unity chặn Vulkan trên máy ảo và một số chip, nên không dùng. Ngoài máy ảo, ghi lại tin nhắn của một phiên chơi thật rồi cho Unity phát lại và chụp ảnh lúc build. So ảnh đó với ảnh của trình duyệt.
+App vẽ bằng OpenGL ES 3.1: máy ảo chạy được, và ảnh lúc build cũng vẽ bằng OpenGL nên kiểm được đúng thứ người chơi thấy. Unity chặn Vulkan trên máy ảo và một số chip, nên không dùng. Lúc build, Unity mở chính app đó, tự chơi theo `look.mjs` và chụp ảnh để so với trình duyệt.
+
+Thư viện trong app đều xếp theo trang nhớ 16 KB như Google Play yêu cầu.

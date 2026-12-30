@@ -5,7 +5,7 @@ import {petAction,petBounds} from './pets.js';
 import {petGrade} from './pet-traits.js';
 import {studio} from './models.js';
 import {frameBudget} from './frame-budget.js';
-import {rendererFor,software,constrained,softwareDriver,highRefreshCap,fineness,pictureLook} from './render.js';
+import {rendererFor,software,constrained,softwareDriver,highRefreshCap,fineness,ownPace,pictureLook} from './render.js';
 import {idleSlot} from './render-idle.js';
 import {arrive,interacting,whenCalm} from './calm.js';
 
@@ -174,7 +174,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  function releaseFence(){
   if(fence){gl.deleteSync(fence);fence=null}
  }
- const pacing=frameBudget({max:renderer.cpu?60:highRefreshCap(),floor:.625,software:renderer.cpu?90:0});
+ const pacing=frameBudget({max:renderer.cpu?60:highRefreshCap(),...renderer.isUnity?ownPace:{floor:.625},software:renderer.cpu?90:0});
  let nap=0,away=false,judging=0;
  function halt(){cancelAnimationFrame(frame);clearTimeout(nap)}
  let tap=-1,zone=0,swivel=0,resting=false,lastInput=0,eyesOpen=true;

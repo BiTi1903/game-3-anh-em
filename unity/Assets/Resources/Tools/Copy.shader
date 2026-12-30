@@ -1,5 +1,5 @@
-// Pass 0 lays the finished picture on the screen, pass 1 puts a picture behind a scene.
-// Pass 5 lays the page behind it. Passes 2 to 4 make the glow around what is bright.
+// Pass 0 puts a picture behind a scene. Passes 1 to 3 make the glow around what is bright and
+// pass 4 lays it over the scene. Pass 5 gives the finished screen to the phone.
 Shader "Game/Tools/Copy"
 {
     SubShader
@@ -13,15 +13,6 @@ Shader "Game/Tools/Copy"
         float3 Linear(float3 c) { return c <= .04045 ? c / 12.92 : pow(max(0, (c + .055) / 1.055), 2.4); }
         float3 Shown(float3 c) { return c <= .0031308 ? c * 12.92 : 1.055 * pow(max(0, c), 1 / 2.4) - .055; }
         ENDHLSL
-        Pass
-        {
-            Blend One OneMinusSrcAlpha
-            HLSLPROGRAM
-            #pragma vertex vert
-            #pragma fragment frag
-            float4 frag(Out i) : SV_Target { float4 c = picture.Sample(samplerpicture, i.uv); c.rgb = Linear(c.rgb) + glow.Sample(samplerglow, i.uv).rgb * shine * c.a; return c; }
-            ENDHLSL
-        }
         Pass
         {
             HLSLPROGRAM
@@ -57,6 +48,14 @@ Shader "Game/Tools/Copy"
             #pragma vertex vert
             #pragma fragment frag
             float4 frag(Out i) : SV_Target { float3 c = picture.Sample(samplerpicture, i.uv).rgb * .5; for (int y = -1; y <= 1; y += 2) for (int x = -1; x <= 1; x += 2) c += picture.Sample(samplerpicture, i.uv + float2(x, y) * dot_.xy).rgb * .125; return float4(c * .8, 1); }
+            ENDHLSL
+        }
+        Pass
+        {
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            float4 frag(Out i) : SV_Target { float4 c = picture.Sample(samplerpicture, i.uv); c.rgb = Shown(Linear(c.rgb) + glow.Sample(samplerglow, i.uv).rgb * shine * c.a); return c; }
             ENDHLSL
         }
         Pass

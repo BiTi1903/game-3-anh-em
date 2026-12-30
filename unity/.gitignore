@@ -4,10 +4,14 @@
 /UserSettings/
 /obj/
 /build/
-/Record/
+/Look/
 /Assets/Made/
 /Assets/Resources/Looks/
-/Assets/Plugins/Android/ReleaseHost.java
+/Assets/StreamingAssets/
+/Assets/Plugins/Libs/
+/Assets/Plugins/x86_64/
+/Assets/Plugins/Android/libs/
 /Assets/Plugins/Android/Game.androidlib/
 *.csproj
+!/desk/desk.csproj
 *.sln

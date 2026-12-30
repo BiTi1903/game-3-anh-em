@@ -11,7 +11,7 @@ Shader "Game/Tools/Shade"
             #pragma target 4.5
             #pragma vertex vert
             #pragma fragment frag
-            #pragma multi_compile _ BONES CROWD
+            #pragma multi_compile _ BONES CROWD PARTS
             #pragma multi_compile _ HOLES
             float4x4 shadeSee, shadeAt, bindMatrix, bindMatrixInverse; float4 clipFix; float cut;
             // Unity reads a picture as roughly as it can unless told otherwise, and places need every digit.
@@ -20,7 +20,7 @@ Shader "Game/Tools/Shade"
             #else
             #define DEEP Texture2D
             #endif
-            DEEP boneTexture; Texture2D<float4> holes; SamplerState samplerholes;
+            DEEP boneTexture; DEEP batchingTexture; Texture2D<float4> holes; SamplerState samplerholes;
             #ifdef CROWD
             // No StructuredBuffer: see ACROSS in unity/tools/translate.mjs.
             DEEP copies_instanceMatrix;
@@ -29,6 +29,9 @@ Shader "Game/Tools/Shade"
             struct In { float3 position : POSITION; float2 uv : TEXCOORD0;
             #ifdef BONES
                 float4 bone : TEXCOORD1; float4 pull : TEXCOORD2;
+            #endif
+            #ifdef PARTS
+                float part : TEXCOORD7;
             #endif
                 uint copy : SV_InstanceID; };
             struct Out { float4 at : SV_Position; float2 uv : TEXCOORD0; float deep : TEXCOORD1; };
@@ -44,6 +47,10 @@ Shader "Game/Tools/Shade"
                 float4 p = float4(i.position, 1); Out o;
                 #ifdef BONES
                 p = mul(bindMatrix, p); p = float4(Bone(i.bone.x, p) * i.pull.x + Bone(i.bone.y, p) * i.pull.y + Bone(i.bone.z, p) * i.pull.z + Bone(i.bone.w, p) * i.pull.w, 1); p = float4(mul(bindMatrixInverse, p).xyz, 1);
+                #endif
+                #ifdef PARTS
+                uint w, h; batchingTexture.GetDimensions(w, h); int j = (int)(i.part + .5) * 4, x = j % (int)w, y = j / (int)w;
+                p = p.x * batchingTexture.Load(int3(x, y, 0)) + p.y * batchingTexture.Load(int3(x + 1, y, 0)) + p.z * batchingTexture.Load(int3(x + 2, y, 0)) + batchingTexture.Load(int3(x + 3, y, 0));
                 #endif
                 #ifdef CROWD
                 int c = (int)i.copy * 4; p = p.x * Copy(c) + p.y * Copy(c + 1) + p.z * Copy(c + 2) + Copy(c + 3);

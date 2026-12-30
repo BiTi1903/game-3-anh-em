@@ -1,278 +1,240 @@
 package vn.game3anhem.anh3;
 
+import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.ContentValues;
+import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.graphics.Color;
+import android.net.ConnectivityManager;
+import android.net.Network;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
-import android.util.Base64;
+import android.os.SystemClock;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.provider.MediaStore;
+import android.text.Editable;
+import android.text.InputFilter;
+import android.text.InputType;
+import android.text.TextWatcher;
 import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.view.WindowManager;
-import android.webkit.*;
-import android.widget.*;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
 import java.io.OutputStream;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
-// The page of the game lies clear over the picture that Unity draws. What the page says to
-// `window.anh3Unity` waits here until Unity asks for it: see Assets/Game/Overlay.cs.
+// What only the phone can do for the game: fingers, the keyboard, the way back, sharing and saving.
+// Unity draws everything. The other side is Assets/Game/Phone.cs, which asks for the news in every picture.
 public final class GameActivity extends com.unity3d.player.UnityPlayerActivity {
-    private static final java.util.concurrent.ConcurrentLinkedQueue<byte[]> said = new java.util.concurrent.ConcurrentLinkedQueue<>();
-    public static byte[] take() { return said.poll(); }
-
-
-    private static final String HOST = ReleaseHost.VALUE;
-    private static final String BASE_PATH = ReleaseHost.PATH;
-    // A test build may open a server of its own: never one that is released.
-    private static final String ORIGIN = ReleaseHost.TEST.isEmpty() ? "https://" + HOST : ReleaseHost.TEST;
-    private static final String GAME = ORIGIN + BASE_PATH;
-    private static final int SAVE_PHOTO = 31;
-    private WebView web;
+    private static volatile GameActivity one;
+    private static final ConcurrentLinkedQueue<String> said = new ConcurrentLinkedQueue<>();
+    private static float[] fingers = new float[7 * 64];
+    private static int count;
+    private static final int SAVE_PHOTO = 31, FACTS = 7;
     private LinearLayout notice;
-    private TextView status;
-    private Button retry;
-    private boolean failed, able;
+    private Words words;
     private byte[] photo;
-    private static final int VOICE = 33;
-    private static final String MIC = android.Manifest.permission.RECORD_AUDIO;
-    private PermissionRequest pendingMic;
+    private int covered = -1;
 
-    private boolean canUseMic(PermissionRequest r) {
-        Uri origin = r.getOrigin();
-        String[] resources = r.getResources();
-        return !isFinishing() && !isDestroyed() && web.getUrl() != null && trusted(Uri.parse(web.getUrl()))
-            && "https".equals(origin.getScheme()) && HOST.equals(origin.getHost())
-            && (origin.getPort() == -1 || origin.getPort() == 443)
-            && resources.length == 1 && PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resources[0]);
+    // ---- What Unity asks, from its own thread
+    public static String heard() { return said.poll(); }
+    public static float ratio() { return one.getResources().getDisplayMetrics().density; }
+    /** The folder that only this app reads: the sign-in is kept there. */
+    public static String keep() { return one.getFilesDir().getAbsolutePath(); }
+    public static String link() { return ""; }
+    /** what (1 down, 2 move, 3 up, 4 gone), who, x, y, milliseconds ago, size, kind (0 finger, 1 mouse, 2 pen) */
+    public static float[] touched() {
+        synchronized (said) {
+            if (count == 0) return null;
+            float[] out = java.util.Arrays.copyOf(fingers, count); count = 0;
+            float now = SystemClock.uptimeMillis() % 1000000L;
+            for (int i = 4; i < out.length; i += FACTS) { out[i] = now - out[i]; if (out[i] < 0) out[i] = 0; }
+            return out;
+        }
+    }
+    private static void finger(int what, MotionEvent e, int i, int past) {
+        if (count + FACTS > fingers.length) { if (count > 7 * 1024) return; fingers = java.util.Arrays.copyOf(fingers, fingers.length * 2); }
+        int tool = e.getToolType(i); boolean old = past >= 0;
+        fingers[count++] = what; fingers[count++] = e.getPointerId(i) + 1;
+        fingers[count++] = old ? e.getHistoricalX(i, past) : e.getX(i); fingers[count++] = old ? e.getHistoricalY(i, past) : e.getY(i);
+        fingers[count++] = (old ? e.getHistoricalEventTime(past) : e.getEventTime()) % 1000000L;
+        fingers[count++] = e.getTouchMajor(i); fingers[count++] = tool == MotionEvent.TOOL_TYPE_MOUSE ? 1 : tool == MotionEvent.TOOL_TYPE_STYLUS ? 2 : 0;
+    }
+    @Override public boolean dispatchTouchEvent(MotionEvent e) {
+        if (notice != null && notice.getVisibility() == View.VISIBLE) return super.dispatchTouchEvent(e);
+        int a = e.getActionMasked(), at = e.getActionIndex();
+        synchronized (said) {
+            if (a == MotionEvent.ACTION_DOWN || a == MotionEvent.ACTION_POINTER_DOWN) finger(1, e, at, -1);
+            else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_POINTER_UP) finger(3, e, at, -1);
+            else if (a == MotionEvent.ACTION_CANCEL) for (int i = 0; i < e.getPointerCount(); i++) finger(4, e, i, -1);
+            // One place for each picture is enough, the last one: the game draws no lines with a finger.
+            else if (a == MotionEvent.ACTION_MOVE) for (int i = 0; i < e.getPointerCount(); i++) finger(2, e, i, -1);
+        }
+        return true;
     }
 
-    @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] grants) {
-        super.onRequestPermissionsResult(code, permissions, grants);
-        if (code != VOICE || pendingMic == null) return;
-        PermissionRequest r = pendingMic;
-        pendingMic = null;
-        if (permissions.length == 1 && MIC.equals(permissions[0]) && grants.length == 1
-                && grants[0] == android.content.pm.PackageManager.PERMISSION_GRANTED
-                && canUseMic(r) && checkSelfPermission(MIC) == android.content.pm.PackageManager.PERMISSION_GRANTED)
-            r.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
-        else r.deny();
-    }
+    // Unity would hold the screen the way it was at the start when the player has locked it. The manifest already says it well:
+    // the phone turns as its owner wishes.
+    private boolean turning;
+    @Override public void setRequestedOrientation(int way) { if (turning) super.setRequestedOrientation(way); }
 
-    private boolean trusted(Uri u) {
-        String p = u.getPath();
-        if (!ReleaseHost.TEST.isEmpty()) return u.toString().startsWith(ORIGIN);
-        boolean pathOk = "/".equals(BASE_PATH) || (p != null && (p.equals(BASE_PATH) || p.startsWith(BASE_PATH)));
-        return "https".equals(u.getScheme()) && HOST.equals(u.getHost())
-            && pathOk && u.getUserInfo() == null && (u.getPort() == -1 || u.getPort() == 443);
+    // ---- Keyboard: a field nobody sees takes the words, the game shows them.
+    private final class Words extends EditText {
+        boolean own;
+        Words(Context c) { super(c); }
+        @Override protected void onSelectionChanged(int a, int b) { super.onSelectionChanged(a, b); if (said != null && !own && one != null && one.words == this) tell(); }
+        void tell() { if (own || !hasFocus()) return; int a = Math.max(0, getSelectionStart()), b = Math.max(0, getSelectionEnd()); said.add("type|" + Math.min(a, b) + "|" + Math.max(a, b) + "|" + getText()); }
+        @Override public boolean onKeyPreIme(int code, KeyEvent e) { if (code == KeyEvent.KEYCODE_BACK && e.getAction() == KeyEvent.ACTION_UP) said.add("shut"); return super.onKeyPreIme(code, e); }
     }
-
-    private void immersive() {
-        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN
-            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
-    }
-
-    @Override protected void onCreate(Bundle state) {
-        super.onCreate(state);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        FrameLayout root = new FrameLayout(this);
-        web = new WebView(this);
-        web.setBackgroundColor(Color.TRANSPARENT);
-        root.addView(web,new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.MATCH_PARENT));
-        notice = new LinearLayout(this);
-        notice.setGravity(Gravity.CENTER);
-        notice.setOrientation(LinearLayout.VERTICAL);
-        // The standalone build has no generated R class and ships under several package names.
-        notice.setBackgroundResource(getResources().getIdentifier("dawn", "drawable", getPackageName()));
-        notice.setClickable(true);
-        ImageView logo = new ImageView(this);
-        logo.setImageResource(getResources().getIdentifier("star_gate", "drawable", getPackageName()));
-        int side = Math.round(156 * getResources().getDisplayMetrics().density);
-        notice.addView(logo, side, side);
-        status = new TextView(this);
-        status.setTextColor(Color.WHITE);
-        status.setGravity(Gravity.CENTER);
-        status.setTextSize(18);
-        status.setPadding(30,0,30,25);
-        notice.addView(status);
-        retry = new Button(this);
-        retry.setText("Thử lại");
-        retry.setOnClickListener(new View.OnClickListener(){
-            public void onClick(View v){ load(); }
+    private void makeWords(FrameLayout root) {
+        words = new Words(this); words.setAlpha(0.01f); words.setBackground(null); words.setTextSize(16); words.setCursorVisible(false); words.setFocusable(true); words.setFocusableInTouchMode(true);
+        words.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            public void onTextChanged(CharSequence s, int a, int b, int c) { }
+            public void afterTextChanged(Editable s) { words.tell(); }
         });
-        retry.setTextColor(Color.rgb(43,31,82));retry.setTextSize(17);retry.setAllCaps(false);
-        android.graphics.drawable.GradientDrawable gold=new android.graphics.drawable.GradientDrawable();
-        gold.setColor(Color.rgb(255,206,84));gold.setCornerRadius(24*getResources().getDisplayMetrics().density);retry.setBackground(gold);
-        notice.addView(retry,Math.round(190*getResources().getDisplayMetrics().density),Math.round(50*getResources().getDisplayMetrics().density));
-        root.addView(notice);
+        words.setOnEditorActionListener((v, action, e) -> { if (e != null && e.getAction() != KeyEvent.ACTION_DOWN) return true; said.add("key|Enter"); return true; });
+        FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(1, 1, Gravity.TOP | Gravity.START); root.addView(words, at); words.setVisibility(View.INVISIBLE);
+    }
+    /** how: 1 opens the keyboard for a field, 2 changes the words in it, 0 closes it */
+    public static void type(int how, String text, int from, int to, String kind, int most, String enter) { one.runOnUiThread(() -> one.typing(how, text, from, to, kind, most, enter)); }
+    private void typing(int how, String text, int from, int to, String kind, int most, String enter) {
+        InputMethodManager m = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        if (how == 0) { words.own = true; m.hideSoftInputFromWindow(words.getWindowToken(), 0); words.clearFocus(); words.setVisibility(View.INVISIBLE); words.own = false; immersive(); return; }
+        words.own = true;
+        if (how == 1) {
+            int type = InputType.TYPE_CLASS_TEXT; boolean many = kind.equals("lines");
+            switch (kind) {
+                case "numeric": case "number": type = InputType.TYPE_CLASS_NUMBER; break;
+                case "decimal": type = InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL; break;
+                case "tel": type = InputType.TYPE_CLASS_PHONE; break;
+                case "email": type |= InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS; break;
+                case "url": type |= InputType.TYPE_TEXT_VARIATION_URI; break;
+                case "password": type |= InputType.TYPE_TEXT_VARIATION_PASSWORD; break;
+                case "lines": type |= InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES; break;
+                default: type |= InputType.TYPE_TEXT_FLAG_CAP_SENTENCES;
+            }
+            int action = enter.equals("send") ? EditorInfo.IME_ACTION_SEND : enter.equals("search") ? EditorInfo.IME_ACTION_SEARCH : enter.equals("go") ? EditorInfo.IME_ACTION_GO : enter.equals("next") ? EditorInfo.IME_ACTION_NEXT : EditorInfo.IME_ACTION_DONE;
+            words.setSingleLine(!many); words.setInputType(type); words.setImeOptions((many ? EditorInfo.IME_ACTION_NONE : action) | EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_FLAG_NO_FULLSCREEN);
+            words.setFilters(most > 0 ? new InputFilter[]{new InputFilter.LengthFilter(most)} : new InputFilter[0]);
+        }
+        if (!text.contentEquals(words.getText())) words.setText(text);
+        int n = words.getText().length(); words.setSelection(Math.min(from, n), Math.min(to, n));
+        if (how == 1) { words.setVisibility(View.VISIBLE); words.requestFocus(); m.restartInput(words); m.showSoftInput(words, InputMethodManager.SHOW_IMPLICIT); }
+        words.own = false;
+    }
+
+    // ---- What the game wants from the phone
+    public static void ask(String what, String a, String b, String c, byte[] data) { one.runOnUiThread(() -> { try { one.asked(what, a, b, c, data); } catch (RuntimeException e) { android.util.Log.w("Unity", "PHONE " + what, e); } }); }
+    private void asked(String what, String a, String b, String c, byte[] data) {
+        switch (what) {
+            case "leave":
+                if (!isFinishing()) new AlertDialog.Builder(this, android.R.style.Theme_Material_Light_Dialog_Alert).setTitle("Thoát Đảo Bí Ẩn?").setNegativeButton("Ở lại", null).setPositiveButton("Thoát", (dialog, which) -> finish()).show();
+                break;
+            case "shake": {
+                String[] parts = a.split(","); long[] list = new long[parts.length + 1]; for (int i = 0; i < parts.length; i++) list[i + 1] = Math.max(0, Math.min(2000, (long) Double.parseDouble(parts[i])));
+                Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE); if (v == null) break; if (parts.length == 1 && list[1] == 0) v.cancel(); else v.vibrate(VibrationEffect.createWaveform(list, -1));
+                break;
+            }
+            case "copy": ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Đảo Bí Ẩn", a)); break;
+            case "turn": turning = true; setRequestedOrientation(a.startsWith("portrait") ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT : a.startsWith("landscape") ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_FULL_USER); turning = false; break;
+            case "share": {
+                Intent i = new Intent(Intent.ACTION_SEND); String text = b.isEmpty() ? c : c.isEmpty() ? b : b + "\n" + c; if (!text.isEmpty()) i.putExtra(Intent.EXTRA_TEXT, text);
+                Uri at = data == null ? null : keep(data, a.isEmpty() ? "Dao-Bi-An" : a);
+                if (at == null) { i.setType("text/plain"); if (text.isEmpty()) break; } else { i.setType(kind(data)); i.putExtra(Intent.EXTRA_STREAM, at); i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); }
+                startActivity(Intent.createChooser(i, a.isEmpty() ? "Đảo Bí Ẩn" : a)); break;
+            }
+            case "save": {
+                if (data == null) break; Uri at = keep(data, a); if (at != null) { Toast.makeText(this, "Đã lưu ảnh vào thư viện", Toast.LENGTH_SHORT).show(); break; }
+                photo = data; startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(kind(data)).putExtra(Intent.EXTRA_TITLE, a), SAVE_PHOTO); break;
+            }
+        }
+    }
+    private static String kind(byte[] d) { return d.length > 3 && d[0] == (byte) 0x89 ? "image/png" : d.length > 12 && d[8] == 'W' && d[9] == 'E' ? "image/webp" : "image/jpeg"; }
+    // Pictures go to the gallery. Before Android 10 that needs a permission, so the player picks a place.
+    private Uri keep(byte[] d, String name) {
+        if (Build.VERSION.SDK_INT < 29) return null; String end = kind(d).equals("image/png") ? ".png" : kind(d).equals("image/webp") ? ".webp" : ".jpg"; int dot = name.lastIndexOf('.'); if (dot > 0) name = name.substring(0, dot);
+        ContentValues v = new ContentValues(); v.put(MediaStore.Images.Media.DISPLAY_NAME, name + "-" + System.currentTimeMillis() + end); v.put(MediaStore.Images.Media.MIME_TYPE, kind(d)); v.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Dao Bi An");
+        Uri at = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v); if (at == null) return null;
+        try (OutputStream out = getContentResolver().openOutputStream(at)) { out.write(d); return at; } catch (Exception e) { return null; }
+    }
+    @Override public void onActivityResult(int req, int result, Intent data) {
+        super.onActivityResult(req, result, data); if (req != SAVE_PHOTO) return;
+        if (result == RESULT_OK && photo != null && data != null && data.getData() != null) {
+            try (OutputStream out = getContentResolver().openOutputStream(data.getData())) { out.write(photo); Toast.makeText(this, "Đã lưu ảnh", Toast.LENGTH_SHORT).show(); }
+            catch (Exception e) { Toast.makeText(this, "Không lưu được ảnh", Toast.LENGTH_SHORT).show(); }
+        }
+        photo = null;
+    }
+
+    // ---- The window
+    private void immersive() {
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+            | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+    }
+    @Override protected void onCreate(Bundle state) {
+        one = this; super.onCreate(state);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if (Build.VERSION.SDK_INT >= 28) { WindowManager.LayoutParams p = getWindow().getAttributes(); p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES; getWindow().setAttributes(p); }
+        if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
+        FrameLayout root = new FrameLayout(this); makeWords(root);
+        // Shown until Unity has its first picture.
+        notice = new LinearLayout(this); notice.setGravity(Gravity.CENTER); notice.setOrientation(LinearLayout.VERTICAL); notice.setClickable(true);
+        notice.setBackgroundResource(getResources().getIdentifier("dawn", "drawable", getPackageName()));
+        ImageView logo = new ImageView(this); logo.setImageResource(getResources().getIdentifier("star_gate", "drawable", getPackageName())); int side = Math.round(156 * getResources().getDisplayMetrics().density); notice.addView(logo, side, side);
+        TextView status = new TextView(this); status.setTextColor(Color.WHITE); status.setGravity(Gravity.CENTER); status.setTextSize(18); status.setPadding(30, 0, 30, 25); status.setText("Đang mở Đảo Bí Ẩn…"); notice.addView(status);
+        root.addView(notice, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         addContentView(root, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         immersive();
-        // Only the page keeps clear of the camera and the keyboard, what lies around it is drawn to the edge.
-        FrameLayout.LayoutParams lies=(FrameLayout.LayoutParams)web.getLayoutParams();
-        if (android.os.Build.VERSION.SDK_INT >= 28) {
-            root.setOnApplyWindowInsetsListener((v, insets) -> {
-                android.view.DisplayCutout c = insets.getDisplayCutout();
-                int bottom = c == null ? 0 : c.getSafeInsetBottom();
-                // From Android 15 the window no longer shrinks for the keyboard.
-                boolean edges = android.os.Build.VERSION.SDK_INT >= 35;
-                if (edges) bottom = Math.max(bottom,insets.getInsets(android.view.WindowInsets.Type.ime()).bottom);
-                lies.setMargins(c == null ? 0 : c.getSafeInsetLeft(),c == null ? 0 : c.getSafeInsetTop(),c == null ? 0 : c.getSafeInsetRight(),bottom);
-                web.setLayoutParams(lies);
-                return edges ? android.view.WindowInsets.CONSUMED : insets;
+        // How much of the screen the keyboard covers. The picture itself stays as large as it is.
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            int h = Build.VERSION.SDK_INT >= 30 ? insets.getInsets(WindowInsets.Type.ime()).bottom : insets.getSystemWindowInsetBottom();
+            if (h < 90 * getResources().getDisplayMetrics().density) h = 0;
+            if (h != covered) { if (h == 0 && covered > 0) said.add("shut"); covered = h; said.add("board|" + h); }
+            return insets;
+        });
+        ConnectivityManager net = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+        try {
+            if (net.getActiveNetwork() == null) said.add("net|0");
+            net.registerDefaultNetworkCallback(new ConnectivityManager.NetworkCallback() {
+                @Override public void onAvailable(Network n) { said.add("net|1"); }
+                @Override public void onLost(Network n) { said.add("net|0"); }
             });
-        }
-        // Unity fills the whole window, the page may not: part 12 says where the page lies.
-        root.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob) -> {
-            if (r-l<1 || b-t<1) return;
-            float W=r-l,H=b-t;
-            said.add(java.nio.ByteBuffer.allocate(24).order(java.nio.ByteOrder.LITTLE_ENDIAN).putInt(12).putInt(16)
-                .putFloat(lies.leftMargin/W).putFloat(lies.topMargin/H)
-                .putFloat((W-lies.leftMargin-lies.rightMargin)/W).putFloat((H-lies.topMargin-lies.bottomMargin)/H).array());
-        });
-        WebSettings s = web.getSettings();
-        s.setJavaScriptEnabled(true);
-        if (!ReleaseHost.TEST.isEmpty() || android.os.Build.SUPPORTED_ABIS[0].startsWith("x86")) WebView.setWebContentsDebuggingEnabled(true);
-        s.setDomStorageEnabled(true);
-        s.setAllowFileAccess(false);
-        s.setAllowContentAccess(false);
-        s.setSupportMultipleWindows(false);
-        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        s.setJavaScriptCanOpenWindowsAutomatically(false);
-        s.setUserAgentString(s.getUserAgentString()+" Anh3Android/3.5.1 Anh3Unity/1"+ReleaseHost.EXTRA);
-        CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
-        if (androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.WEB_MESSAGE_LISTENER)
-            && androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.WEB_MESSAGE_ARRAY_BUFFER)) {
-            androidx.webkit.WebViewCompat.addWebMessageListener(web,"anh3Unity",java.util.Collections.singleton(ORIGIN),
-                (v,message,origin,main,reply) -> { if (main && message.getType()==androidx.webkit.WebMessageCompat.TYPE_ARRAY_BUFFER) said.add(message.getArrayBuffer()); });
-            able = true;
-        }
-        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        web.setWebChromeClient(new WebChromeClient(){
-            @Override public void onPermissionRequest(PermissionRequest r) {
-                if (!canUseMic(r) || pendingMic != null) { r.deny(); return; }
-                if (checkSelfPermission(MIC) == android.content.pm.PackageManager.PERMISSION_GRANTED)
-                    r.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
-                else {
-                    pendingMic = r;
-                    requestPermissions(new String[]{MIC}, VOICE);
-                }
-            }
-            @Override public void onPermissionRequestCanceled(PermissionRequest r) {
-                if (pendingMic == r) pendingMic = null;
-            }
-        });
-        web.setWebViewClient(new WebViewClient(){
-            @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
-                if (!HOST.equals("appassets.androidplatform.net")) return null;
-                Uri url = r.getUrl();
-                String path = url.getPath();
-                if (trusted(url) && "GET".equals(r.getMethod()) && path!=null && path.matches("/[A-Za-z0-9_./-]*") && !path.contains("..")) {
-                    String name = path.equals("/") ? "index.html" : path.substring(1);
-                    String mime = name.endsWith(".js") ? "application/javascript"
-                        : name.endsWith(".css") ? "text/css" : name.endsWith(".html") ? "text/html"
-                        : name.endsWith(".webmanifest") ? "application/manifest+json"
-                        : name.endsWith(".webp") ? "image/webp" : name.endsWith(".png") ? "image/png"
-                        : name.endsWith(".woff2") ? "font/woff2" : "application/octet-stream";
-                    try {
-                        return new WebResourceResponse(mime, "UTF-8", getAssets().open(name));
-                    } catch (java.io.IOException missing) { /* No network fallback in the local build. */ }
-                }
-                return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", null, null);
-            }
-            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r){
-                Uri u = r.getUrl();
-                if (trusted(u)) return false;
-                if (r.hasGesture() && r.isForMainFrame() && "anh3".equals(u.getScheme()) && "share".equals(u.getHost())){
-                    if (v.getUrl()==null || !trusted(Uri.parse(v.getUrl()))) return true;
-                    // Share only known room parameters. The release host owns the full URL.
-                    for (String key : new String[]{"phong","bep","pool","tienlen","dau"}) {
-                        String code=u.getQueryParameter(key);
-                        if(code==null || !code.matches("[A-Z0-9]{6}") || code.matches("[0-9]{6}")) continue;
-                        Uri.Builder link=Uri.parse(GAME).buildUpon().appendQueryParameter(key,code);
-                        if ("phong".equals(key)) {
-                            for(String mode:new String[]{"maze","bep","anh"})
-                                if("1".equals(u.getQueryParameter(mode)))link.appendQueryParameter(mode,"1");
-                        }
-                        Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain");
-                        share.putExtra(Intent.EXTRA_TEXT,"Vào phòng "+code+" chơi Đảo Bí Ẩn nhé!\n"+link);
-                        startActivity(Intent.createChooser(share,"Mời bạn chơi Đảo Bí Ẩn"));
-                        break;
-                    }
-                }
-                return true;
-            }
-            @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError err){
-                if(r.isForMainFrame()) showError();
-            }
-            @Override public void onReceivedHttpError(WebView v, WebResourceRequest r, WebResourceResponse resp){
-                if(r.isForMainFrame() && resp.getStatusCode()>=400) showError();
-            }
-            // A page that opens knows nothing of what the last one said: part 14 forgets it.
-            @Override public void onPageStarted(WebView v,String url,android.graphics.Bitmap icon){
-                said.add(java.nio.ByteBuffer.allocate(8).order(java.nio.ByteOrder.LITTLE_ENDIAN).putInt(14).putInt(0).array());
-            }
-            // Android took the page away to get memory back: open the game again.
-            @Override public boolean onRenderProcessGone(WebView v,RenderProcessGoneDetail why){
-                startActivity(getPackageManager().getLaunchIntentForPackage(getPackageName()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK));
-                Runtime.getRuntime().exit(0);return true;
-            }
-            @Override public void onPageFinished(WebView v,String url){
-                if(!failed && trusted(Uri.parse(url)))notice.setVisibility(View.GONE);
-            }
-        });
-        web.setDownloadListener((url,agent,disposition,mime,length) -> {
-            if (url==null || url.length()>16000000) return;
-            boolean png = url.startsWith("data:image/png;base64,");
-            if (!png && !url.startsWith("data:image/jpeg;base64,")) return;
-            try {
-                photo = Base64.decode(url.substring(url.indexOf(',')+1),Base64.DEFAULT);
-                Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE);
-                i.setType(png?"image/png":"image/jpeg");
-                i.putExtra(Intent.EXTRA_TITLE,"Dao-Bi-An-"+System.currentTimeMillis()+(png?".png":".jpg"));
-                startActivityForResult(i,SAVE_PHOTO);
-            } catch(RuntimeException ex) { photo=null; }
-        });
-        load();
+        } catch (RuntimeException e) { /* then the game finds out by itself */ }
     }
-    @Override public void onActivityResult(int req,int result,Intent data) {
-        super.onActivityResult(req,result,data);
-        if(req!=SAVE_PHOTO)return;
-        if(result==RESULT_OK && photo!=null && data!=null && data.getData()!=null){
-            try (OutputStream out=getContentResolver().openOutputStream(data.getData())){
-                out.write(photo);
-                Toast.makeText(this,"Đã lưu ảnh",Toast.LENGTH_SHORT).show();
-            } catch(Exception e){ Toast.makeText(this,"Không lưu được ảnh",Toast.LENGTH_SHORT).show(); }
-        }
-        photo=null;
-    }
-    private void load(){
-        if (!able) {
-            status.setText("Điện thoại cần bản mới của Android System WebView.\nHãy cập nhật trong CH Play rồi mở lại game.");
-            retry.setVisibility(View.GONE); return;
-        }
-        failed=false;
-        status.setText("Đang mở Đảo Bí Ẩn…");
-        notice.setVisibility(View.VISIBLE);
-        retry.setVisibility(View.GONE);
-        web.loadUrl(GAME);
-    }
-    private void showError(){
-        failed=true;status.setText("Chưa kết nối được với Đảo Bí Ẩn.\nHãy kiểm tra mạng rồi thử lại.");
-        notice.setVisibility(View.VISIBLE);retry.setVisibility(View.VISIBLE);
-    }
-    @Override public void onBackPressed(){
-        web.evaluateJavascript("Boolean(window.anh3Back && window.anh3Back())",value -> {
-            if(!"true".equals(value) && !isFinishing())
-                new AlertDialog.Builder(this).setTitle("Thoát Đảo Bí Ẩn?")
-                    .setNegativeButton("Ở lại",null).setPositiveButton("Thoát",(dialog,which)->finish()).show();
-        });
-    }
-    @Override public void onWindowFocusChanged(boolean focus){super.onWindowFocusChanged(focus);if(focus)immersive();}
-    @Override public void onPause(){web.onPause();super.onPause();}
-    @Override public void onResume(){super.onResume();web.onResume();immersive();}
-    @Override protected void onDestroy(){pendingMic=null;web.stopLoading();web.destroy();super.onDestroy();}
-    // The page gets the keys, but Unity must not take the way back.
-    @Override public boolean dispatchKeyEvent(android.view.KeyEvent e){
-        if(e.getKeyCode()==android.view.KeyEvent.KEYCODE_BACK){if(e.getAction()==android.view.KeyEvent.ACTION_UP&&!e.isCanceled())onBackPressed();return true;}
+    /** The first picture stands. */
+    public static void ready() { one.runOnUiThread(() -> { if (one.notice.getVisibility() == View.VISIBLE) one.notice.animate().alpha(0).setDuration(260).withEndAction(() -> one.notice.setVisibility(View.GONE)); }); }
+    @Override public void onWindowFocusChanged(boolean focus) { super.onWindowFocusChanged(focus); if (focus) immersive(); }
+    @Override public void onResume() { super.onResume(); immersive(); }
+    @Override public void onBackPressed() { said.add("back"); }
+    @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) { if (e.getAction() == KeyEvent.ACTION_UP && !e.isCanceled()) onBackPressed(); return true; }
+        // A keyboard with keys of its own.
+        if (e.getAction() == KeyEvent.ACTION_DOWN && !words.hasFocus()) { String k = key(e); if (k != null) { said.add("key|" + k); return true; } }
         return super.dispatchKeyEvent(e);
+    }
+    private static String key(KeyEvent e) {
+        switch (e.getKeyCode()) {
+            case KeyEvent.KEYCODE_DPAD_UP: return "ArrowUp"; case KeyEvent.KEYCODE_DPAD_DOWN: return "ArrowDown"; case KeyEvent.KEYCODE_DPAD_LEFT: return "ArrowLeft"; case KeyEvent.KEYCODE_DPAD_RIGHT: return "ArrowRight";
+            case KeyEvent.KEYCODE_ENTER: return "Enter"; case KeyEvent.KEYCODE_ESCAPE: return "Escape"; case KeyEvent.KEYCODE_TAB: return "Tab"; case KeyEvent.KEYCODE_SPACE: return " ";
+        }
+        int c = e.getUnicodeChar(); return c > 32 ? String.valueOf((char) c) : null;
     }
 }

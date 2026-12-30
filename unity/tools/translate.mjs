@@ -8,7 +8,8 @@ import {tmpdir,cpus} from 'node:os';
 import {join} from 'node:path';
 
 const run=promisify(execFile),channels=['POSITION','NORMAL','COLOR',...Array.from({length:8},(_,i)=>'TEXCOORD'+i)];
-const usual={position:'POSITION',normal:'NORMAL',color:'COLOR',uv:'TEXCOORD0'};
+// The last two are fixed too: the furniture lies in one mesh, see Store in Assets/Game/Parts.cs.
+const usual={position:'POSITION',normal:'NORMAL',color:'COLOR',uv:'TEXCOORD0',surf:'TEXCOORD6',batchId:'TEXCOORD7'};
 const wide={float:'.x',vec2:'.xy',vec3:'.xyz',vec4:''};
 // What each copy of a shape has of its own is read from a picture instead of a corner: a row
 // holds ACROSS numbers of four, as in Shape.Wide. Never from a StructuredBuffer: the chips of
@@ -92,7 +93,7 @@ function wrap(key,[vert,frag],copies,points){
    if(base==='instanceMatrix'){if(!buffers.includes('instanceMatrix'))buffers.push('instanceMatrix');mine.push([name,fromCopy('instanceMatrix','copy*4+'+name.at(-1))]);continue}
    if(isCopy(name,copies)){buffers.push(name);mine.push([name,fromCopy(name,'copy')+{float:'.x',float2:'.xy',float3:'.xyz',float4:''}[type]]);continue}
    if(/^gl_/.test(name)){lines.push(`    ${type} ${name} : ${name==='gl_VertexIndex'?'SV_VertexID':'SV_InstanceID'};`);continue}
-   const place=usual[name]||'TEXCOORD'+next++;if(!channels.includes(place))throw Error('Too many lists: '+name);places[name]=place;lines.push(`    ${type} ${name} : ${place};`)
+   const place=usual[name]||'TEXCOORD'+next++;if(next>6||!channels.includes(place))throw Error('Too many lists: '+name);places[name]=place;lines.push(`    ${type} ${name} : ${place};`)
   }
   if(buffers.length)lines.push('    uint copy : SV_InstanceID;');
   vert=vert.replace(open[0],'struct SPIRV_Cross_Input\n{\n'+lines.join('\n')+'\n};\n'+buffers.map(n=>`DEEP copies_${n};`).join('\n'));
@@ -102,7 +103,9 @@ function wrap(key,[vert,frag],copies,points){
  for(const src of [vert,frag])for(const [,type,name,n] of src.matchAll(/^(?:uniform\s+)?(float|float2|float3|float4|float4x4|Texture2D<float4>|Texture3D<float4>|TextureCube<float4>)\s+(\w+)(?:\[(\d+)\])?;/gm))uniforms[name]=(type.startsWith('Texture')?type.replace('<float4>',''):type)+(n?`[${n}]`:'');
  // Unity reads a picture as roughly as it can unless told otherwise. Places, bones and depths
  // need every digit: a computer always has them all, so only a phone shows the difference.
- const deep=(s,all)=>s.replace(/^(?:uniform )?Texture2D<float4> (\w+)/gm,(line,name)=>all||/ShadowMap|boneTexture/.test(name)?'DEEP '+name:line);
+ const deep=(s,all)=>s.replace(/^(?:uniform )?Texture2D<float4> (\w+)/gm,(line,name)=>all||/ShadowMap|boneTexture|batchingTexture/.test(name)?'DEEP '+name:line);
+ // The sides of a sky box have no smaller copies. Where two sides meet, a chip that looks for one draws a line of dots.
+ for(const [name,type] of Object.entries(uniforms))if(type==='TextureCube')frag=frag.replace(new RegExp(`\\b${name}\\.Sample\\((\\w+), ([^;]+)\\);`,'g'),`${name}.SampleLevel($1, $2, 0.0);`);
  const pass=s=>s.replace(/^uniform /gm,'');vert=deep(vert,true);frag=deep(frag,false);
  for(const [stage,src] of [['corners',vert],['dots',frag]]){
   if(/\b(RW)?(Structured|ByteAddress)Buffer\b/.test(src))throw Error('A phone cannot read a buffer in '+stage);

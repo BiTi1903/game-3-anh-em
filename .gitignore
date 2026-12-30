@@ -20,3 +20,5 @@ android/legacy/
 gha-creds-*.json
 
 __pycache__/
+unity/desk/bin/
+unity/desk/obj/

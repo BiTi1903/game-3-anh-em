@@ -2,6 +2,15 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 30/12/2026 · Tổ Ấm chạy hẳn trong app Unity (PR 191)
+
+- App Unity không còn trang web bên trong. Unity vẽ nhà 3D, giao diện, chữ, chạm, bàn phím và phát âm thanh. Luật chơi, giá và lưu tiến độ là cùng tệp `public/` với bản web, nên sửa bản web thì lần dựng app sau có theo. Cách làm ở `unity/THIET-KE.md`.
+- Trong app có sảnh, Thời trang và Tổ Ấm. Đăng nhập, giữ đăng nhập, lưu tiến độ, thăm nhà và chat dùng máy chủ hiện tại. Mật khẩu không được giữ trên máy.
+- Trong `public/`, `unity-view.js` là tệp chỉ chạy trong app. `nest-batch.js`, `nest-paint.js`, `nest-scene.js`, `nest-shade.js`, `render.js` có thêm nhánh cho app. Trình duyệt và APK hiện tại giữ nguyên.
+- Đã so giao diện của hơn 30 màn với bản web ở cả chiều dọc và ngang, so ánh sáng, bóng, màu, trời, cá voi và rồng với bản web, so từng tiếng, chơi thử hai người trên máy chủ thử.
+- Trên máy ảo Android 16, bằng cả bản cho chip điện thoại: vào sảnh, Tổ Ấm ngày và đêm, Trang trí, xoay ngang dọc, gõ bàn phím, nút trở về, ra màn hình chính rồi mở lại. App dùng khoảng 700 MB bộ nhớ. Đã sửa: app bị khóa ở chiều dọc, biểu tượng mặc định của Unity, màn tải đóng trước khi nhà vẽ xong trên máy chậm.
+- Chưa có trong app: ba đảo, phần trò chơi, nói chuyện bằng giọng. Chưa kiểm tra: điện thoại thật (độ mượt, nóng máy, nghe bằng tai), đăng nhập online thật trong app.
+
 ## 30/12/2026 · App Unity hết hồng trong Tổ Ấm (PR 190)
 
 - Trên máy dùng card đồ họa Mali (Vivo X300), Tổ Ấm trong app Unity bị phủ màu hồng. Những vật vẽ hàng loạt đọc vị trí từ một loại bộ nhớ mà card này không cho đọc lúc dựng hình. Nay vị trí nằm trong ảnh, máy nào cũng đọc được.
