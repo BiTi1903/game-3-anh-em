@@ -32,7 +32,7 @@ public static class Build
             }
             Debug.Log("Shader errors: " + bad);
             try { Phone(); } catch (Exception e) { Debug.LogException(e); }
-            try { Check(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)), "../Look")); } catch (Exception e) { Debug.LogException(e); }
+            if (Arg("-testServer", "") == "") try { Check(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)), "../Look")); } catch (Exception e) { Debug.LogException(e); }
             // An emulator reaches the computer it runs on without https.
             const string manifest = "Assets/Plugins/Android/AndroidManifest.xml"; if (Arg("-testServer", "") != "") { File.WriteAllText(manifest, File.ReadAllText(manifest).Replace("usesCleartextTraffic=\"false\"", "usesCleartextTraffic=\"true\"")); AssetDatabase.Refresh(); }
             if (Arg("-only", "") == "look") { EditorApplication.Exit(0); return; }
@@ -112,6 +112,9 @@ public static class Build
         // the workflow puts one into Look.
         foreach (string f in new[] { "/usr/lib/x86_64-linux-gnu/libatomic.so.1", "Look/libatomic.so.1" }) if (File.Exists(f) && dlopen(Path.GetFullPath(f), 0x102) != IntPtr.Zero) break;
         if (dlopen(Path.GetFullPath("Assets/Plugins/x86_64/libPuertsCore.so"), 0x102) == IntPtr.Zero) Debug.LogWarning("No PuertsCore");
+        // On newer Intel processors V8 locks its memory by thread: only the thread that starts V8 first, and threads made by
+        // that one, may write there. Each play below has a thread of its own, all made here, so V8 starts here.
+        new Script();
         foreach (string file in Directory.GetFiles("Look", "steps-*.js").OrderBy(f => f))
         {
             string steps = File.ReadAllText(file), wanted = null; var m = System.Text.RegularExpressions.Regex.Match(steps, @"^//\s*(\d+)x(\d+)@([\d.]+)\s+(\S*)\s+(\d+)"); float ratio = float.Parse(m.Groups[3].Value, System.Globalization.CultureInfo.InvariantCulture); int W = 0, H = 0;

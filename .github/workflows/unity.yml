@@ -201,7 +201,7 @@ jobs:
       made: ${{ env.LICENSED == 'true' && steps.what.outputs.args == '' }}
   play:
     needs: [what, build]
-    if: ${{ !cancelled() && (needs.what.outputs.again == 'yes' || needs.build.outputs.try == 'yes' || needs.build.outputs.made == 'true') }}
+    if: ${{ !cancelled() && (needs.what.outputs.again == 'yes' || needs.build.result == 'success' && (needs.build.outputs.try == 'yes' || needs.build.outputs.made == 'true')) }}
     env:
       # The app for players plays on the released server.
       LIVE: ${{ needs.what.outputs.again != 'yes' && needs.build.outputs.made == 'true' && 'live' || '' }}
