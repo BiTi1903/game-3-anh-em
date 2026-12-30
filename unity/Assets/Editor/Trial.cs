@@ -62,6 +62,9 @@ public static class Trial
         PlayerSettings.colorSpace = ColorSpace.Linear;
         Pictures();
         Pipeline();
+        // glTFast picks its shaders by the pipeline at the first import, and URP draws none of the built-in ones.
+        File.Copy(Home + "home.glb~", Home + "home.glb", true);
+        AssetDatabase.ImportAsset(Home + "home.glb", ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
         Scene();
         AssetDatabase.SaveAssets();
     }
@@ -134,15 +137,19 @@ public static class Trial
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Home + "home.glb") ?? throw new Exception("home.glb was not read");
         var home = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
         var glowing = new List<Renderer>();
+        var shaders = new HashSet<string>();
         int tris = 0;
         foreach (MeshRenderer r in home.GetComponentsInChildren<MeshRenderer>())
         {
             bool clear = r.name.StartsWith("glass"), lamp = r.name.StartsWith("lamp");
             r.shadowCastingMode = clear ? ShadowCastingMode.Off : ShadowCastingMode.On;
             if (lamp) glowing.Add(r);
+            foreach (Material m in r.sharedMaterials) shaders.Add(m.shader.name);
             tris += (int)r.GetComponent<MeshFilter>().sharedMesh.GetIndexCount(0) / 3;
         }
         if (tris < 1000000 || glowing.Count == 0) throw new Exception("The home is not complete: " + tris);
+        Debug.Log("Shaders: " + string.Join(", ", shaders));
+        if (shaders.Any(n => !n.StartsWith("Shader Graphs/"))) throw new Exception("URP cannot draw the home with " + string.Join(", ", shaders));
         Debug.Log($"Home: {tris} triangles, {home.GetComponentsInChildren<MeshRenderer>().Length} meshes");
 
         var sun = new GameObject("Sun").AddComponent<Light>();

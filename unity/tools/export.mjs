@@ -45,7 +45,8 @@ try{
  if(tris<1e6||day.sprites.length<6)throw Error('The home is not complete: '+tris);
  await mkdir(out,{recursive:true});
  const file=(name,data)=>writeFile(new URL(name,out),data),png=s=>Buffer.from(s.split(',')[1],'base64');
- await file('home.glb',glb(day));
+ // Unity leaves out a name that ends with ~. Trial.cs brings the home in once URP is set.
+ await file('home.glb~',glb(day));
  await file('sky_day.jpg',png(day.sky));await file('sky_night.jpg',png(night.sky));
  const worlds=day.sprites.filter(q=>q.far);if(worlds.length)await file('worlds.png',png(day.pictures.find(q=>q.name===worlds[0].pic).url));
  await file('home.json',JSON.stringify({sun:day.sun,moon:night.sun,lights:day.lights,worlds:worlds.map(({at,size,box})=>({at,size,box}))}));
