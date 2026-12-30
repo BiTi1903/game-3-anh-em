@@ -10,7 +10,9 @@ const to=process.argv[2]||'unity/Record',wanted=process.argv.slice(3);await mkdi
 const inject=()=>{
  window.unityBack=[];
  const queue=[],t=window.told={n:0,shapes:0,frames:0,left:0};let busy=false;
- async function go(){if(busy)return;busy=true;while(queue.length){const m=queue.shift();await fetch('/__unity',{method:'POST',body:m});t.left=queue.length}busy=false}
+ async function go(){if(busy)return;busy=true;// All that waits goes at once: one by one a slow machine would never be done.
+  while(queue.length){const some=queue.splice(0,200);await fetch('/__unity',{method:'POST',body:new Blob(some.flatMap(m=>[new Uint32Array([m.byteLength]),m]))});t.left=queue.length}
+ busy=false}
  window.anh3Unity={postMessage(m){t.n++;const u=new Uint32Array(m);for(let i=0;i<u.length;i+=2+u[i+1]/4){if(u[i]===1||u[i]===4)t.shapes++;if(u[i]===10)t.frames++}queue.push(m);t.left=queue.length;go()}}
 };
 const nestOpen={'/nest-page.js':[['ui.scene=nestScene(','window.nestUI=ui;ui.scene=nestScene(']]};
@@ -30,7 +32,7 @@ for(const [name,run] of Object.entries(steps)){
  if(wanted.length&&!wanted.includes(name))continue;
  const file=createWriteStream(`${to}/${name}.rec`),size=n=>{const b=Buffer.alloc(4);b.writeUInt32LE(n);return b};let bytes=0;
  await play(async g=>{
-  await g.page.route('**/__unity',r=>{const b=r.request().postDataBuffer();bytes+=b.length;file.write(size(b.length));file.write(b);return r.fulfill({status:204})});
+  await g.page.route('**/__unity',r=>{const b=r.request().postDataBuffer();bytes+=b.length;file.write(b);return r.fulfill({status:204})});
   const shot=async n=>{await g.page.waitForFunction(()=>!told.left,null,{timeout:120000});file.write(size(0xffffffff));file.write(size(Buffer.byteLength(n)));file.write(n);await g.page.screenshot({path:`${to}/${n}.page.png`,omitBackground:true})};
   await g.open();await g.calm(()=>told.shapes);await run(g,shot)
  },{inject,change:nestOpen});
