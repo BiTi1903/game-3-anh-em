@@ -1,13 +1,14 @@
-import {messageLine} from './stickers.js?v=870323b16aa2';
-import {festCode} from './nest-fest.js?v=870323b16aa2';
-import {linkCode} from './nest-links.js?v=870323b16aa2';
+import {messageLine} from './stickers.js?v=fb3bcb738bcf';
+import {festCode} from './nest-fest.js?v=fb3bcb738bcf';
+import {linkCode} from './nest-links.js?v=fb3bcb738bcf';
 
 const clock=at=>new Date(at).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
 // Keep existing rows and the place the player is reading while messages arrive
 // below, older ones load above or the oldest expire. Lobby and room sequences
 // are independent, even when message IDs coincide. `older` is asked for the page
 // before this one when the reader nears the top.
-export function chatFeed(feed,currentRoom,join,older=()=>{}){
+// A tap on the name of someone else calls `about` with the message.
+export function chatFeed(feed,currentRoom,join,older=()=>{},about){
  let version='',channel='';
  feed.addEventListener('scroll',()=>{if(feed.scrollTop<60&&feed.scrollHeight>feed.clientHeight)older()},{passive:true});
  return function draw(messages,me,address,force=false){
@@ -29,14 +30,20 @@ export function chatFeed(feed,currentRoom,join,older=()=>{}){
    if(!row){
     row=document.createElement('div');row.className=mine?'pMsg mine':'pMsg';row.dataset.id=id;
     if(!mine){
-     const name=document.createElement('b');name.textContent=m.name;row.append(name)
+     const name=document.createElement('b');name.textContent=m.name;
+     if(about&&m.from){
+      const who=document.createElement('button');who.type='button';who.className='pWho';
+      who.setAttribute('aria-label','Báo cáo hoặc chặn '+m.name);
+      const dots=document.createElement('i');dots.textContent='⋯';dots.setAttribute('aria-hidden','true');
+      who.append(name,dots);who.onclick=()=>about(m);row.append(who)
+     }else row.append(name)
     }
     const line=document.createElement('span');messageLine(line,m);
     const time=document.createElement('time');time.textContent=clock(m.at);row.append(line,time)
    }else previous.delete(id);
    if(row===place)place=place.nextSibling;
    else feed.insertBefore(row,place);
-   const action=row.querySelector('button');
+   const action=row.querySelector('.pJoinLink');
    if(offer&&!action){
     const b=document.createElement('button');b.type='button';b.textContent=m.roomCode===festCode?'Tới dự tiệc':m.roomCode===linkCode?'Xem lời mời':'Vào '+m.roomCode;
     b.className='pJoinLink';b.onclick=()=>join(m);row.append(b)

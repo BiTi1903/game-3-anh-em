@@ -1,6 +1,6 @@
 // Surfaces that only the ways over the lawn wear. nest-skins.js calls these like its own:
 // q is a brush on a canvas that covers two metres, a and b are the two colours.
-import {N,tau,tone,cells} from './nest-patterns.js?v=870323b16aa2';
+import {N,tau,tone,cells} from './nest-patterns.js?v=fb3bcb738bcf';
 const spots=(q,n,color,a,b,k)=>{const {c,rnd}=q;c.fillStyle=color;for(let i=0;i<n;i++){const r=a+(b-a)*rnd(),t=k*(.35+.65*rnd());q.wrap(rnd()*N,rnd()*N,r,()=>{c.globalAlpha=t;c.beginPath();c.ellipse(0,0,r,r*.7,0,0,tau);c.fill()})}c.globalAlpha=1};
 // Stones that fit into each other, each with a lit and a shaded side.
 function stones(q,a,b,n,joint,size=256){

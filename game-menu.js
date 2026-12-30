@@ -1,9 +1,10 @@
-import {symbol} from './symbols.js?v=870323b16aa2';
-import {turnMs} from './turn-clock.js?v=870323b16aa2';
-import {places} from './places.js?v=870323b16aa2';
-import {featureOf,isOpen,openLevel} from './journey.js?v=870323b16aa2';
-import {arenaMaps,bloomMapIds} from './arena-config.js?v=870323b16aa2';
-import {boards} from './fame-rules.js?v=870323b16aa2';
+import {symbol} from './symbols.js?v=fb3bcb738bcf';
+import {turnMs} from './turn-clock.js?v=fb3bcb738bcf';
+import {places} from './places.js?v=fb3bcb738bcf';
+import {featureOf,isOpen,openLevel} from './journey.js?v=fb3bcb738bcf';
+import {arenaMaps,bloomMapIds} from './arena-config.js?v=fb3bcb738bcf';
+import {boards} from './fame-rules.js?v=fb3bcb738bcf';
+import {playBuild} from './site.js?v=fb3bcb738bcf';
 const pictures={
  bloom:'<circle cx="13" cy="16" r="10" fill="#374475"/><path d="M15 6q3-8 8 0" stroke="#ffae30"/><path d="M7 15q0-4 4-5" stroke="white"/><path d="m21 6-3-3m5 0 1-2m0 6 3-1" stroke="#fa5a50"/>',
  guard:'<path d="M14 2.5 24 6v8q0 8-10 12Q4 22 4 14V6z" fill="#4fbf8b"/><path d="M14 21v-7" stroke="#fff6c9"/><path d="M14 15q-6.5 0-6.5-6 6.5 0 6.5 6m0-1q0-5.5 6.5-5.5 0 5.5-6.5 5.5" fill="#fff6c9" stroke-width="1.3"/>',
@@ -86,7 +87,7 @@ export function gameMenu(act,others,offline,user={}){
  };
  const cooks=others.filter(p=>p.cafe).length,garden=others.filter(p=>p.maze).length;
  const action=row('Hành động',card('map','Đấu súng','Pixel · '+arenaMaps.length+' bản đồ','aim')+card('bloom','Bom Hoa',bloomMapIds.length+' bản đồ')+card('maze','Mê cung',garden?garden+' bạn đang chơi':'Khám phá · Đua'));
- const friends=row('Chơi cùng bạn',card('cards','Tiến lên',offline?'Chơi với máy':'2–4 người')+card('pool','Bida',offline?'2 người · 1 máy':'2 người')+card('caro','Cờ caro','1 đấu 1'));
+ const friends=row('Chơi cùng bạn',(playBuild?'':card('cards','Tiến lên',offline?'Chơi với máy':'2–4 người'))+card('pool','Bida',offline?'2 người · 1 máy':'2 người')+card('caro','Cờ caro','1 đấu 1'));
  const shelf=(others.length===1?friends+action:action+friends)+
   row('Thư giãn',card('kitchen','Bếp',cooks?cooks+' bạn trong bếp':'Mở quán','cook')+
   card('guard','Vườn Hộ Vệ','80 màn · Vô tận')+card('colorFind','Tìm màu','Chơi một mình'))+
