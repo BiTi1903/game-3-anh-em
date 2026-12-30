@@ -65,6 +65,8 @@ function eventOf(C,type,f,o={}){
 }
 const offset=e=>{if(e.off)return e.off;const b=e.target?.box;if(!b)return [e.clientX,e.clientY];const [x,y]=undo(toScreen(b),e.clientX,e.clientY);return e.off=[x-b.bl,y-b.bt];};
 const say=(f,type,el,cancelable=true)=>fire(el,eventOf(PointerEvent,type,f,{cancelable,bubbles:!/enter|leave/.test(type)}));
+// A photo that is held is kept, as in a browser: the button that saves it is next to it.
+function savePhoto(img){for(let i=0,p=img.parentElement;p&&i<3;i++,p=p.parentElement){const a=p.querySelector('a[download]');if(a){a.click();return;}}}
 const targetOf=f=>{const h=holders.get(f.id)?.el;return h?.isConnected?h:null;};
 
 function enter(f,el){ // over and out, for whoever listens
@@ -96,7 +98,7 @@ export function finger(what,id,x,y,t,kind='touch',size=1){
     hot=swap(hot,chain(el),STATES.hover);press(el);
     enter(f,el);f.kept=say(f,'pointerdown',el);if(kind==='mouse'&&f.kept)f.md=fire(el,eventOf(MouseEvent,'mousedown',f,{detail:1}));
     f.roads=kind==='touch'?roads(el):[];if(f.first&&!f.range)rangeStart(f);
-    if(kind==='touch'&&f.first){f.long=setTimeout(()=>{if(fingers.get(id)===f&&!f.far&&!f.roll){f.longed=true;fire(targetOf(f)||f.el,eventOf(MouseEvent,'contextmenu',f,{button:2}));}},500);}
+    if(kind==='touch'&&f.first){f.long=setTimeout(()=>{if(fingers.get(id)===f&&!f.far&&!f.roll){f.longed=true;const on=targetOf(f)||f.el;if(fire(on,eventOf(MouseEvent,'contextmenu',f,{button:2}))&&on.localName==='img')savePhoto(on);}},500);}
     return;
   }
   if(!f){if(kind!=='mouse'||what!==2)return;const m=mouse;m.dx=x-m.x;m.dy=y-m.y;m.x=x;m.y=y;const el=hit(x,y);hot=swap(hot,chain(el),STATES.hover);enter(m,el);say(m,'pointermove',el);fire(el,eventOf(MouseEvent,'mousemove',m));return;}
