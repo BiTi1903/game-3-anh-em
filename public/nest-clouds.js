@@ -73,7 +73,7 @@ export function cloudField({group,low}){
    v.copy(camera.position).negate().setY(0).normalize();const against=clamp(v.dot(a2.copy(sun).setY(0).normalize())*.5+.5);
    uniforms.uEdge.value.setHex(n.sun).lerp(b.setHex(0xffcce6),.32).multiplyScalar((.18+.48*against**3)*(1-grey*.8)*mix(clamp(power*1.2),.16,night));
    uniforms.uHaze.value.setHex(n.low).lerp(b.setHex(n.sky),.25);uniforms.uFog.value.set(mix(58,14,n.fog),mix(.0062,.03,n.fog));uniforms.uTime.value=t%3600;uniforms.uNear.value=Math.min(16,far*.42);uniforms.uGain.value=1+.35*storm;uniforms.uPearl.value=(1-grey)*mix(.62,.08,night);
-   // Clear nights keep only a few, so that the universe stays open.
+   // Clear nights have none, so that the universe stays open.
    const amount=clamp((.62+.55*Math.max(grey,storm))*(1-.62*night*(1-grey)));
    for(const c of list){
     const fresh=c.age<0;if(fresh){form(c,n,season,camera);c.age=rnd()*.72*c.life+.14*c.life}
@@ -83,7 +83,7 @@ export function cloudField({group,low}){
     const u=c.age/c.life;let k=soft(clamp(Math.min(u,1-u)/.16));const want=clamp((amount-c.rank)*6+.5);c.here=fresh||c.here===undefined?want:c.here+(want-c.here)*(1-Math.exp(-dt*.12));k*=c.here;
     v.set(c.x,y,c.z).sub(camera.position);c.far=v.lengthSq();
     if(facing){const wide=c.size*.5/Math.sqrt(c.far),at=v.normalize().dot(facing);k*=1-.92*soft(clamp((at-Math.cos(wide+.09))/(1-Math.cos(wide+.09))*2.2))}
-    c.k=k*shown*mix(1,.4,night*(1-grey));c.at=y
+    c.k=k*shown*(1-soft(clamp(night*(1-grey)*1.15)));c.at=y
    }
    list.sort((p,q)=>q.far-p.far);let i=0;
    for(const c of list){if(c.k<.01)continue;spot.setXYZW(i,c.x,c.at,c.z,c.size);look.setXYZW(i,c.tile,c.flip,c.k,c.seed);i++}

@@ -48,7 +48,7 @@ export function nestTaps(app){
  }
  function unfit(){ui.before?.();ui.before=null;ui.fitted=false}
  const actions={
-  gaze(){app.gaze()},ungaze(){app.ungaze()},gazeEnd(){app.gazeEnd()},
+  gaze(){app.gaze()},ungaze(){app.ungaze()},gazeEnd(){app.gazeEnd()},signs(){app.signs()},signNext(){app.signStep(1)},signBack(){app.signStep(-1)},
   bridges(){openSheet('bridges',view.bridgeShop(ui.state));tone('more')},
   party:app.party,openParty:app.openParty,closeParty:app.closeParty,dance:app.dance,partyWorks:app.partyWorks,buyGala:app.buyGala,tryGala:app.tryGala,toStage:app.toStage,tray:app.toggleTray,trayTurn:app.swapTray,invite(b){app.invite(b.dataset.id)},
   shares(){shares_();tone('more')},allowNone(){ui.state.allow=[];remember();app.tellShare();tone('apply');shares_()},

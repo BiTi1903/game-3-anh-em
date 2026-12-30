@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js';
+import {plainSigns} from './nest-signs.js';
 // The universe around Tổ Ấm without a graphics chip: two paintings of everything that
 // nest-cosmos.js shows, one of the night and one of the day (scripts/nest-space.mjs draws
 // them), on a ball around the eye, with sharp stars and the planets in front of it.
@@ -15,13 +16,13 @@ export function painted({add,all,orbits,toward,renderer,rnd}){
  // The stars are small diamonds in one piece.
  for(let i=0;i<620;i++){const at=toward(rnd()*tau,rnd()*2.1-1.35).multiplyScalar(120),r=.12+.5*rnd()**5,side=new T.Vector3(0,1,0).cross(at).normalize().multiplyScalar(r),up=at.clone().cross(side).normalize().multiplyScalar(r),q=(a,b)=>p.push(at.x+side.x*a+up.x*b,at.y+side.y*a+up.y*b,at.z+side.z*a+up.z*b);q(1,0);q(-1,0);q(0,1);q(1,0);q(0,-1);q(-1,0)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.computeVertexNormals();
- const stars=add(new T.Mesh(g,plain({color:0xf2f5ff,transparent:true,depthWrite:false})),-8),square=new T.PlaneGeometry(1,1),worlds=[];
+ const stars=add(new T.Mesh(g,plain({color:0xf2f5ff,transparent:true,depthWrite:false})),-8),square=new T.PlaneGeometry(1,1),worlds=[],zodiac=plainSigns({add});
  let paper=null,art=null,wait=null,key='',ended=false,lost=false,shown='';
- const get=()=>wait||=Promise.all(['art/nest-night.webp','art/nest-day.webp','art/nest-worlds.webp'].map(load)).then(list=>{
+ const get=()=>wait||=Promise.all(['art/nest-night.webp','art/nest-day.webp','art/nest-worlds.webp','art/nest-signs.webp'].map(load)).then(list=>{
   if(ended)return;paper=document.createElement('canvas');paper.width=wide;paper.height=tall;
   const s=list[2].width/3,size=288,maps=new Map(),map=k=>{if(!maps.has(k)){const c=document.createElement('canvas');c.width=c.height=size;c.getContext('2d').drawImage(list[2],k%3*s,Math.floor(k/3)*s,s,s,0,0,size,size);maps.set(k,new T.CanvasTexture(c))}return maps.get(k)};
   for(const [k,at,size] of orbits){const o=add(new T.Mesh(square,plain({map:map(k),transparent:true,depthWrite:false})),-7);o.userData={at:at.clone().multiplyScalar(110),low:at.y<0};o.scale.setScalar(size*1.54);worlds.push(o)}
-  art=list
+  zodiac.figures(list[3]);art=list
  }).catch(()=>{lost=true});
  // Night and day run into each other in a few steps, and grey weather lies over both.
  function mix(n,dark){
@@ -36,13 +37,14 @@ export function painted({add,all,orbits,toward,renderer,rnd}){
   ready:()=>get(),
   // The paintings are on their way: a still view waits for them.
   get busy(){return !lost&&!shown},
-  update(n,{dark,camera}){
+  update(n,{dark,camera,lots}){
    if(!art){get();return}
    const bare=n.grey<.45;mix(n,dark);dome.visible=true;stars.visible=bare&&dark>.45;
    for(const o of worlds)o.visible=bare&&(o.userData.low||dark>.5);
    for(const o of [dome,stars])o.position.copy(camera.position);
    for(const o of worlds)if(o.visible){o.position.copy(camera.position).add(o.userData.at);o.lookAt(camera.position)}
-   const now=[key,stars.visible,bare,dark>.5].join();if(now!==shown){shown=now;renderer?.backdrop?.([dome,stars,...worlds])}
+   const here=!!lots&&bare;zodiac.show(here);if(here&&zodiac.place(lots))shown='';
+   const now=[key,here,stars.visible,bare,dark>.5].join();if(now!==shown){shown=now;renderer?.backdrop?.([dome,stars,...worlds,...zodiac.meshes])}
   },
   end(){ended=true;renderer?.backdrop?.([]);for(const o of all){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}}
  }

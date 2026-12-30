@@ -61,7 +61,7 @@ export function orbs({group,low,cpu,renderer}){
    show(sun.body,cpu?lit>.4?1:0:lit);show(moon.body,cpu?dark>.4?1:0:dark);
    if(sun.body.visible)place(sun.body,size,camera);if(moon.body.visible)place(moon.body,size,camera);
    shown=lit>.3||dark>.3;if(shown)facing.copy(centre).sub(camera.position).normalize();
-   deep.update(n,{t,dt,camera,px,still,sun:way.copy(centre).normalize(),dark:n.night*clamp(1.04-n.grey*.86)});
+   deep.update(n,{lots:open?lots:null,t,dt,camera,px,still,sun:way.copy(centre).normalize(),dark:n.night*clamp(1.04-n.grey*.86)});
    if(cpu)return;
    show(sun.haze,lit*.85);show(sun.rays,lit*.95);show(sun.flare,lit*(.13+.05*n.hot));show(moon.haze,dark*.5);
    const breath=still?0:Math.sin(t*.7);
@@ -76,12 +76,12 @@ export function orbs({group,low,cpu,renderer}){
    lights.update({t,dt,camera,night:polar,day:silk,season,still,lots});
    const under=here*Math.max(n.night*clamp(1.1-n.grey)*.85,(1-n.night)*clamp(1.1-n.grey)*(1-n.fog)*.4);
    deepest.update({t,dt,night:under,scale,still});stream.update({t,dt,show:under,still});
-   zodiac.update({t,dt,camera,night:here*Math.max(dark,lit*.8),still});
+   zodiac.update({t,dt,lots,night:here*Math.max(dark,lit*.8),still});
    springs.update({t,lots,night:n.night,dim:(1-.3*n.grey)*clamp(.35+n.power*.5),cold:n.cover,still})
   },
   // The colour that the aurora throws on the land, or null.
   get glow(){return lights?.glow||null},
-  moved(dx,dz){deepest?.moved(dx,dz);stream?.moved(dx,dz)},
+  moved(dx,dz){deepest?.moved(dx,dz);zodiac?.moved(dx,dz);stream?.moved(dx,dz)},
   get busy(){return !!deep.busy},
   ready:()=>deep.ready(),lost(){deep.lost?.();lights?.lost()},
   end(){deep.end();lights?.end();zodiac?.end();noise?.dispose();for(const o of all)o.traverse(q=>{if(!q.isSprite)q.geometry?.dispose();q.material?.map?.dispose();q.material?.dispose()})}
