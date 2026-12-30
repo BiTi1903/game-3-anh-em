@@ -64,7 +64,24 @@ public static class Build
         GraphicsSettings.defaultRenderPipeline = pipe;
         for (int i = 0; i < QualitySettings.names.Length; i++) { QualitySettings.SetQualityLevel(i, false); QualitySettings.renderPipeline = pipe; }
         EditorSceneManager.SaveScene(EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single), Made + "/Game.unity");
-        Shell(); AssetDatabase.SaveAssets(); AssetDatabase.Refresh();
+        Welcome(); Shell(); AssetDatabase.SaveAssets(); AssetDatabase.Refresh();
+    }
+
+    // Unity turns down some graphics chips by a list of its own, the Pixel 6 and all emulators
+    // among them, and then the app does not open at all. Whoever has Vulkan 1.1 may try.
+    static void Welcome()
+    {
+        try
+        {
+            Type kind = typeof(VulkanDeviceFilterLists); const System.Reflection.BindingFlags any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+            var list = (UnityEngine.Object)Activator.CreateInstance(kind, true); object one = new VulkanDeviceFilterData { vulkanApiVersionString = "1.1.0" };
+            var at = kind.GetProperty("vulkanDeviceAllowFilters", any); Type wants = at != null ? at.PropertyType : kind.GetField("vulkanDeviceAllowFilters", any).FieldType;
+            object all; if (wants.IsArray) { var a = Array.CreateInstance(typeof(VulkanDeviceFilterData), 1); a.SetValue(one, 0); all = a; } else { all = Activator.CreateInstance(wants); ((System.Collections.IList)all).Add(one); }
+            if (at != null) at.SetValue(list, all); else kind.GetField("vulkanDeviceAllowFilters", any).SetValue(list, all);
+            AssetDatabase.CreateAsset(list, Made + "/Chips.asset"); PlayerSettings.Android.androidVulkanDeviceFilterListAsset = (VulkanDeviceFilterLists)list;
+            Debug.Log("Chips: " + wants + " " + EditorJsonUtility.ToJson(list));
+        }
+        catch (Exception e) { Debug.LogException(e); }
     }
 
     // What the Java side needs: where the game lives, and the pictures of the first screen.
