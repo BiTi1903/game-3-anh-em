@@ -528,6 +528,20 @@ test('The sky changes by itself for everybody, never when switching modes',async
  }
 });
 
+test('Night covers the whole photo on the screen, and the file is as dark and sharper',async t=>{
+ // The first clear or cloudy night from now on, once it has come all the way.
+ const late=(()=>{for(let at=Date.now();;at+=60000){const q=airNow(openSky(),{now:at});if(!q.from&&(q.t>21||q.t<3)&&q.sky==='nang'&&airNow(openSky(),{now:at+90000}).sky==='nang')return at-Date.now()}})();
+ const p=await open(t,{width:844,height:390},{nest:stateOf(0)},page=>page.addInitScript(late=>{const now=Date.now.bind(Date);Date.now=()=>now()+late},late));
+ await press(p,'[data-do=extras]');await p.locator('.nsSheet button',{hasText:'Chụp ảnh'}).click();await still(p);
+ const boxes=()=>p.evaluate(()=>['.nsView','.nsAir'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return [r.x,r.y,r.width,r.height]})),[view,air]=await boxes();assert.deepEqual(air,view);
+ // The first frames still wait for the sky and the lamps.
+ await p.waitForTimeout(1500);
+ const screen=await p.evaluate(()=>{const c=document.querySelector('.nsView'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)n+=d[i]+d[i+1]+d[i+2];return {mean:n/(d.length/4),wide:c.width}});
+ await press(p,'[data-do=snapNow]');await p.locator('.nsShot').waitFor();
+ const file=await p.evaluate(async()=>{const i=document.querySelector('.nsShot');await i.decode();const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const g=c.getContext('2d');g.drawImage(i,0,0);const d=g.getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)n+=d[i]+d[i+1]+d[i+2];return {mean:n/(d.length/4),wide:c.width}});
+ assert.ok(Math.abs(file.mean/screen.mean-1)<.1,JSON.stringify([screen,file]));assert.ok(file.wide>screen.wide*2)
+});
+
 test('Every change is kept at once, and a full phone says so',async t=>{
  const p=await open(t,{width:390,height:844},{nest:{start:0,day:'x'}}),plan=async()=>(await saved(p)).nest.plan,home=async()=>{await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await press(p,'#nest');await p.waitForSelector('.nsDock button')};
  await press(p,'[data-mode=build]');await press(p,'[data-tab=roof]');await press(p,'[data-roof="4"]');assert.equal((await plan()).r[1],4);await home();assert.equal((await plan()).r[1],4);

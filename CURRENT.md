@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `01c009e`.
+Đối chiếu tới commit `b0a3616`.
 
 ## Đang chạy
 - Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 4 đặt ở T2 lên sân thượng, cấp 6 có phòng ở T3, cấp 9 có T4.
@@ -58,13 +58,13 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Tổ Ấm: sửa theo báo cáo đồ họa 30/12, chủ yếu cho máy không có card đồ họa: ảnh chụp đêm, mưa trong phòng, bật tắt đèn, thú bay, bóng đồ (PR 183). Chưa thử trên điện thoại thật.
 - Tổ Ấm: đảo nằm giữa vũ trụ cả ngày lẫn đêm, bỏ ruộng và núi bên dưới, camera ra xa hơn quanh hai đảo vườn (PR 178). Chưa thử trên điện thoại thật.
 - Tổ Ấm: nút **Thăm nhà**, **Mời kế bên**, tối đa bốn hàng xóm nối cầu, hủy được từ hai phía (PR 176). Chưa thử trên điện thoại thật và hai máy thật.
 - Tổ Ấm: xe hết bị nhân đôi khi có bạn, xe đang chạy hiện đúng số sao, xe đi vắng thì chỗ đậu trống, Pet nghỉ thì bạn thấy ngay (PR 177). Chưa thử bằng hai điện thoại thật.
-- Tổ Ấm: mỗi xe một tiếng kèn riêng theo phẩm. Chưa nghe bằng tai.
 - Tổ Ấm: cá voi dáng tròn, mắt to, thêm đàn cá heo hồng ngân hà, cá đuối bơi nhanh gần gấp đôi (PR 174). Hươu, kỳ lân, cáo, sư tử, cá đuối giữ hình cũ theo ý chủ game (PR 179). Camera ngắm thú hết giật, cá heo hết mờ (PR 182). Chưa thử trên điện thoại thật.
 - Tổ Ấm: nút đèn cả nhà tắt cả tháp, cửa sổ, cổng, lối đi và bật lại đủ mọi đèn (PR 173). Chưa thử trên điện thoại thật.
-- Tổ Ấm: vẽ gộp kính, dời nhà và xem thử mẫu nhà nhanh hơn, màu đậm hơn, mái sàn tường nổi khối, tháp sáng đều ban đêm, sửa sáu lỗi hình (PR 172). Chưa đo trên máy có card đồ họa và điện thoại thật.
+- Tổ Ấm: vẽ gộp kính, dời nhà và xem thử mẫu nhà nhanh hơn, màu đậm hơn, mái sàn tường nổi khối, tháp sáng đều ban đêm, sửa sáu lỗi hình (PR 172). Chưa đo trên máy có card đồ họa và điện thoại thật. Kéo **Dời cả nhà** cũng chưa thử trên điện thoại thật.
 - Tổ Ấm: cá đuối, sứa, cực quang không vẽ khi nằm ngoài khung hình, ngày tuyết rõ hơn, đèn chùm hết che đầu nhân vật (PR 171). Chưa thử trên điện thoại thật.
 - Tổ Ấm: dựng lại rồng bay ban ngày với vảy xếp lớp, bờm bay theo gió, móng giữ ngọc (PR 168). Chưa thử trên điện thoại thật.
 - Tổ Ấm: đi ra và đặt đồ lên hai đảo vườn trước cổng, đồ đi theo đảo khi lên cấp (PR 163). Chưa thử trên điện thoại thật.
@@ -94,7 +94,6 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Tổ Ấm: kệ Hồ bơi có bốn hồ bơi được thật, thêm 22 món đèn và trang trí. Chưa thử độ mượt trên điện thoại thật và hai người bơi cùng hồ bằng hai máy thật.
 - Tổ Ấm: ngồi vào đàn chọn một trong 23 bài rồi tự đánh, kệ Nhạc cụ có tám mẫu mới. Ngồi vào Bộ trống gõ tự do chín món. Bạn cùng nhà nghe được. Chưa nghe bằng tai, chưa đo độ trễ tiếng và chưa thử hai điện thoại thật.
 - Tổ Ấm: ngồi, nằm, nấu ăn, mở tủ, đu võng chạm đúng món đồ, có bục kê chân, chăn, đồ cầm tay. Chưa thử trên điện thoại thật và hai máy thật.
-- Tổ Ấm: sáu siêu xe đắt nhất, ba xe vàng và ba xe kim cương, cửa mở, lửa ống xả. Chưa thử trên điện thoại thật, tiếng máy chưa nghe bằng tai.
-- Tổ Ấm: **Dời cả nhà** tới, lùi, trái, phải, 100 vàng mỗi ô, xem trước rồi mới trả. Chưa thử kéo nhà trên điện thoại thật.
+- Tổ Ấm: sáu siêu xe đắt nhất, ba xe vàng và ba xe kim cương, cửa mở, lửa ống xả. Chưa thử trên điện thoại thật, tiếng máy và kèn riêng từng xe chưa nghe bằng tai.
 - Tổ Ấm: bảy mẫu nhà trọn bộ, mới thêm Long Cung Đại Dương và Thiên Cung Phượng Hoàng có mái cử động. Chưa thử độ mượt trên điện thoại thật, hai nhà mới nặng hơn cung điện hoàng gia khoảng 45%.
 - [Sảnh Danh Vọng](docs/modules/fame.md) có bốn bảng riêng của ba đảo và Tổ Ấm. Chưa mở nạp nên để trống vị trí VIP, chưa hiển thị bảng VIP.

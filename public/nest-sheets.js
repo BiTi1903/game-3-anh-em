@@ -68,7 +68,8 @@ export function nestSheets(app){
   }else{
    beforeSky={goal:{...scene.goal},out:scene.view.out};
    scene.live(ui.mode==='walk',false);scene.set({out:true});
-   scene.frameAll({yaw:.16,pitch:.12,y:6.8,dist:app.wide()?25:33})
+   // The roof takes the lowest third, however tall the house is, and the rest is sky.
+   scene.frameAll({yaw:.16,pitch:.12,y:8.8+Math.max(0,scene.crest-7)*.7,dist:app.wide()?28:36})
   }
   const button=find('[data-do=skyView]');
   button.setAttribute('aria-pressed',!!beforeSky);

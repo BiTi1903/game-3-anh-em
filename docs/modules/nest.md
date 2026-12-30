@@ -2,7 +2,7 @@
 
 Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm nhà bạn.
 
-Đối chiếu tới commit `01c009e`.
+Đối chiếu tới commit `b0a3616`.
 
 ## Luồng chính
 - Trong Trang trí, `visitShelf` tìm đồ cùng nhóm trên tầng đang mở. `framePiece` chiếu tám góc của món đã xoay, nghiêng và đổi cỡ vào phần màn hình còn lại sau khi mở bảng. Giữ góc rộng để nối hàng rào. Nhấn giữ để kéo giữ nguyên vị trí dưới ngón tay.
@@ -19,7 +19,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - `room()` trong `nest-camera.js` đo khoảng trống sau lưng nhân vật. Vướng tường, tủ cao hay cây thì camera tiến lại gần, chật quá thì nhìn từ trên xuống. Đèn treo giữa camera và nhân vật được ẩn tạm (`clearView` trong `nest-scene.js`).
 - Cần gạt đi bộ nằm trong `nest-outing.js`, hiện ở cả góc thứ ba và góc thứ nhất. `walkBy` nhận hướng, `stroll` trong `nest-scene.js` đưa nhân vật đi, trượt dọc tường, tự lệch vào cửa và lên cầu thang.
 - **Xây tầng trên**. Cấp nhà 3 mở T2, cấp 6 mở T3, cấp 9 mở T4 (`nest.tall.four`). Trong **Xây nhà → Phòng**, nút T bên trái chuyển vòng qua các tầng. Vẽ phòng trên diện tích sàn dưới, chỉ nhô ra tối đa một ô. Đặt cầu thang ở tầng xuất phát bằng **Trang trí → Cầu thang**. Mở **Thêm → Cách chơi** để xem hướng dẫn.
-- Kệ **Cầu thang** hiện sau Kho từ khi mở T2. Bốn mẫu mới cũng có trong **Phòng khách**. `levelForFloor(f)` đọc cấp từ bảng nhà. Thẻ cầu thang và bộ lọc **Mua được** tính theo tầng xuất phát đang chọn, kể cả khi mua thêm một mẫu đã có. Trên tầng cao nhất, thẻ chỉ cách đặt ở tầng dưới.
+- Kệ **Cầu thang** hiện sau Kho từ khi mở T2. Bốn mẫu mới cũng có trong **Phòng khách**. `levelForFloor(f)` đọc cấp từ bảng nhà. Thẻ cầu thang và bộ lọc **Mua được** tính theo tầng xuất phát đang chọn, kể cả khi mua thêm một mẫu đã có. Trên tầng cao nhất, thẻ chỉ cách đặt ở tầng dưới. Ở kệ Phòng khách, cầu thang chỉ đứng đầu khi cấp nhà xây được T2 mà chưa có cầu nào, còn lại nằm cuối.
 - `isStair(id)` nhận cả mẫu gỗ cũ trong Phòng khách và các mẫu thuộc kệ `thang`. Dùng chung hướng xoay 90°, lỗ sàn 1 × 3 ô, chừa một ô ở mỗi đầu. `stairSite` ưu tiên chỗ có sàn và lối trống ở cả hai tầng. `walkways` xét vật cản trước khi nối tầng. Sau khi thêm mẫu vào cuối bảng giá, dựng lại ảnh kệ bằng `node scripts/build-nest-art.mjs thang`.
 - Vẽ phòng gọi `meetRoom`: cạnh cách phòng bên 1 ô hoặc lấn 1 ô thì tự khớp vào tường phòng đó, tường chung sáng màu cam. `meetWall` kéo đầu tường thêm 1 ô khi sắp chạm tường khác. `tileFor` trong `nest-draft.js` lấy sàn sát bên, trừ khi người chơi đã chọn mẫu (`ui.follow`).
 - Công cụ **Nối** (`pull` trong `nest-draft.js`): `stretch` lấy đoạn tường thẳng giữa hai nơi, `freeWay` cho biết dời được bao xa và vì sao dừng, `pushWall` dời tường kèm cửa, tranh, giấy và sàn. Đồ nằm trên đường thu nhỏ vào kho. Chạm tường giữa hai phòng thì `openUp` bỏ đoạn đó.
@@ -46,7 +46,11 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Bóng chân đồ nằm trong alpha của `lampPicture`. Ngoài sàn, `grounded` trong `nest-paint.js` cũng làm tối phần chân của đồ và tường theo bóng đó. Tường được hỏi qua `screens()` để vẽ nhanh, `lamped()` chỉ làm mềm mép sáng ở nơi có tường chắn.
 - `stuff` thêm vân gỗ và lớp sợi vải theo độ nhám ghi trong `surf` (`wood` 0,58, `cloth` 1), chỉ ở mức hình có `MeshStandardMaterial`. Màu trắng bị giữ dưới mức cháy bởi `calmWhite`. Kính (`pane`) đậm dần khi nhìn xiên.
 - Quầng sáng của món theo mùa ngoài sân rộng hơn nửa mét: phải để `depthTest` và cách tường nhà 0,75 m, không thì sáng xuyên vào phòng.
-- Máy không có GPU: `gardenShade` trong `nest-build.js` vẽ bóng mềm dưới đồ ngoài sân bằng một lưới chung, dựng lại trong `light()`.
+- Máy không có GPU: `gardenShade` trong `nest-build.js` vẽ bóng mềm dưới đồ, mỗi tầng một lưới và một lưới cho sân, dựng lại trong `light()`. Tầng nào ẩn thì `showPatches` ẩn bóng của tầng đó.
+- Máy không có GPU: `nest-veil.js` tô tối ban đêm thẳng lên khung vẽ sau mỗi khung hình (`air.shade`), chừa sáng quanh đèn đang bật. Đừng đổi thành một lớp canvas chồng lên trên, cách đó làm mất 30 đến 45% số khung hình. Mưa, tuyết, sương là lớp DOM, cắt bỏ phần phòng bằng `clip-path`. Đổi đèn hoặc phòng thì gọi `air.stir()`, nếu không quầng sáng đứng yên.
+- Ảnh chụp trên máy không có GPU: `still(scale)` vẽ lại ở cỡ lớn hơn rồi `air.print` thêm đêm và thời tiết. Thêm hiệu ứng vào màn hình thì thêm cả ở `print`, nếu không ảnh khác màn hình.
+- Vân có `userData.fine` (ngói mái) được bộ vẽ CPU đổi sang bản thu nhỏ khi ở xa để hết lấm tấm. Lưới đặt đồ có nét xanh đậm trên tuyết và nền nhạt, nét trắng trên cỏ (`inkGrid`).
+- Thẻ của món màu quá nhạt có viền mờ nhờ lớp `faint`, danh sách nằm trong `nest-view.js`. Thêm món trắng thì thêm vào đó.
 - Lên cấp mà đất rộng ra thì `newLand` trong `nest-sheets.js` tô sáng phần đất mới 6 giây.
 - Trong nước không có bóng dưới chân: `now.dry` chỉ đúng lúc đi trên bờ, `nest-scene.js` đọc để ẩn `actor.disc`.
 - `openSpot` trong `nest-hands.js` nhớ điểm đã xét. Bỏ phần nhớ này thì máy tự bày sân có hồ lớn chạy rất lâu. `hopeless` bỏ qua chỗ chắc chắn vướng trước khi gọi `settle`: `settle` mà dời món xa hơn `slip` thì phải tăng `slip`. Hàng rào và cầu thang luôn được thử.
@@ -168,7 +172,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Chỉ cá voi và cá heo có dáng đồ chơi (mắt to, miệng cười, má hồng, màu sáng), bật bằng `CHEEK` trong `skinF`. Chủ game đã chọn giữ hươu, kỳ lân, cáo, sư tử và cá đuối theo mẫu cũ, nên đổi phần dùng chung trong `nest-nebula.js` phải nằm trong `#ifdef CHEEK`. Bụng nhạt là `BELLY`, lụa mờ ở gốc vây là `LATE`.
 - Camera ngắm thú lấy hướng đứng từ `aside()` trong `nest-flyway.js` (trung bình một đoạn dài), không lấy thẳng hướng vuông góc tại một điểm, vì chỗ đường bay cong camera sẽ bị quăng. Đường bay phía sau nhà được làm mềm bằng `eased()` khi có nhà nằm sâu hơn các nhà khác. Sau `air.tick()` phải gọi `rig.after()`, nếu không camera chậm hơn thú một khung hình và hình bị rung.
 - Cá heo chỉ trong suốt lúc hiện và mất. Trời nhiều mây, tuyết, hoàng hôn vẫn vẽ đặc. Sứa, cá đuối, hạc ở sát camera thì tự nhường chỗ (`near` trong `nest-marvels.js`).
-- Lời mời ngắm (`nest-gaze.js`) hỏi `scene.rare`, camera đi bằng `watch()` trong `nest-camera.js`: góc của người chơi giữ nguyên bên dưới nên hết đợt là về đúng chỗ cũ. Không hiện khi đang lái, sửa nhà, mở bảng, chụp ảnh hay học.
+- Lời mời ngắm (`nest-gaze.js`) hỏi `scene.rare`, camera đi bằng `watch()` trong `nest-camera.js`: góc của người chơi giữ nguyên bên dưới nên hết đợt là về đúng chỗ cũ. Không hiện khi đang lái, sửa nhà, mở bảng, chụp ảnh hay học. Lời mời chờ khi dòng thông báo `#toast` còn hiện. Có nhà nằm sau đầu rồng hoặc cá voi thì `behind` trong `nest-beasts.js` hạ camera xuống.
 - Món biết bay (`fly` trong `rides`) không xuyên nhà: `mayFly()` chỉ cho qua khi cao hơn `host.tall()`, là đỉnh thật của mái, cây và nhà bên. Dưới mái (`d.under`) thì lướt thấp ra bằng cửa rồi mới bay lên, và chỉ hạ xuống chỗ không có mái.
 
 - Cá voi đi theo bảng `pod`: mẹ, hai con nhỏ, một con lớn. Màu `veil` và `halo` trong mẫu là dấu cho shader vẽ dải sáng và vòng bụi sao, không phải màu thật. Đổi `v`, `c` trong `flights` thì xem lại `.28` trong `flightAt` và khoảng ngẫu nhiên trong `passAt`, hai lượt bay không được chồng nhau.
@@ -262,7 +266,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-beauty.js` | Nhà đẹp: hỏi và thả tim khi thăm nhà, bảng tuần này và tuần trước | `beautySheet` `nestBeauty` |
 | `public/nest-birds.js` | Chim nhỏ đậu hàng rào ban ngày, bay lên khi có người tới gần. | `birds` |
 | `public/nest-body.js` | Tay với tới một điểm, tư thế ngồi và nằm, chuyển tư thế từ từ, chăn, ghế bập bênh | `joints` `reach` `repose` `rocks` `rock` `doze` `easer` `tuckIn` `breathe` |
-| `public/nest-build.js` ~800 | Dựng tường, sàn, mái, đảo | `freeGroup` `wallSides` `tallRule` `buildWalls` `buildFloor` `railEdges` `recolour` `forgetRoofs` `buildRoof` `buildCeiling` `buildIsland` `islandSteps` `gardenShade` `lampPicture` và 3 tên khác |
+| `public/nest-build.js` ~800 | Dựng tường, sàn, mái, đảo | `freeGroup` `wallSides` `tallRule` `buildWalls` `buildFloor` `railEdges` `recolour` `forgetRoofs` `buildRoof` `buildCeiling` `buildIsland` `islandSteps` `lampOf` `gardenShade` và 4 tên khác |
 | `public/nest-camera.js` | Hai camera của Tổ Ấm: kéo, chụm, trượt, đi theo, tránh tường và nhìn thẳng từ trên xuống lúc Tele | `turn` `slope` `under` `damp` `bulky` `room` `nestCamera` |
 | `public/nest-cars.js` | Dựng San Hô GT, Thủy Triều S và xe bay Cực Quang cùng huy hiệu đảo, khoang lái, bánh và quạt nâng | `tourers` |
 | `public/nest-chores.js` | Việc trong nhà và ngoài sân: đọc, nấu, tưới cây, chải đầu | `chores` |
@@ -362,7 +366,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-rift.js` | Cổng không gian: vết rách trên trời không khung, bên trong là thiên hà, có tia sáng bị hút vào | `rift` |
 | `public/nest-rim.js` | Cây, hàng rào, cổng, đèn tự lớn ở mép đất theo cấp nhà và kiểu mái. | `rimLights` `growRim` |
 | `public/nest-rise.js` | Báo nhà lên cấp được, pháo hoa khi nâng và dẫn tới những gì cấp mới mở | `riseOf` `nestRise` |
-| `public/nest-river.js` | Dải ngân hà chảy quanh dãy nhà, chỗ của từng con thú trên đó, ban ngày là suối mây cầu vồng | `river` |
+| `public/nest-river.js` | Dải ngân hà chảy quanh dãy nhà, chỗ của từng con thú trên đó, ban ngày là suối mây cầu vồng | `simpleAnimal` `river` |
 | `public/nest-rooms.js` | Đơn khách: nhận, giao, về nhà | `nestRooms` |
 | `public/nest-rows.js` | Hàng rào nối cột vào cột, nối thêm đoạn, nắn hàng đã đặt lệch | `rows` `isRow` `postsOf` `joints` `join` `hinge` `swing` `extend` `mend` |
 | `public/nest-rules.js` ~500 | Luật nhà: `nestState`, `encode`/`decode` bản vẽ, phòng, điểm ấm cúng, `validNest` cho máy chủ | `cell` `edge` `lotOf` `emptyHome` `addItem` `setWall` `setTile` `encode` `draft` `placed` `freeSkin` `usedIn` `bySquare` `counted` và 47 tên khác |
@@ -397,6 +401,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-treats.js` | Mẫu 3D của đợt đồ đặc biệt thứ hai: đèn, lò sưởi, vách bể cá, vòm hoa, đài nhạc nước | `treats` |
 | `public/nest-trial.js` | Xem thử mẫu tường, sàn, mái, cửa trước khi mua | `nestTrial` |
 | `public/nest-use.js` | Món nào dùng để làm gì, nút cạnh nhân vật, tắt đèn cả nhà | `useOf` `isQuiet` `offerOf` `nearestOf` `switchAll` `nestUse` |
+| `public/nest-veil.js` | Đêm, sương, mưa và tuyết cho máy không có card đồ họa: quầng sáng quanh đèn, không rơi trong phòng, vẽ được cả vào ảnh chụp | `blocks` `around` `veil` |
 | `public/nest-view.js` ~600 | HTML của bảng đồ, cửa hàng, đơn, trời và mùa | `medal` `icon` `money` `gold` `purse` `starRow` `petFace` `across` `shelves` `buildCells` `thumb` `skinCells` `tabsOf` `onShelf` và 64 tên khác |
 | `public/nest-vip.js` | Khách quý: hạng, đơn khó, cách mở | `everyday` `ranks` `reach` `ruleNames` `vipJobs` `starsOf` `rankOpen` `ordersOf` `orderOpen` `vipAllowed` |
 | `public/nest-visits.js` ~300 | Tìm bạn, thăm nhà, nhà bên cạnh và cây cầu | `nestVisits` |
@@ -421,7 +426,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `worker/nest-hearts.js` | Nhận tim, đếm tim trong tuần và xếp hạng nhà | `heartVisit` |
 | `worker/nest-links.js` | Máy chủ của Hàng xóm: lời mời, liên kết, hủy, thời gian chờ và báo cho người kia | `linksAround` `settledIds` `linkVisit` |
 | `worker/nest-live.js` | Máy chủ: ai đang ở nhà nào, chuyển tư thế cho người nhìn thấy | `openNest` `NestStreet` |
-| `scripts/check-nest.mjs` ~1400 | Trình duyệt: xây, bày, đơn, hướng dẫn, thăm nhà |  |
+| `scripts/check-nest.mjs` ~1500 | Trình duyệt: xây, bày, đơn, hướng dẫn, thăm nhà |  |
 | `tests/nest-basins.test.mjs` | Bơi không ra khỏi nước, nhảy một lần rồi nổi lên, né phao, tốc độ chỉnh được |  |
 | `tests/nest-batch.test.mjs` | Gộp lượt vẽ đồ đạc |  |
 | `tests/nest-body.test.mjs` | Ngồi, nằm, với tay, bục, mở tủ, cầm đồ thật |  |
@@ -448,6 +453,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `tests/nest-street.test.mjs` | Cầu sang nhà bạn |  |
 | `tests/nest-tops.test.mjs` | Đo mặt để đồ trên mẫu 3D, treo tường, cửa và cửa sổ không đè nhau, tính cửa từng cái, món miễn phí |  |
 | `tests/nest-use.test.mjs` | Cách dùng từng món, việc trong nhà, tắt đèn cả nhà |  |
+| `tests/nest-veil.test.mjs` | Vùng che của các phòng khi trời mưa, tuyết và đêm |  |
 | `tests/nest-weather.test.mjs` ~300 | Giờ, mùa, thời tiết |  |
 | `tests/nest-yard.test.mjs` | Lối đi tự nối và lối đi tự vẽ, mẫu sân vườn, đèn và khoảnh vườn. |  |
 | `tests/nest.test.mjs` ~400 | Luật nhà, giá, kiểm tra phía máy chủ |  |

@@ -116,7 +116,9 @@ export const across=6,rareAcross=4;
 export const shelves=Object.fromEntries([...cats.map(([k])=>k),...sets.map(q=>q.id)].map(k=>[k,Object.keys(items).filter(id=>items[id].cat===k)]));
 export const buildCells=[...openings.map((o,i)=>'o'+i).slice(1),...roofs.map((_,i)=>'r'+i)];
 const cellAt=(n,total,wide=across)=>{const rows=Math.ceil(total/wide);return 'background-size:'+wide*100+'% '+rows*100+'%;background-position:'+(n%wide)/(wide-1)*100+'% '+(rows>1?Math.floor(n/wide)/(rows-1)*100:0)+'%'};
-export const thumb=id=>{const {cat}=items[id];return '<i class="nsThumb" style="background-image:url(art/nest-'+cat+'.webp);'+cellAt(shelves[cat].indexOf(id),shelves[cat].length,placeOf(id)?rareAcross:across)+'"></i>'};
+// White or thin pieces that would melt into the pale card get a soft outline there.
+const faint=new Set('telescope lamparc fairy flags postlamp caumay sprinkler splanet ystreet cloudsofa bedcloud fridge wallcab bathtub toilet mirrorbath paint4 aircon rugstripe rugheart rugcloud rugflower bunny fence fountain stones gcloud hrug wspa wcabana'.split(' '));
+export const thumb=id=>{const {cat}=items[id];return '<i class="nsThumb'+(faint.has(id)?' faint':'')+'" style="background-image:url(art/nest-'+cat+'.webp);'+cellAt(shelves[cat].indexOf(id),shelves[cat].length,placeOf(id)?rareAcross:across)+'"></i>'};
 const part=key=>'<i class="nsThumb" style="background-image:url(art/nest-build.webp);'+cellAt(buildCells.indexOf(key),buildCells.length)+'"></i>';
 // Papers, floors and grounds share one sheet. Drawing them in the browser takes
 // a phone several seconds.
@@ -138,7 +140,7 @@ const shelvesOf=(kind,job)=>{const first=firstOf(kind,job);return [...first,...[
 // `ask` is a kind the guest still misses: it comes first.
 const onSale=(tab,{state,placed,job,ask})=>
  tab==='thang'?['stairs',...shelves.thang]:
- tab==='khach'&&!job?(state.level>=levelForFloor(1)?[...shelves.thang,...shelves.khach]:[...shelves.khach,...shelves.thang]):
+ tab==='khach'&&!job?[...shelves.khach,...shelves.thang]:
  tab==='kho'?Object.keys(items).filter(id=>(state.own[id]||0)>(placed[id]||0)).sort((a,b)=>!!placeOf(b)-!!placeOf(a)):
  tab==='can'?Object.keys(items).filter(id=>lent(job,id)&&items[id].tags.some(t=>job.needs[t])).sort(finer).sort((a,b)=>items[b].tags.includes(ask)-items[a].tags.includes(ask)||(items[b].style===job.like)-(items[a].style===job.like)):
  [...shelves[tab]||[],...tab[0]==='@'||whole.includes(tab)?Object.keys(items).filter(id=>items[id].cat!==tab&&onShelf(tab,id)&&(job?lent(job,id):!placeOf(id))):[]];
@@ -150,7 +152,10 @@ export const listOf=(tab,seen)=>{
  const list=onSale(tab,seen);
  if(tab==='can')return list;
  if(tab==='kho')return list.sort((a,b)=>items[b].tier-items[a].tier||cheap(a,b));
- return list.sort((a,b)=>tab==='khach'&&isStair(b)-isStair(a)||(priced(tab)?cheap(a,b):finer(a,b)))
+ // In Phòng khách stairs come first while the home can have some and has none, and last
+ // otherwise: they have a shelf of their own.
+ const steps=tab!=='khach'?0:seen.state.level>=levelForFloor(1)&&!Object.keys(seen.state.own).some(id=>seen.state.own[id]>0&&isStair(id))?1:-1;
+ return list.sort((a,b)=>steps*(isStair(b)-isStair(a))||(priced(tab)?cheap(a,b):finer(a,b)))
 };
 // A dot on a shelf or a tool: something new is in there. `hot` is a rare piece within reach.
 const dot=(is,hot)=>is?'<em'+(hot?'':' class="nsDotNew"')+'></em>':'';

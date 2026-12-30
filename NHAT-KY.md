@@ -2,6 +2,17 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 30/12/2026 · Tổ Ấm: sửa theo báo cáo đồ họa (PR 183)
+
+- Phần lớn lỗi chỉ có trên máy vẽ bằng CPU (không có card đồ họa). Các mục dưới đây là cho máy đó, trừ khi ghi khác.
+- Ảnh chụp ban đêm hết dải sáng phía dưới, tối đúng như màn hình, có cả mưa và tuyết. Ảnh ở màn 844 x 390 từ 570 x 263 lên 1543 x 713 điểm.
+- Mưa, tuyết không còn rơi trong phòng. Bật tắt đèn thấy rõ quầng sáng. Đồ trong nhà có bóng mềm.
+- Hươu, kỳ lân, cáo, sư tử, cá đuối, sứa có hình và màu riêng, chân cử động riêng. Mái nhìn xa bớt lấm tấm.
+- Mọi máy: camera ngắm rồng, cá voi tự hạ xuống khi có nhà nằm sau đầu. Lưới đặt đồ thấy rõ trên tuyết. Đồ màu trắng trên kệ có viền. Cầu thang chỉ đứng đầu kệ Phòng khách khi cần. Lời mời ngắm không đè dòng thông báo. Ngắm trời nhìn cao hơn nóc nhà. Có card đồ họa: đèn lồng bay bớt chói khi qua trước cổng.
+- Đo trên máy ảo, nhà cấp 9, xoay camera, trước và sau: đêm khoảng 31 và 30 khung mỗi giây, ngày khoảng 32 và 31, trong mức sai số.
+- Chưa làm: màu rào trắng trên tuyết, màu xuân và hè, viền phòng đang chọn, bố trí sân gợi ý.
+- Chưa thử trên điện thoại thật và máy có card đồ họa.
+
 ## 30/12/2026 · Tổ Ấm: camera ngắm thú hết giật, cá heo hết mờ (PR 182)
 
 - Có nhà hàng xóm phía sau thì đường bay của rồng, cá voi, cá heo bị gấp khúc, camera ngắm thú giật và xoay mạnh. Nay đường bay cong mềm. Mô phỏng năm nhà, mức giật lớn nhất của camera từ 435 còn 5 mét mỗi giây.
