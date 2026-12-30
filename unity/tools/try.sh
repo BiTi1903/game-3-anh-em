@@ -25,9 +25,9 @@ adb shell wm size 540x1200; adb shell wm density 210
 adb shell settings put global hide_error_dialogs 1
 sleep 30
 adb logcat -c
-# Phones draw with Vulkan. Unity will not pick it by itself on a processor, and the OpenGL
-# of the emulator has too little room for the lamps.
-adb shell am start -n $package/com.unity3d.player.UnityPlayerGameActivity -e unity "-force-vulkan"
+# This emulator has no Vulkan, and its OpenGL has too little room for the lamps, so the home
+# stays dark here. What it shows is that the app opens and stays open; Trial.Look has the look.
+adb shell am start -n $package/com.unity3d.player.UnityPlayerGameActivity
 sleep 90
 picture() { adb exec-out screencap -p > "$shots/$1.png"; }
 picture 1-ngay

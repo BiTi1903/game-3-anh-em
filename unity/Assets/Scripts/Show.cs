@@ -41,7 +41,7 @@ public class Show : MonoBehaviour
         Level(2); Hour(false);
     }
 
-    void Hour(bool dark)
+    public void Hour(bool dark)
     {
         night = dark;
         RenderSettings.skybox = dark ? nightRoom : dayRoom;
@@ -80,7 +80,7 @@ public class Show : MonoBehaviour
     }
 
     // Planets are endlessly far away, so they move with the eye.
-    void LateUpdate()
+    public void LateUpdate()
     {
         Transform eye = orbit.transform;
         for (int i = 0; i < worlds.Length; i++)

@@ -50,7 +50,7 @@ public class Orbit : MonoBehaviour
         Place();
     }
 
-    void Place()
+    public void Place()
     {
         // Upright, the island needs more room to fit between the two sides.
         float wide = Mathf.Max(1, 1.25f / Mathf.Max(.3f, (float)Screen.width / Screen.height));

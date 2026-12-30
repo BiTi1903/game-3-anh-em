@@ -30,6 +30,8 @@ public static class Trial
             int i = Array.IndexOf(args, "-customBuildPath");
             string path = i >= 0 && i + 1 < args.Length ? args[i + 1] : "build/to-am-unity.apk";
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));
+            try { Look(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)), "../Look")); }
+            catch (Exception e) { Debug.LogWarning("No pictures: " + e); }
             PlayerSettings.companyName = "Dao Bi An";
             PlayerSettings.productName = "Tổ Ấm Unity";
             PlayerSettings.bundleVersion = "0.1";
@@ -52,6 +54,30 @@ public static class Trial
             EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
         }
         catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(2); }
+    }
+
+    // Pictures of the scene from the editor, as the emulator has no Vulkan to draw it with.
+    static void Look(string folder)
+    {
+        Directory.CreateDirectory(folder);
+        ShaderUtil.allowAsyncCompilation = false;
+        var show = UnityEngine.Object.FindFirstObjectByType<Show>();
+        Orbit orbit = show.orbit; Camera camera = orbit.GetComponent<Camera>();
+        Debug.Log("Pictures by " + SystemInfo.graphicsDeviceType + ", " + SystemInfo.graphicsDeviceName);
+        foreach (var (name, dark, distance, wide) in new[] { ("ngay", false, 58f, true), ("dem", true, 58f, true), ("gan", false, 24f, true), ("doc", false, 58f, false) })
+        {
+            var target = new RenderTexture(wide ? 960 : 440, wide ? 540 : 920, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
+            camera.targetTexture = target; camera.aspect = (float)target.width / target.height;
+            orbit.distance = distance; orbit.Place();
+            show.Hour(dark); show.LateUpdate();
+            camera.Render(); camera.Render();
+            RenderTexture.active = target;
+            var picture = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
+            picture.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0); picture.Apply();
+            File.WriteAllBytes(Path.Combine(folder, name + ".jpg"), picture.EncodeToJPG(70));
+            RenderTexture.active = null; camera.targetTexture = null; target.Release();
+        }
+        EditorSceneManager.OpenScene(Made + "/Home.unity");
     }
 
     [MenuItem("Đảo Bí Ẩn/Dựng cảnh")]
