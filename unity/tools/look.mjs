@@ -22,7 +22,10 @@ await tap('[data-do=extras]');await wait(500);await tap('[data-do=snap]');await 
 await air('toi','nang','ha');await shot('nha-toi');await air('sang','tuyet','dong');await shot('nha-tuyet');await air('chieu','mua','thu');await shot('nha-mua');
 {const s=nestUI.scene;s.setAir({hour:'sang',sky:'nang',season:'xuan'},{now:true});s.set({out:true});s.frameWhole();s.flush()}await wait(5000);await shot('nha-ngoai');
 {const s=nestUI.scene,gala=s.gala;s.gala=()=>{};s.setAir({hour:'toi',sky:'nang',season:'ha'},{now:true});gala([{here:true,kind:'phoenix',tint:1}]);s.viewStage();s.flush()}await wait(5000);await shot('tiec');
-nestUI.scene.gaze('whale',()=>{});await wait(7000);await shot('ca-voi')`],
+// The clock says when an animal of the galaxy or a dragon flies.
+const beast=async(ms,kind,name)=>{const to=Date.parse('2026-06-10T03:00:00Z')+ms-Date.now(),was=Date.now;Date.now=()=>was()+to;const s=nestUI.scene;s.set({out:true});s.setAir({hour:'auto',sky:'auto',season:'auto'},{now:true});s.frameWhole();s.flush();
+ await until(()=>s.rare.some(q=>q.kind===kind),20000,kind);s.gaze(kind,()=>{});await wait(8000);await shot(name);s.gaze('')};
+await beast(3125000,'whale','ca-voi');await beast(1669000,'dragon','rong')`],
  'thoi-trang':['412x915@2 ?may=1 200',homeSave(9),`await tap('#lobby [data-act="dress"]');await until(()=>find('.mirror canvas'),60000);await wait(5000);await shot('thoi-trang')`],
  ngang:['915x412@2 ?may=1 300',homeSave(9),`await shot('ngang-sanh');await home();await shot('ngang-nha');await tap('[data-mode=deco]');await wait(700);await shot('ngang-trang-tri')`]
 };

@@ -104,6 +104,8 @@ function wrap(key,[vert,frag],copies,points){
  // Unity reads a picture as roughly as it can unless told otherwise. Places, bones and depths
  // need every digit: a computer always has them all, so only a phone shows the difference.
  const deep=(s,all)=>s.replace(/^(?:uniform )?Texture2D<float4> (\w+)/gm,(line,name)=>all||/ShadowMap|boneTexture|batchingTexture/.test(name)?'DEEP '+name:line);
+ // The sides of a sky box have no smaller copies. Where two sides meet, a chip that looks for one draws a line of dots.
+ for(const [name,type] of Object.entries(uniforms))if(type==='TextureCube')frag=frag.replace(new RegExp(`\\b${name}\\.Sample\\((\\w+), ([^;]+)\\);`,'g'),`${name}.SampleLevel($1, $2, 0.0);`);
  const pass=s=>s.replace(/^uniform /gm,'');vert=deep(vert,true);frag=deep(frag,false);
  for(const [stage,src] of [['corners',vert],['dots',frag]]){
   if(/\b(RW)?(Structured|ByteAddress)Buffer\b/.test(src))throw Error('A phone cannot read a buffer in '+stage);
