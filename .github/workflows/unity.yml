@@ -3,6 +3,9 @@
 name: Unity app
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['unity/**', '.github/workflows/unity.yml']
   pull_request:
     paths: ['unity/**', 'public/unity-view.js', '.github/workflows/unity.yml']
 permissions:
@@ -110,6 +113,23 @@ jobs:
           versioning: None
           customParameters: ${{ steps.what.outputs.args }}
           allowDirtyBuild: true
+      # Without the owner's key every build has another one, and then an update cannot be
+      # installed over the app that is there.
+      - name: Sign with the owner's key
+        if: env.LICENSED == 'true' && github.ref == 'refs/heads/main'
+        env:
+          KEYSTORE: ${{ secrets.ANH3_KEYSTORE_B64 }}
+          PASS: ${{ secrets.ANH3_STORE_PASS }}
+          KEY_PASS: ${{ secrets.ANH3_KEY_PASS || secrets.ANH3_STORE_PASS }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$PASS" ]; then echo "::warning::Chưa có ANH3_KEYSTORE_B64 và ANH3_STORE_PASS, bản này ký bằng khóa tạm."; exit 0; fi
+          app=$(ls build/Android/*.apk); key="$RUNNER_TEMP/key.p12"; trap 'rm -f "$key"' EXIT; base64 -d <<< "$KEYSTORE" > "$key"
+          alias=$(keytool -list -keystore "$key" -storepass:env PASS | grep PrivateKeyEntry | head -1 | cut -d, -f1)
+          tool=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          sudo chown -R "$USER" build/Android
+          "$tool" sign --ks "$key" --ks-key-alias "$alias" --ks-pass env:PASS --key-pass env:KEY_PASS --v4-signing-enabled false "$app"
+          "$tool" verify --print-certs "$app" | tee "$RUNNER_TEMP/cert"
+          grep -qi 255907871ab786e74896144b3b6cf73a71f1e692876e7208b041e643c4e71a2b "$RUNNER_TEMP/cert"
       - name: Print the pictures from the editor
         if: env.LICENSED == 'true' && !cancelled()
         run: for f in build/Look/*.jpg; do echo "PICTURE $(basename "$f" .jpg) $(base64 -w0 "$f")"; done
