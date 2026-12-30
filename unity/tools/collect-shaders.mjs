@@ -32,10 +32,11 @@ const scenes={
 const nestOpen={'/nest-page.js':[['ui.scene=nestScene(','window.nestUI=ui;ui.scene=nestScene(']],
  // Furniture goes piece by piece to Unity, so that is how it must be drawn here.
  '/nest-batch.js':[["renderer.capabilities.isWebGL2&&","false&&renderer.capabilities.isWebGL2&&"]]};
-await Promise.all(Object.entries(scenes).map(([name,run])=>play(async g=>{
+await Promise.all(Object.entries(scenes).filter(([name])=>!process.argv[3]||process.argv.slice(3).includes(name)).map(([name,run])=>play(async g=>{
  await g.open();await g.calm(count);await run(g);
  const got=await g.page.evaluate(()=>[...unityPrograms]);console.log(name,got.length);for(const [k,v] of got)all.set(k,{...v,at:all.get(k)?.at||name})
 },{change:{...change,...nestOpen}})));
 const old=await readFile(process.argv[2],'utf8').then(JSON.parse).catch(()=>({}));
 await writeFile(process.argv[2],JSON.stringify({...old,...Object.fromEntries(all)}));
 console.log('programs',all.size)
+process.exit();

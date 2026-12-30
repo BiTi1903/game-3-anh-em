@@ -29,13 +29,18 @@ jobs:
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL /usr/share/swift
           df -h / | tail -1
-      - name: Take the ways to draw and a recorded game out of the game
+      - name: Get the tools
         run: |
           npm ci --ignore-scripts
-          sudo apt-get install -y -qq glslang-tools spirv-cross > /dev/null
-          node unity/tools/collect-shaders.mjs "$RUNNER_TEMP/programs.json"
+          sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq glslang-tools spirv-cross > /dev/null
+      - name: Take the ways to draw out of the game
+        timeout-minutes: 12
+        run: |
+          for part in dress nest; do node unity/tools/collect-shaders.mjs "$RUNNER_TEMP/programs.json" $part; done
           node unity/tools/translate.mjs "$RUNNER_TEMP/programs.json" unity/Assets/Resources/Looks
-          node unity/tools/record.mjs unity/Record
+      - name: Record a game
+        timeout-minutes: 8
+        run: for part in dress nest; do node unity/tools/record.mjs unity/Record $part; done
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: unity/Library

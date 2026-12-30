@@ -33,3 +33,4 @@ for(const [name,run] of Object.entries(steps)){
  },{inject,change:nestOpen});
  await new Promise(done=>file.end(done));console.log(name,(bytes/1e6).toFixed(1)+' MB')
 }
+process.exit();
