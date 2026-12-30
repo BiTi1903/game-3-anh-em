@@ -43,6 +43,13 @@ public sealed class Picture : Kept
             var d = new RenderTextureDescriptor(Math.Max(1, w), Math.Max(1, h), GraphicsFormat.R8G8B8A8_UNorm, 0) { useMipMap = small, autoGenerateMips = false, msaaSamples = 1, dimension = kind == 5 ? TextureDimension.Cube : TextureDimension.Tex2D };
             var t = new RenderTexture(d); t.Create(); had.own = true; had.texture = t;
         }
+        else if (kind == 1 && w > 0 && h > 0 && data.Length > w * h * 4)
+        {
+            // A box of colours: the clouds inside the animals of the galaxy.
+            int deep = data.Length / (w * h * 4); had.Drop();
+            var box = new Texture3D(w, h, deep, GraphicsFormat.R8G8B8A8_UNorm, small ? TextureCreationFlags.MipChain : TextureCreationFlags.None) { wrapModeW = TextureWrapMode.Repeat };
+            data.Slice(0, w * h * deep * 4).CopyTo(box.GetPixelData<byte>(0).AsSpan()); box.Apply(true, false); had.texture = box;
+        }
         else if (w > 0 && h > 0 && data.Length > 0)
         {
             int one = data.Length / (w * h);

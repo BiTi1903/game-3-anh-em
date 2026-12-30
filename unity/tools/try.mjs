@@ -44,8 +44,8 @@ await page.evaluate(()=>document.querySelector('#lobby [data-act="dress"]').clic
 await page.evaluate(()=>document.querySelector('#modal .exit').click());await wait(2000);
 await page.evaluate(()=>document.querySelector('#nest').click());await page.waitForSelector('.nsDock button',{state:'attached',timeout:240000});await wait(60000);await shot('4-nha');await state('home');
 await page.evaluate(()=>{for(const b of document.querySelectorAll('button'))if(/Để sau/.test(b.textContent))b.click()});await wait(5000);await shot('5-nha');
-adb('shell','settings','put','system','accelerometer_rotation','0');adb('shell','cmd','window','user-rotation','lock','1');await wait(15000);await shot('6-ngang');
-adb('shell','cmd','window','user-rotation','lock','0');await wait(12000);
+adb('shell','settings','put','system','accelerometer_rotation','1');adb('emu','rotate');await wait(15000);await shot('6-ngang');
+for(let i=0;i<3;i++){adb('emu','rotate');await wait(1500)}await wait(12000);
 for(const [i,name] of ['trang-tri','xay'].entries()){await page.evaluate(i=>{const b=document.querySelectorAll('.nsDock button');b[i+1]?.click()},i);await wait(12000);await shot('7-'+name)}
 const fps=await page.evaluate(()=>new Promise(done=>{let n=0;const t=performance.now(),f=()=>{n++;performance.now()-t<4000?requestAnimationFrame(f):done(n/4)};f()}));console.log('page frames each second',fps);
 adb('shell','input','keyevent','4');await wait(5000);await shot('8-tro-ve');
