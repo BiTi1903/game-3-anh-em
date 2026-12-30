@@ -1,11 +1,13 @@
-import * as T from './three.module.min.js?v=0b55d49f527a';
+import * as T from './three.module.min.js?v=55fca94b1718';
 // The shadow picture of a home in two layers. Walls, trees and furniture that stand
 // still are drawn into it once and kept aside. After that only what moves is drawn
 // over a copy of them, so a walk through a full home costs the shadow of one person
 // and not of the whole house, and that shadow can follow in every single picture.
 //  movers(): what can move now, as objects that stand in the scene.
 //  crate: the furniture of nest-batch.js. crate.shade(which) picks what it draws.
-export function shadeLayers({renderer,sun,movers,crate}){
+export function shadeLayers({renderer,scene,sun,movers,crate}){
+ // Unity keeps both layers itself and only has to know what can move.
+ if(renderer.isUnity)return renderer.layers(scene,movers);
  const maps=renderer.shadowMap,cast=maps.render,wipe=renderer.clear,gl=renderer.getContext(),able=renderer.capabilities.isWebGL2;
  // The shadow pass only asks for these three: it walks through the children.
  const few={visible:true,layers:new T.Layers(),children:[]};

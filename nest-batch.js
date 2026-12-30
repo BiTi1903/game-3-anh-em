@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=0b55d49f527a';
+import * as T from './three.module.min.js?v=55fca94b1718';
 // All the furniture of a home in a handful of draws. A home of three hundred
 // pieces used to cost a phone nine hundred separate orders for every picture.
 // Here every part keeps its own place, its own movement and exactly the same
@@ -26,10 +26,14 @@ export function gaps(size){
  }
 }
 const countOf=g=>(g.index||g.attributes.position).count;
+// In the Unity app the large set of buffers is with Unity, see store() in unity-view.js. What
+// is seen there goes by runs of neighbours: fewer orders, and nothing to say while only the
+// camera turns. A gap of so many corners between two seen parts is drawn along.
+const gap=6000;
 // Every phone with WebGL 2 from the last years can do this. Another one draws piece by piece.
-export const canPack=renderer=>renderer.capabilities.isWebGL2&&!!renderer.getContext().getExtension('WEBGL_multi_draw');
+export const canPack=renderer=>!!renderer.isUnity||renderer.capabilities.isWebGL2&&!!renderer.getContext().getExtension('WEBGL_multi_draw');
 export function furniture({scene,renderer,paint,lively=false}){
- const gl=renderer.getContext(),group=new T.Group(),known=new Map(),shapes=new Map(),stacks=new Map(),frustum=new T.Frustum(),lens=new T.Matrix4(),m=new T.Matrix4(),eye=new T.Vector3(),ahead=new T.Vector3(),sides=new Float64Array(24);
+ const far=!!renderer.isUnity,step=far?1:4,gl=far?null:renderer.getContext(),group=new T.Group(),known=new Map(),shapes=new Map(),stacks=new Map(),frustum=new T.Frustum(),lens=new T.Matrix4(),m=new T.Matrix4(),eye=new T.Vector3(),ahead=new T.Vector3(),sides=new Float64Array(24);
  group.matrixAutoUpdate=false;scene.add(group);
  let store=null,turn=0,now='still',changed=false;
  // For the shadows a part belongs to one of two layers, see nest-shade.js. What moves
@@ -42,18 +46,21 @@ export function furniture({scene,renderer,paint,lively=false}){
  function close(){
   if(!store)return;
   for(const q of [...store.draws,...store.panes]){q.removeFromParent();q.geometry=null}
-  store.geometry.dispose();for(const b of store.buffers)gl.deleteBuffer(b);store.places.dispose();store=null
+  store.geometry.store?.end();store.geometry.dispose();for(const b of store.buffers)gl.deleteBuffer(b);store.places.dispose();store=null
  }
  function open(corners,order,parts){
   close();
   const wide=Math.max(4,Math.ceil(Math.sqrt(parts*4)/4)*4),data=new Float32Array(wide*wide*4),places=new T.DataTexture(data,wide,wide,T.RGBAFormat,T.FloatType);
-  const geometry=new T.BufferGeometry(),buffers=[];
-  for(const name of names){const b=empty(corners*12);buffers.push(b);geometry.setAttribute(name,new T.GLBufferAttribute(b,gl.FLOAT,3,4,corners))}
-  // An index buffer has to be born as one, and the renderer keeps its own list of what
-  // is bound where: leave everything as it was.
-  const was=gl.getParameter(gl.VERTEX_ARRAY_BINDING);gl.bindVertexArray(null);
-  const ids=empty(corners*4),index=empty(order*4,gl.ELEMENT_ARRAY_BUFFER);buffers.push(ids,index);gl.bindVertexArray(was);
-  geometry.setAttribute('batchId',new T.GLBufferAttribute(ids,gl.FLOAT,1,4,corners));geometry.setIndex(new T.GLBufferAttribute(index,gl.UNSIGNED_INT,1,4,order));
+  const geometry=new T.BufferGeometry(),buffers=[];let ids,index;
+  if(far){for(const name of names)geometry.setAttribute(name,{itemSize:3,count:corners,version:0});geometry.store=renderer.store(corners,order)}
+  else{
+   for(const name of names){const b=empty(corners*12);buffers.push(b);geometry.setAttribute(name,new T.GLBufferAttribute(b,gl.FLOAT,3,4,corners))}
+   // An index buffer has to be born as one, and the renderer keeps its own list of what
+   // is bound where: leave everything as it was.
+   const was=gl.getParameter(gl.VERTEX_ARRAY_BINDING);gl.bindVertexArray(null);
+   ids=empty(corners*4);index=empty(order*4,gl.ELEMENT_ARRAY_BUFFER);buffers.push(ids,index);gl.bindVertexArray(was);
+   geometry.setAttribute('batchId',new T.GLBufferAttribute(ids,gl.FLOAT,1,4,corners));geometry.setIndex(new T.GLBufferAttribute(index,gl.UNSIGNED_INT,1,4,order))
+  }
   geometry.boundingSphere=new T.Sphere(new T.Vector3(),Infinity);
   const top=wide*wide/4;
   store={geometry,buffers,ids,index,places,data,corners:gaps(corners),order:gaps(order),parts:gaps(top),top,draws:[],panes:[]};
@@ -70,17 +77,18 @@ export function furniture({scene,renderer,paint,lively=false}){
  function pane(){
   const n=store.top,q=new T.Mesh(store.geometry,paint.glassMany);
   Object.assign(q,{isBatchedMesh:true,_matricesTexture:store.places,_multiDrawStarts:new Int32Array(n),_multiDrawCounts:new Int32Array(n),_multiDrawCount:0,frustumCulled:false,castShadow:false,receiveShadow:true,boundingSphere:new T.Sphere(new T.Vector3(),Infinity),raycast(){}});
+  q.seen={starts:q._multiDrawStarts,counts:q._multiDrawCounts,n:0};
   store.panes.push(q);group.add(q);return q
  }
  function put(e){
   const g=e.mesh.geometry,n=g.attributes.position.count,k=countOf(g);
   const id=store.parts.take(1),at=id<0?-1:store.corners.take(n),from=at<0?-1:store.order.take(k);
   if(from<0){if(at>=0)store.corners.give(at,n);if(id>=0)store.parts.give(id,1);return false}
+  e.slot={id,at,n,from,k};e.stale=true;if(far){store.geometry.store.put(e.slot,g,names);return true}
   names.forEach((name,i)=>write(store.buffers[i],at*12,g.attributes[name].array));
   write(store.ids,at*4,new Float32Array(n).fill(id));
   const order=new Uint32Array(k),own=g.index?.array;for(let i=0;i<k;i++)order[i]=at+(own?own[i]:i);
-  write(store.index,from*4,order);
-  e.slot={id,at,n,from,k};e.stale=true;return true
+  write(store.index,from*4,order);return true
  }
  function drop(e){if(!e.slot)return;if(store){const {id,at,n,from,k}=e.slot;store.parts.give(id,1);store.corners.give(at,n);store.order.give(from,k)}e.slot=null}
  // Room for all that stands here now and a little more, laid out afresh.
@@ -88,7 +96,20 @@ export function furniture({scene,renderer,paint,lively=false}){
   let corners=0,order=0,parts=0;const list=[];
   for(const e of entries())if(e.kind&&!e.shape.many){list.push(e);e.slot=null;corners+=e.mesh.geometry.attributes.position.count;order+=countOf(e.mesh.geometry);parts++}
   open(Math.ceil(corners*1.1)+spare,Math.ceil(order*1.1)+spare*3,Math.ceil(parts*1.2)+128);
+  // What is drawn together lies together.
+  if(far)list.sort((a,b)=>kinds.indexOf(a.kind)-kinds.indexOf(b.kind));
   for(const e of list)put(e)
+ }
+ // The runs of one kind, joined wherever its parts are neighbours.
+ function chain(q){
+  const {seen,still,live}=q;seen.n=still.n=live.n=0;let last=-1,left=Infinity;
+  const add=(to,from,k)=>{if(to.n&&to.starts[to.n-1]+to.counts[to.n-1]===from)to.counts[to.n-1]+=k;else{to.starts[to.n]=from;to.counts[to.n++]=k}};
+  for(const e of q.list.sort((a,b)=>a.slot.from-b.slot.from)){
+   const {from,k}=e.slot;add(e.live?live:still,from,k);if(from!==last)left=Infinity;last=from+k;
+   if(e.far===Infinity){left+=k;continue}
+   if(seen.n&&left<=gap)seen.counts[seen.n-1]=from+k-seen.starts[seen.n-1];else{seen.starts[seen.n]=from;seen.counts[seen.n++]=k}left=0
+  }
+  q.visible=q.list.length>0
  }
  const entries=function*(){for(const b of known.values())yield* b.list};
  // ---- One shape at many places --------------------------------------------------------
@@ -163,10 +184,10 @@ export function furniture({scene,renderer,paint,lively=false}){
    for(const e of glass){
     let split=!q;while(c<cuts.length&&cuts[c]>=e.deep){c++;split=true}
     if(split){q=store.panes[used++]||pane();q._multiDrawCount=0;q.visible=true;q.boundingSphere.center.set(e.x,e.y,e.z)}
-    q._multiDrawStarts[q._multiDrawCount]=e.slot.from*4;q._multiDrawCounts[q._multiDrawCount++]=e.slot.k
+    q._multiDrawStarts[q._multiDrawCount]=e.slot.from*step;q._multiDrawCounts[q._multiDrawCount++]=e.slot.k
    }
   }
-  for(let i=used;i<(store?.panes.length||0);i++)store.panes[i].visible=false
+  for(let i=0;i<(store?.panes.length||0);i++){const q=store.panes[i];if(i<used)q.seen.n=q._multiDrawCount;else q.visible=false}
  }
  const near=(a,b)=>a.far===b.far?0:a.far-b.far;
  return {
@@ -199,15 +220,16 @@ export function furniture({scene,renderer,paint,lively=false}){
     e.fresh=false
    }
    panes();
-   for(const q of store?.draws||[]){
+   if(far)for(const q of store?.draws||[])chain(q);
+   else for(const q of store?.draws||[]){
     q.list.sort(near);q.seen.n=q.still.n=q.live.n=0;
     for(const e of q.list){const {from,k}=e.slot,to=e.live?q.live:q.still;to.starts[to.n]=from*4;to.counts[to.n++]=k;if(e.far<Infinity){q.seen.starts[q.seen.n]=from*4;q.seen.counts[q.seen.n++]=k}}
     q.visible=q.list.length>0
    }
    for(const [key,s] of stacks){
     const {list}=s;if(s.live!==s.before)changed=true;if(!list.length){if(!shapes.has(s.shape.g)||!s.shape.many){release(s);stacks.delete(key)}else if(s.mesh)s.mesh.visible=false;continue}
-    list.sort(near);s.n=list.findIndex(e=>e.far===Infinity);if(s.n<0)s.n=list.length;
-    if(list.length>s.room)grow(s,list.length);s.mesh.visible=true;
+    if(far)s.n=list.length;else{list.sort(near);s.n=list.findIndex(e=>e.far===Infinity);if(s.n<0)s.n=list.length}
+    if(list.length>s.room)grow(s,list.length);s.mesh.visible=true;if(far){s.mesh.unseen=list.every(e=>e.far===Infinity);s.mesh.stirs=s.live}
     if(s.fresh||list.length!==s.was.length||list.some((e,i)=>e!==s.was[i])){
      list.forEach((e,i)=>s.mesh.instanceMatrix.array.set(e.world.elements,i*16));s.mesh.instanceMatrix.needsUpdate=true;s.was=list.slice()
     }

@@ -1,13 +1,13 @@
-import {showScenery} from './fashion-scenes.js?v=0b55d49f527a';
-import {present} from './frame-meter.js?v=0b55d49f527a';
-import * as T from './three.module.min.js?v=0b55d49f527a';
-import {petAction,petBounds} from './pets.js?v=0b55d49f527a';
-import {petGrade} from './pet-traits.js?v=0b55d49f527a';
-import {studio} from './models.js?v=0b55d49f527a';
-import {frameBudget} from './frame-budget.js?v=0b55d49f527a';
-import {rendererFor,software,constrained,softwareDriver,highRefreshCap,fineness,pictureLook} from './render.js?v=0b55d49f527a';
-import {idleSlot} from './render-idle.js?v=0b55d49f527a';
-import {arrive,interacting,whenCalm} from './calm.js?v=0b55d49f527a';
+import {showScenery} from './fashion-scenes.js?v=55fca94b1718';
+import {present} from './frame-meter.js?v=55fca94b1718';
+import * as T from './three.module.min.js?v=55fca94b1718';
+import {petAction,petBounds} from './pets.js?v=55fca94b1718';
+import {petGrade} from './pet-traits.js?v=55fca94b1718';
+import {studio} from './models.js?v=55fca94b1718';
+import {frameBudget} from './frame-budget.js?v=55fca94b1718';
+import {rendererFor,software,constrained,softwareDriver,highRefreshCap,fineness,ownPace,pictureLook} from './render.js?v=55fca94b1718';
+import {idleSlot} from './render-idle.js?v=55fca94b1718';
+import {arrive,interacting,whenCalm} from './calm.js?v=55fca94b1718';
 
 // Clothes are tried on without the pet: it stands in front of them and makes
 // the player small. Slot 32 holds the pet.
@@ -174,7 +174,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  function releaseFence(){
   if(fence){gl.deleteSync(fence);fence=null}
  }
- const pacing=frameBudget({max:renderer.cpu?60:highRefreshCap(),floor:.625,software:renderer.cpu?90:0});
+ const pacing=frameBudget({max:renderer.cpu?60:highRefreshCap(),...renderer.isUnity?ownPace:{floor:.625},software:renderer.cpu?90:0});
  let nap=0,away=false,judging=0;
  function halt(){cancelAnimationFrame(frame);clearTimeout(nap)}
  let tap=-1,zone=0,swivel=0,resting=false,lastInput=0,eyesOpen=true;

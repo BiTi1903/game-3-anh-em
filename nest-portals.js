@@ -1,8 +1,8 @@
 // The same effect plays on the shop card and over the spot where a player lands.
 // Coordinates are in a 200-unit circle, with the feet at (0,0). Everything lies level
 // around the player and is the same on every side, because a Tele is seen from straight above.
-import {grand,paintGrand,warmGrand} from './nest-portals-grand.js?v=0b55d49f527a';
-import {drop,showing,space} from './nest-portals-kit.js?v=0b55d49f527a';
+import {grand,paintGrand,warmGrand} from './nest-portals-grand.js?v=55fca94b1718';
+import {drop,showing,space} from './nest-portals-kit.js?v=55fca94b1718';
 const tau=Math.PI*2,clamp=x=>Math.max(0,Math.min(1,x));
 const light={
  mist:['#a9eaff','#eaffff'],lotus:['#22efc2','#ffa2e8'],solar:['#ff763d','#ffe672'],
