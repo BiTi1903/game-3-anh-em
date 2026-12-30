@@ -8,7 +8,7 @@ import { homeSave } from './home.mjs';
 const out = process.argv[2];
 const home = readFileSync('public/index.html', 'utf8').match(/rel="canonical" href="([^"]+)"/)[1];
 const adb = (...args) => execFileSync('adb', args, { maxBuffer: 24e6, timeout: 30000 });
-const sampleHome = homeSave(9);
+const sampleHome = {...homeSave(9), graphics:"speed"};
 const summarize = values => {
   if (!values.length) return null;
   const sorted = values.slice().sort((a, b) => a - b);
@@ -93,6 +93,7 @@ function initialize(save, webOnly) {
   const make = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function(type, ...params) {
     const gl = make.call(this, type, ...params);
+    if (gl && this.matches('.nsView') && type==='2d') window.perfRenderer ??= 'Canvas2D';
     if (gl && this.matches('.nsView') && /^webgl/.test(type)) {
       const ext = gl.getExtension('WEBGL_debug_renderer_info');
       window.perfRenderer = gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
@@ -102,13 +103,24 @@ function initialize(save, webOnly) {
 }
 
 async function play(mode) {
-  const webOnly = mode === 'WebGL';
+  const webOnly = mode === 'Web';
   const script = await ask('Page.addScriptToEvaluateOnNewDocument', {
     source: '('+initialize+')(...'+JSON.stringify([sampleHome, webOnly])+')'
   });
   const start = Date.now();
   await ask('Page.navigate', { url: home + '?may=1' });
-  await until(() => !!document.querySelector('#nest') && !document.querySelector('#islandLoad'), 'lobby', 180);
+  await until(() => {
+    const nest=document.querySelector('#nest');
+    const loading=document.querySelector('#islandLoad');
+    return !!nest && nest.getBoundingClientRect().width>0 &&
+      (!loading || loading.hidden || getComputedStyle(loading).display==='none' || getComputedStyle(loading).opacity==='0');
+  }, 'lobby', 150).catch(async error=>{
+    console.log('PAGE',await evaluate(()=>JSON.stringify({url:location.href,state:document.readyState,
+      lang:document.documentElement.className,hasNest:!!document.querySelector('#nest'),
+      loadText:document.querySelector('#islandLoad')?.innerText?.slice(0,160),
+      gate:document.querySelector('#gate')?.innerText?.slice(0,160)})).catch(()=>null));
+    throw error;
+  });
   if (webOnly) assert.equal(await evaluate(() => typeof window.anh3Unity?.postMessage), 'undefined', 'bridge disabled');
   await evaluate(() => document.querySelector('#nest').click());
   await until(() => !!document.querySelector('.nsDock button') && !document.querySelector('.nestDoor'), 'Tổ Ấm', 225);
@@ -118,7 +130,7 @@ async function play(mode) {
     width:innerWidth,height:innerHeight,dpr:devicePixelRatio,
   }))}));
   assert.equal(await evaluate(() => document.documentElement.classList.contains('unityLive')), !webOnly);
-  if (webOnly) assert.ok(await evaluate(() => !!window.perfRenderer));
+  if (webOnly) assert.ok(await evaluate(() => !!window.perfRenderer), 'web drawing path detected');
   await evaluate(() => {
     for(const b of document.querySelectorAll('button')) if(b.offsetWidth && /Để sau|Bỏ qua/.test(b.textContent)) b.click();
   });
@@ -145,7 +157,7 @@ async function play(mode) {
       const samples=[];
       const view=document.querySelector('.nsView'), rect=view.getBoundingClientRect();
       const x=rect.left+rect.width*.5,y=rect.top+rect.height*.45;
-      const fire=(kind,pos)=>view.dispatchEvent(new PointerEvent(kind,{pointerId:899,pointerType:'mouse',bubbles:true,clientX:pos,clientY:y,button:0,buttons:kind==='pointerup'?0:1}));
+      const fire=(kind,pos)=>view.dispatchEvent(new PointerEvent(kind,{pointerId:899,pointerType:'mouse',bubbles:true,clientX:pos,clientY:y,button:2,buttons:kind==='pointerup'?0:2}));
       const yaw=view.yawOf?.();
       let begin, previous, moving=false;
       function frame(t) {
@@ -162,7 +174,13 @@ async function play(mode) {
     }));
     const compositor=String(adb('shell','dumpsys','SurfaceFlinger','--timestats','-dump'));
     adb('shell','dumpsys','SurfaceFlinger','--timestats','-disable');
-    const stats = {mode,scene,raf:summarize(webFrames.samples),moving:webFrames.moving};
+    const layers=compositor.split(/(?=^layerName = )/m).map(block=>{
+      const layer=block.match(/^layerName = ([^\n]+)/m)?.[1]?.trim();
+      const fps=block.match(/^averageFPS = ([\d.]+)/m)?.[1];
+      const frames=block.match(/^totalFrames = (\d+)/m)?.[1];
+      return {layer,fps:fps==null?null:+fps,frames:frames==null?null:+frames};
+    }).filter(v=>v.layer?.includes('daobian.unity'));
+    const stats = {mode,scene,raf:summarize(webFrames.samples),moving:webFrames.moving,layers};
     scenes.push(stats);
     console.log('RESULT',JSON.stringify(stats));
     for(const l of compositor.split('\n')) if(/layerName.*(GameActivity|SurfaceView.*daobian)|averageFPS|presentToPresent/i.test(l)) console.log('COMPOSITOR',l.trim().slice(0,250));
@@ -177,9 +195,9 @@ try {
   await ask('Network.setBypassServiceWorker', {bypass:true});
   await ask('Network.setBlockedURLs',{urls:['*://*.workers.dev/*','*://*.pages.dev/api/*']});
   const results=[];
-  for (const mode of ['Unity','WebGL']) {
+  for (const mode of ['Web','Unity']) {
     try { results.push(...await play(mode)); }
-    catch (error) { console.log('BENCH ERROR',mode,error.stack); process.exitCode=1; break; }
+    catch (error) { console.log('BENCH ERROR',mode,error.stack); process.exitCode=1; }
   }
   writeFileSync(join(out,'summary.json'),JSON.stringify(results,null,2));
 } finally {
