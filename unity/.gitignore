@@ -1,0 +1,12 @@
+/Library/
+/Temp/
+/Logs/
+/UserSettings/
+/obj/
+/build/
+/Assets/Home/
+/Assets/Home.meta
+/Assets/Made/
+/Assets/Made.meta
+*.csproj
+*.sln

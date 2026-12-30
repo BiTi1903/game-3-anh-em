@@ -1,0 +1,71 @@
+# The trial of one Tổ Ấm home in Unity. The home comes out of the game itself, then
+# GameCI builds an .apk. Needs the secrets UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD.
+name: Unity trial
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['unity/**', '.github/workflows/unity.yml']
+permissions:
+  contents: read
+concurrency:
+  group: unity-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  UNITY: 6000.3.13f1
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      LICENSED: ${{ secrets.UNITY_LICENSE != '' && secrets.UNITY_EMAIL != '' && secrets.UNITY_PASSWORD != '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Make room for the editor
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL /usr/share/swift
+          df -h / | tail -1
+      - name: Take the home out of the game
+        run: |
+          npm ci --ignore-scripts
+          node unity/tools/export.mjs
+      - name: Find the image of the editor
+        id: image
+        run: |
+          for tag in ubuntu-$UNITY-android-4 $UNITY-android-4 ubuntu-$UNITY-android-3 $UNITY-android-3; do
+            if docker manifest inspect unityci/editor:$tag > /dev/null 2>&1; then echo "Found $tag"; echo "name=unityci/editor:$tag" >> "$GITHUB_OUTPUT"; exit 0; fi
+          done
+          echo "::error::No image for Unity $UNITY"; exit 1
+      - name: Read the scripts for mistakes
+        if: env.LICENSED != 'true'
+        run: |
+          docker run --rm -v "$PWD/unity:/unity:ro" ${{ steps.image.outputs.name }} bash /unity/tools/check/check.sh
+          echo "::notice::Chưa có UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD nên chưa build được."
+      - name: Build
+        if: env.LICENSED == 'true'
+        uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          unityVersion: ${{ env.UNITY }}
+          customImage: ${{ steps.image.outputs.name }}
+          targetPlatform: Android
+          androidExportType: androidPackage
+          buildName: to-am-unity
+          buildMethod: Trial.Android
+          versioning: None
+          allowDirtyBuild: true
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.LICENSED == 'true'
+        with:
+          name: to-am-unity
+          path: build/Android/*.apk
+          if-no-files-found: error
+          retention-days: 30

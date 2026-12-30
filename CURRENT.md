@@ -23,7 +23,7 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 - Cửa hàng nạp tiền có sẵn nhưng chỉ hiện khi chủ game bấm **Mở bán** trong admin.
 
 ## Đang làm
-- Lên Google Play bằng app hiện tại trước, rồi dựng thử một nhà Tổ Ấm bằng Unity để so (chủ game chọn 30/12/2026). Chủ game đã có tệp 3.5.3 (mã 14), bản này chưa ẩn Tiến lên và cửa hàng nạp. Chờ chủ game: khóa của tệp 3.5.3 trong GitHub Secrets, 12 người thử, hỏi giấy phép game.
+- Lên Google Play bằng app hiện tại trước, rồi dựng thử một nhà Tổ Ấm bằng Unity để so (chủ game chọn 30/12/2026). Chủ game đã có tệp 3.5.3 (mã 14), bản này chưa ẩn Tiến lên và cửa hàng nạp. Chờ chủ game: khóa của tệp 3.5.3 trong GitHub Secrets, 12 người thử, hỏi giấy phép game. Bản thử Unity nằm trong thư mục `unity`, cần ba secret Unity để build.
 - Cần thử hai máy chơi cùng lúc trên mạng di động, đặc biệt là hành khách và việc nhường ghế. Màn Android mới cần ký bằng khóa gốc trước khi thay APK 3.5.1.
 
 ## Lỗi và giới hạn đã biết
