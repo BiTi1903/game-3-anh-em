@@ -1,17 +1,17 @@
-import {finish} from './steps.js?v=ac896599f3a0';
-import * as T from './three.module.min.js?v=ac896599f3a0';
-import {kit,shade} from './nest-kit.js?v=ac896599f3a0';
-import {blaze,scallop} from './nest-tower-parts.js?v=ac896599f3a0';
-import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=ac896599f3a0';
-import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=ac896599f3a0';
-import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=ac896599f3a0';
-import {seamless} from './nest-basins.js?v=ac896599f3a0';
-import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=ac896599f3a0';
-import {bodyOf} from './nest-motion.js?v=ac896599f3a0';
-import {dress} from './nest-paint.js?v=ac896599f3a0';
-import {growRim} from './nest-rim.js?v=ac896599f3a0';
-import {growTerraces} from './nest-terraces.js?v=ac896599f3a0';
-import {frontsOf,gapOf} from './nest-fronts.js?v=ac896599f3a0';
+import {finish} from './steps.js?v=8b7e3f158278';
+import * as T from './three.module.min.js?v=8b7e3f158278';
+import {kit,shade} from './nest-kit.js?v=8b7e3f158278';
+import {blaze,scallop} from './nest-tower-parts.js?v=8b7e3f158278';
+import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=8b7e3f158278';
+import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=8b7e3f158278';
+import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=8b7e3f158278';
+import {seamless} from './nest-basins.js?v=8b7e3f158278';
+import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=8b7e3f158278';
+import {bodyOf} from './nest-motion.js?v=8b7e3f158278';
+import {dress} from './nest-paint.js?v=8b7e3f158278';
+import {growRim} from './nest-rim.js?v=8b7e3f158278';
+import {growTerraces} from './nest-terraces.js?v=8b7e3f158278';
+import {frontsOf,gapOf} from './nest-fronts.js?v=8b7e3f158278';
 // Turns a plan into walls, floors, a roof and the island below it.
 // The top of a wall that is cut low is darker than snow and white tiles behind it.
 const cutTop=0xd3bfa3,half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
@@ -328,16 +328,18 @@ const rareTiles={
  }
 };
 const shadeCss=(hex,k)=>'#'+shade(Number.parseInt(hex.slice(1),16),k).toString(16).padStart(6,'0');
+// Small tiles: from far away render.js shows a calmer copy where no graphics chip does it.
+const fine=t=>{t.userData.fine=true;return t};
 function roofMaterial(style,color,low){
  const id=style+':'+color+low;if(roofMats.has(id))return roofMats.get(id);
  const {look}=roofs[style];
  if(rareTiles[look]||manorTiles[look]){
   const c=document.createElement('canvas');c.width=c.height=256;(rareTiles[look]||manorTiles[look])(c.getContext('2d'),256,roofColors[color][1]);
-  const o={map:texture(c),side:T.DoubleSide,...(look==='glass'||look==='crystal'?{transparent:true,depthWrite:false}:{})},[roughness,metalness,shiny=.9]={palace:[.38,.1],gold:[.26,.72],cream:[.24,0],glass:[.08,.1],...manorShine}[look];
+  const o={map:fine(texture(c)),side:T.DoubleSide,...(look==='glass'||look==='crystal'?{transparent:true,depthWrite:false}:{})},[roughness,metalness,shiny=.9]={palace:[.38,.1],gold:[.26,.72],cream:[.24,0],glass:[.08,.1],...manorShine}[look];
   if(manorEmber[look])Object.assign(o,{emissive:0xffffff,emissiveIntensity:manorEmber[look],emissiveMap:o.map});
   const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,bumpMap:o.map,bumpScale:1.8,roughness,metalness,envMapIntensity:look==='gold'?1.5:shiny}),{air:look==='glass'?'':'roof'});roofMats.set(id,m);return m
  }
- const tone=roofColors[color][1],o={map:texture(shingles(roofs[style].form,low&&tone)),color:low?0xffffff:tone,side:T.DoubleSide};
+ const tone=roofColors[color][1],o={map:fine(texture(shingles(roofs[style].form,low&&tone))),color:low?0xffffff:tone,side:T.DoubleSide};
  const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,bumpMap:o.map,bumpScale:3.6,roughness:.62,metalness:0,envMapIntensity:.7}),{air:'roof'});roofMats.set(id,m);return m
 }
 // Give a finished roof another colour. False when more than its tiles has to change.
@@ -633,26 +635,38 @@ const reach={candles:2.6,lampmush:3,lava:2.8,neon:3.6,halloween:3,chandelier:6.6
  zstars:2.8,zgeode:2.6,zrose:2.4,zglobe:2.8,zcandle:3.2,zmoon:5.4,zspiral:7,ymoonway:2.8,yfence:2.4,ybells:3.4,yshroom:4.2,ystreet:6,ystring:6,ylantern:6,ymoon:5.6,yarch:6,ydeer:5.4,yfount:5.6,ytree:7.4,yisle:6.4,
  zfiber:3,zneon:3.8,zbubble:4.6,zblossom:6,zcourt:7.4,zwhale:6,zhearth:6,zreef:5.6,yjewel:3.2,ytorch:5.4,ymoons:4.8,yfirepit:6.4,ytunnel:6.6,ydandel:6.6,yjets:6.4,ydome:6,
  zlive:3.6,zcrane:5.6,zveil:5.4,zonyx:5,zbanquet:4.6,zlotustub:4,zjelly:5.6,ztome:5.4,zcosmos:7.6,zswanbed:5,yglow:3,yorb:7,ywings:6.4,ykois:6.4,yclock:7.6,yphgate:6.8,yboat:6,yprism:7.4,yunicorn:6.4,yorangery:7,wpool:5.6,wslide:5.6,wlagoon:5.8,winfin:6,wsky:5.8,wmoon:6,wroyal:6,wneon:6,yloft:6,ycine:5.6,yspark:4,yskyl:5.6,yscope:5.4,wspa:4.6,wlotus:2.4,wpalm:5.4};
+// Where the light of a lamp falls, how far it goes and its colour.
+export function lampOf(it){
+ const a=it.r*Math.PI/180,ahead=kindAt(it)==='w'?.3:0;
+ return {reach:(reach[it.id]||4.6)*Math.sqrt(it.s/100),color:hue[it.id]||warm,x:it.x+Math.sin(a)*ahead,z:it.z+Math.cos(a)*ahead}
+}
 // Without a graphics chip the lawn has no such map. One mesh of soft patches does the
 // same for whatever stands in the garden. `skip` is the piece in hand or on the road.
 let patchMat=null;
 export function gardenShade(home,skip){
- const tiles=home.floors[0].tiles,pos=[],uv=[],nor=[],idx=[];
+ const sets=new Map(),setOf=key=>{if(!sets.has(key))sets.set(key,{pos:[],uv:[],nor:[],idx:[]});return sets.get(key)};
  for(const it of home.items){
   const q=items[it.id];
-  if(it.f||it.n===skip||it.y>.3||kindAt(it)!=='f'||q.h<.3||tiles.has(cell(Math.floor(it.x),Math.floor(it.z))))continue;
+  if(it.n===skip||it.y>.3||kindAt(it)!=='f'||q.h<.3||isStair(it.id))continue;
+  // Key: the floor for a piece on tiles, -1 for one on the lawn. On tiles it lies above most rugs.
+  const inside=home.floors[it.f].tiles.has(cell(Math.floor(it.x),Math.floor(it.z)));if(!inside&&it.f)continue;
+  const {pos,uv,nor,idx}=setOf(inside?it.f:-1),y=inside?groundAt(home,it.f,it.x,it.z)+.035:-.03;
   const a=it.r*Math.PI/180,c=Math.cos(a),s=Math.sin(a),w0=q.w*it.s/200,d0=q.d*it.s/200,m=Math.min(.32,.06+Math.min(w0,d0)*.5),w=w0*1.1+m,d=d0*1.1+m,n=pos.length/3;
-  for(const [x,z] of [[-w,d],[w,d],[w,-d],[-w,-d]]){pos.push(it.x+x*c+z*s,-.03,it.z-x*s+z*c);uv.push(x>0?1:0,z>0?0:1);nor.push(0,1,0)}
+  for(const [x,z] of [[-w,d],[w,d],[w,-d],[-w,-d]]){pos.push(it.x+x*c+z*s,y,it.z-x*s+z*c);uv.push(x>0?1:0,z>0?0:1);nor.push(0,1,0)}
   idx.push(n,n+1,n+2,n,n+2,n+3)
  }
- if(!idx.length)return null;
+ if(!sets.size)return null;
  if(!patchMat){
   const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),p=g.createImageData(64,64);
   for(let j=0;j<64;j++)for(let i=0;i<64;i++){const r=Math.hypot(Math.max(0,Math.abs(i-31.5)-15),Math.max(0,Math.abs(j-31.5)-15))/16,t=Math.max(0,1-r);p.data.set([24,34,48,255*.34*t*t*(3-2*t)],(j*64+i)*4)}
   g.putImageData(p,0,0);patchMat=new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false})
  }
- const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new T.Float32BufferAttribute(nor,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);
- const m=new T.Mesh(geo,patchMat);m.raycast=()=>{};m.renderOrder=1;return m
+ const out=new T.Group();
+ for(const [f,{pos,uv,nor,idx}] of sets){
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new T.Float32BufferAttribute(nor,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);
+  const m=new T.Mesh(geo,patchMat);m.raycast=()=>{};m.renderOrder=1;m.userData.f=f;out.add(m)
+ }
+ return out
 }
 const dense=6;
 // The light of one lamp over the ground: what the walls let through, less with every
@@ -688,7 +702,7 @@ export function lampPicture(home,rows,box,skip){
    }
   }
   if(!q.lamp||it.off)continue;
-  const R=(reach[it.id]||4.6)*Math.sqrt(it.s/100),color=hue[it.id]||warm,a=it.r*Math.PI/180,ahead=kindAt(it)==='w'?.3:0,lx=it.x+Math.sin(a)*ahead,lz=it.z+Math.cos(a)*ahead;
+  const {reach:R,color,x:lx,z:lz}=lampOf(it);
   // What stands taller than a storey also lights the air above it.
   const j0=Math.max(0,Math.floor((lz-R-box.z)*dense)),j1=Math.min(D,Math.ceil((lz+R-box.z)*dense)),i0=Math.max(0,Math.floor((lx-R-box.x)*dense)),i1=Math.min(W,Math.ceil((lx+R-box.x)*dense)),wide=i1-i0;if(wide<1||j1<=j0)continue;
   for(let up=0,at;up*storey<q.h*it.s/100-.05&&it.f+up<rows&&(at=seen[it.f+up]??=screens(home.floors[it.f+up].walls));up++){

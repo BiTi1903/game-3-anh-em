@@ -1,13 +1,13 @@
-import {knownFriends} from './known-friends.js?v=ac896599f3a0';
-import {chatFeed,fitChat} from './chat-panel.js?v=ac896599f3a0';
-import {sticker,openStickers,stickerButton,messageLine} from './stickers.js?v=ac896599f3a0';
-import {voiceChat} from './voice.js?v=ac896599f3a0';
-import {roomInvites,visibleChat} from './room-invites.js?v=ac896599f3a0';
-import {bootGameChat,chatCursor,switchDraft,channelArt} from './game-chat.js?v=ac896599f3a0';
-import {chatText,EMOTES,inviteLife,lobbyChatLife,mergeChat,reactions,roomKeep} from './chat.js?v=ac896599f3a0';
-import {glyph} from './scene-ui.js?v=ac896599f3a0';
-import {grow,gardenState,helping,helpsLeft,points,receiveGifts} from './farm.js?v=ac896599f3a0';
-import {serverNow} from './clock.js?v=ac896599f3a0';
+import {knownFriends} from './known-friends.js?v=8b7e3f158278';
+import {chatFeed,fitChat} from './chat-panel.js?v=8b7e3f158278';
+import {sticker,openStickers,stickerButton,messageLine} from './stickers.js?v=8b7e3f158278';
+import {voiceChat} from './voice.js?v=8b7e3f158278';
+import {roomInvites,visibleChat} from './room-invites.js?v=8b7e3f158278';
+import {bootGameChat,chatCursor,switchDraft,channelArt} from './game-chat.js?v=8b7e3f158278';
+import {chatText,EMOTES,inviteLife,lobbyChatLife,mergeChat,reactions,roomKeep} from './chat.js?v=8b7e3f158278';
+import {glyph} from './scene-ui.js?v=8b7e3f158278';
+import {grow,gardenState,helping,helpsLeft,points,receiveGifts} from './farm.js?v=8b7e3f158278';
+import {serverNow} from './clock.js?v=8b7e3f158278';
 
 export function offlineTime(last,now){
  if(!last)return 'Đang vắng';

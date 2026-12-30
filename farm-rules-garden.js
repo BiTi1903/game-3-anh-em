@@ -1,13 +1,13 @@
 // Garden rules: what is open, rows and pots, growing time, seeds and the harvest that fits.
-import {gates,recipes,floors,gardenLevels,seeding,crops} from './farm-catalog.js?v=ac896599f3a0';
-import {companionPath} from './companion.js?v=ac896599f3a0';
-import {traits} from './pet-traits.js?v=ac896599f3a0';
-import {derive} from './numbers.js?v=ac896599f3a0';
-import {money} from './format.js?v=ac896599f3a0';
-import {land,perks,mastery,grow,research,perkMinutes} from './farm-numbers.js?v=ac896599f3a0';
-import {activePetSkill} from './farm-rules-pets.js?v=ac896599f3a0';
-import {capacity,stored} from './farm-rules-store.js?v=ac896599f3a0';
-import {farmDay} from './farm-rules-day.js?v=ac896599f3a0';
+import {gates,recipes,floors,gardenLevels,seeding,crops} from './farm-catalog.js?v=8b7e3f158278';
+import {companionPath} from './companion.js?v=8b7e3f158278';
+import {traits} from './pet-traits.js?v=8b7e3f158278';
+import {derive} from './numbers.js?v=8b7e3f158278';
+import {money} from './format.js?v=8b7e3f158278';
+import {land,perks,mastery,grow,research,perkMinutes} from './farm-numbers.js?v=8b7e3f158278';
+import {activePetSkill} from './farm-rules-pets.js?v=8b7e3f158278';
+import {capacity,stored} from './farm-rules-store.js?v=8b7e3f158278';
+import {farmDay} from './farm-rules-day.js?v=8b7e3f158278';
 
 // The gate behind each tab and each action. The points are in the catalog.
 const tabGates=[null,'mill','deliver',null,'cook'];

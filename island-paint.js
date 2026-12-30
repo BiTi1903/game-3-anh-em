@@ -1,10 +1,10 @@
 // One frame of an island: finish the ground step by step, pose every resident, then draw.
-import {interacting} from './calm.js?v=ac896599f3a0';
-import {present} from './frame-meter.js?v=ac896599f3a0';
-import {park} from './park.js?v=ac896599f3a0';
-import {shoreArt} from './pet-islands.js?v=ac896599f3a0';
-import {auraTime} from './pet-aura.js?v=ac896599f3a0';
-import {petReady} from './pet-rest.js?v=ac896599f3a0';
+import {interacting} from './calm.js?v=8b7e3f158278';
+import {present} from './frame-meter.js?v=8b7e3f158278';
+import {park} from './park.js?v=8b7e3f158278';
+import {shoreArt} from './pet-islands.js?v=8b7e3f158278';
+import {auraTime} from './pet-aura.js?v=8b7e3f158278';
+import {petReady} from './pet-rest.js?v=8b7e3f158278';
 
 export function islandPaint(app){
  const {

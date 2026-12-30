@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=ac896599f3a0';
-import {kit} from './nest-kit.js?v=ac896599f3a0';
-import {counts,herd,sizes} from './nest-herd.js?v=ac896599f3a0';
-import {serverNow} from './clock.js?v=ac896599f3a0';
-import {chance,climate,courseOf,trailAt} from './nest-weather.js?v=ac896599f3a0';
-import {aside,between,flyway,steady} from './nest-flyway.js?v=ac896599f3a0';
+import * as T from './three.module.min.js?v=8b7e3f158278';
+import {kit} from './nest-kit.js?v=8b7e3f158278';
+import {counts,herd,sizes} from './nest-herd.js?v=8b7e3f158278';
+import {serverNow} from './clock.js?v=8b7e3f158278';
+import {chance,climate,courseOf,trailAt} from './nest-weather.js?v=8b7e3f158278';
+import {aside,between,flyway,steady} from './nest-flyway.js?v=8b7e3f158278';
 // A river of light runs through the sky around the homes, each time on another side, and a herd gallops along on
 // it: the Milky Way with animals of stars at night, a band of rainbow cloud with
 // animals of pearl by day. Like the dragon it follows the street and the clock, so
@@ -56,24 +56,40 @@ void main(){float s=vRun.x,v=vRun.y,ends=1.-smoothstep(.72,1.,abs(s)/${reach}.);
 const dustV=`attribute vec4 grain;varying float vA,vPick;uniform float uPx;void main(){vec4 m=viewMatrix*vec4(position,1.);vA=grain.x;vPick=grain.z;gl_Position=projectionMatrix*m;gl_PointSize=vA<.01?0.:clamp(grain.y*uPx/-m.z,1.5,uPx*.03);}`;
 const dustF=`uniform float uDay;varying float vA,vPick;void main(){vec2 q=gl_PointCoord-.5;float l=length(q),k=pow(max(0.,1.-l*2.),2.4)+max(1.-smoothstep(0.,.03,abs(q.x)),1.-smoothstep(0.,.03,abs(q.y)))*pow(max(0.,1.-l*2.),2.)*step(.5,vPick);k*=vA;if(k<.01)discard;vec3 c=mix(mix(vec3(.45,.75,1.),vec3(1.,.7,.95),vPick),mix(vec3(1.,.9,.5),vec3(1.),vPick),uDay);gl_FragColor=vec4(c*min(1.,k),min(1.,k)*uDay*.8);}`;
 
-// Software mode cannot draw instanced geometry or shaders. Share one tiny
-// model per species and a pair of swinging leg assemblies per runner.
+// Software mode cannot draw instanced geometry or shaders. Share one small model per
+// species and one swinging leg, used four times. Each species keeps its own
+// colour and the one thing it is known by, large enough for a small screen: branched
+// antlers, a single horn, three tails, a mane. y: the length of the legs, z: half the
+// body, head: [forward, up, long, wide], tone: body, light parts, the thing itself.
 const simple=[
- {y:1.42,z:.8,head:[1.45,2.42,.36,.145],ears:.68},{y:1.4,z:.8,head:[1.5,2.34,.46,.165],ears:.2},
- {y:.84,z:.62,head:[1.12,1.26,.38,.19],ears:.36,brush:true},{y:1.05,z:.74,head:[1.24,1.48,.36,.25],ears:.16}
+ {y:1.42,z:.8,head:[1.45,2.42,.36,.15],tone:[0x3f86ff,0xd8f0ff,0xfff3c4],extra(k,h,f){
+  for(const x of [-1,1]){const p=[[.08*x,h+.12,f-.14],[.3*x,h+.62,f-.34],[.52*x,h+1.12,f-.26],[.5*x,h+1.5,f-.02]];k.tube(p,.075,0xfff3c4,{steps:5,s:4,end:.03});
+   for(const [i,dx,dy,dz] of [[1,.02,.42,.4],[2,.34,.3,-.16],[2,-.16,.4,.26]])k.rod(...p[i],p[i][0]+dx*x,p[i][1]+dy,p[i][2]+dz,.055,0xfff3c4,{top:.02,s:4})}
+  k.rod(0,1.6,-1,0,1.86,-1.34,.13,0xffffff,{top:.03,s:5})}},
+ {y:1.4,z:.8,head:[1.5,2.34,.46,.17],tone:[0xa653f2,0xffd9f7,0xffd45e],extra(k,h,f){
+  k.rod(0,h+.1,f+.08,0,h+1.02,f+.62,.085,0xffd45e,{top:.01,s:5});
+  // The mane runs down the neck, the tail is long and full.
+  for(let i=0;i<5;i++)k.ball(0,h+.12-i*.2,f-.3-i*.13,.1,.2,.17,i%2?0xff9de4:0xffd9f7,5);
+  k.tube([[0,1.55,-1],[0,1.62,-1.45],[0,1.2,-1.95],[0,.95,-2.35]],.2,0xff9de4,{steps:6,s:5,end:.04});
+  for(const x of [-1,1])k.rod(.1*x,h+.08,f-.14,.17*x,h+.36,f-.2,.06,0xffd9f7,{top:.01,s:4})}},
+ {y:.84,z:.62,head:[1.12,1.26,.38,.2],tone:[0x12b796,0xeafff4,0xeafff4],extra(k,h,f){
+  for(const x of [-1,0,1]){k.tube([[0,.94,-.7],[.3*x,1.2,-1.15],[.62*x,1.62-.16*Math.abs(x),-1.6]],.17,0x25d9b0,{steps:5,s:5,end:.24});k.ball(.7*x,1.8-.18*Math.abs(x),-1.76,.21,.25,.25,0xffffff,6)}
+  for(const x of [-1,1])k.rod(.13*x,h+.06,f-.16,.23*x,h+.48,f-.24,.12,0x25d9b0,{top:.01,s:4})}},
+ {y:1.05,z:.74,head:[1.24,1.48,.34,.24],tone:[0xff8b2c,0xffe9b0,0xd9431f],extra(k,h,f){
+  for(let i=0;i<9;i++){const a=i/9*tau;k.ball(Math.sin(a)*.38,h+.02+Math.cos(a)*.4,f-.3,.22,.22,.24,i%2?0xd9431f:0xf5602a,5)}
+  k.ball(0,h-.42,f-.42,.3,.36,.3,0xd9431f,6);
+  k.tube([[0,1.12,-.9],[0,1,-1.35],[0,1.3,-1.8]],.07,0xff8b2c,{steps:4,s:4,end:.05});k.ball(0,1.4,-1.9,.17,.2,.17,0xd9431f,5)}}
 ];
-function simpleAnimal(q){
- const k=kit(5,.5),legs=kit(6,.5),{y,z}=q,c=0x958bf3,pale=0xf4ecff;
- k.ball(0,y,0,.35,.36,z*1.3,c,7);
- const [head,h,r,w]=q.head;
- k.rod(0,y,z*.7,0,h,head-.15,.23,c,{top:.14,s:5});
- k.ball(0,h,head,w,w,r,0xffedd8,6);
- for(const side of [-1,1]){
-  k.rod(.09*side,h,head-.12,.26*side,h+q.ears,head-.29,.08,pale,{top:.01,s:4});
-  legs.rod(.14*side,0,z*side,.14*side,-y,z*side,.13,c,{top:.055,s:4})
- }
- k.rod(0,y,-z,0,y+.22,-z-.85,q.brush?.24:.13,pale,{top:.02,s:5});
- return [k.finish(false).solid,legs.finish(false).solid]
+export function simpleAnimal(q){
+ const k=kit(5,.7),leg=kit(6,.7),{y,z}=q,[body,pale]=q.tone,[f,h,r,w]=q.head;
+ k.ball(0,y,0,.35,.38,z*1.3,body,8);k.ball(0,y-.12,.05,.27,.3,z*1.1,pale,7);
+ k.rod(0,y,z*.7,0,h,f-.15,.25,body,{top:.15,s:6});
+ k.ball(0,h,f,w,w,r,body,7);k.ball(0,h-.05,f+r*.62,w*.72,w*.66,r*.55,pale,6);
+ for(const x of [-1,1])k.ball(w*.82*x,h+.05,f+r*.2,.055,.07,.06,0x1c1440,5);
+ // Pale socks and dark hooves stay apart from the band of light they run on.
+ leg.ball(0,0,0,.17,.24,.2,body,6);leg.rod(0,0,0,0,-y*.55,0,.15,body,{top:.09,s:5});leg.rod(0,-y*.55,0,0,-y*.9,0,.09,pale,{top:.075,s:5});leg.rod(0,-y*.9,0,0,-y,0,.09,0x2a1c5e,{top:.1,s:5});
+ q.extra(k,h,f);
+ return [k.finish(false).solid,leg.finish(false).solid]
 }
 // homes(): the land in sight, the home in the middle first. anchor(): where the home
 // stands that everybody measures from.
@@ -98,13 +114,12 @@ export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow})
   for(const [kind,size] of sizes.entries()){
    const n=many(counts[kind]),runner=()=>({kind,size:size*(1.13+.26*rnd()),phase:rnd()*tau,beat:7.6/Math.sqrt(size)*(.94+.12*rnd())});
    if(cpu){
-    const q=simple[kind],[body,legs]=simpleAnimal(q);
+    const q=simple[kind],[body,leg]=simpleAnimal(q);
     for(let i=0;i<n;i++){
-     const mat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,side:T.DoubleSide});
+     const mat=new T.MeshLambertMaterial({vertexColors:true,transparent:true});
      const mesh=add(new T.Mesh(body,mat),0);
-     for(const side of [-1,1]){
-      const pair=new T.Mesh(legs,mat);pair.position.y=q.y;pair.rotation.y=side<0?Math.PI:0;pair.raycast=()=>{};mesh.add(pair)
-     }
+     // Each leg swings from its own hip, so that none comes off the body.
+     for(const [x,z] of [[-1,1],[1,-1],[1,1],[-1,-1]]){const o=new T.Mesh(leg,mat);o.position.set(.17*x,q.y,q.z*.86*z);o.raycast=()=>{};mesh.add(o)}
      mesh.visible=false;
      stock.push({mesh,...runner()})
     }
@@ -175,7 +190,7 @@ export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow})
    if(!made)return;
    if(strewn!==pass.n)strew(pass.n);
    camera.updateMatrixWorld();sight.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));clear();
-   if(cpu)band.material.opacity=.58*amount;
+   if(cpu)band.material.opacity=.44*amount;
    // Keep four out of five, rotating the gap through the species every pass.
    for(const [index,a] of stock.entries()){
     if(cpu)a.mesh.visible=false;
@@ -187,7 +202,7 @@ export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow})
      const o=a.mesh,t=T0*a.beat+a.phase;
      o.visible=true;o.material.opacity=alpha;o.position.copy(p);o.position.y+=.16*Math.sin(t);
      o.scale.setScalar(a.size);o.quaternion.setFromRotationMatrix(mat);
-     o.children[0].rotation.x=.67*Math.sin(t);o.children[1].rotation.x=-o.children[0].rotation.x;
+     for(const [i,leg] of o.children.entries())leg.rotation.x=(i<2?.67:-.67)*Math.sin(t+(i%2?.5:0));
     }else{
      const k=pack.kinds[a.kind],near=a.near=p.distanceToSquared(camera.position)<(a.near?far2:near2);mat.scale(w.setScalar(a.size)).setPosition(p);
      enter(alpha>.995?near?k.near:k.far:near?k.dimNear:k.dimFar,index,a,alpha);enter(k.aura,index,a,alpha);enter(k.hair,index,a,alpha)

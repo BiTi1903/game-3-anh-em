@@ -1,20 +1,22 @@
-import * as T from './three.module.min.js?v=ac896599f3a0';
-import {hours,lamps,outside,surroundings} from './nest-paint.js?v=ac896599f3a0';
-import {glare} from './nest-motion.js?v=ac896599f3a0';
-import {kit} from './nest-kit.js?v=ac896599f3a0';
-import {items} from './nest-data.js?v=ac896599f3a0';
-import {cell,storey} from './nest-rules.js?v=ac896599f3a0';
-import {serverNow} from './clock.js?v=ac896599f3a0';
-import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=ac896599f3a0';
-import {halfTime,timedBy} from './nest-flyway.js?v=ac896599f3a0';
-import {orbs} from './nest-orbs.js?v=ac896599f3a0';
-import {cloudField} from './nest-clouds.js?v=ac896599f3a0';
-import {beasts} from './nest-beasts.js?v=ac896599f3a0';
-import {river} from './nest-river.js?v=ac896599f3a0';
-import {marvels} from './nest-marvels.js?v=ac896599f3a0';
+import * as T from './three.module.min.js?v=8b7e3f158278';
+import {hours,lamps,outside,surroundings} from './nest-paint.js?v=8b7e3f158278';
+import {glare} from './nest-motion.js?v=8b7e3f158278';
+import {kit} from './nest-kit.js?v=8b7e3f158278';
+import {items} from './nest-data.js?v=8b7e3f158278';
+import {cell,storey} from './nest-rules.js?v=8b7e3f158278';
+import {serverNow} from './clock.js?v=8b7e3f158278';
+import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=8b7e3f158278';
+import {halfTime,timedBy} from './nest-flyway.js?v=8b7e3f158278';
+import {orbs} from './nest-orbs.js?v=8b7e3f158278';
+import {cloudField} from './nest-clouds.js?v=8b7e3f158278';
+import {beasts} from './nest-beasts.js?v=8b7e3f158278';
+import {river} from './nest-river.js?v=8b7e3f158278';
+import {marvels} from './nest-marvels.js?v=8b7e3f158278';
+import {veil} from './nest-veil.js?v=8b7e3f158278';
+import {isDark} from './nest-dusk.js?v=8b7e3f158278';
 // Sun, moon, clouds, rain, snow and fog around a home. nest-weather.js says
 // what the sky is like; this file turns it into light and draws what falls.
-const tau=Math.PI*2,mix=(a,b,u)=>a+(b-a)*u,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
+const mix=(a,b,u)=>a+(b-a)*u,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
 const quiet=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)');
 
 // ---- What each sky looks like --------------------------------------------------
@@ -105,7 +107,7 @@ const rainF=`uniform vec3 uColor;uniform float uAlpha;varying float vA;void main
 // One kind of flake for each number, so that each gets a small program of its own:
 // 0 snow, 1 petals and leaves, 2 fireflies, 3 splashes, 4 sky lanterns,
 // 5 butterflies, 6 glints of ice, 7 what has fallen on the lawn, 8 dandelion fluff.
-const flakeV=shared+`uniform float uSize,uPx,uLeast,uMost;uniform vec2 uLot;varying float vTurn;varying float vPick;
+const flakeV=shared+`uniform float uSize,uPx,uLeast,uMost;uniform vec2 uLot;uniform vec4 uGate;varying float vTurn;varying float vPick;
 void main(){float r=seed.w*6.283,s=uSize*(.6+.8*fract(seed.w*7.31)),k=1.;vec3 p;vPick=fract(seed.w*13.7);vTurn=0.;
 #if KIND==0
  p=place(vec3(.75+.5*seed.w,.7+.6*seed.w,.75+.5*seed.w))+vec3(sin(uTime*1.3+r),0.,cos(uTime*1.1+r))*.16;
@@ -119,6 +121,8 @@ void main(){float r=seed.w*6.283,s=uSize*(.6+.8*fract(seed.w*7.31)),k=1.;vec3 p;
 #elif KIND==4
  float a=seed.x*6.283+uTime*.006,d=max(uLot.x,uLot.y)*.5+4.+seed.z*24.,h=fract(seed.y+uTime*(.008+.006*seed.w));p=vec3(sin(a)*d+sin(uTime*.3+r)*.8,h*38.-15.,cos(a)*d);
  k=smoothstep(0.,.12,h)*(1.-smoothstep(.8,1.,h));vTurn=sin(uTime*.8+r)*.12;
+ // In front of the gate they burn low, so that the eye can follow what turns in there.
+ vec3 gate=uGate.xyz-cameraPosition;float off=length(cross(normalize(p-cameraPosition),gate));k*=1.-.72*uGate.w*step(0.,dot(p-cameraPosition,gate))*(1.-smoothstep(9.,15.,off));
 #elif KIND==5
  vec2 q=(seed.xz-.5)*(uLot-1.);float t=uTime*.45+r*3.;p=vec3(q.x+sin(t)*2.6+sin(t*2.7)*.5,.75+seed.y*1.1+sin(uTime*1.1+r*3.)*.3+sin(uTime*7.+r)*.05,q.y+cos(t*.9)*2.6);
  vPick=floor(vPick*3.)*.5;vTurn=uTime*(9.+4.*seed.y)+r;
@@ -171,7 +175,7 @@ void main(){vec2 q=gl_PointCoord-.5;float k,l=length(q);vec3 c=mix(uColor,uOther
 #endif
  if(k*vA<.01)discard;gl_FragColor=vec4(c,k*vA*uAlpha);}`;
 
-export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,home,camera,goal,view,indoors=()=>false,people=()=>[{id:'',x:0}],say,changed}){
+export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,home,camera,goal,view,indoors=()=>false,rooms=()=>[],lit=()=>[],touring=()=>false,sheltered=()=>false,people=()=>[{id:'',x:0}],say,changed}){
  let look={hour:'sang',sky:'nang',season:'ha'},calm=false,was=null,now=null,want=null,next=0,seenAir='',flash=0,bolt=0,later=0,blossom=false,envKey='',skyKey='',shine=1,room=0;
  const moved=new T.Vector3(),fall=new T.Vector3(),v=new T.Vector3(),w=new T.Vector3();
  // The picture behind everything.
@@ -204,7 +208,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   spark.visible=false;spark.frustumCulled=false;spark.raycast=()=>{};group.add(spark)
  }
  // ---- Rain, snow, petals, leaves and fireflies ------------------------------------
- const uniforms={uTime:{value:0},uRows:lamps.rows,uMapBox:lamps.box,uRoof:outside.map,uOpen:{value:0},uMid:{value:new T.Vector3()},uBox:{value:new T.Vector3(30,15,30)},uMoved:{value:moved},uPx:{value:600},uFall:{value:fall},uLot:{value:new T.Vector2(24,20)}};
+ const uniforms={uTime:{value:0},uRows:lamps.rows,uMapBox:lamps.box,uRoof:outside.map,uOpen:{value:0},uMid:{value:new T.Vector3()},uBox:{value:new T.Vector3(30,15,30)},uMoved:{value:moved},uPx:{value:600},uFall:{value:fall},uLot:{value:new T.Vector2(24,20)},uGate:{value:new T.Vector4()}};
  const bits=[];
  function bit(kind,n,size,color,other,alpha,glows){
   const lines=kind===9,k=lines?2:1,seed=new Float32Array(n*k*4),tail=lines&&new Float32Array(n*2),g=new T.BufferGeometry();
@@ -217,12 +221,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   lantern:bit(4,low?16:34,2.3,[1,.62,.2],[.93,.27,.12],.96),flutter:bit(5,low?8:18,.6,[1,.62,.78],[1,.8,.26],1),glint:bit(6,low?90:260,.42,[1,1,1],[.72,.9,1],.95,true),
   litter:bit(7,low?110:320,.22,[1,.72,.82],[1,.88,.93],.95),carpet:bit(7,low?110:320,.27,[.84,.3,.08],[.96,.68,.16],.95),fluff:bit(8,low?26:70,.24,[1,1,1],[1,.98,.9],.9)};
  // Without a GPU the same weather is a sheet over the picture.
- let sheet=null;
- if(cpu&&canvas.after){sheet=document.createElement('div');sheet.className='nsAir';sheet.setAttribute('aria-hidden','true');sheet.innerHTML='<i></i><i></i>';canvas.after(sheet);
-  const tile=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));return 'url('+c.toDataURL()+')'};
-  sheet.style.setProperty('--rain',tile(160,240,g=>{g.strokeStyle='#e6f2fb99';g.lineWidth=1.4;for(let i=0;i<20;i++){const x=rnd()*156,y=rnd()*210;g.beginPath();g.moveTo(x+3,y);g.lineTo(x,y+24);g.stroke()}}));
-  sheet.style.setProperty('--snow',tile(200,240,g=>{g.fillStyle='#fff';for(let i=0;i<24;i++){g.globalAlpha=.5+.5*rnd();g.beginPath();g.arc(6+rnd()*188,6+rnd()*228,1.2+rnd()*2.2,0,tau);g.fill()}}))
- }
+ const sheet=cpu&&canvas.after?veil({canvas,camera,rnd,home,rooms,lit,isDark:()=>isDark(home()),sheltered}):null;
  // ---- Turning strengths into light --------------------------------------------------
  function apply(){
   const n=now,k=1+flash;
@@ -241,10 +240,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   outside.cover.value=n.cover;outside.wet.value=n.wet;outside.fallen.value=n.autumn;outside.wind.value=quiet?.matches?0:1+1.3*n.wind;
   puffMat?.color.setHex(0xffffff).lerp(b.setHex(0x7d8a96),n.cloud*.75);
   if(!cpu&&!low){const shineNow=mix(.56,.5,n.night);if(Math.abs(shineNow-shine)>.004||shine===1){shine=shineNow;for(const m of Object.values(paint))if(m.isMaterial)m.envMapIntensity=shine}}
-  if(sheet){
-   const s=sheet.style;s.setProperty('--dark',(n.night*.42+n.storm*.16).toFixed(2));s.setProperty('--mist',(n.fog*.5).toFixed(2));s.setProperty('--lit',flash.toFixed(2));
-   sheet.dataset.fall=n.rain>.05?'rain':n.snow>.2?'snow':'';sheet.dataset.hard=n.rain>.8||n.snow>.8?'1':''
-  }
+  sheet?.set(n,flash)
  }
  // The reflections cost a few pictures, so they follow the sky in large steps.
  function reflect(){
@@ -285,6 +281,9 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   for(let i=0;i<24;i++){const X=x+(rnd()-.5)*3.4,Z=z+(rnd()-.5)*3.4,Y=y-2.1;p.setXYZ(i*2,x,y,z);p.setXYZ(i*2+1,X,Y,Z);x=X;y=Y;z=Z}p.needsUpdate=true
  }
  return {
+  // The home has changed: lamps, walls or the floor in view. print(): the night and the
+  // weather over a photo, which the canvas alone does not show without a graphics chip.
+  stir(){sheet?.stir()},shade(...a){sheet?.shade(...a,touring())},print(...a){sheet?.print(...a)},
   get look(){return look},get at(){return was},get now(){return now},
   // `null` as a season means none: rooms of guests have no snow or leaves.
   set(next,o={}){look={hour:'sang',sky:'nang',...next};if(o.now){fauna.stop();passed=null;watched=performance.now()+1500}if('calm' in o)calm=o.calm;aim(performance.now(),!!o.now||!now)},
@@ -349,7 +348,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
    fall.set(now.wind*7,-13,now.wind*3);const speed=rain?1:0;
    moved.x+=dt*(rain?fall.x:.25+now.wind*5.4);moved.y+=dt*(rain?fall.y:now.snow>.02?-1.1-now.wind*1.6:-.5);moved.z+=dt*(rain?fall.z:.1+now.wind*2.2);if(speed)fall.normalize();
    uniforms.uTime.value=t%3600;uniforms.uOpen.value=view.out?1:0;uniforms.uMid.value.set(goal.x,6.5,goal.z);const l=lot(),w=Math.ceil(Math.min(Math.max(l.w,l.d)+10,Math.max(18,far*1.15))/8)*8;uniforms.uBox.value.set(w,15,w);uniforms.uLot.value.set(l.w,l.d);
-   uniforms.uPx.value=scale;
+   uniforms.uPx.value=scale;{const at=yonder.gate;uniforms.uGate.value.set(at?.x||0,at?.y||0,at?.z||0,at?1:0)}
    const dim=1-now.night*.45,show=(o,k)=>{o.visible=k>.02;o.material.uniforms.uAmount.value=k};
    show(falls.rain,now.rain);show(falls.splash,now.rain);show(falls.snow,now.snow);show(falls.petal,Math.max(now.petal*.5,blossom?1-now.rain-now.snow:0));show(falls.leaf,now.leaf);for(const k of ['fly','lantern','flutter','glint','litter','carpet','fluff'])show(falls[k],now[k]);
    falls.snow.material.uniforms.uSize.value=.1+.05*now.wind;falls.snow.material.uniforms.uColor.value.setRGB(dim,dim,1-now.night*.3);falls.rain.material.uniforms.uAlpha.value=.5-.2*now.night;
@@ -363,7 +362,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   // Under the loading screen: the pictures of the clouds and, at night, the universe.
   async ready(){await yonder.ready();await stream.ready();if(cpu)return bodies.ready();await fauna.ready();await Promise.race([Promise.all([field.ready(),bodies.ready()]),new Promise(done=>setTimeout(done,4000))])},
   restore(){bodies.lost();envKey=skyKey='';if(now)settle()},
-  end(){env?.dispose();skyTexture?.dispose();sheet?.remove();for(const o of bits){o.geometry.dispose();o.material.dispose()}bodies.end();field?.end();fauna.end();stream.end();yonder.end();for(const o of [bow,spark])if(o){o.geometry?.dispose?.();o.material.map?.dispose();o.material.dispose()}outside.cover.value=outside.wet.value=outside.fallen.value=0}
+  end(){env?.dispose();skyTexture?.dispose();sheet?.end();for(const o of bits){o.geometry.dispose();o.material.dispose()}bodies.end();field?.end();fauna.end();stream.end();yonder.end();for(const o of [bow,spark])if(o){o.geometry?.dispose?.();o.material.map?.dispose();o.material.dispose()}outside.cover.value=outside.wet.value=outside.fallen.value=0}
  };
 }
 const size2=new T.Vector2();

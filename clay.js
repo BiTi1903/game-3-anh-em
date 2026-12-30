@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=ac896599f3a0';
-import {stuffs,stuffLook} from './clay-looks.js?v=ac896599f3a0';
+import * as T from './three.module.min.js?v=8b7e3f158278';
+import {stuffs,stuffLook} from './clay-looks.js?v=8b7e3f158278';
 
 // Soft scenery for the islands. Each piece is a smooth surface with painted
 // light in its vertex colours. Everything added to one lump is one draw call,
