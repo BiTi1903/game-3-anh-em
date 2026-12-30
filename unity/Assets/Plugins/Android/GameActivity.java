@@ -205,6 +205,15 @@ public final class GameActivity extends com.unity3d.player.UnityPlayerActivity {
             @Override public void onReceivedHttpError(WebView v, WebResourceRequest r, WebResourceResponse resp){
                 if(r.isForMainFrame() && resp.getStatusCode()>=400) showError();
             }
+            // A page that opens knows nothing of what the last one said: part 14 forgets it.
+            @Override public void onPageStarted(WebView v,String url,android.graphics.Bitmap icon){
+                said.add(java.nio.ByteBuffer.allocate(8).order(java.nio.ByteOrder.LITTLE_ENDIAN).putInt(14).putInt(0).array());
+            }
+            // Android took the page away to get memory back: open the game again.
+            @Override public boolean onRenderProcessGone(WebView v,RenderProcessGoneDetail why){
+                startActivity(getPackageManager().getLaunchIntentForPackage(getPackageName()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK));
+                Runtime.getRuntime().exit(0);return true;
+            }
             @Override public void onPageFinished(WebView v,String url){
                 if(!failed && trusted(Uri.parse(url)))notice.setVisibility(View.GONE);
             }

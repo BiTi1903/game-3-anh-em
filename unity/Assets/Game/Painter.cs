@@ -117,6 +117,8 @@ public sealed class Painter
             case 9: StageOf(r.Int()).light = Json.Read(r.Text()).Map(); break;
             case 10: ReadFrame(ref r); break;
             case 13: backs[r.Int()] = r.Int(); break;
+            // The page starts anew and counts from one again.
+            case 14: foreach (Kept o in all.Values) o.Drop(); all.Clear(); views.Clear(); backs.Clear(); shadeLooks.Clear(); last = 0; fresh = true; break;
             case 12: page = new Rect(r.Num(), r.Num(), r.Num(), r.Num()); break;
             case 11: while (r.More) { int id = r.Int(); if (all.Remove(id, out Kept k)) k.Drop(); } break;
         }
