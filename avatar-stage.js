@@ -1,13 +1,13 @@
-import {showScenery} from './fashion-scenes.js?v=fb3bcb738bcf';
-import {present} from './frame-meter.js?v=fb3bcb738bcf';
-import * as T from './three.module.min.js?v=fb3bcb738bcf';
-import {petAction,petBounds} from './pets.js?v=fb3bcb738bcf';
-import {petGrade} from './pet-traits.js?v=fb3bcb738bcf';
-import {studio} from './models.js?v=fb3bcb738bcf';
-import {frameBudget} from './frame-budget.js?v=fb3bcb738bcf';
-import {rendererFor,software,constrained,softwareDriver,highRefreshCap,fineness,pictureLook} from './render.js?v=fb3bcb738bcf';
-import {idleSlot} from './render-idle.js?v=fb3bcb738bcf';
-import {arrive,interacting,whenCalm} from './calm.js?v=fb3bcb738bcf';
+import {showScenery} from './fashion-scenes.js?v=e1c9aa2a29b9';
+import {present} from './frame-meter.js?v=e1c9aa2a29b9';
+import * as T from './three.module.min.js?v=e1c9aa2a29b9';
+import {petAction,petBounds} from './pets.js?v=e1c9aa2a29b9';
+import {petGrade} from './pet-traits.js?v=e1c9aa2a29b9';
+import {studio} from './models.js?v=e1c9aa2a29b9';
+import {frameBudget} from './frame-budget.js?v=e1c9aa2a29b9';
+import {rendererFor,software,constrained,softwareDriver,highRefreshCap,fineness,pictureLook} from './render.js?v=e1c9aa2a29b9';
+import {idleSlot} from './render-idle.js?v=e1c9aa2a29b9';
+import {arrive,interacting,whenCalm} from './calm.js?v=e1c9aa2a29b9';
 
 // Clothes are tried on without the pet: it stands in front of them and makes
 // the player small. Slot 32 holds the pet.
@@ -68,7 +68,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  const lobby=canvas.parentElement?.id==='hero',petStage=canvas.closest?.('.petStage');
  // Small previews cannot amortize GPU shader compilation on software GL.
  const raster=thumb||(lobby||petStage)&&softwareDriver();
- const renderer=raster?software(canvas,true):rendererFor(canvas,true,{antialias:!limited});
+ const renderer=raster?software(canvas,true):rendererFor(canvas,true,{antialias:!limited,unity:lobby||!!mirror});
  const compact=thumb||limited||!!renderer.cpu;
  const etc2=!compact&&renderer.extensions.has('WEBGL_compressed_texture_etc');
  const S=studio({avatar:thumb?undefined:lobby?'player':mirror?'portrait':undefined,compact,etc2,pets:!renderer.cpu,redraw:compact?undefined:render});

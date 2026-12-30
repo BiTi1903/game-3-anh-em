@@ -1,15 +1,15 @@
 // The shared window of the lobby, the short message at the top and the way a game is loaded.
-import {afterPaint} from './after-paint.js?v=fb3bcb738bcf';
-import {whenIdle} from './render-idle.js?v=fb3bcb738bcf';
-import {isShut} from './site.js?v=fb3bcb738bcf';
-import {drawFaces,ic} from './art.js?v=fb3bcb738bcf';
-import {money} from './format.js?v=fb3bcb738bcf';
+import {afterPaint} from './after-paint.js?v=e1c9aa2a29b9';
+import {whenIdle} from './render-idle.js?v=e1c9aa2a29b9';
+import {isShut,comesLater} from './site.js?v=e1c9aa2a29b9';
+import {drawFaces,ic} from './art.js?v=e1c9aa2a29b9';
+import {money} from './format.js?v=e1c9aa2a29b9';
 
 export function lobbyWindow(app){
  const {ui,user,$,modal}=app;
  const closed=key=>{
   if(!isShut(key))return false;
-  toast('Mục này đang tạm đóng.');return true
+  toast(comesLater(key)?'Đảo này sắp có trong bản mới.':'Mục này đang tạm đóng.');return true
  };
  const fmt=money;
  const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');

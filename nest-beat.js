@@ -1,5 +1,5 @@
-import {mixer} from './score.js?v=fb3bcb738bcf';
-import {fest,beatNow} from './nest-fest.js?v=fb3bcb738bcf';
+import {mixer} from './score.js?v=e1c9aa2a29b9';
+import {fest,beatNow} from './nest-fest.js?v=e1c9aa2a29b9';
 // The music of a party: drums, a bass and a small tune of its own, made up as it
 // plays. Notes are set just ahead of time and follow the clock of the server, so
 // that everybody at the party hears, and dances on, the same beat.

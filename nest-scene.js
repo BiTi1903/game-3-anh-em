@@ -1,54 +1,55 @@
-import {companionMotion,steerCompanion,walkingLook} from './nest-companions.js?v=fb3bcb738bcf';
-import * as T from './three.module.min.js?v=fb3bcb738bcf';
-import {gameSurface,highRefreshCap,lowPower,shadowLevel,shadowSize,software} from './render.js?v=fb3bcb738bcf';
-import {frameBudget} from './frame-budget.js?v=fb3bcb738bcf';
-import {interacting} from './calm.js?v=fb3bcb738bcf';
-import {idleSlot} from './render-idle.js?v=fb3bcb738bcf';
-import {animatePet,petAction,petBounds} from './pets.js?v=fb3bcb738bcf';
-import {studio} from './models.js?v=fb3bcb738bcf';
-import {gait} from './locomotion.js?v=fb3bcb738bcf';
-import {isStair,items,openings,roofs} from './nest-data.js?v=fb3bcb738bcf';
-import {model,forget} from './nest-models.js?v=fb3bcb738bcf';
-import {paints,lamps,outside,around,surround,person,sunlit} from './nest-paint.js?v=fb3bcb738bcf';
-import {bodyOf,boundsOf,stir,eachMesh} from './nest-motion.js?v=fb3bcb738bcf';
-import {heavens,roofPicture,leafy} from './nest-sky.js?v=fb3bcb738bcf';
-import {magic} from './nest-magic.js?v=fb3bcb738bcf';
-import {lightField,adorn} from './nest-lights.js?v=fb3bcb738bcf';
-import {canPack,furniture,kept} from './nest-batch.js?v=fb3bcb738bcf';
-import {shadeLayers} from './nest-shade.js?v=fb3bcb738bcf';
-import {spells,cheers,splashes,shell} from './nest-spells.js?v=fb3bcb738bcf';
-import {forgetStages,stageOf} from './nest-stage.js?v=fb3bcb738bcf';
-import {front as stageFront,podium,ring} from './nest-galas.js?v=fb3bcb738bcf';
-import {loadClay} from './nest-sculpt.js?v=fb3bcb738bcf';
-import {forgetSkins,texture} from './nest-skins.js?v=fb3bcb738bcf';
-import {finish,paced} from './steps.js?v=fb3bcb738bcf';
-import {buildWalls,buildFloor,buildCeiling,buildRoof,islandSteps,lampPicture,dayPicture,gardenShade,tallRule,wallSides,freeGroup,forgetRoofs,recolour} from './nest-build.js?v=fb3bcb738bcf';
-import {birds} from './nest-birds.js?v=fb3bcb738bcf';
-import {dimmed,flood,isDark} from './nest-dusk.js?v=fb3bcb738bcf';
-import {buildMeadow,buildPath,meadowOf,yardGlow} from './nest-meadow.js?v=fb3bcb738bcf';
-import {themeOf} from './nest-ways.js?v=fb3bcb738bcf';
-import {roomsOf,lotOf,risen,builtFloors,storey,wallHigh,cell,edge,footprint,groundAt,isDoor,kindAt,stairStep,isDeck,lean as leanOf} from './nest-rules.js?v=fb3bcb738bcf';
-import {isTable} from './nest-hands.js?v=fb3bcb738bcf';
-import {beyond,holds,inside,laden,placesOf} from './nest-tops.js?v=fb3bcb738bcf';
-import {walkways} from './nest-walk.js?v=fb3bcb738bcf';
-import {bulky,nestCamera,room,slope} from './nest-camera.js?v=fb3bcb738bcf';
-import {isRow} from './nest-rows.js?v=fb3bcb738bcf';
-import {restSpots,available} from './nest-seats.js?v=fb3bcb738bcf';
-import {dance} from './nest-dance.js?v=fb3bcb738bcf';
-import {beatNow} from './nest-fest.js?v=fb3bcb738bcf';
-import {playground,gesture,driverFit,grounded,limbs} from './nest-play.js?v=fb3bcb738bcf';
-import {carry,liftAt} from './nest-lift.js?v=fb3bcb738bcf';
-import {restFit} from './nest-fit.js?v=fb3bcb738bcf';
-import {breathe,doze,easer,repose,rock,rocked,rocks,tuckIn} from './nest-body.js?v=fb3bcb738bcf';
-import {street,mapBox,joined} from './nest-street.js?v=fb3bcb738bcf';
-import {company,poseOf} from './nest-company.js?v=fb3bcb738bcf';
-import {cornerLamp,cornerMesh,cornerSpot,yardThings} from './nest-season.js?v=fb3bcb738bcf';
+import {companionMotion,steerCompanion,walkingLook} from './nest-companions.js?v=e1c9aa2a29b9';
+import * as T from './three.module.min.js?v=e1c9aa2a29b9';
+import {printer} from './unity-view.js?v=e1c9aa2a29b9';
+import {gameSurface,highRefreshCap,lowPower,shadowLevel,shadowSize,software} from './render.js?v=e1c9aa2a29b9';
+import {frameBudget} from './frame-budget.js?v=e1c9aa2a29b9';
+import {interacting} from './calm.js?v=e1c9aa2a29b9';
+import {idleSlot} from './render-idle.js?v=e1c9aa2a29b9';
+import {animatePet,petAction,petBounds} from './pets.js?v=e1c9aa2a29b9';
+import {studio} from './models.js?v=e1c9aa2a29b9';
+import {gait} from './locomotion.js?v=e1c9aa2a29b9';
+import {isStair,items,openings,roofs} from './nest-data.js?v=e1c9aa2a29b9';
+import {model,forget} from './nest-models.js?v=e1c9aa2a29b9';
+import {paints,lamps,outside,around,surround,person,sunlit} from './nest-paint.js?v=e1c9aa2a29b9';
+import {bodyOf,boundsOf,stir,eachMesh} from './nest-motion.js?v=e1c9aa2a29b9';
+import {heavens,roofPicture,leafy} from './nest-sky.js?v=e1c9aa2a29b9';
+import {magic} from './nest-magic.js?v=e1c9aa2a29b9';
+import {lightField,adorn} from './nest-lights.js?v=e1c9aa2a29b9';
+import {canPack,furniture,kept} from './nest-batch.js?v=e1c9aa2a29b9';
+import {shadeLayers} from './nest-shade.js?v=e1c9aa2a29b9';
+import {spells,cheers,splashes,shell} from './nest-spells.js?v=e1c9aa2a29b9';
+import {forgetStages,stageOf} from './nest-stage.js?v=e1c9aa2a29b9';
+import {front as stageFront,podium,ring} from './nest-galas.js?v=e1c9aa2a29b9';
+import {loadClay} from './nest-sculpt.js?v=e1c9aa2a29b9';
+import {forgetSkins,texture} from './nest-skins.js?v=e1c9aa2a29b9';
+import {finish,paced} from './steps.js?v=e1c9aa2a29b9';
+import {buildWalls,buildFloor,buildCeiling,buildRoof,islandSteps,lampPicture,dayPicture,gardenShade,tallRule,wallSides,freeGroup,forgetRoofs,recolour} from './nest-build.js?v=e1c9aa2a29b9';
+import {birds} from './nest-birds.js?v=e1c9aa2a29b9';
+import {dimmed,flood,isDark} from './nest-dusk.js?v=e1c9aa2a29b9';
+import {buildMeadow,buildPath,meadowOf,yardGlow} from './nest-meadow.js?v=e1c9aa2a29b9';
+import {themeOf} from './nest-ways.js?v=e1c9aa2a29b9';
+import {roomsOf,lotOf,risen,builtFloors,storey,wallHigh,cell,edge,footprint,groundAt,isDoor,kindAt,stairStep,isDeck,lean as leanOf} from './nest-rules.js?v=e1c9aa2a29b9';
+import {isTable} from './nest-hands.js?v=e1c9aa2a29b9';
+import {beyond,holds,inside,laden,placesOf} from './nest-tops.js?v=e1c9aa2a29b9';
+import {walkways} from './nest-walk.js?v=e1c9aa2a29b9';
+import {bulky,nestCamera,room,slope} from './nest-camera.js?v=e1c9aa2a29b9';
+import {isRow} from './nest-rows.js?v=e1c9aa2a29b9';
+import {restSpots,available} from './nest-seats.js?v=e1c9aa2a29b9';
+import {dance} from './nest-dance.js?v=e1c9aa2a29b9';
+import {beatNow} from './nest-fest.js?v=e1c9aa2a29b9';
+import {playground,gesture,driverFit,grounded,limbs} from './nest-play.js?v=e1c9aa2a29b9';
+import {carry,liftAt} from './nest-lift.js?v=e1c9aa2a29b9';
+import {restFit} from './nest-fit.js?v=e1c9aa2a29b9';
+import {breathe,doze,easer,repose,rock,rocked,rocks,tuckIn} from './nest-body.js?v=e1c9aa2a29b9';
+import {street,mapBox,joined} from './nest-street.js?v=e1c9aa2a29b9';
+import {company,poseOf} from './nest-company.js?v=e1c9aa2a29b9';
+import {cornerLamp,cornerMesh,cornerSpot,yardThings} from './nest-season.js?v=e1c9aa2a29b9';
 // Draws a home and answers where a finger points. It never changes the plan:
 // nest.js does, and then says which parts to draw again with refresh().
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.72;
 // `behind`: nothing is drawn until prepare() has made the first picture.
 export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
- const {renderer,size:fit}=gameSurface(canvas,{smooth:true,budget:1500000,dpr:2,pixelLimit:150000}),cpu=!!renderer.cpu,low=cpu||lowPower(),shadows=cpu?0:shadowLevel();
+ const {renderer,size:fit}=gameSurface(canvas,{smooth:true,unity:true,budget:1500000,dpr:2,pixelLimit:150000}),cpu=!!renderer.cpu,low=cpu||lowPower(),shadows=cpu?0:shadowLevel();
  // Fuller colours than the other games have, see nest-paint.js.
  if(!cpu)renderer.toneMapping=T.CustomToneMapping;
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.3,190),paint=paints(low),pacing=frameBudget({max:cpu?60:highRefreshCap(),floor:.7,software:cpu?90:0,brisk:cpu?50:0});
@@ -894,6 +895,10 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   if(cpu){
    const board=document.createElement('canvas'),r=software(board,false,to.width*to.height);r.setSize(to.width,to.height);r.render(stage,cam);pen.drawImage(board,0,0,to.width,to.height);r.dispose();return
   }
+  if(renderer.isUnity){
+   const board=document.createElement('canvas'),r=printer(renderer,board,to.width,to.height),{cover,wet}=outside,was=[cover.value,wet.value];
+   cover.value=wet.value=0;r.render(stage,cam);pen.drawImage(board,0,0);r.dispose();[cover.value,wet.value]=was;return
+  }
   const size=renderer.getSize(new T.Vector2()),ratio=renderer.getPixelRatio(),k=Math.min(1,size.x/to.width,size.y/to.height),w=Math.floor(to.width*k),h=Math.floor(to.height*k),{cover,wet}=outside,was=[cover.value,wet.value];
   // No snow or rain on it, whatever the weather of the home.
   cover.value=wet.value=0;renderer.setViewport(0,0,w,h);renderer.setScissor(0,0,w,h);renderer.setScissorTest(true);renderer.render(stage,cam);
@@ -1130,7 +1135,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // True while the camera looks up at the sky for a photo.
   skyward:false,
   // One still picture, without helpers, at the size of the screen or larger.
-  photo(scale=1){const g=guide.visible;guide.visible=grid.visible=false;if(job||stale.size)rebuild();rig.settle(Infinity);if(cpu){const out=still(scale);guide.visible=g;return out}else{const w=canvas.width,h=canvas.height,k=Math.min(scale,2400/Math.max(w,h));renderer.setSize(Math.round(w*k),Math.round(h*k),false);shades.anew();renderer.shadowMap.needsUpdate=true;field.update([...bodies.values(),...lives(),...[...stages.values()].map(q=>q.set.body)]);crate?.update(bodies.values(),camera);renderer.render(scene,camera)}guide.visible=g;return canvas},
+  photo(scale=1){const g=guide.visible;guide.visible=grid.visible=false;if(job||stale.size)rebuild();rig.settle(Infinity);if(cpu){const out=still(scale);guide.visible=g;return out}else{const w=canvas.width,h=canvas.height,k=Math.min(scale,2400/Math.max(w,h));if(renderer.isUnity){field.update([...bodies.values(),...lives(),...[...stages.values()].map(q=>q.set.body)]);const out=document.createElement('canvas'),r=printer(renderer,out,Math.round(w*k),Math.round(h*k));r.render(scene,camera);const flat=Object.assign(document.createElement('canvas'),{width:out.width,height:out.height});flat.getContext('2d').drawImage(out,0,0);r.dispose();guide.visible=g;return flat}renderer.setSize(Math.round(w*k),Math.round(h*k),false);shades.anew();renderer.shadowMap.needsUpdate=true;field.update([...bodies.values(),...lives(),...[...stages.values()].map(q=>q.set.body)]);crate?.update(bodies.values(),camera);renderer.render(scene,camera)}guide.visible=g;return canvas},
   afterPhoto(){fit(2,2);W=0;dirty=3},
   tall:w=>!!flat.floors[view.f]?.(w),
   flush(){if(job||stale.size)rebuild();rig.settle(Infinity);lean(1);paintNow()},

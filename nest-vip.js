@@ -1,5 +1,5 @@
-import {numbers,table} from './numbers.js?v=fb3bcb738bcf';
-import {payRate} from './battle-rewards.js?v=fb3bcb738bcf';
+import {numbers,table} from './numbers.js?v=e1c9aa2a29b9';
+import {payRate} from './battle-rewards.js?v=e1c9aa2a29b9';
 // Khách quý of Tổ Ấm: the hard orders for players who have been here a while.
 // Six ranks open with the home level and the stars earned so far, and inside a
 // rank one order opens after another. Every order gives a finish that no shop

@@ -1,20 +1,21 @@
 // Every button of the lobby by its data-act, and the keys.
-import {cover} from './nest-loading.js?v=fb3bcb738bcf';
-import {fameTips} from './fame-tips.js?v=fb3bcb738bcf';
-import {kitchenWish,missionTarget} from './mission-panel.js?v=fb3bcb738bcf';
-import {emblem} from './farm-art.js?v=fb3bcb738bcf';
-import {tend} from './farm.js?v=fb3bcb738bcf';
-import {controlsLayout,edgeChoices,levels,shadowChoices} from './preferences.js?v=fb3bcb738bcf';
-import {shareRoom} from './mobile.js?v=fb3bcb738bcf';
-import {missions} from './growth.js?v=fb3bcb738bcf';
-import {guns as gunPrices} from './shop-numbers.js?v=fb3bcb738bcf';
-import {symbol} from './symbols.js?v=fb3bcb738bcf';
-import {showPrizes} from './unlocks.js?v=fb3bcb738bcf';
-import {offline} from './profile.js?v=fb3bcb738bcf';
-import {places} from './places.js?v=fb3bcb738bcf';
-import {claimGifts,featureOf,goals,hintGoal,journeyPanel,pinGoal} from './journey.js?v=fb3bcb738bcf';
-import {ic,names} from './art.js?v=fb3bcb738bcf';
-import {bloomMapIds} from './arena-config.js?v=fb3bcb738bcf';
+import {cover} from './nest-loading.js?v=e1c9aa2a29b9';
+import {fameTips} from './fame-tips.js?v=e1c9aa2a29b9';
+import {kitchenWish,missionTarget} from './mission-panel.js?v=e1c9aa2a29b9';
+import {emblem} from './farm-art.js?v=e1c9aa2a29b9';
+import {tend} from './farm.js?v=e1c9aa2a29b9';
+import {controlsLayout,edgeChoices,levels,shadowChoices} from './preferences.js?v=e1c9aa2a29b9';
+import {shareRoom} from './mobile.js?v=e1c9aa2a29b9';
+import {missions} from './growth.js?v=e1c9aa2a29b9';
+import {guns as gunPrices} from './shop-numbers.js?v=e1c9aa2a29b9';
+import {symbol} from './symbols.js?v=e1c9aa2a29b9';
+import {showPrizes} from './unlocks.js?v=e1c9aa2a29b9';
+import {offline} from './profile.js?v=e1c9aa2a29b9';
+import {unityBuild} from './site.js?v=e1c9aa2a29b9';
+import {places} from './places.js?v=e1c9aa2a29b9';
+import {claimGifts,featureOf,goals,hintGoal,journeyPanel,pinGoal} from './journey.js?v=e1c9aa2a29b9';
+import {ic,names} from './art.js?v=e1c9aa2a29b9';
+import {bloomMapIds} from './arena-config.js?v=e1c9aa2a29b9';
 
 export function lobbyActions(app){
  const {
@@ -25,17 +26,17 @@ export function lobbyActions(app){
  }=app;
  const handlers={...cloud.actions,
   groupPhoto:()=>groupPhoto(),makeBooth:()=>perform('create',{},true),joinBooth(){join();ui.mode='joinPhoto'},
-  modes:modePicker,isles,cards:()=>openSide(()=>import('./card-table.js?v=fb3bcb738bcf')),
-  guard:()=>openSide(()=>import("./guard.js?v=fb3bcb738bcf")),greenhouse:()=>openSide(()=>import('./guard.js?v=fb3bcb738bcf'),undefined,true),
+  modes:modePicker,isles,cards:()=>openSide(()=>import('./card-table.js?v=e1c9aa2a29b9')),
+  guard:()=>openSide(()=>import("./guard.js?v=e1c9aa2a29b9")),greenhouse:()=>openSide(()=>import('./guard.js?v=e1c9aa2a29b9'),undefined,true),
   nest(target){
    if(document.querySelector('.nestDoor,.nsWarp'))return;
-   const door=cover({leave(){ui.opening++}});openSide(()=>import('./nest.js?v=fb3bcb738bcf'),undefined,true,undefined,undefined,door,typeof target==='string'?{tele:target}:target?.links===true?{links:true}:undefined).finally(door.free)
+   const door=cover({leave(){ui.opening++}});openSide(()=>import('./nest.js?v=e1c9aa2a29b9'),undefined,true,undefined,undefined,door,typeof target==='string'?{tele:target}:target?.links===true?{links:true}:undefined).finally(door.free)
   },
   fame(){
    if(document.querySelector('.nestDoor,.nsWarp'))return;
-   const door=cover({title:'Sảnh Danh Vọng',say:'Đang trải thảm đỏ…',ready:'Mời vào!',slowly:'Sảnh đang thắp đèn, chờ thêm chút nữa.',picture:'app/laurels.webp',hints:fameTips,leave(){ui.opening++}});openSide(()=>import('./fame.js?v=fb3bcb738bcf'),undefined,true,undefined,undefined,door).finally(door.free)
+   const door=cover({title:'Sảnh Danh Vọng',say:'Đang trải thảm đỏ…',ready:'Mời vào!',slowly:'Sảnh đang thắp đèn, chờ thêm chút nữa.',picture:'app/laurels.webp',hints:fameTips,leave(){ui.opening++}});openSide(()=>import('./fame.js?v=e1c9aa2a29b9'),undefined,true,undefined,undefined,door).finally(door.free)
   },
-  pool:()=>openSide(()=>import('./pool.js?v=fb3bcb738bcf')),fish:()=>openSide(loadTank,null,true),
+  pool:()=>openSide(()=>import('./pool.js?v=e1c9aa2a29b9')),fish:()=>openSide(loadTank,null,true),
   follow(){
    const link=people().find(p=>p.id===0)?.activity;
    if(link&&!owner())joinInvitation(link.code,link.kind)
@@ -52,7 +53,7 @@ export function lobbyActions(app){
    if(ui.connection)perform('start',{boom:i+1,seed:ui.bloomSeed});else launch(people(),i+1,ui.bloomSeed)
   },
   extras:()=>panel('Thêm','<div class="characterActions">'+act('guns',emblem(1)+'Kho súng','yellow primary')+act('ranks',emblem(3)+'Xếp hạng','light primary')+'</div>','extras'),
-  ranks:()=>openMode(loadDuels,g=>g.rank()),caro:()=>openCaro(),colorFind:playPuzzle,kitchen(){if(!ui.running&&!ui.busy)openKitchen()},
+  ranks:()=>unityBuild&&!offline?handlers.fame():openMode(loadDuels,g=>g.rank()),caro:()=>openCaro(),colorFind:playPuzzle,kitchen(){if(!ui.running&&!ui.busy)openKitchen()},
   maze(){if(!ui.running&&!ui.busy)mapsGarden()},
   setSeats(n){ui.seats=n;for(const b of modal.querySelectorAll('[data-act=setSeats]'))b.classList.toggle('picked',+b.dataset.id===n);modal.querySelector('[data-act=duel]').textContent='Đua '+n+' người'},
   raceMenu(){mapsGarden(true)},
@@ -85,7 +86,7 @@ export function lobbyActions(app){
    toast('Đã trang bị '+item.textContent)
   },
   cameraMenu:()=>panel('Máy ảnh','<div class="cameraTools">'+act('soloPhoto','Chụp một mình','yellow')+(offline?'':act('groupPhoto','Chụp nhóm','blue'))+act('poses',symbol('pose')+' Tạo dáng','light')+'</div>','camera'),
-  soloPhoto:()=>openMode(()=>import('./photo.js?v=fb3bcb738bcf'),m=>m.photo({panel,user})),
+  soloPhoto:()=>openMode(()=>import('./photo.js?v=e1c9aa2a29b9'),m=>m.photo({panel,user})),
   gunMod(i){const k=gunModNames[i]?.[0];if(!k)return;user.gunMods??={scope:true,muzzle:true,laser:true,charm:true};user.gunMods[k]=!user.gunMods[k];save();guns()},
   upgrade(i){const u=user.gun[user.hero];if(u[i]>=4)return;spend(gunPrices.cost[u[i]],()=>{u[i]++;earn({upgrade:1});guns()})},
   exchange(n){if(trade(n||1))wallet()},

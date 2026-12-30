@@ -1,21 +1,21 @@
 // Dresses one character. Every part is built in a fixed order, because joined pieces
 // keep that order and later parts lie on top of earlier ones.
-import * as T from './three.module.min.js?v=fb3bcb738bcf';
-import {lookFor} from './closet.js?v=fb3bcb738bcf';
-import {group} from './model-colors.js?v=fb3bcb738bcf';
-import {adorn} from './finery.js?v=fb3bcb738bcf';
-import {hairLocks} from './runway.js?v=fb3bcb738bcf';
-import {sparkles} from './sparkle.js?v=fb3bcb738bcf';
-import {chefLook} from './chef-look.js?v=fb3bcb738bcf';
-import {chefLimbs} from './chef-limbs.js?v=fb3bcb738bcf';
-import {chefClothes,chefJewellery,chefBack} from './chef-clothes.js?v=fb3bcb738bcf';
-import {chefHead,chefSide,chefEar,chefCurls} from './chef-head.js?v=fb3bcb738bcf';
-import {chefGaze,chefEye,chefBrow} from './chef-eyes.js?v=fb3bcb738bcf';
-import {chefFace} from './chef-face.js?v=fb3bcb738bcf';
-import {chefHat} from './chef-hats.js?v=fb3bcb738bcf';
-import {chefCostume,chefPet} from './chef-costumes.js?v=fb3bcb738bcf';
-import {chefEffects,chefGun,chefMotion} from './chef-poses.js?v=fb3bcb738bcf';
-import {chefTeamKit,chefRide} from './chef-rig.js?v=fb3bcb738bcf';
+import * as T from './three.module.min.js?v=e1c9aa2a29b9';
+import {lookFor} from './closet.js?v=e1c9aa2a29b9';
+import {group} from './model-colors.js?v=e1c9aa2a29b9';
+import {adorn} from './finery.js?v=e1c9aa2a29b9';
+import {hairLocks} from './runway.js?v=e1c9aa2a29b9';
+import {sparkles} from './sparkle.js?v=e1c9aa2a29b9';
+import {chefLook} from './chef-look.js?v=e1c9aa2a29b9';
+import {chefLimbs} from './chef-limbs.js?v=e1c9aa2a29b9';
+import {chefClothes,chefJewellery,chefBack} from './chef-clothes.js?v=e1c9aa2a29b9';
+import {chefHead,chefSide,chefEar,chefCurls} from './chef-head.js?v=e1c9aa2a29b9';
+import {chefGaze,chefEye,chefBrow} from './chef-eyes.js?v=e1c9aa2a29b9';
+import {chefFace} from './chef-face.js?v=e1c9aa2a29b9';
+import {chefHat} from './chef-hats.js?v=e1c9aa2a29b9';
+import {chefCostume,chefPet} from './chef-costumes.js?v=e1c9aa2a29b9';
+import {chefEffects,chefGun,chefMotion} from './chef-poses.js?v=e1c9aa2a29b9';
+import {chefTeamKit,chefRide} from './chef-rig.js?v=e1c9aa2a29b9';
 
 export function chefs(kit){
  const {carve,sculpt,tailor,compact,cloths,bar,ball,ring,cyl,box,glow,jewel,star,metal,bothSides,label,shade,

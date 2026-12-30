@@ -1,4 +1,4 @@
-import {numbers} from './numbers.js?v=fb3bcb738bcf';
+import {numbers} from './numbers.js?v=e1c9aa2a29b9';
 // Hàng xóm: two owners agree to join their islands. A home has four places for one:
 // 0 right, 1 left, 2 behind to the right, 3 in front to the left. Whoever stands on
 // my right has me on the left, and whoever stands behind me has me in front, so a

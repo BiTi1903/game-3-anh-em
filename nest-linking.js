@@ -1,4 +1,4 @@
-import {links,slotNames} from './nest-links.js?v=fb3bcb738bcf';
+import {links,slotNames} from './nest-links.js?v=e1c9aa2a29b9';
 // Hàng xóm: asking a friend to join the two islands, answering, and parting again. The
 // rules are on the server (worker/nest-links.js). ui.links is what it said last.
 export function nestLinking(app){

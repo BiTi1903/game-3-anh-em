@@ -1,5 +1,5 @@
 // Everything worn on the body, from the jacket to the bag.
-import {brass,green,group,ivory,navy,oat,peach,pi,red,wood} from './model-colors.js?v=fb3bcb738bcf';
+import {brass,green,group,ivory,navy,oat,peach,pi,red,wood} from './model-colors.js?v=e1c9aa2a29b9';
 
 export function chefClothes(kit,who){
  const {tailor,cloths,cyl,carve,bar,ball,box,orb,ring,badge}=kit;

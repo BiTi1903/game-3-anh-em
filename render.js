@@ -1,7 +1,8 @@
-import {timed} from './frame-meter.js?v=fb3bcb738bcf';
-import * as T from './three.module.min.js?v=fb3bcb738bcf';
+import {timed} from './frame-meter.js?v=e1c9aa2a29b9';
+import * as T from './three.module.min.js?v=e1c9aa2a29b9';
+import {unityPort,unityRenderer} from './unity-view.js?v=e1c9aa2a29b9';
 
-import {frameRates,preset} from './preferences.js?v=fb3bcb738bcf';
+import {frameRates,preset} from './preferences.js?v=e1c9aa2a29b9';
 
 export function lowPower(){
  const mode=globalThis.document?.body?.dataset?.graphics;
@@ -39,9 +40,9 @@ export function resolutionScale(){
 
 // Keep touch coordinates and overlays in CSS pixels. Resize the drawing buffer
 // only on viewport or quality changes, never once per animation frame.
-export function gameSurface(canvas,{cpu=false,alpha=false,pixelLimit=150000,budget=960000,dpr=1.5,smooth=false,minScale=.55}={}){
+export function gameSurface(canvas,{cpu=false,alpha=false,pixelLimit=150000,budget=960000,dpr=1.5,smooth=false,minScale=.55,unity=false}={}){
  const mode=globalThis.document?.body?.dataset?.graphics;
- const renderer=cpu?software(canvas,alpha,pixelLimit):rendererFor(canvas,alpha,{antialias:mode==='detail'||smooth&&mode!=='speed',pixelLimit});
+ const renderer=cpu?software(canvas,alpha,pixelLimit):rendererFor(canvas,alpha,{antialias:mode==='detail'||smooth&&mode!=='speed',pixelLimit,unity});
  const quality=resolutionScale();
  if(lowPower()){budget*=.68;dpr=Math.min(1,dpr)}
  if(mode==='detail'&&!renderer.cpu){budget*=1.45;dpr=Math.max(dpr,1.65)}
@@ -86,6 +87,7 @@ function hardware(gl){
 }
 const contextOf=(canvas,opts)=>canvas.getContext?.('webgl2',opts)||canvas.getContext?.('webgl',opts);
 export function softwareDriver(){
+ if(unityPort())return false;
  if(accelerated==null&&!probed){
   probed=true;
   const gl=contextOf(document.createElement('canvas'),{antialias:false});
@@ -103,7 +105,9 @@ export function softwareDriver(){
 export function preferCPU(){return lowPower()&&softwareDriver()}
 // Use the same scene, meshes, depth testing, perspective and interaction coordinates
 // on browsers where the GPU or WebGL is unavailable.
-export function rendererFor(canvas,alpha=false,{antialias=true,pixelLimit}={}){
+export function rendererFor(canvas,alpha=false,{antialias=true,pixelLimit,unity=false}={}){
+ // The Unity app draws the large views under the page, see unity-view.js.
+ const port=unity&&unityPort();if(port){accelerated=true;return unityRenderer(canvas,m=>port.postMessage(m),{alpha})}
  const opts={alpha,antialias:edges(antialias),powerPreference:'high-performance'};
  const context=preferCPU()?null:contextOf(canvas,opts);
  if(context){
