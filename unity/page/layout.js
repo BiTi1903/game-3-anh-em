@@ -313,7 +313,7 @@ function lines(b,W,H){
       else if(u.t==='free'){const c=u.box;c.sx=/^inline/.test(c.s.shown)?x:left;c.sy=top+y+(/^inline/.test(c.s.shown)||!parts.length?0:h);c.place=null;}
       else if(u.t==='br'&&u.box){}
     }
-    for(const o of open){o.frag.w=x-o.frag.x;(o.box.frags||=[]).push(o.frag);}
+    for(const o of open){o.frag.w=x-o.frag.x;if(o.frag.w>.01||o.box.frags||o.box.pl||o.box.bl)(o.box.frags||=[]).push(o.frag);}
     if(holds||parts.length){out.push({y:top+y,h,base:line,w,parts,from,to});if(b.line<0)b.line=line;b.lastLine=line;}
     y+=h;
   });
@@ -415,11 +415,12 @@ function flex(b,W,H){
       const ch2=row?c.h:c.w,c0=row?c.mt:c.ml,c1=row?c.mb:c.mr,spare=r.cross-ch2-c0-c1;let y=c0;const am=row?[a&1,a&4]:[a&8,a&2];
       if(am[0]&&am[1])y+=Math.max(0,spare)/2;else if(am[0])y+=Math.max(0,spare);else if(am[1]);else if(it.al==='center')y+=spare/2;else if(it.al==='end'||it.al==='flex-end')y+=spare;else if(it.al==='baseline'&&row)y+=r.up-it.rise;
       const px=row?main:cy+y,py=row?cy+y:main;c.x=left+px;c.y=top+py;
-      if(b.line<0&&c.line>=0)b.line=c.y+c.line;shift(c,cw,ch);
+      shift(c,cw,ch);
     }
+    if(r===rows[0]&&r.length){const f=(r.find(it=>row&&it.al==='baseline')||r[0]).c;b.line=f.y-f.offY+(f.line>=0?f.line:f.h);}
     far=Math.max(far,used);cy+=r.cross+between;
   }
-  if(b.line<0&&kids.length){const c=kids[0];b.line=c.y+c.h;}b.lastLine=b.line;
+  b.lastLine=b.line;
   for(const c of b.kids||[])if(outOfFlow(c.s)){c.sx=left;c.sy=top;c.place={row,al:c.s.alignSelf===AUTO?s.alignItems:c.s.alignSelf,ju:s.justifyContent,x:left,y:top,w:cw,h:ch,back};}
   const inside=row?cy-between+(rows.length?0:0):far;
   if(b.place0=c=>c)for(const c of b.kids||[])if(c.place&&c.place.h===no&&outOfFlow(c.s))c.place.h=Math.max(0,row?total:far);
@@ -542,7 +543,7 @@ function grid(b,W,H){
   const lined=p.items.filter(it=>al(it.c)==='baseline'&&it.rs===1);
   const hs=sizeTracks(rows,p.items,'r0','rs',ch,gy,askTall,ca==='normal'||ca==='stretch');
   const baseUp={};for(const it of lined){const h=tall(it,no);it.rise=(it.c.line>=0?it.c.line:h)+it.c.mt;baseUp[it.r0]=Math.max(baseUp[it.r0]||0,it.rise);}
-  const cy=spread(ca==='normal'||ca==='stretch'?'start':ca,ch===no?0:ch-sumOf(hs,rows,gy),rows.filter(t=>!t.gone).length,gy),ys=starts(hs,rows,cy[0],cy[1]);
+  let lead=null;const cy=spread(ca==='normal'||ca==='stretch'?'start':ca,ch===no?0:ch-sumOf(hs,rows,gy),rows.filter(t=>!t.gone).length,gy),ys=starts(hs,rows,cy[0],cy[1]);
   for(const it of p.items){
     const c=it.c,z=it.r0+it.rs-1,ah=ys[z]+hs[z]-ys[it.r0],aw=it.aw;edges(c,aw);const j=ju(c),a=al(c);let w=it.w,h=no;
     if(c.kind==='atom'){const sw=j==='stretch'&&c.s.width===AUTO&&!(c.auto&10)?aw-c.ml-c.mr:no,sh=a==='stretch'&&c.s.height===AUTO&&!(c.auto&5)?ah-c.mt-c.mb:no,q=atomSize(c,aw,ah,sw,sh,aw);w=q[0];h=q[1];}
@@ -555,9 +556,9 @@ function grid(b,W,H){
     const sx=aw-c.w-c.ml-c.mr,sy=ah-c.h-c.mt-c.mb;let x=c.ml,y=c.mt;
     if((c.auto&10)===10)x+=Math.max(0,sx)/2;else if(c.auto&8)x+=Math.max(0,sx);else if(!(c.auto&2)){if(j==='center')x+=sx/2;else if(j==='end'||j==='flex-end')x+=sx;}
     if((c.auto&5)===5)y+=Math.max(0,sy)/2;else if(c.auto&1)y+=Math.max(0,sy);else if(!(c.auto&4)){if(a==='center')y+=sy/2;else if(a==='end'||a==='flex-end')y+=sy;else if(a==='baseline'&&it.rise!==no)y+=baseUp[it.r0]-it.rise;}
-    c.x=left+xs[it.c0]+x;c.y=top+ys[it.r0]+y;if(b.line<0&&it.r0===0&&c.line>=0)b.line=c.y+c.line;shift(c,aw,ah);
+    c.x=left+xs[it.c0]+x;c.y=top+ys[it.r0]+y;if(it.r0===0&&(!lead||a==='baseline'&&al(lead.c)!=='baseline'||(a==='baseline')===(al(lead.c)==='baseline')&&it.c0<lead.c0))lead=it;shift(c,aw,ah);
   }
-  if(b.line<0&&p.items.length){const c=p.items[0].c;b.line=c.y+c.h;}b.lastLine=b.line;const inside=sumOf(hs,rows,gy);
+  if(lead){const f=lead.c;b.line=f.y-f.offY+(f.line>=0?f.line:f.h);}b.lastLine=b.line;const inside=sumOf(hs,rows,gy);
   for(const c of b.kids||[])if(outOfFlow(c.s)){
     c.sx=left;c.sy=top;let ax=left,ay=top,aw=cw,ah=ch===no?inside:ch;const cs=c.s;
     // a free box may belong to a place in the grid
