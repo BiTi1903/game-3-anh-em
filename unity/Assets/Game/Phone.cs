@@ -20,6 +20,8 @@ public static class Phone
         using (var v = new AndroidJavaClass("android.os.Build$VERSION")) version = v.GetStatic<string>("RELEASE");
     }
     public static string Version() => version; public static float Ratio() => Mathf.Max(.75f, java.CallStatic<float>("ratio")); public static string Link() => java.CallStatic<string>("link");
+    /** The folder that only this app reads. */
+    public static string Keep() => java.CallStatic<string>("keep");
     /** Something that happened: see `say` in GameActivity.java. Null when nothing did. */
     public static string Heard() { IntPtr s = AndroidJNI.CallStaticObjectMethod(raw, heard, none); if (s == IntPtr.Zero) return null; string t = AndroidJNI.GetStringChars(s); AndroidJNI.DeleteLocalRef(s); return t; }
     /** Fingers since the last time, seven numbers each: what, who, x, y, how long ago, how large, what kind. */
@@ -29,7 +31,7 @@ public static class Phone
     public static void Ready() => java.CallStatic("ready");
 #else
     public static void Open() { }
-    public static string Version() => "15"; public static float Ratio() => 2; public static string Link() => ""; public static string Heard() => null; public static float[] Touched() => null;
+    public static string Version() => "15"; public static float Ratio() => 2; public static string Link() => ""; public static string Keep() => Application.persistentDataPath; public static string Heard() => null; public static float[] Touched() => null;
     public static void Type(int how, string text, int from, int to, string kind, int most, string enter) { }
     public static void Ask(string what, string a, string b, string c, byte[] d) => Debug.Log("PHONE " + what + " " + a);
     public static void Ready() { }

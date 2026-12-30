@@ -56,6 +56,8 @@ public final class GameActivity extends com.unity3d.player.UnityPlayerActivity {
     // ---- What Unity asks, from its own thread
     public static String heard() { return said.poll(); }
     public static float ratio() { return one.getResources().getDisplayMetrics().density; }
+    /** The folder that only this app reads: the sign-in is kept there. */
+    public static String keep() { return one.getFilesDir().getAbsolutePath(); }
     public static String link() { return ""; }
     /** what (1 down, 2 move, 3 up, 4 gone), who, x, y, milliseconds ago, size, kind (0 finger, 1 mouse, 2 pen) */
     public static float[] touched() {
