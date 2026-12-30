@@ -39,7 +39,7 @@ public static class Build
             // Another id than the game in the store, so that the two can stand on one phone while this one is tried.
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, Arg("-gameId", "vn.biti1903.daobian.unity"));
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
-            PlayerSettings.Android.targetArchitectures = Arg("-testServer", "") == "" ? AndroidArchitecture.ARM64 : AndroidArchitecture.X86_64;
+            PlayerSettings.Android.targetArchitectures = Arg("-testServer", "") == "" ? AndroidArchitecture.ARM64 | AndroidArchitecture.X86_64 : AndroidArchitecture.X86_64;
             PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
             PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)26; PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36;
             PlayerSettings.Android.useCustomKeystore = false; PlayerSettings.Android.renderOutsideSafeArea = true; PlayerSettings.Android.startInFullscreen = true;
@@ -71,11 +71,13 @@ public static class Build
     static void Shell()
     {
         string root = Path.GetFullPath("../"), plugins = "Assets/Plugins/Android/";
-        string host = new Uri((string)Json.Read(File.ReadAllText(root + "production.json")).Map().At("api")).Host;
-        File.WriteAllText(plugins + "ReleaseHost.java", $"package vn.game3anhem.anh3; final class ReleaseHost {{ static final String VALUE = \"{host}\"; static final String PATH = \"/\"; static final String EXTRA = \"\"; static final String TEST = \"{Arg("-testServer", "")}\"; }}\n");
+        // The page of the game is not where its server is: the server answers only what the page asks it.
+        var page = new Uri(System.Text.RegularExpressions.Regex.Match(File.ReadAllText(root + "public/index.html"), "rel=\"canonical\" href=\"([^\"]+)\"").Groups[1].Value); string host = page.Host, home = Arg("-testServer", "") == "" ? page.AbsolutePath : "/";
+        File.WriteAllText(plugins + "ReleaseHost.java", $"package vn.game3anhem.anh3; final class ReleaseHost {{ static final String VALUE = \"{host}\"; static final String PATH = \"{home}\"; static final String EXTRA = \"\"; static final String TEST = \"{Arg("-testServer", "")}\"; }}\n");
         string lib = plugins + "Game.androidlib/", res = lib + "src/main/res/";
         Directory.CreateDirectory(res + "drawable"); Directory.CreateDirectory(res + "drawable-nodpi");
         foreach (string f in new[] { "drawable/dawn.xml", "drawable/star_gate.xml", "drawable-nodpi/icon.png" }) File.Copy(root + "android/res/" + f, res + f, true);
+        Debug.Log("Opens https://" + host + home);
         File.WriteAllText(lib + "src/main/AndroidManifest.xml", "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"/>\n");
         File.WriteAllText(lib + "build.gradle", "apply plugin: 'com.android.library'\nandroid { namespace 'vn.game3anhem.shell'; compileSdk 36; defaultConfig { minSdk 26 } }\n");
     }
