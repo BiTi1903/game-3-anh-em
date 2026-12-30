@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=f31e3864b624';
+import * as T from './three.module.min.js?v=3d7739369b37';
 // Springs well up along the rim of every island and fall into the sky: water with a
 // rainbow in it by day, liquid starlight in the colours of the aurora by night.
 // They stand in the border of the land, where nothing can be built.

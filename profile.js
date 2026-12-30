@@ -1,23 +1,23 @@
-import {welcomeFilm,firstFilm} from './welcome-film.js?v=f31e3864b624';
-import {filmShown} from './film-asset.js?v=f31e3864b624';
-import {remember,remembered,forget,recalled} from './remember.js?v=f31e3864b624';
-import {mergeProgress,mergePartial,rescueCopies} from './save-merge.js?v=f31e3864b624';
-import {beforeLeaving,claimTab} from './one-tab.js?v=f31e3864b624';
-import {followServer,serverNow} from './clock.js?v=f31e3864b624';
-import {site,loadSettings,configRev,followConfig} from './site.js?v=f31e3864b624';
+import {welcomeFilm,firstFilm} from './welcome-film.js?v=3d7739369b37';
+import {filmShown} from './film-asset.js?v=3d7739369b37';
+import {remember,remembered,forget,recalled} from './remember.js?v=3d7739369b37';
+import {mergeProgress,mergePartial,rescueCopies} from './save-merge.js?v=3d7739369b37';
+import {beforeLeaving,claimTab} from './one-tab.js?v=3d7739369b37';
+import {followServer,serverNow} from './clock.js?v=3d7739369b37';
+import {site,loadSettings,configRev,followConfig} from './site.js?v=3d7739369b37';
 function mergeBattle(user,receipt,rev){
  if(!receipt||receipt.base!==rev||receipt.rev!==rev+1)return false;
  for(const k of ['xp','coins','gems','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
  return true
 }
-import {progressSender} from './activity.js?v=f31e3864b624';
-import {deviceFields} from './preferences.js?v=f31e3864b624';
-import {formerSettings,openSave,packSave,settingFields} from './account-settings.js?v=f31e3864b624';
-import {installButton,bindInstall,offerInstall} from './mobile.js?v=f31e3864b624';
-import {symbol} from './symbols.js?v=f31e3864b624';
+import {progressSender} from './activity.js?v=3d7739369b37';
+import {deviceFields} from './preferences.js?v=3d7739369b37';
+import {formerSettings,openSave,packSave,settingFields} from './account-settings.js?v=3d7739369b37';
+import {installButton,bindInstall,offerInstall} from './mobile.js?v=3d7739369b37';
+import {symbol} from './symbols.js?v=3d7739369b37';
 // Rides along with the sign-in code, so the first screen loads no extra file.
-export {dismissOutside} from './dismiss.js?v=f31e3864b624';
-const loadPlayer=()=>import('./player.js?v=f31e3864b624');
+export {dismissOutside} from './dismiss.js?v=3d7739369b37';
+const loadPlayer=()=>import('./player.js?v=3d7739369b37');
 let styles;
 export function loadStyles(){
  const pack=document.querySelector('link[data-game]');
@@ -31,7 +31,7 @@ export function loadStyles(){
  })
 }
 async function creator(){
- const [module]=await Promise.all([import('./creator.js?v=f31e3864b624'),loadStyles()]);
+ const [module]=await Promise.all([import('./creator.js?v=3d7739369b37'),loadStyles()]);
  return module
 }
 function welcome(root){
@@ -132,6 +132,20 @@ async function activate(r){
  for(const key of deviceFields)if(prefs[key]!==undefined)u[key]=prefs[key];
  return u
 }
+const privacyLink='<a class="privacyLink" href="privacy.html">Chính sách quyền riêng tư</a>';
+// Keep the login form and any unsynced progress open while reading.
+document.addEventListener('click',e=>{
+ const link=e.target.closest?.('a.privacyLink');
+ if(!link||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();
+ const d=document.createElement('dialog');
+ d.className='privacySheet';
+ d.setAttribute('aria-label','Chính sách quyền riêng tư');
+ d.innerHTML='<button type="button">Đóng</button><iframe title="Chính sách quyền riêng tư" src="privacy.html"></iframe>';
+ d.querySelector('button').onclick=()=>d.close();
+ d.onclose=()=>d.remove();
+ document.body.append(d);d.showModal()
+});
 // The same for one profile on this device, whatever name it shows.
 export const profileKey=()=>offline?'may':session.split('.')[0].slice(0,24);
 export const offline=location.hostname==='appassets.androidplatform.net'||new URL(location.href).searchParams.has('may');
@@ -146,7 +160,7 @@ export function resume(showForm=()=>{}){
   let tone=()=>{};const say=(...words)=>tone(...words);
   function reveal(){
    root.hidden=false;showForm();
-   if(!sounds){sounds=true;import('./sound.js?v=f31e3864b624').then(({soundscape})=>{({tone}=soundscape({sound:true}))}).catch(()=>{})}
+   if(!sounds){sounds=true;import('./sound.js?v=3d7739369b37').then(({soundscape})=>{({tone}=soundscape({sound:true}))}).catch(()=>{})}
   }
   if(offline){
    offerInstall();
@@ -204,12 +218,13 @@ export function resume(showForm=()=>{}){
       <p role="alert" class="warn"></p>
       <button type="submit" class="sun">${symbol(start?'enter':'lock')}${start?'Vào chơi':'Tạo tài khoản'} </button>
       ${start?'<button type="button" id="createGame" class="sea">'+symbol('add')+' Tạo tài khoản</button>'+(installButton?'<div class="gateLinks">'+installButton+'</div>':''):'<button type="button" id="goBack">'+symbol('prev')+' Quay lại</button>'}
+      ${privacyLink}
     </form></section>`;
    $('#mark').append(brand);applyGate();reveal();
    if(start){
     welcome($('.pair'));bindInstall(root);setTimeout(fetchAhead,600);
     if(filmShown)$('#watchFilm').onclick=()=>{if(!busy)welcomeFilm(warn)}
-   }else Promise.all([import('./doll.js?v=f31e3864b624'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
+   }else Promise.all([import('./doll.js?v=3d7739369b37'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;
     busy=true;
@@ -309,7 +324,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   let moved=false;
   const save=()=>{if(moved)return false;try{localStorage.setItem(localKey,JSON.stringify(user));badge.textContent='✓ Trên máy';return true}catch{toast('Không đủ chỗ lưu trên máy.');return false}};
   beforeLeaving(stolen=>{if(!stolen)save();moved=true});
-  return {save,actions:{account:()=>panel('Chơi trên máy','<p>Tiến độ lưu trên thiết bị này. Xóa dữ liệu ứng dụng sẽ xóa tiến độ.</p>'+(location.hostname==='appassets.androidplatform.net'?'':act('online','Đăng nhập online','blue primary'))+act('close','Đóng','yellow primary')),online:()=>location.assign(location.pathname)}}
+  return {save,actions:{account:()=>panel('Chơi trên máy','<p>Tiến độ lưu trên thiết bị này. Xóa dữ liệu ứng dụng sẽ xóa tiến độ.</p>'+privacyLink+(location.hostname==='appassets.androidplatform.net'?'':act('online','Đăng nhập online','blue primary'))+act('close','Đóng','yellow primary')),online:()=>location.assign(location.pathname)}}
  }
  const submit=progressSender(payload=>api('save',{...payload,config:playedRev??configRev()}));
  const idle=()=>!dirty&&!inFlight&&!user._steps?.length;
@@ -540,7 +555,7 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
   panel('Tài khoản','<div class="cardForm"><p id="syncNote" role="status" hidden></p>'+
    (kept?.data?'<p>Máy này còn giữ một bản tiến độ chưa lưu được'+(kept.at?' lúc '+new Date(kept.at).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' ngày '+new Date(kept.at).toLocaleDateString('vi-VN',{day:'numeric',month:'numeric'}).replace('-','/'):'')+'.</p>'+act('rescue','Thử lấy lại','light primary'):'')+'<p>Mỗi tài khoản chỉ chơi trên một thiết bị cùng lúc. Nhớ mật khẩu để vào lại sau khi đăng xuất.</p>'+
    (expired?act('reenter','Đăng nhập lại','yellow primary'):'')+
-   act('signout','Đăng xuất','light primary')+'</div>','account');
+   act('signout','Đăng xuất','light primary')+privacyLink+'</div>','account');
   update(trouble)
  }
  const resumeSync=()=>{if(expired)return;if(autoRecover)checkLatest(true);else if(dirty)upload();else checkLatest()};
@@ -575,6 +590,6 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
 }
 
 async function recovery(api,account){
- const [{openRecovery}]=await Promise.all([import('./recovery.js?v=f31e3864b624'),loadStyles()]);
+ const [{openRecovery}]=await Promise.all([import('./recovery.js?v=3d7739369b37'),loadStyles()]);
  openRecovery(api,account)
 }
