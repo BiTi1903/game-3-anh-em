@@ -205,7 +205,7 @@ export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow})
      for(const [i,leg] of o.children.entries())leg.rotation.x=(i<2?.67:-.67)*Math.sin(t+(i%2?.5:0));
     }else{
      const k=pack.kinds[a.kind],near=a.near=p.distanceToSquared(camera.position)<(a.near?far2:near2);mat.scale(w.setScalar(a.size)).setPosition(p);
-     enter(alpha>.995?near?k.near:k.far:near?k.dimNear:k.dimFar,index,a,alpha);enter(k.aura,index,a,alpha);enter(k.hair,index,a,alpha)
+     enter(alpha>.995?near?k.near:k.far:near?k.dimNear:k.dimFar,index,a,alpha);enter(near?k.aura:k.farAura,index,a,alpha);enter(near?k.hair:k.farHair,index,a,alpha)
     }
    }
    if(cpu)return;

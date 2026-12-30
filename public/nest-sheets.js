@@ -1,6 +1,7 @@
 // The sheets over the home, the next level, Kho báu and photos.
 import {gameDate} from './clock.js';
 import {photoURL,releasePhoto} from './photo-export.js';
+import {painted} from './nest-loading.js';
 import {items,levels,nestPay} from './nest-data.js';
 import {inLot,lotOf} from './nest-rules.js';
 import {isVip,jobOfDay,judge,newJobs} from './nest-orders.js';
@@ -71,6 +72,7 @@ export function nestSheets(app){
    // The roof takes the lowest third, however tall the house is, and the rest is sky.
    scene.frameAll({yaw:.16,pitch:.12,y:8.8+Math.max(0,scene.crest-7)*.7,dist:app.wide()?28:36})
   }
+  scene.skyward=!!beforeSky;
   const button=find('[data-do=skyView]');
   button.setAttribute('aria-pressed',!!beforeSky);
   button.innerHTML=beforeSky?icon('back')+'Góc cũ':icon('star')+'Ngắm trời'
@@ -82,8 +84,11 @@ export function nestSheets(app){
   layout();visitor()
  }
  async function snapNow(){
-  tone('shutter');const canvas=ui.scene.photo(2);
-  try{ui.photoUrl=await photoURL(canvas)}catch(e){toast(e.message||'Không thể lưu ảnh.');return}finally{ui.scene?.afterPhoto()}
+  const button=find('[data-do=snapNow]');if(!button||button.getAttribute('aria-busy'))return;
+  // The button answers first: a large picture takes a moment to draw.
+  button.setAttribute('aria-busy','true');tone('shutter');await painted();
+  if(!ui.alive||!button.isConnected||!ui.shooting)return;
+  try{ui.photoUrl=await photoURL(ui.scene.photo(2))}catch(e){toast(e.message||'Không thể lưu ảnh.');return}finally{ui.scene?.afterPhoto();button.removeAttribute('aria-busy')}
   if(ui.alive)openSheet('photo',view.photo(ui.photoUrl))
  }
  // Tab stays inside an open sheet.

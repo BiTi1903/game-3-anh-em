@@ -401,7 +401,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nest.gazing .nsView{pointer-events:none}.nest.gazing .nsShoot{align-items:center;padding-left:16px;width:max-content;max-width:calc(100% - 24px)}#tableGames .nest.gazing .nsShoot button{flex:none;width:auto}.nest.gazing .nsShoot p{margin:0;font-size:15px;font-weight:750;line-height:1.3;color:var(--text);white-space:normal}
 .nsShoot{position:absolute;z-index:6;left:50%;bottom:max(14px,var(--home));translate:-50% 0;display:flex;gap:7px;padding:7px;border-radius:20px;background:#fffcf3ee;white-space:nowrap}
 .nsShoot .nsNextSign svg{scale:-1 1}
-#tableGames .nest .nsShoot button{min-height:48px}
+#tableGames .nest .nsShoot button{min-height:48px}.nsShoot [aria-busy]{opacity:.6}
 #tableGames .nest .nsShoot [data-do=skyView]{position:absolute;bottom:calc(100% + 8px);left:50%;translate:-50% 0;border:1px solid #fff9;border-radius:24px;background:linear-gradient(115deg,#294789,#6640a1);box-shadow:0 3px 12px #15134a38;color:white;font-weight:800}
 #tableGames .nest .nsShoot [data-do=skyView] svg{color:#ffe597}
 @container (max-width:360px){:is(.nsManorDoor,.nsMoveDoor) small{display:none}.nsShoot [data-do=tryEnd] span{display:none}.nsShoot{gap:4px;padding:5px}#tableGames .nest .nsShoot button{padding-inline:9px;font-size:14px}}
