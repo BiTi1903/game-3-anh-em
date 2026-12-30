@@ -37,7 +37,7 @@ export function hit(x,y,want){
   if(x<0||y<0||x>=world.width||y>=world.height)return null;
   const l=hitList()||[],seen=new Map();
   for(let i=l.length;i--;){const b=l[i];
-    if(b.veil)return b.veil;                       // behind an open window nothing is touched
+    if(!b.el&&b.veil)return b.veil;                       // behind an open window nothing is touched
     let el=b.el;if(!el||!b.sp)continue;const s=b.s;if(s.visibility!=='visible'||s.pointerEvents==='none')continue;if(el.host&&!el.localName)el=el.host;
     if(!inside(b,x,y,seen))continue;
     if(el.localName==='svg'&&el.kids){const k=inSvg(el,x,y);if(k)el=k;}

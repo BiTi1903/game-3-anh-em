@@ -22,7 +22,7 @@ public static class Build
     {
         try
         {
-            Prepare();
+            Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None); Application.SetStackTraceLogType(LogType.Warning, StackTraceLogType.None); Prepare();
             string path = Arg("-customBuildPath", "build/dao-bi-an.apk"); Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));
             int bad = 0;
             foreach (string f in Directory.GetFiles("Assets/Resources", "*.shader", SearchOption.AllDirectories))

@@ -151,7 +151,7 @@ public sealed class App : MonoBehaviour
     static int Id(string s) => Shader.PropertyToID(s);
     static readonly int picture = Id("picture"), turn = Id("turn"), shift = Id("shift"), box = Id("box"), keep = Id("keep"), cut = Id("cut"), cutRound = Id("cutRound"), veil = Id("veil"), veilAt = Id("veilAt"), veilOf = Id("veilOf"), ink = Id("ink"), screen = Id("screen"), part = Id("part");
     // Is the first row of a drawn picture at its end?
-    static readonly bool over = SystemInfo.graphicsUVStartsAtTop;
+    static bool over => SystemInfo.graphicsUVStartsAtTop;
     MaterialPropertyBlock b;
     static readonly Color dusk = new Color(.129f, .106f, .302f);
 
