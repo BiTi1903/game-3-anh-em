@@ -36,8 +36,12 @@ for try in 1 2 3 4 5 6; do
   screen 1-doc
   field=$(grep -oE 'class="android.widget.EditText"[^>]*bounds="[^"]+"' "$shots/1-doc.xml" | head -1 | grep -oE 'bounds=.*' | grep -oE '[0-9]+' | tr '\n' ' ' || true)
   [[ -n "$field" ]] && break
+  # A fresh emulator may join the network only after the app has opened.
+  retry=$(grep -oE 'text="THỬ LẠI"[^>]*bounds="[^"]+"' "$shots/1-doc.xml" | grep -oE 'bounds=.*' | grep -oE '[0-9]+' | tr '\n' ' ' || true)
+  if [[ -n "$retry" ]]; then read -r x1 y1 x2 y2 <<< "$retry"; adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)); sleep 20; fi
   sleep 10
 done
+picture 1-doc
 if [[ -n "$field" ]]; then
   read -r x1 y1 x2 y2 <<< "$field"
   adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2)); sleep 6
