@@ -7,7 +7,7 @@ mkdir -p "$shots"
 image='system-images;android-36;google_apis;x86_64'
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 sudo chmod 666 /dev/kvm
-yes | sdkmanager --install emulator platform-tools "$image" > /dev/null
+{ yes 2> /dev/null || true; } | sdkmanager --install emulator platform-tools "$image" > /dev/null
 export ANDROID_AVD_HOME="$HOME/.android/avd"
 mkdir -p "$ANDROID_AVD_HOME"
 echo no | avdmanager create avd --force -n play -k "$image" -d pixel_6 > /dev/null
