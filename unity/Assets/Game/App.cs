@@ -54,9 +54,9 @@ public sealed class App : MonoBehaviour
         cores = SystemInfo.processorCount.ToString(); memory = Math.Max(1, Mathf.RoundToInt(SystemInfo.systemMemorySize / 1024f)).ToString();
         painter = Make(); copy = new Material(Resources.Load<Shader>("Tools/Copy")); pane = new Material(Resources.Load<Shader>("Tools/Pane")); Pipe.draw = Draw; Bag.Open(); Phone.Open(); edge = test == null ? Phone.Edge() : default;
         width = test?.w ?? Screen.width; height = test?.h ?? Screen.height; ratio = test?.ratio ?? Phone.Ratio(); tale = new Tale { app = this, keep = test != null ? test.keep : Phone.Keep() + "/game.keep", agent = $"Mozilla/5.0 (Linux; Android {Phone.Version()}; {SystemInfo.deviceModel}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36 Anh3Android/4.0.0 Anh3Unity/2" };
+        byte[] own = test == null ? Bag.Read("steps.js") : null; steps = own != null ? System.Text.Encoding.UTF8.GetString(own) : test?.steps; ended = false;
         string live = System.Text.Encoding.UTF8.GetString(Bag.Read("app.json") ?? new byte[0]); string Part(string k) { var m = System.Text.RegularExpressions.Regex.Match(live, "\"" + k + "\"\\s*:\\s*\"([^\"]*)\""); return m.Success ? m.Groups[1].Value : ""; }
         string site = Part("site"), api = test?.api ?? Part("api"); words = $"{{\"site\":\"{site}\",\"api\":\"{api}\",\"search\":\"{test?.search ?? (steps != null ? "?may=1" : Phone.Link())}\",{Sizes()}}}"; string origin = new Uri(site).GetLeftPart(UriPartial.Authority);
-        byte[] own = test == null ? Bag.Read("steps.js") : null; steps = own != null ? System.Text.Encoding.UTF8.GetString(own) : test?.steps; ended = false;
         if (test == null && sound == null) sound = Mixer.On(gameObject);
         game = new Thread(() => Play(origin), 8 << 20) { Name = "Game", IsBackground = true }; game.Start();
     }
