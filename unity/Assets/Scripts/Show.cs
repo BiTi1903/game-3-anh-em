@@ -30,7 +30,10 @@ public class Show : MonoBehaviour
     void Start()
     {
         QualitySettings.vSyncCount = 0;
-        Application.targetFrameRate = Mathf.Max(60, Mathf.RoundToInt((float)Screen.currentResolution.refreshRateRatio.value));
+        // A phone rests at 60 until a game asks for more, so ask for the most it can show.
+        double most = Mathf.Max(60, (float)Screen.currentResolution.refreshRateRatio.value);
+        foreach (Resolution r in Screen.resolutions) most = System.Math.Max(most, r.refreshRateRatio.value);
+        Application.targetFrameRate = Mathf.RoundToInt((float)most);
         Screen.sleepTimeout = SleepTimeout.NeverSleep;
         foreach (Renderer r in glowing)
         {
@@ -53,7 +56,7 @@ public class Show : MonoBehaviour
         sun.color = dark ? moonColor : sunColor;
         sun.intensity = dark ? .55f : 2.1f;
         foreach (Light l in lamps) l.enabled = dark;
-        foreach (var g in glows) g.material.SetColor(g.name, g.color * (dark ? 3.2f : .55f));
+        foreach (var g in glows) g.material.SetColor(g.name, g.color * (dark ? 2.1f : .55f));
         mirror.RenderProbe();
     }
 
@@ -63,7 +66,6 @@ public class Show : MonoBehaviour
         var pipe = (UniversalRenderPipelineAsset)UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;
         pipe.renderScale = new[] { .7f, .85f, 1f }[n];
         pipe.msaaSampleCount = new[] { 1, 2, 4 }[n];
-        pipe.shadowDistance = new[] { 70, 110, 150 }[n];
         pipe.shadowCascadeCount = new[] { 1, 1, 2 }[n];
     }
 
@@ -83,6 +85,9 @@ public class Show : MonoBehaviour
     public void LateUpdate()
     {
         Transform eye = orbit.transform;
+        // Upright the eye stands far away, and the shadows have to reach past the island.
+        var pipe = (UniversalRenderPipelineAsset)UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;
+        pipe.shadowDistance = Vector3.Distance(eye.position, orbit.centre) + 34;
         for (int i = 0; i < worlds.Length; i++)
             worlds[i].SetPositionAndRotation(eye.position + worldAt[i], Quaternion.LookRotation(worldAt[i], eye.up));
     }

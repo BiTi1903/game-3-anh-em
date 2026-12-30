@@ -53,7 +53,7 @@ public class Orbit : MonoBehaviour
     public void Place()
     {
         // Upright, the island needs more room to fit between the two sides.
-        float wide = Mathf.Max(1, 1.25f / Mathf.Max(.3f, (float)Screen.width / Screen.height));
+        float wide = Mathf.Max(1, 1.65f / Mathf.Max(.3f, (float)Screen.width / Screen.height));
         Quaternion q = Quaternion.Euler(pitch, yaw, 0);
         transform.SetPositionAndRotation(centre - q * Vector3.forward * distance * wide, q);
     }

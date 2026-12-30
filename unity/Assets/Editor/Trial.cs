@@ -64,7 +64,7 @@ public static class Trial
         var show = UnityEngine.Object.FindFirstObjectByType<Show>();
         Orbit orbit = show.orbit; Camera camera = orbit.GetComponent<Camera>();
         Debug.Log("Pictures by " + SystemInfo.graphicsDeviceType + ", " + SystemInfo.graphicsDeviceName);
-        foreach (var (name, dark, distance, wide) in new[] { ("ngay", false, 58f, true), ("dem", true, 58f, true), ("gan", false, 24f, true), ("doc", false, 58f, false) })
+        foreach (var (name, dark, distance, wide) in new[] { ("ngay", false, 58f, true), ("dem", true, 58f, true), ("gan", false, 24f, true), ("dem-gan", true, 24f, true), ("doc", false, 58f, false) })
         {
             var target = new RenderTexture(wide ? 960 : 440, wide ? 540 : 920, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
             camera.targetTexture = target; camera.aspect = (float)target.width / target.height;
@@ -185,8 +185,8 @@ public static class Trial
         foreach (Spot q in plan.lights.Take(28))
         {
             var l = new GameObject("Lamp").AddComponent<Light>();
-            l.transform.position = Turned(q.at) + Vector3.up * .35f;
-            l.type = LightType.Point; l.range = 6.5f; l.intensity = 5; l.shadows = LightShadows.None;
+            l.transform.position = Turned(q.at) + Vector3.up * .9f;
+            l.type = LightType.Point; l.range = 7.5f; l.intensity = 2.4f; l.shadows = LightShadows.None;
             l.color = Color.Lerp(new Color(q.rgb[0], q.rgb[1], q.rgb[2]), new Color(1, .82f, .55f), .45f);
             lamps.Add(l);
         }
