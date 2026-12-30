@@ -1,5 +1,5 @@
 // Turns the programs of collect-shaders.mjs into Unity shaders:
-//   node unity/tools/translate.mjs programs.json unity/Assets/Looks
+//   node unity/tools/translate.mjs programs.json more.json unity/Assets/Resources/Looks
 // Needs glslangValidator and spirv-cross (Ubuntu: glslang-tools, spirv-cross).
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
@@ -10,7 +10,10 @@ import {join} from 'node:path';
 const run=promisify(execFile),channels=['POSITION','NORMAL','COLOR',...Array.from({length:8},(_,i)=>'TEXCOORD'+i)];
 const usual={position:'POSITION',normal:'NORMAL',color:'COLOR',uv:'TEXCOORD0'};
 const wide={float:'.x',vec2:'.xy',vec3:'.xyz',vec4:''};
-// What each copy of a shape has of its own is read from a buffer instead of a corner.
+// What each copy of a shape has of its own is read from a picture instead of a corner: a row
+// holds ACROSS numbers of four, as in Shape.Wide. Never from a StructuredBuffer: the chips of
+// many phones (Mali) let no corner shader read one, and Unity then paints the thing magenta.
+const ACROSS=256,fromCopy=(name,at)=>`copies_${name}.Load(int3((${at})%${ACROSS},(${at})/${ACROSS},0))`;
 const isCopy=(name,copies)=>name==='instanceMatrix'||name==='instanceColor'||copies.includes(name);
 
 // Structs, small matrices and arrays of anything but vec4 cannot be set from C#. They
@@ -86,18 +89,26 @@ function wrap(key,[vert,frag],copies,points){
   const lines=[],mine=[];
   for(const [,type,name] of open[1].matchAll(/(\w+)\s+(\w+)\s*:\s*\w+;/g)){
    const base=name.replace(/_[0-3]$/,'');
-   if(base==='instanceMatrix'){if(!buffers.includes('instanceMatrix'))buffers.push('instanceMatrix');mine.push([name,`copies_instanceMatrix[copy*4+${name.at(-1)}]`]);continue}
-   if(isCopy(name,copies)){buffers.push(name);mine.push([name,`copies_${name}[copy]${{float:'.x',float2:'.xy',float3:'.xyz',float4:''}[type]}`]);continue}
+   if(base==='instanceMatrix'){if(!buffers.includes('instanceMatrix'))buffers.push('instanceMatrix');mine.push([name,fromCopy('instanceMatrix','copy*4+'+name.at(-1))]);continue}
+   if(isCopy(name,copies)){buffers.push(name);mine.push([name,fromCopy(name,'copy')+{float:'.x',float2:'.xy',float3:'.xyz',float4:''}[type]]);continue}
    if(/^gl_/.test(name)){lines.push(`    ${type} ${name} : ${name==='gl_VertexIndex'?'SV_VertexID':'SV_InstanceID'};`);continue}
    const place=usual[name]||'TEXCOORD'+next++;if(!channels.includes(place))throw Error('Too many lists: '+name);places[name]=place;lines.push(`    ${type} ${name} : ${place};`)
   }
   if(buffers.length)lines.push('    uint copy : SV_InstanceID;');
-  vert=vert.replace(open[0],'struct SPIRV_Cross_Input\n{\n'+lines.join('\n')+'\n};\n'+buffers.map(n=>`StructuredBuffer<float4> copies_${n};`).join('\n'));
-  for(const [name,from] of mine)vert=vert.replace(new RegExp(`stage_input\\.${name}\\b`,'g'),from.replace('copy','stage_input.copy'))
+  vert=vert.replace(open[0],'struct SPIRV_Cross_Input\n{\n'+lines.join('\n')+'\n};\n'+buffers.map(n=>`DEEP copies_${n};`).join('\n'));
+  for(const [name,from] of mine)vert=vert.replace(new RegExp(`stage_input\\.${name}\\b`,'g'),from.replace(/\bcopy\b/g,'int(stage_input.copy)'))
  }
  const uniforms={};
- for(const src of [vert,frag])for(const [,type,name,n] of src.matchAll(/^(?:uniform\s+)?(float|float2|float3|float4|float4x4|Texture2D<float4>|TextureCube<float4>)\s+(\w+)(?:\[(\d+)\])?;/gm))uniforms[name]=(type.startsWith('Texture')?type.replace('<float4>',''):type)+(n?`[${n}]`:'');
- const pass=s=>s.replace(/^uniform /gm,'').replace(/^cbuffer.*$/gm,m=>m);
+ for(const src of [vert,frag])for(const [,type,name,n] of src.matchAll(/^(?:uniform\s+)?(float|float2|float3|float4|float4x4|Texture2D<float4>|Texture3D<float4>|TextureCube<float4>)\s+(\w+)(?:\[(\d+)\])?;/gm))uniforms[name]=(type.startsWith('Texture')?type.replace('<float4>',''):type)+(n?`[${n}]`:'');
+ // Unity reads a picture as roughly as it can unless told otherwise. Places, bones and depths
+ // need every digit: a computer always has them all, so only a phone shows the difference.
+ const deep=(s,all)=>s.replace(/^(?:uniform )?Texture2D<float4> (\w+)/gm,(line,name)=>all||/ShadowMap|boneTexture/.test(name)?'DEEP '+name:line);
+ const pass=s=>s.replace(/^uniform /gm,'');vert=deep(vert,true);frag=deep(frag,false);
+ for(const [stage,src] of [['corners',vert],['dots',frag]]){
+  if(/\b(RW)?(Structured|ByteAddress)Buffer\b/.test(src))throw Error('A phone cannot read a buffer in '+stage);
+  const seen=(src.match(/^(?:uniform )?(?:DEEP|Texture\w+<float4>) [^;]+;/gm)||[]).join().split(',').length;if(seen>16)throw Error(seen+' pictures in '+stage+', a phone reads 16')
+ }
+ const ways=[...(vert.match(/struct SPIRV_Cross_Output\s*\{([^}]*)\}/)?.[1]||'').matchAll(/TEXCOORD\d+/g)].length;if(ways>15)throw Error(ways+' ways from corners to dots, a phone has 15');
  const text=`Shader "Game/${key}"
 {
     Properties { [HideInInspector] _Src("", Float) = 1 [HideInInspector] _Dst("", Float) = 0 [HideInInspector] _SrcA("", Float) = 1 [HideInInspector] _DstA("", Float) = 0 [HideInInspector] _Cull("", Float) = 2 [HideInInspector] _Write("", Float) = 1 [HideInInspector] _Test("", Float) = 4 [HideInInspector] _Ink("", Float) = 15 [HideInInspector] _Push("", Float) = 0 [HideInInspector] _PushMore("", Float) = 0 }
@@ -111,6 +122,11 @@ function wrap(key,[vert,frag],copies,points){
             #pragma target 4.5
             #pragma vertex main
             #pragma fragment main
+            #if defined(SHADER_API_GLES3) || defined(SHADER_API_VULKAN) || defined(SHADER_API_METAL)
+            #define DEEP Texture2D_float
+            #else
+            #define DEEP Texture2D
+            #endif
             #if defined(SHADER_STAGE_VERTEX)
 ${pass(vert)}
             #else
@@ -125,7 +141,8 @@ ${pass(frag)}
 }
 
 if(process.argv[1]===new URL(import.meta.url).pathname){
- const [,,from,to]=process.argv,all=Object.entries(JSON.parse(await readFile(from,'utf8'))),table={},bad=[];
+ const from=process.argv.slice(2),to=from.pop(),table={},bad=[];
+ const all=Object.entries(Object.assign({},...await Promise.all(from.map(async f=>JSON.parse(await readFile(f,'utf8'))))));
  await rm(to,{recursive:true,force:true});await mkdir(to,{recursive:true});
  await Promise.all(Array.from({length:cpus().length},async()=>{for(let e;e=all.shift();){
   const [key,p]=e;try{const {text,row}=await translate(key,p);await writeFile(join(to,key+'.shader'),text);table[key]={...row,words:p.words||'',type:p.type,name:p.name}}catch(x){bad.push([p.type,p.name,String(x.message||x).slice(0,400)])}

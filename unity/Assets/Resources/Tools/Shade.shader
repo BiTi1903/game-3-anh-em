@@ -14,9 +14,17 @@ Shader "Game/Tools/Shade"
             #pragma multi_compile _ BONES CROWD
             #pragma multi_compile _ HOLES
             float4x4 shadeSee, shadeAt, bindMatrix, bindMatrixInverse; float4 clipFix; float cut;
-            Texture2D<float4> boneTexture; Texture2D<float4> holes; SamplerState samplerholes;
+            // Unity reads a picture as roughly as it can unless told otherwise, and places need every digit.
+            #if defined(SHADER_API_GLES3) || defined(SHADER_API_VULKAN) || defined(SHADER_API_METAL)
+            #define DEEP Texture2D_float
+            #else
+            #define DEEP Texture2D
+            #endif
+            DEEP boneTexture; Texture2D<float4> holes; SamplerState samplerholes;
             #ifdef CROWD
-            StructuredBuffer<float4> copies_instanceMatrix;
+            // No StructuredBuffer: see ACROSS in unity/tools/translate.mjs.
+            DEEP copies_instanceMatrix;
+            float4 Copy(int i) { return copies_instanceMatrix.Load(int3(i % 256, i / 256, 0)); }
             #endif
             struct In { float3 position : POSITION; float2 uv : TEXCOORD0;
             #ifdef BONES
@@ -38,7 +46,7 @@ Shader "Game/Tools/Shade"
                 p = mul(bindMatrix, p); p = float4(Bone(i.bone.x, p) * i.pull.x + Bone(i.bone.y, p) * i.pull.y + Bone(i.bone.z, p) * i.pull.z + Bone(i.bone.w, p) * i.pull.w, 1); p = float4(mul(bindMatrixInverse, p).xyz, 1);
                 #endif
                 #ifdef CROWD
-                uint c = i.copy * 4; p = p.x * copies_instanceMatrix[c] + p.y * copies_instanceMatrix[c + 1] + p.z * copies_instanceMatrix[c + 2] + copies_instanceMatrix[c + 3];
+                int c = (int)i.copy * 4; p = p.x * Copy(c) + p.y * Copy(c + 1) + p.z * Copy(c + 2) + Copy(c + 3);
                 #endif
                 o.at = mul(shadeSee, mul(shadeAt, p)); o.deep = o.at.z / o.at.w * .5 + .5; o.uv = i.uv;
                 o.at.y *= clipFix.x; o.at.z = o.at.z * clipFix.y + o.at.w * clipFix.z; return o;

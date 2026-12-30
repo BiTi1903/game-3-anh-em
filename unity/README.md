@@ -5,7 +5,7 @@ Unity vẽ 3D, giao diện web của game nằm trong suốt lên trên. Cách l
 | Bước | Lệnh hoặc tệp |
 | --- | --- |
 | Lấy mọi kiểu vẽ của game | `node unity/tools/collect-shaders.mjs programs.json` |
-| Dịch sang shader Unity | `node unity/tools/translate.mjs programs.json unity/Assets/Resources/Looks` (cần `glslang-tools`, `spirv-cross`) |
+| Dịch sang shader Unity | `node unity/tools/translate.mjs programs.json unity/Assets/Resources/Looks` (cần `glslang-tools`, `spirv-cross`), nhận nhiều tệp `.json` một lúc |
 | Ghi một phiên chơi để Unity vẽ lại | `node unity/tools/record.mjs unity/Record` |
 | Build | Workflow **Unity app**, hàm `Build.Android` |
 
