@@ -659,7 +659,7 @@
 /* Garden controls use the meadow palette, with clear space for the crop. */
 #modal .gardening .flight.meadow .grove{grid-auto-rows:min(100%,300px);align-content:center}
 #modal .gardening .cloudRow button.floorName{border-color:#ffffffbd;font-size:13px;min-height:30px;padding:5px 12px}
-#modal .gardening .cloudRow button[data-farm=plot]>span{background:color-mix(in srgb,var(--ui-bar) 92%,transparent);padding:5px 12px;color:#fff}
+#modal .gardening .cloudRow button[data-farm=plot]>span{background:var(--ui-bar);background:color-mix(in srgb,var(--ui-bar) 92%,transparent);padding:5px 12px;color:#fff}
 #modal .gardening .cloudRow button[data-farm=plot][data-phase=ripe]>span{background:#ffe291;color:#693806}
 @media(orientation:portrait){
  #modal .gardening .flight.meadow .grove{grid-auto-rows:min(87%,69vw)}

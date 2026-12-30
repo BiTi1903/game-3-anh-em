@@ -179,7 +179,7 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 #lobby .glass{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 #onlineBar .dot{width:8px;height:8px;border-radius:50%;background:#3bf58a;box-shadow:0 0 8px #3bf58a;flex-shrink:0}
 #onlineBar .dot.off{background:#9eb0c9;box-shadow:none}
-#onlineBar .friendsDrawer,#onlineBar .plazaCard{position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);width:min(92vw,340px);background:color-mix(in srgb,var(--ui-bar) 94%,transparent);border:0;border-radius:18px;padding:10px;color:#fff;z-index:20}
+#onlineBar .friendsDrawer,#onlineBar .plazaCard{position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);width:min(92vw,340px);background:var(--ui-bar-deep);background:color-mix(in srgb,var(--ui-bar) 94%,transparent);border:0;border-radius:18px;padding:10px;color:#fff;z-index:20}
 #onlineBar .fHead,#onlineBar .pCardHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font:750 15px Nunito}
 #onlineBar .friendsDrawer input{display:block;box-sizing:border-box;width:100%;min-height:40px;margin:0 0 8px;padding:0 12px;border:0;border-radius:12px;background:#fffbea;color:var(--ui-text);font:650 16px Nunito;user-select:text}
 #onlineBar .fNote{margin:8px 2px 0;color:#e9dcf6;font:650 12px/1.35 Nunito;text-align:left}

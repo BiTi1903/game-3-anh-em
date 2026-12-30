@@ -2,6 +2,10 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 30/12/2026 · Màu và chữ trên Android (chưa có PR)
+
+Thêm nền dự phòng cho bảng Bạn bè, vùng Vườn Hộ Vệ và nhãn chậu Đảo Mây. Bổ sung ký tự tiếng Việt cho Nunito và viền chữ dự phòng. Chưa xác minh trên điện thoại báo lỗi.
+
 ## 30/12/2026 · Chính sách quyền riêng tư (chưa có PR)
 
 Thêm trang công khai và liên kết ở đăng nhập, tạo tài khoản, tài khoản online và chơi trên máy. Có hướng dẫn yêu cầu xóa qua email. Chưa kiểm tra trên WebView thật hoặc xử lý yêu cầu xóa trên máy chủ.

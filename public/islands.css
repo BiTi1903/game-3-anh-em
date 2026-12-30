@@ -456,3 +456,8 @@ body #modal.farmView .atHome .residentRail{border:0;background:var(--ui-fill)}
 .skyFarm :is(.isleActions,.farmPopup footer,.houseGoal,.hatchCard,.carePanel,.petFilters),.mapHud,.lagoon .reefItem,.lagoon .bar{--tap:44px}
 #modal .skyFarm .goalChip{min-height:44px;height:44px}
 .skyFarm .buildPanel{--tap:44px}
+
+/* Keep the white lettering visible on WebViews without paint-order. */
+@supports not (paint-order:stroke fill){
+ :is(#modal .skyFarm,#tableGames .lagoon) header strong{-webkit-text-stroke:0;text-shadow:-2px 0 var(--shell),2px 0 var(--shell),0 -2px var(--shell),0 2px var(--shell)}
+}
