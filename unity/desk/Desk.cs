@@ -36,7 +36,33 @@ static class Desk {
         }
         Console.Error.WriteLine($"{Path.GetFileName(path)}: {g.count} sheets, {painted} squares, {paint:F0} ms");
     }
+    // The whole app on a computer: `desk play <game> <page> <steps.js> [out]`. The steps drive it like a finger would.
+    sealed class Home : Page.Host {
+        public string game, page, keep; public bool over; public readonly Dictionary<string, byte[]> had = new Dictionary<string, byte[]>(); public Action<string, string, string, string> asked;
+        public override byte[] File(string n) { n = n.Split('?')[0]; foreach (var p in new[] { Path.Combine(page, n), Path.Combine(game, n) }) if (System.IO.File.Exists(p)) return System.IO.File.ReadAllBytes(p); return null; }
+        public override string Told(string w) => w == "agent" ? "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36 Anh3Unity/2" : w == "cores" ? "8" : "8";
+        public override void Say(string l, bool bad) => Console.Error.WriteLine((bad ? "! " : "  ") + (l.Length > 900 ? l.Substring(0, 900) : l));
+        public override void Ask(string what, string a, string b, string c, byte[] d) => asked?.Invoke(what, a, b, c);
+        public override string Keep => keep;
+        public long messages; public override unsafe void Message(byte* d, int n) { messages += n; }
+        public override void Type(int how, string t, int a, int b, string k, int m, string e, string h) => Console.Error.WriteLine($"  keyboard {how} {k} '{t}'");
+    }
+    static void Play(string[] a) {
+        var h = new Home { game = a[1], page = a[2], keep = null }; var into = a.Length > 4 ? a[4] : "."; Directory.CreateDirectory(into); var done = false; int w = 412, ht = 915; float ratio = 2;
+        var p = new Page(h) { Origin = "https://biti1903.github.io" }; double load = 0, frames = 0; var clock = Stopwatch.StartNew();
+        h.asked = (what, x, y, z) => { var q = x.Split('|'); if (what == "copy" && q[0] == "desk-shot") { Shot(p.glass, Path.Combine(into, q[1] + ".png"), w, ht, ratio); } else if (what == "copy" && q[0] == "desk-end") done = true; else if (what == "copy" && q[0] == "desk-size") { w = int.Parse(q[1]); ht = int.Parse(q[2]); ratio = float.Parse(q[3]); p.Tell(7, 0, $"{{\"w\":{w},\"h\":{ht},\"ratio\":{ratio}}}"); } else if (what == "copy" && q[0] == "desk-tell") p.Tell(int.Parse(q[1]), int.Parse(q[2]), string.Join("|", q.Skip(3))); else Console.Error.WriteLine($"  ask {what} {x}"); };
+        var steps = File.ReadAllText(a[3]); var m = System.Text.RegularExpressions.Regex.Match(steps, @"^//\s*(\d+)x(\d+)(?:@([\d.]+))?\s*(\S*)"); var search = "?may=1"; if (m.Success) { w = int.Parse(m.Groups[1].Value); ht = int.Parse(m.Groups[2].Value); if (m.Groups[3].Value != "") ratio = float.Parse(m.Groups[3].Value); if (m.Groups[4].Value != "") search = m.Groups[4].Value; }
+        p.Run(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "steps.js")), "steps.js"); p.Run("(async()=>{try{await(" + "async()=>{" + steps + "\n})()}catch(x){console.error('steps',x)}__copy('desk-end')})()", Path.GetFileName(a[3]));
+        p.Open($"{{\"site\":\"https://biti1903.github.io/game-3-anh-em/\",\"api\":\"{Environment.GetEnvironmentVariable("API") ?? "http://127.0.0.1:9"}\",\"search\":\"{search}\",\"w\":{w},\"h\":{ht},\"ratio\":{ratio},\"env\":{{}}}}");
+        double next = p.Now;
+        while (!done) {
+            var now = p.Now; var due = p.wants && now >= next; if (due) { next = Math.Max(next + 16.667, now); frames++; } var t = p.Now; var sleep = p.Turn(due ? now : -1, 2000); load += p.Now - t;
+            if (p.wants) sleep = Math.Min(sleep, Math.Max(0, next - p.Now)); if (sleep >= 1) p.bell.WaitOne((int)Math.Min(sleep, 200)); if (clock.Elapsed.TotalSeconds > 170) { Console.Error.WriteLine("too long"); break; }
+        }
+        Console.Error.WriteLine($"{clock.Elapsed.TotalSeconds:F1} s, busy {load / 1000:F1} s, {frames} pictures, {h.messages / 1e6:F1} MB for the painter"); p.Dispose();
+    }
     static unsafe void Main(string[] a) {
+        if (a[0] == "play") { Play(a); return; }
         assets = a[0]; page = a[1]; var code = a[2]; Script.Failed = m => Console.Error.WriteLine(m);
         var s = new Script(); var letters = new Letters(); string output = null;
         s.Add("print", (ref Script.Call c) => Console.Error.WriteLine(c.Text(0)));

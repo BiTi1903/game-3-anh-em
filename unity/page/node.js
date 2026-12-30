@@ -163,7 +163,7 @@ export class Element extends Node{
   getAttributeNames(){return [...this.attrs.keys()];}
   setAttribute(k,v){
     v=String(v);if(!this.space)k=k.toLowerCase();const old=this.attrs.get(k);if(old===v)return;
-    this.attrs.set(k,v);if(k==='class')this.classList.read(v);else if(k==='style')this.inline.read(v);
+    this.attrs.set(k,v);if(k==='class')this.classList.read(v);else if(k[0]==='o'&&k[1]==='n'&&!this.space)this[k]=new Function('event',v);else if(k==='style')this.inline.read(v);
     this.changed(k,old??null,v);
   }
   setAttributeNS(s,k,v){this.setAttribute(k,v);}

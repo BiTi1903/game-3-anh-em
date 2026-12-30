@@ -107,7 +107,7 @@ export let root=null;
 function layoutAll(){
   const html=document.documentElement;if(!html?.look0)return;
   if(structure.size){
-    for(const el of [...structure]){if(!live(el)||el.nodeType!==1)continue;let q=el;while(q&&q.look&&q.look.display==='contents'){q.regrow=true;q=q.parentNode;}if(q&&q.nodeType===1){q.regrow=true;if(q.box){grow(q);spoil(q.box);if(q.box.base&&outOfFlow(q.box.s))loose.add(q.box);}}}
+    for(const el of [...structure]){if(!live(el)||el.nodeType!==1)continue;let q=el;while(q&&q.look&&q.look.display==='contents'){q.regrow=true;q=q.parentNode;}if(q&&q.nodeType===1){q.regrow=true;if(q.box){const b=grow(q)||q.box;if(!b)continue;spoil(b);if(b.base&&outOfFlow(b.s))loose.add(b);}}}
     structure.clear();held=true;
   }
   if(!root||root.el!==html){html.regrow=true;root=grow(html);held=true;}
@@ -132,7 +132,7 @@ export function flush(){
     if(dirtyPaint.size){events.repaint(dirtyPaint);dirtyPaint.clear();}
   }finally{busy=false;}
 }
-export const stale=()=>{fresh=false;};
+export const stale=()=>{fresh=false;};export const needs=()=>!fresh;
 export function resize(w,h,ratio,env){world.width=w;world.height=h;if(ratio)world.ratio=ratio;if(env)world.env=env;resized();fresh=false;if(document.documentElement){below.add(document.documentElement);if(root)spoil(root);}}
 hooks.flush=flush;
 hooks.style=(el,fast)=>{if(!fast)flush();return el.look;};

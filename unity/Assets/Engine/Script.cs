@@ -38,6 +38,9 @@ public sealed unsafe class Script : IDisposable {
     [DllImport(Core, CallingConvention = CallingConvention.Cdecl)] static extern double pesapi_get_value_double(IntPtr api, IntPtr env, IntPtr value);
     [DllImport(Core, CallingConvention = CallingConvention.Cdecl)] static extern IntPtr pesapi_get_value_string_utf16(IntPtr api, IntPtr env, IntPtr value, char* text, ref UIntPtr size);
     [DllImport(Core, CallingConvention = CallingConvention.Cdecl)] static extern IntPtr pesapi_get_value_binary(IntPtr api, IntPtr env, IntPtr value, ref UIntPtr size);
+    [DllImport(Core, CallingConvention = CallingConvention.Cdecl)] [return: MarshalAs(UnmanagedType.I1)] static extern bool pesapi_is_string(IntPtr api, IntPtr env, IntPtr value);
+    [DllImport(Core, CallingConvention = CallingConvention.Cdecl)] [return: MarshalAs(UnmanagedType.I1)] static extern bool pesapi_is_binary(IntPtr api, IntPtr env, IntPtr value);
+    [DllImport(Core, CallingConvention = CallingConvention.Cdecl)] [return: MarshalAs(UnmanagedType.I1)] static extern bool pesapi_is_double(IntPtr api, IntPtr env, IntPtr value);
     [DllImport(Core, CallingConvention = CallingConvention.Cdecl)] static extern IntPtr pesapi_create_double(IntPtr api, IntPtr env, double value);
     [DllImport(Core, CallingConvention = CallingConvention.Cdecl)] static extern IntPtr pesapi_create_undefined(IntPtr api, IntPtr env);
     [DllImport(Core, CallingConvention = CallingConvention.Cdecl)] static extern IntPtr pesapi_create_string_utf16(IntPtr api, IntPtr env, char* text, UIntPtr size);
@@ -62,6 +65,7 @@ public sealed unsafe class Script : IDisposable {
         public int Int(int i) => (int)pesapi_get_value_double(api, env, At(i));
         public bool Yes(int i) => pesapi_get_value_double(api, env, At(i)) != 0;
         public string Text(int i) => Read(api, env, At(i));
+        public bool Nothing(int i) => i >= Count || !pesapi_is_string(api, env, At(i)) && !pesapi_is_binary(api, env, At(i)) && !pesapi_is_double(api, env, At(i));
         public ReadOnlySpan<char> Chars(int i) { var n = Fill(api, env, At(i)); return new ReadOnlySpan<char>(room, 0, n); }
         public byte* Bytes(int i, out int size) { UIntPtr n = UIntPtr.Zero; var p = pesapi_get_value_binary(api, env, At(i), ref n); size = (int)n; return (byte*)p; }
         public byte[] Copy(int i) { var p = Bytes(i, out var n); var b = new byte[n]; if (n > 0) Marshal.Copy((IntPtr)p, b, 0, n); return b; }
