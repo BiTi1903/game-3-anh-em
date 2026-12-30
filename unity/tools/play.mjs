@@ -14,7 +14,7 @@ export async function play(run,{inject=()=>{},change={},level=9,save,size={width
  try{
   const [line]=await once(server.stdout,'data'),url='http://127.0.0.1:'+Number(String(line).trim().split(' ').at(-1));
   browser=await chromium.launch({executablePath,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--no-sandbox']});
-  const page=await browser.newPage({viewport:size,isMobile:true,hasTouch:true,serviceWorkers:'block',userAgent:'Mozilla/5.0 (Linux; Android 14; wv) Chrome/130 Mobile Anh3Android/3.5.1 Anh3Unity/1'});
+  const page=await browser.newPage({viewport:size,isMobile:true,hasTouch:true,serviceWorkers:'block',userAgent:'Mozilla/5.0 (Linux; Android 14; wv) Chrome/130 Mobile Anh3Android/3.5.1 Anh3Unity/2'});
   page.setDefaultTimeout(60000);page.on('pageerror',e=>console.log('ERROR',e.stack?.slice(0,500)));
   await page.route('**/*',async r=>{
    const a=new URL(r.request().url());if(a.origin!==url)return r.abort();

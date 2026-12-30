@@ -31,12 +31,22 @@ public sealed class Picture : Kept
 {
     public Texture texture; public bool own; public int width, height;
 
+    // Some rows of a list of places or bones have changed.
+    public static void Rows(ref Reader r, Dictionary<int, Kept> all)
+    {
+        int id = r.Int(), from = r.Int(), many = r.Int(), one = r.Int(); var data = r.List<float>(many * one);
+        if (!all.TryGetValue(id, out Kept k) || !(((Picture)k).texture is Texture2D t) || !t.isReadable) return;
+        data.CopyTo(t.GetPixelData<float>(0).AsSpan().Slice(from * one)); t.Apply(false, false);
+    }
+
     public static void Read(ref Reader r, Dictionary<int, Kept> all)
     {
         int id = r.Int(), w = r.Int(), h = r.Int(), kind = r.Int(), marks = r.Int(); var data = r.Bytes();
         var had = all.TryGetValue(id, out Kept k) ? (Picture)k : null; had ??= new Picture();
         all[id] = had;
         bool srgb = (marks & 1) != 0, flip = (marks & 2) != 0, small = (marks & 16) != 0;
+        // A picture from a file stays as it is, so nobody has to keep it a second time.
+        bool still = (marks & 64) != 0;
         if (kind >= 4)
         {
             had.Drop();
@@ -48,7 +58,7 @@ public sealed class Picture : Kept
             // A box of colours: the clouds inside the animals of the galaxy.
             int deep = data.Length / (w * h * 4); had.Drop();
             var box = new Texture3D(w, h, deep, GraphicsFormat.R8G8B8A8_UNorm, small ? TextureCreationFlags.MipChain : TextureCreationFlags.None) { wrapModeW = TextureWrapMode.Repeat };
-            data.Slice(0, w * h * deep * 4).CopyTo(box.GetPixelData<byte>(0).AsSpan()); box.Apply(true, false); had.texture = box;
+            data.Slice(0, w * h * deep * 4).CopyTo(box.GetPixelData<byte>(0).AsSpan()); box.Apply(true, true); had.texture = box;
         }
         else if (w > 0 && h > 0 && data.Length > 0)
         {
@@ -57,7 +67,7 @@ public sealed class Picture : Kept
                 : kind == 2 ? (one == 16 ? GraphicsFormat.R32G32B32A32_SFloat : one == 8 ? GraphicsFormat.R32G32_SFloat : GraphicsFormat.R32_SFloat)
                 : one == 4 ? (srgb ? GraphicsFormat.R8G8B8A8_SRGB : GraphicsFormat.R8G8B8A8_UNorm) : one == 2 ? GraphicsFormat.R8G8_UNorm : GraphicsFormat.R8_UNorm;
             var t = had.texture as Texture2D;
-            if (t == null || had.own || t.width != w || t.height != h || t.graphicsFormat != f)
+            if (t == null || had.own || !t.isReadable || t.width != w || t.height != h || t.graphicsFormat != f)
             {
                 had.Drop();
                 had.texture = t = new Texture2D(w, h, f, small && kind == 1 ? TextureCreationFlags.MipChain : TextureCreationFlags.None);
@@ -66,7 +76,7 @@ public sealed class Picture : Kept
             if (to.Length < h * row) { Debug.LogWarning($"A picture of another size: kind {kind}, {w} x {h}, {data.Length} bytes for {to.Length}, {f}, got {t.graphicsFormat} {t.width} x {t.height}"); h = Math.Min(h, to.Length / row); }
             if (flip) for (int y = 0; y < h; y++) data.Slice(y * row, row).CopyTo(to.AsSpan().Slice((h - 1 - y) * row, row));
             else data.Slice(0, h * row).CopyTo(to.AsSpan());
-            t.Apply(true, false);
+            t.Apply(true, still);
         }
         if (had.texture == null) had.texture = Texture2D.blackTexture;
         had.width = w; had.height = h;
@@ -243,21 +253,59 @@ public sealed class Shape : Kept
     }
 }
 
+// The furniture of public/nest-batch.js: many shapes side by side in one mesh. Each corner has the
+// number of its part, and a picture holds the place of every part. Only the graphics chip keeps it.
+public sealed class Store : Kept
+{
+    public Mesh mesh; GraphicsBuffer corners, order;
+    // position, normal, color, surf and the number of the part: the channels are those of translate.mjs.
+    const int Wide = 13;
+    static readonly VertexAttributeDescriptor[] layout = {
+        new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3), new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.Float32, 3),
+        new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.Float32, 3), new VertexAttributeDescriptor(VertexAttribute.TexCoord6, VertexAttributeFormat.Float32, 3),
+        new VertexAttributeDescriptor(VertexAttribute.TexCoord7, VertexAttributeFormat.Float32, 1) };
+
+    public static void Read(ref Reader r, Dictionary<int, Kept> all)
+    {
+        int id = r.Int(), corners = Math.Max(3, r.Int()), order = Math.Max(3, r.Int()); if (all.TryGetValue(id, out Kept k)) k.Drop();
+        var s = new Store(); all[id] = s; const MeshUpdateFlags quiet = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices;
+        var m = s.mesh = new Mesh { indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.HideAndDontSave };
+        m.vertexBufferTarget |= GraphicsBuffer.Target.CopyDestination; m.indexBufferTarget |= GraphicsBuffer.Target.CopyDestination;
+        m.SetVertexBufferParams(corners, layout); m.SetIndexBufferParams(order, IndexFormat.UInt32);
+        m.subMeshCount = 1; m.SetSubMesh(0, new SubMeshDescriptor(0, order) { vertexCount = corners, bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f) }, quiet); m.bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f);
+        m.UploadMeshData(true); s.corners = m.GetVertexBuffer(0); s.order = m.GetIndexBuffer();
+    }
+
+    public static void Piece(ref Reader r, Dictionary<int, Kept> all)
+    {
+        var s = (Store)all[r.Int()]; int part = r.Int(), at = r.Int(), n = r.Int(), from = r.Int(), k = r.Int();
+        var to = new Unity.Collections.NativeArray<float>(n * Wide, Unity.Collections.Allocator.Temp, Unity.Collections.NativeArrayOptions.UninitializedMemory); Span<float> row = to.AsSpan();
+        for (int list = 0; list < 4; list++) { var of = r.List<float>(n * 3); for (int i = 0, a = 0, b = list * 3; i < n; i++, a += 3, b += Wide) { row[b] = of[a]; row[b + 1] = of[a + 1]; row[b + 2] = of[a + 2]; } }
+        for (int i = 0; i < n; i++) row[i * Wide + 12] = part;
+        s.corners.SetData(to, 0, at * Wide, n * Wide); to.Dispose();
+        var ids = new Unity.Collections.NativeArray<int>(k, Unity.Collections.Allocator.Temp, Unity.Collections.NativeArrayOptions.UninitializedMemory); r.List<int>(k).CopyTo(ids.AsSpan()); s.order.SetData(ids, 0, from, k); ids.Dispose();
+    }
+
+    public override void Drop() { corners?.Dispose(); order?.Dispose(); corners = order = null; Painter.Toss(mesh); mesh = null; }
+}
+
 public sealed class Thing : Kept
 {
-    public int kind, shape, start, many, copies, count; public bool casts, takes, cull; public float order; public int[] looks;
+    // live: it moves by itself, so its shadow is drawn anew each time. unseen: only its shadow counts.
+    public int kind, shape, start, many, copies, count; public bool casts, takes, cull, live, unseen, mirrored; public float order; public int[] looks = Array.Empty<int>(); public Vector3 mid;
     public Matrix4x4 at = Matrix4x4.identity; public Texture2D places, tints; public string name;
+    // Runs of a Store: those that are seen, then those with a still shadow, then those with a moving one.
+    public GraphicsBuffer calls; public readonly int[] runs = new int[3];
     public readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
-    public float far; // from the eye, for the order of drawing
 
     public static void Read(ref Reader r, Dictionary<int, Kept> all)
     {
         int id = r.Int();
         if (!all.TryGetValue(id, out Kept k)) all[id] = k = new Thing();
         var t = (Thing)k; t.kind = r.Int(); t.shape = r.Int();
-        int marks = r.Int(); t.casts = (marks & 1) != 0; t.takes = (marks & 2) != 0; t.cull = (marks & 4) != 0;
-        t.start = r.Int(); t.many = r.Int(); t.copies = r.Int(); t.order = r.Num();
-        t.looks = r.List<int>(r.Int()).ToArray(); t.name = r.Text();
+        int marks = r.Int(); t.casts = (marks & 1) != 0; t.takes = (marks & 2) != 0; t.cull = (marks & 4) != 0; t.live = (marks & 8) != 0; t.unseen = (marks & 16) != 0;
+        t.start = r.Int(); t.many = r.Int(); t.copies = r.Int(); t.order = r.Num(); t.mid = new Vector3(r.Num(), r.Num(), r.Num());
+        var looks = r.List<int>(r.Int()); if (t.looks.Length != looks.Length) t.looks = new int[looks.Length]; looks.CopyTo(t.looks); t.name = r.Text();
     }
 
     public static void Crowd(ref Reader r, Dictionary<int, Kept> all)
@@ -267,13 +315,45 @@ public sealed class Thing : Kept
         if (tinted) t.tints = Shape.Wide(r.List<float>(t.count * 3), 3, t.count, t.tints);
     }
 
-    public override void Drop() { Painter.Toss(places); Painter.Toss(tints); places = tints = null; }
+    static GraphicsBuffer.IndirectDrawIndexedArgs[] orders = new GraphicsBuffer.IndirectDrawIndexedArgs[64];
+    public static void Runs(ref Reader r, Dictionary<int, Kept> all)
+    {
+        var t = (Thing)all[r.Int()]; int n = 0; for (int i = 0; i < 3; i++) n += t.runs[i] = r.Int(); if (n == 0) return;
+        if (orders.Length < n) orders = new GraphicsBuffer.IndirectDrawIndexedArgs[n * 2];
+        for (int i = 0; i < n; i++) orders[i] = new GraphicsBuffer.IndirectDrawIndexedArgs { startIndex = (uint)r.Int(), indexCountPerInstance = (uint)r.Int(), instanceCount = 1 };
+        if (t.calls == null || t.calls.count < n) { t.calls?.Dispose(); t.calls = new GraphicsBuffer(GraphicsBuffer.Target.IndirectArguments, Mathf.NextPowerOfTwo(n), GraphicsBuffer.IndirectDrawIndexedArgs.size); }
+        t.calls.SetData(orders, 0, 0, n);
+    }
+
+    public override void Drop() { Painter.Toss(places); Painter.Toss(tints); places = tints = null; calls?.Dispose(); calls = null; }
+}
+
+public sealed class Lamp
+{
+    public int kind; public bool casts; public Vector4 color, ground; public Vector3 at, to; public float reach, decay, angle, soft, size, bias, push, blur; public Matrix4x4 see;
 }
 
 public sealed class Stage : Kept
 {
     public readonly HashSet<int> shown = new HashSet<int>();
-    public Dictionary<string, object> light;
-    public RenderTexture shade; public bool shaded; public int counted = -1;
-    public override void Drop() { if (shade != null) { shade.Release(); Painter.Toss(shade); shade = null; } }
+    public bool told; public readonly List<Lamp> lamps = new List<Lamp>(); public int lit; public float exposure = 1;
+    public bool fog; public Vector4 fogInk, back; public float near, far, thick; public int behind, backPicture;
+    // still: the depths of all that stands still. now: with what moves, and the one that is looked up.
+    public RenderTexture shade, still, now; public Matrix4x4 stillSee;
+
+    public void Light(ref Reader r)
+    {
+        lit = (int)r.Num(); told = true;
+        for (int i = 0; i < lit; i++)
+        {
+            if (lamps.Count <= i) lamps.Add(new Lamp()); Lamp l = lamps[i];
+            l.kind = (int)r.Num(); l.casts = r.Num() != 0; l.color = Three(ref r); l.at = Three(ref r); l.to = Three(ref r); l.ground = Three(ref r); l.reach = r.Num(); l.decay = r.Num(); l.angle = r.Num(); l.soft = r.Num();
+            if (l.casts) { l.size = r.Num(); l.bias = r.Num(); l.push = r.Num(); l.blur = r.Num(); l.see = r.Matrix(); }
+        }
+        exposure = r.Num(); fog = r.Num() != 0; if (fog) { fogInk = Three(ref r); near = r.Num(); far = r.Num(); thick = r.Num(); }
+        behind = (int)r.Num(); if (behind == 1) back = Three(ref r); else if (behind == 2) backPicture = (int)r.Num();
+    }
+    static Vector4 Three(ref Reader r) => new Vector4(r.Num(), r.Num(), r.Num(), 0);
+    static void Free(ref RenderTexture t) { if (t != null) { t.Release(); Painter.Toss(t); t = null; } }
+    public override void Drop() { Free(ref shade); Free(ref still); now = null; }
 }

@@ -21,6 +21,10 @@ const edges=usual=>{const own=pick('edges');return own==='off'?false:own==='mid'
 // The finest edges draw more pixels than the screen has, on top of the multisampling.
 export const fineness=()=>pick('edges')==='high'?1.4:1;
 
+// For frameBudget in the Unity app: a page that is late only has too much to say. How sharp the
+// picture is, Unity decides itself.
+export const ownPace={floor:1,emergencyFloor:1};
+
 // Two scenes may share a WebGL canvas only when this is the same for both.
 export const pictureLook=()=>pick('graphics')+'/'+(pick('edges')||'');
 
@@ -107,7 +111,9 @@ export function preferCPU(){return lowPower()&&softwareDriver()}
 // on browsers where the GPU or WebGL is unavailable.
 export function rendererFor(canvas,alpha=false,{antialias=true,pixelLimit,unity=false}={}){
  // The Unity app draws the large views under the page, see unity-view.js.
- const port=unity&&unityPort();if(port){accelerated=true;return unityRenderer(canvas,m=>port.postMessage(m),{alpha})}
+ const port=unity&&unityPort(),level=preset(pick('graphics'));
+ // How many more pixels than the page Unity draws, and how much what is bright shines.
+ if(port){accelerated=true;return unityRenderer(canvas,m=>port.postMessage(m),{alpha,smooth:edges(antialias),more:{speed:1,balanced:1.25,detail:1.6}[level],glow:level==='detail'?.2:0})}
  const opts={alpha,antialias:edges(antialias),powerPreference:'high-performance'};
  const context=preferCPU()?null:contextOf(canvas,opts);
  if(context){
