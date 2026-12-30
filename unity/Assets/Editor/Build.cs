@@ -74,11 +74,11 @@ public static class Build
         try
         {
             Type kind = typeof(VulkanDeviceFilterLists); const System.Reflection.BindingFlags any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
-            var list = (UnityEngine.Object)Activator.CreateInstance(kind, true); object one = new VulkanDeviceFilterData { vulkanApiVersionString = "1.1.0" };
+            var list = new VulkanDeviceFilterLists("Chips"); object one = new VulkanDeviceFilterData { vulkanApiVersionString = "1.1.0" };
             var at = kind.GetProperty("vulkanDeviceAllowFilters", any); Type wants = at != null ? at.PropertyType : kind.GetField("vulkanDeviceAllowFilters", any).FieldType;
-            object all; if (wants.IsArray) { var a = Array.CreateInstance(typeof(VulkanDeviceFilterData), 1); a.SetValue(one, 0); all = a; } else { all = Activator.CreateInstance(wants); ((System.Collections.IList)all).Add(one); }
+            var many = new System.Collections.Generic.List<VulkanDeviceFilterData> { (VulkanDeviceFilterData)one }; object all = wants.IsArray ? many.ToArray() : (object)many;
             if (at != null) at.SetValue(list, all); else kind.GetField("vulkanDeviceAllowFilters", any).SetValue(list, all);
-            AssetDatabase.CreateAsset(list, Made + "/Chips.asset"); PlayerSettings.Android.androidVulkanDeviceFilterListAsset = (VulkanDeviceFilterLists)list;
+            AssetDatabase.CreateAsset(list, Made + "/Chips.asset"); PlayerSettings.Android.androidVulkanDeviceFilterListAsset = list;
             Debug.Log("Chips: " + wants + " " + EditorJsonUtility.ToJson(list));
         }
         catch (Exception e) { Debug.LogException(e); }
