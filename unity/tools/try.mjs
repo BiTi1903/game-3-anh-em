@@ -23,5 +23,5 @@ for await(const line of createInterface({input:log.stdout})){
   if(m[1]==='tap')adb('shell','input','swipe',m[2],m[3],m[2],m[3],'90');else if(m[1]==='back')adb('shell','input','keyevent','4');
   else if(m[1]==='turn'){turned=turned==='1'?'0':'1';adb('shell','settings','put','system','accelerometer_rotation','0');adb('shell','settings','put','system','user_rotation',turned)}
  }
- if(line.startsWith('STEPS done'))end(true,'played')
+ if(line.startsWith('STEPS done')){console.log(String(adb('shell','dumpsys','meminfo','vn.biti1903.daobian.unity')).split('\n').filter(l=>/Native Heap|Graphics|GL mtrack|TOTAL|Java Heap|Unknown/.test(l)).map(l=>l.trim().slice(0,110)).join('\n'));end(true,'played')}
 }

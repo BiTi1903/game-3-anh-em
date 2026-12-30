@@ -151,6 +151,15 @@ jobs:
           versioning: None
           customParameters: ${{ steps.what.outputs.args }}
           allowDirtyBuild: true
+      # One file for each kind of chip, in a folder that Unity names itself.
+      - name: Put the files side by side
+        if: env.LICENSED == 'true' && steps.what.outputs.args != '-only look'
+        run: |
+          sudo chown -R "$USER" build; mkdir -p build/apk
+          find build/Android -type f -name '*.apk' | while read -r f; do
+            chip=$(unzip -l "$f" | grep -o 'lib/[^/]*/libunity.so' | cut -d/ -f2 | paste -sd-); mv "$f" "build/apk/dao-bi-an-unity-$chip.apk"
+          done
+          ls -la build/apk; test -n "$(ls build/apk)"
       # Without the owner's key every build has another one, and then an update cannot be
       # installed over the app that is there.
       - name: Sign with the owner's key
@@ -164,8 +173,7 @@ jobs:
           key="$RUNNER_TEMP/key.p12"; trap 'rm -f "$key"' EXIT; base64 -d <<< "$KEYSTORE" > "$key"
           alias=$(keytool -list -keystore "$key" -storepass:env PASS | grep PrivateKeyEntry | head -1 | cut -d, -f1)
           tool=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          sudo chown -R "$USER" build/Android
-          for app in build/Android/*.apk; do
+          for app in build/apk/*.apk; do
             "$tool" sign --ks "$key" --ks-key-alias "$alias" --ks-pass env:PASS --key-pass env:KEY_PASS --v4-signing-enabled false "$app"
             "$tool" verify --print-certs "$app" | tee "$RUNNER_TEMP/cert"
             grep -qi 255907871ab786e74896144b3b6cf73a71f1e692876e7208b041e643c4e71a2b "$RUNNER_TEMP/cert"
@@ -177,7 +185,7 @@ jobs:
         if: env.LICENSED == 'true' && steps.what.outputs.args == ''
         with:
           name: dao-bi-an-unity
-          path: build/Android/*arm64*.apk
+          path: build/apk/*arm64*.apk
           if-no-files-found: error
           retention-days: 30
       # The same app for the chip of an emulator.
@@ -185,7 +193,7 @@ jobs:
         if: env.LICENSED == 'true' && steps.what.outputs.args != '-only look'
         with:
           name: test-build
-          path: build/Android/*x86_64*.apk
+          path: build/apk/*x86_64*.apk
           if-no-files-found: error
           retention-days: 3
     outputs:
