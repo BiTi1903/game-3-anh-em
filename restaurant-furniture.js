@@ -1,7 +1,7 @@
-import * as T from './three.module.min.js?v=8b7e3f158278';
-import {group} from './models.js?v=8b7e3f158278';
-import {displayRack,shelfRows,rackSilhouette,worktop} from './pantry-art.js?v=8b7e3f158278';
-import {center,facing,surface,rackKeys,rackStock,ingredient,counters,furniture} from './pantry.js?v=8b7e3f158278';
+import * as T from './three.module.min.js?v=3b8e1ecd3dd8';
+import {group} from './models.js?v=3b8e1ecd3dd8';
+import {displayRack,shelfRows,rackSilhouette,worktop} from './pantry-art.js?v=3b8e1ecd3dd8';
+import {center,facing,surface,rackKeys,rackStock,ingredient,counters,furniture} from './pantry.js?v=3b8e1ecd3dd8';
 
 const cream=0xffefd7,coral=0xf67351,dark=0x4a2927,mint=0x2f998d,oak=0xd98e54,gold=0xffbb38;
 const vec=(...a)=>new T.Vector3(...a);

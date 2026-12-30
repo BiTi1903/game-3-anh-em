@@ -1,6 +1,6 @@
-import {legends} from './legends.js?v=8b7e3f158278';
-import {moonFashion} from './moon-fashion.js?v=8b7e3f158278';
-import {atelier} from './atelier.js?v=8b7e3f158278';
+import {legends} from './legends.js?v=3b8e1ecd3dd8';
+import {moonFashion} from './moon-fashion.js?v=3b8e1ecd3dd8';
+import {atelier} from './atelier.js?v=3b8e1ecd3dd8';
 
 const {PI,sin,cos}=Math;
 const sides=[-1,1],pearl=0xfff8e7;

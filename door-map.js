@@ -1,13 +1,13 @@
 // The map of everything the character level opens: Tổ Ấm first, then the islands,
 // then the games and the rest level by level. A new player meets it on the first visit.
-import {symbol} from './symbols.js?v=8b7e3f158278';
-import {glyph} from './scene-ui.js?v=8b7e3f158278';
-import {icon} from './game-menu.js?v=8b7e3f158278';
-import {money} from './format.js?v=8b7e3f158278';
-import {expFor,levelProgress} from './experience.js?v=8b7e3f158278';
-import {doorNotes,featureNames,isOpen,openLevel,paced,steps} from './journey.js?v=8b7e3f158278';
-import {levelForStorey,levels,tall} from './nest-data.js?v=8b7e3f158278';
-import {site} from './site.js?v=8b7e3f158278';
+import {symbol} from './symbols.js?v=3b8e1ecd3dd8';
+import {glyph} from './scene-ui.js?v=3b8e1ecd3dd8';
+import {icon} from './game-menu.js?v=3b8e1ecd3dd8';
+import {money} from './format.js?v=3b8e1ecd3dd8';
+import {expFor,levelProgress} from './experience.js?v=3b8e1ecd3dd8';
+import {doorNotes,featureNames,isOpen,openLevel,paced,steps} from './journey.js?v=3b8e1ecd3dd8';
+import {levelForStorey,levels,tall} from './nest-data.js?v=3b8e1ecd3dd8';
+import {site} from './site.js?v=3b8e1ecd3dd8';
 
 const isles={farm:'app/windmill.webp',pets:'app/hatchling.webp',fish:'app/coral.webp',guard:'app/bastion.webp'};
 const firstNotes={farm:'Trồng cây, hái quả và chế biến.',dress:'Thử đồ miễn phí, mua rồi mặc ngay.',bloom:'Đặt bom mở đường, né ô trong tầm nổ.'};

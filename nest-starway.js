@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=8b7e3f158278';
+import * as T from './three.module.min.js?v=3b8e1ecd3dd8';
 // A river of stars winds along below the islands, from one end of the sky to the other.
 // Light runs down it, dust drifts at its banks and stars float on it like foam.
 const tau=Math.PI*2,from=-150,to=150;

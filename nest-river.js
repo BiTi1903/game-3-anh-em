@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=8b7e3f158278';
-import {kit} from './nest-kit.js?v=8b7e3f158278';
-import {counts,herd,sizes} from './nest-herd.js?v=8b7e3f158278';
-import {serverNow} from './clock.js?v=8b7e3f158278';
-import {chance,climate,courseOf,trailAt} from './nest-weather.js?v=8b7e3f158278';
-import {aside,between,flyway,steady} from './nest-flyway.js?v=8b7e3f158278';
+import * as T from './three.module.min.js?v=3b8e1ecd3dd8';
+import {kit} from './nest-kit.js?v=3b8e1ecd3dd8';
+import {counts,herd,sizes} from './nest-herd.js?v=3b8e1ecd3dd8';
+import {serverNow} from './clock.js?v=3b8e1ecd3dd8';
+import {chance,climate,courseOf,trailAt} from './nest-weather.js?v=3b8e1ecd3dd8';
+import {aside,between,flyway,steady} from './nest-flyway.js?v=3b8e1ecd3dd8';
 // A river of light runs through the sky around the homes, each time on another side, and a herd gallops along on
 // it: the Milky Way with animals of stars at night, a band of rainbow cloud with
 // animals of pearl by day. Like the dragon it follows the street and the clock, so
@@ -205,7 +205,7 @@ export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow})
      for(const [i,leg] of o.children.entries())leg.rotation.x=(i<2?.67:-.67)*Math.sin(t+(i%2?.5:0));
     }else{
      const k=pack.kinds[a.kind],near=a.near=p.distanceToSquared(camera.position)<(a.near?far2:near2);mat.scale(w.setScalar(a.size)).setPosition(p);
-     enter(alpha>.995?near?k.near:k.far:near?k.dimNear:k.dimFar,index,a,alpha);enter(k.aura,index,a,alpha);enter(k.hair,index,a,alpha)
+     enter(alpha>.995?near?k.near:k.far:near?k.dimNear:k.dimFar,index,a,alpha);enter(near?k.aura:k.farAura,index,a,alpha);enter(near?k.hair:k.farHair,index,a,alpha)
     }
    }
    if(cpu)return;

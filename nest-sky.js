@@ -1,19 +1,19 @@
-import * as T from './three.module.min.js?v=8b7e3f158278';
-import {hours,lamps,outside,surroundings} from './nest-paint.js?v=8b7e3f158278';
-import {glare} from './nest-motion.js?v=8b7e3f158278';
-import {kit} from './nest-kit.js?v=8b7e3f158278';
-import {items} from './nest-data.js?v=8b7e3f158278';
-import {cell,storey} from './nest-rules.js?v=8b7e3f158278';
-import {serverNow} from './clock.js?v=8b7e3f158278';
-import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=8b7e3f158278';
-import {halfTime,timedBy} from './nest-flyway.js?v=8b7e3f158278';
-import {orbs} from './nest-orbs.js?v=8b7e3f158278';
-import {cloudField} from './nest-clouds.js?v=8b7e3f158278';
-import {beasts} from './nest-beasts.js?v=8b7e3f158278';
-import {river} from './nest-river.js?v=8b7e3f158278';
-import {marvels} from './nest-marvels.js?v=8b7e3f158278';
-import {veil} from './nest-veil.js?v=8b7e3f158278';
-import {isDark} from './nest-dusk.js?v=8b7e3f158278';
+import * as T from './three.module.min.js?v=3b8e1ecd3dd8';
+import {hours,lamps,outside,surroundings} from './nest-paint.js?v=3b8e1ecd3dd8';
+import {glare} from './nest-motion.js?v=3b8e1ecd3dd8';
+import {kit} from './nest-kit.js?v=3b8e1ecd3dd8';
+import {items} from './nest-data.js?v=3b8e1ecd3dd8';
+import {cell,storey} from './nest-rules.js?v=3b8e1ecd3dd8';
+import {serverNow} from './clock.js?v=3b8e1ecd3dd8';
+import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=3b8e1ecd3dd8';
+import {halfTime,timedBy} from './nest-flyway.js?v=3b8e1ecd3dd8';
+import {orbs} from './nest-orbs.js?v=3b8e1ecd3dd8';
+import {cloudField} from './nest-clouds.js?v=3b8e1ecd3dd8';
+import {beasts} from './nest-beasts.js?v=3b8e1ecd3dd8';
+import {river} from './nest-river.js?v=3b8e1ecd3dd8';
+import {marvels} from './nest-marvels.js?v=3b8e1ecd3dd8';
+import {veil} from './nest-veil.js?v=3b8e1ecd3dd8';
+import {isDark} from './nest-dusk.js?v=3b8e1ecd3dd8';
 // Sun, moon, clouds, rain, snow and fog around a home. nest-weather.js says
 // what the sky is like; this file turns it into light and draws what falls.
 const mix=(a,b,u)=>a+(b-a)*u,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);

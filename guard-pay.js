@@ -1,5 +1,5 @@
-import {numbers} from './numbers.js?v=8b7e3f158278';
-import {payRate} from './battle-rewards.js?v=8b7e3f158278';
+import {numbers} from './numbers.js?v=3b8e1ecd3dd8';
+import {payRate} from './battle-rewards.js?v=3b8e1ecd3dd8';
 // What a match of Vườn Hộ Vệ pays. The server checks a save with this table.
 const xp={unit:'EXP',min:1},gold={unit:'vàng'},seed={unit:'hạt'};
 export const guardPay=numbers('games.guardPay',{area:'games',title:'Vườn Hộ Vệ · Thưởng'},{

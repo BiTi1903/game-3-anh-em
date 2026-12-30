@@ -1,4 +1,4 @@
-import {interacting,stumble} from './calm.js?v=8b7e3f158278';
+import {interacting,stumble} from './calm.js?v=3b8e1ecd3dd8';
 // The browser clock and the render clock are separate. A skipped draw on
 // 90/120/144 Hz displays isn't a slow frame. Physics uses elapsed seconds.
 export function frameBudget({max=60,initial=60,initialScale=1,software=0,brisk=0,floor=.75,emergencyFloor=.5}={}){
@@ -10,11 +10,12 @@ export function frameBudget({max=60,initial=60,initialScale=1,software=0,brisk=0
  // `brisk`: a shorter wait without a GPU, for as long as something moves and the
  // pictures are quick enough. Past 55 ms the wait grows with the picture, so the
  // pace eases off instead of dropping by half. A device that takes nearly as long
- // as the slow pace gets its rest back.
+ // as the slow pace gets its rest back. One long picture, as when a roof is built,
+ // says little about the device, so it counts only up to a limit.
  let cost=software,quick=false,busyTill=-Infinity,rested=-Infinity;
  function spent(ms,moving,now){
   if(!brisk)return;
-  cost+=(ms-cost)*.25;if(moving)busyTill=now+280;
+  cost+=(Math.min(ms,software*1.3)-cost)*.25;if(moving)busyTill=now+280;
   if(quick&&cost>=software*.87){quick=false;rested=now+10000}
   else if(quick&&now>busyTill)quick=false;
   else if(!quick&&now<=busyTill&&cost<software*.72&&now>=rested){quick=true;next=Math.min(next,last+brisk)}

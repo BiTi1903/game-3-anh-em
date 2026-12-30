@@ -1,10 +1,13 @@
 // The camera of Tổ Ấm. From above it is a map: the land stays under the fingers
 // that move it. The rear camera turns with the walk. In first person the
 // player looks around from eye height without orbiting the character.
-import {deeper} from './nest-fronts.js?v=8b7e3f158278';
-import {items} from './nest-data.js?v=8b7e3f158278';
-import {covers,edge,footprint,kindAt,lean,storey,wallHigh} from './nest-rules.js?v=8b7e3f158278';
+import {deeper} from './nest-fronts.js?v=3b8e1ecd3dd8';
+import {items} from './nest-data.js?v=3b8e1ecd3dd8';
+import {covers,edge,footprint,kindAt,lean,storey,wallHigh} from './nest-rules.js?v=3b8e1ecd3dd8';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=(dt,rate)=>1-Math.exp(-dt*rate);
+// Part of the way to a value. The last two millimetres are taken at once: nobody sees
+// them, and as long as they last a device without a GPU draws the whole home anew.
+const toward=(v,to,k)=>Math.abs(to-v)<.002?to:v+(to-v)*k;
 export const turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // How much each camera takes in, in degrees: [screen on its side, held upright].
 const lenses={land:[32,40],chase:[50,64],first:[58,76]};
@@ -254,7 +257,7 @@ export function nestCamera({camera,lot,ahead=()=>0,open,back,street=()=>null,sti
  // only comes along when they are about to leave it.
  function keep(who,dt,now){
   // The view of the whole home keeps its height until the player walks or comes closer.
-  if(who.fast>.05||goal.dist<vast*.7)aloft=false;if(!aloft)goal.y+=(who.up-goal.y)*ease(dt,5);
+  if(who.fast>.05||goal.dist<vast*.7)aloft=false;if(!aloft)goal.y=toward(goal.y,who.up,ease(dt,5));
   if(!held&&!glide&&who.fast>.05&&now-swayed>900)show(who,who.wide?.1:.22,ease(dt,who.wide?6:4.5))
  }
  // Bring the player into so much of the picture, from the middle to every side.
@@ -268,9 +271,9 @@ export function nestCamera({camera,lot,ahead=()=>0,open,back,street=()=>null,sti
   if(glide){
    const slow=Math.exp(-dt*4.4);for(const k in glide){goal[k]+=glide[k]*dt;glide[k]*=slow}limit();
    if(Math.hypot(glide.x,glide.z)<eye.dist*.012&&Math.abs(glide.yaw)+Math.abs(glide.pitch)<.03)glide=null
-  }else if(!held&&!chase){const b=bounds();for(const k of ['x','z'])goal[k]+=(clamp(goal[k],...b[k])-goal[k])*ease(dt,9)}
+  }else if(!held&&!chase){const b=bounds();for(const k of ['x','z'])goal[k]=toward(goal[k],clamp(goal[k],...b[k]),ease(dt,9))}
   if(who)chase?chaseOf(who,dt,now):keep(who,dt,now);
-  rise+=((who&&!chase&&hidden?Math.max(0,1.02-goal.pitch):0)-rise)*ease(dt,3);if(rise<.002&&!hidden)rise=0;
+  rise=toward(rise,who&&!chase&&hidden?Math.max(0,1.02-goal.pitch):0,ease(dt,3));
   settle(dt)
  }
  return {

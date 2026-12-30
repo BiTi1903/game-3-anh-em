@@ -1,12 +1,13 @@
 // The sheets over the home, the next level, Kho báu and photos.
-import {gameDate} from './clock.js?v=8b7e3f158278';
-import {photoURL,releasePhoto} from './photo-export.js?v=8b7e3f158278';
-import {items,levels,nestPay} from './nest-data.js?v=8b7e3f158278';
-import {inLot,lotOf} from './nest-rules.js?v=8b7e3f158278';
-import {isVip,jobOfDay,judge,newJobs} from './nest-orders.js?v=8b7e3f158278';
-import {isPrize,ladder,ladders,mayBuy,placeOf} from './nest-ladder.js?v=8b7e3f158278';
-import * as view from './nest-view.js?v=8b7e3f158278';
-import {icon} from './nest-view.js?v=8b7e3f158278';
+import {gameDate} from './clock.js?v=3b8e1ecd3dd8';
+import {photoURL,releasePhoto} from './photo-export.js?v=3b8e1ecd3dd8';
+import {painted} from './nest-loading.js?v=3b8e1ecd3dd8';
+import {items,levels,nestPay} from './nest-data.js?v=3b8e1ecd3dd8';
+import {inLot,lotOf} from './nest-rules.js?v=3b8e1ecd3dd8';
+import {isVip,jobOfDay,judge,newJobs} from './nest-orders.js?v=3b8e1ecd3dd8';
+import {isPrize,ladder,ladders,mayBuy,placeOf} from './nest-ladder.js?v=3b8e1ecd3dd8';
+import * as view from './nest-view.js?v=3b8e1ecd3dd8';
+import {icon} from './nest-view.js?v=3b8e1ecd3dd8';
 
 export function nestSheets(app){
  const {ui,user,tone,toast,onBack,box,find,free,vip,seen,keep,adopt,count,spend,bar,dock,layout,drawer,setMode,drop,pick,visitor}=app;
@@ -71,6 +72,7 @@ export function nestSheets(app){
    // The roof takes the lowest third, however tall the house is, and the rest is sky.
    scene.frameAll({yaw:.16,pitch:.12,y:8.8+Math.max(0,scene.crest-7)*.7,dist:app.wide()?28:36})
   }
+  scene.skyward=!!beforeSky;
   const button=find('[data-do=skyView]');
   button.setAttribute('aria-pressed',!!beforeSky);
   button.innerHTML=beforeSky?icon('back')+'Góc cũ':icon('star')+'Ngắm trời'
@@ -82,8 +84,11 @@ export function nestSheets(app){
   layout();visitor()
  }
  async function snapNow(){
-  tone('shutter');const canvas=ui.scene.photo(2);
-  try{ui.photoUrl=await photoURL(canvas)}catch(e){toast(e.message||'Không thể lưu ảnh.');return}finally{ui.scene?.afterPhoto()}
+  const button=find('[data-do=snapNow]');if(!button||button.getAttribute('aria-busy'))return;
+  // The button answers first: a large picture takes a moment to draw.
+  button.setAttribute('aria-busy','true');tone('shutter');await painted();
+  if(!ui.alive||!button.isConnected||!ui.shooting)return;
+  try{ui.photoUrl=await photoURL(ui.scene.photo(2))}catch(e){toast(e.message||'Không thể lưu ảnh.');return}finally{ui.scene?.afterPhoto();button.removeAttribute('aria-busy')}
   if(ui.alive)openSheet('photo',view.photo(ui.photoUrl))
  }
  // Tab stays inside an open sheet.

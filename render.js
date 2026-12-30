@@ -1,7 +1,7 @@
-import {timed} from './frame-meter.js?v=8b7e3f158278';
-import * as T from './three.module.min.js?v=8b7e3f158278';
+import {timed} from './frame-meter.js?v=3b8e1ecd3dd8';
+import * as T from './three.module.min.js?v=3b8e1ecd3dd8';
 
-import {frameRates,preset} from './preferences.js?v=8b7e3f158278';
+import {frameRates,preset} from './preferences.js?v=3b8e1ecd3dd8';
 
 export function lowPower(){
  const mode=globalThis.document?.body?.dataset?.graphics;
@@ -217,7 +217,7 @@ export function software(canvas,alpha,pixelLimit=302000){
  }
  // What draw() is at: one shape with its material, and the buffers it goes to.
  // Kept here so that the functions below are made once, not for every shape.
- let e,f,near,front,seeThrough,world,material,light,shiny,tex,tile,c,col,uv,src,nr,rgb,stride,no,cc,bytes,zs,rgba,rgbas,wide,high,turns,turn=0;
+ let e,f,near,front,opaque,seeThrough,world,material,light,shiny,tex,tile,c,col,uv,src,nr,rgb,stride,no,cc,bytes,zs,rgba,rgbas,wide,high,turns,turn=0;
  // Red, green and blue of a vertex, in the light.
  function shade(i,o){
   const j=i*stride;let br=1,rim=0;
@@ -263,7 +263,44 @@ export function software(canvas,alpha,pixelLimit=302000){
   }
   triangle(27,36,45);if(out>54)triangle(27,45,54)
  }
+ // Paint without a picture, which hides what is behind it: nearly every triangle of a
+ // home. Kept short and by itself, it runs far quicker than as one more case below.
+ function plain(i,j,k){
+  const a=corner,x=a[i],y=a[i+1],u=a[j],v=a[j+1],s=a[k],t=a[k+1],zk=a[k+2],zi=a[i+2]-zk,zj=a[j+2]-zk;
+  const det=(v-t)*(x-s)+(s-u)*(y-t);
+  if(det*front>=-.02||a[i+2]<-1&&a[j+2]<-1&&zk<-1)return;
+  let lo=x<u?x:u,hi=x<u?u:x;if(s<lo)lo=s;else if(s>hi)hi=s;
+  const L=lo>0?Math.ceil(lo):0,R=hi<wide-1?Math.floor(hi):wide-1;
+  lo=y<v?y:v;hi=y<v?v:y;if(t<lo)lo=t;else if(t>hi)hi=t;
+  const top=lo>0?Math.ceil(lo):0,bot=hi<high-1?Math.floor(hi):high-1;
+  if(L>R||top>bot)return;
+  const ax=(v-t)/det,ay=(s-u)/det,bx=(t-y)/det,by=(x-s)/det,cx=-ax-bx;
+  const rk=a[k+6],gk=a[k+7],bk=a[k+8],ri=a[i+6]-rk,rj=a[j+6]-rk,gi=a[i+7]-gk,gj=a[j+7]-gk,bi=a[i+8]-bk,bj=a[j+8]-bk;
+  const zbuf=zs,pixels=rgba,order=turns,mine=turn;
+  for(let py=top;py<=bot;py++){
+   const A0=ax*(L-s)+ay*(py-t),B0=bx*(L-s)+by*(py-t);
+   let from=L,to=R;
+   if(R-L>5){
+    let lo=0,hi=R-L;
+    if(ax>0)lo=Math.max(lo,-A0/ax);else if(ax<0)hi=Math.min(hi,-A0/ax);
+    if(bx>0)lo=Math.max(lo,-B0/bx);else if(bx<0)hi=Math.min(hi,-B0/bx);
+    const C0=1-A0-B0;
+    if(cx>0)lo=Math.max(lo,-C0/cx);else if(cx<0)hi=Math.min(hi,-C0/cx);
+    if(lo>hi+2)continue;
+    from=L+Math.max(0,Math.floor(lo)-1);to=L+Math.min(R-L,Math.ceil(hi)+1)
+   }
+   let A=A0+ax*(from-L),B=B0+bx*(from-L),off=py*wide+from,px=from;
+   while(px<=to&&(A<-.00001||B<-.00001||A+B>1.00001)){px++;A+=ax;B+=bx;off++}
+   for(;px<=to&&A>=-.00001&&B>=-.00001&&A+B<=1.00001;px++,A+=ax,B+=bx,off++){
+    const d=zk+A*zi+B*zj,z=zbuf[off];
+    if(d>z+.0000001||d< -1||d>1||mine<order[off]&&d>=z-.0000001)continue;
+    zbuf[off]=d;order[off]=mine;const p=off*4;
+    pixels[p]=rk+A*ri+B*rj;pixels[p+1]=gk+A*gi+B*gj;pixels[p+2]=bk+A*bi+B*bj;pixels[p+3]=255
+   }
+  }
+ }
  function triangle(i,j,k){
+  if(opaque)return plain(i,j,k);
   const a=corner,W=wide,H=high,x=a[i],y=a[i+1],u=a[j],v=a[j+1],s=a[k],t=a[k+1];
   if((x<0&&u<0&&s<0)||(x>=W&&u>=W&&s>=W)||(y<0&&v<0&&t<0)||(y>=H&&v>=H&&t>=H))return;
   if(a[i+2]<-1&&a[j+2]<-1&&a[k+2]<-1)return;
@@ -275,7 +312,7 @@ export function software(canvas,alpha,pixelLimit=302000){
   const ax=(v-t)/det,ay=(s-u)/det,bx=(t-y)/det,by=(x-s)/det,cx=-ax-bx;
   const zk=a[k+2],zi=a[i+2]-zk,zj=a[j+2]-zk,write=material.depthWrite,solid=!tile&&material.opacity===1,picture=tile?.full&&write&&material.opacity===1;
   const rk=a[k+6],gk=a[k+7],bk=a[k+8],ri=a[i+6]-rk,rj=a[j+6]-rk,gi=a[i+7]-gk,gj=a[j+7]-gk,bi=a[i+8]-bk,bj=a[j+8]-bk;
-  const zbuf=zs,pixels=rgba,words=rgbas,opaque=material.opacity;let map=tile;
+  const zbuf=zs,pixels=rgba,words=rgbas,strength=material.opacity;let map=tile;
   if(picture&&map.fine){
    // Points of the picture for one point on the screen, over the whole triangle.
    const A=a[i+4]*a[i+3],B=a[i+5]*a[i+3],C=a[j+4]*a[j+3]-A,D=a[j+5]*a[j+3]-B,E=a[k+4]*a[k+3]-A,F=a[k+5]*a[k+3]-B;
@@ -300,15 +337,6 @@ export function software(canvas,alpha,pixelLimit=302000){
    let px=from;
    // What is inside lies in one piece, so its two ends are looked for by themselves.
    while(px<=to&&(A<-.00001||B<-.00001||A+B>1.00001)){px++;A+=ax;B+=bx;off++}
-   if(solid&&write){
-    for(;px<=to&&A>=-.00001&&B>=-.00001&&A+B<=1.00001;px++,A+=ax,B+=bx,off++){
-     const d=zk+A*zi+B*zj,z=zbuf[off];
-     if(d>z+.0000001||d< -1||d>1||turn<turns[off]&&d>=z-.0000001)continue;
-     zbuf[off]=d;turns[off]=turn;const p=off*4;
-     pixels[p]=rk+A*ri+B*rj;pixels[p+1]=gk+A*gi+B*gj;pixels[p+2]=bk+A*bi+B*bj;pixels[p+3]=255
-    }
-    continue
-   }
    if(picture&&map.soft){
     // A picture seen larger than it is: mix the four points around, two colours at a time.
     // Each sum grows by the same step to the right. The place in the picture is worked out
@@ -355,7 +383,7 @@ export function software(canvas,alpha,pixelLimit=302000){
      pixels[p]=rk+A*ri+B*rj;pixels[p+1]=gk+A*gi+B*gj;pixels[p+2]=bk+A*bi+B*bj;pixels[p+3]=255;
      continue
     }
-    let r,g,b,opacity=opaque;
+    let r,g,b,opacity=strength;
     if(map){
      const C=1-A-B,inv=1/(A/a[i+3]+B/a[j+3]+C/a[k+3]);
      const tx=Math.floor((A*a[i+4]+B*a[j+4]+C*a[k+4])*inv*tex.repeat.x*map.width);
@@ -414,7 +442,7 @@ export function software(canvas,alpha,pixelLimit=302000){
    e=mat.multiplyMatrices(clip,m.matrixWorld).elements;near=cam.near;
    const reach=hides(boxOf(geo,pos),e,near);if(reach<0)return;
    world=m.matrixWorld;f=null;front=world.determinant()<0?-1:1;
-   material=m.material;tex=material.map;tile=tex?dataOf(tex):null;c=material.color;
+   material=m.material;tex=material.map;tile=tex?dataOf(tex):null;c=material.color;opaque=!tile&&material.opacity===1&&material.depthWrite;
    shiny=!!(material.isMeshPhongMaterial||material.isMeshStandardMaterial);light=shiny||!!material.isMeshLambertMaterial;
    col=color;uv=geo.attributes.uv;src=pos.array;nr=normal.array;rgb=col?.array;stride=pos.data?.stride||3;no=normal.offset||0;cc=col?.offset||0;
    // Most triangles of a full home are smaller than a pixel or face away. So only
