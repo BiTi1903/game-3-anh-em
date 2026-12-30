@@ -255,12 +255,15 @@ const INLINE_ONLY=/^(transform|translate|rotate|scale|opacity|left|top|right|bot
 export function styleOf(el,parent){
   const m=rulesFor(el);el.matched=m;return compute(el,m.list,parent,el.inlined?.map.size?el.inlined.map:null,m);
 }
+// The look of a node that belongs to no page.
+export const bare=(el,parent)=>compute(el,[],parent,el.inlined?.map.size?el.inlined.map:null,EMPTY);
+export const backdropOf=(el,parent)=>{const l=el.matched?.backdrop;return l?compute(el,l,parent,null,el.matched,'backdrop'):null;};
 export function partOf(el,which,parent){const l=el.matched?.[which];if(!l)return null;return compute(el,l,parent,null,el.matched,which);}
 // Attributes that speak like styles: weaker than the page's rules, stronger than the browser's own.
 const DRAWN=/^(fill|stroke|opacity|clip-path|clip-rule|mask|filter|transform|stop-|color$|font-|text-anchor|letter-spacing|display$|visibility|paint-order|vector-effect|d$|cx$|cy$|r$|rx$|ry$|x$|y$|dominant-baseline|word-spacing|pointer-events|overflow$)/;
 function hintsOf(el){
   if(el.hinted!==undefined)return el.hinted;let out=null;const n=el.localName,put=(k,v)=>{(out||=[]).push(k,v);};
-  if(el.space){for(const [k,v] of el.attrs)if(n==='svg'&&(k==='width'||k==='height'))put(k,/[a-z%]$/.test(v)?v:v+'px');else if(DRAWN.test(k)&&(k!=='transform'||n!=='svg'))put(k,k==='transform'?drawnMove(v):/^(stroke-width|stroke-dashoffset|font-size|letter-spacing)$/.test(k)&&!isNaN(+v)?v+'px':k==='font-size'&&!isNaN(+v)?v+'px':v);}
+  if(el.space){if(n!=='svg')put('transform-origin','0 0');for(const [k,v] of el.attrs)if(n==='svg'&&(k==='width'||k==='height'))put(k,/[a-z%]$/.test(v)?v:v+'px');else if(DRAWN.test(k)&&(k!=='transform'||n!=='svg'))put(k,k==='transform'?drawnMove(v):/^(stroke-width|stroke-dashoffset|font-size|letter-spacing)$/.test(k)&&!isNaN(+v)?v+'px':k==='font-size'&&!isNaN(+v)?v+'px':v);}
   else if(/^(img|canvas|video|iframe|table|td|th|col)$/.test(n)){const w=el.attrs.get('width'),h=el.attrs.get('height');if(n!=='canvas'){if(w)put('width',/%$/.test(w)?w:parseFloat(w)+'px');if(h)put('height',/%$/.test(h)?h:parseFloat(h)+'px');}if(w&&h&&!/%/.test(w+h)&&/img|canvas|video/.test(n))put('aspect-ratio',`auto ${parseFloat(w)} / ${parseFloat(h)}`);}
   if(el.attrs.has('hidden')&&0)put('display','none');
   if(out)out.key=out.join('|');return el.hinted=out;

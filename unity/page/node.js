@@ -354,6 +354,7 @@ export class Document extends Node{
   getElementById(id){let f=null;walk(this,n=>n.attrs.get('id')===id&&(f=n));return f;}
   getElementsByTagName(t){return this.querySelectorAll(t);}getElementsByClassName(t){return this.querySelectorAll(t.trim().split(/\s+/).map(c=>'.'+c).join(''));}
   get activeElement(){return this.focused?.isConnected?this.focused:this.body;}
+  get baseURI(){return globalThis.location?.href||'https://app/';}get URL(){return this.baseURI;}
   get title(){return this.querySelector('title')?.textContent||'';}set title(v){const t=this.querySelector('title');if(t)t.textContent=v;}
   elementFromPoint(x,y){hooks.flush();return hooks.hit(x,y);}elementsFromPoint(x,y){const l=[];for(let n=this.elementFromPoint(x,y);n?.nodeType===1;n=n.parentNode)l.push(n);return l;}
   hasFocus(){return true;}exitPointerLock(){}exitFullscreen(){return Promise.resolve();}execCommand(){return false;}getSelection(){return {removeAllRanges(){},toString:()=>'',rangeCount:0};}

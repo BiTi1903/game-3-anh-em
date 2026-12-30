@@ -122,6 +122,8 @@ export function layout(b,W,H,ph){
     else if(shape!==no&&(b.kind==='flex'||b.kind==='grid'))run(w);
     b.h=w;if(w>0&&b.thru)b.thru=false;
   }
+  // what is left of the height goes round the content of a button, or where the page wants it
+  if(b.kind==='block'&&b.h>tall+.01){const how=b.el?.localName==='button'?'center':s.alignContent;if(how==='center'||how==='end'||how==='flex-end')sink(b,(b.h-tall)*(how==='center'?.5:1));}
   b.dirty=false;keep(b,W,H,ph);held(b);
 }
 function keep(b,W,H,ph){(b.memo||=[]).push([W,H,ph,b.h,b.line,b.lastLine,b.tp,b.tn,b.bp,b.bn,b.thru]);if(b.memo.length>6)b.memo.shift();}
@@ -162,10 +164,9 @@ function flow(b,W,H){
   if(!started&&openTop&&openEnd&&!said(s.minHeight,0,b,true)){b.thru=true;b.tp=p;b.tn=n;b.bp=p;b.bn=n;return 0;}
   if(openEnd&&started){b.bp=p;b.bn=n;}else if(started||!openTop)y+=p+n;else{b.tp=p;b.tn=n;}
   if(floats&&own)for(const f of floats)y=Math.max(y,f.to);
-  if(b.el?.localName==='button'&&H!==no&&y<ch)sink(b,(ch-y)/2);
   return y;
 }
-const sink=(b,d)=>{if(!b.kids)return;for(const c of b.kids)if(c.kind!=='text'&&!outOfFlow(c.s))c.y+=d;if(b.lines){for(const l of b.lines)l.y+=d;}if(b.line>=0)b.line+=d;if(b.lastLine>=0)b.lastLine+=d;for(const c of b.kids)if(c.frags)moveFrags(c,d);};
+const sink=(b,d)=>{if(!b.kids)return;for(const c of b.kids)if(c.kind!=='text'&&!outOfFlow(c.s))c.y+=d;if(b.lines)for(const l of b.lines){l.y+=d;for(const p of l.parts)if(p.text)p.y+=d;}if(b.line>=0)b.line+=d;if(b.lastLine>=0)b.lastLine+=d;for(const c of b.kids)if(c.frags)moveFrags(c,d);};
 const moveFrags=(c,d)=>{for(const f of c.frags)f.y+=d;for(const k of c.kids||[])if(k.frags)moveFrags(k,d);else if(k.kind!=='text'&&k.kind!=='break'&&k.kind!=='inline')k.y+=d;};
 // Relative boxes stand a little off their place.
 function shift(c,cw,ch){
@@ -320,20 +321,17 @@ function lines(b,W,H){
   b.lines=out;for(const c of b.kids||[])settleInline(c,cw,ch);
   if(b.clampLines=s.clamp&&s.display==='-webkit-box'&&out.length>s.clamp?s.clamp:0){b.cut=s.clamp;const l=out[s.clamp-1];y=l.y+l.h-top;}else b.cut=0;
   if(flTo>y&&ownRoom(b))y=flTo;
-  if(b.el?.localName==='button'&&ch!==no&&y<ch)sink(b,(ch-y)/2);
   return y;
 }
 const s_w=c=>c.s.width;
 const fitsAll=(it,l,w)=>l.every(([a,z])=>{let x=0;while(z>a&&it[z-1].t==='space')z--;for(let i=a;i<z;i++)x+=it[i].w||0;return x<=w+.02;});
 // No lonely word on the last line when the lines before can spare one.
 function pretty(b,it,list,cw,ch){
-  const width=([a,z])=>{let x=0;while(z>a&&it[z-1].t==='space')z--;for(let i=a;i<z;i++)x+=it[i].w||0;return x;},last=width(list.at(-1));
-  if(last>=cw/3||list.length<2||list.length>4&&false)return list;
-  // narrow the page a little until the last line has company, without adding a line
-  let best=list,score=Infinity;const n=list.length;
-  for(let k=1;k<=24;k++){const w=cw*(1-k*.02),t=breakLines(b,it.slice(),w,ch,null);if(t.length>n)break;if(!fitsAll(it,t,cw))continue;const l=t.map(width),sc=l.slice(0,-1).reduce((s,v)=>s+((cw-v)/cw)**2,0)+(l.at(-1)<cw/3?((cw/3-l.at(-1))/cw)**2*4:0);if(sc<score-1e-9){score=sc;best=t;}}
-  const l0=list.map(width),s0=l0.slice(0,-1).reduce((s,v)=>s+((cw-v)/cw)**2,0)+((cw/3-l0.at(-1))/cw)**2*4;
-  return score<s0?best:list;
+  const alone=([a,z])=>{while(z>a&&it[z-1].t==='space')z--;while(a<z&&it[a].t==='space')a++;for(let i=a;i<z;i++)if(it[i].t==='space')return false;return true;};
+  if(list.length<2||!alone(list.at(-1)))return list;
+  // narrow the page a little until the last word has company, without adding a line
+  for(let k=1;k<=24;k++){const t=breakLines(b,it.slice(),cw*(1-k*.02),ch,null);if(t.length>list.length)break;if(!alone(t.at(-1))&&fitsAll(it,t,cw))return t;}
+  return list;
 }
 function clearFrags(c){if(c.kind==='inline'){c.frags=null;for(const k of c.kids||[])clearFrags(k);}}
 // The box of an inline mark is the one around all its pieces.

@@ -18,7 +18,7 @@ public sealed unsafe class Brush : IDisposable {
     sealed class Ink { public SKPaint paint = new SKPaint { IsAntialias = true }; public SKColor color = SKColors.Black; public SKShader shader; }
     readonly Ink fill = new Ink(), line = new Ink();
     readonly SKPaint copy = new SKPaint { IsAntialias = true };
-    float alpha = 1; SKBlendMode blend = SKBlendMode.SrcOver; SKColor shade; float shadeBlur, shadeX, shadeY; SKImageFilter filter; SKPathEffect dash; int smooth = 1;
+    float alpha = 1; SKBlendMode blend = SKBlendMode.SrcOver; SKColor shade; bool shadeOnly; float shadeBlur, shadeX, shadeY; SKImageFilter filter; SKPathEffect dash; int smooth = 1;
     SKPathBuilder path = new SKPathBuilder(); SKPath made; bool open;
     SKPath Path() { if (made == null) made = path.Snapshot(); return made; }
     void Changed() { made?.Dispose(); made = null; }
@@ -30,10 +30,10 @@ public sealed unsafe class Brush : IDisposable {
     // Everything drawn passes here: how see-through, how it mixes, its shadow and its filters.
     void Dress(SKPaint p, SKCanvas c) {
         p.BlendMode = blend; SKImageFilter f = filter;
-        if (shade.Alpha != 0 && (shadeBlur > 0 || shadeX != 0 || shadeY != 0)) {
+        if (shade.Alpha != 0 && (shadeOnly || shadeBlur > 0 || shadeX != 0 || shadeY != 0)) {
             var m = c.TotalMatrix; var s = (float)Math.Sqrt(Math.Abs(m.ScaleX * m.ScaleY - m.SkewX * m.SkewY)); if (s < 1e-6f) s = 1; float dx = shadeX, dy = shadeY;
             if (m.TryInvert(out var inv)) { var v = inv.MapVector(shadeX, shadeY); dx = v.X; dy = v.Y; }
-            var sig = shadeBlur / 2 / s; var a = (byte)(shade.Alpha * alpha); f = SKImageFilter.CreateDropShadow(dx, dy, sig, sig, shade.WithAlpha(a), f);
+            var sig = shadeBlur / 2 / s; var a = (byte)(shade.Alpha * alpha); f = shadeOnly ? SKImageFilter.CreateDropShadowOnly(dx, dy, sig, sig, shade.WithAlpha(a), f) : SKImageFilter.CreateDropShadow(dx, dy, sig, sig, shade.WithAlpha(a), f);
         }
         p.ImageFilter = f;
     }
@@ -90,7 +90,7 @@ public sealed unsafe class Brush : IDisposable {
 
     // Goes through a list. `on` is the sheet to start on when the list does not say.
     public void Run(int* w, int count, SKCanvas onto = null) {
-        SKCanvas c = onto; Sheet sheet = null; int i = 0; fill.shader = line.shader = null; filter = null; alpha = 1; blend = SKBlendMode.SrcOver; shade = SKColors.Transparent; dash = null; line.paint.PathEffect = null; smooth = 1; Changed(); path.Reset(); open = false;
+        SKCanvas c = onto; Sheet sheet = null; int i = 0; fill.shader = line.shader = null; filter = null; alpha = 1; blend = SKBlendMode.SrcOver; shade = SKColors.Transparent; shadeOnly = false; dash = null; line.paint.PathEffect = null; smooth = 1; Changed(); path.Reset(); open = false;
         while (i < count) {
             var op = w[i++];
             switch (op) {
@@ -131,7 +131,7 @@ public sealed unsafe class Brush : IDisposable {
                 case 32: { var k = w[i++] == 0 ? fill : line; int kind = w[i++], id = w[i++], tx = w[i++], ty = w[i++]; var m = Matrix(w + i); i += 6; var im = Source(kind, id); if (im == null) { k.shader = null; k.color = SKColors.Transparent; } else { var sc = (float)Math.Sqrt(Math.Abs(m.ScaleX * m.ScaleY - m.SkewX * m.SkewY)); k.shader = im.ToShader(Tile(tx), Tile(ty), Sampling(sc), m); } break; }
                 case 36: alpha = F(w[i++]); break;
                 case 37: blend = (SKBlendMode)w[i++]; break;
-                case 38: shade = Color(w[i]); shadeBlur = F(w[i + 1]); shadeX = F(w[i + 2]); shadeY = F(w[i + 3]); i += 4; break;
+                case 38: case 43: shadeOnly = op == 43; shade = Color(w[i]); shadeBlur = F(w[i + 1]); shadeX = F(w[i + 2]); shadeY = F(w[i + 3]); i += 4; break;
                 case 39: filter = Filters(w, ref i); break;
                 case 40: line.paint.StrokeWidth = F(w[i]); line.paint.StrokeCap = (SKStrokeCap)w[i + 1]; line.paint.StrokeJoin = (SKStrokeJoin)w[i + 2]; line.paint.StrokeMiter = F(w[i + 3]); i += 4; break;
                 case 41: { var off = F(w[i++]); var n = w[i++]; if (n == 0) dash = null; else { var d = new float[n % 2 == 0 ? n : n * 2]; for (var k = 0; k < d.Length; k++) d[k] = F(w[i + k % n]); dash = SKPathEffect.CreateDash(d, off); } i += n; line.paint.PathEffect = dash; break; }
