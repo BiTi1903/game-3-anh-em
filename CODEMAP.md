@@ -23,7 +23,7 @@ Phiên đăng nhập, tự lưu lên máy chủ, trộn khi hai máy cùng chơi
 
 ### [Quản trị, Con số và nạp tiền](docs/modules/admin.md)
 Trang admin, số chỉnh được, cấu hình công khai, sửa hồ sơ người chơi, tặng quà và gói nạp.
-`admin/app.js` ~1200, `admin/brand.js`, `admin/index.html`, `admin/messages.js`, `admin/style.css` ~500, `look.js`, `numbers.js`, `site.js`, `topup-packs.js`, `topup-shop.js`, `topup.css`, `vietqr.js`, `scripts/admin-device.mjs`, `scripts/build-topup-art.mjs`, `scripts/pack-admin.mjs`, `worker/admin-shell.js`, `worker/admin.js`, `worker/mail.js`, `worker/numbers.js`, `worker/player-edit.js`, `worker/settings.js`, `worker/stats.js`, `worker/topup.js`
+`admin/app.js` ~1200, `admin/brand.js`, `admin/index.html`, `admin/messages.js`, `admin/reports.js`, `admin/style.css` ~500, `look.js`, `numbers.js`, `site.js`, `topup-packs.js`, `topup-shop.js`, `topup.css`, `vietqr.js`, `scripts/admin-device.mjs`, `scripts/build-topup-art.mjs`, `scripts/pack-admin.mjs`, `worker/admin-shell.js`, `worker/admin.js`, `worker/mail.js`, `worker/numbers.js`, `worker/player-edit.js`, `worker/settings.js`, `worker/stats.js`, `worker/topup.js`
 
 ### [Nhân vật, cấp và nhiệm vụ](docs/modules/character.md)
 Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và thứ tự mở tính năng.
@@ -31,7 +31,7 @@ Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và th
 
 ### [Chat, bạn bè và thoại](docs/modules/chat.md)
 Chat sảnh, chat Tổ Ấm, chat phòng, sticker, danh sách bạn, lời mời và nói chuyện trong phòng.
-`chat-panel.js`, `chat.js`, `game-chat.css` ~300, `game-chat.js`, `plaza.js` ~500, `room-invites.js`, `sticker-art.js`, `sticker-book.js`, `stickers.js`, `voice-processor.js`, `voice.js`, `worker/lobby-chat.js`, `worker/social.js` ~400, `worker/stickers.js`, `worker/voice.js`
+`chat-panel.js`, `chat.js`, `game-chat.css` ~400, `game-chat.js`, `plaza.js` ~600, `room-invites.js`, `safety-reasons.js`, `safety.js`, `sticker-art.js`, `sticker-book.js`, `stickers.js`, `voice-processor.js`, `voice.js`, `worker/lobby-chat.js`, `worker/safety.js`, `worker/social.js` ~400, `worker/stickers.js`, `worker/voice.js`
 
 ### [Sảnh Danh Vọng](docs/modules/fame.md)
 Bốn bảng độc lập của Đảo Mây, Đảo Pet, Đảo San Hô và Tổ Ấm. Mỗi sảnh 3D có ba bục vinh danh và danh sách Top 10.
@@ -91,7 +91,7 @@ Chụp một mình trong Thời trang và phòng ảnh nhóm.
 
 ### [Build, máy chủ cục bộ và phát hành](docs/modules/release.md)
 Lệnh chạy, bản build, cơ sở dữ liệu, GitHub Actions, script vẽ ảnh và bản đồ mã nguồn.
-`drizzle/0000_rooms.sql`, `drizzle/0001_profiles.sql`, `drizzle/0002_game_codes.sql`, `drizzle/0003_maze.sql`, `drizzle/0004_password.sql`, `drizzle/0005_ranked.sql`, `drizzle/0006_resilience.sql`, `drizzle/0007_scores.sql`, `drizzle/0008_administration.sql`, `drizzle/0009_topup.sql`, `drizzle/0010_lobby_chat.sql`, `drizzle/0011_game_mail.sql`, `drizzle/0012_fame.sql`, `drizzle/0013_nest_chat.sql`, `drizzle/0014_nest_hearts.sql`, `drizzle/0015_nest_links.sql`, `scripts/atlas-page.mjs`, `scripts/build-github.mjs`, `scripts/build.mjs`, `scripts/codemap.mjs`, `scripts/deploy-cloudflare.mjs`, `scripts/dev.mjs`, `scripts/local-pages.mjs`, `scripts/local-server.mjs`, `scripts/pack-pages.mjs`, `scripts/test-core.mjs`, `scripts/validate-artifact.mjs`, `server.mjs`, `worker/bootstrap.js`, `worker/cloudflare.js`
+`drizzle/0000_rooms.sql`, `drizzle/0001_profiles.sql`, `drizzle/0002_game_codes.sql`, `drizzle/0003_maze.sql`, `drizzle/0004_password.sql`, `drizzle/0005_ranked.sql`, `drizzle/0006_resilience.sql`, `drizzle/0007_scores.sql`, `drizzle/0008_administration.sql`, `drizzle/0009_topup.sql`, `drizzle/0010_lobby_chat.sql`, `drizzle/0011_game_mail.sql`, `drizzle/0012_fame.sql`, `drizzle/0013_nest_chat.sql`, `drizzle/0014_nest_hearts.sql`, `drizzle/0015_nest_links.sql`, `drizzle/0016_player_safety.sql`, `scripts/atlas-page.mjs`, `scripts/build-github.mjs`, `scripts/build.mjs`, `scripts/codemap.mjs`, `scripts/deploy-cloudflare.mjs`, `scripts/dev.mjs`, `scripts/local-pages.mjs`, `scripts/local-server.mjs`, `scripts/pack-pages.mjs`, `scripts/test-core.mjs`, `scripts/validate-artifact.mjs`, `server.mjs`, `worker/bootstrap.js`, `worker/cloudflare.js`
 
 ### [Âm thanh](docs/modules/sound.md)
 Tiếng nút, tương tác, giọng Pet, tiếng nền và nhạc.

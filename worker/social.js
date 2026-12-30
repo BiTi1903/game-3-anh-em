@@ -13,6 +13,7 @@ import {forgive,publicId} from './kick.js';
 import {invitedLately,lobbyChat,olderChat,sayInLobby} from './lobby-chat.js';
 import {answer,error,limit,slots,reader} from './responses.js';
 import {heartVisit} from './nest-hearts.js';
+import {apartFrom,apartSql,isApart,safety} from './safety.js';
 import {linkVisit,linksAround,settledIds} from './nest-links.js';
 import {cleanName,nameOf,nameSql,namePattern} from './names.js';
 
@@ -45,7 +46,8 @@ async function people(db,{uid,known,q,homes}){
   const more=await db.prepare(base+' AND id IN ('+ids.map(()=>'?').join(',')+')').bind(...ids).all();
   for(const row of more.results)list.push({...row,uid:row.id,id:await publicId(row.id),name:cleanName(row.name,'Tân binh')})
  }
- return list.filter(p=>p.uid!==uid)
+ const apart=uid?await apartFrom(db,await publicId(uid)):new Set();
+ return list.filter(p=>p.uid!==uid&&!apart.has(p.id))
 }
 // Membership is checked on every read and write. Internal channel keys are
 // outside the six-character space used by join, sync and public invitations.
@@ -107,15 +109,16 @@ export async function roomChat(req,db,d){
   await db.prepare("INSERT OR IGNORE INTO rooms(code,phase,touched,host,arena,p0,frame) VALUES(?,'chat',?,'chat',0,'{}','[]')").bind(key,now).run()
  }
  for(let attempt=0;attempt<8;attempt++){
-  const row=await sql("SELECT arena,frame FROM rooms WHERE code=? AND phase='chat'",key);
+  const row=await sql("SELECT arena,frame,(SELECT json_group_array(other) FROM player_blocks WHERE owner=?) AS blocked FROM rooms WHERE code=? AND phase='chat'",me,key);
+  const blocked=JSON.parse(row?.blocked||'[]');
   const chat=JSON.parse(row?.frame||'[]').filter(m=>m.at>=cut);
   const mine=()=>{
-   const seen=chat.filter(m=>m.at>=since);
+   const seen=chat.filter(m=>m.at>=since&&!blocked.includes(m.from));
    return answer({me,since,chat:Number.isSafeInteger(d.after)?seen.filter(m=>m.id>d.after):seen})
   };
   if(!text&&!emote){
    // Pages from before the lobby kept its own messages compare the whole list.
-   const seen=chat.filter(m=>m.at>=since);
+   const seen=chat.filter(m=>m.at>=since&&!blocked.includes(m.from));
    if(d.last!==undefined&&d.last===seen.at(-1)?.id&&d.count===seen.length)return answer({me,unchanged:true});
    return mine()
   }
@@ -127,6 +130,12 @@ export async function roomChat(req,db,d){
   if(changed)return mine()
  }
  return error('Thử gửi lại nhé.',503)
+}
+// What a member of the room could read there, for a report.
+async function roomLines(db,uid,d){
+ const seat=await roomMember(db,uid,d.code,d.kind);
+ const row=seat&&await reader(db)("SELECT frame FROM rooms WHERE code=? AND phase='chat'",seat.key);
+ return JSON.parse(row?.frame||'[]').filter(m=>m.at>=(seat.member.in||0))
 }
 // Resolve the host from current seats. A friend's presence alone cannot grant entry.
 async function requestHost(sql,friend,now){
@@ -244,6 +253,9 @@ export async function plazaRoom(req,db,d,arenas){
  const uid=await sessionId(req,db);
  if(!uid)return error('Đăng nhập để xem bạn bè và trò chuyện ở sảnh.',401);
  const now=Date.now(),cut=now-onlineFor,meId=await publicId(uid);
+ if(['blocks','block','unblock','report'].includes(d.garden))return safety(db,d,uid,meId,{accountOf:async id=>(await accountsOf(db,[id]))[0],readRoom:roomLines});
+ // Leaving a shared bridge stays possible. Nothing else reaches across a block.
+ if(d.garden&&typeof d.target==='string'&&!['link-end','link-no'].includes(d.garden)&&await isApart(db,meId,d.target))return error('Không gặp được người chơi này.',404);
  if(d.garden==='street'||d.garden==='tele'){
   const valid=id=>typeof id==='string'&&/^[0-9a-f]{10}$/.test(id)&&id!==meId;
   const target=d.garden==='tele'?d.target:null;
@@ -262,7 +274,8 @@ export async function plazaRoom(req,db,d,arenas){
  // it holds, and speaks there with `place`.
  const place=d.place==='nest'?'nest':'lobby';
  if(Number.isSafeInteger(d.before))return answer(await olderChat(db,meId,now,d.before,place));
- const saved=await db.prepare("SELECT json_extract(data,'$.hero') AS hero,"+nameSql+' AS name,'+mailStampSql+' FROM player_saves WHERE id=?').bind(uid,uid).first();
+ const saved=await db.prepare("SELECT json_extract(data,'$.hero') AS hero,"+nameSql+' AS name,'+mailStampSql+','+apartSql+' AS apart FROM player_saves WHERE id=?').bind(uid,meId,meId,uid).first();
+ const apart=new Set(JSON.parse(saved?.apart||'[]'));
  const hero=saved&&(saved.hero===0||saved.hero===1)?saved.hero:limit(d.hero,1);
  const name=cleanName(saved?.name,'Tân binh');
  const roomCode=typeof d.roomCode==='string'&&/^[A-Z0-9]{6}$/.test(d.roomCode.toUpperCase())?d.roomCode.toUpperCase():'';
@@ -274,6 +287,7 @@ export async function plazaRoom(req,db,d,arenas){
  }
  if(place==='nest'&&emote==='invite')return error('Mời bạn từ danh sách bạn bè nhé.');
  const target=place==='lobby'&&typeof d.target==='string'&&/^[0-9a-f]{10}$/.test(d.target)?d.target:'';
+ if(target&&apart.has(target))return error('Không gặp được người chơi này.',404);
  // A sticker for Tổ Ấm does not float up in the lobby.
  const shown=place==='lobby'?emote:'';
  const sql=reader(db);
@@ -296,7 +310,7 @@ export async function plazaRoom(req,db,d,arenas){
   if(d.ask){
    const friend=prevUsers.find(u=>u.id===d.ask&&u.id!==meId);
    const host=friend?.roomCode&&await requestHost(sql,friend,now);
-   if(!host||host===meId||friend.roomCode===roomCode)return error('Phòng đã đầy hoặc không còn mở.',409);
+   if(!host||host===meId||apart.has(host)||friend.roomCode===roomCode)return error('Phòng đã đầy hoặc không còn mở.',409);
    if(asks.some(a=>a.from===meId&&a.to===host))return error('Đang chờ chủ phòng.',409);
    asks.push({from:meId,name,to:host,code:friend.roomCode,kind:friend.kind,at:now,id:crypto.randomUUID()});
    asks=asks.slice(-24)
@@ -341,6 +355,7 @@ export async function plazaRoom(req,db,d,arenas){
  for(const u of activeUsers){
   if(!friends.some(f=>f.id===u.id))friends.push({id:u.id,name:u.name,hero:u.hero,online:true,lastSeen:u.t,roomCode:u.roomCode,emote:u.emote,emoteAt:u.emoteAt,updated:now})
  }
+ for(let i=friends.length;i--;)if(apart.has(friends[i].id))friends.splice(i,1);
  friends.sort((a,b)=>(b.online-a.online)||(b.updated-a.updated));
  for(const friend of friends){
   friend.inRoom=!!friend.roomCode;
@@ -349,7 +364,7 @@ export async function plazaRoom(req,db,d,arenas){
   if(friend.roomCode!==roomCode)friend.roomCode=''
  }
  return answer({me:meId,now,users:friends,mailStamp:saved?.mailStamp,
-  asks:asks.filter(a=>a.to===meId&&a.code===roomCode&&a.kind===kind).map(({id,name,from})=>({id,name,from})),
+  asks:asks.filter(a=>a.to===meId&&!apart.has(a.from)&&a.code===roomCode&&a.kind===kind).map(({id,name,from})=>({id,name,from})),
   ...Number.isSafeInteger(d.nest)?{nest:await lobbyChat(db,meId,now,d.nest,'nest')}:{},
   ...await lobbyChat(db,meId,now,d.after)})
 }

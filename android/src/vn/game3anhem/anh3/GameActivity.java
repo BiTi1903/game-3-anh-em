@@ -97,6 +97,14 @@ public final class GameActivity extends Activity {
         if (android.os.Build.VERSION.SDK_INT >= 28) {
             root.setOnApplyWindowInsetsListener((v, insets) -> {
                 android.view.DisplayCutout c = insets.getDisplayCutout();
+                // From Android 15 the window always reaches every edge and no longer
+                // shrinks for the keyboard, so the page has to be lifted here.
+                if (android.os.Build.VERSION.SDK_INT >= 35) {
+                    android.graphics.Insets edge = insets.getInsets(android.view.WindowInsets.Type.displayCutout());
+                    int keys = insets.getInsets(android.view.WindowInsets.Type.ime()).bottom;
+                    v.setPadding(edge.left,edge.top,edge.right,Math.max(edge.bottom,keys));
+                    return android.view.WindowInsets.CONSUMED;
+                }
                 v.setPadding(c == null ? 0 : c.getSafeInsetLeft(),c == null ? 0 : c.getSafeInsetTop(),
                     c == null ? 0 : c.getSafeInsetRight(),c == null ? 0 : c.getSafeInsetBottom());
                 return insets;
@@ -110,7 +118,7 @@ public final class GameActivity extends Activity {
         s.setSupportMultipleWindows(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setJavaScriptCanOpenWindowsAutomatically(false);
-        s.setUserAgentString(s.getUserAgentString()+" Anh3Android/3.5.1");
+        s.setUserAgentString(s.getUserAgentString()+" Anh3Android/3.5.1"+ReleaseHost.EXTRA);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setWebChromeClient(new WebChromeClient(){

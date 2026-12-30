@@ -1,18 +1,33 @@
 #!/usr/bin/env bash
-# Android SDK 35, build tools 35, JDK 17+. ECJ_JAR can replace javac on a JRE.
+# Android SDK 35, build tools 35, JDK 17+. The Google Play variant (ANH3_VARIANT=play)
+# needs platform 36 and BUNDLETOOL_JAR, and writes an .aab plus a test .apk to android/build. ECJ_JAR can replace javac on a JRE.
 set -euo pipefail
 cd "$(dirname "$0")"
 tools=${BUILD_TOOLS:-"${ANDROID_HOME:?}/build-tools/35.0.0"}
-platform=${ANDROID_JAR:-"${ANDROID_HOME:?}/platforms/android-35/android.jar"}
+variant=${ANH3_VARIANT:-game}
+sdk=35
+[[ "$variant" = play ]] && sdk=36
+platform=${ANDROID_JAR:-"${ANDROID_HOME:?}/platforms/android-$sdk/android.jar"}
 : "${ANH3_HOST:?Set the final Cloudflare or custom domain (hostname only)}"
 if [[ ! "$ANH3_HOST" =~ ^[a-zA-Z0-9]([a-zA-Z0-9.-]*[a-zA-Z0-9])?$ || "$ANH3_HOST" != *.* ]]; then
   echo "Invalid ANH3_HOST" >&2; exit 1
 fi
 : "${ANH3_KEYSTORE:?Use the same private PKCS12 keystore for updates}"
 : "${ANH3_STORE_PASS:?Set the keystore password in the environment}"
-variant=${ANH3_VARIANT:-game}
+extra=
 case "$variant" in
   game) output=${APK_OUT:-"$PWD/../public/dao-bi-an-legacy.apk"} ;;
+  play)
+    [[ "$ANH3_HOST" = biti1903.github.io && "${ANH3_PATH:-}" = /dao-bi-an/ ]] || {
+      echo "Online releases must use the production game URL." >&2; exit 1
+    }
+    : "${BUNDLETOOL_JAR:?Set the path of bundletool-all.jar}"
+    code=${ANH3_CODE:?Set a version code higher than every one sent to Google Play}
+    [[ "$code" =~ ^[1-9][0-9]{0,8}$ && "$code" -gt 12 ]] || { echo "Invalid ANH3_CODE" >&2; exit 1; }
+    version=3.6.0
+    package=vn.biti1903.daobian
+    extra=" Anh3Play/$version"
+    output=${APK_OUT:-"$PWD/build/dao-bi-an-play.apk"} ;;
   island|mic)
     [[ "$ANH3_HOST" = biti1903.github.io && "${ANH3_PATH:-}" = /dao-bi-an/ ]] || {
       echo "Online releases must use the production game URL." >&2; exit 1
@@ -34,7 +49,10 @@ mkdir "$b/classes" "$b/dex"
 trap 'rm -rf "$b"' EXIT
 assets=()
 manifest=AndroidManifest.xml
-if [[ "$variant" = island || "$variant" = mic ]]; then
+if [[ "$variant" = play ]]; then
+  manifest="$b/AndroidManifest.xml"
+  sed -e "s/package=\"vn.game3anhem.game\"/package=\"$package\"/" -e "s/versionCode=\"12\" android:versionName=\"3.5.1\"/versionCode=\"$code\" android:versionName=\"$version\"/" -e 's/targetSdkVersion="35"/targetSdkVersion="36"/' AndroidManifest.xml > "$manifest"
+elif [[ "$variant" = island || "$variant" = mic ]]; then
   # Separate application IDs keep older installations and local saves intact.
   manifest="$b/AndroidManifest.xml"
   sed "s/package=\"vn.game3anhem.game\"/package=\"$package\"/" AndroidManifest.xml > "$manifest"
@@ -53,7 +71,7 @@ fi
 if [[ ! "$anh3_path" =~ ^/([A-Za-z0-9._-]+/)*$ ]]; then
   echo "Invalid ANH3_PATH" >&2; exit 1
 fi
-printf 'package vn.game3anhem.anh3; final class ReleaseHost { static final String VALUE = "%s"; static final String PATH = "%s"; }\n' "$ANH3_HOST" "$anh3_path" > "$b/ReleaseHost.java"
+printf 'package vn.game3anhem.anh3; final class ReleaseHost { static final String VALUE = "%s"; static final String PATH = "%s"; static final String EXTRA = "%s"; }\n' "$ANH3_HOST" "$anh3_path" "$extra" > "$b/ReleaseHost.java"
 if [ -n "${ECJ_JAR:-}" ]; then
   java -jar "$ECJ_JAR" -1.8 -encoding UTF-8 -proc:none -warn:none -classpath "$platform" -d "$b/classes" src/vn/game3anhem/anh3/*.java "$b/ReleaseHost.java"
 else
@@ -74,6 +92,24 @@ if [[ "$variant" = island || "$variant" = mic ]]; then
   grep -aFq 'https://biti1903.github.io/dao-bi-an/' "$b/dex/classes.dex"
   grep -Fxq "application-label:'Đảo Bí Ẩn'" "$b/info"
   grep -Fq "uses-permission: name='android.permission.RECORD_AUDIO'" "$b/info"
+fi
+if [[ "$variant" = play ]]; then
+  "$tools/aapt" dump badging "$b/signed.apk" > "$b/info"
+  grep -Fq "package: name='$package' versionCode='$code' versionName='$version'" "$b/info"
+  grep -Fxq "targetSdkVersion:'36'" "$b/info"
+  grep -aFq 'Anh3Play/' "$b/dex/classes.dex"
+  # Google Play takes a bundle: the same parts, with resources in protobuf form.
+  "$tools/aapt2" link --proto-format --manifest "$manifest" -I "$platform" -o "$b/proto.apk" "$b/resources.zip"
+  mkdir -p "$b/module/manifest" "$b/module/dex"
+  (cd "$b/module"; unzip -q ../proto.apk; mv AndroidManifest.xml manifest/; cp ../dex/classes.dex dex/; zip -qr ../base.zip .)
+  bundle="${output%.apk}.aab"
+  rm -f "$bundle"
+  java -jar "$BUNDLETOOL_JAR" build-bundle --modules="$b/base.zip" --output="$b/play.aab"
+  jarsigner -keystore "$ANH3_KEYSTORE" -storepass:env ANH3_STORE_PASS -sigalg SHA256withRSA -digestalg SHA-256 "$b/play.aab" anh3 > /dev/null
+  jarsigner -verify "$b/play.aab" | grep -Fq 'jar verified'
+  java -jar "$BUNDLETOOL_JAR" validate --bundle="$b/play.aab" > /dev/null
+  cp "$b/play.aab" "$bundle"
+  sha256sum "$bundle"
 fi
 cp "$b/signed.apk" "$output"
 "$tools/aapt" dump badging "$output" | head -n 14 || true

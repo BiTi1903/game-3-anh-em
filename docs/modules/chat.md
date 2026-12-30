@@ -23,7 +23,11 @@ Chat sảnh, chat Tổ Ấm, chat phòng, sticker, danh sách bạn, lời mời
 - Lời mời có hạn 10 phút. Mời lại cùng người phải chờ 5 giây. Mời lại cũng gỡ lệnh kick.
 - Thoại đi qua WebSocket tới Durable Object `RoomVoice`, không ghi vào D1.
 
+- Chặn: bảng `player_blocks` giữ mã công khai hai bên. `plazaRoom` chặn theo cả hai chiều: danh sách bạn, sticker, lời mời, xin vào phòng, ghé thăm, Tele, quà. Tin nhắn chỉ ẩn với người bấm chặn. Thoại im cả hai chiều, chậm nhất khoảng 9 giây sau khi chặn giữa cuộc gọi. Riêng `link-end` và `link-no` vẫn dùng được để hủy cầu nối nhà.
+- Báo cáo: bảng `player_reports`, giữ 90 ngày, mỗi người 20 báo cáo mỗi ngày. Lời nhắn do máy chủ tự tìm theo mã tin, không tin chữ trang gửi lên. Admin xem ở mục Báo cáo.
+
 ## Dễ sai
+- Thêm lệnh `garden` mới có `target` thì mặc định bị chặn giữa hai người đã chặn nhau. Lệnh nào phải dùng được thì thêm vào danh sách loại trừ trong `plazaRoom`.
 - Trong trận, điện thoại nằm ngang mở chat ra một hàng câu nhanh (`#gameChat.line`) để không che bàn. Trò nào có hàng này nằm ở `timed`, ô lượt đọc từ bộ chọn trong `turnLine`. Đổi lớp CSS của ô lượt trong một trò thì sửa cả `turnLine` của `game-chat.js`. Tin mới vẫn tính là chưa đọc cho tới khi bấm Nhắn tin.
 - Vườn Hộ Vệ chỉ có nút chat trong cửa sổ Tạm dừng, cạnh nút Tiếp tục.
 - Mỗi lần hỏi máy chủ là một lần đọc hoặc ghi D1, đừng tăng nhịp hỏi.
@@ -43,16 +47,19 @@ Chat sảnh, chat Tổ Ấm, chat phòng, sticker, danh sách bạn, lời mời
 | --- | --- | --- |
 | `public/chat-panel.js` | Vẽ danh sách tin, giữ chỗ đang đọc | `chatFeed` `fitChat` |
 | `public/chat.js` | Hằng số chung với máy chủ: thời hạn, số tin, biểu cảm, làm sạch chữ | `EMOTES` `chatText` `reactions` `lobbyChatLife` `lobbyPage` `inviteLife` `chatLimit` `chatLifetime` `roomKeep` `mergeChat` |
-| `public/game-chat.css` ~300 | Nút và khung chat |  |
+| `public/game-chat.css` ~400 | Nút và khung chat |  |
 | `public/game-chat.js` | Nút chat nổi trong mọi trò | `EMOTES` `reactions` `phrases` `chatCursor` `channelArt` `switchDraft` `bootGameChat` |
-| `public/plaza.js` ~500 | Khung chat sảnh và phòng, người online, bạn bè, lời mời | `offlineTime` `bootPlaza` |
+| `public/plaza.js` ~600 | Khung chat sảnh và phòng, người online, bạn bè, lời mời | `offlineTime` `bootPlaza` |
 | `public/room-invites.js` | Lời mời vào phòng và link phòng | `inviteText` `inviteKind` `roomLink` `candidates` `visibleChat` `roomInvites` |
+| `public/safety-reasons.js` | Lý do báo cáo, dùng chung với máy chủ | `reportReasons` |
+| `public/safety.js` | Cửa sổ báo cáo, chặn và bỏ chặn người chơi | `safetyDesk` |
 | `public/sticker-art.js` | Hình sticker dạng vector | `animalSvg` `animalStamp` |
 | `public/sticker-book.js` | Sticker thú và mốc mở | `firstAnimal` `animals` `animalFor` `stickerProgress` |
 | `public/stickers.js` | Bảng sticker và biểu cảm | `sticker` `messageLine` `stickerButton` `openStickers` |
 | `public/voice-processor.js` | AudioWorklet cắt gói âm |  |
 | `public/voice.js` | Thoại trong phòng: mic, loa, kết nối | `voiceChat` |
 | `worker/lobby-chat.js` | Tin sảnh trong bảng `lobby_chat`, tin Tổ Ấm trong `nest_chat` | `lobbyChat` `olderChat` `sayInLobby` `invitedLately` |
+| `worker/safety.js` | Chặn, báo cáo, và danh sách báo cáo cho admin | `apartSql` `apartFrom` `isApart` `safety` `reportsAdmin` |
 | `worker/social.js` ~400 | Chat phòng, sảnh, bạn bè, ghé nhà, thành viên phòng | `roomMember` `closeChat` `roomChat` `plazaRoom` |
 | `worker/stickers.js` | Kiểm tra sticker đã mở | `lockedSticker` |
 | `worker/voice.js` | Durable Object `RoomVoice` chuyển tiếp gói thoại | `openVoice` `RoomVoice` |

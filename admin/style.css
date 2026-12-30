@@ -468,3 +468,4 @@ dialog p{white-space:pre-wrap}
 .segments.auditTabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
 .auditTabs button{min-height:44px}
 @media(max-width:500px){.auditTabs~.events .line{flex-direction:column;align-items:stretch}.auditTabs~.events .line .row{flex-wrap:wrap;justify-content:flex-start}}
+[data-list][aria-pressed=true]{background:var(--chosen,#ffd166);border-color:transparent;color:#3a2300}

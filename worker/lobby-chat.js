@@ -7,11 +7,12 @@ const tables={lobby:'lobby_chat',nest:'nest_chat'};
 // Messages, one row each. The id is the time of the message in
 // milliseconds, moved on by one when two arrive together, so the primary key
 // alone answers "what is new" and "what is older than twelve hours".
-const visible="(emote<>'invite' OR (id>? AND (target='' OR target=? OR sender=?)))";
+// Whoever the reader blocked is left out here, so the pages stay full.
+const visible="(emote<>'invite' OR (id>? AND (target='' OR target=? OR sender=?))) AND sender NOT IN (SELECT other FROM player_blocks WHERE owner=?)";
 const unpack=rows=>rows.map(({id,sender,target,emote,body})=>({id,from:sender,target,emote,...JSON.parse(body)})).reverse();
 async function newest(db,place,me,now,{above,below=Number.MAX_SAFE_INTEGER,count=lobbyPage}){
  const {results}=await db.prepare('SELECT id,sender,target,emote,body FROM '+tables[place]+' WHERE id>? AND id<? AND '+visible+' ORDER BY id DESC LIMIT '+(count+1))
-  .bind(above,below,now-inviteLife,me,me).all();
+  .bind(above,below,now-inviteLife,me,me,me).all();
  return {chat:unpack(results.slice(0,count)),more:results.length>count}
 }
 // What a page is missing. `reset` tells it that more has been said than one

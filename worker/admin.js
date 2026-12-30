@@ -7,6 +7,7 @@ import {looks,parts as lookParts} from '../public/look.js';
 import {applyPatch,detail,fishCatalog,limits,nestCatalog,petCatalog,resources,revert,tankSize} from './player-edit.js';
 import {nameSql,namePattern} from './names.js';
 import {mailAdmin} from './mail.js';
+import {reportsAdmin} from './safety.js';
 import {stats} from './stats.js';
 import {topupAdmin} from './topup.js';
 
@@ -244,6 +245,7 @@ export async function admin(req,db,release){
    db.prepare(`SELECT (SELECT count(*) FROM player_saves) AS total,
     (SELECT count(*) FROM game_settings WHERE key_name GLOB 'block:*' AND secret='locked') AS locked,
     (SELECT count(*) FROM admin_devices) AS devices,
+    (SELECT count(*) FROM player_reports WHERE closed IS NULL) AS reports,
     (SELECT max(at) FROM admin_events WHERE target='site') AS published`).bind().first(),
    settings(db)
   ]);
@@ -255,6 +257,7 @@ export async function admin(req,db,release){
   return answer({devices:results})
  }
  if(['sendMail','sentMail','withdrawMail'].includes(p.op))return mailAdmin(db,device,p);
+ if(['reports','closeReport'].includes(p.op))return reportsAdmin(db,device,p);
  if(p.op==='players')return listPlayers(db,p);
  if(p.op==='stats')return answer(await stats(db));
  if(p.op==='gift')return gift(db,device,p);

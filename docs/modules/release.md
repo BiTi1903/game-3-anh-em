@@ -30,6 +30,7 @@ Các lệnh `npm run test:ui…` mở bản build, nên phải chạy `build:git
 ## Dễ sai
 - `build-github.mjs` thay chuỗi trong mã nguồn, ví dụ `fetch('/api/duel',{`. Đổi cách viết các dòng gọi API là build báo lỗi.
 - Bảng mới: thêm tệp `drizzle/`, khai trong `worker/cloudflare.js` và `server.mjs`. Không sửa migration đã phát hành.
+- Bản Google Play: chạy tay workflow **Google Play bundle** trên `main`, cần hai secret `ANH3_KEYSTORE_B64` và `ANH3_STORE_PASS`. Tệp `.aab` nằm ở mục Artifacts của lần chạy. Mã phiên bản tự tăng (100 cộng số lần chạy). Bản này nhắm API 36 và thêm `Anh3Play` vào user agent, nhờ đó `playBuild` trong `site.js` tắt cửa hàng nạp và Tiến lên. Pull request có sửa `android/` thì workflow build bằng khóa tạm rồi mở thử trên máy ảo Android 16 (`android/try.sh`).
 - Không thay APK nếu chưa build và xác minh chữ ký. APK 3.5.1 (mã 12) dùng cùng gói `vn.biti1903.daobian` và chứng thư với 3.5.0. Tăng mã phiên bản khi ký bản cập nhật và so sánh chứng thư với bản trước.
 - Khi đổi tên APK, cập nhật `mobile.js`, `_headers`, `build-github.mjs` và các kiểm thử cài đặt. Đưa APK đã xác minh lên thư mục `dao-bi-an/` trong kho trang ngắn trước khi game hiện liên kết mới. Kiểm tra kiểu nội dung và SHA-256 của bản tải về.
 - `chibi-storage.json` trên `gh-pages` giữ dấu của D1, không xóa.
@@ -55,6 +56,7 @@ Các lệnh `npm run test:ui…` mở bản build, nên phải chạy `build:git
 | `drizzle/0013_nest_chat.sql` | Tin Tổ Ấm |  |
 | `drizzle/0014_nest_hearts.sql` | Tim nhà đẹp theo tuần |  |
 | `drizzle/0015_nest_links.sql` | Hàng xóm Tổ Ấm: liên kết, lời mời và lượt ghi |  |
+| `drizzle/0016_player_safety.sql` | Bảng chặn và báo cáo người chơi |  |
 | `scripts/atlas-page.mjs` | Trang trống để script vẽ ảnh bằng mẫu trong game |  |
 | `scripts/build-github.mjs` | `npm run build:github`: sửa đường dẫn API, đóng gói cho Pages |  |
 | `scripts/build.mjs` | `npm run build` |  |

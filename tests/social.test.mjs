@@ -187,3 +187,42 @@ test('Only the owner of a party on right now can call a friend to it, and not tw
  assert.deepEqual([got.emote,got.from,got.name,got.roomCode,inviteKind(got)],['invite',me[0],'Mai',festCode,'party']);
  assert.ok(!(await plaza(2)).chat.some(m=>m.roomCode===festCode),'nobody else reads it')
 });
+
+test('A block keeps two players apart, and only the one who made it stops reading',async()=>{
+ const last=(await plaza(0,{after:0})).chat.at(-1).id;
+ const list=await plaza(0,{garden:'block',target:me[1]});
+ assert.deepEqual(list.blocked,[{id:me[1],name:'Mây'}]);
+ await plaza(1,{text:'Bạn đọc được không',after:last});await plaza(1,{text:'Trong nhà',place:'nest',nest:0,after:last});
+ const mine=await plaza(0,{after:last,nest:0});
+ assert.ok(!texts(mine).includes('Bạn đọc được không'));assert.ok(!texts(mine.nest).includes('Trong nhà'));
+ assert.ok(texts(await plaza(2,{after:last})).includes('Bạn đọc được không'),'others still read it');
+ assert.ok(!mine.users.some(u=>u.id===me[1]));
+ const theirs=await plaza(1,{after:last});
+ assert.ok(!theirs.users.some(u=>u.id===me[0]));
+ await plaza(0,{text:'Mình vẫn nói ở sảnh'});
+ assert.ok(texts(await plaza(1,{after:last})).includes('Mình vẫn nói ở sảnh'));
+ // Neither side can reach the other: stickers, invitations, visits and gifts.
+ for(const [a,b] of [[0,1],[1,0]]){
+  await plaza(a,{emote:'cry',target:me[b]},404);await plaza(a,{emote:'invite',target:me[b],roomCode:'ABCDEF'},404);
+  await plaza(a,{garden:'visit',target:me[b]},404);await plaza(a,{garden:'water',target:me[b]},404);await plaza(a,{garden:'tele',target:me[b]},404);
+  assert.ok(!(await plaza(a,{garden:'list'})).friends.some(f=>f.id===me[b]))
+ }
+ await plaza(0,{garden:'block',target:me[0]},400);await plaza(0,{garden:'block',target:'0123456789'},404);
+ assert.deepEqual((await plaza(0,{garden:'unblock',target:me[1]})).blocked,[]);
+ assert.ok(texts(await plaza(0,{after:last})).includes('Bạn đọc được không'));
+ assert.ok((await plaza(0,{garden:'list'})).friends.some(f=>f.id===me[1]))
+});
+
+test('A report carries the words the server kept, once, and never what the page claims',async()=>{
+ const last=(await plaza(0,{after:0})).chat.at(-1).id;
+ const {id}=(await plaza(1,{text:'Lời khó nghe',after:last})).chat.find(m=>m.text==='Lời khó nghe');
+ const report=data=>plaza(0,{garden:'report',target:me[1],reason:0,place:'lobby',message:id,said:'bịa',...data});
+ assert.deepEqual(await report(),{reported:true});await report();
+ await plaza(0,{garden:'report',target:me[1],reason:99},400);
+ // A message of someone else is not evidence against this player.
+ await plaza(0,{garden:'report',target:me[2],reason:1,place:'lobby',message:id});
+ const rows=db.prepare('SELECT target,reason,said,place FROM player_reports ORDER BY id').all().map(r=>({...r}));
+ assert.deepEqual(rows,[{target:'2'.repeat(64),reason:0,said:'Lời khó nghe',place:'lobby'},{target:'3'.repeat(64),reason:1,said:'',place:'lobby'}]);
+ for(let i=2;i<20;i++)db.prepare('INSERT INTO player_reports(at,reporter,target,reason) VALUES(?,?,?,0)').run(Date.now(),'1'.repeat(64),'x'+i);
+ await plaza(0,{garden:'report',target:me[1],reason:3},429)
+});

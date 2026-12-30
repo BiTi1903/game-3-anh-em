@@ -5,7 +5,12 @@ import {noticeMark} from './account-settings.js';
 // A place inside a closed game is closed with it.
 const inside={workshop:'farm',orders:'farm',farmQuests:'farm',cargo:'farm',press:'farm',trips:'pets',build:'pets',hatchery:'pets',dive:'fish',decor:'fish',breed:'fish'};
 export const isShut=key=>site.closed.includes(key)||site.closed.includes(inside[key]);
-export const site={registration:true,theme:'auto',colors:{id:'galaxy'},text:{},labels:{},closed:[],prices:{},numbers:{},topup:false};
+// The Google Play build says so in its user agent. That store takes payment only
+// through its own billing, and games with playing cards cannot be licensed in
+// Vietnam, so the top-up shop and Tiến lên stay out of it.
+export const playBuild=/\bAnh3Play\b/.test(globalThis.navigator?.userAgent||'');
+const apart=playBuild?['cards']:[];
+export const site={registration:true,theme:'auto',colors:{id:'galaxy'},text:{},labels:{},closed:[...apart],prices:{},numbers:{},topup:false};
 let online=false,revision=0,loading;
 if(globalThis.document)recallLook();
 async function readSettings(){
@@ -23,7 +28,8 @@ export async function loadSettings(){
  try{
   const result=await readSettings();
   revision=result.rev;
-  Object.assign(site,result.settings,{topup:result.topup===true});applyNumbers(site.numbers??={});applyLook(site.colors)
+  Object.assign(site,result.settings,{topup:result.topup===true&&!playBuild});
+  if(playBuild)site.closed=[...new Set([...site.closed,...apart])];applyNumbers(site.numbers??={});applyLook(site.colors)
  }catch{/* A configuration outage must not prevent login. */}
 }
 // Which published revision this page plays by. Saves carry it.
