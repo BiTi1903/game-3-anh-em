@@ -65,10 +65,10 @@ public sealed class Painter
             r.Name(); recipes[key] = r;
         }
         shadeOne = new Material(Resources.Load<Shader>("Tools/Shade")); sky = new Material(Resources.Load<Shader>("Tools/Copy"));
-        Debug.Log($"{recipes.Count} ways to draw, on {SystemInfo.graphicsDeviceType}");
+        Debug.Log($"{recipes.Count} ways to draw, on {SystemInfo.graphicsDeviceType}, {SystemInfo.graphicsDeviceName}, {SystemInfo.graphicsDeviceVersion}, buffers for corners: {SystemInfo.maxComputeBufferInputsVertex}");
     }
 
-    public static void Toss(UnityEngine.Object o) { if (Application.isPlaying) UnityEngine.Object.Destroy(o); else UnityEngine.Object.DestroyImmediate(o); }
+    public static void Toss(UnityEngine.Object o) { if (o == null) return; if (Application.isPlaying) UnityEngine.Object.Destroy(o); else UnityEngine.Object.DestroyImmediate(o); }
 
     // ---- What the page says ----------------------------------------------------------------
     public void Hear(ReadOnlySpan<byte> bytes)
@@ -200,9 +200,12 @@ public sealed class Painter
             // What a material has itself hides what all share, so the picture of the sun is left out.
             if (q.type == "Texture2D" && q.size == 0 && !q.how.Contains("ShadowMap")) m.SetTexture(q.id, Texture2D.blackTexture);
             if (q.type == "TextureCube") m.SetTexture(q.id, Dark);
+            if (q.type == "Texture3D") m.SetTexture(q.id, Clear);
         }
         return m;
     }
+    static Texture3D clear3;
+    static Texture3D Clear { get { if (clear3 == null) { clear3 = new Texture3D(1, 1, 1, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave }; clear3.SetPixels(new Color[1]); clear3.Apply(); } return clear3; } }
     static Cubemap dark;
     static Cubemap Dark { get { if (dark == null) { dark = new Cubemap(4, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave }; for (int i = 0; i < 6; i++) dark.SetPixels(new Color[16], (CubemapFace)i); dark.Apply(); } return dark; } }
 
@@ -353,18 +356,15 @@ public sealed class Painter
         int times = t.kind == 1 ? t.count : t.copies;
         if (t.kind != 1 && times == 0) { c.DrawMesh(mesh, Matrix4x4.identity, m, cut, 0, t.block); drawn++; return; }
         if (times == 0) return;
-        if (times == -1) { times = int.MaxValue; foreach (var q in s.lists.Values) if (q.copies) times = Math.Min(times, q.count); }
+        if (times == -1) { times = int.MaxValue; foreach (var q in s.lists.Values) if (q.copies) times = Math.Min(times, q.count); if (times < 1 || times == int.MaxValue) return; }
         foreach (string name in r.copies)
         {
-            GraphicsBuffer b = name == "instanceMatrix" ? t.places : name == "instanceColor" ? t.tints : s.Buffer(name);
+            Texture2D b = name == "instanceMatrix" ? t.places : name == "instanceColor" ? t.tints : s.Spread(name);
             if (b == null) return;
-            t.block.SetBuffer("copies_" + name, b);
+            t.block.SetTexture("copies_" + name, b);
         }
-        t.call ??= new GraphicsBuffer(GraphicsBuffer.Target.IndirectArguments, 8, GraphicsBuffer.IndirectDrawIndexedArgs.size);
-        calls[0].indexCountPerInstance = mesh.GetIndexCount(cut); calls[0].instanceCount = (uint)times; calls[0].startIndex = mesh.GetIndexStart(cut);
-        c.SetBufferData(t.call, calls); c.DrawMeshInstancedIndirect(mesh, cut, m, 0, t.call, 0, t.block); drawn++;
+        c.DrawMeshInstancedProcedural(mesh, cut, m, 0, times, t.block); drawn++;
     }
-    readonly GraphicsBuffer.IndirectDrawIndexedArgs[] calls = new GraphicsBuffer.IndirectDrawIndexedArgs[1];
 
     void Shade(CommandBuffer c, Stage s)
     {

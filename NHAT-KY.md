@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 30/12/2026 · App Unity hết hồng trong Tổ Ấm (PR 190)
+
+- Trên máy dùng card đồ họa Mali (Vivo X300), Tổ Ấm trong app Unity bị phủ màu hồng. Những vật vẽ hàng loạt đọc vị trí từ một loại bộ nhớ mà card này không cho đọc lúc dựng hình. Nay vị trí nằm trong ảnh, máy nào cũng đọc được.
+- Vị trí hàng loạt, xương nhân vật và bản đồ bóng được đọc đủ số lẻ trên điện thoại. Mây bên trong thú ngân hà được gửi đúng.
+- Lúc dựng, bản shader cho điện thoại được đọc lại để chặn lỗi cùng loại, vì máy ảo không lộ lỗi này. Phần chơi thử để lấy kiểu vẽ tách ra chạy song song.
+- Chưa kiểm tra: điện thoại thật.
+
 ## 30/12/2026 · App Unity mở đúng trang game (PR 189)
 
 - Bản cài đầu mở nhầm địa chỉ máy chủ nên báo "Chưa kết nối được". Nay app lấy địa chỉ từ thẻ canonical của `public/index.html`.

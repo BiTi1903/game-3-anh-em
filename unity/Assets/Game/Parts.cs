@@ -74,7 +74,9 @@ public sealed class Picture : Kept
         {
             had.texture.wrapModeU = (marks & 4) != 0 ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
             had.texture.wrapModeV = (marks & 8) != 0 ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
-            had.texture.filterMode = (marks & 32) != 0 ? FilterMode.Point : small ? FilterMode.Trilinear : FilterMode.Bilinear;
+            // Few phones can blend the dots of a picture with 32 bits in every number: they read nothing from it.
+            bool rough = kind == 2 && !SystemInfo.IsFormatSupported(had.texture.graphicsFormat, GraphicsFormatUsage.Linear);
+            had.texture.filterMode = (marks & 32) != 0 || rough ? FilterMode.Point : small ? FilterMode.Trilinear : FilterMode.Bilinear;
             had.texture.anisoLevel = small ? 4 : 1;
         }
     }
@@ -95,9 +97,9 @@ public sealed class Shape : Kept
     sealed class Way { public Mesh mesh; public Dictionary<string, string> places; public bool points; public Dictionary<(int, int), int> runs = new Dictionary<(int, int), int>(); public List<SubMeshDescriptor> cuts = new List<SubMeshDescriptor>(); public MeshTopology form; }
 
     public readonly Dictionary<string, Corners> lists = new Dictionary<string, Corners>();
-    public readonly Dictionary<string, GraphicsBuffer> buffers = new Dictionary<string, GraphicsBuffer>();
+    public readonly Dictionary<string, Texture2D> spread = new Dictionary<string, Texture2D>();
     public int count; public int[] index; public Run[] groups = Array.Empty<Run>(); public Vector4 ball;
-    readonly List<Way> ways = new List<Way>();
+    readonly List<Way> ways = new List<Way>(); readonly HashSet<string> stale = new HashSet<string>();
     public int Length => index?.Length ?? count;
 
     static void Lists(ref Reader r, Shape s)
@@ -106,7 +108,7 @@ public sealed class Shape : Kept
         {
             string name = r.Text(); int size = r.Int(); bool copies = r.Int() != 0; int many = r.Int();
             s.lists[name] = new Corners { size = size, copies = copies, count = many, of = r.List<float>(many * size).ToArray() };
-            if (s.buffers.Remove(name, out GraphicsBuffer b)) b.Dispose();
+            s.stale.Add(name);
         }
         s.Measure();
     }
@@ -207,36 +209,44 @@ public sealed class Shape : Kept
         return way.mesh;
     }
 
-    // A list with one entry for each copy, four numbers wide.
-    public GraphicsBuffer Buffer(string name)
+    // A list with one entry for each copy, four numbers wide. It is kept in a picture: the
+    // chips of many phones (Mali) let no corner shader read a buffer.
+    public Texture2D Spread(string name)
     {
-        if (buffers.TryGetValue(name, out GraphicsBuffer b)) return b;
-        return lists.TryGetValue(name, out Corners c) ? buffers[name] = Wide(c.of, c.size, c.count) : null;
+        spread.TryGetValue(name, out Texture2D had); if (had != null && !stale.Contains(name)) return had;
+        if (!lists.TryGetValue(name, out Corners c)) return null;
+        stale.Remove(name); return spread[name] = Wide(c.of, c.size, c.count, had);
     }
 
-    public static GraphicsBuffer Wide(ReadOnlySpan<float> of, int size, int count, GraphicsBuffer had = null)
+    // How many numbers of four lie in a row, as in unity/tools/translate.mjs and Shade.shader.
+    const int Across = 256;
+    public static Texture2D Wide(ReadOnlySpan<float> of, int size, int count, Texture2D had = null)
     {
-        int need = Math.Max(1, size == 16 ? count * 4 : count);
-        if (had == null || had.count < need) { had?.Dispose(); had = new GraphicsBuffer(GraphicsBuffer.Target.Structured, need, 16); }
-        var list = new float[need * 4];
+        int need = Math.Max(1, size == 16 ? count * 4 : count), rows = (need + Across - 1) / Across;
+        if (had == null || had.height < rows)
+        {
+            Painter.Toss(had);
+            had = new Texture2D(Across, rows, GraphicsFormat.R32G32B32A32_SFloat, TextureCreationFlags.None) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+        }
+        Span<float> list = had.GetPixelData<float>(0).AsSpan();
         if (size == 16) of.Slice(0, count * 16).CopyTo(list);
         else for (int i = 0; i < count; i++) for (int j = 0; j < size; j++) list[i * 4 + j] = of[i * size + j];
-        had.SetData(list); return had;
+        had.Apply(false, false); return had;
     }
 
     public override void Drop()
     {
         foreach (Way w in ways) Painter.Toss(w.mesh);
         ways.Clear();
-        foreach (GraphicsBuffer b in buffers.Values) b.Dispose();
-        buffers.Clear();
+        foreach (Texture2D t in spread.Values) Painter.Toss(t);
+        spread.Clear(); stale.Clear();
     }
 }
 
 public sealed class Thing : Kept
 {
     public int kind, shape, start, many, copies, count; public bool casts, takes, cull; public float order; public int[] looks;
-    public Matrix4x4 at = Matrix4x4.identity; public GraphicsBuffer places, tints, call; public string name;
+    public Matrix4x4 at = Matrix4x4.identity; public Texture2D places, tints; public string name;
     public readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
     public float far; // from the eye, for the order of drawing
 
@@ -257,7 +267,7 @@ public sealed class Thing : Kept
         if (tinted) t.tints = Shape.Wide(r.List<float>(t.count * 3), 3, t.count, t.tints);
     }
 
-    public override void Drop() { places?.Dispose(); tints?.Dispose(); call?.Dispose(); places = tints = call = null; }
+    public override void Drop() { Painter.Toss(places); Painter.Toss(tints); places = tints = null; }
 }
 
 public sealed class Stage : Kept

@@ -21,6 +21,8 @@ Phải nhớ khi viết:
 - Đường vẽ của Unity là `Pipe.cs`, nhỏ và riêng, không dùng URP.
 - Cảnh nào muốn Unity vẽ phải xin bằng `unity:true`: nhân vật ở sảnh, gương thời trang, Tổ Ấm. Phần còn lại vẫn là WebGL của trang.
 - Nền của trang sau nhân vật được chép thành một ảnh gửi sang Unity (`unity-page.js`). Ánh sáng môi trường nung bằng WebGL rồi gửi sang.
+- Vật vẽ hàng loạt (`InstancedMesh`) đọc vị trí từ ảnh số thực, 256 ô một hàng (`Shape.Wide`, `ACROSS` trong `translate.mjs`, `Shade.shader`). Không dùng `StructuredBuffer`: card Mali không cho vertex shader đọc, Unity sẽ tô hồng vật đó. Máy ảo cho đọc nên không lộ lỗi.
+- Trên điện thoại Unity đọc ảnh ở độ chính xác thấp trừ khi khai báo `Texture2D_float`. Ảnh chứa vị trí, xương, bóng đổ khai báo bằng `DEEP`. `Build.Phone` đọc lại shader GLES lúc dựng để kiểm hai điều này.
 - Khóa nhận ra chương trình phải tính được cả lúc dịch lẫn lúc chạy, vì app có thể cũ hơn trang game. Thiếu shader thì dùng kiểu gần nhất.
 
 ## Đẹp hơn bản web ở đâu

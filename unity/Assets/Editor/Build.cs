@@ -31,6 +31,7 @@ public static class Build
                 foreach (var m in ShaderUtil.GetShaderMessages(s)) if (m.severity == UnityEditor.Rendering.ShaderCompilerMessageSeverity.Error && bad++ < 30) Debug.Log($"SHADER {f} {m.message} {m.line} {m.platform}");
             }
             Debug.Log("Shader errors: " + bad);
+            try { Phone(); } catch (Exception e) { Debug.LogException(e); }
             try { Check(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)), "../Look")); } catch (Exception e) { Debug.LogException(e); }
             // An emulator reaches the computer it runs on without https.
             const string manifest = "Assets/Plugins/Android/AndroidManifest.xml"; if (Arg("-testServer", "") != "") { File.WriteAllText(manifest, File.ReadAllText(manifest).Replace("usesCleartextTraffic=\"false\"", "usesCleartextTraffic=\"true\"")); AssetDatabase.Refresh(); }
@@ -80,6 +81,27 @@ public static class Build
         Debug.Log("Opens https://" + host + home);
         File.WriteAllText(lib + "src/main/AndroidManifest.xml", "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"/>\n");
         File.WriteAllText(lib + "build.gradle", "apply plugin: 'com.android.library'\nandroid { namespace 'vn.game3anhem.shell'; compileSdk 36; defaultConfig { minSdk 26 } }\n");
+    }
+
+    // The chip of a build server forgives what a phone does not, so the words of the shaders for
+    // phones are read: no buffer for the corners, and every digit of a place, a bone or a depth.
+    static void Phone()
+    {
+        int read = 0, bad = 0;
+        foreach (string f in Directory.GetFiles("Assets/Resources", "*.shader", SearchOption.AllDirectories))
+        {
+            string own = File.ReadAllText(f); if (!own.Contains("DEEP copies_") && (!own.Contains("DEEP ") || read > 60)) continue;
+            var pass = ShaderUtil.GetShaderData(AssetDatabase.LoadAssetAtPath<Shader>(f)).GetSubshader(0).GetPass(0);
+            foreach (string word in f.EndsWith("Shade.shader") ? new[] { "CROWD", "BONES" } : new[] { "" })
+            {
+                var v = pass.CompileVariant(ShaderType.Vertex, word == "" ? new string[0] : new[] { word }, UnityEditor.Rendering.ShaderCompilerPlatform.GLES3x, BuildTarget.Android); read++;
+                string text = System.Text.Encoding.ASCII.GetString(v.ShaderData ?? new byte[0]);
+                string[] lines = text.Split('\n').Where(l => System.Text.RegularExpressions.Regex.IsMatch(l, @"\bbuffer\b|sampler2D.*(copies_|boneTexture|ShadowMap)")).Select(l => l.Trim()).Distinct().ToArray();
+                if (read <= 3 || word != "") Debug.Log($"PHONE {Path.GetFileName(f)} {word} {v.Success} {text.Length}: {string.Join(" / ", lines)}");
+                if ((!v.Success || lines.Any(l => !l.Contains("highp"))) && bad++ < 10) Debug.LogError($"PHONE cannot draw {f} {word}: {string.Join(" / ", lines)} {string.Join(" / ", v.Messages.Select(m => m.message).Take(3))}");
+            }
+        }
+        Debug.Log($"Shaders for phones: {read} read, {bad} bad");
     }
 
     // Draws what unity/tools/record.mjs kept of the game, as no emulator of a build server can.
