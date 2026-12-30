@@ -146,7 +146,8 @@ export function unityRenderer(canvas,send,{alpha=false}={}){
    for(const name of ['roughness','metalness','reflectivity','clearcoat','clearcoatRoughness','ior','transmission','thickness','bumpScale','aoMapIntensity','alphaTest','size','rotation'])if(typeof m[name]==='number')v[name]=m[name];
    if(m.specular)v.specular=code(m.specular);
    if(m.isMeshPhongMaterial)v.shininess=Math.max(m.shininess,1e-4);
-   if(m.isMeshStandardMaterial&&scene.environment){v.envMapIntensity=scene.environmentIntensity;v.envMap={picture:picture(scene.environment)}}
+   if(m.isMeshStandardMaterial&&(m.envMap||scene.environment))v.envMapIntensity=m.envMapIntensity;
+   if(m.isMeshStandardMaterial&&scene.environment)v.envMap={picture:picture(scene.environment)};
    if(m.isMeshPhysicalMaterial){v.sheenColor=code(m.sheenColor).map(x=>x*m.sheen);v.sheenRoughness=m.sheenRoughness;v.specularIntensity=m.specularIntensity;v.specularColor=code(m.specularColor)}
    if(m.normalMap)v.normalScale=m.normalScale.toArray();
    for(const name of maps){const t=m[name];if(t){if(t.matrixAutoUpdate)t.updateMatrix();v[name]={picture:picture(t)};v[name+'Transform']=[...t.matrix.elements]}}
