@@ -44,7 +44,7 @@ public static class Build
             PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)26; PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36;
             PlayerSettings.Android.useCustomKeystore = false; PlayerSettings.Android.renderOutsideSafeArea = true; PlayerSettings.Android.startInFullscreen = true;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
-            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false); PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan });
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false); PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3 }); PlayerSettings.openGLRequireES31 = true;
             PlayerSettings.SplashScreen.show = false;
             EditorUserBuildSettings.buildAppBundle = path.EndsWith(".aab");
             BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Made + "/Game.unity" }, locationPathName = path, target = BuildTarget.Android, targetGroup = BuildTargetGroup.Android });
@@ -64,24 +64,7 @@ public static class Build
         GraphicsSettings.defaultRenderPipeline = pipe;
         for (int i = 0; i < QualitySettings.names.Length; i++) { QualitySettings.SetQualityLevel(i, false); QualitySettings.renderPipeline = pipe; }
         EditorSceneManager.SaveScene(EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single), Made + "/Game.unity");
-        Welcome(); Shell(); AssetDatabase.SaveAssets(); AssetDatabase.Refresh();
-    }
-
-    // Unity turns down some graphics chips by a list of its own, the Pixel 6 and all emulators
-    // among them, and then the app does not open at all. Whoever has Vulkan 1.1 may try.
-    static void Welcome()
-    {
-        try
-        {
-            Type kind = typeof(VulkanDeviceFilterLists); const System.Reflection.BindingFlags any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
-            var list = new VulkanDeviceFilterLists("Chips"); object one = new VulkanDeviceFilterData { vulkanApiVersionString = "1.1.0" };
-            var at = kind.GetProperty("vulkanDeviceAllowFilters", any); Type wants = at != null ? at.PropertyType : kind.GetField("vulkanDeviceAllowFilters", any).FieldType;
-            var many = new System.Collections.Generic.List<VulkanDeviceFilterData> { (VulkanDeviceFilterData)one }; object all = wants.IsArray ? many.ToArray() : (object)many;
-            if (at != null) at.SetValue(list, all); else kind.GetField("vulkanDeviceAllowFilters", any).SetValue(list, all);
-            AssetDatabase.CreateAsset(list, Made + "/Chips.asset"); PlayerSettings.Android.androidVulkanDeviceFilterListAsset = list;
-            Debug.Log("Chips: " + wants + " " + EditorJsonUtility.ToJson(list));
-        }
-        catch (Exception e) { Debug.LogException(e); }
+        Shell(); AssetDatabase.SaveAssets(); AssetDatabase.Refresh();
     }
 
     // What the Java side needs: where the game lives, and the pictures of the first screen.

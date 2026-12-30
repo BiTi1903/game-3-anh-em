@@ -14,7 +14,7 @@ Phải nhớ khi viết:
 - GLSL đổi sang `#version 460`, tránh tên `average` và `sample`.
 - `spirv-cross` nhân `mul(v, M)`, nên Unity phải đặt ma trận chuyển vị.
 - Unity không đặt được uniform kiểu struct (`directionalLights[]`) và `float3x3`: tách thành mảng phẳng.
-- Giữ hệ tọa độ của three.js trong Unity, đưa thẳng ma trận nhìn và chiếu vào. Chỉ đảo chiều tam giác và sửa `y`, `z` ở cuối vertex shader cho Vulkan.
+- Giữ hệ tọa độ của three.js trong Unity, đưa thẳng ma trận nhìn và chiếu vào. Chỉ đảo chiều tam giác và sửa `y`, `z` ở cuối vertex shader khi máy không vẽ bằng OpenGL.
 - Dự án dùng màu Linear. Shader của game tự đổi sang sRGB, nên khung hình là UNorm và chỉ đổi lại khi chép lên màn hình.
 - Hai nửa của một shader phải nối nhau bằng `layout(location=)` do `translate.mjs` đặt. Không có nó, màu, mùa và ánh sáng lẫn vào nhau mà không báo lỗi.
 - Kiểu tự sáng không phụ thuộc đèn, nên tên của nó không kèm số đèn (`programOf`).
@@ -27,4 +27,4 @@ Phải nhớ khi viết:
 Nét hơn trang khoảng 1,6 lần số điểm ảnh, khử răng cưa 4 lần, lóa sáng quanh đèn.
 
 ## Kiểm tra
-Máy ảo trên GitHub không có Vulkan, nên ghi lại tin nhắn của một phiên chơi thật rồi cho Unity phát lại và chụp ảnh lúc build. So ảnh đó với ảnh của trình duyệt.
+App vẽ bằng OpenGL ES 3.1: máy ảo chạy được, và ảnh lúc build cũng vẽ bằng OpenGL nên kiểm được đúng thứ người chơi thấy. Unity chặn Vulkan trên máy ảo và một số chip, nên không dùng. Ngoài máy ảo, ghi lại tin nhắn của một phiên chơi thật rồi cho Unity phát lại và chụp ảnh lúc build. So ảnh đó với ảnh của trình duyệt.

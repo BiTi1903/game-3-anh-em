@@ -14,8 +14,7 @@ const shot=async n=>{
  console.log('  ',String(adb('shell','top','-b','-n1','-m4')).split('\n').slice(-5).map(l=>l.trim().slice(0,90)).join(' | '))
 };
 const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,DB_PATH:':memory:',PORT:'8137',HOST:'127.0.0.1'},stdio:['ignore','pipe','inherit']});await once(server.stdout,'data');
-// Unity asks whether to go on where the graphics are those of an emulator.
-await wait(9000);await shot('0-mo');{const [w,h]=String(adb('shell','wm','size')).match(/(\d+)x(\d+)\s*$/).slice(1).map(Number);adb('shell','input','tap',String(Math.round(w*.716)),String(Math.round(h*.646)))}
+await wait(9000);await shot('0-mo');
 // The page of a WebView answers the plain protocol of the debugger, not that of a whole browser.
 let page;
 for(let i=0;i<20&&!page;i++){
