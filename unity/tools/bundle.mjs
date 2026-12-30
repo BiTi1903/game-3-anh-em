@@ -29,7 +29,7 @@ const root=resolve(import.meta.dirname,'../..');
 export async function rules(out,{minify=true,change={}}={}){
   // The entry waits for some of its parts, which only a module may do at the top.
   const main=await readFile(join(root,'public/main.js'),'utf8'),own=/^import\s[^;]*?;$/gms,entry=join(root,'public/.app-entry.js');
-  const other={name:'other',setup(b){for(const [name,list] of Object.entries(change))b.onLoad({filter:new RegExp(`public[\\\\/]${name.replace('.','\\.')}$`)},async a=>{let code=plain(await readFile(a.path,'utf8'));for(const [x,y] of list){if(!code.includes(x))throw Error(`${name} has no ${x}`);code=code.replace(x,y)}return {contents:code,loader:'js'};});}};
+  const other={name:'other',setup(b){b.onResolve({filter:/^\.\/remember\.js$/},()=>({path:join(root,'unity/page/remember.js')}));for(const [name,list] of Object.entries(change))b.onLoad({filter:new RegExp(`public[\\\\/]${name.replace('.','\\.')}$`)},async a=>{let code=plain(await readFile(a.path,'utf8'));for(const [x,y] of list){if(!code.includes(x))throw Error(`${name} has no ${x}`);code=code.replace(x,y)}return {contents:code,loader:'js'};});}};
   await writeFile(entry,[...main.matchAll(own)].map(m=>m[0]).join('\n')+'\n(async()=>{'+main.replace(own,'')+'\n})();\n');
   try{await build({entryPoints:[entry],outfile:out,bundle:true,format:'iife',target:'chrome136',plugins:[other,classes],logLevel:'warning',minify});}finally{await rm(entry);}
 }

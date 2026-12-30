@@ -116,12 +116,14 @@ const waits=new Map();
 const TYPES={json:'application/json',js:'text/javascript',css:'text/css',html:'text/html',svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg',webp:'image/webp',mp3:'audio/mpeg',ogg:'audio/ogg',m4a:'audio/mp4',wav:'audio/wav',txt:'text/plain'};
 /** The name of a file of the game when an address points at one. */
 export const ownFile=u=>u.startsWith(app.site)?decodeURIComponent(u.slice(app.site.length).replace(/[?#].*$/,'')):null;
+/** The same address on the server of the game, whether the page asks from its own folder or from the root. */
+const served=url=>{const u=new URL(url),at=app.api&&u.origin===here.origin?u.pathname.indexOf('/api/'):-1;return at===0||at>0&&at===here.pathname.lastIndexOf('/')?app.api+u.pathname.slice(at)+u.search:url;};
 put('fetch',(v,o={})=>{
   let r;try{r=new Request(v,o);}catch(x){return Promise.reject(x);}const s=r.signal;if(s?.aborted)return Promise.reject(s.reason);
   if(/^data:/.test(r.url)){const i=r.url.indexOf(','),h=r.url.slice(5,i),b=/;base64/.test(h)?unbase(r.url.slice(i+1)):new TextEncoder().encode(decodeURIComponent(r.url.slice(i+1)));return Promise.resolve(new Response(b,{headers:{'content-type':h.replace(/;base64/,'')}}));}
   if(/^blob:/.test(r.url)){const b=made.get(r.url);return b?Promise.resolve(new Response(b.data,{headers:{'content-type':b.type}})):Promise.reject(new TypeError('Failed to fetch'));}
   // the rules of the game live on their own server
-  const u=new URL(r.url);if(app.api&&u.pathname.startsWith('/api/')&&u.origin===here.origin)r.url=app.api+u.pathname+u.search;
+  r.url=served(r.url);
   const own=r.method==='GET'?ownFile(r.url):null;
   return new Promise((ok,no)=>{
     const id=++ids;if(r.kind&&!r.headers.has('content-type'))r.headers.set('content-type',r.kind);const gone=()=>{if(waits.delete(id)){__drop(id);no(s.reason);}};

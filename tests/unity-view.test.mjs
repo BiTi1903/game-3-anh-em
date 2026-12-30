@@ -1,4 +1,4 @@
-// What the Unity app hears of a scene. unity/Assets/Scripts/Bridge.cs reads the same parts.
+// What the Unity app hears of a scene. unity/Assets/Game/Painter.cs reads the same parts.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../public/three.module.min.js';
@@ -10,11 +10,19 @@ function read(buffer){
  for(let at=0;at<u.length;){const kind=names[u[at]],n=u[at+1];assert.ok(kind,'kind '+u[at]);assert.equal(n%4,0);list.push({kind,body:buffer.slice(at*4+8,at*4+8+n)});at+=2+n/4;assert.ok(at<=u.length)}
  return list
 }
-const words=body=>{const n=new Uint32Array(body,4,1)[0];return JSON.parse(new TextDecoder().decode(new Uint8Array(body,8,n)))};
+const string=(body,at)=>{const n=new Uint32Array(body,at,1)[0];return [new TextDecoder().decode(new Uint8Array(body,at+4,n)),at+4+Math.ceil(n/4)*4]};
+// Names are said once and go by their number afterwards; a picture goes by its number too.
+const said=new Map();
+function look(body){
+ let [head,at]=string(body,4);const values={};let n=new Uint32Array(body,at,1)[0];at+=4;
+ for(;n--;){const [id,many,wide]=new Uint32Array(body,at,3),name=said.get(id);assert.ok(name,'name '+id);if(many===0xffffffff){values[name]={picture:wide};at+=12;continue}const x=[...new Float32Array(body,at+12,many)].map(v=>+v.toFixed(5));values[name]=many===1?x[0]:x;at+=12+many*4}
+ return {head:head?JSON.parse(head):null,values}
+}
 function setup(){
- const sent=[],r=unityRenderer({},m=>sent.push(read(m))),scene=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.1,50);
+ const sent=[],hear=m=>{const all=read(m);for(const p of all)if(p.kind==='word')said.set(new Uint32Array(p.body,0,1)[0],string(p.body,4)[0]);sent.push(all.filter(p=>p.kind!=='word'))};
+ const canvas={},r=unityRenderer(canvas,hear),scene=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.1,50);
  const box=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({color:0xff0000,roughness:.4}));box.position.x=2;scene.add(box,new T.DirectionalLight(0xffffff,2));
- return {sent,r,scene,cam,box,draw(){r.render(scene,cam);return sent.at(-1)},kinds(){return this.draw().map(p=>p.kind)}}
+ return {sent,canvas,r,scene,cam,box,draw(){r.render(scene,cam);return sent.at(-1)},kinds(){return this.draw().map(p=>p.kind)}}
 }
 
 test('A scene is told once, then only what has changed',()=>{
@@ -22,11 +30,11 @@ test('A scene is told once, then only what has changed',()=>{
  assert.deepEqual(first.map(p=>p.kind),['look','shape','thing','places','shown','lights','frame']);
  const head=new Uint32Array(first[1].body,0,4);assert.deepEqual([head[1],head[2],head[3]],[24,36,3]);
  const list=(name,n)=>4+Math.ceil(name.length/4)*4+12+24*n*4;assert.equal(first[1].body.byteLength,16+list('normal',3)+list('position',3)+list('uv',2)+36*4+4+6*12);
- const red=words(first[0].body);assert.deepEqual([red.head.type,red.values.roughness,red.values.diffuse],['MeshStandardMaterial',.4,[1,0,0]]);
+ const red=look(first[0].body);assert.deepEqual([red.head.type,red.values.roughness,red.values.diffuse],['MeshStandardMaterial',.4,[1,0,0]]);
  assert.deepEqual([...new Float32Array(first[3].body,8+36,3)],[2,0,0]);
  assert.deepEqual(s.kinds(),['frame']);
  s.box.position.y=1;assert.deepEqual(s.kinds(),['places','frame']);
- s.box.material.roughness=.9;const rough=s.draw();assert.deepEqual(rough.map(p=>p.kind),['look','frame']);assert.deepEqual(words(rough[0].body),{head:null,values:{roughness:.9}});
+ s.box.material.roughness=.9;const rough=s.draw();assert.deepEqual(rough.map(p=>p.kind),['look','frame']);assert.deepEqual(look(rough[0].body),{head:null,values:{roughness:.9}});
  s.box.visible=false;assert.deepEqual(s.kinds(),['shown','frame']);assert.deepEqual(s.kinds(),['frame']);
  s.box.visible=true;assert.deepEqual(s.kinds(),['shown','frame'])
 });
@@ -48,18 +56,25 @@ test('Crowds, pictures and looks of their own carry what Unity needs',()=>{
  const own=new T.Mesh(new T.PlaneGeometry(),new T.ShaderMaterial({uniforms:{uTime:{value:3},uTint:{value:new T.Color(0,1,0)}},transparent:true}));
  s.scene.add(many,own);const all=s.draw(),crowd=all.find(p=>p.kind==='crowd').body;
  assert.equal(crowd.byteLength,12+3*64+3*12);assert.equal(all.filter(p=>p.kind==='picture').length,1);
- const mist=all.filter(p=>p.kind==='look').map(p=>words(p.body)).find(m=>m.head.type==='ShaderMaterial');
- assert.deepEqual([mist.head.blend,mist.values],['over',{opacity:1,uTime:3,uTint:[0,1,0]}]);
+ const mist=all.filter(p=>p.kind==='look').map(p=>look(p.body)).find(m=>m.head.type==='ShaderMaterial');
+ assert.deepEqual([mist.head.blend,mist.values],['over',{opacity:1,uTime:3,uTint:[0,1,0]}]);const seen=all.filter(p=>p.kind==='look').map(p=>look(p.body).values.map).find(Boolean);assert.equal(seen.picture,new Uint32Array(all.find(p=>p.kind==='picture').body)[0]);
  own.material.uniforms.uTime.value=4;assert.deepEqual(s.kinds(),['look','frame'])
 });
 
 test('A program keeps its name, and another way to draw gets another one',()=>{
- const s=setup();s.draw();const name=()=>{const all=s.draw().filter(p=>p.kind==='look').map(p=>words(p.body).head?.shader).filter(Boolean);return all[0]};
+ const s=setup();s.draw();const name=()=>{const all=s.draw().filter(p=>p.kind==='look').map(p=>look(p.body).head?.shader).filter(Boolean);return all[0]};
  const add=m=>{const o=new T.Mesh(s.box.geometry,m);s.scene.add(o);return name()};
  const first=add(new T.MeshStandardMaterial({color:1})),second=add(new T.MeshStandardMaterial({color:2}));assert.equal(first,second);
  const patched=new T.MeshStandardMaterial();const tick={value:1};patched.onBeforeCompile=q=>{q.uniforms.tick=tick};patched.customProgramCacheKey=()=>'mine';
- s.scene.add(new T.Mesh(s.box.geometry,patched));const told=s.draw().map(p=>p.kind==='look'&&words(p.body)).find(Boolean);
+ s.scene.add(new T.Mesh(s.box.geometry,patched));const told=s.draw().map(p=>p.kind==='look'&&look(p.body)).find(Boolean);
  assert.notEqual(told.head.shader,first);assert.equal(told.values.tick,1);tick.value=2;
- assert.deepEqual(words(s.draw()[0].body).values,{tick:2});
+ assert.deepEqual(look(s.draw()[0].body).values,{tick:2});
  assert.notEqual(add(new T.MeshStandardMaterial({transparent:true})),first)
+});
+
+test('The page of the app learns which view a canvas is, and a photo is a view of its own',()=>{
+ const s=setup();s.draw();const frame=()=>new Uint32Array(s.sent.at(-1).at(-1).body);assert.equal(s.canvas.view,frame()[0]);
+ let photo=0;const n=s.sent.length;s.r.aside(s.scene,s.cam,v=>photo=v);assert.notEqual(photo,s.canvas.view);
+ assert.deepEqual(s.sent.slice(n).map(m=>new Uint32Array(m.at(-1).body)[0]),[photo,photo]);assert.deepEqual([frame()[1],frame()[6]],[0,0]);
+ s.draw();assert.equal(frame()[0],s.canvas.view);s.r.dispose();assert.equal(s.canvas.view,0)
 });
