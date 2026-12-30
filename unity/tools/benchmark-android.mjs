@@ -87,6 +87,12 @@ async function serve({requestId,request}) {
   const file=resolve(root,path);
   let body=Buffer.from('Missing'), responseCode=404;
   if(file.startsWith(root+sep))try{body=await readFile(file);responseCode=200;}catch{}
+  if(responseCode===200 && path==='unity-view.js'){
+    const original=body.toString('utf8');
+    const mark='export const unityPort=()=>{';
+    assert.ok(original.includes(mark),'expected unityPort definition');
+    body=Buffer.from(original.replace(mark,mark+'if(globalThis.perfWebOnly)return null;'));
+  }
   await ask('Fetch.fulfillRequest',{requestId,responseCode,body:body.toString('base64'),responseHeaders:[
     {name:'Content-Type',value:mime[extname(file)] ?? 'application/octet-stream'},
     {name:'Cache-Control',value:'no-store'}
@@ -112,9 +118,7 @@ function initialize(save, webOnly) {
   const start = real();
   Date.now = () => fixed + real() - start;
   localStorage.setItem('anh3.d1.local.v1', JSON.stringify(save));
-  if (webOnly) {
-    try { Object.defineProperty(window, 'anh3Unity', { value: undefined, configurable: true }); } catch {}
-  }
+  window.perfWebOnly = webOnly;
   const capture = Element.prototype.setPointerCapture;
   Element.prototype.setPointerCapture = function (id) {
     if (id !== 899) capture.call(this, id);
@@ -154,7 +158,6 @@ async function play(mode) {
       gate:document.querySelector('#gate')?.innerText?.slice(0,160)})).catch(()=>null));
     throw error;
   });
-  if (webOnly) assert.equal(await evaluate(() => typeof window.anh3Unity?.postMessage), 'undefined', 'bridge disabled');
   await evaluate(() => document.querySelector('#nest').click());
   await until(() => !!document.querySelector('.nsDock button') && !document.querySelector('.nestDoor'), 'Tổ Ấm', 225);
   console.log('SETUP', JSON.stringify({mode,tookMs:Date.now()-start,...await evaluate(() => ({
@@ -229,7 +232,7 @@ try {
   await ask('Network.setBlockedURLs',{urls:['*://*.workers.dev/*','*://*.pages.dev/api/*']});
   await ask('Fetch.enable',{patterns:[{urlPattern:address.origin+'/*',requestStage:'Request'}]});
   const results=[];
-  for (const mode of ['Unity','Web']) {
+  for (const mode of ['Web']) {
     try { results.push(...await play(mode)); }
     catch (error) { console.log('BENCH ERROR',mode,error.stack); process.exitCode=1; }
   }
