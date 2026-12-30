@@ -203,7 +203,7 @@ function build(){
 }
 export const feature=k=>{if(!index)build();return noted.get(k);};
 export const usesHas=()=>hasRules;
-export function resized(){index=null;matched.clear();}
+export function resized(){index=null;matched.clear();looks.clear();parsed.clear();}
 
 const matched=new Map();let listId=0;
 const EMPTY={id:0,list:[],before:null,after:null,backdrop:null,strong:false,box:false};
@@ -255,16 +255,28 @@ export function styleOf(el,parent){
   const m=rulesFor(el);el.matched=m;return compute(el,m.list,parent,el.inlined?.map.size?el.inlined.map:null,m);
 }
 export function partOf(el,which,parent){const l=el.matched?.[which];if(!l)return null;return compute(el,l,parent,null,el.matched,which);}
+// Attributes that speak like styles: weaker than the page's rules, stronger than the browser's own.
+const DRAWN=/^(fill|stroke|opacity|clip-path|clip-rule|mask|filter|transform|stop-|color$|font-|text-anchor|letter-spacing|display$|visibility|paint-order|vector-effect|d$|cx$|cy$|r$|rx$|ry$|x$|y$|dominant-baseline|word-spacing|pointer-events|overflow$)/;
+function hintsOf(el){
+  if(el.hinted!==undefined)return el.hinted;let out=null;const n=el.localName,put=(k,v)=>{(out||=[]).push(k,v);};
+  if(el.space){for(const [k,v] of el.attrs)if(n==='svg'&&(k==='width'||k==='height'))put(k,/[a-z%]$/.test(v)?v:v+'px');else if(DRAWN.test(k)&&(k!=='transform'||n!=='svg'))put(k,k==='transform'?drawnMove(v):/^(stroke-width|stroke-dashoffset|font-size|letter-spacing)$/.test(k)&&!isNaN(+v)?v+'px':k==='font-size'&&!isNaN(+v)?v+'px':v);}
+  else if(/^(img|canvas|video|iframe|table|td|th|col)$/.test(n)){const w=el.attrs.get('width'),h=el.attrs.get('height');if(n!=='canvas'){if(w)put('width',/%$/.test(w)?w:parseFloat(w)+'px');if(h)put('height',/%$/.test(h)?h:parseFloat(h)+'px');}if(w&&h&&!/%/.test(w+h)&&/img|canvas|video/.test(n))put('aspect-ratio',`auto ${parseFloat(w)} / ${parseFloat(h)}`);}
+  if(el.attrs.has('hidden')&&0)put('display','none');
+  if(out)out.key=out.join('|');return el.hinted=out;
+}
+// transform="translate(1 2) rotate(30 5 5)" in the words of a style sheet
+const drawnMove=v=>{let out='';for(const m of v.matchAll(/(\w+)\s*\(([^)]*)\)/g)){const a=m[2].trim().split(/[\s,]+/).map(Number),k=m[1];if(k==='translate')out+=`translate(${a[0]}px,${a[1]||0}px) `;else if(k==='rotate')out+=a.length>2?`translate(${a[1]}px,${a[2]}px) rotate(${a[0]}deg) translate(${-a[1]}px,${-a[2]}px) `:`rotate(${a[0]}deg) `;else if(k==='scale')out+=`scale(${a[0]},${a[1]??a[0]}) `;else if(k==='matrix')out+=`matrix(${a.join(',')}) `;else if(k==='skewX'||k==='skewY')out+=`${k}(${a[0]}deg) `;}return out.trim()||'none';};
 function compute(el,list,parent,inline,m,part){
   let keep=list;const home=m.box||parent?.leans?boxOf(el,null):null;
   if(m.box)keep=list.filter(r=>r.box.every(b=>{const s=sizeOf(b.name?boxOf(el,b.name):home);return s&&b.test(s);}));
-  const room=sizeOf(home),key=inline?null:`${m.id}${part||''}|${parent?.id||0}|${m.box?keep.map(r=>r.rank).join(','):''}|${room?room.w+'x'+room.h:''}`;
+  const room=sizeOf(home),hints=part?null:hintsOf(el),key=inline?null:`${hints?hints.key:''}${m.id}${part||''}|${parent?.id||0}|${m.box?keep.map(r=>r.rank).join(','):''}|${room?room.w+'x'+room.h:''}`;
   if(key){const s=looks.get(key);if(s)return s;}
   const s=new Style(parent);s.rules=keep;
   // which declaration wins for each name; the strong ones come last
   const all=[];let custom=null;
   const take=(k,v)=>{if(k.startsWith('--')){(custom||={})[k]=v;}else all.push(k,v);};
-  for(const r of keep)if(r.plain)for(const d of r.decl)if(!d[2])take(d[0],d[1]);
+  if(hints){for(const r of keep)if(!r.origin)for(const d of r.decl)take(d[0],d[1]);for(let i=0;i<hints.length;i+=2)take(hints[i],hints[i+1]);}
+  for(const r of keep)if(r.plain&&(!hints||r.origin))for(const d of r.decl)if(!d[2])take(d[0],d[1]);
   if(inline)for(const [k,v] of inline)if(!v.endsWith(' !important'))take(k,v);
   if(m.strong)for(const r of keep)if(r.strong)for(const d of r.decl)if(d[2])take(d[0],d[1]);
   if(inline)for(const [k,v] of inline)if(v.endsWith(' !important'))take(k,v.slice(0,-11));

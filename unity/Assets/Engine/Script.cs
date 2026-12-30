@@ -72,13 +72,13 @@ public sealed unsafe class Script : IDisposable {
     }
 
     static int Fill(IntPtr api, IntPtr env, IntPtr v) {
-        UIntPtr n = (UIntPtr)room.Length;
-        fixed (char* p = room) { pesapi_get_value_string_utf16(api, env, v, null, ref n); if ((int)n <= room.Length) { var m = (UIntPtr)room.Length; pesapi_get_value_string_utf16(api, env, v, p, ref m); return (int)n; } }
-        room = new char[(int)n * 2]; var k = (UIntPtr)room.Length;
+        UIntPtr n = UIntPtr.Zero;
+        fixed (char* p = room) { pesapi_get_value_string_utf16(api, env, v, null, ref n); if ((long)n < room.Length) { var m = (UIntPtr)room.Length; pesapi_get_value_string_utf16(api, env, v, p, ref m); return (int)n; } }
+        room = new char[(int)n + 1024]; var k = (UIntPtr)room.Length;
         fixed (char* p = room) pesapi_get_value_string_utf16(api, env, v, p, ref k);
         return (int)n;
     }
-    static string Read(IntPtr api, IntPtr env, IntPtr v) => new string(room, 0, Fill(api, env, v));
+    static string Read(IntPtr api, IntPtr env, IntPtr v) { var n = Fill(api, env, v); return new string(room, 0, n); }
 
 #if UNITY_5_3_OR_NEWER
     [AOT.MonoPInvokeCallback(typeof(Raw))]

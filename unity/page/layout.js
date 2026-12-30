@@ -200,18 +200,18 @@ function gather(b){
   return b.items=out;
 }
 function lineSpan(b){
-  const it=b.items||gather(b);let lo=0,hi=0,run=0,all=0,gap=0,most=0,fl=0;
+  const it=b.items||gather(b);let lo=0,hi=0,run=0,all=0,gap=0,wait=0,fl=0;
   const f0=b.s.textIndent;all=run=typeof f0==='number'?f0:0;
   for(const u of it){
     if(u.t==='free')continue;
     if(u.t==='float'){const [a,z]=reach(u.box,no);lo=Math.max(lo,a);fl+=z;continue;}
-    if(u.t==='br'){hi=Math.max(hi,all);all=0;lo=Math.max(lo,run);run=0;gap=0;continue;}
-    if(u.t==='space'){gap+=u.w;if(!u.wraps||u.keep)run+=u.w;continue;}
+    if(u.t==='br'){hi=Math.max(hi,all);all=0;lo=Math.max(lo,run);run=0;gap=wait=0;continue;}
+    if(u.t==='space'){gap+=u.w;wait+=u.w;continue;}
     let a=u.w,z=u.w;if(u.t==='atom'){[a,z]=reach(u.box,no);}
-    if(u.brk){lo=Math.max(lo,run);run=0;}else if(gap&&run&&u.t==='word'&&!u.brk)run+=gap;
+    if(u.brk){lo=Math.max(lo,run);run=0;wait=0;}else if(z||u.t==='word'){run+=wait;wait=0;}
     if(u.t==='word'&&u.split&&/anywhere/.test(u.s.overflowWrap)&&a){for(const c of letters(u.text))lo=Math.max(lo,wide(u.f,c));}
     else run+=a;
-    all+=gap+z;gap=0;
+    if(z||u.t==='word'){all+=gap+z;gap=0;}
   }
   lo=Math.max(lo,run);hi=Math.max(hi,all)+fl;return [lo,Math.max(lo,hi)];
 }

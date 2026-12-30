@@ -38,7 +38,8 @@ export function dressParts(el){
     else if(/attr\(|counter\(/.test(s.content))el.regrow=true;
   }
 }
-const quiet=s=>{let a=s.quiet;if(!a){a=s.quiet=new Style(s);a.display=a.shown='block';}return a;};
+// the look of a box nobody named: letters like around it, nothing else
+export const quiet=s=>{let a=s.quiet;if(!a){a=s.quiet=new Style(s);a.display=a.shown='block';a.bt=a.br=a.bb=a.bl=a.outlineWidth=0;}return a;};
 
 // Makes or refreshes the box of an element; its children are looked at again only when something under it changed.
 export function grow(el,holder){
