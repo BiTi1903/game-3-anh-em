@@ -69,3 +69,12 @@ jobs:
           path: build/Android/*.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Look at it on an emulator
+        if: env.LICENSED == 'true'
+        run: bash unity/tools/try.sh "$(ls build/Android/*.apk)" "$RUNNER_TEMP/shots"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.LICENSED == 'true' && !cancelled()
+        with:
+          name: anh-may-ao-unity
+          path: ${{ runner.temp }}/shots
+          retention-days: 30
