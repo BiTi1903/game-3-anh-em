@@ -7,8 +7,8 @@
 import * as T from './three.module.min.js';
 
 export const parts={shape:1,patch:2,look:3,picture:4,thing:5,places:6,shown:7,crowd:8,lights:9,frame:10,drop:11};
-// What a corner of a shape can carry, in this order, as bits of the head of a shape.
-export const corners=[['position',3],['normal',3],['color',3],['surf',3],['uv',2],['uv1',2],['tangent',4]];
+// A shape carries every list of its corners by name: `position`, `surf`, `beast`. A list
+// that has one entry for each copy of the shape, and not for each corner, says so.
 const text=new TextEncoder();
 // One row of numbers for every view, so that no two things share one.
 let next=1,views=0;
@@ -53,6 +53,38 @@ const plainValue=v=>{
  return undefined
 };
 
+const hash=s=>{let a=0x811c9dc5,b=5381;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,0x01000193);b=Math.imul(b,33)^c}return (a>>>0).toString(36)+(b>>>0).toString(36)};
+const hashes=new Map(),short=s=>{let h=hashes.get(s);if(!h)hashes.set(s,h=hash(s));return h};
+// What a material adds to its shader when three.js compiles it. The game keeps the same
+// boxes for these values and only changes what is in them.
+const extras=new WeakMap(),bare=new T.Material().onBeforeCompile;
+function added(m){
+ if(m.onBeforeCompile===bare)return null;
+ let had=extras.get(m);if(had?.by===m.onBeforeCompile)return had.uniforms;
+ const s={uniforms:{},vertexShader:'',fragmentShader:'',defines:{}};
+ try{m.onBeforeCompile(s,{isUnity:true})}catch{/* a patch that needs the real shader adds nothing here */}
+ extras.set(m,had={by:m.onBeforeCompile,uniforms:s.uniforms});return had.uniforms
+}
+const crowds=new WeakMap();
+// The lights and the fog decide about a shader too.
+export function sceneWords(scene,lights){return [lights.dir,lights.dirShadow,lights.point,lights.spot,lights.hemi,scene.fog?scene.fog.isFogExp2?2:1:0,scene.environment||scene.userData.around?1:0].join()}
+// The name of the program that three.js would compile for this thing. unity/tools/shaders.mjs
+// asks for the same name while it collects the programs, so Unity knows which one to use.
+export function programOf(m,o,scene){
+ const g=o.geometry,a=g?.attributes||{},around=crowds.get(scene)||'';
+ const flags=[m.type,m.isShaderMaterial||m.isRawShaderMaterial?short(m.vertexShader+m.fragmentShader):'',m.defines?JSON.stringify(m.defines):'',m.onBeforeCompile===bare?'':short(m.customProgramCacheKey()),
+  o.isInstancedMesh?o.instanceColor?2:1:0,o.isPoints?1:0,o.isSkinnedMesh?1:0,m.vertexColors?a.color?.itemSize===4?2:1:0,m.transparent||m.blending!==T.NormalBlending?1:0,m.side,m.alphaTest>0?1:0,m.flatShading?1:0,m.toneMapped===false?0:1,m.fog===true?1:0,
+  m.lights||m.isMeshStandardMaterial||m.isMeshPhongMaterial||m.isMeshLambertMaterial?o.receiveShadow?2:1:0,m.sizeAttenuation?1:0,m.premultipliedAlpha?1:0,
+  maps.map(k=>m[k]?m[k].channel+1:0).join(''),m.clearcoat>0?1:0,m.sheen>0?1:0,m.transmission>0?1:0,a.tangent&&m.normalMap?1:0];
+ return short(flags.join('|')+'|'+around)
+}
+// Counts the lights of a scene before its things are looked at.
+export function countLights(scene){
+ const n={dir:0,dirShadow:0,point:0,spot:0,hemi:0};
+ scene.traverseVisible(o=>{if(!o.isLight)return;if(o.isDirectionalLight){n.dir++;if(o.castShadow)n.dirShadow++}else if(o.isPointLight)n.point++;else if(o.isSpotLight)n.spot++;else if(o.isHemisphereLight)n.hemi++});
+ crowds.set(scene,sceneWords(scene,n))
+}
+
 export function unityRenderer(canvas,send,{alpha=false}={}){
  const size=new T.Vector2(1,1),viewport=new T.Vector4(0,0,1,1),out=new Message();
  // What Unity already has. Shapes, looks and pictures live as long as the page uses them.
@@ -81,51 +113,67 @@ export function unityRenderer(canvas,send,{alpha=false}={}){
   return id
  }
 
- // The words that describe a material. Only a look whose words changed is sent again.
- function describe(m){
-  const o={type:m.type,name:m.name||undefined,key:m.userData.unity,side:sides[m.side],blend:m.transparent||m.blending!==T.NormalBlending?blends[m.blending]:'none',
-   alpha:m.opacity,cut:m.alphaTest||undefined,write:m.depthWrite,test:m.depthTest,colors:!!m.vertexColors,fog:m.fog,tone:m.toneMapped,color:code(m.color),glow:code(m.emissive),
-   glowing:m.emissiveIntensity,rough:m.roughness,metal:m.metalness,shine:m.envMapIntensity,coat:m.clearcoat||undefined,coatRough:m.clearcoat?m.clearcoatRoughness:undefined,
-   sheen:m.sheen||undefined,sheenColor:m.sheen?code(m.sheenColor):undefined,glass:m.transmission||undefined,ior:m.transmission?m.ior:undefined,flat:m.flatShading||undefined,size:m.isPointsMaterial?m.size:undefined,
-   bump:m.bumpMap?m.bumpScale:undefined,normal:m.normalMap?m.normalScale.toArray():undefined,offset:m.polygonOffset?[m.polygonOffsetFactor,m.polygonOffsetUnits]:undefined};
-  if(!m.isShaderMaterial)for(const name of maps){const t=m[name];if(t){t.updateMatrix();o[name]=picture(t);if(name==='map')o.mapAt=[t.offset.x,t.offset.y,t.repeat.x,t.repeat.y,t.rotation]}}
-  // Values that a look of its own reads. The words of its shader stay in the browser:
-  // Unity knows the look by its name in userData.unity.
-  const extra=m.isShaderMaterial?m.uniforms:m.userData.unityValues;
-  if(extra&&o.key){o.values={};for(const [k,{value:v}] of Object.entries(extra))if(v?.isTexture){if(!v.isRenderTargetTexture&&!v.isCubeTexture)o.values[k]={picture:picture(v)}}else{const p=plainValue(v);if(p!==undefined)o.values[k]=p}}
-  return JSON.stringify(o)
+ // What the three.js shader would read of a material, by the names it reads them under.
+ function values(m){
+  const v={opacity:m.opacity};
+  if(m.isShaderMaterial)Object.assign(v,raw(m.uniforms));
+  else{
+   if(m.color)v.diffuse=code(m.color);
+   if(m.emissive)v.emissive=code(m.emissive).map(x=>x*(m.emissiveIntensity??1));
+   for(const name of ['roughness','metalness','reflectivity','clearcoat','clearcoatRoughness','ior','transmission','thickness','bumpScale','aoMapIntensity','alphaTest','size','rotation'])if(typeof m[name]==='number')v[name]=m[name];
+   if(m.specular)v.specular=code(m.specular);
+   if(m.isMeshPhongMaterial)v.shininess=Math.max(m.shininess,1e-4);
+   if(m.isMeshStandardMaterial)v.envMapIntensity=m.envMapIntensity;
+   if(m.isMeshPhysicalMaterial){v.sheenColor=code(m.sheenColor).map(x=>x*m.sheen);v.sheenRoughness=m.sheenRoughness;v.specularIntensity=m.specularIntensity;v.specularColor=code(m.specularColor)}
+   if(m.normalMap)v.normalScale=m.normalScale.toArray();
+   for(const name of maps){const t=m[name];if(t){if(t.matrixAutoUpdate)t.updateMatrix();v[name]={picture:picture(t)};v[name+'Transform']=[...t.matrix.elements]}}
+   Object.assign(v,raw(added(m)))
+  }
+  return v
  }
- function look(m){
-  let had=looks.get(m.uuid);
+ function raw(uniforms){
+  const v={};
+  for(const [k,u] of Object.entries(uniforms||{})){const x=u?.value;if(x?.isTexture){if(!x.isRenderTargetTexture&&!x.isCubeTexture)v[k]={picture:picture(x)}}else{const q=plainValue(x);if(q!==undefined)v[k]=q}}
+  return v
+ }
+ function look(m,o,scene){
+  const key=programOf(m,o,scene),row=m.uuid+key+(o.isSkinnedMesh?o.uuid:'');let had=looks.get(row);
   if(had?.turn===turn)return had.id;
-  if(!had){looks.set(m.uuid,had={id:next++,words:''});m.addEventListener('dispose',()=>gone(looks,m.uuid))}
-  had.turn=turn;const words=describe(m);
-  if(words!==had.words){had.words=words;out.begin(parts.look);out.int(had.id);out.string(words);out.end()}
+  const fresh=!had;if(fresh){looks.set(row,had={id:next++,sent:{},head:''});m.addEventListener('dispose',()=>gone(looks,row))}
+  had.turn=turn;
+  const head=JSON.stringify({shader:key,type:m.type,name:m.name||undefined,side:sides[m.side],blend:m.transparent||m.blending!==T.NormalBlending?blends[m.blending]:'none',src:m.blending===T.CustomBlending?m.blendSrc:undefined,dst:m.blending===T.CustomBlending?m.blendDst:undefined,early:m.premultipliedAlpha||undefined,
+   see:!!m.transparent,write:m.depthWrite,test:m.depthTest,ink:m.colorWrite,offset:m.polygonOffset?[m.polygonOffsetFactor,m.polygonOffsetUnits]:undefined});
+  const now=values(m),some={};
+  if(o.isSprite)now.center=o.center.toArray();
+  if(o.isSkinnedMesh){const k=o.skeleton;if(!k.boneTexture)k.computeBoneTexture();k.update();Object.assign(now,{boneTexture:{picture:picture(k.boneTexture)},bindMatrix:[...o.bindMatrix.elements],bindMatrixInverse:[...o.bindMatrixInverse.elements]})}let n=0;
+  for(const k in now){const w=JSON.stringify(now[k]);if(had.sent[k]!==w){had.sent[k]=w;some[k]=now[k];n++}}
+  if(n||head!==had.head){
+   out.begin(parts.look);out.int(had.id);out.string('{"head":'+(head!==had.head?head:'null')+',"values":'+JSON.stringify(some)+'}');out.end();had.head=head
+  }
   return had.id
  }
 
- const stamp=g=>{let s='';for(const [name] of corners){const a=g.attributes[name];if(a)s+=(a.isInterleavedBufferAttribute?a.data.version:a.version)+','}return s+(g.index?.version??'')};
+ const versionOf=a=>a.isInterleavedBufferAttribute?a.data.version:a.version;
+ const lists=g=>Object.keys(g.attributes).filter(k=>!k.startsWith('morph')&&k!=='batchId').sort();
+ const tell=(g,names)=>{out.int(names.length);for(const name of names){const a=g.attributes[name],n=a.itemSize;out.string(name);out.int(n,a.isInstancedBufferAttribute?1:0,a.count);out.floats(plain(a,n),a.count*n)}};
  function shape(g){
   let had=shapes.get(g.uuid);
   if(had?.turn===turn)return had.id;
-  const now=stamp(g);if(had&&had.stamp===now){had.turn=turn;return had.id}
-  const count=g.attributes.position.count,list=corners.filter(([name])=>g.attributes[name]),index=g.index?.array;
-  // Only the places of the corners moved: the rest stays with Unity.
-  const same=had&&had.count===count&&had.index===g.index?.version&&had.names===list.join();
+  const names=lists(g),versions=names.map(k=>versionOf(g.attributes[k])),stamp=versions.join()+'|'+(g.index?.version??'')+'|'+names.join();
+  if(had&&had.stamp===stamp){had.turn=turn;return had.id}
+  const count=g.attributes.position.count,index=g.index?.array,body=count+'|'+(g.index?.version??'')+'|'+names.join();
   if(!had){had={id:next++};g.addEventListener('dispose',()=>gone(shapes,g.uuid))}
-  if(same){
-   out.begin(parts.patch);out.int(had.id,count);let bits=0;const changed=list.filter(([name])=>g.attributes[name].version!==had.versions[name]);
-   for(const c of changed)bits|=1<<corners.indexOf(c);out.int(bits);for(const [name,n] of changed)out.floats(plain(g.attributes[name],n),count*n);out.end()
+  if(had.body===body){
+   // Only some lists changed: the rest and the triangles stay with Unity.
+   out.begin(parts.patch);out.int(had.id);tell(g,names.filter((k,i)=>versions[i]!==had.versions[i]));out.end()
   }else{
-   let bits=0;for(const c of list)bits|=1<<corners.indexOf(c);
-   out.begin(parts.shape);out.int(had.id,count,index?g.index.count:0,bits);
-   for(const [name,n] of list)out.floats(plain(g.attributes[name],n),count*n);
+   out.begin(parts.shape);out.int(had.id,count,index?g.index.count:0);tell(g,names);
    if(index)out.ints(index.length===g.index.count?index:index.subarray(0,g.index.count));
    // Groups split a shape between several materials.
    const groups=g.groups||[];out.int(groups.length);for(const q of groups)out.int(q.start,Math.min(q.count,0xffffffff),q.materialIndex||0);
    out.end()
   }
-  shapes.set(g.uuid,Object.assign(had,{turn,stamp:now,count,index:g.index?.version,names:list.join(),versions:Object.fromEntries(list.map(([name])=>[name,g.attributes[name].version]))}));
+  shapes.set(g.uuid,Object.assign(had,{turn,stamp,body,versions}));
   return had.id
  }
  function gone(map,key){
@@ -135,15 +183,15 @@ export function unityRenderer(canvas,send,{alpha=false}={}){
 
  const kinds=o=>o.isSprite?3:o.isPoints?2:o.isLineSegments?4:o.isLine?5:o.isInstancedMesh?1:0;
  const moved=[],shown=[],hidden=[],M=new T.Matrix4();
- function thing(o,order){
+ function thing(o,scene){
   const material=[o.material].flat(),run=o.geometry.drawRange;
-  const ids=material.map(look),g=o.isSprite?0:shape(o.geometry);
+  const ids=material.map(m=>look(m,o,scene)),g=shape(o.geometry),copies=o.geometry.isInstancedBufferGeometry?Math.min(o.geometry.instanceCount,o.geometry._maxInstanceCount??Infinity):0;
   let had=things.get(o.uuid);
-  const words=[g,ids.join(),o.castShadow,o.receiveShadow,o.renderOrder,run.start,run.count,o.layers.mask].join('|');
+  const words=[g,ids.join(),o.castShadow,o.receiveShadow,o.renderOrder,run.start,run.count,copies].join('|');
   if(!had)things.set(o.uuid,had={id:next++,words:'',at:new Float32Array(16).fill(NaN),live:false});
   if(had.words!==words){
    had.words=words;out.begin(parts.thing);
-   out.int(had.id,kinds(o),g,(o.castShadow?1:0)|(o.receiveShadow?2:0),run.start,run.count===Infinity?0xffffffff:run.count);out.num(o.renderOrder);out.int(ids.length,...ids);out.string(o.name||'');out.end()
+   out.int(had.id,kinds(o),g,(o.castShadow?1:0)|(o.receiveShadow?2:0),run.start,run.count===Infinity?0xffffffff:run.count,copies===Infinity?0xffffffff:copies);out.num(o.renderOrder);out.int(ids.length,...ids);out.string(o.name||'');out.end()
   }
   if(o.isInstancedMesh){
    const now=o.count+','+o.instanceMatrix.version+','+(o.instanceColor?.version??'');
@@ -177,11 +225,11 @@ export function unityRenderer(canvas,send,{alpha=false}={}){
   turn++;
   if(scene.matrixWorldAutoUpdate!==false)scene.updateMatrixWorld();
   if(!camera.parent)camera.updateMatrixWorld();
-  const mask=camera.layers.mask;
+  countLights(scene);const mask=camera.layers.mask;
   (function walk(o){
    if(!o.visible)return;
    if((o.isMesh||o.isPoints||o.isLine||o.isSprite)&&!o.isBatchedMesh&&(o.layers.mask&mask)&&o.material&&(o.isSprite||o.geometry?.attributes.position)){
-    o.onBeforeRender?.(api,scene,camera,o.geometry,o.material,null);thing(o)
+    o.onBeforeRender?.(api,scene,camera,o.geometry,o.material,null);thing(o,scene)
    }
    for(const c of o.children)walk(c)
   })(scene);
