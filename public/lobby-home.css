@@ -316,3 +316,5 @@ body.compactLobby #lobby :is(#onlineBar,#brand){visibility:hidden}
 @media(orientation:landscape) and (min-width:701px) and (max-width:900px){
  #lobby #brand:has(+ #tools.longBalance){position:static;min-width:0;translate:none;margin-left:auto}
 }
+/* The Unity app has no games in the lobby, see site.js. */
+.inUnity #lobby :is(#map,#play,#party){display:none!important}

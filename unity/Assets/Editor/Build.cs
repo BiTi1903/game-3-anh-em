@@ -92,7 +92,7 @@ public static class Build
         {
             string own = File.ReadAllText(f); if (!own.Contains("DEEP copies_") && (!own.Contains("DEEP ") || read > 60)) continue;
             var pass = ShaderUtil.GetShaderData(AssetDatabase.LoadAssetAtPath<Shader>(f)).GetSubshader(0).GetPass(0);
-            foreach (string word in f.EndsWith("Shade.shader") ? new[] { "CROWD", "BONES" } : new[] { "" })
+            foreach (string word in f.EndsWith("Shade.shader") ? new[] { "CROWD", "BONES", "PARTS" } : new[] { "" })
             {
                 var v = pass.CompileVariant(UnityEditor.Rendering.ShaderType.Vertex, word == "" ? new string[0] : new[] { word }, UnityEditor.Rendering.ShaderCompilerPlatform.GLES3x, BuildTarget.Android); read++;
                 string text = System.Text.Encoding.ASCII.GetString(v.ShaderData ?? new byte[0]);

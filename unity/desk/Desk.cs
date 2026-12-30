@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -37,15 +38,16 @@ static class Desk {
     sealed class Home : Page.Host {
         public string game, page, keep; public bool over; public readonly Dictionary<string, byte[]> had = new Dictionary<string, byte[]>(); public Action<string, string, string, string> asked;
         public override byte[] File(string n) { n = n.Split('?')[0]; foreach (var p in new[] { Path.Combine(page, n), Path.Combine(game, n) }) if (System.IO.File.Exists(p)) return System.IO.File.ReadAllBytes(p); return null; }
-        public override string Told(string w) => w == "agent" ? "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36 Anh3Unity/2" : w == "cores" ? "8" : "8";
+        public override string Told(string w) => w == "agent" ? "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36 Anh3Unity/2" : w == "rate" ? band == null ? "" : band.rate.ToString() : w == "late" ? ".02" : w == "unity" ? record == null ? "" : "1" : "8"; public BinaryWriter record;
         public override void Say(string l, bool bad) => Console.Error.WriteLine((bad ? "! " : "  ") + (l.Length > 900 ? l.Substring(0, 900) : l));
         public override void Ask(string what, string a, string b, string c, byte[] d) => asked?.Invoke(what, a, b, c);
-        public override string Keep => keep;
-        public long messages; public override unsafe void Message(byte* d, int n) { messages += n; }
+        public override string Keep => keep; public Band band; public override Band Band => band;
+        public long messages; public override unsafe void Message(byte* d, int n) { messages += n; if (record != null) { record.Write(n); record.Write(new ReadOnlySpan<byte>(d, n)); } }
         public override void Type(int how, string t, int a, int b, string k, int m, string e, string h) => Console.Error.WriteLine($"  keyboard {how} {k} '{t}'");
     }
     static void Play(string[] a) {
-        var h = new Home { game = a[1], page = a[2], keep = null }; var into = a.Length > 4 ? a[4] : "."; Directory.CreateDirectory(into); var done = false; int w = 412, ht = 915; float ratio = 2;
+        var h = new Home { game = a[1], page = a[2], keep = Environment.GetEnvironmentVariable("KEEP") }; if (Environment.GetEnvironmentVariable("RECORD") is string rec) h.record = new BinaryWriter(File.Create(rec));
+        if (Environment.GetEnvironmentVariable("SOUND") is string snd) { var band = h.band = new Band(48000) { Decode = Mp3 }; var raw = File.Create(snd); new System.Threading.Thread(() => { var t = Stopwatch.StartNew(); long n = 0; var part = new float[1024]; var b = new byte[4096]; for (;;) { if (n > t.Elapsed.TotalSeconds * 48000 + 960) { System.Threading.Thread.Sleep(3); continue; } Array.Clear(part, 0, 1024); band.Fill(part, 2); n += 512; Buffer.BlockCopy(part, 0, b, 0, 4096); raw.Write(b, 0, 4096); raw.Flush(); } }) { IsBackground = true }.Start(); } var into = a.Length > 4 ? a[4] : "."; Directory.CreateDirectory(into); var done = false; int w = 412, ht = 915; float ratio = 2;
         var p = new Page(h) { Origin = "https://biti1903.github.io" }; var easel = new Easel(p.glass); double load = 0, frames = 0; var clock = Stopwatch.StartNew();
         h.asked = (what, x, y, z) => { var q = x.Split('|'); if (what == "copy" && q[0] == "desk-shot") { Shot(easel, Path.Combine(into, q[1] + ".png"), w, ht, ratio); } else if (what == "copy" && q[0] == "desk-end") done = true; else if (what == "copy" && q[0] == "desk-size") { w = int.Parse(q[1]); ht = int.Parse(q[2]); ratio = float.Parse(q[3]); p.Tell(7, 0, $"{{\"w\":{w},\"h\":{ht},\"ratio\":{ratio}}}"); } else if (what == "copy" && q[0] == "desk-tell") p.Tell(int.Parse(q[1]), int.Parse(q[2]), string.Join("|", q.Skip(3))); else Console.Error.WriteLine($"  ask {what} {x}"); };
         var steps = File.ReadAllText(a[3]); var m = System.Text.RegularExpressions.Regex.Match(steps, @"^//\s*(\d+)x(\d+)(?:@([\d.]+))?\s*(\S*)"); var search = "?may=1"; if (m.Success) { w = int.Parse(m.Groups[1].Value); ht = int.Parse(m.Groups[2].Value); if (m.Groups[3].Value != "") ratio = float.Parse(m.Groups[3].Value); if (m.Groups[4].Value != "") search = m.Groups[4].Value; }
@@ -58,7 +60,15 @@ static class Desk {
         }
         Console.Error.WriteLine($"{clock.Elapsed.TotalSeconds:F1} s, busy {load / 1000:F1} s, {frames} pictures, {h.messages / 1e6:F1} MB for the painter"); p.Dispose();
     }
+    static (float[], int, int) Mp3(byte[] d) { using (var f = new NLayer.MpegFile(new MemoryStream(d))) { var o = new List<float>(); var b = new float[8192]; for (int k; (k = f.ReadSamples(b, 0, b.Length)) > 0;) o.AddRange(new ArraySegment<float>(b, 0, k)); return (o.ToArray(), f.Channels, f.SampleRate); } }
+    // `desk sound <game> <page> <script.js> <out.raw> <seconds>`: what a script plays, as plain numbers. The script gets `ctx`.
+    static void Sound(string[] a) {
+        var h = new Home { game = a[1], page = a[2], band = new Band(48000) { Decode = Mp3 } }; var p = new Page(h); var done = false; h.asked = (what, x, y, z) => { if (x == "done") done = true; };
+        p.Run("(async()=>{const ctx=new AudioContext();const load=async n=>__file2(n);try{" + File.ReadAllText(a[3]) + "\n}catch(x){console.error(x)}__copy('done')})()", "sound.js"); var t = Stopwatch.StartNew(); while (!done && t.Elapsed.TotalSeconds < 20) p.Turn(-1); p.Turn(-1);
+        var data = new float[(int)(double.Parse(a[5], CultureInfo.InvariantCulture) * 48000) * 2]; t.Restart(); var part = new float[512]; for (var i = 0; i + 512 <= data.Length; i += 512) { Array.Clear(part, 0, 512); h.band.Fill(part, 2); Array.Copy(part, 0, data, i, 512); } Console.Error.WriteLine($"{t.Elapsed.TotalMilliseconds:F0} ms for {a[5]} s"); var b = new byte[data.Length * 4]; Buffer.BlockCopy(data, 0, b, 0, b.Length); File.WriteAllBytes(a[4], b); p.Dispose();
+    }
     static unsafe void Main(string[] a) {
+        if (a[0] == "sound") { Sound(a); return; }
         if (a[0] == "play") { Play(a); return; }
         assets = a[0]; page = a[1]; var code = a[2]; Script.Failed = m => Console.Error.WriteLine(m);
         var s = new Script(); var letters = new Letters(); string output = null;

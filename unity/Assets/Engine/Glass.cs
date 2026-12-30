@@ -45,15 +45,16 @@ public sealed unsafe class Glass {
     public bool Paint(Sheet s, SKCanvas c, int x, int y, int size) {
         var w = s.words; int i = 0, r = x + size, b = y + size; var any = false; var start = SKMatrix.CreateScale(s.scale, s.scale); start.TransX = -x; start.TransY = -y;
         SKMatrix At(int k) => SKMatrix.Concat(start, new SKMatrix(F(w[k]), F(w[k + 2]), F(w[k + 4]), F(w[k + 1]), F(w[k + 3]), F(w[k + 5]), 0, 0, 1));
+        void Set(int k) { var m = At(k); c.SetMatrix(in m); }
         var home = c.Save();
         fixed (int* p = w) while (i < w.Length) {
             var op = w[i++];
             if (op == 9) break;
             switch (op) {
-                case 0: { var id = w[i]; if (w[i + 7] < r && w[i + 9] > x && w[i + 8] < b && w[i + 10] > y && pieces.TryGetValue(id, out var q)) { c.Save(); c.SetMatrix(At(i + 1)); fixed (int* z = q) brush.Run(z, q.Length, c); c.Restore(); any = true; } i += 11; break; }
-                case 1: { var n = w[i]; var was = c.TotalMatrix; c.SetMatrix(At(i + 1)); brush.Run(p + i + 7, n, c); i += 7 + n; break; }
-                case 2: { var n = w[i++]; if (n > 0) { c.SetMatrix(At(i)); brush.Run(p + i + 6, n, c); i += 6 + n; } c.Restore(); break; }
-                case 3: { c.Save(); c.SetMatrix(At(i)); var n = w[i + 6]; brush.Run(p + i + 7, n, c); i += 7 + n; break; }
+                case 0: { var id = w[i]; if (w[i + 7] < r && w[i + 9] > x && w[i + 8] < b && w[i + 10] > y && pieces.TryGetValue(id, out var q)) { c.Save(); Set(i + 1); fixed (int* z = q) brush.Run(z, q.Length, c); c.Restore(); any = true; } i += 11; break; }
+                case 1: { var n = w[i]; var was = c.TotalMatrix; Set(i + 1); brush.Run(p + i + 7, n, c); i += 7 + n; break; }
+                case 2: { var n = w[i++]; if (n > 0) { Set(i); brush.Run(p + i + 6, n, c); i += 6 + n; } c.Restore(); break; }
+                case 3: { c.Save(); Set(i); var n = w[i + 6]; brush.Run(p + i + 7, n, c); i += 7 + n; break; }
                 case 4: c.Restore(); break;
                 default: throw new InvalidOperationException("sheet " + op);
             }

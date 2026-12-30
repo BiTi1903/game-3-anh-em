@@ -1,17 +1,16 @@
 // Draws nothing by itself. In the Unity app this stands where the WebGL renderer stands in
 // the browser: it tells Unity what is in the scene, once, and then only what has changed.
-// Unity does the drawing under the transparent page. Read by unity/Assets/Game/Painter.cs.
+// Unity does the drawing, see unity/Assets/Game/Painter.cs. Where a view lies on the screen it
+// learns from the page of the app: `canvas.view` is the number of the view that is drawn there.
 //
 // A message is a run of parts, all little-endian, each a multiple of four bytes:
 //   [kind u32][length of the body in bytes u32][body]
 import * as T from './three.module.min.js';
-import {behind} from './unity-page.js';
 
-// The numbers 12 and 14 belong to GameActivity.java.
-export const parts={shape:1,patch:2,look:3,picture:4,thing:5,places:6,shown:7,crowd:8,lights:9,frame:10,drop:11,backdrop:13,word:16,rows:17,store:18,piece:19,runs:20};
+export const parts={shape:1,patch:2,look:3,picture:4,thing:5,places:6,shown:7,crowd:8,lights:9,frame:10,drop:11,word:16,rows:17,store:18,piece:19,runs:20};
 // The language above. An app that speaks an older one is left alone: the page then draws by
-// itself, as in a browser. Goes up, here and in GameActivity.java, when an old app would no
-// longer understand what is said.
+// itself, as in a browser. Goes up, here and in unity/Assets/Game/App.cs, when an old app would
+// no longer understand what is said.
 export const language=2;
 // A shape carries every list of its corners by name: `position`, `surf`, `beast`. A list
 // that has one entry for each copy of the shape, and not for each corner, says so.
@@ -123,7 +122,7 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
  const shapes=new Map(),looks=new Set(),pictures=new Map(),stages=new Map(),stores=new Set(),said=new Map();
  let turn=0,count=0,ratio=1,closed=false;
  // Several views (the lobby, the mirror, the home) may be open: each one has a number.
- const view=++views;let paper=null;
+ const view=++views;let photo=0;canvas.view=view;
  const pause=()=>{if(out.at>breath)send(out.take())};
  const drop=id=>{if(!closed){out.begin(parts.drop);out.int(id);out.end()}};
  // Names are said once and then go by their number.
@@ -347,24 +346,18 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
   if(shown.length||hidden.length){out.begin(parts.shown);out.int(stage.id,shown.length);out.ints(shown);out.int(hidden.length);out.ints(hidden);out.end()}
   moved.length=shown.length=hidden.length=0;
   lights(scene,lit,stage);
-  // Where the picture lies on the page, in parts of the page.
-  const box=canvas.getBoundingClientRect?.()||{left:0,top:0,width:1,height:1},W=globalThis.innerWidth||1,H=globalThis.innerHeight||1;
   let anew=0;
   if(loose){const now=[...loose];if(layers.stale||now.length!==layers.last.length||now.some((o,i)=>o!==layers.last[i]))anew=16;layers.stale=false;layers.last=now}
   if(!into)map.needsUpdate=false;
   out.begin(parts.frame);
-  out.int(view,me,(camera.isOrthographicCamera?1:0)|(shade?2:0)|(map.enabled?4:0)|(alpha?8:0)|anew|(loose?32:0)|(smooth?64:0),stage.id,into,side,into?api.target.width:Math.round(size.x*ratio),into?api.target.height:Math.round(size.y*ratio));
-  out.num(box.left/W,box.top/H,box.width/W,box.height/H,camera.near,camera.far,more,glow);
+  out.int(photo||view,me,(camera.isOrthographicCamera?1:0)|(shade?2:0)|(map.enabled?4:0)|(alpha?8:0)|anew|(loose?32:0)|(smooth?64:0),stage.id,into,side,into?api.target.width:Math.round(size.x*ratio),into?api.target.height:Math.round(size.y*ratio));
+  out.num(more,photo?0:glow);
   out.floats(camera.projectionMatrix.elements);out.floats(camera.matrixWorld.elements);out.end();
-  if(!into&&canvas.isConnected){
-   paper??=behind(canvas,alpha);
-   // What the page has painted behind this view goes to Unity, as the page is clear there.
-   paper.look(me,picture2d=>{const t=paper.texture??=new T.CanvasTexture(picture2d);t.image=picture2d;t.generateMipmaps=false;t.needsUpdate=true;const id=picture(t);out.begin(parts.backdrop);out.int(view,id);out.end()})
-  }
   api.info.render.frame=me;
   send(out.take())
  }
 
+ const over=v=>{out.begin(parts.frame);out.int(v,0,0,0,0,0,0,0);out.end()};
  // The game reads the size of a picture from its canvas.
  const fit=()=>{canvas.width=Math.floor(size.x*ratio);canvas.height=Math.floor(size.y*ratio)};
  const nothing=()=>{},api={
@@ -381,6 +374,9 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
   setScissor:nothing,setScissorTest:nothing,setClearColor:nothing,setClearAlpha:nothing,getClearColor:c=>c.set(0),getClearAlpha:()=>0,clear:nothing,clearDepth:nothing,
   setRenderTarget(t,side=0){api.target=t||null;api.side=side},getRenderTarget:()=>api.target,readRenderTargetPixels:nothing,initTexture:nothing,
   compile:nothing,compileAsync:async()=>{},render,setAnimationLoop:nothing,resetState:nothing,
+  // The same scene once more, for a photo: a view of its own that nobody sees. `read(view)` gets
+  // the dots back while the scene stands as it is.
+  aside(scene,camera,read){photo=++views;try{render(scene,camera);read(photo)}finally{over(photo);send(out.take());photo=0}},
   // The two layers of shadows, see nest-shade.js: `movers` says what can move now.
   layers(top,movers){
    layers={movers,stale:true,last:[],scene:s=>s===top};
@@ -395,11 +391,11 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
    },end(){if(stores.delete(had))drop(had.id)}}
   },
   dispose(){
-   if(closed)return;closed=true;out.take();paper?.end();
+   if(closed)return;closed=true;out.take();if(canvas.view===view)canvas.view=0;
    const ids=[...[...stages.values()].map(s=>s.things),looks,shapes,pictures,stages,stores].flatMap(m=>[...m.values()].map(q=>q.id));
    out.begin(parts.drop);out.int(...ids);out.end();
    // Turn 0 is the end of this view.
-   out.begin(parts.frame);out.int(view,0,0,0,0,0,0,0);out.end();send(out.take());for(const m of [shapes,looks,pictures,stages,stores])m.clear()
+   over(view);send(out.take());for(const m of [shapes,looks,pictures,stages,stores])m.clear()
   },
   forceContextLoss:nothing
  };
@@ -410,22 +406,58 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
 const speaks=()=>+(/\bAnh3Unity\/(\d+)/.exec(globalThis.navigator?.userAgent||'')?.[1]||0);
 export const unityPort=()=>{const p=globalThis.anh3Unity;return typeof p?.postMessage==='function'&&speaks()===language?p:null};
 
-// A picture for the page itself, such as a photo or a card in the shop, is drawn by the page.
+// A picture for the page itself, such as a photo: Unity draws it and the page gets its dots.
 // `like` is the renderer that stands for Unity. Call dispose() on the answer when it is used.
 export function printer(like,canvas,w,h){
- const r=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true}),map=r.shadowMap;
- r.toneMapping=like.toneMapping;r.toneMappingExposure=like.toneMappingExposure;map.enabled=like.shadowMap.enabled;map.type=like.shadowMap.type;r.setSize(w,h,false);
- return {render:(scene,camera)=>r.render(scene,camera),dispose(){r.dispose();r.forceContextLoss()}}
+ canvas.width=w;canvas.height=h;const pen=canvas.getContext('2d'),image=pen.createImageData(w,h);
+ return {render(scene,camera){like.aside(scene,camera,view=>{if(unityPort().look(view,w,h,image.data.buffer))pen.putImageData(image,0,0)})},dispose(){}}
 }
 
-// Lets the graphics chip of the page make one picture, `make(renderer)`, and hands it over
-// as plain numbers: what shiny things reflect is blurred by three.js itself.
-export function baked(make){
- const r=new T.WebGLRenderer({canvas:document.createElement('canvas')});
- try{
-  const target=make(r),{width,height}=target,list=new Uint16Array(width*height*4);
-  r.readRenderTargetPixels(target,0,0,width,height,list);target.dispose();
-  const texture=new T.DataTexture(list,width,height,T.RGBAFormat,T.HalfFloatType,T.CubeUVReflectionMapping,T.ClampToEdgeWrapping,T.ClampToEdgeWrapping,T.LinearFilter,T.LinearFilter);
-  texture.needsUpdate=true;return {texture,dispose(){texture.dispose()}}
- }finally{r.dispose();r.forceContextLoss()}
+// What shiny things reflect, without a graphics chip: the picture that PMREMGenerator of three.js
+// makes of a ball of sky and a few bright panes, worked out dot by dot. `sky(y)` puts the colour
+// at a height from -1 to 1 into a list, a pane is {at,wide,tall,ink}.
+const spread=[.125,.215,.35,.446,.526,.582];
+export function shine(sky,panes,soft=.03){
+ const most=8,width=768,height=1024,out=new Uint16Array(width*height*4),half=T.DataUtils.toHalfFloat,c=[0,0,0],one=half(1);
+ const flat=panes.map(({at,wide,tall,ink})=>{const n=at.clone().normalize(),x=new T.Vector3(0,1,0).cross(n).normalize(),y=n.clone().cross(x);return {n,x,y,far:at.length(),w:wide/2,h:tall/2,ink}});
+ // How much of a blurred step lies on this side: close to the bell curve, and cheap.
+ const step=v=>{const t=1/(1+.33267*Math.abs(v)),d=.3989423*Math.exp(-v*v/2)*t*(.4361836+t*(-.1201676+.937298*t));return v>0?1-d:d};
+ // The sky, blurred along the height.
+ const rows=new Float32Array(513*3);
+ function blurSky(s){for(let i=0;i<=512;i++){const a=(i/512-.5)*Math.PI;let r=0,g=0,b=0,sum=0;for(let k=-8;k<=8;k++){const w=Math.exp(-k*k/8);let q=a+k*s/2;if(q>Math.PI/2)q=Math.PI-q;else if(q<-Math.PI/2)q=-Math.PI-q;sky(Math.sin(q),c);r+=c[0]*w;g+=c[1]*w;b+=c[2]*w;sum+=w}rows[i*3]=r/sum;rows[i*3+1]=g/sum;rows[i*3+2]=b/sum}}
+ function dot(x,y,z,s){
+  const a=(Math.asin(y)/Math.PI+.5)*512,i=Math.min(511,a|0),f=a-i,o=i*3;c[0]=rows[o]+(rows[o+3]-rows[o])*f;c[1]=rows[o+1]+(rows[o+4]-rows[o+1])*f;c[2]=rows[o+2]+(rows[o+5]-rows[o+2])*f;
+  for(const p of flat){
+   const n=x*p.n.x+y*p.n.y+z*p.n.z;if(n<=.05)continue;const k=p.far/n,u=(x*p.x.x+y*p.x.y+z*p.x.z)*k,v=(x*p.y.x+y*p.y.y+z*p.y.z)*k,su=s*p.far,e=3.5*su;if(Math.abs(u)>p.w+e||Math.abs(v)>p.h+e)continue;
+   const t=(step((u+p.w)/su)-step((u-p.w)/su))*(step((v+p.h)/su)-step((v-p.h)/su));c[0]+=(p.ink[0]-c[0])*t;c[1]+=(p.ink[1]-c[1])*t;c[2]+=(p.ink[2]-c[2])*t
+  }
+ }
+ // A blur as wide as half the sky is a sum over all of it: over a few hundred spots.
+ const spots=[];
+ function look(){
+  for(let face=0;face<6;face++)for(let j=0;j<8;j++)for(let i=0;i<8;i++){const q=sides[face],u=(i+.5)/4-1,v=(j+.5)/4-1,x=q[0]+q[3]*u+q[6]*v,y=q[1]+q[4]*u+q[7]*v,z=q[2]+q[5]*u+q[8]*v,l=1/Math.sqrt(1+u*u+v*v);dot(x*l,y*l,z*l,.12);spots.push(x*l,y*l,z*l,c[0]*l*l*l,c[1]*l*l*l,c[2]*l*l*l,l*l*l)}
+ }
+ const reach=new Float32Array(1025);
+ function widen(s){if(!spots.length){blurSky(.12);look()}for(let i=0;i<=1024;i++){const a=Math.acos(1-i/512);reach[i]=a>3*s?0:Math.exp(-.5*a*a/(s*s-.0144))*(a>.01?a/Math.sin(Math.min(a,3)):1)}}
+ function wide(x,y,z){
+  let r=0,g=0,b=0,sum=0;
+  for(let i=0;i<spots.length;i+=7){const w=reach[((1-x*spots[i]-y*spots[i+1]-z*spots[i+2])*512+.5)|0];if(w>0){r+=spots[i+3]*w;g+=spots[i+4]*w;b+=spots[i+5]*w;sum+=spots[i+6]*w}}
+  c[0]=r/sum;c[1]=g/sum;c[2]=b/sum
+ }
+ // Every side: its middle, the way along a row and the way to the next row.
+ const sides=[[1,0,0,0,0,1,0,1,0],[0,1,0,-1,0,0,0,0,-1],[0,0,1,-1,0,0,0,1,0],[-1,0,0,0,0,-1,0,1,0],[0,-1,0,-1,0,0,0,0,1],[0,0,-1,1,0,0,0,1,0]];
+ // The six sides of every size, laid out as the shaders of three.js look them up.
+ for(let i=0,lod=most;i<most-4+1+spread.length;i++,lod=Math.max(4,lod-1)){
+  const size=1<<lod,s=Math.hypot(soft,i===0?0:i>most-4?spread[i-(most-4)-1]:1/size),texel=1/(size-2),x0=3*size*(i>most-4?i-(most-4):0),y0=4*((1<<most)-size);if(i>5)widen(s);else blurSky(s);
+  for(let face=0;face<6;face++){
+   const X=x0+(face%3)*size,Y=y0+(face>2?size:0),q=sides[face];
+   for(let row=0;row<size;row++){const v=2*((row+.5)*(1+2*texel)/size-texel)-1,ax=q[0]+q[6]*v,ay=q[1]+q[7]*v,az=q[2]+q[8]*v;let o=((Y+row)*width+X)*4;
+    for(let col=0;col<size;col++,o+=4){
+     const u=2*((col+.5)*(1+2*texel)/size-texel)-1,l=1/Math.sqrt(1+u*u+v*v),x=(ax+q[3]*u)*l,y=(ay+q[4]*u)*l,z=(az+q[5]*u)*l;if(i>5)wide(x,y,z);else dot(x,y,z,s);out[o]=half(c[0]);out[o+1]=half(c[1]);out[o+2]=half(c[2]);out[o+3]=one
+    }
+   }
+  }
+ }
+ const texture=new T.DataTexture(out,width,height,T.RGBAFormat,T.HalfFloatType,T.CubeUVReflectionMapping,T.ClampToEdgeWrapping,T.ClampToEdgeWrapping,T.LinearFilter,T.LinearFilter);
+ texture.needsUpdate=true;return {texture,dispose(){texture.dispose()}}
 }

@@ -25,8 +25,9 @@ public sealed unsafe partial class Page : IDisposable {
         public virtual void Ask(string what, string a, string b, string c, byte[] data) { }   // open, reload, leave, shake, copy, share, save, turn
         public virtual void Type(int how, string text, int from, int to, string kind, int most, string enter, string hint) { }
         public virtual void Message(byte* data, int size) { }                // a message for the painter of 3D views
+        public virtual bool Look(int view, int w, int h, byte* to) => false; // what that painter makes of a view, as plain dots
         public virtual string Keep => null;                                 // the file everything the game remembers is kept in
-        public virtual void Sound(string words, byte[] data) { }
+        public virtual Band Band => null;                                    // the loudspeaker, if there is one
     }
     public sealed class Picture { public int id; public byte[] data; public SKImage image; public long used; public int width, height; }
 
@@ -37,6 +38,7 @@ public sealed unsafe partial class Page : IDisposable {
     readonly ConcurrentDictionary<int, Picture> pictures = new ConcurrentDictionary<int, Picture>(); int pictureNames; long clock;
     public Action<Action> Draw = f => f();       // hands work over to the thread that draws
     public Action<Action> DrawNow = f => f();    // the same, and waits for it
+    public Action Ordered = () => { };           // everything has its place: a new picture may be painted, said by the thread that draws
     public double Now => time.Elapsed.TotalMilliseconds;
     bool closed;
 
@@ -55,7 +57,7 @@ public sealed unsafe partial class Page : IDisposable {
         // ---- drawing
         Add("__pen", (ref Script.Call c) => { var w = Words(ref c, out var n); Draw(() => { fixed (int* p = w) brush.Run(p, n); Free(w); }); });
         Add("__draw", (ref Script.Call c) => { var w = Words(ref c, out var n); Draw(() => { fixed (int* p = w) glass.Take(p, n); Free(w); }); });
-        Add("__order", (ref Script.Call c) => { var w = Words(ref c, out var n); Draw(() => { fixed (int* p = w) glass.Order(p, n); Free(w); }); });
+        Add("__order", (ref Script.Call c) => { var w = Words(ref c, out var n); Draw(() => { fixed (int* p = w) glass.Order(p, n); Free(w); Ordered(); }); });
         Add("__dots", (ref Script.Call c) => { int id = c.Int(0), x = c.Int(1), y = c.Int(2), w = c.Int(3), h = c.Int(4); var to = c.Bytes(5, out _); DrawNow(() => { var s = brush.Get(id); if (s != null) brush.Read(s, x, y, w, h, to); }); });
         Add("__pack", (ref Script.Call c) => { int id = c.Int(0), kind = c.Int(1), q = c.Int(2); byte[] back = null; DrawNow(() => { var s = brush.Get(id); if (s != null) using (var d = s.Picture().Encode(kind == 1 ? SKEncodedImageFormat.Jpeg : kind == 2 ? SKEncodedImageFormat.Webp : SKEncodedImageFormat.Png, q)) back = d.ToArray(); }); c.Return(back ?? new byte[0]); });
         Add("__picture", (ref Script.Call c) => { var id = c.Int(0); var name = c.Text(1); var data = c.Count > 2 ? c.Copy(2) : null; if (data != null && data.Length == 0) data = null; Load(id, name, data); });
@@ -79,7 +81,17 @@ public sealed unsafe partial class Page : IDisposable {
         Add("__save", (ref Script.Call c) => host.Ask("save", c.Text(0), "", "", c.Copy(1)));
         Add("__type", (ref Script.Call c) => host.Type(c.Int(0), c.Text(1), c.Int(2), c.Int(3), c.Text(4), c.Int(5), c.Text(6), c.Text(7)));
         Add("__unity", (ref Script.Call c) => { var p = c.Bytes(0, out var n); host.Message(p, n); });
-        Add("__sound", (ref Script.Call c) => host.Sound(c.Text(0), c.Count < 2 || c.Nothing(1) ? null : c.Copy(1)));
+        Add("__look", (ref Script.Call c) => { var p = c.Bytes(3, out var n); int w = c.Int(1), h = c.Int(2); c.Return(n >= w * h * 4 && host.Look(c.Int(0), w, h, p) ? 1 : 0); });
+        // ---- sound
+        Add("__clock", (ref Script.Call c) => c.Return(host.Band?.Time ?? 0));
+        Add("__samples", (ref Script.Call c) => { var f = host.Band?.Read(c.Int(0), c.Int(1)) ?? new float[0]; var b = new byte[f.Length * 4]; Buffer.BlockCopy(f, 0, b, 0, b.Length); c.Return(b); });
+        Add("__sound", (ref Script.Call c) => {
+            var band = host.Band; if (band == null) return; var w = c.Text(0).Split('|'); var d = c.Nothing(1) ? null : c.Copy(1);
+            if (w[0] == "do") { var l = new double[d.Length / 8]; Buffer.BlockCopy(d, 0, l, 0, d.Length); band.Hear(l); }
+            else if (w[0] == "put") { var f = new float[d.Length / 4]; Buffer.BlockCopy(d, 0, f, 0, d.Length); band.Put(int.Parse(w[1]), f, int.Parse(w[2]), (int)double.Parse(w[3], CultureInfo.InvariantCulture)); }
+            else if (w[0] == "unpack") band.Unpack(int.Parse(w[1]), d); else if (w[0] == "drop") band.Put(int.Parse(w[1]), null, 1, 1);
+        });
+        if (host.Band != null) host.Band.Say = (id, words) => Tell(16, id, words);
         script.Run("globalThis.console={log:(...a)=>print(a.map(String).join(' ')),info(){},debug(){},warn:(...a)=>print(a.map(String).join(' ')),error:(...a)=>__cry(a.map(x=>x&&x.stack||String(x)).join(' ')),table(){},group(){},groupEnd(){},time(){},timeEnd(){},trace(){},assert(){}};", "console.js");
         if (!script.Run(host.File("page.js"), "page.js")) throw new InvalidOperationException("page.js"); door = script.Find("anh3");
     }

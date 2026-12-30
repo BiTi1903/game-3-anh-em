@@ -39,18 +39,15 @@ public sealed class Look : Kept
 // axes, its matrices, its corners. Only the last step of a corner shader turns to Unity.
 public sealed class Painter
 {
-    public struct Frame { public int view, turn, stage, into, side, w, h; public bool flat, shade, shades, clear, anew, layered, smooth; public Rect place; public Matrix4x4 lens, eye; public float near, far, more, glow; }
+    public struct Frame { public int view, turn, stage, into, side, w, h; public bool flat, shade, shades, clear, anew, layered, smooth, drawn; public Matrix4x4 lens, eye; public float more, glow; }
 
     readonly Dictionary<int, Kept> all = new Dictionary<int, Kept>();
     readonly Dictionary<int, string> words = new Dictionary<int, string>();
     readonly Dictionary<string, Recipe> recipes = new Dictionary<string, Recipe>();
     readonly Dictionary<string, Recipe> near = new Dictionary<string, Recipe>();
     public readonly Dictionary<int, Frame> views = new Dictionary<int, Frame>();
-    // The picture of the page that lies behind a view.
-    readonly Dictionary<int, int> backs = new Dictionary<int, int>();
-    public Texture Back(int view) => backs.TryGetValue(view, out int id) ? TextureOf(id) : null;
     public readonly HashSet<string> missing = new HashSet<string>();
-    public int last, drawn, failed; public bool fresh; public Rect page = new Rect(0, 0, 1, 1);
+    public int drawn, failed; public bool fresh;
     readonly Material shadeOne, layer, sky;
     static int Id(string s) => Shader.PropertyToID(s);
     static readonly int modelMatrix = Id("modelMatrix"), modelView = Id("modelViewMatrix"), normalMatrix = Id("normalMatrix_4"), takes = Id("receiveShadow_1"), clipFix = Id("clipFix"), pictureSize = Id("pictureSize"), shadeAt = Id("shadeAt"), shadeSee = Id("shadeSee"), batches = Id("batchingTexture"), pictureId = Id("picture");
@@ -121,10 +118,6 @@ public sealed class Painter
             case 8: Thing.Crowd(ref r, all); break;
             case 9: StageOf(r.Int()).Light(ref r); break;
             case 10: ReadFrame(ref r); break;
-            case 13: backs[r.Int()] = r.Int(); break;
-            // The page starts anew and counts from one again.
-            case 14: foreach (Kept o in all.Values) o.Drop(); all.Clear(); words.Clear(); views.Clear(); backs.Clear(); foreach (Material m in shadeLooks.Values) Toss(m); shadeLooks.Clear(); last = 0; fresh = true; break;
-            case 12: page = new Rect(r.Num(), r.Num(), r.Num(), r.Num()); fresh = true; break;
             case 11: while (r.More) { int id = r.Int(); if (all.Remove(id, out Kept k)) k.Drop(); } break;
             case 16: int word = r.Int(); words[word] = r.Text(); break;
             case 17: Picture.Rows(ref r, all); break;
@@ -134,6 +127,9 @@ public sealed class Painter
         }
     }
 
+    /** The page starts anew and counts from one again. */
+    public void Forget() { foreach (Kept o in all.Values) o.Drop(); all.Clear(); words.Clear(); views.Clear(); foreach (Material m in shadeLooks.Values) Toss(m); shadeLooks.Clear(); fresh = true; }
+
     Stage StageOf(int id) { if (!all.TryGetValue(id, out Kept k)) all[id] = k = new Stage(); return (Stage)k; }
 
     void ReadFrame(ref Reader r)
@@ -141,12 +137,12 @@ public sealed class Painter
         var f = new Frame { view = r.Int(), turn = r.Int() }; int marks = r.Int();
         f.flat = (marks & 1) != 0; f.shade = (marks & 2) != 0; f.shades = (marks & 4) != 0; f.clear = (marks & 8) != 0; f.anew = (marks & 16) != 0; f.layered = (marks & 32) != 0; f.smooth = (marks & 64) != 0;
         f.stage = r.Int(); f.into = r.Int(); f.side = r.Int(); f.w = r.Int(); f.h = r.Int();
-        if (f.turn == 0) { views.Remove(f.view); backs.Remove(f.view); if (last == f.view) last = 0; fresh = true; return; }
-        f.place = new Rect(r.Num(), r.Num(), r.Num(), r.Num()); f.near = r.Num(); f.far = r.Num(); f.more = r.Num(); f.glow = r.Num(); f.lens = r.Matrix(); f.eye = r.Matrix();
+        if (f.turn == 0) { views.Remove(f.view); fresh = true; return; }
+        f.more = r.Num(); f.glow = r.Num(); f.lens = r.Matrix(); f.eye = r.Matrix();
         if (f.into != 0) { Aside(f); return; }
         // A shadow that was asked for by a frame nobody saw is still due.
         if (views.TryGetValue(f.view, out Frame had) && had.shade) { if (!f.shade) f.layered = had.layered; f.shade = true; f.anew |= had.anew; }
-        views[f.view] = f; last = f.view; fresh = true;
+        views[f.view] = f; fresh = true;
     }
 
     // An app may be older than the page. Then the nearest thing it knows stands in.
@@ -479,7 +475,7 @@ public sealed class Painter
         // The colours of a scene are linear, the picture is not.
         var paper = s.behind == 1 ? new Color(Mathf.LinearToGammaSpace(s.back.x), Mathf.LinearToGammaSpace(s.back.y), Mathf.LinearToGammaSpace(s.back.z), 1) : new Color(0, 0, 0, f.clear || aside ? 0 : 1);
         c.ClearRenderTarget(true, true, paper);
-        if (s.behind == 2 && TextureOf(s.backPicture) is Texture t2) { sky.SetTexture(pictureId, t2); sky.SetVector("clip", Clip(true)); c.DrawMesh(Sheet, Matrix4x4.identity, sky, 0, 1); }
+        if (s.behind == 2 && TextureOf(s.backPicture) is Texture t2) { sky.SetTexture(pictureId, t2); sky.SetVector("clip", Clip(true)); c.DrawMesh(Sheet, Matrix4x4.identity, sky, 0, 0); }
         inside = aside && !top; c.SetInvertCulling(inside); foreach (Job j in solid) Do(c, j, view, aside && !top); foreach (Job j in clear) Do(c, j, view, aside && !top); c.SetInvertCulling(false);
     }
     bool inside;

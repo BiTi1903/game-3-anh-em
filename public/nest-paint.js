@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {baked} from './unity-view.js';
+import {shine} from './unity-view.js';
 // Materials and light of Tổ Ấm. Furniture shares one solid and one glass
 // material: roughness, metal and glow come from the vertices. Lamps are painted
 // into a small map of the house, seen from above, so that a room full of lamps
@@ -252,14 +252,16 @@ export const hours={
 };
 // What shiny things reflect: a soft sky, a warm floor and two bright windows.
 export function surroundings(renderer,h=hours.sang,dark=0){
- if(renderer.isUnity)return baked(r=>surroundings(r,h,dark));
- const scene=new T.Scene(),gen=new T.PMREMGenerator(renderer),night=1-.45*dark;
- const ball=new T.SphereGeometry(20,24,16),p=ball.attributes.position,rgb=[],top=new T.Color(h.sky).multiplyScalar(night*1.15),mid=new T.Color(h.low).multiplyScalar(night*1.25),down=new T.Color(h.under).multiplyScalar(night*.8),c=new T.Color();
- for(let i=0;i<p.count;i++){const y=p.getY(i)/20;y>0?c.copy(mid).lerp(top,Math.min(1,y*1.3)):c.copy(mid).lerp(down,Math.min(1,-y*4));rgb.push(c.r,c.g,c.b)}
+ const night=1-.45*dark,top=new T.Color(h.sky).multiplyScalar(night*1.15),mid=new T.Color(h.low).multiplyScalar(night*1.25),down=new T.Color(h.under).multiplyScalar(night*.8),c=new T.Color();
+ const at=y=>y>0?c.copy(mid).lerp(top,Math.min(1,y*1.3)):c.copy(mid).lerp(down,Math.min(1,-y*4)),windows=[[-9,9,8,7,7,7-5*dark],[10,7,-6,5,8,3-2*dark],[2,14,0,8,5,2.4-1.2*dark]];
+ if(renderer.isUnity)return shine((y,to)=>at(y).toArray(to),windows.map(([x,y,z,wide,tall,k])=>({at:new T.Vector3(x,y,z),wide,tall,ink:new T.Color(h.sun).multiplyScalar(k).toArray()})));
+ const scene=new T.Scene(),gen=new T.PMREMGenerator(renderer);
+ const ball=new T.SphereGeometry(20,24,16),p=ball.attributes.position,rgb=[];
+ for(let i=0;i<p.count;i++){at(p.getY(i)/20);rgb.push(c.r,c.g,c.b)}
  ball.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
  scene.add(new T.Mesh(ball,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,toneMapped:false})));
  const pane=(x,y,z,w,t,k)=>{const m=new T.Mesh(new T.PlaneGeometry(w,t),new T.MeshBasicMaterial({color:new T.Color(h.sun).multiplyScalar(k),side:T.DoubleSide,toneMapped:false}));m.position.set(x,y,z);m.lookAt(0,0,0);scene.add(m)};
- pane(-9,9,8,7,7,7-5*dark);pane(10,7,-6,5,8,3-2*dark);pane(2,14,0,8,5,2.4-1.2*dark);
+ for(const w of windows)pane(...w);
  const target=gen.fromScene(scene,.03);gen.dispose();scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});
  return target
 }

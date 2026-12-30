@@ -14,10 +14,13 @@ import {flushPens,sweepPens,sourceOf} from './pen.js';
 import {tick,resting} from './move.js';
 import {touch,finger,wheel,written,key,closed,roll,rolling,tellScrolls,keepInside} from './touch.js';
 import {made} from './url.js';
+import {flushSound,sweepSounds} from './sound.js';
 
 const {app}=web,w=globalThis,jobs=[];
 /** Does something soon, in a turn of its own. */
 export const soon=f=>{jobs.push(f);};
+// What public/unity-view.js finds in place of a graphics chip.
+if(__told('unity'))w.anh3Unity={postMessage:b=>__unity(b),look:(view,W,H,to)=>!!__look(view,W,H,to)};
 app.wake=()=>{};touch.later=soon;
 let paint=true,places=false,frames=0,blink=0,blinkAt=0;
 events.repaint=()=>{paint=true;};events.moved=()=>{paint=true;};
@@ -85,7 +88,7 @@ function show(now){
   if(paint){paint=false;const t=performance.now(),o=send(draw(root,now));app.drawn=(app.drawn||0)+performance.now()-t;flushPens();if(o.n)__draw(o.i,o.n);places=true;}
   if(placed)places=true;
   if(places){places=false;const o=order();__order(o.i,o.n);}
-  if(++frames%240===0){sweepPens();flushPens();}
+  if(++frames%240===0){sweepPens();flushPens();sweepSounds();}
 }
 const wants=()=>paint||places||needs()||!resting()||rolling()||web.wantsFrame()||!!document.focused&&/^(input|textarea)$/.test(document.focused.localName);
 const beat=now=>{tellScrolls();const l=web.takeFrames();for(const f of l)jobs.push(()=>f(now));jobs.push(()=>show(now));};
@@ -97,7 +100,8 @@ function next(){
   const wait=ms<0?1e9:Math.max(.01,ms);return p?-wait:wait;
 }
 const heads=text=>{const i=text.indexOf('\n');return [text.slice(0,i<0?text.length:i),i<0?'':text.slice(i+1)];};
-w.anh3=(kind,id,words,bytes)=>{
+w.anh3=(kind,id,words,bytes)=>{const v=turn(kind,id,words,bytes);flushSound();return v;};
+const turn=(kind,id,words,bytes)=>{
   try{switch(kind){
     case 0:return next();
     case 1:beat(id);return 0;
@@ -116,6 +120,7 @@ w.anh3=(kind,id,words,bytes)=>{
     case 14:{const [x,y,dx,dy]=words.split(',').map(Number);wheel(x,y,dx,dy);return 0;}
     case 15:visualViewport.cover=id;visualViewport.dispatchEvent(new Event('resize'));return 0;
     case 16:app.heard?.(id,words,bytes);return 0;
+    case 17:w.dispatchEvent(new Event('pagehide'));return 0;
   }}catch(x){report(x);}return 0;
 };
 export {app};
