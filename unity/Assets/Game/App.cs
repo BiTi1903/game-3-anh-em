@@ -50,7 +50,7 @@ public sealed class App : MonoBehaviour
 
     public void Open(Test test)
     {
-        this.test = test; one = this; int hz = (int)Math.Round(Screen.currentResolution.refreshRateRatio.value); Application.targetFrameRate = hz > 0 ? hz : 60; QualitySettings.vSyncCount = 0; QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable; Screen.sleepTimeout = SleepTimeout.NeverSleep;
+        this.test = test; one = this; Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None); Application.SetStackTraceLogType(LogType.Warning, StackTraceLogType.None); int hz = (int)Math.Round(Screen.currentResolution.refreshRateRatio.value); Application.targetFrameRate = hz > 0 ? hz : 60; QualitySettings.vSyncCount = 0; QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable; Screen.sleepTimeout = SleepTimeout.NeverSleep;
         cores = SystemInfo.processorCount.ToString(); memory = Math.Max(1, Mathf.RoundToInt(SystemInfo.systemMemorySize / 1024f)).ToString();
         painter = Make(); copy = new Material(Resources.Load<Shader>("Tools/Copy")); pane = new Material(Resources.Load<Shader>("Tools/Pane")); Pipe.draw = Draw; Bag.Open(); Phone.Open(); edge = test == null ? Phone.Edge() : default;
         width = test?.w ?? Screen.width; height = test?.h ?? Screen.height; ratio = test?.ratio ?? Phone.Ratio(); tale = new Tale { app = this, keep = test != null ? test.keep : Phone.Keep() + "/game.keep", agent = $"Mozilla/5.0 (Linux; Android {Phone.Version()}; {SystemInfo.deviceModel}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36 Anh3Android/4.0.0 Anh3Unity/2" };
@@ -116,7 +116,14 @@ public sealed class App : MonoBehaviour
     }
 
     // ---- every picture ---------------------------------------------------------------------
-    void Update() { Step(); }
+    void Update()
+    {
+        Step(); if (steps == null) return;
+        // A test build says how it is getting on.
+        float now = Time.realtimeSinceStartup; pace++; worst = Mathf.Max(worst, Time.unscaledDeltaTime); if (now < told + 5) return;
+        Debug.Log($"PACE {now:0} s: {pace / (now - told):0.0} updates each second, longest {worst * 1000:0} ms, {painter.drawn} draws, waiting: {said.Count} words, {strokes.Count} strokes, {scenes.Count} scenes"); told = now; pace = 0; worst = 0;
+    }
+    float told, worst; int pace;
     public void Step()
     {
         while (later.TryDequeue(out Action f)) try { f(); } catch (Exception e) { Debug.LogException(e); }

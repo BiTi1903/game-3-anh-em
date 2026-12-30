@@ -67,7 +67,7 @@ public sealed unsafe partial class Page : IDisposable {
         Add("__keep", (ref Script.Call c) => { var k = c.Text(0); if (c.Nothing(1)) kept.Remove(k); else kept[k] = c.Text(1); keptChanged = true; });
         // ---- the net
         Add("__fetch", (ref Script.Call c) => Fetch(c.Int(0), c.Text(1), c.Text(2), c.Text(3), c.Nothing(4) ? null : c.Copy(4)));
-        Add("__file", (ref Script.Call c) => { int id = c.Int(0); string name = c.Text(1), url = c.Text(2); Task.Run(() => { var d = host.File(name); if (d != null) Tell(3, id, "200|OK\n{}", d); else Fetch(id, "GET", url, "{}", null); }); });
+        Add("__file", (ref Script.Call c) => { int id = c.Int(0); string name = c.Text(1), url = c.Text(2); Task.Run(() => { byte[] d = null; try { d = host.File(name); } catch (Exception e) { host.Say("no file " + name + " " + e.Message, true); } if (d != null) Tell(3, id, "200|OK\n{}", d); else Fetch(id, "GET", url, "{}", null); }); });
         Add("__drop", (ref Script.Call c) => { if (going.TryRemove(c.Int(0), out var s)) s.Cancel(); });
         Add("__line", (ref Script.Call c) => Line(c.Int(0), c.Text(1), c.Text(2)));
         Add("__say", (ref Script.Call c) => { if (lines.TryGetValue(c.Int(0), out var l)) l.out_.Enqueue(c.Nothing(1) ? (WebSocketMessageType.Binary, c.Copy(2)) : (WebSocketMessageType.Text, Encoding.UTF8.GetBytes(c.Text(1)))); if (l != null) l.more.Release(); });

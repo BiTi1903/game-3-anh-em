@@ -8,7 +8,8 @@ import {homeSave} from './home.mjs';
 
 const into=resolve(process.argv[2]||'unity/Look'),wanted=process.argv.slice(3),begin=save=>`{const late=${Date.parse('2026-06-10T03:00:00Z')}-Date.now(),real=Date.now.bind(Date);Date.now=()=>real()+late}
 localStorage.setItem('anh3.d1.local.v1',${JSON.stringify(JSON.stringify(save))});
-await until(()=>find('#nest')&&!find('#islandLoad'),60000);await wait(1500);
+const told=setInterval(()=>{const l=find('#islandLoad');print('AT '+Math.round(__now()/1000)+' s, lobby '+!!find('#nest')+', '+(l?l.textContent.trim().slice(0,90):'open'))},5000);
+await until(()=>find('#nest')&&!find('#islandLoad'),240000);clearInterval(told);await wait(1500);
 const shut=async()=>{for(let i=0;i<3;i++){const c=[...document.querySelectorAll('.nestSheet [data-do=close],dialog[open] [data-close],.nsSheet [data-do=shut],.nsAsk [data-do=shut]')].filter(shows);if(!c.length)break;c.at(-1).click();await wait(250)}};
 const home=async()=>{await tap('#nest');await until(()=>find('.nsDock button'),90000);await until(()=>!find('.nestDoor'),120000);await wait(2500);await shut();await wait(300)};
 const air=async(hour,sky,season,ms=2500)=>{const s=nestUI.scene;s.setAir({hour,sky,season},{now:true});s.flush();await wait(ms)};
@@ -29,7 +30,7 @@ await beast(3125000,'whale','ca-voi');await beast(1669000,'dragon','rong')`],
  'thoi-trang':['412x915@2 ?may=1 200',homeSave(9),`await tap('#lobby [data-act="dress"]');await until(()=>find('.mirror canvas'),60000);await wait(5000);await shot('thoi-trang')`],
  ngang:['915x412@2 ?may=1 300',homeSave(9),`await shot('ngang-sanh');await home();await shot('ngang-nha');await tap('[data-mode=deco]');await wait(700);await shot('ngang-trang-tri')`]
 };
-export const words=async name=>{const [head,save,what]=steps[name];return `// ${head}\n${await readFile(join(import.meta.dirname,'../desk/steps.js'),'utf8')}\n(async()=>{try{\n${begin(save)}${what}\n}catch(x){console.error('steps',x)}__copy('desk-end')})();\n`};
+export const words=async name=>{const [head,save,what]=steps[name];return `// ${head}\n${await readFile(join(import.meta.dirname,'../desk/steps.js'),'utf8')}\n(async()=>{try{\n${begin(save)}${what}\n}catch(x){console.error('steps',x);await shot('hong')}__copy('desk-end')})();\n`};
 // On an emulator a real finger presses now and then, sent by unity/tools/try.mjs.
 steps.emulator=['412x915@2 ?may=1 600',homeSave(9),`const hand=async(q,ms=1500)=>{const [x,y]=middle(await until(()=>shows(find(q))&&find(q)));__copy('desk-hand|tap|'+x+'|'+y);await wait(ms)};
 print('SIZE '+innerWidth+' '+innerHeight+' '+devicePixelRatio+' cores '+navigator.hardwareConcurrency);await wait(4000);await shot('1-sanh');
