@@ -1,14 +1,14 @@
 // The piece in hand: taking it, trying it, turning and sizing it, buying it and putting it away.
-import {seamless} from './nest-basins.js?v=d1e28a738c6e';
-import {isStair,items} from './nest-data.js?v=d1e28a738c6e';
-import {most,addItem,kindAt,storePieces,fromStore,lotOf,placed,wallHigh} from './nest-rules.js?v=d1e28a738c6e';
-import {inRoom,lent} from './nest-orders.js?v=d1e28a738c6e';
-import {isPrize,mayBuy,placeOf} from './nest-ladder.js?v=d1e28a738c6e';
-import {carry,hangUp,headOf,onCeiling,openSpot,openTop,openWall,ridersOf,settle,spotOf,takeDown,trouble,vehicleFloor,stairFloor} from './nest-hands.js?v=d1e28a738c6e';
-import * as view from './nest-view.js?v=d1e28a738c6e';
-import {clearFront} from './nest-fronts.js?v=d1e28a738c6e';
-import {overgrown} from './nest-ways.js?v=d1e28a738c6e';
-import {extend,isRow,swing} from './nest-rows.js?v=d1e28a738c6e';
+import {seamless} from './nest-basins.js?v=0b55d49f527a';
+import {isStair,items} from './nest-data.js?v=0b55d49f527a';
+import {most,addItem,kindAt,storePieces,fromStore,lotOf,placed,wallHigh} from './nest-rules.js?v=0b55d49f527a';
+import {inRoom,lent} from './nest-orders.js?v=0b55d49f527a';
+import {isPrize,mayBuy,placeOf} from './nest-ladder.js?v=0b55d49f527a';
+import {carry,hangUp,headOf,onCeiling,openSpot,openTop,openWall,ridersOf,settle,spotOf,takeDown,trouble,vehicleFloor,stairFloor} from './nest-hands.js?v=0b55d49f527a';
+import * as view from './nest-view.js?v=0b55d49f527a';
+import {clearFront} from './nest-fronts.js?v=0b55d49f527a';
+import {overgrown} from './nest-ways.js?v=0b55d49f527a';
+import {extend,isRow,swing} from './nest-rows.js?v=0b55d49f527a';
 
 // What changes the building around it: stairs open the floor above, a pool without a rim opens the railing.
 const reshapes=it=>isStair(it.id)||it.f>0&&seamless(it.id);

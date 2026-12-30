@@ -1,4 +1,4 @@
-import {items} from './nest-data.js?v=d1e28a738c6e';
+import {items} from './nest-data.js?v=0b55d49f527a';
 // A home with all its lamps off. The furniture goes dark by itself, see `off` in
 // nest-scene.js. What is built in follows it here: windows, towers, the gate, the lamps
 // along the way and their light on the ground. Nothing is stored for it.

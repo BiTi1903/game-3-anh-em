@@ -1,22 +1,22 @@
 // Eggs, the pet book and expeditions.
-import {button,span,timer} from './farm-controls.js?v=d1e28a738c6e';
-import {holdNote,hungerTag} from './pet-care.js?v=d1e28a738c6e';
-import {serverNow} from './clock.js?v=d1e28a738c6e';
-import {amount as resource} from './resources.js?v=d1e28a738c6e';
-import {hatchEgg} from './hatch-egg.js?v=d1e28a738c6e';
-import {eggName} from './discoveries.js?v=d1e28a738c6e';
+import {button,span,timer} from './farm-controls.js?v=0b55d49f527a';
+import {holdNote,hungerTag} from './pet-care.js?v=0b55d49f527a';
+import {serverNow} from './clock.js?v=0b55d49f527a';
+import {amount as resource} from './resources.js?v=0b55d49f527a';
+import {hatchEgg} from './hatch-egg.js?v=0b55d49f527a';
+import {eggName} from './discoveries.js?v=0b55d49f527a';
 import {
  away,canBreed,crops,eggs,habitats,homeFor,levels,mastery,mealGain,parentsNeeded,petHunger,petPace,petStage,points,pointsText,routes,routeSeconds,
  routeStars,shiftFor,tend
-} from './farm.js?v=d1e28a738c6e';
-import {trialProgress} from './pet-trials.js?v=d1e28a738c6e';
-import {glyph,rewardTap} from './scene-ui.js?v=d1e28a738c6e';
-import {landmark} from './orchard.js?v=d1e28a738c6e';
-import {petGrade,petGrades,petSkill,skillRoles,traits} from './pet-traits.js?v=d1e28a738c6e';
-import {mystery,reachesEggs} from './mystery-egg.js?v=d1e28a738c6e';
-import {eggStage,mysteryCard,mysteryGuide} from './mystery-panel.js?v=d1e28a738c6e';
-import {confirmPurchase} from './purchase.js?v=d1e28a738c6e';
-import {cloudEgg,icon} from './farm-shared.js?v=d1e28a738c6e';
+} from './farm.js?v=0b55d49f527a';
+import {trialProgress} from './pet-trials.js?v=0b55d49f527a';
+import {glyph,rewardTap} from './scene-ui.js?v=0b55d49f527a';
+import {landmark} from './orchard.js?v=0b55d49f527a';
+import {petGrade,petGrades,petSkill,skillRoles,traits} from './pet-traits.js?v=0b55d49f527a';
+import {mystery,reachesEggs} from './mystery-egg.js?v=0b55d49f527a';
+import {eggStage,mysteryCard,mysteryGuide} from './mystery-panel.js?v=0b55d49f527a';
+import {confirmPurchase} from './purchase.js?v=0b55d49f527a';
+import {cloudEgg,icon} from './farm-shared.js?v=0b55d49f527a';
 
 export function farmNursery(app){
  const {

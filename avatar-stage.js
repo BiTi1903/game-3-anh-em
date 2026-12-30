@@ -1,13 +1,13 @@
-import {showScenery} from './fashion-scenes.js?v=d1e28a738c6e';
-import {present} from './frame-meter.js?v=d1e28a738c6e';
-import * as T from './three.module.min.js?v=d1e28a738c6e';
-import {petAction,petBounds} from './pets.js?v=d1e28a738c6e';
-import {petGrade} from './pet-traits.js?v=d1e28a738c6e';
-import {studio} from './models.js?v=d1e28a738c6e';
-import {frameBudget} from './frame-budget.js?v=d1e28a738c6e';
-import {rendererFor,software,constrained,softwareDriver,highRefreshCap,fineness,pictureLook} from './render.js?v=d1e28a738c6e';
-import {idleSlot} from './render-idle.js?v=d1e28a738c6e';
-import {arrive,interacting,whenCalm} from './calm.js?v=d1e28a738c6e';
+import {showScenery} from './fashion-scenes.js?v=0b55d49f527a';
+import {present} from './frame-meter.js?v=0b55d49f527a';
+import * as T from './three.module.min.js?v=0b55d49f527a';
+import {petAction,petBounds} from './pets.js?v=0b55d49f527a';
+import {petGrade} from './pet-traits.js?v=0b55d49f527a';
+import {studio} from './models.js?v=0b55d49f527a';
+import {frameBudget} from './frame-budget.js?v=0b55d49f527a';
+import {rendererFor,software,constrained,softwareDriver,highRefreshCap,fineness,pictureLook} from './render.js?v=0b55d49f527a';
+import {idleSlot} from './render-idle.js?v=0b55d49f527a';
+import {arrive,interacting,whenCalm} from './calm.js?v=0b55d49f527a';
 
 // Clothes are tried on without the pet: it stands in front of them and makes
 // the player small. Slot 32 holds the pet.

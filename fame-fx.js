@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=d1e28a738c6e';
+import * as T from './three.module.min.js?v=0b55d49f527a';
 // Light and everything that floats in Sảnh Danh Vọng. Each effect is one draw:
 // the movement happens on the GPU, from a clock that all of them share.
 const tau=Math.PI*2,canvas=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return c};
