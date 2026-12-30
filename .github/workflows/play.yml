@@ -1,0 +1,67 @@
+name: Google Play bundle
+# Run by hand on main it signs with the owner's key. On a pull request it only
+# proves that the app builds and opens, with a key made up for that run.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['android/**', '.github/workflows/play.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    if: github.repository_id == '1501626287'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the Android platform and bundletool
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platforms;android-36' 'build-tools;35.0.0' > /dev/null
+          curl -fsSL -o "$RUNNER_TEMP/bundletool.jar" https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          echo "675786493983787ffa11550bdb7c0715679a44e1643f3ff980a529e9c822595c  $RUNNER_TEMP/bundletool.jar" | sha256sum -c -
+      - name: Owner's signing key
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          KEYSTORE: ${{ secrets.ANH3_KEYSTORE_B64 }}
+          PASS: ${{ secrets.ANH3_STORE_PASS }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/main || { echo "::error::Chạy trên nhánh main."; exit 1; }
+          test -n "$KEYSTORE" && test -n "$PASS" || { echo "::error::Thiếu ANH3_KEYSTORE_B64 hoặc ANH3_STORE_PASS trong Settings > Secrets."; exit 1; }
+          base64 -d <<< "$KEYSTORE" > "$RUNNER_TEMP/key.p12"
+      - name: Throwaway key
+        if: github.event_name == 'pull_request'
+        run: keytool -genkeypair -storetype PKCS12 -keystore "$RUNNER_TEMP/key.p12" -storepass throwaway -alias dao-bi-an -keyalg RSA -keysize 2048 -validity 30 -dname CN=test
+      - name: Build
+        env:
+          ANH3_VARIANT: play
+          ANH3_HOST: biti1903.github.io
+          ANH3_PATH: /dao-bi-an/
+          ANH3_KEYSTORE: ${{ runner.temp }}/key.p12
+          ANH3_STORE_PASS: ${{ github.event_name == 'pull_request' && 'throwaway' || secrets.ANH3_STORE_PASS }}
+          # Only when the key has a password of its own.
+          ANH3_KEY_PASS: ${{ github.event_name != 'pull_request' && secrets.ANH3_KEY_PASS || '' }}
+          # The key of the 3.5.3 bundle (code 14), so an update is never signed with another.
+          ANH3_CERT: ${{ github.event_name != 'pull_request' && '255907871ab786e74896144b3b6cf73a71f1e692876e7208b041e643c4e71a2b' || '' }}
+        run: |
+          export ANH3_CODE=$((100 + GITHUB_RUN_NUMBER)) BUNDLETOOL_JAR="$RUNNER_TEMP/bundletool.jar"
+          bash android/build.sh
+          rm -f "$ANH3_KEYSTORE"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ${{ github.event_name == 'pull_request' && 'ban-thu-khong-dang-duoc' || 'dao-bi-an-google-play' }}
+          path: android/build/dao-bi-an-play.*
+          if-no-files-found: error
+          retention-days: 14
+      - name: Open it on an Android 16 emulator
+        if: github.event_name == 'pull_request'
+        run: bash android/try.sh android/build/dao-bi-an-play.apk "$RUNNER_TEMP/shots"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: github.event_name == 'pull_request' && !cancelled()
+        with:
+          name: anh-may-ao
+          path: ${{ runner.temp }}/shots
+          retention-days: 14

@@ -59,7 +59,7 @@ export function switchDraft(input,drafts,{key,hint,room}){
  input.placeholder=hint;
  return prev!==key
 }
-export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,older,currentRoom,displayName,lobbyOpen}){
+export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,older,about,currentRoom,displayName,lobbyOpen}){
  const roots=Object.keys(slots).map(id=>document.getElementById(id)).filter(Boolean);
  const toggle=document.createElement('button');
  toggle.id='gameChatToggle';toggle.type='button';
@@ -97,7 +97,7 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
  }
  function notify(msg){
   if(!msg||!panel.hidden||lobbyOpen?.()||document.hidden||msg.emote==='invite')return;
-  if(document.querySelector('#roomNotice[open],#friendPicker[open],#stickerBook[open]'))return;
+  if(document.querySelector('#roomNotice[open],#friendPicker[open],#stickerBook[open],#safetyDesk[open]'))return;
   if(msg.from!==me&&(quiet||msg.target&&msg.target!==me))return;
   const host=popHost();
   if(pop.parentNode!==host)host.append(pop);
@@ -114,7 +114,7 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
   clearTimeout(hideTimer);hideTimer=setTimeout(()=>pop.hidden=true,5500)
  }
  feed.dataset.empty=offline?'Chỉ hiện trên máy này':'Gửi lời chào đầu tiên';
- const render=chatFeed(feed,currentRoom,m=>{close();accept(m)},older);
+ const render=chatFeed(feed,currentRoom,m=>{close();accept(m)},older,about);
  const draw=force=>render(history,me,input.dataset.channel,force);
  const fit=fitChat(panel,()=>!panel.hidden,feed);
  const line=on=>panel.classList.toggle('line',on);
@@ -149,7 +149,7 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
  $('.gcWrite').onclick=()=>{expand();input.focus({preventScroll:true})};
  $('.gcClose').onclick=()=>{tone('chatClose');close()};
  document.addEventListener('pointerdown',e=>{
-  if(!panel.hidden&&!panel.contains(e.target)&&!toggle.contains(e.target)&&!e.target.closest('#stickerBook,[data-farm=back],[data-farm=exit],[data-reef=exit]')){
+  if(!panel.hidden&&!panel.contains(e.target)&&!toggle.contains(e.target)&&!e.target.closest('#stickerBook,#safetyDesk,[data-farm=back],[data-farm=exit],[data-reef=exit]')){
    close();
    if(!timed.includes(game))return;
    // The touch that puts the chat away must not also shoot, place or play.

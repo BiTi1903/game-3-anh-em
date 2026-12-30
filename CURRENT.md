@@ -23,6 +23,7 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 - Cửa hàng nạp tiền có sẵn nhưng chỉ hiện khi chủ game bấm **Mở bán** trong admin.
 
 ## Đang làm
+- Lên Google Play bằng app hiện tại trước, rồi dựng thử một nhà Tổ Ấm bằng Unity để so (chủ game chọn 30/12/2026). Chủ game đã có tệp 3.5.3 (mã 14), bản này chưa ẩn Tiến lên và cửa hàng nạp. Chờ chủ game: khóa của tệp 3.5.3 trong GitHub Secrets, 12 người thử, hỏi giấy phép game.
 - Cần thử hai máy chơi cùng lúc trên mạng di động, đặc biệt là hành khách và việc nhường ghế. Màn Android mới cần ký bằng khóa gốc trước khi thay APK 3.5.1.
 
 ## Lỗi và giới hạn đã biết
@@ -58,6 +59,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Báo cáo và chặn người chơi, mục Báo cáo trong admin, bản Google Play nhắm Android 16 không có Tiến lên và cửa hàng nạp (PR 186). Chưa thử trên điện thoại thật.
 - Tổ Ấm: sửa theo báo cáo hiệu suất, góc Tổng quát đứng yên nhẹ hơn khoảng bốn lần trên máy không có card đồ họa, ngắm thú và Ngắm trời giữ 20 khung mỗi giây, thú xa nhẹ hơn trên card đồ họa (PR 184). Chưa thử trên điện thoại thật.
 - Tổ Ấm: sửa theo báo cáo đồ họa 30/12, chủ yếu cho máy không có card đồ họa: ảnh chụp đêm, mưa trong phòng, bật tắt đèn, thú bay, bóng đồ (PR 183). Chưa thử trên điện thoại thật.
 - Tổ Ấm: mười hai chòm sao nằm thật trong không gian quanh đảo, chạm vào hoặc bấm **Thêm → Ngắm chòm sao** để camera tới xem (PR 185). Chưa thử trên điện thoại thật.
@@ -84,10 +86,6 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Tổ Ấm: xuống xe hiện hai nút **Về chỗ cũ** và **Để tại đây**. Khách lái xong, kể cả khi tới cầu, thì xe tự về chỗ cũ (PR 142). Chưa thử bằng hai máy thật.
 - Tổ Ấm: giữ sẵn bóng đồ đứng yên, bóng nắng sâu hơn, Pet và bạn bè có bóng, bảng **Thêm** và dụng cụ xây xếp lại (PR 140). Chưa đo trên điện thoại thật và máy có card đồ họa.
 - Đã đối chiếu 32 mục và phần hiệu suất trong ba báo cáo ngày 28/12, sửa các mục đúng (PR 139). Tổ Ấm trên máy không có GPU đi và xoay mượt gần gấp đôi, vào nhà nhanh hơn. Chưa thử trên điện thoại thật.
-- Nâng cấp trang trí: món 2, 3 sao ở Tổ Ấm, đồ bể cá, công trình Đảo Pet và chậu cây đổi hẳn vẻ ngoài theo cấp, giá nâng sao giảm. Xe nâng sao đính bạc, vàng, đá quý trên thân, bỏ vòng dưới gầm. Chưa đo độ mượt trên điện thoại thật.
-- Đảo Pet: hết lộ khung, chớp giật, xem [pet.md](docs/modules/pet.md). Gói tải trọn bộ nặng thêm khoảng 15 MB. Chưa thử trên điện thoại thật.
-- Tổ Ấm: đồ đạc cả nhà vẽ gộp, từ hơn 900 lượt vẽ còn khoảng 120, hình giữ nguyên. Chưa đo trên điện thoại thật.
-- Tổ Ấm: sửa theo bản review, thưởng 3 sao mỗi bài đàn, cúp Nhà đẹp, tiệc không mất khi chủ nhà ra ngoài, cho riêng khách dùng đồ. Chưa thử trên điện thoại thật.
 - Tổ Ấm: tầng 4, sân thượng tám kiểu lan can, bốn hồ vô cực mới, chòi kính, rạp phim, đài ngắm sao, tháp ly, đèn rọi trời. Chưa đo sân đầy đồ trên điện thoại thật.
 - Tổ Ấm: **Thêm → Tiệc Tổ Ấm** có sáu gói theo phẩm, năm gói có sân khấu trước cổng, nút Vui cho khách, bàn điều khiển cho chủ nhà (PR 181). Giá là số tạm. Chưa nghe nhạc tiệc bằng tai và chưa thử bằng hai điện thoại thật.
 - Tổ Ấm: khách thả tim cho nhà đẹp, bảng xếp hạng tuần ở nút cúp, ba nhà đầu đeo cúp tuần sau. Chưa thử trên điện thoại thật.

@@ -334,3 +334,19 @@ body[data-room-voice=mic] #gameChatToggle.inRoom::after{
 .guard .gdSheet{position:relative}
 .guard .gdTalk{position:absolute;top:10px;right:10px}
 .guard .gdTalk #gameChatToggle{width:44px}
+/* The name over a message opens the window to report or block that player. */
+:is(#plazaChat .plazaFeed,#gameChat .gcFeed) .pMsg .pWho{display:flex;align-items:center;gap:6px;max-width:100%;min-height:28px;margin:-4px 0 -2px;padding:0;border:0;background:none;box-shadow:none;text-align:left}
+.pMsg .pWho b{overflow-wrap:anywhere}
+.pMsg .pWho i{flex:none;padding:0 6px;border-radius:9px;background:#ffffff2b;color:#fff;font:850 14px/18px Nunito}
+#onlineBar .fRow .fMore{flex:none;min-width:36px;padding:0;background:#ffffff24;color:#fff;font-size:18px;line-height:1}
+#onlineBar .fBlocked{display:block;width:100%;min-height:36px;border-radius:12px;background:#ffffff1c;color:#fff;font:750 13px Nunito}
+#safetyDesk{width:min(390px,94vw);max-height:94dvh;overflow:auto}
+#safetyDesk .body{padding:14px;color:var(--ui-text)}
+#safetyDesk p{margin:10px 2px 0;font:650 14px/1.45 Nunito;text-align:left}
+#safetyDesk blockquote{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:var(--ui-soft);font:650 14px/1.4 Nunito;overflow-wrap:anywhere;text-align:left}
+.safetyActs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.safetyList{display:grid;gap:7px}
+#safetyDesk :is(.safetyActs,.safetyList) button{min-height:44px;padding:6px 12px;border-radius:13px;font:850 14px Nunito}
+#safetyDesk .red{background:#c62f4b;color:#fff;border-color:#8f1b33}
+.safetyList>div{display:flex;align-items:center;gap:8px;padding:4px 5px 4px 12px;border-radius:13px;background:var(--ui-soft)}
+.safetyList>div b{flex:1;min-width:0;overflow-wrap:anywhere;text-align:left}

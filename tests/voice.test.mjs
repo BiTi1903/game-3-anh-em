@@ -65,3 +65,18 @@ test('The room never echoes speech or accepts an expired seat or a forged speake
  assert.equal(peers[1].readyState,3);
  assert.equal(peers[0].messages.length,1)
 });
+
+test('Two people kept apart by a block never hear each other, and the rest of the room does',async()=>{
+ const seats=[['1111111111',[]],['2222222222',['1111111111']],['3333333333',[]]];
+ const peers=seats.map(([id,apart],slot)=>{
+  const seat={id,apart,slot,key:'arena',checked:Date.now()};
+  return {readyState:1,got:0,deserializeAttachment:()=>seat,send(){this.got++},close(){}}
+ });
+ const api=new RoomVoice({getWebSockets:()=>peers},{DB:{}}),packet=()=>new Uint8Array(1281).buffer;
+ await api.webSocketMessage(peers[0],packet());
+ assert.deepEqual(peers.map(p=>p.got),[0,0,1]);
+ await api.webSocketMessage(peers[1],packet());
+ assert.deepEqual(peers.map(p=>p.got),[0,0,2]);
+ await api.webSocketMessage(peers[2],packet());
+ assert.deepEqual(peers.map(p=>p.got),[1,1,2])
+});

@@ -1,6 +1,7 @@
 import {islet} from './brand.js';
 import {lookVars} from '../public/look.js';
 import {messages} from './messages.js';
+import {reports} from './reports.js';
 const $=s=>document.querySelector(s);
 const root=$('#root'),modal=$('#confirm');
 const workflow='https://github.com/BiTi1903/game-3-anh-em/actions/workflows/admin.yml';
@@ -11,6 +12,7 @@ const number=n=>Number(n||0).toLocaleString('vi-VN');
 const hex=b=>Array.from(new Uint8Array(b),v=>v.toString(16).padStart(2,'0')).join('');
 const encoder=new TextEncoder();
 const icons={
+ reports:'M5 21V4h14l-3 5 3 5H5',
  mail:'M3 5h18v14H3z M3 6l9 7 9-7',menu:'M3 5h18M3 12h18M3 19h18',close:'M5 5l14 14M19 5 5 19',
  reload:'M3 11a9 9 0 1 1 2 7M3 5v6h6',next:'m9 5 7 7-7 7',
  backup:'M3 7h18v14H3zM2 3h20v4H2z M9 12h6',
@@ -32,6 +34,7 @@ const picture=(src,cls='')=>src?`<img src="${src}" alt="" class="pic ${cls}">`:'
 const icon=id=>`<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="${icons[id]}"/></svg>`;
 const logo='<div class="brand"><i aria-hidden="true"></i><div>Đảo Bí Ẩn<small>Quản trị game</small></div></div>';
 const post=messages({$,api,run,toast,esc,when,confirmChange});
+const desk=reports({$,api,run,toast,esc,when,counted:n=>{model.reports+=n}});
 let pair,key,code,model,draft,tab='home',timer,busy=false,profileDirty=false;
 const fold=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('đ','d').trim();
 const dirty=()=>model&&differences(model.settings,draft).length>0;
@@ -142,7 +145,7 @@ async function start(){
  draft=structuredClone(model.settings);draft.numbers??={};
  tab='home';shell()
 }
-const names={home:'Tổng quan',stats:'Thống kê',people:'Người chơi',mail:'Thư & thông báo',topup:'Nạp tiền',numbers:'Thông số',guard:'Vườn Hộ Vệ',shop:'Trang phục',play:'Mục chơi',design:'Giao diện',history:'Lịch sử',key:'Thiết bị'};
+const names={home:'Tổng quan',stats:'Thống kê',people:'Người chơi',mail:'Thư & thông báo',reports:'Báo cáo',topup:'Nạp tiền',numbers:'Thông số',guard:'Vườn Hộ Vệ',shop:'Trang phục',play:'Mục chơi',design:'Giao diện',history:'Lịch sử',key:'Thiết bị'};
 const headings={home:'Điều hành',numbers:'Cấu hình game',history:'Hệ thống'};
 const drawer=open=>{
  const frame=$('.layout');if(!frame)return;
@@ -169,7 +172,7 @@ function shell(showPage=true){
  <button id="reload" aria-label="Làm mới tổng quan" title="Làm mới" ${tab==='home'?'':'hidden'}>${icon('reload')}<span>Làm mới</span></button></header>
  <div id="view"></div></main></div>`;
  headSize.disconnect();headSize.observe($('header'));
- const render={home,numbers,guard,design,play,shop,people,mail:()=>post.show(),topup,stats,history:historyList,key:devices}[tab];
+ const render={home,numbers,guard,design,play,shop,people,mail:()=>post.show(),reports:()=>desk.show(),topup,stats,history:historyList,key:devices}[tab];
  $('#status').hidden=true;
  window.scrollTo(0,0);sync();
  if(showPage)return render()
@@ -202,7 +205,7 @@ function home(){
   return `<button data-area="${k}">${islet(k)}<span><b>${title}</b><small>${moved?moved+' số đã đổi':number(list.reduce((n,g)=>n+g.fields.length,0))+' thông số'}</small></span></button>`
  }).join('')}<button data-tab="guard"><i class="islet art-games"></i><span><b>Vườn Hộ Vệ</b><small>Chỉnh và thử màn</small></span></button></div></section>
  <div><section class="quick"><h2>Thao tác nhanh</h2>
- ${[['people','Tra cứu hồ sơ'],['mail','Gửi thư, thông báo'],['history','Lịch sử và khôi phục']].map(([k,v])=>`<button class="line" data-tab="${k}">${icon(k)}${v}${icon('next')}</button>`).join('')}</section>
+ ${[['people','Tra cứu hồ sơ'],['reports','Báo cáo người chơi'+(model.reports?' ('+number(model.reports)+')':'')],['mail','Gửi thư, thông báo'],['history','Lịch sử và khôi phục']].map(([k,v])=>`<button class="line" data-tab="${k}">${icon(k)}${v}${icon('next')}</button>`).join('')}</section>
  <section class="overview"><h2>Truy cập</h2>${check('id="registration"','Cho phép đăng ký mới',draft.registration)}
  <button class="line" data-tab="key">Thiết bị đã duyệt <strong>${number(model.devices)}</strong></button></section></div></div>
  <small class="release">${model.published?'Xuất bản lúc '+when(model.published):'Cấu hình gốc'} · Máy chủ ${esc(model.release.slice(0,12))}</small>`;

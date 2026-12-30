@@ -8,6 +8,7 @@ import {chatText,EMOTES,inviteLife,lobbyChatLife,mergeChat,reactions,roomKeep} f
 import {glyph} from './scene-ui.js';
 import {grow,gardenState,helping,helpsLeft,points,receiveGifts} from './farm.js';
 import {serverNow} from './clock.js';
+import {safetyDesk} from './safety.js';
 
 export function offlineTime(last,now){
  if(!last)return 'Đang vắng';
@@ -30,6 +31,17 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
  const unreadIds=new Set();
  const invites=offline?null:roomInvites({currentRoom,createRoom:inviteRoom,join:joinRoom,copy,send,toast,chime,esc,changed:renderOnline,getState:()=>({me:meId,users}),readInvite(id){unreadIds.delete(id);renderChat()}});
 
+ const desk=offline?null:safetyDesk({call,toast,tone,esc,changed(list,gone){
+  if(gone){
+   chat=chat.filter(m=>m.from!==gone);nest.messages=nest.messages.filter(m=>m.from!==gone);roomMessages=roomMessages.filter(m=>m.from!==gone);
+   users=users.filter(u=>u.id!==gone);directory=directory.filter(u=>u.id!==gone);found=found.filter(u=>u.id!==gone);asks=asks.filter(a=>a.from!==gone);
+   if(selected===gone)selected=null
+  }
+  // Ask for the whole list again, so whoever was let back in returns at once.
+  directoryAt=0;renderOnline();renderChat();send()
+ }});
+ // The server looks the message up again, so only its number goes along.
+ const about=desk&&(m=>desk.player({id:m.from,name:m.name,text:m.text,message:m.id,place:scope,...scope==='room'&&channel?{kind:channel.kind,code:channel.code}:{}}));
  const roomUnread=new Set();
  // `scope` is the tab in front. It is the room on entering one, and the lobby
  // stays one tap away. Room messages live only here: leaving drops them.
@@ -259,11 +271,12 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
    return '<div class="fRow'+(u.online?' on':' off')+'" data-plaza-user="'+esc(u.id)+'">'+
     '<span class="dot'+(u.online?'':' off')+'"></span>'+
     '<div class="fMeta"><b>'+esc(u.name)+'</b><small>'+status+'</small></div>'+
+    '<button type="button" class="fMore" data-plaza-more="'+esc(u.id)+'" aria-label="Báo cáo hoặc chặn '+esc(u.name)+'">⋯</button>'+
     (tele?'<button type="button" class="fTele" data-tele="'+esc(u.id)+'" aria-label="Tele đến '+esc(u.name)+'">Tele</button>':'')+
     (visits?'<button type="button" class="fVisit" data-plaza-visit="'+esc(u.id)+'" aria-label="Ghé thăm '+esc(u.name)+'">Ghé thăm</button>':'')+
     (action?'<div class="fActs">'+action+'</div>':'')+'</div>'
   }).join(''):'<p class="plazaHint">'+(wanted?'Không có ai tên “'+esc(search)+'”.':'Chưa có bạn nào.')+'</p>';
-  fill(drawer.querySelector('.fList'),rows)
+  fill(drawer.querySelector('.fList'),rows+'<button type="button" class="fBlocked" data-plaza-blocked>Người đã chặn</button>')
  }
 
  function renderActionCard(){
@@ -312,7 +325,7 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
    '<form class="plazaForm">'+stickerButton+'<input type="text" aria-label="Tin nhắn" enterkeyhint="send" maxlength="80" autocomplete="off"><button type="submit" class="yellow">Gửi</button></form></div>';
   const feed=chatBox.querySelector('.plazaFeed');
   feed.dataset.empty=offline?'Chỉ hiện trên máy này':'Gửi lời chào đầu tiên';
-  drawFeed=chatFeed(feed,currentRoom,m=>{chatOpen=false;renderChat();invites?.accept(m)},loadOlder);
+  drawFeed=chatFeed(feed,currentRoom,m=>{chatOpen=false;renderChat();invites?.accept(m)},loadOlder,about);
   fit=fitChat(chatBox.querySelector('.plazaPanel'),()=>chatOpen,feed);
   chatBox.querySelector('.plazaToggle').onclick=()=>{
    syncChannel();
@@ -359,6 +372,9 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
    if(listOpen){listOpen=false;selected=null;renderOnline()}else openList();
    return
   }
+  if(e.target.closest('[data-plaza-blocked]')){desk?.blocked();return}
+  const more=e.target.closest('[data-plaza-more]')?.dataset.plazaMore;
+  if(more){const u=[...users,...found].find(u=>u.id===more);if(u)desk?.player({id:u.id,name:u.name});return}
   const target=e.target.closest('[data-tele]')?.dataset.tele;
   if(target&&inside.has(target)&&canTele?.()){listOpen=false;renderOnline();teleport(target);return}
   const guest=e.target.closest('[data-plaza-visit]')?.dataset.plazaVisit;
@@ -499,7 +515,7 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
  mountChat();
  gameChat=bootGameChat({
   user,save,offline,send:post,tone,currentRoom,displayName:()=>info().name,accept:m=>invites?.accept(m),lobbyOpen:()=>chatOpen,
-  older:loadOlder,
+  older:loadOlder,about,
   markRead(){
    syncChannel();selectedUnread().clear();renderChat();
    if(!offline){if(scope==='room')sendRoom();else send()}

@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 30/12/2026 · Chuẩn bị bản Google Play (PR 186)
+
+- Chạm tên trong chat hoặc nút ⋯ ở danh sách bạn để **Báo cáo** hoặc **Chặn**. Chặn áp dụng hai chiều cho danh sách bạn, lời mời, xin vào phòng, ghé thăm, Tele, quà và thoại. Tin nhắn chỉ ẩn với người bấm chặn. Bỏ chặn ở cuối danh sách bạn.
+- Admin có mục **Báo cáo**: xem lời nhắn máy chủ giữ, số người đã báo cáo, mở hồ sơ, đánh dấu đã xử lý. Báo cáo giữ 90 ngày.
+- Bản Google Play nhắm Android 16, gói `.aab`, không có Tiến lên và cửa hàng nạp. Web và APK 3.5.1 giữ nguyên. Workflow **Google Play bundle** ký bằng khóa trong GitHub Secrets.
+- Đã thử hai người chơi với máy chủ trong bộ nhớ, màn dọc và ngang. Chưa thử thoại hai máy thật, bản Android trên điện thoại thật và việc duyệt của Google.
+
 ## 30/12/2026 · Màu và chữ trên Android (chưa có PR)
 
 Thêm nền dự phòng cho bảng Bạn bè, vùng Vườn Hộ Vệ và nhãn chậu Đảo Mây. Bổ sung ký tự tiếng Việt cho Nunito và viền chữ dự phòng. Chưa xác minh trên điện thoại báo lỗi.
