@@ -5,8 +5,9 @@
 // A message is a run of parts, all little-endian, each a multiple of four bytes:
 //   [kind u32][length of the body in bytes u32][body]
 import * as T from './three.module.min.js';
+import {behind} from './unity-page.js';
 
-export const parts={shape:1,patch:2,look:3,picture:4,thing:5,places:6,shown:7,crowd:8,lights:9,frame:10,drop:11};
+export const parts={shape:1,patch:2,look:3,picture:4,thing:5,places:6,shown:7,crowd:8,lights:9,frame:10,drop:11,backdrop:13};
 // A shape carries every list of its corners by name: `position`, `surf`, `beast`. A list
 // that has one entry for each copy of the shape, and not for each corner, says so.
 const text=new TextEncoder();
@@ -91,7 +92,7 @@ export function unityRenderer(canvas,send,{alpha=false}={}){
  const shapes=new Map(),looks=new Map(),pictures=new Map(),stages=new Map();
  let turn=0,ratio=1,closed=false;
  // Several views (the lobby, the mirror, the home) may be open: each one has a number.
- const view=++views;
+ const view=++views;let paper=null;
 
  // A picture that the game draws itself, such as the curtains of the northern light:
  // Unity keeps an empty one and draws into it.
@@ -259,6 +260,11 @@ export function unityRenderer(canvas,send,{alpha=false}={}){
   out.int(view,turn,(camera.isOrthographicCamera?1:0)|(shade&&!into?2:0)|(map.enabled?4:0)|(alpha?8:0),stage.id,into,side,into?api.target.width:Math.round(size.x*ratio),into?api.target.height:Math.round(size.y*ratio));
   out.num(box.left/W,box.top/H,box.width/W,box.height/H,camera.near,camera.far);
   out.floats(new Float32Array(camera.projectionMatrix.elements));out.floats(new Float32Array(camera.matrixWorld.elements));out.end();
+  if(!into&&canvas.isConnected){
+   paper??=behind(canvas,alpha);
+   // What the page has painted behind this view goes to Unity, as the page is clear there.
+   paper.look(turn,picture2d=>{const t=paper.texture??=new T.CanvasTexture(picture2d);t.image=picture2d;t.generateMipmaps=false;t.needsUpdate=true;const id=picture(t);out.begin(parts.backdrop);out.int(view,id);out.end()})
+  }
   api.info.render.frame=turn;
   send(out.take())
  }
@@ -280,7 +286,7 @@ export function unityRenderer(canvas,send,{alpha=false}={}){
   setRenderTarget(t,side=0){api.target=t||null;api.side=side},getRenderTarget:()=>api.target,readRenderTargetPixels:nothing,initTexture:nothing,
   compile:nothing,compileAsync:async()=>{},render,setAnimationLoop:nothing,resetState:nothing,
   dispose(){
-   if(closed)return;closed=true;out.take();
+   if(closed)return;closed=true;out.take();paper?.end();
    const ids=[...[...stages.values()].map(s=>s.things),looks,shapes,pictures,stages].flatMap(m=>[...m.values()].map(q=>q.id));
    out.begin(parts.drop);out.int(...ids);out.end();
    // Turn 0 is the end of this view.

@@ -83,7 +83,7 @@ public static class Build
         Directory.CreateDirectory(folder); ShaderUtil.allowAsyncCompilation = false;
         Debug.Log("Pictures by " + SystemInfo.graphicsDeviceType + ", " + SystemInfo.graphicsDeviceName);
         if (!Directory.Exists("Record")) return;
-        const int W = 720, H = 1560; var play = new GameObject("Check").AddComponent<Play>(); play.enabled = false;
+        const int W = 824, H = 1784; var play = new GameObject("Check").AddComponent<Play>(); play.enabled = false;
         foreach (string file in Directory.GetFiles("Record", "*.rec"))
         {
             Painter painter = Play.Make(); using var r = new BinaryReader(File.OpenRead(file)); double spent = 0; int heard = 0;
@@ -94,9 +94,9 @@ public static class Build
                 string name = System.Text.Encoding.UTF8.GetString(r.ReadBytes((int)r.ReadUInt32()));
                 Painter.Frame f = painter.views[painter.last]; f.shade |= f.shades; int w = Mathf.RoundToInt(f.place.width * W), h = Mathf.RoundToInt(f.place.height * H);
                 var sheet = new RenderTexture(new RenderTextureDescriptor(w, h, GraphicsFormat.R8G8B8A8_UNorm, 24) { msaaSamples = 4 }) { wrapMode = TextureWrapMode.Clamp }; sheet.Create();
-                var screen = new RenderTexture(new RenderTextureDescriptor(w, h, GraphicsFormat.R8G8B8A8_SRGB, 24)); screen.Create();
-                var c = new CommandBuffer(); painter.drawn = 0; painter.Asides(c); painter.Draw(c, ref f, sheet, w, h, false); play.Finish(c, sheet, screen, new Rect(0, 0, w, h)); Graphics.ExecuteCommandBuffer(c); c.Release();
-                RenderTexture.active = screen; var p = new Texture2D(w, h, TextureFormat.RGB24, false); p.ReadPixels(new Rect(0, 0, w, h), 0, 0); p.Apply(); RenderTexture.active = null;
+                var screen = new RenderTexture(new RenderTextureDescriptor(W, H, GraphicsFormat.R8G8B8A8_SRGB, 24)); screen.Create();
+                var c = new CommandBuffer(); painter.drawn = 0; painter.Asides(c); painter.Draw(c, ref f, sheet, w, h, false); play.Finish(c, sheet, screen, new Rect(f.place.x * W, (1 - f.place.yMax) * H, w, h), painter.Back(painter.last), new Rect(0, 0, W, H)); Graphics.ExecuteCommandBuffer(c); c.Release();
+                RenderTexture.active = screen; var p = new Texture2D(W, H, TextureFormat.RGB24, false); p.ReadPixels(new Rect(0, 0, W, H), 0, 0); p.Apply(); RenderTexture.active = null;
                 File.WriteAllBytes(Path.Combine(folder, name + ".jpg"), p.EncodeToJPG(72)); sheet.Release(); screen.Release();
                 Debug.Log($"{name}: {painter.drawn} draws, {heard} messages in {spent:0} ms, {painter.failed} failed, {painter.missing.Count} unknown {string.Join("; ", painter.missing.Take(12))}");
             }

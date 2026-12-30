@@ -372,7 +372,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-rooms.js` | Đơn khách: nhận, giao, về nhà | `nestRooms` |
 | `public/nest-rows.js` | Hàng rào nối cột vào cột, nối thêm đoạn, nắn hàng đã đặt lệch | `rows` `isRow` `postsOf` `joints` `join` `hinge` `swing` `extend` `mend` |
 | `public/nest-rules.js` ~500 | Luật nhà: `nestState`, `encode`/`decode` bản vẽ, phòng, điểm ấm cúng, `validNest` cho máy chủ | `cell` `edge` `lotOf` `emptyHome` `addItem` `setWall` `setTile` `encode` `draft` `placed` `freeSkin` `usedIn` `bySquare` `counted` và 47 tên khác |
-| `public/nest-scene.js` ~1100 | Cảnh 3D ngôi nhà: camera, chạm, nhân vật, Pet | `nestScene` |
+| `public/nest-scene.js` ~1200 | Cảnh 3D ngôi nhà: camera, chạm, nhân vật, Pet | `nestScene` |
 | `public/nest-scenery.js` | Mẫu 34 món kệ Cảnh ngoài trời | `scenery` |
 | `public/nest-sculpt.js` | Tải tượng thú nặn bằng Blender | `clay` `loadClay` |
 | `public/nest-season.js` | Mẫu 3D của góc bốn mùa và các món nằm trong sân | `cornerShape` `thingShape` `forgetSeasons` `cornerSpot` `cornerLamp` `cornerMesh` `yardThings` |

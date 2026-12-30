@@ -51,7 +51,7 @@ Trang admin, số chỉnh được, cấu hình công khai, sửa hồ sơ ngư�
 | `admin/style.css` ~500 | Giao diện quản trị |  |
 | `public/look.js` | Bộ màu chủ game chọn | `looks` `parts` `defaultLook` `cleanLook` `lookOf` `lookName` `contrast` `lookVars` `paintLook` `applyLook` `recallLook` |
 | `public/numbers.js` | `numbers`, `table`, `derive`: khai báo và áp số admin | `areas` `groups` `numbers` `table` `derive` `numbersNow` `applyNumbers` `withNumbers` `numberError` `numbersProblem` `cleanNumbers` `numberList` `numberName` `numberText` |
-| `public/site.js` | Tải cấu hình đã xuất bản, đóng mục, thông báo | `isShut` `playBuild` `site` `loadSettings` `configRev` `followConfig` `purchaseWarning` `updateMenu` `showNotice` |
+| `public/site.js` | Tải cấu hình đã xuất bản, đóng mục, thông báo | `isShut` `playBuild` `unityBuild` `comesLater` `site` `loadSettings` `configRev` `followConfig` `purchaseWarning` `updateMenu` `showNotice` |
 | `public/topup-packs.js` | Gói nạp và ngân hàng | `packs` `banks` |
 | `public/topup-shop.js` | Cửa hàng nạp phía người chơi | `openTopup` |
 | `public/topup.css` | Cửa hàng nạp |  |

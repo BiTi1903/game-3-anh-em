@@ -1,0 +1,6 @@
+/* Only for the Unity app: the game runs under the page, see unity-page.js. */
+.inUnity body{background:transparent}
+.unityHole,.unityHole::before,[data-under].unityHole::after{background:none!important}
+.inUnity:has(dialog[open] .unityHole) #lobby{visibility:hidden}
+.inUnity dialog:has(.unityHole)::backdrop{background:none;backdrop-filter:none}
+.inUnity #lobby :is(#map,#play,#party){display:none!important}

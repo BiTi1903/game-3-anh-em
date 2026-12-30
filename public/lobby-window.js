@@ -1,7 +1,7 @@
 // The shared window of the lobby, the short message at the top and the way a game is loaded.
 import {afterPaint} from './after-paint.js';
 import {whenIdle} from './render-idle.js';
-import {isShut} from './site.js';
+import {isShut,comesLater} from './site.js';
 import {drawFaces,ic} from './art.js';
 import {money} from './format.js';
 
@@ -9,7 +9,7 @@ export function lobbyWindow(app){
  const {ui,user,$,modal}=app;
  const closed=key=>{
   if(!isShut(key))return false;
-  toast('Mục này đang tạm đóng.');return true
+  toast(comesLater(key)?'Đảo này sắp có trong bản mới.':'Mục này đang tạm đóng.');return true
  };
  const fmt=money;
  const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');

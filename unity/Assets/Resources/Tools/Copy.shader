@@ -1,5 +1,5 @@
 // Pass 0 lays the finished picture on the screen, pass 1 puts a picture behind a scene.
-// Passes 2 to 4 make the glow around what is bright.
+// Pass 5 lays the page behind it. Passes 2 to 4 make the glow around what is bright.
 Shader "Game/Tools/Copy"
 {
     SubShader
@@ -57,6 +57,14 @@ Shader "Game/Tools/Copy"
             #pragma vertex vert
             #pragma fragment frag
             float4 frag(Out i) : SV_Target { float3 c = picture.Sample(samplerpicture, i.uv).rgb * .5; for (int y = -1; y <= 1; y += 2) for (int x = -1; x <= 1; x += 2) c += picture.Sample(samplerpicture, i.uv + float2(x, y) * dot_.xy).rgb * .125; return float4(c * .8, 1); }
+            ENDHLSL
+        }
+        Pass
+        {
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            float4 frag(Out i) : SV_Target { return float4(Linear(picture.Sample(samplerpicture, i.uv).rgb), 1); }
             ENDHLSL
         }
     }

@@ -40,6 +40,9 @@ public sealed class Painter
     readonly Dictionary<string, Recipe> recipes = new Dictionary<string, Recipe>();
     readonly Dictionary<string, Recipe> near = new Dictionary<string, Recipe>();
     public readonly Dictionary<int, Frame> views = new Dictionary<int, Frame>();
+    // The picture of the page that lies behind a view.
+    readonly Dictionary<int, int> backs = new Dictionary<int, int>();
+    public Texture Back(int view) => backs.TryGetValue(view, out int id) && all.TryGetValue(id, out Kept k) ? ((Picture)k).texture : null;
     public readonly List<Frame> asides = new List<Frame>();
     public readonly HashSet<string> missing = new HashSet<string>();
     public int last, drawn, failed; public Rect page = new Rect(0, 0, 1, 1);
@@ -105,6 +108,7 @@ public sealed class Painter
             case 8: Thing.Crowd(ref r, all); break;
             case 9: StageOf(r.Int()).light = Json.Read(r.Text()).Map(); break;
             case 10: ReadFrame(ref r); break;
+            case 13: backs[r.Int()] = r.Int(); break;
             case 12: page = new Rect(r.Num(), r.Num(), r.Num(), r.Num()); break;
             case 11: while (r.More) { int id = r.Int(); if (all.Remove(id, out Kept k)) k.Drop(); } break;
         }
@@ -117,7 +121,7 @@ public sealed class Painter
         var f = new Frame { view = r.Int(), turn = r.Int() }; int marks = r.Int();
         f.flat = (marks & 1) != 0; f.shade = (marks & 2) != 0; f.shades = (marks & 4) != 0; f.clear = (marks & 8) != 0;
         f.stage = r.Int(); f.into = r.Int(); f.side = r.Int(); f.w = r.Int(); f.h = r.Int();
-        if (f.turn == 0) { views.Remove(f.view); if (last == f.view) last = 0; return; }
+        if (f.turn == 0) { views.Remove(f.view); backs.Remove(f.view); if (last == f.view) last = 0; return; }
         f.place = new Rect(r.Num(), r.Num(), r.Num(), r.Num()); f.near = r.Num(); f.far = r.Num(); f.lens = r.Matrix(); f.eye = r.Matrix();
         if (f.into != 0) { asides.RemoveAll(a => a.into == f.into && a.side == f.side); asides.Add(f); return; }
         // A shadow that was asked for by a frame nobody saw is still due.

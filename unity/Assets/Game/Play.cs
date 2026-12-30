@@ -51,7 +51,7 @@ public sealed class Play : MonoBehaviour
         }
         bool due = f.shade; painter.Draw(c, ref f, sheet, w, h, false);
         if (due && !f.shade) { var kept = painter.views[painter.last]; kept.shade = false; painter.views[painter.last] = kept; }
-        Finish(c, sheet, BuiltinRenderTextureType.CameraTarget, new Rect(lies.x * W, (1 - lies.yMax) * H, lies.width * W, lies.height * H));
+        Finish(c, sheet, BuiltinRenderTextureType.CameraTarget, new Rect(lies.x * W, (1 - lies.yMax) * H, lies.width * W, lies.height * H), painter.Back(painter.last), new Rect(o.x * W, (1 - o.yMax) * H, o.width * W, o.height * H));
     }
 
     static readonly int[] steps = { Shader.PropertyToID("glow1"), Shader.PropertyToID("glow2"), Shader.PropertyToID("glow3"), Shader.PropertyToID("glow4"), Shader.PropertyToID("glow5") };
@@ -62,7 +62,7 @@ public sealed class Play : MonoBehaviour
     }
 
     // The glow around lamps and stars, then the picture goes to its place on the screen.
-    public void Finish(CommandBuffer c, RenderTexture from, RenderTargetIdentifier to, Rect place)
+    public void Finish(CommandBuffer c, RenderTexture from, RenderTargetIdentifier to, Rect place, Texture back, Rect whole)
     {
         copy ??= new Material(Resources.Load<Shader>("Tools/Copy"));
         int w = from.width, h = from.height, n = 0;
@@ -77,9 +77,12 @@ public sealed class Play : MonoBehaviour
             }
             for (int i = n - 1; i > 0; i--) Lay(c, steps[i], steps[i - 1], 4, 1f / Math.Max(1, from.width >> (i + 1)), 1f / Math.Max(1, from.height >> (i + 1)), RenderBufferLoadAction.Load);
         }
-        c.SetRenderTarget(to); c.ClearRenderTarget(true, true, Color.black); c.SetViewport(place);
+        var last = new MaterialPropertyBlock(); last.SetVector("clip", Painter.Clip(!SystemInfo.graphicsUVStartsAtTop));
+        c.SetRenderTarget(to); c.ClearRenderTarget(true, true, Color.black);
+        if (back != null) { c.SetViewport(whole); c.SetGlobalTexture("picture", back); c.SetGlobalTexture("glow", Texture2D.blackTexture); c.SetGlobalFloat("shine", 0); c.DrawMesh(Painter.Sheet, Matrix4x4.identity, copy, 0, 5, last); }
+        c.SetViewport(place);
         c.SetGlobalTexture("picture", from); if (n > 0) c.SetGlobalTexture("glow", steps[0]); else c.SetGlobalTexture("glow", Texture2D.blackTexture);
-        c.SetGlobalFloat("shine", glow * .16f); var last = new MaterialPropertyBlock(); last.SetVector("clip", Painter.Clip(!SystemInfo.graphicsUVStartsAtTop));
+        c.SetGlobalFloat("shine", glow * .16f);
         c.DrawMesh(Painter.Sheet, Matrix4x4.identity, copy, 0, 0, last);
         for (int i = 0; i < n; i++) c.ReleaseTemporaryRT(steps[i]);
     }

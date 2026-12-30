@@ -8,6 +8,7 @@ import {play} from './play.mjs';
 
 const to=process.argv[2]||'unity/Record',wanted=process.argv.slice(3);await mkdir(to,{recursive:true});
 const inject=()=>{
+ window.unityBack=[];
  const queue=[],t=window.told={n:0,shapes:0,frames:0,left:0};let busy=false;
  async function go(){if(busy)return;busy=true;while(queue.length){const m=queue.shift();await fetch('/__unity',{method:'POST',body:m});t.left=queue.length}busy=false}
  window.anh3Unity={postMessage(m){t.n++;const u=new Uint32Array(m);for(let i=0;i<u.length;i+=2+u[i+1]/4){if(u[i]===1||u[i]===4)t.shapes++;if(u[i]===10)t.frames++}queue.push(m);t.left=queue.length;go()}}

@@ -4,7 +4,7 @@ import {mysteryRow} from './mystery-panel.js';
 import {farmDay} from './farm.js';
 import {serverNow} from './clock.js';
 import {exp} from './experience.js';
-import {isShut} from './site.js';
+import {isShut,comesLater} from './site.js';
 
 export function missionTarget(key,daily,user={}){
  if(key==='play'&&(!isOpen(user,'map')||isShut('map')))return 'bloom';
@@ -27,7 +27,7 @@ export function missionPanel(user,act,ic){
   const claimed=daily.claimed.includes(k),ready=daily[k]>=count;
   const name=k==='upgrade'&&daily.master?'Hoàn thành '+count+' trận Đấu súng':title;
   const rewards=ic('coin')+coins+' '+ic('gem')+gems;
-  const button=claimed?act('reward','Đã nhận','light',i,true):ready?act('reward','Nhận','yellow',i):isShut(missionTarget(k,daily,user))?act('questGo','Tạm đóng','light',i,true):act('questGo',daily[k]+'/'+count+' ›','blue',i);
+  const button=claimed?act('reward','Đã nhận','light',i,true):ready?act('reward','Nhận','yellow',i):isShut(missionTarget(k,daily,user))?act('questGo',comesLater(missionTarget(k,daily,user))?'Sắp có':'Tạm đóng','light',i,true):act('questGo',daily[k]+'/'+count+' ›','blue',i);
   return '<div class="row"><div>'+name+'<small>'+rewards+'</small></div>'+button+'</div>'
  }).join('');
  const prizes=user.lastRewards?.length?act('lastPrizes','Xem quà vừa mở','light'):'';

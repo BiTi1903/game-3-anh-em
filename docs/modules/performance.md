@@ -65,7 +65,9 @@ Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng
 | `public/scene-surface.js` | Canvas WebGL dùng lại giữa đảo và bể cá | `habitatBudget` `sceneSurface` `frameGate` |
 | `public/steps.js` | Chia việc dựng cảnh ra nhiều khung | `finish` `paced` `spread` `prepareGpu` |
 | `public/sw.js` | Service worker giữ tệp game, không giữ dữ liệu tài khoản |  |
-| `public/unity-view.js` | Trong app Unity, thay chỗ của WebGL: gửi cảnh một lần rồi chỉ gửi phần thay đổi. Xem `unity/THIET-KE.md` | `parts` `corners` `Message` `unityRenderer` `unityPort` |
+| `public/unity-page.js` | App Unity: chép nền sau cảnh 3D thành một ảnh rồi làm trong suốt chỗ đó The page of the game in the Unity app. Unity draws under the page, so whatever the page | `behind` |
+| `public/unity-view.js` ~300 | Trong app Unity, thay chỗ của WebGL: gửi cảnh một lần rồi chỉ gửi phần thay đổi. Xem `unity/THIET-KE.md` | `parts` `Message` `sceneWords` `programOf` `countLights` `unityRenderer` `unityPort` `printer` `baked` |
+| `public/unity.css` | App Unity: chép nền sau cảnh 3D thành một ảnh rồi làm trong suốt chỗ đó Only for the Unity app: the game runs under the page, see unity-page.js. |  |
 | `scripts/pack-assets.mjs` | Ghi `asset-list.json` |  |
 | `scripts/pack-models.mjs` | Dựng sẵn mẫu lúc build |  |
 | `scripts/check-assets.mjs` | Trình duyệt: tải lần đầu và cập nhật |  |
