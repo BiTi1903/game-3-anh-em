@@ -1,5 +1,4 @@
 import {createHash} from 'node:crypto';
-import {execFileSync} from 'node:child_process';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -113,19 +112,4 @@ test('Character creation uses manual customization only and Android still export
  assert.doesNotMatch(java,/onShowFileChooser|ACTION_OPEN_DOCUMENT/);
  assert.match(java,/Intent\.ACTION_CREATE_DOCUMENT/);
  assert.match(java,/getContentResolver\(\)\.openOutputStream/)
-});
-
-test('The Google Play build keeps payments outside the store and playing cards away, and only that build does',async()=>{
- const build=readFileSync('android/build.sh','utf8');
- assert.ok(build.includes('extra=" Anh3Play/$version"')&&build.includes('targetSdkVersion="36"'));
- const run=agent=>{
-  const code="Object.defineProperty(globalThis,'navigator',{value:{userAgent:"+JSON.stringify(agent)+"},configurable:true});"+
-   "globalThis.fetch=async()=>Response.json({rev:1,topup:true,settings:{closed:['pool'],numbers:{},colors:{id:'galaxy'},prices:{},labels:{},text:{}}});"+
-   "const {site,loadSettings}=await import('./public/site.js');const {gameMenu}=await import('./public/game-menu.js');const {steps}=await import('./public/journey.js');"+
-   "await loadSettings();const menu=gameMenu((action,html)=>'['+action+']',[],false);"+
-   "console.log(JSON.stringify([site.topup,site.closed,menu.includes('[cards]'),menu.includes('[caro]'),steps().some(([,k])=>k.includes('cards'))]))";
-  return JSON.parse(execFileSync(process.execPath,['--input-type=module','-e',code],{encoding:'utf8'}))
- };
- assert.deepEqual(run('Android wv Anh3Android/3.5.1 Anh3Play/3.6.0'),[false,['pool','cards'],false,true,false]);
- assert.deepEqual(run('Android wv Anh3Android/3.5.1'),[true,['pool'],true,true,true])
 });

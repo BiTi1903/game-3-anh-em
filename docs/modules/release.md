@@ -74,6 +74,7 @@ Các lệnh `npm run test:ui…` mở bản build, nên phải chạy `build:git
 | `scripts/check-release-ui.mjs` ~500 | Trình duyệt: các đường chính của bản phát hành |  |
 | `tests/bootstrap.test.mjs` | Tạo bảng lần đầu |  |
 | `tests/codemap.test.mjs` | công cụ bản đồ mã nguồn |  |
+| `tests/play-store.test.mjs` | Những điều Google Play đòi hỏi: báo cáo người chơi, bản CH Play không có Tiến lên và cửa hàng nạp |  |
 | `tests/published.test.mjs` | CORS của API |  |
 | `tests/release.test.mjs` | Phát hành Cloudflare; chạy khi phát hành |  |
 <!-- hết tệp -->
