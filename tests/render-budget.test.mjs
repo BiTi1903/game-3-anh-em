@@ -317,6 +317,8 @@ test('Without a GPU the scene moves faster only while something moves and the de
  run(20,80,true);assert.ok(clock.fps<12);
  run(20,20,true);assert.ok(clock.fps<12);
  run(170,20,true);assert.equal(clock.fps,20);
+ // One long picture, as when a roof is built, is no reason to slow down.
+ run(1,400,true);assert.equal(clock.fps,20);run(5,20,true);assert.equal(clock.fps,20);
  const slow=frameBudget({max:60,software:90,brisk:50});
  for(let i=0;i<60;i++){slow.spent(90,true,now+=90);assert.ok(slow.fps<12)}
 });
