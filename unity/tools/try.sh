@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Opens a test build on an Android emulator against a server of this computer and plays it
 # with unity/tools/try.mjs: unity/tools/try.sh app.apk folder
-# With `live` behind it: the app for players, on the released server.
+# With `live` behind it: the app for players, on the released server. A fourth word is the file for the chips of phones.
 set -euo pipefail
 apk=$1 shots=$2; mkdir -p "$shots"
 image='system-images;android-36;google_apis;x86_64'
@@ -27,6 +27,12 @@ adb reverse tcp:8137 tcp:8137; adb reverse tcp:8138 tcp:8138
 adb install "$apk"; sleep 20; adb logcat -c
 adb shell am start -n vn.biti1903.daobian.unity/vn.game3anhem.anh3.GameActivity
 ok=0; timeout 900 node unity/tools/try.mjs "$shots" "${3:-}" || ok=1
+# The file for phones, on the released server.
+echo "Chips: $(adb shell getprop ro.product.cpu.abilist)"
+if [ -n "${4:-}" ] && adb shell getprop ro.product.cpu.abilist | grep -q arm64-v8a; then
+  adb uninstall vn.biti1903.daobian.unity > /dev/null || true; adb install --abi arm64-v8a "$4"; adb shell am start -n vn.biti1903.daobian.unity/vn.game3anhem.anh3.GameActivity
+  mkdir -p "$shots/phone"; timeout 600 node unity/tools/try.mjs "$shots/phone" live phone || echo "The file for phones did not open"
+fi
 adb logcat -d > "$shots/logcat.txt"; grep -iE 'vulkan|vk[A-Z]|gralloc|Unity' "$shots/logcat.txt" | grep -vE 'IGameManager|SurfaceFlinger' | cut -c7-260 | head -70 || true
 adb shell dumpsys activity exit-info vn.biti1903.daobian.unity | cut -c1-200 | head -30 || true
 adb logcat -b crash -d | cut -c1-220 | head -60 || true

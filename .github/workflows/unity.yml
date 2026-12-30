@@ -224,5 +224,10 @@ jobs:
         run: |
           id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=test-build&per_page=20" --jq '.artifacts|max_by(.created_at).id')
           mkdir -p "$RUNNER_TEMP/app"; gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/app.zip"; unzip -q "$RUNNER_TEMP/app.zip" -d "$RUNNER_TEMP/app"
+          # The very file that players get is for the chips of phones. The emulator can read that too.
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=dao-bi-an-unity&per_page=20" --jq '.artifacts|max_by(.created_at).id')
+          mkdir -p "$RUNNER_TEMP/phone"; gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/phone.zip"; unzip -q "$RUNNER_TEMP/phone.zip" -d "$RUNNER_TEMP/phone"
       - name: Play it on an emulator
-        run: bash unity/tools/try.sh "$(ls "$RUNNER_TEMP"/app/*.apk)" "$RUNNER_TEMP/shots" $LIVE
+        env:
+          PHONE: ${{ (needs.what.outputs.again == 'yes' || needs.build.outputs.made == 'true') && 'yes' || '' }}
+        run: bash unity/tools/try.sh "$(ls "$RUNNER_TEMP"/app/*.apk)" "$RUNNER_TEMP/shots" "$LIVE" ${PHONE:+"$(ls "$RUNNER_TEMP"/phone/*arm64*.apk)"}
