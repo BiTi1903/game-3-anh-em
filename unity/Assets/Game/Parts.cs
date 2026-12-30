@@ -56,6 +56,7 @@ public sealed class Picture : Kept
                 had.texture = t = new Texture2D(w, h, f, small && kind == 1 ? TextureCreationFlags.MipChain : TextureCreationFlags.None);
             }
             var to = t.GetPixelData<byte>(0); int row = w * one;
+            if (to.Length < h * row) { Debug.LogWarning($"A picture of another size: kind {kind}, {w} x {h}, {data.Length} bytes for {to.Length}, {f}, got {t.graphicsFormat} {t.width} x {t.height}"); h = Math.Min(h, to.Length / row); }
             if (flip) for (int y = 0; y < h; y++) data.Slice(y * row, row).CopyTo(to.AsSpan().Slice((h - 1 - y) * row, row));
             else data.Slice(0, h * row).CopyTo(to.AsSpan());
             t.Apply(true, false);
