@@ -4,7 +4,7 @@ import {mysteryRow} from './mystery-panel.js';
 import {farmDay} from './farm.js';
 import {serverNow} from './clock.js';
 import {exp} from './experience.js';
-import {isShut,comesLater} from './site.js';
+import {isShut,comesLater,leftOut} from './site.js';
 
 export function missionTarget(key,daily,user={}){
  if(key==='play'&&(!isOpen(user,'map')||isShut('map')))return 'bloom';
@@ -23,7 +23,8 @@ export function missionPanel(user,act,ic){
  const {daily}=user;
  // A mission finished as a guest in a friend's room still has to pay out.
  const shown=key=>isOpen(user,missionFeature(key))||daily[key]>0;
- const rows=missionOrder(daily,shown).map(([[k,title,count,coins,gems],i])=>{
+ const here=key=>daily[key]>0||!leftOut(missionTarget(key,daily,user));
+ const rows=missionOrder(daily,key=>here(key)&&shown(key)).map(([[k,title,count,coins,gems],i])=>{
   const claimed=daily.claimed.includes(k),ready=daily[k]>=count;
   const name=k==='upgrade'&&daily.master?'Hoàn thành '+count+' trận Đấu súng':title;
   const rewards=ic('coin')+coins+' '+ic('gem')+gems;
@@ -31,7 +32,7 @@ export function missionPanel(user,act,ic){
   return '<div class="row"><div>'+name+'<small>'+rewards+'</small></div>'+button+'</div>'
  }).join('');
  const prizes=user.lastRewards?.length?act('lastPrizes','Xem quà vừa mở','light'):'';
- const waiting=paced(user)?missionOrder(daily,key=>!shown(key)).length:0;
+ const waiting=paced(user)?missionOrder(daily,key=>here(key)&&!shown(key)).length:0;
  const more=waiting?'<p class="note">Còn '+waiting+' nhiệm vụ mở cùng các tính năng mới.</p>':'';
  return '<div class="questPanel">'+progress(user)+
   '<div class="stack questList">'+(isOpen(user,'pets')?mysteryRow(user,act,farmDay(serverNow())):'')+rows+more+'</div>'+
