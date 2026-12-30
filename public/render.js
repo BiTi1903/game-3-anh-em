@@ -1,5 +1,6 @@
 import {timed} from './frame-meter.js';
 import * as T from './three.module.min.js';
+import {unityPort,unityRenderer} from './unity-view.js';
 
 import {frameRates,preset} from './preferences.js';
 
@@ -86,6 +87,7 @@ function hardware(gl){
 }
 const contextOf=(canvas,opts)=>canvas.getContext?.('webgl2',opts)||canvas.getContext?.('webgl',opts);
 export function softwareDriver(){
+ if(unityPort())return false;
  if(accelerated==null&&!probed){
   probed=true;
   const gl=contextOf(document.createElement('canvas'),{antialias:false});
@@ -104,6 +106,8 @@ export function preferCPU(){return lowPower()&&softwareDriver()}
 // Use the same scene, meshes, depth testing, perspective and interaction coordinates
 // on browsers where the GPU or WebGL is unavailable.
 export function rendererFor(canvas,alpha=false,{antialias=true,pixelLimit}={}){
+ // The Unity app draws under the page, see unity-view.js.
+ const port=unityPort();if(port){accelerated=true;return unityRenderer(canvas,m=>port.postMessage(m),{alpha})}
  const opts={alpha,antialias:edges(antialias),powerPreference:'high-performance'};
  const context=preferCPU()?null:contextOf(canvas,opts);
  if(context){
