@@ -1,9 +1,16 @@
-# Bản thử Unity của Tổ Ấm
+# Đảo Bí Ẩn bằng Unity
 
-Một nhà cấp 9 lấy thẳng từ game, dựng lại bằng Unity 6.3 LTS để so độ đẹp và độ mượt trên điện thoại. Chỉ để ngắm: chưa có nhân vật, bạn bè, trang trí hay tài khoản.
+Unity vẽ 3D, giao diện web của game nằm trong suốt lên trên. Cách làm và lý do ở [THIET-KE.md](THIET-KE.md).
 
-- `node unity/tools/export.mjs` (chạy ở gốc kho) mở game, dựng nhà mẫu và ghi `unity/Assets/Home`. Thư mục này không lưu trong kho.
-- Mở thư mục `unity` bằng Unity, chọn menu **Đảo Bí Ẩn → Dựng cảnh**, rồi bấm Play.
-- Workflow **Unity trial** làm cả hai bước trên và build APK. Cần hai secret `UNITY_EMAIL`, `UNITY_PASSWORD`. Chưa có thì workflow chỉ đọc lỗi trong mã.
+| Bước | Lệnh hoặc tệp |
+| --- | --- |
+| Lấy mọi kiểu vẽ của game | `node unity/tools/collect-shaders.mjs programs.json` |
+| Dịch sang shader Unity | `node unity/tools/translate.mjs programs.json unity/Assets/Resources/Looks` (cần `glslang-tools`, `spirv-cross`) |
+| Ghi một phiên chơi để Unity vẽ lại | `node unity/tools/record.mjs unity/Record` |
+| Build | Workflow **Unity app**, hàm `Build.Android` |
 
-`Assets/Editor/Trial.cs` dựng cảnh và build. `Assets/Scripts/Show.cs` giữ ngày đêm, mức hình và số khung hình. `Assets/Scripts/Orbit.cs` là camera. App dùng mã `vn.biti1903.daobian.unity` nên cài song song được với game.
+- `public/unity-view.js`: trang game nói gì với Unity.
+- `Assets/Game/Parts.cs`: đọc mẫu, ảnh, vị trí. `Painter.cs`: vật liệu, đèn, bóng đổ, thứ tự vẽ. `Play.cs`: màn hình và lóa sáng.
+- `Assets/Plugins/Android/GameActivity.java`: WebView, quyền micro, nút trở về, lưu ảnh.
+
+Các thư mục `Looks`, `Record`, `Made` tự sinh, không lưu trong kho. Workflow cần hai secret `UNITY_EMAIL`, `UNITY_PASSWORD`.

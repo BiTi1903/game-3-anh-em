@@ -69,7 +69,9 @@ gl_Position.y*=clipFix.x;gl_Position.z=gl_Position.z*clipFix.y+gl_Position.w*cli
 }
 
 function wrap(key,[vert,frag],copies,points){
- const tidy=s=>s.replace(/\s*:\s*register\([^)]*\)/g,'').replace(/\b_(\w+)_sampler\b/g,'sampler$1');
+ const tidy=s=>s.replace(/\s*:\s*register\([^)]*\)/g,'').replace(/\b_(\w+)_sampler\b/g,'sampler$1')
+  // Unity knows no lists of pictures.
+  .replace(/\b((?:sampler)?\w+ShadowMap)\[(\d+)\](;)?/g,(all,name,n,end)=>end?Array.from({length:+n},(_,i)=>name+'_'+i).join(', ')+';':name+'_'+n);
  // Corners: a place in the mesh of Unity for each list, in a fixed order.
  const places={},buffers=[];let next=1;
  vert=tidy(vert);frag=tidy(frag);

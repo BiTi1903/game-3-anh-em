@@ -67,7 +67,7 @@ function added(m){
 }
 const crowds=new WeakMap();
 // The lights and the fog decide about a shader too.
-export function sceneWords(scene,lights){return [lights.dir,lights.dirShadow,lights.point,lights.spot,lights.hemi,scene.fog?scene.fog.isFogExp2?2:1:0,scene.environment||scene.userData.around?1:0].join()}
+export function sceneWords(scene,lights){return [lights.dir,lights.dirShadow,lights.point,lights.spot,lights.hemi,scene.fog?scene.fog.isFogExp2?2:1:0,scene.environment?1:0].join()}
 // The name of the program that three.js would compile for this thing. unity/tools/shaders.mjs
 // asks for the same name while it collects the programs, so Unity knows which one to use.
 export function programOf(m,o,scene){
@@ -88,19 +88,29 @@ export function countLights(scene){
 export function unityRenderer(canvas,send,{alpha=false}={}){
  const size=new T.Vector2(1,1),viewport=new T.Vector4(0,0,1,1),out=new Message();
  // What Unity already has. Shapes, looks and pictures live as long as the page uses them.
- const shapes=new Map(),looks=new Map(),pictures=new Map(),things=new Map();
+ const shapes=new Map(),looks=new Map(),pictures=new Map(),stages=new Map();
  let turn=0,ratio=1,closed=false;
  // Several views (the lobby, the mirror, the home) may be open: each one has a number.
  const view=++views;
 
+ // A picture that the game draws itself, such as the curtains of the northern light:
+ // Unity keeps an empty one and draws into it.
+ function canvasOf(t){
+  const w=t.image?.width||1,h=t.image?.height||1,stamp=w+','+h;let had=pictures.get(t.uuid);
+  if(had?.version===stamp)return had.id;
+  if(!had){pictures.set(t.uuid,had={id:next++});t.addEventListener('dispose',()=>gone(pictures,t.uuid))}
+  had.version=stamp;out.begin(parts.picture);out.int(had.id,w,h,t.isCubeTexture?5:4,marks(t));out.bytes(new Uint8Array(0));out.end();return had.id
+ }
+ const marks=t=>(t.colorSpace===T.SRGBColorSpace?1:0)|(t.flipY&&!t.isCompressedTexture?2:0)|(t.wrapS===T.RepeatWrapping?4:0)|(t.wrapT===T.RepeatWrapping?8:0)|(t.generateMipmaps||t.mipmaps?.length>1?16:0)|(t.magFilter===T.NearestFilter?32:0);
  function picture(t){
+  if(t.isRenderTargetTexture)return canvasOf(t);
   const img=t.image,had=pictures.get(t.uuid);
   if(had&&had.version===t.version)return had.id;
   const id=had?.id??next++;if(!had)t.addEventListener('dispose',()=>gone(pictures,t.uuid));
   pictures.set(t.uuid,{id,version:t.version});
   let w=img?.width||0,h=img?.height||0,data=null,kind=0;
   if(t.isCompressedTexture){const m=t.mipmaps[0];w=m.width;h=m.height;data=new Uint8Array(m.data.buffer,m.data.byteOffset,m.data.byteLength);kind=t.format}
-  else if(t.isDataTexture||ArrayBuffer.isView(img?.data)){const d=img.data;kind=d instanceof Float32Array?2:1;data=new Uint8Array(d.buffer,d.byteOffset,d.byteLength)}
+  else if(t.isDataTexture||ArrayBuffer.isView(img?.data)){const d=img.data;kind=d instanceof Float32Array?2:d instanceof Uint16Array?3:1;data=new Uint8Array(d.buffer,d.byteOffset,d.byteLength)}
   else if(w&&h){
    // A canvas is read as it is, any other picture is painted on one first.
    let pen=img.getContext?.('2d');
@@ -108,13 +118,13 @@ export function unityRenderer(canvas,send,{alpha=false}={}){
    data=new Uint8Array(pen.getImageData(0,0,w,h).data.buffer);kind=1
   }
   out.begin(parts.picture);
-  out.int(id,w,h,kind,(t.colorSpace===T.SRGBColorSpace?1:0)|(t.flipY&&!t.isCompressedTexture?2:0)|(t.wrapS===T.RepeatWrapping?4:0)|(t.wrapT===T.RepeatWrapping?8:0)|(t.generateMipmaps||t.mipmaps?.length>1?16:0)|(t.magFilter===T.NearestFilter?32:0));
+  out.int(id,w,h,kind,marks(t));
   out.bytes(data||new Uint8Array(0));out.end();
   return id
  }
 
  // What the three.js shader would read of a material, by the names it reads them under.
- function values(m){
+ function values(m,scene){
   const v={opacity:m.opacity};
   if(m.isShaderMaterial)Object.assign(v,raw(m.uniforms));
   else{
@@ -123,7 +133,7 @@ export function unityRenderer(canvas,send,{alpha=false}={}){
    for(const name of ['roughness','metalness','reflectivity','clearcoat','clearcoatRoughness','ior','transmission','thickness','bumpScale','aoMapIntensity','alphaTest','size','rotation'])if(typeof m[name]==='number')v[name]=m[name];
    if(m.specular)v.specular=code(m.specular);
    if(m.isMeshPhongMaterial)v.shininess=Math.max(m.shininess,1e-4);
-   if(m.isMeshStandardMaterial)v.envMapIntensity=m.envMapIntensity;
+   if(m.isMeshStandardMaterial&&scene.environment){v.envMapIntensity=scene.environmentIntensity;v.envMap={picture:picture(scene.environment)}}
    if(m.isMeshPhysicalMaterial){v.sheenColor=code(m.sheenColor).map(x=>x*m.sheen);v.sheenRoughness=m.sheenRoughness;v.specularIntensity=m.specularIntensity;v.specularColor=code(m.specularColor)}
    if(m.normalMap)v.normalScale=m.normalScale.toArray();
    for(const name of maps){const t=m[name];if(t){if(t.matrixAutoUpdate)t.updateMatrix();v[name]={picture:picture(t)};v[name+'Transform']=[...t.matrix.elements]}}
@@ -133,7 +143,7 @@ export function unityRenderer(canvas,send,{alpha=false}={}){
  }
  function raw(uniforms){
   const v={};
-  for(const [k,u] of Object.entries(uniforms||{})){const x=u?.value;if(x?.isTexture){if(!x.isRenderTargetTexture&&!x.isCubeTexture)v[k]={picture:picture(x)}}else{const q=plainValue(x);if(q!==undefined)v[k]=q}}
+  for(const [k,u] of Object.entries(uniforms||{})){const x=u?.value;if(x?.isTexture){if(!x.isCubeTexture||x.isRenderTargetTexture)v[k]={picture:picture(x)}}else{const q=plainValue(x);if(q!==undefined)v[k]=q}}
   return v
  }
  function look(m,o,scene){
@@ -143,7 +153,7 @@ export function unityRenderer(canvas,send,{alpha=false}={}){
   had.turn=turn;
   const head=JSON.stringify({shader:key,type:m.type,name:m.name||undefined,side:sides[m.side],blend:m.transparent||m.blending!==T.NormalBlending?blends[m.blending]:'none',src:m.blending===T.CustomBlending?m.blendSrc:undefined,dst:m.blending===T.CustomBlending?m.blendDst:undefined,early:m.premultipliedAlpha||undefined,
    see:!!m.transparent,write:m.depthWrite,test:m.depthTest,ink:m.colorWrite,offset:m.polygonOffset?[m.polygonOffsetFactor,m.polygonOffsetUnits]:undefined});
-  const now=values(m),some={};
+  const now=values(m,scene),some={};
   if(o.isSprite)now.center=o.center.toArray();
   if(o.isSkinnedMesh){const k=o.skeleton;if(!k.boneTexture)k.computeBoneTexture();k.update();Object.assign(now,{boneTexture:{picture:picture(k.boneTexture)},bindMatrix:[...o.bindMatrix.elements],bindMatrixInverse:[...o.bindMatrixInverse.elements]})}let n=0;
   for(const k in now){const w=JSON.stringify(now[k]);if(had.sent[k]!==w){had.sent[k]=w;some[k]=now[k];n++}}
@@ -183,7 +193,7 @@ export function unityRenderer(canvas,send,{alpha=false}={}){
 
  const kinds=o=>o.isSprite?3:o.isPoints?2:o.isLineSegments?4:o.isLine?5:o.isInstancedMesh?1:0;
  const moved=[],shown=[],hidden=[],M=new T.Matrix4();
- function thing(o,scene){
+ function thing(o,scene,things){
   const material=[o.material].flat(),run=o.geometry.drawRange;
   const ids=material.map(m=>look(m,o,scene)),g=shape(o.geometry),copies=o.geometry.isInstancedBufferGeometry?Math.min(o.geometry.instanceCount,o.geometry._maxInstanceCount??Infinity):0;
   let had=things.get(o.uuid);
@@ -191,7 +201,7 @@ export function unityRenderer(canvas,send,{alpha=false}={}){
   if(!had)things.set(o.uuid,had={id:next++,words:'',at:new Float32Array(16).fill(NaN),live:false});
   if(had.words!==words){
    had.words=words;out.begin(parts.thing);
-   out.int(had.id,kinds(o),g,(o.castShadow?1:0)|(o.receiveShadow?2:0),run.start,run.count===Infinity?0xffffffff:run.count,copies===Infinity?0xffffffff:copies);out.num(o.renderOrder);out.int(ids.length,...ids);out.string(o.name||'');out.end()
+   out.int(had.id,kinds(o),g,(o.castShadow?1:0)|(o.receiveShadow?2:0)|(o.frustumCulled&&!o.isSkinnedMesh&&!o.isInstancedMesh&&!copies?4:0),run.start,run.count===Infinity?0xffffffff:run.count,copies===Infinity?0xffffffff:copies);out.num(o.renderOrder);out.int(ids.length,...ids);out.string(o.name||'');out.end()
   }
   if(o.isInstancedMesh){
    const now=o.count+','+o.instanceMatrix.version+','+(o.instanceColor?.version??'');
@@ -212,24 +222,25 @@ export function unityRenderer(canvas,send,{alpha=false}={}){
    if(o.isHemisphereLight)l.ground=code(o.groundColor);
    if(o.distance!==undefined){l.reach=o.distance;l.decay=o.decay}
    if(o.isSpotLight){l.angle=o.angle;l.soft=o.penumbra}
-   if(o.castShadow){const s=o.shadow.camera;l.shadow=[o.shadow.mapSize.x,o.shadow.bias,o.shadow.normalBias,s.left,s.right,s.top,s.bottom,s.near,s.far,o.shadow.radius]}
+   if(o.castShadow){const s=o.shadow.camera;o.shadow.updateMatrices(o);l.shadow=[o.shadow.mapSize.x,o.shadow.bias,o.shadow.normalBias,o.shadow.radius];l.see=[...M.multiplyMatrices(s.projectionMatrix,s.matrixWorldInverse).elements]}
    list.push(l)
   });
   const f=scene.fog,b=scene.background;
-  return JSON.stringify({list,fog:f?{color:code(f.color),near:f.near,far:f.far,density:f.density}:null,back:b?.isColor?code(b):null,around:scene.userData.around,shine:scene.environmentIntensity,tone:api.toneMapping,exposure:api.toneMappingExposure})
+  return JSON.stringify({list,fog:f?{color:code(f.color),near:f.near,far:f.far,density:f.density}:null,back:b?.isColor?code(b):b?.isTexture?{picture:picture(b)}:null,tone:api.toneMapping,exposure:api.toneMappingExposure})
  }
- let lit='';
+ // Every scene keeps its own lights and its own list of things.
+ const stageOf=scene=>{let s=stages.get(scene.uuid);if(!s)stages.set(scene.uuid,s={id:next++,things:new Map(),lit:'',turn:0});return s};
  function render(scene,camera){
-  // A picture for the game itself, such as a baked sky, has no place on the screen.
-  if(closed||api.target)return;
-  turn++;
+  if(closed)return;
+  const stage=stageOf(scene),{things}=stage,into=api.target?canvasOf(api.target.texture):0,side=api.side;
+  stage.turn=++turn;
   if(scene.matrixWorldAutoUpdate!==false)scene.updateMatrixWorld();
   if(!camera.parent)camera.updateMatrixWorld();
   countLights(scene);const mask=camera.layers.mask;
   (function walk(o){
    if(!o.visible)return;
    if((o.isMesh||o.isPoints||o.isLine||o.isSprite)&&!o.isBatchedMesh&&(o.layers.mask&mask)&&o.material&&(o.isSprite||o.geometry?.attributes.position)){
-    o.onBeforeRender?.(api,scene,camera,o.geometry,o.material,null);thing(o,scene)
+    o.onBeforeRender?.(api,scene,camera,o.geometry,o.material,null);thing(o,scene,things)
    }
    for(const c of o.children)walk(c)
   })(scene);
@@ -239,38 +250,41 @@ export function unityRenderer(canvas,send,{alpha=false}={}){
    else if(turn-had.away>600){things.delete(key);out.begin(parts.drop);out.int(had.id);out.end()}
   }
   if(moved.length){out.begin(parts.places);out.int(moved.length);for(const had of moved){out.int(had.id);const a=had.at;out.num(a[0],a[1],a[2],a[4],a[5],a[6],a[8],a[9],a[10],a[12],a[13],a[14])}out.end()}
-  if(shown.length||hidden.length){out.begin(parts.shown);out.int(shown.length,...shown,hidden.length,...hidden);out.end()}
+  if(shown.length||hidden.length){out.begin(parts.shown);out.int(stage.id,shown.length,...shown,hidden.length,...hidden);out.end()}
   moved.length=shown.length=hidden.length=0;
-  const now=lights(scene);if(now!==lit){lit=now;out.begin(parts.lights);out.string(now);out.end()}
+  const now=lights(scene);if(now!==stage.lit){stage.lit=now;out.begin(parts.lights);out.int(stage.id);out.string(now);out.end()}
   // Where the picture lies on the page, in parts of the page.
   const box=canvas.getBoundingClientRect?.()||{left:0,top:0,width:1,height:1},W=globalThis.innerWidth||1,H=globalThis.innerHeight||1;
-  out.begin(parts.frame);out.int(view,turn,camera.isOrthographicCamera?1:0);
+  out.begin(parts.frame);const map=api.shadowMap,shade=map.enabled&&(map.autoUpdate||map.needsUpdate);if(!into)map.needsUpdate=false;
+  out.int(view,turn,(camera.isOrthographicCamera?1:0)|(shade&&!into?2:0)|(map.enabled?4:0)|(alpha?8:0),stage.id,into,side,into?api.target.width:Math.round(size.x*ratio),into?api.target.height:Math.round(size.y*ratio));
   out.num(box.left/W,box.top/H,box.width/W,box.height/H,camera.near,camera.far);
   out.floats(new Float32Array(camera.projectionMatrix.elements));out.floats(new Float32Array(camera.matrixWorld.elements));out.end();
   api.info.render.frame=turn;
   send(out.take())
  }
 
+ // The game reads the size of a picture from its canvas.
+ const fit=()=>{canvas.width=Math.floor(size.x*ratio);canvas.height=Math.floor(size.y*ratio)};
  const nothing=()=>{},api={
-  isUnity:true,cpu:false,domElement:canvas,outputColorSpace:T.SRGBColorSpace,toneMapping:T.ACESFilmicToneMapping,toneMappingExposure:1.08,target:null,
+  isUnity:true,cpu:false,domElement:canvas,outputColorSpace:T.SRGBColorSpace,toneMapping:T.ACESFilmicToneMapping,toneMappingExposure:1.08,target:null,side:0,
   shadowMap:{enabled:false,type:T.PCFSoftShadowMap,autoUpdate:true,needsUpdate:false},
   capabilities:{isWebGL2:true,maxTextureSize:4096,maxSamples:4,getMaxAnisotropy:()=>4},extensions:{has:()=>false,get:()=>null},
   info:{render:{frame:0,calls:0,triangles:0},memory:{geometries:0,textures:0}},renderLists:{dispose:nothing},
   autoClear:true,sortObjects:true,localClippingEnabled:false,
   // Nothing the game asks of the graphics chip itself is there.
   getContext:()=>({getExtension:()=>null,getParameter:()=>null,isContextLost:()=>false}),
-  setSize(w,h){size.set(w,h);viewport.set(0,0,w,h)},setDrawingBufferSize(w,h,r){size.set(w,h);ratio=r},setPixelRatio(r){ratio=r},getPixelRatio:()=>ratio,
+  setSize(w,h){size.set(w,h);viewport.set(0,0,w,h);fit()},setDrawingBufferSize(w,h,r){size.set(w,h);ratio=r;fit()},setPixelRatio(r){ratio=r},getPixelRatio:()=>ratio,
   getSize:v=>v.copy(size),getDrawingBufferSize:v=>v.copy(size).multiplyScalar(ratio),
   setViewport(x,y,w,h){if(x.isVector4)viewport.copy(x);else viewport.set(x,y,w,h)},getViewport:v=>v.copy(viewport),
   setScissor:nothing,setScissorTest:nothing,setClearColor:nothing,setClearAlpha:nothing,getClearColor:c=>c.set(0),getClearAlpha:()=>0,clear:nothing,clearDepth:nothing,
-  setRenderTarget(t){api.target=t||null},getRenderTarget:()=>api.target,readRenderTargetPixels:nothing,initTexture:nothing,
+  setRenderTarget(t,side=0){api.target=t||null;api.side=side},getRenderTarget:()=>api.target,readRenderTargetPixels:nothing,initTexture:nothing,
   compile:nothing,compileAsync:async()=>{},render,setAnimationLoop:nothing,resetState:nothing,
   dispose(){
    if(closed)return;closed=true;out.take();
-   const ids=[things,looks,shapes,pictures].flatMap(m=>[...m.values()].map(q=>q.id));
+   const ids=[...[...stages.values()].map(s=>s.things),looks,shapes,pictures,stages].flatMap(m=>[...m.values()].map(q=>q.id));
    out.begin(parts.drop);out.int(...ids);out.end();
    // Turn 0 is the end of this view.
-   out.begin(parts.frame);out.int(view,0,0);out.end();send(out.take());for(const m of [shapes,looks,pictures,things])m.clear()
+   out.begin(parts.frame);out.int(view,0,0,0,0,0,0,0);out.end();send(out.take());for(const m of [shapes,looks,pictures,stages])m.clear()
   },
   forceContextLoss:nothing
  };
@@ -279,3 +293,23 @@ export function unityRenderer(canvas,send,{alpha=false}={}){
 
 // The app puts this in the page before the game starts. A browser has none.
 export const unityPort=()=>{const p=globalThis.anh3Unity;return typeof p?.postMessage==='function'?p:null};
+
+// A picture for the page itself, such as a photo or a card in the shop, is drawn by the page.
+// `like` is the renderer that stands for Unity. Call dispose() on the answer when it is used.
+export function printer(like,canvas,w,h){
+ const r=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true}),map=r.shadowMap;
+ r.toneMapping=like.toneMapping;r.toneMappingExposure=like.toneMappingExposure;map.enabled=like.shadowMap.enabled;map.type=like.shadowMap.type;r.setSize(w,h,false);
+ return {render:(scene,camera)=>r.render(scene,camera),dispose(){r.dispose();r.forceContextLoss()}}
+}
+
+// Lets the graphics chip of the page make one picture, `make(renderer)`, and hands it over
+// as plain numbers: what shiny things reflect is blurred by three.js itself.
+export function baked(make){
+ const r=new T.WebGLRenderer({canvas:document.createElement('canvas')});
+ try{
+  const target=make(r),{width,height}=target,list=new Uint16Array(width*height*4);
+  r.readRenderTargetPixels(target,0,0,width,height,list);target.dispose();
+  const texture=new T.DataTexture(list,width,height,T.RGBAFormat,T.HalfFloatType,T.CubeUVReflectionMapping,T.ClampToEdgeWrapping,T.ClampToEdgeWrapping,T.LinearFilter,T.LinearFilter);
+  texture.needsUpdate=true;return {texture,dispose(){texture.dispose()}}
+ }finally{r.dispose();r.forceContextLoss()}
+}

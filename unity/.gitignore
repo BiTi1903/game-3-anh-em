@@ -4,9 +4,10 @@
 /UserSettings/
 /obj/
 /build/
-/Assets/Home/
-/Assets/Home.meta
+/Record/
 /Assets/Made/
-/Assets/Made.meta
+/Assets/Resources/Looks/
+/Assets/Plugins/Android/ReleaseHost.java
+/Assets/Plugins/Android/Game.androidlib/
 *.csproj
 *.sln

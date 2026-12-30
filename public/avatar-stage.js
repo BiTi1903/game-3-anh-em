@@ -68,7 +68,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  const lobby=canvas.parentElement?.id==='hero',petStage=canvas.closest?.('.petStage');
  // Small previews cannot amortize GPU shader compilation on software GL.
  const raster=thumb||(lobby||petStage)&&softwareDriver();
- const renderer=raster?software(canvas,true):rendererFor(canvas,true,{antialias:!limited});
+ const renderer=raster?software(canvas,true):rendererFor(canvas,true,{antialias:!limited,unity:lobby||!!mirror});
  const compact=thumb||limited||!!renderer.cpu;
  const etc2=!compact&&renderer.extensions.has('WEBGL_compressed_texture_etc');
  const S=studio({avatar:thumb?undefined:lobby?'player':mirror?'portrait':undefined,compact,etc2,pets:!renderer.cpu,redraw:compact?undefined:render});

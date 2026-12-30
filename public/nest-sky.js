@@ -246,7 +246,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
  // The reflections cost a few pictures, so they follow the sky in large steps.
  function reflect(){
   if(low||cpu)return;const key=Math.round(now.night*5)+','+Math.round(now.grey*3)+','+a.setHex(now.low).getHSL({}).h.toFixed(1);if(key===envKey)return;
-  envKey=key;env?.dispose();env=surroundings(renderer,now,now.night);scene.environment=env.texture;if(env.around)scene.userData.around=env.around
+  envKey=key;env?.dispose();env=surroundings(renderer,now,now.night);scene.environment=env.texture
  }
  function sunPlace(){
   const l=lot(),r=Math.hypot(l.w,l.d)/2+18.2;v.set(now.x,now.y,now.z).normalize().multiplyScalar(r);sun.position.copy(v);sun.target.position.set(0,0,0)

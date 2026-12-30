@@ -1,0 +1,260 @@
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using UnityEngine;
+using UnityEngine.Experimental.Rendering;
+using UnityEngine.Rendering;
+
+// What the page has told about: the numbers are those of public/unity-view.js.
+
+// Reads one message from front to back.
+public ref struct Reader
+{
+    ReadOnlySpan<byte> all; int at;
+    public Reader(ReadOnlySpan<byte> bytes) { all = bytes; at = 0; }
+    public bool More => at < all.Length;
+    public int Int() { int v = MemoryMarshal.Read<int>(all.Slice(at)); at += 4; return v; }
+    public float Num() { float v = MemoryMarshal.Read<float>(all.Slice(at)); at += 4; return v; }
+    public ReadOnlySpan<T> List<T>(int count) where T : struct { int n = count * Marshal.SizeOf<T>(); var v = MemoryMarshal.Cast<byte, T>(all.Slice(at, n)); at += n; return v; }
+    public ReadOnlySpan<byte> Bytes() { int n = Int(); var v = all.Slice(at, n); at += (n + 3) & ~3; return v; }
+    public string Text() => System.Text.Encoding.UTF8.GetString(Bytes());
+    public Reader Part(int bytes) { var r = new Reader(all.Slice(at, bytes)); at += bytes; return r; }
+    // three.js keeps a matrix column by column. The shaders multiply from the other side, so
+    // what they get is the turned one: see Turned().
+    public Matrix4x4 Matrix() { var m = new Matrix4x4(); for (int i = 0; i < 16; i++) m[i] = Num(); return m; }
+}
+
+public abstract class Kept { public virtual void Drop() { } }
+
+public sealed class Picture : Kept
+{
+    public Texture texture; public bool own; public int width, height;
+
+    public static void Read(ref Reader r, Dictionary<int, Kept> all)
+    {
+        int id = r.Int(), w = r.Int(), h = r.Int(), kind = r.Int(), marks = r.Int(); var data = r.Bytes();
+        var had = all.TryGetValue(id, out Kept k) ? (Picture)k : null; had ??= new Picture();
+        all[id] = had;
+        bool srgb = (marks & 1) != 0, flip = (marks & 2) != 0, small = (marks & 16) != 0;
+        if (kind >= 4)
+        {
+            had.Drop();
+            var d = new RenderTextureDescriptor(Math.Max(1, w), Math.Max(1, h), GraphicsFormat.R8G8B8A8_UNorm, 0) { useMipMap = small, autoGenerateMips = false, msaaSamples = 1, dimension = kind == 5 ? TextureDimension.Cube : TextureDimension.Tex2D };
+            var t = new RenderTexture(d); t.Create(); had.own = true; had.texture = t;
+        }
+        else if (w > 0 && h > 0 && data.Length > 0)
+        {
+            int one = data.Length / (w * h);
+            GraphicsFormat f = kind == 3 ? (one == 8 ? GraphicsFormat.R16G16B16A16_SFloat : one == 4 ? GraphicsFormat.R16G16_SFloat : GraphicsFormat.R16_SFloat)
+                : kind == 2 ? (one == 16 ? GraphicsFormat.R32G32B32A32_SFloat : one == 8 ? GraphicsFormat.R32G32_SFloat : GraphicsFormat.R32_SFloat)
+                : one == 4 ? (srgb ? GraphicsFormat.R8G8B8A8_SRGB : GraphicsFormat.R8G8B8A8_UNorm) : one == 2 ? GraphicsFormat.R8G8_UNorm : GraphicsFormat.R8_UNorm;
+            var t = had.texture as Texture2D;
+            if (t == null || had.own || t.width != w || t.height != h || t.graphicsFormat != f)
+            {
+                had.Drop();
+                had.texture = t = new Texture2D(w, h, f, small && kind == 1 ? TextureCreationFlags.MipChain : TextureCreationFlags.None);
+            }
+            var to = t.GetPixelData<byte>(0); int row = w * one;
+            if (flip) for (int y = 0; y < h; y++) data.Slice(y * row, row).CopyTo(to.AsSpan().Slice((h - 1 - y) * row, row));
+            else data.Slice(0, h * row).CopyTo(to.AsSpan());
+            t.Apply(true, false);
+        }
+        if (had.texture == null) had.texture = Texture2D.blackTexture;
+        had.width = w; had.height = h;
+        if (had.texture != Texture2D.blackTexture)
+        {
+            had.texture.wrapModeU = (marks & 4) != 0 ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+            had.texture.wrapModeV = (marks & 8) != 0 ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+            had.texture.filterMode = (marks & 32) != 0 ? FilterMode.Point : small ? FilterMode.Trilinear : FilterMode.Bilinear;
+            had.texture.anisoLevel = small ? 4 : 1;
+        }
+    }
+
+    public override void Drop()
+    {
+        if (texture != null && texture != Texture2D.blackTexture) { if (texture is RenderTexture t) t.Release(); Painter.Toss(texture); }
+        texture = null; own = false;
+    }
+}
+
+// The corners of a shape. A shader has its own places for the lists it reads, so a shape may
+// be kept in more than one way.
+public sealed class Shape : Kept
+{
+    public sealed class Corners { public float[] of; public int size, count; public bool copies; }
+    public struct Run { public int start, count, material; }
+    sealed class Way { public Mesh mesh; public Dictionary<string, string> places; public bool points; public Dictionary<(int, int), int> runs = new Dictionary<(int, int), int>(); public List<SubMeshDescriptor> cuts = new List<SubMeshDescriptor>(); public MeshTopology form; }
+
+    public readonly Dictionary<string, Corners> lists = new Dictionary<string, Corners>();
+    public readonly Dictionary<string, GraphicsBuffer> buffers = new Dictionary<string, GraphicsBuffer>();
+    public int count; public int[] index; public Run[] groups = Array.Empty<Run>(); public Vector4 ball;
+    readonly List<Way> ways = new List<Way>();
+    public int Length => index?.Length ?? count;
+
+    static void Lists(ref Reader r, Shape s)
+    {
+        for (int n = r.Int(); n > 0; n--)
+        {
+            string name = r.Text(); int size = r.Int(); bool copies = r.Int() != 0; int many = r.Int();
+            s.lists[name] = new Corners { size = size, copies = copies, count = many, of = r.List<float>(many * size).ToArray() };
+            if (s.buffers.Remove(name, out GraphicsBuffer b)) b.Dispose();
+        }
+        s.Measure();
+    }
+
+    public static void Read(ref Reader r, Dictionary<int, Kept> all)
+    {
+        int id = r.Int(), count = r.Int(), many = r.Int();
+        if (!all.TryGetValue(id, out Kept k)) all[id] = k = new Shape();
+        var s = (Shape)k; s.Drop(); s.lists.Clear(); s.count = count;
+        Lists(ref r, s);
+        s.index = many > 0 ? r.List<int>(many).ToArray() : null;
+        s.groups = new Run[r.Int()];
+        for (int i = 0; i < s.groups.Length; i++) s.groups[i] = new Run { start = r.Int(), count = r.Int(), material = r.Int() };
+    }
+
+    public static void Patch(ref Reader r, Dictionary<int, Kept> all)
+    {
+        var s = (Shape)all[r.Int()]; Lists(ref r, s);
+        foreach (Way w in s.ways) s.Fill(w);
+    }
+
+    void Measure()
+    {
+        float[] p = lists["position"].of; int size = lists["position"].size;
+        if (size < 3 || p.Length < size) { ball = new Vector4(0, 0, 0, float.MaxValue); return; }
+        var a = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue); Vector3 b = -a;
+        for (int i = 0; i + 2 < p.Length; i += size) { var v = new Vector3(p[i], p[i + 1], p[i + 2]); a = Vector3.Min(a, v); b = Vector3.Max(b, v); }
+        Vector3 c = (a + b) / 2; ball = new Vector4(c.x, c.y, c.z, (b - a).magnitude / 2);
+    }
+
+    static VertexAttribute Channel(string s) => s == "POSITION" ? VertexAttribute.Position : s == "NORMAL" ? VertexAttribute.Normal : s == "COLOR" ? VertexAttribute.Color : VertexAttribute.TexCoord0 + (s[s.Length - 1] - '0');
+    static readonly float[] cornerX = { -1, 1, 1, -1 }, cornerY = { -1, -1, 1, 1 };
+
+    void Fill(Way w)
+    {
+        // The lists of one way lie next to each other, corner by corner.
+        var use = new List<(VertexAttribute at, Corners of, int size)>();
+        foreach (var (name, place) in w.places)
+        {
+            if (name == "corner") use.Add((Channel(place), null, 2));
+            else if (lists.TryGetValue(name, out Corners c) && !c.copies) use.Add((Channel(place), c, Math.Min(4, c.size)));
+        }
+        use.Sort((a, b) => a.at.CompareTo(b.at));
+        var layout = new VertexAttributeDescriptor[use.Count]; int wide = 0;
+        for (int i = 0; i < use.Count; i++) { layout[i] = new VertexAttributeDescriptor(use[i].at, VertexAttributeFormat.Float32, use[i].size); wide += use[i].size; }
+        int times = w.points ? 4 : 1, total = count * times;
+        var to = new Unity.Collections.NativeArray<float>(total * wide, Unity.Collections.Allocator.Temp, Unity.Collections.NativeArrayOptions.ClearMemory);
+        Span<float> all = to.AsSpan(); int from = 0;
+        foreach (var (_, c, size) in use)
+        {
+            if (c == null) for (int i = 0; i < total; i++) { all[i * wide + from] = cornerX[i & 3]; all[i * wide + from + 1] = cornerY[i & 3]; }
+            else
+            {
+                float[] of = c.of; int step = c.size, n = Math.Min(total, c.count * times);
+                for (int i = 0; i < n; i++) { int q = i / times * step, o = i * wide + from; for (int j = 0; j < size; j++) all[o + j] = of[q + j]; }
+            }
+            from += size;
+        }
+        if (w.mesh.vertexCount != total) w.mesh.SetVertexBufferParams(total, layout);
+        w.mesh.SetVertexBufferData(to, 0, 0, total * wide, 0, MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices);
+        to.Dispose();
+    }
+
+    // The mesh for a shader that wants `places`, and the piece of it from `start` on.
+    public Mesh Get(Dictionary<string, string> places, MeshTopology form, bool points, int start, int many, out int cut)
+    {
+        Way way = null;
+        foreach (Way w in ways)
+        {
+            if (w.points != points || w.form != form) continue;
+            bool fits = true;
+            foreach (var (name, place) in places) if ((name == "corner" || lists.ContainsKey(name)) && !(w.places.TryGetValue(name, out string p) && p == place)) { fits = false; break; }
+            if (fits) { way = w; break; }
+        }
+        if (way == null)
+        {
+            way = new Way { mesh = new Mesh { indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.HideAndDontSave }, places = places, points = points, form = form };
+            way.mesh.MarkDynamic(); Fill(way);
+            int[] list = index;
+            if (points)
+            {
+                list = new int[count * 6];
+                for (int i = 0; i < count; i++) { int a = i * 4, b = i * 6; list[b] = a; list[b + 1] = a + 1; list[b + 2] = a + 2; list[b + 3] = a; list[b + 4] = a + 2; list[b + 5] = a + 3; }
+            }
+            else if (list == null) { list = new int[count]; for (int i = 0; i < count; i++) list[i] = i; }
+            way.mesh.SetIndexBufferParams(list.Length, IndexFormat.UInt32);
+            way.mesh.SetIndexBufferData(list, 0, 0, list.Length, MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices);
+            ways.Add(way);
+        }
+        if (points) { start *= 6; many *= 6; }
+        if (!way.runs.TryGetValue((start, many), out cut))
+        {
+            // Unity takes a list of pieces: the ones in use never move.
+            cut = way.cuts.Count; way.runs[(start, many)] = cut;
+            way.cuts.Add(new SubMeshDescriptor(start, many, form) { vertexCount = way.mesh.vertexCount, bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f) });
+            way.mesh.SetSubMeshes(way.cuts, MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices);
+        }
+        return way.mesh;
+    }
+
+    // A list with one entry for each copy, four numbers wide.
+    public GraphicsBuffer Buffer(string name)
+    {
+        if (buffers.TryGetValue(name, out GraphicsBuffer b)) return b;
+        return lists.TryGetValue(name, out Corners c) ? buffers[name] = Wide(c.of, c.size, c.count) : null;
+    }
+
+    public static GraphicsBuffer Wide(ReadOnlySpan<float> of, int size, int count, GraphicsBuffer had = null)
+    {
+        int need = Math.Max(1, size == 16 ? count * 4 : count);
+        if (had == null || had.count < need) { had?.Dispose(); had = new GraphicsBuffer(GraphicsBuffer.Target.Structured, need, 16); }
+        var list = new float[need * 4];
+        if (size == 16) of.Slice(0, count * 16).CopyTo(list);
+        else for (int i = 0; i < count; i++) for (int j = 0; j < size; j++) list[i * 4 + j] = of[i * size + j];
+        had.SetData(list); return had;
+    }
+
+    public override void Drop()
+    {
+        foreach (Way w in ways) Painter.Toss(w.mesh);
+        ways.Clear();
+        foreach (GraphicsBuffer b in buffers.Values) b.Dispose();
+        buffers.Clear();
+    }
+}
+
+public sealed class Thing : Kept
+{
+    public int kind, shape, start, many, copies, count; public bool casts, takes, cull; public float order; public int[] looks;
+    public Matrix4x4 at = Matrix4x4.identity; public GraphicsBuffer places, tints, call; public string name;
+    public readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
+    public float far; // from the eye, for the order of drawing
+
+    public static void Read(ref Reader r, Dictionary<int, Kept> all)
+    {
+        int id = r.Int();
+        if (!all.TryGetValue(id, out Kept k)) all[id] = k = new Thing();
+        var t = (Thing)k; t.kind = r.Int(); t.shape = r.Int();
+        int marks = r.Int(); t.casts = (marks & 1) != 0; t.takes = (marks & 2) != 0; t.cull = (marks & 4) != 0;
+        t.start = r.Int(); t.many = r.Int(); t.copies = r.Int(); t.order = r.Num();
+        t.looks = r.List<int>(r.Int()).ToArray(); t.name = r.Text();
+    }
+
+    public static void Crowd(ref Reader r, Dictionary<int, Kept> all)
+    {
+        var t = (Thing)all[r.Int()]; t.count = r.Int(); bool tinted = r.Int() != 0;
+        t.places = Shape.Wide(r.List<float>(t.count * 16), 16, t.count, t.places);
+        if (tinted) t.tints = Shape.Wide(r.List<float>(t.count * 3), 3, t.count, t.tints);
+    }
+
+    public override void Drop() { places?.Dispose(); tints?.Dispose(); call?.Dispose(); places = tints = call = null; }
+}
+
+public sealed class Stage : Kept
+{
+    public readonly HashSet<int> shown = new HashSet<int>();
+    public Dictionary<string, object> light;
+    public RenderTexture shade; public bool shaded; public int counted = -1;
+    public override void Drop() { if (shade != null) { shade.Release(); Painter.Toss(shade); shade = null; } }
+}

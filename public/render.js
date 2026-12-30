@@ -40,9 +40,9 @@ export function resolutionScale(){
 
 // Keep touch coordinates and overlays in CSS pixels. Resize the drawing buffer
 // only on viewport or quality changes, never once per animation frame.
-export function gameSurface(canvas,{cpu=false,alpha=false,pixelLimit=150000,budget=960000,dpr=1.5,smooth=false,minScale=.55}={}){
+export function gameSurface(canvas,{cpu=false,alpha=false,pixelLimit=150000,budget=960000,dpr=1.5,smooth=false,minScale=.55,unity=false}={}){
  const mode=globalThis.document?.body?.dataset?.graphics;
- const renderer=cpu?software(canvas,alpha,pixelLimit):rendererFor(canvas,alpha,{antialias:mode==='detail'||smooth&&mode!=='speed',pixelLimit});
+ const renderer=cpu?software(canvas,alpha,pixelLimit):rendererFor(canvas,alpha,{antialias:mode==='detail'||smooth&&mode!=='speed',pixelLimit,unity});
  const quality=resolutionScale();
  if(lowPower()){budget*=.68;dpr=Math.min(1,dpr)}
  if(mode==='detail'&&!renderer.cpu){budget*=1.45;dpr=Math.max(dpr,1.65)}
@@ -105,9 +105,9 @@ export function softwareDriver(){
 export function preferCPU(){return lowPower()&&softwareDriver()}
 // Use the same scene, meshes, depth testing, perspective and interaction coordinates
 // on browsers where the GPU or WebGL is unavailable.
-export function rendererFor(canvas,alpha=false,{antialias=true,pixelLimit}={}){
- // The Unity app draws under the page, see unity-view.js.
- const port=unityPort();if(port){accelerated=true;return unityRenderer(canvas,m=>port.postMessage(m),{alpha})}
+export function rendererFor(canvas,alpha=false,{antialias=true,pixelLimit,unity=false}={}){
+ // The Unity app draws the large views under the page, see unity-view.js.
+ const port=unity&&unityPort();if(port){accelerated=true;return unityRenderer(canvas,m=>port.postMessage(m),{alpha})}
  const opts={alpha,antialias:edges(antialias),powerPreference:'high-performance'};
  const context=preferCPU()?null:contextOf(canvas,opts);
  if(context){
