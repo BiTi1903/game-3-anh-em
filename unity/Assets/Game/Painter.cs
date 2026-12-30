@@ -91,12 +91,12 @@ public sealed class Painter
             case 3: ReadLook(ref r); break;
             case 4:
                 int name = r.Peek; Texture old = all.TryGetValue(name, out Kept past) ? ((Picture)past).texture : null; Picture.Read(ref r, all);
-                Texture fresh = ((Picture)all[name]).texture; if (old is null || ReferenceEquals(old, fresh)) break;
+                Texture anew = ((Picture)all[name]).texture; if (old is null || ReferenceEquals(old, anew)) break;
                 // Another size means another texture: whoever used the old one takes the new one.
                 foreach (Kept o in all.Values)
                     if (o is Look u) foreach (var (what, v) in u.values) if (v.Map().At("picture") is double d && (int)d == name)
                     {
-                        if (what == "map") u.mask = fresh; if (u.front != null) Set(u.recipe, u.front, what, v); if (u.back != null) Set(u.recipe, u.back, what, v);
+                        if (what == "map") u.mask = anew; if (u.front != null) Set(u.recipe, u.front, what, v); if (u.back != null) Set(u.recipe, u.back, what, v);
                     }
                 break;
             case 5: Thing.Read(ref r, all); break;
