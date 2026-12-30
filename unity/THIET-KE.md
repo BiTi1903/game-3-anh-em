@@ -8,18 +8,23 @@ Chủ game (30/12/2026): làm lại từ đầu theo code cũ, gồm đăng nh�
 3. **Unity**: đọc tin, giữ mẫu và vật liệu, vẽ dưới trang.
 
 ## Kiểu vẽ
-Game vá shader của three.js ở nhiều chỗ (`dress`, `person`, thú bay, trời). Không viết tay lại: mở game, lấy GLSL cuối cùng của từng chương trình, dịch bằng `glslangValidator` rồi `spirv-cross` sang HLSL, bọc thành shader Unity. Đã thử 97 chương trình của thời trang và Tổ Ấm: 82 dịch được ngay, 15 còn lại dùng `gl_PointSize`, phải đổi điểm thành ô vuông.
+Game vá shader của three.js ở nhiều chỗ (`dress`, `person`, thú bay, trời). Không viết tay lại: mở game, lấy GLSL cuối cùng của từng chương trình, dịch bằng `glslangValidator` rồi `spirv-cross` sang HLSL, bọc thành shader Unity. Lấy được khoảng 120 chương trình ở thời trang, Tổ Ấm ba mẫu nhà, năm sân khấu tiệc và mức đồ họa Thấp, dịch được hết. `gl_PointSize` đổi thành ô vuông.
 
 Phải nhớ khi viết:
 - GLSL đổi sang `#version 460`, tránh tên `average` và `sample`.
 - `spirv-cross` nhân `mul(v, M)`, nên Unity phải đặt ma trận chuyển vị.
 - Unity không đặt được uniform kiểu struct (`directionalLights[]`) và `float3x3`: tách thành mảng phẳng.
 - Giữ hệ tọa độ của three.js trong Unity, đưa thẳng ma trận nhìn và chiếu vào. Chỉ đảo chiều tam giác và sửa `y`, `z` ở cuối vertex shader cho Vulkan.
-- Dự án dùng màu Gamma vì shader của game đã tự đổi sang sRGB.
+- Dự án dùng màu Linear. Shader của game tự đổi sang sRGB, nên khung hình là UNorm và chỉ đổi lại khi chép lên màn hình.
+- Hai nửa của một shader phải nối nhau bằng `layout(location=)` do `translate.mjs` đặt. Không có nó, màu, mùa và ánh sáng lẫn vào nhau mà không báo lỗi.
+- Kiểu tự sáng không phụ thuộc đèn, nên tên của nó không kèm số đèn (`programOf`).
+- Đường vẽ của Unity là `Pipe.cs`, nhỏ và riêng, không dùng URP.
+- Cảnh nào muốn Unity vẽ phải xin bằng `unity:true`: nhân vật ở sảnh, gương thời trang, Tổ Ấm. Phần còn lại vẫn là WebGL của trang.
+- Nền của trang sau nhân vật được chép thành một ảnh gửi sang Unity (`unity-page.js`). Ánh sáng môi trường nung bằng WebGL rồi gửi sang.
 - Khóa nhận ra chương trình phải tính được cả lúc dịch lẫn lúc chạy, vì app có thể cũ hơn trang game. Thiếu shader thì dùng kiểu gần nhất.
 
 ## Đẹp hơn bản web ở đâu
-Độ nét đủ màn hình, khử răng cưa 4 lần, bóng đổ 4096, lóa sáng quanh đèn, phản chiếu theo trời.
+Nét hơn trang khoảng 1,6 lần số điểm ảnh, khử răng cưa 4 lần, lóa sáng quanh đèn.
 
 ## Kiểm tra
 Máy ảo trên GitHub không có Vulkan, nên ghi lại tin nhắn của một phiên chơi thật rồi cho Unity phát lại và chụp ảnh lúc build. So ảnh đó với ảnh của trình duyệt.

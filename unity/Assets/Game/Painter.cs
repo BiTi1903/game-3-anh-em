@@ -136,11 +136,11 @@ public sealed class Painter
         missing.Add(type + " " + name + " " + key); Debug.LogWarning("Unknown way to draw: " + type + " " + name + " " + key);
         // A shader the game wrote for one thing fits nothing else.
         int best = int.MinValue;
-        if (type != "ShaderMaterial") foreach (Recipe q in recipes.Values)
+        foreach (Recipe q in recipes.Values)
         {
             // The words are those of programOf in public/unity-view.js. 1: whose own shader,
             // 4 to 6: copies, points and bones, which no other shader can stand in for.
-            if (q.words.Length != words.Length || q.words[1] != "") continue;
+            if (q.words.Length != words.Length || q.words[1] != words[1]) continue;
             if (q.words[4] != words[4] || q.words[5] != words[5] || q.words[6] != words[6]) continue;
             int score = q.type == type ? 20 : 0; for (int i = 2; i < words.Length; i++) if (q.words[i] == words[i]) score += i == 3 || i == 7 || i == 17 ? 4 : 1;
             if (score > best) { best = score; r = q; }

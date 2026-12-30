@@ -46,7 +46,9 @@ jobs:
         if: steps.played.outputs.cache-hit != 'true'
         timeout-minutes: 12
         run: |
-          for part in dress clothes nest yard0; do node unity/tools/collect-shaders.mjs "$RUNNER_TEMP/programs.json" $part; done
+          node unity/tools/collect-shaders.mjs "$RUNNER_TEMP/programs.json" dress clothes nest
+          node unity/tools/collect-shaders.mjs "$RUNNER_TEMP/programs.json" yard0 yard1
+          node unity/tools/collect-shaders.mjs "$RUNNER_TEMP/programs.json" yard2 low
           node unity/tools/translate.mjs "$RUNNER_TEMP/programs.json" unity/Assets/Resources/Looks
       - name: Record a game
         if: steps.played.outputs.cache-hit != 'true'

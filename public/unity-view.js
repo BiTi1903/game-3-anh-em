@@ -82,10 +82,12 @@ function programFor(m,o,scene){
  return had.names[i]??=programOf(m,o,scene)
 }
 export function programOf(m,o,scene){
- const g=o.geometry,a=g?.attributes||{},around=crowds.get(scene)||'';
- const flags=[m.type,m.isShaderMaterial||m.isRawShaderMaterial?short(m.vertexShader+m.fragmentShader):'',m.defines?JSON.stringify(m.defines):'',m.onBeforeCompile===bare?'':short(m.customProgramCacheKey()),
-  o.isInstancedMesh?o.instanceColor?2:1:0,o.isPoints?1:0,o.isSkinnedMesh?1:0,m.vertexColors?a.color?.itemSize===4?2:1:0,m.transparent||m.blending!==T.NormalBlending?1:0,m.side,m.alphaTest>0?1:0,m.flatShading?1:0,m.toneMapped===false?0:1,m.fog===true?1:0,
-  m.lights||m.isMeshStandardMaterial||m.isMeshPhongMaterial||m.isMeshLambertMaterial?o.receiveShadow?2:1:0,m.sizeAttenuation?1:0,m.premultipliedAlpha?1:0,
+ const g=o.geometry,a=g?.attributes||{},own=m.isShaderMaterial||m.isRawShaderMaterial,lit=m.lights||m.isMeshStandardMaterial||m.isMeshPhongMaterial||m.isMeshLambertMaterial||m.isMeshToonMaterial;
+ // Lamps and shadows are nothing to a thing that shines by itself.
+ const around=lit?crowds.get(scene)||'':m.fog===true&&scene?.fog?'fog':'';
+ const flags=[m.type,own?short(m.vertexShader+m.fragmentShader):'',m.defines?JSON.stringify(m.defines):'',m.onBeforeCompile===bare?'':short(m.customProgramCacheKey()),
+  o.isInstancedMesh?o.instanceColor?2:1:0,o.isPoints?1:0,o.isSkinnedMesh?1:0,m.vertexColors?a.color?.itemSize===4?2:1:0,!own&&(m.transparent||m.blending!==T.NormalBlending)?1:0,m.side,m.alphaTest>0?1:0,m.flatShading?1:0,m.toneMapped===false?0:1,m.fog===true?1:0,
+  lit?o.receiveShadow?2:1:0,m.sizeAttenuation?1:0,m.premultipliedAlpha?1:0,
   maps.map(k=>m[k]?m[k].channel+1:0).join(''),m.clearcoat>0?1:0,m.sheen>0?1:0,m.transmission>0?1:0,a.tangent&&m.normalMap?1:0];
  const key=short(flags.join('|')+'|'+around);words.set(key,flags.join('|'));return key
 }
