@@ -32,6 +32,7 @@ public static class Build
             }
             Debug.Log("Shader errors: " + bad);
             try { Check(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)), "../Look")); } catch (Exception e) { Debug.LogException(e); }
+            if (Arg("-only", "") == "look") { EditorApplication.Exit(0); return; }
             PlayerSettings.companyName = "Dao Bi An"; PlayerSettings.productName = "Đảo Bí Ẩn"; PlayerSettings.bundleVersion = Arg("-gameVersion", "4.0.0"); PlayerSettings.Android.bundleVersionCode = int.Parse(Arg("-gameCode", "40"));
             // Another id than the game in the store, so that the two can stand on one phone while this one is tried.
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, Arg("-gameId", "vn.biti1903.daobian.unity"));

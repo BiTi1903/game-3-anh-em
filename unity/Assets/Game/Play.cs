@@ -55,7 +55,7 @@ public sealed class Play : MonoBehaviour
     }
 
     static readonly int[] steps = { Shader.PropertyToID("glow1"), Shader.PropertyToID("glow2"), Shader.PropertyToID("glow3"), Shader.PropertyToID("glow4"), Shader.PropertyToID("glow5") };
-    readonly MaterialPropertyBlock b = new MaterialPropertyBlock();
+    MaterialPropertyBlock b;
     void Lay(CommandBuffer c, RenderTargetIdentifier from, RenderTargetIdentifier to, int pass, float x, float y, RenderBufferLoadAction load)
     {
         c.SetRenderTarget(to, load, RenderBufferStoreAction.Store); c.SetGlobalTexture("picture", from); c.SetGlobalVector("dot_", new Vector4(x, y)); c.DrawMesh(Painter.Sheet, Matrix4x4.identity, copy, 0, pass, b);
@@ -65,7 +65,7 @@ public sealed class Play : MonoBehaviour
     public void Finish(CommandBuffer c, RenderTexture from, RenderTargetIdentifier to, Rect place, Texture back, Rect whole)
     {
         copy ??= new Material(Resources.Load<Shader>("Tools/Copy"));
-        int w = from.width, h = from.height, n = 0;
+        b ??= new MaterialPropertyBlock(); int w = from.width, h = from.height, n = 0;
         b.SetVector("clip", Painter.Clip(SystemInfo.graphicsUVStartsAtTop));
         if (glow > 0)
         {
@@ -79,7 +79,7 @@ public sealed class Play : MonoBehaviour
         }
         var last = new MaterialPropertyBlock(); last.SetVector("clip", Painter.Clip(!SystemInfo.graphicsUVStartsAtTop));
         c.SetRenderTarget(to); c.ClearRenderTarget(true, true, Color.black);
-        if (back != null) { c.SetViewport(whole); c.SetGlobalTexture("picture", back); c.SetGlobalTexture("glow", Texture2D.blackTexture); c.SetGlobalFloat("shine", 0); c.DrawMesh(Painter.Sheet, Matrix4x4.identity, copy, 0, 5, last); }
+        if (back != null) { c.SetViewport(whole); c.SetGlobalTexture("picture", back); c.SetGlobalTexture("glow", Texture2D.blackTexture); c.SetGlobalFloat("shine", 0); b.SetVector("clip", Painter.Clip(false)); c.DrawMesh(Painter.Sheet, Matrix4x4.identity, copy, 0, 5, b); }
         c.SetViewport(place);
         c.SetGlobalTexture("picture", from); if (n > 0) c.SetGlobalTexture("glow", steps[0]); else c.SetGlobalTexture("glow", Texture2D.blackTexture);
         c.SetGlobalFloat("shine", glow * .16f);

@@ -22,6 +22,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -53,6 +54,9 @@ jobs:
             if docker manifest inspect unityci/editor:$tag > /dev/null 2>&1; then echo "Found $tag"; echo "name=unityci/editor:$tag" >> "$GITHUB_OUTPUT"; exit 0; fi
           done
           echo "::error::No image for Unity $UNITY"; exit 1
+      # A commit that says [look] only wants the pictures.
+      - id: what
+        run: if git log -1 --format=%B HEAD^2 2> /dev/null | grep -qF '[look]'; then echo "args=-only look" >> "$GITHUB_OUTPUT"; fi
       - name: Build
         if: env.LICENSED == 'true'
         uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
@@ -68,12 +72,13 @@ jobs:
           buildName: dao-bi-an-unity
           buildMethod: Build.Android
           versioning: None
+          customParameters: ${{ steps.what.outputs.args }}
           allowDirtyBuild: true
       - name: Print the pictures from the editor
         if: env.LICENSED == 'true' && !cancelled()
         run: for f in build/Look/*.jpg; do echo "PICTURE $(basename "$f" .jpg) $(base64 -w0 "$f")"; done
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: env.LICENSED == 'true'
+        if: env.LICENSED == 'true' && steps.what.outputs.args == ''
         with:
           name: dao-bi-an-unity
           path: build/Android/*.apk
