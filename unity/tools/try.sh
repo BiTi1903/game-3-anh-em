@@ -17,6 +17,10 @@ trap 'adb emu kill || true' EXIT
 timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
 grep -iE "vulkan|gpu|renderer" "$shots/emulator.txt" | cut -c1-200 | head -20 || true
 adb shell cmd gpu vkjson 2> /dev/null | grep -E 'deviceName|apiVersion|driverVersion|textureCompression|"(vertexPipelineStoresAndAtomics|fragmentStoresAndAtomics|independentBlend|sampleRateShading)' | sort | uniq | head -12 || true
+# An imitated graphics chip is slow: Android must not close the app because an answer took long.
+adb root > /dev/null; sleep 3; adb wait-for-device
+adb shell 'setprop ro.hw_timeout_multiplier 30; stop; setprop sys.boot_completed 0; start'; sleep 5
+timeout 200 adb shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'; echo "Patience: $(adb shell getprop ro.hw_timeout_multiplier)"
 adb shell settings put secure immersive_mode_confirmations confirmed; adb shell settings put global hide_error_dialogs 1
 adb shell wm size 540x1200; adb shell wm density 210
 adb reverse tcp:8137 tcp:8137
@@ -24,6 +28,7 @@ adb install "$apk"; sleep 20; adb logcat -c
 adb shell am start -n vn.biti1903.daobian.unity/vn.game3anhem.anh3.GameActivity
 ok=0; timeout 900 node unity/tools/try.mjs "$shots" "${3:-}" || ok=1
 adb logcat -d > "$shots/logcat.txt"; grep -iE 'vulkan|vk[A-Z]|gralloc|Unity' "$shots/logcat.txt" | grep -vE 'IGameManager|SurfaceFlinger' | cut -c7-260 | head -70 || true
+adb shell dumpsys activity exit-info vn.biti1903.daobian.unity | cut -c1-200 | head -30 || true
 adb logcat -b crash -d | cut -c1-220 | head -60 || true
-grep -E "FATAL|AndroidRuntime|DEBUG +:|vulkan|Vulkan|daobian.*(died|crash|ANR)|lowmemory|has died|am_proc|CRASH" "$shots/logcat.txt" | cut -c7-300 | uniq | head -160 || true
+grep -E "FATAL|AndroidRuntime|DEBUG +:|vulkan|Vulkan|(ANR|Killing|FATAL).*daobian|daobian.*(died|crash|ANR)|lowmemory|has died|am_proc|CRASH" "$shots/logcat.txt" | cut -c7-300 | uniq | head -160 || true
 exit $ok

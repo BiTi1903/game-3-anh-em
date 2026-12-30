@@ -24,14 +24,22 @@ public sealed class App : MonoBehaviour
         public override void Ask(string what, string a, string b, string c, byte[] d) { if (app.steps != null && what == "copy" && a.StartsWith("desk-")) app.Driven(a.Split('|')); else app.later.Enqueue(() => app.Asked(what, a, b, c, d)); }
         public override void Type(int how, string t, int from, int to, string kind, int most, string enter, string hint) => app.later.Enqueue(() => Phone.Type(how, t, from, to, kind, most, enter));
         public override string Keep => keep;
-        public override unsafe void Message(byte* d, int n) { byte[] b = app.Room(n); Marshal.Copy((IntPtr)d, b, 0, n); app.said.Enqueue(new Word { bytes = b, size = n }); }
-        public override unsafe bool Look(int view, int w, int h, byte* to) { var l = new Look3D { view = view, w = w, h = h }; app.said.Enqueue(new Word { look = l }); if (!l.done.Wait(4000) || l.dots == null) return false; Marshal.Copy(l.dots, 0, (IntPtr)to, Math.Min(l.dots.Length, w * h * 4)); return true; }
+        public override unsafe void Message(byte* d, int n) { byte[] b = app.Room(n); Marshal.Copy((IntPtr)d, b, 0, n); app.Tell(new Word { bytes = b, size = n }); }
+        public override unsafe bool Look(int view, int w, int h, byte* to) { var l = new Look3D { view = view, w = w, h = h }; app.said.Enqueue(new Word { look = l }); for (int i = 0; !l.done.Wait(50); i++) if (app.closed || app.asleep || i > 300) return false; if (l.dots == null) return false; Marshal.Copy(l.dots, 0, (IntPtr)to, Math.Min(l.dots.Length, w * h * 4)); return true; }
         public override Band Band => app.sound?.band;
     }
 
     public static App one; public Painter painter; public Page page; Easel easel; Tale tale; Mixer sound;
     readonly ConcurrentQueue<Word> said = new ConcurrentQueue<Word>(); readonly ConcurrentQueue<Action> later = new ConcurrentQueue<Action>(); readonly ConcurrentBag<byte[]> rooms = new ConcurrentBag<byte[]>();
     byte[] Room(int n) { if (rooms.TryTake(out byte[] b) && b.Length >= n) return b; return new byte[Math.Max(n, 65536)]; }
+    // As in a browser, the game waits when the painter is far behind: what it shows as finished has then been drawn.
+    long unheard; volatile bool asleep; readonly AutoResetEvent heard = new AutoResetEvent(false);
+    void Tell(Word w)
+    {
+        Interlocked.Add(ref unheard, w.size); said.Enqueue(w); var clock = System.Diagnostics.Stopwatch.StartNew();
+        while ((Interlocked.Read(ref unheard) > 2 << 20 || said.Count > 6) && !closed && !asleep && clock.ElapsedMilliseconds < 15000) heard.WaitOne(20);
+        waited += clock.Elapsed.TotalMilliseconds;
+    }
     string cores = "4", memory = "4", words; Thread game, brush; public volatile bool closed; long beat = -1; readonly AutoResetEvent work = new AutoResetEvent(false); readonly ConcurrentQueue<Action> strokes = new ConcurrentQueue<Action>(); readonly ConcurrentQueue<Easel.Scene> scenes = new ConcurrentQueue<Easel.Scene>(); volatile bool ordered; public Exception broken;
     Easel.Scene now; readonly Stack<Texture2D> tiles = new Stack<Texture2D>(); RenderTexture paper; bool changed = true, seen; int idle;
     readonly Dictionary<int, Sheet3D> sheets = new Dictionary<int, Sheet3D>(); sealed class Sheet3D { public RenderTexture made, glowing; public float sharp = 1; public bool lit; public int shown; }
@@ -94,10 +102,11 @@ public sealed class App : MonoBehaviour
             page.Ordered = () => { ordered = true; };
             brush = new Thread(Paint, 2 << 20) { Name = "Brush", IsBackground = true }; brush.Start();
             if (steps != null) page.Run(steps, "steps.js"); page.Open(words);
+            var clock = new System.Diagnostics.Stopwatch();
             while (!closed)
             {
                 double due = BitConverter.Int64BitsToDouble(Interlocked.Exchange(ref beat, BitConverter.DoubleToInt64Bits(-1))); if (!page.wants) due = -1;
-                double rest = page.Turn(due); if (Interlocked.Read(ref beat) != BitConverter.DoubleToInt64Bits(-1) && page.wants) continue;
+                clock.Restart(); double rest = page.Turn(due); playing += clock.Elapsed.TotalMilliseconds; if (Interlocked.Read(ref beat) != BitConverter.DoubleToInt64Bits(-1) && page.wants) continue;
                 page.bell.WaitOne((int)Math.Max(1, Math.Min(rest, 500)));
             }
             page.Dispose();
@@ -107,11 +116,12 @@ public sealed class App : MonoBehaviour
     // The thread that paints the words and the buttons.
     void Paint()
     {
+        var clock = new System.Diagnostics.Stopwatch();
         while (!closed)
         {
-            painting = true; bool any = false; while (strokes.TryDequeue(out Action f)) { any = true; try { f(); } catch (Exception e) { Debug.LogException(e); } }
-            if (ordered) { ordered = false; try { scenes.Enqueue(easel.Paint()); } catch (Exception e) { Debug.LogException(e); } continue; }
-            painting = false; if (!any) work.WaitOne(500);
+            clock.Restart(); painting = true; bool any = false; while (strokes.TryDequeue(out Action f)) { any = true; try { f(); } catch (Exception e) { Debug.LogException(e); } }
+            if (ordered) { ordered = false; try { scenes.Enqueue(easel.Paint()); } catch (Exception e) { Debug.LogException(e); } brushing += clock.Elapsed.TotalMilliseconds; continue; }
+            painting = false; if (any) brushing += clock.Elapsed.TotalMilliseconds; if (!any) work.WaitOne(500);
         }
     }
 
@@ -121,21 +131,23 @@ public sealed class App : MonoBehaviour
         Step(); if (steps == null) return;
         // A test build says how it is getting on.
         float now = Time.realtimeSinceStartup; pace++; worst = Mathf.Max(worst, Time.unscaledDeltaTime); if (now < told + 5) return;
-        Debug.Log($"PACE {now:0} s: {pace / (now - told):0.0} updates each second, longest {worst * 1000:0} ms, {painter.drawn} draws, waiting: {said.Count} words, {strokes.Count} strokes, {scenes.Count} scenes"); told = now; pace = 0; worst = 0;
+        Debug.Log($"PACE {now:0} s: {pace / (now - told):0.0} updates each second, longest {worst * 1000:0} ms, {painter.drawn} draws, waiting: {said.Count} words, {strokes.Count} strokes, {scenes.Count} scenes; ms: game {playing - waited:0} (waited {waited:0}), brush {brushing:0}, hear {hearing:0} ({bytes / 1048576f:0.0} MB {painter.Spent()}), take {taking:0}, draw {laying:0} in {pictures}");
+        told = now; pace = pictures = 0; worst = 0; bytes = 0; playing = waited = brushing = hearing = taking = laying = 0;
     }
-    float told, worst; int pace;
+    float told, worst; int pace, pictures; double waited, playing, hearing, taking, laying, brushing; long bytes;
     public void Step()
     {
         while (later.TryDequeue(out Action f)) try { f(); } catch (Exception e) { Debug.LogException(e); }
         if (page == null) return; Watch(); Fingers();
         // A home that opens is told in one long breath: it may take several pictures to hear it.
-        float until = Time.realtimeSinceStartup + .012f; bool fresh = false;
+        float until = Time.realtimeSinceStartup + (Interlocked.Read(ref unheard) > 2 << 20 ? .03f : .012f); bool fresh = false; var clock = System.Diagnostics.Stopwatch.StartNew();
         while (said.TryDequeue(out Word m))
         {
-            if (m.look != null) { try { m.look.dots = Dots(m.look); } catch (Exception e) { Debug.LogException(e); } m.look.done.Set(); } else { painter.Hear(new ReadOnlySpan<byte>(m.bytes, 0, m.size)); if (m.bytes.Length < 1 << 20 && rooms.Count < 12) rooms.Add(m.bytes); fresh = true; }
+            if (m.look != null) { try { m.look.dots = Dots(m.look); } catch (Exception e) { Debug.LogException(e); } m.look.done.Set(); } else { painter.Hear(new ReadOnlySpan<byte>(m.bytes, 0, m.size)); if (m.bytes.Length < 1 << 20 && rooms.Count < 12) rooms.Add(m.bytes); fresh = true; Interlocked.Add(ref unheard, -m.size); bytes += m.size; heard.Set(); }
             if (Time.realtimeSinceStartup > until) break;
         }
-        while (scenes.TryDequeue(out Easel.Scene s)) { Take(s); changed = true; }
+        hearing += clock.Elapsed.TotalMilliseconds; clock.Restart();
+        while (scenes.TryDequeue(out Easel.Scene s)) { Take(s); changed = true; } taking += clock.Elapsed.TotalMilliseconds;
         if (fresh || painter.fresh) changed = true;
         Interlocked.Exchange(ref beat, BitConverter.DoubleToInt64Bits(page.Now)); page.bell.Set();
         // Nothing new to see: the last picture stays where it is and the phone may rest.
@@ -162,7 +174,7 @@ public sealed class App : MonoBehaviour
     MaterialPropertyBlock b;
     static readonly Color dusk = new Color(.129f, .106f, .302f);
 
-    void Draw(CommandBuffer c, Camera camera) { changed = false; Compose(c, BuiltinRenderTextureType.CameraTarget, camera.pixelWidth, camera.pixelHeight); }
+    void Draw(CommandBuffer c, Camera camera) { changed = false; var clock = System.Diagnostics.Stopwatch.StartNew(); Compose(c, BuiltinRenderTextureType.CameraTarget, camera.pixelWidth, camera.pixelHeight); laying += clock.Elapsed.TotalMilliseconds; pictures++; }
     /** Everything on one picture: back to front, as the page ordered it. */
     public void Compose(CommandBuffer c, RenderTargetIdentifier to, int W, int H)
     {
@@ -277,7 +289,7 @@ public sealed class App : MonoBehaviour
         closed = true; page.bell.Set(); work.Set(); game.Join(3000); brush?.Join(1000); while (said.TryDequeue(out Word m)) m.look?.done.Set(); while (scenes.TryDequeue(out Easel.Scene s)) Take(s); while (strokes.TryDequeue(out _)) { }
         painter.Forget(); foreach (Sheet3D v in sheets.Values) foreach (RenderTexture t in new[] { v.made, v.glowing }) if (t != null) { t.Release(); Painter.Toss(t); } sheets.Clear(); now = null; page = null; closed = false; sound?.Anew(); Open(test);
     }
-    void OnApplicationPause(bool away) { if (page == null) return; page.Tell(8, away ? 0 : 1); if (away) page.Tell(17); if (sound != null) sound.band.resting = away; }
+    void OnApplicationPause(bool away) { asleep = away; if (page == null) return; page.Tell(8, away ? 0 : 1); if (away) page.Tell(17); if (sound != null) sound.band.resting = away; }
     void OnApplicationQuit() { Shut(); }
     void OnDestroy() { Pipe.draw = null; Shut(); }
     public void Shut() { if (closed) return; closed = true; page?.bell.Set(); work.Set(); game?.Join(1500); }

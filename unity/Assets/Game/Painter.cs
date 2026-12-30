@@ -73,6 +73,14 @@ public sealed class Painter
     public static void Toss(UnityEngine.Object o) { if (o == null) return; if (Application.isPlaying) UnityEngine.Object.Destroy(o); else UnityEngine.Object.DestroyImmediate(o); }
 
     // ---- What the page says ----------------------------------------------------------------
+    // What a test build says about its speed: which kind of word took how many milliseconds, and how often it came.
+    readonly long[] spent = new long[32]; readonly int[] many = new int[32];
+    public string Spent()
+    {
+        var said = new System.Text.StringBuilder(); double ms = 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+        for (int i = 0; i < spent.Length; i++) { if (spent[i] * ms > 4) said.Append($"{i}: {spent[i] * ms:0}/{many[i]} "); spent[i] = 0; many[i] = 0; }
+        return said.ToString().Trim();
+    }
     public void Hear(ReadOnlySpan<byte> bytes)
     {
         var r = new Reader(bytes);
@@ -80,7 +88,9 @@ public sealed class Painter
         {
             int kind = r.Int(), length = r.Int(); Reader part = r.Part(length);
             // One thing that cannot be read must not take the rest with it.
+            long from = System.Diagnostics.Stopwatch.GetTimestamp();
             try { Hear(kind, ref part); } catch (Exception e) { if (failed++ < 20) Debug.LogException(e); }
+            if (kind >= 0 && kind < spent.Length) { spent[kind] += System.Diagnostics.Stopwatch.GetTimestamp() - from; many[kind]++; }
         }
     }
 

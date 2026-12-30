@@ -32,7 +32,8 @@ await beast(3125000,'whale','ca-voi');await beast(1669000,'dragon','rong')`],
 };
 export const words=async name=>{const [head,save,what]=steps[name];return `// ${head}\n${await readFile(join(import.meta.dirname,'../desk/steps.js'),'utf8')}\n(async()=>{try{\n${begin(save)}${what}\n}catch(x){console.error('steps',x);await shot('hong')}__copy('desk-end')})();\n`};
 // On an emulator a real finger presses now and then, sent by unity/tools/try.mjs.
-steps.emulator=['412x915@2 ?may=1 600',homeSave(9),`const hand=async(q,ms=1500)=>{const [x,y]=middle(await until(()=>shows(find(q))&&find(q)));__copy('desk-hand|tap|'+x+'|'+y);await wait(ms)};
+// Its graphics chip is only imitated, so the 3D is asked for at its lowest level.
+steps.emulator=['412x915@2 ?may=1 600',{...homeSave(9),graphics:'speed'},`const hand=async(q,ms=1500)=>{const [x,y]=middle(await until(()=>shows(find(q))&&find(q)));__copy('desk-hand|tap|'+x+'|'+y);await wait(ms)};
 print('SIZE '+innerWidth+' '+innerHeight+' '+devicePixelRatio+' cores '+navigator.hardwareConcurrency);await wait(4000);await shot('1-sanh');
 await hand('#nest',6000);print('door '+!!find('.nestDoor')+' dock '+!!find('.nsDock button'));if(!find('.nestDoor')&&!find('.nsDock button'))await tap('#nest');
 await until(()=>find('.nsDock button'),240000);await until(()=>!find('.nestDoor'),240000);await wait(9000);await shut();await wait(4000);await shot('2-nha');

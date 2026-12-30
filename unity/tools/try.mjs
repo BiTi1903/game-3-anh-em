@@ -17,7 +17,7 @@ if(live){await wait(60000);await shot('0-mo');adb('shell','input','tap','270','6
 setTimeout(()=>shot('het-gio').then(()=>end(live,live?'LIVE OK':'The steps took too long')),live?1000:840000);
 let turned='0';
 for await(const line of createInterface({input:log.stdout})){
- if(line.trim())console.log('  ',line.slice(0,400));if(/Exception|GAME .*Error/.test(line)&&bad++>60)end(false,'Too many errors');
+ if(line.trim())console.log('  ',line.slice(0,700));if(/Exception|GAME .*Error/.test(line)&&bad++>60)end(false,'Too many errors');
  let m=/^SHOT (\S+)/.exec(line);if(m)await shot(m[1]);
  if(m=/^HAND (\w+) (\d+) (\d+)/.exec(line)){
   if(m[1]==='tap')adb('shell','input','swipe',m[2],m[3],m[2],m[3],'90');else if(m[1]==='back')adb('shell','input','keyevent','4');
