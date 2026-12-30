@@ -1,16 +1,28 @@
 # Đảo Bí Ẩn bằng Unity
 
-Unity vẽ 3D, giao diện web của game nằm trong suốt lên trên. Cách làm và lý do ở [THIET-KE.md](THIET-KE.md).
+App không mở trang web. Luật chơi của game chạy trong máy JavaScript V8 nằm sẵn trong app, chữ và nút do Skia tô, nhà 3D do Unity vẽ. Cách làm và lý do ở [THIET-KE.md](THIET-KE.md).
 
-| Bước | Lệnh hoặc tệp |
+| Bước | Lệnh |
 | --- | --- |
-| Lấy mọi kiểu vẽ của game | `node unity/tools/collect-shaders.mjs programs.json` |
+| Tải thư viện có sẵn (V8, Skia, HarfBuzz, NLayer) | `node unity/tools/libs.mjs` |
+| Lấy mọi kiểu vẽ 3D của game | `node unity/tools/collect-shaders.mjs programs.json` |
 | Dịch sang shader Unity | `node unity/tools/translate.mjs programs.json unity/Assets/Resources/Looks` (cần `glslang-tools`, `spirv-cross`), nhận nhiều tệp `.json` một lúc |
-| Ghi một phiên chơi để Unity vẽ lại | `node unity/tools/record.mjs unity/Record` |
+| Gói luật chơi, hình, âm thanh vào app | `npm run build:github`, rồi `node unity/tools/pack.mjs unity/Assets/StreamingAssets/game` (cần python với `fonttools`, `brotli`) |
+| Viết các bước chơi thử | `node unity/tools/look.mjs` |
 | Build | Workflow **Unity app**, hàm `Build.Android` |
 
-- `public/unity-view.js`: trang game nói gì với Unity.
-- `Assets/Game/Parts.cs`: đọc mẫu, ảnh, vị trí. `Painter.cs`: vật liệu, đèn, bóng đổ, thứ tự vẽ. `Play.cs`: màn hình và lóa sáng.
-- `Assets/Plugins/Android/GameActivity.java`: WebView, quyền micro, nút trở về, lưu ảnh.
+Sửa game web thì app chưa đổi: phải build lại app thì luật mới mới vào.
 
-Các thư mục `Looks`, `Record`, `Made` tự sinh, không lưu trong kho. Workflow cần hai secret `UNITY_EMAIL`, `UNITY_PASSWORD`.
+## Tệp nào làm gì
+- `page/`: phần thay cho trình duyệt, viết bằng JavaScript. `node.js` cây thẻ, `select.js` và `style.js` đọc CSS, `layout.js` xếp chỗ, `paint.js` tô, `touch.js` ngón tay và cuộn, `move.js` chuyển động, `sound.js` âm thanh, `web.js` mạng và lưu.
+- `Assets/Engine/`: phần C# không dính tới Unity. `Script.cs` gọi V8, `Page.cs` nối trang với máy, `Letters.cs` và `Brush.cs` tô bằng Skia, `Easel.cs` chia màn hình thành ô và chỉ tô ô đã đổi, `Band.cs` trộn âm thanh, `Net.cs` mạng.
+- `Assets/Game/`: phần của Unity. `App.cs` mở app và ghép hình, `Painter.cs` và `Parts.cs` vẽ 3D theo tin của `public/unity-view.js`, `Phone.cs` gọi điện thoại, `Bag.cs` đọc tệp trong app, `Mixer.cs` loa.
+- `Assets/Plugins/Android/GameActivity.java`: ngón tay, bàn phím, nút trở về, chia sẻ, lưu ảnh.
+- `desk/`: chạy cả trang trên máy tính không cần Unity: `desk play <game> <trang> <bước.js> <thư mục ảnh>`. Phần 3D ở đây vẽ bằng bộ xử lý nên thô.
+
+## Thử
+- Commit có chữ `[look]`: Unity mở app ngay lúc build, tự chơi theo `look.mjs`, in ảnh ra nhật ký.
+- `[try]`: build cho máy ảo, chơi với máy chủ thử, có ngón tay thật do `try.mjs` gửi.
+- `[again]`: chơi lại bản máy ảo gần nhất.
+
+`Looks`, `Look`, `Made`, `StreamingAssets`, thư viện tải về đều tự sinh, không lưu trong kho. Workflow cần hai secret `UNITY_EMAIL`, `UNITY_PASSWORD`.

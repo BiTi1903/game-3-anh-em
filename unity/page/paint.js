@@ -114,6 +114,8 @@ function fieldPiece(b,x,y,w,h){
   const c=hint?(el.matched?.placeholder?placeholderColour(el,s):0xff757575):s.color,q=Object.create(s,{color:{value:c},fillText:{value:'currentcolor'},textShadow:{value:null}}),rows=area?fold(v,f,w):[v];
   ink.ints(3).op(23,x,area?y:Math.min(y,y+(h-f.line)/2),w,area?h:Math.max(h,f.line));const typing=document.activeElement===el&&t!=='select',mid=area?0:(h-f.line)/2,sx=el.sx||0,sy=el.sy||0;
   const al=s.textAlign,shift=r=>{const k=f.font.wide(r)*f.size+f.apart*letters(r).length;return al==='center'?Math.max(0,(w-k)/2):al==='right'||al==='end'?Math.max(0,w-k):0;};
+  // which letter a finger means, for a place inside the box
+  b.spot=(X,Y)=>{if(hint||t==='select')return 0;const i=area?Math.max(0,Math.min(rows.length-1,Math.floor((Y-y+sy)/f.line))):0;let n=0;for(let k=0;k<i;k++)n+=rows[k].length+(v[n+rows[k].length]==='\n'?1:0);const r=rows[i],g=letters(r),px=X-(x+shift(r)-sx);let was=0,k=0;for(;k<g.length;k++){const to=L(g.slice(0,k+1).join(''));if(px<(was+to)/2)break;was=to;}return n+g.slice(0,k).join('').length;};
   let at=0;const from=el.selectionStart??0,to=el.selectionEnd??from,L=r=>f.font.wide(r)*f.size+f.apart*letters(r).length,lead=(f.line-f.up-f.down)/2;
   rows.forEach((r,i)=>{const X=x+shift(r)-sx,Y=y+mid+i*f.line-sy;
     if(typing&&!hint&&to>from&&to>at&&from<at+r.length+1){const a=Math.max(0,from-at),z=Math.min(r.length,to-at);if(z>a){ink.ints(30,0,0x661a73e8).op(62,X+L(r.slice(0,a)),Y+lead,L(r.slice(a,z)),f.up+f.down);}}

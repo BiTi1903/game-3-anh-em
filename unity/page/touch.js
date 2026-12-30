@@ -259,4 +259,7 @@ export function closed(){ // the keyboard was put away by the person
   const el=shown;shown=null;if(el&&document.focused===el)hooks.focus(el,false);
 }
 // where in the words the finger fell
-function caretTo(el,f){if(typed(el)&&document.focused===el){el.placed?.(f.x,f.y);}}
+function caretTo(el,f){
+  if(!typed(el)||document.focused!==el||!el.box?.spot)return;const r=hooks.rect(el),i=el.box.spot(f.x-r.x,f.y-r.y);if(el.selectionStart===i&&el.selectionEnd===i)return;
+  el.selectionStart=el.selectionEnd=i;hooks.value(el);if(shown===el)__type(2,el.value,i,i,'',-1,'','');
+}
