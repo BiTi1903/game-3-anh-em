@@ -10,32 +10,29 @@ using SkiaSharp;
 static class Desk {
     static string assets, page;
     static byte[] Asset(string path) { path = path.Split('?')[0]; foreach (var p in new[] { Path.Combine(assets, path), Path.Combine(page, path) }) if (File.Exists(p)) return File.ReadAllBytes(p); return null; }
-    // Everything on one picture, the way the app puts it on the screen.
-    static unsafe void Shot(Glass g, string path, int w, int h, float ratio) {
-        var time = System.Diagnostics.Stopwatch.StartNew(); int painted = 0; double paint = 0;
-        using (var b = new SKBitmap(new SKImageInfo((int)(w * ratio), (int)(h * ratio), SKColorType.Rgba8888, SKAlphaType.Premul))) using (var c = new SKCanvas(b)) {
-            c.Clear(SKColors.White); var list = new List<Glass.Square>();
-            for (var i = 0; i < g.count; i++) {
-                var s = g.spots[i]; c.Save(); c.ResetMatrix(); c.Scale(ratio, ratio); c.ClipRect(new SKRect(s.left, s.top, s.right, s.bottom), SKClipOperation.Intersect, false);
-                if (s.round) { var r = new SKRoundRect(); r.SetRectRadii(new SKRect(s.rl, s.rt, s.rr, s.rb), new[] { new SKPoint(s.r0, s.r0), new SKPoint(s.r1, s.r1), new SKPoint(s.r2, s.r2), new SKPoint(s.r3, s.r3) }); c.ClipRoundRect(r, SKClipOperation.Intersect, true); }
-                if (s.veil != 0) c.SaveLayer(); c.Save();
-                c.Concat(new SKMatrix(s.a, s.c, s.e, s.b, s.d, s.f, 0, 0, 1));
-                if (s.kind == 1 && g.sheets.TryGetValue(s.id, out var sheet)) {
-                    var m = c.TotalMatrix; if (!m.TryInvert(out var inv)) { c.Restore(); if (s.veil != 0) c.Restore(); c.Restore(); continue; } var see = inv.MapRect(c.DeviceClipBounds); list.Clear(); g.Within(sheet, see.Left * sheet.scale, see.Top * sheet.scale, see.Right * sheet.scale, see.Bottom * sheet.scale, list); c.Scale(1 / sheet.scale, 1 / sheet.scale);
-                    if (s.b == 0 && s.c == 0) { var q = c.TotalMatrix; if (Math.Abs(q.ScaleX - 1) < .001f) { q.ScaleX = q.ScaleY = 1; q.TransX = (float)Math.Round(q.TransX); q.TransY = (float)Math.Round(q.TransY); c.SetMatrix(q); } }
-                    foreach (var q in list) {
-                        if (q.stale) { var t0 = time.Elapsed.TotalMilliseconds; var pic = (SKBitmap)q.picture ?? new SKBitmap(new SKImageInfo(Glass.Tile, Glass.Tile, SKColorType.Rgba8888, SKAlphaType.Premul)); using (var cc = new SKCanvas(pic)) { cc.Clear(SKColors.Transparent); q.blank = !g.Paint(sheet, cc, q.x * Glass.Tile, q.y * Glass.Tile, Glass.Tile); } q.picture = pic; q.stale = false; painted++; paint += time.Elapsed.TotalMilliseconds - t0; }
-                        if (!q.blank) using (var p = new SKPaint { Color = new SKColor(0, 0, 0, (byte)Math.Round(255 * s.fade)) }) using (var im = SKImage.FromBitmap((SKBitmap)q.picture)) c.DrawImage(im, q.x * Glass.Tile, q.y * Glass.Tile, new SKSamplingOptions(SKFilterMode.Linear), p);
-                    }
-                } else if (s.kind == 2) using (var p = new SKPaint { Color = new SKColor(90, 150, 200) }) c.DrawRect(new SKRect(s.x, s.y, s.x + s.w, s.y + s.h), p);
+    // Everything on one picture, the way the app puts it on the screen (Assets/Game/App.cs).
+    static void Shot(Easel g, string path, int w, int h, float ratio, Action<SKCanvas, Glass.Spot> view = null) {
+        var clock = Stopwatch.StartNew(); g.width = (int)Math.Round(w * ratio); g.height = (int)Math.Round(h * ratio); g.ratio = ratio; g.painted = 0; g.spent = 0; var s = g.Paint();
+        foreach (var f in s.fresh) { (f.cell.shown as SKImage)?.Dispose(); f.cell.shown = SKImage.FromPixelCopy(new SKImageInfo(Easel.Size, Easel.Size, SKColorType.Rgba8888, SKAlphaType.Premul), f.dots, Easel.Size * 4); g.Back(f.dots); } foreach (var c in s.gone) (c.shown as SKImage)?.Dispose();
+        using (var b = new SKBitmap(new SKImageInfo(s.width, s.height, SKColorType.Rgba8888, SKAlphaType.Premul))) using (var c = new SKCanvas(b)) {
+            c.Clear(SKColors.White);
+            for (var i = 0; i < s.count; i++) {
+                var q = s.spots[i]; c.Save(); c.ResetMatrix(); c.ClipRect(new SKRect(q.left * ratio, q.top * ratio, q.right * ratio, q.bottom * ratio), SKClipOperation.Intersect, false);
+                if (q.round) { var r = new SKRoundRect(); r.SetRectRadii(new SKRect(q.rl * ratio, q.rt * ratio, q.rr * ratio, q.rb * ratio), new[] { new SKPoint(q.r0 * ratio, q.r0 * ratio), new SKPoint(q.r1 * ratio, q.r1 * ratio), new SKPoint(q.r2 * ratio, q.r2 * ratio), new SKPoint(q.r3 * ratio, q.r3 * ratio) }); c.ClipRoundRect(r, SKClipOperation.Intersect, true); }
+                if (q.veil != 0) c.SaveLayer(); c.Save();
+                using (var p = new SKPaint { Color = new SKColor(0, 0, 0, (byte)Math.Round(255 * q.fade)) }) {
+                    if (q.kind == 1) { c.Concat(new SKMatrix(q.a, q.c, q.e, q.b, q.d, q.f, 0, 0, 1)); for (var k = s.from[i]; k < s.from[i] + s.many[i]; k++) { var z = s.quads[k]; if (z.cell.plain) { var o = z.cell.colour; var al = (byte)(o >> 24); byte U(uint v) => al == 0 ? (byte)0 : (byte)Math.Min(255, (v & 255) * 255 / al); using (var pp = new SKPaint { Color = new SKColor(U(o), U(o >> 8), U(o >> 16), (byte)(al * q.fade)) }) c.DrawRect(new SKRect(z.x, z.y, z.x + Easel.Size, z.y + Easel.Size), pp); } else c.DrawImage((SKImage)z.cell.shown, z.x, z.y, new SKSamplingOptions(SKFilterMode.Linear), p); } }
+                    else if (q.kind == 2) { c.Scale(ratio, ratio); c.Concat(new SKMatrix(q.a, q.c, q.e, q.b, q.d, q.f, 0, 0, 1)); if (view != null) view(c, q); else using (var pp = new SKPaint { Color = new SKColor(90, 150, 200) }) c.DrawRect(new SKRect(q.x, q.y, q.x + q.w, q.y + q.h), pp); }
+                }
                 c.Restore();
-                if (s.veil != 0) { float a = s.t0, z = Math.Max(s.t3, a + .001f); SKColor K(float v) => new SKColor(0, 0, 0, (byte)Math.Round(v * 255)); using (var sh = SKShader.CreateLinearGradient(s.veil == 1 ? new SKPoint(a, 0) : new SKPoint(0, a), s.veil == 1 ? new SKPoint(z, 0) : new SKPoint(0, z), new[] { K(s.v0), K(s.v1), K(s.v2), K(s.v3) }, new[] { 0, (s.t1 - a) / (z - a), (s.t2 - a) / (z - a), 1 }, SKShaderTileMode.Clamp)) using (var p = new SKPaint { Shader = sh, BlendMode = SKBlendMode.DstIn }) c.DrawPaint(p); c.Restore(); }
+                if (q.veil != 0) { float a = q.t0 * ratio, z = Math.Max(q.t3 * ratio, a + .001f); SKColor K(float v) => new SKColor(0, 0, 0, (byte)Math.Round(v * 255)); using (var sh = SKShader.CreateLinearGradient(q.veil == 1 ? new SKPoint(a, 0) : new SKPoint(0, a), q.veil == 1 ? new SKPoint(z, 0) : new SKPoint(0, z), new[] { K(q.v0), K(q.v1), K(q.v2), K(q.v3) }, new[] { 0, (q.t1 * ratio - a) / (z - a), (q.t2 * ratio - a) / (z - a), 1 }, SKShaderTileMode.Clamp)) using (var p = new SKPaint { Shader = sh, BlendMode = SKBlendMode.DstIn }) c.DrawPaint(p); c.Restore(); }
                 c.Restore();
             }
             c.Flush(); using (var im = SKImage.FromBitmap(b)) using (var d = im.Encode(SKEncodedImageFormat.Png, 90)) File.WriteAllBytes(path, d.ToArray());
         }
-        Console.Error.WriteLine($"{Path.GetFileName(path)}: {g.count} sheets, {painted} squares, {paint:F0} ms");
+        Console.Error.WriteLine($"{Path.GetFileName(path)}: {s.count} sheets, {s.quads.Count} squares, {g.painted} painted in {g.spent:F0} ms");
     }
+
     // The whole app on a computer: `desk play <game> <page> <steps.js> [out]`. The steps drive it like a finger would.
     sealed class Home : Page.Host {
         public string game, page, keep; public bool over; public readonly Dictionary<string, byte[]> had = new Dictionary<string, byte[]>(); public Action<string, string, string, string> asked;
@@ -49,8 +46,8 @@ static class Desk {
     }
     static void Play(string[] a) {
         var h = new Home { game = a[1], page = a[2], keep = null }; var into = a.Length > 4 ? a[4] : "."; Directory.CreateDirectory(into); var done = false; int w = 412, ht = 915; float ratio = 2;
-        var p = new Page(h) { Origin = "https://biti1903.github.io" }; double load = 0, frames = 0; var clock = Stopwatch.StartNew();
-        h.asked = (what, x, y, z) => { var q = x.Split('|'); if (what == "copy" && q[0] == "desk-shot") { Shot(p.glass, Path.Combine(into, q[1] + ".png"), w, ht, ratio); } else if (what == "copy" && q[0] == "desk-end") done = true; else if (what == "copy" && q[0] == "desk-size") { w = int.Parse(q[1]); ht = int.Parse(q[2]); ratio = float.Parse(q[3]); p.Tell(7, 0, $"{{\"w\":{w},\"h\":{ht},\"ratio\":{ratio}}}"); } else if (what == "copy" && q[0] == "desk-tell") p.Tell(int.Parse(q[1]), int.Parse(q[2]), string.Join("|", q.Skip(3))); else Console.Error.WriteLine($"  ask {what} {x}"); };
+        var p = new Page(h) { Origin = "https://biti1903.github.io" }; var easel = new Easel(p.glass); double load = 0, frames = 0; var clock = Stopwatch.StartNew();
+        h.asked = (what, x, y, z) => { var q = x.Split('|'); if (what == "copy" && q[0] == "desk-shot") { Shot(easel, Path.Combine(into, q[1] + ".png"), w, ht, ratio); } else if (what == "copy" && q[0] == "desk-end") done = true; else if (what == "copy" && q[0] == "desk-size") { w = int.Parse(q[1]); ht = int.Parse(q[2]); ratio = float.Parse(q[3]); p.Tell(7, 0, $"{{\"w\":{w},\"h\":{ht},\"ratio\":{ratio}}}"); } else if (what == "copy" && q[0] == "desk-tell") p.Tell(int.Parse(q[1]), int.Parse(q[2]), string.Join("|", q.Skip(3))); else Console.Error.WriteLine($"  ask {what} {x}"); };
         var steps = File.ReadAllText(a[3]); var m = System.Text.RegularExpressions.Regex.Match(steps, @"^//\s*(\d+)x(\d+)(?:@([\d.]+))?\s*(\S*)"); var search = "?may=1"; if (m.Success) { w = int.Parse(m.Groups[1].Value); ht = int.Parse(m.Groups[2].Value); if (m.Groups[3].Value != "") ratio = float.Parse(m.Groups[3].Value); if (m.Groups[4].Value != "") search = m.Groups[4].Value; }
         p.Run(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "steps.js")), "steps.js"); p.Run("(async()=>{try{await(" + "async()=>{" + steps + "\n})()}catch(x){console.error('steps',x)}__copy('desk-end')})()", Path.GetFileName(a[3]));
         p.Open($"{{\"site\":\"https://biti1903.github.io/game-3-anh-em/\",\"api\":\"{Environment.GetEnvironmentVariable("API") ?? "http://127.0.0.1:9"}\",\"search\":\"{search}\",\"w\":{w},\"h\":{ht},\"ratio\":{ratio},\"env\":{{}}}}");
@@ -72,11 +69,11 @@ static class Desk {
         s.Add("__font", (ref Script.Call c) => c.Return(letters.Find(c.Text(0), c.Int(1), c.Int(2), c.Yes(3))));
         s.Add("__fontSize", (ref Script.Call c) => { letters.Size(c.Int(0), out var u, out var d, out var g, out var x); var p = (double*)c.Bytes(1, out _); p[0] = u; p[1] = d; p[2] = g; p[3] = x; });
         s.Add("__wide", (ref Script.Call c) => c.Return(letters.Wide(c.Int(0), c.Text(1))));
-        var pictures = new Dictionary<int, SKImage>(); var brush = new Brush(letters, id => pictures.TryGetValue(id, out var im) ? im : null); var glass = new Glass(brush);
+        var pictures = new Dictionary<int, SKImage>(); var brush = new Brush(letters, id => pictures.TryGetValue(id, out var im) ? im : null); var glass = new Glass(brush); var easel = new Easel(glass);
         s.Add("__image", (ref Script.Call c) => { var d = Asset(c.Text(0)); if (d == null) { c.Return(""); return; } var im = SKImage.FromEncodedData(d); if (im == null) { c.Return(""); return; } pictures[pictures.Count + 1] = im; c.Return(pictures.Count + "," + im.Width + "," + im.Height); });
         s.Add("__draw", (ref Script.Call c) => { var p = (int*)c.Bytes(0, out _); glass.Take(p, c.Int(1)); });
         s.Add("__order", (ref Script.Call c) => { var p = (int*)c.Bytes(0, out _); glass.Order(p, c.Int(1)); });
-        s.Add("__shot", (ref Script.Call c) => Shot(glass, c.Text(0), c.Int(1), c.Int(2), (float)c.Num(3)));
+        s.Add("__shot", (ref Script.Call c) => Shot(easel, c.Text(0), c.Int(1), c.Int(2), (float)c.Num(3)));
         s.Run("globalThis.window=globalThis;globalThis.performance={now:()=>Date.now()};globalThis.console={log:(...a)=>print(a.join(' ')),error:(...a)=>print(a.join(' ')),warn:(...a)=>print(a.join(' '))};globalThis.setTimeout=()=>0;", "start.js");
         if (!s.Run(File.ReadAllBytes(code), Path.GetFileName(code))) return;
         for (var i = 3; i < a.Length; i++) { output = null; s.Find("probe").Tell(0, 0, File.ReadAllText(a[i]), null); File.WriteAllText(a[i] + ".out", output ?? "{}"); }

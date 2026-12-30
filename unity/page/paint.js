@@ -359,7 +359,7 @@ export function order(){
     if(!rr&&q&&q.r){const m=mul(at,q.m);if(!m[1]&&!m[2])rr=[...place(m,[0,0,q.b.w,q.b.h]),...q.r.map((v,i)=>v*Math.abs(m[i%2?3:0]))];}
     if(q?.view){const m=mul(at,q.m);o.ints(2,q.view);o.num(...m,...q.box);}
     else if(q){let v=0;for(const f of q.glass)if(f.f==='blur')v=len(f.v,0);const m=mul(at,q.m);o.ints(3,0);o.num(...m,0,0,q.b.w,q.b.h,v);}
-    else{o.ints(1,l.id);o.num(...at);}
+    else{let free=false;for(let m=mv;m;m=m.up)if(m.kind==='move'){free=true;break;}o.ints(free?4:1,l.id);o.num(...at);}
     o.num(fade,...w);if(rr)o.ints(1).num(...rr);else o.ints(0);
     veilWords(o,(q||l).veil);
   }
