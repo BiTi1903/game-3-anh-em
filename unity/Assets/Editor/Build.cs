@@ -32,12 +32,14 @@ public static class Build
             }
             Debug.Log("Shader errors: " + bad);
             try { Check(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)), "../Look")); } catch (Exception e) { Debug.LogException(e); }
+            // An emulator reaches the computer it runs on without https.
+            const string manifest = "Assets/Plugins/Android/AndroidManifest.xml"; if (Arg("-testServer", "") != "") { File.WriteAllText(manifest, File.ReadAllText(manifest).Replace("usesCleartextTraffic=\"false\"", "usesCleartextTraffic=\"true\"")); AssetDatabase.Refresh(); }
             if (Arg("-only", "") == "look") { EditorApplication.Exit(0); return; }
             PlayerSettings.companyName = "Dao Bi An"; PlayerSettings.productName = "Đảo Bí Ẩn"; PlayerSettings.bundleVersion = Arg("-gameVersion", "4.0.0"); PlayerSettings.Android.bundleVersionCode = int.Parse(Arg("-gameCode", "40"));
             // Another id than the game in the store, so that the two can stand on one phone while this one is tried.
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, Arg("-gameId", "vn.biti1903.daobian.unity"));
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
-            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.Android.targetArchitectures = Arg("-testServer", "") == "" ? AndroidArchitecture.ARM64 : AndroidArchitecture.X86_64;
             PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
             PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)26; PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36;
             PlayerSettings.Android.useCustomKeystore = false; PlayerSettings.Android.renderOutsideSafeArea = true; PlayerSettings.Android.startInFullscreen = true;
@@ -70,7 +72,7 @@ public static class Build
     {
         string root = Path.GetFullPath("../"), plugins = "Assets/Plugins/Android/";
         string host = new Uri((string)Json.Read(File.ReadAllText(root + "production.json")).Map().At("api")).Host;
-        File.WriteAllText(plugins + "ReleaseHost.java", $"package vn.game3anhem.anh3; final class ReleaseHost {{ static final String VALUE = \"{host}\"; static final String PATH = \"/\"; static final String EXTRA = \"\"; }}\n");
+        File.WriteAllText(plugins + "ReleaseHost.java", $"package vn.game3anhem.anh3; final class ReleaseHost {{ static final String VALUE = \"{host}\"; static final String PATH = \"/\"; static final String EXTRA = \"\"; static final String TEST = \"{Arg("-testServer", "")}\"; }}\n");
         string lib = plugins + "Game.androidlib/", res = lib + "src/main/res/";
         Directory.CreateDirectory(res + "drawable"); Directory.CreateDirectory(res + "drawable-nodpi");
         foreach (string f in new[] { "drawable/dawn.xml", "drawable/star_gate.xml", "drawable-nodpi/icon.png" }) File.Copy(root + "android/res/" + f, res + f, true);

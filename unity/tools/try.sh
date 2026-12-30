@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Opens a test build on an Android emulator against a server of this computer and plays it
+# with unity/tools/try.mjs: unity/tools/try.sh app.apk folder
+set -euo pipefail
+apk=$1 shots=$2; mkdir -p "$shots"
+image='system-images;android-36;google_apis;x86_64'
+export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+sudo chmod 666 /dev/kvm
+{ yes 2> /dev/null || true; } | sdkmanager --install emulator platform-tools "$image" > /dev/null
+# The editor's container leaves ~/.android to root.
+export ANDROID_USER_HOME="${RUNNER_TEMP:-/tmp}/android" ANDROID_AVD_HOME="${RUNNER_TEMP:-/tmp}/android/avd"; mkdir -p "$ANDROID_AVD_HOME"
+echo no | avdmanager create avd --force -n try -k "$image" -d pixel_6 > /dev/null
+emulator -version | head -1; ls "$ANDROID_HOME/emulator/lib64/vulkan" || true
+emulator -avd try -no-window -no-audio -no-boot-anim -no-snapshot -gpu "${GPU:-swiftshader}" -feature Vulkan -memory 6144 -cores 4 > "$shots/emulator.txt" 2>&1 &
+trap 'adb emu kill || true' EXIT
+timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+grep -iE "vulkan|gpu|renderer" "$shots/emulator.txt" | cut -c1-200 | head -20 || true
+adb shell cmd gpu vkjson 2> /dev/null | grep -E "deviceName|apiVersion" | head -4 || true
+adb shell settings put secure immersive_mode_confirmations confirmed; adb shell settings put global hide_error_dialogs 1
+adb shell wm size 540x1200; adb shell wm density 210
+adb reverse tcp:8137 tcp:8137
+adb install "$apk"; sleep 20; adb logcat -c
+adb shell am start -n vn.biti1903.daobian.unity/vn.game3anhem.anh3.GameActivity
+node unity/tools/try.mjs "$shots" || echo "The game did not go all the way"
+adb logcat -d > "$shots/logcat.txt"
+grep -E " Unity +:|FATAL|AndroidRuntime|chromium.*(ERROR|Uncaught)|WebViewFactory: Loading" "$shots/logcat.txt" | cut -c20-300 | uniq | head -70 || true
+for f in "$shots"/*.png; do convert "$f" -quality 60 "${f%.png}.jpg" 2> /dev/null || python3 -c "import sys;from PIL import Image;Image.open(sys.argv[1]).convert('RGB').save(sys.argv[1][:-3]+'jpg',quality=60)" "$f"; echo "PICTURE emu-$(basename "$f" .png) $(base64 -w0 "${f%.png}.jpg")"; done

@@ -23,7 +23,9 @@ public final class GameActivity extends com.unity3d.player.UnityPlayerActivity {
 
     private static final String HOST = ReleaseHost.VALUE;
     private static final String BASE_PATH = ReleaseHost.PATH;
-    private static final String GAME = "https://" + HOST + BASE_PATH;
+    // A test build may open a server of its own: never one that is released.
+    private static final String ORIGIN = ReleaseHost.TEST.isEmpty() ? "https://" + HOST : ReleaseHost.TEST;
+    private static final String GAME = ORIGIN + BASE_PATH;
     private static final int SAVE_PHOTO = 31;
     private WebView web;
     private LinearLayout notice;
@@ -58,6 +60,7 @@ public final class GameActivity extends com.unity3d.player.UnityPlayerActivity {
 
     private boolean trusted(Uri u) {
         String p = u.getPath();
+        if (!ReleaseHost.TEST.isEmpty()) return u.toString().startsWith(ORIGIN);
         boolean pathOk = "/".equals(BASE_PATH) || (p != null && (p.equals(BASE_PATH) || p.startsWith(BASE_PATH)));
         return "https".equals(u.getScheme()) && HOST.equals(u.getHost())
             && pathOk && u.getUserInfo() == null && (u.getPort() == -1 || u.getPort() == 443);
@@ -126,6 +129,7 @@ public final class GameActivity extends com.unity3d.player.UnityPlayerActivity {
         });
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
+        if (!ReleaseHost.TEST.isEmpty()) WebView.setWebContentsDebuggingEnabled(true);
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
@@ -136,7 +140,7 @@ public final class GameActivity extends com.unity3d.player.UnityPlayerActivity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
         if (androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.WEB_MESSAGE_LISTENER)
             && androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.WEB_MESSAGE_ARRAY_BUFFER)) {
-            androidx.webkit.WebViewCompat.addWebMessageListener(web,"anh3Unity",java.util.Collections.singleton("https://"+HOST),
+            androidx.webkit.WebViewCompat.addWebMessageListener(web,"anh3Unity",java.util.Collections.singleton(ORIGIN),
                 (v,message,origin,main,reply) -> { if (main && message.getType()==androidx.webkit.WebMessageCompat.TYPE_ARRAY_BUFFER) said.add(message.getArrayBuffer()); });
             able = true;
         }
