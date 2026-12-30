@@ -1,4 +1,4 @@
-import {numbers} from './numbers.js?v=e1c9aa2a29b9';
+import {numbers} from './numbers.js?v=d1e28a738c6e';
 // The maps still in the game. Rooms, saves and older clients name a map by its
 // number, so a map keeps its number and a removed one is never used again.
 export const arenaNames={0:'Đảo Bí Ẩn',3:'Vườn Đào',4:'Băng Trôi',6:'Đêm Sao'};

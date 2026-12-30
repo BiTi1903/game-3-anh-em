@@ -1,17 +1,17 @@
 // The book over the tank: its tabs, the way back and the numbers that change while it is open.
-import {tankPlan} from './reef-numbers.js?v=e1c9aa2a29b9';
-import {serverNow} from './clock.js?v=e1c9aa2a29b9';
-import {amount} from './resources.js?v=e1c9aa2a29b9';
-import {plain} from './format.js?v=e1c9aa2a29b9';
-import {foodProgress,foodStock,stockOf} from './fish-food.js?v=e1c9aa2a29b9';
-import {lockTool,reefHints} from './play-guide.js?v=e1c9aa2a29b9';
-import {indexPage,speciesPage} from './fish-guide.js?v=e1c9aa2a29b9';
+import {tankPlan} from './reef-numbers.js?v=d1e28a738c6e';
+import {serverNow} from './clock.js?v=d1e28a738c6e';
+import {amount} from './resources.js?v=d1e28a738c6e';
+import {plain} from './format.js?v=d1e28a738c6e';
+import {foodProgress,foodStock,stockOf} from './fish-food.js?v=d1e28a738c6e';
+import {lockTool,reefHints} from './play-guide.js?v=d1e28a738c6e';
+import {indexPage,speciesPage} from './fish-guide.js?v=d1e28a738c6e';
 import {
  biomes,clearEnough,condition,decorRefund,dividends,filtration,fishLimit,furniture,hungerStage,lifeLeft,mealBonus,nextMeal,pearlRate,schoolMatches,
  wait
-} from './aquarium.js?v=e1c9aa2a29b9';
-import {dismissSheet,glyph} from './scene-ui.js?v=e1c9aa2a29b9';
-import {btn,byFish,closeBook,duration,feedType,left,longTime,meterLevel,names,row,soon,tabIcons,tipButton} from './fish-words.js?v=e1c9aa2a29b9';
+} from './aquarium.js?v=d1e28a738c6e';
+import {dismissSheet,glyph} from './scene-ui.js?v=d1e28a738c6e';
+import {btn,byFish,closeBook,duration,feedType,left,longTime,meterLevel,names,row,soon,tabIcons,tipButton} from './fish-words.js?v=d1e28a738c6e';
 
 export function fishBook(app){
  const {

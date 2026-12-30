@@ -1,4 +1,4 @@
-import {limbs} from './nest-play.js?v=e1c9aa2a29b9';
+import {limbs} from './nest-play.js?v=d1e28a738c6e';
 // The dances of a party. `b` counts beats, see beatNow in nest-fest.js. Each says
 // how the joints bend, and how the whole body hops, turns and leans. Other players
 // see the same because their page gets the joints, see poseOf in nest-company.js.

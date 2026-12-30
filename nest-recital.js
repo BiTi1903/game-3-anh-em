@@ -2,13 +2,13 @@
 // keyboard and the drums (nest-drums.js).
 // The songs are in nest-songs.js, the rules in nest-music.js, the sound in
 // sound-keys.js. The player is already sitting at the instrument.
-import {items} from './nest-data.js?v=e1c9aa2a29b9';
-import {groups,score,songOf,songs} from './nest-songs.js?v=e1c9aa2a29b9';
-import {canPlay,freeOnly,judgeTap,lanes,percentOf,starsFor,tilesOf,tune,tunePay,voices} from './nest-music.js?v=e1c9aa2a29b9';
-import {drawPad,kitOn,padAt,padFor,pads} from './nest-drums.js?v=e1c9aa2a29b9';
-import {fingers} from './nest-play.js?v=e1c9aa2a29b9';
-import {icon,starRow} from './nest-view.js?v=e1c9aa2a29b9';
-import {amount} from './nest-price.js?v=e1c9aa2a29b9';
+import {items} from './nest-data.js?v=d1e28a738c6e';
+import {groups,score,songOf,songs} from './nest-songs.js?v=d1e28a738c6e';
+import {canPlay,freeOnly,judgeTap,lanes,percentOf,starsFor,tilesOf,tune,tunePay,voices} from './nest-music.js?v=d1e28a738c6e';
+import {drawPad,kitOn,padAt,padFor,pads} from './nest-drums.js?v=d1e28a738c6e';
+import {fingers} from './nest-play.js?v=d1e28a738c6e';
+import {icon,starRow} from './nest-view.js?v=d1e28a738c6e';
+import {amount} from './nest-price.js?v=d1e28a738c6e';
 
 const ways=[
  ['calm','tap','Thong thả','Nốt dừng lại chờ bạn chạm. Không cần nhanh, không sợ sai.'],

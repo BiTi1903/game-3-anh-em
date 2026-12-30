@@ -1,12 +1,12 @@
-import {present} from './frame-meter.js?v=e1c9aa2a29b9';
-import {frameBudget} from './frame-budget.js?v=e1c9aa2a29b9';
-import {confirmPurchase} from './purchase.js?v=e1c9aa2a29b9';
-import * as T from './three.module.min.js?v=e1c9aa2a29b9';
-import {rendererFor,software,highRefreshCap,fineness} from './render.js?v=e1c9aa2a29b9';
-import {hand,animateHand,food} from './pantry-art.js?v=e1c9aa2a29b9';
-import {handTabs,handCatalog,handAccess,wornHands,purchaseHand,equipHands} from './hand-fashion.js?v=e1c9aa2a29b9';
-import {ic} from './art.js?v=e1c9aa2a29b9';
-import {money} from './format.js?v=e1c9aa2a29b9';
+import {present} from './frame-meter.js?v=d1e28a738c6e';
+import {frameBudget} from './frame-budget.js?v=d1e28a738c6e';
+import {confirmPurchase} from './purchase.js?v=d1e28a738c6e';
+import * as T from './three.module.min.js?v=d1e28a738c6e';
+import {rendererFor,software,highRefreshCap,fineness} from './render.js?v=d1e28a738c6e';
+import {hand,animateHand,food} from './pantry-art.js?v=d1e28a738c6e';
+import {handTabs,handCatalog,handAccess,wornHands,purchaseHand,equipHands} from './hand-fashion.js?v=d1e28a738c6e';
+import {ic} from './art.js?v=d1e28a738c6e';
+import {money} from './format.js?v=d1e28a738c6e';
 
 function handStage(canvas,user,tile=false){
  const renderer=tile?software(canvas,true,20000):rendererFor(canvas,true);

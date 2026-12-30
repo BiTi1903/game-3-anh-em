@@ -1,9 +1,9 @@
 // Inviting, joining, moving to another room, the list of members and the group photo.
-import {sure} from './kick.js?v=e1c9aa2a29b9';
-import {roomLink} from './room-invites.js?v=e1c9aa2a29b9';
-import {ic} from './art.js?v=e1c9aa2a29b9';
-import {isOpen} from './journey.js?v=e1c9aa2a29b9';
-import {site} from './site.js?v=e1c9aa2a29b9';
+import {sure} from './kick.js?v=d1e28a738c6e';
+import {roomLink} from './room-invites.js?v=d1e28a738c6e';
+import {ic} from './art.js?v=d1e28a738c6e';
+import {isOpen} from './journey.js?v=d1e28a738c6e';
+import {site} from './site.js?v=d1e28a738c6e';
 
 export function lobbyInvites(app){
  const {
@@ -18,7 +18,7 @@ export function lobbyInvites(app){
   }
   const code=ui.connection.code;
   try{
-   const {enterBooth}=await import('./booth.js?v=e1c9aa2a29b9');
+   const {enterBooth}=await import('./booth.js?v=d1e28a738c6e');
    if(ui.connection?.code!==code||ui.running||inMaze())return;
    ui.booth?.dispose();
    ui.booth=enterBooth({user,room:code,info,people,me,panel,dish,previous,toast,chime:()=>tone('shutter'),tone,

@@ -1,7 +1,7 @@
 // Legs with socks and shoes, arms with sleeves and gloves.
-import * as T from './three.module.min.js?v=e1c9aa2a29b9';
-import {armSkin,legSkin} from './figure.js?v=e1c9aa2a29b9';
-import {brass,group,ivory,navy,peach} from './model-colors.js?v=e1c9aa2a29b9';
+import * as T from './three.module.min.js?v=d1e28a738c6e';
+import {armSkin,legSkin} from './figure.js?v=d1e28a738c6e';
+import {brass,group,ivory,navy,peach} from './model-colors.js?v=d1e28a738c6e';
 
 export function chefLimbs(kit,who){
  const {lightCloth,cyl,tailor,badge,carve,ring,ball,bar,sculpt,star,orb}=kit;

@@ -1,5 +1,5 @@
-import {afterPaint} from './after-paint.js?v=e1c9aa2a29b9';
-import {reefScene} from './reef.js?v=e1c9aa2a29b9';
+import {afterPaint} from './after-paint.js?v=d1e28a738c6e';
+import {reefScene} from './reef.js?v=d1e28a738c6e';
 
 // Let the toolbar paint before allocating 3D resources. No input queue:
 // the first canvas gesture can start the scene immediately, while choices

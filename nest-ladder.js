@@ -1,6 +1,6 @@
-import {levelOf} from './experience.js?v=e1c9aa2a29b9';
-import {items} from './nest-data.js?v=e1c9aa2a29b9';
-import {sets} from './nest-treasure.js?v=e1c9aa2a29b9';
+import {levelOf} from './experience.js?v=d1e28a738c6e';
+import {items} from './nest-data.js?v=d1e28a738c6e';
+import {sets} from './nest-treasure.js?v=d1e28a738c6e';
 // How the collections of Kho báu open. The page and the server ask the same
 // questions, so a piece that looks closed cannot be bought by a changed page.
 const many=v=>Array.isArray(v)?new Set(v).size:0,stars=nest=>Object.values(nest.jobs||{});
