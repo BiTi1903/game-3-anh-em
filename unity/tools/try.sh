@@ -21,8 +21,7 @@ adb shell wm size 540x1200; adb shell wm density 210
 adb reverse tcp:8137 tcp:8137
 adb install "$apk"; sleep 20; adb logcat -c
 adb shell am start -n vn.biti1903.daobian.unity/vn.game3anhem.anh3.GameActivity
-node unity/tools/try.mjs "$shots" || echo "The game did not go all the way"
+timeout 900 node unity/tools/try.mjs "$shots" || echo "The game did not go all the way"
 adb logcat -d > "$shots/logcat.txt"; grep -iE 'vulkan|vk[A-Z]|gralloc|Unity' "$shots/logcat.txt" | grep -vE 'IGameManager|SurfaceFlinger' | cut -c7-260 | head -70 || true
 adb logcat -b crash -d | cut -c1-220 | head -60 || true
 grep -vE "chromium.*(component_update|variations|tile_manager)" "$shots/logcat.txt" | grep -E " Unity +:|FATAL|AndroidRuntime|DEBUG +:|chromium.*(ERROR|Uncaught)|WebViewFactory: Loading|vulkan|Vulkan|daobian.*(died|crash|ANR)|lowmemory|has died|am_proc|CRASH" | cut -c7-300 | uniq | head -160 || true
-for f in "$shots"/*.png; do python3 -c "import sys;from PIL import Image;Image.open(sys.argv[1]).convert('RGB').save(sys.argv[1][:-3]+'jpg',quality=60)" "$f" && echo "PICTURE emu-$(basename "$f" .png) $(base64 -w0 "${f%.png}.jpg")" || true; done
