@@ -25,7 +25,9 @@ adb shell wm size 540x1200; adb shell wm density 210
 adb shell settings put global hide_error_dialogs 1
 sleep 30
 adb logcat -c
-adb shell monkey -p $package -c android.intent.category.LAUNCHER 1 > /dev/null
+# Phones draw with Vulkan. Unity will not pick it by itself on a processor, and the OpenGL
+# of the emulator has too little room for the lamps.
+adb shell am start -n $package/com.unity3d.player.UnityPlayerGameActivity -e unity "-force-vulkan"
 sleep 90
 picture() { adb exec-out screencap -p > "$shots/$1.png"; }
 picture 1-ngay
@@ -35,7 +37,8 @@ adb shell settings put system accelerometer_rotation 0; adb shell settings put s
 adb logcat -d > "$shots/logcat.txt"
 adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" || true
 grep -E "ActivityManager|ActivityTaskManager|lowmemorykiller|am_|libc +:|DEBUG +:" "$shots/logcat.txt" | grep -iE "unity|anr|kill|fatal|died" | cut -c1-240 | head -40 || true
-grep -v "Handle cmd" "$shots/logcat.txt" | grep -E " Unity +:|FATAL|AndroidRuntime: FATAL|CRASH" | cut -c1-260 | head -70 || true
+grep -iE "vulkan|GfxDevice|Renderer:|OpenGL" "$shots/logcat.txt" | grep -v "GL_MAX" | cut -c1-240 | head -30 || true
+grep -v "Handle cmd" "$shots/logcat.txt" | grep -E " Unity +:|FATAL|AndroidRuntime: FATAL|CRASH" | cut -c32-260 | uniq | head -50 || true
 python3 -c 'import PIL' 2> /dev/null || pip install --quiet --break-system-packages pillow
 python3 - "$shots" <<'P'
 import base64, sys
