@@ -65,6 +65,9 @@ Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng
 | `public/scene-surface.js` | Canvas WebGL dùng lại giữa đảo và bể cá | `habitatBudget` `sceneSurface` `frameGate` |
 | `public/steps.js` | Chia việc dựng cảnh ra nhiều khung | `finish` `paced` `spread` `prepareGpu` |
 | `public/sw.js` | Service worker giữ tệp game, không giữ dữ liệu tài khoản |  |
+| `public/unity-page.js` | App Unity: chép nền sau cảnh 3D thành một ảnh rồi làm trong suốt chỗ đó | `behind` |
+| `public/unity-view.js` ~300 | Trong app Unity, thay chỗ của WebGL: gửi cảnh một lần rồi chỉ gửi phần thay đổi. Xem `unity/THIET-KE.md` | `parts` `Message` `sceneWords` `words` `programOf` `countLights` `unityRenderer` `unityPort` `printer` `baked` |
+| `public/unity.css` | App Unity: chỗ trong suốt và nút trò chơi ẩn ở sảnh |  |
 | `scripts/pack-assets.mjs` | Ghi `asset-list.json` |  |
 | `scripts/pack-models.mjs` | Dựng sẵn mẫu lúc build |  |
 | `scripts/check-assets.mjs` | Trình duyệt: tải lần đầu và cập nhật |  |
@@ -79,4 +82,5 @@ Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng
 | `tests/scene-upgrades.test.mjs` | Hạ độ phân giải, bộ đồ, gợi ý |  |
 | `tests/steps.test.mjs` | Chia việc dựng |  |
 | `tests/streaming.test.mjs` | Chọn nhanh, đàn cá, thử đồ |  |
+| `tests/unity-view.test.mjs` | Tin nhắn gửi sang Unity: đủ phần, không gửi lại, quên đồ đã bỏ |  |
 <!-- hết tệp -->

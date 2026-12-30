@@ -1,0 +1,13 @@
+/Library/
+/Temp/
+/Logs/
+/UserSettings/
+/obj/
+/build/
+/Record/
+/Assets/Made/
+/Assets/Resources/Looks/
+/Assets/Plugins/Android/ReleaseHost.java
+/Assets/Plugins/Android/Game.androidlib/
+*.csproj
+*.sln

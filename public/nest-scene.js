@@ -1,5 +1,6 @@
 import {companionMotion,steerCompanion,walkingLook} from './nest-companions.js';
 import * as T from './three.module.min.js';
+import {printer} from './unity-view.js';
 import {gameSurface,highRefreshCap,lowPower,shadowLevel,shadowSize,software} from './render.js';
 import {frameBudget} from './frame-budget.js';
 import {interacting} from './calm.js';
@@ -48,7 +49,7 @@ import {cornerLamp,cornerMesh,cornerSpot,yardThings} from './nest-season.js';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.72;
 // `behind`: nothing is drawn until prepare() has made the first picture.
 export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
- const {renderer,size:fit}=gameSurface(canvas,{smooth:true,budget:1500000,dpr:2,pixelLimit:150000}),cpu=!!renderer.cpu,low=cpu||lowPower(),shadows=cpu?0:shadowLevel();
+ const {renderer,size:fit}=gameSurface(canvas,{smooth:true,unity:true,budget:1500000,dpr:2,pixelLimit:150000}),cpu=!!renderer.cpu,low=cpu||lowPower(),shadows=cpu?0:shadowLevel();
  // Fuller colours than the other games have, see nest-paint.js.
  if(!cpu)renderer.toneMapping=T.CustomToneMapping;
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.3,190),paint=paints(low),pacing=frameBudget({max:cpu?60:highRefreshCap(),floor:.7,software:cpu?90:0,brisk:cpu?50:0});
@@ -894,6 +895,10 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   if(cpu){
    const board=document.createElement('canvas'),r=software(board,false,to.width*to.height);r.setSize(to.width,to.height);r.render(stage,cam);pen.drawImage(board,0,0,to.width,to.height);r.dispose();return
   }
+  if(renderer.isUnity){
+   const board=document.createElement('canvas'),r=printer(renderer,board,to.width,to.height),{cover,wet}=outside,was=[cover.value,wet.value];
+   cover.value=wet.value=0;r.render(stage,cam);pen.drawImage(board,0,0);r.dispose();[cover.value,wet.value]=was;return
+  }
   const size=renderer.getSize(new T.Vector2()),ratio=renderer.getPixelRatio(),k=Math.min(1,size.x/to.width,size.y/to.height),w=Math.floor(to.width*k),h=Math.floor(to.height*k),{cover,wet}=outside,was=[cover.value,wet.value];
   // No snow or rain on it, whatever the weather of the home.
   cover.value=wet.value=0;renderer.setViewport(0,0,w,h);renderer.setScissor(0,0,w,h);renderer.setScissorTest(true);renderer.render(stage,cam);
@@ -1130,7 +1135,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // True while the camera looks up at the sky for a photo.
   skyward:false,
   // One still picture, without helpers, at the size of the screen or larger.
-  photo(scale=1){const g=guide.visible;guide.visible=grid.visible=false;if(job||stale.size)rebuild();rig.settle(Infinity);if(cpu){const out=still(scale);guide.visible=g;return out}else{const w=canvas.width,h=canvas.height,k=Math.min(scale,2400/Math.max(w,h));renderer.setSize(Math.round(w*k),Math.round(h*k),false);shades.anew();renderer.shadowMap.needsUpdate=true;field.update([...bodies.values(),...lives(),...[...stages.values()].map(q=>q.set.body)]);crate?.update(bodies.values(),camera);renderer.render(scene,camera)}guide.visible=g;return canvas},
+  photo(scale=1){const g=guide.visible;guide.visible=grid.visible=false;if(job||stale.size)rebuild();rig.settle(Infinity);if(cpu){const out=still(scale);guide.visible=g;return out}else{const w=canvas.width,h=canvas.height,k=Math.min(scale,2400/Math.max(w,h));if(renderer.isUnity){field.update([...bodies.values(),...lives(),...[...stages.values()].map(q=>q.set.body)]);const out=document.createElement('canvas'),r=printer(renderer,out,Math.round(w*k),Math.round(h*k));r.render(scene,camera);const flat=Object.assign(document.createElement('canvas'),{width:out.width,height:out.height});flat.getContext('2d').drawImage(out,0,0);r.dispose();guide.visible=g;return flat}renderer.setSize(Math.round(w*k),Math.round(h*k),false);shades.anew();renderer.shadowMap.needsUpdate=true;field.update([...bodies.values(),...lives(),...[...stages.values()].map(q=>q.set.body)]);crate?.update(bodies.values(),camera);renderer.render(scene,camera)}guide.visible=g;return canvas},
   afterPhoto(){fit(2,2);W=0;dirty=3},
   tall:w=>!!flat.floors[view.f]?.(w),
   flush(){if(job||stale.size)rebuild();rig.settle(Infinity);lean(1);paintNow()},

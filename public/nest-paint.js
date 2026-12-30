@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js';
+import {baked} from './unity-view.js';
 // Materials and light of Tổ Ấm. Furniture shares one solid and one glass
 // material: roughness, metal and glow come from the vertices. Lamps are painted
 // into a small map of the house, seen from above, so that a room full of lamps
@@ -251,6 +252,7 @@ export const hours={
 };
 // What shiny things reflect: a soft sky, a warm floor and two bright windows.
 export function surroundings(renderer,h=hours.sang,dark=0){
+ if(renderer.isUnity)return baked(r=>surroundings(r,h,dark));
  const scene=new T.Scene(),gen=new T.PMREMGenerator(renderer),night=1-.45*dark;
  const ball=new T.SphereGeometry(20,24,16),p=ball.attributes.position,rgb=[],top=new T.Color(h.sky).multiplyScalar(night*1.15),mid=new T.Color(h.low).multiplyScalar(night*1.25),down=new T.Color(h.under).multiplyScalar(night*.8),c=new T.Color();
  for(let i=0;i<p.count;i++){const y=p.getY(i)/20;y>0?c.copy(mid).lerp(top,Math.min(1,y*1.3)):c.copy(mid).lerp(down,Math.min(1,-y*4));rgb.push(c.r,c.g,c.b)}

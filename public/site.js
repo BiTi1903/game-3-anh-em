@@ -9,7 +9,15 @@ export const isShut=key=>site.closed.includes(key)||site.closed.includes(inside[
 // through its own billing, and games with playing cards cannot be licensed in
 // Vietnam, so the top-up shop and Tiến lên stay out of it.
 export const playBuild=/\bAnh3Play\b/.test(globalThis.navigator?.userAgent||'');
-const apart=playBuild?['cards']:[];
+// The Unity app has the lobby, the fashion and Tổ Ấm. The three islands come later, and the
+// games of the web stay on the web.
+export const unityBuild=/\bAnh3Unity\b/.test(globalThis.navigator?.userAgent||'');
+const later=unityBuild?['farm','pets','fish']:[];
+export const comesLater=key=>later.includes(key)||later.includes(inside[key]);
+const apart=[...playBuild||unityBuild?['cards']:[],...unityBuild?[...later,'map','bloom','maze','kitchen','caro','pool','colorFind','guard']:[]];
+// What that app will never have is not even mentioned there.
+export const leftOut=key=>unityBuild&&!comesLater(key)&&(key==='guns'||apart.includes(key));
+if(unityBuild)globalThis.document?.documentElement.classList.add('inUnity');
 export const site={registration:true,theme:'auto',colors:{id:'galaxy'},text:{},labels:{},closed:[...apart],prices:{},numbers:{},topup:false};
 let online=false,revision=0,loading;
 if(globalThis.document)recallLook();
@@ -28,8 +36,8 @@ export async function loadSettings(){
  try{
   const result=await readSettings();
   revision=result.rev;
-  Object.assign(site,result.settings,{topup:result.topup===true&&!playBuild});
-  if(playBuild)site.closed=[...new Set([...site.closed,...apart])];applyNumbers(site.numbers??={});applyLook(site.colors)
+  Object.assign(site,result.settings,{topup:result.topup===true&&!playBuild&&!unityBuild});
+  if(apart.length)site.closed=[...new Set([...site.closed,...apart])];applyNumbers(site.numbers??={});applyLook(site.colors)
  }catch{/* A configuration outage must not prevent login. */}
 }
 // Which published revision this page plays by. Saves carry it.
@@ -62,9 +70,9 @@ export function updateMenu(root){
   const text=b.querySelector('.placeName,.dockName')?.firstChild??(span?.querySelector('small')?span.firstChild:b.lastChild);
   if(name&&text?.nodeType===3){text.nodeValue=name;b.setAttribute('aria-label',name)}
   if(site.closed.includes(key)){
-   b.disabled=true;b.setAttribute('aria-label',(name||text?.textContent||'')+' · Tạm đóng');
-   if(span?.querySelector('small'))span.querySelector('small').textContent='Tạm đóng';
-   else if(text?.nodeType===3)text.nodeValue='Tạm đóng'
+   const off=comesLater(key)?'Sắp có':'Tạm đóng';b.disabled=true;b.setAttribute('aria-label',(name||text?.textContent||'')+' · '+off);
+   if(span?.querySelector('small'))span.querySelector('small').textContent=off;
+   else if(text?.nodeType===3)text.nodeValue=off
   }
  }
 }

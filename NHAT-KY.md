@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 30/12/2026 · App Unity (PR 188)
+
+- Thư mục `unity` là app Android mới: Unity vẽ 3D của sảnh, Thời trang và Tổ Ấm, giao diện web nằm trong suốt lên trên, dùng chung tài khoản và máy chủ. Cách làm ở `unity/THIET-KE.md`. Thay cho bản thử một nhà.
+- Trang game chỉ đổi cách chạy khi mở trong app đó: ẩn phần trò chơi, ba đảo ghi **Sắp có**. Nhiệm vụ của phần chưa có trong app cũng ẩn, nút Xếp hạng mở Sảnh Danh Vọng. Ảnh chụp và ảnh trong cửa hàng vẫn do trang vẽ. Trình duyệt và APK hiện tại giữ nguyên.
+- Kiểu vẽ được lấy và dịch tự động từ game. Thêm hiệu ứng mới có shader riêng thì phải build lại app mới thấy.
+- Chưa kiểm tra: điện thoại thật.
+
 ## 30/12/2026 · Chuẩn bị bản Google Play (PR 186)
 
 - Chạm tên trong chat hoặc nút ⋯ ở danh sách bạn để **Báo cáo** hoặc **Chặn**. Chặn áp dụng hai chiều cho danh sách bạn, lời mời, xin vào phòng, ghé thăm, Tele, quà và thoại. Tin nhắn chỉ ẩn với người bấm chặn. Bỏ chặn ở cuối danh sách bạn.

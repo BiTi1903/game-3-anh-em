@@ -1,0 +1,175 @@
+# The Unity app. The ways to draw come out of the game itself, then the editor draws a
+# recorded game for a look and GameCI builds an .apk. Needs the secrets UNITY_EMAIL and UNITY_PASSWORD.
+name: Unity app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['unity/**', '.github/workflows/unity.yml']
+  pull_request:
+    paths: ['unity/**', 'public/unity-view.js', '.github/workflows/unity.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: unity-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  UNITY: 6000.3.13f1
+jobs:
+  # A commit that says [again] plays the last test build once more, without a new one.
+  what:
+    runs-on: ubuntu-24.04
+    outputs:
+      again: ${{ steps.said.outputs.again }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - id: said
+        run: if git log -1 --format=%B HEAD^2 2> /dev/null | grep -qF '[again]'; then echo "again=yes" >> "$GITHUB_OUTPUT"; fi
+  build:
+    needs: what
+    if: needs.what.outputs.again != 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      LICENSED: ${{ secrets.UNITY_EMAIL != '' && secrets.UNITY_PASSWORD != '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Make room for the editor
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL /usr/share/swift
+          df -h / | tail -1
+      - name: Get the tools
+        run: |
+          npm ci --ignore-scripts
+          sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq glslang-tools spirv-cross > /dev/null
+      # Playing the game without a graphics chip takes long, so its answers are kept.
+      - id: played
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            unity/Record
+            unity/Assets/Resources/Looks
+          key: unity-played-${{ hashFiles('public/**', 'unity/tools/*.mjs') }}
+      - name: Take the ways to draw out of the game
+        if: steps.played.outputs.cache-hit != 'true'
+        timeout-minutes: 40
+        run: |
+          node unity/tools/collect-shaders.mjs "$RUNNER_TEMP/programs.json" dress clothes nest
+          node unity/tools/collect-shaders.mjs "$RUNNER_TEMP/programs.json" yard0 yard1
+          node unity/tools/collect-shaders.mjs "$RUNNER_TEMP/programs.json" yard2 low
+          node unity/tools/collect-shaders.mjs "$RUNNER_TEMP/programs.json" friends0 friends1
+          node unity/tools/collect-shaders.mjs "$RUNNER_TEMP/programs.json" lowFriends
+          node unity/tools/translate.mjs "$RUNNER_TEMP/programs.json" unity/Assets/Resources/Looks
+      - name: Record a game
+        if: steps.played.outputs.cache-hit != 'true'
+        timeout-minutes: 15
+        run: for part in dress nest; do node unity/tools/record.mjs unity/Record $part || node unity/tools/record.mjs unity/Record $part; done
+      - if: steps.played.outputs.cache-hit != 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            unity/Record
+            unity/Assets/Resources/Looks
+          key: ${{ steps.played.outputs.cache-primary-key }}
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: unity/Library
+          key: unity-library-${{ github.run_id }}
+          restore-keys: unity-library-
+      - name: Find the image of the editor
+        id: image
+        run: |
+          for tag in ubuntu-$UNITY-android-4 $UNITY-android-4 ubuntu-$UNITY-android-3 $UNITY-android-3; do
+            if docker manifest inspect unityci/editor:$tag > /dev/null 2>&1; then echo "Found $tag"; echo "name=unityci/editor:$tag" >> "$GITHUB_OUTPUT"; exit 0; fi
+          done
+          echo "::error::No image for Unity $UNITY"; exit 1
+      # A commit that says [look] only wants the pictures, one that says [try] plays on an emulator.
+      - id: what
+        run: if git log -1 --format=%B HEAD^2 2> /dev/null | grep -qF '[look]'; then echo "args=-only look" >> "$GITHUB_OUTPUT"; elif git log -1 --format=%B HEAD^2 2> /dev/null | grep -qF '[try]'; then echo "args=-testServer http://localhost:8137" >> "$GITHUB_OUTPUT"; echo "try=yes" >> "$GITHUB_OUTPUT"; fi
+      - name: Build
+        if: env.LICENSED == 'true'
+        uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          unityVersion: ${{ env.UNITY }}
+          customImage: ${{ steps.image.outputs.name }}
+          targetPlatform: Android
+          androidExportType: androidPackage
+          buildName: dao-bi-an-unity
+          buildMethod: Build.Android
+          versioning: None
+          customParameters: ${{ steps.what.outputs.args }}
+          allowDirtyBuild: true
+      # Without the owner's key every build has another one, and then an update cannot be
+      # installed over the app that is there.
+      - name: Sign with the owner's key
+        if: env.LICENSED == 'true' && github.ref == 'refs/heads/main'
+        env:
+          KEYSTORE: ${{ secrets.ANH3_KEYSTORE_B64 }}
+          PASS: ${{ secrets.ANH3_STORE_PASS }}
+          KEY_PASS: ${{ secrets.ANH3_KEY_PASS || secrets.ANH3_STORE_PASS }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$PASS" ]; then echo "::warning::Chưa có ANH3_KEYSTORE_B64 và ANH3_STORE_PASS, bản này ký bằng khóa tạm."; exit 0; fi
+          app=$(ls build/Android/*.apk); key="$RUNNER_TEMP/key.p12"; trap 'rm -f "$key"' EXIT; base64 -d <<< "$KEYSTORE" > "$key"
+          alias=$(keytool -list -keystore "$key" -storepass:env PASS | grep PrivateKeyEntry | head -1 | cut -d, -f1)
+          tool=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          sudo chown -R "$USER" build/Android
+          "$tool" sign --ks "$key" --ks-key-alias "$alias" --ks-pass env:PASS --key-pass env:KEY_PASS --v4-signing-enabled false "$app"
+          "$tool" verify --print-certs "$app" | tee "$RUNNER_TEMP/cert"
+          grep -qi 255907871ab786e74896144b3b6cf73a71f1e692876e7208b041e643c4e71a2b "$RUNNER_TEMP/cert"
+      - name: Print the pictures from the editor
+        if: env.LICENSED == 'true' && !cancelled()
+        run: for f in build/Look/*.jpg; do echo "PICTURE $(basename "$f" .jpg) $(base64 -w0 "$f")"; done
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: env.LICENSED == 'true' && steps.what.outputs.args == ''
+        with:
+          name: dao-bi-an-unity
+          path: build/Android/*.apk
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: steps.what.outputs.try == 'yes'
+        with:
+          name: test-build
+          path: build/Android/*.apk
+          if-no-files-found: error
+          retention-days: 3
+    outputs:
+      try: ${{ steps.what.outputs.try }}
+  play:
+    needs: [what, build]
+    if: ${{ !cancelled() && (needs.what.outputs.again == 'yes' || needs.build.outputs.try == 'yes') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Get the tools
+        run: |
+          npm ci --ignore-scripts
+          sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libpulse0 libxkbfile1 libnss3 libxcomposite1 libxcursor1 libxi6 libxtst6 libxdamage1 python3-pil > /dev/null
+      - name: Find the last test build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=test-build&per_page=1" --jq '.artifacts[0].id')
+          mkdir -p "$RUNNER_TEMP/app"; gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/app.zip"; unzip -q "$RUNNER_TEMP/app.zip" -d "$RUNNER_TEMP/app"
+      - name: Play it on an emulator
+        run: bash unity/tools/try.sh "$(ls "$RUNNER_TEMP"/app/*.apk)" "$RUNNER_TEMP/shots"

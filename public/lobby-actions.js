@@ -11,6 +11,7 @@ import {guns as gunPrices} from './shop-numbers.js';
 import {symbol} from './symbols.js';
 import {showPrizes} from './unlocks.js';
 import {offline} from './profile.js';
+import {unityBuild} from './site.js';
 import {places} from './places.js';
 import {claimGifts,featureOf,goals,hintGoal,journeyPanel,pinGoal} from './journey.js';
 import {ic,names} from './art.js';
@@ -52,7 +53,7 @@ export function lobbyActions(app){
    if(ui.connection)perform('start',{boom:i+1,seed:ui.bloomSeed});else launch(people(),i+1,ui.bloomSeed)
   },
   extras:()=>panel('Thêm','<div class="characterActions">'+act('guns',emblem(1)+'Kho súng','yellow primary')+act('ranks',emblem(3)+'Xếp hạng','light primary')+'</div>','extras'),
-  ranks:()=>openMode(loadDuels,g=>g.rank()),caro:()=>openCaro(),colorFind:playPuzzle,kitchen(){if(!ui.running&&!ui.busy)openKitchen()},
+  ranks:()=>unityBuild&&!offline?handlers.fame():openMode(loadDuels,g=>g.rank()),caro:()=>openCaro(),colorFind:playPuzzle,kitchen(){if(!ui.running&&!ui.busy)openKitchen()},
   maze(){if(!ui.running&&!ui.busy)mapsGarden()},
   setSeats(n){ui.seats=n;for(const b of modal.querySelectorAll('[data-act=setSeats]'))b.classList.toggle('picked',+b.dataset.id===n);modal.querySelector('[data-act=duel]').textContent='Đua '+n+' người'},
   raceMenu(){mapsGarden(true)},
