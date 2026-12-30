@@ -38,9 +38,15 @@ print('SIZE '+innerWidth+' '+innerHeight+' '+devicePixelRatio+' cores '+navigato
 await hand('#nest',6000);print('door '+!!find('.nestDoor')+' dock '+!!find('.nsDock button'));if(!find('.nestDoor')&&!find('.nsDock button'))await tap('#nest');
 await until(()=>find('.nsDock button'),240000);await until(()=>!find('.nestDoor'),240000);await wait(9000);await shut();await wait(4000);await shot('2-nha');
 {let n=0,on=true;const f=()=>{n++;if(on)requestAnimationFrame(f)};f();const t=performance.now();await wait(4000);on=false;print('page frames each second '+(n*1000/(performance.now()-t)).toFixed(1))}
-await hand('[data-mode=deco]',5000);print('deco '+find('[data-mode=deco]').getAttribute('aria-pressed'));await shot('3-trang-tri');await hand('[data-mode=walk]',3000);
+await hand('[data-mode=deco]',2000);await until(()=>find('.nsDock [data-mode=deco][aria-pressed=true]'),40000);await wait(6000);await shot('3-trang-tri');await hand('[data-mode=walk]',3000);
 await air('toi','nang','ha',9000);await shot('4-nha-toi');__copy('desk-hand|turn|0|0');await wait(9000);print('SIZE '+innerWidth+' '+innerHeight);await shot('5-ngang');__copy('desk-hand|turn|0|0|back');await wait(9000);
-__copy('desk-hand|back|0|0');await wait(6000);await shot('6-tro-ve');{const c=new AudioContext();print('sound '+c.state+' '+c.sampleRate+' '+c.currentTime.toFixed(2))}`];
+__copy('desk-hand|back|0|0');await wait(6000);await shot('6-tro-ve');{const c=new AudioContext();print('sound '+c.state+' '+c.sampleRate+' '+c.currentTime.toFixed(2))}
+{const f=document.createElement('input');f.id='probe';f.type='text';f.style.cssText='position:fixed;left:40px;top:300px;width:300px;height:44px;font-size:18px;z-index:99999';document.body.append(f);await wait(1500);await hand('#probe',4000);__copy('desk-hand|text|0|0|chao ban');await wait(6000);print('typed "'+f.value+'" focus '+(document.activeElement===f)+' height '+innerHeight);await shot('7-ban-phim');__copy('desk-hand|back|0|0');await wait(4000);print('height '+innerHeight);f.remove()}
+// The released server is only asked what everybody may read, and is refused a line without an account.
+const api='${JSON.parse(await readFile('production.json','utf8')).api}';
+try{const t=performance.now(),r=await fetch('https://biti1903.github.io/dao-bi-an/'),b=await r.text();print('secure '+r.status+' '+b.length+' letters in '+Math.round(performance.now()-t)+' ms')}catch(x){print('secure FAILED '+x)}
+const line=(url,kinds)=>new Promise(done=>{const w=new WebSocket(url,kinds),got=[];w.binaryType='arraybuffer';w.onopen=()=>{got.push('open '+w.protocol);w.send('xin chào');w.send(new Uint8Array([1,2,250]))};w.onmessage=e=>{got.push(typeof e.data==='string'?e.data:[...new Uint8Array(e.data)].join(' '));if(got.length===3)w.close(1000,'xong')};w.onclose=e=>done(got.join(', ')+' closed '+e.code+' '+e.reason);setTimeout(()=>done(got.join(', ')+' no end'),25000)});
+print('line '+await line('ws://localhost:8138/',['mot','hai']));print('secure line '+await line(api.replace('http','ws')+'/api/live/nest',['nest-v1']))`];
 await rm(into,{recursive:true,force:true});await mkdir(into,{recursive:true});
 await rules(join(into,'main.js'),{change:{'nest-page.js':[['ui.scene=nestScene(','window.nestUI=ui;ui.scene=nestScene(']]}});
 await mkdir(join(into,'emulator'));await cp(join(into,'main.js'),join(into,'emulator/main.js'));await writeFile(join(into,'emulator/steps.js'),await words('emulator'));

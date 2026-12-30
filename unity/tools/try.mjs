@@ -12,6 +12,8 @@ const shot=async n=>{
  console.log('  ',String(adb('shell','top','-b','-n1','-m4')).split('\n').slice(-5).map(l=>l.trim().slice(0,90)).join(' | '))
 };
 let server;if(!live){server=spawn(process.execPath,['server.mjs'],{env:{...process.env,DB_PATH:':memory:',PORT:'8137',HOST:'127.0.0.1'},stdio:['ignore','pipe','inherit']});await once(server.stdout,'data')}
+// A line that says everything back.
+if(!live){const {WebSocketServer}=await import('ws');new WebSocketServer({port:8138,handleProtocols:k=>[...k][0]}).on('connection',c=>c.on('message',(d,b)=>c.send(d,{binary:b})))}
 const log=spawn('adb',['logcat','-v','raw','-s','Unity:*']),end=(ok,why)=>{console.log(why);log.kill();server?.kill();process.exit(ok?0:1)};let bad=0;
 if(live){await wait(60000);await shot('0-mo');adb('shell','input','tap','270','600');await wait(5000);await shot('0-cham')}
 setTimeout(()=>shot('het-gio').then(()=>end(live,live?'LIVE OK':'The steps took too long')),live?1000:840000);
@@ -20,7 +22,7 @@ for await(const line of createInterface({input:log.stdout})){
  if(line.trim())console.log('  ',line.slice(0,700));if(/Exception|GAME .*Error/.test(line)&&bad++>60)end(false,'Too many errors');
  let m=/^SHOT (\S+)/.exec(line);if(m)await shot(m[1]);
  if(m=/^HAND (\w+) (\d+) (\d+)/.exec(line)){
-  if(m[1]==='tap')adb('shell','input','swipe',m[2],m[3],m[2],m[3],'90');else if(m[1]==='back')adb('shell','input','keyevent','4');
+  if(m[1]==='tap')adb('shell','input','swipe',m[2],m[3],m[2],m[3],'90');else if(m[1]==='text')adb('shell','input','text',"'"+line.split(' ').slice(4).join('%s').replace(/[^\w%]/g,'')+"'");else if(m[1]==='back')adb('shell','input','keyevent','4');
   else if(m[1]==='turn'){turned=turned==='1'?'0':'1';adb('shell','settings','put','system','accelerometer_rotation','0');adb('shell','settings','put','system','user_rotation',turned);await wait(2500);
    console.log('  ',String(adb('shell','dumpsys window displays | grep -iE "mUserRotation|mCurrentRotation|LastOrientation|mCurrentAppOrientation|init=|cur=" | head -8')).replace(/\s+/g,' ').slice(0,500))}
  }

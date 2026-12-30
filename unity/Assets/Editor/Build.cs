@@ -47,6 +47,9 @@ public static class Build
             PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)26; PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36;
             PlayerSettings.Android.useCustomKeystore = false; PlayerSettings.Android.renderOutsideSafeArea = true; PlayerSettings.Android.startInFullscreen = true;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+            // Any way up, unless the player has locked the screen.
+            PlayerSettings.allowedAutorotateToPortrait = PlayerSettings.allowedAutorotateToPortraitUpsideDown = PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            PlayerSettings.Android.autoRotationBehavior = AndroidAutoRotationBehavior.User;
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false); PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3 }); PlayerSettings.openGLRequireES31 = true;
             PlayerSettings.SplashScreen.show = false;
             EditorUserBuildSettings.buildAppBundle = path.EndsWith(".aab");
@@ -71,6 +74,22 @@ public static class Build
         for (int i = 0; i < QualitySettings.names.Length; i++) { QualitySettings.SetQualityLevel(i, false); QualitySettings.renderPipeline = pipe; }
         EditorSceneManager.SaveScene(EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single), Made + "/Game.unity");
         Shell(); AssetDatabase.SaveAssets(); AssetDatabase.Refresh();
+    }
+
+    // The icon of the app: the same picture as before, cut by the phone to the shape of its other icons.
+    sealed class Icon : UnityEditor.Android.IPostGenerateGradleAndroidProject
+    {
+        public int callbackOrder => 1;
+        public void OnPostGenerateGradleAndroidProject(string library)
+        {
+            string res = Path.Combine(library, "../launcher/src/main/res/"), to = "xmlns:android=\"http://schemas.android.com/apk/res/android\"";
+            foreach (string f in new[] { "drawable", "mipmap-anydpi-v26" }) Directory.CreateDirectory(res + f);
+            File.WriteAllText(res + "drawable/icon_front.xml", $"<inset {to} android:drawable=\"@drawable/icon\" android:inset=\"15%\"/>\n");
+            File.WriteAllText(res + "drawable/icon_back.xml", $"<shape {to}><solid android:color=\"#3A2D7A\"/></shape>\n");
+            foreach (string f in Directory.GetFiles(res + "mipmap-anydpi-v26").Append(res + "mipmap-anydpi-v26/app_icon.xml").Distinct().ToArray())
+                File.WriteAllText(f, $"<adaptive-icon {to}><background android:drawable=\"@drawable/icon_back\"/><foreground android:drawable=\"@drawable/icon_front\"/></adaptive-icon>\n");
+            Debug.Log("Icons: " + string.Join(" ", Directory.GetFiles(res, "*", SearchOption.AllDirectories).Select(f => f.Substring(res.Length))));
+        }
     }
 
     // The pictures of the first screen.

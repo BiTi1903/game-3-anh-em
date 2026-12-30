@@ -23,7 +23,7 @@ adb shell 'setprop ro.hw_timeout_multiplier 30; stop; setprop sys.boot_completed
 timeout 200 adb shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'; echo "Patience: $(adb shell getprop ro.hw_timeout_multiplier)"
 adb shell settings put secure immersive_mode_confirmations confirmed; adb shell settings put global hide_error_dialogs 1
 adb shell wm size 540x1200; adb shell wm density 210
-adb reverse tcp:8137 tcp:8137
+adb reverse tcp:8137 tcp:8137; adb reverse tcp:8138 tcp:8138
 adb install "$apk"; sleep 20; adb logcat -c
 adb shell am start -n vn.biti1903.daobian.unity/vn.game3anhem.anh3.GameActivity
 ok=0; timeout 900 node unity/tools/try.mjs "$shots" "${3:-}" || ok=1
