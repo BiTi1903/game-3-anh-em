@@ -259,7 +259,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   dusk();
   lane.view({out:whole(),walls:view.walls,f:storeyOn(),...lookAt(),season:outdoors()});
   lamps.deep.value=eyes()?.14:.3;lamps.indoors=eyes()?.45:1;
-  shape=cutKey();bigs=null;stale=late;shade=true;fixed=false;
+  showPatches();shape=cutKey();bigs=null;stale=late;shade=true;fixed=false;air.stir();
   const r=Math.hypot(lot.w,lot.d)/2+2.2,cam=sun.shadow.camera;cam.left=cam.bottom=-r;cam.right=cam.top=r;cam.near=.5;cam.far=r*2+34;cam.updateProjectionMatrix();around.past.value=.5/(cam.far-cam.near);air.sunPlace();
   if(grown)refit();
   if(!whole())readyRoofs()
@@ -267,9 +267,12 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // With every lamp off, the lights that belong to the building and the yard go out too.
  const dusk=()=>{const dark=isDark(home);for(const g of [parts.island,parts.meadow,parts.corner,...parts.roofs,...parts.floors.flatMap(p=>[p.walls,p.floor,p.lid])])if(g)dimmed(g,paint,dark)};
  const closeUp=()=>out.now?.r?out.now.r.fly?22:14:W<H?10:8;
+ // The soft dark below furniture is seen where the furniture is: not under a roof, and not
+ // on a floor above the one in view.
+ const showPatches=()=>{for(const m of patches?.children||[]){const {f}=m.userData;m.visible=f<0||(eyes()?f===view.f:!view.out&&f<=view.f)}};
  let patches=null;const flock=cpu?null:birds({extras,low});
  function light(lot){
-  if(cpu){patches?.removeFromParent();patches?.geometry.dispose();patches=gardenShade(home,out.now?.kind==='ride'?out.now.it.n:heldId);if(patches)extras.add(patches);return}
+  if(cpu){if(patches)freeGroup(patches);patches=gardenShade(home,out.now?.kind==='ride'?out.now.it.n:heldId);if(patches)extras.add(patches);return showPatches()}
   const box=mapBox(lot,home);
   const rows=risen(home,level);lampMap?.dispose();lampMap=lampPicture({...home,items:[...home.items,...yardGlow(home,level,rooms[0]),...(isDark(home)?[]:cornerLamp(home,level,outdoors(),bloom.stage(outdoors())))]},rows,box,out.now?.kind==='ride'?out.now.it.n:heldId);
   roofMap?.dispose();roofMap=roofPicture(home,rows,box,rooms);
@@ -341,8 +344,12 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // ---- Sky, clouds and weather ----------------------------------------------
  // Small shifts of the sun wait for the next picture; the renderer without a
  // GPU keeps its picture, because its light never changes.
- const air=heavens({scene,extras,renderer,paint,low,cpu,canvas,camera,sun,sky,goal,view,indoors:()=>{const {x,z}=eyed();return cam!=='free'&&(eyes()||!view.out)&&!!rooms[view.f]?.at(x,z)?.inside},lot:()=>lotOf(level),home:()=>home,people:()=>me?[{id:crowd.here||me,x:0},...lane.list.map(n=>({id:n.id||me,x:n.x,busy:crowd.list.some(q=>q.at===n.id)}))]:[{id:'',x:0}],say(at){if(home&&typeof at!=='string')stale.add('season');onSky?.(at)},
-  changed(light,moved){if(!light){if(!cpu&&moved)shade=true;const g=groundNow();if(g!==laid){laid=g;stale.add('ground')}}dirty=Math.max(dirty,2)}});
+ const air=heavens({scene,extras,renderer,paint,low,cpu,canvas,camera,sun,sky,goal,view,touring:()=>rig.touring,
+  // Is the camera itself under a ceiling?
+  sheltered(){const {x,y,z}=camera.position,f=Math.floor(y/storey);return !rig.touring&&(eyes()||!view.out)&&f>=0&&f<=view.f&&!!rooms[f]?.at(x,z)?.inside},
+  rooms:()=>!home||whole()?[]:rooms.slice(0,view.f+1).flatMap(q=>q.list.filter(r=>r.inside)),
+  lit:()=>!home?[]:[...home.items.filter(it=>items[it.id].lamp&&!it.off&&bodies.get(it.n)?.visible),...yardGlow(home,level,rooms[0])],indoors:()=>{const {x,z}=eyed();return cam!=='free'&&(eyes()||!view.out)&&!!rooms[view.f]?.at(x,z)?.inside},lot:()=>lotOf(level),home:()=>home,people:()=>me?[{id:crowd.here||me,x:0},...lane.list.map(n=>({id:n.id||me,x:n.x,busy:crowd.list.some(q=>q.at===n.id)}))]:[{id:'',x:0}],say(at){if(home&&typeof at!=='string')stale.add('season');onSky?.(at)},
+  changed(light,moved){if(!light){if(grid.visible)inkGrid();if(!cpu&&moved)shade=true;const g=groundNow();if(g!==laid){laid=g;stale.add('ground')}}dirty=Math.max(dirty,2)}});
  // The name that the others know the player's own home by.
  let me='';
  // Without shaders the lawn itself changes: it turns gold, or white under snow.
@@ -406,11 +413,14 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // ---- Helpers drawn over the home -------------------------------------------
  const guide=new T.Group();extras.add(guide);
  const grid=(()=>{
-  const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.strokeStyle='rgba(255,255,255,.92)';g.lineWidth=3;g.strokeRect(0,0,64,64);g.strokeStyle='rgba(40,90,110,.4)';g.lineWidth=1;g.strokeRect(2,2,60,60);
-  const m=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:texture(c),transparent:true,opacity:.62,depthWrite:false,toneMapped:false}));m.rotation.x=-Math.PI/2;m.visible=false;m.renderOrder=2;extras.add(m);return m
+  // White lines on grass, dark blue ones on snow and pale ground.
+  const lines=(wide,line,inner)=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.strokeStyle=line;g.lineWidth=wide;g.strokeRect(0,0,64,64);g.strokeStyle=inner;g.lineWidth=1;g.strokeRect(2,2,60,60);return texture(c)},maps=[lines(3,'rgba(255,255,255,.92)','rgba(40,90,110,.4)'),lines(4,'rgba(52,78,140,.95)','rgba(255,255,255,.5)')];
+  const m=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:maps[0],transparent:true,opacity:.62,depthWrite:false,toneMapped:false}));m.rotation.x=-Math.PI/2;m.visible=false;m.renderOrder=2;m.userData.maps=maps;extras.add(m);return m
  })();
+ // Snow may also begin to fall while somebody builds.
+ const inkGrid=()=>{grid.material.map=grid.userData.maps[!view.f&&(air.now?.cover>.5||[2,3,6].includes(home?.ground))?1:0]};
  function showGrid(on){
-  const lot=lotOf(level);grid.visible=on;grid.scale.set(lot.w,lot.d,1);grid.material.map.repeat.set(lot.w,lot.d);grid.position.y=view.f*storey+.014;
+  const lot=lotOf(level);inkGrid();grid.visible=on;grid.scale.set(lot.w,lot.d,1);grid.material.map.repeat.set(lot.w,lot.d);grid.position.y=view.f*storey+.014;
   if(cpu)grid.material.map.repeat.set(lot.w,lot.d);dirty=2
  }
  const mint=new T.MeshBasicMaterial({color:0x35c79a,transparent:true,opacity:.42,depthWrite:false,toneMapped:false,side:T.DoubleSide}),rose=new T.MeshBasicMaterial({color:0xe5533f,transparent:true,opacity:.45,depthWrite:false,toneMapped:false,side:T.DoubleSide}),
@@ -864,7 +874,15 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    else if(stirred||shadows>1&&++turnover%2===0&&crate?.stirs)renderer.shadowMap.needsUpdate=true;
    shade=stirred=false
   }
-  renderer.render(scene,camera)
+  renderer.render(scene,camera);if(cpu)air.shade(canvas.getContext('2d'),dt)
+ }
+ // A photo without a graphics chip: larger than the picture on the screen, with the night
+ // and the weather that lie over it there.
+ function still(scale){
+  resize();gather();const usual=Math.min(1.4,Math.sqrt(150000/(W*H))),k=Math.min(scale,Math.sqrt(1.1e6/(W*H)));
+  renderer.setSize(W,H,false,k/usual);renderer.render(scene,camera);
+  const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;const pen=out.getContext('2d');pen.drawImage(canvas,0,0);air.print(pen,out.width,out.height);
+  fit(2,2);W=0;dirty=3;return out
  }
  const lost=e=>e.preventDefault();canvas.addEventListener('webglcontextlost',lost);
  canvas.addEventListener('webglcontextrestored',()=>{shade=true;soilOf='';stale.add('all');crate?.lost();shades.lost();air.restore()});
@@ -1028,7 +1046,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    if(hero)rig.show(hero);rig.limit();dirty=2
   },
   onFloor,wallAt,itemAt,itemsAt,topAt,screen,wallOf:it=>wallOf(it),ground:(f,x,z)=>groundAt(home,f,x,z),
-  grid:showGrid,clearGuide,patch,slab,zone,lines,
+  get crest(){return summit()},grid:showGrid,clearGuide,patch,slab,zone,lines,
   // One touch of a piece, see `cast`, and light around it: 'buy', 'star' or 'light'.
   cast,cheer(it,name){charm.flash(it,cheers[name])},
   // The same over the whole house. Fireworks climb from its floor in view.
@@ -1108,7 +1126,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // Other players, and how this one stands for them to see.
   crowd,get beside(){return lane.list.map(n=>n.id||'')},pose:()=>hero&&poseOf(hero,out.now),
   // One still picture, without helpers, at the size of the screen or larger.
-  photo(scale=1){const g=guide.visible;guide.visible=grid.visible=false;if(job||stale.size)rebuild();rig.settle(Infinity);if(cpu)paintNow();else{const w=canvas.width,h=canvas.height,k=Math.min(scale,2400/Math.max(w,h));renderer.setSize(Math.round(w*k),Math.round(h*k),false);shades.anew();renderer.shadowMap.needsUpdate=true;field.update([...bodies.values(),...lives(),...[...stages.values()].map(q=>q.set.body)]);crate?.update(bodies.values(),camera);renderer.render(scene,camera)}guide.visible=g;return canvas},
+  photo(scale=1){const g=guide.visible;guide.visible=grid.visible=false;if(job||stale.size)rebuild();rig.settle(Infinity);if(cpu){const out=still(scale);guide.visible=g;return out}else{const w=canvas.width,h=canvas.height,k=Math.min(scale,2400/Math.max(w,h));renderer.setSize(Math.round(w*k),Math.round(h*k),false);shades.anew();renderer.shadowMap.needsUpdate=true;field.update([...bodies.values(),...lives(),...[...stages.values()].map(q=>q.set.body)]);crate?.update(bodies.values(),camera);renderer.render(scene,camera)}guide.visible=g;return canvas},
   afterPhoto(){fit(2,2);W=0;dirty=3},
   tall:w=>!!flat.floors[view.f]?.(w),
   flush(){if(job||stale.size)rebuild();rig.settle(Infinity);lean(1);paintNow()},

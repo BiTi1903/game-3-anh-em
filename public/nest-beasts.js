@@ -103,6 +103,15 @@ export function beasts({group,low,cpu,camera,homes,say,clock=serverNow}){
  // The picture and the camera follow the even clock.
  const moment=(at=flow!==null&&Math.abs(flow-clock())<1500?flow:clock())=>(at-pass.time)/1000*pass.pace;
  function hide(){if(!pass)return;const q=made[pass.kind];if(q){for(const c of q.list)c.mesh.visible=false;if(q.dust){q.dust.mesh.visible=false;q.dust.life.fill(0)}}pass=null}
+ // How much of a home lies right behind the head, as seen from `from`, 0 to 1. w points
+ // from the way to the camera. The camera then sinks, and the head stands before the sky
+ // instead of a roof. It depends on the place alone, so it comes and goes softly.
+ function behind(head,from){
+  let most=0;const at=(x,z)=>{const far=Math.max(1,(from.x-x)*w.x+(from.z-z)*w.z);return [((x-from.x)*w.z-(z-from.z)*w.x)/far,far]},l=Math.hypot(w.x,w.z)||1;w.x/=l;w.z/=l;
+  const [own]=at(head.x,head.z);
+  for(const h of homes()){const [side,far]=at(h.x,h.z||0),half=Math.max(h.w,h.d)*.42/far;most=Math.max(most,1-ease(Math.abs(side-own),half,half+.34))}
+  return most
+ }
  const lengths={dragon:27,whale:20};
  function seen(){
   const P=pass,size=flights[P.kind].size,body=lengths[P.kind]*size;camera.updateMatrixWorld();sight.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
@@ -124,7 +133,7 @@ export function beasts({group,low,cpu,camera,homes,say,clock=serverNow}){
   view(to,from,tall){
    if(!pass)return null;
    const P=pass,s=moment(),end=halfTime[P.kind],size=flights[P.kind].size,whale=P.kind==='whale',d=whale?tall?31:25:tall?33:19,head=P.way.along(headAt(P.kind,s));if(Math.abs(s)>end-2.5)return null;
-   aside(P.way,head+3,from,w).addScaledVector(w,d);P.way.place(head-(whale?tall?2.7:5.4:lengths.dragon*size*.45),to);from.y=to.y+d*.2;return (end-2.5-s)/P.pace
+   aside(P.way,head+3,from,w).addScaledVector(w,d);P.way.place(head-(whale?tall?2.7:5.4:lengths.dragon*size*.45),to);from.y=to.y+d*(.2-.5*behind(P.way.place(head,v),from));return (end-2.5-s)/P.pace
   },
   // Several times a second, also while nothing is drawn.
   tick(){

@@ -22,6 +22,7 @@ export const places={
 
 // ---- Shapes ------------------------------------------------------------------------
 // Rays and jellyfish for devices without a graphics chip, see nest-drifters.js for all others.
+// Few pixels are left of them far away, so tails and tentacles keep a certain width.
 // A manta with swept tips, rolled cephalic fins and a long, trailing tail.
 // Local +x points along its flight. Wings curve through the full span.
 function manta(low){
@@ -32,20 +33,15 @@ function manta(low){
    return [lead-chord*u,.45*Math.sin(Math.PI*u)*(1-w)+.26*w*w-.18*Math.sin(Math.PI*w),side*4.35*w]
   };
   k.weave(wing,low?8:14,low?12:24,back,side<0);
-  for(const t of [.06,.77,.92])k.weave((u,w)=>{
-   const point=wing(t+u*.027+.04*Math.sin(6*w),w);point[1]+=.016;return point
-  },2,18,[t===.77?glint:bell,'glow'],side<0);
-  for(let i=0;i<14;i++){
-   const [x,y,z]=wing(.25+.35*((i*7)%13)/13,.18+i*.046);
-   k.ball(x,y+.01,z,i%4?.053:.105,.036,.047,[bell,'glow'],5)
-  }
+  // Lines and spots thinner than a pixel break up into crumbs: one broad light hem.
+  k.weave((u,w)=>{const p=wing(.8+u*.2,w);p[1]+=.05;return p},2,8,bell,side<0);
   k.tube([[1,.04,.63*side],[1.68,.12,.77*side],[2.14,.24,1.05*side],[2.44,.4,.96*side]],.22,bell,{steps:8,s:6,end:.04});
   k.ball(1.24,.22,.76*side,.14,.12,.1,0x162459,8);
   k.ball(1.28,.27,.81*side,.058,.055,.049,[glint,'glow'],6)
  }
  k.ball(.12,.035,0,1.6,.41,.97,back,16);
  k.ball(.18,-.09,0,1.52,.36,.94,bell,14);
- k.tube([[-1.3,0,0],[-2.6,.04,0],[-4.4,.34,0],[-6,.68,0]],.13,[bell,'glow'],{steps:16,s:6,end:.012});
+ k.tube([[-1.3,0,0],[-2.6,.04,0],[-4.4,.34,0],[-6,.68,0]],.17,[bell,'glow'],{steps:8,s:5,end:.07});
  return k.finish(false).solid
 }
 const crystal=(k,x,y,z,h,r,rx,rz,c)=>k.at(x,y,z,{rx,rz},()=>{for(let i=0;i<6;i++){const a=i*tau/6,b=a+tau/6,p=(a,r,y)=>[Math.sin(a)*r,y,Math.cos(a)*r];k.face([p(a,r*.72,0),p(b,r*.72,0),p(b,r,h*.66),p(a,r,h*.66)],[c,'glow']);k.face([p(a,r,h*.66),p(b,r,h*.66),[0,h,0]],[c,'glow'])}});
@@ -66,7 +62,7 @@ function jelly(low){
   const a=i*tau/12;
   k.ball(Math.sin(a)*1.06,-.16,Math.cos(a)*1.06,.075,.085,.075,[0xffe5b8,'glow'],6)
  }
- for(let i=0;i<(low?6:10);i++){const a=i*tau/(low?6:10),x=Math.sin(a)*.86,z=Math.cos(a)*.86;k.tube([[x,-.1,z],[x*.92,-1.1,z*.92],[x*.8,-2.3,z*.8],[x*.9,-3.5-.5*(i%3),z*.9]],.045,[0xbfe6ff,'glow'],{steps:low?6:10,s:4,end:.01})}
+ for(let i=0;i<(low?6:10);i++){const a=i*tau/(low?6:10),x=Math.sin(a)*.86,z=Math.cos(a)*.86;k.tube([[x,-.1,z],[x*.92,-1.1,z*.92],[x*.8,-2.3,z*.8],[x*.9,-3.5-.5*(i%3),z*.9]],.1,[0xbfe6ff,'glow'],{steps:low?6:10,s:4,end:.055})}
  for(let i=0;i<4;i++){const a=i*tau/4+.4;k.weave((u,w)=>{const x=(.22+.13*Math.sin(w*9+i))*(1-.4*w)*(.4+u),b=a+.3*Math.sin(w*6+i);return [Math.sin(b)*x,-.05-2.6*w,Math.cos(b)*x]},4,low?8:14,[0xffb7f2,'glow'],i%2>0)}
  return k.finish(false).solid
 }
@@ -145,7 +141,7 @@ export function marvels({group,low,cpu,homes,anchor,camera,clock=serverNow,sees=
  const near=(at,from,to)=>soft(clamp((camera.position.distanceTo(at)-from)/(to-from)));
  const put=(m,i,size,a,b=0,hue=0)=>{q.setFromEuler(e);m.setMatrixAt(i,M.compose(p,q,s.setScalar(size)));m.beast.setXYZW(i,a,b,hue,0)};
  return {
-  root,
+  root,get gate(){return shows&&gate?.visible?gate.position:null},
   get busy(){
    if(!shows||!made)return false;const now=performance.now();if(now-seenAt<400)return seen;seenAt=now;camera.updateMatrixWorld();sight.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
    ball.radius=9;return seen=floats.some(([o])=>{ball.center.copy(o.position);return sight.intersectsSphere(ball)})||!!gate&&(ball.radius=20,ball.center.copy(gate.position),sight.intersectsSphere(ball))

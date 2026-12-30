@@ -21,6 +21,9 @@ export function nestGaze(app){
  const {ui,box,find,tone}=app;
  let looked=0,shown='';const seen=new Set();
  const calm=()=>ui.mode==='walk'&&ui.scene.hero&&!ui.arriving&&!ui.guide?.on&&!ui.sheetName&&!ui.shooting&&!ui.outing?.on()&&!ui.scene.crossing&&!document.querySelector('.nsFlash.grand');
+ // A notice lies where the invitation would. It waits, and if too little of the flight is
+ // left by then, there is none.
+ const noticed=()=>!!document.querySelector('#toast.show');
  // The first that the player has neither seen nor waved away.
  const next=()=>calm()?ui.scene.rare.find(q=>q.left>enough&&!seen.has(q.id)):null;
  function hide(){if(shown){shown='';find('.nsCall').hidden=true}}
@@ -28,7 +31,7 @@ export function nestGaze(app){
  function gazeTick(){
   const now=performance.now();if(now-looked<400)return;looked=now;
   const el=find('.nsCall');if(!el)return;
-  const rare=next();if(!rare){hide();return}
+  const rare=noticed()?null:next();if(!rare){hide();return}
   if(shown===rare.id)return;
   const [head,tip]=wordsOf(rare.kind,rare.dark);
   el.innerHTML='<button data-do="gaze">'+icon('star')+'<span><b>'+head+'</b><small>'+tip+'</small></span></button><button data-do="ungaze" aria-label="Đóng lời mời">'+icon('close')+'</button>';

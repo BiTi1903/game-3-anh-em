@@ -94,9 +94,9 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 /* Dock */
 /* Out in the yard: what stands beside the player, and how to drive it. */
 /* Weather over the picture when there is no GPU to draw it */
-.nsAir{position:absolute;inset:0 0 var(--dock);overflow:hidden;pointer-events:none;background:linear-gradient(rgb(20 30 74/var(--dark,0)),rgb(28 40 92/var(--dark,0))),linear-gradient(rgb(226 233 238/calc(var(--mist,0)*1.1)),rgb(226 233 238/calc(var(--mist,0)*.6)))}
+.nsAir{position:absolute;inset:0 0 var(--dock);overflow:hidden;pointer-events:none;background:linear-gradient(rgb(226 233 238/calc(var(--mist,0)*1.1)),rgb(226 233 238/calc(var(--mist,0)*.6)))}
 .nsAir::after{content:"";position:absolute;inset:0;background:#eef2ff;opacity:calc(var(--lit,0)*.5)}
-.nsAir i{position:absolute;inset:-240px 0 0 -80px;display:none}.nsAir[data-fall=rain] i:first-child,.nsAir[data-fall=snow] i:first-child,.nsAir[data-hard="1"] i{display:block}
+.nsAir b{position:absolute;inset:0;width:100%;height:100%}.nsAir i{position:absolute;inset:-240px 0 0 -80px;display:none}.nsAir[data-fall=rain] i:first-child,.nsAir[data-fall=snow] i:first-child,.nsAir[data-hard="1"] i{display:block}
 .nsAir[data-fall=rain] i{background:var(--rain) 0 0/160px 240px;animation:nsRain .5s linear infinite}.nsAir[data-fall=snow] i{background:var(--snow) 0 0/200px 240px;animation:nsSnow 5s linear infinite}
 .nsAir i:last-child{background-position:70px 90px!important;animation-duration:.42s!important;opacity:.8}.nsAir[data-fall=snow] i:last-child{animation:nsBlow 2.6s linear infinite!important}
 @keyframes nsRain{to{transform:translate(-14px,240px)}}@keyframes nsSnow{to{transform:translate(0,240px)}}@keyframes nsBlow{to{transform:translate(200px,240px)}}
@@ -160,7 +160,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 #tableGames .nest .nsCard{flex-direction:column;gap:1px;padding:5px 5px 7px;border-radius:12px;background:var(--ui-chosen);font-size:14px;line-height:1.2;content-visibility:auto;contain-intrinsic-size:104px 132px}
 #tableGames .nest :is(.nsCard,.nsSwatches button){position:relative}.nsTick{position:absolute;top:5px;right:5px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--chosen-line);color:#fff}.nsTick .nsIcon{width:14px;height:14px;stroke-width:3.4}
 #tableGames .nest .nsCard[aria-pressed=true]{background:var(--chosen);box-shadow:inset 0 0 0 2px var(--chosen-line)}
-.nsThumb{display:block;width:min(74px,90%);aspect-ratio:1;background-repeat:no-repeat}
+.nsThumb{display:block;width:min(74px,90%);aspect-ratio:1;background-repeat:no-repeat}.nsThumb.faint{filter:drop-shadow(0 0 .7px #3b2d73cc) drop-shadow(0 1.5px 1.5px #3b2d7366)}
 .nsCard b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;align-content:center;min-height:2.4em;font-weight:800;text-wrap:balance;text-align:center}
 .nsCard small,.nsSwatches small{display:flex;align-items:center;gap:3px;font-size:13px;line-height:1.2;color:var(--ink-soft);font-variant-numeric:tabular-nums;font-weight:800}
 .nsCard .cost,.nsSwatches .cost{font-size:14px;font-weight:850;color:var(--text)}.nsCard .lock,.nsSwatches .lock{display:block;font-weight:650;text-align:center;text-wrap:balance}.lock svg{display:inline-block;margin-right:3px;vertical-align:-2px}
@@ -181,7 +181,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
  #tableGames .nest .nsList[data-row="deco:thang"] .nsCard{padding:3px 4px}
  .nsList[data-row="deco:thang"] .nsThumb{width:clamp(48px,6.6cqh,60px)}
 }
-.nsCard.shut .nsThumb{opacity:.72;filter:saturate(.75)}
+.nsCard.shut .nsThumb{opacity:.72;filter:saturate(.75)}.nsCard.shut .nsThumb.faint{filter:saturate(.75) drop-shadow(0 0 .7px #3b2d73) drop-shadow(0 1.5px 1.5px #3b2d7399)}
 /* The special shelves. Gold pieces stand on warm cream, diamond pieces on ice with a
    rim of light, and the two buttons above them wear the same two colours. */
 .nsPays{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px}
@@ -638,7 +638,8 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 .nest.asking .nsOffer{bottom:calc(var(--drawer,0px) + 170px)!important}
 @container (orientation:landscape) and (max-height:360px){.nest.asking .nsOffer{display:none}}
 /* Without the tools at the bottom, on a visit, the weather reaches the edge of the screen. */
-.nest:has(.nsDock[hidden]) .nsAir{bottom:0}
+/* So it does while everything steps aside for a photo or for the animals. */
+.nest:has(.nsDock[hidden]) .nsAir,.nest.shooting .nsAir{inset:0;width:auto;height:auto}
 /* Finishes are reached from More, leaving the normal placement bar compact. */
 .nsHeld .nsDetail{grid-column:1/-1}
 .nsFinishRow{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;font-size:13px}
