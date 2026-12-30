@@ -8,7 +8,7 @@ import {homeSave} from './home.mjs';
 
 const root=new URL('../../',import.meta.url);
 const executablePath=[process.env.CHROME_BIN,'/opt/pw-browsers/chromium','/usr/bin/google-chrome','/usr/bin/chromium'].find(p=>p&&existsSync(p));
-export async function play(run,{inject=()=>{},change={},level=9,size={width:412,height:892}}={}){
+export async function play(run,{inject=()=>{},change={},level=9,save,size={width:412,height:892}}={}){
  const server=spawn(process.execPath,['server.mjs'],{cwd:root,env:{...process.env,DB_PATH:':memory:',PORT:'0',HOST:'127.0.0.1'},stdio:['ignore','pipe','inherit']});
  let browser;
  try{
@@ -25,7 +25,7 @@ export async function play(run,{inject=()=>{},change={},level=9,size={width:412,
    for(const [x,y] of list){if(!body.includes(x))throw Error('Update play.mjs: '+a.pathname+' '+x);body=body.replace(x,y)}
    return r.fulfill({response,body})
   });
-  await page.addInitScript(([save,now])=>{const d=now-Date.now(),real=Date.now.bind(Date);Date.now=()=>real()+d;localStorage.setItem('anh3.d1.local.v1',JSON.stringify(save))},[await homeSave(level),Date.parse('2026-06-10T03:00:00Z')]);
+  await page.addInitScript(([save,now])=>{const d=now-Date.now(),real=Date.now.bind(Date);Date.now=()=>real()+d;localStorage.setItem('anh3.d1.local.v1',JSON.stringify(save))},[save||homeSave(level),Date.parse('2026-06-10T03:00:00Z')]);
   await page.addInitScript(inject);
   // Waits until the number that `count` gives has stayed the same for a while.
   const calm=async(count,most=30000)=>{let was=-1,same=0;for(const end=Date.now()+most;Date.now()<end&&same<4;await page.waitForTimeout(500)){const n=await page.evaluate(count);same=n&&n===was?same+1:0;was=n}};
@@ -33,6 +33,6 @@ export async function play(run,{inject=()=>{},change={},level=9,size={width:412,
   const press=name=>page.evaluate(q=>document.querySelector(q)?.click(),name);
   return await run({page,open,press,calm,
    async dress(){await press('#lobby [data-act="dress"]');await page.waitForSelector('.mirror canvas',{state:'attached'})},
-   async nest(){await press('#nest');await page.waitForSelector('.nsDock button',{state:'attached'});await page.waitForSelector('.nestDoor',{state:'detached'}).catch(()=>{})}})
+   async nest(){await press('#nest');await page.waitForSelector('.nsDock button',{state:'attached',timeout:150000});await page.waitForSelector('.nestDoor',{state:'detached'}).catch(()=>{})}})
  }finally{await browser?.close();server.kill()}
 }

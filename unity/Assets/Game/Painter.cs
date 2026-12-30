@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 // A way to draw, as unity/tools/translate.mjs wrote it into looks.json.
 public sealed class Recipe
 {
-    public Shader shader; public string key, type, name; public bool points; public string[] copies;
+    public Shader shader; public string key, type, name; public bool points; public string[] copies, words;
     public Dictionary<string, string> places = new Dictionary<string, string>(), uniforms = new Dictionary<string, string>();
     // The value `diffuse` of the page may be called `diffuse`, `diffuse_1` or `diffuse_4` here.
     public readonly Dictionary<string, (int id, string type, int size, string how)> names = new Dictionary<string, (int, string, int, string)>();
@@ -58,7 +58,7 @@ public sealed class Painter
     {
         foreach (var (key, o) in Json.Read(table).Map())
         {
-            var row = o.Map(); var r = new Recipe { key = key, shader = find(key), type = (string)row.At("type"), name = row.At("name") as string, points = row.At("points").Yes() };
+            var row = o.Map(); var r = new Recipe { key = key, shader = find(key), type = (string)row.At("type"), name = row.At("name") as string, points = row.At("points").Yes(), words = (row.At("words") as string ?? "").Split('|') };
             foreach (var (k, v) in row.At("places").Map()) r.places[k] = (string)v;
             foreach (var (k, v) in row.At("uniforms").Map()) r.uniforms[k] = (string)v;
             r.copies = row.At("copies").List().ConvertAll(x => (string)x).ToArray();
@@ -129,7 +129,7 @@ public sealed class Painter
         views[f.view] = f; last = f.view;
     }
 
-    Recipe Nearest(string key, string type, string name)
+    Recipe Nearest(string key, string type, string name, string[] words)
     {
         if (recipes.TryGetValue(key, out Recipe r)) return r;
         if (near.TryGetValue(key, out r)) return r;
@@ -138,9 +138,11 @@ public sealed class Painter
         int best = int.MinValue;
         if (type != "ShaderMaterial") foreach (Recipe q in recipes.Values)
         {
-            int score = q.type == type ? 100 : q.type.StartsWith("Mesh") && type.StartsWith("Mesh") ? 0 : int.MinValue;
-            if (score == int.MinValue) continue;
-            score -= q.copies.Length * 50 + (q.places.ContainsKey("skinIndex") ? 50 : 0) + q.places.Count;
+            // The words are those of programOf in public/unity-view.js. 1: whose own shader,
+            // 4 to 6: copies, points and bones, which no other shader can stand in for.
+            if (q.words.Length != words.Length || q.words[1] != "") continue;
+            if (q.words[4] != words[4] || q.words[5] != words[5] || q.words[6] != words[6]) continue;
+            int score = q.type == type ? 20 : 0; for (int i = 2; i < words.Length; i++) if (q.words[i] == words[i]) score += i == 3 || i == 7 || i == 17 ? 4 : 1;
             if (score > best) { best = score; r = q; }
         }
         return near[key] = r;
@@ -156,7 +158,7 @@ public sealed class Painter
         var l = (Look)k; var head = o.At("head").Map(); var values = o.At("values").Map();
         if (head != null)
         {
-            Recipe recipe = Nearest((string)head.At("shader"), (string)head.At("type"), head.At("name") as string);
+            Recipe recipe = Nearest((string)head.At("shader"), (string)head.At("type"), head.At("name") as string, (head.At("words") as string ?? "").Split('|'));
             if (recipe != l.recipe || l.front == null)
             {
                 l.Drop(); l.recipe = recipe;

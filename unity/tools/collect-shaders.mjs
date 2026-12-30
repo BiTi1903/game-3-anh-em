@@ -2,18 +2,22 @@
 // that public/unity-view.js gives it: node unity/tools/collect-shaders.mjs out.json
 import {readFile,writeFile} from 'node:fs/promises';
 import {play} from './play.mjs';
+import {homeSave} from './home.mjs';
 
-const spy=`import {programOf as unityName,countLights as unityLights} from './unity-view.js';
+const spy=`import {programOf as unityName,countLights as unityLights,words as unityWords} from './unity-view.js';
 const unityPrograms=globalThis.unityPrograms=new Map(),unityMissing=globalThis.unityMissing=new Map();
 function spied(r){
  const draw=r.renderBufferDirect,render=r.render,gl=r.getContext();
- r.render=function(scene,camera){unityLights(scene);scene.traverse(o=>{for(const m of [o.material].flat())if(m)m.forceSinglePass=true});return render.call(this,scene,camera)};
+ r.render=function(scene,camera){unityLights(scene);
+  // Now and then all that is hidden is drawn too: rain, a dragon, a firework.
+  let n=0;scene.traverse(()=>n++);if(!r.getRenderTarget()&&scene.isScene&&r.unityAll!==n&&performance.now()-(r.unityAt||0)>4000){r.unityAll=n;r.unityAt=performance.now();const back=[];scene.traverse(o=>{if(!o.visible||o.frustumCulled){back.push([o,o.visible,o.frustumCulled]);if(!o.isLight)o.visible=true;o.frustumCulled=false}});scene.traverse(o=>{for(const m of [o.material].flat())if(m)m.forceSinglePass=true});try{render.call(this,scene,camera)}finally{for(const [o,v,f] of back){o.visible=v;o.frustumCulled=f}}}
+ scene.traverse(o=>{for(const m of [o.material].flat())if(m)m.forceSinglePass=true});return render.call(this,scene,camera)};
  r.renderBufferDirect=function(camera,scene,geometry,material,object,group){
   draw.call(this,camera,scene,geometry,material,object,group);
   if(!scene?.isScene||object.isBatchedMesh)return;
   const p=r.properties.get(material).currentProgram,key=unityName(material,object,scene);if(!p||unityPrograms.has(key))return;
   const source=[p.vertexShader,p.fragmentShader].map(s=>gl.getShaderSource(s));
-  unityPrograms.set(key,{type:material.type,name:material.name||object.name||'',copies:Object.keys(geometry.attributes).filter(k=>geometry.attributes[k].isInstancedBufferAttribute),source})
+  unityPrograms.set(key,{words:unityWords.get(key),type:material.type,name:material.name||object.name||'',copies:Object.keys(geometry.attributes).filter(k=>geometry.attributes[k].isInstancedBufferAttribute),source})
  };
  return r
 }
@@ -22,6 +26,18 @@ const change={'/render.js':[["import {timed}",spy+"import {timed}"],['return tim
 const count=()=>globalThis.unityPrograms?.size||0,all=new Map();
 const scenes={
  async dress(g){await g.dress();await g.calm(count)},
+ // Every piece of clothing there is, on both characters.
+ async clothes(g){
+  await g.dress();await g.calm(count,8000);
+  await g.page.evaluate(async()=>{
+   const {stage}=await import('/avatar-stage.js'),{options,cleanLook,fits}=await import('/closet.js'),canvas=document.createElement('canvas');canvas.style.cssText='position:absolute;width:120px;height:160px';document.querySelector('.mirror').append(canvas);
+   const v=stage(canvas),most=Math.max(...options.map(o=>o.list.length));
+   for(let i=0;i<most;i++)for(const hero of [0,1]){
+    const look=cleanLook([]);for(const [s,o] of options.entries()){const n=i%o.list.length;look[o.slot??s+7]=fits(hero,o.slot??s+7,n)?n:0}
+    v.dress(hero,cleanLook(look));await new Promise(done=>setTimeout(done,150))
+   }
+  });await g.calm(count,8000)
+ },
  async nest(g){
   await g.nest();await g.calm(count);
   for(const [hour,sky,season] of [['toi','nang','xuan'],['chieu','mua','thu'],['sang','tuyet','dong'],['toi','dong','ha']]){
@@ -29,13 +45,18 @@ const scenes={
   }
  }
 };
+// The three thirds of all that can stand in a yard, on homes of other kinds, with a party.
+for(const [i,plan] of ['longcung','thiencung','nganha'].entries())scenes['yard'+i]=async g=>{
+ await g.nest();await g.calm(count,20000);
+ await g.page.evaluate(async i=>{const s=nestUI.scene,{kinds}=await import('/nest-galas.js').then(m=>({kinds:Object.keys(m.galas).filter(m.paidGala)})).catch(()=>({kinds:[]}));for(const kind of kinds.filter((k,j)=>j%3===i)){s.gala([{here:true,kind,tint:1}]);await new Promise(done=>setTimeout(done,1200))}},i);await g.calm(count,8000)
+};
 const nestOpen={'/nest-page.js':[['ui.scene=nestScene(','window.nestUI=ui;ui.scene=nestScene(']],
  // Furniture goes piece by piece to Unity, so that is how it must be drawn here.
  '/nest-batch.js':[["renderer.capabilities.isWebGL2&&","false&&renderer.capabilities.isWebGL2&&"]]};
 await Promise.all(Object.entries(scenes).filter(([name])=>!process.argv[3]||process.argv.slice(3).includes(name)).map(([name,run])=>play(async g=>{
  await g.open();await g.calm(count);await run(g);
  const got=await g.page.evaluate(()=>[...unityPrograms]);console.log(name,got.length);for(const [k,v] of got)all.set(k,{...v,at:all.get(k)?.at||name})
-},{change:{...change,...nestOpen}})));
+},{change:{...change,...nestOpen},...name.startsWith('yard')?{save:homeSave(14,['longcung','thiencung','nganha'][+name[4]],+name[4])}:{}})));
 const old=await readFile(process.argv[2],'utf8').then(JSON.parse).catch(()=>({}));
 await writeFile(process.argv[2],JSON.stringify({...old,...Object.fromEntries(all)}));
 console.log('programs',all.size)

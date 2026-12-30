@@ -71,13 +71,23 @@ const crowds=new WeakMap();
 export function sceneWords(scene,lights){return [lights.dir,lights.dirShadow,lights.point,lights.spot,lights.hemi,scene.fog?scene.fog.isFogExp2?2:1:0,scene.environment?1:0].join()}
 // The name of the program that three.js would compile for this thing. unity/tools/shaders.mjs
 // asks for the same name while it collects the programs, so Unity knows which one to use.
+// What each name stands for, so that Unity finds the nearest one if it does not know it.
+export const words=new Map();
+const named=new WeakMap();
+// The same answer from memory: a material says when its program has to change.
+function programFor(m,o,scene){
+ const g=o.geometry,c=g?.attributes.color,around=crowds.get(scene)||'';let had=named.get(m);
+ if(!had||had.version!==m.version||had.around!==around||had.see!==m.transparent||had.side!==m.side)named.set(m,had={version:m.version,around,see:m.transparent,side:m.side,names:[]});
+ const i=(o.isInstancedMesh?o.instanceColor?2:1:0)|(o.isPoints?4:0)|(o.isSkinnedMesh?8:0)|(o.receiveShadow?16:0)|(c?c.itemSize===4?64:32:0)|(g?.attributes.tangent?128:0);
+ return had.names[i]??=programOf(m,o,scene)
+}
 export function programOf(m,o,scene){
  const g=o.geometry,a=g?.attributes||{},around=crowds.get(scene)||'';
  const flags=[m.type,m.isShaderMaterial||m.isRawShaderMaterial?short(m.vertexShader+m.fragmentShader):'',m.defines?JSON.stringify(m.defines):'',m.onBeforeCompile===bare?'':short(m.customProgramCacheKey()),
   o.isInstancedMesh?o.instanceColor?2:1:0,o.isPoints?1:0,o.isSkinnedMesh?1:0,m.vertexColors?a.color?.itemSize===4?2:1:0,m.transparent||m.blending!==T.NormalBlending?1:0,m.side,m.alphaTest>0?1:0,m.flatShading?1:0,m.toneMapped===false?0:1,m.fog===true?1:0,
   m.lights||m.isMeshStandardMaterial||m.isMeshPhongMaterial||m.isMeshLambertMaterial?o.receiveShadow?2:1:0,m.sizeAttenuation?1:0,m.premultipliedAlpha?1:0,
   maps.map(k=>m[k]?m[k].channel+1:0).join(''),m.clearcoat>0?1:0,m.sheen>0?1:0,m.transmission>0?1:0,a.tangent&&m.normalMap?1:0];
- return short(flags.join('|')+'|'+around)
+ const key=short(flags.join('|')+'|'+around);words.set(key,flags.join('|'));return key
 }
 // Counts the lights of a scene before its things are looked at.
 export function countLights(scene){
@@ -148,11 +158,11 @@ export function unityRenderer(canvas,send,{alpha=false}={}){
   return v
  }
  function look(m,o,scene){
-  const key=programOf(m,o,scene),row=m.uuid+key+(o.isSkinnedMesh?o.uuid:'');let had=looks.get(row);
+  const key=programFor(m,o,scene),row=m.uuid+key+(o.isSkinnedMesh?o.uuid:'');let had=looks.get(row);
   if(had?.turn===turn)return had.id;
   const fresh=!had;if(fresh){looks.set(row,had={id:next++,sent:{},head:''});m.addEventListener('dispose',()=>gone(looks,row))}
   had.turn=turn;
-  const head=JSON.stringify({shader:key,type:m.type,name:m.name||undefined,side:sides[m.side],blend:m.transparent||m.blending!==T.NormalBlending?blends[m.blending]:'none',src:m.blending===T.CustomBlending?m.blendSrc:undefined,dst:m.blending===T.CustomBlending?m.blendDst:undefined,early:m.premultipliedAlpha||undefined,
+  const head=JSON.stringify({shader:key,words:words.get(key),type:m.type,name:m.name||undefined,side:sides[m.side],blend:m.transparent||m.blending!==T.NormalBlending?blends[m.blending]:'none',src:m.blending===T.CustomBlending?m.blendSrc:undefined,dst:m.blending===T.CustomBlending?m.blendDst:undefined,early:m.premultipliedAlpha||undefined,
    see:!!m.transparent,write:m.depthWrite,test:m.depthTest,ink:m.colorWrite,offset:m.polygonOffset?[m.polygonOffsetFactor,m.polygonOffsetUnits]:undefined});
   const now=values(m,scene),some={};
   if(o.isSprite)now.center=o.center.toArray();

@@ -36,7 +36,7 @@ jobs:
       - name: Take the ways to draw out of the game
         timeout-minutes: 12
         run: |
-          for part in dress nest; do node unity/tools/collect-shaders.mjs "$RUNNER_TEMP/programs.json" $part; done
+          for part in dress clothes nest yard0; do node unity/tools/collect-shaders.mjs "$RUNNER_TEMP/programs.json" $part; done
           node unity/tools/translate.mjs "$RUNNER_TEMP/programs.json" unity/Assets/Resources/Looks
       - name: Record a game
         timeout-minutes: 8

@@ -122,7 +122,7 @@ if(process.argv[1]===new URL(import.meta.url).pathname){
  const [,,from,to]=process.argv,all=Object.entries(JSON.parse(await readFile(from,'utf8'))),table={},bad=[];
  await rm(to,{recursive:true,force:true});await mkdir(to,{recursive:true});
  await Promise.all(Array.from({length:cpus().length},async()=>{for(let e;e=all.shift();){
-  const [key,p]=e;try{const {text,row}=await translate(key,p);await writeFile(join(to,key+'.shader'),text);table[key]={...row,type:p.type,name:p.name}}catch(x){bad.push([p.type,p.name,String(x.message||x).slice(0,400)])}
+  const [key,p]=e;try{const {text,row}=await translate(key,p);await writeFile(join(to,key+'.shader'),text);table[key]={...row,words:p.words||'',type:p.type,name:p.name}}catch(x){bad.push([p.type,p.name,String(x.message||x).slice(0,400)])}
  }}));
  await writeFile(join(to,'looks.json'),JSON.stringify(table));
  console.log('Translated',Object.keys(table).length,'failed',bad.length);for(const b of bad)console.log(...b);if(bad.length)process.exitCode=1
