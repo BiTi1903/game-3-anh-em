@@ -313,7 +313,7 @@ said(Picture,'alt');said(Picture,'loading');said(Picture,'decoding');said(Pictur
 class Media extends Element{constructor(t,s){super(t,s);this.paused=true;this.currentTime=0;this.duration=NaN;this.volume=1;this.muted=false;this.readyState=0;}play(){return Promise.reject(new DOMException('no video here','NotSupportedError'));}pause(){}load(){}canPlayType(){return '';}}said(Media,'src');said(Media,'poster');
 class StyleSheet extends Element{enter(){hooks.sheet?.(this);}attr(){hooks.sheet?.(this);}get sheet(){return {};}}said(StyleSheet,'rel');said(StyleSheet,'href');said(StyleSheet,'as');said(StyleSheet,'media');
 class Meta extends Element{}said(Meta,'content');said(Meta,'name');
-class Shape extends Element{get viewBox(){const v=(this.attrs.get('viewBox')||'0 0 0 0').split(/[\s,]+/).map(Number);return {baseVal:{x:v[0],y:v[1],width:v[2],height:v[3]}};}getTotalLength(){return hooks.length?.(this)||0;}}
+class Shape extends Element{get ownerSVGElement(){let r=null;for(let n=this.parentNode;n&&n.nodeType===1;n=n.parentNode)if(n.localName==='svg')r=n;return r;}get viewBox(){const v=(this.attrs.get('viewBox')||'0 0 0 0').split(/[\s,]+/).map(Number);return {baseVal:{x:v[0],y:v[1],width:v[2],height:v[3]}};}getTotalLength(){return hooks.length?.(this)||0;}}
 
 const classes={button:Button,input:Input,textarea:TextArea,select:Select,option:Option,form:Form,label:Label,progress:Progress,output:Output,details:Details,summary:Summary,dialog:Dialog,a:Anchor,img:Picture,video:Media,audio:Media,link:StyleSheet,style:StyleSheet,meta:Meta};
 export const register=(tag,C)=>{classes[tag]=C;};

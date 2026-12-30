@@ -118,6 +118,7 @@ public sealed unsafe class Brush : IDisposable {
                 case 22: { var p = Ready(line, c); p.Style = SKPaintStyle.Stroke; c.DrawPath(Path(), p); break; }
                 case 23: { i += 4; c.ClipRect(new SKRect(F(w[i - 4]), F(w[i - 3]), F(w[i - 4]) + F(w[i - 2]), F(w[i - 3]) + F(w[i - 1])), SKClipOperation.Intersect, false); break; }
                 case 24: c.ClipRoundRect(Round(w + i), w[i + 12] == 1 ? SKClipOperation.Difference : SKClipOperation.Intersect, true); i += 13; break;
+                case 25: { using (var p = new SKPath(Path())) { p.Transform(Matrix(w + i)); Changed(); path.Reset(); path.AddPath(p, SKPathAddMode.Append); } i += 6; break; }
                 case 30: { var k = w[i++] == 0 ? fill : line; k.shader = null; k.color = Color(w[i++]); break; }
                 case 31: {
                     var k = w[i++] == 0 ? fill : line; int kind = w[i++], tile = w[i++], plain = w[i++]; var g = w + i; i += 6; SKMatrix? m = null; if (w[i++] == 1) { m = Matrix(w + i); i += 6; } var n = w[i++]; Stops(w + i, n, plain == 1, out var cs, out var at); i += n * 2;

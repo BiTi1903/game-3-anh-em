@@ -143,7 +143,15 @@ export function transform(s,c){
   return out;
 }
 export const mul=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
-export function step(o,w,h){const R=Math.PI/180;switch(o[0]){case 't':return [1,0,0,1,len(o[1],w),len(o[2],h)];case 's':return [o[1],0,0,o[2],0,0];case 'r':{const c=Math.cos(o[1]*R),s=Math.sin(o[1]*R);return [c,s,-s,c,0,0];}case 'k':return [1,Math.tan(o[2]*R),Math.tan(o[1]*R),1,0,0];default:return o.slice(1);}}
+export function step(o,w,h){const R=Math.PI/180;switch(o[0]){case 't':return [1,0,0,1,len(o[1],w),len(o[2],h)];case 's':return [o[1],0,0,o[2],0,0];case 'r':{const c=Math.cos(o[1]*R),s=Math.sin(o[1]*R);return [c,s,-s,c,0,0];}case 'k':return [1,Math.tan(o[2]*R),Math.tan(o[1]*R),1,0,0];case 'mix':return blend(o[1],o[2],o[3],w,h);default:return o.slice(1);}}
+const apart=m=>{ // a matrix as a move, a turn, a stretch and a slant
+  let [a,b,c,d,e,f]=m;let sx=Math.hypot(a,b);if(sx){a/=sx;b/=sx;}let k=a*c+b*d;c-=a*k;d-=b*k;let sy=Math.hypot(c,d);if(sy){c/=sy;d/=sy;k/=sy;}if(a*d-b*c<0){a=-a;b=-b;k=-k;sx=-sx;}return {e,f,r:Math.atan2(b,a),sx,sy,k};
+};
+function blend(A,B,t,w,h){
+  const at={transformOrigin:[0,0],translate:null,rotate:0,scale:null},M=l=>matrix({...at,transform:l},w,h)||[1,0,0,1,0,0],p=apart(M(A)),q=apart(M(B)),g=k=>p[k]+(q[k]-p[k])*t;
+  let turn=q.r-p.r;if(turn>Math.PI)turn-=2*Math.PI;if(turn<-Math.PI)turn+=2*Math.PI;const r=p.r+turn*t,c=Math.cos(r),s=Math.sin(r),sx=g('sx'),sy=g('sy'),k=g('k');
+  return [c*sx,s*sx,c*k*sy-s*sy,s*k*sy+c*sy,g('e'),g('f')];
+}
 // Everything that moves a box: translate, rotate, scale, transform, around its origin. null when it stays put.
 export function matrix(s,w,h){
   if(!s.transform&&!s.translate&&!s.rotate&&!s.scale)return null;

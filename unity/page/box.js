@@ -12,6 +12,8 @@ export class Box{
   }
   get inner(){return this.w-this.bl-this.br-this.pl-this.pr;}
 }
+// Elements that came into sight or went out of it since the last look: motions start and end with them.
+export const born=[],lost=[];
 export const outOfFlow=s=>s.position==='absolute'||s.position==='fixed';
 const kindOf=(el,s)=>{
   if(el&&!el.pseudo&&REPLACED.has(el.localName))return 'atom';const d=s.display;
@@ -32,7 +34,7 @@ const wordsOf=(v,el)=>{
 export function dressParts(el){
   for(const which of ['before','after']){
     const s=el.matched?.[which]?partOf(el,which,el.look0):null,p=el[which+'Part'];
-    if(!s||s.display==='none'||s.content==='normal'||s.content==='none'||wordsOf(s.content,el)===null){if(p){el[which+'Part']=null;el.regrow=true;p.box=null;p.gone=true;}continue;}
+    if(!s||s.display==='none'||s.content==='normal'||s.content==='none'||wordsOf(s.content,el)===null){if(p){el[which+'Part']=null;el.regrow=true;if(p.box)lost.push(p);p.box=null;p.gone=true;}continue;}
     if(!p){const n=el[which+'Part']=new Part(el,which);n.look=n.look0=s;el.regrow=true;continue;}
     if(p.look0!==s){const old=p.look0;p.look0=s;p.changedFrom=old;if(old.display!==s.display||old.position!==s.position||old.content!==s.content)el.regrow=true;p.look=s;}
     else if(/attr\(|counter\(/.test(s.content))el.regrow=true;
@@ -42,14 +44,14 @@ export function dressParts(el){
 export const quiet=s=>{let a=s.quiet;if(!a){a=s.quiet=new Style(s);a.display=a.shown='block';a.bt=a.br=a.bb=a.bl=a.outlineWidth=0;}return a;};
 
 // Nothing under a hidden element has a place.
-function forgetBoxes(el){el.box=null;el.regrow=true;if(el.beforePart)el.beforePart.box=null;if(el.afterPart)el.afterPart.box=null;if(el.kids)for(const k of el.kids)if(k.box||k.nodeType===1&&k.look?.display==='contents')forgetBoxes(k);}
+function forgetBoxes(el){if(el.box)lost.push(el);el.box=null;el.regrow=true;for(const p of [el.beforePart,el.afterPart])if(p&&p.box){lost.push(p);p.box=null;}if(el.kids)for(const k of el.kids)if(k.box||k.nodeType===1&&k.look?.display==='contents')forgetBoxes(k);}
 
 // Makes or refreshes the box of an element; its children are looked at again only when something under it changed.
 export function grow(el,holder){
   const s=el.look;let b=el.box;
   if(!s||s.display==='none'){if(b)forgetBoxes(el);return null;}
   const kind=kindOf(el,s);
-  if(!b||b.kind!==kind){b=el.box=new Box(el,s,kind);b.replaced=kind==='atom';el.regrow=true;}
+  if(!b||b.kind!==kind){if(!b)born.push(el);b=el.box=new Box(el,s,kind);b.replaced=kind==='atom';el.regrow=true;}
   b.s=s;
   if(el.regrow){el.regrow=false;fillKids(el,b);}
   return b;
@@ -81,7 +83,7 @@ function fillKids(el,b){
 }
 let s_;
 function collect(el,s,out){
-  const add=p=>{const n=el[p+'Part'];if(!n)return;if(n.look.countUp){const w=n.look.countUp.split(/\s+/);counters.set(w[0],(counters.get(w[0])||0)+ +(w[1]||1));}n.regrow=false;const k=n.look;let b=n.box;const kind=kindOf(n,k);if(!b||b.kind!==kind)b=n.box=new Box(n,k,kind);b.s=k;const t=wordsOf(k.content,el);b.kids=t?[wordsBox(t,k,b)]:[];b.inlines=!!t;if(t&&(kind==='flex'||kind==='grid')){const run=new Box(null,quiet(k),'block');run.kids=b.kids;run.inlines=true;run.kids[0].parent=run;run.parent=b;b.kids=[run];b.inlines=false;}b.items=null;out.push(b);};
+  const add=p=>{const n=el[p+'Part'];if(!n)return;if(n.look.countUp){const w=n.look.countUp.split(/\s+/);counters.set(w[0],(counters.get(w[0])||0)+ +(w[1]||1));}n.regrow=false;const k=n.look;let b=n.box;const kind=kindOf(n,k);if(!b||b.kind!==kind){if(!b)born.push(n);b=n.box=new Box(n,k,kind);}b.s=k;const t=wordsOf(k.content,el);b.kids=t?[wordsBox(t,k,b)]:[];b.inlines=!!t;if(t&&(kind==='flex'||kind==='grid')){const run=new Box(null,quiet(k),'block');run.kids=b.kids;run.inlines=true;run.kids[0].parent=run;run.parent=b;b.kids=[run];b.inlines=false;}b.items=null;out.push(b);};
   add('before');
   if(el.kids)for(const k of el.kids){
     if(k.nodeType===3){if(!k.text)continue;let b=k.box;if(!b)b=k.box=new Box(k,s,'text');b.s=s;b.text=s.textTransform==='none'?k.text:cased(k.text,s.textTransform);out.push(b);continue;}

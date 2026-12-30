@@ -313,6 +313,15 @@ function compute(el,list,parent,inline,m,part){
   settle(s,el,part);
   if(key&&!cqUsed)looks.set(key,s);return s;
 }
+// The words of one step of a motion, read for an element that looks like s: field by field.
+export function valuesOf(decl,s){
+  const c={em:s.fontSize,rem:rem||16,vw:world.width/100,vh:world.height/100,get ch(){return zero(s);},env:world.env,color:s.color,parentColor:s.up?.color??0xff000000,parentWeight:400,cqw:world.width/100,cqh:world.height/100},out={};
+  for(let [k,v] of decl){v=String(v).trim();if(k.startsWith('--')){continue;}if(VAR.test(v)){v=fillVars(v,s.vars);if(v===null)continue;v=v.trim();}
+    for(const [n,x] of expand(k,v)){const t=TABLE[n];if(!t||x===undefined)continue;if(x==='inherit'){out[t[0]]=s.up?s.up[t[0]]:t[2];continue;}if(/^(initial|unset|revert)$/.test(x)){out[t[0]]=t[2];continue;}let r=n==='font-size'?length(x,c):n==='color'?colour(x,s.color,c):readValue(n,x,c);if(r==='currentcolor')r=s.color;if(r!==undefined)out[t[0]]=r;}}
+  return out;
+}
+// The plain names a short one stands for.
+export const fieldsOf=k=>{k=ALIAS[k]??k;if(k==='all')return null;return (SHORT[k]?longs(k):[k]).map(n=>TABLE[n]?.[0]).filter(Boolean);};
 let rem=16;export const setRem=v=>{rem=v;};
 function settle(s,el,part){
   const now=s.color;if(s.bts==='none'||s.bts==='hidden')s.bt=0;if(s.brs==='none'||s.brs==='hidden')s.br=0;if(s.bbs==='none'||s.bbs==='hidden')s.bb=0;if(s.bls==='none'||s.bls==='hidden')s.bl=0;if(s.outlineStyle==='none')s.outlineWidth=0;

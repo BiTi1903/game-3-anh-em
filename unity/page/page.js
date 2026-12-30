@@ -2,7 +2,7 @@
 import {document,hooks,DOMRect,STATES} from './node.js';
 import {hasNow,watch} from './select.js';
 import {styleOf,partOf,layoutChanged,paintChanged,moveChanged,feature,usesHas,world,resized,written,media,setRem,Style} from './style.js';
-import {Box,grow,dressParts,holders,outOfFlow,isPart,makesRoom,quiet} from './box.js';
+import {Box,grow,dressParts,holders,outOfFlow,isPart,makesRoom,quiet,born,lost} from './box.js';
 import {layRoot,spoil,loose,putFree,reachOf} from './layout.js';
 import {matrix,mul} from './values.js';
 
@@ -10,7 +10,7 @@ let restyle=new Set(),below=new Set(),asked=new Set(),fresh=true,held=true,busy=
 export const top=[];           // dialogs above everything
 export let painted=0;
 const dirtyPaint=new Set();
-export const events={moved(){},repaint(){}};
+export const events={moved(){},repaint(){},seen(){return false;}};
 const live=el=>el.isConnected;
 
 // ---- what a change means
@@ -42,7 +42,7 @@ hooks.kids=(p,added,gone)=>{
 const structure=new Set();
 hooks.words=(t,old)=>{fresh=false;const p=t.parentNode;if(!!old!==!!t.text||!old.trim()!==!t.text.trim()){hooks.kids(p,null,null);return;}if(p.space){drawnChanged(p);return;}const b=t.box;if(b){structure.add(p);p.regrow=true;}};
 hooks.value=el=>{fresh=false;if(feature(':checked'))note(el,':checked');note(el,':value');if(el.localName==='select'&&el.box)spoil(el.box);dirtyPaint.add(el);};
-hooks.gone=n=>{if(n.nodeType===1){restyle.delete(n);below.delete(n);n.hasSeen=null;}n.box=null;};
+hooks.gone=n=>{if(n.nodeType===1){restyle.delete(n);below.delete(n);n.hasSeen=null;for(const p of [n,n.beforePart,n.afterPart])if(p&&p.box){lost.push(p);p.box=null;}return;}n.box=null;};
 hooks.toplayer=(el,on)=>{const i=top.indexOf(el);if(i>=0)top.splice(i,1);if(on)top.push(el);fresh=false;restyle.add(el);structure.add(el.parentNode||document.body);held=true;};
 
 // :has() is asked again only where it was asked before
@@ -71,7 +71,7 @@ function dress(el,parent,deep){
   dressPartsOf(el);
   return s!==old||deep;
 }
-function dressPartsOf(el){if(el.matched?.before||el.matched?.after||el.beforePart||el.afterPart){dressParts(el);for(const p of [el.beforePart,el.afterPart])if(p&&p.changedFrom){const o=p.changedFrom;p.changedFrom=null;compare(p,o,p.look);if(events.changed)events.changed(p,o,p.look0);}if(el.regrow)structure.add(el);}}
+function dressPartsOf(el){if(el.matched?.before||el.matched?.after||el.beforePart||el.afterPart){dressParts(el);for(const p of [el.beforePart,el.afterPart])if(p&&p.changedFrom){const o=p.changedFrom;p.changedFrom=null;if(events.changed)events.changed(p,o,p.look0);if(looksOf.apply)p.look=looksOf.apply(p,p.look0,o);compare(p,o,p.look);}if(el.regrow)structure.add(el);}}
 export function compare(el,was,now){
   if(was===now)return;const p=isPart(el)?el.host:el.parentNode;
   if(!was||was.display!==now.display||was.shown!==now.shown||was.float!==now.float||was.position!==now.position||was.textTransform!==now.textTransform||was.content!==now.content){let q=p;while(q&&q.look&&q.look.display==='contents')q=q.parentNode;if(q&&q.nodeType===1){q.regrow=true;structure.add(q);}if(was&&was.textTransform!==now.textTransform||was?.display==='contents'!==(now.display==='contents')){el.regrow=true;structure.add(el);}held=true;}
@@ -127,7 +127,7 @@ function roomsChanged(){
 export function flush(){
   if(fresh||busy||!document.documentElement)return;busy=true;
   try{
-    for(let i=0;i<6;i++){styleAll();relaid=false;layoutAll();fresh=true;if(!relaid&&!below.size)break;const again=roomsChanged();if(!again)break;}
+    for(let i=0;i<6;i++){styleAll();relaid=false;layoutAll();fresh=true;const moves=(born.length||lost.length)&&events.seen(born.splice(0),lost.splice(0));if(!relaid&&!below.size&&!moves)break;const again=roomsChanged();if(!again&&!moves)break;}
     if(relaid)events.moved();
     if(dirtyPaint.size){events.repaint(dirtyPaint);dirtyPaint.clear();}
   }finally{busy=false;}
