@@ -50,7 +50,10 @@ public static class Build
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false); PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3 }); PlayerSettings.openGLRequireES31 = true;
             PlayerSettings.SplashScreen.show = false;
             EditorUserBuildSettings.buildAppBundle = path.EndsWith(".aab");
-            BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Made + "/Game.unity" }, locationPathName = path, target = BuildTarget.Android, targetGroup = BuildTargetGroup.Android });
+            // What Gradle downloads stays in Library, which the workflow keeps. Its server turns away who asks too much: once more, then.
+            Environment.SetEnvironmentVariable("GRADLE_USER_HOME", Path.GetFullPath("Library/GradleHome"));
+            BuildReport Make() => BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Made + "/Game.unity" }, locationPathName = path, target = BuildTarget.Android, targetGroup = BuildTargetGroup.Android });
+            BuildReport report = Make(); if (report.summary.result == BuildResult.Failed && report.steps.Any(s => s.messages.Any(m => m.content.Contains("Received status code")))) { System.Threading.Thread.Sleep(60000); report = Make(); }
             Debug.Log($"Build: {report.summary.result}, {report.summary.totalSize / 1e6:0} MB, errors {report.summary.totalErrors}");
             EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
         }
