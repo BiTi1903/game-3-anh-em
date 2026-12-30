@@ -8,8 +8,10 @@ mkdir -p "$shots"
 image='system-images;android-34;google_apis;x86_64'
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 sudo chmod 666 /dev/kvm
+sudo chown -R "$(id -u)" "$HOME/.android" 2> /dev/null || true
 { yes 2> /dev/null || true; } | sdkmanager --install emulator platform-tools "$image" > /dev/null
-export ANDROID_AVD_HOME="$HOME/.android/avd"
+# The editor's container leaves ~/.android to root.
+export ANDROID_USER_HOME="${RUNNER_TEMP:-/tmp}/android" ANDROID_AVD_HOME="${RUNNER_TEMP:-/tmp}/android/avd"
 mkdir -p "$ANDROID_AVD_HOME"
 echo no | avdmanager create avd --force -n trial -k "$image" -d pixel_6 > /dev/null
 emulator -avd trial -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 6144 -cores 4 > "$shots/emulator.txt" 2>&1 &
