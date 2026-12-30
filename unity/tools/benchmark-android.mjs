@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import {readFile} from 'node:fs/promises';
+import { join, resolve, extname, sep } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import { homeSave } from './home.mjs';
@@ -25,14 +26,21 @@ const summarize = values => {
 async function debuggerUrl() {
   for (let i = 0; i < 60; i++) {
     try {
-      const name = String(adb('shell', 'cat', '/proc/net/unix')).match(/webview_devtools_remote_\d+/)?.[0];
+      const pid=String(adb('shell','pidof','vn.biti1903.daobian.unity')).trim().split(/\s+/)[0];
+      const socketNames=String(adb('shell','cat','/proc/net/unix'));
+      const name=pid && socketNames.includes('webview_devtools_remote_'+pid) ? 'webview_devtools_remote_'+pid : null;
       if (name) {
         adb('forward', 'tcp:9333', 'localabstract:' + name);
         const pages = await (await fetch('http://127.0.0.1:9333/json', { signal: AbortSignal.timeout(3000) })).json();
-        const match = pages.find(p => p.type === 'page' && p.url.startsWith(home));
+        const match=pages.find(p=>p.type==='page' && p.url.startsWith(home)) ?? pages.find(p=>p.type==='page');
         if (match) return match.webSocketDebuggerUrl;
       }
     } catch {}
+    if(i===12 || i===30) {
+      console.log('Restarting the app to recover the debugging socket');
+      adb('shell','am','force-stop','vn.biti1903.daobian.unity');
+      adb('shell','am','start','-n','vn.biti1903.daobian.unity/vn.game3anhem.anh3.GameActivity');
+    }
     await wait(2000);
   }
   throw Error('Could not connect to Android WebView');
@@ -44,6 +52,10 @@ const pending = new Map();
 let id = 0;
 socket.onmessage = ({data}) => {
   const msg = JSON.parse(data);
+  if (msg.method==='Fetch.requestPaused') {
+    serve(msg.params).catch(error=>console.log('ASSET',String(error).slice(0,180)));
+    return;
+  }
   if (!msg.id) return;
   const call = pending.get(msg.id);
   if (!call) return;
@@ -60,6 +72,27 @@ function ask(method, params = {}) {
     socket.send(JSON.stringify({ id: key, method, params }));
   });
 }
+// Keep the origin expected by the native bridge while serving the pinned source.
+const root=resolve('public');
+const address=new URL(home);
+const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8',
+ '.json':'application/json','.woff2':'font/woff2','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml',
+ '.ogg':'audio/ogg','.mp3':'audio/mpeg','.wasm':'application/wasm','.ktx2':'image/ktx2'};
+async function serve({requestId,request}) {
+  const u=new URL(request.url);
+  if (u.origin!==address.origin || request.method!=='GET'){
+    await ask('Fetch.failRequest',{requestId,errorReason:'BlockedByClient'});return;
+  }
+  const path=decodeURIComponent(u.pathname).replace(/^\/(?:dao-bi-an\/|game-3-anh-em\/)?/,'') || 'index.html';
+  const file=resolve(root,path);
+  let body=Buffer.from('Missing'), responseCode=404;
+  if(file.startsWith(root+sep))try{body=await readFile(file);responseCode=200;}catch{}
+  await ask('Fetch.fulfillRequest',{requestId,responseCode,body:body.toString('base64'),responseHeaders:[
+    {name:'Content-Type',value:mime[extname(file)] ?? 'application/octet-stream'},
+    {name:'Cache-Control',value:'no-store'}
+  ]});
+}
+
 async function evaluate(fn, ...args) {
   const r = await ask('Runtime.evaluate', {expression: '(' + fn + ')(...'+JSON.stringify(args)+')', awaitPromise:true, returnByValue:true });
   if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
@@ -134,7 +167,7 @@ async function play(mode) {
   await evaluate(() => {
     for(const b of document.querySelectorAll('button')) if(b.offsetWidth && /Để sau|Bỏ qua/.test(b.textContent)) b.click();
   });
-  await wait(5000);
+  await wait(23000);
   const scenes = [];
   for (const scene of ['indoor','outdoor']) {
     if(scene==='outdoor'){
@@ -194,8 +227,9 @@ try {
   await ask('Network.enable');
   await ask('Network.setBypassServiceWorker', {bypass:true});
   await ask('Network.setBlockedURLs',{urls:['*://*.workers.dev/*','*://*.pages.dev/api/*']});
+  await ask('Fetch.enable',{patterns:[{urlPattern:address.origin+'/*',requestStage:'Request'}]});
   const results=[];
-  for (const mode of ['Web','Unity']) {
+  for (const mode of ['Unity','Web']) {
     try { results.push(...await play(mode)); }
     catch (error) { console.log('BENCH ERROR',mode,error.stack); process.exitCode=1; }
   }
