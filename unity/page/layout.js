@@ -280,14 +280,16 @@ function lines(b,W,H){
     const shortBy=floats?.(li)||0,offL=shortBy?fl:0;let x=left+offL+Math.max(0,(cw-shortBy-w))*edge+base0;
     // heights: how far each thing goes above and below the line of the letters
     const half=f=>f.half||=(()=>{const r=world.ratio,a=f.up+Math.floor((f.line-f.up-f.down)/2*r+1e-6)/r;return [a,f.line-a];})();
-    let [A,D]=half(f0);const lift=[0];let dy=0;const later=[];
+    // A block written inside words, as a field in its label, stands on a line without letters: that is as high as the block.
+    let solid=false;for(let i=start;i<to;i++){const u=it[i];if(u.t==='atom'){solid=!solid&&!inlineLevel(u.box);if(!solid)break;}else if(u.t==='word'){solid=false;break;}}
+    let [A,D]=solid?[0,0]:half(f0);const lift=[0];let dy=0;const later=[];
     const raise=(st,f,parentF)=>{const v=st.valign;if(typeof v==='number')return -v;if(typeof v==='object')return -len(v,f.line);return v==='sub'?parentF.size*.2:v==='super'?-parentF.size*.34:v==='middle'?0:0;};
     // boxes still open from the line before count too
-    const seen=[];let depth=0;for(const o of open){dy=o.dy;const [a,d]=half(face(o.box.s));A=Math.max(A,a-dy);D=Math.max(D,d+dy);seen.push(o.dy);}
+    const seen=[];let depth=0;for(const o of open){dy=o.dy;const [a,d]=half(face(o.box.s));if(!solid){A=Math.max(A,a-dy);D=Math.max(D,d+dy);}seen.push(o.dy);}
     const stack=open.map(o=>o.dy);
     for(let i=start;i<to;i++){
       const u=it[i];
-      if(u.t==='open'){const p=stack.at(-1)??0,f=face(u.box.s),pf=u.box.parent.kind==='inline'?face(u.box.parent.s):f0;let d=p+raise(u.box.s,f,pf);if(u.box.s.valign==='middle')d=p+(f.up-f.down)/2-pf.font.x*pf.size/2;u.dy=d;stack.push(d);const [a,z]=half(f);A=Math.max(A,a-d);D=Math.max(D,z+d);}
+      if(u.t==='open'){const p=stack.at(-1)??0,f=face(u.box.s),pf=u.box.parent.kind==='inline'?face(u.box.parent.s):f0;let d=p+raise(u.box.s,f,pf);if(u.box.s.valign==='middle')d=p+(f.up-f.down)/2-pf.font.x*pf.size/2;u.dy=d;stack.push(d);const [a,z]=half(f);if(!solid){A=Math.max(A,a-d);D=Math.max(D,z+d);}}
       else if(u.t==='shut')stack.pop();
       else if(u.t==='atom'){
         const c=u.box,h=c.h+c.mt+c.mb,p=stack.at(-1)??0,pf=c.parent.kind==='inline'?face(c.parent.s):f0,v=c.s.valign;let a;
@@ -576,6 +578,7 @@ function held(b){if(b.held)for(const c of b.held)putFree(c);}
 function between(from,to){let x=0,y=0;for(let n=from;n&&n!==to;n=n.base||n.parent){x+=n.x;y+=n.y;}return [x,y];}
 export function putFree(c){laid++;
   const h=c.base,s=c.s;let ox=h.bl,oy=h.bt,pw=h.w-h.bl-h.br,ph=h.h-h.bt-h.bb;if(h.kind==='inline'&&h.frags){ox=h.bl;oy=h.bt;}
+  if(!h.parent){ox=oy=0;pw=world.width;ph=world.height;} // the screen, however low the page itself is
   if(c.areaOf&&c.parent===h){[ox,oy,pw,ph]=c.areaOf;}
   if(h.sbar)pw-=h.sbar;
   edges(c,pw);const L=s.left===AUTO?no:share(s.left,pw),R=s.right===AUTO?no:share(s.right,pw),T=s.top===AUTO?no:share(s.top,ph),B=s.bottom===AUTO?no:share(s.bottom,ph);

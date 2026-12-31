@@ -229,7 +229,7 @@ function ground(b,force){
 function atom(b,cut,fx,fy){
   const t=b.el.localName;if(t==='iframe'||t==='video'){return;}
   if(t==='canvas'){const live=b.el.live&&b.el.sheet,v=live?live.id:outside.view(b.el);if(v){if(live)live.shown=true;const [x,y,w,h]=insides(b);out.push({view:v,live:!!live,b,box:[x,y,w,h],m:by(b.sp.m,b.ox,b.oy),mv:b.sp.mv,cl:cut,r:F.corners(b.s,b.w,b.h)});return;}}
-  let cl=cut;const r=F.corners(b.s,b.w,b.h);if(r||t==='svg'&&b.s.ox!=='visible'){cl=new Clip(cut,b.sp,[b.ox+b.bl,b.oy+b.bt,b.ox+b.w-b.br,b.oy+b.h-b.bb],r&&F.shrink(r,b.bt,b.br,b.bb,b.bl),null);if(t==='svg'&&!r)cl=cut;}
+  let cl=cut;const own=t==='input'&&/^(range|checkbox|radio)$/.test(b.el.type)&&b.s.appearance!=='none',r=own?null:F.corners(b.s,b.w,b.h);if(r||t==='svg'&&b.s.ox!=='visible'){cl=new Clip(cut,b.sp,[b.ox+b.bl,b.oy+b.bt,b.ox+b.w-b.br,b.oy+b.h-b.bb],r&&F.shrink(r,b.bt,b.br,b.bb,b.bl),null);if(t==='svg'&&!r)cl=cut;}
   item(selfPiece(b,fx,fy),b,b.sp,b.ox,b.oy,cl);
 }
 function gradientWords(b,cut){
