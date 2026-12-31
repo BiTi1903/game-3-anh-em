@@ -1,9 +1,10 @@
-import {rendererFor,constrained,softwareDriver,software,preferCPU,highRefreshCap,pictureLook} from './render.js?v=6556fcb638c4';
-import {frameBudget} from './frame-budget.js?v=6556fcb638c4';
+import {rendererFor,constrained,softwareDriver,software,preferCPU,highRefreshCap,ownPace,pictureLook} from './render.js?v=f5b8d2bf8700';
+import {frameBudget} from './frame-budget.js?v=f5b8d2bf8700';
 
 // The two 3D habitats share a resolution policy. HUD and touch coordinates
 // stay native while the world adjusts to sustained frame pressure.
 export function habitatBudget(renderer){
+ if(renderer.isUnity)return frameBudget({max:highRefreshCap(),...ownPace});
  const initialScale=!renderer.cpu&&softwareDriver()?.75:1;
  return frameBudget({max:highRefreshCap(),initialScale,floor:.625,emergencyFloor:Math.min(innerWidth,innerHeight)<400?.625:.5})
 }
@@ -36,7 +37,7 @@ export function sceneSurface(placeholder){
   acquire(pixelLimit){
    if(renderer)return renderer;
    renderer=preferCPU()?software(canvas,true,pixelLimit):
-    rendererFor(canvas,true,{antialias:!constrained(),pixelLimit});
+    rendererFor(canvas,true,{antialias:!constrained(),pixelLimit,unity:true});
    return renderer
   },
   release(){

@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=6556fcb638c4';
+import * as T from './three.module.min.js?v=f5b8d2bf8700';
 // The clouds over Tổ Ấm. scripts/nest_clouds.py has baked eight of them as small
 // volumes and kept the light of the sun, of the sky and from behind apart, so one
 // picture serves noon, dusk, storm and moonlight. A cloud forms, drifts and melts;

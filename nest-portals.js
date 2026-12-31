@@ -1,8 +1,8 @@
 // The same effect plays on the shop card and over the spot where a player lands.
 // Coordinates are in a 200-unit circle, with the feet at (0,0). Everything lies level
 // around the player and is the same on every side, because a Tele is seen from straight above.
-import {grand,paintGrand,warmGrand} from './nest-portals-grand.js?v=6556fcb638c4';
-import {drop,showing,space} from './nest-portals-kit.js?v=6556fcb638c4';
+import {grand,paintGrand,warmGrand} from './nest-portals-grand.js?v=f5b8d2bf8700';
+import {drop,showing,space} from './nest-portals-kit.js?v=f5b8d2bf8700';
 const tau=Math.PI*2,clamp=x=>Math.max(0,Math.min(1,x));
 const light={
  mist:['#a9eaff','#eaffff'],lotus:['#22efc2','#ffa2e8'],solar:['#ff763d','#ffe672'],
@@ -150,6 +150,8 @@ const span=(list,k)=>{const n=list.map(q=>q[k]);return Math.max(...n)-Math.min(.
 
 export function nestPortals({ui,box}){
  function play(canvas,key,point,local){
+  // Drawn anew in every picture: the app lets the graphics chip do that.
+  canvas.live=true;
   const c=canvas.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,start=performance.now();
   const big=Object.hasOwn(grand,key)?grand[key]:null,long=big?.long||1900;
   if(!c||!big&&!Object.hasOwn(light,key)){canvas.remove();return}
@@ -201,7 +203,14 @@ export function nestPortals({ui,box}){
  const unflash=()=>{for(const el of box.querySelectorAll('.nsFlash'))el.remove()};
  const preview=(canvas,key)=>play(canvas,key);
  // How long the effect is worth watching before the player is gone, and its pictures made early.
- const leaveTime=key=>grand[key]?.leave||1050,flashTime=key=>grand[key]?.long||1900,warmFlash=warmGrand;
+ const leaveTime=key=>grand[key]?.leave||1050,flashTime=key=>grand[key]?.long||1900;
+ // Once unseen: its small pictures are made, and the graphics chip has learned how to draw it.
+ const warmed=new Set(),warmFlash=key=>{
+  const big=Object.hasOwn(grand,key);if(warmed.has(key)||!big&&!Object.hasOwn(light,key))return;warmed.add(key);
+  const canvas=document.createElement('canvas');canvas.live=true;const c=canvas.getContext('2d');if(!c)return;
+  if(big){warmGrand(key,c);return}
+  for(const t of [.1,.5]){c.save();c.translate(150,75);c.scale(.6,.6);paint(c,key,t,{reach:160,hero:true});c.restore()}
+ };
  // When and from how high somebody drops out of the effect: see nest-lift.js.
  const landing=key=>({time:(grand[key]?.land||560)/1000,from:grand[key]?.from});
  return {flash,unflash,preview,leaveTime,flashTime,landing,warmFlash};

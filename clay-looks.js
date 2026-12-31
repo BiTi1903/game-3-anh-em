@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=6556fcb638c4';
+import * as T from './three.module.min.js?v=f5b8d2bf8700';
 
 // What the scenery of an island is made of. Each look draws its own detail in
 // the fragment shader, on top of the painted vertex colours: courses of stone,
@@ -195,7 +195,7 @@ export function castLight(renderer,roots,rx,rz,size=2048,film=0){
  renderer.setRenderTarget(before[0]);renderer.setClearColor(before[1],before[2]);renderer.autoClear=before[3];renderer.clippingPlanes=before[4];
  for(const [root,parent] of homes)parent?.add(root);
  for(const m of hidden)m.visible=!m.userData.blot;
- scene.overrideMaterial=null;depth.dispose();
+ scene.overrideMaterial=null;depth.dispose();if(renderer.isUnity)renderer.renderLists.dispose();
  for(const look of looks){
   const u=look.userData.light;look.defines={...look.defines,...taps(size)};
   u.lit.value=1;u.film.value=film;u.sunMap.value=targets[0].texture;u.skyMap.value=targets[1].texture;u.sunView.value.copy(views[0]);u.skyView.value.copy(views[1]);
