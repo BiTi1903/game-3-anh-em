@@ -157,10 +157,11 @@ export function kit(seed=7,quality=1,star=0){
    for(let i=1;i<points.length-1;i++)side>0?now.idx.push(base,base+i,base+i+1):now.idx.push(base,base+i+1,base+i)
   }
  }
- // A curved sheet: f(u,v) gives a point for u and v from 0 to 1.
- function weave(f,nu,nv,c,back=false){
-  const base=ink(c),U=seg(nu),V=Math.max(3,Math.round(nv*quality)),e=.002,side=back?-1:1,p=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3(),step=(u,v,du,dv,to)=>{const s=u+du>1||v+dv>1?-1:1;return to.set(...f(u+du*s,v+dv*s)).sub(p).multiplyScalar(s)};
-  for(let j=0;j<=V;j++)for(let i=0;i<=U;i++){const u=i/U,v2=Math.min(.998,Math.max(.002,j/V));p.set(...f(u,v2));step(u,v2,e,0,a);step(u,v2,0,e,b);a.cross(b).multiplyScalar(side);const [x,y,z]=f(u,j/V);put(x,y,z,a.x,a.y,a.z)}
+ // A curved sheet: f(u,v) gives a point for u and v from 0 to 1. Its colour may turn
+ // into another one, `tip`, along v.
+ function weave(f,nu,nv,c,back=false,tip){
+  const end=tip!==undefined&&(ink(tip),dye),base=ink(c),first=dye,U=seg(nu),V=Math.max(3,Math.round(nv*quality)),e=.002,side=back?-1:1,p=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3(),step=(u,v,du,dv,to)=>{const s=u+du>1||v+dv>1?-1:1;return to.set(...f(u+du*s,v+dv*s)).sub(p).multiplyScalar(s)};
+  for(let j=0;j<=V;j++)for(let i=0;i<=U;i++){const u=i/U,v2=Math.min(.998,Math.max(.002,j/V));if(end)dye=first.map((q,n)=>q+(end[n]-q)*v2);p.set(...f(u,v2));step(u,v2,e,0,a);step(u,v2,0,e,b);a.cross(b).multiplyScalar(side);const [x,y,z]=f(u,j/V);put(x,y,z,a.x,a.y,a.z)}
   for(let j=0;j<V;j++)for(let i=0;i<U;i++){const k=base+j*(U+1)+i;back?now.idx.push(k,k+U+2,k+1,k,k+U+1,k+U+2):now.idx.push(k,k+1,k+U+2,k,k+U+2,k+U+1)}
  }
  // A leaf with a fold, seen from both sides.
