@@ -1,11 +1,11 @@
-import {options} from './closet.js?v=08808a20e911';
-import {rank} from './growth.js?v=08808a20e911';
-import {levelOf} from './experience.js?v=08808a20e911';
-import {canBreed,crops,eggs,gardenLevels,gardenRank,gardenState,habitats,homeFor,millRate,parentsNeeded,petLevel,pointsText,seedCost,unlockedIsland} from './farm.js?v=08808a20e911';
-import {outings} from './island-games.js?v=08808a20e911';
-import {trialProgress} from './pet-trials.js?v=08808a20e911';
-import {traits,petGrade} from './pet-traits.js?v=08808a20e911';
-import {gradeName} from './grade-name.js?v=08808a20e911';
+import {options} from './closet.js?v=e083a369bc3f';
+import {rank} from './growth.js?v=e083a369bc3f';
+import {levelOf} from './experience.js?v=e083a369bc3f';
+import {canBreed,crops,eggs,gardenLevels,gardenRank,gardenState,habitats,homeFor,millRate,parentsNeeded,petLevel,pointsText,seedCost,unlockedIsland} from './farm.js?v=e083a369bc3f';
+import {outings} from './island-games.js?v=e083a369bc3f';
+import {trialProgress} from './pet-trials.js?v=e083a369bc3f';
+import {traits,petGrade} from './pet-traits.js?v=e083a369bc3f';
+import {gradeName} from './grade-name.js?v=e083a369bc3f';
 
 // A page previews a collection. It never changes the hatchery or seed gates.
 const pages=[[6,12],[8,9],[30,13],[32,14]];

@@ -1,4 +1,4 @@
-import {regalRooms} from './nest-regal-rooms.js?v=08808a20e911';
+import {regalRooms} from './nest-regal-rooms.js?v=e083a369bc3f';
 // The finest single pieces for the yard of Tổ Ấm: great lamps, a gate, a clock
 // tower, a boat, a tree of prisms, a glass house and a fountain. They stand on the
 // shelf "Cảnh ngoài trời" and use the brushes of nest-models.js and nest-cuts.js.

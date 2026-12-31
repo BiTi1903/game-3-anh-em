@@ -1,6 +1,6 @@
-import {shade} from './nest-kit.js?v=08808a20e911';
-import {storey} from './nest-rules.js?v=08808a20e911';
-import {tau,gilt as gold,footOf,lancet,away,middle,scallop,conch,eaves,blaze,embers} from './nest-tower-parts.js?v=08808a20e911';
+import {shade} from './nest-kit.js?v=e083a369bc3f';
+import {storey} from './nest-rules.js?v=e083a369bc3f';
+import {tau,gilt as gold,footOf,lancet,away,middle,scallop,conch,eaves,blaze,embers} from './nest-tower-parts.js?v=e083a369bc3f';
 // The two greatest homes of nest-manors.js: the palace of the sea dragon and the
 // palace of the phoenix. Heights count from the top of the walls that carry the
 // roof. What is made inside k.move() swims, flies or sways: nest-build.js hands it
@@ -194,11 +194,13 @@ export const palaces={sea,phoenix};
 
 // One square metre of their roofs: scales of the sea and tiles like embers.
 const css=(hex,k=1)=>'rgba('+(hex>>16)+','+(hex>>8&255)+','+(hex&255)+','+k+')';
-function scales(g,N,ink,edge,across,rows){
+export function scales(g,N,ink,edge,across,rows){
  const w=N/across,h=N/rows;
  for(let j=rows;j>=-1;j--)for(let i=-1;i<=across;i++){
   const x=i*w+(j&1?w/2:0),y=j*h,[light,mid,dark]=ink(((i%across)+across)%across,((j%rows)+rows)%rows),q=g.createRadialGradient(x+w*.4,y+h*.3,1,x+w/2,y+h*.4,w*.75);
   q.addColorStop(0,css(light));q.addColorStop(.5,css(mid));q.addColorStop(1,css(dark));g.fillStyle=q;g.beginPath();g.moveTo(x+1,y-h*.6);g.lineTo(x+w-1,y-h*.6);g.lineTo(x+w-1,y+h*.45);g.arc(x+w/2,y+h*.45,w/2-1,0,Math.PI);g.closePath();g.fill();
+  // A wet glint near the top and a pale rim inside the gilt one give every scale a belly.
+  g.fillStyle='rgba(255,255,255,.20)';g.beginPath();g.ellipse(x+w*.36,y+h*.34,w*.13,h*.10,-.5,0,7);g.fill();g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=1.6;g.beginPath();g.arc(x+w/2,y+h*.45,w/2-5.5,.35,Math.PI-.35);g.stroke();
   g.strokeStyle=css(edge);g.lineWidth=2.6;g.beginPath();g.arc(x+w/2,y+h*.45,w/2-2,.15,Math.PI-.15);g.stroke()
  }
 }

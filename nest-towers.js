@@ -1,7 +1,7 @@
-import {shade} from './nest-kit.js?v=08808a20e911';
-import {storey} from './nest-rules.js?v=08808a20e911';
-import {tau,gold,cornersOf,footOf,cut,shard,finial,pennant,cone,lancet,away,middle} from './nest-tower-parts.js?v=08808a20e911';
-import {palaces,palaceTiles,palaceShine} from './nest-palaces.js?v=08808a20e911';
+import {shade} from './nest-kit.js?v=e083a369bc3f';
+import {storey} from './nest-rules.js?v=e083a369bc3f';
+import {tau,gold,cornersOf,footOf,cut,shard,finial,pennant,cone,lancet,away,middle} from './nest-tower-parts.js?v=e083a369bc3f';
+import {palaces,palaceTiles,palaceShine,scales} from './nest-palaces.js?v=e083a369bc3f';
 export {cornersOf,footOf};
 // What stands on the roofs of the grand homes in nest-manors.js, and the towers
 // at their corners. A tower runs down to the ground, or to the first floor that
@@ -49,7 +49,7 @@ const looks={
   const bell=[[1,0],[1.02,.1],[.98,.3],[.88,.54],[.72,.78],[.52,.98],[.34,1.14],[.24,1.28],[.21,1.36]];
   const dome=(x,y,z,r,rib=12)=>{
    k.lathe(x,y,z,bell.map(([a,h])=>[a*r,h*r]),slate,s);
-   for(let i=0;i<rib;i++){const a=i/rib*tau;k.tube(bell.map(([q,h])=>[x+Math.sin(a)*q*r*1.01,y+h*r,z+Math.cos(a)*q*r*1.01]),.03+r*.012,gold,{steps:low?7:12,s:5})}
+   for(let i=0;i<rib;i++){const a=i/rib*tau;k.tube(bell.map(([q,h])=>[x+Math.sin(a)*q*r*1.01,y+h*r,z+Math.cos(a)*q*r*1.01]),.03+r*.012,gold,{steps:low?7:12,s:5});if(!low)for(const [q,h] of [[.99,.22],[.86,.56],[.62,.88]]){const b=a+Math.PI/rib;k.ball(x+Math.sin(b)*q*r,y+h*r,z+Math.cos(b)*q*r,.03+r*.022,.045+r*.03,.03+r*.022,gold,5)}}
    k.cyl(x,y-.05,z,r*1.07,.1,gold,{s});
    // A lantern of light on top, under a small crown.
    const t=y+r*1.34,l=r*.24;k.cyl(x,t,z,l*1.3,.07,gold,{s:16});k.cyl(x,t+.07,z,l*.8,l*1.7,[0xffe6a8,'glow'],{s:12});for(let i=0;i<8;i++){const a=i/8*tau;k.rod(x+Math.sin(a)*l,t+.06,z+Math.cos(a)*l,x+Math.sin(a)*l,t+.08+l*1.7,z+Math.cos(a)*l,.025+r*.008,stone,{s:6})}
@@ -123,6 +123,13 @@ export function skyline(look,o){
 // The tiles of the roofs with colours of their own, on one square of the roof.
 export const manorTiles={
  ...palaceTiles,
+ // Slates in the colour of the domes under a net of gold, with a gilt lily where it crosses.
+ royal(g,N,tone){
+  const base=Number.parseInt(tone.slice(1),16),row=k=>[shade(base,.12+k),shade(base,-.14+k),shade(base,-.5+k)],inks=[row(0),row(-.1),row(.08)];scales(g,N,(i,j)=>inks[(i*2+j*3)%3],shade(base,-.5),8,8);
+  g.lineCap='round';for(const [c,w] of [['rgba(20,14,40,.45)',7],['#e0a232',5.4],['#ffe08a',1.6]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();for(const [a,b,d,e] of [[0,N/2,N/2,0],[N/2,0,N,N/2],[N,N/2,N/2,N],[N/2,N,0,N/2]]){g.moveTo(a,b);g.lineTo(d,e)}g.stroke()}
+  for(const [x,y] of [[N/2,N/2],[0,0],[N,0],[0,N],[N,N]]){g.save();g.translate(x,y);for(const [c,q] of [['rgba(20,14,40,.5)',1.16],['#e9b54f',1],['#fff3c8',.5]]){g.fillStyle=c;for(const a of [-.62,0,.62]){g.save();g.rotate(a);g.scale(q,q);g.beginPath();g.moveTo(0,14);g.quadraticCurveTo(-11,-6,0,-27+Math.abs(a)*9);g.quadraticCurveTo(11,-6,0,14);g.fill();g.restore()}g.fillRect(-11*q,7,22*q,4.5*q)}g.restore()}
+  for(const [x,y] of [[N/2,0],[N/2,N],[0,N/2],[N,N/2]]){g.fillStyle='#e2ab45';g.beginPath();g.arc(x,y,8,0,7);g.fill();g.fillStyle='#fff3c8';g.beginPath();g.arc(x-1.5,y-1.5,4,0,7);g.fill()}
+ },
  crystal(g,N,tone){
   const css=(h,k)=>'rgba('+(h>>16)+','+(h>>8&255)+','+(h&255)+','+k+')',base=Number.parseInt(tone.slice(1),16),inks=[0x3f86dc,0x4a62d2,0x7a52cf,0x3d9ad6,shade(base,-.12)],s=N/2;g.clearRect(0,0,N,N);
   for(let j=0;j<2;j++)for(let i=0;i<2;i++){const x=i*s,y=j*s,m=[x+s/2,y+s/2],p=[[x,y],[x+s,y],[x+s,y+s],[x,y+s]];p.forEach((a,n)=>{const b=p[(n+1)%4],q=g.createLinearGradient(...m,(a[0]+b[0])/2,(a[1]+b[1])/2);q.addColorStop(0,css(inks[(i*2+j+n)%5],.95));q.addColorStop(1,css(inks[(i+j*3+n*2)%5],.8));g.fillStyle=q;g.beginPath();g.moveTo(...m);g.lineTo(...a);g.lineTo(...b);g.fill();g.strokeStyle='rgba(214,232,255,.7)';g.lineWidth=2.2;g.stroke()})}
@@ -136,6 +143,6 @@ export const manorTiles={
   for(const [x,y] of [[40,190],[84,150],[132,166],[170,112],[222,96]]){g.fillStyle='#ffeeb0';g.beginPath();g.arc(x,y,4,0,7);g.fill()}
  }
 };
-export const manorShine={crystal:[.55,.02,.35],astral:[.22,.12],...palaceShine};
+export const manorShine={royal:[.38,.16,.8],crystal:[.55,.02,.35],astral:[.22,.12],...palaceShine};
 // Roofs that shine a little by themselves, so that the night does not swallow them.
-export const manorEmber={astral:.35,sea:.2,phoenix:.3};
+export const manorEmber={royal:.12,astral:.35,sea:.2,phoenix:.3};
