@@ -1,7 +1,7 @@
 """Paints the skies: a horizon over a sea of clouds, lit like the islands.
 
-  python3 scripts/lobby_sky.py [day dusk dusk-tall]
-day is the lobby. dusk is the sky of Đảo Kỳ Bí and of the loading screen, and
+  python3 scripts/lobby_sky.py [gold dusk dusk-tall]
+gold is the lobby, with the moon castle (app/moon-court.webp) far away. dusk is the sky of Đảo Kỳ Bí and of the loading screen, and
 dusk-tall the same sky for a phone held upright. OUT is the folder.
 Needs numpy and Pillow. The lower edge fades into the page colour (HAZE).
 """
@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image
 
 SKIES = {
-    'day': (1536, 768, 'd9f0fb', 'lobby-sky'),
+    'gold': (2048, 1024, 'f3b9cf', 'lobby-sky'),
     'dusk': (1600, 900, '4a2a80', 'mystic-sky'),
     'dusk-tall': (900, 1600, '4a2a80', 'mystic-sky-tall'),
 }
@@ -77,24 +77,48 @@ def cloud(cx, base, wide, tall, far=0.):
         sky[win] += (paint-sky[win])*alpha[..., None]
 
 
-def day():
-
+def gold():
+    """The last sun: violet above, rose and gold behind a castle on the clouds."""
     global sky
-    sky = ramp(yy/H, [(0, '45aef2'), (.28, '74c8f7'), (.52, 'a9e0fa'), (.68, 'dff2f6'), (.8, 'fdf1dc'), (1, HAZE)])
-    glow = np.exp(-(((xx-W*.2)/(W*.34))**2+((yy-H*.06)/(H*.62))**2))
-    sky += (rgb('fafdf6')-sky)*(glow*.5)[..., None]
-    # High wisps, then banks that come closer and lie lower
-    for cx, base, wide, tall, far in ((205, 235, 330, 92, .22), (1265, 205, 400, 118, .12), (905, 150, 190, 42, .4), (1480, 330, 250, 70, .3), (30, 400, 260, 80, .35), (640, 300, 220, 46, .45)):
-        cloud(cx, base, wide, tall, far)
-    for base, wide, tall, far, step in ((492, 300, 105, .62, 190), (556, 400, 138, .38, 235), (640, 500, 165, .12, 300), (745, 600, 190, 0, 330)):
+    v = yy/H
+    sky = ramp(v, [(0, '3f3aa8'), (.16, '5f55c9'), (.34, '9a7fe3'), (.5, 'd79ae0'), (.62, 'f9b3c8'), (.72, 'ffd2b0'), (.85, 'f8c0c6'), (1, HAZE)])
+    dust = np.clip(.5+field(60, 5)*.25, 0, 1)*np.exp(-((yy-H*.13-(xx-W*.5)*-.16)/(H*.13))**2)
+    sky += (rgb('b9a2ff')-sky)*(dust*.42)[..., None]
+    stars(620, .5)
+    # Light behind the castle, and rays that open upwards
+    dx, dy = xx-W*.5, yy-H*.6
+    glow = np.exp(-(dx/(W*.23))**2-(dy/(H*.3))**2)
+    sky += (rgb('fff0c9')-sky)*(glow*.75)[..., None]
+    a = np.arctan2(dx, -dy)
+    rays = np.clip(np.sin(a*23+np.sin(a*7)*2)*.5+.3*np.sin(a*41), 0, 1)*np.exp(-np.hypot(dx/W*2.4, dy/H*1.5)*1.9)*smooth(.62, .4, v)
+    sky += (rgb('fff3d6')-sky)*(rays*.2)[..., None]
+    for cx, base, wide, tall, far in ((.09, .3, 330, 92, .3), (.93, .27, 380, 110, .26), (.3, .2, 190, 40, .45), (.72, .4, 220, 50, .4), (.2, .46, 240, 58, .4)):
+        cloud(cx*W, base*H, wide*1.25, tall*1.25, far)
+    for cx, base, wide, tall, far in ((.5, .6, 640, 90, .5), (.12, .6, 560, 120, .5), (.88, .6, 560, 120, .5)):
+        cloud(cx*W, base*H, wide, tall, far)
+    # The castle, pale with distance
+    castle = Image.open(folder.parent / 'app/moon-court.webp' if (folder.parent / 'app').exists() else Path(__file__).resolve().parents[1] / 'public/app/moon-court.webp').convert('RGBA')
+    w = int(W*.27)
+    castle = np.asarray(castle.resize((w, castle.height*w//castle.width), Image.LANCZOS), float)/255
+    h = castle.shape[0]
+    x0, y0 = int(W*.5-w/2), int(H*.625-h)
+    up = np.linspace(0, 1, h)[:, None, None]
+    tone = castle[..., :3]**.8*.62+rgb('ffd9dc')*.4
+    tone = tone*(1-.3*up)+rgb('ffd8cf')*.3*up
+    fade = castle[..., 3:]*smooth(1, .8, up)*.92
+    part = np.s_[y0:y0+h, x0:x0+w]
+    sky[part] += (tone-sky[part])*fade
+    for base, wide, tall, far, step in ((.66, 400, 120, .42, 240), (.74, 520, 160, .22, 300), (.86, 640, 200, .05, 360), (.99, 760, 230, 0, 400)):
         at = rng.uniform(-150, 0)
         while at < W+150:
-            k = rng.uniform(.6, 1.2)
-            cloud(at, base+rng.uniform(-12, 16), wide*k, tall*k, far)
+            k = rng.uniform(.6, 1.15)
+            # Lower in the middle, so that the castle stands free
+            dip = 34*np.exp(-((at-W*.5)/(W*.13))**2)
+            cloud(at, base*H+rng.uniform(-12, 16)+dip, wide*k, tall*k*(1-dip/90), far)
             at += step*rng.uniform(.7, 1.25)
-        mist = smooth(base-30, base+40, yy)*smooth(base+130, base+40, yy)*.4
-        sky += (rgb('d3edfb')-sky)*mist[..., None]
-    sky += (rgb(HAZE)-sky)*smooth(H-70, H-4, yy)[..., None]
+        mist = smooth(base-.04, base+.05, v)*smooth(base+.16, base+.05, v)*.3
+        sky += (rgb('ffc3cb')-sky)*mist[..., None]
+    sky += (rgb(HAZE)-sky)*smooth(H-90, H-4, yy)[..., None]
 
 
 def stars(count, low):
@@ -155,14 +179,14 @@ def dusk():
     sky += (rgb(HAZE)-sky)*(smooth(.86, 1, v)*.86)[..., None]
 
 
-DAY = [(0, 'a9cdf0'), (.3, 'c3ddf6'), (.55, 'e3f0fb'), (.78, 'fdfdfb'), (1, 'fff8e6')], 'cfeafa'
+GOLD = [(0, 'a47fd6'), (.3, 'cf9fdf'), (.52, 'f6b9d2'), (.75, 'ffdccf'), (1, 'fff8e2')], 'e6a9d6'
 DUSK = [(0, '6b3fae'), (.3, '9a58c0'), (.52, 'd987c4'), (.75, 'ffbcb8'), (1, 'fff0cf')], 'b562b4'
 for kind in kinds:
     W, H, HAZE, name = SKIES[kind]
     rng = np.random.default_rng(11)
     warp_x, warp_y = field(34, 3), field(34, 3)
     yy, xx = np.mgrid[0:H, 0:W].astype(float)
-    puff, air = DAY if kind == 'day' else DUSK
-    (day if kind == 'day' else dusk)()
+    puff, air = GOLD if kind == 'gold' else DUSK
+    (gold if kind == 'gold' else dusk)()
     image = Image.fromarray((np.clip(sky, 0, 1)*255+rng.uniform(0, 1, (H, W, 1))).clip(0, 255).astype(np.uint8))
     image.save(folder / f'{name}.webp', quality=82, method=6)
