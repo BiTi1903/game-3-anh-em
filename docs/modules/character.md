@@ -77,6 +77,7 @@ Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và th
 | `public/sculpt.js` | Đọc lưới nặn sẵn | `sculpted` |
 | `public/shop-numbers.js` | Vàng, kim cương lúc đầu và giá súng | `purse` `guns` |
 | `public/skin.js` | Ống thịt liền mạch theo đường tâm | `skinSurface` `taper` |
+| `public/stage-aura.js` | Đốm sáng quanh nhân vật ở sảnh và gương thời trang, trong gương có vòng sao dưới chân | `stageAura` |
 | `scripts/blender_mesh.py` | Hàm chung để xuất lưới từ Blender |  |
 | `scripts/sculpt.py` | Blender: lưới nhân vật |  |
 | `tests/chef-parts.test.mjs` | Các phần dựng nhân vật chỉ lấy thứ đã có |  |

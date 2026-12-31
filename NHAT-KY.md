@@ -2,6 +2,15 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 31/12/2026 · Vẽ lại đăng nhập, sảnh và Thời trang (PR 194)
+
+- Cảnh mới dựng bằng Blender: sân cẩm thạch viền vàng trên biển mây hoàng hôn, có lâu đài phía xa, phòng thử đồ có cửa vòm và rèm nhung, bục cho ba nhân vật ở màn đăng nhập. Tranh có sẵn ánh sáng và bóng nên máy không phải tính khi chơi.
+- Đăng nhập, tạo nhân vật, sảnh và Thời trang dùng chung một bộ màu: sơn mài tím, viền vàng, nút vàng. Vị trí nút và cách chơi giữ nguyên. Bản web cũng đổi theo vì dùng chung giao diện với app.
+- Nhân vật ở sảnh và trong gương có ánh chiều và đốm sáng bay lên, trong gương có thêm vòng sao xoay dưới chân, thêm một đến hai lần vẽ của card đồ họa. Máy yếu và chế độ giảm chuyển động không có phần này.
+- Màn tạo nhân vật trong app nay do Unity vẽ. Trước đó bộ xử lý tô lại liên tục, mỗi lần khoảng 70 ms, kể cả khi không chạm. Đo trên máy tính, cùng một lượt chơi: tổng thời gian tô từ 3,1 giây xuống 0,6 giây. Sảnh và Thời trang bằng trước.
+- Mẫu quần áo giữ nguyên.
+- Chưa kiểm tra: điện thoại thật.
+
 ## 31/12/2026 · App Unity có đủ ba đảo, Tele do card đồ họa vẽ (PR 193)
 
 - App mở Đảo Mây, Đảo Pet, Đảo San Hô với cùng luật chơi và giao diện như bản web. Đảo, bể cá, Sảnh Danh Vọng, chụp một mình và phòng ảnh đều do Unity vẽ. Ảnh của ba đảo nằm sẵn trong app.
