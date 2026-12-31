@@ -7,7 +7,7 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - App mở Đảo Mây, Đảo Pet, Đảo San Hô với cùng luật chơi và giao diện như bản web. Đảo, bể cá, Sảnh Danh Vọng, chụp một mình và phòng ảnh đều do Unity vẽ. Ảnh của ba đảo nằm sẵn trong app.
 - Đã so từng nút, chữ và vị trí với Chrome ở 65 màn của ba đảo và khoảng 140 màn ở sảnh, Cài đặt, Thời trang, Tổ Ấm, cả dọc và ngang, rồi sửa các chỗ lệch trong `unity/page`.
 - Tele ở Tổ Ấm khựng vì hiệu ứng là tranh vẽ lại cả màn hình ở mỗi hình, bằng bộ xử lý. Giờ canvas có `live=true` do card đồ họa vẽ ở một chỗ riêng cạnh Unity (`Chip.cs`) và đặt thẳng lên màn hình, không tô lại các ô của trang. Đo trên máy tính không có card đồ họa: bút vẽ mất cho mỗi hình của Phượng Hoàng từ 186 ms xuống 44 ms, Cửu Vĩ Hồ từ 175 ms xuống 28 ms, và hình giống như cũ. Máy không làm được thì vẽ như cũ.
-- Khi máy vẽ không kịp, hình cũ dồn thành hàng dài và màn hình đứng lại tới lúc hết hàng (máy ảo Android đứng hơn một phút). Giờ trò chơi chờ bút vẽ, không gửi thêm hình khi còn hơn sáu việc đang đợi (`Play` và `Paint` trong `App.cs`).
+- Khi máy vẽ không kịp, hình cũ dồn thành hàng dài và màn hình đứng lại tới lúc hết hàng (máy ảo Android đứng hơn một phút). Giờ trò chơi chờ bút vẽ, không gửi thêm hình khi còn hơn sáu việc đang đợi (`Play` và `Paint` trong `App.cs`). Card đồ họa nào vẽ quá 150 ms mỗi lần, tám lần liền, thì bộ xử lý vẽ thay (`Weigh`).
 - Sửa bảng Quên mật khẩu lệch khỏi màn hình, khung chat sảnh bị thấp và không co theo bàn phím, ô tích bị cắt tròn, nhãn chứa ô nhập cao quá.
 - Tranh của bộ Tele đang dùng được vẽ sẵn sau màn tải khi vào nhà, cho cả bản web.
 - Chưa kiểm tra: điện thoại thật.

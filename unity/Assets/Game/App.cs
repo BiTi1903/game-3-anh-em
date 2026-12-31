@@ -61,11 +61,19 @@ public sealed class App : MonoBehaviour
     string tried; int gives; bool trying;
     void Try(bool on, int more = 0) { if (tried == null || on == trying) return; trying = on; try { if (on) File.WriteAllText(tried, (Tries() + 1).ToString()); else if (more > 0) File.WriteAllText(tried, more.ToString()); else File.Delete(tried); } catch (Exception) { } }
     int Tries() { try { return tried != null && File.Exists(tried) ? int.Parse(File.ReadAllText(tried)) : 0; } catch (Exception) { return 0; } }
-    bool AskChip() { if (SystemInfo.graphicsDeviceType != GraphicsDeviceType.OpenGLES3 || Tries() >= 2) return false; asked = false; GL.IssuePluginEvent(Marshal.GetFunctionPointerForDelegate(beside), 1); return true; }
+    bool AskChip() { if (weary || SystemInfo.graphicsDeviceType != GraphicsDeviceType.OpenGLES3 || Tries() >= 2) return false; asked = false; GL.IssuePluginEvent(Marshal.GetFunctionPointerForDelegate(beside), 1); return true; }
     void Chips()
     {
         if (!asked || page == null || easel == null) return; asked = false; Chip c = made; made = null; Page p = page;
         strokes.Enqueue(() => { bool lost = p.brush.chip != null; if (lost) p.brush.Lose(); if (c == null) { if (lost) Debug.Log("CHIP lost"); return; } int before = Tries(); Try(true); if (c.Begin()) p.brush.chip = c; Try(false, before); Debug.Log("CHIP " + (p.brush.chip != null ? "draws canvases" : "cannot draw canvases")); }); work.Set();
+    }
+    // A chip that needs far longer than the processor would is let off: eight slow pictures in a row, so that a first one does not count.
+    volatile bool weary; int slow, rest; Chip tired;
+    void Weigh(double ms)
+    {
+        if (tired != null && --rest <= 0) { tired.End(); tired = null; }
+        Chip c = page.brush.chip; if (c == null) return; bool live = false; for (int i = 0; i < page.glass.count; i++) if (page.glass.spots[i].kind == 5) { live = true; break; }
+        if (!live) return; slow = ms > 150 ? slow + 1 : 0; if (slow < 8) return; weary = true; page.brush.Lose(); tired = c; rest = 60; Debug.Log("CHIP is too slow, the processor goes on");
     }
     void Show(Easel.Live l)
     {
@@ -155,12 +163,12 @@ public sealed class App : MonoBehaviour
         var clock = new System.Diagnostics.Stopwatch();
         while (!closed)
         {
-            clock.Restart(); painting = true; bool any = false; for (int left = strokes.Count; left > 0 && strokes.TryDequeue(out Action f); left--) { any = true; try { f(); } catch (Exception e) { Debug.LogException(e); } }
+            clock.Restart(); painting = true; bool any = false; int did = 0; for (int left = strokes.Count; left > 0 && strokes.TryDequeue(out Action f); left--) { any = true; did++; try { f(); } catch (Exception e) { Debug.LogException(e); } }
             if (any) page.bell.Set(); // only what lay there: a game that is faster than the brush must not keep it from showing anything
-            if (ordered) { ordered = false; int of = orderedOf; try { bool first = page.brush.chip != null && gives < 30; if (first) { foreach (Glass.Spot q in page.glass.spots) if (q.kind == 5) { Try(true); gives++; break; } } scenes.Enqueue((easel.Paint(), of)); if (gives >= 30) Try(false); } catch (Exception e) { Debug.LogException(e); } brushing += clock.Elapsed.TotalMilliseconds; continue; }
+            if (ordered) { ordered = false; int of = orderedOf; try { bool first = page.brush.chip != null && gives < 30; if (first) { foreach (Glass.Spot q in page.glass.spots) if (q.kind == 5) { Try(true); gives++; break; } } scenes.Enqueue((easel.Paint(), of)); if (gives >= 30) Try(false); if (did > 0) Weigh(clock.Elapsed.TotalMilliseconds / did); } catch (Exception e) { Debug.LogException(e); } brushing += clock.Elapsed.TotalMilliseconds; continue; }
             painting = false; if (any) brushing += clock.Elapsed.TotalMilliseconds; if (!any) work.WaitOne(500);
         }
-        Chip c = page.brush.chip; if (c != null) { page.brush.Lose(); c.End(); }
+        Chip c = page.brush.chip; if (c != null) { page.brush.Lose(); c.End(); } tired?.End();
     }
 
     // ---- every picture ---------------------------------------------------------------------
