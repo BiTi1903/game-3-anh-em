@@ -23,6 +23,7 @@
 - Cảnh sống có biển động, trời động, cỏ và gió khi `alive`: máy có card đồ họa và không ở mức Thấp. Mức Thấp và máy vẽ bằng bộ xử lý giữ nguyên hình cũ. Ba nơi quyết định phải khớp nhau: `island-ground.js`, `island-picture.js`, `cloud-map-sea.js`.
 - Sóng, gió, lá, mây, thác đều chạy trong shader theo `breeze.value`, không chạm tới từng đỉnh bằng JavaScript.
 - Bóng nắng là bóng thật từ một đèn, đổ lên cỏ, đất và một tấm hứng bóng (`catcher`). Tấm này phải ẩn khi vẽ sẵn mặt đất thành ảnh, nếu không ảnh có ô đen.
+- Chỉ khối lớn của Pet đổ bóng (`cast` trong `island-residents.js`). Unity tính mỗi khối đổ bóng là thêm một lệnh vẽ, mà Chrome không cộng vào số đo.
 - Mép đảo do `wobble` tính. Biển tính lại đúng công thức đó trong shader để bọt bám bờ, nên đổi một bên phải đổi cả hai.
 - App Unity lấy shader từ các cảnh khai báo trong `unity/tools/collect-shaders.mjs`. Thêm kiểu vẽ mới mà không cảnh nào ở đó dùng tới thì app vẽ sai màu. Cảnh `map` là bản đồ bốn đảo.
 

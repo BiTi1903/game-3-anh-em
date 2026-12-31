@@ -28,8 +28,10 @@ export function mapSea(){
   const unit=Math.max(w/9,h/17),tilt=Math.sin(pitch);
   camera.left=-w/unit/2;camera.right=w/unit/2;camera.top=h/unit/2;camera.bottom=-h/unit/2;camera.updateProjectionMatrix();
   sheet.scale.set(w/unit+2,(h/unit+2)/tilt,1);
+  // Boxes on the screen, since the sheet of the map may still be growing and an app without a browser moves offsetLeft too.
+  const box=chart.getBoundingClientRect(),shown=box.width/chart.offsetWidth||1;
   for(const isle of chart.querySelectorAll('.isle')){
-   const size=isle.offsetWidth/unit,x=(isle.offsetLeft-w/2)/unit,y=(isle.offsetTop+isle.offsetWidth*.105-h/2)/unit/tilt;
+   const r=isle.getBoundingClientRect(),size=r.width/shown/unit,x=((r.left+r.width/2-box.left)/shown-w/2)/unit,y=((r.top+r.height/2-box.top+r.width*.105)/shown-h/2)/unit/tilt;
    // An island of the last rank floats, so it has no beach.
    spots.value[+isle.dataset.index]?.set(x,y,size*(+isle.dataset.rank>4?.27:.415))
   }

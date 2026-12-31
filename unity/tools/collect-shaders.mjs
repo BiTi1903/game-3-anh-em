@@ -77,7 +77,9 @@ for(const area of [0,1,2,3])scenes['isle'+area]=async g=>{
   for(let rank=1;rank<6;rank++){
    const host=document.createElement('div'),pets=Array.from({length:9},(_,i)=>1+(area*11+(rank-1)*9+i)%42);host.style.cssText='position:absolute;inset:0';host.dataset.land=area;host.dataset.rank=rank;
    host.innerHTML=pets.map((id,i)=>`<button class="wanderer" type="button" data-index="${id}" data-grade="${[0,3,6,8,10][(i+rank)%5]}" data-mastery="${i%4}" data-kin="${i%3}"></button>`).join('');
-   room.replaceChildren(host);world.show(host,pets[4],false,[],true);await calm(25000);
+   room.replaceChildren(host);world.show(host,pets[4],false,[],true);
+   // The island and its pets arrive one after another, on a slow machine with long pauses between them.
+   for(const end=Date.now()+60000;Date.now()<end&&'arriving' in host.dataset;)await new Promise(done=>setTimeout(done,200));await new Promise(done=>setTimeout(done,5000));await calm(25000);
    for(const id of [pets[0],pets[8]]){world.select(id,true);world.react(id,'feed');await calm(5000)}
    if(globalThis.unityPeek)await unityPeek('isle'+area+rank);if(rank===2||rank===5){const area=+host.dataset.land;world.outing({area,day:20260+rank,finished(){},cancel(){}});await calm(8000);world.outing(null)}
   }
