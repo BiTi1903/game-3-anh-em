@@ -2,6 +2,12 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 31/12/2026 · Tổ Ấm trong app đẹp hơn bản web (PR 200)
+
+- App Unity có thêm một lớp hình riêng cho Tổ Ấm, bản web không đổi: bóng ở chân đồ, góc nhà và dưới mái, màu đồ hắt sang nhau, sàn và mặt bàn bóng soi hình căn phòng, đèn tỏa rộng, sao lấp lánh trên đồ quý, màu đậm hơn. Ảnh chụp trong game cũng có.
+- Mức Cao có đủ, mức Vừa chỉ có đèn, sao và màu, mức Thấp giữ hình như trước.
+- Chưa kiểm tra: độ mượt và độ nóng máy trên điện thoại thật ở mức Cao. Mặt nước chưa soi hình.
+
 ## 31/12/2026 · Vẽ lại Đảo Pet cho app Unity (PR 196)
 
 - Dựng lại hẳn hình khối, không giữ dáng cũ. Đồi Cỏ May có cối xay gió và nhà đầu hồi lớn dần thành lâu đài. Đầm Vỏ Ốc có nhà trong vỏ ốc, vòm sò và ngọc. Nhà Lá Thu có nhà trên cây phong rồi chùa mái cong dưới tán. Đài Sao có vòm kính tinh vân, trăng khuyết và vòng hành tinh quay (`island-homes.js`, `island-kit.js`).

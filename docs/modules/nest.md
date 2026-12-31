@@ -239,6 +239,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Vàng, đá quý, ngọc trai có ánh riêng trong `nest-paint.js` (`goldOf`, `depthOf`, `pearlOf`), nhận ra bằng độ nhám và độ kim loại của `looks` trong `nest-kit.js`. Đổi các số đó thì xem lại điều kiện ở ba đoạn này.
 - Bóng nắng có hai lớp (`nest-shade.js`). Lớp đứng yên vẽ một lần rồi giữ lại, mỗi lần cần chỉ chép ra và vẽ thêm lớp cử động. Trong `nest-scene.js`: `shade=true` là đồ đứng yên đã đổi, vẽ lại cả hai lớp. `stirred=true` là chỉ có thứ cử động đổi. Thứ mới biết đi, biết bay mà không nằm trong `nest-batch.js` thì thêm vào `movers()`, nếu không bóng của nó đứng lại chỗ cũ. Đồ trong `nest-batch.js` tự chuyển lớp khi bị dời hoặc có phần cử động. Mức hình thấp chỉ vẽ lại lớp cử động khi lái xe hoặc kéo đồ.
 - Bóng ở mức hình cao còn bớt một phần ánh trời (`lamps.deep` trong `nest-paint.js`), nhìn từ mắt nhân vật thì bớt ít hơn để phòng kín không tối.
+- Trong app Unity, Tổ Ấm có thêm một lớp hình riêng (bóng chỗ chạm nhau, sàn soi hình, sao, màu phim), xem `unity/THIET-KE.md`. Bản web không có.
 - Màu cuối khung hình là `CustomToneMapping` trong `nest-paint.js`: ACES rồi thêm tương phản và độ đậm. Muốn đổi độ rực của cả Tổ Ấm thì sửa ở đó. Máy vẽ bằng CPU không dùng.
 - Bản đồ đèn không biết độ cao trên tầng trên cùng, nên `lampLight()` tắt dần ánh đèn sân theo `up` và thêm đèn hắt đều cho tháp, vòm.
 - Mái, sàn, tường nổi khối bằng chính ảnh vân (`bumpMap`), chỉ khi `low` tắt.

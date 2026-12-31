@@ -59,6 +59,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 Đã quyết: hướng dẫn Tổ Ấm giữ đủ các bước, không rút ngắn. Trời, giờ và mùa trong Tổ Ấm người chơi không chỉnh được.
 
 ## Đợt gần nhất
+- Tổ Ấm trong app Unity có lớp hình riêng mà web không có: bóng chân đồ, sàn soi hình, sao, màu phim (PR 200). Chưa đo trên điện thoại thật. Chủ game ưng thì làm tiếp cho ba đảo.
 - Đảo Pet: dựng lại nhà, cây, núi, thác của bốn đảo ở cả năm cấp, thêm bóng nắng thật, biển động, cây cỏ theo gió, mỗi đảo một không khí riêng (PR 196). Chưa đo FPS trên điện thoại thật. Còn Đảo Mây chưa vẽ lại.
 - Đảo San Hô: đáy biển 3D cho năm vùng, nắng khúc xạ, cá có vảy óng và vây xuyên sáng, tám món trang trí mới, cả bản web và app (PR 198). Chưa đo FPS trên điện thoại thật.
 - Tổ Ấm: vẽ lại tinh vân, hành tinh, 16 món Liên Hoa Lưu Ly và Đền Tinh Tú, mái Hoàng cung, ánh vàng và pha lê, đồ ở xa bớt tam giác (PR 197). Chưa thử trên điện thoại thật.
@@ -71,7 +72,6 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Tổ Ấm: nút **Thăm nhà**, **Mời kế bên**, tối đa bốn hàng xóm nối cầu, hủy được từ hai phía (PR 176). Chưa thử trên điện thoại thật và hai máy thật.
 - Tổ Ấm: xe hết bị nhân đôi khi có bạn, xe đang chạy hiện đúng số sao, xe đi vắng thì chỗ đậu trống, Pet nghỉ thì bạn thấy ngay (PR 177). Chưa thử bằng hai điện thoại thật.
 - Tổ Ấm: cá voi dáng tròn, mắt to, thêm đàn cá heo hồng ngân hà, cá đuối bơi nhanh gần gấp đôi (PR 174). Hươu, kỳ lân, cáo, sư tử, cá đuối giữ hình cũ theo ý chủ game (PR 179). Camera ngắm thú hết giật, cá heo hết mờ (PR 182). Chưa thử trên điện thoại thật.
-- Tổ Ấm: nút đèn cả nhà tắt cả tháp, cửa sổ, cổng, lối đi và bật lại đủ mọi đèn (PR 173). Chưa thử trên điện thoại thật.
 - Tổ Ấm: vẽ gộp kính, dời nhà và xem thử mẫu nhà nhanh hơn, màu đậm hơn, mái sàn tường nổi khối, tháp sáng đều ban đêm, sửa sáu lỗi hình (PR 172). Chưa đo trên máy có card đồ họa và điện thoại thật. Kéo **Dời cả nhà** cũng chưa thử trên điện thoại thật.
 - Tổ Ấm: cá đuối, sứa, cực quang không vẽ khi nằm ngoài khung hình, ngày tuyết rõ hơn, đèn chùm hết che đầu nhân vật (PR 171). Chưa thử trên điện thoại thật.
 - Tổ Ấm: dựng lại rồng bay ban ngày với vảy xếp lớp, bờm bay theo gió, móng giữ ngọc (PR 168). Chưa thử trên điện thoại thật.

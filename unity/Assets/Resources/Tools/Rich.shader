@@ -91,7 +91,7 @@ Shader "Game/Tools/Rich"
                 float3 at = Way(i.uv) * here.x, side = Side(p, at); float up = dot(mul((float3x3)eye, side), float3(0, 1, 0)); if (up < .9) return 0;
                 // A floor is flat: the picture of it may be a little rough, its mirror may not.
                 side = normalize(mul(float3(0, 1, 0), (float3x3)eye)); float3 look = normalize(at), go = reflect(look, side); if (go.z > .6) return 0;
-                float grain = Grain(float2(p)), step_ = .06 + here.x * .004, t = step_ * (.4 + grain); float2 hit = -1; float gone = 0;
+                float grain = Grain(float2(p)), step_ = .06 + here.x * .004, t = step_ * (.6 + grain * .3); float2 hit = -1; float gone = 0;
                 for (int k = 0; k < 22; k++)
                 {
                     float3 q = at + side * .015 + go * t; if (q.z > -.2) break; float2 uv = (q.xy / -q.z / lens.xy - lens.zw) * .5 + .5; if (any(uv < 0) || any(uv > 1)) break;
