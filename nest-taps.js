@@ -1,15 +1,15 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels,portals,bridges} from './nest-data.js?v=237cbc6f3fae';
-import {galas} from './nest-galas.js?v=237cbc6f3fae';
-import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=237cbc6f3fae';
-import {judge} from './nest-orders.js?v=237cbc6f3fae';
-import * as view from './nest-view.js?v=237cbc6f3fae';
-import {kindOf,lacks} from './nest-price.js?v=237cbc6f3fae';
-import {site} from './site.js?v=237cbc6f3fae';
-import {cover} from './nest-loading.js?v=237cbc6f3fae';
-import {isShare,mostAllowed,shares} from './nest-share.js?v=237cbc6f3fae';
-import {knownFriends} from './known-friends.js?v=237cbc6f3fae';
-import {modes,views} from './nest-page.js?v=237cbc6f3fae';
+import {items,levels,portals,bridges} from './nest-data.js?v=d6ecbc5ffe70';
+import {galas} from './nest-galas.js?v=d6ecbc5ffe70';
+import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=d6ecbc5ffe70';
+import {judge} from './nest-orders.js?v=d6ecbc5ffe70';
+import * as view from './nest-view.js?v=d6ecbc5ffe70';
+import {kindOf,lacks} from './nest-price.js?v=d6ecbc5ffe70';
+import {site} from './site.js?v=d6ecbc5ffe70';
+import {cover} from './nest-loading.js?v=d6ecbc5ffe70';
+import {isShare,mostAllowed,shares} from './nest-share.js?v=d6ecbc5ffe70';
+import {knownFriends} from './known-friends.js?v=d6ecbc5ffe70';
+import {modes,views} from './nest-page.js?v=d6ecbc5ffe70';
 
 export function nestTaps(app){
  const {
@@ -123,10 +123,12 @@ export function nestTaps(app){
   },
   levelUp,deliver,lights:app.lights,...app.manorTaps,...app.moveTaps,...app.yardTaps,...app.pathTaps,leaveJob:goBack,gift:takeGift,seek,visit:findFriends,love:app.love,beauty(){app.openBeauty();tone('friends')},snap:()=>shoot(true),unshoot:()=>shoot(false),skyView:app.skyView,snapNow
  };
+ const spendOps=new Set(['buy','buySkin','shineNow','levelUp','buyGala','movePay','equipPortal','takeRare']);
+ let spentAt=0,spentOp='';
  box.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b){if(e.target.classList.contains('nsVeil')&&ui.sheetName!=='thanks')shut();return}
-  if(b.disabled)return;
+  if(b.disabled||b.getAttribute('aria-busy')==='true')return;
   ui.scene?.answer?.();
   const d=b.dataset;
   if(d.pack!==undefined){
@@ -134,7 +136,17 @@ export function nestTaps(app){
    const go=find('[data-do=choose]');go.disabled=false;go.textContent='Chọn '+packs[ui.chosen].name;tone('tab',ui.chosen);return
   }
   if(d.do==='choose'){ui.state=nestState({start:ui.chosen});user.nest=ui.state;save();tone('unlock');moveIn(cover({say:'Đang dựng ngôi nhà đầu tiên…'}),()=>{if(!app.spot?.tele)teach('home')});return}
-  if(d.do){actions[d.do]?.(b);return}
+  if(d.do){
+   const risky=spendOps.has(d.do)||(d.do==='buyManor'||d.do==='tryBuy'||d.do==='raiseManor')&&d.sure==='1';
+   if(risky){
+    const now=performance.now();
+    if(spentOp===d.do&&now-spentAt<380)return;
+    spentOp=d.do;spentAt=now;b.setAttribute('aria-busy','true');
+    try{actions[d.do]?.(b)}finally{setTimeout(()=>{if(b.isConnected)b.removeAttribute('aria-busy')},360)}
+    return
+   }
+   actions[d.do]?.(b);return
+  }
   if(d.mode&&b.closest('.nsDock')){if(d.mode!==ui.mode){setMode(d.mode);tone('tab',modes.findIndex(m=>m[0]===d.mode))}return}
   if(d.guests!==undefined){ui.guests=d.guests;tone('tab',ui.guests?1:0);openSheet('orders');return}
   if(d.beauty!==undefined){tone('tab',d.beauty?1:0);app.openBeauty(!!d.beauty);return}

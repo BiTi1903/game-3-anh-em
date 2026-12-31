@@ -1,11 +1,11 @@
-import {items} from './nest-data.js?v=237cbc6f3fae';
-import {footprint} from './nest-rules.js?v=237cbc6f3fae';
-import {canRide,canAct,rides} from './nest-play.js?v=237cbc6f3fae';
-import {isQuiet,nearestOf,offerOf,useOf} from './nest-use.js?v=237cbc6f3fae';
-import {icon} from './nest-view.js?v=237cbc6f3fae';
-import {startOf,hornOf} from './nest-acts.js?v=237cbc6f3fae';
-import {basins} from './nest-basins.js?v=237cbc6f3fae';
-import {canPlay,freeOnly} from './nest-music.js?v=237cbc6f3fae';
+import {items} from './nest-data.js?v=d6ecbc5ffe70';
+import {footprint} from './nest-rules.js?v=d6ecbc5ffe70';
+import {canRide,canAct,rides} from './nest-play.js?v=d6ecbc5ffe70';
+import {isQuiet,nearestOf,offerOf,useOf} from './nest-use.js?v=d6ecbc5ffe70';
+import {icon} from './nest-view.js?v=d6ecbc5ffe70';
+import {startOf,hornOf} from './nest-acts.js?v=d6ecbc5ffe70';
+import {basins} from './nest-basins.js?v=d6ecbc5ffe70';
+import {canPlay,freeOnly} from './nest-music.js?v=d6ecbc5ffe70';
 // The buttons of a stroll: one that offers what the piece beside the player is for,
 // and a stick, a horn and a way to get off or stand up again. On foot the stick is
 // there as well, in both views that follow the player.

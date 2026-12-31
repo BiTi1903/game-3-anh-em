@@ -1,22 +1,22 @@
 // Đảo Mây: floors, pots and the dock under them.
-import {button,time} from './farm-controls.js?v=237cbc6f3fae';
-import {paintPlots} from './garden-plots.js?v=237cbc6f3fae';
-import {serverNow} from './clock.js?v=237cbc6f3fae';
-import {amount as resource,withIcons} from './resources.js?v=237cbc6f3fae';
-import {versus,versusRows} from './versus.js?v=237cbc6f3fae';
+import {button,time} from './farm-controls.js?v=d6ecbc5ffe70';
+import {paintPlots} from './garden-plots.js?v=d6ecbc5ffe70';
+import {serverNow} from './clock.js?v=d6ecbc5ffe70';
+import {amount as resource,withIcons} from './resources.js?v=d6ecbc5ffe70';
+import {versus,versusRows} from './versus.js?v=d6ecbc5ffe70';
 import {
  activePetSkill,boostLimit,boostsLeft,boostTargets,climate,crops,enough,expansionPlan,floors,gardenRank,gates,grow,harvestPlan,improveCost,oven,
  perkMinutes,perks,petWork,points,pointsText,potKey,quickHarvestMin,rare,recipes,rowOf,rowStart,seeding,speedups,tend,terraces,tierOf,tierRows,tiers
-} from './farm.js?v=237cbc6f3fae';
-import {pinned} from './garden-guide.js?v=237cbc6f3fae';
-import {gardenGestures} from './garden-view.js?v=237cbc6f3fae';
-import {glyph} from './scene-ui.js?v=237cbc6f3fae';
-import {landmark} from './orchard.js?v=237cbc6f3fae';
-import {potStyle} from './planters.js?v=237cbc6f3fae';
-import {art,farmIcon} from './farm-art.js?v=237cbc6f3fae';
-import {comma,icon} from './farm-shared.js?v=237cbc6f3fae';
-import {money} from './format.js?v=237cbc6f3fae';
-import {unityPort} from './unity-view.js?v=237cbc6f3fae';
+} from './farm.js?v=d6ecbc5ffe70';
+import {pinned} from './garden-guide.js?v=d6ecbc5ffe70';
+import {gardenGestures} from './garden-view.js?v=d6ecbc5ffe70';
+import {glyph} from './scene-ui.js?v=d6ecbc5ffe70';
+import {landmark} from './orchard.js?v=d6ecbc5ffe70';
+import {potStyle} from './planters.js?v=d6ecbc5ffe70';
+import {art,farmIcon} from './farm-art.js?v=d6ecbc5ffe70';
+import {comma,icon} from './farm-shared.js?v=d6ecbc5ffe70';
+import {money} from './format.js?v=d6ecbc5ffe70';
+import {unityPort} from './unity-view.js?v=d6ecbc5ffe70';
 
 export function farmGarden(app){
  const {
@@ -36,7 +36,7 @@ export function farmGarden(app){
   view.mountGarden();world?.mount();
   if(asked)return;
   asked=true;
-  import('./garden-world.js?v=237cbc6f3fae').then(({gardenWorld})=>{
+  import('./garden-world.js?v=d6ecbc5ffe70').then(({gardenWorld})=>{
    if(ui.closed)return;
    world=gardenWorld(root,()=>ui.f,()=>{world=null});
    if(ui.tab===0&&!ui.detail){world.mount();fly(view.altitude,false)}else world.rest()

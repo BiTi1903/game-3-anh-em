@@ -1,4 +1,4 @@
-import {shade} from './nest-kit.js?v=237cbc6f3fae';
+import {shade} from './nest-kit.js?v=d6ecbc5ffe70';
 // The furniture of Tổ Ấm as the Unity app builds it: the same places, sizes, colours and
 // heights to put things on as in nest-models.js, but modelled afresh. Tufted backs, duvets
 // that hang in folds, turned legs, framed doors, trees with boughs. A browser never asks for it.

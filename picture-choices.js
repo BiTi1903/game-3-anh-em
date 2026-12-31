@@ -1,6 +1,6 @@
 // Rows of small pictures to choose from, for the two photo rooms.
-import {paintSheet} from './wardrobe-thumbs.js?v=237cbc6f3fae';
-import {renderFood} from './food-art.js?v=237cbc6f3fae';
+import {paintSheet} from './wardrobe-thumbs.js?v=d6ecbc5ffe70';
+import {renderFood} from './food-art.js?v=d6ecbc5ffe70';
 
 const line=(fill,path)=>'<svg aria-hidden="true" viewBox="0 0 28 28" fill="'+fill+'" stroke="#412b47" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>';
 export const propArt={

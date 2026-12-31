@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=237cbc6f3fae';
-import {clay,quads,mix,dice,rough} from './garden-clay.js?v=237cbc6f3fae';
+import * as T from './three.module.min.js?v=d6ecbc5ffe70';
+import {clay,quads,mix,dice,rough} from './garden-clay.js?v=d6ecbc5ffe70';
 
 // The five floating islands of Đảo Mây in 3D, each with a place of its own on it, the
 // streams that fall from them, the clouds around them and the small islands far away.
