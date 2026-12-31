@@ -214,8 +214,8 @@ export function reefGarden(scene,{rich,still}){
  function place(){if(left){left.position.x=-half;right.position.x=half+.12}dim()}
  function open(){
   weaveNow();
-  put(scene,new T.PlaneGeometry(2,2),mat('water'),-100);
-  floor=put(bed,sandShape(rich),mat('sand'),-50);
+  put(scene,new T.PlaneGeometry(2,2,16,32),mat('water'),60);
+  floor=put(bed,sandShape(rich),mat('sand'),50);
   shades=put(bed,quads(Array.from({length:26},()=>(a,b)=>[[0,0,0],[a,b,0]]),[['position',3],['mark',3]]),mat('shadow'),1);
   for(const a of Object.values(shades.geometry.attributes))a.setUsage(T.DynamicDrawUsage);
   shades.geometry.setDrawRange(0,0);
@@ -224,7 +224,7 @@ export function reefGarden(scene,{rich,still}){
  }
  const weaveNow=()=>{looks.sea.net.value=finish(weave())};
  function* build(){
-  const next=[],stand=function*(steps,parent){const g=grower(rich?reach>3.6?.68:.86:.55),made=[];yield* steps(g);yield;for(const [q,look] of [[g,'grow'],[g.lace,'lace']])if(q.corners){const m=put(parent,q.build(),mat(look));m.visible=false;next.push(m);made.push(m);yield}return made};
+  const next=[],stand=function*(steps,parent){const g=grower(rich?reach>3.6?.68:.86:.55),made=[];yield* steps(g);yield;for(const [q,look] of [[g,'grow'],[g.lace,'lace']])if(q.corners){const m=put(parent,q.build(),mat(look),parent===bed?3:2);m.visible=false;next.push(m);made.push(m);yield}return made};
   const l=new T.Group(),r=new T.Group();bed.add(l,r);r.scale.set(-1.1,1.1,1);r.position.y=.24;
   try{
    yield* stand(g=>wall(g,region,-1,rich&&reach>3),l);yield* stand(g=>wall(g,region,1,rich&&reach>3),r);const m=yield* stand(g=>middle(g,region,reach,rich),bed);

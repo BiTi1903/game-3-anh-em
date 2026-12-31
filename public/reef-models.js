@@ -452,7 +452,7 @@ export function reef(kit,scene,small,cpu=false,garden=null){
   // The material belongs to the garden or to the kit, only the shape is thrown away.
   for(const m of [...ornaments.children]){m.geometry.dispose();m.removeFromParent()}
   const shape=ornamentShape(list,{fine:small?.1:1,reach,stand:garden?.ground,backs:!garden});
-  if(shape){const m=new T.Mesh(shape,garden?garden.mat('grow'):kit.batchLook());if(garden)m.frustumCulled=false;ornaments.add(m)}
+  if(shape){const m=new T.Mesh(shape,garden?garden.mat('grow'):kit.batchLook());if(garden){m.frustumCulled=false;m.renderOrder=1}ornaments.add(m)}
   garden?.stand(list.map(({x,z,rank=1})=>[x*reach,z*1.84-.48,.62+.12*rank]));
   return ornaments
  }
