@@ -227,10 +227,13 @@ export function matches({query='',sieve='',job,...seen}){
  if(!job)list.sort(cheap);
  return list
 }
+const styleThumb=Object.create(null);
+for(const id of Object.keys(items)){const st=items[id].style;if(st&&!styleThumb[st]&&!placeOf(id))styleThumb[st]=id}
 export function finds(o,list=matches(o)){
  const {kind,job,...seen}=o;
  if(!list){
-  const grid=list=>'<div class="nsAlls">'+list.map(([k,t])=>{const id=k==='kho'?'shoebox':k==='bau'?sets[0].ids[7]:k==='khach'?shelves.khach[0]:onSale(k,{...seen,job})[0];return '<button data-tab="'+k+'"'+(fresh.includes(k)?' class="nsNew"':'')+'>'+(id?thumb(id):icon('box'))+'<b>'+t+'</b></button>'}).join('')+'</div>';
+  const pickThumb=k=>k==='kho'?'shoebox':k==='bau'?sets[0].ids[7]:k==='khach'?shelves.khach[0]:!job&&k[0]==='@'?styleThumb[k.slice(1)]:!job&&shelves[k]?.[0]?shelves[k][0]:onSale(k,{...seen,job})[0];
+  const grid=list=>'<div class="nsAlls">'+list.map(([k,t])=>{const id=pickThumb(k);return '<button data-tab="'+k+'"'+(fresh.includes(k)?' class="nsNew"':'')+'>'+(id?thumb(id):icon('box'))+'<b>'+t+'</b></button>'}).join('')+'</div>';
   const all=shelvesOf(kind,job),fresh=job?[]:newTabs(all,seen),byStyle=t=>t[0][0]==='@';
   return grid(all.filter(t=>!byStyle(t)))+'<h3 class="nsByStyle">Theo phong cách</h3>'+grid(all.filter(byStyle))
  }

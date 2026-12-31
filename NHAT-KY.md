@@ -2,6 +2,18 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 31/12/2026 · Giai đoạn 1 (P0): sửa bấm đúp mua nhầm nhà, khóa giao dịch theo món và tối ưu Kho đồ
+
+- **Sửa lỗi bấm đúp mua nhầm nhà** (`public/nest-grand.js`, `scripts/check-nest.mjs`):
+  - `buyManor`, `tryBuy` và `raiseManor` ghi mốc thời gian `dataset.sureAt` ở lần chạm đầu và bỏ qua lần chạm thứ hai nếu cách nhau dưới `350 ms`. Đã kiểm chứng trực tiếp bấm đúp `85 ms` vào Lâu đài cổ tích (`68.000` vàng) bị chặn (`blocked: true`), còn chạm lần 2 có chủ đích sau `360 ms` vẫn mua bình thường.
+  - Gọi `spare.cancel()` khi mở nhà mới, xem thử hoặc thoát xem thử để hủy tác vụ dựng trước đã lỗi thời.
+- **Khóa chống bấm trùng theo hành động + ID vật phẩm & vá các điểm còn sót**:
+  - `public/nest-taps.js`: đổi khóa chống bấm trùng sang cặp `hành động + ID` (`buy:<id>`, `buySkin:<key>`, `shineNow:<id>`, `levelUp:<lv>`, `buyManor:<id>`, `take:<id>`) để thao tác nhanh trên 2 món khác nhau không bị chặn nhầm; bổ sung chặn cho `data-take` (Kho báu).
+  - `public/fish-taps.js`: bổ sung `polishNow` và `confirm` vào danh sách chống bấm trùng Đảo San Hô.
+  - Đã đối chiếu phía máy chủ (`worker/profiles.js` + `validNest`): chặn ghi đè bằng `rev` (`409`) và kiểm tra quyền sở hữu/chi phí (`422`) nên giao dịch không thể bị cộng hoặc trừ hai lần.
+- **Tối ưu mở Kho đồ** (`public/nest-view.js`): lưu sẵn ảnh đại diện theo từng phong cách (`styleThumb`) để không phải quét lặp 546 món gần 30 lần mỗi khi mở bảng Tất cả loại đồ.
+- **Chưa kiểm tra**: độ trễ thực tế và FPS trên điện thoại Android thật, app Unity APK bản mới; các giai đoạn 2–6 (thử nghiệm UI Toolkit, thiết kế lại toàn bộ bố cục, nâng cấp ngoại cảnh & 15 cấp nhà, render lại 546 model 3D) chưa thực hiện.
+
 ## 31/12/2026 · Nâng cấp đồng bộ nút bấm, chuyển cửa sổ trượt mềm và chống bấm trùng toàn game
 
 - **Thiết kế lại hệ nút bấm & chuyển cửa sổ** (`public/moonlit.css`, dùng chung cho cả bản Web lẫn app Unity Skia + V8):

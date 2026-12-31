@@ -33,7 +33,7 @@ export function fishTaps(app){
   }
   say(({buy:'Chào bạn mới!',place:args?.move!==undefined?'Đã dời đồ · Miễn phí':'Đã trang trí bể',region:biomes[tank.region]+' · Đã đổi vùng biển',hatch:'Trứng nở rồi!',sell:'Đã bán · +'+(tank.pearls-purse)+' ngọc'})[op]||'Đã cập nhật bể')
  }
- const reefSpend=new Set(['buy','upgrade','evolve','breed','polish','release','sell']);
+ const reefSpend=new Set(['buy','upgrade','evolve','breed','polish','polishNow','confirm','release','sell']);
  let reefSpentAt=0,reefSpentKey='';
  root.onclick=e=>{
   const b=e.target.closest('[data-reef]');if(!b||b.disabled||b.getAttribute('aria-busy')==='true')return;

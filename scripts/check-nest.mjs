@@ -344,8 +344,8 @@ test('A grand home is walked around, bought once and raised, and the old one com
  // Buying asks once, right here.
  await press(p,'[data-do=tryBuy]');assert.match(await p.locator('.nsShoot').innerText(),/Chắc chưa/);assert.deepEqual(await faults(p),[]);await press(p,'[data-do=tryEnd]');
  let s=await saved(p);assert.equal(s.coins,q.price+500);assert.deepEqual(s.nest.plan??null,old.plan??null);
- // One tap asks, the second pays.
- await press(p,'[data-do=buyManor]');assert.equal((await saved(p)).coins,q.price+500);await press(p,'[data-do=buyManor]');s=await saved(p);assert.ok(s.nest.manors.includes('colau'));assert.ok(s.coins>=500&&s.coins<q.price);
+ // One tap asks, an accidental double-tap is ignored, and a deliberate second tap pays.
+ await press(p,'[data-do=buyManor]');assert.equal((await saved(p)).coins,q.price+500);await p.locator('[data-do=buyManor]').tap();assert.equal((await saved(p)).coins,q.price+500);await p.waitForTimeout(360);await press(p,'[data-do=buyManor]');s=await saved(p);assert.ok(s.nest.manors.includes('colau'));assert.ok(s.coins>=500&&s.coins<q.price);
  await press(p,'[data-do=raiseManor]');await still(p);s=await saved(p);assert.equal(s.nest.plan.i.length,q.count);assert.ok(s.nest.saves.some(Boolean));assert.deepEqual(await faults(p),[]);await snap(p,'manor');
  assert.deepEqual(flaws(decode(s.nest.plan,{level:q.level}),q.level),[]);
  await press(p,'[data-do=undo]');assert.notEqual((await saved(p)).nest.plan.i.length,q.count)
