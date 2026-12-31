@@ -1484,3 +1484,15 @@ for(const [width,height] of [[1280,720],[390,844],[568,320]])test('A tap on a si
  }
  assert.ok(hit,'A sign can be reached');assert.equal(await name(),'Cung '+signNames[hit.id]);await whole(hit.id);await gone()
 });
+
+test('A fast double tap on a paid garden waits for deliberate confirmation',async t=>{
+ const coins=90000,p=await open(t,{width:390,height:844},{coins,nest:{start:0,level:15,day:gameDate()}});
+ await unhint(p);await press(p,'[data-do=extras]');await press(p,'[data-do=yards]');
+ const garden=p.locator('[data-yard=cong]');
+ await garden.evaluate(b=>{b.click();b.click()});
+ assert.equal(await garden.textContent(),'Chạm lần nữa để mua');
+ assert.equal((await saved(p)).coins,coins);
+ await p.waitForTimeout(400);await garden.tap();
+ await p.waitForFunction(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1')).coins<90000);
+ assert.equal(await garden.count(),0)
+});

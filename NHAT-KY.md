@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 31/12/2026 · Tổ Ấm · trực tiếp main, không PR
+
+- Chặn chạm đúp khi dựng sân có phí, kiểm tra thời gian xác nhận trước khi khóa nút. Tách khóa theo mẫu sân, hiệu ứng Tele và gói tiệc.
+- Lập chỉ mục phong cách và kiểm tra dấu Mới không cần sắp xếp lại từng kệ. Dùng cùng dữ liệu lần mở bảng cho bộ lọc và giao diện. Thêm kiểm thử mua sân, mã nút và dấu Mới 15 cấp.
+- Đổi màu và bố cục bảng Tất cả loại đồ, đưa ô tìm và bộ lọc lên cùng hàng ở màn rộng, có nút xóa khi không có kết quả. Cho cảnh nền nghỉ ngay lúc mở bảng.
+- Chưa kiểm tra Unity trên Android thật, giao dịch trực tuyến và tốc độ GPU.
+
 ## 31/12/2026 · Giai đoạn 1 (P0): sửa bấm đúp mua nhầm nhà, khóa giao dịch theo món và tối ưu Kho đồ
 
 - **Sửa lỗi bấm đúp mua nhầm nhà** (`public/nest-grand.js`, `scripts/check-nest.mjs`):

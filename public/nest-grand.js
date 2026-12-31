@@ -33,7 +33,6 @@ export function nestGrand(app){
  function buyManor(id,button,ask='Chạm lần nữa để mua'){
   const m=manors[id];if(!isManor(id)||owns(id)||m.level>ui.state.level)return;
   if(!lacks(m,user)&&button?.dataset.sure!=='1'){if(button){button.dataset.sure='1';button.dataset.sureAt=String(performance.now());button.textContent=ask}return}
-  if(button&&performance.now()-Number(button.dataset.sureAt||0)<350)return;
   if(!pay(m))return;
   ui.state.manors.push(id);ui.state.renewed.push(...laterFor(id));
   for(const [k,n] of Object.entries(m.own))ui.state.own[k]=(ui.state.own[k]||0)+n;
@@ -48,7 +47,6 @@ export function nestGrand(app){
   if(!owns(id)||!mine())return;
   const m=manors[id],free=ui.state.saves.indexOf(null);
   if(free<0&&button?.dataset.sure!=='1'){if(button){button.dataset.sure='1';button.dataset.sureAt=String(performance.now());button.textContent='Thay nhà đang ở?'}return}
-  if(free<0&&button&&performance.now()-Number(button.dataset.sureAt||0)<350)return;
   endTry();drop();
   if(free>=0)ui.state.saves[free]={name:'Nhà trước '+m.name.toLowerCase(),plan:JSON.parse(ui.last)};
   const old=decode(JSON.parse(ui.last),{level:ui.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts}),next=decode(m.plan,{level:ui.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts});

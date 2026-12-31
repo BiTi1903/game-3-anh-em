@@ -5,6 +5,8 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 Đối chiếu tới commit `9cd28be`.
 
 ## Luồng chính
+- Khi mua mẫu sân hoặc nhà cần hai lần chạm, nút giữ thời điểm hỏi trong `data-sure-at`. `nest-taps.js` bỏ lượt xác nhận dưới 350 ms trước khi khóa từng giao dịch. Nút mua tiệc và Tele mang mã lựa chọn riêng. Sân đủ đồ vẫn dựng được ngay.
+- Bảng Tất cả loại đồ dùng lại danh sách thành viên của kệ thường. Không lưu dấu Mới, giá, thứ tự xếp theo giá, đồ tồn Kho hoặc danh sách mượn của khách trong bộ nhớ đệm này.
 - Trong Trang trí, `visitShelf` tìm đồ cùng nhóm trên tầng đang mở. `framePiece` chiếu tám góc của món đã xoay, nghiêng và đổi cỡ vào phần màn hình còn lại sau khi mở bảng. Giữ góc rộng để nối hàng rào. Nhấn giữ để kéo giữ nguyên vị trí dưới ngón tay.
 - Khi dạo chơi ở Tổng quát, `streetBox` là biên của các nhà đã nạp và cầu nối. Nút định vị gọi `locate()` để ngắm nhân vật, giữ hướng nhìn và vị trí đang đứng. Đang ngắm nhân vật (`scene.close`) thì chính nút đó đổi thành **Xem toàn khu đất**, bấm nữa thì quay lại nhân vật. Xây nhà gom mẫu vào nút chọn mẫu, thêm góc nhìn trong nút mắt.
 - Giường tầng phân biệt độ cao hai đệm. Ghế dài chọn chỗ gần điểm chạm. Xe chỉ có một người lái, khách đi cùng bám theo xe đang hiển thị và xuống ở nhà hiện tại khi người lái đi qua cầu hoặc rời đi. Bập bênh và mâm xoay nhường chỗ Pet cho bạn.
@@ -431,7 +433,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-yard.js` | Tiếng, trời, góc mùa, khách ghé mỗi ngày, xe đậu | `nestYard` |
 | `public/nest-yards.js` | Bảng Sân vườn: mua, dựng mẫu và ẩn cảnh tự nhiên. | `yardSheet` `nestYards` |
 | `public/nest-zodiac.js` | Sao và nét nối thật của mười hai cung. The true stars of the twelve signs, from Aries to Pisces (star lines: d3-celestial, BSD). | `zodiac` |
-| `public/nest.css` ~800 | Giao diện Tổ Ấm |  |
+| `public/nest.css` ~900 | Giao diện Tổ Ấm |  |
 | `public/nest.js` | Mở và đóng Tổ Ấm: trạng thái `ui`, nối các phần, nút quay lại | `openTable` |
 | `scripts/build-nest-art.mjs` | Vẽ lại ảnh đồ, giấy tường, nhà mẫu sau khi đổi mẫu |  |
 | `scripts/nest_clouds.py` | Tạo ảnh tám đám mây `public/art/nest-clouds.webp` từ khối mây 3D Bake the clouds over Tổ Ấm. |  |

@@ -32,3 +32,20 @@ test('A shelf points at its new things, and the list of the level leaves out wha
  assert.deepEqual(view.newTabs(tabs,s(done)),[]);assert.match(view.tabRow(tabs,'khach','x','',marked),/nsDotNew/);
  const home=decode(state.plan);assert.match(view.freshSheet(state,home),/data-fresh="goods"/);assert.doesNotMatch(view.freshSheet(done,home),/data-fresh="goods"/);
 });
+
+test('Cached shelf membership keeps the live new marks at every level',()=>{
+ const tabs=Object.keys(view.shelves).concat('kho','@moc','@viet','@le').map(k=>[k]);
+ for(let level=1;level<=15;level++){
+  const state=at(level),o=s(state);
+  const expected=()=>tabs.map(([k])=>k).filter(k=>view.listOf(k,o).some(id=>newItem(state,id)));
+  assert.deepEqual(view.newTabs(tabs,o),expected());
+  for(const id of Object.keys(items))if(newItem(state,id))state.own[id]=1;
+  assert.deepEqual(view.newTabs(tabs,o),[])
+ }
+});
+
+test('Party and Tele purchase controls carry the selected product key',()=>{
+ const state=at(15),{user}=s(state);
+ for(const key of ['neon','galaxy'])assert.ok(view.galaShop(state,user,key).includes('data-do="buyGala" data-id="'+key+'"'));
+ for(const key of ['lotus','prism'])assert.ok(view.portalShop(state,user,key).includes('data-do="equipPortal" data-id="'+key+'"'))
+});

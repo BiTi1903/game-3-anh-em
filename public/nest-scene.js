@@ -1142,7 +1142,12 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // All of the stage, from its front. Not for a camera that is already with the player.
   viewStage(){if(!home.gala||rig.chase)return;api.frameAll({x:ring.x-.6,z:home.gala.z+8.6,y:1.7,yaw:.42,pitch:.4,dist:rig.fits(12.5,9.5)});dirty=3},
   // A sheet covers the home: let it settle, then stop drawing what only moves by itself.
-  hush(on){hushed=on?performance.now()+350:0;dirty=Math.max(dirty,2)},
+  // The catalogue covers the scene immediately. Keep the last picture until
+  // something really changes, and request a fresh picture when it closes.
+  hush(on,catalogue=false){
+   hushed=on?performance.now()+(catalogue?0:350):0;
+   if(!on||!catalogue)dirty=Math.max(dirty,2)
+  },
   // Drawn up by a Tele, or dropped by it. aloft: how that looks at the moment, or null.
   above(spot,o){rig.above(spot,o);fixed=false;shade=true;dirty=3},get overhead(){return rig.high},
   lift,get aloft(){return aloft()},get lifting(){return tele?.way||''},
