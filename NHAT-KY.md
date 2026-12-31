@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 31/12/2026 · Đảo San Hô nhẹ hơn và đậm màu hơn (PR 201)
+
+- Bản vẽ lại ở PR 198 ít lượt vẽ nhưng nặng ở từng điểm ảnh. Đo trên máy không có card đồ họa ở khung 824 x 1830, mức Cao: một hình từ khoảng 770 ms còn khoảng 320 ms, mức Vừa còn khoảng 265 ms. Bản trước PR 198 khoảng 100 ms, chưa tính tranh nền do trình duyệt vẽ.
+- Cách làm: tính màu nước và sương ở đỉnh, mỗi điểm san hô tra hoa văn hai lần thay vì bảy, vẽ món gần trước rồi mới tới cát và nước.
+- Nước và vực đêm đậm hơn, tia nắng bớt trắng, san hô quạt rõ màu.
+- Mức Thấp, luật chơi, giá và mã giữ nguyên.
+- Chưa kiểm tra: tốc độ khung hình trên điện thoại thật.
+
 ## 31/12/2026 · Vẽ lại Đảo Pet cho app Unity (PR 196)
 
 - Dựng lại hẳn hình khối, không giữ dáng cũ. Đồi Cỏ May có cối xay gió và nhà đầu hồi lớn dần thành lâu đài. Đầm Vỏ Ốc có nhà trong vỏ ốc, vòm sò và ngọc. Nhà Lá Thu có nhà trên cây phong rồi chùa mái cong dưới tán. Đài Sao có vòm kính tinh vân, trăng khuyết và vòng hành tinh quay (`island-homes.js`, `island-kit.js`).
