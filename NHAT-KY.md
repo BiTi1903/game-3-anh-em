@@ -5,14 +5,15 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 ## 31/12/2026 · Nâng cấp đồng bộ nút bấm, chuyển cửa sổ trượt mềm và chống bấm trùng toàn game
 
 - **Thiết kế lại hệ nút bấm & chuyển cửa sổ** (`public/moonlit.css`, dùng chung cho cả bản Web lẫn app Unity Skia + V8):
-  - Nút hành động chính (`.go`, `#play`, `#map`, `.wardBuy`, `.yellow`) có chiều sâu, bo góc, viền sáng trên và gờ nổi dưới `3px`; nút phụ Tổ Ấm có viền nổi và gờ dưới `2.5px` đồng bộ.
-  - Phản hồi nhấn: thu nhẹ `scale(0.97)` trong `70 ms` rồi đàn hồi trở lại `110 ms` (chỉ biến đổi `transform` nên giữ nguyên vùng chạm và chạy ở luồng nhanh của `unity/page/move.js`).
-  - Nút đang chọn (`aria-pressed="true"`, `.on`) có viền nhận biết rõ ràng không làm xê dịch các nút bên cạnh; nút khóa/đang xử lý (`:disabled`, `.lock`, `aria-busy="true"`) giữ nguyên độ đọc và chiều rộng.
-  - Cửa sổ và bảng (`dialog#modal`, `.nsSheet`, `.nsDrawer`) mở bằng hiệu ứng trượt mềm `170–180 ms` chỉ dùng `transform` + `opacity`.
+  - Nút hành động chính (`.go`, `.gold`, `.yellow`, `#play`, `#map`, `.wardBuy`) có chiều sâu, bo góc, viền sáng trên và gờ nổi dưới `3px`; nút phụ Tổ Ấm, hộp thoại `#modal`, Đảo Mây/Pet/San Hô và Sảnh Danh Vọng có viền nổi và gờ dưới `2.5px`; nút nguy hiểm/hủy bỏ (`.danger`, `.bad`, `closeParty`, `allowNone`) có viền và gờ san hô; icon SVG trong nút đồng bộ nét bo tròn (`stroke-linecap/linejoin: round`).
+  - Phản hồi nhấn: dùng thuộc tính `scale: 0.97` độc lập (`70 ms` nhấn xuống, `110 ms` đàn hồi) để không ghi đè `transform: translate(...)` của nút định vị trên bản đồ đảo, giữ nguyên vùng chạm và chạy ở luồng nhanh của `unity/page/move.js`.
+  - Nút đang chọn (`aria-pressed="true"`, `aria-selected="true"`, `.on`, `.active`) có viền nhận biết rõ ràng trên mọi màn hình không làm xê dịch các nút bên cạnh; nút khóa/đang xử lý (`:disabled`, `.lock`, `[data-lock]`, `aria-busy="true"`) giữ nguyên độ đọc và chiều rộng.
+  - Cửa sổ và bảng (`dialog#modal:not(.farmView,.islandView,.custom10)`, `.nsSheet`, `.nsDrawer`, `.famePanel`, `#gameChat`, `.carePanel`) mở bằng hiệu ứng trượt mềm `170–180 ms` chỉ dùng `transform` + `opacity`.
   - **Tự giảm hiệu ứng trên máy yếu**: khi `body[data-graphics="speed"]` hoặc `prefers-reduced-motion: reduce`, tắt hoàn toàn animation trượt và đàn hồi, chỉ đổi màu tức thì.
-- **Chống bấm trùng nút mua & nâng cấp**:
-  - `public/nest-taps.js`: thêm khóa chống bấm đúp `380 ms` + `aria-busy="true"` cho các lệnh chi tiêu/nâng cấp (`buy`, `buySkin`, `shineNow`, `levelUp`, `buyGala`, `movePay`, `equipPortal`, `takeRare`, và bước xác nhận mua mẫu nhà), giữ nguyên cơ chế chạm 2 lần của mua dinh thự.
-  - `public/doll.js`: thêm cờ `buying` + `aria-busy="true"` cho `buy` và `wearSet` trong Thời trang để tránh mở chồng hộp thoại xác nhận hoặc bấm mua trùng.
+- **Chống bấm trùng nút mua & nâng cấp toàn game**:
+  - `public/nest-taps.js`: khóa chống bấm đúp `380 ms` + `aria-busy="true"` cho mọi lệnh chi tiêu/nâng cấp Tổ Ấm (giữ nguyên xác nhận 2 chạm của mua dinh thự).
+  - `public/doll.js`: thêm cờ `buying` + `aria-busy="true"` cho `buy` và `wearSet` trong Thời trang.
+  - `public/farm-taps.js` & `public/fish-taps.js`: khóa chống bấm đúp `360 ms` + `aria-busy="true"` cho toàn bộ nút mua, nâng cấp, mở khóa, tiến hóa ở Đảo Mây, Đảo Pet và Đảo San Hô.
 - **Chưa kiểm tra**: cảm giác nhấn, độ mượt trượt bảng và build APK mới trên điện thoại Android thật (app Unity hiện chạy V8 + Skia, chưa bật `com.unity.modules.uielements` nên cần chạy workflow **Unity app** để đóng gói APK mới nhận phần CSS/JS này).
 
 ## 31/12/2026 · Tổ Ấm: chặn rò rỉ bộ nhớ & listener khi chuyển đảo, kiểm tra nhà đầy đồ và không WebGL

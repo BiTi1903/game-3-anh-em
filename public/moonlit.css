@@ -91,43 +91,50 @@ body #modal.custom10 #types10 [data-room=return]{padding-inline:12px}
 @keyframes uiSlideUp{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes uiSlideDrawer{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 
-/* Consistent depth, raised rim, and 70ms press / 110ms spring-back (independent scale: never overrides transform:translate). */
+/* Consistent depth, raised rim, icon alignment, and 70ms press / 110ms spring-back (independent scale: never overrides transform:translate). */
 body :is(#lobby,#modal,#tableGames) button:not(:disabled){
  transition:scale 110ms cubic-bezier(.22,1.35,.36,1),filter 90ms ease-out
 }
 body :is(#lobby,#modal,#tableGames) button:not(:disabled):active{
  scale:.97;filter:brightness(.96);transition-duration:70ms
 }
+body :is(#lobby,#modal,#tableGames) button svg{
+ stroke-linecap:round;stroke-linejoin:round;flex-shrink:0
+}
 /* Primary honey-gold action buttons: crisp top highlight + 3px raised bottom lip. */
-body :is(.nest button.go,.nest .nsActs button.go,#modal button.yellow,#modal.custom10 .wardBuy button:last-child:not(:disabled),#lobby #map,#lobby #play:not([data-act=create],[data-act=wait])){
+body :is(.nest button.go,.nest .nsActs button.go,#modal button.yellow,#modal button.gold,.skyFarm button.gold,.reef button.gold,#modal.custom10 .wardBuy button:last-child:not(:disabled),#lobby #map,#lobby #play:not([data-act=create],[data-act=wait])){
  box-shadow:inset 0 1.5px 0 #fff7d6,inset 0 0 0 1.5px #f5c969,0 3px 0 #9b5a1e,0 5px 12px #1928413d
 }
-/* Secondary Nest & modal buttons: subtle rim and depth without shifting layout. */
-body .nest :is(.nsSide,.nsBack,.nsHead,.nsShoot,.nsActs) button:not(.go):not(:disabled){
- box-shadow:inset 0 1px 0 #ffffffc0,inset 0 0 0 1.5px #3d2c7a26,0 2.5px 0 #261a522e
+/* Secondary Nest, island & modal buttons: subtle rim and depth without shifting layout. */
+body :is(.nest :is(.nsSide,.nsBack,.nsHead,.nsShoot,.nsActs),#modal :is(footer,.farmTools,.reefNav),.famePanel header) button:not(.go):not(.gold):not(.yellow):not(:disabled){
+ box-shadow:inset 0 1px 0 #ffffffb8,inset 0 0 0 1.5px #3d2c7a26,0 2.5px 0 #261a522e
 }
-/* Clear active/selected indicator without moving neighbouring tabs or buttons. */
-body .nest :is(.nsDock,.nsTabs,.nsSide,.nsScope) button:is([aria-pressed=true],.on):not(:disabled){
+/* Destructive / coral action buttons. */
+body :is(.nest,#modal,#tableGames) button:is(.danger,.bad,[data-do=closeParty],[data-do=allowNone]):not(:disabled){
+ box-shadow:inset 0 1px 0 #ffd7d2,inset 0 0 0 1.5px #d95d53,0 3px 0 #7f2923
+}
+/* Clear active/selected indicator across all screens without moving neighbouring tabs or buttons. */
+body :is(.nest :is(.nsDock,.nsTabs,.nsSide,.nsScope),#modal :is(.nurseryTabs,.farmTabs,nav),#tableGames :is(.reefTabs,.fameTabs,nav)) button:is([aria-pressed=true],[aria-selected=true],.on,.active):not(:disabled){
  box-shadow:inset 0 0 0 2px #ffd875,0 0 0 2px #11675f59,0 2px 6px #19284133
 }
 /* Locked & busy (anti-double-tap) states stay legible and preserve width. */
 body :is(#lobby,#modal,#tableGames) button[aria-busy=true]{
  pointer-events:none;filter:saturate(.8) brightness(.96)
 }
-body .nest button:is(.lock,:disabled),body #modal button:disabled{
+body :is(.nest,#modal,#tableGames) button:is(.lock,[data-lock],:disabled){
  box-shadow:inset 0 0 0 1.5px #19284129
 }
-/* Soft slide transitions for popup modals, sheets and drawers (transform + opacity only, 180ms). */
+/* Soft slide transitions for popup modals, sheets, chat and drawers (transform + opacity only, 170-180ms). */
 body dialog#modal[open]:not(.farmView,.islandView,.custom10){animation:uiSlideUp 180ms cubic-bezier(.22,1,.36,1)}
-body .nest .nsVeil:not([hidden]) .nsSheet{animation:uiSlideUp 180ms cubic-bezier(.22,1,.36,1)}
-body .nest .nsDrawer:not([hidden]){animation:uiSlideDrawer 170ms cubic-bezier(.22,1,.36,1)}
+body :is(.nest .nsVeil:not([hidden]) .nsSheet,.famePanel,#gameChat:not([hidden])){animation:uiSlideUp 180ms cubic-bezier(.22,1,.36,1)}
+body :is(.nest .nsDrawer:not([hidden]),.carePanel:not([hidden])){animation:uiSlideDrawer 170ms cubic-bezier(.22,1,.36,1)}
 
 /* Weak devices (low graphics = speed) & reduced-motion: disable animations, keep instant colour feedback. */
 body[data-graphics=speed] :is(#lobby,#modal,#tableGames) button:not(:disabled){transition:none}
 body[data-graphics=speed] :is(#lobby,#modal,#tableGames) button:not(:disabled):active{scale:1;filter:brightness(.92)}
-body[data-graphics=speed] :is(dialog#modal[open],.nest .nsVeil:not([hidden]) .nsSheet,.nest .nsDrawer:not([hidden])){animation:none}
+body[data-graphics=speed] :is(dialog#modal[open],.nest .nsVeil:not([hidden]) .nsSheet,.nest .nsDrawer:not([hidden]),.famePanel,#gameChat,.carePanel){animation:none}
 @media (prefers-reduced-motion:reduce){
  body :is(#lobby,#modal,#tableGames) button:not(:disabled){transition:none}
  body :is(#lobby,#modal,#tableGames) button:not(:disabled):active{scale:1;filter:brightness(.92)}
- body :is(dialog#modal[open],.nest .nsVeil:not([hidden]) .nsSheet,.nest .nsDrawer:not([hidden])){animation:none}
+ body :is(dialog#modal[open],.nest .nsVeil:not([hidden]) .nsSheet,.nest .nsDrawer:not([hidden]),.famePanel,#gameChat,.carePanel){animation:none}
 }

@@ -21,11 +21,19 @@ export function farmTaps(app){
   else if(op==='mastery'){popup.close();voice('greet',n);notice(eggName(n,names[n],true)+' · '+masteryNames[ui.f.mastery[n]])}
   else construction();
  }
+ const farmSpend=new Set(['pot','oven','upgrade','research','mastery','upgradeBuild','expand','unlock','build','awaken','confirmAwaken']);
+ let farmSpentAt=0,farmSpentKey='';
  root.onclick=e=>{
-  const b=e.target.closest('[data-farm]');if(!b||b.disabled)return;
+  const b=e.target.closest('[data-farm]');if(!b||b.disabled||b.getAttribute('aria-busy')==='true')return;
   $('.farmNotice').hidden=true;
   ui.pendingOuting=null;
   let op=b.dataset.farm,n=+b.dataset.index;
+  if(farmSpend.has(op)){
+   const now=performance.now(),key=op+':'+n;
+   if(farmSpentKey===key&&now-farmSpentAt<360)return;
+   farmSpentKey=key;farmSpentAt=now;b.setAttribute('aria-busy','true');
+   setTimeout(()=>{if(b.isConnected)b.removeAttribute('aria-busy')},340)
+  }
   if(e.timeStamp<ui.calm&&['meal','feedAll','feedPlan','evolveFeed','askLevel'].includes(op))return;
   if(op==='exit'||op==='back'){back();return}
   if(op==='tab'&&(b.dataset.lock||!unlocked(n))){tone('error');notice(b.dataset.lock||lockReason(n));return}
