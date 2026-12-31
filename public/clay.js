@@ -143,7 +143,8 @@ export function clay(quality=1,mapped=false,balls=false){
   g.translate(x,y,z);solid(g,color,m)
  }
  function hoop(x,y,z,r,t,color,m,flat=false,seg=24){
-  surface(round(seg),6,(u,v,o)=>{
+  // A thin wire needs no round section.
+  surface(round(seg),t<.032?4:6,(u,v,o)=>{
    const a=u*tau,b=v*tau,k=r+t*Math.cos(b);
    if(flat)o.set(x+k*Math.sin(a),y-t*Math.sin(b),z+k*Math.cos(a));
    else o.set(x+k*Math.cos(a),y+k*Math.sin(a),z-t*Math.sin(b))
@@ -193,7 +194,7 @@ export function clay(quality=1,mapped=false,balls=false){
   let y0=1e9,y1=-1e9;for(const [,y,,r] of puffs){y0=Math.min(y0,y-r*.8);y1=Math.max(y1,y+r*.8)}
   const a=tone(low),b=tone(high);
   puffs.forEach(([x,y,z,r],i)=>{
-   const count=Math.min(110,Math.max(12,Math.round(34*(r/.33)**1.7))),size=Math.max(.045,Math.min(.15,.07+.1*r));
+   const count=Math.min(84,Math.max(9,Math.round(25*(r/.33)**1.7))),size=Math.max(.05,Math.min(.17,.082+.115*r));
    for(let k=0;k<count;k++){
     const h=1-1.55*(k+.5)/count,q=Math.sqrt(1-h*h),w=k*2.39996+i,ox=q*Math.sin(w),oz=q*Math.cos(w);
     if(oz<-.55&&h<.5)continue;
@@ -203,12 +204,6 @@ export function clay(quality=1,mapped=false,balls=false){
     leafAt(lx,ly,lz,ox,h,oz,size*(.75+.5*own),w*3,leafInk,m)
    }
   })
- }
- function needles(y,h,r,color,m,lobes){
-  const count=lobes*4;for(let row=0;row<2;row++)for(let k=0;k<count;k++){
-   const w=(k+row*.5)/count*tau,f=row?.68:.97;if(Math.cos(w)<-.5)continue;const lx=r*f*Math.sin(w),lz=r*f*Math.cos(w),ly=y+h*(row?.36:.09);
-   p.set(lx,ly,lz);leafInk.copy(painter(color)(p,0,0)).multiplyScalar(1.05+.4*((k*.618)%1));leafAt(lx,ly,lz,Math.sin(w),-.2,Math.cos(w),.085+.03*((k*.37)%1),w,leafInk,m)
-  }
  }
  // `look` names the material: true is a plain glow, and see clay-looks.js.
  function mesh(parent,look=false){
@@ -220,5 +215,5 @@ export function clay(quality=1,mapped=false,balls=false){
   const m=new T.Mesh(g,clayLook(look===true?'glow':look||'clay'));
   parent.add(m);return m
  }
- return {surface,ball,lathe,tube,solid,plank,box,arch,hoop,skirt,crown,foliage,needles,mesh}
+ return {surface,ball,lathe,tube,solid,plank,box,arch,hoop,skirt,crown,foliage,mesh}
 }

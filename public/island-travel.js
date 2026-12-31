@@ -1,6 +1,7 @@
 import * as T from './three.module.min.js';
 import {terraces,palaceZ,groundAt} from './island-realm.js';
 import {islets} from './island-grand.js';
+import {crags} from './island-wilds.js';
 
 // What moves outside an island from rank 3 on. All travellers are one mesh, and
 // the graphics chip carries each one along its own way.
@@ -214,8 +215,8 @@ export function shield(index,rank,rx,rz){
  for(const [share,z] of islets.slice(0,rank>3?2:1))block([[.8,-.56],[.8,-.05],[.3,-.05],[.26,1.3],[.01,1.35]],share*rx,z);
  // The trees around the back, as islandModel() plants them.
  for(const s of sides)for(const [x,z] of [[.56,-.76],[.74,-.56],[.85,-.36]])block([[.1,0],[.48,.45],[.48,1.1],[.24,1.5],[.01,1.75]].map(([r,y])=>[r,y+groundAt(rank,x,z)]),s*x*rx,z*rz);
- // The palm islets behind an island on the sea, see islandModel().
- if(rank<5)for(const [x,z] of [[-.52,-6.5],[.6,-6.8]])block([[.5,-.56],[.1,-.46],[.08,.1],[.42,.14],[.3,.5],[.01,.6]],x*rx,z);
+ // The rocks behind an island on the sea, see island-wilds.js.
+ if(rank<5)for(const [share,x,z,r,h] of crags(index,rank))block([[1.08*r,-.56],[.9*r,h-.1],[.7*r,h+.12],[.01,h+.14]],share*rx+x,z*rz/3.36,1,.84);
  if(rank<5)block([[60,-.565],[0,-.565]],0,0);
  const g=new T.BufferGeometry();
  g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setIndex(idx);

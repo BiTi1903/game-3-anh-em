@@ -56,11 +56,11 @@ float skyAt(vec3 p,vec3 n){
 const detail={
  land:`float grit=puffs(vAt*26.)*.6+puffs(vAt*61.)*.4;diffuseColor.rgb*=.9+.2*grit;`,
  cliff:`
- vec3 q=vAt*vec3(4.6,6.4,4.6)+1.1*puffs(vAt*1.9);vec3 base=floor(q),own=vec3(0.);float near=9.,next=9.;
+ vec3 q=vAt*vec3(2.9,3.3,2.9)+1.1*puffs(vAt*1.9);vec3 base=floor(q),own=vec3(0.);float near=9.,next=9.;
  for(int i=0;i<8;i++){float k=float(i);vec3 c=base+vec3(mod(k,2.),mod(floor(k*.5),2.),floor(k*.25))-step(fract(q),vec3(.5));vec3 h=vec3(hash3(c),hash3(c+7.),hash3(c+19.));
   vec3 o=c+h-q;float d=dot(o,o);if(d<near){next=near;near=d;own=h;}else next=min(next,d);}
  float split=smoothstep(.0,.16,next-near),layers=puffs(vec3(vAt.x*1.4,vAt.y*21.,vAt.z*1.4)),grain=puffs(vAt*34.);
- diffuseColor.rgb*=(.78+.36*own.x)*(.62+.38*split)*(.84+.2*layers)*(.9+.2*grain);
+ diffuseColor.rgb*=(.82+.3*own.x)*(.74+.26*split)*(.8+.3*layers)*(.92+.16*grain);
  normal=normalize(normal+(viewMatrix*vec4(own-.5,0.)).xyz*.8);bump=.012*split+.006*layers;`,
  stone:`
  vec2 wall=vMapUv*vec2(4.,9.);float course=floor(wall.y);wall.x+=.5*mod(course,2.);
@@ -85,10 +85,10 @@ const detail={
  if(facing<.1+.42*own&&lit>.5)discard;
  float vein=smoothstep(.0,.35,next-near);
  float rib=smoothstep(.0,.1,abs(way.x+way.y*.5));
- diffuseColor.rgb*=(.56+.62*own)*(.72+.32*vein)*(.88+.14*rib)*(1.-.35*clamp(way.y+.2,0.,.6));
+ diffuseColor.rgb*=(.74+.36*own)*(.84+.18*vein)*(.92+.1*rib)*(1.-.35*clamp(way.y+.2,0.,.6));
  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.22,1.16,.8),smoothstep(.6,1.,own)*vein);
  vec3 lean=vec3(own,fract(own*13.),fract(own*37.))-.5;
- normal=normalize(normal+(viewMatrix*vec4(lean*1.3-way*.35,0.)).xyz);`,
+ normal=normalize(normal+(viewMatrix*vec4(lean*.85-way*.25,0.)).xyz);`,
  blade:`diffuseColor.rgb*=.9+.2*puffs(vAt*9.);`,
  gold:`float grit=puffs(vAt*40.);bump=.002*grit;`,
  rail:`
@@ -128,15 +128,16 @@ const seat=(shader,round)=>{
 };
 const bright={
  lamp:' vec3 rim=normalize(vLean);outgoingLight=mix(outgoingLight*outgoingLight*.92,outgoingLight*1.06,smoothstep(.0,.8,rim.z));',
- fall:` float drop=puffs(vec3(vUv.x*15.,vUv.y*1.5,2.))*.55+puffs(vec3(vUv.x*37.,vUv.y*3.2,5.))*.45,foam=puffs(vec3(vUv*vec2(9.,5.),9.));
+ fall:` float drop=puffs(vec3(vUv.x*15.,vUv.y*1.5-breeze*1.9,2.))*.55+puffs(vec3(vUv.x*37.,vUv.y*3.2-breeze*3.4,5.))*.45,foam=puffs(vec3(vUv.x*9.,vUv.y*5.-breeze*2.6,9.));
  outgoingLight=mix(outgoingLight*vec3(.62,.82,.94),vec3(1.02),smoothstep(.34,.66,drop+.18*(foam-.5)));`
 };
 function brightLook(name){
  const look=new T.MeshBasicMaterial({vertexColors:true});
  look.name=name;if(name==='fall')look.defines={USE_UV:''};
  look.onBeforeCompile=shader=>{
+  if(name==='fall')shader.uniforms.breeze=breeze;
   shader.vertexShader='varying vec3 vLean;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vLean=normalMatrix*normal;');
-  shader.fragmentShader='varying vec3 vLean;\n'+shader.fragmentShader.replace('void main() {',noise+'\nvoid main() {').replace('#include <opaque_fragment>',bright[name]+'\n #include <opaque_fragment>')
+  shader.fragmentShader='varying vec3 vLean;\n'+(name==='fall'?'uniform float breeze;\n':'')+shader.fragmentShader.replace('void main() {',noise+'\nvoid main() {').replace('#include <opaque_fragment>',bright[name]+'\n #include <opaque_fragment>')
  };
  look.customProgramCacheKey=()=>'island-'+name;
  return look

@@ -116,7 +116,8 @@ export function seaLook(index,rx,rz,spots=[]){
  vec2 at=vSpot.xz;float t=breeze;
  // How far the shore is: the coast of pet-islands.js, or the nearest islet.
  vec2 share=at/coast;float turn=atan(share.x,share.y),edge=1.+.011*sin(3.*turn+.8)+.011*sin(5.*turn+2.1)+.006*sin(11.*turn);
- float far=(length(share)/edge-1.115)*min(coast.x,coast.y);
+ // Sand runs out between the headlands, see islandModel().
+ float cove=.5+.5*sin(2.*turn+.6)*cos(3.*turn-.4),far=(length(share)/edge-1.045-.1*cove)*min(coast.x,coast.y);
  far=min(far,min(min(length(at-spotA.xy)-spotA.z,length(at-spotB.xy)-spotB.z),min(length(at-spotC.xy)-spotC.z,length(at-spotD.xy)-spotD.z)));
 `+water,
  'uniform vec3 deep,open,shallow,foam,mirror,glint,sunWay,spotA,spotB,spotC,spotD;uniform vec2 coast;uniform float night,clear;\n')

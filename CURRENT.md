@@ -60,7 +60,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
-- Đảo Pet: vẽ lại bốn đảo và bản đồ cho app Unity và máy có card đồ họa: bóng nắng thật, biển động, thác có sương, cây cỏ theo gió, mỗi đảo một không khí riêng, vật bay mới (PR 196, chờ chủ game xem trước khi gộp). Chưa đo FPS trên điện thoại thật. Tiếp theo là Đảo San Hô rồi Đảo Mây, mỗi đảo một pull request.
+- Đảo Pet: dựng lại nhà, cây, núi, thác của bốn đảo ở cả năm cấp, thêm bóng nắng thật, biển động, cây cỏ theo gió, mỗi đảo một không khí riêng (PR 196, chờ chủ game xem trước khi gộp). Chưa đo FPS trên điện thoại thật. Tiếp theo là Đảo San Hô rồi Đảo Mây, mỗi đảo một pull request.
 - Đăng nhập, tạo nhân vật, sảnh và Thời trang vẽ lại theo tông tím vàng, cảnh dựng bằng Blender, cả bản web và app (PR 194). Mẫu quần áo chưa vẽ lại. Chưa thử trên điện thoại thật.
 - Báo cáo và chặn người chơi, mục Báo cáo trong admin, bản Google Play nhắm Android 16 không có Tiến lên và cửa hàng nạp (PR 186). Chưa thử trên điện thoại thật.
 - Tổ Ấm: sửa theo báo cáo hiệu suất, góc Tổng quát đứng yên nhẹ hơn khoảng bốn lần trên máy không có card đồ họa, ngắm thú và Ngắm trời giữ 20 khung mỗi giây, thú xa nhẹ hơn trên card đồ họa (PR 184). Chưa thử trên điện thoại thật.
