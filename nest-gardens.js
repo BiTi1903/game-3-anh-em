@@ -1,8 +1,8 @@
-import {table} from './numbers.js?v=76dbd94e63f7';
-import {items} from './nest-data.js?v=76dbd94e63f7';
-import {addItem,lotOf,placed,roomsOf} from './nest-rules.js?v=76dbd94e63f7';
-import {trouble} from './nest-hands.js?v=76dbd94e63f7';
-import {yardMap,yardPath} from './nest-ways.js?v=76dbd94e63f7';
+import {table} from './numbers.js?v=237cbc6f3fae';
+import {items} from './nest-data.js?v=237cbc6f3fae';
+import {addItem,lotOf,placed,roomsOf} from './nest-rules.js?v=237cbc6f3fae';
+import {trouble} from './nest-hands.js?v=237cbc6f3fae';
+import {yardMap,yardPath} from './nest-ways.js?v=237cbc6f3fae';
 // Corners of a garden that come as one: which pieces, how they stand to each other and
 // a free place in the yard for them. Nothing that is there is ever moved.
 // Pieces: [id, x, z, turn]. The front looks at +z. `side`: before or behind the house.

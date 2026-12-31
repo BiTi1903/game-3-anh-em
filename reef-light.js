@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=76dbd94e63f7';
+import * as T from './three.module.min.js?v=237cbc6f3fae';
 
 // The water of Đảo San Hô: its colours in five seas and three hours of the day, and the
 // ways to draw the open sea, the sand, all that grows, the shadows of the fish, sunbeams,
