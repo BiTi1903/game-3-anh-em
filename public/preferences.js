@@ -11,6 +11,8 @@ const sliders={
 export const deviceFields=['graphics','shadows','edges'];
 // The three picture levels and the pace that goes with each.
 export const frameRates={speed:30,balanced:60,detail:90};
+// The Unity app keeps the screen at 60 or 120 pictures a second. 90 would come unevenly there, and that looks like a stutter.
+export const paceOf=level=>globalThis.anh3Unity?Math.min(60,frameRates[level]):frameRates[level];
 export const levels=['auto','speed','balanced','detail'],shadowChoices=['auto','off','low','mid','high'],edgeChoices=['auto','off','mid','high'];
 const ranks=['speed','balanced','detail'];
 // Scenes read the picture from the page: render.js, the style sheets and the 2D games.
@@ -75,8 +77,8 @@ export function preferences({user,offline,act,panel,modal,save,refresh,tone,toas
   const own=values.includes(user[name])?user[name]:'auto';
   return `<b id="pick-${name}">${title}</b><div class="picks" role="group" aria-labelledby="pick-${name}">`+values.map((v,i)=>`<button data-act="${name}" data-id="${i}" aria-pressed="${own===v}" class="${own===v?'blue':'light'}">${names[i]}${notes[i]?`<i>${notes[i]}</i>`:''}</button>`).join('')+'</div>'
  }
- const mode=preset(document.body.dataset.graphics),fps=frameRates[mode];
- const quality=row('graphics','Chất lượng hình ảnh',levels,['Tự động','Thấp','Vừa','Cao'],['theo máy',...ranks.map(k=>frameRates[k]+' FPS')])+
+ const mode=preset(document.body.dataset.graphics),fps=paceOf(mode);
+ const quality=row('graphics','Chất lượng hình ảnh',levels,['Tự động','Thấp','Vừa','Cao'],['theo máy',...ranks.map(k=>paceOf(k)+' FPS')])+
   '<small>Đang dùng mức '+['Thấp','Vừa','Cao'][ranks.indexOf(mode)]+', tối đa '+fps+' FPS.'+(fps>60?' Màn hình 60 Hz chỉ hiện được 60 FPS.':'')+'</small>'+
   row('shadows','Bóng đổ',shadowChoices,['Tự động','Tắt','Thấp','Vừa','Cao'])+'<small>Bóng nắng ở Tổ Ấm và Sảnh Danh Vọng.</small>'+
   row('edges','Khử răng cưa',edgeChoices,['Tự động','Tắt','Vừa','Cao'])+'<small>Mức Cao cho viền mịn nhất nhưng nặng máy hơn. Tự động là theo mức hình ảnh.</small>';

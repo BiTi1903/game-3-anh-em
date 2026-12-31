@@ -148,7 +148,7 @@ public sealed class App : MonoBehaviour
         if (page == null) return; Watch(); Fingers();
         // The screen must not wait for a long message, so only a part of every picture goes into hearing. A home that opens is
         // told in one long breath behind its door: then it may take more.
-        double began = Time.realtimeSinceStartupAsDouble; if (said.IsEmpty) quiet = began; double until = began + (test != null ? .03 : began - quiet > .3 ? .024 : tact * .00045); bool fresh = false; var clock = System.Diagnostics.Stopwatch.StartNew();
+        double began = Time.realtimeSinceStartupAsDouble; if (heardTo == 0 && Interlocked.Read(ref unheard) < 1 << 18) quiet = began; double until = began + (test != null ? .03 : began - quiet > .3 ? .024 : tact * .00045); bool fresh = false; var clock = System.Diagnostics.Stopwatch.StartNew();
         int shown = test == null && tact < 10 && !asks && said.Count < 4 && Interlocked.Read(ref unheard) < 1 << 20 ? Time.frameCount - 2 : int.MaxValue;
         while (said.TryPeek(out Word m) && m.of <= shown && page.Came(m.lent))
         {

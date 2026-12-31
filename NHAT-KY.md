@@ -5,7 +5,7 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 ## 31/12/2026 · App Unity hết khựng khi chạm và vuốt (PR 192)
 
 - Mỗi lần chạm, app tính lại kiểu dáng của cả trang, khoảng 160 ms một lần. Giờ chỉ những phần tử có luật CSS thật sự đổi theo cú chạm mới được tính lại (`spots` trong `unity/page/select.js`). Giá trị như `--drawer` truyền xuống cả cây mà không bắt mọi phần tử tính lại (`carried` trong `style.js`).
-- Bỏ `OnDemandRendering`: trên Android, Unity đứng thêm khoảng 0,25 giây mỗi lần đổi số hình, tức là ở mọi cú chạm đầu sau khi màn hình đứng yên. App giờ chạy đều một nhịp, xin màn hình 120 hoặc 60 Hz để cảnh 3D 60 hình mỗi giây ra đều (`Rhythm.cs`, `quick` trong `GameActivity.java`).
+- Bỏ `OnDemandRendering`: trên Android, Unity đứng thêm khoảng 0,25 giây mỗi lần đổi số hình, tức là ở mọi cú chạm đầu sau khi màn hình đứng yên. App giờ chạy đều một nhịp, xin màn hình 120 hoặc 60 Hz để cảnh 3D 60 hình mỗi giây ra đều (`Rhythm.cs`, `quick` trong `GameActivity.java`). Vì vậy mức Cao trong app là 60 FPS thay cho 90 (`paceOf` trong `preferences.js`), bản web vẫn 90.
 - Chữ và nút được tô bằng nhiều nhân cùng lúc, bỏ qua nhóm không chạm ô đang tô, hình lớn được thu nhỏ sẵn lúc tải.
 - Tranh vẽ trên canvas đi thẳng từ bút vẽ sang Unity (`lend`), luật chơi không phải chờ. Tin dài của cảnh 3D được nghe từng phần qua nhiều hình. Mọi kiểu vẽ được chuẩn bị sau màn mở đầu.
 - Sửa lỗi có chỗ bấm không ăn: ngón tay trúng phần `::before` hoặc `::after` nằm trên nút thì app báo lỗi và bỏ cú bấm.

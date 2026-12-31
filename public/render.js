@@ -2,7 +2,7 @@ import {timed} from './frame-meter.js';
 import * as T from './three.module.min.js';
 import {unityPort,unityRenderer} from './unity-view.js';
 
-import {frameRates,preset} from './preferences.js';
+import {paceOf,preset} from './preferences.js';
 
 export function lowPower(){
  const mode=globalThis.document?.body?.dataset?.graphics;
@@ -80,7 +80,7 @@ export function constrained(){return lowPower()||softwareDriver()}
 // Each picture level has its own pace. frameBudget only goes above 60 when the
 // screen is faster than that and the device has time to spare.
 export function highRefreshCap(){
- const pace=frameRates[preset(pick('graphics'))];
+ const pace=paceOf(preset(pick('graphics')));
  return pace>60&&(typeof globalThis.document?.createElement!=='function'||softwareDriver())?60:pace
 }
 // Firefox and private modes may hide the debug extension, yet still name a
