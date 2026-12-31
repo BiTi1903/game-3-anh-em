@@ -1,5 +1,5 @@
 // Top and bottom IDs are independent. Both follow the same rig as everyday clothes.
-import {formalColors as palette} from './garment-colors.js?v=c8cc55aee686';
+import {formalColors as palette} from './garment-colors.js?v=32f6b3b0cc66';
 export function collectionOutfit(look,body,head,limbs,kit){
  const {ball,bar,ring,box,cyl,jewel,star}=kit;
  const pair=[-1,1],coat=look[21]-21,lower=look[23]-20;

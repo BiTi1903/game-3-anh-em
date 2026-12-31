@@ -1,7 +1,7 @@
-import {locationOf} from './farm.js?v=c8cc55aee686';
-import {group} from './models.js?v=c8cc55aee686';
-import {groundAt,footOf} from './island-realm.js?v=c8cc55aee686';
-import {clay,grade,place,tilt} from './clay.js?v=c8cc55aee686';
+import {locationOf} from './farm.js?v=32f6b3b0cc66';
+import {group} from './models.js?v=32f6b3b0cc66';
+import {groundAt,footOf} from './island-realm.js?v=32f6b3b0cc66';
+import {clay,grade,place,tilt} from './clay.js?v=32f6b3b0cc66';
 
 // Perimeter plots are distributed around the cove so the first four are
 // still usable before the later rings of building rights are unlocked.

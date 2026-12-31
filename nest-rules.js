@@ -1,15 +1,15 @@
-import {openSky} from './nest-weather.js?v=c8cc55aee686';
-import {allowed,isShare,mostAllowed,shareOf} from './nest-share.js?v=c8cc55aee686';
-import {galas,paidGala,standAt} from './nest-galas.js?v=c8cc55aee686';
-import {isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,squares,levels,jobs,shine,moving,cosy,rooms as roomKinds,rails} from './nest-data.js?v=c8cc55aee686';
-import {vipAllowed} from './nest-vip.js?v=c8cc55aee686';
-import {fairLadder,isPrize} from './nest-ladder.js?v=c8cc55aee686';
-import {findsOf,validFinds} from './nest-finds.js?v=c8cc55aee686';
-import {manors,isManor,renewals,laterFor} from './nest-manors.js?v=c8cc55aee686';
-import {isSong} from './nest-songs.js?v=c8cc55aee686';
-import {areasOf,decodePath,laneGift,pathAt,paths} from './nest-paths.js?v=c8cc55aee686';
-import {cell,edge,int,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted,frontOf} from './nest-plan.js?v=c8cc55aee686';
-export {cell,edge,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js?v=c8cc55aee686';
+import {openSky} from './nest-weather.js?v=32f6b3b0cc66';
+import {allowed,isShare,mostAllowed,shareOf} from './nest-share.js?v=32f6b3b0cc66';
+import {galas,paidGala,standAt} from './nest-galas.js?v=32f6b3b0cc66';
+import {isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,squares,levels,jobs,shine,moving,cosy,rooms as roomKinds,rails} from './nest-data.js?v=32f6b3b0cc66';
+import {vipAllowed} from './nest-vip.js?v=32f6b3b0cc66';
+import {fairLadder,isPrize} from './nest-ladder.js?v=32f6b3b0cc66';
+import {findsOf,validFinds} from './nest-finds.js?v=32f6b3b0cc66';
+import {manors,isManor,renewals,laterFor} from './nest-manors.js?v=32f6b3b0cc66';
+import {isSong} from './nest-songs.js?v=32f6b3b0cc66';
+import {areasOf,decodePath,laneGift,pathAt,paths} from './nest-paths.js?v=32f6b3b0cc66';
+import {cell,edge,int,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted,frontOf} from './nest-plan.js?v=32f6b3b0cc66';
+export {cell,edge,lotOf,emptyHome,addItem,setWall,setTile,encode,draft,placed,freeSkin,usedIn,bySquare,counted} from './nest-plan.js?v=32f6b3b0cc66';
 // The rules of Tổ Ấm without any drawing: the plan of a home, what the player
 // owns and how cosy a home is. The server uses validNest, so nothing here may
 // touch the page. How a guest judges a room is in nest-orders.js.

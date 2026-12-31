@@ -1,7 +1,7 @@
-import * as T from './three.module.min.js?v=c8cc55aee686';
-import {group} from './models.js?v=c8cc55aee686';
-import {clay,grade,place,tilt} from './clay.js?v=c8cc55aee686';
-import {gold,kit,pearl,sides,wood} from './island-kit.js?v=c8cc55aee686';
+import * as T from './three.module.min.js?v=32f6b3b0cc66';
+import {group} from './models.js?v=32f6b3b0cc66';
+import {clay,grade,place,tilt} from './clay.js?v=32f6b3b0cc66';
+import {gold,kit,pearl,sides,wood} from './island-kit.js?v=32f6b3b0cc66';
 
 // The home of every island, from a cottage at rank 1 to a palace at rank 5. Each island
 // builds in its own way: a windmill farm that turns into a storybook castle, a village of

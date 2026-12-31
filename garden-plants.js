@@ -1,4 +1,4 @@
-import {clay,mix} from './garden-clay.js?v=c8cc55aee686';
+import {clay,mix} from './garden-clay.js?v=32f6b3b0cc66';
 
 // The pots with their faces and the fifteen crops of Đảo Mây in 3D, one shape for each age.
 // The soil lies at y=.4. A ripe crop shows its fruit larger than life, so that it is known at a glance.

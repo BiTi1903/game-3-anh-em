@@ -1,12 +1,12 @@
 // The grand homes on the page: the sheet that shows them, a walk around one on the
 // player's own land before paying, buying it and putting it up.
-import {manors,isManor,laterFor} from './nest-manors.js?v=c8cc55aee686';
-import {bySquare,decode,encode,storePieces} from './nest-rules.js?v=c8cc55aee686';
-import {openSky} from './nest-weather.js?v=c8cc55aee686';
-import {idleSlot} from './render-idle.js?v=c8cc55aee686';
-import * as view from './nest-view.js?v=c8cc55aee686';
-import {icon} from './nest-view.js?v=c8cc55aee686';
-import {lacks,tag} from './nest-price.js?v=c8cc55aee686';
+import {manors,isManor,laterFor} from './nest-manors.js?v=32f6b3b0cc66';
+import {bySquare,decode,encode,storePieces} from './nest-rules.js?v=32f6b3b0cc66';
+import {openSky} from './nest-weather.js?v=32f6b3b0cc66';
+import {idleSlot} from './render-idle.js?v=32f6b3b0cc66';
+import * as view from './nest-view.js?v=32f6b3b0cc66';
+import {icon} from './nest-view.js?v=32f6b3b0cc66';
+import {lacks,tag} from './nest-price.js?v=32f6b3b0cc66';
 
 export function nestGrand(app){
  const {ui,user,box,find,tone,toast,keep,done,adopt,count,pay,bar,drawer,drop,setMode,openSheet,shut,layout,mine}=app;
@@ -17,6 +17,7 @@ export function nestGrand(app){
  // the look at it opens without a wait.
  const spare=idleSlot(),planFor=(id,level)=>decode({...manors[id].plan,g:ui.home.ground},{level});
  function unpack(id){
+  spare.cancel();
   let list=null,home=null,steps=null;const next=()=>spare.schedule(()=>{
    if(!ui.alive||ui.sheetName!=='manor'||find('.nsSheet').dataset.manor!==id)return;
    const level=Math.max(ui.level,manors[id].level);home||=planFor(id,level);
@@ -31,7 +32,8 @@ export function nestGrand(app){
  // One purchase brings the plan, every finish in it and every piece that stands there.
  function buyManor(id,button,ask='Chạm lần nữa để mua'){
   const m=manors[id];if(!isManor(id)||owns(id)||m.level>ui.state.level)return;
-  if(!lacks(m,user)&&button?.dataset.sure!=='1'){if(button){button.dataset.sure='1';button.textContent=ask}return}
+  if(!lacks(m,user)&&button?.dataset.sure!=='1'){if(button){button.dataset.sure='1';button.dataset.sureAt=String(performance.now());button.textContent=ask}return}
+  if(button&&performance.now()-Number(button.dataset.sureAt||0)<350)return;
   if(!pay(m))return;
   ui.state.manors.push(id);ui.state.renewed.push(...laterFor(id));
   for(const [k,n] of Object.entries(m.own))ui.state.own[k]=(ui.state.own[k]||0)+n;
@@ -45,7 +47,8 @@ export function nestGrand(app){
  function raiseManor(id,button){
   if(!owns(id)||!mine())return;
   const m=manors[id],free=ui.state.saves.indexOf(null);
-  if(free<0&&button?.dataset.sure!=='1'){if(button){button.dataset.sure='1';button.textContent='Thay nhà đang ở?'}return}
+  if(free<0&&button?.dataset.sure!=='1'){if(button){button.dataset.sure='1';button.dataset.sureAt=String(performance.now());button.textContent='Thay nhà đang ở?'}return}
+  if(free<0&&button&&performance.now()-Number(button.dataset.sureAt||0)<350)return;
   endTry();drop();
   if(free>=0)ui.state.saves[free]={name:'Nhà trước '+m.name.toLowerCase(),plan:JSON.parse(ui.last)};
   const old=decode(JSON.parse(ui.last),{level:ui.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts}),next=decode(m.plan,{level:ui.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts});
@@ -59,6 +62,7 @@ export function nestGrand(app){
  let trying=null;
  function tryManor(id){
   const m=manors[id];if(!isManor(id)||trying)return;
+  spare.cancel();
   ui.scene.answer();
   app.putBack();
   shut();drop();ui.outing.cut();ui.scene.leave();ui.scene.live(false,false);trying={id,out:true,night:false};ui.shooting='try';box.classList.add('shooting');ui.scene.grid(false);
@@ -77,6 +81,7 @@ export function nestGrand(app){
  }
  function endTry(){
   if(!trying)return false;
+  spare.cancel();
   trying=null;ui.shooting=false;box.classList.remove('shooting');find('.nsShoot').hidden=true;
   ui.scene.setAir(openSky(),{now:true});ui.scene.load(ui.home,ui.level);ui.scene.set({f:0,out:false,walls:['cut','full','low'].includes(ui.state.look.walls)?ui.state.look.walls:'cut'});ui.onFloor=0;
   if(ui.mode!=='walk')ui.scene.frameAll({pitch:.86,k:.86});setMode(ui.mode,'same');app.side();layout();return true

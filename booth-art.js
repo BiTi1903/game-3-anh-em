@@ -1,12 +1,12 @@
-import {animalStamp} from './sticker-art.js?v=c8cc55aee686';
-import {petGrade} from './pet-traits.js?v=c8cc55aee686';
-import {animals,firstAnimal} from './sticker-book.js?v=c8cc55aee686';
-import * as T from './three.module.min.js?v=c8cc55aee686';
-import {studio,group,pi} from './models.js?v=c8cc55aee686';
-import {rendererFor,software} from './render.js?v=c8cc55aee686';
-import {printer} from './unity-view.js?v=c8cc55aee686';
-import {unpackProp} from './dish-reward.js?v=c8cc55aee686';
-import {hold,portraitMotion} from './photo-hold.js?v=c8cc55aee686';
+import {animalStamp} from './sticker-art.js?v=32f6b3b0cc66';
+import {petGrade} from './pet-traits.js?v=32f6b3b0cc66';
+import {animals,firstAnimal} from './sticker-book.js?v=32f6b3b0cc66';
+import * as T from './three.module.min.js?v=32f6b3b0cc66';
+import {studio,group,pi} from './models.js?v=32f6b3b0cc66';
+import {rendererFor,software} from './render.js?v=32f6b3b0cc66';
+import {printer} from './unity-view.js?v=32f6b3b0cc66';
+import {unpackProp} from './dish-reward.js?v=32f6b3b0cc66';
+import {hold,portraitMotion} from './photo-hold.js?v=32f6b3b0cc66';
 
 export const themes=[
  ['Mây đào','#ffaecd','#ffe9dd','#fff3cf','#d4638d','#b13e75'],

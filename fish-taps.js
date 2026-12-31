@@ -1,12 +1,12 @@
 // Every button of the tank. A tap that changes the save goes through commit.
-import {dishes} from './fish-food.js?v=c8cc55aee686';
-import {reefHints} from './play-guide.js?v=c8cc55aee686';
-import {fishAction} from './world.js?v=c8cc55aee686';
-import {evolve} from './reef-numbers.js?v=c8cc55aee686';
-import {biomes,fishUpgrade,pairing,schoolMatches} from './aquarium.js?v=c8cc55aee686';
-import {rewardTap} from './scene-ui.js?v=c8cc55aee686';
-import {homeGoal} from './home-goal.js?v=c8cc55aee686';
-import {btn,closeBook,fishName} from './fish-words.js?v=c8cc55aee686';
+import {dishes} from './fish-food.js?v=32f6b3b0cc66';
+import {reefHints} from './play-guide.js?v=32f6b3b0cc66';
+import {fishAction} from './world.js?v=32f6b3b0cc66';
+import {evolve} from './reef-numbers.js?v=32f6b3b0cc66';
+import {biomes,fishUpgrade,pairing,schoolMatches} from './aquarium.js?v=32f6b3b0cc66';
+import {rewardTap} from './scene-ui.js?v=32f6b3b0cc66';
+import {homeGoal} from './home-goal.js?v=32f6b3b0cc66';
+import {btn,closeBook,fishName} from './fish-words.js?v=32f6b3b0cc66';
 
 export function fishTaps(app){
  const {
@@ -33,7 +33,7 @@ export function fishTaps(app){
   }
   say(({buy:'Chào bạn mới!',place:args?.move!==undefined?'Đã dời đồ · Miễn phí':'Đã trang trí bể',region:biomes[tank.region]+' · Đã đổi vùng biển',hatch:'Trứng nở rồi!',sell:'Đã bán · +'+(tank.pearls-purse)+' ngọc'})[op]||'Đã cập nhật bể')
  }
- const reefSpend=new Set(['buy','upgrade','evolve','breed','polish','release','sell']);
+ const reefSpend=new Set(['buy','upgrade','evolve','breed','polish','polishNow','confirm','release','sell']);
  let reefSpentAt=0,reefSpentKey='';
  root.onclick=e=>{
   const b=e.target.closest('[data-reef]');if(!b||b.disabled||b.getAttribute('aria-busy')==='true')return;

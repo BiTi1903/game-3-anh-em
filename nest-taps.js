@@ -1,15 +1,15 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels,portals,bridges} from './nest-data.js?v=c8cc55aee686';
-import {galas} from './nest-galas.js?v=c8cc55aee686';
-import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=c8cc55aee686';
-import {judge} from './nest-orders.js?v=c8cc55aee686';
-import * as view from './nest-view.js?v=c8cc55aee686';
-import {kindOf,lacks} from './nest-price.js?v=c8cc55aee686';
-import {site} from './site.js?v=c8cc55aee686';
-import {cover} from './nest-loading.js?v=c8cc55aee686';
-import {isShare,mostAllowed,shares} from './nest-share.js?v=c8cc55aee686';
-import {knownFriends} from './known-friends.js?v=c8cc55aee686';
-import {modes,views} from './nest-page.js?v=c8cc55aee686';
+import {items,levels,portals,bridges} from './nest-data.js?v=32f6b3b0cc66';
+import {galas} from './nest-galas.js?v=32f6b3b0cc66';
+import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=32f6b3b0cc66';
+import {judge} from './nest-orders.js?v=32f6b3b0cc66';
+import * as view from './nest-view.js?v=32f6b3b0cc66';
+import {kindOf,lacks} from './nest-price.js?v=32f6b3b0cc66';
+import {site} from './site.js?v=32f6b3b0cc66';
+import {cover} from './nest-loading.js?v=32f6b3b0cc66';
+import {isShare,mostAllowed,shares} from './nest-share.js?v=32f6b3b0cc66';
+import {knownFriends} from './known-friends.js?v=32f6b3b0cc66';
+import {modes,views} from './nest-page.js?v=32f6b3b0cc66';
 
 export function nestTaps(app){
  const {
@@ -124,7 +124,20 @@ export function nestTaps(app){
   levelUp,deliver,lights:app.lights,...app.manorTaps,...app.moveTaps,...app.yardTaps,...app.pathTaps,leaveJob:goBack,gift:takeGift,seek,visit:findFriends,love:app.love,beauty(){app.openBeauty();tone('friends')},snap:()=>shoot(true),unshoot:()=>shoot(false),skyView:app.skyView,snapNow
  };
  const spendOps=new Set(['buy','buySkin','shineNow','levelUp','buyGala','movePay','equipPortal','takeRare']);
- let spentAt=0,spentOp='';
+ const spentAt=new Map();
+ function spendTarget(op,b){
+  if(op==='buy'||op==='shineNow')return ui.held?.id||'';
+  if(op==='buySkin')return ui.want||ui.skin[ui.mode==='paint'?ui.tab==='f'?'f':'w':'o']||'';
+  if(op==='levelUp')return String(ui.state?.level||0);
+  if(op==='buyManor'||op==='tryBuy'||op==='raiseManor')return find('.nsSheet')?.dataset.manor||b.dataset.manor||'';
+  return b.dataset.id||b.dataset.take||''
+ }
+ function guardSpend(key,b,fn){
+  const now=performance.now();
+  if(now-(spentAt.get(key)||0)<380)return;
+  spentAt.set(key,now);b.setAttribute('aria-busy','true');
+  try{fn()}finally{setTimeout(()=>{if(b.isConnected)b.removeAttribute('aria-busy')},360)}
+ }
  box.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b){if(e.target.classList.contains('nsVeil')&&ui.sheetName!=='thanks')shut();return}
@@ -138,13 +151,7 @@ export function nestTaps(app){
   if(d.do==='choose'){ui.state=nestState({start:ui.chosen});user.nest=ui.state;save();tone('unlock');moveIn(cover({say:'Đang dựng ngôi nhà đầu tiên…'}),()=>{if(!app.spot?.tele)teach('home')});return}
   if(d.do){
    const risky=spendOps.has(d.do)||(d.do==='buyManor'||d.do==='tryBuy'||d.do==='raiseManor')&&d.sure==='1';
-   if(risky){
-    const now=performance.now();
-    if(spentOp===d.do&&now-spentAt<380)return;
-    spentOp=d.do;spentAt=now;b.setAttribute('aria-busy','true');
-    try{actions[d.do]?.(b)}finally{setTimeout(()=>{if(b.isConnected)b.removeAttribute('aria-busy')},360)}
-    return
-   }
+   if(risky){guardSpend(d.do+':'+spendTarget(d.do,b),b,()=>actions[d.do]?.(b));return}
    actions[d.do]?.(b);return
   }
   if(d.mode&&b.closest('.nsDock')){if(d.mode!==ui.mode){setMode(d.mode);tone('tab',modes.findIndex(m=>m[0]===d.mode))}return}
@@ -170,7 +177,7 @@ export function nestTaps(app){
   if(d.fresh){app.tryNew(d.fresh);return}
   if(d.set){drop();tone('tab',2);showSet(d.set);return}
   if(d.try){placeRare(d.try);return}
-  if(d.take){takeRare(d.take);return}
+  if(d.take){guardSpend('take:'+d.take,b,()=>takeRare(d.take));return}
   if(d.place){placeRare(d.place);return}
   if(d.tool){handTool(d.tool);return}
   if(d.roof!==undefined){const shown=ui.trial?.key;untry();ui.home.roof=[ui.home.roof[0],Number(d.roof)];ui.scene.refresh('roof');tone('mix');done();if(shown)tryOn(shown);drawer();return}
