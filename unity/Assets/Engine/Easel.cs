@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Threading;
 using SkiaSharp;
 
 // Paints the squares of the page that are in sight and says where each one stands. The app paints on a thread of its own
@@ -16,9 +17,21 @@ public sealed class Easel {
 
     readonly Glass glass; public int width = 1, height = 1; public float ratio = 1; long turn;
     readonly System.Collections.Concurrent.ConcurrentBag<IntPtr> rooms = new System.Collections.Concurrent.ConcurrentBag<IntPtr>(); int made;
-    readonly List<Glass.Square> near = new List<Glass.Square>(); readonly List<Glass.Sheet> known = new List<Glass.Sheet>();
+    readonly List<Glass.Square> near = new List<Glass.Square>();
     public int painted; public double spent; readonly System.Diagnostics.Stopwatch time = System.Diagnostics.Stopwatch.StartNew();
-    public Easel(Glass g) { glass = g; }
+    /** `hands`: how many threads paint at once, this one among them. */
+    public Easel(Glass g, int hands = 1) {
+        glass = g; brushes = new Brush[Math.Max(1, hands)]; brushes[0] = g.brush;
+        for (var i = 1; i < brushes.Length; i++) { var own = brushes[i] = new Brush(g.brush); var t = new Thread(() => { for (;;) { begin.Wait(); if (closed) return; Work(own); if (Interlocked.Decrement(ref busy) == 0) done.Set(); } }, 1 << 20) { Name = "Brush " + (i + 1), IsBackground = true }; t.Start(); }
+    }
+    // Squares to paint are shared out one by one.
+    struct Job { public Glass.Sheet sheet; public Glass.Square square; public IntPtr dots; public bool plain; public uint one; }
+    readonly Brush[] brushes; Job[] jobs = new Job[64]; int many, next, busy; volatile bool closed; Exception broken; readonly SemaphoreSlim begin = new SemaphoreSlim(0); readonly ManualResetEventSlim done = new ManualResetEventSlim();
+    void Work(Brush b) { for (;;) { var i = Interlocked.Increment(ref next) - 1; if (i >= many) return; try { Fill(ref jobs[i], b); } catch (Exception e) { broken = e; jobs[i].plain = true; jobs[i].one = 0; } } }
+    void Together() {
+        next = 0; var more = Math.Min(brushes.Length, many) - 1; if (more > 0) { busy = more; done.Reset(); begin.Release(more); } Work(brushes[0]); if (more > 0) done.Wait(); if (broken != null) { var e = broken; broken = null; throw e; }
+    }
+    public void Close() { closed = true; if (brushes.Length > 1) begin.Release(brushes.Length - 1); }
 
     IntPtr Room() { if (rooms.TryTake(out var p)) return p; made++; return Marshal.AllocHGlobal(Bytes); }
     /** The dots of a square were shown and may be written over. From any thread. */
@@ -26,10 +39,10 @@ public sealed class Easel {
 
     /** The places of everything as they are now, with the squares that had to be painted. */
     public Scene Paint() {
-        var s = new Scene { width = width, height = height, ratio = ratio }; turn++; foreach (var d in glass.dropped) Forget(d, s); glass.dropped.Clear();
+        var s = new Scene { width = width, height = height, ratio = ratio }; turn++; many = 0; near.Clear(); foreach (var d in glass.dropped) Forget(d, s); glass.dropped.Clear();
         s.count = glass.count; s.spots = new Glass.Spot[s.count]; s.from = new int[s.count]; s.many = new int[s.count]; Array.Copy(glass.spots, s.spots, s.count);
         for (var i = 0; i < s.count; i++) {
-            ref var q = ref s.spots[i]; s.from[i] = s.quads.Count; if (q.kind != 1 || !glass.sheets.TryGetValue(q.id, out var sheet)) continue;
+            ref var q = ref s.spots[i]; s.from[i] = near.Count; if (q.kind != 1 || !glass.sheets.TryGetValue(q.id, out var sheet)) continue;
             // from the dots of the sheet to the dots of the screen
             var k = ratio / sheet.scale; float a = q.a * k, b = q.b * k, c = q.c * k, d = q.d * k, e = q.e * ratio, f = q.f * ratio;
             if (!q.floats && b == 0 && c == 0 && Math.Abs(a - 1) < .001f && Math.Abs(d - 1) < .001f) { a = d = 1; e = (float)Math.Round(e); f = (float)Math.Round(f); }
@@ -37,23 +50,27 @@ public sealed class Easel {
             float l = Math.Max(0, q.left * ratio), t = Math.Max(0, q.top * ratio), r = Math.Min(width, q.right * ratio), u = Math.Min(height, q.bottom * ratio); if (r <= l || u <= t) continue;
             float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
             for (var n = 0; n < 4; n++) { float X = ((n & 1) == 0 ? l : r) - e, Y = (n < 2 ? t : u) - f, x = (d * X - c * Y) / det, y = (a * Y - b * X) / det; x0 = Math.Min(x0, x); x1 = Math.Max(x1, x); y0 = Math.Min(y0, y); y1 = Math.Max(y1, y); }
-            near.Clear(); glass.Within(sheet, x0, y0, x1, y1, near);
-            foreach (var z in near) {
-                var cell = (Cell)z.picture; if (z.stale) cell = Fill(sheet, z, cell, s); if (cell != null) { cell.seen = turn; s.quads.Add(new Quad { cell = cell, x = z.x * Size, y = z.y * Size }); }
-            }
+            glass.Within(sheet, x0, y0, x1, y1, near); s.many[i] = near.Count - s.from[i];
+            for (var n = s.from[i]; n < near.Count; n++) if (near[n].stale) { near[n].stale = false; if (many == jobs.Length) Array.Resize(ref jobs, many * 2); jobs[many++] = new Job { sheet = sheet, square = near[n], dots = Room() }; }
+        }
+        if (many > 0) { var start = time.Elapsed.TotalMilliseconds; try { Together(); } finally { for (var i = 0; i < many; i++) { Keep(ref jobs[i], s); jobs[i] = default; } } spent += time.Elapsed.TotalMilliseconds - start; painted += many; }
+        for (var i = 0; i < s.count; i++) {
+            int from = s.from[i], to = from + s.many[i]; s.from[i] = s.quads.Count;
+            for (var n = from; n < to; n++) { var z = near[n]; if (z.picture is Cell cell) { cell.seen = turn; s.quads.Add(new Quad { cell = cell, x = z.x * Size, y = z.y * Size }); } }
             s.many[i] = s.quads.Count - s.from[i];
         }
         if (turn % 120 == 0) Tidy(s); return s;
     }
     static readonly SKImageInfo info = new SKImageInfo(Size, Size, SKColorType.Rgba8888, SKAlphaType.Premul);
-    unsafe Cell Fill(Glass.Sheet sheet, Glass.Square z, Cell cell, Scene s) {
-        var start = time.Elapsed.TotalMilliseconds; var dots = Room(); bool any; using (var c = SKSurface.Create(info, dots, Size * 4)) { c.Canvas.Clear(SKColors.Transparent); any = glass.Paint(sheet, c.Canvas, z.x * Size, z.y * Size, Size); c.Canvas.Flush(); }
-        z.stale = false; painted++;
-        var p = (uint*)dots; var one = p[0]; var plain = true; if (any) for (var i = 1; i < Size * Size; i++) if (p[i] != one) { plain = false; break; } if (!any) one = 0;
-        spent += time.Elapsed.TotalMilliseconds - start;
-        if (plain) { Back(dots); if (cell != null && !cell.plain) { s.gone.Add(cell); } if (one == 0) { z.picture = null; return null; } cell = new Cell { plain = true, colour = one, square = z }; z.picture = cell; return cell; }
-        if (cell == null || cell.plain) { cell = new Cell { square = z }; z.picture = cell; }
-        s.fresh.Add(new Fresh { cell = cell, dots = dots }); return cell;
+    unsafe void Fill(ref Job j, Brush brush) {
+        bool any; using (var c = SKSurface.Create(info, j.dots, Size * 4)) { c.Canvas.Clear(SKColors.Transparent); any = glass.Paint(brush, j.sheet, c.Canvas, j.square.x * Size, j.square.y * Size, Size); c.Canvas.Flush(); }
+        var p = (uint*)j.dots; var one = p[0]; j.plain = true; if (any) for (var i = 1; i < Size * Size; i++) if (p[i] != one) { j.plain = false; break; } j.one = any ? one : 0;
+    }
+    // What a painted square becomes: a colour, a picture or nothing.
+    void Keep(ref Job j, Scene s) {
+        var z = j.square; var cell = (Cell)z.picture;
+        if (j.plain) { Back(j.dots); if (cell != null && !cell.plain) s.gone.Add(cell); z.picture = j.one == 0 ? null : new Cell { plain = true, colour = j.one, square = z }; return; }
+        if (cell == null || cell.plain) z.picture = cell = new Cell { square = z }; s.fresh.Add(new Fresh { cell = cell, dots = j.dots });
     }
     void Forget(Glass.Sheet sheet, Scene s) { foreach (var z in sheet.squares.Values) if (z.picture is Cell c && !c.plain) s.gone.Add(c); sheet.squares.Clear(); }
     // Squares that were not in sight for a while are painted again when they come back.

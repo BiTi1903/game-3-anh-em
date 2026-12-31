@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
 
 // A way to draw, as unity/tools/translate.mjs wrote it into looks.json.
@@ -81,17 +82,22 @@ public sealed class Painter
         for (int i = 0; i < spent.Length; i++) { if (spent[i] * ms > 4) said.Append($"{i}: {spent[i] * ms:0}/{many[i]} "); spent[i] = 0; many[i] = 0; }
         return said.ToString().Trim();
     }
-    public void Hear(ReadOnlySpan<byte> bytes)
+    /** In the middle of a long message: the 3D views keep the picture they have. */
+    public bool mid { get; private set; } public void Halt() { mid = false; }
+    /** Hears a message from `at` on until the time is up. Says whether that was all of it. */
+    public bool Hear(ReadOnlySpan<byte> bytes, ref int at, double until)
     {
-        var r = new Reader(bytes);
+        var r = new Reader(bytes, at);
         while (r.More)
         {
+            if (Time.realtimeSinceStartupAsDouble > until) { at = r.At; return !(mid = true); }
             int kind = r.Int(), length = r.Int(); Reader part = r.Part(length);
             // One thing that cannot be read must not take the rest with it.
             long from = System.Diagnostics.Stopwatch.GetTimestamp();
             try { Hear(kind, ref part); } catch (Exception e) { if (failed++ < 20) Debug.LogException(e); }
             if (kind >= 0 && kind < spent.Length) { spent[kind] += System.Diagnostics.Stopwatch.GetTimestamp() - from; many[kind]++; }
         }
+        at = 0; mid = false; return true;
     }
 
     void Hear(int kind, ref Reader r)
@@ -368,6 +374,27 @@ public sealed class Painter
         c.DrawMeshInstancedProcedural(mesh, cut, m, 0, times, t.block); drawn++;
     }
 
+    // The phone makes a program out of every look the first time it draws one, and that takes long enough to see the game stop.
+    // So each is drawn once, as a triangle without a size, while the opening picture still stands. Android keeps the programs,
+    // which makes this short from the second time on.
+    List<Recipe> cold; readonly List<Material> trial = new List<Material>(); int warmed; Mesh dot; RenderTexture bench; public bool warm { get; private set; }
+    /** Makes the next two of them. Says whether it did. */
+    public bool Warm(CommandBuffer c)
+    {
+        if (warm) return false;
+        if (cold == null)
+        {
+            cold = new List<Recipe>(recipes.Values);
+            dot = new Mesh { hideFlags = HideFlags.HideAndDontSave, vertices = new Vector3[3], normals = new Vector3[3], tangents = new Vector4[3], uv = new Vector2[3], uv2 = new Vector2[3], colors = new Color[3], triangles = new[] { 0, 1, 2 } };
+            bench = new RenderTexture(new RenderTextureDescriptor(4, 4, GraphicsFormat.R8G8B8A8_UNorm, 24) { msaaSamples = 4 }) { hideFlags = HideFlags.HideAndDontSave }; bench.Create();
+        }
+        foreach (Material m in trial) Toss(m); trial.Clear(); int all = cold.Count + 8;
+        if (warmed == all) { warm = true; Toss(dot); bench.Release(); Toss(bench); Debug.Log($"{all} ways to draw are ready after {Time.realtimeSinceStartup:0.0} s"); return true; }
+        c.SetRenderTarget(bench);
+        for (int n = 0; n < 2 && warmed < all; n++, warmed++) { Material m = warmed < cold.Count ? New(cold[warmed]) : Shading(warmed - cold.Count); trial.Add(m); c.DrawMesh(dot, Matrix4x4.identity, m, 0, 0); }
+        return true;
+    }
+
     // Some runs of the furniture: 0 those that are seen, 1 those with a still shadow, 2 those with a moving one.
     void Issue(CommandBuffer c, Thing t, Store s, Material m, int which)
     {
@@ -429,6 +456,7 @@ public sealed class Painter
         }
         c.SetInvertCulling(false);
     }
+    Material Shading(int way) { var m = new Material(shadeOne) { hideFlags = HideFlags.HideAndDontSave }; if (way >> 1 == 1) m.EnableKeyword("BONES"); if (way >> 1 == 2) m.EnableKeyword("CROWD"); if (way >> 1 == 3) m.EnableKeyword("PARTS"); if ((way & 1) != 0) m.EnableKeyword("HOLES"); return m; }
     readonly Recipe[] shades = new Recipe[8]; readonly Dictionary<(int, int), Material> shadeLooks = new Dictionary<(int, int), Material>();
     // 0 a plain thing, 2 with bones, 4 many copies, 6 furniture. One more: with holes.
     static Recipe ShadeWay(int way)
@@ -441,7 +469,7 @@ public sealed class Painter
     {
         bool own = way != 0 && way != 4 && way != 6; int cull = l.side == "front" ? (int)CullMode.Front : l.side == "back" ? (int)CullMode.Back : 0;
         var key = (own ? l.id : -cull, way);
-        if (!shadeLooks.TryGetValue(key, out Material m)) { shadeLooks[key] = m = new Material(shadeOne) { hideFlags = HideFlags.HideAndDontSave }; if (way >> 1 == 1) m.EnableKeyword("BONES"); if (way >> 1 == 2) m.EnableKeyword("CROWD"); if (way >> 1 == 3) m.EnableKeyword("PARTS"); if ((way & 1) != 0) m.EnableKeyword("HOLES"); m.SetFloat("_Cull", cull); }
+        if (!shadeLooks.TryGetValue(key, out Material m)) { shadeLooks[key] = m = Shading(way); m.SetFloat("_Cull", cull); }
         if (!own) return m;
         m.SetFloat("_Cull", cull);
         if ((way & 1) != 0) { m.SetTexture("holes", TextureOf(l.mask)); m.SetFloat("cut", l.cut); }

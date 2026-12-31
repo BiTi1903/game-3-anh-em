@@ -29,11 +29,13 @@ public static class Phone
     public static void Type(int how, string text, int from, int to, string kind, int most, string enter) => java.CallStatic("type", how, text ?? "", from, to, kind ?? "", most, enter ?? "");
     public static void Ask(string what, string a, string b, string c, byte[] d) => java.CallStatic("ask", what, a ?? "", b ?? "", c ?? "", d == null ? null : (sbyte[])(Array)d);
     public static void Ready() => java.CallStatic("ready");
+    /** Asks for the quickest screen up to `most` that the game's own pace fits into, and says how many pictures a second that is. */
+    public static int Quick(int most) => Mathf.Clamp(java.CallStatic<int>("quick", most), 30, 240);
 #else
     public static void Open() { }
     public static string Version() => "15"; public static float Ratio() => 2; public static string Link() => ""; public static string Keep() => Application.persistentDataPath; public static string Heard() => null; public static float[] Touched() => null;
     public static void Type(int how, string text, int from, int to, string kind, int most, string enter) { }
     public static void Ask(string what, string a, string b, string c, byte[] d) => Debug.Log("PHONE " + what + " " + a);
-    public static void Ready() { }
+    public static void Ready() { } public static int Quick(int most) => 60;
 #endif
 }

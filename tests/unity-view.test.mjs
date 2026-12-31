@@ -18,9 +18,9 @@ function look(body){
  for(;n--;){const [id,many,wide]=new Uint32Array(body,at,3),name=said.get(id);assert.ok(name,'name '+id);if(many===0xffffffff){values[name]={picture:wide};at+=12;continue}const x=[...new Float32Array(body,at+12,many)].map(v=>+v.toFixed(5));values[name]=many===1?x[0]:x;at+=12+many*4}
  return {head:head?JSON.parse(head):null,values}
 }
-function setup(){
+function setup(more){
  const sent=[],hear=m=>{const all=read(m);for(const p of all)if(p.kind==='word')said.set(new Uint32Array(p.body,0,1)[0],string(p.body,4)[0]);sent.push(all.filter(p=>p.kind!=='word'))};
- const canvas={},r=unityRenderer(canvas,hear),scene=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.1,50);
+ const canvas={},r=unityRenderer(canvas,hear,more),scene=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.1,50);
  const box=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({color:0xff0000,roughness:.4}));box.position.x=2;scene.add(box,new T.DirectionalLight(0xffffff,2));
  return {sent,canvas,r,scene,cam,box,draw(){r.render(scene,cam);return sent.at(-1)},kinds(){return this.draw().map(p=>p.kind)}}
 }
@@ -59,6 +59,13 @@ test('Crowds, pictures and looks of their own carry what Unity needs',()=>{
  const mist=all.filter(p=>p.kind==='look').map(p=>look(p.body)).find(m=>m.head.type==='ShaderMaterial');
  assert.deepEqual([mist.head.blend,mist.values],['over',{opacity:1,uTime:3,uTint:[0,1,0]}]);const seen=all.filter(p=>p.kind==='look').map(p=>look(p.body).values.map).find(Boolean);assert.equal(seen.picture,new Uint32Array(all.find(p=>p.kind==='picture').body)[0]);
  own.material.uniforms.uTime.value=4;assert.deepEqual(s.kinds(),['look','frame'])
+});
+
+test('A drawn picture goes to Unity by a number, and is read here only without the app',()=>{
+ let reads=0;const drawn=()=>{const c={width:4,height:2,getContext:()=>pen},pen={canvas:c,getImageData:()=>{reads++;return {data:new Uint8ClampedArray(32).fill(7)}}};return c};
+ const told=(more,...want)=>{const s=setup(more),c=drawn();s.box.material.map=new T.CanvasTexture(c);const u=s.draw().find(p=>p.kind==='picture').body;assert.deepEqual([...new Uint32Array(u,4,3),new Uint32Array(u,20,1)[0]],want);return [u,c]};
+ let asked=null;const [body,c]=told({lend:x=>{asked=x;return 41}},4,2,6,4);assert.equal(asked,c);assert.equal(new Int32Array(body,24,1)[0],41);assert.equal(reads,0);
+ told({lend:()=>0},4,2,1,32);assert.equal(reads,1);told(undefined,4,2,1,32);assert.equal(reads,2)
 });
 
 test('A program keeps its name, and another way to draw gets another one',()=>{

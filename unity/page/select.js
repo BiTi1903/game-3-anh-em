@@ -57,6 +57,7 @@ function read(text){
 const elementAt=(el,step)=>{for(let n=el;(n=step(n));)if(n.nodeType===1)return n;return null;};
 const kids=p=>p?.kids||[];
 function rank(el,same,last){let k=0;const p=el.parentNode;if(!p)return 1;const l=p.kids;if(last){for(let i=l.length-1;i>=0;i--){const n=l[i];if(n.nodeType!==1||same&&n.localName!==el.localName)continue;k++;if(n===el)return k;}}else for(let i=0;i<l.length;i++){const n=l[i];if(n.nodeType!==1||same&&n.localName!==el.localName)continue;k++;if(n===el)return k;}return k;}
+const byPlace=f=>{f.order=true;return f;};
 const lone=el=>{if(watch.on&&el.parentNode)el.parentNode.byOrder=true;return true;};
 function nth(arg){
   arg=arg.trim().toLowerCase();let a=0,b=0;if(arg==='odd'){a=2;b=1;}else if(arg==='even')a=2;else{const m=/^([+-]?\d*)n\s*(?:([+-])\s*(\d+))?$/.exec(arg);if(m){a=m[1]===''||m[1]==='+'?1:m[1]==='-'?-1:+m[1];b=m[3]?+(m[2]+m[3]):0;}else b=+arg;}
@@ -88,14 +89,14 @@ function pseudo(p,arg,c){
     case 'root':return el=>el===el.ownerDocument.documentElement;
     case 'scope':return (el,s)=>el===s;
     case 'defined':case 'host':return ()=>true;
-    case 'empty':f=el=>{if(watch.on)el.byEmpty=true;return !kids(el).some(k=>k.nodeType===1||k.nodeType===3&&k.text);};return f;
-    case 'first-child':return el=>lone(el)&&!el.previousElementSibling;case 'last-child':return el=>lone(el)&&!el.nextElementSibling;
-    case 'only-child':return el=>lone(el)&&!el.previousElementSibling&&!el.nextElementSibling;
-    case 'first-of-type':return el=>lone(el)&&rank(el,true)===1;case 'last-of-type':return el=>lone(el)&&rank(el,true,true)===1;case 'only-of-type':return el=>lone(el)&&rank(el,true)===1&&rank(el,true,true)===1;
-    case 'nth-child':{const [,num,of]=/^(.*?)(?:\sof\s(.*))?$/.exec(arg),g=nth(num),l=of&&compile(of);if(!l)return el=>lone(el)&&g(rank(el));return el=>{lone(el);if(!matches(el,l,el))return false;let k=0;for(const n of el.parentNode.kids){if(n.nodeType===1&&matches(n,l,n))k++;if(n===el)break;}return g(k);};}
-    case 'nth-last-child':{const g=nth(arg);return el=>lone(el)&&g(rank(el,false,true));}
-    case 'nth-of-type':{const g=nth(arg);return el=>lone(el)&&g(rank(el,true));}
-    case 'nth-last-of-type':{const g=nth(arg);return el=>lone(el)&&g(rank(el,true,true));}
+    case 'empty':f=el=>{if(watch.on)el.byEmpty=true;return !kids(el).some(k=>k.nodeType===1||k.nodeType===3&&k.text);};f.empty=true;return f;
+    case 'first-child':return byPlace(el=>lone(el)&&!el.previousElementSibling);case 'last-child':return byPlace(el=>lone(el)&&!el.nextElementSibling);
+    case 'only-child':return byPlace(el=>lone(el)&&!el.previousElementSibling&&!el.nextElementSibling);
+    case 'first-of-type':return byPlace(el=>lone(el)&&rank(el,true)===1);case 'last-of-type':return byPlace(el=>lone(el)&&rank(el,true,true)===1);case 'only-of-type':return byPlace(el=>lone(el)&&rank(el,true)===1&&rank(el,true,true)===1);
+    case 'nth-child':{const [,num,of]=/^(.*?)(?:\sof\s(.*))?$/.exec(arg),g=nth(num),l=of&&compile(of);if(!l)return byPlace(el=>lone(el)&&g(rank(el)));return byPlace(el=>{lone(el);if(!matches(el,l,el))return false;let k=0;for(const n of el.parentNode.kids){if(n.nodeType===1&&matches(n,l,n))k++;if(n===el)break;}return g(k);});}
+    case 'nth-last-child':{const g=nth(arg);return byPlace(el=>lone(el)&&g(rank(el,false,true)));}
+    case 'nth-of-type':{const g=nth(arg);return byPlace(el=>lone(el)&&g(rank(el,true)));}
+    case 'nth-last-of-type':{const g=nth(arg);return byPlace(el=>lone(el)&&g(rank(el,true,true)));}
     case 'lang':return el=>true;
   }
   // Something no browser here knows: never matches, like a bad selector.
@@ -128,6 +129,23 @@ function leads(el,parts,anchor){
   return true;
 }
 export function matchOne(el,s,scope){return s.element===null&&fits(el,s.parts[0],scope)&&(s.parts.length===1||chain(el,s.parts,1,scope));}
+// Who stands above an element, told in 256 bits: one for each name, class and id. A selector that needs a bit nobody has
+// is dropped without climbing up. The bits are right for as long as one styling lasts.
+let passing=1;export const newPass=()=>{passing++;};
+const spot=t=>{let h=7;for(let i=0;i<t.length;i++)h=Math.imul(h,31)+t.charCodeAt(i)|0;h^=h>>>13;return h&255;},spotsOf=new Map();
+const bitOf=t=>{let b=spotsOf.get(t);if(b===undefined)spotsOf.set(t,b=spot(t));return b;};
+const NOBODY=new Int32Array(8);
+/** The bits of everything above and of the element itself. */
+export function crowd(el){
+  if(el.crowdAt===passing)return el.crowd;const p=up(el),b=el.crowd||=new Int32Array(8);b.set(p?crowd(p):NOBODY);const on=t=>{const k=bitOf(t);b[k>>5]|=1<<(k&31);};
+  on(el.localName);const id=el.attrs.get('id');if(id)on('#'+id);const l=el.names?.list;if(l)for(let i=0;i<l.length;i++)on('.'+l[i]);el.crowdAt=passing;return b;
+}
+/** What a selector needs above its element: pairs of place and bits. */
+export function wants(s){
+  const bits=new Int32Array(8),on=t=>{const k=bitOf(t);bits[k>>5]|=1<<(k&31);};
+  for(let i=1;i<s.parts.length;i++){if(joined.test(s.parts[i-1].join))continue;const c=s.parts[i];if(c.id!==null)on('#'+c.id);if(c.tag!==null&&c.tag===c.tag.toLowerCase())on(c.tag);if(c.classes!==null)for(const k of c.classes)on('.'+k);}
+  const out=[];bits.forEach((v,i)=>{if(v)out.push(i,v);});return out.length?out:null;
+}
 export function matchPart(el,s){return fits(el,s.parts[0],el)&&(s.parts.length===1||chain(el,s.parts,1,el));}
 export function matches(el,list,scope){for(let i=0;i<list.length;i++)if(matchOne(el,list[i],scope))return true;return false;}
 
@@ -145,11 +163,36 @@ function has(el,list){
   return v;
 }
 
-// What a selector looks at, and where: the element itself, something above or beside it, or inside :has().
-export function features(s,note,where='self'){
+// Where a change is felt. A spot says: when an element that is `near` changes in the way it is kept under, then the looks of
+// `to` may change: 0 the element itself, 1 something inside it, 2 something beside it or inside that.
+const joined=/[+~]/;
+/** Tells `put(name,spot)` everything a selector looks at: '.name', '#name', '[name', ':state', '::order' and '::empty', and for :has() the list itself. */
+export function spots(s,put,base=null,inHas=false){
+  let reach=base?base.reach:0,far=false;
   s.parts.forEach((c,i)=>{
-    const at=where!=='self'?where:i?(/[+~]/.test(s.parts[i-1].join)?'beside':'above'):'self';
-    if(c.id)note('#'+c.id,at);if(c.classes)for(const k of c.classes)note('.'+k,at);
-    if(c.tests)for(const t of c.tests){if(t.attr)note('['+t.attr,at);if(t.state)note(':'+t.state,at);if(t.within)note(':'+t.state,'has');if(t.list)for(const l of t.list)features(l,note,t.has?'has':l.parts.length>1?(at==='self'?'above':at):at);}
+    if(i){far=true;reach=Math.max(reach,joined.test(s.parts[i-1].join)?2:1);}
+    const spot={near:base&&!far?[c,...base.near]:[c],reach,to:base?base.to:s.parts[0],has:inHas,within:false},say=k=>put(k,spot);
+    if(c.id)say('#'+c.id);if(c.classes)for(const k of c.classes)say('.'+k);if(c.join&&joined.test(c.join))say('::order');
+    if(c.tests)for(const t of c.tests){
+      if(t.attr)say('['+t.attr);if(t.state)t.within?put(':'+t.state,{...spot,within:true}):say(':'+t.state);if(t.order)say('::order');if(t.empty)say('::empty');
+      if(t.has)put(t.list,spot);if(t.list)for(const l of t.list)spots(l,put,t.has?{...spot,near:[]}:spot,inHas||!!t.has);
+    }
   });
+}
+// Could the element be meant, when the change k is left out of it? Yes when in doubt.
+function meant(el,c,k,classes){
+  if(c.id!==null&&k[0]!=='#'&&el.attrs.get('id')!==c.id)return false;
+  if(c.tag!==null&&el.localName!==c.tag&&(el.space!==''||el.localName!==c.tag.toLowerCase()))return false;
+  if(c.classes!==null){const own=el.names?.list;for(let i=0;i<c.classes.length;i++)if(!(own&&own.includes(c.classes[i]))&&!classes?.has(c.classes[i]))return false;}
+  if(c.tests!==null)for(const t of c.tests)if(t.attr?'['+t.attr!==k&&!t(el):t.state&&!t.within&&':'+t.state!==k&&!t(el))return false;
+  return true;
+}
+export function nearby(el,spot,k,classes){for(const c of spot.near)if(!meant(el,c,k,classes))return false;return true;}
+/** Could this be the element whose looks a selector is about? Looks only at what is quick to see. */
+export function about(el,c){
+  if(c.id!==null&&el.attrs.get('id')!==c.id)return false;
+  if(c.tag!==null&&el.localName!==c.tag&&(el.space!==''||el.localName!==c.tag.toLowerCase()))return false;
+  if(c.classes!==null){const own=el.names?.list;if(!own)return false;for(let i=0;i<c.classes.length;i++)if(!own.includes(c.classes[i]))return false;}
+  if(c.tests!==null)for(const t of c.tests){if(t.own){if(!t(el))return false;}else if(t.positive&&!t.list.some(s=>about(el,s.parts[0])))return false;}
+  return true;
 }

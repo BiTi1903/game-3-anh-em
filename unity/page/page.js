@@ -1,7 +1,7 @@
 // Keeps the page fresh: what changed is styled again, laid out again and drawn again, nothing else.
 import {document,hooks,DOMRect,STATES} from './node.js';
-import {hasNow,watch} from './select.js';
-import {styleOf,partOf,layoutChanged,paintChanged,moveChanged,feature,usesHas,world,resized,written,media,setRem,Style} from './style.js';
+import {hasNow,nearby,about,newPass} from './select.js';
+import {styleOf,partOf,heirOf,layoutChanged,paintChanged,moveChanged,feature,usesHas,world,resized,written,media,setRem,Style} from './style.js';
 import {Box,grow,dressParts,holders,outOfFlow,isPart,makesRoom,quiet,born,lost} from './box.js';
 import {layRoot,spoil,loose,putFree,reachOf} from './layout.js';
 import {matrix,mul} from './values.js';
@@ -14,15 +14,22 @@ export const events={moved(){},repaint(){},seen(){return false;}};
 const live=el=>el.isConnected;
 
 // ---- what a change means
-const note=(el,k)=>{
-  const f=feature(k);if(!f)return;
-  if(f.self)restyle.add(el);if(f.above)below.add(el);
-  if(f.beside&&el.parentNode?.kids)for(const n of el.parentNode.kids)if(n.nodeType===1&&n!==el){restyle.add(n);if(f.above||true)below.add(n);}
-  if(f.has)asked.add(el);
+// Only the elements that a rule could mean differently now are styled again. A finger on a button changes a state of
+// everything the button is in, up to the page itself, and nearly no rule asks about that.
+const note=(el,k,classes)=>{
+  const l=feature(k);if(!l)return;let inside=null,beside=null;
+  const felt=(n,s)=>{if(!s.reach)restyle.add(n);else if(n!==el)seek(s.reach>1&&n.parentNode||n,new Set([s.to]));else if(s.reach===1)(inside||=new Set()).add(s.to);else (beside||=new Set()).add(s.to);};
+  for(const s of l){
+    if(s.within){for(let n=el;n&&n.nodeType===1;n=n.parentNode)if(nearby(n,s,k))s.has?asked.add(n):felt(n,s);continue;}
+    if(!nearby(el,s,k,classes))continue;
+    if(s.has)asked.add(el);else felt(el,s);
+  }
+  if(inside)seek(el,inside);if(beside)seek(el.parentNode||el,beside);
 };
+const seek=(top,wanted)=>{const l=[...wanted],go=p=>{for(const n of p.kids)if(n.nodeType===1){for(let i=0;i<l.length;i++)if(about(n,l[i])){restyle.add(n);break;}if(n.kids)go(n);}};if(top.kids)go(top);};
 hooks.change=(el,k,old,v,part)=>{
   if(!live(el))return;fresh=false;
-  if(k==='class'){const a=new Set((old||'').split(/\s+/)),b=new Set((v||'').split(/\s+/));for(const c of a)if(c&&!b.has(c))note(el,'.'+c);for(const c of b)if(c&&!a.has(c))note(el,'.'+c);note(el,'[class');}
+  if(k==='class'){const a=new Set((old||'').split(/\s+/)),b=new Set((v||'').split(/\s+/));const both=new Set([...a,...b]);for(const c of a)if(c&&!b.has(c))note(el,'.'+c,both);for(const c of b)if(c&&!a.has(c))note(el,'.'+c,both);note(el,'[class');}
   else if(k==='id'){if(old)note(el,'#'+old);if(v)note(el,'#'+v);}
   else if(k==='style'){restyle.add(el);if(feature('[style'))note(el,'[style');}
   else if(k[0]===':')note(el,k);
@@ -34,8 +41,8 @@ hooks.kids=(p,added,gone)=>{
   fresh=false;if(p.nodeType!==1){if(added)for(const n of added)if(n.nodeType===1)below.add(n);return;}
   let el=p;el.regrow=true;if(el.space)drawnChanged(el);
   if(added)for(const n of added)if(n.nodeType===1)below.add(n);
-  if(p.byOrder)for(const n of p.childNodes)if(n.nodeType===1){restyle.add(n);below.add(n);}
-  if(p.byEmpty){restyle.add(p);below.add(p);}
+  if(p.byOrder)for(const n of p.childNodes)if(n.nodeType===1)note(n,'::order');
+  if(p.byEmpty)note(p,'::empty');
   if(usesHas())asked.add(p);
   structure.add(p);
 };
@@ -54,41 +61,44 @@ function askAgain(){
   }
   asked.clear();
 }
-const check=n=>{if(!n.hasSeen)return;for(const [list,was] of n.hasSeen){const now=hasNow(n,list);if(now!==was){n.hasSeen.set(list,now);restyle.add(n);below.add(n);if(n.parentNode?.kids&&n.parentNode.byOrder)for(const k of n.parentNode.kids)if(k.nodeType===1){restyle.add(k);below.add(k);}}}};
+const check=n=>{if(!n.hasSeen)return;for(const [list,was] of n.hasSeen){const now=hasNow(n,list);if(now!==was){n.hasSeen.set(list,now);note(n,list);}}};
 
 // ---- styling
 const parentLook=el=>{const p=el.parentNode;return p&&p.nodeType===1?p.look0:null;};
 let relaid=false;
 export const looksOf={apply:null};   // motions change looks here
-function dress(el,parent,deep){
-  const old=el.look0,s=styleOf(el,parent);
+function dress(el,parent,known){
+  const old=el.look0,s=styleOf(el,parent,known);
   el.look0=s;
   if(s!==old){
-    if(old&&events.changed)events.changed(el,old,s);
+    if(old&&old.twin!==s.twin&&events.changed)events.changed(el,old,s);
     const look=looksOf.apply?looksOf.apply(el,s,old):s,was=el.look;el.look=look;
     compare(el,was,look);
   }
   dressPartsOf(el);
-  return s!==old||deep;
 }
 function dressPartsOf(el){if(el.matched?.before||el.matched?.after||el.beforePart||el.afterPart){dressParts(el);for(const p of [el.beforePart,el.afterPart])if(p&&p.changedFrom){const o=p.changedFrom;p.changedFrom=null;if(events.changed)events.changed(p,o,p.look0);if(looksOf.apply)p.look=looksOf.apply(p,p.look0,o);compare(p,o,p.look);}if(el.regrow)structure.add(el);}}
 export function compare(el,was,now){
   if(was===now)return;const p=isPart(el)?el.host:el.parentNode;
+  // the same look with other values to hand down: nothing of it is seen
+  if(was&&was.twin===now.twin&&was.light===undefined&&now.light===undefined){const b=el.box;if(b){b.s=now;if(b.kids)for(const k of b.kids)if(k.el===null)refreshRun(k,now,false);}return;}
   if(!was||was.display!==now.display||was.shown!==now.shown||was.float!==now.float||was.position!==now.position||was.textTransform!==now.textTransform||was.content!==now.content){let q=p;while(q&&q.look&&q.look.display==='contents')q=q.parentNode;if(q&&q.nodeType===1){q.regrow=true;structure.add(q);}if(was&&was.textTransform!==now.textTransform||was?.display==='contents'!==(now.display==='contents')){el.regrow=true;structure.add(el);}held=true;}
-  const b=el.box;if(b){b.s=now;if(b.kids)for(const k of b.kids)if(k.el===null)refreshRun(k,now);
-    if(!was||layoutChanged(was,now)){spoil(b);if(b.kind==='inline'&&b.parent)spoil(b.parent);if(was&&was.order!==now.order||was&&was.alignSelf!==now.alignSelf){if(b.parent)spoil(b.parent);}
+  const b=el.box;if(b){b.s=now;const moved=!was||layoutChanged(was,now);if(b.kids)for(const k of b.kids)if(k.el===null)refreshRun(k,now,moved);
+    if(moved){spoil(b);if(b.kind==='inline'&&b.parent)spoil(b.parent);if(was&&was.order!==now.order||was&&was.alignSelf!==now.alignSelf){if(b.parent)spoil(b.parent);}
       if(was&&(was.ox!==now.ox||was.contain!==now.contain))held=true;else if(outOfFlow(now)&&b.base)loose.add(b);}
     if(was&&!!makesRoom(was)!==!!makesRoom(now))held=true;
   }
   dirtyPaint.add(el);
 }
-const refreshRun=(k,s)=>{if(k.kind==='text'){k.s=s;return;}const a=quiet(s);k.s=a;spoil(k);if(k.kids)for(const t of k.kids)if(t.kind==='text'||t.kind==='break')t.s=t.kind==='break'?t.s:s;};
-function walk(el,parent){const go=dress(el,parent,true);if(el.kids)for(const k of el.kids){if(k.nodeType===1)walk(k,el.look0);else if(k.box&&k.nodeType===3&&k.box.s!==el.look){k.box.s=el.look;}}}
-function under(el){ // the style of the parent changed: children follow
-  if(!el.kids)return;for(const k of el.kids)if(k.nodeType===1){const old=k.look0;dress(k,el.look0);if(k.look0!==old)under(k);}else if(k.box)k.box.s=el.look;
+const refreshRun=(k,s,moved)=>{if(k.kind==='text'){k.s=s;return;}const a=quiet(s);k.s=a;if(moved)spoil(k);if(k.kids)for(const t of k.kids)if(t.kind==='text'||t.kind==='break')t.s=t.kind==='break'?t.s:s;};
+function walk(el,parent){dress(el,parent);if(el.kids)for(const k of el.kids){if(k.nodeType===1)walk(k,el.look0);else if(k.box&&k.nodeType===3&&k.box.s!==el.look){k.box.s=el.look;}}}
+// The style of the parent changed: children follow, as far as they take something over from it.
+function under(el,was){
+  if(!el.kids)return;const s=el.look0,same=was&&heirOf(was)===heirOf(s);
+  for(const k of el.kids)if(k.nodeType===1){if(same&&k.look0&&!k.look0.takes)continue;const old=k.look0;dress(k,s,true);if(k.look0!==old)under(k,old);}else if(k.box)k.box.s=el.look;
 }
 function styleAll(){
-  let n=0;
+  let n=0;newPass();
   while(asked.size||restyle.size||below.size){
     if(++n>12){asked.clear();restyle.clear();below.clear();break;}
     if(asked.size)askAgain();
@@ -96,7 +106,7 @@ function styleAll(){
     // from the top down, each branch once
     const roots=deep.filter(el=>{for(let p=el.parentNode;p&&p.nodeType===1;p=p.parentNode)if(deepSet.has(p))return false;return true;},deepSet=new Set(deep));
     for(const el of roots){if(el.parentNode?.nodeType===1&&!el.parentNode.look0){walk(document.documentElement,null);break;}walk(el,parentLook(el));}
-    one.sort((a,b)=>depth(a)-depth(b));for(const el of one){if(inside(el,deepSet))continue;if(el.parentNode?.nodeType===1&&!el.parentNode.look0)continue;const old=el.look0;dress(el,parentLook(el));if(el.look0!==old)under(el);}
+    one.sort((a,b)=>depth(a)-depth(b));for(const el of one){if(inside(el,deepSet))continue;if(el.parentNode?.nodeType===1&&!el.parentNode.look0)continue;const old=el.look0;dress(el,parentLook(el));if(el.look0!==old)under(el,old);}
   }
 }
 let deepSet=new Set();

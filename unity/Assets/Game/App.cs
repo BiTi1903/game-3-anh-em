@@ -12,7 +12,7 @@ using UnityEngine.Rendering;
 public sealed class App : MonoBehaviour
 {
     // What the page and its painter say, in the order they said it.
-    struct Word { public byte[] bytes; public int size; public Look3D look; }
+    struct Word { public byte[] bytes; public int size, of, lent; public Look3D look; }
     // The page wants the dots of a 3D view: for a photo, a card in the shop, a small picture.
     sealed class Look3D { public int view, w, h; public byte[] dots; public readonly ManualResetEventSlim done = new ManualResetEventSlim(); }
     sealed class Tale : Page.Host
@@ -24,8 +24,8 @@ public sealed class App : MonoBehaviour
         public override void Ask(string what, string a, string b, string c, byte[] d) { if (app.steps != null && what == "copy" && a.StartsWith("desk-")) app.Driven(a.Split('|')); else app.later.Enqueue(() => app.Asked(what, a, b, c, d)); }
         public override void Type(int how, string t, int from, int to, string kind, int most, string enter, string hint) => app.later.Enqueue(() => Phone.Type(how, t, from, to, kind, most, enter));
         public override string Keep => keep;
-        public override unsafe void Message(byte* d, int n) { byte[] b = app.Room(n); Marshal.Copy((IntPtr)d, b, 0, n); app.Tell(new Word { bytes = b, size = n }); }
-        public override unsafe bool Look(int view, int w, int h, byte* to) { var l = new Look3D { view = view, w = w, h = h }; app.said.Enqueue(new Word { look = l }); for (int i = 0; !l.done.Wait(50); i++) if (app.closed || app.asleep || i > 300) return false; if (l.dots == null) return false; Marshal.Copy(l.dots, 0, (IntPtr)to, Math.Min(l.dots.Length, w * h * 4)); return true; }
+        public override unsafe void Message(byte* d, int n) { byte[] b = app.Room(n); Marshal.Copy((IntPtr)d, b, 0, n); app.Tell(new Word { bytes = b, size = n, lent = app.page.Lends }); }
+        public override unsafe bool Look(int view, int w, int h, byte* to) { var l = new Look3D { view = view, w = w, h = h }; app.asks = true; app.said.Enqueue(new Word { look = l }); for (int i = 0; !l.done.Wait(50); i++) if (app.closed || app.asleep || i > 300) return false; if (l.dots == null) return false; Marshal.Copy(l.dots, 0, (IntPtr)to, Math.Min(l.dots.Length, w * h * 4)); return true; }
         public override Band Band => app.sound?.band;
     }
 
@@ -36,12 +36,15 @@ public sealed class App : MonoBehaviour
     long unheard; volatile bool asleep; readonly AutoResetEvent heard = new AutoResetEvent(false);
     void Tell(Word w)
     {
-        Interlocked.Add(ref unheard, w.size); said.Enqueue(w); var clock = System.Diagnostics.Stopwatch.StartNew();
+        w.of = answers; Interlocked.Add(ref unheard, w.size); said.Enqueue(w); var clock = System.Diagnostics.Stopwatch.StartNew();
         while ((Interlocked.Read(ref unheard) > 2 << 20 || said.Count > 6) && !closed && !asleep && clock.ElapsedMilliseconds < 15000) heard.WaitOne(20);
         waited += clock.Elapsed.TotalMilliseconds;
     }
-    string cores = "4", memory = "4", words; Thread game, brush; public volatile bool closed; long beat = -1; readonly AutoResetEvent work = new AutoResetEvent(false); readonly ConcurrentQueue<Action> strokes = new ConcurrentQueue<Action>(); readonly ConcurrentQueue<Easel.Scene> scenes = new ConcurrentQueue<Easel.Scene>(); volatile bool ordered; public Exception broken;
-    Easel.Scene now; readonly Stack<Texture2D> tiles = new Stack<Texture2D>(); RenderTexture paper; bool changed = true, seen; int idle;
+    string cores = "4", memory = "4", words; Thread game, brush; public volatile bool closed; long beat = -1; readonly AutoResetEvent work = new AutoResetEvent(false); readonly ConcurrentQueue<Action> strokes = new ConcurrentQueue<Action>(); readonly ConcurrentQueue<(Easel.Scene scene, int of)> scenes = new ConcurrentQueue<(Easel.Scene, int)>(); volatile bool ordered; public Exception broken;
+    Easel.Scene now; readonly Stack<Texture2D> tiles = new Stack<Texture2D>(); RenderTexture paper; bool changed = true, seen;
+    // Which picture of the screen the page last heard of, and which one it answers. On a quick screen an answer may come after one
+    // picture or after two: there it always waits for the second, so that what moves does so evenly.
+    volatile int beats, answers, orderedOf; volatile bool asks; Rhythm rhythm; double tact = 1000 / 60.0; float looked = -9; double quiet; int heardTo;
     readonly Dictionary<int, Sheet3D> sheets = new Dictionary<int, Sheet3D>(); sealed class Sheet3D { public RenderTexture made, glowing; public float sharp = 1; public bool lit; public int shown; }
     Material pane, copy;
 
@@ -58,9 +61,13 @@ public sealed class App : MonoBehaviour
 
     public void Open(Test test)
     {
-        this.test = test; one = this; Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None); Application.SetStackTraceLogType(LogType.Warning, StackTraceLogType.None); int hz = (int)Math.Round(Screen.currentResolution.refreshRateRatio.value); Application.targetFrameRate = hz > 0 ? hz : 60; QualitySettings.vSyncCount = 0; QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable; Screen.sleepTimeout = SleepTimeout.NeverSleep;
+        this.test = test; one = this; Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None); Application.SetStackTraceLogType(LogType.Warning, StackTraceLogType.None); QualitySettings.vSyncCount = 0; QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable; Screen.sleepTimeout = SleepTimeout.NeverSleep;
         cores = SystemInfo.processorCount.ToString(); memory = Math.Max(1, Mathf.RoundToInt(SystemInfo.systemMemorySize / 1024f)).ToString();
-        painter = Make(); copy = new Material(Resources.Load<Shader>("Tools/Copy")); pane = new Material(Resources.Load<Shader>("Tools/Pane")); Pipe.draw = Draw; Bag.Open(); Phone.Open(); edge = test == null ? Phone.Edge() : default;
+        painter = Make(); copy = new Material(Resources.Load<Shader>("Tools/Copy")); pane = new Material(Resources.Load<Shader>("Tools/Pane")); Picture.lender = n => page.Borrow(n); Pipe.draw = Draw; Bag.Open(); Phone.Open();
+        // One speed from beginning to end. Unity stops for a moment on Android each time the number of pictures is lowered or
+        // raised (OnDemandRendering), and that would be at every touch after a rest.
+        if (test == null) Application.targetFrameRate = Phone.Quick(SystemInfo.processorCount >= 8 && SystemInfo.systemMemorySize > 5000 ? 120 : 60);
+        edge = test == null ? Phone.Edge() : default;
         width = test?.w ?? Screen.width; height = test?.h ?? Screen.height; ratio = test?.ratio ?? Phone.Ratio(); tale = new Tale { app = this, keep = test != null ? test.keep : Phone.Keep() + "/game.keep", agent = $"Mozilla/5.0 (Linux; Android {Phone.Version()}; {SystemInfo.deviceModel}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36 Anh3Android/4.0.0 Anh3Unity/2" };
         byte[] own = test == null ? Bag.Read("steps.js") : null; steps = own != null ? System.Text.Encoding.UTF8.GetString(own) : test?.steps; ended = false;
         string live = System.Text.Encoding.UTF8.GetString(Bag.Read("app.json") ?? new byte[0]); string Part(string k) { var m = System.Text.RegularExpressions.Regex.Match(live, "\"" + k + "\"\\s*:\\s*\"([^\"]*)\""); return m.Success ? m.Groups[1].Value : ""; }
@@ -96,20 +103,20 @@ public sealed class App : MonoBehaviour
     {
         try
         {
-            page = new Page(tale) { Origin = origin }; easel = new Easel(page.glass) { width = width, height = height, ratio = ratio };
+            page = new Page(tale) { Origin = origin }; easel = new Easel(page.glass, Math.Max(1, Math.Min(4, int.Parse(cores) / 2 - 1))) { width = width, height = height, ratio = ratio };
             page.Draw = f => { strokes.Enqueue(f); work.Set(); };
             page.DrawNow = f => { using (var done = new ManualResetEventSlim()) { strokes.Enqueue(() => { try { f(); } finally { done.Set(); } }); work.Set(); done.Wait(); } };
-            page.Ordered = () => { ordered = true; };
+            page.Ordered = () => { orderedOf = answers; ordered = true; };
             brush = new Thread(Paint, 2 << 20) { Name = "Brush", IsBackground = true }; brush.Start();
             if (steps != null) page.Run(steps, "steps.js"); page.Open(words);
             var clock = new System.Diagnostics.Stopwatch();
             while (!closed)
             {
-                double due = BitConverter.Int64BitsToDouble(Interlocked.Exchange(ref beat, BitConverter.DoubleToInt64Bits(-1))); if (!page.wants) due = -1;
+                double due = BitConverter.Int64BitsToDouble(Interlocked.Exchange(ref beat, BitConverter.DoubleToInt64Bits(-1))); answers = due >= 0 ? beats : beats - 1; if (!page.wants) due = -1;
                 clock.Restart(); double rest = page.Turn(due); playing += clock.Elapsed.TotalMilliseconds; if (Interlocked.Read(ref beat) != BitConverter.DoubleToInt64Bits(-1) && page.wants) continue;
                 page.bell.WaitOne((int)Math.Max(1, Math.Min(rest, 500)));
             }
-            page.Dispose();
+            page.Dispose(); easel.Close();
         }
         catch (Exception e) { broken = e; Debug.LogException(e); }
     }
@@ -120,7 +127,7 @@ public sealed class App : MonoBehaviour
         while (!closed)
         {
             clock.Restart(); painting = true; bool any = false; while (strokes.TryDequeue(out Action f)) { any = true; try { f(); } catch (Exception e) { Debug.LogException(e); } }
-            if (ordered) { ordered = false; try { scenes.Enqueue(easel.Paint()); } catch (Exception e) { Debug.LogException(e); } brushing += clock.Elapsed.TotalMilliseconds; continue; }
+            if (ordered) { ordered = false; int of = orderedOf; try { scenes.Enqueue((easel.Paint(), of)); } catch (Exception e) { Debug.LogException(e); } brushing += clock.Elapsed.TotalMilliseconds; continue; }
             painting = false; if (any) brushing += clock.Elapsed.TotalMilliseconds; if (!any) work.WaitOne(500);
         }
     }
@@ -139,20 +146,21 @@ public sealed class App : MonoBehaviour
     {
         while (later.TryDequeue(out Action f)) try { f(); } catch (Exception e) { Debug.LogException(e); }
         if (page == null) return; Watch(); Fingers();
-        // A home that opens is told in one long breath: it may take several pictures to hear it.
-        float until = Time.realtimeSinceStartup + (Interlocked.Read(ref unheard) > 2 << 20 ? .03f : .012f); bool fresh = false; var clock = System.Diagnostics.Stopwatch.StartNew();
-        while (said.TryDequeue(out Word m))
+        // The screen must not wait for a long message, so only a part of every picture goes into hearing. A home that opens is
+        // told in one long breath behind its door: then it may take more.
+        double began = Time.realtimeSinceStartupAsDouble; if (said.IsEmpty) quiet = began; double until = began + (test != null ? .03 : began - quiet > .3 ? .024 : tact * .00045); bool fresh = false; var clock = System.Diagnostics.Stopwatch.StartNew();
+        int shown = test == null && tact < 10 && !asks && said.Count < 4 && Interlocked.Read(ref unheard) < 1 << 20 ? Time.frameCount - 2 : int.MaxValue;
+        while (said.TryPeek(out Word m) && m.of <= shown && page.Came(m.lent))
         {
-            if (m.look != null) { try { m.look.dots = Dots(m.look); } catch (Exception e) { Debug.LogException(e); } m.look.done.Set(); } else { painter.Hear(new ReadOnlySpan<byte>(m.bytes, 0, m.size)); if (m.bytes.Length < 1 << 20 && rooms.Count < 12) rooms.Add(m.bytes); fresh = true; Interlocked.Add(ref unheard, -m.size); bytes += m.size; heard.Set(); }
-            if (Time.realtimeSinceStartup > until) break;
+            if (m.look != null) { try { m.look.dots = Dots(m.look); } catch (Exception e) { Debug.LogException(e); } asks = false; m.look.done.Set(); } else { if (!painter.Hear(new ReadOnlySpan<byte>(m.bytes, 0, m.size), ref heardTo, until)) break; if (m.bytes.Length < 1 << 20 && rooms.Count < 12) rooms.Add(m.bytes); fresh = true; Interlocked.Add(ref unheard, -m.size); bytes += m.size; }
+            said.TryDequeue(out _); heard.Set(); if (Time.realtimeSinceStartupAsDouble > until) break;
         }
         hearing += clock.Elapsed.TotalMilliseconds; clock.Restart();
-        while (scenes.TryDequeue(out Easel.Scene s)) { Take(s); changed = true; } taking += clock.Elapsed.TotalMilliseconds;
+        while (scenes.TryPeek(out var s) && (s.of <= shown || scenes.Count > 2) && scenes.TryDequeue(out s)) { Take(s.scene); changed = true; } taking += clock.Elapsed.TotalMilliseconds;
         if (fresh || painter.fresh) changed = true;
-        Interlocked.Exchange(ref beat, BitConverter.DoubleToInt64Bits(page.Now)); page.bell.Set();
-        // Nothing new to see: the last picture stays where it is and the phone may rest.
-        idle = changed ? 0 : idle + 1; OnDemandRendering.renderFrameInterval = idle > 2 ? 30 : 1;
-        if (!seen && now != null) { seen = true; Phone.Ready(); }
+        if (test == null && Time.realtimeSinceStartup > looked + 1) { looked = Time.realtimeSinceStartup; double hz = Screen.currentResolution.refreshRateRatio.value; tact = 1000 / (hz > 20 && hz < 500 ? hz : 60); }
+        beats = Time.frameCount; Interlocked.Exchange(ref beat, BitConverter.DoubleToInt64Bits(test == null ? rhythm.Next(page.Now, tact) : page.Now)); page.bell.Set();
+        if (!seen && now != null && (painter.warm || Time.realtimeSinceStartup > 14)) { seen = true; Phone.Ready(); }
     }
 
     // The squares that were painted go to the graphics chip, those nobody needs come back.
@@ -174,7 +182,13 @@ public sealed class App : MonoBehaviour
     MaterialPropertyBlock b;
     static readonly Color dusk = new Color(.129f, .106f, .302f);
 
-    void Draw(CommandBuffer c, Camera camera) { changed = false; var clock = System.Diagnostics.Stopwatch.StartNew(); Compose(c, BuiltinRenderTextureType.CameraTarget, camera.pixelWidth, camera.pixelHeight); laying += clock.Elapsed.TotalMilliseconds; pictures++; }
+    void Draw(CommandBuffer c, Camera camera)
+    {
+        int W = camera.pixelWidth, H = camera.pixelHeight; if (painter.Warm(c)) changed = true;
+        // Nothing new to see: the last picture is shown once more, which costs next to nothing.
+        if (!changed && paper != null && paper.IsCreated() && paper.width == W && paper.height == H) { b.Clear(); Show(c, BuiltinRenderTextureType.CameraTarget, W, H); return; }
+        changed = false; var clock = System.Diagnostics.Stopwatch.StartNew(); Compose(c, BuiltinRenderTextureType.CameraTarget, W, H); laying += clock.Elapsed.TotalMilliseconds; pictures++;
+    }
     /** Everything on one picture: back to front, as the page ordered it. */
     public void Compose(CommandBuffer c, RenderTargetIdentifier to, int W, int H)
     {
@@ -206,7 +220,11 @@ public sealed class App : MonoBehaviour
                 }
             }
         }
-        // The screen counts light in another way than the page: the last step turns it round.
+        Show(c, to, W, H);
+    }
+    // The screen counts light in another way than the page: the last step turns it round.
+    void Show(CommandBuffer c, RenderTargetIdentifier to, int W, int H)
+    {
         c.SetRenderTarget(to, RenderBufferLoadAction.DontCare, RenderBufferStoreAction.Store); c.SetViewport(new Rect(0, 0, W, H)); c.SetGlobalTexture(picture, paper); b.Clear(); b.SetVector("clip", Painter.Clip(!SystemInfo.graphicsUVStartsAtTop)); c.DrawMesh(Painter.Sheet, Matrix4x4.identity, copy, 0, 5, b);
     }
 
@@ -215,6 +233,7 @@ public sealed class App : MonoBehaviour
     {
         if (!painter.views.TryGetValue(q.id, out Painter.Frame f)) return; if (!sheets.TryGetValue(q.id, out Sheet3D v)) sheets[q.id] = v = new Sheet3D(); v.shown = Time.frameCount;
         float wide = Mathf.Sqrt(q.a * q.a + q.b * q.b) * q.w * now.ratio, tall = Mathf.Sqrt(q.c * q.c + q.d * q.d) * q.h * now.ratio, want = Mathf.Min(1, Mathf.Sqrt(f.more * f.w * f.h / Mathf.Max(1, wide * tall))); if (v.made == null || Mathf.Abs(want - v.sharp) > .12f || want == 1) v.sharp = want;
+        if (painter.mid) return;
         int w = Mathf.Clamp(Mathf.RoundToInt(wide * v.sharp), 1, 4096), h = Mathf.Clamp(Mathf.RoundToInt(tall * v.sharp), 1, 4096), smooth = f.smooth ? 4 : 1; bool anew = Sized(ref v.made, w, h, smooth, 24);
         if (!anew && f.drawn) return; Shown(c, q.id, f, v.made, w, h); v.lit = f.glow > 0; if (v.lit) { Sized(ref v.glowing, w, h, 1, 0); Glow(c, v.made, v.glowing, f.glow); }
     }
@@ -286,8 +305,8 @@ public sealed class App : MonoBehaviour
     // The page wants to begin anew: another account, or a new version of the rules.
     void Again()
     {
-        closed = true; page.bell.Set(); work.Set(); game.Join(3000); brush?.Join(1000); while (said.TryDequeue(out Word m)) m.look?.done.Set(); while (scenes.TryDequeue(out Easel.Scene s)) Take(s); while (strokes.TryDequeue(out _)) { }
-        painter.Forget(); foreach (Sheet3D v in sheets.Values) foreach (RenderTexture t in new[] { v.made, v.glowing }) if (t != null) { t.Release(); Painter.Toss(t); } sheets.Clear(); now = null; page = null; closed = false; sound?.Anew(); Open(test);
+        closed = true; page.bell.Set(); work.Set(); game.Join(3000); brush?.Join(1000); while (said.TryDequeue(out Word m)) m.look?.done.Set(); while (scenes.TryDequeue(out var s)) Take(s.scene); while (strokes.TryDequeue(out _)) { }
+        painter.Forget(); foreach (Sheet3D v in sheets.Values) foreach (RenderTexture t in new[] { v.made, v.glowing }) if (t != null) { t.Release(); Painter.Toss(t); } sheets.Clear(); now = null; page = null; closed = false; painter.Halt(); heardTo = 0; sound?.Anew(); Open(test);
     }
     void OnApplicationPause(bool away) { asleep = away; if (!away) changed = true; /* the phone gives a new, empty screen */ if (page == null) return; page.Tell(8, away ? 0 : 1); if (away) page.Tell(17); if (sound != null) sound.band.resting = away; }
     void OnApplicationQuit() { Shut(); }
