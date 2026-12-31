@@ -235,6 +235,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Vì vậy phần trong một món chỉ được đổi qua vị trí của món, ma trận của `moves` (nhớ bật `matrixWorldNeedsUpdate` như `stir`) và vật liệu do `matOf` chọn. Gắn mesh khác vào món sau khi đã hiện thì không thấy: đặt nó vào `world` như `nest-open.js`. Đổi `dress()` trong `nest-paint.js` thì giữ nhánh `USE_BATCHING`.
 - `scene` và `world` đứng yên (`matrixAutoUpdate` tắt), nhà bên cạnh cũng vậy. Muốn dời thứ gì ở nhà bên thì tự gọi `updateMatrix`.
 - Đèn và sao của cả nhà nằm trong danh sách `lights`, `stars` của từng món, không phải từng `Sprite`. Thêm đèn thì dùng `lightUp()`.
+- App Unity dựng đồ ở mức cao hơn web (`grade()` trong `nest-fine.js`). Sửa một món trong `nest-models.js` thì xem món đó có bản riêng trong `nest-lux.js` không, và giữ cùng kích thước, chỗ đặt đồ. Cụm tròn không phải lá cây thì dùng `k.puff`, vì `k.crown` sẽ mọc lá. Thử cả hai mức bằng `model(id,màu,1)` và `model(id,màu,2)`.
 - Khi một điểm ảnh to hơn khoảng cách giữa các đỉnh, `nest-batch.js` vẽ món đó bằng thứ tự ít tam giác hơn trên cùng các đỉnh (`joined` trong `nest-far.js`). Đỉnh không dời chỗ, hai màu không nhập làm một, bóng vẫn dùng mẫu đủ. Các thứ tự này được làm dần, khoảng 3 ms mỗi hình.
 - Vàng, đá quý, ngọc trai có ánh riêng trong `nest-paint.js` (`goldOf`, `depthOf`, `pearlOf`), nhận ra bằng độ nhám và độ kim loại của `looks` trong `nest-kit.js`. Đổi các số đó thì xem lại điều kiện ở ba đoạn này.
 - Bóng nắng có hai lớp (`nest-shade.js`). Lớp đứng yên vẽ một lần rồi giữ lại, mỗi lần cần chỉ chép ra và vẽ thêm lớp cử động. Trong `nest-scene.js`: `shade=true` là đồ đứng yên đã đổi, vẽ lại cả hai lớp. `stirred=true` là chỉ có thứ cử động đổi. Thứ mới biết đi, biết bay mà không nằm trong `nest-batch.js` thì thêm vào `movers()`, nếu không bóng của nó đứng lại chỗ cũ. Đồ trong `nest-batch.js` tự chuyển lớp khi bị dời hoặc có phần cử động. Mức hình thấp chỉ vẽ lại lớp cử động khi lái xe hoặc kéo đồ.
@@ -296,6 +297,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-far.js` | Bản ít tam giác hơn của một mẫu khi nhìn từ xa, dùng chung các đỉnh với bản đủ | `joined` |
 | `public/nest-fest.js` | Số chỉnh được của tiệc, nhịp chung, đợt pháo hoa chung và mã lời mời A party at a home of Tổ Ấm: how long it lasts, the beat everybody hears and | `fest` `festMost` `festCode` `beatNow` `volleyNow` `clockOf` |
 | `public/nest-finds.js` | Luật Góc bốn mùa: số món mỗi ngày, thưởng, bậc lớn, kiểm tra phía máy chủ | `finds` `stages` `corners` `cornerIds` `findsOf` `foundToday` `stageOf` `pickUp` `validFinds` |
+| `public/nest-fine.js` | Chất lượng mẫu của app Unity: mức dựng `grade`, cạnh bo, đường may, lá cây và bóng khe nướng sẵn vào màu đỉnh | `grade` `roundBox` `seam` `leafy` `leaves` `openness` |
 | `public/nest-fit.js` | Đo trên mẫu 3D: mặt đệm, lưng tựa, tay vịn, gối, để người ngồi nằm khớp món đồ | `ray` `topAt` `restFit` |
 | `public/nest-flesh.js` | Dựng thân thú liền một khối từ danh sách xương tròn, không có đường nối | `bone` `nearest` `girth` `flesh` |
 | `public/nest-flyway.js` | Đường đi chung của rồng, cá voi, dải thú, cá heo và đàn hạc quanh dãy nhà, tính theo giờ và nhà làm mốc | `flights` `steady` `between` `headAt` `halfTime` `foreOf` `depthAt` `aside` `flyway` `timedBy` |
@@ -315,7 +317,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-jewels.js` | Mẫu 25 món kệ Lấp lánh | `jewels` |
 | `public/nest-joins.js` | Luật nối khi xây: phòng dính phòng, tường nối hết khe, sàn theo mẫu bên cạnh, dời tường, tìm và sửa chỗ xây thiếu | `meetRoom` `wallsAt` `meetWall` `floorBeside` `stretch` `freeWay` `pushWall` `openUp` `flaws` `repair` |
 | `public/nest-keep.js` | Lưu, hoàn tác, điểm ấm cúng và trả tiền (`done`, `spend`, `pay`) | `nestKeep` |
-| `public/nest-kit.js` | Bộ khối để tạo đồ, một món thành một lưới | `shade` `kit` |
+| `public/nest-kit.js` ~300 | Bộ khối để tạo đồ, một món thành một lưới | `shade` `kit` |
 | `public/nest-ladder.js` | Thứ tự mở món Kho báu, dùng chung với máy chủ | `reached` `placeOf` `isPrize` `ladder` `ladders` `mayBuy` `openNow` `fairLadder` |
 | `public/nest-lanes.js` | Dựng lối đi người chơi vẽ: mặt đường bo góc, miếng rời, viền và đồ nhỏ hai bên. | `layPath` |
 | `public/nest-lessons.js` | Nối `nest-guide.js` với màn: đang làm gì, mở chỗ nào, tay chỉ vào đâu | `nestLessons` |
@@ -325,6 +327,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-links.js` | Luật Hàng xóm: số chỉnh trong admin, tên bốn phía và cách xếp chỗ cho một liên kết mới | `links` `slotNames` `linkCode` `placeLink` |
 | `public/nest-livery.js` | Đồ đính trên thân xe 2 sao và 3 sao: nẹp, đá quý, huy hiệu mũi xe, mâm | `livery` |
 | `public/nest-loading.js` | Màn tải từ sảnh vào nhà, chia nhỏ việc dựng | `painted` `sips` `cover` |
+| `public/nest-lux.js` | Hơn 30 món dựng lại riêng cho app Unity và các phần dùng chung (nệm, chăn, cửa tủ, ngăn kéo, sách) | `parts` `lux` |
 | `public/nest-magic.js` | Hiệu ứng khi chạm: nắp mở, sao, cánh hoa, pháo hoa bay | `flights` `showOf` `magic` |
 | `public/nest-manor-skins.js` | Giấy tường riêng của mẫu nhà trọn bộ: kính trong, pha lê, hoàng cung, đá lâu đài, sao đêm | `manorSkins` `clear` `manorTall` `manorGloss` `manorNight` |
 | `public/nest-manors.js` | Bảy mẫu nhà trọn bộ: giá, cấp mở, bản vẽ kèm đồ đạc | `renewals` `laterFor` `manors` `isManor` |
@@ -441,6 +444,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `tests/nest-builder.mjs` | Máy tự bày phòng, cho các bài test dùng |  |
 | `tests/nest-camera.test.mjs` | Camera: đất dính ngón tay, tự xoay êm, không xuyên tường |  |
 | `tests/nest-deck.test.mjs` | Nhà nhiều tầng và sân thượng trên cùng. |  |
+| `tests/nest-fine.test.mjs` | Mẫu của app Unity đứng đúng chỗ, bản web không đổi, máy đuối thì bỏ hiệu ứng trước |  |
 | `tests/nest-guide.test.mjs` | Hướng dẫn |  |
 | `tests/nest-hearts.test.mjs` | Tuần, giới hạn tim, nhà bị khóa và thứ hạng |  |
 | `tests/nest-joins.test.mjs` | Nối phòng, tường và sàn, dời tường, soát và sửa chỗ xây thiếu |  |

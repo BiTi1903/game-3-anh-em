@@ -1,6 +1,7 @@
 import {finish} from './steps.js';
 import * as T from './three.module.min.js';
 import {kit,shade} from './nest-kit.js';
+import {grade} from './nest-fine.js';
 import {blaze,scallop} from './nest-tower-parts.js';
 import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js';
 import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js';
@@ -552,7 +553,7 @@ export function buildCeiling(home,f,rooms,{low,paint}){
 // phone for a fifth of a second.
 export const buildIsland=(...a)=>finish(islandSteps(...a));
 export function* islandSteps(home,level,{low,paint,thin=low}){
- const lot=lotOf(level),out=new T.Group(),X=lot.w/2+1.5,Z=lot.d/2+1.5,R=2.6,ring=[],k=kit(31,low?.65:1);
+ const lot=lotOf(level),out=new T.Group(),X=lot.w/2+1.5,Z=lot.d/2+1.5,R=2.6,ring=[],k=kit(31,low?.65:grade(false,1.5));
  for(const [cx,cz,a] of [[X-R,Z-R,0],[X-R,R-Z,1],[R-X,R-Z,2],[R-X,Z-R,3]])for(let i=0;i<=9;i++){const t=(a+i/9)*Math.PI/2;ring.push([cx+Math.sin(t)*R,cz+Math.cos(t)*R])}
  const top=new Sheet(),flat=T.ShapeUtils.triangulateShape(ring.map(p=>new T.Vector2(...p)),[]).flat();
  for(const [x,z] of ring){top.pos.push(x,-.05,z);top.nor.push(0,1,0);top.uv.push(x/2,-z/2)}
@@ -612,7 +613,7 @@ export function* islandSteps(home,level,{low,paint,thin=low}){
   k.cyl(x,.968,z,.211,.019,gold,{s:8});k.ball(x,1.17,z,.05,.06,.05,gold,8)
  }
  yield;
- const hard=kit(47,thin?.65:.8);out.userData.seats=home.bare?[]:growRim(k,hard,home,level,X,Z,thin);yield;
+ const hard=kit(47,thin?.65:grade(false,1.5)>1?1.5:.8);out.userData.seats=home.bare?[]:growRim(k,hard,home,level,X,Z,thin);yield;
  growTerraces(k,hard,home,level,Z,thin);yield;
  addShapes(out,k,{...paint,solid:paint.leaf||paint.solid},solidOnly);yield;
  addShapes(out,hard,paint,solidOnly);

@@ -59,7 +59,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 Đã quyết: hướng dẫn Tổ Ấm giữ đủ các bước, không rút ngắn. Trời, giờ và mùa trong Tổ Ấm người chơi không chỉnh được.
 
 ## Đợt gần nhất
-- Tổ Ấm trong app Unity có lớp hình riêng mà web không có: bóng chân đồ, sàn soi hình, sao, màu phim (PR 200). Chưa đo trên điện thoại thật. Chủ game ưng thì làm tiếp cho ba đảo.
+- Tổ Ấm trong app Unity: model riêng dựng lại, lớp hiệu ứng riêng (PR 200) nay tắt khi nhìn xa và tự giảm khi máy đuối. Chờ chủ game xem ảnh rồi mới gộp. Chưa đo trên điện thoại thật.
 - Đảo Pet: dựng lại nhà, cây, núi, thác của bốn đảo ở cả năm cấp, thêm bóng nắng thật, biển động, cây cỏ theo gió, mỗi đảo một không khí riêng (PR 196). Chưa đo FPS trên điện thoại thật. Còn Đảo Mây chưa vẽ lại.
 - Đảo San Hô: đáy biển 3D cho năm vùng, nắng khúc xạ, cá có vảy óng và vây xuyên sáng, tám món trang trí mới, cả bản web và app (PR 198). Chưa đo FPS trên điện thoại thật.
 - Tổ Ấm: vẽ lại tinh vân, hành tinh, 16 món Liên Hoa Lưu Ly và Đền Tinh Tú, mái Hoàng cung, ánh vàng và pha lê, đồ ở xa bớt tam giác (PR 197). Chưa thử trên điện thoại thật.

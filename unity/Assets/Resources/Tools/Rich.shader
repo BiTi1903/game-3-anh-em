@@ -52,13 +52,13 @@ Shader "Game/Tools/Rich"
                     float3 side = Side(p, at);
                     // From far away whole towers and roofs shade each other, near by the legs of a chair do.
                     float size = 1 + max(0, deep - 14) * .05, reach = min(1.7 * size / (deep * lens.y * 2), .3), turn = grain * 6.2832;
-                    for (int k = 0; k < 12; k++)
+                    for (int k = 0; k < 9; k++)
                     {
-                        float r = (k + .5 + grain * .5) / 12.5; float2 q = i.uv + float2(cos(turn), sin(turn)) * float2(grid.y * grid.z, 1) * (r * r * reach + grid.w); turn += 2.3999632;
+                        float r = (k + .5 + grain * .5) / 9.5; float2 q = i.uv + float2(cos(turn), sin(turn)) * float2(grid.y * grid.z, 1) * (r * r * reach + grid.w); turn += 2.3999632;
                         float3 v = (At(int2(q * grid.xy)) - at) / size; float far = dot(v, v), over = max(0, dot(v, side) - .012 - deep * .0012 / size);
                         shut += over / (far + .02) * saturate(1 - far / .9) * (.35 + r); cast += small.SampleLevel(samplersmall, Page(q), 0).rgb * over / (sqrt(far) + .05) / (1 + far * 1.5) * saturate(1.5 - far * .25);
                     }
-                    shut = saturate(shut * (.27 + .03 * size)); cast /= 12;
+                    shut = saturate(shut * (.36 + .04 * size)); cast /= 9;
                 }
                 return float4(sqrt(saturate(cast)), 1 - shut);
             }
@@ -72,7 +72,7 @@ Shader "Game/Tools/Rich"
             float4 frag(Out i) : SV_Target
             {
                 int2 p = int2(i.uv * grid.xy); float deep = Near(p).x; float4 a = soft.Load(int3(p, 0)); float sum = 1;
-                for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++)
+                for (int y = -2; y <= 2; y++) for (int x = abs(y) - 2; x <= 2 - abs(y); x++)
                 {
                     int2 q = clamp(p + int2(x, y), 0, int2(grid.xy) - 1); float w = max(0, 1 - abs(Near(q).x - deep) / (deep * .02 + .03)); a += soft.Load(int3(q, 0)) * w; sum += w;
                 }
@@ -133,13 +133,13 @@ Shader "Game/Tools/Rich"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            // mood: glow, stars, colour from around, and whether there are depths at all. tone: colour of the shades, how much of a film.
+            // mood: glow, stars, colour from around, and how much of shades and mirrors. tone: colour of the shades, how much of a film.
             float4 frag(Out i) : SV_Target
             {
                 float4 was = picture.Sample(samplerpicture, i.uv); float2 uv = Page(i.uv); float3 c = Linear(was.rgb);
                 if (mood.w > 0)
                 {
-                    float4 s = soft.Sample(samplersoft, uv), m = 0; [unroll] for (int k = 0; k < 5; k++) m += mirror.Sample(samplermirror, uv + float2(k == 1 ? 1.5 : k == 2 ? -1.5 : 0, k == 3 ? 2.5 : k == 4 ? -2.5 : 0) * grid.zw) * .2; float light = dot(c, float3(.2126, .7152, .0722));
+                    float4 s = soft.Sample(samplersoft, uv), m = 0; [unroll] for (int k = 0; k < 5; k++) m += mirror.Sample(samplermirror, uv + float2(k == 1 ? 1.5 : k == 2 ? -1.5 : 0, k == 3 ? 2.5 : k == 4 ? -2.5 : 0) * grid.zw) * .2; s = lerp(float4(0, 0, 0, 1), s, mood.w); m *= mood.w; float light = dot(c, float3(.2126, .7152, .0722));
                     c *= lerp(lerp(tone.rgb, 1, s.a), 1, saturate(light * 1.3 - .55)); c += s.rgb * s.rgb * (c * 1.6 + .05) * mood.z * saturate(1.4 - light);
                     c = c * (1 - m.a) + m.rgb;
                 }

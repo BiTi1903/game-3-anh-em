@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 31/12/2026 · Tổ Ấm trong app: model mới, hiệu ứng nhẹ hơn (nối tiếp PR 200)
+
+- App Unity có bộ model riêng, bản web giữ nguyên. Hơn 30 món dựng lại hẳn: sofa và ghế nệm rút khuy, giường có chăn rủ nếp, cầu thang con tiện, tủ sách có sách đóng gáy, đèn chùm, cây và hoa có lá thật (`nest-lux.js`). Mọi món khác được bo cạnh, thêm đường may, lá cây và bóng khe nướng sẵn (`nest-fine.js`).
+- Mức Cao dùng model đầy đủ, mức Vừa ít tam giác hơn, mức Thấp giữ model cũ. Nhà bạn bên cạnh vẫn dùng model nhẹ.
+- Lớp soi bóng và bóng chân đồ mờ dần rồi tắt khi nhìn từ xa, nên không còn vẽ cả nhà lần thứ hai ở góc Tổng quát. Số lần lấy mẫu mỗi điểm ảnh cũng giảm.
+- Máy đuối thì bỏ từng nấc: soi bóng, độ nét thêm, rồi ánh đèn. Hết nấc mới hạ xuống 30 khung hình (`frame-budget.js`, `layers`).
+- Chưa kiểm tra: độ mượt, độ nóng máy và thời gian vào nhà trên điện thoại thật. Nhà thử cấp 9 nhìn từ xa có nhiều tam giác hơn trước.
+
 ## 31/12/2026 · Tổ Ấm trong app đẹp hơn bản web (PR 200)
 
 - App Unity có thêm một lớp hình riêng cho Tổ Ấm, bản web không đổi: bóng ở chân đồ, góc nhà và dưới mái, màu đồ hắt sang nhau, sàn và mặt bàn bóng soi hình căn phòng, đèn tỏa rộng, sao lấp lánh trên đồ quý, màu đậm hơn. Ảnh chụp trong game cũng có.

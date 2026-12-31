@@ -6,7 +6,9 @@ using UnityEngine.Rendering;
 // What only the app has: laid over a finished picture of a home, never drawn by a browser. The page asks for it
 // frame by frame (`rich` in public/unity-view.js): 1 gives lamps that shine, stars on jewels and the colours of a film,
 // 2 also what needs to know how far everything is: shades where things touch, colour that falls from one thing on
-// another, and polished floors that mirror the room. The picture itself stays as it is, so a phone that leaves this out loses nothing it had.
+// another, and polished floors that mirror the room. From afar (`near` is 0) the second drawing of the
+// scene that this takes is left out: there it cost most and showed least. The picture itself stays as it is, so a phone
+// that leaves all this out, by its level or because it was late, loses nothing it had.
 public sealed class Rich
 {
     static int Id(string s) => Shader.PropertyToID(s);
@@ -30,7 +32,7 @@ public sealed class Rich
     /** Right after `painter` has drawn `f` into `from`: the same picture, richer, in `to`. */
     public void Draw(CommandBuffer c, Painter painter, in Painter.Frame f, RenderTexture from, RenderTexture to)
     {
-        int w = from.width, h = from.height, x = Math.Max(1, w / 2), y = Math.Max(1, h / 2); bool far = f.rich > 1 && deep && !f.flat; float dusk = Mathf.Clamp01(f.dusk);
+        int w = from.width, h = from.height, x = Math.Max(1, w / 2), y = Math.Max(1, h / 2); bool far = f.rich > 1 && f.near > .02f && deep && !f.flat; float dusk = Mathf.Clamp01(f.dusk);
         b.SetVector("clip", Painter.Clip(SystemInfo.graphicsUVStartsAtTop));
         if (far)
         {
@@ -55,7 +57,7 @@ public sealed class Rich
         }
         for (int i = n - 1; i > 0; i--) { c.SetGlobalTexture(picture, glows[i]); Step(c, w >> (i + 1), h >> (i + 1)); Lay(c, glows[i - 1], copy, 3, RenderBufferLoadAction.Load); }
         c.SetGlobalTexture(glow, shines ? (RenderTargetIdentifier)glows[0] : Texture2D.blackTexture); c.SetGlobalTexture(stars, shines ? (RenderTargetIdentifier)isStars : Texture2D.blackTexture); c.SetGlobalTexture(picture, from);
-        c.SetGlobalVector(mood, new Vector4(Mathf.Lerp(.02f, .06f, dusk), Mathf.Lerp(.06f, .24f, dusk), Mathf.Lerp(1.2f, 1.6f, dusk), far ? 1 : 0)); c.SetGlobalVector(tone, Vector4.Lerp(new Vector4(.13f, .08f, .22f, 1), new Vector4(.1f, .06f, .25f, 1), dusk));
+        c.SetGlobalVector(mood, new Vector4(Mathf.Lerp(.02f, .06f, dusk), Mathf.Lerp(.06f, .24f, dusk), Mathf.Lerp(1.2f, 1.6f, dusk), far ? Mathf.Clamp01(f.near) : 0)); c.SetGlobalVector(tone, Vector4.Lerp(new Vector4(.13f, .08f, .22f, 1), new Vector4(.1f, .06f, .25f, 1), dusk));
         Lay(c, to, rich, 4);
         for (int i = 0; i < n; i++) c.ReleaseTemporaryRT(glows[i]); if (shines) c.ReleaseTemporaryRT(isStars); if (far) foreach (int r in between) c.ReleaseTemporaryRT(r);
     }

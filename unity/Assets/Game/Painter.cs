@@ -40,7 +40,7 @@ public sealed class Look : Kept
 // axes, its matrices, its corners. Only the last step of a corner shader turns to Unity.
 public sealed class Painter
 {
-    public struct Frame { public int view, turn, stage, into, side, w, h; public bool flat, shade, shades, clear, anew, layered, smooth, white, drawn; public Matrix4x4 lens, eye; public float more, glow, dusk; public int rich; }
+    public struct Frame { public int view, turn, stage, into, side, w, h; public bool flat, shade, shades, clear, anew, layered, smooth, white, drawn; public Matrix4x4 lens, eye; public float more, glow, dusk, near; public int rich; }
 
     readonly Dictionary<int, Kept> all = new Dictionary<int, Kept>();
     readonly Dictionary<int, string> words = new Dictionary<int, string>();
@@ -163,7 +163,7 @@ public sealed class Painter
         f.flat = (marks & 1) != 0; f.shade = (marks & 2) != 0; f.shades = (marks & 4) != 0; f.clear = (marks & 8) != 0; f.anew = (marks & 16) != 0; f.layered = (marks & 32) != 0; f.smooth = (marks & 64) != 0; f.white = (marks & 128) != 0;
         f.stage = r.Int(); f.into = r.Int(); f.side = r.Int(); f.w = r.Int(); f.h = r.Int();
         if (f.turn == 0) { views.Remove(f.view); fresh = true; return; }
-        f.more = r.Num(); f.glow = r.Num(); f.lens = r.Matrix(); f.eye = r.Matrix(); f.rich = marks >> 8 & 3; if (f.rich > 0) f.dusk = r.Num();
+        f.more = r.Num(); f.glow = r.Num(); f.lens = r.Matrix(); f.eye = r.Matrix(); f.rich = marks >> 8 & 3; if (f.rich > 0) { f.dusk = r.Num(); f.near = r.Num(); }
         if (f.into != 0) { Aside(f); return; }
         // A shadow that was asked for by a frame nobody saw is still due.
         if (views.TryGetValue(f.view, out Frame had) && had.shade) { if (!f.shade) f.layered = had.layered; f.shade = true; f.anew |= had.anew; }
