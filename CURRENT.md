@@ -23,7 +23,7 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 - Cửa hàng nạp tiền có sẵn nhưng chỉ hiện khi chủ game bấm **Mở bán** trong admin.
 
 ## Đang làm
-- App Android bằng Unity (PR 188 đến 193): không còn trang web bên trong, luật chơi dùng chung tệp với bản web. Đã có đăng nhập, sảnh, Thời trang, Tổ Ấm, ba đảo, Sảnh Danh Vọng, chụp ảnh. Không có phần trò chơi, chưa có nói chuyện bằng giọng. Chủ game thử PR 192: đỡ khựng nhiều, Tele còn hơi khựng, đã sửa ở PR 193, chờ thử lại. Bản cài lấy ở workflow **Unity app**. Chờ khóa 3.5.3 trong GitHub Secrets để ký cố định. Xem `unity/THIET-KE.md`.
+- App Android bằng Unity (PR 188 đến 195): không còn trang web bên trong, luật chơi dùng chung tệp với bản web. Đã có đăng nhập, sảnh, Thời trang, Tổ Ấm, ba đảo, Sảnh Danh Vọng, chụp ảnh. Không có phần trò chơi, chưa có nói chuyện bằng giọng. Chủ game thử PR 192: đỡ khựng nhiều, thử PR 193: Tele hết khựng, còn khựng lúc hút lên thả xuống và khi thú ngân hà, cá heo chạy qua, đã sửa và vẽ lại cá heo ở PR 195, chờ thử lại. Bản cài lấy ở workflow **Unity app**. Chờ khóa 3.5.3 trong GitHub Secrets để ký cố định. Xem `unity/THIET-KE.md`.
 - Google Play: chủ game đã có tệp 3.5.3 (mã 14) ở thử nghiệm nội bộ, bản này chưa ẩn Tiến lên và cửa hàng nạp. Chờ chủ game: khóa của tệp 3.5.3 trong GitHub Secrets, 12 người thử, hỏi giấy phép game.
 - Cần thử hai máy chơi cùng lúc trên mạng di động, đặc biệt là hành khách và việc nhường ghế. Màn Android mới cần ký bằng khóa gốc trước khi thay APK 3.5.1.
 
@@ -87,7 +87,6 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Tổ Ấm: Tele hút lên thả xuống không màn tải, ba bộ Tele thần thoại, cổng không gian đứng yên (PR 145). Bảng Tele một kiểu thẻ, màu tên là phẩm chất (PR 155). Luồng sáng rơi thẳng (PR 164), camera và cả 16 bộ nhìn thẳng từ trên xuống (PR 167). Chưa thử trên điện thoại thật.
 - Tổ Ấm: xuống xe hiện hai nút **Về chỗ cũ** và **Để tại đây**. Khách lái xong, kể cả khi tới cầu, thì xe tự về chỗ cũ (PR 142). Chưa thử bằng hai máy thật.
 - Tổ Ấm: giữ sẵn bóng đồ đứng yên, bóng nắng sâu hơn, Pet và bạn bè có bóng, bảng **Thêm** và dụng cụ xây xếp lại (PR 140). Chưa đo trên điện thoại thật và máy có card đồ họa.
-- Đã đối chiếu 32 mục và phần hiệu suất trong ba báo cáo ngày 28/12, sửa các mục đúng (PR 139). Tổ Ấm trên máy không có GPU đi và xoay mượt gần gấp đôi, vào nhà nhanh hơn. Chưa thử trên điện thoại thật.
 - Tổ Ấm: tầng 4, sân thượng tám kiểu lan can, bốn hồ vô cực mới, chòi kính, rạp phim, đài ngắm sao, tháp ly, đèn rọi trời. Chưa đo sân đầy đồ trên điện thoại thật.
 - Tổ Ấm: **Thêm → Tiệc Tổ Ấm** có sáu gói theo phẩm, năm gói có sân khấu trước cổng, nút Vui cho khách, bàn điều khiển cho chủ nhà (PR 181). Giá là số tạm. Chưa nghe nhạc tiệc bằng tai và chưa thử bằng hai điện thoại thật.
 - Tổ Ấm: khách thả tim cho nhà đẹp, bảng xếp hạng tuần ở nút cúp, ba nhà đầu đeo cúp tuần sau. Chưa thử trên điện thoại thật.

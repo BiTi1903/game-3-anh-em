@@ -9,6 +9,7 @@ import {reachOf,laid} from './layout.js';
 import {Ink} from './ink.js';
 import * as F from './fill.js';
 import {fitBox,shapes} from './svg.js';
+import {drift} from './move.js';
 import {top,toScreen,stale} from './page.js';
 
 const I=[1,0,0,1,0,0],same=(a,b)=>a===b||a&&b&&a.length===b.length&&a.every((v,i)=>Math.abs(v-b[i])<1e-4);
@@ -375,7 +376,11 @@ export function order(){
     const q=l.special,mv=l.mv,at=mv?mv.now():I,fade=(q?q.fade??1:l.fade)*(mv?mv.fade():1);if(fade<=.002)continue;
     const cl=q?q.cl:l.oc,w=window_(cl);if(empty(w))continue;let rr=null;for(let c=cl;c;c=c.up)if(c.r){const m=c.sp.mv?mul(c.sp.mv.now(),c.sp.m||I):c.sp.m||I;if(!m[1]&&!m[2]){rr=[...place(m,c.rect),...c.r.map((v,i)=>v*Math.abs(m[i%2?3:0]))];break;}}
     if(!rr&&q&&q.r){const m=mul(at,q.m);if(!m[1]&&!m[2])rr=[...place(m,[0,0,q.b.w,q.b.h]),...q.r.map((v,i)=>v*Math.abs(m[i%2?3:0]))];}
-    if(q?.view){const m=mul(at,q.m);o.ints(q.live?5:2,q.view);o.num(...m,...q.box);}
+    if(q?.view){
+      // What only slides on and on is moved by whoever shows it, so it goes on while the game is busy.
+      const d=q.live&&mv?.kind==='move'&&mv.b===q.b&&drift(q.b.el),on=v=>{const b=q.b,s=Object.create(b.s);Object.defineProperty(s,'transform',{value:v});let n=mv.m||I;const t=matrix(s,b.w,b.h);if(t)n=mul(n,t);return mul(mv.up?mul(mv.up.now(),n):n,q.m);};
+      if(d){const a=on(d.from),z=on(d.to);o.ints(6,q.view);o.num(...a,...q.box,z[4]-a[4],z[5]-a[5],d.since,d.time);}
+      else{const m=mul(at,q.m);o.ints(q.live?5:2,q.view);o.num(...m,...q.box);}}
     else if(q){let v=0;for(const f of q.glass)if(f.f==='blur')v=len(f.v,0);const m=mul(at,q.m);o.ints(3,0);o.num(...m,0,0,q.b.w,q.b.h,v);}
     else{let free=false;for(let m=mv;m;m=m.up)if(m.kind==='move'){free=true;break;}o.ints(free?4:1,l.id);o.num(...at);}
     o.num(fade,...w);if(rr)o.ints(1).num(...rr);else o.ints(0);

@@ -21,6 +21,8 @@ const {app}=web,w=globalThis,jobs=[];
 export const soon=f=>{jobs.push(f);};
 // What public/unity-view.js finds in place of a graphics chip.
 if(__told('unity'))w.anh3Unity={postMessage:b=>__unity(b),look:(view,W,H,to)=>!!__look(view,W,H,to),
+  // How many bytes the picture still has to hear.
+  behind:()=>+__told('behind')||0,
   // A canvas as a picture for a 3D view, without waiting for its dots: gives the number they come under.
   lend:c=>{const s=sourceOf(c);if(s?.kind!==1||!s.w||!s.h)return 0;flushPens();return __lend(s.id,s.w,s.h);}};
 app.wake=()=>{};touch.later=soon;
