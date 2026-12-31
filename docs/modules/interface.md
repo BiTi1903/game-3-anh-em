@@ -10,7 +10,8 @@ Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
 - Thứ tự `<link>` trong `index.html` là thứ tự đè nhau. Từ `theme.css` tới trước `kitchen.css` là gói đăng nhập, từ `kitchen.css` trở đi là gói game.
 - Tệp CSS mới phải thêm vào `index.html`. Tên chỉ dùng chữ thường, số, dấu chấm, gạch ngang và nằm thẳng trong `public/`, vì build đọc theo mẫu đó.
 - Trước khi xóa một lớp CSS, nhớ rằng tên lớp có thể được ghép lúc chạy, như `section+'View'` trong `doll.js` hay `'r-'+type` trong `resources.js`. Tìm cả phần đầu và phần đuôi của tên.
-- `panels.css`, `layout.css` nạp cuối và nói lời cuối về bảng và khoảng cách. Trước khi thêm luật mới, tìm bộ chọn đó trong các tệp nạp sau.
+- `moonrise.css` (gói đăng nhập) giữ màu vàng, tím sơn mài và nút vàng dùng chung. `moonlit.css` nạp sau cùng, chỉ nói về màu và nền của sảnh, Thời trang, không đổi khoảng cách. Hai tệp này không có hoạt ảnh và ít `filter`, vì trong app Unity mỗi lần tô lại tốn bộ xử lý.
+- `panels.css`, `layout.css` nạp gần cuối và nói lời cuối về bảng và khoảng cách. Trước khi thêm luật mới, tìm bộ chọn đó trong các tệp nạp sau.
 - Khung chung ba đảo ở `islands.css`, phần riêng ở `farm.css`, `island-map.css`, `lagoon.css`.
 
 ## Quy ước
@@ -45,6 +46,8 @@ Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
 | `public/islands.css` ~500 | Khung chung của ba đảo: thanh đầu, thanh dưới, dụng cụ |  |
 | `public/layout.css` ~500 | Khoảng cách chung, nạp cuối cùng |  |
 | `public/mobile.css` | Vùng an toàn của điện thoại |  |
+| `public/moonlit.css` | Sảnh và Thời trang màu sơn mài tím viền vàng, nạp cuối cùng |  |
+| `public/moonrise.css` | Đăng nhập, tạo nhân vật và các màu `--gold`, `--lacquer`, `--sun`, nằm trong gói đăng nhập |  |
 | `public/panels.css` ~400 | Ngôn ngữ chung của mọi bảng |  |
 | `public/polish.css` ~400 | Chỉnh cuộn và nút chính của các bảng |  |
 | `public/privacy.html` | Chính sách quyền riêng tư và cách yêu cầu xóa tài khoản. |  |

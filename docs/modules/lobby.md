@@ -37,7 +37,8 @@
 - Chọn trò cuộn bằng chính `#modal`, không phải `.body`. Màn ngang thấp có cột nhóm `.shelfNav`, `shelfNav()` trong `game-menu.js` đánh dấu nhóm đang xem và hiện mũi tên khi còn trò bên dưới. Cột chỉ có khi mở từ ba nhóm trở lên.
 - Tên ba đảo chỉ khai ở `places.js`.
 - Kiểm tra `closed(key)` và `locked(key)` trước khi mở mục, cả khi đi từ lời mời hoặc mục tiêu.
-- Bố cục sảnh nằm hết trong `lobby-home.css`. Phải xem ở 320×568, 568×320, 844×390 và máy tính.
+- Nền sảnh là `art/lobby-sky.webp` (`scripts/lobby_sky.py gold`) và sân `art/lobby-terrace.webp` (`scripts/lobby_isles.py terrace`, tỉ lệ 2,5:1). Tâm sân ở 62% chiều cao ảnh, đổi khung hình thì sửa `#base` trong `moonlit.css`. Bục đăng nhập là `podium`, phòng thử đồ là `atelier`.
+- Bố cục sảnh nằm hết trong `lobby-home.css`, màu trong `moonlit.css`. Phải xem ở 320×568, 568×320, 844×390 và máy tính.
 - Màn đăng nhập phải nhẹ: không được kéo theo Three.js hay mã trò chơi.
 
 ## Kiểm thử
@@ -87,7 +88,7 @@
 | `public/welcome-film.js` | Phim mở đầu | `firstFilm` `welcomeFilm` |
 | `public/welcome.css` | Đăng nhập, đăng ký |  |
 | `scripts/loading_island.py` | Ảnh tải cũ, giữ tham khảo |  |
-| `scripts/lobby_isles.py` ~1200 | Blender: cảnh sảnh |  |
+| `scripts/lobby_isles.py` ~1400 | Blender: cảnh sảnh |  |
 | `scripts/lobby_sky.py` | Vẽ trời |  |
 | `scripts/welcome-art.mjs` | Vẽ ba bạn nhỏ ở màn đăng nhập bằng mẫu nhân vật trong game |  |
 | `scripts/check-welcome-film.mjs` ~500 | Trình duyệt: phim mở đầu |  |

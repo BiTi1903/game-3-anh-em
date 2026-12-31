@@ -29,6 +29,9 @@ await air('toi','nang','ha');await shot('nha-toi');await air('sang','tuyet','don
 const beast=async(ms,kind,name)=>{const to=Date.parse('2026-06-10T03:00:00Z')+ms-Date.now(),was=Date.now;Date.now=()=>was()+to;const s=nestUI.scene;s.set({out:true});s.setAir({hour:'auto',sky:'auto',season:'auto'},{now:true});s.frameWhole();s.flush();
  await until(()=>s.rare.some(q=>q.kind===kind),20000,kind);s.gaze(kind,()=>{});await wait(8000);await shot(name);s.gaze('')};
 await beast(3125000,'whale','ca-voi');await beast(1669000,'dragon','rong')`],
+ // Without a save: the sign-in page, and the room where a player is made.
+ 'dang-nhap':['412x915@2 ?x=1 90',null,`await until(()=>find('#gate form'),60000);await wait(3000);await shot('dang-nhap')`],
+ 'tao-nhan-vat':['412x915@2 ?may=1 120',null,`await until(()=>find('.fitView canvas'),90000);await wait(6000);await shot('tao-nhan-vat');await tap('[data-camera=zoom]');await wait(2000);await shot('can-mat')`],
  'thoi-trang':['412x915@2 ?may=1 200',homeSave(9),`await tap('#lobby [data-act="dress"]');await until(()=>find('.mirror canvas'),60000);await wait(5000);await shot('thoi-trang')`],
  'dao-pet':['412x915@2 ?may=1 300',islesSave(),`await isles('farm');await shot('dao-may');await tap('nav [data-farm=tab][data-index="3"]');await wait(2500);await shot('ban-do-pet');
 for(const i of [0,1,2,3]){await tap('.isle[data-farm=homes][data-index="'+i+'"]');await wait(9000);await shot('dao-pet-'+(i+1));
@@ -45,7 +48,7 @@ for(const key of kinds){nestUI.state.portal=key;const long=nestUI.app.flashTime(
 {print('TELE between');let n=0,was=0,most=0,on=true;const f=t=>{if(was){n++;most=Math.max(most,t-was)}was=t;if(on)requestAnimationFrame(f)};requestAnimationFrame(f);const veil=nestUI.app.warp('phoenix',()=>{},206);await wait(1500);await shot('tele-giua');await wait(1500);on=false;print('TELE between '+(n/3).toFixed(1)+' pictures each second, longest '+most.toFixed(0)+' ms');veil.close();await wait(600)}`],
  ngang:['915x412@2 ?may=1 300',homeSave(9),`await shot('ngang-sanh');await home();await shot('ngang-nha');await tap('[data-mode=deco]');await wait(700);await shot('ngang-trang-tri')`]
 };
-export const words=async name=>{const [head,save,what]=steps[name];return `// ${head}\n${await readFile(join(import.meta.dirname,'../desk/steps.js'),'utf8')}\n(async()=>{try{\n${begin(save)}${what}\n}catch(x){console.error('steps',x);await shot('hong')}__copy('desk-end')})();\n`};
+export const words=async name=>{const [head,save,what]=steps[name];return `// ${head}\n${await readFile(join(import.meta.dirname,'../desk/steps.js'),'utf8')}\n(async()=>{try{\n${save?begin(save):''}${what}\n}catch(x){console.error('steps',x);await shot('hong')}__copy('desk-end')})();\n`};
 // On an emulator a real finger presses now and then, sent by unity/tools/try.mjs.
 // Its graphics chip is only imitated, so the 3D is asked for at its lowest level.
 steps.emulator=['412x915@2 ?may=1 600',{...islesSave(),graphics:'speed'},`const hand=async(q,ms=1500)=>{const [x,y]=middle(await until(()=>shows(find(q))&&find(q)));__copy('desk-hand|tap|'+x+'|'+y);await wait(ms)};
