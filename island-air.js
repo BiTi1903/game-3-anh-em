@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=d6ecbc5ffe70';
+import * as T from './three.module.min.js?v=c8cc55aee686';
 
 // The hour of the day of each pet island, and the sea, the sky and the wind that belong
 // to it. The sea and the sky are drawn in the fragment shader from one small picture of

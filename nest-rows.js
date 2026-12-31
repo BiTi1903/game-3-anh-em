@@ -1,6 +1,6 @@
-import {frontAt} from './nest-fronts.js?v=d6ecbc5ffe70';
-import {items} from './nest-data.js?v=d6ecbc5ffe70';
-import {footprint,inLot,kindAt,lotOf,roomsOf} from './nest-rules.js?v=d6ecbc5ffe70';
+import {frontAt} from './nest-fronts.js?v=c8cc55aee686';
+import {items} from './nest-data.js?v=c8cc55aee686';
+import {footprint,inLot,kindAt,lotOf,roomsOf} from './nest-rules.js?v=c8cc55aee686';
 // Fences and hedges stand in rows. Each piece ends in a post, and two pieces meet
 // where a post of one stands on a post of the other: in line, at a corner or at
 // any other angle. No drawing here.

@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=d6ecbc5ffe70';
+import * as T from './three.module.min.js?v=c8cc55aee686';
 
 // The clay that the seabed of Đảo San Hô is made of: rocks, corals, weeds, shells, ruins
 // and crystals. A grower collects any number of them in one shape, so a whole garden is

@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=d6ecbc5ffe70';
-import {tone} from './garden-clay.js?v=d6ecbc5ffe70';
+import * as T from './three.module.min.js?v=c8cc55aee686';
+import {tone} from './garden-clay.js?v=c8cc55aee686';
 
 // The hour, the season, the weather and the height above the ground of the 3D garden of
 // Đảo Mây, and the ways to draw its sky, clouds, clay, water, falling petals and sparks.

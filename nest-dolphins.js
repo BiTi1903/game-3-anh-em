@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=d6ecbc5ffe70';
-import {kit} from './nest-kit.js?v=d6ecbc5ffe70';
-import {bone,flesh} from './nest-flesh.js?v=d6ecbc5ffe70';
-import {auraF,gasBox,gasDone,gasF,ghostly,glowing,ribbonF,ribbons,spread,tones,twice} from './nest-nebula.js?v=d6ecbc5ffe70';
-import {chance,courseOf} from './nest-weather.js?v=d6ecbc5ffe70';
-import {aside,flyway} from './nest-flyway.js?v=d6ecbc5ffe70';
+import * as T from './three.module.min.js?v=c8cc55aee686';
+import {kit} from './nest-kit.js?v=c8cc55aee686';
+import {bone,flesh} from './nest-flesh.js?v=c8cc55aee686';
+import {auraF,gasBox,gasDone,gasF,ghostly,glowing,ribbonF,ribbons,spread,tones,twice} from './nest-nebula.js?v=c8cc55aee686';
+import {chance,courseOf} from './nest-weather.js?v=c8cc55aee686';
+import {aside,flyway} from './nest-flyway.js?v=c8cc55aee686';
 // Pink dolphins of the galaxy. They pass the homes in long leaps, one after another, and
 // now and then one of them rolls in the air. Where they are follows from the clock that
 // everybody shares. Nose to +z, about four units long.

@@ -1,6 +1,6 @@
-import {serverNow} from './clock.js?v=d6ecbc5ffe70';
-import {span} from './farm-controls.js?v=d6ecbc5ffe70';
-import {orders,recipes,crops,gates} from './farm.js?v=d6ecbc5ffe70';
+import {serverNow} from './clock.js?v=c8cc55aee686';
+import {span} from './farm-controls.js?v=c8cc55aee686';
+import {orders,recipes,crops,gates} from './farm.js?v=c8cc55aee686';
 
 export function petName(value){
  const s=typeof value==='string'?value.normalize('NFC').trim().replace(/ +/g,' '):'';

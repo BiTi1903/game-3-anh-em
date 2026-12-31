@@ -1,4 +1,4 @@
-import {bloomMaps} from './bloom-rules.js?v=d6ecbc5ffe70';
+import {bloomMaps} from './bloom-rules.js?v=c8cc55aee686';
 
 // What grows around each board, by map number.
 const lands={

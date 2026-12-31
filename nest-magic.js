@@ -1,8 +1,8 @@
-import * as T from './three.module.min.js?v=d6ecbc5ffe70';
-import {items} from './nest-data.js?v=d6ecbc5ffe70';
-import {stir} from './nest-motion.js?v=d6ecbc5ffe70';
-import {spells,plays} from './nest-spells.js?v=d6ecbc5ffe70';
-import {chores} from './nest-chores.js?v=d6ecbc5ffe70';
+import * as T from './three.module.min.js?v=c8cc55aee686';
+import {items} from './nest-data.js?v=c8cc55aee686';
+import {stir} from './nest-motion.js?v=c8cc55aee686';
+import {spells,plays} from './nest-spells.js?v=c8cc55aee686';
+import {chores} from './nest-chores.js?v=c8cc55aee686';
 // The light that a touch wakes: lids that open, and stars, petals and fireworks
 // that fly up and are gone. Every flight is a formula of its age, so a picture
 // may come late without anything jumping. nest-scene.js asks for one frame at a time.

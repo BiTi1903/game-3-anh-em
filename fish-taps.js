@@ -1,12 +1,12 @@
 // Every button of the tank. A tap that changes the save goes through commit.
-import {dishes} from './fish-food.js?v=d6ecbc5ffe70';
-import {reefHints} from './play-guide.js?v=d6ecbc5ffe70';
-import {fishAction} from './world.js?v=d6ecbc5ffe70';
-import {evolve} from './reef-numbers.js?v=d6ecbc5ffe70';
-import {biomes,fishUpgrade,pairing,schoolMatches} from './aquarium.js?v=d6ecbc5ffe70';
-import {rewardTap} from './scene-ui.js?v=d6ecbc5ffe70';
-import {homeGoal} from './home-goal.js?v=d6ecbc5ffe70';
-import {btn,closeBook,fishName} from './fish-words.js?v=d6ecbc5ffe70';
+import {dishes} from './fish-food.js?v=c8cc55aee686';
+import {reefHints} from './play-guide.js?v=c8cc55aee686';
+import {fishAction} from './world.js?v=c8cc55aee686';
+import {evolve} from './reef-numbers.js?v=c8cc55aee686';
+import {biomes,fishUpgrade,pairing,schoolMatches} from './aquarium.js?v=c8cc55aee686';
+import {rewardTap} from './scene-ui.js?v=c8cc55aee686';
+import {homeGoal} from './home-goal.js?v=c8cc55aee686';
+import {btn,closeBook,fishName} from './fish-words.js?v=c8cc55aee686';
 
 export function fishTaps(app){
  const {
@@ -33,9 +33,17 @@ export function fishTaps(app){
   }
   say(({buy:'Chào bạn mới!',place:args?.move!==undefined?'Đã dời đồ · Miễn phí':'Đã trang trí bể',region:biomes[tank.region]+' · Đã đổi vùng biển',hatch:'Trứng nở rồi!',sell:'Đã bán · +'+(tank.pearls-purse)+' ngọc'})[op]||'Đã cập nhật bể')
  }
+ const reefSpend=new Set(['buy','upgrade','evolve','breed','polish','release','sell']);
+ let reefSpentAt=0,reefSpentKey='';
  root.onclick=e=>{
-  const b=e.target.closest('[data-reef]');if(!b||b.disabled)return;
+  const b=e.target.closest('[data-reef]');if(!b||b.disabled||b.getAttribute('aria-busy')==='true')return;
   const op=b.dataset.reef,id=+b.dataset.id;
+  if(reefSpend.has(op)){
+   const now=performance.now(),key=op+':'+id;
+   if(reefSpentKey===key&&now-reefSpentAt<360)return;
+   reefSpentKey=key;reefSpentAt=now;b.setAttribute('aria-busy','true');
+   setTimeout(()=>{if(b.isConnected)b.removeAttribute('aria-busy')},340)
+  }
   if(b.dataset.lock){
    if(!book.open)say(b.dataset.lock);
    else{
