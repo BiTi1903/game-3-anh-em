@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 31/12/2026 · Vẽ lại Đảo Mây bằng 3D trong app (PR 201)
+## 31/12/2026 · Vẽ lại Đảo Mây bằng 3D trong app (PR 202)
 
 - App Unity: vườn là một cảnh 3D thật. Năm tầng đảo mây, mỗi tầng một nơi: cối xay gió và cây táo, cổng đỏ và hoa đào, nhà gỗ trong rừng phong, tháp băng và người tuyết, tháp trăng và hoa tử đằng. Có thác nước, mây trôi, chim và đảo xa.
 - Chậu mặt cười biết chớp mắt và nhún khi chạm. 15 loại cây có hình riêng cho năm tuổi, lay theo gió. Gieo có đất và lá bắn lên, tưới có đám mây mưa nhỏ, hái có tia vàng, cây vừa chín lấp lánh.
