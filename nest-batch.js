@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=cbd18e078b50';
-import {joined} from './nest-far.js?v=cbd18e078b50';
+import * as T from './three.module.min.js?v=76dbd94e63f7';
+import {joined} from './nest-far.js?v=76dbd94e63f7';
 // All the furniture of a home in a handful of draws. A home of three hundred
 // pieces used to cost a phone nine hundred separate orders for every picture.
 // Here every part keeps its own place, its own movement and exactly the same
@@ -149,7 +149,7 @@ export function furniture({scene,renderer,paint,lively=false}){
   const list=[],clear=[];
   b.traverse(mesh=>{
    if(seeThrough(mesh)&&!pack(mesh))clear.push(mesh);
-   if(!mesh.isMesh)return;const g=mesh.geometry;let shape=shapes.get(g);if(!shape)shapes.set(g,shape={g,uses:0,many:false});
+   if(!mesh.isMesh)return;const g=mesh.geometry;let shape=shapes.get(g);if(!shape)shapes.set(g,shape={g,uses:0,many:false,heavy:countOf(g)>=36000});
    if(!g.boundingSphere)g.computeBoundingSphere();
    list.push({mesh,shape,part:mesh.parent===b?null:mesh.parent,kind:'',slot:null,stale:true,live:false,stirred:-Infinity,world:new T.Matrix4(),x:0,y:0,z:0,r:0,far:0,small:false,shown:null})
   });
@@ -242,7 +242,7 @@ export function furniture({scene,renderer,paint,lively=false}){
     if(e.kind!=='glass'){
      // Not back and forth while somebody zooms: a little nearer than where it began.
      const reach=seen?dot*(e.far-e.r)*(far?1.1:.85):0;if(seen){sum+=reach;count++}if(seen&&!cell&&reach>(far?.014:.018))cell=Math.min(.04,reach*.96);
-     if(seen&&cell)e.small=reach>=cell*w0(w)*(e.small?.92:1);
+     if(seen&&cell)e.small=reach>=cell*w0(w)*(e.shape.heavy?.65:1)*(e.small?.92:1);
      if(e.small&&e.shape.few!==null&&(e.shape.many?!e.shape.few:!e.slot.few))wanting.push(e);
      if(!e.shape.many)e.shown=e.small&&e.slot.few||e.slot
     }

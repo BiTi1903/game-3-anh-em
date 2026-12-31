@@ -1,14 +1,14 @@
-import * as T from './three.module.min.js?v=cbd18e078b50';
-import {crops,tierOf,potKey} from './farm.js?v=cbd18e078b50';
-import {climate} from './farm-rules-day.js?v=cbd18e078b50';
-import {sceneSurface,habitatBudget,frameGate} from './scene-surface.js?v=cbd18e078b50';
-import {highRefreshCap,fineness,lowPower} from './render.js?v=cbd18e078b50';
-import {present} from './frame-meter.js?v=cbd18e078b50';
-import {spread,finish} from './steps.js?v=cbd18e078b50';
-import {serverNow} from './clock.js?v=cbd18e078b50';
-import {weave,gardenLooks} from './garden-light.js?v=cbd18e078b50';
-import {potShape,cropShape} from './garden-plants.js?v=cbd18e078b50';
-import {isle,pillow,cloudShape,farShape,birdShape,moteShape,sails,hub} from './garden-isles.js?v=cbd18e078b50';
+import * as T from './three.module.min.js?v=76dbd94e63f7';
+import {crops,tierOf,potKey} from './farm.js?v=76dbd94e63f7';
+import {climate} from './farm-rules-day.js?v=76dbd94e63f7';
+import {sceneSurface,habitatBudget,frameGate} from './scene-surface.js?v=76dbd94e63f7';
+import {highRefreshCap,fineness,lowPower} from './render.js?v=76dbd94e63f7';
+import {present} from './frame-meter.js?v=76dbd94e63f7';
+import {spread,finish} from './steps.js?v=76dbd94e63f7';
+import {serverNow} from './clock.js?v=76dbd94e63f7';
+import {weave,gardenLooks} from './garden-light.js?v=76dbd94e63f7';
+import {potShape,cropShape} from './garden-plants.js?v=76dbd94e63f7';
+import {isle,pillow,cloudShape,farShape,birdShape,moteShape,sails,hub} from './garden-isles.js?v=76dbd94e63f7';
 
 // The garden of Đảo Mây in 3D, for the Unity app. It lies behind the buttons of
 // farm-garden.js and changes nothing about them: every island stands where its row of

@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=cbd18e078b50';
-import {shine} from './unity-view.js?v=cbd18e078b50';
+import * as T from './three.module.min.js?v=76dbd94e63f7';
+import {shine} from './unity-view.js?v=76dbd94e63f7';
 // Materials and light of Tổ Ấm. Furniture shares one solid and one glass
 // material: roughness, metal and glow come from the vertices. Lamps are painted
 // into a small map of the house, seen from above, so that a room full of lamps
@@ -116,7 +116,7 @@ const stuff=`if(abs(vSurf.x-.58)<.02&&vSurf.z<.01){
 // Pure white leaves no room for light and shade: it is held a little below.
 const calmWhite='diffuseColor.rgb*=1.-(.17+.10*lampMood.x)*smoothstep(.55,1.,min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)));';
 // Glass seen at a slant mirrors more and lets less through.
-const slant='float paneS=1.-abs(dot(normalize(vFace),normalize(cameraPosition-vSpot)));diffuseColor.a=min(.94,diffuseColor.a+.42*paneS*paneS*paneS);';
+const slant='float paneS=1.-abs(dot(normalize(vFace),normalize(cameraPosition-vSpot)));diffuseColor.a=min(.95,diffuseColor.a+.50*paneS*paneS*paneS);';
 // The map holds the light within the rooms: a roof over them keeps it in, or the lamps
 // of the storey below would paint their walls on the tiles.
 const roofLit='nestL.rgb*=airOpen()*(1.-.75*smoothstep(.2,.6,abs(nestN.y)));';
@@ -211,7 +211,7 @@ float airPool=airWet*airOpen()*(1.-smoothstep(.0,.5,airCover))*smoothstep(.6,.72
 }
 // `low` is a weak phone or the CPU renderer: plain shading, no reflections.
 export function paints(low){
- const make=(o={},glow,air='item',pane=false,lit)=>dress(low?new T.MeshLambertMaterial({vertexColors:true,...o}):new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:1,envMapIntensity:1,...o}),{surf:true,glow,air,pane,lit,sway:air==='leaf'?'crown':''}),clear={transparent:true,opacity:low?.34:.3,depthWrite:false};
+ const make=(o={},glow,air='item',pane=false,lit)=>dress(low?new T.MeshLambertMaterial({vertexColors:true,...o}):new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:1,envMapIntensity:1,...o}),{surf:true,glow,air,pane,lit,sway:air==='leaf'?'crown':''}),clear={transparent:true,opacity:low?.40:.36,depthWrite:false};
  const solid=()=>make(),leaf=()=>make({},undefined,'leaf'),off=()=>make({},{value:.04});
  // The same three once more for nest-batch.js: a material that is drawn in two ways
  // within one picture would look for its program again at every change.

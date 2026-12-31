@@ -5,7 +5,7 @@
 //
 // A message is a run of parts, all little-endian, each a multiple of four bytes:
 //   [kind u32][length of the body in bytes u32][body]
-import * as T from './three.module.min.js?v=cbd18e078b50';
+import * as T from './three.module.min.js?v=76dbd94e63f7';
 
 export const parts={shape:1,patch:2,look:3,picture:4,thing:5,places:6,shown:7,crowd:8,lights:9,frame:10,drop:11,word:16,rows:17,store:18,piece:19,runs:20};
 // The language above. An app that speaks an older one is left alone: the page then draws by

@@ -1,8 +1,8 @@
 // Nhà đẹp: the heart a guest leaves behind, and the board of the week.
-import {levels} from './nest-data.js?v=cbd18e078b50';
-import {hearts} from './nest-hearts.js?v=cbd18e078b50';
-import {icon,money,sheet} from './nest-view.js?v=cbd18e078b50';
-import {symbol} from './symbols.js?v=cbd18e078b50';
+import {levels} from './nest-data.js?v=76dbd94e63f7';
+import {hearts} from './nest-hearts.js?v=76dbd94e63f7';
+import {icon,money,sheet} from './nest-view.js?v=76dbd94e63f7';
+import {symbol} from './symbols.js?v=76dbd94e63f7';
 
 const tabs=last=>'<div class="nsTabs nsKinds" role="group" aria-label="Tuần">'+[['','Tuần này'],['1','Tuần trước']].map(([k,t])=>'<button data-beauty="'+k+'" aria-pressed="'+(k===(last?'1':''))+'">'+t+'</button>').join('')+'</div>';
 const tim=n=>'<span class="nsTim" aria-label="'+n+' tim">'+icon('heart')+money(n)+'</span>';

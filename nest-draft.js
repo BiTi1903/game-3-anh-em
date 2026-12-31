@@ -1,8 +1,8 @@
 // What a finger changes in the building: rooms, walls, floors, doors and paint.
-import {items,openings} from './nest-data.js?v=cbd18e078b50';
-import {cell,deckOnly,edge,lotOf,roomsOf,storey} from './nest-rules.js?v=cbd18e078b50';
-import {canCarry,inWay,layFloor,layRoom,layWall,reach,span,sweep,upstairsFalls,wallRun,wipe} from './nest-hands.js?v=cbd18e078b50';
-import {floorBeside,freeWay,meetRoom,meetWall,openUp,pushWall,stretch} from './nest-joins.js?v=cbd18e078b50';
+import {items,openings} from './nest-data.js?v=76dbd94e63f7';
+import {cell,deckOnly,edge,lotOf,roomsOf,storey} from './nest-rules.js?v=76dbd94e63f7';
+import {canCarry,inWay,layFloor,layRoom,layWall,reach,span,sweep,upstairsFalls,wallRun,wipe} from './nest-hands.js?v=76dbd94e63f7';
+import {floorBeside,freeWay,meetRoom,meetWall,openUp,pushWall,stretch} from './nest-joins.js?v=76dbd94e63f7';
 
 // Why a door or a window cannot go here, or '' when it can.
 export function doorTrouble(home,f,w,id){
@@ -132,7 +132,7 @@ export function nestDraft(app){
   // More than there is: it is only put on show. What the finger did before stays.
   if(fresh.length>app.left(key)){done();tryOn(key,[spot]);tone('tab',1);return false}
   for(const [o,name] of fresh)o[name]=id;
-  ui.scene.refresh(k==='w'?'walls':'floors');return true
+  ui.scene.refresh(k==='w'?'paper':'tileSkin');return true
  }
  function hangDoor(e){
   const hit=ui.scene.wallAt(e.x,e.y);if(!hit){toast('Chạm đúng vào một bức tường để gắn cửa.');return}
