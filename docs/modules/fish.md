@@ -11,6 +11,10 @@ Bể cá 3D: mua, cho ăn, lai, tiến hóa, lặn, trang trí, ngọc và sổ 
 - `commit` gọi `fishAction` trong `world.js`, hàm này gọi `care()` của `aquarium.js`, cộng EXP và ghi nhật ký cho máy chủ phát lại.
 - Cảnh mở chậm một nhịp qua `tank-view.js`, rồi `reefScene` trong `reef.js`. Cách bơi riêng từng con ở `reef-swim.js`.
 
+- Mức Thấp và máy không có card đồ họa giữ tranh `art/lagoon.webp` phía sau (CSS). Mức Vừa và Cao vẽ đáy biển thật: `reef.js` gọi `reefGarden`, tranh cũ chỉ còn thấy lúc đang tải.
+- `reefGarden` dựng qua `spread()`: hai vách trái phải (`walls`, `corners`), phần giữa (`middle`), cảnh xa riêng của vùng (`sights`). Đổi vùng thì dựng lại, cảnh cũ ở lại tới khi cảnh mới xong. `fit` dời vách theo bề ngang màn hình, `update` đẩy đồng hồ vào shader và đặt bóng cá.
+- Vùng quyết định hình dáng (vườn san hô, rừng tảo, hang pha lê, vực đêm, đền chìm), kiểu nắng quyết định màu nước và con vật ở xa: đàn cá, cá đuối, sứa.
+
 ## Dữ liệu và luật
 - Bản lưu ở `user.aquarium`, luôn đọc qua `aquarium()`. `fish` là cá trong bể, `reserve` là cá cất, `rations` là cám, `rank` cấp bể, `dirt` độ bẩn, `pearls` ngọc.
 - Mỗi con cá có `key` riêng, `id` là loài. `level(f)` tính từ số bữa, `form` là dáng tiến hóa từ 1 đến 4.
@@ -25,6 +29,12 @@ Bể cá 3D: mua, cho ăn, lai, tiến hóa, lặn, trang trí, ngọc và sổ 
 - Không đổi thứ tự loài, vùng lặn, đồ trang trí.
 - `reef-data.js` là dữ liệu lưới, đọc chỉ tốn token.
 - Có hai đường dựng cá: cá thường ở `reef-models.js`, cá ngũ sắc ở `reef-prism.js`.
+
+- Nhóm đáy biển `garden.bed` bị kéo nghiêng bằng ma trận để nhìn như từ trên cao. Món nằm trên cát phải là con của nhóm này và lấy độ cao từ `ground(x,z)`, đặt thẳng vào `scene` là lơ lửng.
+- Trong `reef-light.js`, thuộc tính `life` của san hô gồm: độ đung đưa, nhịp, tự phát sáng, độ nhám (1 san hô, 2 đá). Phần lưới của san hô quạt nằm riêng ở `g.lace` vì có lỗ.
+- Trong hình cá, thuộc tính `part` nói một đỉnh thuộc thân (0), vây (1) hay mắt, trang sức (2). `tagParts` phải chạy trước `bindParts` và theo đúng thứ tự gộp. Cá heo và cá voi không có vảy (`sleek`).
+- Thêm shader mới thì cảnh `sea0`, `sea1`, `lowSea` trong `unity/tools/collect-shaders.mjs` phải vẽ tới nó, không thì app hiện `unknown`.
+- Đổi hình đồ trang trí thì chạy `node scripts/fish-atlas.mjs --decor` để vẽ lại ảnh cửa hàng.
 
 ## Kiểm thử
 `node --test tests/screen-parts.test.mjs tests/reef-life.test.mjs tests/reef-swim.test.mjs tests/detail.test.mjs tests/island-paths.test.mjs`. Giao diện: `npm run build:github && npm run test:ui:islands`.
@@ -54,12 +64,16 @@ Bể cá 3D: mua, cho ăn, lai, tiến hóa, lặn, trang trí, ngọc và sổ 
 | `public/reef-care.js` | Lau vết bẩn trên kính | `reefGlass` |
 | `public/reef-data.js` | Lưới tự sinh từ Blender, không đọc, không sửa tay | `reefData` |
 | `public/reef-decor.js` | Đồ trang trí bể và giá | `ornaments` `polishCost` `salvage` `decorPoint` `decorate` |
-| `public/reef-models.js` ~600 | Mẫu cá thường và rạn san hô | `flat` `forgetShapes` `swimmer` `schoolModels` `reef` |
+| `public/reef-garden.js` | Đáy biển 3D ở mức Vừa và Cao: cát, đá, san hô của năm vùng, bóng cá, đàn cá và sứa xa, bọt nước. `reefGarden` dựng từng bước | `floorAt` `ground` `gardenParts` `reefGarden` |
+| `public/reef-grow.js` ~300 | Thợ dựng hình: san hô, rong, vỏ ốc, cột đá, pha lê gom vào một khối (`grower`) | `tone` `mix` `dice` `rough` `along` `forgetFans` `grower` |
+| `public/reef-light.js` | Màu nước năm vùng, ba kiểu nắng và mọi cách vẽ nước, cát, san hô, tia nắng (`reefLooks`) | `mood` `weave` `seaWords` `reefLooks` |
+| `public/reef-models.js` ~500 | Mẫu cá thường, đặt đồ trang trí, bọt nước của mức Thấp | `flat` `forgetShapes` `swimmer` `schoolModels` `reef` |
 | `public/reef-numbers.js` | Giá, thời gian, thưởng của đảo | `tankPlan` `sale` `evolve` `breeding` `diving` |
+| `public/reef-ornaments.js` | Tám món trang trí và bệ của cấp 2, cấp 3 | `ornamentShape` |
 | `public/reef-prism.js` ~400 | Mẫu cá ngũ sắc | `prismBuild` `clay` `prismShape` `reefTime` `prismLook` |
+| `public/reef-skin.js` | Da cá ở mức Vừa và Cao: vảy, ánh xà cừ, vây xuyên sáng | `tagParts` `fishSkin` |
 | `public/reef-spells.js` | Hiệu ứng của cá ngũ sắc | `reefSpells` |
 | `public/reef-swim.js` | Cách từng con bơi: thói quen, chặng, tốc độ | `CRUISE` `habits` `nextLeg` `wish` |
-| `public/reef-water.js` | Nước, khúc xạ và nền xa | `water` |
 | `public/reef.js` ~600 | Cảnh 3D bể cá: `reefScene`, ánh sáng, chạm, camera | `reefScene` |
 | `public/school-cache.js` | Giữ hình đàn cá đã dựng để dùng lại | `schoolKey` `preparedSchool` `warmSchool` |
 | `public/sea-giants.js` | Cá heo, cá mập, cá voi | `giants` `giantBody` `giantParts` |
