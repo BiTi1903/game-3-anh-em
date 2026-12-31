@@ -28,7 +28,7 @@ export function gardenWorld(root,state,closed){
  const surface=sceneSurface(),{canvas}=surface,renderer=surface.acquire(302000),gate=frameGate(renderer),pacing=habitatBudget(renderer),reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const simple=lowPower(),rich=!simple&&highRefreshCap()>=60&&document.body.dataset.graphics==='detail',fine=simple?.45:rich?1:.75;
  canvas.className='gardenWorld';canvas.setAttribute('aria-hidden','true');root.prepend(canvas);root.classList.add('world3d');
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(),looks=gardenLooks(),mats={},mat=name=>mats[name]??=looks[name](),shapes=new Set(),kept=new Map();
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(),looks=gardenLooks(simple),mats={},mat=name=>mats[name]??=looks[name](),shapes=new Set(),kept=new Map();
  // The lens is set by hand in lens().
  camera.updateProjectionMatrix=()=>{};
  const keep=g=>{shapes.add(g);return g},put=(parent,g,name,order=0)=>{const m=new T.Mesh(g,mat(name));m.renderOrder=order;m.frustumCulled=false;parent.add(m);return m};
@@ -36,7 +36,7 @@ export function gardenWorld(root,state,closed){
  let raf=0,job,over=false,width=0,height=0,size=1,foot=0,range=0,grove,time=0,built=false,skyAt='',layout='',rate=pacing.scale;
  const isles=[],plots=new Map(),wanted=[];
  looks.sea.net.value=finish(weave());
- put(scene,keep(new T.PlaneGeometry(2,2)),'heaven',-100);
+ put(scene,keep(new T.PlaneGeometry(2,2)),'heaven',9); // Last of all that is solid, so that only the open sky is painted.
 
  // ---- Sparks, drops and crumbs -----------------------------------------------------------
  const most=simple?120:260,spark=new T.BufferGeometry(),lists={};let turn=0;
@@ -52,7 +52,7 @@ export function gardenWorld(root,state,closed){
  const effects={
   sow(x,y){for(let i=0;i<12;i++){const a=i*TAU/12;throwOne(x+cos(a)*.16,y+.5,.12+sin(a)*.12,3,.05+.03*(i%3),.75,i%3?inks.earth:inks.leaf,cos(a)*.9,1.5+.5*(i%2),sin(a)*.5,2.6)}for(let i=0;i<7;i++)throwOne(x+(i-3)*.12,y+.62,.4,0,.13,.8,inks.gold,(i-3)*.22,.85,.1,.2,.12+i*.03)},
   water(x,y){
-   for(let i=0;i<7;i++)throwOne(x+(i-3)*.14,y+1.75+.1*(i%2),.3,2,.42,1.5,inks.mist,(i-3)*.03,.05,0,0,i*.02);
+   for(let i=0;i<7;i++)throwOne(x+(i-3)*.13,y+1.62+.09*(i%2)-.02*abs(i-3),.3,2,.2-.02*abs(i-3),1.5,inks.mist,(i-3)*.03,.05,0,0,i*.02);
    for(let i=0;i<16;i++)throwOne(x+((i*.618)%1-.5)*.85,y+1.66,.34+.2*((i*.37)%1),1,.075,.52,inks.drop,0,-.7,0,2.6,.18+i*.05);
    for(let i=0;i<8;i++){const a=i*TAU/8;throwOne(x+cos(a)*.3,y+.5,.35+sin(a)*.2,0,.1,.6,inks.drop,cos(a)*.35,.6,.1,.5,.7+i*.05)}
   },
@@ -104,7 +104,7 @@ export function gardenWorld(root,state,closed){
   const order=()=>isles.filter(q=>q.here&&q.stale).sort((a,b)=>abs(a.group.position.y-eyeAt())-abs(b.group.position.y-eyeAt()))[0];
   for(let q;q=order();){
    q.stale=false;const made=yield* isle(q.n,fine,q.asleep);yield;
-   const cloud=pillow(q.n,fine,q.asleep);yield;
+   const cloud=pillow(q.n,fine*.7,q.asleep);yield;
    for(const m of [...q.group.children])drop(m);
    put(q.group,keep(made.solid),'solid');put(q.group,keep(cloud),'cloud');if(made.water)put(q.group,keep(made.water),'water',2);
    if(q.n===0&&!q.asleep){q.mill=put(q.group,shape('sails',()=>sails(fine)),'solid');q.mill.position.set(...hub);q.mill.rotation.x=-.05}
@@ -113,12 +113,13 @@ export function gardenWorld(root,state,closed){
   if(built)return;
   const list=[];for(let y=-5,i=0;y<27;y+=simple?3.1:2.1,i++)list.push([((i*.618)%1-.5)*30,y,-5.5-9*((i*.377)%1),1.1+1.1*((i*.71)%1),.05+.09*((i*.53)%1)]);
   for(let i=0;i<7;i++)list.push([(i-3)*4.6+sin(i*4),-5.7-.35*(i%3),-3.5-1.6*(i%3),2.7+.5*sin(i*3),.03]);yield;
-  put(scene,keep(cloudShape(list,fine*.8)),'cloud');yield true;
+  // In storeys, so that only those near the eye are drawn.
+  for(let y=-9;y<27;y+=6){const near=list.filter(c=>c[1]>=y&&c[1]<y+6);if(!near.length)continue;const m=put(scene,keep(cloudShape(near,fine*.55)),'cloud');floors.push([m,y-1.5,y+7.5]);yield true}
   put(scene,keep(farShape(fine,22)),'solid');yield true;
   if(!reduced.matches){birds=put(scene,keep(birdShape()),'solid');put(scene,keep(moteShape(simple?36:rich?110:70)),'motes',5)}
   built=true
  }
- let birds;
+ let birds;const floors=[];
  function drop(m){m.removeFromParent();if(![...kept.values()].includes(m.geometry)&&shapes.delete(m.geometry))m.geometry.dispose()}
  function begin(){if(!job&&(!built||isles.some(q=>q.here&&q.stale)))job=spread(build(),()=>{job=null;if(isles.some(q=>q.here&&q.stale))begin()},fail,simple?6:9)}
  function fail(e){job=null;console.error(e);dispose();closed()}
@@ -170,17 +171,19 @@ export function gardenWorld(root,state,closed){
   clock.value=time;seen.value.y=middle;weather(max(0,min(rows-1,(middle-foot+range/size)/step)));
   camera.position.set(0,middle+camera.userData.up,away);
   for(const q of isles){
-   q.group.visible=q.here&&abs(q.group.position.y-middle)<high+3.6;if(!q.group.visible)continue;
+   q.group.visible=q.here&&q.group.position.y-middle<high+3&&q.group.position.y-middle>-high-2.6;if(!q.group.visible)continue;
    if(q.rise<2){q.rise+=dt*1.15;const k=max(.001,spring(q.rise));q.group.scale.set(.75+.25*k,k,.75+.25*k)}else if(q.group.scale.y!==1)q.group.scale.setScalar(1);
    if(q.mill)q.mill.rotation.z=-time*.42
   }
   for(const p of plots.values()){
    const q=isles[p.n];if(!q?.here||!p.pot)continue;
-   p.pot.visible=q.group.children.length>0&&q.rise>.25&&q.group.visible;if(p.crop)p.crop.visible=p.pot.visible&&!!p.plant;if(!p.pot.visible)continue;
+   const off=p.group.position.y-middle;p.pot.visible=q.group.children.length>0&&q.rise>.25&&q.group.visible&&off<high+.7&&off>-high-1.9;if(p.crop)p.crop.visible=p.pot.visible&&!!p.plant;if(!p.pot.visible)continue;
    if(p.bounce<1.2)p.bounce+=dt;if(p.pop<1.2)p.pop+=dt;
    const t=max(0,p.bounce),b=p.bounce>1.1||p.bounce<0?0:sin(t*15)*Math.exp(-t*4.5)*.13,idle=reduced.matches?0:.008*sin(time*2.1+p.i*1.9),y=1+b+idle,x=1-b*.7-idle*.6;p.pot.scale.set(x,y,x);
    if(p.crop?.visible){const k=max(.01,spring(p.pop*1.1)),up=p.age==='ripe'&&!reduced.matches?.022*sin(time*3+p.i*2.3):0;p.crop.scale.set(k*(1-up*.6),k*(1+up+b),k*(1-up*.6));p.crop.position.y=.5*b;if(p.rare&&p.age==='ripe'&&now>(p.next||0)){p.next=now+420;effects.rare(p.group.position.x,p.group.position.y);sent()}}
   }
+  // The eye looks from above, so what stands far back is in view from lower down.
+  const {up}=camera.userData;for(const [m,low,top] of floors)m.visible=top>middle+up-(up+high)*1.8&&low<middle+up+max(1.15*(high-up),1.8*(high-up));
   if(birds){const t=time*.55;birds.position.set(((t+9)%34)-17,middle+high*.42+.5*sin(t*.5),-8.5);birds.rotation.y=-.5;birds.rotation.x=.12*sin(time*3.2);birds.scale.setScalar(.8)}
   show.visible=time<shownTill;
   renderer.render(scene,camera);gate.submitted();present(canvas,now)
@@ -194,7 +197,7 @@ export function gardenWorld(root,state,closed){
  }
  return {
   // After the rows were written anew.
-  mount(){if(over)return;grove=root.querySelector('.grove');canvas.hidden=false;measure();if(!raf){pacing.reset();raf=requestAnimationFrame(frame)}},
+  mount(){if(over)return;const next=root.querySelector('.grove');if(next!==grove){if(grove)resize.unobserve(grove);grove=next;if(grove)resize.observe(grove)}canvas.hidden=false;measure();if(!raf){pacing.reset();raf=requestAnimationFrame(frame)}},
   sync(){if(!over&&grove?.isConnected&&width)sync()},
   // Another page is on screen.
   rest(){canvas.hidden=true;cancelAnimationFrame(raf);raf=0},

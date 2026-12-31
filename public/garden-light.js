@@ -8,7 +8,7 @@ const {sin,min,max,floor}=Math,TAU=Math.PI*2;
 
 // One row for each terrace: sky from top to bottom, sunlight, light in the shade, light side and dark side of a cloud.
 const heights=[
- [0x0a56d6,0x3aa8fb,0xc4eeff,0xfff0c4,0x8fb4f0,0xffffff,0x9cc4f2],
+ [0x0a56d6,0x35a4fb,0xa4e2ff,0xfff0c4,0x8fb4f0,0xffffff,0x9cc4f2],
  [0x4a62ea,0xf58ad4,0xffdcea,0xffe9cf,0xb49af0,0xfffafc,0xe0a8dc],
  [0x5a3cc8,0xff8a4e,0xffdc8a,0xffd694,0xb487d8,0xfff3dc,0xe89a8c],
  [0x1a34b4,0x35a0f4,0xb4f2ff,0xf2f4ff,0x86a0f0,0xf6fdff,0x8db4ee],
@@ -48,17 +48,17 @@ uniform float clock,night,rain,high;uniform vec4 frame;uniform vec3 top,middle,l
 varying vec2 vAt;
 vec3 sky(vec2 at){float y=at.y*.5+.5;vec3 c=mix(low,middle,smoothstep(-.05,.5,y));return mix(c,top,smoothstep(.4,1.12,y));}
 // Bright places bend towards white only at the very end, so colours stay full.
-vec3 calm(vec3 c){float m=max(c.r,max(c.g,c.b));return m<.6?c:c*(.6+.4*(1.-exp((.6-m)/.4)))/m;}
+vec3 calm(vec3 c){c=max(vec3(0.),mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.15));float m=max(c.r,max(c.g,c.b));return m<.6?c:c*(.6+.4*(1.-exp((.6-m)/.4)))/m;}
 `;
 const ends='\n#include <colorspace_fragment>\n}//',over={blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,transparent:true,depthWrite:false};
 
-export function gardenLooks(){
+// `simple` leaves out the finest parts of the sky for slow phones.
+export function gardenLooks(simple=false){
  const sea={clock:{value:0},night:{value:0},rain:{value:0},high:{value:0},frame:{value:new T.Vector4(0,0,3,6)},net:{value:pattern||null},eaves:{value:0},kind:{value:0}};
  for(const k of names)sea[k]={value:new T.Color()};
  const pick=(...more)=>Object.fromEntries(['clock','night','rain','high','frame','net',...names,...more].map(k=>[k,sea[k]]));
  const all=[],look=(name,vertexShader,fragment,more={},own=[])=>{const m=new T.ShaderMaterial({name:'garden-'+name,uniforms:pick(...own),vertexShader,fragmentShader:words+fragment+ends+name,toneMapped:false,...more});all.push(m);return m};
- const heaven=()=>look('sky','varying vec2 vAt;void main(){vAt=position.xy;gl_Position=vec4(position.xy,1.,1.);}',`
-float puffs(vec2 p){return texture2D(net,p).g*.72+texture2D(net,p*2.3+.31).g*.28;}
+ const heaven=()=>look('sky','varying vec2 vAt;void main(){vAt=position.xy;gl_Position=vec4(position.xy,.9999,1.);}',`
 void main(){
  float wide=frame.z/frame.w;vec2 q=vec2(vAt.x*wide,vAt.y);float up=frame.y*.035;vec3 c=sky(vAt);
  // The sun or the moon stands in the upper left with slow rays.
@@ -76,21 +76,21 @@ void main(){
   }
   c=mix(c,vec3(1.35,1.2,1.05),moon*smoothstep(.35,.8,dark));
  }
- // Curtains of light over the ice and the garden of the moon.
+ ${simple?'':`// Curtains of light over the ice and the garden of the moon.
  float cold=smoothstep(2.2,3.,high)*(1.-.45*smoothstep(3.6,4.4,high))+.35*night;
  if(cold>.01){
   float bend=q.x*1.3+.5*texture2D(net,vec2(q.x*.11+clock*.003,.3)).r;
   for(int i=0;i<2;i++){float k=float(i),line=.34+.2*k+.2*sin(bend*3.1+k*2.+clock*.06)+.16*(texture2D(net,vec2(q.x*.17-clock*.004,.1+k*.4)).r-.5),h=(q.y-line)*2.6,fold=texture2D(net,vec2(q.x*.9+clock*.006+k*.3,.7)).r;
    c+=cold*mix(vec3(.12,.95,.68),vec3(.6,.3,1.),clamp(h*.9+.25*k,0.,1.))*smoothstep(0.,.08,h)*exp(-h*1.9)*(.2+.8*fold)*.62;}
- }
+ }`}
  // Three banks of far clouds, each nearer, larger and lower than the last.
- for(int i=0;i<3;i++){
+ for(int i=${simple?1:0};i<3;i++){
   float k=float(i),size=.34-.07*k;vec2 way=vec2(q.x*size+clock*(.0008+.0007*k)+k*.37,(q.y+up*(1.2+.9*k))*size*1.55+k*.23);
-  float body=puffs(way),above=puffs(way+vec2(-.016,.03)),bank=smoothstep(.62-.5*k,-.75-.12*k,q.y),cover=smoothstep(.7-.27*bank,.8-.25*bank,body+.08*rain);
-  vec3 puff=mix(dim,lit,clamp(.55+(body-above)*3.2+.35*(body-.5),0.,1.));
+  float big=texture2D(net,way).g,body=big*.72+texture2D(net,way*2.3+.31).g*.28,rise=big-texture2D(net,way+vec2(-.016,.03)).g,bank=smoothstep(.62-.5*k,-.75-.12*k,q.y),cover=smoothstep(.7-.27*bank,.8-.25*bank,body+.08*rain);
+  vec3 puff=mix(dim,lit,clamp(.55+rise*2.6+.35*(body-.5),0.,1.));
   c=mix(c,mix(puff,low,.34-.14*k),cover*(.2+.6*bank)*(1.-.35*dark));
  }
- gl_FragColor=vec4(calm(c),1.);`,{depthTest:false,depthWrite:false});
+ gl_FragColor=vec4(calm(c),1.);`,{depthWrite:false});
 
  const wind='uniform float clock,rain;attribute vec4 life;varying vec4 vLife;varying vec3 vInk,vUp,vSpot,vOwn;varying vec2 vAt;\n';
  const solid=()=>look('clay',wind+`void main(){
@@ -180,7 +180,7 @@ varying vec2 vCorner,vKind;varying vec3 vInk;
 void main(){float r=length(vCorner),k=vKind.x,q=vKind.y;vec4 o;
  if(k<.5){float ray=max(0.,1.-abs(vCorner.x)*6.)*max(0.,1.-abs(vCorner.y))+max(0.,1.-abs(vCorner.y)*6.)*max(0.,1.-abs(vCorner.x));o=vec4(vInk*(1.4*pow(max(0.,1.-r),3.)+1.3*ray),0.);}
  else if(k<1.5){float d=length(vec2(vCorner.x,vCorner.y*(vCorner.y>0.?.62:1.)));if(d>.8)discard;o=vec4(mix(vInk,vec3(1.),.75*smoothstep(.5,0.,length(vCorner-vec2(-.25,-.1)))),.92);}
- else if(k<2.5){float a=smoothstep(1.,.2,r)*(1.-q)*.62;o=vec4(vInk*a,a);}
+ else if(k<2.5){float a=smoothstep(1.,.2,r)*(1.-q)*.5;o=vec4(mix(dim,vInk,.35+.65*smoothstep(-.8,.5,vCorner.y))*a,a);}
  else{float d=abs(vCorner.x)*1.6+vCorner.y*vCorner.y;if(d>.8)discard;o=vec4(vInk*(.85+.3*vCorner.y),1.)*smoothstep(1.,.7,q);}
  gl_FragColor=o;`,{...over,vertexColors:true,depthTest:true});
  const own=names.map(()=>new T.Color()),scratch=new T.Color();

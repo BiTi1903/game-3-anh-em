@@ -73,9 +73,14 @@ Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm b�
 | `public/farm-workshop.js` | Kho, lò, máy ép, đơn hàng và Tàu mây | `farmWorkshop` |
 | `public/farm.css` ~900 | Khung chung của `#modal.farmView`: vườn, xưởng, bến hàng, đảo |  |
 | `public/farm.js` | Cửa vào của luật: xuất lại mọi hàm luật, `tend` chạy một thao tác, cùng các lệnh làm hết một lượt. Máy chủ dùng chung | `crops` `recipes` `floors` `terraces` `gates` `gardenLevels` `helping` `seeding` `seedPrice` `eggs` `parentsNeeded` `requests` `freight` `speedups` và 126 tên khác |
+| `public/garden-clay.js` | (mới, chưa mô tả) The clay that the 3D garden of Đảo Mây is made of. A lump collects any number of pieces | `skins` `tone` `mix` `dice` `rough` `along` `clay` `quads` |
 | `public/garden-guide.js` | Tên Pet đang nuôi, món cần tiếp theo, đơn đã ghim | `petName` `nextFood` `pinned` |
+| `public/garden-isles.js` | (mới, chưa mô tả) The five floating islands of Đảo Mây in 3D, each with a place of its own on it, the | `potAt` `ground` `hub` `sails` `isle` `cloudShape` `pillow` `farShape` `birdShape` `moteShape` |
+| `public/garden-light.js` | (mới, chưa mô tả) The hour, the season, the weather and the height above the ground of the 3D garden of | `weave` `gardenLooks` |
+| `public/garden-plants.js` | (mới, chưa mô tả) The pots with their faces and the fifteen crops of Đảo Mây in 3D, one shape for each age. | `potShape` `cropShape` |
 | `public/garden-plots.js` | Vẽ chậu cây theo giai đoạn | `cropPicture` `paintPlots` |
 | `public/garden-view.js` | Vuốt gieo, tưới, hái theo hàng và cuộn giữa các tầng | `gardenGestures` |
+| `public/garden-world.js` | (mới, chưa mô tả) The garden of Đảo Mây in 3D, for the Unity app. It lies behind the buttons of | `gardenWorld` |
 | `public/legend.js` | Thẻ cây trồng và dòng giải thích trong trang "?" | `unseen` `cropTag` `legendRow` `legend` |
 | `public/life-status.js` | Việc cần làm ở ba đảo, để sảnh báo | `lifeStatus` `watchLife` |
 | `public/orchard.js` | Hình cối xay, nhà cửa ở rìa mỗi tầng | `landmark` |
