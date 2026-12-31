@@ -18,6 +18,8 @@ Viết lại Tổ Ấm bằng C# là viết lại khoảng 170 tệp, và từ �
 - `Rhythm.cs` cho trang các mốc thời gian đều như màn hình. Trên màn 120 Hz, câu trả lời của trang luôn được dùng ở hình thứ hai sau câu hỏi, nên chuyển động đều.
 - Luật chơi không chờ bút vẽ: canvas làm tranh cho cảnh 3D đi bằng `lend`, còn `getImageData` thì phải chờ. Unity nghe tin dài từng phần, cảnh 3D giữ hình cũ tới khi nghe xong (`mid` trong `Painter.cs`).
 - Canvas vẽ lại ở mọi hình (Tele) phải đặt `canvas.live=true` trước `getContext`. Nó do card đồ họa vẽ trên một ngữ cảnh OpenGL riêng, chung ảnh với Unity (`Chip.cs`), và hiện thẳng lên màn hình như một cảnh 3D (loại 5 trong `Glass.Spot`). Bộ xử lý mất gấp nhiều lần cho cùng một hình. App đóng giữa chừng hai lần khi vừa dùng cách này thì lần sau tự bỏ (`chip.tried`).
+- Hình trượt đều không ngừng (`animation` chỉ có `translate`, `linear`, `infinite`) trên canvas `live` do Unity tự đẩy (`drift` trong `move.js`, `Spot.At` trong `Glass.cs`), nên không đứng lại khi luật chơi đang bận.
+- `Shape.Patch` chỉ đổ lại lưới khi danh sách của góc đổi. Danh sách của từng bản sao (`InstancedBufferAttribute`) đi bằng ảnh số. Vật chưa hiện mà sắp cần thì báo trước bằng `renderer.ahead`, và màn chờ mở khi `renderer.behind` gần 0.
 - Mọi kiểu vẽ được vẽ thử một lần sau màn mở đầu (`Warm`), để máy không dịch shader giữa lúc chơi.
 
 `public/unity-view.js` đứng vào chỗ của `T.WebGLRenderer` khi có `anh3Unity`. Nó gửi cảnh một lần, sau đó chỉ gửi phần thay đổi.

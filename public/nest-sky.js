@@ -364,6 +364,8 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
    const veil=Math.sqrt(mist),near=mix(Math.max(far*.8,2.5),far+14,room);
    scene.fog.near=mix(far*1.5+40,near,veil);scene.fog.far=mix(far*6+400,near+mix(14+far,60,room),Math.sqrt(veil));
   },
+  // All that comes by now and then, seen or not.
+  get later(){return [stream.root,yonder.root,...fauna.shapes]},
   // Under the loading screen: the pictures of the clouds and, at night, the universe.
   async ready(){await yonder.ready();await stream.ready();if(cpu)return bodies.ready();await fauna.ready();await Promise.race([Promise.all([field.ready(),bodies.ready()]),new Promise(done=>setTimeout(done,4000))])},
   restore(){bodies.lost();envKey=skyKey='';if(now)settle()},

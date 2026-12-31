@@ -8,7 +8,10 @@ public sealed unsafe class Glass {
     public const int Tile = 256;
     public sealed class Square { public int x, y; public bool stale = true, blank; public object picture; public long seen; }
     public sealed class Sheet { public int id; public float scale; public int left, top, right, bottom; public int[] words; public readonly Dictionary<long, Square> squares = new Dictionary<long, Square>(); public bool gone; }
-    public struct Spot { public int kind, id; public float a, b, c, d, e, f, x, y, w, h, blur, fade; public float left, top, right, bottom; public bool round, floats; public float rl, rt, rr, rb; public float r0, r1, r2, r3; public int veil; public float t0, t1, t2, t3, v0, v1, v2, v3; }
+    public struct Spot { public int kind, id; public float a, b, c, d, e, f, x, y, w, h, blur, fade; public float left, top, right, bottom; public bool round, floats; public float rl, rt, rr, rb; public float r0, r1, r2, r3; public int veil; public float t0, t1, t2, t3, v0, v1, v2, v3; public float dx, dy, since, time;
+        // An endless even motion goes on by itself: the page may be busy, the light on the screen does not stop. now: seconds on the clock of the page.
+        public bool drifts => time > 0;
+        public void At(double now, out float x, out float y) { x = e; y = f; if (time <= 0) return; double p = (now - since) / time; float q = (float)(p - Math.Floor(p)); x += dx * q; y += dy * q; } }
     readonly Dictionary<int, int[]> pieces = new Dictionary<int, int[]>(); public readonly Dictionary<int, Sheet> sheets = new Dictionary<int, Sheet>();
     public readonly List<Sheet> dropped = new List<Sheet>(); public Spot[] spots = new Spot[0]; public int count;
     public readonly Brush brush; public Glass(Brush b) { brush = b; }
@@ -77,7 +80,7 @@ public sealed unsafe class Glass {
         while (i < n && w[i] != 0) {
             if (count == spots.Length) Array.Resize(ref spots, Math.Max(32, count * 2)); var s = new Spot { kind = w[i], id = w[i + 1] }; i += 2; if (s.kind == 4) { s.kind = 1; s.floats = true; }
             s.a = F(w[i]); s.b = F(w[i + 1]); s.c = F(w[i + 2]); s.d = F(w[i + 3]); s.e = F(w[i + 4]); s.f = F(w[i + 5]); i += 6;
-            if (s.kind != 1) { s.x = F(w[i]); s.y = F(w[i + 1]); s.w = F(w[i + 2]); s.h = F(w[i + 3]); i += 4; if (s.kind == 3) s.blur = F(w[i++]); }
+            if (s.kind != 1) { s.x = F(w[i]); s.y = F(w[i + 1]); s.w = F(w[i + 2]); s.h = F(w[i + 3]); i += 4; if (s.kind == 3) s.blur = F(w[i++]); if (s.kind == 6) { s.kind = 5; s.dx = F(w[i]); s.dy = F(w[i + 1]); s.since = F(w[i + 2]); s.time = F(w[i + 3]); i += 4; } }
             s.fade = F(w[i++]); s.left = F(w[i]); s.top = F(w[i + 1]); s.right = F(w[i + 2]); s.bottom = F(w[i + 3]); i += 4;
             if (w[i++] == 1) { s.round = true; s.rl = F(w[i]); s.rt = F(w[i + 1]); s.rr = F(w[i + 2]); s.rb = F(w[i + 3]); s.r0 = F(w[i + 4]); s.r1 = F(w[i + 6]); s.r2 = F(w[i + 8]); s.r3 = F(w[i + 10]); i += 12; }
             s.veil = w[i++]; if (s.veil != 0) { s.t0 = F(w[i]); s.t1 = F(w[i + 1]); s.t2 = F(w[i + 2]); s.t3 = F(w[i + 3]); s.v0 = F(w[i + 4]); s.v1 = F(w[i + 5]); s.v2 = F(w[i + 6]); s.v3 = F(w[i + 7]); i += 8; }

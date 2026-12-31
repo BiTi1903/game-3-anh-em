@@ -169,6 +169,14 @@ events.seen=(born,lost)=>{
   return any;
 };
 
+/** An endless even slide, and nothing else on the element: where it begins and ends, since when, how long one takes. */
+export function drift(el){
+  const l=el.moves;if(l?.length!==1)return null;const a=l[0],s=el.look0;if(a.kind!=='a'||a.count!==Infinity||a.way!=='normal'||a.hold!==null||a.start===null||a.playbackRate!==1||!(a.time>0)||clock.now<a.start+a.wait||a.ease(.3)!==.3||a.ease(.7)!==.7)return null;
+  const t=a.tracks(s);if(t.size!==1||!t.has('transform'))return null;const q=t.get('transform');if(q.length>2||q.some(k=>k.ease||k.at!==0&&k.at!==1))return null;
+  const of=n=>{const k=q.find(k=>k.at===n);return k?k.v:s.transform;},from=of(0),to=of(1),still=v=>!v||!v.length||v.length===1&&v[0][0]==='t';
+  return still(from)&&still(to)?{from,to,since:(a.start+a.wait)/1000,time:a.time/1000}:null;
+}
+
 /** One step of everything that moves. Says whether a place changed, which costs little; anything else is marked to be drawn again. */
 export function tick(now){
   clock.now=now;let placed=false;

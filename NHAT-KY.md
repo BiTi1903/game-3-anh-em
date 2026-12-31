@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 31/12/2026 · Thú ngân hà, cá heo và Tele hết đứng hình trong app, cá heo vẽ lại (PR 194)
+
+- App Unity: khi thú ngân hà chạy qua, mỗi hình máy gửi lại toàn bộ lưới của cả đàn cho card đồ họa dù chỉ vị trí đổi. Giờ chỉ gửi phần đổi. Dữ liệu lưới mỗi hình lúc đàn thú qua từ 6,4 MB còn 7 KB, lúc cá heo qua từ 0,6 MB còn 2 KB.
+- Hình dạng thú được gửi sẵn sau màn chờ khi vào nhà, nên lần đầu thú hiện ra không phải nạp khoảng 8 MB một lúc.
+- Tele: nhà mới dựng từng bước nhỏ, không còn một lần dựng 190 ms. Chỗ đứng lâu nhất lúc hút lên từ 233 đến 261 ms còn 78 đến 91 ms, lúc thả từ 53 đến 73 ms còn 34 đến 40 ms (đo phần luật chơi trên máy tính). Các lớp sáng rơi do Unity tự đẩy, nên vẫn trôi khi trò chơi đang bận dựng nhà. Tranh luồng sáng vẽ sẵn lúc vào nhà. Luồng sáng chỉ mở khi Unity đã nhận đủ nhà mới. Nhà hàng xóm dựng sau khi chân chạm đất.
+- Cá heo hồng vẽ lại cho cả bản web và app: thân trơn liền, lưng hồng bụng trắng ngọc, vây lưng và đuôi cong mỏng, mắt nằm sát mặt, miệng cười, má hồng. Ban đêm hết cháy sáng, ban ngày hết loang xám.
+- Chưa thử trên điện thoại thật.
+
 ## 31/12/2026 · App Unity có đủ ba đảo, Tele do card đồ họa vẽ (PR 193)
 
 - App mở Đảo Mây, Đảo Pet, Đảo San Hô với cùng luật chơi và giao diện như bản web. Đảo, bể cá, Sảnh Danh Vọng, chụp một mình và phòng ảnh đều do Unity vẽ. Ảnh của ba đảo nằm sẵn trong app.

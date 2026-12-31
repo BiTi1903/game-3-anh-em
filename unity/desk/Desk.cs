@@ -30,6 +30,7 @@ static class Desk {
         public static SKImage Look(uint name, int w, int h) { SKImage im = null; Do(() => { var b = new byte[w * h * 4]; glBindFramebuffer(0x8D40, frame); glFramebufferTexture2D(0x8D40, 0x8CE0, 0x0DE1, name, 0); fixed (byte* p = b) { glReadPixels(0, 0, w, h, 0x1908, 0x1401, p); im = SKImage.FromPixelCopy(new SKImageInfo(w, h, SKColorType.Rgba8888, SKAlphaType.Premul), (IntPtr)p, w * 4); } }); return im; }
     }
     // Everything on one picture, the way the app puts it on the screen (Assets/Game/App.cs).
+    static double Seconds;
     static void Shot(Easel g, string path, int w, int h, float ratio, Action<SKCanvas, Glass.Spot> view = null) {
         var clock = Stopwatch.StartNew(); g.width = (int)Math.Round(w * ratio); g.height = (int)Math.Round(h * ratio); g.ratio = ratio; g.painted = 0; g.spent = 0; var s = g.Paint();
         foreach (var f in s.fresh) { (f.cell.shown as SKImage)?.Dispose(); f.cell.shown = SKImage.FromPixelCopy(new SKImageInfo(Easel.Size, Easel.Size, SKColorType.Rgba8888, SKAlphaType.Premul), f.dots, Easel.Size * 4); g.Back(f.dots); } foreach (var c in s.gone) (c.shown as SKImage)?.Dispose(); Lives(s);
@@ -41,7 +42,7 @@ static class Desk {
                 if (q.veil != 0) c.SaveLayer(); c.Save();
                 using (var p = new SKPaint { Color = new SKColor(0, 0, 0, (byte)Math.Round(255 * q.fade)) }) {
                     if (q.kind == 1) { c.Concat(new SKMatrix(q.a, q.c, q.e, q.b, q.d, q.f, 0, 0, 1)); for (var k = s.from[i]; k < s.from[i] + s.many[i]; k++) { var z = s.quads[k]; if (z.cell.plain) { var o = z.cell.colour; var al = (byte)(o >> 24); byte U(uint v) => al == 0 ? (byte)0 : (byte)Math.Min(255, (v & 255) * 255 / al); using (var pp = new SKPaint { Color = new SKColor(U(o), U(o >> 8), U(o >> 16), (byte)(al * q.fade)) }) c.DrawRect(new SKRect(z.x, z.y, z.x + Easel.Size, z.y + Easel.Size), pp); } else c.DrawImage((SKImage)z.cell.shown, z.x, z.y, new SKSamplingOptions(SKFilterMode.Linear), p); } }
-                    else if (q.kind == 5) { c.Scale(ratio, ratio); c.Concat(new SKMatrix(q.a, q.c, q.e, q.b, q.d, q.f, 0, 0, 1)); if (lives.TryGetValue(q.id, out var im)) c.DrawImage(im, new SKRect(q.x, q.y, q.x + q.w, q.y + q.h), new SKSamplingOptions(SKFilterMode.Linear), p); }
+                    else if (q.kind == 5) { c.Scale(ratio, ratio); q.At(Seconds, out var ex, out var fy); c.Concat(new SKMatrix(q.a, q.c, ex, q.b, q.d, fy, 0, 0, 1)); if (lives.TryGetValue(q.id, out var im)) c.DrawImage(im, new SKRect(q.x, q.y, q.x + q.w, q.y + q.h), new SKSamplingOptions(SKFilterMode.Linear), p); }
                     else if (q.kind == 2) { c.Scale(ratio, ratio); c.Concat(new SKMatrix(q.a, q.c, q.e, q.b, q.d, q.f, 0, 0, 1)); if (view != null) view(c, q); else using (var pp = new SKPaint { Color = new SKColor(90, 150, 200) }) c.DrawRect(new SKRect(q.x, q.y, q.x + q.w, q.y + q.h), pp); }
                 }
                 c.Restore();
@@ -85,7 +86,7 @@ static class Desk {
         p.Open($"{{\"site\":\"https://biti1903.github.io/game-3-anh-em/\",\"api\":\"{Environment.GetEnvironmentVariable("API") ?? "http://127.0.0.1:9"}\",\"search\":\"{search}\",\"w\":{w},\"h\":{ht},\"ratio\":{ratio},\"env\":{{}}}}");
         double next = p.Now;
         while (!done) {
-            var now = p.Now; var due = p.wants && now >= next; if (due) { next = Math.Max(next + 16.667, now); frames++; } var t = p.Now; var sleep = p.Turn(due ? now : -1, 2000); load += p.Now - t;
+            var now = p.Now; Seconds = now / 1000; var due = p.wants && now >= next; if (due) { next = Math.Max(next + 16.667, now); frames++; } var t = p.Now; var sleep = p.Turn(due ? now : -1, 2000); load += p.Now - t;
             if (p.wants) sleep = Math.Min(sleep, Math.Max(0, next - p.Now)); if (sleep >= 1) p.bell.WaitOne((int)Math.Min(sleep, 200)); if (clock.Elapsed.TotalSeconds > 170) { Console.Error.WriteLine("too long"); break; }
         }
         Console.Error.WriteLine($"{clock.Elapsed.TotalSeconds:F1} s, busy {load / 1000:F1} s, {frames} pictures, {h.messages / 1e6:F1} MB for the painter"); if (strokes > 0) Console.Error.WriteLine($"painting {brushed / 1000:F1} s, longest {longest:F0} ms, strokes {stroked / 1000:F1} s"); p.Dispose();
