@@ -11,7 +11,7 @@ localStorage.setItem('anh3.d1.local.v1',${JSON.stringify(JSON.stringify(save))})
 const told=setInterval(()=>{const l=find('#islandLoad');print('AT '+Math.round(__now()/1000)+' s, lobby '+!!find('#nest')+', '+(l?l.textContent.trim().slice(0,90):'open'))},5000);
 await until(()=>find('#nest')&&!find('#islandLoad'),240000);clearInterval(told);await wait(1500);
 const shut=async()=>{for(let i=0;i<3;i++){const c=[...document.querySelectorAll('.nestSheet [data-do=close],dialog[open] [data-close],.nsSheet [data-do=shut],.nsAsk [data-do=shut]')].filter(shows);if(!c.length)break;c.at(-1).click();await wait(250)}};
-const home=async()=>{await tap('#nest');await until(()=>find('.nsDock button'),90000);await until(()=>!find('.nestDoor'),120000);await wait(2500);await shut();await wait(300)};
+const home=async()=>{await tap('#nest');await until(()=>find('.nsDock button'),90000);await until(()=>!find('.nestDoor'),120000);if(window.nestPen){nestPen.ease?.(0);nestPen.ease=()=>{}}await wait(2500);await shut();await wait(300)};
 const air=async(hour,sky,season,ms=2500)=>{const s=nestUI.scene;s.setAir({hour,sky,season},{now:true});s.flush();await wait(ms)};
 const isles=async(where,ms=3000)=>{await tap('#lobby [data-act=isles]');await wait(700);await tap('#hobbies [data-act='+where+']');await wait(ms)};
 const button=(q,text)=>[...document.querySelectorAll(q+' button')].filter(b=>b.textContent.trim().startsWith(text)&&shows(b)).at(-1);
@@ -23,6 +23,11 @@ await tap('[data-do=extras]');await wait(500);await shot('them');await shut();
 await tap('[data-do=extras]');await wait(500);await tap('[data-do=manors]');await wait(1500);await shot('mau-nha');await shut();
 await tap('[data-do=extras]');await wait(500);await tap('[data-do=snap]');await wait(700);await tap('[data-do=snapNow]');await until(()=>find('.nsShot'),60000);await wait(1500);await shot('anh-chup');await shut();await tap('[data-do=unshoot]');await wait(500);
 await air('toi','nang','ha');await shot('nha-toi');await air('sang','tuyet','dong');await shot('nha-tuyet');await air('chieu','mua','thu');await shot('nha-mua');
+// A room from near, first without what Rich.cs adds, then with it.
+{const s=nestUI.scene,{hero}=s;for(const [hour,name] of [['sang','ngay'],['toi','toi']]){await air(hour,'nang','ha');s.set({out:false,walls:'cut'});s.cam='free';s.frameAll({x:hero.x,z:hero.z,dist:9,pitch:.42,yaw:.6,now:true});for(const rich of [0,2]){nestPen.rich=rich;s.flush();await wait(1200);await shot('gan-'+name+(rich?'':'-cu'))}}
+ // The furniture and the garden from near: what nest-lux.js and nest-fine.js build.
+ await air('sang','nang','ha');for(const [name,id,dist,yaw] of [['ghe','royalsofa',9,.5],['ban','tableroyal',10,.7],['hoa','flowerround',10,.6],['cay','sakura',13,.5]]){const it=nestUI.home.items.find(q=>q.id===id);if(!it)continue;s.frameAll({x:it.x,z:it.z,dist,pitch:.4,yaw,now:true});s.flush();await wait(1500);await shot('gan-'+name)}
+ s.set({out:true});s.frameWhole();for(const rich of [0,2]){nestPen.rich=rich;s.flush();await wait(1200);await shot('ngoai-toi'+(rich?'':'-cu'))}}
 {const s=nestUI.scene;s.setAir({hour:'sang',sky:'nang',season:'xuan'},{now:true});s.set({out:true});s.frameWhole();s.flush()}await wait(5000);await shot('nha-ngoai');
 {const s=nestUI.scene,gala=s.gala;s.gala=()=>{};s.setAir({hour:'toi',sky:'nang',season:'ha'},{now:true});gala([{here:true,kind:'phoenix',tint:1}]);s.viewStage();s.flush()}await wait(5000);await shot('tiec');
 // The clock says when an animal of the galaxy or a dragon flies.
@@ -65,7 +70,10 @@ await hand('[data-mode=deco]',2000);await until(()=>find('.nsDock [data-mode=dec
 const even=async(name,ms)=>{let n=0,was=0,most=0,on=true;const f=t=>{if(was){n++;most=Math.max(most,t-was)}was=t;if(on)requestAnimationFrame(f)};requestAnimationFrame(f);const t=performance.now();await wait(ms);on=false;print('TELE '+name+' '+(n*1000/(performance.now()-t)).toFixed(1)+' page frames each second, longest '+most.toFixed(0)+' ms')};
 for(const key of ['lotus','phoenix','foxfire']){const {hero}=nestUI.scene,go=()=>{nestUI.scene.above(hero);nestUI.app.flash(key,{f:hero.f,x:hero.x,y:hero.y,z:hero.z})};go();await even(key,nestUI.app.flashTime(key));await wait(1500);go();await wait(nestUI.app.flashTime(key)*.4);await shot('tele-'+key);await wait(4000)}
 {const veil=nestUI.app.warp('phoenix',()=>{},206);await even('between',4000);await shot('tele-giua');veil.close();nestUI.scene.above(null);await wait(1500)}
-await air('toi','nang','ha',9000);await shot('4-nha-toi');__copy('desk-hand|turn|0|0');await wait(9000);print('SIZE '+innerWidth+' '+innerHeight);await shot('5-ngang');__copy('desk-hand|turn|0|0|back');await wait(9000);
+await air('toi','nang','ha',9000);await shot('4-nha-toi');
+// The same with all that Rich.cs adds, which this phone would not ask for by itself.
+for(const rich of [0,2]){nestPen.rich=rich;const s=nestUI.scene;s.flush();await wait(6000);let n=0,on=true;const f=()=>{n++;if(on)requestAnimationFrame(f)};f();const t=performance.now();await wait(5000);on=false;print('RICH '+rich+' '+(n*1000/(performance.now()-t)).toFixed(1)+' page frames each second');if(rich)await shot('4-nha-dep')}nestPen.rich=0;nestUI.scene.flush();await wait(2000);
+__copy('desk-hand|turn|0|0');await wait(9000);print('SIZE '+innerWidth+' '+innerHeight);await shot('5-ngang');__copy('desk-hand|turn|0|0|back');await wait(9000);
 __copy('desk-hand|back|0|0');await wait(6000);await shot('6-tro-ve');
 await isles('farm',9000);await shot('dao-may');await tap('nav [data-farm=tab][data-index="3"]');await wait(6000);await shot('ban-do-pet');await tap('.isle[data-farm=homes][data-index="1"]');await wait(30000);await shot('dao-pet');
 for(let i=0;i<6;i++){const b=find('#lobby [data-act=isles]'),q=b?.getBoundingClientRect();if(q?.width&&b.contains(document.elementFromPoint(q.x+q.width/2,q.y+q.height/2)))break;__copy('desk-hand|back|0|0');await wait(4000)}await isles('fish',45000);await shot('dao-san-ho');
@@ -78,7 +86,7 @@ try{const t=performance.now(),r=await fetch('https://biti1903.github.io/dao-bi-a
 const line=(url,kinds)=>new Promise(done=>{const w=new WebSocket(url,kinds),got=[];w.binaryType='arraybuffer';w.onopen=()=>{got.push('open '+w.protocol);w.send('xin chào');w.send(new Uint8Array([1,2,250]))};w.onmessage=e=>{got.push(typeof e.data==='string'?e.data:[...new Uint8Array(e.data)].join(' '));if(got.length===3)w.close(1000,'xong')};w.onclose=e=>done(got.join(', ')+' closed '+e.code+' '+e.reason);setTimeout(()=>done(got.join(', ')+' no end'),25000)});
 print('line '+await line('ws://localhost:8138/',['mot','hai']));print('secure line '+await line(api.replace('http','ws')+'/api/live/nest',['nest-v1']))`];
 await rm(into,{recursive:true,force:true});await mkdir(into,{recursive:true});
-await rules(join(into,'main.js'),{change:{'nest-page.js':[['ui.scene=nestScene(','window.nestUI=ui;ui.app=app;ui.scene=nestScene(']],'nest-visits.js':[['const calm=()=>','app.warp=warp;const calm=()=>']]}});
+await rules(join(into,'main.js'),{change:{'nest-scene.js':[['cpu=!!renderer.cpu,low','cpu=!!(window.nestPen=renderer).cpu,low']],'nest-page.js':[['ui.scene=nestScene(','window.nestUI=ui;ui.app=app;ui.scene=nestScene(']],'nest-visits.js':[['const calm=()=>','app.warp=warp;const calm=()=>']]}});
 await mkdir(join(into,'emulator'));await cp(join(into,'main.js'),join(into,'emulator/main.js'));await writeFile(join(into,'emulator/steps.js'),await words('emulator'));
 for(const name of Object.keys(steps))if(name!=='emulator'&&(!wanted.length||wanted.includes(name)))await writeFile(join(into,`steps-${name}.js`),await words(name));
 process.exit(0);

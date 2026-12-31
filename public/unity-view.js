@@ -116,7 +116,7 @@ export function countLights(scene,list){
  crowds.set(scene,sceneWords(scene,n))
 }
 
-export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0,lend=null,behind=null}={}){
+export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0,rich=0,lend=null,behind=null}={}){
  const size=new T.Vector2(1,1),viewport=new T.Vector4(0,0,1,1),out=new Message();
  // What Unity already has. Shapes, looks and pictures live as long as the page uses them.
  const shapes=new Map(),looks=new Set(),pictures=new Map(),stages=new Map(),stores=new Set(),said=new Map();
@@ -358,9 +358,13 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
   if(loose){const now=[...loose];if(layers.stale||now.length!==layers.last.length||now.some((o,i)=>o!==layers.last[i]))anew=16;layers.stale=false;layers.last=now}
   if(!into)map.needsUpdate=false;
   out.begin(parts.frame);
-  out.int(photo||view,me,(camera.isOrthographicCamera?1:0)|(shade?2:0)|(map.enabled?4:0)|(alpha?8:0)|anew|(loose?32:0)|(smooth?64:0)|(into&&paper?128:0),stage.id,into,side,into?api.target.width:Math.round(size.x*ratio),into?api.target.height:Math.round(size.y*ratio));
-  out.num(more,photo?0:glow);
-  out.floats(camera.projectionMatrix.elements);out.floats(camera.matrixWorld.elements);out.end();
+  out.int(photo||view,me,(camera.isOrthographicCamera?1:0)|(shade?2:0)|(map.enabled?4:0)|(alpha?8:0)|anew|(loose?32:0)|(smooth?64:0)|(into&&paper?128:0)|(into?0:api.rich<<8),stage.id,into,side,into?api.target.width:Math.round(size.x*ratio),into?api.target.height:Math.round(size.y*ratio));
+  out.num(api.more,photo?0:glow);
+  out.floats(camera.projectionMatrix.elements);out.floats(camera.matrixWorld.elements);
+  // What only the app lays over a picture goes by how much the lamps are on, and shades and
+  // mirrors by how near one looks, see unity/Assets/Game/Rich.cs.
+  if(api.rich&&!into)out.num(api.dusk,api.near);
+  out.end();
   api.info.render.frame=me;
   send(out.take())
  }
@@ -368,8 +372,11 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
  const over=v=>{out.begin(parts.frame);out.int(v,0,0,0,0,0,0,0);out.end()};
  // The game reads the size of a picture from its canvas.
  const fit=()=>{canvas.width=Math.floor(size.x*ratio);canvas.height=Math.floor(size.y*ratio)};
+ // What a phone that is late leaves out, one step after the other, before its pictures come more
+ // slowly: first shades and mirrors, then the finest dots, then all that is laid over.
+ const steps=rich>1?[[2,more],[1,more],[1,Math.min(more,1.25)],[0,Math.min(more,1.25)]]:rich?[[1,more],[1,1],[0,1]]:[[0,more]];
  const nothing=()=>{},api={
-  isUnity:true,cpu:false,domElement:canvas,outputColorSpace:T.SRGBColorSpace,toneMapping:T.ACESFilmicToneMapping,toneMappingExposure:1.08,target:null,side:0,
+  isUnity:true,cpu:false,domElement:canvas,outputColorSpace:T.SRGBColorSpace,toneMapping:T.ACESFilmicToneMapping,toneMappingExposure:1.08,rich,more,dusk:0,near:1,spares:steps.length-1,ease(n){[api.rich,api.more]=steps[Math.min(n,steps.length-1)]},target:null,side:0,
   shadowMap:{enabled:false,type:T.PCFSoftShadowMap,autoUpdate:true,needsUpdate:false},
   capabilities:{isWebGL2:true,maxTextureSize:4096,maxSamples:4,getMaxAnisotropy:()=>4},extensions:{has:()=>false,get:()=>null},
   info:{render:{frame:0,calls:0,triangles:0},memory:{geometries:0,textures:0}},

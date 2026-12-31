@@ -10,6 +10,7 @@ import {studio} from './models.js';
 import {gait} from './locomotion.js';
 import {isStair,items,openings,roofs} from './nest-data.js';
 import {model,forget} from './nest-models.js';
+import {grade} from './nest-fine.js';
 import {paints,lamps,outside,around,surround,person,sunlit} from './nest-paint.js';
 import {bodyOf,boundsOf,stir,eachMesh} from './nest-motion.js';
 import {heavens,roofPicture,leafy} from './nest-sky.js';
@@ -49,10 +50,10 @@ import {cornerLamp,cornerMesh,cornerSpot,yardThings} from './nest-season.js';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.72;
 // `behind`: nothing is drawn until prepare() has made the first picture.
 export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
- const {renderer,size:fit}=gameSurface(canvas,{smooth:true,unity:true,budget:1500000,dpr:2,pixelLimit:150000}),cpu=!!renderer.cpu,low=cpu||lowPower(),shadows=cpu?0:shadowLevel();
+ const {renderer,size:fit}=gameSurface(canvas,{smooth:true,unity:true,rich:true,budget:1500000,dpr:2,pixelLimit:150000}),cpu=!!renderer.cpu,low=cpu||lowPower(),shadows=cpu?0:shadowLevel();
  // Fuller colours than the other games have, see nest-paint.js.
  if(!cpu)renderer.toneMapping=T.CustomToneMapping;
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.3,190),paint=paints(low),pacing=frameBudget({max:cpu?60:highRefreshCap(),...renderer.isUnity?ownPace:{floor:.7},software:cpu?90:0,brisk:cpu?50:0});
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.3,190),paint=paints(low),pacing=frameBudget({max:cpu?60:highRefreshCap(),...renderer.isUnity?{...ownPace,layers:renderer.spares}:{floor:.7},software:cpu?90:0,brisk:cpu?50:0});
  if(!cpu){renderer.shadowMap.enabled=shadows>0;renderer.shadowMap.type=shadows<2?T.PCFShadowMap:T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false}
  const sun=new T.DirectionalLight(0xffffff,2),sky=new T.HemisphereLight(0xffffff,0xffffff,1),world=new T.Group(),extras=new T.Group();
  sun.castShadow=shadows>0;sun.shadow.mapSize.setScalar(shadowSize(shadows));sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.radius=[1,1,2,3][shadows];
@@ -313,7 +314,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   if(b&&out.now?.b===b&&out.now.kind==='ride')return b;
   if(b&&b.userData.look!==look){b.removeFromParent();b=null}
   if(!b){
-   const g=model(it.id,it.c,low?.75:1,it.hung,stars);b=bodyOf(g,key=>matOf(it,key),{plain:cpu,loose:true});if(!cpu)adorn(b,it,stars);
+   const g=model(it.id,it.c,grade(low),it.hung,stars);b=bodyOf(g,key=>matOf(it,key),{plain:cpu,loose:true});if(!cpu)adorn(b,it,stars);
    Object.assign(b.userData,{look:g.wait?'':look,it,star:stars});if(b.userData.lively)stir(b,clock);
    bodies.set(it.n,b);world.add(b);if(g.wait)sculptures()
   }
@@ -831,7 +832,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   dirty=3
  }
  // ---- Loop ------------------------------------------------------------------
- let live=false,follow=false,airAt=0,clock=0,cutAt=0,drawn=0,turnover=0,urgent=false,tapped=false,gave=0,wasX=0,wasZ=0,saw=false;
+ let live=false,follow=false,airAt=0,clock=0,cutAt=0,drawn=0,turnover=0,urgent=false,tapped=false,gave=0,eased=0,wasX=0,wasZ=0,saw=false;
  // Somebody walks, a finger turns the view, or the player looks at the sky, where all that
  // is to be seen drifts and a picture costs little. Only then is a quicker pace worth it.
  const onTheMove=gliding=>{if(!cpu)return false;let went=false;if(live&&hero){went=Math.hypot(hero.x-wasX,hero.z-wasZ)>.002;wasX=hero.x;wasZ=hero.z}return went||gliding||interacting()||api.skyward};
@@ -876,6 +877,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    else if(stirred||shadows>1&&++turnover%2===0&&crate?.stirs)renderer.shadowMap.needsUpdate=true;
    shade=stirred=false
   }
+  // Shades and mirrors are for a room. From where the whole home is seen they cost most and show least.
+  if(renderer.isUnity){if(pacing.eased!==eased)renderer.ease(eased=pacing.eased);const e=eyed();renderer.near=clamp((40-Math.hypot(camera.position.x-e.x,camera.position.y-(e.y||0),camera.position.z-e.z))/12,0,1)}
   renderer.render(scene,camera);if(cpu)air.shade(canvas.getContext('2d'),dt)
  }
  // A photo without a graphics chip: larger than the picture on the screen, with the night
@@ -922,12 +925,12 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   cpu,low,camera,goal,eye,view,
   // Shape one piece ahead of time. True when it still waits for the animals' file.
   readyHome,
-  warm:(it,n=shineOf(it.id))=>!!model(it.id,it.c,low?.75:1,it.hung,n).wait,clay:()=>loadClay(low),
+  warm:(it,n=shineOf(it.id))=>!!model(it.id,it.c,grade(low),it.hung,n).wait,clay:()=>loadClay(low),
   // One piece alone on a small canvas, as it looks with `n` more stars than none.
   // Every `n` is seen from the same place. The corner of the big picture serves as
   // the drawing board and gets its own picture back before anybody sees it.
   portrait(to,it,n){
-   const q=items[it.id],g=n=>model(it.id,it.c,low?.75:1,it.hung,n),stage=new T.Scene(),b=bodyOf(g(n),key=>key==='glass'?paint.glass:paint.solid,{plain:cpu}),box=boundsOf(g(2)),c=box.getCenter(new T.Vector3()),cam=new T.PerspectiveCamera(24,to.width/to.height,.02,90),
+   const q=items[it.id],g=n=>model(it.id,it.c,grade(low),it.hung,n),stage=new T.Scene(),b=bodyOf(g(n),key=>key==='glass'?paint.glass:paint.solid,{plain:cpu}),box=boundsOf(g(2)),c=box.getCenter(new T.Vector3()),cam=new T.PerspectiveCamera(24,to.width/to.height,.02,90),
     wall=kindAt(it)==='w',yaw=wall?.35:.6,pitch=q.kind==='r'?.9:wall?.2:.46,far=box.getSize(new T.Vector3()).length()*2.15*Math.max(1,to.height/to.width),day=new T.DirectionalLight(0xfff1d8,2.2);
    stage.background=new T.Color(n?n>1?0xffeec2:0xdcecfb:0xe9e4da);stage.environment=scene.environment;day.position.set(3,8,6);stage.add(day,new T.HemisphereLight(0xdff1ff,0xe7d8bd,1.1),b);stir(b,1.3);
    cam.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(far).add(c);cam.lookAt(c);picture(to,stage,cam)

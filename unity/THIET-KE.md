@@ -48,6 +48,17 @@ Phải nhớ khi viết:
 ## Đẹp hơn bản web ở đâu
 Nét hơn trang khoảng 1,6 lần số điểm ảnh, khử răng cưa 4 lần, lóa sáng quanh đèn.
 
+Riêng Tổ Ấm có một lớp hình phủ lên khung hình đã vẽ xong (`Rich.cs`, `Rich.shader`), bản web không có:
+- Bóng ở chỗ đồ chạm sàn, góc nhà, dưới mái, và màu của đồ hắt sang chỗ bên cạnh.
+- Sàn, bàn, đồ bóng nằm ngang soi hình căn phòng. Độ bóng lấy từ `surf` của từng góc hoặc `roughness` của vật liệu.
+- Đèn tỏa rộng, sao bốn cánh trên thứ vừa nhỏ vừa sáng, màu phim. Ban đêm mạnh hơn ban ngày, theo `renderer.dusk` do `nest-sky.js` đặt.
+
+Trang xin lớp này theo từng khung hình bằng `rich`: mức Cao là 2 (đủ), Vừa là 1 (chỉ đèn, sao, màu), Thấp là 0. Muốn cho cảnh khác thì thêm `rich:true` vào `gameSurface()`. Mức 2 vẽ các vật đặc thêm một lần ở nửa độ phân giải (`Painter.Near`, lượt thứ hai của `Shade.shader`) để biết mọi thứ ở xa bao nhiêu, vì OpenGL ES không đọc lại được độ sâu của hình đã khử răng cưa. Vật dùng `ShaderMaterial` và vật trong suốt không có trong lượt đó, nên mặt nước chưa soi hình. Đã thử tia nắng xuyên không khí rồi bỏ, vì phủ một lớp đục lên phòng.
+
+`renderer.near` là độ mạnh của soi bóng và bóng chân đồ: 1 trong phòng, mờ dần từ 28 m, bằng 0 từ 40 m thì bỏ hẳn lượt vẽ thêm. Máy đuối thì `frameBudget({layers})` gọi `renderer.ease(n)` bỏ từng nấc (`steps` trong `unity-view.js`) trước khi hạ số khung hình. `look.mjs` khóa `ease` để ảnh lúc build luôn đủ hiệu ứng.
+
+Model Tổ Ấm trong app do cùng bộ dựng `nest-kit.js` làm ra nhưng ở mức cao hơn: `grade()` trong `nest-fine.js` cho 2 ở mức Cao, 1,5 ở mức Vừa và khu vườn, 0,75 ở mức Thấp. Trình duyệt luôn là 1. Trên mức 1, `kit()` bo tròn cạnh hộp, thêm đường may cho nệm, lá cho `crown`, và nướng bóng khe vào màu đỉnh (`openness`), nên khung hình không tốn thêm phép tính ánh sáng. Món có trong `lux` của `nest-lux.js` thì dùng mẫu dựng lại. Mẫu mới không cần shader mới.
+
 ## Kiểm tra
 App vẽ bằng OpenGL ES 3.1: máy ảo chạy được, và ảnh lúc build cũng vẽ bằng OpenGL nên kiểm được đúng thứ người chơi thấy. Unity chặn Vulkan trên máy ảo và một số chip, nên không dùng. Lúc build, Unity mở chính app đó, tự chơi theo `look.mjs` và chụp ảnh để so với trình duyệt.
 

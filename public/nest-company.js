@@ -3,6 +3,7 @@ import * as T from './three.module.min.js';
 import {animatePet,petBounds} from './pets.js';
 import {items} from './nest-data.js';
 import {model} from './nest-models.js';
+import {grade} from './nest-fine.js';
 import {bodyOf,stir} from './nest-motion.js';
 import {person,sunlit} from './nest-paint.js';
 import {capacity,occupied,vehicleAt} from './nest-seats.js';
@@ -166,7 +167,7 @@ export function company(host){
   }
   const key=[id,c,s,star].join(':');
   if(q.ride?.key!==key){
-   unride(q);const g=model(id,Number.isInteger(c)?c:0,low?.75:1,false,star);if(g.wait)return;
+   unride(q);const g=model(id,Number.isInteger(c)?c:0,grade(low),false,star);if(g.wait)return;
    q.ride={key,b:bodyOf(g,key=>key==='glass'?paint.glass:paint.solid,{plain:true}),real:null,it:null};q.ride.b.rotation.order='YXZ';q.ride.b.scale.setScalar(Math.min(300,Math.max(30,s))/100);world.add(q.ride.b);host.changed()
   }
   const w=q.ride,taken=b&&host.ridden()!==b?b:null;if(taken!==w.real){w.real=taken;w.it=taken?real:null;host.parked()}

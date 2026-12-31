@@ -44,9 +44,9 @@ export function resolutionScale(){
 
 // Keep touch coordinates and overlays in CSS pixels. Resize the drawing buffer
 // only on viewport or quality changes, never once per animation frame.
-export function gameSurface(canvas,{cpu=false,alpha=false,pixelLimit=150000,budget=960000,dpr=1.5,smooth=false,minScale=.55,unity=false}={}){
+export function gameSurface(canvas,{cpu=false,alpha=false,pixelLimit=150000,budget=960000,dpr=1.5,smooth=false,minScale=.55,unity=false,rich=false}={}){
  const mode=globalThis.document?.body?.dataset?.graphics;
- const renderer=cpu?software(canvas,alpha,pixelLimit):rendererFor(canvas,alpha,{antialias:mode==='detail'||smooth&&mode!=='speed',pixelLimit,unity});
+ const renderer=cpu?software(canvas,alpha,pixelLimit):rendererFor(canvas,alpha,{antialias:mode==='detail'||smooth&&mode!=='speed',pixelLimit,unity,rich});
  const quality=resolutionScale();
  if(lowPower()){budget*=.68;dpr=Math.min(1,dpr)}
  if(mode==='detail'&&!renderer.cpu){budget*=1.45;dpr=Math.max(dpr,1.65)}
@@ -109,11 +109,11 @@ export function softwareDriver(){
 export function preferCPU(){return lowPower()&&softwareDriver()}
 // Use the same scene, meshes, depth testing, perspective and interaction coordinates
 // on browsers where the GPU or WebGL is unavailable.
-export function rendererFor(canvas,alpha=false,{antialias=true,pixelLimit,unity=false}={}){
+export function rendererFor(canvas,alpha=false,{antialias=true,pixelLimit,unity=false,rich=false}={}){
  // The Unity app draws the large views under the page, see unity-view.js.
  const port=unity&&unityPort(),level=preset(pick('graphics'));
  // How many more pixels than the page Unity draws, and how much what is bright shines.
- if(port){accelerated=true;return unityRenderer(canvas,m=>port.postMessage(m),{lend:port.lend,behind:port.behind,alpha,smooth:edges(antialias),more:{speed:1,balanced:1.25,detail:1.6}[level],glow:level==='detail'?.2:0})}
+ if(port){accelerated=true;return unityRenderer(canvas,m=>port.postMessage(m),{lend:port.lend,behind:port.behind,alpha,smooth:edges(antialias),more:{speed:1,balanced:1.25,detail:1.6}[level],glow:level==='detail'?.2:0,rich:rich?{speed:0,balanced:1,detail:2}[level]:0})}
  const opts={alpha,antialias:edges(antialias),powerPreference:'high-performance'};
  const context=preferCPU()?null:contextOf(canvas,opts);
  if(context){

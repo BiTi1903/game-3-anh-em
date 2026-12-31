@@ -125,6 +125,13 @@ public static class Build
                 if ((!v.Success || lines.Any(l => !l.Contains("highp"))) && bad++ < 10) Debug.LogError($"PHONE cannot draw {f} {word}: {string.Join(" / ", lines)} {string.Join(" / ", v.Messages.Select(m => m.message).Take(3))}");
             }
         }
+        // What Rich.cs lays over a picture: every step of it, corners and dots.
+        var rich = ShaderUtil.GetShaderData(AssetDatabase.LoadAssetAtPath<Shader>("Assets/Resources/Tools/Rich.shader")).GetSubshader(0);
+        for (int i = 0; i < rich.PassCount; i++)
+        {
+            var v = rich.GetPass(i).CompileVariant(UnityEditor.Rendering.ShaderType.Fragment, new string[0], UnityEditor.Rendering.ShaderCompilerPlatform.GLES3x, BuildTarget.Android); read++; string text = System.Text.Encoding.ASCII.GetString(v.ShaderData ?? new byte[0]);
+            if (!v.Success || text.Contains("sampler2D near_") && !text.Contains("highp sampler2D near_")) { bad++; Debug.LogError($"PHONE cannot draw step {i} of Rich: {string.Join(" / ", v.Messages.Select(m => m.message).Take(3))}"); }
+        }
         Debug.Log($"Shaders for phones: {read} read, {bad} bad");
     }
 
