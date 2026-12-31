@@ -141,7 +141,7 @@ export function openTable({root,user,save,name,profile,tone,keys,audio,toast,esc
   back,
   stop(){
    if(!ui.alive)return;
-   app.stopRecital();app.partBand();app.endFest();app.endLinks();app.partWays();ui.arriving?.close();ui.guide?.stop();app.drop();ui.outing?.cut();ui.outing?.stop();ui.alive=false;window.removeEventListener('progresskept',app.recheck);clearTimeout(ui.hush);clearTimeout(ui.stamped);app.restRise();watch.disconnect();if(ui.photoUrl)releasePhoto(ui.photoUrl);try{ui.scene?.stop()}finally{ui.scene=null;box.remove()}
+   app.shut();app.stopRecital();app.partBand();app.endFest();app.endLinks();app.partWays();ui.arriving?.close();ui.guide?.stop();app.drop();ui.outing?.cut();ui.outing?.stop();ui.alive=false;window.removeEventListener('progresskept',app.recheck);clearTimeout(ui.hush);clearTimeout(ui.stamped);app.restRise();watch.disconnect();if(ui.photoUrl)releasePhoto(ui.photoUrl);try{ui.scene?.stop()}finally{ui.scene=null;box.innerHTML='';box.remove()}
   }
  }
 }

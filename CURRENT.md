@@ -59,6 +59,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 Đã quyết: hướng dẫn Tổ Ấm giữ đủ các bước, không rút ngắn. Trời, giờ và mùa trong Tổ Ấm người chơi không chỉnh được.
 
 ## Đợt gần nhất
+- Tổ Ấm: chặn rò rỉ bộ nhớ & event listener khi ra/vào Tổ Ấm (`nest.js`, `nest-scene.js`, `nest-loading.js` — rò rỉ listener từ +37/vòng về 0/vòng, mức tăng heap sau GC giảm 85%), đã kiểm tra nhà đầy 223 món và chế độ không WebGL đều 0 lỗi. Chưa đo trên điện thoại Android thật, nhiều người chơi thật và phiên 30–60 phút.
 - Tổ Ấm: tối ưu hiệu suất theo bàn giao `cbd18e0` (nhanh hơn rõ rệt khi Xem thử Long Cung, Chụp ảnh, Hủy thử màu tường, Đổi tầng, Mái vảy rồng và Thiên Cung CPU 3×), dịu chói Thiên Cung, tăng tương phản mái ngân hà cấp 10, viền khung kính rõ hơn, đẩy thông báo lên vùng trống trên cùng và hạ chi tiết sớm ở khoảng cách xa cho 57 món nhiều tam giác. Chưa đo trên điện thoại Android thật, nhà đông người và phiên 30–60 phút.
 - Đảo Mây trong app Unity là cảnh 3D thật, bản web giữ vườn cũ (PR 202). Chưa thử trên điện thoại thật.
 - Tổ Ấm trong app Unity: model riêng dựng lại, lớp hiệu ứng riêng (PR 200) nay tắt khi nhìn xa và tự giảm khi máy đuối. Chưa đo trên điện thoại thật.

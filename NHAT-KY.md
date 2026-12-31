@@ -2,6 +2,18 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 31/12/2026 · Tổ Ấm: chặn rò rỉ bộ nhớ & listener khi chuyển đảo, kiểm tra nhà đầy đồ và không WebGL
+
+- **Sửa rò rỉ bộ nhớ khi ra/vào Tổ Ấm** (`nest.js`, `nest-scene.js`, `nest-loading.js`):
+  - `nest.js` (`stop()`): đóng bảng đang mở (`app.shut()`) để ngắt `IntersectionObserver`, xóa sạch cây con `box.innerHTML = ''` trước `box.remove()` nhằm cắt đứt tham chiếu từ nút vừa bấm (`EventHandler`) không cho giữ sống toàn bộ `<div class="nest">`, `<canvas class="nsView">` và 37 listener.
+  - `nest-scene.js` (`stop()`): gỡ thêm `webglcontextrestored`, dọn sạch các bảng nhớ (`bodies`, `aside`, `attic`, `cuts`, `full`, `lands`, `parts.floors`, `parts.roofs`) và đặt `canvas.width = canvas.height = 0` để trả vùng đệm hình ảnh ngay lập tức.
+  - `nest-loading.js` (`close()`): xóa `back.onclick`, `leave` và `el.innerHTML` khi đóng màn tải.
+- **Kết quả stress-test trên Chromium không GPU (390 × 844)**:
+  - **Chuyển liên tục Sảnh ↔ Tổ Ấm (4 vòng, ép GC sau mỗi vòng)**: rò rỉ listener giảm từ `+37/vòng` (`140 → 249`) về **`0/vòng`** (`103 → 104`); mức tăng JS Heap giảm **85%** (`+8,24 MB` còn `+1,23 MB`, chững dần); node DOM tồn đọng giảm **88%**.
+  - **Nhà đầy đồ (Thiên Cung cấp 15 + 223 món)**: đổi tầng `158 ms`, 0 lỗi JS.
+  - **Máy không hỗ trợ WebGL** (chặn `getContext('webgl'|'webgl2')`): vào sảnh và Tổ Ấm bình thường qua bộ vẽ CPU, 0 lỗi JS/console.
+- **Chưa kiểm tra**: FPS, RAM, GPU và nhiệt độ trên Android thật sau 30–60 phút chơi liên tục; nhiều người chơi thật cùng lúc trong nhà đầy đồ qua mạng di động; app Unity Android thật.
+
 ## 31/12/2026 · Tổ Ấm: tối ưu hiệu suất nặng và tinh chỉnh đồ họa theo bàn giao `cbd18e0`
 
 - **Hiệu suất Tổ Ấm** (`nest-scene.js`, `nest-trial.js`, `nest-draft.js`, `nest-grand.js`, `nest-palaces.js`):
