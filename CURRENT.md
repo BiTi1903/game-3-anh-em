@@ -60,6 +60,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 
+- Tổ Ấm: vẽ lại tinh vân, hành tinh, 16 món Liên Hoa Lưu Ly và Đền Tinh Tú, mái Hoàng cung, ánh vàng và pha lê, đồ ở xa bớt tam giác (PR SOPR). Chưa thử trên điện thoại thật.
 - Báo cáo và chặn người chơi, mục Báo cáo trong admin, bản Google Play nhắm Android 16 không có Tiến lên và cửa hàng nạp (PR 186). Chưa thử trên điện thoại thật.
 - Tổ Ấm: sửa theo báo cáo hiệu suất, góc Tổng quát đứng yên nhẹ hơn khoảng bốn lần trên máy không có card đồ họa, ngắm thú và Ngắm trời giữ 20 khung mỗi giây, thú xa nhẹ hơn trên card đồ họa (PR 184). Chưa thử trên điện thoại thật.
 - Tổ Ấm: sửa theo báo cáo đồ họa 30/12, chủ yếu cho máy không có card đồ họa: ảnh chụp đêm, mưa trong phòng, bật tắt đèn, thú bay, bóng đồ (PR 183). Chưa thử trên điện thoại thật.
@@ -89,7 +90,6 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Đã đối chiếu 32 mục và phần hiệu suất trong ba báo cáo ngày 28/12, sửa các mục đúng (PR 139). Tổ Ấm trên máy không có GPU đi và xoay mượt gần gấp đôi, vào nhà nhanh hơn. Chưa thử trên điện thoại thật.
 - Tổ Ấm: tầng 4, sân thượng tám kiểu lan can, bốn hồ vô cực mới, chòi kính, rạp phim, đài ngắm sao, tháp ly, đèn rọi trời. Chưa đo sân đầy đồ trên điện thoại thật.
 - Tổ Ấm: **Thêm → Tiệc Tổ Ấm** có sáu gói theo phẩm, năm gói có sân khấu trước cổng, nút Vui cho khách, bàn điều khiển cho chủ nhà (PR 181). Giá là số tạm. Chưa nghe nhạc tiệc bằng tai và chưa thử bằng hai điện thoại thật.
-- Tổ Ấm: khách thả tim cho nhà đẹp, bảng xếp hạng tuần ở nút cúp, ba nhà đầu đeo cúp tuần sau. Chưa thử trên điện thoại thật.
 - Đã rà giá đồ mới theo số vàng và kim cương kiếm mỗi ngày. Mức kiếm khoảng 5.000 vàng mỗi ngày là ước tính, cần đối chiếu với người chơi thật.
 - Tổ Ấm: kệ Hồ bơi có bốn hồ bơi được thật, thêm 22 món đèn và trang trí. Chưa thử độ mượt trên điện thoại thật và hai người bơi cùng hồ bằng hai máy thật.
 - Tổ Ấm: ngồi vào đàn chọn một trong 23 bài rồi tự đánh, kệ Nhạc cụ có tám mẫu mới. Ngồi vào Bộ trống gõ tự do chín món. Bạn cùng nhà nghe được. Chưa nghe bằng tai, chưa đo độ trễ tiếng và chưa thử hai điện thoại thật.

@@ -2,6 +2,16 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 31/12/2026 · Tổ Ấm vẽ lại vũ trụ, đồ xịn và mẫu nhà xịn (PR SOPR)
+
+- Tinh vân dựng lại bằng khói ba chiều vẽ sẵn, có sợi mảnh khi nhìn gần. Sáu hành tinh nét hơn. Máy không có card đồ họa dùng tranh mới cùng cảnh.
+- Vẽ lại 16 món Kho báu của hai bộ Liên Hoa Lưu Ly và Đền Tinh Tú. Kích thước, chỗ ngồi, giá và mã giữ nguyên. Ảnh kệ và ảnh bìa làm lại.
+- Mọi món vàng, pha lê, băng, ngọc trai, lụa có ánh riêng và giữ màu ban đêm, trước đây vàng hóa nâu.
+- Mái Hoàng cung có lưới vàng và hoa, vòm có đinh vàng. Vảy mái Long Cung và Thiên Cung có ánh ướt. Tầng trên và tháp của mọi mẫu nhà nhiều tầng có ánh đèn hắt ban đêm, trước đây xám tối.
+- Món ở xa vẽ bằng ít tam giác hơn, chỉ bỏ phần nhỏ hơn một điểm ảnh (`nest-far.js`). Nhìn cả nhà cấp 12 ở khung 900 x 900: Long Cung từ 2,37 còn 1,84 triệu, Thiên Cung từ 2,40 còn 1,84 triệu, Hoàng cung từ 3,08 còn 2,45 triệu. So cùng một hình, khoảng 0,3 đến 0,4% điểm ảnh lệch hơn 16 trên 255. Màn hình nét hơn thì bớt được ít hơn.
+- Bản web và app Unity dùng chung nên cả hai cùng đổi.
+- Chưa kiểm tra: điện thoại thật, máy có card đồ họa thật.
+
 ## 31/12/2026 · App Unity có đủ ba đảo, Tele do card đồ họa vẽ (PR 193)
 
 - App mở Đảo Mây, Đảo Pet, Đảo San Hô với cùng luật chơi và giao diện như bản web. Đảo, bể cá, Sảnh Danh Vọng, chụp một mình và phòng ảnh đều do Unity vẽ. Ảnh của ba đảo nằm sẵn trong app.

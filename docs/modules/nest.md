@@ -162,7 +162,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Cực quang (`nest-aurora.js`) có quanh năm, độ mạnh ở `aurora` trong bảng mùa của `nest-sky.js`, màu ở `hues`. Mỗi khung hình vẽ bản đồ nếp gấp rồi dò tia vào một ảnh bằng một phần ba màn hình (máy yếu một phần tư), sau đó phóng lên vòm trời. Dưới đường chân trời là ảnh phản chiếu. Trời nắng ban ngày dùng cùng các dải đó với màu ngọc trai. `glow` là màu cực quang hắt lên mái và cỏ. Nếp gấp chỉ vẽ lại 30 lần mỗi giây, ảnh dò tia vẽ lại khi có nếp mới hoặc camera đổi. Khi đất của một nhà lấp kín màn hình (`grounded()`) thì không vẽ gì.
 - `nest-whirl.js` có chỗ đứng trong cảnh ở độ sâu 21, nên trượt theo khi đi. Qua cầu thì `moved()` giữ nguyên chỗ rồi đưa về từ từ. `nest-signs.js` đặt mười hai cung ở chỗ cố định quanh các đảo (`places(spread(lots))`), sáu cung thấp dưới mặt đảo, sáu cung cao ở vòng ngoài, thêm nhà bên thì vòng giãn ra. Lần lượt từng cung sáng rõ hơn. Chạm vào cung hoặc **Thêm → Ngắm chòm sao** thì `signTour` đưa camera tới, dùng chung `watch()` và thanh Góc cũ với lời mời ngắm. Trời nhiều mây (`grey` từ 0,45) thì không ngắm được. Hình người, vật vẽ bằng `node scripts/nest-signs.mjs`, sao và nét nối lấy từ `nest-zodiac.js`. `nest-falls.js` đặt thác ở viền 1,5 ô không xây được, chừa bến phía trước và chỗ nối cầu gần phía trước hai bên.
 - Phòng đơn khách và lúc thử đèn không có cực quang, cung hoàng đạo và ngân hà xoay. Máy không có WebGL chỉ có sao, trăng, mặt trời và pha lê dưới đảo.
-- Vũ trụ (`nest-cosmos.js`) vẽ một lần vào sáu mặt khối lập phương, mỗi khung hình một mặt. Nó đi theo mắt nhìn, nằm cả phía dưới đảo vì camera thường nhìn xuống.
+- Vũ trụ (`nest-cosmos.js`) lấy tinh vân vẽ sẵn trong `art/nest-cosmos.webp`, chép vào sáu mặt khối lập phương, mỗi khung hình một mặt. Đổi tinh vân thì sửa `scripts/nest-nebula.mjs`, chạy `node scripts/nest-space.mjs cosmos` (khoảng ba phút) rồi `sky`. Mỗi mặt có viền 16 điểm để không lộ đường nối. Nó đi theo mắt nhìn, nằm cả phía dưới đảo vì camera thường nhìn xuống.
 - Rồng và cá voi (`nest-beasts.js`) chỉ bay ngoài trời, mọi người thấy chung một con. `nest-flyway.js` vạch đường bay theo dãy nhà, vòng sau các đảo và cách mép đất vài mét, không phụ thuộc camera. Vị trí đầu rồng tính từ `serverNow()` và `flightAt()`, nên ai vào giữa chừng thấy đoạn còn lại. Hai nhà cạnh nhau cùng có người thì cùng lấy một nhà làm mốc (`timedBy()`, mã nhỏ nhất). Qua cầu thì `air.moved()` dời đường bay theo. Ra ngoài khung hình thì không vẽ. Tiếng `nest:dragon`, `nest:whale` gọi trong `skied()`, một lần khi đang tới và một lần khi ngang nhà. Thử nhanh bằng `ui.scene.fly('dragon')` hoặc `fly('whale')`.
 - Ngoại cảnh xa dùng chung giờ máy chủ và nhà làm mốc. Ban ngày có mây ánh ngọc, khinh khí cầu, hạc. Ban đêm có tinh vân, sứa co bóp, tinh thể và cá voi. Cá đuối lượn qua cả ngày lẫn đêm. Đã bỏ các đảo trang trí. **Thêm → Chụp ảnh → Ngắm trời** tạm chuyển sang góc thấp có mái nhà, **Góc cũ** hoặc **Xong** trả lại camera. Cá đuối và sứa nằm ngoài khung hình thì không vẽ (`within` trong `nest-marvels.js`). Bài test cần thấy đủ mọi con thì truyền `sees`.
 - Dải thú trong `nest-river.js` chạy theo `trailAt(serverNow())`, mặc định hiện 60 giây rồi nghỉ 5 phút (admin `nest.weather.trail`, `nest.weather.rest`). Đổi hướng và độ uốn theo đợt. Giảm trung bình 20% bằng cách luân phiên bỏ một trong mỗi năm con. Ban ngày là lụa cầu vồng, ban đêm là dòng sao. Giữ độ sáng trong sương, mây và mưa. Chỉ mờ dần ở hai đầu đợt và ẩn khi xem thử ánh sáng hoặc làm đơn khách. Độc lập với lịch rồng và cá voi. WebGL dùng InstancedMesh, máy không có WebGL dùng mẫu đơn giản chung hình học.
@@ -235,6 +235,8 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Vì vậy phần trong một món chỉ được đổi qua vị trí của món, ma trận của `moves` (nhớ bật `matrixWorldNeedsUpdate` như `stir`) và vật liệu do `matOf` chọn. Gắn mesh khác vào món sau khi đã hiện thì không thấy: đặt nó vào `world` như `nest-open.js`. Đổi `dress()` trong `nest-paint.js` thì giữ nhánh `USE_BATCHING`.
 - `scene` và `world` đứng yên (`matrixAutoUpdate` tắt), nhà bên cạnh cũng vậy. Muốn dời thứ gì ở nhà bên thì tự gọi `updateMatrix`.
 - Đèn và sao của cả nhà nằm trong danh sách `lights`, `stars` của từng món, không phải từng `Sprite`. Thêm đèn thì dùng `lightUp()`.
+- Khi một điểm ảnh to hơn khoảng cách giữa các đỉnh, `nest-batch.js` vẽ món đó bằng thứ tự ít tam giác hơn trên cùng các đỉnh (`joined` trong `nest-far.js`). Đỉnh không dời chỗ, hai màu không nhập làm một, bóng vẫn dùng mẫu đủ. Các thứ tự này được làm dần, khoảng 3 ms mỗi hình.
+- Vàng, đá quý, ngọc trai có ánh riêng trong `nest-paint.js` (`goldOf`, `depthOf`, `pearlOf`), nhận ra bằng độ nhám và độ kim loại của `looks` trong `nest-kit.js`. Đổi các số đó thì xem lại điều kiện ở ba đoạn này.
 - Bóng nắng có hai lớp (`nest-shade.js`). Lớp đứng yên vẽ một lần rồi giữ lại, mỗi lần cần chỉ chép ra và vẽ thêm lớp cử động. Trong `nest-scene.js`: `shade=true` là đồ đứng yên đã đổi, vẽ lại cả hai lớp. `stirred=true` là chỉ có thứ cử động đổi. Thứ mới biết đi, biết bay mà không nằm trong `nest-batch.js` thì thêm vào `movers()`, nếu không bóng của nó đứng lại chỗ cũ. Đồ trong `nest-batch.js` tự chuyển lớp khi bị dời hoặc có phần cử động. Mức hình thấp chỉ vẽ lại lớp cử động khi lái xe hoặc kéo đồ.
 - Bóng ở mức hình cao còn bớt một phần ánh trời (`lamps.deep` trong `nest-paint.js`), nhìn từ mắt nhân vật thì bớt ít hơn để phòng kín không tối.
 - Màu cuối khung hình là `CustomToneMapping` trong `nest-paint.js`: ACES rồi thêm tương phản và độ đậm. Muốn đổi độ rực của cả Tổ Ấm thì sửa ở đó. Máy vẽ bằng CPU không dùng.
@@ -290,6 +292,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-emblem.js` | Hình nhỏ của bốn mùa: hoa đào, hướng dương, lá phong, người tuyết | `emblem` |
 | `public/nest-ensemble.js` | Bạn cùng nhà nghe nhau đàn: gom nốt gửi đi, phát lại nốt nhận được | `nestEnsemble` |
 | `public/nest-falls.js` | Thác nước chảy quanh mép đảo, ban đêm là ánh sao. Springs well up along the rim of every island and fall into the sky: water with a | `falls` |
+| `public/nest-far.js` | Bản ít tam giác hơn của một mẫu khi nhìn từ xa, dùng chung các đỉnh với bản đủ | `joined` |
 | `public/nest-fest.js` | Số chỉnh được của tiệc, nhịp chung, đợt pháo hoa chung và mã lời mời A party at a home of Tổ Ấm: how long it lasts, the beat everybody hears and | `fest` `festMost` `festCode` `beatNow` `volleyNow` `clockOf` |
 | `public/nest-finds.js` | Luật Góc bốn mùa: số món mỗi ngày, thưởng, bậc lớn, kiểm tra phía máy chủ | `finds` `stages` `corners` `cornerIds` `findsOf` `foundToday` `stageOf` `pickUp` `validFinds` |
 | `public/nest-fit.js` | Đo trên mẫu 3D: mặt đệm, lưng tựa, tay vịn, gối, để người ngồi nằm khớp món đồ | `ray` `topAt` `restFit` |
@@ -343,7 +346,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-outing.js` | Nút thao tác khi dạo chơi | `outingHTML` `outings` |
 | `public/nest-page.js` | Khung trang: thanh trên, nút góc nhìn, thanh dưới, dòng gợi ý | `modes` `views` `nestPage` |
 | `public/nest-paint.js` | Chất liệu, đèn, giờ trong ngày | `lamps` `outside` `dress` `paints` `around` `surround` `person` `sunlit` `hours` `surroundings` |
-| `public/nest-palaces.js` | Mái và tháp của Long Cung Đại Dương, Thiên Cung Phượng Hoàng, kể cả rồng, phượng, cá, sứa, đèn trời cử động | `palaces` `palaceTiles` `palaceShine` |
+| `public/nest-palaces.js` | Mái và tháp của Long Cung Đại Dương, Thiên Cung Phượng Hoàng, kể cả rồng, phượng, cá, sứa, đèn trời cử động | `palaces` `scales` `palaceTiles` `palaceShine` |
 | `public/nest-panorama.js` | Cùng vũ trụ đó cho máy không có GPU: tranh ngày và đêm trên quả cầu quanh mắt, sao, hành tinh | `load` `painted` |
 | `public/nest-party.js` | Tiệc: bảng mở tiệc và mời bạn, thanh Nhảy và Pháo, nghe tin tiệc từ máy chủ A party at home: the owner opens it and calls friends, and everybody there | `nestParty` |
 | `public/nest-path-art.js` | Họa tiết riêng của mặt lối đi: đất, đá, gỗ, gạch bông, cánh hoa, suối, vảy rồng, pha lê, ngân hà. | `pathSkins` `pathGloss` `pathNight` `pathTone` |
@@ -413,7 +416,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-weather.js` | Giờ, mùa, tỉ lệ thời tiết theo giờ chung | `hourNames` `skyNames` `seasonNames` `climate` `openSky` `chance` `seasonAt` `weatherAt` `hourAt` `trailAt` `courseOf` `passAt` `flightAt` `airNow` và 3 tên khác |
 | `public/nest-whale.js` | Cá voi ngân hà và cá voi con: hình, xương sống uốn theo đường bay, vây lụa | `spine` `whales` |
 | `public/nest-whirl.js` | Ngân hà xoay sâu dưới đảo, ban ngày mờ hơn | `whirl` |
-| `public/nest-wonders.js` ~400 | Mẫu món Kho báu | `wonders` |
+| `public/nest-wonders.js` ~500 | Mẫu món Kho báu | `wonders` |
 | `public/nest-work.js` | Chỗ đứng khi dùng món đồ, bục kê chân, cử động tay từng việc | `support` `stepOf` `station` `stepUnder` `gestures` `labour` `kneeling` |
 | `public/nest-yard.js` | Tiếng, trời, góc mùa, khách ghé mỗi ngày, xe đậu | `nestYard` |
 | `public/nest-yards.js` | Bảng Sân vườn: mua, dựng mẫu và ẩn cảnh tự nhiên. | `yardSheet` `nestYards` |
@@ -423,8 +426,9 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `scripts/build-nest-art.mjs` | Vẽ lại ảnh đồ, giấy tường, nhà mẫu sau khi đổi mẫu |  |
 | `scripts/nest_clouds.py` | Tạo ảnh tám đám mây `public/art/nest-clouds.webp` từ khối mây 3D Bake the clouds over Tổ Ấm. |  |
 | `scripts/nest_sculpt.py` | Blender: nặn tượng thú |  |
+| `scripts/nest-nebula.mjs` | Vẽ tinh vân ba chiều cho sáu mặt trời của Tổ Ấm |  |
 | `scripts/nest-signs.mjs` | Vẽ ảnh mười hai cung `public/art/nest-signs.webp`. Draws the twelve signs in the night sky of Tổ Ấm (public/nest-signs.js): each figure as |  |
-| `scripts/nest-space.mjs` | Vẽ sẵn hành tinh và hai bức trời ngày, đêm cho Tổ Ấm |  |
+| `scripts/nest-space.mjs` | Vẽ sẵn tinh vân, hành tinh và hai bức trời ngày, đêm cho Tổ Ấm |  |
 | `scripts/nest-worlds.mjs` | Vẽ từng hành tinh: dải khí, biển, đất, hố, vành đai |  |
 | `worker/nest-hearts.js` | Nhận tim, đếm tim trong tuần và xếp hạng nhà | `heartVisit` |
 | `worker/nest-links.js` | Máy chủ của Hàng xóm: lời mời, liên kết, hủy, thời gian chờ và báo cho người kia | `linksAround` `settledIds` `linkVisit` |

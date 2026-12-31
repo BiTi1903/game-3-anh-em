@@ -1,3 +1,4 @@
+import {cuts} from './nest-cuts.js';
 // The rare pieces of Tổ Ấm, eight to a collection. They use the brushes of
 // nest-models.js and may also move, glow and carry a sculpted animal.
 export function wonders({pi,tau,sides,shade,around,corners,glow,glass,gloss,cloth,wood,metal,G,S,K,W,red,sun,leaf1,leaf2,leaf3,bark,flame,bedding,pillow,screenOf,wheel,tassel}){
@@ -53,160 +54,251 @@ export function wonders({pi,tau,sides,shade,around,corners,glow,glass,gloss,clot
  };
  const cog=(k,r,t,n,c,hub=K)=>{k.hoop(0,0,0,r*.82,r*.13,c,{s:22});for(let i=0;i<n;i++)k.at(0,0,0,{rz:i/n*tau},()=>k.box(0,r*.86,0,r*.22,r*.2,t,c,.006));for(let i=0;i<4;i++)k.at(0,0,0,{rz:i*pi/4},()=>k.box(0,-r*.8,0,r*.12,r*1.6,t*.6,c,.004));k.at(0,0,-t*.6,{rx:pi/2},()=>k.cyl(0,0,0,r*.2,t*1.2,hub,{s:12}))};
  const roofTile=(k,y,w,d,h,c,edge=G)=>{k.at(0,y,0,{ry:pi/4,s:[w*.72,1,d*.72]},()=>k.lathe(0,0,0,[[1.02,0],[1.0,.05],[.72,h*.36],[.46,h*.68],[.16,h],[0,h]],c,4));for(const i of sides)for(const j of sides)k.tube([[i*w*.12,y+h*.96,j*d*.12],[i*w*.33,y+h*.42,j*d*.33],[i*w*.52,y+.05,j*d*.52],[i*w*.58,y+.16,j*d*.58]],.028,edge,{steps:8,s:6,end:.016})};
- const jet=(k,x,z,a,r,top,y,c=0xd4f3ff)=>k.tube([[x,y,z],[x+Math.sin(a)*r*.4,y+top,z+Math.cos(a)*r*.4],[x+Math.sin(a)*r,y-.02,z+Math.cos(a)*r]],.018,glass(c),{steps:9,s:6,end:.03});
 
- // Lưu ly. One carved cup carries both the small lamps and the floating pavilion.
- const jade=pearl(0x158e92),foam=pearl(0xbaffeb),inkBlue=metal(0x342067),starlight=glow(0xffed9d);
- const dais=(k,r,y,c)=>k.at(0,y,0,{s:r},()=>{
-  k.lathe(0,0,0,[[0,0],[.96,0],[1,.06],[.88,.15],[.9,.2],[1,.23],[1,.28],[0,.28]],c,20);
-  for(const h of [.07,.25])k.hoop(0,h,0,h<.1?.985:1,.027,G,{lie:true})
+ // Lưu ly and Tinh tú. Lotus thrones, tiled roofs with raised corners and cut stones,
+ // all made of a few brushes that grow simpler where a piece is small.
+ const {cut,spike,crescent,koi,drop}=cuts({pi,tau,sides,shade,G,K}),stone=(c,look='gem')=>[c,look];
+ const jade=pearl(0x158e92),foam=pearl(0xbaffeb),inkBlue=metal(0x342067),starlight=glow(0xffed9d),ivory=pearl(0xfff3e6),night=pearl(0x3a2a86);
+ // One petal that grows from r1 to r2, h high, with a pointed tip. It is paler at its root.
+ const blade=(k,a,r1,r2,h,wide,c,{root,inner,cup=.3,curl=.16,nu=4,nv=5,y=0,look='satin',one=false}={})=>{
+  const s0=Math.sin(a),c0=Math.cos(a),f=(u,v)=>{const s=u*2-1,w=wide*.5*Math.sin(pi*(.09+.80*v**.85))**.8*(1-v**7)+.0004,lean=(r2-r1)/(Math.abs(r2-r1)+h),lift=cup*w*s*s,r=r1+(r2-r1)*v**.9+curl*(r2-r1)*(v**5-v)*.5-lift*(1-lean),q=s*w;return [s0*r+c0*q,y+h*(v**(.8+lean*.7))-curl*h*.5*v**6+lift*lean,c0*r-s0*q]};
+  const pale=root??shade(c,.72);
+  if(!one)k.weave((u,v)=>f(1-u,v),nu,nv,[inner??pale,look],false,[shade(c,-.02),look]);k.weave(f,nu,nv,[pale,look],false,[shade(c,-.1),look])
+ };
+ const upright=(k,n,r,y,h,w,c,o={})=>{for(let i=0;i<n;i++)blade(k,(i+(o.turn||0))/n*tau,r,r*(o.out||1.12),h,w,c,{y,nu:2,nv:3,one:!o.both,curl:.3,...o})};
+ // The carved seat of every piece, 1 wide and .28 high: petals or stones round its waist.
+ const dais=(k,r,y,c,style=c===inkBlue||c===night?'star':'lotus')=>k.at(0,y,0,{s:r},()=>{
+  const s=r>1?40:r>.55?30:22;
+  k.lathe(0,0,0,[[0,0],[.95,0],[.99,.012],[1,.045],[.975,.07],[.86,.085],[.8,.12],[.8,.16],[.86,.2],[.965,.215],[1,.235],[1,.262],[.985,.276],[.94,.28],[0,.28]],c,s);
+  k.hoop(0,.072,0,.972,.016,G,{lie:true,s});k.hoop(0,.222,0,.975,.016,G,{lie:true,s});k.hoop(0,.279,0,.9,.009,G,{lie:true,s});
+  if(style==='lotus'){const n=Math.round(10+r*8);upright(k,n,.835,.085,.13,5.4/n,0xffc2d6,{out:1.17,root:0xfff2f4,inner:0xffe0ea})}
+  else{const n=Math.round(8+r*6);around(n,.815,(x,z,a,i)=>{k.at(x,.14,z,{ry:a},()=>cut(k,0,0,.0,[[0,-.055],[.034,0],[0,.055]],stone(i%2?0x6fe9ff:0xffcf7a)[0],{n:4}))});for(let i=0;i<8;i++)k.at(0,.2815,0,{ry:i*pi/4},()=>k.lathe(0,0,.5,[[0,0],[.02,0],[0,.004]],G,4))}
  });
+ // A lotus in bloom. With `orb` it holds a pearl of light.
  const lotus=(k,x,y,z,r,col,orb=false)=>k.at(x,y,z,{s:r},()=>{
-  around(8,.56,(a,b,t)=>k.at(a,.22,b,{ry:t,rx:-.45},()=>k.ball(0,0,0,.245,.12,.48,pearl(col),9)));
-  around(5,.325,(a,b,t)=>k.at(a,.39,b,{ry:t,rx:-.93},()=>k.ball(0,0,0,.22,.12,.44,pearl(0xffe4ee),9)),.38);
-  k.ball(0,.45,0,.31,.18,.31,G);
-  if(orb){k.ball(0,.8,0,.265,.265,.265,starlight);k.halo(0,.88,0,1.45,0xffac62)}
+  const fine=r>.42?{nu:4,nv:6}:{nu:2,nv:4};
+  for(let i=0;i<8;i++)blade(k,i/8*tau,.1,.99,.36,.5,col,{...fine,curl:.1,y:.02});
+  for(let i=0;i<8;i++)blade(k,(i+.5)/8*tau,.1,.76,.6,.46,shade(col,.12),{...fine,y:.04});
+  for(let i=0;i<6;i++)blade(k,(i+.2)/6*tau,.1,.44,.76,.42,shade(col,.3),{...fine,y:.05});
+  k.lathe(0,.05,0,[[.1,0],[.2,.24],[.27,.36],[.24,.4],[0,.41]],G,r>.42?16:10);
+  if(r>.3)around(10,.3,(a,b)=>{k.rod(a*.7,.2,b*.7,a*1.05,.52,b*1.05,.008,G,{s:4});k.ball(a*1.05,.53,b*1.05,.026,.034,.026,glow(0xffe39a),5)});
+  if(orb){k.ball(0,.74,0,.255,.255,.255,starlight,r>.42?20:12);k.halo(0,.8,0,1.45,0xffac62)}
  });
  const gem=(k,x,y,z,r,c)=>k.at(x,y,z,{s:r},()=>{
-  k.lathe(0,0,0,[[0,-1],[.56,-.08],[.56,.14],[0,1]],ice(c),6);
-  k.hoop(0,0,0,.55,.045,G,{lie:true,s:6})
+  cut(k,0,0,0,[[0,-1],[.34,-.52],[.56,-.02],[.5,.2],[.24,.72],[0,1]],c,{n:r>.3?8:6});
+  k.hoop(0,.02,0,.565,.032,G,{lie:true,s:r>.3?24:12});if(r>.16)around(4,.565,(a,b)=>k.ball(a,.02,b,.05,.075,.05,G,6))
  });
+ // A star with four long rays and four short ones, faceted on both sides.
  const nova=(k,x,y,z,r,c)=>k.at(x,y,z,{s:r},()=>{
-  for(let i=0;i<4;i++)k.at(0,0,0,{rz:i*pi/2},()=>k.lathe(0,0,0,[[0,0],[.28,0],[.16,.35],[0,i%2?.78:1]],G,5));
-  k.ball(0,0,.09,.225,.225,.225,glow(c),10);k.halo(0,0,.16,1.6,c,true)
+  const p=Array.from({length:16},(_,i)=>{const a=i*pi/8,q=i%2?.2:i%4?.52:1;return [Math.sin(a)*q,Math.cos(a)*q,0]}),t=.2;
+  for(let i=0;i<16;i++){const a=p[i],b=p[(i+1)%16],col=i%2?[0xffdc86,'gilt']:G;k.face([a,[0,0,t],b],col);k.face([b,[0,0,-t],a],col)}
+  for(const s of sides)cut(k,0,0,s*.13,[[0,-.2],[.2,0],[0,.2]],c,{n:6});k.ball(0,0,.2,.1,.1,.1,glow(c),10);k.halo(0,0,.16,1.6,c,true)
  });
- const orbit=(k,r,c,t)=>k.at(0,0,0,{rz:t,rx:1.23},()=>{
-  k.hoop(0,0,0,r,.025,G,{s:32});k.ball(r,0,0,r*.14,r*.14,r*.14,pearl(c));k.ball(-r,0,0,r*.065,r*.065,r*.065,starlight,8)
+ const orbit=(k,r,c,t,ring=false)=>k.at(0,0,0,{rz:t,rx:1.23},()=>{
+  k.hoop(0,0,0,r,.017,G,{s:44});k.ball(r,0,0,r*.14,r*.14,r*.14,pearl(c),16);if(ring)k.at(r,0,0,{rx:.5,ry:.4},()=>k.hoop(0,0,0,r*.21,r*.018,[0xffe2ae,'gilt'],{s:20}));k.ball(-r,0,0,r*.065,r*.065,r*.065,starlight,8);
+  for(let i=1;i<6;i++){const a=i*tau/6+.5;k.ball(Math.cos(a)*r,Math.sin(a)*r,0,.03,.03,.03,G,6)}
  });
+ // A roof of n sides with rows of tiles, raised corners and gilt ridges. R reaches the corners.
+ const roof=(k,y,R,h,n,c,c2,{top=.1,lift=.2,rows=5,gems}={})=>{
+  const at=(i,u,v)=>{const b=(i-.5)/n*tau,e=(i+.5)/n*tau,r=top+(R-top)*(1-v)**1.22,flat=1-u,far=Math.abs(u*2-1);
+   const x=(Math.sin(b)*flat+Math.sin(e)*u)*r,z=(Math.cos(b)*flat+Math.cos(e)*u)*r,out=1+.07*far**4*(1-v)**4;return [x*out,y+h*v**.92+lift*far**3.2*(1-v)**3.4,z*out]};
+  for(let i=0;i<n;i++){
+   for(let j=0;j<rows;j++)k.weave((u,v)=>{const p=at(i,u,Math.min(1,(j+v*1.06)/rows));p[1]+=.028*(1-v)*h;return p},6,2,j%2?c2:c);
+   k.weave((u,v)=>{const p=at(i,1-u,0),q=at(i,1-u,.34),w=v;return [p[0]+(q[0]*.98-p[0])*w,p[1]-.012+(y+.03-p[1])*w*.55,p[2]+(q[2]*.98-p[2])*w]},6,1,[0xffe6bd,'satin']);
+   k.tube(Array.from({length:7},(_,j)=>at(i,j/6,0)),.021,G,{steps:10,s:5});
+   const hip=Array.from({length:6},(_,j)=>{const p=at(i,0,j/5);p[1]+=.02;return p}),[a,b,d]=hip[0],l=Math.hypot(a,d);
+   k.tube([[a+a/l*.10,b+.13,d+d/l*.10],[a+a/l*.07,b+.03,d+d/l*.07],...hip],.022,G,{steps:12,s:5});k.ball(a+a/l*.10,b+.145,d+d/l*.10,.034,.034,.034,starlight,8);
+   for(let j=1;j<5;j++){const p=at(i,j/5,.02);k.ball(p[0],p[1]-.012,p[2],.026,.026,.026,G,6)}
+   if(gems){k.rod(a,b,d,a,b-.13,d,.007,G,{s:4});gem(k,a,b-.27,d,.13,gems[i%gems.length])}
+  }
+ };
+ // A round column with a lotus foot and capital, a gilt band winding up its shaft.
+ const pillar=(k,x,z,y,h,r,c)=>{
+  k.turned(x,y,z,[[0,0],[r*1.55,0],[r*1.5,h*.035],[r*1.1,h*.065],[r,h*.1],[r*.88,h*.5],[r*.92,h*.88],[r*1.35,h*.96],[r*1.5,h],[0,h]],c,14,1,2);
+  for(const q of [.075,.91])k.hoop(x,y+h*q,z,r*1.13,r*.13,G,{lie:true,s:14});
+  k.tube(Array.from({length:17},(_,i)=>{const t=i/16,a=t*tau*2.2;return [x+Math.sin(a)*r*.98,y+h*(.12+.76*t),z+Math.cos(a)*r*.98]}),r*.075,G,{steps:40,s:4})
+ };
+ // A band wound round a ring that stands in the picture.
+ const vine=(k,y,R,r,n,c,t,from=0,arc=tau)=>k.tube(Array.from({length:n*6+1},(_,i)=>{const a=from+i/(n*6)*arc,b=i/6*tau,q=R+Math.cos(b)*r;return [Math.sin(a)*q,y+Math.cos(a)*q,Math.sin(b)*r]}),t,c,{steps:n*10,s:4});
+ const jet=(k,x,z,a,r,top,y,c=0xd4f3ff)=>k.tube([[x,y,z],[x+Math.sin(a)*r*.4,y+top,z+Math.cos(a)*r*.4],[x+Math.sin(a)*r,y-.02,z+Math.cos(a)*r]],.018,glass(c),{steps:9,s:6,end:.03});
+ const pool=(k,r,y)=>{k.cyl(0,y,0,r,.03,[0x1c9fb4,'gloss'],{s:36,b:.004});k.cyl(0,y+.03,0,r*.985,.012,ice(0x62ece2),{s:36,b:.003});for(const [x,z,q] of [[.4,.3,.24],[-.45,.1,.2],[.05,-.5,.17]])k.hoop(x*r,y+.044,z*r,r*q,.007,[0xe8ffff,'soft'],{lie:true,s:20})};
+ const leafPad=(k,x,y,z,r)=>{k.at(x,y,z,{ry:x*7+z*5},()=>{k.lathe(0,0,0,[[0,.004],[r*.9,.012],[r,.03],[r*.98,.036],[0,.012]],[0x35a86f,'satin'],14);k.hoop(0,.034,0,r*.985,.006,[0x9be08c,'satin'],{lie:true,s:14})})};
 
  return {
  jlotus:[0xff75a2,0,(k,p)=>{
-  dais(k,.36,0,jade);lotus(k,0,.09,0,.54,p.a);
-  k.move(0,.68,0,{bob:.055,rate:1.6},()=>{k.ball(0,0,0,.165,.165,.165,starlight);k.halo(0,0,0,.93,0xffb875)})
+  dais(k,.4,0,jade);lotus(k,0,.09,0,.545,p.a);
+  k.move(0,.70,0,{bob:.055,rate:1.6},()=>{k.ball(0,0,0,.155,.155,.155,starlight,24);k.at(0,0,0,{rx:.35,rz:.2},()=>{k.hoop(0,0,0,.215,.009,G,{lie:true,s:32});around(6,.215,(x,z)=>k.ball(x,0,z,.019,.019,.019,G,6))});k.halo(0,0,0,.93,0xffb875)})
  }],
  jseat:[0xff81ac,0,(k,p)=>{
-  dais(k,.44,0,jade);k.cyl(0,.12,0,.29,.26,G,{top:.5});k.ball(0,.415,0,.54,.11,.51,satin(0xffefda));
-  for(let i=-2;i<=2;i++)k.at(-.48*Math.sin(i*.72),.65-Math.abs(i)*.08,-.48*Math.cos(i*.72),{ry:i*.72,rx:-.23},()=>k.ball(0,0,0,.265,.49-Math.abs(i)*.078,.112,satin(i%2?0xffc9d9:p.a)))
+  dais(k,.44,0,jade);k.turned(0,.12,0,[[.2,0],[.24,.08],[.46,.2],[.5,.26],[0,.27]],G,28);
+  k.pad(0,.37,.01,.98,.155,.94,satin(0xfff0de),.62,26);k.hoop(0,.435,.01,.475,.012,G,{lie:true,s:36});
+  for(let i=0;i<7;i++)blade(k,pi+(i-3)*.56,.4,.53,.72-.034*(i-3)**2,.46,p.a,{y:.3,nu:4,nv:6,cup:.5,look:'satin',root:0xffeef2,curl:.5});
+  for(let i=0;i<4;i++)blade(k,pi+(i-1.5)*.44,.37,.44,.62-Math.abs(i-1.5)*.1,.36,0xffd3e0,{y:.34,nu:4,nv:5,cup:.5,look:'satin',root:0xffffff,curl:.4});
+  for(const s of sides)k.ball(s*.45,.5,.2,.045,.045,.045,starlight,12)
  }],
  jbell:[0xff8bae,0,(k,p)=>{
-  k.rod(0,1,0,0,1.55,0,.018,G);k.cyl(0,1.48,0,.11,.07,G);
-  lotus(k,0,.89,0,.51,p.a,true);k.hoop(0,.96,0,.4,.027,jade,{lie:true});
-  around(6,.37,(x,z,a,i)=>k.move(x,.96,z,{axis:'x',sway:.12,rate:1.5,phase:a},()=>{
-   const d=.34+.21*(i%2);k.rod(0,0,0,0,-d,0,.01,G);gem(k,0,-d,0,.145,i%2?0x38dfd3:p.a);k.ball(0,-d-.19,0,.04,.055,.04,G,8)
+  k.rod(0,1,0,0,1.55,0,.014,G);k.turned(0,1.47,0,[[0,0],[.05,.01],[.13,.06],[.14,.08],[0,.08]],G,20);
+  lotus(k,0,.89,0,.51,p.a,true);k.hoop(0,.95,0,.4,.02,jade,{lie:true,s:32});for(const q of [.37,.43])k.hoop(0,.95,0,q,.008,G,{lie:true,s:32});
+  around(8,.4,(x,z,a,i)=>k.move(x,.95,z,{axis:'x',sway:.12,rate:1.5,phase:a},()=>{
+   const d=.26+.17*(i%2);k.rod(0,0,0,0,-d,0,.006,G,{s:5});for(let j=1;j<4;j++)k.ball(0,-d*j/4,0,.017,.017,.017,ivory,7);drop(k,0,-d,0,.055,i%2?0x38dfd3:p.a);k.ball(0,-d-.2,0,.016,.026,.016,G,6)
   }));gem(k,0,.32,0,.31,0x71f3e8)
  }],
  jmirror:[0xff88a8,0,(k,p)=>{
-  k.at(0,0,0,{s:[1,1,.48]},()=>dais(k,.66,0,jade));k.cyl(0,.16,0,.19,.68,G,{top:.07});
-  k.ball(0,1.32,0,.682,.68,.075,ice(0x8bddff),26);k.hoop(0,1.32,0,.69,.062,jade,{s:32});
-  k.hoop(0,1.32,.06,.65,.016,G,{s:32});nova(k,0,1.98,.09,.14,0xffffff);
-  for(const i of sides){lotus(k,i*.43,.62,.045,.26,p.a,true);k.ball(i*.69,1.32,.06,.065,.065,.065,G)}
+  k.at(0,0,0,{s:[1,1,.48]},()=>dais(k,.66,0,jade));
+  k.turned(0,.17,0,[[.2,0],[.12,.08],[.07,.2],[.085,.32],[.05,.4],[.09,.5],[0,.52]],G,18);
+  for(const s of sides)k.tube([[s*.1,.2,.04],[s*.36,.3,.05],[s*.5,.52,.03],[s*.34,.66,.05],[s*.24,.52,.05]],.026,jade,{steps:18,s:7,end:.012});
+  k.at(0,1.32,0,{rx:pi/2},()=>{k.cyl(0,-.03,0,.6,.03,inkBlue,{s:44});k.cyl(0,0,0,.585,.022,pearl(0xd7f3ff),{s:44,b:.018})});
+  for(const [r,t,c] of [[.615,.036,jade],[.575,.012,G],[.655,.012,G]])k.hoop(0,1.32,.012,r,t,c,{s:52});
+  k.at(0,1.32,0,{rx:pi/2},()=>{for(let i=0;i<24;i++)blade(k,i/24*tau,.64,.775,.03,.19,p.a,{nu:2,nv:3,cup:.2,y:-.02,root:0xffe9ef,curl:0})});
+  k.hoop(-.02,1.36,.032,.4,.006,[0xffffff,'soft'],{s:28,from:-1.3,arc:1.1});k.hoop(-.02,1.36,.032,.33,.005,[0xffffff,'soft'],{s:20,from:-1.15,arc:.7});
+  nova(k,0,1.98,.07,.125,0xffffff);
+  for(const i of sides){lotus(k,i*.45,.6,.06,.24,p.a,true);koi(k,i*.2,.86-.1*i,.07,1.05,0xffa53d,0xfff1dc,{ry:i*pi/2,rz:.5})}
   k.halo(-.34,1.65,.1,.53,0xe5ffff,true)
  }],
  jspring:[0xff7ca8,0,(k,p)=>{
-  dais(k,1.07,0,jade);k.cyl(0,.27,0,.99,.04,ice(0x54eade),{s:28});
+  dais(k,1.07,0,jade);pool(k,.96,.268);
   for(const i of sides){
-   const h=i>0?1.26:.81,x=i*.37;k.tube([[x,.28,0],[x*1.36,h*.65,0],[x,h,0]],.05,jade);
-   lotus(k,x,h,0,.45,p.a,true);
-   for(const d of sides)jet(k,x,0,d*.37+i*.3,.61,.1,h,0x88eaff)
+   const h=i>0?1.26:.81,x=i*.37;k.tube([[x*.8,.28,0],[x*1.36,h*.62,.05],[x,h+.03,0]],.036,[0x2c9c72,'satin'],{steps:18,end:.026});
+   lotus(k,x,h,0,.45,p.a,true);for(let j=0;j<4;j++){const a=(j+.5)*pi/4*1.0+(i>0?0:pi),sa=Math.sin(a),ca=Math.cos(a);k.tube([[x+sa*.34,h+.14,ca*.34],[x+sa*.47,h+.1,ca*.47],[x+sa*.53,h*.62,ca*.53],[x+sa*.55,.31,ca*.55]],.012,[0xbdf3ff,'soft'],{steps:10,s:5,end:.02});k.hoop(x+sa*.55,.322,ca*.55,.05,.007,[0xffffff,'soft'],{lie:true,s:12})}
   }
-  around(7,.85,(x,z,a,i)=>k.ball(x,.323,z,.132,.047,.132,i%2?foam:G,9))
+  for(const [x,z,r] of [[.62,.4,.2],[-.6,.48,.17],[-.1,.7,.13],[.2,-.62,.18],[-.66,-.34,.15]])leafPad(k,x,.3,z,r);
+  lotus(k,-.6,.33,.48,.14,0xfff0d2);lotus(k,.2,.33,-.62,.15,p.a);
+  k.move(0,.31,0,{axis:'y',spin:.05},()=>{koi(k,.46,0,.1,1.25,0xff8a35,0xffffff);koi(k,-.44,0,-.2,1.1,0xffd24a,0xffffff,{ry:pi})})
  }],
  jbridge:[0xff7698,0,(k,p)=>{
-  for(let i=-5;i<=5;i++)k.at(i*.25,.44-i*i*.015,0,{rz:-i*.115},()=>k.box(0,0,0,.27,.16,1.13,i%2?foam:jade));
+  const deck=x=>.53-.0245*(x/.25)**2*.62,N=17;
+  for(let i=0;i<N;i++){const x=(i-(N-1)/2)*.1625,s=-(deck(x+.01)-deck(x-.01))/.02;k.at(x,deck(x)-.07,0,{rz:-Math.atan(s)},()=>{k.box(0,0,0,.152,.07,1.12,i%2?foam:[0x9ff0dc,'pearl'],.014);k.box(0,.058,0,.152,.016,.3,i%2?[0xffd9e4,'satin']:[0xffc3d5,'satin'],.006)})}
   for(const s of sides){
-   const arc=[];for(let i=-2;i<=2;i++){
-    const x=i*.61,h=1.08-i*i*.078,z=s*.55;arc.push([x,h,z]);k.rod(x,h-.66,z,x,h,z,.055,G);
-    if(i%2===0)lotus(k,x,h,z,.2,p.a,true);else k.ball(x,h,z,.073,.08,.073,jade)
+   const z=s*.6,line=q=>Array.from({length:9},(_,i)=>{const x=(i-4)*.345;return [x,Math.max(.04,deck(x)+q),z]});
+   k.tube(line(-.05),.062,jade,{steps:18,s:7});k.tube(line(.015),.018,G,{steps:18,s:4});k.tube(line(-.125),.018,G,{steps:18,s:4});
+   k.tube([[-1.36,.03,z],[-.8,.16,z],[0,.33,z],[.8,.16,z],[1.36,.03,z]],.035,jade,{steps:20,s:6});
+   for(let i=-3;i<=3;i++){const x=i*.3;k.hoop(x,(deck(x)-.08+.33-.2*(x/.95)**2)/2,z,.045,.012,G,{s:12})}
+   const top=[];for(let i=-4;i<=4;i++){
+    const x=i*.32,b=deck(x),big=i%2===0;top.push([x,b+.47,z]);
+    k.turned(x,b,z,[[0,0],[.045,0],[.03,.05],[.024,.2],[.036,.3],[.022,.38],[.04,.47],[0,.48]],big?G:jade,10);
+    if(big)lotus(k,x,b+.47,z,i?.15:.185,p.a,i%4===0);else k.ball(x,b+.51,z,.045,.05,.045,ivory,10);
+    if(i<4){const x2=x+.32,b2=deck(x2);const y=.24;k.hoop((x+x2)/2,(b+b2)/2+y,z,.085,.011,G,{s:14});for(let j=0;j<5;j++)k.ball((x+x2)/2+Math.sin(j*tau/5)*.03,(b+b2)/2+y+Math.cos(j*tau/5)*.03,z,.024,.024,.014,pearl(p.a),6)}
    }
-   k.tube(arc,.048,jade)
+   k.tube(top,.03,jade,{steps:20,s:6});k.tube(top.map(([x,y,q])=>[x,y-.36,q]),.012,G,{steps:18,s:4});
+   for(const q of sides){k.ball(q*1.38,.09,z,.08,.09,.08,jade,12);k.ball(q*1.38,.2,z,.045,.05,.045,starlight,10)}
   }
  }],
  jgate:[0xff8eaa,0,(k,p)=>{
-  k.hoop(0,1.55,0,1.39,.12,jade,{s:36});k.hoop(0,1.55,.1,1.38,.033,G,{s:36});
+  k.hoop(0,1.55,0,1.39,.098,jade,{s:64});for(const z of sides)for(const r of [1.315,1.455])k.hoop(0,1.55,z*.07,r,.017,G,{s:64});
+  vine(k,1.55,1.39,.112,13,[0xffdc8f,'gilt'],.013);
+  k.at(0,1.55,0,{rx:pi/2},()=>{for(let i=-8;i<=8;i++)blade(k,pi+i*.118,1.46,1.585+.03*Math.cos(i*.2),.05,.21,p.a,{nu:2,nv:4,y:-.03,root:0xffeaf0,curl:0,cup:.2})});
   for(const i of sides){
-   k.at(i*1.06,0,0,()=>dais(k,.48,0,jade));k.cyl(i*1.06,.11,0,.16,.72,foam);lotus(k,i*1.06,.68,0,.45,p.a,true);
-   k.rod(i*.57,2.81,0,i*.57,2.37,0,.016,G);gem(k,i*.57,2.27,0,.18,0x26e4db)
+   k.at(i*1.06,0,0,()=>dais(k,.5,0,jade));k.turned(i*1.06,.13,0,[[.3,0],[.2,.08],[.13,.2],[.15,.34],[.12,.46],[.24,.58],[0,.6]],foam,20);k.hoop(i*1.06,.47,0,.15,.02,G,{lie:true,s:20});
+   lotus(k,i*1.06,.68,0,.45,p.a,true);
+   // Clouds curl up from the feet of the ring.
+   for(const [q,h,r] of [[.52,.36,.16],[.36,.27,.12],[1.5,.42,.1]])k.tube(Array.from({length:12},(_,j)=>{const t=j/11,a=t*tau*1.25;return [i*(q+Math.cos(a)*r*(1-t*.75)),h+Math.sin(a)*r*(1-t*.75),.16]}),.026,ivory,{steps:22,s:6,end:.012});
+   for(const [x,l,q] of [[.72,.34,.13],[.5,.52,.17],[.28,.36,.12]]){const y=1.55+Math.sqrt(1.29**2-x*x);k.move(i*x,y,0,{axis:'z',sway:.05,rate:1.2,phase:x*9*i},()=>{k.rod(0,0,0,0,-l,0,.007,G,{s:4});for(let j=1;j<4;j++)k.ball(0,-l*j/4,0,.022,.022,.022,ivory,8);gem(k,0,-l-q*.9,0,q,x===.5?0x26e4db:p.a)})}
   }
-  lotus(k,0,2.74,.1,.485,p.a,true)
+  lotus(k,0,2.76,.1,.47,p.a,true)
  }],
  jpagoda:[0xff89b4,0,(k,p)=>{
-  dais(k,1.81,0,jade);k.cyl(0,.5,0,1.69,.04,ice(0x5ce6de),{s:32});
-  around(6,1.47,(x,z)=>lotus(k,x,.55,z,.33,p.a,true));
+  dais(k,1.81,0,jade);pool(k,1.68,.485);
+  around(6,1.42,(x,z)=>lotus(k,x,.54,z,.31,p.a,true),pi/6);around(6,1.4,(x,z,a,i)=>leafPad(k,x,.535,z,.17+.03*(i%2)));
   k.move(0,.74,0,{bob:.09,rate:.94},()=>{
-   dais(k,1,0,foam);for(const x of sides)for(const z of sides){
-    k.cyl(x*.67,.23,z*.67,.082,1.32,jade);k.cyl(x*.67,.25,z*.67,.12,.19,G);
-    gem(k,x*1.1,1.27,z*1.1,.22,p.a)
-   }
-   lotus(k,0,.27,0,.68,p.a,true);
-   roofTile(k,1.47,2.5,2.5,.7,jade);k.cyl(0,1.93,0,.44,.32,pearl(p.a));roofTile(k,2.19,1.68,1.68,.55,jade);
-   lotus(k,0,2.67,0,.41,p.a,true)
+   dais(k,1.08,0,foam,'lotus');k.lathe(0,0,0,[[0,-.2],[.3,-.17],[.7,-.07],[.95,0]],jade,28);k.cyl(0,.29,0,.86,.03,ivory,{s:36});
+   around(6,.8,(x,z,a,i)=>{pillar(k,x,z,.3,1.36,.062,jade);
+    // A low fence between the columns, open at the front.
+    const b=a+tau/6,x2=Math.sin(b)*.8,z2=Math.cos(b)*.8;if(i!==5)for(const h of [.42,.6])k.rod(x,h,z,x2,h,z2,h>.5?.02:.012,h>.5?jade:G,{s:6});if(i!==5)for(let j=1;j<5;j++){const t=j/5;k.rod(x+(x2-x)*t,.32,z+(z2-z)*t,x+(x2-x)*t,.6,z+(z2-z)*t,.009,G,{s:5})}
+    k.tube([[x,1.46,z],[(x*.75+x2*.25),1.6,(z*.75+z2*.25)],[(x+x2)/2,1.63,(z+z2)/2],[(x*.25+x2*.75),1.6,(z*.25+z2*.75)],[x2,1.46,z2]],.018,G,{steps:12,s:5})
+   },pi/6);
+   lotus(k,0,.3,0,.6,p.a,true);k.cyl(0,1.64,0,.88,.06,jade,{s:6,b:.01});
+   roof(k,1.72,1.5,.62,6,jade,[0x23b0a6,'pearl'],{top:.5,lift:.24,rows:5,gems:[p.a,0x26e4db]});
+   k.cyl(0,2.26,0,.52,.34,ivory,{s:6,b:.01});around(6,.45,(x,z,a)=>k.at(x,2.3,z,{ry:a},()=>{k.slab(0,.13,.0,'arch',.26,.25,.03,glow(0xffd58a),.004);k.rod(0,0,.035,0,.25,.035,.008,G,{s:4});k.rod(-.12,.13,.035,.12,.13,.035,.008,G,{s:4})}));
+   k.hoop(0,2.61,0,.5,.022,G,{lie:true,s:6});roof(k,2.6,1.02,.52,6,jade,[0x23b0a6,'pearl'],{top:.07,lift:.18,rows:4});
+   lotus(k,0,3.02,0,.2,p.a);k.ball(0,3.21,0,.075,.075,.075,starlight,14);k.halo(0,3.21,0,.5,0xffc477)
   })
  }],
  // Tinh tú. Gold meridians around a midnight-blue core.
  zxgem:[0x69edff,0,(k,p)=>{
-  dais(k,.47,0,inkBlue);around(5,.31,(x,z,a)=>shard(k,x,.11,z,.11,.48,G,{ry:a,rx:.25}));
-  k.move(0,.91,0,{axis:'y',spin:.074,bob:.055},()=>{gem(k,0,0,0,.47,p.a);orbit(k,.41,0xff7cbc,.45);k.halo(0,0,0,1.13,p.a)})
+  dais(k,.47,0,inkBlue);for(let i=0;i<9;i++){const a=i*2.4,r=.13+.2*((i*5%9)/9);spike(k,Math.sin(a)*r,.12,Math.cos(a)*r,.055+.02*(i%3),.24+.05*(i*7%5),i%3?shade(p.a,.12):0xc58bff,{ry:a,rx:.3+r})}
+  k.move(0,.93,0,{axis:'y',spin:.074,bob:.055},()=>{cut(k,0,0,0,[[0,-.47],[.15,-.27],[.265,-.05],[.27,.05],[.19,.24],[.08,.4],[0,.47]],p.a,{n:8});orbit(k,.41,0xff7cbc,.45);orbit(k,.34,0xffd071,-.6);k.halo(0,0,0,1.13,p.a)})
  }],
  zxmoon:[0x80c5ff,0,(k,p)=>{
-  k.cyl(0,1.61,0,.145,.07,G);k.rod(0,1.22,0,0,1.64,0,.014,G);
+  k.turned(0,1.59,0,[[0,0],[.05,.01],[.145,.06],[.15,.085],[0,.09]],G,20);k.rod(0,1.22,0,0,1.64,0,.011,G);
   k.move(0,.71,0,{axis:'y',sway:.42,rate:1.12},()=>{
-   k.hoop(0,0,0,.61,.018,inkBlue,{s:32});
-   for(let i=-7;i<=7;i++){const a=i*.295,b=.143-.016*Math.abs(i);k.ball(-.47*Math.cos(a),.47*Math.sin(a),0,b,.108,b,G,10)}
-   nova(k,.19,.04,0,.335,p.a);k.halo(.2,.05,0,.66,p.a);
-   for(const i of sides)gem(k,i*.48,-.37,0,.13,p.a)
+   k.hoop(0,0,0,.61,.014,inkBlue,{s:56});k.hoop(0,0,0,.585,.006,G,{s:56});crescent(k,.47,.115,[0xffd873,'gilt'],{arc:.72,flat:.8,nv:40});
+   for(let i=-4;i<=4;i++){const a=i*.42;k.ball(-.47*Math.cos(a),.47*Math.sin(a),.095-.012*Math.abs(i),.018,.018,.012,starlight,8)}
+   nova(k,.17,.05,0,.31,p.a);k.halo(.17,.05,0,.66,p.a);
+   for(const [x,l,q] of [[-.36,.1,.06],[-.18,.17,.075],[0,.1,.09],[.2,.17,.07],[.38,.1,.055]]){const y=-Math.sqrt(.61**2-x*x);k.rod(x,y,0,x,y-l*.35,0,.005,G,{s:4});drop(k,x,y-l*.35,0,q*.36,x?p.a:0xffd071)}
   })
  }],
  zxdesk:[0x785aca,0,(k,p)=>{
-  dais(k,.61,0,inkBlue);k.cyl(0,.17,0,.32,.52,G,{top:.19});
-  k.cyl(0,.68,0,.78,.147,inkBlue,{top:.9,s:28});k.cyl(0,.826,0,.8,.018,pearl(p.a),{s:28});
-  k.hoop(0,.827,0,.88,.022,G,{lie:true,s:32});k.hoop(0,.842,0,.55,.009,G,{lie:true,s:28});
-  around(8,.54,(x,z,a,i)=>k.ball(x,.84,z,.051,.019,.051,i%2?starlight:glow(0x73e9ff),9));
-  k.at(0,.84,0,{rx:-pi/2,s:[1,1,.12]},()=>nova(k,0,0,0,.45,0xffcc80))
+  dais(k,.61,0,inkBlue);k.turned(0,.17,0,[[.34,0],[.2,.08],[.11,.22],[.13,.34],[.3,.48],[.42,.53],[0,.53]],G,26);
+  for(let i=0;i<6;i++){const a=i/6*tau+.3;spike(k,Math.sin(a)*.27,.16,Math.cos(a)*.27,.045,.2+.06*(i%2),i%2?p.a:0x6fe9ff,{ry:a,rx:.35})}
+  k.turned(0,.68,0,[[0,0],[.6,.0],[.82,.05],[.9,.11],[.88,.146],[0,.146]],inkBlue,44);k.cyl(0,.824,0,.83,.014,pearl(p.a),{s:48,b:.004});
+  for(const [r,t] of [[.865,.016],[.8,.006],[.6,.006],[.31,.006]])k.hoop(0,.838,0,r,t,G,{lie:true,s:48});
+  around(24,.7,(x,z,a,i)=>k.at(x,.838,z,{ry:a},()=>k.box(0,-.002,0,.008,.006,i%2?.05:.12,G,.002)));around(12,.865,(x,z,a,i)=>k.ball(x,.846,z,.024,.018,.024,i%2?starlight:glow(0x73e9ff),9));
+  k.at(0,.838,0,{rx:-pi/2,s:[1,1,.08]},()=>nova(k,0,0,0,.29,0xffcc80));
+  const sky=[[-.5,.1],[-.43,-.12],[-.28,-.24],[-.33,-.42],[-.1,-.47],[.06,-.4],[.24,-.5]],row=[[.3,.42],[.45,.28],[.42,.08],[.53,-.1]];
+  for(const l of [sky,row])for(const [i,[x,z]] of l.entries()){k.ball(x,.84,z,.018,.009,.018,starlight,8);if(i)k.rod(l[i-1][0],.84,l[i-1][1],x,.84,z,.0035,[0xe6f6ff,'soft'],{s:4})}
  }],
  zxscope:[0x6855ce,0,(k,p)=>{
-  around(3,.72,(x,z)=>{k.rod(x,.04,z,0,1.12,0,.065,G);k.ball(x,.065,z,.1,.06,.1,inkBlue)},pi);
-  k.ball(0,1.15,0,.18,.18,.18,G);
+  around(3,.72,(x,z,a)=>{k.rod(x,.06,z,x*.09,1.1,z*.09,.042,inkBlue,{top:.032,s:8});for(const q of [.25,.55,.8])k.ball(x*(1-q*.91),.06+1.04*q,z*(1-q*.91),.056,.03,.056,G,10);k.ball(x,.06,z,.09,.055,.09,G,12);k.rod(x*.5,.55,z*.5,Math.sin(a+tau/3)*.36,.55,Math.cos(a+tau/3)*.36,.012,G,{s:5})},pi);
+  k.turned(0,1.02,0,[[0,0],[.12,.02],[.16,.1],[.12,.2],[.17,.26],[0,.28]],G,20);
   k.move(0,1.37,0,{axis:'y',sway:.31,rate:.59},()=>k.at(0,0,0,{ry:-.73,rx:1.07},()=>{
-   k.cyl(0,-.78,0,.094,.49,inkBlue);k.cyl(0,-.47,0,.18,1.21,pearl(p.a),{top:.29});
-   for(const y of [-.46,.16,.66])k.cyl(0,y,0,.253+y*.101,.1,G);
-   k.ball(0,.76,0,.256,.05,.256,ice(0x68dcff));k.halo(0,.83,0,.42,0x84f4ff,true)
+   k.cyl(0,-.78,0,.08,.36,inkBlue,{s:20});k.turned(0,-.85,0,[[0,0],[.115,0],[.13,.03],[.1,.08],[0,.08]],G,20);k.cyl(0,-.47,0,.17,1.18,night,{top:.265,s:30});
+   for(const [y,t] of [[-.46,.05],[-.36,.02],[.1,.035],[.17,.015],[.62,.06]])k.cyl(0,y,0,.183+(y+.47)*.081,t*1.6,G,{top:.187+(y+.47+t)*.081,s:30});
+   k.turned(0,.66,0,[[.27,0],[.33,.05],[.33,.1],[.29,.13],[.255,.11],[.25,.06]],G,34);k.ball(0,.735,0,.25,.045,.25,ice(0x68dcff),26);
+   for(let i=0;i<14;i++){const a=i*2.4,y=-.26+.8*(i*5%14)/14;if(Math.abs(y-.13)<.08)continue;k.ball(Math.sin(a)*(.186+(y+.47)*.08),y,Math.cos(a)*(.186+(y+.47)*.08),.016,.016,.016,i%3?starlight:glow(0x7eeaff),6)}
+   k.at(0,.02,-.25,()=>{k.cyl(0,-.22,0,.03,.44,G,{s:10});k.ball(0,.23,0,.04,.03,.04,ice(0x68dcff),10)});k.at(.2,-.1,0,{rz:-pi/2},()=>k.cyl(0,0,0,.05,.07,G,{s:14}));k.halo(0,.83,0,.42,0x84f4ff,true)
   }))
  }],
  zxsolar:[0x67d7ff,0,(k,p)=>{
-  dais(k,.68,0,inkBlue);k.cyl(0,.16,0,.38,.6,G,{top:.14});
-  k.hoop(0,1.39,0,.94,.052,inkBlue,{s:32});k.ball(0,1.39,0,.4,.4,.4,pearl(p.a),20);
-  k.move(0,1.39,0,{axis:'y',spin:.046},()=>{orbit(k,.79,0xff87ae,.6);orbit(k,.59,0xfac657,-.52)});
-  nova(k,0,2.27,.07,.175,0x6bf5ff)
+  dais(k,.68,0,inkBlue);k.turned(0,.17,0,[[.4,0],[.26,.06],[.13,.17],[.1,.24],[.17,.28],[0,.3]],G,26);
+  for(let i=0;i<8;i++){const a=i/8*tau;k.tube([[Math.sin(a)*.4,.19,Math.cos(a)*.4],[Math.sin(a)*.26,.26,Math.cos(a)*.26],[Math.sin(a)*.15,.4,Math.cos(a)*.15]],.018,[0xffdc8f,'gilt'],{steps:7,s:5,end:.008})}
+  k.hoop(0,1.39,0,.94,.036,inkBlue,{s:64});for(const r of [.905,.975])k.hoop(0,1.39,0,r,.011,G,{s:64});for(let i=0;i<24;i++){const a=i/24*tau;k.at(Math.sin(a)*.94,1.39+Math.cos(a)*.94,0,{rz:-a},()=>k.box(0,-.028,0,.012,.056,.082,i%2?G:starlight,.003))}
+  k.at(0,1.39,0,{ry:pi/2},()=>k.hoop(0,0,0,.86,.018,G,{s:56}));
+  k.ball(0,1.39,0,.27,.27,.27,[0xffbd4e,'glow'],28);k.move(0,1.39,0,{axis:'z',spin:.05},()=>{for(let i=0;i<16;i++)k.at(0,0,0,{rz:i*pi/8},()=>{const h=i%2?.38:.47,q=[[-.045,.255,0],[.045,.255,0],[i%2?0:.03,h,0]],m=[0,.27,.035],b=[0,.27,-.035];for(const [a,d] of [[1,2],[2,0]]){k.face([q[a],q[d],m],[0xffd873,'gilt']);k.face([q[d],q[a],b],[0xffd873,'gilt'])}})});k.halo(0,1.39,0,.95,0xffb04a);
+  k.move(0,1.39,0,{axis:'y',spin:.046},()=>{orbit(k,.79,0xff87ae,.6,true);orbit(k,.64,p.a,-.52);orbit(k,.5,0xb18bff,.12)});
+  nova(k,0,2.27,.05,.165,0x6bf5ff)
  }],
  zxthrone:[0x624aba,0,(k,p)=>{
-  dais(k,.73,0,inkBlue);k.cyl(0,.17,0,.52,.3,G,{top:.66});k.box(0,.48,0,1.33,.22,1.14,satin(p.a),.1);
-  k.box(0,1.22,-.49,1.24,1.66,.25,satin(p.a),.11);k.hoop(0,1.66,-.6,.8,.055,G,{s:32});
+  dais(k,.74,0,inkBlue);k.turned(0,.17,0,[[.5,0],[.46,.1],[.56,.22],[.66,.3],[0,.31]],G,34);
+  k.box(0,.44,.02,1.32,.12,1.12,inkBlue,.04);k.pad(0,.53,.03,1.2,.17,1.04,satin(p.a),.34,26);
+  // The back is a piece of the night with the Great Bear on it.
+  k.slab(0,1.42,-.55,'arch',1.22,1.62,.2,satin(shade(p.a,-.12)),.05);k.tube([[-.62,.6,-.44],[-.62,1.42,-.44],[-.44,1.86,-.44],[0,2.06,-.44],[.44,1.86,-.44],[.62,1.42,-.44],[.62,.6,-.44]],.035,G,{steps:40,s:7});
+  const bear=[[-.4,1.72],[-.22,1.6],[-.07,1.44],[.08,1.32],[.12,1.08],[.38,1.04],[.42,1.3],[.08,1.32]];for(const [i,[x,y]] of bear.entries()){if(i<7){k.ball(x,y,-.335,.032,.032,.02,starlight,10);k.halo(x,y,-.3,.13,0xbfeaff,true)}if(i)k.rod(...bear[i-1],-.34,x,y,-.34,.007,[0xdff4ff,'soft'],{s:4})}
   for(const i of sides){
-   for(let j=0;j<3;j++)shard(k,i*(.55+j*.14),.57,-.51,.115,1.74-j*.24,j%2?inkBlue:G,{rz:-i*.066});
-   k.box(i*.66,.69,0,.14,.43,.94,inkBlue);k.box(i*.66,.91,0,.19,.113,1,G);gem(k,i*.66,.98,.4,.147,0x6befff)
+   for(let j=0;j<4;j++)spike(k,i*(.5+j*.12),.5,-.56-.03*j,.085-.008*j,1.92-j*.33,j%2?0x6fe9ff:p.a,{rz:-i*(.03+.05*j)});
+   k.turned(i*.66,.2,.44,[[0,0],[.09,0],[.05,.1],[.06,.4],[.1,.66],[0,.68]],G,14);k.box(i*.66,.56,-.02,.1,.3,.8,inkBlue,.03);k.tube([[i*.66,.92,-.42],[i*.66,.92,.2],[i*.66,.92,.46],[i*.66,.84,.56]],.07,G,{steps:12,s:9,end:.05});k.hoop(i*.715,.72,.05,.1,.012,G,{s:16});gem(k,i*.66,1.05,.42,.135,0x6befff)
   }
-  nova(k,0,2.17,-.31,.41,0xffbc69)
+  k.at(0,2.17,-.44,{rz:-pi/2},()=>crescent(k,.3,.06,[0xffd873,'gilt'],{arc:.66,flat:.8}));nova(k,0,2.22,-.41,.24,0xffbc69)
  }],
  zxportal:[0x58e1ff,0,(k,p)=>{
-  k.at(0,0,0,{s:[1,1,.52]},()=>dais(k,1.34,0,inkBlue));
-  k.hoop(0,1.81,0,1.53,.154,inkBlue,{s:40});k.hoop(0,1.81,.12,1.55,.051,G,{s:40});
-  k.hoop(0,1.81,0,1.31,.044,glow(p.a),{s:36});k.ball(0,1.81,-.066,1.31,1.31,.085,ice(0x6944cf),24);
-  k.move(0,1.81,.16,{axis:'z',spin:.042},()=>{
-   around(8,1.55,(x,y,a,i)=>i%2?gem(k,x,y,0,.16,p.a):nova(k,x,y,0,.23,p.a));
-   for(let i=0;i<3;i++)k.at(0,0,0,{rz:i*tau/3},()=>k.tube([[0,0,0],[.4,.29,0],[.5,.73,0],[.17,1.24,0]],.037,glow(p.a),{end:.007}))
-  });k.halo(0,1.81,.24,1.8,p.a)
+  k.at(0,0,0,{s:[1,1,.52]},()=>dais(k,1.34,0,inkBlue));k.at(0,.27,0,{s:[1,1,.5]},()=>k.cyl(0,0,0,.95,.08,night,{s:40}));
+  k.hoop(0,1.81,0,1.5,.125,inkBlue,{s:72});for(const z of sides)for(const r of [1.4,1.6])k.hoop(0,1.81,z*.09,r,.022,G,{s:72});k.hoop(0,1.81,0,1.335,.03,glow(p.a),{s:64});
+  for(let i=0;i<16;i++){const a=(i+.5)/16*tau;k.at(Math.sin(a)*1.5,1.81+Math.cos(a)*1.5,.115,{rz:-a},()=>{if(i%2)cut(k,0,0,0,[[0,-.085],[.052,0],[0,.085]],i%4===1?0x6fe9ff:0xc58bff,{n:6,flat:.7});else{k.ball(0,0,.01,.028,.028,.014,starlight,8);k.hoop(0,0,.008,.06,.009,G,{s:14})}})}
+  // A galaxy fills the ring: bright in its heart, violet towards the rim.
+  const disc=back=>(u,v)=>{const a=(back?1-u:u)*tau,r=v*1.31;return [Math.sin(a)*r,1.81+Math.cos(a)*r,-.05+.09*(1-v)**2*(back?-1:1)]};
+  k.weave(disc(true),40,7,[0x4f7df0,'satin'],false,[0x241066,'satin']);k.weave(disc(false),40,7,[0x4f7df0,'satin'],false,[0x241066,'satin']);
+  k.move(0,1.81,0,{axis:'z',spin:-.05},()=>{
+   for(const [q,z] of [[1,.055],[-1,-.14]])for(let i=0;i<5;i++)k.weave((u,v)=>{const a=(i/5+(q>0?0:.1))*tau+v*3.4,r=.1+1.17*v,w=(.035+.17*Math.sin(pi*v))*(u-.5)*q;return [Math.sin(a)*(r+w),Math.cos(a)*(r+w),z+q*.05*(1-v)]},2,18,[0xe4f7ff,'soft'],false,[i%2?p.a:0xc65cff,'soft']);
+   for(let i=0;i<26;i++){const a=i*2.4,r=.25+1*Math.sqrt(i/26);k.ball(Math.sin(a)*r,Math.cos(a)*r,.085,.012+.012*(i%3),.012+.012*(i%3),.01,starlight,6)}
+   k.ball(0,0,0,.16,.16,.1,glow(0xffffff),18)
+  });
+  for(const i of sides){for(const [x,r,h,z,c] of [[1.2,.13,.78,.1,p.a],[1.45,.1,.5,.16,0xc58bff],[1.02,.09,.42,.3,0x6fe9ff],[1.36,.08,.36,-.26,p.a]])spike(k,i*x,.12,z,r,h,c,{rz:-i*.16});nova(k,i*1.5,1.81,.12,.2,p.a)}
+  nova(k,0,3.31,.12,.29,0xffcf7a);k.halo(0,1.81,.24,1.8,p.a)
  }],
  zxtemple:[0x8862fa,0,(k,p)=>{
-  dais(k,1.56,0,inkBlue);k.hoop(0,.42,0,1.27,.036,glow(p.a),{lie:true,s:32});
-  around(6,1.78,(x,z,a,i)=>{gem(k,x,.77,z,.48,i%2?p.a:0x61e4ff);k.halo(x,1,z,.74,p.a,true)});
+  dais(k,1.56,0,inkBlue);k.hoop(0,.445,0,1.27,.026,glow(p.a),{lie:true,s:48});k.hoop(0,.445,0,.8,.014,G,{lie:true,s:40});
+  around(6,1.72,(x,z,a,i)=>{const c=i%2?p.a:0x61e4ff;spike(k,x,.02,z,.17,1.02,c,{});spike(k,x*.97+.16*Math.cos(a),0,z*.97-.16*Math.sin(a),.1,.58,shade(c,.2),{ry:a,rz:-.2});spike(k,x*.97-.15*Math.cos(a),0,z*.97+.15*Math.sin(a),.09,.44,shade(c,-.1),{ry:a,rz:.24});k.halo(x,.8,z,.74,p.a,true)});
   k.move(0,.95,0,{bob:.109,rate:1},()=>{
-   k.cyl(0,-.49,0,.22,.54,pearl(p.a),{top:1.22,s:8});dais(k,1.35,0,inkBlue);
-   around(6,1.03,(x,z)=>{
-    k.cyl(x,.34,z,.125,1.52,foam,{top:.088,s:8});k.cyl(x,.34,z,.16,.23,G);k.cyl(x,1.71,z,.13,.21,G,{top:.2})
-   },pi/6);
-   gem(k,0,1.11,0,.61,0x47dfff);k.at(0,1.1,0,()=>orbit(k,.78,p.a,.56));k.halo(0,1.23,0,1.75,0x53ddff);
-   k.lathe(0,1.89,0,[[0,0],[1.43,0],[1.49,.12],[1.04,.24],[.76,.68],[.34,.94],[0,1.13]],pearl(p.a),12);
-   k.hoop(0,2,0,1.48,.051,G,{lie:true,s:24});nova(k,0,3.04,0,.39,0xfff6b8)
+   // A shard of a star carries the floor.
+   cut(k,0,0,0,[[0,-.5],[.34,-.36],[.78,-.16],[1.16,.03]],shade(p.a,-.1),{n:12});dais(k,1.35,0,inkBlue);k.cyl(0,.375,0,1.13,.02,pearl(0xcfc4ff),{s:44,b:.004});for(const r of [1.13,.72])k.hoop(0,.395,0,r,.012,G,{lie:true,s:44});around(12,.92,(x,z,a)=>k.at(x,.396,z,{ry:a},()=>k.lathe(0,0,0,[[0,0],[.045,0],[0,.006]],G,4)));
+   around(8,1.03,(x,z,a,i)=>{pillar(k,x,z,.38,1.42,.075,ivory);const b=a+tau/8,x2=Math.sin(b)*1.03,z2=Math.cos(b)*1.03;k.tube([[x,1.6,z],[x*.7+x2*.3,1.76,z*.7+z2*.3],[x*.3+x2*.7,1.76,z*.3+z2*.7],[x2,1.6,z2]],.02,G,{steps:10,s:5});gem(k,(x+x2)/2,1.6,(z+z2)/2,.1,i%2?0x61e4ff:p.a);k.rod((x+x2)/2,1.68,(z+z2)/2,(x+x2)/2,1.8,(z+z2)/2,.007,G,{s:4})},pi/8);
+   k.turned(0,.39,0,[[.36,0],[.2,.05],[.1,.14],[.2,.22],[0,.23]],G,24);
+   cut(k,0,1.16,0,[[0,-.52],[.2,-.3],[.36,-.05],[.36,.07],[.24,.32],[.1,.48],[0,.56]],0x47dfff,{n:8});k.move(0,1.14,0,{axis:'y',spin:.09},()=>{orbit(k,.62,p.a,.56,true);orbit(k,.52,0xffc46b,-.5)});k.halo(0,1.23,0,1.75,0x53ddff);
+   k.lathe(0,1.79,0,[[0,0],[1.18,0],[1.28,.03],[1.34,.08],[1.42,.1],[1.42,.17],[1.3,.2],[0,.2]],ivory,48);k.hoop(0,1.925,0,1.42,.026,G,{lie:true,s:48});around(24,1.36,(x,z,a,i)=>k.ball(x,1.86,z,.028,.028,.028,i%2?G:starlight,6));
+   // The dome is the night sky: stars, and gold where its slices meet.
+   const R=q=>1.24*Math.cos(q*pi/2)**.72,H=q=>1.99+.94*Math.sin(q*pi/2);
+   k.lathe(0,0,0,Array.from({length:12},(_,i)=>[Math.max(0,R(i/11)),H(i/11)]),night,40);
+   for(let i=0;i<12;i++){const a=i/12*tau;k.tube(Array.from({length:8},(_,j)=>{const q=j/7*.96;return [Math.sin(a)*R(q),H(q),Math.cos(a)*R(q)]}),.02,G,{steps:12,s:5,end:.012});for(let j=0;j<4;j++){const q=.12+.19*j,b=a+tau/24+(j%2?.07:-.06);k.ball(Math.sin(b)*R(q)*1.0,H(q),Math.cos(b)*R(q)*1.0,.024-.003*j,.024-.003*j,.024-.003*j,(i+j)%3?starlight:glow(0x8fefff),6)}}
+   k.turned(0,2.9,0,[[.2,0],[.24,.03],[.1,.08],[.06,.14],[0,.15]],G,20);nova(k,0,3.17,0,.215,0xfff6b8)
   })
  }],
  // ---- Xứ sở kẹo ------------------------------------------------------------

@@ -398,6 +398,9 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
    return {id:had.id,put(slot,g,names){
     const {id,at,n,from,k}=slot,own=g.index?.array;out.begin(parts.piece);out.int(had.id,id,at,n,from,k);for(const name of names)out.floats(g.attributes[name].array,n*3);
     out.room(k*4);for(let i=0,p=out.at>>2;i<k;i++)out.u[p++]=at+(own?own[i]:i);out.at+=k*4;out.end();pause()
+   },
+   // One more order for corners that are there already, see nest-far.js.
+   order(slot,from,ids){out.begin(parts.piece);out.int(had.id,slot.id,slot.at,0,from,ids.length);out.room(ids.length*4);for(let i=0,p=out.at>>2;i<ids.length;i++)out.u[p++]=slot.at+ids[i];out.at+=ids.length*4;out.end();pause()
    },end(){if(stores.delete(had))drop(had.id)}}
   },
   dispose(){

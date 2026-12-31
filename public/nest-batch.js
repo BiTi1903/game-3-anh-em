@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js';
+import {joined} from './nest-far.js';
 // All the furniture of a home in a handful of draws. A home of three hundred
 // pieces used to cost a phone nine hundred separate orders for every picture.
 // Here every part keeps its own place, its own movement and exactly the same
@@ -6,11 +7,14 @@ import * as T from './three.module.min.js';
 //  - A shape that stands there `many` times is sent once and drawn at each place.
 //  - Every other shape is copied into one large set of buffers. Each corner knows
 //    the number of its part, and a small texture holds the place of every part.
+//  - From so far away that several corners fall into one dot of the screen, a shape is drawn
+//    with fewer triangles over the same corners, see nest-far.js. Shadows keep the whole shape.
 //  - Glass goes from the far end to the near one, and so must everything else that can
 //    be looked through. All glass between two such things is one order, see panes().
 // The piece in hand is still drawn by itself. The bodies stay in the scene
 // for pointing and for the rest of the game; layer 1 only hides them from the camera.
 export const kept=1;
+const pixels=new T.Vector2(),w0=w=>Math.hypot(w[0],w[1],w[2]);
 const many=4,spare=60000,names=['position','normal','color','surf'],kinds=['solid','leaf','off'],spot=new T.Vector3();
 // The first gap that is large enough, and a gap given back joined to its neighbours.
 export function gaps(size){
@@ -35,7 +39,7 @@ export const canPack=renderer=>!!renderer.isUnity||renderer.capabilities.isWebGL
 export function furniture({scene,renderer,paint,lively=false}){
  const far=!!renderer.isUnity,step=far?1:4,gl=far?null:renderer.getContext(),group=new T.Group(),known=new Map(),shapes=new Map(),stacks=new Map(),frustum=new T.Frustum(),lens=new T.Matrix4(),m=new T.Matrix4(),eye=new T.Vector3(),ahead=new T.Vector3(),sides=new Float64Array(24);
  group.matrixAutoUpdate=false;scene.add(group);
- let store=null,turn=0,now='still',changed=false;
+ let store=null,turn=0,now='still',changed=false,cell=0,calm=0;
  // For the shadows a part belongs to one of two layers, see nest-shade.js. What moves
  // is live, and stays so for a moment after it has stopped.
  const rests=40;
@@ -90,12 +94,27 @@ export function furniture({scene,renderer,paint,lively=false}){
   const order=new Uint32Array(k),own=g.index?.array;for(let i=0;i<k;i++)order[i]=at+(own?own[i]:i);
   write(store.index,from*4,order);return true
  }
- function drop(e){if(!e.slot)return;if(store){const {id,at,n,from,k}=e.slot;store.parts.give(id,1);store.corners.give(at,n);store.order.give(from,k)}e.slot=null}
+ function drop(e){if(!e.slot)return;if(store){const {id,at,n,from,k,few}=e.slot;store.parts.give(id,1);store.corners.give(at,n);store.order.give(from,k);if(few)store.order.give(few.from,few.k)}e.slot=null}
+ // ---- From afar --------------------------------------------------------------------------
+ // The simpler order of a shape, made once, when it is first seen from so far away.
+ function fewer(shape){return shape.few===undefined?shape.few=joined(shape.g,cell):shape.few}
+ function thin(e){
+  const ids=fewer(e.shape);if(!ids||!e.slot)return;const from=store.order.take(ids.length);if(from<0)return;
+  e.slot.few={from,k:ids.length};if(far){store.geometry.store.order(e.slot,from,ids);return}
+  const order=new Uint32Array(ids.length);for(let i=0;i<order.length;i++)order[i]=e.slot.at+ids[i];write(store.index,from*4,order)
+ }
+ const wanting=[];
+ // A few of them in a picture, in the order in which they lie, so that they are neighbours again.
+ function thinSome(){
+  if(!wanting.length)return;const end=performance.now()+3;wanting.sort((a,b)=>(a.slot?.from??0)-(b.slot?.from??0));
+  for(const e of wanting){if(e.shape.many)fewer(e.shape);else thin(e);if(performance.now()>end)break}
+  wanting.length=0
+ }
  // Room for all that stands here now and a little more, laid out afresh.
  function renew(){
   let corners=0,order=0,parts=0;const list=[];
   for(const e of entries())if(e.kind&&!e.shape.many){list.push(e);e.slot=null;corners+=e.mesh.geometry.attributes.position.count;order+=countOf(e.mesh.geometry);parts++}
-  open(Math.ceil(corners*1.1)+spare,Math.ceil(order*1.1)+spare*3,Math.ceil(parts*1.2)+128);
+  open(Math.ceil(corners*1.1)+spare,Math.ceil(order*1.8)+spare*3,Math.ceil(parts*1.2)+128);
   // What is drawn together lies together.
   if(far)list.sort((a,b)=>kinds.indexOf(a.kind)-kinds.indexOf(b.kind));
   for(const e of list)put(e)
@@ -104,8 +123,9 @@ export function furniture({scene,renderer,paint,lively=false}){
  function chain(q){
   const {seen,still,live}=q;seen.n=still.n=live.n=0;let last=-1,left=Infinity;
   const add=(to,from,k)=>{if(to.n&&to.starts[to.n-1]+to.counts[to.n-1]===from)to.counts[to.n-1]+=k;else{to.starts[to.n]=from;to.counts[to.n++]=k}};
-  for(const e of q.list.sort((a,b)=>a.slot.from-b.slot.from)){
-   const {from,k}=e.slot;add(e.live?live:still,from,k);if(from!==last)left=Infinity;last=from+k;
+  for(const e of q.list.sort((a,b)=>a.slot.from-b.slot.from))add(e.live?live:still,e.slot.from,e.slot.k);
+  for(const e of q.list.sort((a,b)=>a.shown.from-b.shown.from)){
+   const {from,k}=e.shown;if(from!==last)left=Infinity;last=from+k;
    if(e.far===Infinity){left+=k;continue}
    if(seen.n&&left<=gap)seen.counts[seen.n-1]=from+k-seen.starts[seen.n-1];else{seen.starts[seen.n]=from;seen.counts[seen.n++]=k}left=0
   }
@@ -123,7 +143,7 @@ export function furniture({scene,renderer,paint,lively=false}){
   q.instanceMatrix.setUsage(T.DynamicDrawUsage);q.frustumCulled=false;q.castShadow=q.receiveShadow=true;q.raycast=()=>{};q.matrixAutoUpdate=false;
   q.onBeforeShadow=()=>{q.count=s.live===(now==='live')?s.list.length:0};q.onBeforeRender=()=>{q.count=s.n};s.was.length=0;group.add(q)
  }
- function release(s){s.mesh?.removeFromParent();s.mesh?.dispose();s.mesh=null;s.room=0}
+ function release(s){s.shape.lean?.dispose();s.shape.lean=null;s.mesh?.removeFromParent();s.mesh?.dispose();s.mesh=null;s.room=0}
  // ---- Which parts are here ---------------------------------------------------------------
  function meet(b){
   const list=[],clear=[];
@@ -131,7 +151,7 @@ export function furniture({scene,renderer,paint,lively=false}){
    if(seeThrough(mesh)&&!pack(mesh))clear.push(mesh);
    if(!mesh.isMesh)return;const g=mesh.geometry;let shape=shapes.get(g);if(!shape)shapes.set(g,shape={g,uses:0,many:false});
    if(!g.boundingSphere)g.computeBoundingSphere();
-   list.push({mesh,shape,part:mesh.parent===b?null:mesh.parent,kind:'',slot:null,stale:true,live:false,stirred:-Infinity,world:new T.Matrix4(),x:0,y:0,z:0,r:0,far:0})
+   list.push({mesh,shape,part:mesh.parent===b?null:mesh.parent,kind:'',slot:null,stale:true,live:false,stirred:-Infinity,world:new T.Matrix4(),x:0,y:0,z:0,r:0,far:0,small:false,shown:null})
   });
   // Placed below, and only when something has moved.
   b.matrixWorldAutoUpdate=false;b.matrixWorldNeedsUpdate=false;
@@ -212,24 +232,40 @@ export function furniture({scene,renderer,paint,lively=false}){
    for(const q of known.values())if(q.b.visible)place(q);
    camera.updateMatrixWorld();frustum.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix,m.copy(camera.matrixWorld).invert()));eye.setFromMatrixPosition(camera.matrixWorld);frustum.planes.forEach((p,i)=>{p.normal.toArray(sides,i*4);sides[i*4+3]=p.constant});ahead.setFromMatrixColumn(camera.matrixWorld,2).negate();
    glass.length=0;for(const q of store?.draws||[])q.list.length=0;for(const s of stacks.values()){s.list.length=0;s.fresh=false;s.before=s.live;s.live=false}
+   // How large one dot of the screen is, one metre ahead. Unity draws a little finer.
+   const dot=2/(camera.projectionMatrix.elements[5]*(renderer.getDrawingBufferSize?.(pixels).y||1e4)*(far?1.3:1));
+   let sum=0,count=0;
    for(const q of known.values())if(q.b.visible)for(const e of q.list)if(e.kind){
     let seen=true;for(let i=0;i<24;i+=4)if(sides[i]*e.x+sides[i+1]*e.y+sides[i+2]*e.z+sides[i+3]<-e.r){seen=false;break}
     // What is near comes first and hides the rest before it is painted.
     const w=e.world.elements;e.far=seen?(w[12]-eye.x)*ahead.x+(w[13]-eye.y)*ahead.y+(w[14]-eye.z)*ahead.z:Infinity;
+    if(e.kind!=='glass'){
+     // Not back and forth while somebody zooms: a little nearer than where it began.
+     const reach=seen?dot*(e.far-e.r)*.85:0;if(seen){sum+=reach;count++}if(seen&&!cell&&reach>.018)cell=Math.min(.04,reach*.96);
+     if(seen&&cell)e.small=reach>=cell*w0(w)*(e.small?.92:1);
+     if(e.small&&e.shape.few!==null&&(e.shape.many?!e.shape.few:!e.slot.few))wanting.push(e);
+     if(!e.shape.many)e.shown=e.small&&e.slot.few||e.slot
+    }
     if(e.kind==='glass'){if(seen)glass.push(e)}else if(e.shape.many){const s=stackOf(e.shape,e.kind);s.list.push(e);if(e.fresh)s.fresh=true;if(e.live)s.live=true}else store.draws[kinds.indexOf(e.kind)].list.push(e);
     e.fresh=false
    }
-   panes();
+   // Much farther away than when the simpler shapes were made, and for a while: make them anew.
+   if(cell&&cell<.04&&count&&sum/count>cell*1.5){if(++calm>20){
+    calm=0;cell=Math.min(.04,sum/count*.9);wanting.length=0;
+    for(const e of entries()){if(e.slot?.few){store.order.give(e.slot.few.from,e.slot.few.k);e.slot.few=null;e.shown=e.slot}e.shape.few=undefined;e.shape.lean?.dispose();e.shape.lean=null}
+   }}else calm=0;
+   panes();thinSome();
    if(far)for(const q of store?.draws||[])chain(q);
    else for(const q of store?.draws||[]){
     q.list.sort(near);q.seen.n=q.still.n=q.live.n=0;
-    for(const e of q.list){const {from,k}=e.slot,to=e.live?q.live:q.still;to.starts[to.n]=from*4;to.counts[to.n++]=k;if(e.far<Infinity){q.seen.starts[q.seen.n]=from*4;q.seen.counts[q.seen.n++]=k}}
+    for(const e of q.list){const {from,k}=e.slot,to=e.live?q.live:q.still;to.starts[to.n]=from*4;to.counts[to.n++]=k;if(e.far<Infinity){q.seen.starts[q.seen.n]=e.shown.from*4;q.seen.counts[q.seen.n++]=e.shown.k}}
     q.visible=q.list.length>0
    }
    for(const [key,s] of stacks){
     const {list}=s;if(s.live!==s.before)changed=true;if(!list.length){if(!shapes.has(s.shape.g)||!s.shape.many){release(s);stacks.delete(key)}else if(s.mesh)s.mesh.visible=false;continue}
     if(far)s.n=list.length;else{list.sort(near);s.n=list.findIndex(e=>e.far===Infinity);if(s.n<0)s.n=list.length}
-    if(list.length>s.room)grow(s,list.length);s.mesh.visible=true;if(far){s.mesh.unseen=list.every(e=>e.far===Infinity);s.mesh.stirs=s.live}
+    if(list.length>s.room)grow(s,list.length);
+    const few=s.shape.few&&list.every(e=>e.small||e.far===Infinity);if(few&&!s.shape.lean){const g=s.shape.lean=new T.BufferGeometry();Object.assign(g.attributes,s.shape.g.attributes);g.boundingSphere=s.shape.g.boundingSphere;g.setIndex(new T.BufferAttribute(s.shape.few,1))}s.mesh.geometry=few?s.shape.lean:s.shape.g;s.mesh.visible=true;if(far){s.mesh.unseen=list.every(e=>e.far===Infinity);s.mesh.stirs=s.live}
     if(s.fresh||list.length!==s.was.length||list.some((e,i)=>e!==s.was[i])){
      list.forEach((e,i)=>s.mesh.instanceMatrix.array.set(e.world.elements,i*16));s.mesh.instanceMatrix.needsUpdate=true;s.was=list.slice()
     }
