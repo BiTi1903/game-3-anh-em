@@ -33,7 +33,7 @@ export function gardenWorld(root,state,closed){
  camera.updateProjectionMatrix=()=>{};
  const keep=g=>{shapes.add(g);return g},put=(parent,g,name,order=0)=>{const m=new T.Mesh(g,mat(name));m.renderOrder=order;m.frustumCulled=false;parent.add(m);return m};
  const shape=(key,make)=>{let g=kept.get(key);if(!g)kept.set(key,g=keep(make()));return g};
- let raf=0,job,over=false,width=0,height=0,size=1,foot=0,range=0,grove,time=0,built=false,skyAt='',layout='',rate=pacing.scale;
+ let raf=0,job,close=false,over=false,width=0,height=0,size=1,foot=0,range=0,grove,time=0,built=false,skyAt='',layout='',rate=pacing.scale;
  const isles=[],plots=new Map(),wanted=[];
  looks.sea.net.value=finish(weave());
  put(scene,keep(new T.PlaneGeometry(2,2)),'heaven',9); // Last of all that is solid, so that only the open sky is painted.
@@ -86,7 +86,7 @@ export function gardenWorld(root,state,closed){
     p.group.position.set(middle(c.left+c.width/2),q.group.position.y,0)
    }
   }
-  isles.forEach((q,n)=>{q.here=n<rows.length});
+  isles.forEach((q,n)=>{q.here=n<rows.length});close=rows.length>1&&isles[1].group.position.y<3.7;isles.forEach(nestle);
   const ratio=min(devicePixelRatio||1,simple?1.25:2,Math.sqrt((rich?1.9e6:1.2e6)/(width*height)))*rate*(renderer.cpu?1:fineness()),now=[width,height,ratio].join();
   if(layout!==now){layout=now;renderer.setDrawingBufferSize(width,height,ratio)}
   lens();sync();begin()
@@ -96,6 +96,8 @@ export function gardenWorld(root,state,closed){
   camera.projectionMatrix.makePerspective(-w*k,w*k,(h-up)*k,(-h-up)*k,near,far);camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   camera.userData.up=up;looks.sea.frame.value.z=w;looks.sea.frame.value.w=h
  }
+ // On a low screen the rows stand close, so the clouds under an island move behind the crops of the row below.
+ function nestle(q){q.cloud?.position.set(0,close?.4:0,close?-1.8:0)}
  function islandAt(n){const group=new T.Group();scene.add(group);return {n,group,stale:true,rise:9}}
 
  // ---- Growing the scene ----------------------------------------------------------------------
@@ -106,7 +108,7 @@ export function gardenWorld(root,state,closed){
    q.stale=false;const made=yield* isle(q.n,fine,q.asleep);yield;
    const cloud=pillow(q.n,fine*.7,q.asleep);yield;
    for(const m of [...q.group.children])drop(m);
-   put(q.group,keep(made.solid),'solid');put(q.group,keep(cloud),'cloud');if(made.water)put(q.group,keep(made.water),'water',2);
+   put(q.group,keep(made.solid),'solid');q.cloud=put(q.group,keep(cloud),'cloud');nestle(q);if(made.water)put(q.group,keep(made.water),'water',2);
    if(q.n===0&&!q.asleep){q.mill=put(q.group,shape('sails',()=>sails(fine)),'solid');q.mill.position.set(...hub);q.mill.rotation.x=-.05}
    q.rise=built||reduced.matches?9:0;yield true
   }
