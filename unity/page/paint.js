@@ -34,7 +34,8 @@ function edgesOf(b,fx,fy){
 const FULL=s=>s.bg>>>24||s.bgImage||s.shadow||s.bt||s.br||s.bb||s.bl;
 const hasTextFill=s=>s.bgClip&&s.bgClip.includes('text');
 function backPiece(b,fx,fy){
-  const s=b.s;if(!FULL(s)||hasTextFill(s))return null;const key=`${s.id}|${b.w}|${b.h}|${fx}|${fy}|${R}|${pictureAge(s)}`;if(b.backKey===key)return b.back;b.backKey=key;
+  const s=b.s;if(!FULL(s)||hasTextFill(s)||b.el?.localName==='input'&&/^(range|checkbox|radio)$/.test(b.el.type)&&s.appearance!=='none')return null; // a slider or a tick box has only its own look, as in a browser
+  const key=`${s.id}|${b.w}|${b.h}|${fx}|${fy}|${R}|${pictureAge(s)}`;if(b.backKey===key)return b.back;b.backKey=key;
   ink.clear();const g=edgesOf(b,fx,fy);if(s.shadow)F.shadowsOut(ink,s,g);F.background(ink,s,g);if(s.shadow)F.shadowsIn(ink,s,g);F.border(ink,s,g);
   let e=0;if(s.shadow)for(const q of s.shadow)if(!q.inset)e=Math.max(e,q.blur*1.5+Math.max(0,q.spread)+Math.max(Math.abs(q.x),Math.abs(q.y)));
   return b.back=finish([g.x-e,g.y-e,g.x+g.w+e,g.y+g.h+e]);
@@ -202,7 +203,7 @@ function paintContext(b){ // a box that keeps everything of its own together
   settle(b);if(!b.inAt)inner(b);const s=b.s;if(s.opacity<=0&&!movesAlone(b)){return hidden(b);}
   const own=movesAlone(b),fade=s.opacity<1&&!own,group=s.filter||s.maskImage||s.blend!=='normal'||fade||hasTextFill(s)&&false,from=out.length;
   if(s.backdrop&&s.backdrop.some(q=>q.f==='blur'&&len(q.v,0)>0))out.push({glass:s.backdrop,b,m:by(b.sp.m,b.ox,b.oy),mv:b.sp.mv,cl:b.cl,r:F.corners(s,b.w,b.h)});
-  if(group)out.push({push:b,mv:b.sp.mv,cl:b.cl,m:by(b.sp.m,b.ox,b.oy)});
+  if(group)out.push({push:b,alpha:own?1:s.opacity,mv:b.sp.mv,cl:b.cl,m:by(b.sp.m,b.ox,b.oy)});
   const list=[];collect(b,list);const order=list.map((c,i)=>[c,context(c)&&c.s.z!=='auto'?c.s.z:0,i]).sort((p,q)=>p[1]-q[1]||p[2]-q[2]);
   ground(b,true);let i=0;for(;i<order.length&&order[i][1]<0;i++)lift(order[i][0]);
   floor(b);float_(b);ceiling(b);
@@ -345,7 +346,7 @@ export function send(list){
       const setClip=cl=>{const want=inside(cl,l.mv);let k=0;while(k<cur.length&&k<want.length&&cur[k]===want[k])k++;while(cur.length>k){o.ints(4);cur.pop();}for(;k<want.length;k++){clipWords(o,want[k]);cur.push(want[k]);}};
       const stack=[];
       for(let i=0;i<l.items.length;i++){const q=l.items[i];
-        if(q.push){setClip(q.cl);stack.push(cur);cur=[];const s=q.push.s;o.ints(1);const a=o.n;o.ints(0);o.num(...q.m).ints(...(deepIn(l,i)||[0,0,0,0]));const g=o.n;o.ints(70).num(s.opacity).ints(F.blendOf(s.blend));F.filterWords(o,s.filter||[]);o.i[a]=o.n-g;const base=cur;cur=[...inside(q.cl,l.mv)];stack[stack.length-1]=cur.slice();continue;}
+        if(q.push){setClip(q.cl);stack.push(cur);cur=[];const s=q.push.s;o.ints(1);const a=o.n;o.ints(0);o.num(...q.m).ints(...(deepIn(l,i)||[0,0,0,0]));const g=o.n;o.ints(70).num(q.alpha).ints(F.blendOf(s.blend));F.filterWords(o,s.filter||[]);o.i[a]=o.n-g;const base=cur;cur=[...inside(q.cl,l.mv)];stack[stack.length-1]=cur.slice();continue;}
         if(q.pop){const back=stack.pop();while(cur.length>back.length){o.ints(4);cur.pop();}const s=q.pop.s;o.ints(2);const a=o.n;o.ints(0);if(s.maskImage){o.num(...q.m);const g=o.n;const b_=q.pop;o.ints(70).num(1).ints(6,0);F.mask(o,s,{x:0,y:0,w:b_.w,h:b_.h,bt:0,br:0,bb:0,bl:0,pt:0,pr:0,pb:0,pl:0,r:null});o.ints(4);o.i[a]=o.n-g;}cur=back;continue;}
         setClip(q.cl);if(q.fx){const e=Math.ceil(F.spreadOf(q.fx)*scale),[x0,y0,x1,y1]=l.boxes[i];o.ints(1);const a=o.n;o.ints(0).num(...I).ints(x0-e,y0-e,x1+e,y1+e);const g=o.n;o.ints(70).num(1).ints(3);F.filterWords(o,q.fx);o.i[a]=o.n-g;}
         const bx=l.boxes[i];o.ints(0,q.p.id).num(...q.m).ints(...bx);if(q.fx)o.ints(2,0);

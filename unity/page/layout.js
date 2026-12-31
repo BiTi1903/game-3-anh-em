@@ -16,6 +16,8 @@ const thin=v=>v?Math.max(1,Math.floor(v*world.ratio+.01))/world.ratio:0;
 function edges(b,pw){
   const s=b.s;b.bt=thin(s.bt);b.br=thin(s.br);b.bb=thin(s.bb);b.bl=thin(s.bl);
   b.pt=share(s.pt,pw);b.pr=share(s.pr,pw);b.pb=share(s.pb,pw);b.pl=share(s.pl,pw);
+  // a tick box of the browser's own look has no room or line around it
+  if(b.el?.localName==='input'&&/^(checkbox|radio)$/.test(b.el.type)&&s.appearance!=='none')b.bt=b.br=b.bb=b.bl=b.pt=b.pr=b.pb=b.pl=0;
   b.auto=(s.mt===AUTO?1:0)|(s.mr===AUTO?2:0)|(s.mb===AUTO?4:0)|(s.ml===AUTO?8:0);
   b.mt=s.mt===AUTO?0:share(s.mt,pw);b.mr=s.mr===AUTO?0:share(s.mr,pw);b.mb=s.mb===AUTO?0:share(s.mb,pw);b.ml=s.ml===AUTO?0:share(s.ml,pw);
 }
