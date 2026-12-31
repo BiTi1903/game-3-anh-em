@@ -2,6 +2,22 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 31/12/2026 · Tổ Ấm: tối ưu hiệu suất nặng và tinh chỉnh đồ họa theo bàn giao `cbd18e0`
+
+- **Hiệu suất Tổ Ấm** (`nest-scene.js`, `nest-trial.js`, `nest-draft.js`, `nest-grand.js`, `nest-palaces.js`):
+  - Tách đường cập nhật nhanh `paper` / `tileSkin` cho thử và hủy thử màu tường, sàn; bỏ mã giấy dán tường và gạch sàn khỏi khóa cache mái (`planOf`, `cornerOf`), tăng bộ nhớ đệm mái lên 24 mục để không dựng lại mái khi sơn tường.
+  - Chia nhỏ quá trình dựng cảnh (`rebuilding`) trên máy không có GPU theo ngân sách 14 ms và dừng nhường chạm đang chờ; bỏ qua dựng 3D cho đồ nội thất đang ẩn dưới mái trong `syncItems()` cho tới khi người chơi vào trong tầng; thêm `ui.scene.answer()` ở `tryManor()`.
+  - Giảm độ phân giải mục tiêu chụp ảnh trên máy không có GPU từ 1,1 triệu xuống 480.000 điểm ảnh (vẫn sắc nét hơn 3 lần khung xem trực tiếp) và giản lược hình học mái vảy rồng (`sea`) ở chế độ nhẹ.
+  - Bổ sung hệ số tỷ lệ thích nghi `cpuScale` (hạ tối đa tới 0,45 khi khung chậm và 0,52 lúc kéo xoay trên CPU) để Thiên Cung giữ độ mượt khi CPU chậm 3 lần.
+  - Kết quả đo trên Chromium không GPU (390 × 844): **Xem thử Long Cung** `647 → 412 ms`, **Chụp ảnh** `504 → 375–399 ms`, **Hủy thử màu tường** `488 → 180–210 ms`, **Đổi tầng** `440 → 158–170 ms`, **Vẽ lại mái vảy rồng** `296–447 → 116–241 ms`, **Thiên Cung CPU 3× khi kéo xoay** `7,8 → 8,9 FPS`.
+- **Đồ họa và hiển thị** (`nest-palaces.js`, `nest-manor-skins.js`, `nest-towers.js`, `nest-paint.js`, `nest-batch.js`, `nest.css`):
+  - Dịu chói Thiên Cung: giảm kích thước các quầng cộng sáng và độ rực mái/tường Phượng Hoàng.
+  - Tăng tương phản mái ngân hà cấp 10 (`astral`) so với nền trời đêm bằng tông chàm sáng hơn, viền vàng dày hơn và tăng phát sáng dịu.
+  - Làm dày thanh khung kính `clearpane` và tăng nhẹ độ đục + hiệu ứng nhìn xiên để khung kính rõ từ xa.
+  - Chuyển `#toast` trong nhà lên dải trống phía trên (giữa thanh tiêu đề ở màn ngang, dưới hàng nút thứ hai ở màn dọc) để không đè nút bấm hay che nội thất.
+  - Đánh dấu các món nhiều tam giác (`heavy`, từ 12.000 tam giác trở lên gồm cả 57 món trên 20.000 tam giác) trong `nest-batch.js` để chuyển mức chi tiết xa sớm hơn, giữ nguyên độ nét khi nhìn gần.
+- **Chưa kiểm tra**: FPS, RAM, GPU và nhiệt độ trên điện thoại Android thật; máy yếu không hỗ trợ WebGL ngoài giả lập; nhà đầy đồ nhiều người chơi cùng lúc; độ ổn định sau 30–60 phút chơi liên tục và chuyển đảo liên tục; app Unity Android thật.
+
 ## 31/12/2026 · Gộp PR 202, 203 và 204 trên PR 201
 
 Giữ cơ chế tự giảm hiệu ứng Unity khi nhìn xa và khả năng tạm dừng vẽ trên CPU để nhận thao tác. Chưa kiểm tra trên điện thoại thật.

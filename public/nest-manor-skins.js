@@ -18,10 +18,10 @@ export const manorSkins={
    for(const [u,w,k] of [[30,54,.3],[104,16,.24],[190,30,.15]]){c.fillStyle=fade(c,0,0,0,N,[[0,'rgba(255,255,255,'+k+')'],[1,'rgba(255,255,255,'+k*.25+')']]);c.beginPath();c.moveTo(x+u+120,0);c.lineTo(x+u+w+120,0);c.lineTo(x+u+w-90,N);c.lineTo(x+u-90,N);c.fill()}
    c.restore()
   }
-  for(const x of [0,M,N]){q.rect(x-9,0,18,N,b);q.rect(x-2,0,3,N,tone(b,.4))}
+  for(const x of [0,M,N]){q.rect(x-12,0,24,N,b);q.rect(x-2.5,0,5,N,tone(b,.42))}
   // A rail at the height of a hand tells where the glass is.
-  q.rect(0,330,N,9,b);q.rect(0,330,N,2,tone(b,.4));
-  q.rect(0,0,N,15,b);q.rect(0,N-20,N,20,b);q.rect(0,13,N,2,tone(b,.4));q.rect(0,N-20,N,2,tone(b,.4))
+  q.rect(0,328,N,13,b);q.rect(0,328,N,3,tone(b,.42));
+  q.rect(0,0,N,20,b);q.rect(0,N-26,N,26,b);q.rect(0,17,N,3,tone(b,.42));q.rect(0,N-26,N,3,tone(b,.42))
  },
  // Large cut faces of ice blue, rose and violet between bright edges.
  facets(q,a,b){
@@ -162,4 +162,4 @@ export const manorSkins={
 export const clear=new Set(['clearpane','facets']);
 export const manorTall=Object.keys(manorSkins).filter(k=>k!=='tidepearl'&&k!=='sunlotus');
 export const manorGloss={clearpane:.04,facets:.06,court:.2,keep:.9,firmament:.16,nacre:.1,phoenixcourt:.24,tidepearl:.08,sunlotus:.12};
-export const manorNight={facets:[.42,.62],firmament:[.85,.42],court:[.1,.7],nacre:[.3,.5],phoenixcourt:[.24,.55],tidepearl:[.3,.45],sunlotus:[.16,.5]};
+export const manorNight={facets:[.42,.62],firmament:[.85,.42],court:[.1,.7],nacre:[.3,.5],phoenixcourt:[.15,.58],tidepearl:[.3,.45],sunlotus:[.10,.54]};

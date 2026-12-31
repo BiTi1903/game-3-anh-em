@@ -72,8 +72,8 @@ export function nestTrial(app){
    set(w,'o',id);shows=['walls','items'];look={x:w.d?w.x:w.x+.5,z:w.d?w.z+.5:w.z,dist:11}
   }else{
    how=scope[k];spots=at||[startAt(k)].filter(Boolean);if(!spots.length&&!['out','all'].includes(how)){toast(k==='w'?'Tầng này chưa có tường để xem thử.':'Tầng này chưa có sàn để xem thử.');return}
-   for(const spot of spots.length?spots:[null])for(const [o,n] of reach(ui.home,ui.level,k,how,spot))set(o,n,id);
-   shows=[k==='w'?'walls':'floors'];const room=how==='room'&&!at&&!owned&&roomInView(f);
+    for(const spot of spots.length?spots:[null])for(const [o,n] of reach(ui.home,ui.level,k,how,spot))set(o,n,id);
+    shows=[k==='w'?'paper':'tileSkin'];const room=how==='room'&&!at&&!owned&&roomInView(f);
    if(room){const n=room.cells.length,mid=i=>room.cells.reduce((sum,c)=>sum+c[i]+.5,0)/n;look={x:mid(0),z:mid(1),dist:12+Math.sqrt(n)*2}}
   }
   if(!undo.length)return;

@@ -93,7 +93,7 @@ const looks={
  // Cung điện ngân hà: dark towers with worlds turning above them, and golden rings
  // around a star over the great dome.
  astral({k,home,f,corners,rects,rim,H,X,Z,Q,tint,low}){
-  const night=[0x1c1b48,'gloss'],deep=[0x2b2a6b,'satin'],star=[0xfff0b8,'glow'],s=low?14:26,worlds=[[0xe08a5b,0xffd9a0],[0x5fb7e8,0xd9f4ff],[0xb98cf0,0xf4dcff],[0x67d3b0,0xe4fff2]];
+  const night=[0x272668,'gloss'],deep=[0x3c3a8e,'satin'],star=[0xfff0b8,'glow'],s=low?14:26,worlds=[[0xe08a5b,0xffd9a0],[0x5fb7e8,0xd9f4ff],[0xb98cf0,0xf4dcff],[0x67d3b0,0xe4fff2]];
   const world=(x,y,z,r,i)=>{const [a,b]=worlds[i%4];k.ball(x,y,z,r,r,r,[a,'soft'],low?12:20);for(const [h,w] of [[-.3,.12],[.12,.16],[.52,.09]])k.cyl(x,y+r*(h-w/2),z,r*Math.sqrt(1-h*h)*1.012,r*w,[b,'soft'],{s:low?14:24});
    if(i%2===0)k.at(x,y,z,{rx:.42,rz:.24*(i%4?1:-1)},()=>{k.hoop(0,0,0,r*1.62,r*.075,gold,{lie:true,s:34});k.hoop(0,0,0,r*1.9,r*.04,[b,'soft'],{lie:true,s:34})});else{k.at(x,y,z,{rx:-.5},()=>{k.hoop(0,0,0,r*1.5,.018,gold,{lie:true,s:30});k.ball(r*1.5,0,0,r*.22,r*.22,r*.22,[0xf4f1e6,'soft'],10)})}};
   corners.forEach((q,i)=>{const r=.58,x=q.x+q.dx*.4,z=q.z+q.dz*.4,foot=footOf(home,f,x,z,r),up=i%2?.8:1.5,a=away(q);
@@ -103,7 +103,7 @@ const looks={
    const n=low?7:15;for(let j=0;j<n;j++){const t=j/n,y=foot+.7+t*(up-foot-1.1),b=a+t*7,e=r*(1-t*.15)+.012;k.at(x+Math.sin(b)*e,y,z+Math.cos(b)*e,{ry:b},()=>k.slab(0,0,0,'star',.2+.08*(j%3),.2+.08*(j%3),.03,star,.004))}
    k.lathe(x,up-.1,z,[[r*.84,0],[r*1.3,.26],[r*1.36,.34],[r*1.2,.38],[r*.3,.42]],gold,s);for(let j=0;j<8;j++){const b=j/8*tau;k.lathe(x+Math.sin(b)*r*1.22,up+.2,z+Math.cos(b)*r*1.22,[[.05,0],[.07,.1],[0,.42]],gold,7)}
    world(x,up+.98,z,.44,i)});
-  rim.forEach(([x,y,z,dx,dz],i)=>{k.box(x,y-.12,z,dx?.1:.26,.14,dz?.1:.26,deep,.012);k.box(x+dx*.04,y+.005,z+dz*.04,dx?.12:.26,.085,dz?.12:.26,gold,.008);if(i%4===0)k.ball(x+dx*.05,y-.05,z+dz*.05,.05,.05,.05,star,8)});
+  rim.forEach(([x,y,z,dx,dz],i)=>{k.box(x,y-.12,z,dx?.1:.26,.14,dz?.1:.26,deep,.012);k.box(x+dx*.04,y+.005,z+dz*.04,dx?.12:.26,.09,dz?.12:.26,[0xffd978,'soft'],.008);if(i%4===0)k.ball(x+dx*.05,y-.05,z+dz*.05,.055,.055,.055,star,8)});
   rects.slice(0,2).forEach((q,i)=>{const [x,y,z]=middle(q,H,X,Z,Q),r=Math.min(1.6,Math.min(q.w,q.d)*.24)*(i?.6:1),up=y+r*1.55;
    k.lathe(x,y-.25,z,[[r*.95,0],[r*.8,.2],[r*.3,.34],[r*.16,.5],[r*.13,up-y-r-.05]],gold,s);
    k.ball(x,up,z,r*.34,r*.34,r*.34,star,18);for(let n=0;n<8;n++){const a=n/8*tau;k.at(x,up,z,{rz:a},()=>k.lathe(0,r*.3,0,[[r*.09,0],[0,r*(n%2?.26:.4)]],star,6))}
@@ -137,14 +137,14 @@ export const manorTiles={
   for(let j=0;j<2;j++)for(let i=0;i<2;i++){const x=i*s,y=j*s,m=[x+s/2,y+s/2],p=[[x,y],[x+s,y],[x+s,y+s],[x,y+s]];p.forEach((a,n)=>{const b=p[(n+1)%4],q=g.createLinearGradient(...m,(a[0]+b[0])/2,(a[1]+b[1])/2);q.addColorStop(0,css(inks[(i*2+j+n)%5],.95));q.addColorStop(1,css(inks[(i+j*3+n*2)%5],.8));g.fillStyle=q;g.beginPath();g.moveTo(...m);g.lineTo(...a);g.lineTo(...b);g.fill();g.strokeStyle='rgba(214,232,255,.7)';g.lineWidth=2.2;g.stroke()})}
  },
  astral(g,N,tone){
-  const q=g.createLinearGradient(0,0,N,N);q.addColorStop(0,'#17184a');q.addColorStop(.5,'#2a2370');q.addColorStop(1,'#17184a');g.fillStyle=q;g.fillRect(0,0,N,N);
+  const q=g.createLinearGradient(0,0,N,N);q.addColorStop(0,'#272570');q.addColorStop(.5,'#45399e');q.addColorStop(1,'#272570');g.fillStyle=q;g.fillRect(0,0,N,N);
   let roll=17;const rnd=()=>(roll=roll*16807%2147483647)/2147483647;
-  for(const [x,y,c] of [[60,80,'122,84,220'],[190,170,'64,130,226'],[200,40,'206,96,190']]){const p=g.createRadialGradient(x,y,0,x,y,70);p.addColorStop(0,'rgba('+c+',.5)');p.addColorStop(1,'rgba('+c+',0)');g.fillStyle=p;g.fillRect(0,0,N,N)}
-  for(let i=0;i<90;i++){g.globalAlpha=.4+rnd()*.6;g.fillStyle=['#fff','#ffe9b8','#cfe0ff'][i%3];g.beginPath();g.arc(6+rnd()*(N-12),6+rnd()*(N-12),.6+rnd()*1.7,0,7);g.fill()}g.globalAlpha=1;
-  g.strokeStyle='#e8b850';g.lineWidth=4;g.strokeRect(0,0,N,N);g.lineWidth=1.4;g.beginPath();[[40,190],[84,150],[132,166],[170,112],[222,96]].forEach(p=>g.lineTo(...p));g.stroke();
-  for(const [x,y] of [[40,190],[84,150],[132,166],[170,112],[222,96]]){g.fillStyle='#ffeeb0';g.beginPath();g.arc(x,y,4,0,7);g.fill()}
+  for(const [x,y,c] of [[60,80,'142,104,240'],[190,170,'84,154,246'],[200,40,'226,118,210']]){const p=g.createRadialGradient(x,y,0,x,y,78);p.addColorStop(0,'rgba('+c+',.58)');p.addColorStop(1,'rgba('+c+',0)');g.fillStyle=p;g.fillRect(0,0,N,N)}
+  for(let i=0;i<90;i++){g.globalAlpha=.45+rnd()*.55;g.fillStyle=['#fff','#ffe9b8','#cfe0ff'][i%3];g.beginPath();g.arc(6+rnd()*(N-12),6+rnd()*(N-12),.7+rnd()*1.8,0,7);g.fill()}g.globalAlpha=1;
+  g.strokeStyle='#ffd978';g.lineWidth=5.5;g.strokeRect(0,0,N,N);g.lineWidth=2;g.beginPath();[[40,190],[84,150],[132,166],[170,112],[222,96]].forEach(p=>g.lineTo(...p));g.stroke();
+  for(const [x,y] of [[40,190],[84,150],[132,166],[170,112],[222,96]]){g.fillStyle='#fff3c4';g.beginPath();g.arc(x,y,4.5,0,7);g.fill()}
  }
 };
-export const manorShine={royal:[.38,.16,.8],crystal:[.55,.02,.35],astral:[.22,.12],...palaceShine};
+export const manorShine={royal:[.38,.16,.8],crystal:[.55,.02,.35],astral:[.24,.14],...palaceShine};
 // Roofs that shine a little by themselves, so that the night does not swallow them.
-export const manorEmber={royal:.12,astral:.35,sea:.2,phoenix:.3};
+export const manorEmber={royal:.12,astral:.48,sea:.2,phoenix:.18};

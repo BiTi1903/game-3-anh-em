@@ -59,6 +59,7 @@ export function nestGrand(app){
  let trying=null;
  function tryManor(id){
   const m=manors[id];if(!isManor(id)||trying)return;
+  ui.scene.answer();
   app.putBack();
   shut();drop();ui.outing.cut();ui.scene.leave();ui.scene.live(false,false);trying={id,out:true,night:false};ui.shooting='try';box.classList.add('shooting');ui.scene.grid(false);
   const level=Math.max(ui.level,m.level);ui.scene.load(planFor(id,level),level);
