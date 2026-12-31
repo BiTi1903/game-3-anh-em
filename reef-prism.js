@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=e083a369bc3f';
+import * as T from './three.module.min.js?v=bbbba097ffe5';
 
 // The fish of the highest rank. Nothing here comes from the shared torsos:
 // each species has a body, fins and a kind of light of its own, so that the
@@ -39,8 +39,8 @@ const ramp=(...colors)=>{const list=colors.map(tone);return k=>flow(list,k)};
 // `small`: 0 close up, 1 on a phone, 2 for a swimmer of a crowded school.
 export function clay(small){
  const tiny=small>1;
- const P=[],N=[],C=[],I=[];
- function surface(nu,nv,at,color,{round:closed=false,both=false,flip=false}={}){
+ const P=[],N=[],C=[],I=[],K=[];
+ function surface(nu,nv,at,color,{round:closed=false,both=false,flip=false,part=both?1:2}={}){
   const base=P.length/3,cols=closed?nv:nv+1,normals=new Float32Array((nu+1)*cols*3);
   for(let i=0;i<=nu;i++)for(let j=0;j<cols;j++){
    P.push(...at(i/nu,j/nv));const c=color(i/nu,j/nv);C.push(c.r,c.g,c.b)
@@ -61,11 +61,13 @@ export function clay(small){
    N.push(normals[i]*l,normals[i+1]*l,normals[i+2]*l)
   }
   for(const f of faces)I.push(base+f);
+  while(K.length<P.length/3)K.push(part);
   if(!both)return;
   // The reverse of a thin fin, for renderers that cull it.
   const back=P.length/3,count=back-base;
   for(let i=0;i<count*3;i++){P.push(P[base*3+i]);N.push(-N[base*3+i]);C.push(C[base*3+i])}
-  for(let i=0;i<faces.length;i+=3)I.push(back+faces[i],back+faces[i+2],back+faces[i+1])
+  for(let i=0;i<faces.length;i+=3)I.push(back+faces[i],back+faces[i+2],back+faces[i+1]);
+  while(K.length<P.length/3)K.push(part)
  }
  function orb(x,y,z,a,b=a,c=a,color=gold,seg=10,turn=0){
   if(small)seg=min(seg,tiny?(max(a,b,c)>.05?6:4):max(a,b,c)>.05?7:5);
@@ -106,7 +108,7 @@ export function clay(small){
   surface(nu,nv,(u,v)=>{
    const x=from+(to-from)*u,{m,t,b,w}=shape(x),a=TAU*v,y=cos(a),z=sin(a);
    return [x,m+(y>0?t:b)*y,w*z]
-  },(u,v)=>{const a=TAU*v;return color(u,cos(a),sin(a),a)},{round:true,flip:true});
+  },(u,v)=>{const a=TAU*v;return color(u,cos(a),sin(a),a)},{round:true,flip:true,part:0});
   // Half the width of the skin at a height, to seat eyes and scales on it.
   return {shape,skin(x,y){const {m,t,b,w}=shape(x),k=(y-m)/(y>m?t:b);return w*sqrt(max(.02,1-k*k))},
    back(x){const s=shape(x);return s.m+s.t},belly(x){const s=shape(x);return s.m-s.b}}
@@ -114,7 +116,7 @@ export function clay(small){
  return {surface,orb,tube,silk,trunk,build(){
   const g=new T.BufferGeometry();
   for(const [name,list] of [['position',P],['normal',N],['color',C]])g.setAttribute(name,new T.Float32BufferAttribute(list,3));
-  g.setIndex(I);return g
+  g.setAttribute('part',new T.Float32BufferAttribute(K,1));g.setIndex(I);return g
  }}
 }
 

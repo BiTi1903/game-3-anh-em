@@ -1,7 +1,7 @@
 // The character on the lawn: turning, tapping, the picture quality and what the pet says.
-import {registerPortrait} from './art.js?v=e083a369bc3f';
-import {setPicture} from './preferences.js?v=e083a369bc3f';
-import {pictureLook} from './render.js?v=e083a369bc3f';
+import {registerPortrait} from './art.js?v=bbbba097ffe5';
+import {setPicture} from './preferences.js?v=bbbba097ffe5';
+import {pictureLook} from './render.js?v=bbbba097ffe5';
 
 export function lobbyHero(app){
  const {ui,user,$,modal,quality,drawStage,party}=app;

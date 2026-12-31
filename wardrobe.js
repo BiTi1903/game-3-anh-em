@@ -1,4 +1,4 @@
-import {options,offer,fits,fixedSlots} from './closet.js?v=e083a369bc3f';
+import {options,offer,fits,fixedSlots} from './closet.js?v=bbbba097ffe5';
 const outfits=[
 null,
 ['Không đội','Mầm non','Vòng thiên sứ','Vương miện cổ'],

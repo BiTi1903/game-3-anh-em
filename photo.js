@@ -1,17 +1,17 @@
-import {photoURL,releasePhoto} from './photo-export.js?v=e083a369bc3f';
-import {fashionScene,sceneImage} from './fashion-scenes.js?v=e083a369bc3f';
-import {present} from './frame-meter.js?v=e083a369bc3f';
-import {frameBudget} from './frame-budget.js?v=e083a369bc3f';
-import {hold,portraitMotion} from './photo-hold.js?v=e083a369bc3f';
-import {photoBook,dishName} from './dish-reward.js?v=e083a369bc3f';
-import {cleanLook} from './closet.js?v=e083a369bc3f';
-import * as T from './three.module.min.js?v=e083a369bc3f';
-import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=e083a369bc3f';
-import {rendererFor,lowPower,highRefreshCap,ownPace} from './render.js?v=e083a369bc3f';
-import {printer} from './unity-view.js?v=e083a369bc3f';
-import {names} from './art.js?v=e083a369bc3f';
-import {options,offer} from './closet.js?v=e083a369bc3f';
-import {pictureChoices,propArt,angleArt,swatch} from './picture-choices.js?v=e083a369bc3f';
+import {photoURL,releasePhoto} from './photo-export.js?v=bbbba097ffe5';
+import {fashionScene,sceneImage} from './fashion-scenes.js?v=bbbba097ffe5';
+import {present} from './frame-meter.js?v=bbbba097ffe5';
+import {frameBudget} from './frame-budget.js?v=bbbba097ffe5';
+import {hold,portraitMotion} from './photo-hold.js?v=bbbba097ffe5';
+import {photoBook,dishName} from './dish-reward.js?v=bbbba097ffe5';
+import {cleanLook} from './closet.js?v=bbbba097ffe5';
+import * as T from './three.module.min.js?v=bbbba097ffe5';
+import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=bbbba097ffe5';
+import {rendererFor,lowPower,highRefreshCap,ownPace} from './render.js?v=bbbba097ffe5';
+import {printer} from './unity-view.js?v=bbbba097ffe5';
+import {names} from './art.js?v=bbbba097ffe5';
+import {options,offer} from './closet.js?v=bbbba097ffe5';
+import {pictureChoices,propArt,angleArt,swatch} from './picture-choices.js?v=bbbba097ffe5';
 const backgrounds=[
  ['Kẹo bông','#f4abd2','#fff1d6','#a13261'],['Biển xanh','#77d1ff','#c8fff6','#086590'],
  ['Đêm sao','#221458','#925ba6','#442483'],['Bơ sữa','#80d2a1','#f4ffbe','#156049'],

@@ -1,7 +1,7 @@
 // The three mythical Tele effects, dearer than the masterpieces: a fox with nine tails, a
 // sky full of swords and a clock that turns time back. Same units and the same rules as in
 // nest-portals-grand.js: everything lies level around the player, fine drawing baked once.
-import {bake,chance,clamp,drop,glow,glowOf,mix,out,pi,star,step,tau,tools} from './nest-portals-kit.js?v=e083a369bc3f';
+import {bake,chance,clamp,drop,glow,glowOf,mix,out,pi,star,step,tau,tools} from './nest-portals-kit.js?v=bbbba097ffe5';
 // See `grand` in nest-portals-grand.js.
 export const myths={foxfire:{long:5200,leave:2450,land:1400},swords:{long:5600,leave:2600,land:1690},chronos:{long:6000,leave:2800,land:1800}};
 const shapeOn=c=>(points,fill,line,w=1)=>{c.beginPath();points.forEach((p,i)=>{if(!i)c.moveTo(...p);else if(p.length===2)c.lineTo(...p);else if(p.length===4)c.quadraticCurveTo(...p);else c.bezierCurveTo(...p)});c.closePath();c.fillStyle=fill;c.fill();if(line){c.lineWidth=w;c.strokeStyle=line;c.stroke()}};

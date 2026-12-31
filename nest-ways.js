@@ -1,7 +1,7 @@
-import {items,roofs} from './nest-data.js?v=e083a369bc3f';
-import {lotOf,cell,isDoor,footprint,covers,kindAt} from './nest-rules.js?v=e083a369bc3f';
-import {frontAt,planted,rooted} from './nest-fronts.js?v=e083a369bc3f';
-import {middle,onLand,pathAt,side,spot,spotAt} from './nest-paths.js?v=e083a369bc3f';
+import {items,roofs} from './nest-data.js?v=bbbba097ffe5';
+import {lotOf,cell,isDoor,footprint,covers,kindAt} from './nest-rules.js?v=bbbba097ffe5';
+import {frontAt,planted,rooted} from './nest-fronts.js?v=bbbba097ffe5';
+import {middle,onLand,pathAt,side,spot,spotAt} from './nest-paths.js?v=bbbba097ffe5';
 // Where the yard of a home stays green and where the way from the jetty to its front
 // door runs. The way is only looked at: it goes around whatever the player has put
 // down and never takes a spot from anything.

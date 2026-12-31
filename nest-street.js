@@ -1,19 +1,19 @@
-import * as T from './three.module.min.js?v=e083a369bc3f';
-import {bridges,items,isStair,rideSpeed} from './nest-data.js?v=e083a369bc3f';
-import {vehicleAt} from './nest-seats.js?v=e083a369bc3f';
-import {kit} from './nest-kit.js?v=e083a369bc3f';
-import {model} from './nest-models.js?v=e083a369bc3f';
-import {bodyOf} from './nest-motion.js?v=e083a369bc3f';
-import {islandSteps,buildFloor,buildWalls,buildRoof,lampPicture,dayPicture,tallRule,wallSides,freeGroup} from './nest-build.js?v=e083a369bc3f';
-import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=e083a369bc3f';
-import {leafy,roofPicture} from './nest-sky.js?v=e083a369bc3f';
-import {loadClay} from './nest-sculpt.js?v=e083a369bc3f';
-import {dimmed,flood,isDark} from './nest-dusk.js?v=e083a369bc3f';
-import {buildMeadow,yardGlow} from './nest-meadow.js?v=e083a369bc3f';
-import {deeper} from './nest-fronts.js?v=e083a369bc3f';
-import {cornerMesh} from './nest-season.js?v=e083a369bc3f';
-import {stageOf} from './nest-finds.js?v=e083a369bc3f';
-import {sips} from './nest-loading.js?v=e083a369bc3f';
+import * as T from './three.module.min.js?v=bbbba097ffe5';
+import {bridges,items,isStair,rideSpeed} from './nest-data.js?v=bbbba097ffe5';
+import {vehicleAt} from './nest-seats.js?v=bbbba097ffe5';
+import {kit} from './nest-kit.js?v=bbbba097ffe5';
+import {model} from './nest-models.js?v=bbbba097ffe5';
+import {bodyOf} from './nest-motion.js?v=bbbba097ffe5';
+import {islandSteps,buildFloor,buildWalls,buildRoof,lampPicture,dayPicture,tallRule,wallSides,freeGroup} from './nest-build.js?v=bbbba097ffe5';
+import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=bbbba097ffe5';
+import {leafy,roofPicture} from './nest-sky.js?v=bbbba097ffe5';
+import {loadClay} from './nest-sculpt.js?v=bbbba097ffe5';
+import {dimmed,flood,isDark} from './nest-dusk.js?v=bbbba097ffe5';
+import {buildMeadow,yardGlow} from './nest-meadow.js?v=bbbba097ffe5';
+import {deeper} from './nest-fronts.js?v=bbbba097ffe5';
+import {cornerMesh} from './nest-season.js?v=bbbba097ffe5';
+import {stageOf} from './nest-finds.js?v=bbbba097ffe5';
+import {sips} from './nest-loading.js?v=bbbba097ffe5';
 // The islands beside a home and the bridges that lead to them. A home stands in
 // the middle of its own world, so a player who crosses is moved, together with
 // the camera, by the distance between the two homes and never notices.

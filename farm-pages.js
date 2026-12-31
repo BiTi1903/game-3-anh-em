@@ -1,16 +1,17 @@
 // Which page is on screen: tabs, the way back and drawing the current page.
-import {brief,money} from './format.js?v=e083a369bc3f';
-import {serverNow} from './clock.js?v=e083a369bc3f';
-import {withIcons} from './resources.js?v=e083a369bc3f';
-import {gates,homeFor,pointsText,tasks,unlockedIsland} from './farm.js?v=e083a369bc3f';
-import {alignResidents,updateCare} from './resident-rail.js?v=e083a369bc3f';
-import {site} from './site.js?v=e083a369bc3f';
-import {places} from './places.js?v=e083a369bc3f';
-import {lockTool} from './play-guide.js?v=e083a369bc3f';
-import {isNear,lockText} from './journey.js?v=e083a369bc3f';
-import {doorPoints} from './door-needs.js?v=e083a369bc3f';
-import {mountMap} from './cloud-map.js?v=e083a369bc3f';
-import {tabs} from './farm-shared.js?v=e083a369bc3f';
+import {brief,money} from './format.js?v=bbbba097ffe5';
+import {serverNow} from './clock.js?v=bbbba097ffe5';
+import {withIcons} from './resources.js?v=bbbba097ffe5';
+import {gates,homeFor,pointsText,tasks,unlockedIsland} from './farm.js?v=bbbba097ffe5';
+import {alignResidents,updateCare} from './resident-rail.js?v=bbbba097ffe5';
+import {site} from './site.js?v=bbbba097ffe5';
+import {places} from './places.js?v=bbbba097ffe5';
+import {lockTool} from './play-guide.js?v=bbbba097ffe5';
+import {isNear,lockText} from './journey.js?v=bbbba097ffe5';
+import {doorPoints} from './door-needs.js?v=bbbba097ffe5';
+import {mountMap} from './cloud-map.js?v=bbbba097ffe5';
+import {mapSea} from './cloud-map-sea.js?v=bbbba097ffe5';
+import {tabs} from './farm-shared.js?v=bbbba097ffe5';
 
 export function farmPages(app){
  const {
@@ -157,6 +158,8 @@ export function farmPages(app){
     warmMap()
    }
   }
+  const chart=page.querySelector('.skyChart');
+  if(chart)(ui.sea??=mapSea()).show(chart);else{ui.sea?.close();ui.sea=null}
   const filters=page.querySelector('.petFilters'),filter=filters?.children[ui.petFilter];
   // The chosen filter stays in sight after a tap and on the way back to the book.
   if(filter)filters.scrollLeft=filter.offsetLeft-filters.offsetLeft-(filters.clientWidth-filter.offsetWidth)/2;

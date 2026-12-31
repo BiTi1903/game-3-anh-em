@@ -1,9 +1,9 @@
 // Pet island rules: island levels, buildings, shifts, trips and what each of them pays.
-import {serverNow} from './clock.js?v=e083a369bc3f';
-import {talent,traits} from './pet-traits.js?v=e083a369bc3f';
-import {numbers} from './numbers.js?v=e083a369bc3f';
-import {habitats,work,builds,mastery} from './farm-numbers.js?v=e083a369bc3f';
-import {dragons,bondStep} from './farm-rules-pets.js?v=e083a369bc3f';
+import {serverNow} from './clock.js?v=bbbba097ffe5';
+import {talent,traits} from './pet-traits.js?v=bbbba097ffe5';
+import {numbers} from './numbers.js?v=bbbba097ffe5';
+import {habitats,work,builds,mastery} from './farm-numbers.js?v=bbbba097ffe5';
+import {dragons,bondStep} from './farm-rules-pets.js?v=bbbba097ffe5';
 
 export function routeSeconds(seconds,skill){
  const pct=skill?.kind==='expedition'?skill.value:0;

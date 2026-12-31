@@ -1,4 +1,4 @@
-import {hasCoreLook} from './outfit-sets.js?v=e083a369bc3f';
+import {hasCoreLook} from './outfit-sets.js?v=bbbba097ffe5';
 
 // Signature art takes precedence over the shared theme of a complete outfit.
 const locations=new Map([

@@ -1,11 +1,11 @@
-import * as T from './three.module.min.js?v=e083a369bc3f';
-import {kit} from './nest-kit.js?v=e083a369bc3f';
-import {jellies as school,rays} from './nest-drifters.js?v=e083a369bc3f';
-import {dolphins} from './nest-dolphins.js?v=e083a369bc3f';
-import {rift} from './nest-rift.js?v=e083a369bc3f';
-import {serverNow} from './clock.js?v=e083a369bc3f';
-import {chance,courseOf} from './nest-weather.js?v=e083a369bc3f';
-import {depthAt,flyway,foreOf,steady} from './nest-flyway.js?v=e083a369bc3f';
+import * as T from './three.module.min.js?v=bbbba097ffe5';
+import {kit} from './nest-kit.js?v=bbbba097ffe5';
+import {jellies as school,rays} from './nest-drifters.js?v=bbbba097ffe5';
+import {dolphins} from './nest-dolphins.js?v=bbbba097ffe5';
+import {rift} from './nest-rift.js?v=bbbba097ffe5';
+import {serverNow} from './clock.js?v=bbbba097ffe5';
+import {chance,courseOf} from './nest-weather.js?v=bbbba097ffe5';
+import {depthAt,flyway,foreOf,steady} from './nest-flyway.js?v=bbbba097ffe5';
 // Sky swimmers drift well beyond the lots. The clock and origin are shared
 // with the river, independent of the viewer's camera.
 const tau=Math.PI*2,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
