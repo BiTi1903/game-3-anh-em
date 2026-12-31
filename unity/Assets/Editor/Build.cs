@@ -52,6 +52,10 @@ public static class Build
             PlayerSettings.Android.autoRotationBehavior = AndroidAutoRotationBehavior.User;
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false); PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3 }); PlayerSettings.openGLRequireES31 = true;
             PlayerSettings.SplashScreen.show = false;
+            // Drawing has a thread of its own and memory is tidied in small steps. Frame pacing stays off: with a wanted number of
+            // pictures it makes the pace of phones with a changing screen worse, and App keeps the rhythm itself.
+            PlayerSettings.SetMobileMTRendering(NamedBuildTarget.Android, true); PlayerSettings.gcIncremental = true; PlayerSettings.Android.optimizedFramePacing = false;
+            Debug.Log($"Rhythm: own thread to draw {PlayerSettings.GetMobileMTRendering(NamedBuildTarget.Android)}, memory in steps {PlayerSettings.gcIncremental}, frame pacing {PlayerSettings.Android.optimizedFramePacing}");
             EditorUserBuildSettings.buildAppBundle = path.EndsWith(".aab");
             // What Gradle downloads stays in Library, which the workflow keeps. Its server turns away who asks too much: once more, then.
             Environment.SetEnvironmentVariable("GRADLE_USER_HOME", Path.GetFullPath("Library/GradleHome"));

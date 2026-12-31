@@ -11,7 +11,8 @@ using UnityEngine.Rendering;
 public ref struct Reader
 {
     ReadOnlySpan<byte> all; int at;
-    public Reader(ReadOnlySpan<byte> bytes) { all = bytes; at = 0; }
+    public Reader(ReadOnlySpan<byte> bytes, int from = 0) { all = bytes; at = from; }
+    public int At => at;
     public bool More => at < all.Length;
     public int Peek => MemoryMarshal.Read<int>(all.Slice(at));
     public int Int() { int v = MemoryMarshal.Read<int>(all.Slice(at)); at += 4; return v; }
@@ -30,6 +31,8 @@ public abstract class Kept { public virtual void Drop() { } }
 public sealed class Picture : Kept
 {
     public Texture texture; public bool own; public int width, height;
+    /** Where the dots are that the painter of the page has lent: see Page.Lent. */
+    public static Func<int, Page.Lent> lender;
 
     // Some rows of a list of places or bones have changed.
     public static void Rows(ref Reader r, Dictionary<int, Kept> all)
@@ -41,7 +44,8 @@ public sealed class Picture : Kept
 
     public static void Read(ref Reader r, Dictionary<int, Kept> all)
     {
-        int id = r.Int(), w = r.Int(), h = r.Int(), kind = r.Int(), marks = r.Int(); var data = r.Bytes();
+        int id = r.Int(), w = r.Int(), h = r.Int(), kind = r.Int(), marks = r.Int(); var data = r.Bytes(); Page.Lent lent = default;
+        if (kind == 6) { lent = lender(MemoryMarshal.Read<int>(data)); unsafe { data = new ReadOnlySpan<byte>((void*)lent.dots, lent.size); } kind = 1; }
         var had = all.TryGetValue(id, out Kept k) ? (Picture)k : null; had ??= new Picture();
         all[id] = had;
         bool srgb = (marks & 1) != 0, flip = (marks & 2) != 0, small = (marks & 16) != 0;
@@ -78,6 +82,7 @@ public sealed class Picture : Kept
             else data.Slice(0, h * row).CopyTo(to.AsSpan());
             t.Apply(true, still);
         }
+        if (lent.dots != IntPtr.Zero) Marshal.FreeHGlobal(lent.dots);
         if (had.texture == null) had.texture = Texture2D.blackTexture;
         had.width = w; had.height = h;
         if (had.texture != Texture2D.blackTexture)

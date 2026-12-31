@@ -14,7 +14,7 @@ using SkiaSharp;
 // What the page asks for and has to wait for: pictures, answers from the net and open lines.
 public sealed partial class Page {
     void Load(int id, string name, byte[] data) {
-        void Make(byte[] d) { var im = d == null ? null : Decode(d); if (im == null) { Tell(5, id, "0,0,0"); return; } var n = Interlocked.Increment(ref pictureNames); var p = new Picture { id = n, data = d, image = im, width = im.Width, height = im.Height }; Draw(() => { p.used = ++clock; pictures[n] = p; Trim(p); }); Tell(5, id, n + "," + p.width + "," + p.height); }
+        void Make(byte[] d) { var im = d == null ? null : Decode(d); if (im == null) { Tell(5, id, "0,0,0"); return; } var n = Interlocked.Increment(ref pictureNames); var p = new Picture { id = n, data = d, image = im, less = Halves(im), width = im.Width, height = im.Height }; Draw(() => { p.used = Interlocked.Increment(ref clock); pictures[n] = p; Trim(p); }); Tell(5, id, n + "," + p.width + "," + p.height); }
         Task.Run(async () => { try { if (data == null) { data = host.File(name); if (data == null && name.StartsWith("http")) data = await http.GetByteArrayAsync(name); } if (data == null) host.Say("no picture " + name, true); Make(data); } catch (Exception e) { host.Say("picture " + name + " " + e.Message, true); Tell(5, id, "0,0,0"); } });
     }
 

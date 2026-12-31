@@ -15,10 +15,10 @@ Sửa game web thì app chưa đổi: phải build lại app thì luật mới m
 
 ## Tệp nào làm gì
 - `page/`: phần thay cho trình duyệt, viết bằng JavaScript. `node.js` cây thẻ, `select.js` và `style.js` đọc CSS, `layout.js` xếp chỗ, `paint.js` tô, `touch.js` ngón tay và cuộn, `move.js` chuyển động, `sound.js` âm thanh, `web.js` mạng và lưu.
-- `Assets/Engine/`: phần C# không dính tới Unity. `Script.cs` gọi V8, `Page.cs` nối trang với máy, `Letters.cs` và `Brush.cs` tô bằng Skia, `Easel.cs` chia màn hình thành ô và chỉ tô ô đã đổi, `Band.cs` trộn âm thanh, `Net.cs` mạng.
+- `Assets/Engine/`: phần C# không dính tới Unity. `Script.cs` gọi V8, `Page.cs` nối trang với máy, `Letters.cs` và `Brush.cs` tô bằng Skia, `Easel.cs` chia màn hình thành ô và chỉ tô ô đã đổi, `Rhythm.cs` giữ nhịp hình, `Band.cs` trộn âm thanh, `Net.cs` mạng.
 - `Assets/Game/`: phần của Unity. `App.cs` mở app và ghép hình, `Painter.cs` và `Parts.cs` vẽ 3D theo tin của `public/unity-view.js`, `Phone.cs` gọi điện thoại, `Bag.cs` đọc tệp trong app, `Mixer.cs` loa.
 - `Assets/Plugins/Android/GameActivity.java`: ngón tay, bàn phím, nút trở về, chia sẻ, lưu ảnh.
-- `desk/`: chạy cả trang trên máy tính không cần Unity: `desk play <game> <trang> <bước.js> <thư mục ảnh>`. Phần 3D ở đây vẽ bằng bộ xử lý nên thô.
+- `desk/`: chạy cả trang trên máy tính không cần Unity: `desk play <game> <trang> <bước.js> <thư mục ảnh>`. Phần 3D ở đây vẽ bằng bộ xử lý nên thô. Đo tốc độ: `PAINT=8` cho bút vẽ chạy luồng riêng như app và in lần tô lâu hơn 8 ms, `HANDS=3` là số nhân tô, `FLAGS="--prof"` ghi lại V8.
 
 ## Thử
 - Commit có chữ `[look]`: Unity mở app ngay lúc build, tự chơi theo `look.mjs`, in ảnh ra nhật ký.

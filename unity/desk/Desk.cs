@@ -46,19 +46,29 @@ static class Desk {
         public override void Type(int how, string t, int a, int b, string k, int m, string e, string h) => Console.Error.WriteLine($"  keyboard {how} {k} '{t}'");
     }
     static void Play(string[] a) {
+        if (Environment.GetEnvironmentVariable("FLAGS") is string flags) Script.Flags(flags); // FLAGS="--prof --logfile=v8.log" and then `node --prof-process v8.log`
         var h = new Home { game = a[1], page = a[2], keep = Environment.GetEnvironmentVariable("KEEP") }; if (Environment.GetEnvironmentVariable("RECORD") is string rec) h.record = new BinaryWriter(File.Create(rec));
         if (Environment.GetEnvironmentVariable("SOUND") is string snd) { var band = h.band = new Band(48000) { Decode = Mp3 }; var raw = File.Create(snd); new System.Threading.Thread(() => { var t = Stopwatch.StartNew(); long n = 0; var part = new float[1024]; var b = new byte[4096]; for (;;) { if (n > t.Elapsed.TotalSeconds * 48000 + 960) { System.Threading.Thread.Sleep(3); continue; } Array.Clear(part, 0, 1024); band.Fill(part, 2); n += 512; Buffer.BlockCopy(part, 0, b, 0, 4096); raw.Write(b, 0, 4096); raw.Flush(); } }) { IsBackground = true }.Start(); } var into = a.Length > 4 ? a[4] : "."; Directory.CreateDirectory(into); var done = false; int w = 412, ht = 915; float ratio = 2;
-        var p = new Page(h) { Origin = "https://biti1903.github.io" }; var easel = new Easel(p.glass); double load = 0, frames = 0; var clock = Stopwatch.StartNew();
-        h.asked = (what, x, y, z) => { var q = x.Split('|'); if (what == "copy" && q[0] == "desk-shot") { Shot(easel, Path.Combine(into, q[1] + ".png"), w, ht, ratio); } else if (what == "copy" && q[0] == "desk-end") done = true; else if (what == "copy" && q[0] == "desk-size") { w = int.Parse(q[1]); ht = int.Parse(q[2]); ratio = float.Parse(q[3]); p.Tell(7, 0, $"{{\"w\":{w},\"h\":{ht},\"ratio\":{ratio}}}"); } else if (what == "copy" && q[0] == "desk-tell") p.Tell(int.Parse(q[1]), int.Parse(q[2]), string.Join("|", q.Skip(3))); else Console.Error.WriteLine($"  ask {what} {x}"); };
+        var p = new Page(h) { Origin = "https://biti1903.github.io" }; var easel = new Easel(p.glass, int.Parse(Environment.GetEnvironmentVariable("HANDS") ?? "1")); double load = 0, frames = 0; var clock = Stopwatch.StartNew();
+        h.asked = (what, x, y, z) => { var q = x.Split('|'); if (what == "copy" && q[0] == "desk-shot") { p.DrawNow(() => Shot(easel, Path.Combine(into, q[1] + ".png"), w, ht, ratio)); } else if (what == "copy" && q[0] == "desk-end") done = true; else if (what == "copy" && q[0] == "desk-size") { w = int.Parse(q[1]); ht = int.Parse(q[2]); ratio = float.Parse(q[3]); p.Tell(7, 0, $"{{\"w\":{w},\"h\":{ht},\"ratio\":{ratio}}}"); } else if (what == "copy" && q[0] == "desk-tell") p.Tell(int.Parse(q[1]), int.Parse(q[2]), string.Join("|", q.Skip(3))); else Console.Error.WriteLine($"  ask {what} {x}"); };
         var steps = File.ReadAllText(a[3]); var m = System.Text.RegularExpressions.Regex.Match(steps, @"^//\s*(\d+)x(\d+)(?:@([\d.]+))?\s*(\S*)"); var search = "?may=1"; if (m.Success) { w = int.Parse(m.Groups[1].Value); ht = int.Parse(m.Groups[2].Value); if (m.Groups[3].Value != "") ratio = float.Parse(m.Groups[3].Value); if (m.Groups[4].Value != "") search = m.Groups[4].Value; }
         p.Run(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "steps.js")), "steps.js"); p.Run("(async()=>{try{await(" + "async()=>{" + steps + "\n})()}catch(x){console.error('steps',x)}__copy('desk-end')})()", Path.GetFileName(a[3]));
+        // PAINT: paint after every picture as the app does, and say what took long
+        var due_ = false; double brushed = 0, longest = 0; var strokes = Environment.GetEnvironmentVariable("PAINT") is string pt ? double.Parse(pt) : 0; 
+        // The painter has a thread of its own, as in the app: the game goes on while it paints.
+        var bench = new System.Collections.Concurrent.ConcurrentQueue<Action>(); var ring = new System.Threading.AutoResetEvent(false);
+        if (strokes > 0) {
+            p.Ordered = () => due_ = true; p.Draw = f => { bench.Enqueue(f); ring.Set(); }; p.DrawNow = f => { using (var end = new System.Threading.ManualResetEventSlim()) { bench.Enqueue(() => { try { f(); } finally { end.Set(); } }); ring.Set(); end.Wait(); } };
+            new System.Threading.Thread(() => { while (!done) { while (bench.TryDequeue(out var f)) f(); if (due_) Lay(); else ring.WaitOne(200); } }) { IsBackground = true, Name = "Brush" }.Start();
+        }
+        void Lay() { if (!due_) return; due_ = false; easel.width = (int)Math.Round(w * ratio); easel.height = (int)Math.Round(ht * ratio); easel.ratio = ratio; var t0 = p.Now; var was = easel.painted; var s = easel.Paint(); var ms = p.Now - t0; foreach (var f in s.fresh) { (f.cell.shown as SKImage)?.Dispose(); f.cell.shown = SKImage.FromPixelCopy(new SKImageInfo(Easel.Size, Easel.Size, SKColorType.Rgba8888, SKAlphaType.Premul), f.dots, Easel.Size * 4); easel.Back(f.dots); } brushed += ms; longest = Math.Max(longest, ms); if (ms > strokes) Console.Error.WriteLine($"  P {ms:F0} ms for {easel.painted - was} squares, {s.quads.Count} in sight"); }
         p.Open($"{{\"site\":\"https://biti1903.github.io/game-3-anh-em/\",\"api\":\"{Environment.GetEnvironmentVariable("API") ?? "http://127.0.0.1:9"}\",\"search\":\"{search}\",\"w\":{w},\"h\":{ht},\"ratio\":{ratio},\"env\":{{}}}}");
         double next = p.Now;
         while (!done) {
             var now = p.Now; var due = p.wants && now >= next; if (due) { next = Math.Max(next + 16.667, now); frames++; } var t = p.Now; var sleep = p.Turn(due ? now : -1, 2000); load += p.Now - t;
             if (p.wants) sleep = Math.Min(sleep, Math.Max(0, next - p.Now)); if (sleep >= 1) p.bell.WaitOne((int)Math.Min(sleep, 200)); if (clock.Elapsed.TotalSeconds > 170) { Console.Error.WriteLine("too long"); break; }
         }
-        Console.Error.WriteLine($"{clock.Elapsed.TotalSeconds:F1} s, busy {load / 1000:F1} s, {frames} pictures, {h.messages / 1e6:F1} MB for the painter"); p.Dispose();
+        Console.Error.WriteLine($"{clock.Elapsed.TotalSeconds:F1} s, busy {load / 1000:F1} s, {frames} pictures, {h.messages / 1e6:F1} MB for the painter"); if (strokes > 0) Console.Error.WriteLine($"painting {brushed / 1000:F1} s, longest {longest:F0} ms"); p.Dispose();
     }
     static (float[], int, int) Mp3(byte[] d) { using (var f = new NLayer.MpegFile(new MemoryStream(d))) { var o = new List<float>(); var b = new float[8192]; for (int k; (k = f.ReadSamples(b, 0, b.Length)) > 0;) o.AddRange(new ArraySegment<float>(b, 0, k)); return (o.ToArray(), f.Channels, f.SampleRate); } }
     // `desk sound <game> <page> <script.js> <out.raw> <seconds>`: what a script plays, as plain numbers. The script gets `ctx`.
@@ -79,7 +89,7 @@ static class Desk {
         s.Add("__font", (ref Script.Call c) => c.Return(letters.Find(c.Text(0), c.Int(1), c.Int(2), c.Yes(3))));
         s.Add("__fontSize", (ref Script.Call c) => { letters.Size(c.Int(0), out var u, out var d, out var g, out var x); var p = (double*)c.Bytes(1, out _); p[0] = u; p[1] = d; p[2] = g; p[3] = x; });
         s.Add("__wide", (ref Script.Call c) => c.Return(letters.Wide(c.Int(0), c.Text(1))));
-        var pictures = new Dictionary<int, SKImage>(); var brush = new Brush(letters, id => pictures.TryGetValue(id, out var im) ? im : null); var glass = new Glass(brush); var easel = new Easel(glass);
+        var pictures = new Dictionary<int, SKImage>(); var brush = new Brush(letters, (id, half) => half > 0 ? null : pictures.TryGetValue(id, out var im) ? im : null); var glass = new Glass(brush); var easel = new Easel(glass);
         s.Add("__image", (ref Script.Call c) => { var d = Asset(c.Text(0)); if (d == null) { c.Return(""); return; } var im = SKImage.FromEncodedData(d); if (im == null) { c.Return(""); return; } pictures[pictures.Count + 1] = im; c.Return(pictures.Count + "," + im.Width + "," + im.Height); });
         s.Add("__draw", (ref Script.Call c) => { var p = (int*)c.Bytes(0, out _); glass.Take(p, c.Int(1)); });
         s.Add("__order", (ref Script.Call c) => { var p = (int*)c.Bytes(0, out _); glass.Order(p, c.Int(1)); });

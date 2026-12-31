@@ -29,7 +29,7 @@ public sealed unsafe partial class Page : IDisposable {
         public virtual string Keep => null;                                 // the file everything the game remembers is kept in
         public virtual Band Band => null;                                    // the loudspeaker, if there is one
     }
-    public sealed class Picture { public int id; public byte[] data; public SKImage image; public long used; public int width, height; }
+    public sealed class Picture { public int id; public byte[] data; public SKImage image; public SKImage[] less; public long used; public int width, height; }
 
     readonly Script script = new Script(); readonly Script.Door door; public readonly Host host;
     public readonly Letters letters = new Letters(); public readonly Brush brush; public readonly Glass glass;
@@ -39,6 +39,11 @@ public sealed unsafe partial class Page : IDisposable {
     public Action<Action> Draw = f => f();       // hands work over to the thread that draws
     public Action<Action> DrawNow = f => f();    // the same, and waits for it
     public Action Ordered = () => { };           // everything has its place: a new picture may be painted, said by the thread that draws
+    // A sheet that a 3D view shows. The game does not wait for its dots, as it has to when it reads them itself: the painter
+    // hands them on, and what the game says next to the 3D views waits there until they have come.
+    public struct Lent { public IntPtr dots; public int size; }
+    readonly ConcurrentDictionary<int, Lent> lent = new ConcurrentDictionary<int, Lent>(); volatile int lentDone; public int Lends { get; private set; }
+    public bool Came(int n) => lentDone >= n; public Lent Borrow(int n) => lent.TryRemove(n, out var l) ? l : default;
     public double Now => time.Elapsed.TotalMilliseconds;
     bool closed;
 
@@ -59,9 +64,12 @@ public sealed unsafe partial class Page : IDisposable {
         Add("__draw", (ref Script.Call c) => { var w = Words(ref c, out var n); Draw(() => { fixed (int* p = w) glass.Take(p, n); Free(w); }); });
         Add("__order", (ref Script.Call c) => { var w = Words(ref c, out var n); Draw(() => { fixed (int* p = w) glass.Order(p, n); Free(w); Ordered(); }); });
         Add("__dots", (ref Script.Call c) => { int id = c.Int(0), x = c.Int(1), y = c.Int(2), w = c.Int(3), h = c.Int(4); var to = c.Bytes(5, out _); DrawNow(() => { var s = brush.Get(id); if (s != null) brush.Read(s, x, y, w, h, to); }); });
+        Add("__lend", (ref Script.Call c) => {
+            int id = c.Int(0), w = c.Int(1), h = c.Int(2), n = ++Lends; Draw(() => { var l = new Lent { size = w * h * 4 }; l.dots = System.Runtime.InteropServices.Marshal.AllocHGlobal(l.size); try { var s = brush.Get(id); if (s != null) brush.Read(s, 0, 0, w, h, (byte*)l.dots); else new Span<byte>((void*)l.dots, l.size).Clear(); } finally { lent[n] = l; lentDone = n; } }); c.Return(n);
+        });
         Add("__pack", (ref Script.Call c) => { int id = c.Int(0), kind = c.Int(1), q = c.Int(2); byte[] back = null; DrawNow(() => { var s = brush.Get(id); if (s != null) using (var d = s.Picture().Encode(kind == 1 ? SKEncodedImageFormat.Jpeg : kind == 2 ? SKEncodedImageFormat.Webp : SKEncodedImageFormat.Png, q)) back = d.ToArray(); }); c.Return(back ?? new byte[0]); });
         Add("__picture", (ref Script.Call c) => { var id = c.Int(0); var name = c.Text(1); var data = c.Count > 2 ? c.Copy(2) : null; if (data != null && data.Length == 0) data = null; Load(id, name, data); });
-        Add("__forget", (ref Script.Call c) => { if (pictures.TryRemove(c.Int(0), out var p)) Draw(() => { p.image?.Dispose(); p.image = null; }); });
+        Add("__forget", (ref Script.Call c) => { if (pictures.TryRemove(c.Int(0), out var p)) Draw(() => { Toss(p); }); });
         // ---- kept on the phone
         Read(); Add("__kept", (ref Script.Call c) => c.Return(Json(kept)));
         Add("__keep", (ref Script.Call c) => { var k = c.Text(0); if (c.Nothing(1)) kept.Remove(k); else kept[k] = c.Text(1); keptChanged = true; });
@@ -119,18 +127,30 @@ public sealed unsafe partial class Page : IDisposable {
     }
     public void Tidy() => script.Tidy();
     public void Rest(double seconds) => script.Rest(seconds);
-    public void Dispose() { if (closed) return; closed = true; Write(); foreach (var l in lines.Values) l.stop.Cancel(); foreach (var g in going.Values) g.Cancel(); }
+    public void Dispose() { if (closed) return; closed = true; Write(); foreach (var l in lines.Values) l.stop.Cancel(); foreach (var g in going.Values) g.Cancel(); foreach (var n in lent.Keys) if (lent.TryRemove(n, out var l)) System.Runtime.InteropServices.Marshal.FreeHGlobal(l.dots); }
 
     // ---- pictures
-    SKImage Shown(int id) {
-        if (!pictures.TryGetValue(id, out var p)) return null; p.used = ++clock;
-        if (p.image == null && p.data != null) { p.image = Decode(p.data); Trim(p); }
-        return p.image;
+    // A picture, or the same one made half as large again and again. Several threads may paint and ask at once, so nothing
+    // is given back while they do: `Trim` waits for the next stroke that runs alone.
+    SKImage Shown(int id, int half) {
+        if (!pictures.TryGetValue(id, out var p)) return null; p.used = Interlocked.Increment(ref clock);
+        if (p.image == null && p.data != null) lock (p) if (p.image == null) { var im = Decode(p.data); if (im != null) { p.less = Halves(im); p.image = im; Draw(() => Trim(p)); } }
+        return half <= 0 || p.less == null || p.less.Length == 0 ? p.image : p.less[Math.Min(half, p.less.Length) - 1];
+    }
+    static void Toss(Picture p) { p.image?.Dispose(); if (p.less != null) foreach (var l in p.less) l.Dispose(); p.image = null; p.less = null; }
+    // Made where pictures are unpacked, away from the thread that paints: a large picture shown small would hold that up.
+    static SKImage[] Halves(SKImage im) {
+        var l = new List<SKImage>(); var from = im; if (Math.Max(im.Width, im.Height) <= 64) return null;
+        using (var p = new SKPaint { BlendMode = SKBlendMode.Src }) while (Math.Max(from.Width, from.Height) > 24 && Math.Min(from.Width, from.Height) > 1) {
+            var b = new SKBitmap(new SKImageInfo(Math.Max(1, from.Width / 2), Math.Max(1, from.Height / 2), SKColorType.Rgba8888, SKAlphaType.Premul)); using (var c = new SKCanvas(b)) { c.DrawImage(from, new SKRect(0, 0, from.Width, from.Height), new SKRect(0, 0, b.Width, b.Height), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None), p); c.Flush(); }
+            b.SetImmutable(); l.Add(from = SKImage.FromBitmap(b));
+        }
+        return l.ToArray();
     }
     static SKImage Decode(byte[] d) { using (var data = SKData.CreateCopy(d)) using (var codec = SKCodec.Create(data)) { if (codec == null) return null; var info = new SKImageInfo(codec.Info.Width, codec.Info.Height, SKColorType.Rgba8888, SKAlphaType.Premul); var b = new SKBitmap(info); var r = codec.GetPixels(info, b.GetPixels()); if (r != SKCodecResult.Success && r != SKCodecResult.IncompleteInput) { b.Dispose(); return null; } b.SetImmutable(); return SKImage.FromBitmap(b); } }
     public static long Room = 160L << 20;
     // Pictures not used for longest are unpacked again when they are needed.
-    void Trim(Picture keep) { long sum = 0; foreach (var q in pictures.Values) if (q.image != null) sum += q.width * q.height * 4L; if (sum <= Room) return; foreach (var q in pictures.Values.Where(q => q.image != null && q != keep).OrderBy(q => q.used)) { q.image.Dispose(); q.image = null; sum -= q.width * q.height * 4L; if (sum <= Room * 3 / 4) break; } }
+    void Trim(Picture keep) { long sum = 0; foreach (var q in pictures.Values) if (q.image != null) sum += q.width * q.height * 5L; if (sum <= Room) return; foreach (var q in pictures.Values.Where(q => q.image != null && q != keep).OrderBy(q => q.used)) { Toss(q); sum -= q.width * q.height * 5L; if (sum <= Room * 3 / 4) break; } }
 
     // ---- what the game remembers
     void Read() {

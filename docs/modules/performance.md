@@ -8,7 +8,7 @@ Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng
 - Tạo renderer qua `rendererFor`, `gameSurface` hoặc `sceneSurface`, không tự gọi `new WebGLRenderer`. Máy không có GPU dùng `software()`, một renderer vẽ bằng CPU trên canvas 2D.
 - `software()` chỉ tính vị trí màn hình cho mọi đỉnh, còn độ sâu và màu chỉ tính cho tam giác có điểm ảnh (`place`, `sift`). Cảnh đứng yên đưa qua `setStatic` được vẽ từ gần ra xa, `turn` giữ thứ tự cũ cho hai mặt trùng nhau. Vật liệu trong suốt hoặc ảnh có lỗ thì giữ nguyên thứ tự. Màu đã tô của vật đứng yên giữ lại qua các lần `setStatic`, sửa màu đỉnh tại chỗ thì phải đặt `needsUpdate`.
 - Tam giác không có ảnh và che kín vẽ bằng `plain`, còn lại bằng `triangle`. Sửa cách tính điểm ảnh thì sửa cả hai.
-- Ba mức hình `speed`, `balanced`, `detail` (Thấp, Vừa, Cao) đi với 30, 60, 90 FPS (`frameRates` trong `preferences.js`). Mọi cảnh lấy trần FPS từ `highRefreshCap()`. `automaticQuality` chọn theo máy và hạ từng mức khi sảnh chậm.
+- Ba mức hình `speed`, `balanced`, `detail` (Thấp, Vừa, Cao) đi với 30, 60, 90 FPS (`frameRates` trong `preferences.js`). Mọi cảnh lấy trần FPS từ `highRefreshCap()`. Trong app Unity mức Cao là 60 (`paceOf`), vì 90 không chia đều màn 120 Hz. `automaticQuality` chọn theo máy và hạ từng mức khi sảnh chậm.
 - `lowPower()` là mức Thấp, `constrained()` thêm cả máy giả lập GPU.
 - Bóng đổ và khử răng cưa người chơi chỉnh riêng, `setPicture` ghi lên `body`. Cảnh có bóng nắng đọc `shadowLevel()` (0 đến 3) và `shadowSize()`. `rendererFor` tự áp lựa chọn răng cưa, `fineness()` nhân độ phân giải ở mức Cao. Canvas dùng lại phải so `pictureLook()`.
 - Muốn biết máy đang đuối thì dùng `pacing.strained`, không so `pacing.fps` với số, vì mức Thấp vốn chạy 30.

@@ -6,6 +6,8 @@ import {looksOf,events,compare,svg} from './page.js';
 import {ease,len} from './values.js';
 
 export const clock={now:0};
+/** When everything that has just stood still may go back into the sheet around it. */
+export const calm={at:0};
 const LIGHT=new Set(['transform','translate','rotate','scale','opacity']);
 const COLOURS=new Set(['bg','btc','brc','bbc','blc','outlineColor','color','fill','stroke','strokeColor','fillText','accent','stopColor','underlineColor']);
 const WHOLE=new Set(['display','position','float','fontFamily','content','ox','oy','z','clear','boxSizing','whiteSpace','textAlign','aName','tProp']);
@@ -92,9 +94,9 @@ export class Animation extends EventTarget{
     const odd=n%2===1,back=this.way==='reverse'||this.way==='alternate'&&odd||this.way==='alternate-reverse'&&!odd;if(back)x=1-x;return {p:x,n,early,late};
   }
   tracks(s){
-    if(this.read&&this.readFor===s.id)return this.read;const m=new Map();
+    if(this.read&&this.readFor===s.own)return this.read;const m=new Map();
     for(const f of this.list){const v=f.values||valuesOf(f.decl,s);for(const k in v){let l=m.get(k);if(!l)m.set(k,l=[]);l.push({at:f.at,v:v[k],ease:f.ease});}}
-    this.readFor=s.id;return this.read=m;
+    this.readFor=s.own;return this.read=m;
   }
   values(s,t){
     const at=this.place(t);if(!at)return null;const out={},whole=this.kind==='a'?at.p:this.ease(at.p);
@@ -181,6 +183,8 @@ export function tick(now){
       else if(a.hold===null){busy++;if(s&&lightOnly(a))light++;}
     }
     if(!s||!el.box&&!drawn(el)){if(!busy){running.delete(el);el.moving=0;}continue;}
+    // An endless glow is painted anew every time, so it gets every second picture: nobody sees the others.
+    if(busy&&!light&&l.length===busy&&now-(el.turned||0)<30&&now>=(el.turned||0)&&l.every(a=>a.kind==='a'&&a.count===Infinity))continue;el.turned=now;
     const was=el.look,look=looksOf.apply(el,s),move=light;
     if(!busy)running.delete(el);
     if(look!==was){
@@ -189,7 +193,7 @@ export function tick(now){
       else if(move&&el.moving&&(look.light||look===s)&&(was.light||was===s)&&!!(was.transform||was.translate||was.rotate||was.scale)===!!(look.transform||look.translate||look.rotate||look.scale)){if(el.box)el.box.s=look;if(el.kids)for(const k of el.kids)if(k.nodeType===3&&k.box)k.box.s=look;placed=true;}
       else{compare(el,was,look);if(el.kids)for(const k of el.kids)if(k.nodeType===3&&k.box)k.box.s=look;events.repaint(new Set([el]));}
     }
-    if(!!el.moving!==!!move){if(!move)el.restless=now+300;events.repaint(new Set([el]));}
+    if(!!el.moving!==!!move){if(!move)calm.at=el.restless=now+300;events.repaint(new Set([el]));}
     el.moving=move;
   }
   return placed;

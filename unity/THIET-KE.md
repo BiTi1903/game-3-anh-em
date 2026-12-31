@@ -8,9 +8,16 @@ Viết lại Tổ Ấm bằng C# là viết lại khoảng 170 tệp, và từ �
 ## Các phần
 1. **Luật chơi** chạy trong V8 trên luồng riêng (`Page.cs`, `Script.cs`).
 2. **Trang của app** (`unity/page`) thay cho trình duyệt: cây thẻ, CSS, xếp chỗ, chuyển động, ngón tay. Viết đúng phần mà game dùng, đo từng thẻ của hơn 150 màn chụp từ Chrome, lệch dưới 0,6 điểm.
-3. **Bút vẽ** trên luồng thứ hai: Skia và HarfBuzz tô chữ, nút, hình vào các ô 256 điểm. Chỉ ô có thay đổi mới tô lại.
+3. **Bút vẽ** trên luồng thứ hai: Skia và HarfBuzz tô chữ, nút, hình vào các ô 256 điểm. Chỉ ô có thay đổi mới tô lại, và nhiều ô được tô cùng lúc trên vài nhân.
 4. **Unity** ở luồng chính: vẽ nhà 3D theo tin của `public/unity-view.js`, rồi ghép 3D và các ô theo đúng thứ tự trước sau của trang. Màn hình đứng yên thì không vẽ lại. Khi mở nhà lớn (khoảng 80 MB tin), luật chơi dừng chờ phần vẽ như trong trình duyệt, để màn tải chỉ đóng khi nhà đã vẽ xong (`Tell` trong `App.cs`).
 5. **Loa**: `sound.js` đứng vào chỗ của Web Audio, `Band.cs` trộn tiếng trong luồng âm thanh của Unity.
+
+## Giữ cho mượt
+- Một cú chạm đổi `:active` của mọi thẻ cha. `style.js` nhớ mỗi luật CSS nhìn vào đâu (`spots`), nên chỉ tính lại phần tử mà một luật có thể nói khác đi. Thêm loại bộ chọn mới thì phải khai báo ở đó, nếu không kiểu dáng sẽ cũ.
+- Không dùng `OnDemandRendering` và không đổi `targetFrameRate` giữa chừng: Unity trên Android đứng lại mỗi lần đổi. Màn hình không có gì mới thì chép lại hình cũ.
+- `Rhythm.cs` cho trang các mốc thời gian đều như màn hình. Trên màn 120 Hz, câu trả lời của trang luôn được dùng ở hình thứ hai sau câu hỏi, nên chuyển động đều.
+- Luật chơi không chờ bút vẽ: canvas làm tranh cho cảnh 3D đi bằng `lend`, còn `getImageData` thì phải chờ. Unity nghe tin dài từng phần, cảnh 3D giữ hình cũ tới khi nghe xong (`mid` trong `Painter.cs`).
+- Mọi kiểu vẽ được vẽ thử một lần sau màn mở đầu (`Warm`), để máy không dịch shader giữa lúc chơi.
 
 `public/unity-view.js` đứng vào chỗ của `T.WebGLRenderer` khi có `anh3Unity`. Nó gửi cảnh một lần, sau đó chỉ gửi phần thay đổi.
 

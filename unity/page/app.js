@@ -11,7 +11,7 @@ import {fromFile} from './svg.js';
 import {spoil} from './layout.js';
 import {newFonts} from './text.js';
 import {flushPens,sweepPens,sourceOf} from './pen.js';
-import {tick,resting} from './move.js';
+import {tick,resting,calm} from './move.js';
 import {touch,finger,wheel,written,key,closed,roll,rolling,tellScrolls,keepInside} from './touch.js';
 import {made} from './url.js';
 import {flushSound,sweepSounds} from './sound.js';
@@ -20,7 +20,9 @@ const {app}=web,w=globalThis,jobs=[];
 /** Does something soon, in a turn of its own. */
 export const soon=f=>{jobs.push(f);};
 // What public/unity-view.js finds in place of a graphics chip.
-if(__told('unity'))w.anh3Unity={postMessage:b=>__unity(b),look:(view,W,H,to)=>!!__look(view,W,H,to)};
+if(__told('unity'))w.anh3Unity={postMessage:b=>__unity(b),look:(view,W,H,to)=>!!__look(view,W,H,to),
+  // A canvas as a picture for a 3D view, without waiting for its dots: gives the number they come under.
+  lend:c=>{const s=sourceOf(c);if(s?.kind!==1||!s.w||!s.h)return 0;flushPens();return __lend(s.id,s.w,s.h);}};
 app.wake=()=>{};touch.later=soon;
 let paint=true,places=false,frames=0,blink=0,blinkAt=0;
 events.repaint=()=>{paint=true;};events.moved=()=>{paint=true;};
@@ -85,12 +87,13 @@ function show(now){
   const placed=tick(now);if(rolling())roll(now);
   flush();keepInside();if(web.watch())flush();
   const f=document.focused;if(f&&/^(input|textarea)$/.test(f.localName)&&now-blinkAt>530){blinkAt=now;blink^=1;paint=true;}
+  if(calm.at&&now>=calm.at){calm.at=0;paint=true;}
   if(paint){paint=false;const t=performance.now(),o=send(draw(root,now));app.drawn=(app.drawn||0)+performance.now()-t;flushPens();if(o.n)__draw(o.i,o.n);places=true;}
   if(placed)places=true;
   if(places){places=false;const o=order();__order(o.i,o.n);}
   if(++frames%240===0){sweepPens();flushPens();sweepSounds();}
 }
-const wants=()=>paint||places||needs()||!resting()||rolling()||web.wantsFrame()||!!document.focused&&/^(input|textarea)$/.test(document.focused.localName);
+const wants=()=>paint||places||calm.at>0||needs()||!resting()||rolling()||web.wantsFrame()||!!document.focused&&/^(input|textarea)$/.test(document.focused.localName);
 const beat=now=>{tellScrolls();const l=web.takeFrames();for(const f of l)jobs.push(()=>f(now));jobs.push(()=>show(now));};
 /** 0: there is more to do at once. Above 0: nothing to do for so many milliseconds. Below 0: the same, but a picture is wanted. */
 function next(){

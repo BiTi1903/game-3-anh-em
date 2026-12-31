@@ -116,7 +116,7 @@ export function countLights(scene,list){
  crowds.set(scene,sceneWords(scene,n))
 }
 
-export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0}={}){
+export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0,lend=null}={}){
  const size=new T.Vector2(1,1),viewport=new T.Vector4(0,0,1,1),out=new Message();
  // What Unity already has. Shapes, looks and pictures live as long as the page uses them.
  const shapes=new Map(),looks=new Set(),pictures=new Map(),stages=new Map(),stores=new Set(),said=new Map();
@@ -164,7 +164,10 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
    // A canvas is read as it is, any other picture is painted on one first.
    let pen=img.getContext?.('2d');
    if(!pen){still=64;const c=typeof OffscreenCanvas==='function'?new OffscreenCanvas(w,h):Object.assign(document.createElement('canvas'),{width:w,height:h});pen=c.getContext('2d',{willReadFrequently:true});pen.drawImage(img,0,0)}
-   data=new Uint8Array(pen.getImageData(0,0,w,h).data.buffer);kind=1
+   // Inside the app the dots go to Unity by themselves. Reading them here would hold the game until the painter is done.
+   const lent=lend?.(pen.canvas)||0;
+   if(lent){data=new Uint8Array(Int32Array.of(lent).buffer);kind=6}
+   else{data=new Uint8Array(pen.getImageData(0,0,w,h).data.buffer);kind=1}
   }
   out.begin(parts.picture);out.int(had.id,w,h,kind,kinds|still);out.bytes(data||new Uint8Array(0));out.end();return had.id
  }

@@ -6,13 +6,15 @@ using SkiaSharp;
 // Draws what the page asks for, word by word from a list of numbers (see unity/page/pen.js for the writing side).
 // A sheet is a picture that can be drawn on: a canvas of the game or a piece of the page.
 public sealed unsafe class Brush : IDisposable {
-    public sealed class Sheet { public SKBitmap pixels; public SKCanvas canvas; public int width, height, version; public SKImage picture; public int pictured = -1;
+    public sealed class Sheet { public SKBitmap pixels; public SKCanvas canvas; public int width, height, version; public SKImage picture; public volatile int pictured = -1;
         public Sheet(int w, int h) { width = w; height = h; pixels = new SKBitmap(new SKImageInfo(Math.Max(1, w), Math.Max(1, h), SKColorType.Rgba8888, SKAlphaType.Premul)); pixels.Erase(SKColors.Transparent); canvas = new SKCanvas(pixels); }
-        public SKImage Picture() { if (pictured != version || picture == null) { picture?.Dispose(); canvas.Flush(); picture = SKImage.FromPixels(pixels.Info, pixels.GetPixels(), pixels.RowBytes); pictured = version; } return picture; }
+        public SKImage Picture() { if (pictured != version || picture == null) lock (this) if (pictured != version || picture == null) { picture?.Dispose(); canvas.Flush(); picture = SKImage.FromPixels(pixels.Info, pixels.GetPixels(), pixels.RowBytes); pictured = version; } return picture; }
         public void Free() { picture?.Dispose(); canvas.Dispose(); pixels.Dispose(); } }
     public readonly Dictionary<int, Sheet> sheets = new Dictionary<int, Sheet>();
-    public readonly Letters letters; public readonly Func<int, SKImage> images;
-    public Brush(Letters l, Func<int, SKImage> i) { letters = l; images = i; }
+    public readonly Letters letters; public readonly Func<int, int, SKImage> images; // the second number: how often made half as large
+    public Brush(Letters l, Func<int, int, SKImage> i) { letters = l; images = i; }
+    /** Another brush that shows the same sheets and pictures, for a second thread. It may paint squares, never the sheets themselves. */
+    public Brush(Brush b) { letters = b.letters; images = b.images; sheets = b.sheets; }
     public void Dispose() { foreach (var s in sheets.Values) s.Free(); sheets.Clear(); }
 
     sealed class Ink { public SKPaint paint = new SKPaint { IsAntialias = true }; public SKColor color = SKColors.Black; public SKShader shader; }
@@ -55,7 +57,12 @@ public sealed unsafe class Brush : IDisposable {
         }
         colors = c.ToArray(); at = p.ToArray();
     }
-    SKImage Source(int kind, int id) => kind == 0 ? images(id) : sheets.TryGetValue(id, out var s) ? s.Picture() : null;
+    SKImage Source(int kind, int id) => kind == 0 ? images(id, 0) : sheets.TryGetValue(id, out var s) ? s.Picture() : null;
+    // The picture in the size next to the one it is shown in, and how to look at it.
+    SKSamplingOptions Fit(int kind, int id, float scale, ref SKImage im, out float x, out float y) {
+        x = y = 1; if (kind != 0 || smooth == 0 || scale >= .99f || scale <= 0) return Sampling(scale); var full = im; var half = (int)Math.Round(-Math.Log(scale, 2)); var l = images(id, Math.Max(1, half)); if (l == null || l == full) return Sampling(scale);
+        if (half > 0) { im = l; x = l.Width / (float)full.Width; y = l.Height / (float)full.Height; } return Linear;
+    }
     static SKMatrix Matrix(int* w) => new SKMatrix(F(w[0]), F(w[2]), F(w[4]), F(w[1]), F(w[3]), F(w[5]), 0, 0, 1);
 
     public static SKImageFilter Filters(int* w, ref int i) {
@@ -85,6 +92,7 @@ public sealed unsafe class Brush : IDisposable {
     static string Text(int* w, ref int i) { var n = w[i++]; var s = new string((char*)(w + i), 0, n); i += (n + 1) / 2; return s; }
 
     static readonly Dictionary<string, SKPath> drawn = new Dictionary<string, SKPath>();
+    static SKPath Drawn(string d) { lock (drawn) { if (!drawn.TryGetValue(d, out var p)) { if (drawn.Count > 3000) drawn.Clear(); drawn[d] = p = SKPath.ParseSvgPathData(d) ?? new SKPath(); _ = p.Bounds; } return p; } }
 
     public Sheet Get(int id) => sheets.TryGetValue(id, out var s) ? s : null;
 
@@ -111,7 +119,7 @@ public sealed unsafe class Brush : IDisposable {
                 case 16: { Changed(); float x = F(w[i]), y = F(w[i + 1]), rw = F(w[i + 2]), rh = F(w[i + 3]); path.MoveTo(x, y); path.LineTo(x + rw, y); path.LineTo(x + rw, y + rh); path.LineTo(x, y + rh); path.Close(); open = true; i += 4; break; }
                 case 17: Changed(); path.AddRoundRect(Round(w + i), SKPathDirection.Clockwise); open = true; i += 12; break;
                 case 18: Changed(); if (open) path.Close(); break;
-                case 19: { Changed(); var d = Text(w, ref i); if (!drawn.TryGetValue(d, out var p)) { if (drawn.Count > 3000) drawn.Clear(); drawn[d] = p = SKPath.ParseSvgPathData(d) ?? new SKPath(); } path.AddPath(p, SKPathAddMode.Append); open = true; break; }
+                case 19: { Changed(); path.AddPath(Drawn(Text(w, ref i)), SKPathAddMode.Append); open = true; break; }
                 case 13 + 100: Changed(); if (!open) path.MoveTo(F(w[i]), F(w[i + 1])); path.ArcTo(F(w[i]), F(w[i + 1]), F(w[i + 2]), F(w[i + 3]), F(w[i + 4])); open = true; i += 5; break;
                 case 20: { path.FillType = w[i++] == 1 ? SKPathFillType.EvenOdd : SKPathFillType.Winding; Changed(); c.ClipPath(Path(), SKClipOperation.Intersect, true); break; }
                 case 21: { path.FillType = w[i++] == 1 ? SKPathFillType.EvenOdd : SKPathFillType.Winding; Changed(); var p = Ready(fill, c); p.Style = SKPaintStyle.Fill; c.DrawPath(Path(), p); break; }
@@ -129,7 +137,7 @@ public sealed unsafe class Brush : IDisposable {
                         : SKShader.CreateSweepGradient(new SKPoint(F(g[0]), F(g[1])), cs, at, Tile(tile), 0, F(g[2]), SKMatrix.Concat(mm, SKMatrix.CreateRotationDegrees(F(g[3]), F(g[0]), F(g[1]))));
                     if (k.shader == null) k.color = cs[cs.Length - 1]; break;
                 }
-                case 32: { var k = w[i++] == 0 ? fill : line; int kind = w[i++], id = w[i++], tx = w[i++], ty = w[i++]; var m = Matrix(w + i); i += 6; var im = Source(kind, id); if (im == null) { k.shader = null; k.color = SKColors.Transparent; } else { var sc = (float)Math.Sqrt(Math.Abs(m.ScaleX * m.ScaleY - m.SkewX * m.SkewY)); k.shader = im.ToShader(Tile(tx), Tile(ty), Sampling(sc), m); } break; }
+                case 32: { var k = w[i++] == 0 ? fill : line; int kind = w[i++], id = w[i++], tx = w[i++], ty = w[i++]; var m = Matrix(w + i); i += 6; var im = Source(kind, id); if (im == null) { k.shader = null; k.color = SKColors.Transparent; } else { var sc = (float)Math.Sqrt(Math.Abs(m.ScaleX * m.ScaleY - m.SkewX * m.SkewY)); var how = Fit(kind, id, sc, ref im, out var fx, out var fy); k.shader = im.ToShader(Tile(tx), Tile(ty), how, fx == 1 && fy == 1 ? m : SKMatrix.Concat(m, SKMatrix.CreateScale(1 / fx, 1 / fy))); } break; }
                 case 36: alpha = F(w[i++]); break;
                 case 37: blend = (SKBlendMode)w[i++]; break;
                 case 38: case 43: shadeOnly = op == 43; shade = Color(w[i]); shadeBlur = F(w[i + 1]); shadeX = F(w[i + 2]); shadeY = F(w[i + 3]); i += 4; break;
@@ -145,7 +153,7 @@ public sealed unsafe class Brush : IDisposable {
                     int kind = w[i++], id = w[i++]; var im = Source(kind, id); var s = new SKRect(F(w[i]), F(w[i + 1]), F(w[i]) + F(w[i + 2]), F(w[i + 1]) + F(w[i + 3])); var d = new SKRect(F(w[i + 4]), F(w[i + 5]), F(w[i + 4]) + F(w[i + 6]), F(w[i + 5]) + F(w[i + 7])); i += 8; if (im == null || s.Width == 0 || s.Height == 0) break;
                     if (d.Width < 0 || d.Height < 0) { d = new SKRect(Math.Min(d.Left, d.Right), Math.Min(d.Top, d.Bottom), Math.Max(d.Left, d.Right), Math.Max(d.Top, d.Bottom)); }
                     var m = c.TotalMatrix; var scale = (float)Math.Sqrt(Math.Abs(m.ScaleX * m.ScaleY - m.SkewX * m.SkewY)) * Math.Min(d.Width / s.Width, d.Height / s.Height);
-                    copy.Color = new SKColor(0, 0, 0, (byte)Math.Round(255 * alpha)); Dress(copy, c); c.DrawImage(im, s, d, Sampling(scale), copy); break;
+                    copy.Color = new SKColor(0, 0, 0, (byte)Math.Round(255 * alpha)); Dress(copy, c); var how = Fit(kind, id, scale, ref im, out var fx, out var fy); if (fx != 1 || fy != 1) s = new SKRect(s.Left * fx, s.Top * fy, s.Right * fx, s.Bottom * fy); c.DrawImage(im, s, d, how, copy); break;
                 }
                 case 61: { var r = new SKRect(F(w[i]), F(w[i + 1]), F(w[i]) + F(w[i + 2]), F(w[i + 1]) + F(w[i + 3])); i += 4; using (var p = new SKPaint { BlendMode = SKBlendMode.Clear }) c.DrawRect(r, p); break; }
                 case 62: { var r = new SKRect(F(w[i]), F(w[i + 1]), F(w[i]) + F(w[i + 2]), F(w[i + 1]) + F(w[i + 3])); i += 4; var p = Ready(fill, c); p.Style = SKPaintStyle.Fill; c.DrawRect(r, p); break; }

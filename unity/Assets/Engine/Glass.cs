@@ -11,7 +11,7 @@ public sealed unsafe class Glass {
     public struct Spot { public int kind, id; public float a, b, c, d, e, f, x, y, w, h, blur, fade; public float left, top, right, bottom; public bool round, floats; public float rl, rt, rr, rb; public float r0, r1, r2, r3; public int veil; public float t0, t1, t2, t3, v0, v1, v2, v3; }
     readonly Dictionary<int, int[]> pieces = new Dictionary<int, int[]>(); public readonly Dictionary<int, Sheet> sheets = new Dictionary<int, Sheet>();
     public readonly List<Sheet> dropped = new List<Sheet>(); public Spot[] spots = new Spot[0]; public int count;
-    readonly Brush brush; public Glass(Brush b) { brush = b; }
+    public readonly Brush brush; public Glass(Brush b) { brush = b; }
 
     static float F(int v) => BitConverter.Int32BitsToSingle(v);
     static long Key(int x, int y) => ((long)x << 32) ^ (uint)y;
@@ -41,8 +41,9 @@ public sealed unsafe class Glass {
         int x0 = Floor((int)Math.Floor(Math.Max(l, s.left))), y0 = Floor((int)Math.Floor(Math.Max(t, s.top))), x1 = Floor((int)Math.Ceiling(Math.Min(r, s.right)) - 1), y1 = Floor((int)Math.Ceiling(Math.Min(b, s.bottom)) - 1);
         for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) { if (!s.squares.TryGetValue(Key(x, y), out var q)) s.squares[Key(x, y)] = q = new Square { x = x, y = y }; into.Add(q); }
     }
-    // Paints everything of a sheet that touches the square whose corner is at x,y. Says false when nothing does.
-    public bool Paint(Sheet s, SKCanvas c, int x, int y, int size) {
+    // Paints everything of a sheet that touches the square whose corner is at x,y. Says false when nothing does. Several
+    // threads may do this at once, each with a brush of its own.
+    public bool Paint(Brush brush, Sheet s, SKCanvas c, int x, int y, int size) {
         var w = s.words; int i = 0, r = x + size, b = y + size; var any = false; var start = SKMatrix.CreateScale(s.scale, s.scale); start.TransX = -x; start.TransY = -y;
         SKMatrix At(int k) => SKMatrix.Concat(start, new SKMatrix(F(w[k]), F(w[k + 2]), F(w[k + 4]), F(w[k + 1]), F(w[k + 3]), F(w[k + 5]), 0, 0, 1));
         void Set(int k) { var m = At(k); c.SetMatrix(in m); }
@@ -52,14 +53,23 @@ public sealed unsafe class Glass {
             if (op == 9) break;
             switch (op) {
                 case 0: { var id = w[i]; if (w[i + 7] < r && w[i + 9] > x && w[i + 8] < b && w[i + 10] > y && pieces.TryGetValue(id, out var q)) { c.Save(); Set(i + 1); fixed (int* z = q) brush.Run(z, q.Length, c); c.Restore(); any = true; } i += 11; break; }
-                case 1: { var n = w[i]; var was = c.TotalMatrix; Set(i + 1); brush.Run(p + i + 7, n, c); i += 7 + n; break; }
-                case 2: { var n = w[i++]; if (n > 0) { Set(i); brush.Run(p + i + 6, n, c); i += 6 + n; } c.Restore(); break; }
+                case 1: { // things that are faded, blurred or cut together, and the box they stay in
+                    var n = w[i]; int l = w[i + 7], t = w[i + 8], e = w[i + 9], u = w[i + 10]; if (l >= r || e <= x || t >= b || u <= y) { i = Past(w, i + 11 + n); break; }
+                    c.Save(); c.ResetMatrix(); c.ClipRect(new SKRect(l - x, t - y, e - x, u - y), SKClipOperation.Intersect, false); Set(i + 1); brush.Run(p + i + 11, n, c); i += 11 + n; break;
+                }
+                case 2: { var n = w[i++]; if (n > 0) { Set(i); brush.Run(p + i + 6, n, c); i += 6 + n; } c.Restore(); c.Restore(); break; }
                 case 3: { c.Save(); Set(i); var n = w[i + 6]; brush.Run(p + i + 7, n, c); i += 7 + n; break; }
                 case 4: c.Restore(); break;
                 default: throw new InvalidOperationException("sheet " + op);
             }
         }
         c.RestoreToCount(home); return any;
+    }
+    // The place behind the end of a group.
+    static int Past(int[] w, int i) {
+        for (var deep = 1; ;) switch (w[i++]) {
+            case 0: i += 11; break; case 1: deep++; i += 11 + w[i]; break; case 2: { var n = w[i++]; if (n > 0) i += 6 + n; if (--deep == 0) return i; break; } case 3: i += 7 + w[i + 6]; break; case 4: break; default: throw new InvalidOperationException("group " + w[i - 1]);
+        }
     }
     // Where every sheet stands, back to front.
     public void Order(int* w, int n) {

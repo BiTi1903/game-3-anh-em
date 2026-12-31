@@ -33,11 +33,12 @@ const wordsOf=(v,el)=>{
 };
 export function dressParts(el){
   for(const which of ['before','after']){
-    const s=el.matched?.[which]?partOf(el,which,el.look0):null,p=el[which+'Part'];
-    if(!s||s.display==='none'||s.content==='normal'||s.content==='none'||wordsOf(s.content,el)===null){if(p){el[which+'Part']=null;el.regrow=true;if(p.box)lost.push(p);p.box=null;p.gone=true;}continue;}
-    if(!p){const n=el[which+'Part']=new Part(el,which);n.look=n.look0=s;el.regrow=true;continue;}
+    const s=el.matched?.[which]?partOf(el,which,el.look0):null,p=el[which+'Part'];let words;
+    if(!s||s.display==='none'||s.content==='normal'||s.content==='none'||(words=wordsOf(s.content,el))===null){if(p){el[which+'Part']=null;el.regrow=true;if(p.box)lost.push(p);p.box=null;p.gone=true;}continue;}
+    if(!p){const n=el[which+'Part']=new Part(el,which);n.look=n.look0=s;n.words=words;el.regrow=true;continue;}
     if(p.look0!==s){const old=p.look0;p.look0=s;p.changedFrom=old;if(old.display!==s.display||old.position!==s.position||old.content!==s.content)el.regrow=true;p.look=s;}
-    else if(/attr\(|counter\(/.test(s.content))el.regrow=true;
+    // words out of an attribute: only other words need another box
+    if(p.words!==words||/counter\(/.test(s.content)){p.words=words;el.regrow=true;}
   }
 }
 // the look of a box nobody named: letters like around it, nothing else

@@ -38,7 +38,7 @@ export function hit(x,y,want){
   const l=hitList()||[],seen=new Map();
   for(let i=l.length;i--;){const b=l[i];
     if(!b.el&&b.veil)return b.veil;                       // behind an open window nothing is touched
-    let el=b.el;if(!el||!b.sp)continue;const s=b.s;if(s.visibility!=='visible'||s.pointerEvents==='none')continue;if(el.host&&!el.localName)el=el.host;
+    let el=b.el;if(!el||!b.sp)continue;const s=b.s;if(s.visibility!=='visible'||s.pointerEvents==='none')continue;if(el.pseudo)el=el.host;
     if(!inside(b,x,y,seen))continue;
     if(el.localName==='svg'&&el.kids){const k=inSvg(el,x,y);if(k)el=k;}
     let shut=false;for(let n=el;n&&n.nodeType===1;n=n.parentNode)if(n.attrs.has('inert')){shut=true;break;}if(shut)continue;
@@ -209,6 +209,8 @@ function snapped(el,x,y,vx,vy){
 }
 const settleSnap=()=>{};
 hooks.scroll=(el,x,y,how,into)=>{
+  // A list that is put where it already is asks for nothing, so the page need not be laid out for it now.
+  if(!into&&!rolls.has(el)&&(x===null||x===(el.sx||0))&&(y===null||y===(el.sy||0)))return;
   flush();if(into){bring(el,x===null&&typeof how==='object'?how:how);return;}
   if(!el.box)return;x=x===null||x!==x?el.sx||0:x;y=y===null||y!==y?el.sy||0:y;const smooth=how==='smooth'||(!how||how==='auto')&&el.look?.smooth==='smooth';
   if(smooth&&!world.reduced)glide(el,x,y,Math.min(700,250+Math.hypot(x-(el.sx||0),y-(el.sy||0))*.35),true);else{rolls.delete(el);put(el,x,y);}

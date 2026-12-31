@@ -1,5 +1,5 @@
 // The looks of every element: style sheets, which rule wins, and the finished values the layout and the painter read.
-import {compile,matchPart,features,hasNow,watch} from './select.js';
+import {compile,matchPart,spots,hasNow,watch,crowd,wants} from './select.js';
 import {splitTop} from './node.js';
 import {len,length,number,angle,time,colour,image,position,shadows,filters,transform,tracks,areas,line,ease,shape,splitSpace} from './values.js';
 
@@ -51,7 +51,31 @@ function pairOf(s,c){const w=splitSpace(s).map(x=>length(x,c));return w[0]===und
 export const props=TABLE;
 const NAMES=Object.keys(TABLE),INHERIT=NAMES.filter(k=>TABLE[k][1]).map(k=>TABLE[k][0]),OWN=NAMES.filter(k=>!TABLE[k][1]).map(k=>TABLE[k][0]);
 const FIRST=Object.fromEntries(NAMES.map(k=>[TABLE[k][0],TABLE[k][2]]));
-export const Style=new Function('F',`let n=0;return class Style{constructor(p){this.id=++n;this.vars=p?p.vars:{};${INHERIT.map(k=>`this.${k}=p?p.${k}:F.${k};`).join('')}${OWN.map(k=>`this.${k}=F.${k};`).join('')}this.rules=null;this.up=p;}}`)(FIRST);
+export const Style=new Function('F',`let n=0;return class Style{static next(){return ++n;}constructor(p){this.id=this.own=this.twin=++n;this.reads=null;this.sets=null;this.vars=p?p.vars:{};${INHERIT.map(k=>`this.${k}=p?p.${k}:F.${k};`).join('')}${OWN.map(k=>`this.${k}=F.${k};`).join('')}this.rules=null;this.up=p;this.heir=0;this.takes=false;this.leans=false;this.hand=false;}}`)(FIRST);
+const sameLook=new Function('a','b','return '+[...INHERIT,...OWN].map(f=>`a.${f}===b.${f}`).join('&&')),sameVars=(a,b)=>{if(a===b)return true;let n=0;for(const k in a){if(a[k]!==b[k])return false;n++;}for(const k in b)n--;return n===0;};
+const sameForKids=new Function('a','b','return '+[...INHERIT,'vars'].map(f=>`a.${f}===b.${f}`).join('&&')),kidsKey=new Function('s','n','return '+[...INHERIT,'vars'].map(f=>`n(s.${f})`).join("+'|'+"));
+const sameBut=new Function('a','b','return '+INHERIT.map(f=>`a.${f}===b.${f}`).join('&&'));
+const things=new WeakMap(),heirs=new Map();let thing=0;
+const nameOf=v=>{if(v===null||typeof v!=='object')return String(v);let n=things.get(v);if(!n)things.set(v,n='@'+(++thing));return n;};
+/** A number for all that children take over from a look: equal numbers, equal children. */
+export function heirOf(s){
+  if(s.heir)return s.heir;let n;const p=s.up;
+  if(p&&p.heir&&sameForKids(s,p))n=p.heir>>2;else{const k=kidsKey(s,nameOf);n=heirs.get(k);if(!n)heirs.set(k,n=heirs.size+1);}
+  return s.heir=n*4+(/flex|grid|-webkit-box/.test(s.display)?2:0)+(s.leans?1:0);
+}
+// A value such as --drawer on the frame of a screen is handed down to everything in it, but only few elements read it. The
+// others keep their look: they get a twin of it that carries the new values further down and is drawn just like it.
+const twins=new Map(),differ=new Map();
+const news=(a,b)=>{const k=a.own+'|'+b.own;let d=differ.get(k);if(!d){if(differ.size>400)differ.clear();d=[];for(const n in a.vars)if(a.vars[n]!==b.vars[n])d.push(n);for(const n in b.vars)if(!(n in a.vars))d.push(n);differ.set(k,d);}return d;};
+/** The twin of a look for another parent that differs only in values the look does not read. Null when it has to be made anew. */
+function carried(old,parent,list){
+  const up=old.up;if(!up||!parent||old.rules!==list||old.takes||old.leans||parent.leans!==up.leans||up===parent||heirOf(up)%4!==heirOf(parent)%4||!sameBut(up,parent))return null;
+  const d=news(up,parent);if(old.reads)for(const n of d)if(old.reads.has(n))return null;
+  const key=old.own+'|'+parent.own;let s=twins.get(key);if(s)return s;
+  s=Object.assign(Object.create(Style.prototype),old);s.own=Style.next();s.up=parent;s.heir=0;s.quiet=null;
+  if(!old.sets)s.vars=parent.vars;else{s.vars=Object.assign(Object.create(null),parent.vars);for(const n of old.sets)s.vars[n]=old.vars[n];}
+  if(twins.size>4000)twins.clear();twins.set(key,s);return s;
+}
 const groups={L:[],P:[],C:[]};for(const k of NAMES)groups[TABLE[k][4]]?.push(TABLE[k][0]);
 const changed=k=>new Function('a','b','return '+groups[k].map(f=>`a.${f}!==b.${f}`).join('||'));
 export const layoutChanged=changed('L'),paintChanged=changed('P'),moveChanged=changed('C');
@@ -187,13 +211,15 @@ let zero=s=>s.fontSize*.56;export const measureZero=f=>{zero=f;};
 const ratio=x=>{const m=/^([\d.]+)\s*\/\s*([\d.]+)$/.exec(x);if(m)return m[1]/m[2];const n=+x;return isNaN(n)?length(x,context()):n;};
 export const media=text=>query(text)({w:world.width,h:world.height});
 
+const TAKES=/\binherit\b/;
 function build(){
   const size={w:world.width,h:world.height};rules.sort((a,b)=>a.origin-b.origin||a.s.weight-b.s.weight||a.order-b.order);
   index={id:new Map(),cls:new Map(),tag:new Map(),attr:new Map(),rest:[]};noted=new Map();hasRules=false;
   const put=(m,k,r)=>{const l=m.get(k);l?l.push(r):m.set(k,[r]);};
   rules.forEach((r,i)=>{
-    r.rank=i;r.live=r.media.every(f=>f(size));if(!r.live)return;
-    features(r.s,(k,where)=>{let f=noted.get(k);if(!f)noted.set(k,f={self:0,above:0,beside:0,has:0});f[where]=1;if(where==='has')hasRules=true;});
+    r.rank=i;r.live=r.media.every(f=>f(size));if(!r.live)return;if(r.wants===undefined)r.wants=wants(r.s);
+    spots(r.s,(k,spot)=>{const l=noted.get(k);if(l)l.push(spot);else noted.set(k,[spot]);if(spot.has)hasRules=true;});
+    r.takes??=r.decl.some(d=>TAKES.test(d[1])&&!d[0].startsWith('--')&&(SHORT[ALIAS[d[0]]??d[0]]?longs(ALIAS[d[0]]??d[0]):[ALIAS[d[0]]??d[0]]).some(n=>!TABLE[n]?.[1]));
     const c=r.s.parts[0];
     if(c.id)put(index.id,c.id,r);else if(c.classes)put(index.cls,c.classes.at(-1),r);
     else{const t=c.tests?.find(x=>x.own),is=c.tests?.find(x=>x.positive&&x.list.every(s=>s.parts[0].id||s.parts[0].classes||s.parts[0].tag));
@@ -202,16 +228,18 @@ function build(){
       else index.rest.push(r);}
   });
 }
+/** The places where rules look at something: a class, an attribute, a state. */
 export const feature=k=>{if(!index)build();return noted.get(k);};
 export const usesHas=()=>hasRules;
 export function resized(){index=null;matched.clear();looks.clear();parsed.clear();}
 
 const matched=new Map();let listId=0;
-const EMPTY={id:0,list:[],before:null,after:null,backdrop:null,strong:false,box:false};
+const EMPTY={id:0,list:[],before:null,after:null,backdrop:null,strong:false,box:false,takes:false};
 // Every rule that speaks to this element, weakest first.
 function rulesFor(el){
   if(!index)build();const found=[];watch.on=true;
-  const try_=l=>{for(let i=0;i<l.length;i++){const r=l[i];if(matchPart(el,r.s)&&found.indexOf(r)<0)found.push(r);}};
+  const p=el.parentNode,over=p&&p.nodeType===1?crowd(p):null;
+  const try_=l=>{next:for(let i=0;i<l.length;i++){const r=l[i],q=r.wants;if(q!==null){if(!over)continue;for(let k=0;k<q.length;k+=2)if((over[q[k]]&q[k+1])!==q[k+1])continue next;}if(matchPart(el,r.s)&&found.indexOf(r)<0)found.push(r);}};
   const id=el.attrs.get('id');if(id&&index.id.has(id))try_(index.id.get(id));
   const own=el.names?.list;if(own)for(let i=0;i<own.length;i++){const l=index.cls.get(own[i]);if(l)try_(l);}
   for(const k of el.attrs.keys()){const l=index.attr.get(k);if(l)try_(l);}
@@ -220,19 +248,20 @@ function rulesFor(el){
   found.sort((a,b)=>a.rank-b.rank);let key='';for(const r of found)key+=r.rank+',';
   let m=matched.get(key);if(m)return m;
   const pick=e=>{const l=found.filter(r=>r.s.element===e);return l.length?l:null;};
-  m={id:++listId,list:pick(null)||[],before:pick('before'),after:pick('after'),backdrop:pick('backdrop'),placeholder:pick('placeholder'),bar:pick('-webkit-progress-bar'),fill:pick('-webkit-progress-value'),box:found.some(r=>r.box.length),strong:found.some(r=>r.strong)};
+  m={id:++listId,list:pick(null)||[],before:pick('before'),after:pick('after'),backdrop:pick('backdrop'),placeholder:pick('placeholder'),bar:pick('-webkit-progress-bar'),fill:pick('-webkit-progress-value'),box:found.some(r=>r.box.length),strong:found.some(r=>r.strong),takes:found.some(r=>r.takes)};
   matched.set(key,m);return m;
 }
 
 // ---- finished values
 const VAR=/var\(/;
+let reading=null;
 export function fillVars(v,vars,depth=0){
   if(!VAR.test(v))return v;if(depth>20)return null;
   let out='',i=0;
   for(;;){
     const j=v.indexOf('var(',i);if(j<0)return out+v.slice(i);
     out+=v.slice(i,j);let d=1,k=j+4,q='';for(;k<v.length&&d;k++){const c=v[k];if(q){if(c===q)q='';}else if(c==='"'||c==="'")q=c;else if(c==='(')d++;else if(c===')')d--;}
-    const inner=v.slice(j+4,k-1),cut=splitTop(inner,','),name=cut[0].trim(),got=vars[name];let r;
+    const inner=v.slice(j+4,k-1),cut=splitTop(inner,','),name=cut[0].trim(),got=vars[name];let r;reading?.add(name);
     if(got!==undefined&&got!==null)r=got;else if(cut.length>1)r=fillVars(inner.slice(inner.indexOf(',')+1).trim(),vars,depth+1);else return null;
     if(r===null)return null;out+=r;i=k;
   }
@@ -247,18 +276,20 @@ export function readValue(k,v,c){
 }
 const FONT_SIZES={'xx-small':9,'x-small':10,small:13,medium:16,large:18,'x-large':24,'xx-large':32};
 let looks=new Map();
-export const forget=()=>{looks=new Map();matched.clear();parsed.clear();expanded.clear();};
+export const forget=()=>{looks=new Map();twins.clear();matched.clear();parsed.clear();expanded.clear();};
 // Sizes of the box an element's @container rules and cq units look at.
 export const boxOf=(el,name)=>{for(let n=el.parentNode;n&&n.nodeType===1;n=n.parentNode){const s=n.look0;if(s&&s.contain!=='normal'&&(!name||s.containName.split(' ').includes(name)))return n;}return null;};
 const sizeOf=n=>n?.room||null;
 const INLINE_ONLY=/^(transform|translate|rotate|scale|opacity|left|top|right|bottom|width|height|filter|z-index|visibility|cursor)$/;
-export function styleOf(el,parent){
-  const m=rulesFor(el);el.matched=m;return compute(el,m.list,parent,el.inlined?.map.size?el.inlined.map:null,m);
+/** `known`: the rules that speak to the element are the same as before. */
+export function styleOf(el,parent,known){
+  const m=known&&el.matched||rulesFor(el);if(m===el.matched&&known&&el.look0&&!m.box){const s=carried(el.look0,parent,m.list);if(s)return s;}
+  el.matched=m;return compute(el,m.list,parent,el.inlined?.map.size?el.inlined.map:null,m);
 }
 // The look of a node that belongs to no page.
 export const bare=(el,parent)=>compute(el,[],parent,el.inlined?.map.size?el.inlined.map:null,EMPTY);
 export const backdropOf=(el,parent)=>{const l=el.matched?.backdrop;return l?compute(el,l,parent,null,el.matched,'backdrop'):null;};
-export function partOf(el,which,parent){const l=el.matched?.[which];if(!l)return null;return compute(el,l,parent,null,el.matched,which);}
+export function partOf(el,which,parent){const l=el.matched?.[which];if(!l)return null;const old=el[which+'Part']?.look0;if(old&&!el.matched.box){const s=old.up===parent?null:carried(old,parent,l);if(s)return s;}return compute(el,l,parent,null,el.matched,which);}
 // Attributes that speak like styles: weaker than the page's rules, stronger than the browser's own.
 const DRAWN=/^(fill|stroke|opacity|clip-path|clip-rule|mask|filter|transform|stop-|color$|font-|text-anchor|letter-spacing|display$|visibility|paint-order|vector-effect|d$|cx$|cy$|r$|rx$|ry$|x$|y$|dominant-baseline|word-spacing|pointer-events|overflow$)/;
 function hintsOf(el){
@@ -273,7 +304,7 @@ const drawnMove=v=>{let out='';for(const m of v.matchAll(/(\w+)\s*\(([^)]*)\)/g)
 function compute(el,list,parent,inline,m,part){
   let keep=list;const home=m.box||parent?.leans?boxOf(el,null):null;
   if(m.box)keep=list.filter(r=>r.box.every(b=>{const s=sizeOf(b.name?boxOf(el,b.name):home);return s&&b.test(s);}));
-  const room=sizeOf(home),hints=part?null:hintsOf(el),key=inline?null:`${hints?hints.key:''}${m.id}${part||''}|${parent?.id||0}|${m.box?keep.map(r=>r.rank).join(','):''}|${room?room.w+'x'+room.h:''}`;
+  const room=sizeOf(home),hints=part?null:hintsOf(el),key=inline?null:`${hints?hints.key:''}${m.id}${part||''}|${parent?(m.takes?'='+parent.own:heirOf(parent)):0}|${m.box?keep.map(r=>r.rank).join(','):''}|${room?room.w+'x'+room.h:''}`;
   if(key){const s=looks.get(key);if(s)return s;}
   const s=new Style(parent);s.rules=keep;
   // which declaration wins for each name; the strong ones come last
@@ -284,7 +315,8 @@ function compute(el,list,parent,inline,m,part){
   if(inline)for(const [k,v] of inline)if(!v.endsWith(' !important'))take(k,v);
   if(m.strong)for(const r of keep)if(r.strong)for(const d of r.decl)if(d[2])take(d[0],d[1]);
   if(inline)for(const [k,v] of inline)if(v.endsWith(' !important'))take(k,v.slice(0,-11));
-  if(custom){const vars=Object.assign(Object.create(null),s.vars);for(const k in custom)if(custom[k]!=='inherit')vars[k]=custom[k];
+  reading=new Set();
+  if(custom){s.sets=Object.keys(custom).filter(k=>custom[k]!=='inherit');const vars=Object.assign(Object.create(null),s.vars);for(const k in custom)if(custom[k]!=='inherit')vars[k]=custom[k];
     // names that lean on each other are filled in one after another
     for(const k in custom)if(vars[k]!=null&&VAR.test(vars[k])){const open=new Set(),go=n=>{const v=vars[n];if(v==null||!VAR.test(v))return;if(open.has(n)){vars[n]=null;return;}open.add(n);for(const x of v.matchAll(/var\(\s*(--[\w-]+)/g))if(vars[x[1]]!==undefined&&custom[x[1]]!==undefined)go(x[1]);if(custom[n]!==undefined&&vars[n]!=null){const inh=Object.create(null);Object.assign(inh,vars);if(v.includes(`var(${n})`))inh[n]=s.vars[n];vars[n]=fillVars(v,inh);}open.delete(n);};go(k);}
     s.vars=vars;}
@@ -293,11 +325,12 @@ function compute(el,list,parent,inline,m,part){
     for(const [n,x] of expand(k,v)){if(long.has(n)){
         // a value nobody here can read never beats one that can be read
         if(x!==undefined&&!/^(inherit|initial|unset|revert)$/.test(x)&&n!=='font-size'&&n!=='color'&&TABLE[n]&&!RELATIVE.test(x)&&readValue(n,x,{em:16,rem:16,vw:1,vh:1,cqw:1,cqh:1,color:0,parentColor:0,parentWeight:400,env:world.env})===undefined)continue;long.delete(n);}long.set(n,x);}}
+  if(reading.size)s.reads=reading;reading=null;
   const c={em:parent?.fontSize||16,rem:rem||16,vw:world.width/100,vh:world.height/100,get ch(){return zero(s);},env:world.env,color:s.color,parentColor:parent?.color??0xff000000,parentWeight:parent?.fontWeight??400,cqw:0,cqh:0};
   s.leans=!!parent?.leans;let asked=false;
   const box_=()=>{if(asked)return;asked=true;const b=boxOf(el,null);if(b){const q=n=>{for(let x=b;x;x=boxOf(x,null)){const r=sizeOf(x);if(r&&(n==='w'||x.look0.contain==='size'))return r[n]/100;}return (n==='w'?world.width:world.height)/100;};c.cqw=q('w');c.cqh=q('h');}else{c.cqw=c.vw;c.cqh=c.vh;}};
   let cqUsed=false;for(const v of long.values())if(v!==undefined&&v.includes('cq')&&/\dcq/.test(v)){cqUsed=true;box_();break;}
-  const wide=(k,v,t)=>{const inh=v==='inherit'||(v==='unset'||v==='revert'||v==='revert-layer')&&t[1];return inh?(parent?parent[t[0]]:t[2]):t[2];};
+  const wide=(k,v,t)=>{const inh=v==='inherit'||(v==='unset'||v==='revert'||v==='revert-layer')&&t[1];if(v==='inherit'&&!t[1])s.takes=true;return inh?(parent?parent[t[0]]:t[2]):t[2];};
   const fs=long.get('font-size');
   if(fs!==undefined){let v;if(/^(inherit|unset|revert)$/.test(fs))v=c.em;else if(fs==='initial')v=16;else if(FONT_SIZES[fs])v=FONT_SIZES[fs];else if(fs==='smaller')v=c.em/1.2;else if(fs==='larger')v=c.em*1.2;else{const l=length(fs,c);if(l!==undefined)v=len(l,c.em);}if(v!==undefined&&v>=0)s.fontSize=v;}
   c.em=s.fontSize;if(!parent)c.rem=s.fontSize;
@@ -311,7 +344,9 @@ function compute(el,list,parent,inline,m,part){
   }
   if(cqUsed)s.leans=true;
   settle(s,el,part);
-  if(key&&!cqUsed)looks.set(key,s);return s;
+  // the same words read again give the look that is there already
+  if(inline&&!part){const old=el.look0;if(old&&old.rules&&old.hand===true&&old.up?.own===parent?.own&&sameLook(s,old)&&sameVars(s.vars,old.vars)&&s.leans===old.leans)return old;s.hand=true;}
+  if(key&&!cqUsed&&(!s.takes||m.takes))looks.set(key,s);return s;
 }
 // The words of one step of a motion, read for an element that looks like s: field by field.
 export function valuesOf(decl,s){

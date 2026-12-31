@@ -219,6 +219,18 @@ public final class GameActivity extends com.unity3d.player.UnityPlayerActivity {
             });
         } catch (RuntimeException e) { /* then the game finds out by itself */ }
     }
+    /** The screen at 120 or 60 pictures a second. The game draws its 3D views 60 or 30 times: on 90 or 144 they could not come evenly. */
+    public static int quick(int most) {
+        android.view.Display d = one.getWindowManager().getDefaultDisplay(); android.view.Display.Mode now = d.getMode(), best = null;
+        for (android.view.Display.Mode m : d.getSupportedModes()) {
+            float r = m.getRefreshRate(); int times = Math.round(r / 60);
+            if (m.getPhysicalWidth() != now.getPhysicalWidth() || m.getPhysicalHeight() != now.getPhysicalHeight() || times < 1 || Math.abs(r - times * 60) > 2 || r > most + 2) continue;
+            if (best == null || r > best.getRefreshRate()) best = m;
+        }
+        if (best == null) return Math.round(now.getRefreshRate());
+        int id = best.getModeId(); one.runOnUiThread(() -> { WindowManager.LayoutParams p = one.getWindow().getAttributes(); if (p.preferredDisplayModeId != id) { p.preferredDisplayModeId = id; one.getWindow().setAttributes(p); } });
+        return Math.round(best.getRefreshRate());
+    }
     /** The first picture stands. */
     public static void ready() { one.runOnUiThread(() -> { if (one.notice.getVisibility() == View.VISIBLE) one.notice.animate().alpha(0).setDuration(260).withEndAction(() -> one.notice.setVisibility(View.GONE)); }); }
     @Override public void onWindowFocusChanged(boolean focus) { super.onWindowFocusChanged(focus); if (focus) immersive(); }
