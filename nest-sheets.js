@@ -1,27 +1,27 @@
 // The sheets over the home, the next level, Kho báu and photos.
-import {gameDate} from './clock.js?v=32f6b3b0cc66';
-import {photoURL,releasePhoto} from './photo-export.js?v=32f6b3b0cc66';
-import {painted} from './nest-loading.js?v=32f6b3b0cc66';
-import {items,levels,nestPay} from './nest-data.js?v=32f6b3b0cc66';
-import {inLot,lotOf} from './nest-rules.js?v=32f6b3b0cc66';
-import {isVip,jobOfDay,judge,newJobs} from './nest-orders.js?v=32f6b3b0cc66';
-import {isPrize,ladder,ladders,mayBuy,placeOf} from './nest-ladder.js?v=32f6b3b0cc66';
-import * as view from './nest-view.js?v=32f6b3b0cc66';
-import {icon} from './nest-view.js?v=32f6b3b0cc66';
+import {gameDate} from './clock.js?v=163d41939a02';
+import {photoURL,releasePhoto} from './photo-export.js?v=163d41939a02';
+import {painted} from './nest-loading.js?v=163d41939a02';
+import {items,levels,nestPay} from './nest-data.js?v=163d41939a02';
+import {inLot,lotOf} from './nest-rules.js?v=163d41939a02';
+import {isVip,jobOfDay,judge,newJobs} from './nest-orders.js?v=163d41939a02';
+import {isPrize,ladder,ladders,mayBuy,placeOf} from './nest-ladder.js?v=163d41939a02';
+import * as view from './nest-view.js?v=163d41939a02';
+import {icon} from './nest-view.js?v=163d41939a02';
 
 export function nestSheets(app){
  const {ui,user,tone,toast,onBack,box,find,free,vip,seen,keep,adopt,count,spend,bar,dock,layout,drawer,setMode,drop,pick,visitor}=app;
  let opener=null,listed=null,watch=null;
  function openSheet(key,html){
   const veil=find('.nsVeil'),el=find('.nsSheet');if(veil.hidden){opener=document.activeElement;stale()}
-  ui.sheetName=key;const top=el.querySelector('.nsBody')?.scrollTop||0,same=el.dataset.key===key;
+  ui.sheetName=key;const same=!veil.hidden&&el.dataset.key===key,top=same?el.querySelector('.nsBody')?.scrollTop||0:0;
   el.innerHTML=html??{
-   grow:()=>view.growth(ui.state,ui.score,user.coins,ui.home.items.length),rise:()=>view.riseSheet(ui.state,ui.home.items.length),fresh:()=>view.freshSheet(ui.state,ui.home),orders:()=>view.orders(ui.state,{tab:ui.guests??=newJobs(ui.state).some(i=>!isVip(i))?'':'vip',daily:jobOfDay(ui.state,gameDate()),done:ui.state.order===gameDate(),user,coins:user.coins,score:ui.score.total}),catalogue:()=>view.catalogue(finding(),listed=view.matches(finding())),extras:()=>view.extras(ui.state,free()?null:ui.scene.sky,ui.ctx.kind!=='mine',ui.naming),help:()=>view.help(ui.ctx.kind==='guest'?'':free()?'job':'home'),brief:()=>view.brief(ui.ctx.job,judge(ui.ctx.job,ui.home),{vip:vip(),half:ui.home.items.length>0})
+   grow:()=>view.growth(ui.state,ui.score,user.coins,ui.home.items.length),rise:()=>view.riseSheet(ui.state,ui.home.items.length),fresh:()=>view.freshSheet(ui.state,ui.home),orders:()=>view.orders(ui.state,{tab:ui.guests??=newJobs(ui.state).some(i=>!isVip(i))?'':'vip',daily:jobOfDay(ui.state,gameDate()),done:ui.state.order===gameDate(),user,coins:user.coins,score:ui.score.total}),catalogue:()=>{const o=finding();return view.catalogue(o,listed=view.matches(o))},extras:()=>view.extras(ui.state,free()?null:ui.scene.sky,ui.ctx.kind!=='mine',ui.naming),help:()=>view.help(ui.ctx.kind==='guest'?'':free()?'job':'home'),brief:()=>view.brief(ui.ctx.job,judge(ui.ctx.job,ui.home),{vip:vip(),half:ui.home.items.length>0})
   }[key]();
   el.dataset.key=key;veil.hidden=false;el.setAttribute('aria-label',el.querySelector('h2')?.textContent||'Tổ Ấm');if(same)el.querySelector('.nsBody').scrollTop=top;
   (el.querySelector('footer .go:enabled')||el.querySelector('header button')).focus({preventScroll:true});
   // Nothing moves behind a sheet once it is up.
-  ui.scene.hush(true);if(key==='catalogue')ahead()
+  ui.scene.hush(true,key==='catalogue');if(key==='catalogue')ahead()
  }
  // The next cards of a long list, a little before the player scrolls to them.
  function ahead(){

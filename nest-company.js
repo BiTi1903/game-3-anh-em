@@ -1,19 +1,19 @@
-import {companionMotion,walkingLook} from './nest-companions.js?v=32f6b3b0cc66';
-import * as T from './three.module.min.js?v=32f6b3b0cc66';
-import {animatePet,petBounds} from './pets.js?v=32f6b3b0cc66';
-import {items} from './nest-data.js?v=32f6b3b0cc66';
-import {model} from './nest-models.js?v=32f6b3b0cc66';
-import {grade} from './nest-fine.js?v=32f6b3b0cc66';
-import {bodyOf,stir} from './nest-motion.js?v=32f6b3b0cc66';
-import {person,sunlit} from './nest-paint.js?v=32f6b3b0cc66';
-import {capacity,occupied,vehicleAt} from './nest-seats.js?v=32f6b3b0cc66';
-import {canRide,driverFit,acts,grounded,limbs,takeSeat} from './nest-play.js?v=32f6b3b0cc66';
-import {restFit} from './nest-fit.js?v=32f6b3b0cc66';
-import {stepOf,stepUnder} from './nest-work.js?v=32f6b3b0cc66';
-import {openAt,opening} from './nest-open.js?v=32f6b3b0cc66';
-import {breathe,doze,easer,joints,repose,rock,rocked,rocks,tuckIn} from './nest-body.js?v=32f6b3b0cc66';
-import {handOver} from './nest-props.js?v=32f6b3b0cc66';
-import {carry,liftAt} from './nest-lift.js?v=32f6b3b0cc66';
+import {companionMotion,walkingLook} from './nest-companions.js?v=163d41939a02';
+import * as T from './three.module.min.js?v=163d41939a02';
+import {animatePet,petBounds} from './pets.js?v=163d41939a02';
+import {items} from './nest-data.js?v=163d41939a02';
+import {model} from './nest-models.js?v=163d41939a02';
+import {grade} from './nest-fine.js?v=163d41939a02';
+import {bodyOf,stir} from './nest-motion.js?v=163d41939a02';
+import {person,sunlit} from './nest-paint.js?v=163d41939a02';
+import {capacity,occupied,vehicleAt} from './nest-seats.js?v=163d41939a02';
+import {canRide,driverFit,acts,grounded,limbs,takeSeat} from './nest-play.js?v=163d41939a02';
+import {restFit} from './nest-fit.js?v=163d41939a02';
+import {stepOf,stepUnder} from './nest-work.js?v=163d41939a02';
+import {openAt,opening} from './nest-open.js?v=163d41939a02';
+import {breathe,doze,easer,joints,repose,rock,rocked,rocks,tuckIn} from './nest-body.js?v=163d41939a02';
+import {handOver} from './nest-props.js?v=163d41939a02';
+import {carry,liftAt} from './nest-lift.js?v=163d41939a02';
 // The other players: in this home and in the homes beside it. nest-meet.js says
 // who comes, where they are and when they leave. Here they get a body that walks,
 // sits, rides and plays just as its owner does on another screen.

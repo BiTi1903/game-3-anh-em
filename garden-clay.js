@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=32f6b3b0cc66';
+import * as T from './three.module.min.js?v=163d41939a02';
 
 // The clay that the 3D garden of Đảo Mây is made of. A lump collects any number of pieces
 // in one shape, so a whole island is one draw call. Every corner carries `life`:

@@ -1,35 +1,35 @@
-import {hasTint,hasWood} from './nest-models.js?v=32f6b3b0cc66';
-import {slotNames} from './nest-links.js?v=32f6b3b0cc66';
-import {useOf} from './nest-use.js?v=32f6b3b0cc66';
-import {isRow} from './nest-rows.js?v=32f6b3b0cc66';
-import {airWords,nextSky} from './nest-weather.js?v=32f6b3b0cc66';
-import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=32f6b3b0cc66';
-import {ic} from './art.js?v=32f6b3b0cc66';
-import {isStair,levelForFloor,levelForStorey,rails,tall,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js?v=32f6b3b0cc66';
-import {bySquare,comfortOf,nextComfort,shortFloor,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=32f6b3b0cc66';
-import {manors} from './nest-manors.js?v=32f6b3b0cc66';
-import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js?v=32f6b3b0cc66';
-import {byPrice,kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=32f6b3b0cc66';
-import {gradeNames} from './nest-grades.js?v=32f6b3b0cc66';
-import {gradeName} from './grade-name.js?v=32f6b3b0cc66';
-import {isSpecial} from './nest-spells.js?v=32f6b3b0cc66';
-import {shelfIds} from './nest-special.js?v=32f6b3b0cc66';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=32f6b3b0cc66';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=32f6b3b0cc66';
-import {sets,goals} from './nest-treasure.js?v=32f6b3b0cc66';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=32f6b3b0cc66';
-import {symbol} from './symbols.js?v=32f6b3b0cc66';
-import {emblem} from './nest-emblem.js?v=32f6b3b0cc66';
-import {parts as lessonParts,partsOf} from './nest-guide.js?v=32f6b3b0cc66';
-import {picture} from './nest-guide-art.js?v=32f6b3b0cc66';
-import {petNames} from './pet-names.js?v=32f6b3b0cc66';
-import {places} from './places.js?v=32f6b3b0cc66';
-import {shares} from './nest-share.js?v=32f6b3b0cc66';
-import {cheers,galas,shells} from './nest-galas.js?v=32f6b3b0cc66';
-import {fest} from './nest-fest.js?v=32f6b3b0cc66';
-import {paths as lanes} from './nest-paths.js?v=32f6b3b0cc66';
-import {money} from './format.js?v=32f6b3b0cc66';
-import {versus} from './versus.js?v=32f6b3b0cc66';
+import {hasTint,hasWood} from './nest-models.js?v=163d41939a02';
+import {slotNames} from './nest-links.js?v=163d41939a02';
+import {useOf} from './nest-use.js?v=163d41939a02';
+import {isRow} from './nest-rows.js?v=163d41939a02';
+import {airWords,nextSky} from './nest-weather.js?v=163d41939a02';
+import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=163d41939a02';
+import {ic} from './art.js?v=163d41939a02';
+import {isStair,levelForFloor,levelForStorey,rails,tall,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js?v=163d41939a02';
+import {bySquare,comfortOf,nextComfort,shortFloor,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=163d41939a02';
+import {manors} from './nest-manors.js?v=163d41939a02';
+import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js?v=163d41939a02';
+import {byPrice,kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=163d41939a02';
+import {gradeNames} from './nest-grades.js?v=163d41939a02';
+import {gradeName} from './grade-name.js?v=163d41939a02';
+import {isSpecial} from './nest-spells.js?v=163d41939a02';
+import {shelfIds} from './nest-special.js?v=163d41939a02';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=163d41939a02';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=163d41939a02';
+import {sets,goals} from './nest-treasure.js?v=163d41939a02';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=163d41939a02';
+import {symbol} from './symbols.js?v=163d41939a02';
+import {emblem} from './nest-emblem.js?v=163d41939a02';
+import {parts as lessonParts,partsOf} from './nest-guide.js?v=163d41939a02';
+import {picture} from './nest-guide-art.js?v=163d41939a02';
+import {petNames} from './pet-names.js?v=163d41939a02';
+import {places} from './places.js?v=163d41939a02';
+import {shares} from './nest-share.js?v=163d41939a02';
+import {cheers,galas,shells} from './nest-galas.js?v=163d41939a02';
+import {fest} from './nest-fest.js?v=163d41939a02';
+import {paths as lanes} from './nest-paths.js?v=163d41939a02';
+import {money} from './format.js?v=163d41939a02';
+import {versus} from './versus.js?v=163d41939a02';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  moon:'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z',
@@ -138,7 +138,13 @@ export const onShelf=(tab,id)=>{const q=items[id];return tab[0]==='@'?q.style===
 const firstOf=(kind,job)=>kind==='job'?[['can','Khách cần'],whole.includes(job.like)?cats.find(([k])=>k===job.like):['@'+job.like,styles[job.like]]]:[['kho','Kho'],['bau','Kho báu','gem']];
 const shelvesOf=(kind,job)=>{const first=firstOf(kind,job);return [...first,...[...cats,...shopStyles.filter(k=>!whole.includes(k)).map(k=>['@'+k,styles[k]])].filter(([k])=>!first.some(t=>t[0]===k))]};
 // `ask` is a kind the guest still misses: it comes first.
+const byStyleId=Object.create(null);
+for(const id of Object.keys(items)){
+ const st=items[id].style;
+ if(st&&!placeOf(id))(byStyleId[st]??=[]).push(id)
+}
 const onSale=(tab,{state,placed,job,ask})=>
+ !job&&tab[0]==='@'?[...byStyleId[tab.slice(1)]||[]]:
  tab==='thang'?['stairs',...shelves.thang]:
  tab==='khach'&&!job?[...shelves.khach,...shelves.thang]:
  tab==='kho'?Object.keys(items).filter(id=>(state.own[id]||0)>(placed[id]||0)).sort((a,b)=>!!placeOf(b)-!!placeOf(a)):
@@ -160,7 +166,19 @@ export const listOf=(tab,seen)=>{
 // A dot on a shelf or a tool: something new is in there. `hot` is a rare piece within reach.
 const dot=(is,hot)=>is?'<em'+(hot?'':' class="nsDotNew"')+'></em>':'';
 // The shelves that still hold something this level has opened.
-export const newTabs=(tabs,seen)=>tabs.map(([k])=>k).filter(k=>k==='bau'?anySet(seen.state):listOf(k,seen).some(id=>newItem(seen.state,id)));
+// Membership is fixed for the owner's shelves. Level, ownership and prices are live.
+const shelfMembers=new Map();
+export function newTabs(tabs,seen){
+ const {state,job}=seen;
+ if(state.level<=1)return [];
+ return tabs.map(([k])=>k).filter(k=>{
+  if(k==='bau')return anySet(state);
+  if(k==='kho')return false; // Stock is already owned.
+  if(job)return onSale(k,seen).some(id=>newItem(state,id));
+  if(!shelfMembers.has(k))shelfMembers.set(k,onSale(k,seen));
+  return shelfMembers.get(k).some(id=>newItem(state,id))
+ })
+}
 export const tabRow=(tabs,on,name,news,fresh=[])=>'<div class="nsShelf"><button data-do="shelves" title="Tất cả loại đồ" aria-label="Tất cả loại đồ, tìm theo tên">'+icon('grid')+'<span>Tất cả</span></button><div class="nsTabs" data-row="tabs" role="group" aria-label="'+name+'">'+tabs.map(([k,t,ico])=>'<button data-tab="'+k+'" aria-pressed="'+(k===on)+'">'+(ico?icon(ico):'')+t+dot(k===news||fresh.includes(k),k===news)+'</button>').join('')+'</div></div>';
 // Every tool of the builder in sight. Taking down looks unlike putting up.
 const toolSkins={roof:'r',door:'o',ground:'g'};
@@ -227,20 +245,18 @@ export function matches({query='',sieve='',job,...seen}){
  if(!job)list.sort(cheap);
  return list
 }
-const styleThumb=Object.create(null);
-for(const id of Object.keys(items)){const st=items[id].style;if(st&&!styleThumb[st]&&!placeOf(id))styleThumb[st]=id}
 export function finds(o,list=matches(o)){
  const {kind,job,...seen}=o;
  if(!list){
-  const pickThumb=k=>k==='kho'?'shoebox':k==='bau'?sets[0].ids[7]:k==='khach'?shelves.khach[0]:!job&&k[0]==='@'?styleThumb[k.slice(1)]:!job&&shelves[k]?.[0]?shelves[k][0]:onSale(k,{...seen,job})[0];
+  const pickThumb=k=>k==='kho'?'shoebox':k==='bau'?sets[0].ids[7]:k==='khach'?shelves.khach[0]:!job&&k[0]==='@'?byStyleId[k.slice(1)]?.[0]:!job&&shelves[k]?.[0]?shelves[k][0]:onSale(k,{...seen,job})[0];
   const grid=list=>'<div class="nsAlls">'+list.map(([k,t])=>{const id=pickThumb(k);return '<button data-tab="'+k+'"'+(fresh.includes(k)?' class="nsNew"':'')+'>'+(id?thumb(id):icon('box'))+'<b>'+t+'</b></button>'}).join('')+'</div>';
   const all=shelvesOf(kind,job),fresh=job?[]:newTabs(all,seen),byStyle=t=>t[0][0]==='@';
   return grid(all.filter(t=>!byStyle(t)))+'<h3 class="nsByStyle">Theo phong cách</h3>'+grid(all.filter(byStyle))
  }
- return '<p class="nsNote" role="status">'+(list.length?list.length+' món':'Chưa thấy món nào. Thử tên khác nhé.')+'</p><div class="nsCards">'+moreCards(o,list,0)+'</div>'
+ return '<p class="nsNote" role="status">'+(list.length?list.length+' món':'Chưa thấy món nào. Thử tên khác nhé.')+'</p>'+(list.length?'':'<button data-do="clearFind">Xóa tìm kiếm và bộ lọc</button>')+'<div class="nsCards">'+moreCards(o,list,0)+'</div>'
 }
-export const catalogue=(o,list)=>sheet('Tất cả loại đồ','<label class="nsFind">'+icon('find')+'<input type="search" data-find="1" enterkeyhint="search" autocomplete="off" placeholder="Tìm theo tên đồ" aria-label="Tìm theo tên đồ" value="'+(o.query||'').replace(/["<>&]/g,'')+'"></label>'+
- (o.job?'':'<div class="nsSieves" role="group" aria-label="Lọc">'+sieves.filter(([k])=>k!=='cap'||o.state.level>1).map(([k,t])=>'<button data-sieve="'+k+'" aria-pressed="'+(k===(o.sieve||''))+'">'+t+'</button>').join('')+'</div>')+'<div class="nsFinds">'+finds(o,list)+'</div>');
+export const catalogue=(o,list)=>sheet('Tất cả loại đồ','<div class="nsFilters"><label class="nsFind">'+icon('find')+'<input type="search" data-find="1" enterkeyhint="search" autocomplete="off" placeholder="Tìm theo tên đồ" aria-label="Tìm theo tên đồ" value="'+(o.query||'').replace(/["<>&]/g,'')+'"></label>'+
+ (o.job?'':'<div class="nsSieves" role="group" aria-label="Lọc">'+sieves.filter(([k])=>k!=='cap'||o.state.level>1).map(([k,t])=>'<button data-sieve="'+k+'" aria-pressed="'+(k===(o.sieve||''))+'">'+t+'</button>').join('')+'</div>')+'</div><div class="nsFinds">'+finds(o,list)+'</div>');
 // ---- Short words over the home ----------------------------------------------------
 // The words fit what the player holds: fingers or a mouse.
 const words={
@@ -568,7 +584,7 @@ export function portalShop(state,user,key){
  const label=active?'Đang dùng':owned(key)?'Trang bị':canPay(q,user)?'Mua và dùng · '+priceOf(q):'Thiếu '+amount(lacks(q,user),kindOf(q));
  return sheet('Hiệu ứng Tele','<div class="nsPortals"><div class="nsSample"><canvas aria-hidden="true"></canvas>'+gradeName(q.rank,q.name,true)+'</div><div class="nsChoices" role="group" aria-label="Chọn mẫu Tele">'+options+'</div>'+
   '<p class="nsBalance">'+amount(user.coins)+' '+amount(user.gems||0,'gem')+'<span>Mua một lần</span></p></div>',
-  '<button class="go" data-do="equipPortal"'+(active||!owned(key)&&!canPay(q,user)?' disabled':'')+'>'+label+'</button>')
+  '<button class="go" data-do="equipPortal" data-id="'+key+'"'+(active||!owned(key)&&!canPay(q,user)?' disabled':'')+'>'+label+'</button>')
 }
 // The kinds of party: the same shelf as the Tele effects, with a stage as its sample.
 export function galaShop(state,user,key){
@@ -577,7 +593,7 @@ export function galaShop(state,user,key){
  return sheet('Tiệc Tổ Ấm','<div class="nsPortals nsGalas"><div class="nsSample">'+(key==='home'?'<span class="nsPlainParty">'+icon('party')+icon('music')+icon('works')+'</span>':'<canvas aria-hidden="true"></canvas>')+gradeName(q.rank,q.name,true)+'</div><div class="nsChoices" role="group" aria-label="Chọn gói tiệc">'+options+'</div>'+
   '<div class="nsGalaSay"><p>'+q.say+'</p><p class="nsBalance">'+amount(user.coins)+' '+amount(user.gems||0,'gem')+'<span>'+long+'</span></p></div></div>',
   (key==='home'?'':'<button data-do="tryGala">'+icon('eye')+'Xem thử</button>')+
-  (owned(key)?'<button class="go" data-do="openParty">'+icon('party')+'Mở tiệc</button>':canPay(q,user)?'<button class="go" data-do="buyGala">Mua '+tag(q)+'</button>':'<button data-do="purse" data-for="'+key+'">Thiếu '+amount(lacks(q,user),kindOf(q))+'</button>'))
+  (owned(key)?'<button class="go" data-do="openParty">'+icon('party')+'Mở tiệc</button>':canPay(q,user)?'<button class="go" data-do="buyGala" data-id="'+key+'">Mua '+tag(q)+'</button>':'<button data-do="purse" data-for="'+key+'">Thiếu '+amount(lacks(q,user),kindOf(q))+'</button>'))
 }
 // Under the bar of a party: what everybody can do, or what the host has at hand.
 export function partyTray(tray,mine,q,kind){
