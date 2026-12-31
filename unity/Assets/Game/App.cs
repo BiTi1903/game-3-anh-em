@@ -140,8 +140,9 @@ public sealed class App : MonoBehaviour
             var clock = new System.Diagnostics.Stopwatch();
             while (!closed)
             {
-                double due = BitConverter.Int64BitsToDouble(Interlocked.Exchange(ref beat, BitConverter.DoubleToInt64Bits(-1))); answers = due >= 0 ? beats : beats - 1; if (!page.wants) due = -1;
-                clock.Restart(); double rest = page.Turn(due); playing += clock.Elapsed.TotalMilliseconds; if (Interlocked.Read(ref beat) != BitConverter.DoubleToInt64Bits(-1) && page.wants) continue;
+                // While the brush is still busy with earlier pictures, the game waits for the next one: they would only pile up.
+                bool behind = strokes.Count > 6; double due = behind ? -1 : BitConverter.Int64BitsToDouble(Interlocked.Exchange(ref beat, BitConverter.DoubleToInt64Bits(-1))); answers = due >= 0 ? beats : beats - 1; if (!page.wants) due = -1;
+                clock.Restart(); double rest = page.Turn(due); playing += clock.Elapsed.TotalMilliseconds; if (!behind && Interlocked.Read(ref beat) != BitConverter.DoubleToInt64Bits(-1) && page.wants) continue;
                 page.bell.WaitOne((int)Math.Max(1, Math.Min(rest, 500)));
             }
             page.Dispose(); easel.Close();
@@ -154,7 +155,8 @@ public sealed class App : MonoBehaviour
         var clock = new System.Diagnostics.Stopwatch();
         while (!closed)
         {
-            clock.Restart(); painting = true; bool any = false; while (strokes.TryDequeue(out Action f)) { any = true; try { f(); } catch (Exception e) { Debug.LogException(e); } }
+            clock.Restart(); painting = true; bool any = false; for (int left = strokes.Count; left > 0 && strokes.TryDequeue(out Action f); left--) { any = true; try { f(); } catch (Exception e) { Debug.LogException(e); } }
+            if (any) page.bell.Set(); // only what lay there: a game that is faster than the brush must not keep it from showing anything
             if (ordered) { ordered = false; int of = orderedOf; try { bool first = page.brush.chip != null && gives < 30; if (first) { foreach (Glass.Spot q in page.glass.spots) if (q.kind == 5) { Try(true); gives++; break; } } scenes.Enqueue((easel.Paint(), of)); if (gives >= 30) Try(false); } catch (Exception e) { Debug.LogException(e); } brushing += clock.Elapsed.TotalMilliseconds; continue; }
             painting = false; if (any) brushing += clock.Elapsed.TotalMilliseconds; if (!any) work.WaitOne(500);
         }
