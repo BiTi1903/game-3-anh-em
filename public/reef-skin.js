@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {seaWords} from './reef-light.js';
+import {seaWords,seaCorner} from './reef-light.js';
 
 // The skin of a fish close up: rows of scales that overlap and catch the light, fins that
 // let the water behind them through, nets of sunlight on the back. Every fish shares one
@@ -13,8 +13,8 @@ export function tagParts(root){
  });
  return new T.Float32BufferAttribute(list,1)
 }
-const corner=`
-attribute float part;uniform float clock,silk;varying vec4 vRest;varying vec3 vPlace;varying vec2 vAt;
+const corner=`${seaCorner}
+attribute float part;uniform float clock,silk;varying vec4 vRest;varying vec3 vPlace;
 `;
 const words=`${seaWords}
 uniform vec2 girth;uniform float gloss,mail;varying vec4 vRest;varying vec3 vPlace;
@@ -41,7 +41,7 @@ export function fishSkin(material,sea,{grade=1,rare=false,form=0,tall=.3,wide=.2
    float hem=(1.-silk)*step(.5,part)*step(part,1.5)*smoothstep(.22,.7,length(position.xy));
    transformed.z+=hem*.028*sin(clock*3.1+position.x*9.+position.y*7.);`)
    .replace('#include <project_vertex>',`#include <project_vertex>
-   vPlace=(modelMatrix*vec4(transformed,1.)).xyz;vAt=gl_Position.xy/gl_Position.w;`);
+   vPlace=(modelMatrix*vec4(transformed,1.)).xyz;vSea=openSea(gl_Position.xy/gl_Position.w);`);
   shader.fragmentShader=words+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    float trunk=step(vRest.w,.5),fin=step(.5,vRest.w)*step(vRest.w,1.5);vec4 scale=scaleAt();
    float edge=length(scale.xy),shows=mail*trunk*scale.w*smoothstep(.5,.36,vRest.x);
@@ -62,7 +62,7 @@ export function fishSkin(material,sea,{grade=1,rare=false,form=0,tall=.3,wide=.2
    float wink=pow(max(0.,sin(clock*(.7+scale.z)+scale.z*97.)),14.)*step(.72,scale.z)*smoothstep(.85,.1,edge);
    outgoingLight+=shows*wink*gloss*gloss*(pearl*.5+.6)*.9;
    // Light shines through a fin, and so does the sea.
-   vec3 behind=openSea(vAt);float thin=fin*(.2+.22*(1.-ray)+.12*rim);
+   vec3 behind=vSea;float thin=fin*(.2+.22*(1.-ray)+.12*rim);
    outgoingLight=mix(outgoingLight,behind*.3+ink*(.5+.6*sun)*(.75+.35*top),thin)+fin*gloss*pearl*(ink+.12)*.16;
    outgoingLight+=mix(ink,vec3(1.),.22)*sun*ripple(vec2(vPlace.x+vPlace.y*.3,vPlace.z+vPlace.y*.45)*1.5)*smoothstep(.05,.8,normal.y)*(.55-.25*night)*(1.-.5*fin);
    outgoingLight=calm(mix(outgoingLight,behind,.2*smoothstep(.4,-1.9,vPlace.z)));

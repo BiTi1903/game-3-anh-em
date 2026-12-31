@@ -34,6 +34,8 @@ Bể cá 3D: mua, cho ăn, lai, tiến hóa, lặn, trang trí, ngọc và sổ 
 - Nhóm đáy biển `garden.bed` bị kéo nghiêng bằng ma trận để nhìn như từ trên cao. Món nằm trên cát phải là con của nhóm này và lấy độ cao từ `ground(x,z)`, đặt thẳng vào `scene` là lơ lửng.
 - Trong `reef-light.js`, thuộc tính `life` của san hô gồm: độ đung đưa, nhịp, tự phát sáng, độ nhám (1 san hô, 2 đá). Phần lưới của san hô quạt nằm riêng ở `g.lace` vì có lỗ.
 - Trong hình cá, thuộc tính `part` nói một đỉnh thuộc thân (0), vây (1) hay mắt, trang sức (2). `tagParts` phải chạy trước `bindParts` và theo đúng thứ tự gộp. Cá heo và cá voi không có vảy (`sleek`).
+- Mỗi điểm ảnh của biển và san hô chỉ nên tra hoa văn `net` một đến hai lần. Màu nước, sương xa, ánh tự phát tính ở đỉnh (`seaCorner`, `vHaze`, `vGlow`). Bản đầu tra tới bảy lần và vẽ chậm gấp đôi.
+- `build()` của `grower` xếp mảnh gần trước, cát và nước vẽ sau cùng (`renderOrder` 50 và 60) để máy bỏ qua chỗ bị che.
 - Thêm shader mới thì cảnh `sea0`, `sea1`, `lowSea` trong `unity/tools/collect-shaders.mjs` phải vẽ tới nó, không thì app hiện `unknown`.
 - Đổi hình đồ trang trí thì chạy `node scripts/fish-atlas.mjs --decor` để vẽ lại ảnh cửa hàng.
 
@@ -67,7 +69,7 @@ Bể cá 3D: mua, cho ăn, lai, tiến hóa, lặn, trang trí, ngọc và sổ 
 | `public/reef-decor.js` | Đồ trang trí bể và giá | `ornaments` `polishCost` `salvage` `decorPoint` `decorate` |
 | `public/reef-garden.js` | Đáy biển 3D ở mức Vừa và Cao: cát, đá, san hô của năm vùng, bóng cá, đàn cá và sứa xa, bọt nước. `reefGarden` dựng từng bước | `floorAt` `ground` `gardenParts` `reefGarden` |
 | `public/reef-grow.js` ~300 | Thợ dựng hình: san hô, rong, vỏ ốc, cột đá, pha lê gom vào một khối (`grower`) | `tone` `mix` `dice` `rough` `along` `forgetFans` `grower` |
-| `public/reef-light.js` | Màu nước năm vùng, ba kiểu nắng và mọi cách vẽ nước, cát, san hô, tia nắng (`reefLooks`) | `mood` `weave` `seaWords` `reefLooks` |
+| `public/reef-light.js` | Màu nước năm vùng, ba kiểu nắng và mọi cách vẽ nước, cát, san hô, tia nắng (`reefLooks`) | `mood` `weave` `seaCorner` `seaWords` `reefLooks` |
 | `public/reef-models.js` ~500 | Mẫu cá thường, đặt đồ trang trí, bọt nước của mức Thấp | `flat` `forgetShapes` `swimmer` `schoolModels` `reef` |
 | `public/reef-numbers.js` | Giá, thời gian, thưởng của đảo | `tankPlan` `sale` `evolve` `breeding` `diving` |
 | `public/reef-ornaments.js` | Tám món trang trí và bệ của cấp 2, cấp 3 | `ornamentShape` |

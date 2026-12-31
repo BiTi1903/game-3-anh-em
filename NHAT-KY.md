@@ -12,6 +12,13 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Sàn Long Cung và Thiên Cung dịu hơn khi nhìn từ xa, nay có cả trên máy không có card đồ họa. Bớt chói gần đèn, vùng sáng nhất của tinh vân tối lại.
 - Đảo San Hô: đổi vùng nhanh hết để lại phần dựng dở (12 lần đổi từng để lại 19 nhóm, nay còn 3), dệt vân nắng chia ra nhiều khung nên lúc mở bớt đứng khoảng 120 ms.
 - Chưa kiểm tra trên điện thoại thật, máy có card đồ họa thật và app Unity.
+## 31/12/2026 · Đảo San Hô nhẹ hơn và đậm màu hơn (PR 201)
+
+- Bản vẽ lại ở PR 198 ít lượt vẽ nhưng nặng ở từng điểm ảnh. Đo trên máy không có card đồ họa ở khung 824 x 1830, mức Cao: một hình từ khoảng 770 ms còn khoảng 320 ms, mức Vừa còn khoảng 265 ms. Bản trước PR 198 khoảng 100 ms, chưa tính tranh nền do trình duyệt vẽ.
+- Cách làm: tính màu nước và sương ở đỉnh, mỗi điểm san hô tra hoa văn hai lần thay vì bảy, vẽ món gần trước rồi mới tới cát và nước.
+- Nước và vực đêm đậm hơn, tia nắng bớt trắng, san hô quạt rõ màu.
+- Mức Thấp, luật chơi, giá và mã giữ nguyên.
+- Chưa kiểm tra: tốc độ khung hình trên điện thoại thật.
 
 ## 31/12/2026 · Vẽ lại Đảo Pet cho app Unity (PR 196)
 
