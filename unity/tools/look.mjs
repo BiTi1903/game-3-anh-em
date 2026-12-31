@@ -38,6 +38,9 @@ for(const i of [0,1,2,3]){await tap('.isle[data-farm=homes][data-index="'+i+'"]'
  if(i===0){await tap('.petDock button');await wait(1500);await tap(button('.skyFarm','Ngắm'));await wait(3000);await shot('ngam-pet');tell(9,0,0);await wait(1500)}
  if(i===3){await tap(button('.skyFarm','Xây đảo'));await wait(2500);await shot('xay-dao')}else{tell(9,0,0);await wait(1500)}}`],
  'dao-san-ho':['412x915@2 ?may=1 200',islesSave(),`await isles('fish',12000);await shot('dao-san-ho');await tap('#tableGames [data-reef=book]');await wait(2000);await shot('so-ca')`],
+ // The five seas at three hours, on a phone that lies down.
+ 'ngang-san-ho':['915x412@2 ?may=1 300',islesSave(),`await isles('fish',12000);await shot('ngang-san-ho')`],
+ ...Object.fromEntries([[1,1],[2,2],[3,0],[4,1]].map(([region,theme])=>['san-ho-'+(region+1),['412x915@2 ?may=1 200',{...islesSave(),aquarium:{...islesSave().aquarium,visits:[9,9,9,9],region,theme}},`await isles('fish',12000);await shot('san-ho-${region+1}')`]])),
  'danh-vong':['412x915@2 ?may=1 200',homeSave(9),`find('#fameDoor').hidden=false;await wait(300);await tap('#fameDoor');await wait(15000);await shot('danh-vong')`],
  'chup-anh':['412x915@2 ?may=1 200',homeSave(9),`await tap('#soloCamera');await wait(700);await tap(button('dialog[open]','Chụp một mình'));await until(()=>find('.camera3'),20000);await wait(4000);await shot('chup-anh');await tap('#snap10');await until(()=>shows(find('.photoPrint')),30000);await wait(1500);await shot('anh-in')`],
  'ngang-dao':['915x412@2 ?may=1 200',islesSave(),`await isles('farm');await shot('ngang-dao-may');await tap('nav [data-farm=tab][data-index="3"]');await wait(2000);await tap('.isle[data-farm=homes][data-index="1"]');await wait(8000);await shot('ngang-dao-pet')`],

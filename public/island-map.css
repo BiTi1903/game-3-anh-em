@@ -11,12 +11,14 @@
  radial-gradient(ellipse 40% 26% at 96% 4%,#0b69b58a,transparent),
  linear-gradient(#35b9e2,#2098d6)}
 .skyChart:after{opacity:.6;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='120' fill='none' stroke='%23e8ffff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 30q8-7 16 0 8-7 16 0M112 18q6-5 12 0 6-5 12 0M78 72q8-7 16 0 8-7 16 0M150 88q6-5 12 0 6-5 12 0M24 104q6-5 12 0'/%3E%3C/svg%3E") 0 0/190px 120px}
+.skyChart .mapSea{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+.skyChart.alive:after{display:none}
 .skyChart svg{z-index:-1;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .skyChart svg+svg{display:none}
 #modal .skyFarm .skyChart button{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);background:none;box-shadow:none;border:none;padding:0;color:white}
 #modal .skyFarm .isle{width:min(43cqw,33cqh);isolation:isolate}
 .isle[data-land="0"]{left:26%;top:30%}
-.isle[data-land="1"]{left:74%;top:21%}
+.isle[data-land="1"]{left:74%;top:23%}
 .isle[data-land="2"]{left:26%;top:76%}
 .isle[data-land="3"]{left:74%;top:67%}
 .isleName,.skyNest b,.postStatus{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;top:87%;white-space:nowrap;background:var(--ink);font-size:clamp(12px,2vmin,19px);padding:6px 8px;border-radius:18px;border:2px solid #fffdf4}
@@ -52,7 +54,8 @@
 #modal .skyFarm .mapHud button{padding:6px 12px;min-height:42px}
 #modal .mapView .nurseryTabs{margin:0;padding:6px;gap:4px}
 #modal .skyFarm.mapView .nurseryTabs button{min-height:44px;font-size:clamp(12px,2.7vw,15px)}
-#modal .skyFarm.mapView .islePreview{width:100%;height:100%;object-fit:contain}
+/* The rocks behind an island rise above its square. */
+#modal .skyFarm.mapView .islePreview{inset:auto 0 0;width:100%;height:auto}
 #modal .skyFarm .skyChart button:active{scale:.96;translate:0}
 #modal .skyFarm .mapWindow:focus-visible{outline:3px solid #ffee7d;outline-offset:-3px}
 @media(orientation:landscape){
@@ -61,9 +64,9 @@
  .mapHud{grid-area:1/2;margin:0 6px 0 0}
  .mapHud b{font-size:12px}
  #modal .skyFarm .mapHud button{min-height:44px;font-size:12px;padding-inline:7px}
- #modal .skyFarm .isle{width:min(23cqw,56cqh)}
- .isle[data-land="0"],.isle[data-land="2"]{top:54%}
- .isle[data-land="1"],.isle[data-land="3"]{top:28%}
+ #modal .skyFarm .isle{width:min(23cqw,52cqh)}
+ .isle[data-land="0"],.isle[data-land="2"]{top:58%}
+ .isle[data-land="1"],.isle[data-land="3"]{top:36%}
  #modal .skyFarm .skyNest{top:47%}
 }
 @media(orientation:landscape) and (max-width:670px){

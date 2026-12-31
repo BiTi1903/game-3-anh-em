@@ -10,6 +10,7 @@ import {lockTool} from './play-guide.js';
 import {isNear,lockText} from './journey.js';
 import {doorPoints} from './door-needs.js';
 import {mountMap} from './cloud-map.js';
+import {mapSea} from './cloud-map-sea.js';
 import {tabs} from './farm-shared.js';
 
 export function farmPages(app){
@@ -157,6 +158,8 @@ export function farmPages(app){
     warmMap()
    }
   }
+  const chart=page.querySelector('.skyChart');
+  if(chart)(ui.sea??=mapSea()).show(chart);else{ui.sea?.close();ui.sea=null}
   const filters=page.querySelector('.petFilters'),filter=filters?.children[ui.petFilter];
   // The chosen filter stays in sight after a tap and on the way back to the book.
   if(filter)filters.scrollLeft=filter.offsetLeft-filters.offsetLeft-(filters.clientWidth-filter.offsetWidth)/2;

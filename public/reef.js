@@ -6,7 +6,7 @@ import {studio,group} from './models.js';
 import {rendererFor,constrained,softwareDriver,fineness} from './render.js';
 import {frameBudget} from './frame-budget.js';
 import {swimmer,reef,schoolModels,forgetShapes,flat} from './reef-models.js';
-import {water} from './reef-water.js';
+import {reefGarden} from './reef-garden.js';
 import {reefTime,prismBuild} from './reef-prism.js';
 import {reefSpells} from './reef-spells.js';
 import {fishGrade,level,wait,nature,filtration,hungerStage} from './aquarium.js';
@@ -29,9 +29,10 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
  const seaLight=new T.HemisphereLight(0xc8f4ff,0x97b9e5,1.59);
  const sun=new T.DirectionalLight(0xfffade,2);
  sun.position.set(4,7,5);scene.add(sun,seaLight);
- // Small screens use the existing painted, biome-tinted background.
- // Avoid a second full-screen texture upload and refraction pass there.
- const surface=small?null:water(scene,!detail);
+ // The lowest picture level keeps the painted sea of lagoon.css behind the canvas.
+ // Everybody else gets the living seabed.
+ const garden=small?null:reefGarden(scene,{rich:detail,still:reduced.matches});
+ if(garden)fine.sea=garden.looks.sea;
  // Ribbons and wreaths of the highest fish. A crowded phone gets fewer pieces,
  // the renderer without WebGL and a player who wants no motion get none.
  const spells=renderer.cpu||reduced.matches?null:reefSpells(scene,{small});
@@ -83,6 +84,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
   camera.left=-width;camera.right=width;camera.top=height-inset;camera.bottom=-height-inset;
   density();
   project();
+  garden?.fit(width,height);
   if(before){if(before!==width)arrangement=null;sync()}
  }
  const observe=new ResizeObserver(resize);observe.observe(canvas);resize();
@@ -167,9 +169,10 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
   const furniture=JSON.stringify(tank.decor);
   const moved=furniture!==arrangement;
   if(moved){bed.furnish(tank.decor,reach());arrangement=furniture}
-  if(changed||moved)renderer.setStatic?.(...bed.stable)
+  if(changed||moved)if(bed.stable.length)renderer.setStatic?.(...bed.stable)
  }
  function sync(id=events.selected()){
+  garden?.sea(tank);
   if(bed)syncBed();
   const live=new Set(tank.fish);
   for(const [key,a] of school)if(!live.has(a.f)||a.form!==a.f.form){a.dispose();school.delete(key)}
@@ -545,7 +548,7 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
   }
   if(!meals.size&&gate.busy(small&&!pending?1:2))return;
   const addingBed=submitted&&!bed;
-  if(addingBed){bed=reef(kit,scene,!detail,renderer.cpu);syncBed();
+  if(addingBed){bed=reef(kit,scene,small,renderer.cpu,garden);syncBed();
    // Start on hidden materials too, such as the ring around a chosen fish.
    renderer.compile?.(scene,camera)
   }
@@ -607,14 +610,17 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
   sun.intensity=2+.085*Math.sin(lightTime*.46);
   sun.position.x=4+.65*Math.sin(lightTime*.25);
   spells?.update(visibleFish,lightTime,dt,rolling);
-  showHunger(cinema);bed?.animate(lightTime*.5);surface?.update(lightTime,w/h,tank);
+  showHunger(cinema);bed?.animate(lightTime*.5);garden?.update(lightTime,dt,camera,visibleFish);
   renderer.render(scene,camera);gate.submitted();present(canvas,now);submitted=true
  }
  raf=requestAnimationFrame(frame);
- return {sync,select,focusOn,finishMeal,zoom(delta){magnify(delta?targetZoom+delta:1)},
+ return {sync,select,focusOn,finishMeal,
+  // Whether all that belongs in the picture stands in it.
+  get settled(){return !pending&&submitted&&(!garden||garden.settled)},
+  zoom(delta){magnify(delta?targetZoom+delta:1)},
   resume(){if(raf===null)raf=requestAnimationFrame(frame)},
   stop(){
-   cancelAnimationFrame(raf);observe.disconnect();surface?.dispose();spells?.dispose();gate.reset();
+   cancelAnimationFrame(raf);observe.disconnect();garden?.dispose();spells?.dispose();gate.reset();
    canvas.onkeydown=canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=canvas.onwheel=null;
    pointers.clear();
    for(const el of hungryMarks)el.remove();hungryMarks.length=0;

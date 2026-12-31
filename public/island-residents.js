@@ -9,6 +9,19 @@ const petBox=100;
 
 export function islandResidents(app){
  const {view,small,detail,weak,pacing,actors,distant,shadowMatrix,point,screenMatrix,move,wakeRig}=app;
+ // The large shapes of a pet throw its shadow. Horns, gems and stardust would each cost a
+ // draw call for a spot that nobody can see.
+ function cast(part){
+  const list=[];let most=0;
+  part.updateWorldMatrix(true,true);
+  part.traverse(m=>{
+   if(!m.isMesh)return;
+   m.castShadow=false;if(m.material.transparent||m.name==='aura'||m.name==='stardust')return;
+   if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();
+   const size=m.geometry.boundingSphere.radius*m.matrixWorld.getMaxScaleOnAxis();most=Math.max(most,size);list.push([m,size])
+  });
+  for(const [m,size] of list)m.castShadow=size>most*.3
+ }
  // Pick the next walk: a nap, a visit to a house or a game with a friend.
  function wander(a,now,chosen){
   const {homeX,homeZ,radius}=a;
@@ -138,6 +151,7 @@ export function islandResidents(app){
    rig.animate(reduced&&!responding?0:t+(a.shift||0));
    a.nextPose=now+80
   }
+  if(app.shades&&(a.casts!==a.rig||a.castsStill!==a.proxy)){a.casts=a.rig;a.castsStill=a.proxy;for(const part of [a.rig,a.proxy])if(part)cast(part)}
   if(a.aura){
    a.aura.burst(responding&&!reduced?1-(a.reactUntil-now)/(a.reactFor||1400):0);
    // Now and then one of them dances for itself.
