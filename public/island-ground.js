@@ -6,7 +6,9 @@ import {offscreen} from './preview-queue.js';
 import {terrainPadding,terrainWindow} from './terrain-view.js';
 import {buildIsland} from './pet-islands.js';
 import {castLight,stuffLook,stuffs,taps} from './clay-looks.js';
+import {locationOf} from './farm.js';
 import {islandEffects} from './island-fx.js';
+import {breeze} from './island-air.js';
 import {readyModel} from './model-store.js';
 import {printer} from './unity-view.js';
 
@@ -80,14 +82,18 @@ export function islandGround(app){
  }
  // The software renderer shares the preview worker. Keep only one request
  // in flight and reuse a padded bitmap across nearby care/zoom views.
+ // The lowest level and devices without a graphics chip keep the painted sea.
+ const alive=!renderer.cpu&&!small;
+ const shadeInk=[0x14304a,0x0b3f5c,0x4a1c3c,0x140a48];
+ const standing=()=>view.structures.map(item=>{const spot=locationOf(item);return {x:view.rx*spot.x,z:view.rz*spot.z}});
  function terrain(){
-  return view.world??=buildIsland(scene,terrainKit,view.area,view.rx,view.rz,+view.host.dataset.rank,atlas.image||{},!detail,readyModel(view.landFile))
+  return view.world??=buildIsland(scene,terrainKit,view.area,view.rx,view.rz,+view.host.dataset.rank,atlas.image||{},!detail,readyModel(view.landFile),alive&&{share:detail?1:.55,stops:standing(),shade:app.shades?shadeInk[view.area]:0})
  }
  // Sunlight and shaded corners are measured once for each island.
  const sharpness=small?1024:2048;
  function sunlight(){
   if(view.cast||renderer.cpu||!view.where)return;
-  view.cast=castLight(renderer,[terrain().island,view.where.land],view.rx,view.rz,sharpness,1)
+  view.cast=castLight(renderer,[terrain().island,view.where.land],view.rx,view.rz,sharpness,1,alive?view.area:undefined)
  }
  function showBitmap(){
   if(!view.bitmap)return false;
@@ -125,6 +131,8 @@ export function islandGround(app){
   if(!view.bakeLand||!view.rebuild)return;
   scenery(true);
   if(view.effects)view.effects.root.visible=false;
+  // No pet is drawn into this picture, so nothing throws a shadow in it.
+  const floor=view.world?.island.getObjectByName('catch');if(floor)floor.visible=false;
   const visible=[...actors.values()].filter(a=>a.root.visible);
   for(const {root} of visible)root.visible=false;
   try{
@@ -155,6 +163,7 @@ export function islandGround(app){
    }
    view.rebuild=false
   }finally{
+   if(floor)floor.visible=true;
    if(view.target){renderer.setRenderTarget(null);scene.background=view.target.texture}
    for(const {root} of visible)root.visible=true;
    scenery(false)
@@ -163,6 +172,7 @@ export function islandGround(app){
  let effectsKey;
  let entering=[];
  function liven(t,show){
+  breeze.value=t%3600;
   const rank=+view.host.dataset.rank,next=[view.area,rank,view.rx,view.rz].join('/');
   // They join once the island and its pets stand, never in the same frame.
   if(show&&!renderer.cpu&&next!==effectsKey&&!pending.length&&!view.host.hasAttribute('data-arriving')){
@@ -236,5 +246,5 @@ export function islandGround(app){
     renderer.render(scene,camera);view.dirty=true
    }
   }
- return {backdrop,clearLands,warm,scenery,reuseTerrain,terrain,sunlight,showBitmap,paintLand,landscape,liven,changeLand,photo,blueprint};
+ return {alive,backdrop,clearLands,warm,scenery,reuseTerrain,terrain,sunlight,showBitmap,paintLand,landscape,liven,changeLand,photo,blueprint};
 }

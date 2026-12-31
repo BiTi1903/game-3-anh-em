@@ -1,9 +1,10 @@
 import * as T from './three.module.min.js';
 import {grade,place,tilt} from './clay.js';
+import {kit} from './island-kit.js';
 
 // The big pieces around an upgraded island. island-ranks.js dresses the
 // clearing and island-realm.js builds the hill and the home on it:
-//  2 a garland over the door, beach corners on the sand
+//  2 beach corners on the sand
 //  3 an islet on the right, joined by a bridge
 //  4 an islet on the left, a promenade and a balustrade on the shore
 //  5 both islets float, a gate on the jetty and guests in the sky
@@ -20,8 +21,8 @@ const styles=[
 export const islets=[[.88,-4.35],[-.88,-4.35]];
 
 export function grand({solid,light,leaf,stone,tile,gild,rail:lace,puff,cliff,fall,index,rx,rz,lz,k,rank,lite,shadow}){
- const aqua=index===1,autumn=index===2,night=index===3,look=styles[index];
- const home=place(0,0,lz,0,k),top=rank===5;
+ const autumn=index===2,night=index===3,look=styles[index];
+ const top=rank===5,parts=kit({solid,light,leaf,stone,tile,gild,rail:lace,cliff,lite});
  const star=(x,y,z,r,color,m)=>{
   const s=new T.Shape();
   for(let i=0;i<10;i++){const a=i*Math.PI/5,q=i%2?r*.46:r;s[i?'lineTo':'moveTo'](q*Math.sin(a),q*Math.cos(a))}
@@ -37,19 +38,6 @@ export function grand({solid,light,leaf,stone,tile,gild,rail:lace,puff,cliff,fal
   p.set(x+r*q*Math.sin(u*tau),y+h*[0,.16,.72,1][Math.round(v*3)]+hem,z+r*q*Math.cos(u*tau))
  },(p,u)=>new T.Color(look.cloth[Math.floor(u*lobes+.01)%2]),m);
 
- // Rank 2. Blossoms climb over the door.
- if(rank===2)if(!aqua){
-  const [r,y,z]=autumn?[.62,.62,1.2]:[.62,.42,1.06],m=place(0,0,0,0,1,home);
-  for(const s of sides)solid.tube([[s*r,y-.42,z],[s*(r+.02),y+.1,z],[s*r*.75,y+.5,z],[0,y+.72,z]],()=>.05,night?grade(0x5a48ae,0xc0b0ff,0,1):grade(0x2f7a34,0x7fc04a,0,1),m,6,6);
-  for(let i=0;i<13;i++){
-   const a=(i-6)*.27,d=.03*Math.sin(i*2.4);
-   bloom((r+d)*Math.sin(a),y+(.7+d)*Math.cos(a)-.04,z+.05,i%3?.085:.12,look.bloom[i%3],m)
-  }
- }else for(let i=0;i<9;i++){
-  // The shell wears a tiara of pearls and corals instead.
-  const a=(i-4)*.32;
-  solid.ball(1.78*Math.sin(a),.24+1.62*Math.cos(a),-.62,.1-.008*Math.abs(i-4),.1-.008*Math.abs(i-4),.09,grade(0xe2b8e6,0xffffff,.1,1.9),home,8)
- }
  // A parasol, a towel and toys on the sand of each front corner.
  if(rank<5)for(const s of sides){
   const x=s*rx*.735,z=rz*.755,y=-.42;
@@ -114,14 +102,12 @@ export function grand({solid,light,leaf,stone,tile,gild,rail:lace,puff,cliff,fal
   }],
   [m=>{ // A pagoda of three roofs.
    for(let i=0;i<3;i++){
-    const y=i*.42,w=.52-.1*i;
-    stone.plank(0,y+.16,0,w,.32,w,grade(0xd9a05a,0xffe6b0,y,y+.32),m,.02);
-    for(const s of sides)light.arch(s*w*.24,y+.07,w/2,.1,.18,.02,0xffd977,m);
-    tile.surface(4,3,(u,v,p)=>{
-     const r=[.98,.9,.55,.4][Math.round(v*3)]*(w+.16),q=u*tau+Math.PI/4;p.set(r*Math.sin(q)*1.02,y+[.34,.32,.42,.5][Math.round(v*3)]+(v<.1?.05:0),r*Math.cos(q)*1.02)
-    },grade(0xa8281f,0xff7a4a,y+.3,y+.5),m)
+    const y=i*.44,w=.5-.1*i;
+    solid.plank(0,y+.16,0,w*1.1,.34,w*1.1,grade(0xd49a58,0xffecc4,y,y+.32),m,.02);
+    for(const s of sides){light.arch(s*w*.26,y+.07,w*.56,.11,.19,.02,0xffd977,m);solid.lathe([[.026,y],[.026,y+.32]],0xa83a1c,place(s*w*.56,0,w*.56,0,1,m),5)}
+    parts.eaves(m,{r:w*1.12,y:y+.32,h:i<2?.2:.36,roof:i%2?[0xb9741a,0xffd468]:[0x1c6a64,0x84e0c0],top:i<2?.5:.06,lift:.3})
    }
-   gild.lathe([[.05,1.3],[.03,1.42],[.06,1.46],[.02,1.52],[.001,1.66]],gold,m,8)
+   gild.lathe([[.05,1.5],[.03,1.6],[.06,1.64],[.02,1.7],[.001,1.82]],gold,m,8)
   },m=>{ // A cottage carved out of a pumpkin.
    solid.lathe([[.1,.01],[.44,.05],[.58,.32],[.5,.62],[.24,.76],[.05,.72]],grade(0xd9581a,0xffb648,0,.72),m,lite?24:36,u=>1+.06*Math.cos(u*tau*9));
    solid.tube([[0,.7,0],[.03,.9,0],[.16,1.02,.02]],v=>.075-.03*v,grade(0x3f6a2c,0x8fbf4a,.7,1),m,7,4);

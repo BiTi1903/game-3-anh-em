@@ -44,18 +44,18 @@ export function islandFrame(width,height,rank=1,tools=true){
 // seen at the same tilt. `x` and
 // `y` are half the width and height they cover and `up` raises their centre.
 export const islandShots={
- tall:{name:'haven-',rx:2.81,rz:3.36,x:3.925,y:3.925,up:.825,width:480,height:480},
- wide:{name:'haven-wide-',rx:5,rz:3.36,x:6.73,y:3.925,up:.825,width:960,height:560}
+ tall:{name:'haven-',rx:2.81,rz:3.36,x:3.925,y:4.86,up:1.76,width:480,height:594},
+ wide:{name:'haven-wide-',rx:5,rz:3.36,x:6.73,y:4.86,up:1.76,width:960,height:694}
 };
 // The coast and everything on it is placed at a multiple of the radii, so a
 // picture stretched by the ratio of the radii lands on the same coast.
-export function islandPicture(area,width,height,rank,tools){
+export function islandPicture(area,width,height,rank,tools,alive){
  const {half,rx,rz,lift}=islandFrame(width,height,rank,tools),unit=height/(2*half);
  const shot=islandShots[rx/rz>1.1?'wide':'tall'],w=2*shot.x*unit*rx/shot.rx,h=2*shot.y*unit*rz/shot.rz;
  return {src:'art/'+shot.name+area+'-'+(rank||1)+'.webp',width:w,height:h,
   left:(width-w)/2,top:(half+lift)*unit-h*(shot.y+shot.up)/(2*shot.y),
   // The open water around the coast, read from the finished scene.
-  sea:(rank>4?skies[area]:seas[area===3?1:0]).map(([rise,color])=>[color,(half+lift-rise*rz/3.36)*unit])}
+  sea:(alive?(rank>4?freshSkies:freshSeas)[area]:rank>4?skies[area]:seas[area===3?1:0]).map(([rise,color])=>[color,(half+lift-rise*rz/3.36)*unit])}
 }
 const seas=[
  [[8,'#0074c2'],[5,'#239ec9'],[2,'#51bad0'],[-3.8,'#4db5d0'],[-5.2,'#2ea5cb']],
@@ -63,6 +63,9 @@ const seas=[
 ];
 // Rank 5 floats above the clouds, under the same colours as skyArt() paints.
 const skies=[['#2f86dc','#6cc0f4','#c9efff'],['#4a7be0','#a08cf0','#ffc4e4'],['#d9567a','#ff9a62','#ffdf94'],['#140c4a','#3a2a94','#8a58c8']].map(([a,b,c])=>[[4.3,a],[-.5,b],[-5.5,c]]);
+// The same for the moving sea and sky of island-air.js.
+const freshSeas=[['#0087c6','#30afd6','#7bd7da','#70d2db','#3fb4d3'],['#27abc2','#58c9d2','#9adfdc','#b1e3e0','#80d3d0'],['#7e3082','#c34f89','#d9809a','#e5a58f','#d8708a'],['#160d85','#3c22b6','#4f8fe0','#5baee4','#3a48cc']].map(list=>list.map((color,i)=>[[8,5,2,-3.8,-5.2][i],color]));
+const freshSkies=[['#3f92d8','#8fc8ee','#dbe6ea'],['#6f8ee0','#b4a8ea','#e2dae0'],['#c04a80','#e08a8a','#e3d1b4'],['#2a1660','#6a4aa8','#9a6bd2']].map(([a,b,c])=>[[4.3,a],[-.5,b],[-5.5,c]]);
 // A scene that fills a tablet or a desktop window shows its scenery large enough
 // for the rounder models and more pixels. On a phone only the animal the player
 // brings close needs them, unless the player asked for high quality.
