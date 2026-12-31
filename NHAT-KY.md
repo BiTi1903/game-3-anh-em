@@ -2,6 +2,19 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 31/12/2026 · Nâng cấp đồng bộ nút bấm, chuyển cửa sổ trượt mềm và chống bấm trùng toàn game
+
+- **Thiết kế lại hệ nút bấm & chuyển cửa sổ** (`public/moonlit.css`, dùng chung cho cả bản Web lẫn app Unity Skia + V8):
+  - Nút hành động chính (`.go`, `#play`, `#map`, `.wardBuy`, `.yellow`) có chiều sâu, bo góc, viền sáng trên và gờ nổi dưới `3px`; nút phụ Tổ Ấm có viền nổi và gờ dưới `2.5px` đồng bộ.
+  - Phản hồi nhấn: thu nhẹ `scale(0.97)` trong `70 ms` rồi đàn hồi trở lại `110 ms` (chỉ biến đổi `transform` nên giữ nguyên vùng chạm và chạy ở luồng nhanh của `unity/page/move.js`).
+  - Nút đang chọn (`aria-pressed="true"`, `.on`) có viền nhận biết rõ ràng không làm xê dịch các nút bên cạnh; nút khóa/đang xử lý (`:disabled`, `.lock`, `aria-busy="true"`) giữ nguyên độ đọc và chiều rộng.
+  - Cửa sổ và bảng (`dialog#modal`, `.nsSheet`, `.nsDrawer`) mở bằng hiệu ứng trượt mềm `170–180 ms` chỉ dùng `transform` + `opacity`.
+  - **Tự giảm hiệu ứng trên máy yếu**: khi `body[data-graphics="speed"]` hoặc `prefers-reduced-motion: reduce`, tắt hoàn toàn animation trượt và đàn hồi, chỉ đổi màu tức thì.
+- **Chống bấm trùng nút mua & nâng cấp**:
+  - `public/nest-taps.js`: thêm khóa chống bấm đúp `380 ms` + `aria-busy="true"` cho các lệnh chi tiêu/nâng cấp (`buy`, `buySkin`, `shineNow`, `levelUp`, `buyGala`, `movePay`, `equipPortal`, `takeRare`, và bước xác nhận mua mẫu nhà), giữ nguyên cơ chế chạm 2 lần của mua dinh thự.
+  - `public/doll.js`: thêm cờ `buying` + `aria-busy="true"` cho `buy` và `wearSet` trong Thời trang để tránh mở chồng hộp thoại xác nhận hoặc bấm mua trùng.
+- **Chưa kiểm tra**: cảm giác nhấn, độ mượt trượt bảng và build APK mới trên điện thoại Android thật (app Unity hiện chạy V8 + Skia, chưa bật `com.unity.modules.uielements` nên cần chạy workflow **Unity app** để đóng gói APK mới nhận phần CSS/JS này).
+
 ## 31/12/2026 · Tổ Ấm: chặn rò rỉ bộ nhớ & listener khi chuyển đảo, kiểm tra nhà đầy đồ và không WebGL
 
 - **Sửa rò rỉ bộ nhớ khi ra/vào Tổ Ấm** (`nest.js`, `nest-scene.js`, `nest-loading.js`):
