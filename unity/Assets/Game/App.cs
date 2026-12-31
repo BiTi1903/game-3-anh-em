@@ -20,7 +20,7 @@ public sealed class App : MonoBehaviour
     {
         public App app; public string agent = "", keep;
         public override byte[] File(string n) => Bag.Read(n);
-        public override string Told(string w) => w == "agent" ? agent : w == "cores" ? app.cores : w == "memory" ? app.memory : w == "unity" ? "1" : app.sound == null ? "" : w == "rate" ? app.sound.band.rate.ToString() : w == "late" ? app.sound.late.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
+        public override string Told(string w) => w == "agent" ? agent : w == "cores" ? app.cores : w == "memory" ? app.memory : w == "unity" ? "1" : w == "behind" ? Interlocked.Read(ref app.unheard).ToString() : app.sound == null ? "" : w == "rate" ? app.sound.band.rate.ToString() : w == "late" ? app.sound.late.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
         public override void Say(string l, bool bad) { if (bad) Debug.LogWarning("GAME " + l); else Debug.Log("GAME " + l); }
         public override void Ask(string what, string a, string b, string c, byte[] d) { if (app.steps != null && what == "copy" && a.StartsWith("desk-")) app.Driven(a.Split('|')); else app.later.Enqueue(() => app.Asked(what, a, b, c, d)); }
         public override void Type(int how, string t, int from, int to, string kind, int most, string enter, string hint) => app.later.Enqueue(() => Phone.Type(how, t, from, to, kind, most, enter));
@@ -45,7 +45,7 @@ public sealed class App : MonoBehaviour
     Easel.Scene now; readonly Stack<Texture2D> tiles = new Stack<Texture2D>(); RenderTexture paper; bool changed = true, seen;
     // Which picture of the screen the page last heard of, and which one it answers. On a quick screen an answer may come after one
     // picture or after two: there it always waits for the second, so that what moves does so evenly.
-    volatile int beats, answers, orderedOf; volatile bool asks; Rhythm rhythm; double tact = 1000 / 60.0; float looked = -9; double quiet; int heardTo;
+    volatile int beats, answers, orderedOf; volatile bool asks; Rhythm rhythm; double tact = 1000 / 60.0; float looked = -9; double quiet, clockAt; bool drifting; int heardTo;
     readonly Dictionary<int, Sheet3D> sheets = new Dictionary<int, Sheet3D>(); sealed class Sheet3D { public RenderTexture made, glowing; public float sharp = 1; public bool lit; public int shown; }
     Material pane, copy;
 
@@ -187,7 +187,7 @@ public sealed class App : MonoBehaviour
         if (page == null) return; Chips(); Watch(); Fingers();
         // The screen must not wait for a long message, so only a part of every picture goes into hearing. A home that opens is
         // told in one long breath behind its door: then it may take more.
-        double began = Time.realtimeSinceStartupAsDouble; if (heardTo == 0 && Interlocked.Read(ref unheard) < 1 << 18) quiet = began; double until = began + (test != null ? .03 : began - quiet > .3 ? .024 : tact * .00045); bool fresh = false; var clock = System.Diagnostics.Stopwatch.StartNew();
+        double began = Time.realtimeSinceStartupAsDouble; if (heardTo == 0 && Interlocked.Read(ref unheard) < 1 << 18) quiet = began; double until = began + (test != null ? .03 : began - quiet > .3 ? (drifting ? .009 : .024) : tact * .00045); bool fresh = false; var clock = System.Diagnostics.Stopwatch.StartNew();
         int shown = test == null && tact < 10 && !asks && said.Count < 4 && Interlocked.Read(ref unheard) < 1 << 20 ? Time.frameCount - 2 : int.MaxValue;
         while (said.TryPeek(out Word m) && m.of <= shown && page.Came(m.lent))
         {
@@ -198,7 +198,9 @@ public sealed class App : MonoBehaviour
         while (scenes.TryPeek(out var s) && (s.of <= shown || scenes.Count > 2) && scenes.TryDequeue(out s)) { Take(s.scene); changed = true; } taking += clock.Elapsed.TotalMilliseconds;
         if (fresh || painter.fresh) changed = true;
         if (test == null && Time.realtimeSinceStartup > looked + 1) { looked = Time.realtimeSinceStartup; double hz = Screen.currentResolution.refreshRateRatio.value; tact = 1000 / (hz > 20 && hz < 500 ? hz : 60); }
-        beats = Time.frameCount; Interlocked.Exchange(ref beat, BitConverter.DoubleToInt64Bits(test == null ? rhythm.Next(page.Now, tact) : page.Now)); page.bell.Set();
+        beats = Time.frameCount; clockAt = test == null ? rhythm.Next(page.Now, tact) : page.Now; Interlocked.Exchange(ref beat, BitConverter.DoubleToInt64Bits(clockAt)); page.bell.Set();
+        // What moves by itself needs a new picture, also while the page is busy.
+        drifting = false; if (now != null) for (int i = 0; i < now.count; i++) if (now.spots[i].drifts) { drifting = changed = true; break; }
         if (!seen && now != null && (painter.warm || Time.realtimeSinceStartup > 14)) { seen = true; Phone.Ready(); }
     }
 
@@ -249,7 +251,7 @@ public sealed class App : MonoBehaviour
                 b.Clear(); b.SetVector(keep, new Vector4(Mathf.Round(l), Mathf.Round(t), Mathf.Round(e), Mathf.Round(u))); b.SetVector(cut, q.round ? new Vector4(q.rl * r, q.rt * r, q.rr * r, q.rb * r) : Vector4.zero); if (q.round) b.SetVector(cutRound, new Vector4(q.r0, q.r1, q.r2, q.r3) * r);
                 b.SetVector(veil, new Vector4(q.veil, q.round ? 1 : 0, Mathf.Abs(q.b) + Mathf.Abs(q.c) > 1e-5f ? 1 : 0)); if (q.veil != 0) { b.SetVector(veilAt, new Vector4(q.t0, q.t1, q.t2, q.t3) * r); b.SetVector(veilOf, new Vector4(q.v0, q.v1, q.v2, q.v3)); }
                 var fade = new Vector4(q.fade, q.fade, q.fade, q.fade);
-                if (q.kind == 2 || q.kind == 5) { b.SetVector(turn, new Vector4(q.a, q.b, q.c, q.d) * r); b.SetVector(shift, new Vector4(q.e * r, q.f * r)); b.SetVector(box, new Vector4(q.x, q.y, q.w, q.h)); b.SetVector(ink, fade); b.SetTexture(picture, view); b.SetVector(part, over && q.kind == 2 ? new Vector4(0, 1, 1, -1) : new Vector4(0, 0, 1, 1)); c.DrawProcedural(Matrix4x4.identity, pane, 0, MeshTopology.Triangles, 6, 1, b); continue; }
+                if (q.kind == 2 || q.kind == 5) { b.SetVector(turn, new Vector4(q.a, q.b, q.c, q.d) * r); q.At(clockAt / 1000, out float ex, out float fy); b.SetVector(shift, new Vector4(ex * r, fy * r)); b.SetVector(box, new Vector4(q.x, q.y, q.w, q.h)); b.SetVector(ink, fade); b.SetTexture(picture, view); b.SetVector(part, over && q.kind == 2 ? new Vector4(0, 1, 1, -1) : new Vector4(0, 0, 1, 1)); c.DrawProcedural(Matrix4x4.identity, pane, 0, MeshTopology.Triangles, 6, 1, b); continue; }
                 b.SetVector(turn, new Vector4(q.a, q.b, q.c, q.d)); b.SetVector(shift, new Vector4(q.e, q.f)); b.SetVector(part, new Vector4(0, 0, 1, 1));
                 for (int k = now.from[i], n = k + now.many[i]; k < n; k++)
                 {

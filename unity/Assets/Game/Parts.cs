@@ -117,15 +117,21 @@ public sealed class Shape : Kept
     readonly List<Way> ways = new List<Way>(); readonly HashSet<string> stale = new HashSet<string>();
     public int Length => index?.Length ?? count;
 
-    static void Lists(ref Reader r, Shape s)
+    // Says whether anything changed that lies in the corners of a mesh. What only the copies of it read
+    // goes to them as a picture, see Spread: a herd changes that in every frame, and its bodies never.
+    static bool Lists(ref Reader r, Shape s)
     {
+        bool corners = false, moved = false;
         for (int n = r.Int(); n > 0; n--)
         {
             string name = r.Text(); int size = r.Int(); bool copies = r.Int() != 0; int many = r.Int();
-            s.lists[name] = new Corners { size = size, copies = copies, count = many, of = r.List<float>(many * size).ToArray() };
-            s.stale.Add(name);
+            var said = r.List<float>(many * size);
+            if (!s.lists.TryGetValue(name, out Corners c) || c.of.Length != said.Length) s.lists[name] = c = new Corners { of = new float[said.Length] };
+            c.size = size; c.copies = copies; c.count = many; said.CopyTo(c.of);
+            s.stale.Add(name); corners |= !copies; moved |= name == "position";
         }
-        s.Measure();
+        if (moved) s.Measure();
+        return corners;
     }
 
     public static void Read(ref Reader r, Dictionary<int, Kept> all)
@@ -141,8 +147,8 @@ public sealed class Shape : Kept
 
     public static void Patch(ref Reader r, Dictionary<int, Kept> all)
     {
-        var s = (Shape)all[r.Int()]; Lists(ref r, s);
-        foreach (Way w in s.ways) s.Fill(w);
+        var s = (Shape)all[r.Int()];
+        if (Lists(ref r, s)) foreach (Way w in s.ways) s.Fill(w);
     }
 
     void Measure()
@@ -303,14 +309,14 @@ public sealed class Thing : Kept
     public GraphicsBuffer calls; public readonly int[] runs = new int[3];
     public readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
 
-    public static void Read(ref Reader r, Dictionary<int, Kept> all)
+    public static Thing Read(ref Reader r, Dictionary<int, Kept> all)
     {
         int id = r.Int();
         if (!all.TryGetValue(id, out Kept k)) all[id] = k = new Thing();
         var t = (Thing)k; t.kind = r.Int(); t.shape = r.Int();
         int marks = r.Int(); t.casts = (marks & 1) != 0; t.takes = (marks & 2) != 0; t.cull = (marks & 4) != 0; t.live = (marks & 8) != 0; t.unseen = (marks & 16) != 0;
         t.start = r.Int(); t.many = r.Int(); t.copies = r.Int(); t.order = r.Num(); t.mid = new Vector3(r.Num(), r.Num(), r.Num());
-        var looks = r.List<int>(r.Int()); if (t.looks.Length != looks.Length) t.looks = new int[looks.Length]; looks.CopyTo(t.looks); t.name = r.Text();
+        var looks = r.List<int>(r.Int()); if (t.looks.Length != looks.Length) t.looks = new int[looks.Length]; looks.CopyTo(t.looks); t.name = r.Text(); return t;
     }
 
     public static void Crowd(ref Reader r, Dictionary<int, Kept> all)

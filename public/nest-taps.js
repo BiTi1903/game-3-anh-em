@@ -57,7 +57,7 @@ export function nestTaps(app){
    const state=ui.state,q=portals[chosen];if(!q||chosen===state.portal)return;
    const buy=chosen!=='mist'&&!state.portals.includes(chosen);
    if(buy){if(!pay(q))return;state.portals.push(chosen)}
-   state.portal=chosen;user.nest=state;
+   state.portal=chosen;user.nest=state;app.warmTele(chosen);
    ui.unsaved=save(0)===false;
    bar();tone(buy?'buy':'apply');shop();
    toast(ui.unsaved?'Chưa lưu được hiệu ứng.':'Đã trang bị '+q.name+'.')

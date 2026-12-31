@@ -952,7 +952,16 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    rig.settle(Infinity);lean(1);resize();fit(W,H);crate?.update(bodies.values(),camera);
    if(!cpu&&renderer.compileAsync)await Promise.race([renderer.compileAsync(scene,camera).catch(()=>{}),new Promise(done=>setTimeout(done,7000))]);
    if(!alive)return;
-   waiting=false;shade=true;dirty=3;paintNow();await rest(true);readyRoofs()
+   waiting=false;shade=true;dirty=3;paintNow();await rest(true);
+   // Unity draws on a thread of its own. What flies by later is told now, and the door stays shut
+   // until it has heard everything: then nothing stands still when it opens.
+   if(renderer.ahead){
+    for(const root of air.later){const list=[];root.traverse(o=>list.push(o));for(const o of list){renderer.ahead(o,scene);await rest();if(!alive)return}}
+    for(const end=performance.now()+2500;renderer.behind>40000&&performance.now()<end;)await rest(true)
+   }
+   // The first pictures of a new home cost more than the others: they are drawn behind the door too.
+   for(let n=0,was=drawn;n<8&&alive&&(drawn===was||n<3);n++)await rest(true);
+   if(alive)readyRoofs()
   },
   load(next,lv,keep=null){
    rig.drop();
