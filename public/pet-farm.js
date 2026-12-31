@@ -133,7 +133,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   for(const timer of [ui.reel,ui.unboxing?.timer,ui.clock,ui.noticeTimer])clearTimeout(timer);
   ui.unboxing=null;
   for(const job of [app.tabJob,app.mountJob,app.selectionJob])job.cancel();
-  app.cancelWarmup();coach.dispose();app.view.dispose();
+  app.cancelWarmup();coach.dispose();app.view.dispose();app.closeGarden();
   observer.disconnect();resize.disconnect();
   document.removeEventListener('visibilitychange',app.resume);modal.removeEventListener('cancel',onCancel,true);
   pictures.dispose();rewardsGallery.dispose();

@@ -16,6 +16,7 @@ import {potStyle} from './planters.js';
 import {art,farmIcon} from './farm-art.js';
 import {comma,icon} from './farm-shared.js';
 import {money} from './format.js';
+import {unityPort} from './unity-view.js';
 
 export function farmGarden(app){
  const {
@@ -25,9 +26,23 @@ export function farmGarden(app){
  function jump(i){const n=selectRow(i);app.render();fly(n)}
  // The pot that was tapped last, the one that shows its clock.
  let heldPot=-1;
- const updatePlots=(container,now=serverNow())=>paintPlots(ui.f,container,now,heldPot);
+ const updatePlots=(container,now=serverNow())=>{paintPlots(ui.f,container,now,heldPot);world?.sync()};
  const view=gardenGestures(root,()=>ui.f,(...a)=>app.execute(...a),tone,simple,updatePlots);
- const fly=view.fly,mountGarden=view.mountGarden;
+ const fly=view.fly;
+ // In the Unity app the garden stands behind the buttons in 3D. The painted one stays on
+ // screen until that is ready, and comes back if it cannot be opened.
+ let world,asked=!unityPort();
+ function mountGarden(){
+  view.mountGarden();world?.mount();
+  if(asked)return;
+  asked=true;
+  import('./garden-world.js').then(({gardenWorld})=>{
+   if(ui.closed)return;
+   world=gardenWorld(root,()=>ui.f,()=>{world=null});
+   if(ui.tab===0&&!ui.detail){world.mount();fly(view.altitude,false)}else world.rest()
+  }).catch(e=>{console.error(e);root.classList.remove('world3d')})
+ }
+ const restGarden=()=>world?.rest(),closeGarden=()=>{world?.dispose();world=null};
  let boosting;
  function targetName({kind,id}){
   if(kind==='plot')return crops[ui.f.plots[id].crop].name+' · '+plotLabel(id);
@@ -242,5 +257,5 @@ export function farmGarden(app){
    return true
   }
  }
- return {jump,updatePlots,view,fly,mountGarden,garden,drawGarden,starterTip,floorInfo,potInfo,refreshPlots,gardenTaps};
+ return {jump,updatePlots,view,fly,mountGarden,restGarden,closeGarden,garden,drawGarden,starterTip,floorInfo,potInfo,refreshPlots,gardenTaps};
 }
