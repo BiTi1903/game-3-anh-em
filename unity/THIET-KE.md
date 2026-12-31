@@ -36,7 +36,7 @@ Phải nhớ khi viết:
 - Hai nửa của một shader phải nối nhau bằng `layout(location=)` do `translate.mjs` đặt. Không có nó, màu, mùa và ánh sáng lẫn vào nhau mà không báo lỗi.
 - Kiểu tự sáng không phụ thuộc đèn, nên tên của nó không kèm số đèn (`programOf`).
 - Đường vẽ của Unity là `Pipe.cs`, nhỏ và riêng, không dùng URP.
-- Cảnh nào muốn Unity vẽ phải xin bằng `unity:true`: nhân vật ở sảnh, gương thời trang, Tổ Ấm, ba đảo, Sảnh Danh Vọng, chụp ảnh. Cảnh khác trong app vẽ bằng bộ xử lý nên chậm và thô.
+- Cảnh nào muốn Unity vẽ phải xin bằng `unity:true`: nhân vật ở sảnh, phòng tạo nhân vật, gương thời trang, Tổ Ấm, ba đảo, Sảnh Danh Vọng, chụp ảnh. Cảnh khác trong app vẽ bằng bộ xử lý nên chậm và thô.
 - Hình phản chiếu trên đồ bóng tính bằng bộ xử lý (`shine` trong `unity-view.js`), lệch dưới 2% so với three.js.
 - Bảng ghép ảnh `BatchedMesh` của đồ đạc gửi thành từng đoạn (`runs`), vị trí nằm trong ảnh số thực.
 - Vật vẽ hàng loạt (`InstancedMesh`) đọc vị trí từ ảnh số thực, 256 ô một hàng (`Shape.Wide`, `ACROSS` trong `translate.mjs`, `Shade.shader`). Không dùng `StructuredBuffer`: card Mali không cho vertex shader đọc, Unity sẽ tô hồng vật đó. Máy ảo cho đọc nên không lộ lỗi.

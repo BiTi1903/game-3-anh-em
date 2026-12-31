@@ -11,6 +11,14 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Món ở xa vẽ bằng ít tam giác hơn, chỉ bỏ phần nhỏ hơn một điểm ảnh (`nest-far.js`). Nhìn cả nhà cấp 12 ở khung 900 x 900: Long Cung từ 2,37 còn 1,84 triệu, Thiên Cung từ 2,40 còn 1,84 triệu, Hoàng cung từ 3,08 còn 2,45 triệu. So cùng một hình, khoảng 0,3 đến 0,4% điểm ảnh lệch hơn 16 trên 255. Màn hình nét hơn thì bớt được ít hơn.
 - Bản web và app Unity dùng chung nên cả hai cùng đổi.
 - Chưa kiểm tra: điện thoại thật, máy có card đồ họa thật.
+## 31/12/2026 · Vẽ lại đăng nhập, sảnh và Thời trang (PR 194)
+
+- Cảnh mới dựng bằng Blender: sân cẩm thạch viền vàng trên biển mây hoàng hôn, có lâu đài phía xa, phòng thử đồ có cửa vòm và rèm nhung, bục cho ba nhân vật ở màn đăng nhập. Tranh có sẵn ánh sáng và bóng nên máy không phải tính khi chơi.
+- Đăng nhập, tạo nhân vật, sảnh và Thời trang dùng chung một bộ màu: sơn mài tím, viền vàng, nút vàng. Vị trí nút và cách chơi giữ nguyên. Bản web cũng đổi theo vì dùng chung giao diện với app.
+- Nhân vật ở sảnh và trong gương có ánh chiều và đốm sáng bay lên, trong gương có thêm vòng sao xoay dưới chân, thêm một đến hai lần vẽ của card đồ họa. Máy yếu và chế độ giảm chuyển động không có phần này.
+- Màn tạo nhân vật trong app nay do Unity vẽ. Trước đó bộ xử lý tô lại liên tục, mỗi lần khoảng 70 ms, kể cả khi không chạm. Đo trên máy tính, cùng một lượt chơi: tổng thời gian tô từ 3,1 giây xuống 0,6 giây. Sảnh và Thời trang bằng trước.
+- Mẫu quần áo giữ nguyên.
+- Chưa kiểm tra: điện thoại thật.
 
 ## 31/12/2026 · App Unity có đủ ba đảo, Tele do card đồ họa vẽ (PR 193)
 
