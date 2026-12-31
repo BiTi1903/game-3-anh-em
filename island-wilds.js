@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=a2fccc68a4e3';
-import {grade,place,tilt} from './clay.js?v=a2fccc68a4e3';
+import * as T from './three.module.min.js?v=cbd18e078b50';
+import {grade,place,tilt} from './clay.js?v=cbd18e078b50';
 
 // The wild land behind every island: grassy tablelands, sea stacks around an arch, tall
 // pillars with autumn woods, or peaks of crystal, with water that falls from step to step.

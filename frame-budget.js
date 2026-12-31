@@ -1,10 +1,13 @@
-import {interacting,stumble} from './calm.js?v=a2fccc68a4e3';
+import {interacting,stumble} from './calm.js?v=cbd18e078b50';
 // The browser clock and the render clock are separate. A skipped draw on
 // 90/120/144 Hz displays isn't a slow frame. Physics uses elapsed seconds.
-export function frameBudget({max=60,initial=60,initialScale=1,software=0,brisk=0,floor=.75,emergencyFloor=.5}={}){
+export function frameBudget({max=60,initial=60,initialScale=1,software=0,brisk=0,floor=.75,emergencyFloor=.5,layers=0}={}){
  let fps=software?1000/software:Math.min(initial,max);
  let next=0,last=0,callback=0,spare=0,late=0,stalls=0,scale=initialScale,cooldown=0,heavy=0;
  let missed=0,raised=-Infinity,retry=0,hold=15000,grace=0;
+ // `layers`: how many times a scene can leave out something that is only beautiful. That
+ // goes before motion does. `eased` says how many are gone now.
+ let eased=0;
  const start=fps;
  let proven=0,since=0;
  // `brisk`: a shorter wait without a GPU, for as long as something moves and the
@@ -54,25 +57,28 @@ export function frameBudget({max=60,initial=60,initialScale=1,software=0,brisk=0
    // One lost frame in every four never forms a streak, yet the player sees it.
    missed+=((gap>target*1.5&&gap<95)-missed)/90;
    stalls=gap>=(fps>60?16:31)?stalls+1:Math.max(0,stalls-.65);
-   const headroom=fps===60&&scale===1?12:fps>60?11.8:18.4;
+   const headroom=fps===60&&scale===1&&!eased?12:fps>60?11.8:18.4;
    spare=gap<=headroom?spare+1:Math.max(0,spare-(gap>=30?12:3));
    if(now>=cooldown){
     if(heavy>=3){
      // A tiny mobile canvas may already be at its minimum legible size.
-     scale=Math.max(emergencyFloor,scale-.25);fps=Math.min(fps,30);
+     scale=Math.max(emergencyFloor,scale-.25);fps=Math.min(fps,30);eased=Math.min(layers,eased+1);
      lower(now,1000)
     }else if(fps>60&&stalls>=6){
      fps=60;lower(now,1200)
     }else if((late>=(eager?4:6)||missed>.06)&&scale>floor){
      scale=Math.max(floor,scale-.125);
      lower(now,650)
-    }else if(fps>30&&scale<=floor&&stalls>=12){
+    }else if(fps===60&&eased<layers&&scale<=floor&&(late>=8||missed>.08)){
+     eased++;lower(now,900)
+    }else if(fps>30&&scale<=floor&&eased>=layers&&stalls>=12){
      fps=30;lower(now,1400)
     }else if(fps<60&&max>=60&&spare>=48&&now>=retry){
      // When load subsides, restore motion before spending time on pixels.
      fps=60;next=0;raise(now,1800)
-    }else if(spare>=(eager?360:180)&&now>=retry&&(scale<1||fps<max)){
+    }else if(spare>=(eager?360:180)&&now>=retry&&(scale<1||eased||fps<max)){
      if(scale<1)scale=Math.min(1,scale+.125);
+     else if(eased)eased--;
      else fps=Math.min(max,90);
      // Notice a failed attempt at once instead of after two slow seconds.
      raise(now,400)
@@ -102,5 +108,5 @@ export function frameBudget({max=60,initial=60,initialScale=1,software=0,brisk=0
  return {due,spent,reset,settle,restart,
   // Fallen back to 30 because the device is late, not because 30 was asked for.
   get strained(){return !software&&fps<=30&&max>30},
-  get scale(){return scale},get fps(){return fps}}
+  get scale(){return scale},get eased(){return eased},get fps(){return fps}}
 }

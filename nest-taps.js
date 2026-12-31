@@ -1,15 +1,15 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels,portals,bridges} from './nest-data.js?v=a2fccc68a4e3';
-import {galas} from './nest-galas.js?v=a2fccc68a4e3';
-import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=a2fccc68a4e3';
-import {judge} from './nest-orders.js?v=a2fccc68a4e3';
-import * as view from './nest-view.js?v=a2fccc68a4e3';
-import {kindOf,lacks} from './nest-price.js?v=a2fccc68a4e3';
-import {site} from './site.js?v=a2fccc68a4e3';
-import {cover} from './nest-loading.js?v=a2fccc68a4e3';
-import {isShare,mostAllowed,shares} from './nest-share.js?v=a2fccc68a4e3';
-import {knownFriends} from './known-friends.js?v=a2fccc68a4e3';
-import {modes,views} from './nest-page.js?v=a2fccc68a4e3';
+import {items,levels,portals,bridges} from './nest-data.js?v=cbd18e078b50';
+import {galas} from './nest-galas.js?v=cbd18e078b50';
+import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=cbd18e078b50';
+import {judge} from './nest-orders.js?v=cbd18e078b50';
+import * as view from './nest-view.js?v=cbd18e078b50';
+import {kindOf,lacks} from './nest-price.js?v=cbd18e078b50';
+import {site} from './site.js?v=cbd18e078b50';
+import {cover} from './nest-loading.js?v=cbd18e078b50';
+import {isShare,mostAllowed,shares} from './nest-share.js?v=cbd18e078b50';
+import {knownFriends} from './known-friends.js?v=cbd18e078b50';
+import {modes,views} from './nest-page.js?v=cbd18e078b50';
 
 export function nestTaps(app){
  const {
@@ -138,7 +138,7 @@ export function nestTaps(app){
   if(d.mode&&b.closest('.nsDock')){if(d.mode!==ui.mode){setMode(d.mode);tone('tab',modes.findIndex(m=>m[0]===d.mode))}return}
   if(d.guests!==undefined){ui.guests=d.guests;tone('tab',ui.guests?1:0);openSheet('orders');return}
   if(d.beauty!==undefined){tone('tab',d.beauty?1:0);app.openBeauty(!!d.beauty);return}
-  if(d.sieve!==undefined){ui.sieve=d.sieve;tone('tab',1);openSheet('catalogue');find('[data-sieve="'+ui.sieve+'"]')?.focus({preventScroll:true});return}
+  if(d.sieve!==undefined){ui.sieve=d.sieve;tone('tab',1);app.refind();return}
   if(d.goal){pursue(d.goal,find('.nsSheet').dataset.set);return}
   if(d.tab){
    if(ui.sheetName==='catalogue'){shut();openTab(d.tab);shelve();if(ui.mode==='deco'){tone('tab',1);drop();drawer()}else setMode('deco','same');app.visitShelf(d.tab);return}

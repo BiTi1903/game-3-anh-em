@@ -1,9 +1,9 @@
 // The shared window of the lobby, the short message at the top and the way a game is loaded.
-import {afterPaint} from './after-paint.js?v=a2fccc68a4e3';
-import {whenIdle} from './render-idle.js?v=a2fccc68a4e3';
-import {isShut,comesLater} from './site.js?v=a2fccc68a4e3';
-import {drawFaces,ic} from './art.js?v=a2fccc68a4e3';
-import {money} from './format.js?v=a2fccc68a4e3';
+import {afterPaint} from './after-paint.js?v=cbd18e078b50';
+import {whenIdle} from './render-idle.js?v=cbd18e078b50';
+import {isShut,comesLater} from './site.js?v=cbd18e078b50';
+import {drawFaces,ic} from './art.js?v=cbd18e078b50';
+import {money} from './format.js?v=cbd18e078b50';
 
 export function lobbyWindow(app){
  const {ui,user,$,modal}=app;
@@ -44,7 +44,7 @@ export function lobbyWindow(app){
   el.textContent=s;
   if(icon)el.insertAdjacentHTML('afterbegin',icon);
   el.classList.toggle('compact',compact);el.showPopover?.();placeNotice(el);el.classList.add('show');
-  clearTimeout(toastTimer);
+  el.dataset.at=Math.round(performance.now());clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>{el.classList.remove('show');el.hidePopover?.()},3000)
  }
  async function openMode(load,show){

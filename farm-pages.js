@@ -1,22 +1,22 @@
 // Which page is on screen: tabs, the way back and drawing the current page.
-import {brief,money} from './format.js?v=a2fccc68a4e3';
-import {serverNow} from './clock.js?v=a2fccc68a4e3';
-import {withIcons} from './resources.js?v=a2fccc68a4e3';
-import {gates,homeFor,pointsText,tasks,unlockedIsland} from './farm.js?v=a2fccc68a4e3';
-import {alignResidents,updateCare} from './resident-rail.js?v=a2fccc68a4e3';
-import {site} from './site.js?v=a2fccc68a4e3';
-import {places} from './places.js?v=a2fccc68a4e3';
-import {lockTool} from './play-guide.js?v=a2fccc68a4e3';
-import {isNear,lockText} from './journey.js?v=a2fccc68a4e3';
-import {doorPoints} from './door-needs.js?v=a2fccc68a4e3';
-import {mountMap} from './cloud-map.js?v=a2fccc68a4e3';
-import {mapSea} from './cloud-map-sea.js?v=a2fccc68a4e3';
-import {tabs} from './farm-shared.js?v=a2fccc68a4e3';
+import {brief,money} from './format.js?v=cbd18e078b50';
+import {serverNow} from './clock.js?v=cbd18e078b50';
+import {withIcons} from './resources.js?v=cbd18e078b50';
+import {gates,homeFor,pointsText,tasks,unlockedIsland} from './farm.js?v=cbd18e078b50';
+import {alignResidents,updateCare} from './resident-rail.js?v=cbd18e078b50';
+import {site} from './site.js?v=cbd18e078b50';
+import {places} from './places.js?v=cbd18e078b50';
+import {lockTool} from './play-guide.js?v=cbd18e078b50';
+import {isNear,lockText} from './journey.js?v=cbd18e078b50';
+import {doorPoints} from './door-needs.js?v=cbd18e078b50';
+import {mountMap} from './cloud-map.js?v=cbd18e078b50';
+import {mapSea} from './cloud-map-sea.js?v=cbd18e078b50';
+import {tabs} from './farm-shared.js?v=cbd18e078b50';
 
 export function farmPages(app){
  const {
   ui,user,root,$,page,popup,exit,spot,pictures,rowsShown,owned,open,hasTrip,tabFeatures,unlocked,lockReason,beginner,firstHome,firstRun,view,fly,
-  mountGarden,notice,closeTray,syncTray,garden,drawGarden,workshop,market,tabJob,fetchZone,mountIsland,cancelWarmup,warmMap,position,construction,
+  mountGarden,restGarden,notice,closeTray,syncTray,garden,drawGarden,workshop,market,tabJob,fetchZone,mountIsland,cancelWarmup,warmMap,position,construction,
   careContent,nursery,quests,showPet,tick,focusResident
  }=app;
  function updateTabs(){
@@ -110,7 +110,7 @@ export function farmPages(app){
   $('header strong').textContent=ui.detail?'Xem Pet':atlas?places.pets:desk?tabs[ui.tab]:places.farm;
   updateTabs();
   page.classList.toggle('field',field);
-  if(!field)ui.tray=null;
+  if(!field){ui.tray=null;restGarden()}
   if(ui.detail)showPet();
   else{
    const content=[garden,workshop,market,nursery,quests][ui.tab]();

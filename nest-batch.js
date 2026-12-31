@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=a2fccc68a4e3';
-import {joined} from './nest-far.js?v=a2fccc68a4e3';
+import * as T from './three.module.min.js?v=cbd18e078b50';
+import {joined} from './nest-far.js?v=cbd18e078b50';
 // All the furniture of a home in a handful of draws. A home of three hundred
 // pieces used to cost a phone nine hundred separate orders for every picture.
 // Here every part keeps its own place, its own movement and exactly the same
@@ -241,7 +241,7 @@ export function furniture({scene,renderer,paint,lively=false}){
     const w=e.world.elements;e.far=seen?(w[12]-eye.x)*ahead.x+(w[13]-eye.y)*ahead.y+(w[14]-eye.z)*ahead.z:Infinity;
     if(e.kind!=='glass'){
      // Not back and forth while somebody zooms: a little nearer than where it began.
-     const reach=seen?dot*(e.far-e.r)*.85:0;if(seen){sum+=reach;count++}if(seen&&!cell&&reach>.018)cell=Math.min(.04,reach*.96);
+     const reach=seen?dot*(e.far-e.r)*(far?1.1:.85):0;if(seen){sum+=reach;count++}if(seen&&!cell&&reach>(far?.014:.018))cell=Math.min(.04,reach*.96);
      if(seen&&cell)e.small=reach>=cell*w0(w)*(e.small?.92:1);
      if(e.small&&e.shape.few!==null&&(e.shape.many?!e.shape.few:!e.slot.few))wanting.push(e);
      if(!e.shape.many)e.shown=e.small&&e.slot.few||e.slot

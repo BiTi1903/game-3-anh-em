@@ -1,7 +1,7 @@
 import {
 	BoxGeometry,
 	Vector3
-} from './three.module.min.js?v=a2fccc68a4e3';
+} from './three.module.min.js?v=cbd18e078b50';
 
 const _tempNormal = new Vector3();
 

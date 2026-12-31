@@ -1,32 +1,48 @@
 // The sheets over the home, the next level, Kho báu and photos.
-import {gameDate} from './clock.js?v=a2fccc68a4e3';
-import {photoURL,releasePhoto} from './photo-export.js?v=a2fccc68a4e3';
-import {painted} from './nest-loading.js?v=a2fccc68a4e3';
-import {items,levels,nestPay} from './nest-data.js?v=a2fccc68a4e3';
-import {inLot,lotOf} from './nest-rules.js?v=a2fccc68a4e3';
-import {isVip,jobOfDay,judge,newJobs} from './nest-orders.js?v=a2fccc68a4e3';
-import {isPrize,ladder,ladders,mayBuy,placeOf} from './nest-ladder.js?v=a2fccc68a4e3';
-import * as view from './nest-view.js?v=a2fccc68a4e3';
-import {icon} from './nest-view.js?v=a2fccc68a4e3';
+import {gameDate} from './clock.js?v=cbd18e078b50';
+import {photoURL,releasePhoto} from './photo-export.js?v=cbd18e078b50';
+import {painted} from './nest-loading.js?v=cbd18e078b50';
+import {items,levels,nestPay} from './nest-data.js?v=cbd18e078b50';
+import {inLot,lotOf} from './nest-rules.js?v=cbd18e078b50';
+import {isVip,jobOfDay,judge,newJobs} from './nest-orders.js?v=cbd18e078b50';
+import {isPrize,ladder,ladders,mayBuy,placeOf} from './nest-ladder.js?v=cbd18e078b50';
+import * as view from './nest-view.js?v=cbd18e078b50';
+import {icon} from './nest-view.js?v=cbd18e078b50';
 
 export function nestSheets(app){
  const {ui,user,tone,toast,onBack,box,find,free,vip,seen,keep,adopt,count,spend,bar,dock,layout,drawer,setMode,drop,pick,visitor}=app;
- let opener=null;
+ let opener=null,listed=null,watch=null;
  function openSheet(key,html){
-  const veil=find('.nsVeil'),el=find('.nsSheet');if(veil.hidden)opener=document.activeElement;
+  const veil=find('.nsVeil'),el=find('.nsSheet');if(veil.hidden){opener=document.activeElement;stale()}
   ui.sheetName=key;const top=el.querySelector('.nsBody')?.scrollTop||0,same=el.dataset.key===key;
   el.innerHTML=html??{
-   grow:()=>view.growth(ui.state,ui.score,user.coins,ui.home.items.length),rise:()=>view.riseSheet(ui.state,ui.home.items.length),fresh:()=>view.freshSheet(ui.state,ui.home),orders:()=>view.orders(ui.state,{tab:ui.guests??=newJobs(ui.state).some(i=>!isVip(i))?'':'vip',daily:jobOfDay(ui.state,gameDate()),done:ui.state.order===gameDate(),user,coins:user.coins,score:ui.score.total}),catalogue:()=>view.catalogue(finding()),extras:()=>view.extras(ui.state,free()?null:ui.scene.sky,ui.ctx.kind!=='mine',ui.naming),help:()=>view.help(ui.ctx.kind==='guest'?'':free()?'job':'home'),brief:()=>view.brief(ui.ctx.job,judge(ui.ctx.job,ui.home),{vip:vip(),half:ui.home.items.length>0})
+   grow:()=>view.growth(ui.state,ui.score,user.coins,ui.home.items.length),rise:()=>view.riseSheet(ui.state,ui.home.items.length),fresh:()=>view.freshSheet(ui.state,ui.home),orders:()=>view.orders(ui.state,{tab:ui.guests??=newJobs(ui.state).some(i=>!isVip(i))?'':'vip',daily:jobOfDay(ui.state,gameDate()),done:ui.state.order===gameDate(),user,coins:user.coins,score:ui.score.total}),catalogue:()=>view.catalogue(finding(),listed=view.matches(finding())),extras:()=>view.extras(ui.state,free()?null:ui.scene.sky,ui.ctx.kind!=='mine',ui.naming),help:()=>view.help(ui.ctx.kind==='guest'?'':free()?'job':'home'),brief:()=>view.brief(ui.ctx.job,judge(ui.ctx.job,ui.home),{vip:vip(),half:ui.home.items.length>0})
   }[key]();
   el.dataset.key=key;veil.hidden=false;el.setAttribute('aria-label',el.querySelector('h2')?.textContent||'Tổ Ấm');if(same)el.querySelector('.nsBody').scrollTop=top;
   (el.querySelector('footer .go:enabled')||el.querySelector('header button')).focus({preventScroll:true});
   // Nothing moves behind a sheet once it is up.
-  ui.scene.hush(true)
+  ui.scene.hush(true);if(key==='catalogue')ahead()
  }
+ // The next cards of a long list, a little before the player scrolls to them.
+ function ahead(){
+  watch?.disconnect();const end=find('.nsFinds .nsAhead');if(!end)return;
+  watch=new IntersectionObserver(([e])=>{
+   if(!e.isIntersecting)return;
+   if(end.isConnected)end.outerHTML=view.moreCards(finding(),listed,Number(end.dataset.from));ahead()
+  },{root:find('.nsSheet .nsBody'),rootMargin:'700px 0px'});watch.observe(end)
+ }
+ // Another word or sieve changes the list alone. The search and the row of sieves stay.
+ function refind(){
+  const o=finding();listed=view.matches(o);find('.nsFinds').innerHTML=view.finds(o,listed);
+  for(const b of box.querySelectorAll('[data-sieve]'))b.setAttribute('aria-pressed',b.dataset.sieve===(o.sieve||''));
+  ahead()
+ }
+ // What a notice said before the sheet was asked for would only lie over its buttons.
+ function stale(){const el=document.getElementById('toast');if(el?.classList.contains('show')&&performance.now()-Number(el.dataset.at||0)>300){el.classList.remove('show');el.hidePopover?.()}}
  const finding=()=>({...seen(),kind:ui.ctx.kind,job:ui.ctx.job,query:ui.query,sieve:ui.sieve});
  function shut(){
   const veil=find('.nsVeil');if(!veil||veil.hidden)return false;
-  veil.hidden=true;ui.sheetName='';find('.nsSheet').innerHTML='';ui.scene.hush(false);if(ui.photoUrl){releasePhoto(ui.photoUrl);ui.photoUrl=''}
+  veil.hidden=true;ui.sheetName='';watch?.disconnect();find('.nsSheet').innerHTML='';ui.scene.hush(false);if(ui.photoUrl){releasePhoto(ui.photoUrl);ui.photoUrl=''}
   if(opener?.isConnected)opener.focus({preventScroll:true});return true
  }
  // The squares that the lot has won shine for a while.
@@ -97,5 +113,5 @@ export function nestSheets(app){
   const list=[...find('.nsSheet').querySelectorAll('button:enabled,a[href],input')],first=list[0],end=list.at(-1);
   if(e.shiftKey&&document.activeElement===first){e.preventDefault();end.focus()}else if(!e.shiftKey&&document.activeElement===end){e.preventDefault();first.focus()}
  });
- return {openSheet,finding,shut,levelUp,showSet,takeRare,pursue,placeRare,shoot,skyView,snapNow};
+ return {openSheet,refind,shut,levelUp,showSet,takeRare,pursue,placeRare,shoot,skyView,snapNow};
 }

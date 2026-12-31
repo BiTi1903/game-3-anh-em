@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=a2fccc68a4e3';
-import {shapes} from './sculpt-data.js?v=a2fccc68a4e3';
+import * as T from './three.module.min.js?v=cbd18e078b50';
+import {shapes} from './sculpt-data.js?v=cbd18e078b50';
 
 // Decode only the pieces in use. Each studio caches and releases the result
 // in its geometry pool, even when several players wear the same hairstyle.

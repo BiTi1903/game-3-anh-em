@@ -1,6 +1,6 @@
-import {items} from './nest-data.js?v=a2fccc68a4e3';
-import {groundAt,storey} from './nest-rules.js?v=a2fccc68a4e3';
-import {lampOf} from './nest-build.js?v=a2fccc68a4e3';
+import {items} from './nest-data.js?v=cbd18e078b50';
+import {groundAt,storey} from './nest-rules.js?v=cbd18e078b50';
+import {lampOf} from './nest-build.js?v=cbd18e078b50';
 // Night, mist, rain and snow for the renderer without a graphics chip. The dark goes on
 // the picture itself, which costs far less than one more layer of the page, and lamps
 // clear pools in it. Mist and what falls are sheets over the picture. Nothing falls into
@@ -45,7 +45,17 @@ export function around(shapes,w,h){
 
 // rooms(): what lies open to the sky, by floor. lit(): the lamps that burn in sight.
 // sheltered(): is the camera itself in a room?
-export function veil({canvas,camera,rnd,home,rooms,lit,sheltered,isDark}){
+// Does the home stand between the camera, whose matrix is `m`, and a lamp behind it?
+export function hides(b,m,q){
+ let from=0,to=1;
+ for(const [eye,at,low,high] of [[m[12],q.x,b.x1,b.x2],[m[13],q.y,0,b.y2],[m[14],q.z,b.z1,b.z2]]){
+  const way=at-eye;if(Math.abs(way)<1e-6){if(eye<low||eye>high)return false;continue}
+  const u=(low-eye)/way,v=(high-eye)/way;from=Math.max(from,Math.min(u,v));to=Math.min(to,Math.max(u,v));if(from>to)return false
+ }
+ return true
+}
+// roofed(): the box that the walls of the home fill, while its roof is on.
+export function veil({canvas,camera,rnd,home,rooms,lit,sheltered,isDark,roofed=()=>null}){
  const sheet=document.createElement('div'),tile=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));return c};
  sheet.className='nsAir';sheet.setAttribute('aria-hidden','true');sheet.innerHTML='<b><i></i><i></i></b>';canvas.after(sheet);
  const board=document.createElement('canvas'),pen=board.getContext('2d'),fall=sheet.lastChild,tiles={
@@ -56,7 +66,7 @@ export function veil({canvas,camera,rnd,home,rooms,lit,sheltered,isDark}){
  let sky={night:0,storm:0,fog:0},kind='',hard=false,light=1,key='',path='';
  const seen=new Float64Array(32);let stale=true;
  // Kept until something in the home changes: a camera on the move asks for them every time.
- let lamps=null,spans=null;
+ let lamps=null,spans=null,moon=null;
  // One soft round picture for every colour: far cheaper to stretch than a new gradient.
  const dabs=new Map();
  function dab(colour,stops){
@@ -76,14 +86,19 @@ export function veil({canvas,camera,rnd,home,rooms,lit,sheltered,isDark}){
   const all=g.createLinearGradient(0,0,0,h);all.addColorStop(0,'rgb(20 30 74/'+much+')');all.addColorStop(1,'rgb(28 40 92/'+much+')');g.fillStyle=all;g.fillRect(0,0,w,h);
   if(sky.night<.1)return;
   const flat=clamp(Math.abs(camera.matrixWorld.elements[9]),.3,1),pools=[];
-  lamps??=lit().map(it=>{const q=lampOf(it),y=groundAt(home(),it.f,it.x,it.z)+(it.y||0);return {x:q.x,z:q.z,y,reach:q.reach*.8,top:[it.x,y+(items[it.id]?.h||1)*(it.s||100)/100*.8,it.z],colour:q.color.map(c=>Math.round(255*clamp(c))).join(' ')}});
+  if(!lamps)moon=roofed();
+  lamps??=lit(!!moon).map(it=>{const q=lampOf(it),y=groundAt(home(),it.f,it.x,it.z)+(it.y||0);return {x:q.x,z:q.z,y,reach:q.reach*.8,top:[it.x,y+(items[it.id]?.h||1)*(it.s||100)/100*.8,it.z],colour:q.color.map(c=>Math.round(255*clamp(c))).join(' ')}});
   for(const q of lamps){
+   if(moon&&hides(moon,camera.matrixWorld.elements,q))continue;
    const a=spot(q.x,q.y,q.z,w,h);if(!a)continue;
    const r=Math.min(q.reach*a[2],h);if(a[0]<-r||a[0]>w+r||a[1]<-r||a[1]>h+r)continue;
    pools.push([a,spot(...q.top,w,h),r,q.colour])
   }
   const lay=(c,x,y,r,k)=>g.drawImage(c,x-r,y-r*k,r*2,r*2*k),gone=dab('0 0 0',[[0,.95],[.4,.62],[1,0]]),bulb=dab('255 236 190',[[0,.5],[1,0]]);
   g.globalAlpha=clamp(sky.night);g.globalCompositeOperation='destination-out';
+  // The moon rests on a home with its roof on, which stands out from a sky as dark as its tiles.
+  const mid=moon&&spot((moon.x1+moon.x2)/2,moon.y2*.55,(moon.z1+moon.z2)/2,w,h);
+  if(mid)lay(dab('0 0 0',[[0,.42],[.55,.36],[1,0]]),mid[0],mid[1],(Math.hypot(moon.x2-moon.x1,moon.z2-moon.z1)+moon.y2)*.5*mid[2],1);
   for(const [a,,r] of pools)lay(gone,a[0],a[1],r,flat);
   g.globalCompositeOperation='source-over';
   for(const [a,b,r,c] of pools){lay(dab(c,[[0,.2],[1,0]]),a[0],a[1],r*.8,flat);if(b)lay(bulb,b[0],b[1],Math.max(2,.5*b[2]),1)}

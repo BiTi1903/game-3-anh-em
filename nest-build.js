@@ -1,17 +1,18 @@
-import {finish} from './steps.js?v=a2fccc68a4e3';
-import * as T from './three.module.min.js?v=a2fccc68a4e3';
-import {kit,shade} from './nest-kit.js?v=a2fccc68a4e3';
-import {blaze,scallop} from './nest-tower-parts.js?v=a2fccc68a4e3';
-import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=a2fccc68a4e3';
-import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=a2fccc68a4e3';
-import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=a2fccc68a4e3';
-import {seamless} from './nest-basins.js?v=a2fccc68a4e3';
-import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=a2fccc68a4e3';
-import {bodyOf} from './nest-motion.js?v=a2fccc68a4e3';
-import {dress} from './nest-paint.js?v=a2fccc68a4e3';
-import {growRim} from './nest-rim.js?v=a2fccc68a4e3';
-import {growTerraces} from './nest-terraces.js?v=a2fccc68a4e3';
-import {frontsOf,gapOf} from './nest-fronts.js?v=a2fccc68a4e3';
+import {finish} from './steps.js?v=cbd18e078b50';
+import * as T from './three.module.min.js?v=cbd18e078b50';
+import {kit,shade} from './nest-kit.js?v=cbd18e078b50';
+import {grade} from './nest-fine.js?v=cbd18e078b50';
+import {blaze,scallop} from './nest-tower-parts.js?v=cbd18e078b50';
+import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=cbd18e078b50';
+import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=cbd18e078b50';
+import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=cbd18e078b50';
+import {seamless} from './nest-basins.js?v=cbd18e078b50';
+import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=cbd18e078b50';
+import {bodyOf} from './nest-motion.js?v=cbd18e078b50';
+import {dress} from './nest-paint.js?v=cbd18e078b50';
+import {growRim} from './nest-rim.js?v=cbd18e078b50';
+import {growTerraces} from './nest-terraces.js?v=cbd18e078b50';
+import {frontsOf,gapOf} from './nest-fronts.js?v=cbd18e078b50';
 // Turns a plan into walls, floors, a roof and the island below it.
 // The top of a wall that is cut low is darker than snow and white tiles behind it.
 const cutTop=0xd3bfa3,half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
@@ -345,7 +346,22 @@ function roofMaterial(style,color,low){
 // Give a finished roof another colour. False when more than its tiles has to change.
 export function recolour(roof,style,color,low){
  const m=roof.userData.skin;if(!m)return false;
- m.material=roofMaterial(style,color,low);return true
+ const was=roof.userData.tint,next=tintOf(color);
+ if(was!==next&&tinted[roofs[style].look])for(const o of roof.children)if(o!==m&&o.isMesh&&o.geometry.attributes.surf)redye(o.geometry.attributes.color,was,next,tinted[roofs[style].look]);
+ roof.userData.tint=next;m.material=roofMaterial(style,color,low);return true
+}
+// The grand roofs that carry the colour of their tiles on domes and hats as well, and by
+// how much each of those is shaded.
+const tinted={royal:[0],fairy:[0,-.2]},tintOf=color=>Number.parseInt(roofColors[color][1].slice(1),16);
+// Painted light makes a colour darker and never turns it into another one, so the vertices
+// of the old colour are known by the ratio of their three numbers.
+function redye(at,was,next,shades){
+ const rgb=at.array,ink=(hex,k)=>new T.Color(k?shade(hex,k):hex).toArray(),pairs=shades.map(k=>[ink(was,k),ink(next,k)]);
+ for(let i=0;i<rgb.length;i+=3)for(const [a,b] of pairs){
+  const k=rgb[i]/a[0];if(k<.55||k>1.01||Math.abs(rgb[i+1]-a[1]*k)>.0004||Math.abs(rgb[i+2]-a[2]*k)>.0004)continue;
+  for(let j=0;j<3;j++)rgb[i+j]=b[j]*k;break
+ }
+ at.needsUpdate=true
 }
 export function forgetRoofs(){for(const m of roofMats.values()){m.map.dispose();m.dispose()}roofMats.clear();for(const parts of leaves.values())for(const g of Object.values(parts))g.dispose();leaves.clear()}
 const Q=4,over=.5; // quarter metres; how far the eaves reach out
@@ -507,8 +523,9 @@ export function buildRoof(home,f,rooms,{low,paint}){
   if(hasSkyline(look))grand({H,X,Z,tips});
   else if(look)trimRoof({k,look,rim,tips,H,X,Z,W,D,sq,low,tint,out,skin,cells});
   const m=skin.mesh(roofMaterial(style,color,low));if(look==='glass'||look==='crystal')m.castShadow=false;out.add(m);
-  // Where nothing but the tiles takes the colour, another colour needs no new shapes.
-  if(!look||isPalace(look))out.userData.skin=m;
+  // Where only the tiles take the colour, or shapes that recolour() finds, another colour
+  // needs no new shapes.
+  if(!look||isPalace(look)||tinted[look])Object.assign(out.userData,{skin:m,tint});
   // Close the gap between the top of the wall and the roof with the same paper.
   for(const [x,z,dx,dz] of outside){
    const w=between(home.floors[f].walls,x,z,dx,dz),key='w'+(w?dx+dz>0?w.b:w.a:1);
@@ -552,7 +569,7 @@ export function buildCeiling(home,f,rooms,{low,paint}){
 // phone for a fifth of a second.
 export const buildIsland=(...a)=>finish(islandSteps(...a));
 export function* islandSteps(home,level,{low,paint,thin=low}){
- const lot=lotOf(level),out=new T.Group(),X=lot.w/2+1.5,Z=lot.d/2+1.5,R=2.6,ring=[],k=kit(31,low?.65:1);
+ const lot=lotOf(level),out=new T.Group(),X=lot.w/2+1.5,Z=lot.d/2+1.5,R=2.6,ring=[],k=kit(31,low?.65:grade(false,1.5));
  for(const [cx,cz,a] of [[X-R,Z-R,0],[X-R,R-Z,1],[R-X,R-Z,2],[R-X,Z-R,3]])for(let i=0;i<=9;i++){const t=(a+i/9)*Math.PI/2;ring.push([cx+Math.sin(t)*R,cz+Math.cos(t)*R])}
  const top=new Sheet(),flat=T.ShapeUtils.triangulateShape(ring.map(p=>new T.Vector2(...p)),[]).flat();
  for(const [x,z] of ring){top.pos.push(x,-.05,z);top.nor.push(0,1,0);top.uv.push(x/2,-z/2)}
@@ -612,7 +629,7 @@ export function* islandSteps(home,level,{low,paint,thin=low}){
   k.cyl(x,.968,z,.211,.019,gold,{s:8});k.ball(x,1.17,z,.05,.06,.05,gold,8)
  }
  yield;
- const hard=kit(47,thin?.65:.8);out.userData.seats=home.bare?[]:growRim(k,hard,home,level,X,Z,thin);yield;
+ const hard=kit(47,thin?.65:grade(false,1.5)>1?1.5:.8);out.userData.seats=home.bare?[]:growRim(k,hard,home,level,X,Z,thin);yield;
  growTerraces(k,hard,home,level,Z,thin);yield;
  addShapes(out,k,{...paint,solid:paint.leaf||paint.solid},solidOnly);yield;
  addShapes(out,hard,paint,solidOnly);

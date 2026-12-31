@@ -1,38 +1,38 @@
 // Đảo Mây and Đảo Pet share one screen. This file opens and closes it and joins its parts.
 // `ui` is what is on screen now, `app` holds what the parts offer each other. A part takes
 // from `app` what earlier parts gave, and calls later ones as app.name() when it runs.
-import {button} from './farm-controls.js?v=a2fccc68a4e3';
-import {homeGoal} from './home-goal.js?v=a2fccc68a4e3';
-import {serverNow} from './clock.js?v=a2fccc68a4e3';
-import {farmDay,floors,gardenState,heldFood,hungryPets,tend} from './farm.js?v=a2fccc68a4e3';
-import {visits} from './farm-visits.js?v=a2fccc68a4e3';
-import {places} from './places.js?v=a2fccc68a4e3';
-import {playGuide} from './play-guide.js?v=a2fccc68a4e3';
-import {isOpen} from './journey.js?v=a2fccc68a4e3';
-import {afterPaint} from './after-paint.js?v=a2fccc68a4e3';
-import {changeSeason} from './world.js?v=a2fccc68a4e3';
-import {petName} from './garden-guide.js?v=a2fccc68a4e3';
-import {mapScreen} from './farm-screen.js?v=a2fccc68a4e3';
-import {dismissSheet,glyph} from './scene-ui.js?v=a2fccc68a4e3';
-import {art,farmIcon} from './farm-art.js?v=a2fccc68a4e3';
-import {lowPower} from './render.js?v=a2fccc68a4e3';
-import {gallery} from './pet-gallery.js?v=a2fccc68a4e3';
-import {speciesNames,tabs} from './farm-shared.js?v=a2fccc68a4e3';
-import {farmStatus} from './farm-status.js?v=a2fccc68a4e3';
-import {farmSheets} from './farm-sheets.js?v=a2fccc68a4e3';
-import {farmGuide} from './farm-guide.js?v=a2fccc68a4e3';
-import {farmSeeds} from './farm-seeds.js?v=a2fccc68a4e3';
-import {farmGoals} from './farm-goals.js?v=a2fccc68a4e3';
-import {farmGarden} from './farm-garden.js?v=a2fccc68a4e3';
-import {farmWorkshop} from './farm-workshop.js?v=a2fccc68a4e3';
-import {farmIsles} from './farm-isles.js?v=a2fccc68a4e3';
-import {farmBuild} from './farm-build.js?v=a2fccc68a4e3';
-import {farmNursery} from './farm-nursery.js?v=a2fccc68a4e3';
-import {farmPet} from './farm-pet.js?v=a2fccc68a4e3';
-import {farmClock} from './farm-clock.js?v=a2fccc68a4e3';
-import {farmActions} from './farm-actions.js?v=a2fccc68a4e3';
-import {farmPages} from './farm-pages.js?v=a2fccc68a4e3';
-import {farmTaps} from './farm-taps.js?v=a2fccc68a4e3';
+import {button} from './farm-controls.js?v=cbd18e078b50';
+import {homeGoal} from './home-goal.js?v=cbd18e078b50';
+import {serverNow} from './clock.js?v=cbd18e078b50';
+import {farmDay,floors,gardenState,heldFood,hungryPets,tend} from './farm.js?v=cbd18e078b50';
+import {visits} from './farm-visits.js?v=cbd18e078b50';
+import {places} from './places.js?v=cbd18e078b50';
+import {playGuide} from './play-guide.js?v=cbd18e078b50';
+import {isOpen} from './journey.js?v=cbd18e078b50';
+import {afterPaint} from './after-paint.js?v=cbd18e078b50';
+import {changeSeason} from './world.js?v=cbd18e078b50';
+import {petName} from './garden-guide.js?v=cbd18e078b50';
+import {mapScreen} from './farm-screen.js?v=cbd18e078b50';
+import {dismissSheet,glyph} from './scene-ui.js?v=cbd18e078b50';
+import {art,farmIcon} from './farm-art.js?v=cbd18e078b50';
+import {lowPower} from './render.js?v=cbd18e078b50';
+import {gallery} from './pet-gallery.js?v=cbd18e078b50';
+import {speciesNames,tabs} from './farm-shared.js?v=cbd18e078b50';
+import {farmStatus} from './farm-status.js?v=cbd18e078b50';
+import {farmSheets} from './farm-sheets.js?v=cbd18e078b50';
+import {farmGuide} from './farm-guide.js?v=cbd18e078b50';
+import {farmSeeds} from './farm-seeds.js?v=cbd18e078b50';
+import {farmGoals} from './farm-goals.js?v=cbd18e078b50';
+import {farmGarden} from './farm-garden.js?v=cbd18e078b50';
+import {farmWorkshop} from './farm-workshop.js?v=cbd18e078b50';
+import {farmIsles} from './farm-isles.js?v=cbd18e078b50';
+import {farmBuild} from './farm-build.js?v=cbd18e078b50';
+import {farmNursery} from './farm-nursery.js?v=cbd18e078b50';
+import {farmPet} from './farm-pet.js?v=cbd18e078b50';
+import {farmClock} from './farm-clock.js?v=cbd18e078b50';
+import {farmActions} from './farm-actions.js?v=cbd18e078b50';
+import {farmPages} from './farm-pages.js?v=cbd18e078b50';
+import {farmTaps} from './farm-taps.js?v=cbd18e078b50';
 
 // Open the garden of a friend from the lobby without starting the player's own.
 export function openVisits({user,refresh,panel,exit,visit,esc,friend}){
@@ -133,7 +133,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   for(const timer of [ui.reel,ui.unboxing?.timer,ui.clock,ui.noticeTimer])clearTimeout(timer);
   ui.unboxing=null;
   for(const job of [app.tabJob,app.mountJob,app.selectionJob])job.cancel();
-  app.cancelWarmup();coach.dispose();app.view.dispose();
+  app.cancelWarmup();coach.dispose();app.view.dispose();app.closeGarden();
   observer.disconnect();resize.disconnect();
   document.removeEventListener('visibilitychange',app.resume);modal.removeEventListener('cancel',onCancel,true);
   pictures.dispose();rewardsGallery.dispose();

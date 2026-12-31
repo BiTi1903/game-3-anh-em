@@ -1,13 +1,13 @@
 // The page over the home: its frame, the bar, the buttons for the view, the dock and the hint line.
-import {items,levels,isStair} from './nest-data.js?v=a2fccc68a4e3';
-import {riseOf} from './nest-rise.js?v=a2fccc68a4e3';
-import {judge,newJobs} from './nest-orders.js?v=a2fccc68a4e3';
-import * as view from './nest-view.js?v=a2fccc68a4e3';
-import {icon,money} from './nest-view.js?v=a2fccc68a4e3';
-import {nestScene} from './nest-scene.js?v=a2fccc68a4e3';
-import {outingHTML,outings} from './nest-outing.js?v=a2fccc68a4e3';
-import {lightsOf} from './nest-dusk.js?v=a2fccc68a4e3';
-import {guide as guideOf,guideHTML} from './nest-guide.js?v=a2fccc68a4e3';
+import {items,levels,isStair} from './nest-data.js?v=cbd18e078b50';
+import {riseOf} from './nest-rise.js?v=cbd18e078b50';
+import {judge,newJobs} from './nest-orders.js?v=cbd18e078b50';
+import * as view from './nest-view.js?v=cbd18e078b50';
+import {icon,money} from './nest-view.js?v=cbd18e078b50';
+import {nestScene} from './nest-scene.js?v=cbd18e078b50';
+import {outingHTML,outings} from './nest-outing.js?v=cbd18e078b50';
+import {lightsOf} from './nest-dusk.js?v=cbd18e078b50';
+import {guide as guideOf,guideHTML} from './nest-guide.js?v=cbd18e078b50';
 
 export const modes=[['walk','walk','Dạo chơi'],['deco','sofa','Trang trí'],['build','hammer','Xây nhà'],['paint','brush','Sơn sửa'],['jobs','mail','Đơn khách']];
 export const views={
@@ -90,9 +90,9 @@ export function nestPage(app){
  function side(){
   const v=ui.scene.view,edit=ui.mode!=='walk',names={cut:['wallcut','Cắt tường'],full:['wallfull','Đủ tường'],low:['walllow','Tường thấp']},b=(k,text,face,more='')=>'<button data-do="'+k+'" aria-label="'+text+'" title="'+text+'"'+more+'>'+face+'</button>';
   // Keep the floor switch handy. Fold the camera controls while building.
-  const cam=app.camera(),current=views[cam];
+  const cam=app.camera(),current=views[cam],blank=edit?'':app.blankAbove();
   const turns=edit?b('swing','Xoay góc nhìn',icon('swing'))+b('top','Nhìn từ trên xuống',icon('top'),' aria-pressed="'+(ui.scene.goal.pitch>1.4)+'"'):'',
-   floor=((edit||cam==='free')&&app.floorsSeen().length>1?b('floor','Đang xem '+app.streetFloor().toLowerCase()+'. Đổi tầng',app.streetFloor()==='Sân thượng'?icon('deck'):'<b>T'+(ui.scene.street+1)+'</b>'):''),viewsMenu=(!edit&&cam==='first'?'':b('walls',names[v.walls][1]+'. Đổi cách xem tường',icon(names[v.walls][0]))+(free()&&!vip()?'':b('out','Xem mái nhà',icon('roof'),' aria-pressed="'+v.out+'"')))+
+   floor=((edit||cam==='free')&&app.floorsSeen().length>1?b('floor','Đang xem '+app.streetFloor().toLowerCase()+(blank?'. Tầng trên còn trống, bấm để xây '+blank:'. Đổi tầng'),(app.streetFloor()==='Sân thượng'?icon('deck'):'<b>T'+(ui.scene.street+1)+'</b>')+(blank?'<small>Xây '+blank+'</small>':'')):''),viewsMenu=(!edit&&cam==='first'?'':b('walls',names[v.walls][1]+'. Đổi cách xem tường',icon(names[v.walls][0]))+(free()&&!vip()?'':b('out','Xem mái nhà',icon('roof'),' aria-pressed="'+v.out+'"')))+
     (edit?'':b('cam',current.name+'. Chuyển sang '+views[current.next].name,icon(current.icon),' data-view="'+cam+'" aria-pressed="'+(cam!=='free')+'"')+(app.equipped()?b('pets',ui.state.look.pets?'Pet đang đi theo. Cho Pet nghỉ':'Pet đang nghỉ. Gọi Pet đi theo',icon('paw'),' aria-pressed="'+ui.state.look.pets+'"'):''));
   const toggle=b('views',ui.open?'Thu gọn góc nhìn':'Thêm góc nhìn',icon('eye'),' aria-expanded="'+ui.open+'"');
   const buttons=ui.mode==='build'?floor+toggle+(ui.open?viewsMenu+turns:''):

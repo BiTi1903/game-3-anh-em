@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=a2fccc68a4e3';
-import {shine} from './unity-view.js?v=a2fccc68a4e3';
+import * as T from './three.module.min.js?v=cbd18e078b50';
+import {shine} from './unity-view.js?v=cbd18e078b50';
 // Materials and light of Tổ Ấm. Furniture shares one solid and one glass
 // material: roughness, metal and glow come from the vertices. Lamps are painted
 // into a small map of the house, seen from above, so that a room full of lamps
@@ -46,7 +46,7 @@ float dayAt(vec3 n){
 // beside a lamp the light stops short of white.
 vec3 lampLight(vec3 n,vec4 c){
  float up=vSpot.y-lampRows*lampStorey-.4;vec3 l=c.rgb*c.rgb*lampPower*(.86+.14*n.y)*mix(1.,.1,smoothstep(0.,3.4,up));
- l/=1.+.3*max(0.,max(l.r,max(l.g,l.b))-.8);
+ l/=1.+.55*max(0.,max(l.r,max(l.g,l.b))-.7);
  // Outer walls and towers from the second storey up, which no lamp on the lawn reaches.
  vec4 dusk=texture2D(dayMap,clamp((vSpot.xz-lampBox.xy)*lampBox.zw,.012,.988)/vec2(1.,lampRows));
  l+=vec3(.50,.39,.25)*min(lampPower,1.)*dusk.r*step(1.5,lampRows)*smoothstep(.94,1.,dayAt(n))*smoothstep(1.2,3.6,vSpot.y)*(1.-smoothstep(.0,.6,up))*(.72-.42*n.y);
@@ -114,7 +114,7 @@ const stuff=`if(abs(vSurf.x-.58)<.02&&vSurf.z<.01){
  diffuseColor.rgb*=.95+.24*sheen*sheen*sheen;
 }`;
 // Pure white leaves no room for light and shade: it is held a little below.
-const calmWhite='diffuseColor.rgb*=1.-(.13+.13*lampMood.x)*smoothstep(.55,1.,min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)));';
+const calmWhite='diffuseColor.rgb*=1.-(.17+.10*lampMood.x)*smoothstep(.55,1.,min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)));';
 // Glass seen at a slant mirrors more and lets less through.
 const slant='float paneS=1.-abs(dot(normalize(vFace),normalize(cameraPosition-vSpot)));diffuseColor.a=min(.94,diffuseColor.a+.42*paneS*paneS*paneS);';
 // The map holds the light within the rooms: a roof over them keeps it in, or the lamps
@@ -178,7 +178,7 @@ vec3 nestC=material.diffuseColor;
 reflectedLight.indirectDiffuse+=lampLight(nestN,nestL)*nestC;${fine?`
 // Dark pieces keep a thin light along their edges, so that a dark room does not swallow them.
 reflectedLight.indirectDiffuse+=vec3(.34,.38,.52)*(1.-smoothstep(.04,.3,dot(diffuseColor.rgb,vec3(.3,.5,.2))))*pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.5)*(1.-.6*dayAt(nestN));
-${goldOf}`:''}${air==='roof'?'\n// Moonlight, so that the tiles keep their colour at night.\nreflectedLight.indirectDiffuse+=vec3(.055,.06,.09)*lampPower*max(0.,nestN.y)*nestC;':''}`);
+${goldOf}`:''}${air==='roof'?'\n// Moonlight, so that the tiles keep their colour at night, and a thin line of it where the\n// roof turns away from the eye, so that a dark roof does not melt into a dark sky.\nreflectedLight.indirectDiffuse+=lampPower*(vec3(.055,.06,.09)*max(0.,nestN.y)*nestC+vec3(.10,.115,.17)*pow(1.-saturate(abs(dot(nestN,normalize(cameraPosition-vSpot)))),3.));':''}`);
   s.fragmentShader=s.fragmentShader.replace('#include <tonemapping_fragment>',`if(lampMood.y>.01){
  float moodL=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722))+.0001,moodK=clamp(pow(moodL/.3,.15*lampMood.y),.76,1.12);
  gl_FragColor.rgb=max(vec3(0.),mix(vec3(moodL),gl_FragColor.rgb,1.+.06*lampMood.y))*moodK;
