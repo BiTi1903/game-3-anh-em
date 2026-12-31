@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 31/12/2026 · Thú ngân hà, cá heo và Tele hết đứng hình trong app, cá heo vẽ lại (PR 194)
+## 31/12/2026 · Thú ngân hà, cá heo và Tele hết đứng hình trong app, cá heo vẽ lại (PR 195)
 
 - App Unity: khi thú ngân hà chạy qua, mỗi hình máy gửi lại toàn bộ lưới của cả đàn cho card đồ họa dù chỉ vị trí đổi. Giờ chỉ gửi phần đổi. Dữ liệu lưới mỗi hình lúc đàn thú qua từ 6,4 MB còn 7 KB, lúc cá heo qua từ 0,6 MB còn 2 KB.
 - Hình dạng thú được gửi sẵn sau màn chờ khi vào nhà, nên lần đầu thú hiện ra không phải nạp khoảng 8 MB một lúc.
