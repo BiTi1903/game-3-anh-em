@@ -2,7 +2,7 @@
 import {compile,matches} from './select.js';
 
 // Whoever draws the page listens here for what changed.
-export const hooks={change(){},kids(){},words(){},flush(){},focus(){},scroll(){},rect(){return {x:0,y:0,width:0,height:0}},gone(){},style(){return null},toplayer(){},animate(){return null},animations(){return []},image(){},hit(){return null},hold(){},value(){}};
+export const hooks={change(){},kids(){},words(){},flush(){},focus(){},scroll(){},rect(){return {x:0,y:0,width:0,height:0}},gone(){},style(){return null},toplayer(){},animate(){return null},animations(){return []},reach(b){return b},stuck(){return [0,0]},image(){},hit(){return null},hold(){},value(){}};
 
 const VOID=new Set('area base br col embed hr img input link meta source track wbr'.split(' ')),RAW=new Set(['script','style','textarea','title']);
 const ENTITIES={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:'\u00a0',times:'×',middot:'·',hellip:'…',ndash:'–',mdash:'—',copy:'©',rarr:'→',larr:'←',laquo:'«',raquo:'»',ldquo:'“',rdquo:'”',lsquo:'‘',rsquo:'’',bull:'•',deg:'°',shy:'\u00ad'};
@@ -66,7 +66,9 @@ export class Node extends EventTarget{
   put(list,at){
     const nodes=[];for(const n of list)if(n instanceof DocumentFragment){nodes.push(...n.childNodes);n.kids=null;}else nodes.push(n);
     if(!nodes.length)return;
-    const spot=at==null?null:this.kids[at];
+    let spot=at==null?null:this.kids[at];
+    // What is put in front of itself goes in front of the next one.
+    while(spot&&nodes.includes(spot))spot=spot.nextSibling;
     for(const n of nodes){if(n.contains(this))throw new DOMException('loop','HierarchyRequestError');if(n.parentNode)n.parentNode.take(n);}
     const kids=this.kids||=[],i=spot?spot.place():kids.length;
     kids.splice(i,0,...nodes);for(let j=i;j<kids.length;j++)kids[j].at=j;
@@ -207,8 +209,8 @@ export class Element extends Node{
   get clientWidth(){if(this===document.documentElement)return innerWidth;hooks.flush();const b=this.box;return b?Math.round(b.w-b.bl-b.br):0;}
   get clientHeight(){if(this===document.documentElement)return innerHeight;hooks.flush();const b=this.box;return b?Math.round(b.h-b.bt-b.bb):0;}
   get clientLeft(){hooks.flush();return this.box?.bl||0;}get clientTop(){hooks.flush();return this.box?.bt||0;}
-  get scrollWidth(){hooks.flush();const b=this.box;return b?Math.round(Math.max(b.sw||0,b.w-b.bl-b.br)):0;}
-  get scrollHeight(){hooks.flush();const b=this.box;return b?Math.round(Math.max(b.sh||0,b.h-b.bt-b.bb)):0;}
+  get scrollWidth(){hooks.flush();const b=this.box;return b?Math.round(Math.max(hooks.reach(b).sw||0,b.w-b.bl-b.br)):0;}
+  get scrollHeight(){hooks.flush();const b=this.box;return b?Math.round(Math.max(hooks.reach(b).sh||0,b.h-b.bt-b.bb)):0;}
   get offsetParent(){hooks.flush();for(let n=this.parentNode;n&&n.nodeType===1;n=n.parentNode)if(n===document.body||hooks.style(n)?.position!=='static')return this.box?n:null;return null;}
   get offsetTop(){const p=this.offsetParent;return Math.round(this.getBoundingClientRect().y-(p?p.getBoundingClientRect().y+(p.box?.bt||0)-(p.scrollTop||0):0));}
   get offsetLeft(){const p=this.offsetParent;return Math.round(this.getBoundingClientRect().x-(p?p.getBoundingClientRect().x+(p.box?.bl||0)-(p.scrollLeft||0):0));}
@@ -315,10 +317,13 @@ class StyleSheet extends Element{enter(){hooks.sheet?.(this);}attr(){hooks.sheet
 class Meta extends Element{}said(Meta,'content');said(Meta,'name');
 class Shape extends Element{get ownerSVGElement(){let r=null;for(let n=this.parentNode;n&&n.nodeType===1;n=n.parentNode)if(n.localName==='svg')r=n;return r;}get viewBox(){const v=(this.attrs.get('viewBox')||'0 0 0 0').split(/[\s,]+/).map(Number);return {baseVal:{x:v[0],y:v[1],width:v[2],height:v[3]}};}getTotalLength(){return hooks.length?.(this)||0;}}
 
-const classes={button:Button,input:Input,textarea:TextArea,select:Select,option:Option,form:Form,label:Label,progress:Progress,output:Output,details:Details,summary:Summary,dialog:Dialog,a:Anchor,img:Picture,video:Media,audio:Media,link:StyleSheet,style:StyleSheet,meta:Meta};
+// What is written in a template waits in its content until it is taken out.
+class Template extends Element{content=new DocumentFragment();get innerHTML(){return this.content.childNodes.map(k=>html(k,false)).join('');}set innerHTML(v){while(this.content.firstChild)this.content.firstChild.remove();const l=parse(String(v),this);if(l.length)this.content.append(...l);}}
+
+const classes={template:Template,button:Button,input:Input,textarea:TextArea,select:Select,option:Option,form:Form,label:Label,progress:Progress,output:Output,details:Details,summary:Summary,dialog:Dialog,a:Anchor,img:Picture,video:Media,audio:Media,link:StyleSheet,style:StyleSheet,meta:Meta};
 export const register=(tag,C)=>{classes[tag]=C;};
 export function make(tag,space){if(!space&&tag==='svg')space='svg';if(space)return new Shape(tag,space);tag=tag.toLowerCase();const C=classes[tag]||Element;return new C(tag);}
-export const HTML={HTMLElement:Element,HTMLButtonElement:Button,HTMLInputElement:Input,HTMLTextAreaElement:TextArea,HTMLSelectElement:Select,HTMLFormElement:Form,HTMLLabelElement:Label,HTMLDialogElement:Dialog,HTMLDetailsElement:Details,HTMLAnchorElement:Anchor,HTMLImageElement:Picture,HTMLVideoElement:Media,HTMLMediaElement:Media,SVGElement:Shape};
+export const HTML={HTMLElement:Element,HTMLTemplateElement:Template,HTMLButtonElement:Button,HTMLInputElement:Input,HTMLTextAreaElement:TextArea,HTMLSelectElement:Select,HTMLFormElement:Form,HTMLLabelElement:Label,HTMLDialogElement:Dialog,HTMLDetailsElement:Details,HTMLAnchorElement:Anchor,HTMLImageElement:Picture,HTMLVideoElement:Media,HTMLMediaElement:Media,SVGElement:Shape};
 
 // HTML from the game's own texts: well formed, with the few shortcuts people write.
 const ATTR=/([^\s=>"'/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g,CLOSES={li:['li'],p:['p'],option:['option'],tr:['tr','td','th'],td:['td','th'],th:['td','th'],dt:['dt','dd'],dd:['dt','dd'],tbody:['thead','tr','td','th']},ENDS_P=new Set('div p ul ol section article header footer h1 h2 h3 h4 table form dl figure main nav aside blockquote details hr pre'.split(' ')),HOLDS={li:'ul,ol',tr:'table',td:'tr',th:'tr',dt:'dl',dd:'dl',option:'select',tbody:'table'};

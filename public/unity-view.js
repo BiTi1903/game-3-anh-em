@@ -120,7 +120,7 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
  const size=new T.Vector2(1,1),viewport=new T.Vector4(0,0,1,1),out=new Message();
  // What Unity already has. Shapes, looks and pictures live as long as the page uses them.
  const shapes=new Map(),looks=new Set(),pictures=new Map(),stages=new Map(),stores=new Set(),said=new Map();
- let turn=0,count=0,ratio=1,closed=false;
+ let turn=0,count=0,ratio=1,closed=false,paper=false;
  // Several views (the lobby, the mirror, the home) may be open: each one has a number.
  const view=++views;let photo=0;canvas.view=view;
  const pause=()=>{if(out.at>breath)send(out.take())};
@@ -143,10 +143,13 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
  function left({target:t}){t.removeEventListener('dispose',left);const was=users.get(t);if(was){users.delete(t);leave(t,was.had)}}
  // A picture that the game draws itself, such as the curtains of the northern light:
  // Unity keeps an empty one and draws into it.
- function canvasOf(t){
+ const targets=new WeakSet();
+ function canvasOf(t,target){
+  // Three.js tells of the end of a target, not of the picture in it.
+  if(target&&!targets.has(target)){targets.add(target);const gone=()=>{target.removeEventListener('dispose',gone);targets.delete(target);t.dispose()};target.addEventListener('dispose',gone)}
   const q=t.image?.width?t.image:t.image?.[0],w=q?.width||1,h=q?.height||1,stamp=w+','+h,had=pictureOf(t,t.uuid);
   if(had.version===stamp)return had.id;
-  had.version=stamp;out.begin(parts.picture);out.int(had.id,w,h,t.isCubeTexture?5:4,marks(t));out.bytes(new Uint8Array(0));out.end();return had.id
+  had.version=stamp;out.begin(parts.picture);out.int(had.id,w,h,t.isCubeTexture?5:4,marks(t)|(target?.depthBuffer?128:0));out.bytes(new Uint8Array(0));out.end();return had.id
  }
  function picture(t){
   if(t.isRenderTargetTexture)return canvasOf(t);
@@ -274,7 +277,7 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
  }
  const F=new Float64Array(12);
  function thing(o,scene,stage,live){
-  const {things,moved,shown}=stage,{geometry:g,material}=o,many=Array.isArray(material),n=many?material.length:1,run=g.drawRange;
+  const {things,moved,shown}=stage,{geometry:g}=o,material=scene.overrideMaterial||o.material,many=Array.isArray(material),n=many?material.length:1,run=g.drawRange;
   let had=things.get(o);if(!had)things.set(o,had={id:next++,turn:0,here:false,ids:[],was:new Float64Array(12).fill(NaN),at:new Float64Array(16).fill(NaN),live:0,crowd:'',runs:null});
   let anew=had.ids.length!==n;had.ids.length=n;
   for(let i=0;i<n;i++){const id=look(many?material[i]:material,o,scene);if(had.ids[i]!==id){had.ids[i]=id;anew=true}}
@@ -299,6 +302,7 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
  }
 
  // ---- Lights -------------------------------------------------------------------------------
+ const unhalf=new T.Matrix4().set(2,0,0,-1, 0,2,0,-1, 0,0,2,-1, 0,0,0,1);
  const lamps={DirectionalLight:1,HemisphereLight:2,PointLight:3,SpotLight:4,AmbientLight:5};let L=[];
  function lights(scene,list,stage){
   L=[0];const ink=(c,k=1)=>L.push(c.r*k,c.g*k,c.b*k),from=o=>{const e=o.matrixWorld.elements;L.push(e[12],e[13],e[14])};
@@ -306,7 +310,8 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
    const kind=lamps[o.type];if(!kind||!o.intensity)continue;
    L[0]++;const shadow=kind===1&&o.castShadow;L.push(kind,shadow?1:0);ink(o.color,o.intensity);from(o);from(o.target||o);if(o.groundColor)ink(o.groundColor,o.intensity);else L.push(0,0,0);
    L.push(o.distance??0,o.decay??0,o.angle??0,o.penumbra??0);
-   if(shadow){const s=o.shadow.camera;o.shadow.updateMatrices(o);L.push(o.shadow.mapSize.x,o.shadow.bias,o.shadow.normalBias,o.shadow.radius,...M.multiplyMatrices(s.projectionMatrix,s.matrixWorldInverse).elements)}
+   // A picture in the ground turns the shadows over by itself, so there the matrix is taken as it is.
+   if(shadow){if(!api.target)o.shadow.updateMatrices(o);L.push(o.shadow.mapSize.x,o.shadow.bias,o.shadow.normalBias,o.shadow.radius,...M.multiplyMatrices(unhalf,o.shadow.matrix).elements)}
   }
   const f=scene.fog,b=scene.background;
   L.push(api.toneMappingExposure,f?1:0);if(f){ink(f.color);L.push(f.near??1,f.far??1000,f.density??0)}
@@ -319,7 +324,7 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
  let layers=null;
  function render(scene,camera){
   if(closed)return;
-  const stage=stageOf(scene),{things,moved,shown,hidden}=stage,into=api.target?canvasOf(api.target.texture):0,side=api.side,me=turn=++count;
+  const stage=stageOf(scene),{things,moved,shown,hidden}=stage,into=api.target?canvasOf(api.target.texture,api.target):0,side=api.side,me=turn=++count;
   stage.turn=me;
   if(scene.matrixWorldAutoUpdate!==false)scene.updateMatrixWorld();
   if(!camera.parent)camera.updateMatrixWorld();
@@ -353,7 +358,7 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
   if(loose){const now=[...loose];if(layers.stale||now.length!==layers.last.length||now.some((o,i)=>o!==layers.last[i]))anew=16;layers.stale=false;layers.last=now}
   if(!into)map.needsUpdate=false;
   out.begin(parts.frame);
-  out.int(photo||view,me,(camera.isOrthographicCamera?1:0)|(shade?2:0)|(map.enabled?4:0)|(alpha?8:0)|anew|(loose?32:0)|(smooth?64:0),stage.id,into,side,into?api.target.width:Math.round(size.x*ratio),into?api.target.height:Math.round(size.y*ratio));
+  out.int(photo||view,me,(camera.isOrthographicCamera?1:0)|(shade?2:0)|(map.enabled?4:0)|(alpha?8:0)|anew|(loose?32:0)|(smooth?64:0)|(into&&paper?128:0),stage.id,into,side,into?api.target.width:Math.round(size.x*ratio),into?api.target.height:Math.round(size.y*ratio));
   out.num(more,photo?0:glow);
   out.floats(camera.projectionMatrix.elements);out.floats(camera.matrixWorld.elements);out.end();
   api.info.render.frame=me;
@@ -367,14 +372,16 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
   isUnity:true,cpu:false,domElement:canvas,outputColorSpace:T.SRGBColorSpace,toneMapping:T.ACESFilmicToneMapping,toneMappingExposure:1.08,target:null,side:0,
   shadowMap:{enabled:false,type:T.PCFSoftShadowMap,autoUpdate:true,needsUpdate:false},
   capabilities:{isWebGL2:true,maxTextureSize:4096,maxSamples:4,getMaxAnisotropy:()=>4},extensions:{has:()=>false,get:()=>null},
-  info:{render:{frame:0,calls:0,triangles:0},memory:{geometries:0,textures:0}},renderLists:{dispose:nothing},
+  info:{render:{frame:0,calls:0,triangles:0},memory:{geometries:0,textures:0}},
+  // Forgets the scenes, not the shapes and looks in them: whoever is drawn again is told again.
+  renderLists:{dispose(){for(const s of stages.values()){for(const had of s.things.values())drop(had.id);drop(s.id)}stages.clear()}},
   autoClear:true,sortObjects:true,localClippingEnabled:false,
   // Nothing the game asks of the graphics chip itself is there.
   getContext:()=>({getExtension:()=>null,getParameter:()=>null,isContextLost:()=>false}),
   setSize(w,h){size.set(w,h);viewport.set(0,0,w,h);fit()},setDrawingBufferSize(w,h,r){size.set(w,h);ratio=r;fit()},setPixelRatio(r){ratio=r},getPixelRatio:()=>ratio,
   getSize:v=>v.copy(size),getDrawingBufferSize:v=>v.copy(size).multiplyScalar(ratio),
   setViewport(x,y,w,h){if(x.isVector4)viewport.copy(x);else viewport.set(x,y,w,h)},getViewport:v=>v.copy(viewport),
-  setScissor:nothing,setScissorTest:nothing,setClearColor:nothing,setClearAlpha:nothing,getClearColor:c=>c.set(0),getClearAlpha:()=>0,clear:nothing,clearDepth:nothing,
+  setScissor:nothing,setScissorTest:nothing,/* A picture the game draws for itself begins white, as depths do, or empty. */setClearColor(c,a=1){paper=a===1&&new T.Color(c).getHex()===0xffffff},setClearAlpha:nothing,getClearColor:c=>c.set(0),getClearAlpha:()=>0,clear:nothing,clearDepth:nothing,
   setRenderTarget(t,side=0){api.target=t||null;api.side=side},getRenderTarget:()=>api.target,readRenderTargetPixels:nothing,initTexture:nothing,
   compile:nothing,compileAsync:async()=>{},render,setAnimationLoop:nothing,resetState:nothing,
   // The same scene once more, for a photo: a view of its own that nobody sees. `read(view)` gets

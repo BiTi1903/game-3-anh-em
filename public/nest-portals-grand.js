@@ -313,8 +313,6 @@ export function paintGrand(c,key,t,view){
  c.save();c.lineCap=c.lineJoin='round';acts[key](c,t,{...view,fit});c.restore()
 }
 // Draws the small pictures ahead of time, while a loading screen is still up.
-export function warmGrand(key){
- if(!Object.hasOwn(acts,key))return;
- const c=document.createElement('canvas').getContext('2d');
+export function warmGrand(key,c){
  for(const t of [.2,.6])paintGrand(c,key,t,{reach:300,low:60,left:200,right:200,tilt:1,own:true})
 }

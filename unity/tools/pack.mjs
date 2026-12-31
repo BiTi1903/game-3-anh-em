@@ -16,8 +16,8 @@ await pack(join(root,'unity/page/app.js'),join(into,'page.js'),{minify:small});
 await rules(join(into,'main.js'),{minify:small});
 await cp(join(root,'unity/page/ua.css'),join(into,'ua.css'));
 for(const f of await readdir(join(root,'public')))if(/\.css$|^index\.html$/.test(f))await cp(join(root,'public',f),join(into,f));
-// The islands and the small games are not in the app yet, so their pictures stay at home.
-const later=/^(model\/isle-|haven-|coast\.|farm-icons|fruit-|grove-|orchard|planters-|seedlings|terrace\.|lagoon\.|pearls\.|reef-(?:book|decor)|cook\.|pack-)|\.woff2$/;
+// The kitchen is not in the app, and letters go as .ttf.
+const later=/^(cook\.)|\.woff2$/;
 if(link)for(const f of ['art','app'])await symlink(join(made,f),join(into,f));
 else{await cp(join(made,'app'),join(into,'app'),{recursive:true});await cp(join(made,'art'),join(into,'art'),{recursive:true,filter:f=>!later.test(f.slice(join(made,'art').length+1))});}
 // The painter of letters reads .ttf.

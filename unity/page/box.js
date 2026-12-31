@@ -100,13 +100,13 @@ const wordsBox=(t,s,parent)=>{const b=new Box(null,s,'text');b.text=cased(t,s.te
 export const isPart=el=>el instanceof Part;
 
 // Which box a free-standing box measures itself against.
-export function holders(root){
+export function holders(root,loose){
   const walk=(b,rel,fix)=>{
     b.held=null;const s=b.s;
     if(b.el!==null||b.kind!=='block'){if(b!==root&&b.kind!=='text'&&makesRoom(s))rel=b;if(b!==root&&b.kind!=='text'&&makesFixedRoom(s))fix=b;}
     if(!b.kids)return;
     for(const k of b.kids){
-      if(k.kind!=='text'&&k.kind!=='break'&&outOfFlow(k.s)){const h=k.el?.state&160?root:k.s.position==='fixed'?fix:rel;k.base=h;}else k.base=b;
+      if(k.kind!=='text'&&k.kind!=='break'&&outOfFlow(k.s)){const h=k.el?.state&160?root:k.s.position==='fixed'?fix:rel;k.base=h;if(k.dirty)loose.add(k);}else k.base=b;
       walk(k,rel,fix);
     }
     for(const k of b.kids)if(k.kind!=='text'&&k.kind!=='break'&&outOfFlow(k.s))(k.base.held||=[]).push(k);

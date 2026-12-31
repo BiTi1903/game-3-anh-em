@@ -167,7 +167,7 @@ export function nestModes(app){
    way.step(.8,'Đang gọi mọi người về…');await rest(true);if(!ui.alive)return;
    enterMine(ui.state.plan===plan&&ui.state.level===level?home:null);then?.();
    way.step(.9,'Đang bật đèn…');await rest(true);if(!ui.alive)return;
-   await ui.scene.prepare(rest);if(!ui.alive)return;
+   app.warmFlash(ui.state.portal);await ui.scene.prepare(rest);if(!ui.alive)return;
    ui.arriving=null;
    if(app.spot?.tele&&app.visit&&!app.offline){way.step(.95,'Đang tìm bạn…');await app.teleport(app.spot.tele,way)}
    else await way.done()

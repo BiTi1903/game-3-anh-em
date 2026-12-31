@@ -25,7 +25,7 @@ if(__told('unity'))w.anh3Unity={postMessage:b=>__unity(b),look:(view,W,H,to)=>!!
   lend:c=>{const s=sourceOf(c);if(s?.kind!==1||!s.w||!s.h)return 0;flushPens();return __lend(s.id,s.w,s.h);}};
 app.wake=()=>{};touch.later=soon;
 let paint=true,places=false,frames=0,blink=0,blinkAt=0;
-events.repaint=()=>{paint=true;};events.moved=()=>{paint=true;};
+events.repaint=()=>{paint=true;};events.moved=()=>{paint=true;};events.placed=()=>{places=true;};
 touch.moved=whole=>{places=true;if(whole)paint=true;};
 
 // ---- pictures
@@ -90,7 +90,7 @@ function show(now){
   if(calm.at&&now>=calm.at){calm.at=0;paint=true;}
   if(paint){paint=false;const t=performance.now(),o=send(draw(root,now));app.drawn=(app.drawn||0)+performance.now()-t;flushPens();if(o.n)__draw(o.i,o.n);places=true;}
   if(placed)places=true;
-  if(places){places=false;const o=order();__order(o.i,o.n);}
+  if(places){places=false;flushPens();const o=order();__order(o.i,o.n);}
   if(++frames%240===0){sweepPens();flushPens();sweepSounds();}
 }
 const wants=()=>paint||places||calm.at>0||needs()||!resting()||rolling()||web.wantsFrame()||!!document.focused&&/^(input|textarea)$/.test(document.focused.localName);

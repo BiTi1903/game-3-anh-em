@@ -54,7 +54,7 @@ public sealed class Picture : Kept
         if (kind >= 4)
         {
             had.Drop();
-            var d = new RenderTextureDescriptor(Math.Max(1, w), Math.Max(1, h), GraphicsFormat.R8G8B8A8_UNorm, 0) { useMipMap = small, autoGenerateMips = false, msaaSamples = 1, dimension = kind == 5 ? TextureDimension.Cube : TextureDimension.Tex2D };
+            var d = new RenderTextureDescriptor(Math.Max(1, w), Math.Max(1, h), GraphicsFormat.R8G8B8A8_UNorm, (marks & 128) != 0 ? 24 : 0) { useMipMap = small, autoGenerateMips = false, msaaSamples = 1, dimension = kind == 5 ? TextureDimension.Cube : TextureDimension.Tex2D };
             var t = new RenderTexture(d); t.Create(); had.own = true; had.texture = t;
         }
         else if (kind == 1 && w > 0 && h > 0 && data.Length > w * h * 4)

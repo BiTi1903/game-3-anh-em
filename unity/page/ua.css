@@ -13,7 +13,7 @@ label{cursor:default}progress{display:inline-block;width:10em;height:1em;vertica
 img,canvas,video,iframe,svg{overflow:clip}iframe{border:2px inset}svg:not(:root){overflow:hidden}
 fieldset{margin:0 2px;padding:.35em .75em .625em;border:2px groove}legend{padding:0 2px}
 hr{margin:.5em auto;border:1px inset;color:gray}
-details>summary:first-of-type{display:list-item}details:not([open])>:not(summary){display:none}
+details>summary:first-of-type{display:list-item}details:not([open])>:not(summary){display:none!important}
 dialog:not([open]){display:none}
 dialog{position:absolute;inset-inline:0;width:fit-content;height:fit-content;margin:auto;border:solid;padding:1em;color:black;background-color:white}
 dialog:modal{position:fixed;inset-block:0;max-width:calc(100% - 6px - 2em);max-height:calc(100% - 6px - 2em);overflow:auto}

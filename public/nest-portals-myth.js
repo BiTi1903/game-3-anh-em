@@ -31,7 +31,8 @@ const tailOf=()=>bake('foxtail',tailWide,tailLong,c=>{
 let aside=null;
 function faded(c,a,draw){
  if(a<=.004)return;if(a>=1){draw(c);return}
- aside??=document.createElement('canvas');const {width,height}=c.canvas,q=aside.getContext('2d');
+ if(!aside){aside=document.createElement('canvas');aside.live=true}
+ const {width,height}=c.canvas,q=aside.getContext('2d');
  if(aside.width!==width||aside.height!==height){aside.width=width;aside.height=height}else{q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,width,height)}
  q.setTransform(c.getTransform());draw(q);c.save();c.globalAlpha*=a;c.setTransform(1,0,0,1,0,0);c.drawImage(aside,0,0);c.restore()
 }

@@ -8,6 +8,7 @@ import {buildIsland} from './pet-islands.js';
 import {castLight,stuffLook,stuffs,taps} from './clay-looks.js';
 import {islandEffects} from './island-fx.js';
 import {readyModel} from './model-store.js';
+import {printer} from './unity-view.js';
 
 export function islandGround(app){
  const {canvas,small,renderer,scene,camera,detail,actors,distant,terrainKit,view,pending,atlas}=app;
@@ -30,7 +31,7 @@ export function islandGround(app){
  // Ask the driver to compile the common material variants during map
  // idle time. No render or readback, and no rigs for unopened islands.
  function warm(){
-  if(renderer.cpu||view.host)return;
+  if(renderer.cpu||renderer.isUnity||view.host)return;
   const sample=new T.Group();
   const shapes=group(sample);
   distant.ball(shapes,0,0,0,1,1,1,0xffffff);
@@ -200,6 +201,12 @@ export function islandGround(app){
   view.terrainStep=saved?0:1;view.shorePainted=false;
   if(!saved)view.host.setAttribute('data-arriving','')
  }
+ // The scene as a picture for the page. Unity keeps its own, so it is asked for the dots.
+ function shot(cam,w,h){
+  if(!renderer.isUnity){renderer.render(scene,cam);return canvas}
+  const board=document.createElement('canvas'),print=printer(renderer,board,w,h);
+  print.render(scene,cam);print.dispose();return board
+ }
  // Read pixels only on demand. Re-render in this same task because WebGL
  // may discard its drawing buffer as soon as the frame is presented.
  function photo(){
@@ -207,8 +214,7 @@ export function islandGround(app){
   const output=document.createElement('canvas'),ctx=output.getContext('2d');
   output.width=canvas.width;output.height=canvas.height;
   if(backdrop.isConnected)ctx.drawImage(backdrop,0,0,output.width,output.height);
-  renderer.render(scene,camera);
-  ctx.drawImage(canvas,0,0,output.width,output.height);
+  ctx.drawImage(shot(camera,output.width,output.height),0,0,output.width,output.height);
   view.dirty=true;app.wake();
   return output
  }
@@ -223,8 +229,8 @@ export function islandGround(app){
    const visible=[];
    for(const {root} of [...actors.values(),...view.effects?[view.effects]:[]])if(root.visible){visible.push(root);root.visible=false}
    try{
-    scenery(true);if(view.shadows)view.shadows.visible=false;renderer.render(scene,top);
-    sheet.getContext('2d').drawImage(canvas,0,0,sheet.width,sheet.height)
+    scenery(true);if(view.shadows)view.shadows.visible=false;
+    sheet.getContext('2d').drawImage(shot(top,sheet.width,sheet.height),0,0,sheet.width,sheet.height)
    }finally{
     scene.background=background;scenery(!view.bakeLand);for(const root of visible)root.visible=true;
     renderer.render(scene,camera);view.dirty=true

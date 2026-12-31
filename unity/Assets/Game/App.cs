@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 using UnityEngine;
@@ -48,6 +49,41 @@ public sealed class App : MonoBehaviour
     readonly Dictionary<int, Sheet3D> sheets = new Dictionary<int, Sheet3D>(); sealed class Sheet3D { public RenderTexture made, glowing; public float sharp = 1; public bool lit; public int shown; }
     Material pane, copy;
 
+    // ---- canvases that change in every picture -------------------------------------------------
+    // The graphics chip draws them on a desk of its own (Chip.cs). It is made on the thread Unity draws on, because only
+    // there one can ask which desk is Unity's, and then used by the thread that paints.
+    sealed class Canvas_ { public int w, h; public Texture2D shown, own; public readonly Dictionary<uint, Texture2D> named = new Dictionary<uint, Texture2D>(); }
+    readonly Dictionary<int, Canvas_> canvases = new Dictionary<int, Canvas_>();
+    delegate void OnDraw(int what); static readonly OnDraw beside = Beside; static volatile Chip made; static volatile bool asked; static IntPtr desk;
+    [AOT.MonoPInvokeCallback(typeof(OnDraw))]
+    static void Beside(int what) { try { IntPtr d = Chip.Desk(); if (d != desk) { desk = d; made = Chip.Beside(); asked = true; } } catch (Exception) { asked = true; } }
+    // A phone whose chip cannot do this may close the app at once. Then it is not asked a third time.
+    string tried; int gives; bool trying;
+    void Try(bool on, int more = 0) { if (tried == null || on == trying) return; trying = on; try { if (on) File.WriteAllText(tried, (Tries() + 1).ToString()); else if (more > 0) File.WriteAllText(tried, more.ToString()); else File.Delete(tried); } catch (Exception) { } }
+    int Tries() { try { return tried != null && File.Exists(tried) ? int.Parse(File.ReadAllText(tried)) : 0; } catch (Exception) { return 0; } }
+    bool AskChip() { if (weary || SystemInfo.graphicsDeviceType != GraphicsDeviceType.OpenGLES3 || Tries() >= 2) return false; asked = false; GL.IssuePluginEvent(Marshal.GetFunctionPointerForDelegate(beside), 1); return true; }
+    void Chips()
+    {
+        if (!asked || page == null || easel == null) return; asked = false; Chip c = made; made = null; Page p = page;
+        strokes.Enqueue(() => { bool lost = p.brush.chip != null; if (lost) p.brush.Lose(); if (c == null) { if (lost) Debug.Log("CHIP lost"); return; } int before = Tries(); Try(true); if (c.Begin()) p.brush.chip = c; Try(false, before); Debug.Log("CHIP " + (p.brush.chip != null ? "draws canvases" : "cannot draw canvases")); }); work.Set();
+    }
+    // A chip that needs far longer than the processor would is let off: eight slow pictures in a row, so that a first one does not count.
+    volatile bool weary; int slow, rest; Chip tired;
+    void Weigh(double ms)
+    {
+        if (tired != null && --rest <= 0) { tired.End(); tired = null; }
+        Chip c = page.brush.chip; if (c == null) return; bool live = false; for (int i = 0; i < page.glass.count; i++) if (page.glass.spots[i].kind == 5) { live = true; break; }
+        if (!live) return; slow = ms > 150 ? slow + 1 : 0; if (slow < 8) return; weary = true; page.brush.Lose(); tired = c; rest = 60; Debug.Log("CHIP is too slow, the processor goes on");
+    }
+    void Show(Easel.Live l)
+    {
+        bool gone = l.name == 0 && l.dots == IntPtr.Zero; if (canvases.TryGetValue(l.id, out Canvas_ v) && (gone || v.w != l.w || v.h != l.h)) { foreach (Texture2D t in v.named.Values) Painter.Toss(t); if (v.own != null) Painter.Toss(v.own); canvases.Remove(l.id); v = null; }
+        if (gone) return; if (v == null) canvases[l.id] = v = new Canvas_ { w = l.w, h = l.h };
+        if (l.name != 0) { if (!v.named.TryGetValue(l.name, out v.shown)) { v.named[l.name] = v.shown = Dress(Texture2D.CreateExternalTexture(l.w, l.h, TextureFormat.RGBA32, false, true, (IntPtr)l.name)); } return; }
+        if (v.own == null) v.own = Dress(new Texture2D(l.w, l.h, GraphicsFormat.R8G8B8A8_UNorm, TextureCreationFlags.None)); v.own.LoadRawTextureData(l.dots, l.w * l.h * 4); v.own.Apply(false, false); Marshal.FreeHGlobal(l.dots); v.shown = v.own;
+    }
+    static Texture2D Dress(Texture2D t) { t.filterMode = FilterMode.Bilinear; t.wrapMode = TextureWrapMode.Clamp; t.hideFlags = HideFlags.HideAndDontSave; return t; }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
@@ -73,7 +109,7 @@ public sealed class App : MonoBehaviour
         string live = System.Text.Encoding.UTF8.GetString(Bag.Read("app.json") ?? new byte[0]); string Part(string k) { var m = System.Text.RegularExpressions.Regex.Match(live, "\"" + k + "\"\\s*:\\s*\"([^\"]*)\""); return m.Success ? m.Groups[1].Value : ""; }
         string site = Part("site"), api = test?.api ?? Part("api"); words = $"{{\"site\":\"{site}\",\"api\":\"{api}\",\"search\":\"{test?.search ?? (steps != null ? "?may=1" : Phone.Link())}\",{Sizes()}}}"; string origin = new Uri(site).GetLeftPart(UriPartial.Authority);
         if (test == null && sound == null) sound = Mixer.On(gameObject);
-        game = new Thread(() => Play(origin), 8 << 20) { Name = "Game", IsBackground = true }; game.Start();
+        game = new Thread(() => Play(origin), 8 << 20) { Name = "Game", IsBackground = true }; game.Start(); desk = IntPtr.Zero; tried = test == null ? Phone.Keep() + "/chip.tried" : null; AskChip();
     }
     // A test says how large it is and what happens in it: `steps` runs before the game, see unity/desk/steps.js. A test
     // build for a phone has its steps in a file of the game, and tells the computer when to take a picture.
@@ -112,8 +148,9 @@ public sealed class App : MonoBehaviour
             var clock = new System.Diagnostics.Stopwatch();
             while (!closed)
             {
-                double due = BitConverter.Int64BitsToDouble(Interlocked.Exchange(ref beat, BitConverter.DoubleToInt64Bits(-1))); answers = due >= 0 ? beats : beats - 1; if (!page.wants) due = -1;
-                clock.Restart(); double rest = page.Turn(due); playing += clock.Elapsed.TotalMilliseconds; if (Interlocked.Read(ref beat) != BitConverter.DoubleToInt64Bits(-1) && page.wants) continue;
+                // While the brush is still busy with earlier pictures, the game waits for the next one: they would only pile up.
+                bool behind = strokes.Count > 6; double due = behind ? -1 : BitConverter.Int64BitsToDouble(Interlocked.Exchange(ref beat, BitConverter.DoubleToInt64Bits(-1))); answers = due >= 0 ? beats : beats - 1; if (!page.wants) due = -1;
+                clock.Restart(); double rest = page.Turn(due); playing += clock.Elapsed.TotalMilliseconds; if (!behind && Interlocked.Read(ref beat) != BitConverter.DoubleToInt64Bits(-1) && page.wants) continue;
                 page.bell.WaitOne((int)Math.Max(1, Math.Min(rest, 500)));
             }
             page.Dispose(); easel.Close();
@@ -126,10 +163,12 @@ public sealed class App : MonoBehaviour
         var clock = new System.Diagnostics.Stopwatch();
         while (!closed)
         {
-            clock.Restart(); painting = true; bool any = false; while (strokes.TryDequeue(out Action f)) { any = true; try { f(); } catch (Exception e) { Debug.LogException(e); } }
-            if (ordered) { ordered = false; int of = orderedOf; try { scenes.Enqueue((easel.Paint(), of)); } catch (Exception e) { Debug.LogException(e); } brushing += clock.Elapsed.TotalMilliseconds; continue; }
+            clock.Restart(); painting = true; bool any = false; int did = 0; for (int left = strokes.Count; left > 0 && strokes.TryDequeue(out Action f); left--) { any = true; did++; try { f(); } catch (Exception e) { Debug.LogException(e); } }
+            if (any) page.bell.Set(); // only what lay there: a game that is faster than the brush must not keep it from showing anything
+            if (ordered) { ordered = false; int of = orderedOf; try { bool first = page.brush.chip != null && gives < 30; if (first) { foreach (Glass.Spot q in page.glass.spots) if (q.kind == 5) { Try(true); gives++; break; } } scenes.Enqueue((easel.Paint(), of)); if (gives >= 30) Try(false); if (did > 0) Weigh(clock.Elapsed.TotalMilliseconds / did); } catch (Exception e) { Debug.LogException(e); } brushing += clock.Elapsed.TotalMilliseconds; continue; }
             painting = false; if (any) brushing += clock.Elapsed.TotalMilliseconds; if (!any) work.WaitOne(500);
         }
+        Chip c = page.brush.chip; if (c != null) { page.brush.Lose(); c.End(); } tired?.End();
     }
 
     // ---- every picture ---------------------------------------------------------------------
@@ -145,7 +184,7 @@ public sealed class App : MonoBehaviour
     public void Step()
     {
         while (later.TryDequeue(out Action f)) try { f(); } catch (Exception e) { Debug.LogException(e); }
-        if (page == null) return; Watch(); Fingers();
+        if (page == null) return; Chips(); Watch(); Fingers();
         // The screen must not wait for a long message, so only a part of every picture goes into hearing. A home that opens is
         // told in one long breath behind its door: then it may take more.
         double began = Time.realtimeSinceStartupAsDouble; if (heardTo == 0 && Interlocked.Read(ref unheard) < 1 << 18) quiet = began; double until = began + (test != null ? .03 : began - quiet > .3 ? .024 : tact * .00045); bool fresh = false; var clock = System.Diagnostics.Stopwatch.StartNew();
@@ -172,6 +211,7 @@ public sealed class App : MonoBehaviour
             t.LoadRawTextureData(f.dots, Easel.Bytes); t.Apply(false, false); easel.Back(f.dots);
         }
         foreach (Easel.Cell c in s.gone) if (c.shown is Texture2D t) { c.shown = null; if (tiles.Count < 64) tiles.Push(t); else Painter.Toss(t); }
+        foreach (Easel.Live l in s.lives) Show(l);
         now = s;
     }
 
@@ -204,12 +244,12 @@ public sealed class App : MonoBehaviour
             c.SetGlobalVector(screen, new Vector4(2f / now.width, 2f / now.height)); float r = now.ratio;
             for (int i = 0; i < now.count; i++)
             {
-                ref Glass.Spot q = ref now.spots[i]; if (q.kind == 3) continue; Texture view = null; if (q.kind == 2 && (!sheets.TryGetValue(q.id, out Sheet3D v) || (view = v.lit ? v.glowing : v.made) == null)) continue;
+                ref Glass.Spot q = ref now.spots[i]; if (q.kind == 3) continue; Texture view = null; if (q.kind == 2 && (!sheets.TryGetValue(q.id, out Sheet3D v) || (view = v.lit ? v.glowing : v.made) == null)) continue; if (q.kind == 5) { if (!canvases.TryGetValue(q.id, out Canvas_ k5)) continue; view = k5.shown; }
                 float l = Mathf.Max(0, q.left * r), t = Mathf.Max(0, q.top * r), e = Mathf.Min(now.width, q.right * r), u = Mathf.Min(now.height, q.bottom * r); if (e - l < .5f || u - t < .5f) continue;
                 b.Clear(); b.SetVector(keep, new Vector4(Mathf.Round(l), Mathf.Round(t), Mathf.Round(e), Mathf.Round(u))); b.SetVector(cut, q.round ? new Vector4(q.rl * r, q.rt * r, q.rr * r, q.rb * r) : Vector4.zero); if (q.round) b.SetVector(cutRound, new Vector4(q.r0, q.r1, q.r2, q.r3) * r);
                 b.SetVector(veil, new Vector4(q.veil, q.round ? 1 : 0, Mathf.Abs(q.b) + Mathf.Abs(q.c) > 1e-5f ? 1 : 0)); if (q.veil != 0) { b.SetVector(veilAt, new Vector4(q.t0, q.t1, q.t2, q.t3) * r); b.SetVector(veilOf, new Vector4(q.v0, q.v1, q.v2, q.v3)); }
                 var fade = new Vector4(q.fade, q.fade, q.fade, q.fade);
-                if (q.kind == 2) { b.SetVector(turn, new Vector4(q.a, q.b, q.c, q.d) * r); b.SetVector(shift, new Vector4(q.e * r, q.f * r)); b.SetVector(box, new Vector4(q.x, q.y, q.w, q.h)); b.SetVector(ink, fade); b.SetTexture(picture, view); b.SetVector(part, over ? new Vector4(0, 1, 1, -1) : new Vector4(0, 0, 1, 1)); c.DrawProcedural(Matrix4x4.identity, pane, 0, MeshTopology.Triangles, 6, 1, b); continue; }
+                if (q.kind == 2 || q.kind == 5) { b.SetVector(turn, new Vector4(q.a, q.b, q.c, q.d) * r); b.SetVector(shift, new Vector4(q.e * r, q.f * r)); b.SetVector(box, new Vector4(q.x, q.y, q.w, q.h)); b.SetVector(ink, fade); b.SetTexture(picture, view); b.SetVector(part, over && q.kind == 2 ? new Vector4(0, 1, 1, -1) : new Vector4(0, 0, 1, 1)); c.DrawProcedural(Matrix4x4.identity, pane, 0, MeshTopology.Triangles, 6, 1, b); continue; }
                 b.SetVector(turn, new Vector4(q.a, q.b, q.c, q.d)); b.SetVector(shift, new Vector4(q.e, q.f)); b.SetVector(part, new Vector4(0, 0, 1, 1));
                 for (int k = now.from[i], n = k + now.many[i]; k < n; k++)
                 {
@@ -306,9 +346,9 @@ public sealed class App : MonoBehaviour
     void Again()
     {
         closed = true; page.bell.Set(); work.Set(); game.Join(3000); brush?.Join(1000); while (said.TryDequeue(out Word m)) m.look?.done.Set(); while (scenes.TryDequeue(out var s)) Take(s.scene); while (strokes.TryDequeue(out _)) { }
-        painter.Forget(); foreach (Sheet3D v in sheets.Values) foreach (RenderTexture t in new[] { v.made, v.glowing }) if (t != null) { t.Release(); Painter.Toss(t); } sheets.Clear(); now = null; page = null; closed = false; painter.Halt(); heardTo = 0; sound?.Anew(); Open(test);
+        painter.Forget(); foreach (Sheet3D v in sheets.Values) foreach (RenderTexture t in new[] { v.made, v.glowing }) if (t != null) { t.Release(); Painter.Toss(t); } sheets.Clear(); foreach (int id in new List<int>(canvases.Keys)) Show(new Easel.Live { id = id }); now = null; page = null; closed = false; painter.Halt(); heardTo = 0; sound?.Anew(); Open(test);
     }
-    void OnApplicationPause(bool away) { asleep = away; if (!away) changed = true; /* the phone gives a new, empty screen */ if (page == null) return; page.Tell(8, away ? 0 : 1); if (away) page.Tell(17); if (sound != null) sound.band.resting = away; }
+    void OnApplicationPause(bool away) { asleep = away; if (!away) { changed = true; /* the phone gives a new, empty screen */ if (page != null) AskChip(); } if (page == null) return; page.Tell(8, away ? 0 : 1); if (away) page.Tell(17); if (sound != null) sound.band.resting = away; }
     void OnApplicationQuit() { Shut(); }
     void OnDestroy() { Pipe.draw = null; Shut(); }
     public void Shut() { if (closed) return; closed = true; page?.bell.Set(); work.Set(); game?.Join(1500); }

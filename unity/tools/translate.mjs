@@ -70,6 +70,8 @@ gameMain();
 ${points?'gl_Position.xy+=corner*pointSize/pictureSize.xy*gl_Position.w;pointAt=vec2(corner.x*.5+.5,.5-corner.y*.5);':''}
 gl_Position.y*=clipFix.x;gl_Position.z=gl_Position.z*clipFix.y+gl_Position.w*clipFix.z;
 }`;
+  // The place of a dot on the picture, counted in dots of the page from the bottom, as in a browser.
+  const placed=/\bgl_FragCoord\b/.test(frag);if(placed){frag='uniform vec4 fragFix;vec4 dotAt;\n'+frag.replace(/\bgl_FragCoord\b/g,'dotAt');b+='\ndotAt=vec4(gl_FragCoord.x*fragFix.x,gl_FragCoord.y*fragFix.y+fragFix.z,gl_FragCoord.zw);'}
   frag=head+frag.replace(/void\s+main\s*\(\s*(void)?\s*\)/,'void gameMain()').replace(/\bgl_PointCoord\b/g,'pointAt').replace(/^/,points?'layout(location=0) in vec2 pointAt;\n':'')+`\nvoid main(){\n${b}\ngameMain();\n}`;
   await writeFile(join(dir,'a.vert'),vert);await writeFile(join(dir,'a.frag'),frag);
   await run('glslangValidator',['-G','-l','--auto-map-locations','--auto-map-bindings','a.vert','a.frag'],{cwd:dir,maxBuffer:1e8}).catch(e=>{throw Error(e.stdout.split('\n').filter(l=>l.includes('ERROR')).slice(0,4).join('\n'))});
@@ -83,7 +85,7 @@ function wrap(key,[vert,frag],copies,points){
   // Unity knows no lists of pictures.
   .replace(/\b((?:sampler)?\w+ShadowMap)\[(\d+)\](;)?/g,(all,name,n,end)=>end?Array.from({length:+n},(_,i)=>name+'_'+i).join(', ')+';':name+'_'+n);
  // Corners: a place in the mesh of Unity for each list, in a fixed order.
- const places={},buffers=[];let next=1;
+ const places={},buffers=[],room=[1,2,3,4,5,...['surf','batchId'].some(n=>new RegExp(`\\b${n} :`).test(vert))?[]:[6,7]].map(n=>'TEXCOORD'+n);
  vert=tidy(vert);frag=tidy(frag);
  const open=vert.match(/struct SPIRV_Cross_Input\s*\{([^}]*)\};/);
  if(open){
@@ -93,7 +95,7 @@ function wrap(key,[vert,frag],copies,points){
    if(base==='instanceMatrix'){if(!buffers.includes('instanceMatrix'))buffers.push('instanceMatrix');mine.push([name,fromCopy('instanceMatrix','copy*4+'+name.at(-1))]);continue}
    if(isCopy(name,copies)){buffers.push(name);mine.push([name,fromCopy(name,'copy')+{float:'.x',float2:'.xy',float3:'.xyz',float4:''}[type]]);continue}
    if(/^gl_/.test(name)){lines.push(`    ${type} ${name} : ${name==='gl_VertexIndex'?'SV_VertexID':'SV_InstanceID'};`);continue}
-   const place=usual[name]||'TEXCOORD'+next++;if(next>6||!channels.includes(place))throw Error('Too many lists: '+name);places[name]=place;lines.push(`    ${type} ${name} : ${place};`)
+   const place=usual[name]||room.shift();if(!place||!channels.includes(place))throw Error('Too many lists: '+name);places[name]=place;lines.push(`    ${type} ${name} : ${place};`)
   }
   if(buffers.length)lines.push('    uint copy : SV_InstanceID;');
   vert=vert.replace(open[0],'struct SPIRV_Cross_Input\n{\n'+lines.join('\n')+'\n};\n'+buffers.map(n=>`DEEP copies_${n};`).join('\n'));
@@ -103,7 +105,7 @@ function wrap(key,[vert,frag],copies,points){
  for(const src of [vert,frag])for(const [,type,name,n] of src.matchAll(/^(?:uniform\s+)?(float|float2|float3|float4|float4x4|Texture2D<float4>|Texture3D<float4>|TextureCube<float4>)\s+(\w+)(?:\[(\d+)\])?;/gm))uniforms[name]=(type.startsWith('Texture')?type.replace('<float4>',''):type)+(n?`[${n}]`:'');
  // Unity reads a picture as roughly as it can unless told otherwise. Places, bones and depths
  // need every digit: a computer always has them all, so only a phone shows the difference.
- const deep=(s,all)=>s.replace(/^(?:uniform )?Texture2D<float4> (\w+)/gm,(line,name)=>all||/ShadowMap|boneTexture|batchingTexture/.test(name)?'DEEP '+name:line);
+ const deep=(s,all)=>s.replace(/^(?:uniform )?Texture2D<float4> (\w+)/gm,(line,name)=>all||/ShadowMap|sunMap|skyMap|boneTexture|batchingTexture/.test(name)?'DEEP '+name:line);
  // The sides of a sky box have no smaller copies. Where two sides meet, a chip that looks for one draws a line of dots.
  for(const [name,type] of Object.entries(uniforms))if(type==='TextureCube')frag=frag.replace(new RegExp(`\\b${name}\\.Sample\\((\\w+), ([^;]+)\\);`,'g'),`${name}.SampleLevel($1, $2, 0.0);`);
  const pass=s=>s.replace(/^uniform /gm,'');vert=deep(vert,true);frag=deep(frag,false);

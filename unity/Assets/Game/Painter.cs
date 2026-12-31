@@ -40,7 +40,7 @@ public sealed class Look : Kept
 // axes, its matrices, its corners. Only the last step of a corner shader turns to Unity.
 public sealed class Painter
 {
-    public struct Frame { public int view, turn, stage, into, side, w, h; public bool flat, shade, shades, clear, anew, layered, smooth, drawn; public Matrix4x4 lens, eye; public float more, glow; }
+    public struct Frame { public int view, turn, stage, into, side, w, h; public bool flat, shade, shades, clear, anew, layered, smooth, white, drawn; public Matrix4x4 lens, eye; public float more, glow; }
 
     readonly Dictionary<int, Kept> all = new Dictionary<int, Kept>();
     readonly Dictionary<int, string> words = new Dictionary<int, string>();
@@ -51,7 +51,7 @@ public sealed class Painter
     public int drawn, failed; public bool fresh;
     readonly Material shadeOne, layer, sky;
     static int Id(string s) => Shader.PropertyToID(s);
-    static readonly int modelMatrix = Id("modelMatrix"), modelView = Id("modelViewMatrix"), normalMatrix = Id("normalMatrix_4"), takes = Id("receiveShadow_1"), clipFix = Id("clipFix"), pictureSize = Id("pictureSize"), shadeAt = Id("shadeAt"), shadeSee = Id("shadeSee"), batches = Id("batchingTexture"), pictureId = Id("picture");
+    static readonly int modelMatrix = Id("modelMatrix"), modelView = Id("modelViewMatrix"), normalMatrix = Id("normalMatrix_4"), takes = Id("receiveShadow_1"), clipFix = Id("clipFix"), pictureSize = Id("pictureSize"), fragFix = Id("fragFix"), shadeAt = Id("shadeAt"), shadeSee = Id("shadeSee"), batches = Id("batchingTexture"), pictureId = Id("picture");
     static readonly bool top = SystemInfo.graphicsUVStartsAtTop, turned = SystemInfo.usesReversedZBuffer, open = SystemInfo.graphicsDeviceType == GraphicsDeviceType.OpenGLCore || SystemInfo.graphicsDeviceType == GraphicsDeviceType.OpenGLES3;
     // The graphics chip of WebGL counts depth from -1 to 1 and has the first row at the bottom.
     public static Vector4 Clip(bool flip) => open ? new Vector4(flip ? -1 : 1, 1, 0, 0) : new Vector4(flip ? -1 : 1, turned ? -.5f : .5f, .5f, 0);
@@ -151,7 +151,7 @@ public sealed class Painter
     void ReadFrame(ref Reader r)
     {
         var f = new Frame { view = r.Int(), turn = r.Int() }; int marks = r.Int();
-        f.flat = (marks & 1) != 0; f.shade = (marks & 2) != 0; f.shades = (marks & 4) != 0; f.clear = (marks & 8) != 0; f.anew = (marks & 16) != 0; f.layered = (marks & 32) != 0; f.smooth = (marks & 64) != 0;
+        f.flat = (marks & 1) != 0; f.shade = (marks & 2) != 0; f.shades = (marks & 4) != 0; f.clear = (marks & 8) != 0; f.anew = (marks & 16) != 0; f.layered = (marks & 32) != 0; f.smooth = (marks & 64) != 0; f.white = (marks & 128) != 0;
         f.stage = r.Int(); f.into = r.Int(); f.side = r.Int(); f.w = r.Int(); f.h = r.Int();
         if (f.turn == 0) { views.Remove(f.view); fresh = true; return; }
         f.more = r.Num(); f.glow = r.Num(); f.lens = r.Matrix(); f.eye = r.Matrix();
@@ -505,13 +505,15 @@ public sealed class Painter
 
         Lights(c, s, view);
         c.SetGlobalMatrix(viewMatrix, view.transpose); c.SetGlobalMatrix(projectionMatrix, f.lens.transpose); c.SetGlobalVector(cameraPosition, f.eye.GetColumn(3));
-        c.SetGlobalFloat(isFlat, f.flat ? 1 : 0); c.SetGlobalVector(clipFix, Clip(aside ? top : true)); c.SetGlobalVector(pictureSize, new Vector4(f.w, f.h)); c.SetGlobalFloat(scale, f.h * .5f);
+        c.SetGlobalFloat(isFlat, f.flat ? 1 : 0); c.SetGlobalVector(clipFix, Clip(aside ? top : true)); c.SetGlobalVector(pictureSize, new Vector4(f.w, f.h));
+        // The chip counts its own dots, the game those of its page, and from the bottom.
+        bool below = (aside ? top : true) == open; c.SetGlobalVector(fragFix, new Vector4((float)f.w / w, (below ? -1f : 1f) * f.h / h, below ? f.h : 0)); c.SetGlobalFloat(scale, f.h * .5f);
         // Nobody reads the depths of a finished picture, so the chip need not write them down.
         if (aside) c.SetRenderTarget(to, 0, TextureOf(f.into) is Texture box && box.dimension == TextureDimension.Cube ? (CubemapFace)f.side : CubemapFace.Unknown);
         else c.SetRenderTarget(to, RenderBufferLoadAction.DontCare, RenderBufferStoreAction.Store, RenderBufferLoadAction.DontCare, RenderBufferStoreAction.DontCare);
         c.SetViewport(new Rect(0, 0, w, h));
         // The colours of a scene are linear, the picture is not.
-        var paper = s.behind == 1 ? new Color(Mathf.LinearToGammaSpace(s.back.x), Mathf.LinearToGammaSpace(s.back.y), Mathf.LinearToGammaSpace(s.back.z), 1) : new Color(0, 0, 0, f.clear || aside ? 0 : 1);
+        var paper = s.behind == 1 ? new Color(Mathf.LinearToGammaSpace(s.back.x), Mathf.LinearToGammaSpace(s.back.y), Mathf.LinearToGammaSpace(s.back.z), 1) : f.white ? Color.white : new Color(0, 0, 0, f.clear || aside ? 0 : 1);
         c.ClearRenderTarget(true, true, paper);
         if (s.behind == 2 && TextureOf(s.backPicture) is Texture t2) { sky.SetTexture(pictureId, t2); sky.SetVector("clip", Clip(true)); c.DrawMesh(Sheet, Matrix4x4.identity, sky, 0, 0); }
         inside = aside && !top; c.SetInvertCulling(inside); foreach (Job j in solid) Do(c, j, view, aside && !top); foreach (Job j in clear) Do(c, j, view, aside && !top); c.SetInvertCulling(false);

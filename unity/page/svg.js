@@ -78,7 +78,7 @@ let bareMove=()=>null;export const useMove=f=>{bareMove=f;};
 // Shapes shown again by <use> take their colours from the <use>, not from where they were written.
 const borrowed=(look,r,s)=>{const near=new Map(),f=n=>{let q=near.get(n);if(q)return q;if(n!==r&&!r.contains(n))return look(n);q=bare(n,n===r?s:f(n.parentNode));near.set(n,q);return q;};return f;};
 // Draws everything under el. look gives the finished style of a node.
-export function shapes(o,el,root,look,vw,vh,scale=1){
+export function shapes(o,el,root,look,vw,vh,scale=[1,1]){
   for(const k of el.children){
     const s=look(k);if(!s||s.display==='none'||s.shown==='none')continue;const t=k.localName;
     if(/^(defs|clipPath|mask|linearGradient|radialGradient|symbol|title|desc|metadata|style|filter|pattern|script)$/.test(t))continue;
@@ -98,7 +98,7 @@ export function shapes(o,el,root,look,vw,vh,scale=1){
       else{
         const p=new Ink(64);if(outlineOf(p,k,s,vw,vh)){
           o.add(p.cut());const first=/^stroke/.test(s.paintOrder);
-          const F=()=>{if(t!=='line'&&ink(o,0,s.fill,s.fillOpacity*a,s,k,root,look,vw,vh))o.ints(21,s.fillRule==='evenodd'?1:0);},S=()=>{const w=len(s.strokeWidth,vw);if(!(w>0)||!ink(o,1,s.stroke,s.strokeOpacity*a,s,k,root,look,vw,vh))return;let q=w;if(k.attrs.get('vector-effect')==='non-scaling-stroke')q=w/scale;o.ints(40).num(q).ints(CAPS[s.lineCap]??0,JOINS[s.lineJoin]??0).num(s.miter);const d=s.dash;if(d&&d.some(v=>v>0)){const L=k.attrs.get('pathLength'),unit=L?lengthOf(k,s,vw,vh)/+L:1;o.ints(41).num(s.dashOffset*unit).ints(d.length).num(...d.map(v=>v*unit));}o.ints(22);if(d&&d.some(v=>v>0)){o.ints(41).num(0).ints(0);}};
+          const F=()=>{if(t!=='line'&&ink(o,0,s.fill,s.fillOpacity*a,s,k,root,look,vw,vh))o.ints(21,s.fillRule==='evenodd'?1:0);},S=()=>{const w=len(s.strokeWidth,vw);if(!(w>0)||!ink(o,1,s.stroke,s.strokeOpacity*a,s,k,root,look,vw,vh))return;const own=k.attrs.get('vector-effect')==='non-scaling-stroke',[sx,sy]=scale;if(own)o.op(25,sx,0,0,sy,0,0).ints(3).op(6,1/sx,0,0,1/sy,0,0);o.ints(40).num(w).ints(CAPS[s.lineCap]??0,JOINS[s.lineJoin]??0).num(s.miter);const d=s.dash;if(d&&d.some(v=>v>0)){const L=k.attrs.get('pathLength'),unit=L?lengthOf(k,s,vw,vh)/+L:1;o.ints(41).num(s.dashOffset*unit).ints(d.length).num(...d.map(v=>v*unit));}o.ints(22);if(d&&d.some(v=>v>0)){o.ints(41).num(0).ints(0);}if(own)o.ints(4).op(25,1/sx,0,0,1/sy,0,0);};
           if(first){S();F();}else{F();S();}
         }
       }

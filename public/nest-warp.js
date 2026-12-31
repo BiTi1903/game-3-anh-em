@@ -9,7 +9,7 @@ const tints={
  foxfire:['#2a1254','#c58bff','#ff9fd6'],swords:['#07323a','#4fe3d0','#ffe08a'],chronos:['#0d1b4c','#5fb4ff','#ffd46a']
 };
 const rnd=n=>{const q=Math.sin(n*127.1+31.7)*43758.5453;return q-Math.floor(q)};
-const paint=(w,h,draw)=>{const el=document.createElement('canvas');el.width=w;el.height=h;draw(el.getContext('2d'));return el};
+const paint=(w,h,draw)=>{const el=document.createElement('canvas');el.width=w;el.height=h;el.live=true;draw(el.getContext('2d'));return el};
 // Light that falls straight down. The picture is two equal halves, one above the other, so
 // that moving it down by one half starts it again without a seam. near: 0 far to 1 close.
 const rain=(w,h,base,high,n,near)=>paint(w,h*2,c=>{

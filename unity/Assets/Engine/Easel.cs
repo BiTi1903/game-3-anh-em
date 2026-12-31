@@ -13,7 +13,10 @@ public sealed class Easel {
     public sealed class Cell { public object shown; public bool plain; public uint colour; internal Glass.Square square; internal long seen; }
     public struct Quad { public Cell cell; public int x, y; }
     public struct Fresh { public Cell cell; public IntPtr dots; }
-    public sealed class Scene { public Glass.Spot[] spots = new Glass.Spot[0]; public int count; public int[] from = new int[0], many = new int[0]; public readonly List<Quad> quads = new List<Quad>(); public readonly List<Fresh> fresh = new List<Fresh>(); public readonly List<Cell> gone = new List<Cell>(); public int width, height; public float ratio; }
+    // A canvas that changes all the time is shown as it is. Either the graphics chip has it under a name, or here are its
+    // dots; with neither it is no longer needed.
+    public struct Live { public int id, w, h; public uint name; public IntPtr dots; }
+    public sealed class Scene { public Glass.Spot[] spots = new Glass.Spot[0]; public int count; public int[] from = new int[0], many = new int[0]; public readonly List<Quad> quads = new List<Quad>(); public readonly List<Fresh> fresh = new List<Fresh>(); public readonly List<Cell> gone = new List<Cell>(); public readonly List<Live> lives = new List<Live>(); public int width, height; public float ratio; }
 
     readonly Glass glass; public int width = 1, height = 1; public float ratio = 1; long turn;
     readonly System.Collections.Concurrent.ConcurrentBag<IntPtr> rooms = new System.Collections.Concurrent.ConcurrentBag<IntPtr>(); int made;
@@ -42,7 +45,7 @@ public sealed class Easel {
         var s = new Scene { width = width, height = height, ratio = ratio }; turn++; many = 0; near.Clear(); foreach (var d in glass.dropped) Forget(d, s); glass.dropped.Clear();
         s.count = glass.count; s.spots = new Glass.Spot[s.count]; s.from = new int[s.count]; s.many = new int[s.count]; Array.Copy(glass.spots, s.spots, s.count);
         for (var i = 0; i < s.count; i++) {
-            ref var q = ref s.spots[i]; s.from[i] = near.Count; if (q.kind != 1 || !glass.sheets.TryGetValue(q.id, out var sheet)) continue;
+            ref var q = ref s.spots[i]; s.from[i] = near.Count; if (q.kind == 5) { Alive(q.id, s); continue; } if (q.kind != 1 || !glass.sheets.TryGetValue(q.id, out var sheet)) continue;
             // from the dots of the sheet to the dots of the screen
             var k = ratio / sheet.scale; float a = q.a * k, b = q.b * k, c = q.c * k, d = q.d * k, e = q.e * ratio, f = q.f * ratio;
             if (!q.floats && b == 0 && c == 0 && Math.Abs(a - 1) < .001f && Math.Abs(d - 1) < .001f) { a = d = 1; e = (float)Math.Round(e); f = (float)Math.Round(f); }
@@ -59,7 +62,14 @@ public sealed class Easel {
             for (var n = from; n < to; n++) { var z = near[n]; if (z.picture is Cell cell) { cell.seen = turn; s.quads.Add(new Quad { cell = cell, x = z.x * Size, y = z.y * Size }); } }
             s.many[i] = s.quads.Count - s.from[i];
         }
+        foreach (var id in glass.brush.freed) { s.lives.Add(new Live { id = id }); glass.brush.chip?.Drop(id); } glass.brush.freed.Clear();
         if (turn % 120 == 0) Tidy(s); return s;
+    }
+    unsafe void Alive(int id, Scene s) {
+        var b = glass.brush; var q = b.Get(id); if (q == null || q.given == q.version) return; q.given = q.version; var l = new Live { id = id, w = Math.Max(1, q.width), h = Math.Max(1, q.height) };
+        if (q.paper != null) l.name = b.chip.Give(id, q.Picture());
+        else { var n = (long)l.w * l.h * 4; l.dots = Marshal.AllocHGlobal((IntPtr)n); q.canvas.Flush(); Buffer.MemoryCopy((void*)q.pixels.GetPixels(), (void*)l.dots, n, n); }
+        s.lives.Add(l);
     }
     static readonly SKImageInfo info = new SKImageInfo(Size, Size, SKColorType.Rgba8888, SKAlphaType.Premul);
     unsafe void Fill(ref Job j, Brush brush) {

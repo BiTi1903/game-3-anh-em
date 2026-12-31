@@ -1,11 +1,11 @@
 // What to draw, in which order, and on which sheets of glass. Things that move on their own get a sheet of their own,
 // so moving them costs nothing but a new place on the screen.
-import {document} from './node.js';
+import {document,hooks} from './node.js';
 import {len,matrix,mul} from './values.js';
 import {world,backdropOf,partOf} from './style.js';
 import {outOfFlow,isPart} from './box.js';
 import {face,letters} from './text.js';
-import {reachOf} from './layout.js';
+import {reachOf,laid} from './layout.js';
 import {Ink} from './ink.js';
 import * as F from './fill.js';
 import {fitBox,shapes} from './svg.js';
@@ -34,7 +34,8 @@ function edgesOf(b,fx,fy){
 const FULL=s=>s.bg>>>24||s.bgImage||s.shadow||s.bt||s.br||s.bb||s.bl;
 const hasTextFill=s=>s.bgClip&&s.bgClip.includes('text');
 function backPiece(b,fx,fy){
-  const s=b.s;if(!FULL(s)||hasTextFill(s))return null;const key=`${s.id}|${b.w}|${b.h}|${fx}|${fy}|${R}|${pictureAge(s)}`;if(b.backKey===key)return b.back;b.backKey=key;
+  const s=b.s;if(!FULL(s)||hasTextFill(s)||b.el?.localName==='input'&&/^(range|checkbox|radio)$/.test(b.el.type)&&s.appearance!=='none')return null; // a slider or a tick box has only its own look, as in a browser
+  const key=`${s.id}|${b.w}|${b.h}|${fx}|${fy}|${R}|${pictureAge(s)}`;if(b.backKey===key)return b.back;b.backKey=key;
   ink.clear();const g=edgesOf(b,fx,fy);if(s.shadow)F.shadowsOut(ink,s,g);F.background(ink,s,g);if(s.shadow)F.shadowsIn(ink,s,g);F.border(ink,s,g);
   let e=0;if(s.shadow)for(const q of s.shadow)if(!q.inset)e=Math.max(e,q.blur*1.5+Math.max(0,q.spread)+Math.max(Math.abs(q.x),Math.abs(q.y)));
   return b.back=finish([g.x-e,g.y-e,g.x+g.w+e,g.y+g.h+e]);
@@ -59,9 +60,11 @@ function underOf(b){ // who decorates the words of this box
   let l=null;for(let n=b;n;n=n.parent){const s=n.s;if(n.kind==='text')continue;if(s.underline&&s.underline!=='none'&&n.el!==null)for(const k of s.underline.split(' '))(l||=[]).push({kind:k,c:s.underlineColor,off:s.underlineOffset,width:s.underlineWidth});if(outOfFlow(s)||/^inline-/.test(s.shown)||n.kind==='flex')break;}
   return l;
 }
+// Letters keep the look of their own text, which may take another colour without a new place.
+const inksOf=b=>{let k='';if(b.kids?.length>1||b.kids?.[0]?.kind==='inline')for(const l of b.lines)for(const p of l.parts)if(p.c)k+=p.c.s.id+',';return k;};
 function wordsPiece(b,fx,fy,cut){
-  const s=b.s;if(b.wordsFor===b.lines&&b.wordsKey===`${s.id}|${fx}|${fy}|${b.w}|${R}|${b.wordsAge||0}|${cut||0}`&&!hasTextFill(s))return b.wordsPiece;
-  b.wordsFor=b.lines;b.wordsKey=`${s.id}|${fx}|${fy}|${b.w}|${R}|${b.wordsAge||0}|${cut||0}`;
+  const s=b.s,key=`${s.id}|${fx}|${fy}|${b.w}|${R}|${inksOf(b)}|${cut||0}`;if(b.wordsFor===b.lines&&b.wordsKey===key&&!hasTextFill(s))return b.wordsPiece;
+  b.wordsFor=b.lines;b.wordsKey=key;for(const l of b.lines)for(const p of l.parts)if(p.c)p.s=p.c.s;
   ink.clear();let L=Infinity,U=Infinity,D=-Infinity,M=-Infinity;const cw=b.w-b.bl-b.br-b.pl-b.pr,left=b.bl+b.pl,dots=s.textOverflow==='ellipsis'&&s.ox!=='visible';
   const u=underOf(b);let n=0;
   for(const l of b.lines){
@@ -83,7 +86,7 @@ function fitted(s,w,h,nw,nh){let W=w,H=h;if(s.fit==='contain'||s.fit==='scale-do
 function selfPiece(b,fx,fy){
   const el=b.el,s=b.s,t=el.localName,[x,y,w,h]=insides(b);if(!(w>0)||!(h>0))return null;
   if(t==='svg'){
-    const key=`${s.id}|${w}|${h}|${R}`;if(el.drawn&&b.selfKey===key&&el.drawnBox===b)return b.self;b.selfKey=key;el.drawnBox=b;el.drawn=true;ink.clear();const f=fitBox(el,w,h);ink.ints(3).op(6,...by(f.m.slice(),0,0).map((v,i)=>i===4?v+x:i===5?v+y:v));shapes(ink,el,el,k=>k.look,f.vw,f.vh,f.m[0]);ink.ints(4);if(ink.n<10)return b.self=null;const e=s.ox==='visible'?Math.max(w,h)*.5:0;return b.self=new Piece(ink.cut(),[x-e,y-e,x+w+e,y+h+e]);
+    const key=`${s.id}|${w}|${h}|${R}`;if(el.drawn&&b.selfKey===key&&el.drawnBox===b)return b.self;b.selfKey=key;el.drawnBox=b;el.drawn=true;ink.clear();const f=fitBox(el,w,h);ink.ints(3).op(6,...by(f.m.slice(),0,0).map((v,i)=>i===4?v+x:i===5?v+y:v));shapes(ink,el,el,k=>k.look,f.vw,f.vh,[f.m[0],f.m[3]]);ink.ints(4);if(ink.n<10)return b.self=null;const e=s.ox==='visible'?Math.max(w,h)*.5:0;return b.self=new Piece(ink.cut(),[x-e,y-e,x+w+e,y+h+e]);
   }
   if(t==='img'){
     const p=F.pictures.get(el.currentSrc||el.src||'');const key=`${s.id}|${w}|${h}|${p?.id}|${p?.w}|${R}|${fx}|${fy}`;if(b.selfKey===key)return b.self;b.selfKey=key;ink.clear();if(!p?.w)return b.self=null;
@@ -142,14 +145,15 @@ class Mover{constructor(up,m,kind,b){this.up=up;this.m=m;this.kind=kind;this.b=b
 export function stuck(b){
   // how far a sticky box is pushed to stay in sight
   let sc=b.parent;while(sc&&!(sc.s.ox!=='visible'&&sc.s.ox!=='clip'))sc=sc.parent;const s=b.s;let x=0,y=0,px=b.x,py=b.y;for(let n=b.parent;n&&n!==sc;n=n.parent){px+=n.x;py+=n.y;}
-  const el=sc?.el,W=sc?sc.w-sc.bl-sc.br:world.width,H=sc?sc.h-sc.bt-sc.bb:world.height,ox=px-(sc?sc.bl:0)-(el?.sx||0),oy=py-(sc?sc.bt:0)-(el?.sy||0),p=b.parent,pl=p.bl+p.pl,pt=p.bt+p.pt;
+  const el=sc?.el,W=sc?sc.w-sc.bl-sc.br-sc.pl-sc.pr:world.width,H=sc?sc.h-sc.bt-sc.bb-sc.pt-sc.pb:world.height,ox=px-(sc?sc.bl+sc.pl:0)-(el?.sx||0),oy=py-(sc?sc.bt+sc.pt:0)-(el?.sy||0),p=b.parent,pl=p.bl+p.pl,pt=p.bt+p.pt;
   if(s.top!=='auto')y=Math.max(0,len(s.top,H)-oy);if(s.bottom!=='auto'){const d=oy+y+b.h-(H-len(s.bottom,H));if(d>0)y-=d;}if(s.left!=='auto')x=Math.max(0,len(s.left,W)-ox);if(s.right!=='auto'){const d=ox+x+b.w-(W-len(s.right,W));if(d>0)x-=d;}
   if(p!==sc||1){const maxY=(p===sc?Math.max(p.sh,p.h)-p.pb:p.h-p.bb-p.pb)-(b.y+b.h+b.mb),minY=pt+b.mt-b.y,maxX=(p===sc?Math.max(p.sw,p.w)-p.pr:p.w-p.br-p.pr)-(b.x+b.w+b.mr),minX=pl+b.ml-b.x;y=y>0?Math.min(y,Math.max(0,maxY)):Math.max(y,Math.min(0,minY));x=x>0?Math.min(x,Math.max(0,maxX)):Math.max(x,Math.min(0,minX));}
   return [x,y];
 }
 const isScroller=b=>b.kind!=='atom'&&b.s.ox!=='visible'&&b.s.ox!=='clip';
 export const scrolls=b=>{if(b.s.oy==='hidden'&&b.s.ox==='hidden'&&!b.el?.sx&&!b.el?.sy)return false;reach(b);return b.sh>b.h-b.bt-b.bb+.5||b.sw>b.w-b.bl-b.br+.5;};
-export const reach=b=>{if(b.reachAt!==turn){reachOf(b);b.reachAt=turn;}return b;};
+export const reach=b=>{const at=turn+laid;if(b.reachAt!==at){reachOf(b);b.reachAt=at;}return b;};
+hooks.reach=reach;hooks.stuck=b=>{for(let p=b.parent;p;p=p.parent)if(isScroller(p)){reach(p);break;}return stuck(b);};
 export let turn=1;
 const movesAlone=b=>b.el&&(b.el.moving>0||b.el.restless>now_||/transform|opacity/.test(b.s.willChange));
 let now_=0;
@@ -199,7 +203,7 @@ function paintContext(b){ // a box that keeps everything of its own together
   settle(b);if(!b.inAt)inner(b);const s=b.s;if(s.opacity<=0&&!movesAlone(b)){return hidden(b);}
   const own=movesAlone(b),fade=s.opacity<1&&!own,group=s.filter||s.maskImage||s.blend!=='normal'||fade||hasTextFill(s)&&false,from=out.length;
   if(s.backdrop&&s.backdrop.some(q=>q.f==='blur'&&len(q.v,0)>0))out.push({glass:s.backdrop,b,m:by(b.sp.m,b.ox,b.oy),mv:b.sp.mv,cl:b.cl,r:F.corners(s,b.w,b.h)});
-  if(group)out.push({push:b,mv:b.sp.mv,cl:b.cl,m:by(b.sp.m,b.ox,b.oy)});
+  if(group)out.push({push:b,alpha:own?1:s.opacity,mv:b.sp.mv,cl:b.cl,m:by(b.sp.m,b.ox,b.oy)});
   const list=[];collect(b,list);const order=list.map((c,i)=>[c,context(c)&&c.s.z!=='auto'?c.s.z:0,i]).sort((p,q)=>p[1]-q[1]||p[2]-q[2]);
   ground(b,true);let i=0;for(;i<order.length&&order[i][1]<0;i++)lift(order[i][0]);
   floor(b);float_(b);ceiling(b);
@@ -224,8 +228,8 @@ function ground(b,force){
 }
 function atom(b,cut,fx,fy){
   const t=b.el.localName;if(t==='iframe'||t==='video'){return;}
-  if(t==='canvas'){const v=outside.view(b.el);if(v){const [x,y,w,h]=insides(b);out.push({view:v,b,box:[x,y,w,h],m:by(b.sp.m,b.ox,b.oy),mv:b.sp.mv,cl:cut,r:F.corners(b.s,b.w,b.h)});return;}}
-  let cl=cut;const r=F.corners(b.s,b.w,b.h);if(r||t==='svg'&&b.s.ox!=='visible'){cl=new Clip(cut,b.sp,[b.ox+b.bl,b.oy+b.bt,b.ox+b.w-b.br,b.oy+b.h-b.bb],r&&F.shrink(r,b.bt,b.br,b.bb,b.bl),null);if(t==='svg'&&!r)cl=cut;}
+  if(t==='canvas'){const live=b.el.live&&b.el.sheet,v=live?live.id:outside.view(b.el);if(v){if(live)live.shown=true;const [x,y,w,h]=insides(b);out.push({view:v,live:!!live,b,box:[x,y,w,h],m:by(b.sp.m,b.ox,b.oy),mv:b.sp.mv,cl:cut,r:F.corners(b.s,b.w,b.h)});return;}}
+  let cl=cut;const own=t==='input'&&/^(range|checkbox|radio)$/.test(b.el.type)&&b.s.appearance!=='none',r=own?null:F.corners(b.s,b.w,b.h);if(r||t==='svg'&&b.s.ox!=='visible'){cl=new Clip(cut,b.sp,[b.ox+b.bl,b.oy+b.bt,b.ox+b.w-b.br,b.oy+b.h-b.bb],r&&F.shrink(r,b.bt,b.br,b.bb,b.bl),null);if(t==='svg'&&!r)cl=cut;}
   item(selfPiece(b,fx,fy),b,b.sp,b.ox,b.oy,cl);
 }
 function gradientWords(b,cut){
@@ -237,6 +241,18 @@ function gradientWords(b,cut){
   item(b.inkPiece,b,b.sp,b.ox,b.oy,cut);
 }
 const wordsUnder=b=>{const l=[],go=(k,x,y)=>{if(k.lines)l.push([k,x,y]);for(const c of k.kids||[])if(c.kind!=='text'&&c.kind!=='break'&&!outOfFlow(c.s))go(c,x+c.x,y+c.y);};go(b,0,0);return l;};
+// The same for words inside a line: the colours run on over the lines they are broken into.
+function inkedWords(b,c){
+  let all=0;for(const f of c.frags)all+=f.w;let gone=0;
+  const mine=p=>{for(let n=p.c;n&&n!==b;n=n.parent)if(n===c)return true;return false;};
+  c.frags.forEach((f,i)=>{
+    const words=[];for(const l of b.lines||[])for(const p of l.parts)if(p.text&&p.c&&mine(p)&&p.x>=f.x-.5&&p.x<f.x+f.w+.5&&p.y>f.y&&p.y<f.y+f.h+p.f.size*.5)words.push(p);
+    const key=`${c.s.id}|${all}|${gone}|${f.w}|${f.h}|${R}|${words.map(p=>p.text+(p.x-f.x)).join('|')}`,k=(c.fragPieces||=[])[i];let q=k;
+    if(!k||k.key!==key){const t=new Ink(512);t.ints(70).num(1).ints(3,0);if(gone)t.op(6,1,0,0,1,-gone,0);F.background(t,c.s,edgesOf({s:c.s,w:all,h:f.h,bt:c.bt,br:c.br,bb:c.bb,bl:c.bl,pt:c.pt,pr:c.pr,pb:c.pb,pl:c.pl},0,0));if(gone)t.op(6,1,0,0,1,gone,0);t.ints(70).num(1).ints(6,0);
+      for(const p of words)t.ints(30,0,0xff000000|0,50,p.f.font.id).num(p.f.size,p.f.apart,p.x-f.x,p.y-f.y).text(p.text);
+      t.ints(4,4);q=new Piece(t.cut(),[-4,-4,f.w+4,f.h+4]);q.key=key;c.fragPieces[i]=q;}
+    item(q,c,b.inSp,b.inX+f.x,b.inY+f.y,b.inCl);gone+=f.w;});
+}
 // backs of the plain blocks inside
 function floor(b){for(const c of b.kids||[]){if(c.kind==='text'||c.kind==='break'||c.kind==='inline'||lifted(c)||c.s.float!=='none')continue;if(b.kind==='flex'||b.kind==='grid'||/^inline-/.test(c.s.display)||c.kind==='atom'&&b.inlines)continue;settle(c);if(!c.inAt)inner(c);ground(c);if(c.kind!=='flex'&&c.kind!=='grid'||true)floor(c);}}
 function float_(b){for(const c of b.kids||[]){if(c.kind==='text'||c.kind==='break'||lifted(c))continue;if(c.s.float!=='none'){whole(c);continue;}if(b.kind==='flex'||b.kind==='grid'||/^inline-/.test(c.s.display))continue;float_(c);}}
@@ -252,7 +268,7 @@ function ceiling(b){
 }
 const seenWords=b=>true;
 const inlineAtoms=c=>{if(c.kind==='text'||c.kind==='break'||outOfFlow(c.s))return;if(c.kind==='inline'){settle(c);if(!c.inAt)inner(c);if(lifted(c))return;for(const k of c.kids||[])inlineAtoms(k);return;}if(!lifted(c)&&c.s.float==='none')whole(c);};
-function inlineBacks(b,kids){for(const c of kids||[]){if(c.kind!=='inline')continue;settle(c);if(!c.inAt)inner(c);if(c.el&&!isPart(c.el)||c.el)hits.push(c);if(c.frags&&seen(c)&&(FULL(c.s))){c.frags.forEach((f,i)=>{const q={s:c.s,w:f.w,h:f.h,bt:c.bt,br:f.last?c.br:0,bb:c.bb,bl:f.first?c.bl:0,pt:c.pt,pr:f.last?c.pr:0,pb:c.pb,pl:f.first?c.pl:0};const key=`${c.s.id}|${f.w}|${f.h}|${R}`,k=(c.fragPieces||=[])[i];let p=k;if(!k||k.key!==key){p=backPiece(q,0,0);if(p)p.key=key;c.fragPieces[i]=p;}item(p,c,b.inSp,b.inX+f.x,b.inY+f.y,b.inCl);});}inlineBacks(b,c.kids);}}
+function inlineBacks(b,kids){for(const c of kids||[]){if(c.kind!=='inline')continue;settle(c);if(!c.inAt)inner(c);if(c.el&&!isPart(c.el)||c.el)hits.push(c);if(c.frags&&seen(c)&&hasTextFill(c.s)){inkedWords(b,c);}else if(c.frags&&seen(c)&&(FULL(c.s))){c.frags.forEach((f,i)=>{const q={s:c.s,w:f.w,h:f.h,bt:c.bt,br:f.last?c.br:0,bb:c.bb,bl:f.first?c.bl:0,pt:c.pt,pr:f.last?c.pr:0,pb:c.pb,pl:f.first?c.pl:0};const key=`${c.s.id}|${f.w}|${f.h}|${R}`,k=(c.fragPieces||=[])[i];let p=k;if(!k||k.key!==key){p=backPiece(q,0,0);if(p)p.key=key;c.fragPieces[i]=p;}item(p,c,b.inSp,b.inX+f.x,b.inY+f.y,b.inCl);});}inlineBacks(b,c.kids);}}
 
 // ---- sheets
 let sheets=[],names=1;
@@ -330,7 +346,7 @@ export function send(list){
       const setClip=cl=>{const want=inside(cl,l.mv);let k=0;while(k<cur.length&&k<want.length&&cur[k]===want[k])k++;while(cur.length>k){o.ints(4);cur.pop();}for(;k<want.length;k++){clipWords(o,want[k]);cur.push(want[k]);}};
       const stack=[];
       for(let i=0;i<l.items.length;i++){const q=l.items[i];
-        if(q.push){setClip(q.cl);stack.push(cur);cur=[];const s=q.push.s;o.ints(1);const a=o.n;o.ints(0);o.num(...q.m).ints(...(deepIn(l,i)||[0,0,0,0]));const g=o.n;o.ints(70).num(s.opacity).ints(F.blendOf(s.blend));F.filterWords(o,s.filter||[]);o.i[a]=o.n-g;const base=cur;cur=[...inside(q.cl,l.mv)];stack[stack.length-1]=cur.slice();continue;}
+        if(q.push){setClip(q.cl);stack.push(cur);cur=[];const s=q.push.s;o.ints(1);const a=o.n;o.ints(0);o.num(...q.m).ints(...(deepIn(l,i)||[0,0,0,0]));const g=o.n;o.ints(70).num(q.alpha).ints(F.blendOf(s.blend));F.filterWords(o,s.filter||[]);o.i[a]=o.n-g;const base=cur;cur=[...inside(q.cl,l.mv)];stack[stack.length-1]=cur.slice();continue;}
         if(q.pop){const back=stack.pop();while(cur.length>back.length){o.ints(4);cur.pop();}const s=q.pop.s;o.ints(2);const a=o.n;o.ints(0);if(s.maskImage){o.num(...q.m);const g=o.n;const b_=q.pop;o.ints(70).num(1).ints(6,0);F.mask(o,s,{x:0,y:0,w:b_.w,h:b_.h,bt:0,br:0,bb:0,bl:0,pt:0,pr:0,pb:0,pl:0,r:null});o.ints(4);o.i[a]=o.n-g;}cur=back;continue;}
         setClip(q.cl);if(q.fx){const e=Math.ceil(F.spreadOf(q.fx)*scale),[x0,y0,x1,y1]=l.boxes[i];o.ints(1);const a=o.n;o.ints(0).num(...I).ints(x0-e,y0-e,x1+e,y1+e);const g=o.n;o.ints(70).num(1).ints(3);F.filterWords(o,q.fx);o.i[a]=o.n-g;}
         const bx=l.boxes[i];o.ints(0,q.p.id).num(...q.m).ints(...bx);if(q.fx)o.ints(2,0);
@@ -359,7 +375,7 @@ export function order(){
     const q=l.special,mv=l.mv,at=mv?mv.now():I,fade=(q?q.fade??1:l.fade)*(mv?mv.fade():1);if(fade<=.002)continue;
     const cl=q?q.cl:l.oc,w=window_(cl);if(empty(w))continue;let rr=null;for(let c=cl;c;c=c.up)if(c.r){const m=c.sp.mv?mul(c.sp.mv.now(),c.sp.m||I):c.sp.m||I;if(!m[1]&&!m[2]){rr=[...place(m,c.rect),...c.r.map((v,i)=>v*Math.abs(m[i%2?3:0]))];break;}}
     if(!rr&&q&&q.r){const m=mul(at,q.m);if(!m[1]&&!m[2])rr=[...place(m,[0,0,q.b.w,q.b.h]),...q.r.map((v,i)=>v*Math.abs(m[i%2?3:0]))];}
-    if(q?.view){const m=mul(at,q.m);o.ints(2,q.view);o.num(...m,...q.box);}
+    if(q?.view){const m=mul(at,q.m);o.ints(q.live?5:2,q.view);o.num(...m,...q.box);}
     else if(q){let v=0;for(const f of q.glass)if(f.f==='blur')v=len(f.v,0);const m=mul(at,q.m);o.ints(3,0);o.num(...m,0,0,q.b.w,q.b.h,v);}
     else{let free=false;for(let m=mv;m;m=m.up)if(m.kind==='move'){free=true;break;}o.ints(free?4:1,l.id);o.num(...at);}
     o.num(fade,...w);if(rr)o.ints(1).num(...rr);else o.ints(0);

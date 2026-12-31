@@ -140,8 +140,9 @@ export class ImageData{constructor(a,b,c){if(typeof a==='number'){this.width=Mat
 
 // ---- the sheet under a canvas
 export class Sheet{
-  constructor(owner,w,h){this.id=++sheets;this.w=w;this.h=h;this.version=0;this.owner=new WeakRef(owner);this.dirty=true;alive.set(this.id,this.owner);out.ints(1,this.id,w,h);on=this.id;}
-  touch(){this.version++;if(!this.dirty){this.dirty=true;const c=this.owner.deref();if(c?.box)events.repaint(new Set([c]));}}
+  constructor(owner,w,h){this.id=++sheets;this.w=w;this.h=h;this.version=0;this.owner=new WeakRef(owner);this.dirty=true;alive.set(this.id,this.owner);out.ints(1,this.id,w,h);on=this.id;if(owner.live)out.ints(8,this.id);}
+  // `live` on a canvas says that it changes in every picture: then it is shown as it is, and the page around it is left alone.
+  touch(){this.version++;if(this.shown){events.placed();return;}if(!this.dirty){this.dirty=true;const c=this.owner.deref();if(c?.box)events.repaint(new Set([c]));}}
   size(w,h){this.w=w;this.h=h;out.ints(1,this.id,w,h,7);on=this.id;this.touch();}
 }
 const sheetOf=c=>c.sheet||=new Sheet(c,c.width,c.height);
