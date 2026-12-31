@@ -70,7 +70,7 @@ export function habitatScene(user){
   // The effects of an upgraded island move with the pets, over the baked ground.
   effects:null,
   // All nine residents use the same contact shadow. Submit it in one draw.
-  shadows:null,shadowPlane:null,
+  shadows:null,shadowPlane:null,shadeTurn:false,
   // A capable phone draws the chosen pet with the full model once the player
   // brings it close, measured in the pixels it really covers. That size already
   // includes the resolution the frame time allows.

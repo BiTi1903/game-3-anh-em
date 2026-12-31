@@ -140,7 +140,7 @@ scenes.low=async g=>{await scenes.nest(g);await scenes.yard1(g)};
 scenes.lowFriends=scenes.friends0;
 // Unity draws the ground of an island with everything else, not as a picture behind the pets.
 // A machine without a graphics chip never has the time for a pet with joints, which this waits for.
-const pageOpen={'/island-paint.js':[['if(!view.bakeLand&&view.scale<1)','if(false)'],['&&performance.now()-now<9',''],['if(!waiting&&!pending.length&&!interacting()){','globalThis.isleBusy=!!(waiting||pending.length||jointless||!view.effects);if(!waiting&&!pending.length&&!interacting()){']],'/pet-habitat.js':[['const bake=!renderer.isUnity&&(','const bake=false&&(']],'/nest-page.js':[['ui.scene=nestScene(','window.nestUI=ui;ui.scene=nestScene(']]};
+const pageOpen={'/island-paint.js':[['if(!view.bakeLand&&view.scale<1)','if(false)'],['&&performance.now()-now<9',''],['if(!waiting&&!pending.length&&!interacting()){','globalThis.isleBusy=!!(waiting||pending.length||jointless||!view.effects&&+view.host.dataset.rank>1);if(!waiting&&!pending.length&&!interacting()){']],'/pet-habitat.js':[['const bake=!renderer.isUnity&&(','const bake=false&&(']],'/nest-page.js':[['ui.scene=nestScene(','window.nestUI=ui;ui.scene=nestScene(']]};
 await Promise.all(Object.entries(scenes).filter(([name])=>!process.argv[3]||process.argv.slice(3).includes(name)).map(([name,run])=>play(async g=>{
  if(process.env.PEEK)await g.page.exposeFunction('unityPeek',n=>g.page.screenshot({path:process.env.PEEK+'/'+n+'.png'}).then(()=>{}));
  await g.open();await g.calm(count);await run(g);

@@ -91,7 +91,7 @@ const water=`
  // White tops far out, broken lines of foam that run up the sand.
  float crest=smoothstep(.6,.78,chop.a)*smoothstep(.66,.8,fine.a+.28*(swell.r-.5))*smoothstep(1.1,3.,far);
  float run=(near+1.1*(swell.a-.5))*1.5+t*.16,row=fract(run),wide=smoothstep(1.9,.15,far)*step(0.,far);
- float line=smoothstep(.62,.9,row)*smoothstep(1.,.95,row)*smoothstep(.46,.66,chop.a+.16*wide)*wide*smoothstep(.3,.62,fine.a+.12);
+ float line=smoothstep(.55,.84,row)*smoothstep(1.,.84,row)*smoothstep(.42,.7,chop.a+.16*wide)*wide*smoothstep(.3,.62,fine.a+.12);
  float hem=smoothstep(.2,.04,near+.12*(fine.a-.5))*(.7+.5*fine.a)+.5*smoothstep(.09,.0,abs(near-.34-.2*(chop.a-.5)))*smoothstep(.44,.62,fine.a);
  float white=clamp(hem+line*.75+crest*.5,0.,1.);
  ink=mix(ink,foam,white*mix(.92,.6,night));

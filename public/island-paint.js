@@ -103,7 +103,8 @@ export function islandPaint(app){
   liven(reduced?0:t,!waiting&&!view.quest);
   // Posing or baking a pet above may have moved this shared clock.
   auraTime.value=reduced?0:t;
-  if(app.shades)renderer.shadowMap.needsUpdate=!view.bakeLand;
+  // A shadow one picture late is not seen, so it is drawn in every other one.
+  if(app.shades)renderer.shadowMap.needsUpdate=!view.bakeLand&&(preview||reduced||(view.shadeTurn=!view.shadeTurn));
   renderer.render(scene,camera);
   view.quest?.hide();
   gate.submitted();present(canvas,now);
