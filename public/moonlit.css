@@ -85,3 +85,4 @@ body #modal.custom10 #swatch10 button[data-state=locked]:not(.set) small{color:#
 body #modal.custom10 .modal-head h2:focus{outline:0;box-shadow:none}
 body #modal.custom10 #types10 [data-room=return]{padding-inline:12px}
 @media(orientation:landscape) and (max-width:900px){body #dock button+button::before{content:none}}
+@media(orientation:landscape) and (min-width:701px){body #lobby #dock button{width:calc(var(--slot) + 9px)}}
