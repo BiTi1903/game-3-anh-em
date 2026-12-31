@@ -47,7 +47,7 @@ jobs:
           - { name: look-6, run: isle0 isle1 }
           - { name: look-7, run: isle2 isle3 }
           - { name: look-8, run: sea0 sea1 lowSea }
-          - { name: look-9, run: fame shots garden }
+          - { name: look-9, run: fame shots map garden }
           - { name: look-10, run: lowIsles }
           - { name: look-11, run: lowFame lowGarden }
     steps:

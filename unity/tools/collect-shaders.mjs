@@ -77,7 +77,9 @@ for(const area of [0,1,2,3])scenes['isle'+area]=async g=>{
   for(let rank=1;rank<6;rank++){
    const host=document.createElement('div'),pets=Array.from({length:9},(_,i)=>1+(area*11+(rank-1)*9+i)%42);host.style.cssText='position:absolute;inset:0';host.dataset.land=area;host.dataset.rank=rank;
    host.innerHTML=pets.map((id,i)=>`<button class="wanderer" type="button" data-index="${id}" data-grade="${[0,3,6,8,10][(i+rank)%5]}" data-mastery="${i%4}" data-kin="${i%3}"></button>`).join('');
-   room.replaceChildren(host);world.show(host,pets[4],false,[],true);await calm(25000);
+   globalThis.isleBusy=true;room.replaceChildren(host);world.show(host,pets[4],false,[],true);
+   // The island, its spells and the joints of its pets arrive one after another.
+   for(const end=Date.now()+90000;Date.now()<end&&isleBusy;)await new Promise(done=>setTimeout(done,200));await new Promise(done=>setTimeout(done,2500));await calm(25000);
    for(const id of [pets[0],pets[8]]){world.select(id,true);world.react(id,'feed');await calm(5000)}
    if(globalThis.unityPeek)await unityPeek('isle'+area+rank);if(rank===2||rank===5){const area=+host.dataset.land;world.outing({area,day:20260+rank,finished(){},cancel(){}});await calm(8000);world.outing(null)}
   }
@@ -133,6 +135,14 @@ scenes.garden=async g=>{
  })
 };
 scenes.lowGarden=scenes.garden;
+// The living sea under the map of the pet islands.
+scenes.map=async g=>{
+ await g.page.evaluate(async()=>{
+  const {mapSea}=await import('/cloud-map-sea.js'),room=document.createElement('div');room.className='skyChart';room.style.cssText='position:fixed;inset:0;z-index:99999';
+  room.innerHTML=[0,1,2,3].map(i=>`<button class="isle" data-index="${i}" data-land="${i}" data-rank="${i+2}" style="position:absolute;width:160px;height:160px;left:${i%2?74:26}%;top:${i<2?28:70}%"></button>`).join('');
+  document.body.append(room);const sea=mapSea();sea.show(room);await new Promise(done=>setTimeout(done,5000));if(globalThis.unityPeek)await unityPeek('map');sea.close();room.remove()
+ });await g.calm(count,5000)
+};
 scenes.lowIsles=async g=>{await scenes.isle0(g);await scenes.isle3(g)};
 scenes.lowSea=async g=>{await scenes.sea0(g)};
 scenes.lowFame=async g=>{await scenes.fame(g);await scenes.shots(g)};
@@ -140,7 +150,8 @@ scenes.lowFame=async g=>{await scenes.fame(g);await scenes.shots(g)};
 scenes.low=async g=>{await scenes.nest(g);await scenes.yard1(g)};
 scenes.lowFriends=scenes.friends0;
 // Unity draws the ground of an island with everything else, not as a picture behind the pets.
-const pageOpen={'/pet-habitat.js':[['const bake=!renderer.isUnity&&(','const bake=false&&(']],'/nest-page.js':[['ui.scene=nestScene(','window.nestUI=ui;ui.scene=nestScene(']]};
+// A machine without a graphics chip never has the time for a pet with joints, which this waits for.
+const pageOpen={'/island-paint.js':[['if(!view.bakeLand&&view.scale<1)','if(false)'],['&&performance.now()-now<9',''],['if(!waiting&&!pending.length&&!interacting()){','globalThis.isleBusy=!!(waiting||pending.length||jointless||!view.effects&&+view.host.dataset.rank>1);if(!waiting&&!pending.length&&!interacting()){']],'/pet-habitat.js':[['const bake=!renderer.isUnity&&(','const bake=false&&(']],'/nest-page.js':[['ui.scene=nestScene(','window.nestUI=ui;ui.scene=nestScene(']]};
 await Promise.all(Object.entries(scenes).filter(([name])=>!process.argv[3]||process.argv.slice(3).includes(name)).map(([name,run])=>play(async g=>{
  if(process.env.PEEK)await g.page.exposeFunction('unityPeek',n=>g.page.screenshot({path:process.env.PEEK+'/'+n+'.png'}).then(()=>{}));
  await g.open();await g.calm(count);await run(g);

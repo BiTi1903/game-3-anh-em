@@ -161,7 +161,7 @@ test('The living effects grow with each level and stay light',()=>{
   for(let rank=2;rank<=5;rank++){
    const {narrow,depth}=islandSpan(rank),full=islandEffects(area,rank,narrow,depth),calm=islandEffects(area,rank,narrow,depth,true);
    const size=full.count+full.root.children.reduce((n,{geometry:g})=>n+(g.index?g.index.count/3:0),0);
-   assert.ok(size>last&&size<(rank<5?8000:20000)&&full.count<460,area+' '+rank+' '+size+' '+full.count);
+   assert.ok(size>last&&size<(rank<5?9000:24000)&&full.count<460,area+' '+rank+' '+size+' '+full.count);
    // The dragon of the last level has half the scales on a phone.
    const weight=e=>e.root.children.reduce((n,{geometry:g})=>n+(g.index?g.index.count/3:0),0);
    assert.ok(calm.count<full.count*.75&&weight(calm)<10000);

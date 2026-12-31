@@ -1,5 +1,6 @@
 import * as T from './three.module.min.js';
 import {grade,place,tilt} from './clay.js';
+import {kit} from './island-kit.js';
 
 // Where the paved yard lies from rank 3 on.
 export const yardZ=.42;
@@ -19,9 +20,9 @@ const petals=[
 ];
 const strings=[[0xffe28a,0xff9fb0,0x9ee8ff],[0xffffff,0xffc3d4,0xa8f6ff],[0xffd15c,0xff9a4a,0xffeaa8],[0xfff0a8,0xc9b6ff,0x9df4ff]];
 
-export function flourish({solid,light,leaf,tile,puff,index,rx,rz,lz,k,rank,lite,rand,pick,shadow}){
+export function flourish({solid,light,leaf,stone,tile,gild,rail,cliff,puff,index,rx,rz,lz,k,rank,lite,rand,pick,shadow}){
  const aqua=index===1,autumn=index===2,night=index===3,tint=petals[index];
- const home=place(0,0,lz,0,k);
+ const home=place(0,0,lz,0,k),parts=kit({solid,light,leaf,stone,tile,gild,rail,cliff,lite});
  const starShape=r=>{
   const s=new T.Shape();
   for(let i=0;i<10;i++){const a=i*Math.PI/5,q=i%2?r*.46:r;s[i?'lineTo':'moveTo'](q*Math.sin(a),q*Math.cos(a))}
@@ -29,16 +30,19 @@ export function flourish({solid,light,leaf,tile,puff,index,rx,rz,lz,k,rank,lite,
  };
  const star=(x,y,z,r,color,m)=>light.solid(starShape(r),color,place(x,y,z,0,1,m));
  // One low blossom: a ring of petals and its heart.
- const blossom=(x,y,z,s,color,turn)=>{
-  solid.lathe([[.13*s,.01],[.11*s,.045*s],[.02*s,.05*s]],color,place(x,y,z,turn),lite?10:15,u=>1-.34*Math.abs(Math.sin(u*tau*2.5)));
-  (night?light:solid).ball(x,y+.06*s,z,.042*s,.035*s,.042*s,night?goldLight:gold,null,6)
+ const blossom=(x,y,z,s,color,turn,m)=>{
+  solid.lathe([[.13*s,.01],[.11*s,.045*s],[.02*s,.05*s]],color,place(x,y,z,turn,1,m),10,u=>1-.34*Math.abs(Math.sin(u*tau*2.5)));
+  (night?light:solid).ball(x,y+.06*s,z,.042*s,.035*s,.042*s,night?goldLight:gold,m,6)
  };
 
- // Rank 2. Flower beds on both sides of the door and a wreath on the shore.
- const rim=lite?26:38;
- for(let i=0;i<rim;i++){
-  const a=(i/(rim-1)-.5)*4.5,r=.972*(1+.011*Math.sin(3*a+.8)+.011*Math.sin(5*a+2.1));
-  blossom(rx*r*Math.sin(a),.03,rz*r*Math.cos(a),1.45+.45*(i%3===0),tint[i%4],i*2.4)
+ // Rank 2. Clumps of flowers and low bushes along the shore, with grass left between them.
+ const clumps=lite?9:12;
+ for(let i=0;i<clumps;i++){
+  const a=(i/(clumps-1)-.5)*4.5+.12*Math.sin(i*5),q=1+.011*Math.sin(3*a+.8)+.011*Math.sin(5*a+2.1),bushes=night?[0x4a3a9c,0xb79cff]:autumn?[0xb9481a,0xffb84a]:aqua?[0x1f8f64,0xa8ec8c]:[0x2f8a34,0xb9e650];
+  if(Math.abs(a)<.2&&rank>2)continue;
+  const m=place(rx*q*.95*Math.sin(a),0,rz*q*.95*Math.cos(a),i*2.4);
+  leaf.crown([[0,.08,0,.15],[.17,.05,.06,.11],[-.16,.05,.03,.12]],...bushes,m,8);
+  for(let j=0;j<(lite?3:5);j++){const b=j*2.4,r=.1+.055*(j%3);blossom(r*Math.sin(b),.17-.035*(j%3),r*Math.cos(b),.62+.2*(j%2),tint[(i+(j%2))%4],b,m)}
  }
  if(rank===2){
  for(const s of sides){
@@ -58,12 +62,11 @@ export function flourish({solid,light,leaf,tile,puff,index,rx,rz,lz,k,rank,lite,
   const x=s*(.42+rx*.4),z=-rz*.36,m=place(x,0,z,-s*.3,1+.05*(rank-3));
   shadow(x,z,1.5);
   if(aqua){
-   for(const back of [false,true])solid.surface(lite?30:44,4,(u,v,p)=>{
-    const a=(u-.5)*2.7,rib=Math.cos(u*tau*5.5+Math.PI),r=v*1.1*(1-.15*Math.abs(a/1.35)**3)*(1+.05*rib*v);
-    p.set(Math.sin(a)*r,.03+Math.cos(a)*r,-.32*Math.sin(v*2.5)+.05*rib*v-(back?.06:0))
-   },(p,u,v)=>new T.Color(s<0?0xc9b4ff:0xffd9a0).lerp(new T.Color(s<0?0x8f78e6:0xff9a6a),v),m,false,back);
-   solid.lathe([[.44,0],[.5,.1],[.3,.14],[.001,.15]],grade(0xe0a86a,0xfff0cf,0,.12),m,16,u=>1+.06*Math.cos(u*tau*8));
-   light.ball(0,.3,.1,.19,.19,.19,s<0?0xf3e6ff:0xfff2da,m,12)
+   // A snail shell with a round door in its foot.
+   const shell=tilt(0,.02,-.1,-.06,s*.7,-s*.12,m),[low,high,band]=s<0?[0x1a8fa4,0xc4fbee,0x2fb8c0]:[0xe8785c,0xffe6c4,0xff8f66];
+   parts.conch(shell,{r:.52,h:.98,turns:3.3,ribs:7,color:(p,u,v)=>{const t=.5+.5*Math.sin(v*(lite?42:60)+u*4);return new T.Color(low).lerp(new T.Color(high),.5+.5*Math.sin(u*tau+.4)).lerp(new T.Color(band),.8*t**3)}});
+   parts.door(m,0,.02,.5,.26,.4,[0x2f7fa0,0x9ae4f0],gild,[0xd98a24,0xffe7a0]);
+   solid.lathe([[.62,0],[.6,.03],[.001,.045]],grade(0xe0b070,0xfff0cf,0,.04),m,16,u=>1+.06*Math.cos(u*tau*5))
   }else if(autumn){
    solid.lathe([[.42,0],[.4,.1],[.35,.5],[.38,1]],grade(0xe2c08c,0xfff8e4,0,.7),m,14);
    solid.lathe([[.3,.92],[.62,.92],[.66,1],[.55,1.22],[.31,1.37],[.001,1.42]],s<0?grade(0xa8281f,0xff6a3f,.9,1.4):grade(0xc4661f,0xffc04a,.9,1.4),m,18);
@@ -76,11 +79,10 @@ export function flourish({solid,light,leaf,tile,puff,index,rx,rz,lz,k,rank,lite,
    for(const a of [-.75,0,.75])light.arch(0,.44,.36,.15,.3,.03,0xffe79a,tilt(0,0,0,0,a,0,m));
    star(0,1.44,-.02,.12,goldLight,m)
   }else{
-   solid.lathe([[.46,0],[.46,.1],[.41,.12],[.4,.62]],grade(0xe6c388,0xfffbe9,.05,.6),m,14);
-   tile.lathe([[.4,.6],[.62,.54],[.61,.58],[.44,.72],[.26,.92],[.03,1.18]],s<0?grade(0x2f6fb4,0x8fd0ff,.52,1.1):grade(0xc98a1c,0xffe07a,.52,1.1),m,16);
-   solid.arch(0,.05,.37,.27,.42,.05,0x8a4526,m);
-   for(const d of sides)light.ball(d*.25,.42,.31,.075,.075,.03,0xffeaa0,m,8);
-   solid.ball(0,1.2,0,.055,.07,.055,gold,m,7)
+   // A cottage under a gable, with flowers at its windows.
+   const ink=s<0?[0x3a5fc0,0xa4d4ff]:[0xc07a14,0xffe07a];
+   solid.box(0,.36,0,.76,.66,.7,grade(0xe6c08a,0xfffdf0,0,.6),m);parts.front(m,{w:.38,z:.36,y0:.04,y:.66,h:.5,wall:[0xe6c08a,0xfffdf0]});parts.gable(m,{w:.38,d:.35,y:.66,h:.5,roof:ink,trim:[0xb9794a,0xffe2ae]});
+   parts.door(m,0,.03,.36,.25,.42);parts.eye(m,0,.86,.385,.075);for(const d of sides){parts.pane(m,d*.27,.3,.35,.1,.2);solid.ball(d*.27,.26,.42,.07,.05,.05,d<0?0xff8fc0:0xffd24f,m,6)}
   }
   if(!aqua)for(let i=0;i<4;i++)leaf.ball((i<2?-1:1)*(.4+.1*(i%2)),.09,.3-.12*(i%2),.14,.13,.13,grade(night?0x5b4ab4:autumn?0xc4561f:0x3f9a33,night?0xb79cff:autumn?0xffb63e:0xc6e94e,0,.2),m,7);
   // Bulbs hang from the roof to a post, with a slack in the middle.

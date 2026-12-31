@@ -12,6 +12,8 @@ Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm b�
 - `render()` (`farm-pages.js`) vẽ lại cả thẻ, `tick()` (`farm-clock.js`) chỉ cập nhật đồng hồ, `refreshPlots()` (`farm-garden.js`) chỉ sửa chậu.
 - Mọi thay đổi dữ liệu đi qua `tend(user, id, action, index, crop)` trong `farm.js`. `tend` gọi `applyStep` (`farm-step.js`), nơi tìm thao tác theo tên trong bốn nhóm `farm-step-garden.js`, `farm-step-store.js`, `farm-step-pets.js`, `farm-step-isles.js`. Mỗi thao tác kiểm tra trước, trả `false` khi không được làm. `id` là mã Pet làm việc đó, `0` là người chơi tự làm. Chạm chậu tưới một cây. Vuốt ngang dùng `sweep`, chỉ nhận các chậu cùng hàng. Các thao tác hàng loạt còn lại dùng `millAll`, `claimAll`, `feedPets`, `workIsland`. Sau đó gán lại `ui.f=user.farm`.
 
+- App Unity có vườn 3D. `mountGarden` trong `farm-garden.js` chỉ nạp `garden-world.js` khi `unityPort()` có thật, bản web giữ vườn vẽ tay. Cảnh 3D nằm sau các nút: `measure()` đọc chỗ của từng `.cloudRow` và từng nút chậu rồi đặt đảo, chậu đúng vào đó, nên nút, chữ, chạm và vuốt vẫn là của bản cũ. `updatePlots` gọi `world.sync()` để đổi cây và phát hiệu ứng. Lớp `world3d` trên `#modal` ẩn phần vẽ tay. Cảnh hỏng thì `closed()` gỡ lớp này và vườn vẽ tay hiện lại.
+
 ## Dữ liệu và luật
 - Luật chỉ đọc nằm trong `farm-rules-*.js`, chia theo vườn, kho, Pet, đảo, ấp, ngày. Nơi khác vẫn nhập từ `farm.js`. Các tệp luật không được nhập vòng nhau, `tests/farm-steps.test.mjs` canh chỗ này.
 - Bản lưu ở `user.farm`, luôn đọc qua `gardenState()` (`farm-save.js`). Thêm trường mới thì phải thêm ở đó, nếu không trường sẽ mất ở lần lưu sau.
@@ -31,8 +33,10 @@ Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm b�
 - Thêm trạng thái màn hình mới thì khai báo trong `ui` ở `pet-farm.js`. Biến chỉ một phần dùng thì để ngay trong phần đó.
 - Món đang giữ cho đơn đã ghim không được dùng khi xay hết hoặc cho cả đảo ăn (tham số `keep`).
 
+- Vườn 3D: đổi chiều cao, lề hàng hay chỗ nút chậu trong `farm.css` thì đảo tự đi theo, nhưng phải xem lại hình cả dọc và ngang. Thêm cách tô mới trong `garden-light.js` thì cảnh `garden` và `lowGarden` của `unity/tools/collect-shaders.mjs` phải vẽ tới, nếu không app Unity không có chất liệu đó. Thêm cây mới thì thêm hình trong `garden-plants.js`, số thứ tự theo `crops`.
+
 ## Kiểm thử
-`node --test tests/screen-parts.test.mjs tests/farm-steps.test.mjs tests/cloud-farm.test.mjs tests/cloud-journey.test.mjs tests/batch-care.test.mjs tests/ecosystem.test.mjs`. Đổi giao diện thì chạy thêm `npm run build:github && npm run test:ui:islands`.
+`node --test tests/screen-parts.test.mjs tests/farm-steps.test.mjs tests/cloud-farm.test.mjs tests/cloud-journey.test.mjs tests/batch-care.test.mjs tests/ecosystem.test.mjs tests/garden-shapes.test.mjs`. Đổi giao diện thì chạy thêm `npm run build:github && npm run test:ui:islands`.
 
 ## Tệp
 
@@ -73,14 +77,14 @@ Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm b�
 | `public/farm-workshop.js` | Kho, lò, máy ép, đơn hàng và Tàu mây | `farmWorkshop` |
 | `public/farm.css` ~900 | Khung chung của `#modal.farmView`: vườn, xưởng, bến hàng, đảo |  |
 | `public/farm.js` | Cửa vào của luật: xuất lại mọi hàm luật, `tend` chạy một thao tác, cùng các lệnh làm hết một lượt. Máy chủ dùng chung | `crops` `recipes` `floors` `terraces` `gates` `gardenLevels` `helping` `seeding` `seedPrice` `eggs` `parentsNeeded` `requests` `freight` `speedups` và 126 tên khác |
-| `public/garden-clay.js` | (mới, chưa mô tả) The clay that the 3D garden of Đảo Mây is made of. A lump collects any number of pieces | `skins` `tone` `mix` `dice` `rough` `along` `clay` `quads` |
+| `public/garden-clay.js` | Nặn khối cho vườn 3D: gom bóng, ống, lá, pha lê vào một lưới, mỗi góc mang độ lay gió, độ sáng và chất liệu | `skins` `tone` `mix` `dice` `rough` `along` `clay` `quads` |
 | `public/garden-guide.js` | Tên Pet đang nuôi, món cần tiếp theo, đơn đã ghim | `petName` `nextFood` `pinned` |
-| `public/garden-isles.js` | (mới, chưa mô tả) The five floating islands of Đảo Mây in 3D, each with a place of its own on it, the | `potAt` `ground` `hub` `sails` `isle` `cloudShape` `pillow` `farShape` `birdShape` `moteShape` |
-| `public/garden-light.js` | (mới, chưa mô tả) The hour, the season, the weather and the height above the ground of the 3D garden of | `weave` `gardenLooks` |
-| `public/garden-plants.js` | (mới, chưa mô tả) The pots with their faces and the fifteen crops of Đảo Mây in 3D, one shape for each age. | `potShape` `cropShape` |
+| `public/garden-isles.js` | Năm đảo mây 3D và cảnh riêng từng tầng, thác, mây, đảo xa, chim, cánh hoa bay | `potAt` `ground` `hub` `sails` `isle` `cloudShape` `pillow` `farShape` `birdShape` `moteShape` |
+| `public/garden-light.js` | Trời theo tầng, giờ, mùa, thời tiết và cách tô đất, mây, nước, cánh hoa, tia lửa của vườn 3D | `weave` `gardenLooks` |
+| `public/garden-plants.js` | Chậu mặt cười và 15 loại cây 3D theo năm tuổi | `potShape` `cropShape` |
 | `public/garden-plots.js` | Vẽ chậu cây theo giai đoạn | `cropPicture` `paintPlots` |
 | `public/garden-view.js` | Vuốt gieo, tưới, hái theo hàng và cuộn giữa các tầng | `gardenGestures` |
-| `public/garden-world.js` | (mới, chưa mô tả) The garden of Đảo Mây in 3D, for the Unity app. It lies behind the buttons of | `gardenWorld` |
+| `public/garden-world.js` | Cảnh vườn 3D sau các nút trong app Unity: xếp đảo theo hàng nút, cuộn, hiệu ứng gieo tưới hái, nghỉ và dọn | `gardenWorld` |
 | `public/legend.js` | Thẻ cây trồng và dòng giải thích trong trang "?" | `unseen` `cropTag` `legendRow` `legend` |
 | `public/life-status.js` | Việc cần làm ở ba đảo, để sảnh báo | `lifeStatus` `watchLife` |
 | `public/orchard.js` | Hình cối xay, nhà cửa ở rìa mỗi tầng | `landmark` |
@@ -100,5 +104,6 @@ Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm b�
 | `tests/ecosystem.test.mjs` | Vườn, Pet và cá dùng chung tài nguyên |  |
 | `tests/farm-steps.test.mjs` | Mỗi thao tác có đúng một chủ, tên lạ bị từ chối, các tệp luật không nhập vòng nhau |  |
 | `tests/first-steps.test.mjs` | Hướng dẫn lần đầu |  |
+| `tests/garden-shapes.test.mjs` | Mọi chậu, cây, đảo của vườn 3D có hình lành lặn và không quá nặng |  |
 | `tests/screen-parts.test.mjs` | Các phần của màn nông trại nối đúng với nhau: tên lấy từ `app` và `ui` đều có thật The parts of the farm screen hand each other functions through `app`. Lint cannot see |  |
 <!-- hết tệp -->
