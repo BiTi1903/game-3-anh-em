@@ -117,7 +117,7 @@ public sealed class Painter
                         if (u.front != null) Set(u.front, q, v); if (u.back != null) Set(u.back, q, v);
                     }
                 break;
-            case 5: Thing.Read(ref r, all); break;
+            case 5: Early(Thing.Read(ref r, all)); break;
             case 6:
                 for (int n = r.Int(); n > 0; n--)
                 {
@@ -142,6 +142,15 @@ public sealed class Painter
             case 20: Thing.Runs(ref r, all); break;
         }
     }
+
+    // Its corners go to the graphics chip while the message is heard, which has a limit for every picture. When it is first
+    // drawn they are there: a herd of eight million bytes would stop the game otherwise.
+    void Early(Thing t)
+    {
+        if (t.kind == 6 || !all.TryGetValue(t.shape, out Kept k)) return; var s = (Shape)k; Pieces(t, s);
+        foreach (var (l, start, many) in pieces) if (all.TryGetValue(l, out Kept q) && ((Look)q).recipe is Recipe r) s.Get(r.places, FormOf(t), r.points, start, many, out _);
+    }
+    static MeshTopology FormOf(Thing t) => t.kind == 4 ? MeshTopology.Lines : t.kind == 5 ? MeshTopology.LineStrip : MeshTopology.Triangles;
 
     /** The page starts anew and counts from one again. */
     public void Forget() { foreach (Kept o in all.Values) o.Drop(); all.Clear(); words.Clear(); views.Clear(); foreach (Material m in shadeLooks.Values) Toss(m); shadeLooks.Clear(); fresh = true; }
@@ -359,7 +368,7 @@ public sealed class Painter
 
     void Issue(CommandBuffer c, Thing t, Shape s, Material m, Recipe r, int start, int many)
     {
-        MeshTopology form = t.kind == 4 ? MeshTopology.Lines : t.kind == 5 ? MeshTopology.LineStrip : MeshTopology.Triangles;
+        MeshTopology form = FormOf(t);
         Mesh mesh = s.Get(r.places, form, r.points, start, many, out int cut);
         int times = t.kind == 1 ? t.count : t.copies;
         if (t.kind != 1 && times == 0) { c.DrawMesh(mesh, Matrix4x4.identity, m, cut, 0, t.block); drawn++; return; }

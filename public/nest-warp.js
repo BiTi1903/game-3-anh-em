@@ -31,14 +31,23 @@ const curtains=(base,high)=>paint(480,8,c=>{
   g.addColorStop(0,color+'00');g.addColorStop(.5,color+['58','54','4e','46','3a','2c','20','16','0e'][i]);g.addColorStop(1,color+'00');c.fillStyle=g;c.fillRect(x-r,0,r*2,8)
  }
 });
+// The sheets of light are painted while the home still loads, and kept: painting them when the
+// player is already in the air would stop the picture just then.
+const sheets=new Map();
+function sheetsOf(key){
+ const [,base,high]=tints[key]||tints.mist,k=Math.min(1,1000/Math.max(innerWidth,innerHeight)),w=Math.round(innerWidth*k),h=Math.round(innerHeight*k),name=[key,w,h].join();
+ let list=sheets.get(name);
+ if(!list){sheets.clear();const veils=curtains(base,high);veils.className='curtains';list=[veils,...[0,1,2].map(i=>{const q=rain(w,h,base,high,i,i/2);q.className='rain';q.style.animationDuration=1.5-i*.42+'s';return q})];sheets.set(name,list)}
+ return list
+}
+export const warmWarp=key=>{sheetsOf(key)};
 // key: the effect that is in use. cancel(): after a long wait the player may go back.
 // x: where on the screen the player left, so that the shaft stands in the same place.
 export function warp(key,cancel,x){
- const [deep,base,high]=tints[key]||tints.mist,el=document.createElement('div'),k=Math.min(1,1000/Math.max(innerWidth,innerHeight)),w=Math.round(innerWidth*k),h=Math.round(innerHeight*k);let shut=false;
+ const [deep,base,high]=tints[key]||tints.mist,el=document.createElement('div');let shut=false;
  el.className='nsWarp';el.setAttribute('role','status');el.setAttribute('aria-label','Đang Tele');
  el.style.setProperty('--deep',deep);el.style.setProperty('--base',base);el.style.setProperty('--high',high);
- const veils=curtains(base,high);veils.className='curtains';el.append(veils);
- for(let i=0;i<3;i++){const q=rain(w,h,base,high,i,i/2);q.className='rain';q.style.animationDuration=1.5-i*.42+'s';el.append(q)}
+ el.append(...sheetsOf(key));
  el.insertAdjacentHTML('beforeend','<i></i><p hidden>Mạng hơi chậm, chờ thêm chút nhé.</p><button type="button" hidden>Quay lại</button>');
  if(x>0&&x<innerWidth)el.querySelector('i').style.left=x+'px';
  const slow=setTimeout(()=>{for(const q of el.querySelectorAll('p,button'))q.hidden=false},9000);

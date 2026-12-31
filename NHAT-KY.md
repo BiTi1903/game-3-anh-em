@@ -12,6 +12,21 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Mẫu đảo dựng sẵn nặng thêm khoảng 0,4 MB. Test `pet-islands` nâng giới hạn tam giác của hiệu ứng từ 8.000 và 20.000 lên 9.000 và 24.000 vì vật bay chi tiết hơn.
 - Luật chơi, giá, thưởng, mẫu Pet, mã Pet không đổi.
 - Chưa kiểm tra: điện thoại thật, nhất là số khung hình mỗi giây ở mức Cao.
+## 31/12/2026 · Thú ngân hà, cá heo và Tele hết đứng hình trong app, cá heo vẽ lại (PR 195)
+
+- App Unity: khi thú ngân hà chạy qua, mỗi hình máy gửi lại toàn bộ lưới của cả đàn cho card đồ họa dù chỉ vị trí đổi. Giờ chỉ gửi phần đổi. Dữ liệu lưới mỗi hình lúc đàn thú qua từ 6,4 MB còn 7 KB, lúc cá heo qua từ 0,6 MB còn 2 KB.
+- Hình dạng thú được gửi sẵn sau màn chờ khi vào nhà, nên lần đầu thú hiện ra không phải nạp khoảng 8 MB một lúc.
+- Tele: nhà mới dựng từng bước nhỏ, không còn một lần dựng 190 ms. Chỗ đứng lâu nhất lúc hút lên từ 233 đến 261 ms còn 78 đến 91 ms, lúc thả từ 53 đến 73 ms còn 34 đến 40 ms (đo phần luật chơi trên máy tính). Các lớp sáng rơi do Unity tự đẩy, nên vẫn trôi khi trò chơi đang bận dựng nhà. Tranh luồng sáng vẽ sẵn lúc vào nhà. Luồng sáng chỉ mở khi Unity đã nhận đủ nhà mới. Nhà hàng xóm dựng sau khi chân chạm đất.
+- Cá heo hồng vẽ lại cho cả bản web và app: thân trơn liền, lưng hồng bụng trắng ngọc, vây lưng và đuôi cong mỏng, mắt nằm sát mặt, miệng cười, má hồng. Ban đêm hết cháy sáng, ban ngày hết loang xám.
+- Chưa thử trên điện thoại thật.
+## 31/12/2026 · Vẽ lại đăng nhập, sảnh và Thời trang (PR 194)
+
+- Cảnh mới dựng bằng Blender: sân cẩm thạch viền vàng trên biển mây hoàng hôn, có lâu đài phía xa, phòng thử đồ có cửa vòm và rèm nhung, bục cho ba nhân vật ở màn đăng nhập. Tranh có sẵn ánh sáng và bóng nên máy không phải tính khi chơi.
+- Đăng nhập, tạo nhân vật, sảnh và Thời trang dùng chung một bộ màu: sơn mài tím, viền vàng, nút vàng. Vị trí nút và cách chơi giữ nguyên. Bản web cũng đổi theo vì dùng chung giao diện với app.
+- Nhân vật ở sảnh và trong gương có ánh chiều và đốm sáng bay lên, trong gương có thêm vòng sao xoay dưới chân, thêm một đến hai lần vẽ của card đồ họa. Máy yếu và chế độ giảm chuyển động không có phần này.
+- Màn tạo nhân vật trong app nay do Unity vẽ. Trước đó bộ xử lý tô lại liên tục, mỗi lần khoảng 70 ms, kể cả khi không chạm. Đo trên máy tính, cùng một lượt chơi: tổng thời gian tô từ 3,1 giây xuống 0,6 giây. Sảnh và Thời trang bằng trước.
+- Mẫu quần áo giữ nguyên.
+- Chưa kiểm tra: điện thoại thật.
 
 ## 31/12/2026 · App Unity có đủ ba đảo, Tele do card đồ họa vẽ (PR 193)
 

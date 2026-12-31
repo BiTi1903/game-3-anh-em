@@ -2,7 +2,8 @@
 
 Everything shares one sun, one camera angle and one set of helpers, so the
 pictures belong together. The sky is painted by lobby_sky.py. Run with Python and the bpy package, or Blender 5.3.1:
-  python3 scripts/lobby_isles.py [garden pets reef mystery loading terrace gate mark0 ... mark7]
+  python3 scripts/lobby_isles.py [garden pets reef mystery loading terrace podium atelier gate mark0 ... mark7]
+podium is the floor of the login page, atelier the fitting room.
 mystery is Đảo Kỳ Bí, the three islands in one. loading is the island of the
 loading screen. gate is the way into Vườn Hộ Vệ, mark0-7 the sights its bosses give back.
 SCALE multiplies the size in pixels, SAMPLES the quality, OUT is the folder.
@@ -17,7 +18,7 @@ import bpy
 import numpy as np
 from mathutils import Euler, Vector, noise
 
-ALL = ('garden', 'pets', 'reef', 'mystery', 'loading', 'terrace', 'gate', *(f'mark{i}' for i in range(8)))
+ALL = ('garden', 'pets', 'reef', 'mystery', 'loading', 'terrace', 'podium', 'atelier', 'gate', *(f'mark{i}' for i in range(8)))
 names = [a for a in sys.argv[1:] if a in ALL] or ALL
 scale = float(os.getenv('SCALE', 1))
 samples = int(os.getenv('SAMPLES', 48))
@@ -48,8 +49,8 @@ def smooth(a, b, x):
 class Pile:
     """Collects shapes and hands them to Blender as one mesh per material."""
 
-    def __init__(self, rough=.75, flat=False, glow=0, soft=0, gloss=0, alpha=1):
-        self.settings = rough, flat, glow, soft, gloss, alpha
+    def __init__(self, rough=.75, flat=False, glow=0, soft=0, gloss=0, alpha=1, metal=0):
+        self.settings, self.metal = (rough, flat, glow, soft, gloss, alpha), metal
         self.v, self.f, self.c, self.n, self.size = [], [], [], [], 0
 
     def add(self, verts, faces, colors, normals=None):
@@ -86,6 +87,7 @@ class Pile:
         shader.inputs['Coat Weight'].default_value = gloss
         if alpha < 1:
             shader.inputs['Alpha'].default_value = alpha
+        shader.inputs['Metallic'].default_value = self.metal
         if soft:
             shader.inputs['Subsurface Weight'].default_value = soft
             shader.inputs['Subsurface Radius'].default_value = (.3, .3, .3)
@@ -561,103 +563,304 @@ def reef():
         ball(solid, (-.95+.085*m.cos(a), -1.2+.05*m.sin(a), .1+.07*m.sin(a)), (.095, .04, .045), 'ff8f4a', (0, -a, 0), seg=14)
 
 
-def lavender(x, y, count=16, spread=.34):
+GOLD = 'ffc65c'
+MARBLE = 'cfc0e6', 'fff3ea'
+CORAL = 'b8486f', 'ff93b0', 'ffdce0'
+LILAC = '5c4bb4', '9c8af0', 'dcd2ff'
+AZURE = '3f62c4', '7fa8f6', 'd3e6ff'
+FERN = '1f5a4a', '3f8f5c', 'a5cf72'
+
+
+def lavender(x, y, count=16, spread=.34, z=0.):
     for _ in range(count):
         px, py = x+rnd.gauss(0, spread), y+rnd.gauss(0, spread*.45)
         tall = rnd.uniform(.34, .56)
-        tube(wood, [(px, py, 0), (px+rnd.uniform(-.05, .05), py, tall)], .01, '5d9a45', seg=5)
+        tube(wood, [(px, py, z), (px+rnd.uniform(-.05, .05), py, z+tall)], .01, '5d9a45', seg=5)
         for k in range(7):
-            ball(petals, (px+rnd.uniform(-.02, .02), py-.01, tall-.2+k*.045), (.034-.003*k, .034, .03), mix('8a6be0', 'c9b0ff', k/6), seg=8)
-    blades(grass, np.array([(x+rnd.gauss(0, spread), y+rnd.gauss(0, spread*.45), 0) for _ in range(count*9)]), .3, ('3c8038', '8ebf58'), .5, .1)
+            ball(petals, (px+rnd.uniform(-.02, .02), py-.01, z+tall-.2+k*.045), (.034-.003*k, .034, .03), mix('8a6be0', 'c9b0ff', k/6), seg=8)
+    blades(grass, np.array([(x+rnd.gauss(0, spread), y+rnd.gauss(0, spread*.45), z) for _ in range(count*9)]), .3, ('2f7a55', '7dbd6c'), .5, .1)
 
 
-def lantern(x, y):
-    lathe(solid, (x, y, 0), [(.17, 0, 'a99a86'), (.17, .1, 'd9ccb4'), (.06, .14, '8a5c3a'), (.045, 1.25, 'a5703f'), (.05, 1.3, 'a5703f')], seg=20)
-    lathe(solid, (x, y, 1.28), [(.13, 0, '7a4c30'), (.13, .04, '7a4c30')], seg=20)
-    ball(glow, (x, y, 1.48), (.115, .115, .16), 'ffd98a')
-    lathe(solid, (x, y, 1.62), [(.2, 0, '2f8f97'), (.17, .05, '43a9ae'), (.04, .2, '6cc6c4'), (.01, .24, '6cc6c4')], seg=20)
-    for i in range(4):
-        a = m.pi/4+i*m.pi/2
-        tube(wood, [(x+.125*m.cos(a), y+.125*m.sin(a), 1.3), (x+.125*m.cos(a), y+.125*m.sin(a), 1.64)], .013, '7a4c30', seg=6)
+def slab(pile, inner, outer, a0, a1, low, top, tone, bevel=.02, seg=8):
+    """One curved paving stone with a soft edge."""
+    steps = np.linspace(a0, a1, seg)
+    sheet = [np.stack([r*np.cos(steps), r*np.sin(steps), np.full(seg, z)], -1) for r, z in (
+        (inner, low), (inner, top-bevel*.6), (inner+bevel, top), (outer-bevel, top), (outer, top-bevel*.6), (outer, low))]
+    faces = [list(map(int, f)) for f in grid(6, seg, False)]+[[k*seg for k in range(6)], [k*seg+seg-1 for k in range(6)]]
+    pile.add(np.concatenate(sheet), faces, tone)
+
+
+def ring(inner, outer, low, top, color, pile=None, seg=160, part=None):
+    """A band around the plaza, gold unless told otherwise. part draws it only between two angles."""
+    if part:
+        slab(pile or metal, inner, outer, *part, low, top, color, .01, seg)
+        return
+    lathe(pile or metal, (0, 0, 0), [(outer, low, color), (outer, top-.01, color), (outer-.012, top, color), (inner+.012, top, color), (inner, top-.01, color), (inner, low, color)], seg=seg)
+
+
+def bloom(x, y, z, r, tones, count=150):
+    """A hydrangea: a ball of small flowers with a few leaves under it."""
+    d = rng.normal(size=(count, 3))
+    d[:, 1] = -np.abs(d[:, 1])*.9+.25*d[:, 1]
+    d /= np.linalg.norm(d, axis=1, keepdims=True)
+    ball(petals, (x, y, z), r*.9, tones[0], seg=16)
+    for n in d:
+        lit = float(np.clip(n@SUN*.5+.5+rnd.uniform(-.12, .12), 0, 1))
+        tone = mix(tones[0], tones[1], min(1, lit*1.7)) if lit < .58 else mix(tones[1], tones[2], (lit-.58)*2.4)
+        flower(petals, np.array((x, y, z))+n*r, tone, r*.2, rgb(tones[2]), 4)
+    a = rng.uniform(0, 2*m.pi, 26)
+    blades(grass, np.stack([x+r*.8*np.cos(a), y+r*.5*np.sin(a), np.full(26, z-r*.75)], -1), r*.95, (FERN[0], FERN[1]), 1.1, .3)
+
+
+def lamp(x, y, z, size=1.):
+    """A lantern of gold and glass."""
+    k = size
+    lathe(metal, (x, y, z), [(.1*k, 0, GOLD), (.1*k, .03*k, GOLD), (.13*k, .05*k, GOLD), (.13*k, .08*k, GOLD), (.01, .08*k, GOLD)], seg=6)
+    ball(glow, (x, y, z+.22*k), (.075*k, .075*k, .115*k), 'ffc46a', seg=16)
+    for i in range(6):
+        a = i*m.pi/3
+        tube(metal, [(x+.12*k*m.cos(a), y+.12*k*m.sin(a), z+.07*k), (x+.12*k*m.cos(a), y+.12*k*m.sin(a), z+.38*k)], .011*k, GOLD, seg=6)
+    lathe(metal, (x, y, z+.38*k), [(.16*k, 0, GOLD), (.15*k, .03*k, GOLD), (.09*k, .1*k, GOLD), (.03*k, .15*k, GOLD), (.035*k, .19*k, GOLD), (.004, .27*k, GOLD)], seg=6)
+    bpy.ops.object.light_add(type='POINT', location=(x, y-.2, z+.22*k))
+    bpy.context.object.data.energy, bpy.context.object.data.color, bpy.context.object.data.shadow_soft_size = 16*k*k, (1, .62, .26), .15
+
+
+def star(points, long, short, z, tall, colors, pile, turn=0.):
+    """An inlaid star, each ray cut along its middle."""
+    for i in range(points):
+        a = turn+i*2*m.pi/points
+        tip = np.array((long*m.cos(a), long*m.sin(a), z))
+        top = np.array((0, 0, z+tall))
+        for s, tone in ((-1, colors[0]), (1, colors[1])):
+            b = a+s*m.pi/points
+            side = np.array((short*m.cos(b), short*m.sin(b), z))
+            pile.add([top, tip, side] if s > 0 else [top, side, tip], [[0, 1, 2]], tone)
+
+
+def dais(z=0., steps=True):
+    """The round floor the players stand on: marble, gold and a star of lapis."""
+    lathe(paving, (0, 0, z), [(2.58, -.4, MARBLE[0]), (2.58, .05, MARBLE[1]), (.01, .05, MARBLE[1])], seg=160)
+    ring(2.5, 2.62, z-.02, z+.105, GOLD)
+    for i in range(24):
+        a = i*m.pi/12
+        slab(paving, 1.93, 2.49, a+.008, a+m.pi/12-.008, z, z+.095, mix('e7d9f2', 'fff8f0', rnd.random()), seg=12)
+    ring(1.87, 1.93, z, z+.1, GOLD)
+    ring(1.45, 1.87, z, z+.085, '2b2f8f', enamel)
+    for i in range(16):
+        a = i*m.pi/8
+        c, r = np.array((1.66*m.cos(a), 1.66*m.sin(a), z+.088)), .1 if i % 2 else .16
+        corners = [c+np.array((r*k*m.cos(b+a), r*k*m.sin(b+a), 0)) for b, k in ((j*m.pi/4, 1 if j % 2 == 0 else .3) for j in range(8))]
+        (rune if i % 2 == 0 else metal).add([*corners, c+np.array((0, 0, .006))], [[8, j, (j+1) % 8] for j in range(8)], '86f4ff' if i % 2 == 0 else GOLD)
+    ring(1.39, 1.45, z, z+.1, GOLD)
+    ring(.01, 1.39, z, z+.088, 'f7ecf6', paving)
+    star(8, 1.02, .3, z+.09, .012, ('5aa7e8', 'b9e6ff'), enamel, m.pi/8)
+    star(4, 1.34, .32, z+.094, .02, ('e39a2e', 'ffe28f'), metal, m.pi/2)
+    ring(.17, .22, z, z+.12, GOLD)
+    ball(rune, (0, 0, z+.1), (.17, .17, .03), 'b8fbff', seg=32)
+    if steps:
+        for r, top in ((3.0, -.03), (3.38, -.16)):
+            ring(r-.05, r, z-.4, z+top+.012, GOLD)
+            for i in range(32):
+                a = i*m.pi/16
+                slab(paving, r-.5, r-.05, a+.005, a+m.pi/16-.005, z-.4, z+top, mix('ded0ec', 'fff5ee', rnd.random()), seg=8)
 
 
 def terrace():
-    """A lawn on the edge of the clouds with the round plaza the players stand on.
-    One picture width is 16 units. The plaza is centred on the origin."""
-    half = 8.6
+    """A marble terrace above the clouds at sunset, with the round floor the players stand on.
+    One picture width is 16 units. The floor is centred on the origin."""
+    dais()
+    # A ring of shining water with lotus on it
+    lathe(water, (0, 0, 0), [(4.2, -.31, '2c7fd0'), (3.95, -.31, '48b4e6'), (3.6, -.31, '7fe3f2'), (3.38, -.31, 'b9fbff')], seg=160)
+    ring(4.18, 4.3, -.5, -.2, GOLD)
+    for i in range(70):
+        a, r = rnd.uniform(0, 2*m.pi), rnd.uniform(3.5, 4.1)
+        ball(rune, (r*m.cos(a), r*m.sin(a), -.3), (.035*rnd.uniform(.5, 1.3), .02, .006), 'd9ffff', seg=8)
+    for a in (.42, .9, 2.35, 2.75, 3.55, 5.0, 5.75, 4.35):
+        x, y = 3.8*m.cos(a), 3.8*m.sin(a)
+        for dx, dy, r in ((.17, .05, .17), (-.18, -.04, .14)):
+            ball(solid, (x+dx, y+dy, -.295), (r, r, .012), '3f9f74', low='2a7a5c', seg=20)
+        for k, (n, out_, up) in enumerate(((8, .13, .05), (7, .09, .1), (5, .045, .13))):
+            for j in range(n):
+                b = j*2*m.pi/n+k*.4
+                ball(petals, (x+out_*m.cos(b), y+out_*m.sin(b), -.27+up), (.075, .035, .05), mix('ff8fc0', 'ffeef6', k/2.4), (0, -.5-.3*k, b), seg=10)
+        ball(glow, (x, y, -.14), .03, 'ffd070', seg=8)
+
+    # Marble floor in rings around the plaza, a gold line after every second one
+    radii = [4.3, 5.1, 5.9, 6.0, 6.95, 7.9, 8.0, 9.1, 10.3, 10.4, 11.8, 13.2]
+    for r0, r1 in zip(radii, radii[1:]):
+        if r1-r0 < .2:
+            high = m.asin(min(1, 4.5/r1))
+            ring(r0, r1, -.5, -.205, GOLD, seg=220, part=(-m.pi-high, high))
+            continue
+        n = int(2*m.pi*r0/1.25)
+        for i in range(n):
+            a = (i+.5*(int(r0*10) % 2))*2*m.pi/n
+            mid = (r0+r1)/2
+            if mid*m.sin(a) > 4.8 or abs(mid*m.cos(a)) > 9.4:
+                continue
+            slab(paving, r0+.006, r1-.006, a+.012/r0, a+2*m.pi/n-.012/r0, -.5, -.21, mix('c9b8e4', 'fff1ea', rnd.uniform(.1, 1)), seg=8)
 
     def far(x):
-        return 4.3-.018*x*x+.16*np.sin(x*.9+1)+.07*np.sin(x*2.3)
-    xs = np.linspace(-half, half, 260)
-    rings, paint = [], []
-    for t in np.linspace(0, 1, 90):
-        y = -9.5+(far(xs)+9.5)*t
-        z = .1*np.sin(xs*.7)*smooth(2.6, 5, np.hypot(xs, y*1.0))
-        rings.append(np.stack([xs, y, z], -1))
-        patch = np.array([noise.noise((px*.45, py*.6, 1))+.4*noise.noise((px*1.7, py*2.1, 5)) for px, py in zip(xs, y)])
-        paint.append(mix('64a538', 'a2cf4a', .48+patch*.7))
-    for drop, back in ((.12, .06), (.5, .02), (1.4, -.3)):
-        rings.append(np.stack([xs, far(xs)+back, np.full(len(xs), -drop)], -1))
-        paint.append(np.broadcast_to(rgb('4c8b32'), (len(xs), 3)))
-    lawn.add(np.concatenate(rings), grid(len(rings), len(xs), False), np.concatenate(paint))
+        return 4.75-.02*x*x
+    # Balustrade: pillars with lanterns, turned balusters between them
+    pillars = [(x, far(x)) for x in (-8.4, -6.6, -4.8, -3.0, 3.0, 4.8, 6.6, 8.4)]
+    for x, y in pillars:
+        box(stone, (x, y, .22), (.42, .42, .86), 'fdf0ec')
+        box(stone, (x, y, -.16), (.54, .54, .14), 'efe0ee')
+        box(metal, (x, y, .665), (.5, .5, .04), GOLD, soft=.12)
+        box(stone, (x, y, .72), (.52, .52, .07), 'fff6f0')
+        lamp(x, y, .76, 1.35)
+    spans = list(zip(pillars, pillars[1:]))
+    for (x, y), (x2, y2) in spans:
+        # The middle stays open: steps that lead out to the clouds, between two curved walls
+        if x == -3.0:
+            continue
+        for z, w, h in ((-.18, .3, .1), (.56, .32, .1)):
+            points = np.linspace((x+.2, y), (x2-.2, y2), 2)
+            mid = points.mean(0)
+            box(stone, (*mid, z), (abs(x2-x)-.3, w, h), 'fff4ee', (0, 0, m.atan2(y2-y, x2-x)), soft=.1)
+        box(metal, (*mid, .62), (abs(x2-x)-.3, .2, .025), GOLD, (0, 0, m.atan2(y2-y, x2-x)), soft=.1)
+        for k in range(6):
+            t = (k+.9)/6.8
+            lathe(stone, (x+(x2-x)*t, y+(y2-y)*t, -.12), [(.075, 0, 'f0e2f0'), (.05, .06, 'f6eaf2'), (.085, .22, 'fff6f0'), (.04, .45, 'f6eaf2'), (.07, .55, 'fff6f0'), (.07, .64, 'fff6f0')], seg=16)
+    box(stone, (0, far(0)+.1, -.24), (5.7, .5, .1), 'fff1ec', soft=.08)
+    box(metal, (0, far(0)-.13, -.18), (5.7, .05, .03), GOLD, soft=.08)
+    # Garlands of flowers over the balustrade
+    for (x, y), (x2, y2) in spans:
+        if x == -3.0:
+            continue
+        for k in range(26):
+            t = k/25
+            z = .62-.34*m.sin(m.pi*t)
+            at = (x+.2+(x2-x-.4)*t, y+(y2-y)*t-.2, z+rnd.uniform(-.05, .05))
+            flower(petals, at, rnd.choice(('ff9ec4', 'ffd9e8', 'c9a6ff', 'ffffff', 'ffb3a0')), rnd.uniform(.07, .11), 'ffd46a')
+        p = np.linspace((x+.2, y-.16, .6), (x2-.2, y2-.16, .6), 180)
+        p[:, 2] -= .34*np.sin(np.linspace(0, m.pi, 180))-rng.normal(size=180)*.04
+        blades(grass, p, .14, (FERN[0], FERN[2]), 1.3, .3, up=(0, -.6, .8))
 
-    # Plaza: a sand bed, three rings of paving and a mosaic ring in the island colours
-    lathe(solid, (0, 0, 0), [(2.62, -.05, 'b98d5a'), (2.62, .035, 'dcb980'), (2.5, .05, 'ecd3a0'), (.01, .05, 'ecd3a0')], seg=96)
-    ball(solid, (0, 0, .05), (.62, .62, .045), 'f7e7c6', square=.5, seg=48)
-    accents = 'f2836b', 'fff0d2', '55b9b4', 'fff0d2'
-    for inner, outer, count in ((.7, 1.16, 11), (1.22, 1.5, 28), (1.56, 2.02, 20), (2.08, 2.48, 26)):
-        for i in range(count):
-            a0, a1 = (i+.5*(count != 28))*2*m.pi/count, (i+1+.5*(count != 28))*2*m.pi/count
-            gap = .028/outer*1.2
-            tone = rgb(accents[i % 4]) if count == 28 else mix('e6d2ac', 'fff3da', rnd.random())
-            steps = np.linspace(a0+gap, a1-gap, 8)
-            top, low = .098+rnd.uniform(-.008, .008), .04
-            sheet = []
-            for r, z in ((inner, low), (inner, top-.012), (inner+.02, top), (outer-.02, top), (outer, top-.012), (outer, low)):
-                sheet.append(np.stack([r*np.cos(steps), r*np.sin(steps), np.full(8, z)], -1))
-            faces = [list(map(int, f)) for f in grid(6, 8, False)]+[[k*8 for k in range(6)], [k*8+7 for k in range(6)]]
-            shade = np.concatenate([np.tile(tone*(.72 if z == low else 1), (8, 1)) for _, z in ((0, low), (0, 1), (0, 1), (0, 1), (0, 1), (0, low))])
-            paving.add(np.concatenate(sheet), faces, shade)
-    # Stepping stones towards the islands on both sides
+    # Beds of flowers: low at the plaza, tall towards the sides
     for s in (-1, 1):
-        for i in range(8):
-            t = i/7
-            ball(solid, (s*(2.95+3.9*t), .5+2.6*t**1.3+.12*(-1)**i, .02), (.27, .24, .05), mix('d9c8a6', 'f7ead0', rnd.random()), low='a08c6c', square=.8, seg=20)
+        for x, y, r, tones in ((3.35, 3.75, .3, AZURE), (3.85, 3.95, .36, LILAC), (4.45, 3.75, .3, CORAL), (5.1, 3.7, .4, AZURE), (5.7, 3.45, .32, LILAC), (6.35, 3.35, .42, CORAL),
+                               (7.05, 3.0, .4, LILAC), (7.75, 2.75, .46, AZURE), (7.3, 2.3, .3, CORAL), (8.2, 2.1, .4, LILAC), (5.35, 3.05, .24, CORAL), (6.7, 2.55, .26, AZURE)):
+            bloom(s*x, y, r*.75-.2, r, tones, int(90+130*r))
+        lavender(s*4.6, 3.35, 14, .24, -.2)
+        lavender(s*6.1, 2.9, 14, .3, -.2)
+        lavender(s*7.9, 1.6, 14, .3, -.2)
+        crystals(s*2.72, 3.55, -.2, .95, AMETHYST if s < 0 else AQUA, 6)
+        crystals(s*5.0, 2.35, -.2, .6, AQUA if s < 0 else AMETHYST, 5)
+        crystals(s*8.1, .6, -.2, .8, AMETHYST if s < 0 else AQUA, 6)
+        for x, y in ((4.95, -1.5), (6.9, .9)):
+            box(stone, (s*x, y, 0), (.36, .36, .42), 'fff1ec')
+            box(metal, (s*x, y, .23), (.42, .42, .04), GOLD, soft=.12)
+            lamp(s*x, y, .25, 1.15)
+            flowers((s*(x+.02), y-.24, -.2), 'ffd9e8', 7, .22, .2, .075)
+        flowers((s*2.35, 3.2, -.2), 'ffffff', 8, .22, .24, .08)
+        flowers((s*5.6, .6, -.2), 'ffffff', 7, .25, .22, .08)
+        # Petals the wind left on the floor
+        for _ in range(26):
+            ball(petals, (s*rnd.uniform(4.4, 8.4), rnd.uniform(-6, 2.5), -.2), (.05, .03, .008), rnd.choice(('ffb3cf', 'ffe3ec')), (0, 0, rnd.uniform(0, 3)), seg=8)
 
-    # Lawn: denser towards the back, where the blades overlap
-    p = np.column_stack([rng.uniform(-half, half, 120000), rng.uniform(-9.4, 4.4, 120000)])
-    p = p[(p[:, 1] < far(p[:, 0])) & (np.hypot(p[:, 0], p[:, 1]) > 2.6)]
-    patch = np.array([noise.noise((x*.45, y*.6, 1)) for x, y in p])
-    for low, tones in ((True, ('66a63a', '8fc344')), (False, ('78b53f', 'aed452'))):
-        part = p[(patch < .02) == low]
-        blades(grass, np.column_stack([part, np.zeros(len(part))]), .13, tones, .6, .15)
-    edge = rng.uniform(-half, half, 5000)
-    blades(grass, np.column_stack([edge, far(edge)-rng.uniform(0, .15, 5000), np.zeros(5000)]), .22, ('6fae3b', 'b4d956'), .6, .12)
-    a = rng.uniform(0, 2*m.pi, 2600)
-    blades(grass, np.stack([2.64*np.cos(a), 2.64*np.sin(a), 0*a], -1), .16, ('5a9c34', 'a9d24c'), .7, .15)
 
-    # Planting: tall at the sides, low around the plaza so nothing hides the feet
+def podium():
+    """The round floor alone, for the three friends of the login page."""
+    dais(steps=False)
+    ring(2.95, 3.02, -.42, -.09, GOLD)
+    for i in range(32):
+        a = i*m.pi/16
+        slab(paving, 2.5, 2.95, a+.005, a+m.pi/16-.005, -.42, -.1, mix('ded0ec', 'fff5ee', rnd.random()), seg=8)
     for s in (-1, 1):
-        for x, y, r in ((7.6, 3.1, .85), (6.5, 3.5, .62), (8.3, 1.9, .8), (5.6, 3.75, .42)):
-            leaves(leaf, [((s*x, y, r*.45), (r, r*.7, r*.75)), ((s*(x-.5*r), y-.2, r*.25), (r*.6, r*.5, r*.5)), ((s*(x+.5*r), y-.25, r*.3), (r*.65, r*.5, r*.55))], int(7000*r), .13, GREEN)
-        for x, y, z in ((7.5, 2.45, .85), (7.1, 2.5, .45), (8.0, 2.3, .55), (7.85, 2.5, 1.05), (6.5, 3.05, .55), (6.2, 3.1, .3), (6.8, 3.05, .35), (8.2, 1.3, .7), (7.8, 1.35, .3)):
-            for dx, dz, tone in ((0, 0, 'ff7fa6'), (.12, .07, 'ffc1d3')):
-                flower(petals, (s*x+dx, y-.12, z+dz), tone, .125, 'ffe08a', 6)
-        fence([(s*(3.1+.62*i), far(s*(3.1+.62*i))-.35) for i in range(5)], tall=.62)
-        lantern(s*3.15, 1.75)
-        lavender(s*3.55, 1.45)
-        lavender(s*4.1, 1.75, 12)
-        flowers((s*2.8, 1.15, 0), 'ffffff', 7, .2, .24, .075)
-        flowers((s*2.98, -.75, 0), 'ff8fae' if s < 0 else 'ffcf45', 8, .24, .25, .085)
-        flowers((s*2.4, -1.75, 0), 'ffffff', 6, .22, .22, .075)
-        flowers((s*4.9, .3, 0), 'ffcf45' if s < 0 else 'ff8fae', 8, .3, .25, .085)
-        flowers((s*6.3, 1.4, 0), 'ffffff', 9, .35, .25, .085)
-        flowers((s*7.2, -1.1, 0), 'c79bff', 8, .35, .25, .085)
-        flowers((s*5.3, -2.4, 0), 'ffffff', 5, .3, .22, .075)
-        for x, y, r in ((2.78, -.2, .17), (3.05, -.05, .11), (4.6, 2.5, .24), (4.95, 2.4, .15), (6.9, .4, .22)):
-            ball(rock, (s*x, y, r*.35), (r*1.25, r, r*.8), mix('a7a39c', 'd3ccc0', rnd.random()), seg=9)
-    for x, color in ((-1.3, 'ff8fae'), (1.45, 'ffcf45'), (.2, 'ffffff'), (-2.2, 'ffffff'), (2.3, 'ff8fae')):
-        flowers((x, 3.55+rnd.uniform(-.2, .1), 0), color, 7, .3, .25, .085)
+        for x, y, r, tones in ((2.86, -.75, .26, LILAC), (3.1, -.25, .32, AZURE), (2.55, -1.25, .2, CORAL), (3.3, .3, .24, CORAL)):
+            bloom(s*x, y, -.12, r, tones, 110)
+        flowers((s*2.25, -1.85, -.35), 'ffffff', 7, .14, .2, .07)
+        crystals(s*2.75, .95, -.25, .75, AMETHYST if s < 0 else AQUA, 5)
+
+
+def atelier():
+    """The fitting room: a round stage in front of an arched window, velvet at the sides."""
+    dais(0)
+    ring(3.38, 13, -.6, -.36, 'b58ab0', shiny)
+    for i in range(30):
+        a = i*m.pi/15
+        slab(shiny, 3.4, 6.5, a+.004, a+m.pi/15-.004, -.5, -.3, mix('d7a9c4', 'f6d9df', .2+.6*(i % 2)), seg=8)
+    y = 3.6
+    # Wall with tall panels
+    box(stone, (0, y+.5, 4), (16, .3, 9.4), 'f6d6df', soft=.03)
+    for x in (-4.6, 4.6):
+        for z, h in ((3.6, 6.2),):
+            for dx, dz, w, t in ((-1.05, 0, .05, h), (1.05, 0, .05, h), (0, h/2, 2.15, .05), (0, -h/2, 2.15, .05)):
+                box(metal, (x+dx, y+.28, z+dz), (w, .06, t), GOLD, soft=.2)
+    box(stone, (0, y+.25, -.05), (16, .3, .5), 'fff0f0', soft=.06)
+    box(metal, (0, y+.2, .24), (16, .16, .06), GOLD, soft=.06)
+    # The arched window with an evening sky behind its panes
+    R, spring = 2.35, 3.7
+    view = bpy.data.meshes.new('View')
+    view.from_pydata([(-R, y+.3, .2), (R, y+.3, .2), (R, y+.3, 6.1), (-R, y+.3, 6.1)], [], [(0, 1, 2, 3)])
+    # The sky of the lobby, with the castle in the middle of the window
+    u = .26
+    for loop, at in zip(view.uv_layers.new().data, ((.5-u/2, .2), (.5+u/2, .2), (.5+u/2, .2+u*2*5.9/4.7), (.5-u/2, .2+u*2*5.9/4.7))):
+        loop.uv = at
+    mat = bpy.data.materials.new('View')
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    picture = nodes.new('ShaderNodeTexImage')
+    picture.image = bpy.data.images.load(str(Path(__file__).resolve().parents[1] / 'public/art/lobby-sky.webp'))
+    shader = nodes.get('Principled BSDF')
+    shader.inputs['Base Color'].default_value = (0, 0, 0, 1)
+    shader.inputs['Specular IOR Level'].default_value = 0
+    links.new(picture.outputs['Color'], shader.inputs['Emission Color'])
+    shader.inputs['Emission Strength'].default_value = .95
+    view.materials.append(mat)
+    bpy.context.scene.collection.objects.link(bpy.data.objects.new('View', view))
+    # The wall around the arch hides the corners of the picture
+    k = np.linspace(0, m.pi, 60)
+    corner = np.concatenate([np.stack([np.cos(k)*R, np.full(60, y+.2), spring+np.sin(k)*R], -1), np.stack([np.sign(np.cos(k))*np.minimum(4, np.abs(np.cos(k))*8), np.full(60, y+.2), np.full(60, 6.6)], -1)])
+    stone.add(corner, grid(2, 60, False), 'f6d6df')
+    frame = [(m.cos(k)*R, spring+m.sin(k)*R) for k in np.linspace(0, m.pi, 30)]
+    tube(metal, [(-R, y+.18, .2)]+[(x, y+.18, z) for x, z in frame[::-1]]+[(R, y+.18, .2)], .11, GOLD, seg=14)
+    for x in (-.78, .78):
+        tube(metal, [(x, y+.2, .2), (x, y+.2, 3), (x, y+.2, spring+m.sqrt(R*R-x*x))], .035, GOLD, seg=8)
+    for z in (1.9, spring):
+        tube(metal, [(-R, y+.2, z), (0, y+.2, z), (R, y+.2, z)], .035, GOLD, seg=8)
+    for k in range(1, 6):
+        b = k*m.pi/6
+        tube(metal, [(.62*m.cos(b), y+.2, spring+.62*m.sin(b)), (1.5*m.cos(b), y+.2, spring+1.5*m.sin(b)), (R*m.cos(b), y+.2, spring+R*m.sin(b))], .028, GOLD, seg=8)
+    tube(metal, [(.62*m.cos(b), y+.2, spring+.62*m.sin(b)) for b in np.linspace(0, m.pi, 14)], .028, GOLD, seg=8)
+    # Velvet curtains, gathered by a gold cord
+    for s in (-1, 1):
+        rows, tone = [], []
+        folds = np.linspace(0, 1, 160)
+        for t in np.linspace(0, 1, 60):
+            z = 7.6-7.75*t
+            pull = m.exp(-((z-1.9)/1.15)**2)
+            inside = 2.0+.9*pull-.45*max(0, (z-4)/3.6)
+            outside = 4.0-.35*pull
+            wave = np.sin(folds*34+1.2*np.sin(t*3))*(.13-.06*pull)+np.sin(folds*13+2)*.07
+            rows.append(np.stack([s*(inside+(outside-inside)*folds), y-.28+wave, np.full(160, z)], -1))
+            tone.append(mix('6b1f4f', 'e0588f', smooth(-.17, .17, -wave)*.9+.1))
+        sheet = grid(60, 160, False)
+        velvet.add(np.concatenate(rows), sheet if s < 0 else sheet[:, ::-1], np.concatenate(tone))
+        tube(metal, [(s*2.85, y-.52, 1.9), (s*3.25, y-.62, 1.78), (s*3.7, y-.5, 1.95)], .07, GOLD, seg=12)
+        for k in range(3):
+            ball(metal, (s*(2.95+.1*k), y-.64, 1.6-.16*k), (.07-.012*k, .07, .1), GOLD, seg=16)
+        # Flowers in a gold vase
+        x = s*3.05
+        lathe(metal, (x, 1.7, -.3), [(.26, 0, GOLD), (.26, .05, GOLD), (.1, .14, GOLD), (.12, .24, GOLD), (.3, .55, GOLD), (.24, .72, GOLD), (.3, .8, GOLD), (.2, .8, GOLD)], seg=40)
+        for dx, dy, dz, r, tones in ((0, -.1, .95, .3, CORAL), (-.28, 0, .85, .22, LILAC), (.28, 0, .85, .24, AZURE), (.05, .1, 1.3, .24, LILAC), (-.18, .05, 1.2, .2, CORAL)):
+            bloom(x+dx, 1.7+dy, dz-.3, r, tones, 130)
+        leaves(leaf, [((x, 1.85, .5), (.52, .3, .3))], 1300, .13, FERN)
+        flowers((x, 1.5, .45), 'ffffff', 9, .3, .3, .085)
+        # Wall lights
+        lamp(s*4.55, y-.05, 2.6, 1.6)
+    # A swag over the top and the chandelier
+    for k in range(5):
+        x0 = -4+k*1.6
+        rows, tone = [], []
+        u = np.linspace(0, 1, 40)
+        for t in np.linspace(0, 1, 26):
+            sag = np.sin(u*m.pi)*(.25+.75*t)
+            wave = m.sin(t*26)*.05
+            rows.append(np.stack([x0+1.6*u, np.full(40, y-.62+wave), 7.4-sag*1.05-.05*t], -1))
+            tone.append(np.broadcast_to(mix('7a2458', 'ee6c9d', .5-wave*9), (40, 3)))
+        velvet.add(np.concatenate(rows), grid(26, 40, False)[:, ::-1], np.concatenate(tone))
 
 
 def cone(at, radius, tall, low, top, seg=32):
@@ -1119,8 +1322,12 @@ FRAMES = {
     'loading': (960, 960, 5.5, 19, (0, 0, .13)),
     'gate': (480, 375, 3.6, 20, (0, 0, 1.0)),
     **{f'mark{i}': (200, 200, 2.75, 18, (0, 0, .98)) for i in range(8)},
-    'terrace': (1920, 640, 16, 22, (0, 0, 0)),
+    'terrace': (2560, 1024, 16, 22, (0, 0, 0)),
+    'podium': (900, 380, 7.2, 20, (0, 0, .02)),
+    'atelier': (1280, 1280, 8.2, 12, (0, 0, 3.2)),
 }
+# These three stand in the last light of the day.
+EVENING = 'terrace', 'podium', 'atelier'
 
 for name in names:
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -1132,7 +1339,12 @@ for name in names:
     water, glass, shine = Pile(.12, gloss=.5), Pile(.1, gloss=.4, alpha=.3), Pile(.2, True, .5, alpha=.45)
     rift = Pile(1, glow=.62)
     gem = Pile(.16, True, .28, gloss=.6)
-    PILES = lawn, grass, leaf, petals, pile_inner, rock, solid, wood, shiny, fluff, glow, paving, water, glass, shine, rift, gem
+    evening = name in EVENING
+    if evening:
+        paving, glow, water = Pile(.22, gloss=.25), Pile(.5, glow=3.2), Pile(.08, glow=.35, gloss=.6)
+    metal, enamel, stone = Pile(.3, gloss=.35, metal=.45), Pile(.2, gloss=.6), Pile(.45, gloss=.15)
+    rune, velvet = Pile(.5, glow=2.4), Pile(.7)
+    PILES = metal, enamel, stone, rune, velvet, lawn, grass, leaf, petals, pile_inner, rock, solid, wood, shiny, fluff, glow, paving, water, glass, shine, rift, gem
     globals()[name]()
     for pile in PILES:
         pile.build()
@@ -1144,12 +1356,12 @@ for name in names:
     cam.rotation_euler = (Vector(target)-cam.location).to_track_quat('-Z', 'Y').to_euler()
     cam.data.type, cam.data.ortho_scale, cam.data.clip_end = 'ORTHO', units, 200
     if name == 'terrace':
-        # The plaza sits at 55% of the height: hedges above, plain lawn below.
-        cam.data.shift_y = (.55-.5)*-high/wide*-1
+        # The plaza sits at 62% of the height: lanterns above, plain floor below.
+        cam.data.shift_y = (.625-.5)*high/wide
     scene.world = bpy.data.worlds.new('Sky')
-    scene.world.node_tree.nodes['Background'].inputs[0].default_value = (.62, .78, 1, 1)
-    scene.world.node_tree.nodes['Background'].inputs[1].default_value = .75
-    sun(2.7, (1, .9, .74), .12)
+    scene.world.node_tree.nodes['Background'].inputs[0].default_value = (.72, .6, 1, 1) if evening else (.62, .78, 1, 1)
+    scene.world.node_tree.nodes['Background'].inputs[1].default_value = .62 if evening else .75
+    sun(*((2.5, (1, .74, .52), .1) if evening else (2.7, (1, .9, .74), .12)))
     scene.render.engine = 'CYCLES'
     scene.cycles.samples, scene.cycles.use_denoising, scene.cycles.max_bounces = samples, True, 4
     scene.view_settings.view_transform = 'Standard'
@@ -1157,6 +1369,6 @@ for name in names:
     scene.render.resolution_x, scene.render.resolution_y = round(wide*scale), round(high*scale)
     scene.render.image_settings.file_format = 'WEBP'
     scene.render.image_settings.color_mode = 'RGBA'
-    scene.render.image_settings.quality = 52 if name == 'terrace' else 74
-    scene.render.filepath = str(out / ('lobby-terrace.webp' if name == 'terrace' else f'guard-{name}.webp' if name[:4] in ('gate', 'mark') else 'loading-island.webp' if name == 'loading' else f'isle-{name}.webp'))
+    scene.render.image_settings.quality = 74 if name == 'terrace' else 82 if evening else 74
+    scene.render.filepath = str(out / ('lobby-terrace.webp' if name == 'terrace' else f'{name}.webp' if evening else f'guard-{name}.webp' if name[:4] in ('gate', 'mark') else 'loading-island.webp' if name == 'loading' else f'isle-{name}.webp'))
     bpy.ops.render.render(write_still=True)

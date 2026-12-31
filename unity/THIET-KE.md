@@ -18,6 +18,8 @@ Viết lại Tổ Ấm bằng C# là viết lại khoảng 170 tệp, và từ �
 - `Rhythm.cs` cho trang các mốc thời gian đều như màn hình. Trên màn 120 Hz, câu trả lời của trang luôn được dùng ở hình thứ hai sau câu hỏi, nên chuyển động đều.
 - Luật chơi không chờ bút vẽ: canvas làm tranh cho cảnh 3D đi bằng `lend`, còn `getImageData` thì phải chờ. Unity nghe tin dài từng phần, cảnh 3D giữ hình cũ tới khi nghe xong (`mid` trong `Painter.cs`).
 - Canvas vẽ lại ở mọi hình (Tele) phải đặt `canvas.live=true` trước `getContext`. Nó do card đồ họa vẽ trên một ngữ cảnh OpenGL riêng, chung ảnh với Unity (`Chip.cs`), và hiện thẳng lên màn hình như một cảnh 3D (loại 5 trong `Glass.Spot`). Bộ xử lý mất gấp nhiều lần cho cùng một hình. App đóng giữa chừng hai lần khi vừa dùng cách này thì lần sau tự bỏ (`chip.tried`).
+- Hình trượt đều không ngừng (`animation` chỉ có `translate`, `linear`, `infinite`) trên canvas `live` do Unity tự đẩy (`drift` trong `move.js`, `Spot.At` trong `Glass.cs`), nên không đứng lại khi luật chơi đang bận.
+- `Shape.Patch` chỉ đổ lại lưới khi danh sách của góc đổi. Danh sách của từng bản sao (`InstancedBufferAttribute`) đi bằng ảnh số. Vật chưa hiện mà sắp cần thì báo trước bằng `renderer.ahead`, và màn chờ mở khi `renderer.behind` gần 0.
 - Mọi kiểu vẽ được vẽ thử một lần sau màn mở đầu (`Warm`), để máy không dịch shader giữa lúc chơi.
 
 `public/unity-view.js` đứng vào chỗ của `T.WebGLRenderer` khi có `anh3Unity`. Nó gửi cảnh một lần, sau đó chỉ gửi phần thay đổi.
@@ -36,7 +38,7 @@ Phải nhớ khi viết:
 - Hai nửa của một shader phải nối nhau bằng `layout(location=)` do `translate.mjs` đặt. Không có nó, màu, mùa và ánh sáng lẫn vào nhau mà không báo lỗi.
 - Kiểu tự sáng không phụ thuộc đèn, nên tên của nó không kèm số đèn (`programOf`).
 - Đường vẽ của Unity là `Pipe.cs`, nhỏ và riêng, không dùng URP.
-- Cảnh nào muốn Unity vẽ phải xin bằng `unity:true`: nhân vật ở sảnh, gương thời trang, Tổ Ấm, ba đảo, Sảnh Danh Vọng, chụp ảnh. Cảnh khác trong app vẽ bằng bộ xử lý nên chậm và thô.
+- Cảnh nào muốn Unity vẽ phải xin bằng `unity:true`: nhân vật ở sảnh, phòng tạo nhân vật, gương thời trang, Tổ Ấm, ba đảo, Sảnh Danh Vọng, chụp ảnh. Cảnh khác trong app vẽ bằng bộ xử lý nên chậm và thô.
 - Hình phản chiếu trên đồ bóng tính bằng bộ xử lý (`shine` trong `unity-view.js`), lệch dưới 2% so với three.js.
 - Bảng ghép ảnh `BatchedMesh` của đồ đạc gửi thành từng đoạn (`runs`), vị trí nằm trong ảnh số thực.
 - Vật vẽ hàng loạt (`InstancedMesh`) đọc vị trí từ ảnh số thực, 256 ô một hàng (`Shape.Wide`, `ACROSS` trong `translate.mjs`, `Shade.shader`). Không dùng `StructuredBuffer`: card Mali không cho vertex shader đọc, Unity sẽ tô hồng vật đó. Máy ảo cho đọc nên không lộ lỗi.
