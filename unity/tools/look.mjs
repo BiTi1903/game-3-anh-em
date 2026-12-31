@@ -11,7 +11,7 @@ localStorage.setItem('anh3.d1.local.v1',${JSON.stringify(JSON.stringify(save))})
 const told=setInterval(()=>{const l=find('#islandLoad');print('AT '+Math.round(__now()/1000)+' s, lobby '+!!find('#nest')+', '+(l?l.textContent.trim().slice(0,90):'open'))},5000);
 await until(()=>find('#nest')&&!find('#islandLoad'),240000);clearInterval(told);await wait(1500);
 const shut=async()=>{for(let i=0;i<3;i++){const c=[...document.querySelectorAll('.nestSheet [data-do=close],dialog[open] [data-close],.nsSheet [data-do=shut],.nsAsk [data-do=shut]')].filter(shows);if(!c.length)break;c.at(-1).click();await wait(250)}};
-const home=async()=>{await tap('#nest');await until(()=>find('.nsDock button'),90000);await until(()=>!find('.nestDoor'),120000);await wait(2500);await shut();await wait(300)};
+const home=async()=>{await tap('#nest');await until(()=>find('.nsDock button'),90000);await until(()=>!find('.nestDoor'),120000);if(window.nestPen){nestPen.ease?.(0);nestPen.ease=()=>{}}await wait(2500);await shut();await wait(300)};
 const air=async(hour,sky,season,ms=2500)=>{const s=nestUI.scene;s.setAir({hour,sky,season},{now:true});s.flush();await wait(ms)};
 const isles=async(where,ms=3000)=>{await tap('#lobby [data-act=isles]');await wait(700);await tap('#hobbies [data-act='+where+']');await wait(ms)};
 const button=(q,text)=>[...document.querySelectorAll(q+' button')].filter(b=>b.textContent.trim().startsWith(text)&&shows(b)).at(-1);
@@ -25,6 +25,8 @@ await tap('[data-do=extras]');await wait(500);await tap('[data-do=snap]');await 
 await air('toi','nang','ha');await shot('nha-toi');await air('sang','tuyet','dong');await shot('nha-tuyet');await air('chieu','mua','thu');await shot('nha-mua');
 // A room from near, first without what Rich.cs adds, then with it.
 {const s=nestUI.scene,{hero}=s;for(const [hour,name] of [['sang','ngay'],['toi','toi']]){await air(hour,'nang','ha');s.set({out:false,walls:'cut'});s.cam='free';s.frameAll({x:hero.x,z:hero.z,dist:9,pitch:.42,yaw:.6,now:true});for(const rich of [0,2]){nestPen.rich=rich;s.flush();await wait(1200);await shot('gan-'+name+(rich?'':'-cu'))}}
+ // The furniture and the garden from near: what nest-lux.js and nest-fine.js build.
+ nestPen.rich=0;await air('sang','nang','ha');for(const [name,id,dist,yaw] of [['ghe','royalsofa',9,.5],['ban','tableroyal',10,.7],['hoa','flowerround',10,.6],['cay','sakura',13,.5]]){const it=nestUI.home.items.find(q=>q.id===id);if(!it)continue;s.frameAll({x:it.x,z:it.z,dist,pitch:.4,yaw,now:true});s.flush();await wait(1500);await shot('gan-'+name)}
  s.set({out:true});s.frameWhole();for(const rich of [0,2]){nestPen.rich=rich;s.flush();await wait(1200);await shot('ngoai-toi'+(rich?'':'-cu'))}}
 {const s=nestUI.scene;s.setAir({hour:'sang',sky:'nang',season:'xuan'},{now:true});s.set({out:true});s.frameWhole();s.flush()}await wait(5000);await shot('nha-ngoai');
 {const s=nestUI.scene,gala=s.gala;s.gala=()=>{};s.setAir({hour:'toi',sky:'nang',season:'ha'},{now:true});gala([{here:true,kind:'phoenix',tint:1}]);s.viewStage();s.flush()}await wait(5000);await shot('tiec');
