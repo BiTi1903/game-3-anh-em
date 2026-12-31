@@ -11,6 +11,8 @@
  radial-gradient(ellipse 40% 26% at 96% 4%,#0b69b58a,transparent),
  linear-gradient(#35b9e2,#2098d6)}
 .skyChart:after{opacity:.6;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='120' fill='none' stroke='%23e8ffff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 30q8-7 16 0 8-7 16 0M112 18q6-5 12 0 6-5 12 0M78 72q8-7 16 0 8-7 16 0M150 88q6-5 12 0 6-5 12 0M24 104q6-5 12 0'/%3E%3C/svg%3E") 0 0/190px 120px}
+.skyChart .mapSea{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+.skyChart.alive:after{display:none}
 .skyChart svg{z-index:-1;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .skyChart svg+svg{display:none}
 #modal .skyFarm .skyChart button{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);background:none;box-shadow:none;border:none;padding:0;color:white}

@@ -2,6 +2,17 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 31/12/2026 · Vẽ lại Đảo Pet cho app Unity (PR 196)
+
+- Bốn đảo có bóng nắng thật: Pet, nhà, cây và mây đổ bóng theo một hướng nắng. Mỗi đảo một không khí riêng: Đồi Cỏ May buổi sáng, Đầm Vỏ Ốc nước trong, Nhà Lá Thu hoàng hôn có lá rơi, Đài Sao ban đêm có tinh vân (`moods` trong `island-air.js`).
+- Biển có sóng, chỗ nông chỗ sâu, bọt bám bờ và ánh lấp lánh. Thác có sương. Tán cây, thông, hoa, cỏ, lau, sen đung đưa theo gió. Cỏ và hoa của mỗi đảo gộp thành một khối vẽ (`island-meadow.js`).
+- Cá voi, thuyền, khinh khí cầu, tàu bay và chim vẽ lại, bay phía sau đảo nên không che nút.
+- Bản đồ bốn đảo có biển động, mây trôi và bóng mây (`cloud-map-sea.js`), một lệnh vẽ, dừng khi rời bản đồ. Ảnh đảo `haven-*` vẽ lại cho khớp.
+- Đủ hiệu ứng ở mức Cao, bớt ở mức Vừa. Mức Thấp và máy không có card đồ họa giữ nguyên hình cũ, không nặng thêm.
+- Mẫu đảo dựng sẵn nặng thêm khoảng 0,4 MB. Test `pet-islands` nâng giới hạn tam giác của hiệu ứng từ 8.000 và 20.000 lên 9.000 và 24.000 vì vật bay chi tiết hơn.
+- Luật chơi, giá, thưởng, mẫu Pet, mã Pet không đổi.
+- Chưa kiểm tra: điện thoại thật, nhất là số khung hình mỗi giây ở mức Cao.
+
 ## 31/12/2026 · App Unity có đủ ba đảo, Tele do card đồ họa vẽ (PR 193)
 
 - App mở Đảo Mây, Đảo Pet, Đảo San Hô với cùng luật chơi và giao diện như bản web. Đảo, bể cá, Sảnh Danh Vọng, chụp một mình và phòng ảnh đều do Unity vẽ. Ảnh của ba đảo nằm sẵn trong app.

@@ -1,11 +1,14 @@
 import * as T from './three.module.min.js';
 import {group} from './models.js';
 import {clay,clayLook,grade,place,tilt} from './clay.js';
-import {soilLook} from './clay-looks.js';
+import {catcher,soilLook} from './clay-looks.js';
 import {assemble,decode} from './model-pack.js';
 import {flourish} from './island-ranks.js';
 import {grand} from './island-grand.js';
 import {realm,groundAt} from './island-realm.js';
+import {seaLook,skyLook,wobble} from './island-air.js';
+export {wobble};
+import {meadow} from './island-meadow.js';
 
 const tau=Math.PI*2,sides=[-1,1];
 const gold=0xffbf47,cream=0xfff1c9,bark=0x8f4c2c,barkLight=0xc27a45;
@@ -22,13 +25,13 @@ const leaves=[
  [[0x4a3a9c,0xb59aff],[0x5a3f9e,0xd6a4ff],[0x3b3a96,0x8fa4ff]]
 ];
 const needles=[[0x125c40,0x5dbb4c],null,null,[0x342c74,0xa088f2]];
-export const wobble=a=>1+.011*Math.sin(3*a+.8)+.011*Math.sin(5*a+2.1)+.006*Math.sin(11*a);
 
 // Paint the atlas onto the horizontal surfaces. Keep the paint and shore
 // geometry in world space when the camera rotates, even on the CPU path.
 // The kit keeps the finished pictures, so an island can paint them one frame
 // before it places the ground.
-export function shoreArt(kit,index,atlas,afloat=false){
+// `alive`: the sea or the sky comes from island-air.js, so only the ground is painted.
+export function shoreArt(kit,index,atlas,afloat=false,alive=false){
  const night=index===3,lagoon=index===1,land=lands[index];
  const width=atlas?.naturalWidth??atlas?.width,height=atlas?.naturalHeight??atlas?.height;
  const ready=width>0,key=index+'-'+ready;
@@ -48,6 +51,7 @@ export function shoreArt(kit,index,atlas,afloat=false){
   wash(320,390,300,night?'#cdbbff70':lagoon?'#d6fff06b':'#fff6a86b');
   for(const [x,y,r] of [[320,110,190],[120,170,130],[520,170,130]])wash(x,y,r,night?'#241a6066':lagoon?'#0a6f9c4a':'#1f5a2f4d')
  });
+ if(alive)return {turf};
  if(afloat)return {turf,...skyArt(kit,index)};
  const ocean=kit.tex('tide'+key,1024,1024,g=>{
   g.fillStyle=night?'#2b4a92':lagoon?'#1f9ddb':'#2fb4dc';g.fillRect(0,0,1024,1024);
@@ -125,8 +129,10 @@ function skyArt(kit,index){
  });
  return {ocean,deepWater,high}
 }
-function shore(parent,kit,index,rx,rz,atlas,afloat){
- const {turf,ocean,deepWater,high}=shoreArt(kit,index,atlas,afloat);
+// Round land in the water besides the island: [x, z, radius], see islandModel() and grand().
+const reefs=(rank,rx)=>[[rx*.72,6.9,1.2],...rank>2?[[rx*.88,-4.35,1.12]]:[[rx*.6,-6.8,.68]],...rank>3?[[-rx*.88,-4.35,1.12]]:[[-rx*.52,-6.5,.6]],...rank>2?[[rx*.6,-6.8,.68]]:[]];
+function shore(parent,kit,index,rx,rz,atlas,rank,alive){
+ const afloat=rank>4,{turf,ocean,deepWater,high}=shoreArt(kit,index,atlas,afloat,!!alive);
  const top=new T.CircleGeometry(1,64),uv=top.attributes.uv,spots=top.attributes.position;
  for(let i=1;i<spots.count;i++){
   const a=Math.atan2(spots.getX(i),-spots.getY(i)),r=.955*wobble(a);
@@ -134,10 +140,19 @@ function shore(parent,kit,index,rx,rz,atlas,afloat){
   uv.setXY(i,.5+spots.getX(i)*.48,.5+spots.getY(i)*.48)
  }
  const ground=kit.flat(parent,0,.012,0,1,1,turf,true);
- ground.material=soilLook(turf);ground.geometry=top;ground.scale.set(rx,rz,1);
+ ground.material=soilLook(turf,alive&&index===1);ground.geometry=top;ground.scale.set(rx,rz,1);
  // The sky lies far below, moved back so that it stays behind the island.
  const low=afloat?-4.2:-.554,far=afloat?-4.7:0;
- kit.flat(parent,0,low,far,rx*6,rz*9.3,ocean,true);
+ const plain=map=>kit.flat(parent,0,low,far,rx*6,rz*9.3,map,true);
+ if(alive?.shade){const floor=new T.Mesh(top,catcher(alive.shade));floor.name='catch';floor.rotation.x=-Math.PI/2;floor.position.y=.0145;floor.scale.copy(ground.scale);floor.receiveShadow=true;floor.renderOrder=-1;floor.userData.still=false;parent.add(floor)}
+ // Drawn after the island and before the unseen block of island-travel.js, so that no dot
+ // of the sea is worked out where land covers it.
+ if(alive){
+  const air=afloat?skyLook(index):seaLook(index,rx,rz,reefs(rank,rx)),wall=new T.PlaneGeometry(1,1);
+  const put=(x,y,z,w,h,flat)=>{const m=new T.Mesh(wall,air);m.name='air';m.userData.still=false;m.position.set(x,y,z);m.scale.set(w,h,1);if(flat)m.rotation.x=-Math.PI/2;m.renderOrder=.5;parent.add(m)};
+  put(0,low,far,rx*12,rz*9.3,true);put(0,low-10,far+rz*4.64,rx*12,20);if(afloat)put(0,low+10,far-rz*4.64,rx*12,20);return
+ }
+ plain(ocean);
  const skirt=kit.flat(parent,0,low-10,far+rz*4.64,rx*12,20,deepWater);
  skirt.rotation.x=0;
  if(high)kit.flat(parent,0,low+10,far-rz*4.64,rx*12,20,high).rotation.x=0;
@@ -168,6 +183,12 @@ export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
  const island=new T.Group(),solid=clay(q),light=clay(q),shadows=[];
  // One lump for each stuff of clay-looks.js, so every kind is one draw call.
  const leaf=clay(q),stone=clay(q,true),tile=clay(q,true),gild=clay(q),rail=clay(q,true),puff=clay(q,false,true),cliff=clay(q),fall=clay(q,true),stuff={leaf,stone,tile,gild,rail,puff,cliff,fall};
+ // Larger screens and the app show single leaves on every crown and fir.
+ if(!lightweight){
+  const {crown,skirt}=leaf;
+  leaf.crown=(puffs,low,high,m,seg)=>{crown(puffs,low,high,m,seg);leaf.foliage(puffs,low,high,m)};
+  leaf.skirt=(y,h,r,top,color,m,lobes=9,...more)=>{skirt(y,h,r,top,color,m,lobes,...more);leaf.needles(y,h,r,color,m,lobes)}
+ }
  let seed=47+index;
  const rand=()=>((seed=seed*16807%2147483647)/2147483647);
  const pick=list=>list[Math.floor(rand()*list.length)];
@@ -508,7 +529,8 @@ export function islandModel(index,rx,rz,rank=1,lightweight=false,bare=false){
 }
 
 // `file` is a model prepared by the build. Without it the island is built here.
-export function buildIsland(parent,kit,index,rx=4,rz=3.3,rank=1,atlas,lightweight=false,file){
+// `alive`: {share, stops} for the moving sea, sky and meadow. Without it all of that is painted.
+export function buildIsland(parent,kit,index,rx=4,rz=3.3,rank=1,atlas,lightweight=false,file,alive){
  let island;
  if(file&&atlas){
   const {narrow,wide}=islandSpan(rank);
@@ -519,11 +541,15 @@ export function buildIsland(parent,kit,index,rx=4,rz=3.3,rank=1,atlas,lightweigh
   // The contact shadows share the kit's soft blot.
   const blot=kit.shade(new T.Group(),0,0,0,1).material;
   for(const m of island.children)if(m.material?.name==='shade'){m.material.dispose();m.material=blot;m.userData.blot=true}
-  shore(island,kit,index,rx,rz,atlas,rank>4)
+  shore(island,kit,index,rx,rz,atlas,rank,alive);
+  if(alive&&alive.share)island.add(meadow(index,rank,rx,rz,alive.share,alive.stops))
  }
  const [surf,boat,rotor,pearl]=['surf','boat','rotor','pearl'].map(name=>island.getObjectByName(name)),high=pearl?.position.y;
  // Moving parts leave no shadow, see castLight().
  for(const part of [surf,boat,rotor,pearl])part?.traverse(m=>{m.userData.still=false});
+ // The living sea has foam of its own, and no boat sails on clouds.
+ if(alive&&surf)surf.visible=false;
+ if(alive&&rank>4)boat.visible=false;
  return {island,animate(t){
   if(surf){
    const wave=1+.012*Math.sin(t*1.54);

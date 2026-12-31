@@ -9,6 +9,7 @@ const petBox=100;
 
 export function islandResidents(app){
  const {view,small,detail,weak,pacing,actors,distant,shadowMatrix,point,screenMatrix,move,wakeRig}=app;
+ const cast=m=>{if(m.isMesh)m.castShadow=!m.material.transparent&&m.name!=='aura'};
  // Pick the next walk: a nap, a visit to a house or a game with a friend.
  function wander(a,now,chosen){
   const {homeX,homeZ,radius}=a;
@@ -138,6 +139,7 @@ export function islandResidents(app){
    rig.animate(reduced&&!responding?0:t+(a.shift||0));
    a.nextPose=now+80
   }
+  if(app.shades&&(a.casts!==a.rig||a.castsStill!==a.proxy)){a.casts=a.rig;a.castsStill=a.proxy;for(const part of [a.rig,a.proxy])part?.traverse(cast)}
   if(a.aura){
    a.aura.burst(responding&&!reduced?1-(a.reactUntil-now)/(a.reactFor||1400):0);
    // Now and then one of them dances for itself.
