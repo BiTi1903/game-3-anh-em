@@ -10,7 +10,7 @@ let restyle=new Set(),below=new Set(),asked=new Set(),fresh=true,held=true,busy=
 export const top=[];           // dialogs above everything
 export let painted=0;
 const dirtyPaint=new Set();
-export const events={moved(){},repaint(){},seen(){return false;}};
+export const events={moved(){},repaint(){},placed(){},seen(){return false;}};
 const live=el=>el.isConnected;
 
 // ---- what a change means

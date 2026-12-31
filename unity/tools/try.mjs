@@ -16,7 +16,7 @@ let server;if(!live){server=spawn(process.execPath,['server.mjs'],{env:{...proce
 if(!live){const {WebSocketServer}=await import('ws');new WebSocketServer({port:8138,handleProtocols:k=>[...k][0]}).on('connection',c=>c.on('message',(d,b)=>c.send(d,{binary:b})))}
 const log=spawn('adb',['logcat','-v','raw','-s','Unity:*']),end=(ok,why)=>{console.log(why);log.kill();server?.kill();process.stdout.write('\n',()=>process.exit(ok?0:1))};let bad=0;
 if(live){await wait(60000);await shot('0-mo');adb('shell','input','tap','270','600');await wait(5000);await shot('0-cham')}
-setTimeout(()=>shot('het-gio').then(()=>{const on=!!String(adb('shell','pidof vn.biti1903.daobian.unity || true')).trim();end(live&&on,!live?'The steps took too long':on?'LIVE OK':'The app is gone')}),live?1000:1500000);
+setTimeout(()=>shot('het-gio').then(()=>{const on=!!String(adb('shell','pidof vn.biti1903.daobian.unity || true')).trim();end(live&&on,!live?'The steps took too long':on?'LIVE OK':'The app is gone')}),live?1000:2700000);
 let turned='0';
 for await(const line of createInterface({input:log.stdout})){
  if(line.trim())console.log('  ',line.slice(0,700));if(/Exception|GAME .*Error/.test(line)&&bad++>60)end(false,'Too many errors');

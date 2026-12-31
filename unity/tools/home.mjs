@@ -18,3 +18,12 @@ export function homeSave(level,plan='hoanggia',every=null){
  }
  return {hero:0,name:'Bé Mây',xp:9000,coins:900000,gems:9000,graphics:'detail',nest:{start:0,level,plan:encode(h),own:placed(h),guide:[...lessons]}}
 }
+// The same player with the three islands far along: `nursery` holds the pets, an island each has a rank of its own.
+export function islesSave(level=9){
+ const now=Date.parse('2026-06-10T03:00:00Z'),pets=Array.from({length:42},(_,i)=>i+1),growing=crop=>({crop,ready:now+4e5,start:now-6e4}),ripe=crop=>({crop,ready:now-1e3,start:now-6e5});
+ const farm={nursery:2,hatched:pets,helper:1,fed:Object.fromEntries(pets.map(i=>[i,26+i%3*20])),tutorial:true,harvests:400,opened:3,stars:210,food:150,foodRule:1,barn:5,stock:[16,16,16,16,16,16],seeds:3,plots:[growing(2),ripe(3),null,ripe(1),null,null,growing(2),null,null],
+  lodges:[2,3,4,5].map(rank=>({rank,start:now-6e5}))};
+ const aquarium={version:2,fish:[0,1,2,3,4,20,28,30,33].map((id,key)=>({key,id,meals:15,fed:0})),rank:4,pearls:1460,shells:60,decor:[0,1,3,4,6,7].map((type,i)=>({type,rank:1+i%3,x:-.8+i*.32,z:i%3-1})),
+  rations:{rule:2,free:5,stock:[3,3,3,3],at:now,day:Math.floor((now+7*3600000)/86400000),claimed:1,done:[3,2,0]}};
+ return {...homeSave(level),islandSeason:1,xp:20000,farm,aquarium}
+}

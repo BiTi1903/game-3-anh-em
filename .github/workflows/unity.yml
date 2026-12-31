@@ -35,7 +35,7 @@ jobs:
     needs: what
     if: needs.what.outputs.again != 'yes'
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 50
     strategy:
       matrix:
         include:
@@ -44,6 +44,12 @@ jobs:
           - { name: look-3, run: yard2 low }
           - { name: look-4, run: friends0 friends1 }
           - { name: look-5, run: lowFriends }
+          - { name: look-6, run: isle0 isle1 }
+          - { name: look-7, run: isle2 isle3 }
+          - { name: look-8, run: sea0 sea1 lowSea }
+          - { name: look-9, run: fame shots }
+          - { name: look-10, run: lowIsles }
+          - { name: look-11, run: lowFame }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -212,7 +218,7 @@ jobs:
       # The app for players plays on the released server.
       LIVE: ${{ needs.what.outputs.again != 'yes' && needs.build.outputs.made == 'true' && 'live' || '' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

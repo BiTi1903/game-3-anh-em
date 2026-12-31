@@ -134,7 +134,8 @@ export function habitatScene(user){
   const next=[view.area,view.rx,view.rz,view.host.dataset.rank,!!atlas.image,JSON.stringify(view.structures)].join('/');
   if(view.key!==next)app.changeLand(next);
   const split=view.count>3?Math.ceil(view.count/2):0;
-  const bake=renderer.cpu||small||view.count>=5&&!detail||view.scale<1;
+  // Unity keeps the ground itself, so it is drawn with the pets.
+  const bake=!renderer.isUnity&&(renderer.cpu||small||view.count>=5&&!detail||view.scale<1);
   if(bake!==view.bakeLand)view.rebuild=true;
   view.bakeLand=bake;
   if(!view.bakeLand){

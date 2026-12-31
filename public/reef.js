@@ -15,7 +15,7 @@ import {habits,nextLeg,wish} from './reef-swim.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
- const renderer=surfaceLease?.acquire(225000)??rendererFor(canvas,true,{antialias:!constrained(),pixelLimit:225000});
+ const renderer=surfaceLease?.acquire(225000)??rendererFor(canvas,true,{antialias:!constrained(),pixelLimit:225000,unity:true});
  const gate=frameGate(renderer);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const small=constrained()||renderer.cpu;

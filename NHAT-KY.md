@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 31/12/2026 · App Unity có đủ ba đảo, Tele do card đồ họa vẽ (PR 193)
+
+- App mở Đảo Mây, Đảo Pet, Đảo San Hô với cùng luật chơi và giao diện như bản web. Đảo, bể cá, Sảnh Danh Vọng, chụp một mình và phòng ảnh đều do Unity vẽ. Ảnh của ba đảo nằm sẵn trong app.
+- Đã so từng nút, chữ và vị trí với Chrome ở 65 màn của ba đảo và khoảng 140 màn ở sảnh, Cài đặt, Thời trang, Tổ Ấm, cả dọc và ngang, rồi sửa các chỗ lệch trong `unity/page`.
+- Tele ở Tổ Ấm khựng vì hiệu ứng là tranh vẽ lại cả màn hình ở mỗi hình, bằng bộ xử lý. Giờ canvas có `live=true` do card đồ họa vẽ ở một chỗ riêng cạnh Unity (`Chip.cs`) và đặt thẳng lên màn hình, không tô lại các ô của trang. Đo trên máy tính không có card đồ họa: bút vẽ mất cho mỗi hình của Phượng Hoàng từ 186 ms xuống 44 ms, Cửu Vĩ Hồ từ 175 ms xuống 28 ms, và hình giống như cũ. Máy không làm được thì vẽ như cũ.
+- Tranh của bộ Tele đang dùng được vẽ sẵn sau màn tải khi vào nhà, cho cả bản web.
+- Chưa kiểm tra: điện thoại thật.
+
 ## 31/12/2026 · App Unity hết khựng khi chạm và vuốt (PR 192)
 
 - Mỗi lần chạm, app tính lại kiểu dáng của cả trang, khoảng 160 ms một lần. Giờ chỉ những phần tử có luật CSS thật sự đổi theo cú chạm mới được tính lại (`spots` trong `unity/page/select.js`). Giá trị như `--drawer` truyền xuống cả cây mà không bắt mọi phần tử tính lại (`carried` trong `style.js`).

@@ -6,10 +6,17 @@ using SkiaSharp;
 // Draws what the page asks for, word by word from a list of numbers (see unity/page/pen.js for the writing side).
 // A sheet is a picture that can be drawn on: a canvas of the game or a piece of the page.
 public sealed unsafe class Brush : IDisposable {
-    public sealed class Sheet { public SKBitmap pixels; public SKCanvas canvas; public int width, height, version; public SKImage picture; public volatile int pictured = -1;
-        public Sheet(int w, int h) { width = w; height = h; pixels = new SKBitmap(new SKImageInfo(Math.Max(1, w), Math.Max(1, h), SKColorType.Rgba8888, SKAlphaType.Premul)); pixels.Erase(SKColors.Transparent); canvas = new SKCanvas(pixels); }
-        public SKImage Picture() { if (pictured != version || picture == null) lock (this) if (pictured != version || picture == null) { picture?.Dispose(); canvas.Flush(); picture = SKImage.FromPixels(pixels.Info, pixels.GetPixels(), pixels.RowBytes); pictured = version; } return picture; }
-        public void Free() { picture?.Dispose(); canvas.Dispose(); pixels.Dispose(); } }
+    // `paper` is there when the graphics chip draws it (Chip.cs), otherwise the dots lie in `pixels`.
+    public sealed class Sheet { public SKBitmap pixels; public SKSurface paper; public SKCanvas canvas; public int width, height, version, given = -1; public bool live; public SKImage picture; public volatile int pictured = -1;
+        public Sheet(int w, int h, Chip chip = null) { width = w; height = h; if (chip != null) { paper = chip.Paper(Math.Max(1, w), Math.Max(1, h)); if (paper != null) { canvas = paper.Canvas; canvas.Clear(SKColors.Transparent); return; } } pixels = new SKBitmap(new SKImageInfo(Math.Max(1, w), Math.Max(1, h), SKColorType.Rgba8888, SKAlphaType.Premul)); pixels.Erase(SKColors.Transparent); canvas = new SKCanvas(pixels); }
+        public SKImage Picture() { if (pictured != version || picture == null) lock (this) if (pictured != version || picture == null) { picture?.Dispose(); if (paper != null) picture = paper.Snapshot(); else { canvas.Flush(); picture = SKImage.FromPixels(pixels.Info, pixels.GetPixels(), pixels.RowBytes); } pictured = version; } return picture; }
+        // The chip copies a picture somebody still holds before it draws on.
+        public void Touch() { version++; if (paper != null && picture != null) { picture.Dispose(); picture = null; } }
+        public void Free() { picture?.Dispose(); if (paper != null) paper.Dispose(); else { canvas.Dispose(); pixels.Dispose(); } } }
+    public Chip chip; public readonly List<int> freed = new List<int>();
+    Sheet New(int id, int w, int h, bool live) { if (sheets.TryGetValue(id, out var was)) was.Free(); return sheets[id] = new Sheet(w, h, live ? chip : null) { live = live, version = was == null ? 0 : was.version }; }
+    /** The chip is gone: what it drew is lost, and the processor goes on. */
+    public void Lose() { chip = null; foreach (var id in new List<int>(sheets.Keys)) { var s = sheets[id]; if (s.paper != null) { New(id, s.width, s.height, true); sheets[id].version++; } } }
     public readonly Dictionary<int, Sheet> sheets = new Dictionary<int, Sheet>();
     public readonly Letters letters; public readonly Func<int, int, SKImage> images; // the second number: how often made half as large
     public Brush(Letters l, Func<int, int, SKImage> i) { letters = l; images = i; }
@@ -102,14 +109,16 @@ public sealed unsafe class Brush : IDisposable {
         while (i < count) {
             var op = w[i++];
             switch (op) {
-                case 0: return;
-                case 1: { int id = w[i++], sw = w[i++], sh = w[i++]; if (!sheets.TryGetValue(id, out sheet) || sheet.width != sw || sheet.height != sh) { sheet?.Free(); sheets[id] = sheet = new Sheet(sw, sh); } c = sheet.canvas; sheet.version++; break; }
-                case 2: { var id = w[i++]; if (sheets.TryGetValue(id, out var old)) { old.Free(); sheets.Remove(id); } break; }
+                case 0: i = count; break;
+                case 1: { int id = w[i++], sw = w[i++], sh = w[i++]; if (!sheets.TryGetValue(id, out sheet) || sheet.width != sw || sheet.height != sh) { sheet = New(id, sw, sh, sheet != null && sheet.live); } c = sheet.canvas; sheet.Touch(); break; }
+                case 2: { var id = w[i++]; if (sheets.TryGetValue(id, out var old)) { if (old.live) freed.Add(id); old.Free(); sheets.Remove(id); } break; }
                 case 3: c.Save(); break;
                 case 4: c.Restore(); break;
                 case 5: { var m = Matrix(w + i); c.SetMatrix(in m); } i += 6; break;
                 case 6: c.Concat(Matrix(w + i)); i += 6; break;
                 case 7: c.RestoreToCount(1); c.ResetMatrix(); c.Clear(SKColors.Transparent); break;
+                case 8: { // from here on it changes in every picture
+                    var id = w[i++]; if (sheets.TryGetValue(id, out var s) && !s.live) { s.live = true; if (chip != null) { New(id, s.width, s.height, true); if (sheet == s) { sheet = sheets[id]; c = sheet.canvas; } } } break; }
                 case 10: Changed(); path.Reset(); open = false; break;
                 case 11: Changed(); path.MoveTo(F(w[i]), F(w[i + 1])); open = true; i += 2; break;
                 case 12: Changed(); if (open) path.LineTo(F(w[i]), F(w[i + 1])); else path.MoveTo(F(w[i]), F(w[i + 1])); open = true; i += 2; break;
@@ -160,7 +169,9 @@ public sealed unsafe class Brush : IDisposable {
                 case 63: { var r = new SKRect(F(w[i]), F(w[i + 1]), F(w[i]) + F(w[i + 2]), F(w[i + 1]) + F(w[i + 3])); i += 4; var p = Ready(line, c); p.Style = SKPaintStyle.Stroke; c.DrawRect(r, p); break; }
                 case 64: {
                     // plain pixels, straight onto the sheet
-                    int x = w[i++], y = w[i++], pw = w[i++], ph = w[i++]; var from = (byte*)(w + i); i += pw * ph; var to = (byte*)sheet.pixels.GetPixels(); var row = sheet.pixels.RowBytes;
+                    int x = w[i++], y = w[i++], pw = w[i++], ph = w[i++]; var from = (byte*)(w + i); i += pw * ph;
+                    if (sheet.paper != null) { using (var im = SKImage.FromPixelCopy(new SKImageInfo(pw, ph, SKColorType.Rgba8888, SKAlphaType.Unpremul), (IntPtr)from, pw * 4)) using (var p = new SKPaint { BlendMode = SKBlendMode.Src }) { c.Save(); c.ResetMatrix(); c.DrawImage(im, x, y, p); c.Restore(); } break; }
+                    var to = (byte*)sheet.pixels.GetPixels(); var row = sheet.pixels.RowBytes;
                     for (var r = Math.Max(0, -y); r < ph && y + r < sheet.height; r++) for (var k = Math.Max(0, -x); k < pw && x + k < sheet.width; k++) { var a = from + (r * pw + k) * 4; var b = to + (y + r) * row + (x + k) * 4; int al = a[3]; if (al == 255) *(int*)b = *(int*)a; else { b[0] = (byte)((a[0] * al + 127) / 255); b[1] = (byte)((a[1] * al + 127) / 255); b[2] = (byte)((a[2] * al + 127) / 255); b[3] = (byte)al; } }
                     sheet.pixels.NotifyPixelsChanged(); break;
                 }
@@ -182,6 +193,7 @@ public sealed unsafe class Brush : IDisposable {
                 default: throw new InvalidOperationException("brush " + op + " at " + (i - 1));
             }
         }
+        if (chip != null && sheet?.paper != null) chip.Go();
     }
     static void Grow(SKRoundRect r, float by) {
         if (by == 0) return; var b = r.Rect; var k = r.Radii; b.Inflate(by, by); if (b.Width < 0 || b.Height < 0) b = SKRect.Create(b.MidX, b.MidY, 0, 0);
@@ -190,6 +202,7 @@ public sealed unsafe class Brush : IDisposable {
 
     // Pixels of a sheet as the game reads them: colours not multiplied by how solid they are.
     public void Read(Sheet s, int x, int y, int w, int h, byte* into) {
+        if (s.paper != null) { new Span<byte>(into, w * h * 4).Clear(); s.paper.ReadPixels(new SKImageInfo(w, h, SKColorType.Rgba8888, SKAlphaType.Unpremul), (IntPtr)into, w * 4, x, y); return; }
         s.canvas.Flush(); var from = (byte*)s.pixels.GetPixels(); var row = s.pixels.RowBytes;
         for (var r = 0; r < h; r++) for (var k = 0; k < w; k++) { var b = into + (r * w + k) * 4; int px = x + k, py = y + r; if (px < 0 || py < 0 || px >= s.width || py >= s.height) { *(int*)b = 0; continue; } var a = from + py * row + px * 4; int al = a[3]; if (al == 255 || al == 0) *(int*)b = *(int*)a; else { b[0] = (byte)Math.Min(255, (a[0] * 255 + al / 2) / al); b[1] = (byte)Math.Min(255, (a[1] * 255 + al / 2) / al); b[2] = (byte)Math.Min(255, (a[2] * 255 + al / 2) / al); b[3] = (byte)al; } }
     }

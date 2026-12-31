@@ -4,6 +4,7 @@ import {animals,firstAnimal} from './sticker-book.js';
 import * as T from './three.module.min.js';
 import {studio,group,pi} from './models.js';
 import {rendererFor,software} from './render.js';
+import {printer} from './unity-view.js';
 import {unpackProp} from './dish-reward.js';
 import {hold,portraitMotion} from './photo-hold.js';
 
@@ -158,7 +159,7 @@ export function boothArt({cpu=false}={}){
  const s=studio(),sun=new T.DirectionalLight(0xfff7de,2.22);
  sun.position.set(-3,6,4);scene.add(new T.HemisphereLight(0xffffff,0xffdfd3,2.13),sun);
  const lineup=group(scene);let actors=[],hash='',key='',backgroundKey='',dim=0;
- const renderer=cpu?software(raw,true,3145728):rendererFor(raw,true,{pixelLimit:3145728});
+ const renderer=cpu?software(raw,true,3145728):rendererFor(raw,true,{pixelLimit:3145728,unity:true});
  function render(canvas,groupMembers,o,time=0){
   const w=canvas.width,h=canvas.height,f=w/1200,n=groupMembers.length;
   const sig=JSON.stringify(groupMembers);
@@ -186,7 +187,7 @@ export function boothArt({cpu=false}={}){
    cam.position.set(9*Math.sin(yaw)*Math.cos(pitch),focus.y+9*Math.sin(pitch),9*Math.cos(yaw)*Math.cos(pitch));
    cam.lookAt(focus);cam.updateProjectionMatrix();cam.updateMatrixWorld();
    actors.forEach(({move},i)=>move(time+i*.72));
-   renderer.render(scene,cam);
+   if(renderer.isUnity){const r=printer(renderer,raw,w,h);r.render(scene,cam);r.dispose()}else renderer.render(scene,cam);
    const paintKey=w+'|'+o.bg+'|'+span;
    if(paintKey!==backgroundKey){
     backgroundKey=paintKey;
