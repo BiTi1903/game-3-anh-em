@@ -15,6 +15,17 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Mẫu đảo dựng sẵn nặng thêm khoảng 1,1 MB, 40 ảnh đảo nặng thêm 0,6 MB vì khung ảnh cao hơn để thấy trọn núi. Test `pet-islands` nâng giới hạn tam giác của hiệu ứng từ 8.000 và 20.000 lên 9.000 và 24.000 vì vật bay chi tiết hơn.
 - Luật chơi, giá, thưởng, mẫu Pet, mã Pet không đổi.
 - Chưa kiểm tra: điện thoại thật, nhất là số khung hình mỗi giây ở mức Cao.
+## 31/12/2026 · Vẽ lại Đảo San Hô (PR 198)
+
+- Mức Vừa và Cao: tranh nền thay bằng đáy biển 3D thật. Cát gợn sóng, đá, san hô nhiều lớp gần xa, rong đung đưa, nước xanh dần về phía xa, tia nắng, lưới nắng chạy trên cát và lưng cá, bọt nước, hạt sáng. Mọi chuyển động nằm trong shader.
+- Năm vùng biển khác hẳn cảnh: vườn san hô, rừng tảo, hang pha lê, vực đêm phát sáng, đền chìm. Ba kiểu nắng đổi màu nước và con vật ở xa (đàn cá, cá đuối, sứa).
+- Cá có vảy từng lớp, ánh xà cừ mạnh dần theo hạng, vây mỏng cho nước phía sau lộ qua, có bóng trên cát. Cá heo và cá voi giữ da trơn.
+- Dựng lại tám món trang trí và bệ của cấp 2, cấp 3, mỗi bể gom vào một lượt vẽ. Ảnh trong cửa hàng vẽ lại theo.
+- Mức Thấp giữ tranh nền, cá và bọt nước cũ, chỉ đổi đồ trang trí.
+- Mỗi khung hình còn khoảng 23 lượt vẽ khi đo bằng Chrome (9 cá, 6 món), trước là 55. Số tam giác tăng từ khoảng 75 nghìn lên khoảng 270 nghìn. Không thêm ảnh hay mô hình tải về, chỉ ảnh cửa hàng nặng thêm 2 KB.
+- Giá, thưởng, luật chơi, thứ tự và mã cá, đồ trang trí giữ nguyên.
+- Chưa kiểm tra: tốc độ khung hình trên điện thoại thật.
+
 ## 31/12/2026 · Tổ Ấm vẽ lại vũ trụ, đồ xịn và mẫu nhà xịn (PR 197)
 
 - Tinh vân dựng lại bằng khói ba chiều vẽ sẵn, có sợi mảnh khi nhìn gần. Sáu hành tinh nét hơn. Máy không có card đồ họa dùng tranh mới cùng cảnh.

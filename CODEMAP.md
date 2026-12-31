@@ -47,7 +47,7 @@ Tủ đồ, gương thử, cửa hàng quần áo, bộ sưu tập và cách d�
 
 ### [Đảo San Hô (nuôi cá)](docs/modules/fish.md)
 Bể cá 3D: mua, cho ăn, lai, tiến hóa, lặn, trang trí, ngọc và sổ cá.
-`aquarium.js` ~500, `fish-book.js`, `fish-breed.js`, `fish-food.js`, `fish-frame.js`, `fish-guide.js`, `fish-hud.js`, `fish-pantry.js`, `fish-powers.js`, `fish-school.js`, `fish-shop.js`, `fish-status.js`, `fish-tank.js`, `fish-taps.js`, `fish-words.js`, `fish.js`, `lagoon.css` ~600, `reef-care.js`, `reef-data.js`, `reef-decor.js`, `reef-models.js` ~600, `reef-numbers.js`, `reef-prism.js` ~400, `reef-spells.js`, `reef-swim.js`, `reef-water.js`, `reef.js` ~600, `school-cache.js`, `sea-giants.js`, `tank-view.js`, `world.js`, `scripts/fish-atlas.mjs`, `scripts/reef.py`
+`aquarium.js` ~500, `fish-book.js`, `fish-breed.js`, `fish-food.js`, `fish-frame.js`, `fish-guide.js`, `fish-hud.js`, `fish-pantry.js`, `fish-powers.js`, `fish-school.js`, `fish-shop.js`, `fish-status.js`, `fish-tank.js`, `fish-taps.js`, `fish-words.js`, `fish.js`, `lagoon.css` ~600, `reef-care.js`, `reef-data.js`, `reef-decor.js`, `reef-garden.js`, `reef-grow.js` ~300, `reef-light.js`, `reef-models.js` ~500, `reef-numbers.js`, `reef-ornaments.js`, `reef-prism.js` ~400, `reef-skin.js`, `reef-spells.js`, `reef-swim.js`, `reef.js` ~600, `school-cache.js`, `sea-giants.js`, `tank-view.js`, `world.js`, `scripts/fish-atlas.mjs`, `scripts/reef.py`
 
 ### [Vườn Hộ Vệ](docs/modules/guard.md)
 Game thủ vườn 80 màn: trồng cây chặn quái, trùm, thử thách ngày, Viễn chinh và vườn vô tận.

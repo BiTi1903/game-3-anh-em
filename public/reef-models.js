@@ -5,13 +5,16 @@ import {schoolKey,preparedSchool} from './school-cache.js';
 import {group} from './models.js';
 import {species,fishGrade} from './aquarium.js';
 import {prismShape,prismBuild,prismLook} from './reef-prism.js';
+import {fishSkin,tagParts} from './reef-skin.js';
+import {ornamentShape} from './reef-ornaments.js';
 import {giants,giantBody,giantParts} from './sea-giants.js';
 
 // Geometry is decoded only for the species and ornaments in this tank.
 function shapes(kit,small){
  return (p,name,c,x=0,y=0,z=0)=>{
   const id=name+(small?'L':'');
-  return kit.mesh(p,kit.geo('reef:'+id,()=>sculpted(id,reefData)),c,x,y,z)
+  const mesh=kit.mesh(p,kit.geo('reef:'+id,()=>sculpted(id,reefData)),c,x,y,z);
+  mesh.userData.thin=name!=='horn'&&name!=='gem';return mesh
  }
 }
 
@@ -89,7 +92,8 @@ function liveFish(kit,parent,fish,small){
  const {id}=fish,shape=build(id),{geometry,release}=shapeOf(kit,fish,small);
  const root=group(parent),bones=spine(),accent=new T.Color(species[id][3]);
  const material=small?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhongMaterial({vertexColors:true,shininess:46,specular:0x344b56});
- if(prismBuild[id])prismLook(material,twoBones);else material.onBeforeCompile=twoBones;
+ if(kit.sea&&!small)fishSkin(material,kit.sea,{...shape,form:fish.form||0,rare:fish.rare,grade:fishGrade(id),silk:prismBuild[id]?1:0,sleek:cetacean(id)},twoBones);
+ else if(prismBuild[id])prismLook(material,twoBones);else material.onBeforeCompile=twoBones;
  const body=new T.SkinnedMesh(geometry,material);
  body.boundingSphere=new T.Sphere(new T.Vector3(),1.8);
  for(let i=1;i<5;i++)bones[i-1].add(bones[i]);
@@ -353,7 +357,9 @@ function sculptFish(kit,parent,fish,small,cpu,template){
   return proxy.children[0].geometry
  }
  if(template){
+  const parts=tagParts(root);
   kit.bindParts(body,[[head,0],[tail,4],[fans[0],5],[fans[1],6]]);
+  body.geometry.setAttribute('part',parts);
   body.removeFromParent();material.dispose();kit.clear(root);
   return body.geometry
  }
@@ -438,50 +444,20 @@ export function schoolModels(kit,cpu=false){
  }
 }
 
-// The painted picture is the whole seabed. Only the ornaments that the player
-// bought stand in front of it, next to the bubbles.
-export function reef(kit,scene,small,cpu=false){
- const shape=shapes(kit,small);
- const {ball,batch}=kit,ornaments=group(scene);
- const tide=group(scene);
- function coral(p,s){
-  for(let j=-2;j<=2;j++){
-   const b=shape(p,'branch',j%2?s:0xdc8799,j*.042,0,j*.021);
-   b.rotation.z=-j*.44;b.scale.set(j<0?-1:1,.88+.2*Math.cos(j*4),1);
-   if(!small||j===0){
-    const bud=shape(p,'branch',0xdfa877,j*.11,.19,j*.013);
-    bud.rotation.z=.66-j*.5;bud.scale.setScalar(.52)
-   }
-  }
+// The ornaments that the player bought, and the bubbles of the plain tank. With a
+// `garden` they stand on its sand, look like its corals and leave the bubbles to it.
+export function reef(kit,scene,small,cpu=false,garden=null){
+ const ornaments=group(garden?.bed||scene);
+ function furnish(list,reach){
+  // The material belongs to the garden or to the kit, only the shape is thrown away.
+  for(const m of [...ornaments.children]){m.geometry.dispose();m.removeFromParent()}
+  const shape=ornamentShape(list,{fine:small?.1:1,reach,stand:garden?.ground,backs:!garden});
+  if(shape){const m=new T.Mesh(shape,garden?garden.mat('grow'):kit.batchLook());if(garden)m.frustumCulled=false;ornaments.add(m)}
+  garden?.stand(list.map(({x,z,rank=1})=>[x*reach,z*1.84-.48,.62+.12*rank]));
+  return ornaments
  }
- function leaves(p){
-  for(let j=-2;j<=2;j++){
-   const leaf=shape(p,'blade',j%2?0x0e957f:0x4fddaa,j*.084,0,.058*Math.cos(j*3));
-   leaf.scale.set(j<0?-1:1,.91+.22*Math.sin(j*4),1);
-   leaf.rotation.z=-j*.27
-  }
- }
- function shell(p){
-  for(let j=-4;j<=4;j+=small?2:1)for(const half of [-1,1]){
-   const rib=shape(p,'shell',j%2?0xffad9c:0xffdcc4,0,.05,-.18);
-   rib.rotation.order='XZY';rib.rotation.x=half>0?.34:1.36;rib.rotation.z=j*.27
-  }
-  ball(p,0,.26,.099,.154,.154,.154,0xfff6ef,16)
- }
- function gate(p){
-  for(const d of [-1,1]){
-   shape(p,'arch',0x4b869b,-d*.32).scale.x=d;
-   for(const y of [.073,.41])kit.ring(p,-d*.32,y,0,.134,.027,0x88c1be,true,9);
-   const leaf=shape(p,'blade',0x229786,d*.39);leaf.scale.setScalar(.56);leaf.rotation.z=-.49*d
-  }
-  shape(p,'gem',0x6ff5fe,0,.55).scale.set(.91,.52,.97)
- }
- function spires(p){
-  for(let i=-2;i<=2;i++){
-   const gem=shape(p,'gem',i%2?0x89dcee:0xb392ff,i*.099,0,.063*Math.cos(i*2));
-   gem.scale.setScalar(1.2-.24*Math.abs(i));gem.rotation.z=-i*.36
-  }
- }
+ if(garden)return {stable:[],furnish,animate(){}};
+ const {ball,batch}=kit,tide=group(scene);
  // Detail adapts to radius. Preserve the actual vertex ranges in batch order.
  const ends=[0];
  for(let i=0;i<(small?7:16);i++){
@@ -508,65 +484,6 @@ export function reef(kit,scene,small,cpu=false){
      transformed.y+=mod(drift*(.38+.03*mod(bubble,7.))+bubble*1.41,6.)-2.38;`)
   };
   foam.material.customProgramCacheKey=()=>'reef-bubbles'
- }
- function anemone(p){
-  for(let j=0;j<12;j++){
-   const a=j*2.4,x=.16*Math.sin(a),z=.16*Math.cos(a),h=.22+.13*(j%4)/3;
-   kit.bar(p,[x*.6,0,z*.6],[x*1.4,h,z*1.4],.036,j%2?0xdc5671:0xf39e77);
-   ball(p,x*1.4,h,z*1.4,.053,.058,.053,0xffe4a2,6)
-  }
- }
- function ruins(p){
-  for(const d of [-1,1]){
-   const h=d>0?.62:.42;
-   kit.cyl(p,.23*d,h*.5,0,.085,h,0x78bba9,.124,7);
-   for(const y of [.035,h])kit.cyl(p,.23*d,y,0,.159,.078,0xffd694,.156,7)
-  }
-  kit.box(p,0,.59,0,.83,.081,.24,0x407b89).rotation.z=.4;
-  shape(p,'gem',0x7ef4df,0,.17).scale.setScalar(.42)
- }
- function lily(p){
-  for(let i=0;i<10;i++){
-   const a=i*.6283;
-   const petal=shape(p,'blade',i%2?0xb180ea:0xffcae9,0,.082,0);
-   petal.rotation.order='YXZ';petal.rotation.y=a;petal.rotation.x=i%2?.74:1.08;
-   petal.scale.set(.81,.64,.6)
-  }
-  ball(p,0,.32,0,.14,.17,.14,0xffb52f,9);
-  for(let j=0;j<5;j++)ball(p,.114*Math.cos(j*1.257),.39,.114*Math.sin(j*1.257),.047,.063,.047,0xfff2af,7)
- }
- // What a polished piece stands on: a silver ring of pearls, then golden steps
- // with stones and an arch of lights over it.
- function setting(p,gold){
-  const rim=gold?0xffc33d:0xdfeaf7,pearl=kit.glow(gold?0xfff0a8:0xd8f6ff);
-  kit.cyl(p,0,.012,0,.44,.03,gold?0xf0a52c:0xaebfd6,.47,20);kit.ring(p,0,.035,0,.44,.032,rim,true,24);
-  if(gold){kit.cyl(p,0,-.035,0,.52,.06,0xffd873,.56,20);kit.ring(p,0,-.01,0,.54,.03,rim,true,24)}
-  const many=gold?10:7;for(let i=0;i<many;i++){const a=(i+.5)/many*6.283,r=gold?.54:.44,s=gold?.05:.042;ball(p,r*Math.sin(a),gold?.03:.07,r*Math.cos(a),s,s,s,gold&&i%2?0xff5d92:pearl,8)}
-  if(gold)for(let i=0;i<9;i++){const a=(i/8-.5)*2.5,s=i===4?.075:.04;ball(p,.62*Math.sin(a),.2+.62*Math.cos(a),-.12,s,s,s,pearl,7)}
- }
- function furnish(list,reach){
-  kit.clear(ornaments);
-  for(const {x,z,type,rank=1} of list){
-   const p=group(ornaments,x*reach,-2.28,z*1.84-.48);
-   p.scale.setScalar((list.length>5?1.14:1.48)+.13*(rank-1));
-   if(rank>1)for(const d of [-1,1]){
-    const leaf=shape(p,'blade',type%2?0xa480e2:0x38cbb5,d*.221,0,-.073);
-    leaf.scale.setScalar(rank===3?.86:.7);leaf.rotation.z=-d*.58;
-    const gem=shape(p,'gem',rank===3?0xffc53a:0x8fe6ff,d*.33,.02,.1);
-    gem.scale.setScalar(rank===3?.72:.6);gem.rotation.z=-d*.42;
-    if(rank===3){const tall=shape(p,'gem',d<0?0xff8fd0:0xb59bff,d*.2,.02,-.2);tall.scale.set(.62,.95,.62);tall.rotation.z=-d*.2}
-   }
-   if(rank>1)setting(p,rank===3)
-   if(!type)coral(p,0xff827c);
-   if(type===1)leaves(p);
-   if(type===2)shell(p);
-   if(type===3)gate(p);
-   if(type===4)spires(p);
-   if(type===5)anemone(p);
-   if(type===6)ruins(p);
-   if(type===7)lily(p)
-  }
-  batch(ornaments);return ornaments
  }
  return {stable:[ornaments],furnish,animate(t){
   if(drift){drift.value=t;return}
