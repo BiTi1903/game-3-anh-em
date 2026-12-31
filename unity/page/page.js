@@ -121,11 +121,13 @@ function layoutAll(){
     structure.clear();held=true;
   }
   if(!root||root.el!==html){html.regrow=true;root=grow(html);held=true;}
-  if(held){holders(root);held=false;relist=true;}
+  if(held){holders(root,loose);held=false;relist=true;}
   const w=world.width,h=world.height;
-  if(root.dirty||root.dW!==w||root.dP!==h){root.isRoot=true;layRoot(root,w,h);loose.clear();relaid=true;}
-  else if(loose.size){for(const b of loose){if(!b.base||!connected(b))continue;let up=false;for(let n=b.base;n;n=n.parent)if(n.dirty){up=true;break;}putFree(b);relaid=true;}loose.clear();}
+  if(root.dirty||root.dW!==w||root.dP!==h){root.isRoot=true;layRoot(root,w,h);relaid=true;}
+  // A part that nothing asked to be laid out again keeps its old places, also the free boxes in it that did change.
+  if(loose.size){for(const b of [...loose].map(b=>[deepness(b),b]).sort((a,b)=>a[0]-b[0]).map(q=>q[1])){if(!b.dirty||!b.base||!connected(b))continue;putFree(b);relaid=true;}loose.clear();}
 }
+const deepness=b=>{let d=0;for(let n=b;n;n=n.base||n.parent)d++;return d;};
 export let relist=true;
 const connected=b=>{for(let n=b;n;n=n.parent)if(n===root)return true;return false;};
 // Boxes asked by @container: when their room changed the looks under them may change too.
@@ -150,7 +152,7 @@ hooks.style=(el,fast)=>{if(!fast)flush();return el.look;};
 // ---- where things are
 export function toScreen(b){ // matrix from the inside of a box to the window
   let m=[1,0,0,1,0,0];const up=[];for(let n=b;n;n=n.base||n.parent)up.push(n);
-  for(let i=up.length-1;i>=0;i--){const n=up[i],p=up[i+1];let x=n.x,y=n.y;if(p&&p.el&&!isPart(p.el)&&(p.el.sx||p.el.sy)&&p!==root){x-=p.el.sx||0;y-=p.el.sy||0;}if(n.stuck){x+=n.stuck[0];y+=n.stuck[1];}m=mul(m,[1,0,0,1,x,y]);const t=matrix(n.s,n.w,n.h);if(t&&n.kind!=='text'&&n.kind!=='inline')m=mul(m,t);}
+  for(let i=up.length-1;i>=0;i--){const n=up[i],p=up[i+1];let x=n.x,y=n.y;if(p&&p.el&&!isPart(p.el)&&(p.el.sx||p.el.sy)&&p!==root){x-=p.el.sx||0;y-=p.el.sy||0;}if(n.kind!=='text'&&n.s.position==='sticky'&&n.parent){const q=hooks.stuck(n);x+=q[0];y+=q[1];}m=mul(m,[1,0,0,1,x,y]);const t=matrix(n.s,n.w,n.h);if(t&&n.kind!=='text'&&n.kind!=='inline')m=mul(m,t);}
   return m;
 }
 export const around=(m,x,y,w,h)=>{const p=[[x,y],[x+w,y],[x,y+h],[x+w,y+h]].map(([a,b])=>[m[0]*a+m[2]*b+m[4],m[1]*a+m[3]*b+m[5]]),l=Math.min(...p.map(q=>q[0])),t=Math.min(...p.map(q=>q[1]));return {x:l,y:t,width:Math.max(...p.map(q=>q[0]))-l,height:Math.max(...p.map(q=>q[1]))-t};};

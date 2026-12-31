@@ -114,16 +114,16 @@ export function layout(b,W,H,ph){
   if(given===no){given=said(s.height,ph,b,true);if(given!==no)given=fit(given,lowH(b,ph),topH(b,ph));if(given!==no&&lowH(b,ph)>given)given=lowH(b,ph);}
   let shape=no;if(given===no&&s.ratio){shape=s.boxSizing==='border-box'?W/s.ratio:(W-padW(b))/s.ratio+padH(b);if(b.s.oy!=='visible')given=fit(shape,lowH(b,ph),topH(b,ph));}
   const run=h=>{b.givenH=h===no?no:h-padH(b);const c=b.kind==='flex'?flex(b,W,h):b.kind==='grid'?grid(b,W,h):b.inlines?lines(b,W,h):flow(b,W,h);return c+padH(b);};
-  let tall=run(given);
+  let tall=run(given===no&&shape!==no&&b.kind==='block'?fit(shape,lowH(b,ph),topH(b,ph)):given); // a part of a height that comes from the width is a part of something known
   if(given!==no)b.h=given;
   else{
     if(shape!==no)tall=Math.max(tall,shape);const lo=lowH(b,ph),hi=topH(b,ph),v=fit(tall,lo,hi),w=lo>v?lo:v;
-    if(!near(w,tall)&&(b.kind==='flex'||b.kind==='grid'||b.kids?.some(k=>k.kind!=='text'&&k.kind!=='break'&&(typeof k.s.height==='object')))){b.dirty=true;run(w);}
+    if(!near(w,tall)&&(b.kind==='flex'||b.kind==='grid'||b.kids?.some(k=>k.kind!=='text'&&k.kind!=='break'&&(typeof k.s.height==='object')))){b.dirty=true;b.capped=w<tall;run(w);b.capped=false;}
     else if(shape!==no&&(b.kind==='flex'||b.kind==='grid'))run(w);
     b.h=w;if(w>0&&b.thru)b.thru=false;
   }
   // what is left of the height goes round the content of a button, or where the page wants it
-  if(b.kind==='block'&&b.h>tall+.01){const how=b.el?.localName==='button'?'center':s.alignContent;if(how==='center'||how==='end'||how==='flex-end')sink(b,(b.h-tall)*(how==='center'?.5:1));}
+  if(b.kind==='block'&&b.h>tall+.01){const how=b.el?.localName==='button'?'center':s.alignContent.replace('safe ','');if(how==='center'||how==='end'||how==='flex-end')sink(b,(b.h-tall)*(how==='center'?.5:1));}
   b.dirty=false;keep(b,W,H,ph);held(b);
 }
 function keep(b,W,H,ph){(b.memo||=[]).push([W,H,ph,b.h,b.line,b.lastLine,b.tp,b.tn,b.bp,b.bn,b.thru]);if(b.memo.length>6)b.memo.shift();}
@@ -195,9 +195,9 @@ function gather(b){
           const bits=keep?ln.split(/( |\t)/):ln.split(/([ \t\n\r\f]+)/);
           for(let i=0;i<bits.length;i++){
             const w=bits[i];if(!w)continue;
-            if(i%2){if(!keep&&spaced)continue;spaced=true;out.push({t:'space',w:f.space*(keep&&w==='\t'?4:1),s,f,o:c.parent,wraps,keep});continue;}
+            if(i%2){if(!keep&&spaced)continue;spaced=true;out.push({t:'space',w:f.space*(keep&&w==='\t'?4:1),s,f,c,o:c.parent,wraps,keep});continue;}
             const l=pieces(w);
-            for(let j=0;j<l.length;j++){const last=out.at(-1);let brk=wraps&&(j>0||spaced&&out.length>0||joined==='atom');out.push({t:'word',text:l[j],w:wide(f,l[j]),s,f,o:c.parent,brk,split});spaced=false;joined='word';}
+            for(let j=0;j<l.length;j++){const last=out.at(-1);let brk=wraps&&(j>0||spaced&&out.length>0||joined==='atom');out.push({t:'word',text:l[j],w:wide(f,l[j]),s,f,c,o:c.parent,brk,split});spaced=false;joined='word';}
           }
         }
       }else if(c.kind==='break'){out.push({t:'br',s:c.s,f:face(c.s),box:c});spaced=true;}
@@ -307,8 +307,8 @@ function lines(b,W,H){
       else if(u.t==='shut'){const o=open.pop(),c=u.box;x+=c.pr+c.br;o.frag.w=x-o.frag.x;o.frag.last=true;(c.frags||=[]).push(o.frag);x+=c.mr;run=null;}
       else if(u.t==='word'||u.t==='space'){
         if(hang)continue;const d=open.at(-1)?.dy||0;
-        if(u.t==='space'){if(run&&run.s===u.s){run.text+=' ';run.w+=u.w;}else{run={text:' ',x,y:line+d,w:u.w,s:u.s,f:u.f};parts.push(run);}x+=u.w;continue;}
-        if(run&&run.s===u.s){run.text+=u.text;run.w+=u.w;}else{run={text:u.text,x,y:line+d,w:u.w,s:u.s,f:u.f};parts.push(run);}x+=u.w;
+        if(u.t==='space'){if(run&&run.s===u.s&&run.c.parent===u.o){run.text+=' ';run.w+=u.w;}else{run={text:' ',x,y:line+d,w:u.w,s:u.s,f:u.f,c:u.c};parts.push(run);}x+=u.w;continue;}
+        if(run&&run.s===u.s&&run.c.parent===u.o){run.text+=u.text;run.w+=u.w;}else{run={text:u.text,x,y:line+d,w:u.w,s:u.s,f:u.f,c:u.c};parts.push(run);}x+=u.w;
       }
       else if(u.t==='atom'){const c=u.box;c.x=x+c.ml;c.y=line-u.up+c.mt;x+=u.w;parts.push({box:c});run=null;shift(c,cw,ch);}
       else if(u.t==='free'){const c=u.box;c.sx=/^inline/.test(c.s.shown)?x:left;c.sy=top+y+(/^inline/.test(c.s.shown)||!parts.length?0:h);c.place=null;}
@@ -430,6 +430,7 @@ function natTall(c,w,ph,bare){
   return tallAt(c,w,no,ph);
 }
 const spread=(how,free,n,gap,back)=>{
+  if(how.startsWith('safe '))how=free<0?'start':how.slice(5);
   switch(how){
     case 'center':return [free/2,gap];case 'end':return [free,gap];case 'flex-end':return [back?0:free,gap];case 'flex-start':case 'normal':return [back?free:0,gap];
     case 'space-between':return free>0&&n>1?[0,gap+free/(n-1)]:[back&&free<=0?free:0,gap];case 'space-around':return free>0?[free/n/2,gap+free/n]:[free/2*0,gap];case 'space-evenly':return free>0?[free/(n+1),gap+free/(n+1)]:[0,gap];
@@ -539,7 +540,8 @@ function grid(b,W,H){
     const v=tall(it,no);return cap!==no&&cap!==Infinity?Math.min(v,Math.max(cap,padH(c)+c.mt+c.mb)):v;};
   // letters on one line across a row
   const lined=p.items.filter(it=>al(it.c)==='baseline'&&it.rs===1);
-  const hs=sizeTracks(rows,p.items,'r0','rs',ch,gy,askTall,ca==='normal'||ca==='stretch');
+  // rows made by their content keep their size when only a limit makes the grid shorter: then it scrolls
+  const own=b.capped&&rows.every(t=>t.fr===no&&typeof t.min!=='object'&&typeof t.max!=='object'),hs=sizeTracks(rows,p.items,'r0','rs',own?no:ch,gy,askTall,ca==='normal'||ca==='stretch');
   const baseUp={};for(const it of lined){const h=tall(it,no);it.rise=(it.c.line>=0?it.c.line:h)+it.c.mt;baseUp[it.r0]=Math.max(baseUp[it.r0]||0,it.rise);}
   let lead=null;const cy=spread(ca==='normal'||ca==='stretch'?'start':ca,ch===no?0:ch-sumOf(hs,rows,gy),rows.filter(t=>!t.gone).length,gy),ys=starts(hs,rows,cy[0],cy[1]);
   for(const it of p.items){
@@ -570,7 +572,7 @@ function grid(b,W,H){
 function held(b){if(b.held)for(const c of b.held)putFree(c);}
 // From the box a free one is written in to the one it is measured against.
 function between(from,to){let x=0,y=0;for(let n=from;n&&n!==to;n=n.base||n.parent){x+=n.x;y+=n.y;}return [x,y];}
-export function putFree(c){
+export function putFree(c){laid++;
   const h=c.base,s=c.s;let ox=h.bl,oy=h.bt,pw=h.w-h.bl-h.br,ph=h.h-h.bt-h.bb;if(h.kind==='inline'&&h.frags){ox=h.bl;oy=h.bt;}
   if(c.areaOf&&c.parent===h){[ox,oy,pw,ph]=c.areaOf;}
   if(h.sbar)pw-=h.sbar;
@@ -596,8 +598,9 @@ export function putFree(c){
   c.x=x;c.y=y;c.offX=c.offY=0;
 }
 
-// The whole page, or only the free boxes that changed.
-export function layRoot(b,w,h){edges(b,w);layout(b,Math.max(0,w-b.ml-b.mr),no,h);b.x=b.ml;b.y=b.mt;}
+// The whole page, or only the free boxes that changed. `laid` counts how often.
+export let laid=0;
+export function layRoot(b,w,h){laid++;edges(b,w);layout(b,Math.max(0,w-b.ml-b.mr),no,h);b.x=b.ml;b.y=b.mt;}
 // How far the inside of a scrolling box reaches.
 export function reachOf(b){
   let r=0,d=0;const walk=(k,x,y)=>{for(const c of k){if(c.kind==='text'||c.kind==='break')continue;if(c.kind==='inline'){walk(c.kids||[],x+c.x,y+c.y);continue;}if(outOfFlow(c.s)&&!inside(c,b))continue;let q=c,cx=c.x,cy=c.y;if(outOfFlow(c.s)){const o=between(c.base,b);cx+=o[0];cy+=o[1];}else{cx+=x;cy+=y;}const e=c.s;r=Math.max(r,cx+c.w+(outOfFlow(e)?0:Math.max(0,c.mr)));d=Math.max(d,cy+c.h+(outOfFlow(e)?0:Math.max(0,c.mb)));if(e.ox==='visible'&&c.kids)walkIn(c,cx,cy);}};
