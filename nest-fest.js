@@ -1,5 +1,5 @@
-import {numbers} from './numbers.js?v=f5b8d2bf8700';
-import {serverNow} from './clock.js?v=f5b8d2bf8700';
+import {numbers} from './numbers.js?v=058fd32e70cc';
+import {serverNow} from './clock.js?v=058fd32e70cc';
 // A party at a home of Tổ Ấm: how long it lasts, the beat everybody hears and
 // dances to, and what an invitation says. The screen is in nest-party.js, the
 // server side in worker/nest-live.js. A party pays nothing. Its kinds

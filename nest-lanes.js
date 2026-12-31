@@ -1,7 +1,7 @@
-import * as T from './three.module.min.js?v=f5b8d2bf8700';
-import {shade} from './nest-kit.js?v=f5b8d2bf8700';
-import {paths,side,middle} from './nest-paths.js?v=f5b8d2bf8700';
-import {skinMaterial} from './nest-skins.js?v=f5b8d2bf8700';
+import * as T from './three.module.min.js?v=058fd32e70cc';
+import {shade} from './nest-kit.js?v=058fd32e70cc';
+import {paths,side,middle} from './nest-paths.js?v=058fd32e70cc';
+import {skinMaterial} from './nest-skins.js?v=058fd32e70cc';
 // The ways a player has drawn over the lawn: from squares of half a metre to a surface
 // with round corners, and what runs along its sides.
 const fine=.25,flat=-.036,clear=.5001;

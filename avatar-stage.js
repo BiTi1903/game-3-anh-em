@@ -1,13 +1,14 @@
-import {showScenery} from './fashion-scenes.js?v=f5b8d2bf8700';
-import {present} from './frame-meter.js?v=f5b8d2bf8700';
-import * as T from './three.module.min.js?v=f5b8d2bf8700';
-import {petAction,petBounds} from './pets.js?v=f5b8d2bf8700';
-import {petGrade} from './pet-traits.js?v=f5b8d2bf8700';
-import {studio} from './models.js?v=f5b8d2bf8700';
-import {frameBudget} from './frame-budget.js?v=f5b8d2bf8700';
-import {rendererFor,software,constrained,softwareDriver,highRefreshCap,fineness,ownPace,pictureLook} from './render.js?v=f5b8d2bf8700';
-import {idleSlot} from './render-idle.js?v=f5b8d2bf8700';
-import {arrive,interacting,whenCalm} from './calm.js?v=f5b8d2bf8700';
+import {showScenery} from './fashion-scenes.js?v=058fd32e70cc';
+import {present} from './frame-meter.js?v=058fd32e70cc';
+import * as T from './three.module.min.js?v=058fd32e70cc';
+import {petAction,petBounds} from './pets.js?v=058fd32e70cc';
+import {petGrade} from './pet-traits.js?v=058fd32e70cc';
+import {studio} from './models.js?v=058fd32e70cc';
+import {frameBudget} from './frame-budget.js?v=058fd32e70cc';
+import {rendererFor,software,constrained,softwareDriver,highRefreshCap,fineness,ownPace,pictureLook} from './render.js?v=058fd32e70cc';
+import {idleSlot} from './render-idle.js?v=058fd32e70cc';
+import {stageAura} from './stage-aura.js?v=058fd32e70cc';
+import {arrive,interacting,whenCalm} from './calm.js?v=058fd32e70cc';
 
 // Clothes are tried on without the pet: it stands in front of them and makes
 // the player small. Slot 32 holds the pet.
@@ -65,17 +66,20 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  const limited=thumb||constrained();
  let mirror=canvas.closest?.('.mirror');
  if(!thumb)canvas.classList.toggle('budgetCanvas',limited);
- const lobby=canvas.parentElement?.id==='hero',petStage=canvas.closest?.('.petStage');
+ const lobby=canvas.parentElement?.id==='hero',creating=!!canvas.closest?.('.fitView'),petStage=canvas.closest?.('.petStage');
  // Small previews cannot amortize GPU shader compilation on software GL.
  const raster=thumb||(lobby||petStage)&&softwareDriver();
- const renderer=raster?software(canvas,true):rendererFor(canvas,true,{antialias:!limited,unity:lobby||!!mirror});
+ const renderer=raster?software(canvas,true):rendererFor(canvas,true,{antialias:!limited,unity:lobby||creating||!!mirror});
  const compact=thumb||limited||!!renderer.cpu;
  const etc2=!compact&&renderer.extensions.has('WEBGL_compressed_texture_etc');
- const S=studio({avatar:thumb?undefined:lobby?'player':mirror?'portrait':undefined,compact,etc2,pets:!renderer.cpu,redraw:compact?undefined:render});
+ const S=studio({avatar:thumb?undefined:lobby?'player':mirror||creating&&renderer.isUnity?'portrait':undefined,compact,etc2,pets:!renderer.cpu,redraw:compact?undefined:render});
  const light=new T.DirectionalLight(0xfff4e8,1.86);light.position.set(4.1,5.3,6.8);
  const rim=new T.DirectionalLight(0xcbe9ff,1.68);rim.position.set(-4.5,4.2,-5.5);
  const bounce=new T.DirectionalLight(0xffe1da,.46);bounce.position.set(2.5,-2.5,3.5);
- scene.add(light,rim,bounce,new T.HemisphereLight(0xf6fbff,0xffe4e2,1.58));
+ const fill=new T.HemisphereLight(0xf6fbff,0xffe4e2,1.58);
+ scene.add(light,rim,bounce,fill);
+ // The lobby and the fitting room stand in the evening light of their pictures.
+ if(lobby||mirror){light.color.set(0xffead2);light.intensity=1.95;rim.color.set(0xd6b4ff);rim.intensity=2.25;bounce.color.set(0xffc9dc);bounce.intensity=.55;fill.color.set(0xf6f0ff);fill.groundColor.set(0xffdcd8);fill.intensity=1.5}
  let displayPose=0;
  function poseAngle(pose){
   if(pose===17)return -1.92;
@@ -165,6 +169,8 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const idle=(lobby||mirror)&&!reduced&&!renderer.cpu;
  const preview=lobby||mirror||petStage;
+ const aura=idle&&!limited?stageAura(!lobby):null;
+ if(aura)scene.add(aura.group);
  const garden=petStage?.closest('.skyFarm');
  let quiet=false;
  // Don't submit a backlog of identical idle poses while the GPU is
@@ -359,6 +365,10 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
     model.limbs[3].rotation.x=-.035*sway;
     model.limbs[3].rotation.z=(limited?0:.035*(1+breath))+(zone>=.45?pulse*(1.96+.28*Math.sin(stamp*.027)):0)
    }
+  }
+  if(aura){
+   aura.group.visible=!focus&&!crop&&!tilt;
+   if(aura.group.visible){aura.group.position.x=camX;aura.fit(hasGroup?groupMinY:bounds.min.y,hasGroup?groupMaxY:bounds.max.y,hasGroup?groupHalf:1);aura.tick(stamp)}
   }
   renderer.render(scene,cam);
   if(gl?.fenceSync){
