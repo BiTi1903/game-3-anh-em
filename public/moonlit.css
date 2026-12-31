@@ -91,12 +91,12 @@ body #modal.custom10 #types10 [data-room=return]{padding-inline:12px}
 @keyframes uiSlideUp{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes uiSlideDrawer{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 
-/* Consistent depth, raised rim, and 70ms press / 110ms spring-back (transform-only: keeps hit target intact). */
+/* Consistent depth, raised rim, and 70ms press / 110ms spring-back (independent scale: never overrides transform:translate). */
 body :is(#lobby,#modal,#tableGames) button:not(:disabled){
- transition:transform 110ms cubic-bezier(.22,1.35,.36,1),filter 90ms ease-out
+ transition:scale 110ms cubic-bezier(.22,1.35,.36,1),filter 90ms ease-out
 }
 body :is(#lobby,#modal,#tableGames) button:not(:disabled):active{
- transform:scale(.97);filter:brightness(.96);transition-duration:70ms
+ scale:.97;filter:brightness(.96);transition-duration:70ms
 }
 /* Primary honey-gold action buttons: crisp top highlight + 3px raised bottom lip. */
 body :is(.nest button.go,.nest .nsActs button.go,#modal button.yellow,#modal.custom10 .wardBuy button:last-child:not(:disabled),#lobby #map,#lobby #play:not([data-act=create],[data-act=wait])){
@@ -117,17 +117,17 @@ body :is(#lobby,#modal,#tableGames) button[aria-busy=true]{
 body .nest button:is(.lock,:disabled),body #modal button:disabled{
  box-shadow:inset 0 0 0 1.5px #19284129
 }
-/* Soft slide transitions for modals, sheets and drawers (transform + opacity only, 180ms). */
-body dialog#modal[open]{animation:uiSlideUp 180ms cubic-bezier(.22,1,.36,1)}
+/* Soft slide transitions for popup modals, sheets and drawers (transform + opacity only, 180ms). */
+body dialog#modal[open]:not(.farmView,.islandView,.custom10){animation:uiSlideUp 180ms cubic-bezier(.22,1,.36,1)}
 body .nest .nsVeil:not([hidden]) .nsSheet{animation:uiSlideUp 180ms cubic-bezier(.22,1,.36,1)}
 body .nest .nsDrawer:not([hidden]){animation:uiSlideDrawer 170ms cubic-bezier(.22,1,.36,1)}
 
 /* Weak devices (low graphics = speed) & reduced-motion: disable animations, keep instant colour feedback. */
 body[data-graphics=speed] :is(#lobby,#modal,#tableGames) button:not(:disabled){transition:none}
-body[data-graphics=speed] :is(#lobby,#modal,#tableGames) button:not(:disabled):active{transform:none;filter:brightness(.92)}
+body[data-graphics=speed] :is(#lobby,#modal,#tableGames) button:not(:disabled):active{scale:1;filter:brightness(.92)}
 body[data-graphics=speed] :is(dialog#modal[open],.nest .nsVeil:not([hidden]) .nsSheet,.nest .nsDrawer:not([hidden])){animation:none}
 @media (prefers-reduced-motion:reduce){
  body :is(#lobby,#modal,#tableGames) button:not(:disabled){transition:none}
- body :is(#lobby,#modal,#tableGames) button:not(:disabled):active{transform:none;filter:brightness(.92)}
+ body :is(#lobby,#modal,#tableGames) button:not(:disabled):active{scale:1;filter:brightness(.92)}
  body :is(dialog#modal[open],.nest .nsVeil:not([hidden]) .nsSheet,.nest .nsDrawer:not([hidden])){animation:none}
 }
