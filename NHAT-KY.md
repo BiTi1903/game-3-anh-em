@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 31/12/2026 · Tổ Ấm vẽ lại vũ trụ, đồ xịn và mẫu nhà xịn (PR SOPR)
+## 31/12/2026 · Tổ Ấm vẽ lại vũ trụ, đồ xịn và mẫu nhà xịn (PR 197)
 
 - Tinh vân dựng lại bằng khói ba chiều vẽ sẵn, có sợi mảnh khi nhìn gần. Sáu hành tinh nét hơn. Máy không có card đồ họa dùng tranh mới cùng cảnh.
 - Vẽ lại 16 món Kho báu của hai bộ Liên Hoa Lưu Ly và Đền Tinh Tú. Kích thước, chỗ ngồi, giá và mã giữ nguyên. Ảnh kệ và ảnh bìa làm lại.
