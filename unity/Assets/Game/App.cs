@@ -47,7 +47,7 @@ public sealed class App : MonoBehaviour
     // picture or after two: there it always waits for the second, so that what moves does so evenly.
     volatile int beats, answers, orderedOf; volatile bool asks; Rhythm rhythm; double tact = 1000 / 60.0; float looked = -9; double quiet, clockAt; bool drifting; int heardTo;
     readonly Dictionary<int, Sheet3D> sheets = new Dictionary<int, Sheet3D>(); sealed class Sheet3D { public RenderTexture made, glowing; public float sharp = 1; public bool lit; public int shown; }
-    Material pane, copy;
+    Material pane, copy; Rich rich;
 
     // ---- canvases that change in every picture -------------------------------------------------
     // The graphics chip draws them on a desk of its own (Chip.cs). It is made on the thread Unity draws on, because only
@@ -99,7 +99,7 @@ public sealed class App : MonoBehaviour
     {
         this.test = test; one = this; Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None); Application.SetStackTraceLogType(LogType.Warning, StackTraceLogType.None); QualitySettings.vSyncCount = 0; QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable; Screen.sleepTimeout = SleepTimeout.NeverSleep;
         cores = SystemInfo.processorCount.ToString(); memory = Math.Max(1, Mathf.RoundToInt(SystemInfo.systemMemorySize / 1024f)).ToString();
-        painter = Make(); copy = new Material(Resources.Load<Shader>("Tools/Copy")); pane = new Material(Resources.Load<Shader>("Tools/Pane")); Picture.lender = n => page.Borrow(n); Pipe.draw = Draw; Bag.Open(); Phone.Open();
+        painter = Make(); copy = new Material(Resources.Load<Shader>("Tools/Copy")); rich = new Rich(copy); pane = new Material(Resources.Load<Shader>("Tools/Pane")); Picture.lender = n => page.Borrow(n); Pipe.draw = Draw; Bag.Open(); Phone.Open();
         // One speed from beginning to end. Unity stops for a moment on Android each time the number of pictures is lowered or
         // raised (OnDemandRendering), and that would be at every touch after a rest.
         if (test == null) Application.targetFrameRate = Phone.Quick(SystemInfo.processorCount >= 8 && SystemInfo.systemMemorySize > 5000 ? 120 : 60);
@@ -277,7 +277,7 @@ public sealed class App : MonoBehaviour
         float wide = Mathf.Sqrt(q.a * q.a + q.b * q.b) * q.w * now.ratio, tall = Mathf.Sqrt(q.c * q.c + q.d * q.d) * q.h * now.ratio, want = Mathf.Min(1, Mathf.Sqrt(f.more * f.w * f.h / Mathf.Max(1, wide * tall))); if (v.made == null || Mathf.Abs(want - v.sharp) > .12f || want == 1) v.sharp = want;
         if (painter.mid) return;
         int w = Mathf.Clamp(Mathf.RoundToInt(wide * v.sharp), 1, 4096), h = Mathf.Clamp(Mathf.RoundToInt(tall * v.sharp), 1, 4096), smooth = f.smooth ? 4 : 1; bool anew = Sized(ref v.made, w, h, smooth, 24);
-        if (!anew && f.drawn) return; Shown(c, q.id, f, v.made, w, h); v.lit = f.glow > 0; if (v.lit) { Sized(ref v.glowing, w, h, 1, 0); Glow(c, v.made, v.glowing, f.glow); }
+        if (!anew && f.drawn) return; Shown(c, q.id, f, v.made, w, h); v.lit = f.glow > 0 || f.rich > 0; if (!v.lit) return; Sized(ref v.glowing, w, h, 1, 0); if (f.rich > 0) rich.Draw(c, painter, f, v.made, v.glowing); else Glow(c, v.made, v.glowing, f.glow);
     }
     void Shown(CommandBuffer c, int id, Painter.Frame f, RenderTexture to, int w, int h) { painter.Draw(c, ref f, to, w, h, false); var kept = painter.views[id]; if (kept.turn == f.turn) { kept.drawn = true; kept.shade = f.shade; kept.anew = f.anew; painter.views[id] = kept; } painter.fresh = false; }
     static bool Sized(ref RenderTexture t, int w, int h, int smooth, int depth)
@@ -292,7 +292,7 @@ public sealed class App : MonoBehaviour
     byte[] Dots(Look3D l)
     {
         if (!painter.views.TryGetValue(l.view, out Painter.Frame f)) return null; RenderTexture t = null, flat = null; Sized(ref t, l.w, l.h, 4, 24); Sized(ref flat, l.w, l.h, 1, 0); var c = new CommandBuffer(); Shown(c, l.view, f, t, l.w, l.h); painter.fresh = true;
-        c.Blit(t, flat); Graphics.ExecuteCommandBuffer(c); c.Release(); var was = RenderTexture.active; RenderTexture.active = flat; var p = new Texture2D(l.w, l.h, GraphicsFormat.R8G8B8A8_UNorm, TextureCreationFlags.None); p.ReadPixels(new Rect(0, 0, l.w, l.h), 0, 0); RenderTexture.active = was;
+        if (f.rich > 0) rich.Draw(c, painter, f, t, flat); else c.Blit(t, flat); Graphics.ExecuteCommandBuffer(c); c.Release(); var was = RenderTexture.active; RenderTexture.active = flat; var p = new Texture2D(l.w, l.h, GraphicsFormat.R8G8B8A8_UNorm, TextureCreationFlags.None); p.ReadPixels(new Rect(0, 0, l.w, l.h), 0, 0); RenderTexture.active = was;
         var raw = p.GetPixelData<byte>(0); var o = new byte[l.w * l.h * 4]; int row = l.w * 4; for (int y = 0; y < l.h; y++) Unity.Collections.NativeArray<byte>.Copy(raw, y * row, o, (over ? l.h - 1 - y : y) * row, row);
         for (int i = 3; i < o.Length; i += 4) { int s = o[i]; if (s > 0 && s < 255) for (int k = i - 3; k < i; k++) o[k] = (byte)Math.Min(255, (o[k] * 255 + s / 2) / s); }
         Painter.Toss(p); foreach (var x in new[] { t, flat }) { x.Release(); Painter.Toss(x); } return o;

@@ -30,7 +30,7 @@ public sealed class Value { public float[] of; public int wide, picture; }
 
 public sealed class Look : Kept
 {
-    public Recipe recipe; public Material front, back; public bool see, both; public string side = "front"; public int id;
+    public Recipe recipe; public Material front, back; public bool see, both, solid; public string side = "front"; public int id;
     public readonly Dictionary<string, Value> values = new Dictionary<string, Value>();
     public int mask; public float cut;
     public override void Drop() { if (front != null) Painter.Toss(front); if (back != null) Painter.Toss(back); front = back = null; }
@@ -40,7 +40,7 @@ public sealed class Look : Kept
 // axes, its matrices, its corners. Only the last step of a corner shader turns to Unity.
 public sealed class Painter
 {
-    public struct Frame { public int view, turn, stage, into, side, w, h; public bool flat, shade, shades, clear, anew, layered, smooth, white, drawn; public Matrix4x4 lens, eye; public float more, glow; }
+    public struct Frame { public int view, turn, stage, into, side, w, h; public bool flat, shade, shades, clear, anew, layered, smooth, white, drawn; public Matrix4x4 lens, eye; public float more, glow, dusk; public int rich; }
 
     readonly Dictionary<int, Kept> all = new Dictionary<int, Kept>();
     readonly Dictionary<int, string> words = new Dictionary<int, string>();
@@ -163,7 +163,7 @@ public sealed class Painter
         f.flat = (marks & 1) != 0; f.shade = (marks & 2) != 0; f.shades = (marks & 4) != 0; f.clear = (marks & 8) != 0; f.anew = (marks & 16) != 0; f.layered = (marks & 32) != 0; f.smooth = (marks & 64) != 0; f.white = (marks & 128) != 0;
         f.stage = r.Int(); f.into = r.Int(); f.side = r.Int(); f.w = r.Int(); f.h = r.Int();
         if (f.turn == 0) { views.Remove(f.view); fresh = true; return; }
-        f.more = r.Num(); f.glow = r.Num(); f.lens = r.Matrix(); f.eye = r.Matrix();
+        f.more = r.Num(); f.glow = r.Num(); f.lens = r.Matrix(); f.eye = r.Matrix(); f.rich = marks >> 8 & 3; if (f.rich > 0) f.dusk = r.Num();
         if (f.into != 0) { Aside(f); return; }
         // A shadow that was asked for by a frame nobody saw is still due.
         if (views.TryGetValue(f.view, out Frame had) && had.shade) { if (!f.shade) f.layered = had.layered; f.shade = true; f.anew |= had.anew; }
@@ -220,7 +220,7 @@ public sealed class Painter
         {
             var head = Json.Read(said).Map(); Recipe recipe = Nearest((string)head.At("shader"), (string)head.At("type"), head.At("name") as string, (head.At("words") as string ?? "").Split('|'), l.values);
             if (recipe != l.recipe || l.front == null) { l.Drop(); l.recipe = recipe; if (recipe == null) return; l.front = New(recipe); everything = true; }
-            l.see = head.At("see").Yes(); l.side = (string)head.At("side"); l.both = l.see && l.side == "both";
+            l.see = head.At("see").Yes(); l.side = (string)head.At("side"); l.both = l.see && l.side == "both"; l.solid = !l.see && head.At("write").Yes() && recipe.type != "ShaderMaterial" && recipe.type != "RawShaderMaterial";
             if (l.both && l.back == null) { l.back = new Material(l.front) { hideFlags = HideFlags.HideAndDontSave }; everything = true; }
             State(l.front, head, l.both ? CullMode.Back : l.side == "front" ? CullMode.Back : l.side == "back" ? CullMode.Front : CullMode.Off);
             if (l.back != null) State(l.back, head, CullMode.Front);
@@ -371,7 +371,7 @@ public sealed class Painter
         MeshTopology form = FormOf(t);
         Mesh mesh = s.Get(r.places, form, r.points, start, many, out int cut);
         int times = t.kind == 1 ? t.count : t.copies;
-        if (t.kind != 1 && times == 0) { c.DrawMesh(mesh, Matrix4x4.identity, m, cut, 0, t.block); drawn++; return; }
+        if (t.kind != 1 && times == 0) { c.DrawMesh(mesh, Matrix4x4.identity, m, cut, pass, t.block); drawn++; return; }
         if (times == 0) return;
         if (times == -1) { times = int.MaxValue; foreach (var q in s.lists.Values) if (q.copies) times = Math.Min(times, q.count); if (times < 1 || times == int.MaxValue) return; }
         for (int i = 0; i < r.copies.Length; i++)
@@ -380,7 +380,7 @@ public sealed class Painter
             if (b == null) return;
             t.block.SetTexture(r.copyIds[i], b);
         }
-        c.DrawMeshInstancedProcedural(mesh, cut, m, 0, times, t.block); drawn++;
+        c.DrawMeshInstancedProcedural(mesh, cut, m, pass, times, t.block); drawn++;
     }
 
     // The phone makes a program out of every look the first time it draws one, and that takes long enough to see the game stop.
@@ -397,10 +397,10 @@ public sealed class Painter
             dot = new Mesh { hideFlags = HideFlags.HideAndDontSave, vertices = new Vector3[3], normals = new Vector3[3], tangents = new Vector4[3], uv = new Vector2[3], uv2 = new Vector2[3], colors = new Color[3], triangles = new[] { 0, 1, 2 } };
             bench = new RenderTexture(new RenderTextureDescriptor(4, 4, GraphicsFormat.R8G8B8A8_UNorm, 24) { msaaSamples = 4 }) { hideFlags = HideFlags.HideAndDontSave }; bench.Create();
         }
-        foreach (Material m in trial) Toss(m); trial.Clear(); int all = cold.Count + 8;
+        foreach (Material m in trial) Toss(m); trial.Clear(); int all = cold.Count + 16;
         if (warmed == all) { warm = true; Toss(dot); bench.Release(); Toss(bench); Debug.Log($"{all} ways to draw are ready after {Time.realtimeSinceStartup:0.0} s"); return true; }
         c.SetRenderTarget(bench);
-        for (int n = 0; n < 2 && warmed < all; n++, warmed++) { Material m = warmed < cold.Count ? New(cold[warmed]) : Shading(warmed - cold.Count); trial.Add(m); c.DrawMesh(dot, Matrix4x4.identity, m, 0, 0); }
+        for (int n = 0; n < 2 && warmed < all; n++, warmed++) { Material m = warmed < cold.Count ? New(cold[warmed]) : Shading(warmed - cold.Count & 7); trial.Add(m); c.DrawMesh(dot, Matrix4x4.identity, m, 0, warmed < cold.Count + 8 ? 0 : 1); }
         return true;
     }
 
@@ -408,7 +408,7 @@ public sealed class Painter
     void Issue(CommandBuffer c, Thing t, Store s, Material m, int which)
     {
         int from = 0; for (int i = 0; i < which; i++) from += t.runs[i]; if (t.calls == null || s.mesh == null) return;
-        for (int i = 0; i < t.runs[which]; i++, drawn++) c.DrawMeshInstancedIndirect(s.mesh, 0, m, 0, t.calls, (from + i) * GraphicsBuffer.IndirectDrawIndexedArgs.size, t.block);
+        for (int i = 0; i < t.runs[which]; i++, drawn++) c.DrawMeshInstancedIndirect(s.mesh, 0, m, pass, t.calls, (from + i) * GraphicsBuffer.IndirectDrawIndexedArgs.size, t.block);
     }
 
     static void Aim(CommandBuffer c, RenderTexture t) => c.SetRenderTarget(t, RenderBufferLoadAction.DontCare, RenderBufferStoreAction.Store, RenderBufferLoadAction.DontCare, RenderBufferStoreAction.DontCare);
@@ -470,14 +470,15 @@ public sealed class Painter
     // 0 a plain thing, 2 with bones, 4 many copies, 6 furniture. One more: with holes.
     static Recipe ShadeWay(int way)
     {
-        var r = new Recipe { copies = way >> 1 == 2 ? new[] { "instanceMatrix" } : Array.Empty<string>() }; r.places["position"] = "POSITION"; r.places["uv"] = "TEXCOORD0";
+        var r = new Recipe { copies = way >> 1 == 2 ? new[] { "instanceMatrix" } : Array.Empty<string>() }; r.places["position"] = "POSITION"; r.places["uv"] = "TEXCOORD0"; r.places["surf"] = "TEXCOORD6";
         if (way >> 1 == 1) { r.places["skinIndex"] = "TEXCOORD1"; r.places["skinWeight"] = "TEXCOORD2"; }
         r.Name(); return r;
     }
-    Material ShadeLook(Look l, int way)
+    Material ShadeLook(Look l, int way, bool seen = false)
     {
-        bool own = way != 0 && way != 4 && way != 6; int cull = l.side == "front" ? (int)CullMode.Front : l.side == "back" ? (int)CullMode.Back : 0;
-        var key = (own ? l.id : -cull, way);
+        // The sun sees the backs of things, the eye their fronts.
+        bool own = way != 0 && way != 4 && way != 6; int cull = l.side == (seen ? "back" : "front") ? (int)CullMode.Front : l.side == (seen ? "front" : "back") ? (int)CullMode.Back : 0;
+        var key = (own ? l.id : -cull, seen ? way + 8 : way);
         if (!shadeLooks.TryGetValue(key, out Material m)) { shadeLooks[key] = m = Shading(way); m.SetFloat("_Cull", cull); }
         if (!own) return m;
         m.SetFloat("_Cull", cull);
@@ -528,6 +529,29 @@ public sealed class Painter
         inside = aside && !top; c.SetInvertCulling(inside); foreach (Job j in solid) Do(c, j, view, aside && !top); foreach (Job j in clear) Do(c, j, view, aside && !top); c.SetInvertCulling(false);
     }
     bool inside;
+
+    // How far the eye sees at each dot of the picture that was just drawn, and how polished that place is: see Rich.cs.
+    int pass; static readonly int polish = Id("polish");
+    public void Near(CommandBuffer c, in Frame f, RenderTargetIdentifier to, int w, int h)
+    {
+        c.SetRenderTarget(to, RenderBufferLoadAction.DontCare, RenderBufferStoreAction.Store, RenderBufferLoadAction.DontCare, RenderBufferStoreAction.DontCare); c.SetViewport(new Rect(0, 0, w, h)); c.ClearRenderTarget(true, true, new Color(1000, 0, 0, 0));
+        c.SetGlobalMatrix(shadeSee, f.lens * f.eye.inverse); c.SetGlobalVector(clipFix, Clip(top)); bool turnedOver = !top; c.SetInvertCulling(turnedOver); pass = 1;
+        foreach (Job j in solid)
+        {
+            Thing t = j.thing; Look l = j.look; if (!l.solid || t.kind > 1 && t.kind != 6) continue; t.block.SetMatrix(shadeAt, t.at);
+            if (t.kind == 6)
+            {
+                if (!l.values.TryGetValue("batchingTexture", out Value places)) continue; Texture at = TextureOf(places.picture); if (at == null) continue; if (turnedOver != !top) c.SetInvertCulling(turnedOver = !top);
+                t.block.SetTexture(batches, at); t.block.SetFloat(polish, -1); Issue(c, t, (Store)all[t.shape], ShadeLook(l, 6, true), 0); continue;
+            }
+            if (turnedOver != (!top != t.mirrored)) c.SetInvertCulling(turnedOver = !top != t.mirrored);
+            int way = (l.values.ContainsKey("boneTexture") ? 1 : t.kind == 1 ? 2 : 0) * 2 + (l.cut > 0 && l.mask != 0 ? 1 : 0);
+            // A shape may say for each corner how rough it is. If neither does, nothing is polished.
+            t.block.SetFloat(polish, j.shape.lists.ContainsKey("surf") ? -1 : l.values.TryGetValue("roughness", out Value v) && v.of != null ? 1 - v.of[0] : 0);
+            Issue(c, t, j.shape, ShadeLook(l, way, true), shades[way] ??= ShadeWay(way), j.start, j.many);
+        }
+        pass = 0; c.SetInvertCulling(false);
+    }
 
     static Mesh sheet;
     // One triangle over the whole picture.
