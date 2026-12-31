@@ -156,7 +156,7 @@ export function nestHeld(app){
  }
  box.addEventListener('input',e=>{
   if(e.target.dataset.friends){app.searchFriends(e.target.value.trim());return}
-  if(e.target.dataset.find){ui.query=e.target.value;find('.nsFinds').innerHTML=view.finds(app.finding())}
+  if(e.target.dataset.find){ui.query=e.target.value;app.refind()}
  });
  return {hold,drop,glow,after,fitHeld,pick,shutBy,buyHeld,stow,change,handTool};
 }

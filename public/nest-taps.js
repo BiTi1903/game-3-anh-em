@@ -138,7 +138,7 @@ export function nestTaps(app){
   if(d.mode&&b.closest('.nsDock')){if(d.mode!==ui.mode){setMode(d.mode);tone('tab',modes.findIndex(m=>m[0]===d.mode))}return}
   if(d.guests!==undefined){ui.guests=d.guests;tone('tab',ui.guests?1:0);openSheet('orders');return}
   if(d.beauty!==undefined){tone('tab',d.beauty?1:0);app.openBeauty(!!d.beauty);return}
-  if(d.sieve!==undefined){ui.sieve=d.sieve;tone('tab',1);openSheet('catalogue');find('[data-sieve="'+ui.sieve+'"]')?.focus({preventScroll:true});return}
+  if(d.sieve!==undefined){ui.sieve=d.sieve;tone('tab',1);app.refind();return}
   if(d.goal){pursue(d.goal,find('.nsSheet').dataset.set);return}
   if(d.tab){
    if(ui.sheetName==='catalogue'){shut();openTab(d.tab);shelve();if(ui.mode==='deco'){tone('tab',1);drop();drawer()}else setMode('deco','same');app.visitShelf(d.tab);return}

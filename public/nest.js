@@ -51,6 +51,8 @@ export function openTable({root,user,save,name,profile,tone,keys,audio,toast,esc
  const ui={
   // The home on screen: whose it is, its plan and its picture.
   state:nestState(user.nest),scene:null,home:null,level:1,ctx:{kind:'mine'},mode:'walk',alive:true,arriving:null,homing:false,onFloor:0,chosen:-1,
+  // Where the player stood before an empty floor above took them along.
+  stood:null,
   // The piece in hand, and where the camera stood before it came closer.
   held:null,ghost:false,wasAt:null,panel:'',told:0,closeUp:null,
   // The drawer: its tab, the tool, the finishes that are picked and the one on trial.

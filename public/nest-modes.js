@@ -19,7 +19,7 @@ export function nestModes(app){
   if(live){
    ui.scene.set({out:false});ui.scene.grid(false);
    if(!ui.scene.hero)arrive();
-   ui.scene.live(true,true);walkView()
+   ui.scene.live(true,true);walkView();goBackUp()
   }else{
    if(from==='walk'||key==='new'){ui.scene.leave();ui.scene.live(false,false);ui.scene.frameAll({pitch:ui.mode==='build'?1.05:.86,k:.86})}
    if(ui.mode==='paint'&&ui.tab!=='f')ui.tab='w';
@@ -33,6 +33,12 @@ export function nestModes(app){
   // Walls are painted from closer by, once the drawer has taken its place.
   if(ui.mode==='build'&&from!=='build'&&from!=='walk')ui.scene.frameAll({pitch:1.05,k:.86});
   if(ui.mode==='paint'&&!app.facade()&&from==='walk')ui.scene.frameHome({pitch:.86})
+ }
+ // Whoever was led to an empty floor from a walk goes on from where they stood.
+ function goBackUp(){
+  const was=ui.stood;ui.stood=null;if(!was||!mine())return;
+  const spot=ui.scene.ways().reach(was.f,was.x,was.z);if(!spot)return;
+  put(spot);ui.scene.hero.yaw=was.yaw;ui.onFloor=spot.f;ui.scene.set({f:spot.f});was.view();if(camera()!=='free')walkView()
  }
  const equipped=()=>equippedPet(user.look,user.farm?.hatched);
  function pack(){
@@ -118,11 +124,18 @@ export function nestModes(app){
  // also counts the floors next door. Behind the player there is no such button.
  const beside=()=>ui.mode==='walk'&&camera()==='free'?ui.scene.levelsBeside:[];
  const floorsSeen=()=>[...new Set([...(ui.ctx.kind==='guest'?builtFloors(ui.home,ui.level):Array(floorsOf()).keys()),...beside()])].sort((a,b)=>a-b);
+ // What the button for the floors would lead to next, when that is still to be built.
+ const isBlank=f=>ui.mode==='walk'&&f>0&&mine()&&!beside().includes(f)&&!ui.home.floors[f].tiles.size;
+ function blankAbove(){
+  const f=floorsSeen().find(i=>i>=ui.scene.street+1)??0;
+  return isBlank(f)?deckOnly(ui.level,f)?'sân':'T'+(f+1):''
+ }
  function setFloor(f){
   const scene=ui.scene,built=builtFloors(ui.home,ui.level),near=beside().includes(f=floorsSeen().find(i=>i>=f)??0);
   // An empty floor of one's own is drawn first, so the button leads to the tool for it.
-  if(ui.mode==='walk'&&f&&mine()&&!near&&!ui.home.floors[f].tiles.size){
-   const top=deckOnly(ui.level,f);ui.tool=top?'deck':'room';setMode('build');toast(top?'Nóc nhà còn trống. Kéo trên nhà để lát sân thượng nhé.':'Tầng '+(f+1)+' còn trống. Kéo trên nhà để vẽ phòng nhé.')
+  if(isBlank(f)){
+   const h=scene.hero,stood=h&&!h.rest&&{f:h.f,x:h.x,z:h.z,yaw:h.yaw,view:scene.keepView()};
+   const top=deckOnly(ui.level,f);ui.tool=top?'deck':'room';setMode('build');toast(top?'Nóc nhà còn trống. Kéo trên nhà để lát sân thượng nhé.':'Tầng '+(f+1)+' còn trống. Kéo trên nhà để vẽ phòng nhé.');ui.stood=stood
   }
   // On a walk the button only looks: the player stays where they are and goes up by the stairs.
   if(ui.mode==='walk'&&scene.hero){
@@ -145,7 +158,7 @@ export function nestModes(app){
  }
  // `ready`: the plan that has just been read, so that it is not read twice.
  function enterMine(ready){
-  app.closeReview();ui.built=false;ui.outing.cut();ui.trial=null;ui.ctx={kind:'mine'};ui.level=ui.state.level;ui.past=[];ui.ahead=[];ui.home=ready||readMine();ui.last=picture();ui.unsaved=false;straight();
+  app.closeReview();ui.stood=null;ui.built=false;ui.outing.cut();ui.trial=null;ui.ctx={kind:'mine'};ui.level=ui.state.level;ui.past=[];ui.ahead=[];ui.home=ready||readMine();ui.last=picture();ui.unsaved=false;straight();
   ui.scene.view.f=0;ui.onFloor=0;ui.scene.set({walls:['cut','full','low'].includes(ui.state.look.walls)?ui.state.look.walls:'cut'});ui.scene.load(ui.home,ui.level);ui.scene.setAir(openSky(),{now:true,calm:false});
   ui.scene.leave();count();ui.scene.frameAll({yaw:.62,now:true});setMode('walk');app.askHearts()
  }
@@ -173,5 +186,5 @@ export function nestModes(app){
    else await way.done()
   }catch(e){if(ui.alive){console.error(e);way.close();toast('Chưa mở được Tổ Ấm. Thử lại nhé.');onBack()}}
  }
- return {placeEyes,setMode,equipped,pack,camera,walkView,arrive,put,gatherPets,follow,floorsOf,floorName,streetFloor,floorsSeen,setFloor,enterMine,furnish,moveIn};
+ return {placeEyes,setMode,equipped,pack,camera,walkView,arrive,put,gatherPets,follow,floorsOf,floorName,streetFloor,floorsSeen,blankAbove,setFloor,enterMine,furnish,moveIn};
 }

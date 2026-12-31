@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `acf0d49`.
+Đối chiếu tới commit `be9e77e`.
 
 ## Đang chạy
 - Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 4 đặt ở T2 lên sân thượng, cấp 6 có phòng ở T3, cấp 9 có T4.
@@ -30,7 +30,7 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 ## Lỗi và giới hạn đã biết
 
 - Bài test Tổ Ấm "A new owner picks a home" trượt vào hôm món theo mùa nằm ngay lối đi, đếm 1/5 thay vì 0/5.
-- Bài test Tổ Ấm "Nothing lies over a button" ở 568 x 320 có lúc trượt vì lời mời ngắm thú che cây đàn, tùy giờ chạy. "A cosy home grows" cũng có lúc trượt sẵn trên `main` vì cửa sổ mời lên cấp hiện đúng lúc bấm.
+- Bài test Tổ Ấm "Nothing lies over a button" ở 568 x 320 và 360 x 780 có lúc trượt vì lời mời ngắm thú che cây đàn, tùy giờ chạy. "A cosy home grows" cũng có lúc trượt sẵn trên `main` vì cửa sổ mời lên cấp hiện đúng lúc bấm.
 - Bài test Tổ Ấm "The hearts on a card are the hearts the home wins" trượt sẵn trên `main` (beanbag).
 - Máy ảo dựng nhà Tổ Ấm vẫn có khung dài 93 đến 140 ms.
 - Tổ Ấm mất khoảng 4 giây để vào trên máy giả lập chậm 4 lần, có màn tải che.
@@ -61,6 +61,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 ## Đợt gần nhất
 - Đảo Mây trong app Unity là cảnh 3D thật, bản web giữ vườn cũ (PR 202). Chưa thử trên điện thoại thật.
 - Tổ Ấm trong app Unity: model riêng dựng lại, lớp hiệu ứng riêng (PR 200) nay tắt khi nhìn xa và tự giảm khi máy đuối. Chưa đo trên điện thoại thật.
+- Tổ Ấm: sửa theo báo cáo sau PR 197 và 199, nút bấm nhanh hơn trên máy không có card đồ họa, kệ đồ nối dần, diềm mái sáng, sàn dịu khi nhìn xa. Đảo San Hô hết để lại phần dựng dở (PR 204). Chưa thử trên điện thoại thật.
 - Đảo Pet: dựng lại nhà, cây, núi, thác của bốn đảo ở cả năm cấp, thêm bóng nắng thật, biển động, cây cỏ theo gió, mỗi đảo một không khí riêng (PR 196). Chưa đo FPS trên điện thoại thật. Còn Đảo Mây chưa vẽ lại.
 - Đảo San Hô: đáy biển 3D cho năm vùng, nắng khúc xạ, cá có vảy óng và vây xuyên sáng, tám món trang trí mới, cả bản web và app (PR 198). Bản nhẹ hơn, đậm màu hơn ở PR 201, chờ chủ game duyệt. Chưa đo FPS trên điện thoại thật.
 - Tổ Ấm: vẽ lại tinh vân, hành tinh, 16 món Liên Hoa Lưu Ly và Đền Tinh Tú, mái Hoàng cung, ánh vàng và pha lê, đồ ở xa bớt tam giác (PR 197). Chưa thử trên điện thoại thật.
@@ -80,10 +81,9 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Tổ Ấm: tự xây lối đi ra cổng (PR 162), nay 26 kiểu có viền và đồ nhỏ hai bên, tính vàng theo ô 1 x 1 m, xem trước rồi mới trả (PR 166). Giá và mốc cấp nhà là số tạm. Chưa thử trên điện thoại thật.
 - Tổ Ấm: máy không có GPU vẽ nhanh hơn khoảng 30%, vào nhà dựng từng bước, cầm và đặt đồ hết tính lại cả sân, hình giữ nguyên (PR 159). Xem mái, Chọn mái nhanh khoảng gấp đôi, nút hiện trước cảnh 3D (PR 161). Mọi nút phản hồi trước, Xem thử nhà và Hoàn tác nhanh hơn, tám mẫu sàn gỗ, ốp gỗ, mây, ngân hà về đúng hình cũ (PR 169). Bốn món sân vườn lớn, đổi màu mái, hoàn tác, rời phòng khách, Tab Sàn, Nhân bản nhanh hơn, xoay nhà và vào nhà chưa nhanh hơn (PR 170). Chưa thử trên điện thoại thật.
 - Ba mức đồ họa Thấp 30, Vừa 60, Cao 90 FPS, tự chọn theo máy, chỉnh riêng bóng đổ và khử răng cưa (PR 160). Chưa thử trên điện thoại thật và màn hình trên 60 Hz.
-- Tổ Ấm: camera xem trọn nhà không cắt đỉnh mái, mỗi kiểu nhà có hai khoảnh vườn riêng trước đảo (PR 157). Sàn Long Cung màu ngọc trai, sàn Phượng Hoàng bớt hoa văn, vách và mái pha lê khác màu, nắng bớt gắt, trời mưa bớt xám (PR 156). Chưa thử trên điện thoại thật.
+- Tổ Ấm: camera xem trọn nhà không cắt đỉnh mái, mỗi kiểu nhà có hai khoảnh vườn riêng trước đảo (PR 157). Sàn Long Cung màu ngọc trai, sàn Phượng Hoàng bớt hoa văn, vách và mái pha lê khác màu, nắng bớt gắt, trời mưa bớt xám (PR 156). Lối đi, cỏ hoa, rào và cổng lớn theo cấp nhà, mười mẫu trong **Thêm → Sân vườn** (PR 152). Chưa thử trên điện thoại thật.
 - Tổ Ấm: phòng có bóng chân đồ và ánh cửa sổ, mười món đồ nhỏ mới, cân màu mười mẫu nhà (PR 153). Hết đứng hình khi vừa vào mà có nhà bạn bên cạnh (PR 158). Giá món mới là số tạm. Chưa thử trên điện thoại thật.
 - Tổ Ấm: nút trở về hết đứng ở lần bấm đầu, từ Trang trí về Dạo chơi rồi ra sảnh (PR 154). Chưa thử trên máy có card đồ họa và điện thoại thật.
-- Tổ Ấm: lối đi, cỏ hoa, rào và cổng lớn theo cấp nhà, mười mẫu trong **Thêm → Sân vườn** (PR 152). Chưa thử trên điện thoại thật.
 - Mỗi lúc chỉ một tab chơi được, tab mở sau hỏi rồi mới chuyển (PR 148). Chưa thử trên Safari và điện thoại thật.
 - Đầu game có Lộ trình mở khóa, Tổ Ấm ở trên cùng, mục chưa đủ cấp có ổ khóa. Phim mở đầu tạm ẩn (PR 149). Chưa thử trên điện thoại thật.
 - Tổ Ấm: Tele hút lên thả xuống không màn tải, ba bộ Tele thần thoại, cổng không gian đứng yên (PR 145). Bảng Tele một kiểu thẻ, màu tên là phẩm chất (PR 155). Luồng sáng rơi thẳng (PR 164), camera và cả 16 bộ nhìn thẳng từ trên xuống (PR 167). Chưa thử trên điện thoại thật.

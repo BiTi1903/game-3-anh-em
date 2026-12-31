@@ -93,7 +93,7 @@ export function texture(canvas){
 }
 // Rich floors calm down from far away, so that small pieces and steps stand out. Near the
 // player the picture is whole: only its smaller copies move towards their mean colour.
-const busy={sunlotus:.5,tidepearl:.15};
+const busy={sunlotus:.62,tidepearl:.45};
 export function calmer(t,k){
  const mean=document.createElement('canvas').getContext('2d',{willReadFrequently:true});mean.canvas.width=mean.canvas.height=1;mean.imageSmoothingQuality='high';mean.drawImage(shrunk(t.image,8),0,0,1,1);
  const [r,g,b]=mean.getImageData(0,0,1,1).data,list=[t.image];
@@ -118,6 +118,7 @@ export function skinMaterial(key,low,edge=false){
  const id=key+(low?'l':'')+(edge?'e':'');
  if(mats.has(id))return mats.get(id);
  const {pattern}=look(key),onFloor=key[0]==='f'||key[0]==='p',map=texture(skinCanvas(key)),shine=own(key,pathNight,night,pattern),o={map:busy[pattern]?calmer(map,busy[pattern]):map,...(clear.has(pattern)||edge?{transparent:true,depthWrite:false}:{}),...(edge?{vertexColors:true}:{})};
+ if(onFloor)map.userData.fine=true;
  if(shine)Object.assign(o,{emissive:0xffffff,emissiveIntensity:shine[0],emissiveMap:texture(lights(key,shine[1]))});
  // The picture is its own relief: what is painted dark lies a little deeper.
  const relief=key[0]==='g'||clear.has(pattern)?{}:{bumpMap:o.map,bumpScale:onFloor?1.6:1.1};

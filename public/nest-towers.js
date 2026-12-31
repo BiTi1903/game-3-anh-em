@@ -21,7 +21,9 @@ const looks={
   for(const [x,z] of cells){k.box(x+.5,.045,z+.5,1,.03,1,pane,.003);k.box(x+.5,.03,z,1,.07,.05,dark,.006);if(!low||(x+z)%2)k.box(x,.03,z+.5,.05,.07,1,dark,.006)}
  },
  // Lâu đài cổ tích: round towers with pointed hats, windows that are lit, flags.
- fairy({k,home,f,corners,rects,H,X,Z,Q,tint,low}){
+ fairy({k,home,f,corners,rects,rim,H,X,Z,Q,tint,low}){
+  // A pale moulding under a line of gold draws the edge of the blue roof against the night.
+  rim.forEach(([x,y,z,dx,dz])=>{k.box(x,y-.12,z,dx?.1:.26,.13,dz?.1:.26,[0xfff3e4,'satin'],.012);k.box(x+dx*.04,y+.005,z+dz*.04,dx?.1:.26,.07,dz?.1:.26,gold,.008)});
   const stone=[0xf5e0d4,'satin'],band=[0xe9a8b2,'satin'],s=low?14:24,inks=[[tint,'cloth'],[0xffd76a,'cloth'],[0xf08bb0,'cloth']];
   const tower=(x,z,r,up,hat,foot,a,i)=>{
    k.cyl(x,foot,z,r*1.12,.3,band,{s});k.cyl(x,foot+.25,z,r,up-foot-.25,stone,{s,top:r*.94});
@@ -86,7 +88,7 @@ const looks={
   const nest=(x,y,z,r,n,seed)=>{for(let i=0;i<n;i++){const a=i/n*tau+seed,l=.55+.5*Math.abs(Math.sin(i*2.7+seed));shard(k,x+Math.sin(a)*r,y,z+Math.cos(a)*r,.13+.06*l,l,i%3?ice:rose,{ry:a,rx:.34})}};
   corners.forEach((q,i)=>{const r=.6,x=q.x+q.dx*.42,z=q.z+q.dz*.42,foot=footOf(home,f,x,z,r);spire(x,z,r,i%2?1:1.7,2.5,foot,i);nest(x,foot,z,r*1.15,low?5:9,i)});
   rects.slice(0,2).forEach((q,i)=>{const [x,y,z]=middle(q,H,X,Z,Q),big=Math.min(q.w,q.d)>5&&!i,r=big?1.05:.7;spire(x,z,r,y+(big?1.5:.7),big?4:2.6,Math.max(0,y-1.7),i);if(big)for(let n=0;n<6;n++){const a=(n+.5)/6*tau,l=2.1+.7*(n%2);shard(k,x+Math.sin(a)*1.35,Math.max(0,y-1.9),z+Math.cos(a)*1.35,.42,l+1.1,n%2?rose:ice,{ry:a,rx:.13})}else nest(x,Math.max(0,y-.7),z,r*1.1,7,i)});
-  rim.forEach(([x,y,z,dx,dz],i)=>{k.box(x,y-.1,z,dx?.07:.26,.08,dz?.07:.26,silver,.01);if(i%2)cut(k,x+dx*.03,y-.12,z+dz*.03,[[0,-.2-.14*Math.abs(Math.sin(i))],[.055,-.05],[0,.03]],i%4===1?rose:ice);if(i%6===0)shard(k,x,y-.02,z,.09,.42,i%12?ice:rose)})
+  rim.forEach(([x,y,z,dx,dz],i)=>{k.box(x,y-.1,z,dx?.1:.26,.12,dz?.1:.26,silver,.01);if(i%2)cut(k,x+dx*.03,y-.12,z+dz*.03,[[0,-.2-.14*Math.abs(Math.sin(i))],[.055,-.05],[0,.03]],i%4===1?rose:ice);if(i%6===0)shard(k,x,y-.02,z,.09,.42,i%12?ice:rose)})
  },
  // Cung điện ngân hà: dark towers with worlds turning above them, and golden rings
  // around a star over the great dome.
@@ -101,7 +103,7 @@ const looks={
    const n=low?7:15;for(let j=0;j<n;j++){const t=j/n,y=foot+.7+t*(up-foot-1.1),b=a+t*7,e=r*(1-t*.15)+.012;k.at(x+Math.sin(b)*e,y,z+Math.cos(b)*e,{ry:b},()=>k.slab(0,0,0,'star',.2+.08*(j%3),.2+.08*(j%3),.03,star,.004))}
    k.lathe(x,up-.1,z,[[r*.84,0],[r*1.3,.26],[r*1.36,.34],[r*1.2,.38],[r*.3,.42]],gold,s);for(let j=0;j<8;j++){const b=j/8*tau;k.lathe(x+Math.sin(b)*r*1.22,up+.2,z+Math.cos(b)*r*1.22,[[.05,0],[.07,.1],[0,.42]],gold,7)}
    world(x,up+.98,z,.44,i)});
-  rim.forEach(([x,y,z,dx,dz],i)=>{k.box(x,y-.12,z,dx?.1:.26,.15,dz?.1:.26,deep,.012);k.box(x+dx*.04,y+.02,z+dz*.04,dx?.09:.26,.045,dz?.09:.26,gold,.008);if(i%4===0)k.ball(x+dx*.05,y-.05,z+dz*.05,.05,.05,.05,star,8)});
+  rim.forEach(([x,y,z,dx,dz],i)=>{k.box(x,y-.12,z,dx?.1:.26,.14,dz?.1:.26,deep,.012);k.box(x+dx*.04,y+.005,z+dz*.04,dx?.12:.26,.085,dz?.12:.26,gold,.008);if(i%4===0)k.ball(x+dx*.05,y-.05,z+dz*.05,.05,.05,.05,star,8)});
   rects.slice(0,2).forEach((q,i)=>{const [x,y,z]=middle(q,H,X,Z,Q),r=Math.min(1.6,Math.min(q.w,q.d)*.24)*(i?.6:1),up=y+r*1.55;
    k.lathe(x,y-.25,z,[[r*.95,0],[r*.8,.2],[r*.3,.34],[r*.16,.5],[r*.13,up-y-r-.05]],gold,s);
    k.ball(x,up,z,r*.34,r*.34,r*.34,star,18);for(let n=0;n<8;n++){const a=n/8*tau;k.at(x,up,z,{rz:a},()=>k.lathe(0,r*.3,0,[[r*.09,0],[0,r*(n%2?.26:.4)]],star,6))}

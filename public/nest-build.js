@@ -346,7 +346,22 @@ function roofMaterial(style,color,low){
 // Give a finished roof another colour. False when more than its tiles has to change.
 export function recolour(roof,style,color,low){
  const m=roof.userData.skin;if(!m)return false;
- m.material=roofMaterial(style,color,low);return true
+ const was=roof.userData.tint,next=tintOf(color);
+ if(was!==next&&tinted[roofs[style].look])for(const o of roof.children)if(o!==m&&o.isMesh&&o.geometry.attributes.surf)redye(o.geometry.attributes.color,was,next,tinted[roofs[style].look]);
+ roof.userData.tint=next;m.material=roofMaterial(style,color,low);return true
+}
+// The grand roofs that carry the colour of their tiles on domes and hats as well, and by
+// how much each of those is shaded.
+const tinted={royal:[0],fairy:[0,-.2]},tintOf=color=>Number.parseInt(roofColors[color][1].slice(1),16);
+// Painted light makes a colour darker and never turns it into another one, so the vertices
+// of the old colour are known by the ratio of their three numbers.
+function redye(at,was,next,shades){
+ const rgb=at.array,ink=(hex,k)=>new T.Color(k?shade(hex,k):hex).toArray(),pairs=shades.map(k=>[ink(was,k),ink(next,k)]);
+ for(let i=0;i<rgb.length;i+=3)for(const [a,b] of pairs){
+  const k=rgb[i]/a[0];if(k<.55||k>1.01||Math.abs(rgb[i+1]-a[1]*k)>.0004||Math.abs(rgb[i+2]-a[2]*k)>.0004)continue;
+  for(let j=0;j<3;j++)rgb[i+j]=b[j]*k;break
+ }
+ at.needsUpdate=true
 }
 export function forgetRoofs(){for(const m of roofMats.values()){m.map.dispose();m.dispose()}roofMats.clear();for(const parts of leaves.values())for(const g of Object.values(parts))g.dispose();leaves.clear()}
 const Q=4,over=.5; // quarter metres; how far the eaves reach out
@@ -508,8 +523,9 @@ export function buildRoof(home,f,rooms,{low,paint}){
   if(hasSkyline(look))grand({H,X,Z,tips});
   else if(look)trimRoof({k,look,rim,tips,H,X,Z,W,D,sq,low,tint,out,skin,cells});
   const m=skin.mesh(roofMaterial(style,color,low));if(look==='glass'||look==='crystal')m.castShadow=false;out.add(m);
-  // Where nothing but the tiles takes the colour, another colour needs no new shapes.
-  if(!look||isPalace(look))out.userData.skin=m;
+  // Where only the tiles take the colour, or shapes that recolour() finds, another colour
+  // needs no new shapes.
+  if(!look||isPalace(look)||tinted[look])Object.assign(out.userData,{skin:m,tint});
   // Close the gap between the top of the wall and the roof with the same paper.
   for(const [x,z,dx,dz] of outside){
    const w=between(home.floors[f].walls,x,z,dx,dz),key='w'+(w?dx+dz>0?w.b:w.a:1);

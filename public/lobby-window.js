@@ -44,7 +44,7 @@ export function lobbyWindow(app){
   el.textContent=s;
   if(icon)el.insertAdjacentHTML('afterbegin',icon);
   el.classList.toggle('compact',compact);el.showPopover?.();placeNotice(el);el.classList.add('show');
-  clearTimeout(toastTimer);
+  el.dataset.at=Math.round(performance.now());clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>{el.classList.remove('show');el.hidePopover?.()},3000)
  }
  async function openMode(load,show){

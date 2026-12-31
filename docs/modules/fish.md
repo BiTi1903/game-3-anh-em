@@ -2,7 +2,7 @@
 
 Bể cá 3D: mua, cho ăn, lai, tiến hóa, lặn, trang trí, ngọc và sổ cá.
 
-Đối chiếu tới commit `fc43970`.
+Đối chiếu tới commit `be9e77e`.
 
 ## Luồng chính
 - Khi bể đông trên màn hình nhỏ và tốc độ khung hình giảm, `reef.js` giãn nhịp hoạt ảnh vây cá xa. Cá được chọn hoặc đang đuổi mồi vẫn cập nhật đủ nhịp. Không thay đổi đói, thưởng hay cách tính bữa ăn.
@@ -22,6 +22,7 @@ Bể cá 3D: mua, cho ăn, lai, tiến hóa, lặn, trang trí, ngọc và sổ 
 - Bảng loài ở đầu `aquarium.js`, giá và thời gian ở `reef-numbers.js`, đồ trang trí ở `reef-decor.js`.
 
 ## Dễ sai
+- `build()` trong `reef-garden.js` bị bỏ giữa chừng khi đổi vùng nhanh. `begin()` gọi `steps.return()` để khối `finally` dọn phần dựng dở, chỉ hủy `job` là không đủ. Vân nắng dệt trong những bước đầu của `build()`, trước đó dùng một chấm màu.
 - Lặn cần để lại một cá, nên bể phải có 2 cá. `doorNeed` báo điều này cả khi người chơi đã từng lặn.
 - Bốn mục cửa hàng nằm chung hàng với nút Về và ví khi màn ngang rộng trên 760 px, hẹp hơn thì xuống hàng riêng (`islands.css`).
 - Số cám và số ngọc trên đầu bể là hai nhãn riêng, `.feed` và `.pearls`. Đừng tìm theo thứ tự thẻ.
@@ -83,6 +84,7 @@ Bể cá 3D: mua, cho ăn, lai, tiến hóa, lặn, trang trí, ngọc và sổ 
 | `public/world.js` | `fishAction` và `changeSeason`: cửa vào chung cho máy người chơi và máy chủ phát lại | `fishAction` `changeSeason` |
 | `scripts/fish-atlas.mjs` | Vẽ lại ảnh cá |  |
 | `scripts/reef.py` | Blender: lưới cá và rạn |  |
+| `tests/reef-garden.test.mjs` | Đổi vùng biển liên tiếp không để lại phần dựng dở |  |
 | `tests/reef-life.test.mjs` | Đói no, ngọc, kính bẩn; chạy khi phát hành |  |
 | `tests/reef-swim.test.mjs` | Cách bơi |  |
 <!-- hết tệp -->

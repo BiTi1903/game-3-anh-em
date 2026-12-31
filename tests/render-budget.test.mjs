@@ -322,3 +322,14 @@ test('Without a GPU the scene moves faster only while something moves and the de
  const slow=frameBudget({max:60,software:90,brisk:50});
  for(let i=0;i<60;i++){slow.spent(90,true,now+=90);assert.ok(slow.fps<12)}
 });
+
+test('a picture given up halfway leaves the last one in place, and the next one is whole',()=>{
+ const target=()=>{let puts=0;const ctx={createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(image){puts++;this.frame=image.data}},renderer=software({getContext:()=>ctx},false);renderer.setSize(90,60);return {ctx,renderer,get puts(){return puts}}};
+ const a=target(),b=target(),scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1.5,.1,60),fixed=[];
+ for(let i=0;i<6;i++){const m=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshLambertMaterial({color:0x334455*(i+1)&0xffffff}));m.position.set(i-3,0,-5);scene.add(m);fixed.push(m)}
+ for(const {renderer} of [a,b]){renderer.setStatic(...fixed);assert.notEqual(renderer.render(scene,cam),false)}
+ cam.position.x=.7;let asked=0;const puts=a.puts;
+ assert.equal(a.renderer.render(scene,cam,()=>++asked>2),false);assert.equal(a.puts,puts);
+ for(const {renderer} of [a,b])assert.notEqual(renderer.render(scene,cam),false);
+ assert.ok(Buffer.from(a.ctx.frame).equals(Buffer.from(b.ctx.frame)))
+});

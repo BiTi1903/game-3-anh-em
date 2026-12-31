@@ -2,6 +2,20 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 31/12/2026 · Gộp PR 202, 203 và 204 trên PR 201
+
+Giữ cơ chế tự giảm hiệu ứng Unity khi nhìn xa và khả năng tạm dừng vẽ trên CPU để nhận thao tác. Chưa kiểm tra trên điện thoại thật.
+
+## 31/12/2026 · Tổ Ấm: sửa theo báo cáo sau PR 197 và 199 (PR 204)
+
+- Nút bấm trên máy không có card đồ họa: chạm được xử lý trước khung hình đang chờ, khung đang vẽ dở thì bỏ và giữ hình cũ (`breath` trong `nest-scene.js`, `halt` trong `render.js`). Bấm liên tiếp 60 lần ở Thiên Cung cấp 12 và Long Cung cấp 13, đo hai lượt trong máy ảo: lâu nhất từ 184 đến 232 ms còn 144 ms, mốc 95% từ 152 đến 216 ms còn 96 đến 112 ms. Xoay camera vẫn khoảng 20 khung mỗi giây.
+- Kệ đồ dài và bộ lọc Mua được dựng 36 thẻ mỗi lần, cuộn tới đâu nối thêm tới đó.
+- Đổi màu mái cung đình và mái cổ tích chỉ nhuộm lại màu, không dựng lại mái.
+- Nút tầng ghi rõ `Xây T2` khi tầng trên trống, lên xem tầng trống rồi có đường về chỗ cũ. Thông báo hết che hàng nút bên trái, thông báo cũ tắt khi mở bảng. Khi xem mái ở màn ngang, lời mời ngắm thú nằm dưới. Nhà to hơn khoảng 14% khi xem trọn nhà ở màn dọc.
+- Diềm mái của bốn mẫu nhà dày và sáng hơn, mái tối có ánh trăng mảnh ở mép, nhà sáng hơn nền trời ban đêm. Đèn trong nhà hết loang lên mái trên máy không có card đồ họa.
+- Sàn Long Cung và Thiên Cung dịu hơn khi nhìn từ xa, nay có cả trên máy không có card đồ họa. Bớt chói gần đèn, vùng sáng nhất của tinh vân tối lại.
+- Đảo San Hô: đổi vùng nhanh hết để lại phần dựng dở (12 lần đổi từng để lại 19 nhóm, nay còn 3), dệt vân nắng chia ra nhiều khung nên lúc mở bớt đứng khoảng 120 ms.
+- Chưa kiểm tra trên điện thoại thật, máy có card đồ họa thật và app Unity.
 ## 31/12/2026 · Đảo San Hô nhẹ hơn và đậm màu hơn (PR 201)
 
 - Bản vẽ lại ở PR 198 ít lượt vẽ nhưng nặng ở từng điểm ảnh. Đo trên máy không có card đồ họa ở khung 824 x 1830, mức Cao: một hình từ khoảng 770 ms còn khoảng 320 ms, mức Vừa còn khoảng 265 ms. Bản trước PR 198 khoảng 100 ms, chưa tính tranh nền do trình duyệt vẽ.

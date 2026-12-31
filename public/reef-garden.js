@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {spread,finish} from './steps.js';
+import {spread} from './steps.js';
 import {weave,reefLooks} from './reef-light.js';
 import {grower,mix,dice,rough,forgetFans} from './reef-grow.js';
 
@@ -209,11 +209,11 @@ export function reefGarden(scene,{rich,still}){
  bed.matrixAutoUpdate=false;scene.add(bed);
  const mats={},mat=name=>mats[name]??=looks[name](),keep=g=>{shapes.add(g);return g},free=m=>{if(!m)return;m.removeFromParent();shapes.delete(m.geometry);m.geometry.dispose()};
  const put=(parent,g,m,order=0)=>{const q=new T.Mesh(keep(g),m);q.frustumCulled=false;q.renderOrder=order;parent.add(q);return q};
- let job,closed=false,region=-1,theme=-1,reach=0,half=0,seaMood,floor,shades,crowd,left,right,between,ready=false,since=0,crowdKind=-1,decor=[];
+ let job,steps,closed=false,region=-1,theme=-1,reach=0,half=0,seaMood,floor,shades,crowd,left,right,between,ready=false,since=0,crowdKind=-1,decor=[];
  function dim(){if(floor){const x=half;dimSand(floor.geometry,[[-x-.2,-3.6,2],[-x+.7,-2.8,1.1],[-x+1.2,-2.1,.7],[-x+.1,-1.8,.8],[x+.2,-3.6,2],[x-.7,-2.8,1.1],[x-1.2,-2.1,.7],[x-.1,-1.8,.8],...decor])}}
  function place(){if(left){left.position.x=-half;right.position.x=half+.12}dim()}
  function open(){
-  weaveNow();
+  looks.sea.net.value=blank();
   put(scene,new T.PlaneGeometry(2,2,16,32),mat('water'),60);
   floor=put(bed,sandShape(rich),mat('sand'),50);
   shades=put(bed,quads(Array.from({length:26},()=>(a,b)=>[[0,0,0],[a,b,0]]),[['position',3],['mark',3]]),mat('shadow'),1);
@@ -222,17 +222,25 @@ export function reefGarden(scene,{rich,still}){
   if(!still)put(scene,moteShape(rich),mat('motes'),3);
   if(rich)put(scene,beamShape(),mat('beams'),2)
  }
- const weaveNow=()=>{looks.sea.net.value=finish(weave())};
+ // One even dot until the net of sunlight is woven: that takes about a tenth of a second,
+ // which the first steps of build() share out over some frames.
+ let plain=null;
+ const blank=()=>{const t=plain=new T.DataTexture(new Uint8Array([46,128,0,128]),1,1);t.needsUpdate=true;return t};
  function* build(){
   const next=[],stand=function*(steps,parent){const g=grower(rich?reach>3.6?.68:.86:.55),made=[];yield* steps(g);yield;for(const [q,look] of [[g,'grow'],[g.lace,'lace']])if(q.corners){const m=put(parent,q.build(),mat(look),parent===bed?3:2);m.visible=false;next.push(m);made.push(m);yield}return made};
-  const l=new T.Group(),r=new T.Group();bed.add(l,r);r.scale.set(-1.1,1.1,1);r.position.y=.24;
+  if(plain){const net=yield* weave();if(plain){looks.sea.net.value=net;plain.dispose();plain=null}}
+  let done=false;const l=new T.Group(),r=new T.Group();bed.add(l,r);r.scale.set(-1.1,1.1,1);r.position.y=.24;
   try{
    yield* stand(g=>wall(g,region,-1,rich&&reach>3),l);yield* stand(g=>wall(g,region,1,rich&&reach>3),r);const m=yield* stand(g=>middle(g,region,reach,rich),bed);
    if(left){for(const q of [...left.children,...right.children,...between])free(q);left.removeFromParent();right.removeFromParent()}
    left=l;right=r;between=m;for(const q of next)q.visible=true;place();ready=true;if(!looks.sea.grown.value)since=0
-  }catch(e){for(const q of next)free(q);throw e}
+   done=true
+  }finally{
+   // Another corner of the sea was chosen meanwhile, or it failed: nothing half built stays.
+   if(!done){for(const q of next)free(q);l.removeFromParent();r.removeFromParent()}
+  }
  }
- function begin(){job?.cancel();ready=ready&&true;job=spread(build(),()=>{job=null},e=>{job=null;console.error(e)},7)}
+ function begin(){job?.cancel();steps?.return();steps=build();job=spread(steps,()=>{job=null},e=>{job=null;console.error(e)},7)}
  open();
  return {bed,looks,mat,ground,
   // `w`, `h`: half of what the camera shows before any zoom.
