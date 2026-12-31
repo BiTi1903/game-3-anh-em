@@ -1,12 +1,12 @@
 // The living sea under the map of the four islands: one picture-wide shader in one draw
 // call. Every island colours the water around it, and clouds drift past with their shadows.
 // Weak devices keep the painted sea of island-map.css, and so does a lost context.
-import * as T from './three.module.min.js?v=bbbba097ffe5';
-import {breeze,mapLook} from './island-air.js?v=bbbba097ffe5';
-import {constrained,highRefreshCap,preferCPU} from './render.js?v=bbbba097ffe5';
-import {frameBudget} from './frame-budget.js?v=bbbba097ffe5';
-import {sceneSurface} from './scene-surface.js?v=bbbba097ffe5';
-import {defaultIslandPitch as pitch} from './terrain-view.js?v=bbbba097ffe5';
+import * as T from './three.module.min.js?v=a2fccc68a4e3';
+import {breeze,mapLook} from './island-air.js?v=a2fccc68a4e3';
+import {constrained,highRefreshCap,preferCPU} from './render.js?v=a2fccc68a4e3';
+import {frameBudget} from './frame-budget.js?v=a2fccc68a4e3';
+import {sceneSurface} from './scene-surface.js?v=a2fccc68a4e3';
+import {defaultIslandPitch as pitch} from './terrain-view.js?v=a2fccc68a4e3';
 
 const still={show(){},close(){}};
 export function mapSea(){

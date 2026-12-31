@@ -1,14 +1,14 @@
 // Visits: finding friends, calling on them, and the neighbours over the bridge.
-import {knownFriends,rememberFriend} from './known-friends.js?v=bbbba097ffe5';
-import {walkways} from './nest-walk.js?v=bbbba097ffe5';
-import {decode,lotOf} from './nest-rules.js?v=bbbba097ffe5';
-import * as view from './nest-view.js?v=bbbba097ffe5';
-import {portals} from './nest-data.js?v=bbbba097ffe5';
-import {openSky} from './nest-weather.js?v=bbbba097ffe5';
-import {neighbourhood} from './nest-neighbours.js?v=bbbba097ffe5';
-import {offlineTime} from './plaza.js?v=bbbba097ffe5';
-import {cover,sips} from './nest-loading.js?v=bbbba097ffe5';
-import {warp,warmWarp} from './nest-warp.js?v=bbbba097ffe5';
+import {knownFriends,rememberFriend} from './known-friends.js?v=a2fccc68a4e3';
+import {walkways} from './nest-walk.js?v=a2fccc68a4e3';
+import {decode,lotOf} from './nest-rules.js?v=a2fccc68a4e3';
+import * as view from './nest-view.js?v=a2fccc68a4e3';
+import {portals} from './nest-data.js?v=a2fccc68a4e3';
+import {openSky} from './nest-weather.js?v=a2fccc68a4e3';
+import {neighbourhood} from './nest-neighbours.js?v=a2fccc68a4e3';
+import {offlineTime} from './plaza.js?v=a2fccc68a4e3';
+import {cover,sips} from './nest-loading.js?v=a2fccc68a4e3';
+import {warp,warmWarp} from './nest-warp.js?v=a2fccc68a4e3';
 
 export function nestVisits(app){
  const {ui,name,profile,tone,toast,esc,offline,visit,find,mine,free,picture,count,bar,dock,drawer,setMode,skyline,furnish,openSheet,shut,visitor,box}=app;

@@ -1,13 +1,13 @@
-import {sculpted} from './sculpt.js?v=bbbba097ffe5';
-import {reefData} from './reef-data.js?v=bbbba097ffe5';
-import * as T from './three.module.min.js?v=bbbba097ffe5';
-import {schoolKey,preparedSchool} from './school-cache.js?v=bbbba097ffe5';
-import {group} from './models.js?v=bbbba097ffe5';
-import {species,fishGrade} from './aquarium.js?v=bbbba097ffe5';
-import {prismShape,prismBuild,prismLook} from './reef-prism.js?v=bbbba097ffe5';
-import {fishSkin,tagParts} from './reef-skin.js?v=bbbba097ffe5';
-import {ornamentShape} from './reef-ornaments.js?v=bbbba097ffe5';
-import {giants,giantBody,giantParts} from './sea-giants.js?v=bbbba097ffe5';
+import {sculpted} from './sculpt.js?v=a2fccc68a4e3';
+import {reefData} from './reef-data.js?v=a2fccc68a4e3';
+import * as T from './three.module.min.js?v=a2fccc68a4e3';
+import {schoolKey,preparedSchool} from './school-cache.js?v=a2fccc68a4e3';
+import {group} from './models.js?v=a2fccc68a4e3';
+import {species,fishGrade} from './aquarium.js?v=a2fccc68a4e3';
+import {prismShape,prismBuild,prismLook} from './reef-prism.js?v=a2fccc68a4e3';
+import {fishSkin,tagParts} from './reef-skin.js?v=a2fccc68a4e3';
+import {ornamentShape} from './reef-ornaments.js?v=a2fccc68a4e3';
+import {giants,giantBody,giantParts} from './sea-giants.js?v=a2fccc68a4e3';
 
 // Geometry is decoded only for the species and ornaments in this tank.
 function shapes(kit,small){
@@ -452,7 +452,7 @@ export function reef(kit,scene,small,cpu=false,garden=null){
   // The material belongs to the garden or to the kit, only the shape is thrown away.
   for(const m of [...ornaments.children]){m.geometry.dispose();m.removeFromParent()}
   const shape=ornamentShape(list,{fine:small?.1:1,reach,stand:garden?.ground,backs:!garden});
-  if(shape){const m=new T.Mesh(shape,garden?garden.mat('grow'):kit.batchLook());if(garden)m.frustumCulled=false;ornaments.add(m)}
+  if(shape){const m=new T.Mesh(shape,garden?garden.mat('grow'):kit.batchLook());if(garden){m.frustumCulled=false;m.renderOrder=1}ornaments.add(m)}
   garden?.stand(list.map(({x,z,rank=1})=>[x*reach,z*1.84-.48,.62+.12*rank]));
   return ornaments
  }

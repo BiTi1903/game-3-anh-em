@@ -1,20 +1,20 @@
-import * as T from './three.module.min.js?v=bbbba097ffe5';
-import {hours,lamps,outside,surroundings} from './nest-paint.js?v=bbbba097ffe5';
-import {glare} from './nest-motion.js?v=bbbba097ffe5';
-import {kit} from './nest-kit.js?v=bbbba097ffe5';
-import {items} from './nest-data.js?v=bbbba097ffe5';
-import {cell,storey} from './nest-rules.js?v=bbbba097ffe5';
-import {serverNow} from './clock.js?v=bbbba097ffe5';
-import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=bbbba097ffe5';
-import {halfTime,timedBy} from './nest-flyway.js?v=bbbba097ffe5';
-import {orbs} from './nest-orbs.js?v=bbbba097ffe5';
-import {signOn,signTour,spread} from './nest-signs.js?v=bbbba097ffe5';
-import {cloudField} from './nest-clouds.js?v=bbbba097ffe5';
-import {beasts} from './nest-beasts.js?v=bbbba097ffe5';
-import {river} from './nest-river.js?v=bbbba097ffe5';
-import {marvels} from './nest-marvels.js?v=bbbba097ffe5';
-import {veil} from './nest-veil.js?v=bbbba097ffe5';
-import {isDark} from './nest-dusk.js?v=bbbba097ffe5';
+import * as T from './three.module.min.js?v=a2fccc68a4e3';
+import {hours,lamps,outside,surroundings} from './nest-paint.js?v=a2fccc68a4e3';
+import {glare} from './nest-motion.js?v=a2fccc68a4e3';
+import {kit} from './nest-kit.js?v=a2fccc68a4e3';
+import {items} from './nest-data.js?v=a2fccc68a4e3';
+import {cell,storey} from './nest-rules.js?v=a2fccc68a4e3';
+import {serverNow} from './clock.js?v=a2fccc68a4e3';
+import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=a2fccc68a4e3';
+import {halfTime,timedBy} from './nest-flyway.js?v=a2fccc68a4e3';
+import {orbs} from './nest-orbs.js?v=a2fccc68a4e3';
+import {signOn,signTour,spread} from './nest-signs.js?v=a2fccc68a4e3';
+import {cloudField} from './nest-clouds.js?v=a2fccc68a4e3';
+import {beasts} from './nest-beasts.js?v=a2fccc68a4e3';
+import {river} from './nest-river.js?v=a2fccc68a4e3';
+import {marvels} from './nest-marvels.js?v=a2fccc68a4e3';
+import {veil} from './nest-veil.js?v=a2fccc68a4e3';
+import {isDark} from './nest-dusk.js?v=a2fccc68a4e3';
 // Sun, moon, clouds, rain, snow and fog around a home. nest-weather.js says
 // what the sky is like; this file turns it into light and draws what falls.
 const mix=(a,b,u)=>a+(b-a)*u,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);

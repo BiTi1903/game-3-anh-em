@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=bbbba097ffe5';
-import {grade,place,tilt} from './clay.js?v=bbbba097ffe5';
+import * as T from './three.module.min.js?v=a2fccc68a4e3';
+import {grade,place,tilt} from './clay.js?v=a2fccc68a4e3';
 
 // The parts every house of the pet islands is built from: gabled roofs with a sagging
 // ridge, crooked hats, swept eaves, spiral shells, balconies, windows and doors. A part

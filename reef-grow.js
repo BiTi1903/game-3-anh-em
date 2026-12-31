@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=bbbba097ffe5';
+import * as T from './three.module.min.js?v=a2fccc68a4e3';
 
 // The clay that the seabed of Đảo San Hô is made of: rocks, corals, weeds, shells, ruins
 // and crystals. A grower collects any number of them in one shape, so a whole garden is
@@ -61,6 +61,7 @@ export function grower(fine=1,plain=false,backs=false){
  // Lace has holes, so it is drawn in another way and gathers in a shape of its own.
  const lace=plain?null:grower(fine,true);
  let V=new Float32Array(wide*4096),I=new Uint32Array(24576),n=0,m=0;
+ const pieces=[];
  // Where the next piece stands: place, turn around y, size and lean.
  let ox=0,oy=0,oz=0,size=1,c=1,s=0,lx=0,lz=0;
  const few=(k,least)=>max(least,Math.round(k*(fine<1?.45+.55*fine:1)));
@@ -73,7 +74,7 @@ export function grower(fine=1,plain=false,backs=false){
  // One curved sheet. `spot(u,v)` gives a point, `paint(u,v,point)` a colour, and `life`
  // four numbers, or a function of the same three.
  function sheet(nu,nv,spot,paint,{wrap=false,flip=false,thin=!wrap,life=[0,0,0,1]}={}){
-  const cols=wrap?nv:nv+1,base=n,all=(nu+1)*cols,own=typeof life==='function';
+  const cols=wrap?nv:nv+1,base=n,all=(nu+1)*cols,own=typeof life==='function';pieces.push(m);
   if((n+all)*wide>V.length){const old=V;V=new Float32Array(max(V.length*2,(n+all)*wide));V.set(old)}
   if(m+nu*nv*6>I.length){const old=I;I=new Uint32Array(max(I.length*2,m+nu*nv*6));I.set(old)}
   for(let i=0;i<=nu;i++)for(let j=0;j<cols;j++){
@@ -313,6 +314,9 @@ export function grower(fine=1,plain=false,backs=false){
   build(){
    const g=new T.BufferGeometry(),data=new T.InterleavedBuffer(V.slice(0,n*wide),wide);
    [['position',3],['normal',3],['color',3],['life',4]].reduce((o,[name,k])=>{g.setAttribute(name,new T.InterleavedBufferAttribute(data,k,o));return o+k},0);
-   g.setIndex(new T.BufferAttribute(n>65535?I.slice(0,m):Uint16Array.from(I.subarray(0,m)),1));return g
+   // What stands in front comes first, so the chip skips what it hides.
+   const near=k=>V[I[pieces[k]]*wide+2],list=pieces.map((from,k)=>[near(k),from,pieces[k+1]??m]).sort((a,b)=>b[0]-a[0]),order=n>65535?new Uint32Array(m):new Uint16Array(m);let at=0;
+   for(const [,from,to] of list){order.set(I.subarray(from,to),at);at+=to-from}
+   g.setIndex(new T.BufferAttribute(order,1));return g
   }}
 }

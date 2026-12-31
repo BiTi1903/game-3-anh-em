@@ -2,7 +2,7 @@
 // room, a turning ring of signs on the floor. The lobby has its ring in the picture, and its
 // canvas ends right under the feet and would cut a second one. Two draw calls at most. The
 // graphics chip does the work, nothing on the page is painted again for it.
-import * as T from './three.module.min.js?v=bbbba097ffe5';
+import * as T from './three.module.min.js?v=a2fccc68a4e3';
 
 const count=30,tones=[0xffe6a3,0xffd0ea,0xbdf3ff,0xffffff];
 let ringPicture,moteShape;

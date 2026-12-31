@@ -1,4 +1,4 @@
-import {grower,mix,along} from './reef-grow.js?v=bbbba097ffe5';
+import {grower,mix,along} from './reef-grow.js?v=a2fccc68a4e3';
 
 // The eight ornaments that players buy for the tank, about one step high, and what a
 // polished one stands on. The order is that of `ornaments` in reef-decor.js.
