@@ -83,3 +83,12 @@ test('a home that outgrows its buffers is laid out again',()=>{
  for(let i=1;i<200;i++)list.push(body(scene,shape(300+i%3),looks.solid,i%50));
  crate.update(list,camera);assert.equal(drawn(crate).length,200);assert.equal(gl.live,before);crate.end();assert.equal(gl.live,0)
 });
+test('from afar a piece has fewer triangles over the same corners, its shadow has all of them',()=>{
+ const scene=new T.Scene(),gl=chip(),looks=paint(),renderer={getContext:()=>gl,getDrawingBufferSize:v=>v.set(900,900)},crate=furniture({scene,renderer,paint:looks}),camera=new T.PerspectiveCamera(30,1,.1,500);
+ const round=(r,n)=>{const g=new T.TorusGeometry(r,.03,n,48);for(const k of ['color','surf'])g.setAttribute(k,new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count*3),3));return g};
+ const post=round(.7,16),list=[body(scene,round(.5,16),looks.solid,0),...[3,4,5,6].map(x=>body(scene,post,looks.solid,x))],whole=16*48*6,sizes=layer=>drawn(crate,layer).map(s=>+s.split(':')[1]);
+ camera.position.set(0,0,5);crate.update(list,camera);crate.update(list,camera);assert.ok(sizes().every(n=>n===whole));
+ camera.position.set(0,0,70);for(let i=0;i<40;i++)crate.update(list,camera);
+ assert.equal(sizes().length,5);assert.ok(sizes().every(n=>n>0&&n<whole*.8),String(sizes()));assert.equal([...drawn(crate,'still'),...drawn(crate,'live')].filter(s=>s==='0:'+whole).length,1);
+ camera.position.set(0,0,5);crate.update(list,camera);assert.ok(sizes().every(n=>n===whole));crate.end();assert.equal(gl.live,0)
+});

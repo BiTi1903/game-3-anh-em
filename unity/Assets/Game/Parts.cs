@@ -293,7 +293,7 @@ public sealed class Store : Kept
         var to = new Unity.Collections.NativeArray<float>(n * Wide, Unity.Collections.Allocator.Temp, Unity.Collections.NativeArrayOptions.UninitializedMemory); Span<float> row = to.AsSpan();
         for (int list = 0; list < 4; list++) { var of = r.List<float>(n * 3); for (int i = 0, a = 0, b = list * 3; i < n; i++, a += 3, b += Wide) { row[b] = of[a]; row[b + 1] = of[a + 1]; row[b + 2] = of[a + 2]; } }
         for (int i = 0; i < n; i++) row[i * Wide + 12] = part;
-        s.corners.SetData(to, 0, at * Wide, n * Wide); to.Dispose();
+        if (n > 0) s.corners.SetData(to, 0, at * Wide, n * Wide); to.Dispose();
         var ids = new Unity.Collections.NativeArray<int>(k, Unity.Collections.Allocator.Temp, Unity.Collections.NativeArrayOptions.UninitializedMemory); r.List<int>(k).CopyTo(ids.AsSpan()); s.order.SetData(ids, 0, from, k); ids.Dispose();
     }
 
