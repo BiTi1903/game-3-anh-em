@@ -41,7 +41,7 @@ function sea({k,home,f,cells,corners,rects,rim,H,X,Z,Q,low}){
  // Strings of pearls swing along the eaves, a small shell stands where they meet.
  rim.forEach(([x,y,z,dx,dz],i)=>{
   const t=((dx?z:x)/2%1+1)%1,hang=.1+.24*Math.sin(Math.PI*t);
-  k.box(x+dx*.03,y-.1,z+dz*.03,dx?.1:.26,.13,dz?.1:.26,nacre,.012);k.box(x+dx*.05,y+.02,z+dz*.05,dx?.1:.26,.045,dz?.1:.26,gold,.008);
+  k.box(x+dx*.03,y-.1,z+dz*.03,dx?.1:.26,.13,dz?.1:.26,nacre,.012);k.box(x+dx*.05,y+.01,z+dz*.05,dx?.12:.26,.085,dz?.12:.26,gold,.008);
   if(!low||i%2)k.ball(x+dx*.1,y-.08-hang,z+dz*.1,.055,.055,.055,t>.42&&t<.58?glow(0xfff0fa):nacre,7);
   if(t<.13)scallop(k,x+dx*.06,y+.03,z+dz*.06,.36,{ry:Math.atan2(dx,dz)},[blush,nacre],{n:5,rows:2})
  });

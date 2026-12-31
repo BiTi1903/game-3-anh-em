@@ -349,7 +349,9 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // Is the camera itself under a ceiling?
   sheltered(){const {x,y,z}=camera.position,f=Math.floor(y/storey);return !rig.touring&&(eyes()||!view.out)&&f>=0&&f<=view.f&&!!rooms[f]?.at(x,z)?.inside},
   rooms:()=>!home||whole()?[]:rooms.slice(0,view.f+1).flatMap(q=>q.list.filter(r=>r.inside)),
-  lit:()=>!home?[]:[...home.items.filter(it=>items[it.id].lamp&&!it.off&&bodies.get(it.n)?.visible),...yardGlow(home,level,rooms[0])],indoors:()=>{const {x,z}=eyed();return cam!=='free'&&(eyes()||!view.out)&&!!rooms[view.f]?.at(x,z)?.inside},lot:()=>lotOf(level),home:()=>home,people:()=>me?[{id:crowd.here||me,x:0},...lane.list.map(n=>({id:n.id||me,x:n.x,busy:crowd.list.some(q=>q.at===n.id)}))]:[{id:'',x:0}],say(at){if(home&&typeof at!=='string')stale.add('season');onSky?.(at)},
+  // Under a roof that is on, a lamp stays out of sight.
+  roofed(){const q=home&&view.out&&wallsBox();return q?{...q,y2:risen(home,level)*storey}:null},
+  lit:(shut=false)=>!home?[]:[...home.items.filter(it=>items[it.id].lamp&&!it.off&&bodies.get(it.n)?.visible&&!(shut&&rooms[it.f]?.at(it.x,it.z)?.inside)),...yardGlow(home,level,rooms[0])],indoors:()=>{const {x,z}=eyed();return cam!=='free'&&(eyes()||!view.out)&&!!rooms[view.f]?.at(x,z)?.inside},lot:()=>lotOf(level),home:()=>home,people:()=>me?[{id:crowd.here||me,x:0},...lane.list.map(n=>({id:n.id||me,x:n.x,busy:crowd.list.some(q=>q.at===n.id)}))]:[{id:'',x:0}],say(at){if(home&&typeof at!=='string')stale.add('season');onSky?.(at)},
   changed(light,moved){if(!light){if(grid.visible)inkGrid();if(!cpu&&moved)shade=true;const g=groundNow();if(g!==laid){laid=g;stale.add('ground')}}dirty=Math.max(dirty,2)}});
  // The name that the others know the player's own home by.
  let me='';
@@ -835,11 +837,14 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // Somebody walks, a finger turns the view, or the player looks at the sky, where all that
  // is to be seen drifts and a picture costs little. Only then is a quicker pace worth it.
  const onTheMove=gliding=>{if(!cpu)return false;let went=false;if(live&&hero){went=Math.hypot(hero.x-wasX,hero.z-wasZ)>.002;wasX=hero.x;wasZ=hero.z}return went||gliding||interacting()||api.skyward};
+ // Browsers put the next picture before a tap that waits, for several pictures on end. After
+ // one that took long they get a moment for it first.
+ const breath=()=>{cancelAnimationFrame(frame);clearTimeout(gap);gap=setTimeout(()=>{if(alive)frame=requestAnimationFrame(draw)},0)};let gap=0;
  function draw(now){
   frame=requestAnimationFrame(draw);if(!alive||!home||waiting||document.hidden)return;
   // A tap shows on its button and its panel first. The page is painted, and the
   // home follows with the next picture, never more than one behind.
-  gave=tapped&&gave<2?gave+1:0;tapped=false;if(gave)return;
+  if(tapped)heldTill=0;gave=tapped&&gave<2?gave+1:0;tapped=false;if(gave||now<heldTill)return;
   if(now>airAt){airAt=now+1000;air.tick(now,0)}
   const gliding=rig.moving(),calm=hushed&&now>hushed,show=!calm&&(live||!cpu&&lively()),busy=show||charm.busy||gliding||!calm&&air.busy||dirty>0;
   if(!busy){pacing.reset();return}
@@ -865,10 +870,19 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   if(job||stale.size)rebuild();
   clearView();
   air.tick(now,dt);rig.after();air.drift(clock,dt,camera);flock?.update(air.now,{t:clock,dt,hero,still:quiet?.matches,light:air.look.season!==null});
-  paintNow(dt);if(dirty>0)dirty--;
-  onCamera?.();if(cpu)pacing.spent(performance.now()-began,onTheMove(gliding),now)
+  // A whole home takes long to paint without a graphics chip. A tap that arrives meanwhile
+  // is answered first, and the picture, already out of date, is begun again.
+  if(!paintNow(dt,cpu&&left<2?tapWaits:null)){left++;urgent=true;breath();return}
+  left=0;if(dirty>0)dirty--;
+  onCamera?.();if(cpu){const ms=performance.now()-began;pacing.spent(ms,onTheMove(gliding),now);if(ms>16)breath()}
  }
- function paintNow(dt=0){
+ const tapWaits=()=>!!navigator.scheduling?.isInputPending?.();let left=0,heldTill=0;
+ // Pictures drawn one after the other leave no room for the click that ends a tap, so none
+ // is begun from the moment a finger touches a button until the button has answered. A
+ // finger on the picture itself wants to see it move at once.
+ const pressed=e=>{const on=e.target.closest?.('button');heldTill=on&&!on.disabled?performance.now()+(e.type==='pointerdown'?160:70):0},presses=['pointerdown','pointerup'];
+ if(cpu)for(const type of presses)document.addEventListener(type,pressed,{capture:true,passive:true});
+ function paintNow(dt=0,halt=null){
   resize();fit(W,H,dt*pacing.fps/60,pacing.scale);
   gather();field?.update([...bodies.values(),...lives(),...[...stages.values()].map(q=>q.set.body)]);crate?.update(bodies.values(),camera);
   if(!cpu){
@@ -876,7 +890,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    else if(stirred||shadows>1&&++turnover%2===0&&crate?.stirs)renderer.shadowMap.needsUpdate=true;
    shade=stirred=false
   }
-  renderer.render(scene,camera);if(cpu)air.shade(canvas.getContext('2d'),dt)
+  if(renderer.render(scene,camera,halt)===false)return false;
+  if(cpu)air.shade(canvas.getContext('2d'),dt);return true
  }
  // A photo without a graphics chip: larger than the picture on the screen, with the night
  // and the weather that lie over it there.
@@ -1024,10 +1039,11 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   frameWhole(o={}){
    // The house on its way shows how far to stand back: the next picture knows.
    api.frameAll(o);if(job||stale.size){overview={o,at:aimNow()};tapped=true;return}
-   // `near` leaves the rest of the lot out and keeps two squares around the walls.
-   const {w,d}=lotOf(level),q=o.near&&wallsBox(),points=[];
+   // `near` leaves the rest of the lot out and keeps two squares around the walls. On a tall
+  // screen the width is what is short: there the house itself fills it.
+   const {w,d}=lotOf(level),q=o.near&&wallsBox(),edge=W<H?.7:2,points=[];
    if(q){goal.x=(q.x1+q.x2)/2;goal.z=(q.z1+q.z2)/2}
-   for(const x of q?[q.x1-2,q.x2+2]:[-w/2,w/2])for(const z of q?[q.z1-2,q.z2+2]:[-d/2,d/2])points.push([x,0,z]);
+   for(const x of q?[q.x1-edge,q.x2+edge]:[-w/2,w/2])for(const z of q?[q.z1-edge,q.z2+edge]:[-d/2,d/2])points.push([x,0,z]);
    for(const r of parts.roofs){if(!r?.children.length)continue;const b=new T.Box3().setFromObject(r);if(!b.isEmpty())for(const x of [b.min.x,b.max.x])for(const z of [b.min.z,b.max.z])points.push([x*.5+(b.min.x+b.max.x)*.25,b.max.y*1.03+.35,z*.5+(b.min.z+b.max.z)*.25])}
    rig.embrace(points);rig.limit();if(o.now)Object.assign(eye,goal);dirty=2;aimedAt={o,W,H,at:aimNow()}
   },
@@ -1149,7 +1165,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   tall:w=>!!flat.floors[view.f]?.(w),
   flush(){if(job||stale.size)rebuild();rig.settle(Infinity);lean(1);paintNow()},
   stop(){
-   alive=false;strike();forgetStages();cancelAnimationFrame(frame);canvas.removeEventListener('webglcontextlost',lost);leave();crowd.clear();S.kit?.dispose(scene);
+   alive=false;strike();forgetStages();cancelAnimationFrame(frame);clearTimeout(gap);canvas.removeEventListener('webglcontextlost',lost);for(const type of presses)document.removeEventListener(type,pressed,{capture:true});leave();crowd.clear();S.kit?.dispose(scene);
    for(const at of parts.floors)for(const key of ['walls','floor'])if(at[key])freeGroup(at[key]);for(const r of [...parts.roofs,...attic.values(),...cuts.values(),...full.values(),...lands.values()])if(r)freeGroup(r);if(parts.island)freeGroup(parts.island);if(parts.meadow)freeGroup(parts.meadow);flock?.end();
    spare.cancel();forget();forgetSkins();forgetRoofs();if(patches)freeGroup(patches);lampMap?.dispose();roofMap?.dispose();dayMap?.dispose();for(const map of shared)map.dispose();lane.clear();charm.end();field?.dispose();crate?.end();shades?.end();if(parts.corner)freeGroup(parts.corner);yard.end();air.end();sun.shadow.map?.dispose();for(const m of Object.values(paint))if(m.isMaterial)m.dispose();
    renderer.dispose();renderer.forceContextLoss()

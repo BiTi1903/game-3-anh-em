@@ -216,20 +216,28 @@ export function fineShelf(ids,{coin='coin',...s}){
 const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').replaceAll('Đ','D').toLowerCase().trim();
 const sieves=[['','Tất cả'],['co','Đang có'],['mua','Mua được'],['moi','Chưa sở hữu'],['cap','Mới mở']];
 // Shelves with a picture, or the pieces that answer to a word or a sieve.
-export function finds({query='',sieve='',kind,job,...seen}){
- const {state,placed,user}=seen,word=plain(query),stock=id=>(state.own[id]||0)-(placed[id]||0);
- if(!word&&!sieve){
+// Hundreds of pieces can answer. Only the first of them get a card at once, and the others
+// as the player scrolls towards them, see nest-sheets.js.
+const batch=36;
+export const moreCards=({kind,job,...seen},list,from)=>list.slice(from,from+batch).map(id=>card(id,seen)).join('')+(list.length>from+batch?'<i class="nsAhead" data-from="'+(from+batch)+'"></i>':'');
+export function matches({query='',sieve='',job,...seen}){
+ const {state,placed,user}=seen,word=plain(query),stock=id=>(state.own[id]||0)-(placed[id]||0);if(!word&&!sieve)return null;
+ const list=Object.keys(items).filter(id=>(!word||plain(items[id].name+' '+styles[items[id].style]).includes(word))&&
+  (job?lent(job,id):(!placeOf(id)||stock(id)>0||mayBuy(id,state,user))&&(!sieve||(sieve==='co'?state.own[id]>0:sieve==='moi'?!state.own[id]:sieve==='cap'?newItem(state,id):mayBuy(id,state,user)&&canPay(items[id],user)&&(!isStair(id)||!flight(id,seen.f??0,state,0).locked)))));
+ if(!job)list.sort(cheap);
+ return list
+}
+export function finds(o,list=matches(o)){
+ const {kind,job,...seen}=o;
+ if(!list){
   const grid=list=>'<div class="nsAlls">'+list.map(([k,t])=>{const id=k==='kho'?'shoebox':k==='bau'?sets[0].ids[7]:k==='khach'?shelves.khach[0]:onSale(k,{...seen,job})[0];return '<button data-tab="'+k+'"'+(fresh.includes(k)?' class="nsNew"':'')+'>'+(id?thumb(id):icon('box'))+'<b>'+t+'</b></button>'}).join('')+'</div>';
   const all=shelvesOf(kind,job),fresh=job?[]:newTabs(all,seen),byStyle=t=>t[0][0]==='@';
   return grid(all.filter(t=>!byStyle(t)))+'<h3 class="nsByStyle">Theo phong cách</h3>'+grid(all.filter(byStyle))
  }
- const list=Object.keys(items).filter(id=>(!word||plain(items[id].name+' '+styles[items[id].style]).includes(word))&&
-  (job?lent(job,id):(!placeOf(id)||stock(id)>0||mayBuy(id,state,user))&&(!sieve||(sieve==='co'?state.own[id]>0:sieve==='moi'?!state.own[id]:sieve==='cap'?newItem(state,id):mayBuy(id,state,user)&&canPay(items[id],user)&&(!isStair(id)||!flight(id,seen.f??0,state,0).locked)))));
- if(!job)list.sort(cheap);
- return '<p class="nsNote" role="status">'+(list.length?list.length+' món':'Chưa thấy món nào. Thử tên khác nhé.')+'</p><div class="nsCards">'+list.map(id=>card(id,seen)).join('')+'</div>'
+ return '<p class="nsNote" role="status">'+(list.length?list.length+' món':'Chưa thấy món nào. Thử tên khác nhé.')+'</p><div class="nsCards">'+moreCards(o,list,0)+'</div>'
 }
-export const catalogue=o=>sheet('Tất cả loại đồ','<label class="nsFind">'+icon('find')+'<input type="search" data-find="1" enterkeyhint="search" autocomplete="off" placeholder="Tìm theo tên đồ" aria-label="Tìm theo tên đồ" value="'+(o.query||'').replace(/["<>&]/g,'')+'"></label>'+
- (o.job?'':'<div class="nsSieves" role="group" aria-label="Lọc">'+sieves.filter(([k])=>k!=='cap'||o.state.level>1).map(([k,t])=>'<button data-sieve="'+k+'" aria-pressed="'+(k===(o.sieve||''))+'">'+t+'</button>').join('')+'</div>')+'<div class="nsFinds">'+finds(o)+'</div>');
+export const catalogue=(o,list)=>sheet('Tất cả loại đồ','<label class="nsFind">'+icon('find')+'<input type="search" data-find="1" enterkeyhint="search" autocomplete="off" placeholder="Tìm theo tên đồ" aria-label="Tìm theo tên đồ" value="'+(o.query||'').replace(/["<>&]/g,'')+'"></label>'+
+ (o.job?'':'<div class="nsSieves" role="group" aria-label="Lọc">'+sieves.filter(([k])=>k!=='cap'||o.state.level>1).map(([k,t])=>'<button data-sieve="'+k+'" aria-pressed="'+(k===(o.sieve||''))+'">'+t+'</button>').join('')+'</div>')+'<div class="nsFinds">'+finds(o,list)+'</div>');
 // ---- Short words over the home ----------------------------------------------------
 // The words fit what the player holds: fingers or a mouse.
 const words={

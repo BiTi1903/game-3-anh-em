@@ -42,6 +42,8 @@ void main(){
  vec3 d=normalize(vDir);vec4 gas=textureCube(uSky,d);
  // Close by, fine threads of dust that follow the edges of the gas: the picture never looks blurred.
  if(gas.b>.035){vec3 q=d*26.+gas.rgb*6.;float thread=wisp(q)*.6+wisp(q.yzx*2.3+7.)*.4-.5;gas.rgb*=1.+thread*(.55+.9*smoothstep(.04,.3,gas.b));}
+ // The brightest gas stays below white, or the eye goes there and not to the home.
+ float hot=max(gas.r,max(gas.g,gas.b));gas.rgb*=hot>.5?(.5+(hot-.5)*.42)/hot:1.;
  vec3 c=gas.rgb*(1.+.05*sin(uTime*.21+d.x*4.));
  // Day: blue air above, with the stars of the deep already in it at the top, and open space
  // below, brighter than at night.

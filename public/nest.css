@@ -83,7 +83,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 #tableGames .nest .nsSide [aria-pressed=true]{background:var(--chosen);box-shadow:inset 0 0 0 2px var(--chosen-line);color:var(--chosen-line)}
 .nest[data-mode=walk] .nsSide{flex-wrap:wrap;max-height:calc(100% - max(8px,var(--notch)) - 64px)}
 #tableGames .nest .nsSide [data-do=locate]{background:#e5fbff;color:#066578;box-shadow:inset 0 0 0 2px #65c3cb}
-.nsSide b{font-size:16px;font-weight:850}
+.nsSide b{font-size:16px;font-weight:850}#tableGames .nest .nsSide [data-do=floor]:has(small){flex-direction:column;gap:0;width:52px;line-height:1.1}.nsSide small{font-size:12px;font-weight:750;white-space:nowrap}
 .nsSaved{position:absolute;z-index:3;right:max(8px,var(--safe-r));top:calc(max(8px,var(--notch)) + 104px);display:flex;align-items:center;gap:4px;padding:4px 10px 4px 7px;border-radius:12px;background:#fffcf3e8;color:var(--ui-text);font-size:13px;line-height:1.3;pointer-events:none}.nsSaved .nsIcon{width:15px;height:15px}.nsSaved.bad{padding-left:10px;background:var(--drop);color:#fff}
 .nest:has(.nsNeeds) .nsSaved{top:calc(max(8px,var(--notch)) + 142px)}
 .nest .nsHint{position:absolute;z-index:3;left:calc(max(8px,var(--safe-l)) + 52px);right:calc(max(8px,var(--safe-r)) + 4px);bottom:calc(var(--drawer,0px) + 12px);margin-inline:auto;width:fit-content;max-width:440px;padding:8px 14px;border-radius:12px;background:color-mix(in srgb,var(--ui-bar) 91%,transparent);color:#fff8e6;font-size:14px;line-height:1.35;text-align:center;text-wrap:balance;pointer-events:none}
@@ -367,7 +367,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 #tableGames .nest .nsFind input{flex:1;height:46px;margin:0;padding:0;border:0;background:none;box-shadow:none;color:var(--text);font:700 16px Nunito,sans-serif;user-select:text;-webkit-user-select:text;outline:0}.nsFind:focus-within{box-shadow:inset 0 0 0 2px var(--focus)}
 .nsSieves{display:grid;grid-auto-flow:column;gap:5px}#tableGames .nest .nsSieves button{min-width:0;padding:4px 3px;font-size:13px;line-height:1.15}#tableGames .nest .nsSieves [aria-pressed=true]{background:var(--chosen);color:var(--chosen-line);box-shadow:inset 0 0 0 2px var(--chosen-line)}
 .nsByStyle{margin:14px 0 7px}.nsSheet .nsByStyle{margin:14px 0 7px}.nsAlls{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:7px}#tableGames .nest .nsAlls button{flex-direction:column;gap:2px;padding:5px 3px 8px;background:var(--ui-chosen);font-size:13px;line-height:1.2}.nsAlls .nsThumb{width:58px}.nsAlls b{font-weight:800;text-align:center;text-wrap:balance}
-.nsFinds .nsNote{margin-bottom:7px}
+.nsFinds .nsNote{margin-bottom:7px}.nsAhead{grid-column:1/-1;height:1px}
 
 /* First visit: three homes side by side in words, one button to move in */
 .nsChoose{position:absolute;z-index:2;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:10px 14px max(12px,var(--home));background:linear-gradient(#e6f5fe00,#e6f5fe 34%)}
@@ -786,9 +786,14 @@ body:has(.nest.feast.cheering:not(.shooting,.tuning,.guided)) #toast{top:max(var
  .nsSheet[data-key=manors] .nsManors{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 }
 /* A notice stands over the home, not over the panel beside it. */
+/* The buttons on the left stay free: a notice stands beside them. */
+@media (orientation:portrait){body:has(.nest:not(.roofed,.shooting,.tuning) .nsSide):not(:has(.nsVeil:not([hidden]))) #toast{left:calc(50% + 32px);max-width:min(calc(100vw - 88px),440px)}}
+@media (orientation:landscape){body:has(.nest[data-mode=walk]:not(.roofed,.shooting,.tuning)):not(:has(.nsVeil:not([hidden]))) #toast{left:calc(50% + 64px + var(--safe-l,0px)/2);max-width:min(calc(100vw - 330px),520px)}}
 /* With the roof on somebody looks at the house: a notice stays low, over the lawn. */
 body:has(.nest.roofed) #toast{top:auto;bottom:calc(144px + env(safe-area-inset-bottom,0px));padding:8px 16px;font-size:15px;max-width:min(86vw,440px)}
 @media (orientation:landscape){body:has(.nest.roofed) #toast{bottom:14px;max-width:min(44vw,440px)}}
+/* So does the invitation to a rare sight on a wide screen, where the top holds the roof. */
+@container (orientation:landscape){.nest.roofed:not(.feast) .nsCall{top:auto;bottom:calc(max(10px,var(--safe-b,0px)) + 2px);left:calc(max(8px,var(--safe-l)) + 150px);right:calc(max(8px,var(--safe-r)) + 170px)}}
 @media (orientation:landscape){body:has(.nest .nsDrawer:not([hidden])):not(:has(.nsVeil:not([hidden]))) #toast{left:calc((100% - min(38%,348px) + 68px)/2);max-width:calc(62% - 170px)}}
 /* With a mouse, what can be pressed answers before it is pressed. */
 @media (hover:hover) and (pointer:fine){
