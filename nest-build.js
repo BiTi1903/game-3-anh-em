@@ -1,17 +1,17 @@
-import {finish} from './steps.js?v=058fd32e70cc';
-import * as T from './three.module.min.js?v=058fd32e70cc';
-import {kit,shade} from './nest-kit.js?v=058fd32e70cc';
-import {blaze,scallop} from './nest-tower-parts.js?v=058fd32e70cc';
-import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=058fd32e70cc';
-import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=058fd32e70cc';
-import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=058fd32e70cc';
-import {seamless} from './nest-basins.js?v=058fd32e70cc';
-import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=058fd32e70cc';
-import {bodyOf} from './nest-motion.js?v=058fd32e70cc';
-import {dress} from './nest-paint.js?v=058fd32e70cc';
-import {growRim} from './nest-rim.js?v=058fd32e70cc';
-import {growTerraces} from './nest-terraces.js?v=058fd32e70cc';
-import {frontsOf,gapOf} from './nest-fronts.js?v=058fd32e70cc';
+import {finish} from './steps.js?v=08808a20e911';
+import * as T from './three.module.min.js?v=08808a20e911';
+import {kit,shade} from './nest-kit.js?v=08808a20e911';
+import {blaze,scallop} from './nest-tower-parts.js?v=08808a20e911';
+import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=08808a20e911';
+import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=08808a20e911';
+import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=08808a20e911';
+import {seamless} from './nest-basins.js?v=08808a20e911';
+import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=08808a20e911';
+import {bodyOf} from './nest-motion.js?v=08808a20e911';
+import {dress} from './nest-paint.js?v=08808a20e911';
+import {growRim} from './nest-rim.js?v=08808a20e911';
+import {growTerraces} from './nest-terraces.js?v=08808a20e911';
+import {frontsOf,gapOf} from './nest-fronts.js?v=08808a20e911';
 // Turns a plan into walls, floors, a roof and the island below it.
 // The top of a wall that is cut low is darker than snow and white tiles behind it.
 const cutTop=0xd3bfa3,half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;

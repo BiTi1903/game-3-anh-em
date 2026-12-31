@@ -1,10 +1,10 @@
-import * as T from './three.module.min.js?v=058fd32e70cc';
-import {walls,floors,grounds} from './nest-data.js?v=058fd32e70cc';
-import {dress} from './nest-paint.js?v=058fd32e70cc';
-import {N,M,tau,tone,petals,starAt,rare,tall as tallRare,gloss as rareGloss,night as rareNight} from './nest-patterns.js?v=058fd32e70cc';
-import {paths} from './nest-paths.js?v=058fd32e70cc';
-import {pathSkins,pathGloss,pathNight,pathTone} from './nest-path-art.js?v=058fd32e70cc';
-import {manorSkins,manorTall,manorGloss,manorNight,clear} from './nest-manor-skins.js?v=058fd32e70cc';
+import * as T from './three.module.min.js?v=08808a20e911';
+import {walls,floors,grounds} from './nest-data.js?v=08808a20e911';
+import {dress} from './nest-paint.js?v=08808a20e911';
+import {N,M,tau,tone,petals,starAt,rare,tall as tallRare,gloss as rareGloss,night as rareNight} from './nest-patterns.js?v=08808a20e911';
+import {paths} from './nest-paths.js?v=08808a20e911';
+import {pathSkins,pathGloss,pathNight,pathTone} from './nest-path-art.js?v=08808a20e911';
+import {manorSkins,manorTall,manorGloss,manorNight,clear} from './nest-manor-skins.js?v=08808a20e911';
 const tall=new Set([...tallRare,...manorTall]),gloss={...rareGloss,...manorGloss},night={...rareNight,...manorNight};
 // Wallpaper, floors and grass, drawn on a canvas. One picture covers two metres
 // and repeats without a seam. Swatches in the panels use the same pictures.

@@ -1,8 +1,8 @@
-import {timed} from './frame-meter.js?v=058fd32e70cc';
-import * as T from './three.module.min.js?v=058fd32e70cc';
-import {unityPort,unityRenderer} from './unity-view.js?v=058fd32e70cc';
+import {timed} from './frame-meter.js?v=08808a20e911';
+import * as T from './three.module.min.js?v=08808a20e911';
+import {unityPort,unityRenderer} from './unity-view.js?v=08808a20e911';
 
-import {paceOf,preset} from './preferences.js?v=058fd32e70cc';
+import {paceOf,preset} from './preferences.js?v=08808a20e911';
 
 export function lowPower(){
  const mode=globalThis.document?.body?.dataset?.graphics;
@@ -113,7 +113,7 @@ export function rendererFor(canvas,alpha=false,{antialias=true,pixelLimit,unity=
  // The Unity app draws the large views under the page, see unity-view.js.
  const port=unity&&unityPort(),level=preset(pick('graphics'));
  // How many more pixels than the page Unity draws, and how much what is bright shines.
- if(port){accelerated=true;return unityRenderer(canvas,m=>port.postMessage(m),{lend:port.lend,alpha,smooth:edges(antialias),more:{speed:1,balanced:1.25,detail:1.6}[level],glow:level==='detail'?.2:0})}
+ if(port){accelerated=true;return unityRenderer(canvas,m=>port.postMessage(m),{lend:port.lend,behind:port.behind,alpha,smooth:edges(antialias),more:{speed:1,balanced:1.25,detail:1.6}[level],glow:level==='detail'?.2:0})}
  const opts={alpha,antialias:edges(antialias),powerPreference:'high-performance'};
  const context=preferCPU()?null:contextOf(canvas,opts);
  if(context){

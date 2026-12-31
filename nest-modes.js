@@ -1,12 +1,12 @@
-import {equippedPet,companionSpot} from './nest-companions.js?v=058fd32e70cc';
-import {evolution} from './player.js?v=058fd32e70cc';
+import {equippedPet,companionSpot} from './nest-companions.js?v=08808a20e911';
+import {evolution} from './player.js?v=08808a20e911';
 // Going from walking to building and back, up the stairs, and into the home behind its loading screen.
-import {builtFloors,deckOnly,isDeck,risen,decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=058fd32e70cc';
-import * as view from './nest-view.js?v=058fd32e70cc';
-import {rides} from './nest-play.js?v=058fd32e70cc';
-import {openSky} from './nest-weather.js?v=058fd32e70cc';
-import {sips} from './nest-loading.js?v=058fd32e70cc';
-import {mend} from './nest-rows.js?v=058fd32e70cc';
+import {builtFloors,deckOnly,isDeck,risen,decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=08808a20e911';
+import * as view from './nest-view.js?v=08808a20e911';
+import {rides} from './nest-play.js?v=08808a20e911';
+import {openSky} from './nest-weather.js?v=08808a20e911';
+import {sips} from './nest-loading.js?v=08808a20e911';
+import {mend} from './nest-rows.js?v=08808a20e911';
 
 export function nestModes(app){
  const {find,ui,user,tone,toast,onBack,box,wide,scope,paints,free,mine,seen,kit,picture,count,frame,bar,side,dock,hint,easy,drawer,shelve}=app;
@@ -167,7 +167,7 @@ export function nestModes(app){
    way.step(.8,'Đang gọi mọi người về…');await rest(true);if(!ui.alive)return;
    enterMine(ui.state.plan===plan&&ui.state.level===level?home:null);then?.();
    way.step(.9,'Đang bật đèn…');await rest(true);if(!ui.alive)return;
-   app.warmFlash(ui.state.portal);await ui.scene.prepare(rest);if(!ui.alive)return;
+   app.warmTele(ui.state.portal);await ui.scene.prepare(rest);if(!ui.alive)return;
    ui.arriving=null;
    if(app.spot?.tele&&app.visit&&!app.offline){way.step(.95,'Đang tìm bạn…');await app.teleport(app.spot.tele,way)}
    else await way.done()

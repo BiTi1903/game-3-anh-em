@@ -1,49 +1,49 @@
-import {companionMotion,steerCompanion,walkingLook} from './nest-companions.js?v=058fd32e70cc';
-import * as T from './three.module.min.js?v=058fd32e70cc';
-import {printer} from './unity-view.js?v=058fd32e70cc';
-import {gameSurface,highRefreshCap,lowPower,ownPace,shadowLevel,shadowSize,software} from './render.js?v=058fd32e70cc';
-import {frameBudget} from './frame-budget.js?v=058fd32e70cc';
-import {interacting} from './calm.js?v=058fd32e70cc';
-import {idleSlot} from './render-idle.js?v=058fd32e70cc';
-import {animatePet,petAction,petBounds} from './pets.js?v=058fd32e70cc';
-import {studio} from './models.js?v=058fd32e70cc';
-import {gait} from './locomotion.js?v=058fd32e70cc';
-import {isStair,items,openings,roofs} from './nest-data.js?v=058fd32e70cc';
-import {model,forget} from './nest-models.js?v=058fd32e70cc';
-import {paints,lamps,outside,around,surround,person,sunlit} from './nest-paint.js?v=058fd32e70cc';
-import {bodyOf,boundsOf,stir,eachMesh} from './nest-motion.js?v=058fd32e70cc';
-import {heavens,roofPicture,leafy} from './nest-sky.js?v=058fd32e70cc';
-import {magic} from './nest-magic.js?v=058fd32e70cc';
-import {lightField,adorn} from './nest-lights.js?v=058fd32e70cc';
-import {canPack,furniture,kept} from './nest-batch.js?v=058fd32e70cc';
-import {shadeLayers} from './nest-shade.js?v=058fd32e70cc';
-import {spells,cheers,splashes,shell} from './nest-spells.js?v=058fd32e70cc';
-import {forgetStages,stageOf} from './nest-stage.js?v=058fd32e70cc';
-import {front as stageFront,podium,ring} from './nest-galas.js?v=058fd32e70cc';
-import {loadClay} from './nest-sculpt.js?v=058fd32e70cc';
-import {forgetSkins,texture} from './nest-skins.js?v=058fd32e70cc';
-import {finish,paced} from './steps.js?v=058fd32e70cc';
-import {buildWalls,buildFloor,buildCeiling,buildRoof,islandSteps,lampPicture,dayPicture,gardenShade,tallRule,wallSides,freeGroup,forgetRoofs,recolour} from './nest-build.js?v=058fd32e70cc';
-import {birds} from './nest-birds.js?v=058fd32e70cc';
-import {dimmed,flood,isDark} from './nest-dusk.js?v=058fd32e70cc';
-import {buildMeadow,buildPath,meadowOf,yardGlow} from './nest-meadow.js?v=058fd32e70cc';
-import {themeOf} from './nest-ways.js?v=058fd32e70cc';
-import {roomsOf,lotOf,risen,builtFloors,storey,wallHigh,cell,edge,footprint,groundAt,isDoor,kindAt,stairStep,isDeck,lean as leanOf} from './nest-rules.js?v=058fd32e70cc';
-import {isTable} from './nest-hands.js?v=058fd32e70cc';
-import {beyond,holds,inside,laden,placesOf} from './nest-tops.js?v=058fd32e70cc';
-import {walkways} from './nest-walk.js?v=058fd32e70cc';
-import {bulky,nestCamera,room,slope} from './nest-camera.js?v=058fd32e70cc';
-import {isRow} from './nest-rows.js?v=058fd32e70cc';
-import {restSpots,available} from './nest-seats.js?v=058fd32e70cc';
-import {dance} from './nest-dance.js?v=058fd32e70cc';
-import {beatNow} from './nest-fest.js?v=058fd32e70cc';
-import {playground,gesture,driverFit,grounded,limbs} from './nest-play.js?v=058fd32e70cc';
-import {carry,liftAt} from './nest-lift.js?v=058fd32e70cc';
-import {restFit} from './nest-fit.js?v=058fd32e70cc';
-import {breathe,doze,easer,repose,rock,rocked,rocks,tuckIn} from './nest-body.js?v=058fd32e70cc';
-import {street,mapBox,joined} from './nest-street.js?v=058fd32e70cc';
-import {company,poseOf} from './nest-company.js?v=058fd32e70cc';
-import {cornerLamp,cornerMesh,cornerSpot,yardThings} from './nest-season.js?v=058fd32e70cc';
+import {companionMotion,steerCompanion,walkingLook} from './nest-companions.js?v=08808a20e911';
+import * as T from './three.module.min.js?v=08808a20e911';
+import {printer} from './unity-view.js?v=08808a20e911';
+import {gameSurface,highRefreshCap,lowPower,ownPace,shadowLevel,shadowSize,software} from './render.js?v=08808a20e911';
+import {frameBudget} from './frame-budget.js?v=08808a20e911';
+import {interacting} from './calm.js?v=08808a20e911';
+import {idleSlot} from './render-idle.js?v=08808a20e911';
+import {animatePet,petAction,petBounds} from './pets.js?v=08808a20e911';
+import {studio} from './models.js?v=08808a20e911';
+import {gait} from './locomotion.js?v=08808a20e911';
+import {isStair,items,openings,roofs} from './nest-data.js?v=08808a20e911';
+import {model,forget} from './nest-models.js?v=08808a20e911';
+import {paints,lamps,outside,around,surround,person,sunlit} from './nest-paint.js?v=08808a20e911';
+import {bodyOf,boundsOf,stir,eachMesh} from './nest-motion.js?v=08808a20e911';
+import {heavens,roofPicture,leafy} from './nest-sky.js?v=08808a20e911';
+import {magic} from './nest-magic.js?v=08808a20e911';
+import {lightField,adorn} from './nest-lights.js?v=08808a20e911';
+import {canPack,furniture,kept} from './nest-batch.js?v=08808a20e911';
+import {shadeLayers} from './nest-shade.js?v=08808a20e911';
+import {spells,cheers,splashes,shell} from './nest-spells.js?v=08808a20e911';
+import {forgetStages,stageOf} from './nest-stage.js?v=08808a20e911';
+import {front as stageFront,podium,ring} from './nest-galas.js?v=08808a20e911';
+import {loadClay} from './nest-sculpt.js?v=08808a20e911';
+import {forgetSkins,texture} from './nest-skins.js?v=08808a20e911';
+import {finish,paced} from './steps.js?v=08808a20e911';
+import {buildWalls,buildFloor,buildCeiling,buildRoof,islandSteps,lampPicture,dayPicture,gardenShade,tallRule,wallSides,freeGroup,forgetRoofs,recolour} from './nest-build.js?v=08808a20e911';
+import {birds} from './nest-birds.js?v=08808a20e911';
+import {dimmed,flood,isDark} from './nest-dusk.js?v=08808a20e911';
+import {buildMeadow,buildPath,meadowOf,yardGlow} from './nest-meadow.js?v=08808a20e911';
+import {themeOf} from './nest-ways.js?v=08808a20e911';
+import {roomsOf,lotOf,risen,builtFloors,storey,wallHigh,cell,edge,footprint,groundAt,isDoor,kindAt,stairStep,isDeck,lean as leanOf} from './nest-rules.js?v=08808a20e911';
+import {isTable} from './nest-hands.js?v=08808a20e911';
+import {beyond,holds,inside,laden,placesOf} from './nest-tops.js?v=08808a20e911';
+import {walkways} from './nest-walk.js?v=08808a20e911';
+import {bulky,nestCamera,room,slope} from './nest-camera.js?v=08808a20e911';
+import {isRow} from './nest-rows.js?v=08808a20e911';
+import {restSpots,available} from './nest-seats.js?v=08808a20e911';
+import {dance} from './nest-dance.js?v=08808a20e911';
+import {beatNow} from './nest-fest.js?v=08808a20e911';
+import {playground,gesture,driverFit,grounded,limbs} from './nest-play.js?v=08808a20e911';
+import {carry,liftAt} from './nest-lift.js?v=08808a20e911';
+import {restFit} from './nest-fit.js?v=08808a20e911';
+import {breathe,doze,easer,repose,rock,rocked,rocks,tuckIn} from './nest-body.js?v=08808a20e911';
+import {street,mapBox,joined} from './nest-street.js?v=08808a20e911';
+import {company,poseOf} from './nest-company.js?v=08808a20e911';
+import {cornerLamp,cornerMesh,cornerSpot,yardThings} from './nest-season.js?v=08808a20e911';
 // Draws a home and answers where a finger points. It never changes the plan:
 // nest.js does, and then says which parts to draw again with refresh().
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.72;
@@ -952,7 +952,16 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    rig.settle(Infinity);lean(1);resize();fit(W,H);crate?.update(bodies.values(),camera);
    if(!cpu&&renderer.compileAsync)await Promise.race([renderer.compileAsync(scene,camera).catch(()=>{}),new Promise(done=>setTimeout(done,7000))]);
    if(!alive)return;
-   waiting=false;shade=true;dirty=3;paintNow();await rest(true);readyRoofs()
+   waiting=false;shade=true;dirty=3;paintNow();await rest(true);
+   // Unity draws on a thread of its own. What flies by later is told now, and the door stays shut
+   // until it has heard everything: then nothing stands still when it opens.
+   if(renderer.ahead){
+    for(const root of air.later){const list=[];root.traverse(o=>list.push(o));for(const o of list){renderer.ahead(o,scene);await rest();if(!alive)return}}
+    for(const end=performance.now()+2500;renderer.behind>40000&&performance.now()<end;)await rest(true)
+   }
+   // The first pictures of a new home cost more than the others: they are drawn behind the door too.
+   for(let n=0,was=drawn;n<8&&alive&&(drawn===was||n<3);n++)await rest(true);
+   if(alive)readyRoofs()
   },
   load(next,lv,keep=null){
    rig.drop();

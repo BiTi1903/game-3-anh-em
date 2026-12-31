@@ -1,9 +1,9 @@
-import {serverNow} from './clock.js?v=058fd32e70cc';
-import {schoolStatus,dividends} from './aquarium.js?v=058fd32e70cc';
-import {crops,hungryPets} from './farm.js?v=058fd32e70cc';
-import {homeGoal} from './home-goal.js?v=058fd32e70cc';
-import {pinned} from './garden-guide.js?v=058fd32e70cc';
-import {drawIsles,drawGateway} from './isles.js?v=058fd32e70cc';
+import {serverNow} from './clock.js?v=08808a20e911';
+import {schoolStatus,dividends} from './aquarium.js?v=08808a20e911';
+import {crops,hungryPets} from './farm.js?v=08808a20e911';
+import {homeGoal} from './home-goal.js?v=08808a20e911';
+import {pinned} from './garden-guide.js?v=08808a20e911';
+import {drawIsles,drawGateway} from './isles.js?v=08808a20e911';
 
 // One word of news for each island. What the player has pinned comes first and
 // carries the flag of the pin.

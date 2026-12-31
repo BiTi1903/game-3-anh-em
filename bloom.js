@@ -1,15 +1,15 @@
-import {present} from './frame-meter.js?v=058fd32e70cc';
-import {pickups,effects} from './bloom-items.js?v=058fd32e70cc';
-export {guide} from './bloom-items.js?v=058fd32e70cc';
-export {newSeed} from './bloom-rules.js?v=058fd32e70cc';
-import {bloom,blast,bloomWorld,bloomTick,bloomMaps,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=058fd32e70cc';
-import {portrait3d} from './doll.js?v=058fd32e70cc';
-import {offscreen} from './preview-queue.js?v=058fd32e70cc';
-import {frameBudget} from './frame-budget.js?v=058fd32e70cc';
-import {highRefreshCap} from './render.js?v=058fd32e70cc';
-import {paintLand,boardEdge,tone} from './bloom-scenery.js?v=058fd32e70cc';
-import {decimal} from './format.js?v=058fd32e70cc';
-import {symbol} from './symbols.js?v=058fd32e70cc';
+import {present} from './frame-meter.js?v=08808a20e911';
+import {pickups,effects} from './bloom-items.js?v=08808a20e911';
+export {guide} from './bloom-items.js?v=08808a20e911';
+export {newSeed} from './bloom-rules.js?v=08808a20e911';
+import {bloom,blast,bloomWorld,bloomTick,bloomMaps,CRATE,ICE,CRACK,MUD} from './bloom-rules.js?v=08808a20e911';
+import {portrait3d} from './doll.js?v=08808a20e911';
+import {offscreen} from './preview-queue.js?v=08808a20e911';
+import {frameBudget} from './frame-budget.js?v=08808a20e911';
+import {highRefreshCap} from './render.js?v=08808a20e911';
+import {paintLand,boardEdge,tone} from './bloom-scenery.js?v=08808a20e911';
+import {decimal} from './format.js?v=08808a20e911';
+import {symbol} from './symbols.js?v=08808a20e911';
 
 const colors=['#21f6b8','#ff7581','#ffc545','#9daaff'];
 const names=['Mơ','Thỏ','Mít','Đậu'];

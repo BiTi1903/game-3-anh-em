@@ -5,7 +5,7 @@
 //
 // A message is a run of parts, all little-endian, each a multiple of four bytes:
 //   [kind u32][length of the body in bytes u32][body]
-import * as T from './three.module.min.js?v=058fd32e70cc';
+import * as T from './three.module.min.js?v=08808a20e911';
 
 export const parts={shape:1,patch:2,look:3,picture:4,thing:5,places:6,shown:7,crowd:8,lights:9,frame:10,drop:11,word:16,rows:17,store:18,piece:19,runs:20};
 // The language above. An app that speaks an older one is left alone: the page then draws by
@@ -116,7 +116,7 @@ export function countLights(scene,list){
  crowds.set(scene,sceneWords(scene,n))
 }
 
-export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0,lend=null}={}){
+export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0,lend=null,behind=null}={}){
  const size=new T.Vector2(1,1),viewport=new T.Vector4(0,0,1,1),out=new Message();
  // What Unity already has. Shapes, looks and pictures live as long as the page uses them.
  const shapes=new Map(),looks=new Set(),pictures=new Map(),stages=new Map(),stores=new Set(),said=new Map();
@@ -384,6 +384,10 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
   setScissor:nothing,setScissorTest:nothing,/* A picture the game draws for itself begins white, as depths do, or empty. */setClearColor(c,a=1){paper=a===1&&new T.Color(c).getHex()===0xffffff},setClearAlpha:nothing,getClearColor:c=>c.set(0),getClearAlpha:()=>0,clear:nothing,clearDepth:nothing,
   setRenderTarget(t,side=0){api.target=t||null;api.side=side},getRenderTarget:()=>api.target,readRenderTargetPixels:nothing,initTexture:nothing,
   compile:nothing,compileAsync:async()=>{},render,setAnimationLoop:nothing,resetState:nothing,
+  // How much Unity has not heard yet: a door may stay shut until it has.
+  get behind(){return behind?.()||0},
+  // One thing that will come into sight later, told now while a door is shut. It is not shown.
+  ahead(o,scene){if(closed||!(o.isMesh||o.isPoints||o.isLine||o.isSprite)||!o.material)return;const s=stageOf(scene);if(s.things.has(o))return;turn=++count;const was=s.turn;s.turn=-1;thing(o,scene,s,null);s.turn=was;if(out.at)send(out.take())},
   // The same scene once more, for a photo: a view of its own that nobody sees. `read(view)` gets
   // the dots back while the scene stands as it is.
   aside(scene,camera,read){photo=++views;try{render(scene,camera);read(photo)}finally{over(photo);send(out.take());photo=0}},

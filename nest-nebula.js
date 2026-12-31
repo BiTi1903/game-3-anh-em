@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=058fd32e70cc';
+import * as T from './three.module.min.js?v=08808a20e911';
 // What the animals of the galaxy are made of: a piece of the night sky under a clear
 // skin. Gas and stars lie at several depths and shift against each other when the eye
 // moves, and a constellation is drawn on the flank. Hair, veils and trails are ribbons
@@ -65,7 +65,7 @@ vec2 sign_(vec2 p,float t){float line=9.,star=0.;
 
 // The skin of every animal of the sky. SPAN: how large it is next to a horse. vSkin: shade in the
 // folds, kind (0 skin, .3 a thin fin, 1 horn that glows, 2 an eye), how much of it shows, a number of its own.
-// CHEEK: how the whales and the dolphins look, like toys: large dark eyes, a smile, rosy
+// CHEEK: how the whales look, like toys: large dark eyes, a smile, rosy
 // cheeks and lighter colours. The herd and the rays go without it.
 export const skinF=`varying vec3 vRest,vRestN,vNor,vEye,vLook;varying vec4 vSkin;varying float vHue;uniform float uTime,uDay;uniform vec2 uSwirl;uniform vec3 uEye;
 #ifdef FACE
@@ -140,18 +140,12 @@ void main(){vec3 n=normalize(vNor),e=normalize(vEye);if(dot(n,e)<0.&&!gl_FrontFa
 #endif
    c+=sheen*(.10+.14*cos(6.283*(edge*1.3+vec3(0.,.33,.67))))+gloss*.42*thin;
   }
-#ifdef BELLY
-  c=mix(c,mix(uTone[3],vec3(1.),.35)*(.72+.26*ao)+rim*uTone[1]*.4,smoothstep(.02,-BELLY,vRest.y)*.72);
-#endif
   if(uDay>.01){
    vec4 a=gas(p*.3+vLook*.1+vec3(0.,0.,t*.01)),b=gas(p*.9+a.xyz*.4);
    vec3 opal=.5+.5*cos(6.283*(edge*.85+vRest.y*.30+vRest.z*.20+a.r*.7+vec3(0.,.33,.67)));
    vec3 d=mix(vec3(.62,.66,.90),vec3(1.,.985,.99),lit*.7+.3*ao)*(.66+.28*ao)*(.86+.14*lit);d=mix(d,d*(.62+.56*opal),.62);
    d=mix(d,mix(uTone[1],vec3(1.),.62),.34*smoothstep(.45,.75,b.r))+pow(b.b,7.)*.20*vec3(1.,.86,.62);
    d=mix(d,vec3(.95,.70,.32),clamp(mark.x*.5+mark.y*.75,0.,.9))+gloss*.4+sheen*.05+rim*vec3(.34,.24,.10);
-#ifdef BELLY
-   d*=mix(vec3(1.,.60,.80),vec3(1.,.93,.96),smoothstep(.12,-BELLY,vRest.y));
-#endif
    c=night>.01?mix(c,d,uDay):d;
   }
 #ifdef CHEEK

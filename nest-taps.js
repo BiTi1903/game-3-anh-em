@@ -1,15 +1,15 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels,portals,bridges} from './nest-data.js?v=058fd32e70cc';
-import {galas} from './nest-galas.js?v=058fd32e70cc';
-import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=058fd32e70cc';
-import {judge} from './nest-orders.js?v=058fd32e70cc';
-import * as view from './nest-view.js?v=058fd32e70cc';
-import {kindOf,lacks} from './nest-price.js?v=058fd32e70cc';
-import {site} from './site.js?v=058fd32e70cc';
-import {cover} from './nest-loading.js?v=058fd32e70cc';
-import {isShare,mostAllowed,shares} from './nest-share.js?v=058fd32e70cc';
-import {knownFriends} from './known-friends.js?v=058fd32e70cc';
-import {modes,views} from './nest-page.js?v=058fd32e70cc';
+import {items,levels,portals,bridges} from './nest-data.js?v=08808a20e911';
+import {galas} from './nest-galas.js?v=08808a20e911';
+import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=08808a20e911';
+import {judge} from './nest-orders.js?v=08808a20e911';
+import * as view from './nest-view.js?v=08808a20e911';
+import {kindOf,lacks} from './nest-price.js?v=08808a20e911';
+import {site} from './site.js?v=08808a20e911';
+import {cover} from './nest-loading.js?v=08808a20e911';
+import {isShare,mostAllowed,shares} from './nest-share.js?v=08808a20e911';
+import {knownFriends} from './known-friends.js?v=08808a20e911';
+import {modes,views} from './nest-page.js?v=08808a20e911';
 
 export function nestTaps(app){
  const {
@@ -57,7 +57,7 @@ export function nestTaps(app){
    const state=ui.state,q=portals[chosen];if(!q||chosen===state.portal)return;
    const buy=chosen!=='mist'&&!state.portals.includes(chosen);
    if(buy){if(!pay(q))return;state.portals.push(chosen)}
-   state.portal=chosen;user.nest=state;
+   state.portal=chosen;user.nest=state;app.warmTele(chosen);
    ui.unsaved=save(0)===false;
    bar();tone(buy?'buy':'apply');shop();
    toast(ui.unsaved?'Chưa lưu được hiệu ứng.':'Đã trang bị '+q.name+'.')
