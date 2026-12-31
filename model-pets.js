@@ -1,10 +1,10 @@
 // A Pet dressed in its own pelt and joined into a few draw calls.
-import * as T from './three.module.min.js?v=55fca94b1718';
-import {group} from './model-colors.js?v=55fca94b1718';
-import {inherited,petGrade} from './pet-traits.js?v=55fca94b1718';
-import {makePet} from './pets.js?v=55fca94b1718';
-import {opal} from './pet-aura.js?v=55fca94b1718';
-import {plush,velvet} from './pet-look.js?v=55fca94b1718';
+import * as T from './three.module.min.js?v=6556fcb638c4';
+import {group} from './model-colors.js?v=6556fcb638c4';
+import {inherited,petGrade} from './pet-traits.js?v=6556fcb638c4';
+import {makePet} from './pets.js?v=6556fcb638c4';
+import {opal} from './pet-aura.js?v=6556fcb638c4';
+import {plush,velvet} from './pet-look.js?v=6556fcb638c4';
 
 export function modelPets(kit){
  const {cached,materials,compact,satinSpec,geo,carve,silk,ball,bar,cyl,ring,glow,jewel,batch,mesh,star,pets,

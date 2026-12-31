@@ -1,6 +1,6 @@
-import {tune} from './nest-pay.js?v=55fca94b1718';
-import {score} from './nest-songs.js?v=55fca94b1718';
-import {payRate} from './battle-rewards.js?v=55fca94b1718';
+import {tune} from './nest-pay.js?v=6556fcb638c4';
+import {score} from './nest-songs.js?v=6556fcb638c4';
+import {payRate} from './battle-rewards.js?v=6556fcb638c4';
 // Playing a song on an instrument of Tổ Ấm: which instrument sounds how, how a
 // melody becomes the notes that are tapped, and how well they were tapped.
 export {tune};
