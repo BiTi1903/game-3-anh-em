@@ -33,17 +33,18 @@ await beast(3125000,'whale','ca-voi');await beast(1669000,'dragon','rong')`],
  'dang-nhap':['412x915@2 ?x=1 90',null,`await until(()=>find('#gate form'),60000);await wait(3000);await shot('dang-nhap')`],
  'tao-nhan-vat':['412x915@2 ?may=1 120',null,`await until(()=>find('.fitView canvas'),90000);await wait(6000);await shot('tao-nhan-vat');await tap('[data-camera=zoom]');await wait(2000);await shot('can-mat')`],
  'thoi-trang':['412x915@2 ?may=1 200',homeSave(9),`await tap('#lobby [data-act="dress"]');await until(()=>find('.mirror canvas'),60000);await wait(5000);await shot('thoi-trang')`],
- 'dao-pet':['412x915@2 ?may=1 300',islesSave(),`await isles('farm');await shot('dao-may');await tap('nav [data-farm=tab][data-index="3"]');await wait(2500);await shot('ban-do-pet');
+ 'dao-pet':['412x915@2 ?may=1 300',islesSave(),`await isles('farm',12000);await shot('dao-may');await tap('nav [data-farm=tab][data-index="3"]');await wait(2500);await shot('ban-do-pet');
 for(const i of [0,1,2,3]){await tap('.isle[data-farm=homes][data-index="'+i+'"]');await wait(9000);await shot('dao-pet-'+(i+1));
  if(i===0){await tap('.petDock button');await wait(1500);await tap(button('.skyFarm','Ngắm'));await wait(3000);await shot('ngam-pet');tell(9,0,0);await wait(1500)}
  if(i===3){await tap(button('.skyFarm','Xây đảo'));await wait(2500);await shot('xay-dao')}else{tell(9,0,0);await wait(1500)}}`],
+ 'dao-may':['412x915@2 ?may=1 200',{...islesSave(),farm:{...islesSave().farm,harvests:9000,opened:5,plots:Array.from({length:15},(_,i)=>({crop:(i+10)%15,ready:Date.parse('2026-06-10T02:00:00Z')+(i%4===3?5e6:0),start:Date.parse('2026-06-10T01:00:00Z')}))}},`await isles('farm',16000);await shot('vuon-tang-1');for(const i of [2,3,4,5]){await tap('[data-farm=stepTier][data-index="1"]');await wait(2500);if(i%2)await shot('vuon-tang-'+i)}`],
  'dao-san-ho':['412x915@2 ?may=1 200',islesSave(),`await isles('fish',12000);await shot('dao-san-ho');await tap('#tableGames [data-reef=book]');await wait(2000);await shot('so-ca')`],
  // The five seas at three hours, on a phone that lies down.
  'ngang-san-ho':['915x412@2 ?may=1 300',islesSave(),`await isles('fish',12000);await shot('ngang-san-ho')`],
  ...Object.fromEntries([[1,1],[2,2],[3,0],[4,1]].map(([region,theme])=>['san-ho-'+(region+1),['412x915@2 ?may=1 200',{...islesSave(),aquarium:{...islesSave().aquarium,visits:[9,9,9,9],region,theme}},`await isles('fish',12000);await shot('san-ho-${region+1}')`]])),
  'danh-vong':['412x915@2 ?may=1 200',homeSave(9),`find('#fameDoor').hidden=false;await wait(300);await tap('#fameDoor');await wait(15000);await shot('danh-vong')`],
  'chup-anh':['412x915@2 ?may=1 200',homeSave(9),`await tap('#soloCamera');await wait(700);await tap(button('dialog[open]','Chụp một mình'));await until(()=>find('.camera3'),20000);await wait(4000);await shot('chup-anh');await tap('#snap10');await until(()=>shows(find('.photoPrint')),30000);await wait(1500);await shot('anh-in')`],
- 'ngang-dao':['915x412@2 ?may=1 200',islesSave(),`await isles('farm');await shot('ngang-dao-may');await tap('nav [data-farm=tab][data-index="3"]');await wait(2000);await tap('.isle[data-farm=homes][data-index="1"]');await wait(8000);await shot('ngang-dao-pet')`],
+ 'ngang-dao':['915x412@2 ?may=1 200',islesSave(),`await isles('farm',14000);await shot('ngang-dao-may');await tap('nav [data-farm=tab][data-index="3"]');await wait(2000);await tap('.isle[data-farm=homes][data-index="1"]');await wait(8000);await shot('ngang-dao-pet')`],
  // The whole of a Tele without a friend: up, the light between two homes, down.
  tele:['412x915@2.625 ?may=1 300',homeSave(9),`await home();const kinds=['lotus','phoenix','foxfire'];
 for(const key of kinds){nestUI.state.portal=key;const long=nestUI.app.flashTime(key);print('TELE '+key);let n=0,most=0,was=0,on=true;const f=t=>{if(was){n++;most=Math.max(most,t-was)}was=t;if(on)requestAnimationFrame(f)};requestAnimationFrame(f);

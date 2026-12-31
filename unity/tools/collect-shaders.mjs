@@ -124,6 +124,17 @@ scenes.shots=async g=>{
   }
  })
 };
+// The garden of Đảo Mây, which only the app draws in 3D.
+scenes.garden=async g=>{
+ await g.page.evaluate(async()=>{
+  globalThis.unityHaste=700;const {gardenWorld}=await import('/garden-world.js'),room=document.createElement('div');room.style.cssText='position:fixed;inset:0;z-index:99999';
+  room.innerHTML='<div class="grove" style="position:absolute;inset:0;overflow:auto">'+[4,3,2,1,0].map(n=>'<section class="cloudRow" style="display:flex;height:240px">'+[0,1,2].map(k=>'<button data-farm="plot" data-index="'+(n*3+k)+'" style="flex:1"></button>').join('')+'</section>').join('')+'</div>';document.body.append(room);
+  const plots=Array.from({length:15},(_,i)=>({crop:i,ready:i%2?1:Date.now()+4e6,start:0})),world=gardenWorld(room,()=>({plots,pots:{},harvests:9000,expanded:[]}),()=>{});world.mount();
+  let was=-1,same=0;for(const end=Date.now()+90000;Date.now()<end&&(same<5||!world.settled);await new Promise(done=>setTimeout(done,400))){const n=unityPrograms.size;same=n===was?same+1:0;was=n}
+  if(globalThis.unityPeek)await unityPeek('garden');world.dispose();room.remove()
+ })
+};
+scenes.lowGarden=scenes.garden;
 // The living sea under the map of the pet islands.
 scenes.map=async g=>{
  await g.page.evaluate(async()=>{

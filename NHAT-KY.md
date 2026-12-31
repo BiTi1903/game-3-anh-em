@@ -9,6 +9,14 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Nước và vực đêm đậm hơn, tia nắng bớt trắng, san hô quạt rõ màu.
 - Mức Thấp, luật chơi, giá và mã giữ nguyên.
 - Chưa kiểm tra: tốc độ khung hình trên điện thoại thật.
+## 31/12/2026 · Vẽ lại Đảo Mây bằng 3D trong app (PR 202)
+
+- App Unity: vườn là một cảnh 3D thật. Năm tầng đảo mây, mỗi tầng một nơi: cối xay gió và cây táo, cổng đỏ và hoa đào, nhà gỗ trong rừng phong, tháp băng và người tuyết, tháp trăng và hoa tử đằng. Có thác nước, mây trôi, chim và đảo xa.
+- Chậu mặt cười biết chớp mắt và nhún khi chạm. 15 loại cây có hình riêng cho năm tuổi, lay theo gió. Gieo có đất và lá bắn lên, tưới có đám mây mưa nhỏ, hái có tia vàng, cây vừa chín lấp lánh.
+- Trời đổi theo tầng, mùa, ngày đêm và mưa có sẵn của trò chơi. Trên cao có dải ngân hà và cực quang.
+- Nút, chữ, chạm từng chậu, vuốt ngang và cuộn giữa các tầng giữ nguyên. Bản web giữ vườn cũ. Xưởng, Giao hàng, Nhiệm vụ chưa đổi.
+- Cảnh vẽ dưới 60 lượt. Mức Thấp ít tam giác hơn và trời đơn giản hơn.
+- Chưa kiểm tra: điện thoại thật và số khung hình trên điện thoại thật.
 
 ## 31/12/2026 · Vẽ lại Đảo Pet cho app Unity (PR 196)
 

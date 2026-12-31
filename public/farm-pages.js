@@ -16,7 +16,7 @@ import {tabs} from './farm-shared.js';
 export function farmPages(app){
  const {
   ui,user,root,$,page,popup,exit,spot,pictures,rowsShown,owned,open,hasTrip,tabFeatures,unlocked,lockReason,beginner,firstHome,firstRun,view,fly,
-  mountGarden,notice,closeTray,syncTray,garden,drawGarden,workshop,market,tabJob,fetchZone,mountIsland,cancelWarmup,warmMap,position,construction,
+  mountGarden,restGarden,notice,closeTray,syncTray,garden,drawGarden,workshop,market,tabJob,fetchZone,mountIsland,cancelWarmup,warmMap,position,construction,
   careContent,nursery,quests,showPet,tick,focusResident
  }=app;
  function updateTabs(){
@@ -110,7 +110,7 @@ export function farmPages(app){
   $('header strong').textContent=ui.detail?'Xem Pet':atlas?places.pets:desk?tabs[ui.tab]:places.farm;
   updateTabs();
   page.classList.toggle('field',field);
-  if(!field)ui.tray=null;
+  if(!field){ui.tray=null;restGarden()}
   if(ui.detail)showPet();
   else{
    const content=[garden,workshop,market,nursery,quests][ui.tab]();
