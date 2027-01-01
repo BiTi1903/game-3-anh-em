@@ -193,9 +193,9 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   for(let i=0;i<13;i++)clouds.add(new T.Mesh(puff[i%3],puffMat))
  }else field=cloudField({group,low});
  // ---- Sun, moon and stars, rainbow, lightning ------------------------------------
- let bow=null,spark=null;const bodies=orbs({group,low,cpu,renderer}),land=()=>[{x:0,w:lot().w,d:lot().d,dry},...isles],fauna=beasts({group,low,cpu,camera,homes:land,say:what=>say?.(what)});
+ let bow=null,spark=null;const bodies=orbs({group,low,cpu,renderer}),land=()=>[{x:0,w:lot().w,d:lot().d,dry},...isles],native=!!renderer.isUnity,fauna=beasts({group,low,cpu,native,camera,homes:land,say:what=>say?.(what)});
  // What stands and runs far behind the homes, measured from the home that all share.
- const zodiac=signTour(),mark=()=>timedBy(people()).x,stream=river({group,low,cpu,camera,homes:land,anchor:mark}),yonder=marvels({group,low,cpu,camera,homes:land,anchor:mark});
+ const zodiac=signTour(),mark=()=>timedBy(people()).x,stream=river({group,low,cpu,native,camera,homes:land,anchor:mark}),yonder=marvels({group,low,cpu,native,camera,homes:land,anchor:mark});
  let passed=null,watched=0,timed=null;const rnd=(n=>()=>(n=n*16807%2147483647)/2147483647)(77);
  const plain=o=>({transparent:true,depthWrite:false,fog:false,toneMapped:false,...o});
  {

@@ -85,3 +85,26 @@ test('The page of the app learns which view a canvas is, and a photo is a view o
  assert.deepEqual(s.sent.slice(n).map(m=>new Uint32Array(m.at(-1).body)[0]),[photo,photo]);assert.deepEqual([frame()[1],frame()[6]],[0,0]);
  s.draw();assert.equal(frame()[0],s.canvas.view);s.r.dispose();assert.equal(s.canvas.view,0)
 });
+
+test('Unity gets all eight animals, one stable set of names and a final empty pack',async()=>{
+ const {pack,kinds}=await import('../public/native-beasts.js'),g=pack(),s=setup();
+ s.scene.add(g);
+ for(const name of [...kinds,'ray'])g.run(name,new T.Matrix4().makeTranslation(1,2,3),{phase:-.25});
+ for(const name of ['whale','dolphin','dragon']){
+  const frames=g.swim(name,(d,p)=>p.set(0,Math.max(0,d-1),0),1);
+  for(let i=0;i<g.count(name);i++){
+   const axis=k=>new T.Vector3().fromArray(frames,i*12+k);
+   assert.ok(axis(3).cross(axis(6)).dot(axis(9))>.999,name+' joint '+i)
+  }
+ }
+ const first=s.draw(),names=first.filter(p=>p.kind==='beast').map(p=>string(p.body,4)[0]);
+ assert.deepEqual(names,['stag','unicorn','fox','lion','ray','whale','dolphin','dragon']);
+ const data=first.find(p=>p.kind==='pack').body;
+ assert.equal(new Uint32Array(data)[1],8);
+ assert.equal(new Float32Array(data)[5],.75);
+ assert.equal(data.byteLength,16+g.beasts.reduce((n,b)=>n+4+b.numbers.byteLength,0));
+ assert.ok(g.beasts.every(b=>b.numbers.every(Number.isFinite)&&b.numbers[4]<=31));
+ assert.ok(!s.kinds().includes('beast'));
+ g.visible=false;assert.equal(new Uint32Array(s.draw().find(p=>p.kind==='pack').body)[1],0);
+ assert.ok(!s.kinds().includes('pack'))
+});
