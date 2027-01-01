@@ -143,16 +143,29 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  }
  let planned='',shaped='',corner={x:0,z:0,key:''};
  // Roofs of the plans before this one, for undo and for a look at another roof.
- const attic=new Map();
+ const attic=new Map(),atticCap=cpu?18e6:32e6;let atticBytes=0;
+ function bytesOf(g){
+  if(g.userData.bytes!==undefined)return g.userData.bytes;
+  let total=0;
+  g.traverse(o=>{
+   const geo=o.geometry;if(!geo)return;
+   if(geo.index?.array)total+=geo.index.array.byteLength;
+   for(const a of Object.values(geo.attributes||{}))if(a?.array)total+=a.array.byteLength
+  });
+  return g.userData.bytes=total
+ }
+ function takeAttic(k){const g=attic.get(k);if(g){attic.delete(k);atticBytes=Math.max(0,atticBytes-bytesOf(g))}return g}
  function stow(g){
   g.removeFromParent();if(g.userData.wait||!g.userData.plan){freeGroup(g);return}
-  attic.set(g.userData.at+g.userData.plan,g);while(attic.size>24){const [k,old]=attic.entries().next().value;attic.delete(k);freeGroup(old)}
+  const key=g.userData.at+g.userData.plan;takeAttic(key);
+  attic.set(key,g);atticBytes+=bytesOf(g);
+  while(attic.size>24||attic.size>2&&atticBytes>atticCap){const [k,old]=attic.entries().next().value;takeAttic(k);freeGroup(old)}
  }
  function roofAt(f){
-  const [style,color]=home.roof,key=f+planned;let kept=attic.get(key);attic.delete(key);
+  const [style,color]=home.roof,key=f+planned;let kept=takeAttic(key);
   // The same roof in another colour, when only its tiles show it.
-  if(!kept)for(const [k,g] of attic)if(g.userData.at===f&&g.userData.shape===shaped&&g.userData.style===style&&recolour(g,style,color,low)){kept=g;attic.delete(k);break}
-  if(!kept&&corner.key)for(const [k,g] of attic){const was=g.userData.corner;if(g.userData.at===f&&was?.key===corner.key){kept=g;attic.delete(k);g.position.x+=corner.x-was.x;g.position.z+=corner.z-was.z;break}}
+  if(!kept)for(const [k,g] of attic)if(g.userData.at===f&&g.userData.shape===shaped&&g.userData.style===style&&recolour(g,style,color,low)){kept=takeAttic(k);break}
+  if(!kept&&corner.key)for(const [k,g] of attic){const was=g.userData.corner;if(g.userData.at===f&&was?.key===corner.key){kept=takeAttic(k);g.position.x+=corner.x-was.x;g.position.z+=corner.z-was.z;break}}
   const g=kept||buildRoof(home,f,rooms,{low,paint});Object.assign(g.userData,{plan:planned,shape:shaped,style,at:f,corner});world.add(g);return g
  }
  const cutOf=(f,tall)=>built[f]+[...home.floors[f].walls.values()].map(w=>+!!tall(w)).join('');
@@ -162,7 +175,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // A roof of an unchanged plan can stay, unless its animals were still on the way.
  const keeps=g=>g?.userData.plan===planned&&!g.userData.wait;
  // The roofs, before anybody asks for them: one at a time, while nothing else happens.
- const spare=idleSlot();
+ const spare=idleSlot(),roofWarm=idleSlot();
  function readyRoofs(){
   spare.schedule(()=>{
    if(!alive||!home||waiting||job||stale.size||whole())return;
@@ -204,7 +217,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   const soil=soilFor(h,lv),options={low,paint},lot=lotOf(lv);
   if(soil!==soilOf&&!lands.has(soil)){
    const land=yield* islandSteps(laid<0?h:{...h,ground:laid},lv,options);land.userData.soil=soil;
-   if(lands.has(soil)||soil===soilOf||!alive)freeGroup(land);else{lands.set(soil,land);if(lands.size>2){const [k,old]=lands.entries().next().value;lands.delete(k);freeGroup(old)}}
+   if(lands.has(soil)||soil===soilOf||!alive)freeGroup(land);else{lands.set(soil,land);if(lands.size>5){const [k,old]=lands.entries().next().value;lands.delete(k);freeGroup(old)}}
    yield
   }
   const shape=planOf(h,lv),plan=h.roof+shape;if(plan===planned)return;
@@ -231,6 +244,34 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    }
    stale=late;shade=true;fixed=false;return
   }
+  const roofOnly=!all&&todo.size===1&&todo.has('roof');
+  if(roofOnly){
+   const wasGlass=roofs[Number(planned.split(',')[0])]?.look==='glass',nowGlass=roofs[home.roof[0]].look==='glass';
+   shaped=planOf();const plan=home.roof+shaped;if(plan!==planned)corner=cornerOf();planned=plan;
+   for(let f=0;f<home.floors.length;f++){
+    const at=parts.floors[f]??={walls:null,floor:null,shown:null};
+    if(parts.roofs[f]&&(f>=lot.floors||!keeps(parts.roofs[f]))){stow(parts.roofs[f]);parts.roofs[f]=null}
+    if(f<lot.floors&&whole()&&!parts.roofs[f]){parts.roofs[f]=roofAt(f);if(parts.roofs[f].userData.wait)sculptures('roof');yield* pause()}
+    if(at.lid&&(f>=lot.floors||!keeps(at.lid))){freeGroup(at.lid);at.lid=null}
+    if(f<lot.floors&&eyes()&&!at.lid){world.add(at.lid=buildCeiling(home,f,rooms,options));at.lid.userData.plan=planned}
+    if(at.lid)at.lid.visible=eyes();
+    if(parts.roofs[f])parts.roofs[f].visible=whole()
+   }
+   if(!cpu&&wasGlass!==nowGlass){yield* pause();yield* syncItems(pause)}
+   const soil=soilFor(home,level);
+   if(soil!==soilOf){
+    soilOf=soil;const kept=lands.get(soil);lands.delete(soil);
+    const land=kept||(yield* paced(islandSteps(laid<0?home:{...home,ground:laid},level,options),pause));land.userData.soil=soil;
+    if(parts.island){parts.island.removeFromParent();lands.set(parts.island.userData.soil,parts.island);if(lands.size>5){const [k,old]=lands.entries().next().value;lands.delete(k);freeGroup(old)}}
+    world.add(parts.island=land);flock?.lay(home,level,parts.island.userData.seats)
+   }
+   const mo={...options,cpu,rooms:rooms[0],ground:laid<0?home.ground:laid},made=meadowOf(home,level,mo);
+   if(made.length!==meadow.length||made.some((v,i)=>v!==meadow[i])){yield* pause();meadow=made;if(parts.meadow)freeGroup(parts.meadow);world.add(parts.meadow=buildMeadow(home,level,mo))}
+   dusk();showPatches();bigs=null;stale=late;shade=true;fixed=false;air.stir();
+   if(grown)refit();
+   if(!whole())readyRoofs();
+   return
+  }
   shaped=planOf();const plan=home.roof+shaped,other=all||plan!==planned;if(plan!==planned)corner=cornerOf();planned=plan;built=wallsNow();
   if(all||todo.has('walls'))rooms=home.floors.slice(0,lot.floors).map((_,f)=>roomsOf(home,f,lot));
   if(all||todo.has('walls'))wallLines=home.floors.map(q=>wallSides(q.walls));
@@ -238,7 +279,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // Another roof changes the gardens only when it brings another style.
   if((all||todo.has('ground')||todo.has('roof'))&&soil!==soilOf){soilOf=soil;const kept=lands.get(soil);lands.delete(soil);
    const land=kept||(yield* paced(islandSteps(laid<0?home:{...home,ground:laid},level,options),pause));land.userData.soil=soil;
-   if(parts.island){parts.island.removeFromParent();lands.set(parts.island.userData.soil,parts.island);if(lands.size>2){const [k,old]=lands.entries().next().value;lands.delete(k);freeGroup(old)}}
+   if(parts.island){parts.island.removeFromParent();lands.set(parts.island.userData.soil,parts.island);if(lands.size>5){const [k,old]=lands.entries().next().value;lands.delete(k);freeGroup(old)}}
    world.add(parts.island=land);flock?.lay(home,level,parts.island.userData.seats)}
   for(let f=0;f<home.floors.length;f++){
    const at=parts.floors[f]??={walls:null,floor:null,shown:null};
@@ -886,9 +927,9 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // The light of a lamp in hand follows it, a few times a second.
   if(job||stale.size){
    if(cpu){
-    if(!job)job=rebuilding();
+    if(!job){const ro=stale.size===1&&stale.has('roof');job=rebuilding();job.roofOnly=ro}
     while(job){
-     if(job.next().done){job=null;if(stale.size)job=rebuilding();else if(overview){const {o,at}=overview;overview=null;if(at===aimNow())api.frameWhole(o)}break}
+     if(job.next().done){job=null;if(stale.size){const ro=stale.size===1&&stale.has('roof');job=rebuilding();job.roofOnly=ro}else if(overview){const {o,at}=overview;overview=null;if(at===aimNow())api.frameWhole(o)}break}
      if(performance.now()-began>14||tapWaits()){urgent=true;breath();return}
     }
    }else rebuild()
@@ -1029,7 +1070,36 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   soon(){urgent=tapped=true;dirty=Math.max(dirty,2)},
   // Only the way over the lawn, while a finger is still drawing it.
   lay(){const o=parts.meadow;if(!o)return;freeGroup(o.userData.path);o.add(o.userData.path=buildPath(home,level,{low,paint,cpu,rooms:rooms[0]}));dusk();dirty=Math.max(dirty,2)},
-  refresh(...what){for(const w of what)stale.add(w);dirty=Math.max(dirty,2)},
+  refresh(...what){
+   for(const w of what)stale.add(w);
+   if(what.includes('roof')){roofWarm.cancel();if(job?.roofOnly)job=null}
+   dirty=Math.max(dirty,2)
+  },
+  // Pre-build a few likely roof styles during idle frames when the player opens the roof picker.
+  warmRoofs(styles){
+   roofWarm.cancel();
+   if(!alive||!home||!styles?.length)return;
+   const queue=styles.slice(0,4),shape=planOf(),at=cornerOf(),lot=lotOf(level),options={low,paint};
+   let si=0,fi=0;
+   const step=()=>roofWarm.schedule(()=>{
+    if(!alive||!home||waiting||job||stale.size)return;
+    if(interacting()||rig.moving()){step();return}
+    if(si>=queue.length)return;
+    const style=queue[si],h={...home,roof:[style,home.roof[1]]},plan=h.roof+shape;
+    if(fi<lot.floors){
+     const key=fi+plan;
+     if(plan!==planned&&!attic.has(key)&&atticBytes<atticCap*.85){
+      const g=buildRoof(h,fi,rooms,options);
+      Object.assign(g.userData,{plan,shape,style,at:fi,corner:at});
+      stow(g)
+     }
+     fi++
+    }
+    if(fi>=lot.floors){fi=0;si++}
+    if(si<queue.length)step()
+   });
+   step()
+  },
   // Move one piece without rebuilding anything else.
   touch(it){if(!loose.has(it.n))fixed=false;dress(it);if(it.n===heldId){plate(it)}if(loose.has(it.n))stirred=true;else shade=!cpu;dirty=Math.max(dirty,2)},
   // `riders` stand on the piece and move with it.
@@ -1206,8 +1276,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   stop(){
    alive=false;strike();forgetStages();cancelAnimationFrame(frame);clearTimeout(gap);canvas.removeEventListener('webglcontextlost',lost);canvas.removeEventListener('webglcontextrestored',restored);for(const type of presses)document.removeEventListener(type,pressed,{capture:true});leave();crowd.clear();S.kit?.dispose(scene);
    for(const at of parts.floors)for(const key of ['walls','floor'])if(at[key])freeGroup(at[key]);for(const r of [...parts.roofs,...attic.values(),...cuts.values(),...full.values(),...lands.values()])if(r)freeGroup(r);if(parts.island)freeGroup(parts.island);if(parts.meadow)freeGroup(parts.meadow);flock?.end();
-   bodies.clear();aside=null;parts.floors.length=0;parts.roofs.length=0;attic.clear();cuts.clear();full.clear();lands.clear();
-   spare.cancel();forget();forgetSkins();forgetRoofs();if(patches)freeGroup(patches);lampMap?.dispose();roofMap?.dispose();dayMap?.dispose();for(const map of shared)map.dispose();lane.clear();charm.end();field?.dispose();crate?.end();shades?.end();if(parts.corner)freeGroup(parts.corner);yard.end();air.end();sun.shadow.map?.dispose();for(const m of Object.values(paint))if(m.isMaterial)m.dispose();
+   bodies.clear();aside=null;parts.floors.length=0;parts.roofs.length=0;attic.clear();atticBytes=0;cuts.clear();full.clear();lands.clear();
+   spare.cancel();roofWarm.cancel();forget();forgetSkins();forgetRoofs();if(patches)freeGroup(patches);lampMap?.dispose();roofMap?.dispose();dayMap?.dispose();for(const map of shared)map.dispose();lane.clear();charm.end();field?.dispose();crate?.end();shades?.end();if(parts.corner)freeGroup(parts.corner);yard.end();air.end();sun.shadow.map?.dispose();for(const m of Object.values(paint))if(m.isMaterial)m.dispose();
    renderer.dispose();renderer.forceContextLoss();canvas.width=canvas.height=0
   }
  };

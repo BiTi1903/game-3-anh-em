@@ -1,5 +1,5 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels,portals,bridges} from './nest-data.js';
+import {items,levels,portals,bridges,roofs} from './nest-data.js';
 import {galas} from './nest-galas.js';
 import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js';
 import {judge} from './nest-orders.js';
@@ -171,7 +171,7 @@ export function nestTaps(app){
   if(d.tab){
    if(ui.sheetName==='catalogue'){shut();openTab(d.tab);shelve();if(ui.mode==='deco'){tone('tab',1);drop();drawer()}else setMode('deco','same');app.visitShelf(d.tab);return}
    untry();
-   if(ui.mode==='build'){app.closeReview();app.putBack();ui.tool=d.tab;ui.want='';ui.samples=false;ui.open=false;ui.scene.set({out:['roof','ground'].includes(ui.tool)});ui.scene.grid(!ui.scene.view.out);if(ui.scene.view.out)ui.scene.frameAll({pitch:.52,k:.95});hint(ui.tool);side();if(ui.tool==='path')app.front()}
+   if(ui.mode==='build'){app.closeReview();app.putBack();ui.tool=d.tab;ui.want='';ui.samples=false;ui.open=false;ui.scene.set({out:['roof','ground'].includes(ui.tool)});ui.scene.grid(!ui.scene.view.out);if(ui.scene.view.out)ui.scene.frameAll({pitch:.52,k:.95});hint(ui.tool);side();if(ui.tool==='path')app.front();if(ui.tool==='roof')ui.scene.warmRoofs([15,17,14,16].filter(r=>r!==ui.home.roof[0]&&(!roofs[r]||roofs[r].level<=ui.level)).slice(0,3))}
    else if(ui.mode==='paint'){ui.tab=d.tab;facade();hint(paints()+':'+scope[paints()])}
    else openTab(d.tab);
    tone('tab',1);drawer();if(ui.mode==='deco')app.visitShelf(d.tab);return

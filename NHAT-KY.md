@@ -2,6 +2,20 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 01/01/2027 · Giai đoạn 1B: tối ưu đổi mái lần đầu Tổ Ấm (`roofOnly`, cache theo dung lượng, dựng trước khi rảnh)
+
+- **Tách đường đổi mái nhanh `roofOnly`** (`public/nest-scene.js`):
+  - Khi chỉ đổi mái (`todo` chỉ có `'roof'`), bỏ qua hoàn toàn dựng lại tường (`wallsNow`, `raise`), sàn (`buildFloor`), bóng/đèn và `syncItems()` (chỉ đồng bộ đồ khi chuyển qua lại mái kính trên GPU), đồng thời chia lát `yield* pause()` theo từng tầng mái.
+  - Khi chọn mái liên tiếp (`refresh('roof')`), hủy ngay tác vụ dựng mái cũ (`if (job?.roofOnly) job = null`) và hủy `roofWarm` để không lãng phí khung hình cho mẫu đã lỗi thời.
+  - Giới hạn bộ nhớ đệm mái `attic` theo **dung lượng hình học thực tế** (`bytesOf(g)`, trần `18 MB` trên CPU / `32 MB` trên GPU) và tăng bộ nhớ đệm nền đảo `lands` từ `2` lên `5` mục để xoay vòng nhiều kiểu mái không bị đẩy cache.
+  - Thêm `warmRoofs()` (`public/nest-scene.js`, `public/nest-taps.js`) dựng trước tối đa 3 kiểu mái mở khóa phổ biến (Vòm hoàng cung, Vảy rồng biển, Thiên văn) từng tầng một trong lúc rảnh khi người chơi mở bảng Mái, tự dừng ngay khi người chơi thao tác.
+- **Kết quả đo trên Chromium không GPU (Tổ Ấm cấp 15 Thiên Cung Phượng Hoàng, 390 × 844)**:
+  - **Vòm hoàng cung (lần đầu)**: `424 ms → 100 ms` (**−76%**, phản hồi nút `16 ms`, chọn lại `75 ms`).
+  - **Vảy rồng biển (lần đầu)**: `252 ms → 130 ms` (**−48%**, phản hồi nút `14 ms`, chọn lại `131 ms`).
+  - **Thiên văn (lần đầu)**: `265 ms → 124 ms` (**−53%**, phản hồi nút `12 ms`, chọn lại `113 ms`).
+  - Không tải trước toàn bộ 13 ảnh nhóm kho đồ (tránh tốn ~37,8 MiB RAM giải mã).
+- **Chưa kiểm tra**: FPS, RAM, GPU và độ trễ APK Unity trên điện thoại Android thật.
+
 ## 31/12/2026 · Tổ Ấm · trực tiếp main, không PR
 
 - Chặn chạm đúp khi dựng sân có phí, kiểm tra thời gian xác nhận trước khi khóa nút. Tách khóa theo mẫu sân, hiệu ứng Tele và gói tiệc.
