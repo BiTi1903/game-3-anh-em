@@ -75,6 +75,20 @@ async function portion(request,response){
   'Content-Range':'bytes '+from+'-'+to+'/'+data.size,'Accept-Ranges':'bytes'
  }})
 }
+// Only the bundled Android app provides this read-only endpoint.
+const packaged=nativeApp&&/[?&]packed=1/.test(location.search||'');
+let inventory;
+const installed=()=>inventory??=fetch(base+'apkdata/index.json',{cache:'no-store'}).then(r=>r.json()).then(rows=>new Map(rows)).catch(()=>new Map());
+async function localMedia(path,hash){
+ if(!hash||!packaged)return;
+ const files=await installed();
+ if(files.get(path)!==hash)return;
+ try{
+  const response=await fetch(base+'apkdata/'+hash+path.slice(path.lastIndexOf('.')),{cache:'no-store'});
+  if(response.ok&&await hashOf(await response.clone().arrayBuffer())===hash)return response
+ }catch{}
+ files.delete(path)
+}
 async function answer(event,path,version){
  const request=event.request,list=await listFor(version);
  // An older page that is still open must not receive the code of a newer one.
@@ -82,6 +96,10 @@ async function answer(event,path,version){
  if(path===listName&&same&&list)return new Response(list.text,{headers:{'Content-Type':'application/json'}});
  const hash=same&&list?.files.get(path);
  if(!hash)return fetch(request);
+ if(packaged){
+  const media=await localMedia(path,hash);
+  if(media)return portion(request,media)
+ }
  const store=await caches.open(kept),hit=await store.match(address(path,hash));
  if(hit)return portion(request,hit);
  const response=await fetch(request);
@@ -127,7 +145,8 @@ const tasks={
  async saved({version}){
   const list=await listFor(version),store=await caches.open(kept);
   const have=new Set((await store.keys()).map(({url})=>{const u=new URL(url);return u.pathname+u.search}));
-  return {revision:list?.revision,bundles:true,paths:list?Array.from(list.files).filter(file=>have.has(address(...file))).map(([path])=>path):[]}
+  const packed=packaged?await installed():null;
+  return {revision:list?.revision,bundles:true,paths:list?Array.from(list.files).filter(file=>packed?.get(file[0])===file[1]||have.has(address(...file))).map(([path])=>path):[]}
  },
  // Never trust paths or offsets from a client. Only the release manifest
  // defines each bundle, and cached members retain their individual hashes.
@@ -167,6 +186,7 @@ const tasks={
  // Read a kept file again. A damaged one is dropped so it can be replaced.
  async check({path}){
   const hash=(await listed())?.files.get(path),store=await caches.open(kept);
+  if(packaged&&await localMedia(path,hash))return {ok:true};
   const hit=hash&&await store.match(address(path,hash));
   if(!hit)return {ok:false};
   if(await hashOf(await hit.arrayBuffer())===hash)return {ok:true};

@@ -1,5 +1,5 @@
-import {symbol} from './symbols.js?v=13563d2cbba4';
-import {glyph} from './scene-ui.js?v=13563d2cbba4';
+import {symbol} from './symbols.js?v=9c9bab9670b2';
+import {glyph} from './scene-ui.js?v=9c9bab9670b2';
 const androidApp=/Anh3Android\//.test(navigator.userAgent);
 const homeScreen=androidApp||navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
 const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -103,7 +103,7 @@ if(!androidApp){
 // The Android app keeps files the same way. Its web view reads them back after
 // a restart, and app=1 leaves failed page loads to the app's own screen.
 if('serviceWorker' in navigator && window.top===window.self){
- const register=()=>navigator.serviceWorker.register((location.pathname.startsWith('/dao-bi-an/')?'/dao-bi-an/sw.js':'/game-3-anh-em/sw.js')+(androidApp?'?app=1':''),{updateViaCache:'none'}).catch(()=>{});
+ const register=()=>navigator.serviceWorker.register((location.pathname.startsWith('/dao-bi-an/')?'/dao-bi-an/sw.js':'/game-3-anh-em/sw.js')+(androidApp?'?app=1'+(/Anh3Packed\//.test(navigator.userAgent)?'&packed=1':''):''),{updateViaCache:'none'}).catch(()=>{});
  if(document.readyState==='complete')register();
  else window.addEventListener('load',register,{once:true})
 }
