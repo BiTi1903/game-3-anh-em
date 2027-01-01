@@ -52,8 +52,13 @@ test('The server charges for a grand home once and gives nothing away',()=>{
  }
  const prev=before(levels.length),bad=change=>{const n=structuredClone(prev);change(n.nest);return validNest(n,prev)};
  assert.equal(bad(n=>n.manors=['kinh','kinh']),false);assert.equal(bad(n=>n.manors=['xyz']),false);assert.equal(bad(n=>n.manors='kinh'),false);
- // A finish of a grand home is not for sale by itself.
- for(const m of all)assert.equal(bad(n=>n.skins.push(m.skins.find(k=>skins[k[0]][k.slice(1)].manor))),false);
+ // Buying a single finish never gives ownership of the whole home.
+ for(const m of all)for(const k of m.skins){
+  const q=skins[k[0]][k.slice(1)];if(!q.manor)continue;
+  assert.equal(bad(n=>n.skins.push(k)),q.price,k);
+  const low=before(q.level-1),next=structuredClone(low);next.nest.skins.push(k);
+  assert.equal(validNest(next,low),false,k)
+ }
  // A save from before this feature is still good.
  const old=structuredClone(prev);delete old.nest.manors;assert.equal(validNest(prev,old),0);assert.equal(validNest(old,old),0)
 });

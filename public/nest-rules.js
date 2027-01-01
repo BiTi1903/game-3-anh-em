@@ -405,7 +405,7 @@ export function validNest(next,prev){
   const q=typeof k==='string'&&skins[k[0]]?.[k.slice(1)];
   if(!q||k!==k[0]+Number(k.slice(1)))return false;
   if(had.has(k)||gifts[k]||given.has(k))continue;
-  if(q.only||q.manor)return false;
+  if(q.only||q.manor&&now.level<q.level)return false;
   // A page from before the counting pays for the whole pattern at once.
   if(!q.gems&&!(bySquare(k)&&now.counts?.[k]))debit+=q.price
  }

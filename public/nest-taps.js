@@ -106,7 +106,7 @@ export function nestTaps(app){
   buy:buyHeld,buySkin(){
    const key=ui.want||ui.skin[ui.mode==='paint'?ui.tab==='f'?'f':'w':'o'],q=view.skinOf(key),had=hasSkin(ui.state,key),n=q&&app.short(key);
    // Paper and tiles are bought for the places that show them.
-   if(!n||bySquare(key)&&ui.trial?.key!==key||(q.only||q.manor)&&!had||q.level>ui.state.level||!pay(view.priceFor(key,n)))return;
+   if(!n||bySquare(key)&&ui.trial?.key!==key||q.only&&!had||q.level>ui.state.level||!pay(view.priceFor(key,n)))return;
    gainSkin(ui.state,key,n);if(key[0]==='f')ui.laid=key;tone('buy');const worn=ui.trial?.key===key;if(worn)wearTrial();else if(ui.want)wear(key);ui.want='';keep(true);count();bar();drawer();
    if(key[0]==='o'&&worn)toast('Đã gắn '+q.name.toLowerCase()+'. Muốn gắn chỗ khác thì mua thêm một cái.')
   },

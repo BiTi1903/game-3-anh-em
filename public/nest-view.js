@@ -280,10 +280,10 @@ const ready=(state,key,free,left)=>free||hasSkin(state,key)&&left>0;
 const plenty=()=>Infinity,pieceOf=k=>k==='f'?'ô':'mảng';
 // What `n` of a finish cost, as something to pay.
 export const priceFor=(key,n=1)=>({...skinOf(key),price:n*unitOf(key)});
-const cost=(state,key,free,left)=>{const q=skinOf(key);return ready(state,key,free,left)?'':q.only&&!hasSkin(state,key)?'<small>'+icon('gift')+'Quà tặng</small>':q.manor&&!hasSkin(state,key)?'<small>'+icon('home')+'Theo mẫu nhà</small>':q.level>state.level?'<small class="lock">'+icon('lock')+'Mở ở cấp nhà '+q.level+'</small>':'<small class="cost">'+ic(kindOf(q))+money(costOf(priceFor(key)))+(bySquare(key)?' / '+pieceOf(key[0]):'')+'</small>'};
+const cost=(state,key,free,left)=>{const q=skinOf(key);return ready(state,key,free,left)?'':q.only&&!hasSkin(state,key)?'<small>'+icon('gift')+'Quà tặng</small>':q.level>state.level?'<small class="lock">'+icon('lock')+'Mở ở cấp nhà '+q.level+'</small>':'<small class="cost">'+ic(kindOf(q))+money(costOf(priceFor(key)))+(bySquare(key)?' / '+pieceOf(key[0]):'')+'</small>'};
 const stockOf=(key,free,left)=>!free&&bySquare(key)&&left<Infinity?'<small class="have">Còn '+left+' '+pieceOf(key[0])+'</small>':'';
 const picked=on=>on?'<em class="nsTick">'+icon('check')+'</em>':'';
-const label=(state,key,free,left)=>{const q=skinOf(key);return q.name+(ready(state,key,free,left)?!free&&bySquare(key)&&left<Infinity?', còn '+left+' '+pieceOf(key[0]):'':q.only&&!hasSkin(state,key)?', quà của khách quý':q.manor&&!hasSkin(state,key)?', có trong '+manors[q.manor].name:', '+priceOf(priceFor(key))+(bySquare(key)?' một '+pieceOf(key[0]):''))};
+const label=(state,key,free,left)=>{const q=skinOf(key);return q.name+(ready(state,key,free,left)?!free&&bySquare(key)&&left<Infinity?', còn '+left+' '+pieceOf(key[0]):'':q.only&&!hasSkin(state,key)?', quà của khách quý':', '+priceOf(priceFor(key))+(bySquare(key)?' một '+pieceOf(key[0]):''))};
 // What the shop sells comes first, by price, then gifts, then what belongs to a grand home.
 // Doors stand before windows.
 const bySkin=(a,b)=>{const p=skinOf(a),q=skinOf(b),from=k=>k.manor?2:k.only?1:0;return !!q.door-!!p.door||from(p)-from(q)||byPrice(p,q)};
@@ -313,9 +313,8 @@ export const buyBar=(state,key,user,free,trial,short)=>{
   say='<p><b>'+p.name+'</b> '+(shown?'<span class="nsLive">'+icon('eye')+'Đang xem thử'+(trial.gain>0?' · '+icon('heart')+'+'+money(trial.gain):'')+'</span>':'');
  if(mine)return '<div class="nsBuy">'+say+'</p>'+off+'<button class="go" data-do="useSkin">'+useWord[k][trial.scope]+'</button></div>';
  if(p.only&&!hasSkin(state,key))return '<div class="nsBuy">'+say+' Quà của '+ranks[vipJobs[i].rank].name.toLowerCase()+', khi bạn làm xong đơn “'+vipJobs[i].name+'”.</p>'+off+'<button data-do="vip">'+icon('mail')+'Xem đơn</button></div>';
- if(p.manor&&!hasSkin(state,key))return '<div class="nsBuy">'+say+' Có trong '+manors[p.manor].name+'.</p>'+off+'<button data-manor="'+p.manor+'">'+icon('home')+'Mẫu nhà</button></div>';
  const pay=priceFor(key,short),piece=pieceOf(k),all=shown&&trial.count-short,way=k==='o'?'Mua một cái, gắn được một chỗ.':!squares?'Mua một lần, dùng cho cả nhà.':!shown?'Chạm '+(k==='f'?'sàn':'tường')+' để xem thử. Mỗi '+piece+' '+priceOf(priceFor(key))+'.':all>0?'Đã có '+all+' '+piece+', cần thêm '+short+'.':'Mỗi '+piece+' '+priceOf(priceFor(key))+'.';
- return '<div class="nsBuy">'+say+(p.level>state.level?'':' <span class="way">'+way+'</span>')+'</p>'+off+(p.level>state.level?'<button data-do="grow">'+icon('lock')+'Mở ở cấp nhà '+p.level+'</button>':squares&&!shown?'':lacks(pay,user)?'<button data-do="purse">Thiếu '+amount(lacks(pay,user),kindOf(pay))+'</button>':'<button class="go" data-do="buySkin">Mua '+(squares?short+' '+piece+' ':'')+tag(pay)+'</button>')+'</div>'
+ return '<div class="nsBuy">'+say+(p.manor?' · '+manors[p.manor].name:'')+(p.level>state.level?'':' <span class="way">'+way+'</span>')+'</p>'+off+(p.level>state.level?'<button data-do="grow">'+icon('lock')+'Mở ở cấp nhà '+p.level+'</button>':squares&&!shown?'':lacks(pay,user)?'<button data-do="purse">Thiếu '+amount(lacks(pay,user),kindOf(pay))+'</button>':'<button class="go" data-do="buySkin">Mua '+(squares?short+' '+piece+' ':'')+tag(pay)+'</button>')+'</div>'
 };
 
 // ---- The piece in hand --------------------------------------------------------
@@ -387,7 +386,7 @@ const fact=(a,b,c)=>'<li><span>'+a+'</span><b>'+b+'</b>'+(c?'<em>'+c+'</em>':'')
 // What the next level brings.
 function gains(state,count){
  const now=levels[state.level-1],next=levels[state.level],row=fact;
- const fresh=Object.values(items).filter(q=>q.level===state.level+1).length+[walls,floors,roofs,grounds,openings].flat().filter(q=>q?.level===state.level+1&&!q.only&&!q.manor).length;
+ const fresh=Object.values(items).filter(q=>q.level===state.level+1).length+[walls,floors,roofs,grounds,openings].flat().filter(q=>q?.level===state.level+1&&!q.only).length;
  return '<ul class="nsFacts">'+row('Khu đất',now.w+' × '+now.d+' m',next.w*next.d>now.w*now.d?next.w+' × '+next.d+' m':'')+row('Số tầng',now.full,next.full>now.full?next.full:'')+(next.floors-next.full>now.floors-now.full?row('Sân thượng','','Mở'):'')+row('Sức chứa',count+'/'+now.room+' món',next.room+' món')+(fresh?row('Đồ mới trong cửa hàng','',fresh+' món'):'')+sets.filter(q=>q.level===state.level+1).map(q=>row('Kho báu mới','',q.name)).join('')+ranks.filter(q=>q.level===state.level+1).map(q=>row('Khách quý mới','',q.name)).join('')+Object.values(manors).filter(q=>q.level===state.level+1).map(q=>row('Mẫu nhà mới','',q.name)).join('')+'</ul>'
 }
 const openedLink=state=>state.level>1?'<button data-do="fresh">'+icon('gift')+'Món mới của cấp '+state.level+' chưa có</button>':'';
@@ -544,7 +543,7 @@ export const manorList=(state,user)=>sheet('Mẫu nhà trọn bộ','<p class="n
  '<button'+(newManor(state,m)?' class="nsNew"':'')+' data-manor="'+m.id+'">'+manorArt(m.id)+'<b>'+m.name+'</b>'+(state.manors.includes(m.id)?'<small class="have">'+icon('check')+'Đã có</small>':m.level>state.level?'<small class="lock">'+icon('lock')+'Cấp nhà '+m.level+' · '+tag(m)+'</small>':'<small class="cost">'+tag(m)+'</small>')+'</button>').join('')+'</div>');
 export function manorPage(state,user,m){
  const own=state.manors.includes(m.id),shut=m.level>state.level,worth=Object.entries(m.own).reduce((n,[id,k])=>n+(items[id].free?0:items[id].price*k),0),short=!own&&!shut&&lacks(m,user);
- return sheet(m.name,'<div class="nsManorArt">'+manorArt(m.id)+manorArt(m.id,'-toi')+'</div><p>'+m.say+'</p><ul class="nsFacts nsManorFacts"><li><span>Nhà</span><b>'+m.floors+' tầng, mở ở cấp nhà '+m.level+'</b></li><li><span>Đồ bày sẵn</span><b>'+m.count+' món, trị giá '+money(worth)+' vàng</b></li><li><span>Mẫu riêng</span><b>'+m.skins.map(skinOf).filter(q=>q.manor).map(q=>q.name).join(', ')+'</b></li><li><span>Kèm theo</span><b>'+m.skins.filter(bySquare).length+' mẫu giấy dán và gạch, dán bao nhiêu ô cũng được</b></li></ul>'+
+ return sheet(m.name,'<div class="nsManorArt">'+manorArt(m.id)+manorArt(m.id,'-toi')+'</div><p>'+m.say+'</p><ul class="nsFacts nsManorFacts"><li><span>Nhà</span><b>'+m.floors+' tầng, mở ở cấp nhà '+m.level+'</b></li><li><span>Đồ bày sẵn</span><b>'+m.count+' món, trị giá '+money(worth)+' vàng</b></li><li><span>Bán lẻ ở Xây và Sơn</span><b>'+m.skins.map(skinOf).filter(q=>q.manor).map(q=>q.name).join(', ')+'</b></li><li><span>Kèm theo</span><b>'+m.skins.filter(bySquare).length+' mẫu giấy dán và gạch, dán bao nhiêu ô cũng được</b></li></ul>'+
   (own?'<p class="nsNote">Khi dựng, đồ đang bày về Kho'+(state.saves.includes(null)?' và nhà hiện tại được giữ trong Bản thiết kế.':'. Ba ô Bản thiết kế đã đầy nên nhà hiện tại chỉ lấy lại được bằng nút hoàn tác.')+'</p>':''),
   '<button data-do="tryManor">'+icon('eye')+'Xem thử</button>'+(own?'<button class="go" data-do="raiseManor">'+icon('hammer')+'Dựng nhà này</button>':shut?'<button data-do="grow">'+icon('lock')+'Cần cấp nhà '+m.level+'</button>':short?'<button data-do="purse">Thiếu '+amount(short,kindOf(m))+'</button>':'<button class="go" data-do="buyManor">Mua '+tag(m)+'</button>'))
 }

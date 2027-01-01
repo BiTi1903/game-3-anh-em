@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {launchBrowser,home,localRoutes,account,signIn} from './local-pages.mjs';
 import {gameServer} from './local-server.mjs';
-import {portals,items,levels,floors,openings,nestPay,moving} from '../public/nest-data.js';
+import {portals,walls,items,levels,floors,openings,nestPay,moving} from '../public/nest-data.js';
 import {packs,lessons,nestState as stateFrom,decode,encode,addItem,draft,cell,edge,emptyHome,storey,unitOf,lotOf} from '../public/nest-rules.js';
 import {walkways} from '../public/nest-walk.js';
 import {hang} from '../public/nest-hands.js';
@@ -1483,4 +1483,17 @@ for(const [width,height] of [[1280,720],[390,844],[568,320]])test('A tap on a si
   if(!hit){await drag(p,[width*.75,height*.45],[width*.75-70,height*.45-(i%4<2?30:-30)]);await still(p)}
  }
  assert.ok(hit,'A sign can be reached');assert.equal(await name(),'Cung '+signNames[hit.id]);await whole(hit.id);await gone()
+});
+
+for(const [width,height,pattern] of [[390,844,'clearpane'],[844,390,'lodge']])test('Buy glass without a manor and keep it on the wall: '+pattern,async t=>{
+ const id=walls.findIndex(w=>w.pattern===pattern),key='w'+id,nest=stateOf(0);
+ nest.level=15;
+ const p=await open(t,{width,height},{coins:90000,nest});
+ await press(p,'[data-mode=paint]');await press(p,'[data-skin='+key+']');
+ await still(p);await snap(p,pattern);
+ await press(p,'[data-do=buySkin]');await still(p);
+ const after=await saved(p);
+ assert.ok(after.nest.skins.includes(key));assert.ok(!after.nest.manors?.length);
+ assert.ok(after.nest.plan.f[0].w.some((v,i)=>i%6>=3&&i%6<=4&&v===id));
+ assert.ok(after.coins<90000);assert.deepEqual(await faults(p),[])
 });

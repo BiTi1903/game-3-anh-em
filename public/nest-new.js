@@ -8,7 +8,7 @@ import {sets} from './nest-treasure.js';
 // things. Nothing is saved: the level and what is owned say it all.
 const fresh=(state,q)=>!!q&&state.level>1&&q.level===state.level;
 export const newItem=(state,id)=>fresh(state,items[id])&&!(state.own[id]>0);
-export const newSkin=(state,key)=>{const q=skins[key[0]]?.[key.slice(1)];return fresh(state,q)&&!q.only&&!q.manor&&!hasSkin(state,key)};
+export const newSkin=(state,key)=>{const q=skins[key[0]]?.[key.slice(1)];return fresh(state,q)&&!q.only&&!hasSkin(state,key)};
 export const newManor=(state,m)=>fresh(state,m)&&!state.manors.includes(m.id);
 export const newSet=(state,set)=>fresh(state,set)&&!set.ids.some(id=>state.own[id]>0);
 // Every new finish of one kind: w, f, r, g or o.

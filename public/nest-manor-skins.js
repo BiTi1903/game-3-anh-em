@@ -8,7 +8,28 @@ const stroke=(c,color,w,fn)=>{c.strokeStyle=color;c.lineWidth=w;c.lineCap=c.line
 const across=(q,x,r,fn)=>{for(const s of [-N,0,N])if(x+s>-r&&x+s<N+r){q.c.save();q.c.translate(x+s,0);fn();q.c.restore()}};
 // The picture is stretched to the height of a wall: round things are drawn flat.
 const round=(c,x,y,fn)=>{c.save();c.translate(x,y);c.scale(1,.74);fn();c.restore()};
+// Baked into the existing wall texture, with no extra meshes or render passes.
+const panes=Object.fromEntries(['vista','lodge','loft','frost','reed','archpane','smoke','dawnpane'].map(style=>[style,(q,a,b)=>{
+ const {c}=q;c.clearRect(0,0,N,N);
+ const veil=style==='smoke'?.56:.2;
+ c.fillStyle=fade(c,0,0,0,N,[[0,rgba(style==='dawnpane'?'#a997fa':a,.65)],[.52,rgba(a,veil)],[1,rgba(style==='dawnpane'?'#ffd684':a,.54)]]);
+ c.fillRect(0,0,N,N);
+ for(const x of [-250,90,340]){
+  c.fillStyle=fade(c,x,0,x+230,180,[[0,'#ffffff00'],[.42,'#ffffff42'],[.45,'#ffffff08'],[.5,'#ffffff33'],[1,'#ffffff00']]);c.fillRect(0,0,N,N)
+ }
+ const bar=(x,y,w,h)=>{q.rect(x,y,w,h,b);q.rect(x,y,w>h?w:2,w>h?2:h,tone(b,.42))};
+ if(style==='frost'){q.rect(0,242,N,270,'#eafffff0');for(let y=194;y<242;y+=12)q.rect(0,y,N,6,'#eaffffbc')}
+ if(style==='reed')for(let x=0;x<N;x+=16){q.rect(x,0,5,N,'#ffffff55');q.rect(x+6,0,3,N,'#70371844')}
+ if(style==='archpane')for(const x of [0,M])stroke(c,b,13,()=>c.arc(x+M/2,141,M/2,Math.PI,tau));
+ if(style==='loft'){for(let y=128;y<N;y+=128)bar(0,y,N,7);for(let x=128;x<N;x+=256)bar(x-4,0,8,N)}
+ if(style==='lodge'){bar(0,96,N,16);for(let x=128;x<N;x+=256)bar(x-6,0,12,96)}
+ if(style==='smoke'||style==='dawnpane')for(const y of [66,80,430,444])bar(0,y,N,4);
+ const w=style==='lodge'?20:style==='vista'?3:10;
+ for(const x of [0,M,N])bar(x-w/2,0,w,N);
+ bar(0,0,N,10);bar(0,N-10,N,10)
+}]));
 export const manorSkins={
+ ...panes,
  // Clear panes a metre wide in a slim frame, with the sky running over them.
  clearpane(q,a,b){
   const {c}=q;c.clearRect(0,0,N,N);
@@ -159,7 +180,7 @@ export const manorSkins={
   for(const t of [0,M]){q.rect(t-1,0,3,N,'rgba(168,109,22,.55)');q.rect(0,t-1,N,3,'rgba(168,109,22,.55)')}
  }
 };
-export const clear=new Set(['clearpane','facets']);
+export const clear=new Set(['clearpane','facets',...Object.keys(panes)]);
 export const manorTall=Object.keys(manorSkins).filter(k=>k!=='tidepearl'&&k!=='sunlotus');
-export const manorGloss={clearpane:.04,facets:.06,court:.2,keep:.9,firmament:.16,nacre:.1,phoenixcourt:.24,tidepearl:.08,sunlotus:.12};
+export const manorGloss={...Object.fromEntries(Object.keys(panes).map(k=>[k,.1])),frost:.55,clearpane:.04,facets:.06,court:.2,keep:.9,firmament:.16,nacre:.1,phoenixcourt:.24,tidepearl:.08,sunlotus:.12};
 export const manorNight={facets:[.42,.62],firmament:[.85,.42],court:[.1,.7],nacre:[.3,.5],phoenixcourt:[.24,.55],tidepearl:[.3,.45],sunlotus:[.16,.5]};

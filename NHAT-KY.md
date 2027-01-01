@@ -2,6 +2,10 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 01/01/2027 · Tổ Ấm (trực tiếp trên main)
+
+Mua lẻ mẫu của bảy bộ nhà, thêm tám vách và ba cửa kính. Giữ mã đồ cũ. Chưa thử trên điện thoại thật.
+
 ## 01/01/2027 · Khôi phục bản 30/12 theo yêu cầu chủ game (trực tiếp trên main)
 
 Khôi phục mã nguồn từ d1e28a7. Lịch sử hai ngày sau còn ở 479ec33. Giữ nguyên APK WebView 3.5.1, máy chủ và dữ liệu. Chưa thử trên điện thoại thật.
