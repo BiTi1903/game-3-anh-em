@@ -2,7 +2,7 @@
 
 Mô hình 3D đóng sẵn trong app Unity thành mesh, thay cho tam giác dựng bằng JavaScript rồi gửi sang. Bản web không dùng. Cảnh đầu tiên là sảnh.
 
-Đối chiếu tới commit `479ec33`.
+Đối chiếu tới commit `c305b9c`.
 
 ## Luồng chính
 
