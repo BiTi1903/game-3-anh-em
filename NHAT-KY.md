@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 01/01/2027 · Đàn thú và ngoại cảnh từ bản Unity sang web (PR 212)
+
+Tổ Ấm trên web dùng tám mẫu thú đã nặn cho app Unity: hươu, kỳ lân, cáo, sư tử, cá đuối, cá heo hồng, cá voi ngân hà có cá voi con và rồng vàng, vẽ bản đầy đủ khi ở gần. Đường bay, giờ hiện và lời mời ngắm giữ nguyên. Nền trời dùng lại tinh vân vẽ sẵn, biển mây ban ngày và hành tinh nét hơn. Máy không có card đồ họa giữ thú cũ.
+
+Sảnh đổi sang quảng trường ngôi sao, phố hải đăng, biển hoàng hôn và ba đảo bay, chụp sẵn thành ảnh nên không thêm việc cho máy. Giao diện, nút và bố cục giữ nguyên.
+
+Chưa kiểm tra: điện thoại thật, máy có card đồ họa, tốc độ khung hình khi ngắm thú.
+
 ## 01/01/2027 · Phản hồi của Tổ Ấm (main)
 
 Đổi góc nhìn dùng lại dữ liệu nhà và vật dụng. Giữ sàn trước khi xem thử, giảm dựng lại lúc mở bảng, chia nhỏ danh sách tìm đồ và giữ ô tìm kiếm khi lọc. Giữ nút Dạo chơi khi hiện chấm báo kho báu. Chưa đo trên điện thoại thật.
