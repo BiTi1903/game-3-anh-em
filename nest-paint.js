@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=479ec333a6a6';
-import {shine} from './unity-view.js?v=479ec333a6a6';
+import * as T from './three.module.min.js?v=1c9ee566f723';
+import {baked} from './unity-view.js?v=1c9ee566f723';
 // Materials and light of Tổ Ấm. Furniture shares one solid and one glass
 // material: roughness, metal and glow come from the vertices. Lamps are painted
 // into a small map of the house, seen from above, so that a room full of lamps
@@ -46,11 +46,8 @@ float dayAt(vec3 n){
 // beside a lamp the light stops short of white.
 vec3 lampLight(vec3 n,vec4 c){
  float up=vSpot.y-lampRows*lampStorey-.4;vec3 l=c.rgb*c.rgb*lampPower*(.86+.14*n.y)*mix(1.,.1,smoothstep(0.,3.4,up));
- l/=1.+.55*max(0.,max(l.r,max(l.g,l.b))-.7);
- // Outer walls and towers from the second storey up, which no lamp on the lawn reaches.
- vec4 dusk=texture2D(dayMap,clamp((vSpot.xz-lampBox.xy)*lampBox.zw,.012,.988)/vec2(1.,lampRows));
- l+=vec3(.50,.39,.25)*min(lampPower,1.)*dusk.r*step(1.5,lampRows)*smoothstep(.94,1.,dayAt(n))*smoothstep(1.2,3.6,vSpot.y)*(1.-smoothstep(.0,.6,up))*(.72-.42*n.y);
- return l+vec3(.68,.52,.31)*min(lampPower,1.)*step(1.5,lampRows)*dusk.r*smoothstep(.2,1.6,up)*(1.-.55*smoothstep(3.,11.,up))*(.62-.38*n.y);
+ l/=1.+.3*max(0.,max(l.r,max(l.g,l.b))-.8);
+ return l+vec3(.68,.52,.31)*min(lampPower,1.)*step(1.5,lampRows)*texture2D(dayMap,clamp((vSpot.xz-lampBox.xy)*lampBox.zw,.012,.988)/vec2(1.,lampRows)).r*smoothstep(.2,1.6,up)*(1.-.55*smoothstep(3.,11.,up))*(.62-.38*n.y);
 }`;
 const wetShine='roughnessFactor=mix(mix(roughnessFactor,.3,airDamp*.6),.9,airSnow);';
 const sky=`uniform sampler2D roofMap;uniform float airCover,airWet,airFallen;
@@ -67,31 +64,6 @@ const fireOf=`if(vSurf.x<.045){
  vec3 fireR=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix)*6.5+vSpot*.9+gemTick*.12,fireI=floor(fireR),fireF=abs(fract(fireR)-.5);
  float fireH=fract(sin(dot(fireI,vec3(12.9898,78.233,37.719)))*43758.5453),fireS=step(.84,fireH)*smoothstep(.5,.16,max(fireF.x,max(fireF.y,fireF.z)));
  totalEmissiveRadiance+=mix(vec3(1.),.5+.5*cos(6.2832*(fireH*9.+vec3(0.,.33,.67))),.4)*fireS*.95;
-}`;
-// Cut stones and ice have a depth: what the eye sees through the front falls on facets
-// further in, some light and some dark, and after dark the heart of the stone shines.
-const depthOf=`if(vSurf.y<.13&&vSurf.x<.07){
- vec3 deepV=normalize(vViewPosition),deepR=inverseTransformDirection(refract(-deepV,normal,.62),viewMatrix),deepP=deepR*2.7+vSpot*1.7;
- vec3 deepA=abs(fract(deepP)-.5),deepB=abs(fract(deepP.yzx*1.31+.37)-.5);
- float deepF=smoothstep(.14,.46,max(deepA.x+deepB.y,deepA.z+deepB.x)*.62),deepN=saturate(dot(normal,deepV));
- diffuseColor.rgb*=.80+.46*deepF;totalEmissiveRadiance+=diffuseColor.rgb*(.07+.30*glowPower*deepN*deepN)*deepF;
-}`;
-// Mother of pearl and moonstone turn through rose, gold and sea green towards their edge.
-const pearlOf=`if(vSurf.y>.17&&vSurf.y<.42&&vSurf.x<.3){
- float filmV=1.-abs(dot(normal,normalize(vViewPosition)));
- vec3 filmC=.5+.5*cos(6.2832*(filmV*1.15+.16*normalize(vFace).y+vec3(.02,.36,.68)));
- diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.55+filmC*.55*(.35+.65*max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))),.10+.42*filmV);
-}
-// Silk, petals and pearls let a little light through, so they keep their colour after dark.
-if(vSurf.y>.1&&vSurf.y<.42&&vSurf.x>.15)totalEmissiveRadiance+=diffuseColor.rgb*(.13+.10*pow(1.-abs(dot(normal,normalize(vViewPosition))),2.))*smoothstep(.35,1.4,glowPower);`;
-// What gold mirrors after dark is the glow of a home: a warm band of light at the height of
-// the lamps, soft light from above and very little from below. The black sky alone would
-// turn every golden thing brown.
-const goldOf=`if(vSurf.y>.6){
- float goldK=smoothstep(.35,1.4,glowPower);
- if(goldK>.001){vec3 goldR=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
- float goldB=goldR.y-.26-.10*sin(atan(goldR.x,goldR.z+.0001)*3.);
- reflectedLight.indirectSpecular+=diffuseColor.rgb*vec3(1.,.90,.74)*goldK*(.17+.20*smoothstep(-.35,.8,goldR.y)+.85*exp(-goldB*goldB*26.));}
 }`;
 // Snow melts on water: whatever is level and as blue as a pond, and all that a
 // model has drawn with the look 'wet', for water of another colour.
@@ -114,9 +86,9 @@ const stuff=`if(abs(vSurf.x-.58)<.02&&vSurf.z<.01){
  diffuseColor.rgb*=.95+.24*sheen*sheen*sheen;
 }`;
 // Pure white leaves no room for light and shade: it is held a little below.
-const calmWhite='diffuseColor.rgb*=1.-(.17+.10*lampMood.x)*smoothstep(.55,1.,min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)));';
+const calmWhite='diffuseColor.rgb*=1.-(.13+.13*lampMood.x)*smoothstep(.55,1.,min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)));';
 // Glass seen at a slant mirrors more and lets less through.
-const slant='float paneS=1.-abs(dot(normalize(vFace),normalize(cameraPosition-vSpot)));diffuseColor.a=min(.95,diffuseColor.a+.50*paneS*paneS*paneS);';
+const slant='float paneS=1.-abs(dot(normalize(vFace),normalize(cameraPosition-vSpot)));diffuseColor.a=min(.94,diffuseColor.a+.42*paneS*paneS*paneS);';
 // The map holds the light within the rooms: a roof over them keeps it in, or the lamps
 // of the storey below would paint their walls on the tiles.
 const roofLit='nestL.rgb*=airOpen()*(1.-.75*smoothstep(.2,.6,abs(nestN.y)));';
@@ -177,8 +149,7 @@ vec3 nestC=material.diffuseColor;
 #endif
 reflectedLight.indirectDiffuse+=lampLight(nestN,nestL)*nestC;${fine?`
 // Dark pieces keep a thin light along their edges, so that a dark room does not swallow them.
-reflectedLight.indirectDiffuse+=vec3(.34,.38,.52)*(1.-smoothstep(.04,.3,dot(diffuseColor.rgb,vec3(.3,.5,.2))))*pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.5)*(1.-.6*dayAt(nestN));
-${goldOf}`:''}${air==='roof'?'\n// Moonlight, so that the tiles keep their colour at night, and a thin line of it where the\n// roof turns away from the eye, so that a dark roof does not melt into a dark sky.\nreflectedLight.indirectDiffuse+=lampPower*(vec3(.055,.06,.09)*max(0.,nestN.y)*nestC+vec3(.10,.115,.17)*pow(1.-saturate(abs(dot(nestN,normalize(cameraPosition-vSpot)))),3.));':''}`);
+reflectedLight.indirectDiffuse+=vec3(.34,.38,.52)*(1.-smoothstep(.04,.3,dot(diffuseColor.rgb,vec3(.3,.5,.2))))*pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.5)*(1.-.6*dayAt(nestN));`:''}${air==='roof'?'\n// Moonlight, so that the tiles keep their colour at night.\nreflectedLight.indirectDiffuse+=vec3(.055,.06,.09)*lampPower*max(0.,nestN.y)*nestC;':''}`);
   s.fragmentShader=s.fragmentShader.replace('#include <tonemapping_fragment>',`if(lampMood.y>.01){
  float moodL=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722))+.0001,moodK=clamp(pow(moodL/.3,.15*lampMood.y),.76,1.12);
  gl_FragColor.rgb=max(vec3(0.),mix(vec3(moodL),gl_FragColor.rgb,1.+.06*lampMood.y))*moodK;
@@ -202,7 +173,7 @@ ${air==='item'||air==='roof'?' airN=.2+airN*.35;':` float airGreen=clamp((diffus
 float lawnA=airNoise(vSpot.xz*.21+7.)*.62+airNoise(vSpot.xz*.83+2.)*.38,lawnB=airNoise(vSpot.xz*.34+19.),lawnG=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*7.,0.,1.);
 diffuseColor.rgb*=mix(vec3(1.-.13*(1.-lawnA)+.06*lawnA),mix(vec3(.60,.79,.57),vec3(1.10,1.04,.80),smoothstep(.2,.78,lawnA))*(.93+.14*lawnB),lawnG);
 float airPool=airWet*airOpen()*(1.-smoothstep(.0,.5,airCover))*smoothstep(.6,.72,airNoise(vSpot.xz*.46+31.)*.7+airNoise(vSpot.xz*1.7)*.3);diffuseColor.rgb*=1.-.38*airPool;`);
-  if(surf)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=vSurf.x;'+(air?wetShine:'')).replace('#include <metalnessmap_fragment>','float metalnessFactor=vSurf.y;'+(air?'metalnessFactor*=1.-airSnow;':'')).replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*vSurf.z*glowPower*mix(1.,houseLit,step(.9,vSurf.z));diffuseColor.rgb*=1.-vSurf.z*.55;'+(material.isMeshStandardMaterial?(fine?pearlOf+depthOf:'')+fireOf:''));
+  if(surf)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=vSurf.x;'+(air?wetShine:'')).replace('#include <metalnessmap_fragment>','float metalnessFactor=vSurf.y;'+(air?'metalnessFactor*=1.-airSnow;':'')).replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*vSurf.z*glowPower*mix(1.,houseLit,step(.9,vSurf.z));diffuseColor.rgb*=1.-vSurf.z*.55;'+(material.isMeshStandardMaterial?fireOf:''));
   else if(air)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+wetShine+(air==='ground'?'roughnessFactor=mix(roughnessFactor,.07,airPool);':''));
   if(night)s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=glowPower;')
  };
@@ -211,7 +182,7 @@ float airPool=airWet*airOpen()*(1.-smoothstep(.0,.5,airCover))*smoothstep(.6,.72
 }
 // `low` is a weak phone or the CPU renderer: plain shading, no reflections.
 export function paints(low){
- const make=(o={},glow,air='item',pane=false,lit)=>dress(low?new T.MeshLambertMaterial({vertexColors:true,...o}):new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:1,envMapIntensity:1,...o}),{surf:true,glow,air,pane,lit,sway:air==='leaf'?'crown':''}),clear={transparent:true,opacity:low?.40:.36,depthWrite:false};
+ const make=(o={},glow,air='item',pane=false,lit)=>dress(low?new T.MeshLambertMaterial({vertexColors:true,...o}):new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:1,envMapIntensity:1,...o}),{surf:true,glow,air,pane,lit,sway:air==='leaf'?'crown':''}),clear={transparent:true,opacity:low?.34:.3,depthWrite:false};
  const solid=()=>make(),leaf=()=>make({},undefined,'leaf'),off=()=>make({},{value:.04});
  // The same three once more for nest-batch.js: a material that is drawn in two ways
  // within one picture would look for its program again at every change.
@@ -281,16 +252,14 @@ export const hours={
 };
 // What shiny things reflect: a soft sky, a warm floor and two bright windows.
 export function surroundings(renderer,h=hours.sang,dark=0){
- const night=1-.45*dark,top=new T.Color(h.sky).multiplyScalar(night*1.15),mid=new T.Color(h.low).multiplyScalar(night*1.25),down=new T.Color(h.under).multiplyScalar(night*.8),c=new T.Color();
- const at=y=>y>0?c.copy(mid).lerp(top,Math.min(1,y*1.3)):c.copy(mid).lerp(down,Math.min(1,-y*4)),windows=[[-9,9,8,7,7,7-5*dark],[10,7,-6,5,8,3-2*dark],[2,14,0,8,5,2.4-1.2*dark]];
- if(renderer.isUnity)return shine((y,to)=>at(y).toArray(to),windows.map(([x,y,z,wide,tall,k])=>({at:new T.Vector3(x,y,z),wide,tall,ink:new T.Color(h.sun).multiplyScalar(k).toArray()})));
- const scene=new T.Scene(),gen=new T.PMREMGenerator(renderer);
- const ball=new T.SphereGeometry(20,24,16),p=ball.attributes.position,rgb=[];
- for(let i=0;i<p.count;i++){at(p.getY(i)/20);rgb.push(c.r,c.g,c.b)}
+ if(renderer.isUnity)return baked(r=>surroundings(r,h,dark));
+ const scene=new T.Scene(),gen=new T.PMREMGenerator(renderer),night=1-.45*dark;
+ const ball=new T.SphereGeometry(20,24,16),p=ball.attributes.position,rgb=[],top=new T.Color(h.sky).multiplyScalar(night*1.15),mid=new T.Color(h.low).multiplyScalar(night*1.25),down=new T.Color(h.under).multiplyScalar(night*.8),c=new T.Color();
+ for(let i=0;i<p.count;i++){const y=p.getY(i)/20;y>0?c.copy(mid).lerp(top,Math.min(1,y*1.3)):c.copy(mid).lerp(down,Math.min(1,-y*4));rgb.push(c.r,c.g,c.b)}
  ball.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
  scene.add(new T.Mesh(ball,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,toneMapped:false})));
  const pane=(x,y,z,w,t,k)=>{const m=new T.Mesh(new T.PlaneGeometry(w,t),new T.MeshBasicMaterial({color:new T.Color(h.sun).multiplyScalar(k),side:T.DoubleSide,toneMapped:false}));m.position.set(x,y,z);m.lookAt(0,0,0);scene.add(m)};
- for(const w of windows)pane(...w);
+ pane(-9,9,8,7,7,7-5*dark);pane(10,7,-6,5,8,3-2*dark);pane(2,14,0,8,5,2.4-1.2*dark);
  const target=gen.fromScene(scene,.03);gen.dispose();scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});
  return target
 }

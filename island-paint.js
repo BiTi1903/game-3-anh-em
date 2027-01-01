@@ -1,11 +1,10 @@
 // One frame of an island: finish the ground step by step, pose every resident, then draw.
-import {interacting} from './calm.js?v=479ec333a6a6';
-import {present} from './frame-meter.js?v=479ec333a6a6';
-import {breeze} from './island-air.js?v=479ec333a6a6';
-import {park} from './park.js?v=479ec333a6a6';
-import {shoreArt} from './pet-islands.js?v=479ec333a6a6';
-import {auraTime} from './pet-aura.js?v=479ec333a6a6';
-import {petReady} from './pet-rest.js?v=479ec333a6a6';
+import {interacting} from './calm.js?v=1c9ee566f723';
+import {present} from './frame-meter.js?v=1c9ee566f723';
+import {park} from './park.js?v=1c9ee566f723';
+import {shoreArt} from './pet-islands.js?v=1c9ee566f723';
+import {auraTime} from './pet-aura.js?v=1c9ee566f723';
+import {petReady} from './pet-rest.js?v=1c9ee566f723';
 
 export function islandPaint(app){
  const {
@@ -26,7 +25,7 @@ export function islandPaint(app){
   const preview=!view.threaded&&(view.terrainStep===1||view.terrainStep===2&&!view.landSettled);
   if(view.terrainStep===1)view.terrainStep=view.threaded?3:2;
   if(!preview&&view.terrainStep===2){
-   if(!view.shorePainted){view.shorePainted=true;shoreArt(terrainKit,view.area,atlas.image||{},+view.host.dataset.rank>4,app.alive);return}
+   if(!view.shorePainted){view.shorePainted=true;shoreArt(terrainKit,view.area,atlas.image||{},+view.host.dataset.rank>4);return}
    view.terrainStep=3;terrain();return
   }
   if(view.terrainStep===3){
@@ -79,7 +78,6 @@ export function islandPaint(app){
   const reduced=motion.matches;
   if(!waiting){
    if(view.bakeLand&&view.rebuild&&reuseTerrain()){scene.background=view.target.texture;scenery(false);view.rebuild=false}
-   breeze.value=(reduced?0:t)%3600;
    if(!view.bakeLand||view.rebuild){sunlight();terrain().animate(reduced?0:t);view.where.animate(reduced?0:t)}
    landscape()
   }
@@ -103,8 +101,6 @@ export function islandPaint(app){
   liven(reduced?0:t,!waiting&&!view.quest);
   // Posing or baking a pet above may have moved this shared clock.
   auraTime.value=reduced?0:t;
-  // A shadow one picture late is not seen, so it is drawn in every other one.
-  if(app.shades)renderer.shadowMap.needsUpdate=!view.bakeLand&&(preview||reduced||(view.shadeTurn=!view.shadeTurn));
   renderer.render(scene,camera);
   view.quest?.hide();
   gate.submitted();present(canvas,now);

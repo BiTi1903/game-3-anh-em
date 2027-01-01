@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=479ec333a6a6';
+import * as T from './three.module.min.js?v=1c9ee566f723';
 // Deep below the islands turns a galaxy: arms of gas with thousands of stars in them.
 // It has a place in the world, so it slides past the edge of the land when the camera
 // moves. By day it shines through more softly.

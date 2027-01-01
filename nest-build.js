@@ -1,20 +1,17 @@
-import {finish} from './steps.js?v=479ec333a6a6';
-import * as T from './three.module.min.js?v=479ec333a6a6';
-import {kit,shade} from './nest-kit.js?v=479ec333a6a6';
-import {grade} from './nest-fine.js?v=479ec333a6a6';
-import {mould,blaze,scallop} from './nest-tower-parts.js?v=479ec333a6a6';
-import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=479ec333a6a6';
-import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=479ec333a6a6';
-import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=479ec333a6a6';
-import {seamless} from './nest-basins.js?v=479ec333a6a6';
-import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=479ec333a6a6';
-import {bodyOf} from './nest-motion.js?v=479ec333a6a6';
-import {dress} from './nest-paint.js?v=479ec333a6a6';
-import {growRim,taken} from './nest-rim.js?v=479ec333a6a6';
-import {growTerraces} from './nest-terraces.js?v=479ec333a6a6';
-import {frontsOf,gapOf} from './nest-fronts.js?v=479ec333a6a6';
-import {themeOf} from './nest-ways.js?v=479ec333a6a6';
-import {dressRoof,dressWalls} from './nest-eaves.js?v=479ec333a6a6';
+import {finish} from './steps.js?v=1c9ee566f723';
+import * as T from './three.module.min.js?v=1c9ee566f723';
+import {kit,shade} from './nest-kit.js?v=1c9ee566f723';
+import {blaze,scallop} from './nest-tower-parts.js?v=1c9ee566f723';
+import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=1c9ee566f723';
+import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=1c9ee566f723';
+import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=1c9ee566f723';
+import {seamless} from './nest-basins.js?v=1c9ee566f723';
+import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=1c9ee566f723';
+import {bodyOf} from './nest-motion.js?v=1c9ee566f723';
+import {dress} from './nest-paint.js?v=1c9ee566f723';
+import {growRim} from './nest-rim.js?v=1c9ee566f723';
+import {growTerraces} from './nest-terraces.js?v=1c9ee566f723';
+import {frontsOf,gapOf} from './nest-fronts.js?v=1c9ee566f723';
 // Turns a plan into walls, floors, a roof and the island below it.
 // The top of a wall that is cut low is darker than snow and white tiles behind it.
 const cutTop=0xd3bfa3,half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
@@ -173,19 +170,7 @@ export function tallRule(area,walls,side,here=null){
  }
 }
 // `tall(w)` says the same for one view.
-// A different roof may change the porch without changing a single door.
-// Keep the decorative meshes separate so a preview leaves hinges and wall skins alone.
-const facades=new WeakMap();
-export function refreshFacade(out,home,f,rooms,{tall,paint,low,level}){
- const style=themeOf(home)+'/'+roofs[home.roof[0]].look,old=facades.get(out);
- if(old?.style===style)return;
- const group=new T.Group(),k=kit(f+3),inside=(x,z)=>!!rooms.where.get(cell(x,z))?.inside;
- dressWalls({k,home,f,level,inside,tall,low});
- addShapes(group,k,paint,solidOnly);
- if(old)freeGroup(old.group);
- out.add(group);facades.set(out,{style,group})
-}
-export function buildWalls(home,f,rooms,{tall,paint,low,level=1}){
+export function buildWalls(home,f,rooms,{tall,paint,low}){
  const out=new T.Group(),at=home.floors[f].walls,tiles=home.floors[f].tiles,all=sheets(),k=kit(f+3),doors=[];
  const inside=(x,z)=>!!rooms.where.get(cell(x,z))?.inside,y0=f*storey;
  const joined=(x,z)=>[at.get(edge(x,z,0)),at.get(edge(x-1,z,0)),at.get(edge(x,z,1)),at.get(edge(x,z-1,1))];
@@ -228,14 +213,13 @@ export function buildWalls(home,f,rooms,{tall,paint,low,level=1}){
    hinge.userData={wall:w,rest:ry,swing:0};out.add(hinge);doors.push(hinge)
   }
  }
- refreshFacade(out,home,f,rooms,{tall,paint,low,level});
  addMeshes(out,all,k,{low,paint,casts:solidOnly});
  out.userData.doors=doors;out.userData.tiles=tiles;return out
 }
 
 // ---- Floors ----------------------------------------------------------------
 // `area` holds the rooms of this floor: a terrace gets its railing where no room is.
-export function buildFloor(home,f,{low,paint,area,level=1}){
+export function buildFloor(home,f,{low,paint,area}){
  const out=new T.Group(),at=home.floors[f].tiles,holes=holesOf(home,f),all=sheets(),k=kit(f+9),up=f>0,deep=up?.1:.12;
  const has=(x,z)=>at.has(cell(x,z))&&!holes.has(cell(x,z));
  out.position.y=f*storey;
@@ -247,11 +231,7 @@ export function buildFloor(home,f,{low,paint,area,level=1}){
    const w=dx?.05:1,d=dz?.05:1;k.box(x+.5+dx*.485,-deep,z+.5+dz*.485,w,deep+.004,d,up?trim:0xb9a78f,.012)
   }
  }
- if(up&&home.rail)for(const e of railEdges(home,f,area)){
-  railing(k,home.rail,e);
-  // Low lamps along the edge of a terrace, one for every third metre.
-  const [x,z,dx,dz]=e;if(level>3&&home.rail<6&&(x+z+99)%3===0){const u=x+.5+dx*.44,v=z+.5+dz*.44;k.cyl(u,.9,v,.05,.05,[0xe2b45c,'gilt'],{s:8});k.lathe(u,.95,v,[[.05,0],[.085,.04],[.08,.13],[.04,.17]],[0xffcf8a,'glow'],8);k.lathe(u,1.11,v,[[.11,0],[.05,.05],[0,.08]],[0xe2b45c,'gilt'],8)}
- }
+ if(up&&home.rail)for(const e of railEdges(home,f,area))railing(k,home.rail,e);
  addMeshes(out,all,k,{low,paint});
  return under(out,1)
 }
@@ -313,20 +293,15 @@ function railing(k,kind,[x,z,dx,dz]){
 
 // ---- Roof ------------------------------------------------------------------
 const roofMats=new Map();
-// Four fat tiles to a metre, each lit from above and lying over the next, in tones that
-// differ a little: a few are warmer, a few are older.
 function shingles(form,tint){
- const c=document.createElement('canvas'),N=256;c.width=c.height=N;const g=c.getContext('2d'),square=form==='mansard'||form==='steep',rows=4,h=N/rows,w=square?N/5:N/4,tones=[[238,234,230],[250,244,236],[226,221,222],[244,232,222],[232,232,236]];
- g.fillStyle='#8d8690';g.fillRect(0,0,N,N);
- for(let j=rows;j>=-1;j--)for(let i=-1;i<=Math.ceil(N/w);i++){
-  // The picture repeats, so the last tile of a row is the first one.
-  const odd=(j+4)%2,cols=Math.round(N/w),x=i*w+(odd?w/2:0),y=j*h,ink=tones[(((i+cols)%cols)*3+((j+rows)%rows)*2)%5],q=g.createLinearGradient(0,y,0,y+h*1.22),css=k=>'rgb('+ink.map(v=>Math.round(Math.min(255,v*k)))+')';
-  const shape=(dx,dy,e)=>{g.beginPath();if(square)g.roundRect(x+1.5+dx-e,y-6+dy,w-3+e*2,h+14+e,5);else{g.moveTo(x+1.5+dx-e,y-6+dy);g.lineTo(x+w-1.5+dx+e,y-6+dy);g.lineTo(x+w-1.5+dx+e,y+h*.68+dy);g.ellipse(x+w/2+dx,y+h*.68+dy,w/2-1.5+e,h*.5+e,0,0,Math.PI);g.closePath()}};
-  g.fillStyle='rgba(52,38,62,.38)';shape(0,5,1);g.fill();
-  q.addColorStop(0,css(.66));q.addColorStop(.3,css(.84));q.addColorStop(.82,css(1));q.addColorStop(1,css(.9));g.fillStyle=q;shape(0,0,0);g.fill();
-  g.strokeStyle='rgba(70,48,72,.34)';g.lineWidth=1.8;g.stroke();
-  // Light runs along the lower lip.
-  g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=2.6;g.beginPath();if(square){g.moveTo(x+7,y+h+3);g.lineTo(x+w-7,y+h+3)}else g.ellipse(x+w/2,y+h*.64,w/2-7,h*.44,0,Math.PI*.18,Math.PI*.82);g.stroke()
+ const c=document.createElement('canvas'),N=256;c.width=c.height=N;const g=c.getContext('2d');
+ g.fillStyle='#c9c9c9';g.fillRect(0,0,N,N);
+ const rows=8,h=N/rows,w=32;
+ for(let j=-1;j<=rows;j++)for(let i=-1;i<9;i++){
+  const x=i*w+(j%2?w/2:0),y=j*h,k=236-((i*5+j*3+24)%5)*7;
+  g.fillStyle='rgb('+k+','+k+','+k+')';g.beginPath();
+  if(form==='mansard'||form==='steep')g.rect(x+1,y,w-2,h+3);else{g.moveTo(x+1,y);g.lineTo(x+w-1,y);g.lineTo(x+w-1,y+h*.5);g.arc(x+w/2,y+h*.52,w/2-1,0,Math.PI);g.closePath()}
+  g.fill();g.strokeStyle='rgba(60,50,60,.28)';g.lineWidth=1.6;g.stroke()
  }
  // The renderer without a GPU shows a texture as it is, so its colour is painted in.
  if(tint){g.globalCompositeOperation='multiply';g.fillStyle=tint;g.fillRect(0,0,N,N)}
@@ -359,7 +334,7 @@ function roofMaterial(style,color,low){
  const id=style+':'+color+low;if(roofMats.has(id))return roofMats.get(id);
  const {look}=roofs[style];
  if(rareTiles[look]||manorTiles[look]){
-  const c=document.createElement('canvas');c.width=c.height=low?256:512;const pen=c.getContext('2d');pen.scale(c.width/256,c.width/256);(rareTiles[look]||manorTiles[look])(pen,256,roofColors[color][1]);
+  const c=document.createElement('canvas');c.width=c.height=256;(rareTiles[look]||manorTiles[look])(c.getContext('2d'),256,roofColors[color][1]);
   const o={map:fine(texture(c)),side:T.DoubleSide,...(look==='glass'||look==='crystal'?{transparent:true,depthWrite:false}:{})},[roughness,metalness,shiny=.9]={palace:[.38,.1],gold:[.26,.72],cream:[.24,0],glass:[.08,.1],...manorShine}[look];
   if(manorEmber[look])Object.assign(o,{emissive:0xffffff,emissiveIntensity:manorEmber[look],emissiveMap:o.map});
   const m=dress(low?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({...o,bumpMap:o.map,bumpScale:1.8,roughness,metalness,envMapIntensity:look==='gold'?1.5:shiny}),{air:look==='glass'?'':'roof'});roofMats.set(id,m);return m
@@ -370,22 +345,7 @@ function roofMaterial(style,color,low){
 // Give a finished roof another colour. False when more than its tiles has to change.
 export function recolour(roof,style,color,low){
  const m=roof.userData.skin;if(!m)return false;
- const was=roof.userData.tint,next=tintOf(color);
- if(was!==next&&tinted[roofs[style].look])for(const o of roof.children)if(o!==m&&o.isMesh&&o.geometry.attributes.surf)redye(o.geometry.attributes.color,was,next,tinted[roofs[style].look]);
- roof.userData.tint=next;m.material=roofMaterial(style,color,low);return true
-}
-// The grand roofs that carry the colour of their tiles on domes and hats as well, and by
-// how much each of those is shaded.
-const tinted={royal:[0],fairy:[0,-.2]},tintOf=color=>Number.parseInt(roofColors[color][1].slice(1),16);
-// Painted light makes a colour darker and never turns it into another one, so the vertices
-// of the old colour are known by the ratio of their three numbers.
-function redye(at,was,next,shades){
- const rgb=at.array,ink=(hex,k)=>new T.Color(k?shade(hex,k):hex).toArray(),pairs=shades.map(k=>[ink(was,k),ink(next,k)]);
- for(let i=0;i<rgb.length;i+=3)for(const [a,b] of pairs){
-  const k=rgb[i]/a[0];if(k<.55||k>1.01||Math.abs(rgb[i+1]-a[1]*k)>.0004||Math.abs(rgb[i+2]-a[2]*k)>.0004)continue;
-  for(let j=0;j<3;j++)rgb[i+j]=b[j]*k;break
- }
- at.needsUpdate=true
+ m.material=roofMaterial(style,color,low);return true
 }
 export function forgetRoofs(){for(const m of roofMats.values()){m.map.dispose();m.dispose()}roofMats.clear();for(const parts of leaves.values())for(const g of Object.values(parts))g.dispose();leaves.clear()}
 const Q=4,over=.5; // quarter metres; how far the eaves reach out
@@ -416,7 +376,7 @@ function trimRoof({k,look,rim,tips,H,X,Z,W,D,sq,low,tint,out,skin,cells}){
  }
  if(look==='palace'){
   const gold=[0xf2bd48,'metal'],red=[0x9c2a24,'gloss'];
-  mould(k,rim,-.1,0,.05,.05,gold,.008);rim.forEach(([x,y,z,dx,dz],i)=>{if(i%2)k.cyl(x+dx*.03,y-.21,z+dz*.03,.03,.09,red,{s:7})});
+  rim.forEach(([x,y,z,dx,dz],i)=>{k.box(x,y-.1,z,dx?.05:.26,.05,dz?.05:.26,gold,.008);if(i%2)k.cyl(x+dx*.03,y-.21,z+dz*.03,.03,.09,red,{s:7})});
   for(const [i,j] of tips){const [x,y,z]=at(i,j),cx=X+W/Q/2,cz=Z+D/Q/2,a=Math.atan2(x-cx,z-cz),s=Math.sin(a),c=Math.cos(a);k.tube([[x-s*.35,y-.03,z-c*.35],[x,y+.08,z],[x+s*.16,y+.3,z+c*.16],[x+s*.06,y+.5,z+c*.06]],.055,gold,{steps:10,end:.012})}
   // Two dragons bow to the moon on the highest ridge.
   const xs=crest.map(c=>c[0]),zs=crest.map(c=>c[1]),alongX=Math.max(...xs)-Math.min(...xs)>=Math.max(...zs)-Math.min(...zs);
@@ -446,12 +406,12 @@ function trimRoof({k,look,rim,tips,H,X,Z,W,D,sq,low,tint,out,skin,cells}){
    k.lathe(x,y+.3+1.6*r,z,[[.1,0],[.05,.1],[.13,.22],[.13,.3],[.04,.42],[.07,.5],[.02,.6],[0,.95]].map(([a,b])=>[a*(.5+r*.4),b*(.5+r*.4)]),gold,14)
   };
   const turret=(x,y,z,r)=>{k.cyl(x,y-.35,z,r*.8,.75,cream,{s:14});k.cyl(x,y+.36,z,r,.06,gold,{s:16});k.lathe(x,y+.4,z,curve.map(([a,b])=>[a*r,b*r]),ink,18);for(let i=0;i<8;i++){const a=i/8*tau;k.tube(curve.slice(0,9).map(([q,h])=>[x+Math.sin(a)*q*r*1.01,y+.4+h*r,z+Math.cos(a)*q*r*1.01]),.02,gold,{steps:10,s:5})}k.lathe(x,y+.38+1.6*r,z,[[.05,0],[.07,.08],[.03,.16],[0,.36]],gold,10)};
-  mould(k,rim,-.1,0,.12,.09,cream,.01);mould(k,rim,.01,0,.035,.11,gold,.008);rim.forEach(([x,y,z,dx,dz],i)=>{if(i%2)k.ball(x+dx*.03,y-.13,z+dz*.03,.045,.06,.045,ink,8)});
+  rim.forEach(([x,y,z,dx,dz],i)=>{k.box(x,y-.1,z,dx?.09:.26,.12,dz?.09:.26,cream,.01);k.box(x,y+.01,z,dx?.11:.26,.035,dz?.11:.26,gold,.008);if(i%2)k.ball(x+dx*.03,y-.13,z+dz*.03,.045,.06,.045,ink,8)});
   for(const [i,j] of tips.slice(0,10)){const [x,,z]=at(i,j),[,a]=at(i+2,j+2),[,b]=at(i-2,j-2),[,c]=at(i+2,j-2),[,d]=at(i-2,j+2),top=Math.max(a,b,c,d),[u,v]=top===a?[2,2]:top===b?[-2,-2]:top===c?[2,-2]:[-2,2];turret(x+u/Q,top-.05,z+v/Q,.36)}
   const list=bestRects(cells).filter((r,i)=>!i||Math.min(r.w,r.d)>=3).slice(0,3);
   list.forEach((r,i)=>{const x=r.x+r.w/2,z=r.z+r.d/2,y=H(Math.round((x-X)*Q),Math.round((z-Z)*Q)),R=Math.min(2.1,Math.min(r.w,r.d)*.36)*(i?.7:1);dome(x,y,z,R);const long=Math.max(r.w,r.d)/2-1.5,ax=r.w>=r.d;if(!i&&long>R+.75)for(const s of [-1,1])turret(x+(ax?s*long*.92:0),y,z+(ax?0:s*long*.92),.5)})
  }
- if(look==='glass'){const white=[shade(tint,.3),'satin'];mould(k,rim,-.08,0,.1,.07,white,.01);for(let i=0;i<crest.length;i++){const [x,y,z]=at(...crest[i]);k.box(x,y-.03,z,.28,.08,.28,white,.02)}}
+ if(look==='glass'){const white=[shade(tint,.3),'satin'];rim.forEach(([x,y,z,dx,dz])=>k.box(x,y-.08,z,dx?.07:.27,.1,dz?.07:.27,white,.01));for(let i=0;i<crest.length;i++){const [x,y,z]=at(...crest[i]);k.box(x,y-.03,z,.28,.08,.28,white,.02)}}
 }
 const snows={};
 const snowMat=low=>snows[low?1:0]??=dress(low?new T.MeshLambertMaterial({color:0xf4f9ff}):new T.MeshStandardMaterial({color:0xf4f9ff,roughness:.85,metalness:0,envMapIntensity:.7}));
@@ -474,7 +434,7 @@ function bestRects(cells){
  return out
 }
 // `rooms` holds the rooms of every floor: a lower roof ends where the next floor begins.
-export function buildRoof(home,f,rooms,{low,paint,level=1}){
+export function buildRoof(home,f,rooms,{low,paint}){
  const lid=lidded(home,f,rooms),cells=roofCells(home,f,rooms),out=new T.Group();if(!cells.length)return out;
  out.position.y=f*storey+wallHigh;
  const [style,color]=home.roof,{form,look}=roofs[style],k=kit(4,low&&isPalace(look)?.75:1),rim=[],tips=[],has=new Set(cells.map(([x,z])=>cell(x,z))),tint=Number.parseInt(roofColors[color][1].slice(1),16);
@@ -546,15 +506,9 @@ export function buildRoof(home,f,rooms,{low,paint,level=1}){
   }
   if(hasSkyline(look))grand({H,X,Z,tips});
   else if(look)trimRoof({k,look,rim,tips,H,X,Z,W,D,sq,low,tint,out,skin,cells});
-  // `tiles`: a slope that wears the tiles of this roof, from its eaves up to its ridge.
-  else dressRoof({k,home,f,level,form,cells,rects:bestRects(cells),rim,H,X,Z,Q,over,low,lid,tiles(a,b,c,d,q){
-   const up=b[1]-a[1],wide=Math.abs(b[0]-a[0]),l=Math.hypot(up,wide),n=[q*up/l,wide/l,0];
-   skin.quad(...(q>0?[a,d,c,b]:[d,a,b,c]),n,q>0?[a[2],0,d[2],0,c[2],l,b[2],l]:[d[2],0,a[2],0,b[2],l,c[2],l])
-  }});
   const m=skin.mesh(roofMaterial(style,color,low));if(look==='glass'||look==='crystal')m.castShadow=false;out.add(m);
-  // Where only the tiles take the colour, or shapes that recolour() finds, another colour
-  // needs no new shapes.
-  if(!look||isPalace(look)||tinted[look])Object.assign(out.userData,{skin:m,tint});
+  // Where nothing but the tiles takes the colour, another colour needs no new shapes.
+  if(!look||isPalace(look))out.userData.skin=m;
   // Close the gap between the top of the wall and the roof with the same paper.
   for(const [x,z,dx,dz] of outside){
    const w=between(home.floors[f].walls,x,z,dx,dz),key='w'+(w?dx+dz>0?w.b:w.a:1);
@@ -598,35 +552,19 @@ export function buildCeiling(home,f,rooms,{low,paint}){
 // phone for a fifth of a second.
 export const buildIsland=(...a)=>finish(islandSteps(...a));
 export function* islandSteps(home,level,{low,paint,thin=low}){
- const lot=lotOf(level),out=new T.Group(),X=lot.w/2+1.5,Z=lot.d/2+1.5,R=2.6,ring=[],k=kit(31,low?.65:grade(false,1.5));
- // The edge swells and draws back like land does, but lies still where water falls, a
- // bridge lands or a garden joins it. ring: [x, z, outward x, outward z].
- const busy=taken(X,Z,lot),wave=(x,z)=>.5+.3*Math.sin(x*.9+z*.57)+.2*Math.sin(x*2.1-z*1.7+1.3),calm=(x,z)=>{let k=0;for(const gap of [.05,.35,.65,.95])if(!busy(x,z,gap))k+=.25;return z>0&&frontsOf(lot).some(t=>Math.abs(x-t.x)<t.a+.5)&&z>Z-1?0:k};
- const put=(x,z,nx,nz)=>{const o=.62*wave(x,z)*calm(x,z);ring.push([x+nx*o,z+nz*o,nx,nz])},line=(x1,z1,x2,z2,nx,nz)=>{const n=Math.max(2,Math.round(Math.hypot(x2-x1,z2-z1)/(low?1.3:.72)));for(let i=1;i<n;i++)put(x1+(x2-x1)*i/n,z1+(z2-z1)*i/n,nx,nz)};
- for(const [cx,cz,a] of [[X-R,Z-R,0],[X-R,R-Z,1],[R-X,R-Z,2],[R-X,Z-R,3]]){
-  for(let i=0;i<=9;i++){const t=(a+i/9)*Math.PI/2,sn=Math.sin(t),cs=Math.cos(t);put(cx+sn*R,cz+cs*R,sn,cs)}
-  if(a===0)line(X,Z-R,X,R-Z,1,0);if(a===1)line(X-R,-Z,R-X,-Z,0,-1);if(a===2)line(-X,R-Z,-X,Z-R,-1,0);if(a===3)line(R-X,Z,X-R,Z,0,1)
- }
- const top=new Sheet(),flat=T.ShapeUtils.triangulateShape(ring.map(p=>new T.Vector2(p[0],p[1])),[]).flat(),N=ring.length;
+ const lot=lotOf(level),out=new T.Group(),X=lot.w/2+1.5,Z=lot.d/2+1.5,R=2.6,ring=[],k=kit(31,low?.65:1);
+ for(const [cx,cz,a] of [[X-R,Z-R,0],[X-R,R-Z,1],[R-X,R-Z,2],[R-X,Z-R,3]])for(let i=0;i<=9;i++){const t=(a+i/9)*Math.PI/2;ring.push([cx+Math.sin(t)*R,cz+Math.cos(t)*R])}
+ const top=new Sheet(),flat=T.ShapeUtils.triangulateShape(ring.map(p=>new T.Vector2(...p)),[]).flat();
  for(const [x,z] of ring){top.pos.push(x,-.05,z);top.nor.push(0,1,0);top.uv.push(x/2,-z/2)}
  for(let i=0;i<flat.length;i+=3){const [a,b,c]=[ring[flat[i]],ring[flat[i+1]],ring[flat[i+2]]],up=(b[1]-a[1])*(c[0]-a[0])-(b[0]-a[0])*(c[1]-a[1])>0;top.idx.push(flat[i],flat[i+(up?1:2)],flat[i+(up?2:1)])}
- // The lawn rolls over the edge and hangs down in tufts.
- const tuft=i=>.2+.17*Math.abs(Math.sin(i*1.9))+.1*((i*7)%3);
- [[0,()=>-.05,1],[.1,()=>-.085,.75],[.17,()=>-.18,.1],[.13,tuft,-.1]].forEach(([o,y,ny],j)=>{
-  const at=top.pos.length/3,l=Math.hypot(1,ny);
-  ring.forEach(([x,z,nx,nz],i)=>{const h=j===3?-.05-tuft(i):y();top.pos.push(x+nx*o,h,z+nz*o);top.nor.push(nx/l,ny/l,nz/l);top.uv.push((x+nx*o*2)/2,-(z+nz*o*2)/2+h*.5);if(j){const n=(i+1)%N;top.idx.push(at+i-N,at+i,at+n-N,at+n-N,at+i,at+n)}})
- });
  const lawn=top.mesh(skinMaterial('g'+home.ground,low));lawn.castShadow=false;lawn.renderOrder=2;out.add(lawn);
- // Layers of warm soil over violet rock that taper into nothing. A wide land goes deeper.
- const down=Math.min(1.5,1+(level-1)*.036);
- const layers=[[1,-.1,0x8d5f42],[.994,-.5,0x9a6844],[.984,-.72,0xc99461],[.972,-1.02,0xd9a86f],[.978,-1.16,0xa9737a],[.935,-1.62,0x94699a],[.9,-1.74,0xa98bc4],[.77,-2.5,0x8375b8],[.7,-2.62,0x9a8fd0],[.5,-3.5,0x6a64a8],[.2,-4.6,0x524f8c],[0,-5.2,0x46446f]];
- const pos=[],rgb=[],c=new T.Color();let roll=11;const rnd=()=>(roll=roll*16807%2147483647)/2147483647,rows=layers.map(([s,y,col],j)=>ring.map(([x,z,nx,nz],i)=>{
-  const rough=j>3?1:j>1?.35:0,o=rough*(.5*wave(x*1.7+j,z*1.7-j)-.25+(rnd()-.5)*.24),t=s*(j>5?.95+rnd()*.1:1);
-  return [x*t+nx*o,(y+rough*(rnd()-.5)*(j>5?.42:.16))*(j>4?down:1),z*t+nz*o,col]
- }));
+ // Layers of soil and rock that taper into nothing.
+ const grass=grounds[home.ground]?.edge??[0x7fbf5c,0xc9a24c,0xe6eef6,0xe8cf97,0x7fbf5c][home.ground]??0x7fbf5c;
+ const layers=[[1,-.05,grass],[1.007,-.075,grass],[1.012,-.32,grass],[.985,-.42,0xb98a5a],[.955,-1.15,0x9c6f49],[.9,-1.22,0x98a2be],[.74,-2.35,0x808ab1],[.5,-3.5,0x696e9c],[.2,-4.6,0x515783],[0,-5.2,0x45466c]];
+ const pos=[],rgb=[],c=new T.Color();let roll=11;const rnd=()=>(roll=roll*16807%2147483647)/2147483647,rows=layers.map(([s,y,col],j)=>ring.map(([x,z])=>[x*s*(j>4?.94+rnd()*.12:1),y+(j>4?(rnd()-.5)*.5:0),z*s*(j>4?.94+rnd()*.12:1),col]));
  for(let j=0;j<rows.length-1;j++)for(let i=0;i<ring.length;i++){
   const n=(i+1)%ring.length,a=rows[j][i],b=rows[j][n],d=rows[j+1][i],e=rows[j+1][n];
-  for(const [p,q,r] of [[a,d,b],[b,d,e]]){const k=.88+.05*((i*7+j*3)%5);for(const v of [p,q,r]){pos.push(v[0],v[1],v[2]);c.setHex(rows[j+1][i][3]).multiplyScalar(k);rgb.push(c.r,c.g,c.b)}}
+  for(const [p,q,r] of [[a,d,b],[b,d,e]])for(const v of [p,q,r]){pos.push(v[0],v[1],v[2]);c.setHex(rows[j+1][i][3]).multiplyScalar(.94+.1*((i*7+j)%5)/5);rgb.push(c.r,c.g,c.b)}
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.computeVertexNormals();
  const rock=new T.Mesh(g,rockMat(low));out.add(rock);
@@ -653,8 +591,8 @@ export function* islandSteps(home,level,{low,paint,thin=low}){
  const gems=[0x5fe3ff,0xa987ff,0xff8fd2,0x7dffd6],cluster=(x,y,z,size,i)=>k.at(x,y,z,{rx:Math.PI},()=>{
   for(const [dx,dz,h,r] of [[0,0,1.5,.24],[.3,.12,.95,.17],[-.27,.16,.8,.16],[.05,-.3,.66,.14]].slice(0,low?3:4))k.lathe(dx*size,0,dz*size,[[r*.72*size,0],[r*size,h*.62*size],[0,h*size]],[gems[(i+(dx>0?1:0))%4],'soft'],6)
  });
- for(const [s,y,n,size] of [[.95,-1.5,low?8:14,.62],[.74,-2.4*down,low?6:10,.95],[.47,-3.45*down,low?4:6,1.25]])for(let i=0;i<n;i++){const [x,z]=ring[Math.floor((i+rnd()*.6)*ring.length/n)%ring.length],q=s-.03*rnd();cluster(x*q,y-.05,z*q,size*(.75+.5*rnd()),i)}
- cluster(0,-5*down,0,2.1,1);
+ for(const [s,y,n,size] of [[.93,-1.05,low?10:18,.62],[.72,-2.3,low?6:11,.95],[.47,-3.45,low?4:6,1.25]])for(let i=0;i<n;i++){const [x,z]=ring[Math.floor((i+rnd()*.6)*ring.length/n)%ring.length],q=s-.03*rnd();cluster(x*q,y-.05,z*q,size*(.75+.5*rnd()),i)}
+ cluster(0,-5,0,2.1,1);
  // The jetty, including two matching lanterns, shares the island's one batch.
  const gold=[0xefbc61,'metal'],wood=[0x88523f,'wood'],jade=[0x236574,'metal'];
  for(let i=0;i<5;i++)k.box(0,-.115,Z-.26+i*.28,1.84,.095,.265,[i%2?0xde9d68:0xd59159,'wood'],.014);
@@ -674,7 +612,7 @@ export function* islandSteps(home,level,{low,paint,thin=low}){
   k.cyl(x,.968,z,.211,.019,gold,{s:8});k.ball(x,1.17,z,.05,.06,.05,gold,8)
  }
  yield;
- const hard=kit(47,thin?.65:grade(false,1.5)>1?1.5:.8);out.userData.seats=home.bare?[]:growRim(k,hard,home,level,X,Z,thin);yield;
+ const hard=kit(47,thin?.65:.8);out.userData.seats=home.bare?[]:growRim(k,hard,home,level,X,Z,thin);yield;
  growTerraces(k,hard,home,level,Z,thin);yield;
  addShapes(out,k,{...paint,solid:paint.leaf||paint.solid},solidOnly);yield;
  addShapes(out,hard,paint,solidOnly);

@@ -1,14 +1,14 @@
-import {knownFriends} from './known-friends.js?v=479ec333a6a6';
-import {chatFeed,fitChat} from './chat-panel.js?v=479ec333a6a6';
-import {sticker,openStickers,stickerButton,messageLine} from './stickers.js?v=479ec333a6a6';
-import {voiceChat} from './voice.js?v=479ec333a6a6';
-import {roomInvites,visibleChat} from './room-invites.js?v=479ec333a6a6';
-import {bootGameChat,chatCursor,switchDraft,channelArt} from './game-chat.js?v=479ec333a6a6';
-import {chatText,EMOTES,inviteLife,lobbyChatLife,mergeChat,reactions,roomKeep} from './chat.js?v=479ec333a6a6';
-import {glyph} from './scene-ui.js?v=479ec333a6a6';
-import {grow,gardenState,helping,helpsLeft,points,receiveGifts} from './farm.js?v=479ec333a6a6';
-import {serverNow} from './clock.js?v=479ec333a6a6';
-import {safetyDesk} from './safety.js?v=479ec333a6a6';
+import {knownFriends} from './known-friends.js?v=1c9ee566f723';
+import {chatFeed,fitChat} from './chat-panel.js?v=1c9ee566f723';
+import {sticker,openStickers,stickerButton,messageLine} from './stickers.js?v=1c9ee566f723';
+import {voiceChat} from './voice.js?v=1c9ee566f723';
+import {roomInvites,visibleChat} from './room-invites.js?v=1c9ee566f723';
+import {bootGameChat,chatCursor,switchDraft,channelArt} from './game-chat.js?v=1c9ee566f723';
+import {chatText,EMOTES,inviteLife,lobbyChatLife,mergeChat,reactions,roomKeep} from './chat.js?v=1c9ee566f723';
+import {glyph} from './scene-ui.js?v=1c9ee566f723';
+import {grow,gardenState,helping,helpsLeft,points,receiveGifts} from './farm.js?v=1c9ee566f723';
+import {serverNow} from './clock.js?v=1c9ee566f723';
+import {safetyDesk} from './safety.js?v=1c9ee566f723';
 
 export function offlineTime(last,now){
  if(!last)return 'Đang vắng';
@@ -350,7 +350,7 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
   chatBox.querySelector('.plazaForm').onsubmit=e=>{
    e.preventDefault();
    const text=chatText(chatBox.querySelector('input').value);
-   if(text)submit({text});else chatBox.querySelector('input').focus()
+   if(text)submit({text})
   };
   chatBox.querySelector('[data-album]').onclick=()=>{
    const key=chatBox.querySelector('input').dataset.channel;

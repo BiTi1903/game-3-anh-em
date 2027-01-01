@@ -1,24 +1,24 @@
-import * as T from './three.module.min.js?v=479ec333a6a6';
-import {constrained,gameSurface,highRefreshCap,lowPower,ownPace,shadowLevel,shadowSize} from './render.js?v=479ec333a6a6';
-import {frameBudget} from './frame-budget.js?v=479ec333a6a6';
-import {present} from './frame-meter.js?v=479ec333a6a6';
-import {prepareGpu,spread} from './steps.js?v=479ec333a6a6';
-import {studio} from './models.js?v=479ec333a6a6';
-import {animatePet,petBounds} from './pets.js?v=479ec333a6a6';
-import {forget,model} from './nest-models.js?v=479ec333a6a6';
-import {loadClay} from './nest-sculpt.js?v=479ec333a6a6';
-import {bodyOf,stir} from './nest-motion.js?v=479ec333a6a6';
-import {lamps,outside,paints,surroundings} from './nest-paint.js?v=479ec333a6a6';
-import {effects,forgetPictures,picture} from './fame-fx.js?v=479ec333a6a6';
-import {crown,draw,horizon,podiums,scenery} from './fame-sets.js?v=479ec333a6a6';
-import {groundPicture,reach,themes} from './fame-themes.js?v=479ec333a6a6';
+import * as T from './three.module.min.js?v=1c9ee566f723';
+import {constrained,gameSurface,highRefreshCap,lowPower,shadowLevel,shadowSize} from './render.js?v=1c9ee566f723';
+import {frameBudget} from './frame-budget.js?v=1c9ee566f723';
+import {present} from './frame-meter.js?v=1c9ee566f723';
+import {prepareGpu,spread} from './steps.js?v=1c9ee566f723';
+import {studio} from './models.js?v=1c9ee566f723';
+import {animatePet,petBounds} from './pets.js?v=1c9ee566f723';
+import {forget,model} from './nest-models.js?v=1c9ee566f723';
+import {loadClay} from './nest-sculpt.js?v=1c9ee566f723';
+import {bodyOf,stir} from './nest-motion.js?v=1c9ee566f723';
+import {lamps,outside,paints,surroundings} from './nest-paint.js?v=1c9ee566f723';
+import {effects,forgetPictures,picture} from './fame-fx.js?v=1c9ee566f723';
+import {crown,draw,horizon,podiums,scenery} from './fame-sets.js?v=1c9ee566f723';
+import {groundPicture,reach,themes} from './fame-themes.js?v=1c9ee566f723';
 // One hall of Sảnh Danh Vọng at a time: three winners on their podiums, the set
 // behind them and the air around them. fame.js holds the page and the data.
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u),spring=u=>1+2.2*(u-1)**3+1.2*(u-1)**2;
 const tall=2.05;
 export function fameScene(canvas,{onTags,onLost,backdrop}={}){
- const {renderer,size}=gameSurface(canvas,{alpha:true,smooth:true,budget:1500000,dpr:2,pixelLimit:150000,unity:true}),cpu=!!renderer.cpu,low=cpu||lowPower(),weak=low||constrained();
- const scene=new T.Scene(),root=new T.Group(),air=new T.Group(),camera=new T.PerspectiveCamera(34,1,.5,160),pacing=frameBudget({max:cpu?60:highRefreshCap(),...renderer.isUnity?ownPace:{floor:.7},software:cpu?90:0});
+ const {renderer,size}=gameSurface(canvas,{alpha:true,smooth:true,budget:1500000,dpr:2,pixelLimit:150000}),cpu=!!renderer.cpu,low=cpu||lowPower(),weak=low||constrained();
+ const scene=new T.Scene(),root=new T.Group(),air=new T.Group(),camera=new T.PerspectiveCamera(34,1,.5,160),pacing=frameBudget({max:cpu?60:highRefreshCap(),floor:.7,software:cpu?90:0});
  const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches,paint=paints(low),kept=[lamps.power.value,lamps.glow.value,outside.cover.value,outside.wet.value,outside.fallen.value];
  lamps.power.value=outside.cover.value=outside.wet.value=outside.fallen.value=0;
  scene.add(root,air);

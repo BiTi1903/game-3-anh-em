@@ -1,10 +1,10 @@
 // The home can grow: its name shines, gold rises over the house and a window asks once.
-import {items,levels} from './nest-data.js?v=479ec333a6a6';
-import {newItem,newSkins} from './nest-new.js?v=479ec333a6a6';
-import {interacting} from './calm.js?v=479ec333a6a6';
-import {kindOf} from './nest-price.js?v=479ec333a6a6';
-import {leaveNote} from './nest-note.js?v=479ec333a6a6';
-import {paperRain} from './paper-rain.js?v=479ec333a6a6';
+import {items,levels} from './nest-data.js?v=1c9ee566f723';
+import {newItem,newSkins} from './nest-new.js?v=1c9ee566f723';
+import {interacting} from './calm.js?v=1c9ee566f723';
+import {kindOf} from './nest-price.js?v=1c9ee566f723';
+import {leaveNote} from './nest-note.js?v=1c9ee566f723';
+import {paperRain} from './paper-rain.js?v=1c9ee566f723';
 
 // The next level, once the home is cosy enough and the gold for it is there.
 export function riseOf(state,score,coins){
@@ -32,8 +32,8 @@ export function nestRise(app){
   // Hands that are building are not stopped, only told.
   if(told.has(key())||ui.guide?.on)return;
   timer=setTimeout(()=>{
-   if(!ui.alive||ui.mode==='walk'||ui.sheetName||ui.guide?.on||!ready()||told.has(key()))return;
-   told.add(key());tone('unlock');toast('Nhà lên được '+next.name+' rồi! Chạm bảng tên nhà để nâng.',false,'',true)
+   if(!ui.alive||ui.mode==='walk'||!ready()||told.has(key()))return;
+   told.add(key());tone('unlock');toast('Nhà lên được '+next.name+' rồi! Chạm bảng tên nhà để nâng.')
   },1200)
  }
  const later=(run,ms)=>{timer=setTimeout(run,ms)};

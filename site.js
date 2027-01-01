@@ -1,7 +1,7 @@
 // Public, plain-text configuration only. Offline profiles retain bundled defaults.
-import {applyNumbers} from './numbers.js?v=479ec333a6a6';
-import {applyLook,recallLook} from './look.js?v=479ec333a6a6';
-import {noticeMark} from './account-settings.js?v=479ec333a6a6';
+import {applyNumbers} from './numbers.js?v=1c9ee566f723';
+import {applyLook,recallLook} from './look.js?v=1c9ee566f723';
+import {noticeMark} from './account-settings.js?v=1c9ee566f723';
 // A place inside a closed game is closed with it.
 const inside={workshop:'farm',orders:'farm',farmQuests:'farm',cargo:'farm',press:'farm',trips:'pets',build:'pets',hatchery:'pets',dive:'fish',decor:'fish',breed:'fish'};
 export const isShut=key=>site.closed.includes(key)||site.closed.includes(inside[key]);
@@ -9,10 +9,10 @@ export const isShut=key=>site.closed.includes(key)||site.closed.includes(inside[
 // through its own billing, and games with playing cards cannot be licensed in
 // Vietnam, so the top-up shop and Tiến lên stay out of it.
 export const playBuild=/\bAnh3Play\b/.test(globalThis.navigator?.userAgent||'');
-// The Unity app has the lobby, the fashion, Tổ Ấm and the three islands. The games of the web
-// stay on the web.
+// The Unity app has the lobby, the fashion and Tổ Ấm. The three islands come later, and the
+// games of the web stay on the web.
 export const unityBuild=/\bAnh3Unity\b/.test(globalThis.navigator?.userAgent||'');
-const later=[];
+const later=unityBuild?['farm','pets','fish']:[];
 export const comesLater=key=>later.includes(key)||later.includes(inside[key]);
 const apart=[...playBuild||unityBuild?['cards']:[],...unityBuild?[...later,'map','bloom','maze','kitchen','caro','pool','colorFind','guard']:[]];
 // What that app will never have is not even mentioned there.

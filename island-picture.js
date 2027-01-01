@@ -1,11 +1,11 @@
 // The picture of an island that stands in until the live one is ready, and the
 // downloads that can start before it opens.
-import {picture} from './picture.js?v=479ec333a6a6';
-import {constrained,preferCPU} from './render.js?v=479ec333a6a6';
-import {islandPicture,wideScene} from './terrain-view.js?v=479ec333a6a6';
-import {islandFile} from './pet-islands.js?v=479ec333a6a6';
-import {loadModel} from './model-store.js?v=479ec333a6a6';
-import {requestPet} from './pet-rest.js?v=479ec333a6a6';
+import {picture} from './picture.js?v=1c9ee566f723';
+import {constrained} from './render.js?v=1c9ee566f723';
+import {islandPicture,wideScene} from './terrain-view.js?v=1c9ee566f723';
+import {islandFile} from './pet-islands.js?v=1c9ee566f723';
+import {loadModel} from './model-store.js?v=1c9ee566f723';
+import {requestPet} from './pet-rest.js?v=1c9ee566f723';
 
 let terrainArt;
 export function prepareIsland(){
@@ -35,7 +35,7 @@ export function fetchIsland(area,rank,forms,graphics){
 export function previewIsland(host,moved){
  const w=host.clientWidth,h=host.clientHeight,px=v=>v.toFixed(1)+'px';
  if(!w||!h)return;
- const {src,left,top,width,height,sea}=islandPicture(+host.dataset.land,w,h,+host.dataset.rank,!!host.querySelector('.cameraTools'),!constrained()&&!preferCPU());
+ const {src,left,top,width,height,sea}=islandPicture(+host.dataset.land,w,h,+host.dataset.rank,!!host.querySelector('.cameraTools'));
  host.style.setProperty('--island-preview',(moved?'':'url("'+src+'") '+px(left)+' '+px(top)+'/'+px(width)+' '+px(height)+' no-repeat,')+
   'linear-gradient('+sea.map(([color,y])=>color+' '+px(y))+')')
 }

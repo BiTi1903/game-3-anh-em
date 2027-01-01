@@ -1,9 +1,9 @@
-import * as T from './three.module.min.js?v=479ec333a6a6';
-import {kit} from './nest-kit.js?v=479ec333a6a6';
-import {serverNow} from './clock.js?v=479ec333a6a6';
-import {spine,whales} from './nest-whale.js?v=479ec333a6a6';
-import {breeze,dragon,dragonParts,hinge,reach} from './nest-dragon.js?v=479ec333a6a6';
-import {aside,between,flights,flyway,halfTime,headAt,steady} from './nest-flyway.js?v=479ec333a6a6';
+import * as T from './three.module.min.js?v=1c9ee566f723';
+import {kit} from './nest-kit.js?v=1c9ee566f723';
+import {serverNow} from './clock.js?v=1c9ee566f723';
+import {spine,whales} from './nest-whale.js?v=1c9ee566f723';
+import {breeze,dragon,dragonParts,hinge,reach} from './nest-dragon.js?v=1c9ee566f723';
+import {aside,between,flights,flyway,halfTime,headAt,steady} from './nest-flyway.js?v=1c9ee566f723';
 // The travellers of the sky: a golden dragon crosses it by day and roars, a galaxy
 // whale and her calf glide by at night and sing. Both are modelled stretched out
 // straight, nose to +z, and bent along their way in every picture, so the body
@@ -125,7 +125,6 @@ export function beasts({group,low,cpu,camera,homes,say,clock=serverNow}){
   stop:hide,
   // Both are shaped under a loading screen: made in flight, the picture would stand still.
   async ready(){if(!cpu)for(const kind of ['dragon','whale']){get(kind);await new Promise(done=>setTimeout(done))}},
-  get shapes(){return Object.values(made).flatMap(q=>[...q.list.map(c=>c.mesh),...q.dust?[q.dust.mesh]:[]])},
   // Other homes came into sight.
   relay(){if(pass)lay()},
   // The player crossed a bridge: everything stands dx further to the left now.

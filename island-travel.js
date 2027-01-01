@@ -1,7 +1,6 @@
-import * as T from './three.module.min.js?v=479ec333a6a6';
-import {terraces,palaceZ,groundAt} from './island-realm.js?v=479ec333a6a6';
-import {islets} from './island-grand.js?v=479ec333a6a6';
-import {crags} from './island-wilds.js?v=479ec333a6a6';
+import * as T from './three.module.min.js?v=1c9ee566f723';
+import {terraces,palaceZ,groundAt} from './island-realm.js?v=1c9ee566f723';
+import {islets} from './island-grand.js?v=1c9ee566f723';
 
 // What moves outside an island from rank 3 on. All travellers are one mesh, and
 // the graphics chip carries each one along its own way.
@@ -19,7 +18,7 @@ const looks=[
  {bird:[0xbff4ff,0xfff0a8,0x8f7cff],hull:[0x4c3f96,0xc9b6ff],sail:[0xfff0a8,0x8f7cff],fish:[0x7de8ff,0xf2e0ff],whale:[0x7466e8,0xb8a8ff],ship:[0x7a5be0,0xffe79a]}
 ];
 export const travelVertex=`
-attribute vec3 color,centre;attribute vec2 way;attribute vec4 gait;uniform float time;varying vec3 vTint,vLean;
+attribute vec3 color,centre;attribute vec2 way;attribute vec4 gait;uniform float time;varying vec3 vTint;
 void main(){
  float f=fract(gait.x+time*gait.y),a=6.2832*f,kind=gait.z,limb=gait.w,pitch=0.,roll=0.,face=0.;
  vec3 p=position,c=centre;
@@ -38,20 +37,10 @@ void main(){
  p.xy=mat2(k,s,-s,k)*p.xy;n.xy=mat2(k,s,-s,k)*n.xy;
  s=sin(pitch);k=cos(pitch);p.yz=mat2(k,-s,s,k)*p.yz;n.yz=mat2(k,-s,s,k)*n.yz;
  s=sin(face);k=cos(face);p.xz=mat2(k,-s,s,k)*p.xz;n.xz=mat2(k,-s,s,k)*n.xz;
- vTint=color;vLean=normalize(n);
+ vTint=color*(.68+.38*dot(normalize(n),normalize(vec3(.35,.85,.45))));
  gl_Position=projectionMatrix*modelViewMatrix*vec4(c+p,1.);
 }`;
-// Soft like the pets: a wide light from the sun, a cool one from the sky, and a bright rim.
-export const travelFragment=`varying vec3 vTint,vLean;uniform vec3 warm,cool;
-void main(){
- vec3 n=normalize(vLean);vec3 eye=normalize(vec3(0.,.61,.79));if(dot(n,eye)<0.&&!gl_FrontFacing)n=-n;
- float sun=dot(n,normalize(vec3(.5,.72,.42))),soft=smoothstep(-.55,1.,sun),rim=pow(1.-clamp(dot(n,eye),0.,1.),2.6);
- vec3 ink=vTint*mix(cool,warm,soft);
- ink+=vec3(1.)*(.2*pow(max(0.,dot(reflect(-eye,n),normalize(vec3(.5,.72,.42)))),14.)+.2*rim*(.4+.6*n.y));
- gl_FragColor=vec4(min(ink,vec3(1.)),1.);
-}`;
-// The light of the sun and the shade on them, by the hour of each island.
-export const travelLight=[[[1.12,1.08,.98],[.5,.6,.78]],[[1.1,1.08,1.06],[.56,.62,.82]],[[1.16,.98,.82],[.62,.44,.6]],[[1.06,1.02,1.2],[.46,.42,.78]]];
+export const travelFragment=`varying vec3 vTint;void main(){gl_FragColor=vec4(vTint,1.);}`;
 
 const plain=hex=>new T.Color().setHex(hex,T.LinearSRGBColorSpace);
 // `calm` leaves out about half of the travellers on weak phones.
@@ -70,54 +59,33 @@ export function travellers(index,rank,rx,rz,calm){
   rings.forEach(([z,y,a,b,limb=0],i)=>{for(let k=0;k<n;k++){const q=k*tau/n,sx=Math.sin(q),sy=Math.cos(q);put(at+a*sx,y+b*sy,z,sx,sy,0,color(sy,i,k),limb)}});
   for(let i=0;i<rings.length-1;i++)for(let k=0;k<n;k++){const a=base+i*n+k,b=base+i*n+(k+1)%n;idx.push(a,b,a+n,b,b+n,a+n)}
  };
- // A sheet of cloth, a wing or a fluke: a grid whose points `at(u, v)` gives as [x, y, z, swing].
- const sheet=(nu,nv,at,color)=>{
-  const base=gait.length/4,row=nu+1,p=[];
-  for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++)p.push(at(i/nu,j/nv));
-  for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){
-   const a=p[j*row+Math.min(nu,i+1)],b=p[j*row+Math.max(0,i-1)],c=p[Math.min(nv,j+1)*row+i],d=p[Math.max(0,j-1)*row+i],q=p[j*row+i];
-   const [ax,ay,az]=[0,1,2].map(k=>a[k]-b[k]),[bx,by,bz]=[0,1,2].map(k=>c[k]-d[k]);let n=[ay*bz-az*by,az*bx-ax*bz,ax*by-ay*bx],l=Math.hypot(...n)||1;if(n[1]<0)l=-l;
-   put(q[0],q[1],q[2],n[0]/l,n[1]/l,n[2]/l,color(i/nu,j/nv),q[3]||0);
-   if(i<nu&&j<nv){const o=base+j*row+i;idx.push(o,o+1,o+row,o+1,o+row+1,o+row)}
-  }
- };
- // A smooth line through the rings that a shape is described with.
- const round=(rings,n)=>{
-  const out=[],get=(i,k)=>rings[Math.max(0,Math.min(rings.length-1,i))][k]||0;
-  for(let i=0;i<n;i++){const f=i*(rings.length-1)/(n-1),a=Math.min(rings.length-2,Math.floor(f)),t=f-a;out.push([0,1,2,3,4].map(k=>{const [p,q,r,z]=[get(a-1,k),get(a,k),get(a+1,k),get(a+2,k)],v=.5*(2*q+(r-p)*t+(2*p-5*q+4*r-z)*t*t+(3*q-p-3*r+z)*t*t*t);return k===2||k===3?Math.max(.003,v):v}))}
-  return out
- };
  const fin=(points,c,n=[.3,.9,.2])=>{const base=gait.length/4;for(const [x,y,z,limb] of points)put(x,y,z,...n,c,limb);for(let i=1;i<points.length-1;i++)idx.push(base,base+i,base+i+1)};
  const travel=(kind,at,path,speed,phase,k,draw)=>{now={kind,centre:at,way:path,speed,phase};size=k;shift=[0,0,0];draw()};
 
- const lots=n=>calm?Math.ceil(n*.6):n;
  const bird=()=>{
   const [body,beak,tip]=ink.bird;
-  loft(round([[-.36,.03,.01,.01],[-.2,.02,.065,.055],[0,0,.1,.095],[.18,.03,.075,.075],[.27,.06,.07,.068],[.35,.05,.015,.015]],lots(9)),up=>up<-.3?white:body,lots(8));
-  loft([[.32,.05,.028,.024],[.46,.03,.002,.002]],()=>beak,4);
-  // Wings with a bend at the wrist and pointed feathers, and a tail like a fan.
+  loft([[-.34,.02,.01,.01],[-.2,.01,.06,.05],[.02,0,.09,.09],[.2,.04,.07,.075],[.29,.05,.06,.06],[.34,.04,.01,.01]],()=>body,6);
+  loft([[.32,.045,.025,.022],[.45,.03,.002,.002]],()=>beak,4);
+  fin([[-.02,.02,-.2],[.02,.02,-.2],[.12,.03,-.46],[-.12,.03,-.46]],tip);
   for(const d of sides){
-   sheet(lots(7),3,(u,v)=>{const span=.04+.82*u,front=.17+.1*Math.sin(u*3)-.22*u*u,deep=(.3-.22*u**1.6)*(1+.1*Math.cos(u*22)*v);return [d*span,.05+.1*Math.sin(u*2.4)-.02*v,front-deep*v,.5*u**1.7]},(u,v)=>u>.62||v>.9?tip:body);
+   fin([[d*.05,.04,.14,0],[d*.38,.08,.2,.16],[d*.36,.08,-.06,.16],[d*.05,.04,-.12,0]],body);
+   fin([[d*.38,.08,.2,.16],[d*.82,.06,-.02,.44],[d*.36,.08,-.06,.16]],tip)
   }
-  sheet(4,1,(u,v)=>[(u-.5)*(.07+.27*v),.03,-.24-.24*v-.05*Math.cos((u-.5)*3)*v],(u,v)=>v?tip:body)
  };
  const flock=(n,at,path,speed,phase,k)=>travel(FLY,at,path,speed,phase,k,()=>{
   for(let i=0;i<n;i++){const row=Math.ceil(i/2),d=i%2?1:-1;shift=[d*row*.62*k,.06*(i%3),-row*.6*k];bird()}
  });
  const boat=(at,path,speed,phase,k,cloth)=>travel(SAIL,at,path,speed,phase,k,()=>{
-  const [hull,trim]=ink.hull,[one,two]=ink.sail,deck=hull.clone().lerp(trim,.45);
-  loft(round([[-.66,.24,.17,.13],[-.5,.13,.27,.23],[-.1,.06,.31,.25],[.35,.1,.23,.22],[.66,.22,.09,.13],[.82,.34,.012,.03]],lots(12)),(up,i)=>up>.55?trim:up>.3?one:up<-.55?deck:hull,lots(14));
-  sheet(4,lots(7),(u,v)=>{const z=-.6+1.28*v,w=.25*Math.sqrt(Math.max(0,1-((z+.12)/.86)**2));return [(u-.5)*2*w,.29+.1*v*v,z]},()=>deck);
-  loft([[-.42,.4,.13,.1],[-.2,.4,.13,.1]],up=>up>.6?two:trim,6);
-  loft([[-.055,.95,.012,.66],[-.025,.95,.022,.68],[.005,.95,.012,.66]],()=>hull,6);
-  // Sails filled by the wind, in stripes.
-  const belly=(u,v)=>.24*Math.sin(Math.PI*Math.min(1,.12+.88*u))*Math.sin(Math.PI*(.15+.7*v));
-  sheet(lots(6),lots(8),(u,v)=>[.02+belly(u,v),.44+1.1*v,-.06-(.78-.7*v)*u],(u,v)=>Math.floor(v*4.01+cloth)%2?two:one);
-  sheet(lots(4),lots(6),(u,v)=>[.02+belly(u,v)*.7,.42+.95*v,.02+(.72*(1-v))*u],()=>cloth?two:one);
-  sheet(4,1,(u,v)=>[.03*Math.sin(u*6),1.56+.13*v-.03*u,-.02-.3*u,.05*u],()=>two);
-  loft([[-.62,.5,.01,.01],[-.58,.5,.05,.06],[-.54,.5,.01,.01]],()=>plain(0xffe08a),6);
-  // Foam behind the stern and at the bow.
-  for(const d of sides){sheet(3,1,(u,v)=>[d*(.18+.24*u+.09*v*(1-u)),.015,-.25-.62*u-.09*v*(1-u)],()=>white);sheet(2,1,(u,v)=>[d*(.05+.24*u+.05*v),.02,.62-.4*u-.03*v],()=>white)}
+  const [hull,trim]=ink.hull,[one,two]=ink.sail;
+  loft([[-.62,.16,.2,.2],[-.45,.1,.27,.24],[0,.06,.3,.24],[.4,.12,.2,.22],[.74,.28,.02,.06]],up=>up>.6?trim:hull,8);
+  fin([[-.24,.3,-.56],[.24,.3,-.56],[.27,.27,0],[.02,.36,.7],[-.27,.27,0]],trim,[0,1,0]);
+  loft([[-.03,.9,.03,.68],[.03,.9,.03,.68]],()=>hull,4);
+  // Striped sails, slightly turned so that they show from above.
+  for(let i=0;i<4;i++){const y=.42+i*.27,w=.72*(1-i*.23),v=.72*(1-(i+1)*.23);fin([[.02,y,-.05],[.16,y,-.05-w],[.12,y+.25,-.05-v],[.02,y+.25,-.05]],(i+cloth)%2?two:one,[.8,.6,.1])}
+  fin([[0,.42,.68],[.1,.44,.08],[0,1.35,.06]],cloth?two:one,[.8,.6,.3]);
+  fin([[0,1.56,0],[0,1.72,0],[.02,1.63,-.3]],two);
+  // Foam behind the stern.
+  for(const d of sides)fin([[d*.2,.02,-.3],[d*.3,.02,-.34],[d*.56,.02,-1.25]],white,[0,1,0])
  });
  const fish=(at,path,phase,k)=>{leaps.push({at,way:path,phase,k});travel(LEAP,at,path,leapSpeed,phase,k,()=>{
   const [back,belly]=ink.fish,long=index===1||index===3;
@@ -126,51 +94,35 @@ export function travellers(index,rank,rx,rz,calm){
   fin([[0,.16,.14],[0,.4,-.12],[0,.16,-.14]],back,[.6,.6,0])
  })};
  const whale=(at,path,speed,phase,k)=>travel(GLIDE,at,path,speed,phase,k,()=>{
-  const [back,belly]=ink.whale,pale=back.clone().lerp(white,.4),deep=back.clone().multiplyScalar(.82),n=lots(20),long=lots(20);
-  // A round head, a throat with folds, pale spots on the back.
-  loft(round([[-1.62,.16,.03,.035,.24],[-1.25,.11,.1,.1,.15],[-.75,.04,.27,.26,.06],[-.15,0,.47,.44],[.4,0,.53,.47],[.85,-.01,.42,.38],[1.12,-.03,.2,.19],[1.2,-.04,.01,.01]],long),(up,i,j)=>{
-   const f=i/(long-1);if(up<-.32)return f>.45&&j%2?belly.clone().multiplyScalar(.9):belly;if(up<-.1)return pale;
-   return (i*7+j*5)%11===0&&up>.2?pale:up>.85?deep:back},n);
+  const [back,belly]=ink.whale,pale=back.clone().lerp(white,.35);
+  loft([[-1.5,.12,.03,.03,.2],[-1.1,.08,.12,.11,.12],[-.6,.03,.3,.28,.04],[0,0,.46,.42],[.5,0,.46,.4],[.85,-.02,.32,.27],[1,-.04,.03,.03]],(up,i,n)=>up<-.25?(n%2?belly:white):up>.75&&i%2?pale:back,14);
   for(const d of sides){
-   sheet(lots(6),3,(u,v)=>[d*(.02+.72*u),.15+.12*u*u+.03*Math.sin(v*3),-1.5-.42*u**1.5-(.3-.2*u)*v+.12*Math.sin(v*3.1)*(1-u),.24+.12*u],(u,v)=>v>.8?pale:back);
-   sheet(lots(6),2,(u,v)=>[d*(.42+.78*u),-.16-.16*u,.52-.62*u-(.4-.27*u)*v,.1*u],(u,v)=>v>.7?pale:deep);
-   loft([[.68,.03,.004,.004],[.72,.03,.045,.05],[.79,.03,.05,.055],[.84,.03,.004,.004]],()=>dark,lots(8),d*.42);loft([[.765,.055,.002,.002],[.78,.055,.016,.018],[.8,.055,.002,.002]],()=>white,5,d*.462)
+   fin([[0,.12,-1.42,.2],[d*.62,.2,-1.72,.3],[d*.5,.18,-1.95,.34],[0,.13,-1.62,.24]],back);
+   fin([[d*.4,-.12,.42],[d*1.05,-.3,-.05,.1],[d*.95,-.28,-.28,.1],[d*.4,-.14,.02]],back);
+   loft([[.56,.06,.01,.01],[.62,.06,.05,.06],[.68,.06,.01,.01]],()=>dark,6,d*.4)
   }
-  sheet(3,2,(u,v)=>[0,.42+.2*u-.03*v,-.35-.24*u-.24*v*(1-u)],()=>deep);
-  // The spout falls apart to both sides.
-  for(let i=0;i<5;i++){const q=(i-2)*.5;sheet(1,4,(u,v)=>[(u-.5)*.05+.34*Math.sin(q)*v,.44+.62*Math.sin(v*2.2)*(1-.12*Math.abs(i-2)),.42+.08*Math.cos(i)*v,.05*v],()=>plain(0xdff8ff))}
+  for(const d of [-1,0,1])fin([[-.02,.4,.35],[.02,.4,.35],[d*.22+.05,.88-.12*Math.abs(d),.3,.05],[d*.22-.05,.88-.12*Math.abs(d),.3,.05]],plain(0xdff8ff))
  });
  const airship=(at,path,speed,phase,k)=>travel(GLIDE,at,path,speed,phase,k,()=>{
-  const [skin,stripe]=ink.ship,[wood,trim]=ink.hull,n=lots(24),gold=plain(0xffd36a),lit=plain(0xfff0a8);
-  loft(round([[-1.2,.78,.015,.015],[-.95,.77,.22,.22],[-.45,.75,.45,.45],[.1,.75,.52,.52],[.6,.75,.42,.42],[.95,.75,.2,.2],[1.08,.75,.015,.015]],lots(16)),(up,i,j)=>i===Math.floor(lots(16)*.58)?gold:j%Math.round(n/4)<n/8?skin:stripe,n);
-  loft(round([[-.5,.12,.03,.03],[-.4,.03,.16,.13],[.1,.01,.19,.15],[.42,.05,.12,.11],[.56,.12,.01,.02]],lots(10)),(up,i)=>up>.55?trim:up>.05&&i%2?lit:wood,lots(12));
-  for(const d of sides){
-   for(const z of [-.3,-.02,.26])fin([[d*.13,.12,z],[d*.13,.12,z+.025],[d*.3,.4,z+.025],[d*.3,.4,z]],trim);
-   sheet(3,2,(u,v)=>[d*(.12+.5*u),.77+.06*u,-.66-.42*u-(.44-.2*u)*v,.02*u],(u,v)=>v>.8?gold:stripe);
-   // A propeller on each side of the cabin.
-   loft([[-.22,.1,.02,.02],[-.14,.1,.045,.045],[-.06,.1,.02,.02]],()=>gold,6,d*.27);for(const a of [0,2.1,4.2])fin([[d*.27,.1,-.24],[d*.27+.17*Math.sin(a),.1+.17*Math.cos(a),-.235],[d*.27+.16*Math.sin(a+.35),.1+.16*Math.cos(a+.35),-.25]],trim,[0,.3,-1])
-  }
-  sheet(3,2,(u,v)=>[0,.95+.46*u,-.66-.42*u-(.42-.18*u)*v],(u,v)=>v>.8?gold:stripe);
-  sheet(1,lots(12),(u,v)=>[.05*Math.sin(v*9),.1+.09*(u-.5)+.05*Math.sin(v*7),-.5-1.15*v,.1*v],(u,v)=>Math.floor(v*6)%2?stripe:skin)
+  const [skin,stripe]=ink.ship,[wood,trim]=ink.hull;
+  loft([[-1.1,.75,.02,.02],[-.9,.75,.22,.22],[-.45,.75,.42,.42],[.05,.75,.48,.48],[.55,.75,.4,.4],[.88,.75,.2,.2],[1.02,.75,.02,.02]],(up,i,n)=>n%4<2?skin:stripe,16);
+  loft([[-.42,.06,.1,.09],[-.3,.03,.17,.14],[.25,.03,.17,.14],[.5,.1,.03,.04]],up=>up>.5?trim:wood,8);
+  for(const d of sides){for(const z of [-.28,.24])fin([[d*.12,.1,z],[d*.12,.1,z+.03],[d*.26,.42,z+.03],[d*.26,.42,z]],trim);fin([[d*.15,.75,-.72],[d*.55,.8,-1.18],[d*.5,.8,-1.3],[d*.08,.75,-1.02]],skin)}
+  fin([[0,.9,-.72],[0,1.38,-1.18],[0,1.36,-1.3],[0,.8,-1.02]],skin,[.7,.6,0]);
+  for(let i=0;i<5;i++)fin([[0,.13,-.42-i*.2,.03*i],[.02,.02,-.42-i*.2,.03*i],[.02,.05,-.6-i*.2,.03*i+.03],[0,.14,-.6-i*.2,.03*i+.03]],i%2?stripe:skin,[.6,.8,0])
  });
  const balloon=(at,path,speed,phase,k)=>travel(GLIDE,at,path,speed,phase,k,()=>{
-  const [skin,stripe]=ink.ship,[wood,trim]=ink.hull,n=calm?16:32,gold=plain(0xffd36a),rows=lots(12),base=gait.length/4;
-  // Puffed panels, each round in itself.
-  const line=round([[.02,1.66,0,0],[.3,1.58,0,0],[.54,1.3,0,0],[.57,1.02,0,0],[.42,.68,0,0],[.2,.42,0,0],[.15,.35,0,0]],rows);
-  line.forEach(([r,y],i)=>{for(let j=0;j<n;j++){const q=j*tau/n,puff=1-.055*(j%4===0?1:0)*Math.min(1,r*4);put(r*puff*Math.sin(q),y,r*puff*Math.cos(q),Math.sin(q),(y-1)*1.5,Math.cos(q),i===rows-2||i===Math.floor(rows*.45)?gold:j%8<4?skin:stripe)}});
-  for(let i=0;i<rows-1;i++)for(let j=0;j<n;j++){const a=base+i*n+j,b=base+i*n+(j+1)%n;idx.push(a,b,a+n,b,b+n,a+n)}
-  loft([[-.13,.01,.1,.08],[-.1,0,.13,.11],[.1,0,.13,.11],[.13,.01,.1,.08]],(up,i,j)=>up>.55?trim:j%2?wood:wood.clone().lerp(trim,.28),lots(12));
-  sheet(1,1,(u,v)=>[(u-.5)*.24,.105,(v-.5)*.24],()=>trim);
-  for(const a of [.78,2.35,3.92,5.5])fin([[.13*Math.sin(a),.1,.13*Math.cos(a)],[.15*Math.sin(a+.1),.1,.15*Math.cos(a+.1)],[.17*Math.sin(a+.05),.38,.17*Math.cos(a+.05)],[.15*Math.sin(a),.38,.15*Math.cos(a)]],trim);
-  // Little flags hang around it.
-  for(let i=0;i<(calm?6:12);i++){const a=i*tau/12*(calm?2:1),r=.585,y=.98;fin([[r*Math.sin(a-.16),y,r*Math.cos(a-.16)],[r*Math.sin(a+.16),y,r*Math.cos(a+.16)],[(r+.02)*Math.sin(a),y-.15,(r+.02)*Math.cos(a)]],i%2?gold:white,[Math.sin(a),.3,Math.cos(a)])}
-  loft([[-.03,.3,.004,.004],[0,.3,.035,.06],[.03,.3,.004,.004]],()=>plain(0xffe07a),6)
+  const [skin,stripe]=ink.ship,rings=[[.02,1.55],[.3,1.47],[.5,1.2],[.52,.95],[.38,.62],[.16,.36]],base=gait.length/4,n=14;
+  rings.forEach(([r,y])=>{for(let i=0;i<n;i++){const q=i*tau/n;put(r*Math.sin(q),y,r*Math.cos(q),Math.sin(q),(y-.95)*1.4,Math.cos(q),i%4<2?skin:stripe)}});
+  for(let i=0;i<rings.length-1;i++)for(let j=0;j<n;j++){const a=base+i*n+j,b=base+i*n+(j+1)%n;idx.push(a,b,a+n,b,b+n,a+n)}
+  loft([[-.12,0,.12,.1],[.12,0,.12,.1]],()=>ink.hull[0],4);fin([[-.13,.1,-.13],[.13,.1,-.13],[.13,.1,.13],[-.13,.1,.13]],ink.hull[1],[0,1,0]);
+  for(const d of sides)fin([[d*.1,.08,0],[d*.12,.08,0],[d*.16,.4,0],[d*.14,.4,0]],ink.hull[1])
  });
 
  // Landscape screens show little water above the island, so there the lanes lie
  // nearer to it.
  const flat=rx>rz*1.3,far=-rz-(flat?2.3:5),wide=rx*1.45;
- flock(calm?4:7,[0,.9,-rz*1.05],[rx*1.2,rz*.95],.034,.1,.62);
+ flock(calm?4:7,[0,.6,-.9],[rx*1.2,rz*1.9],.034,.1,.62);
  if(rank<5){
   boat([0,-.56,far],[wide,.5],.021,.62,flat?.8:.95,0);
   if(!calm||rank>3)boat([0,-.56,far-(flat?1:1.9)],[-wide,.6],.017,.3,.8,1);
@@ -178,14 +130,14 @@ export function travellers(index,rank,rx,rz,calm){
   fish([rx*.35,-.56,-rz-2.9],[1.5,1.2],.8,.95)
  }
  if(rank===4){
-  flock(calm?3:5,[0,1.3,-rz*1.15],[-rx*1.4,rz],.028,.55,.52);
+  flock(calm?3:5,[0,1.1,-1.6],[-rx*1.4,rz*2],.028,.55,.52);
   whale([0,-.6,far-(flat?1.8:2.6)],[wide*.9,.4],.014,.12,1.05);
   balloon([0,flat?.6:1.5,-rz-(flat?1.4:2.4)],[rx*.95,.5],.02,.45,.85)
  }
  if(rank===5){
-  flock(calm?3:5,[0,1.4,-rz*1.1],[-rx*1.35,rz],.038,.6,.6);
+  flock(calm?3:5,[0,1.2,-1.4],[-rx*1.35,rz*1.95],.038,.6,.6);
   const ship=index%2?whale:airship;
-  ship([0,flat?.3:.5,-rz-(flat?1.2:1.7)],[rx*1.25,rz*.42],.024,.2,1);
+  ship([0,-.2,-.7],[rx*1.2,rz*1.5],.024,.2,.95);
   if(!calm)ship([0,flat?.6:1.1,-rz-(flat?1.6:3.4)],[-rx*1.15,.8],.02,.6,.7);
   balloon([-rx*.2,flat?.4:1.9,-rz-(flat?1.3:3.6)],[rx*.95,.6],.018,.05,.75)
  }
@@ -215,8 +167,8 @@ export function shield(index,rank,rx,rz){
  for(const [share,z] of islets.slice(0,rank>3?2:1))block([[.8,-.56],[.8,-.05],[.3,-.05],[.26,1.3],[.01,1.35]],share*rx,z);
  // The trees around the back, as islandModel() plants them.
  for(const s of sides)for(const [x,z] of [[.56,-.76],[.74,-.56],[.85,-.36]])block([[.1,0],[.48,.45],[.48,1.1],[.24,1.5],[.01,1.75]].map(([r,y])=>[r,y+groundAt(rank,x,z)]),s*x*rx,z*rz);
- // The rocks behind an island on the sea, see island-wilds.js.
- if(rank<5)for(const [share,x,z,r,h] of crags(index,rank))block([[1.08*r,-.56],[.9*r,h-.1],[.7*r,h+.12],[.01,h+.14]],share*rx+x,z*rz/3.36,1,.84);
+ // The palm islets behind an island on the sea, see islandModel().
+ if(rank<5)for(const [x,z] of [[-.52,-6.5],[.6,-6.8]])block([[.5,-.56],[.1,-.46],[.08,.1],[.42,.14],[.3,.5],[.01,.6]],x*rx,z);
  if(rank<5)block([[60,-.565],[0,-.565]],0,0);
  const g=new T.BufferGeometry();
  g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setIndex(idx);

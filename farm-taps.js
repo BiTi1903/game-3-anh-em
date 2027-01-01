@@ -1,8 +1,8 @@
 // One listener for every button of the farm. What concerns the whole screen is dealt
 // with here first, then each part gets its own buttons.
-import {eggName} from './discoveries.js?v=479ec333a6a6';
-import {masteryNames,tend} from './farm.js?v=479ec333a6a6';
-import {wordPlaces} from './pet-glossary.js?v=479ec333a6a6';
+import {eggName} from './discoveries.js?v=1c9ee566f723';
+import {masteryNames,tend} from './farm.js?v=1c9ee566f723';
+import {wordPlaces} from './pet-glossary.js?v=1c9ee566f723';
 
 export function farmTaps(app){
  const {
@@ -21,19 +21,11 @@ export function farmTaps(app){
   else if(op==='mastery'){popup.close();voice('greet',n);notice(eggName(n,names[n],true)+' · '+masteryNames[ui.f.mastery[n]])}
   else construction();
  }
- const farmSpend=new Set(['pot','oven','upgrade','research','mastery','upgradeBuild','expand','unlock','build','awaken','confirmAwaken']);
- let farmSpentAt=0,farmSpentKey='';
  root.onclick=e=>{
-  const b=e.target.closest('[data-farm]');if(!b||b.disabled||b.getAttribute('aria-busy')==='true')return;
+  const b=e.target.closest('[data-farm]');if(!b||b.disabled)return;
   $('.farmNotice').hidden=true;
   ui.pendingOuting=null;
   let op=b.dataset.farm,n=+b.dataset.index;
-  if(farmSpend.has(op)){
-   const now=performance.now(),key=op+':'+n;
-   if(farmSpentKey===key&&now-farmSpentAt<360)return;
-   farmSpentKey=key;farmSpentAt=now;b.setAttribute('aria-busy','true');
-   setTimeout(()=>{if(b.isConnected)b.removeAttribute('aria-busy')},340)
-  }
   if(e.timeStamp<ui.calm&&['meal','feedAll','feedPlan','evolveFeed','askLevel'].includes(op))return;
   if(op==='exit'||op==='back'){back();return}
   if(op==='tab'&&(b.dataset.lock||!unlocked(n))){tone('error');notice(b.dataset.lock||lockReason(n));return}

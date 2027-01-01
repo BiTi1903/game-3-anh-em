@@ -1,14 +1,14 @@
 // The piece in hand: taking it, trying it, turning and sizing it, buying it and putting it away.
-import {seamless} from './nest-basins.js?v=479ec333a6a6';
-import {isStair,items} from './nest-data.js?v=479ec333a6a6';
-import {most,addItem,kindAt,storePieces,fromStore,lotOf,placed,wallHigh} from './nest-rules.js?v=479ec333a6a6';
-import {inRoom,lent} from './nest-orders.js?v=479ec333a6a6';
-import {isPrize,mayBuy,placeOf} from './nest-ladder.js?v=479ec333a6a6';
-import {carry,hangUp,headOf,onCeiling,openSpot,openTop,openWall,ridersOf,settle,spotOf,takeDown,trouble,vehicleFloor,stairFloor} from './nest-hands.js?v=479ec333a6a6';
-import * as view from './nest-view.js?v=479ec333a6a6';
-import {clearFront} from './nest-fronts.js?v=479ec333a6a6';
-import {overgrown} from './nest-ways.js?v=479ec333a6a6';
-import {extend,isRow,swing} from './nest-rows.js?v=479ec333a6a6';
+import {seamless} from './nest-basins.js?v=1c9ee566f723';
+import {isStair,items} from './nest-data.js?v=1c9ee566f723';
+import {most,addItem,kindAt,storePieces,fromStore,lotOf,placed,wallHigh} from './nest-rules.js?v=1c9ee566f723';
+import {inRoom,lent} from './nest-orders.js?v=1c9ee566f723';
+import {isPrize,mayBuy,placeOf} from './nest-ladder.js?v=1c9ee566f723';
+import {carry,hangUp,headOf,onCeiling,openSpot,openTop,openWall,ridersOf,settle,spotOf,takeDown,trouble,vehicleFloor,stairFloor} from './nest-hands.js?v=1c9ee566f723';
+import * as view from './nest-view.js?v=1c9ee566f723';
+import {clearFront} from './nest-fronts.js?v=1c9ee566f723';
+import {overgrown} from './nest-ways.js?v=1c9ee566f723';
+import {extend,isRow,swing} from './nest-rows.js?v=1c9ee566f723';
 
 // What changes the building around it: stairs open the floor above, a pool without a rim opens the railing.
 const reshapes=it=>isStair(it.id)||it.f>0&&seamless(it.id);
@@ -156,7 +156,7 @@ export function nestHeld(app){
  }
  box.addEventListener('input',e=>{
   if(e.target.dataset.friends){app.searchFriends(e.target.value.trim());return}
-  if(e.target.dataset.find){ui.query=e.target.value;app.refind()}
+  if(e.target.dataset.find){ui.query=e.target.value;find('.nsFinds').innerHTML=view.finds(app.finding())}
  });
  return {hold,drop,glow,after,fitHeld,pick,shutBy,buyHeld,stow,change,handTool};
 }

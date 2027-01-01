@@ -1,24 +1,24 @@
-import {stage,fittingRoom,closeRoom,withoutPet} from './avatar-stage.js?v=479ec333a6a6';
+import {stage,fittingRoom,closeRoom,withoutPet} from './avatar-stage.js?v=1c9ee566f723';
 export {stage};
-import {afterPaint} from './after-paint.js?v=479ec333a6a6';
-import {slotRail,railEdges} from './slot-rail.js?v=479ec333a6a6';
-import {paintSheet,cropThumb} from './wardrobe-thumbs.js?v=479ec333a6a6';
-import {confirmPurchase} from './purchase.js?v=479ec333a6a6';
-import {tiers,tierOfSet,setCount,outfitSet,buySet} from './outfit-sets.js?v=479ec333a6a6';
-import {initialLook} from './player.js?v=479ec333a6a6';
-import {suggestions,recover} from './collection.js?v=479ec333a6a6';
-import {options,fits,radiant,lookFor,outfitOrder} from './closet.js?v=479ec333a6a6';
-import {symbol} from './symbols.js?v=479ec333a6a6';
-import {items,selected,choose,access} from './wardrobe.js?v=479ec333a6a6';
-import {glyph} from './scene-ui.js?v=479ec333a6a6';
-import {ic,names} from './art.js?v=479ec333a6a6';
+import {afterPaint} from './after-paint.js?v=1c9ee566f723';
+import {slotRail,railEdges} from './slot-rail.js?v=1c9ee566f723';
+import {paintSheet,cropThumb} from './wardrobe-thumbs.js?v=1c9ee566f723';
+import {confirmPurchase} from './purchase.js?v=1c9ee566f723';
+import {tiers,tierOfSet,setCount,outfitSet,buySet} from './outfit-sets.js?v=1c9ee566f723';
+import {initialLook} from './player.js?v=1c9ee566f723';
+import {suggestions,recover} from './collection.js?v=1c9ee566f723';
+import {options,fits,radiant,lookFor,outfitOrder} from './closet.js?v=1c9ee566f723';
+import {symbol} from './symbols.js?v=1c9ee566f723';
+import {items,selected,choose,access} from './wardrobe.js?v=1c9ee566f723';
+import {glyph} from './scene-ui.js?v=1c9ee566f723';
+import {ic,names} from './art.js?v=1c9ee566f723';
 
 // The paw on the mirror brings the pet back, until the page is reloaded.
 let petIn=false;
 // Cache only small, final thumbnails. Never keep live WebGL scenes here.
 const swatches=new Map();
-import {offscreen,previewQueue} from './preview-queue.js?v=479ec333a6a6';
-import {money} from './format.js?v=479ec333a6a6';
+import {offscreen,previewQueue} from './preview-queue.js?v=1c9ee566f723';
+import {money} from './format.js?v=1c9ee566f723';
 
 // Use exactly the same camera framing for worker and on-page previews.
 export function outfitPreviews(root){
@@ -59,7 +59,7 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
   $('.mirror').insertAdjacentHTML('beforeend','<button data-room="previewHero">Xem mẫu '+(hero?'nữ':'nam')+'</button>');
   $('.exit').insertAdjacentHTML('beforebegin','<button class="chooseHands">Tay bếp</button>');
   $('.chooseHands').onclick=async()=>{
-   const {handRoom}=await import('./hand-room.js?v=479ec333a6a6');
+   const {handRoom}=await import('./hand-room.js?v=1c9ee566f723');
    if(!modal.open||!canvas.isConnected)return;
    dispose();
    handRoom({user,quests,panel,close,save:refresh,toast,tone,back:()=>dressing({section,quests,user,refresh,panel,close,toast,tone})})
@@ -486,9 +486,8 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
   mirror();
   syncAction()
  }
- let buying=false;
  $('.closet').onclick=async e=>{
-  const b=e.target.closest('[data-room]');if(!b||b.getAttribute('aria-busy')==='true')return;
+  const b=e.target.closest('[data-room]');if(!b)return;
   const k=b.dataset.room,n=+b.dataset.opt;
   if(comparing&&k!=='compare')mirror()
   if(k==='test'){
@@ -532,28 +531,20 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
    return
   }
   if(k==='wearSet'&&setView&&setIndex===n){
-   if(buying)return;
    const offer=outfitSet(user,n,saved);
-   buying=true;b.setAttribute('aria-busy','true');
-   try{
-    if(offer.price&&user.coins>=offer.price&&!(await confirmPurchase('Bộ '+offer.name,offer.price)))return;
-    if(disposed||viewOnly)return;
-    const pack=buySet(user,n,saved);
-    if(!pack){tone('error');toast('Còn thiếu '+money(outfitSet(user,n,saved).price-user.coins)+' vàng');return}
-    tone(offer.price?'buy':'apply');dispose();close();refresh();toast('Đã mặc bộ '+pack.name);return
-   }finally{buying=false;if(b.isConnected)b.removeAttribute('aria-busy')}
+   if(offer.price&&user.coins>=offer.price&&!(await confirmPurchase('Bộ '+offer.name,offer.price)))return;
+   if(disposed||viewOnly)return;
+   const pack=buySet(user,n,saved);
+   if(!pack){tone('error');toast('Còn thiếu '+money(outfitSet(user,n,saved).price-user.coins)+' vàng');return}
+   tone(offer.price?'buy':'apply');dispose();close();refresh();toast('Đã mặc bộ '+pack.name);return
   }
   if(k==='buy'){
-   if(buying)return;
    const product=items(slot)[n],cost=access(user,slot,product);
    if(!cost.price||cost.owned||selected(sample,slot)!==n)return;
    if(user.coins<cost.price){tone('error');toast('Còn thiếu '+money(cost.price-user.coins)+' vàng. Mở quán, chơi súng hoặc vượt mê cung để kiếm thêm.');return}
-   buying=true;b.setAttribute('aria-busy','true');
-   try{
-    if(!(await confirmPurchase(product.name,cost.price))||disposed||viewOnly||user.coins<cost.price)return;
-    user.coins-=cost.price;user.purchases=[...(user.purchases||[]),slot+':'+product.i];
-    tone('buy');swap(sample);refresh();toast('Đã mua '+product.name+'. Chọn Mặc ngay để lưu.');return
-   }finally{buying=false;if(b.isConnected)b.removeAttribute('aria-busy')}
+   if(!(await confirmPurchase(product.name,cost.price))||disposed||viewOnly||user.coins<cost.price)return;
+   user.coins-=cost.price;user.purchases=[...(user.purchases||[]),slot+':'+product.i];
+   tone('buy');swap(sample);refresh();toast('Đã mua '+product.name+'. Chọn Mặc ngay để lưu.');return
   }
   if(k==='pin'){
    pin(saved);update(true);return
@@ -576,7 +567,7 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
   }
   if(k==='photo'){
    if(sample!==saved&&!(ideas&&!ideas[ideaIndex].price)&&!(setView&&!outfitSet(user,setIndex).price)){toast('Mở khóa món đang thử để chụp ảnh nhé!');return}
-   import('./photo.js?v=479ec333a6a6').then(m=>{if(!disposed&&modal.open)m.photo({panel,user,hero,look:sample})}).catch(()=>toast('Không mở được ảnh. Hãy thử lại.'));return
+   import('./photo.js?v=1c9ee566f723').then(m=>{if(!disposed&&modal.open)m.photo({panel,user,hero,look:sample})}).catch(()=>toast('Không mở được ảnh. Hãy thử lại.'));return
   }
   if(k==='zoom'){focus=!focus;update();return}
   if(k==='pet'){petIn=!petIn;mirror();lookAhead();return}

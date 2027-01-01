@@ -1,8 +1,8 @@
-import {timed} from './frame-meter.js?v=479ec333a6a6';
-import * as T from './three.module.min.js?v=479ec333a6a6';
-import {unityPort,unityRenderer} from './unity-view.js?v=479ec333a6a6';
+import {timed} from './frame-meter.js?v=1c9ee566f723';
+import * as T from './three.module.min.js?v=1c9ee566f723';
+import {unityPort,unityRenderer} from './unity-view.js?v=1c9ee566f723';
 
-import {paceOf,preset} from './preferences.js?v=479ec333a6a6';
+import {frameRates,preset} from './preferences.js?v=1c9ee566f723';
 
 export function lowPower(){
  const mode=globalThis.document?.body?.dataset?.graphics;
@@ -20,10 +20,6 @@ export const shadowSize=level=>[512,1024,1536,2048][level];
 const edges=usual=>{const own=pick('edges');return own==='off'?false:own==='mid'||own==='high'||usual};
 // The finest edges draw more pixels than the screen has, on top of the multisampling.
 export const fineness=()=>pick('edges')==='high'?1.4:1;
-
-// For frameBudget in the Unity app: a page that is late only has too much to say. How sharp the
-// picture is, Unity decides itself.
-export const ownPace={floor:1,emergencyFloor:1};
 
 // Two scenes may share a WebGL canvas only when this is the same for both.
 export const pictureLook=()=>pick('graphics')+'/'+(pick('edges')||'');
@@ -44,9 +40,9 @@ export function resolutionScale(){
 
 // Keep touch coordinates and overlays in CSS pixels. Resize the drawing buffer
 // only on viewport or quality changes, never once per animation frame.
-export function gameSurface(canvas,{cpu=false,alpha=false,pixelLimit=150000,budget=960000,dpr=1.5,smooth=false,minScale=.55,unity=false,rich=false}={}){
+export function gameSurface(canvas,{cpu=false,alpha=false,pixelLimit=150000,budget=960000,dpr=1.5,smooth=false,minScale=.55,unity=false}={}){
  const mode=globalThis.document?.body?.dataset?.graphics;
- const renderer=cpu?software(canvas,alpha,pixelLimit):rendererFor(canvas,alpha,{antialias:mode==='detail'||smooth&&mode!=='speed',pixelLimit,unity,rich});
+ const renderer=cpu?software(canvas,alpha,pixelLimit):rendererFor(canvas,alpha,{antialias:mode==='detail'||smooth&&mode!=='speed',pixelLimit,unity});
  const quality=resolutionScale();
  if(lowPower()){budget*=.68;dpr=Math.min(1,dpr)}
  if(mode==='detail'&&!renderer.cpu){budget*=1.45;dpr=Math.max(dpr,1.65)}
@@ -80,7 +76,7 @@ export function constrained(){return lowPower()||softwareDriver()}
 // Each picture level has its own pace. frameBudget only goes above 60 when the
 // screen is faster than that and the device has time to spare.
 export function highRefreshCap(){
- const pace=paceOf(preset(pick('graphics')));
+ const pace=frameRates[preset(pick('graphics'))];
  return pace>60&&(typeof globalThis.document?.createElement!=='function'||softwareDriver())?60:pace
 }
 // Firefox and private modes may hide the debug extension, yet still name a
@@ -109,11 +105,9 @@ export function softwareDriver(){
 export function preferCPU(){return lowPower()&&softwareDriver()}
 // Use the same scene, meshes, depth testing, perspective and interaction coordinates
 // on browsers where the GPU or WebGL is unavailable.
-export function rendererFor(canvas,alpha=false,{antialias=true,pixelLimit,unity=false,rich=false}={}){
+export function rendererFor(canvas,alpha=false,{antialias=true,pixelLimit,unity=false}={}){
  // The Unity app draws the large views under the page, see unity-view.js.
- const port=unity&&unityPort(),level=preset(pick('graphics'));
- // How many more pixels than the page Unity draws, and how much what is bright shines.
- if(port){accelerated=true;return unityRenderer(canvas,m=>port.postMessage(m),{lend:port.lend,behind:port.behind,alpha,smooth:edges(antialias),more:{speed:1,balanced:1.25,detail:1.6}[level],glow:level==='detail'?.2:0,rich:rich?{speed:0,balanced:1,detail:2}[level]:0})}
+ const port=unity&&unityPort();if(port){accelerated=true;return unityRenderer(canvas,m=>port.postMessage(m),{alpha})}
  const opts={alpha,antialias:edges(antialias),powerPreference:'high-performance'};
  const context=preferCPU()?null:contextOf(canvas,opts);
  if(context){
@@ -169,13 +163,11 @@ export function software(canvas,alpha,pixelLimit=302000){
   // A picture without a clear spot hides what is behind it, like paint.
   const raw={width:a.width,height:a.height,data:a.data,words:new Uint32Array(a.data.buffer,a.data.byteOffset,a.width*a.height),full:true};
   for(let i=3;i<a.data.length;i+=4)if(a.data[i]!==255){raw.full=false;break}
-  raw.soft=t.userData?.soft===true;raw.fine=t.userData?.fine===true&&raw.full;if(raw.fine&&t.mipmaps?.length>1)raw.small=t.mipmaps.slice(1);maps.set(t,raw);return raw
+  raw.soft=t.userData?.soft===true;raw.fine=t.userData?.fine===true&&raw.full;maps.set(t,raw);return raw
  };
  // The next smaller copy of a picture of small tiles: far away its points would be picked
  // at random and flicker, so there the mean of four is shown.
  const halved=q=>q.half??=(()=>{
-  // A picture that brings its own smaller copies, see calmer() in nest-skins.js.
-  if(q.small?.length){const [el,...small]=q.small,{width,height,data}=el.getContext('2d').getImageData(0,0,el.width,el.height);return {width,height,data,words:new Uint32Array(data.buffer),full:true,fine:true,small}}
   const w=q.width>>1,h=q.height>>1,from=q.data,data=new Uint8ClampedArray(w*h*4);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++)for(let c=0;c<4;c++){const o=(y*2*q.width+x*2)*4+c,p=o+q.width*4;data[(y*w+x)*4+c]=(from[o]+from[o+4]+from[p]+from[p+4]+2)>>2}
   return {width:w,height:h,data,words:new Uint32Array(data.buffer),full:true,fine:true}
@@ -426,10 +418,8 @@ export function software(canvas,alpha,pixelLimit=302000){
   const {center,radius}=m.geometry.boundingSphere,q=m.matrixWorld.elements,k=clip.elements,x=q[0]*center.x+q[4]*center.y+q[8]*center.z+q[12],y=q[1]*center.x+q[5]*center.y+q[9]*center.z+q[13],z=q[2]*center.x+q[6]*center.y+q[10]*center.z+q[14];
   return k[3]*x+k[7]*y+k[11]*z+k[15]+radius*Math.hypot(q[0],q[1],q[2])
  }
- // `halt` is asked between two shapes. Once it says yes the picture is left unfinished: the
- // canvas keeps the one before, and false tells the caller to draw again.
- function render(scene,cam,halt=null){
-  if(!W||!H)return true;
+ function render(scene,cam){
+  if(!W||!H)return;
   const bg=scene.background||sky;
   const clearAlpha=alpha&&!scene.background;
   const r0=clearAlpha?0:tint(bg.r),g0=clearAlpha?0:tint(bg.g),b0=clearAlpha?0:tint(bg.b),a0=clearAlpha?0:255;
@@ -483,18 +473,17 @@ export function software(canvas,alpha,pixelLimit=302000){
   // pictures need everything before them to be there, so they split the row.
   function paintFixed(){
    let row=[],place=0;
-   const flush=()=>{row.sort((a,b)=>a.near-b.near);for(const q of row){if(halt?.())return false;turn=q.turn;draw(q.m)}row=[];return true};
+   const flush=()=>{row.sort((a,b)=>a.near-b.near);for(const q of row){turn=q.turn;draw(q.m)}row=[]};
    for(const m of fixed){
     place++;if(!m.geometry?.attributes.position||!m.material||!frustum.intersectsObject(m))continue;
-    const k=m.material,plain=(!k.map||dataOf(k.map).full)&&k.opacity===1&&k.depthWrite;if(!plain&&!flush())return false;
-    row.push({m,turn:place,near:nearest(m)});if(!plain&&!flush())return false
+    const k=m.material,plain=(!k.map||dataOf(k.map).full)&&k.opacity===1&&k.depthWrite;if(!plain)flush();
+    row.push({m,turn:place,near:nearest(m)});if(!plain)flush()
    }
-   if(!flush())return false;turn=65535;return true
+   flush();turn=65535
   }
   const paintFar=()=>{for(const m of far)if(m.visible)draw(m)};
   if(fixed.size&&!ready){
-   if(!paintFixed())return false;
-   paintFar();
+   paintFixed();paintFar();
    // Kept at once: the next picture is often the same, and a copy costs far less than
    // drawing the whole home again.
    plate??=new Uint8ClampedArray(pixels.length);depth??=new Float32Array(zbuf.length);
@@ -503,7 +492,7 @@ export function software(canvas,alpha,pixelLimit=302000){
   scene.traverseVisible(m=>{if(m.isMesh){if(m.material.transparent){if(!far.has(m))transparent.push(m)}else if(!fixed.has(m)&&!far.has(m))draw(m)}});
   if(!fixed.size)paintFar();
   for(const m of transparent)draw(m);
-  ctx.putImageData(buffer,0,0);return true
+  ctx.putImageData(buffer,0,0)
  }
  return {cpu:true,render,setStatic,backdrop,setPixelRatio(){},setSize(w,h,style=false,scale=1){
   const r=Math.min(1.4,Math.sqrt(pixelLimit/Math.max(1,w*h)))*scale;

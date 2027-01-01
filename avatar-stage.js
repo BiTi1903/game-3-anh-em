@@ -1,14 +1,13 @@
-import {showScenery} from './fashion-scenes.js?v=479ec333a6a6';
-import {present} from './frame-meter.js?v=479ec333a6a6';
-import * as T from './three.module.min.js?v=479ec333a6a6';
-import {petAction,petBounds} from './pets.js?v=479ec333a6a6';
-import {petGrade} from './pet-traits.js?v=479ec333a6a6';
-import {studio} from './models.js?v=479ec333a6a6';
-import {frameBudget} from './frame-budget.js?v=479ec333a6a6';
-import {rendererFor,software,constrained,softwareDriver,highRefreshCap,fineness,ownPace,pictureLook} from './render.js?v=479ec333a6a6';
-import {idleSlot} from './render-idle.js?v=479ec333a6a6';
-import {stageAura} from './stage-aura.js?v=479ec333a6a6';
-import {arrive,interacting,whenCalm} from './calm.js?v=479ec333a6a6';
+import {showScenery} from './fashion-scenes.js?v=1c9ee566f723';
+import {present} from './frame-meter.js?v=1c9ee566f723';
+import * as T from './three.module.min.js?v=1c9ee566f723';
+import {petAction,petBounds} from './pets.js?v=1c9ee566f723';
+import {petGrade} from './pet-traits.js?v=1c9ee566f723';
+import {studio} from './models.js?v=1c9ee566f723';
+import {frameBudget} from './frame-budget.js?v=1c9ee566f723';
+import {rendererFor,software,constrained,softwareDriver,highRefreshCap,fineness,pictureLook} from './render.js?v=1c9ee566f723';
+import {idleSlot} from './render-idle.js?v=1c9ee566f723';
+import {arrive,interacting,whenCalm} from './calm.js?v=1c9ee566f723';
 
 // Clothes are tried on without the pet: it stands in front of them and makes
 // the player small. Slot 32 holds the pet.
@@ -66,27 +65,17 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  const limited=thumb||constrained();
  let mirror=canvas.closest?.('.mirror');
  if(!thumb)canvas.classList.toggle('budgetCanvas',limited);
- const lobby=canvas.parentElement?.id==='hero',creating=!!canvas.closest?.('.fitView'),petStage=canvas.closest?.('.petStage');
+ const lobby=canvas.parentElement?.id==='hero',petStage=canvas.closest?.('.petStage');
  // Small previews cannot amortize GPU shader compilation on software GL.
  const raster=thumb||(lobby||petStage)&&softwareDriver();
- const renderer=raster?software(canvas,true):rendererFor(canvas,true,{antialias:!limited,unity:lobby||creating||!!mirror});
+ const renderer=raster?software(canvas,true):rendererFor(canvas,true,{antialias:!limited,unity:lobby||!!mirror});
  const compact=thumb||limited||!!renderer.cpu;
  const etc2=!compact&&renderer.extensions.has('WEBGL_compressed_texture_etc');
- const S=studio({avatar:thumb?undefined:lobby?'player':mirror||creating&&renderer.isUnity?'portrait':undefined,compact,etc2,pets:!renderer.cpu,redraw:compact?undefined:render});
+ const S=studio({avatar:thumb?undefined:lobby?'player':mirror?'portrait':undefined,compact,etc2,pets:!renderer.cpu,redraw:compact?undefined:render});
  const light=new T.DirectionalLight(0xfff4e8,1.86);light.position.set(4.1,5.3,6.8);
  const rim=new T.DirectionalLight(0xcbe9ff,1.68);rim.position.set(-4.5,4.2,-5.5);
  const bounce=new T.DirectionalLight(0xffe1da,.46);bounce.position.set(2.5,-2.5,3.5);
- const fill=new T.HemisphereLight(0xf6fbff,0xffe4e2,1.58);
- scene.add(light,rim,bounce,fill);
- // The low sun of the harbour stands behind the player in the lobby and draws the edge of
- // the hair. In the fitting room the same edge comes from the round window, and the light
- // in front stays near white, so that the colour of a dress is its own.
- if(lobby||mirror||creating){
-  light.color.set(lobby?0xffedd6:0xfff3e6);light.intensity=lobby?1.92:1.9;
-  rim.color.set(lobby?0xffc79c:0xffdcb4);rim.intensity=lobby?2.9:2.6;rim.position.set(lobby?-3.1:-2.6,4.9,-5.2);
-  bounce.color.set(lobby?0xffc9dc:0xffdcc8);bounce.intensity=.55;
-  fill.color.set(lobby?0xf1ebff:0xf8f4ff);fill.groundColor.set(0xffdcd0);fill.intensity=1.5
- }
+ scene.add(light,rim,bounce,new T.HemisphereLight(0xf6fbff,0xffe4e2,1.58));
  let displayPose=0;
  function poseAngle(pose){
   if(pose===17)return -1.92;
@@ -176,8 +165,6 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const idle=(lobby||mirror)&&!reduced&&!renderer.cpu;
  const preview=lobby||mirror||petStage;
- const aura=idle&&!limited?stageAura(!lobby):null;
- if(aura)scene.add(aura.group);
  const garden=petStage?.closest('.skyFarm');
  let quiet=false;
  // Don't submit a backlog of identical idle poses while the GPU is
@@ -187,7 +174,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  function releaseFence(){
   if(fence){gl.deleteSync(fence);fence=null}
  }
- const pacing=frameBudget({max:renderer.cpu?60:highRefreshCap(),...renderer.isUnity?ownPace:{floor:.625},software:renderer.cpu?90:0});
+ const pacing=frameBudget({max:renderer.cpu?60:highRefreshCap(),floor:.625,software:renderer.cpu?90:0});
  let nap=0,away=false,judging=0;
  function halt(){cancelAnimationFrame(frame);clearTimeout(nap)}
  let tap=-1,zone=0,swivel=0,resting=false,lastInput=0,eyesOpen=true;
@@ -372,10 +359,6 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
     model.limbs[3].rotation.x=-.035*sway;
     model.limbs[3].rotation.z=(limited?0:.035*(1+breath))+(zone>=.45?pulse*(1.96+.28*Math.sin(stamp*.027)):0)
    }
-  }
-  if(aura){
-   aura.group.visible=!focus&&!crop&&!tilt;
-   if(aura.group.visible){aura.group.position.x=camX;aura.fit(hasGroup?groupMinY:bounds.min.y,hasGroup?groupMaxY:bounds.max.y,hasGroup?groupHalf:1);aura.tick(stamp)}
   }
   renderer.render(scene,cam);
   if(gl?.fenceSync){

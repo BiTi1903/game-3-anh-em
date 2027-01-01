@@ -1,17 +1,16 @@
-import {photoURL,releasePhoto} from './photo-export.js?v=479ec333a6a6';
-import {fashionScene,sceneImage} from './fashion-scenes.js?v=479ec333a6a6';
-import {present} from './frame-meter.js?v=479ec333a6a6';
-import {frameBudget} from './frame-budget.js?v=479ec333a6a6';
-import {hold,portraitMotion} from './photo-hold.js?v=479ec333a6a6';
-import {photoBook,dishName} from './dish-reward.js?v=479ec333a6a6';
-import {cleanLook} from './closet.js?v=479ec333a6a6';
-import * as T from './three.module.min.js?v=479ec333a6a6';
-import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=479ec333a6a6';
-import {rendererFor,lowPower,highRefreshCap,ownPace} from './render.js?v=479ec333a6a6';
-import {printer} from './unity-view.js?v=479ec333a6a6';
-import {names} from './art.js?v=479ec333a6a6';
-import {options,offer} from './closet.js?v=479ec333a6a6';
-import {pictureChoices,propArt,angleArt,swatch} from './picture-choices.js?v=479ec333a6a6';
+import {photoURL,releasePhoto} from './photo-export.js?v=1c9ee566f723';
+import {fashionScene,sceneImage} from './fashion-scenes.js?v=1c9ee566f723';
+import {present} from './frame-meter.js?v=1c9ee566f723';
+import {frameBudget} from './frame-budget.js?v=1c9ee566f723';
+import {hold,portraitMotion} from './photo-hold.js?v=1c9ee566f723';
+import {photoBook,dishName} from './dish-reward.js?v=1c9ee566f723';
+import {cleanLook} from './closet.js?v=1c9ee566f723';
+import * as T from './three.module.min.js?v=1c9ee566f723';
+import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=1c9ee566f723';
+import {rendererFor,lowPower,highRefreshCap} from './render.js?v=1c9ee566f723';
+import {names} from './art.js?v=1c9ee566f723';
+import {options,offer} from './closet.js?v=1c9ee566f723';
+import {pictureChoices,propArt,angleArt,swatch} from './picture-choices.js?v=1c9ee566f723';
 const backgrounds=[
  ['Kẹo bông','#f4abd2','#fff1d6','#a13261'],['Biển xanh','#77d1ff','#c8fff6','#086590'],
  ['Đêm sao','#221458','#925ba6','#442483'],['Bơ sữa','#80d2a1','#f4ffbe','#156049'],
@@ -95,7 +94,7 @@ function dress(scene,S,hero,look,item){
 
 // Keep the same scene, pose and projection for both the viewfinder and the print.
 function portrait(canvas,hero,look){
- const light=lowPower(),renderer=rendererFor(canvas,true,{antialias:!light,pixelLimit:1800*2250,unity:true});
+ const light=lowPower(),renderer=rendererFor(canvas,true,{antialias:!light,pixelLimit:1800*2250});
  const scene=new T.Scene(),subject=group(scene),S=studio({compact:light,redraw:!light&&!renderer.cpu?()=>renderer.render(scene,cam):undefined}),cam=new T.OrthographicCamera(-1.32,1.32,1.65,-1.65,.02,30);
  const lamp=new T.DirectionalLight(0xffedd3,2.13);lamp.position.set(3,7,6);
  const edge=new T.DirectionalLight(0xb6caff,1.2);edge.position.set(-3,2,-4);
@@ -119,7 +118,7 @@ function portrait(canvas,hero,look){
   S.clear(subject);move=dress(subject,S,hero,look,item);
   bounds.setFromObject(subject,true).getCenter(center);project()
  }
- const clock=frameBudget({max:renderer.cpu?60:highRefreshCap(),...renderer.isUnity?ownPace:{floor:.625},software:renderer.cpu?120:0});
+ const clock=frameBudget({max:renderer.cpu?60:highRefreshCap(),floor:.625,software:renderer.cpu?120:0});
  let resolution=1;
  function resize(){
   resolution=clock.scale;
@@ -128,7 +127,6 @@ function portrait(canvas,hero,look){
  }
  function render(time){if(resolution!==clock.scale)resize();move(time);renderer.render(scene,cam)}
  function print(out){
-  if(renderer.isUnity){const board=document.createElement('canvas'),r=printer(renderer,board,out.width,out.height);r.render(scene,cam);r.dispose();out.getContext('2d').drawImage(board,0,0);return}
   try{
    renderer.setSize(out.width,out.height,false);
    renderer.render(scene,cam);

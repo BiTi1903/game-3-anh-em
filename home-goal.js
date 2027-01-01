@@ -1,6 +1,6 @@
 // The private house a player saves pearls for. The goal keeps the pet, its
 // island and the chosen place, so every step on another island leads back here.
-import {builds,furnitureCost,homeFor,islandSlots} from './farm.js?v=479ec333a6a6';
+import {builds,furnitureCost,homeFor,islandSlots} from './farm.js?v=1c9ee566f723';
 
 const houseOf=(f,pet)=>[...f.builds[homeFor(pet)]||[],...f.vault[homeFor(pet)]||[]].find(b=>!b.kind&&b.pet===pet);
 // Stars that a house on the island adds to every shift of its owner.

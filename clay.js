@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=479ec333a6a6';
-import {stuffs,stuffLook} from './clay-looks.js?v=479ec333a6a6';
+import * as T from './three.module.min.js?v=1c9ee566f723';
+import {stuffs,stuffLook} from './clay-looks.js?v=1c9ee566f723';
 
 // Soft scenery for the islands. Each piece is a smooth surface with painted
 // light in its vertex colours. Everything added to one lump is one draw call,
@@ -143,8 +143,7 @@ export function clay(quality=1,mapped=false,balls=false){
   g.translate(x,y,z);solid(g,color,m)
  }
  function hoop(x,y,z,r,t,color,m,flat=false,seg=24){
-  // A thin wire needs no round section.
-  surface(round(seg),t<.032?4:6,(u,v,o)=>{
+  surface(round(seg),6,(u,v,o)=>{
    const a=u*tau,b=v*tau,k=r+t*Math.cos(b);
    if(flat)o.set(x+k*Math.sin(a),y-t*Math.sin(b),z+k*Math.cos(a));
    else o.set(x+k*Math.cos(a),y+k*Math.sin(a),z-t*Math.sin(b))
@@ -172,39 +171,6 @@ export function clay(quality=1,mapped=false,balls=false){
    return near<.22&&!balls?c.lerp(dark,.62*(1-smooth(-.02,.22,near))):c
   },m,seg))
  }
- // Single leaves on the outside of a crown or a fir layer. Every leaf looks up at the
- // camera, which never goes round an island, so none is lost at the outline.
- const face=new T.Vector3(),along=new T.Vector3(),over=new T.Vector3(),turnedLeaf=new T.Matrix3();
- function leafAt(x,y,z,ox,oy,oz,size,turn,color,m){
-  const base=pos.length/3;
-  face.set(ox*.5,oy*.5+.55,oz*.4+.75).normalize();
-  // It points outwards and a little down, turned by its own angle.
-  along.set(ox+.5*Math.sin(turn),oy*.6-.35,oz+.5*Math.cos(turn));along.addScaledVector(face,-along.dot(face));if(along.lengthSq()<.01)along.set(1,0,0);along.normalize();
-  over.crossVectors(face,along);
-  if(m)turnedLeaf.getNormalMatrix(m);
-  [[-.25,0,0],[.42,.36,.1],[1,0,-.12],[.42,-.36,.1]].forEach(([a,b,c],i)=>{
-   p.set(x,y,z).addScaledVector(along,a*size).addScaledVector(over,b*size).addScaledVector(face,c*size);if(m)p.applyMatrix4(m);pos.push(p.x,p.y,p.z);
-   n.copy(face);if(m)n.applyMatrix3(turnedLeaf).normalize();nor.push(n.x,n.y,n.z);
-   const k=[.72,1,1.18,.92][i];rgb.push(Math.min(1,color.r*k),Math.min(1,color.g*k),Math.min(1,color.b*k))
-  });
-  idx.push(base,base+3,base+1,base+1,base+3,base+2)
- }
- const leafInk=new T.Color();
- function foliage(puffs,low,high,m){
-  let y0=1e9,y1=-1e9;for(const [,y,,r] of puffs){y0=Math.min(y0,y-r*.8);y1=Math.max(y1,y+r*.8)}
-  const a=tone(low),b=tone(high);
-  puffs.forEach(([x,y,z,r],i)=>{
-   const count=Math.min(84,Math.max(9,Math.round(25*(r/.33)**1.7))),size=Math.max(.05,Math.min(.17,.082+.115*r));
-   for(let k=0;k<count;k++){
-    const h=1-1.55*(k+.5)/count,q=Math.sqrt(1-h*h),w=k*2.39996+i,ox=q*Math.sin(w),oz=q*Math.cos(w);
-    if(oz<-.55&&h<.5)continue;
-    const lx=x+ox*r*.97,ly=y+h*r*.9,lz=z+oz*r*.97;
-    if(puffs.some(([c,d,e,s],j)=>j!==i&&Math.hypot(lx-c,(ly-d)/.92,lz-e)<s*.93))continue;
-    const own=(k*.618+i*.37)%1;leafInk.copy(a).lerp(b,Math.min(1,.12+.8*smooth(y0,y1,ly)+.34*own));
-    leafAt(lx,ly,lz,ox,h,oz,size*(.75+.5*own),w*3,leafInk,m)
-   }
-  })
- }
  // `look` names the material: true is a plain glow, and see clay-looks.js.
  function mesh(parent,look=false){
   if(!idx.length)return null;
@@ -215,5 +181,5 @@ export function clay(quality=1,mapped=false,balls=false){
   const m=new T.Mesh(g,clayLook(look===true?'glow':look||'clay'));
   parent.add(m);return m
  }
- return {surface,ball,lathe,tube,solid,plank,box,arch,hoop,skirt,crown,foliage,mesh}
+ return {surface,ball,lathe,tube,solid,plank,box,arch,hoop,skirt,crown,mesh}
 }

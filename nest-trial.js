@@ -1,8 +1,8 @@
 // A finish on trial. The home wears it at once, so that nobody buys a paper, a roof or a door from
 // a small picture. The plan, the score and the save never learn of it.
-import {openings} from './nest-data.js?v=479ec333a6a6';
-import {edge,sidesOf,storey,tally} from './nest-rules.js?v=479ec333a6a6';
-import {inWay,reach} from './nest-hands.js?v=479ec333a6a6';
+import {openings} from './nest-data.js?v=1c9ee566f723';
+import {edge,sidesOf,storey,tally} from './nest-rules.js?v=1c9ee566f723';
+import {inWay,reach} from './nest-hands.js?v=1c9ee566f723';
 
 export function nestTrial(app){
  const {ui,tone,toast,find,scope,touched,paints,usable,done,side,hint,drawer}=app;
@@ -72,8 +72,8 @@ export function nestTrial(app){
    set(w,'o',id);shows=['walls','items'];look={x:w.d?w.x:w.x+.5,z:w.d?w.z+.5:w.z,dist:11}
   }else{
    how=scope[k];spots=at||[startAt(k)].filter(Boolean);if(!spots.length&&!['out','all'].includes(how)){toast(k==='w'?'Tầng này chưa có tường để xem thử.':'Tầng này chưa có sàn để xem thử.');return}
-    for(const spot of spots.length?spots:[null])for(const [o,n] of reach(ui.home,ui.level,k,how,spot))set(o,n,id);
-    shows=[k==='w'?'paper':'tileSkin'];const room=how==='room'&&!at&&!owned&&roomInView(f);
+   for(const spot of spots.length?spots:[null])for(const [o,n] of reach(ui.home,ui.level,k,how,spot))set(o,n,id);
+   shows=[k==='w'?'walls':'floors'];const room=how==='room'&&!at&&!owned&&roomInView(f);
    if(room){const n=room.cells.length,mid=i=>room.cells.reduce((sum,c)=>sum+c[i]+.5,0)/n;look={x:mid(0),z:mid(1),dist:12+Math.sqrt(n)*2}}
   }
   if(!undo.length)return;

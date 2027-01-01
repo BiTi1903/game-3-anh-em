@@ -1,16 +1,13 @@
 // The ground of an island: its trees and houses, baked once and shown behind the pets.
 // Also the photo of the island and the plan under the building sheet.
-import * as T from './three.module.min.js?v=479ec333a6a6';
-import {group} from './models.js?v=479ec333a6a6';
-import {offscreen} from './preview-queue.js?v=479ec333a6a6';
-import {terrainPadding,terrainWindow} from './terrain-view.js?v=479ec333a6a6';
-import {buildIsland} from './pet-islands.js?v=479ec333a6a6';
-import {castLight,stuffLook,stuffs,taps} from './clay-looks.js?v=479ec333a6a6';
-import {locationOf} from './farm.js?v=479ec333a6a6';
-import {islandEffects} from './island-fx.js?v=479ec333a6a6';
-import {breeze} from './island-air.js?v=479ec333a6a6';
-import {readyModel} from './model-store.js?v=479ec333a6a6';
-import {printer} from './unity-view.js?v=479ec333a6a6';
+import * as T from './three.module.min.js?v=1c9ee566f723';
+import {group} from './models.js?v=1c9ee566f723';
+import {offscreen} from './preview-queue.js?v=1c9ee566f723';
+import {terrainPadding,terrainWindow} from './terrain-view.js?v=1c9ee566f723';
+import {buildIsland} from './pet-islands.js?v=1c9ee566f723';
+import {castLight,stuffLook,stuffs,taps} from './clay-looks.js?v=1c9ee566f723';
+import {islandEffects} from './island-fx.js?v=1c9ee566f723';
+import {readyModel} from './model-store.js?v=1c9ee566f723';
 
 export function islandGround(app){
  const {canvas,small,renderer,scene,camera,detail,actors,distant,terrainKit,view,pending,atlas}=app;
@@ -33,7 +30,7 @@ export function islandGround(app){
  // Ask the driver to compile the common material variants during map
  // idle time. No render or readback, and no rigs for unopened islands.
  function warm(){
-  if(renderer.cpu||renderer.isUnity||view.host)return;
+  if(renderer.cpu||view.host)return;
   const sample=new T.Group();
   const shapes=group(sample);
   distant.ball(shapes,0,0,0,1,1,1,0xffffff);
@@ -82,18 +79,14 @@ export function islandGround(app){
  }
  // The software renderer shares the preview worker. Keep only one request
  // in flight and reuse a padded bitmap across nearby care/zoom views.
- // The lowest level and devices without a graphics chip keep the painted sea.
- const alive=!renderer.cpu&&!small;
- const shadeInk=[0x14304a,0x0b3f5c,0x4a1c3c,0x140a48];
- const standing=()=>view.structures.map(item=>{const spot=locationOf(item);return {x:view.rx*spot.x,z:view.rz*spot.z}});
  function terrain(){
-  return view.world??=buildIsland(scene,terrainKit,view.area,view.rx,view.rz,+view.host.dataset.rank,atlas.image||{},!detail,readyModel(view.landFile),alive&&{share:detail?1:.55,stops:standing(),shade:app.shades?shadeInk[view.area]:0})
+  return view.world??=buildIsland(scene,terrainKit,view.area,view.rx,view.rz,+view.host.dataset.rank,atlas.image||{},!detail,readyModel(view.landFile))
  }
  // Sunlight and shaded corners are measured once for each island.
  const sharpness=small?1024:2048;
  function sunlight(){
   if(view.cast||renderer.cpu||!view.where)return;
-  view.cast=castLight(renderer,[terrain().island,view.where.land],view.rx,view.rz,sharpness,1,alive?view.area:undefined)
+  view.cast=castLight(renderer,[terrain().island,view.where.land],view.rx,view.rz,sharpness,1)
  }
  function showBitmap(){
   if(!view.bitmap)return false;
@@ -131,8 +124,6 @@ export function islandGround(app){
   if(!view.bakeLand||!view.rebuild)return;
   scenery(true);
   if(view.effects)view.effects.root.visible=false;
-  // No pet is drawn into this picture, so nothing throws a shadow in it.
-  const floor=view.world?.island.getObjectByName('catch');if(floor)floor.visible=false;
   const visible=[...actors.values()].filter(a=>a.root.visible);
   for(const {root} of visible)root.visible=false;
   try{
@@ -163,7 +154,6 @@ export function islandGround(app){
    }
    view.rebuild=false
   }finally{
-   if(floor)floor.visible=true;
    if(view.target){renderer.setRenderTarget(null);scene.background=view.target.texture}
    for(const {root} of visible)root.visible=true;
    scenery(false)
@@ -172,7 +162,6 @@ export function islandGround(app){
  let effectsKey;
  let entering=[];
  function liven(t,show){
-  breeze.value=t%3600;
   const rank=+view.host.dataset.rank,next=[view.area,rank,view.rx,view.rz].join('/');
   // They join once the island and its pets stand, never in the same frame.
   if(show&&!renderer.cpu&&next!==effectsKey&&!pending.length&&!view.host.hasAttribute('data-arriving')){
@@ -211,12 +200,6 @@ export function islandGround(app){
   view.terrainStep=saved?0:1;view.shorePainted=false;
   if(!saved)view.host.setAttribute('data-arriving','')
  }
- // The scene as a picture for the page. Unity keeps its own, so it is asked for the dots.
- function shot(cam,w,h){
-  if(!renderer.isUnity){renderer.render(scene,cam);return canvas}
-  const board=document.createElement('canvas'),print=printer(renderer,board,w,h);
-  print.render(scene,cam);print.dispose();return board
- }
  // Read pixels only on demand. Re-render in this same task because WebGL
  // may discard its drawing buffer as soon as the frame is presented.
  function photo(){
@@ -224,7 +207,8 @@ export function islandGround(app){
   const output=document.createElement('canvas'),ctx=output.getContext('2d');
   output.width=canvas.width;output.height=canvas.height;
   if(backdrop.isConnected)ctx.drawImage(backdrop,0,0,output.width,output.height);
-  ctx.drawImage(shot(camera,output.width,output.height),0,0,output.width,output.height);
+  renderer.render(scene,camera);
+  ctx.drawImage(canvas,0,0,output.width,output.height);
   view.dirty=true;app.wake();
   return output
  }
@@ -239,12 +223,12 @@ export function islandGround(app){
    const visible=[];
    for(const {root} of [...actors.values(),...view.effects?[view.effects]:[]])if(root.visible){visible.push(root);root.visible=false}
    try{
-    scenery(true);if(view.shadows)view.shadows.visible=false;
-    sheet.getContext('2d').drawImage(shot(top,sheet.width,sheet.height),0,0,sheet.width,sheet.height)
+    scenery(true);if(view.shadows)view.shadows.visible=false;renderer.render(scene,top);
+    sheet.getContext('2d').drawImage(canvas,0,0,sheet.width,sheet.height)
    }finally{
     scene.background=background;scenery(!view.bakeLand);for(const root of visible)root.visible=true;
     renderer.render(scene,camera);view.dirty=true
    }
   }
- return {alive,backdrop,clearLands,warm,scenery,reuseTerrain,terrain,sunlight,showBitmap,paintLand,landscape,liven,changeLand,photo,blueprint};
+ return {backdrop,clearLands,warm,scenery,reuseTerrain,terrain,sunlight,showBitmap,paintLand,landscape,liven,changeLand,photo,blueprint};
 }

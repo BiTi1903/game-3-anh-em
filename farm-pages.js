@@ -1,22 +1,21 @@
 // Which page is on screen: tabs, the way back and drawing the current page.
-import {brief,money} from './format.js?v=479ec333a6a6';
-import {serverNow} from './clock.js?v=479ec333a6a6';
-import {withIcons} from './resources.js?v=479ec333a6a6';
-import {gates,homeFor,pointsText,tasks,unlockedIsland} from './farm.js?v=479ec333a6a6';
-import {alignResidents,updateCare} from './resident-rail.js?v=479ec333a6a6';
-import {site} from './site.js?v=479ec333a6a6';
-import {places} from './places.js?v=479ec333a6a6';
-import {lockTool} from './play-guide.js?v=479ec333a6a6';
-import {isNear,lockText} from './journey.js?v=479ec333a6a6';
-import {doorPoints} from './door-needs.js?v=479ec333a6a6';
-import {mountMap} from './cloud-map.js?v=479ec333a6a6';
-import {mapSea} from './cloud-map-sea.js?v=479ec333a6a6';
-import {tabs} from './farm-shared.js?v=479ec333a6a6';
+import {brief,money} from './format.js?v=1c9ee566f723';
+import {serverNow} from './clock.js?v=1c9ee566f723';
+import {withIcons} from './resources.js?v=1c9ee566f723';
+import {gates,homeFor,pointsText,tasks,unlockedIsland} from './farm.js?v=1c9ee566f723';
+import {alignResidents,updateCare} from './resident-rail.js?v=1c9ee566f723';
+import {site} from './site.js?v=1c9ee566f723';
+import {places} from './places.js?v=1c9ee566f723';
+import {lockTool} from './play-guide.js?v=1c9ee566f723';
+import {isNear,lockText} from './journey.js?v=1c9ee566f723';
+import {doorPoints} from './door-needs.js?v=1c9ee566f723';
+import {mountMap} from './cloud-map.js?v=1c9ee566f723';
+import {tabs} from './farm-shared.js?v=1c9ee566f723';
 
 export function farmPages(app){
  const {
   ui,user,root,$,page,popup,exit,spot,pictures,rowsShown,owned,open,hasTrip,tabFeatures,unlocked,lockReason,beginner,firstHome,firstRun,view,fly,
-  mountGarden,restGarden,notice,closeTray,syncTray,garden,drawGarden,workshop,market,tabJob,fetchZone,mountIsland,cancelWarmup,warmMap,position,construction,
+  mountGarden,notice,closeTray,syncTray,garden,drawGarden,workshop,market,tabJob,fetchZone,mountIsland,cancelWarmup,warmMap,position,construction,
   careContent,nursery,quests,showPet,tick,focusResident
  }=app;
  function updateTabs(){
@@ -110,7 +109,7 @@ export function farmPages(app){
   $('header strong').textContent=ui.detail?'Xem Pet':atlas?places.pets:desk?tabs[ui.tab]:places.farm;
   updateTabs();
   page.classList.toggle('field',field);
-  if(!field){ui.tray=null;restGarden()}
+  if(!field)ui.tray=null;
   if(ui.detail)showPet();
   else{
    const content=[garden,workshop,market,nursery,quests][ui.tab]();
@@ -158,8 +157,6 @@ export function farmPages(app){
     warmMap()
    }
   }
-  const chart=page.querySelector('.skyChart');
-  if(chart)(ui.sea??=mapSea()).show(chart);else{ui.sea?.close();ui.sea=null}
   const filters=page.querySelector('.petFilters'),filter=filters?.children[ui.petFilter];
   // The chosen filter stays in sight after a tap and on the way back to the book.
   if(filter)filters.scrollLeft=filter.offsetLeft-filters.offsetLeft-(filters.clientWidth-filter.offsetWidth)/2;

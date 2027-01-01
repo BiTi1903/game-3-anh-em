@@ -1,13 +1,13 @@
 // The page over the home: its frame, the bar, the buttons for the view, the dock and the hint line.
-import {items,levels,isStair} from './nest-data.js?v=479ec333a6a6';
-import {riseOf} from './nest-rise.js?v=479ec333a6a6';
-import {judge,newJobs} from './nest-orders.js?v=479ec333a6a6';
-import * as view from './nest-view.js?v=479ec333a6a6';
-import {icon,money} from './nest-view.js?v=479ec333a6a6';
-import {nestScene} from './nest-scene.js?v=479ec333a6a6';
-import {outingHTML,outings} from './nest-outing.js?v=479ec333a6a6';
-import {lightsOf} from './nest-dusk.js?v=479ec333a6a6';
-import {guide as guideOf,guideHTML} from './nest-guide.js?v=479ec333a6a6';
+import {items,levels,isStair} from './nest-data.js?v=1c9ee566f723';
+import {riseOf} from './nest-rise.js?v=1c9ee566f723';
+import {judge,newJobs} from './nest-orders.js?v=1c9ee566f723';
+import * as view from './nest-view.js?v=1c9ee566f723';
+import {icon,money} from './nest-view.js?v=1c9ee566f723';
+import {nestScene} from './nest-scene.js?v=1c9ee566f723';
+import {outingHTML,outings} from './nest-outing.js?v=1c9ee566f723';
+import {lightsOf} from './nest-dusk.js?v=1c9ee566f723';
+import {guide as guideOf,guideHTML} from './nest-guide.js?v=1c9ee566f723';
 
 export const modes=[['walk','walk','Dạo chơi'],['deco','sofa','Trang trí'],['build','hammer','Xây nhà'],['paint','brush','Sơn sửa'],['jobs','mail','Đơn khách']];
 export const views={
@@ -38,19 +38,6 @@ export function nestPage(app){
  // panels that are closed, too.
  const spots=new Map();
  const nameOf=el=>{const q=Object.entries(el.dataset)[0];return q?'[data-'+q[0]+'="'+q[1]+'"]':''};
- // Choosing one card out of forty changes two of them: what stays the same is not drawn again.
- function renew(was,now){
-  const a=[...was.childNodes],b=[...now.childNodes];
-  if(a.length!==b.length||a.some((q,i)=>q.nodeName!==b[i].nodeName)){was.replaceChildren(...b);return}
-  a.forEach((q,i)=>{
-   const to=b[i];if(q.nodeType!==1){if(q.data!==to.data)q.data=to.data;return}
-   if(q.outerHTML===to.outerHTML)return;
-   if(/^(INPUT|CANVAS|svg)$/.test(q.nodeName)){q.replaceWith(to);return}
-   for(const {name} of [...q.attributes])if(!to.hasAttribute(name))q.removeAttribute(name);
-   for(const {name,value} of to.attributes)if(q.getAttribute(name)!==value)q.setAttribute(name,value);
-   renew(q,to)
-  })
- }
  // `keep` is a first button that stays as it is: one drawn anew under a finger or a
  // mouse that is already down never hears its click.
  function fill(el,html,keep=''){
@@ -58,7 +45,7 @@ export function nestPage(app){
   const at=document.activeElement,inside=el!==at&&el.contains(at),key=inside&&nameOf(at);
   for(const r of el.querySelectorAll('[data-row]'))spots.set(r.dataset.row,[r.scrollLeft,r.scrollTop]);
   const first=keep&&el.firstElementChild;
-  if(first){while(first.nextSibling)first.nextSibling.remove();first.insertAdjacentHTML('afterend',html)}else if(el.said&&html&&!keep){const next=document.createElement('div');next.innerHTML=html;renew(el,next)}else el.innerHTML=keep+html;
+  if(first){while(first.nextSibling)first.nextSibling.remove();first.insertAdjacentHTML('afterend',html)}else el.innerHTML=keep+html;
   el.said=html;
   for(const r of el.querySelectorAll('[data-row]')){const p=spots.get(r.dataset.row);if(p){r.scrollLeft=p[0];r.scrollTop=p[1]}}
   if(!inside)return;
@@ -103,9 +90,9 @@ export function nestPage(app){
  function side(){
   const v=ui.scene.view,edit=ui.mode!=='walk',names={cut:['wallcut','Cắt tường'],full:['wallfull','Đủ tường'],low:['walllow','Tường thấp']},b=(k,text,face,more='')=>'<button data-do="'+k+'" aria-label="'+text+'" title="'+text+'"'+more+'>'+face+'</button>';
   // Keep the floor switch handy. Fold the camera controls while building.
-  const cam=app.camera(),current=views[cam],blank=edit?'':app.blankAbove();
+  const cam=app.camera(),current=views[cam];
   const turns=edit?b('swing','Xoay góc nhìn',icon('swing'))+b('top','Nhìn từ trên xuống',icon('top'),' aria-pressed="'+(ui.scene.goal.pitch>1.4)+'"'):'',
-   floor=((edit||cam==='free')&&app.floorsSeen().length>1?b('floor','Đang xem '+app.streetFloor().toLowerCase()+(blank?'. Tầng trên còn trống, bấm để xây '+blank:'. Đổi tầng'),(app.streetFloor()==='Sân thượng'?icon('deck'):'<b>T'+(ui.scene.street+1)+'</b>')+(blank?'<small>Xây '+blank+'</small>':'')):''),viewsMenu=(!edit&&cam==='first'?'':b('walls',names[v.walls][1]+'. Đổi cách xem tường',icon(names[v.walls][0]))+(free()&&!vip()?'':b('out','Xem mái nhà',icon('roof'),' aria-pressed="'+v.out+'"')))+
+   floor=((edit||cam==='free')&&app.floorsSeen().length>1?b('floor','Đang xem '+app.streetFloor().toLowerCase()+'. Đổi tầng',app.streetFloor()==='Sân thượng'?icon('deck'):'<b>T'+(ui.scene.street+1)+'</b>'):''),viewsMenu=(!edit&&cam==='first'?'':b('walls',names[v.walls][1]+'. Đổi cách xem tường',icon(names[v.walls][0]))+(free()&&!vip()?'':b('out','Xem mái nhà',icon('roof'),' aria-pressed="'+v.out+'"')))+
     (edit?'':b('cam',current.name+'. Chuyển sang '+views[current.next].name,icon(current.icon),' data-view="'+cam+'" aria-pressed="'+(cam!=='free')+'"')+(app.equipped()?b('pets',ui.state.look.pets?'Pet đang đi theo. Cho Pet nghỉ':'Pet đang nghỉ. Gọi Pet đi theo',icon('paw'),' aria-pressed="'+ui.state.look.pets+'"'):''));
   const toggle=b('views',ui.open?'Thu gọn góc nhìn':'Thêm góc nhìn',icon('eye'),' aria-expanded="'+ui.open+'"');
   const buttons=ui.mode==='build'?floor+toggle+(ui.open?viewsMenu+turns:''):

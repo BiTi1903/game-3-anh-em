@@ -1,22 +1,21 @@
 // Đảo Mây: floors, pots and the dock under them.
-import {button,time} from './farm-controls.js?v=479ec333a6a6';
-import {paintPlots} from './garden-plots.js?v=479ec333a6a6';
-import {serverNow} from './clock.js?v=479ec333a6a6';
-import {amount as resource,withIcons} from './resources.js?v=479ec333a6a6';
-import {versus,versusRows} from './versus.js?v=479ec333a6a6';
+import {button,time} from './farm-controls.js?v=1c9ee566f723';
+import {paintPlots} from './garden-plots.js?v=1c9ee566f723';
+import {serverNow} from './clock.js?v=1c9ee566f723';
+import {amount as resource,withIcons} from './resources.js?v=1c9ee566f723';
+import {versus,versusRows} from './versus.js?v=1c9ee566f723';
 import {
  activePetSkill,boostLimit,boostsLeft,boostTargets,climate,crops,enough,expansionPlan,floors,gardenRank,gates,grow,harvestPlan,improveCost,oven,
  perkMinutes,perks,petWork,points,pointsText,potKey,quickHarvestMin,rare,recipes,rowOf,rowStart,seeding,speedups,tend,terraces,tierOf,tierRows,tiers
-} from './farm.js?v=479ec333a6a6';
-import {pinned} from './garden-guide.js?v=479ec333a6a6';
-import {gardenGestures} from './garden-view.js?v=479ec333a6a6';
-import {glyph} from './scene-ui.js?v=479ec333a6a6';
-import {landmark} from './orchard.js?v=479ec333a6a6';
-import {potStyle} from './planters.js?v=479ec333a6a6';
-import {art,farmIcon} from './farm-art.js?v=479ec333a6a6';
-import {comma,icon} from './farm-shared.js?v=479ec333a6a6';
-import {money} from './format.js?v=479ec333a6a6';
-import {unityPort} from './unity-view.js?v=479ec333a6a6';
+} from './farm.js?v=1c9ee566f723';
+import {pinned} from './garden-guide.js?v=1c9ee566f723';
+import {gardenGestures} from './garden-view.js?v=1c9ee566f723';
+import {glyph} from './scene-ui.js?v=1c9ee566f723';
+import {landmark} from './orchard.js?v=1c9ee566f723';
+import {potStyle} from './planters.js?v=1c9ee566f723';
+import {art,farmIcon} from './farm-art.js?v=1c9ee566f723';
+import {comma,icon} from './farm-shared.js?v=1c9ee566f723';
+import {money} from './format.js?v=1c9ee566f723';
 
 export function farmGarden(app){
  const {
@@ -26,23 +25,9 @@ export function farmGarden(app){
  function jump(i){const n=selectRow(i);app.render();fly(n)}
  // The pot that was tapped last, the one that shows its clock.
  let heldPot=-1;
- const updatePlots=(container,now=serverNow())=>{paintPlots(ui.f,container,now,heldPot);world?.sync()};
+ const updatePlots=(container,now=serverNow())=>paintPlots(ui.f,container,now,heldPot);
  const view=gardenGestures(root,()=>ui.f,(...a)=>app.execute(...a),tone,simple,updatePlots);
- const fly=view.fly;
- // In the Unity app the garden stands behind the buttons in 3D. The painted one stays on
- // screen until that is ready, and comes back if it cannot be opened.
- let world,asked=!unityPort();
- function mountGarden(){
-  view.mountGarden();world?.mount();
-  if(asked)return;
-  asked=true;
-  import('./garden-world.js?v=479ec333a6a6').then(({gardenWorld})=>{
-   if(ui.closed)return;
-   world=gardenWorld(root,()=>ui.f,()=>{world=null});
-   if(ui.tab===0&&!ui.detail){world.mount();fly(view.altitude,false)}else world.rest()
-  }).catch(e=>{console.error(e);root.classList.remove('world3d')})
- }
- const restGarden=()=>world?.rest(),closeGarden=()=>{world?.dispose();world=null};
+ const fly=view.fly,mountGarden=view.mountGarden;
  let boosting;
  function targetName({kind,id}){
   if(kind==='plot')return crops[ui.f.plots[id].crop].name+' · '+plotLabel(id);
@@ -257,5 +242,5 @@ export function farmGarden(app){
    return true
   }
  }
- return {jump,updatePlots,view,fly,mountGarden,restGarden,closeGarden,garden,drawGarden,starterTip,floorInfo,potInfo,refreshPlots,gardenTaps};
+ return {jump,updatePlots,view,fly,mountGarden,garden,drawGarden,starterTip,floorInfo,potInfo,refreshPlots,gardenTaps};
 }
