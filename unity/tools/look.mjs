@@ -6,7 +6,7 @@ import {join,resolve} from 'node:path';
 import {rules} from './bundle.mjs';
 import {homeSave,islesSave} from './home.mjs';
 
-const into=resolve(process.argv[2]||'unity/Look'),wanted=process.argv[3]?process.argv.slice(3):['soi-ngoc','soi-heo','soi-chau-cao','soi-chau-thap'],begin=save=>`{const late=${Date.parse('2026-06-10T03:00:00Z')}-Date.now(),real=Date.now.bind(Date);Date.now=()=>real()+late}
+const into=resolve(process.argv[2]||'unity/Look'),wanted=process.argv.slice(3),begin=save=>`{const late=${Date.parse('2026-06-10T03:00:00Z')}-Date.now(),real=Date.now.bind(Date);Date.now=()=>real()+late}
 localStorage.setItem('anh3.d1.local.v1',${JSON.stringify(JSON.stringify(save))});
 const told=setInterval(()=>{const l=find('#islandLoad');print('AT '+Math.round(__now()/1000)+' s, lobby '+!!find('#nest')+', '+(l?l.textContent.trim().slice(0,90):'open'))},5000);
 await until(()=>find('#nest')&&!find('#islandLoad'),240000);clearInterval(told);await wait(1500);
@@ -17,17 +17,6 @@ const isles=async(where,ms=3000)=>{await tap('#lobby [data-act=isles]');await wa
 const button=(q,text)=>[...document.querySelectorAll(q+' button')].filter(b=>b.textContent.trim().startsWith(text)&&shows(b)).at(-1);
 `;
 const steps={
- // Only on this branch, to find the cause of four faults.
- 'soi-heo':['412x915@2 ?may=1 300',homeSave(9),`await home();const s=nestUI.scene,base=Date.parse('2026-06-10T03:00:00Z');
-for(const [name,ms] of [['ngay',1403289],['dem',3321710],['ngay2',2042763]]){let at=base+ms;Date.now=()=>at;s.set({out:true});s.setAir({hour:'auto',sky:'auto',season:'auto'},{now:true});s.frameWhole();s.flush();
- await until(()=>s.rare.some(q=>q.kind==='dolphins'),20000,'dolphins');s.gaze('dolphins',()=>{});await wait(14000);await shot('heo-'+name+'-1');at+=1500;await wait(3500);await shot('heo-'+name+'-2');at+=1500;await wait(3500);await shot('heo-'+name+'-3');s.gaze('');await wait(5000)}`],
- 'soi-ngoc':['412x915@2 ?may=1 300',(h=>{const go=o=>{if(o&&typeof o==='object'){if(Array.isArray(o.r)&&'g' in o)o.g=11;Object.values(o).forEach(go)}};go(h);return h})(homeSave(10)),`await home();const s=nestUI.scene;s.set({out:false,walls:'cut'});s.cam='free';print('GROUND '+s.home?.ground);
-for(const sky of ['nang','tuyet']){await air('sang',sky,sky==='nang'?'ha':'dong');for(const z of [9,-1]){s.frameAll({x:0,z,dist:14,pitch:.4,yaw:.5,now:true});s.flush();await wait(1500);print('NEAR '+nestPen.near);await shot('ngoc-'+sky+(z>0?'-san':'-nha'))}}`],
- 'soi-bang':['412x915@2 ?may=1 300',homeSave(9,'phale'),`await home();const s=nestUI.scene,{hero}=s;await air('sang','nang','ha');s.set({out:false,walls:'cut'});s.cam='free';
-for(const dist of [12,24,32,44]){s.frameAll({x:0,z:-1,dist,pitch:.5,yaw:.5,now:true});s.flush();await wait(1500);print('NEAR '+dist+' '+nestPen.near);await shot('bang-'+dist)}
-s.frameAll({x:0,z:-1,dist:12,pitch:.5,yaw:.5,now:true});nestPen.rich=1;s.flush();await wait(1500);await shot('bang-12-vua');nestPen.rich=2;
-await air('sang','tuyet','dong');for(const yaw of [.5,1.3]){s.frameAll({x:0,z:5,dist:14,pitch:.45,yaw,now:true});s.flush();await wait(1500);await shot('tuyet-'+yaw)}`],
- ...Object.fromEntries([['cao','detail'],['vua','balanced'],['thap','speed']].map(([name,graphics])=>['soi-chau-'+name,['412x915@2 ?may=1 200',{...islesSave(),graphics,farm:{...islesSave().farm,harvests:9000,opened:5,plots:Array.from({length:15},(_,i)=>({crop:(i+10)%15,watered:i%3===1,ready:Date.parse('2026-06-10T02:00:00Z')+(i%3?5e6:0),start:Date.parse('2026-06-10T01:00:00Z')}))}},`await isles('farm',16000);await shot('chau-${name}-1');await tap('[data-farm=stepTier][data-index="1"]');await wait(1500);await tap('[data-farm=stepTier][data-index="1"]');await wait(1500);await tap('[data-farm=stepTier][data-index="1"]');await wait(2500);await shot('chau-${name}-4')`]])),
  nha:['412x915@2 ?may=1 600',homeSave(9),`await shot('sanh');await home();await shot('nha');
 await tap('[data-mode=deco]');await wait(700);await shot('trang-tri');await tap('[data-mode=build]');await wait(700);await shot('xay');await tap('[data-mode=walk]');await wait(500);
 await tap('[data-do=extras]');await wait(500);await shot('them');await shut();
