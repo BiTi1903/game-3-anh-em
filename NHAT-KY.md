@@ -2,6 +2,16 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 01/01/2027 · Giao diện Quần đảo đèn sao, giai đoạn 2 và 2B (PR 205)
+
+- **Bộ linh kiện chung** (`public/lantern.css`, nạp cuối cùng): cửa sổ giấy viền gỗ mật ong, đầu cửa sổ màu ngọc có ngôi sao, nút đóng tròn 48 px, nút chính vàng mật ong, nút phụ màu ngọc hoặc nhạt, nút hủy màu san hô, tab, thẻ, ô nhập, thông báo, thanh dưới. Thay phần nút cũ trong `moonlit.css`.
+- **Màu**: bộ mặc định `galaxy` trong `look.js` nay là Quần đảo đèn sao, bộ tím cũ vẫn chọn được trong admin với mã `violet`. Màu tím viết cứng trong các tệp CSS đổi sang ngọc, giấy và mực; màu phẩm chất của đồ giữ nguyên.
+- **Sửa kèm**: bảng chọn mái ở máy nhỏ và máy nằm ngang hiện được thẻ mái; thông báo không che tên và nút đóng của bảng Tổ Ấm; chạm đúp ở Tạp hóa từng đổi kim cương hai lần, nay chỉ một lần; Kho súng cũng chặn chạm đúp; Tạp hóa còn một nút vàng.
+- **Nhẹ hơn**: chọn một thẻ trong bảng Tổ Ấm chỉ vẽ lại phần thay đổi (`renew` trong `nest-page.js`). Kho tìm kiếm vẽ trước 24 thẻ thay vì 36. Mức đồ họa Thấp bỏ bóng và chuyển màu của thẻ.
+- **Đo trên Chromium không GPU, CPU chậm 4 lần, 390 x 844, trung vị trước và sau**: chọn màu sơn 56 và 42 ms, mở lại Kho 41 và 38 ms, lọc Kho 82 và 86 ms, đổi chế độ 80 và 69 ms. Một phiên đo, trước khi giảm còn 24 thẻ.
+- **UI Toolkit**: bản thử Kho đồ dựng được thành APK thử (commit `735cd6d`) nhưng phần đo lỗi trên máy giả lập Android, vì `Process.TotalProcessorTime` không chạy ở đó, nên chưa có số so sánh. Chưa chứng minh được lợi ích nên giữ Skia và đã gỡ bản thử khỏi nhánh.
+- **Chưa kiểm tra**: dừng kiểm thử theo yêu cầu của chủ game. Mới bấm thử 28 trên 67 màn, chưa chạy `check-nest.mjs`. Các sửa cuối (vùng chạm 48 px ở Tổ Ấm, mục khóa ở thanh dưới, Gửi chat trống, 24 thẻ) chưa xem bằng ảnh. Chưa thử trên Unity và điện thoại Android thật.
+
 ## 01/01/2027 · Giai đoạn 1B: tối ưu đổi mái lần đầu Tổ Ấm (`roofOnly`, cache theo dung lượng, dựng trước khi rảnh)
 
 - **Tách đường đổi mái nhanh `roofOnly`** (`public/nest-scene.js`):

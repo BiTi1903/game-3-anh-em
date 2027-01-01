@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
@@ -106,7 +105,7 @@ public sealed class App : MonoBehaviour
         if (test == null) Application.targetFrameRate = Phone.Quick(SystemInfo.processorCount >= 8 && SystemInfo.systemMemorySize > 5000 ? 120 : 60);
         edge = test == null ? Phone.Edge() : default;
         width = test?.w ?? Screen.width; height = test?.h ?? Screen.height; ratio = test?.ratio ?? Phone.Ratio(); tale = new Tale { app = this, keep = test != null ? test.keep : Phone.Keep() + "/game.keep", agent = $"Mozilla/5.0 (Linux; Android {Phone.Version()}; {SystemInfo.deviceModel}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36 Anh3Android/4.0.0 Anh3Unity/2" };
-        byte[] own = test == null ? Bag.Read("steps.js") : null; steps = own != null ? System.Text.Encoding.UTF8.GetString(own) : test?.steps; ended = false; if (steps != null && test == null) StartCoroutine(Ends());
+        byte[] own = test == null ? Bag.Read("steps.js") : null; steps = own != null ? System.Text.Encoding.UTF8.GetString(own) : test?.steps; ended = false;
         string live = System.Text.Encoding.UTF8.GetString(Bag.Read("app.json") ?? new byte[0]); string Part(string k) { var m = System.Text.RegularExpressions.Regex.Match(live, "\"" + k + "\"\\s*:\\s*\"([^\"]*)\""); return m.Success ? m.Groups[1].Value : ""; }
         string site = Part("site"), api = test?.api ?? Part("api"); words = $"{{\"site\":\"{site}\",\"api\":\"{api}\",\"search\":\"{test?.search ?? (steps != null ? "?may=1" : Phone.Link())}\",{Sizes()}}}"; string origin = new Uri(site).GetLeftPart(UriPartial.Authority);
         if (test == null && sound == null) sound = Mixer.On(gameObject);
@@ -115,18 +114,13 @@ public sealed class App : MonoBehaviour
     // A test says how large it is and what happens in it: `steps` runs before the game, see unity/desk/steps.js. A test
     // build for a phone has its steps in a file of the game, and tells the computer when to take a picture.
     public sealed class Test { public int w = 824, h = 1830; public float ratio = 2; public string search = "?may=1", keep, api = "http://127.0.0.1:9", steps; public Action<string> shot; }
-    Pilot pilot; public readonly Meter meter = new Meter(); bool freshly;
-    IEnumerator Ends() { var end = new WaitForEndOfFrame(); for (;;) { yield return end; meter.Frame(freshly); freshly = false; } }
     Test test; string steps; public volatile bool ended;
     public bool Calm => strokes.IsEmpty && !ordered && !painting && scenes.IsEmpty && said.IsEmpty && later.IsEmpty; volatile bool painting;
     void Driven(string[] q)
     {
         switch (q[0])
         {
-            case "desk-tell": { int kind = int.Parse(q[1]), who = int.Parse(q[2]); string w = string.Join("|", q, 3, q.Length - 3); if (kind == 6 && pilot != null) later.Enqueue(() => { string[] v = w.Split(','); var c = System.Globalization.CultureInfo.InvariantCulture; if (!pilot.Finger(int.Parse(v[0]), who, float.Parse(v[1], c), float.Parse(v[2], c))) page.Tell(6, who, w); }); else page.Tell(kind, who, w); break; }
-            // The trial of UI Toolkit (Pilot.cs), and how long each of the two takes.
-            case "desk-pilot": { string w = string.Join("|", q, 1, q.Length - 1); later.Enqueue(() => { if (pilot == null) { pilot = new GameObject("Pilot").AddComponent<Pilot>(); pilot.app = this; pilot.say = t => page.Run($"globalThis.pilotSaid('{t}')", "pilot.js", true); } if (w == "") pilot.Hide(); else if (w == "spots") Debug.Log("PILOT spots " + pilot.Spots()); else pilot.Show(w); }); break; }
-            case "desk-meter": { string w = q[1]; if (w == "told") strokes.Enqueue(() => meter.Told()); else later.Enqueue(() => { if (w == "end") meter.End(pilot); else meter.Begin(w); }); break; }
+            case "desk-tell": page.Tell(int.Parse(q[1]), int.Parse(q[2]), string.Join("|", q, 3, q.Length - 3)); break;
             case "desk-shot": if (test != null) test.shot(q[1]); else { Debug.Log("SHOT " + q[1]); Thread.Sleep(5000); } break;
             case "desk-size": later.Enqueue(() => Size(int.Parse(q[1]), int.Parse(q[2]), float.Parse(q[3], System.Globalization.CultureInfo.InvariantCulture))); break;
             case "desk-hand": Debug.Log($"HAND {q[1]} {(int)(float.Parse(q[2]) * ratio)} {(int)(float.Parse(q[3]) * ratio)} {string.Join(" ", q, 4, q.Length - 4)}"); break;
@@ -213,7 +207,6 @@ public sealed class App : MonoBehaviour
     // The squares that were painted go to the graphics chip, those nobody needs come back.
     void Take(Easel.Scene s)
     {
-        if (s.fresh.Count > 0) freshly = true;
         foreach (Easel.Fresh f in s.fresh)
         {
             var t = f.cell.shown as Texture2D; if (t == null) { t = tiles.Count > 0 ? tiles.Pop() : new Texture2D(Easel.Size, Easel.Size, GraphicsFormat.R8G8B8A8_UNorm, TextureCreationFlags.None) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave }; f.cell.shown = t; }

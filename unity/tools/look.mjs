@@ -85,46 +85,8 @@ const api='${JSON.parse(await readFile('production.json','utf8')).api}';
 try{const t=performance.now(),r=await fetch('https://biti1903.github.io/dao-bi-an/'),b=await r.text();print('secure '+r.status+' '+b.length+' letters in '+Math.round(performance.now()-t)+' ms')}catch(x){print('secure FAILED '+x)}
 const line=(url,kinds)=>new Promise(done=>{const w=new WebSocket(url,kinds),got=[];w.binaryType='arraybuffer';w.onopen=()=>{got.push('open '+w.protocol);w.send('xin chào');w.send(new Uint8Array([1,2,250]))};w.onmessage=e=>{got.push(typeof e.data==='string'?e.data:[...new Uint8Array(e.data)].join(' '));if(got.length===3)w.close(1000,'xong')};w.onclose=e=>done(got.join(', ')+' closed '+e.code+' '+e.reason);setTimeout(()=>done(got.join(', ')+' no end'),25000)});
 print('line '+await line('ws://localhost:8138/',['mot','hai']));print('secure line '+await line(api.replace('http','ws')+'/api/live/nest',['nest-v1']))`];
-// The trial of phase 2: the catalogue painted by Skia (a) and made with UI Toolkit (b, Assets/Pilot/Pilot.cs), on the same
-// pieces. V8 knows what a sieve or a press means for both, and hears of every press once.
-steps.kho=['412x915@2 ?may=1 600',{...homeSave(9),graphics:'speed'},`const meter=w=>__copy('desk-meter|'+w),pilot=w=>__copy('desk-pilot|'+w),many=${process.env.MANY||12};
-await home();await wait(5000);
-const {view,finding,pick}=nestKit;let waits=null,picked=0;const ui=nestUI;
-const rows=first=>{const o={...finding(),query:'',sieve:ui.sieve||'moi'},list=view.matches(o),{kind,job,...seen}=o,box=document.createElement('div');
- const cards=list.map(id=>{box.innerHTML=view.card(id,seen);const c=box.firstChild,t=c.querySelector('.nsThumb').style,[across,down]=t.backgroundSize.split(' ').map(v=>parseFloat(v)/100),[x,y]=t.backgroundPosition.split(' ').map(v=>parseFloat(v)/100);
-  return {id,name:c.querySelector('b').textContent,foot:[...c.querySelectorAll('.nsFoot small')].map(q=>q.textContent).join(' · '),own:c.querySelector('.nsOwn')?.textContent||'',sheet:/url\\(["']?([^"')]+)/.exec(t.backgroundImage)[1].replace(/^.*art\\//,'art/'),kind:c.classList.contains('gem')?2:c.classList.contains('fine')?1:0,across:Math.round(across),down:Math.round(down),at:Math.round(y*(down-1))*Math.round(across)+Math.round(x*(across-1)),shut:c.classList.contains('shut'),fresh:c.classList.contains('nsNew')}});
- return JSON.stringify({title:'Tất cả loại đồ',sieve:o.sieve,note:cards.length+' món',first,cards,sieves:['Tất cả','Đang có','Mua được','Chưa sở hữu','Mới mở'],sieveIds:['','co','mua','moi','cap']})};
-globalThis.pilotSaid=w=>{const [what,id]=w.split(' ');if(what==='sieve'){ui.sieve=id||'moi';pilot(rows(0))}else if(what==='close')pilot('');else if(what==='pick')picked++;waits?.(w);waits=null};
-const click=async(x,y)=>{const t=__now();tell(6,1,[1,x,y,t,'touch',20].join());await wait(60);tell(6,1,[3,x,y,__now(),'touch',20].join())};
-const swipe=async(x,y,dy)=>{const go=(w,y)=>tell(6,1,[w,x,y.toFixed(1),__now(),'touch',20].join());go(1,y);for(let i=1;i<=10;i++){await wait(16);go(2,y+dy*i/10)}go(3,y+dy)};
-const mark=()=>meter('told'),x0=innerWidth/2,y0=innerHeight*.6;
-// Both start from the same empty home. What is measured begins with the finger that goes down.
-const spot=q=>middle(find(q)),rounds=async(name,n,act,rest=900,back=null)=>{for(let i=0;i<n;i++){meter(name);await act(i);await wait(rest);meter('end');await wait(150);if(back){await back(i);await wait(500)}}};
-const sieveOf=['co','mua','moi','cap'];
-await wait(3000);print('PILOT start');
-// a: Skia. The word that the page has changed comes from the page itself.
-nestKit.after=mark;
-const openA=()=>{ui.query='';ui.sieve='moi';nestKit.openSheet('catalogue')};
-await rounds('a-open-cold',1,async()=>openA(),4000,async()=>nestKit.shut());
-await rounds('a-open',many,async()=>openA(),900,async()=>nestKit.shut());
-openA();await wait(2500);await shot('kho-a');
-await rounds('a-sieve',many,async i=>{const b=find('[data-sieve='+sieveOf[i%4]+']');await click(...middle(b))});
-ui.sieve='moi';openA();await wait(1500);await rounds('a-scroll',many,async i=>swipe(x0,y0,i%6<3?-380:380),1400);await shot('kho-a-cuon');nestKit.shut();await wait(800);
-// b: UI Toolkit.
-await rounds('b-open-cold',1,async()=>{ui.sieve='moi';pilot(rows(0))},4000,async()=>pilot(''));
-await rounds('b-open',many,async()=>{ui.sieve='moi';pilot(rows(0))},900,async()=>pilot(''));
-ui.sieve='moi';pilot(rows(0));await wait(2500);await shot('kho-b');pilot('spots');
-const ratio=innerWidth/412,sieveAt=i=>[innerWidth*(.1+.2*i),nestKit.headB];
-await wait(500);
-await rounds('b-sieve',many,async i=>{ui.sieve=sieveOf[i%4];await click(innerWidth*(.1+.2*(1+i%4)),innerHeight*.12+60+8+24)});
-ui.sieve='moi';pilot(rows(0));await wait(1500);await rounds('b-scroll',many,async i=>swipe(x0,y0,i%6<3?-380:380),1400);await shot('kho-b-cuon');
-// Two quick presses are two words at most, and nothing of them reaches the home below.
-const before=JSON.stringify(ui.home).length;picked=0;await click(innerWidth*.5,innerHeight*.6);await wait(400);print('PILOT picked '+picked+' after one press, home '+(before===JSON.stringify(ui.home).length?'untouched':'CHANGED'));pilot('');
-// Memory after opening and closing many times.
-for(const [name,open,close] of [['a',openA,()=>nestKit.shut()],['b',()=>{ui.sieve='moi';pilot(rows(0))},()=>pilot('')]]){for(let i=0;i<12;i++){open();await wait(450);close();await wait(250)}meter(name+'-after-12');await wait(1500);meter('end');await wait(200)}
-nestKit.after=null;print('PILOT end');await wait(1000)`];
 await rm(into,{recursive:true,force:true});await mkdir(into,{recursive:true});
-await rules(join(into,'main.js'),{change:{'nest-scene.js':[['cpu=!!renderer.cpu,low','cpu=!!(window.nestPen=renderer).cpu,low']],'nest-sheets.js':[['(el.querySelector(\'footer .go:enabled\')','window.nestKit?.after?.();(el.querySelector(\'footer .go:enabled\')'],['  ahead()\n }\n // What a notice','  ahead();window.nestKit?.after?.()\n }\n // What a notice'],['return {','window.nestKit={view,finding,openSheet,shut};return {']],'nest-page.js':[['ui.scene=nestScene(','window.nestUI=ui;ui.app=app;ui.scene=nestScene(']],'nest-visits.js':[['const calm=()=>','app.warp=warp;const calm=()=>']]}});
-await mkdir(join(into,'emulator'));await cp(join(into,'main.js'),join(into,'emulator/main.js'));await writeFile(join(into,'emulator/steps.js'),await words('kho'));
-for(const name of Object.keys(steps))if(name!=='emulator'&&name!=='kho'&&(!wanted.length||wanted.includes(name)))await writeFile(join(into,`steps-${name}.js`),await words(name));
+await rules(join(into,'main.js'),{change:{'nest-scene.js':[['cpu=!!renderer.cpu,low','cpu=!!(window.nestPen=renderer).cpu,low']],'nest-page.js':[['ui.scene=nestScene(','window.nestUI=ui;ui.app=app;ui.scene=nestScene(']],'nest-visits.js':[['const calm=()=>','app.warp=warp;const calm=()=>']]}});
+await mkdir(join(into,'emulator'));await cp(join(into,'main.js'),join(into,'emulator/main.js'));await writeFile(join(into,'emulator/steps.js'),await words('emulator'));
+for(const name of Object.keys(steps))if(name!=='emulator'&&(!wanted.length||wanted.includes(name)))await writeFile(join(into,`steps-${name}.js`),await words(name));
 process.exit(0);

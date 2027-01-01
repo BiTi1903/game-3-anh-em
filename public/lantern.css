@@ -46,6 +46,10 @@ body #tableGames .nest .nsDrawer{box-shadow:0 -2.5px 0 var(--wood)}
 }
 @container (orientation:portrait) and (max-height:640px){.nest[data-open=build] .nsDrawer:has(.nsList){max-height:54%;height:54%}}
 
+/* The round buttons over the scene are drawn 44 wide and answer 48 wide. */
+body #tableGames .nest :is(.nsHead,.nsSide,.nsBack)>button:not(.nsHome){position:relative}
+body #tableGames .nest :is(.nsHead,.nsSide,.nsBack)>button:not(.nsHome)::after{content:"";position:absolute;inset:-2px;border-radius:inherit}
+
 /* --- Buttons --- */
 /* The one thing to do now. */
 body #tableGames#tableGames .nest :is(button,a).go:not(.gem,:disabled),
@@ -141,3 +145,8 @@ body[data-graphics=speed] :is(dialog#modal[open],.nest .nsVeil:not([hidden]) .ns
  body :is(#lobby,#modal,#tableGames,#kitchen,#gate,#gameChat,#prizes) button:not(:disabled):active{scale:1;filter:brightness(.9)}
  body :is(dialog#modal[open],.nest .nsVeil:not([hidden]) .nsSheet,.nest .nsDrawer:not([hidden]),.famePanel,#gameChat,.carePanel){animation:none}
 }
+@media(max-width:360px){body #tableGames .nest .nsSheet>footer>.go:not(:only-child){flex:1.8;padding-inline:6px;font-size:15px}}
+/* A weak phone paints every card itself: one plain rim in place of a rim and a foot, flat faces in place of blends. */
+body[data-graphics=speed]{--card-edge:inset 0 0 0 1.5px var(--wood-soft);--quiet:var(--ui-soft);--quiet-edge:inset 0 -2.5px 0 var(--ui-soft-edge)}
+body[data-graphics=speed] #tableGames .nest .nsCard:is(.fine,.gem):not([aria-pressed=true]){box-shadow:inset 0 0 0 1.5px var(--wood-soft)}
+body #modal .skyFarm nav button:is([data-lock],[data-farm=reef]):not([aria-pressed=true]),body #tableGames .lagoon .bar button[data-lock]:not([aria-pressed=true]){background:none}

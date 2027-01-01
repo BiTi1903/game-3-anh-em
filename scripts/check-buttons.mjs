@@ -109,7 +109,7 @@ await Promise.all(Array.from({length:+CPUS},async()=>{for(let job;(job=jobs.shif
   s=await open(view,screens[name]);if(SHOTS)await s.p.screenshot({path:SHOTS+'/'+name+'-'+view+'.png'});
   Object.assign(row,await s.p.evaluate(survey));row.bad.push(...s.errors.map(e=>'lỗi: '+e))
  }catch(e){row.bad.push('không mở được: '+String(e.message).split('\n')[0].slice(0,160))}
- await s?.done();if(PRESS)await press(view,name,row)
+ await s?.done();if(PRESS){await press(view,name,row);if(LIST)writeFileSync(LIST,JSON.stringify(report,null,1))}
 }}));
 report.sort((a,b)=>names.indexOf(a.name)-names.indexOf(b.name));
 if(LIST)writeFileSync(LIST,JSON.stringify(report,null,1));

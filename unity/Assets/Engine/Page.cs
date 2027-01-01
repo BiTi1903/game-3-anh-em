@@ -106,8 +106,6 @@ public sealed unsafe partial class Page : IDisposable {
     /** Opens the game. `words` is what app.js `open` wants to know. */
     public void Open(string words) { door.Tell(2, 0, words, null); script.Run(host.File("main.js"), "main.js"); }
     public bool Run(string code, string name) => script.Run(code, name);
-    /** The same from another thread, in the order of everything else that happens. */
-    public void Run(string code, string name, bool soon) { inbox.Enqueue(() => script.Run(code, name)); bell.Set(); }
 
     static readonly ConcurrentBag<int[]> spare = new ConcurrentBag<int[]>();
     static int[] Words(ref Script.Call c, out int n) { var p = (int*)c.Bytes(0, out _); n = c.Int(1); int[] w = null; if (!spare.TryTake(out w) || w.Length < n) w = new int[Math.Max(n, 16384)]; System.Runtime.InteropServices.Marshal.Copy((IntPtr)p, w, 0, n); return w; }

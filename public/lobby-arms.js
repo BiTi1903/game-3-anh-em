@@ -53,6 +53,7 @@ export function lobbyArms(app){
    if(modal.open&&ui.mode==='map'&&ui.map===selected)preparePixel(selected,user,user.gunMods)
   })
  }
- function spend(price,callback){if(user.coins<price){tone('error');toast('Chưa đủ vàng. Hãy chơi thêm hoặc đổi kim cương trong ví.');return}user.coins-=price;callback();save();tone('upgrade');drawHeader();showMenu()}
+ let spent=-1e4;
+ function spend(price,callback){if(performance.now()-spent<400)return;if(user.coins<price){tone('error');toast('Chưa đủ vàng. Hãy chơi thêm hoặc đổi kim cương trong ví.');return}spent=performance.now();user.coins-=price;callback();save();tone('upgrade');drawHeader();showMenu()}
  return {gunModNames,guns,skins,maps,spend};
 }

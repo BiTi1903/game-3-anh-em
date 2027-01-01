@@ -53,8 +53,11 @@ export function lobbyPanels(app){
   if(canTopup())openMode(()=>import('./topup-shop.js'),m=>m.openTopup({user,panel,modal,toast,tone,cloud,exchange:trade,close}))
  }
  // `n` times the rate of the shop, as many as the player asked for at once.
+ // The window is drawn anew after each trade, so a finger that comes down twice would trade twice.
+ let traded=-1e4;
  function trade(n){
-  if(!Number.isSafeInteger(n)||n<1||user.gems<purse.trade*n)return false;
+  if(!Number.isSafeInteger(n)||n<1||user.gems<purse.trade*n||performance.now()-traded<400)return false;
+  traded=performance.now();
   user.gems-=purse.trade*n;user.coins+=purse.tradeGold*n;refresh();tone('exchange');return true
  }
  function wallet(){panel('Tạp hóa Đảo Bí Ẩn','<div class="balance">'+ic('coin')+fmt(user.coins)+ic('gem')+fmt(user.gems)+'</div><p>Nhận vàng sau mỗi trận và kiếm thêm kim cương từ nhiệm vụ hằng ngày.</p>'+act('dress',emblem(0)+' Thời trang','yellow primary')+(isOpen(user,'pets')&&reachesEggs(user.farm)?act('hatchery','<img class="eggIcon" alt="" src="art/mystery-egg.webp"> Trứng bí ẩn','light primary'):'')+(canTopup()?act('topup',ic('gem')+' Nạp kim cương','yellow primary'):'')+act('exchange',ic('gem')+purse.trade+' đổi '+ic('coin')+fmt(purse.tradeGold),'light primary','',user.gems<purse.trade)+(user.gems>=purse.trade*10?act('exchange',ic('gem')+fmt(purse.trade*10)+' đổi '+ic('coin')+fmt(purse.tradeGold*10),'light primary',10):'')+act('quests','Xem nhiệm vụ','light primary'),'wallet')}
