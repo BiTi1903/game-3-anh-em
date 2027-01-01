@@ -32,7 +32,7 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 - Bài test Tổ Ấm "A new owner picks a home" trượt vào hôm món theo mùa nằm ngay lối đi, đếm 1/5 thay vì 0/5.
 - Bài test Tổ Ấm "Nothing lies over a button" ở 568 x 320 và 360 x 780 có lúc trượt vì lời mời ngắm thú che cây đàn, tùy giờ chạy. "A cosy home grows" cũng có lúc trượt sẵn trên `main` vì cửa sổ mời lên cấp hiện đúng lúc bấm.
 - Bài test Tổ Ấm "The hearts on a card are the hearts the home wins" trượt sẵn trên `main` (beanbag).
-- Bài test Tổ Ấm "Night covers the whole photo" trượt sẵn trên `main` (ảnh tải về chưa lớn gấp đôi khung vẽ).
+- Bài test Tổ Ấm "Night covers the whole photo" trượt sẵn trên `main` (ảnh tải về chưa lớn gấp đôi khung vẽ). "A party is opened" và "Nothing lies over a button" cũng trượt sẵn vì nút đo được 42 px, cần 44.
 - Máy có tối đa 2 GB RAM: ba mái lớn nhất ở nhà cấp 15 vẫn phải dựng lại khi xem lại, vì bộ nhớ đệm mái giữ ở 24 MB.
 - Máy ảo dựng nhà Tổ Ấm vẫn có khung dài 93 đến 140 ms.
 - Tổ Ấm mất khoảng 4 giây để vào trên máy giả lập chậm 4 lần, có màn tải che.
