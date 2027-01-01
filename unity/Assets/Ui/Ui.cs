@@ -16,7 +16,7 @@ public sealed class Ui
     /** One screen. */
     public abstract class Face
     {
-        public Ui ui; public string name; public readonly VisualElement root = Kit.Box(); public bool open; public float board;
+        public Ui ui; public string name; public readonly VisualElement root = Make.Box(); public bool open; public float board;
         protected void Say(string what) => ui.Say(name, what);
         /** Puts the parts in place. Called again when the phone is turned. */
         public abstract void Lay(float w, float h, Phone.Room safe);
@@ -33,9 +33,9 @@ public sealed class Ui
 
     public Ui(App app)
     {
-        this.app = app; Kit.Open(); set = UnityEngine.Object.Instantiate(Resources.Load<PanelSettings>("UiPanel")); set.name = "Ui"; set.hideFlags = HideFlags.HideAndDontSave; set.clearColor = true; set.colorClearValue = Color.clear; set.forceGammaRendering = true; set.scaleMode = PanelScaleMode.ConstantPixelSize;
+        this.app = app; Make.Open(); set = UnityEngine.Object.Instantiate(Resources.Load<PanelSettings>("UiPanel")); set.name = "Ui"; set.hideFlags = HideFlags.HideAndDontSave; set.clearColor = true; set.colorClearValue = Color.clear; set.forceGammaRendering = true; set.scaleMode = PanelScaleMode.ConstantPixelSize;
         Fit(app.width, app.height, app.ratio); host = new GameObject("Ui") { hideFlags = HideFlags.HideAndDontSave }; host.SetActive(false); var page = host.AddComponent<UIDocument>(); page.panelSettings = set; host.SetActive(true);
-        tree = page.rootVisualElement; tree.pickingMode = PickingMode.Ignore; tree.style.flexGrow = 1; tree.style.unityFontDefinition = Kit.strong; tree.styleSheets.Add(Resources.Load<StyleSheet>("Ui/Ui")); panel = tree.panel;
+        tree = page.rootVisualElement; tree.pickingMode = PickingMode.Ignore; tree.style.flexGrow = 1; tree.style.unityFontDefinition = Make.strong; tree.styleSheets.Add(Resources.Load<StyleSheet>("Ui/Ui")); panel = tree.panel;
         // Unity would draw the sheet in every picture, wanted or not, and never in the editor at rest. So App says when: these are
         // the same steps Unity takes itself.
         const BindingFlags any = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance; Type t = typeof(UIDocument).Assembly.GetType("UnityEngine.UIElements.UIElementsRuntimeUtility"); T Of<T>(string n) where T : Delegate => (T)Delegate.CreateDelegate(typeof(T), t.GetMethod(n, any));

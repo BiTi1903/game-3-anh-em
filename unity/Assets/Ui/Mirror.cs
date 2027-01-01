@@ -108,13 +108,13 @@ public sealed class Mirror : Ui.Face
     static Color Hue(uint c, bool light, bool strong)
     {
         Color v = Skin.Hue(c | 0xFF000000); Color.RGBToHSV(v, out float h, out float s, out float l); bool plain = s < .3f || h > .6f && h < .86f || l < .25f || s < .5f && h < .16f;
-        if (plain) return Skin.Hue(light ? strong || l < .42f ? Kit.Ink : 0xFF6A4FA8 : strong ? Kit.Cream : Kit.Soft);
+        if (plain) return Skin.Hue(light ? strong || l < .42f ? Make.Ink : 0xFF6A4FA8 : strong ? Make.Cream : Make.Soft);
         return light ? Color.HSVToRGB(h, Mathf.Max(s, .75f), Mathf.Min(l, .58f)) : Color.HSVToRGB(h, Mathf.Min(s, .48f), 1);
     }
     // depth, kind, place, size, weight, colour, whether it is cut, words
     void Word(Part p, Node n, bool light)
     {
-        float size = N(n.f[6]), weight = N(n.f[7]); uint.TryParse(n.f[8], out uint c); bool tight = Tight(n), head = size >= 18.5f; Label l = Kit.Text(n.f[10], size, Kit.Ink, head ? Kit.title : weight >= 650 ? Kit.strong : Kit.words, tight ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter); l.At(0, 0, 0, 0); l.style.color = Hue(c, light, weight >= 750 || size >= 16);
+        float size = N(n.f[6]), weight = N(n.f[7]); uint.TryParse(n.f[8], out uint c); bool tight = Tight(n), head = size >= 18.5f; Label l = Make.Text(n.f[10], size, Make.Ink, head ? Make.title : weight >= 650 ? Make.strong : Make.words, tight ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter); l.At(0, 0, 0, 0); l.style.color = Hue(c, light, weight >= 750 || size >= 16);
         if (!light) l.style.textShadow = new TextShadow { offset = new Vector2(0, 1), blurRadius = 1.5f, color = new Color(.08f, .04f, .22f, .75f) }; if (tight) l.Dots(); else p.style.width = n.w + 28; p.Add(l);
     }
     void Sign(Part p, Node n, bool light) { Pics.Show(p, n.f[6], n.w, n.h); uint.TryParse(n.f[7], out uint c); if (c != 0) p.style.unityBackgroundImageTintColor = Hue(c, light, true); }
@@ -127,20 +127,20 @@ public sealed class Mirror : Ui.Face
     // depth, kind, place, name, size, whether it is being written in, what stands there, what it asks for
     void Written(Part p, Node n)
     {
-        VisualElement f = Kit.Field(new Kit.Line { key = n.f[6], value = n.f[9], hint = n.f[10], on = n.f[8] == "1" }, Say, n.h < 47); f.At(0, 0, 0, 0); p.Add(f);
+        VisualElement f = Make.Field(new Make.Line { key = n.f[6], value = n.f[9], hint = n.f[10], on = n.f[8] == "1" }, Say, n.h < 47); f.At(0, 0, 0, 0); p.Add(f);
     }
 
     // depth, kind, place, name, how far from 0 to 1
     void Slider(Part p, Node n)
     {
-        string key = n.f[6]; float at = N(n.f[7]); p.pickingMode = PickingMode.Position; var bar = new Kit.Bar(10); bar.At(4, n.h / 2 - 5, 4, h: 10); p.Add(bar); VisualElement knob = Kit.Box(); knob.style.position = Position.Absolute; knob.style.width = knob.style.height = 28; knob.style.top = n.h / 2 - 14; Skin.Under(knob, Skin.Cut(Skin.Gold, 13, 2)); p.Add(knob); bool held = false;
+        string key = n.f[6]; float at = N(n.f[7]); p.pickingMode = PickingMode.Position; var bar = new Make.Bar(10); bar.At(4, n.h / 2 - 5, 4, h: 10); p.Add(bar); VisualElement knob = Make.Box(); knob.style.position = Position.Absolute; knob.style.width = knob.style.height = 28; knob.style.top = n.h / 2 - 14; Skin.Under(knob, Skin.Cut(Skin.Gold, 13, 2)); p.Add(knob); bool held = false;
         void Set(float v) { at = Mathf.Clamp01(v); bar.Set(at); knob.style.left = at * (n.w - 28); } Set(at);
         void To(Vector2 o, bool end) { Set((o.x - 14) / (n.w - 28)); Say("value:" + key + ":" + at.ToString("0.###", CultureInfo.InvariantCulture) + ":" + (end ? "1" : "0")); }
         p.RegisterCallback<PointerDownEvent>(e => { held = true; p.CapturePointer(e.pointerId); To(e.localPosition, false); e.StopPropagation(); }); p.RegisterCallback<PointerMoveEvent>(e => { if (held) { To(e.localPosition, false); e.StopPropagation(); } }); p.RegisterCallback<PointerUpEvent>(e => { if (!held) return; held = false; p.ReleasePointer(e.pointerId); To(e.localPosition, true); });
     }
     void Tick(Part p, Node n)
     {
-        bool on = n.f[7] == "1"; p.name = n.f[6]; p.pickingMode = PickingMode.Position; p.AddToClassList("press"); p.AddManipulator(new Clickable(() => Say(p.name))); float z = Mathf.Min(26, Mathf.Max(20, n.h)); VisualElement box = Kit.Box().At(0, (n.h - z) / 2, w: z, h: z); box.style.alignItems = Align.Center; box.style.justifyContent = Justify.Center; Skin.Under(box, on ? Skin.Chosen : Skin.Well); if (on) Skin.Sign("tick", z * .75f, 0xFF4A2704).In(box); p.Add(box);
+        bool on = n.f[7] == "1"; p.name = n.f[6]; p.pickingMode = PickingMode.Position; p.AddToClassList("press"); p.AddManipulator(new Clickable(() => Say(p.name))); float z = Mathf.Min(26, Mathf.Max(20, n.h)); VisualElement box = Make.Box().At(0, (n.h - z) / 2, w: z, h: z); box.style.alignItems = Align.Center; box.style.justifyContent = Justify.Center; Skin.Under(box, on ? Skin.Chosen : Skin.Well); if (on) Skin.Sign("tick", z * .75f, 0xFF4A2704).In(box); p.Add(box);
     }
 
     // ---- a list that is pulled: only what is near the eye exists
@@ -151,7 +151,7 @@ public sealed class Mirror : Ui.Face
         Node n = p.node; float cw = N(n.f[7]), ch = N(n.f[8]); var ask = new Vector2(N(n.f[9]), N(n.f[10])); p.style.width = n.w; p.style.height = n.h; var l = p.userData as Long;
         if (l == null)
         {
-            l = new Long { view = Kit.Scroll(cw > n.w + 1 && ch <= n.h + 1), told = ask, asked = ask }; if (cw > n.w + 1 && ch > n.h + 1) l.view.mode = ScrollViewMode.VerticalAndHorizontal; p.userData = l; l.view.At(0, 0, 0, 0); p.Add(l.view); l.view.contentContainer.pickingMode = PickingMode.Position; Long me = l; Part on = p;
+            l = new Long { view = Make.Scroll(cw > n.w + 1 && ch <= n.h + 1), told = ask, asked = ask }; if (cw > n.w + 1 && ch > n.h + 1) l.view.mode = ScrollViewMode.VerticalAndHorizontal; p.userData = l; l.view.At(0, 0, 0, 0); p.Add(l.view); l.view.contentContainer.pickingMode = PickingMode.Position; Long me = l; Part on = p;
             void Moved(float v) { InSight(on, me); if (me.due) return; me.due = true; me.view.schedule.Execute(() => { me.due = false; Vector2 o = me.view.scrollOffset; if ((o - me.told).sqrMagnitude < .5f) return; me.told = o; Say("scroll:" + on.node.f[6] + ":" + S(o.x) + ":" + S(o.y)); }).StartingIn(140); }
             l.view.verticalScroller.valueChanged += Moved; l.view.horizontalScroller.valueChanged += Moved; if (ask != Vector2.zero) me.view.schedule.Execute(() => { me.view.scrollOffset = ask; InSight(on, me); }).StartingIn(30);
         }

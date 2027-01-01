@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 
 // The parts every screen is put together from. One look for all of them: see Skin.cs.
-public static class Kit
+public static class Make
 {
     public static FontDefinition words, strong, title;
     public static void Open() { if (words.font != null) return; words = FontDefinition.FromFont(Resources.Load<Font>("Ui/Words")); strong = FontDefinition.FromFont(Resources.Load<Font>("Ui/Strong")); title = FontDefinition.FromFont(Resources.Load<Font>("Ui/Title")); }
@@ -53,7 +53,7 @@ public static class Kit
     /** A window over the whole screen: title, way out and room for what belongs in it. */
     public static VisualElement Window(string title, Action<string> say, out VisualElement body)
     {
-        VisualElement w = Box("fromLow"); w.pickingMode = PickingMode.Position; Skin.Under(w, Skin.Glass); VisualElement head = Box(null, true).In(w); head.style.height = 54; head.style.flexShrink = 0; head.Pad(16); Label t = Text(title, 20, Cream, Kit.title, TextAnchor.MiddleLeft).Dots(); t.name = "title"; t.style.flexGrow = 1; t.In(head); Round("close", "close", say, 42).In(head);
+        VisualElement w = Box("fromLow"); w.pickingMode = PickingMode.Position; Skin.Under(w, Skin.Glass); VisualElement head = Box(null, true).In(w); head.style.height = 54; head.style.flexShrink = 0; head.Pad(16); Label t = Text(title, 20, Cream, Make.title, TextAnchor.MiddleLeft).Dots(); t.name = "title"; t.style.flexGrow = 1; t.In(head); Round("close", "close", say, 42).In(head);
         body = Box().In(w); body.style.flexGrow = 1; body.style.minHeight = 0; body.Pad(12, 0); body.style.paddingBottom = 14; return w;
     }
 

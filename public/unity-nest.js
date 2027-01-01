@@ -12,11 +12,12 @@ export function nativeNest(box){
    if(!box.querySelector('.nsView'))return false;
    if(laySheet(box))shown.whole();
    const guide=box.querySelector('.nsGuide');
-   cover(!!document.querySelector('dialog[open]')||!!guide&&!guide.hidden&&guide.getBoundingClientRect().width>0);return true
+   cover(!!document.querySelector('dialog[open],#gameChat:not([hidden])')||!!guide&&!guide.hidden&&guide.getBoundingClientRect().width>0);return true
   },
   press(what){if(what!=='veil')return false;box.querySelector('.nsVeil')?.click();return true}
  });
- const doors=new MutationObserver(shown.soon);doors.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+ // What opens over the home takes the fingers: a window, the chat.
+ const doors=new MutationObserver(list=>{if(list.some(m=>m.attributeName==='open'||m.target.id==='gameChat'))shown.soon()});doors.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open','hidden']});
  holdSheet('nest',true);
  return {stop(){doors.disconnect();page.classList.remove('inNest');shown.stop();cover(false);holdSheet('nest',false)}}
 }
