@@ -54,7 +54,7 @@ export function outings({box,scene,home,free,tone,toast,parked,returned,started,
   }
   if(!q){if(resting)panel.insertAdjacentHTML('beforeend','<div class="nsOut"><button class="go" data-out="off">'+icon('walk')+'<span>Đứng dậy</span></button></div>');return}
   panel.insertAdjacentHTML('beforeend',
-   '<div class="nsOut">'+(swimming()?'<button data-out="leap">'+icon('jump')+'<span>'+basins[q.it.id].leap[0]+'</span></button>':'')+(q.kind==='ride'?'<button data-out="horn">'+icon(rides[q.it.id].sit==='bike'||rides[q.it.id].sit==='kick'?'bell':'horn')+'<span>'+(rides[q.it.id].sit==='saddle'?'Gọi':'Bấm còi')+'</span></button>':canPlay(q.it?.id)?'<button data-out="songs">'+icon('music')+'<span>'+(freeOnly(q.it.id)?'Gõ trống':'Chọn bài')+'</span></button>':'')+'<button class="go" data-out="off">'+icon('walk')+'<span>'+(q.kind==='ride'?rides[q.it.id].fly?'Hạ xuống':rides[q.it.id].sit==='push'?'Buông xe':'Xuống xe':q.kind==='passenger'?'Xuống xe':q.a?.end||(q.a?.do==='soak'?'Bước ra':q.a?.do==='swim'?'Lên bờ':'Thôi chơi'))+'</span></button></div>')
+   '<div class="nsOut">'+(swimming()?'<button data-out="leap">'+icon('jump')+'<span>'+basins[q.it.id].leap[0]+'</span></button>':'')+(q.kind==='ride'?'<button data-out="horn">'+icon(rides[q.it.id].sit==='bike'||rides[q.it.id].sit==='kick'?'bell':'horn')+'<span>'+(rides[q.it.id].sit==='saddle'?'Gọi':'Bấm còi')+'</span></button>':canPlay(q.it?.id)?'<button data-out="songs">'+icon('music')+'<span>'+(freeOnly(q.it.id)?'Gõ trống':'Chọn bài')+'</span></button>':'')+'<button class="go" data-out="off">'+icon('walk')+'<span>'+(q.kind==='ride'?rides[q.it.id].fly?'Xuống xe':rides[q.it.id].sit==='push'?'Buông xe':'Xuống xe':q.kind==='passenger'?'Xuống xe':q.a?.end||(q.a?.do==='soak'?'Bước ra':q.a?.do==='swim'?'Lên bờ':'Thôi chơi'))+'</span></button></div>')
  }
  function use(it){
   if(it.side){near.hidden=true;offer=null;cross(it);return}
@@ -63,6 +63,7 @@ export function outings({box,scene,home,free,tone,toast,parked,returned,started,
    asked=null;   near.hidden=true;leaving=false;const r=rides[it.id];show();tone(r?startOf(it.id):'dress');
    const {dist,pitch}=scene.goal;view={dist,pitch,out:scene.view.out,cam:scene.cam};
    if(scene.playing?.kind==='ride')motor?.(false);
+   if(r?.fly&&scene.playing?.kind==='ride')toast('Xe đang chờ. Kéo cần lái hoặc chạm điểm đến để cất cánh.');
    if(r){low=!!scene.playing?.under;if(r.fly&&!low)scene.set({out:true});sight(r)}
    started(it);
    // From above the view comes down to the pool, and goes back afterwards.
@@ -72,7 +73,7 @@ export function outings({box,scene,home,free,tone,toast,parked,returned,started,
  function off(){
   if(!on()&&resting){scene.rise();tone('back');return}
   if(!on()||leaving||scene.crossing)return;leaving=true;if(riding()||swimming()){pull=null;pressed.clear()}tone('back');
-  if(riding()&&rides[scene.playing.it.id]?.fly)toast('Đang hạ xuống chỗ trống gần nhất.');
+  if(riding()&&scene.playing.launched)toast('Đang hạ xuống chỗ trống gần nhất.');
   scene.park(old=>{leaving=false;back();show();if(old&&parked(old)){asked={old,till:performance.now()+patience};show()}looked=0})
  }
  // Where the vehicle goes that was just left: back to its old place, or it stays.

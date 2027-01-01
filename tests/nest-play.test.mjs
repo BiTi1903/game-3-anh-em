@@ -44,7 +44,7 @@ test('A vehicle drives where the stick points, stops at a wall and is parked whe
 
 test('What flies crosses the wall and comes down in a clearing',()=>{
  const {home,hero,play}=yard(h=>{addItem(h,'helicopter',{x:0,z:3,r:0});for(let x=-6;x<6;x++)setWall(h,0,x,6,0,{o:0});for(let i=0;i<4;i++)addItem(h,'tree',{x:-3+i*2,z:-3})}),it=home.items[0];
- play.start(it);run(play,3);assert.ok(hero.y>3,'flies at '+hero.y);play.stick(0,-1);run(play,2);play.stick(0,0);
+ play.start(it);play.stick(0,-1);run(play,3);assert.ok(hero.y>3,'flies at '+hero.y);play.stick(0,-1);run(play,2);play.stick(0,0);
  let old=null;play.park(()=>{old=play.stop()});run(play,20);assert.ok(old,'has landed');
  const lot=lotOf(6);assert.ok(Math.abs(it.x)<lot.w/2&&Math.abs(it.z)<lot.d/2&&it.y===0);
  for(const o of home.items)if(o!==it)assert.ok(Math.hypot(o.x-it.x,o.z-it.z)>1,'stands clear of the trees')
@@ -165,3 +165,14 @@ test('Doors open for whoever gets in and out, exhaust fire dies when the car sta
  assert.equal(nestGems({nest:now},{nest:was}),items.novagt.gems);assert.equal(validNest({nest:now},{nest:was}),0);assert.ok(items.novagt.price>items.royallimo.price/2);
  try{applyNumbers({'nest.gems.novagt.gems':1500,'nest.items.panthergt.price':30000});assert.equal(items.novagt.gems,1500);assert.equal(items.panthergt.price,30000)}finally{applyNumbers({})}
 })
+
+test('Flying cars wait for passengers until the driver steers',()=>{
+ for(const id of ['auroragt','dragongt','novagt']){
+  const {home,play}=yard(h=>addItem(h,id,{x:0,z:3,r:0}));
+  assert.ok(play.start(home.items[0]),id);run(play,5);
+  assert.equal(play.now.alt,0);assert.equal(play.now.spool,0);
+  let left=false;play.park(()=>{play.stop();left=true});assert.ok(left);
+  play.start(home.items[0]);play.stick(0,-1);run(play,.4);play.stick(0,0);run(play,3);
+  assert.ok(play.now.alt>1,id)
+ }
+});

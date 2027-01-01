@@ -332,3 +332,11 @@ test('The dragon is whole on every device, and light enough for the weak ones',(
   assert.ok(faces<most,level+': '+faces)
  }
 });
+
+test('Even in winter the ground dries or thaws after precipitation stops',()=>{
+ for(const [sky,fall,ground] of [['mua','rain','wet'],['bao','snow','cover']]){
+  const at=u=>airMix({t:12,from:{sky,season:'dong'},to:{sky:'nang',season:'dong'},fading:{sky:u,season:1}});
+  assert.equal(at(.6)[fall],0);assert.equal(at(.6)[ground],1);
+  assert.ok(at(.8)[ground]>0&&at(.8)[ground]<1);assert.equal(at(1)[ground],0)
+ }
+});

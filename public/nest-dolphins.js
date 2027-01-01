@@ -14,9 +14,9 @@ const every=9,hop=19,rise=2.3,end=125;
 const B=(a,b,r,s,o)=>bone(0,a,b,r,s,{k:.2,...o});
 const bones=()=>[
  B([0,0,.95],[0,0,.1],.46,.56),B([0,0,.1],[0,.02,-.85],.56,.36),B([0,.02,-.85],[0,.08,-1.75],.36,.11),
- B([0,.13,1.12],[0,.13,1.12],.42,.42),B([0,-.10,1.42],[0,-.12,1.76],.17,.115,{k:.13,f:1.25}),B([0,.44,0],[0,.9,-.44],.22,.12,{k:.16,f:.8})
+ B([0,.13,1.12],[0,.13,1.12],.465,.465),B([0,-.10,1.42],[0,-.12,1.76],.18,.135,{k:.13,f:1.25}),B([0,.44,0],[0,.9,-.44],.22,.12,{k:.16,f:.8})
 ];
-const eye=[.425,.07,1.17,.15],star=[[.75,.18,.35,.34],[.35,.34,-.1,.12],[-.1,.12,-.5,.3],[-.5,.3,-.95,.1],[-.1,.12,.2,-.14]];
+const eye=[.46,.09,1.20,.17],star=[[.75,.18,.35,.34],[.35,.34,-.1,.12],[-.1,.12,-.5,.3],[-.5,.3,-.95,.1],[-.1,.12,.2,-.14]];
 function shape(low,far){
  const c=low?1.35:1,{pos,nor,ao,idx}=flesh(bones(),far?[.09*c,.09*c,.11*c]:[.054*c,.054*c,.066*c]),skin=[];for(const v of ao)skin.push(v,0);
  const add=(kind,draw)=>{const k=kit(47,low?.6:1);draw(k);const g=k.finish(false).solid,o=skin.length/2,n=g.attributes.position.count;for(const v of g.attributes.position.array)pos.push(v);for(const v of g.attributes.normal.array)nor.push(v);for(const i of g.index.array)idx.push(i+o);for(let i=0;i<n;i++)skin.push(1,kind);g.dispose()};
@@ -61,8 +61,12 @@ const sparkF=`uniform float uDay;varying float vA,vPick;void main(){vec2 q=gl_Po
 // A plain one for devices without a graphics chip.
 function plain(){
  const k=kit(47,.5),pink=0xff8fc4,pale=0xffe3f1;
- k.ball(0,0,.1,.5,.5,1.35,pink,10);k.ball(0,-.12,.2,.44,.42,1.15,pale,10);k.ball(0,.1,1.05,.42,.42,.45,pink,9);k.ball(0,-.1,1.55,.2,.12,.3,pale,7);k.rod(0,0,-.9,0,.08,-1.8,.3,pink,{top:.1,s:7});k.rod(0,.4,0,0,.95,-.45,.17,pink,{top:.02,s:4});
- for(const x of [-1,1]){k.rod(x*.35,-.25,.5,x*1.05,-.55,.05,.16,pink,{top:.03,s:5});k.rod(0,.08,-1.75,x*.8,.12,-2.2,.14,pink,{top:.03,s:5});k.ball(x*.41,.08,1.2,.06,.14,.14,0x1b1230,8);k.ball(x*.46,.13,1.25,.03,.05,.05,[0xffffff,'glow'],6)}
+ k.ball(0,0,.1,.5,.5,1.35,pink,10);k.ball(0,-.12,.2,.44,.42,1.15,pale,10);k.ball(0,.1,1.1,.47,.47,.49,pink,12);k.ball(0,-.1,1.55,.2,.12,.3,pale,7);k.rod(0,0,-.9,0,.08,-1.8,.3,pink,{top:.1,s:7});k.rod(0,.4,0,0,.95,-.45,.17,pink,{top:.02,s:4});
+ for(const x of [-1,1]){k.rod(x*.35,-.25,.5,x*1.05,-.55,.05,.16,pink,{top:.03,s:5});k.rod(0,.08,-1.75,x*.8,.12,-2.2,.14,pink,{top:.03,s:5});k.ball(x*.45,.09,1.2,.07,.16,.16,0x1b1230,8);k.ball(x*.51,.14,1.25,.03,.05,.05,[0xffffff ,'glow'],6);
+  k.ball(x*.45,-.08,1.05,.03,.06,.12,0xff568c,8);
+  k.rod(x*.2,-.1,1.55,x*.145,-.135,1.75,.014,0x90305b,{s:5});
+  k.rod(x*.145,-.135,1.75,0,-.135,1.85,.014,0x90305b,{s:5})
+ }
  return k.finish(false).solid
 }
 // add(object, order), within(place, radius): is it in the picture. All as in nest-marvels.js.
@@ -71,8 +75,8 @@ export function dolphins({low,cpu,time,day,add,within}){
  const p=new T.Vector3(),q=new T.Vector3(),w=new T.Vector3(),x=new T.Vector3(),y=new T.Vector3(),z=new T.Vector3(),up=new T.Vector3(0,1,0),M=new T.Matrix4(),g3=new T.Vector3();
  function* make(){
   if(cpu){const g=plain();for(let i=0;i<n;i++)calves.push(add(new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})),0));return}
-  const uniforms={uTime:time,uDay:day,uGas:{value:gas},uTone:tones([[.52,.16,.44],[1,.46,.76],[.80,.50,1],[1,.86,.96]]),uSign:signs(star),uSwirl:{value:new T.Vector2(-.45,.05)},uEye:{value:new T.Vector3(eye[2],eye[1],eye[3])},uFace:{value:[new T.Vector2(1.84,-.13),new T.Vector2(1.1,-.2),new T.Vector2(0,-9)]}};
-  const defines={SIGNS:star.length,SPAN:'1.',FACE:1,BELLY:'.30',CHEEK:'vec2(-.75,-1.25)'};if(!low)defines.FINE=1;
+  const uniforms={uTime:time,uDay:day,uGas:{value:gas},uTone:tones([[.52,.16,.44],[1,.46,.76],[.80,.50,1],[1,.86,.96]]),uSign:signs(star),uSwirl:{value:new T.Vector2(-.45,.05)},uEye:{value:new T.Vector3(eye[2],eye[1],eye[3])},uFace:{value:[new T.Vector2(1.84,-.13),new T.Vector2(1.17,-.117),new T.Vector2(0,-9)]}};
+  const defines={SIGNS:star.length,SPAN:'1.',FACE:1,BELLY:'.30',CHEEK:'vec2(-.58,-1.02)'};if(!low)defines.FINE=1;
   const solid=new T.ShaderMaterial({defines,side:T.DoubleSide,fog:false,toneMapped:false,vertexShader:bodyV,fragmentShader:skinF,uniforms});
   const born=(g,m,order)=>{const beast=new T.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(T.DynamicDrawUsage);g.setAttribute('beast',beast);const o=add(new T.InstancedMesh(g,m,n),order);o.frustumCulled=false;o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.count=0;o.beast=beast;kinds.push(o);return o};
   const near=shape(low,false),again=new T.BufferGeometry();for(const a of ['position','normal','skin'])again.setAttribute(a,near.attributes[a]);again.setIndex(near.index);yield;

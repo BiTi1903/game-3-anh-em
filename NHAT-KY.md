@@ -2,6 +2,10 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 01/01/2027 · Xe bay, thời tiết và cá heo (main)
+
+Xe bay đợi thao tác lái hoặc chọn điểm đến. Khi trời tạnh, tuyết và nước trên sân tự biến mất dần. Chỉnh mặt cá heo cả ở chế độ nhẹ. Chưa thử trên điện thoại thật hoặc với hai tài khoản cùng lên xe.
+
 ## 01/01/2027 · Vách kính (main)
 
 Xây tường kính hai mặt theo mét, thêm bốn mẫu homestay. Vách cũ vẫn giữ dữ liệu gốc. Chưa thử trên điện thoại thật.
