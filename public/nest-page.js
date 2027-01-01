@@ -38,6 +38,19 @@ export function nestPage(app){
  // panels that are closed, too.
  const spots=new Map();
  const nameOf=el=>{const q=Object.entries(el.dataset)[0];return q?'[data-'+q[0]+'="'+q[1]+'"]':''};
+ // Choosing one card out of forty changes two of them: what stays the same is not drawn again.
+ function renew(was,now){
+  const a=[...was.childNodes],b=[...now.childNodes];
+  if(a.length!==b.length||a.some((q,i)=>q.nodeName!==b[i].nodeName)){was.replaceChildren(...b);return}
+  a.forEach((q,i)=>{
+   const to=b[i];if(q.nodeType!==1){if(q.data!==to.data)q.data=to.data;return}
+   if(q.outerHTML===to.outerHTML)return;
+   if(/^(INPUT|CANVAS|svg)$/.test(q.nodeName)){q.replaceWith(to);return}
+   for(const {name} of [...q.attributes])if(!to.hasAttribute(name))q.removeAttribute(name);
+   for(const {name,value} of to.attributes)if(q.getAttribute(name)!==value)q.setAttribute(name,value);
+   renew(q,to)
+  })
+ }
  // `keep` is a first button that stays as it is: one drawn anew under a finger or a
  // mouse that is already down never hears its click.
  function fill(el,html,keep=''){
@@ -45,7 +58,7 @@ export function nestPage(app){
   const at=document.activeElement,inside=el!==at&&el.contains(at),key=inside&&nameOf(at);
   for(const r of el.querySelectorAll('[data-row]'))spots.set(r.dataset.row,[r.scrollLeft,r.scrollTop]);
   const first=keep&&el.firstElementChild;
-  if(first){while(first.nextSibling)first.nextSibling.remove();first.insertAdjacentHTML('afterend',html)}else el.innerHTML=keep+html;
+  if(first){while(first.nextSibling)first.nextSibling.remove();first.insertAdjacentHTML('afterend',html)}else if(el.said&&html&&!keep){const next=document.createElement('div');next.innerHTML=html;renew(el,next)}else el.innerHTML=keep+html;
   el.said=html;
   for(const r of el.querySelectorAll('[data-row]')){const p=spots.get(r.dataset.row);if(p){r.scrollLeft=p[0];r.scrollTop=p[1]}}
   if(!inside)return;

@@ -1,0 +1,143 @@
+/* Quần đảo đèn sao: the one set of parts that every screen shares, loaded last. Paper and honey wood for
+   what is read, jade for where you are, honey gold for the one thing to do now, coral for what cannot be undone.
+   Where a part stands and how wide it is stays with the screen that owns it. Here is only what it is made of.
+   The colours follow the set of the owner (theme.css, look.js). */
+:root{
+ --paper2:#fff4dc;--wood:#c98a4b;--wood-soft:#e6cfa6;--coral:#b7423a;
+ --honey:linear-gradient(color-mix(in srgb,var(--ui-go) 48%,#fff6d2),var(--ui-go) 46%,color-mix(in srgb,var(--ui-go) 84%,#dc7a22));
+ --honey-edge:inset 0 1.5px 0 #fffbe6,inset 0 0 0 1.5px #f2bf57,0 3px 0 #9b5a1e;
+ --jade:linear-gradient(color-mix(in srgb,var(--ui-bar) 84%,#fff),var(--ui-bar) 52%,var(--ui-bar-deep));
+ --jade-edge:inset 0 1.5px 0 #ffffff40,inset 0 0 0 1.5px color-mix(in srgb,var(--ui-bar) 70%,#fff),0 3px 0 color-mix(in srgb,var(--ui-bar-deep) 62%,#000);
+ --quiet:linear-gradient(#fffdf6,var(--ui-soft));
+ --quiet-edge:inset 0 1.5px 0 #fff,inset 0 0 0 1.5px var(--ui-soft-edge),0 2.5px 0 color-mix(in srgb,var(--ui-soft-edge) 78%,var(--ui-bar));
+ --card-edge:inset 0 0 0 1.5px var(--wood-soft),0 2.5px 0 var(--wood-soft);
+ --star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M13 0Q14.6 11.4 26 13 14.6 14.6 13 26 11.4 14.6 0 13 11.4 11.4 13 0Z' fill='%23ffc968'/%3E%3C/svg%3E")
+}
+
+/* --- Pressing. The face alone gives way, and nothing beside it moves. --- */
+body :is(#lobby,#modal,#tableGames,#kitchen,#gate,#gameChat,#prizes) button:not(:disabled){transition:scale 110ms cubic-bezier(.22,1.35,.36,1),filter 90ms ease-out}
+body :is(#lobby,#modal,#tableGames,#kitchen,#gate,#gameChat,#prizes) button:not(:disabled):active{scale:.97;filter:brightness(.95);transition-duration:70ms}
+body :is(#lobby,#modal,#tableGames) button svg{stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+/* Waiting: it keeps its size and takes no second press. */
+body button[aria-busy=true]{pointer-events:none;filter:saturate(.7) brightness(.94)}
+
+/* --- Sheets and windows: paper in a rim of honey wood, a jade head with a star --- */
+.nest{--sheet:#fffaec}
+body dialog#modal[open]:not(.farmView,.islandView,.custom10,.fullScreen){box-shadow:0 0 0 2.5px var(--wood),0 10px 24px #0b18268c}
+body #modal:not(.farmView,.custom10) .modal-head,body #prizes .prizeHeader,body .gameWindow .modal-head{border-bottom:3px solid var(--wood)}
+body #tableGames .nest .nsSheet{box-shadow:0 -2.5px 0 var(--wood);background:var(--sheet)}
+body #tableGames .nest .nsSheet>header{min-height:58px;padding:5px 7px 5px 16px;background:var(--ui-fill);border-bottom:3px solid var(--wood);border-radius:22px 22px 0 0}
+body #tableGames .nest .nsSheet>header h2{color:var(--paper2);letter-spacing:.1px}
+body #tableGames .nest .nsSheet>header h2::before,body #modal:not(.farmView,.custom10,.islesView) .modal-head h2::before{content:"";display:inline-block;width:15px;height:15px;margin-right:8px;vertical-align:-1px;background:var(--star) center/contain no-repeat}
+body #tableGames .nest .nsSheet>.nsBody{padding-top:14px}
+body #tableGames .nest .nsSheet>footer{border-top:2px solid var(--wood-soft);background:#fff6e0}
+@media(max-width:360px){body #modal:not(.farmView,.custom10,.islesView) .modal-head h2{font-size:19px;line-height:1.2}body #modal:not(.farmView,.custom10) .modal-head h2::before{content:none}}
+/* The way out looks the same everywhere and never like a warning. */
+body #modal#modal:not(.islesView) .modal-head .exit,body #prizes .prizeHeader .exit,body .gameWindow .modal-head button.exit,body #tableGames .nest .nsSheet>header button{
+ width:48px;height:48px;min-width:48px;min-height:48px;padding:0;border:0;border-radius:50%;background:radial-gradient(circle at 50% 30%,#fffdf4,#ffeecb);color:var(--ui-text);
+ box-shadow:inset 0 0 0 1.5px #f2d79d,0 2.5px 0 #0000003d
+}
+
+body #tableGames .nest .nsDrawer{box-shadow:0 -2.5px 0 var(--wood)}
+/* A short screen gives its room to the cards: the two doors wait under the first tool. */
+@container ((orientation:landscape) and (max-height:430px)) or ((orientation:portrait) and (max-height:640px)){
+ .nest[data-open=build] .nsDrawer:has(.nsList):has(.nsKit [aria-pressed=true]:not([data-tab=room])) .nsDoors{display:none}
+ .nest[data-open=build] .nsDrawer:has(.nsList):has(.nsKit [aria-pressed=true]:not([data-tab=room])) .nsBlueprint p{display:none}
+}
+@container (orientation:portrait) and (max-height:640px){.nest[data-open=build] .nsDrawer:has(.nsList){max-height:54%;height:54%}}
+
+/* --- Buttons --- */
+/* The one thing to do now. */
+body #tableGames#tableGames .nest :is(button,a).go:not(.gem,:disabled),
+body #modal#modal :is(button,a):is(.yellow,.gold,.go,.sun):not(:disabled),
+body #modal#modal .pan3 button.go,
+body #tableGames#tableGames .lagoon button:is(.gold,.go,[data-reef=polishNow]):not(:disabled),
+body #tableGames#tableGames .lagoon dialog .pairCard [data-reef=breed]:enabled,
+body #tableGames#tableGames .guard button:is(.gold,.go,.yellow):not(:disabled),
+body .gameWindow .body button.yellow:enabled,
+body #lobby :is(#map,#play:not([data-act=create],[data-act=wait])),
+body #modal#modal.custom10 .wardBuy button:last-child:not(:disabled),
+body #gate#gate .sheet button.sun:not(:disabled){
+ border:0;background:var(--honey);color:var(--ui-go-ink);text-shadow:none;box-shadow:var(--honey-edge)
+}
+body #tableGames .guard .gdGo:not(:disabled){background:var(--honey);box-shadow:var(--honey-edge)}
+body #gate#gate .gateLinks #installGame{color:#ffe2a6}
+/* Anything else that can be done. */
+body #tableGames .nest .nsSheet :is(.nsBody,footer) button:not(.go,.nsCard,.bad,.danger,:disabled,[aria-pressed]),
+body #modal#modal .body button.light:not(:disabled,[aria-pressed=true]),
+body #modal#modal .skyFarm .farmTools button:not(.gold,:disabled,[aria-pressed=true]){box-shadow:var(--quiet-edge)}
+body #modal#modal .body button.light:not(:disabled,[aria-pressed=true]){border:0;background:var(--quiet);color:var(--ui-text)}
+/* A jade face: where to go from here. */
+body #modal#modal:not(.farmView) .body button.blue:not(:disabled,[aria-pressed]){border:0;background:var(--jade);color:var(--ui-on);box-shadow:var(--jade-edge)}
+body #tableGames#tableGames .nest .nsActs [data-tool=done]:not(:disabled){background:var(--honey);color:var(--ui-go-ink);box-shadow:var(--honey-edge)}
+body #tableGames .nest .nsActs button:not(.go,.bad,:disabled,[data-tool=done]){box-shadow:var(--quiet-edge)}
+body #modal .skinTools button{min-height:44px}
+body #lobby #plazaChat .plazaForm [data-album],body #gameChat form [data-album]{min-height:44px;height:44px}
+/* What gives something up. It always asks once more, and its picture says so too. */
+body :is(#tableGames#tableGames .nest,#tableGames#tableGames .lagoon,#modal#modal) button:is(.danger,.bad,.red):not(:disabled){
+ border:0;background:linear-gradient(#cf5f52,var(--coral) 60%,#9d342d);color:#fff8f2;box-shadow:inset 0 1.5px 0 #ffffff47,inset 0 0 0 1.5px #d9786b,0 3px 0 #6f211c
+}
+/* Not yet: paler and flat, and still easy to read. */
+body :is(#tableGames#tableGames .nest,#tableGames#tableGames .lagoon,#modal#modal) button:disabled{box-shadow:inset 0 0 0 1.5px #19284124}
+
+/* --- The bar at the bottom: night over the islands, and a honey lantern where you are --- */
+body #tableGames .nest .nsDock{box-shadow:inset 0 2.5px 0 var(--wood)}
+body #tableGames#tableGames .nest .nsDock button[aria-pressed=true],body #modal#modal .skyFarm nav button[aria-pressed=true],body #tableGames#tableGames .lagoon .bar button[aria-pressed=true]{
+ background:var(--honey);color:var(--ui-go-ink);box-shadow:inset 0 1.5px 0 #fffbe6,inset 0 0 0 1.5px #f2bf57,0 0 14px #ffc9686b
+}
+body #modal#modal .skyFarm nav,body #tableGames#tableGames .lagoon .bar{box-shadow:inset 0 0 0 1.5px #ffe0a34d,0 0 0 2px var(--wood),0 6px 16px #0b18264d}
+
+/* --- Tabs: a jade pill with a honey foot --- */
+body #tableGames .nest .nsTabs{gap:5px;padding-block:5px}
+body #tableGames#tableGames .nest .nsTabs button,
+body #modal#modal .skyFarm :is(.nurseryTabs,.segments,.profileNav) button:not(:disabled),
+body #tableGames#tableGames .lagoon :is(.reefTabs,.reefShelves) button:not(:disabled),
+body #tableGames#tableGames .guard .gdTabs button:not(:disabled){border:0;border-radius:13px;background:none;color:var(--ui-text);box-shadow:none}
+body #tableGames#tableGames .nest .nsTabs button[data-tab][aria-pressed=true],
+body #tableGames#tableGames .nest .nsSieves button[aria-pressed=true],
+body #modal#modal .skyFarm :is(.nurseryTabs,.segments,.profileNav) button:is([aria-pressed=true],.gold):not(:disabled),
+body #tableGames#tableGames .lagoon :is(.reefTabs,.reefShelves) button[aria-pressed=true],
+body #tableGames#tableGames .guard .gdTabs button[aria-pressed=true]{background:var(--jade);color:var(--ui-on);box-shadow:inset 0 -3.5px 0 var(--ui-go)}
+body #modal#modal .skyFarm :is(.nurseryTabs,.segments),body #tableGames#tableGames .lagoon .reefTabs{gap:3px;padding:4px;border-radius:17px;background:var(--ui-soft);box-shadow:inset 0 0 0 1.5px var(--ui-soft-edge)}
+
+/* --- Choices that stay pressed --- */
+body #modal#modal :is(.preferences,.hqSet,.switches) button[aria-pressed=true]{border:0;background:var(--jade);color:var(--ui-on);box-shadow:var(--jade-edge)}
+
+/* --- Cards: paper on a wooden foot. The chosen one is mint with a jade ring. --- */
+body #tableGames .nest .nsCard{border-radius:16px;background:#fffdf6;box-shadow:var(--card-edge)}
+body #tableGames .nest .nsCard.fine{background:linear-gradient(#fffaf0,#ffeec4);box-shadow:inset 0 0 0 1.5px #ecc877,0 2.5px 0 #d9ab52}
+body #tableGames .nest .nsCard.gem{background:linear-gradient(160deg,#fbfeff,#dcecff 55%,#e6f6f2);box-shadow:inset 0 0 0 1.5px #a5cdea,0 2.5px 0 #86b4d6}
+body #tableGames .nest .nsCard.shut{background:#efe9da;box-shadow:inset 0 0 0 1.5px #d9cfb6}
+body #tableGames#tableGames .nest .nsCard[aria-pressed=true]{background:var(--ui-chosen);box-shadow:inset 0 0 0 3px var(--ui-line),0 2.5px 0 var(--ui-line)}
+body #tableGames .nest .nsSheet .nsAlls button{border:0;border-radius:16px;background:#fffdf6;color:var(--ui-text);box-shadow:var(--card-edge)}
+body #tableGames .nest .nsOwn{background:var(--ui-bar);color:var(--ui-on)}
+
+/* Rows and parts that are only read: warm paper, so that mint always means chosen. */
+body #modal .questList .row,body #modal .preferences section,body #modal .growthTrack,body .legend>li,body .versus figure:not(.next),body .versusRows>li{background:#fff6e1;border-color:var(--wood-soft)}
+body #modal .questList .row:has([data-act=reward]:enabled){background:#ffeebb}
+body #modal .preferences .row+.row{border-color:#eadcbd}
+
+/* --- Words to type --- */
+body #tableGames .nest .nsFind,body #modal#modal .body input:is([type=text],[type=search],[type=tel],[type=password],:not([type])){border:0;border-radius:15px;background:#fff;color:var(--ui-text);box-shadow:inset 0 0 0 1.5px var(--ui-soft-edge),inset 0 2px 3px #1928411a}
+body #tableGames .nest .nsFind:focus-within,body #modal#modal .body input:is([type=text],[type=search],[type=tel],[type=password],:not([type])):focus{outline:0;box-shadow:inset 0 0 0 2.5px var(--ui-line),0 0 0 3px #ffc96880}
+
+/* --- A short word over the game --- */
+body #toast{border-radius:99px;padding:10px 20px;background:color-mix(in srgb,var(--ui-bar-deep) 94%,transparent);color:#fff8e8;box-shadow:0 0 0 2px var(--ui-go),0 8px 22px #0b182673}
+/* Over an open sheet it stands above the last button, so that the title and the way out stay free. */
+body:has(.nsVeil:not([hidden])) #toast{top:auto;bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+
+/* --- Coming in --- */
+@keyframes uiSlideUp{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes uiSlideDrawer{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+body dialog#modal[open]:not(.farmView,.islandView,.custom10),body :is(.nest .nsVeil:not([hidden]) .nsSheet,.famePanel,#gameChat:not([hidden])){animation:uiSlideUp 180ms cubic-bezier(.22,1,.36,1)}
+body :is(.nest .nsDrawer:not([hidden]),.carePanel:not([hidden])){animation:uiSlideDrawer 170ms cubic-bezier(.22,1,.36,1)}
+
+/* A weak phone and a player who wants less motion get the colour of a press and nothing that moves. */
+body[data-graphics=speed] :is(#lobby,#modal,#tableGames,#kitchen,#gate,#gameChat,#prizes) button:not(:disabled){transition:none}
+body[data-graphics=speed] :is(#lobby,#modal,#tableGames,#kitchen,#gate,#gameChat,#prizes) button:not(:disabled):active{scale:1;filter:brightness(.9)}
+body[data-graphics=speed] :is(dialog#modal[open],.nest .nsVeil:not([hidden]) .nsSheet,.nest .nsDrawer:not([hidden]),.famePanel,#gameChat,.carePanel){animation:none}
+@media (prefers-reduced-motion:reduce){
+ body :is(#lobby,#modal,#tableGames,#kitchen,#gate,#gameChat,#prizes) button:not(:disabled){transition:none}
+ body :is(#lobby,#modal,#tableGames,#kitchen,#gate,#gameChat,#prizes) button:not(:disabled):active{scale:1;filter:brightness(.9)}
+ body :is(dialog#modal[open],.nest .nsVeil:not([hidden]) .nsSheet,.nest .nsDrawer:not([hidden]),.famePanel,#gameChat,.carePanel){animation:none}
+}

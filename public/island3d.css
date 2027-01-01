@@ -49,7 +49,7 @@
 .carry3,.info3{position:absolute;bottom:calc(var(--low) + 51px);left:50%;translate:-50% 0;max-width:48vw;background:#123844d9;color:white;font:750 14px Nunito;padding:6px 11px;text-align:center;border-radius:14px;pointer-events:none}
 .carry3:empty{display:none}
 .info3{bottom:28%;background:#fff7e4;color:#5a2824;font:750 15px Nunito;z-index:1}
-.panDot{position:absolute;left:50%;top:50%;translate:-50% -50%;width:9px;height:9px;background:#ffffff;border:2px solid #403843;border-radius:50%;pointer-events:none}
+.panDot{position:absolute;left:50%;top:50%;translate:-50% -50%;width:9px;height:9px;background:#ffffff;border:2px solid #2d3236;border-radius:50%;pointer-events:none}
 #modal:has(.pan3){background:#fff9ec;border-color:#563833;max-height:95dvh}
 #modal.wide:has(.pan3){width:min(96vw,870px)}
 #modal:has(.pan3) .modal-head{background:var(--ui-fill);font-size:16px}
@@ -126,7 +126,7 @@
 #islandTour section{max-height:94dvh;overflow:auto}
 
 /* Workshop fitting room */
-#modal .chooseHands,#modal .handBack{border-radius:16px;color:#512947;background:#ffe89b;font:750 14px Nunito;margin-left:auto;margin-right:10px;padding:6px 12px;white-space:nowrap;min-height:32px}
+#modal .chooseHands,#modal .handBack{border-radius:16px;color:#273d4d;background:#ffe89b;font:750 14px Nunito;margin-left:auto;margin-right:10px;padding:6px 12px;white-space:nowrap;min-height:32px}
 #modal.handWindow{border:0;background:#fff8ee;max-height:96dvh;width:min(96vw,954px);overflow:auto}
 #modal.handWindow .modal-head{background:var(--ui-fill);padding:6px 12px;gap:7px}
 #modal.handWindow h2{font-size:clamp(16px,3.8vw,23px)}
@@ -182,7 +182,7 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 #onlineBar .friendsDrawer,#onlineBar .plazaCard{position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);width:min(92vw,340px);background:var(--ui-bar-deep);background:color-mix(in srgb,var(--ui-bar) 94%,transparent);border:0;border-radius:18px;padding:10px;color:#fff;z-index:20}
 #onlineBar .fHead,#onlineBar .pCardHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font:750 15px Nunito}
 #onlineBar .friendsDrawer input{display:block;box-sizing:border-box;width:100%;min-height:40px;margin:0 0 8px;padding:0 12px;border:0;border-radius:12px;background:#fffbea;color:var(--ui-text);font:650 16px Nunito;user-select:text}
-#onlineBar .fNote{margin:8px 2px 0;color:#e9dcf6;font:650 12px/1.35 Nunito;text-align:left}
+#onlineBar .fNote{margin:8px 2px 0;color:#e5ede9;font:650 12px/1.35 Nunito;text-align:left}
 #onlineBar .fNote:empty{display:none}
 #onlineBar .fHead button,#onlineBar .pCardHead button{background:#ffffff22;color:#fff;border-radius:50%;width:26px;height:26px;min-height:26px;padding:0;font-size:16px}
 #onlineBar .fList{display:grid;gap:6px;max-height:min(44dvh,280px);overflow:auto}
@@ -270,7 +270,7 @@ body[data-theme=ocean] .handMirror{background:radial-gradient(ellipse at 50% 43%
 .kitchenPhoto{display:block;max-height:55dvh;max-width:100%;margin:auto;border-radius:14px}
 .panTabs .savePhoto{background:var(--ui-fill);color:white;padding:10px 20px;border-radius:14px;font:750 16px Nunito}
 .kitchenPoses{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
-.kitchenPoses button{background:#ffe2d4;color:#7b3247;min-height:48px}
+.kitchenPoses button{background:#ffe2d4;color:#623028;min-height:48px}
 .kitchenMood{position:absolute;top:0;left:0;width:48px;height:48px;pointer-events:none}
 .kitchenMood svg{width:100%;height:100%}
 @media(prefers-reduced-motion:no-preference){

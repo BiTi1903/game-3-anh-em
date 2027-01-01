@@ -5,7 +5,7 @@ body #discoveryBook{width:min(94vw,550px);max-height:94dvh;font-size:clamp(14px,
 .bookSpread button{
  position:relative;isolation:isolate;display:grid;place-items:center;grid-template:auto 2.1em/100%;gap:0;
  height:clamp(115px,min(39vw,27dvh),186px);border:0;border-radius:1.14em;
- background:#cdbff8}
+ background:#d2e5dc}
 .bookSpread button[data-card="1"]{background:#b5ebc6}
 .bookSpread button[data-card="2"]{background:#a9e3ff}
 .bookSpread button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ui-line)}
@@ -14,7 +14,7 @@ body #discoveryBook{width:min(94vw,550px);max-height:94dvh;font-size:clamp(14px,
 .bookSpread button:after{top:52%;left:auto;right:6%;font-size:max(12px,.8em)}
 .bookSpread b{grid-row:2;background:var(--ui-bar);color:white;width:100%;border-radius:0 0 1em 1em;line-height:2.1}
 .bookSpread [aria-pressed=true] b{background:var(--ui-go);color:var(--ui-go-ink)}
-.bookSpread img,.bookSpread i{display:block;position:absolute;top:0;width:96%;height:calc(100% - 2.1em);object-fit:contain;filter:drop-shadow(0 5px 3px #33236640)}
+.bookSpread img,.bookSpread i{display:block;position:absolute;top:0;width:96%;height:calc(100% - 2.1em);object-fit:contain;filter:drop-shadow(0 5px 3px #1c3b5240)}
 .bookSpread [data-card="1"] img{width:78%}
 .bookSpread i,.petNext i{background-image:url(art/portraits.webp);background-size:700% 700%;background-repeat:no-repeat}
 .bookSpread i{top:calc((100% - 2.1em) / 2);translate:0 -50%;height:auto;aspect-ratio:1;width:min(100%,24dvh)}

@@ -5,7 +5,7 @@
  --amber:var(--ui-go);
  --cloud-border:var(--ui-soft-edge)
 }
-#gate{background:#625187 url(app/twilight.webp) center/cover}
+#gate{background:#3c5f5c url(app/twilight.webp) center/cover}
 @media(orientation:portrait){#gate{background-position:16% center}}
 #gate .sheet,#gate #firstFit .sheet{background:var(--paper);color:var(--ink);border:0}
 #gate .sheet h1,#gate .sheet label,#gate .sheet .gateLinks button,#gate .sheet #forgot{color:var(--pine)}

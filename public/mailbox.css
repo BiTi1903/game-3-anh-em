@@ -1,7 +1,7 @@
 /* Mail is persistent. Broadcasts are read-only on every screen. */
-#lobby #plazaChat .postButton{position:relative;min-height:44px;min-width:44px;padding:0;border:1px solid #ffdea2;border-radius:16px;background:linear-gradient(#fffef7,#ffefc9);box-shadow:0 2px 0 #8b597e52;backdrop-filter:none}
+#lobby #plazaChat .postButton{position:relative;min-height:44px;min-width:44px;padding:0;border:1px solid #ffdea2;border-radius:16px;background:linear-gradient(#fffef7,#ffefc9);box-shadow:0 2px 0 #42625f52;backdrop-filter:none}
 #lobby #plazaChat.open .postButton{display:none}
-#lobby #mailbox i{position:absolute;top:-6px;right:-6px;min-width:22px;padding-inline:4px;border:2px solid #fff;background:#db204a;border-radius:14px;color:white;font:900 12px/18px Nunito;box-shadow:0 2px 4px #6c103b66}
+#lobby #mailbox i{position:absolute;top:-6px;right:-6px;min-width:22px;padding-inline:4px;border:2px solid #fff;background:#db204a;border-radius:14px;color:white;font:900 12px/18px Nunito;box-shadow:0 2px 4px #4a1f1966}
 @media(prefers-reduced-motion:no-preference){
  #mailbox i:not([hidden]){animation:postArrives .42s 2 alternate ease-out}
  @keyframes postArrives{to{transform:scale(1.13)}}
@@ -13,7 +13,7 @@
  position:fixed;inset:calc(env(safe-area-inset-top,0px) + clamp(50px,9dvh,84px)) 0 auto;margin:0 auto;
  z-index:2147483646;box-sizing:border-box;display:flex;align-items:center;gap:8px;
  width:min(64vw,640px);padding:4px 12px;overflow:hidden;border:1px solid #ffdf98b0;border-radius:24px;
- background:linear-gradient(120deg,#362456eb,#171937df 70%,#223356e3);box-shadow:0 2px 7px #1c0f3a40;color:#ffda86
+ background:linear-gradient(120deg,#223e52eb,#162834df 70%,#223356e3);box-shadow:0 2px 7px #11263440;color:#ffda86
 }
 #mailRibbon svg{flex:none;width:18px;height:18px}
 #mailRibbon span{display:block;flex:1;min-width:0;overflow:hidden;text-align:left}
@@ -41,15 +41,15 @@
  #mailRibbon b{font-size:14px}
 }
 /* Keep the tabs and Close in reach while scrolling long messages. */
-#modal:has(.mailList){width:min(94vw,600px);padding:0;overflow:hidden;border:2px solid #ffe2a2;border-radius:23px;background:#fffbf3;box-shadow:0 8px 30px #16073370}
+#modal:has(.mailList){width:min(94vw,600px);padding:0;overflow:hidden;border:2px solid #ffe2a2;border-radius:23px;background:#fffbf3;box-shadow:0 8px 30px #0e1e2970}
 #modal:has(.mailList) .body{padding:0}
-#modal .mailList{font:700 15px/1.42 Nunito;color:#282248;text-align:left;overflow-wrap:anywhere}
+#modal .mailList{font:700 15px/1.42 Nunito;color:#203544;text-align:left;overflow-wrap:anywhere}
 #modal .mailList{display:grid;grid-template-rows:auto minmax(0,1fr);height:min(60dvh,460px,100dvh - 125px)}
-#modal .mailList nav{display:flex;background:#efe9f4;border-radius:16px;gap:3px;padding:3px;margin:10px 12px 0}
-#modal .mailList nav button{border-radius:14px;min-height:44px;padding:0;flex:1;margin:0;font:850 15px/1.2 Nunito;background:none;border:0;box-shadow:none;color:#494064}
-#modal .mailList nav [aria-pressed=true]{color:#352451;background:linear-gradient(#ffeda8,#ffcc65);box-shadow:0 2px 4px #52265a29}
+#modal .mailList nav{display:flex;background:#edf0ef;border-radius:16px;gap:3px;padding:3px;margin:10px 12px 0}
+#modal .mailList nav button{border-radius:14px;min-height:44px;padding:0;flex:1;margin:0;font:850 15px/1.2 Nunito;background:none;border:0;box-shadow:none;color:#334450}
+#modal .mailList nav [aria-pressed=true]{color:#223b4d;background:linear-gradient(#ffeda8,#ffcc65);box-shadow:0 2px 4px #1e374829}
 .mailScroll{overflow-y:auto;overscroll-behavior:contain;padding:10px 12px}
-.mailList details{border-radius:16px;border:1px solid #d9d5e6;background:white;margin-bottom:8px;overflow:hidden}
+.mailList details{border-radius:16px;border:1px solid #dbe0de;background:white;margin-bottom:8px;overflow:hidden}
 .mailList details.fresh{background:#fff4d6;border-color:#edbd66}
 .mailList summary{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:66px;padding:9px 14px 9px 10px;list-style:none}
 .mailList summary::-webkit-details-marker{display:none}
@@ -57,15 +57,15 @@
 .mailList details:not(.fresh) summary svg{filter:grayscale(.8);opacity:.7}
 .mailList summary span{flex:1;min-width:0}
 .mailList summary strong{display:block;font:850 16px/1.3 Nunito}
-.mailList summary small{display:flex;align-items:center;gap:6px;color:#645979;font:700 13px/1.4 Nunito;margin-bottom:2px}
+.mailList summary small{display:flex;align-items:center;gap:6px;color:#415654;font:700 13px/1.4 Nunito;margin-bottom:2px}
 .mailList summary i{display:none;border-radius:10px;padding:1px 7px;background:#c4204b;color:white;font:850 12px/1.4 Nunito}
 .mailList .fresh summary i{display:inline-block}
-.mailList summary::after{content:"";width:8px;height:8px;border:solid #74648c;border-width:0 2px 2px 0;transform:rotate(45deg);flex:none}
+.mailList summary::after{content:"";width:8px;height:8px;border:solid #496361;border-width:0 2px 2px 0;transform:rotate(45deg);flex:none}
 .mailList details[open] summary::after{transform:rotate(225deg)}
 /* The letter lines up with its title and keeps the line breaks it was written with. */
 .mailList details>p{margin:0;padding:0 14px 14px 54px;font:650 15px/1.5 Nunito,sans-serif;color:var(--ui-text);white-space:pre-line;user-select:text}
 @media(max-width:430px){.mailList details>p{padding-left:14px}}
-.mailEmpty{display:grid;justify-items:center;gap:8px;padding:clamp(12px,7dvh,55px) 0;color:#54416b}
+.mailEmpty{display:grid;justify-items:center;gap:8px;padding:clamp(12px,7dvh,55px) 0;color:#344856}
 .mailEmpty svg{width:64px;height:64px}
 #modal .mailScroll button{width:100%;margin:0}
 @media(max-height:440px){
