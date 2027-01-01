@@ -19,9 +19,9 @@ Mô hình 3D đóng sẵn trong app Unity thành mesh, thay cho tam giác dựng
 
 ## Thú có xương
 
-- `python3 scripts/kit/herd.py [stag unicorn fox lion]` và `python3 scripts/kit/sea.py [dolphin whale ray]` nặn thú, ghi `unity/Assets/Resources/Kit/<tên>.beast`. Mỗi con mất chưa tới một giây, cần numpy, scipy, scikit-image, meshoptimizer, không cần Blender.
+- `python3 scripts/kit/herd.py [stag unicorn fox lion]` và `python3 scripts/kit/sea.py [dolphin whale ray]` và `python3 scripts/kit/dragon.py` nặn thú, ghi `unity/Assets/Resources/Kit/<tên>.beast`. Mỗi con mất chưa tới một giây, cần numpy, scipy, scikit-image, meshoptimizer, không cần Blender.
 - Một tệp `.beast` có đỉnh 32 byte, ba mức chi tiết, xương và một vòng chạy hoặc đập cánh. `BeastImport.cs` đổi thành `BeastModel`. `Beast.cs` tính xương của mọi con trong khung hình vào một ảnh số rồi vẽ các con giống nhau trong một lượt. Ánh sáng ở `Beast.shader` và `BeastCore.hlsl`, không nướng trước, trừ chỗ khuất trong nếp.
-- Trang web nói mỗi khung hình: tên, vị trí, nhịp chạy, hiện bao nhiêu phần, ngày hay đêm. Xem `pack()` trong `public/native-beasts.js`. `run` dùng vòng chạy trong tệp. `swim` là thú uốn theo đường bay: số khớp xương sống trong `spines` phải khớp với `b.spine(...)` của `sea.py`.
+- Trang web nói mỗi khung hình: tên, vị trí, nhịp chạy, hiện bao nhiêu phần, ngày hay đêm. Xem `pack()` trong `public/native-beasts.js`. `run` dùng vòng chạy trong tệp. `swim` là thú uốn theo đường bay: số khớp xương sống trong `spines` và các chi phải khớp với `b.spine(...)` và các `b.joint(...)` theo sau trong `sea.py`, `dragon.py`.
 - Con đang hiện hoặc đang tan dùng lượt vẽ riêng, tan thành bụi sao chứ không trong suốt, nên không bao giờ thấy ruột.
 - Xem nhanh không cần Unity: `node unity/tools/beast-view.mjs /tmp/thu stag dolphin [--run] [--step=2] [--view=1,-.6]`. Ảnh trong Unity: bước `dan-thu` của `look.mjs`.
 
@@ -44,6 +44,7 @@ Mô hình 3D đóng sẵn trong app Unity thành mesh, thay cho tam giác dựng
 | `public/lobby-world.js` | Sảnh 3D của app Unity: máy quay, chỗ đứng của mô hình, ba đảo bay theo ba nút | `away` `dusk` `depthOf` `scaleOf` `lens` `spotAt` `setting` `lobbyWorld` |
 | `scripts/kit/bake.py` | Nướng ánh sáng vào từng đỉnh bằng Blender, giảm tam giác theo khoảng cách, ghi tệp `.kit` |  |
 | `scripts/kit/beast.py` ~500 | Bộ nặn thú: thân liền khối, lọn lông, mắt, vây, xương, dáng chạy, ghi tệp `.beast` |  |
+| `scripts/kit/dragon.py` | Rồng vàng: vảy xếp lớp, bờm lửa, hàm mở được, bốn chân, ngọc |  |
 | `scripts/kit/herd.py` ~500 | Hươu sao, kỳ lân, cáo ba đuôi, sư tử và dáng phi của chúng |  |
 | `scripts/kit/lobby.py` ~600 | Các mô hình của sảnh: quảng trường, vịnh hải đăng, ba đảo, mây, thuyền, khinh khí cầu |  |
 | `scripts/kit/sea.py` | Cá heo hồng, cá voi ngân hà, cá đuối bay quanh Tổ Ấm |  |

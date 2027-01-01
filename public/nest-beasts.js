@@ -77,10 +77,14 @@ function creature(parts,material,{pivot=null,reach}){
   end(){g.dispose();material.dispose()}
  }
 }
-// A whale of the Unity app, with the face of the others. Its first joint lies further back than the nose.
-function swimmer(i){
- const mesh=pack(),count=mesh.count('whale'),c={mesh,frames:null,count,shown:1,
-  pose(line,scale,{roll=0,beat=0,wave=1}={}){mesh.clear();c.frames=mesh.swim('whale',(d,to)=>line(d+1.35*scale,to),scale,{roll,shown:c.shown,who:i*.27,flap:.30*Math.sin(beat*.8+.3)*wave})},
+// A whale or the dragon of the Unity app, with the face of the others. The first joint lies `nose` behind the nose.
+function swimmer(i,kind){
+ const mesh=pack(),count=mesh.count(kind),whale=kind==='whale',nose=whale?1.35:reach[0],c={mesh,frames:null,count,shown:1,mouth:whale?0:2,
+  pose(line,scale,{roll=0,beat=0,wave=1,open=0,time=0}={}){
+   const lift=.30*Math.sin(beat*.8+.3)*wave;mesh.clear();
+   // The jaw, then legs that paddle slowly, one pair after the other.
+   c.frames=mesh.swim(kind,(d,to)=>line(d+nose*scale,to),scale,{roll,shown:c.shown,who:i*.27,day:whale?0:1,turned:whale?l=>[l?-lift:lift,0]:l=>l?[0,.34*Math.sin(time*1.7+l*1.9)]:[0,open]})
+  },
   light(time,alpha){c.shown=alpha},end(){}};
  mesh.visible=false;return c
 }
@@ -94,8 +98,8 @@ export function beasts({group,low,cpu,native=false,camera,homes,say,clock=server
   if(made[kind])return made[kind];
   const whale=kind==='whale';
   const material=()=>new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
-  const some=pod.slice(0,low||cpu?2:4),own=whale&&native,school=whale&&!cpu&&!own?whales({low}):null;
-  const list=own?some.map((_,i)=>swimmer(i)):school?some.map((_,i)=>school.one(i)):whale?some.map(()=>creature(whaleParts(),material(),{reach:[2.95,6.9]})):[cpu?creature(dragonParts(2),material(),{reach,pivot:hinge}):dragon({low})];
+  const some=pod.slice(0,low||cpu?2:4),own=native&&!cpu,school=whale&&!cpu&&!own?whales({low}):null;
+  const list=own?(whale?some:[0]).map((_,i)=>swimmer(i,kind)):school?some.map((_,i)=>school.one(i)):whale?some.map(()=>creature(whaleParts(),material(),{reach:[2.95,6.9]})):[cpu?creature(dragonParts(2),material(),{reach,pivot:hinge}):dragon({low})];
   for(const c of list){if(!school&&!own)c.mesh.renderOrder=1;group.add(c.mesh)}
   let dust=null;
   if(!cpu){
@@ -177,7 +181,7 @@ export function beasts({group,low,cpu,native=false,camera,homes,say,clock=server
   mesh.visible=true;mesh.material.uniforms.uPx.value=px;
   while(q.dust.owed>1){
    q.dust.owed--;const i=q.dust.next=(q.dust.next+1)%n,c=q.list[whale&&i%3===0?i%q.list.length:0],F=c.frames,breath=!whale&&P.open>.4&&i%2,j=breath?0:Math.floor((whale?.1+.85*Math.random():.06+.94*Math.random())*(c.count-1)),o=j*12,s=k*(whale?pod[q.list.indexOf(c)].s:1),r=Math.random()*tau,out=breath?.25:whale?1.1:.8,X=Math.cos(r)*out*s,Y=Math.sin(r)*out*s;
-   pos.setXYZ(i,F[o]+F[o+3]*X+F[o+6]*Y,F[o+1]+F[o+4]*X+F[o+7]*Y,F[o+2]+F[o+5]*X+F[o+8]*Y);life[i]=hold*(.55+.45*Math.random());const go=breath?(7+5*Math.random())*k:.35*k*Math.random();
+   const ahead=breath?(c.mouth||0)*s:0;pos.setXYZ(i,F[o]+F[o+3]*X+F[o+6]*Y+F[o+9]*ahead,F[o+1]+F[o+4]*X+F[o+7]*Y+F[o+10]*ahead,F[o+2]+F[o+5]*X+F[o+8]*Y+F[o+11]*ahead);life[i]=hold*(.55+.45*Math.random());const go=breath?(7+5*Math.random())*k:.35*k*Math.random();
    v.set(F[o+9]*go+F[o+3]*X*.5+F[o+6]*Y*.5,F[o+10]*go+F[o+4]*X*.5+F[o+7]*Y*.5-(breath?1.5*k:0),F[o+11]*go+F[o+5]*X*.5+F[o+8]*Y*.5).toArray(move,i*3);grain.setXYZW(i,0,(breath?.9:whale?.24+.42*Math.random()**2:.34+.5*Math.random())*k,Math.random(),life[i])
   }
   for(let i=0;i<n;i++){

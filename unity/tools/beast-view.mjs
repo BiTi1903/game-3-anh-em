@@ -29,7 +29,10 @@ window.show=async(name,{w,h,cols,cells,step=0,close=1})=>{
  for(const [i,c] of cells.entries()){
   const bone=Array.from({length:192},()=>new T.Vector4(0,0,0,0)),fr=Math.floor((c.at||0)*q.frames);for(let b=0;b<q.bones;b++)for(let r=0;r<3;r++){if(q.frames&&c.at!==undefined)bone[b*3+r].fromArray(q.run,(fr*q.bones+b)*12+r*4);else bone[b*3+r].setComponent(r,1)}
   // A swimmer bends along a leap, as in public/nest-dolphins.js and public/nest-beasts.js.
-  if(!q.frames&&c.at!==undefined){const p=pack(),n=p.count(name),whale=name==='whale',t=c.at*Math.PI*2;p.swim(name,(d,o)=>{const z=(whale?1.6:1.1)-d,f=Math.min(1,Math.max(0,(.7-z)/(whale?5:2.6)));return o.set(0,(whale?.5:1)*(Math.sin(z*.33+t)*.9+Math.sin(t*2-f*2.3)*.42*f*f*(whale?2:1)),z)},1,{flap:.34*Math.sin(t)});const a=p.beasts[0].numbers;for(let b=0;b<n+2;b++)for(let r=0;r<3;r++)bone[b*3+r].set(...[0,1,2,3].map(i=>a[5+b*12+i*3+r]))}
+  if(!q.frames&&c.at!==undefined){
+   const p=pack(),n=p.count(name)+p.limbs(name),t=c.at*Math.PI*2,lift=.34*Math.sin(t),dragon=name==='dragon',size=dragon?9:name==='whale'?2:1;
+   p.swim(name,(d,o)=>{const z={dolphin:1.1,whale:1.6,dragon:0}[name]-d,f=Math.min(1,Math.max(0,(.7-z/size)/2.6));return dragon?o.set(Math.sin(z*.28+t)*1.1*f,Math.sin(z*.42+t)*1.6*Math.min(1,f+.2),z):o.set(0,(size>1?.5:1)*(Math.sin(z*.33+t)*.9+Math.sin(t*2-f*2.3)*.42*f*f*size),z)},1,{turned:l=>dragon?[0,l?lift:.09+.62*Math.max(0,Math.sin(t))]:[l?-lift:lift,0]});
+   const a=p.beasts[0].numbers;for(let b=0;b<n;b++)for(let r=0;r<3;r++)bone[b*3+r].set(...[0,1,2,3].map(i=>a[5+b*12+i*3+r]))}
   const m=new T.ShaderMaterial({glslVersion:T.GLSL3,vertexShader:vert,fragmentShader:frag,uniforms:{uBone:{value:bone},uTime:{value:2+(c.at||0)},uDay:{value:c.day},uShow:{value:c.show??1}}}),o=new T.Mesh(q.shapes[Math.min(step,q.shapes.length-1)],m),s=new T.Scene();o.frustumCulled=false;s.add(o);
   s.background=new T.Color().setRGB(...c.day?[.62,.78,.95]:[.07,.05,.17]);
   const cam=new T.PerspectiveCamera(24,w/h,.1,100),[x,y,z,r]=q.ball,mid=new T.Vector3(...c.look||[x,y,z]),far=(c.far||r/1.25/Math.sin(.2094)*.96)*close;cam.position.set(mid.x+Math.sin(c.yaw)*Math.cos(c.pitch)*far,mid.y+Math.sin(c.pitch)*far,mid.z+Math.cos(c.yaw)*Math.cos(c.pitch)*far);cam.lookAt(mid);

@@ -99,5 +99,5 @@ Tiếng nút, tương tác, giọng Pet, tiếng nền và nhạc.
 
 ### [Mô hình Unity gốc](docs/modules/unity-kit.md)
 Mô hình 3D đóng sẵn trong app Unity thành mesh, thay cho tam giác dựng bằng JavaScript rồi gửi sang. Bản web không dùng. Cảnh đầu tiên là sảnh.
-`lobby-world.js`, `scripts/kit/bake.py`, `scripts/kit/beast.py` ~500, `scripts/kit/herd.py` ~500, `scripts/kit/lobby.py` ~600, `scripts/kit/sea.py`, `scripts/kit/shapes.py` ~300
+`lobby-world.js`, `scripts/kit/bake.py`, `scripts/kit/beast.py` ~500, `scripts/kit/dragon.py`, `scripts/kit/herd.py` ~500, `scripts/kit/lobby.py` ~600, `scripts/kit/sea.py`, `scripts/kit/shapes.py` ~300
 <!-- hết bản đồ -->

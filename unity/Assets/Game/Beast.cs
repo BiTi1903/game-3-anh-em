@@ -54,8 +54,9 @@ public sealed class Beast : Kept
                 var mid = new Vector3(said[k] * ball.x + said[k + 3] * ball.y + said[k + 6] * ball.z + said[k + 9], said[k + 1] * ball.x + said[k + 4] * ball.y + said[k + 7] * ball.z + said[k + 10], said[k + 2] * ball.x + said[k + 5] * ball.y + said[k + 8] * ball.z + said[k + 11]);
                 float wide = ball.w * new Vector3(said[k], said[k + 1], said[k + 2]).magnitude; o.seen = o.shown > .01f; foreach (Plane p in walls) if (p.GetDistanceToPoint(mid) < -wide) o.seen = false;
                 if (!o.seen) continue; rows++;
-                // So many dots from its middle to its edge. An animal that fills the screen gets all of its corners.
-                float dots = f.flat ? high : f.lens.m11 * wide / Mathf.Max(.1f, Vector3.Distance(mid, at)) * high * .5f / coarse; o.step = Math.Min(dots > 330 ? 0 : dots > 120 ? 1 : 2, o.model.mesh.subMeshCount - 1);
+                // So many dots from its middle to its edge. An animal that fills the screen gets all of its corners, a long one later.
+                float dots = f.flat ? high : f.lens.m11 * wide / Mathf.Max(.1f, Vector3.Distance(mid, at)) * high * .5f / coarse; Mesh m = o.model.mesh; o.step = 0;
+                while (o.step + 1 < m.subMeshCount && m.GetSubMesh(o.step).indexCount > dots * dots * (o.step == 0 ? .9f : 2.7f)) o.step++;
             }
             if (rows == 0) return 0;
             turn = (turn + 1) % moves.Length; ref Texture2D t = ref moves[turn];

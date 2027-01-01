@@ -153,7 +153,7 @@ export function dolphins({low,cpu,native=false,time,day,add,within}){
     if(own){
      // The body follows the arc of the leap, and a beat runs through it down to the flukes.
      const t=secs%3600*(5.2+.5*(i%3))+i*1.9,line=(d,out)=>{at(a+1.1*o.size-d,o,out);const e=1.1-d/o.size,f=clamp((.7-e)/2.6);out.y+=(Math.sin(t-f*2.3)*.42*f*f+.05*Math.sin(t+1.2)*(1-f))*o.size;return out};
-     own.visible=true;own.swim('dolphin',line,o.size,{roll:turn,shown:alpha,who:i/n,day:day.value,flap:.34*Math.sin(t*.5+.6)});continue
+     const lift=.34*Math.sin(t*.5+.6);own.visible=true;own.swim('dolphin',line,o.size,{roll:turn,shown:alpha,who:i/n,day:day.value,turned:l=>[l?-lift:lift,0]});continue
     }
     if(cpu){const c=calves[i];c.visible=true;c.position.copy(p);c.quaternion.setFromRotationMatrix(M.makeBasis(x,y,z));c.scale.setScalar(o.size*Math.max(.05,alpha));continue}
     for(const m of [alpha>.995?kinds[0]:kinds[1],kinds[2],kinds[3]]){m.setMatrixAt(m.count,M);m.beast.setXYZW(m.count++,i*1.9,5.2+.5*(i%3),alpha,i/n)}

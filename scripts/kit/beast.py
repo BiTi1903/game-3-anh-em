@@ -164,6 +164,8 @@ class Beast:
     def __init__(self, name):
         self.name, self.parts, self.solid = name, [], []
         self.joints, self.parent, self.index = [], [], {}
+        # How much larger than a stag it is: the shade in its folds goes by that.
+        self.big = 1.
 
     # ---- Skeleton
     def joint(self, name, at, parent=None):
@@ -379,7 +381,8 @@ class Beast:
 
     def shade(self, p, n):
         """How open a corner is: what of the animal lies in front of it, near and further off."""
-        lo, hi, cell = p.min(0)-.5, p.max(0)+.5, .035
+        big = self.big
+        lo, hi, cell = p.min(0)-.5, p.max(0)+.5, .035*big
         k = np.ceil((hi-lo)/cell).astype(int)+1
         fill = np.zeros(k, 'f4')
         for b in self.solid:
@@ -399,8 +402,8 @@ class Beast:
                 np.maximum(box, np.clip(.5-d/cell, 0, 1), out=box)
         shut = np.zeros(len(p))
         for far, wide, much in ((.07, .03, .35), (.16, .07, .4), (.34, .15, .45)):
-            blur = gaussian_filter(fill, wide/cell)
-            shut += much*np.maximum(0, map_coordinates(blur, ((p+n*far-lo)/cell).T, order=1)-.10)*1.25
+            blur = gaussian_filter(fill, wide*big/cell)
+            shut += much*np.maximum(0, map_coordinates(blur, ((p+n*far*big-lo)/cell).T, order=1)-.10)*1.25
         return np.clip(1-shut, .12, 1)
 
     # ---- The run
