@@ -1,6 +1,7 @@
 import * as T from './three.module.min.js';
 import {kit} from './nest-kit.js';
 import {serverNow} from './clock.js';
+import {pack} from './native-beasts.js';
 import {spine,whales} from './nest-whale.js';
 import {breeze,dragon,dragonParts,hinge,reach} from './nest-dragon.js';
 import {aside,between,flights,flyway,halfTime,headAt,steady} from './nest-flyway.js';
@@ -76,19 +77,26 @@ function creature(parts,material,{pivot=null,reach}){
   end(){g.dispose();material.dispose()}
  }
 }
+// A whale of the Unity app, with the face of the others. Its first joint lies further back than the nose.
+function swimmer(i){
+ const mesh=pack(),count=mesh.count('whale'),c={mesh,frames:null,count,shown:1,
+  pose(line,scale,{roll=0,beat=0,wave=1}={}){mesh.clear();c.frames=mesh.swim('whale',(d,to)=>line(d+1.35*scale,to),scale,{roll,shown:c.shown,who:i*.27,flap:.30*Math.sin(beat*.8+.3)*wave})},
+  light(time,alpha){c.shown=alpha},end(){}};
+ mesh.visible=false;return c
+}
 // The way comes from nest-flyway.js. homes(): the land of the homes in sight, the one in
 // the middle first. clock(): the time that all players share. say('dragon'|'whale'):
 // time to be heard.
-export function beasts({group,low,cpu,camera,homes,say,clock=serverNow}){
+export function beasts({group,low,cpu,native=false,camera,homes,say,clock=serverNow}){
  let pass=null,flow=null;const tock=steady(clock),made={},v=new T.Vector3(),w=new T.Vector3(),sight=new T.Frustum(),lens=new T.Matrix4(),ball=new T.Sphere();
  const plain=o=>({transparent:true,depthWrite:false,fog:false,toneMapped:false,...o});
  function get(kind){
   if(made[kind])return made[kind];
   const whale=kind==='whale';
   const material=()=>new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
-  const some=pod.slice(0,low||cpu?2:4),school=whale&&!cpu?whales({low}):null;
-  const list=school?some.map((_,i)=>school.one(i)):whale?some.map(()=>creature(whaleParts(),material(),{reach:[2.95,6.9]})):[cpu?creature(dragonParts(2),material(),{reach,pivot:hinge}):dragon({low})];
-  for(const c of list){if(!school)c.mesh.renderOrder=1;group.add(c.mesh)}
+  const some=pod.slice(0,low||cpu?2:4),own=whale&&native,school=whale&&!cpu&&!own?whales({low}):null;
+  const list=own?some.map((_,i)=>swimmer(i)):school?some.map((_,i)=>school.one(i)):whale?some.map(()=>creature(whaleParts(),material(),{reach:[2.95,6.9]})):[cpu?creature(dragonParts(2),material(),{reach,pivot:hinge}):dragon({low})];
+  for(const c of list){if(!school&&!own)c.mesh.renderOrder=1;group.add(c.mesh)}
   let dust=null;
   if(!cpu){
    const n=low?90:whale?320:170,g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3).setUsage(T.DynamicDrawUsage));g.setAttribute('grain',new T.BufferAttribute(new Float32Array(n*4),4).setUsage(T.DynamicDrawUsage));

@@ -7,7 +7,7 @@
 //   [kind u32][length of the body in bytes u32][body]
 import * as T from './three.module.min.js';
 
-export const parts={shape:1,patch:2,look:3,picture:4,thing:5,places:6,shown:7,crowd:8,lights:9,frame:10,drop:11,word:16,rows:17,store:18,piece:19,runs:20,kit:21,mood:22};
+export const parts={shape:1,patch:2,look:3,picture:4,thing:5,places:6,shown:7,crowd:8,lights:9,frame:10,drop:11,word:16,rows:17,store:18,piece:19,runs:20,kit:21,mood:22,beast:24,pack:25};
 // The language above. An app that speaks an older one is left alone: the page then draws by
 // itself, as in a browser. Goes up, here and in unity/Assets/Game/App.cs, when an old app would
 // no longer understand what is said.
@@ -319,6 +319,17 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
   out.begin(parts.mood);out.int(stage.id);out.num(sun[0]/far,sun[1]/far,sun[2]/far,fog,...ink,1,...high,exposure,...side,haze,...low,stars,performance.now()/1000%3600,api.more>1.3?1:api.more>1?1.6:3);out.end()
  }
 
+ // ---- Animals with bones -------------------------------------------------------------------
+ // What public/native-beasts.js says of them, for the whole scene at once. See unity/Assets/Game/Beast.cs.
+ const beasts=new Map();
+ function packs(list,stage){
+  let n=0;for(const o of list)n+=o.told;if(!n&&!stage.packed)return;stage.packed=n;
+  for(const o of list)for(let i=0;i<o.told;i++){const {name}=o.beasts[i];if(!beasts.has(name)){const id=next++;beasts.set(name,id);out.begin(parts.beast);out.int(id);out.string(name);out.end()}}
+  out.begin(parts.pack);out.int(stage.id,n);out.num(performance.now()/1000%3600,api.more>1.3?1:api.more>1?1.4:2);
+  for(const o of list)for(let i=0;i<o.told;i++){const b=o.beasts[i];out.int(beasts.get(b.name));out.floats(b.numbers)}
+  out.end()
+ }
+
  // ---- Lights -------------------------------------------------------------------------------
  const unhalf=new T.Matrix4().set(2,0,0,-1, 0,2,0,-1, 0,0,2,-1, 0,0,0,1);
  const lamps={DirectionalLight:1,HemisphereLight:2,PointLight:3,SpotLight:4,AmbientLight:5};let L=[];
@@ -350,11 +361,12 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
   const mask=camera.layers.mask,map=api.shadowMap,shade=map.enabled&&(map.autoUpdate||map.needsUpdate)&&!into;
   // What moves by itself draws its shadow over the kept shadow of all that stands still.
   const loose=shade&&layers?.scene(scene)?new Set(layers.movers()):null;
-  const list=[],lit=[],native=[];
+  const list=[],lit=[],native=[],herds=[];
   (function walk(o,live){
    if(!o.visible)return;live||=!!loose&&loose.has(o);
    if(o.isLight)lit.push(o);
    else if(o.isKit)native.push(o);
+   else if(o.isPack)herds.push(o);
    else if((o.isMesh||o.isPoints||o.isLine||o.isSprite)&&(o.layers.mask&mask)&&o.material&&(o.isSprite||o.geometry?.attributes.position))list.push(o,shade?live:null);
    for(const c of o.children)walk(c,live)
   })(scene,false);
@@ -362,6 +374,7 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
   // A thing may have another scene drawn just before its own turn.
   for(let i=0;i<list.length;i+=2){const o=list[i];o.onBeforeRender?.(api,scene,camera,o.geometry,o.material,null);turn=me;thing(o,scene,stage,list[i+1])}
   if(native.length){for(const o of native)model(o,stage);if(api.mood)mood(stage)}
+  packs(herds,stage);
   for(const [o,had] of things)if(had.turn!==me){
    if(had.here){had.here=false;hidden.push(had.id);had.away=me}
    // Out of the scene for ten seconds or so: Unity may forget it.
