@@ -2,6 +2,12 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 01/01/2027 · Ghép giao diện, tốc độ 1B và mỹ thuật vào một nhánh
+
+- Nhánh `claude/project-thread-72eawu` gồm PR 205, 206 và 207 để dựng app Unity từ một chỗ. Chưa gộp vào `main`.
+- `nest-scene.js`: giữ cách dựng trước mái của PR 206 (`likelyRoofs`) và cấp nhà `level` của PR 207. Mái dựng trước trong `roofAhead` cũng nhận `level`, nếu không mái sẽ thiếu nét riêng của cấp nhà.
+- Đã chạy lint và `build:github`. Theo ý chủ game không chạy thêm test, nên bản ghép chưa có lượt test nào và chưa đo lại tốc độ.
+
 ## 01/01/2027 · Giao diện Quần đảo đèn sao, giai đoạn 2 và 2B (PR 205)
 
 - **Bộ linh kiện chung** (`public/lantern.css`, nạp cuối cùng): cửa sổ giấy viền gỗ mật ong, đầu cửa sổ màu ngọc có ngôi sao, nút đóng tròn 48 px, nút chính vàng mật ong, nút phụ màu ngọc hoặc nhạt, nút hủy màu san hô, tab, thẻ, ô nhập, thông báo, thanh dưới. Thay phần nút cũ trong `moonlit.css`.
