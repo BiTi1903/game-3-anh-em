@@ -32,7 +32,7 @@ public static class Build
             }
             Debug.Log("Shader errors: " + bad);
             try { Phone(); } catch (Exception e) { Debug.LogException(e); }
-            if (Arg("-testServer", "") == "") try { Check(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)), "../Look")); } catch (Exception e) { Debug.LogException(e); }
+            if (Arg("-only", "") != "apk" && Arg("-testServer", "") == "") try { Check(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)), "../Look")); } catch (Exception e) { Debug.LogException(e); }
             // An emulator reaches the computer it runs on without https.
             const string manifest = "Assets/Plugins/Android/AndroidManifest.xml"; if (Arg("-testServer", "") != "") { File.WriteAllText(manifest, File.ReadAllText(manifest).Replace("usesCleartextTraffic=\"false\"", "usesCleartextTraffic=\"true\"")); AssetDatabase.Refresh(); }
             if (Arg("-only", "") == "look") { EditorApplication.Exit(0); return; }

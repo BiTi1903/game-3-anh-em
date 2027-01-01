@@ -4,6 +4,10 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 
 ## 01/01/2027 · PR #208–211
 
+Nhánh QA chỉ đóng gói APK và chạy máy giả lập khi dựng bản đầy đủ. Tách lần chụp ảnh Editor để giảm tải sau khi runner mất kết nối. Chưa thử trên điện thoại thật.
+
+## 01/01/2027 · PR #208–211
+
 Riêng nhánh thử, ghi tóm tắt lỗi BuildReport để kiểm tra hai lần Build Android trả về mã 1. Chưa thử trên điện thoại thật.
 
 ## 01/01/2027 · PR #208–211
