@@ -1518,3 +1518,19 @@ test('Glass shelf fits a small portrait screen',async t=>{
  await snap(p,'glass-small');assert.deepEqual(await faults(p),[]);
  await press(p,'[data-panes="1"]');await still(p);assert.ok((await saved(p)).coins<900)
 });
+
+test('Switching catalogue filters discards unfinished batches and keeps the search field',async t=>{
+ const p=await open(t,{width:390,height:844},{nest:stateOf(0)});
+ await unhint(p);await press(p,'[data-mode=deco]');await press(p,'[data-do=shelves]');
+ const search=p.locator('[data-find]'),cards=p.locator('.nsFinds [data-item]');
+ await press(p,'[data-sieve=moi]');
+ const total=parseInt(await p.locator('.nsFinds .nsNote').innerText(),10);
+ assert.ok(total>24);
+ await p.waitForFunction(n=>document.querySelectorAll('.nsFinds [data-item]').length===n,total);
+ assert.equal(new Set(await cards.evaluateAll(nodes=>nodes.map(el=>el.dataset.item))).size,total);
+ await search.fill('bàn');await press(p,'[data-sieve=co]');
+ assert.equal(await search.inputValue(),'bàn');
+ await search.fill('zzzzzzzzz');
+ await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true)))));
+ assert.equal(await cards.count(),0)
+});

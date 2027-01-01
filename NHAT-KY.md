@@ -2,6 +2,10 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 01/01/2027 · Phản hồi của Tổ Ấm (main)
+
+Đổi góc nhìn dùng lại dữ liệu nhà và vật dụng. Giữ sàn trước khi xem thử, giảm dựng lại lúc mở bảng, chia nhỏ danh sách tìm đồ và giữ ô tìm kiếm khi lọc. Giữ nút Dạo chơi khi hiện chấm báo kho báu. Chưa đo trên điện thoại thật.
+
 ## 01/01/2027 · Xe bay, thời tiết và cá heo (main)
 
 Xe bay đợi thao tác lái hoặc chọn điểm đến. Khi trời tạnh, tuyết và nước trên sân tự biến mất dần. Chỉnh mặt cá heo cả ở chế độ nhẹ. Chưa thử trên điện thoại thật hoặc với hai tài khoản cùng lên xe.

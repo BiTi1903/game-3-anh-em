@@ -23,7 +23,23 @@ export function nestSheets(app){
   // Nothing moves behind a sheet once it is up.
   ui.scene.hush(true)
  }
- const finding=()=>({...seen(),kind:ui.ctx.kind,job:ui.ctx.job,query:ui.query,sieve:ui.sieve});
+ // Open the catalogue with the first screenful. Only extend that exact grid,
+ // even when a second search or a different sheet replaces it during a frame.
+ function deferCards(ids,context){
+  const batch=24,chunk=i=>ids.slice(i,i+batch).map(id=>view.card(id,context)).join('');
+  if(ids.length>batch)queueMicrotask(()=>{
+   const grid=find('.nsFinds .nsCards');if(!grid)return;
+   let i=batch;
+   function more(){
+    if(!grid.isConnected||!ui.alive||ui.sheetName!=='catalogue'||grid!==find('.nsFinds .nsCards'))return;
+    grid.insertAdjacentHTML('beforeend',chunk(i));i+=batch;
+    if(i<ids.length)requestAnimationFrame(more)
+   }
+   requestAnimationFrame(more)
+  });
+  return chunk(0)
+ }
+ const finding=()=>({...seen(),kind:ui.ctx.kind,job:ui.ctx.job,query:ui.query,sieve:ui.sieve,deferCards});
  function shut(){
   const veil=find('.nsVeil');if(!veil||veil.hidden)return false;
   veil.hidden=true;ui.sheetName='';find('.nsSheet').innerHTML='';ui.scene.hush(false);if(ui.photoUrl){releasePhoto(ui.photoUrl);ui.photoUrl=''}

@@ -101,8 +101,19 @@ export function nestPage(app){
  }
  function dock(){
   const list=ui.ctx.kind==='guest'?[]:free()?modes.slice(1,4).filter(m=>m[0]!=='build'||ui.ctx.job.build):modes,fresh=mine()&&newJobs(ui.state).length>0;
-  fill(find('.nsDock'),list.map(([k,i,t])=>'<button data-mode="'+k+'" aria-pressed="'+(k===ui.mode)+'">'+icon(i)+'<span>'+t+'</span>'+(k==='jobs'&&fresh||k==='deco'&&rareNow()?'<em></em>':'')+'</button>').join(''));
-  find('.nsDock').hidden=!list.length
+  // A delayed treasure badge must not replace a button under the player's finger.
+  const el=find('.nsDock');
+  if(el.children.length!==list.length||list.some(([k],i)=>el.children[i].dataset.mode!==k)){
+   el.innerHTML=list.map(([k,i,t])=>'<button data-mode="'+k+'">'+icon(i)+'<span>'+t+'</span></button>').join('')
+  }
+  for(const button of el.children){
+   const k=button.dataset.mode,pressed=String(k===ui.mode),badge=button.querySelector('em');
+   if(button.getAttribute('aria-pressed')!==pressed)button.setAttribute('aria-pressed',pressed);
+   if(k==='jobs'&&fresh||k==='deco'&&rareNow()){
+    if(!badge)button.append(document.createElement('em'))
+   }else badge?.remove()
+  }
+  el.hidden=!list.length
  }
  function hint(key){
   // The panel of the builder explains its own tools, so nothing is said twice.
