@@ -154,3 +154,20 @@ test('A cold install gets a group in one trip, checks its content and stores eac
  assert.deepEqual(sw.asked,[pack]);
  assert.equal((await sw.ask({task:'bundle',version:'r1',index:22})).ok,false)
 });
+
+test('Bundled Android media follows the release hash, falling back on updates and damaged files',async()=>{
+ const site=release('r1',first),pet='art/pet.webp',fish='art/fish.webp',stores=new Map();
+ site.files['apkdata/index.json']=JSON.stringify([[pet,hash('cat')],[fish,hash('fish')]]);
+ site.files['apkdata/'+hash('cat')+'.webp']='cat';
+ site.files['apkdata/'+hash('fish')+'.webp']='broken';
+ const sw=worker(stores,site,'?app=1&packed=1');
+ await sw.get('main.js?v=r1');
+ assert.equal(await (await sw.get(pet)).text(),'cat');
+ assert.ok(!sw.asked.includes(pet));
+ assert.equal(await (await sw.get(fish)).text(),'fish');
+ assert.ok(sw.asked.includes(fish));
+ Object.assign(site.files,release('r2',{...first,[pet]:'dog'}).files);
+ await sw.get('main.js?v=r2');
+ assert.equal(await (await sw.get(pet)).text(),'dog');
+ assert.ok(sw.asked.includes(pet))
+});

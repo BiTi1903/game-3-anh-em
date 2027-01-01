@@ -148,6 +148,8 @@ Khi đấu súng, các máy trao đổi chuyển động qua WebSocket của [Du
 
 ## Android
 
+**Đảo Bí Ẩn Plus** là APK thử cài song song. Chạy workflow Android packed preview trên main và tải dao-bi-an-packed. Mỗi lượt tạo khóa thử mới. Đăng nhập tài khoản đã liên kết để chơi tiếp vì dữ liệu cục bộ không đi theo sang ứng dụng khác. Sau khi trang và service worker tải xong, WebView đọc media đúng mã từ APK. Tệp khác phiên bản vẫn qua mạng. Tài khoản, phòng và mã game vẫn dùng dịch vụ trực tuyến.
+
 Dùng JDK 17 trở lên, Android SDK Platform 35, Build Tools 35.0.0. Đặt `ANDROID_HOME`, `ANH3_KEYSTORE` (đường dẫn tuyệt đối đến PKCS12, alias anh3) và `ANH3_STORE_PASS` ở môi trường build riêng. Không lưu chúng trong kho. Lệnh sau tạo APK ngoại tuyến, đóng gói trực tiếp thư mục game và không yêu cầu quyền Internet.
 
 ```sh

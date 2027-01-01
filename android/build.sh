@@ -16,6 +16,10 @@ fi
 : "${ANH3_STORE_PASS:?Set the keystore password in the environment}"
 extra=
 case "$variant" in
+  packed)
+    [[ "$ANH3_HOST" = biti1903.github.io && "${ANH3_PATH:-}" = /dao-bi-an/ ]] || exit 1
+    output=${APK_OUT:-"$PWD/build/dao-bi-an-packed.apk"}
+    extra=" Anh3Packed/1" ;;
   game) output=${APK_OUT:-"$PWD/../public/dao-bi-an-legacy.apk"} ;;
   play)
     [[ "$ANH3_HOST" = biti1903.github.io && "${ANH3_PATH:-}" = /dao-bi-an/ ]] || {
@@ -49,7 +53,12 @@ mkdir "$b/classes" "$b/dex"
 trap 'rm -rf "$b"' EXIT
 assets=()
 manifest=AndroidManifest.xml
-if [[ "$variant" = play ]]; then
+if [[ "$variant" = packed ]]; then
+  manifest="$b/AndroidManifest.xml"
+  sed -e 's/package="vn.game3anhem.game"/package="vn.biti1903.daobian.packed"/' -e 's/android:label="Đảo Bí Ẩn"/android:label="Đảo Bí Ẩn Plus"/' AndroidManifest.xml > "$manifest"
+  node pack.mjs ../dist/github "$b/www/apkdata"
+  assets=(-A "$b/www" -0 bin)
+elif [[ "$variant" = play ]]; then
   manifest="$b/AndroidManifest.xml"
   sed -e "s/package=\"vn.game3anhem.game\"/package=\"$package\"/" -e "s/versionCode=\"12\" android:versionName=\"3.5.1\"/versionCode=\"$code\" android:versionName=\"$version\"/" -e 's/targetSdkVersion="35"/targetSdkVersion="36"/' AndroidManifest.xml > "$manifest"
 elif [[ "$variant" = island || "$variant" = mic ]]; then

@@ -1,0 +1,46 @@
+name: Android packed preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['android/pack.mjs', '.github/workflows/packed.yml', 'android/src/**/Packed.java']
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts && npm run build:github
+      - name: Build isolated preview and verify embedded files
+        env:
+          ANH3_VARIANT: packed
+          ANH3_HOST: biti1903.github.io
+          ANH3_PATH: /dao-bi-an/
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          export ANH3_KEYSTORE="$RUNNER_TEMP/test.p12"
+          export ANH3_STORE_PASS=$(openssl rand -hex 24)
+          keytool -genkeypair -storetype PKCS12 -keystore "$ANH3_KEYSTORE" -storepass:env ANH3_STORE_PASS -alias anh3 -keyalg RSA -keysize 2048 -validity 365 -dname CN=Preview
+          bash android/build.sh
+          python - <<'PY'
+          import zipfile, hashlib, json
+          with zipfile.ZipFile('android/build/dao-bi-an-packed.apk') as apk:
+              rows=json.loads(apk.read('assets/apkdata/index.json'))
+              for path,key in rows:
+                  data=apk.read('assets/apkdata/'+key+'.'+path.split('.')[-1])
+                  assert hashlib.sha256(data).hexdigest()[:12]==key
+              print(len(rows),'verified')
+          PY
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: dao-bi-an-packed
+          path: android/build/dao-bi-an-packed.apk
+          if-no-files-found: error
+          retention-days: 30

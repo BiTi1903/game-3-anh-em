@@ -103,7 +103,7 @@ if(!androidApp){
 // The Android app keeps files the same way. Its web view reads them back after
 // a restart, and app=1 leaves failed page loads to the app's own screen.
 if('serviceWorker' in navigator && window.top===window.self){
- const register=()=>navigator.serviceWorker.register('/sw.js'+(androidApp?'?app=1':''),{updateViaCache:'none'}).catch(()=>{});
+ const register=()=>navigator.serviceWorker.register('/sw.js'+(androidApp?'?app=1'+(/Anh3Packed\//.test(navigator.userAgent)?'&packed=1':''):''),{updateViaCache:'none'}).catch(()=>{});
  if(document.readyState==='complete')register();
  else window.addEventListener('load',register,{once:true})
 }

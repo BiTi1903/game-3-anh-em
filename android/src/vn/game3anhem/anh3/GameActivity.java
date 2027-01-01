@@ -67,6 +67,9 @@ public final class GameActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         FrameLayout root = new FrameLayout(this);
         web = new WebView(this);
+        if (ReleaseHost.EXTRA.contains("Anh3Packed/")) {
+            ServiceWorkerController.getInstance().setServiceWorkerClient(new Packed(getApplicationContext().getAssets()));
+        }
         web.setBackgroundColor(Color.rgb(33,27,77));
         root.addView(web);
         notice = new LinearLayout(this);
