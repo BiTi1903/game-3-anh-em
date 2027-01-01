@@ -1,8 +1,8 @@
 // One listener for every button of the farm. What concerns the whole screen is dealt
 // with here first, then each part gets its own buttons.
-import {eggName} from './discoveries.js?v=0d1ad2426ba9';
-import {masteryNames,tend} from './farm.js?v=0d1ad2426ba9';
-import {wordPlaces} from './pet-glossary.js?v=0d1ad2426ba9';
+import {eggName} from './discoveries.js?v=1810c8986684';
+import {masteryNames,tend} from './farm.js?v=1810c8986684';
+import {wordPlaces} from './pet-glossary.js?v=1810c8986684';
 
 export function farmTaps(app){
  const {

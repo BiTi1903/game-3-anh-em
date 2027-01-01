@@ -1,7 +1,7 @@
-import {shade} from './nest-kit.js?v=0d1ad2426ba9';
-import {lotOf} from './nest-rules.js?v=0d1ad2426ba9';
-import {frontsOf,planted} from './nest-fronts.js?v=0d1ad2426ba9';
-import {themeOf} from './nest-ways.js?v=0d1ad2426ba9';
+import {shade} from './nest-kit.js?v=1810c8986684';
+import {lotOf} from './nest-rules.js?v=1810c8986684';
+import {frontsOf,planted} from './nest-fronts.js?v=1810c8986684';
+import {themeOf} from './nest-ways.js?v=1810c8986684';
 // Two terraces that grow out of the front of the island, left and right of the jetty,
 // each with a garden that belongs to the style of the home: a lotus pond and a gourd
 // trellis for a country home, corals for the sea palace. They lie outside the lot, so
@@ -156,7 +156,7 @@ function parterre(k,h,{a,b,s,low}){
 function ground(h,k,{a,b,style,ice,soil,name,low}){
  const N=18,line=Array.from({length:N+1},(_,i)=>{const t=Math.PI*i/N,c=Math.cos(t),s=Math.sin(t);return [-Math.sign(c)*Math.abs(c)**.72*a,s**.8*b]}),top=ice?0xe6eef6:style.top;
  k.face(line.map(([x,z])=>[x,-.052,z]),[top]);
- const rows=[[1,-.052,top],[1.02,-.09,shade(top,-.12)],[1.02,-.3,shade(top,-.18)],[.97,-.4,0xb98a5a],[.9,-.95,0x9c6f49],[.72,-1.5,0x808ab1],[.36,-2.3,0x696e9c]],at=(j,i)=>{const [q,y]=rows[j],[x,z]=line[i],w=j>3?.93+.14*((i*7+j*5)%5)/4:1;return [x*q*w,y+(j>3?((i*3+j)%4-1.5)*.1:0),z*q*w-(j>4?.3:0)]};
+ const rows=[[1,-.052,top],[1.02,-.09,shade(top,-.12)],[1.02,-.3,shade(top,-.18)],[.97,-.4,0xb07a50],[.9,-.95,0xd0a06a],[.72,-1.5,0x94699a],[.36,-2.3,0x8375b8]],at=(j,i)=>{const [q,y]=rows[j],[x,z]=line[i],w=j>3?.93+.14*((i*7+j*5)%5)/4:1;return [x*q*w,y+(j>3?((i*3+j)%4-1.5)*.1:0),z*q*w-(j>4?.3:0)]};
  for(let j=0;j<rows.length-1;j++)for(let i=0;i<N;i++)h.face([at(j,i),at(j+1,i),at(j+1,i+1),at(j,i+1)],[shade(rows[j+1][2],((i*7+j)%5-2)*.025)]);
  // Tufts and small flowers near the kerb, or pebbles where no grass grows.
  const grass=!ice&&!['sea','crystal','astral','cloud'].includes(name),dots={sea:[0xffffff,0xf7b8a6,0xd9c79c],crystal:[0xffffff,0x9fe3ff,0xd6c4ff],astral:[0xc79bff,0x7fe3ff,0xfff3c4]}[name];

@@ -1,14 +1,14 @@
-import {showScenery} from './fashion-scenes.js?v=0d1ad2426ba9';
-import {present} from './frame-meter.js?v=0d1ad2426ba9';
-import * as T from './three.module.min.js?v=0d1ad2426ba9';
-import {petAction,petBounds} from './pets.js?v=0d1ad2426ba9';
-import {petGrade} from './pet-traits.js?v=0d1ad2426ba9';
-import {studio} from './models.js?v=0d1ad2426ba9';
-import {frameBudget} from './frame-budget.js?v=0d1ad2426ba9';
-import {rendererFor,software,constrained,softwareDriver,highRefreshCap,fineness,ownPace,pictureLook} from './render.js?v=0d1ad2426ba9';
-import {idleSlot} from './render-idle.js?v=0d1ad2426ba9';
-import {stageAura} from './stage-aura.js?v=0d1ad2426ba9';
-import {arrive,interacting,whenCalm} from './calm.js?v=0d1ad2426ba9';
+import {showScenery} from './fashion-scenes.js?v=1810c8986684';
+import {present} from './frame-meter.js?v=1810c8986684';
+import * as T from './three.module.min.js?v=1810c8986684';
+import {petAction,petBounds} from './pets.js?v=1810c8986684';
+import {petGrade} from './pet-traits.js?v=1810c8986684';
+import {studio} from './models.js?v=1810c8986684';
+import {frameBudget} from './frame-budget.js?v=1810c8986684';
+import {rendererFor,software,constrained,softwareDriver,highRefreshCap,fineness,ownPace,pictureLook} from './render.js?v=1810c8986684';
+import {idleSlot} from './render-idle.js?v=1810c8986684';
+import {stageAura} from './stage-aura.js?v=1810c8986684';
+import {arrive,interacting,whenCalm} from './calm.js?v=1810c8986684';
 
 // Clothes are tried on without the pet: it stands in front of them and makes
 // the player small. Slot 32 holds the pet.
@@ -78,8 +78,15 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  const bounce=new T.DirectionalLight(0xffe1da,.46);bounce.position.set(2.5,-2.5,3.5);
  const fill=new T.HemisphereLight(0xf6fbff,0xffe4e2,1.58);
  scene.add(light,rim,bounce,fill);
- // The lobby and the fitting room stand in the evening light of their pictures.
- if(lobby||mirror){light.color.set(0xffead2);light.intensity=1.95;rim.color.set(0xd6b4ff);rim.intensity=2.25;bounce.color.set(0xffc9dc);bounce.intensity=.55;fill.color.set(0xf6f0ff);fill.groundColor.set(0xffdcd8);fill.intensity=1.5}
+ // The low sun of the harbour stands behind the player in the lobby and draws the edge of
+ // the hair. In the fitting room the same edge comes from the round window, and the light
+ // in front stays near white, so that the colour of a dress is its own.
+ if(lobby||mirror||creating){
+  light.color.set(lobby?0xffedd6:0xfff3e6);light.intensity=lobby?1.92:1.9;
+  rim.color.set(lobby?0xffc79c:0xffdcb4);rim.intensity=lobby?2.9:2.6;rim.position.set(lobby?-3.1:-2.6,4.9,-5.2);
+  bounce.color.set(lobby?0xffc9dc:0xffdcc8);bounce.intensity=.55;
+  fill.color.set(lobby?0xf1ebff:0xf8f4ff);fill.groundColor.set(0xffdcd0);fill.intensity=1.5
+ }
  let displayPose=0;
  function poseAngle(pose){
   if(pose===17)return -1.92;

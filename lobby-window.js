@@ -1,9 +1,9 @@
 // The shared window of the lobby, the short message at the top and the way a game is loaded.
-import {afterPaint} from './after-paint.js?v=0d1ad2426ba9';
-import {whenIdle} from './render-idle.js?v=0d1ad2426ba9';
-import {isShut,comesLater} from './site.js?v=0d1ad2426ba9';
-import {drawFaces,ic} from './art.js?v=0d1ad2426ba9';
-import {money} from './format.js?v=0d1ad2426ba9';
+import {afterPaint} from './after-paint.js?v=1810c8986684';
+import {whenIdle} from './render-idle.js?v=1810c8986684';
+import {isShut,comesLater} from './site.js?v=1810c8986684';
+import {drawFaces,ic} from './art.js?v=1810c8986684';
+import {money} from './format.js?v=1810c8986684';
 
 export function lobbyWindow(app){
  const {ui,user,$,modal}=app;
@@ -39,8 +39,8 @@ export function lobbyWindow(app){
   if(!el.classList.contains('show')||!changes.some(({target})=>target.localName==='dialog'&&target.open))return;
   el.hidePopover?.();el.showPopover?.();placeNotice(el)
  }).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['open']});
- function toast(s,compact=false,icon=''){
-  const el=$('#toast');
+ function toast(s,compact=false,icon='',hint=false){
+  const el=$('#toast');el.classList.toggle('nestHint',hint);
   el.textContent=s;
   if(icon)el.insertAdjacentHTML('afterbegin',icon);
   el.classList.toggle('compact',compact);el.showPopover?.();placeNotice(el);el.classList.add('show');

@@ -1,4 +1,4 @@
-import {clay} from './reef-prism.js?v=0d1ad2426ba9';
+import {clay} from './reef-prism.js?v=1810c8986684';
 
 // Three dolphins, a shark and two whales. Each has an outline of its own:
 // profiles run from the nose to the tail as height above the middle line,

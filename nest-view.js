@@ -1,35 +1,35 @@
-import {hasTint,hasWood} from './nest-models.js?v=0d1ad2426ba9';
-import {slotNames} from './nest-links.js?v=0d1ad2426ba9';
-import {useOf} from './nest-use.js?v=0d1ad2426ba9';
-import {isRow} from './nest-rows.js?v=0d1ad2426ba9';
-import {airWords,nextSky} from './nest-weather.js?v=0d1ad2426ba9';
-import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=0d1ad2426ba9';
-import {ic} from './art.js?v=0d1ad2426ba9';
-import {isStair,levelForFloor,levelForStorey,rails,tall,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js?v=0d1ad2426ba9';
-import {bySquare,comfortOf,nextComfort,shortFloor,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=0d1ad2426ba9';
-import {manors} from './nest-manors.js?v=0d1ad2426ba9';
-import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js?v=0d1ad2426ba9';
-import {byPrice,kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=0d1ad2426ba9';
-import {gradeNames} from './nest-grades.js?v=0d1ad2426ba9';
-import {gradeName} from './grade-name.js?v=0d1ad2426ba9';
-import {isSpecial} from './nest-spells.js?v=0d1ad2426ba9';
-import {shelfIds} from './nest-special.js?v=0d1ad2426ba9';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=0d1ad2426ba9';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=0d1ad2426ba9';
-import {sets,goals} from './nest-treasure.js?v=0d1ad2426ba9';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=0d1ad2426ba9';
-import {symbol} from './symbols.js?v=0d1ad2426ba9';
-import {emblem} from './nest-emblem.js?v=0d1ad2426ba9';
-import {parts as lessonParts,partsOf} from './nest-guide.js?v=0d1ad2426ba9';
-import {picture} from './nest-guide-art.js?v=0d1ad2426ba9';
-import {petNames} from './pet-names.js?v=0d1ad2426ba9';
-import {places} from './places.js?v=0d1ad2426ba9';
-import {shares} from './nest-share.js?v=0d1ad2426ba9';
-import {cheers,galas,shells} from './nest-galas.js?v=0d1ad2426ba9';
-import {fest} from './nest-fest.js?v=0d1ad2426ba9';
-import {paths as lanes} from './nest-paths.js?v=0d1ad2426ba9';
-import {money} from './format.js?v=0d1ad2426ba9';
-import {versus} from './versus.js?v=0d1ad2426ba9';
+import {hasTint,hasWood} from './nest-models.js?v=1810c8986684';
+import {slotNames} from './nest-links.js?v=1810c8986684';
+import {useOf} from './nest-use.js?v=1810c8986684';
+import {isRow} from './nest-rows.js?v=1810c8986684';
+import {airWords,nextSky} from './nest-weather.js?v=1810c8986684';
+import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=1810c8986684';
+import {ic} from './art.js?v=1810c8986684';
+import {isStair,levelForFloor,levelForStorey,rails,tall,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js?v=1810c8986684';
+import {bySquare,comfortOf,nextComfort,shortFloor,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=1810c8986684';
+import {manors} from './nest-manors.js?v=1810c8986684';
+import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js?v=1810c8986684';
+import {byPrice,kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=1810c8986684';
+import {gradeNames} from './nest-grades.js?v=1810c8986684';
+import {gradeName} from './grade-name.js?v=1810c8986684';
+import {isSpecial} from './nest-spells.js?v=1810c8986684';
+import {shelfIds} from './nest-special.js?v=1810c8986684';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=1810c8986684';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=1810c8986684';
+import {sets,goals} from './nest-treasure.js?v=1810c8986684';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=1810c8986684';
+import {symbol} from './symbols.js?v=1810c8986684';
+import {emblem} from './nest-emblem.js?v=1810c8986684';
+import {parts as lessonParts,partsOf} from './nest-guide.js?v=1810c8986684';
+import {picture} from './nest-guide-art.js?v=1810c8986684';
+import {petNames} from './pet-names.js?v=1810c8986684';
+import {places} from './places.js?v=1810c8986684';
+import {shares} from './nest-share.js?v=1810c8986684';
+import {cheers,galas,shells} from './nest-galas.js?v=1810c8986684';
+import {fest} from './nest-fest.js?v=1810c8986684';
+import {paths as lanes} from './nest-paths.js?v=1810c8986684';
+import {money} from './format.js?v=1810c8986684';
+import {versus} from './versus.js?v=1810c8986684';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  moon:'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z',
@@ -236,7 +236,7 @@ const sieves=[['','Tất cả'],['co','Đang có'],['mua','Mua được'],['moi'
 // Shelves with a picture, or the pieces that answer to a word or a sieve.
 // Hundreds of pieces can answer. Only the first of them get a card at once, and the others
 // as the player scrolls towards them, see nest-sheets.js.
-const batch=36;
+const batch=24;
 export const moreCards=({kind,job,...seen},list,from)=>list.slice(from,from+batch).map(id=>card(id,seen)).join('')+(list.length>from+batch?'<i class="nsAhead" data-from="'+(from+batch)+'"></i>':'');
 export function matches({query='',sieve='',job,...seen}){
  const {state,placed,user}=seen,word=plain(query),stock=id=>(state.own[id]||0)-(placed[id]||0);if(!word&&!sieve)return null;
@@ -245,11 +245,16 @@ export function matches({query='',sieve='',job,...seen}){
  if(!job)list.sort(cheap);
  return list
 }
+// The picture of every group in that sheet stands on one small sheet of its own. Without it
+// the first look at the groups asks for a large picture of every shelf at once.
+const groupPic=k=>k==='kho'?'shoebox':k==='bau'?sets[0].ids[7]:k[0]==='@'?byStyleId[k.slice(1)]?.[0]:shelves[k]?.[0];
+export const pickAcross=8,pickSheet='art/nest-picks.webp',pickCells=[...new Set(shelvesOf('own').map(([k])=>groupPic(k)).filter(Boolean))];
+const pickArt=id=>pickCells.includes(id)?'<i class="nsThumb'+(faint.has(id)?' faint':'')+'" style="background-image:url('+pickSheet+');'+cellAt(pickCells.indexOf(id),pickCells.length,pickAcross)+'"></i>':thumb(id);
 export function finds(o,list=matches(o)){
  const {kind,job,...seen}=o;
  if(!list){
-  const pickThumb=k=>k==='kho'?'shoebox':k==='bau'?sets[0].ids[7]:k==='khach'?shelves.khach[0]:!job&&k[0]==='@'?byStyleId[k.slice(1)]?.[0]:!job&&shelves[k]?.[0]?shelves[k][0]:onSale(k,{...seen,job})[0];
-  const grid=list=>'<div class="nsAlls">'+list.map(([k,t])=>{const id=pickThumb(k);return '<button data-tab="'+k+'"'+(fresh.includes(k)?' class="nsNew"':'')+'>'+(id?thumb(id):icon('box'))+'<b>'+t+'</b></button>'}).join('')+'</div>';
+  const pickThumb=k=>(!job||['kho','bau','khach'].includes(k))&&groupPic(k)||onSale(k,{...seen,job})[0];
+  const grid=list=>'<div class="nsAlls">'+list.map(([k,t])=>{const id=pickThumb(k);return '<button data-tab="'+k+'"'+(fresh.includes(k)?' class="nsNew"':'')+'>'+(id?pickArt(id):icon('box'))+'<b>'+t+'</b></button>'}).join('')+'</div>';
   const all=shelvesOf(kind,job),fresh=job?[]:newTabs(all,seen),byStyle=t=>t[0][0]==='@';
   return grid(all.filter(t=>!byStyle(t)))+'<h3 class="nsByStyle">Theo phong cách</h3>'+grid(all.filter(byStyle))
  }

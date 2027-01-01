@@ -1,10 +1,10 @@
 // The gun store and the choice of an arena.
-import {emblem} from './farm-art.js?v=0d1ad2426ba9';
-import {guns as gunPrices} from './shop-numbers.js?v=0d1ad2426ba9';
-import {symbol} from './symbols.js?v=0d1ad2426ba9';
-import {ic,item,names} from './art.js?v=0d1ad2426ba9';
-import {arenaMaps,arenaNames,gunStats} from './arena-config.js?v=0d1ad2426ba9';
-import {decimal} from './format.js?v=0d1ad2426ba9';
+import {emblem} from './farm-art.js?v=1810c8986684';
+import {guns as gunPrices} from './shop-numbers.js?v=1810c8986684';
+import {symbol} from './symbols.js?v=1810c8986684';
+import {ic,item,names} from './art.js?v=1810c8986684';
+import {arenaMaps,arenaNames,gunStats} from './arena-config.js?v=1810c8986684';
+import {decimal} from './format.js?v=1810c8986684';
 
 export function lobbyArms(app){
  const {ui,user,modal,save,fmt,esc,act,toast,tone,owner,showMenu,drawHeader,panel}=app;
@@ -16,14 +16,14 @@ export function lobbyArms(app){
   const skin=mods.skin||0;
   panel('Kho súng','<div class="skinTools">'+act('map','‹ Đấu súng','light')+'<div class="money">'+ic('coin')+fmt(user.coins)+'</div></div><section class="gunPanel"><div><div class="gunhead"><span>'+item(2)+'</span><div><h3>'+gunNames[h]+'</h3><p>'+esc(names[h])+' · Cấp '+(1+u.reduce((a,b)=>a+b,0))+'</p></div></div>'+act('skins','<canvas width="162" height="134"></canvas><span>Mẫu súng Pixel<small>Chọn mẫu</small></span>›','skinLink light')+'<p class="note">Bắn nhanh 2 HP · Giữ 2 giây để gây 6 HP và nổ lan.</p>'+act('toggleGun',user.armed===true?'Cất súng ở sảnh':'Cầm súng ở sảnh','blue primary')+'</div><div><div class="gunMods">'+gunModNames.map(([k,picture,label],idx)=>act('gunMod',symbol(picture)+label+(mods[k]?' ✓':''),mods[k]?'yellow':'light',idx)).join('')+'</div><div class="stack">'+['Thời gian nạp','Tốc độ bắn','Băng đạn'].map((s,i)=>'<div class="row"><div><b>'+s+' · '+values[i]+'</b><progress max="5" value="'+(1+u[i])+'"></progress></div>'+act('upgrade',u[i]===4?'Tối đa':ic('coin')+gunPrices.cost[u[i]]+' '+ic('plus'),'yellow',i,u[i]===4)+'</div>').join('')+'</div></div></section>','guns')
   const target=modal.querySelector('.skinLink');
-  import('./arcade-art.js?v=0d1ad2426ba9').then(({blasterIcon,finishes})=>{
+  import('./arcade-art.js?v=1810c8986684').then(({blasterIcon,finishes})=>{
    if(!target.isConnected)return;
    target.querySelector('small').textContent=finishes[skin]?.[0]||finishes[0][0];
    target.querySelector('canvas').getContext('2d').drawImage(blasterIcon(user,mods),0,0)
   })
  }
  async function skins(){
-  const {blasterIcon,finishes}=await import('./arcade-art.js?v=0d1ad2426ba9');
+  const {blasterIcon,finishes}=await import('./arcade-art.js?v=1810c8986684');
   if(ui.mode!=='guns'||!modal.open)return;
   panel('Mẫu súng Pixel','<div class="skinTools">'+act('guns','‹ Kho súng','light')+'<span>Chạm để trang bị</span></div><div class="skins">'+finishes.map(([name],i)=>
    act('applySkin','<canvas width="162" height="134"></canvas><span>'+name+'</span>','light',i)).join('')+'</div>','skins',true);
@@ -53,6 +53,7 @@ export function lobbyArms(app){
    if(modal.open&&ui.mode==='map'&&ui.map===selected)preparePixel(selected,user,user.gunMods)
   })
  }
- function spend(price,callback){if(user.coins<price){tone('error');toast('Chưa đủ vàng. Hãy chơi thêm hoặc đổi kim cương trong ví.');return}user.coins-=price;callback();save();tone('upgrade');drawHeader();showMenu()}
+ let spent=-1e4;
+ function spend(price,callback){if(performance.now()-spent<400)return;if(user.coins<price){tone('error');toast('Chưa đủ vàng. Hãy chơi thêm hoặc đổi kim cương trong ví.');return}spent=performance.now();user.coins-=price;callback();save();tone('upgrade');drawHeader();showMenu()}
  return {gunModNames,guns,skins,maps,spend};
 }

@@ -1,4 +1,4 @@
-import {shade} from './nest-kit.js?v=0d1ad2426ba9';
+import {shade} from './nest-kit.js?v=1810c8986684';
 // The furniture of Tổ Ấm as the Unity app builds it: the same places, sizes, colours and
 // heights to put things on as in nest-models.js, but modelled afresh. Tufted backs, duvets
 // that hang in folds, turned legs, framed doors, trees with boughs. A browser never asks for it.
@@ -259,7 +259,42 @@ export const lux={
   k.turned(0,.1,0,[[.24,0],[.2,.06],[.11,.14],[.09,.3],[.14,.4],[.09,.5],[.12,.62]],p.a,22);const bowl=(y,r)=>k.weave((u,v)=>{const a=u*tau,q=.06+(r-.06)*v,e=1+.055*v*abs(sin(a*6));return [sin(a)*q*e,y+.13*v**2.2*(1+.12*v*abs(sin(a*6))),cos(a)*q*e]},60,7,p.a,true);bowl(.72,.46);k.weave((u,v)=>{const a=u*tau,q=(.45)*(1-v)+.03;return [sin(a)*q,.84-.07*v,cos(a)*q]},36,4,shade(p.a,.05));k.cyl(0,.855,0,.42,.008,glass(p.w),{s:26});
   k.turned(0,.8,0,[[.07,0],[.05,.1],[.075,.22],[.05,.34],[.07,.4]],p.a,18);bowl(1.18,.23);k.cyl(0,1.3,0,.2,.006,glass(p.w),{s:20});k.turned(0,1.28,0,[[.05,0],[.03,.1],[.045,.18],[.02,.24]],p.a,14);
   around(12,.43,(x,z)=>k.tube([[x*1.04,.87,z*1.04],[x*1.25,.8,z*1.25],[x*1.42,.34,z*1.42]],.013,glass(0xc6eefa),{steps:9,s:7,end:.02}));around(6,.21,(x,z)=>k.tube([[x*1.0,1.31,z*1.0],[x*1.32,1.24,z*1.32],[x*1.5,.88,z*1.5]],.01,glass(0xc6eefa),{steps:8,s:6,end:.016}));k.ball(0,1.6,0,.075,.1,.075,G,14);for(let i=0;i<6;i++)k.leaf(0,1.54,0,.15,.06,i*1.047,.75,G,.4);around(6,.02,(x,z)=>k.tube([[x,1.68,z],[x*5,1.84,z*5],[x*8,1.36,z*8]],.008,glass(0xc6eefa),{steps:9,s:6}));
+  // A jade glaze has run over every rim, and light lies in the water.
+  const jade=gloss(0x3f9c90);k.hoop(0,.425,0,.845,.032,jade,{lie:true,s:60});k.hoop(0,.065,0,.89,.026,jade,{lie:true,s:60});for(const [y,q] of [[.862,.47],[1.315,.236]])k.hoop(0,y,0,q,.014,jade,{lie:true,s:44});k.turned(0,.5,0,[[.1,0],[.155,.035],[.1,.075]],jade,22);around(8,.58,(x,z)=>{k.ball(x,.322,z,.03,.01,.03,glow(0xffdfa0),8)});k.halo(0,.5,0,.95,0x7fd8d0);
   around(9,.62,(x,z,a,i)=>i%2&&(k.leaf(x,.335,z,.14,.13,a,.02,leaf1,.05),k.bloom(x,.35,z,.04,0xffb3cf,sun,6)))
+ },
+  // A round little roadster of one pressed shell: the panels swell over the wheels, dip into
+ // the cabin and close at the nose and the tail.
+ convertible:(k,p)=>{
+  const c=gloss(p.a),chrome=metal(0xe3e8ee),R=.285,front=.98,back=-.94,L=1.56,hump=(z,q,w)=>exp(-(((z-q)/w)**2)),arch=(z,q)=>.36*max(0,1-((z-q)/.4)**2)**.5;
+  const shell=(u,v)=>{
+   const z=(v*2-1)*L,e=max(0,1-abs(2*v-1)**9)**.5,a=pi*u,cs=cos(a),sn=sin(a),half=(.64+.06*hump(z,front,.5)+.075*hump(z,back,.55))*(.55+.45*e),x=-Math.sign(cs)*abs(cs)**.42*half;
+   const deck=.66+.1*hump(z,front,.55)+.11*hump(z,back,.55)-.07*hump(z,1.5,.3),base=.17+max(arch(z,front),arch(z,back)),far=min(1,abs(x)/half),top=deck-.07*(1-far)**1.4*hump(z,1.1,.5);
+   // The cabin is a soft hollow between two sills.
+   const w=min(1,max(0,(.6-abs(z+.17))/.07)),hole=min(1,max(0,(.82-far)/.1)),y=base+(top-base)*abs(sn)**.5-.2*w*hole;
+   return [x,.45+(y-.45)*(.16+.84*e),z]
+  };
+  k.weave(shell,58,64,c,true);k.box(0,.14,0,1.04,.14,2.5,0x2c3042,.05);k.box(0,.5,-.17,.98,.05,1.12,0x5b463f,.01);
+  for(const q of sides)k.pad(0,.2,q*1.34,1.16,.24,.3,c,.34,22);
+  for(const z of [front,back])k.move(0,R,z,{axis:'x',roll:1/R},()=>{for(const q of sides)k.at(q*.585,0,0,{ry:q*pi/2},()=>{
+   k.at(0,0,0,{rx:pi/2},()=>k.cyl(0,-.1,0,R,.2,0x2c3042,{s:28,b:.05}));k.hoop(0,0,.095,R*.74,.022,W,{s:30});k.at(0,0,.09,{rx:pi/2},()=>k.lathe(0,0,0,[[R*.62,0],[R*.56,.03],[R*.3,.05],[0,.055]],chrome,26));
+   k.at(0,0,.142,()=>k.slab(0,0,0,Array.from({length:8},(_,i)=>[sin(i*pi/4)*(i%2?.15:.5),cos(i*pi/4)*(i%2?.15:.5)]),.2,.2,.014,G,.004))})});
+  // A band of chrome along the waist, bumpers that bend around the corners.
+  for(const q of sides)k.tube(Array.from({length:11},(_,i)=>{const z=-.56+i*.114;return [q*(.64+.06*hump(z,front,.5)+.075*hump(z,back,.55)+.006),.47,z]}),.014,chrome,{steps:20,s:7});
+  for(const q of sides){const at=(x,z)=>[x,.27,q*z];k.tube([at(-.7,1.2),at(-.66,1.46),at(-.42,1.6),at(0,1.63),at(.42,1.6),at(.66,1.46),at(.7,1.2)],.042,chrome,{steps:28,s:9});for(const x of [-.3,.3])k.ball(x,.3,q*1.63,.045,.085,.045,chrome,12)}
+  // Big kind eyes, a smile of chrome between them, round lights behind.
+  for(const q of sides){k.at(q*.46,.56,1.4,{rx:-.1},()=>{k.at(0,0,0,{rx:pi/2},()=>{k.lathe(0,-.12,0,[[.06,0],[.13,.05],[.15,.14],[.135,.165]],c,24);k.cyl(0,.03,0,.142,.022,chrome,{s:26})});k.ball(0,0,.052,.118,.118,.045,glow(0xfff0c4),18)});k.ball(q*.5,.55,-1.49,.07,.08,.05,glow(0xff6a5a),14);k.at(q*.5,.55,-1.5,()=>k.hoop(0,0,0,.08,.014,chrome,{s:18}))}
+  for(const [y,w] of [[.47,.44],[.42,.4],[.37,.33]])k.tube([[-w*.5,y+.012,1.5],[0,y-.016,1.575],[w*.5,y+.012,1.5]],.013,chrome,{steps:12,s:7});
+  k.slab(0,.745,1.28,Array.from({length:8},(_,i)=>[sin(i*pi/4)*(i%2?.15:.5),cos(i*pi/4)*(i%2?.15:.5)]),.13,.13,.02,G,.005);
+  // Cream benches with piped channels, a dashboard of wood and a thin white wheel.
+  const hide=cloth(p.w),edge=shade(p.a,-.12);for(const [z,w] of [[.02,1.0],[-.58,.98]]){k.pad(0,.53,z,w,.16,.42,hide,.24,24);for(let i=0;i<7;i++)k.pad(-w/2+w*(i+.5)/7,.6,z-.25,w/7+.012,.36,.11,hide,.42,12);k.tube([[-w/2,.66,z-.24],[-w/2+.05,.95,z-.26],[0,.98,z-.27],[w/2-.05,.95,z-.26],[w/2,.66,z-.24]],.018,edge,{steps:22,s:7})}
+  k.pad(0,.6,.42,1.04,.17,.16,wood(0x9a5f38),.3,20);for(const x of [-.34,-.18,.3])k.at(x,.7,.338,{ry:pi},()=>{k.hoop(0,0,0,.045,.007,chrome,{s:16});k.dot(0,0,.002,.04,glow(0xffe9c0),14)});
+  k.at(-.24,.86,.3,{rx:-1.05},()=>{k.hoop(0,0,0,.14,.013,W,{s:26});k.ball(0,0,0,.035,.035,.02,chrome,12);for(const a of [0,2.1,4.2])k.rod(0,0,0,sin(a)*.135,cos(a)*.135,0,.008,chrome,{s:6});k.rod(0,0,0,0,0,.2,.014,chrome,{s:7})});
+  // One pane that bends, in a slim frame.
+  const pane=(u,v)=>{const x=(u*2-1)*(.56-.05*v);return [x,.72+.36*v*(1-.12*(u*2-1)**2),.62-.2*v-.12*(u*2-1)**2]};k.weave(pane,18,5,glass(0xcdeaf5));k.tube([[...pane(0,0)],[...pane(0,.7)],[...pane(.06,1)],[...pane(.5,1)],[...pane(.94,1)],[...pane(1,.7)],[...pane(1,0)]],.016,chrome,{steps:34,s:7});
+  for(const q of sides){k.rod(q*.56,.74,.5,q*.68,.84,.5,.01,chrome,{s:6});k.ball(q*.7,.87,.5,.055,.045,.03,chrome,12)}
+  // The folded roof rests behind the seats.
+  for(let i=0;i<3;i++)k.pad(0,.71+i*.035,-.92-i*.03,1.06-i*.08,.08,.3-i*.05,cloth(shade(p.w,-.05*i)),.3,18)
  },
  chandelier:(k,p)=>{
   const g=metal(p.w);k.lathe(0,.93,0,[[0,0],[.03,0],[.09,.05],[.09,.07],[0,.07]],g,18);for(let i=0;i<6;i++)k.at(0,.62+i*.055,0,{ry:i%2?pi/2:0},()=>k.hoop(0,0,0,.02,.0055,g,{s:12}));k.turned(0,.28,0,[[0,0],[.03,.02],[.085,.08],[.04,.16],[.055,.22],[.022,.3],[.03,.36]],g,18);

@@ -1,6 +1,6 @@
 // Head, the hair on each side, ears and earrings.
-import * as T from './three.module.min.js?v=0d1ad2426ba9';
-import {brass,group,ivory,navy,peach,pi} from './model-colors.js?v=0d1ad2426ba9';
+import * as T from './three.module.min.js?v=1810c8986684';
+import {brass,group,ivory,navy,peach,pi} from './model-colors.js?v=1810c8986684';
 
 export function chefHead(kit,who){
  const {silk,ball,compact,sculpt}=kit;

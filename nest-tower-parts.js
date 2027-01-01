@@ -1,5 +1,5 @@
-import {shade} from './nest-kit.js?v=0d1ad2426ba9';
-import {storey,wallHigh,cell} from './nest-rules.js?v=0d1ad2426ba9';
+import {shade} from './nest-kit.js?v=1810c8986684';
+import {storey,wallHigh,cell} from './nest-rules.js?v=1810c8986684';
 // Shapes that the towers of nest-towers.js and nest-palaces.js share.
 export const tau=Math.PI*2,gold=[0xf2bd48,'metal'],gilt=[0xf2b63c,'gilt'];
 // The outer corners of a roof, the longest sides first, and none too close to another.
@@ -36,7 +36,7 @@ export function cone(k,x,y,z,r,h,tint,s=22,sway=.16){
 }
 // A window that is lit from within, on the side that looks along `a`.
 export function lancet(k,x,y,z,r,a,h,rim,light=[0xffdf9a,'glow']){
- k.at(x,y,z,{ry:a},()=>{k.at(0,0,r-.012,()=>{k.slab(0,h/2,0,[[-.115,-h/2-.03],[.115,-h/2-.03],[.115,h/2-.1],[.06,h/2-.01],[0,h/2+.04],[-.06,h/2-.01],[-.115,h/2-.1]],1,1,.05,rim,.008);k.slab(0,h/2,.03,[[-.075,-h/2+.01],[.075,-h/2+.01],[.075,h/2-.11],[.04,h/2-.045],[0,h/2-.01],[-.04,h/2-.045],[-.075,h/2-.11]],1,1,.03,light,.004);k.box(0,.01,.05,.012,h-.04,.02,rim,.003);k.box(0,h*.5,.05,.15,.014,.02,rim,.003);k.box(0,-.07,.02,.3,.05,.12,rim,.012)})})
+ k.at(x,y,z,{ry:a},()=>{k.at(0,0,r-.012,()=>{k.slab(0,h/2,0,[[-.115,-h/2-.03],[.115,-h/2-.03],[.115,h/2-.1],[.06,h/2-.01],[0,h/2+.04],[-.06,h/2-.01],[-.115,h/2-.1]],1,1,.05,rim,0);k.at(0,h/2,.056,()=>k.poly([[-.075,-h/2+.01],[.075,-h/2+.01],[.075,h/2-.11],[.04,h/2-.045],[0,h/2-.01],[-.04,h/2-.045],[-.075,h/2-.11]],0,light));k.box(0,.01,.05,.012,h-.04,.02,rim,.003);k.box(0,h*.5,.05,.15,.014,.02,rim,.003);k.box(0,-.07,.02,.3,.05,.12,rim,.012)})})
 }
 export const away=q=>Math.atan2(q.dx,q.dz);
 export const middle=(r,H,X,Z,Q)=>{const x=r.x+r.w/2,z=r.z+r.d/2;return [x,H(Math.round((x-X)*Q),Math.round((z-Z)*Q)),z]};
@@ -65,3 +65,23 @@ export function eaves(k,x,y,z,r,h,c,ribs=gilt,{n=8,up=.2,top=.16}={}){
 // Tongues of fire, one high.
 export const embers=[0xffe58a,0xffb23f,0xff7a35,0xf2432f];
 export const blaze=(k,x,y,z,s,o={})=>k.at(x,y,z,{...o,s},()=>{for(const [u,h,r,c] of [[0,1,.2,2],[-.16,.62,.13,3],[.17,.7,.14,3],[.02,.66,.13,0]])k.lathe(u,0,c?0:.09,[[r*.5,0],[r,h*.22],[r*.72,h*.55],[r*.26,h*.84],[0,h]],[embers[c],'glow'],9)});
+// `rim` holds the middle of every quarter metre of the edge. Pieces on one line become
+// one board.
+export function runs(rim){
+ const lines=new Map(),out=[];
+ for(const [x,y,z,dx,dz] of rim){const key=[dx,dz,(dx?x:z).toFixed(2)].join();if(!lines.has(key))lines.set(key,[]);lines.get(key).push([dx?z:x,y])}
+ for(const [key,list] of lines){
+  const [dx,dz,at]=key.split(',').map(Number);list.sort((a,b)=>a[0]-b[0]);
+  let first=0;const close=i=>{const a=list[first],b=list[i],n=i-first,g=n?(b[1]-a[1])/(b[0]-a[0]):0;out.push({dx,dz,at,u1:a[0]-.125,u2:b[0]+.125,y1:a[1]-g*.125,y2:b[1]+g*.125,g});first=i+1};
+  for(let i=0;i<list.length;i++){
+   const n=list[i+1];if(!n||n[0]-list[i][0]>.26){close(i);continue}
+   if(i>first&&Math.abs(n[1]-2*list[i][1]+list[i-1][1])>.004)close(i)
+  }
+ }
+ return out
+}
+// A moulding along the whole edge of a roof, one long piece for every straight stretch:
+// y from the edge, `out` beyond it, h high and w deep.
+export function mould(k,rim,y,out,h,w,c,r){
+ for(const {dx,dz,at,u1,u2,y1,y2,g} of runs(rim)){const mid=(u1+u2)/2;k.at(dx?at+dx*out:mid,(y1+y2)/2,dx?mid:at+dz*out,{ry:dx?Math.PI/2:0,rz:Math.atan(g)*(dx?-1:1)},()=>k.box(0,y,0,Math.hypot(u2-u1,y2-y1)+.02,h,w,c,r))}
+}

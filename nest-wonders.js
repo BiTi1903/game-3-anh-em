@@ -1,4 +1,4 @@
-import {cuts} from './nest-cuts.js?v=0d1ad2426ba9';
+import {cuts} from './nest-cuts.js?v=1810c8986684';
 // The rare pieces of Tổ Ấm, eight to a collection. They use the brushes of
 // nest-models.js and may also move, glow and carry a sculpted animal.
 export function wonders({pi,tau,sides,shade,around,corners,glow,glass,gloss,cloth,wood,metal,G,S,K,W,red,sun,leaf1,leaf2,leaf3,bark,flame,bedding,pillow,screenOf,wheel,tassel}){

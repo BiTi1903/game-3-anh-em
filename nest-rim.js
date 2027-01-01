@@ -1,8 +1,8 @@
-import {shade} from './nest-kit.js?v=0d1ad2426ba9';
-import {grounds} from './nest-data.js?v=0d1ad2426ba9';
-import {lotOf} from './nest-rules.js?v=0d1ad2426ba9';
-import {frontsOf,gapOf} from './nest-fronts.js?v=0d1ad2426ba9';
-import {themeOf} from './nest-ways.js?v=0d1ad2426ba9';
+import {shade} from './nest-kit.js?v=1810c8986684';
+import {grounds} from './nest-data.js?v=1810c8986684';
+import {lotOf} from './nest-rules.js?v=1810c8986684';
+import {frontsOf,gapOf} from './nest-fronts.js?v=1810c8986684';
+import {themeOf} from './nest-ways.js?v=1810c8986684';
 // What grows by itself on the edge of the island, where nothing can be built: a bed of
 // flowers at first, then a fence, a gate at the jetty, trees at the back and lamps. The
 // higher the home, the more of it. Its style follows the roof.
@@ -18,7 +18,7 @@ const dress={
  phoenix:{post:[0xb23c2c],rail:[0xe2b45c,'gilt'],cap:[0xe2b45c,'gilt'],wall:0xe8c9a4,beam:[0xb23c2c],roof:0xc8462e,lamp:0xffcf7a,trees:[0x5f9f4c,0xf08a4a,0xf7b0b8],bloom:[0xff6a3c,0xffcf57,0xffffff]}
 };
 // What the waterfalls, the bridges, the jetty and the corners of the seasons need free.
-function taken(X,Z,lot){
+export function taken(X,Z,lot){
  const spots=[...frontsOf(lot).map(t=>[t.x,Z-.27,gapOf(t)+.05]),[X*.52,Z,1.25],[-X*.62,Z,1.5],[X,-Z*.62,1.15],[-X,-Z*.08,1.2],[-X*.4,-Z,1.25],[X*.5,-Z,1.5],[X,-Z*.12,.95],[-X,-Z*.68,1]],zb=lot.d/2-2.2;
  for(const sx of [-1,1])for(const sz of [-1,1])spots.push([sx*(lot.w/2-.15),sz*(lot.d/2-.15),1.12]);
  return (x,z,gap=0)=>spots.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+gap)||Math.abs(x)>X-1.6&&Math.abs(z-zb)<1.55+gap||z>0&&Math.abs(x)<1.2+gap&&z>Z-1.7
