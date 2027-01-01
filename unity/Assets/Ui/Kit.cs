@@ -39,8 +39,8 @@ public static class Kit
     /** A round sign. */
     public static VisualElement Round(string name, string sign, Action<string> say, float size = 46) { VisualElement b = Press(name, say); b.style.width = b.style.height = size; b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center; b.style.paddingBottom = 3; b.style.flexShrink = 0; Skin.Under(b, Skin.Round); if (sign != null) Skin.Sign(sign, size * .5f).In(b); return b; }
     /** The small count on a corner. */
-    public static Label Mark(VisualElement on, float right = -5, float top = -5) { Label l = Text("", 12); l.name = "mark"; l.At(right: right, top: top, h: 20).Pad(5); l.style.minWidth = 20; Skin.Under(l, Skin.Dot); l.style.textShadow = StyleKeyword.None; on.Add(l); l.Shows(false); return l; }
-    public static void Set(this Label mark, string t, bool gold = false) { mark.Shows(!string.IsNullOrEmpty(t)); mark.text = t; Skin.Wear(mark.Q("skin"), gold ? Skin.Spark : Skin.Dot); mark.style.color = Skin.Hue(gold ? 0xFF4A2704 : Cream); }
+    public static VisualElement Mark(VisualElement on, float right = -5, float top = -5) { VisualElement l = Box(); l.name = "mark"; l.At(right: right, top: top, h: 21).Pad(5); l.style.minWidth = 21; l.style.alignItems = Align.Center; l.style.justifyContent = Justify.Center; Skin.Under(l, Skin.Dot); Label t = Text("", 12.5f).In(l); t.name = "count"; t.style.textShadow = StyleKeyword.None; on.Add(l); l.Shows(false); return l; }
+    public static void Set(this VisualElement mark, string t, bool gold = false) { mark.Shows(!string.IsNullOrEmpty(t)); Label l = mark.Q<Label>("count"); l.text = t; Skin.Wear(mark.Q("skin"), gold ? Skin.Spark : Skin.Dot); l.style.color = Skin.Hue(gold ? 0xFF4A2704 : Cream); }
     /** How far something is, from 0 to 1. */
     public sealed class Bar : VisualElement
     {
@@ -81,7 +81,7 @@ public static class Kit
         VisualElement bar = Box(null, true); bar.style.height = high; bar.style.flexShrink = 0; Skin.Under(bar, Skin.Well); bar.Pad(3);
         foreach (Choice c in of)
         {
-            VisualElement b = Press(c.key, say).In(bar); b.style.flexGrow = 1; b.style.flexBasis = 0; b.style.height = high - 6; b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center; if (beside) b.style.flexDirection = FlexDirection.Row; if (c.on) { Skin.Under(b, Skin.Chosen); b.style.marginTop = -1; }
+            VisualElement b = Press(c.key, say).In(bar); b.style.flexGrow = 1; if (of.Length < 6) b.style.flexBasis = 0; b.style.height = high - 6; b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center; if (beside) b.style.flexDirection = FlexDirection.Row; if (c.on) { Skin.Under(b, Skin.Chosen); b.style.marginTop = -1; }
             if (!string.IsNullOrEmpty(c.pic)) { VisualElement p = Box().In(b); p.style.width = p.style.height = pic; if (beside) p.style.marginRight = 5; Pics.Show(p, c.pic, pic, pic, c.at >= 0 ? 4 : 1, c.at >= 0 ? 4 : 1, Mathf.Max(0, c.at)); } Label t = Text(c.text, size, c.on ? 0xFF4A2704 : Cream).In(b); if (c.on) t.style.textShadow = StyleKeyword.None;
         }
         return bar;

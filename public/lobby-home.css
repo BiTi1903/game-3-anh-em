@@ -321,3 +321,6 @@ body.compactLobby #lobby :is(#onlineBar,#brand){visibility:hidden}
 /* It draws the lobby itself too (unity/Assets/Ui/Lobby.cs). The buttons stay, unseen, where Unity drew its own. */
 .nativeLobby #lobby :is(header,#dock,aside,#isles,#nest,#onlineBar>.onlineHead,#plazaChat>.plazaToggle,#mailbox),.nativeLobby #lobby #heroName:not(.lineup){visibility:hidden!important}
 .nativeLobby #lobby #onlineBar{background:none;box-shadow:none;border:0}
+/* The sky reaches the top, and the character stands clear of the card above the bar. */
+.nativeLobby body #lobby:not([data-scenery]){background-position:center top}
+@media(orientation:portrait){.nativeLobby #lobby #stage{margin-top:5dvh}.nativeLobby #lobby:has(#goal:not([hidden])) #stage{margin-bottom:58px}}

@@ -61,7 +61,7 @@ public sealed class Lobby : Ui.Face
             if (tall) b.At(left + i * (size + 8), sky + i * 14, w: size); else if (i == 0) b.At(left + 8, sky + 4, w: size); else b.At(right: right + 8 + (i - 1) * (size + 8), top: sky + 24, w: size);
             VisualElement p = Kit.Box().In(b); p.style.width = size; p.style.height = size * .92f; Pics.Show(p, m.pic, size, size * .92f); if (Is(m.shut)) p.style.unityBackgroundImageTintColor = new Color(.6f, .58f, .8f, .85f);
             VisualElement sign = Kit.Box().In(b); sign.style.marginTop = -size * .1f; sign.style.alignItems = Align.Center; sign.Pad(13, 5); sign.style.paddingBottom = 7; Skin.Under(sign, Skin.Glass); Kit.Text(m.text, small ? 15 : 17, font: Kit.title).In(sign); if (Is(m.sub)) Kit.Text(m.sub, 12.5f, Kit.Soft, Kit.words).In(sign);
-            Kit.Mark(b, size * .1f, size * .06f); if (Is(m.shut)) Shut(b, m.shut).At(size * .5f - 34, size * .36f, w: 68, h: 24);
+            Kit.Mark(b, size * .16f, size * .12f); if (Is(m.shut)) Shut(b, m.shut).At(size * .5f - 34, size * .36f, w: 68, h: 24);
         }
     }
     static readonly Skin.Look Medal = new Skin.Look { name = "medal", top = 0xFFFFE9A6, bottom = 0xFFE09A2B, lip = 0xFF9A5A10, rim = 0xFFFFFBE6, edge = 0xFF3A1F66, round = 29, thick = 2, line = 1.2f, gloss = .3f };
@@ -75,7 +75,7 @@ public sealed class Lobby : Ui.Face
     void Words()
     {
         name.text = now.name; level.text = now.level; bar.Set(now.full); coins.text = now.coins; gems.text = now.gems; if (Is(now.face)) Pics.Show(face, now.face, 52, 52, fill: true);
-        void Marks(Mark[] l, VisualElement of) { foreach (Mark m in l) of.Q(m.key)?.Q<Label>("mark")?.Set(m.mark, m.gold); } Marks(now.places, root); Marks(now.dock, dock); Marks(now.rail, rail);
+        void Marks(Mark[] l, VisualElement of) { foreach (Mark m in l) of.Q(m.key)?.Q("mark")?.Set(m.mark, m.gold); } Marks(now.places, root); Marks(now.dock, dock); Marks(now.rail, rail);
         if (goal != null) { goal.Q<Label>("goalText").text = now.goal.text; goal.Q<Label>("goalGo").text = now.goal.sub; }
     }
 }
