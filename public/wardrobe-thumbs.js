@@ -1,4 +1,5 @@
 import {fits} from './closet.js';
+import {unityPort} from './unity-view.js';
 import {items} from './wardrobe.js';
 import {picture} from './picture.js';
 import {setCount} from './outfit-sets.js';
@@ -36,7 +37,7 @@ const limit=(globalThis.navigator?.deviceMemory<=4?10:20)*1048576;
 let bytes=0;
 function loadSheet(key,rows){
  if(loading.has(key))return loading.get(key);
- const task=picture('art/fitting-'+key+'.webp').then(image=>{
+ const task=picture('art/fitting-'+(unityPort()?'app-':'')+key+'.webp').then(image=>{
   loading.delete(key);
   if(image?.width!==1000||image.height!==rows*100){image?.close?.();return null}
   const size=image.width*image.height*4;

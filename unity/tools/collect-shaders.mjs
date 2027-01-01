@@ -4,7 +4,7 @@ import {readFile,writeFile} from 'node:fs/promises';
 import {play} from './play.mjs';
 import {homeSave} from './home.mjs';
 
-const spy=`import {programOf as unityName,countLights as unityLights,words as unityWords} from './unity-view.js';
+const spy=`globalThis.anh3Chef=true;import {programOf as unityName,countLights as unityLights,words as unityWords} from './unity-view.js';
 const unityPrograms=globalThis.unityPrograms=new Map(),unityMissing=globalThis.unityMissing=new Map();
 function spied(r){
  const draw=r.renderBufferDirect,render=r.render,gl=r.getContext();

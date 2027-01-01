@@ -73,8 +73,9 @@ export async function packAssets(dir,revision){
   const [,stem,ext]=/([\w-]+)\.(\w+)$/.exec(name),start=stem.split('-')[0]+'-';
   return text.includes(stem+'.'+ext)||["'","\"","`"].some(q=>text.includes(q+stem+q))||text.includes('art/'+start)
  }
- const art=names.filter(name=>/^art\/(model|fabric|sound)\/[\w-]+\.bin$/.test(name)||/^clips\/[\w-]+\.mp4$/.test(name)||
-  /^(art|app)\/[\w-]+\.(webp|svg|png|woff2|mp3)$/.test(name)&&used(name));
+ // The app carries its own wardrobe pictures. A browser never asks for them.
+ const art=names.filter(name=>!name.startsWith('art/fitting-app-')&&(/^art\/(model|fabric|sound)\/[\w-]+\.bin$/.test(name)||/^clips\/[\w-]+\.mp4$/.test(name)||
+  /^(art|app)\/[\w-]+\.(webp|svg|png|woff2|mp3)$/.test(name)&&used(name)));
  const groups={basic:[]};
  let files=0,bytes=0;
  for(const name of [...scripts.keys(),...styles,...art].sort()){

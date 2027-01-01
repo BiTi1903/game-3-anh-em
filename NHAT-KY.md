@@ -8,6 +8,12 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Bụng cá heo là một mảng ngọc trai sáng, bỏ đường nét tối ở mép dưới. Đường bay, giờ bay, lời mời ngắm thú giữ nguyên. Bản web giữ hình cũ.
 - Rồng vàng có từng chiếc vảy xếp lớp, bờm lửa, gạc ngà, hàm mở được khi gầm, bốn chân bơi theo nhịp và viên ngọc trong móng.
 - Chưa vẽ lại Pet. Mới xem mô hình bằng trình duyệt, chưa dựng hay chụp trong Unity, nên `Beast.cs`, `BeastImport.cs` và `Beast.shader` chưa chạy thật lần nào. Chưa thử trên điện thoại Android thật, chưa đo tốc độ.
+## 01/01/2027 · App Unity: nhân vật có tóc, mặt và mắt mới (PR 210)
+
+- Dựng lại 26 kiểu tóc và 6 kiểu mái bằng từng lọn cong có bóng tô sẵn, đầu là một khối liền, mắt vẽ nhiều lớp. Bản web giữ nguyên. Đội mũ thì tóc ép sát đầu.
+- Quần áo trong app mịn hơn: đường may cong, nếp váy tô bóng, viền sáng mềm trên da, tóc và vải. Ảnh nhỏ trong tủ đồ của app vẽ lại theo nhân vật mới (`scripts/wardrobe-app-atlas.mjs`). Mẫu áo váy vẫn là dáng cũ, phòng thử đồ chưa làm.
+- Nhân vật của mình trong app dùng nhiều tam giác hơn, bạn bè và khách dùng bản nhẹ.
+- Mới xem trong Chromium. Unity chưa dựng lần nào với phần này, chưa chạy lại test sau khi làm quần áo, chưa thử trên điện thoại Android thật.
 
 ## 01/01/2027 · App Unity: sảnh 3D thật bằng mô hình Unity gốc
 

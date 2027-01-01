@@ -8,7 +8,7 @@ import {priceOf} from './closet.js';
 // doll. Batch moving groups separately so skating, flapping and twinkling survive
 // the static-body merge on both the WebGL and the software renderer.
 export function* adorn(look,a,top,limbs,kit){
- const {group,bar,ball,ring,cyl,box,glow,jewel,batch,star,color,apron,trim,bottom,boot,gold,bothSides}=kit;
+ const {fine,group,bar,ball,ring,cyl,box,glow,jewel,batch,star,color,apron,trim,bottom,boot,gold,bothSides}=kit;
  const style=look[7],cap=look[19],clip=look[20],coat=look[21],skirt=look[23],shoes=look[24],wings=look[28],crown=look[43],print=look[48];
  const {sin,cos,PI}=Math;
  const milk=0xfff6db,rose=0xf84771,foam=0xb2fff5,blue=0x1a336e,ice=0x42cdfd,ink=0x30274f;
@@ -35,14 +35,14 @@ export function* adorn(look,a,top,limbs,kit){
  }
  // Hair silhouettes are distinct from the hairline: the selected bangs still
  // show through under headpieces.
- if(style===4){
+ if(style===4&&!fine){
   for(let i=0;i<5;i++){
    const t=i/4;
    ball(top,t*.427-.169,.399-.058*t,.187-.008*i,.084,.233,.109,color).rotation.z=-1.04;
    ball(top,t*.427-.152,.426-.068*t,.274-.006*i,.016,.113,.022,trim).rotation.z=-1.04
   }
  }
- if(style===8){
+ if(style===8&&!fine){
   for(let i=-3;i<=3;i++){
    const clump=group(top,.095*i,.401-.013*i*i,.027);
    clump.rotation.set(-.54,0,-.15*i);
@@ -61,7 +61,7 @@ export function* adorn(look,a,top,limbs,kit){
    for(const u of sides)petal(top,.43+u*.064,.126,-.215,.073,.224,u>0?ice:blue,u*.44)
   }
  }
- if(style===10||style===11){
+ if((style===10||style===11)&&!fine){
   for(const u of sides){
    const tress=group(top,u*.427,.196,-.094);
    if(style===10){
