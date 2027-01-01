@@ -6,7 +6,7 @@ Tủ đồ, gương thử, cửa hàng quần áo, bộ sưu tập và cách d�
 
 ## Luồng chính
 - `openEditor` ở `lobby-panels.js` mở `dressing()` trong `doll.js`. `tiles()` vẽ ô đồ, `tryLook()` thử, `chooseOption()` chọn màu, `showSet()` mua cả bộ. Mua luôn hỏi lại qua `purchase.js`.
-- Ảnh nhỏ lấy từ tấm ảnh ghép (`wardrobe-thumbs.js`), món chưa có ảnh thì worker vẽ (`preview-queue.js`).
+- Dùng chung `wardrobeSheet` để chọn ảnh theo nền tảng. Ảnh nhỏ lấy từ tấm ảnh ghép (`wardrobe-thumbs.js`), món chưa có ảnh thì worker vẽ (`preview-queue.js`).
 - Khi dựng nhân vật, `chef` trong `chef.js` gọi `adorn` (`finery.js`), rồi lần lượt `runway`, `couture`, `voyage`, `gala` hoặc `festival`. Số thứ tự món quyết định tệp nào dựng.
 
 ## Dữ liệu và luật
@@ -60,7 +60,7 @@ Tủ đồ, gương thử, cửa hàng quần áo, bộ sưu tập và cách d�
 | `public/tailoring.js` | Cắt may: thân áo, váy, nếp gấp | `surface` `tailoring` |
 | `public/unlocks.js` | Món vừa mở khóa và bảng quà | `unlocked` `newItems` `showPrizes` |
 | `public/voyage.js` | Bộ sưu tập du hành, chuyển tiếp sang gala và lễ hội | `voyage` |
-| `public/wardrobe-thumbs.js` | Ảnh nhỏ của món đồ từ tấm ảnh ghép | `cropThumb` `sheets` `lookup` `warmWardrobe` `paintSheet` |
+| `public/wardrobe-thumbs.js` | Ảnh nhỏ của món đồ từ tấm ảnh ghép | `cropThumb` `sheets` `lookup` `wardrobeSheet` `warmWardrobe` `paintSheet` |
 | `public/wardrobe.js` | Danh sách món theo ô, món đã có, cách mặc món mới thay món cũ | `items` `selected` `access` `choose` |
 | `public/wedding.js` | Đồ cưới và các bộ trang trọng | `collectionOutfit` |
 | `scripts/pack-fabrics.py` | Nén vải |  |

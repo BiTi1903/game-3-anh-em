@@ -2,6 +2,10 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 01/01/2027 · PR #210
+
+Dùng chung cách chọn ảnh thu nhỏ theo nền tảng cho giao diện Unity và khung vẽ. Kiểm tra cả hai nhân vật và mọi nhóm ảnh. Chưa thử trên điện thoại thật.
+
 ## 01/01/2027 · App Unity: nhân vật có tóc, mặt và mắt mới (PR 210)
 
 - Dựng lại 26 kiểu tóc và 6 kiểu mái bằng từng lọn cong có bóng tô sẵn, đầu là một khối liền, mắt vẽ nhiều lớp. Bản web giữ nguyên. Đội mũ thì tóc ép sát đầu.
