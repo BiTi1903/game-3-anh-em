@@ -1,16 +1,16 @@
-import {prismPet,prismScale} from './pet-prism.js?v=19cf41171ecb';
-import {dragonModel} from './dragon.js?v=19cf41171ecb';
-import {taper} from './skin.js?v=19cf41171ecb';
-import {tube,smile,blush,whiskers,gaze} from './pet-look.js?v=19cf41171ecb';
-import {temper,stretch,flick} from './pet-motion.js?v=19cf41171ecb';
-import {talent,petGrade} from './pet-traits.js?v=19cf41171ecb';
-import {petGrowth,regalia,stardust} from './pet-evolution.js?v=19cf41171ecb';
+import {prismPet,prismScale} from './pet-prism.js?v=194464d7e1b3';
+import {dragonModel} from './dragon.js?v=194464d7e1b3';
+import {taper} from './skin.js?v=194464d7e1b3';
+import {tube,smile,blush,whiskers,gaze} from './pet-look.js?v=194464d7e1b3';
+import {temper,stretch,flick} from './pet-motion.js?v=194464d7e1b3';
+import {talent,petGrade} from './pet-traits.js?v=194464d7e1b3';
+import {petGrowth,regalia,stardust} from './pet-evolution.js?v=194464d7e1b3';
 export {petGrowth};
-import {islandPet,fin as swimFin} from './island-pets.js?v=19cf41171ecb';
-import {guardian} from './guardians.js?v=19cf41171ecb';
+import {islandPet,fin as swimFin} from './island-pets.js?v=194464d7e1b3';
+import {guardian} from './guardians.js?v=194464d7e1b3';
 // Dimensions are in the same units as the chef. The outer transform is owned
 // by the scene, so petting and playing never displace the equipped companion.
-import * as T from './three.module.min.js?v=19cf41171ecb';
+import * as T from './three.module.min.js?v=194464d7e1b3';
 
 const cream=0xfff7df,coral=0xff7890,gold=0xffb42c,ink=0x39203b,white=0xfffaff;
 const coats=[0,cream,0xff9939,0xeff8ff,0xf74068,0xffca31,0x39d3c2,0x51489b,0xff72ae,0xa16257,0xff912e,0xffbc44,0x32c3d9,0xff563b,0xf64c6c,0x6f9eff];

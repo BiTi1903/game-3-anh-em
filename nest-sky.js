@@ -1,20 +1,20 @@
-import * as T from './three.module.min.js?v=19cf41171ecb';
-import {hours,lamps,outside,surroundings} from './nest-paint.js?v=19cf41171ecb';
-import {glare} from './nest-motion.js?v=19cf41171ecb';
-import {kit} from './nest-kit.js?v=19cf41171ecb';
-import {items} from './nest-data.js?v=19cf41171ecb';
-import {cell,storey} from './nest-rules.js?v=19cf41171ecb';
-import {serverNow} from './clock.js?v=19cf41171ecb';
-import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=19cf41171ecb';
-import {halfTime,timedBy} from './nest-flyway.js?v=19cf41171ecb';
-import {orbs} from './nest-orbs.js?v=19cf41171ecb';
-import {signOn,signTour,spread} from './nest-signs.js?v=19cf41171ecb';
-import {cloudField} from './nest-clouds.js?v=19cf41171ecb';
-import {beasts} from './nest-beasts.js?v=19cf41171ecb';
-import {river} from './nest-river.js?v=19cf41171ecb';
-import {marvels} from './nest-marvels.js?v=19cf41171ecb';
-import {veil} from './nest-veil.js?v=19cf41171ecb';
-import {isDark} from './nest-dusk.js?v=19cf41171ecb';
+import * as T from './three.module.min.js?v=194464d7e1b3';
+import {hours,lamps,outside,surroundings} from './nest-paint.js?v=194464d7e1b3';
+import {glare} from './nest-motion.js?v=194464d7e1b3';
+import {kit} from './nest-kit.js?v=194464d7e1b3';
+import {items} from './nest-data.js?v=194464d7e1b3';
+import {cell,storey} from './nest-rules.js?v=194464d7e1b3';
+import {serverNow} from './clock.js?v=194464d7e1b3';
+import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=194464d7e1b3';
+import {halfTime,timedBy} from './nest-flyway.js?v=194464d7e1b3';
+import {orbs} from './nest-orbs.js?v=194464d7e1b3';
+import {signOn,signTour,spread} from './nest-signs.js?v=194464d7e1b3';
+import {cloudField} from './nest-clouds.js?v=194464d7e1b3';
+import {beasts} from './nest-beasts.js?v=194464d7e1b3';
+import {river} from './nest-river.js?v=194464d7e1b3';
+import {marvels} from './nest-marvels.js?v=194464d7e1b3';
+import {veil} from './nest-veil.js?v=194464d7e1b3';
+import {isDark} from './nest-dusk.js?v=194464d7e1b3';
 // Sun, moon, clouds, rain, snow and fog around a home. nest-weather.js says
 // what the sky is like; this file turns it into light and draws what falls.
 const mix=(a,b,u)=>a+(b-a)*u,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
@@ -42,7 +42,7 @@ const seasons={
  xuan:{petal:1,flutter:1,litter:1,fly:.55,aurora:.9,tint:[0xa4d6fb,0xfff0f4]},
  ha:{flutter:.6,fluff:1,fly:1,hot:1,aurora:.85,tint:[0x5bb9f7,0xd9f4ff]},
  thu:{autumn:1,leaf:1,carpet:1,fly:.5,lantern:1,aurora:.9,tint:[0x9ccaea,0xffeccd]},
- dong:{cover:.8,flurry:.1,glint:1,aurora:1.15,tint:[0xaed4f2,0xf4f9ff]}
+ dong:{glint:1,aurora:1.15,tint:[0xaed4f2,0xf4f9ff]}
 };
 const colours=['sky','low','sun','over','under'],numbers=['power','fill','lamp','glow','grey','cloud','rain','snow','wet','cover','wind','fog','storm','autumn','petal','leaf','flutter','fluff','fly','lantern','litter','carpet','glint','aurora','hot','night','x','y','z'],slow=new Set(['cover','wet','autumn','litter','carpet','glint']);
 const a=new T.Color(),b=new T.Color();
@@ -65,10 +65,10 @@ export function airOf({t,sky,season}){
   out.power*=k.power;out.fill*=k.fill;out.lamp+=k.lamp*(1-out.night*.7);out.glow+=k.glow*(1-out.night*.7)
  }
  for(const key of ['cloud','rain','snow','wet','wind','fog','storm'])out[key]=k[key]||0;
- out.grey=grey;out.cover=Math.max(k.cover||0,out.wet?0:s.cover||0);
+ out.grey=grey;out.cover=k.cover||0;
  const dry=!out.rain&&!out.snow&&sky!=='suong';
  out.autumn=s.autumn||0;out.petal=dry?(s.petal||0)*(1-out.night*.6):0;out.leaf=dry?s.leaf||0:0;
- const daily=1-out.night,open=dry?1:0;if(!out.rain)out.snow=Math.max(out.snow,s.flurry||0);
+ const daily=1-out.night,open=dry?1:0;
  out.flutter=open*(s.flutter||0)*daily*(1-grey*.6);out.fluff=open*(s.fluff||0)*daily;out.lantern=open*(s.lantern||0)*out.night;
  // Fireflies stay away from rain and frost, not from a cloud or two.
  out.fly=out.rain||out.cover>.3?0:(s.fly??.6)*out.night;
@@ -78,7 +78,7 @@ export function airOf({t,sky,season}){
 
 // The sky while it turns from one kind of weather, or one season, into the next.
 // Clouds gather before the first drop falls, and the rain stops before they part.
-const early=new Set(['rain','snow','fog','storm','wet','cover']);
+const early=new Set(['rain','snow','fog','storm']);
 export function airMix(air){
  if(!air.from)return airOf(air);
  const {t,from,to,fading}=air,blend=(p,q,how)=>{
@@ -90,7 +90,11 @@ export function airMix(air){
  const at=sky=>fading.season<1?blend(airOf({t,sky,season:from.season}),airOf({t,sky,season:to.season}),()=>fading.season):airOf({t,sky,season:to.season});
  if(fading.sky>=1)return at(to.sky);
  const u=fading.sky,p=at(from.sky),q=at(to.sky),darker=q.grey>=p.grey;
- return blend(p,q,(key,more)=>early.has(key)?more?clamp((u-(key==='storm'?.6:.38))/(key==='storm'?.4:.62)):clamp(u/.6):darker?clamp(u/.7):clamp((u-.25)/.75))
+ // Let precipitation start first and leave the ground damp until it stops.
+ return blend(p,q,(key,more)=>{
+  if(key==='wet'||key==='cover')return more?clamp((u-.5)*2):clamp((u-.6)/.4);
+  return early.has(key)?more?clamp((u-(key==='storm'?.6:.38))/(key==='storm'?.4:.62)):clamp(u/.6):darker?clamp(u/.7):clamp((u-.25)/.75)
+ })
 }
 
 // ---- What falls ------------------------------------------------------------------

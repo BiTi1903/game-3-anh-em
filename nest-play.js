@@ -1,16 +1,16 @@
-import * as T from './three.module.min.js?v=19cf41171ecb';
-import {items,rideSpeed,poolside} from './nest-data.js?v=19cf41171ecb';
-import {footprint,kindAt} from './nest-rules.js?v=19cf41171ecb';
-import {kit} from './nest-kit.js?v=19cf41171ecb';
-import {passengers,available} from './nest-seats.js?v=19cf41171ecb';
-import {stir} from './nest-motion.js?v=19cf41171ecb';
-import {spells} from './nest-spells.js?v=19cf41171ecb';
-import {chores} from './nest-chores.js?v=19cf41171ecb';
-import {handOver} from './nest-props.js?v=19cf41171ecb';
-import {basins,canSwim,keepIn,leapOf,reachOf,swim} from './nest-basins.js?v=19cf41171ecb';
-import {inside} from './nest-tops.js?v=19cf41171ecb';
-import {gestures,kneeling,labour,station,stepOf,stepUnder,support} from './nest-work.js?v=19cf41171ecb';
-import {openAt,opening,openings} from './nest-open.js?v=19cf41171ecb';
+import * as T from './three.module.min.js?v=194464d7e1b3';
+import {items,rideSpeed,poolside} from './nest-data.js?v=194464d7e1b3';
+import {footprint,kindAt} from './nest-rules.js?v=194464d7e1b3';
+import {kit} from './nest-kit.js?v=194464d7e1b3';
+import {passengers,available} from './nest-seats.js?v=194464d7e1b3';
+import {stir} from './nest-motion.js?v=194464d7e1b3';
+import {spells} from './nest-spells.js?v=194464d7e1b3';
+import {chores} from './nest-chores.js?v=194464d7e1b3';
+import {handOver} from './nest-props.js?v=194464d7e1b3';
+import {basins,canSwim,keepIn,leapOf,reachOf,swim} from './nest-basins.js?v=194464d7e1b3';
+import {inside} from './nest-tops.js?v=194464d7e1b3';
+import {gestures,kneeling,labour,station,stepOf,stepUnder,support} from './nest-work.js?v=194464d7e1b3';
+import {openAt,opening,openings} from './nest-open.js?v=194464d7e1b3';
 // Using what stands in the yard: driving, flying, swinging, sliding, swimming.
 // nest-scene.js asks for one frame at a time and nest.js decides what a tap means.
 const pi=Math.PI,tau=pi*2,turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -261,6 +261,7 @@ export function playground(host){
    if(far<(last?.3:.6)){d.path.shift();d.stuck=0}else{const k=last?Math.min(1,.25+far/1.6):1;want={x:dx/far*k,z:dz/far*k}}
   }
   const power=want?Math.min(1,Math.hypot(want.x,want.z)):0,off=power>.05?turn(Math.atan2(want.x,want.z)-d.yaw):0,rate=clamp(off*2.2,-1,1)*r.turn*(.35+.65*Math.min(1,d.v/1.5));
+  if(air&&(power>.05||d.span))d.launched=true;
   if(power>.05)d.yaw=turn(d.yaw+(Math.abs(rate*dt)>Math.abs(off)?off:rate*dt));
   const top=air&&d.up<.5?0:rideSpeed[d.it.id]*power*Math.max(.18,Math.cos(clamp(off,-1.5,1.5)));d.v+=(top-d.v)*(1-Math.exp(-dt*(top>d.v?2.4:4.5)));if(d.v<.02&&!power)d.v=0;
   const step=d.v*dt,dx=d.show?0:Math.sin(d.yaw)*step,dz=d.show?0:Math.cos(d.yaw)*step;
@@ -285,9 +286,9 @@ export function playground(host){
   }
   // Take off, cruise above the roofs, and come down once over the clearing.
   if(air&&!d.show&&!aloft(d)){if(covered(d.x,d.z))d.under=true;else if(d.under&&!eaves(d,d.x,d.z))d.under=false}else d.under=false;
-  const high=!air||d.land&&!d.path.length?0:d.show?.7:d.under?.22:r.fly+host.tall();d.up+=((high?1:0)-d.up)*(1-Math.exp(-dt*1.4));
+  const high=!air||!d.launched||d.land&&!d.path.length?0:d.show?.7:d.under?.22:r.fly+host.tall();d.up+=((high?1:0)-d.up)*(1-Math.exp(-dt*1.4));
   const lift=high-d.alt;d.alt+=clamp(lift,-dt*2.6,dt*2.6)*Math.min(1,.25+Math.abs(lift));if(d.alt<.03&&!high)d.alt=0;
-  d.spool+=((d.land&&d.alt<.2?0:1)-d.spool)*(1-Math.exp(-dt*2.2));
+  d.spool+=((air&&!d.launched||d.land&&d.alt<.2?0:1)-d.spool)*(1-Math.exp(-dt*2.2));
   g.run+=step/scaleOf(d.it);g.rev+=dt*3.4*(air?d.spool:.25+.75*Math.min(1,d.v));g.gait+=(Math.min(1,d.v/1.1)-g.gait)*(1-Math.exp(-dt*8));g.steer+=(clamp(off,-1,1)*Math.min(1,power*2)-g.steer)*(1-Math.exp(-dt*6));
   d.lean+=((r.lean?-1:air?-.7:.12)*g.steer*Math.min(1,d.v/3)*.3-d.lean)*(1-Math.exp(-dt*7));
   if(r.doors)g.open=Math.min(1,ajar(d.since));
@@ -343,7 +344,7 @@ export function playground(host){
  }
  // Park, then call back. What flies looks for a clearing first.
  function park(then){
-  if(now?.kind!=='ride'){then();return}
+  if(now?.kind!=='ride'||now.r.fly&&!now.launched){then();return}
   now.stick=null;const at=berth(now);
   if(!now.r.fly){if(Math.hypot(at.x-now.x,at.z-now.z)<1.2){now.x=at.x;now.z=at.z}now.v=0;then();return}
   now.path=now.under?[]:[at];now.land=then

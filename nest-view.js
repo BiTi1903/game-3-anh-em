@@ -1,35 +1,35 @@
-import {hasTint,hasWood} from './nest-models.js?v=19cf41171ecb';
-import {slotNames} from './nest-links.js?v=19cf41171ecb';
-import {useOf} from './nest-use.js?v=19cf41171ecb';
-import {isRow} from './nest-rows.js?v=19cf41171ecb';
-import {airWords,nextSky} from './nest-weather.js?v=19cf41171ecb';
-import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=19cf41171ecb';
-import {ic} from './art.js?v=19cf41171ecb';
-import {glassWall,isStair,levelForFloor,levelForStorey,rails,tall,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js?v=19cf41171ecb';
-import {bySquare,comfortOf,nextComfort,shortFloor,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=19cf41171ecb';
-import {manors} from './nest-manors.js?v=19cf41171ecb';
-import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js?v=19cf41171ecb';
-import {byPrice,kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=19cf41171ecb';
-import {gradeNames} from './nest-grades.js?v=19cf41171ecb';
-import {gradeName} from './grade-name.js?v=19cf41171ecb';
-import {isSpecial} from './nest-spells.js?v=19cf41171ecb';
-import {shelfIds} from './nest-special.js?v=19cf41171ecb';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=19cf41171ecb';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=19cf41171ecb';
-import {sets,goals} from './nest-treasure.js?v=19cf41171ecb';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=19cf41171ecb';
-import {symbol} from './symbols.js?v=19cf41171ecb';
-import {emblem} from './nest-emblem.js?v=19cf41171ecb';
-import {parts as lessonParts,partsOf} from './nest-guide.js?v=19cf41171ecb';
-import {picture} from './nest-guide-art.js?v=19cf41171ecb';
-import {petNames} from './pet-names.js?v=19cf41171ecb';
-import {places} from './places.js?v=19cf41171ecb';
-import {shares} from './nest-share.js?v=19cf41171ecb';
-import {cheers,galas,shells} from './nest-galas.js?v=19cf41171ecb';
-import {fest} from './nest-fest.js?v=19cf41171ecb';
-import {paths as lanes} from './nest-paths.js?v=19cf41171ecb';
-import {money} from './format.js?v=19cf41171ecb';
-import {versus} from './versus.js?v=19cf41171ecb';
+import {hasTint,hasWood} from './nest-models.js?v=194464d7e1b3';
+import {slotNames} from './nest-links.js?v=194464d7e1b3';
+import {useOf} from './nest-use.js?v=194464d7e1b3';
+import {isRow} from './nest-rows.js?v=194464d7e1b3';
+import {airWords,nextSky} from './nest-weather.js?v=194464d7e1b3';
+import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=194464d7e1b3';
+import {ic} from './art.js?v=194464d7e1b3';
+import {glassWall,isStair,levelForFloor,levelForStorey,rails,tall,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js?v=194464d7e1b3';
+import {bySquare,comfortOf,nextComfort,shortFloor,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=194464d7e1b3';
+import {manors} from './nest-manors.js?v=194464d7e1b3';
+import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js?v=194464d7e1b3';
+import {byPrice,kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=194464d7e1b3';
+import {gradeNames} from './nest-grades.js?v=194464d7e1b3';
+import {gradeName} from './grade-name.js?v=194464d7e1b3';
+import {isSpecial} from './nest-spells.js?v=194464d7e1b3';
+import {shelfIds} from './nest-special.js?v=194464d7e1b3';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=194464d7e1b3';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=194464d7e1b3';
+import {sets,goals} from './nest-treasure.js?v=194464d7e1b3';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=194464d7e1b3';
+import {symbol} from './symbols.js?v=194464d7e1b3';
+import {emblem} from './nest-emblem.js?v=194464d7e1b3';
+import {parts as lessonParts,partsOf} from './nest-guide.js?v=194464d7e1b3';
+import {picture} from './nest-guide-art.js?v=194464d7e1b3';
+import {petNames} from './pet-names.js?v=194464d7e1b3';
+import {places} from './places.js?v=194464d7e1b3';
+import {shares} from './nest-share.js?v=194464d7e1b3';
+import {cheers,galas,shells} from './nest-galas.js?v=194464d7e1b3';
+import {fest} from './nest-fest.js?v=194464d7e1b3';
+import {paths as lanes} from './nest-paths.js?v=194464d7e1b3';
+import {money} from './format.js?v=194464d7e1b3';
+import {versus} from './versus.js?v=194464d7e1b3';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  moon:'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z',
@@ -622,7 +622,7 @@ export const help=again=>sheet('Cách chơi',(again?'<div class="nsAgain">'+part
  ['lock','Ai được dùng đồ','Mặc định bạn bè ghé nhà dùng được đồ của bạn. Ở nút ba chấm, đổi thành tất cả mọi người, chỉ mình bạn, hoặc cho riêng khách đang ở nhà.'],
  ['bridge','Hàng xóm','Trong Bạn bè, bấm Mời kế bên. Bạn ấy đồng ý thì hai đảo có cầu nối. Mỗi nhà có tối đa bốn hàng xóm: bên phải, bên trái, phía sau, phía trước. Hủy lúc nào cũng được, hai bên vẫn là bạn bè. Đi tới cầu hoặc chạm vào cầu để sang chơi. Ở góc Tổng quát, bấm nút T1 bên trái để đổi tầng, nhà mình và các nhà bên cùng hiện một tầng.'],
  ['xuan','Góc bốn mùa','Mỗi ngày có vài món theo mùa rơi trong sân, đi lại gần để nhặt. Nhặt nhiều thì cây đào, vườn hướng dương, góc Trung Thu và người tuyết lớn dần. Xem ở nút ba chấm.'],
- ['nang','Trời và mùa','Ngày đêm, mưa nắng, bốn mùa tự thay đổi, bạn bè cùng thấy một bầu trời. Lúc trang trí, trời luôn sáng để dễ nhìn.'],
+ ['nang','Trời và mùa','Ngày đêm, mưa nắng, bốn mùa tự thay đổi, bạn bè cùng thấy một bầu trời. Khi trời tạnh, sân tự khô và tuyết tan dần. Lúc trang trí, trời luôn sáng để dễ nhìn.'],
  ['turn','Góc nhìn','Nhìn tổng quát: một ngón kéo để dời, hai ngón chụm để phóng to, vặn để xoay. Góc thứ ba theo sau lưng, tự xoay khi đi và chỉ cho thu phóng. Góc thứ nhất nhìn từ mắt nhân vật, vuốt để nhìn quanh. Gạt cần để đi ở cả hai góc. Đổi góc bằng nút camera bên trái.']
 ].map(([k,t,s])=>'<li>'+icon(k)+'<p><b>'+t+'</b>'+s+'</p></li>').join('')+'</ul>',again?'<button class="go" data-do="replay">Xem lại tất cả</button>':'');
 // Hàng xóm: what nest-linking.js does when it is pressed is in data-link.
