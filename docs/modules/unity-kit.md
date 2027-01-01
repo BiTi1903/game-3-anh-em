@@ -7,7 +7,7 @@ Mô hình 3D đóng sẵn trong app Unity thành mesh, thay cho tam giác dựng
 ## Luồng chính
 
 - `python3 scripts/kit/lobby.py [tên mô hình]` dựng hình, nướng ánh sáng và ghi `unity/Assets/Resources/Kit/<tên>.kit`. Cần numpy, bpy 5.3, meshoptimizer, scikit-image. `SAMPLES` chỉnh độ mịn, 64 đến 96 là đủ cho bản phát hành. Mất khoảng ba phút cho cả sảnh, nên chạy từng nhóm mô hình song song.
-- `unity/Assets/Editor/KitImport.cs` đổi tệp `.kit` thành `KitModel`: một `Mesh` có sẵn các mức chi tiết. `unity/Assets/Game/Kit.cs` nạp, chọn mức theo khoảng cách và vẽ. `Kit.shader` cùng `KitCore.hlsl` là vật liệu, trời và biển.
+- `unity/Assets/Editor/KitImport.cs` đổi tệp `.kit` thành `KitModel`: một `Mesh` có sẵn các mức chi tiết. `unity/Assets/Game/KitMesh.cs` nạp, chọn mức theo khoảng cách và vẽ. `Kit.shader` cùng `KitCore.hlsl` là vật liệu, trời và biển.
 - Trang web chỉ gửi tên và vị trí: `kit('lobby-plaza')` của `unity-view.js` trả về một `Object3D` đặt vào cảnh như mọi vật khác. `kit('sky')` và `kit('sea')` là trời và biển, không có tệp. `renderer.mood` là giờ trong ngày: nắng, màu trời, sương, sao. Không có `mood` thì mô hình gốc không hiện.
 - `lobby-world.js` dựng sảnh. Trong app, `avatar-stage.js` vẽ vào `#lobbyWorld` phủ cả sảnh, còn khung nhân vật cũ vẫn cho biết nhân vật đứng đâu và nhận chạm.
 - Xem nhanh không cần Unity: `node unity/tools/kit-view.mjs /tmp/kit [tên mô hình]`, dùng đúng `KitCore.hlsl`.
