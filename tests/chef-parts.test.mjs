@@ -52,3 +52,12 @@ test('A character is dressed from facts that earlier parts gave',()=>{
  }
  assert.deepEqual([...called].sort(),[...parts.keys()].sort())
 });
+
+test('Both heroes have a distinct Unity atlas for every browser wardrobe sheet',async()=>{
+ const {sheets,wardrobeSheet}=await import('../public/wardrobe-thumbs.js');
+ for(const hero of [0,1])for(const n of sheets.keys()){
+  const key=hero+'-'+n;
+  assert.equal(wardrobeSheet(key),'art/fitting-'+key+'.webp');
+  assert.equal(wardrobeSheet(key,true),'art/fitting-app-'+key+'.webp')
+ }
+});

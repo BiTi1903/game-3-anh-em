@@ -2,12 +2,20 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 01/01/2027 · PR #211
+
+Đồng bộ nốt hai commit nhân vật của #210. Giữ trục xương khi thú bơi thẳng đứng hoặc đứng yên, bớt cấp phát mỗi khung. Kiểm tra gửi đủ 8 con, khung cuối và số khớp. Chưa thử trên điện thoại thật.
+
 ## 01/01/2027 · App Unity: vẽ lại đàn thú bay quanh Tổ Ấm (pull request #211)
 
 - Hươu sao, kỳ lân, cáo ba đuôi, sư tử, cá heo hồng, cá voi ngân hà và cá đuối là mô hình Unity có xương: thân liền khối, lông và bờm tạc thành lọn, mắt tròn, sừng và vòng cổ có ánh kim. Bốn con thú có dáng phi riêng từng chân. Cá heo và cá voi uốn cả thân theo đường bay. Ở rìa dải sáng, thú tan thành bụi sao.
 - Bụng cá heo là một mảng ngọc trai sáng, bỏ đường nét tối ở mép dưới. Đường bay, giờ bay, lời mời ngắm thú giữ nguyên. Bản web giữ hình cũ.
 - Rồng vàng có từng chiếc vảy xếp lớp, bờm lửa, gạc ngà, hàm mở được khi gầm, bốn chân bơi theo nhịp và viên ngọc trong móng.
 - Chưa vẽ lại Pet. Mới xem mô hình bằng trình duyệt, chưa dựng hay chụp trong Unity, nên `Beast.cs`, `BeastImport.cs` và `Beast.shader` chưa chạy thật lần nào. Chưa thử trên điện thoại Android thật, chưa đo tốc độ.
+## 01/01/2027 · PR #210
+
+Dùng chung cách chọn ảnh thu nhỏ theo nền tảng cho giao diện Unity và khung vẽ. Kiểm tra cả hai nhân vật và mọi nhóm ảnh. Chưa thử trên điện thoại thật.
+
 ## 01/01/2027 · App Unity: nhân vật có tóc, mặt và mắt mới (PR 210)
 
 - Dựng lại 26 kiểu tóc và 6 kiểu mái bằng từng lọn cong có bóng tô sẵn, đầu là một khối liền, mắt vẽ nhiều lớp. Bản web giữ nguyên. Đội mũ thì tóc ép sát đầu.

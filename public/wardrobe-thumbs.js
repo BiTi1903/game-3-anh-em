@@ -32,12 +32,14 @@ export function lookup(hero,sheet){
  layouts.set(key,layout);
  return layout
 }
+// Both the Unity panel and the canvas fallback must use the same atlas.
+export const wardrobeSheet=(key,app=!!unityPort())=>'art/fitting-'+(app?'app-':'')+key+'.webp';
 const sheetCache=new Map(),loading=new Map();
 const limit=(globalThis.navigator?.deviceMemory<=4?10:20)*1048576;
 let bytes=0;
 function loadSheet(key,rows){
  if(loading.has(key))return loading.get(key);
- const task=picture('art/fitting-'+(unityPort()?'app-':'')+key+'.webp').then(image=>{
+ const task=picture(wardrobeSheet(key)).then(image=>{
   loading.delete(key);
   if(image?.width!==1000||image.height!==rows*100){image?.close?.();return null}
   const size=image.width*image.height*4;

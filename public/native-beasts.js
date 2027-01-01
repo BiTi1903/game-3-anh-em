@@ -20,7 +20,7 @@ export function pack(){
  // One animal is a name and its numbers: step of the run 0 to 1, how much of it is there, a number of its own, the
  // day 0 to 1, how many joints it says by itself, then 12 numbers for where it stands or for each of its joints.
  const list=o.beasts=[];o.told=0;
- const one=(name,phase,shown,who,day,joints)=>{const long=5+12*Math.max(1,joints);let b=list[o.told];if(b?.numbers.length!==long)b=list[o.told]={name,numbers:new Float32Array(long)};b.name=name;o.told++;b.numbers.set([phase-Math.floor(phase),shown,who,day,joints]);return b.numbers};
+ const one=(name,phase,shown,who,day,joints)=>{const long=5+12*Math.max(1,joints);let b=list[o.told];if(b?.numbers.length!==long)b=list[o.told]={name,numbers:new Float32Array(long)};b.name=name;o.told++;const v=b.numbers;v[0]=phase-Math.floor(phase);v[1]=shown;v[2]=who;v[3]=day;v[4]=joints;return v};
  return Object.assign(o,{
   limbs:name=>spines[name].limbs.length,
   clear(){o.told=0},

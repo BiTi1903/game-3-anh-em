@@ -19,6 +19,8 @@ Mô hình 3D đóng sẵn trong app Unity thành mesh, thay cho tam giác dựng
 
 ## Thú có xương
 
+- Khi đường bay dừng hoặc thẳng đứng, giữ đủ ba trục của khớp. Kiểm tra giao thức 24/25 và trường hợp đàn rời màn hình trong `tests/unity-view.test.mjs`.
+
 - `python3 scripts/kit/herd.py [stag unicorn fox lion]` và `python3 scripts/kit/sea.py [dolphin whale ray]` và `python3 scripts/kit/dragon.py` nặn thú, ghi `unity/Assets/Resources/Kit/<tên>.beast`. Mỗi con mất chưa tới một giây, cần numpy, scipy, scikit-image, meshoptimizer, không cần Blender.
 - Một tệp `.beast` có đỉnh 32 byte, ba mức chi tiết, xương và một vòng chạy hoặc đập cánh. `BeastImport.cs` đổi thành `BeastModel`. `Beast.cs` tính xương của mọi con trong khung hình vào một ảnh số rồi vẽ các con giống nhau trong một lượt. Ánh sáng ở `Beast.shader` và `BeastCore.hlsl`, không nướng trước, trừ chỗ khuất trong nếp.
 - Trang web nói mỗi khung hình: tên, vị trí, nhịp chạy, hiện bao nhiêu phần, ngày hay đêm. Xem `pack()` trong `public/native-beasts.js`. `run` dùng vòng chạy trong tệp. `swim` là thú uốn theo đường bay: số khớp xương sống trong `spines` và các chi phải khớp với `b.spine(...)` và các `b.joint(...)` theo sau trong `sea.py`, `dragon.py`.
