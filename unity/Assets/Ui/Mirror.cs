@@ -69,7 +69,7 @@ public sealed class Mirror : Ui.Face
         int at = 0; foreach (Node n in now)
         {
             Part p = null; if (n.kind == 's') { if (lists.TryGetValue(n.f[6], out p)) lists.Remove(n.f[6]); } else if (old.TryGetValue(n.sign, out Queue<Part> q) && q.Count > 0) p = q.Dequeue();
-            if (p != null) { gone.Remove(p); p.node = n; if (n.kind == 's') List(p, light); } else { p = Make(n, light); p.sign = n.sign; p.node = n; }
+            if (p != null) { gone.Remove(p); p.node = n; if (n.kind == 's') List(p, light); } else { p = Build(n, light); p.sign = n.sign; p.node = n; }
             Put(p, n); if (at >= into.childCount || into[at] != p) into.Insert(Mathf.Min(at, into.childCount), p); at++;
         }
         foreach (VisualElement e in gone) e.RemoveFromHierarchy();
@@ -77,7 +77,7 @@ public sealed class Mirror : Ui.Face
     static void Put(Part p, Node n) { p.style.left = n.kind == 't' && !Tight(n) ? n.x - 14 : n.x; p.style.top = n.y; }
     static bool Tight(Node n) => n.f[9] == "1";
 
-    Part Make(Node n, bool light)
+    Part Build(Node n, bool light)
     {
         var p = new Part { pickingMode = PickingMode.Ignore }; p.style.position = Position.Absolute; p.style.width = n.w; p.style.height = n.h;
         switch (n.kind) { case 'b': Plate(p, n, light); break; case 't': Word(p, n, light); break; case 'g': Sign(p, n, light); break; case 'p': Picture(p, n); break; case 'c': Pics.Show(p, "live:" + name + "/" + n.f[6], n.w, n.h); p.style.borderTopLeftRadius = p.style.borderTopRightRadius = p.style.borderBottomLeftRadius = p.style.borderBottomRightRadius = 12; break; case 'i': Written(p, n); break; case 'r': Slider(p, n); break; case 'k': Tick(p, n); break; case 's': p.node = n; List(p, light); break; }
@@ -171,7 +171,7 @@ public sealed class Mirror : Ui.Face
         foreach (Node k in l.all)
         {
             bool near = k.y < o.y + n.h + far && k.y + k.h > o.y - far && k.x < o.x + n.w + 240 && k.x + k.w > o.x - 240; l.up.TryGetValue(k, out Part e);
-            if (near && e == null) { l.up[k] = e = Make(k, l.light); e.sign = k.sign; e.node = k; Put(e, k); l.view.contentContainer.Insert(Mathf.Min(at, l.view.contentContainer.childCount), e); } else if (!near && e != null && (k.y > o.y + n.h + far * 3 || k.y + k.h < o.y - far * 3)) { l.up.Remove(k); e.RemoveFromHierarchy(); e = null; }
+            if (near && e == null) { l.up[k] = e = Build(k, l.light); e.sign = k.sign; e.node = k; Put(e, k); l.view.contentContainer.Insert(Mathf.Min(at, l.view.contentContainer.childCount), e); } else if (!near && e != null && (k.y > o.y + n.h + far * 3 || k.y + k.h < o.y - far * 3)) { l.up.Remove(k); e.RemoveFromHierarchy(); e = null; }
             if (e != null) at++;
         }
     }

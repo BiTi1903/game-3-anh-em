@@ -16,6 +16,11 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Đổi chữ: **Lọc**, **Nhà dựng sẵn**, **Hiệu ứng dịch chuyển**, **Ai được dùng đồ nhà bạn**, **Sàn giống phòng bên**, **Tắt đèn**, quà lên cấp, nhiệm vụ nhận Vương miện và lời báo khi chơi không mạng.
 - Mức Cao trong app vốn đã ghi 60 FPS, không phải lỗi.
 - Kiểm tra: lint, build, test liên quan, màn dọc 412 x 915 và ngang 844 x 390 trên Chromium. Chưa xem trong app Unity và trên điện thoại thật.
+## 01/01/2027 · App Unity: sảnh 3D thật bằng mô hình Unity gốc
+
+- Sảnh trong app là một nơi 3D quanh nhân vật: quảng trường ngôi sao, thị trấn hải đăng, biển, mây và ba đảo bay. Mô hình đóng sẵn thành mesh của Unity với ánh sáng nướng trước và nhiều mức chi tiết. Nhân vật đổ bóng xuống sân. Bản web giữ sảnh cũ.
+- Thêm cách làm mô hình dùng lại được cho các cảnh sau: `scripts/kit`, `KitImport.cs`, `Kit.cs`, `Kit.shader`.
+- Chưa thử trên điện thoại Android thật.
 
 ## 01/01/2027 · Trực tiếp main sau PR #205, #206, #207
 

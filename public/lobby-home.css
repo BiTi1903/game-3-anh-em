@@ -324,3 +324,12 @@ body.compactLobby #lobby :is(#onlineBar,#brand){visibility:hidden}
 /* The sky reaches the top, and the character stands clear of the card above the bar. */
 .nativeLobby body #lobby:not([data-scenery]){background-position:center top}
 @media(orientation:portrait){.nativeLobby #lobby #stage{margin-top:5dvh}.nativeLobby #lobby:has(#goal:not([hidden])) #stage{margin-bottom:58px}}
+
+/* In the Unity app the lobby is a place in 3D (lobby-world.js) on a canvas behind everything. The painted ground and
+   the pictures of the three islands step aside; the pictures keep their size, which says where the islands stand. */
+#lobbyWorld{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+body #lobby.world3d:not([data-scenery]){background:#6a58c9}
+#lobby.world3d:not([data-scenery]) #stage #base,#lobby.world3d:not([data-scenery]) :is(#isles,#nest,#greenhouse)>img{visibility:hidden}
+body #lobby.world3d:not([data-scenery]) #stage::before{content:none}
+/* Where Unity shows the name of an island, the island itself fills the upper part: see unity/Assets/Ui/Lobby.cs. */
+.nativeLobby #lobby.world3d :is(#isles,#nest)>img{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:1/.92}

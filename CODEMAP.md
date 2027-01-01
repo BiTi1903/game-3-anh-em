@@ -96,4 +96,8 @@ Lệnh chạy, bản build, cơ sở dữ liệu, GitHub Actions, script vẽ �
 ### [Âm thanh](docs/modules/sound.md)
 Tiếng nút, tương tác, giọng Pet, tiếng nền và nhạc.
 `score.js`, `sound-bank.js`, `sound-chance.js`, `sound-cues.js`, `sound-keys-list.js`, `sound-keys.js`, `sound-list.js`, `sound-scene.js`, `sound.js`, `scripts/sound/air.py`, `scripts/sound/cars.py`, `scripts/sound/fetch.py`, `scripts/sound/fx.py`, `scripts/sound/guard.py`, `scripts/sound/horns.py`, `scripts/sound/keys.py`, `scripts/sound/more.py`, `scripts/sound/pack.py`, `scripts/sound/pets.py`, `scripts/sound/sfx.py`, `scripts/sound/song.py`, `scripts/sound/tune.py`, `scripts/sound/wild.py`
+
+### [Mô hình Unity gốc](docs/modules/unity-kit.md)
+Mô hình 3D đóng sẵn trong app Unity thành mesh, thay cho tam giác dựng bằng JavaScript rồi gửi sang. Bản web không dùng. Cảnh đầu tiên là sảnh.
+`lobby-world.js`, `scripts/kit/bake.py`, `scripts/kit/lobby.py` ~600, `scripts/kit/shapes.py` ~300
 <!-- hết bản đồ -->

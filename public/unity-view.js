@@ -7,7 +7,7 @@
 //   [kind u32][length of the body in bytes u32][body]
 import * as T from './three.module.min.js';
 
-export const parts={shape:1,patch:2,look:3,picture:4,thing:5,places:6,shown:7,crowd:8,lights:9,frame:10,drop:11,word:16,rows:17,store:18,piece:19,runs:20};
+export const parts={shape:1,patch:2,look:3,picture:4,thing:5,places:6,shown:7,crowd:8,lights:9,frame:10,drop:11,word:16,rows:17,store:18,piece:19,runs:20,kit:21,mood:22};
 // The language above. An app that speaks an older one is left alone: the page then draws by
 // itself, as in a browser. Goes up, here and in unity/Assets/Game/App.cs, when an old app would
 // no longer understand what is said.
@@ -112,7 +112,7 @@ export function programOf(m,o,scene){
 export function countLights(scene,list){
  const n={dir:0,dirShadow:0,point:0,spot:0,hemi:0};
  if(!list){list=[];scene.traverseVisible(o=>{if(o.isLight)list.push(o)})}
- for(const o of list){if(o.isDirectionalLight){n.dir++;if(o.castShadow)n.dirShadow++}else if(o.isPointLight)n.point++;else if(o.isSpotLight)n.spot++;else if(o.isHemisphereLight)n.hemi++}
+ for(const o of list){if(o.kit)continue;if(o.isDirectionalLight){n.dir++;if(o.castShadow)n.dirShadow++}else if(o.isPointLight)n.point++;else if(o.isSpotLight)n.spot++;else if(o.isHemisphereLight)n.hemi++}
  crowds.set(scene,sceneWords(scene,n))
 }
 
@@ -301,6 +301,24 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
   pause()
  }
 
+ // ---- Native models ------------------------------------------------------------------------
+ // Only a name and a place: the corners are in the app already, see unity/Assets/Game/Kit.cs.
+ const kits=new Map();
+ function model(o,stage){
+  const {things,moved,shown}=stage;let id=kits.get(o.kit),had=things.get(o);
+  if(!id){kits.set(o.kit,id=next++);out.begin(parts.kit);out.int(id);out.string(o.kit);out.end()}
+  if(!had)things.set(o,had={id:next++,turn:0,here:false,at:new Float64Array(16).fill(NaN),takes:null});
+  if(had.takes!==o.receiveShadow){had.takes=o.receiveShadow;out.begin(parts.thing);out.int(had.id,7,id,o.receiveShadow?6:4,0,0,0);out.num(0,0,0,0);out.int(0);out.string(o.kit);out.end()}
+  had.turn=stage.turn;const e=o.matrixWorld.elements,at=had.at;
+  for(let i=0;i<16;i++)if(at[i]!==e[i]){at.set(e);moved.push(had);break}
+  if(!had.here){had.here=true;shown.push(had.id)}
+ }
+ // The hour of the native models: the sun, the sky, the haze and the clock that wind and water follow.
+ function mood(stage){
+  const {sun,ink,high,side,low,fog,exposure,haze,stars}=api.mood,far=Math.hypot(...sun);
+  out.begin(parts.mood);out.int(stage.id);out.num(sun[0]/far,sun[1]/far,sun[2]/far,fog,...ink,1,...high,exposure,...side,haze,...low,stars,performance.now()/1000%3600,api.more>1.3?1:api.more>1?1.6:3);out.end()
+ }
+
  // ---- Lights -------------------------------------------------------------------------------
  const unhalf=new T.Matrix4().set(2,0,0,-1, 0,2,0,-1, 0,0,2,-1, 0,0,0,1);
  const lamps={DirectionalLight:1,HemisphereLight:2,PointLight:3,SpotLight:4,AmbientLight:5};let L=[];
@@ -308,7 +326,8 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
   L=[0];const ink=(c,k=1)=>L.push(c.r*k,c.g*k,c.b*k),from=o=>{const e=o.matrixWorld.elements;L.push(e[12],e[13],e[14])};
   for(const o of list){
    const kind=lamps[o.type];if(!kind||!o.intensity)continue;
-   L[0]++;const shadow=kind===1&&o.castShadow;L.push(kind,shadow?1:0);ink(o.color,o.intensity);from(o);from(o.target||o);if(o.groundColor)ink(o.groundColor,o.intensity);else L.push(0,0,0);
+   // A light of the native models only casts a shadow. Nothing that the page dresses knows of it.
+   L[0]++;const shadow=kind===1&&o.castShadow;L.push(o.kit?6:kind,shadow?1:0);ink(o.color,o.intensity);from(o);from(o.target||o);if(o.groundColor)ink(o.groundColor,o.intensity);else L.push(0,0,0);
    L.push(o.distance??0,o.decay??0,o.angle??0,o.penumbra??0);
    // A picture in the ground turns the shadows over by itself, so there the matrix is taken as it is.
    if(shadow){if(!api.target)o.shadow.updateMatrices(o);L.push(o.shadow.mapSize.x,o.shadow.bias,o.shadow.normalBias,o.shadow.radius,...M.multiplyMatrices(unhalf,o.shadow.matrix).elements)}
@@ -331,16 +350,18 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
   const mask=camera.layers.mask,map=api.shadowMap,shade=map.enabled&&(map.autoUpdate||map.needsUpdate)&&!into;
   // What moves by itself draws its shadow over the kept shadow of all that stands still.
   const loose=shade&&layers?.scene(scene)?new Set(layers.movers()):null;
-  const list=[],lit=[];
+  const list=[],lit=[],native=[];
   (function walk(o,live){
    if(!o.visible)return;live||=!!loose&&loose.has(o);
    if(o.isLight)lit.push(o);
+   else if(o.isKit)native.push(o);
    else if((o.isMesh||o.isPoints||o.isLine||o.isSprite)&&(o.layers.mask&mask)&&o.material&&(o.isSprite||o.geometry?.attributes.position))list.push(o,shade?live:null);
    for(const c of o.children)walk(c,live)
   })(scene,false);
   countLights(scene,lit);
   // A thing may have another scene drawn just before its own turn.
   for(let i=0;i<list.length;i+=2){const o=list[i];o.onBeforeRender?.(api,scene,camera,o.geometry,o.material,null);turn=me;thing(o,scene,stage,list[i+1])}
+  if(native.length){for(const o of native)model(o,stage);if(api.mood)mood(stage)}
   for(const [o,had] of things)if(had.turn!==me){
    if(had.here){had.here=false;hidden.push(had.id);had.away=me}
    // Out of the scene for ten seconds or so: Unity may forget it.
@@ -376,7 +397,7 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
  // slowly: first shades and mirrors, then the finest dots, then all that is laid over.
  const steps=rich>1?[[2,more],[1,more],[1,Math.min(more,1.25)],[0,Math.min(more,1.25)]]:rich?[[1,more],[1,1],[0,1]]:[[0,more]];
  const nothing=()=>{},api={
-  isUnity:true,cpu:false,domElement:canvas,outputColorSpace:T.SRGBColorSpace,toneMapping:T.ACESFilmicToneMapping,toneMappingExposure:1.08,rich,more,dusk:0,near:1,spares:steps.length-1,ease(n){[api.rich,api.more]=steps[Math.min(n,steps.length-1)]},target:null,side:0,
+  isUnity:true,cpu:false,domElement:canvas,outputColorSpace:T.SRGBColorSpace,toneMapping:T.ACESFilmicToneMapping,toneMappingExposure:1.08,rich,more,dusk:0,near:1,spares:steps.length-1,ease(n){[api.rich,api.more]=steps[Math.min(n,steps.length-1)]},target:null,side:0,mood:null,
   shadowMap:{enabled:false,type:T.PCFSoftShadowMap,autoUpdate:true,needsUpdate:false},
   capabilities:{isWebGL2:true,maxTextureSize:4096,maxSamples:4,getMaxAnisotropy:()=>4},extensions:{has:()=>false,get:()=>null},
   info:{render:{frame:0,calls:0,triangles:0},memory:{geometries:0,textures:0}},
@@ -429,6 +450,9 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
 // The app puts this in the page before the game starts. A browser has none.
 const speaks=()=>+(/\bAnh3Unity\/(\d+)/.exec(globalThis.navigator?.userAgent||'')?.[1]||0);
 export const unityPort=()=>{const p=globalThis.anh3Unity;return typeof p?.postMessage==='function'&&speaks()===language?p:null};
+
+// A native model, packed in the app as a mesh of Unity (scripts/kit). The page only says its name and where it stands.
+export function kit(name){const o=new T.Object3D();o.isKit=true;o.kit=name;return o}
 
 // A picture for the page itself, such as a photo: Unity draws it and the page gets its dots.
 // `like` is the renderer that stands for Unity. Call dispose() on the answer when it is used.

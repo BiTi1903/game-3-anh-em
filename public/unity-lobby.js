@@ -42,7 +42,7 @@ export function nativeLobby(app){
   const {level,have,need}=levelProgress(user.xp),goal=$('#goal'),hint=seen(goal)&&goal.querySelector('span');
   show.show({
    name:playerName(),face,level:'Cấp '+level,full:need?have/need:1,coins:fmt(user.coins),gems:fmt(user.gems),topup:!!app.canTopup(),
-   places:places.map(part).filter(Boolean),dock:dock.map(part).filter(Boolean),rail:rail.map(part).filter(Boolean),
+   places:places.map(part).filter(Boolean).map(p=>lobby.classList.contains('world3d')&&!lobby.dataset.scenery?{...p,pic:''}:p),dock:dock.map(part).filter(Boolean),rail:rail.map(part).filter(Boolean),
    ...hint?{goal:{key:'goal',text:words(hint.querySelector('.fewWords')||hint),sub:words(goal.querySelector('b')).replace(/\s*›$/,''),gold:/^Nhận/.test(words(goal.querySelector('b')))}}:{}
   })
  }
@@ -50,7 +50,7 @@ export function nativeLobby(app){
  const soon=()=>{if(!due){due=true;queueMicrotask(tell)}};
  document.documentElement.classList.add('nativeLobby');
  const watch=new MutationObserver(list=>{if(list.some(m=>m.target.id!=='unitySheet'&&!(m.type==='attributes'&&m.attributeName==='style')))soon()});
- watch.observe(lobby,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','class']});
+ watch.observe(lobby,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','class','data-scenery']});
  watch.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
  tell()
 }

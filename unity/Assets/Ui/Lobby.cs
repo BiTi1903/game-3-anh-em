@@ -17,7 +17,7 @@ public sealed class Lobby : Ui.Face
     // The parts are made again only when there are others than before; otherwise only what they say changes.
     void Fill()
     {
-        string s = ""; foreach (Mark[] l in new[] { now.places, now.dock, now.rail }) { foreach (Mark m in l) s += m.key + (Is(m.shut) ? "!" : "") + ","; s += ";"; } s += Is(now.goal?.text); if (s != shape) { shape = s; Build(); } Words();
+        string s = ""; foreach (Mark[] l in new[] { now.places, now.dock, now.rail }) { foreach (Mark m in l) s += m.key + (Is(m.shut) ? "!" : "") + (Is(m.pic) ? "" : "-") + ","; s += ";"; } s += Is(now.goal?.text); if (s != shape) { shape = s; Build(); } Words();
     }
 
     static bool Is(string t) => !string.IsNullOrEmpty(t);

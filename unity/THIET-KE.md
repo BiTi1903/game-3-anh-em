@@ -69,6 +69,9 @@ Trang xin lớp này theo từng khung hình bằng `rich`: mức Cao là 2 (đ�
 
 Model Tổ Ấm trong app do cùng bộ dựng `nest-kit.js` làm ra nhưng ở mức cao hơn: `grade()` trong `nest-fine.js` cho 2 ở mức Cao, 1,5 ở mức Vừa và khu vườn, 0,75 ở mức Thấp. Trình duyệt luôn là 1. Trên mức 1, `kit()` bo tròn cạnh hộp, thêm đường may cho nệm, lá cho `crown`, và nướng bóng khe vào màu đỉnh (`openness`), nên khung hình không tốn thêm phép tính ánh sáng. Món có trong `lux` của `nest-lux.js` thì dùng mẫu dựng lại. Mẫu mới không cần shader mới.
 
+## Mô hình gốc của Unity
+Tam giác dựng bằng JavaScript rồi gửi sang được thay dần bằng mesh đóng sẵn trong app, ánh sáng nướng trước, có nhiều mức chi tiết. Trang chỉ gửi tên và vị trí. Sảnh là cảnh đầu tiên. Xem `docs/modules/unity-kit.md`.
+
 ## Kiểm tra
 App vẽ bằng OpenGL ES 3.1: máy ảo chạy được, và ảnh lúc build cũng vẽ bằng OpenGL nên kiểm được đúng thứ người chơi thấy. Unity chặn Vulkan trên máy ảo và một số chip, nên không dùng. Lúc build, Unity mở chính app đó, tự chơi theo `look.mjs` và chụp ảnh để so với trình duyệt.
 
