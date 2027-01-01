@@ -169,7 +169,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // The same roof in another colour, when only its tiles show it.
   if(!kept)for(const [k,g] of attic)if(g.userData.at===f&&g.userData.shape===shaped&&g.userData.style===style&&recolour(g,style,color,low)){kept=takeAttic(k);break}
   if(!kept&&corner.key)for(const [k,g] of attic){const was=g.userData.corner;if(g.userData.at===f&&was?.key===corner.key){kept=takeAttic(k);g.position.x+=corner.x-was.x;g.position.z+=corner.z-was.z;break}}
-  const g=kept||buildRoof(home,f,rooms,{low,paint});Object.assign(g.userData,{plan:planned,shape:shaped,style,at:f,corner});world.add(g);return g
+  const g=kept||buildRoof(home,f,rooms,{low,paint,level});Object.assign(g.userData,{plan:planned,shape:shaped,style,at:f,corner});world.add(g);return g
  }
  const cutOf=(f,tall)=>built[f]+[...home.floors[f].walls.values()].map(w=>+!!tall(w)).join('');
  const shelfOf=key=>key.includes('0',key.lastIndexOf(']'))?cuts:full;
@@ -188,7 +188,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    if(f<0){
     const n=!live?-1:home.floors.findIndex((q,n)=>n<lot.floors&&q.walls.size&&!full.has(cutOf(n,()=>true))&&parts.floors[n]?.walls?.userData.cut!==cutOf(n,()=>true));
     if(n<0){ways();return}
-    const g=buildWalls(home,n,rooms[n],{tall:()=>true,low,paint});stash(cutOf(n,()=>true),g);readyRoofs();return
+    const g=buildWalls(home,n,rooms[n],{tall:()=>true,low,paint,level});stash(cutOf(n,()=>true),g);readyRoofs();return
    }
    if(parts.roofs[f])stow(parts.roofs[f]);
    const g=parts.roofs[f]=roofAt(f);g.visible=false;
@@ -232,7 +232,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // The land and the roofs of another home, made in quiet moments before anybody asks to
  // see it. They wait where those of the plans before this one do.
  function* readyHome(h,lv){
-  const soil=soilFor(h,lv),options={low,paint},lot=lotOf(lv);
+  const soil=soilFor(h,lv),options={low,paint,level:lv},lot=lotOf(lv);
   if(soil!==soilOf&&!lands.has(soil)){
    const land=yield* islandSteps(laid<0?h:{...h,ground:laid},lv,options);land.userData.soil=soil;
    if(lands.has(soil)||soil===soilOf||!alive)freeGroup(land);else keepLand(land);
@@ -250,7 +250,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   const todo=stale,late=stale=new Set(),pause=function*(){stale=late;yield;stale=new Set()};stale=new Set();
   const grown=aimedAt&&todo.has('roof')&&!todo.has('view');
   swinging.clear();
-  const all=todo.has('all'),lot=lotOf(level),options={low,paint};
+  const all=todo.has('all'),lot=lotOf(level),options={low,paint,level};
   const skinOnly=!all&&[...todo].every(k=>k==='paper'||k==='tileSkin');
   if(skinOnly){
    if(todo.has('paper'))built=wallsNow();
@@ -352,7 +352,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
     const h={...home,roof:[style,color]},plan=h.roof+shaped;if(plan===planned)continue;
     for(let f=0;f<lot.floors&&f<home.floors.length;f++){
      if(attic.has(f+plan)||[...attic.values()].some(g=>g.userData.at===f&&g.userData.shape===shaped&&g.userData.style===style&&g.userData.skin))continue;
-     const g=buildRoof(h,f,rooms,{low,paint});Object.assign(g.userData,{plan,shape:shaped,style,at:f,corner:cornerOf(h)});
+     const g=buildRoof(h,f,rooms,{low,paint,level});Object.assign(g.userData,{plan,shape:shaped,style,at:f,corner:cornerOf(h)});
      // Its animals come in a file of their own. It waits for them, and is made with them.
      if(g.userData.wait){freeGroup(g);loadClay(low).then(roofAhead,()=>{likely=[]});return}
      stow(g);roofAhead();return

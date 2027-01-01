@@ -78,8 +78,15 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  const bounce=new T.DirectionalLight(0xffe1da,.46);bounce.position.set(2.5,-2.5,3.5);
  const fill=new T.HemisphereLight(0xf6fbff,0xffe4e2,1.58);
  scene.add(light,rim,bounce,fill);
- // The lobby and the fitting room stand in the evening light of their pictures.
- if(lobby||mirror){light.color.set(0xffead2);light.intensity=1.95;rim.color.set(0xd6b4ff);rim.intensity=2.25;bounce.color.set(0xffc9dc);bounce.intensity=.55;fill.color.set(0xf6f0ff);fill.groundColor.set(0xffdcd8);fill.intensity=1.5}
+ // The low sun of the harbour stands behind the player in the lobby and draws the edge of
+ // the hair. In the fitting room the same edge comes from the round window, and the light
+ // in front stays near white, so that the colour of a dress is its own.
+ if(lobby||mirror||creating){
+  light.color.set(lobby?0xffedd6:0xfff3e6);light.intensity=lobby?1.92:1.9;
+  rim.color.set(lobby?0xffc79c:0xffdcb4);rim.intensity=lobby?2.9:2.6;rim.position.set(lobby?-3.1:-2.6,4.9,-5.2);
+  bounce.color.set(lobby?0xffc9dc:0xffdcc8);bounce.intensity=.55;
+  fill.color.set(lobby?0xf1ebff:0xf8f4ff);fill.groundColor.set(0xffdcd0);fill.intensity=1.5
+ }
  let displayPose=0;
  function poseAngle(pose){
   if(pose===17)return -1.92;
