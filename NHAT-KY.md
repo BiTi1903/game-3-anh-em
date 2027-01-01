@@ -4,7 +4,7 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 
 ## 01/01/2027 · Ghép giao diện, tốc độ 1B và mỹ thuật vào một nhánh
 
-- Nhánh `claude/project-thread-72eawu` gồm PR 205, 206 và 207 để dựng app Unity từ một chỗ. Chưa gộp vào `main`.
+- Nhánh `claude/project-thread-72eawu` gồm PR 205, 206 và 207 để dựng app Unity từ một chỗ. Có cả bản sửa mái hiên `554ec5a`, hết treo lơ lửng khi cắt tường trước. Chưa gộp vào `main`.
 - `nest-scene.js`: giữ cách dựng trước mái của PR 206 (`likelyRoofs`) và cấp nhà `level` của PR 207. Mái dựng trước trong `roofAhead` cũng nhận `level`, nếu không mái sẽ thiếu nét riêng của cấp nhà.
 - Đã chạy lint và `build:github`. Theo ý chủ game không chạy thêm test, nên bản ghép chưa có lượt test nào và chưa đo lại tốc độ.
 
