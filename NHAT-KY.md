@@ -4,8 +4,9 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 
 ## 01/01/2027 · App Unity: giao diện do Unity tự dựng (pull request #209, đang mở)
 
-- Loading, Sảnh, Đăng nhập, Tạo nhân vật, Thời trang và Tổ Ấm trong app vẽ bằng UI Toolkit của Unity: nút có gờ nổi, thẻ sáng trên kính tím, chữ sắc, danh sách kéo mượt và chỉ dựng phần đang thấy. Bản web giữ nguyên, luật chơi và dữ liệu không đổi.
-- Chưa kiểm tra: điện thoại Android thật, số khung hình mỗi giây, chơi hai máy. Các cửa sổ khác ở Sảnh, ba đảo và Sảnh Danh Vọng vẫn là giao diện cũ.
+- Loading, Sảnh, Đăng nhập, Tạo nhân vật, Thời trang, Tổ Ấm và các cửa sổ ở Sảnh trong app vẽ bằng UI Toolkit của Unity: nút có gờ nổi, thẻ sáng trên kính tím, chữ sắc, danh sách kéo mượt và chỉ dựng phần đang thấy. Bản web giữ nguyên, luật chơi và dữ liệu không đổi.
+- Nhánh này đã gộp sảnh 3D của PR 210 (tới 4a33987). Đợt sửa cuối theo ảnh: bỏ thanh cuộn, chữ canh trái, thanh tiến độ, máy màn nhỏ.
+- Chưa kiểm tra: đợt sửa cuối và sảnh 3D ghép với giao diện mới chưa chụp lại trong Unity, điện thoại Android thật, số khung hình mỗi giây, chơi hai máy. Ba đảo, Sảnh Danh Vọng, chụp ảnh và cửa sổ có cảnh 3D vẫn là giao diện cũ.
 
 ## 01/01/2027 · Sửa lỗi và chữ từ loading tới Tổ Ấm (pull request đang mở)
 
