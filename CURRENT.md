@@ -59,7 +59,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 Đã quyết: hướng dẫn Tổ Ấm giữ đủ các bước, không rút ngắn. Trời, giờ và mùa trong Tổ Ấm người chơi không chỉnh được.
 
 ## Đợt gần nhất
-- Giai đoạn 3 (`nest-eaves.js`, `scripts/lantern_bay.py`): vẽ lại cảnh đăng nhập, sảnh, Thời trang, mặt ngoài nhà, ngói, đảo và trời ban ngày của Tổ Ấm cho đủ 15 cấp. Mái hoàng cung nhẹ còn một nửa. Chờ chủ game duyệt rồi mới gộp. Chưa vẽ lại 546 món đồ, chưa đo trên Android thật.
+- Giai đoạn 3 (`nest-eaves.js`, `scripts/lantern_bay.py`, PR 207): vẽ lại cảnh đăng nhập, sảnh, Thời trang, mặt ngoài nhà, ngói, đảo và trời ban ngày của Tổ Ấm cho đủ 15 cấp. Mái hoàng cung nhẹ còn một nửa. Chờ chủ game duyệt rồi mới gộp. Chưa vẽ lại 546 món đồ, chưa đo trên Android thật.
 - Giai đoạn 1B (`nest-scene.js`, `nest-taps.js`): tách đường đổi mái nhanh `roofOnly` (không dựng lại tường/đồ thừa), hủy dựng mái cũ khi chọn liên tiếp, giới hạn cache `attic` theo dung lượng byte thực tế (18 MB CPU / 32 MB GPU), nâng `lands` lên 5 và dựng trước mái khi rảnh (`warmRoofs`). Trên Chromium CPU cấp 15: Vòm hoàng cung `424 → 100 ms`, Vảy rồng biển `252 → 130 ms`, Thiên văn `265 → 124 ms` (nút `12–16 ms`). Chưa đo trên Android thật / APK Unity.
 - Tổ Ấm chặn chạm đúp ở mẫu sân trả vàng và nhà, tách khóa theo gói tiệc và Tele. Kho đồ tra nhóm theo phong cách, cập nhật dấu Mới theo quyền sở hữu. Chưa đo APK trên Android thật.
 - Giao diện toàn game (`moonlit.css`, `nest-taps.js`, `doll.js`, `farm-taps.js`, `fish-taps.js`): thống nhất nút bấm có chiều sâu/gờ nổi, nhấn thu `scale: 0.97` đàn hồi 70/110 ms, trượt mềm cửa sổ 180 ms và tự tắt hiệu ứng trên máy yếu. Chưa thử trên Android thật và chưa build APK mới.

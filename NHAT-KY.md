@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 01/01/2027 · Giai đoạn 3: đại tu mỹ thuật Chibi 3D Fantasy (PR_NUMBER)
+## 01/01/2027 · Giai đoạn 3: đại tu mỹ thuật Chibi 3D Fantasy (PR 207)
 
 - **Cảnh 3D đăng nhập, tạo nhân vật, sảnh, Thời trang** vẽ lại bằng Blender trong `scripts/lantern_bay.py` theo phong cách Quần đảo đèn sao: vịnh bình minh có hải đăng, bến đèn lồng, sân la bàn, phòng thử đồ gỗ mật ong có cửa sổ tròn. Giữ tên tệp và kích thước ảnh nên giao diện không phải sửa. Ánh viền tóc trong 3D (`avatar-stage.js`) theo hướng nắng của cảnh mới.
 - **Mặt ngoài nhà Tổ Ấm** (`nest-eaves.js`): mái thường có diềm gỗ dày, ngói nóc, cửa sổ hồi có đèn, cửa sổ mái, mái hiên và đèn treo trên cửa chính. Tường có đá chân tường, cột góc, bồn hoa dưới cửa sổ, mái hắt ngăn hai tầng. Mỗi mẫu nhà lớn có một nét riêng: cột phẳng cho hoàng cung, thanh gỗ cho nhà kính, vỏ sò cho Long Cung, lụa đỏ hai bên cửa Phượng Hoàng, men ngọc cho tháp pha lê.
