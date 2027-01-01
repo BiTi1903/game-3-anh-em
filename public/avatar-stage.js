@@ -9,6 +9,7 @@ import {rendererFor,software,constrained,softwareDriver,highRefreshCap,fineness,
 import {idleSlot} from './render-idle.js';
 import {stageAura} from './stage-aura.js';
 import {arrive,interacting,whenCalm} from './calm.js';
+import {unityPort} from './unity-view.js';
 
 // Clothes are tried on without the pet: it stands in front of them and makes
 // the player small. Slot 32 holds the pet.
@@ -69,7 +70,11 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  const lobby=canvas.parentElement?.id==='hero',creating=!!canvas.closest?.('.fitView'),petStage=canvas.closest?.('.petStage');
  // Small previews cannot amortize GPU shader compilation on software GL.
  const raster=thumb||(lobby||petStage)&&softwareDriver();
- const renderer=raster?software(canvas,true):rendererFor(canvas,true,{antialias:!limited,unity:lobby||creating||!!mirror});
+ // In the Unity app the lobby is a place in 3D around the player. It fills the whole lobby on a canvas of its
+ // own, while `canvas` still says where the player stands and takes the touches.
+ const plate=lobby&&!raster&&unityPort()?document.createElement('canvas'):null;let world=null;
+ if(plate){const home=canvas.closest('#lobby');plate.id='lobbyWorld';plate.setAttribute('aria-hidden','true');home.prepend(plate)}
+ const renderer=raster?software(canvas,true):rendererFor(plate||canvas,true,{antialias:!limited||!!plate,unity:lobby||creating||!!mirror});
  const compact=thumb||limited||!!renderer.cpu;
  const etc2=!compact&&renderer.extensions.has('WEBGL_compressed_texture_etc');
  const S=studio({avatar:thumb?undefined:lobby?'player':mirror||creating&&renderer.isUnity?'portrait':undefined,compact,etc2,pets:!renderer.cpu,redraw:compact?undefined:render});
@@ -87,6 +92,8 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   bounce.color.set(lobby?0xffc9dc:0xffdcc8);bounce.intensity=.55;
   fill.color.set(lobby?0xf1ebff:0xf8f4ff);fill.groundColor.set(0xffdcd0);fill.intensity=1.5
  }
+ if(plate)import('./lobby-world.js').then(m=>{if(!plate.isConnected)return;world=m.lobbyWorld(scene,renderer);plate.parentElement.classList.add('world3d');bufferScale=0;render()}).catch(e=>console.error(e));
+ const shaded=a=>{if(plate)a.traverse(m=>{if(m.isMesh&&![m.material].flat()[0]?.transparent)m.castShadow=true})};
  let displayPose=0;
  function poseAngle(pose){
   if(pose===17)return -1.92;
@@ -165,7 +172,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
    const {p,old,key}=queue.shift();
    if(old){guests.clear(old.a);old.a.removeFromParent()}
    guests??=studio({compact:true,avatar:'guest',skinned:!renderer.cpu});
-   const other=guests.chef(scene,p.hero,p.look,'',true,false);
+   const other=guests.chef(scene,p.hero,p.look,'',true,false);shaded(other.a);
    other.bounds=new T.Box3().setFromObject(other.a);
    other.key=key;others.set(p.id,other);
    if(queue.length)guestFrame=requestAnimationFrame(next);
@@ -276,7 +283,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  // True when a frame was drawn.
  function render(){
   if(asleep){upload(model);return false}
-  if(!model||holding)return false;
+  if(!model||holding||plate&&!world)return false;
   if(uploads.length&&!wanted)upload(uploads.shift().model);
   // A tile is a square preview. Its size is 100 unless the caller asks for more.
   const edge=tile===true?100:tile;
@@ -349,7 +356,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
     const fine=fineness(),pixels=(still?Math.max(1.5,window.devicePixelRatio||1):window.devicePixelRatio||1)*fine;
     const ratio=Math.min(quality*fine,pixels,fine*Math.sqrt((limited?310000:960000)/(w*h)));
     const density=preview?Math.max(Math.min(1,ratio),resolution*ratio):resolution*ratio;
-    renderer.setDrawingBufferSize(w,h,density)
+    if(plate)renderer.setDrawingBufferSize(plate.clientWidth||w,plate.clientHeight||h,density);else renderer.setDrawingBufferSize(w,h,density)
    }
   }
   for(const o of others.values())o.animate?.(stamp/1000);
@@ -377,7 +384,10 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
    aura.group.visible=!focus&&!crop&&!tilt;
    if(aura.group.visible){aura.group.position.x=camX;aura.fit(hasGroup?groupMinY:bounds.min.y,hasGroup?groupMaxY:bounds.max.y,hasGroup?groupHalf:1);aura.tick(stamp)}
   }
-  renderer.render(scene,cam);
+  const ground=hasGroup?groupMinY:bounds.min.y;
+  if(world&&!world.look(canvas,a,camX,eye+a,ground))return false;
+  world?.tick(stamp);
+  renderer.render(scene,world?world.camera:cam);
   if(gl?.fenceSync){
    releaseFence();fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
   }
@@ -530,7 +540,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
   outfits.delete(pose);outfits.set(pose,outfit);uploads=uploads.filter(item=>item!==outfit);
   ({model,bounds}=outfit);lastPose=pose;zoom=face;displayPose=look[38];
   if(displayPose===15)model.animated=true;
-  scene.add(model.a);
+  scene.add(model.a);shaded(model.a);
   setTimeout(trim,0);
   if(asleep)return;
   if(mirror)showScenery(mirror,look);
@@ -684,7 +694,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
    outfits.clear();
    if(lobby){clearInterval(watch);dropRoomJob();closeRoom()}
    if(guests){for(const a of others.values()){guests.clear(a.a);a.a.removeFromParent()}others.clear();guests.dispose(new T.Group())}
-   S.dispose(scene);renderer.dispose();renderer.forceContextLoss()
+   world?.stop();S.dispose(scene);renderer.dispose();renderer.forceContextLoss();plate?.remove()
   }
  }
 }

@@ -140,6 +140,10 @@ public sealed class Painter
             case 18: Store.Read(ref r, all); break;
             case 19: Store.Piece(ref r, all); break;
             case 20: Thing.Runs(ref r, all); break;
+            case 21: KitMesh.Read(ref r, all); break;
+            case 22: Stage of = StageOf(r.Int()); (of.mood ??= new KitMesh.Mood()).Read(ref r); break;
+            case 24: Beast.Read(ref r, all); break;
+            case 25: Stage den = StageOf(r.Int()); (den.pack ??= new Beast.Pack()).Read(ref r, all); break;
         }
     }
 
@@ -147,7 +151,7 @@ public sealed class Painter
     // drawn they are there: a herd of eight million bytes would stop the game otherwise.
     void Early(Thing t)
     {
-        if (t.kind == 6 || !all.TryGetValue(t.shape, out Kept k)) return; var s = (Shape)k; Pieces(t, s);
+        if (t.kind >= 6 || !all.TryGetValue(t.shape, out Kept k)) return; var s = (Shape)k; Pieces(t, s);
         foreach (var (l, start, many) in pieces) if (all.TryGetValue(l, out Kept q) && ((Look)q).recipe is Recipe r) s.Get(r.places, FormOf(t), r.points, start, many, out _);
     }
     static MeshTopology FormOf(Thing t) => t.kind == 4 ? MeshTopology.Lines : t.kind == 5 ? MeshTopology.LineStrip : MeshTopology.Triangles;
@@ -315,7 +319,7 @@ public sealed class Painter
         Vector4 Way(Vector3 v) => view.MultiplyVector(v).normalized;
         void Dir(Lamp l) { if (dirs >= dirWay.of.Length) return; dirWay.of[dirs] = Way(l.at - l.to); dirInk.of[dirs++] = l.color; }
         // The one with a shadow comes first.
-        if (sun != null) Dir(sun);
+        if (sun != null && sun.kind == 1) Dir(sun);
         for (int i = 0; i < s.lit; i++)
         {
             Lamp l = s.lamps[i];
@@ -344,7 +348,7 @@ public sealed class Painter
     struct Job { public Thing thing; public Look look; public Shape shape; public int start, many; public float far; }
     readonly List<Job> solid = new List<Job>(), clear = new List<Job>();
     readonly List<(int look, int start, int many)> pieces = new List<(int, int, int)>();
-    readonly Plane[] walls = new Plane[6];
+    readonly Plane[] walls = new Plane[6]; readonly KitMesh.Brush brush = new KitMesh.Brush();
 
     // Which part of a shape is drawn with which look.
     void Pieces(Thing t, Shape s)
@@ -358,7 +362,7 @@ public sealed class Painter
         }
     }
 
-    static bool Outside(Plane[] walls, Matrix4x4 at, Vector4 ball)
+    public static bool Outside(Plane[] walls, Matrix4x4 at, Vector4 ball)
     {
         if (ball.w == float.MaxValue) return false;
         Vector3 c = at.MultiplyPoint3x4(ball); float grown = Mathf.Sqrt(Mathf.Max(((Vector3)at.GetColumn(0)).sqrMagnitude, Mathf.Max(((Vector3)at.GetColumn(1)).sqrMagnitude, ((Vector3)at.GetColumn(2)).sqrMagnitude))) * ball.w;
@@ -399,7 +403,7 @@ public sealed class Painter
         }
         foreach (Material m in trial) Toss(m); trial.Clear(); int all = cold.Count + 16;
         if (warmed == all) { warm = true; Toss(dot); bench.Release(); Toss(bench); Debug.Log($"{all} ways to draw are ready after {Time.realtimeSinceStartup:0.0} s"); return true; }
-        c.SetRenderTarget(bench);
+        c.SetRenderTarget(bench); if (warmed == 0) { brush.Warm(c, dot); Beast.Pack.Warm(c, dot); }
         for (int n = 0; n < 2 && warmed < all; n++, warmed++) { Material m = warmed < cold.Count ? New(cold[warmed]) : Shading(warmed - cold.Count & 7); trial.Add(m); c.DrawMesh(dot, Matrix4x4.identity, m, 0, warmed < cold.Count + 8 ? 0 : 1); }
         return true;
     }
@@ -498,10 +502,11 @@ public sealed class Painter
         Matrix4x4 view = f.eye.inverse, see = f.lens * view;
         if (f.shade) { Shade(c, s, f.layered, f.anew); f.shade = f.anew = false; }
         GeometryUtility.CalculateFrustumPlanes(see, walls);
-        solid.Clear(); clear.Clear();
+        solid.Clear(); clear.Clear(); brush.Clear();
         foreach (int id in s.shown)
         {
             if (!all.TryGetValue(id, out Kept q) || !(q is Thing t) || t.unseen || !all.TryGetValue(t.shape, out Kept p)) continue;
+            if (t.kind == 7) { if (s.mood != null) brush.Add(t, (KitMesh)p, walls, f.eye.GetColumn(3)); continue; }
             // three.js goes by the middle of a thing, not by where it is held.
             Vector3 mid = t.at.MultiplyPoint3x4(t.mid); Vector4 spot = see * new Vector4(mid.x, mid.y, mid.z, 1); float far = spot.w != 0 ? spot.z / spot.w : 0; Kept v;
             if (t.kind == 6) { if (t.runs[0] > 0 && all.TryGetValue(t.looks[0], out v) && ((Look)v).front != null) (((Look)v).see ? clear : solid).Add(new Job { thing = t, look = (Look)v, far = far }); continue; }
@@ -526,7 +531,10 @@ public sealed class Painter
         var paper = s.behind == 1 ? new Color(Mathf.LinearToGammaSpace(s.back.x), Mathf.LinearToGammaSpace(s.back.y), Mathf.LinearToGammaSpace(s.back.z), 1) : f.white ? Color.white : new Color(0, 0, 0, f.clear || aside ? 0 : 1);
         c.ClearRenderTarget(true, true, paper);
         if (s.behind == 2 && TextureOf(s.backPicture) is Texture t2) { sky.SetTexture(pictureId, t2); sky.SetVector("clip", Clip(true)); c.DrawMesh(Sheet, Matrix4x4.identity, sky, 0, 0); }
-        inside = aside && !top; c.SetInvertCulling(inside); foreach (Job j in solid) Do(c, j, view, aside && !top); foreach (Job j in clear) Do(c, j, view, aside && !top); c.SetInvertCulling(false);
+        inside = aside && !top; c.SetInvertCulling(inside); foreach (Job j in solid) Do(c, j, view, aside && !top);
+        if (brush.Count > 0) { if (inside != (aside && !top)) c.SetInvertCulling(inside = !inside); drawn += brush.Draw(c, s.mood, f, view, Sun(s), s.now); }
+        if (s.pack != null) { if (inside != (aside && !top)) c.SetInvertCulling(inside = !inside); drawn += s.pack.Draw(c, f, view, walls, h); }
+        foreach (Job j in clear) Do(c, j, view, aside && !top); c.SetInvertCulling(false);
     }
     bool inside;
 
@@ -550,6 +558,7 @@ public sealed class Painter
             t.block.SetFloat(polish, j.shape.lists.ContainsKey("surf") ? -1 : l.values.TryGetValue("roughness", out Value v) && v.of != null ? 1 - v.of[0] : 0);
             Issue(c, t, j.shape, ShadeLook(l, way, true), shades[way] ??= ShadeWay(way), j.start, j.many);
         }
+        if (all.TryGetValue(f.stage, out Kept k) && k is Stage { pack: { Any: true } } s) { c.SetInvertCulling(!top); s.pack.Near(c); }
         pass = 0; c.SetInvertCulling(false);
     }
 

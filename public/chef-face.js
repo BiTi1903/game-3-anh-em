@@ -46,7 +46,7 @@ export function chefFace(kit,who){
  else if(expression===7){
   for(const u of [-1,1])ball(top,.221*u,-.146,.335,.123,.097,.068,skin);
   ball(top,0,-.179,.445,.055,.011,.013,lipstick)
- }else{
+ }else if(!who.smile){
   mesh(top,new T.TorusGeometry(.045,lip?.017:.008,8,22,pi),lipstick,0,-.16,.443).rotation.z=pi;
   if(lip)ball(top,0,-.195,.445,.033,.016,.012,lipstick)
  }

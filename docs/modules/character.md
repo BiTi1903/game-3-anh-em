@@ -11,6 +11,8 @@ Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và th
 - `stage()` trong `avatar-stage.js` vẽ nhân vật ở sảnh, trong gương và nhóm bạn, giữ lại các mẫu vừa dựng theo hạn mức bộ nhớ.
 - Trang phục nằm ở [fashion.md](fashion.md).
 
+App Unity có tóc và mặt riêng (`kit.fine`, khi có `unityPort()` hoặc `globalThis.anh3Fine`), bản web giữ tóc và mặt cũ. Thêm kiểu tóc mới thì thêm cả ở `hairLocks` lẫn `cuts` của `chef-hair.js`. Xem thử cả 26 kiểu: `node unity/tools/chef-view.mjs /tmp/chef 0 26 1`, thêm `back`, `hat`, `guest`, `body` hoặc `old` để so.
+
 ## Hồ sơ
 - `profile.js` truyền bộ lọc chưa đọc và mã thông báo đã xem sang API. Chỉ gửi mã theo phiên của đúng người nhận, không trộn thư vào bản lưu.
 - `mailbox` ở `profile.js` dùng phiên đăng nhập để đọc thư, số thư mới và xác nhận đã đọc. Thư nằm ngoài dữ liệu tiến độ, không ghi vào `player()`.
@@ -48,12 +50,14 @@ Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và th
 | `public/chef-costumes.js` | Đồ hóa trang, đồ đùa và Pet đứng cạnh | `chefCostume` `chefPet` |
 | `public/chef-eyes.js` | Mắt, lông mày, má và kính | `chefGaze` `chefEye` `chefBrow` |
 | `public/chef-face.js` | Mũi, miệng, kính đùa | `chefFace` |
+| `public/chef-hair.js` | Tóc của nhân vật trong app Unity: 26 kiểu và 6 mái, mỗi lọn là một ống cong chạy trên đầu, tô sẵn bóng vào đỉnh. Dưới mũ tóc tự ép sát đầu. | `onHead` `fineHair` |
 | `public/chef-hats.js` | Vương miện và mũ | `chefHat` |
 | `public/chef-head.js` | Đầu, tóc hai bên, tai và bông tai | `chefHead` `chefSide` `chefEar` `chefCurls` |
 | `public/chef-limbs.js` | Chân, tất, giày, tay áo, găng | `chefLimbs` |
 | `public/chef-look.js` | Đọc tóc, da, áo, phụ kiện từ `look` và dựng khung người | `chefLook` |
 | `public/chef-poses.js` | Dáng đứng, hiệu ứng quanh dáng, súng, chớp mắt và vung tay | `chefEffects` `chefGun` `chefMotion` |
 | `public/chef-rig.js` | Bộ đồ đội Đấu súng, thân có khớp và bản nhẹ nhìn từ xa | `chefTeamKit` `chefRide` |
+| `public/chef-visage.js` | Khuôn mặt trong app Unity: một khối đầu liền, mắt, lông mày, má và miệng vẽ lên da. | `skinAt` `plainEyes` `fineHead` `fineFace` |
 | `public/chef.js` | `chef`: gọi từng phần theo thứ tự cố định để dựng một nhân vật | `chefs` |
 | `public/creator.js` | Màn tạo nhân vật | `createPlayer` |
 | `public/experience.js` | EXP từng nguồn và cấp | `expFor` `levelOf` `levelProgress` `exp` `gainExp` `tableExp` `farmExp` `fishExp` |

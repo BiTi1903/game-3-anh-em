@@ -102,7 +102,7 @@
 | `public/pet-glossary.js` | Sổ giải thích Đảo Pet và tin nâng đảo | `spell` `glossary` `placeLegend` `wordPlaces` `islandSheet` `islandNews` |
 | `public/pet-habitat.js` | Cảnh 3D một hòn đảo: trạng thái `view`, nối các phần `island-*.js`, gắn và gỡ khỏi trang | `habitatScene` |
 | `public/pet-islands.js` ~400 | Dựng địa hình bốn đảo theo cấp | `wobble` `shoreArt` `islandSpan` `islandFile` `islandModel` `buildIsland` |
-| `public/pet-look.js` | Mặt, lông, chất liệu dùng chung cho mọi loài | `ink` `tube` `arc` `smile` `blush` `whiskers` `gaze` `velvet` `plush` `satin` |
+| `public/pet-look.js` | Mặt, lông, chất liệu dùng chung cho mọi loài | `ink` `tube` `arc` `smile` `blush` `whiskers` `gaze` `velvet` `plush` `supple` `satin` |
 | `public/pet-motion.js` | Nhịp thở, nhảy, chớp mắt chung | `flick` `temper` `stretch` |
 | `public/pet-names.js` | Tên loài theo mã Pet | `petNames` |
 | `public/pet-prism.js` ~500 | Mẫu Pet ngũ sắc | `prismScale` `prismPet` |

@@ -12,6 +12,8 @@ import {chefClothes,chefJewellery,chefBack} from './chef-clothes.js';
 import {chefHead,chefSide,chefEar,chefCurls} from './chef-head.js';
 import {chefGaze,chefEye,chefBrow} from './chef-eyes.js';
 import {chefFace} from './chef-face.js';
+import {fineHair} from './chef-hair.js';
+import {fineFace,plainEyes} from './chef-visage.js';
 import {chefHat} from './chef-hats.js';
 import {chefCostume,chefPet} from './chef-costumes.js';
 import {chefEffects,chefGun,chefMotion} from './chef-poses.js';
@@ -46,15 +48,16 @@ export function chefs(kit){
   chefHead(kit,who);
   chefGaze(kit,who);
   for(const u of [-1,1]){
-   chefEye(kit,who,u);
+   if(!kit.fine||!plainEyes(who))chefEye(kit,who,u);
    chefBrow(kit,who,u);
-   chefSide(kit,who,u);
+   if(!kit.fine)chefSide(kit,who,u);
    chefEar(kit,who,u)
   }
-  chefCurls(kit,who);
+  if(!kit.fine)chefCurls(kit,who);
   const {strands,lids}=who;
   yield;
-  hairLocks(top,style,bang,color,{carve,ball,group,sculpt,compact,sew:tailor.sew,strands,batch,motion:accents});
+  if(kit.fine){fineHair(kit,who);who.smile=fineFace(kit,who)}
+  else hairLocks(top,style,bang,color,{carve,ball,group,sculpt,compact,sew:tailor.sew,strands,batch,motion:accents});
   chefFace(kit,who);
   chefHat(kit,who);
   chefCostume(kit,who);
@@ -64,7 +67,7 @@ export function chefs(kit){
   if(armed)chefGun(kit,who);
   const {effects}=who;
   yield;
-  who.fabricMotion=yield* adorn(look,a,top,limbs,{geo:kit.geo,mesh:kit.mesh,bothSides,carve,sculpt,tailor,compact,silk:cloths,group,bar,ball,ring,cyl,box,glow,jewel,batch,star,color,apron,trim,bottom,boot,gold:metal(look)});
+  who.fabricMotion=yield* adorn(look,a,top,limbs,{fine:kit.fine,geo:kit.geo,mesh:kit.mesh,bothSides,carve,sculpt,tailor,compact,silk:cloths,group,bar,ball,ring,cyl,box,glow,jewel,batch,star,color,apron,trim,bottom,boot,gold:metal(look)});
   chefMotion(kit,who);
   const {move,animate,animated}=who;
   if(who.arenaKit)chefTeamKit(kit,who);

@@ -18,8 +18,7 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 - Tổ Ấm chỉ có một Pet đang trang bị đi theo. Tháo Pet hoặc cho nghỉ thì đi một mình. Mặt trời, trăng và cầu vồng theo vị trí trong cảnh 3D.
 - Admin chọn người nhận trong danh sách hoặc tìm theo tên, tài khoản, mã hồ sơ. Khi sảnh báo tin mới, game cập nhật ngay dải chữ và chấm đỏ. Phong bì chỉ đếm thư chưa đọc. Thông báo chỉ chạy ngang, không bấm mở, trên mọi màn hình sau đăng nhập. Chỉ người đang online lúc gửi thấy, chạy một lần, vào lại không nhận. Hai loại dùng chung lịch sử gửi để admin có thể thu hồi.
 - Quản trị có mốc khôi phục từng hồ sơ và mục Thư & thông báo. Thư toàn máy chủ hiển thị cả với tài khoản mới cho tới khi thu hồi. Hướng dẫn trong README.
-- Trang và API phát hành tự động mỗi lần `main` đổi. Gộp hai pull request sát nhau làm bản đang phát hành dừng giữa chừng, nên chờ bản trước xong rồi mới gộp tiếp.
-- APK chỉ mở trang web, không phải build lại khi sửa game.
+- Trang và API phát hành tự động mỗi lần `main` đổi. Gộp hai pull request sát nhau làm bản đang phát hành dừng giữa chừng, nên chờ bản trước xong rồi mới gộp tiếp. APK chỉ mở trang web, không phải build lại khi sửa game.
 - Cửa hàng nạp tiền có sẵn nhưng chỉ hiện khi chủ game bấm **Mở bán** trong admin.
 
 ## Đang làm
@@ -61,6 +60,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 Đã quyết: hướng dẫn Tổ Ấm giữ đủ các bước, không rút ngắn. Trời, giờ và mùa trong Tổ Ấm người chơi không chỉnh được.
 
 ## Đợt gần nhất
+- App Unity, PR 210 và 211. Sảnh 3D, tóc, mặt, quần áo, đàn thú có xương và rồng vàng dùng chung bản dựng. Còn phòng thử đồ, Tổ Ấm và ba đảo. Chưa xác minh trên điện thoại thật.
 - Giao diện giữ bố cục mới và trở lại màu tím Dải ngân hà mặc định.
 - Đã tích hợp #205, #206, #207. App giữ giao diện Skia. Cần kiểm tra trực tiếp trên Android, chưa dựng lại toàn bộ 546 món đồ.
 - Tổ Ấm giai đoạn 1B, kiểm lại và sửa tiếp: xem lại mái đã chọn nhanh như trước khi có 1B và nhanh gấp đôi bản 1B đầu, mái được dựng trước theo thẻ đang thấy, dời nhà hết bị đổi sang mái khác, **Tất cả loại đồ** chỉ tải một ảnh nhỏ. Số đo trong NHAT-KY. Chưa đo trên Android thật, trong app Unity và trên máy có card đồ họa.

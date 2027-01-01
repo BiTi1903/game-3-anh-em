@@ -12,7 +12,7 @@ export function chefLimbs(kit,who){
   const leg=group(a,.132*u,.47,0);limbs.push(leg);
   const sock=skirt===2?(bottom||0x3364a2):skirt===4?ivory:skin;
   const shin=group(leg,0,-.185,0);knees.push(shin);
-  legSkin(leg,shin,sock,lightCloth);
+  const calf=legSkin(leg,shin,sock,lightCloth);
   if(skirt!==2&&!barefoot)cyl(shin,0,-.074,-.004,.099,.109,trim);
   if(skirt===0||skirt===2||skirt===4){
    const denim=bottom||(skirt===2?0x4568a4:navy);
@@ -27,7 +27,8 @@ export function chefLimbs(kit,who){
   const elbow=group(arm,.04*u,-.137,.041),wrist=group(elbow,-.04*u,.137,-.041);
   wrists.push(elbow);arm.wrist=wrist;
   const glove=hands?.indices[0]?hands.palette[0]:skin;
-  armSkin(arm,elbow,u,glove,skin,cloth,classic,lightCloth);
+  const sleeved=armSkin(arm,elbow,u,glove,skin,cloth,classic,lightCloth);
+  if(kit.fine)for(const m of [calf,sleeved]){m.material.dispose();m.material=kit.batchLook()}
   if(classic&&coat<4){
    const sleeve=carve(arm,'cuff',cloth,.019*u,.004,.014);
    sleeve.rotation.set(-.19,0,.24*u);
