@@ -14,9 +14,13 @@ export function screen(name,{press=()=>{},placed=()=>{}}={}){
  screens.set(name,{press,placed});let last;
  return {
   show(state){const words=JSON.stringify(state);if(words!==last){last=words;door.say(name,words)}},
+  // Words of its own kind, for a screen that keeps what it was told.
+  tell(words){last=null;door.say(name,words)},
   hide(){if(last!=='')door.say(name,last='')}
  }
 }
+/** What Unity needs to put up a part of the page itself, see unity/page/mirror.js. */
+export const rows=(el,hud,place)=>door.rows(el,hud,place),partOf=name=>door.part(name),ageOf=canvas=>door.age(canvas);
 let sheet;
 /** Lays the sheet into a part of the page: what comes after it there lies above it. */
 export function laySheet(into){

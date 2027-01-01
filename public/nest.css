@@ -866,3 +866,9 @@ body:has(.nest.roofed) #toast{top:auto;bottom:calc(144px + env(safe-area-inset-b
  .nest[data-open=build] .nsDrawer>.nsBuy:has(>button[data-manor]:only-of-type) p{flex:1;font-size:13px}
  #tableGames .nest[data-open=build] .nsDrawer>.nsBuy>button[data-manor]{padding-inline:8px}
 }
+/* The Unity app puts up every button, shelf and window of the home itself (unity-nest.js). The page's own keep their places, unseen. */
+.nativeNest>:is(.nsHead,.nsSide,.nsBack,.nsTalk,.nsEyes,.nsCall,.nsParty,.nsSaved,.nsHint,.nsVisitor,.nsOffer,.nsDock,.nsDrawer,.nsShoot,.nsVeil){opacity:0!important}
+.nativeNest>#unitySheet{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}
+.nativeNest>:is(.nsRide,.nsTune){z-index:8}
+.nativeNest:has(.nsVeil:not([hidden]))>:is(.nsRide,.nsTune){opacity:0}
+.nativeNest>.nsView{height:100%!important}

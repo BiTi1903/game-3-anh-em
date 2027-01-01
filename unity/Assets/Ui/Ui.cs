@@ -41,7 +41,7 @@ public sealed class Ui
         const BindingFlags any = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance; Type t = typeof(UIDocument).Assembly.GetType("UnityEngine.UIElements.UIElementsRuntimeUtility"); T Of<T>(string n) where T : Delegate => (T)Delegate.CreateDelegate(typeof(T), t.GetMethod(n, any));
         update = Of<Action>("UpdatePanels"); render = Of<Action>("RenderOffscreenPanels"); repaint = Of<Action<bool>>("RepaintPanels"); Of<Action>("DisableRenderingAndInputCallbacks")(); Of<Action<UnityEngine.Object>>("RegisterEventSystem")(host); // fingers come from App
         dirty = (Func<bool>)Delegate.CreateDelegate(typeof(Func<bool>), panel, FindGetter(panel.GetType(), "isDirty")); fit = (Action)Delegate.CreateDelegate(typeof(Action), set, typeof(PanelSettings).GetMethod("ApplyPanelSettings", any)); fit();
-        Add("lobby", new Lobby()); Add("creator", new Creator()); Add("gate", new Gate()); Add("dress", new Dress()); Add("loading", new Loading());
+        Add("lobby", new Lobby()); Add("creator", new Creator()); Add("gate", new Gate()); Add("dress", new Dress()); Add("nest", new Mirror()); Add("loading", new Loading());
     }
     static MethodInfo FindGetter(Type t, string n) { for (; t != null; t = t.BaseType) { PropertyInfo p = t.GetProperty(n, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly); if (p != null) return p.GetGetMethod(true); } throw new MissingMemberException(n); }
     void Add(string name, Face f) { f.ui = this; f.name = name; faces[name] = f; f.root.At(0, 0, 0, 0); f.root.Shows(false); tree.Add(f.root); }

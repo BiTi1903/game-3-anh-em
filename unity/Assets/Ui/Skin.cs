@@ -19,6 +19,8 @@ public static class Skin
         Gold = new Look { name = "gold", top = 0xFFFFE27A, bottom = 0xFFFFB52E, lip = 0xFFB9670F, rim = 0xFFFFF4C4, edge = 0xFF7A3E05, round = 15, thick = 4, gloss = .5f },
         Plum = new Look { name = "plum", top = 0xFF9A7BF2, bottom = 0xFF6A48D2, lip = 0xFF3F2695, rim = 0xFFD9C8FF, edge = 0xFF2B1870, round = 15, thick = 4, gloss = .34f },
         Rose = new Look { name = "rose", top = 0xFFFF8FB6, bottom = 0xFFEC4C86, lip = 0xFFA72459, rim = 0xFFFFD6E4, edge = 0xFF74123A, round = 15, thick = 4, gloss = .4f },
+        Jade = new Look { name = "jade", top = 0xFF62D9B4, bottom = 0xFF1E9C82, lip = 0xFF0C5C50, rim = 0xFFCFFBEA, edge = 0xFF083F38, round = 15, thick = 4, gloss = .36f },
+        Leaf = new Look { name = "leaf", top = 0xFF7BE0A6, bottom = 0xFF2FA873, lip = 0, rim = 0xFFFFFFFF, edge = 0, round = 10, line = 1.5f, gloss = .3f, drop = 1, soft = 2 },
         Milk = new Look { name = "milk", top = 0xFFFFFFFF, bottom = 0xFFF0E8FF, lip = 0xFFB9A4E2, rim = 0xFFE9C98B, edge = 0xFF4A3690, round = 18, thick = 3, gloss = 0 },
         Round = new Look { name = "round", top = 0xF05B48AE, bottom = 0xF02E1F6C, lip = 0xFF1B1146, rim = 0xFFE9C98B, edge = 0xFF1A1040, round = 23, thick = 3, gloss = .3f },
         RoundOn = new Look { name = "roundOn", top = 0xFFFFE27A, bottom = 0xFFFFB52E, lip = 0xFFB9670F, rim = 0xFFFFF4C4, edge = 0xFF7A3E05, round = 22, thick = 3, gloss = .45f },
@@ -32,6 +34,19 @@ public static class Skin
         Card = new Look { name = "card", top = 0xFFFFFFFF, bottom = 0xFFEDE4FF, lip = 0xFFB9A4E2, rim = 0xFFFFFFFF, edge = 0xFF3B2A86, round = 14, thick = 3, line = 1, gloss = 0, drop = 2, soft = 4 },
         CardOn = new Look { name = "cardOn", top = 0xFFFFF9E2, bottom = 0xFFFFDF92, lip = 0xFFD58A1C, rim = 0xFFFFC94A, edge = 0xFF7A3E05, round = 14, thick = 3, line = 2.4f, gloss = 0, drop = 2, soft = 4 };
 
+    /** The same material with other corners. */
+    public static Look Cut(Look k, float round, float thick = -1)
+    {
+        round = Mathf.Max(2, Mathf.Round(round)); if (thick < 0) thick = k.thick; if (round == k.round && thick == k.thick) return k; string n = k.name + "~" + round + "~" + thick; if (cuts.TryGetValue(n, out Look o)) return o;
+        return cuts[n] = new Look { name = n, top = k.top, bottom = k.bottom, lip = k.lip, rim = k.rim, edge = k.edge, shade = k.shade, round = round, thick = thick, line = k.line, gloss = k.gloss, drop = k.drop, soft = k.soft };
+    }
+    /** A small plate in a colour of its own. */
+    public static Look Tint(uint c)
+    {
+        string n = "tint" + (c & 0xFFFFFF); if (cuts.TryGetValue(n, out Look o)) return o; uint To(float k, float white) { uint v = 0xFF000000; for (int i = 0; i < 24; i += 8) v |= (uint)Mathf.Clamp((c >> i & 255) * k + white, 0, 255) << i; return v; }
+        return cuts[n] = new Look { name = n, top = To(1.08f, 42), bottom = To(.95f, 0), lip = To(.58f, 0), rim = 0x80FFFFFF, edge = 0, round = 13, thick = 3, line = 1.2f, gloss = .35f, drop = 1, soft = 3 };
+    }
+    static readonly Dictionary<string, Look> cuts = new Dictionary<string, Look>();
     const float Out = 10; // room for the shadow around a plate
     static readonly Dictionary<string, Texture2D> made = new Dictionary<string, Texture2D>();
     public static float ratio = 2;

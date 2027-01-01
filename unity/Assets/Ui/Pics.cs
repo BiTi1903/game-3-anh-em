@@ -28,9 +28,33 @@ public static class Pics
             byte[] dots = null;
             try { if (across * down > 1) dots = Cut(Sheet(file, () => Bag.Read(file) ?? throw new Exception("no such file")), W, H, across, down, at, fill); else { byte[] d = own ?? (file.StartsWith("data:") ? Convert.FromBase64String(file.Substring(file.IndexOf(',') + 1)) : Bag.Read(file)) ?? throw new Exception("no such file"); using (SKBitmap b = SKBitmap.Decode(d)) using (SKImage im = SKImage.FromBitmap(b)) dots = Cut(im, W, H, 1, 1, 0, fill); } }
             catch (Exception x) { Debug.LogWarning("UI cannot show " + file.Substring(0, Math.Min(60, file.Length)) + ": " + x.Message); }
-            ready.Enqueue(() => { if (dots == null || !all.TryGetValue(key, out One now) || now != o) return; o.shown = Skin.Texture(dots, W, H); foreach (VisualElement v in o.waits) if (Equals(v.userData, key)) { v.style.backgroundImage = Background.FromTexture2D(o.shown); v.AddToClassList("seen"); } o.waits.Clear(); });
-            Interlocked.Decrement(ref busy);
+            Done(key, o, dots, W, H);
         });
+    }
+    /** The piece of a file that the page shows as a background: `bw`, `bh` is how large the whole lies there (0: as its shape wants), then where. */
+    public static void Piece(VisualElement e, string file, float w, float h, float bw, float bh, float px, float xx, float py, float xy)
+    {
+        int W = Mathf.Max(1, Mathf.RoundToInt(w * Skin.ratio)), H = Mathf.Max(1, Mathf.RoundToInt(h * Skin.ratio)); string key = $"{(file.Length > 200 ? file.Length + "/" + file.GetHashCode() : file)}|{W}|{H}|{bw:0.#}|{bh:0.#}|{px:0.####}|{xx:0.#}|{py:0.####}|{xy:0.#}"; if (Equals(e.userData, key)) return; e.userData = key;
+        if (all.TryGetValue(key, out One o)) { o.used = ++clock; if (o.shown != null) e.style.backgroundImage = Background.FromTexture2D(o.shown); else o.waits.Add(e); return; }
+        all[key] = o = new One { used = ++clock }; o.waits.Add(e); Interlocked.Increment(ref busy);
+        Task.Run(() =>
+        {
+            byte[] dots = null; try { dots = Lay(Sheet(file, () => file.StartsWith("data:") ? Convert.FromBase64String(file.Substring(file.IndexOf(',') + 1)) : Bag.Read(file) ?? throw new Exception("no such file")), W, H, w, h, bw, bh, px, xx, py, xy); }
+            catch (Exception x) { Debug.LogWarning("UI cannot show " + file.Substring(0, Math.Min(60, file.Length)) + ": " + x.Message); } Done(key, o, dots, W, H);
+        });
+    }
+    static byte[] Lay(SKImage im, int W, int H, float w, float h, float bw, float bh, float px, float xx, float py, float xy)
+    {
+        float shape = (float)im.Height / im.Width; if (bw <= 0 && bh <= 0) { bw = im.Width; bh = im.Height; } else if (bw <= 0) bw = bh / shape; else if (bh <= 0) bh = bw * shape; float k = W / w, x = (w - bw) * px + xx, y = (h - bh) * py + xy;
+        using (var o = new SKBitmap(new SKImageInfo(W, H, SKColorType.Rgba8888, SKAlphaType.Premul))) using (var c = new SKCanvas(o)) using (var p = new SKPaint { IsAntialias = true })
+        {
+            c.Clear(SKColors.Transparent); float s = im.Width / bw, t = im.Height / bh; var from = new SKRect(Math.Max(0, -x * s), Math.Max(0, -y * t), Math.Min(im.Width, (w - x) * s), Math.Min(im.Height, (h - y) * t)); if (from.Width <= 0 || from.Height <= 0) return Skin.Dots(o);
+            c.DrawImage(im, from, new SKRect((from.Left / s + x) * k, (from.Top / t + y) * k, (from.Right / s + x) * k, (from.Bottom / t + y) * k), s > k ? new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear) : new SKSamplingOptions(SKCubicResampler.Mitchell), p); c.Flush(); return Skin.Dots(o);
+        }
+    }
+    static void Done(string key, One o, byte[] dots, int W, int H)
+    {
+        ready.Enqueue(() => { if (dots == null || !all.TryGetValue(key, out One now) || now != o) return; o.shown = Skin.Texture(dots, W, H); foreach (VisualElement v in o.waits) if (Equals(v.userData, key)) { v.style.backgroundImage = Background.FromTexture2D(o.shown); v.AddToClassList("seen"); } o.waits.Clear(); }); Interlocked.Decrement(ref busy);
     }
     // Pictures the page draws itself: a small portrait, a piece of clothing. They come one by one, whenever one is ready.
     sealed class Drawn { public Texture2D shown; public byte[] dots; public int w, h; public readonly List<VisualElement> on = new List<VisualElement>(); }

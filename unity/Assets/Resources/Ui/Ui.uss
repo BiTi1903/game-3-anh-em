@@ -21,3 +21,12 @@
 .fade{opacity:0;transition-property:opacity;transition-duration:.3s}
 .fade.seen,.here .fade.seen{opacity:1}
 .leave{opacity:0;transition-property:opacity;transition-duration:.28s}
+
+/* Parts that come and go while their screen stays (Assets/Ui/Mirror.cs). */
+.slip{opacity:0;transition-property:opacity,translate;transition-duration:.24s;transition-timing-function:ease-out-cubic}
+.slip.low{translate:0 60px}
+.slip.top{translate:0 -24px}
+.slip.left{translate:-28px 0}
+.slip.right{translate:28px 0}
+.slip.now{opacity:1;translate:0 0}
+.off{opacity:.45}
