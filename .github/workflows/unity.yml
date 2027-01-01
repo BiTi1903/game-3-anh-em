@@ -171,6 +171,13 @@ jobs:
           versioning: None
           customParameters: ${{ steps.what.outputs.args }}
           allowDirtyBuild: true
+      - name: Summarize Android compiler errors
+        if: failure() && hashFiles('unity/AndroidBuildErrors.txt') != ''
+        run: |
+          while IFS= read -r line; do
+            if [[ "$line" =~ (password|secret|token|keyStore|://|UNITY_|PASS|EMAIL|PRIVATE|KEYSTORE|Authorization) ]]; then continue; fi
+            echo "::error title=Android build::${line:0:350}"
+          done < unity/AndroidBuildErrors.txt
       # One file for each kind of chip, in a folder that Unity names itself.
       - name: Put the files side by side
         if: env.LICENSED == 'true' && steps.what.outputs.args != '-only look'

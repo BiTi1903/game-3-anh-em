@@ -4,6 +4,10 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 
 ## 01/01/2027 · PR #208–211
 
+Riêng nhánh thử, ghi tóm tắt lỗi BuildReport để kiểm tra hai lần Build Android trả về mã 1. Chưa thử trên điện thoại thật.
+
+## 01/01/2027 · PR #208–211
+
 Nhánh kiểm tra riêng, chưa phát hành. Đã chạy lint, build:github và 128 kiểm thử liên quan. Khi ghép giữ cả kịch bản chụp UI và đàn thú. Chưa thử trên điện thoại thật.
 
 ## 01/01/2027 · PR #209

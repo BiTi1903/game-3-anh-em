@@ -62,6 +62,13 @@ public static class Build
             BuildReport Make() => BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Made + "/Game.unity" }, locationPathName = path, target = BuildTarget.Android, targetGroup = BuildTargetGroup.Android });
             BuildReport report = Make(); if (report.summary.result == BuildResult.Failed && report.steps.Any(s => s.messages.Any(m => m.content.Contains("Received status code")))) { System.Threading.Thread.Sleep(60000); report = Make(); }
             Debug.Log($"Build: {report.summary.result}, {report.summary.totalSize / 1e6:0} MB, errors {report.summary.totalErrors}");
+            if (report.summary.result != BuildResult.Succeeded)
+            {
+                // Only a short compiler diagnostic. Never publish the command line or environment.
+                var errors = report.steps.SelectMany(s => s.messages.Where(m => m.type == LogType.Error || m.type == LogType.Exception)
+                    .Select(m => s.name + " | " + m.content.Split('\n')[0])).Distinct().Take(16);
+                File.WriteAllLines("AndroidBuildErrors.txt", errors);
+            }
             EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
         }
         catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(2); }
