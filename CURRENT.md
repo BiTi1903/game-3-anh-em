@@ -61,6 +61,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 Đã quyết: hướng dẫn Tổ Ấm giữ đủ các bước, không rút ngắn. Trời, giờ và mùa trong Tổ Ấm người chơi không chỉnh được.
 
 ## Đợt gần nhất
+- Đã tích hợp #205, #206, #207. App giữ giao diện Skia. Cần kiểm tra trực tiếp trên Android, chưa dựng lại toàn bộ 546 món đồ.
 - Tổ Ấm giai đoạn 1B, kiểm lại và sửa tiếp: xem lại mái đã chọn nhanh như trước khi có 1B và nhanh gấp đôi bản 1B đầu, mái được dựng trước theo thẻ đang thấy, dời nhà hết bị đổi sang mái khác, **Tất cả loại đồ** chỉ tải một ảnh nhỏ. Số đo trong NHAT-KY. Chưa đo trên Android thật, trong app Unity và trên máy có card đồ họa.
 - Tổ Ấm chặn chạm đúp ở mẫu sân trả vàng và nhà, tách khóa theo gói tiệc và Tele. Kho đồ tra nhóm theo phong cách, cập nhật dấu Mới theo quyền sở hữu. Chưa đo APK trên Android thật.
 - Giao diện toàn game (`moonlit.css`, `nest-taps.js`, `doll.js`, `farm-taps.js`, `fish-taps.js`): thống nhất nút bấm có chiều sâu/gờ nổi, nhấn thu `scale: 0.97` đàn hồi 70/110 ms, trượt mềm cửa sổ 180 ms và tự tắt hiệu ứng trên máy yếu. Chưa thử trên Android thật và chưa build APK mới.

@@ -127,7 +127,10 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Lối đi tính vàng theo ô 1 x 1 m, bằng bốn ô nửa mét. `state.lanes` ghi số ô đã mua của từng kiểu, chỉ tăng, nên xóa rồi lát chỗ khác không tốn thêm. `lanesOf()` cộng cả ô tặng của kiểu theo cấp nhà (`lanesGiven`). Bản vẽ thiếu ô thì nằm trong `ui.trial` với khóa `lane`, chưa lưu, tới khi bấm **Lát**. `app.untry()` gỡ nó. `validNest` tính tiền lại từ `lanes`: nhà chưa có khóa này được giữ mọi ô đã vẽ, lên cấp được thêm đoạn tới cổng mới.
 - Một kiểu lối đi gồm mặt đường (`pathSkins`), viền sát mép (`edge`) và đồ nhỏ trên cỏ (`trim`), hoặc từng miếng rời (`steps`). Viền và đồ nhỏ dựng trong `nest-lanes.js`, có giới hạn số món cho máy yếu. Kiểu màu nhạt hạ sáng bằng `pathTone` để không cháy trắng lúc trưa.
 - `home.bare` (khóa `b` trong bản lưu) ẩn cảnh tự nhiên, khách cũng thấy như chủ nhà chọn.
-- Dưới và quanh đảo chỉ có vũ trụ, ngày cũng như đêm, không còn núi, ruộng, sông (biti yêu cầu). Ban ngày nửa trên là trời xanh, nửa dưới là không gian sáng. `nest-starway.js` là sông sao uốn dưới đảo. Hành tinh trong `orbits` của `nest-cosmos.js`, hình vẽ sẵn bằng `node scripts/nest-space.mjs worlds`.
+- `nest-eaves.js` là phần trang trí mặt ngoài: `dressRoof` cho mái thường (diềm gỗ, ngói nóc, cửa sổ hồi, cửa sổ mái, mái hiên trên cửa chính), `dressWalls` cho tường (đá chân tường, cột góc, bồn hoa, mái hắt giữa hai tầng, đèn cửa). Chỉ để ngắm, không vào `home.items`, nhô ra không quá 1,1 m và không có cột chạm đất vì người chơi bày đồ sát cửa. Mái của mẫu nhà trọn bộ tự có viền, chỉ nhận phần chân tường và đèn cửa. Đổi màu ngói không dựng lại hình, nên phần trang trí không được dùng màu ngói, trừ mặt ngói đưa vào `tiles()`.
+- Viền dài quanh mái dùng `mould()` trong `nest-tower-parts.js`, một khối cho cả cạnh thẳng. Đừng đặt khối mới cho từng 25 cm của `rim`, mái hoàng cung từng nặng 20 MB vì vậy.
+- Mép đảo trong `islandSteps` lượn tới 0,6 m. Chỗ thác, cầu, cầu gỗ và vườn trước cổng thì đứng yên nhờ `taken()`. Đồ vẫn chỉ đặt được trong lô đất cũ.
+- Dưới và quanh đảo chỉ có vũ trụ, ngày cũng như đêm, không còn núi, ruộng, sông (biti yêu cầu). Ban ngày nửa trên là trời xanh, nửa dưới là không gian xanh tím nhạt với biển mây hồng ở chân trời. `nest-starway.js` là sông sao uốn dưới đảo. Hành tinh trong `orbits` của `nest-cosmos.js`, hình vẽ sẵn bằng `node scripts/nest-space.mjs worlds`.
 - Máy không có GPU dùng hai bức tranh vẽ sẵn từ chính cảnh đó (`nest-panorama.js`, `art/nest-night.webp`, `art/nest-day.webp`). Cung hoàng đạo không nằm trong tranh mà đứng thật trong cảnh (`plainSigns`). Sửa cosmos, whirl hay starway thì chạy lại `node scripts/nest-space.mjs sky`. Lớp nền này nằm trong hình giữ lại của `render.js` (`backdrop()`), nên khung nhìn đứng yên không tốn thêm. Đổi món nào trong đó phải gọi lại `backdrop()`.
 - Tâm nhìn được ra ngoài mép đất `around` mét (`nest-camera.js`) để xem trọn hai đảo vườn trước cổng.
 - `nest-terraces.js` thêm hai khoảnh vườn ngoài mép trước, trái và phải cầu gỗ, theo `themeOf()` của mái: nhà gỗ, nhà quê Việt, biệt thự kính, cổ tích, pha lê, hoàng gia, ngân hà, Long Cung, Phượng Hoàng. Bên trái có từ cấp 2, bên phải từ cấp 4. Cây, hồ ẩn cùng cảnh tự nhiên, còn đất luôn có.
@@ -193,6 +196,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Mỗi lần cầm hay đặt đồ đều qua `light()`, nên `lampPicture` giữ quầng sáng từng đèn (`poolOf`), `yardWays` giữ vài kết quả gần nhất và trả lại đúng mảng cũ khi sân không đổi. `meadowOf` liệt kê mọi thứ mà cỏ hoa, lối đi phụ thuộc: thêm thứ mới vào `buildMeadow` thì thêm vào đó, nếu không sân sẽ không dựng lại. Đảo cũng vậy với `soilOf` trong `nest-scene.js`. Đừng sửa mảng mà `yardWays` trả về.
 - `rebuilding()` trong `nest-scene.js` dựng nhà theo từng bước. Lúc vào nhà `prepare()` nghỉ giữa các bước, các lúc khác `rebuild()` làm liền một mạch. Trong lúc nghỉ, thứ gì cần dựng lại thì ghi vào `stale` như thường và được làm ở lượt sau. Bên trong hàm chỉ đọc `todo`, không đọc `stale`.
 - Mái, trần chỉ dựng lại khi `planOf()` trong `nest-scene.js` đổi, tường khi `wallsNow()` đổi, đổi góc nhìn thì ẩn hiện. Thêm thứ gì mới làm đổi hình tường, mái, trần (loại đồ, trường mới của bản vẽ) thì phải thêm vào hai hàm đó. `cuts`, `attic`, `lands`, `aside` giữ tường, mái, đảo, đồ của bản vẽ trước cho hoàn tác và đường về nhà. `recolour()` đổi màu mái mà không dựng lại, chỉ khi mái không dùng `tint` ngoài lớp ngói. Lúc rảnh `readyRoofs()` dựng sẵn mái, tường cao và lối đi lại. `tapped` nhường một khung cho trang hiện nút trước khi vẽ 3D. `answer()` được gọi ở mọi lần bấm nút, và cho khung tiếp theo vẽ ngay, không chờ nhịp. `frameWhole()` khi nhà chưa dựng xong thì đợi khung sau mới lùi máy.
+- Khi thử và hoàn tác mái, gọi `refreshFacade` cho tường đang hiện và tường lấy lại từ bộ nhớ. Hàm giữ cửa, bản lề và lớp sơn, chỉ thay nhóm trang trí khi đổi kiểu mái hoặc chủ đề. Khóa tường chứa cả vị trí ô sàn tầng trên vì chúng có thể che mái hiên. Truyền cấp nhà cho cả mái dựng trước.
 - Đổi mái: `rebuilding()` có đường ngắn khi chỉ `'roof'` cũ (`roofOnly`). `begin()` ghi việc của mỗi lượt vào `job.todo`. Lượt chỉ có mái, hoặc chỉ có giấy tường và gạch (`quick`), được `refresh()` bỏ dở khi người chơi đã chọn mẫu khác, và việc dang dở quay lại `stale`. Vì vậy giữa hai bước, cảnh và những gì ghi nhớ về nó phải khớp nhau: `layLand()` chỉ đổi `soilOf` khi đảo mới đã vào cảnh, `glazed` chỉ đổi khi `syncItems()` chạy hết. Máy có card đồ họa cũng làm lượt `quick` từng phần và giữ hình cũ tới khi xong.
 - Dựng mái trước khi bấm: `nest-ahead.js` đọc thẻ mái đang thấy và các hàng kề bên, `likelyRoofs()` dựng từng tầng lúc rảnh, việc khác chen vào thì dừng rồi tự làm tiếp. Mái dựng trước phải ghi `corner` bằng `cornerOf()` của chính bản vẽ có mái đó. Ghi nhầm của mái đang dùng thì dời nhà sẽ lấy sai mái. Trong lúc mở bảng Mái, `attic` được giữ tới 64 MB (24 MB khi máy có tối đa 2 GB RAM, 80 MB khi có 8 GB), rời bảng thì về 18 hoặc 32 MB. Một mái lớn ở nhà cấp 15 nặng 9 đến 22 MB, nên trần thấp hơn làm xem lại mái cũ phải dựng lại.
 - `nest-kit.js` ghi đỉnh vào mảng số tự nở (`heap`, `grow`), `n` là số đỉnh. Đọc đỉnh trong lúc dựng thì qua `filled()`, đừng dùng độ dài mảng.
@@ -285,7 +289,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-beauty.js` | Nhà đẹp: hỏi và thả tim khi thăm nhà, bảng tuần này và tuần trước | `beautySheet` `nestBeauty` |
 | `public/nest-birds.js` | Chim nhỏ đậu hàng rào ban ngày, bay lên khi có người tới gần. | `birds` |
 | `public/nest-body.js` | Tay với tới một điểm, tư thế ngồi và nằm, chuyển tư thế từ từ, chăn, ghế bập bênh | `joints` `reach` `repose` `rocks` `rock` `doze` `easer` `tuckIn` `breathe` |
-| `public/nest-build.js` ~800 | Dựng tường, sàn, mái, đảo | `freeGroup` `wallSides` `tallRule` `buildWalls` `buildFloor` `railEdges` `recolour` `forgetRoofs` `buildRoof` `buildCeiling` `buildIsland` `islandSteps` `lampOf` `gardenShade` và 4 tên khác |
+| `public/nest-build.js` ~800 | Dựng tường, sàn, mái, đảo | `freeGroup` `wallSides` `tallRule` `refreshFacade` `buildWalls` `buildFloor` `railEdges` `recolour` `forgetRoofs` `buildRoof` `buildCeiling` `buildIsland` `islandSteps` `lampOf` và 5 tên khác |
 | `public/nest-camera.js` | Hai camera của Tổ Ấm: kéo, chụm, trượt, đi theo, tránh tường và nhìn thẳng từ trên xuống lúc Tele | `turn` `slope` `under` `damp` `bulky` `room` `nestCamera` |
 | `public/nest-cars.js` | Dựng San Hô GT, Thủy Triều S và xe bay Cực Quang cùng huy hiệu đảo, khoang lái, bánh và quạt nâng | `tourers` |
 | `public/nest-chores.js` | Việc trong nhà và ngoài sân: đọc, nấu, tưới cây, chải đầu | `chores` |
@@ -304,6 +308,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-drifters.js` | Cá đuối và sứa giữa trời sao trên máy có chip đồ họa | `rays` `jellies` |
 | `public/nest-drums.js` | Chín mặt trống và chũm chọe trên màn gõ: chỗ đặt, phím bấm, chạm trúng món nào, cách vẽ | `pads` `padFor` `kitOn` `padAt` `drawPad` |
 | `public/nest-dusk.js` | Nhà tắt hết đèn: đếm đèn, tắt phần sáng gắn liền nhà và sân, đèn rọi tháp | `lampsOf` `lightsOf` `isDark` `dimmed` `flood` |
+| `public/nest-eaves.js` | Trang trí mặt ngoài nhà: diềm mái, ngói nóc, cửa sổ mái, mái hiên, chân tường, bồn hoa, đèn cửa, `porch()` là mái hiên của nhà cấp cao | `lantern` `dressRoof` `dressWalls` |
 | `public/nest-emblem.js` | Hình nhỏ của bốn mùa: hoa đào, hướng dương, lá phong, người tuyết | `emblem` |
 | `public/nest-ensemble.js` | Bạn cùng nhà nghe nhau đàn: gom nốt gửi đi, phát lại nốt nhận được | `nestEnsemble` |
 | `public/nest-falls.js` | Thác nước chảy quanh mép đảo, ban đêm là ánh sao. Springs well up along the rim of every island and fall into the sky: water with a | `falls` |
@@ -340,7 +345,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-links.js` | Luật Hàng xóm: số chỉnh trong admin, tên bốn phía và cách xếp chỗ cho một liên kết mới | `links` `slotNames` `linkCode` `placeLink` |
 | `public/nest-livery.js` | Đồ đính trên thân xe 2 sao và 3 sao: nẹp, đá quý, huy hiệu mũi xe, mâm | `livery` |
 | `public/nest-loading.js` | Màn tải từ sảnh vào nhà, chia nhỏ việc dựng | `painted` `sips` `cover` |
-| `public/nest-lux.js` | Hơn 30 món dựng lại riêng cho app Unity và các phần dùng chung (nệm, chăn, cửa tủ, ngăn kéo, sách) | `parts` `lux` |
+| `public/nest-lux.js` ~300 | Hơn 30 món dựng lại riêng cho app Unity và các phần dùng chung (nệm, chăn, cửa tủ, ngăn kéo, sách) | `parts` `lux` |
 | `public/nest-magic.js` | Hiệu ứng khi chạm: nắp mở, sao, cánh hoa, pháo hoa bay | `flights` `showOf` `magic` |
 | `public/nest-manor-skins.js` | Giấy tường riêng của mẫu nhà trọn bộ: kính trong, pha lê, hoàng cung, đá lâu đài, sao đêm | `manorSkins` `clear` `manorTall` `manorGloss` `manorNight` |
 | `public/nest-manors.js` | Bảy mẫu nhà trọn bộ: giá, cấp mở, bản vẽ kèm đồ đạc | `renewals` `laterFor` `manors` `isManor` |
@@ -386,7 +391,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-renewal.js` | Tặng người đã mua mẫu nhà trọn bộ món mới của nhà đó và đổi chỗ với món cũ | `renewPlan` `renewHomes` |
 | `public/nest-review.js` | Soát nhà: dẫn camera tới từng chỗ thiếu, sửa bằng một nút, nhớ chỗ người chơi muốn để vậy | `nestReview` |
 | `public/nest-rift.js` | Cổng không gian: vết rách trên trời không khung, bên trong là thiên hà, có tia sáng bị hút vào | `rift` |
-| `public/nest-rim.js` | Cây, hàng rào, cổng, đèn tự lớn ở mép đất theo cấp nhà và kiểu mái. | `rimLights` `growRim` |
+| `public/nest-rim.js` | Cây, hàng rào, cổng, đèn tự lớn ở mép đất theo cấp nhà và kiểu mái. | `taken` `rimLights` `growRim` |
 | `public/nest-rise.js` | Báo nhà lên cấp được, pháo hoa khi nâng và dẫn tới những gì cấp mới mở | `riseOf` `nestRise` |
 | `public/nest-river.js` | Dải ngân hà chảy quanh dãy nhà, chỗ của từng con thú trên đó, ban ngày là suối mây cầu vồng | `simpleAnimal` `river` |
 | `public/nest-rooms.js` | Đơn khách: nhận, giao, về nhà | `nestRooms` |
@@ -417,7 +422,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-terraces.js` | Hai khoảnh vườn nhô ra trước đảo, mỗi kiểu nhà một cặp: ao sen, vườn san hô, cây pha lê. | `terraceSpots` `growTerraces` `terraceLights` |
 | `public/nest-tops.js` | Mặt để đồ của từng món (bàn, ghế, giường, tủ), giữ đồ nằm gọn trên mặt, món nào treo được lên tường | `tops` `placesOf` `heightOf` `inside` `outside` `beyond` `under` `holds` `keepOn` `laden` `hangs` `isDrape` |
 | `public/nest-touch.js` | Chạm, kéo, phím trên hình ngôi nhà và việc mỗi thao tác mở ra | `nestTouch` |
-| `public/nest-tower-parts.js` | Khối dùng chung khi dựng tháp: chóp, cờ, vỏ sò, ngọn lửa, diềm mái | `tau` `cornersOf` `footOf` `cut` `shard` `finial` `pennant` `cone` `lancet` `away` `middle` `scallop` `conch` `eaves` và 2 tên khác |
+| `public/nest-tower-parts.js` | Khối dùng chung khi dựng tháp: chóp, cờ, vỏ sò, ngọn lửa, diềm mái | `tau` `cornersOf` `footOf` `cut` `shard` `finial` `pennant` `cone` `lancet` `away` `middle` `scallop` `conch` `eaves` và 4 tên khác |
 | `public/nest-towers.js` | Tháp, vòm và đồ trên mái của mẫu nhà trọn bộ | `cornersOf` `footOf` `hasSkyline` `skyline` `manorTiles` `manorShine` `manorEmber` |
 | `public/nest-treasure.js` | Các bộ Kho báu và mục tiêu | `goals` `sets` `setIds` |
 | `public/nest-treats.js` | Mẫu 3D của đợt đồ đặc biệt thứ hai: đèn, lò sưởi, vách bể cá, vòm hoa, đài nhạc nước | `treats` |

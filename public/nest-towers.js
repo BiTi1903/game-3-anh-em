@@ -60,7 +60,7 @@ const looks={
   // Columns in a ring, with windows of light between them.
   const drum=(x,y,z,r,h,n)=>{k.cyl(x,y,z,r*1.14,.16,stone,{s});k.cyl(x,y+.12,z,r*.86,h-.2,[0xf6ead2,'satin'],{s});for(let i=0;i<n;i++){const a=i/n*tau,b=(i+.5)/n*tau;k.cyl(x+Math.sin(a)*r,y+.14,z+Math.cos(a)*r,.045+r*.045,h-.3,stone,{s:9});k.cyl(x+Math.sin(a)*r,y+h-.22,z+Math.cos(a)*r,.06+r*.055,.07,gold,{s:9});if(!low||i%2)lancet(k,x,y+.24,z,r*.87,b,h*.56,gold,[0xffe19c,'glow'])}k.cyl(x,y+h-.16,z,r*1.13,.18,stone,{s});k.cyl(x,y+h-.05,z,r*1.17,.06,gold,{s})};
   mould(k,rim,-.12,-.05,.16,.2,stone,.012);mould(k,rim,.02,.06,.05,.06,gold,.008);mould(k,rim,.29,-.03,.06,.13,warm,.012);rim.forEach(([x,y,z,dx,dz],i)=>{
-   
+
    k.lathe(x-dx*.03,y+.05,z-dz*.03,[[.04,0],[.06,.09],[.03,.25]],stone,low?4:5);
    if(i%12===6){k.box(x-dx*.03,y+.04,z-dz*.03,.2,.34,.2,stone,.02);k.lathe(x-dx*.03,y+.38,z-dz*.03,[[.07,0],[.04,.05],[.13,.16],[.15,.28],[.1,.34],[.12,.38],[0,.4]],gold,12)}
    // Bull's-eye windows look out of the steep part of the roof.

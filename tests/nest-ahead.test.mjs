@@ -4,8 +4,11 @@ import {readFileSync} from 'node:fs';
 import {makeAhead,nearby} from '../public/nest-ahead.js';
 import {finds,pickAcross,pickCells,shelves} from '../public/nest-view.js';
 import {items} from '../public/nest-data.js';
-import {nestState} from '../public/nest-rules.js';
+import {nestState,decode,roomsOf,lotOf} from '../public/nest-rules.js';
 import {kit} from '../public/nest-kit.js';
+import {Group} from '../public/three.module.min.js';
+import {refreshFacade,freeGroup} from '../public/nest-build.js';
+import {manors} from '../public/nest-manors.js';
 
 const box=(left,top,width,height)=>({left,top,right:left+width,bottom:top+height});
 // Three cards in a row, rows of 124 px, as on a phone held upright.
@@ -41,4 +44,21 @@ test('A piece with many corners keeps every one of them',()=>{
  assert.ok(solid.index.array.every(i=>i<n));
  for(let i=0;i<60;i++)assert.ok(Math.abs(position.getX(i*24)-i)<.26&&color.getX(i*24)>.7&&!color.getY(i*24),i);
  for(let i=0;i<n;i++)assert.ok(Math.abs(Math.hypot(normal.getX(i),normal.getY(i),normal.getZ(i))-1)<1e-5)
+});
+
+test('The porch follows a change of roof, keeping the doors and ignoring a change of colour',()=>{
+ const home=decode(manors.thiencung.plan,{level:15}),rooms=roomsOf(home,0,lotOf(15));
+ const options={tall:()=>true,low:true,level:15,paint:{}};
+ const walls=new Group(),doors=[new Group()];walls.add(doors[0]);refreshFacade(walls,home,0,rooms,options);
+ const meshes=()=>walls.children.filter(m=>m.isGroup&&!doors.includes(m));
+ const size=()=>meshes()[0].children.reduce((n,m)=>n+m.geometry.attributes.position.count,0);
+ const change=(id,c)=>{home.roof=[id,c];refreshFacade(walls,home,0,rooms,options);assert.equal(meshes().length,1)};
+ try{
+  const first=meshes()[0],original=size();let disposed=false;
+  first.children[0].geometry.addEventListener('dispose',()=>disposed=true);
+  change(18,1);assert.equal(meshes()[0],first);
+  change(14,0);assert.ok(disposed);assert.notEqual(size(),original);
+  change(17,0);change(18,0);assert.equal(size(),original);
+  assert.ok(doors.length&&doors.every(d=>d.parent===walls))
+ }finally{freeGroup(walls)}
 });

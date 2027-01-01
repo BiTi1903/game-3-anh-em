@@ -13,6 +13,7 @@ import {dress} from './nest-paint.js';
 import {growRim,taken} from './nest-rim.js';
 import {growTerraces} from './nest-terraces.js';
 import {frontsOf,gapOf} from './nest-fronts.js';
+import {themeOf} from './nest-ways.js';
 import {dressRoof,dressWalls} from './nest-eaves.js';
 // Turns a plan into walls, floors, a roof and the island below it.
 // The top of a wall that is cut low is darker than snow and white tiles behind it.
@@ -172,6 +173,18 @@ export function tallRule(area,walls,side,here=null){
  }
 }
 // `tall(w)` says the same for one view.
+// A different roof may change the porch without changing a single door.
+// Keep the decorative meshes separate so a preview leaves hinges and wall skins alone.
+const facades=new WeakMap();
+export function refreshFacade(out,home,f,rooms,{tall,paint,low,level}){
+ const style=themeOf(home)+'/'+roofs[home.roof[0]].look,old=facades.get(out);
+ if(old?.style===style)return;
+ const group=new T.Group(),k=kit(f+3),inside=(x,z)=>!!rooms.where.get(cell(x,z))?.inside;
+ dressWalls({k,home,f,level,inside,tall,low});
+ addShapes(group,k,paint,solidOnly);
+ if(old)freeGroup(old.group);
+ out.add(group);facades.set(out,{style,group})
+}
 export function buildWalls(home,f,rooms,{tall,paint,low,level=1}){
  const out=new T.Group(),at=home.floors[f].walls,tiles=home.floors[f].tiles,all=sheets(),k=kit(f+3),doors=[];
  const inside=(x,z)=>!!rooms.where.get(cell(x,z))?.inside,y0=f*storey;
@@ -215,7 +228,7 @@ export function buildWalls(home,f,rooms,{tall,paint,low,level=1}){
    hinge.userData={wall:w,rest:ry,swing:0};out.add(hinge);doors.push(hinge)
   }
  }
- dressWalls({k,home,f,level,inside,tall,low});
+ refreshFacade(out,home,f,rooms,{tall,paint,low,level});
  addMeshes(out,all,k,{low,paint,casts:solidOnly});
  out.userData.doors=doors;out.userData.tiles=tiles;return out
 }

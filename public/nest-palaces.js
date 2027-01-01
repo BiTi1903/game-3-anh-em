@@ -41,7 +41,7 @@ function sea({k,home,f,cells,corners,rects,rim,H,X,Z,Q,low}){
  // Strings of pearls swing along the eaves, a small shell stands where they meet.
  mould(k,rim,-.1,.03,.13,.1,nacre,.012);mould(k,rim,.01,.05,.085,.12,gold,.008);rim.forEach(([x,y,z,dx,dz],i)=>{
   const t=((dx?z:x)/2%1+1)%1,hang=.1+.24*Math.sin(Math.PI*t);
-  
+
   if(!low||i%3===0)k.ball(x+dx*.1,y-.08-hang,z+dz*.1,.055,.055,.055,t>.42&&t<.58?glow(0xfff0fa):nacre,low?5:7);
   if(t<.13&&(!low||i%2===0))scallop(k,x+dx*.06,y+.03,z+dz*.06,.36,{ry:Math.atan2(dx,dz)},[blush,nacre],{n:low?4:5,rows:2})
  });
@@ -130,7 +130,7 @@ function kiosk(k,x,y,z,r,h,low){
 function phoenix({k,home,f,cells,rects,rim,tips,H,X,Z,Q,low}){
  const crown=summit(home,f),roof=[0xe02a1c,'soft'];
  mould(k,rim,-.11,.02,.1,.09,cinnabar,.01);mould(k,rim,0,.05,.05,.1,gold,.008);rim.forEach(([x,y,z,dx,dz],i)=>{
-  
+
   const t=Math.round((dx?z:x)*4+.5);if(t%2)k.ball(x+dx*.1,y-.05,z+dz*.1,.062,.062,.062,gold,7);if(t%4===0&&!low){k.box(x-dx*.2,y-.27,z-dz*.2,dx?.36:.12,.1,dz?.36:.12,cinnabar,.014);k.box(x-dx*.28,y-.36,z-dz*.28,dx?.22:.16,.1,dz?.22:.16,gold,.014)}
  });
  // Every corner ends in a flame of gold with a lantern under it.

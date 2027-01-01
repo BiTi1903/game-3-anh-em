@@ -24,7 +24,7 @@ import {front as stageFront,podium,ring} from './nest-galas.js';
 import {loadClay} from './nest-sculpt.js';
 import {forgetSkins,texture} from './nest-skins.js';
 import {finish,paced} from './steps.js';
-import {buildWalls,buildFloor,buildCeiling,buildRoof,islandSteps,lampPicture,dayPicture,gardenShade,tallRule,wallSides,freeGroup,forgetRoofs,recolour} from './nest-build.js';
+import {buildWalls,refreshFacade,buildFloor,buildCeiling,buildRoof,islandSteps,lampPicture,dayPicture,gardenShade,tallRule,wallSides,freeGroup,forgetRoofs,recolour} from './nest-build.js';
 import {birds} from './nest-birds.js';
 import {dimmed,flood,isDark} from './nest-dusk.js';
 import {buildMeadow,buildPath,meadowOf,yardGlow} from './nest-meadow.js';
@@ -124,7 +124,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // Walls at full height have a place of their own, so that a turn of the view, which cuts
  // them in one way after the other, never puts them out.
  const cuts=new Map(),full=new Map();let built=[];
- const wallsNow=()=>home.floors.map((q,f)=>JSON.stringify([f,level,[...q.walls.values()].map(Object.values)]));
+ const wallsNow=()=>home.floors.map((q,f)=>JSON.stringify([f,level,[...q.walls.values()].map(Object.values),[...(home.floors[f+1]?.tiles.keys()||[])]]));
  // Everything in the plan that shapes roofs and ceilings. While it stays the same,
  // those that were made are shown and hidden, not made again.
  const planOf=(h=home,lv=level)=>JSON.stringify([lv,h.rail,h.floors.map(q=>[[...q.walls.values()].map(w=>[w.x,w.z,w.d,w.o]),[...q.tiles.values()].map(t=>[t.x,t.z])]),
@@ -196,9 +196,12 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   })
  }
  function raise(f,at,options){
-  const tall=flat.floors[f]=tallFor(f),key=cutOf(f,tall);if(at.walls?.userData.cut===key)return;
-  putAway(at);
-  at.walls=shelfOf(key).get(key)||buildWalls(home,f,rooms[f],{tall,...options});shelfOf(key).delete(key);at.walls.userData.cut=key;world.add(at.walls)
+  const tall=flat.floors[f]=tallFor(f),key=cutOf(f,tall);
+  if(at.walls?.userData.cut!==key){
+   putAway(at);
+   at.walls=shelfOf(key).get(key)||buildWalls(home,f,rooms[f],{tall,...options});shelfOf(key).delete(key);at.walls.userData.cut=key;world.add(at.walls)
+  }
+  refreshFacade(at.walls,home,f,rooms[f],{tall,...options})
  }
  // The view of the whole home, as long as nobody has moved it: when more of the roof
  // arrives or the screen turns, it is worked out once more.
@@ -267,6 +270,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    shaped=planOf();const plan=home.roof+shaped;if(plan!==planned)corner=cornerOf();planned=plan;
    for(let f=0;f<home.floors.length;f++){
     const at=parts.floors[f]??={walls:null,floor:null,shown:null};
+    if(at.walls&&f<lot.floors)refreshFacade(at.walls,home,f,rooms[f],{...options,tall:flat.floors[f]});
     if(parts.roofs[f]&&(f>=lot.floors||!keeps(parts.roofs[f]))){stow(parts.roofs[f]);parts.roofs[f]=null}
     if(f<lot.floors&&whole()&&!parts.roofs[f]){parts.roofs[f]=roofAt(f);if(parts.roofs[f].userData.wait)sculptures('roof');yield* pause()}
     if(at.lid&&(f>=lot.floors||!keeps(at.lid))){freeGroup(at.lid);at.lid=null}
@@ -294,7 +298,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    const at=parts.floors[f]??={walls:null,floor:null,shown:null};
    if(all||todo.has('walls')||todo.has('floors')||todo.has('tileSkin')){if(at.floor)freeGroup(at.floor);at.floor=null;if(f<lot.floors)world.add(at.floor=buildFloor(home,f,{...options,area:rooms[f]}))}
    yield* pause();
-   const anew=other||todo.has('walls')||todo.has('paper')||todo.has('view');
+   const anew=other||todo.has('floors')||todo.has('walls')||todo.has('paper')||todo.has('view');
    if(anew&&!(f<lot.floors&&(whole()||f<=view.f)))putAway(at);
    if((anew||todo.has('cut')&&f===view.f)&&f<lot.floors&&(whole()||f<=view.f))raise(f,at,options);
    yield* pause();

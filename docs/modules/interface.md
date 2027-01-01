@@ -16,7 +16,7 @@ Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
 - Khung chung ba đảo ở `islands.css`, phần riêng ở `farm.css`, `island-map.css`, `lagoon.css`.
 
 ## Quy ước
-- Thông báo nổi `#toast` tự xuống dưới hàng nút trên cùng (`topRow`, `placeNotice` trong `lobby-window.js`). Cửa sổ mở sau thì thông báo được nâng lên trên cửa sổ đó.
+- Thông báo nổi `#toast` tự xuống dưới hàng nút trên cùng (`topRow`, `placeNotice` trong `lobby-window.js`). Cửa sổ mở sau thì thông báo được nâng lên trên cửa sổ đó. Riêng lời nhắc nâng nhà (`nestHint`) tạm ẩn khi xem mái hoặc đang mở bảng trong Tổ Ấm. Thông báo sau tự xóa cờ này.
 - Số hiện cho người chơi đi qua `format.js`: `money` cho tiền, `plain` cho số thường, `seconds` cho giây, `brief` khi hết chỗ. Đừng ghép số thẳng vào chuỗi.
 - Màu lấy từ biến `--ui-*` trong `theme.css`. Chủ game đổi bộ màu ở admin qua `look.js`, hai nơi phải khớp (`tests/look.test.mjs`). Bộ mặc định **Quần đảo đèn sao** vẫn giữ mã `galaxy`, vì mã đó đã nằm trong cài đặt đã lưu. Bộ tím cũ là `violet`.
 - Titan One chỉ cho tên nơi chốn và trùm, còn lại Nunito. Chữ nhỏ nhất 12px và luật chữ nào cũng ghi độ đậm.

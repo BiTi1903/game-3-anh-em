@@ -39,8 +39,8 @@ export function lobbyWindow(app){
   if(!el.classList.contains('show')||!changes.some(({target})=>target.localName==='dialog'&&target.open))return;
   el.hidePopover?.();el.showPopover?.();placeNotice(el)
  }).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['open']});
- function toast(s,compact=false,icon=''){
-  const el=$('#toast');
+ function toast(s,compact=false,icon='',hint=false){
+  const el=$('#toast');el.classList.toggle('nestHint',hint);
   el.textContent=s;
   if(icon)el.insertAdjacentHTML('afterbegin',icon);
   el.classList.toggle('compact',compact);el.showPopover?.();placeNotice(el);el.classList.add('show');

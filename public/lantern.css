@@ -46,10 +46,6 @@ body #tableGames .nest .nsDrawer{box-shadow:0 -2.5px 0 var(--wood)}
 }
 @container (orientation:portrait) and (max-height:640px){.nest[data-open=build] .nsDrawer:has(.nsList){max-height:54%;height:54%}}
 
-/* The round buttons over the scene are drawn 44 wide and answer 48 wide. */
-body #tableGames .nest :is(.nsHead,.nsSide,.nsBack)>button:not(.nsHome){position:relative}
-body #tableGames .nest :is(.nsHead,.nsSide,.nsBack)>button:not(.nsHome)::after{content:"";position:absolute;inset:-2px;border-radius:inherit}
-
 /* --- Buttons --- */
 /* The one thing to do now. */
 body #tableGames#tableGames .nest :is(button,a).go:not(.gem,:disabled),
