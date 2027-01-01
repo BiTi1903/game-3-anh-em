@@ -2,6 +2,10 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 01/01/2027 · PR #208
+
+Khi lấy shader bạn bè, chỉ đóng bảng nâng nhà nếu bảng đang mở. Phím Escape trước đây có thể thoát khỏi nhà rồi mất scene.crowd. Chưa thử trên điện thoại thật.
+
 ## 01/01/2027 · Sửa ba lỗi hình trong app và camera ngắm thú (nhánh, chưa gộp)
 
 - Đảo Mây trong app: tán ba cây thông ở Suối Băng nằm lọt trong chậu giữa, lá tối đâm qua thân chậu, nay về đúng cây. Bỏ thân nấm thừa nằm trong chậu ở Rừng Lá Thu. Mép cỏ hết khe hở và hết mẩu đá lòi ra.
