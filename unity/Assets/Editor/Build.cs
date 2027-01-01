@@ -77,6 +77,8 @@ public static class Build
         GraphicsSettings.defaultRenderPipeline = pipe;
         for (int i = 0; i < QualitySettings.names.Length; i++) { QualitySettings.SetQualityLevel(i, false); QualitySettings.renderPipeline = pipe; }
         EditorSceneManager.SaveScene(EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single), Made + "/Game.unity");
+        // The trial of UI Toolkit, see Pilot.cs.
+        if (File.Exists("Assets/Pilot/PilotTheme.tss")) { AssetDatabase.CreateFolder(Made, "Resources"); var panel = ScriptableObject.CreateInstance<UnityEngine.UIElements.PanelSettings>(); panel.themeStyleSheet = AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.ThemeStyleSheet>("Assets/Pilot/PilotTheme.tss"); AssetDatabase.CreateAsset(panel, Made + "/Resources/PilotPanel.asset"); Debug.Log("Pilot: theme " + (panel.themeStyleSheet != null)); }
         Shell(); AssetDatabase.SaveAssets(); AssetDatabase.Refresh();
     }
 
