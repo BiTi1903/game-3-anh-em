@@ -1,11 +1,11 @@
-import {numbers,table,derive} from './numbers.js?v=1c9ee566f723';
-import {sets} from './nest-treasure.js?v=1c9ee566f723';
-import {special} from './nest-special.js?v=1c9ee566f723';
-import {purse} from './shop-numbers.js?v=1c9ee566f723';
-import {vipJobs,ruleNames} from './nest-vip.js?v=1c9ee566f723';
-import {hangs,heightOf} from './nest-tops.js?v=1c9ee566f723';
-import {gradeOf} from './nest-grades.js?v=1c9ee566f723';
-export {nestPay} from './nest-pay.js?v=1c9ee566f723';
+import {numbers,table,derive} from './numbers.js?v=13563d2cbba4';
+import {sets} from './nest-treasure.js?v=13563d2cbba4';
+import {special} from './nest-special.js?v=13563d2cbba4';
+import {purse} from './shop-numbers.js?v=13563d2cbba4';
+import {vipJobs,ruleNames} from './nest-vip.js?v=13563d2cbba4';
+import {hangs,heightOf} from './nest-tops.js?v=13563d2cbba4';
+import {gradeOf} from './nest-grades.js?v=13563d2cbba4';
+export {nestPay} from './nest-pay.js?v=13563d2cbba4';
 // Everything that can stand in Tổ Ấm and what it costs. The page and the server
 // read the same tables. Ids are saved in player profiles: never rename one.
 
@@ -438,7 +438,18 @@ export const walls=[
  {...grand('kinh',paper('Vách kính trong suốt','clearpane','#a9dcf0','#39424e',3000,5)),cap:[0x39424e,'metal']},{...grand('colau',paper('Đá lâu đài leo hồng','keep','#f8e6dc','#ee86a4',3000,7)),cap:[0xf6d9d6,'satin']},
  {...grand('hoanggia',paper('Cẩm thạch hoàng cung','court','#f7f0e2','#e0aa3e',4000,9)),cap:[0xf0bd4e,'metal']},{...grand('phale',paper('Vách pha lê','facets','#a6d8f6','#dc7cea',5000,8)),cap:[0xe4ecf8,'metal']},
  {...grand('nganha',paper('Đá đêm sao vàng','firmament','#1f1d56','#ecbf5c',5000,10)),cap:[0xe8b850,'metal']},
- {...grand('longcung',paper('Khảm xà cừ long cung','nacre','#e4f7fb','#e2ad45',6000,11)),cap:[0xf0bd4e,'metal']},{...grand('thiencung',paper('Bạch ngọc phượng hoàng','phoenixcourt','#fff3df','#d9482f',6000,12)),cap:[0xf0bd4e,'metal']}
+ {...grand('longcung',paper('Khảm xà cừ long cung','nacre','#e4f7fb','#e2ad45',6000,11)),cap:[0xf0bd4e,'metal']},{...grand('thiencung',paper('Bạch ngọc phượng hoàng','phoenixcourt','#fff3df','#d9482f',6000,12)),cap:[0xf0bd4e,'metal']},
+ // Append only: saved rooms refer to these by index.
+ ...[
+  ['Kính toàn cảnh','vista','#bfeaff','#435366',180,1],
+  ['Kính homestay gỗ sồi','lodge','#ffe4ae','#98603d',260,1],
+  ['Kính ô vuông gác mái','loft','#a0c3de','#252738',380,2],
+  ['Kính mờ chân vách','frost','#b4e9e5','#f2f8ff',420,2],
+  ['Kính sọc trà mật ong','reed','#f6b96a','#80472e',600,3],
+  ['Kính vòm Đà Lạt','archpane','#c9efd8','#35705a',780,3],
+  ['Kính khói viền đồng','smoke','#897cad','#d99c58',980,4],
+  ['Kính bình minh','dawnpane','#ffb7be','#fbdea2',1200,4]
+ ].map(([name,pattern,a,b,price,level])=>({...paper(name,pattern,a,b,price,level),cap:[parseInt(b.slice(1),16),['lodge','reed'].includes(pattern)?'wood':'metal']}))
 ];
 export const floors=[
  paper('Gỗ sồi','planks','#dcab74','#c08d56'),paper('Gỗ óc chó','planks','#9c6a45','#7f5233'),paper('Gỗ bạch dương','planks','#f0dcbc','#dcc49c'),paper('Gạch kem','tile','#f6ecdc','#ddccb2'),
@@ -484,7 +495,10 @@ export const openings=[null,
  grand('phale',{name:'Cửa pha lê',door:true,form:'archdoor',color:0xe4ecf8,look:'metal',leaf:[0x8f8cf4,'gem'],crest:'gem',price:1500,level:8}),
  grand('nganha',{name:'Cửa trăng sao',door:true,form:'archdoor',color:0xe8b850,look:'metal',leaf:[0x2b2a6b,'gloss'],crest:'moon',price:1500,level:10}),grand('nganha',{name:'Cửa sổ tinh tú',form:'archwin',color:0xe8b850,look:'metal',lit:0xbfb4ff,price:900,level:10}),
  grand('longcung',{name:'Cửa vỏ sò ngọc trai',door:true,form:'archdoor',color:0xf0bd4e,look:'metal',leaf:[0x37bfc9,'gloss'],crest:'shell',price:1800,level:11}),grand('longcung',{name:'Cửa sổ đáy biển',form:'archwin',color:0xf0bd4e,look:'metal',lit:0x7fe6f4,bright:true,price:1000,level:11}),
- grand('thiencung',{name:'Cửa phượng hoàng',door:true,form:'archdoor',color:0xf0bd4e,look:'metal',leaf:[0xc23224,'gloss'],crest:'flame',price:1800,level:12}),grand('thiencung',{name:'Cửa sổ nguyệt đăng',form:'round',color:0xf0bd4e,look:'metal',lit:0xffca7a,bright:true,price:1000,level:12})
+ grand('thiencung',{name:'Cửa phượng hoàng',door:true,form:'archdoor',color:0xf0bd4e,look:'metal',leaf:[0xc23224,'gloss'],crest:'flame',price:1800,level:12}),grand('thiencung',{name:'Cửa sổ nguyệt đăng',form:'round',color:0xf0bd4e,look:'metal',lit:0xffca7a,bright:true,price:1000,level:12}),
+ {name:'Cửa kính gỗ sồi',door:true,form:'glassdoor',color:0x98603d,look:'wood',price:120,level:1},
+ {name:'Cửa kính xanh thông',door:true,form:'glassdoor',color:0x35705a,look:'satin',price:240,level:2},
+ {name:'Cửa kính viền đồng',door:true,form:'glassdoor',color:0xd99c58,look:'metal',price:420,level:3}
 ];
 export const grounds=[{name:'Cỏ xanh',a:'#8fcf6a',b:'#79bd58',price:0,level:1},{name:'Cỏ mùa thu',a:'#d9b85e',b:'#c79f49',price:260,level:3},{name:'Tuyết trắng',a:'#f4f8fc',b:'#dfe9f3',price:320,level:2},{name:'Bãi cát',a:'#f3dcab',b:'#e6c98f',price:260,level:3},{name:'Đồng hoa',a:'#a6d977',b:'#8cc860',price:480,level:5},
  // `edge` is the colour of the soil and the tufts at the rim.

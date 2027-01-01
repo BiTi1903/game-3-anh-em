@@ -1,10 +1,10 @@
 // Pet rules: levels, meals, hunger, skills, mastery, and where each pet is right now.
-import {crops} from './farm-catalog.js?v=1c9ee566f723';
-import {serverNow} from './clock.js?v=1c9ee566f723';
-import {companionPath} from './companion.js?v=1c9ee566f723';
-import {traits,petDiet,petSkill} from './pet-traits.js?v=1c9ee566f723';
-import {derive,table,numbers} from './numbers.js?v=1c9ee566f723';
-import {growth,friendship,grow,perks,perkMinutes,oven,levels,habitats,mastery} from './farm-numbers.js?v=1c9ee566f723';
+import {crops} from './farm-catalog.js?v=13563d2cbba4';
+import {serverNow} from './clock.js?v=13563d2cbba4';
+import {companionPath} from './companion.js?v=13563d2cbba4';
+import {traits,petDiet,petSkill} from './pet-traits.js?v=13563d2cbba4';
+import {derive,table,numbers} from './numbers.js?v=13563d2cbba4';
+import {growth,friendship,grow,perks,perkMinutes,oven,levels,habitats,mastery} from './farm-numbers.js?v=13563d2cbba4';
 
 // Single numbers follow the admin page through a live binding.
 export let awakenCost,awakenCrops,bondStep;

@@ -1,15 +1,15 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels,portals,bridges} from './nest-data.js?v=1c9ee566f723';
-import {galas} from './nest-galas.js?v=1c9ee566f723';
-import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=1c9ee566f723';
-import {judge} from './nest-orders.js?v=1c9ee566f723';
-import * as view from './nest-view.js?v=1c9ee566f723';
-import {kindOf,lacks} from './nest-price.js?v=1c9ee566f723';
-import {site} from './site.js?v=1c9ee566f723';
-import {cover} from './nest-loading.js?v=1c9ee566f723';
-import {isShare,mostAllowed,shares} from './nest-share.js?v=1c9ee566f723';
-import {knownFriends} from './known-friends.js?v=1c9ee566f723';
-import {modes,views} from './nest-page.js?v=1c9ee566f723';
+import {items,levels,portals,bridges} from './nest-data.js?v=13563d2cbba4';
+import {galas} from './nest-galas.js?v=13563d2cbba4';
+import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=13563d2cbba4';
+import {judge} from './nest-orders.js?v=13563d2cbba4';
+import * as view from './nest-view.js?v=13563d2cbba4';
+import {kindOf,lacks} from './nest-price.js?v=13563d2cbba4';
+import {site} from './site.js?v=13563d2cbba4';
+import {cover} from './nest-loading.js?v=13563d2cbba4';
+import {isShare,mostAllowed,shares} from './nest-share.js?v=13563d2cbba4';
+import {knownFriends} from './known-friends.js?v=13563d2cbba4';
+import {modes,views} from './nest-page.js?v=13563d2cbba4';
 
 export function nestTaps(app){
  const {
@@ -106,7 +106,7 @@ export function nestTaps(app){
   buy:buyHeld,buySkin(){
    const key=ui.want||ui.skin[ui.mode==='paint'?ui.tab==='f'?'f':'w':'o'],q=view.skinOf(key),had=hasSkin(ui.state,key),n=q&&app.short(key);
    // Paper and tiles are bought for the places that show them.
-   if(!n||bySquare(key)&&ui.trial?.key!==key||(q.only||q.manor)&&!had||q.level>ui.state.level||!pay(view.priceFor(key,n)))return;
+   if(!n||bySquare(key)&&ui.trial?.key!==key||q.only&&!had||q.level>ui.state.level||!pay(view.priceFor(key,n)))return;
    gainSkin(ui.state,key,n);if(key[0]==='f')ui.laid=key;tone('buy');const worn=ui.trial?.key===key;if(worn)wearTrial();else if(ui.want)wear(key);ui.want='';keep(true);count();bar();drawer();
    if(key[0]==='o'&&worn)toast('Đã gắn '+q.name.toLowerCase()+'. Muốn gắn chỗ khác thì mua thêm một cái.')
   },
