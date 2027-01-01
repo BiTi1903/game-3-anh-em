@@ -52,7 +52,14 @@ for(const [i,plan] of ['longcung','thiencung','nganha'].entries())scenes['yard'+
 };
 // Friends in a home, each with a Pet and half of them in a vehicle, and every Pet of one's own.
 for(const half of [0,1])scenes['friends'+half]=async g=>{
- await g.nest();await g.calm(count,8000);await g.page.keyboard.press('Escape');await g.page.setViewportSize({width:160,height:300});
+ await g.nest();await g.calm(count,8000);
+ // Escape also leaves the house if the upgrade offer has not opened yet.
+ await g.page.evaluate(()=>{
+  const ui=globalThis.nestUI;
+  if(!ui?.scene?.crowd)throw Error('Friends need an active home');
+  if(ui.sheetName==='rise')document.querySelector('.nsVeil:not([hidden]) .nsSheet [data-do="shut"]')?.click()
+ });
+ await g.page.setViewportSize({width:160,height:300});
  for(let round=half*4;round<half*4+4;round++)await g.page.evaluate(async round=>{
   globalThis.unityHaste=15000;
   const s=nestUI.scene,c=s.crowd,[{poseOf},{options,cleanLook,fits},{items},{canRide}]=await Promise.all(['/nest-company.js','/closet.js','/nest-data.js','/nest-play.js'].map(f=>import(f)));

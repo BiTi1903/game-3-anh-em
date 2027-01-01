@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {software} from '../public/render.js';
-import {frameBudget} from '../public/frame-budget.js';
+import {frameBudget,steadyMirrors} from '../public/frame-budget.js';
 import {terrainWindow,terrainPadding,minIslandZoom,islandFrame,islandPicture,islandShots,wideScene,defaultIslandPitch} from '../public/terrain-view.js';
 import * as T from '../public/three.module.min.js';
 import {studio} from '../public/models.js';
@@ -332,4 +332,14 @@ test('a picture given up halfway leaves the last one in place, and the next one 
  assert.equal(a.renderer.render(scene,cam,()=>++asked>2),false);assert.equal(a.puts,puts);
  for(const {renderer} of [a,b])assert.notEqual(renderer.render(scene,cam),false);
  assert.ok(Buffer.from(a.ctx.frame).equals(Buffer.from(b.ctx.frame)))
+});
+
+test('floor mirrors fade, come back once and then stay away',()=>{
+ const m=steadyMirrors(3),run=(eased,n)=>{let q;for(let i=0;i<n;i++)q=m(eased,1/60);return q};
+ assert.deepEqual(run(0,5),{step:0,near:1});
+ const half=run(1,15);assert.equal(half.step,0);assert.ok(half.near>.4&&half.near<.6);
+ assert.deepEqual(run(1,30),{step:1,near:0});assert.equal(run(2,1).step,2);
+ assert.deepEqual(run(0,40),{step:0,near:1});
+ assert.deepEqual(run(1,40),{step:1,near:0});assert.deepEqual(run(0,400),{step:1,near:0});
+ assert.deepEqual(steadyMirrors(2)(2,1/60),{step:2,near:1})
 });

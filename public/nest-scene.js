@@ -2,7 +2,7 @@ import {companionMotion,steerCompanion,walkingLook} from './nest-companions.js';
 import * as T from './three.module.min.js';
 import {printer} from './unity-view.js';
 import {gameSurface,highRefreshCap,lowPower,ownPace,shadowLevel,shadowSize,software} from './render.js';
-import {frameBudget} from './frame-budget.js';
+import {frameBudget,steadyMirrors} from './frame-budget.js';
 import {interacting} from './calm.js';
 import {idleSlot} from './render-idle.js';
 import {animatePet,petAction,petBounds} from './pets.js';
@@ -53,7 +53,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  const {renderer,size:fit}=gameSurface(canvas,{smooth:true,unity:true,rich:true,budget:1500000,dpr:2,pixelLimit:150000}),cpu=!!renderer.cpu,low=cpu||lowPower(),shadows=cpu?0:shadowLevel();
  // Fuller colours than the other games have, see nest-paint.js.
  if(!cpu)renderer.toneMapping=T.CustomToneMapping;
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.3,190),paint=paints(low),pacing=frameBudget({max:cpu?60:highRefreshCap(),...renderer.isUnity?{...ownPace,layers:renderer.spares}:{floor:.7},software:cpu?90:0,brisk:cpu?50:0});
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.3,190),paint=paints(low),pacing=frameBudget({max:cpu?60:highRefreshCap(),...renderer.isUnity?{...ownPace,layers:renderer.spares}:{floor:.7},software:cpu?90:0,brisk:cpu?50:0}),mirrors=steadyMirrors(renderer.spares||0);
  if(!cpu){renderer.shadowMap.enabled=shadows>0;renderer.shadowMap.type=shadows<2?T.PCFShadowMap:T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false}
  const sun=new T.DirectionalLight(0xffffff,2),sky=new T.HemisphereLight(0xffffff,0xffffff,1),world=new T.Group(),extras=new T.Group();
  sun.castShadow=shadows>0;sun.shadow.mapSize.setScalar(shadowSize(shadows));sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.radius=[1,1,2,3][shadows];
@@ -985,7 +985,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    }else rebuild()
   }
   clearView();
-  air.tick(now,dt);rig.after();air.drift(clock,dt,camera);flock?.update(air.now,{t:clock,dt,hero,still:quiet?.matches,light:air.look.season!==null});
+  air.tick(now,dt);air.drift(clock,dt,camera,rig.after);flock?.update(air.now,{t:clock,dt,hero,still:quiet?.matches,light:air.look.season!==null});
   // A whole home takes long to paint without a graphics chip. A tap that arrives meanwhile
   // is answered first, and the picture, already out of date, is begun again.
   if(!paintNow(dt,cpu&&left<2?tapWaits:null)){left++;urgent=true;breath();return}
@@ -1014,7 +1014,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    shade=stirred=false
   }
   // Shades and mirrors are for a room. From where the whole home is seen they cost most and show least.
-  if(renderer.isUnity){if(pacing.eased!==eased)renderer.ease(eased=pacing.eased);const e=eyed();renderer.near=clamp((40-Math.hypot(camera.position.x-e.x,camera.position.y-(e.y||0),camera.position.z-e.z))/12,0,1)}
+  if(renderer.isUnity){const m=mirrors(pacing.eased,dt);if(m.step!==eased)renderer.ease(eased=m.step);const e=eyed();renderer.near=m.near*clamp((40-Math.hypot(camera.position.x-e.x,camera.position.y-(e.y||0),camera.position.z-e.z))/12,0,1)}
   if(renderer.render(scene,camera,halt)===false)return false;
   if(cpu)air.shade(canvas.getContext('2d'),dt);return true
  }

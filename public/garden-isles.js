@@ -26,18 +26,20 @@ function land(g,n,snow){
  // Shade under the pots, thrown to the right and to the back.
  const dark=(x,z)=>{let k=1;for(const p of potAt){k*=1-.62*max(0,1-Math.hypot((x-p-.2)/.86,(z+.16)/.62));k*=1-.4*max(0,1-Math.hypot((x-p)/.66,z/.62))}for(const [a,b,r] of spots)k*=1-.5*max(0,1-Math.hypot((x-a-.12)/r,(z-b)/(r*.75)));return k};
  function top(){
-  g.sheet(g.few(18,11),g.few(84,46),(u,v)=>{const [x,z]=ring(TAU*v,u);return [x,ground(x,z,n),z]},(u,v,p)=>{
+  const round=g.few(120,58);
+  g.sheet(g.few(18,11),round,(u,v)=>{const [x,z]=ring(TAU*v,u);return [x,ground(x,z,n),z]},(u,v,p)=>{
    const q=.5+.5*rough(p[0]*1.6+n*5,2,p[2]*2.2),f=.5+.5*rough(p[0]*6,n,p[2]*6),path=max(0,1-abs(p[2]-.46-.09*sin(p[0]*2.2))*4.2)*smooth(2.7,1.9,abs(p[0]));
    return mix(mix(mix(grass[0],grass[1],.12+.55*q+.28*f),lip,smooth(.8,1,u)*.5),snow?0xc8e4fa:mix(earth,0xffe2b0,.55),path*.5).multiplyScalar(dark(p[0],p[2]))
   },{wrap:true,flip:false,life:[0,0,0,snow?0:1]});
   // The lip hangs over the edge in soft drops.
   const drop=a=>.17+.13*abs(sin(a*9+n))+.12*max(0,sin(a*4+n*2))+.07*abs(sin(a*21));
-  g.sheet(5,g.few(150,70),(u,v)=>{const a=TAU*v,[x,z]=ring(a,1+.045*sin(u*PI)-.03*u),y=ground(...ring(a,1),n);return [x,y-drop(a)*u,z]},(u,v)=>mix(mix(lip,grass[1],u*1.5),grass[0],u*.75-.12),{wrap:true,flip:false,life:[0,0,0,snow?0:1]})
+  // As many steps around as the lip: where the two differ, dark rock shows between them.
+  g.sheet(5,round,(u,v)=>{const a=TAU*v,[x,z]=ring(a,1+.045*sin(u*PI)-.03*u),y=ground(...ring(a,1),n);return [x,y-drop(a)*u,z]},(u,v)=>mix(mix(lip,grass[1],u*1.5),grass[0],u*.75-.12),{wrap:true,flip:false,life:[0,0,0,snow?0:1]})
  }
  function under(){
   const line=[.965,.96,.92,.8,.66,.45,.24,.02];
   g.sheet(g.few(22,13),g.few(76,40),(u,v)=>{
-   const a=TAU*v,i=min(6.999,u*7),j=i|0,k=line[j]+(line[j+1]-line[j])*(i-j),hang=max(0,rough(cos(a)*2.4+n*3,5,sin(a)*2.4)),step=.045*Math.sign(sin(u*21+a*2))*sin(PI*u),b=k*(1+.12*rough(cos(a)*3+n,u*5,sin(a)*3)+step),[x,z]=ring(a,.985*b);
+   const a=TAU*v,i=min(6.999,u*7),j=i|0,k=line[j]+(line[j+1]-line[j])*(i-j),hang=max(0,rough(cos(a)*2.4+n*3,5,sin(a)*2.4)),step=.045*Math.sign(sin(u*21+a*2))*sin(PI*u),b=min(.97,k*(1+.12*rough(cos(a)*3+n,u*5,sin(a)*3)+step)),[x,z]=ring(a,.985*b);
    return [x,(ground(...ring(a,1),n)+.5)*(1-u)-.6-1.6*pow(u,.95)-.55*hang*u*u,z]
   },(u,v,p)=>{const layer=.5+.5*sin(u*26+rough(p[0]*2,p[1]*2,p[2]*2)*2.4),k=mix(earth,mix(rock[0],rock[1],layer*.75+.25*(1-u)),smooth(.08,.26,u));return mix(k,grass[0],max(0,.42*rough(p[0]*2.4,p[1]*2.2,p[2]*2.4)-.05)).multiplyScalar(.62+.38*smooth(0,.12,u))},{wrap:true,flip:true,life:wood});
   // Stones and crystals grow out of the rock.
@@ -68,10 +70,10 @@ const crown=(g,x,y,z,r,ink,at,n=16,glow=0)=>{
 const trunk=(g,points,radii,ink=[0x5c3422,0xa8703e])=>g.tube(points,radii,ink,{sides:9,steps:points.length*4,close:false,life:wood});
 function bush(g,x,z,r,ink,n,dots){const y=ground(x,z,n);for(let i=0;i<6;i++){const a=i*2.4;g.ball(x+cos(a)*r*.55*(i?1:0),y+r*(i?.4:.68),z+sin(a)*r*.35,r*.6,r*.55,r*.55,u=>mix(ink[1],ink[0],u*1.2),{seg:10,bump:(X,Y,Z)=>.12*rough(X*4+i,Y*4,Z*4),life:[.012,x,0,1]})}if(dots)for(let i=0;i<9;i++){const a=i*.7-.2,e=.2+.7*((i*.618)%1);g.ball(x+cos(a)*r*.95*Math.sqrt(1-e*e*.6),y+r*(.25+e*.8),z+sin(a)*r*.75,r*.11,r*.11,r*.09,dots,{seg:6,life:[.012,x,.12,0]})}}
 const stone=(g,x,z,s,ink,n)=>g.ball(x,ground(x,z,n)+s*.25,z,s,s*.65,s*.8,[mix(ink,0xffffff,.25),ink],{seg:10,bump:(X,Y,Z)=>.2*rough(X*2+x*9,Y*2,Z*2),life:wood});
-function toadstool(g,x,z,s,ink,n){const y=ground(x,z,n);g.vase([[.05,0],[.045,.1],[.04,.2]].map(([a,b])=>[a*s+x*0,b*s]),0xfff0dc,{sides:7,life:still});g.place(x,y,z,s,[0,0,.1],()=>{g.vase([[.055,0],[.04,.1],[.045,.2]],0xfff0dc,{sides:8,life:still});g.vase([[.03,.17],[.15,.18],[.13,.26],[.07,.32],[.005,.34]],ink,{sides:14,life:[0,0,.1,0]});for(let i=0;i<6;i++){const a=i*2.4,k=i?.1:.02;g.ball(cos(a)*k,.31-k*.55,sin(a)*k,.022,.014,.022,0xffffff,{seg:6})}})}
+function toadstool(g,x,z,s,ink,n){const y=ground(x,z,n);g.place(x,y,z,s,[0,0,.1],()=>{g.vase([[.055,0],[.04,.1],[.045,.2]],0xfff0dc,{sides:8,life:still});g.vase([[.03,.17],[.15,.18],[.13,.26],[.07,.32],[.005,.34]],ink,{sides:14,life:[0,0,.1,0]});for(let i=0;i<6;i++){const a=i*2.4,k=i?.1:.02;g.ball(cos(a)*k,.31-k*.55,sin(a)*k,.022,.014,.022,0xffffff,{seg:6})}})}
 function pane(g,x,y,z,w,h,frame=0x7a4a2c,ink=0xffd98a){g.block(x,y,z,w*1.3,h*1.24,.05,frame,{seg:10,wear:.14});g.block(x,y,z+.018,w,h,.05,ink,{seg:8,wear:.12,life:[0,0,.55,0]});g.block(x,y,z+.036,w*.1,h,.03,frame,{seg:6});g.block(x,y,z+.036,w,h*.08,.03,frame,{seg:6})}
 function lamp(g,x,y,z,ink=0xffd27a,s=1){g.place(x,y,z,s,[0,0,0],()=>{g.vase([[.02,-.09],[.055,-.06],[.06,.02],[.02,.06]],ink,{sides:8,life:[.02,x,1,0]});g.vase([[.07,.05],[.02,.1],[.004,.13]],0x8a4f2a,{sides:8,life:[.02,x,0,4]})})}
-function pine(g,x,z,h,ink,n,snow){const y=ground(x,z,n);trunk(g,[[x,y-.05,z],[x,y+h*.4,z]],[h*.05,h*.035]);for(let j=0;j<5;j++){const q=j/5,r=h*(.31-.05*j);g.vase([[r*.35,y+h*(.16+q*.76)],[r,y+h*(.14+q*.76)],[r*.55,y+h*(.25+q*.76)],[.004,y+h*(.42+q*.72)]],u=>mix(ink[0],snow?0xffffff:ink[1],smooth(.3,.8,u)*(snow?.95:.8)),{sides:16,steps:7,ridge:(a,u)=>1+.13*cos(a*7+j)*(1-u),life:(u,v,p)=>[.03*(p[1]-y)/h,x,0,1]})}}
+function pine(g,x,z,h,ink,n,snow){const y=ground(x,z,n);trunk(g,[[x,y-.05,z],[x,y+h*.4,z]],[h*.05,h*.035]);g.place(x,0,z,1,[0,0,0],()=>{for(let j=0;j<5;j++){const q=j/5,r=h*(.31-.05*j);g.vase([[r*.35,y+h*(.16+q*.76)],[r,y+h*(.14+q*.76)],[r*.55,y+h*(.25+q*.76)],[.004,y+h*(.42+q*.72)]],u=>mix(ink[0],snow?0xffffff:ink[1],smooth(.3,.8,u)*(snow?.95:.8)),{sides:16,steps:7,ridge:(a,u)=>1+.13*cos(a*7+j)*(1-u),life:(u,v,p)=>[.03*(p[1]-y)/h,x,0,1]})}})}
 const shift=(g,x,y,z,run,s=1,turn=0)=>g.place(x,y,z,s,[0,turn,0],run);
 // A roof of round tiles over a round or square house.
 const tiled=(g,line,dark,light,sides=26)=>g.vase(line,(u,v)=>mix(dark,light,.25+.55*u+.3*abs(sin(u*22))*abs(cos(v*PI*13))),{sides,steps:16,ridge:(a,u)=>1+.025*sin(u*44),life:still});

@@ -7,6 +7,8 @@ Shader "Game/Tools/Shade"
     {
         HLSLINCLUDE
         float4x4 shadeSee, shadeAt, bindMatrix, bindMatrixInverse; float4 clipFix; float cut, polish;
+        // How much snow lies, and where a roof keeps it off: the same map the floors read in nest-paint.js.
+        float snowDeep; float4 snowBox; float2 snowRows; Texture2D<float4> snowRoof; SamplerState samplersnowRoof;
         // Unity reads a picture as roughly as it can unless told otherwise, and places need every digit.
         #if defined(SHADER_API_GLES3) || defined(SHADER_API_VULKAN) || defined(SHADER_API_METAL)
         #define DEEP Texture2D_float
@@ -28,7 +30,7 @@ Shader "Game/Tools/Shade"
         #endif
             float3 surf : TEXCOORD6;
             uint copy : SV_InstanceID; };
-        struct Out { float4 at : SV_Position; float2 uv : TEXCOORD0; float deep : TEXCOORD1; float2 near : TEXCOORD2; };
+        struct Out { float4 at : SV_Position; float2 uv : TEXCOORD0; float deep : TEXCOORD1; float2 near : TEXCOORD2; float3 spot : TEXCOORD3; };
         #ifdef BONES
         float3 Bone(float i, float4 p)
         {
@@ -49,7 +51,7 @@ Shader "Game/Tools/Shade"
             #ifdef CROWD
             int c = (int)i.copy * 4; p = p.x * Copy(c) + p.y * Copy(c + 1) + p.z * Copy(c + 2) + Copy(c + 3);
             #endif
-            o.at = mul(shadeSee, mul(shadeAt, p)); o.deep = o.at.z / o.at.w * .5 + .5; o.uv = i.uv; o.near = float2(o.at.w, polish < 0 ? 1 - i.surf.x : polish);
+            p = mul(shadeAt, p); o.spot = p.xyz; o.at = mul(shadeSee, p); o.deep = o.at.z / o.at.w * .5 + .5; o.uv = i.uv; o.near = float2(o.at.w, polish < 0 ? 1 - i.surf.x : polish);
             o.at.y *= clipFix.x; o.at.z = o.at.z * clipFix.y + o.at.w * clipFix.z; return o;
         }
         ENDHLSL
@@ -85,6 +87,13 @@ Shader "Game/Tools/Shade"
                 #ifdef HOLES
                 clip(holes.Sample(samplerholes, i.uv).a - cut);
                 #endif
+                // A floor under snow mirrors nothing.
+                if (snowDeep > .002)
+                {
+                    float2 q = (i.spot.xz - snowBox.xy) * snowBox.zw; float row = clamp(floor((i.spot.y + .06) / snowRows.y), 0, snowRows.x - 1);
+                    float open = any(q < 0) || any(q > 1) ? 1 : 1 - step(.5, snowRoof.SampleLevel(samplersnowRoof, float2(q.x, (row + q.y) / snowRows.x), 0).r);
+                    i.near.y *= 1 - open * smoothstep(.1, .5, snowDeep);
+                }
                 return float4(i.near, 0, 1);
             }
             ENDHLSL
