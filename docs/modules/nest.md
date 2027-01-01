@@ -193,6 +193,10 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Mỗi lần cầm hay đặt đồ đều qua `light()`, nên `lampPicture` giữ quầng sáng từng đèn (`poolOf`), `yardWays` giữ vài kết quả gần nhất và trả lại đúng mảng cũ khi sân không đổi. `meadowOf` liệt kê mọi thứ mà cỏ hoa, lối đi phụ thuộc: thêm thứ mới vào `buildMeadow` thì thêm vào đó, nếu không sân sẽ không dựng lại. Đảo cũng vậy với `soilOf` trong `nest-scene.js`. Đừng sửa mảng mà `yardWays` trả về.
 - `rebuilding()` trong `nest-scene.js` dựng nhà theo từng bước. Lúc vào nhà `prepare()` nghỉ giữa các bước, các lúc khác `rebuild()` làm liền một mạch. Trong lúc nghỉ, thứ gì cần dựng lại thì ghi vào `stale` như thường và được làm ở lượt sau. Bên trong hàm chỉ đọc `todo`, không đọc `stale`.
 - Mái, trần chỉ dựng lại khi `planOf()` trong `nest-scene.js` đổi, tường khi `wallsNow()` đổi, đổi góc nhìn thì ẩn hiện. Thêm thứ gì mới làm đổi hình tường, mái, trần (loại đồ, trường mới của bản vẽ) thì phải thêm vào hai hàm đó. `cuts`, `attic`, `lands`, `aside` giữ tường, mái, đảo, đồ của bản vẽ trước cho hoàn tác và đường về nhà. `recolour()` đổi màu mái mà không dựng lại, chỉ khi mái không dùng `tint` ngoài lớp ngói. Lúc rảnh `readyRoofs()` dựng sẵn mái, tường cao và lối đi lại. `tapped` nhường một khung cho trang hiện nút trước khi vẽ 3D. `answer()` được gọi ở mọi lần bấm nút, và cho khung tiếp theo vẽ ngay, không chờ nhịp. `frameWhole()` khi nhà chưa dựng xong thì đợi khung sau mới lùi máy.
+- Đổi mái: `rebuilding()` có đường ngắn khi chỉ `'roof'` cũ (`roofOnly`). `begin()` ghi việc của mỗi lượt vào `job.todo`. Lượt chỉ có mái, hoặc chỉ có giấy tường và gạch (`quick`), được `refresh()` bỏ dở khi người chơi đã chọn mẫu khác, và việc dang dở quay lại `stale`. Vì vậy giữa hai bước, cảnh và những gì ghi nhớ về nó phải khớp nhau: `layLand()` chỉ đổi `soilOf` khi đảo mới đã vào cảnh, `glazed` chỉ đổi khi `syncItems()` chạy hết. Máy có card đồ họa cũng làm lượt `quick` từng phần và giữ hình cũ tới khi xong.
+- Dựng mái trước khi bấm: `nest-ahead.js` đọc thẻ mái đang thấy và các hàng kề bên, `likelyRoofs()` dựng từng tầng lúc rảnh, việc khác chen vào thì dừng rồi tự làm tiếp. Mái dựng trước phải ghi `corner` bằng `cornerOf()` của chính bản vẽ có mái đó. Ghi nhầm của mái đang dùng thì dời nhà sẽ lấy sai mái. Trong lúc mở bảng Mái, `attic` được giữ tới 64 MB (24 MB khi máy có tối đa 2 GB RAM, 80 MB khi có 8 GB), rời bảng thì về 18 hoặc 32 MB. Một mái lớn ở nhà cấp 15 nặng 9 đến 22 MB, nên trần thấp hơn làm xem lại mái cũ phải dựng lại.
+- `nest-kit.js` ghi đỉnh vào mảng số tự nở (`heap`, `grow`), `n` là số đỉnh. Đọc đỉnh trong lúc dựng thì qua `filled()`, đừng dùng độ dài mảng.
+- Ảnh các nhóm trong **Tất cả loại đồ** nằm chung trong `nest-picks.webp` (`pickCells`). `build-nest-art.mjs` tự vẽ lại tệp này mỗi khi vẽ lại một kệ. Đổi món đứng đầu kệ thì chạy `node scripts/build-nest-art.mjs picks`.
 - Mẫu lối đi trong `nest-path-art.js` có thể trùng tên mẫu trong nhà (`planks`, `clouds`, `galaxy`, `petalfall`). `own()` trong `nest-skins.js` tách hai loại theo chữ `p` đầu mã, đừng gộp chung vào `patterns`.
 - Tên tầng trên nút T lấy từ `streetFloor` trong `nest-modes.js`: tầng chỉ có ở nhà bên thì gọi theo nhà bên. Đừng gọi thẳng `floorName` với tầng của cả dãy.
 - Số của phần đánh đàn (`tune`) khai báo ở `nest-pay.js` để sảnh đọc được mà không nạp bài hát. `nest-music.js` chỉ xuất lại.
@@ -272,6 +276,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | Tệp | Việc | Xuất ra |
 | --- | --- | --- |
 | `public/nest-acts.js` | Chữ, tiếng và tác dụng của từng món | `soundOf` `startOf` `hornOf` `effectsOf` |
+| `public/nest-ahead.js` | Dựng trước mái của các thẻ đang thấy, nạp trước ảnh nhóm đồ | `nearby` `makeAhead` |
 | `public/nest-aurora.js` | Cực quang ban đêm và dải lụa ngọc trai ban ngày, kèm ảnh nhiễu dùng chung. The northern lights of Tổ Ấm, all year round, and veils of pearl by day. They are | `mist` `grounded` `aurora` |
 | `public/nest-basins.js` | Nước của năm hồ bơi: mép nước, đá, chỗ xuống, đường nhảy và cách một người bơi. Không vẽ gì | `shore` `flume` `flumeAt` `basins` `seamless` `canSwim` `leapOf` `reachOf` `keepIn` `swim` |
 | `public/nest-batch.js` | Gộp đồ đạc cả nhà thành vài lượt vẽ, giữ nguyên hình | `kept` `gaps` `canPack` `furniture` |
@@ -419,7 +424,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-trial.js` | Xem thử mẫu tường, sàn, mái, cửa trước khi mua | `nestTrial` |
 | `public/nest-use.js` | Món nào dùng để làm gì, nút cạnh nhân vật, tắt đèn cả nhà | `useOf` `isQuiet` `offerOf` `nearestOf` `switchAll` `nestUse` |
 | `public/nest-veil.js` | Đêm, sương, mưa và tuyết cho máy không có card đồ họa: quầng sáng quanh đèn, không rơi trong phòng, vẽ được cả vào ảnh chụp | `blocks` `around` `hides` `veil` |
-| `public/nest-view.js` ~700 | HTML của bảng đồ, cửa hàng, đơn, trời và mùa | `medal` `icon` `money` `gold` `purse` `starRow` `petFace` `across` `shelves` `buildCells` `thumb` `skinCells` `tabsOf` `onShelf` và 66 tên khác |
+| `public/nest-view.js` ~700 | HTML của bảng đồ, cửa hàng, đơn, trời và mùa | `medal` `icon` `money` `gold` `purse` `starRow` `petFace` `across` `shelves` `buildCells` `thumb` `skinCells` `tabsOf` `onShelf` và 67 tên khác |
 | `public/nest-vip.js` | Khách quý: hạng, đơn khó, cách mở | `everyday` `ranks` `reach` `ruleNames` `vipJobs` `starsOf` `rankOpen` `ordersOf` `orderOpen` `vipAllowed` |
 | `public/nest-visits.js` ~300 | Tìm bạn, thăm nhà, nhà bên cạnh và cây cầu | `nestVisits` |
 | `public/nest-walk.js` | Đường đi được trong nhà và cầu thang | `walkways` |
@@ -446,6 +451,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `worker/nest-links.js` | Máy chủ của Hàng xóm: lời mời, liên kết, hủy, thời gian chờ và báo cho người kia | `linksAround` `settledIds` `linkVisit` |
 | `worker/nest-live.js` | Máy chủ: ai đang ở nhà nào, chuyển tư thế cho người nhìn thấy | `openNest` `NestStreet` |
 | `scripts/check-nest.mjs` ~1500 | Trình duyệt: xây, bày, đơn, hướng dẫn, thăm nhà |  |
+| `tests/nest-ahead.test.mjs` | Thứ tự dựng trước mái, ảnh nhóm đồ, mảng đỉnh của `nest-kit.js` |  |
 | `tests/nest-basins.test.mjs` | Bơi không ra khỏi nước, nhảy một lần rồi nổi lên, né phao, tốc độ chỉnh được |  |
 | `tests/nest-batch.test.mjs` | Gộp lượt vẽ đồ đạc |  |
 | `tests/nest-body.test.mjs` | Ngồi, nằm, với tay, bục, mở tủ, cầm đồ thật |  |

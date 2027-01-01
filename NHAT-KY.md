@@ -2,6 +2,29 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 01/01/2027 · Tổ Ấm: kiểm lại giai đoạn 1B, sửa mái và ảnh nhóm đồ (pull request #PR)
+
+Đo lại `163d419` (trước 1B), `0d1ad24` (1B đầu) và bản này cùng một cách: Thiên Cung cấp 15 có 480 món, 390 × 844, mức Vừa, Chromium không card đồ họa, ba thứ tự mái (Hoàng cung, Vảy rồng biển, Thiên văn), chọn ngay, sau 1 giây và sau 3 giây. Mỗi bản 9 phiên, 27 lượt đầu và 54 lượt xem lại. Thời gian tính từ lúc chạm tới khung hình có đúng mái đã chọn, trung vị / P95. Khung hình mới đầu tiên luôn đã là mái đúng.
+
+| | `163d419` | `0d1ad24` | Bản này |
+| --- | --- | --- | --- |
+| Lần đầu, chọn ngay | 374 / 441 ms | 377 / 461 ms | 258 / 392 ms |
+| Lần đầu, sau 1 giây | 343 / 518 ms | 303 / 490 ms | 175 / 466 ms |
+| Lần đầu, sau 3 giây | 319 / 375 ms | 272 / 345 ms | 168 / 212 ms |
+| Xem lại | 129 / 169 ms | 246 / 333 ms | 126 / 152 ms |
+| Nút phản hồi | 80 / 88 ms | 80 / 88 ms | 80 / 88 ms |
+
+- **Xem lại chậm là có thật**: trần 18 MB của `attic` không chứa nổi ba mái lớn (9 đến 22 MB mỗi mái), nên mái cũ bị bỏ và dựng lại. Nay trong lúc mở bảng Mái được giữ tới 64 MB (24 MB khi máy có tối đa 2 GB RAM, 80 MB khi có 8 GB), rời bảng thì về 18 hoặc 32 MB.
+- **Dựng trước** (`nest-ahead.js`, `likelyRoofs`): theo thẻ đang thấy và hàng kề bên, việc khác chen vào thì tự làm tiếp. Trước đây danh sách cố định bỏ sót mái Thiên văn và dừng hẳn khi gặp việc khác.
+- **Lỗi dời nhà làm đổi mái**: mở bảng Mái rồi dời cả nhà thì nhà hiện mái pha lê thay cho mái đang dùng. Mái dựng trước ghi nhầm khóa của mái đang dùng. Đã sửa, có bài test.
+- **Hủy giữa chừng**: bỏ lượt dựng mái thì đất và đồ dưới mái kính không còn bị ghi là đã xong khi chưa xong. Xem thử giấy tường và gạch cũng bỏ lượt cũ. Máy có card đồ họa cũng dựng mái từng phần thay vì một mạch.
+- **Dựng hình nhanh hơn** (`nest-kit.js`): đỉnh ghi vào mảng số. Hình của 546 món ở bốn mức, 19 kiểu mái, tường và sàn giống hệt bản cũ (2.310 mã băm).
+- **Tất cả loại đồ**: ảnh nhóm nằm chung một tệp 75 KB. Lần mở đầu 136 xuống 96 ms (trung vị 5 phiên), từ 11 tệp tải sau khi chạm còn 0, điểm ảnh của các ảnh nhóm từ 62,6 xuống 2 MiB. Mở lại vẫn 80 ms.
+- Bộ nhớ sau 20 lượt mở bảng Mái: vùng đệm đứng yên ở 135 MB khi mở và 120 MB khi rời (bản trước 115 và 117 MB), số node và listener không tăng. Đất giữ 3 bản.
+- Giấy tường và sàn xem thử gần như không đổi đáng kể (72 so với 78 ms, 54 so với 51 ms).
+- **Chưa đạt mục tiêu**: lần đầu dưới 150 ms và xem lại dưới 60 ms. Phần còn lại là thời gian vẽ một khung bằng CPU và 80 ms vẽ lại bảng thẻ.
+- **Chưa kiểm tra**: điện thoại Android thật, app Unity, FPS và bộ nhớ GPU trên máy có card đồ họa, phiên chơi 30 phút, đổi đảo 20 vòng.
+
 ## 01/01/2027 · Giai đoạn 1B: tối ưu đổi mái lần đầu Tổ Ấm (`roofOnly`, cache theo dung lượng, dựng trước khi rảnh)
 
 - **Tách đường đổi mái nhanh `roofOnly`** (`public/nest-scene.js`):

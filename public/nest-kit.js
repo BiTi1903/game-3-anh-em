@@ -22,7 +22,11 @@ const outlines={
  moon(s){s.absarc(0,0,.5,-.9,Math.PI+.9,false);s.absarc(0,.22,.42,Math.PI+.55,-.55,true)},
  half(s){s.absarc(0,0,.5,0,Math.PI);s.lineTo(.5,0)}
 };
-const layer=()=>({solid:{pos:[],nor:[],rgb:[],srf:[],idx:[]},glass:{pos:[],nor:[],rgb:[],srf:[],idx:[]},lights:[]});
+// The corners of a piece, `n` of them, in lists that double when they are full. A palace has
+// a hundred thousand, and plain arrays spend more time growing than the shapes take to make.
+const none=new Float64Array(0),heap=()=>({n:0,pos:none,nor:none,rgb:none,srf:none,idx:[]}),layer=()=>({solid:heap(),glass:heap(),lights:[]});
+function grow(q){for(const k of ['pos','nor','rgb','srf']){const old=q[k];q[k]=new Float64Array(Math.max(192,old.length*2));q[k].set(old)}}
+const filled=(q,k)=>q[k].subarray(0,q.n*3);
 // `star` makes every part of the piece out of something finer, see nest-stars.js.
 // `quality`: below 1 for a weak phone, 2 with all that nest-fine.js adds, 1.5 the same with
 // fewer triangles. A piece that has many already gets no more for being round.
@@ -38,13 +42,15 @@ export function kit(seed=7,quality=1,star=0){
  function ink(c){
   let [hex,look='matte']=Array.isArray(c)?c:[c];if(star)[hex,look]=polish(hex,look,star);
   tone.setHex(hex);dye=[tone.r,tone.g,tone.b];feel=looks[look];now=sets[look==='glass'?'glass':'solid'];
-  n3.getNormalMatrix(m);return now.pos.length/3
+  n3.getNormalMatrix(m);return now.n
  }
  function put(x,y,z,a,b,c){
   // Written out, because a palace has a hundred thousand of them.
   const e=m.elements,t=n3.elements,X=t[0]*a+t[3]*b+t[6]*c,Y=t[1]*a+t[4]*b+t[7]*c,Z=t[2]*a+t[5]*b+t[8]*c,k=1/(Math.sqrt(X*X+Y*Y+Z*Z)||1);
-  now.pos.push(e[0]*x+e[4]*y+e[8]*z+e[12],e[1]*x+e[5]*y+e[9]*z+e[13],e[2]*x+e[6]*y+e[10]*z+e[14]);
-  now.nor.push(X*k,Y*k,Z*k);now.rgb.push(dye[0],dye[1],dye[2]);for(let i=0;i<feel.length;i++)now.srf.push(feel[i])
+  const q=now,i=q.n*3;if(i===q.pos.length)grow(q);
+  const {pos,nor,rgb,srf}=q;q.n++;
+  pos[i]=e[0]*x+e[4]*y+e[8]*z+e[12];pos[i+1]=e[1]*x+e[5]*y+e[9]*z+e[13];pos[i+2]=e[2]*x+e[6]*y+e[10]*z+e[14];
+  nor[i]=X*k;nor[i+1]=Y*k;nor[i+2]=Z*k;rgb[i]=dye[0];rgb[i+1]=dye[1];rgb[i+2]=dye[2];srf[i]=feel[0];srf[i+1]=feel[1];srf[i+2]=feel[2]
  }
  // Do some work in a moved, turned or scaled space.
  function at(x,y,z,o,fn){
@@ -204,7 +210,7 @@ export function kit(seed=7,quality=1,star=0){
   for(const [a,b,d,r,k=0] of puffs){const f=grow&&r>=.045?.93:1;ball(x+a,y+b,z+d,r*f,r*.88*f,r*f,grow?tint(k-.2):k?tint(k):c,s)}
   if(!grow)return;
   const base=ink(c),was=dye;leaves((X,Y,Z,a,b,d,light)=>{dye=was.map(q=>q*light);put(X,Y,Z,a,b,d)},puffs,x,y,z,broad);dye=was;
-  for(let i=base;i<now.pos.length/3;i+=4)now.idx.push(i,i+1,i+2,i,i+2,i+3,i,i+2,i+1,i,i+3,i+2)
+  for(let i=base;i<now.n;i+=4)now.idx.push(i,i+1,i+2,i,i+2,i+3,i,i+2,i+1,i,i+3,i+2)
  }
  // The same for what is no plant: clouds, foam, cream.
  function puff(x,y,z,puffs,c,s=11){for(const [a,b,d,r,k=0] of puffs)ball(x+a,y+b,z+d,r,r*.88,r,!k?c:Array.isArray(c)?[shade(c[0],k),c[1]]:shade(c,k),s)}
@@ -242,7 +248,7 @@ export function kit(seed=7,quality=1,star=0){
   for(let i=0;i<g.count;i++){
    const at=i*12;[dye,feel]=dyes[g.raw[at+9]]||dyes[0];
    put(g.pos[i*6]*k,g.pos[i*6+1]*k,g.pos[i*6+2]*k,g.dir[at+6]/127,g.dir[at+7]/127,g.dir[at+8]/127);
-   const f=.35+.65*g.raw[at+10]/255,n=now.rgb.length;for(let j=1;j<4;j++)now.rgb[n-j]*=f
+   const f=.35+.65*g.raw[at+10]/255,n=now.n*3;for(let j=1;j<4;j++)now.rgb[n-j]*=f
   }
   for(const i of g.idx)now.idx.push(base+i)
  }
@@ -255,7 +261,7 @@ export function kit(seed=7,quality=1,star=0){
  function skin(){
   const grids=new Map(),cell=.12,free=p=>!Object.keys(p.move).some(q=>!['axis','lid','when','phase'].includes(q)),p=new T.Vector3();
   const shells=[[-1,still,null],...parts.map((q,i)=>[i,q.sets,q])].map(([i,from,q])=>({i,free:!q||free(q),sets:['solid','glass'].map(name=>{
-   const {pos,idx}=from[name],at=new Float32Array(pos.length);
+   const {idx}=from[name],pos=filled(from[name],'pos'),at=new Float32Array(pos.length);
    for(let j=0;j<pos.length;j+=3){p.set(pos[j],pos[j+1],pos[j+2]);if(q)p.applyMatrix4(q.base);at.set([p.x,p.y,p.z],j)}
    return {at,idx:idx.slice(),glass:name==='glass'}
   })}));
@@ -284,24 +290,25 @@ export function kit(seed=7,quality=1,star=0){
  // Every part that rolls along the road: its middle, half its width and its radius.
  const wheels=()=>parts.flatMap(({sets:s,base,move},i)=>{
   if(!move.roll||(move.axis||'y')!=='x')return [];
-  let x=0,r=0;const {pos}=s.solid;for(let j=0;j<pos.length;j+=3){x=Math.max(x,Math.abs(pos[j]));r=Math.max(r,pos[j+1])}
+  let x=0,r=0;const pos=filled(s.solid,'pos');for(let j=0;j<pos.length;j+=3){x=Math.max(x,Math.abs(pos[j]));r=Math.max(r,pos[j+1])}
   v.setFromMatrixPosition(base);return [{part:{i,x:v.x,y:v.y,z:v.z},size:[x,r]}]
  });
  function close(from,low){
   const out={};
   for(const name of ['solid','glass']){
-   const g=from[name];
-   if(!g.idx.length)continue;
+   const {idx}=from[name];
+   if(!idx.length)continue;
+   const [pos,nor,rgb,srf]=['pos','nor','rgb','srf'].map(k=>filled(from[name],k));
    // Painted light: a little darker towards the floor and on undersides.
-   let top=.01;for(let i=1;i<g.pos.length;i+=3)top=Math.max(top,g.pos[i]);
-   const open=fine&&name==='solid'?openness(g.pos,g.nor,g.idx):null;
-   for(let i=0;i<g.pos.length;i+=3){
-    const y=g.pos[i+1],foot=low?clamp(y/.14,0,1):1,f=(.8+.2*foot)*(.94+.06*clamp(y/top,0,1))*(g.nor[i+1]<-.6?.82:1)*(open?.5+.5*open[i/3]:1);
-    if(g.srf[i+2]<.5)for(let j=0;j<3;j++)g.rgb[i+j]*=f
+   let top=.01;for(let i=1;i<pos.length;i+=3)top=Math.max(top,pos[i]);
+   const open=fine&&name==='solid'?openness(pos,nor,idx):null;
+   for(let i=0;i<pos.length;i+=3){
+    const y=pos[i+1],foot=low?clamp(y/.14,0,1):1,f=(.8+.2*foot)*(.94+.06*clamp(y/top,0,1))*(nor[i+1]<-.6?.82:1)*(open?.5+.5*open[i/3]:1);
+    if(srf[i+2]<.5)for(let j=0;j<3;j++)rgb[i+j]*=f
    }
    const b=new T.BufferGeometry();
-   for(const [key,data] of [['position',g.pos],['normal',g.nor],['color',g.rgb],['surf',g.srf]])b.setAttribute(key,new T.Float32BufferAttribute(data,3));
-   b.setIndex(g.pos.length>196605?new T.Uint32BufferAttribute(g.idx,1):new T.Uint16BufferAttribute(g.idx,1));
+   for(const [key,data] of [['position',pos],['normal',nor],['color',rgb],['surf',srf]])b.setAttribute(key,new T.Float32BufferAttribute(data,3));
+   b.setIndex(pos.length>196605?new T.Uint32BufferAttribute(idx,1):new T.Uint16BufferAttribute(idx,1));
    b.computeBoundingBox();b.computeBoundingSphere();out[name]=b
   }
   if(from.lights.length)out.lights=from.lights;

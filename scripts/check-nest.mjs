@@ -351,6 +351,21 @@ test('A grand home is walked around, bought once and raised, and the old one com
  await press(p,'[data-do=undo]');assert.notEqual((await saved(p)).nest.plan.i.length,q.count)
 });
 
+test('Roofs looked at in a hurry end with the last one, and a house that is moved keeps its own',async t=>{
+ const q=manors.thiencung,p=await open(t,{width:390,height:844},{coins:900000,nest:{start:0,level:15,day:'x',plan:q.plan}});
+ // How much of the picture is red: the tiles of the phoenix are, those of the other roofs in view are not.
+ const red=()=>p.evaluate(()=>{const c=document.querySelector('.nsView'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>105&&d[i]>d[i+1]*1.45&&d[i]>d[i+2]*1.45)n++;return n/(d.length/4)});
+ await press(p,'[data-mode=build]');await press(p,'[data-tab=roof]');await p.waitForTimeout(3000);const own=await red();assert.ok(own>.01,'red '+own);
+ // Roofs of other styles are ready by now. None of them goes along with the house.
+ await press(p,'[data-tab=room]');await press(p,'.nsMoveDoor');await press(p,'[data-way=right]');await press(p,'[data-do=movePay]');await p.waitForTimeout(1500);const moved=await red();assert.ok(moved>own*.6,'red '+moved+' of '+own);
+ await press(p,'[data-do=moveEnd]');await press(p,'[data-tab=roof]');await p.waitForTimeout(600);
+ // One after the other, faster than a roof is made.
+ const skim=ids=>p.evaluate(async ids=>{for(const id of ids){document.querySelector('.nsDrawer [data-skin='+id+']').click();await new Promise(ok=>setTimeout(ok,25))}},ids);
+ await skim(['r14','r17','r16','r15']);await p.waitForTimeout(1500);const other=await red();assert.ok(other<own*.6,'red '+other+' of '+own);
+ assert.equal(await p.locator('.nsDrawer [aria-pressed=true][data-skin]').getAttribute('data-skin'),'r15');
+ await skim(['r8','r14','r18']);await p.waitForTimeout(1500);assert.ok(await red()>own*.8);
+});
+
 for(const [width,height] of [[320,568],[390,844],[667,375],[844,390]])test('The whole house is pushed over its land, paid by the square, on a screen of '+width+' by '+height,async t=>{
  const plan={...packs[0].plan,i:[...packs[0].plan.i,['gazebo',0,750,-200,0,0,0,100,0]]},p=await open(t,{width,height},{coins:4*moving.price-1,nest:{start:0,level:6,day:'x',own:{gazebo:1},plan}});
  const read=async()=>{const s=await saved(p),h=decode(s.nest.plan,{level:6});return {coins:s.coins,moved:s.nest.moved||0,x:Math.min(...[...h.floors[0].tiles.values()].map(q=>q.x)),z:Math.min(...[...h.floors[0].tiles.values()].map(q=>q.z)),bed:h.items.find(q=>q.id==='bed1')?.x,tree:h.items.find(q=>q.id==='sakura')?.x,arbour:h.items.some(q=>q.id==='gazebo')}},was=await read();

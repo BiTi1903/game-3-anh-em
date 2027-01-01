@@ -245,11 +245,16 @@ export function matches({query='',sieve='',job,...seen}){
  if(!job)list.sort(cheap);
  return list
 }
+// The picture of every group in that sheet stands on one small sheet of its own. Without it
+// the first look at the groups asks for a large picture of every shelf at once.
+const groupPic=k=>k==='kho'?'shoebox':k==='bau'?sets[0].ids[7]:k[0]==='@'?byStyleId[k.slice(1)]?.[0]:shelves[k]?.[0];
+export const pickAcross=8,pickSheet='art/nest-picks.webp',pickCells=[...new Set(shelvesOf('own').map(([k])=>groupPic(k)).filter(Boolean))];
+const pickArt=id=>pickCells.includes(id)?'<i class="nsThumb'+(faint.has(id)?' faint':'')+'" style="background-image:url('+pickSheet+');'+cellAt(pickCells.indexOf(id),pickCells.length,pickAcross)+'"></i>':thumb(id);
 export function finds(o,list=matches(o)){
  const {kind,job,...seen}=o;
  if(!list){
-  const pickThumb=k=>k==='kho'?'shoebox':k==='bau'?sets[0].ids[7]:k==='khach'?shelves.khach[0]:!job&&k[0]==='@'?byStyleId[k.slice(1)]?.[0]:!job&&shelves[k]?.[0]?shelves[k][0]:onSale(k,{...seen,job})[0];
-  const grid=list=>'<div class="nsAlls">'+list.map(([k,t])=>{const id=pickThumb(k);return '<button data-tab="'+k+'"'+(fresh.includes(k)?' class="nsNew"':'')+'>'+(id?thumb(id):icon('box'))+'<b>'+t+'</b></button>'}).join('')+'</div>';
+  const pickThumb=k=>(!job||['kho','bau','khach'].includes(k))&&groupPic(k)||onSale(k,{...seen,job})[0];
+  const grid=list=>'<div class="nsAlls">'+list.map(([k,t])=>{const id=pickThumb(k);return '<button data-tab="'+k+'"'+(fresh.includes(k)?' class="nsNew"':'')+'>'+(id?pickArt(id):icon('box'))+'<b>'+t+'</b></button>'}).join('')+'</div>';
   const all=shelvesOf(kind,job),fresh=job?[]:newTabs(all,seen),byStyle=t=>t[0][0]==='@';
   return grid(all.filter(t=>!byStyle(t)))+'<h3 class="nsByStyle">Theo phong cách</h3>'+grid(all.filter(byStyle))
  }
