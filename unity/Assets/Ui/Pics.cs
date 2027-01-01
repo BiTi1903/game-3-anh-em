@@ -1,0 +1,46 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using SkiaSharp;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+// Pictures of the game in the screens made by Unity. Each is unpacked away from the screen's own thread and made just as
+// large as it is shown, so a picture costs no more memory than its place and stays sharp.
+public static class Pics
+{
+    sealed class One { public Texture2D shown; public readonly List<VisualElement> waits = new List<VisualElement>(); public long used; }
+    static readonly Dictionary<string, One> all = new Dictionary<string, One>(); static readonly ConcurrentQueue<Action> ready = new ConcurrentQueue<Action>(); static int busy; static long clock;
+    public static bool Busy => Volatile.Read(ref busy) > 0 || !ready.IsEmpty;
+
+    /** `file` is a file of the game, `own:` one of Resources/Ui, `data:` the picture itself. Of a sheet only the piece `at` is taken. `fill`: no empty edge. */
+    public static void Show(VisualElement e, string file, float w, float h, int across = 1, int down = 1, int at = 0, bool fill = false)
+    {
+        int W = Mathf.Max(1, Mathf.RoundToInt(w * Skin.ratio)), H = Mathf.Max(1, Mathf.RoundToInt(h * Skin.ratio)); string key = $"{(file.Length > 200 ? file.Length + "/" + file.GetHashCode() : file)}|{W}|{H}|{at}|{fill}";
+        if (Equals(e.userData, key)) return; e.userData = key; if (string.IsNullOrEmpty(file)) { e.style.backgroundImage = StyleKeyword.None; return; }
+        if (all.TryGetValue(key, out One o)) { o.used = ++clock; if (o.shown != null) e.style.backgroundImage = Background.FromTexture2D(o.shown); else o.waits.Add(e); return; }
+        all[key] = o = new One { used = ++clock }; o.waits.Add(e); byte[] own = file.StartsWith("own:") ? Resources.Load<TextAsset>("Ui/" + file.Substring(4)).bytes : null; Interlocked.Increment(ref busy);
+        Task.Run(() =>
+        {
+            byte[] dots = null;
+            try { byte[] d = own ?? (file.StartsWith("data:") ? Convert.FromBase64String(file.Substring(file.IndexOf(',') + 1)) : Bag.Read(file)); if (d != null) dots = Cut(d, W, H, across, down, at, fill); else Debug.LogWarning("UI has no " + file); }
+            catch (Exception x) { Debug.LogWarning("UI cannot show " + file.Substring(0, Math.Min(60, file.Length)) + ": " + x.Message); }
+            ready.Enqueue(() => { if (dots == null || !all.TryGetValue(key, out One now) || now != o) return; o.shown = Skin.Texture(dots, W, H); foreach (VisualElement v in o.waits) if (Equals(v.userData, key)) { v.style.backgroundImage = Background.FromTexture2D(o.shown); v.AddToClassList("seen"); } o.waits.Clear(); });
+            Interlocked.Decrement(ref busy);
+        });
+    }
+    static byte[] Cut(byte[] data, int W, int H, int across, int down, int at, bool fill)
+    {
+        using (SKBitmap b = SKBitmap.Decode(data)) using (SKImage im = SKImage.FromBitmap(b)) using (var o = new SKBitmap(new SKImageInfo(W, H, SKColorType.Rgba8888, SKAlphaType.Premul)))
+        {
+            float w = (float)b.Width / across, h = (float)b.Height / down; var from = SKRect.Create(at % across * w, at / across * h, w, h); float k = fill ? Math.Max(W / w, H / h) : Math.Min(W / w, H / h);
+            var to = SKRect.Create((W - w * k) / 2, (H - h * k) / 2, w * k, h * k); using (var c = new SKCanvas(o)) using (var p = new SKPaint { IsAntialias = true }) { c.Clear(SKColors.Transparent); c.DrawImage(im, from, to, k < 1 ? new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear) : new SKSamplingOptions(SKCubicResampler.Mitchell), p); c.Flush(); } return Skin.Dots(o);
+        }
+    }
+    /** Hands over what is ready, a little in every picture. Called by the thread of the screen. */
+    public static void Step() { for (int i = 0; i < 2 && ready.TryDequeue(out Action f); i++) f(); }
+    /** Lets go of every picture that no screen shows. */
+    public static void Tidy(HashSet<Texture2D> shown) { var gone = new List<string>(); foreach (var (k, o) in all) if (o.shown != null && !shown.Contains(o.shown)) gone.Add(k); foreach (string k in gone) { Painter.Toss(all[k].shown); all.Remove(k); } }
+}

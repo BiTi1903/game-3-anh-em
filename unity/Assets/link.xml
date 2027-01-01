@@ -3,4 +3,6 @@
   <assembly fullname="SkiaSharp" preserve="all"/>
   <assembly fullname="HarfBuzzSharp" preserve="all"/>
   <assembly fullname="System.Net.Http" preserve="all"/>
+  <!-- Ui.cs draws its sheet by these names. -->
+  <assembly fullname="UnityEngine.UIElementsModule"><type fullname="UnityEngine.UIElements.UIElementsRuntimeUtility" preserve="all"/><type fullname="UnityEngine.UIElements.PanelSettings" preserve="all"/><type fullname="UnityEngine.UIElements.BaseVisualElementPanel" preserve="all"/></assembly>
 </linker>

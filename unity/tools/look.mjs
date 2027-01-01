@@ -34,6 +34,11 @@ await air('toi','nang','ha');await shot('nha-toi');await air('sang','tuyet','don
 const beast=async(ms,kind,name)=>{const to=Date.parse('2026-06-10T03:00:00Z')+ms-Date.now(),was=Date.now;Date.now=()=>was()+to;const s=nestUI.scene;s.set({out:true});s.setAir({hour:'auto',sky:'auto',season:'auto'},{now:true});s.frameWhole();s.flush();
  await until(()=>s.rare.some(q=>q.kind===kind),20000,kind);s.gaze(kind,()=>{});await wait(8000);await shot(name);s.gaze('')};
 await beast(3125000,'whale','ca-voi');await beast(1669000,'dragon','rong')`],
+ // The screens of Unity itself (unity/Assets/Ui): before the page has said anything, tall, wide, on a small phone, and
+ // for somebody who has only begun.
+ 'ui-mo':['412x915@2 ?may=1 60',null,`await wait(900);await shot('ui-loading');await size(915,412);await wait(900);await shot('ui-loading-ngang')`],
+ 'ui-sanh':['412x915@2 ?may=1 200',homeSave(9),`await shot('ui-sanh');await size(915,412);await wait(1500);await shot('ui-sanh-ngang');await size(320,568);await wait(1500);await shot('ui-sanh-nho');await size(568,320);await wait(1500);await shot('ui-sanh-nho-ngang');await size(412,915);await wait(1500);await tap('#goal');await wait(1500);await shot('ui-sanh-qua')`],
+ 'ui-moi':['360x780@2 ?may=1 120',{...homeSave(1),xp:0},`await shut();await wait(600);await shot('ui-sanh-moi')`],
  // Without a save: the sign-in page, and the room where a player is made.
  'dang-nhap':['412x915@2 ?x=1 90',null,`await until(()=>find('#gate form'),60000);await wait(3000);await shot('dang-nhap')`],
  'tao-nhan-vat':['412x915@2 ?may=1 120',null,`await until(()=>find('.fitView canvas'),90000);await wait(6000);await shot('tao-nhan-vat');await tap('[data-camera=zoom]');await wait(2000);await shot('can-mat')`],

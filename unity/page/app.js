@@ -25,6 +25,8 @@ if(__told('unity'))w.anh3Unity={postMessage:b=>__unity(b),look:(view,W,H,to)=>!!
   behind:()=>+__told('behind')||0,
   // A canvas as a picture for a 3D view, without waiting for its dots: gives the number they come under.
   lend:c=>{const s=sourceOf(c);if(s?.kind!==1||!s.w||!s.h)return 0;flushPens();return __lend(s.id,s.w,s.h);}};
+// The screens Unity itself puts up, see public/unity-ui.js and Assets/Ui/Ui.cs.
+if(__told('ui'))w.anh3Ui={say:(name,words)=>__ui(name,words),heard:null};
 app.wake=()=>{};touch.later=soon;
 let paint=true,places=false,frames=0,blink=0,blinkAt=0;
 events.repaint=()=>{paint=true;};events.moved=()=>{paint=true;};events.placed=()=>{places=true;};
@@ -125,6 +127,7 @@ const turn=(kind,id,words,bytes)=>{
     case 14:{const [x,y,dx,dy]=words.split(',').map(Number);wheel(x,y,dx,dy);return 0;}
     case 15:visualViewport.cover=id;visualViewport.dispatchEvent(new Event('resize'));return 0;
     case 16:app.heard?.(id,words,bytes);return 0;
+    case 18:w.anh3Ui?.heard?.(words);return 0;
     case 17:w.dispatchEvent(new Event('pagehide'));return 0;
   }}catch(x){report(x);}return 0;
 };

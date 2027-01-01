@@ -1,0 +1,21 @@
+/* How parts of a screen move. Their places and colours are in the C# of each screen (Assets/Ui). */
+.press{transition-property:scale;transition-duration:.16s;transition-timing-function:ease-out-back}
+.press:active{scale:.94 .94;transition-duration:.06s;transition-timing-function:ease-out}
+.press:disabled{opacity:.55}
+.list .unity-scroller{display:none}
+
+/* A screen comes: its groups slide in, one after the other. */
+.fromTop,.fromLow,.fromLeft,.fromRight,.pop{opacity:0;transition-property:opacity,translate,scale;transition-duration:.34s;transition-timing-function:ease-out-cubic}
+.fromTop{translate:0 -26px}
+.fromLow{translate:0 34px}
+.fromLeft{translate:-34px 0}
+.fromRight{translate:34px 0}
+.pop{scale:.8 .8;transition-timing-function:ease-out,ease-out,ease-out-back}
+.here .fromTop,.here .fromLow,.here .fromLeft,.here .fromRight,.here .pop{opacity:1;translate:0 0;scale:1 1}
+.late1{transition-delay:.06s}
+.late2{transition-delay:.12s}
+.late3{transition-delay:.18s}
+
+.fade{opacity:0;transition-property:opacity;transition-duration:.3s}
+.fade.seen,.here .fade.seen{opacity:1}
+.leave{opacity:0;transition-property:opacity;transition-duration:.28s}

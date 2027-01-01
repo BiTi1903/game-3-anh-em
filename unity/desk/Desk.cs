@@ -58,7 +58,8 @@ static class Desk {
     sealed class Home : Page.Host {
         public string game, page, keep; public bool over; public readonly Dictionary<string, byte[]> had = new Dictionary<string, byte[]>(); public Action<string, string, string, string> asked;
         public override byte[] File(string n) { n = n.Split('?')[0]; foreach (var p in new[] { Path.Combine(page, n), Path.Combine(game, n) }) if (System.IO.File.Exists(p)) return System.IO.File.ReadAllBytes(p); return null; }
-        public override string Told(string w) => w == "agent" ? "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36 Anh3Unity/2" : w == "rate" ? band == null ? "" : band.rate.ToString() : w == "late" ? ".02" : w == "unity" ? record == null ? "" : "1" : "8"; public BinaryWriter record;
+        public override string Told(string w) => w == "agent" ? "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36 Anh3Unity/2" : w == "rate" ? band == null ? "" : band.rate.ToString() : w == "late" ? ".02" : w == "unity" ? record == null ? "" : "1" : w == "ui" ? ui ? "1" : "" : "8"; static readonly bool ui = Environment.GetEnvironmentVariable("UI") != null; // UI: the screens of Assets/Ui, which are only said here
+        public override void Ui(string name, string words) => Console.Error.WriteLine("UI " + name + " " + (words.Length > 2500 ? words.Substring(0, 2500) : words)); public BinaryWriter record;
         public override void Say(string l, bool bad) => Console.Error.WriteLine((bad ? "! " : "  ") + (l.Length > 900 ? l.Substring(0, 900) : l));
         public override void Ask(string what, string a, string b, string c, byte[] d) => asked?.Invoke(what, a, b, c);
         public override string Keep => keep; public Band band; public override Band Band => band;
