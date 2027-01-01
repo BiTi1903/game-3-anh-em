@@ -3,34 +3,34 @@
    nothing, and the 3D pictures have every frame to themselves. */
 
 /* --- The lobby: a marble terrace above the clouds --- */
-body #lobby{background:#dc8274 url(art/lobby-sky.webp) center top/max(100vw,150vh) auto no-repeat}
+body #lobby{background:#f3b9cf url(art/lobby-sky.webp) center top/max(100vw,150vh) auto no-repeat}
 @media(orientation:portrait){body #lobby:not([data-scenery]){background-position:center calc(3dvh)}}
-body #lobby:not([data-scenery]){background-color:#2d766e}
+body #lobby:not([data-scenery]){background-color:#4139a9}
 body #stage #base{aspect-ratio:2.5}
-body #stage #base::after{inset:97% 0 auto;background:linear-gradient(#b4d6d300,#b4d6d3 calc(var(--ground) * .012),#4d8b85 calc(var(--ground) * .12))}
-body #stage::before{background:radial-gradient(closest-side,#162f4299,#162f4255 55%,#162f4200)}
+body #stage #base::after{inset:97% 0 auto;background:linear-gradient(#d9c0df00,#d9c0df calc(var(--ground) * .012),#8f74b8 calc(var(--ground) * .12))}
+body #stage::before{background:radial-gradient(closest-side,#24124a99,#24124a55 55%,#24124a00)}
 
 body #lobby :is(#profile,#cardLink,#tools button,#onlineBar,#party),body #dock{
- background:var(--lacquer);box-shadow:inset 0 0 0 1.5px var(--gold),inset 0 3px 0 -1px #a7eae440,0 3px 9px #162f4259
+ background:var(--lacquer);box-shadow:inset 0 0 0 1.5px var(--gold),inset 0 3px 0 -1px #c9a8ff40,0 3px 9px #1b0f4d59
 }
 body #lobby #profile{border-radius:20px 15px 15px 20px}
 body #lobby #profile .face{border:2.5px solid var(--gold);border-radius:17px;outline:2px solid var(--ui-bar-deep)}
-body #lobby .profile-data progress{height:9px;border-radius:9px;background:#0f212e;overflow:hidden;box-shadow:0 0 0 1px #f4cf8659}
-body #lobby .profile-data progress::-webkit-progress-bar{background:#0f212e}
-body #lobby .profile-data progress::-webkit-progress-value{background:linear-gradient(90deg,#f2725f,#ffd467)}
+body #lobby .profile-data progress{height:9px;border-radius:9px;background:#120b36;overflow:hidden;box-shadow:0 0 0 1px #f4cf8659}
+body #lobby .profile-data progress::-webkit-progress-bar{background:#120b36}
+body #lobby .profile-data progress::-webkit-progress-value{background:linear-gradient(90deg,#ff9fd0,#ffd467)}
 body #lobby .profile-data>span svg{color:var(--gold)}
-body #lobby #plazaChat .plazaToggle:not([data-chat=room]){background:var(--lacquer);color:var(--ivory);box-shadow:inset 0 0 0 1.5px var(--gold),0 3px 9px #162f4259}
+body #lobby #plazaChat .plazaToggle:not([data-chat=room]){background:var(--lacquer);color:var(--ivory);box-shadow:inset 0 0 0 1.5px var(--gold),0 3px 9px #1b0f4d59}
 
 /* The name stands on a ribbon at the foot of the floor. */
 body #lobby #heroName:not(.lineup){
- padding:.1em 1.1em;border-radius:99px;-webkit-text-stroke:0;color:var(--ivory);text-shadow:0 2px 0 #112634;
- font-size:clamp(19px,3.7vmin,33px);background:linear-gradient(90deg,#1c3e5600,#1c3e56e6 18% 82%,#1c3e5600)
+ padding:.1em 1.1em;border-radius:99px;-webkit-text-stroke:0;color:var(--ivory);text-shadow:0 2px 0 #150c3d;
+ font-size:clamp(19px,3.7vmin,33px);background:linear-gradient(90deg,#2a1e5a00,#2a1e5ae6 18% 82%,#2a1e5a00)
 }
 
 /* Tổ Ấm, Đảo Kỳ Bí and the garden share one gold name plate. */
 body #lobby :is(#greenhouse .gateSign,#nest .gateSign),body :is(#isles,#hobbies) .placeName{
  border:0;background:var(--lacquer);color:var(--ivory);
- box-shadow:inset 0 0 0 1.5px var(--gold),0 3px 8px #162f4280
+ box-shadow:inset 0 0 0 1.5px var(--gold),0 3px 8px #1b0f4d80
 }
 
 /* The dock */
@@ -38,35 +38,35 @@ body #dock{border-radius:24px;padding:6px 5px 5px}
 body #lobby #dock button{color:var(--ivory);font-weight:850}
 body #dock button+button::before{content:"";position:absolute;left:0;top:20%;bottom:20%;width:1px;background:linear-gradient(#f4cf8600,#f4cf8699,#f4cf8600)}
 body #lobby #goal{
- border-radius:18px;padding:5px 6px 5px 15px;background:linear-gradient(#fffaf0,#f2f8f5);color:#1d3e56;
- box-shadow:inset 0 0 0 1.5px #e9bf6c,0 3px 9px #162f4259
+ border-radius:18px;padding:5px 6px 5px 15px;background:linear-gradient(#fffaf0,#f8ebff);color:#33246b;
+ box-shadow:inset 0 0 0 1.5px #e9bf6c,0 3px 9px #1b0f4d59
 }
 body #lobby #goal b{padding:7px 14px;border-radius:13px;background:var(--sun);color:#4f2708;font-weight:900;box-shadow:inset 0 0 0 1px #fff5cf,0 2px 0 #b06a26}
 body #lobby #goal b:empty{display:none}
 body #lobby :is(#map,#play:not([data-act=create],[data-act=wait])){background:var(--sun);color:#4f2708;box-shadow:var(--sun-edge)}
 
 /* --- The wardrobe: a fitting room --- */
-body #modal.custom10{background:radial-gradient(ellipse 90% 50% at 50% 0,#39827a,transparent),linear-gradient(#204560,#183448)}
+body #modal.custom10{background:radial-gradient(ellipse 90% 50% at 50% 0,#6a4bb8,transparent),linear-gradient(#36267a,#1e1550)}
 body #modal.custom10 .modal-head{background:none;border-bottom:1.5px solid var(--gold-soft)}
 body #modal.custom10 .modal-head h2{color:var(--ivory);font-weight:900}
 body #modal.custom10 .modal-head :is(button.filterToggle,.chooseHands){border:0;background:var(--lacquer);color:var(--ivory);box-shadow:inset 0 0 0 1.5px var(--gold)}
 body #modal.custom10 .mirror:not([data-scenery]){
- background:url(art/atelier.webp) center bottom/cover #c3948d;
+ background:url(art/atelier.webp) center bottom/cover #c98aa8;
 }
-body #modal.custom10 .mirror{border-radius:24px;box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 0 5px #163043cc}
-body #modal.custom10 .mirror :is(button[data-room],small,b){border:0;background:#183449d9;color:var(--ivory);box-shadow:inset 0 0 0 1.5px #f4cf86b3}
-body #modal.custom10 .mirror [aria-pressed=true][data-room]{background:#a95143;color:#fff}
+body #modal.custom10 .mirror{border-radius:24px;box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 0 5px #1d144acc}
+body #modal.custom10 .mirror :is(button[data-room],small,b){border:0;background:#1f1650d9;color:var(--ivory);box-shadow:inset 0 0 0 1.5px #f4cf86b3}
+body #modal.custom10 .mirror [aria-pressed=true][data-room]{background:#b23a6a;color:#fff}
 
 /* Shelves */
-body #modal.custom10 :is(#categories10,#types10) button:not(.set){border:0;background:#ffffff17;color:#e8f3ee;box-shadow:inset 0 0 0 1px #ffffff1f}
+body #modal.custom10 :is(#categories10,#types10) button:not(.set){border:0;background:#ffffff17;color:#e6dcff;box-shadow:inset 0 0 0 1px #ffffff1f}
 body #modal.custom10 :is(#categories10,#types10) button.set{border:0;background:var(--sun);color:#4f2708;box-shadow:inset 0 0 0 1.5px #fff5cf,0 2px 0 #8a4a1c}
 body #modal.custom10 #types10 strong{color:var(--ivory)}
 body #modal.custom10 #swatch10 button[data-opt]{
- border:0;border-radius:17px;color:#1d3e56;outline-offset:0;
- background:radial-gradient(ellipse 70% 46% at 50% 38%,#fff,transparent),linear-gradient(#f9fcfb,#e3ede8);
- box-shadow:inset 0 0 0 1.5px #ffffffb3,0 2px 0 #0f212e
+ border:0;border-radius:17px;color:#33246b;outline-offset:0;
+ background:radial-gradient(ellipse 70% 46% at 50% 38%,#fff,transparent),linear-gradient(#fdf6ff,#e6d8f8);
+ box-shadow:inset 0 0 0 1.5px #ffffffb3,0 2px 0 #120a37
 }
-body #modal.custom10 #swatch10 button[data-opt][data-state=locked]{background:radial-gradient(ellipse 70% 46% at 50% 38%,#eef4f1,transparent),linear-gradient(#d7e2dd,#9ed0cb)}
+body #modal.custom10 #swatch10 button[data-opt][data-state=locked]{background:radial-gradient(ellipse 70% 46% at 50% 38%,#efe8fa,transparent),linear-gradient(#d8cdec,#b9a9d9)}
 body #modal.custom10 #swatch10 button[data-opt].set{
  outline:0;background:radial-gradient(ellipse 72% 48% at 50% 38%,#fffdf0,transparent),linear-gradient(#fff0bd,#ffcf72);
  box-shadow:inset 0 0 0 2.5px #fff6d6,0 0 0 2.5px #f3b541
@@ -74,14 +74,14 @@ body #modal.custom10 #swatch10 button[data-opt].set{
 body #modal.custom10 #swatch10.looks button[data-tier]{box-shadow:inset 0 0 0 2.5px var(--rarity,#92b4ba),0 2px 0 #120a37}
 body #modal.custom10 #swatch10.looks button[data-tier].set{box-shadow:inset 0 0 0 2.5px var(--rarity,#92b4ba),0 0 0 2.5px #ffd467}
 body #modal.custom10 #swatch10 :is(.emptyFit,.emptyFilter){color:var(--ivory)}
-body #modal.custom10 .mirror.noMatch:after{color:var(--ivory);text-shadow:0 1px 4px #112634}
+body #modal.custom10 .mirror.noMatch:after{color:var(--ivory);text-shadow:0 1px 4px #150c3d}
 
 /* What to do with it */
-body #modal.custom10 .wardBuy button:not(:disabled){border:0;border-radius:17px;background:var(--lacquer);color:var(--ivory);box-shadow:inset 0 0 0 1.5px var(--gold),0 2px 0 #0f212e}
+body #modal.custom10 .wardBuy button:not(:disabled){border:0;border-radius:17px;background:var(--lacquer);color:var(--ivory);box-shadow:inset 0 0 0 1.5px var(--gold),0 2px 0 #120a37}
 body #modal.custom10 .wardBuy button:last-child:not(:disabled){background:var(--sun);color:#4f2708;font-weight:900;box-shadow:var(--sun-edge)}
-body #modal.custom10 .wardBuy button:disabled{border:0;border-radius:17px;background:#ffffff1f;color:#dae7e1;box-shadow:inset 0 0 0 1px #ffffff29}
+body #modal.custom10 .wardBuy button:disabled{border:0;border-radius:17px;background:#ffffff1f;color:#d9cdf4;box-shadow:inset 0 0 0 1px #ffffff29}
 body #modal.custom10 .wardBuy strong{background:none;color:var(--ivory)}
-body #modal.custom10 #swatch10 button[data-state=locked]:not(.set) small{color:#264b66}
+body #modal.custom10 #swatch10 button[data-state=locked]:not(.set) small{color:#46307f}
 body #modal.custom10 .modal-head h2:focus{outline:0;box-shadow:none}
 body #modal.custom10 #types10 [data-room=return]{padding-inline:12px}
 @media(orientation:landscape) and (max-width:900px){body #dock button+button::before{content:none}}

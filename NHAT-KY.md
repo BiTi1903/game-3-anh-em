@@ -2,6 +2,11 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 01/01/2027 · Trực tiếp main sau PR #205, #206, #207
+
+- Trở về màu tím Dải ngân hà từ đăng nhập tới Tổ Ấm. Giữ cảnh mới, bố cục, kích thước nút và tối ưu đổi mái. Xanh ngọc thành lựa chọn riêng trong quản trị. Mã violet đã lưu vẫn cho ra tím.
+- Kiểm tra màu, độ tương phản và giao diện web dọc, ngang. Chưa thử máy Android thật.
+
 ## 01/01/2027 · Tích hợp PR #205, #206 và #207
 
 - Giữ thứ tự dựng trước mái theo các thẻ đang thấy, truyền đúng cấp nhà. Hiên và cột đổi theo mẫu mái, giữ lại cửa và tường khi thử. Thêm kiểm thử cho đổi màu, đổi mẫu và quay về mẫu ban đầu.

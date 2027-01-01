@@ -3,8 +3,8 @@
 // button or the tint of a chosen card, follows from those four and stays readable.
 export const looks={
  // The first set is what every game wears that has not chosen another, so it keeps its id.
- galaxy:{name:'Quần đảo đèn sao',bar:'#11675f',end:'#2b3f72',soft:'#e3f0e6',go:'#ffc968',stars:true,text:'#192841',chosen:'#dcefe2'},
- violet:{name:'Dải ngân hà tím',bar:'#33246b',end:'#8f4a97',soft:'#fbe8f3',go:'#fcca68',stars:true},
+ galaxy:{name:'Dải ngân hà',bar:'#33246b',end:'#8f4a97',soft:'#fbe8f3',go:'#fcca68',stars:true},
+ jade:{name:'Quần đảo đèn sao',bar:'#11675f',end:'#2b3f72',soft:'#e3f0e6',go:'#ffc968',stars:true,text:'#192841',chosen:'#dcefe2'},
  blush:{name:'Hồng nhẹ',bar:'#a93f74',end:'#c9587f',soft:'#ffe9f1',go:'#ffd275',stars:false},
  lilac:{name:'Tím oải hương',bar:'#5b459f',end:'#7f62c4',soft:'#eee8fd',go:'#ffd275',stars:false},
  dusk:{name:'Hoàng hôn',bar:'#4a2560',end:'#c2514f',soft:'#ffeade',go:'#ffc65c',stars:true},
@@ -17,12 +17,13 @@ const colour=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/.test(v);
 export function cleanLook(v){
  if(v===undefined)return defaultLook();
  if(!v||typeof v!=='object')return;
+ if(v.id==='violet')return defaultLook();
  if(Object.hasOwn(looks,v.id))return {id:v.id};
  if(v.id!=='custom'||typeof v.stars!=='boolean'||!Object.keys(parts).every(k=>colour(v[k])))return;
  return {id:'custom',bar:v.bar,end:v.end,soft:v.soft,go:v.go,stars:v.stars}
 }
-export const lookOf=look=>Object.hasOwn(looks,look?.id)?looks[look.id]:cleanLook(look)||looks.galaxy;
-export const lookName=look=>Object.hasOwn(looks,look?.id)?looks[look.id].name:'Tự chọn';
+export const lookOf=look=>{const v=cleanLook(look);return v?.id==='custom'?v:looks[v?.id]||looks.galaxy};
+export const lookName=look=>looks[cleanLook(look)?.id]?.name||'Tự chọn';
 
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const mix=(a,b,t)=>{const x=rgb(a),y=rgb(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};

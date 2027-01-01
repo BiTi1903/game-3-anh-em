@@ -58,7 +58,7 @@
 .prizeList>div{display:flex;align-items:center;gap:.8em;background:white;border:2px solid #f9db9c;border-radius:.76em;padding:.56em}
 .prizeList svg{width:2em;height:2em}
 .prizeList b,.prizeList small{display:block}
-.prizeList small{font:650 max(12px,.79em) Nunito;color:#3e5f5b}
+.prizeList small{font:650 max(12px,.79em) Nunito;color:#755386}
 #prizes button{min-height:2.8em}
 @media(max-width:620px){.arenaGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.seatPicker{font-size:min(3.9vw,16px)}}
 @media(orientation:portrait){
@@ -82,7 +82,7 @@
  #gate.entering .pinLabel{margin:5px 0 2px}
 }
 .gardenGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
-.gardenGrid .hedge10{background:radial-gradient(circle at 63% 17%,#fff2b3 6%,transparent 7%),radial-gradient(circle at 21% 15%,white 1%,transparent 2%),linear-gradient(#121834,#273d4c 67%,#3e5d5a 67%);height:5em}
+.gardenGrid .hedge10{background:radial-gradient(circle at 63% 17%,#fff2b3 6%,transparent 7%),radial-gradient(circle at 21% 15%,white 1%,transparent 2%),linear-gradient(#121834,#37315f 67%,#595384 67%);height:5em}
 .gardenGrid .hedge10:before,.gardenGrid .hedge10:after{top:31%}
 .gardenGrid .hedge10 i{top:40%}
 #countIn b{font-size:max(12px,.86em)}

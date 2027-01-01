@@ -83,7 +83,7 @@
 #modal.custom10 .wardBuy [data-room=earn]{background:var(--ui-chosen);border:0;color:var(--ui-text);text-shadow:none;font-size:13px;min-width:45%;line-height:1.1}
 #modal #swatch10 [data-state=sale] small{color:#975508;background:#fff1c8;border-radius:5px;padding:1px}
 #modal #swatch10 [data-state=owned] small{color:#076747}
-#modal #swatch10 [data-state=locked] small{color:#2a6660}
+#modal #swatch10 [data-state=locked] small{color:#583692}
 #modal.posesView .mirror canvas{touch-action:none}
 @media(max-width:385px){
  #modal.custom10 .modal-head{padding:4px 6px;gap:4px}
@@ -185,7 +185,7 @@
 .skinTools{display:flex;align-items:center;gap:16px;margin-bottom:10px;font-size:14px}
 .skins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(124px,45%),1fr));gap:8px}
 #modal .skins button{position:relative;display:grid;justify-items:center;align-items:center;gap:3px;padding:5px;min-width:0;font-size:14px}
-#modal .skins canvas{width:100%;max-width:138px;image-rendering:pixelated;border-radius:12px;background:radial-gradient(ellipse at top,#4395c7,#1e3c52)}
+#modal .skins canvas{width:100%;max-width:138px;image-rendering:pixelated;border-radius:12px;background:radial-gradient(ellipse at top,#4395c7,#202356)}
 #modal .skins [aria-pressed=true]{background:#ffe476;border-color:#c7810c}
 .skins [aria-pressed=true]:after{content:'✓';position:absolute;top:5px;right:5px;padding:4px 8px;border-radius:50%;background:#fff391;color:var(--ui-text)}
 .gameShelf{display:grid;gap:14px;text-align:left}
@@ -215,7 +215,7 @@
 #kitchen .panTop [data-pan=help]{background:#ffec90;color:#50391e}
 #modal .kitchenPoses button{font-size:32px;line-height:1;min-height:60px}
 #kitchen .panTop [data-pan=book]{margin-left:auto}
-#petTalk{position:absolute;z-index:4;pointer-events:none;bottom:32%;left:50%;transform:translateX(-42%);padding:8px 13px;max-width:68%;width:max-content;border:0;border-radius:17px;background:#fffbea;color:#2a3944;font:750 clamp(12px,2vmin,16px)/1.25 Nunito;text-align:center}
+#petTalk{position:absolute;z-index:4;pointer-events:none;bottom:32%;left:50%;transform:translateX(-42%);padding:8px 13px;max-width:68%;width:max-content;border:0;border-radius:17px;background:#fffbea;color:#4b3455;font:750 clamp(12px,2vmin,16px)/1.25 Nunito;text-align:center}
 #petTalk::after{content:'';position:absolute;right:26%;bottom:-7px;width:11px;height:11px;background:inherit;border:0;transform:rotate(45deg)}
 .photo10>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;font-size:clamp(13px,1.9dvh,17px)}
 .photo10 a,.photo10 small{grid-column:1/-1}
@@ -261,7 +261,7 @@
 .photo10 .camera3:active{cursor:grabbing}
 .photo10 .camTools{display:flex;align-items:center;gap:5px;grid-column:1/-1}
 .photo10 .camTools button{padding:5px 8px;min-height:32px;font-size:max(12px,.96em);white-space:nowrap}
-.photo10 .camTools input{min-width:42px;flex:1;accent-color:#a65c51;margin:0}
+.photo10 .camTools input{min-width:42px;flex:1;accent-color:#ad498c;margin:0}
 .photo10 .primary{grid-column:1/-1;margin:0}
 @media(orientation:portrait){
  .photo10 figure{width:min(100%,clamp(126px,calc(73dvh - 271px),36dvh))}

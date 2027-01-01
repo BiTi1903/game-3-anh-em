@@ -5,7 +5,7 @@
  box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
  display:grid;grid-template-areas:"logo" "isle" "status";place-content:center;place-items:center;
  row-gap:clamp(12px,3.5dvh,40px);text-align:center;
- background:radial-gradient(ellipse at 50% 46%,transparent 35%,#152e404d 100%),var(--sky) center/cover #1d3c52
+ background:radial-gradient(ellipse at 50% 46%,transparent 35%,#140e4c4d 100%),var(--sky) center/cover #322467
 }
 #islandLoad[hidden],#islandLoad [hidden]{display:none!important}
 #islandLoad .arrivalLogo{grid-area:logo;width:min(77vw,43dvh,440px);height:auto;display:block}
@@ -19,18 +19,18 @@
 .islandMark .cascade path:nth-child(2){stroke-width:7;opacity:.55;stroke-dashoffset:90}
 .islandMark .cascade path:nth-child(3){stroke-dashoffset:60;stroke-width:3}
 .arrivalStatus{grid-area:status;width:min(70vw,40dvh,358px);display:grid;justify-items:center;gap:14px;position:relative}
-.arrivalStatus:before{content:"";position:absolute;inset:-70% -24%;z-index:-1;background:radial-gradient(ellipse,#173144ab,transparent 69%);pointer-events:none}
+.arrivalStatus:before{content:"";position:absolute;inset:-70% -24%;z-index:-1;background:radial-gradient(ellipse,#1a124eab,transparent 69%);pointer-events:none}
 .arrivalStatus strong{
  color:#fffdee;font:800 clamp(18px,3.5vmin,25px)/1.25 system-ui,sans-serif;letter-spacing:.01em;
- paint-order:stroke fill;-webkit-text-stroke:4px #183143;text-shadow:0 3px 1px #162f41
+ paint-order:stroke fill;-webkit-text-stroke:4px #201947;text-shadow:0 3px 1px #221744
 }
 #islandLoad .sailTrack{
- position:relative;box-sizing:border-box;background:#1b3b51;width:100%;height:16px;padding:3px;
- border:2px solid #ffe496;border-radius:24px;box-shadow:0 0 0 2px #1f394b,0 5px 12px #142b3c66
+ position:relative;box-sizing:border-box;background:#1a2258;width:100%;height:16px;padding:3px;
+ border:2px solid #ffe496;border-radius:24px;box-shadow:0 0 0 2px #2c214f,0 5px 12px #19134166
 }
 #islandLoad .sailTrack:before,#islandLoad .sailTrack:after{
  content:"";position:absolute;top:50%;width:8px;height:8px;box-sizing:border-box;
- background:#fff6cd;box-shadow:0 0 0 2px #1f3a4d;transform:translateY(-50%) rotate(45deg)
+ background:#fff6cd;box-shadow:0 0 0 2px #372151;transform:translateY(-50%) rotate(45deg)
 }
 #islandLoad .sailTrack:before{right:calc(100% + 12px)}
 #islandLoad .sailTrack:after{left:calc(100% + 12px)}
@@ -42,7 +42,7 @@
  content:"";position:absolute;right:-10px;top:50%;transform:translateY(-50%);width:20px;height:24px;background:#fffde2;
  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)
 }
-.arrivalStatus button{font:bold 16px system-ui;padding:12px 28px;border-radius:24px;color:#172c3b;background:#ffe08b;border:2px solid #fff4cc}
+.arrivalStatus button{font:bold 16px system-ui;padding:12px 28px;border-radius:24px;color:#25183e;background:#ffe08b;border:2px solid #fff4cc}
 @media(orientation:landscape){
  #islandLoad{
   --sky:url(art/mystic-sky.webp);grid-template-areas:"isle logo" "isle status";

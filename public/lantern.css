@@ -1,13 +1,13 @@
 /* Quần đảo đèn sao: the one set of parts that every screen shares, loaded last. Paper and honey wood for
-   what is read, jade for where you are, honey gold for the one thing to do now, coral for what cannot be undone.
+   what is read, violet for where you are, honey gold for the one thing to do now, coral for what cannot be undone.
    Where a part stands and how wide it is stays with the screen that owns it. Here is only what it is made of.
    The colours follow the set of the owner (theme.css, look.js). */
 :root{
  --paper2:#fff4dc;--wood:#c98a4b;--wood-soft:#e6cfa6;--coral:#b7423a;
  --honey:linear-gradient(color-mix(in srgb,var(--ui-go) 48%,#fff6d2),var(--ui-go) 46%,color-mix(in srgb,var(--ui-go) 84%,#dc7a22));
  --honey-edge:inset 0 1.5px 0 #fffbe6,inset 0 0 0 1.5px #f2bf57,0 3px 0 #9b5a1e;
- --jade:linear-gradient(color-mix(in srgb,var(--ui-bar) 84%,#fff),var(--ui-bar) 52%,var(--ui-bar-deep));
- --jade-edge:inset 0 1.5px 0 #ffffff40,inset 0 0 0 1.5px color-mix(in srgb,var(--ui-bar) 70%,#fff),0 3px 0 color-mix(in srgb,var(--ui-bar-deep) 62%,#000);
+ --accent-face:linear-gradient(color-mix(in srgb,var(--ui-bar) 84%,#fff),var(--ui-bar) 52%,var(--ui-bar-deep));
+ --accent-face-edge:inset 0 1.5px 0 #ffffff40,inset 0 0 0 1.5px color-mix(in srgb,var(--ui-bar) 70%,#fff),0 3px 0 color-mix(in srgb,var(--ui-bar-deep) 62%,#000);
  --quiet:linear-gradient(#fffdf6,var(--ui-soft));
  --quiet-edge:inset 0 1.5px 0 #fff,inset 0 0 0 1.5px var(--ui-soft-edge),0 2.5px 0 color-mix(in srgb,var(--ui-soft-edge) 78%,var(--ui-bar));
  --card-edge:inset 0 0 0 1.5px var(--wood-soft),0 2.5px 0 var(--wood-soft);
@@ -21,9 +21,9 @@ body :is(#lobby,#modal,#tableGames) button svg{stroke-linecap:round;stroke-linej
 /* Waiting: it keeps its size and takes no second press. */
 body button[aria-busy=true]{pointer-events:none;filter:saturate(.7) brightness(.94)}
 
-/* --- Sheets and windows: paper in a rim of honey wood, a jade head with a star --- */
+/* --- Sheets and windows: paper in a rim of honey wood, a violet head with a star --- */
 .nest{--sheet:#fffaec}
-body dialog#modal[open]:not(.farmView,.islandView,.custom10,.fullScreen){box-shadow:0 0 0 2.5px var(--wood),0 10px 24px #0b18268c}
+body dialog#modal[open]:not(.farmView,.islandView,.custom10,.fullScreen){box-shadow:0 0 0 2.5px var(--wood),0 10px 24px #1c124b8c}
 body #modal:not(.farmView,.custom10) .modal-head,body #prizes .prizeHeader,body .gameWindow .modal-head{border-bottom:3px solid var(--wood)}
 body #tableGames .nest .nsSheet{box-shadow:0 -2.5px 0 var(--wood);background:var(--sheet)}
 body #tableGames .nest .nsSheet>header{min-height:58px;padding:5px 7px 5px 16px;background:var(--ui-fill);border-bottom:3px solid var(--wood);border-radius:22px 22px 0 0}
@@ -67,8 +67,8 @@ body #tableGames .nest .nsSheet :is(.nsBody,footer) button:not(.go,.nsCard,.bad,
 body #modal#modal .body button.light:not(:disabled,[aria-pressed=true]),
 body #modal#modal .skyFarm .farmTools button:not(.gold,:disabled,[aria-pressed=true]){box-shadow:var(--quiet-edge)}
 body #modal#modal .body button.light:not(:disabled,[aria-pressed=true]){border:0;background:var(--quiet);color:var(--ui-text)}
-/* A jade face: where to go from here. */
-body #modal#modal:not(.farmView) .body button.blue:not(:disabled,[aria-pressed]){border:0;background:var(--jade);color:var(--ui-on);box-shadow:var(--jade-edge)}
+/* A violet face: where to go from here. */
+body #modal#modal:not(.farmView) .body button.blue:not(:disabled,[aria-pressed]){border:0;background:var(--accent-face);color:var(--ui-on);box-shadow:var(--accent-face-edge)}
 body #tableGames#tableGames .nest .nsActs [data-tool=done]:not(:disabled){background:var(--honey);color:var(--ui-go-ink);box-shadow:var(--honey-edge)}
 body #tableGames .nest .nsActs button:not(.go,.bad,:disabled,[data-tool=done]){box-shadow:var(--quiet-edge)}
 body #modal .skinTools button{min-height:44px}
@@ -78,16 +78,16 @@ body :is(#tableGames#tableGames .nest,#tableGames#tableGames .lagoon,#modal#moda
  border:0;background:linear-gradient(#cf5f52,var(--coral) 60%,#9d342d);color:#fff8f2;box-shadow:inset 0 1.5px 0 #ffffff47,inset 0 0 0 1.5px #d9786b,0 3px 0 #6f211c
 }
 /* Not yet: paler and flat, and still easy to read. */
-body :is(#tableGames#tableGames .nest,#tableGames#tableGames .lagoon,#modal#modal) button:disabled{box-shadow:inset 0 0 0 1.5px #19284124}
+body :is(#tableGames#tableGames .nest,#tableGames#tableGames .lagoon,#modal#modal) button:disabled{box-shadow:inset 0 0 0 1.5px #33246b24}
 
 /* --- The bar at the bottom: night over the islands, and a honey lantern where you are --- */
 body #tableGames .nest .nsDock{box-shadow:inset 0 2.5px 0 var(--wood)}
 body #tableGames#tableGames .nest .nsDock button[aria-pressed=true],body #modal#modal .skyFarm nav button[aria-pressed=true],body #tableGames#tableGames .lagoon .bar button[aria-pressed=true]{
  background:var(--honey);color:var(--ui-go-ink);box-shadow:inset 0 1.5px 0 #fffbe6,inset 0 0 0 1.5px #f2bf57,0 0 14px #ffc9686b
 }
-body #modal#modal .skyFarm nav,body #tableGames#tableGames .lagoon .bar{box-shadow:inset 0 0 0 1.5px #ffe0a34d,0 0 0 2px var(--wood),0 6px 16px #0b18264d}
+body #modal#modal .skyFarm nav,body #tableGames#tableGames .lagoon .bar{box-shadow:inset 0 0 0 1.5px #ffe0a34d,0 0 0 2px var(--wood),0 6px 16px #1c124b4d}
 
-/* --- Tabs: a jade pill with a honey foot --- */
+/* --- Tabs: a violet pill with a honey foot --- */
 body #tableGames .nest .nsTabs{gap:5px;padding-block:5px}
 body #tableGames#tableGames .nest .nsTabs button,
 body #modal#modal .skyFarm :is(.nurseryTabs,.segments,.profileNav) button:not(:disabled),
@@ -97,22 +97,22 @@ body #tableGames#tableGames .nest .nsTabs button[data-tab][aria-pressed=true],
 body #tableGames#tableGames .nest .nsSieves button[aria-pressed=true],
 body #modal#modal .skyFarm :is(.nurseryTabs,.segments,.profileNav) button:is([aria-pressed=true],.gold):not(:disabled),
 body #tableGames#tableGames .lagoon :is(.reefTabs,.reefShelves) button[aria-pressed=true],
-body #tableGames#tableGames .guard .gdTabs button[aria-pressed=true]{background:var(--jade);color:var(--ui-on);box-shadow:inset 0 -3.5px 0 var(--ui-go)}
+body #tableGames#tableGames .guard .gdTabs button[aria-pressed=true]{background:var(--accent-face);color:var(--ui-on);box-shadow:inset 0 -3.5px 0 var(--ui-go)}
 body #modal#modal .skyFarm :is(.nurseryTabs,.segments),body #tableGames#tableGames .lagoon .reefTabs{gap:3px;padding:4px;border-radius:17px;background:var(--ui-soft);box-shadow:inset 0 0 0 1.5px var(--ui-soft-edge)}
 
 /* --- Choices that stay pressed --- */
-body #modal#modal :is(.preferences,.hqSet,.switches) button[aria-pressed=true]{border:0;background:var(--jade);color:var(--ui-on);box-shadow:var(--jade-edge)}
+body #modal#modal :is(.preferences,.hqSet,.switches) button[aria-pressed=true]{border:0;background:var(--accent-face);color:var(--ui-on);box-shadow:var(--accent-face-edge)}
 
-/* --- Cards: paper on a wooden foot. The chosen one is mint with a jade ring. --- */
+/* --- Cards: paper on a wooden foot. The chosen one is lilac with a violet ring. --- */
 body #tableGames .nest .nsCard{border-radius:16px;background:#fffdf6;box-shadow:var(--card-edge)}
 body #tableGames .nest .nsCard.fine{background:linear-gradient(#fffaf0,#ffeec4);box-shadow:inset 0 0 0 1.5px #ecc877,0 2.5px 0 #d9ab52}
-body #tableGames .nest .nsCard.gem{background:linear-gradient(160deg,#fbfeff,#dcecff 55%,#e6f6f2);box-shadow:inset 0 0 0 1.5px #a5cdea,0 2.5px 0 #86b4d6}
+body #tableGames .nest .nsCard.gem{background:linear-gradient(160deg,#fbfeff,#dcecff 55%,#f3eaff);box-shadow:inset 0 0 0 1.5px #a5cdea,0 2.5px 0 #86b4d6}
 body #tableGames .nest .nsCard.shut{background:#efe9da;box-shadow:inset 0 0 0 1.5px #d9cfb6}
 body #tableGames#tableGames .nest .nsCard[aria-pressed=true]{background:var(--ui-chosen);box-shadow:inset 0 0 0 3px var(--ui-line),0 2.5px 0 var(--ui-line)}
 body #tableGames .nest .nsSheet .nsAlls button{border:0;border-radius:16px;background:#fffdf6;color:var(--ui-text);box-shadow:var(--card-edge)}
 body #tableGames .nest .nsOwn{background:var(--ui-bar);color:var(--ui-on)}
 
-/* Rows and parts that are only read: warm paper, so that mint always means chosen. */
+/* Rows and parts that are only read: warm paper, so that lilac always means chosen. */
 body #modal .questList .row,body #modal .preferences section,body #modal .growthTrack,body .legend>li,body .versus figure:not(.next),body .versusRows>li{background:#fff6e1;border-color:var(--wood-soft)}
 body #modal .questList .row:has([data-act=reward]:enabled){background:#ffeebb}
 body #modal .preferences .row+.row{border-color:#eadcbd}
@@ -122,7 +122,7 @@ body #tableGames .nest .nsFind,body #modal#modal .body input:is([type=text],[typ
 body #tableGames .nest .nsFind:focus-within,body #modal#modal .body input:is([type=text],[type=search],[type=tel],[type=password],:not([type])):focus{outline:0;box-shadow:inset 0 0 0 2.5px var(--ui-line),0 0 0 3px #ffc96880}
 
 /* --- A short word over the game --- */
-body #toast{border-radius:99px;padding:10px 20px;background:color-mix(in srgb,var(--ui-bar-deep) 94%,transparent);color:#fff8e8;box-shadow:0 0 0 2px var(--ui-go),0 8px 22px #0b182673}
+body #toast{border-radius:99px;padding:10px 20px;background:color-mix(in srgb,var(--ui-bar-deep) 94%,transparent);color:#fff8e8;box-shadow:0 0 0 2px var(--ui-go),0 8px 22px #1c124b73}
 /* Over an open sheet it stands above the last button, so that the title and the way out stay free. */
 body:has(.nsVeil:not([hidden])) #toast{top:auto;bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 

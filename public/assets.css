@@ -42,7 +42,7 @@
 }
 #modal:has(.assetGate) .modal-head h2::before{
  content:"";display:inline-block;width:1.45em;height:1.45em;vertical-align:middle;margin-right:.35em;
- border-radius:50%;background:#1d3a4e url(app/zodiac.svg) center/contain no-repeat
+ border-radius:50%;background:#302462 url(app/zodiac.svg) center/contain no-repeat
 }
 @media(prefers-reduced-motion:no-preference){
  #modal:has(.assetGate) .modal-head h2::before{animation:zodiacTurn 45s linear infinite}

@@ -7,21 +7,21 @@
 
 #lobby :is(#greenhouse .gateSign,#nest .gateSign),:is(#isles,#hobbies) .placeName{
  border:1.5px solid #ffe196;border-radius:1em;
- background:linear-gradient(165deg,#2b4a60,#172936 62%,#242d61);color:#fff7d7;
- box-shadow:inset 0 0 0 2px #ffda871b,0 2px 0 #693f3f,0 5px 10px #162f4255;
- font-weight:900;text-shadow:0 1px 2px #0e1d29
+ background:linear-gradient(165deg,#483678,#181939 62%,#242d61);color:#fff7d7;
+ box-shadow:inset 0 0 0 2px #ffda871b,0 2px 0 #693f3f,0 5px 10px #1b0f4d55;
+ font-weight:900;text-shadow:0 1px 2px #090d30
 }
 #modal.islesView[open]{
  width:100%;max-width:none;height:100dvh;max-height:none;padding:0;border:0;border-radius:0;overflow:hidden;clip-path:none;
  display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);
- background:#224a66 url(art/mystic-sky.webp) center/cover;animation:islesIn .22s ease-out
+ background:#4a2a80 url(art/mystic-sky.webp) center/cover;animation:islesIn .22s ease-out
 }
 body:has(>#modal.islesView[open]) #lobby{visibility:hidden}
 body #modal.islesView .modal-head{
  position:relative;justify-content:center;min-height:calc(max(10px,var(--notch)) + 52px);
  padding:max(10px,var(--notch)) max(12px,var(--safe-r)) 0 max(12px,var(--safe-l));border:0;background:none
 }
-#modal.islesView .modal-head h2{color:#fff8f2;font:400 clamp(27px,6.4vmin,50px)/1.1 Titan,Nunito;-webkit-text-stroke:.2em #1c3e56;paint-order:stroke fill}
+#modal.islesView .modal-head h2{color:#fff8f2;font:400 clamp(27px,6.4vmin,50px)/1.1 Titan,Nunito;-webkit-text-stroke:.2em #2a1e5a;paint-order:stroke fill}
 body #modal.islesView .modal-head .exit{position:absolute;left:max(12px,var(--safe-l));top:max(10px,var(--notch));display:flex;align-items:center;gap:4px;width:auto;height:auto;min-height:44px;padding:0 15px 0 9px;border:0;border-radius:15px;background:var(--ui-fill);color:#fff;font:850 16px/1 Nunito}
 #modal.islesView .exit .sceneIcon{width:22px;height:22px}
 #modal.islesView .body{min-height:0;padding:0}
@@ -31,14 +31,14 @@ body #modal.islesView .modal-head .exit{position:absolute;left:max(12px,var(--sa
  padding:0 max(10px,var(--safe-r)) calc(max(10px,var(--home)) + 3dvh) max(10px,var(--safe-l))
 }
 body #modal.islesView #hobbies button{position:relative;flex:none;width:var(--isle);margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;outline-offset:6px}
-#modal.islesView #hobbies img{display:block;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 calc(var(--isle) * .04) calc(var(--isle) * .05) #173246a6);transition:translate .28s cubic-bezier(.23,1,.32,1)}
+#modal.islesView #hobbies img{display:block;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 calc(var(--isle) * .04) calc(var(--isle) * .05) #2a1250a6);transition:translate .28s cubic-bezier(.23,1,.32,1)}
 #lobby #isles .placeName small{font:750 max(12px,.7em)/1.2 Nunito;letter-spacing:-.01em;color:#cdf3ff}
 #hobbies .placeName small{font:750 max(12px,.62em)/1.3 Nunito;color:#cdf3ff}
 #hobbies .placeName small:empty{display:none}
 #hobbies .sealed img,#lobby :is(#nest,#greenhouse).sealed img{filter:grayscale(.85) brightness(.9);opacity:.72}
 #hobbies .sealTag,#lobby :is(#nest,#greenhouse) .sealTag{position:absolute;left:50%;top:40%;translate:-50% 0;display:flex;align-items:center;gap:.3em;padding:.3em .8em .35em;border-radius:14px;background:var(--ui-bar);color:#fff;font:750 clamp(14px,calc(var(--isle) * .07),21px)/1.2 Nunito;white-space:nowrap;pointer-events:none}
 #hobbies .sealTag svg,#lobby :is(#nest,#greenhouse) .sealTag svg{width:1.05em;height:1.05em;flex:none}
-#lobby :is(#nest,#greenhouse) .sealTag{top:36%;padding:.22em .6em .28em;border:1.5px solid #ffe196;font-size:clamp(13px,2.1vmin,17px);box-shadow:0 3px 8px #162f4266}
+#lobby :is(#nest,#greenhouse) .sealTag{top:36%;padding:.22em .6em .28em;border:1.5px solid #ffe196;font-size:clamp(13px,2.1vmin,17px);box-shadow:0 3px 8px #1b0f4d66}
 /* Tổ Ấm keeps most of its colours: it is the place to look forward to. */
 #lobby #nest.sealed img{filter:grayscale(.3);opacity:.95}
 .sealWord{margin-right:-.25em}

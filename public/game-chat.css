@@ -42,7 +42,7 @@
  padding:7px 11px;border-radius:13px 13px 13px 4px;background:var(--ui-bar-soft);color:white
 }
 #gameChat .gcFeed b{font:850 13.5px Nunito;max-width:15ch;white-space:normal;overflow-wrap:anywhere;flex:none;color:#ffdc75}
-#gameChat .gcFeed .mine{align-self:flex-end;background:color-mix(in srgb,var(--ui-bar) 45%,#a96459);border-radius:13px 13px 4px 13px}
+#gameChat .gcFeed .mine{align-self:flex-end;background:color-mix(in srgb,var(--ui-bar) 45%,#b0528f);border-radius:13px 13px 4px 13px}
 #gameChat .mine b{color:#a8fff5}
 #gameChat .gcFeed span{min-width:0;white-space:pre-wrap}
 #gameChat .gcPhrases button{flex:1;min-height:38px;background:var(--ui-fill);color:#c0faff;font-size:13.5px}
@@ -162,7 +162,7 @@
 #voiceBar button,.plazaPanelHead :is(.roomSpk,.roomMic){display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:34px;height:34px;padding:3px 9px;font:850 13px Nunito;color:white;background:var(--ui-fill);border-radius:15px}
 #voiceBar button[aria-pressed=true]{background:var(--ui-fill)}
 #gameChat button:is(.roomSpk,.roomMic)[aria-pressed=true],#lobby #plazaChat .plazaPanel button:is(.roomSpk,.roomMic)[aria-pressed=true]{background:#ffffff47;color:white}
-#voiceBar button.vbSpk[aria-pressed=false]{background:#55302a}
+#voiceBar button.vbSpk[aria-pressed=false]{background:#6a3548}
 #voiceBar button svg{width:16px;height:16px;flex:none}
 #gameChat .gcHead :is(.roomSpk,.roomMic),.plazaPanelHead :is(.roomSpk,.roomMic){width:44px;height:44px;padding:0;flex-shrink:0;border-radius:50%}
 #gameChat :is(.roomSpk,.roomMic) svg,.plazaPanelHead :is(.roomSpk,.roomMic) svg{display:block;margin:auto}
@@ -231,7 +231,7 @@ color:#ddf6fc;background:#0000002e;padding:9px;border-radius:14px;overflow-wrap:
  display:flex;flex-direction:column;align-items:flex-start;flex:none;align-self:flex-start;max-width:92%;
  padding:7px 11px;gap:2px;border-radius:14px 14px 14px 4px;background:var(--ui-bar-soft);color:white
 }
-#plazaChat .plazaFeed .mine,#gameChat .gcFeed .pMsg.mine{align-self:flex-end;background:color-mix(in srgb,var(--ui-bar) 45%,#a96459);border-radius:14px 14px 4px 14px}
+#plazaChat .plazaFeed .mine,#gameChat .gcFeed .pMsg.mine{align-self:flex-end;background:color-mix(in srgb,var(--ui-bar) 45%,#b0528f);border-radius:14px 14px 4px 14px}
 #plazaChat .pMsg b,#gameChat .gcFeed .pMsg b{color:#ffe391;font:850 13.5px Nunito;max-width:100%}
 #plazaChat .pMsg span,#gameChat .gcFeed .pMsg span{max-width:100%;white-space:pre-wrap}
 .pMsg .sticker{width:48px;height:48px}
@@ -263,10 +263,10 @@ color:#ddf6fc;background:#0000002e;padding:9px;border-radius:14px;overflow-wrap:
 #stickerBook button:disabled svg{opacity:.72;filter:saturate(.65)}
 #stickerBook small{font:650 12px/1.2 Nunito;overflow-wrap:anywhere;text-wrap:balance}
 #stickerBook section div:first-child button{min-height:44px;justify-content:center;align-items:center}
-#stickerBook progress{width:76%;height:5px;margin:2px auto 0;border:0;border-radius:3px;overflow:hidden;background:#d7dedb}
-#stickerBook progress::-webkit-progress-bar{background:#d7dedb}
-#stickerBook progress::-webkit-progress-value{background:#316d67}
-#stickerBook progress::-moz-progress-bar{background:#316d67}
+#stickerBook progress{width:76%;height:5px;margin:2px auto 0;border:0;border-radius:3px;overflow:hidden;background:#dccfe6}
+#stickerBook progress::-webkit-progress-bar{background:#dccfe6}
+#stickerBook progress::-webkit-progress-value{background:#7a3f9c}
+#stickerBook progress::-moz-progress-bar{background:#7a3f9c}
 #stickerBook button:disabled *{animation:none}
 @media(orientation:landscape) and (max-height:490px){
  #stickerBook{width:min(720px,96vw);padding:5px 8px 8px;gap:4px}

@@ -27,10 +27,10 @@
 .cloudRow:before{content:"";inset:29% 0 0;position:absolute;z-index:-1;filter:drop-shadow(0 6px 6px #39547840)}
 .terraceArt{aspect-ratio:3.5;width:100%}
 [data-floor="0"]{--grove:url(art/grove-0.webp);--row:99.9%;--label:#286d59}
-[data-floor="1"]{--grove:url(art/grove-1.webp);--row:76%;--label:#9d5d53}
+[data-floor="1"]{--grove:url(art/grove-1.webp);--row:76%;--label:#a34d71}
 [data-floor="2"]{--grove:url(art/grove-2.webp);--row:52%;--label:#8f5427}
 [data-floor="3"]{--grove:url(art/grove-3.webp);--row:28%;--label:#296587}
-[data-floor="4"]{--grove:url(art/grove-4.webp);--row:3.8%;--label:#366661}
+[data-floor="4"]{--grove:url(art/grove-4.webp);--row:3.8%;--label:#694891}
 .cloudRow.sleeping{filter:saturate(.62)}
 #modal .skyFarm button.floorName{position:absolute;top:2%;z-index:2;background:var(--label);color:white;border:1px solid #ffffffe0;border-radius:25px;min-height:25px;padding:4px 13px;font-size:max(12px,.94em)}
 #modal .skyFarm .sleeping .floorName{top:39%;font-size:1em;min-height:32px}
@@ -169,14 +169,14 @@
 #modal .lockedPort progress{margin:13px 0}
 .unlockLine{display:grid;grid-template-columns:54px auto;align-items:center;width:100%;text-align:left;gap:7px}
 .unlockLine b{background:var(--ui-chosen);padding:4px;text-align:center;border-radius:9px}
-.ascend{padding:11px;border-radius:16px;background:#2e495c;color:#fff9ec;display:grid;gap:7px;margin:9px 0}
+.ascend{padding:11px;border-radius:16px;background:#453973;color:#fff9ec;display:grid;gap:7px;margin:9px 0}
 .ascend b{color:#ffe398}
 #modal .skyFarm .ascend button:disabled{opacity:.87}
 #modal .skyFarm .stages button{padding:0 1px;min-height:30px}
 #modal .skyFarm .stages{gap:4px}
-#modal .evoCaption{font-weight:700;text-align:center;color:#3c5f5b}
+#modal .evoCaption{font-weight:700;text-align:center;color:#605086}
 .petDetail .petStage{margin:1px 0 6px}
-.skyFarm.petDetail:before{background:linear-gradient(160deg,#5597ca9c,#e7f2ed88)}
+.skyFarm.petDetail:before{background:linear-gradient(160deg,#5597ca9c,#eddbfe88)}
 @media(orientation:landscape) and (max-height:405px){
  .lift{gap:3px}
  .lift span{display:none}
@@ -201,8 +201,8 @@
 .skyFarm [data-land="0"]{--pastel:#ddf3ba;--ink:#306c43;--mist:#b8e9ec}
 .skyFarm [data-land="1"]{--pastel:#c8eff9;--ink:#235979;--mist:#9ecff2}
 .skyFarm [data-land="2"]{--pastel:#ffe5bc;--ink:#884326;--mist:#f6c69b}
-.skyFarm [data-land="3"]{--pastel:#e5f2ec;--ink:#316862;--mist:#a9b5ef}
-.skyFarm .resident{display:block;aspect-ratio:1;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 3px 2px #402d2a45)}
+.skyFarm [data-land="3"]{--pastel:#e6d8ff;--ink:#594094;--mist:#a9b5ef}
+.skyFarm .resident{display:block;aspect-ratio:1;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 3px 2px #50344645)}
 .skyFarm .resident:not(.painted){background:url(art/pet-egg.webp) center/contain no-repeat}
 .eggCatalog,.speciesGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));column-gap:10px}
 .speciesGrid{grid-template-columns:repeat(auto-fill,minmax(144px,1fr));gap:10px}
@@ -214,7 +214,7 @@
 #modal .skyFarm button.skillRow{width:100%;text-align:left;padding:9px 6px;background:none;border:0;border-bottom:1px solid #c8d5ce;border-radius:4px;box-shadow:none}
 #modal .skyFarm button.skillRow.earned{background:#e5f1e2;color:#2c5f3d}
 #modal .skyFarm button.skillRow.current{background:#fff2d3}
-#modal .skyFarm button.skillRow small{color:#376d67;margin-top:4px}
+#modal .skyFarm button.skillRow small{color:#79489b;margin-top:4px}
 #modal .skyFarm [data-farm=treat]{display:flex;align-items:center;justify-content:center;gap:4px}
 #modal .skyFarm .stages button{padding-inline:0}
 #modal .skyFarm .stages button:last-child{flex:.65}
@@ -264,11 +264,11 @@
 .weather{position:absolute;inset:0 calc(50% - 50vw);z-index:-1;overflow:hidden;pointer-events:none}
 .weather i,.weather b{position:absolute;display:block}
 .weather i{left:var(--x);top:var(--y);height:var(--size);width:var(--size);background:#fffad6;border-radius:100%;box-shadow:0 0 6px #ffda61}
-.weather[data-level="1"] i{background:linear-gradient(45deg,#ff729c,#fff);border-radius:84% 7% 84% 21%;height:calc(var(--size)*1.7);box-shadow:0 0 3px #ee756385}
+.weather[data-level="1"] i{background:linear-gradient(45deg,#ff729c,#fff);border-radius:84% 7% 84% 21%;height:calc(var(--size)*1.7);box-shadow:0 0 3px #fb74a785}
 .weather[data-level="2"] i{background:linear-gradient(50deg,#f76028,#ffcf55);clip-path:polygon(49% 0,64% 29%,100% 13%,82% 52%,100% 61%,58% 79%,52% 100%,46% 79%,0 58%,18% 51%,5% 16%,35% 29%);width:calc(var(--size)*1.8);height:calc(var(--size)*2)}
 .weather[data-level="3"] i{background:white;box-shadow:0 0 6px 1px #cefcff}
 .weather[data-level="4"] i,.weather[data-level="3"] i:nth-child(odd){background:#fffaca;clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%);height:calc(var(--size)*2);width:calc(var(--size)*1.55)}
-.weather:is([data-level="3"],[data-level="4"]) .aurora{position:absolute;inset:-26% -15% 23%;border-radius:45%;transform:rotate(-19deg);background:linear-gradient(172deg,transparent 32%,#ace3ff1c 51%,#58ffd583 59%,#8be4db73 62%,transparent 68%),linear-gradient(200deg,transparent 36%,#6affdf56 61%,transparent 66%);mask-image:linear-gradient(90deg,transparent,black 33%,#0009 66%,transparent)}
+.weather:is([data-level="3"],[data-level="4"]) .aurora{position:absolute;inset:-26% -15% 23%;border-radius:45%;transform:rotate(-19deg);background:linear-gradient(172deg,transparent 32%,#ace3ff1c 51%,#58ffd583 59%,#ab83ff73 62%,transparent 68%),linear-gradient(200deg,transparent 36%,#6affdf56 61%,transparent 66%);mask-image:linear-gradient(90deg,transparent,black 33%,#0009 66%,transparent)}
 .weather[data-level="4"] .moon{position:absolute;top:12%;left:6%;width:clamp(54px,10vmin,112px);aspect-ratio:1;border-radius:50%;box-shadow:inset 15px -10px #ffefb0;filter:drop-shadow(0 0 14px #f9e6ab);transform:rotate(-22deg)}
 .weather b{width:16vmin;height:2px;right:2%;top:15%;background:linear-gradient(90deg,#fff5c2,transparent);box-shadow:0 0 7px #fff7e3;opacity:0}
 .weather b:nth-last-child(2){right:34%;top:3%;--wait:-2s}
@@ -291,7 +291,7 @@
 .cloudRow [data-phase=growing][data-growth=fruit] b>.produce{scale:.76}
 .cloudRow .swept b{border-radius:50%;background:#ffffb97a;box-shadow:0 0 0 3px #fff6bf,0 0 16px 6px #ffd25e}
 .clearing{touch-action:none;background:radial-gradient(ellipse 70% 15% at 80% 24%,#fffb,transparent),radial-gradient(ellipse 80% 14% at 20% 60%,white,transparent),linear-gradient(var(--mist),#c3ecff 70%,#fff2c1)}
-.clearing[data-land="3"]{background:radial-gradient(circle at 74% 14%,#ffe9ac 0 4%,#fcdd8c55 4.5%,transparent 11%),radial-gradient(circle at 5px 20px,#fffebf 1px,transparent 1.5px) 0 0 / 77px 41px,linear-gradient(#193476,#73cdc4 70%,#ffc8cd)}
+.clearing[data-land="3"]{background:radial-gradient(circle at 74% 14%,#ffe9ac 0 4%,#fcdd8c55 4.5%,transparent 11%),radial-gradient(circle at 5px 20px,#fffebf 1px,transparent 1.5px) 0 0 / 77px 41px,linear-gradient(#193476,#807bd6 70%,#ffc8cd)}
 .clearing[data-land="2"]{background:radial-gradient(ellipse at 19% 22%,#fff3a7,transparent 39%),linear-gradient(160deg,#ffb983,#feb098 40%,#ffeaaa)}
 .clearing .orbit{position:absolute;top:7px;left:7px;display:flex;gap:3px}
 #modal .skyFarm .orbit button{padding:4px 8px;min-height:30px;font-size:max(12px,.9em)}
@@ -307,9 +307,9 @@
 #modal .skyFarm .wanderer:not(.chosen) small{display:none}
 #modal .skyFarm .wanderer small{pointer-events:none}
 #modal .skyFarm .wanderer.chosen{z-index:1}
-#modal .skyFarm .petInfo .stages button:last-child{color:#264c66}
+#modal .skyFarm .petInfo .stages button:last-child{color:#723080}
 .petDetail .petStage{background:radial-gradient(ellipse at 50% 48%,#fff8,transparent 70%),url(art/pet-islands.webp) var(--left) var(--top)/200% 200%;isolation:isolate}
-.petDetail .petStage:before{content:"";inset:0;position:absolute;z-index:-1;background:radial-gradient(ellipse 30% 5% at 50% 83%,#19364b4f,transparent)}
+.petDetail .petStage:before{content:"";inset:0;position:absolute;z-index:-1;background:radial-gradient(ellipse 30% 5% at 50% 83%,#3519504f,transparent)}
 
 /* The island occupies the viewport. Controls float at the safe edges, with
    a retractable care panel instead of a permanent split view. */
@@ -378,7 +378,7 @@
 .cloudRow .seedling{width:100%;height:100%}
 .skyFarm canvas.resident:not(.painted){background-image:url(art/portraits.webp);background-size:700% 700%;background-repeat:no-repeat}
 .gardening .mutant b{filter:drop-shadow(0 0 5px #ffcb37)}
-.illustration.rare12{filter:hue-rotate(-93deg) drop-shadow(0 1px 3px #77cbc3)!important}
+.illustration.rare12{filter:hue-rotate(-93deg) drop-shadow(0 1px 3px #7f81d4)!important}
 .illustration.rare13{filter:sepia(1) hue-rotate(158deg) saturate(3)!important}
 .illustration.rare14{filter:hue-rotate(49deg) drop-shadow(0 1px 4px #fb5)!important}
 .skyFarm .recipeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(137px,1fr));gap:7px}
@@ -425,7 +425,7 @@
 .skyFarm .farmPopup>.produce{width:clamp(64px,14dvh,104px)}
 #modal .skyFarm .speciesBook .wild{background:var(--ui-chosen);color:var(--ui-text)}
 #modal .skyFarm .speciesBook .wild img{filter:saturate(.42)}
-#modal .skyFarm .speciesBook .legendary{background:#ecf1ef;color:#2b4353}
+#modal .skyFarm .speciesBook .legendary{background:#f3e8f5;color:#473668}
 .skyFarm .farmPopup .nextRank{width:100%;border-radius:14px;background:var(--ui-chosen);padding:9px;color:var(--ui-text)}
 .skyFarm .nextRank.current{background:#ffecbb;color:#743f13}
 .skyFarm .farmPopup .nextRank p{font-size:max(12px,.94em)}
@@ -468,7 +468,7 @@
  .gardening .grove{grid-auto-rows:clamp(112px,calc(50% - 3px),69vw)}
 }
 .gardening .cloudRow[data-floor="3"]:before{filter:drop-shadow(0 6px 5px #408cbd80) drop-shadow(0 -3px 5px #b6f4ff)}
-.gardening .cloudRow[data-floor="4"]:before{filter:drop-shadow(0 6px 9px #65c0b7) drop-shadow(0 -5px 8px #fff4ab)}
+.gardening .cloudRow[data-floor="4"]:before{filter:drop-shadow(0 6px 9px #896bc9) drop-shadow(0 -5px 8px #fff4ab)}
 .gardening .cloudRow [data-phase=empty] span{background:color-mix(in srgb,var(--ui-bar) 88%,transparent)}
 .gardening .cloudRow [data-phase=ripe] span{background:#fcd97b;color:#643009;box-shadow:0 0 0 2px #fff5b4}
 .gardening [data-phase=ripe] b{filter:drop-shadow(0 3px 2px #75421a51)}
