@@ -93,7 +93,7 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
  function tabs(){
   const input=chatBox.querySelector('input');
   const key=scope==='room'?channel.key:scope;
-  const hint=scope==='room'&&channel.unsupported?'Chat phòng tạm ngưng':offline?'Chỉ hiện trên máy này…':scope==='room'?'Nhắn phòng…':scope==='nest'?'Nhắn trong Tổ Ấm…':'Nhắn ở sảnh…';
+  const hint=scope==='room'&&channel.unsupported?'Chat phòng tạm ngưng':offline?'Bạn đang chơi không mạng…':scope==='room'?'Nhắn phòng…':scope==='nest'?'Nhắn trong Tổ Ấm…':'Nhắn ở sảnh…';
   const address={key,hint,room:channel?.key,front:front()};
   switchDraft(input,drafts,address);
   const headers=[chatBox.querySelector('.plazaPanelHead b'),document.querySelector('#gameChatTitle')];
@@ -102,7 +102,7 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
    return '<button type="button" data-channel="'+name+'" aria-pressed="'+(scope===name)+'">'+text+(n?'<i>'+(n>9?'9+':n)+'</i>':'')+'</button>'
   };
   const own=(nest.on?tab('nest','Tổ Ấm'):'')+(channel?tab('room','Phòng'):'');
-  const label=offline?'Chat trên máy':own?own+tab('lobby','Sảnh'):'Chat sảnh';
+  const label=offline?'Chat':own?own+tab('lobby','Sảnh'):'Chat sảnh';
   for(const el of headers){
    if(!el||el.dataset.tabs===label)continue;
    el.dataset.tabs=label;el.innerHTML=label;
@@ -324,7 +324,7 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
    '<div class="plazaFeed" role="log" aria-live="polite" aria-label="Tin nhắn"></div>'+
    '<form class="plazaForm">'+stickerButton+'<input type="text" aria-label="Tin nhắn" enterkeyhint="send" maxlength="80" autocomplete="off"><button type="submit" class="yellow">Gửi</button></form></div>';
   const feed=chatBox.querySelector('.plazaFeed');
-  feed.dataset.empty=offline?'Chỉ hiện trên máy này':'Gửi lời chào đầu tiên';
+  feed.dataset.empty=offline?'Bạn đang chơi không mạng nên chưa có ai nhận tin.':'Gửi lời chào đầu tiên';
   drawFeed=chatFeed(feed,currentRoom,m=>{chatOpen=false;renderChat();invites?.accept(m)},loadOlder,about);
   fit=fitChat(chatBox.querySelector('.plazaPanel'),()=>chatOpen,feed);
   chatBox.querySelector('.plazaToggle').onclick=()=>{

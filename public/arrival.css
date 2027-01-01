@@ -36,7 +36,7 @@
 #islandLoad .sailTrack:after{left:calc(100% + 12px)}
 #islandLoad .sailTrack i{
  display:block;position:relative;height:100%;width:var(--ready,8%);border-radius:10px;overflow:visible;transition:none;
- background:linear-gradient(90deg,#3eacff,#65fff5 65%,#fff7bd);box-shadow:0 0 7px #71eaff
+ background:linear-gradient(90deg,#ff9fd0,#fcca68);box-shadow:0 0 7px #fcca6880
 }
 #islandLoad .sailTrack i:after{
  content:"";position:absolute;right:-10px;top:50%;transform:translateY(-50%);width:20px;height:24px;background:#fffde2;

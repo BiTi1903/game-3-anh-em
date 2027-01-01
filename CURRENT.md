@@ -23,6 +23,7 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 - Cửa hàng nạp tiền có sẵn nhưng chỉ hiện khi chủ game bấm **Mở bán** trong admin.
 
 ## Đang làm
+- App Android chuyển hẳn sang giao diện gốc của Unity và dựng lại toàn bộ 3D theo yêu cầu chủ game 01/01/2027. Bản web giữ nguyên. Giao diện và 3D làm ở hai nhánh riêng.
 - App Android bằng Unity (PR 188 đến 195): không còn trang web bên trong, luật chơi dùng chung tệp với bản web. Đã có đăng nhập, sảnh, Thời trang, Tổ Ấm, ba đảo, Sảnh Danh Vọng, chụp ảnh. Không có phần trò chơi, chưa có nói chuyện bằng giọng. Chủ game thử PR 192: đỡ khựng nhiều, thử PR 193: Tele hết khựng, còn khựng lúc hút lên thả xuống và khi thú ngân hà, cá heo chạy qua, đã sửa và vẽ lại cá heo ở PR 195, chờ thử lại. Bản cài lấy ở workflow **Unity app**. Chờ khóa 3.5.3 trong GitHub Secrets để ký cố định. Xem `unity/THIET-KE.md`.
 - Google Play: chủ game đã có tệp 3.5.3 (mã 14) ở thử nghiệm nội bộ, bản này chưa ẩn Tiến lên và cửa hàng nạp. Chờ chủ game: khóa của tệp 3.5.3 trong GitHub Secrets, 12 người thử, hỏi giấy phép game.
 - Cần thử hai máy chơi cùng lúc trên mạng di động, đặc biệt là hành khách và việc nhường ghế. Màn Android mới cần ký bằng khóa gốc trước khi thay APK 3.5.1.
@@ -32,7 +33,7 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 - Bài test Tổ Ấm "A new owner picks a home" trượt vào hôm món theo mùa nằm ngay lối đi, đếm 1/5 thay vì 0/5.
 - Bài test Tổ Ấm "Nothing lies over a button" ở 568 x 320 và 360 x 780 có lúc trượt vì lời mời ngắm thú che cây đàn, tùy giờ chạy. "A cosy home grows" cũng có lúc trượt sẵn trên `main` vì cửa sổ mời lên cấp hiện đúng lúc bấm.
 - Bài test Tổ Ấm "The hearts on a card are the hearts the home wins" trượt sẵn trên `main` (beanbag).
-- Bài test Tổ Ấm "Night covers the whole photo" trượt sẵn trên `main` (ảnh tải về chưa lớn gấp đôi khung vẽ). "A party is opened" và "Nothing lies over a button" cũng trượt sẵn vì nút đo được 42 px, cần 44.
+- Bài test Tổ Ấm "Night covers the whole photo" trượt sẵn trên `main` (ảnh tải về chưa lớn gấp đôi khung vẽ).
 - Máy có tối đa 2 GB RAM: ba mái lớn nhất ở nhà cấp 15 vẫn phải dựng lại khi xem lại, vì bộ nhớ đệm mái giữ ở 24 MB.
 - Máy ảo dựng nhà Tổ Ấm vẫn có khung dài 93 đến 140 ms.
 - Tổ Ấm mất khoảng 4 giây để vào trên máy giả lập chậm 4 lần, có màn tải che.

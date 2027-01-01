@@ -27,7 +27,7 @@ test('Every quiet doing belongs to a piece and has words, a movement, a sound an
 test('The button names the use of each piece, and the one the player faces comes first',()=>{
  const home=emptyHome(),chair=addItem(home,'armchair',{x:0,z:1}),lamp=addItem(home,'lampfloor',{x:.4,z:.8}),stairs=addItem(home,'stairs',{x:4,z:4});
  assert.deepEqual([useOf('armchair'),useOf('bed2'),useOf('lampfloor'),useOf('stairs'),useOf('rugr')],['sit','lie','lamp','stairs','']);
- assert.equal(offerOf(lamp,0).say,'Tắt');lamp.off=1;assert.equal(offerOf(lamp,0).say,'Bật');
+ assert.equal(offerOf(lamp,0).say,'Tắt đèn');lamp.off=1;assert.equal(offerOf(lamp,0).say,'Bật đèn');
  assert.equal(offerOf(stairs,0).say,'Lên tầng 2');assert.equal(offerOf(stairs,1).say,'Xuống tầng 1');
  assert.ok(offerOf(chair,0,1).full);assert.equal(offerOf(chair,0,1).say,'Đang có người');
  const gap=(it)=>Math.hypot(it.x,it.z)-.5,me={f:0,x:0,z:0,yaw:0};

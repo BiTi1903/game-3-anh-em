@@ -2,6 +2,16 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 01/01/2027 · Sửa lỗi và chữ từ loading tới Tổ Ấm (pull request đang mở)
+
+- App Unity hết nhắc tới trò chơi không có: Cách chơi, Cài đặt, Hồ sơ, Tạp hóa, Lộ trình, Xếp hạng, bước giới thiệu và nút Tay bếp. Hồ sơ trong app hiện cấp nhà, số Pet, số cá, số bạn.
+- Thêm phông nhỏ `signs.woff2` (4 KB) cho mũi tên, tim, sao, dấu tích, nên chữ không còn khoảng trống trước **Hoàn tác**, **Gợi ý**, **Xoay** trên máy không có sẵn ký hiệu.
+- Tổ Ấm: lời nhắc hết bị ngăn Trang trí che, tab **Khách quen / Khách quý** hiện rõ mục đang chọn, thông báo nằm dưới thanh tiệc khi cầm dọc, đồ sân cao tạm ẩn khi đứng giữa camera và nhân vật, nút **Quay lại** ở màn tải hiện sau 4 giây thay vì 9.
+- Loading dùng thanh hồng vàng như Tổ Ấm, ô mật khẩu cân giữa, màu đang chọn ở Tạo nhân vật là vàng, ba nút đầu màn Thời trang hết tràn mép trên khi xoay ngang.
+- Đổi chữ: **Lọc**, **Nhà dựng sẵn**, **Hiệu ứng dịch chuyển**, **Ai được dùng đồ nhà bạn**, **Sàn giống phòng bên**, **Tắt đèn**, quà lên cấp, nhiệm vụ nhận Vương miện và lời báo khi chơi không mạng.
+- Mức Cao trong app vốn đã ghi 60 FPS, không phải lỗi.
+- Kiểm tra: lint, build, test liên quan, màn dọc 412 x 915 và ngang 844 x 390 trên Chromium. Chưa xem trong app Unity và trên điện thoại thật.
+
 ## 01/01/2027 · Trực tiếp main sau PR #205, #206, #207
 
 - Trở về màu tím Dải ngân hà từ đăng nhập tới Tổ Ấm. Giữ cảnh mới, bố cục, kích thước nút và tối ưu đổi mái. Xanh ngọc thành lựa chọn riêng trong quản trị. Mã violet đã lưu vẫn cho ra tím.

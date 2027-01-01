@@ -5,7 +5,7 @@ import {bySquare,counted,draft,encode,lotOf,placed,usedIn} from './nest-plan.js'
 // walls, doors and roof, and the furniture that stands in it. Ids are saved in
 // player profiles: never rename one.
 const gold={unit:'vàng',min:1},gem={unit:'kim cương',min:1},step={unit:'cấp',min:1,max:15};
-const n=numbers('nest.manors',{area:'nest',title:'Mẫu nhà trọn bộ',note:'Giá đã gồm nhà và mọi món đồ bày sẵn. Mẫu nhà cần đủ đất và số tầng, nên không mở sớm hơn cấp nhà chứa vừa nó.'},{
+const n=numbers('nest.manors',{area:'nest',title:'Nhà dựng sẵn',note:'Giá đã gồm nhà và mọi món đồ bày sẵn. Mẫu nhà cần đủ đất và số tầng, nên không mở sớm hơn cấp nhà chứa vừa nó.'},{
  kinh:[45000,'Biệt thự trong suốt',gold],kinhLevel:[5,'Biệt thự trong suốt mở ở cấp nhà',step],
  colau:[68000,'Lâu đài cổ tích',gold],colauLevel:[7,'Lâu đài cổ tích mở ở cấp nhà',step],
  phale:[1800,'Lâu đài pha lê',gem],phaleLevel:[8,'Lâu đài pha lê mở ở cấp nhà',step],

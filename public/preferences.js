@@ -2,6 +2,7 @@ import {assetSettings,bindAssets} from './asset-panel.js';
 import {enableMeter} from './frame-meter.js';
 import {purse} from './shop-numbers.js';
 import {money} from './format.js';
+import {leftOut} from './site.js';
 const switches={showFps:'Hiện FPS',compactLobby:'Sảnh gọn',sound:'Âm thanh',largeTouch:'Nút lớn',leftHand:'Bắn bên trái',mazeGuide:'Chỉ đường đơn',colorAssist:'Tăng tương phản màu'};
 const sliders={
  fxVolume:['Hiệu ứng',85],petVolume:['Tiếng Pet',75],musicVolume:['Nhạc nền',70],
@@ -87,7 +88,7 @@ export function preferences({user,offline,act,panel,modal,save,refresh,tone,toas
   const [title,start]=sliders[k],v=user[k]??start;
   return `<label class="row">${title}<input type="range" min="0" max="100" data-volume="${k}" value="${v}"><output>${v}</output></label>`
  }
- const sections=[['Âm thanh','sound','fxVolume','petVolume','musicVolume'],['Điều khiển súng','largeTouch','leftHand','sensitivity','controlSize'],['Mê cung','mazeGuide','mazeLight'],['Giao diện','compactLobby','colorAssist']];
+ const sections=[['Âm thanh','sound','fxVolume','petVolume','musicVolume'],...leftOut('map')?[]:[['Điều khiển súng','largeTouch','leftHand','sensitivity','controlSize']],...leftOut('maze')?[]:[['Mê cung','mazeGuide','mazeLight']],['Giao diện','compactLobby','colorAssist']];
  const list=sections.map(([title,...keys])=>'<section><h3>'+title+'</h3>'+keys.map(option).join('')+'</section>').join('');
  const gift='<section class="giftBox"><h3>Mã quà tặng</h3><form class="giftForm"><input type="text" id="giftCode" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Nhập mã quà" placeholder="Nhập mã quà…"><button type="submit" class="yellow">Nhận</button></form></section>';
  const scroll=modal.querySelector('.preferences')?modal.querySelector('.body').scrollTop:0;

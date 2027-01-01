@@ -11,7 +11,7 @@ import {money,seconds} from './format.js';
 import {kickButton,sure} from './kick.js';
 import {wayOut} from './art.js';
 import {featureOf,isOpen,lockText,openLevel} from './journey.js';
-import {isShut} from './site.js';
+import {isShut,leftOut} from './site.js';
 const title={pool:'Bida',caro:'Cờ caro',maze:'Đua mê cung',arena:'Đấu súng Pixel',bloom:'Bom Hoa',color:'Tìm màu',mazeSolo:'Mê cung một mình',guard:'Vườn Hộ Vệ',all:'Tổng PvP',...places};
 // The ranking window has two boards. Each keeps its own row of tabs.
 const gameTabs=['all','pool','caro','bloom','arena','maze','color','mazeSolo','guard'],islandTabs=['farm','pets','fish'];
@@ -69,7 +69,7 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
    [t.seen.length,t.rank+1];
   return score?[{rank:1,name:user.name||'Bạn',score,extra,me:true}]:[]
  }
- const scopeBar=island=>'<div class="rankScope" role="group" aria-label="Loại bảng xếp hạng">'+
+ const scopeBar=island=>leftOut('map')?'':'<div class="rankScope" role="group" aria-label="Loại bảng xếp hạng">'+
   [['Xếp hạng trò',offline?'caro':'all',!island],['Xếp hạng đảo','farm',island]].map(([t,k,on])=>
    '<button data-pvp="rank" data-val="'+k+'" aria-pressed="'+on+'">'+t+'</button>').join('')+(offline?'':'<button data-act="fame" aria-pressed="false">Danh Vọng</button>')+'</div>';
  // The board on screen stays until the next one has arrived, so a tap on a
@@ -92,6 +92,8 @@ export function bootDuels({user,save,panel,close,tone,toast,esc,inviteOnline,bus
  }
  async function rank(kind='all'){
   const turn=++ranking;
+  // An app without the games has the boards of the islands only.
+  if(leftOut('map')&&!islandBoards[kind])kind='farm';
   const board=islandBoards[kind];
   const unit=stageUnit[kind],stageMode=!!unit;
   if(offline&&board){

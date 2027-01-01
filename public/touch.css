@@ -113,6 +113,9 @@ body #modal .skyFarm .clearing .fieldQuest .trailSpot[hidden]{display:none}
 }
 body #modal.custom10 .modal-head{padding-inline:clamp(7px,2vw,26px);gap:6px;border-radius:0}
 body #modal.custom10 .modal-head .chooseHands{margin-left:auto}
+/* The three buttons of this head are 44 to 48 high, and with no glove button the filter goes to the right. */
+body #modal.custom10 .modal-head{min-height:52px}
+body #modal.custom10 .modal-head .filterToggle:has(+.chooseHands[hidden]){margin-left:auto}
 body #modal.custom10 .mirror :is([data-room=like],[data-room=compare],[data-room=zoom],[data-room=photo],[data-room=previewHero],[data-room=pet]){
  border:1px solid #fff9;background:color-mix(in srgb,var(--ui-bar) 92%,transparent);color:#fffaf1;border-radius:14px
 }

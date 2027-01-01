@@ -5,6 +5,7 @@ import {foods,rewards,earned} from './recipes.js';
 import {milestones,rank} from './growth.js';
 import {symbol} from './symbols.js';
 import {slotArt} from './slot-rail.js';
+import {leftOut} from './site.js';
 
 // A prize wears the picture of its tab in the wardrobe. The other slots of a
 // group share one.
@@ -25,12 +26,12 @@ export function unlocked(user){
    set.set(item.key+'-'+item.i,[artOf(o),group,item.name])
   }
  }
- for(const hero of user.hero==null?[0,1]:[user.hero]){
+ if(!leftOut('kitchen'))for(const hero of user.hero==null?[0,1]:[user.hero]){
   handCatalog(hero).forEach((row,s)=>{
    for(const item of row)if(item.need&&handAccess(user,item).owned)set.set(item.id,[handArt[s],'Tay bếp · '+handTabs[s],item.name])
   })
  }
- for(const r of rewards)if(earned(r,user)){
+ if(!leftOut('kitchen'))for(const r of rewards)if(earned(r,user)){
   for(const k of [r.pizza,r.tea])set.set(k,['cook','Bếp Đảo Bí Ẩn',foods[k]])
  }
  return set

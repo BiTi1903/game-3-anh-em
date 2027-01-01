@@ -64,17 +64,17 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
  const toggle=document.createElement('button');
  toggle.id='gameChatToggle';toggle.type='button';
  toggle.dataset.chat='lobby';
- toggle.setAttribute('aria-label',offline?'Chat trên máy':'Chat sảnh');
+ toggle.setAttribute('aria-label',offline?'Chat':'Chat sảnh');
  toggle.setAttribute('aria-controls','gameChat');
  toggle.setAttribute('aria-expanded','false');
  toggle.innerHTML=channelArt.lobby+'<span>Chat</span><i hidden></i>';
  const panel=document.createElement('section');
  panel.id='gameChat';panel.hidden=true;
  panel.setAttribute('aria-labelledby','gameChatTitle');
- panel.innerHTML='<div class="gcHead"><b id="gameChatTitle">'+(offline?'Chat trên máy':'Chat chung')+'</b><span class="gcTurn" hidden></span>'+
+ panel.innerHTML='<div class="gcHead"><b id="gameChatTitle">'+(offline?'Chat':'Chat chung')+'</b><span class="gcTurn" hidden></span>'+
   '<button type="button" class="gcMute">'+bell+'</button><button type="button" class="gcClose" aria-label="Đóng chat">'+cross+'</button></div>'+
   '<div class="gcFeed" role="log" aria-live="polite" aria-label="Tin nhắn"></div>'+
-  '<div class="gcPhrases"></div><button type="button" class="gcWrite">Nhắn tin</button><form>'+stickerButton+'<input maxlength="80" aria-label="Tin nhắn" autocomplete="off" enterkeyhint="send" placeholder="'+(offline?'Chỉ hiện trên máy này…':'Nhắn với mọi người…')+'"><button type="submit" aria-label="Gửi tin nhắn">'+arrow+'</button></form>';
+  '<div class="gcPhrases"></div><button type="button" class="gcWrite">Nhắn tin</button><form>'+stickerButton+'<input maxlength="80" aria-label="Tin nhắn" autocomplete="off" enterkeyhint="send" placeholder="'+(offline?'Bạn đang chơi không mạng…':'Nhắn với mọi người…')+'"><button type="submit" aria-label="Gửi tin nhắn">'+arrow+'</button></form>';
  const pop=document.createElement('div');
  pop.id='gameChatPop';pop.hidden=true;pop.setAttribute('role','status');
  pop.innerHTML='<b></b><span></span><i hidden></i>';
@@ -113,7 +113,7 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
   for(const animation of pop.getAnimations?.()||[]){animation.currentTime=0;animation.play()}
   clearTimeout(hideTimer);hideTimer=setTimeout(()=>pop.hidden=true,5500)
  }
- feed.dataset.empty=offline?'Chỉ hiện trên máy này':'Gửi lời chào đầu tiên';
+ feed.dataset.empty=offline?'Bạn đang chơi không mạng nên chưa có ai nhận tin.':'Gửi lời chào đầu tiên';
  const render=chatFeed(feed,currentRoom,m=>{close();accept(m)},older,about);
  const draw=force=>render(history,me,input.dataset.channel,force);
  const fit=fitChat(panel,()=>!panel.hidden,feed);
@@ -255,7 +255,7 @@ export function bootGameChat({user,save,offline,send,markRead,enter,tone,accept,
    toggle.classList.toggle('inRoom',inRoom);
    if(toggle.dataset.chat!==key){
     toggle.dataset.chat=key;
-    toggle.setAttribute('aria-label',inRoom?'Chat phòng, loa và mic':offline?'Chat trên máy':key==='nest'?'Chat Tổ Ấm':'Chat sảnh');
+    toggle.setAttribute('aria-label',inRoom?'Chat phòng, loa và mic':offline?'Chat':key==='nest'?'Chat Tổ Ấm':'Chat sảnh');
     toggle.innerHTML=channelArt.lobby+'<span>Chat</span><i hidden></i>'
    }
    const count=unread[key],badge=toggle.querySelector('i'),shown=!panel.hidden,open=shown&&!inLine();
