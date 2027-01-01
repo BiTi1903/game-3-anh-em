@@ -302,7 +302,7 @@ export function unityRenderer(canvas,send,{alpha=false,smooth=true,more=1,glow=0
  }
 
  // ---- Native models ------------------------------------------------------------------------
- // Only a name and a place: the corners are in the app already, see unity/Assets/Game/Kit.cs.
+ // Only a name and a place: the corners are in the app already, see unity/Assets/Game/KitMesh.cs.
  const kits=new Map();
  function model(o,stage){
   const {things,moved,shown}=stage;let id=kits.get(o.kit),had=things.get(o);

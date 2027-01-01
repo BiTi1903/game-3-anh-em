@@ -140,8 +140,8 @@ public sealed class Painter
             case 18: Store.Read(ref r, all); break;
             case 19: Store.Piece(ref r, all); break;
             case 20: Thing.Runs(ref r, all); break;
-            case 21: Kit.Read(ref r, all); break;
-            case 22: Stage of = StageOf(r.Int()); (of.mood ??= new Kit.Mood()).Read(ref r); break;
+            case 21: KitMesh.Read(ref r, all); break;
+            case 22: Stage of = StageOf(r.Int()); (of.mood ??= new KitMesh.Mood()).Read(ref r); break;
         }
     }
 
@@ -346,7 +346,7 @@ public sealed class Painter
     struct Job { public Thing thing; public Look look; public Shape shape; public int start, many; public float far; }
     readonly List<Job> solid = new List<Job>(), clear = new List<Job>();
     readonly List<(int look, int start, int many)> pieces = new List<(int, int, int)>();
-    readonly Plane[] walls = new Plane[6]; readonly Kit.Brush brush = new Kit.Brush();
+    readonly Plane[] walls = new Plane[6]; readonly KitMesh.Brush brush = new KitMesh.Brush();
 
     // Which part of a shape is drawn with which look.
     void Pieces(Thing t, Shape s)
@@ -504,7 +504,7 @@ public sealed class Painter
         foreach (int id in s.shown)
         {
             if (!all.TryGetValue(id, out Kept q) || !(q is Thing t) || t.unseen || !all.TryGetValue(t.shape, out Kept p)) continue;
-            if (t.kind == 7) { if (s.mood != null) brush.Add(t, (Kit)p, walls, f.eye.GetColumn(3)); continue; }
+            if (t.kind == 7) { if (s.mood != null) brush.Add(t, (KitMesh)p, walls, f.eye.GetColumn(3)); continue; }
             // three.js goes by the middle of a thing, not by where it is held.
             Vector3 mid = t.at.MultiplyPoint3x4(t.mid); Vector4 spot = see * new Vector4(mid.x, mid.y, mid.z, 1); float far = spot.w != 0 ? spot.z / spot.w : 0; Kept v;
             if (t.kind == 6) { if (t.runs[0] > 0 && all.TryGetValue(t.looks[0], out v) && ((Look)v).front != null) (((Look)v).see ? clear : solid).Add(new Job { thing = t, look = (Look)v, far = far }); continue; }

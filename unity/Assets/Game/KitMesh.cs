@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // A native model the page has named: see `kit` in public/unity-view.js. `sky` and `sea` are names too, without a file.
-public sealed class Kit : Kept
+public sealed class KitMesh : Kept
 {
     public string name; public KitModel model; public int sheet;
     // A model stays once it is there: the lobby comes back again and again.
@@ -11,7 +11,7 @@ public sealed class Kit : Kept
 
     public static void Read(ref Reader r, Dictionary<int, Kept> all)
     {
-        int id = r.Int(); string name = r.Text(); var k = new Kit { name = name, sheet = name == "sea" ? 1 : name == "sky" ? 2 : 0 }; all[id] = k; if (k.sheet > 0) return;
+        int id = r.Int(); string name = r.Text(); var k = new KitMesh { name = name, sheet = name == "sea" ? 1 : name == "sky" ? 2 : 0 }; all[id] = k; if (k.sheet > 0) return;
         if (!had.TryGetValue(name, out k.model) || k.model == null) had[name] = k.model = Resources.Load<KitModel>("Kit/" + name);
         if (k.model == null) Debug.LogWarning("No native model " + name);
     }
@@ -30,12 +30,12 @@ public sealed class Kit : Kept
     // Draws the models of one picture. The page's own solid things are there already, its clear ones come after.
     public sealed class Brush
     {
-        readonly Material solid, leaves; readonly List<(Thing thing, Kit kit, float far)> jobs = new List<(Thing, Kit, float)>();
+        readonly Material solid, leaves; readonly List<(Thing thing, KitMesh kit, float far)> jobs = new List<(Thing, KitMesh, float)>();
         public Brush() { var s = Resources.Load<Shader>("Kit/Kit"); solid = new Material(s) { hideFlags = HideFlags.HideAndDontSave }; leaves = new Material(solid) { hideFlags = HideFlags.HideAndDontSave }; leaves.SetFloat("_Cull", (float)CullMode.Off); }
         public int Count => jobs.Count;
         public void Clear() => jobs.Clear();
 
-        public void Add(Thing t, Kit k, Plane[] walls, Vector3 from)
+        public void Add(Thing t, KitMesh k, Plane[] walls, Vector3 from)
         {
             if (k.sheet > 0) { jobs.Add((t, k, k.sheet * 1e6f)); return; }
             if (k.model == null || Painter.Outside(walls, t.at, k.model.ball)) return;
