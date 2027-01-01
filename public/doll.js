@@ -20,6 +20,7 @@ const swatches=new Map();
 import {offscreen,previewQueue} from './preview-queue.js';
 import {money} from './format.js';
 import {leftOut} from './site.js';
+import {native} from './unity-ui.js';
 
 // Use exactly the same camera framing for worker and on-page previews.
 export function outfitPreviews(root){
@@ -606,5 +607,6 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
   }
  };
  update(true);
- reveal()
+ reveal();
+ if(native)import('./unity-dress.js').then(m=>m.nativeDress(modal,()=>({hero,slot:setView?0:slot,plain:!ideas&&!catalog,coins:ward&&!viewOnly?user.coins:null,title})))
 }

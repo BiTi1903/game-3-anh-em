@@ -36,17 +36,17 @@ public sealed class Creator : Ui.Face
             foreach (Thing t in p.things)
             {
                 VisualElement b = Kit.Press(t.key, Say).In(grid); b.style.width = one - 6; b.style.marginLeft = b.style.marginRight = 3; b.style.marginBottom = 7; b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center;
-                if (ink) { b.style.height = 42; VisualElement o = Kit.Box().In(b); o.style.width = o.style.height = 38; Ink(o, t, 19); continue; }
-                Skin.Under(b, t.on ? Skin.CardOn : Skin.Card); if (p.kind == "skin") { b.style.height = 54; b.style.paddingBottom = 3; VisualElement o = Kit.Box().In(b); o.style.width = one - 20; o.style.height = 22; Ink(o, t, 8); Label l = Kit.Text(t.text, 13, Kit.Ink, Kit.words).In(b); l.style.marginTop = 2; continue; }
+                if (ink) { b.style.height = 42; VisualElement o = Kit.Box().In(b); o.style.width = o.style.height = 38; Ink(o, t.paint, t.on, 19); continue; }
+                Skin.Under(b, t.on ? Skin.CardOn : Skin.Card); if (p.kind == "skin") { b.style.height = 54; b.style.paddingBottom = 3; VisualElement o = Kit.Box().In(b); o.style.width = one - 20; o.style.height = 22; Ink(o, t.paint, t.on, 8); Label l = Kit.Text(t.text, 13, Kit.Ink, Kit.words).In(b); l.style.marginTop = 2; continue; }
                 b.style.height = one - 6; VisualElement pic = Kit.Box("fade").In(b); pic.style.width = pic.style.height = one - 16; Pics.Show(pic, t.pic, one, one);
             }
         }
         if (same && at > 0) { ScrollView l = list; l.schedule.Execute(() => l.scrollOffset = new Vector2(0, at)).StartingIn(1); }
         VisualElement go = Kit.Button("next", now.next, Skin.Gold, Say, 19, 52).In(panel); go.style.marginTop = 8;
     }
-    static void Ink(VisualElement o, Thing t, float r)
+    public static void Ink(VisualElement o, string paint, bool on, float r)
     {
-        IStyle s = o.style; s.borderTopLeftRadius = s.borderTopRightRadius = s.borderBottomLeftRadius = s.borderBottomRightRadius = r; s.borderTopWidth = s.borderBottomWidth = s.borderLeftWidth = s.borderRightWidth = t.on && r > 10 ? 4 : 2; Color edge = Skin.Hue(t.on ? 0xFFFFC94A : 0xCCFFFFFF); s.borderTopColor = s.borderBottomColor = s.borderLeftColor = s.borderRightColor = edge;
-        if (ColorUtility.TryParseHtmlString(t.paint, out Color c)) s.backgroundColor = c; else { s.backgroundColor = Color.white; s.alignItems = Align.Center; s.justifyContent = Justify.Center; Skin.Sign("close", 20, 0xFFCF5767).In(o); }
+        IStyle s = o.style; s.borderTopLeftRadius = s.borderTopRightRadius = s.borderBottomLeftRadius = s.borderBottomRightRadius = r; s.borderTopWidth = s.borderBottomWidth = s.borderLeftWidth = s.borderRightWidth = on && r > 10 ? 4 : 2; Color edge = Skin.Hue(on ? 0xFFFFC94A : 0xCCFFFFFF); s.borderTopColor = s.borderBottomColor = s.borderLeftColor = s.borderRightColor = edge;
+        if (ColorUtility.TryParseHtmlString(paint, out Color c)) s.backgroundColor = c; else { s.backgroundColor = Color.white; s.alignItems = Align.Center; s.justifyContent = Justify.Center; Skin.Sign("close", 20, 0xFFCF5767).In(o); }
     }
 }

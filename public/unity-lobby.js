@@ -1,6 +1,6 @@
 // The lobby of the Unity app (unity/Assets/Ui/Lobby.cs). The lobby of the page stays as it is, only unseen: this file
 // reads what it says after every change, and hands a press on to the button it belongs to.
-import {cover,laySheet,native,putAt,screen} from './unity-ui.js';
+import {cover,held,laySheet,native,putAt,screen,whenFree} from './unity-ui.js';
 import {levelProgress} from './experience.js';
 
 export function nativeLobby(app){
@@ -32,6 +32,7 @@ export function nativeLobby(app){
  }
  function tell(){
   due=false;
+  if(held()){show.hide();return}
   const at=$('dialog[open],#onlineBar .friendsDrawer,#onlineBar .plazaCard,#plazaChat.open');
   cover(!!at);
   if(lobby.hidden){show.hide();return}
@@ -43,7 +44,7 @@ export function nativeLobby(app){
    ...hint?{goal:{key:'goal',text:words(hint.querySelector('.fewWords')||hint),sub:words(goal.querySelector('b')).replace(/\s*›$/,''),gold:/^Nhận/.test(words(goal.querySelector('b')))}}:{}
   })
  }
- let due=false;
+ let due=false;whenFree(()=>soon());
  const soon=()=>{if(!due){due=true;queueMicrotask(tell)}};
  document.documentElement.classList.add('nativeLobby');
  const watch=new MutationObserver(list=>{if(list.some(m=>m.target.id!=='unitySheet'&&!(m.type==='attributes'&&m.attributeName==='style')))soon()});

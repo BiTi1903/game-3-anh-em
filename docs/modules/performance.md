@@ -65,9 +65,10 @@ Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng
 | `public/scene-surface.js` | Canvas WebGL dùng lại giữa đảo và bể cá | `habitatBudget` `sceneSurface` `frameGate` |
 | `public/steps.js` | Chia việc dựng cảnh ra nhiều khung | `finish` `paced` `spread` `prepareGpu` |
 | `public/sw.js` | Service worker giữ tệp game, không giữ dữ liệu tài khoản |  |
+| `public/unity-dress.js` | (mới, chưa mô tả) The dressing room of the Unity app (unity/Assets/Ui/Dress.cs). doll.js goes on choosing, pricing and paying; t | `nativeDress` |
 | `public/unity-gate.js` | Gửi nội dung màn đăng nhập, tạo nhân vật cho app Unity và bấm hộ nút thật | `nativeGate` |
 | `public/unity-lobby.js` | Gửi nội dung sảnh cho màn sảnh của app Unity và bấm hộ nút thật | `nativeLobby` |
-| `public/unity-ui.js` | Nối trang với các màn hình do Unity tự dựng (`unity/Assets/Ui`): gửi dữ liệu, nhận nút bấm, đặt tấm giao diện đúng lớp | `native` `screen` `laySheet` `cover` `putAt` `snap` `sign` |
+| `public/unity-ui.js` | Nối trang với các màn hình do Unity tự dựng (`unity/Assets/Ui`): gửi dữ liệu, nhận nút bấm, đặt tấm giao diện đúng lớp | `native` `screen` `laySheet` `held` `whenFree` `holdSheet` `cover` `putAt` `snap` `sign` |
 | `public/unity-view.js` ~500 | Trong app Unity, thay chỗ của WebGL: gửi cảnh một lần rồi chỉ gửi phần thay đổi. Xem `unity/THIET-KE.md` | `parts` `language` `Message` `sceneWords` `words` `programOf` `countLights` `unityRenderer` `unityPort` `printer` `shine` |
 | `scripts/pack-assets.mjs` | Ghi `asset-list.json` |  |
 | `scripts/pack-models.mjs` | Dựng sẵn mẫu lúc build |  |

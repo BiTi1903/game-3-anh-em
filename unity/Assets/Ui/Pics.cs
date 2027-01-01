@@ -26,7 +26,7 @@ public static class Pics
         Task.Run(() =>
         {
             byte[] dots = null;
-            try { byte[] d = own ?? (file.StartsWith("data:") ? Convert.FromBase64String(file.Substring(file.IndexOf(',') + 1)) : Bag.Read(file)); if (d != null) dots = Cut(d, W, H, across, down, at, fill); else Debug.LogWarning("UI has no " + file); }
+            try { if (across * down > 1) dots = Cut(Sheet(file, () => Bag.Read(file) ?? throw new Exception("no such file")), W, H, across, down, at, fill); else { byte[] d = own ?? (file.StartsWith("data:") ? Convert.FromBase64String(file.Substring(file.IndexOf(',') + 1)) : Bag.Read(file)) ?? throw new Exception("no such file"); using (SKBitmap b = SKBitmap.Decode(d)) using (SKImage im = SKImage.FromBitmap(b)) dots = Cut(im, W, H, 1, 1, 0, fill); } }
             catch (Exception x) { Debug.LogWarning("UI cannot show " + file.Substring(0, Math.Min(60, file.Length)) + ": " + x.Message); }
             ready.Enqueue(() => { if (dots == null || !all.TryGetValue(key, out One now) || now != o) return; o.shown = Skin.Texture(dots, W, H); foreach (VisualElement v in o.waits) if (Equals(v.userData, key)) { v.style.backgroundImage = Background.FromTexture2D(o.shown); v.AddToClassList("seen"); } o.waits.Clear(); });
             Interlocked.Decrement(ref busy);
@@ -49,11 +49,24 @@ public static class Pics
     /** Lets go of the drawn pictures whose name begins so: their screen is gone. */
     public static void Drop(string begins) { var gone = new List<string>(); foreach (string k in drawn.Keys) if (k.StartsWith(begins)) gone.Add(k); foreach (string k in gone) { if (drawn[k].shown != null) Painter.Toss(drawn[k].shown); drawn.Remove(k); } }
 
-    static byte[] Cut(byte[] data, int W, int H, int across, int down, int at, bool fill)
+    // A sheet with many pieces is unpacked once for all of them.
+    static readonly Dictionary<string, Lazy<SKImage>> sheets = new Dictionary<string, Lazy<SKImage>>(); static readonly List<string> order = new List<string>();
+    static SKImage Sheet(string file, Func<byte[]> read)
     {
-        using (SKBitmap b = SKBitmap.Decode(data)) using (SKImage im = SKImage.FromBitmap(b)) using (var o = new SKBitmap(new SKImageInfo(W, H, SKColorType.Rgba8888, SKAlphaType.Premul)))
+        Lazy<SKImage> l; lock (sheets) { if (!sheets.TryGetValue(file, out l)) { if (order.Count > 2) { sheets.Remove(order[0]); order.RemoveAt(0); } order.Add(file); sheets[file] = l = new Lazy<SKImage>(() => { using (SKBitmap b = SKBitmap.Decode(read())) { b.SetImmutable(); return SKImage.FromBitmap(b); } }); } } return l.Value;
+    }
+    /** The pieces cut from files whose name begins so are not needed for now. */
+    public static void Forget(string begins)
+    {
+        lock (sheets) { order.RemoveAll(f => f.StartsWith(begins)); foreach (string f in new List<string>(sheets.Keys)) if (f.StartsWith(begins)) sheets.Remove(f); }
+        foreach (string k in new List<string>(all.Keys)) if (k.StartsWith(begins)) { if (all[k].shown != null) Painter.Toss(all[k].shown); all.Remove(k); }
+    }
+
+    static byte[] Cut(SKImage im, int W, int H, int across, int down, int at, bool fill)
+    {
+        using (var o = new SKBitmap(new SKImageInfo(W, H, SKColorType.Rgba8888, SKAlphaType.Premul)))
         {
-            float w = (float)b.Width / across, h = (float)b.Height / down; var from = SKRect.Create(at % across * w, at / across * h, w, h); float k = fill ? Math.Max(W / w, H / h) : Math.Min(W / w, H / h);
+            float w = (float)im.Width / across, h = (float)im.Height / down; var from = SKRect.Create(at % across * w, at / across * h, w, h); float k = fill ? Math.Max(W / w, H / h) : Math.Min(W / w, H / h);
             var to = SKRect.Create((W - w * k) / 2, (H - h * k) / 2, w * k, h * k); using (var c = new SKCanvas(o)) using (var p = new SKPaint { IsAntialias = true }) { c.Clear(SKColors.Transparent); c.DrawImage(im, from, to, k < 1 ? new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear) : new SKSamplingOptions(SKCubicResampler.Mitchell), p); c.Flush(); } return Skin.Dots(o);
         }
     }

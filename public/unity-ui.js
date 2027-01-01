@@ -23,6 +23,13 @@ export function laySheet(into){
  if(!sheet){sheet=document.createElement('canvas');sheet.id='unitySheet';sheet.setAttribute('aria-hidden','true');sheet.view=sheetView}
  if(sheet.parentNode!==into)into.append(sheet)
 }
+// A screen over the lobby keeps the sheet to itself until it goes.
+const holders=new Set(),waiting=[];
+export const held=()=>holders.size>0;
+export const whenFree=f=>{waiting.push(f)};
+export function holdSheet(name,yes){
+ if(yes)holders.add(name);else if(holders.delete(name)&&!holders.size)for(const f of waiting)f();
+}
 let covered=false;
 /** Something of the page lies over the sheet: fingers go to the page. */
 export function cover(yes){if(native&&covered!==yes){covered=yes;door.say('cover',yes?'1':'0')}}

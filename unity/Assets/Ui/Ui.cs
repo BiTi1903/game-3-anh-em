@@ -21,6 +21,8 @@ public sealed class Ui
         /** Puts the parts in place. Called again when the phone is turned. */
         public abstract void Lay(float w, float h, Phone.Room safe);
         public abstract void Tell(string words);
+        /** The screen is out of sight: what only it needs can go. */
+        public virtual void Gone() { }
         protected void Clear() { root.Clear(); }
     }
     public const int Sheet = 900001; // the number of the 3D view that stands for these screens in the page
@@ -39,7 +41,7 @@ public sealed class Ui
         const BindingFlags any = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance; Type t = typeof(UIDocument).Assembly.GetType("UnityEngine.UIElements.UIElementsRuntimeUtility"); T Of<T>(string n) where T : Delegate => (T)Delegate.CreateDelegate(typeof(T), t.GetMethod(n, any));
         update = Of<Action>("UpdatePanels"); render = Of<Action>("RenderOffscreenPanels"); repaint = Of<Action<bool>>("RepaintPanels"); Of<Action>("DisableRenderingAndInputCallbacks")(); Of<Action<UnityEngine.Object>>("RegisterEventSystem")(host); // fingers come from App
         dirty = (Func<bool>)Delegate.CreateDelegate(typeof(Func<bool>), panel, FindGetter(panel.GetType(), "isDirty")); fit = (Action)Delegate.CreateDelegate(typeof(Action), set, typeof(PanelSettings).GetMethod("ApplyPanelSettings", any)); fit();
-        Add("lobby", new Lobby()); Add("creator", new Creator()); Add("gate", new Gate()); Add("loading", new Loading());
+        Add("lobby", new Lobby()); Add("creator", new Creator()); Add("gate", new Gate()); Add("dress", new Dress()); Add("loading", new Loading());
     }
     static MethodInfo FindGetter(Type t, string n) { for (; t != null; t = t.BaseType) { PropertyInfo p = t.GetProperty(n, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly); if (p != null) return p.GetGetMethod(true); } throw new MissingMemberException(n); }
     void Add(string name, Face f) { f.ui = this; f.name = name; faces[name] = f; f.root.At(0, 0, 0, 0); f.root.Shows(false); tree.Add(f.root); }
@@ -63,7 +65,7 @@ public sealed class Ui
     public void Tell(string name, string words)
     {
         if (name == "cover") { covered = words == "1"; return; } if (!faces.TryGetValue(name, out Face f)) return;
-        if (string.IsNullOrEmpty(words)) { if (!f.open) return; f.open = false; f.root.AddToClassList("leave"); f.root.schedule.Execute(() => { if (f.open) return; f.root.Shows(false); f.root.RemoveFromClassList("leave"); f.root.RemoveFromClassList("here"); Pics.Drop(f.name + "/"); }).StartingIn(300); return; }
+        if (string.IsNullOrEmpty(words)) { if (!f.open) return; f.open = false; f.root.AddToClassList("leave"); f.root.schedule.Execute(() => { if (f.open) return; f.root.Shows(false); f.root.RemoveFromClassList("leave"); f.root.RemoveFromClassList("here"); Pics.Drop(f.name + "/"); f.Gone(); }).StartingIn(300); return; }
         bool comes = !f.open; if (comes) { f.open = true; f.root.RemoveFromClassList("leave"); f.root.Shows(true); Lay(f); } try { f.Tell(words); } catch (Exception x) { Debug.LogException(x); } if (comes) f.root.schedule.Execute(() => f.root.AddToClassList("here")).StartingIn(30);
     }
     public void Say(string name, string what) => app.page?.Tell(18, 0, name + "|" + what);
