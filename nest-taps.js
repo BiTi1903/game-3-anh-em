@@ -1,15 +1,15 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels,portals,bridges} from './nest-data.js?v=163d41939a02';
-import {galas} from './nest-galas.js?v=163d41939a02';
-import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=163d41939a02';
-import {judge} from './nest-orders.js?v=163d41939a02';
-import * as view from './nest-view.js?v=163d41939a02';
-import {kindOf,lacks} from './nest-price.js?v=163d41939a02';
-import {site} from './site.js?v=163d41939a02';
-import {cover} from './nest-loading.js?v=163d41939a02';
-import {isShare,mostAllowed,shares} from './nest-share.js?v=163d41939a02';
-import {knownFriends} from './known-friends.js?v=163d41939a02';
-import {modes,views} from './nest-page.js?v=163d41939a02';
+import {items,levels,portals,bridges,roofs} from './nest-data.js?v=0d1ad2426ba9';
+import {galas} from './nest-galas.js?v=0d1ad2426ba9';
+import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=0d1ad2426ba9';
+import {judge} from './nest-orders.js?v=0d1ad2426ba9';
+import * as view from './nest-view.js?v=0d1ad2426ba9';
+import {kindOf,lacks} from './nest-price.js?v=0d1ad2426ba9';
+import {site} from './site.js?v=0d1ad2426ba9';
+import {cover} from './nest-loading.js?v=0d1ad2426ba9';
+import {isShare,mostAllowed,shares} from './nest-share.js?v=0d1ad2426ba9';
+import {knownFriends} from './known-friends.js?v=0d1ad2426ba9';
+import {modes,views} from './nest-page.js?v=0d1ad2426ba9';
 
 export function nestTaps(app){
  const {
@@ -171,7 +171,7 @@ export function nestTaps(app){
   if(d.tab){
    if(ui.sheetName==='catalogue'){shut();openTab(d.tab);shelve();if(ui.mode==='deco'){tone('tab',1);drop();drawer()}else setMode('deco','same');app.visitShelf(d.tab);return}
    untry();
-   if(ui.mode==='build'){app.closeReview();app.putBack();ui.tool=d.tab;ui.want='';ui.samples=false;ui.open=false;ui.scene.set({out:['roof','ground'].includes(ui.tool)});ui.scene.grid(!ui.scene.view.out);if(ui.scene.view.out)ui.scene.frameAll({pitch:.52,k:.95});hint(ui.tool);side();if(ui.tool==='path')app.front()}
+   if(ui.mode==='build'){app.closeReview();app.putBack();ui.tool=d.tab;ui.want='';ui.samples=false;ui.open=false;ui.scene.set({out:['roof','ground'].includes(ui.tool)});ui.scene.grid(!ui.scene.view.out);if(ui.scene.view.out)ui.scene.frameAll({pitch:.52,k:.95});hint(ui.tool);side();if(ui.tool==='path')app.front();if(ui.tool==='roof')ui.scene.warmRoofs([15,17,14,16].filter(r=>r!==ui.home.roof[0]&&(!roofs[r]||roofs[r].level<=ui.level)).slice(0,3))}
    else if(ui.mode==='paint'){ui.tab=d.tab;facade();hint(paints()+':'+scope[paints()])}
    else openTab(d.tab);
    tone('tab',1);drawer();if(ui.mode==='deco')app.visitShelf(d.tab);return

@@ -1,6 +1,6 @@
 // Looks over what was built: shows each unfinished spot in the home and puts it right with one tap.
-import {isDoor,lotOf,storey} from './nest-rules.js?v=163d41939a02';
-import {flaws,repair} from './nest-joins.js?v=163d41939a02';
+import {isDoor,lotOf,storey} from './nest-rules.js?v=0d1ad2426ba9';
+import {flaws,repair} from './nest-joins.js?v=0d1ad2426ba9';
 
 export function nestReview(app){
  const {ui,tone,toast,mine,remember,done,drawer,usable,floorKey}=app;

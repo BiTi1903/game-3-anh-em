@@ -1,5 +1,5 @@
-import {bloom} from './bloom-rules.js?v=163d41939a02';
-import {derive} from './numbers.js?v=163d41939a02';
+import {bloom} from './bloom-rules.js?v=0d1ad2426ba9';
+import {derive} from './numbers.js?v=0d1ad2426ba9';
 // The same icons appear on the board, on active effects and in the guide.
 export const pickups={
  3:['✦','#fa6a23','Lửa','Tăng tầm nổ'],

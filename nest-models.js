@@ -1,20 +1,20 @@
-import {kit,shade} from './nest-kit.js?v=163d41939a02';
-import {items,rideSpeed,tints,woods} from './nest-data.js?v=163d41939a02';
-import {trim} from './nest-stars.js?v=163d41939a02';
-import {isRow} from './nest-rows.js?v=163d41939a02';
-import {wonders} from './nest-wonders.js?v=163d41939a02';
-import {tourers} from './nest-cars.js?v=163d41939a02';
-import {supers} from './nest-supers.js?v=163d41939a02';
-import {outdoor} from './nest-outdoor.js?v=163d41939a02';
-import {cuts} from './nest-cuts.js?v=163d41939a02';
-import {jewels} from './nest-jewels.js?v=163d41939a02';
-import {instruments} from './nest-instruments.js?v=163d41939a02';
-import {scenery} from './nest-scenery.js?v=163d41939a02';
-import {pools} from './nest-pools.js?v=163d41939a02';
-import {regal} from './nest-regal.js?v=163d41939a02';
-import {cosy} from './nest-cosy.js?v=163d41939a02';
-import {treats} from './nest-treats.js?v=163d41939a02';
-import {lux,parts} from './nest-lux.js?v=163d41939a02';
+import {kit,shade} from './nest-kit.js?v=0d1ad2426ba9';
+import {items,rideSpeed,tints,woods} from './nest-data.js?v=0d1ad2426ba9';
+import {trim} from './nest-stars.js?v=0d1ad2426ba9';
+import {isRow} from './nest-rows.js?v=0d1ad2426ba9';
+import {wonders} from './nest-wonders.js?v=0d1ad2426ba9';
+import {tourers} from './nest-cars.js?v=0d1ad2426ba9';
+import {supers} from './nest-supers.js?v=0d1ad2426ba9';
+import {outdoor} from './nest-outdoor.js?v=0d1ad2426ba9';
+import {cuts} from './nest-cuts.js?v=0d1ad2426ba9';
+import {jewels} from './nest-jewels.js?v=0d1ad2426ba9';
+import {instruments} from './nest-instruments.js?v=0d1ad2426ba9';
+import {scenery} from './nest-scenery.js?v=0d1ad2426ba9';
+import {pools} from './nest-pools.js?v=0d1ad2426ba9';
+import {regal} from './nest-regal.js?v=0d1ad2426ba9';
+import {cosy} from './nest-cosy.js?v=0d1ad2426ba9';
+import {treats} from './nest-treats.js?v=0d1ad2426ba9';
+import {lux,parts} from './nest-lux.js?v=0d1ad2426ba9';
 // How every piece of Tổ Ấm looks. A model faces +z, stands on y=0 and fits the
 // size in nest-data.js. `a` is the colour a player may change, `w` its wood.
 const W=0xfbf7f0,K=0x3b3a42,cream=0xffefd6,G=[0xf0b94a,'metal'],S=[0xc9d1d8,'metal'],D=[0x5c626c,'metal'],leaf1=0x5fae62,leaf2=0x3f8a55,leaf3=0x8bc96b,bark=0x8a5f3e,soil=0x6b4a35,clayPot=0xd98d62,red=0xd8453d,sun=0xffcf4d;
