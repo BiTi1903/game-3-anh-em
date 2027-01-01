@@ -829,3 +829,10 @@ body:has(.nest.roofed) #toast{top:auto;bottom:calc(144px + env(safe-area-inset-b
 @container (max-width:519px){.nsFriends li{flex-wrap:wrap}.nsFriends p{flex:1 1 60%}.nsFriends .nsActs{flex:1 1 100%;padding-left:41px}}
 #tableGames .nest .nsBack [data-do=visit]{position:relative;width:auto;padding:0 12px 0 9px}.nsBack [data-do=visit] span{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;white-space:nowrap}
 .nsBack [data-do=visit] em{flex:none;min-width:20px;height:20px;margin-left:6px;border-radius:10px;background:#d63a2f;color:#fff;font:800 13px/20px Nunito,sans-serif;text-align:center}
+
+.nsPaneBuy{gap:5px;padding:5px 7px}
+#tableGames .nest .nsPaneBuy button{padding-inline:7px;font-size:14px}
+.nsPaneBuy p{font-size:13px}
+@container (orientation:portrait) and (max-height:700px){
+ .nest[data-open=build] .nsDrawer:has(.nsPaneBuy){max-height:56%}
+}

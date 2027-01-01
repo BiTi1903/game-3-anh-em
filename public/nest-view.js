@@ -5,7 +5,7 @@ import {isRow} from './nest-rows.js';
 import {airWords,nextSky} from './nest-weather.js';
 import {corners,finds as yard,stages,stageOf} from './nest-finds.js';
 import {ic} from './art.js';
-import {isStair,levelForFloor,levelForStorey,rails,tall,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js';
+import {glassWall,isStair,levelForFloor,levelForStorey,rails,tall,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js';
 import {bySquare,comfortOf,nextComfort,shortFloor,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js';
 import {manors} from './nest-manors.js';
 import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js';
@@ -288,6 +288,17 @@ const label=(state,key,free,left)=>{const q=skinOf(key);return q.name+(ready(sta
 // Doors stand before windows.
 const bySkin=(a,b)=>{const p=skinOf(a),q=skinOf(b),from=k=>k.manor?2:k.only?1:0;return !!q.door-!!p.door||from(p)-from(q)||byPrice(p,q)};
 export const swatches=(kind,{state,free,chosen,owned,left=plenty})=>'<div class="nsSwatches">'+skinCells.filter(key=>key[0]===kind&&(!owned||ready(state,key,free,left(key)))).sort(bySkin).map(key=>{const n=left(key);const fresh=!free&&newSkin(state,key);return '<button'+(fresh?' class="nsNew"':'')+' data-skin="'+key+'" aria-pressed="'+(key===chosen)+'" aria-label="'+label(state,key,free,n)+(fresh?', mới mở':'')+'">'+skinArt(key)+picked(key===chosen)+'<b>'+skinOf(key).name+'</b>'+(cost(state,key,free,n)||stockOf(key,free,n))+'</button>'}).join('')+'</div>';
+export function wallPicker(key,{state,free,left}){
+ const q=skinOf(key),n=left(key),locked=!free&&q.level>state.level&&!hasSkin(state,key);
+ const pick=walls.flatMap((p,i)=>{
+  if(i&&!glassWall(i))return [];
+  const k='w'+i;
+  return ['<button data-pane="'+k+'" aria-pressed="'+(key===k)+'">'+skinArt(k)+picked(key===k)+'<b>'+(i?p.name:'Tường thường')+'</b>'+cost(state,k,free,left(k))+'</button>']
+ }).join('');
+ const buy=count=>'<button class="go" data-panes="'+count+'">Mua '+count+' '+tag(priceFor(key,count))+'</button>';
+ const action=locked?'<button data-do="grow">Cấp '+q.level+'</button>':n===Infinity?'':bySquare(key)?buy(1)+buy(5):buy(1);
+ return {choices:'<div class="nsSwatches">'+pick+'</div>',bar:'<div class="nsBuy nsPaneBuy"><p>'+(n===Infinity?'Kéo để xây':locked?q.name:bySquare(key)?'Còn '+n+' mảng':'Mua một lần')+(key==='w0'?'':' · Kính hai mặt')+'</p>'+action+'</div>'}
+}
 export const parts=(kind,{state,free,chosen,left=plenty})=>'<div class="nsCards">'+(kind==='o'?'<button class="nsCard nsNoDoor" data-skin="o0" aria-pressed="'+(chosen==='o0')+'">'+icon('erase')+picked(chosen==='o0')+'<b>Gỡ cửa</b><small class="have">Tường trơn</small></button>':'')+buildCells.filter(key=>key[0]===kind).sort(bySkin).map(key=>{const n=left(key);const fresh=!free&&newSkin(state,key);return '<button class="nsCard'+(fresh?' nsNew':'')+'" data-skin="'+key+'" aria-pressed="'+(key===chosen)+'" aria-label="'+label(state,key,free,n)+(fresh?', mới mở':'')+'">'+part(key)+picked(key===chosen)+'<b>'+skinOf(key).name+'</b>'+(cost(state,key,free,n)||'<small class="have">'+(free?'Mượn':freeSkin(key)?'Miễn phí':key[0]==='o'?'Có '+n:'Đã có')+'</small>')+'</button>'}).join('')+'</div>';
 // Walls or floors, and how much one touch changes.
 const scopeNames={w:{one:'Từng mảng',line:'Cả bức',room:'Cả phòng',out:'Mặt ngoài',all:'Mọi phòng'},f:{one:'Từng ô',room:'Cả phòng',all:'Mọi phòng'}};

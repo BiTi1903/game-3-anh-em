@@ -2,7 +2,7 @@
 // a small picture. The plan, the score and the save never learn of it.
 import {openings} from './nest-data.js';
 import {edge,sidesOf,storey,tally} from './nest-rules.js';
-import {inWay,reach} from './nest-hands.js';
+import {inWay,reach,finishChanges} from './nest-hands.js';
 
 export function nestTrial(app){
  const {ui,tone,toast,find,scope,touched,paints,usable,done,side,hint,drawer}=app;
@@ -61,7 +61,7 @@ export function nestTrial(app){
  function tryOn(key,at){
   untry();
   const owned=usable(key),k=key[0],id=Number(key.slice(1)),f=ui.scene.view.f,undo=[];let wall=null;const set=(o,name,v)=>{if(o[name]===v)return;const was=o[name];undo.push(()=>{o[name]=was});o[name]=v};
-  let shows,look=null,how='',spots=[];
+  let shows,look=null,how='',spots=[],pieces=0;
   if(k==='r'){set(ui.home.roof,0,id);shows=['roof']}
   else if(k==='g'){set(ui.home,'ground',id);shows=['ground']}
   else if(k==='o'){
@@ -72,7 +72,9 @@ export function nestTrial(app){
    set(w,'o',id);shows=['walls','items'];look={x:w.d?w.x:w.x+.5,z:w.d?w.z+.5:w.z,dist:11}
   }else{
    how=scope[k];spots=at||[startAt(k)].filter(Boolean);if(!spots.length&&!['out','all'].includes(how)){toast(k==='w'?'Tầng này chưa có tường để xem thử.':'Tầng này chưa có sàn để xem thử.');return}
-   for(const spot of spots.length?spots:[null])for(const [o,n] of reach(ui.home,ui.level,k,how,spot))set(o,n,id);
+   const changes=finishChanges((spots.length?spots:[null]).flatMap(spot=>reach(ui.home,ui.level,k,how,spot)),k,id);
+   pieces=changes.length;
+   for(const [o,n,v,other,back] of changes){if(other)set(o,other,back);set(o,n,v)}
    shows=[k==='w'?'walls':'floors'];const room=how==='room'&&!at&&!owned&&roomInView(f);
    if(room){const n=room.cells.length,mid=i=>room.cells.reduce((sum,c)=>sum+c[i]+.5,0)/n;look={x:mid(0),z:mid(1),dist:12+Math.sqrt(n)*2}}
   }
@@ -80,7 +82,7 @@ export function nestTrial(app){
   const {x,z,dist}=ui.scene.goal,from={x,z,dist};if(look){look.dist=Math.min(dist,look.dist);Object.assign(ui.scene.goal,look)}
   // Shown without a finger: it counts as touched until the camera goes elsewhere.
   if(how&&!at&&spots[0])touched[k]={...spots[0],from:{x:ui.scene.goal.x,z:ui.scene.goal.z}};
-  ui.trial={key,wall,picked:!!at,undo,shows,look,from,scope:how,spots,count:undo.length,gain:ui.score?tally(ui.home,ui.level,ui.state).total-ui.score.total:0};ui.scene.refresh(...shows)
+  ui.trial={key,wall,picked:!!at,undo,shows,look,from,scope:how,spots,count:pieces||undo.length,gain:ui.score?tally(ui.home,ui.level,ui.state).total-ui.score.total:0};ui.scene.refresh(...shows)
  }
  // What is on show stays: it was just bought, or it already belongs to the home.
  function wearTrial(){ui.trial=null;done()}

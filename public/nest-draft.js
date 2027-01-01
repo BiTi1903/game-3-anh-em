@@ -1,7 +1,7 @@
 // What a finger changes in the building: rooms, walls, floors, doors and paint.
 import {items,openings} from './nest-data.js';
 import {cell,deckOnly,edge,lotOf,roomsOf,storey} from './nest-rules.js';
-import {canCarry,inWay,layFloor,layRoom,layWall,reach,span,sweep,upstairsFalls,wallRun,wipe} from './nest-hands.js';
+import {canCarry,inWay,layFloor,layRoom,layWall,reach,finishChanges,span,sweep,upstairsFalls,wallRun,wipe} from './nest-hands.js';
 import {floorBeside,freeWay,meetRoom,meetWall,openUp,pushWall,stretch} from './nest-joins.js';
 
 // Why a door or a window cannot go here, or '' when it can.
@@ -57,7 +57,11 @@ export function nestDraft(app){
     if(ui.tool==='deck'){if(!layDeck(f,area,rooms))return}
     else if(ui.tool==='room'){if(area.x2-area.x1<2||area.z2-area.z1<2){toast('Phòng cần rộng ít nhất 2 ô mỗi chiều.');return}layRoom(ui.home,f,area,{tile:tileFor(f,area),paper:0,face:outside()})}
     else if(ui.tool==='tile')layFloor(ui.home,f,area,tileFor(f,area,hold(first)));
-    else if(!layWall(ui.home,f,run,0))return;
+    else{
+     const key=ui.wallKey||'w0',needed=run.filter(p=>!ui.home.floors[f].walls.has(edge(...p))).length;
+     if(needed>app.left(key)){toast('Cần thêm '+(needed-app.left(key))+' mảng kính.');return}
+     if(!layWall(ui.home,f,run,Number(key.slice(1))))return
+    }
     built('barn',0,true)
    }}
  }
@@ -128,10 +132,10 @@ export function nestDraft(app){
    tone('tab',1);return false
   }
   untry();
-  const fresh=reach(ui.home,ui.level,k,how,spot).filter(([o,name])=>o[name]!==id);if(!fresh.length)return false;
+  const fresh=finishChanges(reach(ui.home,ui.level,k,how,spot),k,id);if(!fresh.length)return false;
   // More than there is: it is only put on show. What the finger did before stays.
   if(fresh.length>app.left(key)){done();tryOn(key,[spot]);tone('tab',1);return false}
-  for(const [o,name] of fresh)o[name]=id;
+  for(const [o,name,v,other,back] of fresh){if(other)o[other]=back;o[name]=v}
   ui.scene.refresh(k==='w'?'walls':'floors');return true
  }
  function hangDoor(e){

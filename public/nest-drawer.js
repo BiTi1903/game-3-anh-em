@@ -38,7 +38,11 @@ export function nestDrawer(app){
    else if(tool==='deck'){
     const f=ui.scene.view.f;
     html+='<p class="nsBuildTip">'+(f?'Kéo trên nóc T'+f+' để lát sân thượng.':'Bấm nút T1 bên trái để lên tầng trên trước.')+'</p>'+view.railRow(ui.home.rail)+(row&&'<div class="nsMissing">'+row+'</div>')
-   }else if(tool==='wall'||tool==='join')html+='<p class="nsBuildTip">'+view.hintOf(tool,ui.mouse)+'</p>'+(row&&'<div class="nsMissing">'+row+'</div>');
+   }else if(tool==='wall'){
+    const pane=view.wallPicker(ui.wallKey||'w0',{...s,left:app.left});
+    html+=list(kind,pane.choices)+pane.bar+(row&&'<div class="nsMissing">'+row+'</div>')
+   }
+   else if(tool==='join')html+='<p class="nsBuildTip">'+view.hintOf(tool,ui.mouse)+'</p>'+(row&&'<div class="nsMissing">'+row+'</div>');
    else{
     const options={...s,chosen,left:app.left};
     const choices=tool==='door'?view.parts('o',options):tool==='roof'?view.roofRow(ui.home.roof[1])+view.parts('r',options):view.swatches('g',options);

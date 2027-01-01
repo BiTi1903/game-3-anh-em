@@ -1,7 +1,7 @@
 import {openSky} from './nest-weather.js';
 import {allowed,isShare,mostAllowed,shareOf} from './nest-share.js';
 import {galas,paidGala,standAt} from './nest-galas.js';
-import {isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,squares,levels,jobs,shine,moving,cosy,rooms as roomKinds,rails} from './nest-data.js';
+import {glassWall,isStair,bridges,portals,items,walls,floors,roofs,roofColors,openings,grounds,skins,squares,levels,jobs,shine,moving,cosy,rooms as roomKinds,rails} from './nest-data.js';
 import {vipAllowed} from './nest-vip.js';
 import {fairLadder,isPrize} from './nest-ladder.js';
 import {findsOf,validFinds} from './nest-finds.js';
@@ -64,7 +64,8 @@ export function decode(plan,{level=levels.length,own,paid,counts}={}){
   for(let i=0;i+5<w.length;i+=6){
    const [x,z,d,a,b,o]=w.slice(i,i+6);
    if(![x,z].every(Number.isInteger)||d!==0&&d!==1||Math.abs(x)>lot.w/2||Math.abs(z)>lot.d/2||(d?z>=lot.d/2:x>=lot.w/2))continue;
-   setWall(home,f,x,z,d,{a:within('w',int(a,0,walls.length-1)),b:within('w',int(b,0,walls.length-1)),o:fitted(int(o,0,openings.length-1))})
+   const front=within('w',int(a,0,walls.length-1));
+   setWall(home,f,x,z,d,{a:front,b:a===b&&glassWall(a)?front:within('w',int(b,0,walls.length-1)),o:fitted(int(o,0,openings.length-1))})
   }
   for(let i=0;i+2<t.length;i+=3){const [x,z,id]=t.slice(i,i+3);if([x,z].every(Number.isInteger)&&inLot(lot,x,z))setTile(home,f,x,z,laid(int(id,0,floors.length-1)))}
  }
@@ -196,7 +197,7 @@ export function wearing(home,key){
  const id=Number(key.slice(1)),out=[];
  for(const q of home?.floors||[]){
   if(key[0]==='f'){for(const t of q.tiles.values())if(t.id===id)out.push([t,'id'])}
-  else for(const w of q.walls.values())for(const n of key[0]==='o'?['o']:['a','b'])if(w[n]===id)out.push([w,n])
+  else for(const w of q.walls.values())for(const n of key[0]==='o'?['o']:['a','b'])if(w[n]===id&&!(n==='b'&&w.a===id&&glassWall(id)))out.push([w,n])
  }
  return out
 }
@@ -217,8 +218,9 @@ export function trimToStock(state,home,was,whole=false){
  for(const k of over){
   const id=Number(k.slice(1)),plain=k[0]==='o'?openings.findIndex(q=>q&&!q.price&&!q.door===!openings[id].door):0;
   const fresh=wearing(home,k).filter(([o,n])=>placeOf(before,k,home.floors.findIndex((q,f)=>placeOf(home,k,f,o)===o),o)?.[n]!==id);
-  if(whole)for(const [o,n] of fresh)o[n]=plain;
-  for(const [o,n] of [...wearing(home,k).filter(p=>!fresh.some(q=>q[0]===p[0]&&q[1]===p[1])),...fresh].reverse()){if(leftOf(state,home,k)>=0)break;if(o[n]===id)o[n]=plain}
+  const remove=(o,n)=>{if(k[0]==='w'&&glassWall(id)&&o.a===o.b)o.a=o.b=plain;else o[n]=plain};
+  if(whole)for(const [o,n] of fresh)remove(o,n);
+  for(const [o,n] of [...wearing(home,k).filter(p=>!fresh.some(q=>q[0]===p[0]&&q[1]===p[1])),...fresh].reverse()){if(leftOf(state,home,k)>=0)break;if(o[n]===id)remove(o,n)}
  }
  return over
 }

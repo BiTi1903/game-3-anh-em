@@ -2,6 +2,10 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 01/01/2027 · Vách kính (main)
+
+Xây tường kính hai mặt theo mét, thêm bốn mẫu homestay. Vách cũ vẫn giữ dữ liệu gốc. Chưa thử trên điện thoại thật.
+
 ## 01/01/2027 · Android Plus (trực tiếp trên main)
 
 Bản thử cài riêng với tài nguyên có sẵn, đối chiếu mã từng tệp theo bản web. Giữ nguyên APK 3.5.1. Chưa đo trên thiết bị thật.

@@ -394,3 +394,21 @@ test('What a starter home brings later is free for those who live there already'
   assert.equal(validNest(now,was),0);const two=copy(now);two.nest.own[id]=pack.own[id]+1;assert.equal(validNest(two,was),items[id].price)
  }
 });
+
+test('Each two-sided pane uses one unit through save, reload and repaint',async()=>{
+ const R=await import('../public/nest-rules.js'),{finishChanges}=await import('../public/nest-hands.js');
+ const {clear}=await import('../public/nest-manor-skins.js');
+ for(const [id,p] of walls.entries()){
+  assert.equal(!!p.glass,clear.has(p.pattern));
+  if(!p.glass)continue;
+  const h=R.emptyHome(),key='w'+id;
+  R.setWall(h,0,0,0,0,{a:id,b:id,o:1});
+  const plan=R.encode(h);
+  assert.equal(R.usedIn(plan)[key],1);
+  const copy=R.decode(plan,{counts:{[key]:1}}),w=[...copy.floors[0].walls.values()][0];
+  assert.deepEqual([w.a,w.b,w.o],[id,id,1]);
+  assert.equal(R.wearing(copy,key).length,1);
+  assert.deepEqual(finishChanges([[w,'b']],'w',1),[[w,'b',1,'a',0]]);
+  assert.equal(finishChanges([[w,'a'],[w,'b']],'w',id).length,0)
+ }
+});

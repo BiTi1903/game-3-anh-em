@@ -1,5 +1,5 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels,portals,bridges} from './nest-data.js';
+import {glassWall,items,levels,portals,bridges} from './nest-data.js';
 import {galas} from './nest-galas.js';
 import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js';
 import {judge} from './nest-orders.js';
@@ -162,6 +162,14 @@ export function nestTaps(app){
   if(d.place){placeRare(d.place);return}
   if(d.tool){handTool(d.tool);return}
   if(d.roof!==undefined){const shown=ui.trial?.key;untry();ui.home.roof=[ui.home.roof[0],Number(d.roof)];ui.scene.refresh('roof');tone('mix');done();if(shown)tryOn(shown);drawer();return}
+  if(ui.mode==='build'&&ui.tool==='wall'){
+   if(d.pane){ui.wallKey=d.pane;tone('tab',1);drawer();return}
+   if(d.panes){
+    const key=ui.wallKey,n=Number(d.panes),q=key&&view.skinOf(key);
+    if(!mine()||!q||!glassWall(Number(key.slice(1)))||app.left(key)===Infinity||q.level>ui.state.level||!(n===1||n===5&&bySquare(key))||!pay(view.priceFor(key,n)))return;
+    gainSkin(ui.state,key,n);tone('buy');keep(true);count();bar();drawer();return
+   }
+  }
   if(d.skin){
    const k=d.skin[0],off=ui.trial?.key===d.skin;tone('tab',1);
    if(d.skin==='o0'){untry();ui.skin.o='o0';drawer();toast('Chạm cửa hoặc cửa sổ muốn gỡ.');return}

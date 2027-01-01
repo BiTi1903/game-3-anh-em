@@ -1494,6 +1494,27 @@ for(const [width,height,pattern] of [[390,844,'clearpane'],[844,390,'lodge']])te
  await press(p,'[data-do=buySkin]');await still(p);
  const after=await saved(p);
  assert.ok(after.nest.skins.includes(key));assert.ok(!after.nest.manors?.length);
- assert.ok(after.nest.plan.f[0].w.some((v,i)=>i%6>=3&&i%6<=4&&v===id));
+ assert.ok(after.nest.plan.f[0].w.some((v,i)=>i%6===3&&v===id&&after.nest.plan.f[0].w[i+1]===id));
  assert.ok(after.coins<90000);assert.deepEqual(await faults(p),[])
+});
+
+test('Build a glass wall directly, both faces for one panel per metre',async t=>{
+ const p=await open(t,{width:844,height:390},{coins:900,nest:{start:0,day:'x'}});
+ const id=walls.findIndex(w=>w.pattern==='cabin'),key='w'+id;
+ await press(p,'[data-mode=build]');await press(p,'[data-tab=wall]');await still(p);
+ await press(p,'[data-pane='+key+']');await snap(p,'glass-shop');
+ await press(p,'[data-panes="5"]');await still(p);
+ await drag(p,await at(p,-5,0,2),await at(p,-2,0,2));await still(p);await snap(p,'glass-built');
+ const save=await saved(p),w=save.nest.plan.f[0].w;
+ assert.equal(save.nest.counts[key],5);
+ assert.equal(save.coins,900-5*unitOf(key));
+ assert.ok(w.some((a,i)=>i%6===3&&a===id&&w[i+1]===id));assert.deepEqual(await faults(p),[])
+});
+
+test('Glass shelf fits a small portrait screen',async t=>{
+ const p=await open(t,{width:320,height:568},{coins:900,nest:{start:0,day:'x'}});
+ await press(p,'[data-mode=build]');await press(p,'[data-tab=wall]');await still(p);
+ await press(p,'[data-pane=w'+walls.findIndex(w=>w.pattern==='lodge')+']');await still(p);
+ await snap(p,'glass-small');assert.deepEqual(await faults(p),[]);
+ await press(p,'[data-panes="1"]');await still(p);assert.ok((await saved(p)).coins<900)
 });

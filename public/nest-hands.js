@@ -1,4 +1,4 @@
-import {isStair,levelForFloor,levelForStorey,items,openings,rideSpeed} from './nest-data.js';
+import {glassWall,isStair,levelForFloor,levelForStorey,items,openings,rideSpeed} from './nest-data.js';
 import {isRow,join} from './nest-rows.js';
 import {beyond,holds,inside,isDrape,keepOn,outside,placesOf,under} from './nest-tops.js';
 import {kindAt,storePieces,sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey,stairCells,stairStep,shortFloor} from './nest-rules.js';
@@ -366,6 +366,23 @@ export const scopes={w:['one','line','room','out','all'],f:['one','room','all']}
 const beside=(area,w,s)=>{const [x,z]=s==='b'?[w.x,w.z]:w.d?[w.x-1,w.z]:[w.x,w.z-1],room=area.at(x+.5,z+.5);return room?.inside?room:null};
 // What a touch at `spot` ({f, o: a wall or a square of floor, n: 'a', 'b' or 'id'})
 // changes, as pairs of a thing and the name of its side.
+// Apply glass as a single structural panel. Switching back to paint restores
+// a plain opposite face, without destroying wallpaper on unrelated walls.
+export function finishChanges(targets,k,id){
+ const changes=[],seen=new Set(),both=new Map();
+ if(k==='w'&&!glassWall(id))for(const [o,n] of targets)both.set(o,(both.get(o)||0)|(n==='a'?1:2));
+ for(const [o,n] of targets){
+  if(k==='w'&&glassWall(id)){
+   if(seen.has(o))continue;
+   seen.add(o);
+   if(o.a!==id||o.b!==id)changes.push([o,'a',id,'b',id]);
+  }else{
+   const other=n==='a'?'b':'a',replace=k==='w'&&both.get(o)!==3&&glassWall(o[other]);
+   if(o[n]!==id||replace)changes.push(replace?[o,n,id,other,0]:[o,n,id])
+  }
+ }
+ return changes
+}
 export function reach(home,level,kind,scope,spot){
  const lot=lotOf(level),floors=home.floors.slice(0,lot.floors).map((q,f)=>({q,f})),area=f=>roomsOf(home,f,lot);
  if(scope==='one')return [[spot.o,spot.n]];
