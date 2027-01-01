@@ -1031,7 +1031,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // A photo without a graphics chip: larger than the picture on the screen, with the night
  // and the weather that lie over it there.
  function still(scale){
-  resize();gather();const usual=Math.min(1.4,Math.sqrt(150000/(W*H))),k=Math.min(scale,Math.sqrt(480000/(W*H)));
+  resize();gather();const usual=Math.min(1.4,Math.sqrt(150000/(W*H))),k=Math.min(scale,Math.sqrt(660000/(W*H)));
   renderer.setSize(W,H,false,k/usual);renderer.render(scene,camera);
   const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;const pen=out.getContext('2d');pen.drawImage(canvas,0,0);air.print(pen,out.width,out.height);
   fit(2,2);W=0;dirty=3;return out

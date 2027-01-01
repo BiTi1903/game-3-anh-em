@@ -19,8 +19,8 @@ public static class Pics
     public static void Show(VisualElement e, string file, float w, float h, int across = 1, int down = 1, int at = 0, bool fill = false)
     {
         if (file != null && file.StartsWith("live:")) { Watch(e, file.Substring(5)); return; }
-        int W = Mathf.Max(1, Mathf.RoundToInt(w * Skin.ratio)), H = Mathf.Max(1, Mathf.RoundToInt(h * Skin.ratio)); file ??= ""; string key = $"{(file.Length > 200 ? file.Length + "/" + file.GetHashCode() : file)}|{W}|{H}|{at}|{fill}";
-        if (Equals(e.userData, key)) return; e.userData = key; if (string.IsNullOrEmpty(file)) { e.style.backgroundImage = StyleKeyword.None; return; }
+        int W = Mathf.Max(1, Mathf.RoundToInt(w * Skin.ratio)), H = Mathf.Max(1, Mathf.RoundToInt(h * Skin.ratio)); file ??= ""; string key = $"{(file.Length > 200 ? file.Length + "/" + file.GetHashCode() : file)}|{W}|{H}|{across}|{down}|{at}|{fill}";
+        if (Equals(e.userData, key)) return; Change(e, key); if (string.IsNullOrEmpty(file)) { e.style.backgroundImage = StyleKeyword.None; return; }
         if (all.TryGetValue(key, out One o)) { o.used = ++clock; if (o.shown != null) e.style.backgroundImage = Background.FromTexture2D(o.shown); else o.waits.Add(e); return; }
         all[key] = o = new One { used = ++clock }; o.waits.Add(e); byte[] own = file.StartsWith("own:") ? Resources.Load<TextAsset>("Ui/" + file.Substring(4)).bytes : null; Interlocked.Increment(ref busy);
         Task.Run(() =>
@@ -34,7 +34,7 @@ public static class Pics
     /** The piece of a file that the page shows as a background: `bw`, `bh` is how large the whole lies there (0: as its shape wants), then where. */
     public static void Piece(VisualElement e, string file, float w, float h, float bw, float bh, float px, float xx, float py, float xy)
     {
-        int W = Mathf.Max(1, Mathf.RoundToInt(w * Skin.ratio)), H = Mathf.Max(1, Mathf.RoundToInt(h * Skin.ratio)); string key = $"{(file.Length > 200 ? file.Length + "/" + file.GetHashCode() : file)}|{W}|{H}|{bw:0.#}|{bh:0.#}|{px:0.####}|{xx:0.#}|{py:0.####}|{xy:0.#}"; if (Equals(e.userData, key)) return; e.userData = key;
+        int W = Mathf.Max(1, Mathf.RoundToInt(w * Skin.ratio)), H = Mathf.Max(1, Mathf.RoundToInt(h * Skin.ratio)); string key = $"{(file.Length > 200 ? file.Length + "/" + file.GetHashCode() : file)}|{W}|{H}|{bw:0.#}|{bh:0.#}|{px:0.####}|{xx:0.#}|{py:0.####}|{xy:0.#}"; if (Equals(e.userData, key)) return; Change(e, key);
         if (all.TryGetValue(key, out One o)) { o.used = ++clock; if (o.shown != null) e.style.backgroundImage = Background.FromTexture2D(o.shown); else o.waits.Add(e); return; }
         all[key] = o = new One { used = ++clock }; o.waits.Add(e); Interlocked.Increment(ref busy);
         Task.Run(() =>
@@ -57,18 +57,51 @@ public static class Pics
         ready.Enqueue(() => { if (dots == null || !all.TryGetValue(key, out One now) || now != o) return; o.shown = Skin.Texture(dots, W, H); foreach (VisualElement v in o.waits) if (Equals(v.userData, key)) { v.style.backgroundImage = Background.FromTexture2D(o.shown); v.AddToClassList("seen"); } o.waits.Clear(); }); Interlocked.Decrement(ref busy);
     }
     // Pictures the page draws itself: a small portrait, a piece of clothing. They come one by one, whenever one is ready.
-    sealed class Drawn { public Texture2D shown; public byte[] dots; public int w, h; public readonly List<VisualElement> on = new List<VisualElement>(); }
+    sealed class Drawn { public Texture2D shown; public byte[] dots; public int w, h; public readonly HashSet<VisualElement> on = new HashSet<VisualElement>(); }
     static readonly Dictionary<string, Drawn> drawn = new Dictionary<string, Drawn>();
     /** From any thread: the dots as the page has them, the first row on top. */
     public static void Live(string key, int w, int h, byte[] dots)
     {
         int n = w * 4; var t = new byte[dots.Length]; for (int y = 0; y < h; y++) Buffer.BlockCopy(dots, y * n, t, (h - 1 - y) * n, n); for (int i = 3; i < t.Length; i += 4) { int s = t[i]; if (s > 0 && s < 255) for (int k = i - 3; k < i; k++) t[k] = (byte)Math.Min(255, (t[k] * 255 + s / 2) / s); }
-        ready.Enqueue(() => { if (!drawn.TryGetValue(key, out Drawn d)) drawn[key] = d = new Drawn(); Texture2D was = d.shown; d.shown = Skin.Texture(t, w, h); d.on.RemoveAll(e => e.panel == null || !Equals(e.userData, "live:" + key)); foreach (VisualElement e in d.on) Put(e, d.shown); if (was != null) Painter.Toss(was); });
+        ready.Enqueue(() => { if (!drawn.TryGetValue(key, out Drawn d)) drawn[key] = d = new Drawn(); Texture2D was = d.shown; d.shown = Skin.Texture(t, w, h); foreach (VisualElement e in d.on) Put(e, d.shown); if (was != null) Painter.Toss(was); });
     }
     static void Put(VisualElement e, Texture2D t) { e.style.backgroundImage = Background.FromTexture2D(t); e.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain); e.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Center); e.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Center); e.style.backgroundRepeat = new BackgroundRepeat(Repeat.NoRepeat, Repeat.NoRepeat); e.AddToClassList("seen"); }
+    // A whole list can be built before it has a panel. Bind on attachment so even
+    // the first copies of a repeated icon receive the most recent texture.
+    static void Change(VisualElement e, string next)
+    {
+        if (e.userData is string old && old.StartsWith("live:"))
+        {
+            if (drawn.TryGetValue(old.Substring(5), out Drawn d)) d.on.Remove(e);
+            e.UnregisterCallback<AttachToPanelEvent>(Attached);
+            e.UnregisterCallback<DetachFromPanelEvent>(Detached);
+            e.RemoveFromClassList("seen");
+        }
+        e.userData = next;
+        e.style.backgroundImage = StyleKeyword.None;
+    }
+    static void Attached(AttachToPanelEvent evt)
+    {
+        if (evt.target is VisualElement e && e.userData is string id && id.StartsWith("live:")) Bind(e, id.Substring(5));
+    }
+    static void Detached(DetachFromPanelEvent evt)
+    {
+        if (evt.target is VisualElement e && e.userData is string id && id.StartsWith("live:") &&
+            drawn.TryGetValue(id.Substring(5), out Drawn d)) d.on.Remove(e);
+    }
+    static void Bind(VisualElement e, string key)
+    {
+        if (!drawn.TryGetValue(key, out Drawn d)) drawn[key] = d = new Drawn();
+        d.on.Add(e);
+        if (d.shown != null) Put(e, d.shown);
+    }
     static void Watch(VisualElement e, string key)
     {
-        if (Equals(e.userData, "live:" + key)) return; e.userData = "live:" + key; if (!drawn.TryGetValue(key, out Drawn d)) drawn[key] = d = new Drawn(); if (d.on.Count > 8) d.on.RemoveAll(o => o.panel == null); d.on.Add(e); if (d.shown != null) Put(e, d.shown); else e.style.backgroundImage = StyleKeyword.None;
+        if (Equals(e.userData, "live:" + key)) return;
+        Change(e, "live:" + key);
+        e.RegisterCallback<AttachToPanelEvent>(Attached);
+        e.RegisterCallback<DetachFromPanelEvent>(Detached);
+        if (e.panel != null) Bind(e, key);
     }
     /** Lets go of the drawn pictures whose name begins so: their screen is gone. */
     public static void Drop(string begins) { var gone = new List<string>(); foreach (string k in drawn.Keys) if (k.StartsWith(begins)) gone.Add(k); foreach (string k in gone) { if (drawn[k].shown != null) Painter.Toss(drawn[k].shown); drawn.Remove(k); } }

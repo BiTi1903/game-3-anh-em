@@ -172,6 +172,14 @@ export function plush(material){
  return material
 }
 
+// Skin, hair and plain cloth of the characters in the Unity app: a soft edge in the colour of the thing itself.
+export function supple(material){
+ material.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',
+   'outgoingLight+=(diffuseColor.rgb*.38+.035)*pow(1.-saturate(dot(normal,geometryViewDir)),2.6);\n#include <opaque_fragment>')
+ };
+ return material
+}
 // Woven cloth, hair and pelts brighten towards the edge in their own tint. This
 // stands in for a physically based sheen at a fraction of the shader.
 export function satin(material,color,amount){

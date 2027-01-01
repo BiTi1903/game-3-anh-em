@@ -1,7 +1,7 @@
 // The dressing room of the Unity app (unity/Assets/Ui/Dress.cs). doll.js goes on choosing, pricing and paying; this file
 // shows what its panel says and presses its unseen buttons.
 import {cover,holdSheet,laySheet,native,screen,sign,snap} from './unity-ui.js';
-import {lookup,sheets} from './wardrobe-thumbs.js';
+import {lookup,sheets,wardrobeSheet} from './wardrobe-thumbs.js';
 import {money} from './format.js';
 
 const parts={c:'#categories10',t:'#types10',i:'#swatch10',b:'.wardBuy',m:'.mirror'};
@@ -55,7 +55,7 @@ export function nativeDress(modal,now){
    const at=cells?.cells.get(slot)?.get(+b.dataset.opt),whole=words(b.querySelector('span:not(.noItem)'));
    return {key:key('i',b),text:says&&whole.endsWith(says)?whole.slice(0,-says.length).trim():whole,sub:says,coin:state==='sale'&&/\d/.test(says),shut:b.classList.contains('lockedItem')&&state==='locked',
     own:!!small?.querySelector('.hanger')||says==='Đã có',worn:b.classList.contains('worn')&&!!says,like:b.classList.contains('likedPiece'),none:!canvas&&!ink,
-    ...ink?{paint:ink.getAttribute('style').slice(11)}:canvas?at==null?{pic:piece(canvas)}:{pic:'art/fitting-'+hero+'-'+sheet+'.webp',at,rows:cells.rows}:{}}
+    ...ink?{paint:ink.getAttribute('style').slice(11)}:canvas?at==null?{pic:piece(canvas)}:{pic:wardrobeSheet(hero+'-'+sheet,true),at,rows:cells.rows}:{}}
   });
   const list=JSON.stringify(things);
   // Another kind of thing: the shelf begins at what is chosen.

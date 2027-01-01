@@ -7,11 +7,18 @@ const words=loading.querySelector('strong'),hello=words.textContent;
 let at=8,until=23,began=Date.now();
 // The Unity app shows the same words and the same bar on a screen of its own.
 const splash=native&&screen('loading');
-function mirror(){if(splash)loading.hidden?splash.hide():splash.show({at:Math.round(at)/100,say:words.textContent})}
+let last=-1,caption;
+function mirror(){
+ if(loading.hidden){last=-1;if(splash)splash.hide();return}
+ const value=Math.round(at),say=words.textContent;
+ if(last===value&&caption===say)return;
+ last=value;caption=say;
+ track.setAttribute('aria-valuenow',value);
+ if(splash)splash.show({at:value/100,say})
+}
 function progress(n,next=n){
  if(loading.hidden){loading.hidden=false;began=Date.now();words.textContent=hello}
  at=Math.max(at,n);until=next;
- track.setAttribute('aria-valuenow',n);
  track.style.setProperty('--ready',at+'%');
  if(native&&n<90)laySheet(loading);
  mirror()
@@ -22,7 +29,7 @@ const creep=setInterval(()=>{
  if(document.querySelector('dialog[open]')){began=Date.now();return}
  at+=(until-at)*.035;
  track.style.setProperty('--ready',at.toFixed(1)+'%');
- if(Date.now()-began>9000&&words.textContent===hello)words.textContent='Mạng đang chậm, game vẫn đang tải…';
+ if(Date.now()-began>9000&&words.textContent===hello)words.textContent='Đang chuẩn bị đảo, chờ thêm chút nhé…';
  mirror()
 },250);
 try{
@@ -39,6 +46,7 @@ try{
   requestAnimationFrame(()=>requestAnimationFrame(()=>loading.remove()))
  })
 }catch(error){
+ clearInterval(creep);loading.hidden=true;mirror();
  console.error(error);
  const dialog=document.createElement('dialog');
  dialog.dataset.hold='';
