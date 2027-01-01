@@ -531,7 +531,15 @@ public sealed class Painter
     bool inside;
 
     // How far the eye sees at each dot of the picture that was just drawn, and how polished that place is: see Rich.cs.
-    int pass; static readonly int polish = Id("polish");
+    int pass; static readonly int polish = Id("polish"), snowDeep = Id("snowDeep"), snowBox = Id("snowBox"), snowRows = Id("snowRows"), snowRoof = Id("snowRoof");
+    // Snow on a floor takes its mirror away, see the second pass of Shade.shader. Furniture keeps what it has.
+    void Snow(Thing t, Look l)
+    {
+        float Of(string name) => l.values.TryGetValue(name, out Value v) && v.of != null ? v.of[0] : 0;
+        float deep = Of("airCover"); Texture roof = deep > 0 && l.values.TryGetValue("roofMap", out Value map) ? TextureOf(map.picture) : null;
+        if (roof == null || !l.values.TryGetValue("lampBox", out Value box) || box.of == null || box.of.Length < 4 || Of("lampStorey") <= 0) { t.block.SetFloat(snowDeep, 0); return; }
+        t.block.SetFloat(snowDeep, deep); t.block.SetVector(snowBox, new Vector4(box.of[0], box.of[1], box.of[2], box.of[3])); t.block.SetVector(snowRows, new Vector4(Of("lampRows"), Of("lampStorey"))); t.block.SetTexture(snowRoof, roof);
+    }
     public void Near(CommandBuffer c, in Frame f, RenderTargetIdentifier to, int w, int h)
     {
         c.SetRenderTarget(to, RenderBufferLoadAction.DontCare, RenderBufferStoreAction.Store, RenderBufferLoadAction.DontCare, RenderBufferStoreAction.DontCare); c.SetViewport(new Rect(0, 0, w, h)); c.ClearRenderTarget(true, true, new Color(1000, 0, 0, 0));
@@ -542,12 +550,12 @@ public sealed class Painter
             if (t.kind == 6)
             {
                 if (!l.values.TryGetValue("batchingTexture", out Value places)) continue; Texture at = TextureOf(places.picture); if (at == null) continue; if (turnedOver != !top) c.SetInvertCulling(turnedOver = !top);
-                t.block.SetTexture(batches, at); t.block.SetFloat(polish, -1); Issue(c, t, (Store)all[t.shape], ShadeLook(l, 6, true), 0); continue;
+                t.block.SetTexture(batches, at); t.block.SetFloat(polish, -1); t.block.SetFloat(snowDeep, 0); Issue(c, t, (Store)all[t.shape], ShadeLook(l, 6, true), 0); continue;
             }
             if (turnedOver != (!top != t.mirrored)) c.SetInvertCulling(turnedOver = !top != t.mirrored);
             int way = (l.values.ContainsKey("boneTexture") ? 1 : t.kind == 1 ? 2 : 0) * 2 + (l.cut > 0 && l.mask != 0 ? 1 : 0);
             // A shape may say for each corner how rough it is. If neither does, nothing is polished.
-            t.block.SetFloat(polish, j.shape.lists.ContainsKey("surf") ? -1 : l.values.TryGetValue("roughness", out Value v) && v.of != null ? 1 - v.of[0] : 0);
+            t.block.SetFloat(polish, j.shape.lists.ContainsKey("surf") ? -1 : l.values.TryGetValue("roughness", out Value v) && v.of != null ? 1 - v.of[0] : 0); Snow(t, l);
             Issue(c, t, j.shape, ShadeLook(l, way, true), shades[way] ??= ShadeWay(way), j.start, j.many);
         }
         pass = 0; c.SetInvertCulling(false);

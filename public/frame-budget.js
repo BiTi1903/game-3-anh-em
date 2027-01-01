@@ -110,3 +110,16 @@ export function frameBudget({max=60,initial=60,initialScale=1,software=0,brisk=0
   get strained(){return !software&&fps<=30&&max>30},
   get scale(){return scale},get eased(){return eased},get fps(){return fps}}
 }
+// Floor mirrors go first when a phone is late, and a floor that loses and regains them over and
+// over is worse than one without. They fade instead of jumping and come back once. After a
+// second loss they stay away until the home is entered again. `most`: how many layers there are.
+// Only the best level, with three, has mirrors in the first of them.
+export function steadyMirrors(most){
+ let gone=false,losses=0,near=1;
+ return (eased,dt)=>{
+  if(most<3)return {step:eased,near:1};
+  if(eased>0&&!gone){gone=true;losses++}else if(!eased&&gone&&losses<2)gone=false;
+  near=Math.min(1,Math.max(0,near+(gone?-dt:dt)*2));
+  return {step:gone&&!near?Math.max(1,eased):0,near}
+ }
+}
