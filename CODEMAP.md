@@ -27,7 +27,7 @@ Trang admin, số chỉnh được, cấu hình công khai, sửa hồ sơ ngư�
 
 ### [Nhân vật, cấp và nhiệm vụ](docs/modules/character.md)
 Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và thứ tự mở tính năng.
-`avatar-detail.js`, `avatar-stage.js` ~700, `battle-rewards.js`, `chef-clothes.js`, `chef-costumes.js`, `chef-eyes.js`, `chef-face.js`, `chef-hats.js`, `chef-head.js`, `chef-limbs.js`, `chef-look.js`, `chef-poses.js`, `chef-rig.js`, `chef.js`, `creator.js`, `experience.js`, `figure.js`, `growth.js`, `hands.js`, `journey.css`, `journey.js`, `locomotion.js`, `mission-panel.js`, `model-colors.js`, `model-pets.js`, `model-props.js`, `model-shapes.js`, `model-surfaces.js`, `models.js`, `player.js`, `profile.js` ~600, `rounded.js`, `sculpt-data.js`, `sculpt.js`, `shop-numbers.js`, `skin.js`, `stage-aura.js`, `scripts/blender_mesh.py`, `scripts/sculpt.py`
+`avatar-detail.js`, `avatar-stage.js` ~700, `battle-rewards.js`, `chef-clothes.js`, `chef-costumes.js`, `chef-eyes.js`, `chef-face.js`, `chef-hair.js`, `chef-hats.js`, `chef-head.js`, `chef-limbs.js`, `chef-look.js`, `chef-poses.js`, `chef-rig.js`, `chef-visage.js`, `chef.js`, `creator.js`, `experience.js`, `figure.js`, `growth.js`, `hands.js`, `journey.css`, `journey.js`, `locomotion.js`, `mission-panel.js`, `model-colors.js`, `model-pets.js`, `model-props.js`, `model-shapes.js`, `model-surfaces.js`, `models.js`, `player.js`, `profile.js` ~600, `rounded.js`, `sculpt-data.js`, `sculpt.js`, `shop-numbers.js`, `skin.js`, `stage-aura.js`, `scripts/blender_mesh.py`, `scripts/sculpt.py`
 
 ### [Chat, bạn bè và thoại](docs/modules/chat.md)
 Chat sảnh, chat Tổ Ấm, chat phòng, sticker, danh sách bạn, lời mời và nói chuyện trong phòng.
@@ -43,7 +43,7 @@ Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm b�
 
 ### [Thời trang](docs/modules/fashion.md)
 Tủ đồ, gương thử, cửa hàng quần áo, bộ sưu tập và cách dựng từng bộ trên nhân vật.
-`atelier.js`, `closet.js`, `collection.js`, `couture.js`, `doll.js` ~600, `fabric.js`, `fashion-scenes.js`, `festival.js` ~500, `finery.js` ~500, `fitting.css`, `gala.js`, `garment-colors.js`, `gem-cut.js`, `legends.js`, `moon-fashion.js`, `outfit-sets.js`, `purchase.js`, `refresh.css`, `runway.js`, `skyline.css`, `slot-rail.js`, `sparkle.js`, `swimwear.js` ~500, `tailoring.js`, `unlocks.js`, `voyage.js`, `wardrobe-thumbs.js`, `wardrobe.js`, `wedding.js`, `scripts/pack-fabrics.py`, `scripts/wardrobe-atlas.mjs`
+`atelier.js`, `closet.js`, `collection.js`, `couture.js`, `doll.js` ~600, `fabric.js`, `fashion-scenes.js`, `festival.js` ~500, `finery.js` ~500, `fitting.css`, `gala.js`, `garment-colors.js`, `gem-cut.js`, `legends.js`, `moon-fashion.js`, `outfit-sets.js`, `purchase.js`, `refresh.css`, `runway.js`, `skyline.css`, `slot-rail.js`, `sparkle.js`, `swimwear.js` ~500, `tailoring.js`, `unlocks.js`, `voyage.js`, `wardrobe-thumbs.js`, `wardrobe.js`, `wedding.js`, `scripts/pack-fabrics.py`, `scripts/wardrobe-app-atlas.mjs`, `scripts/wardrobe-atlas.mjs`
 
 ### [Đảo San Hô (nuôi cá)](docs/modules/fish.md)
 Bể cá 3D: mua, cho ăn, lai, tiến hóa, lặn, trang trí, ngọc và sổ cá.
@@ -96,4 +96,8 @@ Lệnh chạy, bản build, cơ sở dữ liệu, GitHub Actions, script vẽ �
 ### [Âm thanh](docs/modules/sound.md)
 Tiếng nút, tương tác, giọng Pet, tiếng nền và nhạc.
 `score.js`, `sound-bank.js`, `sound-chance.js`, `sound-cues.js`, `sound-keys-list.js`, `sound-keys.js`, `sound-list.js`, `sound-scene.js`, `sound.js`, `scripts/sound/air.py`, `scripts/sound/cars.py`, `scripts/sound/fetch.py`, `scripts/sound/fx.py`, `scripts/sound/guard.py`, `scripts/sound/horns.py`, `scripts/sound/keys.py`, `scripts/sound/more.py`, `scripts/sound/pack.py`, `scripts/sound/pets.py`, `scripts/sound/sfx.py`, `scripts/sound/song.py`, `scripts/sound/tune.py`, `scripts/sound/wild.py`
+
+### [Mô hình Unity gốc](docs/modules/unity-kit.md)
+Mô hình 3D đóng sẵn trong app Unity thành mesh, thay cho tam giác dựng bằng JavaScript rồi gửi sang. Bản web không dùng. Cảnh đầu tiên là sảnh.
+`lobby-world.js`, `scripts/kit/bake.py`, `scripts/kit/lobby.py` ~600, `scripts/kit/shapes.py` ~300
 <!-- hết bản đồ -->

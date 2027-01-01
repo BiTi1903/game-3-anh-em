@@ -318,3 +318,10 @@ body.compactLobby #lobby :is(#onlineBar,#brand){visibility:hidden}
 }
 /* The Unity app has no games in the lobby, see site.js. */
 .inUnity #lobby :is(#map,#play,#party){display:none!important}
+
+/* In the Unity app the lobby is a place in 3D (lobby-world.js) on a canvas behind everything. The painted ground and
+   the pictures of the three islands step aside; the pictures keep their size, which says where the islands stand. */
+#lobbyWorld{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+body #lobby.world3d:not([data-scenery]){background:#6a58c9}
+#lobby.world3d:not([data-scenery]) #stage #base,#lobby.world3d:not([data-scenery]) :is(#isles,#nest,#greenhouse)>img{visibility:hidden}
+body #lobby.world3d:not([data-scenery]) #stage::before{content:none}

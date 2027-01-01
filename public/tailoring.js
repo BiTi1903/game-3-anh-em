@@ -30,10 +30,46 @@ export function surface(rows,segments,folds=0,woven=false){
  }
  return geometry
 }
-export function tailoring({compact,geo,mesh,bar,ball,box}){
+// In the Unity app every seam curves from ring to ring. Turned hems, which lie close together, keep their edge.
+function smooth(rows){
+ const full=rows.map(r=>[r[0],r[1],r[2]??r[1],r[3]||0,r[4]||0]),n=full.length;if(n<3)return full;
+ const gap=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),out=[full[0]];
+ const slope=(i,k)=>{
+  if(!i||i===n-1)return 0;
+  const h0=gap(full[i],full[i-1])||1e-6,h1=gap(full[i+1],full[i])||1e-6,d0=(full[i][k]-full[i-1][k])/h0,d1=(full[i+1][k]-full[i][k])/h1;
+  // No seam may bulge past the rings that give its size.
+  return d0*d1<=0?0:2*d0*d1/(d0+d1)
+ };
+ for(let i=0;i<n-1;i++){
+  const a=full[i],b=full[i+1],h=gap(a,b),steps=h>.035?Math.min(5,Math.ceil(h/.03)):1;
+  for(let s=1;s<=steps;s++){
+   const t=s/steps,t2=t*t,t3=t2*t;
+   out.push(a.map((v,k)=>{const m0=i?slope(i,k):(b[k]-v)/(h||1),m1=i<n-2?slope(i+1,k):(b[k]-v)/(h||1);return (2*t3-3*t2+1)*v+(t3-2*t2+t)*h*m0+(3*t2-2*t3)*b[k]+(t3-t2)*h*m1}))
+  }
+ }
+ return out
+}
+// Plain cloth is painted a little darker in its folds and where it meets the waist.
+function shaded(g,rows,segments,folds,c){
+ const base=new T.Color(c),n=g.attributes.position.count,tint=new Float32Array(n*3),q=new T.Color(),low=rows[0][0],high=rows.at(-1)[0];
+ const shadow=base.clone().multiply(new T.Color(.62,.54,.70));
+ for(let i=0;i<n;i++){
+  const [y,,,,depth]=rows[i/segments|0],f=(y-low)/(high-low||1),valley=folds?(1-Math.cos(folds*(i%segments)*2*Math.PI/segments))/2*Math.min(1,depth/.012):0;
+  q.copy(base).lerp(shadow,Math.min(1,.62*valley+.34*Math.max(0,(f-.72)/.28)));q.toArray(tint,i*3)
+ }
+ g.setAttribute('color',new T.BufferAttribute(tint,3));return g
+}
+export function tailoring({fine,detail,batchLook,compact,geo,mesh,bar,ball,box}){
+ const close=fine&&!!detail?.fine;
  function sew(p,c,rows,folds=0){
   const n=folds?folds*(compact?3:6):compact?12:24;
   const woven=!!c.map;
+  if(close){
+   const soft=smooth(rows),around=folds?Math.max(36,folds*10):rows.some(r=>r[1]>.2)?40:28,key=folds+':'+rows.join('|');
+   if(woven||c.isMaterial)return mesh(p,geo('close:'+(woven?'w':'')+key,()=>surface(soft,around,folds,woven)),c,0,0,0);
+   const m=mesh(p,geo('close:'+new T.Color(c).getHex()+':'+key,()=>shaded(surface(soft,around,folds),soft,around,folds,c)),batchLook(),0,0,0);
+   m.userData.tinted=true;return m
+  }
   const g=geo((woven?'woven:':'fabric:')+folds+':'+rows.join('|'),()=>surface(rows,n,folds,woven));
   return mesh(p,g,c,0,0,0)
  }
