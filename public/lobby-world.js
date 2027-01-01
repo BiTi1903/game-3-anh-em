@@ -58,7 +58,7 @@ export function lobbyWorld(scene,renderer){
  }
  for(const [door,name,size] of doors){const o=kit(name);o.visible=false;group.add(o);islands.push({door,o,size})}
  const box=q=>{const b=q.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height}};
- let seen='',boxes=[];
+ let seen='',boxes=[],read=0;
  return {
   camera,group,
   // The eye, for a flat view `half` high around `x` whose upper edge lies at `top`, with the feet of the player at `foot`.
@@ -68,7 +68,8 @@ export function lobbyWorld(scene,renderer){
    camera.position.set(...l.eye);camera.rotation.set(0,0,0);const [a,b,c,d,n,f]=l.box;camera.projectionMatrix.makePerspective(a,b,c,d,n,f);camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();camera.updateMatrixWorld();
    // An island stands where its button is, as large as the picture that was there.
    const key=[view.w,view.h,half,x,top].map(n=>n.toFixed(2)).join();
-   if(key!==seen||!boxes.length){seen=key;boxes=islands.map(({door})=>{const b=lobby.querySelector(door),img=b&&!b.hidden&&b.querySelector('img:not(.lit)');return img?box(img):null})}
+   // The app's own buttons move the ones of the page, so the places are read again now and then.
+   const now=performance.now();if(key!==seen||now-read>400){seen=key;read=now;boxes=islands.map(({door})=>{const b=lobby.querySelector(door),img=b&&!b.hidden&&b.querySelector('img:not(.lit)');return img?box(img):null})}
    islands.forEach((i,k)=>{const b=boxes[k];i.o.visible=!!b?.w;if(!b?.w)return;const [px,py,pz,step]=spotAt(l,view,b.x+b.w/2,b.y+b.h*.60,depthOf(wide));i.at=[px,py-foot,pz];i.o.scale.setScalar(scaleOf(b.w,view.w)*step/4.1*i.size)});
    return true
   },
