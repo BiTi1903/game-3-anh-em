@@ -7,7 +7,7 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Hươu sao, kỳ lân, cáo ba đuôi, sư tử, cá heo hồng, cá voi ngân hà và cá đuối là mô hình Unity có xương: thân liền khối, lông và bờm tạc thành lọn, mắt tròn, sừng và vòng cổ có ánh kim. Bốn con thú có dáng phi riêng từng chân. Cá heo và cá voi uốn cả thân theo đường bay. Ở rìa dải sáng, thú tan thành bụi sao.
 - Bụng cá heo là một mảng ngọc trai sáng, bỏ đường nét tối ở mép dưới. Đường bay, giờ bay, lời mời ngắm thú giữ nguyên. Bản web giữ hình cũ.
 - Rồng vàng có từng chiếc vảy xếp lớp, bờm lửa, gạc ngà, hàm mở được khi gầm, bốn chân bơi theo nhịp và viên ngọc trong móng.
-- Chưa vẽ lại Pet. Chưa thử trên điện thoại Android thật, chưa đo tốc độ.
+- Chưa vẽ lại Pet. Mới xem mô hình bằng trình duyệt, chưa dựng hay chụp trong Unity, nên `Beast.cs`, `BeastImport.cs` và `Beast.shader` chưa chạy thật lần nào. Chưa thử trên điện thoại Android thật, chưa đo tốc độ.
 
 ## 01/01/2027 · App Unity: sảnh 3D thật bằng mô hình Unity gốc
 
