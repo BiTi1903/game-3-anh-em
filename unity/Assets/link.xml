@@ -1,6 +1,0 @@
-<linker>
-  <!-- Reached by name from native code or from the settings of the runtime. -->
-  <assembly fullname="SkiaSharp" preserve="all"/>
-  <assembly fullname="HarfBuzzSharp" preserve="all"/>
-  <assembly fullname="System.Net.Http" preserve="all"/>
-</linker>

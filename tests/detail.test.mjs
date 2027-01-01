@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {aquarium,level,care,species} from '../public/aquarium.js';
-import {preset,deviceFields,automaticQuality,frameRates,paceOf,setPicture} from '../public/preferences.js';
+import {preset,deviceFields,automaticQuality,frameRates,setPicture} from '../public/preferences.js';
 import {brilliantCut} from '../public/gem-cut.js';
 import {studio} from '../public/models.js';
 import {Group,Vector3} from '../public/three.module.min.js';
@@ -63,8 +63,6 @@ test('Each level has its pace, and shadows and edges follow it unless the player
  try{
   const seen=['speed','balanced','detail'].map(mode=>{setPicture({},mode);return [highRefreshCap(),shadowLevel(),fineness()]});
   assert.deepEqual(seen,[[30,1,1],[60,2,1],[90,3,1]]);assert.deepEqual(Object.values(frameRates),[30,60,90]);
-  // The Unity app has a screen of 60 or 120, so 90 would stutter there.
-  assert.deepEqual(['speed','balanced','detail'].map(paceOf),[30,60,90]);globalThis.anh3Unity={};try{assert.deepEqual(['speed','balanced','detail'].map(paceOf),[30,60,60])}finally{delete globalThis.anh3Unity}
   const plain=pictureLook();
   setPicture({shadows:'off',edges:'high'},'detail');assert.equal(shadowLevel(),0);assert.ok(fineness()>1);assert.notEqual(pictureLook(),plain);
   setPicture({shadows:'high',edges:'off'},'speed');assert.equal(shadowLevel(),3);assert.equal(fineness(),1);assert.equal(highRefreshCap(),30);

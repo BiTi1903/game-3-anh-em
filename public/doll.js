@@ -486,9 +486,8 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
   mirror();
   syncAction()
  }
- let buying=false;
  $('.closet').onclick=async e=>{
-  const b=e.target.closest('[data-room]');if(!b||b.getAttribute('aria-busy')==='true')return;
+  const b=e.target.closest('[data-room]');if(!b)return;
   const k=b.dataset.room,n=+b.dataset.opt;
   if(comparing&&k!=='compare')mirror()
   if(k==='test'){
@@ -532,28 +531,20 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
    return
   }
   if(k==='wearSet'&&setView&&setIndex===n){
-   if(buying)return;
    const offer=outfitSet(user,n,saved);
-   buying=true;b.setAttribute('aria-busy','true');
-   try{
-    if(offer.price&&user.coins>=offer.price&&!(await confirmPurchase('Bộ '+offer.name,offer.price)))return;
-    if(disposed||viewOnly)return;
-    const pack=buySet(user,n,saved);
-    if(!pack){tone('error');toast('Còn thiếu '+money(outfitSet(user,n,saved).price-user.coins)+' vàng');return}
-    tone(offer.price?'buy':'apply');dispose();close();refresh();toast('Đã mặc bộ '+pack.name);return
-   }finally{buying=false;if(b.isConnected)b.removeAttribute('aria-busy')}
+   if(offer.price&&user.coins>=offer.price&&!(await confirmPurchase('Bộ '+offer.name,offer.price)))return;
+   if(disposed||viewOnly)return;
+   const pack=buySet(user,n,saved);
+   if(!pack){tone('error');toast('Còn thiếu '+money(outfitSet(user,n,saved).price-user.coins)+' vàng');return}
+   tone(offer.price?'buy':'apply');dispose();close();refresh();toast('Đã mặc bộ '+pack.name);return
   }
   if(k==='buy'){
-   if(buying)return;
    const product=items(slot)[n],cost=access(user,slot,product);
    if(!cost.price||cost.owned||selected(sample,slot)!==n)return;
    if(user.coins<cost.price){tone('error');toast('Còn thiếu '+money(cost.price-user.coins)+' vàng. Mở quán, chơi súng hoặc vượt mê cung để kiếm thêm.');return}
-   buying=true;b.setAttribute('aria-busy','true');
-   try{
-    if(!(await confirmPurchase(product.name,cost.price))||disposed||viewOnly||user.coins<cost.price)return;
-    user.coins-=cost.price;user.purchases=[...(user.purchases||[]),slot+':'+product.i];
-    tone('buy');swap(sample);refresh();toast('Đã mua '+product.name+'. Chọn Mặc ngay để lưu.');return
-   }finally{buying=false;if(b.isConnected)b.removeAttribute('aria-busy')}
+   if(!(await confirmPurchase(product.name,cost.price))||disposed||viewOnly||user.coins<cost.price)return;
+   user.coins-=cost.price;user.purchases=[...(user.purchases||[]),slot+':'+product.i];
+   tone('buy');swap(sample);refresh();toast('Đã mua '+product.name+'. Chọn Mặc ngay để lưu.');return
   }
   if(k==='pin'){
    pin(saved);update(true);return

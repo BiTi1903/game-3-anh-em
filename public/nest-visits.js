@@ -8,7 +8,7 @@ import {openSky} from './nest-weather.js';
 import {neighbourhood} from './nest-neighbours.js';
 import {offlineTime} from './plaza.js';
 import {cover,sips} from './nest-loading.js';
-import {warp,warmWarp} from './nest-warp.js';
+import {warp} from './nest-warp.js';
 
 export function nestVisits(app){
  const {ui,name,profile,tone,toast,esc,offline,visit,find,mine,free,picture,count,bar,dock,drawer,setMode,skyline,furnish,openSheet,shut,visitor,box}=app;
@@ -141,8 +141,8 @@ export function nestVisits(app){
    const scene=ui.scene;
    scene.set({f,out:false});ui.onFloor=f;app.put(near);
    scene.hero.yaw=Math.atan2(x-near.x,z-near.z);
-   approach(near,change);rememberFriend(target);
-   app.warmTele(ui.state.portal);if(change)await scene.prepare(rest);
+   approach(near);rememberFriend(target);
+   app.warmFlash(ui.state.portal);if(change)await scene.prepare(rest);
    if(!ui.alive||trip.open)return;
    trip.veil.close();arrive(trip);
    told((change&&app.whyLocked())||'Đã đến cạnh '+friend.name+'.')
@@ -150,12 +150,11 @@ export function nestVisits(app){
   finally{settle(trip)}
  }
  // The camera waits at the spot before the picture opens.
- // later: prepare() follows, which builds the home in small steps. flush() would do it in one.
- function approach({x,z},later){
+ function approach({x,z}){
   const {scene}=ui,{hero}=scene;
   if(scene.cam==='free')Object.assign(scene.goal,{x,z,y:hero.y+.6,dist:10,pitch:.76});
   else{app.walkView();Object.assign(scene.goal,{x:hero.x,y:hero.y+1.3,z:hero.z})}
-  app.side();if(!later)scene.flush()
+  app.side();scene.flush()
  }
  // Words wait until a masterpiece is over, so that they do not cover it.
  const told=words=>{const wait=portals[ui.state.portal].grand?app.flashTime(ui.state.portal):0,{id}=ui.ctx;if(!wait)toast(words);else setTimeout(()=>{if(ui.alive&&ui.ctx.id===id)toast(words)},wait)};
@@ -170,7 +169,7 @@ export function nestVisits(app){
    ready();if(!await ascend(trip))return;
    const rest=sips(),{plan,level,own,skins:paid,counts}=ui.state;
    if(!await furnish(trip.veil,rest,decode(plan,{level,own,paid,counts}).items,.2,.75,ui.state.shine)||trip.open)return;
-   app.goHome();approach(ui.scene.hero,true);
+   app.goHome();approach(ui.scene.hero);
    await ui.scene.prepare(rest);if(!ui.alive)return;
    trip.veil.close();arrive(trip);told('Về tới nhà rồi!')
   }catch(e){
@@ -265,10 +264,7 @@ export function nestVisits(app){
  async function nextDoor(){
   const at=ui.ctx.id||'',turn=++calls;if(!lane||free())return;
   try{
-   const list=await lane.beside(at);
-   // The homes next door wait until the player stands on the ground again.
-   while(ui.alive&&(ui.arriving&&'veil' in ui.arriving||ui.scene.lifting))await wait(120);
-   if(!ui.alive||turn!==calls||ui.mode!=='walk'||free()||(ui.ctx.id||'')!==at)return;
+   const list=await lane.beside(at);if(!ui.alive||turn!==calls||ui.mode!=='walk'||free()||(ui.ctx.id||'')!==at)return;
    const near=mine()?ui.state.bridge:ui.ctx.bridge;
    const built=ui.scene.neighbours(list.map(({slot,id,name:who,nest})=>id?{slot,id,near,farStyle:nest.bridge,key:id+JSON.stringify(nest),label:'Nhà '+esc(who),name:'Nhà '+who,who,nest,home:decode(nest.plan,{level:nest.level}),level:nest.level,finds:nest.finds,shine:nest.shine}:
     {slot,id,near,farStyle:ui.state.bridge,key:'me',label:'Nhà mình',name:'Nhà mình',home:decode(ui.state.plan,{level:ui.state.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts}),level:ui.state.level,finds:ui.state.finds,shine:ui.state.shine}),lane.me);
@@ -303,7 +299,5 @@ export function nestVisits(app){
   ui.last=picture();ui.scene.walkOn(n,ui.home,ui.level);ui.scene.setAir(openSky(),{calm:false});count();
   app.askHearts();dock();bar();drawer();visitor();skyline();tone('bloom');toast(app.whyLocked()||(n.id?'Bạn đang ở nhà '+n.who+'. Qua cầu để về.':'Về tới nhà rồi!'));nextDoor()
  }
- // Everything a Tele paints once is painted before anybody sets out.
- const warmTele=key=>{app.warmFlash(key);warmWarp(key)};
- return {lane,warmTele,drawFriends,friendHomes,changedHome,parkedAt,findFriends,searchFriends,callOn,teleport,goBack,nextDoor,crossTo,borrowed};
+ return {lane,drawFriends,friendHomes,changedHome,parkedAt,findFriends,searchFriends,callOn,teleport,goBack,nextDoor,crossTo,borrowed};
 }

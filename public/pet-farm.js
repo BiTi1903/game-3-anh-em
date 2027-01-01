@@ -96,7 +96,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   day:farmDay(serverNow()),hungryCount:0,lastPrizes:null,nestDue:false,
   // Timers, and the 3D views with the pet they show.
   clock:0,noticeTimer:0,reel:0,appearance:'',model:null,popupModel:null,
-  pasture:null,mounted:null,warmup:null,restoreMap:null,cameraRestore:null,cancelOuting:null,pendingOuting:null,sea:null
+  pasture:null,mounted:null,warmup:null,restoreMap:null,cameraRestore:null,cancelOuting:null,pendingOuting:null
  };
  // The first visit under the hunger rules starts every pet from a full meal.
  if(tend(user,0,'petClock')){ui.f=user.farm;refresh('farm')}
@@ -133,11 +133,11 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
   for(const timer of [ui.reel,ui.unboxing?.timer,ui.clock,ui.noticeTimer])clearTimeout(timer);
   ui.unboxing=null;
   for(const job of [app.tabJob,app.mountJob,app.selectionJob])job.cancel();
-  app.cancelWarmup();coach.dispose();app.view.dispose();app.closeGarden();
+  app.cancelWarmup();coach.dispose();app.view.dispose();
   observer.disconnect();resize.disconnect();
   document.removeEventListener('visibilitychange',app.resume);modal.removeEventListener('cancel',onCancel,true);
   pictures.dispose();rewardsGallery.dispose();
-  ui.sea?.close();ui.pasture?.dispose();ui.model?.dispose();ui.popupModel?.dispose();ui.popupModel=null
+  ui.pasture?.dispose();ui.model?.dispose();ui.popupModel?.dispose();ui.popupModel=null
  }
  popup.addEventListener('close',()=>{if(popup.open)return;if(ui.unboxing)app.revealEgg(false);rewardsGallery.reset();ui.popupModel?.dispose();ui.popupModel=null});
  dismissSheet(popup,'#farmTitle',()=>{popup.close();app.persistGuide()});

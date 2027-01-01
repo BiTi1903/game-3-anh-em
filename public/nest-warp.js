@@ -9,7 +9,7 @@ const tints={
  foxfire:['#2a1254','#c58bff','#ff9fd6'],swords:['#07323a','#4fe3d0','#ffe08a'],chronos:['#0d1b4c','#5fb4ff','#ffd46a']
 };
 const rnd=n=>{const q=Math.sin(n*127.1+31.7)*43758.5453;return q-Math.floor(q)};
-const paint=(w,h,draw)=>{const el=document.createElement('canvas');el.width=w;el.height=h;el.live=true;draw(el.getContext('2d'));return el};
+const paint=(w,h,draw)=>{const el=document.createElement('canvas');el.width=w;el.height=h;draw(el.getContext('2d'));return el};
 // Light that falls straight down. The picture is two equal halves, one above the other, so
 // that moving it down by one half starts it again without a seam. near: 0 far to 1 close.
 const rain=(w,h,base,high,n,near)=>paint(w,h*2,c=>{
@@ -31,23 +31,14 @@ const curtains=(base,high)=>paint(480,8,c=>{
   g.addColorStop(0,color+'00');g.addColorStop(.5,color+['58','54','4e','46','3a','2c','20','16','0e'][i]);g.addColorStop(1,color+'00');c.fillStyle=g;c.fillRect(x-r,0,r*2,8)
  }
 });
-// The sheets of light are painted while the home still loads, and kept: painting them when the
-// player is already in the air would stop the picture just then.
-const sheets=new Map();
-function sheetsOf(key){
- const [,base,high]=tints[key]||tints.mist,k=Math.min(1,1000/Math.max(innerWidth,innerHeight)),w=Math.round(innerWidth*k),h=Math.round(innerHeight*k),name=[key,w,h].join();
- let list=sheets.get(name);
- if(!list){sheets.clear();const veils=curtains(base,high);veils.className='curtains';list=[veils,...[0,1,2].map(i=>{const q=rain(w,h,base,high,i,i/2);q.className='rain';q.style.animationDuration=1.5-i*.42+'s';return q})];sheets.set(name,list)}
- return list
-}
-export const warmWarp=key=>{sheetsOf(key)};
 // key: the effect that is in use. cancel(): after a long wait the player may go back.
 // x: where on the screen the player left, so that the shaft stands in the same place.
 export function warp(key,cancel,x){
- const [deep,base,high]=tints[key]||tints.mist,el=document.createElement('div');let shut=false;
+ const [deep,base,high]=tints[key]||tints.mist,el=document.createElement('div'),k=Math.min(1,1000/Math.max(innerWidth,innerHeight)),w=Math.round(innerWidth*k),h=Math.round(innerHeight*k);let shut=false;
  el.className='nsWarp';el.setAttribute('role','status');el.setAttribute('aria-label','Đang Tele');
  el.style.setProperty('--deep',deep);el.style.setProperty('--base',base);el.style.setProperty('--high',high);
- el.append(...sheetsOf(key));
+ const veils=curtains(base,high);veils.className='curtains';el.append(veils);
+ for(let i=0;i<3;i++){const q=rain(w,h,base,high,i,i/2);q.className='rain';q.style.animationDuration=1.5-i*.42+'s';el.append(q)}
  el.insertAdjacentHTML('beforeend','<i></i><p hidden>Mạng hơi chậm, chờ thêm chút nhé.</p><button type="button" hidden>Quay lại</button>');
  if(x>0&&x<innerWidth)el.querySelector('i').style.left=x+'px';
  const slow=setTimeout(()=>{for(const q of el.querySelectorAll('p,button'))q.hidden=false},9000);

@@ -10,13 +10,12 @@ import {lockTool} from './play-guide.js';
 import {isNear,lockText} from './journey.js';
 import {doorPoints} from './door-needs.js';
 import {mountMap} from './cloud-map.js';
-import {mapSea} from './cloud-map-sea.js';
 import {tabs} from './farm-shared.js';
 
 export function farmPages(app){
  const {
   ui,user,root,$,page,popup,exit,spot,pictures,rowsShown,owned,open,hasTrip,tabFeatures,unlocked,lockReason,beginner,firstHome,firstRun,view,fly,
-  mountGarden,restGarden,notice,closeTray,syncTray,garden,drawGarden,workshop,market,tabJob,fetchZone,mountIsland,cancelWarmup,warmMap,position,construction,
+  mountGarden,notice,closeTray,syncTray,garden,drawGarden,workshop,market,tabJob,fetchZone,mountIsland,cancelWarmup,warmMap,position,construction,
   careContent,nursery,quests,showPet,tick,focusResident
  }=app;
  function updateTabs(){
@@ -110,7 +109,7 @@ export function farmPages(app){
   $('header strong').textContent=ui.detail?'Xem Pet':atlas?places.pets:desk?tabs[ui.tab]:places.farm;
   updateTabs();
   page.classList.toggle('field',field);
-  if(!field){ui.tray=null;restGarden()}
+  if(!field)ui.tray=null;
   if(ui.detail)showPet();
   else{
    const content=[garden,workshop,market,nursery,quests][ui.tab]();
@@ -158,8 +157,6 @@ export function farmPages(app){
     warmMap()
    }
   }
-  const chart=page.querySelector('.skyChart');
-  if(chart)(ui.sea??=mapSea()).show(chart);else{ui.sea?.close();ui.sea=null}
   const filters=page.querySelector('.petFilters'),filter=filters?.children[ui.petFilter];
   // The chosen filter stays in sight after a tap and on the way back to the book.
   if(filter)filters.scrollLeft=filter.offsetLeft-filters.offsetLeft-(filters.clientWidth-filter.offsetWidth)/2;

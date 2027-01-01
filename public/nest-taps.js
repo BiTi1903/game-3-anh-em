@@ -57,7 +57,7 @@ export function nestTaps(app){
    const state=ui.state,q=portals[chosen];if(!q||chosen===state.portal)return;
    const buy=chosen!=='mist'&&!state.portals.includes(chosen);
    if(buy){if(!pay(q))return;state.portals.push(chosen)}
-   state.portal=chosen;user.nest=state;app.warmTele(chosen);
+   state.portal=chosen;user.nest=state;
    ui.unsaved=save(0)===false;
    bar();tone(buy?'buy':'apply');shop();
    toast(ui.unsaved?'Chưa lưu được hiệu ứng.':'Đã trang bị '+q.name+'.')
@@ -88,7 +88,6 @@ export function nestTaps(app){
   follow(){ui.follow=true;ui.samples=false;tone('tab',1);drawer()},
   review:app.review,endReview(){app.closeReview();tone('close');drawer()},nextFlaw:app.nextFlaw,fixFlaw:app.fixFlaw,fixAll:app.fixAll,passFlaw:app.passFlaw,
   samples(){ui.samples=!ui.samples;tone('more');drawer()},
-  clearFind(){ui.query=ui.sieve='';find('.nsFind input').value='';app.refind();find('.nsFind input').focus({preventScroll:true})},
   views(){ui.open=!ui.open;tone('more');side()},endErase(){ui.tool='room';tone('back');drawer()},shelves(){ui.query=ui.sieve='';openSheet('catalogue');tone('more')},
   replay(b){shut();ui.guide.start(free()?'job':'home',true,b.dataset.part);easy()},
   lack(){
@@ -124,26 +123,10 @@ export function nestTaps(app){
   },
   levelUp,deliver,lights:app.lights,...app.manorTaps,...app.moveTaps,...app.yardTaps,...app.pathTaps,leaveJob:goBack,gift:takeGift,seek,visit:findFriends,love:app.love,beauty(){app.openBeauty();tone('friends')},snap:()=>shoot(true),unshoot:()=>shoot(false),skyView:app.skyView,snapNow
  };
- const spendOps=new Set(['buy','buySkin','shineNow','levelUp','buyGala','movePay','equipPortal','takeRare']);
- const spentAt=new Map();
- function spendTarget(op,b){
-  if(op==='buy'||op==='shineNow')return ui.held?.id||'';
-  if(op==='buySkin')return ui.want||ui.skin[ui.mode==='paint'?ui.tab==='f'?'f':'w':'o']||'';
-  if(op==='levelUp')return String(ui.state?.level||0);
-  if(op==='yard')return b.dataset.yard;
-  if(op==='buyManor'||op==='tryBuy'||op==='raiseManor'||op==='tryRaise')return find('.nsSheet')?.dataset.manor||b.dataset.manor||'';
-  return b.dataset.id||b.dataset.take||''
- }
- function guardSpend(key,b,fn){
-  const now=performance.now();
-  if(spentAt.has(key)&&now-spentAt.get(key)<380)return;
-  spentAt.set(key,now);b.setAttribute('aria-busy','true');
-  try{fn()}finally{setTimeout(()=>{if(b.isConnected)b.removeAttribute('aria-busy')},360)}
- }
  box.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b){if(e.target.classList.contains('nsVeil')&&ui.sheetName!=='thanks')shut();return}
-  if(b.disabled||b.getAttribute('aria-busy')==='true')return;
+  if(b.disabled)return;
   ui.scene?.answer?.();
   const d=b.dataset;
   if(d.pack!==undefined){
@@ -151,22 +134,11 @@ export function nestTaps(app){
    const go=find('[data-do=choose]');go.disabled=false;go.textContent='Chọn '+packs[ui.chosen].name;tone('tab',ui.chosen);return
   }
   if(d.do==='choose'){ui.state=nestState({start:ui.chosen});user.nest=ui.state;save();tone('unlock');moveIn(cover({say:'Đang dựng ngôi nhà đầu tiên…'}),()=>{if(!app.spot?.tele)teach('home')});return}
-  if(d.do){
-   // An accidental tap must not start the cooldown for a deliberate confirmation.
-   const confirming=d.sure==='1'&&['buyManor','tryBuy','raiseManor','tryRaise','yard'].includes(d.do);
-   if(confirming){
-    const now=performance.now(),at=e.timeStamp>0&&e.timeStamp<now?e.timeStamp:now;
-    if(!d.sureAt||at-Number(d.sureAt)<350)return
-   }
-   const ownedPortal=d.do==='equipPortal'&&(chosen==='mist'||ui.state.portals.includes(chosen));
-   const risky=spendOps.has(d.do)&&!ownedPortal||confirming;
-   if(risky){guardSpend(d.do+':'+spendTarget(d.do,b),b,()=>actions[d.do]?.(b));return}
-   actions[d.do]?.(b);return
-  }
+  if(d.do){actions[d.do]?.(b);return}
   if(d.mode&&b.closest('.nsDock')){if(d.mode!==ui.mode){setMode(d.mode);tone('tab',modes.findIndex(m=>m[0]===d.mode))}return}
   if(d.guests!==undefined){ui.guests=d.guests;tone('tab',ui.guests?1:0);openSheet('orders');return}
   if(d.beauty!==undefined){tone('tab',d.beauty?1:0);app.openBeauty(!!d.beauty);return}
-  if(d.sieve!==undefined){if(d.sieve===(ui.sieve||''))return;ui.sieve=d.sieve;tone('tab',1);app.refind();return}
+  if(d.sieve!==undefined){ui.sieve=d.sieve;tone('tab',1);openSheet('catalogue');find('[data-sieve="'+ui.sieve+'"]')?.focus({preventScroll:true});return}
   if(d.goal){pursue(d.goal,find('.nsSheet').dataset.set);return}
   if(d.tab){
    if(ui.sheetName==='catalogue'){shut();openTab(d.tab);shelve();if(ui.mode==='deco'){tone('tab',1);drop();drawer()}else setMode('deco','same');app.visitShelf(d.tab);return}
@@ -186,7 +158,7 @@ export function nestTaps(app){
   if(d.fresh){app.tryNew(d.fresh);return}
   if(d.set){drop();tone('tab',2);showSet(d.set);return}
   if(d.try){placeRare(d.try);return}
-  if(d.take){guardSpend('take:'+d.take,b,()=>takeRare(d.take));return}
+  if(d.take){takeRare(d.take);return}
   if(d.place){placeRare(d.place);return}
   if(d.tool){handTool(d.tool);return}
   if(d.roof!==undefined){const shown=ui.trial?.key;untry();ui.home.roof=[ui.home.roof[0],Number(d.roof)];ui.scene.refresh('roof');tone('mix');done();if(shown)tryOn(shown);drawer();return}

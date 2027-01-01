@@ -1,7 +1,7 @@
 // The picture of an island that stands in until the live one is ready, and the
 // downloads that can start before it opens.
 import {picture} from './picture.js';
-import {constrained,preferCPU} from './render.js';
+import {constrained} from './render.js';
 import {islandPicture,wideScene} from './terrain-view.js';
 import {islandFile} from './pet-islands.js';
 import {loadModel} from './model-store.js';
@@ -35,7 +35,7 @@ export function fetchIsland(area,rank,forms,graphics){
 export function previewIsland(host,moved){
  const w=host.clientWidth,h=host.clientHeight,px=v=>v.toFixed(1)+'px';
  if(!w||!h)return;
- const {src,left,top,width,height,sea}=islandPicture(+host.dataset.land,w,h,+host.dataset.rank,!!host.querySelector('.cameraTools'),!constrained()&&!preferCPU());
+ const {src,left,top,width,height,sea}=islandPicture(+host.dataset.land,w,h,+host.dataset.rank,!!host.querySelector('.cameraTools'));
  host.style.setProperty('--island-preview',(moved?'':'url("'+src+'") '+px(left)+' '+px(top)+'/'+px(width)+' '+px(height)+' no-repeat,')+
   'linear-gradient('+sea.map(([color,y])=>color+' '+px(y))+')')
 }

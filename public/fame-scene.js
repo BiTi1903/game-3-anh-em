@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {constrained,gameSurface,highRefreshCap,lowPower,ownPace,shadowLevel,shadowSize} from './render.js';
+import {constrained,gameSurface,highRefreshCap,lowPower,shadowLevel,shadowSize} from './render.js';
 import {frameBudget} from './frame-budget.js';
 import {present} from './frame-meter.js';
 import {prepareGpu,spread} from './steps.js';
@@ -17,8 +17,8 @@ import {groundPicture,reach,themes} from './fame-themes.js';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u),spring=u=>1+2.2*(u-1)**3+1.2*(u-1)**2;
 const tall=2.05;
 export function fameScene(canvas,{onTags,onLost,backdrop}={}){
- const {renderer,size}=gameSurface(canvas,{alpha:true,smooth:true,budget:1500000,dpr:2,pixelLimit:150000,unity:true}),cpu=!!renderer.cpu,low=cpu||lowPower(),weak=low||constrained();
- const scene=new T.Scene(),root=new T.Group(),air=new T.Group(),camera=new T.PerspectiveCamera(34,1,.5,160),pacing=frameBudget({max:cpu?60:highRefreshCap(),...renderer.isUnity?ownPace:{floor:.7},software:cpu?90:0});
+ const {renderer,size}=gameSurface(canvas,{alpha:true,smooth:true,budget:1500000,dpr:2,pixelLimit:150000}),cpu=!!renderer.cpu,low=cpu||lowPower(),weak=low||constrained();
+ const scene=new T.Scene(),root=new T.Group(),air=new T.Group(),camera=new T.PerspectiveCamera(34,1,.5,160),pacing=frameBudget({max:cpu?60:highRefreshCap(),floor:.7,software:cpu?90:0});
  const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches,paint=paints(low),kept=[lamps.power.value,lamps.glow.value,outside.cover.value,outside.wet.value,outside.fallen.value];
  lamps.power.value=outside.cover.value=outside.wet.value=outside.fallen.value=0;
  scene.add(root,air);

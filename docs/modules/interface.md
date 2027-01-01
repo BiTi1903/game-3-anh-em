@@ -2,7 +2,7 @@
 
 Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
 
-Đối chiếu tới commit `0066036`.
+Đối chiếu tới commit `53c292e`.
 
 ## Thứ tự CSS
 - Vòng hoàng đạo và sao trắng bán trong suốt đặt trên nền lâu đài. `welcome.css` điều khiển hào quang. Khi thử trên điện thoại, kiểm tra cả trạng thái giảm chuyển động.
@@ -10,15 +10,13 @@ Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
 - Thứ tự `<link>` trong `index.html` là thứ tự đè nhau. Từ `theme.css` tới trước `kitchen.css` là gói đăng nhập, từ `kitchen.css` trở đi là gói game.
 - Tệp CSS mới phải thêm vào `index.html`. Tên chỉ dùng chữ thường, số, dấu chấm, gạch ngang và nằm thẳng trong `public/`, vì build đọc theo mẫu đó.
 - Trước khi xóa một lớp CSS, nhớ rằng tên lớp có thể được ghép lúc chạy, như `section+'View'` trong `doll.js` hay `'r-'+type` trong `resources.js`. Tìm cả phần đầu và phần đuôi của tên.
-- `lantern.css` nạp sau cùng và giữ chất liệu của mọi linh kiện chung: giấy viền gỗ mật ong, đầu cửa sổ màu tím có ngôi sao, nút vàng (`--honey`), nút tím (`--accent-face`), nút nhạt (`--quiet`), thẻ (`--card-edge`), nút hủy màu san hô. Nút, thẻ, tab mới thì dùng lớp sẵn có (`go`, `yellow`, `gold`, `light`, `blue`, `bad`, `danger`) để tự nhận kiểu, đừng viết màu riêng. Mỗi bảng chỉ một nút vàng. Nền bạc hà luôn có nghĩa là đang chọn, hàng chỉ để đọc thì nền giấy ấm.
-- `moonrise.css` (gói đăng nhập) giữ màu vàng, tím sơn mài và nút vàng dùng chung. `moonlit.css` nạp ngay trước `lantern.css`, chỉ nói về màu và nền của sảnh, Thời trang, không đổi khoảng cách. Hai tệp này không có hoạt ảnh và ít `filter`, vì trong app Unity mỗi lần tô lại tốn bộ xử lý.
-- `panels.css`, `layout.css` nạp gần cuối và nói lời cuối về khoảng cách của bảng. Trước khi thêm luật mới, tìm bộ chọn đó trong các tệp nạp sau.
+- `panels.css`, `layout.css` nạp cuối và nói lời cuối về bảng và khoảng cách. Trước khi thêm luật mới, tìm bộ chọn đó trong các tệp nạp sau.
 - Khung chung ba đảo ở `islands.css`, phần riêng ở `farm.css`, `island-map.css`, `lagoon.css`.
 
 ## Quy ước
-- Thông báo nổi `#toast` tự xuống dưới hàng nút trên cùng (`topRow`, `placeNotice` trong `lobby-window.js`). Cửa sổ mở sau thì thông báo được nâng lên trên cửa sổ đó. Riêng lời nhắc nâng nhà (`nestHint`) tạm ẩn khi xem mái hoặc đang mở bảng trong Tổ Ấm. Thông báo sau tự xóa cờ này.
+- Thông báo nổi `#toast` tự xuống dưới hàng nút trên cùng (`topRow`, `placeNotice` trong `lobby-window.js`). Cửa sổ mở sau thì thông báo được nâng lên trên cửa sổ đó.
 - Số hiện cho người chơi đi qua `format.js`: `money` cho tiền, `plain` cho số thường, `seconds` cho giây, `brief` khi hết chỗ. Đừng ghép số thẳng vào chuỗi.
-- Màu lấy từ biến `--ui-*` trong `theme.css`. Chủ game đổi bộ màu ở admin qua `look.js`, hai nơi phải khớp (`tests/look.test.mjs`). Bộ mặc định **Dải ngân hà** dùng mã `galaxy` và nhận cả mã `violet` đã lưu. Xanh ngọc là tùy chọn `jade`.
+- Màu lấy từ biến `--ui-*` trong `theme.css`. Chủ game đổi bộ màu ở admin qua `look.js`, hai nơi phải khớp (`tests/look.test.mjs`).
 - Titan One chỉ cho tên nơi chốn và trùm, còn lại Nunito. Chữ nhỏ nhất 12px và luật chữ nào cũng ghi độ đậm.
 - Nút tối thiểu 44px (`--tap`). Vàng là việc chính lúc này, xanh nhạt là việc khác.
 - Nút rời trò dùng `wayOut('Về sảnh')` hoặc `wayOut('Chọn trò')` của `art.js`, ghi đúng nơi nó dẫn tới. Nút Tạm dừng dùng `ic('pause')`, nằm ngoài cùng bên phải.
@@ -29,7 +27,7 @@ Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
 - Không dùng lookbehind trong regex, iOS dưới 16.4 sẽ không mở được game.
 
 ## Kiểm thử
-`node --test tests/pixel-ui.test.mjs tests/look.test.mjs tests/safari.test.mjs`. Đổi CSS dùng chung thì chạy `node scripts/check-buttons.mjs` (67 màn, ba cỡ máy, `SHOTS=thư-mục` để lấy ảnh, `PRESS=1` để bấm thử). Xem ảnh ở 320×568, 390×844, 568×320, 844×390 và 1366×768. `npm run test:ui:all` đi hết các màn nhưng lâu, chỉ chạy khi cần.
+`node --test tests/pixel-ui.test.mjs tests/look.test.mjs tests/safari.test.mjs`. Xem ảnh ở 320×568, 390×844, 568×320, 844×390 và 1366×768. `npm run test:ui:all` đi hết các màn nhưng lâu, chỉ chạy khi cần.
 
 ## Tệp
 
@@ -45,11 +43,8 @@ Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
 | `public/island.css` | Thẻ tài khoản, chọn vườn mê cung và nhiều phần nhỏ |  |
 | `public/island3d.css` ~400 | Chỉnh thêm cho nhiều màn, nạp sau |  |
 | `public/islands.css` ~500 | Khung chung của ba đảo: thanh đầu, thanh dưới, dụng cụ |  |
-| `public/lantern.css` | Bộ linh kiện chung của mọi màn: cửa sổ, nút, tab, thẻ, ô nhập, thông báo, thanh dưới. Nạp cuối cùng. Paper and honey wood for |  |
 | `public/layout.css` ~500 | Khoảng cách chung, nạp cuối cùng |  |
 | `public/mobile.css` | Vùng an toàn của điện thoại |  |
-| `public/moonlit.css` | Sảnh và Thời trang màu sơn mài tím viền vàng, nạp trước `lantern.css` |  |
-| `public/moonrise.css` | Đăng nhập, tạo nhân vật và các màu `--gold`, `--lacquer`, `--sun`, nằm trong gói đăng nhập |  |
 | `public/panels.css` ~400 | Ngôn ngữ chung của mọi bảng |  |
 | `public/polish.css` ~400 | Chỉnh cuộn và nút chính của các bảng |  |
 | `public/privacy.html` | Chính sách quyền riêng tư và cách yêu cầu xóa tài khoản. |  |

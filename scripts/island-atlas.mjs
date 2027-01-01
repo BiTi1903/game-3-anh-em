@@ -31,11 +31,11 @@ await atlasPage(async page=>{
    const scene=new T.Scene(),cam=new T.OrthographicCamera(-half,half,tall+up,up-tall,.1,60);
    cam.position.set(0,20*Math.sin(angle),20*Math.cos(angle));cam.lookAt(0,0,0);
    sunlight(scene);
-   const land=buildIsland(scene,kit,i,rx,rz,rank,atlas,false,undefined,{share:1,stops:[]});land.animate(1);
+   const land=buildIsland(scene,kit,i,rx,rz,rank,atlas,false);land.animate(1);
    land.island.traverse(m=>{if(m.isMesh&&m.scale.x>rx*3)m.visible=false});
    const effects=islandEffects(i,rank,rx,rz,false,false);
    if(effects){scene.add(effects.root);effects.animate(rank>4?[5.2,5.35,9.1,5.1][i]:3.4+i*.6,H/(2*tall))}
-   const cast=castLight(renderer,[land.island],rx,rz,2048,0,i);
+   const cast=castLight(renderer,[land.island],rx,rz);
    renderer.render(scene,cam);effects?.dispose();cast?.dispose();
    sheet.width=W;sheet.height=H;
    const g=sheet.getContext('2d'),scale=W/(2*half),cy=H/2+up*scale;

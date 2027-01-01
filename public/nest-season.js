@@ -1,7 +1,6 @@
 import * as T from './three.module.min.js';
 import {items} from './nest-data.js';
 import {kit} from './nest-kit.js';
-import {grade} from './nest-fine.js';
 import {bodyOf} from './nest-motion.js';
 import {kindAt,lotOf} from './nest-rules.js';
 import {finds} from './nest-finds.js';
@@ -82,7 +81,7 @@ const things={
  thu(k){const p=[[0,1],[.18,.55],[.5,.68],[.42,.3],[.9,.28],[.62,-.02],[.72,-.3],[.2,-.22],[0,-.34],[-.2,-.22],[-.72,-.3],[-.62,-.02],[-.9,.28],[-.42,.3],[-.5,.68],[-.18,.55]];k.at(0,0,0,{rz:-.25},()=>{k.slab(0,0,-.02,p,.21,.21,.04,[0xf0702a,'soft'],.008);k.rod(0,-.06,0,0,-.24,0,.011,[0xf2b84a,'soft']);for(const [x,y] of [[0,.17],[.13,.05],[-.13,.05]])k.rod(0,-.05,.022,x,y,.022,.006,[0xffd98a,'glow'])})},
  dong(k){k.ball(0,0,0,.13,.13,.13,[0xf6faff,'soft'],14);k.at(0,0,.12,()=>{for(let i=0;i<3;i++)k.at(0,0,0,{rz:i*Math.PI/3},()=>{k.box(0,-.09,0,.018,.18,.014,[0x9fd6ff,'glow'],.004);for(const s of [-1,1])k.at(0,s*.06,0,{rz:s*.8},()=>k.box(0,0,0,.012,.045,.012,[0x9fd6ff,'glow'],.003))})})}
 };
-const made=new Map(),build=(key,quality,fn)=>{key+=quality;if(!made.has(key)){const k=kit(11,quality<1?quality:grade(false,1.5));fn(k);made.set(key,k.finish(false))}return made.get(key)};
+const made=new Map(),build=(key,quality,fn)=>{key+=quality;if(!made.has(key)){const k=kit(11,quality);fn(k);made.set(key,k.finish(false))}return made.get(key)};
 export const cornerShape=(season,stage,quality=1)=>build(season+stage,quality,k=>builds[season](k,stage));
 export const thingShape=(season,quality=1)=>build('+'+season,quality,things[season]);
 export function forgetSeasons(){for(const g of made.values())for(const q of ['solid','glass'])g[q]?.dispose();made.clear()}

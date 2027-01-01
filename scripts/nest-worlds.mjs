@@ -22,34 +22,32 @@ export const worlds={
 export function paintWorld(size,name){
  const q=worlds[name],el=document.createElement('canvas');el.width=el.height=size;const g=el.getContext('2d'),img=g.createImageData(size,size),d=img.data;
  const c=size/2,r=size*(q.ring?.212:.36),tones=q.tones.map(rgb),land=q.land?.map(rgb),air=rgb(q.air),ca=Math.cos(q.tilt),sa=Math.sin(q.tilt),L=[-.62,.58,.53],flat=.24,s0=q.seed,storm=q.storm;
- const holes=q.kind==='rock'?Array.from({length:64},(_,i)=>{const y=hash(i,1,s0)*2-1,a=hash(i,2,s0)*tau,k=Math.sqrt(1-y*y);return [k*Math.cos(a),y,k*Math.sin(a),hash(i,3,s0)**3.2*.23+.028]}):[];
+ const holes=q.kind==='rock'?Array.from({length:26},(_,i)=>{const y=hash(i,1,s0)*2-1,a=hash(i,2,s0)*tau,k=Math.sqrt(1-y*y);return [k*Math.cos(a),y,k*Math.sin(a),.06+.24*hash(i,3,s0)**2.4]}):[];
  // The rings around the ball, seen at a slant. Which colour and how thick at x, y.
  const loop=(x,y)=>{if(!q.ring)return null;const u=x*ca+y*sa,v=(-x*sa+y*ca)/flat,l=Math.hypot(u,v);for(const [at,wide,k,col] of q.ring){const t=Math.abs(l-at)/wide*2;if(t<1){const fine=.72+.28*Math.sin(l*92+Math.sin(l*37)*2);return [rgb(col),k*fine*(1-step(.7,1,t)),v]}}return null};
  for(let j=0;j<size;j++)for(let i=0;i<size;i++){
   const x=(i+.5-c)/r,y=(c-j-.5)/r,l=x*x+y*y,k=(j*size+i)*4;let out=[0,0,0],a=0;
   const lay=(col,o)=>{const n=o+a*(1-o);if(n<=0)return;out=out.map((v,m)=>(col[m]*o+v*a*(1-o))/n);a=n};
   const ring=loop(x,y);
-  if(l>1){const far=Math.sqrt(l)-1,side=clamp(.5+.6*(x*L[0]+y*L[1])/Math.sqrt(l));lay(air,(Math.exp(-far*7)*.46+Math.exp(-far*30)*.5)*side)}
+  if(l>1){const far=Math.sqrt(l)-1,side=clamp(.5+.6*(x*L[0]+y*L[1])/Math.sqrt(l));lay(air,(Math.exp(-far*9)*.42+Math.exp(-far*34)*.4)*side)}
   // Behind the ball goes the far half.
   if(ring&&(ring[2]>0||l>1)){const u=x*ca+y*sa,shut=ring[2]>0&&u>0&&Math.abs(u-.9)<.55&&y<.9?.35:1;lay(ring[0].map(v=>v*(.55+.45*shut)),ring[1])}
   if(l<1.02){
    const z=Math.sqrt(Math.max(0,1-l)),X=x*ca+y*sa,Y=-x*sa+y*ca,lit0=x*L[0]+y*L[1]+z*L[2];let col,bump=0;
    if(q.kind==='gas'){
-    const w=fbm(X*2.2+s0,Y*5,z*2.2,5)-.47,w2=fbm(X*4.4+s0+w*4.6,Y*17+w*7,z*4.4,6)-.47;let lat=.5-Y*.5+w*.085+w2*.085;
+    const w=fbm(X*2.2+s0,Y*5,z*2.2)-.47,w2=fbm(X*5+s0+w*3,Y*15+w*4,z*5,3)-.44;let lat=.5-Y*.5+w*.075+w2*.05;
     if(storm){const u=(X-storm[0])/storm[2],v=(Y-storm[1])/(storm[2]*.5),o=Math.hypot(u,v);if(o<1.9){const e=Math.exp(-o*o*1.6);lat+=v*.03*Math.exp(-(o-1)*(o-1)*4);col=mix(ramp(tones,lat),rgb(storm[3]),e*(.75+.25*Math.sin(o*11+Math.atan2(v,u)*2)))}}
-    col??=ramp(tones,lat);const s=1+w2*.8;col=col.map(v=>v*s)
+    col??=ramp(tones,lat);const s=1+w2*.55;col=col.map(v=>v*s)
    }else if(q.kind==='sea'){
     const h=fbm(X*1.9+s0,Y*1.9,z*1.9+s0,5),up=step(.5,.53,h),cloud=step(.5,.72,fbm(X*2.6+h*2+5,Y*5.2+s0,z*2.6,5));
     col=mix(ramp(tones,step(.3,.5,h)),ramp(land,clamp((h-.5)*6+(noise(X*9,Y*9,z*9)-.5)*.3)),up);col=mix(col,[238,246,255],step(.80,.9,Math.abs(Y)+h*.12));col=mix(col,[255,255,255],cloud*.88);
     if(!up&&!cloud){const spec=clamp(x*-.34+y*.32+z*.885)**60;col=mix(col,[255,255,255],spec*.55)}
    }else{
-    const h=fbm(X*2.4+s0,Y*2.4,z*2.4,7),e=.012,rough=(a,b,w)=>fbm(a*6+s0,b*6,w*6,5);col=ramp(tones,step(.24,.7,h));
-    // Light falls over ridges and dust plains, too.
-    bump+=(rough(X,Y,z)-rough(X+L[0]*e*4,Y+L[1]*e*4,z+L[2]*e*4))*2.6;
-    for(const [a0,b0,c0,e] of holes){const t=Math.hypot(X-a0,Y-b0,z-c0)/e;if(t<1.9){const slope=((X-a0)*L[0]+(Y-b0)*L[1]+(z-c0)*L[2])/e/Math.max(.2,t),wall=Math.exp(-((t-.80)**2)*52),lip=Math.exp(-((t-1.10)**2)*46);bump+=slope*(lip*.85-wall*1.15);const floor=1-step(.55,.95,t);col=col.map(v=>v*(1-.20*floor)*(1+.20*lip)+10*Math.exp(-((t-1.35)**2)*6)*(.5+hash(Math.round(Math.atan2(Y-b0,X-a0)*7),3,7)))}}
+    const h=fbm(X*2.4+s0,Y*2.4,z*2.4,5);col=ramp(tones,step(.24,.7,h));
+    for(const [a0,b0,c0,e] of holes){const t=Math.hypot(X-a0,Y-b0,z-c0)/e;if(t<1.25){const slope=((X-a0)*L[0]+(Y-b0)*L[1])/e;bump+=t<1?-slope*.5*t:slope*.25*(1.25-t)*4;if(t<.86)col=col.map(v=>v*.86)}}
    }
    // The dark side is not black: it keeps some light from the gas around.
-   const sun=step(-.16,.72,lit0+bump*.42)*(1+bump*.34),limb=.62+.38*Math.sqrt(z),night=mix([12,12,38],air,.05);
+   const sun=step(-.16,.72,lit0+bump*.3),limb=.62+.38*Math.sqrt(z),night=mix([12,12,38],air,.05);
    let shade=1;if(q.ring&&Y>-.02&&Math.abs(Y-.17-.1*z)<.055)shade=.62;
    col=col.map((v,m)=>v*limb*sun*shade*1.08+night[m]*(1-sun));
    const rim=(1-z)**3.2*clamp(lit0+.35);col=col.map((v,m)=>Math.min(255,v+air[m]*rim*.95));

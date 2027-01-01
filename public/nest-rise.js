@@ -32,8 +32,8 @@ export function nestRise(app){
   // Hands that are building are not stopped, only told.
   if(told.has(key())||ui.guide?.on)return;
   timer=setTimeout(()=>{
-   if(!ui.alive||ui.mode==='walk'||ui.sheetName||ui.guide?.on||!ready()||told.has(key()))return;
-   told.add(key());tone('unlock');toast('Nhà lên được '+next.name+' rồi! Chạm bảng tên nhà để nâng.',false,'',true)
+   if(!ui.alive||ui.mode==='walk'||!ready()||told.has(key()))return;
+   told.add(key());tone('unlock');toast('Nhà lên được '+next.name+' rồi! Chạm bảng tên nhà để nâng.')
   },1200)
  }
  const later=(run,ms)=>{timer=setTimeout(run,ms)};

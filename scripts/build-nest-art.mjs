@@ -3,7 +3,7 @@
 // the three starter homes and the house in the lobby. A collection of Kho báu also gets a banner. Run it
 // again after a model or a table row changes:
 // The grand homes are photographed by day and by night on their own island.
-//   node scripts/build-nest-art.mjs [shelf … | picks | bridges | build | skins | paths | set-<collection> | manor-<home> …]
+//   node scripts/build-nest-art.mjs [shelf … | bridges | build | skins | paths | set-<collection> | manor-<home> …]
 import {readFile} from 'node:fs/promises';
 import {atlasPage,savePicture} from './atlas-page.mjs';
 
@@ -182,17 +182,6 @@ await page.evaluate(async()=>{
 });
 const save=async(name,url)=>{await savePicture(name,url);console.log(name,Math.round((await readFile('public/art/'+name+'.webp')).length/1024)+' KB')};
 const shelves=await page.evaluate(async()=>Object.keys((await import('/nest-view.js')).shelves)),want=process.argv.slice(2),all=!want.length;
-// The groups in the sheet of all shelves, taken from the pictures of the shelves.
-const picks=()=>page.evaluate(async()=>{
- const V=await import('/nest-view.js'),{items}=await import('/nest-data.js'),{sets}=await import('/nest-treasure.js'),side=128,out=document.createElement('canvas'),g=out.getContext('2d'),sheets=new Map();
- out.width=V.pickAcross*side;out.height=Math.ceil(V.pickCells.length/V.pickAcross)*side;g.imageSmoothingQuality='high';
- for(const [i,id] of V.pickCells.entries()){
-  const {cat}=items[id],wide=sets.some(q=>q.id===cat)?V.rareAcross:V.across,n=V.shelves[cat].indexOf(id);
-  if(!sheets.has(cat)){const img=new Image();img.src='/art/nest-'+cat+'.webp';await img.decode();sheets.set(cat,img)}
-  const img=sheets.get(cat),s=img.width/wide;g.drawImage(img,n%wide*s,Math.floor(n/wide)*s,s,s,i%V.pickAcross*side,Math.floor(i/V.pickAcross)*side,side,side)
- }
- return out.toDataURL('image/webp',.88)
-});
 const collections=await page.evaluate(async()=>(await import('/nest-treasure.js')).setIds);
 for(const cat of shelves)if(all||want.includes(cat))await save('nest-'+cat,await page.evaluate(c=>window.shelf(c),cat));
 for(const id of collections)if(all||want.includes('set-'+id))await save('nest-set-'+id,await page.evaluate(k=>window.banner(k),id));
@@ -202,6 +191,5 @@ if(all||want.includes('bridges'))await save('nest-bridges',await page.evaluate((
 if(all||want.includes('build'))await save('nest-build',await page.evaluate(()=>window.build()));
 for(const i of [0,1,2])if(all||want.includes('start'))await save('nest-start'+i,await page.evaluate(n=>window.start(n),i));
 for(const id of ['kinh','colau','phale','hoanggia','nganha','longcung','thiencung'])if(all||want.includes('manor-'+id))for(const [hour,end] of [['sang',''],['toi','-toi']])await save('nest-manor-'+id+end,await page.evaluate(([k,h])=>window.manor(k,h),[id,hour]));
-if(all||want.includes('picks')||want.some(k=>shelves.includes(k)))await save('nest-picks',await picks());
 if(all||want.includes('house'))await save('nest-house',await page.evaluate(()=>window.house()))
 },{webgl:true});

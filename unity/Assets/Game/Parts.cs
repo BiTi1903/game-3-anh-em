@@ -11,8 +11,7 @@ using UnityEngine.Rendering;
 public ref struct Reader
 {
     ReadOnlySpan<byte> all; int at;
-    public Reader(ReadOnlySpan<byte> bytes, int from = 0) { all = bytes; at = from; }
-    public int At => at;
+    public Reader(ReadOnlySpan<byte> bytes) { all = bytes; at = 0; }
     public bool More => at < all.Length;
     public int Peek => MemoryMarshal.Read<int>(all.Slice(at));
     public int Int() { int v = MemoryMarshal.Read<int>(all.Slice(at)); at += 4; return v; }
@@ -31,30 +30,17 @@ public abstract class Kept { public virtual void Drop() { } }
 public sealed class Picture : Kept
 {
     public Texture texture; public bool own; public int width, height;
-    /** Where the dots are that the painter of the page has lent: see Page.Lent. */
-    public static Func<int, Page.Lent> lender;
-
-    // Some rows of a list of places or bones have changed.
-    public static void Rows(ref Reader r, Dictionary<int, Kept> all)
-    {
-        int id = r.Int(), from = r.Int(), many = r.Int(), one = r.Int(); var data = r.List<float>(many * one);
-        if (!all.TryGetValue(id, out Kept k) || !(((Picture)k).texture is Texture2D t) || !t.isReadable) return;
-        data.CopyTo(t.GetPixelData<float>(0).AsSpan().Slice(from * one)); t.Apply(false, false);
-    }
 
     public static void Read(ref Reader r, Dictionary<int, Kept> all)
     {
-        int id = r.Int(), w = r.Int(), h = r.Int(), kind = r.Int(), marks = r.Int(); var data = r.Bytes(); Page.Lent lent = default;
-        if (kind == 6) { lent = lender(MemoryMarshal.Read<int>(data)); unsafe { data = new ReadOnlySpan<byte>((void*)lent.dots, lent.size); } kind = 1; }
+        int id = r.Int(), w = r.Int(), h = r.Int(), kind = r.Int(), marks = r.Int(); var data = r.Bytes();
         var had = all.TryGetValue(id, out Kept k) ? (Picture)k : null; had ??= new Picture();
         all[id] = had;
         bool srgb = (marks & 1) != 0, flip = (marks & 2) != 0, small = (marks & 16) != 0;
-        // A picture from a file stays as it is, so nobody has to keep it a second time.
-        bool still = (marks & 64) != 0;
         if (kind >= 4)
         {
             had.Drop();
-            var d = new RenderTextureDescriptor(Math.Max(1, w), Math.Max(1, h), GraphicsFormat.R8G8B8A8_UNorm, (marks & 128) != 0 ? 24 : 0) { useMipMap = small, autoGenerateMips = false, msaaSamples = 1, dimension = kind == 5 ? TextureDimension.Cube : TextureDimension.Tex2D };
+            var d = new RenderTextureDescriptor(Math.Max(1, w), Math.Max(1, h), GraphicsFormat.R8G8B8A8_UNorm, 0) { useMipMap = small, autoGenerateMips = false, msaaSamples = 1, dimension = kind == 5 ? TextureDimension.Cube : TextureDimension.Tex2D };
             var t = new RenderTexture(d); t.Create(); had.own = true; had.texture = t;
         }
         else if (kind == 1 && w > 0 && h > 0 && data.Length > w * h * 4)
@@ -62,7 +48,7 @@ public sealed class Picture : Kept
             // A box of colours: the clouds inside the animals of the galaxy.
             int deep = data.Length / (w * h * 4); had.Drop();
             var box = new Texture3D(w, h, deep, GraphicsFormat.R8G8B8A8_UNorm, small ? TextureCreationFlags.MipChain : TextureCreationFlags.None) { wrapModeW = TextureWrapMode.Repeat };
-            data.Slice(0, w * h * deep * 4).CopyTo(box.GetPixelData<byte>(0).AsSpan()); box.Apply(true, true); had.texture = box;
+            data.Slice(0, w * h * deep * 4).CopyTo(box.GetPixelData<byte>(0).AsSpan()); box.Apply(true, false); had.texture = box;
         }
         else if (w > 0 && h > 0 && data.Length > 0)
         {
@@ -71,7 +57,7 @@ public sealed class Picture : Kept
                 : kind == 2 ? (one == 16 ? GraphicsFormat.R32G32B32A32_SFloat : one == 8 ? GraphicsFormat.R32G32_SFloat : GraphicsFormat.R32_SFloat)
                 : one == 4 ? (srgb ? GraphicsFormat.R8G8B8A8_SRGB : GraphicsFormat.R8G8B8A8_UNorm) : one == 2 ? GraphicsFormat.R8G8_UNorm : GraphicsFormat.R8_UNorm;
             var t = had.texture as Texture2D;
-            if (t == null || had.own || !t.isReadable || t.width != w || t.height != h || t.graphicsFormat != f)
+            if (t == null || had.own || t.width != w || t.height != h || t.graphicsFormat != f)
             {
                 had.Drop();
                 had.texture = t = new Texture2D(w, h, f, small && kind == 1 ? TextureCreationFlags.MipChain : TextureCreationFlags.None);
@@ -80,18 +66,15 @@ public sealed class Picture : Kept
             if (to.Length < h * row) { Debug.LogWarning($"A picture of another size: kind {kind}, {w} x {h}, {data.Length} bytes for {to.Length}, {f}, got {t.graphicsFormat} {t.width} x {t.height}"); h = Math.Min(h, to.Length / row); }
             if (flip) for (int y = 0; y < h; y++) data.Slice(y * row, row).CopyTo(to.AsSpan().Slice((h - 1 - y) * row, row));
             else data.Slice(0, h * row).CopyTo(to.AsSpan());
-            t.Apply(true, still);
+            t.Apply(true, false);
         }
-        if (lent.dots != IntPtr.Zero) Marshal.FreeHGlobal(lent.dots);
         if (had.texture == null) had.texture = Texture2D.blackTexture;
         had.width = w; had.height = h;
         if (had.texture != Texture2D.blackTexture)
         {
             had.texture.wrapModeU = (marks & 4) != 0 ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
             had.texture.wrapModeV = (marks & 8) != 0 ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
-            // Few phones can blend the dots of a picture with 32 bits in every number: they read nothing from it.
-            bool rough = kind == 2 && !SystemInfo.IsFormatSupported(had.texture.graphicsFormat, GraphicsFormatUsage.Linear);
-            had.texture.filterMode = (marks & 32) != 0 || rough ? FilterMode.Point : small ? FilterMode.Trilinear : FilterMode.Bilinear;
+            had.texture.filterMode = (marks & 32) != 0 ? FilterMode.Point : small ? FilterMode.Trilinear : FilterMode.Bilinear;
             had.texture.anisoLevel = small ? 4 : 1;
         }
     }
@@ -112,26 +95,20 @@ public sealed class Shape : Kept
     sealed class Way { public Mesh mesh; public Dictionary<string, string> places; public bool points; public Dictionary<(int, int), int> runs = new Dictionary<(int, int), int>(); public List<SubMeshDescriptor> cuts = new List<SubMeshDescriptor>(); public MeshTopology form; }
 
     public readonly Dictionary<string, Corners> lists = new Dictionary<string, Corners>();
-    public readonly Dictionary<string, Texture2D> spread = new Dictionary<string, Texture2D>();
+    public readonly Dictionary<string, GraphicsBuffer> buffers = new Dictionary<string, GraphicsBuffer>();
     public int count; public int[] index; public Run[] groups = Array.Empty<Run>(); public Vector4 ball;
-    readonly List<Way> ways = new List<Way>(); readonly HashSet<string> stale = new HashSet<string>();
+    readonly List<Way> ways = new List<Way>();
     public int Length => index?.Length ?? count;
 
-    // Says whether anything changed that lies in the corners of a mesh. What only the copies of it read
-    // goes to them as a picture, see Spread: a herd changes that in every frame, and its bodies never.
-    static bool Lists(ref Reader r, Shape s)
+    static void Lists(ref Reader r, Shape s)
     {
-        bool corners = false, moved = false;
         for (int n = r.Int(); n > 0; n--)
         {
             string name = r.Text(); int size = r.Int(); bool copies = r.Int() != 0; int many = r.Int();
-            var said = r.List<float>(many * size);
-            if (!s.lists.TryGetValue(name, out Corners c) || c.of.Length != said.Length) s.lists[name] = c = new Corners { of = new float[said.Length] };
-            c.size = size; c.copies = copies; c.count = many; said.CopyTo(c.of);
-            s.stale.Add(name); corners |= !copies; moved |= name == "position";
+            s.lists[name] = new Corners { size = size, copies = copies, count = many, of = r.List<float>(many * size).ToArray() };
+            if (s.buffers.Remove(name, out GraphicsBuffer b)) b.Dispose();
         }
-        if (moved) s.Measure();
-        return corners;
+        s.Measure();
     }
 
     public static void Read(ref Reader r, Dictionary<int, Kept> all)
@@ -147,8 +124,8 @@ public sealed class Shape : Kept
 
     public static void Patch(ref Reader r, Dictionary<int, Kept> all)
     {
-        var s = (Shape)all[r.Int()];
-        if (Lists(ref r, s)) foreach (Way w in s.ways) s.Fill(w);
+        var s = (Shape)all[r.Int()]; Lists(ref r, s);
+        foreach (Way w in s.ways) s.Fill(w);
     }
 
     void Measure()
@@ -230,93 +207,47 @@ public sealed class Shape : Kept
         return way.mesh;
     }
 
-    // A list with one entry for each copy, four numbers wide. It is kept in a picture: the
-    // chips of many phones (Mali) let no corner shader read a buffer.
-    public Texture2D Spread(string name)
+    // A list with one entry for each copy, four numbers wide.
+    public GraphicsBuffer Buffer(string name)
     {
-        spread.TryGetValue(name, out Texture2D had); if (had != null && !stale.Contains(name)) return had;
-        if (!lists.TryGetValue(name, out Corners c)) return null;
-        stale.Remove(name); return spread[name] = Wide(c.of, c.size, c.count, had);
+        if (buffers.TryGetValue(name, out GraphicsBuffer b)) return b;
+        return lists.TryGetValue(name, out Corners c) ? buffers[name] = Wide(c.of, c.size, c.count) : null;
     }
 
-    // How many numbers of four lie in a row, as in unity/tools/translate.mjs and Shade.shader.
-    const int Across = 256;
-    public static Texture2D Wide(ReadOnlySpan<float> of, int size, int count, Texture2D had = null)
+    public static GraphicsBuffer Wide(ReadOnlySpan<float> of, int size, int count, GraphicsBuffer had = null)
     {
-        int need = Math.Max(1, size == 16 ? count * 4 : count), rows = (need + Across - 1) / Across;
-        if (had == null || had.height < rows)
-        {
-            Painter.Toss(had);
-            had = new Texture2D(Across, rows, GraphicsFormat.R32G32B32A32_SFloat, TextureCreationFlags.None) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
-        }
-        Span<float> list = had.GetPixelData<float>(0).AsSpan();
+        int need = Math.Max(1, size == 16 ? count * 4 : count);
+        if (had == null || had.count < need) { had?.Dispose(); had = new GraphicsBuffer(GraphicsBuffer.Target.Structured, need, 16); }
+        var list = new float[need * 4];
         if (size == 16) of.Slice(0, count * 16).CopyTo(list);
         else for (int i = 0; i < count; i++) for (int j = 0; j < size; j++) list[i * 4 + j] = of[i * size + j];
-        had.Apply(false, false); return had;
+        had.SetData(list); return had;
     }
 
     public override void Drop()
     {
         foreach (Way w in ways) Painter.Toss(w.mesh);
         ways.Clear();
-        foreach (Texture2D t in spread.Values) Painter.Toss(t);
-        spread.Clear(); stale.Clear();
+        foreach (GraphicsBuffer b in buffers.Values) b.Dispose();
+        buffers.Clear();
     }
-}
-
-// The furniture of public/nest-batch.js: many shapes side by side in one mesh. Each corner has the
-// number of its part, and a picture holds the place of every part. Only the graphics chip keeps it.
-public sealed class Store : Kept
-{
-    public Mesh mesh; GraphicsBuffer corners, order;
-    // position, normal, color, surf and the number of the part: the channels are those of translate.mjs.
-    const int Wide = 13;
-    static readonly VertexAttributeDescriptor[] layout = {
-        new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3), new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.Float32, 3),
-        new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.Float32, 3), new VertexAttributeDescriptor(VertexAttribute.TexCoord6, VertexAttributeFormat.Float32, 3),
-        new VertexAttributeDescriptor(VertexAttribute.TexCoord7, VertexAttributeFormat.Float32, 1) };
-
-    public static void Read(ref Reader r, Dictionary<int, Kept> all)
-    {
-        int id = r.Int(), corners = Math.Max(3, r.Int()), order = Math.Max(3, r.Int()); if (all.TryGetValue(id, out Kept k)) k.Drop();
-        var s = new Store(); all[id] = s; const MeshUpdateFlags quiet = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices;
-        var m = s.mesh = new Mesh { indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.HideAndDontSave };
-        m.vertexBufferTarget |= GraphicsBuffer.Target.CopyDestination; m.indexBufferTarget |= GraphicsBuffer.Target.CopyDestination;
-        m.SetVertexBufferParams(corners, layout); m.SetIndexBufferParams(order, IndexFormat.UInt32);
-        m.subMeshCount = 1; m.SetSubMesh(0, new SubMeshDescriptor(0, order) { vertexCount = corners, bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f) }, quiet); m.bounds = new Bounds(Vector3.zero, Vector3.one * 1e4f);
-        m.UploadMeshData(true); s.corners = m.GetVertexBuffer(0); s.order = m.GetIndexBuffer();
-    }
-
-    public static void Piece(ref Reader r, Dictionary<int, Kept> all)
-    {
-        var s = (Store)all[r.Int()]; int part = r.Int(), at = r.Int(), n = r.Int(), from = r.Int(), k = r.Int();
-        var to = new Unity.Collections.NativeArray<float>(n * Wide, Unity.Collections.Allocator.Temp, Unity.Collections.NativeArrayOptions.UninitializedMemory); Span<float> row = to.AsSpan();
-        for (int list = 0; list < 4; list++) { var of = r.List<float>(n * 3); for (int i = 0, a = 0, b = list * 3; i < n; i++, a += 3, b += Wide) { row[b] = of[a]; row[b + 1] = of[a + 1]; row[b + 2] = of[a + 2]; } }
-        for (int i = 0; i < n; i++) row[i * Wide + 12] = part;
-        if (n > 0) s.corners.SetData(to, 0, at * Wide, n * Wide); to.Dispose();
-        var ids = new Unity.Collections.NativeArray<int>(k, Unity.Collections.Allocator.Temp, Unity.Collections.NativeArrayOptions.UninitializedMemory); r.List<int>(k).CopyTo(ids.AsSpan()); s.order.SetData(ids, 0, from, k); ids.Dispose();
-    }
-
-    public override void Drop() { corners?.Dispose(); order?.Dispose(); corners = order = null; Painter.Toss(mesh); mesh = null; }
 }
 
 public sealed class Thing : Kept
 {
-    // live: it moves by itself, so its shadow is drawn anew each time. unseen: only its shadow counts.
-    public int kind, shape, start, many, copies, count; public bool casts, takes, cull, live, unseen, mirrored; public float order; public int[] looks = Array.Empty<int>(); public Vector3 mid;
-    public Matrix4x4 at = Matrix4x4.identity; public Texture2D places, tints; public string name;
-    // Runs of a Store: those that are seen, then those with a still shadow, then those with a moving one.
-    public GraphicsBuffer calls; public readonly int[] runs = new int[3];
+    public int kind, shape, start, many, copies, count; public bool casts, takes, cull; public float order; public int[] looks;
+    public Matrix4x4 at = Matrix4x4.identity; public GraphicsBuffer places, tints, call; public string name;
     public readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
+    public float far; // from the eye, for the order of drawing
 
-    public static Thing Read(ref Reader r, Dictionary<int, Kept> all)
+    public static void Read(ref Reader r, Dictionary<int, Kept> all)
     {
         int id = r.Int();
         if (!all.TryGetValue(id, out Kept k)) all[id] = k = new Thing();
         var t = (Thing)k; t.kind = r.Int(); t.shape = r.Int();
-        int marks = r.Int(); t.casts = (marks & 1) != 0; t.takes = (marks & 2) != 0; t.cull = (marks & 4) != 0; t.live = (marks & 8) != 0; t.unseen = (marks & 16) != 0;
-        t.start = r.Int(); t.many = r.Int(); t.copies = r.Int(); t.order = r.Num(); t.mid = new Vector3(r.Num(), r.Num(), r.Num());
-        var looks = r.List<int>(r.Int()); if (t.looks.Length != looks.Length) t.looks = new int[looks.Length]; looks.CopyTo(t.looks); t.name = r.Text(); return t;
+        int marks = r.Int(); t.casts = (marks & 1) != 0; t.takes = (marks & 2) != 0; t.cull = (marks & 4) != 0;
+        t.start = r.Int(); t.many = r.Int(); t.copies = r.Int(); t.order = r.Num();
+        t.looks = r.List<int>(r.Int()).ToArray(); t.name = r.Text();
     }
 
     public static void Crowd(ref Reader r, Dictionary<int, Kept> all)
@@ -326,45 +257,13 @@ public sealed class Thing : Kept
         if (tinted) t.tints = Shape.Wide(r.List<float>(t.count * 3), 3, t.count, t.tints);
     }
 
-    static GraphicsBuffer.IndirectDrawIndexedArgs[] orders = new GraphicsBuffer.IndirectDrawIndexedArgs[64];
-    public static void Runs(ref Reader r, Dictionary<int, Kept> all)
-    {
-        var t = (Thing)all[r.Int()]; int n = 0; for (int i = 0; i < 3; i++) n += t.runs[i] = r.Int(); if (n == 0) return;
-        if (orders.Length < n) orders = new GraphicsBuffer.IndirectDrawIndexedArgs[n * 2];
-        for (int i = 0; i < n; i++) orders[i] = new GraphicsBuffer.IndirectDrawIndexedArgs { startIndex = (uint)r.Int(), indexCountPerInstance = (uint)r.Int(), instanceCount = 1 };
-        if (t.calls == null || t.calls.count < n) { t.calls?.Dispose(); t.calls = new GraphicsBuffer(GraphicsBuffer.Target.IndirectArguments, Mathf.NextPowerOfTwo(n), GraphicsBuffer.IndirectDrawIndexedArgs.size); }
-        t.calls.SetData(orders, 0, 0, n);
-    }
-
-    public override void Drop() { Painter.Toss(places); Painter.Toss(tints); places = tints = null; calls?.Dispose(); calls = null; }
-}
-
-public sealed class Lamp
-{
-    public int kind; public bool casts; public Vector4 color, ground; public Vector3 at, to; public float reach, decay, angle, soft, size, bias, push, blur; public Matrix4x4 see;
+    public override void Drop() { places?.Dispose(); tints?.Dispose(); call?.Dispose(); places = tints = call = null; }
 }
 
 public sealed class Stage : Kept
 {
     public readonly HashSet<int> shown = new HashSet<int>();
-    public bool told; public readonly List<Lamp> lamps = new List<Lamp>(); public int lit; public float exposure = 1;
-    public bool fog; public Vector4 fogInk, back; public float near, far, thick; public int behind, backPicture;
-    // still: the depths of all that stands still. now: with what moves, and the one that is looked up.
-    public RenderTexture shade, still, now; public Matrix4x4 stillSee;
-
-    public void Light(ref Reader r)
-    {
-        lit = (int)r.Num(); told = true;
-        for (int i = 0; i < lit; i++)
-        {
-            if (lamps.Count <= i) lamps.Add(new Lamp()); Lamp l = lamps[i];
-            l.kind = (int)r.Num(); l.casts = r.Num() != 0; l.color = Three(ref r); l.at = Three(ref r); l.to = Three(ref r); l.ground = Three(ref r); l.reach = r.Num(); l.decay = r.Num(); l.angle = r.Num(); l.soft = r.Num();
-            if (l.casts) { l.size = r.Num(); l.bias = r.Num(); l.push = r.Num(); l.blur = r.Num(); l.see = r.Matrix(); }
-        }
-        exposure = r.Num(); fog = r.Num() != 0; if (fog) { fogInk = Three(ref r); near = r.Num(); far = r.Num(); thick = r.Num(); }
-        behind = (int)r.Num(); if (behind == 1) back = Three(ref r); else if (behind == 2) backPicture = (int)r.Num();
-    }
-    static Vector4 Three(ref Reader r) => new Vector4(r.Num(), r.Num(), r.Num(), 0);
-    static void Free(ref RenderTexture t) { if (t != null) { t.Release(); Painter.Toss(t); t = null; } }
-    public override void Drop() { Free(ref shade); Free(ref still); now = null; }
+    public Dictionary<string, object> light;
+    public RenderTexture shade; public bool shaded; public int counted = -1;
+    public override void Drop() { if (shade != null) { shade.Release(); Painter.Toss(shade); shade = null; } }
 }

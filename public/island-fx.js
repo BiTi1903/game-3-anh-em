@@ -2,7 +2,7 @@ import * as T from './three.module.min.js';
 import {islandSpan,wobble} from './pet-islands.js';
 import {islets} from './island-grand.js';
 import {terraces,palaceZ,falls} from './island-realm.js';
-import {travellers,travelVertex,travelFragment,travelLight,shield,airborne,leapSpeed} from './island-travel.js';
+import {travellers,travelVertex,travelFragment,shield,airborne,leapSpeed} from './island-travel.js';
 import {yardZ} from './island-ranks.js';
 import {dragonSkin,dragonVertex,dragonFragment} from './island-dragon.js';
 
@@ -164,7 +164,7 @@ export function islandEffects(index,rank,rx,rz=islandSpan(rank).depth,calm=false
  };
  const many=n=>Math.round(n*(calm?.5:1));
  const pick=list=>list[Math.floor(rand()*list.length)];
- const lots=[0,0,1,1.5,1.9,2.4][rank],mist=night?0x4a4c7a:0x5c6c72;
+ const lots=[0,0,1,1.5,1.9,2.4][rank];
 
  // The wildlife of the island and a glint in the flowers.
  if(index===0)for(let i=0;i<many(5*lots);i++)add(FLUTTER,WINGS,[span(-.8,.8)*rx,span(.5,1.3),span(-.8,2.4)],[span(.3,.7),.2,span(.2,.5)],pick([0xff8fc0,0xffc23a,0x6fc4ff,0xb98cff]),.32,span(.05,.1));
@@ -183,14 +183,12 @@ export function islandEffects(index,rank,rx,rz=islandSpan(rank).depth,calm=false
  const beam=(x,y,z,wide,tall,ink,lean=0)=>sheet(BEAM,ink,rand(),.18,1,5,(u,v,p)=>p.set(x+(u-.5)*wide*(1+.5*v)+lean*v,y+tall*v,z));
  const cloud=(x,y,z,wide,drift)=>sheet(CLOUD,look.cloud,rand(),drift,1,1,(u,v,p)=>p.set(x+(u-.5)*wide,y+(v-.5)*wide*.42,z));
  if(rank>2){
-  const [w,d,h]=levels[0],z0=rz*(-.7+d*Math.cos(Math.asin(falls[0]/w)));
+  const [w,d,h]=levels[0];
   for(const s of falls){
    const z=rz*(-.7+d*Math.cos(Math.asin(s/w)));
    sheet(FLOW,look.water,rand(),0,1,7,(u,v,p)=>p.set(rx*s+(u-.5)*(.44+.12*v),h+.07-(h+.02)*v*v,z+.05+.2*Math.sin(v*1.5)));
    for(let i=0;i<many(9);i++)add(SPRAY,DROP,[rx*s+span(-.2,.2),.05,z+.26],[span(-.3,.3),span(.2,.45),span(0,.25)],pick([0xffffff,0xc8f4ff]),span(.05,.1),span(.7,1.1))
   }
-  // Mist hangs at the foot of every fall.
-  for(const s of falls)for(let i=0;i<many(4);i++)add(RISE,GLOW,[rx*s+span(-.22,.22),.02,z0+span(.16,.36)],[.1,span(.25,.5),.12],mist,span(.4,.65),span(.16,.28));
   for(let i=0;i<(rank===3?3:2);i++)beam((i-1)*1.3+(rank>3?.65:0),base+.2,pz+.6,.9,3.6,look.air[0],.9);
   if(!autumn)for(let i=0;i<many(9*lots);i++)add(FALL,PETAL,[span(-1,1)*rx,span(2,3.4),span(-2,2.2)],[.5,span(2,3),.3],pick(look.drift),span(.11,.19),span(.05,.1))
  }
@@ -204,7 +202,6 @@ export function islandEffects(index,rank,rx,rz=islandSpan(rank).depth,calm=false
  if(top){
   beam(0,base+2.75,pz,1.15,3.8,look.magic);
   for(const a of [-1.02,-.5,.5,1.02])sheet(FLOW,look.water,rand(),0,1,9,(u,v,p)=>p.set(rx*Math.sin(a)+(u-.5)*(Math.abs(a)<.7?.52:.38)*(1+.35*v),.05-2.7*v*v-.02,rz*Math.cos(a)+.07+.24*Math.sin(Math.min(1,v*2)*1.57)));
-  for(const a of [-1.02,-.5,.5,1.02])for(let i=0;i<many(5);i++)add(RISE,GLOW,[rx*Math.sin(a)+span(-.25,.25),-2.75,rz*Math.cos(a)+.35],[.16,span(.4,.9),.1],mist,span(.6,1),span(.12,.22));
   for(let i=0;i<6;i++)cloud((i-2.5)*rx*.46,-2.5+.3*(i%2),rz*1.12+.1*i,2.3+.5*(i%3),.5);
   for(const s of sides)cloud(s*rx*1.05,.2,-rz*1.25,2.2,.35);
   for(let i=0;i<many(20);i++)add(ORBIT,i%4?SPARK:GLOW,[0,base+1.9,pz],[1.9,.5,1.4],pick(look.air),span(.18,.32),.05,i/many(20))
@@ -219,8 +216,7 @@ export function islandEffects(index,rank,rx,rz=islandSpan(rank).depth,calm=false
    for(let i=0;i<many(10);i++)add(SPLASH,DROP,[cx+span(-.1,.1),-.5,z],[span(-.5,.5),span(.3,.75)*tall,span(-.2,.4)],pick([0xffffff,look.water]),span(.09,.17),leapSpeed,(phase-late+1.03)%1)
   }
   if(!top){
-   // Elsewhere the sea of island-air.js has foam of its own.
-   if(calm)sheet(SURF,look.water,0,0,64,1,(u,v,p)=>{const a=u*tau,r=wobble(a)*(1.13+.5*v);p.set(rx*r*Math.sin(a),-.535,rz*r*Math.cos(a))});
+   sheet(SURF,look.water,0,0,calm?64:96,1,(u,v,p)=>{const a=u*tau,r=wobble(a)*(1.13+.5*v);p.set(rx*r*Math.sin(a),-.535,rz*r*Math.cos(a))});
    for(let i=0;i<many(24);i++){const a=rand()*tau,r=span(1.35,2.3);add(TWINKLE,SPARK,[rx*r*Math.sin(a),-.5,rz*r*Math.cos(a)],[0,0,0],look.water,span(.16,.3),span(.2,.5))}
   }else{
    for(let i=0;i<4;i++)cloud(0,[-1.2,.2,-2.9,1.6][i],[-rz-3,-rz-4,rz+1.4,-rz-5][i],[2.6,2,3,1.7][i],rx*3.4);
@@ -236,7 +232,7 @@ export function islandEffects(index,rank,rx,rz=islandSpan(rank).depth,calm=false
  if(idx.length)mesh(T.Mesh,geometry([['position',at,3],['uv',uv,2],['color',rgb,3],['info',info,3]],idx),sheetVertex,sheetFragment,5,{...blend,side:T.DoubleSide});
  if(outside){
   const hide=new T.Mesh(shield(index,rank,rx,rz),new T.MeshBasicMaterial({colorWrite:false,side:T.DoubleSide}));hide.renderOrder=1;hide.frustumCulled=false;root.add(hide);
-  mesh(T.Mesh,outside.geometry,travelVertex,travelFragment,3,{side:T.DoubleSide},Object.fromEntries(['warm','cool'].map((k,i)=>[k,{value:new T.Vector3(...travelLight[index][i])}])))
+  mesh(T.Mesh,outside.geometry,travelVertex,travelFragment,3,{side:T.DoubleSide})
  }
  if(rank>3){
   const p=[],q=[],c=[],o=[],ix=[],n=40;

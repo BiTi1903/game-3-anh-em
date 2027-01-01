@@ -1,5 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><LangVersion>9.0</LangVersion><Nullable>disable</Nullable><AllowUnsafeBlocks>true</AllowUnsafeBlocks><ImplicitUsings>disable</ImplicitUsings><EnableDefaultCompileItems>false</EnableDefaultCompileItems><InvariantGlobalization>true</InvariantGlobalization><TieredPGO>true</TieredPGO><SatelliteResourceLanguages>en</SatelliteResourceLanguages></PropertyGroup>
-  <ItemGroup><Compile Include="*.cs;../Assets/Engine/*.cs" /><None Include="steps.js" CopyToOutputDirectory="Always" /></ItemGroup>
-  <ItemGroup><PackageReference Include="SkiaSharp" Version="4.159.0" /><PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" /><PackageReference Include="HarfBuzzSharp" Version="15.0.0" /><PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="15.0.0" /><PackageReference Include="NLayer" Version="1.16.0" /><PackageReference Include="PuerTS.V8.NativeAssets.Linux" Version="3.0.5" /><PackageReference Include="PuerTS.Core.NativeAssets.Linux" Version="3.0.5" /></ItemGroup>
-</Project>

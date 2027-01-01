@@ -28,11 +28,3 @@ test('words stay readable on every set and on odd choices of the owner',()=>{
   assert.ok(contrast(v['--ui-chosen'],v['--ui-text'])>=4.5,'chosen card '+name);
  }
 });
-
-test('The default palette and the saved violet preset use the original galaxy purple',()=>{
- const vars=lookVars(defaultLook());
- assert.equal(vars['--ui-bar'],'#33246b');
- assert.equal(vars['--ui-soft'],'#fbe8f3');
- assert.deepEqual(lookVars({id:'violet'}),vars);
- assert.equal(lookVars({id:'jade'})['--ui-bar'],'#11675f')
-});

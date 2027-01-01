@@ -176,7 +176,7 @@ void main(){vec2 q=gl_PointCoord-.5;float k,l=length(q);vec3 c=mix(uColor,uOther
 #endif
  if(k*vA<.01)discard;gl_FragColor=vec4(c,k*vA*uAlpha);}`;
 
-export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,home,camera,goal,view,indoors=()=>false,rooms=()=>[],lit=()=>[],touring=()=>false,sheltered=()=>false,roofed=()=>null,people=()=>[{id:'',x:0}],say,changed}){
+export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,home,camera,goal,view,indoors=()=>false,rooms=()=>[],lit=()=>[],touring=()=>false,sheltered=()=>false,people=()=>[{id:'',x:0}],say,changed}){
  let look={hour:'sang',sky:'nang',season:'ha'},calm=false,was=null,now=null,want=null,next=0,seenAir='',flash=0,bolt=0,later=0,blossom=false,envKey='',skyKey='',shine=1,room=0;
  const moved=new T.Vector3(),fall=new T.Vector3(),v=new T.Vector3(),w=new T.Vector3();
  // The picture behind everything.
@@ -222,7 +222,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   lantern:bit(4,low?16:34,2.3,[1,.62,.2],[.93,.27,.12],.96),flutter:bit(5,low?8:18,.6,[1,.62,.78],[1,.8,.26],1),glint:bit(6,low?90:260,.42,[1,1,1],[.72,.9,1],.95,true),
   litter:bit(7,low?110:320,.22,[1,.72,.82],[1,.88,.93],.95),carpet:bit(7,low?110:320,.27,[.84,.3,.08],[.96,.68,.16],.95),fluff:bit(8,low?26:70,.24,[1,1,1],[1,.98,.9],.9)};
  // Without a GPU the same weather is a sheet over the picture.
- const sheet=cpu&&canvas.after?veil({canvas,camera,rnd,home,rooms,lit,isDark:()=>isDark(home()),sheltered,roofed}):null;
+ const sheet=cpu&&canvas.after?veil({canvas,camera,rnd,home,rooms,lit,isDark:()=>isDark(home()),sheltered}):null;
  // ---- Turning strengths into light --------------------------------------------------
  function apply(){
   const n=now,k=1+flash;
@@ -237,7 +237,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
    }
   }
   sun.color.setHex(n.sun);sun.intensity=n.power*k*(1.2-.2*n.night);sky.color.setHex(n.over);sky.groundColor.setHex(n.under);sky.intensity=n.fill*(low?1.7:1)*(1+flash*1.6)*(low?1:.7+.3*n.night);
-  lamps.power.value=n.lamp*2.1;if(renderer.isUnity)renderer.dusk=clamp((n.lamp-.2)/.75);lamps.mood.value.set(clamp(n.power/2.2)*(1-n.grey)*(1-n.night),n.grey*(1-.6*n.night));lamps.glow.value=n.glow;lamps.room.value=(.3-.16*n.night)*(lamps.indoors??1);glare(n.glow);
+  lamps.power.value=n.lamp*2.1;lamps.mood.value.set(clamp(n.power/2.2)*(1-n.grey)*(1-n.night),n.grey*(1-.6*n.night));lamps.glow.value=n.glow;lamps.room.value=(.3-.16*n.night)*(lamps.indoors??1);glare(n.glow);
   outside.cover.value=n.cover;outside.wet.value=n.wet;outside.fallen.value=n.autumn;outside.wind.value=quiet?.matches?0:1+1.3*n.wind;
   puffMat?.color.setHex(0xffffff).lerp(b.setHex(0x7d8a96),n.cloud*.75);
   if(!cpu&&!low){const shineNow=mix(.56,.5,n.night);if(Math.abs(shineNow-shine)>.004||shine===1){shine=shineNow;for(const m of Object.values(paint))if(m.isMaterial)m.envMapIntensity=shine}}
@@ -364,8 +364,6 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
    const veil=Math.sqrt(mist),near=mix(Math.max(far*.8,2.5),far+14,room);
    scene.fog.near=mix(far*1.5+40,near,veil);scene.fog.far=mix(far*6+400,near+mix(14+far,60,room),Math.sqrt(veil));
   },
-  // All that comes by now and then, seen or not.
-  get later(){return [stream.root,yonder.root,...fauna.shapes]},
   // Under the loading screen: the pictures of the clouds and, at night, the universe.
   async ready(){await yonder.ready();await stream.ready();if(cpu)return bodies.ready();await fauna.ready();await Promise.race([Promise.all([field.ready(),bodies.ready()]),new Promise(done=>setTimeout(done,4000))])},
   restore(){bodies.lost();envKey=skyKey='';if(now)settle()},

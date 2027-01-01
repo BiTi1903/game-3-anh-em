@@ -1,22 +1,16 @@
 // Draws the universe around Tổ Ấm:
-//   node scripts/nest-space.mjs cosmos   the deep sky, six sides of a cube, art/nest-cosmos.webp
 //   node scripts/nest-space.mjs worlds   the planets, art/nest-worlds.webp
 //   node scripts/nest-space.mjs sky      all around by night and by day, for devices without
 //                                        a graphics chip: art/nest-night.webp, nest-day.webp
 // Draw the sky again after a change in nest-cosmos.js, nest-whirl.js, or nest-starway.js.
 import {atlasPage,savePicture} from './atlas-page.mjs';
 import {readFile} from 'node:fs/promises';
-const module=async(page,file,names)=>{await page.addScriptTag({type:'module',content:(await readFile(new URL(file,import.meta.url),'utf8'))+';Object.assign(window,{'+names+'})'});await page.waitForFunction(n=>window[n],names.split(',')[0])};
 const want=process.argv.slice(2),all=!want.length;
 await atlasPage(async page=>{
  page.on('pageerror',e=>console.error(e.message));
- if(all||want.includes('cosmos')){
-  await module(page,'./nest-nebula.mjs','painter,faces');
-  await savePicture('nest-cosmos',await page.evaluate(async()=>{const s=1024,p=painter(s),o=document.createElement('canvas');o.width=s*3;o.height=s*2;const g=o.getContext('2d');for(const [i,m] of faces.entries()){await p.face(m);g.drawImage(p.canvas,i%3*s,Math.floor(i/3)*s)}return o.toDataURL('image/webp',.92)}))
- }
  if(all||want.includes('worlds')){
   await page.addScriptTag({type:'module',content:(await readFile(new URL('./nest-worlds.mjs',import.meta.url),'utf8'))+';window.world={paintWorld,worlds}'});await page.waitForFunction(()=>window.world);
-  await savePicture('nest-worlds',await page.evaluate(()=>{const {paintWorld,worlds}=window.world,s=640,o=document.createElement('canvas');o.width=s*3;o.height=s*2;const g=o.getContext('2d');g.imageSmoothingQuality='high';Object.keys(worlds).forEach((k,i)=>g.drawImage(paintWorld(s*2,k),i%3*s,Math.floor(i/3)*s,s,s));return o.toDataURL('image/webp',.88)}))
+  await savePicture('nest-worlds',await page.evaluate(()=>{const {paintWorld,worlds}=window.world,s=512,o=document.createElement('canvas');o.width=s*3;o.height=s*2;const g=o.getContext('2d');Object.keys(worlds).forEach((k,i)=>g.drawImage(paintWorld(s,k),i%3*s,Math.floor(i/3)*s));return o.toDataURL('image/webp',.88)}))
  }
  if(all||want.includes('sky'))for(const [name,day] of [['nest-night',0],['nest-day',1]]){
   await savePicture(name,await page.evaluate(async day=>{

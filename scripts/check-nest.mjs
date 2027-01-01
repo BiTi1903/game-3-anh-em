@@ -344,26 +344,11 @@ test('A grand home is walked around, bought once and raised, and the old one com
  // Buying asks once, right here.
  await press(p,'[data-do=tryBuy]');assert.match(await p.locator('.nsShoot').innerText(),/Chắc chưa/);assert.deepEqual(await faults(p),[]);await press(p,'[data-do=tryEnd]');
  let s=await saved(p);assert.equal(s.coins,q.price+500);assert.deepEqual(s.nest.plan??null,old.plan??null);
- // One tap asks, an accidental double-tap is ignored, and a deliberate second tap pays.
- await press(p,'[data-do=buyManor]');assert.equal((await saved(p)).coins,q.price+500);await p.locator('[data-do=buyManor]').tap();assert.equal((await saved(p)).coins,q.price+500);await p.waitForTimeout(360);await press(p,'[data-do=buyManor]');s=await saved(p);assert.ok(s.nest.manors.includes('colau'));assert.ok(s.coins>=500&&s.coins<q.price);
+ // One tap asks, the second pays.
+ await press(p,'[data-do=buyManor]');assert.equal((await saved(p)).coins,q.price+500);await press(p,'[data-do=buyManor]');s=await saved(p);assert.ok(s.nest.manors.includes('colau'));assert.ok(s.coins>=500&&s.coins<q.price);
  await press(p,'[data-do=raiseManor]');await still(p);s=await saved(p);assert.equal(s.nest.plan.i.length,q.count);assert.ok(s.nest.saves.some(Boolean));assert.deepEqual(await faults(p),[]);await snap(p,'manor');
  assert.deepEqual(flaws(decode(s.nest.plan,{level:q.level}),q.level),[]);
  await press(p,'[data-do=undo]');assert.notEqual((await saved(p)).nest.plan.i.length,q.count)
-});
-
-test('Roofs looked at in a hurry end with the last one, and a house that is moved keeps its own',async t=>{
- const q=manors.thiencung,p=await open(t,{width:390,height:844},{coins:900000,nest:{start:0,level:15,day:'x',plan:q.plan}});
- // How much of the picture is red: the tiles of the phoenix are, those of the other roofs in view are not.
- const red=()=>p.evaluate(()=>{const c=document.querySelector('.nsView'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>105&&d[i]>d[i+1]*1.45&&d[i]>d[i+2]*1.45)n++;return n/(d.length/4)});
- await press(p,'[data-mode=build]');await press(p,'[data-tab=roof]');await p.waitForTimeout(3000);const own=await red();assert.ok(own>.01,'red '+own);
- // Roofs of other styles are ready by now. None of them goes along with the house.
- await press(p,'[data-tab=room]');await press(p,'.nsMoveDoor');await press(p,'[data-way=right]');await press(p,'[data-do=movePay]');await p.waitForTimeout(1500);const moved=await red();assert.ok(moved>own*.6,'red '+moved+' of '+own);
- await press(p,'[data-do=moveEnd]');await press(p,'[data-tab=roof]');await p.waitForTimeout(600);
- // One after the other, faster than a roof is made.
- const skim=ids=>p.evaluate(async ids=>{for(const id of ids){document.querySelector('.nsDrawer [data-skin='+id+']').click();await new Promise(ok=>setTimeout(ok,25))}},ids);
- await skim(['r14','r17','r16','r15']);await p.waitForTimeout(1500);const other=await red();assert.ok(other<own*.6,'red '+other+' of '+own);
- assert.equal(await p.locator('.nsDrawer [aria-pressed=true][data-skin]').getAttribute('data-skin'),'r15');
- await skim(['r8','r14','r18']);await p.waitForTimeout(1500);assert.ok(await red()>own*.8);
 });
 
 for(const [width,height] of [[320,568],[390,844],[667,375],[844,390]])test('The whole house is pushed over its land, paid by the square, on a screen of '+width+' by '+height,async t=>{
@@ -1498,16 +1483,4 @@ for(const [width,height] of [[1280,720],[390,844],[568,320]])test('A tap on a si
   if(!hit){await drag(p,[width*.75,height*.45],[width*.75-70,height*.45-(i%4<2?30:-30)]);await still(p)}
  }
  assert.ok(hit,'A sign can be reached');assert.equal(await name(),'Cung '+signNames[hit.id]);await whole(hit.id);await gone()
-});
-
-test('A fast double tap on a paid garden waits for deliberate confirmation',async t=>{
- const coins=90000,p=await open(t,{width:390,height:844},{coins,nest:{start:0,level:15,day:gameDate()}});
- await unhint(p);await press(p,'[data-do=extras]');await press(p,'[data-do=yards]');
- const garden=p.locator('[data-yard=cong]');
- await garden.evaluate(b=>{b.click();b.click()});
- assert.equal(await garden.textContent(),'Chạm lần nữa để mua');
- assert.equal((await saved(p)).coins,coins);
- await p.waitForTimeout(400);await garden.tap();
- await p.waitForFunction(()=>JSON.parse(localStorage.getItem('anh3.d1.local.v1')).coins<90000);
- assert.equal(await garden.count(),0)
 });

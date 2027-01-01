@@ -1,5 +1,5 @@
-# The Unity app. The ways to draw come out of the game itself, then the editor plays the
-# app for a look and GameCI builds an .apk. Needs the secrets UNITY_EMAIL and UNITY_PASSWORD.
+# The Unity app. The ways to draw come out of the game itself, then the editor draws a
+# recorded game for a look and GameCI builds an .apk. Needs the secrets UNITY_EMAIL and UNITY_PASSWORD.
 name: Unity app
 on:
   workflow_dispatch:
@@ -29,61 +29,8 @@ jobs:
           fetch-depth: 2
       - id: said
         run: if git log -1 --format=%B HEAD^2 2> /dev/null | grep -qF '[again]'; then echo "again=yes" >> "$GITHUB_OUTPUT"; fi
-  # Playing the game without a graphics chip takes long, so it is done in parts side by side
-  # and every part is kept until the game itself changes.
-  played:
-    needs: what
-    if: needs.what.outputs.again != 'yes'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 50
-    strategy:
-      matrix:
-        include:
-          - { name: look-1, run: dress clothes nest }
-          - { name: look-2, run: yard0 yard1 }
-          - { name: look-3, run: yard2 low }
-          - { name: look-4, run: friends0 friends1 }
-          - { name: look-5, run: lowFriends }
-          - { name: look-6, run: isle0 isle1 }
-          - { name: look-7, run: isle2 isle3 }
-          - { name: look-8, run: sea0 sea1 lowSea }
-          - { name: look-9, run: fame shots map garden }
-          - { name: look-10, run: lowIsles }
-          - { name: look-11, run: lowFame lowGarden }
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - id: kept
-        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
-        with:
-          path: played
-          key: unity-played-${{ matrix.name }}-${{ hashFiles('public/**', 'package-lock.json', 'unity/tools/collect-shaders.mjs', 'unity/tools/play.mjs', 'unity/tools/home.mjs') }}
-      - if: steps.kept.outputs.cache-hit != 'true'
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-      - name: Play the game
-        if: steps.kept.outputs.cache-hit != 'true'
-        env:
-          NAME: ${{ matrix.name }}
-          PARTS: ${{ matrix.run }}
-        run: |
-          npm ci --ignore-scripts; mkdir -p played
-          node unity/tools/collect-shaders.mjs "played/$NAME.json" $PARTS
-      - if: steps.kept.outputs.cache-hit != 'true'
-        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
-        with:
-          path: played
-          key: ${{ steps.kept.outputs.cache-primary-key }}
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: played-${{ matrix.name }}
-          path: played
-          if-no-files-found: error
-          retention-days: 1
   build:
-    needs: [what, played]
+    needs: what
     if: needs.what.outputs.again != 'yes'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -105,35 +52,35 @@ jobs:
         run: |
           npm ci --ignore-scripts
           sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq glslang-tools spirv-cross > /dev/null
-          pip install --quiet --break-system-packages fonttools==4.60.1 brotli==1.1.0
+      # Playing the game without a graphics chip takes long, so its answers are kept.
+      - id: played
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            unity/Record
+            unity/Assets/Resources/Looks
+          key: unity-played-${{ hashFiles('public/**', 'unity/tools/*.mjs') }}
       - name: Take the ways to draw out of the game
-        env:
-          GH_TOKEN: ${{ github.token }}
+        if: steps.played.outputs.cache-hit != 'true'
+        timeout-minutes: 40
         run: |
-          mkdir -p "$RUNNER_TEMP/played"
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq '.artifacts[]|select(.name|startswith("played-"))|"\(.id) \(.name)"' | sort -k2 -u | while read -r id name; do
-            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$name.zip"; unzip -q -o "$RUNNER_TEMP/$name.zip" -d "$RUNNER_TEMP/played"; rm "$RUNNER_TEMP/$name.zip"
-          done
-          ls -la "$RUNNER_TEMP/played"
-          node unity/tools/translate.mjs "$RUNNER_TEMP"/played/look-*.json unity/Assets/Resources/Looks
-      # A commit that says [look] only wants the pictures, one that says [try] plays on an emulator.
-      - id: what
-        run: |
-          said=$(git log -1 --format=%B HEAD^2 2> /dev/null || true)
-          case "$said" in
-            *'[look]'*) echo "args=-only look" >> "$GITHUB_OUTPUT";;
-            *'[try] [arm]'*) { echo "args=-testServer http://localhost:8137 -chip arm64"; echo "try=yes"; echo "chip=arm64"; } >> "$GITHUB_OUTPUT";;
-            *'[try]'*) { echo "args=-testServer http://localhost:8137"; echo "try=yes"; } >> "$GITHUB_OUTPUT";;
-          esac
-      - name: Put the game and its libraries into the app
-        env:
-          TRY: ${{ steps.what.outputs.try }}
-        run: |
-          node unity/tools/libs.mjs & npm run build:github --silent > "$RUNNER_TEMP/web.log" || { tail -40 "$RUNNER_TEMP/web.log"; exit 1; }
-          wait $!; node unity/tools/look.mjs
-          cp -L /usr/lib/x86_64-linux-gnu/libatomic.so.1 unity/Look/
-          node unity/tools/pack.mjs unity/Assets/StreamingAssets/game ${TRY:+--server http://localhost:8137 --steps unity/Look/emulator}
-          rm -rf dist; du -sh unity/Assets/StreamingAssets/game unity/Assets/Plugins
+          node unity/tools/collect-shaders.mjs "$RUNNER_TEMP/programs.json" dress clothes nest
+          node unity/tools/collect-shaders.mjs "$RUNNER_TEMP/programs.json" yard0 yard1
+          node unity/tools/collect-shaders.mjs "$RUNNER_TEMP/programs.json" yard2 low
+          node unity/tools/collect-shaders.mjs "$RUNNER_TEMP/programs.json" friends0 friends1
+          node unity/tools/collect-shaders.mjs "$RUNNER_TEMP/programs.json" lowFriends
+          node unity/tools/translate.mjs "$RUNNER_TEMP/programs.json" unity/Assets/Resources/Looks
+      - name: Record a game
+        if: steps.played.outputs.cache-hit != 'true'
+        timeout-minutes: 15
+        run: for part in dress nest; do node unity/tools/record.mjs unity/Record $part || node unity/tools/record.mjs unity/Record $part; done
+      - if: steps.played.outputs.cache-hit != 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            unity/Record
+            unity/Assets/Resources/Looks
+          key: ${{ steps.played.outputs.cache-primary-key }}
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: unity/Library
@@ -146,6 +93,9 @@ jobs:
             if docker manifest inspect unityci/editor:$tag > /dev/null 2>&1; then echo "Found $tag"; echo "name=unityci/editor:$tag" >> "$GITHUB_OUTPUT"; exit 0; fi
           done
           echo "::error::No image for Unity $UNITY"; exit 1
+      # A commit that says [look] only wants the pictures, one that says [try] plays on an emulator.
+      - id: what
+        run: if git log -1 --format=%B HEAD^2 2> /dev/null | grep -qF '[look]'; then echo "args=-only look" >> "$GITHUB_OUTPUT"; elif git log -1 --format=%B HEAD^2 2> /dev/null | grep -qF '[try]'; then echo "args=-testServer http://localhost:8137" >> "$GITHUB_OUTPUT"; echo "try=yes" >> "$GITHUB_OUTPUT"; fi
       - name: Build
         if: env.LICENSED == 'true'
         uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
@@ -163,15 +113,6 @@ jobs:
           versioning: None
           customParameters: ${{ steps.what.outputs.args }}
           allowDirtyBuild: true
-      # One file for each kind of chip, in a folder that Unity names itself.
-      - name: Put the files side by side
-        if: env.LICENSED == 'true' && steps.what.outputs.args != '-only look'
-        run: |
-          sudo chown -R "$USER" build; mkdir -p build/apk
-          find build/Android -type f -name '*.apk' | while read -r f; do
-            chip=$(unzip -l "$f" | grep -o 'lib/[^/]*/libunity.so' | cut -d/ -f2 | paste -sd-); mv "$f" "build/apk/dao-bi-an-unity-$chip.apk"
-          done
-          ls -la build/apk; test -n "$(ls build/apk)"
       # Without the owner's key every build has another one, and then an update cannot be
       # installed over the app that is there.
       - name: Sign with the owner's key
@@ -182,14 +123,13 @@ jobs:
           KEY_PASS: ${{ secrets.ANH3_KEY_PASS || secrets.ANH3_STORE_PASS }}
         run: |
           if [ -z "$KEYSTORE" ] || [ -z "$PASS" ]; then echo "::warning::Chưa có ANH3_KEYSTORE_B64 và ANH3_STORE_PASS, bản này ký bằng khóa tạm."; exit 0; fi
-          key="$RUNNER_TEMP/key.p12"; trap 'rm -f "$key"' EXIT; base64 -d <<< "$KEYSTORE" > "$key"
+          app=$(ls build/Android/*.apk); key="$RUNNER_TEMP/key.p12"; trap 'rm -f "$key"' EXIT; base64 -d <<< "$KEYSTORE" > "$key"
           alias=$(keytool -list -keystore "$key" -storepass:env PASS | grep PrivateKeyEntry | head -1 | cut -d, -f1)
           tool=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          for app in build/apk/*.apk; do
-            "$tool" sign --ks "$key" --ks-key-alias "$alias" --ks-pass env:PASS --key-pass env:KEY_PASS --v4-signing-enabled false "$app"
-            "$tool" verify --print-certs "$app" | tee "$RUNNER_TEMP/cert"
-            grep -qi 255907871ab786e74896144b3b6cf73a71f1e692876e7208b041e643c4e71a2b "$RUNNER_TEMP/cert"
-          done
+          sudo chown -R "$USER" build/Android
+          "$tool" sign --ks "$key" --ks-key-alias "$alias" --ks-pass env:PASS --key-pass env:KEY_PASS --v4-signing-enabled false "$app"
+          "$tool" verify --print-certs "$app" | tee "$RUNNER_TEMP/cert"
+          grep -qi 255907871ab786e74896144b3b6cf73a71f1e692876e7208b041e643c4e71a2b "$RUNNER_TEMP/cert"
       - name: Print the pictures from the editor
         if: env.LICENSED == 'true' && !cancelled()
         run: for f in build/Look/*.jpg; do echo "PICTURE $(basename "$f" .jpg) $(base64 -w0 "$f")"; done
@@ -197,15 +137,14 @@ jobs:
         if: env.LICENSED == 'true' && steps.what.outputs.args == ''
         with:
           name: dao-bi-an-unity
-          path: build/apk/*arm64*.apk
+          path: build/Android/*.apk
           if-no-files-found: error
           retention-days: 30
-      # The same app for the chip of an emulator.
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: env.LICENSED == 'true' && steps.what.outputs.args != '-only look'
+        if: steps.what.outputs.try == 'yes'
         with:
-          name: ${{ steps.what.outputs.try == 'yes' && 'test-build' || 'live-build' }}
-          path: build/apk/*${{ steps.what.outputs.chip || 'x86_64' }}*.apk
+          name: test-build
+          path: build/Android/*.apk
           if-no-files-found: error
           retention-days: 3
     outputs:
@@ -213,12 +152,12 @@ jobs:
       made: ${{ env.LICENSED == 'true' && steps.what.outputs.args == '' }}
   play:
     needs: [what, build]
-    if: ${{ !cancelled() && (needs.what.outputs.again == 'yes' || needs.build.result == 'success' && (needs.build.outputs.try == 'yes' || needs.build.outputs.made == 'true')) }}
+    if: ${{ !cancelled() && (needs.what.outputs.again == 'yes' || needs.build.outputs.try == 'yes' || needs.build.outputs.made == 'true') }}
     env:
-      # The app for players plays on the released server.
+      # The app for players opens the page that is released.
       LIVE: ${{ needs.what.outputs.again != 'yes' && needs.build.outputs.made == 'true' && 'live' || '' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 65
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -234,12 +173,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=${LIVE:-test}-build&per_page=20" --jq '.artifacts|max_by(.created_at).id')
+          name=test-build; [ -z "$LIVE" ] || name=dao-bi-an-unity
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$name&per_page=1" --jq '.artifacts[0].id')
           mkdir -p "$RUNNER_TEMP/app"; gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/app.zip"; unzip -q "$RUNNER_TEMP/app.zip" -d "$RUNNER_TEMP/app"
-          # The very file that players get is for the chips of phones. The emulator can read that too.
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=dao-bi-an-unity&per_page=20" --jq '.artifacts|max_by(.created_at).id')
-          mkdir -p "$RUNNER_TEMP/phone"; gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/phone.zip"; unzip -q "$RUNNER_TEMP/phone.zip" -d "$RUNNER_TEMP/phone"
       - name: Play it on an emulator
-        env:
-          PHONE: ${{ (needs.what.outputs.again == 'yes' || needs.build.outputs.made == 'true') && 'yes' || '' }}
-        run: bash unity/tools/try.sh "$(ls "$RUNNER_TEMP"/app/*.apk)" "$RUNNER_TEMP/shots" "$LIVE" ${PHONE:+"$(ls "$RUNNER_TEMP"/phone/*arm64*.apk)"}
+        run: bash unity/tools/try.sh "$(ls "$RUNNER_TEMP"/app/*.apk)" "$RUNNER_TEMP/shots" $LIVE

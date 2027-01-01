@@ -125,7 +125,6 @@ export function beasts({group,low,cpu,camera,homes,say,clock=serverNow}){
   stop:hide,
   // Both are shaped under a loading screen: made in flight, the picture would stand still.
   async ready(){if(!cpu)for(const kind of ['dragon','whale']){get(kind);await new Promise(done=>setTimeout(done))}},
-  get shapes(){return Object.values(made).flatMap(q=>[...q.list.map(c=>c.mesh),...q.dust?[q.dust.mesh]:[]])},
   // Other homes came into sight.
   relay(){if(pass)lay()},
   // The player crossed a bridge: everything stands dx further to the left now.

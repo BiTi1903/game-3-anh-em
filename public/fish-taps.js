@@ -33,17 +33,9 @@ export function fishTaps(app){
   }
   say(({buy:'Chào bạn mới!',place:args?.move!==undefined?'Đã dời đồ · Miễn phí':'Đã trang trí bể',region:biomes[tank.region]+' · Đã đổi vùng biển',hatch:'Trứng nở rồi!',sell:'Đã bán · +'+(tank.pearls-purse)+' ngọc'})[op]||'Đã cập nhật bể')
  }
- const reefSpend=new Set(['buy','upgrade','evolve','breed','polish','polishNow','confirm','release','sell']);
- let reefSpentAt=0,reefSpentKey='';
  root.onclick=e=>{
-  const b=e.target.closest('[data-reef]');if(!b||b.disabled||b.getAttribute('aria-busy')==='true')return;
+  const b=e.target.closest('[data-reef]');if(!b||b.disabled)return;
   const op=b.dataset.reef,id=+b.dataset.id;
-  if(reefSpend.has(op)){
-   const now=performance.now(),key=op+':'+id;
-   if(reefSpentKey===key&&now-reefSpentAt<360)return;
-   reefSpentKey=key;reefSpentAt=now;b.setAttribute('aria-busy','true');
-   setTimeout(()=>{if(b.isConnected)b.removeAttribute('aria-busy')},340)
-  }
   if(b.dataset.lock){
    if(!book.open)say(b.dataset.lock);
    else{

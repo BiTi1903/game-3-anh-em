@@ -9,10 +9,10 @@ export const isShut=key=>site.closed.includes(key)||site.closed.includes(inside[
 // through its own billing, and games with playing cards cannot be licensed in
 // Vietnam, so the top-up shop and Tiến lên stay out of it.
 export const playBuild=/\bAnh3Play\b/.test(globalThis.navigator?.userAgent||'');
-// The Unity app has the lobby, the fashion, Tổ Ấm and the three islands. The games of the web
-// stay on the web.
+// The Unity app has the lobby, the fashion and Tổ Ấm. The three islands come later, and the
+// games of the web stay on the web.
 export const unityBuild=/\bAnh3Unity\b/.test(globalThis.navigator?.userAgent||'');
-const later=[];
+const later=unityBuild?['farm','pets','fish']:[];
 export const comesLater=key=>later.includes(key)||later.includes(inside[key]);
 const apart=[...playBuild||unityBuild?['cards']:[],...unityBuild?[...later,'map','bloom','maze','kitchen','caro','pool','colorFind','guard']:[]];
 // What that app will never have is not even mentioned there.

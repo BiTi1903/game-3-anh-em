@@ -350,7 +350,7 @@ export function bootPlaza({onMail,canTele,teleport,user,save,offline,call,info,c
   chatBox.querySelector('.plazaForm').onsubmit=e=>{
    e.preventDefault();
    const text=chatText(chatBox.querySelector('input').value);
-   if(text)submit({text});else chatBox.querySelector('input').focus()
+   if(text)submit({text})
   };
   chatBox.querySelector('[data-album]').onclick=()=>{
    const key=chatBox.querySelector('input').dataset.channel;

@@ -14,7 +14,7 @@ function spied(r){
  scene.traverse(o=>{for(const m of [o.material].flat())if(m)m.forceSinglePass=true});return render.call(this,scene,camera)};
  r.renderBufferDirect=function(camera,scene,geometry,material,object,group){
   draw.call(this,camera,scene,geometry,material,object,group);
-  if(!scene?.isScene)return;
+  if(!scene?.isScene||object.isBatchedMesh)return;
   const p=r.properties.get(material).currentProgram,key=unityName(material,object,scene);if(!p||unityPrograms.has(key))return;
   const source=[p.vertexShader,p.fragmentShader].map(s=>gl.getShaderSource(s));
   unityPrograms.set(key,{words:unityWords.get(key),type:material.type,name:material.name||object.name||'',copies:Object.keys(geometry.attributes).filter(k=>geometry.attributes[k].isInstancedBufferAttribute),source})
@@ -67,96 +67,16 @@ for(const half of [0,1])scenes['friends'+half]=async g=>{
   await new Promise(done=>setTimeout(done,2500));if(!c.list.some(q=>q.dressed))throw Error('No friend came '+JSON.stringify(c.list))
  },round)
 };
-// Every island of the pets at every rank, with every pet at several ages, and the outing of the day.
-for(const area of [0,1,2,3])scenes['isle'+area]=async g=>{
- await g.page.evaluate(async area=>{
-  globalThis.unityHaste=700;
-  const [{habitatScene},{studio}]=await Promise.all(['/pet-habitat.js','/models.js'].map(f=>import(f))),room=document.createElement('div');
-  room.style.cssText='position:fixed;inset:0;z-index:99999';document.body.append(room);
-  const world=habitatScene({graphics:document.body.dataset.graphics}),calm=async most=>{let was=-1,same=0;for(const end=Date.now()+most;Date.now()<end&&same<5;await new Promise(done=>setTimeout(done,400))){const n=unityPrograms.size;same=n===was?same+1:0;was=n}};
-  for(let rank=1;rank<6;rank++){
-   const host=document.createElement('div'),pets=Array.from({length:9},(_,i)=>1+(area*11+(rank-1)*9+i)%42);host.style.cssText='position:absolute;inset:0';host.dataset.land=area;host.dataset.rank=rank;
-   host.innerHTML=pets.map((id,i)=>`<button class="wanderer" type="button" data-index="${id}" data-grade="${[0,3,6,8,10][(i+rank)%5]}" data-mastery="${i%4}" data-kin="${i%3}"></button>`).join('');
-   globalThis.isleBusy=true;room.replaceChildren(host);world.show(host,pets[4],false,[],true);
-   // The island, its spells and the joints of its pets arrive one after another.
-   for(const end=Date.now()+90000;Date.now()<end&&isleBusy;)await new Promise(done=>setTimeout(done,200));await new Promise(done=>setTimeout(done,2500));await calm(25000);
-   for(const id of [pets[0],pets[8]]){world.select(id,true);world.react(id,'feed');await calm(5000)}
-   if(globalThis.unityPeek)await unityPeek('isle'+area+rank);if(rank===2||rank===5){const area=+host.dataset.land;world.outing({area,day:20260+rank,finished(){},cancel(){}});await calm(8000);world.outing(null)}
-  }
- },area)
-};
-// The aquarium: every fish at every age, every region, light and ornament.
-for(const part of [0,1])scenes['sea'+part]=async g=>{
- await g.page.evaluate(async part=>{
-  globalThis.unityHaste=700;
-  const [{reefScene},{aquarium,species,furniture},{sceneSurface}]=await Promise.all(['/reef.js','/aquarium.js','/scene-surface.js'].map(f=>import(f)));
-  const calm=async most=>{let was=-1,same=0;for(const end=Date.now()+most;Date.now()<end&&same<5;await new Promise(done=>setTimeout(done,400))){const n=unityPrograms.size;same=n===was?same+1:0;was=n}};
-  for(let round=part*3;round<part*3+3;round++){
-   const room=document.createElement('div'),place=document.createElement('canvas');room.style.cssText='position:fixed;inset:0;z-index:99999';place.style.cssText='width:100%;height:100%';room.append(place);document.body.append(room);
-   const surface=sceneSurface(place),tank=aquarium({version:2,rank:4,fish:species.map((_,id)=>id).filter(id=>id%3===round%3).map((id,key)=>({key,id,meals:[0,5,15,40][(key+round)%4],fed:Date.now(),form:(key+round)%2,mark:(key+round)%3,rare:(key+round)%2})),region:round%5,theme:round%3});
-   tank.region=round%5;tank.theme=round%3;tank.decor=Array.from({length:12},(_,i)=>({type:(i+round)%furniture.length,rank:1+i%3,x:-.9+i*.16,z:i%3-1}));
-   let world;try{world=reefScene(surface.canvas,tank,{graphics:document.body.dataset.graphics,readOnly:true,selected:()=>tank.fish[0].key,placing:()=>false,paused:()=>false,watching:()=>true,hud(){},select(){},zoom(){},eaten(){},blocked(){},cinema:()=>false},surface)}catch(x){console.error(x);throw x}
-   await calm(25000);for(const f of tank.fish.slice(0,6)){world.select(f.key);await calm(2500)}
-   if(globalThis.unityPeek)await unityPeek('sea'+round);world.stop?.();room.remove()
-  }
- },part)
-};
-// The four halls of fame, held upright and sideways, and people with all there is to hold in a photo.
-scenes.fame=async g=>{
- await g.page.evaluate(async()=>{
-  const [{fameScene},{themes},{options,cleanLook,fits}]=await Promise.all(['/fame-scene.js','/fame-themes.js','/closet.js'].map(f=>import(f)));globalThis.unityHaste=700;let n=0;
-  const dressed=hero=>{const look=cleanLook([]);n++;for(const [k,o] of options.entries()){const at=o.slot??k+7,v=(n*3+k)%o.list.length;look[at]=fits(hero,at,v)?v:0}return {hero,look:cleanLook(look)}};
-  for(const box of ['412px;height:892px','892px;height:412px']){
-   const room=document.createElement('canvas');room.style.cssText='position:fixed;left:0;top:0;z-index:99999;width:'+box;document.body.append(room);const hall=fameScene(room);
-   for(const key of Object.keys(themes)){await hall.open(key,[dressed(0),dressed(1),key==='nest'?null:dressed(0)]);await new Promise(done=>setTimeout(done,6000));if(globalThis.unityPeek)await unityPeek('fame-'+key+'-'+box.slice(0,3));hall.focus(0);await new Promise(done=>setTimeout(done,1500))}
-   hall.stop();room.remove()
-  }
- })
-};
-scenes.shots=async g=>{
- await g.page.evaluate(async()=>{
-  const [{boothArt},{options,cleanLook,fits}]=await Promise.all(['/booth-art.js','/closet.js'].map(f=>import(f))),art=boothArt(),paper=document.createElement('canvas');paper.width=400;paper.height=300;paper.style.cssText='position:fixed;left:0;top:0;z-index:99999';document.body.append(paper);
-  const props=[null,'flower','gift','balloon',...['pizza','cake','drink','burger','noodle','salad'].map(kind=>({kind,size:30,crust:1,sauce:1,toppings:[1,2],parts:null}))];
-  for(let n=0;n<16;n++){
-   const people=[0,1,2,3].map(i=>{const hero=(i+n)%2,look=cleanLook([]);for(const [k,o] of options.entries()){const at=o.slot??k+7,v=(n*4+i+k)%o.list.length;look[at]=fits(hero,at,v)?v:0}return {id:i,hero,name:'Bạn '+i,look:cleanLook(look),dish:props[(n*4+i)%props.length]}});
-   try{art.render(paper,people,{bg:n%5,filter:0,pitch:5,zoom:100,yaw:0,names:true,stickers:[]},n)}catch(x){throw Error("shots "+n+" "+x.stack)}
-   if(n===1&&globalThis.unityPeek)await unityPeek('shots');await new Promise(done=>setTimeout(done,300))
-  }
- })
-};
-// The garden of Đảo Mây, which only the app draws in 3D.
-scenes.garden=async g=>{
- await g.page.evaluate(async()=>{
-  globalThis.unityHaste=700;const {gardenWorld}=await import('/garden-world.js'),room=document.createElement('div');room.style.cssText='position:fixed;inset:0;z-index:99999';
-  room.innerHTML='<div class="grove" style="position:absolute;inset:0;overflow:auto">'+[4,3,2,1,0].map(n=>'<section class="cloudRow" style="display:flex;height:240px">'+[0,1,2].map(k=>'<button data-farm="plot" data-index="'+(n*3+k)+'" style="flex:1"></button>').join('')+'</section>').join('')+'</div>';document.body.append(room);
-  const plots=Array.from({length:15},(_,i)=>({crop:i,ready:i%2?1:Date.now()+4e6,start:0})),world=gardenWorld(room,()=>({plots,pots:{},harvests:9000,expanded:[]}),()=>{});world.mount();
-  let was=-1,same=0;for(const end=Date.now()+90000;Date.now()<end&&(same<5||!world.settled);await new Promise(done=>setTimeout(done,400))){const n=unityPrograms.size;same=n===was?same+1:0;was=n}
-  if(globalThis.unityPeek)await unityPeek('garden');world.dispose();room.remove()
- })
-};
-scenes.lowGarden=scenes.garden;
-// The living sea under the map of the pet islands.
-scenes.map=async g=>{
- await g.page.evaluate(async()=>{
-  const {mapSea}=await import('/cloud-map-sea.js'),room=document.createElement('div');room.className='skyChart';room.style.cssText='position:fixed;inset:0;z-index:99999';
-  room.innerHTML=[0,1,2,3].map(i=>`<button class="isle" data-index="${i}" data-land="${i}" data-rank="${i+2}" style="position:absolute;width:160px;height:160px;left:${i%2?74:26}%;top:${i<2?28:70}%"></button>`).join('');
-  document.body.append(room);const sea=mapSea();sea.show(room);await new Promise(done=>setTimeout(done,5000));if(globalThis.unityPeek)await unityPeek('map');sea.close();room.remove()
- });await g.calm(count,5000)
-};
-scenes.lowIsles=async g=>{await scenes.isle0(g);await scenes.isle3(g)};
-scenes.lowSea=async g=>{await scenes.sea0(g)};
-scenes.lowFame=async g=>{await scenes.fame(g);await scenes.shots(g)};
 // The simplest graphics have shorter shaders.
 scenes.low=async g=>{await scenes.nest(g);await scenes.yard1(g)};
 scenes.lowFriends=scenes.friends0;
-// Unity draws the ground of an island with everything else, not as a picture behind the pets.
-// A machine without a graphics chip never has the time for a pet with joints, which this waits for.
-const pageOpen={'/island-paint.js':[['if(!view.bakeLand&&view.scale<1)','if(false)'],['&&performance.now()-now<9',''],['if(!waiting&&!pending.length&&!interacting()){','globalThis.isleBusy=!!(waiting||pending.length||jointless||!view.effects&&+view.host.dataset.rank>1);if(!waiting&&!pending.length&&!interacting()){']],'/pet-habitat.js':[['const bake=!renderer.isUnity&&(','const bake=false&&(']],'/nest-page.js':[['ui.scene=nestScene(','window.nestUI=ui;ui.scene=nestScene(']]};
+const nestOpen={'/nest-page.js':[['ui.scene=nestScene(','window.nestUI=ui;ui.scene=nestScene(']],
+ // Furniture goes piece by piece to Unity, so that is how it must be drawn here.
+ '/nest-batch.js':[["renderer.capabilities.isWebGL2&&","false&&renderer.capabilities.isWebGL2&&"]]};
 await Promise.all(Object.entries(scenes).filter(([name])=>!process.argv[3]||process.argv.slice(3).includes(name)).map(([name,run])=>play(async g=>{
- if(process.env.PEEK)await g.page.exposeFunction('unityPeek',n=>g.page.screenshot({path:process.env.PEEK+'/'+n+'.png'}).then(()=>{}));
  await g.open();await g.calm(count);await run(g);
  const got=await g.page.evaluate(()=>[...unityPrograms]);console.log(name,got.length);for(const [k,v] of got)all.set(k,{...v,at:all.get(k)?.at||name})
-},{change:{...change,...pageOpen},...name.startsWith('low')?{save:{...homeSave(14,'nganha',2),graphics:'speed'}}:name.startsWith('yard')?{save:homeSave(14,['longcung','thiencung','nganha'][+name[4]],+name[4])}:{}})));
+},{change:{...change,...nestOpen},...name.startsWith('low')?{save:{...homeSave(14,'nganha',2),graphics:'speed'}}:name.startsWith('yard')?{save:homeSave(14,['longcung','thiencung','nganha'][+name[4]],+name[4])}:{}})));
 const old=await readFile(process.argv[2],'utf8').then(JSON.parse).catch(()=>({}));
 await writeFile(process.argv[2],JSON.stringify({...old,...Object.fromEntries(all)}));
 console.log('programs',all.size)

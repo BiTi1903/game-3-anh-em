@@ -14,7 +14,7 @@ export async function play(run,{inject=()=>{},change={},level=9,save,size={width
  try{
   const [line]=await once(server.stdout,'data'),url='http://127.0.0.1:'+Number(String(line).trim().split(' ').at(-1));
   browser=await chromium.launch({executablePath,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--no-sandbox']});
-  const page=await browser.newPage({viewport:size,isMobile:true,hasTouch:true,serviceWorkers:'block',userAgent:'Mozilla/5.0 (Linux; Android 14; wv) Chrome/130 Mobile Anh3Android/3.5.1 Anh3Unity/2'});
+  const page=await browser.newPage({viewport:size,isMobile:true,hasTouch:true,serviceWorkers:'block',userAgent:'Mozilla/5.0 (Linux; Android 14; wv) Chrome/130 Mobile Anh3Android/3.5.1 Anh3Unity/1'});
   page.setDefaultTimeout(60000);page.on('pageerror',e=>console.log('ERROR',e.stack?.slice(0,500)));
   await page.route('**/*',async r=>{
    const a=new URL(r.request().url());if(a.origin!==url)return r.abort();
@@ -31,7 +31,7 @@ export async function play(run,{inject=()=>{},change={},level=9,save,size={width
   const calm=async(count,most=30000)=>{let was=-1,same=0;for(const end=Date.now()+most;Date.now()<end&&same<4;await page.waitForTimeout(500)){const n=await page.evaluate(count);same=n&&n===was?same+1:0;was=n}};
   const open=async()=>{await page.goto(url+'/?may=1');await page.waitForSelector('#nest');await page.waitForSelector('#islandLoad',{state:'detached'}).catch(()=>{})};
   const press=name=>page.evaluate(q=>document.querySelector(q)?.click(),name);
-  return await run({page,url,open,press,calm,
+  return await run({page,open,press,calm,
    async dress(){await press('#lobby [data-act="dress"]');await page.waitForSelector('.mirror canvas',{state:'attached'})},
    async nest(){await press('#nest');await page.waitForSelector('.nsDock button',{state:'attached',timeout:150000});await page.waitForSelector('.nestDoor',{state:'detached'}).catch(()=>{})}})
  }finally{await browser?.close();server.kill()}

@@ -874,11 +874,3 @@
 #modal .skyFarm .farmPopup[open]:has(.petWords){width:min(94vw,520px);overflow:hidden}
 .skyFarm .farmPopup:has(.petWords) footer{flex:none}
 #modal.farmView .skyFarm button.askWord{min-height:0;min-width:0;width:26px;height:26px;margin-left:5px;padding:0;border:0;border-radius:50%;background:var(--ui-fill);color:#fff;font:850 14px/1 Nunito,sans-serif;vertical-align:middle}
-
-/* The 3D garden of the Unity app lies behind the buttons, see garden-world.js. It draws the
-   sky, the islands, the pots and the crops, so the painted ones make room. */
-.gardenWorld{position:absolute;inset:0 calc(50% - 50vw);width:100vw;height:100%;z-index:-1;pointer-events:none}
-.gardenWorld[hidden]{display:none}
-.world3d.gardening .weather,.world3d.gardening .cloudRow:before,.world3d.gardening .cloudRow [data-farm=plot]:before,.world3d.gardening .cloudRow [data-farm=plot]>i,.world3d.gardening .cloudRow [data-farm=plot]>b>*{display:none}
-#modal .world3d.gardening .cloudRow{filter:none;padding-inline:var(--lane,7%)}
-#modal .world3d.gardening .cloudRow button[data-farm=plot]>b{filter:none;animation:none}

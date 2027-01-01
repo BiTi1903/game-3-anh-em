@@ -35,7 +35,7 @@ export function nestYards(app){
    app.putBack();const spot=gardenSpot(ui.home,ui.level,g);
    if(!spot){tone('error');toast('Sân chưa đủ chỗ trống cho '+g.name.toLowerCase()+'. Cất bớt đồ hoặc nâng cấp nhà để có thêm đất.');return}
    const {buy,price}=gardenNeeds(ui.state,ui.home,g);
-   if(price&&b.dataset.sure!=='1'){b.dataset.sure='1';b.dataset.sureAt=String(performance.now());b.textContent='Chạm lần nữa để mua';return}
+   if(price&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Chạm lần nữa để mua';return}
    if(Object.keys(buy).some(isPrize)||price&&!pay({price}))return;
    shut();if(ui.mode!=='deco')setMode('deco');
    for(const [id,n] of Object.entries(buy))ui.state.own[id]=(ui.state.own[id]||0)+n;

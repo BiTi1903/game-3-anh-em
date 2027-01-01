@@ -168,7 +168,7 @@ export function joined(tiles){
 // away. Each piece is made when a view first needs it, a little at a time, so
 // that the player who is walking here never stops.
 function house(out,{home,level,finds,shine},at,{low,cpu,paint}){
- const lot=lotOf(level),options={low,paint,level},made=new Map(),groups=new Map(),rooms=home.floors.slice(0,lot.floors).map((_,f)=>roomsOf(home,f,lot)),
+ const lot=lotOf(level),options={low,paint},made=new Map(),groups=new Map(),rooms=home.floors.slice(0,lot.floors).map((_,f)=>roomsOf(home,f,lot)),
   top=rooms.reduce((n,_,f)=>home.floors[f].walls.size||home.floors[f].tiles.size?f:n,0);
  // Furniture by what hides it: a roof, a floor above, or the wall that it hangs on.
  const most=rooms.map(()=>cpu?{in:12,out:6}:low?{in:18,out:14}:{in:90,out:46}),size=it=>{const q=items[it.id];return q.w*q.d*q.h};

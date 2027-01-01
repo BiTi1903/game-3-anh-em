@@ -162,9 +162,9 @@ test('Stair cards explain the current flight in both shelves, storage and search
   assert.match(view.card(id,shop(6,2)),/T3 → Sân thượng · Nhà cấp/);assert.match(view.card(id,shop(9,2)),/T3 → T4/);
   assert.match(view.card(id,shop(9,4)),/Đặt ở T4 để lên sân thượng/);
  }
- assert.ok(!view.matches({...shop(3,1),sieve:'mua'}).some(id=>id.startsWith('stair')));
- assert.ok(view.matches({...shop(6,1),sieve:'mua'}).includes('stairnight'));
- assert.ok(!view.matches({...shop(9,4),sieve:'mua'}).some(id=>id.startsWith('stair')));
+ assert.doesNotMatch(view.finds({...shop(3,1),sieve:'mua'}),/data-item="stair/);
+ assert.match(view.finds({...shop(6,1),sieve:'mua'}),/data-item="stairnight"/);
+ assert.doesNotMatch(view.finds({...shop(9,4),sieve:'mua'}),/data-item="stair/);
 });
 
 test('The shop keeps gold and diamonds apart in words and pictures',()=>{
@@ -174,7 +174,7 @@ test('The shop keeps gold and diamonds apart in words and pictures',()=>{
  for(const id of shown(part('gem')))assert.ok(items[id].gems,id);for(const id of shown(part('coin')))assert.ok(!items[id].gems,id);
  assert.match(view.card('zring',s),/class="nsCard gem".*35 kim cương/);assert.match(view.card('zcake',s),/class="nsCard fine".*440 vàng/);
  assert.equal(shown(view.fineShelf(ids,{...s,free:true})).length,ids.length);
- const mine=view.matches({...s,sieve:'mua',kind:'mine'});assert.ok(!mine.includes('zslipper')&&mine.includes('zring'));
+ assert.ok(!shown(view.finds({...s,sieve:'mua',kind:'mine'})).includes('zslipper')&&shown(view.finds({...s,sieve:'mua',kind:'mine'})).includes('zring'));
  assert.deepEqual(view.tabsOf('mine',null,['khach']).slice(0,7).map(t=>t[0]),['kho','bau','ngoc','canh','nhac','ho','khach']);
  const it={id:'zslipper',n:1,s:100,y:0,r:0,c:0},panel=more=>view.inspector(it,{...s,ghost:true,room:9,gain:4,short:-1,...more});
  assert.match(panel(),/data-do="purse">Thiếu .*nsGem.*>5</);assert.match(panel({user:{coins:0,gems:45}}),/class="go gem" data-do="buy".*nsGem.*>45</);
@@ -197,11 +197,4 @@ test('No shelf stands in the row twice, and a whole style is on its own shelf',(
   for(const id of list)assert.ok(view.onShelf(k,id),id);
   assert.ok(list.length>=view.shelves[k].length)
  }
-});
-
-test('A long shelf hangs its cards in parts and leaves none out',()=>{
- const user={coins:1e6,gems:1e6},s={state:own(12),placed:{},free:false,coins:1e6,gems:1e6,user,sieve:'mua'},all=view.matches(s),ids=html=>[...html.matchAll(/data-item="(\w+)"/g)].map(m=>m[1]);
- let html=view.finds(s),seen=ids(html),more=0;assert.ok(all.length>100&&seen.length<50);
- for(let at;(at=html.match(/data-from="(\d+)"/)?.[1]);more++){html=view.moreCards(s,all,+at);seen.push(...ids(html))}
- assert.ok(more>1);assert.deepEqual(seen,all)
 });

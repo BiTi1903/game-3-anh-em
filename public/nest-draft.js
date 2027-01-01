@@ -132,7 +132,7 @@ export function nestDraft(app){
   // More than there is: it is only put on show. What the finger did before stays.
   if(fresh.length>app.left(key)){done();tryOn(key,[spot]);tone('tab',1);return false}
   for(const [o,name] of fresh)o[name]=id;
-  ui.scene.refresh(k==='w'?'paper':'tileSkin');return true
+  ui.scene.refresh(k==='w'?'walls':'floors');return true
  }
  function hangDoor(e){
   const hit=ui.scene.wallAt(e.x,e.y);if(!hit){toast('Chạm đúng vào một bức tường để gắn cửa.');return}

@@ -5,13 +5,12 @@ import * as T from './three.module.min.js';
 import {outingScene} from './outing-scene.js';
 import {studio} from './models.js';
 import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js';
-import {constrained,softwareDriver,fineness,shadowLevel,shadowSize} from './render.js';
+import {constrained,softwareDriver,fineness} from './render.js';
 import {defaultIslandPitch,islandFrame,wideScene} from './terrain-view.js';
 import {islandFile} from './pet-islands.js';
 import {loadModel} from './model-store.js';
 import {petReady,requestPet} from './pet-rest.js';
 import {prepareIsland} from './island-picture.js';
-import {moods} from './island-air.js';
 import {islandGround} from './island-ground.js';
 import {answers,habits,islandRigs} from './island-rigs.js';
 import {islandTouch} from './island-touch.js';
@@ -70,7 +69,7 @@ export function habitatScene(user){
   // The effects of an upgraded island move with the pets, over the baked ground.
   effects:null,
   // All nine residents use the same contact shadow. Submit it in one draw.
-  shadows:null,shadowPlane:null,shadeTurn:false,
+  shadows:null,shadowPlane:null,
   // A capable phone draws the chosen pet with the full model once the player
   // brings it close, measured in the pixels it really covers. That size already
   // includes the resolution the frame time allows.
@@ -92,25 +91,9 @@ export function habitatScene(user){
  light.position.set(4,7,5);
  const rim=new T.DirectionalLight(0xbfeaff,1.02);
  rim.position.set(-4,3,-7);
- const dome=new T.HemisphereLight(0xfff9f2,0xe2cde5,1.36);
- scene.add(light,rim,dome);
- // The pets throw a real shadow where the ground is drawn with them. In a still picture
- // of the ground they keep the soft spot under their feet.
- const shades=small||renderer.cpu?0:shadowLevel();
- if(shades){
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=shades<2?T.PCFShadowMap:T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
-  light.castShadow=true;light.shadow.mapSize.setScalar(shadowSize(shades));light.shadow.bias=-.0008;light.shadow.normalBias=.02;light.shadow.radius=shades>2?4:3
- }
- // Each island has its own hour of the day.
- function daylight(){
-  if(small||renderer.cpu)return;
-  const {sun,key,rim:[back,power],dome:[sky,earth,fill]}=moods[view.area];
-  light.position.set(...sun).multiplyScalar(1.5);light.color.set(key[0]);light.intensity=key[1];
-  rim.color.set(back);rim.intensity=power;dome.color.set(sky);dome.groundColor.set(earth);dome.intensity=fill;
-  if(shades){Object.assign(light.shadow.camera,{left:-view.rx*1.2,right:view.rx*1.2,top:view.rz*1.15,bottom:-view.rz*1.15,near:1,far:26});light.shadow.camera.updateProjectionMatrix()}
- }
+ scene.add(light,rim,new T.HemisphereLight(0xfff9f2,0xe2cde5,1.36));
  const pending=[];
- const app={view,user,canvas,small,renderer,gate,scene,camera,detail,redraw,weak,shades,pets,kit,actors,distant,crowd,terrainKit,shadowMatrix,
+ const app={view,user,canvas,small,renderer,gate,scene,camera,detail,redraw,weak,pets,kit,actors,distant,crowd,terrainKit,shadowMatrix,
   pacing,atlas,motion,pending,point:new T.Vector3(),screenMatrix:new T.Matrix4(),wake};
  for(const part of [islandGround,islandRigs,islandTouch,islandResidents,islandPaint])Object.assign(app,part(app));
  const invalidate=()=>{app.clearLands();view.cast?.dispose();view.baked=view.cast=null;view.dirty=view.rebuild=true;wake()};
@@ -149,10 +132,9 @@ export function habitatScene(user){
    else view.resized=true
   }
   const next=[view.area,view.rx,view.rz,view.host.dataset.rank,!!atlas.image,JSON.stringify(view.structures)].join('/');
-  if(view.key!==next){daylight();app.changeLand(next)}
+  if(view.key!==next)app.changeLand(next);
   const split=view.count>3?Math.ceil(view.count/2):0;
-  // Unity keeps the ground itself, so it is drawn with the pets.
-  const bake=!renderer.isUnity&&(renderer.cpu||small||view.count>=5&&!detail||view.scale<1);
+  const bake=renderer.cpu||small||view.count>=5&&!detail||view.scale<1;
   if(bake!==view.bakeLand)view.rebuild=true;
   view.bakeLand=bake;
   if(!view.bakeLand){
@@ -292,7 +274,6 @@ export function habitatScene(user){
   dispose(){motion.removeEventListener('change',wake);canvas.removeEventListener('webglcontextrestored',invalidate);detach();
    view.effects?.dispose();app.clearLands();view.bitmap?.close();app.scenery(true);view.shadows?.dispose();
    for(const a of actors.values())if(a.rig&&!a.rig.parent)a.body.add(a.rig);
-   if(shades){light.shadow.map?.dispose();light.shadow.map=null;renderer.shadowMap.enabled=false;renderer.shadowMap.autoUpdate=true}
    scene.background=null;view.target?.dispose();actors.clear();for(const a of app.reserve.values())a.maker.clear(a.root);app.reserve.clear();kit.dispose(scene);view.closeKit?.dispose(new T.Group());if(crowd!==kit&&crowd!==distant)crowd.dispose(new T.Group());distant.dispose(new T.Group());if(terrainKit!==distant)terrainKit.dispose(new T.Group());gate.reset();surface.release()}
  }
 }
