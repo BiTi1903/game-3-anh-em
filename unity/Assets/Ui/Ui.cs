@@ -64,12 +64,12 @@ public sealed class Ui
     {
         if (name == "cover") { covered = words == "1"; return; } if (!faces.TryGetValue(name, out Face f)) return;
         if (string.IsNullOrEmpty(words)) { if (!f.open) return; f.open = false; f.root.AddToClassList("leave"); f.root.schedule.Execute(() => { if (f.open) return; f.root.Shows(false); f.root.RemoveFromClassList("leave"); f.root.RemoveFromClassList("here"); Pics.Drop(f.name + "/"); }).StartingIn(300); return; }
-        bool comes = !f.open; if (comes) { f.open = true; f.root.RemoveFromClassList("leave"); f.root.Shows(true); Lay(f); } f.Tell(words); if (comes) f.root.schedule.Execute(() => f.root.AddToClassList("here")).StartingIn(30);
+        bool comes = !f.open; if (comes) { f.open = true; f.root.RemoveFromClassList("leave"); f.root.Shows(true); Lay(f); } try { f.Tell(words); } catch (Exception x) { Debug.LogException(x); } if (comes) f.root.schedule.Execute(() => f.root.AddToClassList("here")).StartingIn(30);
     }
     public void Say(string name, string what) => app.page?.Tell(18, 0, name + "|" + what);
     public bool Loading => faces["loading"].open;
     /** A new page: what the old one showed is gone. */
-    public void Anew() { foreach (Face f in faces.Values) { f.open = false; f.root.Shows(false); f.root.RemoveFromClassList("here"); } covered = false; held.Clear(); places = null; Tell("loading", "{\"at\":.04}"); }
+    public void Anew() { foreach (Face f in faces.Values) { f.open = false; f.root.Shows(false); f.root.RemoveFromClassList("here"); } covered = false; held.Clear(); places = null; Tell("loading", "{\"at\":0.04}"); }
     /** The phone has lost the sheet: it was away. */
     public void Lost() => again = true;
     public bool Calm { get { if (Pics.Busy) return false; foreach (Face f in faces.Values) if (f.open && !f.root.ClassListContains("here")) return false; return Time.realtimeSinceStartup > still; } }

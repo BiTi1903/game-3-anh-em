@@ -22,13 +22,16 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       again: ${{ steps.said.outputs.again }}
+      look: ${{ steps.said.outputs.look }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 2
       - id: said
-        run: if git log -1 --format=%B HEAD^2 2> /dev/null | grep -qF '[again]'; then echo "again=yes" >> "$GITHUB_OUTPUT"; fi
+        run: |
+          said=$(git log -1 --format=%B HEAD^2 2> /dev/null || true)
+          case "$said" in *'[again]'*) echo "again=yes" >> "$GITHUB_OUTPUT";; *'[look'*) echo "look=yes" >> "$GITHUB_OUTPUT";; esac
   # Playing the game without a graphics chip takes long, so it is done in parts side by side
   # and every part is kept until the game itself changes.
   played:
@@ -59,19 +62,21 @@ jobs:
         with:
           path: played
           key: unity-played-${{ matrix.name }}-${{ hashFiles('public/**', 'package-lock.json', 'unity/tools/collect-shaders.mjs', 'unity/tools/play.mjs', 'unity/tools/home.mjs') }}
-      - if: steps.kept.outputs.cache-hit != 'true'
+          # Pictures alone make do with what was played for an earlier commit.
+          restore-keys: ${{ needs.what.outputs.look == 'yes' && format('unity-played-{0}-', matrix.name) || '' }}
+      - if: steps.kept.outputs.cache-matched-key == ''
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
       - name: Play the game
-        if: steps.kept.outputs.cache-hit != 'true'
+        if: steps.kept.outputs.cache-matched-key == ''
         env:
           NAME: ${{ matrix.name }}
           PARTS: ${{ matrix.run }}
         run: |
           npm ci --ignore-scripts; mkdir -p played
           node unity/tools/collect-shaders.mjs "played/$NAME.json" $PARTS
-      - if: steps.kept.outputs.cache-hit != 'true'
+      - if: steps.kept.outputs.cache-matched-key == ''
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: played
@@ -116,11 +121,13 @@ jobs:
           done
           ls -la "$RUNNER_TEMP/played"
           node unity/tools/translate.mjs "$RUNNER_TEMP"/played/look-*.json unity/Assets/Resources/Looks
-      # A commit that says [look] only wants the pictures, one that says [try] plays on an emulator.
+      # A commit that says [look] only wants the pictures, [look ui] only those of the screens
+      # Unity itself puts up, and one that says [try] plays on an emulator.
       - id: what
         run: |
           said=$(git log -1 --format=%B HEAD^2 2> /dev/null || true)
           case "$said" in
+            *'[look ui]'*) { echo "args=-only look"; echo "shots=unity/Look ui"; } >> "$GITHUB_OUTPUT";;
             *'[look]'*) echo "args=-only look" >> "$GITHUB_OUTPUT";;
             *'[try] [arm]'*) { echo "args=-testServer http://localhost:8137 -chip arm64"; echo "try=yes"; echo "chip=arm64"; } >> "$GITHUB_OUTPUT";;
             *'[try]'*) { echo "args=-testServer http://localhost:8137"; echo "try=yes"; } >> "$GITHUB_OUTPUT";;
@@ -128,9 +135,10 @@ jobs:
       - name: Put the game and its libraries into the app
         env:
           TRY: ${{ steps.what.outputs.try }}
+          SHOTS: ${{ steps.what.outputs.shots }}
         run: |
           node unity/tools/libs.mjs & npm run build:github --silent > "$RUNNER_TEMP/web.log" || { tail -40 "$RUNNER_TEMP/web.log"; exit 1; }
-          wait $!; node unity/tools/look.mjs
+          wait $!; node unity/tools/look.mjs $SHOTS
           cp -L /usr/lib/x86_64-linux-gnu/libatomic.so.1 unity/Look/
           node unity/tools/pack.mjs unity/Assets/StreamingAssets/game ${TRY:+--server http://localhost:8137 --steps unity/Look/emulator}
           rm -rf dist; du -sh unity/Assets/StreamingAssets/game unity/Assets/Plugins

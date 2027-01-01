@@ -95,5 +95,5 @@ print('line '+await line('ws://localhost:8138/',['mot','hai']));print('secure li
 await rm(into,{recursive:true,force:true});await mkdir(into,{recursive:true});
 await rules(join(into,'main.js'),{change:{'nest-scene.js':[['cpu=!!renderer.cpu,low','cpu=!!(window.nestPen=renderer).cpu,low']],'nest-page.js':[['ui.scene=nestScene(','window.nestUI=ui;ui.app=app;ui.scene=nestScene(']],'nest-visits.js':[['const calm=()=>','app.warp=warp;const calm=()=>']]}});
 await mkdir(join(into,'emulator'));await cp(join(into,'main.js'),join(into,'emulator/main.js'));await writeFile(join(into,'emulator/steps.js'),await words('emulator'));
-for(const name of Object.keys(steps))if(name!=='emulator'&&(!wanted.length||wanted.includes(name)))await writeFile(join(into,`steps-${name}.js`),await words(name));
+for(const name of Object.keys(steps))if(name!=='emulator'&&(!wanted.length||wanted.some(w=>name===w||name.startsWith(w+'-'))))await writeFile(join(into,`steps-${name}.js`),await words(name));
 process.exit(0);
