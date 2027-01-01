@@ -2,6 +2,10 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 01/01/2027 · PR #208–211
+
+Nhánh kiểm tra riêng, chưa phát hành. Đã chạy lint, build:github và 128 kiểm thử liên quan. Khi ghép giữ cả kịch bản chụp UI và đàn thú. Chưa thử trên điện thoại thật.
+
 ## 01/01/2027 · PR #209
 
 Đồng bộ mẫu mới #210 và ảnh tủ đồ Unity. Sửa đăng ký biểu tượng lặp, đồng bộ thanh tải với trình đọc màn hình, dừng khi lỗi. Tăng nút Đeo ngay lên 48px và chỉ nâng giới hạn điểm ảnh khi chụp bằng CPU. Chưa thử trên điện thoại thật.
