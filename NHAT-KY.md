@@ -12,6 +12,7 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - **Đồ mẫu cho app** (`nest-lux.js`): dựng lại xe mui trần thân cong, đài phun nước có men ngọc và đèn dưới nước. Sofa, cầu thang, đèn, hoa anh đào, thảm đã có bản riêng từ trước, xem lại và giữ nguyên.
 - Ảnh mẫu nhà, mái cửa và ba nhà khởi đầu trong cửa hàng chụp lại theo hình mới. Không đổi giá, mốc mở, đồ hay dữ liệu lưu.
 - **Mái hiên cửa chính nhà cấp cao** (`porch()` trong `nest-eaves.js`): bảy mẫu nhà lớn (kính, cổ tích, pha lê, hoàng cung, ngân hà, Long Cung, Phượng Hoàng) có mái hiên riêng theo dáng nhà, huy hiệu, đèn treo và cờ lụa. Treo cao, không chạm đất nên không vướng đồ. Thêm khoảng 4.000 tam giác. Làm sau bảng đo và sau đợt kiểm thử, mới xem bằng hình ở cấp 5, 7, 8, 9, 10, 11, 12, 15, chưa chạy kiểm thử theo ý chủ game.
+- **Hình từ bản Unity** (không lỗi vẽ): số lượt vẽ ngang bản chính, ví dụ trong nhà 324 và 324, nhìn ngoài 288 và 287, sảnh 21 và 21. Nhờ hình này thấy mái hiên còn lơ lửng khi tường trước hạ xuống, đã sửa và xem lại trong phòng ở cấp 9 và 12 bằng Chromium.
 - **Đo trên Chromium không card đồ họa, trước và sau:**
 
   | | Trước | Sau |

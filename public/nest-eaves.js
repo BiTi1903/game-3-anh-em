@@ -119,8 +119,8 @@ export function dressRoof({k,home,f,level,form,cells,rects,rim,H,X,Z,Q,over,low,
  }
 }
 // The front doors of a floor: neighbours are one wide door. { x: middle, z: the wall, n }
-function doorsOf(home,f,inside,open){
- const list=[...home.floors[f].walls.values()].filter(w=>!w.d&&isDoor(w)&&inside(w.x,w.z-1)&&open(w.x+.5,w.z+.5)).sort((a,b)=>a.z-b.z||a.x-b.x),out=[];
+function doorsOf(home,f,inside,open,shown=()=>true){
+ const list=[...home.floors[f].walls.values()].filter(w=>shown(w)&&!w.d&&isDoor(w)&&inside(w.x,w.z-1)&&open(w.x+.5,w.z+.5)).sort((a,b)=>a.z-b.z||a.x-b.x),out=[];
  for(const w of list){const q=out.at(-1);if(q&&q.z===w.z&&q.x+q.n/2===w.x){q.n++;q.x+=.5}else out.push({x:w.x+.5,z:w.z,n:1,o:w.o})}
  return out
 }
@@ -171,7 +171,7 @@ export function dressWalls({k,home,f,level,inside,tall,low}){
  const t=woods[themeOf(home)],at=home.floors[f].walls,corners=new Map(),next=home.floors[f+1],above=(x,z)=>!!next?.tiles.has(cell(x,z)),plain=!!t.board&&!grand(home),look=grand(home)?roofs[home.roof[0]].look:'';
  // The front doors of a grand home open under a porch of their own.
  const proud=new Set(),free=(x,z)=>!inside(Math.floor(x),Math.floor(z))&&!above(Math.floor(x),Math.floor(z));
- if(look&&!f)for(const q of doorsOf(home,f,inside,free)){if(q.n>3)continue;for(let i=0;i<q.n;i++)proud.add((q.x-q.n/2+i)+' '+q.z+' 0');k.at(q.x,0,q.z+half,{},()=>porch(k,look,q.n/2+.42,low))}
+ if(look&&!f)for(const q of doorsOf(home,f,inside,free,tall)){if(q.n>3)continue;for(let i=0;i<q.n;i++)proud.add((q.x-q.n/2+i)+' '+q.z+' 0');k.at(q.x,0,q.z+half,{},()=>porch(k,look,q.n/2+.42,low))}
  const meet=(x,z,d,o)=>{const key=x+' '+z,q=corners.get(key)||{x,z,d:0,dx:0,dz:0};q.d|=d?2:1;d?q.dx=o:q.dz=o;corners.set(key,q)};
  for(const w of at.values()){
   const {x,z,d,o}=w,a=inside(d?x-1:x,d?z:z-1),b=inside(x,z);if(a===b||!tall(w))continue;
