@@ -905,6 +905,16 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    const c=camera.position,s=it.s/100,dx=from.x-c.x,dy=from.y-c.y,dz=from.z-c.z,x=b.position.x-c.x,y=b.position.y+q.h*s/2-c.y,z=b.position.z-c.z,k=clamp((x*dx+y*dy+z*dz)/(dx*dx+dy*dy+dz*dz),0,.9);
    if(Math.hypot(x-dx*k,y-dy*k,z-dz*k)<Math.max(q.w,q.h)*s/2+.35)next.add(b)
   }
+  // A windmill, a tree or a tower of the yard steps aside while it stands in front of the
+  // player. One that is aside comes back a little later, so that the edge does not flicker.
+  const seen=live&&hero&&!hero.f&&!out.now?.r?.fly&&(rig.mode==='back'&&!eyes()?eye:from)&&!rooms[0]?.at(hero.x,hero.z)?.inside;
+  if(seen)for(const b of bodies.values()){
+   const {it,show}=b.userData,q=items[it.id],s=it.s/100;if(!show||it.f||it.n===heldId||it.n===out.now?.it?.n||q.kind==='r'||b.position.y+q.h*s<1.5)continue;
+   const c=camera.position,dx=c.x-hero.x,dz=c.z-hero.z,x=b.position.x-hero.x,z=b.position.z-hero.z,len=dx*dx+dz*dz,t=(x*dx+z*dz)/len,was=hung.has(b)?.25:0;
+   if(t<=0||t>=1||rooms[0]?.at(it.x,it.z)?.inside)continue;
+   const r=Math.max(q.w,q.d)*s*.42+was,rise=hero.y+.55+t*(c.y-hero.y-.55);
+   if(Math.hypot(x-t*dx,z-t*dz)<r&&Math.sqrt(len)*t>r*.6&&rise>b.position.y&&rise<b.position.y+q.h*s+was)next.add(b)
+  }
   for(const b of [...hung,...next]){const on=!next.has(b)&&b.userData.show;if(b.visible!==on){b.visible=on;fixed=false}}
   hung=next
  }
@@ -1021,7 +1031,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // A photo without a graphics chip: larger than the picture on the screen, with the night
  // and the weather that lie over it there.
  function still(scale){
-  resize();gather();const usual=Math.min(1.4,Math.sqrt(150000/(W*H))),k=Math.min(scale,Math.sqrt(480000/(W*H)));
+  resize();gather();const usual=Math.min(1.4,Math.sqrt(150000/(W*H))),k=Math.min(scale,Math.sqrt(660000/(W*H)));
   renderer.setSize(W,H,false,k/usual);renderer.render(scene,camera);
   const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;const pen=out.getContext('2d');pen.drawImage(canvas,0,0);air.print(pen,out.width,out.height);
   fit(2,2);W=0;dirty=3;return out

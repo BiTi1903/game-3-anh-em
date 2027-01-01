@@ -77,6 +77,8 @@ public static class Build
         GraphicsSettings.defaultRenderPipeline = pipe;
         for (int i = 0; i < QualitySettings.names.Length; i++) { QualitySettings.SetQualityLevel(i, false); QualitySettings.renderPipeline = pipe; }
         EditorSceneManager.SaveScene(EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single), Made + "/Game.unity");
+        // The sheet the screens of Assets/Ui lie on.
+        AssetDatabase.CreateFolder(Made, "Resources"); var panel = ScriptableObject.CreateInstance<UnityEngine.UIElements.PanelSettings>(); panel.themeStyleSheet = AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.ThemeStyleSheet>("Assets/Ui/Theme.tss"); AssetDatabase.CreateAsset(panel, Made + "/Resources/UiPanel.asset"); Debug.Log("Ui: theme " + (panel.themeStyleSheet != null));
         Shell(); AssetDatabase.SaveAssets(); AssetDatabase.Refresh();
     }
 

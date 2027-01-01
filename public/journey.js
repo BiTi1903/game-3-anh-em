@@ -195,7 +195,7 @@ export const hintGoal=user=>waitingGifts(user).length?null:openGoals(user)[0]||n
 // One line for the lobby: a gift to take, the goal at hand, or the next door.
 export function journeyHint(user){
  const waiting=waitingGifts(user);
- if(waiting.length)return '<span>Quà cấp '+waiting.at(-1).level+(waiting.length>1?' và '+(waiting.length-1)+' mốc trước':'')+'</span><b>Nhận</b>';
+ if(waiting.length)return '<span>'+(waiting.length>1?waiting.length+' phần quà lên cấp đang chờ':'Quà cấp '+waiting[0].level+' đang chờ')+'</span><b>Nhận</b>';
  if(!paced(user))return '';
  const [goal]=openGoals(user);
  if(goal)return '<span>'+goal.title+'</span><b>+'+goal.pay+' EXP ›</b>';

@@ -135,6 +135,8 @@ export function nestPage(app){
   app.placeEyes();
   box.style.setProperty('--drawer',(land||!low?0:r.bottom-low.top)+'px');reveal();for(const r of box.querySelectorAll('.nsScope'))more(r)
  }
+ // The drawer slides in from a little lower. Measured on the way, it would cover what stands over it.
+ box.addEventListener('animationend',e=>{if(e.target.matches?.('.nsDrawer'))layout()});
  // A row that goes on past its edge fades out there.
  function more(r){r.classList.toggle('nsLess',r.scrollLeft>3);r.classList.toggle('nsMore',r.scrollLeft+r.clientWidth<r.scrollWidth-3)}
  box.addEventListener('scroll',e=>{if(e.target.classList?.contains('nsScope'))more(e.target)},{capture:true,passive:true});

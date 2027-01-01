@@ -32,6 +32,7 @@ import {lobbyRoom} from './lobby-room.js';
 import {lobbyInvites} from './lobby-invites.js';
 import {lobbyActions} from './lobby-actions.js';
 import {lobbyHero} from './lobby-hero.js';
+import {nativeLobby} from './unity-lobby.js';
 import {picturesShown} from './lobby-pictures.js';
 
 // The lobby. This file wakes the profile and joins the parts; each part has a file of its own.
@@ -112,7 +113,7 @@ export async function enterIsland(user,sendRoom,shown=()=>{}){
  // The lobby opens whole. On a weak signal the loading screen waits for its
  // pictures, and nothing else is asked for until they are here.
  await picturesShown($('#lobby'),6000);
- shown();app.warmNext();
+ nativeLobby(app);shown();app.warmNext();
  bindFriends(user,app.save);
  let refreshMail;
  app.plaza=bootPlaza({

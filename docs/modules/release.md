@@ -66,6 +66,7 @@ Các lệnh `npm run test:ui…` mở bản build, nên phải chạy `build:git
 | `scripts/local-pages.mjs` | Mở bản build trong Chromium, chặn mạng thật |  |
 | `scripts/local-server.mjs` | API phòng thật trên cơ sở dữ liệu trong bộ nhớ, để thử nhiều người chơi |  |
 | `scripts/pack-pages.mjs` | Gộp JS và CSS bằng Rollup, esbuild |  |
+| `scripts/signs.py` | Cắt phông ký hiệu nhỏ `signs.woff2` (mũi tên, tim, sao, dấu tích) mà Nunito không có. |  |
 | `scripts/test-core.mjs` | `npm test`: đúng số bài đã định của bản phát hành |  |
 | `scripts/validate-artifact.mjs` | Kiểm tra bản `npm run build` |  |
 | `server.mjs` | Máy chủ cục bộ dùng SQLite, cùng API với Worker |  |

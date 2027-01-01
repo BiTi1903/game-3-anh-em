@@ -20,17 +20,19 @@ public sealed class App : MonoBehaviour
     {
         public App app; public string agent = "", keep;
         public override byte[] File(string n) => Bag.Read(n);
-        public override string Told(string w) => w == "agent" ? agent : w == "cores" ? app.cores : w == "memory" ? app.memory : w == "unity" ? "1" : w == "behind" ? Interlocked.Read(ref app.unheard).ToString() : app.sound == null ? "" : w == "rate" ? app.sound.band.rate.ToString() : w == "late" ? app.sound.late.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
+        public override string Told(string w) => w == "agent" ? agent : w == "cores" ? app.cores : w == "memory" ? app.memory : w == "unity" || w == "ui" ? "1" : w == "behind" ? Interlocked.Read(ref app.unheard).ToString() : app.sound == null ? "" : w == "rate" ? app.sound.band.rate.ToString() : w == "late" ? app.sound.late.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
         public override void Say(string l, bool bad) { if (bad) Debug.LogWarning("GAME " + l); else Debug.Log("GAME " + l); }
         public override void Ask(string what, string a, string b, string c, byte[] d) { if (app.steps != null && what == "copy" && a.StartsWith("desk-")) app.Driven(a.Split('|')); else app.later.Enqueue(() => app.Asked(what, a, b, c, d)); }
         public override void Type(int how, string t, int from, int to, string kind, int most, string enter, string hint) => app.later.Enqueue(() => Phone.Type(how, t, from, to, kind, most, enter));
+        public override void Ui(string name, string words) => app.later.Enqueue(() => app.ui?.Tell(name, words));
+        public override void UiPicture(string key, int w, int h, byte[] dots) { Pics.Live(key, w, h, dots); }
         public override string Keep => keep;
         public override unsafe void Message(byte* d, int n) { byte[] b = app.Room(n); Marshal.Copy((IntPtr)d, b, 0, n); app.Tell(new Word { bytes = b, size = n, lent = app.page.Lends }); }
         public override unsafe bool Look(int view, int w, int h, byte* to) { var l = new Look3D { view = view, w = w, h = h }; app.asks = true; app.said.Enqueue(new Word { look = l }); for (int i = 0; !l.done.Wait(50); i++) if (app.closed || app.asleep || i > 300) return false; if (l.dots == null) return false; Marshal.Copy(l.dots, 0, (IntPtr)to, Math.Min(l.dots.Length, w * h * 4)); return true; }
         public override Band Band => app.sound?.band;
     }
 
-    public static App one; public Painter painter; public Page page; Easel easel; Tale tale; Mixer sound;
+    public static App one; public Ui ui; public Painter painter; public Page page; Easel easel; Tale tale; Mixer sound;
     readonly ConcurrentQueue<Word> said = new ConcurrentQueue<Word>(); readonly ConcurrentQueue<Action> later = new ConcurrentQueue<Action>(); readonly ConcurrentBag<byte[]> rooms = new ConcurrentBag<byte[]>();
     byte[] Room(int n) { if (rooms.TryTake(out byte[] b) && b.Length >= n) return b; return new byte[Math.Max(n, 65536)]; }
     // As in a browser, the game waits when the painter is far behind: what it shows as finished has then been drawn.
@@ -104,7 +106,7 @@ public sealed class App : MonoBehaviour
         // raised (OnDemandRendering), and that would be at every touch after a rest.
         if (test == null) Application.targetFrameRate = Phone.Quick(SystemInfo.processorCount >= 8 && SystemInfo.systemMemorySize > 5000 ? 120 : 60);
         edge = test == null ? Phone.Edge() : default;
-        width = test?.w ?? Screen.width; height = test?.h ?? Screen.height; ratio = test?.ratio ?? Phone.Ratio(); tale = new Tale { app = this, keep = test != null ? test.keep : Phone.Keep() + "/game.keep", agent = $"Mozilla/5.0 (Linux; Android {Phone.Version()}; {SystemInfo.deviceModel}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36 Anh3Android/4.0.0 Anh3Unity/2" };
+        width = test?.w ?? Screen.width; height = test?.h ?? Screen.height; ratio = test?.ratio ?? Phone.Ratio(); if (ui == null) ui = new Ui(this); ui.Size(width, height, ratio, edge); ui.Anew(); tale = new Tale { app = this, keep = test != null ? test.keep : Phone.Keep() + "/game.keep", agent = $"Mozilla/5.0 (Linux; Android {Phone.Version()}; {SystemInfo.deviceModel}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36 Anh3Android/4.0.0 Anh3Unity/2" };
         byte[] own = test == null ? Bag.Read("steps.js") : null; steps = own != null ? System.Text.Encoding.UTF8.GetString(own) : test?.steps; ended = false;
         string live = System.Text.Encoding.UTF8.GetString(Bag.Read("app.json") ?? new byte[0]); string Part(string k) { var m = System.Text.RegularExpressions.Regex.Match(live, "\"" + k + "\"\\s*:\\s*\"([^\"]*)\""); return m.Success ? m.Groups[1].Value : ""; }
         string site = Part("site"), api = test?.api ?? Part("api"); words = $"{{\"site\":\"{site}\",\"api\":\"{api}\",\"search\":\"{test?.search ?? (steps != null ? "?may=1" : Phone.Link())}\",{Sizes()}}}"; string origin = new Uri(site).GetLeftPart(UriPartial.Authority);
@@ -115,20 +117,22 @@ public sealed class App : MonoBehaviour
     // build for a phone has its steps in a file of the game, and tells the computer when to take a picture.
     public sealed class Test { public int w = 824, h = 1830; public float ratio = 2; public string search = "?may=1", keep, api = "http://127.0.0.1:9", steps; public Action<string> shot; }
     Test test; string steps; public volatile bool ended;
-    public bool Calm => strokes.IsEmpty && !ordered && !painting && scenes.IsEmpty && said.IsEmpty && later.IsEmpty; volatile bool painting;
+    public bool Calm => ui.Calm && strokes.IsEmpty && !ordered && !painting && scenes.IsEmpty && said.IsEmpty && later.IsEmpty; volatile bool painting;
     void Driven(string[] q)
     {
         switch (q[0])
         {
-            case "desk-tell": page.Tell(int.Parse(q[1]), int.Parse(q[2]), string.Join("|", q, 3, q.Length - 3)); break;
+            case "desk-tell": if (q[1] == "6") { string[] v = q[3].Split(','); later.Enqueue(() => Finger(int.Parse(v[0]), int.Parse(q[2]), F(v[1]), F(v[2]), q[3])); } else page.Tell(int.Parse(q[1]), int.Parse(q[2]), string.Join("|", q, 3, q.Length - 3)); break;
             case "desk-shot": if (test != null) test.shot(q[1]); else { Debug.Log("SHOT " + q[1]); Thread.Sleep(5000); } break;
             case "desk-size": later.Enqueue(() => Size(int.Parse(q[1]), int.Parse(q[2]), float.Parse(q[3], System.Globalization.CultureInfo.InvariantCulture))); break;
             case "desk-hand": Debug.Log($"HAND {q[1]} {(int)(float.Parse(q[2]) * ratio)} {(int)(float.Parse(q[3]) * ratio)} {string.Join(" ", q, 4, q.Length - 4)}"); break;
             case "desk-end": ended = true; Debug.Log("STEPS done"); break;
         }
     }
+    static float F(string v) => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture);
     void Size(int w, int h, float r)
     {
+        ui.Size(w, h, r, edge); changed = true;
         width = w; height = h; ratio = r; strokes.Enqueue(() => { easel.width = w; easel.height = h; easel.ratio = r; ordered = true; }); work.Set(); page.Tell(7, 0, "{" + Sizes() + "}");
     }
     string N(float v) => v.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture);
@@ -184,7 +188,7 @@ public sealed class App : MonoBehaviour
     public void Step()
     {
         while (later.TryDequeue(out Action f)) try { f(); } catch (Exception e) { Debug.LogException(e); }
-        if (page == null) return; Chips(); Watch(); Fingers();
+        if (ui.Step()) { changed = true; if (!seen && test == null) { seen = true; Phone.Ready(); } } if (page == null) return; Chips(); Watch(); Fingers();
         // The screen must not wait for a long message, so only a part of every picture goes into hearing. A home that opens is
         // told in one long breath behind its door: then it may take more.
         double began = Time.realtimeSinceStartupAsDouble; if (heardTo == 0 && Interlocked.Read(ref unheard) < 1 << 18) quiet = began; double until = began + (test != null ? .03 : began - quiet > .3 ? (drifting ? .009 : .024) : tact * .00045); bool fresh = false; var clock = System.Diagnostics.Stopwatch.StartNew();
@@ -237,21 +241,21 @@ public sealed class App : MonoBehaviour
         painter.drawn = 0; b ??= new MaterialPropertyBlock();
         if (paper == null || paper.width != W || paper.height != H) { if (paper != null) { paper.Release(); Painter.Toss(paper); } paper = new RenderTexture(new RenderTextureDescriptor(W, H, GraphicsFormat.R8G8B8A8_UNorm, 0)) { filterMode = FilterMode.Point, hideFlags = HideFlags.HideAndDontSave }; paper.Create(); }
         // First the 3D views, each on a sheet of its own.
-        if (now != null) for (int i = 0; i < now.count; i++) if (now.spots[i].kind == 2) View(c, ref now.spots[i]);
+        if (now != null) for (int i = 0; i < now.count; i++) if (now.spots[i].kind == 2 && now.spots[i].id != Ui.Sheet) View(c, ref now.spots[i]);
         Tidy();
-        c.SetRenderTarget(paper, RenderBufferLoadAction.DontCare, RenderBufferStoreAction.Store); c.ClearRenderTarget(false, true, dusk); c.SetViewport(new Rect(0, 0, W, H));
+        c.SetRenderTarget(paper, RenderBufferLoadAction.DontCare, RenderBufferStoreAction.Store); c.ClearRenderTarget(false, true, dusk); c.SetViewport(new Rect(0, 0, W, H)); bool laid = false;
         if (now != null)
         {
             // While the screen turns the page still has the old size for a moment.
             c.SetGlobalVector(screen, new Vector4(2f / now.width, 2f / now.height)); float r = now.ratio;
             for (int i = 0; i < now.count; i++)
             {
-                ref Glass.Spot q = ref now.spots[i]; if (q.kind == 3) continue; Texture view = null; if (q.kind == 2 && (!sheets.TryGetValue(q.id, out Sheet3D v) || (view = v.lit ? v.glowing : v.made) == null)) continue; if (q.kind == 5) { if (!canvases.TryGetValue(q.id, out Canvas_ k5)) continue; view = k5.shown; }
+                ref Glass.Spot q = ref now.spots[i]; if (q.kind == 3) continue; Texture view = null; bool own = q.kind == 2 && q.id == Ui.Sheet; if (own) { laid = true; view = ui.sheet; } else if (q.kind == 2 && (!sheets.TryGetValue(q.id, out Sheet3D v) || (view = v.lit ? v.glowing : v.made) == null)) continue; if (q.kind == 5) { if (!canvases.TryGetValue(q.id, out Canvas_ k5)) continue; view = k5.shown; }
                 float l = Mathf.Max(0, q.left * r), t = Mathf.Max(0, q.top * r), e = Mathf.Min(now.width, q.right * r), u = Mathf.Min(now.height, q.bottom * r); if (e - l < .5f || u - t < .5f) continue;
                 b.Clear(); b.SetVector(keep, new Vector4(Mathf.Round(l), Mathf.Round(t), Mathf.Round(e), Mathf.Round(u))); b.SetVector(cut, q.round ? new Vector4(q.rl * r, q.rt * r, q.rr * r, q.rb * r) : Vector4.zero); if (q.round) b.SetVector(cutRound, new Vector4(q.r0, q.r1, q.r2, q.r3) * r);
                 b.SetVector(veil, new Vector4(q.veil, q.round ? 1 : 0, Mathf.Abs(q.b) + Mathf.Abs(q.c) > 1e-5f ? 1 : 0)); if (q.veil != 0) { b.SetVector(veilAt, new Vector4(q.t0, q.t1, q.t2, q.t3) * r); b.SetVector(veilOf, new Vector4(q.v0, q.v1, q.v2, q.v3)); }
                 var fade = new Vector4(q.fade, q.fade, q.fade, q.fade);
-                if (q.kind == 2 || q.kind == 5) { b.SetVector(turn, new Vector4(q.a, q.b, q.c, q.d) * r); q.At(clockAt / 1000, out float ex, out float fy); b.SetVector(shift, new Vector4(ex * r, fy * r)); b.SetVector(box, new Vector4(q.x, q.y, q.w, q.h)); b.SetVector(ink, fade); b.SetTexture(picture, view); b.SetVector(part, over && q.kind == 2 ? new Vector4(0, 1, 1, -1) : new Vector4(0, 0, 1, 1)); c.DrawProcedural(Matrix4x4.identity, pane, 0, MeshTopology.Triangles, 6, 1, b); continue; }
+                if (q.kind == 2 || q.kind == 5) { b.SetVector(turn, new Vector4(q.a, q.b, q.c, q.d) * r); q.At(clockAt / 1000, out float ex, out float fy); b.SetVector(shift, new Vector4(ex * r, fy * r)); b.SetVector(box, new Vector4(q.x, q.y, q.w, q.h)); b.SetVector(ink, fade); b.SetTexture(picture, view); b.SetVector(part, over && q.kind == 2 || own ? new Vector4(0, 1, 1, -1) : new Vector4(0, 0, 1, 1)); c.DrawProcedural(Matrix4x4.identity, pane, 0, MeshTopology.Triangles, 6, 1, b); continue; }
                 b.SetVector(turn, new Vector4(q.a, q.b, q.c, q.d)); b.SetVector(shift, new Vector4(q.e, q.f)); b.SetVector(part, new Vector4(0, 0, 1, 1));
                 for (int k = now.from[i], n = k + now.many[i]; k < n; k++)
                 {
@@ -262,6 +266,8 @@ public sealed class App : MonoBehaviour
                 }
             }
         }
+        // The first screen stands before the page has said anything.
+        if (!laid && ui.Loading) { c.SetGlobalVector(screen, new Vector4(2f / W, 2f / H)); b.Clear(); b.SetVector(keep, new Vector4(0, 0, W, H)); b.SetVector(cut, Vector4.zero); b.SetVector(veil, Vector4.zero); b.SetVector(turn, new Vector4(1, 0, 0, 1)); b.SetVector(shift, Vector4.zero); b.SetVector(box, new Vector4(0, 0, W, H)); b.SetVector(ink, Vector4.one); b.SetVector(part, new Vector4(0, 1, 1, -1)); b.SetTexture(picture, ui.sheet); c.DrawProcedural(Matrix4x4.identity, pane, 0, MeshTopology.Triangles, 6, 1, b); }
         Show(c, to, W, H);
     }
     // The screen counts light in another way than the page: the last step turns it round.
@@ -326,15 +332,17 @@ public sealed class App : MonoBehaviour
             string s; while ((s = Phone.Heard()) != null)
             {
                 int i = s.IndexOf('|'); string k = i < 0 ? s : s.Substring(0, i), v = i < 0 ? "" : s.Substring(i + 1);
-                switch (k) { case "back": page.Tell(9); break; case "type": page.Tell(10, 0, v); break; case "key": page.Tell(11, 1, v); page.Tell(11, 2, v); break; case "shut": page.Tell(12); break; case "net": page.Tell(13, v == "1" ? 1 : 0); break; case "board": page.Tell(15, Mathf.RoundToInt(int.Parse(v) / ratio)); break; }
+                switch (k) { case "back": page.Tell(9); break; case "type": page.Tell(10, 0, v); break; case "key": page.Tell(11, 1, v); page.Tell(11, 2, v); break; case "shut": page.Tell(12); break; case "net": page.Tell(13, v == "1" ? 1 : 0); break; case "board": ui.Board(int.Parse(v) / ratio); page.Tell(15, Mathf.RoundToInt(int.Parse(v) / ratio)); break; }
             }
         }
     }
     void Fingers()
     {
         if (test != null) return; float[] f = Phone.Touched(); if (f == null) return; double t = page.Now;
-        for (int i = 0; i + 6 < f.Length; i += 7) page.Tell(6, (int)f[i + 1], $"{(int)f[i]},{N(f[i + 2] / ratio)},{N(f[i + 3] / ratio)},{(t - f[i + 4]).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)},{(f[i + 6] == 1 ? "mouse" : f[i + 6] == 2 ? "pen" : "touch")},{N(Mathf.Max(1, f[i + 5] / ratio))}");
+        for (int i = 0; i + 6 < f.Length; i += 7) Finger((int)f[i], (int)f[i + 1], f[i + 2] / ratio, f[i + 3] / ratio, $"{(int)f[i]},{N(f[i + 2] / ratio)},{N(f[i + 3] / ratio)},{(t - f[i + 4]).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)},{(f[i + 6] == 1 ? "mouse" : f[i + 6] == 2 ? "pen" : "touch")},{N(Mathf.Max(1, f[i + 5] / ratio))}");
     }
+    // The screens made by Unity lie on top: what they do not want goes to the page.
+    void Finger(int what, int who, float x, float y, string words) { if (!ui.Finger(what, who, x, y)) page.Tell(6, who, words); }
     void Asked(string what, string a, string x, string y, byte[] d)
     {
         switch (what)
@@ -350,8 +358,8 @@ public sealed class App : MonoBehaviour
         closed = true; page.bell.Set(); work.Set(); game.Join(3000); brush?.Join(1000); while (said.TryDequeue(out Word m)) m.look?.done.Set(); while (scenes.TryDequeue(out var s)) Take(s.scene); while (strokes.TryDequeue(out _)) { }
         painter.Forget(); foreach (Sheet3D v in sheets.Values) foreach (RenderTexture t in new[] { v.made, v.glowing }) if (t != null) { t.Release(); Painter.Toss(t); } sheets.Clear(); foreach (int id in new List<int>(canvases.Keys)) Show(new Easel.Live { id = id }); now = null; page = null; closed = false; painter.Halt(); heardTo = 0; sound?.Anew(); Open(test);
     }
-    void OnApplicationPause(bool away) { asleep = away; if (!away) { changed = true; /* the phone gives a new, empty screen */ if (page != null) AskChip(); } if (page == null) return; page.Tell(8, away ? 0 : 1); if (away) page.Tell(17); if (sound != null) sound.band.resting = away; }
+    void OnApplicationPause(bool away) { asleep = away; if (!away) { changed = true; ui?.Lost(); /* the phone gives a new, empty screen */ if (page != null) AskChip(); } if (page == null) return; page.Tell(8, away ? 0 : 1); if (away) page.Tell(17); if (sound != null) sound.band.resting = away; }
     void OnApplicationQuit() { Shut(); }
     void OnDestroy() { Pipe.draw = null; Shut(); }
-    public void Shut() { if (closed) return; closed = true; page?.bell.Set(); work.Set(); game?.Join(1500); }
+    public void Shut() { if (closed) return; closed = true; page?.bell.Set(); work.Set(); game?.Join(1500); ui?.Close(); }
 }

@@ -102,7 +102,7 @@ test('An hour of growing pays the same EXP for a short and a long crop, big orde
 test('A gift waits from level 20 on, once each, for old players too',()=>{
  const old=player({hero:1,name:'Cũ',xp:expFor(41)});
  assert.deepEqual(waitingGifts(old).map(g=>g.level),[20,30,40]);
- assert.match(journeyHint(old),/Quà cấp 40/);
+ assert.match(journeyHint(old),/3 phần quà lên cấp đang chờ/);
  const next=structuredClone(old),{count,coins,gems}=claimGifts(next);
  assert.equal(count,3);assert.equal(next.coins,old.coins+coins);assert.equal(next.gems,old.gems+gems);
  assert.ok(validEconomy(next,old,1000));assert.equal(claimGifts(next).count,0);assert.equal(journeyHint(next),'');
@@ -131,7 +131,7 @@ test('The line in the lobby leads to its goal, and several gifts are counted',()
  assert.equal(spotOf('farm','plant'),'');assert.equal(spotOf('orders'),'orders');
  const old=player({hero:1,name:'Cũ',xp:4000}),many=waitingGifts(old),act=(a,label)=>'<button>'+label+'</button>';
  assert.ok(many.length>1);assert.equal(hintGoal(old),null);
- assert.ok(journeyHint(old).includes('và '+(many.length-1)+' mốc trước'));
+ assert.ok(journeyHint(old).includes(many.length+' phần quà lên cấp đang chờ'));
  const html=journeyPanel(old,act,'');
  assert.ok(html.includes(many.length+' mốc quà · Cấp '+many.map(g=>g.level).join(', ')));
  assert.ok(html.includes('Tổng +'+many.reduce((n,g)=>n+g.coins,0).toLocaleString('vi-VN')+' vàng'))

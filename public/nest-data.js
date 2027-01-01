@@ -9,7 +9,7 @@ export {nestPay} from './nest-pay.js';
 // Everything that can stand in Tổ Ấm and what it costs. The page and the server
 // read the same tables. Ids are saved in player profiles: never rename one.
 
-const prices=numbers('nest.tele',{area:'nest',title:'Hiệu ứng Tele'},{
+const prices=numbers('nest.tele',{area:'nest',title:'Hiệu ứng dịch chuyển'},{
  lotus:[1200,'Sen Ngọc',{unit:'vàng',min:1}],solar:[3200,'Nhật Thực',{unit:'vàng',min:1}],
  prism:[25,'Cánh Pha Lê',{unit:'kim cương',min:1}],nova:[60,'Thiên Hà',{unit:'kim cương',min:1}],
  ray:[650,'Trụ Ánh Sáng',{unit:'vàng',min:1}],sakura:[1900,'Mưa Hoa Đào',{unit:'vàng',min:1}],

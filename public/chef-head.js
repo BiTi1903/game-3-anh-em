@@ -1,9 +1,11 @@
 // Head, the hair on each side, ears and earrings.
 import * as T from './three.module.min.js';
+import {fineHead} from './chef-visage.js';
 import {brass,group,ivory,navy,peach,pi} from './model-colors.js';
 
 export function chefHead(kit,who){
  const {silk,ball,compact,sculpt}=kit;
+ if(kit.fine){fineHead(kit,who);who.strands=who.color;who.lids=group(who.top,0,-.044,0);return}
  const {color,top,skin,style}=who;
  const strands=silk(color,'pet-weave',3);
  ball(top,0,.04,-.055,.461,.441,.433,strands,28);

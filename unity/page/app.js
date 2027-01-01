@@ -14,6 +14,7 @@ import {flushPens,sweepPens,sourceOf} from './pen.js';
 import {tick,resting,calm} from './move.js';
 import {touch,finger,wheel,written,key,closed,roll,rolling,tellScrolls,keepInside} from './touch.js';
 import {made} from './url.js';
+import {mirror,partOf} from './mirror.js';
 import {flushSound,sweepSounds} from './sound.js';
 
 const {app}=web,w=globalThis,jobs=[];
@@ -25,6 +26,13 @@ if(__told('unity'))w.anh3Unity={postMessage:b=>__unity(b),look:(view,W,H,to)=>!!
   behind:()=>+__told('behind')||0,
   // A canvas as a picture for a 3D view, without waiting for its dots: gives the number they come under.
   lend:c=>{const s=sourceOf(c);if(s?.kind!==1||!s.w||!s.h)return 0;flushPens();return __lend(s.id,s.w,s.h);}};
+// The screens Unity itself puts up, see public/unity-ui.js and Assets/Ui/Ui.cs.
+if(__told('ui'))w.anh3Ui={say:(name,words)=>__ui(name,words),heard:null,
+  // A canvas as a picture for such a screen, shown there as `live:key`.
+  picture(key,c){const s=sourceOf(c);if(s?.kind!==1||!s.w||!s.h)return;flushPens();__uiPicture(key,s.id,s.w,s.h);},
+  // What a part of the page shows, as rows from which Unity puts up its own (public/unity-mirror.js).
+  rows:(el,hud,place)=>mirror(el,{hud,place,draw(key,what,W,H){const k=world.ratio,c=new w.OffscreenPaper(Math.ceil(W*k),Math.ceil(H*k));c.getContext('2d').drawImage(what,0,0,c.width,c.height);w.anh3Ui.picture(key,c);}}),
+  part:partOf,age:c=>c.sheet?.version||0};
 app.wake=()=>{};touch.later=soon;
 let paint=true,places=false,frames=0,blink=0,blinkAt=0;
 events.repaint=()=>{paint=true;};events.moved=()=>{paint=true;};events.placed=()=>{places=true;};
@@ -125,6 +133,7 @@ const turn=(kind,id,words,bytes)=>{
     case 14:{const [x,y,dx,dy]=words.split(',').map(Number);wheel(x,y,dx,dy);return 0;}
     case 15:visualViewport.cover=id;visualViewport.dispatchEvent(new Event('resize'));return 0;
     case 16:app.heard?.(id,words,bytes);return 0;
+    case 18:w.anh3Ui?.heard?.(words);return 0;
     case 17:w.dispatchEvent(new Event('pagehide'));return 0;
   }}catch(x){report(x);}return 0;
 };

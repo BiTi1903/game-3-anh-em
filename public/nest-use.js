@@ -24,7 +24,7 @@ const overhead=3;
 // The words on the button for a piece, seen from floor f. `mask` says which seats are taken.
 export function offerOf(it,f,mask=0){
  const id=it.id,kind=useOf(id),n=capacity(id),full=available(id,mask)<0;
- const say=full?'Đang có người':kind==='ride'&&mask?'Đi cùng':kind==='stairs'?it.f===f?'Lên tầng '+(f+2):'Xuống tầng '+(it.f+1):kind==='lamp'?it.off?'Bật':'Tắt':kind==='sound'?'Bật':verbOf(id);
+ const say=full?'Đang có người':kind==='ride'&&mask?'Đi cùng':kind==='stairs'?it.f===f?'Lên tầng '+(f+2):'Xuống tầng '+(it.f+1):kind==='lamp'?it.off?'Bật đèn':'Tắt đèn':kind==='sound'?'Bật':verbOf(id);
  const name=items[id].name+(n>1?' · '+n+' chỗ':'');
  return Object.assign({kind,full,icon:icons[kind]},{say,name})
 }

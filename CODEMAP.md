@@ -27,7 +27,7 @@ Trang admin, số chỉnh được, cấu hình công khai, sửa hồ sơ ngư�
 
 ### [Nhân vật, cấp và nhiệm vụ](docs/modules/character.md)
 Mẫu nhân vật 3D, tạo nhân vật, đăng nhập, EXP, nhiệm vụ và thứ tự mở tính năng.
-`avatar-detail.js`, `avatar-stage.js` ~700, `battle-rewards.js`, `chef-clothes.js`, `chef-costumes.js`, `chef-eyes.js`, `chef-face.js`, `chef-hats.js`, `chef-head.js`, `chef-limbs.js`, `chef-look.js`, `chef-poses.js`, `chef-rig.js`, `chef.js`, `creator.js`, `experience.js`, `figure.js`, `growth.js`, `hands.js`, `journey.css`, `journey.js`, `locomotion.js`, `mission-panel.js`, `model-colors.js`, `model-pets.js`, `model-props.js`, `model-shapes.js`, `model-surfaces.js`, `models.js`, `player.js`, `profile.js` ~600, `rounded.js`, `sculpt-data.js`, `sculpt.js`, `shop-numbers.js`, `skin.js`, `stage-aura.js`, `scripts/blender_mesh.py`, `scripts/sculpt.py`
+`avatar-detail.js`, `avatar-stage.js` ~700, `battle-rewards.js`, `chef-clothes.js`, `chef-costumes.js`, `chef-eyes.js`, `chef-face.js`, `chef-hair.js`, `chef-hats.js`, `chef-head.js`, `chef-limbs.js`, `chef-look.js`, `chef-poses.js`, `chef-rig.js`, `chef-visage.js`, `chef.js`, `creator.js`, `experience.js`, `figure.js`, `growth.js`, `hands.js`, `journey.css`, `journey.js`, `locomotion.js`, `mission-panel.js`, `model-colors.js`, `model-pets.js`, `model-props.js`, `model-shapes.js`, `model-surfaces.js`, `models.js`, `player.js`, `profile.js` ~600, `rounded.js`, `sculpt-data.js`, `sculpt.js`, `shop-numbers.js`, `skin.js`, `stage-aura.js`, `scripts/blender_mesh.py`, `scripts/sculpt.py`
 
 ### [Chat, bạn bè và thoại](docs/modules/chat.md)
 Chat sảnh, chat Tổ Ấm, chat phòng, sticker, danh sách bạn, lời mời và nói chuyện trong phòng.
@@ -43,7 +43,7 @@ Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm b�
 
 ### [Thời trang](docs/modules/fashion.md)
 Tủ đồ, gương thử, cửa hàng quần áo, bộ sưu tập và cách dựng từng bộ trên nhân vật.
-`atelier.js`, `closet.js`, `collection.js`, `couture.js`, `doll.js` ~600, `fabric.js`, `fashion-scenes.js`, `festival.js` ~500, `finery.js` ~500, `fitting.css`, `gala.js`, `garment-colors.js`, `gem-cut.js`, `legends.js`, `moon-fashion.js`, `outfit-sets.js`, `purchase.js`, `refresh.css`, `runway.js`, `skyline.css`, `slot-rail.js`, `sparkle.js`, `swimwear.js` ~500, `tailoring.js`, `unlocks.js`, `voyage.js`, `wardrobe-thumbs.js`, `wardrobe.js`, `wedding.js`, `scripts/pack-fabrics.py`, `scripts/wardrobe-atlas.mjs`
+`atelier.js`, `closet.js`, `collection.js`, `couture.js`, `doll.js` ~600, `fabric.js`, `fashion-scenes.js`, `festival.js` ~500, `finery.js` ~500, `fitting.css`, `gala.js`, `garment-colors.js`, `gem-cut.js`, `legends.js`, `moon-fashion.js`, `outfit-sets.js`, `purchase.js`, `refresh.css`, `runway.js`, `skyline.css`, `slot-rail.js`, `sparkle.js`, `swimwear.js` ~500, `tailoring.js`, `unlocks.js`, `voyage.js`, `wardrobe-thumbs.js`, `wardrobe.js`, `wedding.js`, `scripts/pack-fabrics.py`, `scripts/wardrobe-app-atlas.mjs`, `scripts/wardrobe-atlas.mjs`
 
 ### [Đảo San Hô (nuôi cá)](docs/modules/fish.md)
 Bể cá 3D: mua, cho ăn, lai, tiến hóa, lặn, trang trí, ngọc và sổ cá.
@@ -79,7 +79,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 
 ### [Hiệu suất và tài nguyên](docs/modules/performance.md)
 Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng hình, tải và giữ tài nguyên.
-`after-paint.js`, `asset-list.js`, `asset-panel.js`, `asset-release.js`, `asset-store.js`, `assets.css`, `calm.js`, `frame-budget.js`, `frame-meter.js`, `mesh-batch.js`, `mesh-lod.js`, `model-pack.js`, `model-store.js`, `picture.js`, `preview-queue.js`, `preview-worker.js`, `render-idle.js`, `render.js` ~500, `scene-surface.js`, `steps.js`, `sw.js`, `unity-view.js` ~500, `scripts/pack-assets.mjs`, `scripts/pack-models.mjs`
+`after-paint.js`, `asset-list.js`, `asset-panel.js`, `asset-release.js`, `asset-store.js`, `assets.css`, `calm.js`, `frame-budget.js`, `frame-meter.js`, `mesh-batch.js`, `mesh-lod.js`, `model-pack.js`, `model-store.js`, `picture.js`, `preview-queue.js`, `preview-worker.js`, `render-idle.js`, `render.js` ~500, `scene-surface.js`, `steps.js`, `sw.js`, `unity-dress.js`, `unity-gate.js`, `unity-lobby.js`, `unity-mirror.js`, `unity-nest.js`, `unity-ui.js`, `unity-view.js` ~500, `unity-window.js`, `scripts/pack-assets.mjs`, `scripts/pack-models.mjs`
 
 ### [Đảo Pet](docs/modules/pet.md)
 42 loài Pet trên bốn đảo 3D: ấp trứng, chăm sóc, ca làm, thám hiểm, xây đảo và mọi mẫu Pet.
@@ -91,9 +91,13 @@ Chụp một mình trong Thời trang và phòng ảnh nhóm.
 
 ### [Build, máy chủ cục bộ và phát hành](docs/modules/release.md)
 Lệnh chạy, bản build, cơ sở dữ liệu, GitHub Actions, script vẽ ảnh và bản đồ mã nguồn.
-`drizzle/0000_rooms.sql`, `drizzle/0001_profiles.sql`, `drizzle/0002_game_codes.sql`, `drizzle/0003_maze.sql`, `drizzle/0004_password.sql`, `drizzle/0005_ranked.sql`, `drizzle/0006_resilience.sql`, `drizzle/0007_scores.sql`, `drizzle/0008_administration.sql`, `drizzle/0009_topup.sql`, `drizzle/0010_lobby_chat.sql`, `drizzle/0011_game_mail.sql`, `drizzle/0012_fame.sql`, `drizzle/0013_nest_chat.sql`, `drizzle/0014_nest_hearts.sql`, `drizzle/0015_nest_links.sql`, `drizzle/0016_player_safety.sql`, `scripts/atlas-page.mjs`, `scripts/build-github.mjs`, `scripts/build.mjs`, `scripts/codemap.mjs`, `scripts/deploy-cloudflare.mjs`, `scripts/dev.mjs`, `scripts/local-pages.mjs`, `scripts/local-server.mjs`, `scripts/pack-pages.mjs`, `scripts/test-core.mjs`, `scripts/validate-artifact.mjs`, `server.mjs`, `worker/bootstrap.js`, `worker/cloudflare.js`
+`drizzle/0000_rooms.sql`, `drizzle/0001_profiles.sql`, `drizzle/0002_game_codes.sql`, `drizzle/0003_maze.sql`, `drizzle/0004_password.sql`, `drizzle/0005_ranked.sql`, `drizzle/0006_resilience.sql`, `drizzle/0007_scores.sql`, `drizzle/0008_administration.sql`, `drizzle/0009_topup.sql`, `drizzle/0010_lobby_chat.sql`, `drizzle/0011_game_mail.sql`, `drizzle/0012_fame.sql`, `drizzle/0013_nest_chat.sql`, `drizzle/0014_nest_hearts.sql`, `drizzle/0015_nest_links.sql`, `drizzle/0016_player_safety.sql`, `scripts/atlas-page.mjs`, `scripts/build-github.mjs`, `scripts/build.mjs`, `scripts/codemap.mjs`, `scripts/deploy-cloudflare.mjs`, `scripts/dev.mjs`, `scripts/local-pages.mjs`, `scripts/local-server.mjs`, `scripts/pack-pages.mjs`, `scripts/signs.py`, `scripts/test-core.mjs`, `scripts/validate-artifact.mjs`, `server.mjs`, `worker/bootstrap.js`, `worker/cloudflare.js`
 
 ### [Âm thanh](docs/modules/sound.md)
 Tiếng nút, tương tác, giọng Pet, tiếng nền và nhạc.
 `score.js`, `sound-bank.js`, `sound-chance.js`, `sound-cues.js`, `sound-keys-list.js`, `sound-keys.js`, `sound-list.js`, `sound-scene.js`, `sound.js`, `scripts/sound/air.py`, `scripts/sound/cars.py`, `scripts/sound/fetch.py`, `scripts/sound/fx.py`, `scripts/sound/guard.py`, `scripts/sound/horns.py`, `scripts/sound/keys.py`, `scripts/sound/more.py`, `scripts/sound/pack.py`, `scripts/sound/pets.py`, `scripts/sound/sfx.py`, `scripts/sound/song.py`, `scripts/sound/tune.py`, `scripts/sound/wild.py`
+
+### [Mô hình Unity gốc](docs/modules/unity-kit.md)
+Mô hình 3D đóng sẵn trong app Unity thành mesh, thay cho tam giác dựng bằng JavaScript rồi gửi sang. Bản web không dùng. Cảnh đầu tiên là sảnh.
+`lobby-world.js`, `scripts/kit/bake.py`, `scripts/kit/lobby.py` ~600, `scripts/kit/shapes.py` ~300
 <!-- hết bản đồ -->

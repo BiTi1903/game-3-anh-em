@@ -15,6 +15,7 @@ import {deviceFields} from './preferences.js';
 import {formerSettings,openSave,packSave,settingFields} from './account-settings.js';
 import {installButton,bindInstall,offerInstall} from './mobile.js';
 import {symbol} from './symbols.js';
+import {native} from './unity-ui.js';
 // Rides along with the sign-in code, so the first screen loads no extra file.
 export {dismissOutside} from './dismiss.js';
 const loadPlayer=()=>import('./player.js');
@@ -160,6 +161,7 @@ export function resume(showForm=()=>{}){
   let tone=()=>{};const say=(...words)=>tone(...words);
   function reveal(){
    root.hidden=false;showForm();
+   if(native)import('./unity-gate.js').then(m=>m.nativeGate(root));
    if(!sounds){sounds=true;import('./sound.js').then(({soundscape})=>{({tone}=soundscape({sound:true}))}).catch(()=>{})}
   }
   if(offline){
@@ -224,7 +226,7 @@ export function resume(showForm=()=>{}){
    if(start){
     welcome($('.pair'));bindInstall(root);setTimeout(fetchAhead,600);
     if(filmShown)$('#watchFilm').onclick=()=>{if(!busy)welcomeFilm(warn)}
-   }else Promise.all([import('./doll.js'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
+   }else Promise.all([import('./doll.js'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas')){portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look);$('canvas').dispatchEvent(new Event('portrait',{bubbles:true}))}}).catch(()=>{});
    async function edit(){
     if(busy)return;
     busy=true;

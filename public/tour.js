@@ -4,22 +4,23 @@ import {glyph} from './scene-ui.js';
 import {places} from './places.js';
 import {offline} from './profile.js';
 import {lockText} from './journey.js';
+import {leftOut} from './site.js';
 
 // Each step names the feature that has to be open before it is shown.
 const allSteps=[
- ['#goal','quest','Mục tiêu','Làm mục tiêu ở đây để nhận nhiều EXP. Lên cấp sẽ mở thêm đảo và trò mới.'],
+ ['#goal','quest','Mục tiêu','Làm mục tiêu ở đây để nhận nhiều EXP. Lên cấp sẽ mở thêm '+(leftOut('map')?'đảo và tính năng mới.':'đảo và trò mới.')],
  ['#menu [data-act=dress]','shirt','Thời trang','Thử đồ miễn phí, mua ngay tại chỗ bằng vàng hoặc làm nhiệm vụ để mở. Chọn đồ rồi chạm <b>Mặc ngay</b>.'],
- ['#map','pad','Chế độ chơi','Chọn trò để chơi ngay. '+(offline?'Chơi với máy hoặc hai người một máy.':'Chạm <b>Tạo phòng</b> để mời bạn.')],
+ ...leftOut('map')?[]:[['#map','pad','Chế độ chơi','Chọn trò để chơi ngay. '+(offline?'Chơi với máy hoặc hai người một máy.':'Chạm <b>Tạo phòng</b> để mời bạn.')]],
  ['#menu [data-act=quests]','quest','Nhiệm vụ','Mỗi nhiệm vụ xong cho vàng, kim cương và EXP.'],
- ['#isles','sprout',places.farm,'Vào Đảo Kỳ Bí → '+places.farm+'. Gieo cà rốt, tưới rồi thu hoạch. Chế biến ở <b>Xưởng</b> để có thức ăn.','farm','workshop'],
- ['#isles','pet',places.pets,'Vào Đảo Kỳ Bí → '+places.pets+'. Ấp trứng, rồi chạm hình Pet trong danh sách để cho ăn. Chạm lại để bỏ chọn.','pets'],
- ['#isles','fish',places.fish,'Vào Đảo Kỳ Bí → '+places.fish+'. Bấm <b>Cho ăn</b>, rồi chạm nước để thả thức ăn. Bấm Dừng để ngắm cá.','fish'],
- ['#map','cook','Bếp','Vào Chọn trò → Bếp. Ghim công thức nếu cần. Mở quán, giao món đúng bàn rồi chạm đồng vàng để thu tiền.','kitchen'],
- ['#map','maze','Mê cung','Vào Chọn trò → Mê cung. Tìm cổng xanh trước đối thủ.','maze']
+ ['#isles','sprout',places.farm,'Mở Đảo Kỳ Bí rồi chọn '+places.farm+'. Gieo cà rốt, tưới rồi thu hoạch. Chế biến ở <b>Xưởng</b> để có thức ăn.','farm','workshop'],
+ ['#isles','pet',places.pets,'Mở Đảo Kỳ Bí rồi chọn '+places.pets+'. Ấp trứng, rồi chạm hình Pet trong danh sách để cho ăn. Chạm lại để bỏ chọn.','pets'],
+ ['#isles','fish',places.fish,'Mở Đảo Kỳ Bí rồi chọn '+places.fish+'. Bấm <b>Cho ăn</b>, rồi chạm nước để thả thức ăn. Bấm Dừng để ngắm cá.','fish'],
+ ['#map','cook','Bếp','Mở Chọn trò rồi chọn Bếp. Ghim công thức nếu cần. Mở quán, giao món đúng bàn rồi chạm đồng vàng để thu tiền.','kitchen'],
+ ['#map','maze','Mê cung','Mở Chọn trò rồi chọn Mê cung. Tìm cổng xanh trước đối thủ.','maze']
 ];
 export function tour(tone,open=()=>true){
  const later=key=>key&&!open(key)?' '+lockText(key)+'.':'';
- const steps=allSteps.map(([at,icon,title,body,feature,next])=>[at,icon,title,body+later(next),feature]).filter(([target,,,,feature])=>(!feature||open(feature))&&!document.querySelector(target)?.hidden);
+ const steps=allSteps.map(([at,icon,title,body,feature,next])=>[at,icon,title,body+later(next),feature]).filter(([target,,,,feature])=>(!feature||open(feature)&&!leftOut(feature))&&!document.querySelector(target)?.hidden);
  return new Promise(resolve=>{
   const d=document.createElement('dialog');d.id='islandTour';d.setAttribute('aria-labelledby','tourTitle');
   d.innerHTML='<div class="beacon"></div><section><div class="tourTop"><b></b><button data-tour="skip">Bỏ qua</button></div><div class="tourStory" aria-live="polite"></div><div class="tourKeys"><button data-tour="prev" class="light" aria-label="Quay lại">'+symbol('prev')+'</button><div></div><button class="yellow" data-tour="next"></button></div></section>';

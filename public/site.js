@@ -14,9 +14,9 @@ export const playBuild=/\bAnh3Play\b/.test(globalThis.navigator?.userAgent||'');
 export const unityBuild=/\bAnh3Unity\b/.test(globalThis.navigator?.userAgent||'');
 const later=[];
 export const comesLater=key=>later.includes(key)||later.includes(inside[key]);
-const apart=[...playBuild||unityBuild?['cards']:[],...unityBuild?[...later,'map','bloom','maze','kitchen','caro','pool','colorFind','guard']:[]];
+const apart=[...playBuild||unityBuild?['cards']:[],...unityBuild?[...later,'map','guns','bloom','maze','kitchen','caro','pool','colorFind','guard']:[]];
 // What that app will never have is not even mentioned there.
-export const leftOut=key=>unityBuild&&!comesLater(key)&&(key==='guns'||apart.includes(key));
+export const leftOut=key=>unityBuild&&!comesLater(key)&&apart.includes(key);
 if(unityBuild)globalThis.document?.documentElement.classList.add('inUnity');
 export const site={registration:true,theme:'auto',colors:{id:'galaxy'},text:{},labels:{},closed:[...apart],prices:{},numbers:{},topup:false};
 let online=false,revision=0,loading;

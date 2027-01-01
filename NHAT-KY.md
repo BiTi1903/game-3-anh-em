@@ -2,6 +2,42 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 01/01/2027 · PR #209
+
+Đồng bộ mẫu mới #210 và ảnh tủ đồ Unity. Sửa đăng ký biểu tượng lặp, đồng bộ thanh tải với trình đọc màn hình, dừng khi lỗi. Tăng nút Đeo ngay lên 48px và chỉ nâng giới hạn điểm ảnh khi chụp bằng CPU. Chưa thử trên điện thoại thật.
+
+## 01/01/2027 · App Unity: giao diện do Unity tự dựng (pull request #209, đang mở)
+
+- Loading, Sảnh, Đăng nhập, Tạo nhân vật, Thời trang, Tổ Ấm và các cửa sổ ở Sảnh trong app vẽ bằng UI Toolkit của Unity: nút có gờ nổi, thẻ sáng trên kính tím, chữ sắc, danh sách kéo mượt và chỉ dựng phần đang thấy. Bản web giữ nguyên, luật chơi và dữ liệu không đổi.
+- Nhánh này đã gộp sảnh 3D của PR 210 (tới 4a33987). Đợt sửa cuối theo ảnh: bỏ thanh cuộn, chữ canh trái, thanh tiến độ, máy màn nhỏ.
+- Chưa kiểm tra: đợt sửa cuối và sảnh 3D ghép với giao diện mới chưa chụp lại trong Unity, điện thoại Android thật, số khung hình mỗi giây, chơi hai máy. Ba đảo, Sảnh Danh Vọng, chụp ảnh và cửa sổ có cảnh 3D vẫn là giao diện cũ.
+
+## 01/01/2027 · Sửa lỗi và chữ từ loading tới Tổ Ấm (pull request đang mở)
+
+- App Unity hết nhắc tới trò chơi không có: Cách chơi, Cài đặt, Hồ sơ, Tạp hóa, Lộ trình, Xếp hạng, bước giới thiệu và nút Tay bếp. Hồ sơ trong app hiện cấp nhà, số Pet, số cá, số bạn.
+- Thêm phông nhỏ `signs.woff2` (4 KB) cho mũi tên, tim, sao, dấu tích, nên chữ không còn khoảng trống trước **Hoàn tác**, **Gợi ý**, **Xoay** trên máy không có sẵn ký hiệu.
+- Tổ Ấm: lời nhắc hết bị ngăn Trang trí che, tab **Khách quen / Khách quý** hiện rõ mục đang chọn, thông báo nằm dưới thanh tiệc khi cầm dọc, đồ sân cao tạm ẩn khi đứng giữa camera và nhân vật, nút **Quay lại** ở màn tải hiện sau 4 giây thay vì 9.
+- Loading dùng thanh hồng vàng như Tổ Ấm, ô mật khẩu cân giữa, màu đang chọn ở Tạo nhân vật là vàng, ba nút đầu màn Thời trang hết tràn mép trên khi xoay ngang.
+- Đổi chữ: **Lọc**, **Nhà dựng sẵn**, **Hiệu ứng dịch chuyển**, **Ai được dùng đồ nhà bạn**, **Sàn giống phòng bên**, **Tắt đèn**, quà lên cấp, nhiệm vụ nhận Vương miện và lời báo khi chơi không mạng.
+- Mức Cao trong app vốn đã ghi 60 FPS, không phải lỗi.
+- Kiểm tra: lint, build, test liên quan, màn dọc 412 x 915 và ngang 844 x 390 trên Chromium. Chưa xem trong app Unity và trên điện thoại thật.
+## 01/01/2027 · PR #210
+
+Dùng chung cách chọn ảnh thu nhỏ theo nền tảng cho giao diện Unity và khung vẽ. Kiểm tra cả hai nhân vật và mọi nhóm ảnh. Chưa thử trên điện thoại thật.
+
+## 01/01/2027 · App Unity: nhân vật có tóc, mặt và mắt mới (PR 210)
+
+- Dựng lại 26 kiểu tóc và 6 kiểu mái bằng từng lọn cong có bóng tô sẵn, đầu là một khối liền, mắt vẽ nhiều lớp. Bản web giữ nguyên. Đội mũ thì tóc ép sát đầu.
+- Quần áo trong app mịn hơn: đường may cong, nếp váy tô bóng, viền sáng mềm trên da, tóc và vải. Ảnh nhỏ trong tủ đồ của app vẽ lại theo nhân vật mới (`scripts/wardrobe-app-atlas.mjs`). Mẫu áo váy vẫn là dáng cũ, phòng thử đồ chưa làm.
+- Nhân vật của mình trong app dùng nhiều tam giác hơn, bạn bè và khách dùng bản nhẹ.
+- Mới xem trong Chromium. Unity chưa dựng lần nào với phần này, chưa chạy lại test sau khi làm quần áo, chưa thử trên điện thoại Android thật.
+
+## 01/01/2027 · App Unity: sảnh 3D thật bằng mô hình Unity gốc
+
+- Sảnh trong app là một nơi 3D quanh nhân vật: quảng trường ngôi sao, thị trấn hải đăng, biển, mây và ba đảo bay. Mô hình đóng sẵn thành mesh của Unity với ánh sáng nướng trước và nhiều mức chi tiết. Nhân vật đổ bóng xuống sân. Bản web giữ sảnh cũ.
+- Thêm cách làm mô hình dùng lại được cho các cảnh sau: `scripts/kit`, `KitImport.cs`, `KitMesh.cs`, `Kit.shader`.
+- Chưa thử trên điện thoại Android thật.
+
 ## 01/01/2027 · Trực tiếp main sau PR #205, #206, #207
 
 - Trở về màu tím Dải ngân hà từ đăng nhập tới Tổ Ấm. Giữ cảnh mới, bố cục, kích thước nút và tối ưu đổi mái. Xanh ngọc thành lựa chọn riêng trong quản trị. Mã violet đã lưu vẫn cho ra tím.

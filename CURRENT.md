@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `0066036`.
+Đối chiếu tới commit `b3ec539`.
 
 ## Đang chạy
 - Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 4 đặt ở T2 lên sân thượng, cấp 6 có phòng ở T3, cấp 9 có T4.
@@ -18,11 +18,11 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 - Tổ Ấm chỉ có một Pet đang trang bị đi theo. Tháo Pet hoặc cho nghỉ thì đi một mình. Mặt trời, trăng và cầu vồng theo vị trí trong cảnh 3D.
 - Admin chọn người nhận trong danh sách hoặc tìm theo tên, tài khoản, mã hồ sơ. Khi sảnh báo tin mới, game cập nhật ngay dải chữ và chấm đỏ. Phong bì chỉ đếm thư chưa đọc. Thông báo chỉ chạy ngang, không bấm mở, trên mọi màn hình sau đăng nhập. Chỉ người đang online lúc gửi thấy, chạy một lần, vào lại không nhận. Hai loại dùng chung lịch sử gửi để admin có thể thu hồi.
 - Quản trị có mốc khôi phục từng hồ sơ và mục Thư & thông báo. Thư toàn máy chủ hiển thị cả với tài khoản mới cho tới khi thu hồi. Hướng dẫn trong README.
-- Trang và API phát hành tự động mỗi lần `main` đổi. Gộp hai pull request sát nhau làm bản đang phát hành dừng giữa chừng, nên chờ bản trước xong rồi mới gộp tiếp.
-- APK chỉ mở trang web, không phải build lại khi sửa game.
+- Trang và API phát hành tự động mỗi lần `main` đổi. Gộp hai pull request sát nhau làm bản đang phát hành dừng giữa chừng, nên chờ bản trước xong rồi mới gộp tiếp. APK chỉ mở trang web, không phải build lại khi sửa game.
 - Cửa hàng nạp tiền có sẵn nhưng chỉ hiện khi chủ game bấm **Mở bán** trong admin.
 
 ## Đang làm
+- App Android chuyển hẳn sang giao diện gốc của Unity và dựng lại toàn bộ 3D theo yêu cầu chủ game 01/01/2027. Bản web giữ nguyên. Giao diện ở PR 209 (Loading, Sảnh và các cửa sổ, Đăng nhập, Tạo nhân vật, Thời trang, Tổ Ấm), 3D ở PR 210 (sảnh, nhân vật) và 211 (đàn thú). PR 209 đã chứa PR 210 tới 4a33987, chưa xem ảnh bản ghép. Còn lại: ba đảo, Sảnh Danh Vọng, chụp ảnh. Chờ chủ game đồng ý gộp. Xem "Giao diện do Unity dựng" trong `unity/THIET-KE.md`.
 - App Android bằng Unity (PR 188 đến 195): không còn trang web bên trong, luật chơi dùng chung tệp với bản web. Đã có đăng nhập, sảnh, Thời trang, Tổ Ấm, ba đảo, Sảnh Danh Vọng, chụp ảnh. Không có phần trò chơi, chưa có nói chuyện bằng giọng. Chủ game thử PR 192: đỡ khựng nhiều, thử PR 193: Tele hết khựng, còn khựng lúc hút lên thả xuống và khi thú ngân hà, cá heo chạy qua, đã sửa và vẽ lại cá heo ở PR 195, chờ thử lại. Bản cài lấy ở workflow **Unity app**. Chờ khóa 3.5.3 trong GitHub Secrets để ký cố định. Xem `unity/THIET-KE.md`.
 - Google Play: chủ game đã có tệp 3.5.3 (mã 14) ở thử nghiệm nội bộ, bản này chưa ẩn Tiến lên và cửa hàng nạp. Chờ chủ game: khóa của tệp 3.5.3 trong GitHub Secrets, 12 người thử, hỏi giấy phép game.
 - Cần thử hai máy chơi cùng lúc trên mạng di động, đặc biệt là hành khách và việc nhường ghế. Màn Android mới cần ký bằng khóa gốc trước khi thay APK 3.5.1.
@@ -32,7 +32,7 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 - Bài test Tổ Ấm "A new owner picks a home" trượt vào hôm món theo mùa nằm ngay lối đi, đếm 1/5 thay vì 0/5.
 - Bài test Tổ Ấm "Nothing lies over a button" ở 568 x 320 và 360 x 780 có lúc trượt vì lời mời ngắm thú che cây đàn, tùy giờ chạy. "A cosy home grows" cũng có lúc trượt sẵn trên `main` vì cửa sổ mời lên cấp hiện đúng lúc bấm.
 - Bài test Tổ Ấm "The hearts on a card are the hearts the home wins" trượt sẵn trên `main` (beanbag).
-- Bài test Tổ Ấm "Night covers the whole photo" trượt sẵn trên `main` (ảnh tải về chưa lớn gấp đôi khung vẽ). "A party is opened" và "Nothing lies over a button" cũng trượt sẵn vì nút đo được 42 px, cần 44.
+- Bài test Tổ Ấm "Night covers the whole photo" trượt sẵn trên `main` (ảnh tải về chưa lớn gấp đôi khung vẽ).
 - Máy có tối đa 2 GB RAM: ba mái lớn nhất ở nhà cấp 15 vẫn phải dựng lại khi xem lại, vì bộ nhớ đệm mái giữ ở 24 MB.
 - Máy ảo dựng nhà Tổ Ấm vẫn có khung dài 93 đến 140 ms.
 - Tổ Ấm mất khoảng 4 giây để vào trên máy giả lập chậm 4 lần, có màn tải che.
@@ -61,6 +61,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 Đã quyết: hướng dẫn Tổ Ấm giữ đủ các bước, không rút ngắn. Trời, giờ và mùa trong Tổ Ấm người chơi không chỉnh được.
 
 ## Đợt gần nhất
+- App Unity: bắt đầu thay mô hình dựng bằng JavaScript bằng mesh của Unity, xem [unity-kit.md](docs/modules/unity-kit.md). Xong sảnh, tóc và mặt của nhân vật, quần áo mịn hơn (PR 210, phần nhân vật chưa dựng trong Unity). Còn phòng thử đồ, Tổ Ấm, ba đảo. Giao diện gốc do nhánh khác làm. Chưa thử trên điện thoại thật.
 - Giao diện giữ bố cục mới và trở lại màu tím Dải ngân hà mặc định.
 - Đã tích hợp #205, #206, #207. App giữ giao diện Skia. Cần kiểm tra trực tiếp trên Android, chưa dựng lại toàn bộ 546 món đồ.
 - Tổ Ấm giai đoạn 1B, kiểm lại và sửa tiếp: xem lại mái đã chọn nhanh như trước khi có 1B và nhanh gấp đôi bản 1B đầu, mái được dựng trước theo thẻ đang thấy, dời nhà hết bị đổi sang mái khác, **Tất cả loại đồ** chỉ tải một ảnh nhỏ. Số đo trong NHAT-KY. Chưa đo trên Android thật, trong app Unity và trên máy có card đồ họa.
@@ -92,7 +93,6 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Ba mức đồ họa Thấp 30, Vừa 60, Cao 90 FPS, tự chọn theo máy, chỉnh riêng bóng đổ và khử răng cưa (PR 160). Chưa thử trên điện thoại thật và màn hình trên 60 Hz.
 - Tổ Ấm: camera xem trọn nhà không cắt đỉnh mái, mỗi kiểu nhà có hai khoảnh vườn riêng trước đảo (PR 157). Sàn Long Cung màu ngọc trai, sàn Phượng Hoàng bớt hoa văn, vách và mái pha lê khác màu, nắng bớt gắt, trời mưa bớt xám (PR 156). Lối đi, cỏ hoa, rào và cổng lớn theo cấp nhà, mười mẫu trong **Thêm → Sân vườn** (PR 152). Chưa thử trên điện thoại thật.
 - Tổ Ấm: phòng có bóng chân đồ và ánh cửa sổ, mười món đồ nhỏ mới, cân màu mười mẫu nhà (PR 153). Hết đứng hình khi vừa vào mà có nhà bạn bên cạnh (PR 158). Giá món mới là số tạm. Chưa thử trên điện thoại thật.
-- Tổ Ấm: nút trở về hết đứng ở lần bấm đầu, từ Trang trí về Dạo chơi rồi ra sảnh (PR 154). Chưa thử trên máy có card đồ họa và điện thoại thật.
 - Mỗi lúc chỉ một tab chơi được, tab mở sau hỏi rồi mới chuyển (PR 148). Chưa thử trên Safari và điện thoại thật.
 - Đầu game có Lộ trình mở khóa, Tổ Ấm ở trên cùng, mục chưa đủ cấp có ổ khóa. Phim mở đầu tạm ẩn (PR 149). Chưa thử trên điện thoại thật.
 - Tổ Ấm: Tele hút lên thả xuống không màn tải, ba bộ Tele thần thoại, cổng không gian đứng yên (PR 145). Bảng Tele một kiểu thẻ, màu tên là phẩm chất (PR 155). Luồng sáng rơi thẳng (PR 164), camera và cả 16 bộ nhìn thẳng từ trên xuống (PR 167). Chưa thử trên điện thoại thật.

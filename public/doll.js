@@ -19,6 +19,8 @@ let petIn=false;
 const swatches=new Map();
 import {offscreen,previewQueue} from './preview-queue.js';
 import {money} from './format.js';
+import {leftOut} from './site.js';
+import {native} from './unity-ui.js';
 
 // Use exactly the same camera framing for worker and on-page previews.
 export function outfitPreviews(root){
@@ -58,6 +60,7 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
  if(ward){
   $('.mirror').insertAdjacentHTML('beforeend','<button data-room="previewHero">Xem mẫu '+(hero?'nữ':'nam')+'</button>');
   $('.exit').insertAdjacentHTML('beforebegin','<button class="chooseHands">Tay bếp</button>');
+  $('.chooseHands').hidden=leftOut('kitchen');
   $('.chooseHands').onclick=async()=>{
    const {handRoom}=await import('./hand-room.js');
    if(!modal.open||!canvas.isConnected)return;
@@ -180,7 +183,7 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
   modal.append(menu);menu.showModal()
  }
  const filters=[['','Tất cả'],['liked','Yêu thích'],['owned','Đã có'],['sale','Có bán'],['locked','Nhiệm vụ']];
- if(ward)filters.unshift(['featured','Chọn lọc']);
+ if(ward)filters.unshift(['featured','Nổi bật']);
  const tierFilters=tiers.map((label,i)=>['tier'+i,label]);
  const filterToggle=document.createElement('button');
  filterToggle.className='filterToggle';
@@ -192,7 +195,7 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
   if(!setView&&filter.value.startsWith('tier'))filter.value='';
   filterToggle.hidden=filter.hidden=viewOnly||!!ideas||catalog&&!setView;
   const label=filters.concat(tierFilters).find(([value])=>value===filter.value)?.[1]||'Tất cả';
-  filterToggle.textContent=label+' ▾';filterToggle.setAttribute('aria-label','Lọc · '+label);
+  filterToggle.textContent=(filter.value==='featured'?'Lọc':label)+' ▾';filterToggle.setAttribute('aria-label','Lọc · '+label);
   const host=$('#swatch10');
   host.querySelector('.emptyFilter')?.remove();
   let count=0;
@@ -506,7 +509,7 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
     filter.value=previousFit.filter
    }
    viewOnly=!viewOnly;
-   $('.chooseHands').hidden=viewOnly;
+   $('.chooseHands').hidden=viewOnly||leftOut('kitchen');
    $('[data-room=photo]').hidden=viewOnly;
    $('.mirror [data-room=previewHero]').hidden=viewOnly;
    v.front();update(true);$('#swatch10 button.set')?.scrollIntoView({block:'nearest'});return
@@ -604,5 +607,6 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
   }
  };
  update(true);
- reveal()
+ reveal();
+ if(native)import('./unity-dress.js').then(m=>m.nativeDress(modal,()=>({hero,slot:setView?0:slot,plain:!ideas&&!catalog,coins:ward&&!viewOnly?user.coins:null,title})))
 }

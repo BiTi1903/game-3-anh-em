@@ -60,9 +60,9 @@ export function chefBrow(kit,who,u){
  const {top,expression,brow,hug,blush,glasses,prank}=who;
  const x=u*.155;
  const brows=top.children.length;
- ball(top,x,.086,.418,.056,.010,.018,0x653938).rotation.z=u*(expression===13?.52:expression===12?-.49:[-.11,0,.4,-.41][brow]||0);
+ if(!kit.fine)ball(top,x,.086,.418,.056,.010,.018,0x653938).rotation.z=u*(expression===13?.52:expression===12?-.49:[-.11,0,.4,-.41][brow]||0);
  hug(brows,x,.086,.411,u*.36,0,.8);
- if(blush<3){
+ if(blush<3&&!(kit.fine&&blush<2)){
   ball(top,u*.247,-.13,.37,.064,.025,.012,blush===1?0xf2a677:0xf6a99a).rotation.y=u*.57;
   if(blush!==2)for(const d of [-1,1])ball(top,u*(.24+d*.012),-.13,.39-d*.008,.004,.011,.004,0xffdcbe,8).rotation.z=-.42
  }

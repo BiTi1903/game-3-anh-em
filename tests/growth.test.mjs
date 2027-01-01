@@ -51,6 +51,6 @@ test('The page of missions quotes the EXP of the admin page and names the look, 
  resetDaily(u);
  try{applyNumbers({'hero.exp.mission':17});assert.match(page(u),/được thêm 17 EXP/)}finally{applyNumbers({})}
  assert.match(page(u),/được thêm 10 EXP/);
- assert.match(page(u),/Diện mạo · Nhỏ xíu/);assert.match(page(u),/0\/3 nhiệm vụ mở Vương miện/);
+ assert.match(page(u),/Diện mạo · Nhỏ xíu/);assert.match(page(u),/Làm 3 nhiệm vụ để nhận Vương miện/);
  u.tasksDone=10;assert.match(page(u),/Diện mạo · Ngôi sao<\/b><small>10 nhiệm vụ</)
 });

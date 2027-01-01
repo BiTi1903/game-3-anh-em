@@ -93,7 +93,7 @@ body #tableGames#tableGames .nest .nsTabs button,
 body #modal#modal .skyFarm :is(.nurseryTabs,.segments,.profileNav) button:not(:disabled),
 body #tableGames#tableGames .lagoon :is(.reefTabs,.reefShelves) button:not(:disabled),
 body #tableGames#tableGames .guard .gdTabs button:not(:disabled){border:0;border-radius:13px;background:none;color:var(--ui-text);box-shadow:none}
-body #tableGames#tableGames .nest .nsTabs button[data-tab][aria-pressed=true],
+body #tableGames#tableGames .nest .nsTabs button[aria-pressed=true],
 body #tableGames#tableGames .nest .nsSieves button[aria-pressed=true],
 body #modal#modal .skyFarm :is(.nurseryTabs,.segments,.profileNav) button:is([aria-pressed=true],.gold):not(:disabled),
 body #tableGames#tableGames .lagoon :is(.reefTabs,.reefShelves) button[aria-pressed=true],

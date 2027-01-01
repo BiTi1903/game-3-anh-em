@@ -72,8 +72,8 @@ export function lifeTask(user,key,count=1){
 }
 export function progress(user){
  const level=rank(user),count=user.tasksDone||0;
- return '<div class="growthTrack"><div><b>★ Diện mạo · '+milestones[level-1]+'</b><small>'+(level===4?count+' nhiệm vụ':count+'/'+steps[level]+' nhiệm vụ mở '+prizes[level-1])+'</small></div>'+
+ return '<div class="growthTrack"><div><b>★ Diện mạo · '+milestones[level-1]+'</b><small>'+(level===4?count+' nhiệm vụ':'Làm '+(steps[level]-count)+' nhiệm vụ để nhận '+prizes[level-1])+'</small></div>'+
  '<progress aria-label="Tiến độ lớn lên" max="'+steps[3]+'" value="'+Math.min(steps[3],count)+'"></progress>'+
  '<div>'+steps.slice(1).map((v,i)=>'<span class="'+(v<=count?'reached':'')+'">'+(v<=count?'✓ ':'')+v+' · '+prizes[i]+'</span>').join('')+'</div>'+
- '<small>'+(level===4?'Bạn đã đạt cỡ chibi lớn nhất!':'Thêm '+(steps[level]-count)+' nhiệm vụ để lớn hơn một chút. Tự mở đồ ngay khi hoàn thành.')+'</small></div>'
+ '<small>'+(level===4?'Bạn đã đạt cỡ chibi lớn nhất!':'Làm đủ thì nhân vật lớn thêm và nhận đồ ngay.')+'</small></div>'
 }

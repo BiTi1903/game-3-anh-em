@@ -26,6 +26,8 @@ public sealed unsafe partial class Page : IDisposable {
         public virtual void Type(int how, string text, int from, int to, string kind, int most, string enter, string hint) { }
         public virtual void Message(byte* data, int size) { }                // a message for the painter of 3D views
         public virtual bool Look(int view, int w, int h, byte* to) => false; // what that painter makes of a view, as plain dots
+        public virtual void Ui(string name, string words) { }                // what a screen that the app itself puts up shows
+        public virtual void UiPicture(string key, int w, int h, byte[] dots) { } // a canvas of the page for such a screen, told by the thread that draws
         public virtual string Keep => null;                                 // the file everything the game remembers is kept in
         public virtual Band Band => null;                                    // the loudspeaker, if there is one
     }
@@ -89,6 +91,8 @@ public sealed unsafe partial class Page : IDisposable {
         Add("__save", (ref Script.Call c) => host.Ask("save", c.Text(0), "", "", c.Copy(1)));
         Add("__type", (ref Script.Call c) => host.Type(c.Int(0), c.Text(1), c.Int(2), c.Int(3), c.Text(4), c.Int(5), c.Text(6), c.Text(7)));
         Add("__unity", (ref Script.Call c) => { var p = c.Bytes(0, out var n); host.Message(p, n); });
+        Add("__ui", (ref Script.Call c) => host.Ui(c.Text(0), c.Text(1)));
+        Add("__uiPicture", (ref Script.Call c) => { string key = c.Text(0); int id = c.Int(1), w = c.Int(2), h = c.Int(3); Draw(() => { var s = brush.Get(id); if (s == null) return; var b = new byte[w * h * 4]; fixed (byte* p = b) brush.Read(s, 0, 0, w, h, p); host.UiPicture(key, w, h, b); }); });
         Add("__look", (ref Script.Call c) => { var p = c.Bytes(3, out var n); int w = c.Int(1), h = c.Int(2); c.Return(n >= w * h * 4 && host.Look(c.Int(0), w, h, p) ? 1 : 0); });
         // ---- sound
         Add("__clock", (ref Script.Call c) => c.Return(host.Band?.Time ?? 0));
