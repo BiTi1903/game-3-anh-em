@@ -1,15 +1,15 @@
 // Every button of Tổ Ấm by its data attribute.
-import {glassWall,items,levels,portals,bridges} from './nest-data.js?v=194464d7e1b3';
-import {galas} from './nest-galas.js?v=194464d7e1b3';
-import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=194464d7e1b3';
-import {judge} from './nest-orders.js?v=194464d7e1b3';
-import * as view from './nest-view.js?v=194464d7e1b3';
-import {kindOf,lacks} from './nest-price.js?v=194464d7e1b3';
-import {site} from './site.js?v=194464d7e1b3';
-import {cover} from './nest-loading.js?v=194464d7e1b3';
-import {isShare,mostAllowed,shares} from './nest-share.js?v=194464d7e1b3';
-import {knownFriends} from './known-friends.js?v=194464d7e1b3';
-import {modes,views} from './nest-page.js?v=194464d7e1b3';
+import {glassWall,items,levels,portals,bridges} from './nest-data.js?v=ca65081a857e';
+import {galas} from './nest-galas.js?v=ca65081a857e';
+import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=ca65081a857e';
+import {judge} from './nest-orders.js?v=ca65081a857e';
+import * as view from './nest-view.js?v=ca65081a857e';
+import {kindOf,lacks} from './nest-price.js?v=ca65081a857e';
+import {site} from './site.js?v=ca65081a857e';
+import {cover} from './nest-loading.js?v=ca65081a857e';
+import {isShare,mostAllowed,shares} from './nest-share.js?v=ca65081a857e';
+import {knownFriends} from './known-friends.js?v=ca65081a857e';
+import {modes,views} from './nest-page.js?v=ca65081a857e';
 
 export function nestTaps(app){
  const {
@@ -138,7 +138,12 @@ export function nestTaps(app){
   if(d.mode&&b.closest('.nsDock')){if(d.mode!==ui.mode){setMode(d.mode);tone('tab',modes.findIndex(m=>m[0]===d.mode))}return}
   if(d.guests!==undefined){ui.guests=d.guests;tone('tab',ui.guests?1:0);openSheet('orders');return}
   if(d.beauty!==undefined){tone('tab',d.beauty?1:0);app.openBeauty(!!d.beauty);return}
-  if(d.sieve!==undefined){ui.sieve=d.sieve;tone('tab',1);openSheet('catalogue');find('[data-sieve="'+ui.sieve+'"]')?.focus({preventScroll:true});return}
+  if(d.sieve!==undefined){
+   ui.sieve=d.sieve;tone('tab',1);
+   for(const tab of box.querySelectorAll('[data-sieve]'))tab.setAttribute('aria-pressed',tab===b);
+   find('.nsFinds').innerHTML=view.finds(app.finding());find('.nsSheet .nsBody').scrollTop=0;
+   b.focus({preventScroll:true});return
+  }
   if(d.goal){pursue(d.goal,find('.nsSheet').dataset.set);return}
   if(d.tab){
    if(ui.sheetName==='catalogue'){shut();openTab(d.tab);shelve();if(ui.mode==='deco'){tone('tab',1);drop();drawer()}else setMode('deco','same');app.visitShelf(d.tab);return}

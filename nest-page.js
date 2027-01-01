@@ -1,13 +1,13 @@
 // The page over the home: its frame, the bar, the buttons for the view, the dock and the hint line.
-import {items,levels,isStair} from './nest-data.js?v=194464d7e1b3';
-import {riseOf} from './nest-rise.js?v=194464d7e1b3';
-import {judge,newJobs} from './nest-orders.js?v=194464d7e1b3';
-import * as view from './nest-view.js?v=194464d7e1b3';
-import {icon,money} from './nest-view.js?v=194464d7e1b3';
-import {nestScene} from './nest-scene.js?v=194464d7e1b3';
-import {outingHTML,outings} from './nest-outing.js?v=194464d7e1b3';
-import {lightsOf} from './nest-dusk.js?v=194464d7e1b3';
-import {guide as guideOf,guideHTML} from './nest-guide.js?v=194464d7e1b3';
+import {items,levels,isStair} from './nest-data.js?v=ca65081a857e';
+import {riseOf} from './nest-rise.js?v=ca65081a857e';
+import {judge,newJobs} from './nest-orders.js?v=ca65081a857e';
+import * as view from './nest-view.js?v=ca65081a857e';
+import {icon,money} from './nest-view.js?v=ca65081a857e';
+import {nestScene} from './nest-scene.js?v=ca65081a857e';
+import {outingHTML,outings} from './nest-outing.js?v=ca65081a857e';
+import {lightsOf} from './nest-dusk.js?v=ca65081a857e';
+import {guide as guideOf,guideHTML} from './nest-guide.js?v=ca65081a857e';
 
 export const modes=[['walk','walk','Dạo chơi'],['deco','sofa','Trang trí'],['build','hammer','Xây nhà'],['paint','brush','Sơn sửa'],['jobs','mail','Đơn khách']];
 export const views={
@@ -101,8 +101,19 @@ export function nestPage(app){
  }
  function dock(){
   const list=ui.ctx.kind==='guest'?[]:free()?modes.slice(1,4).filter(m=>m[0]!=='build'||ui.ctx.job.build):modes,fresh=mine()&&newJobs(ui.state).length>0;
-  fill(find('.nsDock'),list.map(([k,i,t])=>'<button data-mode="'+k+'" aria-pressed="'+(k===ui.mode)+'">'+icon(i)+'<span>'+t+'</span>'+(k==='jobs'&&fresh||k==='deco'&&rareNow()?'<em></em>':'')+'</button>').join(''));
-  find('.nsDock').hidden=!list.length
+  // A delayed treasure badge must not replace a button under the player's finger.
+  const el=find('.nsDock');
+  if(el.children.length!==list.length||list.some(([k],i)=>el.children[i].dataset.mode!==k)){
+   el.innerHTML=list.map(([k,i,t])=>'<button data-mode="'+k+'">'+icon(i)+'<span>'+t+'</span></button>').join('')
+  }
+  for(const button of el.children){
+   const k=button.dataset.mode,pressed=String(k===ui.mode),badge=button.querySelector('em');
+   if(button.getAttribute('aria-pressed')!==pressed)button.setAttribute('aria-pressed',pressed);
+   if(k==='jobs'&&fresh||k==='deco'&&rareNow()){
+    if(!badge)button.append(document.createElement('em'))
+   }else badge?.remove()
+  }
+  el.hidden=!list.length
  }
  function hint(key){
   // The panel of the builder explains its own tools, so nothing is said twice.

@@ -1,35 +1,35 @@
-import {hasTint,hasWood} from './nest-models.js?v=194464d7e1b3';
-import {slotNames} from './nest-links.js?v=194464d7e1b3';
-import {useOf} from './nest-use.js?v=194464d7e1b3';
-import {isRow} from './nest-rows.js?v=194464d7e1b3';
-import {airWords,nextSky} from './nest-weather.js?v=194464d7e1b3';
-import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=194464d7e1b3';
-import {ic} from './art.js?v=194464d7e1b3';
-import {glassWall,isStair,levelForFloor,levelForStorey,rails,tall,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js?v=194464d7e1b3';
-import {bySquare,comfortOf,nextComfort,shortFloor,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=194464d7e1b3';
-import {manors} from './nest-manors.js?v=194464d7e1b3';
-import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js?v=194464d7e1b3';
-import {byPrice,kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=194464d7e1b3';
-import {gradeNames} from './nest-grades.js?v=194464d7e1b3';
-import {gradeName} from './grade-name.js?v=194464d7e1b3';
-import {isSpecial} from './nest-spells.js?v=194464d7e1b3';
-import {shelfIds} from './nest-special.js?v=194464d7e1b3';
-import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=194464d7e1b3';
-import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=194464d7e1b3';
-import {sets,goals} from './nest-treasure.js?v=194464d7e1b3';
-import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=194464d7e1b3';
-import {symbol} from './symbols.js?v=194464d7e1b3';
-import {emblem} from './nest-emblem.js?v=194464d7e1b3';
-import {parts as lessonParts,partsOf} from './nest-guide.js?v=194464d7e1b3';
-import {picture} from './nest-guide-art.js?v=194464d7e1b3';
-import {petNames} from './pet-names.js?v=194464d7e1b3';
-import {places} from './places.js?v=194464d7e1b3';
-import {shares} from './nest-share.js?v=194464d7e1b3';
-import {cheers,galas,shells} from './nest-galas.js?v=194464d7e1b3';
-import {fest} from './nest-fest.js?v=194464d7e1b3';
-import {paths as lanes} from './nest-paths.js?v=194464d7e1b3';
-import {money} from './format.js?v=194464d7e1b3';
-import {versus} from './versus.js?v=194464d7e1b3';
+import {hasTint,hasWood} from './nest-models.js?v=ca65081a857e';
+import {slotNames} from './nest-links.js?v=ca65081a857e';
+import {useOf} from './nest-use.js?v=ca65081a857e';
+import {isRow} from './nest-rows.js?v=ca65081a857e';
+import {airWords,nextSky} from './nest-weather.js?v=ca65081a857e';
+import {corners,finds as yard,stages,stageOf} from './nest-finds.js?v=ca65081a857e';
+import {ic} from './art.js?v=ca65081a857e';
+import {glassWall,isStair,levelForFloor,levelForStorey,rails,tall,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js?v=ca65081a857e';
+import {bySquare,comfortOf,nextComfort,shortFloor,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js?v=ca65081a857e';
+import {manors} from './nest-manors.js?v=ca65081a857e';
+import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js?v=ca65081a857e';
+import {byPrice,kindOf,costOf,lacks,canPay,amount,tag,say as priceOf,units,earned,trade} from './nest-price.js?v=ca65081a857e';
+import {gradeNames} from './nest-grades.js?v=ca65081a857e';
+import {gradeName} from './grade-name.js?v=ca65081a857e';
+import {isSpecial} from './nest-spells.js?v=ca65081a857e';
+import {shelfIds} from './nest-special.js?v=ca65081a857e';
+import {lent,wishes,payOf,limitOf,isVip,hasDraft,openJobs,newJobs,inRoom,indoor} from './nest-orders.js?v=ca65081a857e';
+import {everyday,vipJobs,ranks,rankOpen,orderOpen,ordersOf,starsOf} from './nest-vip.js?v=ca65081a857e';
+import {sets,goals} from './nest-treasure.js?v=ca65081a857e';
+import {placeOf,isPrize,mayBuy} from './nest-ladder.js?v=ca65081a857e';
+import {symbol} from './symbols.js?v=ca65081a857e';
+import {emblem} from './nest-emblem.js?v=ca65081a857e';
+import {parts as lessonParts,partsOf} from './nest-guide.js?v=ca65081a857e';
+import {picture} from './nest-guide-art.js?v=ca65081a857e';
+import {petNames} from './pet-names.js?v=ca65081a857e';
+import {places} from './places.js?v=ca65081a857e';
+import {shares} from './nest-share.js?v=ca65081a857e';
+import {cheers,galas,shells} from './nest-galas.js?v=ca65081a857e';
+import {fest} from './nest-fest.js?v=ca65081a857e';
+import {paths as lanes} from './nest-paths.js?v=ca65081a857e';
+import {money} from './format.js?v=ca65081a857e';
+import {versus} from './versus.js?v=ca65081a857e';
 // The words and buttons of Tổ Ấm. Every function returns markup and changes nothing.
 const paths={
  moon:'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z',
@@ -118,7 +118,12 @@ export const buildCells=[...openings.map((o,i)=>'o'+i).slice(1),...roofs.map((_,
 const cellAt=(n,total,wide=across)=>{const rows=Math.ceil(total/wide);return 'background-size:'+wide*100+'% '+rows*100+'%;background-position:'+(n%wide)/(wide-1)*100+'% '+(rows>1?Math.floor(n/wide)/(rows-1)*100:0)+'%'};
 // White or thin pieces that would melt into the pale card get a soft outline there.
 const faint=new Set('telescope lamparc fairy flags postlamp caumay sprinkler splanet ystreet cloudsofa bedcloud fridge wallcab bathtub toilet mirrorbath paint4 aircon rugstripe rugheart rugcloud rugflower bunny fence fountain stones gcloud hrug wspa wcabana'.split(' '));
-export const thumb=id=>{const {cat}=items[id];return '<i class="nsThumb'+(faint.has(id)?' faint':'')+'" style="background-image:url(art/nest-'+cat+'.webp);'+cellAt(shelves[cat].indexOf(id),shelves[cat].length,placeOf(id)?rareAcross:across)+'"></i>'};
+const thumbnails=new Map();
+export function thumb(id){
+ if(thumbnails.has(id))return thumbnails.get(id);
+ const {cat}=items[id];const html='<i class="nsThumb'+(faint.has(id)?' faint':'')+'" style="background-image:url(art/nest-'+cat+'.webp);'+cellAt(shelves[cat].indexOf(id),shelves[cat].length,placeOf(id)?rareAcross:across)+'"></i>';
+ thumbnails.set(id,html);return html
+}
 const part=key=>'<i class="nsThumb" style="background-image:url(art/nest-build.webp);'+cellAt(buildCells.indexOf(key),buildCells.length)+'"></i>';
 // Papers, floors and grounds share one sheet. Drawing them in the browser takes
 // a phone several seconds.
@@ -160,7 +165,7 @@ export const listOf=(tab,seen)=>{
 // A dot on a shelf or a tool: something new is in there. `hot` is a rare piece within reach.
 const dot=(is,hot)=>is?'<em'+(hot?'':' class="nsDotNew"')+'></em>':'';
 // The shelves that still hold something this level has opened.
-export const newTabs=(tabs,seen)=>tabs.map(([k])=>k).filter(k=>k==='bau'?anySet(seen.state):listOf(k,seen).some(id=>newItem(seen.state,id)));
+export const newTabs=(tabs,seen)=>tabs.map(([k])=>k).filter(k=>k==='bau'?anySet(seen.state):onSale(k,seen).some(id=>newItem(seen.state,id)));
 export const tabRow=(tabs,on,name,news,fresh=[])=>'<div class="nsShelf"><button data-do="shelves" title="Tất cả loại đồ" aria-label="Tất cả loại đồ, tìm theo tên">'+icon('grid')+'<span>Tất cả</span></button><div class="nsTabs" data-row="tabs" role="group" aria-label="'+name+'">'+tabs.map(([k,t,ico])=>'<button data-tab="'+k+'" aria-pressed="'+(k===on)+'">'+(ico?icon(ico):'')+t+dot(k===news||fresh.includes(k),k===news)+'</button>').join('')+'</div></div>';
 // Every tool of the builder in sight. Taking down looks unlike putting up.
 const toolSkins={roof:'r',door:'o',ground:'g'};
@@ -216,7 +221,7 @@ export function fineShelf(ids,{coin='coin',...s}){
 const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').replaceAll('Đ','D').toLowerCase().trim();
 const sieves=[['','Tất cả'],['co','Đang có'],['mua','Mua được'],['moi','Chưa sở hữu'],['cap','Mới mở']];
 // Shelves with a picture, or the pieces that answer to a word or a sieve.
-export function finds({query='',sieve='',kind,job,...seen}){
+export function finds({query='',sieve='',kind,job,deferCards,...seen}){
  const {state,placed,user}=seen,word=plain(query),stock=id=>(state.own[id]||0)-(placed[id]||0);
  if(!word&&!sieve){
   const grid=list=>'<div class="nsAlls">'+list.map(([k,t])=>{const id=k==='kho'?'shoebox':k==='bau'?sets[0].ids[7]:k==='khach'?shelves.khach[0]:onSale(k,{...seen,job})[0];return '<button data-tab="'+k+'"'+(fresh.includes(k)?' class="nsNew"':'')+'>'+(id?thumb(id):icon('box'))+'<b>'+t+'</b></button>'}).join('')+'</div>';
@@ -226,7 +231,7 @@ export function finds({query='',sieve='',kind,job,...seen}){
  const list=Object.keys(items).filter(id=>(!word||plain(items[id].name+' '+styles[items[id].style]).includes(word))&&
   (job?lent(job,id):(!placeOf(id)||stock(id)>0||mayBuy(id,state,user))&&(!sieve||(sieve==='co'?state.own[id]>0:sieve==='moi'?!state.own[id]:sieve==='cap'?newItem(state,id):mayBuy(id,state,user)&&canPay(items[id],user)&&(!isStair(id)||!flight(id,seen.f??0,state,0).locked)))));
  if(!job)list.sort(cheap);
- return '<p class="nsNote" role="status">'+(list.length?list.length+' món':'Chưa thấy món nào. Thử tên khác nhé.')+'</p><div class="nsCards">'+list.map(id=>card(id,seen)).join('')+'</div>'
+ return '<p class="nsNote" role="status">'+(list.length?list.length+' món':'Chưa thấy món nào. Thử tên khác nhé.')+'</p><div class="nsCards">'+(deferCards?deferCards(list,seen):list.map(id=>card(id,seen)).join(''))+'</div>'
 }
 export const catalogue=o=>sheet('Tất cả loại đồ','<label class="nsFind">'+icon('find')+'<input type="search" data-find="1" enterkeyhint="search" autocomplete="off" placeholder="Tìm theo tên đồ" aria-label="Tìm theo tên đồ" value="'+(o.query||'').replace(/["<>&]/g,'')+'"></label>'+
  (o.job?'':'<div class="nsSieves" role="group" aria-label="Lọc">'+sieves.filter(([k])=>k!=='cap'||o.state.level>1).map(([k,t])=>'<button data-sieve="'+k+'" aria-pressed="'+(k===(o.sieve||''))+'">'+t+'</button>').join('')+'</div>')+'<div class="nsFinds">'+finds(o)+'</div>');

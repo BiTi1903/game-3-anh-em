@@ -1,13 +1,13 @@
 // The sheets over the home, the next level, Kho báu and photos.
-import {gameDate} from './clock.js?v=194464d7e1b3';
-import {photoURL,releasePhoto} from './photo-export.js?v=194464d7e1b3';
-import {painted} from './nest-loading.js?v=194464d7e1b3';
-import {items,levels,nestPay} from './nest-data.js?v=194464d7e1b3';
-import {inLot,lotOf} from './nest-rules.js?v=194464d7e1b3';
-import {isVip,jobOfDay,judge,newJobs} from './nest-orders.js?v=194464d7e1b3';
-import {isPrize,ladder,ladders,mayBuy,placeOf} from './nest-ladder.js?v=194464d7e1b3';
-import * as view from './nest-view.js?v=194464d7e1b3';
-import {icon} from './nest-view.js?v=194464d7e1b3';
+import {gameDate} from './clock.js?v=ca65081a857e';
+import {photoURL,releasePhoto} from './photo-export.js?v=ca65081a857e';
+import {painted} from './nest-loading.js?v=ca65081a857e';
+import {items,levels,nestPay} from './nest-data.js?v=ca65081a857e';
+import {inLot,lotOf} from './nest-rules.js?v=ca65081a857e';
+import {isVip,jobOfDay,judge,newJobs} from './nest-orders.js?v=ca65081a857e';
+import {isPrize,ladder,ladders,mayBuy,placeOf} from './nest-ladder.js?v=ca65081a857e';
+import * as view from './nest-view.js?v=ca65081a857e';
+import {icon} from './nest-view.js?v=ca65081a857e';
 
 export function nestSheets(app){
  const {ui,user,tone,toast,onBack,box,find,free,vip,seen,keep,adopt,count,spend,bar,dock,layout,drawer,setMode,drop,pick,visitor}=app;
@@ -23,7 +23,23 @@ export function nestSheets(app){
   // Nothing moves behind a sheet once it is up.
   ui.scene.hush(true)
  }
- const finding=()=>({...seen(),kind:ui.ctx.kind,job:ui.ctx.job,query:ui.query,sieve:ui.sieve});
+ // Open the catalogue with the first screenful. Only extend that exact grid,
+ // even when a second search or a different sheet replaces it during a frame.
+ function deferCards(ids,context){
+  const batch=24,chunk=i=>ids.slice(i,i+batch).map(id=>view.card(id,context)).join('');
+  if(ids.length>batch)queueMicrotask(()=>{
+   const grid=find('.nsFinds .nsCards');if(!grid)return;
+   let i=batch;
+   function more(){
+    if(!grid.isConnected||!ui.alive||ui.sheetName!=='catalogue'||grid!==find('.nsFinds .nsCards'))return;
+    grid.insertAdjacentHTML('beforeend',chunk(i));i+=batch;
+    if(i<ids.length)requestAnimationFrame(more)
+   }
+   requestAnimationFrame(more)
+  });
+  return chunk(0)
+ }
+ const finding=()=>({...seen(),kind:ui.ctx.kind,job:ui.ctx.job,query:ui.query,sieve:ui.sieve,deferCards});
  function shut(){
   const veil=find('.nsVeil');if(!veil||veil.hidden)return false;
   veil.hidden=true;ui.sheetName='';find('.nsSheet').innerHTML='';ui.scene.hush(false);if(ui.photoUrl){releasePhoto(ui.photoUrl);ui.photoUrl=''}
