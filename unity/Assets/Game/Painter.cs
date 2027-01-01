@@ -142,6 +142,8 @@ public sealed class Painter
             case 20: Thing.Runs(ref r, all); break;
             case 21: KitMesh.Read(ref r, all); break;
             case 22: Stage of = StageOf(r.Int()); (of.mood ??= new KitMesh.Mood()).Read(ref r); break;
+            case 24: Beast.Read(ref r, all); break;
+            case 25: Stage den = StageOf(r.Int()); (den.pack ??= new Beast.Pack()).Read(ref r, all); break;
         }
     }
 
@@ -401,7 +403,7 @@ public sealed class Painter
         }
         foreach (Material m in trial) Toss(m); trial.Clear(); int all = cold.Count + 16;
         if (warmed == all) { warm = true; Toss(dot); bench.Release(); Toss(bench); Debug.Log($"{all} ways to draw are ready after {Time.realtimeSinceStartup:0.0} s"); return true; }
-        c.SetRenderTarget(bench); if (warmed == 0) brush.Warm(c, dot);
+        c.SetRenderTarget(bench); if (warmed == 0) { brush.Warm(c, dot); Beast.Pack.Warm(c, dot); }
         for (int n = 0; n < 2 && warmed < all; n++, warmed++) { Material m = warmed < cold.Count ? New(cold[warmed]) : Shading(warmed - cold.Count & 7); trial.Add(m); c.DrawMesh(dot, Matrix4x4.identity, m, 0, warmed < cold.Count + 8 ? 0 : 1); }
         return true;
     }
@@ -531,6 +533,7 @@ public sealed class Painter
         if (s.behind == 2 && TextureOf(s.backPicture) is Texture t2) { sky.SetTexture(pictureId, t2); sky.SetVector("clip", Clip(true)); c.DrawMesh(Sheet, Matrix4x4.identity, sky, 0, 0); }
         inside = aside && !top; c.SetInvertCulling(inside); foreach (Job j in solid) Do(c, j, view, aside && !top);
         if (brush.Count > 0) { if (inside != (aside && !top)) c.SetInvertCulling(inside = !inside); drawn += brush.Draw(c, s.mood, f, view, Sun(s), s.now); }
+        if (s.pack != null) { if (inside != (aside && !top)) c.SetInvertCulling(inside = !inside); drawn += s.pack.Draw(c, f, view, walls, h); }
         foreach (Job j in clear) Do(c, j, view, aside && !top); c.SetInvertCulling(false);
     }
     bool inside;
@@ -555,6 +558,7 @@ public sealed class Painter
             t.block.SetFloat(polish, j.shape.lists.ContainsKey("surf") ? -1 : l.values.TryGetValue("roughness", out Value v) && v.of != null ? 1 - v.of[0] : 0);
             Issue(c, t, j.shape, ShadeLook(l, way, true), shades[way] ??= ShadeWay(way), j.start, j.many);
         }
+        if (all.TryGetValue(f.stage, out Kept k) && k is Stage { pack: { Any: true } } s) { c.SetInvertCulling(!top); s.pack.Near(c); }
         pass = 0; c.SetInvertCulling(false);
     }
 

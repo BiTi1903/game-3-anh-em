@@ -2,6 +2,12 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 01/01/2027 · App Unity: vẽ lại đàn thú bay quanh Tổ Ấm
+
+- Hươu sao, kỳ lân, cáo ba đuôi, sư tử, cá heo hồng, cá voi ngân hà và cá đuối là mô hình Unity có xương: thân liền khối, lông và bờm tạc thành lọn, mắt tròn, sừng và vòng cổ có ánh kim. Bốn con thú có dáng phi riêng từng chân. Cá heo và cá voi uốn cả thân theo đường bay. Ở rìa dải sáng, thú tan thành bụi sao.
+- Bụng cá heo là một mảng ngọc trai sáng, bỏ đường nét tối ở mép dưới. Đường bay, giờ bay, lời mời ngắm thú giữ nguyên. Bản web giữ hình cũ.
+- Chưa vẽ lại rồng vàng và Pet. Chưa thử trên điện thoại Android thật, chưa đo tốc độ.
+
 ## 01/01/2027 · App Unity: sảnh 3D thật bằng mô hình Unity gốc
 
 - Sảnh trong app là một nơi 3D quanh nhân vật: quảng trường ngôi sao, thị trấn hải đăng, biển, mây và ba đảo bay. Mô hình đóng sẵn thành mesh của Unity với ánh sáng nướng trước và nhiều mức chi tiết. Nhân vật đổ bóng xuống sân. Bản web giữ sảnh cũ.

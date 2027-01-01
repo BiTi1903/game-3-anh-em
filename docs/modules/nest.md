@@ -176,6 +176,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Quầng sáng và lông của thú trên dải có hai mức như thân: gần dùng `aura`, `hair`, ngoài 46 m dùng `farAura`, `farHair` ít điểm hơn (`nest-herd.js`). Mỗi con chỉ vào một mức.
 - Mỗi đợt ngoại cảnh đi một phía: `courseOf(n)` trong `nest-weather.js` chia sáu đợt thành hai lần sau nhà, hai lần trước nhà, mỗi đầu phố một lần, kèm độ xa, độ cao và độ uốn. Độ uốn chỉ được đẩy ra xa đất. Rồng, cá voi, dải thú và đàn hạc dùng chung qua `flyway({course})`. Cá đuối, sứa, tinh thể và khinh khí cầu dùng `seatOf()`, vài phút mờ đi rồi hiện ở chỗ khác. Cổng không gian (`nest-rift.js`) luôn đứng một chỗ sau dãy nhà theo `places.gate`, cả khi có khách tới hay đổi giờ. Mọi thứ tính từ giờ chung nên bạn bè thấy giống nhau.
 - Đàn cá heo hồng (`nest-dolphins.js`) nhảy sóng một vòng quanh dãy nhà mỗi 35 giây, đường đi là `flights.dolphins`, chỉ vẽ con nằm trong khung hình. Cứ chín vòng mới có một lần mời ngắm (`every`). Máy không có card đồ họa chỉ vẽ đúng vòng có lời mời, để lúc khác không phải vẽ lại khung hình.
+- App Unity không vẽ hươu, kỳ lân, cáo, sư tử, cá heo, cá voi, cá đuối bằng các tệp này mà bằng mô hình có xương, xem [unity-kit.md](unity-kit.md). Đường bay, giờ bay và lời mời ngắm vẫn lấy từ đây, nên sửa đường bay là cả hai bản cùng đổi.
 - Chỉ cá voi và cá heo có dáng đồ chơi (mắt to, miệng cười, má hồng, màu sáng). Cá voi bật bằng `CHEEK` trong `skinF`, cá heo có màu da riêng là `bodyF` trong `nest-dolphins.js`. Chủ game đã chọn giữ hươu, kỳ lân, cáo, sư tử và cá đuối theo mẫu cũ, nên đổi phần dùng chung trong `nest-nebula.js` phải nằm trong `#ifdef CHEEK`. Lụa mờ ở gốc vây là `LATE`.
 - Camera ngắm thú lấy hướng đứng từ `aside()` trong `nest-flyway.js` (trung bình một đoạn dài), không lấy thẳng hướng vuông góc tại một điểm, vì chỗ đường bay cong camera sẽ bị quăng. Đường bay phía sau nhà được làm mềm bằng `eased()` khi có nhà nằm sâu hơn các nhà khác. Sau `air.tick()` phải gọi `rig.after()`, nếu không camera chậm hơn thú một khung hình và hình bị rung.
 - Cá heo chỉ trong suốt lúc hiện và mất. Trời nhiều mây, tuyết, hoàng hôn vẫn vẽ đặc. Sứa, cá đuối, hạc ở sát camera thì tự nhường chỗ (`near` trong `nest-marvels.js`).
@@ -279,6 +280,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 <!-- tệp -->
 | Tệp | Việc | Xuất ra |
 | --- | --- | --- |
+| `public/native-beasts.js` | Cho app Unity biết từng con thú bay đứng đâu, chạy tới nhịp nào, xương sống uốn ra sao. Bản web không dùng | `kinds` `pack` |
 | `public/nest-acts.js` | Chữ, tiếng và tác dụng của từng món | `soundOf` `startOf` `hornOf` `effectsOf` |
 | `public/nest-ahead.js` | Dựng trước mái của các thẻ đang thấy, nạp trước ảnh nhóm đồ | `nearby` `makeAhead` |
 | `public/nest-aurora.js` | Cực quang ban đêm và dải lụa ngọc trai ban ngày, kèm ảnh nhiễu dùng chung. The northern lights of Tổ Ấm, all year round, and veils of pearl by day. They are | `mist` `grounded` `aurora` |

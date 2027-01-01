@@ -353,6 +353,8 @@ public sealed class Stage : Kept
     public RenderTexture shade, still, now; public Matrix4x4 stillSee;
     /** The hour of its native models, if it has any. */
     public KitMesh.Mood mood;
+    /** Its animals with bones. */
+    public Beast.Pack pack;
 
     public void Light(ref Reader r)
     {
@@ -368,5 +370,5 @@ public sealed class Stage : Kept
     }
     static Vector4 Three(ref Reader r) => new Vector4(r.Num(), r.Num(), r.Num(), 0);
     static void Free(ref RenderTexture t) { if (t != null) { t.Release(); Painter.Toss(t); t = null; } }
-    public override void Drop() { Free(ref shade); Free(ref still); now = null; }
+    public override void Drop() { Free(ref shade); Free(ref still); now = null; pack?.Drop(); }
 }

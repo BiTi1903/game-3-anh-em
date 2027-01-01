@@ -34,6 +34,10 @@ await air('toi','nang','ha');await shot('nha-toi');await air('sang','tuyet','don
 const beast=async(ms,kind,name)=>{const to=Date.parse('2026-06-10T03:00:00Z')+ms-Date.now(),was=Date.now;Date.now=()=>was()+to;const s=nestUI.scene;s.set({out:true});s.setAir({hour:'auto',sky:'auto',season:'auto'},{now:true});s.frameWhole();s.flush();
  await until(()=>s.rare.some(q=>q.kind===kind),20000,kind);s.gaze(kind,()=>{});await wait(8000);await shot(name);s.gaze('')};
 await beast(3125000,'whale','ca-voi');await beast(1669000,'dragon','rong')`],
+ // The animals of public/native-beasts.js, by night and by day, in the minute in which the clock sends them by.
+ 'dan-thu':['412x915@2 ?may=1 300',homeSave(9),`await home();const s=nestUI.scene,was=Date.now.bind(Date);s.set({out:true});
+for(const [ms,kind,name] of [[3097000,'river','bay-dem'],[2017000,'river','bay-ngay'],[3952000,'dolphins','ca-heo-ngay'],[3313000,'dolphins','ca-heo-dem'],[3125000,'whale','ca-voi']]){
+ const to=Date.parse('2026-06-10T03:00:00Z')+ms-was();Date.now=()=>was()+to;s.setAir({hour:'auto',sky:'auto',season:'auto'},{now:true});s.frameWhole();s.flush();await until(()=>s.rare.some(q=>q.kind===kind),20000,kind);s.gaze(kind,()=>{});await wait(kind==='dolphins'?5500:8000);await shot(name);if(kind!=='whale'){await wait(4000);await shot(name+'-2')}s.gaze('');await wait(300)}`],
  // Without a save: the sign-in page, and the room where a player is made.
  'dang-nhap':['412x915@2 ?x=1 90',null,`await until(()=>find('#gate form'),60000);await wait(3000);await shot('dang-nhap')`],
  'tao-nhan-vat':['412x915@2 ?may=1 120',null,`await until(()=>find('.fitView canvas'),90000);await wait(6000);await shot('tao-nhan-vat');await tap('[data-camera=zoom]');await wait(2000);await shot('can-mat')`],
