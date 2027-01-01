@@ -47,6 +47,16 @@ Dùng chung cách chọn ảnh thu nhỏ theo nền tảng cho giao diện Unity
 - Sảnh trong app là một nơi 3D quanh nhân vật: quảng trường ngôi sao, thị trấn hải đăng, biển, mây và ba đảo bay. Mô hình đóng sẵn thành mesh của Unity với ánh sáng nướng trước và nhiều mức chi tiết. Nhân vật đổ bóng xuống sân. Bản web giữ sảnh cũ.
 - Thêm cách làm mô hình dùng lại được cho các cảnh sau: `scripts/kit`, `KitImport.cs`, `KitMesh.cs`, `Kit.shader`.
 - Chưa thử trên điện thoại Android thật.
+## 01/01/2027 · PR #208
+
+Khi lấy shader bạn bè, chỉ đóng bảng nâng nhà nếu bảng đang mở. Phím Escape trước đây có thể thoát khỏi nhà rồi mất scene.crowd. Chưa thử trên điện thoại thật.
+
+## 01/01/2027 · Sửa ba lỗi hình trong app và camera ngắm thú (nhánh, chưa gộp)
+
+- Đảo Mây trong app: tán ba cây thông ở Suối Băng nằm lọt trong chậu giữa, lá tối đâm qua thân chậu, nay về đúng cây. Bỏ thân nấm thừa nằm trong chậu ở Rừng Lá Thu. Mép cỏ hết khe hở và hết mẩu đá lòi ra.
+- Tổ Ấm, app và web: camera ngắm thú đi sau thú trong cùng khung hình thay vì trễ một khung. Mô phỏng: mỗi lần rớt khung giật 0,1 điểm ảnh thay vì 8.
+- Tổ Ấm trong app, mức Cao: phản chiếu sàn mờ dần thay vì tắt bật, chỉ trở lại một lần khi máy hết chậm. Sàn phủ tuyết không phản chiếu.
+- Chưa thử trên điện thoại thật. Vệt đen dưới cá heo chưa tái hiện được, chưa sửa.
 
 ## 01/01/2027 · Trực tiếp main sau PR #205, #206, #207
 

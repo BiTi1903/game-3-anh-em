@@ -22,6 +22,7 @@ Vườn, Xưởng, Giao hàng, Tàu mây, nhiệm vụ vườn và ghé thăm b�
 - Sao, hạt hiếm, phần ăn nằm trong `user.farm`. Ngọc nằm trong `user.aquarium`. Vàng và EXP nằm ở `user`.
 
 ## Dễ sai
+- Cảnh trí trên đảo (`garden-isles.js`): `g.vase` không nhận x, z, phải bọc trong `g.place(x,0,z,…)`, nếu không hình nằm giữa đảo, đúng chỗ chậu giữa. Có bài test canh ba chỗ chậu. Mặt cỏ và mép cỏ phải cùng số đoạn quanh đảo.
 - Tàu mây cần cả cấp nhân vật và điểm vườn. Hỏi `cargoLock` trong `farm-status.js`, hàm này trả về lý do để hiện cho người chơi.
 - Mùa của Đảo Mây lấy từ `seasonAt` trong `nest-weather.js`, cùng mùa với Tổ Ấm. Nông sản được thưởng theo mùa nằm trong `climate()` ở `farm-rules-day.js`. Đừng tính mùa theo tháng.
 - Nút dụng cụ vườn chưa dùng được thì gọi `hold(nút, lý do)` thay vì `disabled`, để chạm vào vẫn báo lý do. `farmTaps` đọc `data-lock` và dừng ở đó.

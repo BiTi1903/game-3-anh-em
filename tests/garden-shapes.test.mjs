@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {crops,floors} from '../public/farm.js';
 import {finish} from '../public/steps.js';
 import {potShape,cropShape} from '../public/garden-plants.js';
-import {isle,pillow} from '../public/garden-isles.js';
+import {isle,pillow,potAt} from '../public/garden-isles.js';
 
 const sound=(g,name)=>{
  assert.ok(g.index.count>0,name+' is empty');const p=g.attributes.position;
@@ -23,5 +23,12 @@ test('Every floor of the 3D garden has an island and pots that a phone can draw'
   assert.ok(most<75000,'island '+n+' '+most);
   const asleep=finish(isle(n,.45,true));sound(asleep.solid,'sleeping '+n);assert.equal(asleep.water,null);
   for(let rank=0;rank<4;rank++)sound(potShape(n,{style:rank,rank},rank%2>0,1),'pot '+n+' '+rank)
+ }
+});
+
+test('Nothing of an island stands inside a pot',()=>{
+ for(const fine of [1,.45])for(let n=0;n<floors.length;n++){
+  const p=finish(isle(n,fine)).solid.attributes.position;
+  for(const at of potAt)for(let i=0;i<p.count;i++)if(p.getY(i)>-.2&&p.getY(i)<.9&&Math.hypot(p.getX(i)-at,p.getZ(i))<.5)assert.fail('Island '+n+' reaches into the pot at '+at)
  }
 });
