@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 01/01/2027 · Tổ Ấm: kiểm lại giai đoạn 1B, sửa mái và ảnh nhóm đồ (pull request #PR)
+## 01/01/2027 · Tổ Ấm: kiểm lại giai đoạn 1B, sửa mái và ảnh nhóm đồ (pull request #206)
 
 Đo lại `163d419` (trước 1B), `0d1ad24` (1B đầu) và bản này cùng một cách: Thiên Cung cấp 15 có 480 món, 390 × 844, mức Vừa, Chromium không card đồ họa, ba thứ tự mái (Hoàng cung, Vảy rồng biển, Thiên văn), chọn ngay, sau 1 giây và sau 3 giây. Mỗi bản 9 phiên, 27 lượt đầu và 54 lượt xem lại. Thời gian tính từ lúc chạm tới khung hình có đúng mái đã chọn, trung vị / P95. Khung hình mới đầu tiên luôn đã là mái đúng.
 
