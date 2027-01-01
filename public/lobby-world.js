@@ -9,9 +9,12 @@ const {sin,cos}=Math;
 // as long as in the flat view the lobby had before, so the player keeps the size and the place on screen.
 export const away=7.5;
 // The hour: where the sun stands and how the air looks. See KitCore.hlsl.
-export const dusk={sun:[-.50,.34,-.80],fog:18,ink:[1.6,.95,.55],high:[.15,.19,.98],side:[1.35,.72,.66],low:[.50,.38,.70],exposure:.74,haze:.0095,stars:.9};
-const doors=[['#isles','isle-mystery',1.06],['#nest','isle-nest',1],['#greenhouse','isle-guard',1]];
-const depth=17;
+export const dusk={sun:[-.50,.34,-.80],fog:18,ink:[1.6,.95,.55],high:[.12,.15,.95],side:[1.10,.50,.58],low:[.42,.30,.72],exposure:.74,haze:.0065,stars:.9};
+const doors=[['#isles','isle-mystery',1],['#nest','isle-nest',1],['#greenhouse','isle-guard',1]];
+// On a phone that lies down the buttons are low: there the islands float over the square, in front of its trees and lamps.
+export const depthOf=wide=>wide?-.8:17;
+// How wide an island is, in dots, for a picture `w` wide that was there. Three must fit side by side.
+export const scaleOf=(w,all)=>Math.min(w*1.1,all*.315);
 
 // How the picture lies in the world. `view` is the whole picture and `hero` the part of it that the
 // flat view had, both in dots of the page. `half` is half the height of the flat view, `x` and `feet` its place.
@@ -66,7 +69,7 @@ export function lobbyWorld(scene,renderer){
    // An island stands where its button is, as large as the picture that was there.
    const key=[view.w,view.h,half,x,top].map(n=>n.toFixed(2)).join();
    if(key!==seen||!boxes.length){seen=key;boxes=islands.map(({door})=>{const b=lobby.querySelector(door),img=b&&!b.hidden&&b.querySelector('img:not(.lit)');return img?box(img):null})}
-   islands.forEach((i,k)=>{const b=boxes[k];i.o.visible=!!b?.w;if(!b?.w)return;const [px,py,pz,step]=spotAt(l,view,b.x+b.w/2,b.y+b.h*.60,depth);i.at=[px,py-foot,pz];i.o.scale.setScalar(b.w*step/4.1*i.size*1.12)});
+   islands.forEach((i,k)=>{const b=boxes[k];i.o.visible=!!b?.w;if(!b?.w)return;const [px,py,pz,step]=spotAt(l,view,b.x+b.w/2,b.y+b.h*.60,depthOf(wide));i.at=[px,py-foot,pz];i.o.scale.setScalar(scaleOf(b.w,view.w)*step/4.1*i.size)});
    return true
   },
   // A button moved without the picture changing its size.

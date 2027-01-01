@@ -56,7 +56,8 @@ public sealed class Kit : Kept
             {
                 t.block.SetMatrix(at, t.at); t.block.SetFloat(takes, t.takes ? 1 : 0);
                 if (k.sheet > 0) { c.DrawMesh(k.sheet == 1 ? Water : Painter.Sheet, Matrix4x4.identity, solid, 0, k.sheet, t.block); drawn++; continue; }
-                float[] reach = k.model.reach; int step = 0; float size = Mathf.Max(1e-4f, Size(t)); while (step + 1 < reach.Length && far * mood.coarse > reach[step + 1] * size) step++;
+                float[] reach = k.model.reach; // The lowest picture level starts one step down.
+                int step = mood.coarse >= 3 && reach.Length > 1 ? 1 : 0; float size = Mathf.Max(1e-4f, Size(t)); while (step + 1 < reach.Length && far * mood.coarse > reach[step + 1] * size) step++;
                 for (int i = 0; i < 2; i++) if (k.model.mesh.GetSubMesh(step * 2 + i).indexCount > 0) { c.DrawMesh(k.model.mesh, Matrix4x4.identity, i == 0 ? solid : leaves, step * 2 + i, 0, t.block); drawn++; }
             }
             return drawn;

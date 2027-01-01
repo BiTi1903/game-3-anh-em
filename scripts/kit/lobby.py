@@ -224,7 +224,7 @@ def plaza():
                 tip, side = (long*m.cos(a), long*m.sin(a)), (short*m.cos(a+s*TAU/8), short*m.sin(a+s*TAU/8))
                 o = [(0, 0), side, tip] if s < 0 else [(0, 0), tip, side]
                 M.plate(o, 0, z, c1 if s < 0 else c2, TILE, .006, cells=3)
-    M.lathe((0, 0, 0), [(1.09, 0, GILT), (1.07, .022, GILT), (1.02, .022, GILT), (1.0, 0, GILT)], 64, GOLD)
+    M.lathe((0, 0, 0), [(1.09, -.08, GILT), (1.09, 0, GILT), (1.07, .022, GILT), (1.02, .022, GILT), (1.0, 0, GILT)], 64, GOLD)
 
     def paving(r0, r1, rows, n0, tones, z=0.):
         for r in range(rows):
@@ -596,7 +596,7 @@ def balloon():
     return M
 
 
-MODELS = {'lobby-plaza': (plaza, ((0, 1), (14, .45))), 'lobby-bay': (bay, ((0, 1), (40, .4))), 'lobby-ship': (ship, ((0, 1),)), 'isle-mystery': (mystery, ((0, 1), (26, .5))), 'isle-nest': (nest, ((0, 1), (26, .5))), 'isle-guard': (guard, ((0, 1), (26, .5))), 'cloud': (cloud, ((0, .35), (30, .16))), 'balloon': (balloon, ((0, 1),))}
+MODELS = {'lobby-plaza': (plaza, ((0, .8), (14, .4))), 'lobby-bay': (bay, ((0, .6), (40, .3))), 'lobby-ship': (ship, ((0, 1),)), 'isle-mystery': (mystery, ((0, 1), (26, .5))), 'isle-nest': (nest, ((0, 1), (26, .5))), 'isle-guard': (guard, ((0, 1), (26, .5))), 'cloud': (cloud, ((0, .35), (30, .16))), 'balloon': (balloon, ((0, 1),))}
 if __name__ == '__main__':
     for name in sys.argv[1:] or MODELS:
         draw, steps = MODELS[name]

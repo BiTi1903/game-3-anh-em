@@ -15,9 +15,9 @@ float KitNoise(float2 p)
 // The sky without its clouds: also what shiny things and the haze take their colour from.
 float3 KitAir(float3 d)
 {
-    float h = d.y; float3 c = lerp(kitSide.rgb, kitHigh.rgb, smoothstep(0.0, 0.34, h));
+    float h = d.y; float3 c = lerp(kitSide.rgb, kitHigh.rgb, smoothstep(0.0, 0.30, h));
     c = lerp(c, kitLow.rgb, smoothstep(0.0, -0.35, h));
-    float s = max(0.0, dot(d, kitSun.xyz)); return c + kitInk.rgb * (0.22 * pow(s, 6.0) + 0.35 * pow(s, 40.0));
+    float s = max(0.0, dot(d, kitSun.xyz)), a = s * s * s; a *= a; float b = a * a * a; return c + kitInk.rgb * (0.22 * a + 0.35 * b * b);
 }
 float3 KitSky(float3 d, float t)
 {
@@ -38,6 +38,9 @@ float3 KitSky(float3 d, float t)
 // From light to what the screen shows, with a soft shoulder. It gives sRGB numbers.
 float3 KitShow(float3 c) { c = max(c * kitHigh.w, 0.0); float l = dot(c, float3(0.25, 0.6, 0.15)); c = max(lerp(float3(l, l, l), c, 1.22), 0.0); return saturate(c / (c + 0.172) * 1.04 - 0.012); }
 
+// How much of the air lies over a place, in w, and its colour. It changes slowly, so a corner can work it out for the dots around it.
+float4 KitHaze(float3 away) { float far = length(away); float3 v = away / max(far, 0.001); return float4(KitAir(float3(v.x, max(v.y, 0.0) * 0.6 + 0.02, v.z)), 1.0 - exp(-max(0.0, far - kitSun.w) * kitSide.w)); }
+
 // at: the place. away: from the eye to it. n: the way out. lit: baked light, open: how much sky it sees. sun: 0 in the player's shadow.
 float3 KitLight(float3 at, float3 away, float3 n, float3 lit, float open, float4 surf, float sun, float t)
 {
@@ -52,8 +55,8 @@ float3 KitLight(float3 at, float3 away, float3 n, float3 lit, float open, float4
     c += kitInk.rgb * shine * lerp(float3(1.0, 1.0, 1.0), tint, metal) + air * (edge * (0.10 + 0.55 * gloss) + 0.05 * gloss) * seen;
     // Lamps breathe a little. Water that runs over an edge has bright threads in it.
     c += lit * glow * 0.14 * sin(t * 1.7 + at.x * 3.0 + at.z * 2.0);
-    c += running * 0.5 * smoothstep(0.55, 0.9, KitNoise(float2((at.x + at.z) * 16.0, at.y * 3.0 + t * 3.4)));
-    float haze = 1.0 - exp(-max(0.0, far - kitSun.w) * kitSide.w); return lerp(c, KitAir(float3(v.x, max(v.y, 0.0) * 0.6 + 0.02, v.z)), haze);
+    if (running > 0.0) c += 0.5 * smoothstep(0.55, 0.9, KitNoise(float2((at.x + at.z) * 16.0, at.y * 3.0 + t * 3.4)));
+    return c;
 }
 
 // The sea: it mirrors the sky, glitters towards the sun and fades into the haze.

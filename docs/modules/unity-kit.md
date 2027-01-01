@@ -30,7 +30,7 @@ Mô hình 3D đóng sẵn trong app Unity thành mesh, thay cho tam giác dựng
 <!-- tệp -->
 | Tệp | Việc | Xuất ra |
 | --- | --- | --- |
-| `public/lobby-world.js` | Sảnh 3D của app Unity: máy quay, chỗ đứng của mô hình, ba đảo bay theo ba nút | `away` `dusk` `lens` `spotAt` `setting` `lobbyWorld` |
+| `public/lobby-world.js` | Sảnh 3D của app Unity: máy quay, chỗ đứng của mô hình, ba đảo bay theo ba nút | `away` `dusk` `depthOf` `scaleOf` `lens` `spotAt` `setting` `lobbyWorld` |
 | `scripts/kit/bake.py` | Nướng ánh sáng vào từng đỉnh bằng Blender, giảm tam giác theo khoảng cách, ghi tệp `.kit` |  |
 | `scripts/kit/lobby.py` ~600 | Các mô hình của sảnh: quảng trường, vịnh hải đăng, ba đảo, mây, thuyền, khinh khí cầu |  |
 | `scripts/kit/shapes.py` ~300 | Bộ dựng hình: khối bo cạnh, tiện tròn, ống, lá, cỏ, hoa, và các loại bề mặt |  |

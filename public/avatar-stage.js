@@ -74,7 +74,7 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
  // own, while `canvas` still says where the player stands and takes the touches.
  const plate=lobby&&!raster&&unityPort()?document.createElement('canvas'):null;let world=null;
  if(plate){const home=canvas.closest('#lobby');plate.id='lobbyWorld';plate.setAttribute('aria-hidden','true');home.prepend(plate)}
- const renderer=raster?software(canvas,true):rendererFor(plate||canvas,true,{antialias:!limited,unity:lobby||creating||!!mirror});
+ const renderer=raster?software(canvas,true):rendererFor(plate||canvas,true,{antialias:!limited||!!plate,unity:lobby||creating||!!mirror});
  const compact=thumb||limited||!!renderer.cpu;
  const etc2=!compact&&renderer.extensions.has('WEBGL_compressed_texture_etc');
  const S=studio({avatar:thumb?undefined:lobby?'player':mirror||creating&&renderer.isUnity?'portrait':undefined,compact,etc2,pets:!renderer.cpu,redraw:compact?undefined:render});
