@@ -1,6 +1,6 @@
 import {shade} from './nest-kit.js';
 import {storey} from './nest-rules.js';
-import {tau,gilt as gold,footOf,lancet,away,middle,scallop,conch,eaves,blaze,embers} from './nest-tower-parts.js';
+import {tau,gilt as gold,mould,footOf,lancet,away,middle,scallop,conch,eaves,blaze,embers} from './nest-tower-parts.js';
 // The two greatest homes of nest-manors.js: the palace of the sea dragon and the
 // palace of the phoenix. Heights count from the top of the walls that carry the
 // roof. What is made inside k.move() swims, flies or sways: nest-build.js hands it
@@ -39,9 +39,9 @@ function fall(k,x,z,a,r,top,foot,low){
 function sea({k,home,f,cells,corners,rects,rim,H,X,Z,Q,low}){
  const s=low?10:22,crown=summit(home,f);
  // Strings of pearls swing along the eaves, a small shell stands where they meet.
- rim.forEach(([x,y,z,dx,dz],i)=>{
+ mould(k,rim,-.1,.03,.13,.1,nacre,.012);mould(k,rim,.01,.05,.085,.12,gold,.008);rim.forEach(([x,y,z,dx,dz],i)=>{
   const t=((dx?z:x)/2%1+1)%1,hang=.1+.24*Math.sin(Math.PI*t);
-  k.box(x+dx*.03,y-.1,z+dz*.03,dx?.1:.26,.13,dz?.1:.26,nacre,.012);k.box(x+dx*.05,y+.01,z+dz*.05,dx?.12:.26,.085,dz?.12:.26,gold,.008);
+  
   if(!low||i%3===0)k.ball(x+dx*.1,y-.08-hang,z+dz*.1,.055,.055,.055,t>.42&&t<.58?glow(0xfff0fa):nacre,low?5:7);
   if(t<.13&&(!low||i%2===0))scallop(k,x+dx*.06,y+.03,z+dz*.06,.36,{ry:Math.atan2(dx,dz)},[blush,nacre],{n:low?4:5,rows:2})
  });
@@ -65,7 +65,7 @@ function sea({k,home,f,cells,corners,rects,rim,H,X,Z,Q,low}){
  const face=front(cells);if(face){
   const [x,z]=face,r=[1.75,1.3,.95][f],w=r*.62;
   scallop(k,x,.0,z+.42,r,{rx:-.1},[blush,nacre],{n:low?7:11,rows:low?3:4,hollow:.22});for(const e of [-1,1]){scallop(k,x+e*r*1.12,-.02,z+.4,r*.62,{rz:-e*.34,rx:-.08},[mint,nacre],{n:low?5:7,rows:low?2:3,hollow:.2});scallop(k,x+e*r*1.72,-.04,z+.4,r*.4,{rz:-e*.5},[blush,nacre],{n:low?4:5,rows:2,hollow:.2})}
-  k.box(x,-.14,z+.4,r*4,.16,.26,gold,.03);k.ball(x,r*.3,z+.62,w*.42,w*.42,w*.42,glow(0xfff2fb),low?12:18);k.halo(x,r*.3,z+.8,r*1.5,0xffc4ea);k.halo(x,r*.3,z+.9,r*.8,0xffffff,true)
+  k.box(x,-.14,z+.4,r*4,.16,.26,gold,.03);k.ball(x,r*.3,z+.62,w*.42,w*.42,w*.42,[0xf3dcec,'lumen'],low?12:18);k.halo(x,r*.3,z+.8,r*.85,0xb06f9a)
  }
  rects.filter(broad).slice(0,3).forEach((q,i)=>{
   const [x,y,z]=middle(q,H,X,Z,Q);
@@ -129,8 +129,8 @@ function kiosk(k,x,y,z,r,h,low){
 }
 function phoenix({k,home,f,cells,rects,rim,tips,H,X,Z,Q,low}){
  const crown=summit(home,f),roof=[0xe02a1c,'soft'];
- rim.forEach(([x,y,z,dx,dz],i)=>{
-  k.box(x+dx*.02,y-.11,z+dz*.02,dx?.09:.26,.1,dz?.09:.26,cinnabar,.01);k.box(x+dx*.05,y,z+dz*.05,dx?.1:.26,.05,dz?.1:.26,gold,.008);
+ mould(k,rim,-.11,.02,.1,.09,cinnabar,.01);mould(k,rim,0,.05,.05,.1,gold,.008);rim.forEach(([x,y,z,dx,dz],i)=>{
+  
   const t=Math.round((dx?z:x)*4+.5);if(t%2)k.ball(x+dx*.1,y-.05,z+dz*.1,.062,.062,.062,gold,7);if(t%4===0&&!low){k.box(x-dx*.2,y-.27,z-dz*.2,dx?.36:.12,.1,dz?.36:.12,cinnabar,.014);k.box(x-dx*.28,y-.36,z-dz*.28,dx?.22:.16,.1,dz?.22:.16,gold,.014)}
  });
  // Every corner ends in a flame of gold with a lantern under it.
@@ -144,9 +144,9 @@ function phoenix({k,home,f,cells,rects,rim,tips,H,X,Z,Q,low}){
  const face=front(cells);if(face&&!crown){
   const [x,z]=face,r=f?.95:1.3;
   k.at(x,-.05,z+.42,{rx:-.12},()=>{
-   for(const [n,l,w,c,d] of [[13,1.5,.3,embers[3],0],[11,1.18,.26,embers[2],.05],[9,.86,.22,embers[0],.1]])for(let i=0;i<n;i++)feather(k,0,.05,d,r*l,r*w,Math.PI+(i/(n-1)*2-1)*1.36,d<.1?soft(c):glow(c),.03);
+   for(const [n,l,w,c,d] of [[13,1.5,.3,embers[3],0],[11,1.18,.26,embers[2],.05],[9,.86,.22,embers[0],.1]])for(let i=0;i<n;i++)feather(k,0,.05,d,r*l,r*w,Math.PI+(i/(n-1)*2-1)*1.36,soft(c),.03);
    for(let i=0;i<13;i++){const a=(i/12*2-1)*1.36;k.ball(Math.sin(a)*r*1.36,.05+Math.cos(a)*r*1.36,.05,r*.07,r*.09,.04,gold,9)}
-   k.hoop(0,.05,.14,r*.46,.05,gold,{arc:Math.PI,from:-Math.PI/2,s:24});k.ball(0,.12,.18,r*.32,r*.32,r*.3,glow(0xffc65a),18);k.halo(0,.2,.4,r*1.25,0xff9a45);k.halo(0,.2,.5,r*.55,0xfff0b8,true)
+   k.hoop(0,.05,.14,r*.46,.05,gold,{arc:Math.PI,from:-Math.PI/2,s:24});k.ball(0,.12,.18,r*.32,r*.32,r*.3,soft(0xf2b45a),18);k.halo(0,.2,.4,r*.8,0xb8622c)
   });
   k.box(x,-.16,z+.42,r*3.3,.16,.3,gold,.03);for(const e of [-1,1])curl(k,x+e*r*1.62,.12,z+.42,r*.24,e)
  }

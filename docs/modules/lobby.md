@@ -2,7 +2,7 @@
 
 Điểm vào của game, màn sảnh, cửa sổ chung, Cài đặt, phim mở đầu và cài lên điện thoại.
 
-Đối chiếu tới commit `a68a1ab`.
+Đối chiếu tới commit `86340ad`.
 
 ## Luồng chính
 - Lớp trời ở màn tải dùng hai ảnh trong suốt `app/zodiac.svg` và `app/north-star.svg`. Nền Android khi WebView chưa sẵn sàng do ứng dụng vẽ riêng.
@@ -37,7 +37,7 @@
 - Chọn trò cuộn bằng chính `#modal`, không phải `.body`. Màn ngang thấp có cột nhóm `.shelfNav`, `shelfNav()` trong `game-menu.js` đánh dấu nhóm đang xem và hiện mũi tên khi còn trò bên dưới. Cột chỉ có khi mở từ ba nhóm trở lên.
 - Tên ba đảo chỉ khai ở `places.js`.
 - Kiểm tra `closed(key)` và `locked(key)` trước khi mở mục, cả khi đi từ lời mời hoặc mục tiêu.
-- Nền sảnh là `art/lobby-sky.webp` (`scripts/lobby_sky.py gold`) và sân `art/lobby-terrace.webp` (`scripts/lobby_isles.py terrace`, tỉ lệ 2,5:1). Tâm sân ở 62% chiều cao ảnh, đổi khung hình thì sửa `#base` trong `moonlit.css`. Bục đăng nhập là `podium`, phòng thử đồ là `atelier`.
+- Năm cảnh nền dựng chung trong `scripts/lantern_bay.py` (Blender, phong cách Quần đảo đèn sao): `harbour` là trời sảnh `art/lobby-sky.webp`, `quay` là sân `art/lobby-terrace.webp` (tỉ lệ 2,5:1), `dais` là bục đăng nhập `art/podium.webp`, `dawn` là nền đăng nhập `app/twilight.webp`, `studio` là phòng thử đồ `art/atelier.webp`. Chạy `harbour` trước `studio` vì cửa sổ tròn nhìn ra ảnh đó. Tâm sân ở 62% chiều cao ảnh, đổi khung hình thì sửa `#base` trong `moonlit.css`. Tệp này dùng lại phần đầu của `lobby_isles.py` và cọ vẽ mây của `lobby_sky.py`, nên hai tệp kia vẫn phải giữ. Điện thoại dọc chỉ thấy một dải của ảnh: trời sảnh từ 35% đến 65% bề ngang, nền đăng nhập từ 11% đến 42%.
 - Bố cục sảnh nằm hết trong `lobby-home.css`, màu trong `moonlit.css`. Phải xem ở 320×568, 568×320, 844×390 và máy tính.
 - Màn đăng nhập phải nhẹ: không được kéo theo Three.js hay mã trò chơi.
 
@@ -87,6 +87,7 @@
 | `public/tour.js` | Sổ khám phá | `tour` `discover` |
 | `public/welcome-film.js` | Phim mở đầu | `firstFilm` `welcomeFilm` |
 | `public/welcome.css` | Đăng nhập, đăng ký |  |
+| `scripts/lantern_bay.py` ~700 | Blender: năm cảnh nền đăng nhập, sảnh, bục, phòng thử đồ |  |
 | `scripts/loading_island.py` | Ảnh tải cũ, giữ tham khảo |  |
 | `scripts/lobby_isles.py` ~1400 | Blender: cảnh sảnh |  |
 | `scripts/lobby_sky.py` | Vẽ trời |  |

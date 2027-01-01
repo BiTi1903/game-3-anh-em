@@ -171,10 +171,12 @@ export function wayLamps(home,level,ways,yard){
 // windows of lit rooms. In the shape that lampPicture reads.
 export function yardLights(home,rooms,lampsAt){
  const out=lampsAt.map(([x,z])=>({id:'gardenlamp',x,z,s:60}));
+ // The lanterns beside the front door, see nest-eaves.js. Double doors share one light.
+ for(const d of frontDoors(home,rooms))if(out.length<12&&!out.some(q=>q.door&&Math.hypot(q.x-d.x,q.z-d.z)<1.3))out.push({id:'gardenlamp',x:d.x,z:d.z+(d.iz===d.z?0:.3),s:86,door:1});
  const lit=new Set(home.items.filter(i=>!i.f&&!i.off&&items[i.id].lamp).map(i=>rooms.at(i.x,i.z)).filter(r=>r?.inside));
  if(lit.size)for(const w of home.floors[0].walls.values()){
   if(!w.o||isDoor(w))continue;const cx=w.d?w.x:w.x+.5,cz=w.d?w.z+.5:w.z,a=rooms.at(w.d?cx-.5:cx,w.d?cz:cz-.5),b=rooms.at(w.d?cx+.5:cx,w.d?cz:cz+.5),s=lit.has(a)&&!b?.inside?1:lit.has(b)&&!a?.inside?-1:0;
   if(s)out.push({id:'gardenlamp',x:cx+(w.d?s*.75:0),z:cz+(w.d?0:s*.75),s:42});if(out.length>26)break
  }
- return out.map((q,i)=>({n:-900-i,f:0,y:.6,r:0,...q}))
+ return out.map(({door,...q},i)=>({n:-900-i,f:0,y:door?2.1:.6,r:0,...q}))
 }

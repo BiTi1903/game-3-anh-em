@@ -45,13 +45,17 @@ void main(){
  // The brightest gas stays below white, or the eye goes there and not to the home.
  float hot=max(gas.r,max(gas.g,gas.b));gas.rgb*=hot>.5?(.5+(hot-.5)*.42)/hot:1.;
  vec3 c=gas.rgb*(1.+.05*sin(uTime*.21+d.x*4.));
- // Day: blue air above, with the stars of the deep already in it at the top, and open space
- // below, brighter than at night.
+ // Day: clear blue air above, a band of peach and lavender where the sea of clouds lies, and
+ // below it open space in the soft light of morning: the deep is there, but pale enough for
+ // the home to be the strongest colour in the picture.
  float y=d.y+.10*(gas.a-.5),near=dot(d,uSun),down=smoothstep(.05,-.17,y);
- vec3 air=mix(vec3(.50,.84,.98),vec3(.20,.56,.98),smoothstep(-.02,.42,y));air=mix(air,vec3(.20,.24,.80)+gas.rgb*.5,smoothstep(.36,.95,y));
+ vec3 air=mix(vec3(.66,.88,.98),vec3(.27,.62,.97),smoothstep(-.02,.46,y));air=mix(air,vec3(.27,.36,.84)+gas.rgb*.4,smoothstep(.42,.98,y));
  vec3 fire=mix(vec3(1.,.70,.48),vec3(.86,.44,.66),smoothstep(.0,.30,y));fire=mix(fire,vec3(.25,.22,.62)+gas.rgb*.5,smoothstep(.22,.75,y));
- vec3 space=mix(vec3(.17,.27,.72),vec3(.20,.15,.56),smoothstep(-.12,-.8,y));space=mix(space,vec3(.40,.17,.48),uWarm*smoothstep(-.7,-.05,y)*.8);
- space+=gas.rgb*vec3(.86,.78,.84);
+ vec3 space=mix(vec3(.74,.86,.99),vec3(.46,.62,.95),smoothstep(-.08,-.50,y));space=mix(space,vec3(.40,.44,.86),smoothstep(-.45,-.98,y));
+ // The sea of clouds: the same gas, stretched flat, lit from the side of the sun.
+ vec2 bank=textureCube(uSky,vec3(d.x,d.y*3.4+.35,d.z)).ba;float heap=smoothstep(.30,.72,bank.y)*smoothstep(-.02,-.14,y)*smoothstep(-.78,-.30,y),glow=.5+.5*near;
+ space+=(gas.rgb-.12)*vec3(.34,.26,.20);space=mix(space,mix(vec3(.84,.82,.98),vec3(1.,.95,.92),clamp(bank.y*1.25-.35+glow*.25,0.,1.)),heap*.78);
+ space=mix(space,vec3(1.,.84,.86),.42*exp(-pow((y+.13)*7.5,2.)));space=mix(space,vec3(.52,.24,.56)+gas.rgb*.4,uWarm*smoothstep(-.8,-.05,y)*.82);
  air=mix(mix(air,fire,uWarm),space,down);
  // A thin line of light where the air ends, as seen from a space station.
  air=mix(air,mix(vec3(.80,1.,.97),vec3(1.,.86,.62),uWarm),exp(-abs(y+.045)*17.)*.62);

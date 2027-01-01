@@ -24,6 +24,32 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - Giấy tường và sàn xem thử gần như không đổi đáng kể (72 so với 78 ms, 54 so với 51 ms).
 - **Chưa đạt mục tiêu**: lần đầu dưới 150 ms và xem lại dưới 60 ms. Phần còn lại là thời gian vẽ một khung bằng CPU và 80 ms vẽ lại bảng thẻ.
 - **Chưa kiểm tra**: điện thoại Android thật, app Unity, FPS và bộ nhớ GPU trên máy có card đồ họa, phiên chơi 30 phút, đổi đảo 20 vòng.
+## 01/01/2027 · Giai đoạn 3: đại tu mỹ thuật Chibi 3D Fantasy (PR 207)
+
+- **Cảnh 3D đăng nhập, tạo nhân vật, sảnh, Thời trang** vẽ lại bằng Blender trong `scripts/lantern_bay.py` theo phong cách Quần đảo đèn sao: vịnh bình minh có hải đăng, bến đèn lồng, sân la bàn, phòng thử đồ gỗ mật ong có cửa sổ tròn. Giữ tên tệp và kích thước ảnh nên giao diện không phải sửa. Ánh viền tóc trong 3D (`avatar-stage.js`) theo hướng nắng của cảnh mới.
+- **Mặt ngoài nhà Tổ Ấm** (`nest-eaves.js`): mái thường có diềm gỗ dày, ngói nóc, cửa sổ hồi có đèn, cửa sổ mái, mái hiên và đèn treo trên cửa chính. Tường có đá chân tường, cột góc, bồn hoa dưới cửa sổ, mái hắt ngăn hai tầng. Mỗi mẫu nhà lớn có một nét riêng: cột phẳng cho hoàng cung, thanh gỗ cho nhà kính, vỏ sò cho Long Cung, lụa đỏ hai bên cửa Phượng Hoàng, men ngọc cho tháp pha lê.
+- **Ngói** to và dày hơn, mỗi viên sáng tối khác nhau. **Đảo** hết là hình chữ nhật: mép lượn, cỏ rủ xuống, đất mật ong trên đá tím. **Trời ban ngày** dịu hơn, có biển mây hồng. Ban đêm cửa chính có vùng sáng ấm.
+- **Bớt chói** ở mặt trời Phượng Hoàng và ngọc trai Long Cung ngay trên cửa chính. Mái ngân hà viền xanh bạc thay vì vàng.
+- **Mái lớn nhẹ hơn**: viền mái là một khối dài thay vì từng khúc 25 cm (`mould` trong `nest-tower-parts.js`).
+- **Đồ mẫu cho app** (`nest-lux.js`): dựng lại xe mui trần thân cong, đài phun nước có men ngọc và đèn dưới nước. Sofa, cầu thang, đèn, hoa anh đào, thảm đã có bản riêng từ trước, xem lại và giữ nguyên.
+- Ảnh mẫu nhà, mái cửa và ba nhà khởi đầu trong cửa hàng chụp lại theo hình mới. Không đổi giá, mốc mở, đồ hay dữ liệu lưu.
+- **Mái hiên cửa chính nhà cấp cao** (`porch()` trong `nest-eaves.js`): bảy mẫu nhà lớn (kính, cổ tích, pha lê, hoàng cung, ngân hà, Long Cung, Phượng Hoàng) có mái hiên riêng theo dáng nhà, huy hiệu, đèn treo và cờ lụa. Treo cao, không chạm đất nên không vướng đồ. Thêm khoảng 4.000 tam giác. Làm sau bảng đo và sau đợt kiểm thử, mới xem bằng hình ở cấp 5, 7, 8, 9, 10, 11, 12, 15, chưa chạy kiểm thử theo ý chủ game.
+- **Đo trên Chromium không card đồ họa, trước và sau:**
+
+  | | Trước | Sau |
+  | --- | --- | --- |
+  | Dựng mái hoàng cung ở nhà cấp 15 | 184 ms, 404.000 tam giác, 20,6 MB | 102 ms, 212.000 tam giác, 10,0 MB |
+  | Dựng mái Phượng Hoàng cấp 15 | 94 ms, 8,4 MB | 87 ms, 6,8 MB |
+  | Dựng mái Long Cung cấp 15 | 205 ms, 16,5 MB | 189 ms, 12,7 MB |
+  | Dựng mái ngân hà cấp 15 | 76 ms, 10,4 MB | 78 ms, 7,7 MB |
+  | Dựng mái pha lê cấp 8 | 33 ms, 2,7 MB | 28 ms, 2,3 MB |
+  | Dựng mái gỗ nhà cấp 1 | 5 ms, 0,2 MB | 12 ms, 0,6 MB |
+  | Vẽ một hình nhà cấp 1, nhìn ngoài | 207 đến 255 ms, 65 lượt vẽ | 211 đến 213 ms, 66 lượt vẽ |
+  | Vẽ một hình nhà cấp 15 đầy đồ, nhìn ngoài | 1.240 ms, 219 lượt vẽ | 1.216 ms, 219 lượt vẽ |
+  | Vẽ một hình nhà cấp 15 đầy đồ, trong phòng | 580 ms, 131 lượt vẽ | 524 ms, 131 lượt vẽ |
+
+  Số đo dùng mức hình của app, máy này vẽ bằng CPU nên chỉ để so trước với sau.
+- **Chưa kiểm tra**: điện thoại Android thật, số khung hình thật, mức nóng máy. Nhà cấp 4, 6, 13, 14 xem bằng dữ liệu mẫu ít đồ. Toàn bộ 546 món đồ còn lại chưa vẽ lại.
 
 ## 01/01/2027 · Giai đoạn 1B: tối ưu đổi mái lần đầu Tổ Ấm (`roofOnly`, cache theo dung lượng, dựng trước khi rảnh)
 
