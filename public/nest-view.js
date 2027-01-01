@@ -236,7 +236,7 @@ const sieves=[['','Tất cả'],['co','Đang có'],['mua','Mua được'],['moi'
 // Shelves with a picture, or the pieces that answer to a word or a sieve.
 // Hundreds of pieces can answer. Only the first of them get a card at once, and the others
 // as the player scrolls towards them, see nest-sheets.js.
-const batch=36;
+const batch=24;
 export const moreCards=({kind,job,...seen},list,from)=>list.slice(from,from+batch).map(id=>card(id,seen)).join('')+(list.length>from+batch?'<i class="nsAhead" data-from="'+(from+batch)+'"></i>':'');
 export function matches({query='',sieve='',job,...seen}){
  const {state,placed,user}=seen,word=plain(query),stock=id=>(state.own[id]||0)-(placed[id]||0);if(!word&&!sieve)return null;

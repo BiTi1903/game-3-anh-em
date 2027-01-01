@@ -10,7 +10,7 @@
 }
 #lobby[data-scenery]{
  background:linear-gradient(#10163966,transparent 24%,transparent 64%,#10163970),
-  radial-gradient(ellipse 28% 44% at 50% 51%,#fdf8ff61,transparent),var(--scene-art) center 53%/cover #302452
+  radial-gradient(ellipse 28% 44% at 50% 51%,#fafdfc61,transparent),var(--scene-art) center 53%/cover #223c4e
 }
 #lobby button{transition:transform .16s var(--out),filter .16s ease}
 

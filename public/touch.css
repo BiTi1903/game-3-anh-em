@@ -50,7 +50,7 @@ body #tableGames .lagoon dialog[open] :is(.reefNav,.reefHead,.fishFocus,.reefTab
 body #lobby :is(#onlineBar,#plazaChat) button:not([hidden]){min-height:var(--tap);min-width:var(--tap)}
 .atHome .clearing .islandSky{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
 .atHome.nightfall .islandSky{
- background:radial-gradient(ellipse at 50% 48%,transparent 22%,#21174554 85%),linear-gradient(#34327350,transparent 70%)
+ background:radial-gradient(ellipse at 50% 48%,transparent 22%,#162f4254 85%),linear-gradient(#28465c50,transparent 70%)
 }
 .atHome.drizzle .islandSky::before{
  content:"";position:absolute;inset:0;
@@ -285,7 +285,7 @@ body #modal.farmView .skyFarm .lift button.stepTier:disabled{opacity:.38}
 .skyFarm .unlockLine small{display:block;margin-top:3px;color:#506470;font-size:13px}
 .skyChart .isle.unopened .islePreview{filter:grayscale(.95);opacity:.67}
 .skyChart .isle.unopened .isleName{background:#415b70}
-.skyChart .isle[data-land="3"]:not(.unopened) .isleName{background:#452476;border-color:#ffd972}
+.skyChart .isle[data-land="3"]:not(.unopened) .isleName{background:#1f435c;border-color:#ffd972}
 .skyChart .isle:is([data-rank="4"],[data-rank="5"]) .isleName{outline:2px solid #ffbb44}
 .skyChart .isle[data-rank="5"] .isleName:before{content:"✦";color:#ffe36c}
 body #modal.farmView .skyFarm.focusMap:not(.atHome){grid-template-rows:minmax(0,1fr);padding:0}
@@ -558,7 +558,7 @@ body #modal.farmView .skyFarm.atHome:not(.caring) .petDock{top:calc(var(--ceilin
 .skyFarm .expedition.onTrip{display:block;max-width:590px;margin-inline:auto}
 .skyFarm .expedition .trailTask{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:9px;align-items:center;background:var(--ui-chosen);border:1px solid var(--ui-soft-edge);padding:8px}
 .skyFarm .trailTask[data-route="1"]{background:#fff5df;border-color:#ebce92}
-.skyFarm .trailTask[data-route="2"]{background:#f3eeff;border-color:#cfc0eb}
+.skyFarm .trailTask[data-route="2"]{background:#f4f9f7;border-color:#b2e3de}
 .skyFarm .trailArt svg{display:block;width:100%;height:auto}
 .skyFarm .trailTask small{display:inline-block;margin:0;font-variant-numeric:tabular-nums}
 .skyFarm .trailLoot{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;font-size:12px;line-height:1.2}
@@ -599,8 +599,8 @@ body :is(#modal,#tableGames) .resource>i{
  display:inline-block;width:1.36em;height:1.36em;min-width:16px;min-height:16px;flex:none;background-position:center;background-size:contain;background-repeat:no-repeat
 }
 body :is(#modal,#tableGames) .r-pearl>i{
- border-radius:50%;box-shadow:inset 0 0 0 1px #3d568b85,inset 0 -2px 3px #56379e55,0 1px 1px #14417438;
- background:radial-gradient(circle at 32% 26%,white 9%,#fff6 12%,transparent 32%),radial-gradient(circle at 61% 80%,#ace5ff,transparent 37%),linear-gradient(145deg,#c0fdff 14%,#50d7ff 38%,#8884ff 63%,#eeabff 86%)
+ border-radius:50%;box-shadow:inset 0 0 0 1px #3d568b85,inset 0 -2px 3px #2b6e6755,0 1px 1px #14417438;
+ background:radial-gradient(circle at 32% 26%,white 9%,#fff6 12%,transparent 32%),radial-gradient(circle at 61% 80%,#ace5ff,transparent 37%),linear-gradient(145deg,#c0fdff 14%,#50d7ff 38%,#8ce4db 63%,#aaebe4 86%)
 }
 body :is(#modal,#tableGames) .r-shell>i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 21l1-3Q-3 12 3 8Q2 4 7 5Q9 1 12 3Q15 1 17 5Q22 4 21 8Q27 12 16 18l1 3Z' fill='%23ffb586' stroke='%23ad5260' stroke-width='1.5'/%3E%3Cpath stroke='%23fff7d8' stroke-width='1.8' stroke-linecap='round' d='M12 16V5M10 16L6 8m8 8 4-8'/%3E%3C/svg%3E")}
 body :is(#modal,#tableGames) :is(.r-star,.r-food)>i{background-image:url(art/farm-icons.webp);background-size:300% 300%;background-position:0 100%}
@@ -763,7 +763,7 @@ body :is(#modal,#tableGames) .r-coin>i{border-radius:50%;background:linear-gradi
 #modal.custom10 #swatch10.illustrated button[data-opt]{content-visibility:auto}
 
 /* The highest rank: a button that shimmers in the five colours. */
-#modal .skyFarm button.fiveHue{background:linear-gradient(110deg,#ff8fb4,#ffd166 28%,#7fe3b2 50%,#86c5ff 74%,#c3a1ff);background-size:220% 100%;color:#3d1b5e;border-color:#fff;text-shadow:0 1px 0 #ffffff8c;animation:fiveHue 5s linear infinite alternate}
+#modal .skyFarm button.fiveHue{background:linear-gradient(110deg,#ff8fb4,#ffd166 28%,#7fe3b2 50%,#86c5ff 74%,#a2e9e2);background-size:220% 100%;color:#1d3e56;border-color:#fff;text-shadow:0 1px 0 #ffffff8c;animation:fiveHue 5s linear infinite alternate}
 #modal .skyFarm button.fiveHue:disabled{animation:none;filter:saturate(.35)}
 .skyFarm .danceCall{display:none}
 #modal .skyFarm.atHome.caring .zoneWork:has(.petSummary .eggName[data-grade="4"]) .danceCall{

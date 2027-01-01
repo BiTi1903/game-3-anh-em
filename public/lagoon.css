@@ -50,14 +50,14 @@
 
 /* Regional light on the painted backdrop also works without GPU shaders. */
 .lagoon[data-region="1"]:before{background-color:#25ad7f59;background-blend-mode:multiply}
-.lagoon[data-region="2"]:before{background-color:#985dcc70;background-blend-mode:multiply}
-.lagoon[data-region="3"]:before{background-color:#202b95aa;background-blend-mode:multiply}
+.lagoon[data-region="2"]:before{background-color:#399d9370;background-blend-mode:multiply}
+.lagoon[data-region="3"]:before{background-color:#244e6daa;background-blend-mode:multiply}
 .lagoon[data-region="4"]:before{background-color:#db935959;background-blend-mode:multiply}
 .lagoon .careTip{color:var(--ui-text);font-size:14px;font-weight:750;margin:8px 0}
 .lagoon details{padding:7px 10px;border-radius:12px;background:var(--ui-chosen)}
 .lagoon summary{cursor:pointer;font-weight:850}
 .lagoon .seabed{--tide:#26817d;background:var(--ui-chosen);border:0;border-radius:16px;margin:10px 0;padding:0 10px}
-.lagoon .seabed[data-zone="1"]{--tide:#8458a5}
+.lagoon .seabed[data-zone="1"]{--tide:#42746f}
 .lagoon .seabed[data-zone="2"]{--tide:#4363a3}
 .lagoon .seabed[data-zone="3"]{--tide:#b06028}
 #tableGames .lagoon button[data-reef=survey],#tableGames .lagoon button[data-reef=return]:enabled,#tableGames .lagoon button[data-reef=hatch]:enabled{background:#f7d47a;color:#583510}
@@ -157,7 +157,7 @@
  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
  background:radial-gradient(circle at 14% 39%,#fff6 2px,transparent 3px),radial-gradient(circle at 87% 62%,#fffa 1px,transparent 2px),
  radial-gradient(circle at 83% 30%,#fff4 2px,transparent 4px),radial-gradient(circle at 9% 52%,#fff1 5px,#fff6 6px,transparent 7px),
- radial-gradient(circle at 88% 51%,#fff1 3px,#fff7 4px,transparent 5px),linear-gradient(135deg,#89d8ff55,#9253ba33)
+ radial-gradient(circle at 88% 51%,#fff1 3px,#fff7 4px,transparent 5px),linear-gradient(135deg,#89d8ff55,#3c867f33)
 }
 .lagoon .portraitBay strong{font-size:clamp(17px,2.6vmin,23px);line-height:1.2}
 .lagoon .portraitBay small{color:#ceffff;margin-top:3px;font-size:12px}
@@ -228,7 +228,7 @@
  .lagoon .reefShelves{margin-block:4px}
 }
 
-#tableGames .lagoon .powerNote{color:#733d88;font-size:13px;padding:5px 8px;background:#f7efff;border-radius:12px}
+#tableGames .lagoon .powerNote{color:#2f5f5a;font-size:13px;padding:5px 8px;background:#f4faf7;border-radius:12px}
 
 /* Feeding and hands-on glass care */
 .lagoon .reefPellet{
@@ -581,8 +581,8 @@
 #tableGames .lagoon .regionTiles button{--tint:#0000;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:1px;min-height:84px;padding:9px 11px;border:0;border-radius:14px;color:#fff;text-align:left;text-shadow:0 1px 3px #062a45;opacity:1;
  background:linear-gradient(transparent 25%,#062a45c4),linear-gradient(var(--tint),var(--tint)),url(art/lagoon.webp) center/cover}
 #tableGames .lagoon .regionTiles button[data-id="1"]{--tint:#1f8a6399}
-#tableGames .lagoon .regionTiles button[data-id="2"]{--tint:#8f55c499}
-#tableGames .lagoon .regionTiles button[data-id="3"]{--tint:#202b95a8}
+#tableGames .lagoon .regionTiles button[data-id="2"]{--tint:#39918899}
+#tableGames .lagoon .regionTiles button[data-id="3"]{--tint:#244e6da8}
 #tableGames .lagoon .regionTiles button[data-id="4"]{--tint:#c9813f8c}
 #tableGames .lagoon .regionTiles button:disabled:not([aria-pressed=true]){filter:grayscale(.75) brightness(.8)}
 #tableGames .lagoon .regionTiles button[aria-pressed=true]{outline:3px solid #22a06b;outline-offset:2px}
