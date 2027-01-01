@@ -49,7 +49,7 @@ public static class Make
         public void Set(float v) { at = Mathf.Clamp01(v); full.Shows(at > 0); full.style.width = Length.Percent(at * 100); }
     }
     /** A list of any length: only the rows in sight exist. */
-    public static ListView Rows(System.Collections.IList of, float high, Func<VisualElement> make, Action<VisualElement, int> fill) { var l = new ListView(of, high, make, fill) { selectionType = SelectionType.None, virtualizationMethod = CollectionVirtualizationMethod.FixedHeight }; l.AddToClassList("list"); l.style.flexGrow = 1; l.style.minHeight = 0; return l; }
+    public static ListView Rows(System.Collections.IList of, float high, Func<VisualElement> make, Action<VisualElement, int> fill) { var l = new ListView(of, high, make, fill) { selectionType = SelectionType.None, virtualizationMethod = CollectionVirtualizationMethod.FixedHeight }; l.AddToClassList("list"); ScrollView pull = l.Q<ScrollView>(); pull.verticalScrollerVisibility = pull.horizontalScrollerVisibility = ScrollerVisibility.Hidden; pull.touchScrollBehavior = ScrollView.TouchScrollBehavior.Elastic; l.style.flexGrow = 1; l.style.minHeight = 0; return l; }
     /** A window over the whole screen: title, way out and room for what belongs in it. */
     public static VisualElement Window(string title, Action<string> say, out VisualElement body)
     {

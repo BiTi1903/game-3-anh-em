@@ -3,7 +3,7 @@ import {cover,holdSheet,laySheet,native} from './unity-ui.js';
 import {mirrorOf} from './unity-mirror.js';
 
 // From the lowest to the highest, with the side each comes from.
-const parts=[['.nsSide','left','h'],['.nsBack','right','h'],['.nsTalk','right','h'],['.nsEyes','pop','h'],['.nsCall','top','h'],['.nsParty','right','h'],['.nsSaved','pop','h'],['.nsHead','top','h'],['.nsHint','low','n'],['.nsVisitor','left','h'],['.nsOffer','right','h'],['.nsDock','low','d'],['.nsDrawer','low','g'],['.nsShoot','low','h'],['.nsSheet','low','v']];
+const parts=[['.nsSide','left','h'],['.nsBack','right','h'],['.nsTalk','right','h'],['.nsEyes','pop','n'],['.nsCall','top','n'],['.nsParty','right','n'],['.nsSaved','pop','n'],['.nsHead','top','h'],['.nsHint','low','n'],['.nsVisitor','left','h'],['.nsOffer','right','h'],['.nsDock','low','d'],['.nsDrawer','low','g'],['.nsShoot','low','h'],['.nsSheet','low','v']];
 export function nativeNest(box){
  if(!native||!globalThis.anh3Ui.rows)return {stop(){}};
  const page=document.documentElement;box.classList.add('nativeNest');page.classList.add('inNest');

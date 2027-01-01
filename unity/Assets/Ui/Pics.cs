@@ -90,7 +90,7 @@ public static class Pics
     {
         using (var o = new SKBitmap(new SKImageInfo(W, H, SKColorType.Rgba8888, SKAlphaType.Premul)))
         {
-            float w = (float)im.Width / across, h = (float)im.Height / down; var from = SKRect.Create(at % across * w, at / across * h, w, h); if (across * down > 1) { from.Inflate(-w * .012f, -h * .012f); w = from.Width; h = from.Height; } // nothing of the piece beside it
+            float w = (float)im.Width / across, h = (float)im.Height / down; var from = SKRect.Create(at % across * w, at / across * h, w, h); if (across * down > 1) { float e = across == 4 ? .034f : .012f; from.Inflate(-w * e, -h * e); w = from.Width; h = from.Height; } // nothing of the piece beside it
             float k = fill ? Math.Max(W / w, H / h) : Math.Min(W / w, H / h);
             var to = SKRect.Create((W - w * k) / 2, (H - h * k) / 2, w * k, h * k); using (var c = new SKCanvas(o)) using (var p = new SKPaint { IsAntialias = true }) { c.Clear(SKColors.Transparent); c.DrawImage(im, from, to, k < 1 ? new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear) : new SKSamplingOptions(SKCubicResampler.Mitchell), p); c.Flush(); } return Skin.Dots(o);
         }

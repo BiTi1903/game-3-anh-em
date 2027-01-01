@@ -30,13 +30,13 @@ public sealed class Dress : Ui.Face
         list = Make.Rows(rows, 100, Row, Show).In(room); none = Make.Text("", 15, Make.Soft).Wraps().At(20, 20, 20).In(room); buys = Make.Box(null, true).In(panel); buys.style.flexShrink = 0; buys.style.marginTop = 8;
     }
     /** How much of a tall screen the wardrobe takes, see the end of public/arrival.css. */
-    const float Share = .46f;
+    float Share => h < 620 ? .56f : .46f;
 
     static bool Is(string t) => !string.IsNullOrEmpty(t);
     void Fill()
     {
         // ---- above: way out, name, purse
-        head.Clear(); Make.Round("close", "back", Say, 46).In(head); Label title = Make.Text(now.title, 23, font: Make.title, at: TextAnchor.MiddleLeft).Dots().In(head); title.style.marginLeft = 12; title.style.flexGrow = 1;
+        head.Clear(); Make.Round("close", "back", Say, 46).In(head); Label title = Make.Text(now.title, w < 372 ? 19 : 23, font: Make.title, at: TextAnchor.MiddleLeft).Dots().In(head); title.style.marginLeft = 12; title.style.flexGrow = 1;
         if (Is(now.coins)) { VisualElement purse = Make.Box(null, true).In(head); purse.style.height = 36; purse.style.paddingLeft = 6; purse.style.paddingRight = 12; purse.style.paddingBottom = 2; Skin.Under(purse, Skin.Pill); Skin.Sign("coin", 25).In(purse); Make.Text(now.coins, 15.5f).In(purse).style.marginLeft = 5; }
         string say = ""; foreach (Tool t in now.tools) say += t.key + t.sign + t.pic + t.on;
         if (say != toolsSay) { toolsSay = say; tools.Clear(); int l = 0, r = 0; foreach (Tool t in now.tools) { VisualElement b = Make.Round(t.key, null, Say, 46).In(tools); if (t.on) Skin.Wear(b.Q("skin"), Skin.RoundOn); if (Is(t.pic)) { VisualElement p = Make.Box().In(b); p.style.width = p.style.height = 27; Pics.Show(p, t.pic, 27, 27); } else Skin.Sign(t.sign, 24, t.on ? 0xFF7A2B0Au : Make.Cream).In(b); float y = safe.top + 68 + 55 * (t.left ? l++ : r++); if (t.left) b.At(safe.left + 12, y, w: 46, h: 46); else b.At(top: y, right: Tall ? safe.right + 12 : 10, w: 46, h: 46); } }
@@ -85,7 +85,7 @@ public sealed class Dress : Ui.Face
         for (int i = 0; i < across; i++)
         {
             var c = new Cell(); cells[i] = c; c.all = Make.Press("", Say).In(row); c.all.style.width = cell - 6; c.all.style.marginLeft = c.all.style.marginRight = 3; c.all.style.height = high - 7; c.all.style.alignItems = Align.Center; c.all.style.marginTop = 2;
-            if (!ink) { Skin.Under(c.all, Skin.Card); c.skin = c.all.Q("skin"); } c.pic = Make.Box().In(c.all); c.pic.style.width = c.pic.style.height = ink ? 44 : cell - 20; if (!ink) c.pic.style.marginTop = 1; c.pic.style.alignItems = Align.Center; c.pic.style.justifyContent = Justify.Center; c.name = Make.Text("", ink ? 12 : 12.5f, ink ? Make.Cream : Make.Ink).Dots().In(c.all); c.name.style.maxWidth = cell - 12; c.name.style.marginTop = ink ? 3 : -4; c.foot = Make.Box(null, true).In(c.all); c.foot.style.height = 18;
+            if (!ink) { Skin.Under(c.all, Skin.Card); c.skin = c.all.Q("skin"); } c.pic = Make.Box().In(c.all); c.pic.style.width = c.pic.style.height = ink ? 44 : cell - 27; if (!ink) c.pic.style.marginTop = 1; c.pic.style.alignItems = Align.Center; c.pic.style.justifyContent = Justify.Center; c.name = Make.Text("", ink ? 12 : 12.5f, ink ? Make.Cream : Make.Ink).Dots().In(c.all); c.name.style.maxWidth = cell - 12; c.name.style.marginTop = ink ? 3 : -1; c.foot = Make.Box(null, true).In(c.all); c.foot.style.height = 18;
             c.heart = Skin.Sign("heart", 16, 0xFFF0518A).At(6, 5, w: 16, h: 16); c.all.Add(c.heart); c.shut = Make.Box(); c.shut.At(top: 4, right: 4, w: 22, h: 22); c.shut.style.alignItems = Align.Center; c.shut.style.justifyContent = Justify.Center; Skin.Under(c.shut, Skin.Pill); Skin.Sign("lock", 13, Make.Sand).In(c.shut); c.all.Add(c.shut);
         }
         return row;

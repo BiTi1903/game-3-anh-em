@@ -39,7 +39,7 @@ function picture(out,d,b,x,y){
   out.push([d,'p',n1(x+b.bl),n1(y+b.bt),n1(w),n1(h),file(i.url),m,n1(bw),n1(bh),...p(px),...p(py),Math.round(radius(b))].join(FIELD));
 }
 const radius=b=>{const r=b.s.rtl;const v=Array.isArray(r)?r[0]:r;return Math.min(b.w/2,b.h/2,v?len(v,b.w):0);};
-const file=u=>{u=String(u);if(/^(data|blob):/.test(u))return u;return u.replace(/^https?:\/\/[^/]+\/game-3-anh-em\//,'').replace(/^(\.\/|\/)/,'').replace(/[?#].*$/,'');};
+const file=u=>{u=String(u);if(/^(data|blob):/.test(u))return u;return u.replace(/^https?:\/\/[^/]+\/[^/]+\//,'').replace(/^(\.\/|\/)/,'').replace(/[?#].*$/,'');};
 
 // ---- signs: each is drawn once, white when it has one colour, which Unity then chooses
 function signOf(el,b,draw){
@@ -57,10 +57,11 @@ function signOf(el,b,draw){
 // ---- the walk
 function place(b){if(b.mirrorAt===pass)return;b.mirrorAt=pass;const up=b.base||b.parent;if(!up||b===root){b.mx=b===root?0:b.x;b.my=b===root?0:b.y;return;}place(up);b.mx=up.mx+b.x;b.my=up.my+b.y;}
 let root=null;
-function words(out,d,b,x,y){
-  const s=b.s,cw=b.w-b.bl-b.br-b.pl-b.pr,cut=b.cut||0;let n=0;
+function words(out,d,b,x,y,inside){
+  const s=b.s,in0=b.bl+b.pl,cw=b.w-b.bl-b.br-b.pl-b.pr,cut=b.cut||0;let n=0;
   for(const l of b.lines){
-    n++;if(cut&&n>cut)break;let run=null;const put=()=>{if(!run)return;const t=run.t.replace(/\s+/g,' ').trim();if(t){const f=run.f,w=run.r-run.x,tight=cut===n&&b.lines.length>cut||s.textOverflow==='ellipsis'&&w>cw+.5;out.push([d,'t',n1(x+run.x),n1(y+l.y),n1(tight?cw:w),n1(l.h),n1(f.size),run.s.fontWeight,run.s.color>>>0,tight?1:0,t+(cut===n&&b.lines.length>cut?'…':'')].join(FIELD));}run=null;};
+    n++;if(cut&&n>cut)break;let run=null;const put=()=>{if(!run)return;const t=run.t.replace(/\s+/g,' ').trim();if(t){const f=run.f,w=run.r-run.x,tight=cut===n&&b.lines.length>cut||s.textOverflow==='ellipsis'&&w>cw+.5;out.push([d,'t',n1(x+run.x),n1(y+l.y),n1(tight?cw:w),n1(l.h),n1(f.size),run.s.fontWeight,run.s.color>>>0,tight?1:lean(run)?2:0,t+(cut===n&&b.lines.length>cut?'…':'')].join(FIELD));}run=null;};
+    const first=l.parts.find(p=>p.text||p.box),lastly=l.parts.findLast(p=>p.text||p.box),lean=run=>{const a=(first?.x??in0)-in0,z=in0+cw-(lastly?lastly.x+lastly.w:cw);return Math.abs(a)<2&&(z>3||!inside)};
     for(const p of l.parts){
       if(p.box||!p.text){if(p.box)put();continue;}const q=p.c?p.c.s:s;if(q.visibility!=='visible')continue;
       if(run&&run.s.color===q.color&&run.f.size===p.f.size&&run.s.fontWeight===q.fontWeight&&p.x-run.r<p.f.size){if(p.x-run.r>p.f.size*.12&&!run.t.endsWith(' '))run.t+=' ';run.t+=p.text;run.r=p.x+p.w;}else{put();run={x:p.x,r:p.x+p.w,t:p.text,f:p.f,s:q};}
@@ -68,13 +69,14 @@ function words(out,d,b,x,y){
     put();
   }
 }
-function visit(out,d,b,ox,oy,o){
+function visit(out,d,b,ox,oy,o,inside=false){
   if(b.kind==='text'||b.kind==='break')return;place(b);const s=b.s,el=b.el&&!isPart(b.el)?b.el:null;if(b.el&&!el)return;
   const solid=b===root||el&&el.parentNode===root.el?1:s.opacity; // a window hides what is in it, for Unity to show
   if(s.visibility!=='visible'||solid<.04)return;let x=b.mx-ox,y=b.my-oy,deep=d,still=null;
   if(el&&b!==root&&b.kind!=='inline'){
     if(el.localName==='svg'){const [id,c]=signOf(el,b,o.draw),disc=coatOf(s);if(disc&&b.w>1){out.push([d,'b',n1(x),n1(y),n1(b.w),n1(b.h),'tint'+(disc>>>0),'',Math.round(radius(b)),'',1].join(FIELD));d++;x=y=0;}if(b.w>1)out.push([d,'g',n1(x+b.bl+b.pl),n1(y+b.bt+b.pt),n1(b.w-b.bl-b.br-b.pl-b.pr),n1(b.h-b.bt-b.bb-b.pt-b.pb),'live:'+id,c].join(FIELD));return;}
     if(el.localName==='canvas'){if(SKIP.has(el.id))return;out.push([d,'c',n1(x),n1(y),n1(b.w),n1(b.h),nameOf(el)].join(FIELD));o.canvases.push([el,nameOf(el)]);return;}
+    if(el.localName==='progress'){const r=Math.min(1,Math.max(0,(+el.getAttribute('value')||0)/(+el.getAttribute('max')||1)));out.push([d,'b',n1(x),n1(y),n1(b.w),n1(b.h),'dark','',5,'',1].join(FIELD));if(r>0)out.push([d+1,'b',0,0,n1(Math.max(b.h,b.w*r)),n1(b.h),'bar','',5,'',1].join(FIELD));return;}
     if(el.localName==='img'){out.push([d,'p',n1(x),n1(y),n1(b.w),n1(b.h),file(el.currentSrc||el.src||''),s.fit==='cover'?'cover':'contain',0,0,0,0,0,0,Math.round(radius(b))].join(FIELD));return;}
     if(el.type==='range'){const lo=+el.min||0,hi=+(el.max||100);out.push([d,'r',n1(x),n1(y),n1(b.w),n1(b.h),nameOf(el),Math.round((+el.value-lo)/(hi-lo||1)*1000)/1000].join(FIELD));return;}
     if(/^(checkbox|radio)$/.test(el.type)){out.push([d,'k',n1(x),n1(y),n1(b.w),n1(b.h),nameOf(el),el.checked?1:0].join(FIELD));return;}
@@ -83,7 +85,7 @@ function visit(out,d,b,ox,oy,o){
   const own=b!==root||el&&pressed(el),press=el&&own&&pressed(el),look=el&&own?plate(b,el,press,o.hud):'',pic=el&&b.s.bgImage&&sheetOf(s);
   if(b.kind!=='inline'||look||press){
     const on=el&&/^(true)$/.test(el.getAttribute('aria-pressed')||'');
-    if(look||press||solid<.95&&own){out.push([d,'b',n1(x),n1(y),n1(b.w),n1(b.h),look,press?nameOf(el):'',Math.round(radius(b)),(el.disabled||el.getAttribute('aria-disabled')==='true'?'d':'')+(on?'o':'')+(el.getAttribute('aria-busy')==='true'?'w':''),n1(solid)].join(FIELD));deep=d+1;ox=b.mx;oy=b.my;x=y=0;}
+    if(look||press||solid<.95&&own){out.push([d,'b',n1(x),n1(y),n1(b.w),n1(b.h),look,press?nameOf(el):'',Math.round(radius(b)),(el.disabled||el.getAttribute('aria-disabled')==='true'?'d':'')+(on?'o':'')+(s.ox!=='visible'||s.oy!=='visible'?'c':''),n1(solid)].join(FIELD));deep=d+1;ox=b.mx;oy=b.my;x=y=0;}
     if(pic&&b.w>2)picture(out,deep,b,x,y);
   }
   // A list that goes on past its edge: what is in it is told whole.
@@ -96,10 +98,10 @@ function visit(out,d,b,ox,oy,o){
       out.push([deep,'s',n1(x),n1(y+t),n1(b.w),n1(b.h-t-u),nameOf(el),n1(across?cw:b.w),n1((along?ch:b.h)-t-u),n1(el.sx||0),n1(el.sy||0)].join(FIELD));deep++;ox=b.mx;oy=b.my+t;x=y=0;
     }
   }
-  if(b.lines)words(out,deep,b,b.mx-ox,b.my-oy);
+  if(b.lines)words(out,deep,b,b.mx-ox,b.my-oy,inside||press);
   const flow=[],free=[];for(const k of b.kids||[]){if(k.kind==='text'||k.kind==='break'||still?.includes(k))continue;(k.s.position!=='static'&&k.kind!=='text'?free:flow).push(k);}
   free.sort((p,q)=>(p.s.z==='auto'?0:p.s.z)-(q.s.z==='auto'?0:q.s.z));const low=free.filter(k=>k.s.z<0);
-  for(const k of [...low,...flow,...free.filter(k=>!(k.s.z<0))])visit(out,deep,k,ox,oy,o);
+  for(const k of [...low,...flow,...free.filter(k=>!(k.s.z<0))])visit(out,deep,k,ox,oy,o,inside||press);
 }
 /** Rows for what stands in an element, and its place on the screen. Nothing when it does not show. */
 export function mirror(el,o){

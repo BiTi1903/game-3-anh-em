@@ -34,7 +34,7 @@ public sealed class Mirror : Ui.Face
                 r.box.Add(r.all); r.all.AddToClassList("slip"); if (r.from != "pop") r.all.AddToClassList(r.from); VisualElement a = r.all, v = r.veil; a.schedule.Execute(() => { a.AddToClassList("now"); v?.AddToClassList("now"); }).StartingIn(30);
             }
             bool low = (kind == "v" || kind == "w" || kind == "g" || kind == "d" && W > H) && y + H > h - 3; float more = low ? 26 : 0; r.all.At(x, y, w: W, h: H + more);
-            if (r.look != q[4] + q[5] + low) { r.look = q[4] + q[5] + low; r.all.Q("coat")?.RemoveFromHierarchy(); if (coat && kind != "h") { VisualElement c = Skin.Under(r.all, kind == "n" ? Skin.Pill : Skin.Cut(Skin.Glass, kind == "d" ? 20 : Mathf.Clamp(N(q[5]), 14, 24))); c.name = "coat"; r.all.pickingMode = kind == "n" ? PickingMode.Ignore : PickingMode.Position; } }
+            if (r.look != q[4] + q[5] + low) { r.look = q[4] + q[5] + low; r.all.Q("coat")?.RemoveFromHierarchy(); if (coat && kind != "h") { VisualElement c = Skin.Under(r.all, kind == "n" ? Skin.Pill : Skin.Cut(kind == "d" ? Skin.Glass : Skin.Panel, kind == "d" ? 20 : Mathf.Clamp(N(q[5]), 14, 24))); c.name = "coat"; r.all.pickingMode = kind == "n" ? PickingMode.Ignore : PickingMode.Position; } }
             if (r.all.inside == null) { r.all.inside = new VisualElement { pickingMode = PickingMode.Ignore }; r.all.inside.At(0, 0, 0, 0); r.all.Add(r.all.inside); }
             if (cut >= 0) Sync(r.all.inside, Read(one, cut + 1), false);
         }
@@ -74,7 +74,7 @@ public sealed class Mirror : Ui.Face
         }
         foreach (VisualElement e in gone) e.RemoveFromHierarchy();
     }
-    static void Put(Part p, Node n) { p.style.left = n.kind == 't' && !Tight(n) ? n.x - 14 : n.x; p.style.top = n.y; }
+    static void Put(Part p, Node n) { p.style.left = n.kind == 't' && n.f[9] == "0" ? n.x - 14 : n.x; p.style.top = n.y; }
     static bool Tight(Node n) => n.f[9] == "1";
 
     Part Build(Node n, bool light)
@@ -93,14 +93,16 @@ public sealed class Mirror : Ui.Face
     void Plate(Part p, Node n, bool light)
     {
         string look = n.f[6], key = n.f[7], state = n.f[9]; bool press = key.Length > 0, shut = state.Contains("d"); float round = N(n.f[8]), solid = N(n.f[10]);
-        if (look.Length > 0)
+        // The small sign that something is new: too small for a plate.
+        if ((look == "dot" || look == "spark") && n.h < 15 && n.w < 15) { p.style.backgroundColor = Skin.Hue(look == "dot" ? 0xFFFF4D74 : 0xFFFFC23D); p.style.borderTopLeftRadius = p.style.borderTopRightRadius = p.style.borderBottomLeftRadius = p.style.borderBottomRightRadius = n.h / 2; p.style.borderLeftWidth = p.style.borderRightWidth = p.style.borderTopWidth = p.style.borderBottomWidth = 1.5f; p.style.borderLeftColor = p.style.borderRightColor = p.style.borderTopColor = p.style.borderBottomColor = Color.white; }
+        else if (look.Length > 0)
         {
             bool tint = look.StartsWith("tint"); Skin.Look k = tint ? Skin.Tint(uint.Parse(look.Substring(4))) : Of(look); bool small = n.h < 31; float most = (n.h - (small ? 0 : k.thick)) / 2 - .5f, r = look == "bar" || look == "dark" ? n.h / 2 : small ? most : look == "pill" && press ? Mathf.Clamp(round, 15, 23) : Mathf.Clamp(round < 3 ? 12 : round, 9, 18); float thick = small ? 0 : k.thick;
             Skin.Under(p, Skin.Cut(k, Mathf.Min(r, most), thick)); p.up = thick / 2; light = Bright(look);
         }
         if (press) { p.name = key; p.pickingMode = PickingMode.Position; p.AddToClassList("press"); if (n.w > 250 && n.h > 90) p.AddToClassList("still"); if (!shut) p.AddManipulator(new Clickable(() => { if (p.enabledInHierarchy) Say(p.name); })); }
         if (shut) p.AddToClassList("off"); else if (solid < .97f) p.style.opacity = solid;
-        p.inside = new VisualElement { pickingMode = PickingMode.Ignore }; p.inside.At(0, -p.up, w: n.w, h: n.h); p.Add(p.inside); Sync(p.inside, n.kids, light);
+        p.inside = new VisualElement { pickingMode = PickingMode.Ignore }; p.inside.At(0, -p.up, w: n.w, h: n.h); if (press && state.Contains("c")) p.inside.style.overflow = Overflow.Hidden; p.Add(p.inside); Sync(p.inside, n.kids, light);
     }
 
     // The page says a colour for its own grounds. Here grounds are others, so of a colour only its kind is kept: plain words,
@@ -114,7 +116,7 @@ public sealed class Mirror : Ui.Face
     // depth, kind, place, size, weight, colour, whether it is cut, words
     void Word(Part p, Node n, bool light)
     {
-        float size = N(n.f[6]), weight = N(n.f[7]); uint.TryParse(n.f[8], out uint c); bool tight = Tight(n), head = size >= 18.5f; Label l = Make.Text(n.f[10], size, Make.Ink, head ? Make.title : weight >= 650 ? Make.strong : Make.words, tight ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter); l.At(0, 0, 0, 0); l.style.color = Hue(c, light, weight >= 750 || size >= 16);
+        float size = N(n.f[6]), weight = N(n.f[7]); uint.TryParse(n.f[8], out uint c); bool tight = Tight(n), head = size >= 18.5f; Label l = Make.Text(n.f[10], size, Make.Ink, head ? Make.title : weight >= 650 ? Make.strong : Make.words, tight || n.f[9] == "2" ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter); l.At(0, 0, 0, 0); l.style.color = Hue(c, light, weight >= 750 || size >= 16);
         if (!light) l.style.textShadow = new TextShadow { offset = new Vector2(0, 1), blurRadius = 1.5f, color = new Color(.08f, .04f, .22f, .75f) }; if (tight) l.Dots(); else p.style.width = n.w + 28; p.Add(l);
     }
     void Sign(Part p, Node n, bool light) { Pics.Show(p, n.f[6], n.w, n.h); uint.TryParse(n.f[7], out uint c); if (c != 0) p.style.unityBackgroundImageTintColor = Hue(c, light, true); }

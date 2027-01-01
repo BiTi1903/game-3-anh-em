@@ -42,7 +42,7 @@ public sealed class Lobby : Ui.Face
             Mark m = now.dock[i]; VisualElement b = Make.Press(m.key, Say).In(dock); b.style.flexGrow = 1; b.style.flexBasis = 0; b.style.height = dockHigh; b.style.alignItems = Align.Center; b.style.justifyContent = Justify.FlexEnd;
             if (i > 0) { VisualElement line = Make.Box().At(-.5f, 18, w: 1, h: dockHigh - 34).In(b); line.style.backgroundColor = new Color(1, .9f, .7f, .22f); }
             VisualElement p = Make.Box().In(b); p.style.width = p.style.height = art; p.style.marginBottom = -2; if (m.at >= 0) Pics.Show(p, m.pic, art, art, 4, 4, m.at); else Pics.Show(p, m.pic, art, art); if (Is(m.shut)) p.style.unityBackgroundImageTintColor = new Color(.62f, .6f, .8f, .8f);
-            Label t = Make.Text(m.text, tall && now.dock.Length > 4 || small ? 13 : 14.5f).In(b); t.style.marginBottom = 9; Make.Mark(b, 6, -2); if (Is(m.shut)) Shut(b, m.shut).At(right: 4, top: 4, h: 22);
+            Label t = Make.Text(m.text, Mathf.Min(tall && now.dock.Length > 4 || small ? 13 : 14.5f, dockWide / now.dock.Length / 5.6f)).In(b); t.style.marginBottom = 9; Make.Mark(b, 6, -2); if (Is(m.shut)) Shut(b, m.shut).At(right: 4, top: 4, h: 22);
         }
         // ---- what to do next
         goal = null;

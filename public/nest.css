@@ -871,4 +871,4 @@ body:has(.nest.roofed) #toast{top:auto;bottom:calc(144px + env(safe-area-inset-b
 .nativeNest>#unitySheet{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}
 .nativeNest>:is(.nsRide,.nsTune){z-index:8}
 .nativeNest:has(.nsVeil:not([hidden]))>:is(.nsRide,.nsTune){opacity:0}
-.nativeNest>.nsView{height:100%!important}
+.nativeNest>.nsView{left:0!important;width:100%!important;height:100%!important}

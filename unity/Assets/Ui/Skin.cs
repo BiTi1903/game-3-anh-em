@@ -14,6 +14,7 @@ public static class Skin
     public sealed class Look { public string name; public uint top, bottom, lip, rim, edge, shade = 0x66150A36; public float round = 16, thick, line = 1.5f, gloss = .22f, drop = 3, soft = 6; }
     public static readonly Look
         Glass = new Look { name = "glass", top = 0xF0503F9E, bottom = 0xF02B1D66, lip = 0xFF1B1146, rim = 0xFFE9C98B, edge = 0xFF1A1040, round = 18, thick = 2, gloss = .16f },
+        Panel = new Look { name = "panel", top = 0xFF4E3D9C, bottom = 0xFF2A1C64, lip = 0xFF1B1146, rim = 0xFFE9C98B, edge = 0xFF1A1040, round = 18, thick = 2, gloss = .14f },
         Pill = new Look { name = "pill", top = 0xF0453593, bottom = 0xF0281B60, lip = 0xFF1B1146, rim = 0x99E9C98B, edge = 0xFF1A1040, round = 17, thick = 2, line = 1, gloss = .16f },
         Dark = new Look { name = "dark", top = 0xC0180F3C, bottom = 0xC0281B5C, lip = 0, rim = 0x40FFFFFF, edge = 0, round = 5, line = .8f, gloss = 0, drop = 0, soft = 0, shade = 0 },
         Gold = new Look { name = "gold", top = 0xFFFFE27A, bottom = 0xFFFFB52E, lip = 0xFFB9670F, rim = 0xFFFFF4C4, edge = 0xFF7A3E05, round = 15, thick = 4, gloss = .5f },
