@@ -49,7 +49,7 @@ function fetchAhead(){
  if(ahead||!pack||navigator.connection?.saveData)return;
  const version=pack.dataset.game.split('?')[1];
  ahead=[pack.dataset.game,...pack.dataset.lobby.split(' ').map(file=>file+'?'+version),
-  ...['art/lobby-sky.webp','art/lobby-terrace.webp','art/stickers.webp','art/titan.woff2','art/nest-house.webp','app/bastion.webp','art/sound/ui.bin']];
+  ...['art/lobby-sky.webp',matchMedia('(orientation:portrait)').matches?'art/lobby-terrace-tall.webp':'art/lobby-terrace.webp','art/stickers.webp','art/titan.woff2','art/lobby-isle-mystery.webp','art/lobby-isle-nest.webp','art/lobby-isle-guard.webp','art/nest-house.webp','art/sound/ui.bin']];
  const next=()=>{
   const file=ahead.shift();
   if(file)fetch(file,{priority:'low'}).then(r=>r.arrayBuffer()).then(next,()=>{})
