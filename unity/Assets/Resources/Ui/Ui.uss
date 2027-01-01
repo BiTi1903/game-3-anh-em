@@ -2,6 +2,8 @@
 .press{transition-property:scale;transition-duration:.16s;transition-timing-function:ease-out-back}
 .press:active{scale:.94 .94;transition-duration:.06s;transition-timing-function:ease-out}
 .press:disabled{opacity:.55}
+/* Large surfaces do not shrink under a finger. */
+.still:active{scale:1 1}
 .list .unity-scroller{display:none}
 
 /* A screen comes: its groups slide in, one after the other. */

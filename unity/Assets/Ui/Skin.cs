@@ -21,9 +21,16 @@ public static class Skin
         Rose = new Look { name = "rose", top = 0xFFFF8FB6, bottom = 0xFFEC4C86, lip = 0xFFA72459, rim = 0xFFFFD6E4, edge = 0xFF74123A, round = 15, thick = 4, gloss = .4f },
         Milk = new Look { name = "milk", top = 0xFFFFFFFF, bottom = 0xFFF0E8FF, lip = 0xFFB9A4E2, rim = 0xFFE9C98B, edge = 0xFF4A3690, round = 18, thick = 3, gloss = 0 },
         Round = new Look { name = "round", top = 0xF05B48AE, bottom = 0xF02E1F6C, lip = 0xFF1B1146, rim = 0xFFE9C98B, edge = 0xFF1A1040, round = 23, thick = 3, gloss = .3f },
+        RoundOn = new Look { name = "roundOn", top = 0xFFFFE27A, bottom = 0xFFFFB52E, lip = 0xFFB9670F, rim = 0xFFFFF4C4, edge = 0xFF7A3E05, round = 22, thick = 3, gloss = .45f },
         Dot = new Look { name = "dot", top = 0xFFFF6B8B, bottom = 0xFFDB2450, lip = 0, rim = 0xFFFFFFFF, edge = 0, round = 10, line = 2, gloss = .25f, drop = 1, soft = 2 },
         Spark = new Look { name = "spark", top = 0xFFFFE27A, bottom = 0xFFFFAE1F, lip = 0, rim = 0xFFFFFFFF, edge = 0, round = 10, line = 2, gloss = .4f, drop = 1, soft = 2 },
-        Bar = new Look { name = "bar", top = 0xFFFFE987, bottom = 0xFFFFA928, lip = 0, rim = 0x80FFFFFF, edge = 0, round = 4, line = .8f, gloss = .5f, drop = 0, soft = 0, shade = 0 };
+        Bar = new Look { name = "bar", top = 0xFFFFE987, bottom = 0xFFFFA928, lip = 0, rim = 0x80FFFFFF, edge = 0, round = 4, line = .8f, gloss = .5f, drop = 0, soft = 0, shade = 0 },
+        Well = new Look { name = "well", top = 0xE6150C38, bottom = 0xE6221650, lip = 0, rim = 0xFF7C64CE, edge = 0, round = 13, line = 1.3f, gloss = 0, drop = 0, soft = 0, shade = 0 },
+        WellOn = new Look { name = "wellOn", top = 0xF0241A58, bottom = 0xF032246E, lip = 0, rim = 0xFFFFD77A, edge = 0x55FFD77A, round = 13, line = 2, gloss = 0, drop = 0, soft = 0, shade = 0 },
+        Bead = new Look { name = "bead", top = 0xFFFFF1BC, bottom = 0xFFFFC44D, lip = 0, rim = 0, edge = 0, round = 6, gloss = 0, drop = 0, soft = 0, shade = 0 },
+        Chosen = new Look { name = "chosen", top = 0xFFFFE27A, bottom = 0xFFFFB93A, lip = 0xFFC87A17, rim = 0xFFFFF6D2, edge = 0, round = 11, thick = 2, line = 1.2f, gloss = .4f, drop = 1, soft = 3 },
+        Card = new Look { name = "card", top = 0xFFFFFFFF, bottom = 0xFFEDE4FF, lip = 0xFFB9A4E2, rim = 0xFFFFFFFF, edge = 0xFF3B2A86, round = 14, thick = 3, line = 1, gloss = 0, drop = 2, soft = 4 },
+        CardOn = new Look { name = "cardOn", top = 0xFFFFF9E2, bottom = 0xFFFFDF92, lip = 0xFFD58A1C, rim = 0xFFFFC94A, edge = 0xFF7A3E05, round = 14, thick = 3, line = 2.4f, gloss = 0, drop = 2, soft = 4 };
 
     const float Out = 10; // room for the shadow around a plate
     static readonly Dictionary<string, Texture2D> made = new Dictionary<string, Texture2D>();
@@ -71,6 +78,9 @@ public static class Skin
         ["friends"] = "M9 4A4 4 0 1 1 9 12A4 4 0 1 1 9 4ZM1.500 19.500Q1.500 13.500 9 13.500T16.500 19.500Q16.500 20.500 15.500 20.500H2.500Q1.500 20.500 1.500 19.500ZM16.500 5.500A3.200 3.200 0 1 1 16.500 11.900Q15.300 11.900 14.300 11.200A6 6 0 0 0 14.300 6.300Q15.300 5.500 16.500 5.500ZM18.500 20.500Q18.700 16 15.800 13.700Q22.500 13.200 22.500 19.200Q22.500 20.500 21.500 20.500Z",
         ["mail"] = "M4.500 5H19.500Q21 5 21.700 6.200L12 13.500L2.300 6.200Q3 5 4.500 5ZM2 8.500L11.100 15.300Q12 16 12.900 15.300L22 8.500V16.500Q22 19 19.500 19H4.500Q2 19 2 16.500Z",
         ["chat"] = "M12 3.500C18 3.500 22 7 22 11.500S18 19.500 12 19.500Q10.600 19.500 9.300 19.250Q7.200 21.500 3.800 21.500Q5.400 19.600 5.200 17.600Q2 15.300 2 11.500C2 7 6 3.500 12 3.500ZM7.500 10A1.500 1.500 0 1 0 7.500 13A1.500 1.500 0 1 0 7.500 10ZM12 10A1.500 1.500 0 1 0 12 13A1.500 1.500 0 1 0 12 10ZM16.500 10A1.500 1.500 0 1 0 16.500 13A1.500 1.500 0 1 0 16.500 10Z",
+        ["show"] = "M12 5Q19 5 22.500 12Q19 19 12 19T1.500 12Q5 5 12 5ZM12 8A4 4 0 1 0 12 16A4 4 0 1 0 12 8ZM12 10A2 2 0 1 1 12 14A2 2 0 1 1 12 10Z", ["hide"] = "-M4 4L20 20M9.500 6Q17 4.500 21.500 12L19 15M6 8L2.500 12Q7 19.500 15 17.700",
+        ["heart"] = "M12 20.500C2 14 2 9 2.500 7.500C4 3 9.500 3.500 12 7.500C14.500 3.500 20 3 21.500 7.500C22 9 22 14 12 20.500Z", ["turnL"] = "-M8 4L4 8L8 12M4.500 8H14Q20 8 20 13.500T14 19H10", ["turnR"] = "-M16 4L20 8L16 12M19.500 8H10Q4 8 4 13.500T10 19H14",
+        ["zoom"] = "-M10.500 4A6.500 6.500 0 1 1 10.500 17A6.500 6.500 0 1 1 10.500 4M15.500 15.500L20.500 20.500M10.500 7.800V13.200M7.800 10.500H13.200", ["shrink"] = "-M10.500 4A6.500 6.500 0 1 1 10.500 17A6.500 6.500 0 1 1 10.500 4M15.500 15.500L20.500 20.500M7.800 10.500H13.200",
         ["cloud"] = "M7 19A5 5 0 0 1 6 9.100A6.500 6.500 0 0 1 18.500 10.100A4.500 4.500 0 0 1 18 19Z"
     };
     public static VisualElement Sign(string name, float size, uint colour = 0xFFFFFDF5)

@@ -56,4 +56,36 @@ public static class Kit
         VisualElement w = Box("fromLow"); w.pickingMode = PickingMode.Position; Skin.Under(w, Skin.Glass); VisualElement head = Box(null, true).In(w); head.style.height = 54; head.style.flexShrink = 0; head.Pad(16); Label t = Text(title, 20, Cream, Kit.title, TextAnchor.MiddleLeft).Dots(); t.name = "title"; t.style.flexGrow = 1; t.In(head); Round("close", "close", say, 42).In(head);
         body = Box().In(w); body.style.flexGrow = 1; body.style.minHeight = 0; body.Pad(12, 0); body.style.paddingBottom = 14; return w;
     }
+
+    // ---- where something is written -----------------------------------------------------------
+    /** One line the player writes. The keyboard writes into a field of the page; this shows what stands there. */
+    [Serializable] public class Line { public string key, label, value, hint; public int count, caret; public bool pin, shown, on, eye; }
+    /** Lays out a line: words in one box, a number of six digits in six. */
+    public static VisualElement Field(Line f, Action<string> say, bool low = false)
+    {
+        VisualElement all = Box(); all.name = "line-" + f.key; if (!string.IsNullOrEmpty(f.label)) { Label t = Text(f.label, 14, Soft, words, TextAnchor.MiddleLeft).In(all); t.style.marginBottom = low ? 3 : 5; t.style.marginLeft = 4; }
+        VisualElement box = Press(f.key, say).In(all); box.RemoveFromClassList("press"); box.AddToClassList("press"); box.AddToClassList("still"); float high = low ? 42 : 48; box.style.height = high; box.style.flexDirection = FlexDirection.Row; box.style.alignItems = Align.Center;
+        if (!f.pin) { Skin.Under(box, f.on ? Skin.WellOn : Skin.Well); box.Pad(14); Label t = Text(f.value, 17, Cream, null, TextAnchor.MiddleLeft).Dots().In(box); t.name = "text"; if (string.IsNullOrEmpty(f.value) && !f.on) { t.text = f.hint ?? ""; t.style.color = Skin.Hue(0xFF9C8CCB); } if (f.on) Caret(box); return all; }
+        for (int i = 0; i < 6; i++) { VisualElement one = Box().In(box); one.style.flexGrow = 1; one.style.flexBasis = 0; one.style.height = high; one.style.marginRight = i < 5 ? 7 : 0; one.style.alignItems = Align.Center; one.style.justifyContent = Justify.Center; bool here = f.on && i == Mathf.Min(f.count, 5); Skin.Under(one, here ? Skin.WellOn : Skin.Well); if (i < f.count) { if (f.shown && i < f.value.Length) Text(f.value[i].ToString(), 20).In(one); else { VisualElement dot = Box().In(one); dot.style.width = dot.style.height = 13; Skin.Under(dot, Skin.Bead); } } else if (here) Caret(one); }
+        if (f.eye) { VisualElement eye = Press("eye:" + f.key, say).In(box); eye.style.width = 44; eye.style.height = high; eye.style.marginLeft = 2; eye.style.marginRight = -8; eye.style.alignItems = Align.Center; eye.style.justifyContent = Justify.Center; Skin.Sign(f.shown ? "hide" : "show", 24, Sand).In(eye); } return all;
+    }
+    static void Caret(VisualElement on) { VisualElement c = Box().In(on); c.style.width = 2; c.style.height = 22; c.style.marginLeft = 1; c.style.backgroundColor = Skin.Hue(Sand); c.schedule.Execute(() => c.style.opacity = c.style.opacity.value > .5f || c.style.opacity.keyword == StyleKeyword.Null ? 0 : 1).Every(530); }
+    public static VisualElement Tick(string name, string text, bool on, Action<string> say) { VisualElement b = Press(name, say); b.style.flexDirection = FlexDirection.Row; b.style.alignItems = Align.Center; b.style.height = 44; VisualElement box = Box().In(b); box.style.width = box.style.height = 24; box.style.alignItems = Align.Center; box.style.justifyContent = Justify.Center; Skin.Under(box, on ? Skin.Chosen : Skin.Well); if (on) Skin.Sign("tick", 18, 0xFF4A2704).In(box); Label t = Text(text, 14.5f, Cream, words).In(b); t.style.marginLeft = 9; return b; }
+    /** Words that can be pressed. */
+    public static VisualElement Link(string name, string text, Action<string> say, uint colour = Sand, float size = 14.5f) { VisualElement b = Press(name, say); b.style.height = 44; b.style.justifyContent = Justify.Center; b.style.alignItems = Align.Center; b.Pad(4); Text(text, size, colour).In(b); return b; }
+
+    /** A choice among a few: a picture over a word, side by side. */
+    [Serializable] public class Choice { public string key, text, pic; public int at = -1; public bool on; }
+    public static VisualElement Tabs(Choice[] of, Action<string> say, float high = 56, float pic = 26, float size = 12.5f, bool beside = false)
+    {
+        VisualElement bar = Box(null, true); bar.style.height = high; bar.style.flexShrink = 0; Skin.Under(bar, Skin.Well); bar.Pad(3);
+        foreach (Choice c in of)
+        {
+            VisualElement b = Press(c.key, say).In(bar); b.style.flexGrow = 1; b.style.flexBasis = 0; b.style.height = high - 6; b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center; if (beside) b.style.flexDirection = FlexDirection.Row; if (c.on) { Skin.Under(b, Skin.Chosen); b.style.marginTop = -1; }
+            if (!string.IsNullOrEmpty(c.pic)) { VisualElement p = Box().In(b); p.style.width = p.style.height = pic; if (beside) p.style.marginRight = 5; Pics.Show(p, c.pic, pic, pic, c.at >= 0 ? 4 : 1, c.at >= 0 ? 4 : 1, Mathf.Max(0, c.at)); } Label t = Text(c.text, size, c.on ? 0xFF4A2704 : Cream).In(b); if (c.on) t.style.textShadow = StyleKeyword.None;
+        }
+        return bar;
+    }
+    /** What does not fit is pulled along. */
+    public static ScrollView Scroll(bool across = false) { var s = new ScrollView(across ? ScrollViewMode.Horizontal : ScrollViewMode.Vertical) { touchScrollBehavior = ScrollView.TouchScrollBehavior.Elastic, horizontalScrollerVisibility = ScrollerVisibility.Hidden, verticalScrollerVisibility = ScrollerVisibility.Hidden }; s.style.minHeight = 0; return s; }
 }

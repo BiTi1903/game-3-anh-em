@@ -26,7 +26,9 @@ if(__told('unity'))w.anh3Unity={postMessage:b=>__unity(b),look:(view,W,H,to)=>!!
   // A canvas as a picture for a 3D view, without waiting for its dots: gives the number they come under.
   lend:c=>{const s=sourceOf(c);if(s?.kind!==1||!s.w||!s.h)return 0;flushPens();return __lend(s.id,s.w,s.h);}};
 // The screens Unity itself puts up, see public/unity-ui.js and Assets/Ui/Ui.cs.
-if(__told('ui'))w.anh3Ui={say:(name,words)=>__ui(name,words),heard:null};
+if(__told('ui'))w.anh3Ui={say:(name,words)=>__ui(name,words),heard:null,
+  // A canvas as a picture for such a screen, shown there as `live:key`.
+  picture(key,c){const s=sourceOf(c);if(s?.kind!==1||!s.w||!s.h)return;flushPens();__uiPicture(key,s.id,s.w,s.h);}};
 app.wake=()=>{};touch.later=soon;
 let paint=true,places=false,frames=0,blink=0,blinkAt=0;
 events.repaint=()=>{paint=true;};events.moved=()=>{paint=true;};events.placed=()=>{places=true;};

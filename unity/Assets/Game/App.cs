@@ -25,6 +25,7 @@ public sealed class App : MonoBehaviour
         public override void Ask(string what, string a, string b, string c, byte[] d) { if (app.steps != null && what == "copy" && a.StartsWith("desk-")) app.Driven(a.Split('|')); else app.later.Enqueue(() => app.Asked(what, a, b, c, d)); }
         public override void Type(int how, string t, int from, int to, string kind, int most, string enter, string hint) => app.later.Enqueue(() => Phone.Type(how, t, from, to, kind, most, enter));
         public override void Ui(string name, string words) => app.later.Enqueue(() => app.ui?.Tell(name, words));
+        public override void UiPicture(string key, int w, int h, byte[] dots) { Pics.Live(key, w, h, dots); }
         public override string Keep => keep;
         public override unsafe void Message(byte* d, int n) { byte[] b = app.Room(n); Marshal.Copy((IntPtr)d, b, 0, n); app.Tell(new Word { bytes = b, size = n, lent = app.page.Lends }); }
         public override unsafe bool Look(int view, int w, int h, byte* to) { var l = new Look3D { view = view, w = w, h = h }; app.asks = true; app.said.Enqueue(new Word { look = l }); for (int i = 0; !l.done.Wait(50); i++) if (app.closed || app.asleep || i > 300) return false; if (l.dots == null) return false; Marshal.Copy(l.dots, 0, (IntPtr)to, Math.Min(l.dots.Length, w * h * 4)); return true; }
@@ -331,7 +332,7 @@ public sealed class App : MonoBehaviour
             string s; while ((s = Phone.Heard()) != null)
             {
                 int i = s.IndexOf('|'); string k = i < 0 ? s : s.Substring(0, i), v = i < 0 ? "" : s.Substring(i + 1);
-                switch (k) { case "back": page.Tell(9); break; case "type": page.Tell(10, 0, v); break; case "key": page.Tell(11, 1, v); page.Tell(11, 2, v); break; case "shut": page.Tell(12); break; case "net": page.Tell(13, v == "1" ? 1 : 0); break; case "board": page.Tell(15, Mathf.RoundToInt(int.Parse(v) / ratio)); break; }
+                switch (k) { case "back": page.Tell(9); break; case "type": page.Tell(10, 0, v); break; case "key": page.Tell(11, 1, v); page.Tell(11, 2, v); break; case "shut": page.Tell(12); break; case "net": page.Tell(13, v == "1" ? 1 : 0); break; case "board": ui.Board(int.Parse(v) / ratio); page.Tell(15, Mathf.RoundToInt(int.Parse(v) / ratio)); break; }
             }
         }
     }

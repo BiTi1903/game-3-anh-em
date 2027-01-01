@@ -18,7 +18,8 @@ public static class Pics
     /** `file` is a file of the game, `own:` one of Resources/Ui, `data:` the picture itself. Of a sheet only the piece `at` is taken. `fill`: no empty edge. */
     public static void Show(VisualElement e, string file, float w, float h, int across = 1, int down = 1, int at = 0, bool fill = false)
     {
-        int W = Mathf.Max(1, Mathf.RoundToInt(w * Skin.ratio)), H = Mathf.Max(1, Mathf.RoundToInt(h * Skin.ratio)); string key = $"{(file.Length > 200 ? file.Length + "/" + file.GetHashCode() : file)}|{W}|{H}|{at}|{fill}";
+        if (file != null && file.StartsWith("live:")) { Watch(e, file.Substring(5)); return; }
+        int W = Mathf.Max(1, Mathf.RoundToInt(w * Skin.ratio)), H = Mathf.Max(1, Mathf.RoundToInt(h * Skin.ratio)); file ??= ""; string key = $"{(file.Length > 200 ? file.Length + "/" + file.GetHashCode() : file)}|{W}|{H}|{at}|{fill}";
         if (Equals(e.userData, key)) return; e.userData = key; if (string.IsNullOrEmpty(file)) { e.style.backgroundImage = StyleKeyword.None; return; }
         if (all.TryGetValue(key, out One o)) { o.used = ++clock; if (o.shown != null) e.style.backgroundImage = Background.FromTexture2D(o.shown); else o.waits.Add(e); return; }
         all[key] = o = new One { used = ++clock }; o.waits.Add(e); byte[] own = file.StartsWith("own:") ? Resources.Load<TextAsset>("Ui/" + file.Substring(4)).bytes : null; Interlocked.Increment(ref busy);
@@ -31,6 +32,23 @@ public static class Pics
             Interlocked.Decrement(ref busy);
         });
     }
+    // Pictures the page draws itself: a small portrait, a piece of clothing. They come one by one, whenever one is ready.
+    sealed class Drawn { public Texture2D shown; public byte[] dots; public int w, h; public readonly List<VisualElement> on = new List<VisualElement>(); }
+    static readonly Dictionary<string, Drawn> drawn = new Dictionary<string, Drawn>();
+    /** From any thread: the dots as the page has them, the first row on top. */
+    public static void Live(string key, int w, int h, byte[] dots)
+    {
+        int n = w * 4; var t = new byte[dots.Length]; for (int y = 0; y < h; y++) Buffer.BlockCopy(dots, y * n, t, (h - 1 - y) * n, n); for (int i = 3; i < t.Length; i += 4) { int s = t[i]; if (s > 0 && s < 255) for (int k = i - 3; k < i; k++) t[k] = (byte)Math.Min(255, (t[k] * 255 + s / 2) / s); }
+        ready.Enqueue(() => { if (!drawn.TryGetValue(key, out Drawn d)) drawn[key] = d = new Drawn(); Texture2D was = d.shown; d.shown = Skin.Texture(t, w, h); d.on.RemoveAll(e => e.panel == null || !Equals(e.userData, "live:" + key)); foreach (VisualElement e in d.on) Put(e, d.shown); if (was != null) Painter.Toss(was); });
+    }
+    static void Put(VisualElement e, Texture2D t) { e.style.backgroundImage = Background.FromTexture2D(t); e.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain); e.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Center); e.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Center); e.style.backgroundRepeat = new BackgroundRepeat(Repeat.NoRepeat, Repeat.NoRepeat); e.AddToClassList("seen"); }
+    static void Watch(VisualElement e, string key)
+    {
+        if (Equals(e.userData, "live:" + key)) return; e.userData = "live:" + key; if (!drawn.TryGetValue(key, out Drawn d)) drawn[key] = d = new Drawn(); if (d.on.Count > 8) d.on.RemoveAll(o => o.panel == null); d.on.Add(e); if (d.shown != null) Put(e, d.shown); else e.style.backgroundImage = StyleKeyword.None;
+    }
+    /** Lets go of the drawn pictures whose name begins so: their screen is gone. */
+    public static void Drop(string begins) { var gone = new List<string>(); foreach (string k in drawn.Keys) if (k.StartsWith(begins)) gone.Add(k); foreach (string k in gone) { if (drawn[k].shown != null) Painter.Toss(drawn[k].shown); drawn.Remove(k); } }
+
     static byte[] Cut(byte[] data, int W, int H, int across, int down, int at, bool fill)
     {
         using (SKBitmap b = SKBitmap.Decode(data)) using (SKImage im = SKImage.FromBitmap(b)) using (var o = new SKBitmap(new SKImageInfo(W, H, SKColorType.Rgba8888, SKAlphaType.Premul)))
@@ -40,7 +58,7 @@ public static class Pics
         }
     }
     /** Hands over what is ready, a little in every picture. Called by the thread of the screen. */
-    public static void Step() { for (int i = 0; i < 2 && ready.TryDequeue(out Action f); i++) f(); }
+    public static void Step() { for (int i = 0; i < 4 && ready.TryDequeue(out Action f); i++) f(); }
     /** Lets go of every picture that no screen shows. */
     public static void Tidy(HashSet<Texture2D> shown) { var gone = new List<string>(); foreach (var (k, o) in all) if (o.shown != null && !shown.Contains(o.shown)) gone.Add(k); foreach (string k in gone) { Painter.Toss(all[k].shown); all.Remove(k); } }
 }
