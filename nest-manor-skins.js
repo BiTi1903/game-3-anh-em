@@ -1,7 +1,7 @@
 // The wall papers of the grand homes in nest-manors.js: clear glass, crystal, palace
 // marble, castle stone and the night sky. All are drawn for the full height of a
 // wall. Those in `clear` let the eye through.
-import {N,M,tau,tone,starAt} from './nest-patterns.js?v=9c9bab9670b2';
+import {N,M,tau,tone,starAt} from './nest-patterns.js?v=19cf41171ecb';
 const rgba=(hex,k)=>{const n=parseInt(hex.slice(1),16);return 'rgba('+(n>>16)+','+(n>>8&255)+','+(n&255)+','+k+')'};
 const fade=(c,x1,y1,x2,y2,stops)=>{const g=c.createLinearGradient(x1,y1,x2,y2);stops.forEach(([t,color])=>g.addColorStop(t,color));return g};
 const stroke=(c,color,w,fn)=>{c.strokeStyle=color;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.beginPath();fn();c.stroke()};
@@ -9,7 +9,7 @@ const across=(q,x,r,fn)=>{for(const s of [-N,0,N])if(x+s>-r&&x+s<N+r){q.c.save()
 // The picture is stretched to the height of a wall: round things are drawn flat.
 const round=(c,x,y,fn)=>{c.save();c.translate(x,y);c.scale(1,.74);fn();c.restore()};
 // Baked into the existing wall texture, with no extra meshes or render passes.
-const panes=Object.fromEntries(['vista','lodge','loft','frost','reed','archpane','smoke','dawnpane'].map(style=>[style,(q,a,b)=>{
+const panes=Object.fromEntries(['vista','lodge','loft','frost','reed','archpane','smoke','dawnpane','cabin','bamboopane','fanlight','diamondpane'].map(style=>[style,(q,a,b)=>{
  const {c}=q;c.clearRect(0,0,N,N);
  const veil=style==='smoke'?.56:.2;
  c.fillStyle=fade(c,0,0,0,N,[[0,rgba(style==='dawnpane'?'#a997fa':a,.65)],[.52,rgba(a,veil)],[1,rgba(style==='dawnpane'?'#ffd684':a,.54)]]);
@@ -18,6 +18,17 @@ const panes=Object.fromEntries(['vista','lodge','loft','frost','reed','archpane'
   c.fillStyle=fade(c,x,0,x+230,180,[[0,'#ffffff00'],[.42,'#ffffff42'],[.45,'#ffffff08'],[.5,'#ffffff33'],[1,'#ffffff00']]);c.fillRect(0,0,N,N)
  }
  const bar=(x,y,w,h)=>{q.rect(x,y,w,h,b);q.rect(x,y,w>h?w:2,w>h?2:h,tone(b,.42))};
+ if(style==='cabin')for(const x of [0,M]){
+  bar(x,270,M,12);
+  for(const s of [0,M])stroke(c,b,12,()=>{c.moveTo(x+s,276);c.lineTo(x+M-s,N)})
+ }
+ if(style==='bamboopane')for(let x=0;x<N;x+=32)bar(x,0,10,Math.min(N,120+Math.abs(x%256-128)*1.3));
+ if(style==='fanlight')for(const x of [128,384]){
+  bar(x-128,144,M,12);
+  stroke(c,b,12,()=>c.arc(x,144,128,Math.PI,tau));
+  for(let i=1;i<6;i++)stroke(c,b,6,()=>{c.moveTo(x,144);c.lineTo(x+128*Math.cos(i*Math.PI/6),144-128*Math.sin(i*Math.PI/6))})
+ }
+ if(style==='diamondpane')for(let x=-N;x<=N;x+=128)for(const s of [0,N])stroke(c,b,5,()=>{c.moveTo(x,s);c.lineTo(x+N,N-s)});
  if(style==='frost'){q.rect(0,242,N,270,'#eafffff0');for(let y=194;y<242;y+=12)q.rect(0,y,N,6,'#eaffffbc')}
  if(style==='reed')for(let x=0;x<N;x+=16){q.rect(x,0,5,N,'#ffffff55');q.rect(x+6,0,3,N,'#70371844')}
  if(style==='archpane')for(const x of [0,M])stroke(c,b,13,()=>c.arc(x+M/2,141,M/2,Math.PI,tau));

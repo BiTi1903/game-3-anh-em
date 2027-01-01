@@ -1,9 +1,9 @@
 // The camera of Tổ Ấm. From above it is a map: the land stays under the fingers
 // that move it. The rear camera turns with the walk. In first person the
 // player looks around from eye height without orbiting the character.
-import {deeper} from './nest-fronts.js?v=9c9bab9670b2';
-import {items} from './nest-data.js?v=9c9bab9670b2';
-import {covers,edge,footprint,kindAt,lean,storey,wallHigh} from './nest-rules.js?v=9c9bab9670b2';
+import {deeper} from './nest-fronts.js?v=19cf41171ecb';
+import {items} from './nest-data.js?v=19cf41171ecb';
+import {covers,edge,footprint,kindAt,lean,storey,wallHigh} from './nest-rules.js?v=19cf41171ecb';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=(dt,rate)=>1-Math.exp(-dt*rate);
 // Part of the way to a value. The last two millimetres are taken at once: nobody sees
 // them, and as long as they last a device without a GPU draws the whole home anew.

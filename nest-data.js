@@ -1,11 +1,11 @@
-import {numbers,table,derive} from './numbers.js?v=9c9bab9670b2';
-import {sets} from './nest-treasure.js?v=9c9bab9670b2';
-import {special} from './nest-special.js?v=9c9bab9670b2';
-import {purse} from './shop-numbers.js?v=9c9bab9670b2';
-import {vipJobs,ruleNames} from './nest-vip.js?v=9c9bab9670b2';
-import {hangs,heightOf} from './nest-tops.js?v=9c9bab9670b2';
-import {gradeOf} from './nest-grades.js?v=9c9bab9670b2';
-export {nestPay} from './nest-pay.js?v=9c9bab9670b2';
+import {numbers,table,derive} from './numbers.js?v=19cf41171ecb';
+import {sets} from './nest-treasure.js?v=19cf41171ecb';
+import {special} from './nest-special.js?v=19cf41171ecb';
+import {purse} from './shop-numbers.js?v=19cf41171ecb';
+import {vipJobs,ruleNames} from './nest-vip.js?v=19cf41171ecb';
+import {hangs,heightOf} from './nest-tops.js?v=19cf41171ecb';
+import {gradeOf} from './nest-grades.js?v=19cf41171ecb';
+export {nestPay} from './nest-pay.js?v=19cf41171ecb';
 // Everything that can stand in Tổ Ấm and what it costs. The page and the server
 // read the same tables. Ids are saved in player profiles: never rename one.
 
@@ -435,8 +435,8 @@ export const walls=[
  paper('Kẹo que','candy','#fff4f6','#ff86ac',900,5),paper('Rừng đom đóm','forest','#17363f','#ffe88a',1400,6),paper('Băng pha lê','ice','#bfe3f8','#ffffff',1900,7),
  paper('Sơn mài sen vàng','lacquer','#2b1210','#e2a842',2600,8),paper('Sóng vàng','scales','#12605f','#f0c869',3400,9),paper('Nhung nút ngọc','tufted','#5a2a78','#f4d9ff',5000,10),
  // `cap` is what the top and the foot of such a wall are made of.
- {...grand('kinh',paper('Vách kính trong suốt','clearpane','#a9dcf0','#39424e',3000,5)),cap:[0x39424e,'metal']},{...grand('colau',paper('Đá lâu đài leo hồng','keep','#f8e6dc','#ee86a4',3000,7)),cap:[0xf6d9d6,'satin']},
- {...grand('hoanggia',paper('Cẩm thạch hoàng cung','court','#f7f0e2','#e0aa3e',4000,9)),cap:[0xf0bd4e,'metal']},{...grand('phale',paper('Vách pha lê','facets','#a6d8f6','#dc7cea',5000,8)),cap:[0xe4ecf8,'metal']},
+ {glass:true,...grand('kinh',paper('Vách kính trong suốt','clearpane','#a9dcf0','#39424e',3000,5)),cap:[0x39424e,'metal']},{...grand('colau',paper('Đá lâu đài leo hồng','keep','#f8e6dc','#ee86a4',3000,7)),cap:[0xf6d9d6,'satin']},
+ {...grand('hoanggia',paper('Cẩm thạch hoàng cung','court','#f7f0e2','#e0aa3e',4000,9)),cap:[0xf0bd4e,'metal']},{glass:true,...grand('phale',paper('Vách pha lê','facets','#a6d8f6','#dc7cea',5000,8)),cap:[0xe4ecf8,'metal']},
  {...grand('nganha',paper('Đá đêm sao vàng','firmament','#1f1d56','#ecbf5c',5000,10)),cap:[0xe8b850,'metal']},
  {...grand('longcung',paper('Khảm xà cừ long cung','nacre','#e4f7fb','#e2ad45',6000,11)),cap:[0xf0bd4e,'metal']},{...grand('thiencung',paper('Bạch ngọc phượng hoàng','phoenixcourt','#fff3df','#d9482f',6000,12)),cap:[0xf0bd4e,'metal']},
  // Append only: saved rooms refer to these by index.
@@ -448,9 +448,15 @@ export const walls=[
   ['Kính sọc trà mật ong','reed','#f6b96a','#80472e',600,3],
   ['Kính vòm Đà Lạt','archpane','#c9efd8','#35705a',780,3],
   ['Kính khói viền đồng','smoke','#897cad','#d99c58',980,4],
-  ['Kính bình minh','dawnpane','#ffb7be','#fbdea2',1200,4]
- ].map(([name,pattern,a,b,price,level])=>({...paper(name,pattern,a,b,price,level),cap:[parseInt(b.slice(1),16),['lodge','reed'].includes(pattern)?'wood':'metal']}))
+  ['Kính bình minh','dawnpane','#ffb7be','#fbdea2',1200,4],
+  ['Kính cabin chữ X','cabin','#bee5df','#77452d',320,1],
+  ['Kính lam tre','bamboopane','#f4ebba','#bd8645',480,2],
+  ['Kính vòm nan quạt','fanlight','#ffe4cb','#774735',720,3],
+  ['Kính thoi biệt thự','diamondpane','#c5c4f3','#594975',900,3]
+ ].map(([name,pattern,a,b,price,level])=>({...paper(name,pattern,a,b,price,level),glass:true,cap:[parseInt(b.slice(1),16),['lodge','reed','cabin','bamboopane','fanlight'].includes(pattern)?'wood':'metal']}))
 ];
+// A pane occupies the thickness of a wall. Two matching faces use one piece.
+export const glassWall=id=>!!walls[id]?.glass;
 export const floors=[
  paper('Gỗ sồi','planks','#dcab74','#c08d56'),paper('Gỗ óc chó','planks','#9c6a45','#7f5233'),paper('Gỗ bạch dương','planks','#f0dcbc','#dcc49c'),paper('Gạch kem','tile','#f6ecdc','#ddccb2'),
  paper('Gỗ trắng','planks','#f3eee4','#d9d1c3',80),paper('Xương cá','herring','#c99760','#a87641',220,3),paper('Bàn cờ','checker','#ffffff','#4b5563',180,2),paper('Bàn cờ hồng','checker','#fff7f7','#f6b4c1',180,2),

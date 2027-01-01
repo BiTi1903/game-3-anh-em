@@ -1,11 +1,11 @@
-import {isStair,levelForFloor,levelForStorey,items,openings,rideSpeed} from './nest-data.js?v=9c9bab9670b2';
-import {isRow,join} from './nest-rows.js?v=9c9bab9670b2';
-import {beyond,holds,inside,isDrape,keepOn,outside,placesOf,under} from './nest-tops.js?v=9c9bab9670b2';
-import {kindAt,storePieces,sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey,stairCells,stairStep,shortFloor} from './nest-rules.js?v=9c9bab9670b2';
-import {walkways} from './nest-walk.js?v=9c9bab9670b2';
-import {canSwim,seamless} from './nest-basins.js?v=9c9bab9670b2';
-import {overgrown} from './nest-ways.js?v=9c9bab9670b2';
-import {fits,frontAt,frontSeat} from './nest-fronts.js?v=9c9bab9670b2';
+import {glassWall,isStair,levelForFloor,levelForStorey,items,openings,rideSpeed} from './nest-data.js?v=19cf41171ecb';
+import {isRow,join} from './nest-rows.js?v=19cf41171ecb';
+import {beyond,holds,inside,isDrape,keepOn,outside,placesOf,under} from './nest-tops.js?v=19cf41171ecb';
+import {kindAt,storePieces,sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey,stairCells,stairStep,shortFloor} from './nest-rules.js?v=19cf41171ecb';
+import {walkways} from './nest-walk.js?v=19cf41171ecb';
+import {canSwim,seamless} from './nest-basins.js?v=19cf41171ecb';
+import {overgrown} from './nest-ways.js?v=19cf41171ecb';
+import {fits,frontAt,frontSeat} from './nest-fronts.js?v=19cf41171ecb';
 // The hands of the builder: where a piece settles when it is let go, and what a
 // drag over the ground builds or takes away. No drawing here.
 export const step=.25;
@@ -366,6 +366,23 @@ export const scopes={w:['one','line','room','out','all'],f:['one','room','all']}
 const beside=(area,w,s)=>{const [x,z]=s==='b'?[w.x,w.z]:w.d?[w.x-1,w.z]:[w.x,w.z-1],room=area.at(x+.5,z+.5);return room?.inside?room:null};
 // What a touch at `spot` ({f, o: a wall or a square of floor, n: 'a', 'b' or 'id'})
 // changes, as pairs of a thing and the name of its side.
+// Apply glass as a single structural panel. Switching back to paint restores
+// a plain opposite face, without destroying wallpaper on unrelated walls.
+export function finishChanges(targets,k,id){
+ const changes=[],seen=new Set(),both=new Map();
+ if(k==='w'&&!glassWall(id))for(const [o,n] of targets)both.set(o,(both.get(o)||0)|(n==='a'?1:2));
+ for(const [o,n] of targets){
+  if(k==='w'&&glassWall(id)){
+   if(seen.has(o))continue;
+   seen.add(o);
+   if(o.a!==id||o.b!==id)changes.push([o,'a',id,'b',id]);
+  }else{
+   const other=n==='a'?'b':'a',replace=k==='w'&&both.get(o)!==3&&glassWall(o[other]);
+   if(o[n]!==id||replace)changes.push(replace?[o,n,id,other,0]:[o,n,id])
+  }
+ }
+ return changes
+}
 export function reach(home,level,kind,scope,spot){
  const lot=lotOf(level),floors=home.floors.slice(0,lot.floors).map((q,f)=>({q,f})),area=f=>roomsOf(home,f,lot);
  if(scope==='one')return [[spot.o,spot.n]];

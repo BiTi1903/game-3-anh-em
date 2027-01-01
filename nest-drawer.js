@@ -1,11 +1,11 @@
 // The panel for work in the home: the shelves of the shop, the tools of the builder and the paints.
-import {deeper} from './nest-fronts.js?v=9c9bab9670b2';
-import {items,levels,levelForFloor} from './nest-data.js?v=9c9bab9670b2';
-import {lotOf,storey} from './nest-rules.js?v=9c9bab9670b2';
-import {ladders} from './nest-ladder.js?v=9c9bab9670b2';
-import * as view from './nest-view.js?v=9c9bab9670b2';
-import {icon,money} from './nest-view.js?v=9c9bab9670b2';
-import {kindOf,units} from './nest-price.js?v=9c9bab9670b2';
+import {deeper} from './nest-fronts.js?v=19cf41171ecb';
+import {items,levels,levelForFloor} from './nest-data.js?v=19cf41171ecb';
+import {lotOf,storey} from './nest-rules.js?v=19cf41171ecb';
+import {ladders} from './nest-ladder.js?v=19cf41171ecb';
+import * as view from './nest-view.js?v=19cf41171ecb';
+import {icon,money} from './nest-view.js?v=19cf41171ecb';
+import {kindOf,units} from './nest-price.js?v=19cf41171ecb';
 
 const tools=[['room','Phòng'],['deck','Sân thượng'],['join','Nối'],['wall','Tường'],['door','Cửa'],['tile','Nền'],['roof','Mái'],['ground','Đất'],['path','Lối đi'],['erase','Xóa']];
 export function nestDrawer(app){
@@ -38,7 +38,11 @@ export function nestDrawer(app){
    else if(tool==='deck'){
     const f=ui.scene.view.f;
     html+='<p class="nsBuildTip">'+(f?'Kéo trên nóc T'+f+' để lát sân thượng.':'Bấm nút T1 bên trái để lên tầng trên trước.')+'</p>'+view.railRow(ui.home.rail)+(row&&'<div class="nsMissing">'+row+'</div>')
-   }else if(tool==='wall'||tool==='join')html+='<p class="nsBuildTip">'+view.hintOf(tool,ui.mouse)+'</p>'+(row&&'<div class="nsMissing">'+row+'</div>');
+   }else if(tool==='wall'){
+    const pane=view.wallPicker(ui.wallKey||'w0',{...s,left:app.left});
+    html+=list(kind,pane.choices)+pane.bar+(row&&'<div class="nsMissing">'+row+'</div>')
+   }
+   else if(tool==='join')html+='<p class="nsBuildTip">'+view.hintOf(tool,ui.mouse)+'</p>'+(row&&'<div class="nsMissing">'+row+'</div>');
    else{
     const options={...s,chosen,left:app.left};
     const choices=tool==='door'?view.parts('o',options):tool==='roof'?view.roofRow(ui.home.roof[1])+view.parts('r',options):view.swatches('g',options);

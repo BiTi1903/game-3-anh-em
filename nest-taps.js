@@ -1,15 +1,15 @@
 // Every button of Tổ Ấm by its data attribute.
-import {items,levels,portals,bridges} from './nest-data.js?v=9c9bab9670b2';
-import {galas} from './nest-galas.js?v=9c9bab9670b2';
-import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=9c9bab9670b2';
-import {judge} from './nest-orders.js?v=9c9bab9670b2';
-import * as view from './nest-view.js?v=9c9bab9670b2';
-import {kindOf,lacks} from './nest-price.js?v=9c9bab9670b2';
-import {site} from './site.js?v=9c9bab9670b2';
-import {cover} from './nest-loading.js?v=9c9bab9670b2';
-import {isShare,mostAllowed,shares} from './nest-share.js?v=9c9bab9670b2';
-import {knownFriends} from './known-friends.js?v=9c9bab9670b2';
-import {modes,views} from './nest-page.js?v=9c9bab9670b2';
+import {glassWall,items,levels,portals,bridges} from './nest-data.js?v=19cf41171ecb';
+import {galas} from './nest-galas.js?v=19cf41171ecb';
+import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=19cf41171ecb';
+import {judge} from './nest-orders.js?v=19cf41171ecb';
+import * as view from './nest-view.js?v=19cf41171ecb';
+import {kindOf,lacks} from './nest-price.js?v=19cf41171ecb';
+import {site} from './site.js?v=19cf41171ecb';
+import {cover} from './nest-loading.js?v=19cf41171ecb';
+import {isShare,mostAllowed,shares} from './nest-share.js?v=19cf41171ecb';
+import {knownFriends} from './known-friends.js?v=19cf41171ecb';
+import {modes,views} from './nest-page.js?v=19cf41171ecb';
 
 export function nestTaps(app){
  const {
@@ -162,6 +162,14 @@ export function nestTaps(app){
   if(d.place){placeRare(d.place);return}
   if(d.tool){handTool(d.tool);return}
   if(d.roof!==undefined){const shown=ui.trial?.key;untry();ui.home.roof=[ui.home.roof[0],Number(d.roof)];ui.scene.refresh('roof');tone('mix');done();if(shown)tryOn(shown);drawer();return}
+  if(ui.mode==='build'&&ui.tool==='wall'){
+   if(d.pane){ui.wallKey=d.pane;tone('tab',1);drawer();return}
+   if(d.panes){
+    const key=ui.wallKey,n=Number(d.panes),q=key&&view.skinOf(key);
+    if(!mine()||!q||!glassWall(Number(key.slice(1)))||app.left(key)===Infinity||q.level>ui.state.level||!(n===1||n===5&&bySquare(key))||!pay(view.priceFor(key,n)))return;
+    gainSkin(ui.state,key,n);tone('buy');keep(true);count();bar();drawer();return
+   }
+  }
   if(d.skin){
    const k=d.skin[0],off=ui.trial?.key===d.skin;tone('tab',1);
    if(d.skin==='o0'){untry();ui.skin.o='o0';drawer();toast('Chạm cửa hoặc cửa sổ muốn gỡ.');return}

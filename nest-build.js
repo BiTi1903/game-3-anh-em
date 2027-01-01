@@ -1,17 +1,17 @@
-import {finish} from './steps.js?v=9c9bab9670b2';
-import * as T from './three.module.min.js?v=9c9bab9670b2';
-import {kit,shade} from './nest-kit.js?v=9c9bab9670b2';
-import {blaze,scallop} from './nest-tower-parts.js?v=9c9bab9670b2';
-import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=9c9bab9670b2';
-import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=9c9bab9670b2';
-import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=9c9bab9670b2';
-import {seamless} from './nest-basins.js?v=9c9bab9670b2';
-import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=9c9bab9670b2';
-import {bodyOf} from './nest-motion.js?v=9c9bab9670b2';
-import {dress} from './nest-paint.js?v=9c9bab9670b2';
-import {growRim} from './nest-rim.js?v=9c9bab9670b2';
-import {growTerraces} from './nest-terraces.js?v=9c9bab9670b2';
-import {frontsOf,gapOf} from './nest-fronts.js?v=9c9bab9670b2';
+import {finish} from './steps.js?v=19cf41171ecb';
+import * as T from './three.module.min.js?v=19cf41171ecb';
+import {kit,shade} from './nest-kit.js?v=19cf41171ecb';
+import {blaze,scallop} from './nest-tower-parts.js?v=19cf41171ecb';
+import {isStair,walls,roofs,roofColors,openings,grounds,items} from './nest-data.js?v=19cf41171ecb';
+import {storey,wallHigh,thick,cell,edge,between,roomsOf,holesOf,lotOf,isDoor,groundAt,kindAt,roofCells,lidded,covers,stairStep} from './nest-rules.js?v=19cf41171ecb';
+import {skinMaterial,seeThrough,tallPaper,texture} from './nest-skins.js?v=19cf41171ecb';
+import {seamless} from './nest-basins.js?v=19cf41171ecb';
+import {hasSkyline,isPalace,manorEmber,manorShine,manorTiles,skyline} from './nest-towers.js?v=19cf41171ecb';
+import {bodyOf} from './nest-motion.js?v=19cf41171ecb';
+import {dress} from './nest-paint.js?v=19cf41171ecb';
+import {growRim} from './nest-rim.js?v=19cf41171ecb';
+import {growTerraces} from './nest-terraces.js?v=19cf41171ecb';
+import {frontsOf,gapOf} from './nest-fronts.js?v=19cf41171ecb';
 // Turns a plan into walls, floors, a roof and the island below it.
 // The top of a wall that is cut low is darker than snow and white tiles behind it.
 const cutTop=0xd3bfa3,half=thick/2,trim=0xfbf8f1,tau=Math.PI*2,lowHigh=.3;
@@ -181,8 +181,10 @@ export function buildWalls(home,f,rooms,{tall,paint,low}){
   const from=!along[0]&&cross[0].length?-half:0,to=1+(!along[1]&&cross[1].length?half:0);
   // Place one metre of wall: u along it, y up, s towards side b.
   const spot=(u,y,s)=>d?[x+s,y,z+u]:[x+u,y,z+s];
+  // Older saves can have glass on just one side. Leave their inventories intact.
+  const pane=seeThrough('w'+w.a)?w.a:seeThrough('w'+w.b)?w.b:null;
   for(const s of [-1,1]){
-   const key='w'+(s<0?w.a:w.b),q=face(form,from,to,high),sheet=all.of(key),base=sheet.pos.length/3,n=d?[s,0,0]:[0,0,s],tallOne=tallPaper(key),run=d?z:x;
+   const key='w'+(pane??(s<0?w.a:w.b)),q=face(form,from,to,high),sheet=all.of(key),base=sheet.pos.length/3,n=d?[s,0,0]:[0,0,s],tallOne=tallPaper(key),run=d?z:x;
    for(const [u,y] of q.points){sheet.pos.push(...spot(u,y,s*half));sheet.nor.push(...n);sheet.uv.push((run+u)*(d?-s:s)/2,tallOne?y/wallHigh:y/2)}
    const flip=(s>0)===!!d;
    for(let i=0;i<q.idx.length;i+=3)sheet.idx.push(base+q.idx[i],base+q.idx[i+(flip?2:1)],base+q.idx[i+(flip?1:2)])
@@ -194,12 +196,12 @@ export function buildWalls(home,f,rooms,{tall,paint,low}){
    const u=i?to:from,s=i?1:-1,a=spot(u,0,s*half*(d?1:-1)),b=spot(u,0,-s*half*(d?1:-1)),n=d?[0,0,s]:[s,0,0];
    all.of('w1').quad(a,b,[b[0],high,b[2]],[a[0],high,a[2]],n,[0,0,.06,0,.06,high/2,0,high/2])
   }
-  const mid=(from+to)/2,len=to-from,ry=d?-Math.PI/2:0,cap=walls[w.b].cap||walls[w.a].cap,clear=seeThrough('w'+w.a);
+  const mid=(from+to)/2,len=to-from,ry=d?-Math.PI/2:0,cap=walls[pane??w.b].cap||walls[w.a].cap,clear=pane!==null;
   k.at(x,0,z,{ry},()=>{
    if(!(form&&opened(form)&&!up))k.box(mid,high-.012,0,len,.035,thick+.012,cap||(up?trim:cutTop),.008);
    else for(const [a,b] of [[from,.07],[.93,to]])k.box((a+b)/2,high-.012,0,b-a,.035,thick+.012,cap||cutTop,.008);
    for(const s of [-1,1]){
-    const cx=d?(s<0?x:x-1):x,cz=d?z:(s<0?z-1:z),indoor=inside(cx,cz),own=walls[s<0?w.a:w.b].cap,band=!indoor&&!own&&!clear,h=clear?.06:indoor?.1:band?.2:.16,deep=indoor?.022:band&&f?.06:band?.045:.035,c=own||(indoor||f?trim:0xb9a78f),side=d?-s:s;
+    const cx=d?(s<0?x:x-1):x,cz=d?z:(s<0?z-1:z),indoor=inside(cx,cz),own=walls[pane??(s<0?w.a:w.b)].cap,band=!indoor&&!own&&!clear,h=clear?.06:indoor?.1:band?.2:.16,deep=indoor?.022:band&&f?.06:band?.045:.035,c=own||(indoor||f?trim:0xb9a78f),side=d?-s:s;
     for(const [a,b] of form&&opened(form)?[[from,.05],[.95,to]]:[[from,to]])if(b-a>.01)k.box((a+b)/2,0,(d?-side:side)*(half+deep/2),b-a,h,deep,c,.008);
     if(up&&indoor)k.box(mid,wallHigh-.07,(d?-side:side)*(half+.014),len,clear?.03:.055,.028,own||trim,.01)
    }
@@ -739,7 +741,7 @@ export function dayPicture(home,rows,box,rooms){
  for(let f=0;f<rows;f++){
   const at=screens(home.floors[f].walls);
   for(const w of home.floors[f].walls.values()){
-   const form=w.o?openings[w.o]:null,pane=seeThrough('w'+w.a)&&seeThrough('w'+w.b),here=inside(f,w.x,w.z),there=inside(f,w.x-(w.d?1:0),w.z-(w.d?0:1));
+   const form=w.o?openings[w.o]:null,pane=seeThrough('w'+w.a)||seeThrough('w'+w.b),here=inside(f,w.x,w.z),there=inside(f,w.x-(w.d?1:0),w.z-(w.d?0:1));
    if(!form&&!pane||here===there)continue;
    const s=here?1:-1,much=pane?.95:form.door&&!wideOpen[form.form]?.4:wideOpen[form.form]||.95,mx=w.x+(w.d?0:.5),mz=w.z+(w.d?.5:0),R=5;
    for(let j=Math.max(0,Math.floor((mz-R-box.z)*dense));j<Math.min(D,(mz+R-box.z)*dense);j++)for(let i=Math.max(0,Math.floor((mx-R-box.x)*dense));i<Math.min(W,(mx+R-box.x)*dense);i++){

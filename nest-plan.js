@@ -1,6 +1,6 @@
-import {skins,levels,maxFloors} from './nest-data.js?v=9c9bab9670b2';
-import {encodePath} from './nest-paths.js?v=9c9bab9670b2';
-import {frontAt,frontsOf} from './nest-fronts.js?v=9c9bab9670b2';
+import {glassWall,skins,levels,maxFloors} from './nest-data.js?v=19cf41171ecb';
+import {encodePath} from './nest-paths.js?v=19cf41171ecb';
+import {frontAt,frontsOf} from './nest-fronts.js?v=19cf41171ecb';
 // How a plan of Tổ Ấm is written down: walls, floors and pieces, and how often each
 // finish is used. nest-rules.js and nest-manors.js both stand on this file, and it
 // needs neither of them.
@@ -55,7 +55,7 @@ export function usedIn(plan){
  const n={},add=(k,id)=>{if(Number.isInteger(id))n[k+id]=(n[k+id]||0)+1},rows=v=>Array.isArray(v)?v:[];
  for(const q of rows(plan?.f)){
   const w=rows(q?.w),t=rows(q?.t);
-  for(let i=0;i+5<w.length;i+=6){add('w',w[i+3]);add('w',w[i+4]);if(w[i+5])add('o',w[i+5])}
+  for(let i=0;i+5<w.length;i+=6){add('w',w[i+3]);if(w[i+3]!==w[i+4]||!glassWall(w[i+3]))add('w',w[i+4]);if(w[i+5])add('o',w[i+5])}
   for(let i=0;i+2<t.length;i+=3)add('f',t[i+2])
  }
  return n
