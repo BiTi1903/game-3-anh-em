@@ -2,7 +2,7 @@
 
 Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm nhà bạn.
 
-Đối chiếu tới commit `a932448`.
+Đối chiếu tới commit `ad98db0`.
 
 ## Luồng chính
 - Khi mua mẫu sân hoặc nhà cần hai lần chạm, nút giữ thời điểm hỏi trong `data-sure-at`. `nest-taps.js` bỏ lượt xác nhận dưới 350 ms trước khi khóa từng giao dịch. Nút mua tiệc và Tele mang mã lựa chọn riêng. Sân đủ đồ vẫn dựng được ngay.
