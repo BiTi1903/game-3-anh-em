@@ -11,6 +11,7 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 - **Mái lớn nhẹ hơn**: viền mái là một khối dài thay vì từng khúc 25 cm (`mould` trong `nest-tower-parts.js`).
 - **Đồ mẫu cho app** (`nest-lux.js`): dựng lại xe mui trần thân cong, đài phun nước có men ngọc và đèn dưới nước. Sofa, cầu thang, đèn, hoa anh đào, thảm đã có bản riêng từ trước, xem lại và giữ nguyên.
 - Ảnh mẫu nhà, mái cửa và ba nhà khởi đầu trong cửa hàng chụp lại theo hình mới. Không đổi giá, mốc mở, đồ hay dữ liệu lưu.
+- **Mái hiên cửa chính nhà cấp cao** (`porch()` trong `nest-eaves.js`): bảy mẫu nhà lớn (kính, cổ tích, pha lê, hoàng cung, ngân hà, Long Cung, Phượng Hoàng) có mái hiên riêng theo dáng nhà, huy hiệu, đèn treo và cờ lụa. Treo cao, không chạm đất nên không vướng đồ. Thêm khoảng 4.000 tam giác. Làm sau bảng đo và sau đợt kiểm thử, mới xem bằng hình ở cấp 5, 7, 8, 9, 10, 11, 12, 15, chưa chạy kiểm thử theo ý chủ game.
 - **Đo trên Chromium không card đồ họa, trước và sau:**
 
   | | Trước | Sau |

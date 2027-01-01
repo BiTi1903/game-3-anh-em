@@ -302,7 +302,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-drifters.js` | Cá đuối và sứa giữa trời sao trên máy có chip đồ họa | `rays` `jellies` |
 | `public/nest-drums.js` | Chín mặt trống và chũm chọe trên màn gõ: chỗ đặt, phím bấm, chạm trúng món nào, cách vẽ | `pads` `padFor` `kitOn` `padAt` `drawPad` |
 | `public/nest-dusk.js` | Nhà tắt hết đèn: đếm đèn, tắt phần sáng gắn liền nhà và sân, đèn rọi tháp | `lampsOf` `lightsOf` `isDark` `dimmed` `flood` |
-| `public/nest-eaves.js` | Trang trí mặt ngoài nhà: diềm mái, ngói nóc, cửa sổ mái, mái hiên, chân tường, bồn hoa, đèn cửa | `lantern` `dressRoof` `dressWalls` |
+| `public/nest-eaves.js` | Trang trí mặt ngoài nhà: diềm mái, ngói nóc, cửa sổ mái, mái hiên, chân tường, bồn hoa, đèn cửa, `porch()` là mái hiên của nhà cấp cao | `lantern` `dressRoof` `dressWalls` |
 | `public/nest-emblem.js` | Hình nhỏ của bốn mùa: hoa đào, hướng dương, lá phong, người tuyết | `emblem` |
 | `public/nest-ensemble.js` | Bạn cùng nhà nghe nhau đàn: gom nốt gửi đi, phát lại nốt nhận được | `nestEnsemble` |
 | `public/nest-falls.js` | Thác nước chảy quanh mép đảo, ban đêm là ánh sao. Springs well up along the rim of every island and fall into the sky: water with a | `falls` |

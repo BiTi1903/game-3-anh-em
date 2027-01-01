@@ -124,10 +124,54 @@ function doorsOf(home,f,inside,open){
  for(const w of list){const q=out.at(-1);if(q&&q.z===w.z&&q.x+q.n/2===w.x){q.n++;q.x+=.5}else out.push({x:w.x+.5,z:w.z,n:1,o:w.o})}
  return out
 }
+// ---- The porch of a grand home -------------------------------------------------------
+// A roof on two curved arms, in the shape of its house, with its sign above the door. It
+// hangs high enough to walk below and never touches the ground, where things may stand.
+// body: the roof, edge: its front, sign: the field behind the sign.
+const porches={
+ royal:{body:[0x3f6fc4,'satin'],edge:[0xfbf3e4,'satin'],sign:[0x2f58a8,'satin'],up:.78,form:'peak'},
+ crystal:{body:[0x8fb4f2,'gloss'],edge:[0xeaf6ff,'satin'],sign:[0xb9a2ff,'soft'],up:1.05,form:'point'},
+ astral:{body:[0x2f3486,'gloss'],edge:[0xaeb9ee,'satin'],sign:[0x1d2058,'satin'],up:.9,form:'round'},
+ sea:{body:[0x37b3ad,'pearl'],edge:[0xf4ecff,'pearl'],sign:[0xffd3df,'pearl'],up:.86,form:'shell'},
+ phoenix:{body:[0xd9532c,'satin'],edge:[0xe2b45c,'gilt'],sign:[0xb8322a,'satin'],up:.5,form:'wing'},
+ fairy:{body:[0xff9fc0,'satin'],edge:[0xfff1e0,'satin'],sign:[0xffd6e6,'satin'],up:.84,form:'round'},
+ sky:{body:[0xc98a4b,'wood'],edge:[0xf6e7cb,'satin'],sign:[0xbfe6ff,'soft'],up:.42,form:'wing'}
+};
+const rise={
+ peak:u=>1-Math.abs(u),point:u=>1-Math.abs(u)**1.45,round:u=>Math.sqrt(Math.max(0,1-u*u)),
+ shell:u=>Math.sqrt(Math.max(0,1-u*u))*(1+.07*Math.abs(Math.cos(u*Math.PI*3.5))),
+ wing:u=>1-.95*Math.sin(Math.min(1,Math.abs(u)*1.15)*Math.PI/2)+.5*Math.max(0,Math.abs(u)-.72)
+};
+function porch(k,look,a,low){
+ const t=porches[look],n=t.form==='peak'?2:low?10:18,y=2.3,deep=1.02,up=t.up*Math.min(1.15,.72+a*.3);
+ const line=(w,h,lift)=>Array.from({length:n+1},(_,i)=>{const u=i/n*2-1;return [u*w,lift+rise[t.form](u)*h]});
+ const band=(w,h,thick,z,d,c,r)=>k.slab(0,y,z,[...line(w,h+thick,0),...line(w-thick*1.15,h,-.03).reverse()],1,1,d,c,r);
+ band(a+.1,up,.13,0,deep,t.body,0);band(a+.16,up+.02,.17,deep,.1,t.edge,.02);
+ // The field behind the sign closes the front, a light line follows its foot.
+ k.slab(0,y,deep-.1,line(a-.04,up-.01,-.02),1,1,.05,t.sign,0);k.box(0,y-.14,deep-.06,a*2+.1,.15,.16,t.edge,.025);k.box(0,y-.1,deep+.025,a*2-.06,.03,.02,lamp,.004);
+ const mid=y+up*.44,r=up*.27;
+ if(look==='astral'){k.hoop(0,mid,deep,r*1.25,.03,gilt,{s:low?12:24});k.hoop(0,mid,deep+.01,r*.82,.016,gilt,{s:low?12:20})}
+ if(look==='royal'||look==='sky'){k.hoop(0,mid,deep,r*1.15,.035,gilt,{s:low?12:22});if(!low)for(const s of [-1,1])for(let i=0;i<3;i++)k.ball(s*(r*1.5+i*.15),mid-.06-i*.045,deep,.07-i*.012,.045,.03,gilt,7)}
+ if(look==='crystal')for(const [q,h] of [[0,.62],[-.2,.4],[.2,.4]])k.lathe(q,y+up*(1-Math.abs(q)*.5)+.06,deep+.05,[[.05,0],[.085,h*.3],[.07,h*.68],[0,h]],[q?0xd9c2ff:0xbfe9ff,'gem'],6);
+ if(look==='sea'){for(let i=0;i<(low?5:9);i++){const v=(i+.5)/(low?5:9)*Math.PI;k.rod(0,y+.04,deep,Math.cos(v)*(a-.16),y+Math.sin(v)*(up-.1),deep,.02,t.edge,{s:5})}k.ball(0,y+.14,deep+.08,.17,.17,.17,[0xfff4ee,'pearl'],14)}
+ else if(look==='fairy')k.slab(0,mid-.03,deep-.03,[[0,-.5],[.46,.02],[.44,.34],[.22,.44],[0,.26],[-.22,.44],[-.44,.34],[-.46,.02]],r*1.9,r*1.9,.06,[0xff7fae,'satin'],.015);
+ else star(k,0,mid,deep-.02,r*1.7,[0xffdf9e,'glow']);
+ if(look==='phoenix'||look==='royal'||look==='astral')k.ball(0,y+up+.24,deep+.04,.09,.12,.09,gilt,low?8:12);
+ for(const s of [-1,1]){
+  const x=s*(a-.05);
+  k.tube([[x,1.32,.02],[x,1.5,.26],[x,1.86,.62],[x,2.17,deep-.12]],.05,t.edge,{steps:low?5:10,s:low?5:8});k.ball(x,1.3,.05,.085,.085,.07,gilt,9);k.ball(s*(a+.1),y-.06,deep+.05,.085,.085,.085,gilt,9);
+  lantern(k,x,y-.15,deep-.04,1.25,gilt);
+  // A banner of silk with the star of the islands, for the two houses of a court.
+  if(look==='phoenix'||look==='royal'){const bx=s*(a+.2),c=look==='royal'?[0x2f58a8,'satin']:[0xc4372c,'satin'];k.rod(bx-.19,2.16,.1,bx+.19,2.16,.1,.022,gilt,{s:6});k.slab(bx,.86,.06,[[-.16,1.3],[.16,1.3],[.16,.12],[0,0],[-.16,.12]],1,1,.03,c,.006);k.box(bx,2.02,.098,.33,.05,.012,gilt,.003);star(k,bx,1.56,.085,.24,gilt)}
+ }
+}
 // ---- The walls ---------------------------------------------------------------------
 const sills={window:.92,shutter:.92,wide:.62,archwin:.72};
 export function dressWalls({k,home,f,level,inside,tall,low}){
  const t=woods[themeOf(home)],at=home.floors[f].walls,corners=new Map(),next=home.floors[f+1],above=(x,z)=>!!next?.tiles.has(cell(x,z)),plain=!!t.board&&!grand(home),look=grand(home)?roofs[home.roof[0]].look:'';
+ // The front doors of a grand home open under a porch of their own.
+ const proud=new Set(),free=(x,z)=>!inside(Math.floor(x),Math.floor(z))&&!above(Math.floor(x),Math.floor(z));
+ if(look&&!f)for(const q of doorsOf(home,f,inside,free)){if(q.n>3)continue;for(let i=0;i<q.n;i++)proud.add((q.x-q.n/2+i)+' '+q.z+' 0');k.at(q.x,0,q.z+half,{},()=>porch(k,look,q.n/2+.42,low))}
  const meet=(x,z,d,o)=>{const key=x+' '+z,q=corners.get(key)||{x,z,d:0,dx:0,dz:0};q.d|=d?2:1;d?q.dx=o:q.dz=o;corners.set(key,q)};
  for(const w of at.values()){
   const {x,z,d,o}=w,a=inside(d?x-1:x,d?z:z-1),b=inside(x,z);if(a===b||!tall(w))continue;
@@ -141,9 +185,7 @@ export function dressWalls({k,home,f,level,inside,tall,low}){
     else if(!door&&!arch)for(const s of low?[0]:[-.25,.25]){const n=(x*7+z*13+(s>0?5:0)+300)%5;k.box(s,-.04,half+.045,low?1:.485,.27+.025*(n%3),.1,[shade(t.stone,(n-2)*.045)],.03)}
     else{k.box(0,-.05,half+.24,1.14,.085,.46,[shade(t.stone,.12)],.03);k.box(0,-.05,half+.6,.9,.055,.34,[shade(t.stone,.03)],.025);
      // Light in the steps shows the way home, and a lamp hangs on each side of a proud door.
-     if(look){k.box(0,.022,half+.465,1.0,.012,.025,lamp,.003);for(const s of [-1,1]){k.box(s*.74,1.62,half+.03,.1,.34,.05,t.beam,.014);k.rod(s*.74,1.9,half+.04,s*.74,1.9,half+.19,.016,gilt,{s:5});lantern(k,s*.74,1.9,half+.18,.9,gilt)}}
-     // Silk in the red of the house frames the door of the phoenix.
-     if(look==='phoenix')for(const s of [-1,1])for(let i=0;i<3;i++)k.pad(s*(.53+i*.055),.55+.16*i,half+.075+.02*(i%2),.075,1.65-.16*i,.05,[i===1?0xf0b858:0xc4372c,'satin'],.5,8)}
+     if(look){k.box(0,.022,half+.465,1.0,.012,.025,lamp,.003);if(!proud.has(x+' '+z+' '+d))for(const s of [-1,1]){k.box(s*.74,1.62,half+.03,.1,.34,.05,t.beam,.014);k.rod(s*.74,1.9,half+.04,s*.74,1.9,half+.19,.016,gilt,{s:5});lantern(k,s*.74,1.9,half+.18,.9,gilt)}}}
    }else k.box(0,-.08,half+.05,1.02,.15,.12,t.beam,.02);
    // Flat columns set the beat of a royal front, fins of warm wood that of a glass one.
    if(look==='royal'&&!form&&(x+z)%2===0){k.box(-.5,.2,half+.05,.2,wallHigh-.34,.09,t.beam,.02);k.box(-.5,.0,half+.06,.27,.3,.12,[shade(t.stone,.1)],.02);k.box(-.5,wallHigh-.22,half+.06,.27,.14,.13,gilt,.016)}
