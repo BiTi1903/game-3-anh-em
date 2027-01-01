@@ -93,3 +93,7 @@
  .nativeUi body #modal.nativeDress .mirror{width:53%;height:100%}
  .nativeUi body #modal.nativeDress .mirror canvas{width:94%;top:calc(env(safe-area-inset-top) + 30px);height:calc(100% - env(safe-area-inset-top) - 30px)}
 }
+/* A window that Unity puts up (unity-window.js): the page's own keeps its place, unseen. */
+.nativeUi body dialog.nativeWindow{background:none!important;border-color:transparent!important;box-shadow:none!important;transform:none;animation:none;opacity:1;filter:none}
+.nativeUi dialog.nativeWindow::backdrop{background:none!important;backdrop-filter:none!important}
+.nativeUi dialog.nativeWindow>:not(#unitySheet){opacity:0!important}

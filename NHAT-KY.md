@@ -2,6 +2,11 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 01/01/2027 · App Unity: giao diện do Unity tự dựng (pull request #209, đang mở)
+
+- Loading, Sảnh, Đăng nhập, Tạo nhân vật, Thời trang và Tổ Ấm trong app vẽ bằng UI Toolkit của Unity: nút có gờ nổi, thẻ sáng trên kính tím, chữ sắc, danh sách kéo mượt và chỉ dựng phần đang thấy. Bản web giữ nguyên, luật chơi và dữ liệu không đổi.
+- Chưa kiểm tra: điện thoại Android thật, số khung hình mỗi giây, chơi hai máy. Các cửa sổ khác ở Sảnh, ba đảo và Sảnh Danh Vọng vẫn là giao diện cũ.
+
 ## 01/01/2027 · Sửa lỗi và chữ từ loading tới Tổ Ấm (pull request đang mở)
 
 - App Unity hết nhắc tới trò chơi không có: Cách chơi, Cài đặt, Hồ sơ, Tạp hóa, Lộ trình, Xếp hạng, bước giới thiệu và nút Tay bếp. Hồ sơ trong app hiện cấp nhà, số Pet, số cá, số bạn.

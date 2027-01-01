@@ -68,9 +68,11 @@ Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng
 | `public/unity-dress.js` | Gửi nội dung Thời trang cho app Unity và bấm hộ nút thật của `doll.js` | `nativeDress` |
 | `public/unity-gate.js` | Gửi nội dung màn đăng nhập, tạo nhân vật cho app Unity và bấm hộ nút thật | `nativeGate` |
 | `public/unity-lobby.js` | Gửi nội dung sảnh cho màn sảnh của app Unity và bấm hộ nút thật | `nativeLobby` |
-| `public/unity-nest.js` | Đọc từng phần của trang Tổ Ấm bằng `unity/page/mirror.js` rồi gửi cho `Mirror.cs` dựng lại, chuyển nút bấm và thanh cuộn về trang | `nativeNest` |
-| `public/unity-ui.js` | Nối trang với các màn hình do Unity tự dựng (`unity/Assets/Ui`): gửi dữ liệu, nhận nút bấm, đặt tấm giao diện đúng lớp | `native` `screen` `rows` `laySheet` `held` `whenFree` `holdSheet` `cover` `putAt` `snap` `sign` |
+| `public/unity-mirror.js` | Theo dõi một phần của trang, gửi phần đổi cho `Mirror.cs`, chuyển nút, thanh cuộn, thanh trượt về trang | `mirrorOf` |
+| `public/unity-nest.js` | Các phần của trang Tổ Ấm mà Unity dựng và lúc nào trả ngón tay cho trang | `nativeNest` |
+| `public/unity-ui.js` | Nối trang với các màn hình do Unity tự dựng (`unity/Assets/Ui`): gửi dữ liệu, nhận nút bấm, đặt tấm giao diện đúng lớp | `native` `screen` `rows` `laySheet` `lendSheet` `held` `whenFree` `holdSheet` `cover` `putAt` `snap` `sign` |
 | `public/unity-view.js` ~500 | Trong app Unity, thay chỗ của WebGL: gửi cảnh một lần rồi chỉ gửi phần thay đổi. Xem `unity/THIET-KE.md` | `parts` `language` `Message` `sceneWords` `words` `programOf` `countLights` `unityRenderer` `unityPort` `printer` `shine` |
+| `public/unity-window.js` | Cửa sổ trên cùng ở Sảnh, Thời trang, Tổ Ấm do Unity dựng, trừ cửa sổ có cảnh 3D hoặc phim | `nativeWindows` |
 | `scripts/pack-assets.mjs` | Ghi `asset-list.json` |  |
 | `scripts/pack-models.mjs` | Dựng sẵn mẫu lúc build |  |
 | `scripts/check-assets.mjs` | Trình duyệt: tải lần đầu và cập nhật |  |

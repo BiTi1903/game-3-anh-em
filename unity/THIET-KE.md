@@ -12,6 +12,16 @@ Viết lại Tổ Ấm bằng C# là viết lại khoảng 170 tệp, và từ �
 4. **Unity** ở luồng chính: vẽ nhà 3D theo tin của `public/unity-view.js`, rồi ghép 3D và các ô theo đúng thứ tự trước sau của trang. Màn hình đứng yên thì không vẽ lại. Khi mở nhà lớn (khoảng 80 MB tin), luật chơi dừng chờ phần vẽ như trong trình duyệt, để màn tải chỉ đóng khi nhà đã vẽ xong (`Tell` trong `App.cs`).
 5. **Loa**: `sound.js` đứng vào chỗ của Web Audio, `Band.cs` trộn tiếng trong luồng âm thanh của Unity.
 
+## Giao diện do Unity dựng
+Chủ game (01/01/2027): bỏ giao diện trang web trong app, chuyển hẳn sang giao diện gốc của Unity. Luật chơi, dữ liệu và bản web giữ nguyên.
+
+- `Assets/Ui/Ui.cs` giữ một tấm UI Toolkit lớn bằng màn hình. `App.cs` đặt tấm đó đúng lớp của thẻ `<canvas id="unitySheet">` trong trang, trên cảnh 3D và dưới cửa sổ của trang. Ngón tay chạm phải nút của Unity thì Unity nhận, chạm chỗ trống thì đi tiếp vào trang.
+- Hai cách làm một màn hình. **Dựng riêng**: Loading, Sảnh, Đăng nhập, Tạo nhân vật, Thời trang có bố cục viết trong C#, trang chỉ gửi dữ liệu. **Dựng theo trang**: Tổ Ấm có hơn 40 bảng nên `unity/page/mirror.js` đọc chỗ đứng và vai trò của từng phần (nền, chữ, ký hiệu, ảnh, danh sách), `Mirror.cs` dựng lại bằng vật liệu trong `Skin.cs`. Thêm nút hay bảng mới ở bản web thì app tự có.
+- Nút thật của trang vẫn nằm đúng chỗ nhưng trong suốt, vì hướng dẫn và luật chơi cần chúng. Bấm nút Unity là bấm nút thật. Khi có cửa sổ hay hướng dẫn của trang nằm trên, `cover(true)` trả ngón tay lại cho trang.
+- Màu chữ trong `Mirror.cs` chọn theo nền mới, chỉ giữ ý của màu cũ (chữ thường, chữ mờ, xanh, đỏ, vàng). Nền và nút không lấy màu từ CSS.
+- Danh sách dài chỉ dựng phần gần mắt. Phần không đổi được giữ lại, nên chọn một thẻ không dựng lại cả kệ.
+- Chụp nhanh các màn này: commit có `[look ui]`, khoảng 10 phút, các bước `ui-*` trong `look.mjs`.
+
 ## Giữ cho mượt
 - Một cú chạm đổi `:active` của mọi thẻ cha. `style.js` nhớ mỗi luật CSS nhìn vào đâu (`spots`), nên chỉ tính lại phần tử mà một luật có thể nói khác đi. Thêm loại bộ chọn mới thì phải khai báo ở đó, nếu không kiểu dáng sẽ cũ.
 - Không dùng `OnDemandRendering` và không đổi `targetFrameRate` giữa chừng: Unity trên Android đứng lại mỗi lần đổi. Màn hình không có gì mới thì chép lại hình cũ.

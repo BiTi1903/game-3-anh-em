@@ -79,7 +79,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 
 ### [Hiệu suất và tài nguyên](docs/modules/performance.md)
 Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng hình, tải và giữ tài nguyên.
-`after-paint.js`, `asset-list.js`, `asset-panel.js`, `asset-release.js`, `asset-store.js`, `assets.css`, `calm.js`, `frame-budget.js`, `frame-meter.js`, `mesh-batch.js`, `mesh-lod.js`, `model-pack.js`, `model-store.js`, `picture.js`, `preview-queue.js`, `preview-worker.js`, `render-idle.js`, `render.js` ~500, `scene-surface.js`, `steps.js`, `sw.js`, `unity-dress.js`, `unity-gate.js`, `unity-lobby.js`, `unity-nest.js`, `unity-ui.js`, `unity-view.js` ~500, `scripts/pack-assets.mjs`, `scripts/pack-models.mjs`
+`after-paint.js`, `asset-list.js`, `asset-panel.js`, `asset-release.js`, `asset-store.js`, `assets.css`, `calm.js`, `frame-budget.js`, `frame-meter.js`, `mesh-batch.js`, `mesh-lod.js`, `model-pack.js`, `model-store.js`, `picture.js`, `preview-queue.js`, `preview-worker.js`, `render-idle.js`, `render.js` ~500, `scene-surface.js`, `steps.js`, `sw.js`, `unity-dress.js`, `unity-gate.js`, `unity-lobby.js`, `unity-mirror.js`, `unity-nest.js`, `unity-ui.js`, `unity-view.js` ~500, `unity-window.js`, `scripts/pack-assets.mjs`, `scripts/pack-models.mjs`
 
 ### [Đảo Pet](docs/modules/pet.md)
 42 loài Pet trên bốn đảo 3D: ấp trứng, chăm sóc, ca làm, thám hiểm, xây đảo và mọi mẫu Pet.

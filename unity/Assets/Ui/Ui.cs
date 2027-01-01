@@ -41,7 +41,7 @@ public sealed class Ui
         const BindingFlags any = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance; Type t = typeof(UIDocument).Assembly.GetType("UnityEngine.UIElements.UIElementsRuntimeUtility"); T Of<T>(string n) where T : Delegate => (T)Delegate.CreateDelegate(typeof(T), t.GetMethod(n, any));
         update = Of<Action>("UpdatePanels"); render = Of<Action>("RenderOffscreenPanels"); repaint = Of<Action<bool>>("RepaintPanels"); Of<Action>("DisableRenderingAndInputCallbacks")(); Of<Action<UnityEngine.Object>>("RegisterEventSystem")(host); // fingers come from App
         dirty = (Func<bool>)Delegate.CreateDelegate(typeof(Func<bool>), panel, FindGetter(panel.GetType(), "isDirty")); fit = (Action)Delegate.CreateDelegate(typeof(Action), set, typeof(PanelSettings).GetMethod("ApplyPanelSettings", any)); fit();
-        Add("lobby", new Lobby()); Add("creator", new Creator()); Add("gate", new Gate()); Add("dress", new Dress()); Add("nest", new Mirror()); Add("loading", new Loading());
+        Add("lobby", new Lobby()); Add("creator", new Creator()); Add("gate", new Gate()); Add("dress", new Dress()); Add("nest", new Mirror()); Add("window", new Mirror()); Add("loading", new Loading());
     }
     static MethodInfo FindGetter(Type t, string n) { for (; t != null; t = t.BaseType) { PropertyInfo p = t.GetProperty(n, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly); if (p != null) return p.GetGetMethod(true); } throw new MissingMemberException(n); }
     void Add(string name, Face f) { f.ui = this; f.name = name; faces[name] = f; f.root.At(0, 0, 0, 0); f.root.Shows(false); tree.Add(f.root); }
@@ -107,12 +107,12 @@ public sealed class Ui
     /** A finger at a place of the page. False: it is not meant for these screens. */
     public bool Finger(int what, int who, float x, float y)
     {
-        var at = new Vector2(x, y); if (what == 1) { if (covered || !Any() || !Mine(panel.Pick(at))) return false; } else if (!held.ContainsKey(who)) return false;
+        var at = new Vector2(x, y); if (what == 1) { if (covered && !faces["window"].open || !Any() || !Mine(panel.Pick(at))) return false; } else if (!held.ContainsKey(who)) return false;
         Vector2 was = held.TryGetValue(who, out Vector2 q) ? q : at;
         var t = new Touch { fingerId = who % 20, position = at, rawPosition = at, deltaPosition = at - was, deltaTime = Time.unscaledDeltaTime, tapCount = 1, pressure = 1, maximumPossiblePressure = 1, type = TouchType.Direct, phase = what == 1 ? TouchPhase.Began : what == 2 ? TouchPhase.Moved : what == 3 ? TouchPhase.Ended : TouchPhase.Canceled };
         using (EventBase e = what == 1 ? PointerDownEvent.GetPooled(t) : what == 2 ? PointerMoveEvent.GetPooled(t) : what == 3 ? PointerUpEvent.GetPooled(t) : (EventBase)PointerCancelEvent.GetPooled(t)) tree.SendEvent(e);
         if (what < 3) held[who] = at; else held.Remove(who); return true;
     }
-    bool Mine(VisualElement e) { for (; e != null; e = e.hierarchy.parent) foreach (Face f in faces.Values) if (f.root == e) return f.open; return false; }
+    bool Mine(VisualElement e) { for (; e != null; e = e.hierarchy.parent) foreach (Face f in faces.Values) if (f.root == e) return f.open && (f.name == "window" || !faces["window"].open); return false; }
     public void Close() { Painter.Toss(host); Painter.Toss(set); if (sheet != null) { sheet.Release(); Painter.Toss(sheet); sheet = null; } }
 }

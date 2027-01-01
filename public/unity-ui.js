@@ -21,12 +21,14 @@ export function screen(name,{press=()=>{},placed=()=>{}}={}){
 }
 /** What Unity needs to put up a part of the page itself, see unity/page/mirror.js. */
 export const rows=(el,hud,place)=>door.rows(el,hud,place),partOf=name=>door.part(name),ageOf=canvas=>door.age(canvas);
-let sheet;
-/** Lays the sheet into a part of the page: what comes after it there lies above it. */
+let sheet,home=null,lent=null;
+/** Lays the sheet into a part of the page: what comes after it there lies above it. Says whether it lay elsewhere. */
 export function laySheet(into){
  if(!sheet){sheet=document.createElement('canvas');sheet.id='unitySheet';sheet.setAttribute('aria-hidden','true');sheet.view=sheetView}
- if(sheet.parentNode!==into)into.append(sheet)
+ home=into;const to=lent||into;if(sheet.parentNode===to)return false;to.append(sheet);return true
 }
+/** A window takes the sheet up to itself, with everything on it, and gives it back with null. */
+export function lendSheet(window){lent=window;const to=lent||home;if(to)laySheet(home||to);return true}
 // A screen over the lobby keeps the sheet to itself until it goes.
 const holders=new Set(),waiting=[];
 export const held=()=>holders.size>0;

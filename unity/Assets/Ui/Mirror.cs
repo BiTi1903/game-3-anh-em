@@ -30,10 +30,10 @@ public sealed class Mirror : Ui.Face
             {
                 regions[name] = r = new Region { box = new VisualElement { pickingMode = PickingMode.Ignore }, all = new Part { pickingMode = PickingMode.Ignore }, z = (int)N(q[1]), from = q[2] };
                 int at = 0; foreach (Region o in regions.Values) if (o != r && o.z < r.z) at = Mathf.Max(at, root.IndexOf(o.box) + 1);
-                if (kind == "v") { r.veil = new VisualElement { name = "veil" }; r.veil.At(0, 0, 0, 0); r.veil.style.backgroundColor = new Color(.05f, .03f, .16f, .62f); r.veil.AddToClassList("slip"); r.veil.AddManipulator(new Clickable(() => Say("veil"))); root.Insert(at, r.box); r.box.At(0, 0, 0, 0); r.box.Add(r.veil); } else root.Insert(at, r.box);
+                if (kind == "v" || kind == "w") { r.veil = new VisualElement { name = "veil" }; r.veil.At(0, 0, 0, 0); r.veil.style.backgroundColor = new Color(.05f, .03f, .16f, .62f); r.veil.AddToClassList("slip"); if (kind == "v") r.veil.AddManipulator(new Clickable(() => Say("veil"))); else r.veil.pickingMode = PickingMode.Ignore; root.Insert(at, r.box); r.box.At(0, 0, 0, 0); r.box.Add(r.veil); } else root.Insert(at, r.box);
                 r.box.Add(r.all); r.all.AddToClassList("slip"); if (r.from != "pop") r.all.AddToClassList(r.from); VisualElement a = r.all, v = r.veil; a.schedule.Execute(() => { a.AddToClassList("now"); v?.AddToClassList("now"); }).StartingIn(30);
             }
-            bool low = (kind == "v" || kind == "g" || kind == "d" && W > H) && y + H > h - 3; float more = low ? 26 : 0; r.all.At(x, y, w: W, h: H + more);
+            bool low = (kind == "v" || kind == "w" || kind == "g" || kind == "d" && W > H) && y + H > h - 3; float more = low ? 26 : 0; r.all.At(x, y, w: W, h: H + more);
             if (r.look != q[4] + q[5] + low) { r.look = q[4] + q[5] + low; r.all.Q("coat")?.RemoveFromHierarchy(); if (coat && kind != "h") { VisualElement c = Skin.Under(r.all, kind == "n" ? Skin.Pill : Skin.Cut(Skin.Glass, kind == "d" ? 20 : Mathf.Clamp(N(q[5]), 14, 24))); c.name = "coat"; r.all.pickingMode = kind == "n" ? PickingMode.Ignore : PickingMode.Position; } }
             if (r.all.inside == null) { r.all.inside = new VisualElement { pickingMode = PickingMode.Ignore }; r.all.inside.At(0, 0, 0, 0); r.all.Add(r.all.inside); }
             if (cut >= 0) Sync(r.all.inside, Read(one, cut + 1), false);
@@ -58,7 +58,7 @@ public sealed class Mirror : Ui.Face
     // What a part says and shows, without where it stands: two that say the same are the same part.
     static string Sign(Node n, StringBuilder b)
     {
-        foreach (Node k in n.kids) Sign(k, b); b.Clear(); b.Append(n.kind); int last = n.kind == 's' ? 9 : n.f.Length; for (int i = 4; i < last; i++) b.Append(n.f[i]).Append('|'); if (n.kind != 's') foreach (Node k in n.kids) b.Append(k.f[2]).Append(',').Append(k.f[3]).Append(',').Append(k.sign).Append(';'); return n.sign = b.ToString();
+        foreach (Node k in n.kids) Sign(k, b); b.Clear(); b.Append(n.kind); int last = n.kind == 's' ? 9 : n.kind == 'r' ? 7 : n.f.Length; for (int i = 4; i < last; i++) b.Append(n.f[i]).Append('|'); if (n.kind != 's') foreach (Node k in n.kids) b.Append(k.f[2]).Append(',').Append(k.f[3]).Append(',').Append(k.sign).Append(';'); return n.sign = b.ToString();
     }
 
     // ---- putting up
@@ -80,7 +80,7 @@ public sealed class Mirror : Ui.Face
     Part Make(Node n, bool light)
     {
         var p = new Part { pickingMode = PickingMode.Ignore }; p.style.position = Position.Absolute; p.style.width = n.w; p.style.height = n.h;
-        switch (n.kind) { case 'b': Plate(p, n, light); break; case 't': Word(p, n, light); break; case 'g': Sign(p, n, light); break; case 'p': Picture(p, n); break; case 'c': Pics.Show(p, "live:nest/" + n.f[6], n.w, n.h); p.style.borderTopLeftRadius = p.style.borderTopRightRadius = p.style.borderBottomLeftRadius = p.style.borderBottomRightRadius = 12; break; case 'i': Written(p, n); break; case 's': p.node = n; List(p, light); break; }
+        switch (n.kind) { case 'b': Plate(p, n, light); break; case 't': Word(p, n, light); break; case 'g': Sign(p, n, light); break; case 'p': Picture(p, n); break; case 'c': Pics.Show(p, "live:" + name + "/" + n.f[6], n.w, n.h); p.style.borderTopLeftRadius = p.style.borderTopRightRadius = p.style.borderBottomLeftRadius = p.style.borderBottomRightRadius = 12; break; case 'i': Written(p, n); break; case 'r': Slider(p, n); break; case 'k': Tick(p, n); break; case 's': p.node = n; List(p, light); break; }
         return p;
     }
 
@@ -128,6 +128,19 @@ public sealed class Mirror : Ui.Face
     void Written(Part p, Node n)
     {
         VisualElement f = Kit.Field(new Kit.Line { key = n.f[6], value = n.f[9], hint = n.f[10], on = n.f[8] == "1" }, Say, n.h < 47); f.At(0, 0, 0, 0); p.Add(f);
+    }
+
+    // depth, kind, place, name, how far from 0 to 1
+    void Slider(Part p, Node n)
+    {
+        string key = n.f[6]; float at = N(n.f[7]); p.pickingMode = PickingMode.Position; var bar = new Kit.Bar(10); bar.At(4, n.h / 2 - 5, 4, h: 10); p.Add(bar); VisualElement knob = Kit.Box(); knob.style.position = Position.Absolute; knob.style.width = knob.style.height = 28; knob.style.top = n.h / 2 - 14; Skin.Under(knob, Skin.Cut(Skin.Gold, 13, 2)); p.Add(knob); bool held = false;
+        void Set(float v) { at = Mathf.Clamp01(v); bar.Set(at); knob.style.left = at * (n.w - 28); } Set(at);
+        void To(Vector2 o, bool end) { Set((o.x - 14) / (n.w - 28)); Say("value:" + key + ":" + at.ToString("0.###", CultureInfo.InvariantCulture) + ":" + (end ? "1" : "0")); }
+        p.RegisterCallback<PointerDownEvent>(e => { held = true; p.CapturePointer(e.pointerId); To(e.localPosition, false); e.StopPropagation(); }); p.RegisterCallback<PointerMoveEvent>(e => { if (held) { To(e.localPosition, false); e.StopPropagation(); } }); p.RegisterCallback<PointerUpEvent>(e => { if (!held) return; held = false; p.ReleasePointer(e.pointerId); To(e.localPosition, true); });
+    }
+    void Tick(Part p, Node n)
+    {
+        bool on = n.f[7] == "1"; p.name = n.f[6]; p.pickingMode = PickingMode.Position; p.AddToClassList("press"); p.AddManipulator(new Clickable(() => Say(p.name))); float z = Mathf.Min(26, Mathf.Max(20, n.h)); VisualElement box = Kit.Box().At(0, (n.h - z) / 2, w: z, h: z); box.style.alignItems = Align.Center; box.style.justifyContent = Justify.Center; Skin.Under(box, on ? Skin.Chosen : Skin.Well); if (on) Skin.Sign("tick", z * .75f, 0xFF4A2704).In(box); p.Add(box);
     }
 
     // ---- a list that is pulled: only what is near the eye exists

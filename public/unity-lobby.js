@@ -1,10 +1,12 @@
 // The lobby of the Unity app (unity/Assets/Ui/Lobby.cs). The lobby of the page stays as it is, only unseen: this file
 // reads what it says after every change, and hands a press on to the button it belongs to.
 import {cover,held,laySheet,native,putAt,screen,whenFree} from './unity-ui.js';
+import {nativeWindows} from './unity-window.js';
 import {levelProgress} from './experience.js';
 
 export function nativeLobby(app){
  if(!native)return;
+ nativeWindows();
  const {user,$,playerName,fmt}=app,lobby=$('#lobby'),stickers='art/stickers.webp';
  const seen=b=>!!b&&!b.hidden,words=el=>(el?.textContent||'').replace(/\s+/g,' ').trim(),badge=b=>{const i=b?.querySelector('.badge:not([hidden]),:scope>i:not([hidden])');return i?words(i):''};
  const shut=b=>{const t=b.querySelector('.sealTag');return t?words(t):''};
