@@ -12,7 +12,8 @@ import {unityPort} from './unity-view.js';
 import {V,group,pi,ivory,brass,espresso,green,oat,red,teaColors} from './model-colors.js';
 export {pi,wood,oat,honey,ivory,brass,red,espresso,navy,green,peach,teaColors,group} from './model-colors.js';
 export function studio({compact=false,redraw,distant=false,avatar,etc2=false,skinned=false,pets=skinned}={}){
- const app=!!(unityPort()||globalThis.anh3Fine),detail=avatarDetail(avatar,compact,app);
+ // anh3Chef: only the characters, for the tool that collects the app's shaders.
+ const app=!!(unityPort()||globalThis.anh3Fine||globalThis.anh3Chef),detail=avatarDetail(avatar,compact,app);
  const swatchSize=avatar==='player'?384:512;
  const materials=new Map(),geos=new Map(),textures=new Map(),dynamicLabels=[];
  // Each part takes what it needs from the kit and adds its own tools for the next.
@@ -24,7 +25,7 @@ export function studio({compact=false,redraw,distant=false,avatar,etc2=false,ski
   batch,bindParts,batchLook,snapshot,rigProbe,tinted,icon,petModel,fabrics}=kit;
  kit.badge=(p,x,y,z,w,k)=>flat(p,x,y,z,w,w,icon(k));
  kit.lightCloth=compact||!!detail?.lightCloth;
- kit.tailor=tailoring({compact:kit.lightCloth,geo,mesh,bar,ball,box});
+ kit.tailor=tailoring({fine,detail,batchLook,compact:kit.lightCloth,geo,mesh,bar,ball,box});
  const {chef,chefSteps}=chefs(kit);
  const meal=mealModel({V,box,cyl,mesh,bar,flat,ball,batch,label,ring,group,icon,teaColors,pi,brass,espresso,green,ivory,oat,red});
  function clear(p){

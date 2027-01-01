@@ -1,11 +1,12 @@
 import * as T from './three.module.min.js';
+import {supple} from './pet-look.js';
 import {compactSurface,raw} from './mesh-lod.js';
 
 // A batch shares only the owning studio's material pool. No renderer or scene globals.
-export function meshBatch({compact,materials,mesh,cached,satinSpec}){
+export function meshBatch({fine,compact,materials,mesh,cached,satinSpec}){
  // Merge opaque static meshes into one vertex-colored geometry. Animated pieces and sign textures remain separate.
  const batch=(p,unlit=false)=>mergeParts(p,unlit,null);
- const batchLook=()=>cached(materials,'batch',()=>compact?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhongMaterial({vertexColors:true,shininess:18,specular:satinSpec}));
+ const batchLook=()=>cached(materials,'batch',()=>compact?new T.MeshLambertMaterial({vertexColors:true}):fine?supple(new T.MeshPhongMaterial({vertexColors:true,shininess:30,specular:satinSpec})):new T.MeshPhongMaterial({vertexColors:true,shininess:18,specular:satinSpec}));
  const unlitLook=()=>cached(materials,'emissiveBatch',()=>new T.MeshBasicMaterial({vertexColors:true}));
  const snapshot=(p,target,step)=>mergeParts(p,false,target,null,step);
  // Pack a skinned mesh and rigid attachments in the same bind space.
@@ -52,7 +53,7 @@ export function meshBatch({compact,materials,mesh,cached,satinSpec}){
    body.boundingBox=extent
   }
  }
- const rigLook=()=>cached(materials,'rig',()=>batchLook().clone());
+ const rigLook=()=>cached(materials,'rig',()=>fine&&!compact?supple(batchLook().clone()):batchLook().clone());
  const rigGlow=()=>cached(materials,'rigGlow',()=>unlitLook().clone());
  // An unseen sample lets a scene link these two shaders before anyone walks in.
  function rigProbe(parent){

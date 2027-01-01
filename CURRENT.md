@@ -60,7 +60,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 Đã quyết: hướng dẫn Tổ Ấm giữ đủ các bước, không rút ngắn. Trời, giờ và mùa trong Tổ Ấm người chơi không chỉnh được.
 
 ## Đợt gần nhất
-- App Unity: bắt đầu thay mô hình dựng bằng JavaScript bằng mesh của Unity, xem [unity-kit.md](docs/modules/unity-kit.md). Xong sảnh và tóc, mặt của nhân vật (PR 210), tiếp theo là quần áo trong Thời trang, Tổ Ấm, ba đảo. Giao diện gốc do nhánh khác làm. Chưa thử trên điện thoại thật.
+- App Unity: bắt đầu thay mô hình dựng bằng JavaScript bằng mesh của Unity, xem [unity-kit.md](docs/modules/unity-kit.md). Xong sảnh, tóc và mặt của nhân vật, quần áo mịn hơn (PR 210, phần nhân vật chưa dựng trong Unity). Còn phòng thử đồ, Tổ Ấm, ba đảo. Giao diện gốc do nhánh khác làm. Chưa thử trên điện thoại thật.
 - Giao diện giữ bố cục mới và trở lại màu tím Dải ngân hà mặc định.
 - Đã tích hợp #205, #206, #207. App giữ giao diện Skia. Cần kiểm tra trực tiếp trên Android, chưa dựng lại toàn bộ 546 món đồ.
 - Tổ Ấm giai đoạn 1B, kiểm lại và sửa tiếp: xem lại mái đã chọn nhanh như trước khi có 1B và nhanh gấp đôi bản 1B đầu, mái được dựng trước theo thẻ đang thấy, dời nhà hết bị đổi sang mái khác, **Tất cả loại đồ** chỉ tải một ảnh nhỏ. Số đo trong NHAT-KY. Chưa đo trên Android thật, trong app Unity và trên máy có card đồ họa.

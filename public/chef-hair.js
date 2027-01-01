@@ -184,7 +184,7 @@ function shape(key,build,light,snug){
 
 export function fineHair(kit,who){
  const {geo,mesh,batchLook,sculpt,ring,detail,compact}=kit,light=compact||!!detail?.lightCloth,{top,style,bang,color,cap,accents,tiara,customer,hero,look,costume}=who,
-  snug=!!(costume||[1,2,3,6,7].includes(cap)||!cap&&!look[1]&&!tiara&&!customer&&hero!==1);
+  hat=look[43]>=5,snug=!!(hat||costume||[1,2,3,6,7].includes(cap)||!cap&&!look[1]&&!tiara&&!customer&&hero!==1);
  const cut=cuts[style]||cuts[0],base=new T.Color(color),gleam=base.clone().lerp(new T.Color(0xffe6d2),.5),deep=base.clone().multiply(new T.Color(.80,.66,.86)),c=new T.Color();
  // The painted shade turns into a colour: below one towards the deep tone, above it towards the light one.
  const put=(p,key,build)=>{

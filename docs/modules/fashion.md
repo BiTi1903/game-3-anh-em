@@ -18,6 +18,7 @@ Tủ đồ, gương thử, cửa hàng quần áo, bộ sưu tập và cách d�
 - Với bộ dựng bằng CPU, `pump` nhường sau mỗi lượt khoảng 5 ms. Cảnh sảnh chuẩn bị phòng thử và bộ đồ đang mặc trong thời gian rảnh. Một bước dựng hình đơn lẻ có thể vượt ngân sách.
 - Tủ được dựng sẵn khi người chơi đứng yên ở sảnh. Bấm vào sớm hơn thì `advance` trong `avatar-stage.js` đưa bộ đồ đầu tiên lên card đồ họa mỗi khung một phần (`partsOf`, `uploadPart`). Đừng gộp lại thành một lần vẽ, sẽ khựng.
 - Danh mục chỉ thêm ở cuối. Món bỏ đi thì giữ chỗ trống và khai trong `retiredKey`.
+- App Unity: `tailor.sew` trong `tailoring.js` tự làm mịn và tô bóng nếp (`smooth`, `shaded`), chất liệu viền sáng là `supple` trong `pet-look.js`. Ảnh nhỏ của app là `art/fitting-app-*.webp`, vẽ bằng `node scripts/wardrobe-app-atlas.mjs`, bản web không tải.
 - Bộ mới thêm vào `atelier.js` (cả tên, màu, giá theo cặp nữ nam) rồi viết phần dựng, sau đó chạy `node scripts/wardrobe-atlas.mjs`.
 - Máy chủ dùng chung `closet.js` để tính tiền trong `worker/economy.js`, nên tệp này không được đụng tới trang.
 - Ba dấu trong ô đồ không được lẫn nhau: viền vàng (`.set`) là món đang thử, nhãn **Đang mặc** (`.worn`, theo `user.look`) là món đã lưu, hình móc áo là món đã có. Tạo dáng dùng nhãn **Đang dùng**.
@@ -63,6 +64,7 @@ Tủ đồ, gương thử, cửa hàng quần áo, bộ sưu tập và cách d�
 | `public/wardrobe.js` | Danh sách món theo ô, món đã có, cách mặc món mới thay món cũ | `items` `selected` `access` `choose` |
 | `public/wedding.js` | Đồ cưới và các bộ trang trọng | `collectionOutfit` |
 | `scripts/pack-fabrics.py` | Nén vải |  |
+| `scripts/wardrobe-app-atlas.mjs` | Vẽ ảnh nhỏ tủ đồ cho app Unity, theo tóc, mặt và vải riêng của app |  |
 | `scripts/wardrobe-atlas.mjs` | Vẽ lại ảnh nhỏ sau khi đổi danh mục hay mẫu đồ |  |
 | `tests/fashion-scenes.test.mjs` | Phông nền theo bộ |  |
 | `tests/outfit-sets.test.mjs` | Bộ đồ, mua cả bộ |  |

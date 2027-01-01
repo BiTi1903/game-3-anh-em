@@ -5,8 +5,9 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 ## 01/01/2027 · App Unity: nhân vật có tóc, mặt và mắt mới (PR 210)
 
 - Dựng lại 26 kiểu tóc và 6 kiểu mái bằng từng lọn cong có bóng tô sẵn, đầu là một khối liền, mắt vẽ nhiều lớp. Bản web giữ nguyên. Đội mũ thì tóc ép sát đầu.
+- Quần áo trong app mịn hơn: đường may cong, nếp váy tô bóng, viền sáng mềm trên da, tóc và vải. Ảnh nhỏ trong tủ đồ của app vẽ lại theo nhân vật mới (`scripts/wardrobe-app-atlas.mjs`). Mẫu áo váy vẫn là dáng cũ, phòng thử đồ chưa làm.
 - Nhân vật của mình trong app dùng nhiều tam giác hơn, bạn bè và khách dùng bản nhẹ.
-- Mới xem trong Chromium và ảnh Unity trên GitHub. Chưa thử trên điện thoại Android thật.
+- Mới xem trong Chromium. Unity chưa dựng lần nào với phần này, chưa chạy lại test sau khi làm quần áo, chưa thử trên điện thoại Android thật.
 
 ## 01/01/2027 · App Unity: sảnh 3D thật bằng mô hình Unity gốc
 
