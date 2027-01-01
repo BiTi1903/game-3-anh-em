@@ -6,6 +6,7 @@ import {ladders} from './nest-ladder.js';
 import * as view from './nest-view.js';
 import {icon,money} from './nest-view.js';
 import {kindOf,units} from './nest-price.js';
+import {makeAhead} from './nest-ahead.js';
 
 const tools=[['room','Phòng'],['deck','Sân thượng'],['join','Nối'],['wall','Tường'],['door','Cửa'],['tile','Nền'],['roof','Mái'],['ground','Đất'],['path','Lối đi'],['erase','Xóa']];
 export function nestDrawer(app){
@@ -49,7 +50,7 @@ export function nestDrawer(app){
    const k=ui.tab==='f'?'f':'w';kind='paint:'+k;
    html=view.paintTabs(k,scope[k],mine()&&ui.state)+list(kind,view.swatches(k,{...s,left:app.left,chosen:ui.skin[k]}))+view.buyBar(ui.state,ui.skin[k],user,free(),ui.trial,app.short(ui.skin[k]))
   }
-  el.hidden=!html;fill(el,html);box.dataset.open=kind.split(':')[0];layout()
+  el.hidden=!html;fill(el,html);box.dataset.open=kind.split(':')[0];layout();makeAhead(el,ui.scene,kind)
  }
  // Keep the staircase tab visible on a phone once the house has an upper floor.
  const shelve=()=>{

@@ -143,7 +143,10 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  }
  let planned='',shaped='',corner={x:0,z:0,key:''};
  // Roofs of the plans before this one, for undo and for a look at another roof.
- const attic=new Map(),atticCap=cpu?18e6:32e6;let atticBytes=0;
+ // While somebody chooses a roof there is room for several of the grand ones, which weigh 9
+ // to 22 MB each in a home of level 15. Afterwards only what undo needs stays.
+ const attic=new Map(),memory=globalThis.navigator?.deviceMemory||4,atticSmall=cpu?18e6:32e6,atticLarge=memory<=2?24e6:memory<=4?64e6:80e6;let atticBytes=0,choosing=false;
+ const atticCap=()=>choosing?atticLarge:atticSmall;
  function bytesOf(g){
   if(g.userData.bytes!==undefined)return g.userData.bytes;
   let total=0;
@@ -157,10 +160,10 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  function takeAttic(k){const g=attic.get(k);if(g){attic.delete(k);atticBytes=Math.max(0,atticBytes-bytesOf(g))}return g}
  function stow(g){
   g.removeFromParent();if(g.userData.wait||!g.userData.plan){freeGroup(g);return}
-  const key=g.userData.at+g.userData.plan;takeAttic(key);
-  attic.set(key,g);atticBytes+=bytesOf(g);
-  while(attic.size>24||attic.size>2&&atticBytes>atticCap){const [k,old]=attic.entries().next().value;takeAttic(k);freeGroup(old)}
+  const key=g.userData.at+g.userData.plan,same=takeAttic(key);if(same&&same!==g)freeGroup(same);
+  attic.set(key,g);atticBytes+=bytesOf(g);tidyAttic()
  }
+ function tidyAttic(){while(attic.size>40||attic.size>2&&atticBytes>atticCap()){const [k,old]=attic.entries().next().value;takeAttic(k);freeGroup(old)}}
  function roofAt(f){
   const [style,color]=home.roof,key=f+planned;let kept=takeAttic(key);
   // The same roof in another colour, when only its tiles show it.
@@ -210,6 +213,21 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   if(stale.size)finish(rebuilding());
   if(overview){const {o,at}=overview;overview=null;if(at===aimNow())api.frameWhole(o)}
  }
+ const landsKept=5;
+ function keepLand(land){
+  const {soil}=land.userData,same=lands.get(soil);if(same===land)return;
+  if(same){lands.delete(soil);freeGroup(same)}
+  lands.set(soil,land);if(lands.size>landsKept){const [k,old]=lands.entries().next().value;lands.delete(k);freeGroup(old)}
+ }
+ // The island for the plan. What is noted down changes only once the new one is there: a
+ // building that is given up on the way leaves the old island, known as the old one.
+ function* layLand(options,pause){
+  const soil=soilFor(home,level);if(soil===soilOf)return;
+  let land=lands.get(soil);
+  if(land)lands.delete(soil);else{land=yield* paced(islandSteps(laid<0?home:{...home,ground:laid},level,options),pause);land.userData.soil=soil}
+  if(parts.island){parts.island.removeFromParent();keepLand(parts.island)}
+  soilOf=soil;world.add(parts.island=land);flock?.lay(home,level,land.userData.seats)
+ }
  const soilFor=(h,lv)=>[lv,laid<0?h.ground:laid,h.bare,h.cleared,themeOf(h)].join();
  // The land and the roofs of another home, made in quiet moments before anybody asks to
  // see it. They wait where those of the plans before this one do.
@@ -217,7 +235,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   const soil=soilFor(h,lv),options={low,paint},lot=lotOf(lv);
   if(soil!==soilOf&&!lands.has(soil)){
    const land=yield* islandSteps(laid<0?h:{...h,ground:laid},lv,options);land.userData.soil=soil;
-   if(lands.has(soil)||soil===soilOf||!alive)freeGroup(land);else{lands.set(soil,land);if(lands.size>5){const [k,old]=lands.entries().next().value;lands.delete(k);freeGroup(old)}}
+   if(lands.has(soil)||soil===soilOf||!alive)freeGroup(land);else keepLand(land);
    yield
   }
   const shape=planOf(h,lv),plan=h.roof+shape;if(plan===planned)return;
@@ -242,11 +260,10 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
     if(todo.has('paper')&&f<lot.floors&&(whole()||f<=view.f))raise(f,at,options);
     yield* pause()
    }
-   stale=late;shade=true;fixed=false;return
+   stale=late;shade=true;fixed=false;roofAhead();return
   }
   const roofOnly=!all&&todo.size===1&&todo.has('roof');
   if(roofOnly){
-   const wasGlass=roofs[Number(planned.split(',')[0])]?.look==='glass',nowGlass=roofs[home.roof[0]].look==='glass';
    shaped=planOf();const plan=home.roof+shaped;if(plan!==planned)corner=cornerOf();planned=plan;
    for(let f=0;f<home.floors.length;f++){
     const at=parts.floors[f]??={walls:null,floor:null,shown:null};
@@ -257,30 +274,22 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
     if(at.lid)at.lid.visible=eyes();
     if(parts.roofs[f])parts.roofs[f].visible=whole()
    }
-   if(!cpu&&wasGlass!==nowGlass){yield* pause();yield* syncItems(pause)}
-   const soil=soilFor(home,level);
-   if(soil!==soilOf){
-    soilOf=soil;const kept=lands.get(soil);lands.delete(soil);
-    const land=kept||(yield* paced(islandSteps(laid<0?home:{...home,ground:laid},level,options),pause));land.userData.soil=soil;
-    if(parts.island){parts.island.removeFromParent();lands.set(parts.island.userData.soil,parts.island);if(lands.size>5){const [k,old]=lands.entries().next().value;lands.delete(k);freeGroup(old)}}
-    world.add(parts.island=land);flock?.lay(home,level,parts.island.userData.seats)
-   }
+   // What stands below a glass roof is seen from above.
+   if(!cpu&&glazed!==glassy()){yield* pause();yield* syncItems(pause)}
+   yield* layLand(options,pause);
    const mo={...options,cpu,rooms:rooms[0],ground:laid<0?home.ground:laid},made=meadowOf(home,level,mo);
    if(made.length!==meadow.length||made.some((v,i)=>v!==meadow[i])){yield* pause();meadow=made;if(parts.meadow)freeGroup(parts.meadow);world.add(parts.meadow=buildMeadow(home,level,mo))}
    dusk();showPatches();bigs=null;stale=late;shade=true;fixed=false;air.stir();
    if(grown)refit();
    if(!whole())readyRoofs();
+   roofAhead();
    return
   }
   shaped=planOf();const plan=home.roof+shaped,other=all||plan!==planned;if(plan!==planned)corner=cornerOf();planned=plan;built=wallsNow();
   if(all||todo.has('walls'))rooms=home.floors.slice(0,lot.floors).map((_,f)=>roomsOf(home,f,lot));
   if(all||todo.has('walls'))wallLines=home.floors.map(q=>wallSides(q.walls));
-  const soil=soilFor(home,level);
   // Another roof changes the gardens only when it brings another style.
-  if((all||todo.has('ground')||todo.has('roof'))&&soil!==soilOf){soilOf=soil;const kept=lands.get(soil);lands.delete(soil);
-   const land=kept||(yield* paced(islandSteps(laid<0?home:{...home,ground:laid},level,options),pause));land.userData.soil=soil;
-   if(parts.island){parts.island.removeFromParent();lands.set(parts.island.userData.soil,parts.island);if(lands.size>5){const [k,old]=lands.entries().next().value;lands.delete(k);freeGroup(old)}}
-   world.add(parts.island=land);flock?.lay(home,level,parts.island.userData.seats)}
+  if(all||todo.has('ground')||todo.has('roof'))yield* layLand(options,pause);
   for(let f=0;f<home.floors.length;f++){
    const at=parts.floors[f]??={walls:null,floor:null,shown:null};
    if(all||todo.has('walls')||todo.has('floors')||todo.has('tileSkin')){if(at.floor)freeGroup(at.floor);at.floor=null;if(f<lot.floors)world.add(at.floor=buildFloor(home,f,{...options,area:rooms[f]}))}
@@ -316,7 +325,40 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   showPatches();shape=cutKey();bigs=null;stale=late;shade=true;fixed=false;air.stir();
   const r=Math.hypot(lot.w,lot.d)/2+2.2,cam=sun.shadow.camera;cam.left=cam.bottom=-r;cam.right=cam.top=r;cam.near=.5;cam.far=r*2+34;cam.updateProjectionMatrix();around.past.value=.5/(cam.far-cam.near);air.sunPlace();
   if(grown)refit();
-  if(!whole())readyRoofs()
+  if(!whole())readyRoofs();
+  roofAhead()
+ }
+ // ---- Jobs that are given up --------------------------------------------------
+ // A new roof, paper or floor on trial changes nothing else, and between its steps the scene
+ // is whole. When the player has already chosen the next one, the rest of the work is left,
+ // and what it was for goes back on the list.
+ const quick=w=>w.size===1&&w.has('roof')||w.size>0&&[...w].every(k=>k==='paper'||k==='tileSkin');
+ function begin(){const todo=new Set(stale),steps=rebuilding();steps.todo=todo;steps.quick=quick(todo);return steps}
+ function giveUp(){if(!job?.quick)return;for(const k of job.todo)stale.add(k);job=null}
+ // ---- Roofs before they are chosen ----------------------------------------------
+ // While the cards of the roofs are in view, those on them are made one floor at a time in
+ // quiet moments. Any other work goes first, and then this goes on where it was.
+ let likely=[];
+ function roofAhead(){
+  if(!likely.length)return;
+  roofWarm.schedule(()=>{
+   if(!alive||!home||!choosing)return;
+   // rebuilding() calls again when it is done.
+   if(waiting||job||stale.size)return;
+   if(interacting()||rig.moving()){roofAhead();return}
+   if(atticBytes>atticLarge*.85||attic.size>34)return;
+   const color=home.roof[1],lot=lotOf(level);
+   for(const style of likely){
+    const h={...home,roof:[style,color]},plan=h.roof+shaped;if(plan===planned)continue;
+    for(let f=0;f<lot.floors&&f<home.floors.length;f++){
+     if(attic.has(f+plan)||[...attic.values()].some(g=>g.userData.at===f&&g.userData.shape===shaped&&g.userData.style===style&&g.userData.skin))continue;
+     const g=buildRoof(h,f,rooms,{low,paint});Object.assign(g.userData,{plan,shape:shaped,style,at:f,corner:cornerOf(h)});
+     // Its animals come in a file of their own. It waits for them, and is made with them.
+     if(g.userData.wait){freeGroup(g);loadClay(low).then(roofAhead,()=>{likely=[]});return}
+     stow(g);roofAhead();return
+    }
+   }
+  })
  }
  // With every lamp off, the lights that belong to the building and the yard go out too.
  const dusk=()=>{const dark=isDark(home);for(const g of [parts.island,parts.meadow,parts.corner,...parts.roofs,...parts.floors.flatMap(p=>[p.walls,p.floor,p.lid])])if(g)dimmed(g,paint,dark)};
@@ -380,8 +422,10 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // What moves around the roofs of a palace while they are on show.
  const lives=()=>parts.roofs.flatMap(r=>r?.visible&&r.userData.life||[]);
  const lively=()=>{if(lives().length)return true;for(const b of bodies.values())if(b.visible&&b.userData.lively)return true;return false};
+ // Did the last round of syncItems() see a roof of glass?
+ let glazed=false;const glassy=()=>roofs[home.roof[0]].look==='glass';
  function* syncItems(pause){
-  const seen=new Set(),lot=lotOf(level);let builtNow=0;
+  const clear=glassy(),seen=new Set(),lot=lotOf(level);let builtNow=0;
   for(const it of home.items){
    seen.add(it.n);const q=items[it.id];
    let show=it.f<lot.floors&&(whole()||it.f<=view.f);
@@ -398,6 +442,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    if(pause&&builtNow>=20){builtNow=0;yield* pause()}
   }
   for(const [n,b] of bodies)if(!seen.has(n)){b.removeFromParent();bodies.delete(n)}
+  glazed=clear
  }
 
  // ---- Sky, clouds and weather ----------------------------------------------
@@ -926,10 +971,11 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   if(!stale.size&&now>cutAt&&cutKey()!==shape){cutAt=now+120;stale.add('cut')}
   // The light of a lamp in hand follows it, a few times a second.
   if(job||stale.size){
-   if(cpu){
-    if(!job){const ro=stale.size===1&&stale.has('roof');job=rebuilding();job.roofOnly=ro}
+   // A graphics chip keeps the last picture as well while a roof is made.
+   if(cpu||(job?job.quick:quick(stale))){
+    job||=begin();
     while(job){
-     if(job.next().done){job=null;if(stale.size){const ro=stale.size===1&&stale.has('roof');job=rebuilding();job.roofOnly=ro}else if(overview){const {o,at}=overview;overview=null;if(at===aimNow())api.frameWhole(o)}break}
+     if(job.next().done){job=null;if(stale.size){job=begin();if(!cpu&&!job.quick){rebuild();break}}else if(overview){const {o,at}=overview;overview=null;if(at===aimNow())api.frameWhole(o)}break}
      if(performance.now()-began>14||tapWaits()){urgent=true;breath();return}
     }
    }else rebuild()
@@ -953,7 +999,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // Pictures drawn one after the other leave no room for the click that ends a tap, so none
  // is begun from the moment a finger touches a button until the button has answered. A
  // finger on the picture itself wants to see it move at once.
- const pressed=e=>{const on=e.target.closest?.('button');heldTill=on&&!on.disabled?performance.now()+(e.type==='pointerdown'?160:70):0},presses=['pointerdown','pointerup'];
+ const pressed=e=>{const on=e.target.closest?.('button');heldTill=e.type!=='click'&&on&&!on.disabled?performance.now()+(e.type==='pointerdown'?160:70):0},presses=['pointerdown','pointerup','click'];
  if(cpu)for(const type of presses)document.addEventListener(type,pressed,{capture:true,passive:true});
  function paintNow(dt=0,halt=null){
   resize();fit(W,H,dt*pacing.fps/60,cpu?(onTheMove(false)?Math.min(cpuScale,.52):cpuScale):pacing.scale);
@@ -1071,34 +1117,14 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // Only the way over the lawn, while a finger is still drawing it.
   lay(){const o=parts.meadow;if(!o)return;freeGroup(o.userData.path);o.add(o.userData.path=buildPath(home,level,{low,paint,cpu,rooms:rooms[0]}));dusk();dirty=Math.max(dirty,2)},
   refresh(...what){
+   roofWarm.cancel();if(job?.quick&&what.some(w=>job.todo.has(w)))giveUp();
    for(const w of what)stale.add(w);
-   if(what.includes('roof')){roofWarm.cancel();if(job?.roofOnly)job=null}
    dirty=Math.max(dirty,2)
   },
-  // Pre-build a few likely roof styles during idle frames when the player opens the roof picker.
-  warmRoofs(styles){
-   roofWarm.cancel();
-   if(!alive||!home||!styles?.length)return;
-   const queue=styles.slice(0,4),shape=planOf(),at=cornerOf(),lot=lotOf(level),options={low,paint};
-   let si=0,fi=0;
-   const step=()=>roofWarm.schedule(()=>{
-    if(!alive||!home||waiting||job||stale.size)return;
-    if(interacting()||rig.moving()){step();return}
-    if(si>=queue.length)return;
-    const style=queue[si],h={...home,roof:[style,home.roof[1]]},plan=h.roof+shape;
-    if(fi<lot.floors){
-     const key=fi+plan;
-     if(plan!==planned&&!attic.has(key)&&atticBytes<atticCap*.85){
-      const g=buildRoof(h,fi,rooms,options);
-      Object.assign(g.userData,{plan,shape,style,at:fi,corner:at});
-      stow(g)
-     }
-     fi++
-    }
-    if(fi>=lot.floors){fi=0;si++}
-    if(si<queue.length)step()
-   });
-   step()
+  // The roofs whose cards are in view, the likeliest first. Nothing at all: the choosing is over.
+  likelyRoofs(styles){
+   likely=styles||[];choosing=!!styles;roofWarm.cancel();
+   if(choosing)roofAhead();else tidyAttic()
   },
   // Move one piece without rebuilding anything else.
   touch(it){if(!loose.has(it.n))fixed=false;dress(it);if(it.n===heldId){plate(it)}if(loose.has(it.n))stirred=true;else shade=!cpu;dirty=Math.max(dirty,2)},

@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `0927a00`.
+Đối chiếu tới commit `fefb133`.
 
 ## Đang chạy
 - Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 4 đặt ở T2 lên sân thượng, cấp 6 có phòng ở T3, cấp 9 có T4.
@@ -32,6 +32,8 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 - Bài test Tổ Ấm "A new owner picks a home" trượt vào hôm món theo mùa nằm ngay lối đi, đếm 1/5 thay vì 0/5.
 - Bài test Tổ Ấm "Nothing lies over a button" ở 568 x 320 và 360 x 780 có lúc trượt vì lời mời ngắm thú che cây đàn, tùy giờ chạy. "A cosy home grows" cũng có lúc trượt sẵn trên `main` vì cửa sổ mời lên cấp hiện đúng lúc bấm.
 - Bài test Tổ Ấm "The hearts on a card are the hearts the home wins" trượt sẵn trên `main` (beanbag).
+- Bài test Tổ Ấm "Night covers the whole photo" trượt sẵn trên `main` (ảnh tải về chưa lớn gấp đôi khung vẽ). "A party is opened" và "Nothing lies over a button" cũng trượt sẵn vì nút đo được 42 px, cần 44.
+- Máy có tối đa 2 GB RAM: ba mái lớn nhất ở nhà cấp 15 vẫn phải dựng lại khi xem lại, vì bộ nhớ đệm mái giữ ở 24 MB.
 - Máy ảo dựng nhà Tổ Ấm vẫn có khung dài 93 đến 140 ms.
 - Tổ Ấm mất khoảng 4 giây để vào trên máy giả lập chậm 4 lần, có màn tải che.
 - Nhiều tệp CSS đè nhau theo thứ tự nạp, xem [interface.md](docs/modules/interface.md).
@@ -60,7 +62,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 - Giao diện Quần đảo đèn sao (PR 205, chưa gộp): bộ nút, thẻ, cửa sổ, tab mới trong `lantern.css` cho mọi màn. Giữ Skia cho giao diện app, bản thử UI Toolkit nằm ở commit `735cd6d` và chưa đo được. Dừng kiểm thử theo ý chủ game: còn 39 màn chưa bấm thử (`PRESS=1 node scripts/check-buttons.mjs`), chưa chạy `check-nest.mjs`, chưa thử Unity và máy thật.
-- Giai đoạn 1B (`nest-scene.js`, `nest-taps.js`): tách đường đổi mái nhanh `roofOnly` (không dựng lại tường/đồ thừa), hủy dựng mái cũ khi chọn liên tiếp, giới hạn cache `attic` theo dung lượng byte thực tế (18 MB CPU / 32 MB GPU), nâng `lands` lên 5 và dựng trước mái khi rảnh (`warmRoofs`). Trên Chromium CPU cấp 15: Vòm hoàng cung `424 → 100 ms`, Vảy rồng biển `252 → 130 ms`, Thiên văn `265 → 124 ms` (nút `12–16 ms`). Chưa đo trên Android thật / APK Unity.
+- Tổ Ấm giai đoạn 1B, kiểm lại và sửa tiếp: xem lại mái đã chọn nhanh như trước khi có 1B và nhanh gấp đôi bản 1B đầu, mái được dựng trước theo thẻ đang thấy, dời nhà hết bị đổi sang mái khác, **Tất cả loại đồ** chỉ tải một ảnh nhỏ. Số đo trong NHAT-KY. Chưa đo trên Android thật, trong app Unity và trên máy có card đồ họa.
 - Tổ Ấm chặn chạm đúp ở mẫu sân trả vàng và nhà, tách khóa theo gói tiệc và Tele. Kho đồ tra nhóm theo phong cách, cập nhật dấu Mới theo quyền sở hữu. Chưa đo APK trên Android thật.
 - Giao diện toàn game (`moonlit.css`, `nest-taps.js`, `doll.js`, `farm-taps.js`, `fish-taps.js`): thống nhất nút bấm có chiều sâu/gờ nổi, nhấn thu `scale: 0.97` đàn hồi 70/110 ms, trượt mềm cửa sổ 180 ms và tự tắt hiệu ứng trên máy yếu. Chưa thử trên Android thật và chưa build APK mới.
 - Tổ Ấm: chặn rò rỉ bộ nhớ & event listener khi ra/vào Tổ Ấm (`nest.js`, `nest-scene.js`, `nest-loading.js` — rò rỉ listener từ +37/vòng về 0/vòng, mức tăng heap sau GC giảm 85%), đã kiểm tra nhà đầy 223 món và chế độ không WebGL đều 0 lỗi. Chưa đo trên điện thoại Android thật, nhiều người chơi thật và phiên 30–60 phút.
