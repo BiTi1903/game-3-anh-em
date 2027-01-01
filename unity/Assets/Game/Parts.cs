@@ -351,6 +351,8 @@ public sealed class Stage : Kept
     public bool fog; public Vector4 fogInk, back; public float near, far, thick; public int behind, backPicture;
     // still: the depths of all that stands still. now: with what moves, and the one that is looked up.
     public RenderTexture shade, still, now; public Matrix4x4 stillSee;
+    /** The hour of its native models, if it has any. */
+    public Kit.Mood mood;
 
     public void Light(ref Reader r)
     {
