@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=1810c8986684';
-import {grade,place} from './clay.js?v=1810c8986684';
+import * as T from './three.module.min.js?v=479ec333a6a6';
+import {grade,place} from './clay.js?v=479ec333a6a6';
 
 // The trees of the pet islands. A crown is made of a few separate clouds of leaves, each
 // dark below and lit above, so that it keeps its volume from far away.

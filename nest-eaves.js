@@ -1,8 +1,8 @@
-import {shade} from './nest-kit.js?v=1810c8986684';
-import {openings,roofs} from './nest-data.js?v=1810c8986684';
-import {cell,thick,wallHigh,isDoor} from './nest-rules.js?v=1810c8986684';
-import {themeOf} from './nest-ways.js?v=1810c8986684';
-import {runs} from './nest-tower-parts.js?v=1810c8986684';
+import {shade} from './nest-kit.js?v=479ec333a6a6';
+import {openings,roofs} from './nest-data.js?v=479ec333a6a6';
+import {cell,thick,wallHigh,isDoor} from './nest-rules.js?v=479ec333a6a6';
+import {themeOf} from './nest-ways.js?v=479ec333a6a6';
+import {runs} from './nest-tower-parts.js?v=479ec333a6a6';
 // What makes a plain house look built by hand: boards and rafters at the eaves, ridge
 // tiles, a lit window in the gable, dormers and a small roof over every front door, stones
 // at the foot of the walls, posts at the corners and flowers below the windows. Only for

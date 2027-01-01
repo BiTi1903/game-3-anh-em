@@ -1,7 +1,7 @@
-import * as T from './three.module.min.js?v=1810c8986684';
-import {spread} from './steps.js?v=1810c8986684';
-import {weave,reefLooks} from './reef-light.js?v=1810c8986684';
-import {grower,mix,dice,rough,forgetFans} from './reef-grow.js?v=1810c8986684';
+import * as T from './three.module.min.js?v=479ec333a6a6';
+import {spread} from './steps.js?v=479ec333a6a6';
+import {weave,reefLooks} from './reef-light.js?v=479ec333a6a6';
+import {grower,mix,dice,rough,forgetFans} from './reef-grow.js?v=479ec333a6a6';
 
 // The seabed of Đảo San Hô for devices with a graphics chip: sand, rocks and corals near
 // and far, a garden of its own for each of the five seas, and other animals for each hour.

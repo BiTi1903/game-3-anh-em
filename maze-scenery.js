@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=1810c8986684';
-import {group} from './models.js?v=1810c8986684';
+import * as T from './three.module.min.js?v=479ec333a6a6';
+import {group} from './models.js?v=479ec333a6a6';
 
 // Painted surfaces of the maze. Every hedge face, paving stone and pool of
 // lamp light in a garden shares one of three meshes.

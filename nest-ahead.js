@@ -1,6 +1,6 @@
 // What the player is likely to ask for next, made ready in quiet moments: the roofs whose
 // cards are in view or next to it, and the picture of all groups of furniture.
-import {pickSheet} from './nest-view.js?v=1810c8986684';
+import {pickSheet} from './nest-view.js?v=479ec333a6a6';
 
 let sheet=null,timer=0,told=false;const heard=new WeakSet();
 // The cards in view first, then the rows just above and below, which one short pull brings in.

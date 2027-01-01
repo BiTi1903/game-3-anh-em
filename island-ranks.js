@@ -1,6 +1,6 @@
-import * as T from './three.module.min.js?v=1810c8986684';
-import {grade,place,tilt} from './clay.js?v=1810c8986684';
-import {kit} from './island-kit.js?v=1810c8986684';
+import * as T from './three.module.min.js?v=479ec333a6a6';
+import {grade,place,tilt} from './clay.js?v=479ec333a6a6';
+import {kit} from './island-kit.js?v=479ec333a6a6';
 
 // Where the paved yard lies from rank 3 on.
 export const yardZ=.42;
