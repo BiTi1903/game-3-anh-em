@@ -9,7 +9,10 @@ const portrait=profile(24,16,10,8,20,12,false,true);
 const player=profile(20,13,9,7,18,12,true);
 const mobile=profile(16,10,8,6,16,10,true);
 const guest=profile(14,9,7,5,14,8,true);
-export function avatarDetail(mode,compact){
+// The player in the Unity app, seen large in the lobby and in the fitting room.
+const close=profile(34,24,16,10,28,16,false,false);
+export function avatarDetail(mode,compact,app){
+ if(app&&!compact&&(mode==='portrait'||mode==='player'))return close;
  if(mode==='guest')return guest;
  if(mode==='portrait')return compact?mobile:portrait;
  if(mode==='player')return compact?mobile:player;

@@ -32,7 +32,7 @@ test('A character is dressed from facts that earlier parts gave',()=>{
  const parts=partsOf(chef);
  const who=new Set(names(chef.match(/const who=\{([^}]+)\}/)[1]));
  for(const tool of takes(chef,'kit'))assert.ok(kit.has(tool),'chef takes '+tool);
- const steps=[...chef.matchAll(/(chef[A-Z]\w+)\(kit,who|const \{([^}]*)\}=who;|who\.(\w+)=/g)].filter(m=>m[1]!=='chefSteps');
+ const steps=[...chef.matchAll(/((?:chef|fine)[A-Z]\w+)\(kit,who|const \{([^}]*)\}=who;|who\.(\w+)=/g)].filter(m=>m[1]!=='chefSteps');
  const called=new Set();
  for(const [,part,taken,given] of steps){
   if(given)who.add(given);
@@ -42,6 +42,12 @@ test('A character is dressed from facts that earlier parts gave',()=>{
   assert.ok(code,part);called.add(part);
   for(const tool of takes(code,'kit'))assert.ok(kit.has(tool),part+' takes '+tool);
   for(const fact of takes(code,'who'))assert.ok(who.has(fact),part+' takes '+fact+' before it exists');
+  // A part may leave its work to the one the Unity app has instead.
+  for(const [,inner] of code.matchAll(/(fine[A-Z]\w+)\(kit,who/g)){
+   called.add(inner);
+   for(const tool of takes(parts.get(inner),'kit'))assert.ok(kit.has(tool),inner+' takes '+tool);
+   for(const fact of takes(parts.get(inner),'who'))assert.ok(who.has(fact),inner+' takes '+fact+' before it exists')
+  }
   for(const [,list] of code.matchAll(/Object\.assign\(who,\{([^}]+)\}/g))for(const fact of names(list))who.add(fact)
  }
  assert.deepEqual([...called].sort(),[...parts.keys()].sort())
