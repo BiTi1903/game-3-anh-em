@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 02/01/2027 · Nền trang phục và camera Tổ Ấm (không có PR)
+
+- Cải thiện 21 nền 3D và ảnh chờ. Thêm hoa văn bệ, vân đá, viền sáng kim loại, chỉnh phản chiếu, bầu trời và vùng sáng. Khôi phục dần độ nét khi GPU bớt bận.
+- Trang trí, Sơn sửa và nút mái giữ nguyên góc nhìn. Dùng nút định vị khi muốn xem trọn nhà. Bỏ lọc nội thất dưới mái và bỏ ẩn đồ chắn trước nhân vật để tránh sót bóng.
+- Sửa lỗi giải phóng cả nhóm bóng khi đóng cảnh. Kiểm tra nhà hai tầng với 8 món trên CPU và WebGL giả lập, kiểm tra camera khi mở bảng theo chiều dọc và ngang.
+- Chưa đo trên điện thoại thật hoặc GPU vật lý. Đồ lớn có thể che nhân vật ở một số góc.
+
 ## 02/01/2027 · Lần vào Tổ Ấm đầu tiên nhanh hơn (PR 222)
 
 Khi người chơi có nhà đang rảnh ở sảnh, game dựng sẵn Tổ Ấm trên khung vẽ ẩn, từng phần nhỏ. Mở cửa sổ, vào trận hoặc chạm sảnh thì việc dựng tạm dừng. Mở mục chơi 3D khác, vào trận hoặc ẩn trang thì bỏ cảnh để trả bộ nhớ, về sảnh và rảnh thì dựng lại.

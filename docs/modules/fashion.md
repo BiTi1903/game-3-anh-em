@@ -28,6 +28,7 @@ Tủ đồ, gương thử, cửa hàng quần áo, bộ sưu tập và cách d�
 - Đồ bơi (`swimwear.js`) luôn che kín thân vì nhân vật dáng trẻ con: nữ áo liền kèm váy bơi, nam áo bơi kèm quần bơi. Dép của set (`sandals` trong `tailoring.js`) để trần bàn chân và bỏ tất.
 - Từng món phải mặc lẻ được, và ghép được với đồ của bộ khác.
 - Nền 3D vẽ ở worker riêng (`hall-worker.js`), đừng vẽ trên luồng trang vì đổi món sẽ chậm. Chỉ một worker cho cả game, màn khác che thì nghỉ, khoảng 20 giây sau thì trả bộ nhớ.
+- `hall-view.js` vẽ hoa văn trên bệ, vân đá, phản chiếu và tăng tương phản chi tiết gần. `hall-looks.js` vẽ vòng thiên văn một lần khi tạo bầu trời. Sau ba đợt 45 khung hình ít phải đợi GPU, worker tăng dần độ phân giải trong giới hạn từng máy.
 - Sửa khối hoặc ánh sáng: `scripts/kit/halls.py` (chạy trong `scripts/kit` với Python có `bpy`), xong chạy `node scripts/hall-stills.mjs <tên>`. Sửa trời, sương, hoa bay thì chỉ cần `hall-looks.js` rồi chụp lại ảnh.
 - Cảnh 3D không có gì sau lưng người xem, nên nhân vật xoay cả vòng thì cảnh chỉ xoay nhẹ qua lại.
 

@@ -126,12 +126,12 @@ export function nestPage(app){
    key==='inside'?'Kéo '+items[ui.held.id].name.toLowerCase()+' vào trong phòng nhé. Đồ ngoài sân chưa được tính.':view.hintOf(key==='walk'&&app.whyLocked()?'look':key,ui.mouse);clearTimeout(ui.hush);
   el.hidden=!text;el.textContent=text;el.dataset.stay=key==='inside'?'1':'';if(text)ui.hush=setTimeout(()=>{el.hidden=true},5200)
  }
- // Panels leave the middle of the home in the middle of what is left.
+ // Keep measuring covered space for placement, without panning when a drawer opens.
  function layout(){
   if(!ui.alive||!ui.scene)return;
   box.classList.toggle('roofed',!!ui.scene.view.out&&ui.mode==='walk');
   const land=wide(),at=q=>{const e=find(q);return e&&!e.hidden?e.getBoundingClientRect():null},r=box.getBoundingClientRect(),c=at('.nsView'),panelAt=at('.nsTune')||at('.nsDrawer'),low=panelAt||at('.nsDock');
-  ui.scene.inset(ui.shooting?{top:0,right:0,bottom:ui.shooting==='try'?c.bottom-at('.nsShoot').top:0,left:0}:{top:find('.nsHead').getBoundingClientRect().bottom-c.top+(ui.guide?.cover||0),right:land&&panelAt?c.right-panelAt.left:0,bottom:!land&&panelAt?c.bottom-panelAt.top:0,left:0});
+  ui.scene.inset(ui.shooting?{top:0,right:0,bottom:ui.shooting==='try'?c.bottom-at('.nsShoot').top:0,left:0}:{top:find('.nsHead').getBoundingClientRect().bottom-c.top+(ui.guide?.cover||0),right:land&&panelAt?c.right-panelAt.left:0,bottom:!land&&panelAt?c.bottom-panelAt.top:0,left:0},!ui.shooting&&['deco','paint'].includes(ui.mode));
   app.placeEyes();
   box.style.setProperty('--drawer',(land||!low?0:r.bottom-low.top)+'px');reveal();for(const r of box.querySelectorAll('.nsScope'))more(r)
  }

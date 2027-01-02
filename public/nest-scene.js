@@ -35,7 +35,6 @@ import {isTable} from './nest-hands.js';
 import {beyond,holds,inside,laden,placesOf} from './nest-tops.js';
 import {gateYaw,walkways} from './nest-walk.js';
 import {bulky,nestCamera,room,slope} from './nest-camera.js';
-import {isRow} from './nest-rows.js';
 import {restSpots,available} from './nest-seats.js';
 import {dance} from './nest-dance.js';
 import {beatNow} from './nest-fest.js';
@@ -73,9 +72,10 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   back:(p,yaw,pitch,dist)=>hero?room({home,f:hero.f,tall:w=>!!flat.floors[hero.f]?.(w),big:tallOnes()},p,yaw,pitch,dist):dist}),{eye,goal}=rig;
  let cam='free',bigs=null;
  const tallOnes=()=>bigs??=bulky(home).filter(it=>it!==out.now?.it);
- const shift={x:0,y:0};let shifted='';
+ const shift={x:0,y:0};let shifted='',pinned=false;
  // The view slides over when a panel opens. k is how much of the way to go now.
  function lean(k){
+  if(pinned)return;
   const x=(inset.right-inset.left)/2,y=(inset.bottom-inset.top)/2;
   if(quiet?.matches||Math.abs(x-shift.x)+Math.abs(y-shift.y)<.6)k=1;
   shift.x+=(x-shift.x)*k;shift.y+=(y-shift.y)*k;if(k<1)dirty=Math.max(dirty,2)
@@ -359,12 +359,11 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   const seen=new Set(),lot=lotOf(level);
   for(const it of home.items){
    seen.add(it.n);const cached=visibilityOnly&&bodies.get(it.n);
-   const b=cached&&cached.userData.it===it&&cached.userData.look?cached:dress(it),q=items[it.id];
+   const b=cached&&cached.userData.it===it&&cached.userData.look?cached:dress(it);
    let show=it.f<lot.floors&&(whole()||it.f<=view.f);
    // An upper slab blocks the view from above, but not through glass below.
    if(show&&kindAt(it)==='w'&&it.n!==heldId&&it.f===view.f&&!whole()){const w=wallOf(it);if(w&&!flat.floors[it.f]?.(w))show=false}
-   // Under a roof only the big pieces can be seen through a window.
-   if(show&&(view.out&&!eyes()||eyes()&&it.f!==view.f)&&(cpu||'trc'.includes(q.kind)&&roofs[home.roof[0]].look!=='glass')&&it.n!==heldId&&rooms[it.f]?.at(it.x,it.z)?.inside)show=false;
+   // Glass walls expose the whole room, including rugs and tabletop pieces.
    if(crowd.takes(b)||crowd.gone(it))show=false;
    b.visible=b.userData.show=show
   }
@@ -823,58 +822,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   let at=p;for(const q of p.path){const d=Math.hypot(q.x-at.x,q.z-at.z);if(d>=far){const k=far/d;return {x:at.x+(q.x-at.x)*k,z:at.z+(q.z-at.z)*k}}far-=d;at=q}
   return at
  }
- // A house with its roof or all its walls on hides whoever is behind it.
- let veiled=false,peeked=0;
- function hidden(now){
-  if(now-peeked<180)return veiled;
-  peeked=now;veiled=false;if(rig.chase||hero.f||out.now?.r?.fly||!view.out&&view.walls!=='full')return false;
-  const area=rooms[0],here=area?.at(hero.x,hero.z),c=Math.cos(goal.pitch)*goal.dist,rich=Math.tan(goal.pitch);
-  for(let d=.7;d<c&&d*rich<wallHigh+1&&!veiled;d+=.5){const q=area?.at(hero.x+Math.sin(goal.yaw)*d,hero.z+Math.cos(goal.yaw)*d);veiled=!!q?.inside&&q!==here}
-  return veiled
- }
- // A lamp that hangs between the camera and the player is left out for now.
- let hung=new Set();
- function clearView(){
-  const next=new Set(),focus=heldId&&bodies.get(heldId)?.userData.it;
-  // Only for a close-up, clear a line from the lens to the selected object.
-  // Reuse the back camera's temporary visibility mask. Never hide the surface
-  // it rests on, the objects it carries, or the neighbours along a fence.
-  if(focus&&Math.hypot(goal.x-focus.x,goal.z-focus.z)<.5&&!isRow(focus)){
-   const cam=camera.position,dx=cam.x-goal.x,dz=cam.z-goal.z,len=dx*dx+dz*dz;
-   const width=Math.min(.48,items[focus.id].w*focus.s/350);
-   if(len>.01)for(const b of bodies.values()){
-    const {it,show}=b.userData;
-    if(!show||it.f!==focus.f||loose.has(it.n))continue;
-    const q=items[it.id],k=it.s/100,top=b.position.y+q.h*k;
-    if(top<goal.y-.12||q.kind==='r')continue;
-    const x=b.position.x-goal.x,z=b.position.z-goal.z,t=(x*dx+z*dz)/len;
-    if(t<=0||t>=1)continue;
-    const height=goal.y+t*(cam.y-goal.y),r=Math.max(q.w,q.d)*k*.46;
-    if(b.position.y>height+width||top<height-width||Math.hypot(x-t*dx,z-t*dz)>r+width)continue;
-    next.add(b)
-   }
-  }
-  // A lamp or a plant under the ceiling never hangs in front of the player's own head,
-  // behind them as well as from above. While the home is being furnished all of them stay.
-  const from=!hero?null:rig.mode==='back'?eye:live&&follow&&!rig.high&&!view.out?{x:hero.x,y:hero.y+.75,z:hero.z}:null;
-  if(from&&!eyes())for(const b of bodies.values()){
-   const {it,show}=b.userData,q=items[it.id];if(!show||q.kind!=='c'||it.n===heldId||it.f!==hero.f)continue;
-   const c=camera.position,s=it.s/100,dx=from.x-c.x,dy=from.y-c.y,dz=from.z-c.z,x=b.position.x-c.x,y=b.position.y+q.h*s/2-c.y,z=b.position.z-c.z,k=clamp((x*dx+y*dy+z*dz)/(dx*dx+dy*dy+dz*dz),0,.9);
-   if(Math.hypot(x-dx*k,y-dy*k,z-dz*k)<Math.max(q.w,q.h)*s/2+.35)next.add(b)
-  }
-  // A windmill, a tree or a tower of the yard steps aside while it stands in front of the
-  // player. One that is aside comes back a little later, so that the edge does not flicker.
-  const seen=live&&hero&&!hero.f&&!out.now?.r?.fly&&(rig.mode==='back'&&!eyes()?eye:from)&&!rooms[0]?.at(hero.x,hero.z)?.inside;
-  if(seen)for(const b of bodies.values()){
-   const {it,show}=b.userData,q=items[it.id],s=it.s/100;if(!show||it.f||it.n===heldId||it.n===out.now?.it?.n||q.kind==='r'||b.position.y+q.h*s<1.5)continue;
-   const c=camera.position,dx=c.x-hero.x,dz=c.z-hero.z,x=b.position.x-hero.x,z=b.position.z-hero.z,len=dx*dx+dz*dz,t=(x*dx+z*dz)/len,was=hung.has(b)?.25:0;
-   if(t<=0||t>=1||rooms[0]?.at(it.x,it.z)?.inside)continue;
-   const r=Math.max(q.w,q.d)*s*.42+was,rise=hero.y+.55+t*(c.y-hero.y-.55);
-   if(Math.hypot(x-t*dx,z-t*dz)<r&&Math.sqrt(len)*t>r*.6&&rise>b.position.y&&rise<b.position.y+q.h*s+was)next.add(b)
-  }
-  for(const b of [...hung,...next]){const on=!next.has(b)&&b.userData.show;if(b.visible!==on){b.visible=on;fixed=false}}
-  hung=next
- }
+ // Keep furniture and yard objects in the depth buffer even when they overlap
+ // the avatar. Hiding just the mesh left its contact shadow on the ground.
  // The shadow of the player goes along. A weak phone keeps the soft spot under the
  // feet only, or the shadow would stay behind where the walk began.
  let shadow=null,trod={x:0,z:0};
@@ -944,8 +893,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   if(!cpu){if(air.now)surround(air.now,low);if(hero)shadeHero()}
   if(overview&&!cpu)rebuild();
   const who=follow&&hero?strolling():null;
-  if(who&&!rig.chase&&!who.fast&&storeyOn()!==hero.f)who.up=goal.y;
-  rig.step(dt,now,who,!!who&&hidden(now));lean(1-Math.exp(-dt*14));
+  if(who&&!rig.chase&&!who.fast&&(rig.pinned||storeyOn()!==hero.f))who.up=goal.y;
+  rig.step(dt,now,who);lean(1-Math.exp(-dt*14));
   if(!stale.size&&now>cutAt&&cutKey()!==shape){cutAt=now+120;stale.add('cut')}
   // The light of a lamp in hand follows it, a few times a second.
   // Without a graphics chip the last picture stays for as long as walls and roofs are made,
@@ -957,7 +906,6 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
     if(performance.now()-began>14||tapWaits()){urgent=true;dirty=Math.max(dirty,2);breath();return}
    }
   }else if(job||stale.size)rebuild();
-  clearView();
   air.tick(now,dt);air.drift(clock,dt,camera,rig.after);flock?.update(air.now,{t:clock,dt,hero,still:quiet?.matches,light:air.look.season!==null});
   // A whole home takes long to paint without a graphics chip. A tap that arrives meanwhile
   // is answered first, and the picture, already out of date, is begun again.
@@ -1119,13 +1067,14 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   hold(it,bad=false,riders=[]){const old=heldId,was=[...loose].join();heldId=it?.n||0;heldBad=bad;loose=new Set(it?[it.n,...riders.map(o=>o.n)]:[]);if(was!==[...loose].join())fixed=false;if(!it)clearGuide();else{dress(it);plate(it)}if(old!==heldId){tapped=true;for(const q of home.items)if(q.n===old)dress(q);stale.add('lamps')}dirty=Math.max(dirty,2)},
   // `lit` lets the lamp in hand shine, so that a buyer sees its light.
   moves:it=>!!bodies.get(it.n)?.userData.lively&&items[it.id].tags.every(t=>t!=='ride'),
-  set(o){const before=JSON.stringify(view);if(o.f!==undefined)view.street=null;Object.assign(view,o);if(before!==JSON.stringify(view)){tapped=true;stale.add('view')}if(grid.visible)showGrid(true);rig.limit();dirty=3},
+  stay(){overview=aimedAt=null;rig.stay();dirty=3},
+  set(o){const before=JSON.stringify(view);if(o.f!==undefined)view.street=null;Object.assign(view,o);if(before!==JSON.stringify(view)){tapped=true;stale.add('view')}if(grid.visible)showGrid(true);dirty=3},
   // The sky: {hour,sky,season}, each 'auto' or fixed. `calm` is the light for lessons.
   setAir:(look,o)=>air.set(look,o),calm:on=>air.calm(on),fly:(kind,o)=>{air.fly(kind,o);dirty=3},get air(){return air.look},get sky(){return air.at},get rare(){return live?air.rare:[]},
   // Go and see it from near, or come back. See watch() in nest-camera.js.
   get signsOut(){return air.signsOut},signAt:(px,py)=>live?air.signOn(aim(px,py)):-1,seeSign(id){air.seeSign(id);dirty=Math.max(dirty,3)},
   gaze(kind,done){return rig.watch(kind?(look,on,tall)=>air.view(kind,look,on,tall):null,done)},get gazing(){return rig.touring},rooms:f=>rooms[f]??roomsOf(home,f,lotOf(level)),
-  inset(o){const was=JSON.stringify(inset);inset={...inset,...o};if(was!==JSON.stringify(inset)){tapped=true;resize();rig.resize(W,H,shift.x,shift.y,inset);refit();dirty=Math.max(dirty,2)}},
+  inset(o,stay=false){pinned=stay;const was=JSON.stringify(inset);inset={...inset,...o};if(was!==JSON.stringify(inset)){tapped=true;resize();rig.resize(W,H,shift.x,shift.y,inset);if(!pinned)refit();dirty=Math.max(dirty,2)}},
   // The house without the rest of the lot: on a large lot its walls are small.
   frameHome(o={}){
    const q=wallsBox();if(!q){api.frameAll(o);return}
@@ -1308,7 +1257,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   stop(){
    alive=false;strike();forgetStages();cancelAnimationFrame(frame);clearTimeout(gap);for(const type of presses)document.removeEventListener(type,pressed,{capture:true});canvas.removeEventListener('webglcontextlost',lost);canvas.removeEventListener('webglcontextrestored',restored);leave();crowd.clear();S.kit?.dispose(scene);
    for(const at of parts.floors)for(const key of ['walls','floor','previous'])if(at[key])freeGroup(at[key]);for(const r of [...parts.roofs,...attic.values(),...cuts.values(),...full.values(),...lands.values()])if(r)freeGroup(r);if(parts.island)freeGroup(parts.island);if(parts.meadow)freeGroup(parts.meadow);flock?.end();
-   spare.cancel();forget();forgetSkins();forgetRoofs();patches?.geometry.dispose();lampMap?.dispose();roofMap?.dispose();dayMap?.dispose();for(const map of shared)map.dispose();lane.clear();charm.end();feast.end();field?.dispose();crate?.end();shades?.end();if(parts.corner)freeGroup(parts.corner);yard.end();air.end();sun.shadow.map?.dispose();for(const m of Object.values(paint))if(m.isMaterial)m.dispose();
+   spare.cancel();forget();forgetSkins();forgetRoofs();if(patches)freeGroup(patches);lampMap?.dispose();roofMap?.dispose();dayMap?.dispose();for(const map of shared)map.dispose();lane.clear();charm.end();feast.end();field?.dispose();crate?.end();shades?.end();if(parts.corner)freeGroup(parts.corner);yard.end();air.end();sun.shadow.map?.dispose();for(const m of Object.values(paint))if(m.isMaterial)m.dispose();
    // What all homes share stays, but lets go of this one.
    dimAll();bodies.clear();aside=null;parts.floors.length=parts.roofs.length=0;attic.clear();cuts.clear();full.clear();lands.clear();
    renderer.dispose();renderer.forceContextLoss()

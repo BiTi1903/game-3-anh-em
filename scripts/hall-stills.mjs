@@ -28,7 +28,7 @@ await Promise.all([0,1,2].map(async()=>{
    await view.show(name);
    // The feet at .74 of the height: studio.css, lobby-home.css and photo.js count on it.
    Object.assign(view.view,{w:1280,h:1280,dpr:1,foot:[640,947],unit:187,depth:7.5,eye:1.6,yaw:0,feet:[99]});view.draw(7.3);
-   for(let quality=.86;;quality-=.04){const data=canvas.toDataURL('image/webp',quality);if(data.length*.75<235000||quality<.5)return data.split(',')[1]}
+   for(let quality=.90;;quality-=.04){const data=canvas.toDataURL('image/webp',quality);if(data.length*.75<235000||quality<.5)return data.split(',')[1]}
   },name);
   const data=Buffer.from(picture,'base64');await writeFile(new URL('art/runway-'+name+'.webp',root),data);
   console.log(name,Math.round(data.length/1024)+' KB');await page.close()

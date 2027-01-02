@@ -1287,18 +1287,20 @@ test('The largest home, full to the last place, says to store a piece and takes 
  await press(p,'[data-do=clear]');assert.equal(await p.locator('.nsHeld').count(),0);assert.match(await p.locator('.nsHint').innerText(),/Cất vào kho/)
 });
 
-for(const [width,height] of [[844,390],[320,568]])test('With the roof on the whole house fits the picture, and the old view comes back at '+width,async t=>{
+for(const [width,height] of [[844,390],[320,568]])test('Only Locate fits the whole house and closing the roof keeps that view at '+width,async t=>{
  const q=manors.longcung,p=await open(t,{width,height},{nest:{start:0,level:q.level,day:'x',manors:['longcung'],own:q.own,plan:q.plan}}),spot=()=>at(p,0,0,0),button=p.locator('[data-do=locate]');
  await unhint(p);await press(p,'[data-do=locate]');await still(p);const before=await spot();
- await press(p,'[data-do=out]');await still(p);await still(p);
+ await press(p,'[data-do=out]');await still(p);
+ const roof=await spot();assert.ok(Math.hypot(roof[0]-before[0],roof[1]-before[1])<2);
+ await press(p,'[data-do=locate]');await still(p);await still(p);const fitted=await spot();
  const xs=q.plan.f[0].w.filter((v,i)=>i%6===0);assert.ok(xs.length);for(const [x,z] of [[-10,-8],[10,-8],[-10,8],[10,8]]){const [u,v]=await at(p,x,0,z);assert.ok(u>-width*.2&&u<width*1.2&&v>0&&v<height,'corner '+[x,z,u,v])}
  await snap(p,'roof-fit-'+width);assert.deepEqual(await faults(p),[]);assert.equal(await button.getAttribute('aria-label'),'Xem toàn khu đất');
- await press(p,'[data-do=out]');await still(p);await still(p);const after=await spot();assert.ok(Math.hypot(after[0]-before[0],after[1]-before[1])<12,'back to '+before+', not '+after)
+ await press(p,'[data-do=out]');await still(p);await still(p);const after=await spot();assert.ok(Math.hypot(after[0]-fitted[0],after[1]-fitted[1])<2,'stay at '+fitted+', got '+after)
 });
 
 for(const [width,height] of [[1280,800],[844,390],[390,844]])for(const id of ['thiencung','longcung'])test('What stands on the roof of '+id+' is in the picture, below the notices and off the edge, at '+width,async t=>{
  const q=manors[id],p=await open(t,{width,height},{nest:{start:0,level:12,day:'x',manors:[id],own:q.own,plan:q.plan}});
- await press(p,'[data-do=out]');await p.waitForTimeout(2500);await still(p);await still(p);
+ await press(p,'[data-do=out]');await press(p,'[data-do=locate]');await p.waitForTimeout(2500);await still(p);await still(p);
  const [x,y]=await at(p,0,id==='thiencung'?20.9:19.2,-2.5);assert.ok(y>height*.02&&x>0&&x<width,'the tip is at '+[x,y]);
  assert.equal(await p.locator('.nsEyes').isVisible(),false);await p.evaluate(()=>{const e=document.querySelector('#toast');e.textContent='Tặng 13 món mới, nằm trong Kho.';e.showPopover?.();e.classList.add('show')});
  const note=await p.locator('#toast').boundingBox();assert.ok(note.y>height*.6,'the notice is low');assert.deepEqual(await faults(p),[]);await snap(p,'tip-'+id+'-'+width)
@@ -1561,13 +1563,14 @@ for(const [width,height] of [[390,844],[844,390]])test('Manual camera stays put 
   const a=c.pointOf(0,1,0),b=c.pointOf(1,0,1);
   return [c.yawOf(),b.x-a.x,b.y-a.y,a.x,a.y]
  });
- const check=async(q,allowPanel=false)=>{
+ const check=async q=>{
   const before=await view();await press(p,q);await still(p);const after=await view();
-  for(let i=0;i<(allowPanel?3:5);i++)assert.ok(Math.abs(before[i]-after[i])<(i?2:.001),q+' '+before+' => '+after)
+  for(let i=0;i<5;i++)assert.ok(Math.abs(before[i]-after[i])<(i?2:.001),q+' '+before+' => '+after)
  };
  await check('[data-do=floor]');await check('[data-do=floor]');await check('[data-do=walls]');
- await check('[data-mode=deco]',true);await check('[data-tab=ngu]');await check('[data-tab=khach]');
- await check('[data-item=coffeer]',true)
+ await check('[data-do=out]');await check('[data-do=out]');
+ await check('[data-mode=paint]');await check('[data-mode=deco]');await check('[data-tab=ngu]');await check('[data-tab=khach]');
+ await check('[data-item=coffeer]')
 });
 
 test('A piece that had to go out of sight is one tap away, and the camera waits for that tap',async t=>{
@@ -1593,4 +1596,33 @@ test('The home is made while the player rests in the lobby, waits for a window a
  await p.locator('#nest').tap();await p.waitForSelector('.nsDock button');await p.waitForSelector('.nestDoor',{state:'detached'});
  assert.deepEqual(await p.locator('.nsView').evaluate(e=>[getComputedStyle(e).visibility,e.tabIndex,e.getAttribute('aria-hidden'),!!e.getAttribute('aria-label'),e.getAttribute('style')?.includes('fixed')??false,window.made]),['visible',0,null,true,false,0]);
  assert.deepEqual(errors,[])
+});
+
+test('Furniture stays in the scene under the roof, including on the CPU renderer',async()=>{
+ const {atlasPage}=await import('./atlas-page.mjs');
+ await atlasPage(async page=>{
+  const counts=await page.evaluate(async()=>{
+   const {nestScene}=await import('/nest-scene.js'),R=await import('/nest-rules.js'),{layRoom}=await import('/nest-hands.js');
+   const box=document.createElement('canvas');box.style='width:600px;height:500px';document.body.append(box);
+   const home=R.emptyHome();
+   for(const f of [0,1]){
+    layRoom(home,f,{x1:-4,z1:-4,x2:4,z2:4});
+    for(const [id,x,y] of [['coffee',0,0],['lamptable',0,.42],['rugr',2,0],['armchair',-2,0]])R.addItem(home,id,{f,x,z:0,y})
+   }
+   const scene=nestScene(box);scene.load(home,6);scene.frameAll({yaw:.3,pitch:.4,dist:14,y:1,now:true});
+   const result=[];
+   for(const [out,f] of [[false,0],[true,0],[false,1],[true,1],[false,0]]){
+    scene.set({out,f});scene.flush();
+    // A contact shadow cannot be hit. Test the actual meshes at their projected positions.
+    const seen=new Set();
+    for(const it of home.items){
+     const {x,y}=scene.screen(it.x,it.f*R.storey+it.y+.01,0);
+     for(const hit of scene.itemsAt(x,y))seen.add(hit.it.n)
+    }
+    result.push(seen.size)
+   }
+   scene.stop();return result
+  });
+  assert.deepEqual(counts,[4,8,8,8,4])
+ })
 });

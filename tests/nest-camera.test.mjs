@@ -174,3 +174,15 @@ test('The view reaches past both garden islands before the gate, with neighbours
   for(const t of frontsOf(lot))for(const by of [-1,1]){Object.assign(cam.goal,{x:t.x+by*t.a,z:lot.d/2+t.b+2,dist:18});cam.hold(true);cam.drag({x:200,y:400},{x:200,y:400});cam.hold(false);run(1);assert.ok(Math.abs(cam.goal.x-t.x-by*t.a)<.01&&Math.abs(cam.goal.z-lot.d/2-t.b-2)<.01,JSON.stringify(cam.goal))}
  }
 });
+
+for(const mode of ['free','first','back'])test('Entering a drawer preserves the displayed pose from '+mode,()=>{
+ const {cam,camera,run}=rig({back:()=>1.5});
+ cam.set(mode);Object.assign(cam.goal,{yaw:.4,x:1,y:1.6,z:3,pitch:.28,dist:mode==='first'?0:6});
+ cam.settle(Infinity);
+ const was=camera.position.clone(),rotation=camera.quaternion.clone(),lens=camera.fov;
+ cam.set('free');cam.stay();run(1);
+ assert.ok(camera.position.distanceTo(was)<1e-6);
+ assert.ok(camera.quaternion.angleTo(rotation)<1e-6);
+ assert.equal(camera.fov,lens);
+ cam.orbit(40,10);run(1);assert.ok(camera.quaternion.angleTo(rotation)>.01)
+});
