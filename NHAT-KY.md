@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 02/01/2027 · Sửa theo báo cáo đánh giá toàn game (PR @@)
+## 02/01/2027 · Sửa theo báo cáo đánh giá toàn game (PR 221)
 
 **Tổ Ấm, tốc độ.** Đồ nhỏ trên hình dùng bản nhẹ dựng tự động, ba mức theo cỡ trên màn. Số tam giác của đồ đạc khi Xem mái và xem toàn khu giảm 48% đến 62%, món đang cầm giữ bản gốc. Về sảnh rồi vào lại trong 150 giây thì dùng lại cảnh cũ: trên máy giả lập nhà cấp 9 từ 7,8 giây còn dưới 2 giây, nhà cấp 15 từ 13,2 giây còn khoảng 2,5 giây. Lần vào đầu tiên chưa nhanh hơn. Máy dưới 4 GB bộ nhớ và máy không có WebGL không giữ cảnh.
 
@@ -14,7 +14,7 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 
 **Chỗ khác.** Năm bộ váy hết xuyên lớp. Đồng hồ Tiến lên vừa vòng tròn. Thông báo tránh tiêu đề và nút của cửa sổ. Màn 568 x 320 dùng được ở San Hô, trứng bí ẩn, chọn hạt, chậu, Khám phá, phòng thử, Bếp, Xếp hạng. Tìm màu có nút đóng và nền của game.
 
-Đã chạy lint, bản build, 459 test liên quan và bài test Tổ Ấm trên trình duyệt (@@T). Chưa kiểm tra: điện thoại thật, máy có card đồ họa, Safari, hai máy thật.
+Đã chạy lint, bản build, 459 test liên quan và bài test trình duyệt của sảnh, các đảo và Tổ Ấm. Còn hai bài Tổ Ấm trượt, cả hai trượt sẵn trên `main` (xem CURRENT.md). Chưa kiểm tra: điện thoại thật, máy có card đồ họa, Safari, hai máy thật.
 
 ## 02/01/2027 · Nội thất qua kính và góc nhìn (main)
 
