@@ -170,7 +170,7 @@ body :is(#modal .preferences,#tableGames .cardMenu,#kitchen .panTop) button:disa
 @media(max-height:370px),(max-width:420px){
  body #tableGames :is([data-pool],[data-table]){padding-inline:7px}
  body #kitchen .panTop button{padding-inline:3px}
- body #kitchen .panTop{gap:2px}
+ body #kitchen .panTop{gap:5px}
 }
 
 /* Controls float above a full-size, read-only visit. */

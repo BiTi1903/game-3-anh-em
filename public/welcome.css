@@ -287,5 +287,5 @@ body:has(>#islandLoad) #modal::backdrop{background:#1a103340;backdrop-filter:non
 
 .privacyLink{display:block;text-align:center;color:inherit;font-size:14px;line-height:1.4;padding:12px 0;text-decoration:underline;text-underline-offset:3px}
 dialog.privacySheet{width:min(740px,94vw);overflow:hidden;background:#f6f5fc}
-.privacySheet button{display:block;margin:5px 14px 5px auto;font-size:15px;min-height:40px}
+.privacySheet button{display:block;margin:5px 14px 5px auto;font-size:15px;min-width:72px;min-height:44px}
 .privacySheet iframe{display:block;border:0;width:100%;height:calc(85vh - 56px);height:calc(85dvh - 56px);background:white}

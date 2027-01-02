@@ -221,7 +221,7 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
  function syncAction(){
   const buy=$('.wardBuy');
   if(viewOnly){
-   buy.innerHTML='<strong>Xem mẫu '+(hero?'nam':'nữ')+'</strong>'+btn('previewHero',0,glyph('back')+'Về nhân vật');
+   buy.innerHTML='<strong>Đang xem mẫu '+(hero?'nam':'nữ')+'</strong>'+btn('previewHero',0,glyph('back')+'Về nhân vật');
    return
   }
   const active=$('#swatch10 button.set:not([hidden])');
@@ -484,6 +484,7 @@ export function dressing({section='closet',quests,user,refresh,panel,close,toast
     if(!catalog){
      const a=offers[n];
      offerState(b,a);b.classList.toggle('lockedItem',!viewOnly&&!a.owned);
+     if(!b.hasAttribute('aria-label'))b.setAttribute('aria-label',list[n].name+(viewOnly||a.owned?'':a.price?' · '+money(a.price)+' vàng':' · còn '+a.left+' nhiệm vụ'));
      b.classList.toggle('worn',!viewOnly&&a.owned&&selected(user.look,slot)===n)
     }
    }

@@ -154,3 +154,16 @@ body :is(#modal,#tableGames) .r-egg>i{width:1.2em;height:1.5em;background-image:
  .mysteryGift{gap:7px;padding-left:9px}
  #modal .skyFarm .mysteryCard .mysteryGift button{min-width:76px}
 }
+/* 320 px tall: the whole card, both buttons included, clears the bar below. */
+@media(orientation:landscape) and (max-height:350px){
+ #modal .skyFarm .mysteryCard{margin-bottom:4px;padding:5px 8px;gap:4px 8px}
+ .mysteryArt{width:62px}
+ .mysteryOdds li{padding-block:3px}
+ .mysteryOdds span{min-height:0;line-height:1.1}
+ .mysteryHead{gap:0 8px}
+ #modal .skyFarm .mysteryCard :is(.mysteryActions,.mysteryGift) button{min-height:44px;padding-block:2px}
+ .mysteryGift{padding-block:0;font-size:12px}
+ #modal .skyFarm .mysteryGift>div{flex-wrap:nowrap;gap:4px}
+ .mysteryGift span{line-height:1.15}
+ #modal .skyFarm .mysteryGift progress{display:none}
+}

@@ -99,7 +99,12 @@ body #tableGames .lagoon .dishPick .resource>i{width:34px;height:34px}
    width there and the row moves. It fades where there is more. */
 @media(orientation:landscape) and (min-width:520px) and (max-width:660px){
  #tableGames .lagoon .reefNav .reefTabs{display:flex;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
- #tableGames .lagoon .reefNav .reefTabs button{flex:1 0 auto;min-width:48px;padding-inline:9px}
+ #tableGames .lagoon .reefNav .reefTabs button{flex:1 0 auto;min-width:44px;padding-inline:2px;font-size:12px}
+ #tableGames .lagoon .reefNav{gap:5px}
+ #tableGames .lagoon .reefNav .reefHead [data-reef=close]:has(svg){width:44px;min-width:44px;padding:0;font-size:0;gap:0}
+ #tableGames .lagoon .reefNav .reefHead [data-reef=close] svg{width:21px;height:21px}
+ #tableGames .lagoon .reefNav .reefWallet{gap:5px;padding:0 6px;font-size:12px}
+ .lagoon .reefNav .reefWallet .resource{gap:2px}
 }
 .lagoon .reefTabs.before{mask-image:linear-gradient(90deg,#0003,#000 26px)}
 .lagoon .reefTabs.after{mask-image:linear-gradient(270deg,#0003,#000 26px)}
@@ -159,6 +164,8 @@ body #tableGames .lagoon .dishPick .resource>i{width:34px;height:34px}
 #modal .rankTabs:is(.many,:has(>button:nth-child(3):last-child)){grid-template-columns:repeat(3,minmax(0,1fr))}
 body #modal .body .rankTabs button{min-height:44px;padding:5px 4px;font:850 13px/1.15 Nunito,sans-serif;white-space:normal;overflow:visible;text-wrap:balance}
 #modal:has(#rankRows){height:min(660px,92dvh)}
+/* One's own row alone, as on a device without the server, needs no tall window. */
+#modal:has(#rankRows>.myRow:only-child):not(:has(#rankMore)){height:fit-content}
 #rankRows{transition:opacity .15s}#rankRows[aria-busy]{opacity:.55}
 
 /* The frame meter reads beside the name of the game, not on top of it. */
@@ -447,4 +454,20 @@ body #modal #booth .bpBottom button{min-height:46px}
  #lobby #play:is([data-act=wait],[data-act=follow],[data-act=groupPhoto]){font-size:15px}
  #lobby #play:is([data-act=wait],[data-act=follow],[data-act=groupPhoto]) svg{display:none}
  #lobby #map:has(~#play:is([data-act=wait],[data-act=follow],[data-act=groupPhoto]):not([hidden])){font-size:16px}
+}
+/* The seed picker and the sheet of a floor on a phone lying flat: wide and low,
+   so that the choices show whole instead of one cut row under the title. */
+@media(orientation:landscape) and (max-height:400px){
+ #modal .skyFarm .farmPopup[open]:has(.seedOptions,>.potExpansion){width:min(95vw,760px);max-height:96dvh;gap:6px 12px;padding:14px 14px 10px}
+ #modal .skyFarm .farmPopup[open]:has(.seedOptions){display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start}
+ #modal .skyFarm .farmPopup:has(.seedOptions)>:is(.seedOptions,footer){grid-column:1/-1}
+ #modal .skyFarm .farmPopup:has(.seedOptions,>.potExpansion) h2{font-size:17px;text-align:left}
+ #modal .skyFarm .farmPopup:has(.seedOptions)>p{grid-area:2/1;font-size:13px;line-height:1.2;text-align:left}
+ #modal .skyFarm .farmPopup:has(.seedOptions)>.seedBalance{grid-area:1/2/3/3;width:auto;margin:0;padding-inline:16px;white-space:nowrap}
+ #modal .skyFarm .farmPopup .seedOptions{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+ #modal .skyFarm .farmPopup:has(.seedOptions,>.potExpansion) footer{position:sticky;bottom:-10px;z-index:2;padding-block:5px 8px;margin-bottom:-10px;background:var(--paper)}
+ #modal .skyFarm .farmPopup .potExpansion{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 12px}
+ #modal .skyFarm .farmPopup .potExpansion>b{grid-column:1/-1}
+ #modal .skyFarm .farmPopup .potExpansion>button{min-height:44px;align-self:end}
+ #modal .skyFarm .farmPopup:has(>.potExpansion) .terraceArt{display:none}
 }
