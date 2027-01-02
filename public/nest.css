@@ -164,7 +164,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
 #tableGames .nest .nsCard{flex-direction:column;gap:1px;padding:5px 5px 7px;border-radius:12px;background:var(--ui-chosen);font-size:14px;line-height:1.2;content-visibility:auto;contain-intrinsic-size:104px 132px}
 #tableGames .nest :is(.nsCard,.nsSwatches button){position:relative}.nsTick{position:absolute;top:5px;right:5px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--chosen-line);color:#fff}.nsTick .nsIcon{width:14px;height:14px;stroke-width:3.4}
 #tableGames .nest .nsCard[aria-pressed=true]{background:var(--chosen);box-shadow:inset 0 0 0 2px var(--chosen-line)}
-.nsThumb{display:block;width:min(74px,90%);aspect-ratio:1;background-repeat:no-repeat}.nsThumb.faint{filter:drop-shadow(0 0 .7px #3b2d73cc) drop-shadow(0 1.5px 1.5px #3b2d7366)}
+.nsThumb{display:block;width:min(74px,90%);aspect-ratio:1;background-repeat:no-repeat}
 .nsCard b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;align-content:center;min-height:2.4em;font-weight:800;text-wrap:balance;text-align:center;line-height:1.2}
 .nsCard small,.nsSwatches small{display:flex;align-items:center;gap:3px;font-size:13px;line-height:1.2;color:var(--ink-soft);font-variant-numeric:tabular-nums;font-weight:800}
 .nsCard .cost,.nsSwatches .cost{font-size:14px;font-weight:850;color:var(--text)}.nsCard .lock,.nsSwatches .lock{display:block;font-weight:650;text-align:center;text-wrap:balance}.lock svg{display:inline-block;margin-right:3px;vertical-align:-2px}
@@ -188,7 +188,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
  #tableGames .nest .nsList[data-row="deco:thang"] .nsCard{padding:3px 4px}
  .nsList[data-row="deco:thang"] .nsThumb{width:clamp(48px,6.6cqh,60px)}
 }
-.nsCard.shut .nsThumb{opacity:.72;filter:saturate(.75)}.nsCard.shut .nsThumb.faint{filter:saturate(.75) drop-shadow(0 0 .7px #3b2d73) drop-shadow(0 1.5px 1.5px #3b2d7399)}
+.nsCard.shut .nsThumb{opacity:.72;filter:saturate(.75)}.nsCard.shut 
 /* The special shelves. Gold pieces stand on warm cream, diamond pieces on ice with a
    rim of light, and the two buttons above them wear the same two colours. */
 .nsPays{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}

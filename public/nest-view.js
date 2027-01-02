@@ -116,12 +116,10 @@ export const across=6,rareAcross=4;
 export const shelves=Object.fromEntries([...cats.map(([k])=>k),...sets.map(q=>q.id)].map(k=>[k,Object.keys(items).filter(id=>items[id].cat===k)]));
 export const buildCells=[...openings.map((o,i)=>'o'+i).slice(1),...roofs.map((_,i)=>'r'+i)];
 const cellAt=(n,total,wide=across)=>{const rows=Math.ceil(total/wide);return 'background-size:'+wide*100+'% '+rows*100+'%;background-position:'+(n%wide)/(wide-1)*100+'% '+(rows>1?Math.floor(n/wide)/(rows-1)*100:0)+'%'};
-// White or thin pieces that would melt into the pale card get a soft outline there.
-const faint=new Set('telescope lamparc fairy flags postlamp caumay sprinkler splanet ystreet cloudsofa bedcloud fridge wallcab bathtub toilet mirrorbath paint4 aircon rugstripe rugheart rugcloud rugflower bunny fence fountain stones gcloud hrug wspa wcabana'.split(' '));
 const thumbnails=new Map();
 export function thumb(id){
  if(thumbnails.has(id))return thumbnails.get(id);
- const {cat}=items[id];const html='<i class="nsThumb'+(faint.has(id)?' faint':'')+'" style="background-image:url(art/nest-'+cat+'.webp);'+cellAt(shelves[cat].indexOf(id),shelves[cat].length,placeOf(id)?rareAcross:across)+'"></i>';
+ const {cat}=items[id];const html='<i class="nsThumb" style="background-image:url(art/nest-'+cat+'.webp);'+cellAt(shelves[cat].indexOf(id),shelves[cat].length,placeOf(id)?rareAcross:across)+'"></i>';
  thumbnails.set(id,html);return html
 }
 const part=key=>'<i class="nsThumb" style="background-image:url(art/nest-build.webp);'+cellAt(buildCells.indexOf(key),buildCells.length)+'"></i>';
