@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 02/01/2027 · Nền 3D cho trang phục xịn (PR PRNUM)
+## 02/01/2027 · Nền 3D cho trang phục xịn (PR 220)
 
 21 phông nền sau các bộ trang phục xịn đổi từ ảnh phẳng sang cảnh 3D thật, nặn và chiếu sáng bằng Blender: 14 cảnh riêng (Cung Điện Phượng Hoàng, Lâu Đài Cực Quang, Ngai Tinh Không, Đỉnh Rồng Hoàng Hôn...) và 7 cảnh dùng chung (Vườn đèn lồng, Rừng đom đóm, Bãi biển nắng...). Nhân vật đứng trên bệ, sàn soi bóng, có mây trôi, hoa bay, tuyết, tàn lửa, cực quang, rồng và cá voi chuyển động. Xoay nhân vật thì cảnh xoay nhẹ theo.
 

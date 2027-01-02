@@ -58,8 +58,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 Đã quyết: hướng dẫn Tổ Ấm giữ đủ các bước, không rút ngắn. Trời, giờ và mùa trong Tổ Ấm người chơi không chỉnh được.
 
 ## Đợt gần nhất
-- Nền của bộ trang phục xịn thành cảnh 3D thật, 21 cảnh, ở sảnh, gương Thời trang và phòng chụp một mình (PR PRNUM, chờ chủ game cho gộp). Chưa thử trên điện thoại thật và máy có card đồ họa.
-- Tổ Ấm vào nhà bớt khựng, hết giữ nhà cũ trong bộ nhớ, sửa bố cục từ đăng nhập tới Tổ Ấm (PR 213, đã lên web). Chưa thử trên điện thoại thật.
+- Nền của bộ trang phục xịn thành cảnh 3D thật, 21 cảnh, ở sảnh, gương Thời trang và phòng chụp một mình (PR 220, chờ chủ game cho gộp). Chưa thử trên điện thoại thật và máy có card đồ họa.
 - Tổ Ấm: vào nhà mình và nhà bạn đều bắt đầu ở đầu cổng, camera hạ từ toàn cảnh xuống nhân vật (PR 216). Chưa thử trên điện thoại thật.
 - Màn ăn mừng khi nâng nhà Tổ Ấm, Đảo Pet, bể San Hô và tầng Đảo Mây (PR 215). Chưa thử trên điện thoại thật và hai máy.
 - Tổ Ấm: đàn hạc quanh đảo thay bằng đàn chim thiên thần, cánh nhiều lớp lông, hào quang, đuôi dải sáng, bay cả ngày lẫn đêm, có lời mời ngắm (PR 214). Chưa thử trên điện thoại thật.
