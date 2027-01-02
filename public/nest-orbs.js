@@ -51,7 +51,7 @@ export function orbs({group,low,cpu,renderer}){
   // n: the light of nest-sky.js, with `aurora` and `hot` from the season.
   // open: a true sky, not the plain one of a room of guests. lots: the islands, the player's
   // first. season: whose colours the aurora wears. scale: pixels of a thing one metre away.
-  update(n,{t,dt,camera,px,still,open=true,lots=[],season='ha',scale=600}){
+  update(n,{t,dt,camera,px,still,open=true,lots=[],season='ha',scale=600,sign}){
    const clear=clamp(1-n.grey*1.15),night=clamp((n.night-.5)*3),day=clamp((.5-n.night)*3);
    const high=n.y/Math.hypot(n.x,n.y,n.z),elevation=.012+.07*clamp((high-.2)/.6);
    centre.set(n.x,elevation*Math.hypot(n.x,n.z),n.z).normalize().multiplyScalar(far);
@@ -76,7 +76,7 @@ export function orbs({group,low,cpu,renderer}){
    lights.update({t,dt,camera,night:polar,day:silk,season,still,lots});
    const under=here*Math.max(n.night*clamp(1.1-n.grey)*.85,(1-n.night)*clamp(1.1-n.grey)*(1-n.fog)*.4);
    deepest.update({t,dt,night:under,scale,still});stream.update({t,dt,show:under,still});
-   zodiac.update({t,dt,lots,night:here*Math.max(dark,lit*.8),still});
+   zodiac.update({t,dt,lots,night:here*Math.max(dark,lit*(sign?.8:.22)),still});
    springs.update({t,lots,night:n.night,dim:(1-.3*n.grey)*clamp(.35+n.power*.5),cold:n.cover,still})
   },
   // The colour that the aurora throws on the land, or null.

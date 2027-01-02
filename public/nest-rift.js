@@ -5,7 +5,7 @@ import * as T from './three.module.min.js';
 // torn edge, and sparks from all around are drawn into it.
 const half=[15.5,20.5];
 const riftV='varying vec2 vAt;varying vec3 vLook;void main(){vAt=uv*2.-1.;vec4 w=modelMatrix*vec4(position,1.);vLook=transpose(mat3(modelMatrix))*(w.xyz-cameraPosition);gl_Position=projectionMatrix*viewMatrix*w;}';
-const riftF=`varying vec2 vAt;varying vec3 vLook;uniform float uTime,uNight;
+const riftF=`varying vec2 vAt;varying vec3 vLook;uniform float uTime,uNight,uSeen;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<OCT;i++){s+=a*noise(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.3;a*=.5;}return s;}
@@ -53,9 +53,10 @@ void main(){
  vec3 nightC=deep*inside+light;float nightA=inside*.985;
  // By day the light lies on the sky as coloured mist, not as a lamp.
  float body=clamp(max(inside*.95,max(light.r,max(light.g,light.b))*.95),0.,1.);
- vec3 dayC=mix(tone*.62+.40,vec3(1.),clamp(hot*fold*1.6,0.,1.))*(body-inside*.95*step(.0,body))+deep*1.35*inside*.95+light*inside*.6;
+ vec3 dayC=mix(tone*.62+.40,vec3(1.),clamp(hot*fold*1.6,0.,1.))*(body-inside*.95*step(.0,body))+mix(deep*1.35,tone*.55+.42,.4)*inside*.95+light*inside*.6;
  vec3 col=mix(dayC,nightC,uNight);col=col/(1.+.22*max(col.r,max(col.g,col.b)));
  gl_FragColor=vec4(max(col,0.),mix(body,nightA,uNight)*mix(1.,1.,fade));
+ gl_FragColor*=uSeen;
  if(gl_FragColor.a+col.r+col.b<.004)discard;
 }`;
 const sparkV=`attribute vec4 seed;uniform float uTime,uPx,uNight;varying float vA;varying vec3 vC;
@@ -66,9 +67,10 @@ void main(){float f=fract(uTime*(.028+.03*seed.y)+seed.x),g=f*f,r=mix(1.25+.5*se
  gl_Position=projectionMatrix*m;gl_PointSize=clamp(uPx*(.30+.95*seed.z*seed.z)*(1.15-.6*g)/-m.z,1.4,uPx*.05);}`;
 const sparkF=`varying float vA;varying vec3 vC;uniform float uNight;void main(){vec2 q=gl_PointCoord-.5;float l=length(q),k=(pow(max(0.,1.-l*2.),2.6)+.8*exp(-abs(q.x*q.y)*900.)*pow(max(0.,1.-l*2.),1.5))*vA;if(k<.01)discard;gl_FragColor=vec4(mix(vC,vec3(1.),smoothstep(.16,.0,l))*k,k*.8*(1.-uNight));}`;
 // time and night are shared uniforms. The mesh is the gate, its child the sparks.
-export function rift({low,time,night}){
+// seen: how much of the gate the weather and the daylight leave.
+export function rift({low,time,night,seen}){
  const over={transparent:true,depthWrite:false,fog:false,toneMapped:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor},px={value:700};
- const gate=new T.Mesh(new T.PlaneGeometry(half[0]*2,half[1]*2),new T.ShaderMaterial({...over,vertexShader:riftV,fragmentShader:riftF,defines:low?{OCT:3}:{OCT:5,FINE:1},uniforms:{uTime:time,uNight:night}}));
+ const gate=new T.Mesh(new T.PlaneGeometry(half[0]*2,half[1]*2),new T.ShaderMaterial({...over,vertexShader:riftV,fragmentShader:riftF,defines:low?{OCT:3}:{OCT:5,FINE:1},uniforms:{uTime:time,uNight:night,uSeen:seen}}));
  const n=low?90:260,seed=new Float32Array(n*4);let roll=71;for(let i=0;i<n*4;i++){roll=roll*16807%2147483647;seed[i]=roll/2147483647}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('seed',new T.BufferAttribute(seed,4));
  const sparks=new T.Points(g,new T.ShaderMaterial({...over,vertexShader:sparkV,fragmentShader:sparkF,uniforms:{uTime:time,uNight:night,uPx:px}}));sparks.frustumCulled=false;sparks.raycast=()=>{};sparks.renderOrder=1;
