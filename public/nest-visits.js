@@ -236,7 +236,7 @@ export function nestVisits(app){
   app.lockTo(locked||'');
   // Against what stands here now, not what was loaded once: a piece may have moved since.
   const layout=level!==ui.level||JSON.stringify(plan)!==app.picture();
-  const stars=JSON.stringify(shine)!==JSON.stringify(ui.ctx.shine);
+  const stars=JSON.stringify(shine)!==JSON.stringify(ui.ctx.shine),grew=level>ui.level;
   Object.assign(ui.ctx,{score,shine,finds,bridge,name:who});
   if(layout){
    const next=decode(plan,{level}),h=scene.hero;
@@ -257,7 +257,7 @@ export function nestVisits(app){
      if(!scene.chase&&(f!==spot.f||Math.hypot(spot.x-x,spot.z-z)>5))scene.frameFloor(spot.f)
     }
    }
-   app.side()
+   app.side();if(grew)app.friendGrown(who,level)
   }else if(stars)scene.refresh('items');
   app.seasons();bar();visitor()
  }

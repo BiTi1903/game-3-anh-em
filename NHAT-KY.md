@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 02/01/2027 · Ăn mừng khi nâng cấp nhà và ba đảo (PR #NUM)
+
+Nâng nhà Tổ Ấm, nâng đảo ở Đảo Pet, nâng bể ở Đảo San Hô, mở hoặc nâng tầng ở Đảo Mây đều có màn ăn mừng: pháo hoa nhiều hình, tia sáng, ruy băng tên cấp và giấy rơi. Chạm để bỏ qua. Bảng có gì mới mở sau khi xong.
+
+Tổ Ấm lợp mái, xoay camera quanh nhà dưới pháo hoa 3D rồi về góc nhìn cũ. Bạn đang ở trong nhà cũng thấy pháo hoa. Trên đảo các Pet nhảy mừng, trong bể đàn cá tụ lại và lộn vòng. Nâng chậu, kho, lò, công trình, cá và đồ trong bể có pháo hoa nhỏ. Máy không có card đồ họa chỉ có phần 2D. Người chọn giảm chuyển động chỉ thấy tấm thẻ đứng yên. Sửa tiêu đề đảo Pet vẫn ghi cấp cũ sau khi nâng.
+
+Chưa kiểm tra: điện thoại thật, hai máy cùng lúc, nghe tiếng bằng tai.
+
 ## 02/01/2027 · Bớt khựng khi vào Tổ Ấm, dọn bộ nhớ và sửa bố cục (PR 213)
 
 Giữ nguyên đồ họa. Tổ Ấm chuẩn bị shader từng nhóm nhỏ trong màn tải nên lần khựng cuối ngắn hơn: máy giả lập chậm 4 lần từ 1,3 đến 3,7 giây còn 0,6 đến 0,95 giây. Rời nhà thì nhà cũ được xóa khỏi bộ nhớ, trước đây mỗi lượt giữ lại 2,6 MB. Camera ngắm thú đi sau khi thú đã di chuyển nên hết giật. Nút Trở về trên màn tải hiện sau 4 giây.
