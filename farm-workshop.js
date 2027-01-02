@@ -1,19 +1,19 @@
 // The barn, oven and press, and the orders and ships their goods leave on.
-import {button,span,time,timer} from './farm-controls.js?v=bed49a3d12c3';
-import {serverNow} from './clock.js?v=bed49a3d12c3';
-import {amount as resource} from './resources.js?v=bed49a3d12c3';
-import {cropTag,unseen} from './legend.js?v=bed49a3d12c3';
-import {arrow,versusRows} from './versus.js?v=bed49a3d12c3';
+import {button,span,time,timer} from './farm-controls.js?v=8acb9f0976c7';
+import {serverNow} from './clock.js?v=8acb9f0976c7';
+import {amount as resource} from './resources.js?v=8acb9f0976c7';
+import {cropTag,unseen} from './legend.js?v=8acb9f0976c7';
+import {arrow,versusRows} from './versus.js?v=8acb9f0976c7';
 import {
  activePetSkill,capacity,cookSeconds,costOfBarn,costOfOven,crops,enough,fitsLarder,foodTrades,freight,gates,heldFood,larder,millRate,orderGold,orders,
  orderStars,oven,points,pointsText,press,pressCost,pressSeconds,recipes,seedFoodYield,shipments,store,stored,syrupFood,tend,trade,visitor
-} from './farm.js?v=bed49a3d12c3';
-import {exp} from './experience.js?v=bed49a3d12c3';
-import {pinned} from './garden-guide.js?v=bed49a3d12c3';
-import {glyph} from './scene-ui.js?v=bed49a3d12c3';
-import {art,farmIcon} from './farm-art.js?v=bed49a3d12c3';
-import {heroExp,progress,sortedSeeds,step} from './farm-shared.js?v=bed49a3d12c3';
-import {money} from './format.js?v=bed49a3d12c3';
+} from './farm.js?v=8acb9f0976c7';
+import {exp} from './experience.js?v=8acb9f0976c7';
+import {pinned} from './garden-guide.js?v=8acb9f0976c7';
+import {glyph} from './scene-ui.js?v=8acb9f0976c7';
+import {art,farmIcon} from './farm-art.js?v=8acb9f0976c7';
+import {heroExp,progress,sortedSeeds,step} from './farm-shared.js?v=8acb9f0976c7';
+import {money} from './format.js?v=8acb9f0976c7';
 
 export function farmWorkshop(app){
  const {ui,user,page,popup,refresh,tone,levelOf,unlocked,lockReason,cargoLock,newKeeper,notice,missing,reserved,reward}=app;

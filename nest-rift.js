@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=bed49a3d12c3';
+import * as T from './three.module.min.js?v=8acb9f0976c7';
 // The gate between worlds: a tear in the sky without any frame. It never leaves its
 // place and never turns, only what is in it moves. Seen through it lies another sky,
 // several layers deep, so it shifts when the camera does. Mist and light run around the

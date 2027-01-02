@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=bed49a3d12c3';
-import {spine} from './nest-whale.js?v=bed49a3d12c3';
+import * as T from './three.module.min.js?v=8acb9f0976c7';
+import {spine} from './nest-whale.js?v=8acb9f0976c7';
 // The animals around Tổ Ấm as sculpted models with bones: stag, unicorn, fox, lion, dolphin, whale, ray and dragon.
 // art/beast-<name>.bin holds the corners, three steps of detail, and for those that run the bones of one gallop
 // (scripts/kit makes them, scripts/pack-beasts.mjs packs them). Where they are is told by nest-river.js,

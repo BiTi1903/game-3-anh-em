@@ -1,9 +1,9 @@
 // What the day brings: weather, orders, the visitor and the task list.
-import {crops,gates} from './farm-catalog.js?v=bed49a3d12c3';
-import {serverNow} from './clock.js?v=bed49a3d12c3';
-import {money} from './format.js?v=bed49a3d12c3';
-import {seasonAt} from './nest-weather.js?v=bed49a3d12c3';
-import {trade,requests,levels,story,daily,milestones} from './farm-numbers.js?v=bed49a3d12c3';
+import {crops,gates} from './farm-catalog.js?v=8acb9f0976c7';
+import {serverNow} from './clock.js?v=8acb9f0976c7';
+import {money} from './format.js?v=8acb9f0976c7';
+import {seasonAt} from './nest-weather.js?v=8acb9f0976c7';
+import {trade,requests,levels,story,daily,milestones} from './farm-numbers.js?v=8acb9f0976c7';
 
 // A bigger order takes longer to grow, so its gold follows its stars.
 export const orderGold=stars=>trade.order+trade.orderStar*stars;

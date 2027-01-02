@@ -1,9 +1,9 @@
 // A match from start to reward: launch, pause, results and the receipt of the server.
-import {emblem} from './farm-art.js?v=bed49a3d12c3';
-import {battleReward} from './battle-rewards.js?v=bed49a3d12c3';
-import {matchReward} from './recipes.js?v=bed49a3d12c3';
-import {drawFaces,face,ic} from './art.js?v=bed49a3d12c3';
-import {paperRain} from './paper-rain.js?v=bed49a3d12c3';
+import {emblem} from './farm-art.js?v=8acb9f0976c7';
+import {battleReward} from './battle-rewards.js?v=8acb9f0976c7';
+import {matchReward} from './recipes.js?v=8acb9f0976c7';
+import {drawFaces,face,ic} from './art.js?v=8acb9f0976c7';
+import {paperRain} from './paper-rain.js?v=8acb9f0976c7';
 
 export function lobbyMatch(app){
  const {ui,user,$,modal,closed,resetMissions,earn,save,fmt,esc,act,toast,tone,audio,me,owner,people,cloud,closeMaze,refresh,panel}=app;
@@ -33,6 +33,8 @@ export function lobbyMatch(app){
  });
  function launch(members,boom=0,seed,practice=false){
   ui.match?.stopGame();last={boom,practice};
+  // A home that waits in the lobby makes room, see nest-kept.js.
+  document.dispatchEvent(new Event('placeopen'));
   closeMaze();app.prepareRoomGame();ui.running=true;ui.completed=false;$('#lobby').hidden=true;$('#battle').hidden=false;ui.stats=null;
   clearTimeout(receiptTimer);
   ui.paying=serverRound=!!ui.connection?.settlement&&members.length>1&&!practice;

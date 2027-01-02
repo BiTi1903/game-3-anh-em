@@ -1,23 +1,23 @@
-import {welcomeFilm,firstFilm} from './welcome-film.js?v=bed49a3d12c3';
-import {filmShown} from './film-asset.js?v=bed49a3d12c3';
-import {remember,remembered,forget,recalled} from './remember.js?v=bed49a3d12c3';
-import {mergeProgress,mergePartial,rescueCopies} from './save-merge.js?v=bed49a3d12c3';
-import {beforeLeaving,claimTab} from './one-tab.js?v=bed49a3d12c3';
-import {followServer,serverNow} from './clock.js?v=bed49a3d12c3';
-import {site,loadSettings,configRev,followConfig} from './site.js?v=bed49a3d12c3';
+import {welcomeFilm,firstFilm} from './welcome-film.js?v=8acb9f0976c7';
+import {filmShown} from './film-asset.js?v=8acb9f0976c7';
+import {remember,remembered,forget,recalled} from './remember.js?v=8acb9f0976c7';
+import {mergeProgress,mergePartial,rescueCopies} from './save-merge.js?v=8acb9f0976c7';
+import {beforeLeaving,claimTab} from './one-tab.js?v=8acb9f0976c7';
+import {followServer,serverNow} from './clock.js?v=8acb9f0976c7';
+import {site,loadSettings,configRev,followConfig} from './site.js?v=8acb9f0976c7';
 function mergeBattle(user,receipt,rev){
  if(!receipt||receipt.base!==rev||receipt.rev!==rev+1)return false;
  for(const k of ['xp','coins','gems','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
  return true
 }
-import {progressSender} from './activity.js?v=bed49a3d12c3';
-import {deviceFields} from './preferences.js?v=bed49a3d12c3';
-import {formerSettings,openSave,packSave,settingFields} from './account-settings.js?v=bed49a3d12c3';
-import {installButton,bindInstall,offerInstall} from './mobile.js?v=bed49a3d12c3';
-import {symbol} from './symbols.js?v=bed49a3d12c3';
+import {progressSender} from './activity.js?v=8acb9f0976c7';
+import {deviceFields} from './preferences.js?v=8acb9f0976c7';
+import {formerSettings,openSave,packSave,settingFields} from './account-settings.js?v=8acb9f0976c7';
+import {installButton,bindInstall,offerInstall} from './mobile.js?v=8acb9f0976c7';
+import {symbol} from './symbols.js?v=8acb9f0976c7';
 // Rides along with the sign-in code, so the first screen loads no extra file.
-export {dismissOutside} from './dismiss.js?v=bed49a3d12c3';
-const loadPlayer=()=>import('./player.js?v=bed49a3d12c3');
+export {dismissOutside} from './dismiss.js?v=8acb9f0976c7';
+const loadPlayer=()=>import('./player.js?v=8acb9f0976c7');
 let styles;
 export function loadStyles(){
  const pack=document.querySelector('link[data-game]');
@@ -31,7 +31,7 @@ export function loadStyles(){
  })
 }
 async function creator(){
- const [module]=await Promise.all([import('./creator.js?v=bed49a3d12c3'),loadStyles()]);
+ const [module]=await Promise.all([import('./creator.js?v=8acb9f0976c7'),loadStyles()]);
  return module
 }
 function welcome(root){
@@ -160,7 +160,7 @@ export function resume(showForm=()=>{}){
   let tone=()=>{};const say=(...words)=>tone(...words);
   function reveal(){
    root.hidden=false;showForm();
-   if(!sounds){sounds=true;import('./sound.js?v=bed49a3d12c3').then(({soundscape})=>{({tone}=soundscape({sound:true}))}).catch(()=>{})}
+   if(!sounds){sounds=true;import('./sound.js?v=8acb9f0976c7').then(({soundscape})=>{({tone}=soundscape({sound:true}))}).catch(()=>{})}
   }
   if(offline){
    offerInstall();
@@ -224,7 +224,7 @@ export function resume(showForm=()=>{}){
    if(start){
     welcome($('.pair'));bindInstall(root);setTimeout(fetchAhead,600);
     if(filmShown)$('#watchFilm').onclick=()=>{if(!busy)welcomeFilm(warn)}
-   }else Promise.all([import('./doll.js?v=bed49a3d12c3'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
+   }else Promise.all([import('./doll.js?v=8acb9f0976c7'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;
     busy=true;
@@ -590,6 +590,6 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
 }
 
 async function recovery(api,account){
- const [{openRecovery}]=await Promise.all([import('./recovery.js?v=bed49a3d12c3'),loadStyles()]);
+ const [{openRecovery}]=await Promise.all([import('./recovery.js?v=8acb9f0976c7'),loadStyles()]);
  openRecovery(api,account)
 }
