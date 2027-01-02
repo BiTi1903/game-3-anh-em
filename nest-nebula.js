@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js?v=2b4fac6ec8a1';
+import * as T from './three.module.min.js?v=5027aef10d0d';
 // What the animals of the galaxy are made of: a piece of the night sky under a clear
 // skin. Gas and stars lie at several depths and shift against each other when the eye
 // moves, and a constellation is drawn on the flank. Hair, veils and trails are ribbons

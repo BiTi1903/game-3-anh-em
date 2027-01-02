@@ -1,5 +1,5 @@
-import {softwareDriver} from './render.js?v=2b4fac6ec8a1';
-import {readyHome} from './nest-kept.js?v=2b4fac6ec8a1';
+import {softwareDriver} from './render.js?v=5027aef10d0d';
+import {readyHome} from './nest-kept.js?v=5027aef10d0d';
 // What the first visit to Tổ Ấm waits for, fetched while the lobby is idle so that the way in
 // is short. Then the home itself is made, see readyHome(). Sounds are left out, nobody waits for them.
 const places={

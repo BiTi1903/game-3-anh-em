@@ -1,7 +1,7 @@
 // The 3D hall behind an outfit, on the page's side. One canvas and one worker serve the mirror, the lobby and
 // the camera: they go to the screen in front. The picture of the same hall (art/runway-*.webp) lies under it, for the
 // time a hall needs to load and for machines that cannot draw one.
-import {lowPower,softwareDriver} from './render.js?v=2b4fac6ec8a1';
+import {lowPower,softwareDriver} from './render.js?v=5027aef10d0d';
 
 const hosts=new Map(),frames=new WeakMap();
 let worker,canvas,active,clock=0,quiet=0,serial=0,shown=0,failed=0,sent='',shots=new Map();
@@ -23,7 +23,7 @@ function begin(){
  canvas=document.createElement('canvas');canvas.className='hallCanvas';canvas.setAttribute('aria-hidden','true');
  try{
   const surface=canvas.transferControlToOffscreen(),level=levelNow();
-  worker=new Worker(new URL('./hall-worker.js?v=2b4fac6ec8a1',import.meta.url),{type:'module'});worker.level=level;
+  worker=new Worker(new URL('./hall-worker.js?v=5027aef10d0d',import.meta.url),{type:'module'});worker.level=level;
   const own=worker;
   worker.onerror=e=>{e.preventDefault();if(worker===own)fail()};
   worker.onmessage=({data})=>{

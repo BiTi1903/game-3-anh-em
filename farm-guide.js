@@ -1,17 +1,17 @@
 // Help: the pointer of the first harvest, the page guides and the word list.
-import {button,span} from './farm-controls.js?v=2b4fac6ec8a1';
-import {cropPicture} from './garden-plots.js?v=2b4fac6ec8a1';
+import {button,span} from './farm-controls.js?v=5027aef10d0d';
+import {cropPicture} from './garden-plots.js?v=5027aef10d0d';
 import {
  bondStep,capacity,cropRanks,crops,gates,habitats,homeFor,islandStatus,oven,petHunger,points,pointsText,press,pressSeconds,seedPots,tend,terraces,
  tierRows,tiers
-} from './farm.js?v=2b4fac6ec8a1';
-import {glossary,placeLegend} from './pet-glossary.js?v=2b4fac6ec8a1';
-import {firstCrop} from './play-guide.js?v=2b4fac6ec8a1';
-import {lockText} from './journey.js?v=2b4fac6ec8a1';
-import {art,farmIcon} from './farm-art.js?v=2b4fac6ec8a1';
-import {petDiet,traits} from './pet-traits.js?v=2b4fac6ec8a1';
-import {sortedSeeds} from './farm-shared.js?v=2b4fac6ec8a1';
-import {money} from './format.js?v=2b4fac6ec8a1';
+} from './farm.js?v=5027aef10d0d';
+import {glossary,placeLegend} from './pet-glossary.js?v=5027aef10d0d';
+import {firstCrop} from './play-guide.js?v=5027aef10d0d';
+import {lockText} from './journey.js?v=5027aef10d0d';
+import {art,farmIcon} from './farm-art.js?v=5027aef10d0d';
+import {petDiet,traits} from './pet-traits.js?v=5027aef10d0d';
+import {sortedSeeds} from './farm-shared.js?v=5027aef10d0d';
+import {money} from './format.js?v=5027aef10d0d';
 
 const hints=[
  ['Bắt đầu ở Đồng Cỏ','Chạm chậu trống, chọn giống để gieo. Vuốt ngang để chăm cả hàng. Kéo xuống để lên tầng, kéo lên để xuống tầng. Chạm tên tầng để sửa chậu. Chạm cây để tưới. Mở từ 6 chậu để dùng Thu nhanh cho mọi chậu chín.',art(0)],

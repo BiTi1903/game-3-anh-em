@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=2b4fac6ec8a1';
-import {picture} from './picture.js?v=2b4fac6ec8a1';
+import * as T from './three.module.min.js?v=5027aef10d0d';
+import {picture} from './picture.js?v=5027aef10d0d';
 
 // The painted far reef sits behind a refracting water layer. All foreground
 // scenery, food and animals share the same camera and depth buffer.

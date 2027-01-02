@@ -1,17 +1,17 @@
-import {photoURL,releasePhoto} from './photo-export.js?v=2b4fac6ec8a1';
-import {fashionScene,sceneImage} from './fashion-scenes.js?v=2b4fac6ec8a1';
-import {hallBehind,hallFrame,hallOn,hallShot} from './hall-stage.js?v=2b4fac6ec8a1';
-import {present} from './frame-meter.js?v=2b4fac6ec8a1';
-import {frameBudget} from './frame-budget.js?v=2b4fac6ec8a1';
-import {hold,portraitMotion} from './photo-hold.js?v=2b4fac6ec8a1';
-import {photoBook,dishName} from './dish-reward.js?v=2b4fac6ec8a1';
-import {cleanLook} from './closet.js?v=2b4fac6ec8a1';
-import * as T from './three.module.min.js?v=2b4fac6ec8a1';
-import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=2b4fac6ec8a1';
-import {rendererFor,lowPower,highRefreshCap} from './render.js?v=2b4fac6ec8a1';
-import {names} from './art.js?v=2b4fac6ec8a1';
-import {options,offer} from './closet.js?v=2b4fac6ec8a1';
-import {pictureChoices,propArt,angleArt,swatch} from './picture-choices.js?v=2b4fac6ec8a1';
+import {photoURL,releasePhoto} from './photo-export.js?v=5027aef10d0d';
+import {fashionScene,sceneImage} from './fashion-scenes.js?v=5027aef10d0d';
+import {hallBehind,hallFrame,hallOn,hallShot} from './hall-stage.js?v=5027aef10d0d';
+import {present} from './frame-meter.js?v=5027aef10d0d';
+import {frameBudget} from './frame-budget.js?v=5027aef10d0d';
+import {hold,portraitMotion} from './photo-hold.js?v=5027aef10d0d';
+import {photoBook,dishName} from './dish-reward.js?v=5027aef10d0d';
+import {cleanLook} from './closet.js?v=5027aef10d0d';
+import * as T from './three.module.min.js?v=5027aef10d0d';
+import {group,studio,pi,ivory,brass,peach,green} from './models.js?v=5027aef10d0d';
+import {rendererFor,lowPower,highRefreshCap} from './render.js?v=5027aef10d0d';
+import {names} from './art.js?v=5027aef10d0d';
+import {options,offer} from './closet.js?v=5027aef10d0d';
+import {pictureChoices,propArt,angleArt,swatch} from './picture-choices.js?v=5027aef10d0d';
 const backgrounds=[
  ['Kẹo bông','#f4abd2','#fff1d6','#a13261'],['Biển xanh','#77d1ff','#c8fff6','#086590'],
  ['Đêm sao','#221458','#925ba6','#442483'],['Bơ sữa','#80d2a1','#f4ffbe','#156049'],

@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=2b4fac6ec8a1';
-import {raw} from './mesh-lod.js?v=2b4fac6ec8a1';
+import * as T from './three.module.min.js?v=5027aef10d0d';
+import {raw} from './mesh-lod.js?v=5027aef10d0d';
 // A lighter copy of a piece for when it is small in the picture. Corners that share a cell of
 // a fine grid, a side they face and a colour become one corner in their middle. The grid is
 // finer than a dot of the screen at the size from which the copy is used, so nobody sees the change.

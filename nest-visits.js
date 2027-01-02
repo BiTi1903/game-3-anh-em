@@ -1,14 +1,14 @@
 // Visits: finding friends, calling on them, and the neighbours over the bridge.
-import {knownFriends,rememberFriend} from './known-friends.js?v=2b4fac6ec8a1';
-import {walkways} from './nest-walk.js?v=2b4fac6ec8a1';
-import {decode,lotOf} from './nest-rules.js?v=2b4fac6ec8a1';
-import * as view from './nest-view.js?v=2b4fac6ec8a1';
-import {portals} from './nest-data.js?v=2b4fac6ec8a1';
-import {openSky} from './nest-weather.js?v=2b4fac6ec8a1';
-import {neighbourhood} from './nest-neighbours.js?v=2b4fac6ec8a1';
-import {offlineTime} from './plaza.js?v=2b4fac6ec8a1';
-import {cover,sips} from './nest-loading.js?v=2b4fac6ec8a1';
-import {warp} from './nest-warp.js?v=2b4fac6ec8a1';
+import {knownFriends,rememberFriend} from './known-friends.js?v=5027aef10d0d';
+import {walkways} from './nest-walk.js?v=5027aef10d0d';
+import {decode,lotOf} from './nest-rules.js?v=5027aef10d0d';
+import * as view from './nest-view.js?v=5027aef10d0d';
+import {portals} from './nest-data.js?v=5027aef10d0d';
+import {openSky} from './nest-weather.js?v=5027aef10d0d';
+import {neighbourhood} from './nest-neighbours.js?v=5027aef10d0d';
+import {offlineTime} from './plaza.js?v=5027aef10d0d';
+import {cover,sips,painted} from './nest-loading.js?v=5027aef10d0d';
+import {warp} from './nest-warp.js?v=5027aef10d0d';
 
 export function nestVisits(app){
  const {ui,name,profile,tone,toast,esc,offline,visit,find,mine,free,picture,count,bar,dock,drawer,setMode,skyline,furnish,openSheet,shut,visitor,box}=app;
@@ -289,7 +289,17 @@ export function nestVisits(app){
   walkOver(n)
  }
  function walkOver(n){
-  if(!ui.scene.cross(n.slot,land)){tone('error');toast('Chưa có lối đi tới cây cầu.')}
+  if(!ui.scene.cross(n.slot,land)){tone('error');toast('Chưa có lối đi tới cây cầu.');return}
+  if(n.home)prepareCrossing(n).catch(()=>{})
+ }
+ async function prepareCrossing(n){
+  const scene=ui.scene,rest=sips(4),here=ui.home,active=()=>ui.alive&&ui.home===here&&ui.mode==='walk';
+  await rest(true);
+  if(!active())return;
+  const steps=scene.readyHome(n.home,n.level,scene.view.out);
+  while(!steps.next().done){await rest();if(!active())return}
+  if(n.id&&!n.home.gala&&!n.arrival){n.arrival=walkways(n.home,n.level);await rest();if(!active())return}
+  for(const it of n.home.items){scene.warm(it,n.shine?.[it.id]||0);await rest();if(!active())return}
  }
  // Whatever flies may come down in any home it is over. The player is at that home from now
  // on, still in the air: its own neighbours come into sight, and the flight may go on to them.
@@ -300,10 +310,13 @@ export function nestVisits(app){
  function land(n,flown){
   if(!ui.alive||ui.mode!=='walk')return;
   shut();ui.trial=null;ui.past=[];ui.ahead=[];ui.onFloor=0;ui.unsaved=false;ui.level=n.level;
-  if(n.id){rememberFriend(n.id);ui.ctx={kind:'guest',locked:n.nest.locked||'',bridge:n.nest.bridge,id:n.id,name:n.who,score:n.nest.score,shine:n.nest.shine,finds:n.nest.finds};ui.home=decode(n.nest.plan,{level:ui.level})}
+  if(n.id){rememberFriend(n.id);ui.ctx={kind:'guest',locked:n.nest.locked||'',bridge:n.nest.bridge,id:n.id,name:n.who,score:n.nest.score,shine:n.nest.shine,finds:n.nest.finds};ui.home=n.home||decode(n.nest.plan,{level:ui.level})}
   else{ui.ctx={kind:'mine'};ui.level=ui.state.level;ui.home=decode(ui.state.plan,{level:ui.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts})}
   ui.last=picture();ui.scene.walkOn(n,ui.home,ui.level);ui.scene.setAir(openSky(),{calm:false});count();
-  app.askHearts();dock();bar();drawer();visitor();skyline();tone('bloom');toast(app.whyLocked()||(n.id?flown?'Đang bay trên nhà '+n.who+'. Bấm Xuống xe để đáp xuống.':'Bạn đang ở nhà '+n.who+'. Qua cầu để về.':'Về tới nhà rồi!'));nextDoor()
+  app.askHearts();dock();bar();drawer();visitor();skyline();tone('bloom');toast(app.whyLocked()||(n.id?flown?'Đang bay trên nhà '+n.who+'. Bấm Xuống xe để đáp xuống.':'Bạn đang ở nhà '+n.who+'. Qua cầu để về.':'Về tới nhà rồi!'));
+  // Give the new home a frame of its own before decoding up to four neighbours.
+  const arrived=ui.home;
+  painted().then(()=>{if(ui.alive&&ui.mode==='walk'&&ui.home===arrived)nextDoor()})
  }
  return {lane,drawFriends,friendHomes,changedHome,parkedAt,findFriends,searchFriends,callOn,teleport,goBack,nextDoor,crossTo,flyTo,borrowed};
 }

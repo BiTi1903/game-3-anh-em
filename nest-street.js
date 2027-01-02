@@ -1,19 +1,19 @@
-import * as T from './three.module.min.js?v=2b4fac6ec8a1';
-import {bridges,items,rideSpeed} from './nest-data.js?v=2b4fac6ec8a1';
-import {vehicleAt} from './nest-seats.js?v=2b4fac6ec8a1';
-import {kit} from './nest-kit.js?v=2b4fac6ec8a1';
-import {model} from './nest-models.js?v=2b4fac6ec8a1';
-import {bodyOf} from './nest-motion.js?v=2b4fac6ec8a1';
-import {islandSteps,buildFloor,buildWalls,buildRoof,lampPicture,dayPicture,tallRule,wallSides,freeGroup} from './nest-build.js?v=2b4fac6ec8a1';
-import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=2b4fac6ec8a1';
-import {leafy,roofPicture} from './nest-sky.js?v=2b4fac6ec8a1';
-import {loadClay} from './nest-sculpt.js?v=2b4fac6ec8a1';
-import {dimmed,flood,isDark} from './nest-dusk.js?v=2b4fac6ec8a1';
-import {buildMeadow,yardGlow} from './nest-meadow.js?v=2b4fac6ec8a1';
-import {deeper} from './nest-fronts.js?v=2b4fac6ec8a1';
-import {cornerMesh} from './nest-season.js?v=2b4fac6ec8a1';
-import {stageOf} from './nest-finds.js?v=2b4fac6ec8a1';
-import {sips} from './nest-loading.js?v=2b4fac6ec8a1';
+import * as T from './three.module.min.js?v=5027aef10d0d';
+import {bridges,items,rideSpeed} from './nest-data.js?v=5027aef10d0d';
+import {vehicleAt} from './nest-seats.js?v=5027aef10d0d';
+import {kit} from './nest-kit.js?v=5027aef10d0d';
+import {model} from './nest-models.js?v=5027aef10d0d';
+import {bodyOf} from './nest-motion.js?v=5027aef10d0d';
+import {islandSteps,buildFloor,buildWalls,buildRoof,lampPicture,dayPicture,tallRule,wallSides,freeGroup} from './nest-build.js?v=5027aef10d0d';
+import {roomsOf,lotOf,risen,builtFloors,groundAt,cell,edge,kindAt,lean} from './nest-rules.js?v=5027aef10d0d';
+import {leafy,roofPicture} from './nest-sky.js?v=5027aef10d0d';
+import {loadClay} from './nest-sculpt.js?v=5027aef10d0d';
+import {dimmed,flood,isDark} from './nest-dusk.js?v=5027aef10d0d';
+import {buildMeadow,yardGlow} from './nest-meadow.js?v=5027aef10d0d';
+import {deeper} from './nest-fronts.js?v=5027aef10d0d';
+import {cornerMesh} from './nest-season.js?v=5027aef10d0d';
+import {stageOf} from './nest-finds.js?v=5027aef10d0d';
+import {sips} from './nest-loading.js?v=5027aef10d0d';
 // The islands beside a home and the bridges that lead to them. A home stands in
 // the middle of its own world, so a player who crosses is moved, together with
 // the camera, by the distance between the two homes and never notices.
@@ -171,16 +171,19 @@ function house(out,{home,level,finds,shine},at,{low,cpu,paint}){
  const lot=lotOf(level),options={low,paint},made=new Map(),groups=new Map(),rooms=home.floors.slice(0,lot.floors).map((_,f)=>roomsOf(home,f,lot)),
   top=rooms.reduce((n,_,f)=>home.floors[f].walls.size||home.floors[f].tiles.size?f:n,0);
  // Furniture by what hides it: a roof or the wall that it hangs on.
- const most=rooms.map(()=>cpu?{in:12,out:6}:low?{in:18,out:14}:{in:90,out:46}),size=it=>{const q=items[it.id];return q.w*q.d*q.h};
- for(const it of home.items.filter(it=>it.f<lot.floors).sort((a,b)=>size(b)-size(a))){
-  const q=items[it.id],where=rooms[it.f].at(it.x,it.z)?.inside?'in':'out';if(where==='out'&&!'fr'.includes(q.kind)||!most[it.f][where])continue;most[it.f][where]--;
+ // Keep every placed piece. Split large groups so one merge cannot monopolise a frame.
+ for(const it of home.items){
+  if(it.f>=lot.floors)continue;
+  const where=rooms[it.f].at(it.x,it.z)?.inside?'in':'out';
   let key='';
   const wall=kindAt(it)==='w'?wallOf(home,it):null;
   if(wall)key=[wall.d,wall.d?wall.x:wall.z,...sides(rooms[it.f],wall).map(r=>r?.inside?1:0)].join('');
   // The four quarters of a yard apart, so that a phone skips those out of the picture.
   key=[where,it.f,key,where==='out'?+(it.x>0)+2*(it.z>0):0,
    // A vehicle by itself: it is out of sight while somebody drives it.
-   Object.hasOwn(rideSpeed,it.id)?it.n:''].join();if(!groups.has(key))groups.set(key,{where,f:it.f,wall,list:[]});groups.get(key).list.push(it)
+   Object.hasOwn(rideSpeed,it.id)?it.n:''].join();
+  const base=key;for(let part=1;groups.get(key)?.list.length>=8;part++)key=base+':'+part;
+  if(!groups.has(key))groups.set(key,{where,f:it.f,wall,list:[]});groups.get(key).list.push(it)
  }
  // Where the camera stands, for the walls of the floor in view.
  const lines=home.floors.map(q=>wallSides(q.walls)),floorOf=v=>v.out?lot.floors-1:Math.min(v.f,top);
@@ -188,7 +191,9 @@ function house(out,{home,level,finds,shine},at,{low,cpu,paint}){
  async function furnish(list,rest,gone){
   const yard=new T.Group(),all=new T.Group();
   for(const it of list){
-   const g=model(it.id,it.c,.75,it.hung,shine?.[it.id]||0);await rest();if(gone())return null;if(g.wait)continue;
+   const piece=()=>model(it.id,it.c,.75,it.hung,shine?.[it.id]||0);
+   let g=piece();await rest();if(gone())return null;
+   if(g.wait){await loadClay(low).catch(()=>{});if(gone())return null;g=piece()}
    const b=bodyOf(g,key=>key==='glass'?paint.glass:it.off?paint.off:leafy(it.id)?paint.leaf:paint.solid,{plain:true});
    const {t,x,y,z}=lean(it);b.position.set(it.x+x,it.y+y+groundAt(home,it.f,it.x,it.z)+(items[it.id].kind==='r'?.006:0),it.z+z);b.rotation.set(0,it.r*Math.PI/180,t);b.scale.setScalar(it.s/100);yard.add(b)
   }
@@ -200,12 +205,12 @@ function house(out,{home,level,finds,shine},at,{low,cpu,paint}){
   const f=floorOf(v),build=[['island',()=>islandSteps(home,level,{...options,thin:true})],['meadow',()=>buildMeadow(home,level,{...options,cpu,thin:true,rooms:rooms[0]})]],rule=tallRule(rooms[f],v.walls,v.walls==='cut'?sideOf(v).side:null),cut=v.walls==='cut'&&!v.out?[...home.floors[f].walls.values()].map(w=>+!!rule(w)).join(''):'';
   for(let g=0;g<=f;g++){
    const {walls,tiles}=home.floors[g],how=v.out||g<f?'full':v.walls==='cut'?'cut'+cut:v.walls;
-   if(g?tiles.size:!v.out)build.push(['floor'+g,()=>buildFloor(home,g,{...options,area:rooms[g]})]);
+   if(!g||tiles.size)build.push(['floor'+g,()=>buildFloor(home,g,{...options,area:rooms[g]})]);
    if(walls.size)build.push(['walls'+g+how,()=>buildWalls(home,g,rooms[g],{tall:how==='full'?()=>true:rule,...options})]);
    if(v.out)build.push(['roof'+g,()=>buildRoof(home,g,rooms,options)])
   }
   if(v.season)build.push(['corner'+v.season,()=>cornerMesh(home,level,v.season,stageOf(finds,v.season),options)||new T.Group()]);
-  return {build,fill:[...groups].filter(([,q])=>!missing.has(q.list[0])&&(v.out?q.where==='out':q.f<=f&&(!q.wall||q.f<f||rule(q.wall))))}
+  return {build,fill:[...groups].filter(([,q])=>!missing.has(q.list[0])&&(v.out||q.f<=f&&(!q.wall||q.f<f||rule(q.wall))))}
  }
  const dark=isDark(home),put=(key,o,on)=>{if(dark&&!groups.has(key))dimmed(o,paint,true);o.traverse(q=>{q.castShadow=false;q.raycast=()=>{}});o.visible=on;o.name=key;made.set(key,o);out.add(o);still(o)};
  let whole=false,missing=new Set(),told='';
@@ -243,7 +248,7 @@ export function street({world,extras,low,cpu,paint,level,changed,redraw}){
  const tip=new T.Box3();let list=[],seen='',round=0,shown=true,sight=null,looked='';
  // Brings every home to the current view. A newer call takes over.
  async function work(){
-  const turn=++round,rest=sips(7),gone=()=>turn!==round;if(!sight)return;
+  const turn=++round,rest=sips(4),gone=()=>turn!==round;if(!sight)return;
   for(const n of [...list]){
    if(!cpu&&!n.house.maps){n.house.paintMaps();changed(shown?list:[]);await rest();if(gone())return}
    if(!await n.house.show(sight,{rest,gone,seen:redraw}))return
