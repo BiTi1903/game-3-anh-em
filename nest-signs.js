@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=ee231cc7d56b';
-import {zodiac} from './nest-zodiac.js?v=ee231cc7d56b';
+import * as T from './three.module.min.js?v=0c5c727eaeac';
+import {zodiac} from './nest-zodiac.js?v=0c5c727eaeac';
 // The twelve signs of the zodiac float in the space around the islands of Tổ Ấm. They have
 // a place there, like the islands: whoever turns, moves or zooms the view goes around them,
 // and their stars lie at different depths. One sign after the other wakes up: light runs

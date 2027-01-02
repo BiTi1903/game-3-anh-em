@@ -1,10 +1,10 @@
 // Rooms built for guests: taking one, handing it over and the way home.
-import {gameDate} from './clock.js?v=ee231cc7d56b';
-import {jobs} from './nest-data.js?v=ee231cc7d56b';
-import {decode,encode,gainSkin,hasSkin,lotOf} from './nest-rules.js?v=ee231cc7d56b';
-import {findDraft,forgetDraft,isVip,jobOfDay,jobReady,jobRoom,judge,keepDraft,levelOf,newJobs,payOf} from './nest-orders.js?v=ee231cc7d56b';
-import {rankOpen,ranks} from './nest-vip.js?v=ee231cc7d56b';
-import * as view from './nest-view.js?v=ee231cc7d56b';
+import {gameDate} from './clock.js?v=0c5c727eaeac';
+import {jobs} from './nest-data.js?v=0c5c727eaeac';
+import {decode,encode,gainSkin,hasSkin,lotOf} from './nest-rules.js?v=0c5c727eaeac';
+import {findDraft,forgetDraft,isVip,jobOfDay,jobReady,jobRoom,judge,keepDraft,levelOf,newJobs,payOf} from './nest-orders.js?v=0c5c727eaeac';
+import {rankOpen,ranks} from './nest-vip.js?v=0c5c727eaeac';
+import * as view from './nest-view.js?v=0c5c727eaeac';
 
 export function nestRooms(app){
  const {ui,user,save,tone,toast,drafts,free,vip,recheck,picture,teach,setMode,enterMine,drop,openSheet,shut}=app;

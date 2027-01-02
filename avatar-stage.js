@@ -1,13 +1,14 @@
-import {showScenery} from './fashion-scenes.js?v=ee231cc7d56b';
-import {present} from './frame-meter.js?v=ee231cc7d56b';
-import * as T from './three.module.min.js?v=ee231cc7d56b';
-import {petAction,petBounds} from './pets.js?v=ee231cc7d56b';
-import {petGrade} from './pet-traits.js?v=ee231cc7d56b';
-import {studio} from './models.js?v=ee231cc7d56b';
-import {frameBudget} from './frame-budget.js?v=ee231cc7d56b';
-import {rendererFor,software,constrained,softwareDriver,highRefreshCap,fineness,pictureLook} from './render.js?v=ee231cc7d56b';
-import {idleSlot} from './render-idle.js?v=ee231cc7d56b';
-import {answering,arrive,interacting,whenCalm} from './calm.js?v=ee231cc7d56b';
+import {showScenery} from './fashion-scenes.js?v=0c5c727eaeac';
+import {hallFrame} from './hall-stage.js?v=0c5c727eaeac';
+import {present} from './frame-meter.js?v=0c5c727eaeac';
+import * as T from './three.module.min.js?v=0c5c727eaeac';
+import {petAction,petBounds} from './pets.js?v=0c5c727eaeac';
+import {petGrade} from './pet-traits.js?v=0c5c727eaeac';
+import {studio} from './models.js?v=0c5c727eaeac';
+import {frameBudget} from './frame-budget.js?v=0c5c727eaeac';
+import {rendererFor,software,constrained,softwareDriver,highRefreshCap,fineness,pictureLook} from './render.js?v=0c5c727eaeac';
+import {idleSlot} from './render-idle.js?v=0c5c727eaeac';
+import {answering,arrive,interacting,whenCalm} from './calm.js?v=0c5c727eaeac';
 
 // Clothes are tried on without the pet: it stands in front of them and makes
 // the player small. Slot 32 holds the pet.
@@ -323,6 +324,12 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
    // Where each player stands across the picture, so that the names stand under them.
    const at=hasGroup?places.map(x=>+((x-camX)/cam.right/2+.5).toFixed(3)):[];
    if(at.join()!==spots){spots=at.join();canvas.dispatchEvent(new CustomEvent('lineup',{bubbles:true,detail:at}))}
+  }
+  // The hall behind the outfit stands on the same floor and turns a little with the player.
+  const hall=lobby?canvas.closest('#lobby'):mirror;
+  if(hall){
+   const unit=h/(2*a),ground=hasGroup?groupMinY:bounds.min.y;
+   hallFrame(hall,{canvas,w,h,unit,foot:[w/2,h/2+(eye-ground)*unit],feet:places.map(x=>x-camX),yaw:.42*Math.sin(angle+.15),pace:pacing.scale,depth:lobby?7.5:5,eye:lobby?1.6:1.5})
   }
   // Preserve thin features on small previews. Once motion stops, spend
   // the available pixel budget on a single crisp still.

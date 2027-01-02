@@ -1,16 +1,16 @@
 // Runs once a second while something is growing: countdowns, badges and news.
 // It only touches what changed. A page is drawn again when its content is out of date.
-import {hold,updateTimers} from './farm-controls.js?v=ee231cc7d56b';
-import {dishes,updateClaim} from './pet-care.js?v=ee231cc7d56b';
-import {serverNow} from './clock.js?v=ee231cc7d56b';
-import {giftIcon,writeLine} from './resources.js?v=ee231cc7d56b';
-import {climate,eggs,farmDay,floors,harvestPlan,hungryPets,islandStatus,tasks,terraces,tierOf,visitor} from './farm.js?v=ee231cc7d56b';
-import {lifeStatus} from './life-status.js?v=ee231cc7d56b';
-import {firstCrop} from './play-guide.js?v=ee231cc7d56b';
-import {pinned} from './garden-guide.js?v=ee231cc7d56b';
-import {glyph} from './scene-ui.js?v=ee231cc7d56b';
-import {giftReady,reachesEggs} from './mystery-egg.js?v=ee231cc7d56b';
-import {money} from './format.js?v=ee231cc7d56b';
+import {hold,updateTimers} from './farm-controls.js?v=0c5c727eaeac';
+import {dishes,updateClaim} from './pet-care.js?v=0c5c727eaeac';
+import {serverNow} from './clock.js?v=0c5c727eaeac';
+import {giftIcon,writeLine} from './resources.js?v=0c5c727eaeac';
+import {climate,eggs,farmDay,floors,harvestPlan,hungryPets,islandStatus,tasks,terraces,tierOf,visitor} from './farm.js?v=0c5c727eaeac';
+import {lifeStatus} from './life-status.js?v=0c5c727eaeac';
+import {firstCrop} from './play-guide.js?v=0c5c727eaeac';
+import {pinned} from './garden-guide.js?v=0c5c727eaeac';
+import {glyph} from './scene-ui.js?v=0c5c727eaeac';
+import {giftReady,reachesEggs} from './mystery-egg.js?v=0c5c727eaeac';
+import {money} from './format.js?v=0c5c727eaeac';
 
 export function farmClock(app){
  const {ui,user,root,$,page,popup,tone,names,levelOf,unlocked,teach,updatePlots,notice,seedGuide,starterTip,floorInfo,isleLabel,alerts,showPet}=app;

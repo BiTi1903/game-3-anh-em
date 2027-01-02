@@ -1,4 +1,4 @@
-import {softwareDriver} from './render.js?v=ee231cc7d56b';
+import {softwareDriver} from './render.js?v=0c5c727eaeac';
 // What the first visit to Tổ Ấm waits for, fetched while the lobby is idle so that the way in
 // is short. Only the files: no scene is made. Sounds are left out, nobody waits for them.
 const places={
