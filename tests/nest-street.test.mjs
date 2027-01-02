@@ -83,7 +83,7 @@ test('The homes beside are looked at like the own one: roof, walls and floor',as
  const shown=i=>lane.list[i].far.children.filter(o=>o.visible).map(o=>o.name),has=(i,q)=>shown(i).some(k=>k.startsWith(q)),still=async()=>{for(let was=-1;was!==drawn;){was=drawn;await new Promise(r=>setTimeout(r,250))}};
  lane.view({out:true,walls:'cut',f:0,face:[1,1]});
  await lane.set([{slot:0,key:'a',name:'A',home:two,level:15},{slot:1,key:'b',name:'B',home:one,level:3}]);
- for(const i of [0,1]){assert.ok(has(i,'roof0'));assert.ok(has(i,'walls0full'));assert.ok(!has(i,'in,'),'nothing is drawn under a roof')}
+ for(const i of [0,1]){assert.ok(has(i,'roof0'));assert.ok(has(i,'walls0full'));assert.ok(has(i,'in,'),'glass can expose furnished rooms under a roof')}
  for(const [v,walls] of [[{walls:'cut',face:[1,1]},'walls0cut'],[{walls:'cut',face:[-1,1]},'walls0cut'],[{walls:'low',face:[1,1]},'walls0low'],[{walls:'full',face:[1,1]},'walls0full']]){
   lane.view({out:false,f:0,...v});await still();
   for(const i of [0,1]){assert.ok(!has(i,'roof'));assert.deepEqual(shown(i).filter(k=>k.startsWith('walls')).map(k=>k.replace(/cut[01]+$/,'cut')),[walls]);assert.ok(has(i,'floor0'));assert.ok(has(i,'in,'),'furniture stands in the open rooms')}
@@ -97,8 +97,10 @@ test('The homes beside are looked at like the own one: roof, walls and floor',as
  for(const f of [0,1,2])layRoom(friend,f,{x1:-4,z1:-4,x2:4,z2:4});
  // Fill the ground floor budget before placing a smaller piece upstairs.
  for(let i=0;i<14;i++)addItem(friend,'bed1',{f:0,x:i%5-2,z:Math.floor(i/5)-2});
+ for(let i=0;i<10;i++)addItem(friend,'hbumper',{f:0,x:i-5,z:5});
  addItem(friend,'stool',{f:2,x:0,z:0});
  await lane.set([0,1].map(slot=>({slot,key:'home'+slot,id:String(slot),name:'Home',home:friend,level:6})));
+ for(const i of [0,1])assert.equal(lane.list[i].far.children.filter(o=>o.visible&&o.name.startsWith('out,')&&o.children.length).length,10);
  const view={out:false,f:0,walls:'cut',face:[1,1]};
  // One floor for the whole street: both sides show the same pieces.
  for(const f of [2,1,0]){

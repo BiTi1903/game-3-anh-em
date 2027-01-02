@@ -2,6 +2,11 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 02/01/2027 · Nhà hàng xóm và qua cầu (không có PR)
+
+- Bỏ hạn mức đồ hiển thị theo kích thước ở nhà bên, chia nhỏ nhóm dựng hình và thử lại mẫu cần tải. Kiểm tra 10 xe điện đụng mỗi sân.
+- Dựng trước nhà trên đường qua cầu, dùng lại bản nhà bạn đã đọc và chia nhỏ việc chuẩn bị đồ. Chưa kiểm tra trên máy thật hoặc nhà Bo thực tế.
+
 ## 02/01/2027 · Nền trang phục và camera Tổ Ấm (không có PR)
 
 - Cải thiện 21 nền 3D và ảnh chờ. Thêm hoa văn bệ, vân đá, viền sáng kim loại, chỉnh phản chiếu, bầu trời và vùng sáng. Khôi phục dần độ nét khi GPU bớt bận.

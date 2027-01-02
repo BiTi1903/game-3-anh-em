@@ -203,13 +203,14 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  const soilFor=(h,lv)=>[lv,laid<0?h.ground:laid,h.bare,h.cleared,themeOf(h)].join();
  // The land and the roofs of another home, made in quiet moments before anybody asks to
  // see it. They wait where those of the plans before this one do.
- function* readyHome(h,lv){
+ function* readyHome(h,lv,roof=true){
   const soil=soilFor(h,lv),options={low,paint},lot=lotOf(lv);
   if(soil!==soilOf&&!lands.has(soil)){
    const land=yield* islandSteps(laid<0?h:{...h,ground:laid},lv,options);land.userData.soil=soil;
    if(lands.has(soil)||soil===soilOf||!alive)freeGroup(land);else{lands.set(soil,land);if(lands.size>2){const [k,old]=lands.entries().next().value;lands.delete(k);freeGroup(old)}}
    yield
   }
+  if(!roof)return;
   const shape=planOf(h,lv),plan=h.roof+shape;if(plan===planned)return;
   const inside=h.floors.slice(0,lot.floors).map((_,f)=>roomsOf(h,f,lot)),at=cornerOf(h,lv);
   for(let f=0;f<inside.length;f++){
@@ -277,7 +278,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    if(parts.roofs[f])parts.roofs[f].visible=whole()
   }
   yield* pause();
-  syncItems(cameraOnly);yield* pause();
+  yield* syncItems(cameraOnly,pause);yield* pause();
   if(all||['ground','walls','floors','items','lamps','roof','path'].some(k=>todo.has(k))){
    const o={...options,cpu,rooms:rooms[0],ground:laid<0?home.ground:laid},made=meadowOf(home,level,o);
    if(all||made.length!==meadow.length||made.some((v,i)=>v!==meadow[i])){meadow=made;if(parts.meadow)freeGroup(parts.meadow);world.add(parts.meadow=buildMeadow(home,level,o))}
@@ -355,7 +356,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // What moves around the roofs of a palace while they are on show.
  const lives=()=>parts.roofs.flatMap(r=>r?.visible&&r.userData.life||[]);
  const lively=()=>{if(lives().length)return true;for(const b of bodies.values())if(b.visible&&b.userData.lively)return true;return false};
- function syncItems(visibilityOnly=false){
+ function* syncItems(visibilityOnly,pause){
   const seen=new Set(),lot=lotOf(level);
   for(const it of home.items){
    seen.add(it.n);const cached=visibilityOnly&&bodies.get(it.n);
@@ -365,7 +366,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    if(show&&kindAt(it)==='w'&&it.n!==heldId&&it.f===view.f&&!whole()){const w=wallOf(it);if(w&&!flat.floors[it.f]?.(w))show=false}
    // Glass walls expose the whole room, including rugs and tabletop pieces.
    if(crowd.takes(b)||crowd.gone(it))show=false;
-   b.visible=b.userData.show=show
+   b.visible=b.userData.show=show;
+   if(!visibilityOnly&&seen.size%8===0)yield* pause()
   }
   for(const [n,b] of bodies)if(!seen.has(n)){b.removeFromParent();bodies.delete(n)}
  }
@@ -678,12 +680,13 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   const dx=n.x,dz=n.dz,line=dz+(lotOf(lv).d-lotOf(level).d)/2;lane.clear();crowd.walkOn(n.id||'',dx,dz);
   for(const o of [hero,goal,eye,...herd]){o.x-=dx;o.z-=dz}
   hero.ease.shift(-dx,-dz);
-  hero.path=[];hero.then=null;home=next;level=lv;
+  hero.path=[];hero.then=null;view.f=0;api.load(next,lv);
+  if(next===n.home&&n.arrival)walk=n.arrival;
   // Behind a home the player stops at the bridge: further on the wall hides them.
-  const on=n.uz>0?.1:1.6,into=ways.fresh().reach(0,hero.x+n.ux*on,hero.z+n.uz*on);if(into)hero.path=[{...into,y:groundAt(home,0,into.x,into.z)}];
+  const on=n.uz>0?.1:1.6,into=ways().reach(0,hero.x+n.ux*on,hero.z+n.uz*on);if(into)hero.path=[{...into,y:groundAt(home,0,into.x,into.z)}];
   const flown=ride?.r.fly&&into;
   for(const p of herd){p.f=0;p.y=0;p.check=clock+.55;p.x=flown?into.x:hero.x-n.ux*.9;p.z=flown?into.z:hero.z-n.uz*.9-.35;p.path=flown?[]:into?[{f:0,x:hero.x+n.ux*.9,z:hero.z+n.uz*.9-.5,y:0}]:[]}
-  view.f=0;api.load(next,lv);air.moved(dx,Math.abs(line)<.01?0:line);
+  air.moved(dx,Math.abs(line)<.01?0:line);
   if(ride){
    // Carry the mesh, never insert a guest's vehicle into the new floor plan.
    // Rejoin the original parked piece only on returning to its actual home.

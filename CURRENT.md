@@ -57,6 +57,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 Đã quyết: hướng dẫn Tổ Ấm giữ đủ các bước, không rút ngắn. Trời, giờ và mùa trong Tổ Ấm người chơi không chỉnh được.
 
 ## Đợt gần nhất
+- Nhà bên hiện đủ xe và đồ theo tầng. Chuẩn bị nhà đích trong lúc qua cầu. Cần kiểm tra thêm trên điện thoại khi cả bốn nhà đều nhiều đồ.
 - Giữ camera khi mở Trang trí, Sơn sửa và bật tắt mái. Đồ không tự ẩn khi chắn nhân vật. Cập nhật 21 nền trang phục và ảnh chờ. Chưa thử trên điện thoại thật.
 - Tổ Ấm được dựng sẵn khi người chơi rảnh ở sảnh, lần vào đầu tiên trên máy giả lập còn khoảng 2 đến 2,6 giây (PR 222). Bấm ngay khi sảnh vừa hiện thì vẫn khoảng 7 giây. Chưa thử trên điện thoại thật, nhất là bộ nhớ và độ nóng trên iPhone.
 - Sửa theo báo cáo đánh giá toàn game: kệ đồ rộng, ảnh món rõ, bản nhẹ khi nhìn xa, vào lại Tổ Ấm nhanh, mốc mở cấp 9 đến 15, Sao của nhà sau cấp 15, màn 568 x 320 (PR 221). Số điểm mỗi sao là số tạm. Chưa thử trên điện thoại thật và máy có card đồ họa.
