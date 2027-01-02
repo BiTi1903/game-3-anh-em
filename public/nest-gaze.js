@@ -13,6 +13,10 @@ const calls={
  dolphins:{
   night:['Đàn cá heo hồng ngân hà đang bơi qua','Bấm để tới ngắm','Đàn cá heo hồng ngân hà nhảy múa giữa trời sao'],
   day:['Đàn cá heo hồng đang bơi qua','Bấm để tới ngắm','Đàn cá heo hồng nhảy múa giữa trời mây']
+ },
+ angels:{
+  night:['Đàn chim thiên thần đang bay qua','Bấm để tới ngắm','Đàn chim thiên thần sải cánh giữa trời sao'],
+  day:['Đàn chim thiên thần đang bay qua','Bấm để tới ngắm','Đàn chim thiên thần sải cánh giữa trời mây']
  }
 };
 const enough=9; // seconds that must be left to be worth the way

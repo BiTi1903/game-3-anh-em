@@ -4,7 +4,7 @@ import {workshop} from './nest-supers.js';
 // nest-play.js and passengers in nest-seats.js. Light behind an engine grows with
 // `water`, wings beat with `stride` as slowly as their `pace` says.
 export function ships(brushes){
- const {pi,tau,sides,shade,metal,glow,glass,cloth,gloss}=brushes,{carbon,ink,chrome,steel,gold,white,pearl,mix,hold,line,dome,inside,fire,badge}=workshop(brushes);
+ const {pi,tau,sides,shade,metal,glow,glass,cloth,gloss}=brushes,{ink,steel,white,pearl,mix,hold,line,dome,inside,badge}=workshop(brushes);
  const blend=(a,b,t)=>[16,8,0].reduce((n,i)=>n|Math.round(mix(a>>i&255,b>>i&255,t))<<i,0);
  const silk=c=>[c,'soft'],lit=c=>[c,'lumen'],range=(n,fn)=>{for(let i=0;i<n;i++)fn(i,i/n)};
  // A skin around outlines along the length: how wide, how high, how deep. a = 0 is

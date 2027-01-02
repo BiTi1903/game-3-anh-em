@@ -2,6 +2,39 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 02/01/2027 · Xe bay sang nhà bạn, tàu du hành vũ trụ và còi thật (PR 219)
+
+Mọi xe bay được trong Tổ Ấm bay qua lại giữa các nhà đang thấy. Ở trên nhà bạn có nút **Ghé nhà này**, bấm **Xuống xe** thì đáp xuống đó, xe tự về chỗ cũ ở nhà mình. Xe của chủ nhà vẫn ở lại nhà họ.
+
+Thêm năm xe và thuyền, đều Siêu phẩm: Đĩa Bay Ánh Trăng (16.000 vàng, nhà cấp 8), Xe Du Hành Sao Băng (30.000 vàng, cấp 9), Phi Thuyền Cá Đuối (55.000 vàng, cấp 10), Thuyền Buồm Ngân Hà (780 kim cương, cấp 10), Du Thuyền Thiên Hà (1.500 kim cương, cấp 13). Năm chiếc này bay xa 95 m khỏi nhà ngoài cùng, xe bay thường 16 m. Nút **Ngắm thú** cho tàu tự bay cạnh đàn thú, bấm lại để sang đàn khác. Giá, cấp, tốc độ và khoảng bay sửa trong admin, mục Con số.
+
+Còi xe dựng lại từ bản thu còi thật CC0, mỗi xe một tiếng, phẩm cao thì còi dày và vang hơn. Đã bỏ hợp âm và đoạn nhạc.
+
+Sửa lỗi tàu lượn vòng mãi không đáp được khi máy chỉ vẽ vài khung mỗi giây.
+
+Đã chạy trước khi gộp `main` có PR 214 đến 216: test Tổ Ấm, âm thanh, con số và bay thử trên trình duyệt ngang và dọc. Theo yêu cầu bàn giao, sau khi gộp chỉ chạy lint. Chưa kiểm tra: bản sau khi gộp, nghe còi bằng tai, điện thoại thật, hai máy thật. Nút Ngắm thú chưa có đàn chim thiên thần.
+
+## 02/01/2027 · Vào Tổ Ấm và nhà bạn từ đầu cổng (PR 216)
+
+Mỗi lần vào Tổ Ấm, Thăm nhà hoặc trở về từ nhà bạn, nhân vật đứng ở đầu cổng, mặt hướng vào nhà. Màn tải mở ra thấy toàn cảnh rồi camera hạ xuống đúng nhân vật trong 1,5 giây (0,9 giây khi máy không có card đồ họa), dùng cho cả ba góc camera, màn dọc và ngang. Chạm vào cảnh hoặc bước đi thì camera tới ngay. Máy bật giảm chuyển động thì không có đoạn lướt. Sân bị rào kín thì nhân vật đứng ở chỗ gần cổng nhất mà vẫn vào được nhà.
+
+Giữ nguyên: Tele tới cạnh bạn, đi bộ hoặc lái xe qua cầu, và từ Trang trí về Dạo chơi vẫn bắt đầu trong cửa nhà.
+
+Chưa kiểm tra: điện thoại thật, máy có card đồ họa thật, Safari.
+## 02/01/2027 · Ăn mừng khi nâng cấp nhà và ba đảo (PR 215)
+
+Nâng nhà Tổ Ấm, nâng đảo ở Đảo Pet, nâng bể ở Đảo San Hô, mở hoặc nâng tầng ở Đảo Mây đều có màn ăn mừng: pháo hoa nhiều hình, tia sáng, ruy băng tên cấp và giấy rơi. Chạm để bỏ qua. Bảng có gì mới mở sau khi xong.
+
+Tổ Ấm lợp mái, xoay camera quanh nhà dưới pháo hoa 3D rồi về góc nhìn cũ. Bạn đang ở trong nhà cũng thấy pháo hoa. Trên đảo các Pet nhảy mừng, trong bể đàn cá tụ lại và lộn vòng. Nâng chậu, kho, lò, công trình, cá và đồ trong bể có pháo hoa nhỏ. Máy không có card đồ họa chỉ có phần 2D. Người chọn giảm chuyển động chỉ thấy tấm thẻ đứng yên. Sửa tiêu đề đảo Pet vẫn ghi cấp cũ sau khi nâng.
+
+Chưa kiểm tra: điện thoại thật, hai máy cùng lúc, nghe tiếng bằng tai.
+
+## 02/01/2027 · Đàn chim thiên thần quanh Tổ Ấm (PR 214)
+
+Đàn hạc nhỏ bay xa quanh đảo thay bằng đàn chim thiên thần lớn hơn nhiều: lông trắng ngọc xếp nhiều lớp, cánh sải và vỗ chậm, lúc lướt lúc đập, hào quang vàng trên đầu, đuôi dải sáng, lông vũ và bụi sao rơi phía sau. Con đầu đàn to nhất và có bốn cánh. Ban ngày đầu cánh ửng hồng vàng, ban đêm ngả tím có sao. Trước chỉ bay ban ngày, nay bay cả đêm. Khoảng tám phút có một lần mời ngắm, camera nhìn hơi từ dưới lên. Đường bay vẫn tính từ giờ chung nên bạn bè thấy giống nhau.
+
+Chưa kiểm tra: điện thoại thật, máy có card đồ họa, tốc độ khung hình. Máy không có WebGL vẫn không vẽ đàn chim, như trước.
+
 ## 02/01/2027 · Bớt khựng khi vào Tổ Ấm, dọn bộ nhớ và sửa bố cục (PR 213)
 
 Giữ nguyên đồ họa. Tổ Ấm chuẩn bị shader từng nhóm nhỏ trong màn tải nên lần khựng cuối ngắn hơn: máy giả lập chậm 4 lần từ 1,3 đến 3,7 giây còn 0,6 đến 0,95 giây. Rời nhà thì nhà cũ được xóa khỏi bộ nhớ, trước đây mỗi lượt giữ lại 2,6 MB. Camera ngắm thú đi sau khi thú đã di chuyển nên hết giật. Nút Trở về trên màn tải hiện sau 4 giây.

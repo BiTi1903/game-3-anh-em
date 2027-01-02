@@ -143,6 +143,18 @@ test('A piece is put on the garden in front of the gate, and the player walks ou
   await p.waitForFunction(()=>document.querySelector('.nsView').heroOf().z>12,null,{timeout:20000});await still(p);await snap(p,'dao-di-'+name)
  }
 });
+// After decorating a stroll goes on one step inside the front door.
+const indoors=async p=>{await press(p,'[data-mode=deco]');await press(p,'[data-mode=walk]');await still(p)};
+// Whoever comes in stands before the gate, in the free part of the picture.
+const atGate=async(p,level)=>{
+ const h=await p.evaluate(()=>document.querySelector('.nsView').heroOf()),{d}=lotOf(level);assert.ok(Math.abs(h.x)<.3&&Math.abs(h.z-d/2-1.25)<.3,JSON.stringify(h));
+ const {width,height}=p.viewportSize(),[x,y]=await at(p,h.x,.6,h.z);assert.ok(Math.abs(x-width/2)<width*.16&&y>height*.3&&y<height*.72,level+': '+[x,y])
+};
+for(const [width,height] of [[390,844],[844,390],[320,568]])test('The way home begins at the gate with the camera on the player, '+width+'x'+height,async t=>{
+ for(const [level,cam] of [[1,'free'],[9,'back'],[14,'free']]){
+  const p=await open(t,{width,height},{nest:{...stateOf(0),level,day:'x',look:{cam}}});await still(p);await atGate(p,level);assert.deepEqual(await faults(p),[]);await snap(p,'gate-'+level+'-'+width)
+ }
+});
 test('A new owner picks a home, buys a chair, moves it, takes it back and finds it all after a reload',async t=>{
  const p=await open(t,{width:390,height:844});
  assert.equal(await p.locator('[data-pack]').count(),3);await snap(p,'start');
@@ -642,7 +654,7 @@ for(const [width,height] of [[390,844],[844,390]])test('A player swims with the 
 
 for(const [width,height] of [[390,844],[844,390],[320,568]])test('A song is picked and played at the piano on a screen of '+width+' by '+height,async t=>{
  const p=await open(t,{width,height},{nest:{start:0,level:6,day:'x',own:{...stateOf(0).own,mrose:1},plan:withItem('mrose',-2,-2)}}),look=async name=>{assert.deepEqual(await faults(p),[],name);await snap(p,'song-'+name+'-'+width)};
- await still(p);await p.touchscreen.tap(...await at(p,-2,.8,-2));await p.locator('.nsSongs').waitFor({timeout:15000});await look('list');
+ await indoors(p);await p.touchscreen.tap(...await at(p,-2,.8,-2));await p.locator('.nsSongs').waitFor({timeout:15000});await look('list');
  assert.equal(await p.locator('.nsGroups button').count(),3);await press(p,'[data-tune=group][data-group=le]');await press(p,'[data-song=jingle]');
  await p.waitForFunction(()=>!document.querySelector('.nsTuneWait'));await p.waitForTimeout(2600);await look('calm');
  // At ease the notes wait, so touching every lane in turn reaches the end.
@@ -657,7 +669,7 @@ for(const [width,height] of [[390,844],[844,390],[320,568]])test('A song is pick
 
 for(const [width,height] of [[390,844],[844,390],[320,568],[1272,605]])test('The drums are struck piece by piece on a screen of '+width+' by '+height,async t=>{
  const p=await open(t,{width,height},{nest:{start:0,level:6,day:'x',own:{...stateOf(0).own,drums:1},plan:withItem('drums',-2,-2)}}),look=async name=>{assert.deepEqual(await faults(p),[],name);await snap(p,'drums-'+name+'-'+width)};
- await still(p);await p.touchscreen.tap(...await at(p,-2,.5,-1.8));await p.waitForFunction(()=>document.querySelector('.nsTune canvas')&&!document.querySelector('.nsTuneWait'),null,{timeout:20000});await still(p);await look('rest');
+ await indoors(p);await unhint(p);await p.touchscreen.tap(...await at(p,-2,.5,-1.8));await p.waitForFunction(()=>document.querySelector('.nsTune canvas')&&!document.querySelector('.nsTuneWait'),null,{timeout:20000});await still(p);await look('rest');
  // Sitting down goes straight to the kit: no songs, no octaves, nothing to pause.
  assert.equal(await p.locator('.nsSongs,.nsOctave,[data-tune=list],[data-tune=pause]:visible').count(),0);assert.match(await p.locator('.nsTuneTop').innerText(),/Bộ trống/);
  const {kitOn}=await import('../public/nest-drums.js'),box=await p.locator('.nsTune canvas').boundingBox(),kit=kitOn(box.width,box.height);
@@ -703,7 +715,7 @@ for(const [width,height] of [[390,844],[844,390],[320,568]])test('The button bes
  const h=decode(packs[0].plan,{level:6}),plan=id=>{const o={...h,items:[]};addItem(o,id,{x:-1.5,z:-1.8,r:0});return encode(o)};
  for(const [id,say,out] of [['armchair',/Ngồi\s+Ghế bành/,/Đứng dậy/],['fridge',/Lấy đồ uống\s+Tủ lạnh/,/Đóng tủ/],['gardenlamp',/Tắt\s+/,null]]){
   const p=await open(t,{width,height},{nest:{start:0,level:6,day:'x',own:{...stateOf(0).own,[id]:1},plan:plan(id)}}),near=p.locator('.nsNear');
-  await near.waitFor({timeout:15000});assert.match(await near.innerText(),say);assert.deepEqual(await faults(p),[]);await snap(p,'near-'+id+'-'+width);
+  await indoors(p);await near.waitFor({timeout:15000});assert.match(await near.innerText(),say);assert.deepEqual(await faults(p),[]);await snap(p,'near-'+id+'-'+width);
   await near.tap();
   if(!out){await p.waitForFunction(()=>/Bật/.test(document.querySelector('.nsNear:not([hidden])')?.textContent||''));continue}
   const off=p.locator('[data-out=off]');await off.waitFor();assert.match(await off.innerText(),out);assert.ok(!await near.isVisible());await p.waitForTimeout(900);assert.deepEqual(await faults(p),[]);await snap(p,'busy-'+id+'-'+width);
@@ -789,7 +801,7 @@ test('On a walk the camera goes along as the player likes, and pets come or stay
  const outfit=Array(53).fill(0);outfit[32]=2;
  const p=await open(t,{width:844,height:390},{nest:stateOf(1),look:outfit,farm:{nursery:2,hatched:[1,2,3],fed:{1:26,2:22,3:26},stock:[1,1,1,0,0,0]}}),look=async()=>(await saved(p)).nest.look,yaw=()=>p.evaluate(()=>document.querySelector('.nsView').yawOf());
  const pets=p.locator('.nsSide [data-do=pets]'),cam=p.locator('.nsSide [data-do=cam]');assert.equal(await pets.getAttribute('aria-pressed'),'true');assert.deepEqual(await faults(p),[]);
- const rest=await yaw();await press(p,'.nsSide [data-do=cam]');assert.equal(await cam.getAttribute('aria-pressed'),'true');await still(p);const behind=await yaw();
+ await indoors(p);const rest=await yaw();await press(p,'.nsSide [data-do=cam]');assert.equal(await cam.getAttribute('aria-pressed'),'true');await still(p);const behind=await yaw();
  // The view turns with the way the player walks. The overview does not, and it is the one from before.
  await p.touchscreen.tap(603,289);await p.waitForTimeout(2600);const turned=await yaw();assert.ok(Math.abs(turned-behind)>.3,behind+' '+turned);
  await press(p,'.nsSide [data-do=cam]');assert.equal(await cam.getAttribute('data-view'),'first');
@@ -878,6 +890,7 @@ test('Tổ Ấm and the lobby talk apart, on a phone held either way',async t=>{
 
 for(const [width,height] of [[390,844],[844,390]])test('Fingers move, zoom and turn the home, and a stick walks behind the player on a screen of '+width+' by '+height,async t=>{
  const p=await open(t,{width,height},{nest:stateOf(1)}),yaw=()=>p.evaluate(()=>document.querySelector('.nsView').yawOf()),x=width*.55,y=height*.45;
+ await indoors(p);
  // One finger: the land goes along with it and nothing turns.
  const y0=await yaw(),a=await at(p,0,0,0);await fingers(p,[[x,y]],(k,u)=>[x-60*u,y+30*u]);const b=await at(p,0,0,0);assert.equal(await yaw(),y0);assert.ok(b[0]<a[0]-35&&b[1]>a[1]+12,a+' '+b);
  // Two fingers apart: the home gets larger around them, and still nothing turns.
@@ -979,11 +992,12 @@ for(const [width,height] of [[390,844],[844,390],[320,568]])test('The list of fr
  assert.equal(await rows.last().locator('button').count(),0);assert.match(await p.locator('.nsFriends').innerText(),/Vắng 2 giờ · Nhà cấp 6/);await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'friends-'+width);
  await p.locator('.nsFind input').fill('Sóc');await p.waitForFunction(()=>document.querySelectorAll('.nsFriends li').length===1);await press(p,'[data-friend=a]');
  await p.locator('.nsHome',{hasText:'Nhà Bé Sóc'}).waitFor({timeout:30000});await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});assert.deepEqual(await faults(p),[]);
+ await still(p);await atGate(p,6);await snap(p,'gate-friend-'+width);
  // Their lamps are theirs, and a home of level 6 with one floor offers no floor to build.
  assert.equal(await p.locator('[data-do=lights],[data-do=floor]').count(),0);
  // From the home of one friend straight to the next, or back.
  await press(p,'.nsBack [data-do=visit]');await rows.first().waitFor();assert.match(await rows.filter({hasText:'Bé Sóc'}).innerText(),/Đang ở đây/);await still(p);assert.deepEqual(await faults(p),[]);await snap(p,'friends-away-'+width);
- await press(p,'.nsSheet [data-do=leaveJob]');await p.locator('.nsDock button').first().waitFor();assert.deepEqual((await saved(p)).nest.plan,stateOf(0).plan)
+ await press(p,'.nsSheet [data-do=leaveJob]');await p.locator('.nsDock button').first().waitFor();assert.deepEqual((await saved(p)).nest.plan,stateOf(0).plan);await p.waitForFunction(()=>!document.querySelector('.nsWarp,.nsFlash'));await p.waitForTimeout(1800);await atGate(p,stateOf(0).level)
 });
 for(const [width,height] of [[390,844],[844,390],[320,568]])test('The owner chooses who uses the things, and a guest who may not only looks at '+width,async t=>{
  const home=decode(packs[0].plan,{level:6});
@@ -994,7 +1008,8 @@ for(const [width,height] of [[390,844],[844,390],[320,568]])test('The owner choo
  assert.deepEqual(await faults(p),[]);await snap(p,'share-'+width);
  await press(p,'[data-share=none]');assert.equal(await share(),'none');assert.match(await toast.innerText(),/Chỉ mình bạn/);
  const call=async(id,name)=>{await press(p,'.nsBack [data-do=visit]');await press(p,'[data-friend='+id+']');await p.locator('.nsHome',{hasText:name}).waitFor({timeout:30000});await p.waitForSelector('.nestDoor',{state:'detached',timeout:30000});await still(p)};
- const chair=async()=>p.touchscreen.tap(...await at(p,.05,.5,-.9));
+ // From the gate the whole land is one tap away, and the chair with it.
+ const chair=async()=>{if(await p.locator('[data-do=locate]').getAttribute('aria-label')==='Xem toàn khu đất')await press(p,'[data-do=locate]');await still(p);await p.touchscreen.tap(...await at(p,.05,.5,-.9))};
  await call('a','Nhà Bé Sóc');assert.match(await toast.innerText(),/chỉ cho bạn bè dùng đồ/);assert.match(await p.locator('.nsHome').innerText(),/Chỉ xem/);assert.deepEqual(await faults(p),[]);await snap(p,'locked-'+width);
  await chair();await p.waitForTimeout(2500);assert.equal(await p.locator('.nest.resting').count(),0);
  await call('b','Nhà Anh Hai');assert.doesNotMatch(await p.locator('.nsHome').innerText(),/Chỉ xem/);
@@ -1254,7 +1269,7 @@ for(const [width,height] of [[568,320],[360,780],[320,568],[844,390],[1272,605]]
 });
 
 for(const [from,to] of [[[320,568],[568,320]],[[390,844],[844,390]],[[568,320],[320,568]]])test('The offer of the first person stays off the buttons when the phone turns from '+from+' to '+to,async t=>{
- const p=await open(t,{width:from[0],height:from[1]},{nest:{start:0,day:'x'}});await p.locator('.nsEyes').waitFor({timeout:8000});
+ const p=await open(t,{width:from[0],height:from[1]},{nest:{start:0,day:'x'}});await indoors(p);await p.locator('.nsEyes').waitFor({timeout:8000});
  await p.setViewportSize({width:to[0],height:to[1]});await p.waitForTimeout(150);
  if(await p.locator('.nsEyes').isVisible()){assert.equal(await covers(p,'.nsEyes','.nsSide button'),false);assert.deepEqual(await faults(p),[]);await snap(p,'eyes-turned-'+to[0])}
  // The middle of the camera button leads where its name says.
@@ -1302,7 +1317,7 @@ test('Three stars for a song pay once, also when it is played again',async t=>{
   const pack=readFileSync('dist/github/pack-island.js','utf8');assert.match(pack,/\[50,75,92\]/);
   await page.route(/\/pack-island\.js/,r=>r.fulfill({contentType:'text/javascript',body:pack.replace('[50,75,92]','[1,1,1]')}))
  });
- await still(p);await p.touchscreen.tap(...await at(p,-2,.8,-2));await p.locator('.nsSongs').waitFor({timeout:15000});await press(p,'[data-way=beat]');await press(p,'[data-tune=group][data-group=le]');
+ await indoors(p);await p.touchscreen.tap(...await at(p,-2,.8,-2));await p.locator('.nsSongs').waitFor({timeout:15000});await press(p,'[data-way=beat]');await press(p,'[data-tune=group][data-group=le]');
  const was=await saved(p),play=async()=>{for(let i=0;i<400&&!await p.locator('.nsTuneEnd').isVisible();i++){for(const k of 'dfjk')await p.keyboard.press(k);await p.waitForTimeout(60)}await p.locator('.nsTuneEnd').waitFor({timeout:60000})};
  assert.match(await p.locator('[data-song=jingle]').innerText(),/\d0/);await press(p,'[data-song=jingle]');await p.waitForFunction(()=>!document.querySelector('.nsTuneWait'));await play();
  assert.match(await p.locator('.nsTuneEnd').innerText(),/Thưởng 3 sao lần đầu/);await snap(p,'song-pay');assert.deepEqual(await faults(p),[]);

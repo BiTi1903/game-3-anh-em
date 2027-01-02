@@ -301,17 +301,18 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   moved(dx,dz=0){bodies.moved(dx,dz);fauna.moved(dx,dz);fauna.relay();stream.moved(dx,dz);yonder.moved(dx,dz)},
   layClouds(){field?.lay(lot().w);if(!clouds)return;const r=lot().w*.8+7;clouds.children.forEach((m,i)=>{const a=i*2.4,d=r+((i*37)%11);const y=-7.5+((i*53)%9)*.95+(i%4?0:1);m.userData={a,d,y,s:1+((i*29)%7)/5};m.position.set(Math.sin(a)*d,y,Math.cos(a)*d);m.scale.setScalar(m.userData.s);m.rotation.y=a})},
   sunPlace,fly,
-  // What is rare in the sky now, the herd first: [{kind: 'river', 'dragon', 'whale' or 'dolphins', id of
+  // What is rare in the sky now, the herd first: [{kind: 'river', 'dragon', 'whale', 'dolphins' or 'angels', id of
   // this pass, left: seconds, dark}]. view(): where a camera sees it best.
   get rare(){
-   const dark=!!now&&now.night>.5,list=[],herd=stream.view(v,w,false),beast=fauna.view(v,w,false),pod=yonder.view(v,w,false);
+   const dark=!!now&&now.night>.5,list=[],herd=stream.view(v,w,false),beast=fauna.view(v,w,false),pod=yonder.view(v,w,false),flock=yonder.flock(v,w,false);
    if(herd!==null)list.push({kind:'river',id:'river'+stream.now.n,left:herd,dark});
    if(beast!==null)list.push({kind:fauna.now.kind,id:fauna.now.kind+fauna.now.time,left:beast,dark});
    if(pod!==null)list.push({kind:'dolphins',id:'dolphins'+yonder.podId,left:pod,dark});
+   if(flock!==null)list.push({kind:'angels',id:'angels'+yonder.flockId,left:flock,dark});
    return list
   },
   // by: the ship that wants to fly along, {x, z, hold}. It may go to every animal out there.
-  view(kind,to,from,tall,by){return kind==='rays'||kind==='jellies'?by?yonder.drifter(kind,to,from,by):null:kind==='sign'?zodiac.view(to,from,tall,spread(land()),performance.now()):kind==='river'?stream.view(to,from,tall):kind==='dolphins'?yonder.view(to,from,tall,!!by):fauna.now?.kind===kind?fauna.view(to,from,tall):null},
+  view(kind,to,from,tall,by){return kind==='rays'||kind==='jellies'?by?yonder.drifter(kind,to,from,by):null:kind==='sign'?zodiac.view(to,from,tall,spread(land()),performance.now()):kind==='river'?stream.view(to,from,tall):kind==='dolphins'?yonder.view(to,from,tall,!!by):kind==='angels'?yonder.flock(to,from,tall):fauna.now?.kind===kind?fauna.view(to,from,tall):null},
   // What a ship at `by` can fly along with at this moment, the rare ones first.
   herds(by){const list=[];for(const kind of ['river','dragon','whale','dolphins','rays','jellies']){const left=this.view(kind,v,w,false,by);if(left!==null&&left>4)list.push({kind,left,y:v.y,far:Math.hypot(v.x-by.x,v.z-by.z)})}return list},
   // The signs of the zodiac: which one a ray meets, and which one the camera goes to see.

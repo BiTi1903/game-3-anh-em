@@ -142,7 +142,7 @@ export function workshop({pi,tau,sides,metal,glow,glass,cloth,gloss}){
  return {carbon,ink,rubber,chrome,steel,gold,white,red,pearl,gem,mix,hold,soft,line,sheet,body,doors,dome,cabin,inside,wheels,fire,pipes,under,badge,mirrors,blade}
 }
 export function supers(brushes){
- const {pi,tau,sides,shade,around,metal,glow,glass,cloth,gloss}=brushes,{carbon,ink,rubber,chrome,steel,gold,white,red,pearl,gem,mix,hold,soft,line,sheet,body,doors,dome,cabin,inside,wheels,fire,pipes,under,badge,mirrors,blade}=workshop(brushes);
+ const {pi,tau,sides,shade,metal,glow,glass,cloth}=brushes,{carbon,ink,chrome,white,red,pearl,gem,mix,line,sheet,body,doors,dome,cabin,inside,wheels,fire,pipes,under,badge,mirrors,blade}=workshop(brushes);
  // ---- Hắc Báo V12: a black wedge with golden blades ------------------------------
  function panther(k,p){
   const paint=pearl(p.a),trim=metal(p.w),dull=[ink,'matte'];

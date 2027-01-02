@@ -22,6 +22,7 @@ import {money} from './format.js';
 import {hatchEgg} from './hatch-egg.js';
 import {eggStage} from './mystery-panel.js';
 import {paperRain} from './paper-rain.js';
+import {cheer,fanfare} from './fanfare.js';
 
 export function farmActions(app){
  const {
@@ -29,6 +30,12 @@ export function farmActions(app){
   closeTray,seedList,potInfo,comparison,portrait,careContent,reserved,refreshPlots,tick,reward,voice
  }=app;
  // One tap for every pot, crop, prize or resident in reach.
+ // A floor of the garden in bloom, for the card of fanfare.js.
+ const floorArt=n=>'<span class="ffFloor" data-floor="'+n+'"><img src="art/grove-'+n+'.webp" alt="" width="768" height="316">'+[n,n+1,n+2].map(i=>art(i)).join('')+'</span>';
+ // The card first, then the place itself, and the words when all is over.
+ function festive(card,sound,then){
+  tone('nest:show');fanfare({hold:3000,...card,onView(){tone(sound);card.onView?.()}}).then(()=>{if(!ui.closed)then()})
+ }
  const batches={
   millAll:{run:i=>{const count=millAll(user,ui.id,i,reserved().get(i),undefined,batchPick.get(i));batchPick.delete(i);return count},sound:'mill',done:(n,old)=>'Đã xay '+n+' mẻ · '+foodGain(old,ui.f),none:'Nông sản này đang giữ cho đơn đã ghim'},
   claimAll:{run:()=>claimAll(user,ui.id),sound:'reward',done:(n,old)=>['Đã nhận '+n+' quà','+'+(ui.f.stars-old.stars)+' sao',foodGain(old,ui.f)].filter(Boolean).join(' · '),none:'Chưa có quà để nhận'},
@@ -130,6 +137,7 @@ export function farmActions(app){
   if(op==='awaken'||feeding&&levelOf(k)>level){
    popup.addEventListener('close',()=>{if(!ui.closed){if(page.querySelector('.clearing'))ui.pasture?.react(k,'play');else ui.model?.interact('play')}},{once:true})
   }
+  if(['pot','expand','pressUpgrade','upgradeBuild','oven','upgrade','research'].includes(op))cheer(op==='upgradeBuild'?'pet':'sky');
   if(op==='pot'||op==='style'){potInfo(n);return}
   if(op==='expand'){fly(n);notice(ui.f.plots.length===quickHarvestMin?'Đã mở Thu nhanh. Dùng khi có cây chín.':'Đã mở chậu '+(3*rowsShown[n]+1)+'–'+(3*rowsShown[n]+3));return}
   if(op==='customer'){notice('Đã giao · '+(ui.f.stars>before.stars?'+'+(ui.f.stars-before.stars)+' sao · ':'')+'+'+visitor(before,serverNow()).gold+' vàng · '+heroExp(exp.guest));return}
@@ -141,8 +149,11 @@ export function farmActions(app){
    reward(eggName(k,names[k])+' đã thức tỉnh','Hào quang đôi và thêm '+perks.awake+' phần ăn mỗi '+perkMinutes()+' phút cây lớn khi chăm vườn.',pair);
    rewardsGallery.update();return
   }
-  if(op==='buildIsland'){const rank=ui.f.lodges[n].rank;reward(habitats[n].name+' lên cấp '+rank,'<b>Mới có trên đảo:</b> '+islandNews(n,rank)+'.<br>Đảo giờ sinh '+lodging.stars[rank-1]+' sao mỗi '+spell(lodging.minutes)+'.','<img class="islandAfter" alt="" src="art/haven-'+n+'-'+rank+'.webp">');return}
-  if(op==='improve'){reward('Đã nâng '+terraces[n][0],'Chậu ở tầng này cho thêm '+perks.improved+' phần ăn mỗi '+perkMinutes()+' phút cây lớn.');return}
+  if(op==='buildIsland'){
+   const rank=ui.f.lodges[n].rank;ui.pasture?.fete(2.6);
+   festive({theme:'pet',art:'<img src="art/haven-'+n+'-'+rank+'.webp" alt="" width="480" height="480">',title:habitats[n].name,line:'Đảo lên cấp '+rank,rank,top:5,after:3600},'nest:works',()=>reward(habitats[n].name+' lên cấp '+rank,'<b>Mới có trên đảo:</b> '+islandNews(n,rank)+'.<br>Đảo giờ sinh '+lodging.stars[rank-1]+' sao mỗi '+spell(lodging.minutes)+'.','<img class="islandAfter" alt="" src="art/haven-'+n+'-'+rank+'.webp">'));return
+  }
+  if(op==='improve'){fly(n);festive({theme:'sky',art:floorArt(n),title:terraces[n][0],line:'Đã nâng cấp tầng '+(n+1),after:1400},'nest:spark',()=>reward('Đã nâng '+terraces[n][0],'Chậu ở tầng này cho thêm '+perks.improved+' phần ăn mỗi '+perkMinutes()+' phút cây lớn.'));return}
   if(op==='rain'){root.classList.add('shower');notice('Mưa sao đã làm chín cả vườn!');return}
   if(feeding){
    if(levelOf(k)>level){
@@ -203,7 +214,10 @@ export function farmActions(app){
    if(before.harvests<gates.deliver&&ui.f.harvests>=gates.deliver&&open('orders'))opened.push('Giao hàng · Nâng kho và lò');
    if(before.harvests<gates.crate&&ui.f.harvests>=gates.crate&&open('cargo'))opened.push('Tàu mây · Gửi hàng lấy ngọc cá');
    if(before.harvests<gates.terrace&&ui.f.harvests>=gates.terrace)opened.push('Nâng cấp tầng');
-   if(opened.length)reward('Vừa mở khóa',opened.join(' · '),farmIcon(0));
+   if(higher){
+    const next=tiers(ui.f)-1;
+    festive({theme:'sky',art:floorArt(next),title:terraces[next][0],line:'Mở tầng '+(next+1)+', thêm 3 chậu',rank:next+1,top:terraces.length},'gardenUnlock',()=>reward('Vừa mở khóa',opened.join(' · '),farmIcon(0)))
+   }else if(opened.length)reward('Vừa mở khóa',opened.join(' · '),farmIcon(0));
    // The news of a new level already stands on top, and one line at a time is enough.
    else if(!document.querySelector('#toast')?.matches('.compact.show'))notice('Đã hái '+(ui.f.log.harvests-(before.log.day===ui.f.log.day?before.log.harvests:0))+' ô · +'+points(ui.f.harvests-before.harvests)+' điểm vườn')
   }
