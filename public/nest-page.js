@@ -84,7 +84,7 @@ export function nestPage(app){
    app.watchRise()
   }
   const edit=ui.mode!=='walk'&&ui.ctx.kind!=='guest';
-  fill(find('.nsBack'),edit?'<button data-do="undo" aria-label="Hoàn tác" title="Hoàn tác · Ctrl + Z"'+(ui.past.length?'':' disabled')+'>'+icon('undo')+'</button><button data-do="redo" aria-label="Làm lại" title="Làm lại · Ctrl + Y"'+(ui.ahead.length?'':' disabled')+'>'+icon('redo')+'</button>':ui.mode==='walk'&&!free()?lamps()+'<button data-do="beauty" aria-label="Nhà đẹp trong tuần" title="Nhà đẹp trong tuần">'+icon('trophy')+'</button><button data-do="visit" aria-label="Bạn bè'+(ui.links?.asks.length?', có lời mời làm hàng xóm':'')+'" title="Bạn bè"><span>'+icon('friends')+'Thăm nhà</span>'+(ui.links?.asks.length?'<em>'+ui.links.asks.length+'</em>':'')+'</button>':'');
+  fill(find('.nsBack'),edit?'<button data-do="undo" aria-label="Hoàn tác" title="Hoàn tác · Ctrl + Z"'+(ui.past.length?'':' disabled')+'>'+icon('undo')+'</button><button data-do="redo" aria-label="Làm lại" title="Làm lại · Ctrl + Y"'+(ui.ahead.length?'':' disabled')+'>'+icon('redo')+'</button>':ui.mode==='walk'&&!free()?lamps()+'<button data-do="beauty" aria-label="Nhà đẹp trong tuần" title="Nhà đẹp trong tuần">'+icon('trophy')+'</button><button data-do="visit" aria-label="Thăm nhà'+(ui.links?.asks.length?', có lời mời làm hàng xóm':'')+'" title="Thăm nhà"><span>'+icon('friends')+'Thăm nhà</span>'+(ui.links?.asks.length?'<em>'+ui.links.asks.length+'</em>':'')+'</button>':'');
   side()
  }
  function side(){

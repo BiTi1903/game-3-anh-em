@@ -89,6 +89,7 @@ export function nestTaps(app){
   },
   follow(){ui.follow=true;ui.samples=false;tone('tab',1);drawer()},
   review:app.review,endReview(){app.closeReview();tone('close');drawer()},nextFlaw:app.nextFlaw,fixFlaw:app.fixFlaw,fixAll:app.fixAll,passFlaw:app.passFlaw,
+  tall(){ui.tall=!ui.tall;tone('more');drawer()},
   samples(){ui.samples=!ui.samples;tone('more');drawer()},
   views(){ui.open=!ui.open;tone('more');side()},endErase(){ui.tool='room';tone('back');drawer()},shelves(){ui.query=ui.sieve='';openSheet('catalogue');tone('more')},
   replay(b){shut();ui.guide.start(free()?'job':'home',true,b.dataset.part);easy()},
