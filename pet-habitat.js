@@ -1,21 +1,22 @@
 // The live view of one pet island: opening it, choosing a pet and closing it.
 // `view` is what the island shows now, `app` holds what the parts offer each other, the
 // same way as the farm screen in pet-farm.js.
-import * as T from './three.module.min.js?v=9befcf8629e4';
-import {outingScene} from './outing-scene.js?v=9befcf8629e4';
-import {studio} from './models.js?v=9befcf8629e4';
-import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=9befcf8629e4';
-import {constrained,softwareDriver,fineness} from './render.js?v=9befcf8629e4';
-import {defaultIslandPitch,islandFrame,wideScene} from './terrain-view.js?v=9befcf8629e4';
-import {islandFile} from './pet-islands.js?v=9befcf8629e4';
-import {loadModel} from './model-store.js?v=9befcf8629e4';
-import {petReady,requestPet} from './pet-rest.js?v=9befcf8629e4';
-import {prepareIsland} from './island-picture.js?v=9befcf8629e4';
-import {islandGround} from './island-ground.js?v=9befcf8629e4';
-import {answers,habits,islandRigs} from './island-rigs.js?v=9befcf8629e4';
-import {islandTouch} from './island-touch.js?v=9befcf8629e4';
-import {islandResidents} from './island-residents.js?v=9befcf8629e4';
-import {islandPaint} from './island-paint.js?v=9befcf8629e4';
+import * as T from './three.module.min.js?v=1b5bb0da84aa';
+import {outingScene} from './outing-scene.js?v=1b5bb0da84aa';
+import {studio} from './models.js?v=1b5bb0da84aa';
+import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=1b5bb0da84aa';
+import {constrained,softwareDriver,fineness} from './render.js?v=1b5bb0da84aa';
+import {defaultIslandPitch,islandFrame,wideScene} from './terrain-view.js?v=1b5bb0da84aa';
+import {islandFile} from './pet-islands.js?v=1b5bb0da84aa';
+import {loadModel} from './model-store.js?v=1b5bb0da84aa';
+import {petReady,requestPet} from './pet-rest.js?v=1b5bb0da84aa';
+import {prepareIsland} from './island-picture.js?v=1b5bb0da84aa';
+import {islandGround} from './island-ground.js?v=1b5bb0da84aa';
+import {answers,habits,islandRigs} from './island-rigs.js?v=1b5bb0da84aa';
+import {islandTouch} from './island-touch.js?v=1b5bb0da84aa';
+import {islandResidents} from './island-residents.js?v=1b5bb0da84aa';
+import {islandPaint} from './island-paint.js?v=1b5bb0da84aa';
+import {jubilee} from './jubilee.js?v=1b5bb0da84aa';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and camera drags never select or redirect a resident.
@@ -68,6 +69,8 @@ export function habitatScene(user){
   landFile:null,landSettled:false,shorePainted:false,deadline:0,
   // The effects of an upgraded island move with the pets, over the baked ground.
   effects:null,
+  // Light and rockets over an island that has just been built up.
+  feast:null,
   // All nine residents use the same contact shadow. Submit it in one draw.
   shadows:null,shadowPlane:null,
   // A capable phone draws the chosen pet with the full model once the player
@@ -155,7 +158,7 @@ export function habitatScene(user){
   for(const a of actors.values())a.button=a.labelHost=null;
   view.animation?.cancel();view.animation=null;
   view.cover?.removeEventListener('close',wake);view.cover=null;
-  cancelAnimationFrame(view.frame);view.frame=0;observer.disconnect();visibility.disconnect();view.host=null;canvas.remove();app.backdrop.remove()
+  view.feast?.end();cancelAnimationFrame(view.frame);view.frame=0;observer.disconnect();visibility.disconnect();view.host=null;canvas.remove();app.backdrop.remove()
  }
  return {
   warm:app.warm,
@@ -263,6 +266,14 @@ export function habitatScene(user){
     view.dirty=true;view.settle=pet.until;wake()
    }});
    resize();view.dirty=true;wake()
+  },
+  // The island has grown: every resident jumps for joy and rockets open over it.
+  fete(wait=0){
+   if(!view.host||motion.matches)return;
+   for(const a of actors.values())setTimeout(()=>{if(view.host&&actors.get(a.id)===a)this.react(a.id,'play')},wait*1000+Math.random()*900);
+   if(renderer.cpu)return;view.feast||=jubilee(scene,{low:small});
+   view.feast.start({z:.1,w:view.rx*.96,d:view.rz*.9,h:2.1,wide:1.15,bit:.06,wait,colors:['#ffb45e','#ff8fb6','#8fe07a','#6fd0ff','#ffe27a'],shells:[[-.6,.9,-.5],[.62,1,-.4],[0,1.25,-.5],[-.45,.7,.2],[.5,.75,.2],[.1,1.1,-.3]]});
+   view.dirty=true;wake()
   },
   react(id,kind='pet'){
    const a=actors.get(id);

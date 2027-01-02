@@ -1,17 +1,18 @@
-import {serverNow} from './clock.js?v=9befcf8629e4';
-import {frameGate,habitatBudget} from './scene-surface.js?v=9befcf8629e4';
-import {present} from './frame-meter.js?v=9befcf8629e4';
-import * as T from './three.module.min.js?v=9befcf8629e4';
-import {studio,group} from './models.js?v=9befcf8629e4';
-import {rendererFor,constrained,softwareDriver,fineness} from './render.js?v=9befcf8629e4';
-import {frameBudget} from './frame-budget.js?v=9befcf8629e4';
-import {swimmer,reef,schoolModels,forgetShapes,flat} from './reef-models.js?v=9befcf8629e4';
-import {water} from './reef-water.js?v=9befcf8629e4';
-import {reefTime,prismBuild} from './reef-prism.js?v=9befcf8629e4';
-import {reefSpells} from './reef-spells.js?v=9befcf8629e4';
-import {fishGrade,level,wait,nature,filtration,hungerStage} from './aquarium.js?v=9befcf8629e4';
-import {wideScene} from './terrain-view.js?v=9befcf8629e4';
-import {habits,nextLeg,wish} from './reef-swim.js?v=9befcf8629e4';
+import {serverNow} from './clock.js?v=1b5bb0da84aa';
+import {frameGate,habitatBudget} from './scene-surface.js?v=1b5bb0da84aa';
+import {present} from './frame-meter.js?v=1b5bb0da84aa';
+import * as T from './three.module.min.js?v=1b5bb0da84aa';
+import {studio,group} from './models.js?v=1b5bb0da84aa';
+import {rendererFor,constrained,softwareDriver,fineness} from './render.js?v=1b5bb0da84aa';
+import {frameBudget} from './frame-budget.js?v=1b5bb0da84aa';
+import {swimmer,reef,schoolModels,forgetShapes,flat} from './reef-models.js?v=1b5bb0da84aa';
+import {water} from './reef-water.js?v=1b5bb0da84aa';
+import {reefTime,prismBuild} from './reef-prism.js?v=1b5bb0da84aa';
+import {reefSpells} from './reef-spells.js?v=1b5bb0da84aa';
+import {fishGrade,level,wait,nature,filtration,hungerStage} from './aquarium.js?v=1b5bb0da84aa';
+import {wideScene} from './terrain-view.js?v=1b5bb0da84aa';
+import {habits,nextLeg,wish} from './reef-swim.js?v=1b5bb0da84aa';
+import {jubilee} from './jubilee.js?v=1b5bb0da84aa';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
@@ -120,6 +121,13 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
  function celebrate(a){
   if(!a||fishGrade(a.f.id)!==4||elapsed-(a.showAt??-9)<showTime)return;
   a.showAt=elapsed;a.until=Math.min(a.until,elapsed)
+ }
+ // The tank has grown: the school gathers, every fish rolls for joy and pearls of light open.
+ const feast=renderer.cpu?null:jubilee(scene,{low:small});
+ function fete(wait=0){
+  if(reduced.matches)return;
+  visibleFish.forEach((a,i)=>{const q=i*2.4,k=Math.sqrt((i+.5)/visibleFish.length);a.tx=Math.cos(q)*range()*.8*k;a.ty=Math.sin(q)*1.5*k+.2;a.tz=.6*Math.sin(i);a.until=a.greetUntil=a.chaseUntil=elapsed+wait+1;a.showAt=elapsed+wait+.25*(i%5)});
+  const w=range();feast?.start({y:-1.9,z:-1.2,w:w*.9,d:1.2,h:3.1,wide:Math.min(1.5,w*.5),bit:.05,wait,ground:false,wall:false,colors:['#6ff0e4','#7fb8ff','#ffb3de','#fff0b0','#b59bff'],shells:[[-.5,1,0],[.55,.85,0],[0,1.15,0],[-.7,.55,0],[.7,.45,0],[.1,.7,0]]})
  }
  // They also come to a finger that is drawn through the water.
  function beckon(x,y){
@@ -608,13 +616,14 @@ export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){
   sun.position.x=4+.65*Math.sin(lightTime*.25);
   spells?.update(visibleFish,lightTime,dt,rolling);
   showHunger(cinema);bed?.animate(lightTime*.5);surface?.update(lightTime,w/h,tank);
+  feast?.frame(dt);
   renderer.render(scene,camera);gate.submitted();present(canvas,now);submitted=true
  }
  raf=requestAnimationFrame(frame);
- return {sync,select,focusOn,finishMeal,zoom(delta){magnify(delta?targetZoom+delta:1)},
+ return {fete,sync,select,focusOn,finishMeal,zoom(delta){magnify(delta?targetZoom+delta:1)},
   resume(){if(raf===null)raf=requestAnimationFrame(frame)},
   stop(){
-   cancelAnimationFrame(raf);observe.disconnect();surface?.dispose();spells?.dispose();gate.reset();
+   cancelAnimationFrame(raf);observe.disconnect();feast?.end();surface?.dispose();spells?.dispose();gate.reset();
    canvas.onkeydown=canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=canvas.onwheel=null;
    pointers.clear();
    for(const el of hungryMarks)el.remove();hungryMarks.length=0;

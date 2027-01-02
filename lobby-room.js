@@ -1,9 +1,9 @@
 // The shared room: every call to the server, the steady sync and what a new state changes.
-import {roomCadence} from './room-sync.js?v=9befcf8629e4';
-import {arenaLink} from './live.js?v=9befcf8629e4';
-import {wornHands} from './hand-fashion.js?v=9befcf8629e4';
-import {roomHeaders} from './profile.js?v=9befcf8629e4';
-import {arenaMaps,mapOpen} from './arena-config.js?v=9befcf8629e4';
+import {roomCadence} from './room-sync.js?v=1b5bb0da84aa';
+import {arenaLink} from './live.js?v=1b5bb0da84aa';
+import {wornHands} from './hand-fashion.js?v=1b5bb0da84aa';
+import {roomHeaders} from './profile.js?v=1b5bb0da84aa';
+import {arenaMaps,mapOpen} from './arena-config.js?v=1b5bb0da84aa';
 
 export function lobbyRoom(app){
  const {

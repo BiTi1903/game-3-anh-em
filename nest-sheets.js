@@ -1,13 +1,13 @@
 // The sheets over the home, the next level, Kho báu and photos.
-import {gameDate} from './clock.js?v=9befcf8629e4';
-import {photoURL,releasePhoto} from './photo-export.js?v=9befcf8629e4';
-import {painted} from './nest-loading.js?v=9befcf8629e4';
-import {items,levels,nestPay} from './nest-data.js?v=9befcf8629e4';
-import {inLot,lotOf} from './nest-rules.js?v=9befcf8629e4';
-import {isVip,jobOfDay,judge,newJobs} from './nest-orders.js?v=9befcf8629e4';
-import {isPrize,ladder,ladders,mayBuy,placeOf} from './nest-ladder.js?v=9befcf8629e4';
-import * as view from './nest-view.js?v=9befcf8629e4';
-import {icon} from './nest-view.js?v=9befcf8629e4';
+import {gameDate} from './clock.js?v=1b5bb0da84aa';
+import {photoURL,releasePhoto} from './photo-export.js?v=1b5bb0da84aa';
+import {painted} from './nest-loading.js?v=1b5bb0da84aa';
+import {items,levels,nestPay} from './nest-data.js?v=1b5bb0da84aa';
+import {inLot,lotOf} from './nest-rules.js?v=1b5bb0da84aa';
+import {isVip,jobOfDay,judge,newJobs} from './nest-orders.js?v=1b5bb0da84aa';
+import {isPrize,ladder,ladders,mayBuy,placeOf} from './nest-ladder.js?v=1b5bb0da84aa';
+import * as view from './nest-view.js?v=1b5bb0da84aa';
+import {icon} from './nest-view.js?v=1b5bb0da84aa';
 
 export function nestSheets(app){
  const {ui,user,tone,toast,onBack,box,find,free,vip,seen,keep,adopt,count,spend,bar,dock,layout,drawer,setMode,drop,pick,visitor}=app;
@@ -55,8 +55,8 @@ export function nestSheets(app){
  function levelUp(){
   // Ask the home itself once more before any gold is spent.
   count();const next=levels[ui.state.level];if(!next||ui.score.total<next.need||!spend(next.cost))return;
-  const old=lotOf(ui.level);ui.state.level++;user.xp+=nestPay.up;ui.level=ui.state.level;adopt(app.grownPath(JSON.parse(ui.last),old));keep(true);tone('upgrade');shut();count();ui.scene.frameAll({k:1});app.grown();newLand(old);bar();drawer();if(ui.mode==='walk')app.nextDoor();
-  toast('Chào mừng tới '+next.name+'! Được thêm '+nestPay.up+' EXP.')
+  const old=lotOf(ui.level);ui.state.level++;user.xp+=nestPay.up;ui.level=ui.state.level;adopt(app.grownPath(JSON.parse(ui.last),old));keep(true);tone('upgrade');shut();count();ui.scene.frameAll({k:1});newLand(old);bar();drawer();if(ui.mode==='walk')app.nextDoor();
+  app.grown()
  }
  const showSet=id=>{openSheet('set',view.collection(ladders(ui.state,user).find(l=>l.set.id===id),seen()));find('.nsSheet').dataset.set=id};
  function takeRare(id){

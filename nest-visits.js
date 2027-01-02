@@ -1,14 +1,14 @@
 // Visits: finding friends, calling on them, and the neighbours over the bridge.
-import {knownFriends,rememberFriend} from './known-friends.js?v=9befcf8629e4';
-import {walkways} from './nest-walk.js?v=9befcf8629e4';
-import {decode,lotOf} from './nest-rules.js?v=9befcf8629e4';
-import * as view from './nest-view.js?v=9befcf8629e4';
-import {portals} from './nest-data.js?v=9befcf8629e4';
-import {openSky} from './nest-weather.js?v=9befcf8629e4';
-import {neighbourhood} from './nest-neighbours.js?v=9befcf8629e4';
-import {offlineTime} from './plaza.js?v=9befcf8629e4';
-import {cover,sips} from './nest-loading.js?v=9befcf8629e4';
-import {warp} from './nest-warp.js?v=9befcf8629e4';
+import {knownFriends,rememberFriend} from './known-friends.js?v=1b5bb0da84aa';
+import {walkways} from './nest-walk.js?v=1b5bb0da84aa';
+import {decode,lotOf} from './nest-rules.js?v=1b5bb0da84aa';
+import * as view from './nest-view.js?v=1b5bb0da84aa';
+import {portals} from './nest-data.js?v=1b5bb0da84aa';
+import {openSky} from './nest-weather.js?v=1b5bb0da84aa';
+import {neighbourhood} from './nest-neighbours.js?v=1b5bb0da84aa';
+import {offlineTime} from './plaza.js?v=1b5bb0da84aa';
+import {cover,sips} from './nest-loading.js?v=1b5bb0da84aa';
+import {warp} from './nest-warp.js?v=1b5bb0da84aa';
 
 export function nestVisits(app){
  const {ui,name,profile,tone,toast,esc,offline,visit,find,mine,free,picture,count,bar,dock,drawer,setMode,skyline,furnish,openSheet,shut,visitor,box}=app;
@@ -236,7 +236,7 @@ export function nestVisits(app){
   app.lockTo(locked||'');
   // Against what stands here now, not what was loaded once: a piece may have moved since.
   const layout=level!==ui.level||JSON.stringify(plan)!==app.picture();
-  const stars=JSON.stringify(shine)!==JSON.stringify(ui.ctx.shine);
+  const stars=JSON.stringify(shine)!==JSON.stringify(ui.ctx.shine),grew=level>ui.level;
   Object.assign(ui.ctx,{score,shine,finds,bridge,name:who});
   if(layout){
    const next=decode(plan,{level}),h=scene.hero;
@@ -257,7 +257,7 @@ export function nestVisits(app){
      if(!scene.chase&&(f!==spot.f||Math.hypot(spot.x-x,spot.z-z)>5))scene.frameFloor(spot.f)
     }
    }
-   app.side()
+   app.side();if(grew)app.friendGrown(who,level)
   }else if(stars)scene.refresh('items');
   app.seasons();bar();visitor()
  }
