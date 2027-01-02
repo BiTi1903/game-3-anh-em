@@ -1,8 +1,8 @@
 // Draws one hall behind an outfit: models lit in Blender (scripts/kit/halls.py), a painted sky, a floor that
 // mirrors, and what moves by itself. It knows nothing of the page, so it runs in hall-worker.js as well as here.
-import * as T from './three.module.min.js?v=0c5c727eaeac';
-import {rendererFor} from './render.js?v=0c5c727eaeac';
-import {looks,skyKit} from './hall-looks.js?v=0c5c727eaeac';
+import * as T from './three.module.min.js?v=4ccb618202d2';
+import {rendererFor} from './render.js?v=4ccb618202d2';
+import {looks,skyKit} from './hall-looks.js?v=4ccb618202d2';
 
 // ---- The file, see `save` in scripts/kit/halls_kit.py -----------------------------------------------
 function read(buffer){

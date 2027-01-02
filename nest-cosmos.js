@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=0c5c727eaeac';
-import {painted} from './nest-panorama.js?v=0c5c727eaeac';
+import * as T from './three.module.min.js?v=4ccb618202d2';
+import {painted} from './nest-panorama.js?v=4ccb618202d2';
 // The islands of Tổ Ấm hang in the middle of the universe: a river of stars with a golden
 // heart, clouds of gas, far galaxies and planets. It lies all around and below them, by
 // day too: then the upper half is blue air and the lower half open space.

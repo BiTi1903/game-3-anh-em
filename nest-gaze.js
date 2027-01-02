@@ -1,5 +1,5 @@
-import {icon} from './nest-view.js?v=0c5c727eaeac';
-import {signNames} from './nest-signs.js?v=0c5c727eaeac';
+import {icon} from './nest-view.js?v=4ccb618202d2';
+import {signNames} from './nest-signs.js?v=4ccb618202d2';
 // Something rare runs or flies past the homes, often behind the player's back. A line
 // at the top says so, and one tap takes the camera to it. The way back is one tap too,
 // and it comes back by itself when the show is over.

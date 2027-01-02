@@ -1,5 +1,5 @@
-import {numbers} from './numbers.js?v=0c5c727eaeac';
-import {fest} from './nest-fest.js?v=0c5c727eaeac';
+import {numbers} from './numbers.js?v=4ccb618202d2';
+import {fest} from './nest-fest.js?v=4ccb618202d2';
 // The kinds of party a home of Tổ Ấm can give: what each costs, how long it lasts, its
 // fireworks and the ground of its stage. Bought once and kept for good. The server reads
 // the same table, so nothing here draws: the stages are in nest-stage.js.

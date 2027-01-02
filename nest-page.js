@@ -1,13 +1,13 @@
 // The page over the home: its frame, the bar, the buttons for the view, the dock and the hint line.
-import {items,levels,isStair} from './nest-data.js?v=0c5c727eaeac';
-import {riseOf} from './nest-rise.js?v=0c5c727eaeac';
-import {judge,newJobs} from './nest-orders.js?v=0c5c727eaeac';
-import * as view from './nest-view.js?v=0c5c727eaeac';
-import {icon,money} from './nest-view.js?v=0c5c727eaeac';
-import {nestScene} from './nest-scene.js?v=0c5c727eaeac';
-import {outingHTML,outings} from './nest-outing.js?v=0c5c727eaeac';
-import {lightsOf} from './nest-dusk.js?v=0c5c727eaeac';
-import {guide as guideOf,guideHTML} from './nest-guide.js?v=0c5c727eaeac';
+import {items,levels,isStair} from './nest-data.js?v=4ccb618202d2';
+import {riseOf} from './nest-rise.js?v=4ccb618202d2';
+import {judge,newJobs} from './nest-orders.js?v=4ccb618202d2';
+import * as view from './nest-view.js?v=4ccb618202d2';
+import {icon,money} from './nest-view.js?v=4ccb618202d2';
+import {nestScene} from './nest-scene.js?v=4ccb618202d2';
+import {outingHTML,outings} from './nest-outing.js?v=4ccb618202d2';
+import {lightsOf} from './nest-dusk.js?v=4ccb618202d2';
+import {guide as guideOf,guideHTML} from './nest-guide.js?v=4ccb618202d2';
 
 export const modes=[['walk','walk','Dạo chơi'],['deco','sofa','Trang trí'],['build','hammer','Xây nhà'],['paint','brush','Sơn sửa'],['jobs','mail','Đơn khách']];
 export const views={
@@ -129,7 +129,6 @@ export function nestPage(app){
   box.classList.toggle('roofed',!!ui.scene.view.out&&ui.mode==='walk');
   const land=wide(),at=q=>{const e=find(q);return e&&!e.hidden?e.getBoundingClientRect():null},r=box.getBoundingClientRect(),c=at('.nsView'),panelAt=at('.nsTune')||at('.nsDrawer'),low=panelAt||at('.nsDock');
   ui.scene.inset(ui.shooting?{top:0,right:0,bottom:ui.shooting==='try'?c.bottom-at('.nsShoot').top:0,left:0}:{top:find('.nsHead').getBoundingClientRect().bottom-c.top+(ui.guide?.cover||0),right:land&&panelAt?c.right-panelAt.left:0,bottom:!land&&panelAt?c.bottom-panelAt.top:0,left:0});
-  if(ui.closeUp)app.fitHeld();
   app.placeEyes();
   box.style.setProperty('--drawer',(land||!low?0:r.bottom-low.top)+'px');reveal();for(const r of box.querySelectorAll('.nsScope'))more(r)
  }

@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=0c5c727eaeac';
-import {plainSigns} from './nest-signs.js?v=0c5c727eaeac';
+import * as T from './three.module.min.js?v=4ccb618202d2';
+import {plainSigns} from './nest-signs.js?v=4ccb618202d2';
 // The universe around Tổ Ấm without a graphics chip: two paintings of everything that
 // nest-cosmos.js shows, one of the night and one of the day (scripts/nest-space.mjs draws
 // them), on a ball around the eye, with sharp stars and the planets in front of it.
