@@ -3,16 +3,24 @@ import {dishes} from './fish-food.js';
 import {reefHints} from './play-guide.js';
 import {fishAction} from './world.js';
 import {evolve} from './reef-numbers.js';
-import {biomes,fishUpgrade,pairing,schoolMatches} from './aquarium.js';
+import {biomes,fishLimit,fishUpgrade,neededRank,species,tankLimits,pairing,schoolMatches} from './aquarium.js';
 import {rewardTap} from './scene-ui.js';
 import {homeGoal} from './home-goal.js';
 import {btn,closeBook,fishName} from './fish-words.js';
+import {cheer,fanfare} from './fanfare.js';
 
 export function fishTaps(app){
  const {
   ui,user,root,save,tone,onBack,tank,book,help,disarm,trail,remember,busy,canServe,anyFood,paint,say,hud,pantry,display,view,levelLock,unlock,
   zoomReset,revealTab,pickWare,chooseFish,panel,free,showTip,showHelp,collectIncome,showOffer,askSale,askPolish,back
  }=app;
+ // The next tank: the book makes way, the school dances, then the news in one line.
+ function grown(){
+  const later=species.filter((_,id)=>neededRank(id)===tank.rank).length;
+  book.close();tone('nest:show');app.reef.fete(2.5);
+  fanfare({theme:'reef',art:'<img src="art/isle-reef.webp" alt="" width="896" height="896">',title:'Bể cấp '+(tank.rank+1),line:'Nuôi được '+fishLimit(tank)+' cá'+(later?' · Cửa hàng có thêm '+later+' loài':''),rank:tank.rank+1,top:tankLimits.length,hold:3000,after:3600,onView:()=>tone('nest:works')})
+   .then(()=>{if(root.contains(display))say('Bể cấp '+(tank.rank+1)+' nuôi được '+fishLimit(tank)+' cá.')})
+ }
  function commit(op,id,args){
   if(op==='survey'){
    if(!fishAction(user,op,id))return;
@@ -26,7 +34,9 @@ export function fishTaps(app){
   if(op==='buy'||op==='hatch'||op==='release')ui.active=tank.fish.at(-1);
   if(op==='buy')app.reef.arrive(ui.active.key);
   if(!tank.fish.includes(ui.active)||busy(ui.active))ui.active=tank.fish.find(f=>!busy(f))||tank.fish[0];
-  user.reefFocus=ui.active.key;unlock();app.reef.sync();save();tone(op==='breed'?'breed':'reward');
+  user.reefFocus=ui.active.key;unlock();app.reef.sync();save();if(op==='upgrade'){grown();return}
+  tone(op==='breed'?'breed':'reward');
+  if(op==='evolve'||op==='polish')cheer('reef');
   if(book.open){
    if(['shelter','release','evolve','sell','breed','dive','upgrade','polish','remove','return'].includes(op))panel();
    else book.close()

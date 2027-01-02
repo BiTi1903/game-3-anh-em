@@ -1,10 +1,10 @@
 // The home can grow: its name shines, gold rises over the house and a window asks once.
-import {items,levels} from './nest-data.js';
+import {items,levels,nestPay} from './nest-data.js';
 import {newItem,newSkins} from './nest-new.js';
 import {interacting} from './calm.js';
 import {kindOf} from './nest-price.js';
 import {leaveNote} from './nest-note.js';
-import {paperRain} from './paper-rain.js';
+import {fanfare,stopFanfare} from './fanfare.js';
 
 // The next level, once the home is cosy enough and the gold for it is there.
 export function riseOf(state,score,coins){
@@ -51,9 +51,23 @@ export function nestRise(app){
   const foot=find('.nsSheet footer');foot.inert=true;
   setTimeout(()=>{if(foot.isConnected){foot.inert=false;foot.querySelector('.go').focus({preventScroll:true})}},500)
  }
- // The home has grown: fireworks and paper, a while to look at them, and then what
- // is new and where to find it.
- function grown(){quiet=performance.now()+6000;cheer('grown');paperRain();clearTimeout(news);news=setTimeout(showNew,3000)}
+ // The home has grown: its card, then the whole house under its roof in light and
+ // fireworks, seen from all around, and then what is new and where to find it.
+ async function grown(){
+  const {scene}=ui,{name}=levels[ui.state.level-1],calm=matchMedia('(prefers-reduced-motion:reduce)').matches,walking=ui.mode==='walk',back=scene.keepView(),{out}=scene.view;
+  quiet=Infinity;clearTimeout(news);tone('nest:show');
+  // A roof takes too long to build without a graphics chip: there the view stays.
+  const around=!scene.cpu&&!calm;
+  if(around){app.box.classList.add('fete');if(walking)scene.cam='free';scene.set({out:true});scene.frameWhole({yaw:.15,pitch:.34,near:true})}
+  if(!calm)scene.fete({spin:.15,wait:scene.cpu?0:2.5});
+  await fanfare({theme:'nest',art:'<img src="art/nest-house.webp" alt="" width="600" height="500">',title:name,line:'Nhà cấp '+ui.state.level+' · Thêm '+nestPay.up+' EXP',rank:ui.state.level,top:levels.length,hold:2900,after:around?5200:1800,
+   onView(){tone('nest:works');if(scene.cpu)scene.fete()}});
+  app.box.classList.remove('fete');quiet=performance.now()+1500;if(!ui.alive||ui.scene!==scene)return;
+  if(around){scene.feteOver();scene.set({out});if(walking)app.walkView();back();app.side()}
+  if(mine())showNew()
+ }
+ // A friend's home grows while the player is there: no card, nothing to interrupt.
+ function friendGrown(who,level){cheer('rise');if(!matchMedia('(prefers-reduced-motion:reduce)').matches)ui.scene.fete();tone('nest:works');toast('Nhà '+who+' vừa lên cấp '+level+'!')}
  function showNew(){
   if(!ui.alive||!mine())return;
   if(ui.sheetName||ui.held||ui.shooting||interacting()||document.hidden){news=setTimeout(showNew,900);return}
@@ -92,6 +106,6 @@ export function nestRise(app){
   }
  };
  function tryNew(k){if(!Object.hasOwn(ways,k))return;app.shut();app.drop();tone('tab',1);ways[k]()}
- const restRise=()=>{clearTimeout(timer);clearTimeout(news)};
- return {watchRise,grown,tryNew,restRise};
+ const restRise=()=>{clearTimeout(timer);clearTimeout(news);stopFanfare()};
+ return {watchRise,grown,friendGrown,tryNew,restRise};
 }

@@ -99,6 +99,8 @@ export function islandPaint(app){
   if(view.shadows)view.shadows.instanceMatrix.needsUpdate=true;
   if(view.quest)view.quest.paint(reduced?0:t,view.rx,view.rz,view.width,view.height);
   liven(reduced?0:t,!waiting&&!view.quest);
+  // The ground is kept in a picture without it: it lies over that, with the pets.
+  view.feast?.frame(dt);
   // Posing or baking a pet above may have moved this shared clock.
   auraTime.value=reduced?0:t;
   renderer.render(scene,camera);

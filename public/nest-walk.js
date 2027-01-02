@@ -6,6 +6,18 @@ import {themeOf} from './nest-ways.js';
 import {lotOf,risen,cell,isDoor,footprint,covers,holesOf,stairStep,storey,groundAt,kindAt} from './nest-rules.js';
 // Where feet can go. Each metre is four steps wide; stairs join the floors.
 const Q=4,rim=1.4;
+// Where somebody stands who comes from outside: between the posts of the jetty, just
+// before the gate. `step` is the ground before the front door, if there is one. When a
+// fence all around shuts the gate off from it, they start as near to the gate as one
+// can come from that door, or they could never walk in.
+// From `gateYaw` no lantern of the jetty hides them.
+export const gateYaw=.3;
+export const gateOf=level=>({f:0,x:0,z:lotOf(level).d/2+1.25});
+export function gateway(ways,level,step=null){
+ const gate=gateOf(level),spot=ways.reach(0,gate.x,gate.z);if(!step||!spot)return spot;
+ const way=ways.path(step,spot);if(!way||way.arrived)return spot;
+ const end=way.points.findLast(p=>!p.f);return end?{f:0,x:end.x,z:end.z}:spot
+}
 export function walkways(home,level){
  const lot=lotOf(level),X=-lot.w/2-rim,Z=-lot.d/2-rim,gala=home.gala,W=Math.round(Math.max(lot.w+rim*2,gala?lot.w/2+rim+ring.x+ring.r:0)*Q),D=Math.round((lot.d+rim*2+Math.max(deeper(lot),gala?front-rim:0))*Q),size=W*D,rows=risen(home,level);
  const shut=new Uint8Array(size*rows),links=new Map();

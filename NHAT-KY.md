@@ -2,6 +2,33 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 02/01/2027 · Sửa các mục rà lại sau PR 213 (PR @@)
+
+Giữ nguyên đồ họa. Khi **Xem mái**, thẻ Gấu Đỏ giữ nhỏ như lúc dạo chơi, màn ngang thì lời mời ngắm thú nằm dưới chân nhà. Màn ngang thấp: nút góc nhìn sang cột thứ hai nên Xem mái hết khuất, gợi ý góc thứ nhất nhường chỗ khi có lời mời khác. Màn 320 px: nút đèn hết đè nút định vị, ô màu da cao ít nhất 40 px, sáu ô một hàng. Nút Tiếp của hướng dẫn cao 44 px. Sảnh ngang: ổ khóa đứng cạnh hình cúp và máy ảnh.
+
+Tắt WebGL: cảnh vẽ mỗi 50 ms khi đứng yên và 33 ms khi đi hoặc xoay, máy chậm tự giãn tới 90 ms như cũ. Máy ảo, nhà cấp 9 và 15: đứng yên 11 lên 20 FPS, đi bộ khoảng 20 lên 30 FPS, 75 lượt bấm mức 95% là 88 ms.
+
+Thời trang: gương chờ nút trả lời rồi mới vẽ, các tab giữ nguyên nút, không bắt trình duyệt tính lại cả trang. Máy chậm 3 lần, đo một lượt 27 lần bấm: mức giữa 96 xuống 80 ms, mức 95% 144 xuống 120 ms.
+
+Sảnh rảnh thì tải sẵn mã, ảnh và mẫu thú của Tổ Ấm cho người đã có nhà, trừ khi bật tiết kiệm dữ liệu hoặc mạng 2G. Mạng giả lập 10 Mbps: lần vào đầu từ 10,0 còn 5,7 giây.
+
+Chưa kiểm tra: test, lint, và bản sau khi gộp main mới nhất. Chưa chụp lại hai lối đi sửa của Thời trang. Điện thoại thật, card đồ họa thật, Safari.
+
+## 02/01/2027 · Vào Tổ Ấm và nhà bạn từ đầu cổng (PR 216)
+
+Mỗi lần vào Tổ Ấm, Thăm nhà hoặc trở về từ nhà bạn, nhân vật đứng ở đầu cổng, mặt hướng vào nhà. Màn tải mở ra thấy toàn cảnh rồi camera hạ xuống đúng nhân vật trong 1,5 giây (0,9 giây khi máy không có card đồ họa), dùng cho cả ba góc camera, màn dọc và ngang. Chạm vào cảnh hoặc bước đi thì camera tới ngay. Máy bật giảm chuyển động thì không có đoạn lướt. Sân bị rào kín thì nhân vật đứng ở chỗ gần cổng nhất mà vẫn vào được nhà.
+
+Giữ nguyên: Tele tới cạnh bạn, đi bộ hoặc lái xe qua cầu, và từ Trang trí về Dạo chơi vẫn bắt đầu trong cửa nhà.
+
+Chưa kiểm tra: điện thoại thật, máy có card đồ họa thật, Safari.
+## 02/01/2027 · Ăn mừng khi nâng cấp nhà và ba đảo (PR 215)
+
+Nâng nhà Tổ Ấm, nâng đảo ở Đảo Pet, nâng bể ở Đảo San Hô, mở hoặc nâng tầng ở Đảo Mây đều có màn ăn mừng: pháo hoa nhiều hình, tia sáng, ruy băng tên cấp và giấy rơi. Chạm để bỏ qua. Bảng có gì mới mở sau khi xong.
+
+Tổ Ấm lợp mái, xoay camera quanh nhà dưới pháo hoa 3D rồi về góc nhìn cũ. Bạn đang ở trong nhà cũng thấy pháo hoa. Trên đảo các Pet nhảy mừng, trong bể đàn cá tụ lại và lộn vòng. Nâng chậu, kho, lò, công trình, cá và đồ trong bể có pháo hoa nhỏ. Máy không có card đồ họa chỉ có phần 2D. Người chọn giảm chuyển động chỉ thấy tấm thẻ đứng yên. Sửa tiêu đề đảo Pet vẫn ghi cấp cũ sau khi nâng.
+
+Chưa kiểm tra: điện thoại thật, hai máy cùng lúc, nghe tiếng bằng tai.
+
 ## 02/01/2027 · Đàn chim thiên thần quanh Tổ Ấm (PR 214)
 
 Đàn hạc nhỏ bay xa quanh đảo thay bằng đàn chim thiên thần lớn hơn nhiều: lông trắng ngọc xếp nhiều lớp, cánh sải và vỗ chậm, lúc lướt lúc đập, hào quang vàng trên đầu, đuôi dải sáng, lông vũ và bụi sao rơi phía sau. Con đầu đàn to nhất và có bốn cánh. Ban ngày đầu cánh ửng hồng vàng, ban đêm ngả tím có sao. Trước chỉ bay ban ngày, nay bay cả đêm. Khoảng tám phút có một lần mời ngắm, camera nhìn hơi từ dưới lên. Đường bay vẫn tính từ giờ chung nên bạn bè thấy giống nhau.

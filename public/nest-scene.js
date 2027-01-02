@@ -19,6 +19,7 @@ import {lightField,adorn} from './nest-lights.js';
 import {canPack,furniture,kept} from './nest-batch.js';
 import {shadeLayers} from './nest-shade.js';
 import {spells,cheers,splashes,shell} from './nest-spells.js';
+import {jubilee} from './jubilee.js';
 import {forgetStages,stageOf} from './nest-stage.js';
 import {front as stageFront,podium,ring} from './nest-galas.js';
 import {loadClay} from './nest-sculpt.js';
@@ -32,7 +33,7 @@ import {themeOf} from './nest-ways.js';
 import {roomsOf,lotOf,risen,builtFloors,storey,wallHigh,cell,edge,footprint,groundAt,isDoor,kindAt,stairStep,isDeck,lean as leanOf} from './nest-rules.js';
 import {isTable} from './nest-hands.js';
 import {beyond,holds,inside,laden,placesOf} from './nest-tops.js';
-import {walkways} from './nest-walk.js';
+import {gateYaw,walkways} from './nest-walk.js';
 import {bulky,nestCamera,room,slope} from './nest-camera.js';
 import {isRow} from './nest-rows.js';
 import {restSpots,available} from './nest-seats.js';
@@ -570,6 +571,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  }
  // ---- A touch ---------------------------------------------------------------
  // Lids that open and what flies up. nest-spells.js says which piece does what.
+ const feast=jubilee(world,{low});let swing=0;
  const charm=magic({world,camera,cpu,low,baseOf:it=>({x:it.x,y:it.y+groundAt(home,it.f,it.x,it.z),z:it.z}),bodyOf:it=>bodies.get(it.n),say:it=>onPlay?.('cast',it),
   changed(){fixed=false;dirty=Math.max(dirty,2)}});
  // The player walks up to a piece, reaches out, and it answers. `then` hears
@@ -888,7 +890,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // home follows with the next picture, never more than one behind.
   if(tapped)heldTill=0;gave=tapped&&gave<2?gave+1:0;tapped=false;if(gave||now<heldTill)return;
   if(now>airAt){airAt=now+1000;air.tick(now,0)}
-  const gliding=rig.moving(),calm=hushed&&now>hushed,show=!calm&&(live||!cpu&&lively()),busy=show||charm.busy||gliding||!calm&&air.busy||dirty>0;
+  const gliding=rig.moving(),calm=hushed&&now>hushed,show=!calm&&(live||!cpu&&lively()),busy=show||charm.busy||feast.busy||gliding||!calm&&air.busy||dirty>0;
   if(!busy){pacing.reset();return}
   // Over a kept picture a frame costs next to nothing, so the piece in hand need
   // not wait for the slow pace of a whole one.
@@ -898,6 +900,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   if(live&&!calm){people(dt,clock);out.settle(dt);if(out.now?.kind==='ride'&&!cpu&&(shadows>1||++turnover%3===0))stirred=true}
   for(const q of stages.values())q.set.frame(beatNow(),clock,(.34+.5*(air.now?.night||0))*(q.mine?1:.75),q.tint);
   lamps.tick.value=clock;if(charm.busy){charm.frame(dt,clock);if(charm.opening&&shadows>1)stirred=true}
+  if(feast.frame(dt)&&swing)goal.yaw+=dt*swing;
   if(show){for(const b of bodies.values())if(b.visible&&b.userData.lively)stir(b,clock);if(!cpu)for(const b of lives())stir(b,clock)}
   if(live&&!calm)lookAround(dt);
   // A Tele looks down from above, also on somebody who sees through their own eyes.
@@ -1042,7 +1045,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   },
   load(next,lv,keep=null){
    rig.drop();
-   const was=home;view.street=null;lane.clear();charm.clear();home=next;level=lv;walk=null;
+   const was=home;view.street=null;lane.clear();charm.clear();feast.end();home=next;level=lv;walk=null;
    for(const b of bodies.values())if(b!==keep?.b)b.removeFromParent();
    // A look at another house ends where it began: the furniture waits for that.
    const back=aside?.home===next?aside.bodies:null;aside=was&&was!==next&&!back?{home:was,bodies:new Map(bodies)}:null;
@@ -1135,6 +1138,17 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    const who=strolling(),dist=closeUp();
    api.frameAll({x:who.x,z:who.z,y:who.up,dist,pitch:slope(dist)})
   },
+  // Somebody has come in from outside: the camera is with them at once, whichever is in
+  // use. From above a little of the way ahead is in the picture as well.
+  meet(){
+   if(!hero)return;
+   if(rig.chase){Object.assign(goal,{x:hero.x,y:hero.y+1.3,z:hero.z});Object.assign(eye,goal);dirty=2;return}
+   // On a wide screen words and the guest of the day stand low: the player stays above them.
+   resize();const dist=closeUp()+.4,yaw=gateYaw,far=W<H?1.2:-.35;
+   api.frameAll({x:hero.x-Math.sin(yaw)*far,z:hero.z-Math.cos(yaw)*far,y:hero.y+.65,dist,pitch:slope(dist),yaw,now:true})
+  },
+  // The loading screen opens on the home, and the camera comes down to whoever is at the gate.
+  comeDown(){const q=wallsBox();if(hero)rig.swoop(q?{x:(q.x1+q.x2)/2,z:(q.z1+q.z2)/2}:{x:0,z:0},cpu?.9:1.5);dirty=Math.max(dirty,2)},
   frameWalk(){
    resize();const tall=W<H,most=tall?26:20;api.frameHome();goal.dist=clamp(goal.dist,tall?14:11,most);goal.pitch=slope(goal.dist);
    if(hero)rig.show(hero);rig.limit();dirty=2
@@ -1147,6 +1161,14 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   cheerHome(name){const q=wallsBox();if(q)charm.burst(cheers[name],{x:(q.x1+q.x2)/2,y:view.f*storey,z:(q.z1+q.z2)/2},{w:q.x2-q.x1,d:q.z2-q.z1,h:storey})},shines(fn){shineOf=fn;stale.add('items');dirty=Math.max(dirty,3)},
   // One of the dances of nest-dance.js, counted from 1. A step ends it, 0 as well.
   dance(i){if(hero)hero.dance=i},
+  // The home has grown: light climbs its walls, rockets open over the roof and the view
+  // goes round it, `spin` in radians a second. Without a graphics chip stars fly up.
+  fete({spin=0,wait=0}={}){
+   const q=wallsBox();if(!q)return;if(cpu){api.cheerHome('grown');return}
+   const n=Math.max(1,home.floors.filter(o=>o.tiles.size).length),w=(q.x2-q.x1)/2+1.2,d=(q.z2-q.z1)/2+1.2,h=Math.max(storey*n+2.6,summit()*.9);swing=spin;
+   feast.start({x:(q.x1+q.x2)/2,z:(q.z1+q.z2)/2,w,d,h,wide:clamp((w+d)*.24,2.6,5.4),bit:clamp((w+d)*.011,.1,.24),wait})
+  },
+  feteOver(){feast.end()},
   // Fireworks of a party over this home or over the one of a neighbour. The same
   // number is the same picture on every screen.
   works(seed,home,form=-1){
@@ -1231,7 +1253,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   stop(){
    alive=false;strike();forgetStages();cancelAnimationFrame(frame);clearTimeout(gap);for(const type of presses)document.removeEventListener(type,pressed,{capture:true});canvas.removeEventListener('webglcontextlost',lost);canvas.removeEventListener('webglcontextrestored',restored);leave();crowd.clear();S.kit?.dispose(scene);
    for(const at of parts.floors)for(const key of ['walls','floor','previous'])if(at[key])freeGroup(at[key]);for(const r of [...parts.roofs,...attic.values(),...cuts.values(),...full.values(),...lands.values()])if(r)freeGroup(r);if(parts.island)freeGroup(parts.island);if(parts.meadow)freeGroup(parts.meadow);flock?.end();
-   spare.cancel();forget();forgetSkins();forgetRoofs();patches?.geometry.dispose();lampMap?.dispose();roofMap?.dispose();dayMap?.dispose();for(const map of shared)map.dispose();lane.clear();charm.end();field?.dispose();crate?.end();shades?.end();if(parts.corner)freeGroup(parts.corner);yard.end();air.end();sun.shadow.map?.dispose();for(const m of Object.values(paint))if(m.isMaterial)m.dispose();
+   spare.cancel();forget();forgetSkins();forgetRoofs();patches?.geometry.dispose();lampMap?.dispose();roofMap?.dispose();dayMap?.dispose();for(const map of shared)map.dispose();lane.clear();charm.end();feast.end();field?.dispose();crate?.end();shades?.end();if(parts.corner)freeGroup(parts.corner);yard.end();air.end();sun.shadow.map?.dispose();for(const m of Object.values(paint))if(m.isMaterial)m.dispose();
    // What all homes share stays, but lets go of this one.
    dimAll();bodies.clear();aside=null;parts.floors.length=parts.roofs.length=0;attic.clear();cuts.clear();full.clear();lands.clear();
    renderer.dispose();renderer.forceContextLoss()
