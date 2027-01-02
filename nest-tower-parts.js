@@ -1,5 +1,5 @@
-import {shade} from './nest-kit.js?v=8acb9f0976c7';
-import {storey,wallHigh,cell} from './nest-rules.js?v=8acb9f0976c7';
+import {shade} from './nest-kit.js?v=2b4fac6ec8a1';
+import {storey,wallHigh,cell} from './nest-rules.js?v=2b4fac6ec8a1';
 // Shapes that the towers of nest-towers.js and nest-palaces.js share.
 export const tau=Math.PI*2,gold=[0xf2bd48,'metal'],gilt=[0xf2b63c,'gilt'];
 // The outer corners of a roof, the longest sides first, and none too close to another.

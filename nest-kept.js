@@ -4,10 +4,10 @@
 // changes and after some minutes. Nothing is drawn meanwhile.
 //
 // For a player who rests in the lobby the first picture is made the same way, see readyHome().
-import {pictureLook,shadowLevel,preferCPU} from './render.js?v=8acb9f0976c7';
-import {nestScene} from './nest-scene.js?v=8acb9f0976c7';
-import {decode,nestState} from './nest-rules.js?v=8acb9f0976c7';
-import {openSky} from './nest-weather.js?v=8acb9f0976c7';
+import {pictureLook,shadowLevel,preferCPU} from './render.js?v=2b4fac6ec8a1';
+import {nestScene} from './nest-scene.js?v=2b4fac6ec8a1';
+import {decode,nestState} from './nest-rules.js?v=2b4fac6ec8a1';
+import {openSky} from './nest-weather.js?v=2b4fac6ec8a1';
 // A home that was made ahead waits longer. Once it has waited in vain it is not made again
 // until the player has been somewhere else.
 const time=150000,ahead=600000;

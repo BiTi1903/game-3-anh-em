@@ -1,4 +1,4 @@
-import {workshop} from './nest-supers.js?v=8acb9f0976c7';
+import {workshop} from './nest-supers.js?v=2b4fac6ec8a1';
 // The ships of Tổ Ấm for the space around the islands. They fly further out than any
 // car and keep the whales company. Forward is +z. The seats line up with rides in
 // nest-play.js and passengers in nest-seats.js. Light behind an engine grows with

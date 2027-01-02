@@ -1,5 +1,5 @@
-import {hasCoreLook} from './outfit-sets.js?v=8acb9f0976c7';
-import {hallBehind} from './hall-stage.js?v=8acb9f0976c7';
+import {hasCoreLook} from './outfit-sets.js?v=2b4fac6ec8a1';
+import {hallBehind} from './hall-stage.js?v=2b4fac6ec8a1';
 
 // Signature art takes precedence over the shared theme of a complete outfit.
 const locations=new Map([

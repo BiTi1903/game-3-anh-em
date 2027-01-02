@@ -3,7 +3,7 @@
 // along it and rockets that open above. Four draws, moved by the graphics chip from
 // one clock. The renderer without a graphics chip cannot show them: fanfare.js is
 // there for it. Used by Tổ Ấm, Đảo Pet and Đảo San Hô.
-import * as T from './three.module.min.js?v=8acb9f0976c7';
+import * as T from './three.module.min.js?v=2b4fac6ec8a1';
 const tau=Math.PI*2,rgb=c=>{const v=new T.Color(c).convertLinearToSRGB();return [v.r,v.g,v.b]},mix=(a,b,k)=>a+(b-a)*k;
 const groundV='varying vec2 vUv;void main(){vUv=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 const groundF=`varying vec2 vUv;uniform float uTime;uniform vec3 uGold,uTint;

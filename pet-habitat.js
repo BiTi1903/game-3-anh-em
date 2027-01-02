@@ -1,22 +1,22 @@
 // The live view of one pet island: opening it, choosing a pet and closing it.
 // `view` is what the island shows now, `app` holds what the parts offer each other, the
 // same way as the farm screen in pet-farm.js.
-import * as T from './three.module.min.js?v=8acb9f0976c7';
-import {outingScene} from './outing-scene.js?v=8acb9f0976c7';
-import {studio} from './models.js?v=8acb9f0976c7';
-import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=8acb9f0976c7';
-import {constrained,softwareDriver,fineness} from './render.js?v=8acb9f0976c7';
-import {defaultIslandPitch,islandFrame,wideScene} from './terrain-view.js?v=8acb9f0976c7';
-import {islandFile} from './pet-islands.js?v=8acb9f0976c7';
-import {loadModel} from './model-store.js?v=8acb9f0976c7';
-import {petReady,requestPet} from './pet-rest.js?v=8acb9f0976c7';
-import {prepareIsland} from './island-picture.js?v=8acb9f0976c7';
-import {islandGround} from './island-ground.js?v=8acb9f0976c7';
-import {answers,habits,islandRigs} from './island-rigs.js?v=8acb9f0976c7';
-import {islandTouch} from './island-touch.js?v=8acb9f0976c7';
-import {islandResidents} from './island-residents.js?v=8acb9f0976c7';
-import {islandPaint} from './island-paint.js?v=8acb9f0976c7';
-import {jubilee} from './jubilee.js?v=8acb9f0976c7';
+import * as T from './three.module.min.js?v=2b4fac6ec8a1';
+import {outingScene} from './outing-scene.js?v=2b4fac6ec8a1';
+import {studio} from './models.js?v=2b4fac6ec8a1';
+import {sceneSurface,frameGate,habitatBudget} from './scene-surface.js?v=2b4fac6ec8a1';
+import {constrained,softwareDriver,fineness} from './render.js?v=2b4fac6ec8a1';
+import {defaultIslandPitch,islandFrame,wideScene} from './terrain-view.js?v=2b4fac6ec8a1';
+import {islandFile} from './pet-islands.js?v=2b4fac6ec8a1';
+import {loadModel} from './model-store.js?v=2b4fac6ec8a1';
+import {petReady,requestPet} from './pet-rest.js?v=2b4fac6ec8a1';
+import {prepareIsland} from './island-picture.js?v=2b4fac6ec8a1';
+import {islandGround} from './island-ground.js?v=2b4fac6ec8a1';
+import {answers,habits,islandRigs} from './island-rigs.js?v=2b4fac6ec8a1';
+import {islandTouch} from './island-touch.js?v=2b4fac6ec8a1';
+import {islandResidents} from './island-residents.js?v=2b4fac6ec8a1';
+import {islandPaint} from './island-paint.js?v=2b4fac6ec8a1';
+import {jubilee} from './jubilee.js?v=2b4fac6ec8a1';
 
 // One renderer per open farm. Screen labels follow the projected 3D feet,
 // and camera drags never select or redirect a resident.

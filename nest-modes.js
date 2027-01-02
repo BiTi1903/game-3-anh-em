@@ -1,30 +1,30 @@
-import {equippedPet,companionSpot} from './nest-companions.js?v=8acb9f0976c7';
-import {evolution} from './player.js?v=8acb9f0976c7';
+import {equippedPet,companionSpot} from './nest-companions.js?v=2b4fac6ec8a1';
+import {evolution} from './player.js?v=2b4fac6ec8a1';
 // Going from walking to building and back, up the stairs, and into the home behind its loading screen.
-import {builtFloors,deckOnly,isDeck,risen,decode,groundAt,isDoor,lotOf} from './nest-rules.js?v=8acb9f0976c7';
-import * as view from './nest-view.js?v=8acb9f0976c7';
-import {rides} from './nest-play.js?v=8acb9f0976c7';
-import {openSky} from './nest-weather.js?v=8acb9f0976c7';
-import {sips} from './nest-loading.js?v=8acb9f0976c7';
-import {gateway,gateYaw} from './nest-walk.js?v=8acb9f0976c7';
-import {mend} from './nest-rows.js?v=8acb9f0976c7';
+import {builtFloors,deckOnly,isDeck,risen,decode,groundAt,isDoor,lotOf} from './nest-rules.js?v=2b4fac6ec8a1';
+import * as view from './nest-view.js?v=2b4fac6ec8a1';
+import {rides} from './nest-play.js?v=2b4fac6ec8a1';
+import {openSky} from './nest-weather.js?v=2b4fac6ec8a1';
+import {sips} from './nest-loading.js?v=2b4fac6ec8a1';
+import {gateway,gateYaw} from './nest-walk.js?v=2b4fac6ec8a1';
+import {mend} from './nest-rows.js?v=2b4fac6ec8a1';
 
 export function nestModes(app){
  const {find,ui,user,tone,toast,onBack,box,wide,scope,paints,free,mine,seen,kit,picture,count,frame,bar,side,dock,hint,easy,drawer,shelve}=app;
  function setMode(next,key){
   if(next==='jobs'){app.openSheet('orders');return}
-  app.drop();ui.outing.cut();const from=ui.mode;ui.before=null;ui.fitted=false;if(from==='build')app.leaveBuild(next);ui.mode=next;ui.want='';ui.open=false;ui.samples=false;box.dataset.mode=ui.mode;
+  app.drop();ui.outing.cut();const from=ui.mode;ui.fitted=false;if(from==='build')app.leaveBuild(next);ui.mode=next;ui.want='';ui.open=false;ui.samples=false;box.dataset.mode=ui.mode;
   // The tool of another home may not exist in this one.
   if(!kit().some(t=>t[0]===ui.tool))ui.tool='room';
   const live=ui.mode==='walk';easy();ui.scene.sideBy(live);if(live)app.seasons();
   if(live){
    ui.scene.set({out:false});ui.scene.grid(false);
    if(!ui.scene.hero)arrive(key==='gate');
-   ui.scene.live(true,true);walkView();if(key==='gate')ui.scene.meet()
+   ui.scene.live(true,true);if(key==='gate'||camera()!=='free'||!['deco','paint'].includes(from))walkView();if(key==='gate')ui.scene.meet()
   }else{
-   if(from==='walk'||key==='new'){ui.scene.leave();ui.scene.live(false,false);
+   if(from==='walk'||key==='new'){ui.scene.leave();ui.scene.live(false,false);if(key!=='new'&&['deco','paint'].includes(ui.mode))ui.scene.stay();
     // The view from the gate that nobody has turned gives way to the usual one.
-    if(key==='new'||ui.mode!=='deco'&&key!=='floor')ui.scene.frameAll({pitch:ui.mode==='build'?1.05:.86,k:.86,...(ui.scene.goal.yaw===gateYaw?{yaw:.62}:{})})}
+    if(key==='new'||ui.mode==='build'&&key!=='floor')ui.scene.frameAll({pitch:ui.mode==='build'?1.05:.86,k:.86,...(ui.scene.goal.yaw===gateYaw?{yaw:.62}:{})})}
    if(ui.mode==='paint'&&ui.tab!=='f')ui.tab='w';
    if(ui.mode==='deco'&&(key!=='same'))ui.tab=free()?'can':view.listOf('kho',seen()).length?'kho':'khach';
    if(ui.mode==='deco')shelve();
@@ -33,9 +33,7 @@ export function nestModes(app){
   }
   hint(live?'walk':ui.mode==='deco'?'deco':ui.mode==='build'?ui.tool:paints()+':'+scope[paints()]);
   dock();bar();drawer();app.visitor();if(live)app.nextDoor();ui.scene.soon();
-  // Walls are painted from closer by, once the drawer has taken its place.
   if(ui.mode==='build'&&from!=='build'&&from!=='walk')ui.scene.frameAll({pitch:1.05,k:.86});
-  if(ui.mode==='paint'&&!app.facade()&&from==='walk')ui.scene.frameHome({pitch:.86})
  }
  const equipped=()=>equippedPet(user.look,user.farm?.hatched);
  function pack(){
@@ -136,7 +134,7 @@ export function nestModes(app){
    const here=built.includes(f),last=here?f:built.filter(i=>i<f).at(-1);
    if(!here&&!near){toast(floorName(f)+' chưa có chỗ đứng.');tone('error');return}
    if(!here)toast((mine()?'Nhà mình':'Nhà này')+' chưa có tầng '+(f+1)+', vẫn hiện tầng '+(last+1)+'.');
-   ui.before=null;scene.set({f:last,street:here?null:f,out:false});
+   scene.set({f:last,street:here?null:f,out:false});
    tone('floor',f);side();return
   }
   app.drop();if(ui.mode==='build'&&deckOnly(ui.level,f)&&['room','wall','join','door'].includes(ui.tool)){ui.tool='deck';hint('deck')}

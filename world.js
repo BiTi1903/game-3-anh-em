@@ -1,11 +1,11 @@
-import {serverNow,actionTime} from './clock.js?v=8acb9f0976c7';
-import {companionPath} from './companion.js?v=8acb9f0976c7';
-import {aquarium,care,reefMilestones} from './aquarium.js?v=8acb9f0976c7';
-import {gardenState,petLevel} from './farm.js?v=8acb9f0976c7';
-import {petSkill} from './pet-traits.js?v=8acb9f0976c7';
-import {lifeTask} from './growth.js?v=8acb9f0976c7';
-import {fishExp} from './experience.js?v=8acb9f0976c7';
-import {recordStep,drawFor} from './activity.js?v=8acb9f0976c7';
+import {serverNow,actionTime} from './clock.js?v=2b4fac6ec8a1';
+import {companionPath} from './companion.js?v=2b4fac6ec8a1';
+import {aquarium,care,reefMilestones} from './aquarium.js?v=2b4fac6ec8a1';
+import {gardenState,petLevel} from './farm.js?v=2b4fac6ec8a1';
+import {petSkill} from './pet-traits.js?v=2b4fac6ec8a1';
+import {lifeTask} from './growth.js?v=2b4fac6ec8a1';
+import {fishExp} from './experience.js?v=2b4fac6ec8a1';
+import {recordStep,drawFor} from './activity.js?v=2b4fac6ec8a1';
 
 export function fishAction(user,op,id,args={},now=serverNow()){
  now=actionTime(user,now);

@@ -1,15 +1,15 @@
 // Every button of Tổ Ấm by its data attribute.
-import {glassWall,items,levels,portals,bridges} from './nest-data.js?v=8acb9f0976c7';
-import {galas} from './nest-galas.js?v=8acb9f0976c7';
-import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=8acb9f0976c7';
-import {judge} from './nest-orders.js?v=8acb9f0976c7';
-import * as view from './nest-view.js?v=8acb9f0976c7';
-import {kindOf,lacks} from './nest-price.js?v=8acb9f0976c7';
-import {site} from './site.js?v=8acb9f0976c7';
-import {cover} from './nest-loading.js?v=8acb9f0976c7';
-import {isShare,mostAllowed,shares} from './nest-share.js?v=8acb9f0976c7';
-import {knownFriends} from './known-friends.js?v=8acb9f0976c7';
-import {modes,views} from './nest-page.js?v=8acb9f0976c7';
+import {glassWall,items,levels,portals,bridges} from './nest-data.js?v=2b4fac6ec8a1';
+import {galas} from './nest-galas.js?v=2b4fac6ec8a1';
+import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=2b4fac6ec8a1';
+import {judge} from './nest-orders.js?v=2b4fac6ec8a1';
+import * as view from './nest-view.js?v=2b4fac6ec8a1';
+import {kindOf,lacks} from './nest-price.js?v=2b4fac6ec8a1';
+import {site} from './site.js?v=2b4fac6ec8a1';
+import {cover} from './nest-loading.js?v=2b4fac6ec8a1';
+import {isShare,mostAllowed,shares} from './nest-share.js?v=2b4fac6ec8a1';
+import {knownFriends} from './known-friends.js?v=2b4fac6ec8a1';
+import {modes,views} from './nest-page.js?v=2b4fac6ec8a1';
 
 export function nestTaps(app){
  const {
@@ -40,13 +40,11 @@ export function nestTaps(app){
   ui.naming=i;tone('tab',1);openSheet('extras');nameField().focus({preventScroll:true});nameField().select()
  }
  box.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===nameField()){e.preventDefault();rename(ui.naming)}});
- // With the roof on, one button shows the whole house, then its lot. The view from before
- // comes back once the roof is off, unless the player has walked away from there.
+ // Only the explicit locate button may reframe a roofed home.
  function fit(){
-  const {scene}=ui;if(!ui.before){const near=scene.close,back=scene.keepView();ui.before=()=>{back();if(near&&!scene.close)scene.locate()}}
+  const {scene}=ui;
   ui.fitted=!ui.fitted;ui.fitted?scene.frameWhole({near:true,pitch:.3}):scene.frameWhole({pitch:.62});if(ui.fitted)find('.nsEyes').hidden=true
  }
- function unfit(){ui.before?.();ui.before=null;ui.fitted=false}
  const actions={
   gaze(){app.gaze()},ungaze(){app.ungaze()},gazeEnd(){app.gazeEnd()},signs(){app.signs()},signNext(){app.signStep(1)},signBack(){app.signStep(-1)},
   bridges(){openSheet('bridges',view.bridgeShop(ui.state));tone('more')},
@@ -67,17 +65,16 @@ export function nestTaps(app){
   grow(){drop();openSheet('grow');tone('homes')},fresh(){openSheet('fresh');tone('more')},jobs(){drop();openSheet('orders');tone('mail')},vip(){drop();ui.guests='vip';openSheet('orders');tone('mail')},
   restart(b){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Xóa phòng này?';return}takeJob(ui.ctx.i,true)},extras(){ui.naming=null;openSheet('extras');tone('more')},help(){openSheet('help');tone('guide')},brief(){openSheet('brief')},
   more(b){shut();setMode(b.dataset.to)},floor:()=>setFloor(ui.scene.street+1),
-  walls(){const list=['cut','full','low'],v=ui.scene.view,open=v.out&&ui.mode==='walk';if(open){ui.before=null;ui.fitted=false}const next=open?'cut':list[(list.indexOf(v.walls)+1)%3];ui.scene.set({walls:next,out:open?false:v.out});if(mine()){ui.state.look.walls=next;keep()}tone('tab',2);side()},
-  out(){drop();if(ui.scene.view.out)unfit();else{ui.fitted=false;ui.before=null}const on=!ui.scene.view.out;ui.scene.set({out:on});
-   // On a walk the whole house comes into the picture at once, not a corner of its roof.
-   if(on&&ui.mode==='walk'&&!ui.scene.chase)fit();if(ui.mode!=='walk')ui.scene.grid(ui.mode==='build'&&!ui.scene.view.out);tone('tab',3);side()},
+  walls(){const list=['cut','full','low'],v=ui.scene.view,open=v.out&&ui.mode==='walk';if(open){ui.fitted=false}const next=open?'cut':list[(list.indexOf(v.walls)+1)%3];ui.scene.set({walls:next,out:open?false:v.out});if(mine()){ui.state.look.walls=next;keep()}tone('tab',2);side()},
+  out(){drop();ui.fitted=false;ui.scene.set({out:!ui.scene.view.out});
+   if(ui.mode!=='walk')ui.scene.grid(ui.mode==='build'&&!ui.scene.view.out);tone('tab',3);side()},
   swing(){ui.scene.goal.yaw+=Math.PI/2;tone('zoom')},top(){const up=ui.scene.goal.pitch>1.4;ui.scene.goal.pitch=up?.86:1.5;tone('zoom');setTimeout(side,30)},
   findHeld(){app.findHeld()},
   locate(){const {scene}=ui;if(scene.view.out)fit();else if(scene.close)scene.frameAll({k:1,pitch:.75});else scene.locate();ui.close=scene.close;side();tone('zoom')},
   peek(){find('.nsEyes').hidden=true;actions.cam(null,'first')},
   unpeek(){find('.nsEyes').hidden=true;ui.unpeeked=true;tone('close')},
   cam(_,next=views[camera()].next){
-   ui.cams++;ui.before=null;
+   ui.cams++;
    ui.state.look.cam=next;remember();
    if(next==='free')ui.scene.goal.yaw=ui.scene.near(.62);
    walkView();tone('zoom');side();

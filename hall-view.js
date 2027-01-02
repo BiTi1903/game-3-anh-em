@@ -1,8 +1,8 @@
 // Draws one hall behind an outfit: models lit in Blender (scripts/kit/halls.py), a painted sky, a floor that
 // mirrors, and what moves by itself. It knows nothing of the page, so it runs in hall-worker.js as well as here.
-import * as T from './three.module.min.js?v=8acb9f0976c7';
-import {rendererFor} from './render.js?v=8acb9f0976c7';
-import {looks,skyKit} from './hall-looks.js?v=8acb9f0976c7';
+import * as T from './three.module.min.js?v=2b4fac6ec8a1';
+import {rendererFor} from './render.js?v=2b4fac6ec8a1';
+import {looks,skyKit} from './hall-looks.js?v=2b4fac6ec8a1';
 
 // ---- The file, see `save` in scripts/kit/halls_kit.py -----------------------------------------------
 function read(buffer){
@@ -42,7 +42,9 @@ vec3 roomAt(vec3 d,float soft){vec2 w=wayOf(d);return textureLod(uRoom,vec2(w.x/
 float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n2(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 // From light to the numbers of the screen, with a soft shoulder.
-vec3 show(vec3 c){c=max(c*uExpo,0.);float l=dot(c,vec3(.25,.6,.15));c=max(mix(vec3(l),c,1.18),0.);return clamp(c/(c+.172)*1.04-.012,0.,1.);}
+vec3 show(vec3 c){c=max(c*uExpo,0.);float l=dot(c,vec3(.25,.6,.15));c=max(mix(vec3(l),c,1.18),0.);vec3 film=c/(c+.172)*1.04-.012;
+ // Keep colour in the brightest trim, tint just the shadows a cool violet.
+ return clamp(film+vec3(.018,.011,.04)*pow(1.-clamp(l,0.,1.),4.),0.,1.);}
 vec3 misty(vec3 c,vec3 away){float far=length(away);vec3 v=away/far;return mix(c,roomAt(normalize(vec3(v.x,max(v.y,0.)*.6+.03,v.z)),2.5),(1.-exp(-max(0.,far-uAir.x)*uAir.y))*uAir.z);}
 float blur(float far){return smoothstep(uDof.x,uDof.y,far)*uDof.z;}
 #ifdef DIRECT
@@ -67,19 +69,42 @@ void main(){
  // Where the players stand it is darker.
  if(vN.y>.5&&vAt.y<.3){vec4 dx=vAt.x-uFeet;dx=exp(-(dx*dx*5.5+vAt.z*vAt.z*8.));c*=1.-.62*max(max(dx.x,dx.y),max(dx.z,dx.w));}
  if(floorish>.5){
+  // Thin veins in the polished stone only. Water already has its own normals.
+#ifdef MIRROR
+  if(uFloor.w==0.&&far<22.){
+   vec2 tile=vAt.xz*1.8;
+   float vein=abs(n2(tile+2.*n2(tile*.65))-.5);
+   c*=.91+.15*n2(tile*6.)+.22*(1.-smoothstep(.01,.06,vein));
+  }
+#endif
   vec2 uv=gl_FragCoord.xy/uSize+n.xz*.16/max(1.,far*.16);
 #ifdef MIRROR
-  vec4 m=textureLod(uMirror,uv,uFloor.w>0.?.6:1.3);
+  vec4 m=textureLod(uMirror,uv,uFloor.w>0.?.45:.65);
 #else
   vec4 m=vec4(0.);
 #endif
   vec3 up=vec3(r.x,abs(r.y),r.z),s=mix(roomAt(up,1.5),skyAt(up),.6)*(1.-m.a)+m.rgb;
-  c=mix(c,s*mix(vec3(1.),uTint,.5),uFloor.z*(.34+.66*edge));
+  c=mix(c,s*mix(vec3(1.),uTint,.5),uFloor.z*(.42+.58*edge));
  }else{
   vec3 h=normalize(uSun-v);float nh=max(0.,dot(n,h)),soft=(1.-gloss)*6.;vec3 a=roomAt(r,soft+1.);
   c=mix(c,lit*.42+tint*a*(.35+.75*seen)*1.25,metal*.85);
   c+=uInk*pow(nh,mix(10.,180.,gloss*gloss))*gloss*gloss*1.5*seen*mix(vec3(1.),tint,metal);
+  // A narrow highlight from the opposite side picks out bevels and metal threads.
+  float rim=max(0.,dot(n,normalize(vec3(-uSun.x,.32,.85)-v)));
+  c+=mix(vec3(.68,.8,1.),tint,metal)*pow(rim,64.)*gloss*gloss*seen*(.24+.68*metal);
   c+=a*(edge*(.12+.60*gloss)+.06*gloss*gloss)*seen*(1.-metal);
+ }
+ // The stone band of the 1.55 m dais (halls_kit.py). Inlay follows the model, including in the mirror.
+ float radius=length(vAt.xz);
+ if(abs(vAt.y)<.018&&n.y>.95&&radius>.88&&radius<1.44){
+  float angle=atan(vAt.z,vAt.x),petal=cos(angle*16.),band=abs(radius-1.16);
+  float width=max(.009,far*.0014),line=min(abs(band-.228),abs(band-.17*abs(petal)));
+  float cut=1.-smoothstep(.0,width,line);
+  float jewel=1.-smoothstep(.048,.048+width,band+abs(sin(angle*8.))*.21);
+  vec3 enamel=mix(vec3(1.15,.63,.18),uInk,.35);
+  float gleam=pow(.5+.5*cos(angle*2.+uTime*.65),8.);
+  c=mix(c,enamel*(.35+gleam),cut);
+  c=mix(c,uInk*(1.4+gleam*2.),jewel);
  }
  if(flow>.5){float k=n2(vec2((vAt.x+vAt.z)*7.,vAt.y*1.1+uTime*2.6)),j=n2(vec2((vAt.x+vAt.z)*19.,vAt.y*2.4+uTime*4.2));c=c*(.72+.5*k)+.75*smoothstep(.55,.95,k*.55+j*.5)*(.4+.6*seen);}
  c+=lit*glow*(.55+.12*sin(uTime*1.7+vAt.x*3.+vAt.z*2.));
@@ -109,7 +134,8 @@ const moteFragment=words+`in vec2 vUv;in vec4 vC;in float vFar;uniform vec4 uKin
 void main(){float r=length(vUv),k;
  if(uKind.z<.5){vec2 p=vUv*vec2(1.25,1.);p.x/=.62+.38*p.y;k=smoothstep(1.,.86,length(p))*(1.-smoothstep(.0,.14,-p.y-.72));}
  else if(uKind.z<1.5)k=pow(max(0.,1.-r),2.4)*1.6;
- else if(uKind.z<2.5){vec2 a=abs(vUv);k=pow(max(0.,1.-r),3.)*.8+max(0.,1.-r)*(smoothstep(.10,.0,a.x)+smoothstep(.10,.0,a.y))*.7;}
+ else if(uKind.z<2.5){vec2 a=abs(vUv);float ray=max(0.,1.-r);
+  k=ray*ray*(.6+1.5*(1.-smoothstep(0.,.12,min(a.x,a.y))))+1.6*exp(-48.*r*r);}
  else if(uKind.z<3.5)k=smoothstep(1.,.35,r)*.9;
  else k=smoothstep(1.,.9,abs(vUv.x)*3.+abs(vUv.y))*(.7+.3*step(0.,vUv.x));
  k*=vC.a;if(k<.01)discard;
@@ -140,7 +166,13 @@ const upFragment=words+`in vec2 vUv;uniform sampler2D uFrom,uMore;uniform vec2 u
 void main(){vec2 s=uStep;vec3 c=texture(uFrom,vUv+vec2(s.x,0)).rgb*2.+texture(uFrom,vUv-vec2(s.x,0)).rgb*2.+texture(uFrom,vUv+vec2(0,s.y)).rgb*2.+texture(uFrom,vUv-vec2(0,s.y)).rgb*2.+texture(uFrom,vUv+s).rgb+texture(uFrom,vUv-s).rgb+texture(uFrom,vUv+vec2(s.x,-s.y)).rgb+texture(uFrom,vUv-vec2(s.x,-s.y)).rgb;pc=vec4(mix(texture(uMore,vUv).rgb,c/12.,uKeep),1.);}`;
 const lastFragment=words+`in vec2 vUv;uniform sampler2D uFrom,uNear,uFarther,uGlow;uniform float uBloom;out vec4 pc;
 void main(){vec4 s=texture(uFrom,vUv);vec3 a=texture(uNear,vUv).rgb,b=texture(uFarther,vUv).rgb;float k=clamp(s.a,0.,1.);
- vec3 c=mix(s.rgb,mix(a,b,smoothstep(.45,1.,k)),smoothstep(0.,.5,k));vec3 g=texture(uGlow,vUv).rgb;c=mix(c,g,uBloom)+max(vec3(0.),g-.9)*uBloom*.8;
+ vec3 c=mix(s.rgb,mix(a,b,smoothstep(.45,1.,k)),smoothstep(.06,.72,k));
+ // Reuse the first downsample for local contrast. Limit the correction on silhouettes.
+ vec3 detail=clamp(s.rgb-a,-.28*c,.42*c);
+ c+=detail*.42*(1.-smoothstep(.05,.48,k));
+ vec3 g=texture(uGlow,vUv).rgb;
+ float halo=smoothstep(.18,.95,max(g.r,max(g.g,g.b)));
+ c+=max(g-c,vec3(0.))*uBloom*(.24+.88*halo)+max(vec3(0.),g-.9)*uBloom*.55;
  vec2 q=vUv-.5;c*=1.-.34*smoothstep(.18,.62,dot(q,q)*1.6);pc=vec4(show(c)+(h2(gl_FragCoord.xy)-.5)/255.,1.);}`;
 
 const color=c=>new T.Color(c);// from '#rrggbb' to linear light
@@ -256,7 +288,7 @@ export function hallView(canvas,{level=1,warn}={}){
   const feet=[...view.feet,99,99,99].slice(0,4);floor.uFeet.value.set(...feet)
  }
  function size(){
-  const most=[420000,820000,1700000][level],r=Math.min(view.dpr,[1,1.5,2][level],Math.sqrt(most/(view.w*view.h)))*Math.min(1,scale),w=Math.max(2,Math.round(view.w*r)),h=Math.max(2,Math.round(view.h*r));
+  const most=[420000,820000,1700000][level],r=Math.min(view.dpr,[1,1.75,2.5][level],Math.sqrt(most/(view.w*view.h)))*Math.min(1,scale),w=Math.max(2,Math.round(view.w*r)),h=Math.max(2,Math.round(view.h*r));
   if(w===W&&h===H)return;
   W=w;H=h;dots=w*h;renderer.setSize(w,h,false);
   if(!rich)return;

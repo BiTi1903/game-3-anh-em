@@ -4,8 +4,8 @@
 //
 // A message is a run of parts, all little-endian, each a multiple of four bytes:
 //   [kind u32][length of the body in bytes u32][body]
-import * as T from './three.module.min.js?v=8acb9f0976c7';
-import {behind} from './unity-page.js?v=8acb9f0976c7';
+import * as T from './three.module.min.js?v=2b4fac6ec8a1';
+import {behind} from './unity-page.js?v=2b4fac6ec8a1';
 
 export const parts={shape:1,patch:2,look:3,picture:4,thing:5,places:6,shown:7,crowd:8,lights:9,frame:10,drop:11,backdrop:13};
 // A shape carries every list of its corners by name: `position`, `surf`, `beast`. A list

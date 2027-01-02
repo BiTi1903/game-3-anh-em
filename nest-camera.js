@@ -1,9 +1,9 @@
 // The camera of Tổ Ấm. From above it is a map: the land stays under the fingers
 // that move it. The rear camera turns with the walk. In first person the
 // player looks around from eye height without orbiting the character.
-import {deeper} from './nest-fronts.js?v=8acb9f0976c7';
-import {items} from './nest-data.js?v=8acb9f0976c7';
-import {covers,edge,footprint,kindAt,lean,storey,wallHigh} from './nest-rules.js?v=8acb9f0976c7';
+import {deeper} from './nest-fronts.js?v=2b4fac6ec8a1';
+import {items} from './nest-data.js?v=2b4fac6ec8a1';
+import {covers,edge,footprint,kindAt,lean,storey,wallHigh} from './nest-rules.js?v=2b4fac6ec8a1';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=(dt,rate)=>1-Math.exp(-dt*rate);
 // Part of the way to a value. The last two millimetres are taken at once: nobody sees
 // them, and as long as they last a device without a GPU draws the whole home anew.
@@ -53,9 +53,10 @@ export function nestCamera({camera,lot,ahead=()=>0,open,back,street=()=>null,afi
  const eye={x:0,y:0,z:0,yaw:.62,pitch:.82,dist:19},goal={...eye},see={half:0,w:1,h:1,ox:0,oy:0},free={w:1,h:1};
  // chase: either camera attached to the player. held: a finger is on the picture. swayed: when the
  // player last turned or moved the view.
- let mode='free',chase=false,held=false,swayed=-1e9,went=-1e9,spin=0,rise=0,boom=99,lift=0,late=false,fov=0,reach=[2.4,9],glide=null,trail=[];
+ let mode='free',chase=false,held=false,swayed=-1e9,went=-1e9,spin=0,boom=99,lift=0,late=false,fov=0,reach=[2.4,9],glide=null,trail=[];
  let tour=null,vast=0,aloft=false;
- const lens=(on=chase)=>lenses[on?mode==='first'?'first':'chase':'land'][see.w<see.h?1:0];
+ let pinned=0;
+ const lens=(on=chase)=>pinned||lenses[on?mode==='first'?'first':'chase':'land'][see.w<see.h?1:0];
  // How far away the camera stands to see so much ground in the free part of the picture.
  function fits(across,deep){const t=Math.tan(lens(false)*Math.PI/360)*2/see.h;return Math.max(across/(t*free.w),deep/(t*free.h))}
  const overview=(k=1)=>{const l=lot();return fits(l.w+1,l.d*.85+5)*k};
@@ -88,6 +89,7 @@ export function nestCamera({camera,lot,ahead=()=>0,open,back,street=()=>null,afi
   return far?{x:[Math.min(all.x[0],far.x-4),Math.max(all.x[1],far.x+4)],z:[Math.min(all.z[0],far.z-4),Math.max(all.z[1],far.z+4)]}:all
  };
  function limit(){
+  pinned=0;
   if(mode==='first'){goal.pitch=clamp(goal.pitch,-1.25,1.35);goal.dist=0;return}
   if(chase){goal.pitch=clamp(goal.pitch,-.1,1.2);goal.dist=clamp(goal.dist,...reach);return}
   // A little further than the edge, and it comes back by itself: see step().
@@ -190,7 +192,7 @@ export function nestCamera({camera,lot,ahead=()=>0,open,back,street=()=>null,afi
   }
   camera.position.set(eye.x+Math.sin(eye.yaw)*c*d,Math.max(low,eye.y+Math.sin(p)*d),eye.z+Math.cos(eye.yaw)*c*d);camera.lookAt(eye.x,eye.y,eye.z)
  }
- const aimed=()=>goal.pitch+rise+lift;
+ const aimed=()=>goal.pitch+lift;
  const moving=()=>!!tour||!!entry||!!high&&high.k!==+high.on||!!glide||late||fov!==lens()||Math.abs(goal.x-eye.x)+Math.abs(goal.y-eye.y)+Math.abs(goal.z-eye.z)+Math.abs(goal.dist-eye.dist)*.3+Math.abs(turn(goal.yaw-eye.yaw))*4+Math.abs(aimed()-eye.pitch)*4>.004;
  function widen(k){const to=lens();if(fov===to)return;fov=k===1||Math.abs(to-fov)<.05?to:fov+(to-fov)*k;camera.fov=fov;camera.updateProjectionMatrix()}
  function resize(w,h,ox,oy,inset){
@@ -288,25 +290,35 @@ export function nestCamera({camera,lot,ahead=()=>0,open,back,street=()=>null,afi
   const w=free.w*t,h=free.h*t/Math.max(.4,Math.sin(goal.pitch)),da=a-clamp(a,-w,w),db=b-clamp(b,-h,h);
   goal.x+=(da*c-db*s)*far;goal.z+=(-da*s-db*c)*far
  }
- function step(dt,now,who,hidden){
+ function step(dt,now,who){
   travel(dt);soar(dt,who);
   if(entry){if(who?.fast>.05)entry.time=Math.min(entry.time,.6);entry.k+=dt/entry.time;if(entry.k>=1)entry=null}
   if(glide){
    const slow=Math.exp(-dt*4.4);for(const k in glide){goal[k]+=glide[k]*dt;glide[k]*=slow}limit();
    if(Math.hypot(glide.x,glide.z)<eye.dist*.012&&Math.abs(glide.yaw)+Math.abs(glide.pitch)<.03)glide=null
-  }else if(!held&&!chase){const b=bounds();for(const k of ['x','z'])goal[k]=toward(goal[k],clamp(goal[k],...b[k]),ease(dt,9))}
+  }else if(!held&&!chase&&!pinned){const b=bounds();for(const k of ['x','z'])goal[k]=toward(goal[k],clamp(goal[k],...b[k]),ease(dt,9))}
+  if(who?.fast>.05)pinned=0;
   if(who)chase?chaseOf(who,dt,now):keep(who,dt,now);
-  rise=toward(rise,who&&!chase&&hidden?Math.max(0,1.02-goal.pitch):0,ease(dt,3));
   settle(dt)
  }
  return {
   eye,goal,pose,moving,watch,above,swoop,get high(){return high},embrace,ordinary(){vast=0;aloft=false},get touring(){return !!tour},after,drop(){entry=null;const q=tour;if(!q)return;tour=null;camera.fov=fov;camera.updateProjectionMatrix();if(!q.back)q.done?.()},limit,resize,settle,step,show,hold,orbit,drag,fits,overview,framePiece,stopGlide(){glide=null},
+  // Start editing from the displayed lens and pose, even from first person or
+  // a chase camera shortened by a wall. Release on the next deliberate move.
+  stay(){
+   if(chase||!fov)return;
+   const dir=camera.getWorldDirection(camera.position.clone()),dist=Math.max(4,eye.dist),at=camera.position.clone().addScaledVector(dir,dist);
+   pinned=camera.fov;entry=glide=null;lift=0;
+   Object.assign(goal,{x:at.x,y:at.y,z:at.z,dist,pitch:-Math.asin(clamp(dir.y,-1,1)),yaw:Math.atan2(-dir.x,-dir.z)});
+   Object.assign(eye,goal)
+  },
+  get pinned(){return !!pinned},
   get chase(){return chase},get mode(){return mode},
   // Another camera, or the same one for something larger. near, far: how close
   // and how far the fingers can bring it.
   set(kind,near=2.4,far=9){
    if(kind!==mode){
-    mode=kind;chase=kind!=='free';spin=lift=rise=0;glide=null;trail=[];boom=eye.dist;
+    mode=kind;chase=kind!=='free';spin=lift=0;glide=null;trail=[];boom=eye.dist;
     camera.near=kind==='first'?.055:.3;camera.updateProjectionMatrix()
    }
    reach=[near,far];swayed=went=-1e9;limit()
