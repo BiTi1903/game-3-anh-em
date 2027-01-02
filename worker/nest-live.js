@@ -41,8 +41,10 @@ export async function openNest(request,env){
 }
 
 const homeId=/^[0-9a-f]{10}$/,itemId=/^\w{1,20}$/;
-// How somebody stands: the kind, the floor, and then only numbers.
-const validPose=p=>Array.isArray(p)&&p.length>=6&&p.length<=36&&p.every(v=>Number.isFinite(v)&&Math.abs(v)<10000)&&[0,1,2,3].includes(p[0])&&Math.abs(p[2])<80&&Math.abs(p[3])<80&&Math.abs(p[4])<80;
+// How somebody stands: the kind, the floor, and then only numbers. A ship may be far out,
+// beyond the last of the homes in sight.
+const afar=400;
+export const validPose=p=>Array.isArray(p)&&p.length>=6&&p.length<=36&&p.every(v=>Number.isFinite(v)&&Math.abs(v)<10000)&&[0,1,2,3].includes(p[0])&&Math.abs(p[2])<afar&&Math.abs(p[3])<80&&Math.abs(p[4])<afar;
 const validItem=q=>Array.isArray(q)&&typeof q[0]==='string'&&itemId.test(q[0])&&(q.length===5||(q.length===6||q.length===7&&[0,1,2].includes(q[6]))&&Number.isInteger(q[5])&&q[5]>=0&&q[5]<capacity(q[0]))&&q.slice(1).every(v=>Number.isFinite(v)&&Math.abs(v)<1000);
 // A vehicle and so many numbers: where it stands or stood.
 const isVehicle=(q,n)=>Array.isArray(q)&&q.length===n+1&&typeof q[0]==='string'&&Object.hasOwn(rideSpeed,q[0])&&q.slice(1).every(v=>Number.isFinite(v)&&Math.abs(v)<1000);

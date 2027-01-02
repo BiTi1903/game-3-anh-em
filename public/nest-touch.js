@@ -57,7 +57,7 @@ export function nestTouch(app){
   if(ui.scene.crossing)return;
   const it=ui.scene.itemAt(e.x,e.y,o=>items[o.id].kind!=='r'),q=it&&items[it.id];
   if(ui.outing.riding()){
-   const p=ui.scene.onFloor(e.x,e.y,0),bridge=p&&ui.scene.bridgeAt(p.x,p.z);
+   const p=ui.scene.onFloor(e.x,e.y,0),q=ui.scene.playing,bridge=p&&!(q.r.fly&&!q.under&&ui.scene.homeAt(p.x,p.z))&&ui.scene.bridgeAt(p.x,p.z);
    if(bridge)app.crossTo(bridge);else if(p)ui.scene.driveTo(p.x,p.z);
    return
   }

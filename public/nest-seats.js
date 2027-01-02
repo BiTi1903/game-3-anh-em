@@ -21,6 +21,8 @@ export const passengers={
  bus:[[.3,.74,.96],...[-.2,-.8,-1.4].flatMap(z=>[[-.28,.76,z],[.28,.76,z]]),...[.9,.2,-.5,-1.2].flatMap(z=>[[-.36,1.98,z],[.36,1.98,z]])],
  carriage:front(0,.84,-.28),coralgt:front(.28,.5,-.13),tide:front(.28,.5,-.13),auroragt:front(.28,.5,-.13),
  panthergt:front(.28,.5,-.13),neptunegt:front(.28,.5,-.13),diamondgt:front(.28,.5,-.13),dragongt:front(.28,.5,-.13),novagt:front(.28,.5,-.13),
+ moonufo:front(.28,.5,-.13),starshuttle:front(.28,.5,-.13),mantaship:front(.28,.5,-.13),starsail:[[-.34,.76,.1],[.34,.76,.1]],
+ galaxyacht:[[.3,1.56,-.07],[-.5,.96,-2.36],[0,.96,-2.36],[.5,.96,-2.36]],
  royallimo:[[.28,.6,.1],[-.28,.6,-.58],[.28,.6,-.58]]
 };
 const places={swing:2,tswing:2,seesaw:2,roundabout:2,hcarousel:6,jacuzzi:2,pool:3,wspa:4,wpool:4,wslide:4,wlagoon:4,winfin:4,wsky:4,wmoon:4,wroyal:4,wneon:4};

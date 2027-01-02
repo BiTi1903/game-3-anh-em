@@ -5,6 +5,7 @@ import {isRow} from './nest-rows.js';
 import {wonders} from './nest-wonders.js';
 import {tourers} from './nest-cars.js';
 import {supers} from './nest-supers.js';
+import {ships} from './nest-ships.js';
 import {outdoor} from './nest-outdoor.js';
 import {cuts} from './nest-cuts.js';
 import {jewels} from './nest-jewels.js';
@@ -463,7 +464,7 @@ function blossom(k,c,pot2,light){
 const lilac=c=>[16,8,0].reduce((n,i)=>n|Math.round((c>>i&255)*.62+(0x7a6cae>>i&255)*.38)<<i,0);
 const brushes={pi,tau,sides,shade,around,corners,glow,glass,gloss,cloth,wood,metal,G,S,K,W,red,sun,leaf1,leaf2,leaf3,bark,flame,bedding,pillow,screenOf,wheel,tassel,legs,trunk,treeCrown,D};
 const fine={...brushes,...cuts(brushes)};
-Object.assign(models,cosy({...brushes,steam}),wonders(brushes),outdoor(brushes),tourers(brushes),supers(brushes),jewels(fine),scenery(fine),instruments(fine),pools(fine),treats(fine),regal(fine));
+Object.assign(models,cosy({...brushes,steam}),wonders(brushes),outdoor(brushes),tourers(brushes),supers(brushes),ships(brushes),jewels(fine),scenery(fine),instruments(fine),pools(fine),treats(fine),regal(fine));
 // These are sat upon, so their top stays free of stones.
 const saddled=new Set('bicycle ebike tandem trike kickscooter skateboard scooter xemay sportbike pony buffalo xichlo foodcart gcloud airballoon bus carriage'.split(' '));
 // How high the badge sits, where the middle of the front is a wheel or a muzzle.

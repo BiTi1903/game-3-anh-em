@@ -68,7 +68,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // 'free' looks at the home from above, 'back' follows the walk and 'first' looks out from the eyes.
  const quiet=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)');
  let streetBox=null;
- const rig=nestCamera({camera,ahead:()=>home?.gala?stageFront:0,street:()=>follow&&streetBox,lot:()=>lotOf(level),open:()=>view.out,still:()=>!!quiet?.matches,
+ const rig=nestCamera({camera,ahead:()=>home?.gala?stageFront:0,street:()=>follow&&streetBox,afield:()=>follow&&out.now?.r?.fly&&!out.now.show?hero:null,lot:()=>lotOf(level),open:()=>view.out,still:()=>!!quiet?.matches,
   back:(p,yaw,pitch,dist)=>hero?room({home,f:hero.f,tall:w=>!!flat.floors[hero.f]?.(w),big:tallOnes()},p,yaw,pitch,dist):dist}),{eye,goal}=rig;
  let cam='free',bigs=null;
  const tallOnes=()=>bigs??=bulky(home).filter(it=>it!==out.now?.it);
@@ -294,7 +294,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  }
  // With every lamp off, the lights that belong to the building and the yard go out too.
  const dusk=()=>{const dark=isDark(home);for(const g of [parts.island,parts.meadow,parts.corner,...parts.roofs,...parts.floors.flatMap(p=>[p.walls,p.floor,p.lid])])if(g)dimmed(g,paint,dark)};
- const closeUp=()=>out.now?.r?out.now.r.fly?22:14:W<H?10:8;
+ const closeUp=()=>out.now?.r?out.now.r.far?26:out.now.r.fly?22:14:W<H?10:8;
  // The soft dark below furniture is seen where the furniture is: not under a roof, and not
  // on a floor above the one in view.
  const showPatches=()=>{for(const m of patches?.children||[]){const {f}=m.userData;m.visible=f<0||(eyes()?f===view.f:!view.out&&f<=view.f)}};
@@ -532,7 +532,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  }
  const out=playground({world,get home(){return home},bodies,herd,occupied:it=>crowd.occupied(it),lift:it=>crowd.lift(it),ground:(f,x,z)=>out.now?.span?footing(f,x,z):groundAt(home,f,x,z),ways:waysPast,roomy:(x,z)=>!!rooms[0]?.at(x,z)?.inside,lot:()=>lotOf(level),
   // The highest thing around, roofs next door included: flying across begins there.
-  tall:summit,roofed:(x,z)=>home.floors.some(q=>q.tiles.has(cell(Math.floor(x),Math.floor(z)))),
+  tall:summit,lands:()=>[{x:0,z:0,...lotOf(level)},...lane.list.map(n=>{const {w,d}=lotOf(n.level);return {x:n.x,z:n.dz,w,d}})],shoal,roofed:(x,z)=>home.floors.some(q=>q.tiles.has(cell(Math.floor(x),Math.floor(z)))),
   splash(at,big){charm.burst(splashes[big?1:0],at,{w:.5,d:.4,h:big?1.6:.6},{})},
   say(what){const it=out.now?.it;if(it)charm.round(it);onPlay?.(what)},shaken(){walk=null;fixed=false;shade=true;dirty=3;stale.add('lamps')},
   get hero(){return hero},get paint(){return paint}});
@@ -680,7 +680,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   hero.path=[];hero.then=null;home=next;level=lv;
   // Behind a home the player stops at the bridge: further on the wall hides them.
   const on=n.uz>0?.1:1.6,into=ways.fresh().reach(0,hero.x+n.ux*on,hero.z+n.uz*on);if(into)hero.path=[{...into,y:groundAt(home,0,into.x,into.z)}];
-  for(const p of herd){p.f=0;p.y=0;p.check=clock+.55;p.x=hero.x-n.ux*.9;p.z=hero.z-n.uz*.9-.35;p.path=into?[{f:0,x:hero.x+n.ux*.9,z:hero.z+n.uz*.9-.5,y:0}]:[]}
+  const flown=ride?.r.fly&&into;
+  for(const p of herd){p.f=0;p.y=0;p.check=clock+.55;p.x=flown?into.x:hero.x-n.ux*.9;p.z=flown?into.z:hero.z-n.uz*.9-.35;p.path=flown?[]:into?[{f:0,x:hero.x+n.ux*.9,z:hero.z+n.uz*.9-.5,y:0}]:[]}
   view.f=0;api.load(next,lv);air.moved(dx,Math.abs(line)<.01?0:line);
   if(ride){
    // Carry the mesh, never insert a guest's vehicle into the new floor plan.
@@ -689,9 +690,44 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    ride.foreign=!original;ride.it=original||{...ride.it,n:-1};ride.b.userData.it=ride.it;
    if(original)bodies.set(original.n,ride.b);
    world.add(ride.b);hero.path=[];hero.rest.it=ride.it;
-   ride.x-=dx;ride.z-=dz;ride.b.position.x-=dx;ride.b.position.z-=dz;
+   ride.x-=dx;ride.z-=dz;ride.path=[];ride.b.position.x-=dx;ride.b.position.z-=dz;
    hero.actor.a.position.x-=dx;hero.actor.a.position.z-=dz
   }
+ }
+ // ---- A ship among the animals ------------------------------------------------
+ // How high the nearest of them swim, looked up now and then. Without any, over the clouds.
+ let shoalAt=-1,level0=6;
+ function shoal(x,z){
+  if(clock-shoalAt>.6||clock<shoalAt){shoalAt=clock;const near=air.herds({x,z}).sort((a,b)=>a.far-b.far)[0];level0=near&&near.far<45?near.y+1:6}
+  return level0
+ }
+ // How far beside each kind the ship flies, and how much above it.
+ const beside={river:[9,1.8],dragon:[10,.6],whale:[13,1.2],dolphins:[7,.4],rays:[8,1.1],jellies:[6,.5]};
+ // spin, rise, zoom: what the fingers did to the view.
+ let voyage=null;
+ // Fly along with one kind, the camera on the ship and the animals behind it. done() runs
+ // when they are gone or the player takes the stick.
+ function sail(kind,done){
+  const seen=new T.Vector3(),from=new T.Vector3(),last=new T.Vector3(),[off,up]=beside[kind];let at=-1;
+  const where=q=>{
+   const left=air.view(kind,seen,from,false,{x:hero.x,z:hero.z,hold:true});if(left===null||left<1.2)return false;
+   const x=from.x-seen.x,z=from.z-seen.z,l=Math.hypot(x,z)||1,dt=clock-at;
+   if(at>=0&&dt>0&&dt<.5){const X=seen.x-last.x,Z=seen.z-last.z,v=Math.hypot(X,Z)/dt;if(v>.3&&v<30)q.yaw+=turn(Math.atan2(X,Z)-q.yaw)*Math.min(1,dt*3)}
+   at=clock;last.copy(seen);q.x=seen.x+x/l*off;q.z=seen.z+z/l*off;q.y=seen.y+up;return true
+  };
+  if(!out.join(where,next=>{if(next)return;voyage=null;rig.watch(null);done?.()}))return false;
+  const was=voyage;voyage={kind,seen,spin:0,rise:0,zoom:was?.zoom||1,yaw:was?.yaw??null,at:clock};
+  if(!was)rig.watch(alongside,()=>{if(voyage)out.apart()});
+  return true
+ }
+ // From behind the ship over to the animals. Both calls of one picture see the same.
+ function alongside(look,on,tall){
+  const q=voyage,s=hero;if(!q||!s)return null;
+  const dx=s.x-q.seen.x,dz=s.z-q.seen.z,far=Math.hypot(dx,dz)||1,to=Math.atan2(dx,dz)+.42,dt=clock-q.at;q.at=clock;
+  q.yaw=q.yaw===null?to:q.yaw+turn(to-q.yaw)*Math.min(1,dt*1.8);
+  const a=q.yaw+q.spin,d=(tall?15:10.5)*q.zoom,p=clamp(.3+q.rise,-.35,1.2),c=Math.cos(p)*d,aim=Math.min(far*.5,tall?4:5.5);
+  on.set(s.x+Math.sin(a)*c,s.y+1+Math.sin(p)*d,s.z+Math.cos(a)*c);
+  look.set(s.x-dx/far*aim,s.y+.5+(q.seen.y-s.y)*aim/far,s.z-dz/far*aim);return 60
  }
  // ---- Tele -------------------------------------------------------------------
  // {way,time,from,low,at}: see nest-lift.js. It runs on the clock of the browser, so
@@ -1121,9 +1157,9 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    return back
   },
   grip:on=>{rig.hold(on);dirty=2},
-  orbit(dx,dy){rig.orbit(dx,dy);dirty=2},
+  orbit(dx,dy){if(voyage){voyage.spin-=dx*.006;voyage.rise+=dy*.004}else rig.orbit(dx,dy);dirty=2},
   // The land goes along with the fingers. Behind the player only the distance counts.
-  drag(from,to,how){const r=canvas.getBoundingClientRect(),at=p=>({x:p.x-r.left,y:p.y-r.top});rig.drag(at(from),at(to),how);dirty=2},
+  drag(from,to,how){if(voyage){voyage.zoom=clamp(voyage.zoom*(how?.scale||1),.6,2.6);voyage.spin-=(to.x-from.x)*.006;voyage.rise+=(to.y-from.y)*.004;dirty=2;return}const r=canvas.getBoundingClientRect(),at=p=>({x:p.x-r.left,y:p.y-r.top});rig.drag(at(from),at(to),how);dirty=2},
   pan(dx,dy){const x=W/2,y=H/2;rig.drag({x,y},{x:x+dx,y:y+dy});dirty=2},
   // How a walk looks from above: the house in the middle, as far as the player
   // stays in the picture.
@@ -1198,7 +1234,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // when the player stands beside it.
   park(then,after){out.park(()=>{const old=out.stop();if(!hero)return;
    const f=old?.kind==='ride'?0:hero.f;hero.f=f;then?.(old);walk=null;
-   const at=ways().beside(f,hero.x,hero.z,[{x:hero.x,z:hero.z}])||ways().reach(f,hero.x,hero.z);if(at)stand(at);after?.()})},
+   const at=ways().beside(f,hero.x,hero.z,[{x:hero.x,z:hero.z}])||ways().reach(f,hero.x,hero.z)||ways().reach(0,0,lotOf(level).d/2-2);if(at)stand(at);after?.()})},
   // The homes on both sides: what to show, where a finger or the player is, and crossing.
   get street(){return storeyOn()},get levelsBeside(){return lane.list.flatMap(n=>n.levels)},
   // Whether floor f is a terrace in every home beside this one that has it.
@@ -1208,6 +1244,10 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    if(view.street!==null&&!lane.list.some(n=>n.levels.includes(view.street)))api.set({f:view.f});
    return built
   },
+  // The home below a flying vehicle that may go on there.
+  homeAt:(x,z)=>lane.over(x,z),get overHome(){const q=out.now;return hero&&q?.kind==='ride'&&q.r.fly&&q.launched&&!q.show&&!q.under&&!q.span&&!q.land&&!q.beside?lane.over(hero.x,hero.z):null},
+  // For a ship: what swims out there now, which it is with, and going there or leaving.
+  get herds(){return hero&&live&&out.now?.r?.far?air.herds(hero):[]},get voyage(){return voyage?.kind||''},sail,unsail(){out.apart()},
   sideBy(on){if(!on&&view.street!==null)api.set({f:view.f});lane.show(on)},bridgeAt:(x,z)=>lane.at(x,z),bridgeNear:()=>hero&&!hero.f&&!out.now?.span&&!out.now?.land&&(!hero.rest||out.now?.kind==='ride')&&(!hero.then||hero.then!==hero.over)?lane.near(hero.x,hero.z,out.now?.r?.fly?6:out.now?4:2.6):null,
   get crossing(){return !!out.now?.span||!!hero&&!hero.f&&hero.path.length>0&&lane.ground(hero.x,hero.z)!==null},cross,walkOn,
   share:out.share,cut:()=>out.stop(),get playing(){return out.now},

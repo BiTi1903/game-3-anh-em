@@ -47,8 +47,9 @@ export function room({home,f,tall,big=[]},p,yaw,pitch,dist){
 }
 
 // lot(): the land · open(): is the house seen with its roof · back(p,yaw,pitch,dist):
-// see room() · still(): somebody who wants no movement of its own.
-export function nestCamera({camera,lot,ahead=()=>0,open,back,street=()=>null,still=()=>false,time=()=>performance.now()}){
+// see room() · afield(): who flies, maybe far outside of every home, and takes the limits of
+// the view along · still(): somebody who wants no movement of its own.
+export function nestCamera({camera,lot,ahead=()=>0,open,back,street=()=>null,afield=()=>null,still=()=>false,time=()=>performance.now()}){
  const eye={x:0,y:0,z:0,yaw:.62,pitch:.82,dist:19},goal={...eye},see={half:0,w:1,h:1,ox:0,oy:0},free={w:1,h:1};
  // chase: either camera attached to the player. held: a finger is on the picture. swayed: when the
  // player last turned or moved the view.
@@ -82,7 +83,8 @@ export function nestCamera({camera,lot,ahead=()=>0,open,back,street=()=>null,sti
  // before the gate, and at the edges, with open space around them.
  const bounds=()=>{
   const l=lot(),own={x:[-l.w/2-around,l.w/2+around],z:[-l.d/2-around*.6,l.d/2+Math.max(deeper(l)+around*.7,ahead()||0)]},lots=street();
-  return lots?{x:[Math.min(own.x[0],lots.x[0]),Math.max(own.x[1],lots.x[1])],z:[Math.min(own.z[0],lots.z[0]),Math.max(own.z[1],lots.z[1])]}:own
+  const all=lots?{x:[Math.min(own.x[0],lots.x[0]),Math.max(own.x[1],lots.x[1])],z:[Math.min(own.z[0],lots.z[0]),Math.max(own.z[1],lots.z[1])]}:own,far=afield();
+  return far?{x:[Math.min(all.x[0],far.x-4),Math.max(all.x[1],far.x+4)],z:[Math.min(all.z[0],far.z-4),Math.max(all.z[1],far.z+4)]}:all
  };
  function limit(){
   if(mode==='first'){goal.pitch=clamp(goal.pitch,-1.25,1.35);goal.dist=0;return}
@@ -149,6 +151,7 @@ export function nestCamera({camera,lot,ahead=()=>0,open,back,street=()=>null,sti
  // stays as it was underneath.
  function watch(sight,done){
   if(!sight){if(tour&&!tour.back){tour.back=true;tour.done?.()}return}
+  if(tour){Object.assign(tour,{sight,done,back:false});return true}
   const p=camera.position;tour={sight,done,k:0,back:false,look:p.clone(),on:p.clone(),at:p.clone(),rot:camera.quaternion.clone()};
   if(sight(tour.look,tour.on,see.w<see.h)===null)tour=null;return !!tour
  }
@@ -258,7 +261,10 @@ export function nestCamera({camera,lot,ahead=()=>0,open,back,street=()=>null,sti
  function keep(who,dt,now){
   // The view of the whole home keeps its height until the player walks or comes closer.
   if(who.fast>.05||goal.dist<vast*.7)aloft=false;if(!aloft)goal.y=toward(goal.y,who.up,ease(dt,5));
-  if(!held&&!glide&&who.fast>.05&&now-swayed>900)show(who,who.wide?.1:.22,ease(dt,who.wide?6:4.5))
+  if(held||glide||!(who.fast>.05)||now-swayed<=900)return;
+  // What is fast would outrun the picture: look a little ahead of it and keep it in the middle.
+  const quick=clamp((who.fast-5)/6,0,1),lead=quick&&who.head!==null?quick*who.fast*.16:0;
+  show(lead?{x:who.x+Math.sin(who.head)*lead,z:who.z+Math.cos(who.head)*lead}:who,(who.wide?.1:.22)*(1-quick*.8),ease(dt,(who.wide?6:4.5)+quick*6))
  }
  // Bring the player into so much of the picture, from the middle to every side.
  function show(who,part=.36,far=1){

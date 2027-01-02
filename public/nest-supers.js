@@ -3,7 +3,8 @@
 // the middle stands. Forward is +z. The seats line up with rides in nest-play.js
 // and passengers in nest-seats.js. Doors turn with `lid`, exhaust fire grows with
 // `water`, so both need nothing but the numbers of a drive.
-export function supers({pi,tau,sides,shade,around,metal,glow,glass,cloth,gloss}){
+// What they are all put together from. nest-ships.js builds with the same parts.
+export function workshop({pi,tau,sides,metal,glow,glass,cloth,gloss}){
  const carbon=[0x151a26,'gloss'],ink=0x0b0e18,rubber=0x181b22,chrome=metal(0xe6eefb),steel=metal(0x8993a8),gold=metal(0xf6be55),white=glow(0xf2fbff),red=glow(0xff2447);
  const pearl=c=>[c,'pearl'],gem=c=>[c,'gem'],mix=(a,b,t)=>a+(b-a)*t,hold=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=t=>{const u=hold(t);return u*u*(3-2*u)};
  // A smooth line through [z, value] points, from the tail to the nose.
@@ -138,6 +139,10 @@ export function supers({pi,tau,sides,shade,around,metal,glow,glass,cloth,gloss})
  // A long lamp that follows the skin: points of it, thick in the middle.
  const blade=(k,points,r,c)=>k.tube(points,r,c,{steps:points.length*3,s:5});
 
+ return {carbon,ink,rubber,chrome,steel,gold,white,red,pearl,gem,mix,hold,soft,line,sheet,body,doors,dome,cabin,inside,wheels,fire,pipes,under,badge,mirrors,blade}
+}
+export function supers(brushes){
+ const {pi,tau,sides,shade,around,metal,glow,glass,cloth,gloss}=brushes,{carbon,ink,rubber,chrome,steel,gold,white,red,pearl,gem,mix,hold,soft,line,sheet,body,doors,dome,cabin,inside,wheels,fire,pipes,under,badge,mirrors,blade}=workshop(brushes);
  // ---- Hắc Báo V12: a black wedge with golden blades ------------------------------
  function panther(k,p){
   const paint=pearl(p.a),trim=metal(p.w),dull=[ink,'matte'];
