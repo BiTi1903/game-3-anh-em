@@ -121,6 +121,7 @@ export function nestTouch(app){
    return draft(e)||turn
   }
   const point=e=>({x:e.clientX,y:e.clientY,button:e.button});
+  const {gone:signal}=app;
   canvas.addEventListener('pointerdown',e=>{
    if(fingers.size>1)return;
    // Words over the home step aside for the first touch.
@@ -128,7 +129,7 @@ export function nestTouch(app){
    canvas.setPointerCapture?.(e.pointerId);fingers.set(e.pointerId,point(e));clearTimeout(long);
    if(fingers.size===2){act?.cancel?.();if(!act?.free&&act?.end&&!act.cancel)act.end(true);act=null;ui.scene.grip(true);start=null;pair={from:spread(),last:null,kind:'',twist:0,turns:false};return}
    start={x:e.clientX,y:e.clientY,moved:false};act=press(point(e));if(act?.free)ui.scene.grip(true)
-  });
+  },{signal});
   canvas.addEventListener('pointermove',e=>{
    const p=fingers.get(e.pointerId);if(!p)return;
    const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
@@ -136,7 +137,7 @@ export function nestTouch(app){
    if(!act||!start)return;
    if(!start.moved){if(Math.hypot(e.clientX-start.x,e.clientY-start.y)<(e.pointerType==='touch'?9:5))return;start.moved=true;clearTimeout(long)}
    act.move?.(point(e),dx,dy)
-  });
+  },{signal});
   const up=e=>{
    if(!fingers.delete(e.pointerId))return;clearTimeout(long);
    // The finger that stays goes on moving the view, from where it is.
@@ -145,10 +146,10 @@ export function nestTouch(app){
    if(e.type==='pointercancel'){now.cancel?now.cancel():now.end?.(moved);return}
    if(!moved)now.tap?.();now.end?.(moved)
   };
-  canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
-  canvas.addEventListener('contextmenu',e=>e.preventDefault());
-  canvas.addEventListener('wheel',e=>{e.preventDefault();ui.scene.drag(point(e),point(e),{scale:Math.exp(Math.max(-60,Math.min(60,e.deltaY))*(e.ctrlKey?.008:.0024))})},{passive:false});
-  canvas.addEventListener('keydown',keys)
+  canvas.addEventListener('pointerup',up,{signal});canvas.addEventListener('pointercancel',up,{signal});
+  canvas.addEventListener('contextmenu',e=>e.preventDefault(),{signal});
+  canvas.addEventListener('wheel',e=>{e.preventDefault();ui.scene.drag(point(e),point(e),{scale:Math.exp(Math.max(-60,Math.min(60,e.deltaY))*(e.ctrlKey?.008:.0024))})},{passive:false,signal});
+  canvas.addEventListener('keydown',keys,{signal})
  }
  function keys(e){
   const k=e.key.toLowerCase(),move={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0]}[k];

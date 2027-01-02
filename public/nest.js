@@ -8,6 +8,7 @@ import {icon} from './nest-view.js';
 import {cover,painted} from './nest-loading.js';
 import {nestKeep} from './nest-keep.js';
 import {nestPage} from './nest-page.js';
+import {keepScene} from './nest-kept.js';
 import {nestDrawer} from './nest-drawer.js';
 import {nestLessons} from './nest-lessons.js';
 import {nestModes} from './nest-modes.js';
@@ -86,8 +87,10 @@ export function openTable({root,user,save,name,profile,tone,keys,audio,toast,esc
  const short=key=>{const n=left(key);return counted(key)&&ui.trial?.key===key?Math.max(0,-n):n>0?0:1};
  // What a new room is laid with. A floor that is only being looked at never counts.
  const floorKey=()=>usable(ui.laid)?ui.laid:'f0';
+ // The picture can outlive this page, see nest-kept.js. What the page listens to on it cannot.
+ const gone=new AbortController();
  const app={
-  user,ui,box,save,name,profile,tone,keys,audio,toast,esc,onBack,offline,visit,session,find,wide,spot,scope,touched,paints,drafts,comeBackTo,
+  gone:gone.signal,  user,ui,box,save,name,profile,tone,keys,audio,toast,esc,onBack,offline,visit,session,find,wide,spot,scope,touched,paints,drafts,comeBackTo,
   mine,free,room,vip,seen,isShelf,left,short,usable,floorKey,back
  };
  for(const part of [nestKeep,nestPage,nestDrawer,nestLessons,nestModes,nestYard,nestUse,nestTrial,nestHeld,nestDraft,nestReview,nestTouch,nestSheets,nestGaze,nestRise,nestRooms,nestVisits,nestLinking,nestBeauty,nestPortals,nestMeet,nestGrand,nestMoving,nestYards,nestPathway,nestEnsemble,nestRecital,nestParty,nestTaps])Object.assign(app,part(app));
@@ -140,7 +143,8 @@ export function openTable({root,user,save,name,profile,tone,keys,audio,toast,esc
   back,
   stop(){
    if(!ui.alive)return;
-   app.stopRecital();app.partBand();app.endFest();app.endLinks();app.partWays();ui.arriving?.close();ui.guide?.stop();app.drop();ui.outing?.cut();ui.outing?.stop();ui.alive=false;window.removeEventListener('progresskept',app.recheck);clearTimeout(ui.hush);clearTimeout(ui.stamped);app.restRise();watch.disconnect();if(ui.photoUrl)releasePhoto(ui.photoUrl);try{ui.scene?.stop()}finally{ui.scene=null;box.remove()}
+   const settled=!ui.arriving;app.stopRecital();app.partBand();app.endFest();app.endLinks();app.partWays();ui.arriving?.close();ui.guide?.stop();app.drop();ui.outing?.cut();ui.outing?.stop();ui.alive=false;window.removeEventListener('progresskept',app.recheck);clearTimeout(ui.hush);clearTimeout(ui.stamped);app.restRise();watch.disconnect();if(ui.photoUrl)releasePhoto(ui.photoUrl);gone.abort();
+   const {scene}=ui,canvas=find('.nsView');ui.scene=null;try{if(scene)settled?keepScene(scene,canvas):scene.stop()}finally{box.remove()}
   }
  }
 }

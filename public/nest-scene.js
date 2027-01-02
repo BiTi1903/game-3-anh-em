@@ -1281,6 +1281,14 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // Hidden by the roof that is on: a thing nobody sees does not offer itself.
   covers:it=>!!view.out&&!!home?.floors[it.f]?.tiles.has(cell(Math.floor(it.x),Math.floor(it.z))),
   flush(){if(job||stale.size)rebuild();rig.settle(Infinity);lean(1);paintNow()},
+  // The player has left. All that is made stays, nobody is in it and nothing is drawn, see nest-kept.js.
+  sleep(){
+   cancelAnimationFrame(frame);clearTimeout(gap);waiting=true;onCamera=onPlay=onSky=null;
+   rig.drop();api.live(false);lane.clear();leave();crowd.clear();strike();charm.clear();feast.end();api.hold(null);api.grid(false);
+   overview=null;aimedAt=null;hushed=0;api.skyward=false;swing=0;cam='free';Object.assign(view,{f:0,street:null,out:false});syncCamera()
+  },
+  awake(hear){({onCamera,onPlay,onSky}=hear);waiting=true;W=0;shade=true;dirty=3;stale.add('all');cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)},
+  get gone(){return !alive||!cpu&&renderer.getContext().isContextLost()},ported:!!renderer.isUnity,
   stop(){
    alive=false;strike();forgetStages();cancelAnimationFrame(frame);clearTimeout(gap);for(const type of presses)document.removeEventListener(type,pressed,{capture:true});canvas.removeEventListener('webglcontextlost',lost);canvas.removeEventListener('webglcontextrestored',restored);leave();crowd.clear();S.kit?.dispose(scene);
    for(const at of parts.floors)for(const key of ['walls','floor','previous'])if(at[key])freeGroup(at[key]);for(const r of [...parts.roofs,...attic.values(),...cuts.values(),...full.values(),...lands.values()])if(r)freeGroup(r);if(parts.island)freeGroup(parts.island);if(parts.meadow)freeGroup(parts.meadow);flock?.end();

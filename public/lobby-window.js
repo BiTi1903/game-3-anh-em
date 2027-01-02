@@ -68,7 +68,7 @@ export function lobbyWindow(app){
   try{
    // Import while the pressed frame is painted, even on a warm module cache.
    const [game]=await Promise.all([load(),new Promise(resolve=>afterPaint().run(resolve))]);
-   if(ticket===ui.opening&&!ui.running&&last===ui.mode&&!$('#lobby').hidden)await show(game)
+   if(ticket===ui.opening&&!ui.running&&last===ui.mode&&!$('#lobby').hidden){if(!game.warmHome)document.dispatchEvent(new Event('placeopen'));await show(game)}
   }catch(e){if(ticket===ui.opening){console.error(e);toast('Chưa tải được trò chơi. Thử lại nhé.')}}
   finally{if(+host.dataset.opening===ticket)delete host.dataset.opening}
  }
