@@ -13,7 +13,7 @@ const rules=[
  ['outfit',code('atelier|closet|couture|doll|fabric|fashion-scenes|festival|finery|gala|legends|moon-fashion|outfit-sets|runway|swimwear|voyage|wardrobe[a-z-]*|wedding')],
  ['hero',/^art\/portraits\./],
  ['hero',code('avatar-stage|creator|figure|garment-colors|models|sculpt-data|skin')],
- ['pets',/^art\/(model\/|coast\.|haven-|island-turf\.|pet-)/],
+ ['pets',/^art\/(model\/|beast-|coast\.|haven-|island-turf\.|pet-)/],
  ['pets',code('dragon|guardians|island-pets|pets?|pet-[a-z-]+')],
  ['reef',/^art\/(lagoon|pearls|reef-[a-z]+)\./],
  ['reef',code('aquarium|fish[a-z-]*|reef[a-z-]*')],
@@ -73,7 +73,7 @@ export async function packAssets(dir,revision){
   const [,stem,ext]=/([\w-]+)\.(\w+)$/.exec(name),start=stem.split('-')[0]+'-';
   return text.includes(stem+'.'+ext)||["'","\"","`"].some(q=>text.includes(q+stem+q))||text.includes('art/'+start)
  }
- const art=names.filter(name=>/^art\/(model|fabric|sound)\/[\w-]+\.bin$/.test(name)||/^clips\/[\w-]+\.mp4$/.test(name)||
+ const art=names.filter(name=>/^art\/((model|fabric|sound)\/[\w-]+|beast-\w+)\.bin$/.test(name)||/^clips\/[\w-]+\.mp4$/.test(name)||
   /^(art|app)\/[\w-]+\.(webp|svg|png|woff2|mp3)$/.test(name)&&used(name));
  const groups={basic:[]};
  let files=0,bytes=0;

@@ -1,5 +1,6 @@
 import * as T from './three.module.min.js';
 import {kit} from './nest-kit.js';
+import {pack} from './beast-pack.js';
 import {jellies as school,rays} from './nest-drifters.js';
 import {dolphins} from './nest-dolphins.js';
 import {rift} from './nest-rift.js';
@@ -94,21 +95,21 @@ export function seatOf(id,[x,y,clear],now){
 }
 // homes() and anchor() as in nest-river.js. sees(position, radius): what is worth a
 // drawing, by default whatever the camera has in its picture.
-export function marvels({group,low,cpu,homes,anchor,camera,clock=serverNow,sees=null}){
+export function marvels({group,low,cpu,models=false,homes,anchor,camera,clock=serverNow,sees=null}){
  const root=new T.Group();root.visible=false;group.add(root);
  const time={value:0},night={value:0},day={value:0},glow={value:0},glowing=o=>{const m=new T.MeshLambertMaterial({vertexColors:true,...o});if(!cpu)m.onBeforeCompile=s=>{s.uniforms.uGlow=glow;s.uniforms.uDim=night;s.vertexShader='attribute vec3 surf;varying float vLamp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLamp=surf.z;');s.fragmentShader='uniform float uGlow,uDim;varying float vLamp;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*(clamp(vLamp,0.,1.)*uGlow+vec3(.13,.16,.3)*uDim);')};return m};
  const add=(o,order=0)=>{o.raycast=()=>{};o.renderOrder=order;o.visible=false;root.add(o);return o};
  const shaded=(vertexShader,fragmentShader,o={})=>new T.ShaderMaterial({transparent:true,fog:false,toneMapped:false,vertexColors:true,vertexShader,fragmentShader,uniforms:{uTime:time,uNight:night},...o});
  const M=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),p=new T.Vector3(),s=new T.Vector3(),w=new T.Vector3(),sight=new T.Frustum(),lens=new T.Matrix4(),ball=new T.Sphere(),z=new Map();
  const many=low?5:9,floats=[],swimmers=[],herd=(shape,material,n)=>{const beast=new T.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(T.DynamicDrawUsage);shape.setAttribute('beast',beast);const m=add(new T.InstancedMesh(shape,material,n),0);m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.beast=beast;return m};
- let gate=null,stands=places.gate[0],shut=0,aside=0,drift=0,jellies=null,flock=null,bloom=null,shards=null,cranes=null,balloons=[],way=null,at=null,key='',made=false,secs=0,seen=false,seenAt=0,shows=0;
+ const side=new T.Matrix4().makeRotationY(Math.PI/2);let gate=null,stands=places.gate[0],shut=0,aside=0,drift=0,jellies=null,flock=null,bloom=null,shards=null,cranes=null,balloons=[],way=null,at=null,key='',made=false,secs=0,seen=false,seenAt=0,shows=0;
  function* make(){
-  if(!cpu)flock=rays({low,time,day});const ray=cpu&&manta(true),skin=cpu&&new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
+  if(models){own=pack({low,names:['ray']});own.ready();root.add(own)}else if(!cpu)flock=rays({low,time,day});const ray=cpu&&manta(true),skin=cpu&&new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
   for(const where of places.rays.slice(0,cpu?3:low?4:5)){
-   const o=add(cpu?new T.Mesh(ray,skin):flock.one());o.userData.size=where[3];swimmers.push(o);floats.push([o,where])
+   const o=add(own?new T.Object3D():cpu?new T.Mesh(ray,skin):flock.one());o.userData.size=where[3];swimmers.push(o);floats.push([o,where])
   }
   yield;
-  pod=dolphins({low,cpu,time,day,add,within:(at,r)=>within(at,r)});yield* pod.make();yield;
+  pod=dolphins({low,cpu,models,camera,time,day,add,within:(at,r)=>within(at,r)});pod.load();yield* pod.make();yield;
   if(cpu){
    const cap=jelly(true),pearl=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
    for(const where of places.jellies.slice(0,3)){
@@ -124,7 +125,7 @@ export function marvels({group,low,cpu,homes,anchor,camera,clock=serverNow,sees=
   const shape=balloon(low||cpu),dyes=[0xff8a80,0x7ec8ff,0xffc757,0xa58bf0,0x7ddba3,0xff9fce];
   balloons=places.balloons.slice(0,cpu?2:low?4:6).map((where,i)=>{const m=add(new T.Mesh(shape,glowing({color:dyes[i]})));m.userData.size=1.15+.2*(i%3);return m})
  }
- let pod=null;const making=make(),tick=steady(clock);let first=null;
+ let pod=null,own=null;const making=make(),tick=steady(clock);let first=null;
  // From a seat to the world, into p. Things move over slowly when a deeper home comes
  // into sight. dx, dz: how far they roam around it.
  function sit(id,where,k,dx=0,dz=0){
@@ -165,6 +166,7 @@ export function marvels({group,low,cpu,homes,anchor,camera,clock=serverNow,sees=
     const [x,y,z]=places.gate,off=Math.hypot(stands-x,aside)>50;shut=clamp(shut+(off?dt:-dt)/1.6);if(shut===1&&off){stands=x;aside=0}
     gate.visible=shut<1;gate.scale.setScalar(1-soft(shut));gate.position.set(stands,y,homes()[0].d/2-z+aside);gate.userData.lens(scale)
    }
+   own?.clear();
    floats.forEach(([o,where],i)=>{
     const ray=i<swimmers.length,phase=T0*.09+i*2.41;
     const seat=sit(i,where,k,ray?12*Math.sin(phase):0,ray?6*Math.cos(phase):0);
@@ -172,7 +174,10 @@ export function marvels({group,low,cpu,homes,anchor,camera,clock=serverNow,sees=
     o.position.copy(p);o.position.y+=(ray?2.2:.7)*Math.sin(T0*.22+i*1.9);
     const room=sees?1:near(o.position,5,10);o.scale.multiplyScalar(Math.max(.01,room));o.visible=(ray||dark>.25)&&seat.k>.01&&room>.01&&within(o.position,12*o.scale.x);
     if(ray)o.rotation.set(.36+.24*Math.sin(phase*3),Math.atan2(Math.sin(phase),2*Math.cos(phase)),.16*Math.sin(T0*.22+i*1.9+1.57),'YXZ');
+    // The model swims along +z, the old one along +x. It turns into the curve and beats its wings in its own time.
+    if(own&&o.visible){o.updateMatrix();own.run('ray',M.copy(o.matrix).multiply(side),{phase:T0*(.20+.02*(i%3))+i*.37,shown:room,who:i*.21%1,day:day.value})}
    });
+   own?.show(camera,scale,T0);
    balloons.forEach((m,i)=>{m.visible=light>.02;if(!m.visible)return;const seat=sit(40+i,places.balloons[i],k,7*Math.sin(T0*.021+i*2.1));m.visible=seat.k>.01;m.scale.setScalar(Math.max(.01,seat.k)*m.userData.size);m.position.copy(p);m.position.y+=1.6*Math.sin(T0*.13+i*1.7)+30*(1-soft(clamp(light)));m.rotation.set(0,T0*.03+i,.03*Math.sin(T0*.5+i))});
    if(jellies){
     let n=0;

@@ -1,6 +1,7 @@
 import * as T from './three.module.min.js';
 import {kit} from './nest-kit.js';
 import {serverNow} from './clock.js';
+import {pack} from './beast-pack.js';
 import {spine,whales} from './nest-whale.js';
 import {breeze,dragon,dragonParts,hinge,reach} from './nest-dragon.js';
 import {aside,between,flights,flyway,halfTime,headAt,steady} from './nest-flyway.js';
@@ -76,33 +77,45 @@ function creature(parts,material,{pivot=null,reach}){
   end(){g.dispose();material.dispose()}
  }
 }
+// A whale or the dragon of beast-pack.js, with the face of the others. The first joint lies `nose` behind the nose.
+function swimmer(herd,i,kind){
+ const mesh=new T.Object3D(),count=herd.count(kind),whale=kind==='whale',nose=whale?1.35:reach[0],c={mesh,frames:new Float32Array(count*12),count,shown:1,mouth:whale?0:2,
+  pose(line,scale,{roll=0,beat=0,wave=1,open=0,time=0}={}){
+   const lift=.30*Math.sin(beat*.8+.3)*wave;
+   // The jaw, then legs that paddle slowly, one pair after the other.
+   c.frames.set(herd.swim(kind,(d,to)=>line(d+nose*scale,to),scale,{roll,shown:c.shown,who:i*.27,day:whale?0:1,turned:whale?l=>[l?-lift:lift,0]:l=>l?[0,.34*Math.sin(time*1.7+l*1.9)]:[0,open]}).subarray(0,count*12))
+  },
+  light(time,alpha){c.shown=alpha},end(){}};
+ mesh.visible=false;return c
+}
 // The way comes from nest-flyway.js. homes(): the land of the homes in sight, the one in
 // the middle first. clock(): the time that all players share. say('dragon'|'whale'):
 // time to be heard.
-export function beasts({group,low,cpu,camera,homes,say,clock=serverNow}){
+export function beasts({group,low,cpu,models=false,camera,homes,say,clock=serverNow}){
  let pass=null,flow=null;const tock=steady(clock),made={},v=new T.Vector3(),w=new T.Vector3(),sight=new T.Frustum(),lens=new T.Matrix4(),ball=new T.Sphere();
  const plain=o=>({transparent:true,depthWrite:false,fog:false,toneMapped:false,...o});
  function get(kind){
   if(made[kind])return made[kind];
   const whale=kind==='whale';
   const material=()=>new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
-  const some=pod.slice(0,low||cpu?2:4),school=whale&&!cpu?whales({low}):null;
-  const list=school?some.map((_,i)=>school.one(i)):whale?some.map(()=>creature(whaleParts(),material(),{reach:[2.95,6.9]})):[cpu?creature(dragonParts(2),material(),{reach,pivot:hinge}):dragon({low})];
-  for(const c of list){if(!school)c.mesh.renderOrder=1;group.add(c.mesh)}
+  const some=pod.slice(0,low||cpu?2:4),own=models?pack({low,names:[kind]}):null,school=whale&&!cpu&&!own?whales({low}):null;
+  if(own){own.ready();group.add(own)}
+  const list=own?(whale?some:[0]).map((_,i)=>swimmer(own,i,kind)):school?some.map((_,i)=>school.one(i)):whale?some.map(()=>creature(whaleParts(),material(),{reach:[2.95,6.9]})):[cpu?creature(dragonParts(2),material(),{reach,pivot:hinge}):dragon({low})];
+  for(const c of list){if(!school&&!own)c.mesh.renderOrder=1;group.add(c.mesh)}
   let dust=null;
   if(!cpu){
    const n=low?90:whale?320:170,g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3).setUsage(T.DynamicDrawUsage));g.setAttribute('grain',new T.BufferAttribute(new Float32Array(n*4),4).setUsage(T.DynamicDrawUsage));
    const mesh=new T.Points(g,new T.ShaderMaterial(plain({blending:whale?T.AdditiveBlending:T.NormalBlending,vertexShader:dustV,fragmentShader:dustF,uniforms:{uPx:{value:600},uOne:{value:new T.Color().setRGB(...whale?[.45,.75,1]:[1,.72,.22])},uTwo:{value:new T.Color().setRGB(...whale?[.85,.6,1]:[1,.38,.12])}}})));
    mesh.frustumCulled=false;mesh.raycast=()=>{};mesh.renderOrder=5;mesh.visible=false;group.add(mesh);dust={mesh,n,next:0,owed:0,life:new Float32Array(n),move:new Float32Array(n*3)}
   }
-  return made[kind]={list,dust,school}
+  return made[kind]={list,dust,school,own}
  }
  // Homes that went out of sight stay on the way until the flight ends.
  const lay=()=>{const list=homes(),P=pass;P.known=[...list,...P.known.filter(o=>list.every(h=>Math.abs(h.x-o.x)>12))];const next=flyway(P.known,{front:list[0].d/2,at:P.at,turned:P.turned,kind:P.kind,course:P.course});if(P.way)P.way.dz+=list[0].d/2-P.front;P.front=list[0].d/2;P.way=P.way&&(P.way.deep||0)<3?between(P.way,next):next};
  // Seconds before or after the head passes the home that the flight is timed by.
  // The picture and the camera follow the even clock.
  const moment=(at=flow!==null&&Math.abs(flow-clock())<1500?flow:clock())=>(at-pass.time)/1000*pass.pace;
- function hide(){if(!pass)return;const q=made[pass.kind];if(q){for(const c of q.list)c.mesh.visible=false;if(q.dust){q.dust.mesh.visible=false;q.dust.life.fill(0)}}pass=null}
+ function hide(){if(!pass)return;const q=made[pass.kind];if(q){q.own?.clear();for(const c of q.list)c.mesh.visible=false;if(q.dust){q.dust.mesh.visible=false;q.dust.life.fill(0)}}pass=null}
  // How much of a home lies right behind the head, as seen from `from`, 0 to 1. w points
  // from the way to the camera. The camera then sinks, and the head stands before the sky
  // instead of a roof. It depends on the place alone, so it comes and goes softly.
@@ -143,7 +156,7 @@ export function beasts({group,low,cpu,camera,homes,say,clock=serverNow}){
   },
   update(dt,t,{px=600,still=false}={}){
    flow=tock(dt);if(!pass)return;if(pass.way.to&&(pass.way.k+=dt/2.5)>=1)pass.way=pass.way.to;
-   const P=pass,q=get(P.kind),s=moment(),end=halfTime[P.kind];if(Math.abs(s)>end){for(const c of q.list)c.mesh.visible=false;return}
+   const P=pass,q=get(P.kind),s=moment(),end=halfTime[P.kind];q.own?.clear();if(Math.abs(s)>end){for(const c of q.list)c.mesh.visible=false;return}
    // Far away it comes out of the distance and goes back into it.
    const {size,calls}=flights[P.kind],k=P.small=size*Math.max(.02,ease(s,-end,-end+2.4)*(1-ease(s,end-2.4,end))),head=P.way.along(headAt(P.kind,s)),out=P.turned?-1:1,time=s+60,whale=P.kind==='whale',wave=still?.4:1;
    if(whale){
@@ -158,9 +171,10 @@ export function beasts({group,low,cpu,camera,homes,say,clock=serverNow}){
     const line=(d,to)=>{const x=head-d,f=ease(d,0,5*k)*.75+.25;P.way.place(x,to,w);to.addScaledVector(w,Math.sin(x/(4.6*k)+1-time*.5)*1.6*k*f*wave);to.y+=Math.sin(x/(3.5*k)-time*.9)*2.1*k*f*wave;return to};
     c.pose(line,k,{open:.09+.62*open,roll:-out*.3+Math.sin(time*.8)*.22*wave,time:t%3600});c.mesh.visible=true;P.open=open
    }
+   q.own?.show(camera,px,t);
    if(q.dust)trail(q,P,dt,px)
   },
-  end(){hide();for(const q of Object.values(made)){for(const c of q.list){c.mesh.removeFromParent();c.end()}q.school?.end();if(q.dust){q.dust.mesh.removeFromParent();q.dust.mesh.geometry.dispose();q.dust.mesh.material.dispose()}}}
+  end(){hide();for(const q of Object.values(made)){for(const c of q.list){c.mesh.removeFromParent();c.end()}q.school?.end();q.own?.end();if(q.dust){q.dust.mesh.removeFromParent();q.dust.mesh.geometry.dispose();q.dust.mesh.material.dispose()}}}
  };
  // Sparks fall from the body and stay behind for a while; a roar blows more of them.
  function trail(q,P,dt,px){
@@ -168,7 +182,7 @@ export function beasts({group,low,cpu,camera,homes,say,clock=serverNow}){
   mesh.visible=true;mesh.material.uniforms.uPx.value=px;
   while(q.dust.owed>1){
    q.dust.owed--;const i=q.dust.next=(q.dust.next+1)%n,c=q.list[whale&&i%3===0?i%q.list.length:0],F=c.frames,breath=!whale&&P.open>.4&&i%2,j=breath?0:Math.floor((whale?.1+.85*Math.random():.06+.94*Math.random())*(c.count-1)),o=j*12,s=k*(whale?pod[q.list.indexOf(c)].s:1),r=Math.random()*tau,out=breath?.25:whale?1.1:.8,X=Math.cos(r)*out*s,Y=Math.sin(r)*out*s;
-   pos.setXYZ(i,F[o]+F[o+3]*X+F[o+6]*Y,F[o+1]+F[o+4]*X+F[o+7]*Y,F[o+2]+F[o+5]*X+F[o+8]*Y);life[i]=hold*(.55+.45*Math.random());const go=breath?(7+5*Math.random())*k:.35*k*Math.random();
+   const ahead=breath?(c.mouth||0)*s:0;pos.setXYZ(i,F[o]+F[o+3]*X+F[o+6]*Y+F[o+9]*ahead,F[o+1]+F[o+4]*X+F[o+7]*Y+F[o+10]*ahead,F[o+2]+F[o+5]*X+F[o+8]*Y+F[o+11]*ahead);life[i]=hold*(.55+.45*Math.random());const go=breath?(7+5*Math.random())*k:.35*k*Math.random();
    v.set(F[o+9]*go+F[o+3]*X*.5+F[o+6]*Y*.5,F[o+10]*go+F[o+4]*X*.5+F[o+7]*Y*.5-(breath?1.5*k:0),F[o+11]*go+F[o+5]*X*.5+F[o+8]*Y*.5).toArray(move,i*3);grain.setXYZW(i,0,(breath?.9:whale?.24+.42*Math.random()**2:.34+.5*Math.random())*k,Math.random(),life[i])
   }
   for(let i=0;i<n;i++){

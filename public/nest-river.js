@@ -1,6 +1,7 @@
 import * as T from './three.module.min.js';
 import {kit} from './nest-kit.js';
 import {counts,herd,sizes} from './nest-herd.js';
+import {kinds,pack as sculpted} from './beast-pack.js';
 import {serverNow} from './clock.js';
 import {chance,climate,courseOf,trailAt} from './nest-weather.js';
 import {aside,between,flyway,steady} from './nest-flyway.js';
@@ -93,7 +94,7 @@ export function simpleAnimal(q){
 }
 // homes(): the land in sight, the home in the middle first. anchor(): where the home
 // stands that everybody measures from.
-export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow}){
+export function river({group,low,cpu=false,models=false,homes,anchor,camera,clock=serverNow}){
  const time={value:0},day={value:0},show={value:0},blend={transparent:true,depthWrite:false,fog:false,toneMapped:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor};
  const N=low?72:128,g=new T.BufferGeometry(),pos=new T.BufferAttribute(new Float32Array(N*6),3).setUsage(T.DynamicDrawUsage),run=new Float32Array(N*4),idx=[];
  for(let i=0;i<N;i++){const s=(i/(N-1)*2-1)*reach;run.set([s,-1,s,1],i*4);if(i)idx.push(i*2-2,i*2,i*2-1,i*2-1,i*2,i*2+1)}
@@ -110,7 +111,7 @@ export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow})
  const herds=low?3:4,long=reach*2,stock=[],many=n=>(low?Math.ceil(n/2):n)*herds;let strewn=null;
  let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
  function* make(){
-  if(!cpu)yield* pack.make();
+  if(pack)yield* pack.make();
   for(const [kind,size] of sizes.entries()){
    const n=many(counts[kind]),runner=()=>({kind,size:size*(1.13+.26*rnd()),phase:rnd()*tau,beat:7.6/Math.sqrt(size)*(.94+.12*rnd())});
    if(cpu){
@@ -128,9 +129,11 @@ export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow})
    for(let i=0;i<n;i++)stock.push(runner())
   }
  }
- const pack=cpu?null:herd({low,time,day,add,count:many}),making=make();let made=false;
+ // Sculpted ones, if the files and the chip allow: see beast-pack.js.
+ const own=models?sculpted({low,names:kinds}):null;if(own)root.add(own);
+ const pack=cpu||own?null:herd({low,time,day,add,count:many}),making=make();let made=false;
  // Every picture is counted anew.
- const clear=()=>{if(pack)for(const k of pack.kinds)for(const m of k.all)m.count=0};
+ const clear=()=>{own?.clear();if(pack)for(const k of pack.kinds)for(const m of k.all)m.count=0};
  const enter=(m,i,a,alpha)=>{m.setMatrixAt(m.count,mat);m.beast.setXYZW(m.count++,a.phase,a.beat,alpha,(i*.37)%1)};
  // Every pass strews them anew along the whole river: alone, in pairs or a few
  // together, in five lanes. Whoever shares a lane runs equally fast.
@@ -176,7 +179,7 @@ export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow})
   },
   // Shape everything while a loading screen is up.
   // The page may draw between two steps.
-  async ready(){while(!made){made=!!making.next().done;await new Promise(done=>setTimeout(done))}},
+  async ready(){own?.ready();while(!made){made=!!making.next().done;await new Promise(done=>setTimeout(done))}},
   // amount: how much of it can be seen, light: 0 at night, 1 by day.
   update(t,dt,{amount,light,scale}){
    const event=trailAt(tick(dt));
@@ -203,13 +206,15 @@ export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow})
      o.visible=true;o.material.opacity=alpha;o.position.copy(p);o.position.y+=.16*Math.sin(t);
      o.scale.setScalar(a.size);o.quaternion.setFromRotationMatrix(mat);
      for(const [i,leg] of o.children.entries())leg.rotation.x=(i<2?.67:-.67)*Math.sin(t+(i%2?.5:0));
-    }else{
+    }else if(own)own.run(kinds[a.kind],mat.scale(w.setScalar(a.size)).setPosition(p),{phase:(T0*a.beat+a.phase)/tau,shown:alpha,who:(index*.37)%1,day:light});
+    else{
      const k=pack.kinds[a.kind],near=a.near=p.distanceToSquared(camera.position)<(a.near?far2:near2);mat.scale(w.setScalar(a.size)).setPosition(p);
      enter(alpha>.995?near?k.near:k.far:near?k.dimNear:k.dimFar,index,a,alpha);enter(near?k.aura:k.farAura,index,a,alpha);enter(near?k.hair:k.farHair,index,a,alpha)
     }
    }
    if(cpu)return;
-   for(const k of pack.kinds)for(const m of k.all){m.visible=m.count>0;if(m.visible)m.instanceMatrix.needsUpdate=m.beast.needsUpdate=true}
+   own?.show(camera,scale,T0);
+   if(pack)for(const k of pack.kinds)for(const m of k.all){m.visible=m.count>0;if(m.visible)m.instanceMatrix.needsUpdate=m.beast.needsUpdate=true}
    // Sparks rise from the hooves. Each is a function of the clock and keeps no state.
    for(let i=0;i<M;i++){
     const a=stock[i%stock.length];if(a.s===null){dgr.setX(i,0);continue}
@@ -218,6 +223,6 @@ export function river({group,low,cpu=false,homes,anchor,camera,clock=serverNow})
    }
    dp.needsUpdate=dgr.needsUpdate=true
   },
-  end(){mist?.dispose();pack?.end();root.removeFromParent();root.traverse(o=>{o.geometry?.dispose();for(const m of [o.material].flat())m?.dispose();o.dispose?.()})}
+  end(){mist?.dispose();pack?.end();own?.end();root.removeFromParent();root.traverse(o=>{o.geometry?.dispose();for(const m of [o.material].flat())m?.dispose();o.dispose?.()})}
  }
 }
