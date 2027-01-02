@@ -1,14 +1,14 @@
 // The piece in hand: taking it, trying it, turning and sizing it, buying it and putting it away.
-import {seamless} from './nest-basins.js?v=4ccb618202d2';
-import {isStair,items} from './nest-data.js?v=4ccb618202d2';
-import {most,addItem,kindAt,storePieces,fromStore,lotOf,placed,wallHigh} from './nest-rules.js?v=4ccb618202d2';
-import {inRoom,lent} from './nest-orders.js?v=4ccb618202d2';
-import {isPrize,mayBuy,placeOf} from './nest-ladder.js?v=4ccb618202d2';
-import {carry,hangUp,headOf,onCeiling,openSpot,openTop,openWall,ridersOf,settle,spotOf,takeDown,trouble,vehicleFloor,stairFloor} from './nest-hands.js?v=4ccb618202d2';
-import * as view from './nest-view.js?v=4ccb618202d2';
-import {clearFront} from './nest-fronts.js?v=4ccb618202d2';
-import {overgrown} from './nest-ways.js?v=4ccb618202d2';
-import {extend,isRow,swing} from './nest-rows.js?v=4ccb618202d2';
+import {seamless} from './nest-basins.js?v=bed49a3d12c3';
+import {isStair,items} from './nest-data.js?v=bed49a3d12c3';
+import {most,addItem,kindAt,storePieces,fromStore,lotOf,placed,wallHigh,groundAt,storey} from './nest-rules.js?v=bed49a3d12c3';
+import {inRoom,lent} from './nest-orders.js?v=bed49a3d12c3';
+import {isPrize,mayBuy,placeOf} from './nest-ladder.js?v=bed49a3d12c3';
+import {carry,hangUp,headOf,onCeiling,openSpot,openTop,openWall,ridersOf,settle,spotOf,takeDown,trouble,vehicleFloor,stairFloor} from './nest-hands.js?v=bed49a3d12c3';
+import * as view from './nest-view.js?v=bed49a3d12c3';
+import {clearFront} from './nest-fronts.js?v=bed49a3d12c3';
+import {overgrown} from './nest-ways.js?v=bed49a3d12c3';
+import {extend,isRow,swing} from './nest-rows.js?v=bed49a3d12c3';
 
 // What changes the building around it: stairs open the floor above, a pool without a rim opens the railing.
 const reshapes=it=>isStair(it.id)||it.f>0&&seamless(it.id);
@@ -16,7 +16,7 @@ export function nestHeld(app){
  const {ui,user,tone,toast,box,find,free,room,keep,done,pay,bar,side,hint,drawer,untry}=app;
  function hold(it,isNew=false){
   if(ui.held===it)return;
-  drop();ui.held=it;ui.ghost=isNew;ui.panel='';ui.told=0;ui.open=false;ui.wasAt=spotOf(it);ui.scene.hold(it,!!trouble(ui.home,it,ui.level),ridersOf(ui.home,it));hint(isNew?'ghost':'held');glow();
+  drop();ui.held=it;ui.ghost=isNew;ui.astray=false;ui.panel='';ui.told=0;ui.open=false;ui.wasAt=spotOf(it);ui.scene.hold(it,!!trouble(ui.home,it,ui.level),ridersOf(ui.home,it));hint(isNew?'ghost':'held');glow();
   drawer();side()
  }
  function quiet(){find('.nsHint').hidden=true}
@@ -45,12 +45,44 @@ export function nestHeld(app){
   if(side){clearFront(ui.home,side);ui.scene.refresh('ground');toast('Đã dọn vườn có sẵn bên '+(side<0?'trái':'phải')+' để đặt đồ.')}
   if(!ui.ghost)done();glow();if(ui.held===it)drawer()
  }
+ // The part of the picture that no panel covers.
+ function clear(){
+  const r=find('.nsView').getBoundingClientRect(),q={x1:r.left+64,y1:r.top+112,x2:r.right-24,y2:r.bottom-24},d=find('.nsDrawer');
+  if(d.checkVisibility()){const p=d.getBoundingClientRect();if(p.width>r.width*.75)q.y2=Math.min(q.y2,p.top-60);else q.x2=Math.min(q.x2,p.left-24)}
+  // A lesson keeps its words low on the picture.
+  if(box.classList.contains('guided'))q.y2=Math.min(q.y2,r.top+r.height*.62);
+  return q.x2-q.x1>60&&q.y2-q.y1>40?q:null
+ }
+ // Where the player is looking, which is where a new piece goes.
+ function aimed(f){
+  const q=clear(),{x,z}=ui.scene.goal,at=q&&ui.scene.onFloor((q.x1+q.x2)/2,(q.y1+q.y2)/2,f),lot=lotOf(ui.level);
+  return at&&at.far<70&&Math.abs(at.x)<lot.w/2+1&&Math.abs(at.z)<lot.d/2+12?at:{x,z}
+ }
+ // The camera stays where the player left it, also for a piece that had to go behind a
+ // panel or off the picture. A button beside the picture then leads there. Only a
+ // lesson, which asks for the piece at once, goes by itself, and just as far as it must.
+ function reveal(it,go){
+  // The panel has just changed its size, and with it the middle of the picture.
+  app.layout();const q=clear();if(!q)return;
+  const y=groundAt(ui.home,it.f,it.x,it.z)+(it.y||0),p=ui.scene.screen(it.x,y,it.z),X=Math.min(q.x2,Math.max(q.x1,p.x)),Y=Math.min(q.y2,Math.max(q.y1,p.y));
+  const astray=!p.front||X!==p.x||Y!==p.y,lead=go||box.classList.contains('guided');
+  if(astray&&!lead){ui.astray=true;side();hint('astray');return}
+  if(ui.astray){ui.astray=false;side()}if(!astray)return;
+  const g=ui.scene.goal,rise=go?it.f*storey-g.y:0,mid=go||!p.front,at=ui.scene.onFloor(mid?(q.x1+q.x2)/2:X,mid?(q.y1+q.y2)/2:Y,it.f,y-rise-it.f*storey);
+  if(at&&at.far<90){g.x+=it.x-at.x;g.y+=rise;g.z+=it.z-at.z}else Object.assign(g,{x:it.x,z:it.z})
+ }
+ // A piece on trial that no longer fits once it is turned steps aside, if there is room near it.
+ function ease(it){
+  if(!ui.ghost||kindAt(it)!=='f'||isStair(it.id)||!trouble(ui.home,it,ui.level))return;
+  const was=spotOf(it);openSpot(ui.home,it,it.x,it.z,ui.level);
+  if(trouble(ui.home,it,ui.level)||Math.hypot(it.x-was.x,it.z-was.z)>7)Object.assign(it,was)
+ }
  function pick(id){
   const q=items[id],stock=(ui.state.own[id]||0)-(placed(ui.home)[id]||0),borrow=free();
   // What cannot be bought yet may still be looked at in the home.
   if(borrow?!lent(ui.ctx.job,id):stock<1&&isPrize(id)&&ui.state.own[id]){tone('error');toast('Mỗi nhà chỉ có một '+q.name.toLowerCase()+'.');return}
   if(ui.home.items.length>=room()&&(borrow||stock>0)){tone('error');toast(borrow?'Phòng này đã đầy đồ rồi.':view.fullHome(ui.level));return}
-  const f=ui.scene.view.f,{x,z}=ui.scene.goal;
+  const f=ui.scene.view.f,{x,z}=aimed(f);
   if(vehicleFloor(id,f)){tone('error');toast(vehicleFloor(id,f));return}
   if(isStair(id)){const why=stairFloor(ui.level,f);if(why){tone('error');toast(why);return}}
   const full=!!ui.held;drop(true);
@@ -65,7 +97,7 @@ export function nestHeld(app){
   if(take)take();
   // A basic piece costs nothing: it is the player's as soon as it stands.
   const given=!borrow&&stock<1&&q.free;if(given)ui.state.own[id]=(ui.state.own[id]||0)+1;
-  tone('pan:take');ui.scene.refresh('items');hold(it,!borrow&&stock<1&&!given);if(!ui.ghost)after(it)
+  tone('pan:take');ui.scene.refresh('items');hold(it,!borrow&&stock<1&&!given);if(!ui.ghost)after(it);reveal(it)
  }
  // Why the piece in hand cannot be bought yet: a home level or a collection.
  const shutBy=id=>{const at=placeOf(id);return mayBuy(id,ui.state,user)?null:at?{set:at.set.id,name:at.set.name}:{level:items[id].level}};
@@ -128,7 +160,7 @@ export function nestHeld(app){
     return
    }
   }
-  if(k==='turn'){change(o=>{o.r=(Math.round(o.r/45)*45+(isStair(o.id)?90:45))%360;if(isStair(o.id)||kindAt(o)!=='t'&&o.r%90===0)settle(ui.home,o,o.x,o.z,{lot:lotOf(ui.level)})});tone('adjust',it.r/12);drawer();return}
+  if(k==='turn'){change(o=>{o.r=(Math.round(o.r/45)*45+(isStair(o.id)?90:45))%360;if(isStair(o.id)||kindAt(o)!=='t'&&o.r%90===0)settle(ui.home,o,o.x,o.z,{lot:lotOf(ui.level)});ease(o)});tone('adjust',it.r/12);drawer();if(ui.ghost)reveal(it);return}
   if(k==='copy'){const {r,id,c,s,t,hung}=it;pick(id);if(ui.held&&ui.held!==it&&ui.held.id===id&&!isRow(it)&&items[id].kind!=='w'){change(o=>{if(hung)hangUp(ui.home,o,ui.scene.tall);else o.r=r;if(ui.ghost)Object.assign(o,{s,c,t})})}return}
   ui.panel=ui.panel===k?'':k;tone('tab',1);drawer()
  }
@@ -136,5 +168,6 @@ export function nestHeld(app){
   if(e.target.dataset.friends){app.searchFriends(e.target.value.trim());return}
   if(e.target.dataset.find){ui.query=e.target.value;find('.nsFinds').innerHTML=view.finds(app.finding())}
  });
- return {hold,drop,glow,after,pick,shutBy,buyHeld,stow,change,handTool};
+ const findHeld=()=>{if(ui.held){reveal(ui.held,true);tone('zoom')}};
+ return {hold,findHeld,drop,glow,after,pick,shutBy,buyHeld,stow,change,handTool};
 }

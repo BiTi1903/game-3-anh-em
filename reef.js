@@ -1,18 +1,18 @@
-import {serverNow} from './clock.js?v=4ccb618202d2';
-import {frameGate,habitatBudget} from './scene-surface.js?v=4ccb618202d2';
-import {present} from './frame-meter.js?v=4ccb618202d2';
-import * as T from './three.module.min.js?v=4ccb618202d2';
-import {studio,group} from './models.js?v=4ccb618202d2';
-import {rendererFor,constrained,softwareDriver,fineness} from './render.js?v=4ccb618202d2';
-import {frameBudget} from './frame-budget.js?v=4ccb618202d2';
-import {swimmer,reef,schoolModels,forgetShapes,flat} from './reef-models.js?v=4ccb618202d2';
-import {water} from './reef-water.js?v=4ccb618202d2';
-import {reefTime,prismBuild} from './reef-prism.js?v=4ccb618202d2';
-import {reefSpells} from './reef-spells.js?v=4ccb618202d2';
-import {fishGrade,level,wait,nature,filtration,hungerStage} from './aquarium.js?v=4ccb618202d2';
-import {wideScene} from './terrain-view.js?v=4ccb618202d2';
-import {habits,nextLeg,wish} from './reef-swim.js?v=4ccb618202d2';
-import {jubilee} from './jubilee.js?v=4ccb618202d2';
+import {serverNow} from './clock.js?v=bed49a3d12c3';
+import {frameGate,habitatBudget} from './scene-surface.js?v=bed49a3d12c3';
+import {present} from './frame-meter.js?v=bed49a3d12c3';
+import * as T from './three.module.min.js?v=bed49a3d12c3';
+import {studio,group} from './models.js?v=bed49a3d12c3';
+import {rendererFor,constrained,softwareDriver,fineness} from './render.js?v=bed49a3d12c3';
+import {frameBudget} from './frame-budget.js?v=bed49a3d12c3';
+import {swimmer,reef,schoolModels,forgetShapes,flat} from './reef-models.js?v=bed49a3d12c3';
+import {water} from './reef-water.js?v=bed49a3d12c3';
+import {reefTime,prismBuild} from './reef-prism.js?v=bed49a3d12c3';
+import {reefSpells} from './reef-spells.js?v=bed49a3d12c3';
+import {fishGrade,level,wait,nature,filtration,hungerStage} from './aquarium.js?v=bed49a3d12c3';
+import {wideScene} from './terrain-view.js?v=bed49a3d12c3';
+import {habits,nextLeg,wish} from './reef-swim.js?v=bed49a3d12c3';
+import {jubilee} from './jubilee.js?v=bed49a3d12c3';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function reefScene(canvas,tank,events,surfaceLease,arrivals=[]){

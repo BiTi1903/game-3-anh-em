@@ -1,12 +1,12 @@
 // The way to the islands and the tables that take over the screen, and the way back.
-import {warmWardrobe} from './wardrobe-thumbs.js?v=4ccb618202d2';
-import {lifeStatus} from './life-status.js?v=4ccb618202d2';
-import {drawIsles,islesPage} from './isles.js?v=4ccb618202d2';
-import {glyph} from './scene-ui.js?v=4ccb618202d2';
-import {updateMenu} from './site.js?v=4ccb618202d2';
-import {offline,profileKey,roomHeaders} from './profile.js?v=4ccb618202d2';
-import {serverNow} from './clock.js?v=4ccb618202d2';
-import {doorOf,featureOf,isOpen} from './journey.js?v=4ccb618202d2';
+import {warmWardrobe} from './wardrobe-thumbs.js?v=bed49a3d12c3';
+import {lifeStatus} from './life-status.js?v=bed49a3d12c3';
+import {drawIsles,islesPage} from './isles.js?v=bed49a3d12c3';
+import {glyph} from './scene-ui.js?v=bed49a3d12c3';
+import {updateMenu} from './site.js?v=bed49a3d12c3';
+import {offline,profileKey,roomHeaders} from './profile.js?v=bed49a3d12c3';
+import {serverNow} from './clock.js?v=bed49a3d12c3';
+import {doorOf,featureOf,isOpen} from './journey.js?v=bed49a3d12c3';
 
 export function lobbyIsles(app){
  const {ui,user,$,modal,closed,playerName,locked,save,esc,toast,tone,keys,audio,cloud,openMode,party,refresh,close,panel,quests,copy,modePicker}=app;
@@ -21,22 +21,22 @@ export function lobbyIsles(app){
  }
  function enterTable(kind,code){
   if(closed(kind==='pool'?'pool':'cards'))return;
-  return openSide(kind==='pool'?()=>import('./pool.js?v=4ccb618202d2'):()=>import('./card-table.js?v=4ccb618202d2'),code)
+  return openSide(kind==='pool'?()=>import('./pool.js?v=bed49a3d12c3'):()=>import('./card-table.js?v=bed49a3d12c3'),code)
  }
- const loadFarm=()=>import('./pet-farm.js?v=4ccb618202d2');
- const loadTank=()=>import('./fish.js?v=4ccb618202d2');
+ const loadFarm=()=>import('./pet-farm.js?v=bed49a3d12c3');
+ const loadTank=()=>import('./fish.js?v=bed49a3d12c3');
  // Preload code for previously visited areas only, never a renderer.
  const connectionInfo=navigator.connection;
  const warmTank=()=>loadTank().then(lib=>lib.warmSchool(user.aquarium?.fish,
   ()=>document.hidden||modal.open||ui.running||ui.busy));
  // The largest of the three. Only for somebody who has a home and can enter it.
- const warmNest=()=>import('./nest.js?v=4ccb618202d2').then(lib=>lib.warmHome(()=>document.hidden||modal.open||ui.running||ui.busy||!!ui.sideGame));
+ const warmNest=()=>import('./nest.js?v=bed49a3d12c3').then(lib=>lib.warmHome(()=>document.hidden||modal.open||ui.running||ui.busy||!!ui.sideGame));
  const allowPreload=!connectionInfo?.saveData&&!/2g/.test(connectionInfo?.effectiveType);
  if(allowPreload)$('#lobby').addEventListener('pointerdown',e=>{
   if(e.button!==0||!e.isPrimary)return;
   const action=e.target.closest('[data-act]')?.dataset.act;
   if(action==='dress')warmWardrobe(user.hero,21);
-  if(e.target.closest('#nest:not(.sealed)'))import('./nest.js?v=4ccb618202d2').catch(()=>{})
+  if(e.target.closest('#nest:not(.sealed)'))import('./nest.js?v=bed49a3d12c3').catch(()=>{})
  },{passive:true});
  // Called once the lobby is on the screen: this code is only wanted for the next door.
  function warmNext(){

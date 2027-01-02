@@ -1,9 +1,9 @@
 // The camera of Tổ Ấm. From above it is a map: the land stays under the fingers
 // that move it. The rear camera turns with the walk. In first person the
 // player looks around from eye height without orbiting the character.
-import {deeper} from './nest-fronts.js?v=4ccb618202d2';
-import {items} from './nest-data.js?v=4ccb618202d2';
-import {covers,edge,footprint,kindAt,lean,storey,wallHigh} from './nest-rules.js?v=4ccb618202d2';
+import {deeper} from './nest-fronts.js?v=bed49a3d12c3';
+import {items} from './nest-data.js?v=bed49a3d12c3';
+import {covers,edge,footprint,kindAt,lean,storey,wallHigh} from './nest-rules.js?v=bed49a3d12c3';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=(dt,rate)=>1-Math.exp(-dt*rate);
 // Part of the way to a value. The last two millimetres are taken at once: nobody sees
 // them, and as long as they last a device without a GPU draws the whole home anew.
@@ -60,18 +60,19 @@ export function nestCamera({camera,lot,ahead=()=>0,open,back,street=()=>null,afi
  function fits(across,deep){const t=Math.tan(lens(false)*Math.PI/360)*2/see.h;return Math.max(across/(t*free.w),deep/(t*free.h))}
  const overview=(k=1)=>{const l=lot();return fits(l.w+1,l.d*.85+5)*k};
  // Stand back until every given point [x,y,z] is in the free part of the picture, and
- // aim at the height that needs the least distance: a palace is taller than its lot.
+ // aim at the height that puts them in the middle of it: a palace is taller than its lot.
  function embrace(points){
   const t=Math.tan(lens(false)*Math.PI/360)/see.h,side=t*free.w*.94,up=t*free.h*.9,c=Math.cos(goal.pitch),s=Math.sin(goal.pitch),a=Math.sin(goal.yaw),b=Math.cos(goal.yaw),top=Math.max(...points.map(p=>p[1]));
   const tries=[];
-  for(let i=0;i<=24;i++){
-   const y0=top*i/24;let d=9;
-   for(const [x,y,z] of points){const dx=x-goal.x,dy=y-y0,dz=z-goal.z,out=dx*a+dz*b,near=out*c+dy*s;d=Math.max(d,near+Math.abs(dx*b-dz*a)/side,near+Math.abs(dy*c-out*s)/up)}
-   tries.push([d,y0])
+  for(let i=-12;i<=24;i++){
+   const y0=top*i/24,rows=[];let d=9;
+   for(const [x,y,z] of points){const dx=x-goal.x,dy=y-y0,dz=z-goal.z,out=dx*a+dz*b,near=out*c+dy*s;d=Math.max(d,near+Math.abs(dx*b-dz*a)/side,near+Math.abs(dy*c-out*s)/up);rows.push([dy*c-out*s,near])}
+   tries.push([d,y0,rows])
   }
-  // A tall narrow screen leaves room above and below: stay in the middle of it.
-  const least=Math.min(...tries.map(q=>q[0]))*1.01,good=tries.filter(q=>q[0]<=least);
-  goal.y=(good[0][1]+good.at(-1)[1])/2;goal.dist=vast=least;aloft=true
+  // A tall narrow screen leaves room above and below: as much of it over the roof as under the ground.
+  const off=([d,,rows])=>{const at=rows.map(([v,near])=>v/(d-near));return Math.abs(Math.max(...at)+Math.min(...at))};
+  const [dist,y]=tries.reduce((a,b)=>off(b)<off(a)?b:a);
+  goal.y=y;goal.dist=vast=dist;aloft=true
  }
  // Keep the editing limits on the player's plot. While walking, let the whole
  // street fit at any bearing, with room above the roofs and in front of the lens.

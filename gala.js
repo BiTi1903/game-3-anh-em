@@ -1,6 +1,6 @@
-import {legends} from './legends.js?v=4ccb618202d2';
-import {moonFashion} from './moon-fashion.js?v=4ccb618202d2';
-import {atelier} from './atelier.js?v=4ccb618202d2';
+import {legends} from './legends.js?v=bed49a3d12c3';
+import {moonFashion} from './moon-fashion.js?v=bed49a3d12c3';
+import {atelier} from './atelier.js?v=bed49a3d12c3';
 
 const {PI,sin,cos}=Math;
 const sides=[-1,1],pearl=0xfff8e7;
@@ -66,7 +66,8 @@ export function gala(index,slot,body,head,limbs,kit,motion){
    const r=[.487,.506,.414,.477][cut],y=[.081,.119,.204,.148][cut];
    const fabric=embroidered();
    tailor.skirt(body,fabric,edge,.543,y,r,12);
-   if(cut===1||cut===3)tailor.skirt(body,cut===1?gem:pearl,edge,.547,y+.204,r-.034,10);
+   // The same folds as the skirt below and wide enough to lie over it, or it shows through.
+   if(cut===1||cut===3)tailor.skirt(body,cut===1?gem:pearl,edge,.555,y+.204,r+.006,12);
    for(let i=0;i<12;i++){
     const a=i*PI/6,p=group(body,(r+.004)*sin(a),y+.049,(r*.9+.005)*cos(a));
     p.rotation.y=a;

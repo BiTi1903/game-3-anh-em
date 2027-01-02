@@ -1,4 +1,4 @@
-import {numbers,table} from './numbers.js?v=4ccb618202d2';
+import {numbers,table} from './numbers.js?v=bed49a3d12c3';
 // The ways a player lays over the lawn of Tổ Ấm: which surfaces there are, the squares
 // of half a metre a finger covers, and how a plan keeps them. No drawing here.
 // `edge` runs along both sides: blocks, rails or loose things, `trim` is what grows or

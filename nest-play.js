@@ -1,16 +1,16 @@
-import * as T from './three.module.min.js?v=4ccb618202d2';
-import {items,rideSpeed,poolside,flight} from './nest-data.js?v=4ccb618202d2';
-import {footprint,kindAt} from './nest-rules.js?v=4ccb618202d2';
-import {kit} from './nest-kit.js?v=4ccb618202d2';
-import {passengers,available} from './nest-seats.js?v=4ccb618202d2';
-import {stir} from './nest-motion.js?v=4ccb618202d2';
-import {spells} from './nest-spells.js?v=4ccb618202d2';
-import {chores} from './nest-chores.js?v=4ccb618202d2';
-import {handOver} from './nest-props.js?v=4ccb618202d2';
-import {basins,canSwim,keepIn,leapOf,reachOf,swim} from './nest-basins.js?v=4ccb618202d2';
-import {inside} from './nest-tops.js?v=4ccb618202d2';
-import {gestures,kneeling,labour,station,stepOf,stepUnder,support} from './nest-work.js?v=4ccb618202d2';
-import {openAt,opening,openings} from './nest-open.js?v=4ccb618202d2';
+import * as T from './three.module.min.js?v=bed49a3d12c3';
+import {items,rideSpeed,poolside,flight} from './nest-data.js?v=bed49a3d12c3';
+import {footprint,kindAt} from './nest-rules.js?v=bed49a3d12c3';
+import {kit} from './nest-kit.js?v=bed49a3d12c3';
+import {passengers,available} from './nest-seats.js?v=bed49a3d12c3';
+import {stir} from './nest-motion.js?v=bed49a3d12c3';
+import {spells} from './nest-spells.js?v=bed49a3d12c3';
+import {chores} from './nest-chores.js?v=bed49a3d12c3';
+import {handOver} from './nest-props.js?v=bed49a3d12c3';
+import {basins,canSwim,keepIn,leapOf,reachOf,swim} from './nest-basins.js?v=bed49a3d12c3';
+import {inside} from './nest-tops.js?v=bed49a3d12c3';
+import {gestures,kneeling,labour,station,stepOf,stepUnder,support} from './nest-work.js?v=bed49a3d12c3';
+import {openAt,opening,openings} from './nest-open.js?v=bed49a3d12c3';
 // Using what stands in the yard: driving, flying, swinging, sliding, swimming.
 // nest-scene.js asks for one frame at a time and nest.js decides what a tap means.
 const pi=Math.PI,tau=pi*2,turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));

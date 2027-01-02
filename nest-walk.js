@@ -1,9 +1,9 @@
-import {isStair,items} from './nest-data.js?v=4ccb618202d2';
-import {gates} from './nest-special.js?v=4ccb618202d2';
-import {deeper,footing,planted,frontsOf} from './nest-fronts.js?v=4ccb618202d2';
-import {blocked,front,ring,standAt} from './nest-galas.js?v=4ccb618202d2';
-import {themeOf} from './nest-ways.js?v=4ccb618202d2';
-import {lotOf,risen,cell,isDoor,footprint,covers,holesOf,stairStep,storey,groundAt,kindAt} from './nest-rules.js?v=4ccb618202d2';
+import {isStair,items} from './nest-data.js?v=bed49a3d12c3';
+import {gates} from './nest-special.js?v=bed49a3d12c3';
+import {deeper,footing,planted,frontsOf} from './nest-fronts.js?v=bed49a3d12c3';
+import {blocked,front,ring,standAt} from './nest-galas.js?v=bed49a3d12c3';
+import {themeOf} from './nest-ways.js?v=bed49a3d12c3';
+import {lotOf,risen,cell,isDoor,footprint,covers,holesOf,stairStep,storey,groundAt,kindAt} from './nest-rules.js?v=bed49a3d12c3';
 // Where feet can go. Each metre is four steps wide; stairs join the floors.
 const Q=4,rim=1.4;
 // Where somebody stands who comes from outside: between the posts of the jetty, just

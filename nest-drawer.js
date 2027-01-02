@@ -1,10 +1,10 @@
 // The panel for work in the home: the shelves of the shop, the tools of the builder and the paints.
-import {items,levels,levelForFloor} from './nest-data.js?v=4ccb618202d2';
-import {lotOf} from './nest-rules.js?v=4ccb618202d2';
-import {ladders} from './nest-ladder.js?v=4ccb618202d2';
-import * as view from './nest-view.js?v=4ccb618202d2';
-import {icon,money} from './nest-view.js?v=4ccb618202d2';
-import {kindOf,units} from './nest-price.js?v=4ccb618202d2';
+import {items,levels,levelForFloor} from './nest-data.js?v=bed49a3d12c3';
+import {lotOf} from './nest-rules.js?v=bed49a3d12c3';
+import {ladders} from './nest-ladder.js?v=bed49a3d12c3';
+import * as view from './nest-view.js?v=bed49a3d12c3';
+import {icon,money} from './nest-view.js?v=bed49a3d12c3';
+import {kindOf,units} from './nest-price.js?v=bed49a3d12c3';
 
 const tools=[['room','Phòng'],['deck','Sân thượng'],['join','Nối'],['wall','Tường'],['door','Cửa'],['tile','Nền'],['roof','Mái'],['ground','Đất'],['path','Lối đi'],['erase','Xóa']];
 export function nestDrawer(app){
@@ -19,7 +19,7 @@ export function nestDrawer(app){
   else if(ui.mode==='deco'&&ui.held){kind='held';const plus=gain(),next=mine()&&levels[ui.level];html=view.inspector(ui.held,{...s,ghost:ui.ghost,shut:ui.ghost?app.shutBy(ui.held.id):null,effects:ui.ghost?effects():[],part:ui.panel,room:room()-ui.home.items.length+1,gain:plus,short:next?Math.max(0,next.need-ui.score.total-plus):-1,stock:(ui.state.own[ui.held.id]||0)-(s.placed[ui.held.id]||0),told:ui.told===ui.held.n?icon('check')+'Đã mua · còn '+money(items[ui.held.id].gems?user.gems:user.coins)+' '+units[kindOf(items[ui.held.id])]:''})}
   else if(ui.mode==='deco'){
    kind='deco:'+ui.tab;const all=view.listOf(ui.tab,{...s,job:ui.ctx.job,ask:ui.ask});
-   html=view.tabRow(ui.tabs,ui.tab,'Loại đồ',rareNow()?'bau':'',mine()?view.newTabs(ui.tabs,s):[])+list(kind,ui.tab==='bau'?view.treasury(ladders(ui.state,user),ui.state):isShelf(ui.tab)||ui.tab==='xe'?view.fineShelf(all,{...s,coin:ui.coin}):all.length?view.shelf(ui.tab,all,s):'<p class="nsNote">'+(ui.tab==='kho'?'Kho đang trống. Đồ mua thêm, đồ được tặng và đồ bạn cất đi sẽ nằm ở đây.':'Chưa có món nào.')+'</p>')
+   html=view.tabRow(ui.tabs,ui.tab,'Loại đồ',rareNow()?'bau':'',mine()?view.newTabs(ui.tabs,s):[],ui.tall)+list(kind,ui.tab==='bau'?view.treasury(ladders(ui.state,user),ui.state):isShelf(ui.tab)||ui.tab==='xe'?view.fineShelf(all,{...s,coin:ui.coin}):all.length?view.shelf(ui.tab,all,s):'<p class="nsNote">'+(ui.tab==='kho'?'Kho đang trống. Đồ mua thêm, đồ được tặng và đồ bạn cất đi sẽ nằm ở đây.':'Chưa có món nào.')+'</p>')
   }else if(ui.mode==='build'){
    const tool=ui.tool,chosen=ui.want||{door:ui.skin.o,roof:'r'+ui.home.roof[0],ground:'g'+ui.home.ground}[tool];
    kind='build:'+tool;
@@ -52,7 +52,7 @@ export function nestDrawer(app){
    const k=ui.tab==='f'?'f':'w';kind='paint:'+k;
    html=view.paintTabs(k,scope[k],mine()&&ui.state)+list(kind,view.swatches(k,{...s,left:app.left,chosen:ui.skin[k]}))+view.buyBar(ui.state,ui.skin[k],user,free(),ui.trial,app.short(ui.skin[k]))
   }
-  el.hidden=!html;fill(el,html);box.dataset.open=kind.split(':')[0];layout()
+  el.hidden=!html;fill(el,html);box.classList.toggle('nsTaller',ui.tall&&kind.startsWith('deco:'));box.dataset.open=kind.split(':')[0];layout()
  }
  // Keep the staircase tab visible on a phone once the house has an upper floor.
  const shelve=()=>{

@@ -1,9 +1,9 @@
 // The school page: the strip of fish, the chosen one and the spare tank.
-import {serverNow} from './clock.js?v=4ccb618202d2';
-import {amount,withIcons} from './resources.js?v=4ccb618202d2';
-import {portrait,progression} from './fish-guide.js?v=4ccb618202d2';
-import {canSell,fishLimit,fishUpgrade,fullLeft,hungerStage,level,schoolMatches,sellPrice} from './aquarium.js?v=4ccb618202d2';
-import {btn,byFish,dishMark,fishName,fishTitle,longTime,row} from './fish-words.js?v=4ccb618202d2';
+import {serverNow} from './clock.js?v=bed49a3d12c3';
+import {amount,withIcons} from './resources.js?v=bed49a3d12c3';
+import {portrait,progression} from './fish-guide.js?v=bed49a3d12c3';
+import {canSell,fishLimit,fishUpgrade,fullLeft,hungerStage,level,schoolMatches,sellPrice} from './aquarium.js?v=bed49a3d12c3';
+import {btn,byFish,dishMark,fishName,fishTitle,longTime,row} from './fish-words.js?v=bed49a3d12c3';
 
 export function fishSchool(app){
  const {ui,user,tank,book,images,busy,anyFood,levelLock,free}=app;

@@ -1,13 +1,13 @@
-import * as T from './three.module.min.js?v=4ccb618202d2';
-import {kit} from './nest-kit.js?v=4ccb618202d2';
-import {pack} from './beast-pack.js?v=4ccb618202d2';
-import {jellies as school,rays} from './nest-drifters.js?v=4ccb618202d2';
-import {dolphins} from './nest-dolphins.js?v=4ccb618202d2';
-import {rift} from './nest-rift.js?v=4ccb618202d2';
-import {serverNow} from './clock.js?v=4ccb618202d2';
-import {angels} from './nest-angels.js?v=4ccb618202d2';
-import {chance} from './nest-weather.js?v=4ccb618202d2';
-import {depthAt,foreOf,steady} from './nest-flyway.js?v=4ccb618202d2';
+import * as T from './three.module.min.js?v=bed49a3d12c3';
+import {kit} from './nest-kit.js?v=bed49a3d12c3';
+import {pack} from './beast-pack.js?v=bed49a3d12c3';
+import {jellies as school,rays} from './nest-drifters.js?v=bed49a3d12c3';
+import {dolphins} from './nest-dolphins.js?v=bed49a3d12c3';
+import {rift} from './nest-rift.js?v=bed49a3d12c3';
+import {serverNow} from './clock.js?v=bed49a3d12c3';
+import {angels} from './nest-angels.js?v=bed49a3d12c3';
+import {chance} from './nest-weather.js?v=bed49a3d12c3';
+import {depthAt,foreOf,steady} from './nest-flyway.js?v=bed49a3d12c3';
 // Sky swimmers drift well beyond the lots. The clock and origin are shared
 // with the river, independent of the viewer's camera.
 const tau=Math.PI*2,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
@@ -86,7 +86,7 @@ export function seatOf(id,[x,y,clear],now){
 // drawing, by default whatever the camera has in its picture.
 export function marvels({group,low,cpu,models=false,homes,anchor,camera,clock=serverNow,sees=null}){
  const root=new T.Group();root.visible=false;group.add(root);
- const time={value:0},night={value:0},day={value:0},glow={value:0},glowing=o=>{const m=new T.MeshLambertMaterial({vertexColors:true,...o});if(!cpu)m.onBeforeCompile=s=>{s.uniforms.uGlow=glow;s.uniforms.uDim=night;s.vertexShader='attribute vec3 surf;varying float vLamp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLamp=surf.z;');s.fragmentShader='uniform float uGlow,uDim;varying float vLamp;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*(clamp(vLamp,0.,1.)*uGlow+vec3(.13,.16,.3)*uDim);')};return m};
+ const time={value:0},night={value:0},day={value:0},glow={value:0},veil={value:1},glowing=o=>{const m=new T.MeshLambertMaterial({vertexColors:true,...o});if(!cpu)m.onBeforeCompile=s=>{s.uniforms.uGlow=glow;s.uniforms.uDim=night;s.vertexShader='attribute vec3 surf;varying float vLamp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLamp=surf.z;');s.fragmentShader='uniform float uGlow,uDim;varying float vLamp;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*(clamp(vLamp,0.,1.)*uGlow+vec3(.13,.16,.3)*uDim);')};return m};
  const add=(o,order=0)=>{o.raycast=()=>{};o.renderOrder=order;o.visible=false;root.add(o);return o};
  const shaded=(vertexShader,fragmentShader,o={})=>new T.ShaderMaterial({transparent:true,fog:false,toneMapped:false,vertexColors:true,vertexShader,fragmentShader,uniforms:{uTime:time,uNight:night},...o});
  const M=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),p=new T.Vector3(),s=new T.Vector3(),sight=new T.Frustum(),lens=new T.Matrix4(),ball=new T.Sphere(),z=new Map();
@@ -106,7 +106,7 @@ export function marvels({group,low,cpu,models=false,homes,anchor,camera,clock=se
    }
   }
   if(!cpu){
-   gate=add(rift({low,time,night}));yield;
+   gate=add(rift({low,time,night,seen:veil}));yield;
    bloom=school({low,time});jellies=bloom.shapes.map((g,i)=>{const o=herd(g,bloom.coats[i],many);o.renderOrder=3-i;return o});yield;
    shards=herd(shard(low),shaded(shardV,shardF,{side:T.DoubleSide}),low?7:12);yield;
    birds=angels({low,time,night,add,within:(at,r)=>within(at,r)});birds.make();yield
@@ -160,7 +160,7 @@ export function marvels({group,low,cpu,models=false,homes,anchor,camera,clock=se
    const want=anchor(),k=at===null||Math.abs(want-at)>200?1:1-Math.exp(-dt*.5);at=k===1?want:at+(want-at)*k;
    // Large numbers are coarse on the graphics chip and make waves stutter: it counts from now.
    camera.updateMatrixWorld();sight.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
-   secs=tick(dt)/1000;const T0=secs%36000;first??=secs;if(z.size>240)z.clear();time.value=secs-first;drift*=Math.exp(-dt*.3);night.value=dim;day.value=1-dim;glow.value=.25+1.1*dim;
+   secs=tick(dt)/1000;const T0=secs%36000;first??=secs;if(z.size>240)z.clear();time.value=secs-first;drift*=Math.exp(-dt*.3);night.value=dim;day.value=1-dim;glow.value=.25+1.1*dim;veil.value=(.16+.36*light)*(1-dim)+(.5+.5*dark)*dim;
    // The gate does not follow the others: neither who is here nor what is built next door
    // moves it. Over a bridge it stays where it was, until it is left far behind.
    if(gate){

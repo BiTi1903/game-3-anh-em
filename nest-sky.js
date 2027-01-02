@@ -1,20 +1,20 @@
-import * as T from './three.module.min.js?v=4ccb618202d2';
-import {hours,lamps,outside,surroundings} from './nest-paint.js?v=4ccb618202d2';
-import {glare} from './nest-motion.js?v=4ccb618202d2';
-import {kit} from './nest-kit.js?v=4ccb618202d2';
-import {items} from './nest-data.js?v=4ccb618202d2';
-import {cell,storey} from './nest-rules.js?v=4ccb618202d2';
-import {serverNow} from './clock.js?v=4ccb618202d2';
-import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=4ccb618202d2';
-import {halfTime,timedBy} from './nest-flyway.js?v=4ccb618202d2';
-import {orbs} from './nest-orbs.js?v=4ccb618202d2';
-import {signOn,signTour,spread} from './nest-signs.js?v=4ccb618202d2';
-import {cloudField} from './nest-clouds.js?v=4ccb618202d2';
-import {beasts} from './nest-beasts.js?v=4ccb618202d2';
-import {river} from './nest-river.js?v=4ccb618202d2';
-import {marvels} from './nest-marvels.js?v=4ccb618202d2';
-import {veil} from './nest-veil.js?v=4ccb618202d2';
-import {isDark} from './nest-dusk.js?v=4ccb618202d2';
+import * as T from './three.module.min.js?v=bed49a3d12c3';
+import {hours,lamps,outside,surroundings} from './nest-paint.js?v=bed49a3d12c3';
+import {glare} from './nest-motion.js?v=bed49a3d12c3';
+import {kit} from './nest-kit.js?v=bed49a3d12c3';
+import {items} from './nest-data.js?v=bed49a3d12c3';
+import {cell,storey} from './nest-rules.js?v=bed49a3d12c3';
+import {serverNow} from './clock.js?v=bed49a3d12c3';
+import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=bed49a3d12c3';
+import {halfTime,timedBy} from './nest-flyway.js?v=bed49a3d12c3';
+import {orbs} from './nest-orbs.js?v=bed49a3d12c3';
+import {signOn,signTour,spread} from './nest-signs.js?v=bed49a3d12c3';
+import {cloudField} from './nest-clouds.js?v=bed49a3d12c3';
+import {beasts} from './nest-beasts.js?v=bed49a3d12c3';
+import {river} from './nest-river.js?v=bed49a3d12c3';
+import {marvels} from './nest-marvels.js?v=bed49a3d12c3';
+import {veil} from './nest-veil.js?v=bed49a3d12c3';
+import {isDark} from './nest-dusk.js?v=bed49a3d12c3';
 // Sun, moon, clouds, rain, snow and fog around a home. nest-weather.js says
 // what the sky is like; this file turns it into light and draws what falls.
 const mix=(a,b,u)=>a+(b-a)*u,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
@@ -350,7 +350,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
     const face=bodies.facing;m.scale.setScalar(u.s*(face?1-.999*soft(clamp((v.copy(m.position).sub(camera.position).normalize().dot(face)-.955)/.03)):1))}
    if(!now)return;
    const scale=cpu?600:tall*camera.projectionMatrix.elements[5];
-   if(!cpu||t-seenAt>.05){seenAt=t;bodies.update(now,{t,dt,camera,px:cpu?1:renderer.getPixelRatio(),still:!!quiet?.matches,open,season:was.season,scale,lots:[{x:0,z:0,...lot()},...isles]})}
+   if(!cpu||t-seenAt>.05){seenAt=t;bodies.update(now,{t,dt,camera,px:cpu?1:renderer.getPixelRatio(),still:!!quiet?.matches,open,sign:zodiac.id>=0,season:was.season,scale,lots:[{x:0,z:0,...lot()},...isles]})}
    // The aurora wanders over roofs and lawn, too.
    if(!cpu&&bodies.glow){const k=open?.34*now.aurora*now.night*clamp(1.1-now.grey):0;sky.color.setHex(now.over).lerp(a.copy(bodies.glow).multiplyScalar(.8),k)}
    // The bow is on the horizon opposite the sun, independent of walking or orbiting.

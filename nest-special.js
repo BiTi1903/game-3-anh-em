@@ -50,12 +50,12 @@ zlive|Tranh biển sống động|2|.12|1.4|7800||114|5|w|art,light|u.85,l.7
 zcrane|Đèn hạc ngậm ngọc|.9|1|2.1|8800||122|6|f|light,pet,art|l1.55
 zveil|Vách thác ánh sáng|2.2|.56|2.4|9800||128|6|f|water,light,art|l1.2
 zpetal|Sofa cánh hồng|2.6|1.2|1.35|12500||150|6|f|seat,sofa,flower|q.46
-zonyx|Quầy nước đá ngọc|2.6|1.7|2.4|13500||157|7|f|food,table,light|l1.2
-zbanquet|Bàn tiệc pha lê|2.4|2|1.2|17000||180|8|f|table,seat,light,food|q.48,l1.1
+zonyx|Quầy nước đá ngọc|2.6|1.7|2.4|13500||157|11|f|food,table,light|l1.2
+zbanquet|Bàn tiệc pha lê|2.4|2|1.2|17000||180|10|f|table,seat,light,food|q.48,l1.1
 zlotustub|Bồn tắm hoa sen pha lê|2|2|1.2||300|155|7|f|bath,flower,light|l.6
-zjelly|Cột bể sứa dạ quang|1.1|1.1|2.6||330|163|7|f|pet,water,light|l1.3
-ztome|Thư viện cây cổ thụ|2.5|.9|2.9||360|172|7|f|store,book,plant,light|l1.7
-zcosmos|Đèn chùm thiên hà|2|2|1.5||420|190|8|c|light,art|l.8
+zjelly|Cột bể sứa dạ quang|1.1|1.1|2.6||330|163|12|f|pet,water,light|l1.3
+ztome|Thư viện cây cổ thụ|2.5|.9|2.9||360|172|14|f|store,book,plant,light|l1.7
+zcosmos|Đèn chùm thiên hà|2|2|1.5||420|190|15|c|light,art|l.8
 zswanbed|Giường thiên nga hoàng gia|2.3|2.7|2.2||460|200|9|f|bed,light|b.6,l1`},
  {id:'canh',name:'Cảnh ngoài trời',style:'mong',icon:'ground',rows:`
 yrock|Đá tảng phủ rêu|1.1|.9|.7|110||7|1|f|plant|
@@ -90,8 +90,8 @@ ydeer|Nai ánh sao|1.2|1.7|2.1||180|106|5|f|pet,art,light|l1.2
 yswan|Hồ thiên nga|3.6|2.8|1||200|114|5|f|water,pet,flower|a
 yfall|Thác cá chép|3.4|2.6|2.7||220|122|6|f|water,pet,plant|a
 yfount|Đài phun pha lê|2.6|2.6|2.7||240|130|7|f|water,light|l1.2 a
-ytree|Cây đèn lồng cổ thụ|3|3|3.8||260|138|7|f|plant,light|l2
-yisle|Đảo bay tí hon|2.4|2.4|3.6||300|155|8|f|art,plant,water,light|l1.8
+ytree|Cây đèn lồng cổ thụ|3|3|3.8||260|138|15|f|plant,light|l2
+yisle|Đảo bay tí hon|2.4|2.4|3.6||300|155|11|f|art,plant,water,light|l1.8
 yjewel|Đèn lối đi pha lê|.5|.5|.95|320||15|2|f|light|l.7
 ytorch|Đuốc lửa vàng|.56|.56|1.85|680||25|3|f|light,fire|l1.5
 ymoons|Đèn cầu trăng|1.5|1.2|.95|1200||37|4|f|light,art|l.5
@@ -100,7 +100,7 @@ yfirepit|Bếp lửa sân vườn|3|3|.85|2900||67|5|f|fire,seat,light|q.42,l.5
 ytunnel|Đường hầm hoa đèn|2.7|3.2|2.7|3600||76|6|f|flower,light|l1.8
 ydandel|Bồ công anh khổng lồ|2.1|2.1|3||115|80|4|f|plant,light|l2
 yjets|Đài nhạc nước|3|3|2.3||250|134|7|f|water,light,music|l.6 a
-ydome|Vòm kính ngắm sao|3|3|2.4||290|150|7|f|seat,light,art|q.46,l1.5
+ydome|Vòm kính ngắm sao|3|3|2.4||290|150|14|f|seat,light,art|q.46,l1.5
 yloft|Chòi kính đèn sao|3.2|2.6|2.5|4600||88|4|f|seat,light,flower|q.5,l1.6
 yspark|Tháp ly cầu vồng|1.1|1.1|2|3800||78|4|f|food,light|l1.2
 ycine|Rạp phim trên mái|3.4|3|2.6|6200||104|5|f|seat,play,light|q.46,l1.2
@@ -110,11 +110,11 @@ yglow|Hàng rào pha lê cực quang|1|.2|1.15|900||30|4|f|light|l1
 yorb|Đèn đường ngân hà|1.1|1.1|3|8200||118|5|f|light,art|l2.3
 ywings|Đèn cánh thiên thần|2|.8|2.7|9600||127|6|f|light,art|l1.5
 ykois|Đèn cá chép hóa rồng|2.7|2|2.4|11000||137|6|f|light,water,pet,fest|l1.6
-yclock|Tháp đồng hồ ánh trăng|1.9|1.9|4.5|14000||160|7|f|light,art|l2.8
-yphgate|Cổng song phượng|3.6|1.1|3.4|16000||172|8|f|light,flower,pet|l2.2
-yboat|Thuyền hoa đăng|3.4|2|2.55||340|166|7|f|water,seat,light|q.5,l1.3
-yprism|Cây pha lê bảy sắc|2.7|2.7|3.6||380|178|8|f|plant,light,art|l2.4
-yunicorn|Đài phun kỳ lân|2.7|2.7|3||420|190|8|f|water,pet,light|l1.4
+yclock|Tháp đồng hồ ánh trăng|1.9|1.9|4.5|14000||160|12|f|light,art|l2.8
+yphgate|Cổng song phượng|3.6|1.1|3.4|16000||172|9|f|light,flower,pet|l2.2
+yboat|Thuyền hoa đăng|3.4|2|2.55||340|166|13|f|water,seat,light|q.5,l1.3
+yprism|Cây pha lê bảy sắc|2.7|2.7|3.6||380|178|9|f|plant,light,art|l2.4
+yunicorn|Đài phun kỳ lân|2.7|2.7|3||420|190|13|f|water,pet,light|l1.4
 yorangery|Nhà kính pha lê|3.4|2.8|3.2||450|198|9|f|plant,flower,light|l1.7`},
  {id:'nhac',name:'Nhạc cụ',style:'dieu',icon:'music',rows:`
 mxylo|Mộc cầm cầu vồng|1.6|.7|.85|480||20|1|f|music|
@@ -144,7 +144,7 @@ wbar|Quầy nước ép|2.1|1.4|2.7|2300||59|4|f|food,table|
 wcabana|Giường mây bên hồ|2.3|2.2|2.4|2700||64|5|f|seat|b.46
 wsky|Hồ vô cực chân trời|5.8|4|1.3|9800||128|4|f|water,play|l.6
 wmoon|Hồ trăng vô cực|5.6|5.2|2.9||460|200|6|f|water,play,light|l.6
-wroyal|Hồ rồng vàng vô cực|6.6|4.6|2.4|18000||186|8|f|water,play,art|l.6
+wroyal|Hồ rồng vàng vô cực|6.6|4.6|2.4|18000||186|10|f|water,play,art|l.6
 wneon|Hồ neon vô cực|6|4|2.7||620|226|9|f|water,play,light|l.6`}
 ];
 // Arches: how much of their width is open to walk through.

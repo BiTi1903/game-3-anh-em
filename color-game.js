@@ -1,7 +1,8 @@
-import {numbers} from './numbers.js?v=4ccb618202d2';
-import {colorReward} from './battle-rewards.js?v=4ccb618202d2';
-import {money,decimal,seconds} from './format.js?v=4ccb618202d2';
-import {ic,wayOut} from './art.js?v=4ccb618202d2';
+import {numbers} from './numbers.js?v=bed49a3d12c3';
+import {colorReward} from './battle-rewards.js?v=bed49a3d12c3';
+import {money,decimal,seconds} from './format.js?v=bed49a3d12c3';
+import {ic,wayOut} from './art.js?v=bed49a3d12c3';
+import {glyph} from './scene-ui.js?v=bed49a3d12c3';
 
 const rule=numbers('games.color',{area:'games',title:'Tìm màu'},{
  first:[13,'Thời gian gốc của 9 màn đầu',{time:'s',min:1,step:.1,max:600}],step:[.8,'Mỗi màn đầu bớt',{time:'s',step:.01,max:60}],
@@ -34,7 +35,7 @@ export function bootColor({user,save,toast,tone,onBack}){
  // The clock stands still while a card lies over the tiles.
  function card(title,body){
   const ov=root.querySelector('.hueOverlay');
-  ov.innerHTML='<div class="gameWindow" role="dialog" aria-labelledby="hueCardTitle"><div class="modal-head"><h2 id="hueCardTitle">'+title+'</h2></div><div class="body cardForm">'+body+'</div></div>';
+  ov.innerHTML='<div class="gameWindow" role="dialog" aria-labelledby="hueCardTitle"><div class="modal-head"><h2 id="hueCardTitle">'+title+'</h2><button type="button" class="exit" data-hue="exit" aria-label="Về sảnh">'+glyph('close')+'</button></div><div class="body cardForm">'+body+'</div></div>';
   ov.hidden=false;root.querySelector('.colorGrid').inert=true
  }
  const key=(k,label,look)=>'<button type="button" class="'+look+'" data-hue="'+k+'">'+label+'</button>';

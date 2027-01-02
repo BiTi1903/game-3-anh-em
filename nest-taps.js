@@ -1,15 +1,15 @@
 // Every button of Tổ Ấm by its data attribute.
-import {glassWall,items,levels,portals,bridges} from './nest-data.js?v=4ccb618202d2';
-import {galas} from './nest-galas.js?v=4ccb618202d2';
-import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=4ccb618202d2';
-import {judge} from './nest-orders.js?v=4ccb618202d2';
-import * as view from './nest-view.js?v=4ccb618202d2';
-import {kindOf,lacks} from './nest-price.js?v=4ccb618202d2';
-import {site} from './site.js?v=4ccb618202d2';
-import {cover} from './nest-loading.js?v=4ccb618202d2';
-import {isShare,mostAllowed,shares} from './nest-share.js?v=4ccb618202d2';
-import {knownFriends} from './known-friends.js?v=4ccb618202d2';
-import {modes,views} from './nest-page.js?v=4ccb618202d2';
+import {glassWall,items,levels,portals,bridges} from './nest-data.js?v=bed49a3d12c3';
+import {galas} from './nest-galas.js?v=bed49a3d12c3';
+import {bySquare,gainSkin,hasSkin,nestState,packs,saveName,shineCost} from './nest-rules.js?v=bed49a3d12c3';
+import {judge} from './nest-orders.js?v=bed49a3d12c3';
+import * as view from './nest-view.js?v=bed49a3d12c3';
+import {kindOf,lacks} from './nest-price.js?v=bed49a3d12c3';
+import {site} from './site.js?v=bed49a3d12c3';
+import {cover} from './nest-loading.js?v=bed49a3d12c3';
+import {isShare,mostAllowed,shares} from './nest-share.js?v=bed49a3d12c3';
+import {knownFriends} from './known-friends.js?v=bed49a3d12c3';
+import {modes,views} from './nest-page.js?v=bed49a3d12c3';
 
 export function nestTaps(app){
  const {
@@ -72,6 +72,7 @@ export function nestTaps(app){
    // On a walk the whole house comes into the picture at once, not a corner of its roof.
    if(on&&ui.mode==='walk'&&!ui.scene.chase)fit();if(ui.mode!=='walk')ui.scene.grid(ui.mode==='build'&&!ui.scene.view.out);tone('tab',3);side()},
   swing(){ui.scene.goal.yaw+=Math.PI/2;tone('zoom')},top(){const up=ui.scene.goal.pitch>1.4;ui.scene.goal.pitch=up?.86:1.5;tone('zoom');setTimeout(side,30)},
+  findHeld(){app.findHeld()},
   locate(){const {scene}=ui;if(scene.view.out)fit();else if(scene.close)scene.frameAll({k:1,pitch:.75});else scene.locate();ui.close=scene.close;side();tone('zoom')},
   peek(){find('.nsEyes').hidden=true;actions.cam(null,'first')},
   unpeek(){find('.nsEyes').hidden=true;ui.unpeeked=true;tone('close')},
@@ -89,6 +90,7 @@ export function nestTaps(app){
   },
   follow(){ui.follow=true;ui.samples=false;tone('tab',1);drawer()},
   review:app.review,endReview(){app.closeReview();tone('close');drawer()},nextFlaw:app.nextFlaw,fixFlaw:app.fixFlaw,fixAll:app.fixAll,passFlaw:app.passFlaw,
+  tall(){ui.tall=!ui.tall;tone('more');drawer()},
   samples(){ui.samples=!ui.samples;tone('more');drawer()},
   views(){ui.open=!ui.open;tone('more');side()},endErase(){ui.tool='room';tone('back');drawer()},shelves(){ui.query=ui.sieve='';openSheet('catalogue');tone('more')},
   replay(b){shut();ui.guide.start(free()?'job':'home',true,b.dataset.part);easy()},
