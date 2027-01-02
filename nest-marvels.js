@@ -1,13 +1,13 @@
-import * as T from './three.module.min.js?v=efd8852fa77c';
-import {kit} from './nest-kit.js?v=efd8852fa77c';
-import {pack} from './beast-pack.js?v=efd8852fa77c';
-import {jellies as school,rays} from './nest-drifters.js?v=efd8852fa77c';
-import {dolphins} from './nest-dolphins.js?v=efd8852fa77c';
-import {rift} from './nest-rift.js?v=efd8852fa77c';
-import {serverNow} from './clock.js?v=efd8852fa77c';
-import {angels} from './nest-angels.js?v=efd8852fa77c';
-import {chance} from './nest-weather.js?v=efd8852fa77c';
-import {depthAt,foreOf,steady} from './nest-flyway.js?v=efd8852fa77c';
+import * as T from './three.module.min.js?v=ee231cc7d56b';
+import {kit} from './nest-kit.js?v=ee231cc7d56b';
+import {pack} from './beast-pack.js?v=ee231cc7d56b';
+import {jellies as school,rays} from './nest-drifters.js?v=ee231cc7d56b';
+import {dolphins} from './nest-dolphins.js?v=ee231cc7d56b';
+import {rift} from './nest-rift.js?v=ee231cc7d56b';
+import {serverNow} from './clock.js?v=ee231cc7d56b';
+import {angels} from './nest-angels.js?v=ee231cc7d56b';
+import {chance} from './nest-weather.js?v=ee231cc7d56b';
+import {depthAt,foreOf,steady} from './nest-flyway.js?v=ee231cc7d56b';
 // Sky swimmers drift well beyond the lots. The clock and origin are shared
 // with the river, independent of the viewer's camera.
 const tau=Math.PI*2,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
@@ -91,7 +91,7 @@ export function marvels({group,low,cpu,models=false,homes,anchor,camera,clock=se
  const shaded=(vertexShader,fragmentShader,o={})=>new T.ShaderMaterial({transparent:true,fog:false,toneMapped:false,vertexColors:true,vertexShader,fragmentShader,uniforms:{uTime:time,uNight:night},...o});
  const M=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),p=new T.Vector3(),s=new T.Vector3(),sight=new T.Frustum(),lens=new T.Matrix4(),ball=new T.Sphere(),z=new Map();
  const many=low?5:9,floats=[],swimmers=[],herd=(shape,material,n)=>{const beast=new T.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(T.DynamicDrawUsage);shape.setAttribute('beast',beast);const m=add(new T.InstancedMesh(shape,material,n),0);m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.beast=beast;return m};
- const side=new T.Matrix4().makeRotationY(Math.PI/2);let gate=null,stands=places.gate[0],shut=0,aside=0,drift=0,jellies=null,flock=null,bloom=null,shards=null,birds=null,balloons=[],at=null,made=false,secs=0,seen=false,seenAt=0,shows=0;
+ const side=new T.Matrix4().makeRotationY(Math.PI/2);const kin={rays:swimmers,jellies:[]};let friend=null,gate=null,stands=places.gate[0],shut=0,aside=0,drift=0,jellies=null,flock=null,bloom=null,shards=null,birds=null,balloons=[],at=null,made=false,secs=0,seen=false,seenAt=0,shows=0;
  function* make(){
   if(models){own=pack({low,names:['ray']});own.ready();root.add(own)}else if(!cpu)flock=rays({low,time,day});const ray=cpu&&manta(true),skin=cpu&&new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
   for(const where of places.rays.slice(0,cpu?3:low?4:5)){
@@ -102,7 +102,7 @@ export function marvels({group,low,cpu,models=false,homes,anchor,camera,clock=se
   if(cpu){
    const cap=jelly(true),pearl=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
    for(const where of places.jellies.slice(0,3)){
-    const o=add(new T.Mesh(cap,pearl));o.userData.size=1.55;floats.push([o,where])
+    const o=add(new T.Mesh(cap,pearl));o.userData.size=1.55;floats.push([o,where]);kin.jellies.push(o)
    }
   }
   if(!cpu){
@@ -137,7 +137,17 @@ export function marvels({group,low,cpu,models=false,homes,anchor,camera,clock=se
    ball.radius=9;return seen=!!birds?.busy||floats.some(([o])=>{ball.center.copy(o.position);return sight.intersectsSphere(ball)})||!!gate&&(ball.radius=20,ball.center.copy(gate.position),sight.intersectsSphere(ball))
   },
   // The dolphins, for whoever wants to look: see view() in nest-river.js.
-  get podId(){return pod?.id},get podBusy(){return shows&&!!pod?.busy},view:(to,from,tall)=>shows?pod?.view(to,from,tall)??null:null,
+  get podId(){return pod?.id},get podBusy(){return shows&&!!pod?.busy},view:(to,from,tall,ship)=>shows?pod?.view(to,from,tall,ship)??null:null,
+  // The ray or the jellyfish closest to a ship at `by`, seen from its side. With by.hold
+  // it stays the same one until that fades away. Answers as view() does.
+  drifter(kind,to,from,by){
+   if(!shows||!made)return null;
+   const list=kin[kind],there=o=>o?.userData.there>.4,off=o=>Math.hypot(o.position.x-by.x,o.position.z-by.z);
+   let o=by.hold&&friend?.kind===kind&&there(friend.o)?friend.o:null;
+   if(!o)for(const q of list)if(there(q)&&(!o||off(q)<off(o)))o=q;
+   if(!o)return null;if(by.hold)friend={kind,o};
+   to.copy(o.position);from.set(by.x-to.x,0,by.z-to.z);if(from.lengthSq()<.01)from.set(0,0,1);from.setLength(20).add(to).y+=3;return 60
+  },
   // The same for the angel birds.
   get flockId(){return birds?.id},flock:(to,from,tall)=>shows?birds?.view(to,from,tall)??null:null,
   moved(dx,dz=0){pod?.moved();stands-=dx;aside-=dz;drift-=dz;if(at!==null)at-=dx;birds?.moved();z.clear()},
@@ -162,7 +172,7 @@ export function marvels({group,low,cpu,models=false,homes,anchor,camera,clock=se
     const ray=i<swimmers.length,phase=T0*.09+i*2.41;
     const seat=sit(i,where,k,ray?12*Math.sin(phase):0,ray?6*Math.cos(phase):0);
     o.scale.setScalar(Math.max(.01,seat.k)*o.userData.size);
-    o.position.copy(p);o.position.y+=(ray?2.2:.7)*Math.sin(T0*.22+i*1.9);
+    o.userData.there=ray||dark>.25?seat.k:0;o.position.copy(p);o.position.y+=(ray?2.2:.7)*Math.sin(T0*.22+i*1.9);
     const room=sees?1:near(o.position,5,10);o.scale.multiplyScalar(Math.max(.01,room));o.visible=(ray||dark>.25)&&seat.k>.01&&room>.01&&within(o.position,12*o.scale.x);
     if(ray)o.rotation.set(.36+.24*Math.sin(phase*3),Math.atan2(Math.sin(phase),2*Math.cos(phase)),.16*Math.sin(T0*.22+i*1.9+1.57),'YXZ');
     // The model swims along +z, the old one along +x. It turns into the curve and beats its wings in its own time.
@@ -171,10 +181,10 @@ export function marvels({group,low,cpu,models=false,homes,anchor,camera,clock=se
    own?.show(camera,scale,T0);
    balloons.forEach((m,i)=>{m.visible=light>.02;if(!m.visible)return;const seat=sit(40+i,places.balloons[i],k,7*Math.sin(T0*.021+i*2.1));m.visible=seat.k>.01;m.scale.setScalar(Math.max(.01,seat.k)*m.userData.size);m.position.copy(p);m.position.y+=1.6*Math.sin(T0*.13+i*1.7)+30*(1-soft(clamp(light)));m.rotation.set(0,T0*.03+i,.03*Math.sin(T0*.5+i))});
    if(jellies){
-    let n=0;
+    let n=0;for(const o of kin.jellies)o.userData.there=0;
     if(dark>.02)for(let i=0;i<many;i++){
      const seat=sit(60+i,places.jellies[i],k,3.4*Math.sin(T0*.045+i*2.3),2*Math.sin(T0*.06+i)),big=(1.55+.65*((i*7)%4)/3)*Math.max(.01,seat.k);
-     p.y+=1.5*Math.sin(T0*.11+i)+.22*Math.sin(time.value*1.7+i*1.7-.9);if(!within(p,7*big))continue;
+     p.y+=1.5*Math.sin(T0*.11+i)+.22*Math.sin(time.value*1.7+i*1.7-.9);const spot=kin.jellies[i]??={position:new T.Vector3(),userData:{}};spot.position.copy(p).y-=1.4*big;spot.userData.there=dark*seat.k;if(!within(p,7*big))continue;
      e.set(.16*Math.sin(T0*.3+i),0,.2*Math.sin(T0*.23+i*2));for(const m of jellies)put(m,n,big,i*1.7,dark*seat.k*near(p,17,25),((i*5)%9)/8);n++
     }
     for(const m of jellies){m.visible=n>0;m.count=n;if(n)m.instanceMatrix.needsUpdate=m.beast.needsUpdate=true}

@@ -1,20 +1,20 @@
-import * as T from './three.module.min.js?v=efd8852fa77c';
-import {hours,lamps,outside,surroundings} from './nest-paint.js?v=efd8852fa77c';
-import {glare} from './nest-motion.js?v=efd8852fa77c';
-import {kit} from './nest-kit.js?v=efd8852fa77c';
-import {items} from './nest-data.js?v=efd8852fa77c';
-import {cell,storey} from './nest-rules.js?v=efd8852fa77c';
-import {serverNow} from './clock.js?v=efd8852fa77c';
-import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=efd8852fa77c';
-import {halfTime,timedBy} from './nest-flyway.js?v=efd8852fa77c';
-import {orbs} from './nest-orbs.js?v=efd8852fa77c';
-import {signOn,signTour,spread} from './nest-signs.js?v=efd8852fa77c';
-import {cloudField} from './nest-clouds.js?v=efd8852fa77c';
-import {beasts} from './nest-beasts.js?v=efd8852fa77c';
-import {river} from './nest-river.js?v=efd8852fa77c';
-import {marvels} from './nest-marvels.js?v=efd8852fa77c';
-import {veil} from './nest-veil.js?v=efd8852fa77c';
-import {isDark} from './nest-dusk.js?v=efd8852fa77c';
+import * as T from './three.module.min.js?v=ee231cc7d56b';
+import {hours,lamps,outside,surroundings} from './nest-paint.js?v=ee231cc7d56b';
+import {glare} from './nest-motion.js?v=ee231cc7d56b';
+import {kit} from './nest-kit.js?v=ee231cc7d56b';
+import {items} from './nest-data.js?v=ee231cc7d56b';
+import {cell,storey} from './nest-rules.js?v=ee231cc7d56b';
+import {serverNow} from './clock.js?v=ee231cc7d56b';
+import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=ee231cc7d56b';
+import {halfTime,timedBy} from './nest-flyway.js?v=ee231cc7d56b';
+import {orbs} from './nest-orbs.js?v=ee231cc7d56b';
+import {signOn,signTour,spread} from './nest-signs.js?v=ee231cc7d56b';
+import {cloudField} from './nest-clouds.js?v=ee231cc7d56b';
+import {beasts} from './nest-beasts.js?v=ee231cc7d56b';
+import {river} from './nest-river.js?v=ee231cc7d56b';
+import {marvels} from './nest-marvels.js?v=ee231cc7d56b';
+import {veil} from './nest-veil.js?v=ee231cc7d56b';
+import {isDark} from './nest-dusk.js?v=ee231cc7d56b';
 // Sun, moon, clouds, rain, snow and fog around a home. nest-weather.js says
 // what the sky is like; this file turns it into light and draws what falls.
 const mix=(a,b,u)=>a+(b-a)*u,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
@@ -311,7 +311,10 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
    if(flock!==null)list.push({kind:'angels',id:'angels'+yonder.flockId,left:flock,dark});
    return list
   },
-  view(kind,to,from,tall){return kind==='sign'?zodiac.view(to,from,tall,spread(land()),performance.now()):kind==='river'?stream.view(to,from,tall):kind==='dolphins'?yonder.view(to,from,tall):kind==='angels'?yonder.flock(to,from,tall):fauna.now?.kind===kind?fauna.view(to,from,tall):null},
+  // by: the ship that wants to fly along, {x, z, hold}. It may go to every animal out there.
+  view(kind,to,from,tall,by){return kind==='rays'||kind==='jellies'?by?yonder.drifter(kind,to,from,by):null:kind==='sign'?zodiac.view(to,from,tall,spread(land()),performance.now()):kind==='river'?stream.view(to,from,tall):kind==='dolphins'?yonder.view(to,from,tall,!!by):kind==='angels'?yonder.flock(to,from,tall):fauna.now?.kind===kind?fauna.view(to,from,tall):null},
+  // What a ship at `by` can fly along with at this moment, the rare ones first.
+  herds(by){const list=[];for(const kind of ['river','dragon','whale','dolphins','rays','jellies']){const left=this.view(kind,v,w,false,by);if(left!==null&&left>4)list.push({kind,left,y:v.y,far:Math.hypot(v.x-by.x,v.z-by.z)})}return list},
   // The signs of the zodiac: which one a ray meets, and which one the camera goes to see.
   get signsOut(){return !!(open&&now&&now.grey<.45)},
   signOn(ray){const all=land();return this.signsOut?signOn(ray,spread(all),p=>all.some(l=>Math.abs(p.x-l.x)<l.w/2+1.5&&Math.abs(p.z-(l.z||0))<l.d/2+1.5)):-1},

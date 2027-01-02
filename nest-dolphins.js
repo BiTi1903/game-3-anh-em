@@ -1,10 +1,10 @@
-import * as T from './three.module.min.js?v=efd8852fa77c';
-import {kit} from './nest-kit.js?v=efd8852fa77c';
-import {bone,flesh} from './nest-flesh.js?v=efd8852fa77c';
-import {auraF,gasBox,gasDone,ghostly,glowing,ribbonF,ribbons,signs,skinF,spread,tones,twice} from './nest-nebula.js?v=efd8852fa77c';
-import {chance,courseOf} from './nest-weather.js?v=efd8852fa77c';
-import {aside,flyway} from './nest-flyway.js?v=efd8852fa77c';
-import {pack} from './beast-pack.js?v=efd8852fa77c';
+import * as T from './three.module.min.js?v=ee231cc7d56b';
+import {kit} from './nest-kit.js?v=ee231cc7d56b';
+import {bone,flesh} from './nest-flesh.js?v=ee231cc7d56b';
+import {auraF,gasBox,gasDone,ghostly,glowing,ribbonF,ribbons,signs,skinF,spread,tones,twice} from './nest-nebula.js?v=ee231cc7d56b';
+import {chance,courseOf} from './nest-weather.js?v=ee231cc7d56b';
+import {aside,flyway} from './nest-flyway.js?v=ee231cc7d56b';
+import {pack} from './beast-pack.js?v=ee231cc7d56b';
 // Pink dolphins of the galaxy. They pass the homes in long leaps, one after another, and
 // now and then one of them rolls in the air. Where they are follows from the clock that
 // everybody shares. Nose to +z, about four units long.
@@ -133,9 +133,9 @@ export function dolphins({low,cpu,models=false,camera=null,time,day,add,within})
   // Is one of them in the picture? Then the game keeps drawing.
   get busy(){return shown},
   get id(){return round},
-  // As in nest-river.js.
-  view(to,from,tall){
-   if(!known||!way||round%every||Math.abs(along)>92)return null;const mid=along-(n-1)*2.1;
+  // As in nest-river.js. ship: whoever flies with them may do so on every round.
+  view(to,from,tall,ship=false){
+   if(!known||!way||round%every&&!ship||Math.abs(along)>92)return null;const mid=along-(n-1)*2.1;
    aside(way,mid+(tall?5:7),from,w).addScaledVector(w,tall?28:20);way.place(mid,to);to.y+=.6;from.y=to.y+2.2;return (92-along)/pace
   },
   moved(){key=''},

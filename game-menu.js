@@ -1,10 +1,10 @@
-import {symbol} from './symbols.js?v=efd8852fa77c';
-import {turnMs} from './turn-clock.js?v=efd8852fa77c';
-import {places} from './places.js?v=efd8852fa77c';
-import {featureOf,isOpen,openLevel} from './journey.js?v=efd8852fa77c';
-import {arenaMaps,bloomMapIds} from './arena-config.js?v=efd8852fa77c';
-import {boards} from './fame-rules.js?v=efd8852fa77c';
-import {playBuild} from './site.js?v=efd8852fa77c';
+import {symbol} from './symbols.js?v=ee231cc7d56b';
+import {turnMs} from './turn-clock.js?v=ee231cc7d56b';
+import {places} from './places.js?v=ee231cc7d56b';
+import {featureOf,isOpen,openLevel} from './journey.js?v=ee231cc7d56b';
+import {arenaMaps,bloomMapIds} from './arena-config.js?v=ee231cc7d56b';
+import {boards} from './fame-rules.js?v=ee231cc7d56b';
+import {playBuild} from './site.js?v=ee231cc7d56b';
 const pictures={
  bloom:'<circle cx="13" cy="16" r="10" fill="#374475"/><path d="M15 6q3-8 8 0" stroke="#ffae30"/><path d="M7 15q0-4 4-5" stroke="white"/><path d="m21 6-3-3m5 0 1-2m0 6 3-1" stroke="#fa5a50"/>',
  guard:'<path d="M14 2.5 24 6v8q0 8-10 12Q4 22 4 14V6z" fill="#4fbf8b"/><path d="M14 21v-7" stroke="#fff6c9"/><path d="M14 15q-6.5 0-6.5-6 6.5 0 6.5 6m0-1q0-5.5 6.5-5.5 0 5.5-6.5 5.5" fill="#fff6c9" stroke-width="1.3"/>',

@@ -1,5 +1,5 @@
-import {icon} from './nest-view.js?v=efd8852fa77c';
-import {signNames} from './nest-signs.js?v=efd8852fa77c';
+import {icon} from './nest-view.js?v=ee231cc7d56b';
+import {signNames} from './nest-signs.js?v=ee231cc7d56b';
 // Something rare runs or flies past the homes, often behind the player's back. A line
 // at the top says so, and one tap takes the camera to it. The way back is one tap too,
 // and it comes back by itself when the show is over.
@@ -25,7 +25,7 @@ export function wordsOf(kind,dark){const q=calls[kind];return q?.[dark?'night':'
 export function nestGaze(app){
  const {ui,box,find,tone,toast}=app;
  let looked=0,shown='';const seen=new Set();
- const calm=()=>ui.mode==='walk'&&ui.scene.hero&&!ui.arriving&&!ui.guide?.on&&!ui.sheetName&&!ui.shooting&&!ui.outing?.on()&&!ui.scene.crossing&&!document.querySelector('.nsFlash.grand');
+ const calm=()=>ui.mode==='walk'&&ui.scene.hero&&!ui.arriving&&!ui.guide?.on&&!ui.sheetName&&!ui.shooting&&(!ui.outing?.on()||ui.outing.voyaging)&&!ui.scene.crossing&&!document.querySelector('.nsFlash.grand');
  // A notice lies where the invitation would. It waits, and if too little of the flight is
  // left by then, there is none.
  const noticed=()=>!!document.querySelector('#toast.show');
@@ -45,6 +45,8 @@ export function nestGaze(app){
  // Every panel steps aside, as for a photo.
  function gaze(){
   const rare=next();if(!rare){hide();return}
+  // From the seat of a ship the player flies there.
+  if(ui.outing?.voyaging){seen.add(rare.id);hide();ui.outing.follow(rare.kind);return}
   if(!go(rare.kind,'<p>'+wordsOf(rare.kind,rare.dark)[2]+'</p>'+home)){hide();return}
   seen.add(rare.id)
  }

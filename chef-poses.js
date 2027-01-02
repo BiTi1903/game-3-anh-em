@@ -1,6 +1,6 @@
 // Resting poses, the small effects around them, walking and blinking.
-import {animatePet} from './pets.js?v=efd8852fa77c';
-import {brass,group,ivory,navy} from './model-colors.js?v=efd8852fa77c';
+import {animatePet} from './pets.js?v=ee231cc7d56b';
+import {brass,group,ivory,navy} from './model-colors.js?v=ee231cc7d56b';
 
 // Hip and shoulder turns: x and z of the left leg, left arm, right leg, right arm.
 const poses=[

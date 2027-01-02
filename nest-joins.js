@@ -1,9 +1,9 @@
-import {isStair} from './nest-data.js?v=efd8852fa77c';
+import {isStair} from './nest-data.js?v=ee231cc7d56b';
 // Building without gaps: a new room meets the one beside it, a wall runs on to the
 // next corner, a floor goes on with the pattern at its side, a wall moves with its
 // room, and `flaws` finds what is still missing. No drawing here.
-import {carried,cell,covers,edge,footprint,holesOf,inLot,isDoor,kindAt,lotOf,roomsOf,setTile,setWall,storePieces} from './nest-rules.js?v=efd8852fa77c';
-import {ridersOf} from './nest-hands.js?v=efd8852fa77c';
+import {carried,cell,covers,edge,footprint,holesOf,inLot,isDoor,kindAt,lotOf,roomsOf,setTile,setWall,storePieces} from './nest-rules.js?v=ee231cc7d56b';
+import {ridersOf} from './nest-hands.js?v=ee231cc7d56b';
 
 const range=(a,b)=>Array.from({length:Math.max(0,b-a)},(_,i)=>a+i);
 // The room a square belongs to. Nothing means the open air.

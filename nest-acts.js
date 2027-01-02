@@ -1,17 +1,17 @@
-import {items,styles,rooms,cosy} from './nest-data.js?v=efd8852fa77c';
-import {money} from './format.js?v=efd8852fa77c';
-import {capacity} from './nest-seats.js?v=efd8852fa77c';
-import {canRide,canAct,rides,verbOf} from './nest-play.js?v=efd8852fa77c';
-import {canCast} from './nest-spells.js?v=efd8852fa77c';
+import {items,styles,rooms,cosy} from './nest-data.js?v=ee231cc7d56b';
+import {money} from './format.js?v=ee231cc7d56b';
+import {capacity} from './nest-seats.js?v=ee231cc7d56b';
+import {canRide,canAct,rides,verbOf} from './nest-play.js?v=ee231cc7d56b';
+import {canCast} from './nest-spells.js?v=ee231cc7d56b';
 // What a piece of Tổ Ấm does when somebody uses it, and how that is shown to a
 // player who is still thinking about buying it.
 const sounds={piano:'t.piano',grand:'t.grand',guitar:'t.guitar',drums:'t.drums',recorder:'t.flute',radio:'t.radio',arcade:'t.arcade',swing:'t.swing',fountain:'t.fountain'};
 export const soundOf=id=>items[id].live||items[id].tags.includes('music')?sounds[id]||'soundOn':'';
 // How a vehicle sounds when it sets off and when its horn is pressed.
-const setsOff={auroragt:'fx:dash',panthergt:'o.hyper',neptunegt:'o.hyper',diamondgt:'o.hyper',dragongt:'o.wyrm',royallimo:'o.limo',novagt:'o.nova',helicopter:'o.heli',biplane:'o.plane',airballoon:'o.burner',gcloud:'fx:dash',sleigh:'o.sleigh',carriage:'o.whinny',buffalo:'o.moo',ebike:'o.bike',foodcart:'fx:serve'};
+const setsOff={auroragt:'fx:dash',panthergt:'o.hyper',neptunegt:'o.hyper',diamondgt:'o.hyper',dragongt:'o.wyrm',royallimo:'o.limo',novagt:'o.nova',helicopter:'o.heli',biplane:'o.plane',airballoon:'o.burner',gcloud:'fx:dash',sleigh:'o.sleigh',carriage:'o.whinny',moonufo:'o.nova',starshuttle:'o.hyper',mantaship:'o.nova',starsail:'fx:dash',galaxyacht:'o.nova',buffalo:'o.moo',ebike:'o.bike',foodcart:'fx:serve'};
 // Every vehicle has a horn of its own, richer the rarer it is: see scripts/sound/horns.py.
-// Animals answer with their voice, and two are known by their tune already.
-const voices={pony:'o.whinny',buffalo:'o.moo',police:'o.siren',icecream:'o.icecream'};
+// Animals answer with their voice, and the police with its siren.
+const voices={pony:'o.whinny',buffalo:'o.moo',police:'o.siren'};
 const heldBy={saddle:'o.whinny',bike:'o.bike',kick:'o.skate',board:'o.skate',moto:'o.motor'};
 export const startOf=id=>setsOff[id]||heldBy[rides[id].sit]||'o.car';
 export const hornOf=id=>voices[id]||'h.'+id;

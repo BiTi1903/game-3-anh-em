@@ -1,19 +1,20 @@
-import {kit,shade} from './nest-kit.js?v=efd8852fa77c';
-import {items,rideSpeed,tints,woods} from './nest-data.js?v=efd8852fa77c';
-import {trim} from './nest-stars.js?v=efd8852fa77c';
-import {isRow} from './nest-rows.js?v=efd8852fa77c';
-import {wonders} from './nest-wonders.js?v=efd8852fa77c';
-import {tourers} from './nest-cars.js?v=efd8852fa77c';
-import {supers} from './nest-supers.js?v=efd8852fa77c';
-import {outdoor} from './nest-outdoor.js?v=efd8852fa77c';
-import {cuts} from './nest-cuts.js?v=efd8852fa77c';
-import {jewels} from './nest-jewels.js?v=efd8852fa77c';
-import {instruments} from './nest-instruments.js?v=efd8852fa77c';
-import {scenery} from './nest-scenery.js?v=efd8852fa77c';
-import {pools} from './nest-pools.js?v=efd8852fa77c';
-import {regal} from './nest-regal.js?v=efd8852fa77c';
-import {cosy} from './nest-cosy.js?v=efd8852fa77c';
-import {treats} from './nest-treats.js?v=efd8852fa77c';
+import {kit,shade} from './nest-kit.js?v=ee231cc7d56b';
+import {items,rideSpeed,tints,woods} from './nest-data.js?v=ee231cc7d56b';
+import {trim} from './nest-stars.js?v=ee231cc7d56b';
+import {isRow} from './nest-rows.js?v=ee231cc7d56b';
+import {wonders} from './nest-wonders.js?v=ee231cc7d56b';
+import {tourers} from './nest-cars.js?v=ee231cc7d56b';
+import {supers} from './nest-supers.js?v=ee231cc7d56b';
+import {ships} from './nest-ships.js?v=ee231cc7d56b';
+import {outdoor} from './nest-outdoor.js?v=ee231cc7d56b';
+import {cuts} from './nest-cuts.js?v=ee231cc7d56b';
+import {jewels} from './nest-jewels.js?v=ee231cc7d56b';
+import {instruments} from './nest-instruments.js?v=ee231cc7d56b';
+import {scenery} from './nest-scenery.js?v=ee231cc7d56b';
+import {pools} from './nest-pools.js?v=ee231cc7d56b';
+import {regal} from './nest-regal.js?v=ee231cc7d56b';
+import {cosy} from './nest-cosy.js?v=ee231cc7d56b';
+import {treats} from './nest-treats.js?v=ee231cc7d56b';
 // How every piece of Tổ Ấm looks. A model faces +z, stands on y=0 and fits the
 // size in nest-data.js. `a` is the colour a player may change, `w` its wood.
 const W=0xfbf7f0,K=0x3b3a42,cream=0xffefd6,G=[0xf0b94a,'metal'],S=[0xc9d1d8,'metal'],D=[0x5c626c,'metal'],leaf1=0x5fae62,leaf2=0x3f8a55,leaf3=0x8bc96b,bark=0x8a5f3e,soil=0x6b4a35,clayPot=0xd98d62,red=0xd8453d,sun=0xffcf4d;
@@ -463,7 +464,7 @@ function blossom(k,c,pot2,light){
 const lilac=c=>[16,8,0].reduce((n,i)=>n|Math.round((c>>i&255)*.62+(0x7a6cae>>i&255)*.38)<<i,0);
 const brushes={pi,tau,sides,shade,around,corners,glow,glass,gloss,cloth,wood,metal,G,S,K,W,red,sun,leaf1,leaf2,leaf3,bark,flame,bedding,pillow,screenOf,wheel,tassel,legs,trunk,treeCrown,D};
 const fine={...brushes,...cuts(brushes)};
-Object.assign(models,cosy({...brushes,steam}),wonders(brushes),outdoor(brushes),tourers(brushes),supers(brushes),jewels(fine),scenery(fine),instruments(fine),pools(fine),treats(fine),regal(fine));
+Object.assign(models,cosy({...brushes,steam}),wonders(brushes),outdoor(brushes),tourers(brushes),supers(brushes),ships(brushes),jewels(fine),scenery(fine),instruments(fine),pools(fine),treats(fine),regal(fine));
 // These are sat upon, so their top stays free of stones.
 const saddled=new Set('bicycle ebike tandem trike kickscooter skateboard scooter xemay sportbike pony buffalo xichlo foodcart gcloud airballoon bus carriage'.split(' '));
 // How high the badge sits, where the middle of the front is a wheel or a muzzle.

@@ -1,7 +1,7 @@
 // The show when a home or an island grows: the page goes dark, rockets climb, the
 // new place leaps out of a sunburst over a ribbon with its name, and paper falls.
 // It lies over every window. A tap or a key ends it, and it ends by itself.
-import {draws} from './tiny-shapes.js?v=efd8852fa77c';
+import {draws} from './tiny-shapes.js?v=ee231cc7d56b';
 const tau=Math.PI*2,mix=(a,b,k)=>a+(b-a)*k,any=(a,b)=>mix(a,b,Math.random()),one=list=>list[Math.floor(Math.random()*list.length)];
 // colors light the rockets, `bits` fall (or rise, under water), `shells` are the
 // forms a rocket opens into.

@@ -1,14 +1,14 @@
 // Visits: finding friends, calling on them, and the neighbours over the bridge.
-import {knownFriends,rememberFriend} from './known-friends.js?v=efd8852fa77c';
-import {walkways} from './nest-walk.js?v=efd8852fa77c';
-import {decode,lotOf} from './nest-rules.js?v=efd8852fa77c';
-import * as view from './nest-view.js?v=efd8852fa77c';
-import {portals} from './nest-data.js?v=efd8852fa77c';
-import {openSky} from './nest-weather.js?v=efd8852fa77c';
-import {neighbourhood} from './nest-neighbours.js?v=efd8852fa77c';
-import {offlineTime} from './plaza.js?v=efd8852fa77c';
-import {cover,sips} from './nest-loading.js?v=efd8852fa77c';
-import {warp} from './nest-warp.js?v=efd8852fa77c';
+import {knownFriends,rememberFriend} from './known-friends.js?v=ee231cc7d56b';
+import {walkways} from './nest-walk.js?v=ee231cc7d56b';
+import {decode,lotOf} from './nest-rules.js?v=ee231cc7d56b';
+import * as view from './nest-view.js?v=ee231cc7d56b';
+import {portals} from './nest-data.js?v=ee231cc7d56b';
+import {openSky} from './nest-weather.js?v=ee231cc7d56b';
+import {neighbourhood} from './nest-neighbours.js?v=ee231cc7d56b';
+import {offlineTime} from './plaza.js?v=ee231cc7d56b';
+import {cover,sips} from './nest-loading.js?v=ee231cc7d56b';
+import {warp} from './nest-warp.js?v=ee231cc7d56b';
 
 export function nestVisits(app){
  const {ui,name,profile,tone,toast,esc,offline,visit,find,mine,free,picture,count,bar,dock,drawer,setMode,skyline,furnish,openSheet,shut,visitor,box}=app;
@@ -291,13 +291,19 @@ export function nestVisits(app){
  function walkOver(n){
   if(!ui.scene.cross(n.slot,land)){tone('error');toast('Chưa có lối đi tới cây cầu.')}
  }
- function land(n){
+ // Whatever flies may come down in any home it is over. The player is at that home from now
+ // on, still in the air: its own neighbours come into sight, and the flight may go on to them.
+ function flyTo(n){
+  if(borrowed()){toast('Xe của nhà '+ui.ctx.name+' chỉ đáp trong nhà này. Lấy xe của bạn để bay đi xa nhé.');return false}
+  ui.scene.playing.origin??='';land(n,true);return true
+ }
+ function land(n,flown){
   if(!ui.alive||ui.mode!=='walk')return;
   shut();ui.trial=null;ui.past=[];ui.ahead=[];ui.onFloor=0;ui.unsaved=false;ui.level=n.level;
   if(n.id){rememberFriend(n.id);ui.ctx={kind:'guest',locked:n.nest.locked||'',bridge:n.nest.bridge,id:n.id,name:n.who,score:n.nest.score,shine:n.nest.shine,finds:n.nest.finds};ui.home=decode(n.nest.plan,{level:ui.level})}
   else{ui.ctx={kind:'mine'};ui.level=ui.state.level;ui.home=decode(ui.state.plan,{level:ui.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts})}
   ui.last=picture();ui.scene.walkOn(n,ui.home,ui.level);ui.scene.setAir(openSky(),{calm:false});count();
-  app.askHearts();dock();bar();drawer();visitor();skyline();tone('bloom');toast(app.whyLocked()||(n.id?'Bạn đang ở nhà '+n.who+'. Qua cầu để về.':'Về tới nhà rồi!'));nextDoor()
+  app.askHearts();dock();bar();drawer();visitor();skyline();tone('bloom');toast(app.whyLocked()||(n.id?flown?'Đang bay trên nhà '+n.who+'. Bấm Xuống xe để đáp xuống.':'Bạn đang ở nhà '+n.who+'. Qua cầu để về.':'Về tới nhà rồi!'));nextDoor()
  }
- return {lane,drawFriends,friendHomes,changedHome,parkedAt,findFriends,searchFriends,callOn,teleport,goBack,nextDoor,crossTo,borrowed};
+ return {lane,drawFriends,friendHomes,changedHome,parkedAt,findFriends,searchFriends,callOn,teleport,goBack,nextDoor,crossTo,flyTo,borrowed};
 }

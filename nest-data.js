@@ -1,11 +1,11 @@
-import {numbers,table,derive} from './numbers.js?v=efd8852fa77c';
-import {sets} from './nest-treasure.js?v=efd8852fa77c';
-import {special} from './nest-special.js?v=efd8852fa77c';
-import {purse} from './shop-numbers.js?v=efd8852fa77c';
-import {vipJobs,ruleNames} from './nest-vip.js?v=efd8852fa77c';
-import {hangs,heightOf} from './nest-tops.js?v=efd8852fa77c';
-import {gradeOf} from './nest-grades.js?v=efd8852fa77c';
-export {nestPay} from './nest-pay.js?v=efd8852fa77c';
+import {numbers,table,derive} from './numbers.js?v=ee231cc7d56b';
+import {sets} from './nest-treasure.js?v=ee231cc7d56b';
+import {special} from './nest-special.js?v=ee231cc7d56b';
+import {purse} from './shop-numbers.js?v=ee231cc7d56b';
+import {vipJobs,ruleNames} from './nest-vip.js?v=ee231cc7d56b';
+import {hangs,heightOf} from './nest-tops.js?v=ee231cc7d56b';
+import {gradeOf} from './nest-grades.js?v=ee231cc7d56b';
+export {nestPay} from './nest-pay.js?v=ee231cc7d56b';
 // Everything that can stand in Tổ Ấm and what it costs. The page and the server
 // read the same tables. Ids are saved in player profiles: never rename one.
 
@@ -368,6 +368,11 @@ royallimo|Long Xa Hoàng Đế|xe|1.9|4|1.55|70000|270|12|f|sang|ride|
 diamondgt|Kim Cương Hồng|xe|2.2|3.9|1.3|0|250|9|f|sang|play,ride,light|g650
 dragongt|Hỏa Long Thần Tốc|xe|2.4|4.1|1.6|0|290|11|f|sang|play,ride|g880
 novagt|Phi Thuyền Tinh Vân|xe|2.8|3.8|1.25|0|320|13|f|hien|play,ride,light|g1200
+moonufo|Đĩa Bay Ánh Trăng|xe|3.2|3.2|1.95|16000|170|8|f|sao|play,ride,light|
+starshuttle|Xe Du Hành Sao Băng|xe|3.55|4.6|1.55|30000|205|9|f|hien|play,ride,light|
+mantaship|Phi Thuyền Cá Đuối|xe|4.2|5.2|1.25|55000|250|10|f|hien|play,ride,light|
+starsail|Thuyền Buồm Ngân Hà|xe|3.7|5.65|3.75|0|290|10|f|sang|play,ride,light|g780
+galaxyacht|Du Thuyền Thiên Hà|xe|3.5|6.4|2.5|0|350|13|f|sang|play,ride,light|g1500
 traytea|Khay trà và điều khiển|khach|.5|.3|.24|110|5|1|t|hien|food,book|
 cushions|Gối tựa và chăn gấp|ngu|.5|.46|.4|130|6|1|t|moc|art|
 alarm|Đồng hồ báo thức đầu giường|ngu|.28|.2|.24|75|4|1|t|moc|book|
@@ -580,8 +585,16 @@ export const rideSpeed=numbers('nest.rides',{area:'nest',title:'Tốc độ xe c
  pony:4.2,buffalo:1.9,xichlo:2.6,foodcart:1.8,tuktuk:4,golfcart:3.4,car:4.6,jeep:5,icecream:3.6,
  pickup:4.6,police:5.6,digger:1.7,camper:4,firetruck:5,racecar:7,hotrod:6.2,convertible:5.2,bus:3.8,
  carriage:3,tractor:2.4,sleigh:4.4,hbumper:3,gcloud:3.2,airballoon:2.2,helicopter:5.4,biplane:6.4,coralgt:7.8,tide:8.4,auroragt:7.6,
- panthergt:9.2,neptunegt:9.8,royallimo:6.4,diamondgt:9.5,dragongt:9.6,novagt:10.4
+ panthergt:9.2,neptunegt:9.8,royallimo:6.4,diamondgt:9.5,dragongt:9.6,novagt:10.4,
+ moonufo:9,starshuttle:10.8,mantaship:10,starsail:8.6,galaxyacht:11
 }).map(([id,v])=>[id,[v,items[id].name,{unit:'m/giây',min:.5,max:12,step:.1}]])));
+// How far whatever flies may leave the last home in sight behind. The ships for the
+// space around the islands (`far` in nest-play.js) go out to where the animals swim.
+export const flight=numbers('nest.flight',{area:'nest',title:'Tổ Ấm · Bay xa'},{
+ near:[16,'Xe bay đi xa khỏi nhà ngoài cùng',{unit:'m',min:4,max:60}],
+ far:[95,'Xe và thuyền du hành đi xa khỏi nhà ngoài cùng',{unit:'m',min:20,max:160}],
+ boost:[1.6,'Xe du hành nhanh hơn khi ra xa các đảo',{unit:'lần',min:1,max:3,step:.1}]
+});
 export const poolside=numbers('nest.pool',{area:'nest',title:'Bể bơi'},{speed:[1.7,'Tốc độ bơi',{unit:'m/giây',min:.3,max:6,step:.1}]});
 
 // What it costs to move the whole house over its land.

@@ -1,22 +1,22 @@
-import {items} from './nest-data.js?v=efd8852fa77c';
-import {footprint} from './nest-rules.js?v=efd8852fa77c';
-import {canRide,canAct,rides} from './nest-play.js?v=efd8852fa77c';
-import {isQuiet,nearestOf,offerOf,useOf} from './nest-use.js?v=efd8852fa77c';
-import {icon} from './nest-view.js?v=efd8852fa77c';
-import {startOf,hornOf} from './nest-acts.js?v=efd8852fa77c';
-import {basins} from './nest-basins.js?v=efd8852fa77c';
-import {canPlay,freeOnly} from './nest-music.js?v=efd8852fa77c';
+import {items} from './nest-data.js?v=ee231cc7d56b';
+import {footprint} from './nest-rules.js?v=ee231cc7d56b';
+import {canRide,canAct,rides} from './nest-play.js?v=ee231cc7d56b';
+import {isQuiet,nearestOf,offerOf,useOf} from './nest-use.js?v=ee231cc7d56b';
+import {icon} from './nest-view.js?v=ee231cc7d56b';
+import {startOf,hornOf} from './nest-acts.js?v=ee231cc7d56b';
+import {basins} from './nest-basins.js?v=ee231cc7d56b';
+import {canPlay,freeOnly} from './nest-music.js?v=ee231cc7d56b';
 // The buttons of a stroll: one that offers what the piece beside the player is for,
 // and a stick, a horn and a way to get off or stand up again. On foot the stick is
 // there as well, in both views that follow the player.
 export const outingHTML='<div class="nsOffer"><button class="nsNear" data-out="use" hidden></button><button data-out="light" hidden></button></div><div class="nsRide" hidden></div>';
 const arrows={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
-export function outings({box,scene,home,free,tone,toast,parked,returned,started,cross,borrowed,sight,act,locked,motor,songs}){
+export function outings({box,scene,home,free,tone,toast,parked,returned,started,cross,flyTo=()=>false,borrowed,sight,act,locked,motor,songs}){
  const near=box.querySelector('.nsNear'),lamp=box.querySelector('[data-out=light]'),panel=box.querySelector('.nsRide'),pressed=new Set();
  let offer=null,lastOffer='',looked=0,low=false,pull=null,view=null,leaving=false,afoot=false,resting=false,seen='',finger=null,asked=null;
  // How long the question where a vehicle goes stays up. Without an answer it stays where it is.
  const patience=20000;
- const riding=()=>scene.playing?.kind==='ride',swimming=()=>!!scene.playing?.pool&&!scene.playing.show,on=()=>!!scene.playing;
+ const riding=()=>scene.playing?.kind==='ride',ship=()=>riding()&&!!scene.playing.r?.far&&!scene.playing.show,swimming=()=>!!scene.playing?.pool&&!scene.playing.show,on=()=>!!scene.playing;
  const walking=()=>!on()&&free()&&!!scene.hero;
  // How far the player stands from the edge of a piece.
  function gap(it,h){const p=footprint(it),c=Math.cos(p.a),s=Math.sin(p.a),x=h.x-it.x,z=h.z-it.z;return Math.hypot(Math.max(0,Math.abs(x*c-z*s)-p.w),Math.max(0,Math.abs(x*s+z*c)-p.d))}
@@ -25,7 +25,9 @@ export function outings({box,scene,home,free,tone,toast,parked,returned,started,
   if(h&&!h.rest&&!on()&&free())best=nearestOf(home().items,h,(it,kind)=>{if(locked(it)||scene.covers(it)||scene.crowd.gone(it))return Infinity;const lift=kind==='ride'&&scene.crowd.lift(it);return lift?Math.hypot(h.x-lift.position.x,h.z-lift.position.z)-.6:gap(it,h)});
   // Beside a bridge the quiet things wait. A vehicle or something to play with does not.
   if(h&&(!on()||riding())&&free()&&(!best||isQuiet(best.id)))best=scene.bridgeNear()||best;
-  const deal=best&&!best.side?offerOf(best,h.f,scene.crowd.occupied(best)):null,light=deal&&items[best.id].lamp&&useOf(best.id)!=='lamp',stays=!!best?.side&&borrowed(),said=deal?deal.say+deal.name+best.off:stays?'stays':'';
+  // In the air over another home the button goes on there.
+  const below=h&&riding()&&free()?scene.overHome:null;if(below)best=below;
+  const deal=best&&!best.side?offerOf(best,h.f,scene.crowd.occupied(best)):null,light=deal&&items[best.id].lamp&&useOf(best.id)!=='lamp',stays=!!best?.side&&!below&&borrowed(),said=deal?deal.say+deal.name+best.off:below?'below':stays?'stays':'';
   if(best===offer&&near.hidden===!best&&lastOffer===said)return;
   lastOffer=said;offer=best;near.hidden=!best;near.disabled=false;
   lamp.hidden=!light;
@@ -34,7 +36,8 @@ export function outings({box,scene,home,free,tone,toast,parked,returned,started,
    lamp.innerHTML=icon(best.off?'bulboff':'bulb')+'<span>'+text+'</span>';
    lamp.setAttribute('aria-label',text+' · '+items[best.id].name)
   }
-  if(best?.side)near.innerHTML=icon('bridge')+'<span><b>'+(best.id?'Sang nhà bạn':'Về nhà mình')+'</b><small>'+(stays?'Xe ở lại đây':best.id?best.label:'Qua cầu')+'</small></span>';
+  if(below)near.innerHTML=icon('locate')+'<span><b>'+(best.id?'Ghé nhà này':'Về nhà mình')+'</b><small>'+(best.id?best.label:'Ngay bên dưới')+'</small></span>';
+  else if(best?.side)near.innerHTML=icon('bridge')+'<span><b>'+(best.id?'Sang nhà bạn':'Về nhà mình')+'</b><small>'+(stays?'Xe ở lại đây':best.id?best.label:'Qua cầu')+'</small></span>';
   else if(deal){near.disabled=deal.full;near.innerHTML=icon(deal.icon)+'<span><b>'+deal.say+'</b><small>'+deal.name+'</small></span>'}
  }
  function show(){
@@ -54,16 +57,16 @@ export function outings({box,scene,home,free,tone,toast,parked,returned,started,
   }
   if(!q){if(resting)panel.insertAdjacentHTML('beforeend','<div class="nsOut"><button class="go" data-out="off">'+icon('walk')+'<span>Đứng dậy</span></button></div>');return}
   panel.insertAdjacentHTML('beforeend',
-   '<div class="nsOut">'+(swimming()?'<button data-out="leap">'+icon('jump')+'<span>'+basins[q.it.id].leap[0]+'</span></button>':'')+(q.kind==='ride'?'<button data-out="horn">'+icon(rides[q.it.id].sit==='bike'||rides[q.it.id].sit==='kick'?'bell':'horn')+'<span>'+(rides[q.it.id].sit==='saddle'?'Gọi':'Bấm còi')+'</span></button>':canPlay(q.it?.id)?'<button data-out="songs">'+icon('music')+'<span>'+(freeOnly(q.it.id)?'Gõ trống':'Chọn bài')+'</span></button>':'')+'<button class="go" data-out="off">'+icon('walk')+'<span>'+(q.kind==='ride'?rides[q.it.id].fly?'Xuống xe':rides[q.it.id].sit==='push'?'Buông xe':'Xuống xe':q.kind==='passenger'?'Xuống xe':q.a?.end||(q.a?.do==='soak'?'Bước ra':q.a?.do==='swim'?'Lên bờ':'Thôi chơi'))+'</span></button></div>')
+   '<div class="nsOut">'+(swimming()?'<button data-out="leap">'+icon('jump')+'<span>'+basins[q.it.id].leap[0]+'</span></button>':'')+(q.kind==='ride'?'<button data-out="horn">'+icon(rides[q.it.id].sit==='bike'||rides[q.it.id].sit==='kick'?'bell':'horn')+'<span>'+(rides[q.it.id].sit==='saddle'?'Gọi':'Bấm còi')+'</span></button>'+(ship()?'<button data-out="herd" aria-pressed="'+!!scene.voyage+'">'+icon('star')+'<span>'+(scene.voyage?'Đàn khác':'Ngắm thú')+'</span></button>':''):canPlay(q.it?.id)?'<button data-out="songs">'+icon('music')+'<span>'+(freeOnly(q.it.id)?'Gõ trống':'Chọn bài')+'</span></button>':'')+'<button class="go" data-out="off">'+icon('walk')+'<span>'+(q.kind==='ride'?rides[q.it.id].fly?'Xuống xe':rides[q.it.id].sit==='push'?'Buông xe':'Xuống xe':q.kind==='passenger'?'Xuống xe':q.a?.end||(q.a?.do==='soak'?'Bước ra':q.a?.do==='swim'?'Lên bờ':'Thôi chơi'))+'</span></button></div>')
  }
  function use(it){
-  if(it.side){near.hidden=true;offer=null;cross(it);return}
+  if(it.side){near.hidden=true;offer=null;if(riding()&&scene.overHome===it)flyTo(it);else cross(it);return}
   if(!canRide(it.id)&&!canAct(it.id)){near.hidden=true;offer=null;looked=performance.now()+600;act(it);return}
   if(!scene.use(it,()=>{
    asked=null;   near.hidden=true;leaving=false;const r=rides[it.id];show();tone(r?startOf(it.id):'dress');
    const {dist,pitch}=scene.goal;view={dist,pitch,out:scene.view.out,cam:scene.cam};
    if(scene.playing?.kind==='ride')motor?.(false);
-   if(r?.fly&&scene.playing?.kind==='ride')toast('Xe đang chờ. Kéo cần lái hoặc chạm điểm đến để cất cánh.');
+   if(r?.fly&&scene.playing?.kind==='ride')toast(r.far?'Kéo cần lái để cất cánh, hoặc bấm Ngắm thú để tàu tự bay tới đàn thú.':'Xe đang chờ. Kéo cần lái hoặc chạm điểm đến để cất cánh.');
    if(r){low=!!scene.playing?.under;if(r.fly&&!low)scene.set({out:true});sight(r)}
    started(it);
    // From above the view comes down to the pool, and goes back afterwards.
@@ -72,9 +75,24 @@ export function outings({box,scene,home,free,tone,toast,parked,returned,started,
  }
  function off(){
   if(!on()&&resting){scene.rise();tone('back');return}
-  if(!on()||leaving||scene.crossing)return;leaving=true;if(riding()||swimming()){pull=null;pressed.clear()}tone('back');
-  if(riding()&&scene.playing.launched)toast('Đang hạ xuống chỗ trống gần nhất.');
+  if(!on()||leaving||scene.crossing)return;
+  // Over the home of a neighbour it lands there, with the player's own vehicle only.
+  const below=riding()&&scene.overHome;if(below&&!borrowed())flyTo(below);
+  leaving=true;if(riding()||swimming()){pull=null;pressed.clear()}tone('back');
+  if(riding()&&scene.playing.launched)toast(ship()&&Math.hypot(scene.hero.x,scene.hero.z)>45?'Tàu đang quay về đảo để hạ xuống.':'Đang hạ xuống chỗ trống gần nhất.');
   scene.park(old=>{leaving=false;back();show();if(old&&parked(old)){asked={old,till:performance.now()+patience};show()}looked=0})
+ }
+ // ---- A ship among the animals. Each press goes on to the next kind that is out there.
+ const herdWords={river:'đàn thú ngân hà',dragon:'rồng',whale:'cá voi ngân hà',dolphins:'đàn cá heo hồng',rays:'cá đuối',jellies:'sứa phát sáng'};
+ function follow(kind){
+  if(!ship()||leaving||scene.crossing)return false;
+  const list=scene.herds.map(q=>q.kind),at=list.indexOf(scene.voyage),next=kind||list[(at+1)%list.length];
+  if(!next){tone('error');toast('Sương đang dày, chưa thấy đàn thú nào. Trời quang hơn rồi bay ra nhé.');return false}
+  if(next===scene.voyage){toast('Lúc này chỉ có '+herdWords[next]+' ở ngoài đó.');return true}
+  if(scene.playing.under){tone('error');toast('Đưa tàu ra sân trước rồi bay đi ngắm thú nhé.');return false}
+  pull=null;pressed.clear();
+  if(!scene.sail(next,()=>{if(!riding())return;show();if(!leaving&&!pull&&!pressed.size)toast(herdWords[next].replace(/^./,c=>c.toUpperCase())+' đã bơi đi xa. Bấm Ngắm thú để tìm đàn khác.')}))return false;
+  tone('homes');show();toast('Tàu đang bay tới '+herdWords[next]+'. Kéo cần lái khi muốn tự lái.');return true
  }
  // Where the vehicle goes that was just left: back to its old place, or it stays.
  function answer(back,quiet){const q=asked;if(!q)return;asked=null;show();looked=0;if(back)returned(q.old);else if(!quiet)tone('close')}
@@ -106,7 +124,7 @@ export function outings({box,scene,home,free,tone,toast,parked,returned,started,
    if(offer&&!near.hidden&&free()&&items[offer.id]?.lamp){act(offer,null,'lamp');look()}
    return
   }
-  if(b.dataset.out==='use'){if(offer)use(offer)}else if(b.dataset.out==='off')off();else if(b.dataset.out==='songs')songs();else if(b.dataset.out==='leap')scene.leap();else if(b.dataset.out==='return')answer(true);else if(b.dataset.out==='stay')answer(false);else horn()
+  if(b.dataset.out==='use'){if(offer)use(offer)}else if(b.dataset.out==='off')off();else if(b.dataset.out==='songs')songs();else if(b.dataset.out==='leap')scene.leap();else if(b.dataset.out==='herd')follow();else if(b.dataset.out==='return')answer(true);else if(b.dataset.out==='stay')answer(false);else horn()
  };
  box.addEventListener('click',press);
  const down=e=>{
@@ -120,7 +138,9 @@ export function outings({box,scene,home,free,tone,toast,parked,returned,started,
  },up=e=>pressed.delete(e.key.toLowerCase()),blur=()=>pressed.clear();
  addEventListener('keydown',down,true);addEventListener('keyup',up);addEventListener('blur',blur);
  return {
-  use,off,cut,giveBack,riding,on,
+  use,off,cut,giveBack,riding,on,follow,
+  // A ship that is free to go and see what comes by.
+  get voyaging(){return ship()&&!leaving&&!scene.crossing&&!scene.voyage&&!scene.playing.under},
   share(seat){
    if(!scene.share(seat))return false;
    asked=null;leaving=false;pull=null;pressed.clear();show();return true

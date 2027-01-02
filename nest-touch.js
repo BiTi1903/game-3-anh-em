@@ -1,10 +1,10 @@
 // Fingers, mouse and keys on the picture of the home, and what each of them starts.
-import {items} from './nest-data.js?v=efd8852fa77c';
-import {groundAt,kindAt,lotOf,thick} from './nest-rules.js?v=efd8852fa77c';
-import {keepOn} from './nest-tops.js?v=efd8852fa77c';
-import {carry,hang,ridersOf,settle,spotOf,topOver,trouble} from './nest-hands.js?v=efd8852fa77c';
-import {gleams} from './nest-spells.js?v=efd8852fa77c';
-import {canAct,canRide} from './nest-play.js?v=efd8852fa77c';
+import {items} from './nest-data.js?v=ee231cc7d56b';
+import {groundAt,kindAt,lotOf,thick} from './nest-rules.js?v=ee231cc7d56b';
+import {keepOn} from './nest-tops.js?v=ee231cc7d56b';
+import {carry,hang,ridersOf,settle,spotOf,topOver,trouble} from './nest-hands.js?v=ee231cc7d56b';
+import {gleams} from './nest-spells.js?v=ee231cc7d56b';
+import {canAct,canRide} from './nest-play.js?v=ee231cc7d56b';
 
 export function nestTouch(app){
  const {
@@ -57,7 +57,7 @@ export function nestTouch(app){
   if(ui.scene.crossing)return;
   const it=ui.scene.itemAt(e.x,e.y,o=>items[o.id].kind!=='r'),q=it&&items[it.id];
   if(ui.outing.riding()){
-   const p=ui.scene.onFloor(e.x,e.y,0),bridge=p&&ui.scene.bridgeAt(p.x,p.z);
+   const p=ui.scene.onFloor(e.x,e.y,0),q=ui.scene.playing,bridge=p&&!(q.r.fly&&!q.under&&ui.scene.homeAt(p.x,p.z))&&ui.scene.bridgeAt(p.x,p.z);
    if(bridge)app.crossTo(bridge);else if(p)ui.scene.driveTo(p.x,p.z);
    return
   }
