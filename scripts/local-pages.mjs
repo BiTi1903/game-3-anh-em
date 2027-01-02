@@ -5,9 +5,10 @@ import {resolve,sep} from 'node:path';
 import {goals} from '../public/journey.js';
 
 const executablePath=[process.env.CHROME_BIN,'/usr/bin/google-chrome','/usr/bin/chromium',chromium.executablePath()].find(p=>p&&existsSync(p));
-export async function launchBrowser(){
+// Most tests use the renderer without a graphics chip. Others give what the chip is to be.
+export async function launchBrowser(chip=['--disable-webgl']){
  if(!executablePath)throw Error('Install Chromium or set CHROME_BIN to run UI tests.');
- return chromium.launch({executablePath,args:['--disable-webgl','--disable-dev-shm-usage']})
+ return chromium.launch({executablePath,args:[...chip,'--disable-dev-shm-usage']})
 }
 export const origin='https://biti1903.github.io',site=origin+'/game-3-anh-em/',home=origin+'/dao-bi-an/',dir=resolve('dist/github');
 export async function localRoutes(page,navigations=[],scripts=[]){

@@ -30,7 +30,9 @@ export function lobbyIsles(app){
  const warmTank=()=>loadTank().then(lib=>lib.warmSchool(user.aquarium?.fish,
   ()=>document.hidden||modal.open||ui.running||ui.busy));
  // The largest of the three. Only for somebody who has a home and can enter it.
- const warmNest=()=>import('./nest.js').then(lib=>lib.warmHome(()=>document.hidden||modal.open||ui.running||ui.busy||!!ui.sideGame));
+ const engaged=()=>document.hidden||modal.open||ui.running||ui.busy||!!ui.sideGame||$('#lobby').hidden;
+ let touched=0;
+ const warmNest=()=>import('./nest.js').then(lib=>lib.warmHome(engaged,user,()=>engaged()||performance.now()-touched<1500));
  const allowPreload=!connectionInfo?.saveData&&!/2g/.test(connectionInfo?.effectiveType);
  if(allowPreload)$('#lobby').addEventListener('pointerdown',e=>{
   if(e.button!==0||!e.isPrimary)return;
@@ -38,15 +40,19 @@ export function lobbyIsles(app){
   if(action==='dress')warmWardrobe(user.hero,21);
   if(e.target.closest('#nest:not(.sealed)'))import('./nest.js').catch(()=>{})
  },{passive:true});
+ for(const type of ['pointerdown','pointermove','keydown','wheel'])$('#lobby').addEventListener(type,e=>{if(e.type!=='pointermove'||e.buttons)touched=performance.now()},{passive:true});
  // Called once the lobby is on the screen: this code is only wanted for the next door.
  function warmNext(){
   if(!window.requestIdleCallback||!allowPreload)return;
-  const visits=[user.nest&&!closed('nest')&&isOpen(user,'nest')&&warmNest,user.farm?.harvests&&loadFarm,user.aquarium?.fish?.length&&warmTank].filter(Boolean);
+  const homely=()=>user.nest&&!closed('nest')&&isOpen(user,'nest');
+  const visits=[homely()&&warmNest,user.farm?.harvests&&loadFarm,user.aquarium?.fish?.length&&warmTank].filter(Boolean);
   const warmArea=()=>{
    if(document.hidden||modal.open||ui.running||ui.busy||!visits.length)return;
    visits.shift()().catch(()=>{}).finally(()=>{if(visits.length)requestIdleCallback(warmArea)})
   };
-  if(visits.length)setTimeout(()=>requestIdleCallback(warmArea),5000)
+  if(visits.length)setTimeout(()=>requestIdleCallback(warmArea),2500);
+  // The home stands ready whenever the player is back and rests. Nothing is done while it does.
+  setInterval(()=>{if(homely()&&!engaged()&&performance.now()-touched>3000)requestIdleCallback(()=>warmNest().catch(()=>{}))},6000)
  }
  // Start fetching on touch, but don't allocate a scene or change modes
  // until click confirms it wasn't a cancelled gesture.

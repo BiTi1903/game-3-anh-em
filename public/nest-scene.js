@@ -62,7 +62,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // These two never move, and what stands in them need not be placed anew each time.
  scene.matrixAutoUpdate=world.matrixAutoUpdate=false;
  let home,level=1,view={f:0,street:null,walls:'cut',out:false},alive=true,frame=0,dirty=3,shade=true,stirred=false,lampMap=null,roofMap=null,dayMap=null,dayOf='',W=1,H=1,inset={top:0,right:0,bottom:0,left:0};
- const parts={island:null,meadow:null,roofs:[],floors:[]},bodies=new Map();let rooms=[],shape='',stale=new Set(['all']),heldId=0,heldBad=false,waiting=behind,walk=null,loose=new Set(),fixed=false,hushed=0;
+ const parts={island:null,meadow:null,roofs:[],floors:[]},bodies=new Map();let rooms=[],shape='',stale=new Set(['all']),heldId=0,heldBad=false,waiting=behind,preparing=0,walk=null,loose=new Set(),fixed=false,hushed=0;
  const S={kit:null};
 
  // ---- Camera ---------------------------------------------------------------
@@ -997,19 +997,31 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // The programs of the whole scene. A chip that can link them aside gets all at once.
  // Any other would stop for a second or more, the moving house of the loading screen with
  // it, so it gets a few at a time. Then each is taken up alone: the first use waits.
- async function programs(rest){
-  const until=performance.now()+7000;
-  if(renderer.extensions.has('KHR_parallel_shader_compile'))await Promise.race([renderer.compileAsync(scene,camera).catch(()=>{}),new Promise(done=>setTimeout(done,7000))]);
+ async function programs(rest,on,gentle){
+  const until=performance.now()+(gentle?60000:7000);
+  if(!gentle&&renderer.extensions.has('KHR_parallel_shader_compile'))await Promise.race([renderer.compileAsync(scene,camera).catch(()=>{}),new Promise(done=>setTimeout(done,7000))]);
   else{
    const all=[];scene.traverse(o=>{if(o.material)all.push(o)});let made=renderer.info.programs.length;
    for(const o of all){
     renderer.compile({traverse:f=>f(o),traverseVisible(){}},camera,scene);
-    if(renderer.info.programs.length>made+2){await chipIdle();made=renderer.info.programs.length}else await rest();
-    if(!alive)return;if(performance.now()>until)break
+    if(renderer.info.programs.length>made+(gentle?0:2)){await chipIdle();made=renderer.info.programs.length}else await rest();
+    if(!on())return;if(performance.now()>until)break
    }
   }
   await chipIdle();
-  for(const q of [...renderer.info.programs]){if(!alive)return;q.getUniforms?.();await rest()}
+  for(const q of [...renderer.info.programs]){if(!on())return;q.getUniforms?.();await rest()}
+ }
+ // A chip stops when it uses a program for the first time, longest in the first whole picture.
+ // Here each material is drawn by itself on a few pixels, with a pause after it.
+ async function breakIn(rest,on){
+  const eye=camera.clone(),seen=new Map(),lone=31;eye.layers.set(lone);
+  scene.traverse(o=>{if(o.isLight)o.layers.enable(lone);if(o.visible&&o.material)for(const m of [o.material].flat()){const key=m.uuid+!!o.isInstancedMesh;if(!seen.has(key))seen.set(key,o)}});
+  for(const o of new Set(seen.values())){
+   const culled=o.frustumCulled,size=renderer.getDrawingBufferSize(new T.Vector2());
+   o.layers.enable(lone);o.frustumCulled=false;renderer.setViewport(0,0,8,8);renderer.setScissor(0,0,8,8);renderer.setScissorTest(true);
+   try{renderer.render(scene,eye)}finally{o.layers.disable(lone);o.frustumCulled=culled;renderer.setScissorTest(false);renderer.setViewport(0,0,size.x,size.y)}
+   await chipIdle();await rest();if(!on())return
+  }
  }
  const lost=e=>e.preventDefault(),restored=()=>{shade=true;soilOf='';stale.add('all');crate?.lost();shades.lost();air.restore()};
  canvas.addEventListener('webglcontextlost',lost);canvas.addEventListener('webglcontextrestored',restored);
@@ -1065,19 +1077,23 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   },
   // Everything the first picture needs, while a loading screen is up. The
   // graphics chip gets its programs without holding the page.
-  async prepare(rest){
+  // gentle: nobody waits for it, so the chip is given one small thing at a time.
+  async prepare(rest,gentle=false){
+   const turn=++preparing,on=()=>alive&&turn===preparing;
    waiting=true;air.tick(performance.now(),0);
    // The pieces first, a few at a time: rebuild() then finds them made.
-   for(const it of [...home.items]){dress(it);await rest();if(!alive)return}
+   for(const it of [...home.items]){dress(it);await rest();if(!on())return}
    while(job||stale.size){
     job||=rebuilding();const mine=job;job=null;if(!mine.next().done)job=mine;
-    await rest();if(!alive)return
+    await rest();if(!on())return
    }
-   await rest(true);await air.ready();await rest(true);if(!alive)return;
+   await rest(true);await air.ready();await rest(true);if(!on())return;
    rig.settle(Infinity);lean(1);resize();fit(W,H);crate?.update(bodies.values(),camera,H);
-   if(!cpu&&!renderer.isUnity&&renderer.compile){await programs(rest);renderer.capabilities.getMaxAnisotropy();await chipIdle()}
-   if(!alive)return;
-   waiting=false;shade=true;dirty=3;paintNow();await rest(true);readyRoofs()
+   if(!cpu&&!renderer.isUnity&&renderer.compile){await programs(rest,on,gentle);if(gentle&&on())await breakIn(rest,on);renderer.capabilities.getMaxAnisotropy();await chipIdle()}
+   if(!on())return;
+   shade=true;dirty=3;
+   if(gentle){paintNow();await chipIdle();return}
+   waiting=false;paintNow();await rest(true);readyRoofs()
   },
   load(next,lv,keep=null){
    rig.drop();
@@ -1283,11 +1299,11 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   flush(){if(job||stale.size)rebuild();rig.settle(Infinity);lean(1);paintNow()},
   // The player has left. All that is made stays, nobody is in it and nothing is drawn, see nest-kept.js.
   sleep(){
-   cancelAnimationFrame(frame);clearTimeout(gap);waiting=true;onCamera=onPlay=onSky=null;
+   preparing++;cancelAnimationFrame(frame);clearTimeout(gap);waiting=true;onCamera=onPlay=onSky=null;
    rig.drop();api.live(false);lane.clear();leave();crowd.clear();strike();charm.clear();feast.end();api.hold(null);api.grid(false);
    overview=null;aimedAt=null;hushed=0;api.skyward=false;swing=0;cam='free';Object.assign(view,{f:0,street:null,out:false});syncCamera()
   },
-  awake(hear){({onCamera,onPlay,onSky}=hear);waiting=true;W=0;shade=true;dirty=3;stale.add('all');cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)},
+  awake(hear){({onCamera,onPlay,onSky}=hear);preparing++;waiting=true;W=0;shade=true;dirty=3;stale.add('all');cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)},
   get gone(){return !alive||!cpu&&renderer.getContext().isContextLost()},ported:!!renderer.isUnity,
   stop(){
    alive=false;strike();forgetStages();cancelAnimationFrame(frame);clearTimeout(gap);for(const type of presses)document.removeEventListener(type,pressed,{capture:true});canvas.removeEventListener('webglcontextlost',lost);canvas.removeEventListener('webglcontextrestored',restored);leave();crowd.clear();S.kit?.dispose(scene);

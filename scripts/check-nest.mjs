@@ -1577,3 +1577,20 @@ test('A piece that had to go out of sight is one tap away, and the camera waits 
  await press(p,'[data-item=coffeer]');await seek.waitFor();await still(p);const before=await where();await p.waitForTimeout(400);assert.deepEqual(await where(),before);assert.deepEqual(await faults(p),[]);
  await seek.tap();await seek.waitFor({state:'detached'});await still(p);const [x,y]=await where();assert.ok(Math.hypot(x-before[0],y-before[1])>40);assert.ok(y>60&&y<700,[x,y].join())
 });
+
+test('The home is made while the player rests in the lobby, waits for a window and is entered at once',async t=>{
+ const chip=await launchBrowser(['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);t.after(()=>chip.close());
+ const p=await chip.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'}),errors=[];p.on('pageerror',e=>errors.push(e.stack));p.setDefaultTimeout(40000);
+ await localRoutes(p);await p.addInitScript(save=>localStorage.setItem('anh3.d1.local.v1',JSON.stringify(save)),{hero:0,name:'Bé Mây',graphics:'balanced',xp:900,coins:4000,gems:30,nest:{...stateOf(0),guide:[...lessons]}});
+ await p.goto(home+'?may=1');await p.waitForSelector('#islandLoad',{state:'detached'});
+ const ahead=p.locator('body>.nsView');await ahead.waitFor({state:'attached'});
+ // Nobody sees it or can reach it with the keyboard, and a window stops the work.
+ assert.deepEqual(await ahead.evaluate(e=>[getComputedStyle(e).visibility,e.tabIndex,e.getAttribute('aria-hidden')]),['hidden',-1,'true']);
+ await p.locator('[data-act=settings]').first().tap();await p.waitForTimeout(5000);assert.equal(await ahead.count(),1);
+ await p.locator('dialog[open] .exit').first().tap();await ahead.waitFor({state:'detached'});
+ // The very same picture is the home that opens, with its name and its place for the keyboard.
+ await p.evaluate(()=>{const make=HTMLCanvasElement.prototype.getContext;window.made=0;HTMLCanvasElement.prototype.getContext=function(type,...rest){if(/webgl/.test(type)&&this.matches('.nsView'))window.made++;return make.call(this,type,...rest)}});
+ await p.locator('#nest').tap();await p.waitForSelector('.nsDock button');await p.waitForSelector('.nestDoor',{state:'detached'});
+ assert.deepEqual(await p.locator('.nsView').evaluate(e=>[getComputedStyle(e).visibility,e.tabIndex,e.getAttribute('aria-hidden'),!!e.getAttribute('aria-label'),e.getAttribute('style')?.includes('fixed')??false,window.made]),['visible',0,null,true,false,0]);
+ assert.deepEqual(errors,[])
+});

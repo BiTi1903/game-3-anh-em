@@ -33,6 +33,8 @@ export function lobbyMatch(app){
  });
  function launch(members,boom=0,seed,practice=false){
   ui.match?.stopGame();last={boom,practice};
+  // A home that waits in the lobby makes room, see nest-kept.js.
+  document.dispatchEvent(new Event('placeopen'));
   closeMaze();app.prepareRoomGame();ui.running=true;ui.completed=false;$('#lobby').hidden=true;$('#battle').hidden=false;ui.stats=null;
   clearTimeout(receiptTimer);
   ui.paying=serverRound=!!ui.connection?.settlement&&members.length>1&&!practice;

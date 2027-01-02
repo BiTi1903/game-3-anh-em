@@ -2,6 +2,16 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 02/01/2027 · Lần vào Tổ Ấm đầu tiên nhanh hơn (PR 222)
+
+Khi người chơi có nhà đang rảnh ở sảnh, game dựng sẵn Tổ Ấm trên khung vẽ ẩn, từng phần nhỏ. Mở cửa sổ, vào trận hoặc chạm sảnh thì việc dựng tạm dừng. Mở mục chơi 3D khác, vào trận hoặc ẩn trang thì bỏ cảnh để trả bộ nhớ, về sảnh và rảnh thì dựng lại.
+
+Từ lúc bấm tới lúc hết màn tải, đo trên máy giả lập: nhà cấp 1 từ 6,0 giây còn 2,0 giây, cấp 9 từ 7,3 giây còn 2,4 giây, cấp 15 từ 7,3 giây còn 2,6 giây. Việc dựng mất khoảng 6 đến 9 giây, sảnh giữ nhịp 17 ms, có hai hoặc ba khung dài 110 đến 170 ms. Bấm khi mới dựng một phần thì nhanh hơn một phần.
+
+Bấm Tổ Ấm ngay khi sảnh vừa hiện thì vẫn chậm như cũ. Máy dưới 4 GB bộ nhớ, máy không có WebGL, mạng 2G và chế độ tiết kiệm dữ liệu không dựng sẵn.
+
+Chưa thử trên điện thoại thật, Safari và máy có card đồ họa: thời gian, độ nóng máy và bộ nhớ.
+
 ## 02/01/2027 · Sửa theo báo cáo đánh giá toàn game (PR 221)
 
 **Tổ Ấm, tốc độ.** Đồ nhỏ trên hình dùng bản nhẹ dựng tự động, ba mức theo cỡ trên màn. Số tam giác của đồ đạc khi Xem mái và xem toàn khu giảm 48% đến 62%, món đang cầm giữ bản gốc. Về sảnh rồi vào lại trong 150 giây thì dùng lại cảnh cũ: trên máy giả lập nhà cấp 9 từ 7,8 giây còn dưới 2 giây, nhà cấp 15 từ 13,2 giây còn khoảng 2,5 giây. Lần vào đầu tiên chưa nhanh hơn. Máy dưới 4 GB bộ nhớ và máy không có WebGL không giữ cảnh.
