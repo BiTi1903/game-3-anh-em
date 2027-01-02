@@ -9,6 +9,11 @@ Mỗi lần vào Tổ Ấm, Thăm nhà hoặc trở về từ nhà bạn, nhân 
 Giữ nguyên: Tele tới cạnh bạn, đi bộ hoặc lái xe qua cầu, và từ Trang trí về Dạo chơi vẫn bắt đầu trong cửa nhà.
 
 Chưa kiểm tra: điện thoại thật, máy có card đồ họa thật, Safari.
+## 02/01/2027 · Đàn chim thiên thần quanh Tổ Ấm (PR 214)
+
+Đàn hạc nhỏ bay xa quanh đảo thay bằng đàn chim thiên thần lớn hơn nhiều: lông trắng ngọc xếp nhiều lớp, cánh sải và vỗ chậm, lúc lướt lúc đập, hào quang vàng trên đầu, đuôi dải sáng, lông vũ và bụi sao rơi phía sau. Con đầu đàn to nhất và có bốn cánh. Ban ngày đầu cánh ửng hồng vàng, ban đêm ngả tím có sao. Trước chỉ bay ban ngày, nay bay cả đêm. Khoảng tám phút có một lần mời ngắm, camera nhìn hơi từ dưới lên. Đường bay vẫn tính từ giờ chung nên bạn bè thấy giống nhau.
+
+Chưa kiểm tra: điện thoại thật, máy có card đồ họa, tốc độ khung hình. Máy không có WebGL vẫn không vẽ đàn chim, như trước.
 
 ## 02/01/2027 · Bớt khựng khi vào Tổ Ấm, dọn bộ nhớ và sửa bố cục (PR 213)
 
