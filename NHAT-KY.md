@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 02/01/2027 · Ăn mừng khi nâng cấp nhà và ba đảo (PR #NUM)
+## 02/01/2027 · Ăn mừng khi nâng cấp nhà và ba đảo (PR 215)
 
 Nâng nhà Tổ Ấm, nâng đảo ở Đảo Pet, nâng bể ở Đảo San Hô, mở hoặc nâng tầng ở Đảo Mây đều có màn ăn mừng: pháo hoa nhiều hình, tia sáng, ruy băng tên cấp và giấy rơi. Chạm để bỏ qua. Bảng có gì mới mở sau khi xong.
 
