@@ -1,12 +1,13 @@
-import {equippedPet,companionSpot} from './nest-companions.js?v=1b5bb0da84aa';
-import {evolution} from './player.js?v=1b5bb0da84aa';
+import {equippedPet,companionSpot} from './nest-companions.js?v=5bb69453489a';
+import {evolution} from './player.js?v=5bb69453489a';
 // Going from walking to building and back, up the stairs, and into the home behind its loading screen.
-import {builtFloors,deckOnly,isDeck,risen,decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=1b5bb0da84aa';
-import * as view from './nest-view.js?v=1b5bb0da84aa';
-import {rides} from './nest-play.js?v=1b5bb0da84aa';
-import {openSky} from './nest-weather.js?v=1b5bb0da84aa';
-import {sips} from './nest-loading.js?v=1b5bb0da84aa';
-import {mend} from './nest-rows.js?v=1b5bb0da84aa';
+import {builtFloors,deckOnly,isDeck,risen,decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js?v=5bb69453489a';
+import * as view from './nest-view.js?v=5bb69453489a';
+import {rides} from './nest-play.js?v=5bb69453489a';
+import {openSky} from './nest-weather.js?v=5bb69453489a';
+import {sips} from './nest-loading.js?v=5bb69453489a';
+import {gateway,gateYaw} from './nest-walk.js?v=5bb69453489a';
+import {mend} from './nest-rows.js?v=5bb69453489a';
 
 export function nestModes(app){
  const {find,ui,user,tone,toast,onBack,box,wide,scope,paints,free,mine,seen,kit,picture,count,frame,bar,side,dock,hint,easy,drawer,shelve}=app;
@@ -18,10 +19,12 @@ export function nestModes(app){
   const live=ui.mode==='walk';easy();ui.scene.sideBy(live);if(live)app.seasons();
   if(live){
    ui.scene.set({out:false});ui.scene.grid(false);
-   if(!ui.scene.hero)arrive();
-   ui.scene.live(true,true);walkView()
+   if(!ui.scene.hero)arrive(key==='gate');
+   ui.scene.live(true,true);walkView();if(key==='gate')ui.scene.meet()
   }else{
-   if(from==='walk'||key==='new'){ui.scene.leave();ui.scene.live(false,false);ui.scene.frameAll({pitch:ui.mode==='build'?1.05:.86,k:.86})}
+   if(from==='walk'||key==='new'){ui.scene.leave();ui.scene.live(false,false);
+    // The view from the gate that nobody has turned gives way to the usual one.
+    ui.scene.frameAll({pitch:ui.mode==='build'?1.05:.86,k:.86,...(ui.scene.goal.yaw===gateYaw?{yaw:.62}:{})})}
    if(ui.mode==='paint'&&ui.tab!=='f')ui.tab='w';
    if(ui.mode==='deco'&&(key!=='same'))ui.tab=free()?'can':view.listOf('kho',seen()).length?'kho':'khach';
    if(ui.mode==='deco')shelve();
@@ -54,16 +57,19 @@ export function nestModes(app){
   }
   if(h){const to=(ui.scene.playing?.yaw??h.yaw)+Math.PI-goal.yaw;goal.yaw+=Math.atan2(Math.sin(to),Math.cos(to))}
  }
- function arrive(){
+ // Whoever comes home or visits starts at the gate, with the house ahead. After building
+ // or decorating the walk goes on just inside the front door.
+ function arrive(gate){
   ui.scene.enter({hero:user.hero,look:user.look||[]},pack());
-  // Step in through the front door.
   const rooms=ui.scene.rooms(0);let at=null;
   for(const w of ui.home.floors[0].walls.values()){
    if(!isDoor(w))continue;
    const [bx,bz,ax,az]=[w.x+.5,w.z+.5,w.d?w.x-.5:w.x+.5,w.d?w.z+.5:w.z-.5],b=rooms.at(bx,bz)?.inside,a=rooms.at(ax,az)?.inside;
-   if(a!==b&&(!at||w.z>at.w.z))at={w,x:(w.d?w.x:w.x+.5)+(w.d?(b?1:-1)*1.8:0),z:(w.d?w.z+.5:w.z)+(w.d?0:(b?1:-1)*1.8)}
+   if(a!==b&&(!at||w.z>at.w.z)){const step=n=>({f:0,x:(w.d?w.x:w.x+.5)+(w.d?(b?n:-n):0),z:(w.d?w.z+.5:w.z)+(w.d?0:b?n:-n)});at={w,...step(1.8),out:step(-1.2)}}
   }
-  const spot=ui.scene.ways().reach(0,at?.x??0,at?.z??lotOf(ui.level).d/2);if(spot)put(spot)
+  const ways=ui.scene.ways(),spot=gate?gateway(ways,ui.level,at?.out):ways.reach(0,at?.x??0,at?.z??lotOf(ui.level).d/2);if(!spot)return;
+  if(gate){const to=at?.out||{x:0,z:0};ui.scene.hero.yaw=Math.atan2(to.x-spot.x,to.z-spot.z)}
+  put(spot)
  }
  function gatherPets(){
   const {hero,herd:[pet]}=ui.scene;
@@ -147,7 +153,7 @@ export function nestModes(app){
  function enterMine(ready){
   app.closeReview();ui.built=false;ui.outing.cut();ui.trial=null;ui.ctx={kind:'mine'};ui.level=ui.state.level;ui.past=[];ui.ahead=[];ui.home=ready||readMine();ui.last=picture();ui.unsaved=false;straight();
   ui.scene.view.f=0;ui.onFloor=0;ui.scene.set({walls:['cut','full','low'].includes(ui.state.look.walls)?ui.state.look.walls:'cut'});ui.scene.load(ui.home,ui.level);ui.scene.setAir(openSky(),{now:true,calm:false});
-  ui.scene.leave();count();ui.scene.frameAll({yaw:.62,now:true});setMode('walk');app.askHearts()
+  ui.scene.leave();count();ui.scene.frameAll({yaw:.62,now:true});setMode('walk','gate');app.askHearts()
  }
  const readMine=()=>decode(ui.state.plan,{level:ui.state.level,own:ui.state.own,paid:ui.state.skins,counts:ui.state.counts});
  async function furnish(way,rest,list,from=.4,to=.76,shine=null){
@@ -170,7 +176,7 @@ export function nestModes(app){
    await ui.scene.prepare(rest);if(!ui.alive)return;
    ui.arriving=null;
    if(app.spot?.tele&&app.visit&&!app.offline){way.step(.95,'Đang tìm bạn…');await app.teleport(app.spot.tele,way)}
-   else await way.done()
+   else{ui.scene.comeDown();await way.done()}
   }catch(e){if(ui.alive){console.error(e);way.close();toast('Chưa mở được Tổ Ấm. Thử lại nhé.');onBack()}}
  }
  return {placeEyes,setMode,equipped,pack,camera,walkView,arrive,put,gatherPets,follow,floorsOf,floorName,streetFloor,floorsSeen,setFloor,enterMine,furnish,moveIn};

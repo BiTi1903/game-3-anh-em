@@ -1,5 +1,5 @@
-import * as T from './three.module.min.js?v=1b5bb0da84aa';
-import {baked} from './unity-view.js?v=1b5bb0da84aa';
+import * as T from './three.module.min.js?v=5bb69453489a';
+import {baked} from './unity-view.js?v=5bb69453489a';
 // Materials and light of Tổ Ấm. Furniture shares one solid and one glass
 // material: roughness, metal and glow come from the vertices. Lamps are painted
 // into a small map of the house, seen from above, so that a room full of lamps

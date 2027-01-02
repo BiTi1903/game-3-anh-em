@@ -1,14 +1,14 @@
 // Visits: finding friends, calling on them, and the neighbours over the bridge.
-import {knownFriends,rememberFriend} from './known-friends.js?v=1b5bb0da84aa';
-import {walkways} from './nest-walk.js?v=1b5bb0da84aa';
-import {decode,lotOf} from './nest-rules.js?v=1b5bb0da84aa';
-import * as view from './nest-view.js?v=1b5bb0da84aa';
-import {portals} from './nest-data.js?v=1b5bb0da84aa';
-import {openSky} from './nest-weather.js?v=1b5bb0da84aa';
-import {neighbourhood} from './nest-neighbours.js?v=1b5bb0da84aa';
-import {offlineTime} from './plaza.js?v=1b5bb0da84aa';
-import {cover,sips} from './nest-loading.js?v=1b5bb0da84aa';
-import {warp} from './nest-warp.js?v=1b5bb0da84aa';
+import {knownFriends,rememberFriend} from './known-friends.js?v=5bb69453489a';
+import {walkways} from './nest-walk.js?v=5bb69453489a';
+import {decode,lotOf} from './nest-rules.js?v=5bb69453489a';
+import * as view from './nest-view.js?v=5bb69453489a';
+import {portals} from './nest-data.js?v=5bb69453489a';
+import {openSky} from './nest-weather.js?v=5bb69453489a';
+import {neighbourhood} from './nest-neighbours.js?v=5bb69453489a';
+import {offlineTime} from './plaza.js?v=5bb69453489a';
+import {cover,sips} from './nest-loading.js?v=5bb69453489a';
+import {warp} from './nest-warp.js?v=5bb69453489a';
 
 export function nestVisits(app){
  const {ui,name,profile,tone,toast,esc,offline,visit,find,mine,free,picture,count,bar,dock,drawer,setMode,skyline,furnish,openSheet,shut,visitor,box}=app;
@@ -68,7 +68,7 @@ export function nestVisits(app){
  // `tour` is a look at a home of the weekly board: its owner is no friend for that.
  function enterGuest(id,who,nest,next,tour,near){
   if(!tour)rememberFriend(id);shut();ui.outing.cut();ui.level=nest.level;ui.home=next;ui.ctx={kind:'guest',tour,locked:nest.locked||'',bridge:nest.bridge,id,name:who,score:nest.score,shine:nest.shine,finds:nest.finds};lane?.keep(id,who,nest,near);ui.last=picture();ui.past=[];ui.ahead=[];
-   ui.scene.leave();ui.scene.view.f=0;ui.onFloor=0;ui.scene.load(ui.home,ui.level);ui.scene.setAir(openSky(),{now:true,calm:false});ui.scene.frameAll({yaw:.62,now:true});setMode('walk');app.askHearts();
+   ui.scene.leave();ui.scene.view.f=0;ui.onFloor=0;ui.scene.load(ui.home,ui.level);ui.scene.setAir(openSky(),{now:true,calm:false});ui.scene.frameAll({yaw:.62,now:true});setMode('walk','gate');app.askHearts();
  }
  // ---- Tele -------------------------------------------------------------------
  // The effect draws the player up into the air. A stream of light then hides that the
@@ -159,7 +159,7 @@ export function nestVisits(app){
  // Words wait until a masterpiece is over, so that they do not cover it.
  const told=words=>{const wait=portals[ui.state.portal].grand?app.flashTime(ui.state.portal):0,{id}=ui.ctx;if(!wait)toast(words);else setTimeout(()=>{if(ui.alive&&ui.ctx.id===id)toast(words)},wait)};
  // The way back from a friend: the effect takes the player away here and sets them
- // down at their own door. A room built for a guest is left as before.
+ // down at their own gate. A room built for a guest is left as before.
  async function goBack(){
   if(ui.arriving)return;
   tone('back');
@@ -169,7 +169,7 @@ export function nestVisits(app){
    ready();if(!await ascend(trip))return;
    const rest=sips(),{plan,level,own,skins:paid,counts}=ui.state;
    if(!await furnish(trip.veil,rest,decode(plan,{level,own,paid,counts}).items,.2,.75,ui.state.shine)||trip.open)return;
-   app.goHome();approach(ui.scene.hero);
+   app.goHome();
    await ui.scene.prepare(rest);if(!ui.alive)return;
    trip.veil.close();arrive(trip);told('Về tới nhà rồi!')
   }catch(e){
@@ -182,7 +182,7 @@ export function nestVisits(app){
    const {nest,name:who,near}=await visit({garden:'home',target:id});if(!ui.alive||way.open)return;
    const next=decode(nest.plan,{level:nest.level}),rest=sips();way.step(.3,'Đang sang nhà '+who+'…');if(!await furnish(way,rest,next.items,.35,.85,nest.shine||{})||way.open)return;
    way.take(null);enterGuest(id,who,nest,next,tour,near||null);
-   way.step(.92);await ui.scene.prepare(rest);if(!ui.alive)return;await way.done();tone('bloom');if(app.whyLocked())toast(app.whyLocked())
+   way.step(.92);await ui.scene.prepare(rest);if(!ui.alive)return;ui.scene.comeDown();await way.done();tone('bloom');if(app.whyLocked())toast(app.whyLocked())
   }catch(e){way.close();if(ui.alive)toast(e.message||'Nhà này tạm đóng cửa.')}
  }
  // Friends live on the islands beside this one. A bridge leads over, and the

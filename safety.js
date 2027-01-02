@@ -1,5 +1,5 @@
-import {glyph} from './scene-ui.js?v=1b5bb0da84aa';
-import {reportReasons} from './safety-reasons.js?v=1b5bb0da84aa';
+import {glyph} from './scene-ui.js?v=5bb69453489a';
+import {reportReasons} from './safety-reasons.js?v=5bb69453489a';
 
 // One small window for two things: what to do about a player, and who is blocked.
 // It opens above any game, so it brings everything it needs.

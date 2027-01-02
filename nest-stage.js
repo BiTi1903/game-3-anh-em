@@ -1,7 +1,7 @@
-import * as T from './three.module.min.js?v=1b5bb0da84aa';
-import {kit} from './nest-kit.js?v=1b5bb0da84aa';
-import {bodyOf,stir} from './nest-motion.js?v=1b5bb0da84aa';
-import {pier,podium,ring} from './nest-galas.js?v=1b5bb0da84aa';
+import * as T from './three.module.min.js?v=5bb69453489a';
+import {kit} from './nest-kit.js?v=5bb69453489a';
+import {bodyOf,stir} from './nest-motion.js?v=5bb69453489a';
+import {pier,podium,ring} from './nest-galas.js?v=5bb69453489a';
 // The stages of the parties in nest-galas.js: a podium and a round dance floor that float
 // in front of the jetty, a little to the right. Everything is drawn around the middle
 // of the floor (ring.x). What stands still is one solid and one glass mesh. The dance

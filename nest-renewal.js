@@ -1,7 +1,7 @@
-import {items} from './nest-data.js?v=1b5bb0da84aa';
-import {addItem,decode,encode,footprint} from './nest-rules.js?v=1b5bb0da84aa';
-import {isManor,laterFor,manors,renewals} from './nest-manors.js?v=1b5bb0da84aa';
-import {trouble} from './nest-hands.js?v=1b5bb0da84aa';
+import {items} from './nest-data.js?v=5bb69453489a';
+import {addItem,decode,encode,footprint} from './nest-rules.js?v=5bb69453489a';
+import {isManor,laterFor,manors,renewals} from './nest-manors.js?v=5bb69453489a';
+import {trouble} from './nest-hands.js?v=5bb69453489a';
 // A grand home can get a better piece after it was bought. Its owners receive that
 // piece once, and where the old one still stands on the spot of the plan it changes
 // places with the new one. Nothing is taken away: the old piece stays in the store.

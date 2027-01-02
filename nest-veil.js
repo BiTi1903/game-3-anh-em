@@ -1,6 +1,6 @@
-import {items} from './nest-data.js?v=1b5bb0da84aa';
-import {groundAt,storey} from './nest-rules.js?v=1b5bb0da84aa';
-import {lampOf} from './nest-build.js?v=1b5bb0da84aa';
+import {items} from './nest-data.js?v=5bb69453489a';
+import {groundAt,storey} from './nest-rules.js?v=5bb69453489a';
+import {lampOf} from './nest-build.js?v=5bb69453489a';
 // Night, mist, rain and snow for the renderer without a graphics chip. The dark goes on
 // the picture itself, which costs far less than one more layer of the page, and lamps
 // clear pools in it. Mist and what falls are sheets over the picture. Nothing falls into
