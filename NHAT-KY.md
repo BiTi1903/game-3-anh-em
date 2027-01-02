@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 02/01/2027 · Nền 3D cho trang phục xịn (PR PRNUM)
+
+21 phông nền sau các bộ trang phục xịn đổi từ ảnh phẳng sang cảnh 3D thật, nặn và chiếu sáng bằng Blender: 14 cảnh riêng (Cung Điện Phượng Hoàng, Lâu Đài Cực Quang, Ngai Tinh Không, Đỉnh Rồng Hoàng Hôn...) và 7 cảnh dùng chung (Vườn đèn lồng, Rừng đom đóm, Bãi biển nắng...). Nhân vật đứng trên bệ, sàn soi bóng, có mây trôi, hoa bay, tuyết, tàn lửa, cực quang, rồng và cá voi chuyển động. Xoay nhân vật thì cảnh xoay nhẹ theo.
+
+Có ở sảnh, gương Thời trang và phòng chụp một mình, ảnh tải về cũng dùng cảnh 3D. Cảnh vẽ ở luồng riêng để không chen vào lúc đổi món, màn khác che thì nghỉ. Trong lúc tải, và trên máy không có card đồ họa, người chơi thấy ảnh chụp của chính cảnh đó.
+
+Chưa kiểm tra: điện thoại thật, máy có card đồ họa, Safari.
+
 ## 02/01/2027 · Bớt khựng khi vào Tổ Ấm, dọn bộ nhớ và sửa bố cục (PR 213)
 
 Giữ nguyên đồ họa. Tổ Ấm chuẩn bị shader từng nhóm nhỏ trong màn tải nên lần khựng cuối ngắn hơn: máy giả lập chậm 4 lần từ 1,3 đến 3,7 giây còn 0,6 đến 0,95 giây. Rời nhà thì nhà cũ được xóa khỏi bộ nhớ, trước đây mỗi lượt giữ lại 2,6 MB. Camera ngắm thú đi sau khi thú đã di chuyển nên hết giật. Nút Trở về trên màn tải hiện sau 4 giây.

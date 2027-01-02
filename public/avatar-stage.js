@@ -1,4 +1,5 @@
 import {showScenery} from './fashion-scenes.js';
+import {hallFrame} from './hall-stage.js';
 import {present} from './frame-meter.js';
 import * as T from './three.module.min.js';
 import {petAction,petBounds} from './pets.js';
@@ -323,6 +324,12 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
    // Where each player stands across the picture, so that the names stand under them.
    const at=hasGroup?places.map(x=>+((x-camX)/cam.right/2+.5).toFixed(3)):[];
    if(at.join()!==spots){spots=at.join();canvas.dispatchEvent(new CustomEvent('lineup',{bubbles:true,detail:at}))}
+  }
+  // The hall behind the outfit stands on the same floor and turns a little with the player.
+  const hall=lobby?canvas.closest('#lobby'):mirror;
+  if(hall){
+   const unit=h/(2*a),ground=hasGroup?groupMinY:bounds.min.y;
+   hallFrame(hall,{canvas,w,h,unit,foot:[w/2,h/2+(eye-ground)*unit],feet:places.map(x=>x-camX),yaw:.42*Math.sin(angle+.15),pace:pacing.scale,depth:lobby?7.5:5,eye:lobby?1.6:1.5})
   }
   // Preserve thin features on small previews. Once motion stops, spend
   // the available pixel budget on a single crisp still.

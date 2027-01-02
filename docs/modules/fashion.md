@@ -9,6 +9,8 @@ Tủ đồ, gương thử, cửa hàng quần áo, bộ sưu tập và cách d�
 - Ảnh nhỏ lấy từ tấm ảnh ghép (`wardrobe-thumbs.js`), món chưa có ảnh thì worker vẽ (`preview-queue.js`).
 - Khi dựng nhân vật, `chef` trong `chef.js` gọi `adorn` (`finery.js`), rồi lần lượt `runway`, `couture`, `voyage`, `gala` hoặc `festival`. Số thứ tự món quyết định tệp nào dựng.
 
+- Nền của bộ xịn là cảnh 3D. `showScenery` đặt ảnh `art/runway-*.webp` rồi gọi `hallBehind`. `avatar-stage.js` và `photo.js` báo chỗ đứng qua `hallFrame`, nhờ vậy bệ nằm đúng dưới chân và cảnh xoay nhẹ theo nhân vật. Máy vẽ bằng CPU, trình duyệt không có OffscreenCanvas và lúc cảnh chưa tải xong thì thấy ảnh chụp của chính cảnh đó.
+
 ## Dữ liệu và luật
 - `user.look` là mảng số, mỗi vị trí là một ô đồ. Danh sách ô là `options` trong `closet.js`, vị trí bằng thứ tự cộng 7. Ví dụ 21 áo, 23 quần và váy, 24 giày, 28 cánh, 32 Pet, 43 vương miện, 51 dáng tiến hóa của Pet.
 - Đồ đã mua ở `user.purchases`, dạng `"ô:món"`. Giá lấy từ `priceOf`, chủ game sửa ở mục **Quần áo** trong admin chứ không phải Con số.
@@ -24,6 +26,9 @@ Tủ đồ, gương thử, cửa hàng quần áo, bộ sưu tập và cách d�
 - Ô chưa có ảnh hiện bóng áo (`#swatch10.garments`) hoặc hình tròn. Vẽ xong phải thêm lớp `painted` cho canvas để bỏ bóng.
 - Đồ bơi (`swimwear.js`) luôn che kín thân vì nhân vật dáng trẻ con: nữ áo liền kèm váy bơi, nam áo bơi kèm quần bơi. Dép của set (`sandals` trong `tailoring.js`) để trần bàn chân và bỏ tất.
 - Từng món phải mặc lẻ được, và ghép được với đồ của bộ khác.
+- Nền 3D vẽ ở worker riêng (`hall-worker.js`), đừng vẽ trên luồng trang vì đổi món sẽ chậm. Chỉ một worker cho cả game, màn khác che thì nghỉ, khoảng 20 giây sau thì trả bộ nhớ.
+- Sửa khối hoặc ánh sáng: `scripts/kit/halls.py` (chạy trong `scripts/kit` với Python có `bpy`), xong chạy `node scripts/hall-stills.mjs <tên>`. Sửa trời, sương, hoa bay thì chỉ cần `hall-looks.js` rồi chụp lại ảnh.
+- Cảnh 3D không có gì sau lưng người xem, nên nhân vật xoay cả vòng thì cảnh chỉ xoay nhẹ qua lại.
 
 ## Kiểm thử
 `node --test tests/outfit-sets.test.mjs tests/fashion-scenes.test.mjs tests/player.test.mjs tests/streaming.test.mjs`.
@@ -46,6 +51,10 @@ Tủ đồ, gương thử, cửa hàng quần áo, bộ sưu tập và cách d�
 | `public/gala.js` | Bộ dạ tiệc | `gala` |
 | `public/garment-colors.js` | Màu tóc và áo dùng chung mọi góc nhìn | `formalColors` `hairOf` `shirtOf` |
 | `public/gem-cut.js` | Viên đá quý | `brilliantCut` |
+| `public/hall-looks.js` | Trời, sương, sàn soi, chuyển động, hoa bay và tia sáng của từng cảnh 3D | `skyKit` `looks` |
+| `public/hall-stage.js` | Phía trang của nền 3D: một canvas và một worker đi theo gương, sảnh hoặc phòng chụp đang mở | `hallBehind` `hallFrame` `hallOn` `hallShot` |
+| `public/hall-view.js` ~300 | Đọc và vẽ một cảnh 3D, không đụng tới trang | `hallFile` `hallView` |
+| `public/hall-worker.js` | Web Worker vẽ nền 3D, tự giảm độ nét khi máy chậm |  |
 | `public/legends.js` | Bộ huyền thoại | `legends` |
 | `public/moon-fashion.js` | Bộ trăng | `moonFashion` |
 | `public/outfit-sets.js` | Bộ đồ đủ món, phẩm bộ, mua cả bộ | `matchingSet` `tiers` `tierOfSet` `outfitSet` `buySet` `hasCoreLook` `wearingSet` `setCount` |
@@ -62,6 +71,9 @@ Tủ đồ, gương thử, cửa hàng quần áo, bộ sưu tập và cách d�
 | `public/wardrobe-thumbs.js` | Ảnh nhỏ của món đồ từ tấm ảnh ghép | `cropThumb` `sheets` `lookup` `warmWardrobe` `paintSheet` |
 | `public/wardrobe.js` | Danh sách món theo ô, món đã có, cách mặc món mới thay món cũ | `items` `selected` `access` `choose` |
 | `public/wedding.js` | Đồ cưới và các bộ trang trọng | `collectionOutfit` |
+| `scripts/hall-stills.mjs` | Chụp 21 cảnh 3D thành ảnh `runway-*.webp` |  |
+| `scripts/kit/halls_kit.py` ~700 | Cột, mái, bậc, cây, mây, núi, pha lê và cách nướng ánh sáng rồi ghi tệp `hall-*.bin` |  |
+| `scripts/kit/halls.py` ~1200 | Dựng 21 cảnh sau trang phục bằng Blender |  |
 | `scripts/pack-fabrics.py` | Nén vải |  |
 | `scripts/wardrobe-atlas.mjs` | Vẽ lại ảnh nhỏ sau khi đổi danh mục hay mẫu đồ |  |
 | `tests/fashion-scenes.test.mjs` | Phông nền theo bộ |  |
