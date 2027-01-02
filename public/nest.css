@@ -900,3 +900,4 @@ body:has(.nest.roofed) #toast{top:auto;bottom:calc(144px + env(safe-area-inset-b
  #tableGames .nest .nsPartyDoor{margin-bottom:6px;padding:5px 14px}.nsPartyDoor .nsIcon{width:24px;height:24px}
  .nest .nsLinks{grid-template-columns:repeat(4,minmax(0,1fr))}#tableGames .nest .nsLinks button{min-height:66px;padding:6px 4px;gap:3px;font-size:13px}
 }
+.nsGlory{font-style:normal;color:#c98a00;font-size:.9em;white-space:nowrap}

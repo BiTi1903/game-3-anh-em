@@ -5,7 +5,7 @@ import {isRow} from './nest-rows.js';
 import {airWords,nextSky} from './nest-weather.js';
 import {corners,finds as yard,stages,stageOf} from './nest-finds.js';
 import {ic} from './art.js';
-import {glassWall,isStair,levelForFloor,levelForStorey,rails,tall,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js';
+import {glassWall,isStair,levelForFloor,levelForStorey,rails,tall,tints,woods,bridges,portals,cats,styles,shopStyles,kinds,items,walls,floors,roofs,roofColors,openings,grounds,skins,levels,gloryOf,nestPay,shine,moving,cosy,rooms,jobs} from './nest-data.js';
 import {bySquare,comfortOf,nextComfort,shortFloor,hasSkin,freeSkin,kindAt,shineCost,packs,unitOf} from './nest-rules.js';
 import {manors} from './nest-manors.js';
 import {newItem,newSkin,newSkins,newManor,newSet,anyManor,anySet} from './nest-new.js';
@@ -407,11 +407,13 @@ function gains(state,count){
 const openedLink=state=>state.level>1?'<button data-do="fresh">'+icon('gift')+'Món mới của cấp '+state.level+' chưa có</button>':'';
 // One room may be a kitchen and a dining room at once, so kinds are named, not counted as rooms.
 const tellSets=list=>{const n={};for(const k of list)n[k]=(n[k]||0)+1;return list.length?'<small>'+Object.keys(n).map(k=>k+(n[k]>1?' × '+n[k]:'')).join(', ')+'</small>':''};
+const gloryRow=({stars,next},total)=>'<div class="nsNeed'+(next?'':' ok')+'">'+icon('star')+'<span>'+(next?'Sao thứ '+(stars+1)+' của nhà '+money(total)+'/'+money(next)+bar(total,next):'Nhà đã đủ '+stars+' sao')+'</span></div><p class="nsNote">Sao hiện trên bảng tên nhà, khách tới thăm cũng thấy.</p>';
+export const gloryStar=fame=>fame?.stars?' <i class="nsGlory" aria-label="'+fame.stars+' sao">★'+fame.stars+'</i>':'';
 export function growth(state,score,coins,count){
  const now=levels[state.level-1],next=levels[state.level],row=fact,missing=rooms.map((r,i)=>i).filter(i=>!score.rooms.includes(i));
  const parts='<h3>Điểm ấm cúng '+money(score.total)+'</h3><ul class="nsFacts">'+row('Đồ trang trí',count+' món','+'+money(score.goods))+row('Loại phòng đủ đồ'+tellSets(score.rooms.map(i=>rooms[i].name)),score.rooms.length+' loại','+'+score.rooms.length*cosy.room)+row('Bộ cùng phong cách'+tellSets(score.sets.map(k=>styles[k])),score.sets.length+' bộ','+'+score.sets.length*cosy.set)+row('Giấy dán, sàn, cửa, mái',Math.round(score.skins/Math.max(1,cosy.skin))+' loại','+'+score.skins)+'</ul>'+
   (missing.length?'<p class="nsNote">Làm thêm <b>'+rooms[missing[0]].name.toLowerCase()+'</b> để nhận '+cosy.room+' điểm: cần '+rooms[missing[0]].needs.map(k=>kinds[k]).join(', ')+' trong cùng một phòng kín.</p>':'<p class="nsNote">Đủ cả '+rooms.length+' loại phòng. Đặt 5 món cùng phong cách trong một phòng để thêm '+cosy.set+' điểm.</p>');
- if(!next)return sheet('Nhà của bạn','<p class="nsBig">'+now.name+'</p><p class="nsNote">Đây là ngôi nhà lớn nhất: '+now.w+' × '+now.d+' m, '+now.full+' tầng và sân thượng, '+now.room+' món đồ.</p>'+openedLink(state)+parts);
+ if(!next)return sheet('Nhà của bạn','<p class="nsBig">'+now.name+'</p><p class="nsNote">Đây là ngôi nhà lớn nhất: '+now.w+' × '+now.d+' m, '+now.full+' tầng và sân thượng, '+now.room+' món đồ.</p>'+gloryRow(gloryOf(state.level,score.total),score.total)+openedLink(state)+parts);
  const cosyOk=score.total>=next.need,goldOk=coins>=next.cost;
  return sheet('Nâng cấp nhà','<div class="nsGrow"><p><small>Cấp '+state.level+'</small><b>'+now.name+'</b></p>'+icon('up')+'<p><small>Cấp '+(state.level+1)+'</small><b>'+next.name+'</b></p></div>'+
   openedLink(state)+gains(state,count)+
