@@ -1,50 +1,50 @@
-import {seamless} from './nest-basins.js?v=d605212ce3fa';
-import {companionMotion,steerCompanion,walkingLook} from './nest-companions.js?v=d605212ce3fa';
-import * as T from './three.module.min.js?v=d605212ce3fa';
-import {printer} from './unity-view.js?v=d605212ce3fa';
-import {gameSurface,highRefreshCap,lowPower,shadowLevel,shadowSize,software} from './render.js?v=d605212ce3fa';
-import {frameBudget} from './frame-budget.js?v=d605212ce3fa';
-import {interacting} from './calm.js?v=d605212ce3fa';
-import {idleSlot} from './render-idle.js?v=d605212ce3fa';
-import {animatePet,petAction,petBounds} from './pets.js?v=d605212ce3fa';
-import {studio} from './models.js?v=d605212ce3fa';
-import {gait} from './locomotion.js?v=d605212ce3fa';
-import {isStair,items,openings,roofs} from './nest-data.js?v=d605212ce3fa';
-import {model,forget} from './nest-models.js?v=d605212ce3fa';
-import {paints,lamps,outside,around,surround,person,sunlit} from './nest-paint.js?v=d605212ce3fa';
-import {bodyOf,boundsOf,stir,eachMesh} from './nest-motion.js?v=d605212ce3fa';
-import {heavens,roofPicture,leafy} from './nest-sky.js?v=d605212ce3fa';
-import {magic} from './nest-magic.js?v=d605212ce3fa';
-import {lightField,adorn} from './nest-lights.js?v=d605212ce3fa';
-import {canPack,furniture,kept} from './nest-batch.js?v=d605212ce3fa';
-import {shadeLayers} from './nest-shade.js?v=d605212ce3fa';
-import {spells,cheers,splashes,shell} from './nest-spells.js?v=d605212ce3fa';
-import {forgetStages,stageOf} from './nest-stage.js?v=d605212ce3fa';
-import {front as stageFront,podium,ring} from './nest-galas.js?v=d605212ce3fa';
-import {loadClay} from './nest-sculpt.js?v=d605212ce3fa';
-import {forgetSkins,texture} from './nest-skins.js?v=d605212ce3fa';
-import {finish,paced} from './steps.js?v=d605212ce3fa';
-import {buildWalls,buildFloor,buildCeiling,buildRoof,islandSteps,lampPicture,dayPicture,gardenShade,tallRule,wallSides,freeGroup,forgetRoofs,recolour} from './nest-build.js?v=d605212ce3fa';
-import {birds} from './nest-birds.js?v=d605212ce3fa';
-import {dimmed,flood,isDark} from './nest-dusk.js?v=d605212ce3fa';
-import {buildMeadow,buildPath,meadowOf,yardGlow} from './nest-meadow.js?v=d605212ce3fa';
-import {themeOf} from './nest-ways.js?v=d605212ce3fa';
-import {roomsOf,lotOf,risen,builtFloors,storey,wallHigh,cell,edge,footprint,groundAt,isDoor,kindAt,stairStep,isDeck,lean as leanOf} from './nest-rules.js?v=d605212ce3fa';
-import {isTable} from './nest-hands.js?v=d605212ce3fa';
-import {beyond,holds,inside,laden,placesOf} from './nest-tops.js?v=d605212ce3fa';
-import {walkways} from './nest-walk.js?v=d605212ce3fa';
-import {bulky,nestCamera,room,slope} from './nest-camera.js?v=d605212ce3fa';
-import {isRow} from './nest-rows.js?v=d605212ce3fa';
-import {restSpots,available} from './nest-seats.js?v=d605212ce3fa';
-import {dance} from './nest-dance.js?v=d605212ce3fa';
-import {beatNow} from './nest-fest.js?v=d605212ce3fa';
-import {playground,gesture,driverFit,grounded,limbs} from './nest-play.js?v=d605212ce3fa';
-import {carry,liftAt} from './nest-lift.js?v=d605212ce3fa';
-import {restFit} from './nest-fit.js?v=d605212ce3fa';
-import {breathe,doze,easer,repose,rock,rocked,rocks,tuckIn} from './nest-body.js?v=d605212ce3fa';
-import {street,mapBox,joined} from './nest-street.js?v=d605212ce3fa';
-import {company,poseOf} from './nest-company.js?v=d605212ce3fa';
-import {cornerLamp,cornerMesh,cornerSpot,yardThings} from './nest-season.js?v=d605212ce3fa';
+import {seamless} from './nest-basins.js?v=9d316f31fbff';
+import {companionMotion,steerCompanion,walkingLook} from './nest-companions.js?v=9d316f31fbff';
+import * as T from './three.module.min.js?v=9d316f31fbff';
+import {printer} from './unity-view.js?v=9d316f31fbff';
+import {gameSurface,highRefreshCap,lowPower,shadowLevel,shadowSize,software} from './render.js?v=9d316f31fbff';
+import {frameBudget} from './frame-budget.js?v=9d316f31fbff';
+import {interacting} from './calm.js?v=9d316f31fbff';
+import {idleSlot} from './render-idle.js?v=9d316f31fbff';
+import {animatePet,petAction,petBounds} from './pets.js?v=9d316f31fbff';
+import {studio} from './models.js?v=9d316f31fbff';
+import {gait} from './locomotion.js?v=9d316f31fbff';
+import {isStair,items,openings,roofs} from './nest-data.js?v=9d316f31fbff';
+import {model,forget} from './nest-models.js?v=9d316f31fbff';
+import {paints,lamps,outside,around,surround,person,sunlit} from './nest-paint.js?v=9d316f31fbff';
+import {bodyOf,boundsOf,stir,eachMesh,dimAll} from './nest-motion.js?v=9d316f31fbff';
+import {heavens,roofPicture,leafy} from './nest-sky.js?v=9d316f31fbff';
+import {magic} from './nest-magic.js?v=9d316f31fbff';
+import {lightField,adorn} from './nest-lights.js?v=9d316f31fbff';
+import {canPack,furniture,kept} from './nest-batch.js?v=9d316f31fbff';
+import {shadeLayers} from './nest-shade.js?v=9d316f31fbff';
+import {spells,cheers,splashes,shell} from './nest-spells.js?v=9d316f31fbff';
+import {forgetStages,stageOf} from './nest-stage.js?v=9d316f31fbff';
+import {front as stageFront,podium,ring} from './nest-galas.js?v=9d316f31fbff';
+import {loadClay} from './nest-sculpt.js?v=9d316f31fbff';
+import {forgetSkins,texture} from './nest-skins.js?v=9d316f31fbff';
+import {finish,paced} from './steps.js?v=9d316f31fbff';
+import {buildWalls,buildFloor,buildCeiling,buildRoof,islandSteps,lampPicture,dayPicture,gardenShade,tallRule,wallSides,freeGroup,forgetRoofs,recolour} from './nest-build.js?v=9d316f31fbff';
+import {birds} from './nest-birds.js?v=9d316f31fbff';
+import {dimmed,flood,isDark} from './nest-dusk.js?v=9d316f31fbff';
+import {buildMeadow,buildPath,meadowOf,yardGlow} from './nest-meadow.js?v=9d316f31fbff';
+import {themeOf} from './nest-ways.js?v=9d316f31fbff';
+import {roomsOf,lotOf,risen,builtFloors,storey,wallHigh,cell,edge,footprint,groundAt,isDoor,kindAt,stairStep,isDeck,lean as leanOf} from './nest-rules.js?v=9d316f31fbff';
+import {isTable} from './nest-hands.js?v=9d316f31fbff';
+import {beyond,holds,inside,laden,placesOf} from './nest-tops.js?v=9d316f31fbff';
+import {walkways} from './nest-walk.js?v=9d316f31fbff';
+import {bulky,nestCamera,room,slope} from './nest-camera.js?v=9d316f31fbff';
+import {isRow} from './nest-rows.js?v=9d316f31fbff';
+import {restSpots,available} from './nest-seats.js?v=9d316f31fbff';
+import {dance} from './nest-dance.js?v=9d316f31fbff';
+import {beatNow} from './nest-fest.js?v=9d316f31fbff';
+import {playground,gesture,driverFit,grounded,limbs} from './nest-play.js?v=9d316f31fbff';
+import {carry,liftAt} from './nest-lift.js?v=9d316f31fbff';
+import {restFit} from './nest-fit.js?v=9d316f31fbff';
+import {breathe,doze,easer,repose,rock,rocked,rocks,tuckIn} from './nest-body.js?v=9d316f31fbff';
+import {street,mapBox,joined} from './nest-street.js?v=9d316f31fbff';
+import {company,poseOf} from './nest-company.js?v=9d316f31fbff';
+import {cornerLamp,cornerMesh,cornerSpot,yardThings} from './nest-season.js?v=9d316f31fbff';
 // Draws a home and answers where a finger points. It never changes the plan:
 // nest.js does, and then says which parts to draw again with refresh().
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),size=.72;
@@ -187,6 +187,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // The view of the whole home, as long as nobody has moved it: when more of the roof
  // arrives or the screen turns, it is worked out once more.
  let aimedAt=null;const aimNow=()=>[goal.x,goal.y,goal.z,goal.dist,goal.pitch].map(v=>v.toFixed(3)).join();
+ // While the roof is on its way the ground under the player may lift the view a little.
+ const spotNow=()=>aimNow().split(',').filter((v,i)=>i!==1).join();
  function refit(){const a=aimedAt;if(!a)return;if(a.at!==aimNow()||!view.out){aimedAt=null;return}api.frameWhole({...a.o,yaw:goal.yaw,now:false})}
  // `job` is a rebuilding that prepare() has begun and shares with the loading
  // screen. Whoever needs the home at once has the rest of it done first.
@@ -195,7 +197,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  function rebuild(){
   if(job){const mine=job;job=null;finish(mine)}
   if(stale.size)finish(rebuilding());
-  if(overview){const {o,at}=overview;overview=null;if(at===aimNow())api.frameWhole(o)}
+  if(overview){const {o,at}=overview;overview=null;if(at===spotNow())api.frameWhole(o)}
  }
  const soilFor=(h,lv)=>[lv,laid<0?h.ground:laid,h.bare,h.cleared,themeOf(h)].join();
  // The land and the roofs of another home, made in quiet moments before anybody asks to
@@ -822,6 +824,16 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    const c=camera.position,s=it.s/100,dx=from.x-c.x,dy=from.y-c.y,dz=from.z-c.z,x=b.position.x-c.x,y=b.position.y+q.h*s/2-c.y,z=b.position.z-c.z,k=clamp((x*dx+y*dy+z*dz)/(dx*dx+dy*dy+dz*dz),0,.9);
    if(Math.hypot(x-dx*k,y-dy*k,z-dz*k)<Math.max(q.w,q.h)*s/2+.35)next.add(b)
   }
+  // A windmill, a tree or a tower of the yard steps aside while it stands in front of the
+  // player. One that is aside comes back a little later, so that the edge does not flicker.
+  const seen=live&&hero&&!hero.f&&!out.now?.r?.fly&&(rig.mode==='back'&&!eyes()?eye:from)&&!rooms[0]?.at(hero.x,hero.z)?.inside;
+  if(seen)for(const b of bodies.values()){
+   const {it,show}=b.userData,q=items[it.id],s=it.s/100;if(!show||it.f||it.n===heldId||it.n===out.now?.it?.n||q.kind==='r'||b.position.y+q.h*s<1.5)continue;
+   const c=camera.position,dx=c.x-hero.x,dz=c.z-hero.z,x=b.position.x-hero.x,z=b.position.z-hero.z,len=dx*dx+dz*dz,t=(x*dx+z*dz)/len,was=hung.has(b)?.25:0;
+   if(t<=0||t>=1||rooms[0]?.at(it.x,it.z)?.inside)continue;
+   const r=Math.max(q.w,q.d)*s*.42+was,rise=hero.y+.55+t*(c.y-hero.y-.55);
+   if(Math.hypot(x-t*dx,z-t*dz)<r&&Math.sqrt(len)*t>r*.6&&rise>b.position.y&&rise<b.position.y+q.h*s+was)next.add(b)
+  }
   for(const b of [...hung,...next]){const on=!next.has(b)&&b.userData.show;if(b.visible!==on){b.visible=on;fixed=false}}
   hung=next
  }
@@ -861,11 +873,20 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // Somebody walks, a finger turns the view, or the player looks at the sky, where all that
  // is to be seen drifts and a picture costs little. Only then is a quicker pace worth it.
  const onTheMove=gliding=>{if(!cpu)return false;let went=false;if(live&&hero){went=Math.hypot(hero.x-wasX,hero.z-wasZ)>.002;wasX=hero.x;wasZ=hero.z}return went||gliding||interacting()||api.skyward};
+ // Browsers put the next picture before a tap that waits, for several pictures on end. After
+ // one that took long they get a moment for it first.
+ const breath=()=>{cancelAnimationFrame(frame);clearTimeout(gap);gap=setTimeout(()=>{if(alive)frame=requestAnimationFrame(draw)},0)};let gap=0;
+ const tapWaits=()=>!!navigator.scheduling?.isInputPending?.();let left=0,heldTill=0;
+ // Pictures drawn one after the other leave no room for the click that ends a tap, so none
+ // is begun from the moment a finger touches a button until the button has answered. A
+ // finger on the picture itself wants to see it move at once.
+ const pressed=e=>{const on=e.target.closest?.('button');heldTill=e.type!=='click'&&on&&!on.disabled?performance.now()+(e.type==='pointerdown'?160:70):0},presses=['pointerdown','pointerup','click'];
+ if(cpu)for(const type of presses)document.addEventListener(type,pressed,{capture:true,passive:true});
  function draw(now){
   frame=requestAnimationFrame(draw);if(!alive||!home||waiting||document.hidden)return;
   // A tap shows on its button and its panel first. The page is painted, and the
   // home follows with the next picture, never more than one behind.
-  gave=tapped&&gave<2?gave+1:0;tapped=false;if(gave)return;
+  if(tapped)heldTill=0;gave=tapped&&gave<2?gave+1:0;tapped=false;if(gave||now<heldTill)return;
   if(now>airAt){airAt=now+1000;air.tick(now,0)}
   const gliding=rig.moving(),calm=hushed&&now>hushed,show=!calm&&(live||!cpu&&lively()),busy=show||charm.busy||gliding||!calm&&air.busy||dirty>0;
   if(!busy){pacing.reset();return}
@@ -882,19 +903,30 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // A Tele looks down from above, also on somebody who sees through their own eyes.
   if(saw!==eyes()){saw=eyes();stale.add('view');fixed=false;shade=true}
   if(!cpu){if(air.now)surround(air.now,low);if(hero)shadeHero()}
-  if(overview)rebuild();
+  if(overview&&!cpu)rebuild();
   const who=follow&&hero?strolling():null;
   if(who&&!rig.chase&&!who.fast&&storeyOn()!==hero.f)who.up=storeyOn()*storey+.6;
   rig.step(dt,now,who,!!who&&hidden(now));lean(1-Math.exp(-dt*14));
   if(!stale.size&&now>cutAt&&cutKey()!==shape){cutAt=now+120;stale.add('cut')}
   // The light of a lamp in hand follows it, a few times a second.
-  if(job||stale.size)rebuild();
+  // Without a graphics chip the last picture stays for as long as walls and roofs are made,
+  // and a tap that comes in between is answered first.
+  if(cpu&&(job||stale.size)){
+   job||=rebuilding();
+   while(job){
+    if(job.next().done){job=null;if(overview&&!stale.size){const {o,at}=overview;overview=null;if(at===spotNow())api.frameWhole(o)}break}
+    if(performance.now()-began>14||tapWaits()){urgent=true;dirty=Math.max(dirty,2);breath();return}
+   }
+  }else if(job||stale.size)rebuild();
   clearView();
-  air.tick(now,dt);rig.after();air.drift(clock,dt,camera);flock?.update(air.now,{t:clock,dt,hero,still:quiet?.matches,light:air.look.season!==null});
-  paintNow(dt);if(dirty>0)dirty--;
-  onCamera?.();if(cpu)pacing.spent(performance.now()-began,onTheMove(gliding),now)
+  air.tick(now,dt);air.drift(clock,dt,camera,rig.after);flock?.update(air.now,{t:clock,dt,hero,still:quiet?.matches,light:air.look.season!==null});
+  // A whole home takes long to paint without a graphics chip. A tap that arrives meanwhile
+  // is answered first, and the picture, already out of date, is begun again.
+  if(!paintNow(dt,cpu&&left<2?tapWaits:null)){left++;urgent=true;breath();return}
+  left=0;if(dirty>0)dirty--;
+  onCamera?.();if(cpu){const ms=performance.now()-began;pacing.spent(ms,onTheMove(gliding),now);if(ms>16)breath()}
  }
- function paintNow(dt=0){
+ function paintNow(dt=0,halt=null){
   resize();fit(W,H,dt*pacing.fps/60,pacing.scale);
   gather();field?.update([...bodies.values(),...lives(),...[...stages.values()].map(q=>q.set.body)]);crate?.update(bodies.values(),camera);
   if(!cpu){
@@ -902,7 +934,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    else if(stirred||shadows>1&&++turnover%2===0&&crate?.stirs)renderer.shadowMap.needsUpdate=true;
    shade=stirred=false
   }
-  renderer.render(scene,camera);if(cpu)air.shade(canvas.getContext('2d'),dt)
+  if(renderer.render(scene,camera,halt)===false)return false;
+  if(cpu)air.shade(canvas.getContext('2d'),dt);return true
  }
  // A photo without a graphics chip: larger than the picture on the screen, with the night
  // and the weather that lie over it there.
@@ -912,8 +945,35 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;const pen=out.getContext('2d');pen.drawImage(canvas,0,0);air.print(pen,out.width,out.height);
   fit(2,2);W=0;dirty=3;return out
  }
- const lost=e=>e.preventDefault();canvas.addEventListener('webglcontextlost',lost);
- canvas.addEventListener('webglcontextrestored',()=>{shade=true;soilOf='';stale.add('all');crate?.lost();shades.lost();air.restore()});
+ // Until the graphics chip has done all it was given. Asking it for anything sooner
+ // would hold the page for just as long.
+ async function chipIdle(most=6000){
+  const gl=renderer.getContext();if(!gl.fenceSync)return;
+  const mark=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);if(!mark)return;
+  gl.flush();const began=performance.now();
+  do await new Promise(done=>setTimeout(done,16));
+  while(alive&&!gl.isContextLost()&&performance.now()-began<most&&gl.getSyncParameter(mark,gl.SYNC_STATUS)!==gl.SIGNALED);
+  gl.deleteSync(mark)
+ }
+ // The programs of the whole scene. A chip that can link them aside gets all at once.
+ // Any other would stop for a second or more, the moving house of the loading screen with
+ // it, so it gets a few at a time. Then each is taken up alone: the first use waits.
+ async function programs(rest){
+  const until=performance.now()+7000;
+  if(renderer.extensions.has('KHR_parallel_shader_compile'))await Promise.race([renderer.compileAsync(scene,camera).catch(()=>{}),new Promise(done=>setTimeout(done,7000))]);
+  else{
+   const all=[];scene.traverse(o=>{if(o.material)all.push(o)});let made=renderer.info.programs.length;
+   for(const o of all){
+    renderer.compile({traverse:f=>f(o),traverseVisible(){}},camera,scene);
+    if(renderer.info.programs.length>made+2){await chipIdle();made=renderer.info.programs.length}else await rest();
+    if(!alive)return;if(performance.now()>until)break
+   }
+  }
+  await chipIdle();
+  for(const q of [...renderer.info.programs]){if(!alive)return;q.getUniforms?.();await rest()}
+ }
+ const lost=e=>e.preventDefault(),restored=()=>{shade=true;soilOf='';stale.add('all');crate?.lost();shades.lost();air.restore()};
+ canvas.addEventListener('webglcontextlost',lost);canvas.addEventListener('webglcontextrestored',restored);
  frame=requestAnimationFrame(draw);
  // Draw a small scene of its own on canvas `to`, on a corner of the big picture.
  function picture(to,stage,cam){
@@ -976,7 +1036,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    }
    await rest(true);await air.ready();await rest(true);if(!alive)return;
    rig.settle(Infinity);lean(1);resize();fit(W,H);crate?.update(bodies.values(),camera);
-   if(!cpu&&renderer.compileAsync)await Promise.race([renderer.compileAsync(scene,camera).catch(()=>{}),new Promise(done=>setTimeout(done,7000))]);
+   if(!cpu&&!renderer.isUnity&&renderer.compile){await programs(rest);renderer.capabilities.getMaxAnisotropy();await chipIdle()}
    if(!alive)return;
    waiting=false;shade=true;dirty=3;paintNow();await rest(true);readyRoofs()
   },
@@ -1040,11 +1100,12 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // A phoenix or a dragon on it may arrive a moment later: see `refit`.
   frameWhole(o={}){
    // The house on its way shows how far to stand back: the next picture knows.
-   api.frameAll(o);if(job||stale.size){overview={o,at:aimNow()};tapped=true;return}
-   // `near` leaves the rest of the lot out and keeps two squares around the walls.
-   const {w,d}=lotOf(level),q=o.near&&wallsBox(),points=[];
+   api.frameAll(o);if(job||stale.size){overview={o,at:spotNow()};tapped=true;return}
+   // `near` leaves the rest of the lot out and keeps two squares around the walls. On a tall
+   // screen the width is what is short: there the house itself fills it.
+   const {w,d}=lotOf(level),q=o.near&&wallsBox(),edge=W<H?.7:2,points=[];
    if(q){goal.x=(q.x1+q.x2)/2;goal.z=(q.z1+q.z2)/2}
-   for(const x of q?[q.x1-2,q.x2+2]:[-w/2,w/2])for(const z of q?[q.z1-2,q.z2+2]:[-d/2,d/2])points.push([x,0,z]);
+   for(const x of q?[q.x1-edge,q.x2+edge]:[-w/2,w/2])for(const z of q?[q.z1-edge,q.z2+edge]:[-d/2,d/2])points.push([x,0,z]);
    for(const r of parts.roofs){if(!r?.children.length)continue;const b=new T.Box3().setFromObject(r);if(!b.isEmpty())for(const x of [b.min.x,b.max.x])for(const z of [b.min.z,b.max.z])points.push([x*.5+(b.min.x+b.max.x)*.25,b.max.y*1.03+.35,z*.5+(b.min.z+b.max.z)*.25])}
    rig.embrace(points);rig.limit();if(o.now)Object.assign(eye,goal);dirty=2;aimedAt={o,W,H,at:aimNow()}
   },
@@ -1164,11 +1225,15 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   photo(scale=1){const g=guide.visible;guide.visible=grid.visible=false;if(job||stale.size)rebuild();rig.settle(Infinity);if(cpu){const out=still(scale);guide.visible=g;return out}else{const w=canvas.width,h=canvas.height,k=Math.min(scale,2400/Math.max(w,h));if(renderer.isUnity){field.update([...bodies.values(),...lives(),...[...stages.values()].map(q=>q.set.body)]);const out=document.createElement('canvas'),r=printer(renderer,out,Math.round(w*k),Math.round(h*k));r.render(scene,camera);const flat=Object.assign(document.createElement('canvas'),{width:out.width,height:out.height});flat.getContext('2d').drawImage(out,0,0);r.dispose();guide.visible=g;return flat}renderer.setSize(Math.round(w*k),Math.round(h*k),false);shades.anew();renderer.shadowMap.needsUpdate=true;field.update([...bodies.values(),...lives(),...[...stages.values()].map(q=>q.set.body)]);crate?.update(bodies.values(),camera);renderer.render(scene,camera)}guide.visible=g;return canvas},
   afterPhoto(){fit(2,2);W=0;dirty=3},
   tall:w=>!!flat.floors[view.f]?.(w),
+  // Hidden by the roof that is on: a thing nobody sees does not offer itself.
+  covers:it=>!!view.out&&!!home?.floors[it.f]?.tiles.has(cell(Math.floor(it.x),Math.floor(it.z))),
   flush(){if(job||stale.size)rebuild();rig.settle(Infinity);lean(1);paintNow()},
   stop(){
-   alive=false;strike();forgetStages();cancelAnimationFrame(frame);canvas.removeEventListener('webglcontextlost',lost);leave();crowd.clear();S.kit?.dispose(scene);
+   alive=false;strike();forgetStages();cancelAnimationFrame(frame);clearTimeout(gap);for(const type of presses)document.removeEventListener(type,pressed,{capture:true});canvas.removeEventListener('webglcontextlost',lost);canvas.removeEventListener('webglcontextrestored',restored);leave();crowd.clear();S.kit?.dispose(scene);
    for(const at of parts.floors)for(const key of ['walls','floor','previous'])if(at[key])freeGroup(at[key]);for(const r of [...parts.roofs,...attic.values(),...cuts.values(),...full.values(),...lands.values()])if(r)freeGroup(r);if(parts.island)freeGroup(parts.island);if(parts.meadow)freeGroup(parts.meadow);flock?.end();
    spare.cancel();forget();forgetSkins();forgetRoofs();patches?.geometry.dispose();lampMap?.dispose();roofMap?.dispose();dayMap?.dispose();for(const map of shared)map.dispose();lane.clear();charm.end();field?.dispose();crate?.end();shades?.end();if(parts.corner)freeGroup(parts.corner);yard.end();air.end();sun.shadow.map?.dispose();for(const m of Object.values(paint))if(m.isMaterial)m.dispose();
+   // What all homes share stays, but lets go of this one.
+   dimAll();bodies.clear();aside=null;parts.floors.length=parts.roofs.length=0;attic.clear();cuts.clear();full.clear();lands.clear();
    renderer.dispose();renderer.forceContextLoss()
   }
  };

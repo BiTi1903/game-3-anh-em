@@ -1,18 +1,18 @@
-import {companionMotion,walkingLook} from './nest-companions.js?v=d605212ce3fa';
-import * as T from './three.module.min.js?v=d605212ce3fa';
-import {animatePet,petBounds} from './pets.js?v=d605212ce3fa';
-import {items} from './nest-data.js?v=d605212ce3fa';
-import {model} from './nest-models.js?v=d605212ce3fa';
-import {bodyOf,stir} from './nest-motion.js?v=d605212ce3fa';
-import {person,sunlit} from './nest-paint.js?v=d605212ce3fa';
-import {capacity,occupied,vehicleAt} from './nest-seats.js?v=d605212ce3fa';
-import {canRide,driverFit,acts,grounded,limbs,takeSeat} from './nest-play.js?v=d605212ce3fa';
-import {restFit} from './nest-fit.js?v=d605212ce3fa';
-import {stepOf,stepUnder} from './nest-work.js?v=d605212ce3fa';
-import {openAt,opening} from './nest-open.js?v=d605212ce3fa';
-import {breathe,doze,easer,joints,repose,rock,rocked,rocks,tuckIn} from './nest-body.js?v=d605212ce3fa';
-import {handOver} from './nest-props.js?v=d605212ce3fa';
-import {carry,liftAt} from './nest-lift.js?v=d605212ce3fa';
+import {companionMotion,walkingLook} from './nest-companions.js?v=9d316f31fbff';
+import * as T from './three.module.min.js?v=9d316f31fbff';
+import {animatePet,petBounds} from './pets.js?v=9d316f31fbff';
+import {items} from './nest-data.js?v=9d316f31fbff';
+import {model} from './nest-models.js?v=9d316f31fbff';
+import {bodyOf,stir} from './nest-motion.js?v=9d316f31fbff';
+import {person,sunlit} from './nest-paint.js?v=9d316f31fbff';
+import {capacity,occupied,vehicleAt} from './nest-seats.js?v=9d316f31fbff';
+import {canRide,driverFit,acts,grounded,limbs,takeSeat} from './nest-play.js?v=9d316f31fbff';
+import {restFit} from './nest-fit.js?v=9d316f31fbff';
+import {stepOf,stepUnder} from './nest-work.js?v=9d316f31fbff';
+import {openAt,opening} from './nest-open.js?v=9d316f31fbff';
+import {breathe,doze,easer,joints,repose,rock,rocked,rocks,tuckIn} from './nest-body.js?v=9d316f31fbff';
+import {handOver} from './nest-props.js?v=9d316f31fbff';
+import {carry,liftAt} from './nest-lift.js?v=9d316f31fbff';
 // The other players: in this home and in the homes beside it. nest-meet.js says
 // who comes, where they are and when they leave. Here they get a body that walks,
 // sits, rides and plays just as its owner does on another screen.

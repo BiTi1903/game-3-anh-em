@@ -1,10 +1,10 @@
-import {choose,items} from './wardrobe.js?v=d605212ce3fa';
-import {symbol} from './symbols.js?v=d605212ce3fa';
-import {genders,choices,initialLook,player} from './player.js?v=d605212ce3fa';
-import {options,starterChoices} from './closet.js?v=d605212ce3fa';
-import {preset} from './preferences.js?v=d605212ce3fa';
-import {warmPreviews} from './preview-queue.js?v=d605212ce3fa';
-import {stage,outfitPreviews} from './doll.js?v=d605212ce3fa';
+import {choose,items} from './wardrobe.js?v=9d316f31fbff';
+import {symbol} from './symbols.js?v=9d316f31fbff';
+import {genders,choices,initialLook,player} from './player.js?v=9d316f31fbff';
+import {options,starterChoices} from './closet.js?v=9d316f31fbff';
+import {preset} from './preferences.js?v=9d316f31fbff';
+import {warmPreviews} from './preview-queue.js?v=9d316f31fbff';
+import {stage,outfitPreviews} from './doll.js?v=9d316f31fbff';
 
 const tabs=[
  ['Da','skin',15],['Tóc','hair',7],['Mặt','face',12,10,11,13,40],
@@ -12,7 +12,7 @@ const tabs=[
  ['Biểu cảm','pose',37]
 ];
 const views=[['turnL','Nghiêng trái'],['front','Chính diện'],['turnR','Nghiêng phải'],['back','Mặt sau'],['top','Nhìn từ trên'],['zoom','Cận mặt']];
-const frames={37:[1.28,.58],13:[1.22,.4],7:[1.31,.74],9:[1.32,.62],10:[1.27,.43],12:[1.3,.6],16:[1.25,.42],17:[1.31,.41],18:[1.3,.55],19:[1.46,.83],20:[1.37,.61],21:[.63,.5],23:[.371,.422],24:[.19,.337],48:[.64,.4]};
+const frames={1:[1.25,.42],37:[1.28,.58],13:[1.22,.4],7:[1.31,.74],9:[1.32,.62],10:[1.27,.43],12:[1.3,.6],16:[1.25,.42],17:[1.31,.41],18:[1.3,.55],19:[1.46,.83],20:[1.37,.61],21:[.63,.5],23:[.371,.422],24:[.19,.337],48:[.64,.4]};
 const iconsForView=list=>list.map(([k,label])=>'<button type="button" data-camera="'+k+'" aria-label="'+label+'" title="'+label+'">'+symbol(k)+'</button>').join('');
 const paint=n=>'#'+n.toString(16).padStart(6,'0');
 const pressed=b=>' aria-pressed="'+b+'"';

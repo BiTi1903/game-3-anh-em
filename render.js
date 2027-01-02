@@ -1,8 +1,8 @@
-import {timed} from './frame-meter.js?v=d605212ce3fa';
-import * as T from './three.module.min.js?v=d605212ce3fa';
-import {unityPort,unityRenderer} from './unity-view.js?v=d605212ce3fa';
+import {timed} from './frame-meter.js?v=9d316f31fbff';
+import * as T from './three.module.min.js?v=9d316f31fbff';
+import {unityPort,unityRenderer} from './unity-view.js?v=9d316f31fbff';
 
-import {frameRates,preset} from './preferences.js?v=d605212ce3fa';
+import {frameRates,preset} from './preferences.js?v=9d316f31fbff';
 
 export function lowPower(){
  const mode=globalThis.document?.body?.dataset?.graphics;
@@ -418,8 +418,10 @@ export function software(canvas,alpha,pixelLimit=302000){
   const {center,radius}=m.geometry.boundingSphere,q=m.matrixWorld.elements,k=clip.elements,x=q[0]*center.x+q[4]*center.y+q[8]*center.z+q[12],y=q[1]*center.x+q[5]*center.y+q[9]*center.z+q[13],z=q[2]*center.x+q[6]*center.y+q[10]*center.z+q[14];
   return k[3]*x+k[7]*y+k[11]*z+k[15]+radius*Math.hypot(q[0],q[1],q[2])
  }
- function render(scene,cam){
-  if(!W||!H)return;
+ // `halt` is asked between two shapes. Once it says yes the picture is left unfinished: the
+ // canvas keeps the one before, and false tells the caller to draw again.
+ function render(scene,cam,halt=null){
+  if(!W||!H)return true;
   const bg=scene.background||sky;
   const clearAlpha=alpha&&!scene.background;
   const r0=clearAlpha?0:tint(bg.r),g0=clearAlpha?0:tint(bg.g),b0=clearAlpha?0:tint(bg.b),a0=clearAlpha?0:255;
@@ -473,17 +475,18 @@ export function software(canvas,alpha,pixelLimit=302000){
   // pictures need everything before them to be there, so they split the row.
   function paintFixed(){
    let row=[],place=0;
-   const flush=()=>{row.sort((a,b)=>a.near-b.near);for(const q of row){turn=q.turn;draw(q.m)}row=[]};
+   const flush=()=>{row.sort((a,b)=>a.near-b.near);for(const q of row){if(halt?.())return false;turn=q.turn;draw(q.m)}row=[];return true};
    for(const m of fixed){
     place++;if(!m.geometry?.attributes.position||!m.material||!frustum.intersectsObject(m))continue;
-    const k=m.material,plain=(!k.map||dataOf(k.map).full)&&k.opacity===1&&k.depthWrite;if(!plain)flush();
-    row.push({m,turn:place,near:nearest(m)});if(!plain)flush()
+    const k=m.material,plain=(!k.map||dataOf(k.map).full)&&k.opacity===1&&k.depthWrite;if(!plain&&!flush())return false;
+    row.push({m,turn:place,near:nearest(m)});if(!plain&&!flush())return false
    }
-   flush();turn=65535
+   if(!flush())return false;turn=65535;return true
   }
   const paintFar=()=>{for(const m of far)if(m.visible)draw(m)};
   if(fixed.size&&!ready){
-   paintFixed();paintFar();
+   if(!paintFixed())return false;
+   paintFar();
    // Kept at once: the next picture is often the same, and a copy costs far less than
    // drawing the whole home again.
    plate??=new Uint8ClampedArray(pixels.length);depth??=new Float32Array(zbuf.length);
@@ -492,7 +495,7 @@ export function software(canvas,alpha,pixelLimit=302000){
   scene.traverseVisible(m=>{if(m.isMesh){if(m.material.transparent){if(!far.has(m))transparent.push(m)}else if(!fixed.has(m)&&!far.has(m))draw(m)}});
   if(!fixed.size)paintFar();
   for(const m of transparent)draw(m);
-  ctx.putImageData(buffer,0,0)
+  ctx.putImageData(buffer,0,0);return true
  }
  return {cpu:true,render,setStatic,backdrop,setPixelRatio(){},setSize(w,h,style=false,scale=1){
   const r=Math.min(1.4,Math.sqrt(pixelLimit/Math.max(1,w*h)))*scale;

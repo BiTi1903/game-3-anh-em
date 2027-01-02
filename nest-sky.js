@@ -1,20 +1,20 @@
-import * as T from './three.module.min.js?v=d605212ce3fa';
-import {hours,lamps,outside,surroundings} from './nest-paint.js?v=d605212ce3fa';
-import {glare} from './nest-motion.js?v=d605212ce3fa';
-import {kit} from './nest-kit.js?v=d605212ce3fa';
-import {items} from './nest-data.js?v=d605212ce3fa';
-import {cell,storey} from './nest-rules.js?v=d605212ce3fa';
-import {serverNow} from './clock.js?v=d605212ce3fa';
-import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=d605212ce3fa';
-import {halfTime,timedBy} from './nest-flyway.js?v=d605212ce3fa';
-import {orbs} from './nest-orbs.js?v=d605212ce3fa';
-import {signOn,signTour,spread} from './nest-signs.js?v=d605212ce3fa';
-import {cloudField} from './nest-clouds.js?v=d605212ce3fa';
-import {beasts} from './nest-beasts.js?v=d605212ce3fa';
-import {river} from './nest-river.js?v=d605212ce3fa';
-import {marvels} from './nest-marvels.js?v=d605212ce3fa';
-import {veil} from './nest-veil.js?v=d605212ce3fa';
-import {isDark} from './nest-dusk.js?v=d605212ce3fa';
+import * as T from './three.module.min.js?v=9d316f31fbff';
+import {hours,lamps,outside,surroundings} from './nest-paint.js?v=9d316f31fbff';
+import {glare} from './nest-motion.js?v=9d316f31fbff';
+import {kit} from './nest-kit.js?v=9d316f31fbff';
+import {items} from './nest-data.js?v=9d316f31fbff';
+import {cell,storey} from './nest-rules.js?v=9d316f31fbff';
+import {serverNow} from './clock.js?v=9d316f31fbff';
+import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=9d316f31fbff';
+import {halfTime,timedBy} from './nest-flyway.js?v=9d316f31fbff';
+import {orbs} from './nest-orbs.js?v=9d316f31fbff';
+import {signOn,signTour,spread} from './nest-signs.js?v=9d316f31fbff';
+import {cloudField} from './nest-clouds.js?v=9d316f31fbff';
+import {beasts} from './nest-beasts.js?v=9d316f31fbff';
+import {river} from './nest-river.js?v=9d316f31fbff';
+import {marvels} from './nest-marvels.js?v=9d316f31fbff';
+import {veil} from './nest-veil.js?v=9d316f31fbff';
+import {isDark} from './nest-dusk.js?v=9d316f31fbff';
 // Sun, moon, clouds, rain, snow and fog around a home. nest-weather.js says
 // what the sky is like; this file turns it into light and draws what falls.
 const mix=(a,b,u)=>a+(b-a)*u,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
@@ -328,12 +328,24 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
    }else{later=0;if(flash){flash=0;apply();changed(true)}if(spark)spark.visible=false}
   },
   // Once a drawn frame.
-  drift(t,dt,camera,tall){
+  // The animals move first and `along` lets the camera go along before anything looks through
+  // it. The other way round it is a picture behind them, and they jump whenever one comes late.
+  drift(t,dt,camera,along){
+   const open=look.season==='auto'&&look.hour==='auto',tall=cpu?600:renderer.getDrawingBufferSize(size2).y*.5;
+   if(now){
+    // Rooms of guests and lamps on trial look at a plain sky.
+    const clear=open?clamp(1.25-now.grey*1.25):0,scale=cpu?600:tall*camera.projectionMatrix.elements[5];
+    yonder.update(dt,{dark:now.night*clear,light:(1-now.night)*clear,mist:open?now.fog:1,dim:now.night,scale});
+    // The timed trail shines through clouds and fog, even during a storm.
+    stream.update(t,dt,{amount:open?1:0,light:1-now.night,scale});
+    fauna.update(dt,t,{px:scale,still:!!quiet?.matches})
+   }
+   along?.();
    if(clouds)for(const m of clouds.children){m.visible=!now||now.night<.5||now.grey>.4;const u=m.userData;const x=m.position.x=Math.sin(u.a+t*.008)*u.d,z=m.position.z=Math.cos(u.a+t*.008)*u.d;m.position.y=u.y-7*Math.max(0,...isles.map(n=>Math.min(1,(n.r-Math.hypot(x-n.x,z-n.z))/4)));
     // A cloud melts where it would hide the sun or the moon.
     const face=bodies.facing;m.scale.setScalar(u.s*(face?1-.999*soft(clamp((v.copy(m.position).sub(camera.position).normalize().dot(face)-.955)/.03)):1))}
    if(!now)return;
-   const open=look.season==='auto'&&look.hour==='auto',scale=cpu?600:renderer.getDrawingBufferSize(size2).y*camera.projectionMatrix.elements[5]*.5;
+   const scale=cpu?600:tall*camera.projectionMatrix.elements[5];
    if(!cpu||t-seenAt>.05){seenAt=t;bodies.update(now,{t,dt,camera,px:cpu?1:renderer.getPixelRatio(),still:!!quiet?.matches,open,season:was.season,scale,lots:[{x:0,z:0,...lot()},...isles]})}
    // The aurora wanders over roofs and lawn, too.
    if(!cpu&&bodies.glow){const k=open?.34*now.aurora*now.night*clamp(1.1-now.grey):0;sky.color.setHex(now.over).lerp(a.copy(bodies.glow).multiplyScalar(.8),k)}
@@ -345,12 +357,6 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
     bow.rotation.y=bearing;bow.position.set(-Math.sin(bearing)*72,-20,-Math.cos(bearing)*72);
     bow.scale.setScalar(.79)
    }
-   // Rooms of guests and lamps on trial look at a plain sky.
-   const clear=open?clamp(1.25-now.grey*1.25):0;
-   yonder.update(dt,{dark:now.night*clear,light:(1-now.night)*clear,mist:open?now.fog:1,dim:now.night,scale});
-   // The timed trail shines through clouds and fog, even during a storm.
-   stream.update(t,dt,{amount:open?1:0,light:1-now.night,scale});
-   fauna.update(dt,t,{px:scale,still:!!quiet?.matches});
    if(cpu)return;
    const rain=now.rain>.02,mist=now.fog,far=Math.hypot(camera.position.x-goal.x,camera.position.y-goal.y,camera.position.z-goal.z);
    field.update(now,{t,dt,camera,season:was.season,isles,facing:bodies.facing,far});

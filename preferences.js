@@ -1,7 +1,7 @@
-import {assetSettings,bindAssets} from './asset-panel.js?v=d605212ce3fa';
-import {enableMeter} from './frame-meter.js?v=d605212ce3fa';
-import {purse} from './shop-numbers.js?v=d605212ce3fa';
-import {money} from './format.js?v=d605212ce3fa';
+import {assetSettings,bindAssets} from './asset-panel.js?v=9d316f31fbff';
+import {enableMeter} from './frame-meter.js?v=9d316f31fbff';
+import {purse} from './shop-numbers.js?v=9d316f31fbff';
+import {money} from './format.js?v=9d316f31fbff';
 const switches={showFps:'Hiện FPS',compactLobby:'Sảnh gọn',sound:'Âm thanh',largeTouch:'Nút lớn',leftHand:'Bắn bên trái',mazeGuide:'Chỉ đường đơn',colorAssist:'Tăng tương phản màu'};
 const sliders={
  fxVolume:['Hiệu ứng',85],petVolume:['Tiếng Pet',75],musicVolume:['Nhạc nền',70],
@@ -77,7 +77,7 @@ export function preferences({user,offline,act,panel,modal,save,refresh,tone,toas
  }
  const mode=preset(document.body.dataset.graphics),fps=frameRates[mode];
  const quality=row('graphics','Chất lượng hình ảnh',levels,['Tự động','Thấp','Vừa','Cao'],['theo máy',...ranks.map(k=>frameRates[k]+' FPS')])+
-  '<small>Đang dùng mức '+['Thấp','Vừa','Cao'][ranks.indexOf(mode)]+', tối đa '+fps+' FPS.'+(fps>60?' Màn hình 60 Hz chỉ hiện được 60 FPS.':'')+'</small>'+
+  '<small>Đang dùng mức '+['Thấp','Vừa','Cao'][ranks.indexOf(mode)]+', tối đa '+fps+' FPS.'+(fps>60?' Màn hình 60 Hz chỉ hiện được 60 FPS.':'')+' Số thật có thể thấp hơn, bật Hiện FPS để xem.</small>'+
   row('shadows','Bóng đổ',shadowChoices,['Tự động','Tắt','Thấp','Vừa','Cao'])+'<small>Bóng nắng ở Tổ Ấm và Sảnh Danh Vọng.</small>'+
   row('edges','Khử răng cưa',edgeChoices,['Tự động','Tắt','Vừa','Cao'])+'<small>Mức Cao cho viền mịn nhất nhưng nặng máy hơn. Tự động là theo mức hình ảnh.</small>';
  function option(k){

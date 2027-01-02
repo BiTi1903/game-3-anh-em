@@ -1,12 +1,12 @@
 // Houses and decorations on a pet island: the site map, moving and storing.
-import {money} from './format.js?v=d605212ce3fa';
-import {button} from './farm-controls.js?v=d605212ce3fa';
-import {dropHome,freeSlot,homeGoal,pinHome} from './home-goal.js?v=d605212ce3fa';
-import {amount as resource} from './resources.js?v=d605212ce3fa';
-import {versusRows} from './versus.js?v=d605212ce3fa';
-import {eggName} from './discoveries.js?v=d605212ce3fa';
-import {buildBonus,builds,furnitureCost,gates,pointsLeft,pointsText,improveBuilding,islandStatus,locationOf,lodging,siteOpen,tend} from './farm.js?v=d605212ce3fa';
-import {icon,progress} from './farm-shared.js?v=d605212ce3fa';
+import {money} from './format.js?v=9d316f31fbff';
+import {button} from './farm-controls.js?v=9d316f31fbff';
+import {dropHome,freeSlot,homeGoal,pinHome} from './home-goal.js?v=9d316f31fbff';
+import {amount as resource} from './resources.js?v=9d316f31fbff';
+import {versusRows} from './versus.js?v=9d316f31fbff';
+import {eggName} from './discoveries.js?v=9d316f31fbff';
+import {buildBonus,builds,furnitureCost,gates,pointsLeft,pointsText,improveBuilding,islandStatus,locationOf,lodging,siteOpen,tend} from './farm.js?v=9d316f31fbff';
+import {icon,progress} from './farm-shared.js?v=9d316f31fbff';
 
 export function farmBuild(app){
  const {ui,user,popup,refresh,tone,names,owned,notice,dialog,showRewardPet}=app;
