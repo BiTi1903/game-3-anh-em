@@ -1,6 +1,6 @@
-import {numbers,table,derive} from './numbers.js?v=8775b02ae7a1';
-import {friendship,work,perkMinutes} from './farm-numbers.js?v=8775b02ae7a1';
-import {petNames} from './pet-names.js?v=8775b02ae7a1';
+import {numbers,table,derive} from './numbers.js?v=efd8852fa77c';
+import {friendship,work,perkMinutes} from './farm-numbers.js?v=efd8852fa77c';
+import {petNames} from './pet-names.js?v=efd8852fa77c';
 
 // Same permanent IDs as eggs. Unlocks are derived from the pet's actual level,
 // so existing saves gain their specialities without a second XP counter.

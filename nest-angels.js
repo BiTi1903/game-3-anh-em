@@ -1,6 +1,6 @@
-import * as T from './three.module.min.js?v=8775b02ae7a1';
-import {chance,courseOf} from './nest-weather.js?v=8775b02ae7a1';
-import {aside,flyway} from './nest-flyway.js?v=8775b02ae7a1';
+import * as T from './three.module.min.js?v=efd8852fa77c';
+import {chance,courseOf} from './nest-weather.js?v=efd8852fa77c';
+import {aside,flyway} from './nest-flyway.js?v=efd8852fa77c';
 // The angel birds of the sky around Tổ Ấm: pearl white, with wings of many layered feathers whose tips
 // turn to rose gold by day and to a starry violet by night, a halo over the head and long plumes of light.
 // The one in front is larger and has four wings. They belong to no camera: where they are follows from the clock.

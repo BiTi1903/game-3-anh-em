@@ -1,9 +1,9 @@
-import {discoveryLevel,discoveryPage,portraitPosition,eggName} from './discoveries.js?v=8775b02ae7a1';
-import {icon as symbol} from './game-menu.js?v=8775b02ae7a1';
-import {glyph} from './scene-ui.js?v=8775b02ae7a1';
-import {places} from './places.js?v=8775b02ae7a1';
-import {offline} from './profile.js?v=8775b02ae7a1';
-import {lockText} from './journey.js?v=8775b02ae7a1';
+import {discoveryLevel,discoveryPage,portraitPosition,eggName} from './discoveries.js?v=efd8852fa77c';
+import {icon as symbol} from './game-menu.js?v=efd8852fa77c';
+import {glyph} from './scene-ui.js?v=efd8852fa77c';
+import {places} from './places.js?v=efd8852fa77c';
+import {offline} from './profile.js?v=efd8852fa77c';
+import {lockText} from './journey.js?v=efd8852fa77c';
 
 // Each step names the feature that has to be open before it is shown.
 const allSteps=[

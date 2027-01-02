@@ -1,13 +1,13 @@
-import {showScenery} from './fashion-scenes.js?v=8775b02ae7a1';
-import {present} from './frame-meter.js?v=8775b02ae7a1';
-import * as T from './three.module.min.js?v=8775b02ae7a1';
-import {petAction,petBounds} from './pets.js?v=8775b02ae7a1';
-import {petGrade} from './pet-traits.js?v=8775b02ae7a1';
-import {studio} from './models.js?v=8775b02ae7a1';
-import {frameBudget} from './frame-budget.js?v=8775b02ae7a1';
-import {rendererFor,software,constrained,softwareDriver,highRefreshCap,fineness,pictureLook} from './render.js?v=8775b02ae7a1';
-import {idleSlot} from './render-idle.js?v=8775b02ae7a1';
-import {arrive,interacting,whenCalm} from './calm.js?v=8775b02ae7a1';
+import {showScenery} from './fashion-scenes.js?v=efd8852fa77c';
+import {present} from './frame-meter.js?v=efd8852fa77c';
+import * as T from './three.module.min.js?v=efd8852fa77c';
+import {petAction,petBounds} from './pets.js?v=efd8852fa77c';
+import {petGrade} from './pet-traits.js?v=efd8852fa77c';
+import {studio} from './models.js?v=efd8852fa77c';
+import {frameBudget} from './frame-budget.js?v=efd8852fa77c';
+import {rendererFor,software,constrained,softwareDriver,highRefreshCap,fineness,pictureLook} from './render.js?v=efd8852fa77c';
+import {idleSlot} from './render-idle.js?v=efd8852fa77c';
+import {answering,arrive,interacting,whenCalm} from './calm.js?v=efd8852fa77c';
 
 // Clothes are tried on without the pet: it stands in front of them and makes
 // the player small. Slot 32 holds the pet.
@@ -381,6 +381,8 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
    away=false;stamp=now;judging=now+3000;pacing.restart(now);arrive()
   }
   if(fence&&gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED)return;
+  // A tap shows on its button first, the character moves on right after.
+  if(mirror&&answering())return;
   if(!pacing.due(now)||!petStage&&!canvas.clientWidth)return;
   if(garden){
    const slow=pacing.scale<=.75||pacing.strained;
