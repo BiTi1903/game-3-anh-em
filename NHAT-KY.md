@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 02/01/2027 · Vào Tổ Ấm và nhà bạn từ đầu cổng (PR 216)
+
+Mỗi lần vào Tổ Ấm, Thăm nhà hoặc trở về từ nhà bạn, nhân vật đứng ở đầu cổng, mặt hướng vào nhà. Màn tải mở ra thấy toàn cảnh rồi camera hạ xuống đúng nhân vật trong 1,5 giây (0,9 giây khi máy không có card đồ họa), dùng cho cả ba góc camera, màn dọc và ngang. Chạm vào cảnh hoặc bước đi thì camera tới ngay. Máy bật giảm chuyển động thì không có đoạn lướt. Sân bị rào kín thì nhân vật đứng ở chỗ gần cổng nhất mà vẫn vào được nhà.
+
+Giữ nguyên: Tele tới cạnh bạn, đi bộ hoặc lái xe qua cầu, và từ Trang trí về Dạo chơi vẫn bắt đầu trong cửa nhà.
+
+Chưa kiểm tra: điện thoại thật, máy có card đồ họa thật, Safari.
 ## 02/01/2027 · Ăn mừng khi nâng cấp nhà và ba đảo (PR 215)
 
 Nâng nhà Tổ Ấm, nâng đảo ở Đảo Pet, nâng bể ở Đảo San Hô, mở hoặc nâng tầng ở Đảo Mây đều có màn ăn mừng: pháo hoa nhiều hình, tia sáng, ruy băng tên cấp và giấy rơi. Chạm để bỏ qua. Bảng có gì mới mở sau khi xong.
