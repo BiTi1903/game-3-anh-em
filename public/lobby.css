@@ -12,7 +12,7 @@
 .tourStory p{font:650 1em/1.48 Nunito;color:var(--ui-text);min-height:5.92em}
 .tourStory b{font-family:Nunito;color:var(--deep)}
 .tourKeys{margin-top:1em}
-.tourKeys button{height:2.7em;border-radius:.85em;padding:0 .63em}
+.tourKeys button{height:2.7em;min-height:44px;border-radius:.85em;padding:0 .63em}
 .tourKeys button:disabled{visibility:hidden}
 .tourKeys button.yellow{min-width:6.4em}
 .tourKeys>div{gap:.34em}

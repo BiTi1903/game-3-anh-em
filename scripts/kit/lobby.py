@@ -187,27 +187,6 @@ def lawn(M, edge, rx, ry, count, tall=.09, z=.05, free=lambda x, y: np.zeros_lik
     M.grass(np.stack([x, y, np.full(count, z)-.16*np.maximum(0, r-.9)/.1], -1)[keep], tall, tones)
 
 
-def falls(M, x, y, z, drop, wide, way=(0, -1)):
-    """Water over the edge of an island. Its third number tells the shader to let it run."""
-    way = np.array((*way, 0), float)
-    side = np.cross(way, (0, 0, 1))
-    P, C = [], []
-    for i in range(12):
-        t = i/11
-        for q in np.linspace(-1, 1, 7):
-            P.append(np.array((x, y, z))+way*(.34*min(1, t*4)**.5+.05*t)+side*q*wide*(1+.25*t)*.5-np.array((0, 0, 1))*drop*max(0, t-.08)**1.3+way*.05*(1-q*q))
-            C.append(mix('58b8e8', 'd8f2ff', abs(q)*.5+.45*t))
-    M.add(P, sheet_up(12, 7)[:, ::-1], np.array(C), (.9, .5, .25, 0))
-
-
-def dome(M, x, y, z, r, tone, seg=24):
-    d, c, l = ROOFS[tone]
-    rows = [(r*1.02, 0, GILT), (r*1.06, .05*r, GILT), (r*1.0, .1*r, c), (r*1.1, .42*r, c), (r*1.02, .8*r, c), (r*.7, 1.18*r, l), (r*.3, 1.46*r, l), (.02, 1.75*r, l)]
-    M.lathe((x, y, z), rows, seg, TILE, wave=lambda a, z_: .035*np.abs(np.cos(a*6)))
-    M.ball((x, y, z+1.78*r), r*.1, GILT, GOLD, seg=8)
-    M.star((x, y, z+1.78*r+r*.34), r*.26, GILT)
-
-
 # ---- Models ---------------------------------------------------------------------------
 def plaza():
     """The square the player stands on: a star of marble, two rings of paving, a low wall and flowers."""
@@ -382,166 +361,6 @@ def ship():
     return M
 
 
-def isle(draw, tall=1.5):
-    M = Model()
-    edge = crag(M, 2.0, 1.55, 1.9, '92d47a', '5cac6a', .12, 72)
-    draw(M)
-    lawn(M, edge, 2.0, 1.55, 700, .09, .03)
-    rocks(M, [(1.75*m.cos(a), 1.32*m.sin(a), -.05) for a in rng.uniform(-m.pi, 0, 7)], .12)
-    return M
-
-
-def mystery():
-    """Đảo Kỳ Bí: a gate of stars between garden, pets and sea."""
-    def draw(M):
-        M.lathe((0, .1, .0), [(1.0, 0, 'cbb6d8'), (1.0, .1, 'e6d8f0'), (.82, .1, 'e6d8f0'), (.82, .2, IVORY), (0, .2, IVORY)], 32, STONE)
-        # The ring of the gate
-        with M.place(0, .15, 1.28):
-            k = 40
-            for r0, r1, d, c, s in ((.78, 1.0, .17, 'b9a3e8', STONE), (.72, .8, .21, GILT, GOLD)):
-                a = np.linspace(0, TAU, k+1)
-                for (ra, ya), (rb, yb) in (((r0, -d), (r1, -d)), ((r1, -d), (r1, d)), ((r1, d), (r0, d)), ((r0, d), (r0, -d))):
-                    P = np.concatenate([np.stack([r*np.cos(a), np.full(k+1, y), r*np.sin(a)], -1) for r, y in ((ra, ya), (rb, yb))])
-                    n = np.array((-(yb-ya), 0, (rb-ra)))
-                    N = np.concatenate([np.stack([(yb-ya)*np.cos(a), np.full(k+1, -(rb-ra)), (yb-ya)*np.sin(a)], -1)]*2)
-                    f = sheet_up(2, k+1)
-                    if (np.cross(P[f[0, 1]]-P[f[0, 0]], P[f[0, 2]]-P[f[0, 0]])@N[f[0, 0]]) < 0:
-                        f = f[:, ::-1]
-                    M.add(P, f, c, s, N)
-            for i in range(12):
-                a = i*TAU/12
-                M.ball((.9*m.cos(a), -.19, .9*m.sin(a)), (.05, .03, .05), ('ffe08a', '8fe8ff', 'ff9fd0')[i % 3], LIGHT, seg=8)
-            M.star((0, -.1, 1.12), .26, 'ffe7a8', LIGHT)
-            # The whirl: bands of light that wind to the middle
-            P, C = [], []
-            for i in range(11):
-                r = .76*i/10
-                for j in range(49):
-                    a = j*TAU/48
-                    w = .5+.5*m.sin(3*a+r*13)
-                    P.append((r*m.cos(a), .02+.1*(1-i/10), r*m.sin(a)))
-                    C.append(mix(mix('4a2fb8', '27c5e8', w), 'ffd2f4', max(0, 1-r*2.4)))
-            M.add(P, sheet_up(11, 49), np.array(C)*1.0, (.4, 0, .8, 0), np.tile((0, -1., 0), (len(P), 1)))
-        for s in (-1, 1):
-            M.lathe((s*1.0, .1, .1), [(.2, 0, 'cbb6d8'), (.2, .12, IVORY), (.13, .17, IVORY), (.11, .95, IVORY), (.17, 1.03, GILT), (.17, 1.1, GILT)], 14, STONE)
-            M.ball((s*1.0, .1, 1.24), .14, '9fe6ff' if s > 0 else 'ffb0dc', LIGHT, seg=12)
-        # Garden on the left, a pet house on the right, a pool in front
-        for i in range(3):
-            M.box((-1.25+.02*i, -.5-.24*i, .09), (.75, .17, .14), '7a4f45', MATT, cell=.2)
-            for j in range(5):
-                M.leaves([((-1.52+.14*j, -.5-.24*i, .22), .07)], 12, .07, GREEN, core=False)
-                M.ball((-1.52+.14*j, -.53-.24*i, .22), .045, ('ff8a4a', 'ff5f7e', 'ffd24a')[i], TILE, seg=8)
-        with M.place(1.25, -.45, .02, .62, -.35):
-            M.ball((0, 0, .42), (.6, .55, .55), 'ffe3ea', MATT, low='e8b8c8', seg=20)
-            M.lathe((0, 0, .0), [(.72, .55, ROOFS['rose'][0]), (.74, .6, ROOFS['rose'][1]), (.5, .95, ROOFS['rose'][1]), (.02, 1.15, ROOFS['rose'][2])], 20, TILE)
-            M.ball((0, -.47, .3), (.24, .12, .27), '5d3a5c', MATT, seg=14)
-            for s in (-1, 1):
-                M.lathe((s*.36, 0, .92), [(.17, 0, ROOFS['rose'][1]), (.1, .2, ROOFS['rose'][2]), (.01, .36, ROOFS['rose'][2])], 12, TILE)
-        M.plate([(.05+.52*m.cos(a), -1.0+.3*m.sin(a)) for a in np.arange(28)*TAU/28], -.05, .07, '58cfe0', (.95, .4, .12, 0), .01, cells=2)
-        rocks(M, [(.05+.56*m.cos(a), -1.0+.33*m.sin(a), .05) for a in np.arange(15)*TAU/15], .07)
-        for i, c in enumerate(('ff8fa3', 'ffb65c', 'c79bff')):
-            x = -.3+i*.38
-            for b in range(5):
-                a = b*TAU/5
-                M.tube([(x, -.84, .05), (x+.05*m.cos(a), -.84+.05*m.sin(a), .18), (x+.12*m.cos(a), -.84+.1*m.sin(a), .3)], [.03, .024, .016], c, MATT, seg=5)
-        tree(M, -1.3, .55, 0, .85, BLOSSOM, 300)
-        tree(M, 1.35, .6, 0, .8, MINT, 300)
-        falls(M, .05, -1.33, .05, 1.25, .34)
-    return isle(draw)
-
-
-def nest():
-    """Tổ Ấm: a white house with golden domes among blossoms."""
-    def draw(M):
-        M.box((0, .2, .07), (2.6, 1.5, .14), 'e6d8dc', STONE, cell=.25)
-        M.box((0, .25, .62), (1.5, .95, 1.0), IVORY, MATT, soft=.04, cell=.16, low='e8d4dc')
-        for s in (-1, 1):
-            M.box((s*.98, .2, .46), (.62, .8, .7), IVORY, MATT, soft=.04, cell=.16, low='e8d4dc')
-            M.box((s*.98, .2, .83), (.72, .9, .07), GILT, GOLD)
-            dome(M, s*.98, .2, .85, .3, 'rose')
-            window(M, s*.98, -.21, .48, .24, .34)
-            window(M, s*.48, -.235, .78, .2, .34)
-            M.lathe((s*1.28, -.5, .1), [(.14, 0, IVORY), (.1, .06, IVORY), (.15, .24, 'a58bea'), (.17, .26, GILT)], 12, TILE)
-            M.ball((s*1.28, -.5, .46), .17, MINT[1], LEAF, seg=10, low=MINT[0])
-        M.box((0, .25, 1.14), (1.62, 1.07, .09), GILT, GOLD)
-        M.lathe((0, .25, 1.15), [(.5, 0, IVORY), (.48, .3, IVORY), (.54, .34, GILT), (.54, .38, GILT)], 28, STONE)
-        for i in range(9):
-            a = -m.pi+i*m.pi/8
-            M.box((.485*m.cos(a), .25+.485*m.sin(a), 1.32), (.1, .03, .18), 'ffcb78', LIGHT, (0, 0, a+m.pi/2), soft=.01)
-        dome(M, 0, .25, 1.5, .47, 'violet', 32)
-        # The porch
-        for s in (-.42, -.2, .2, .42):
-            M.lathe((s, -.42, .12), [(.06, 0, IVORY), (.045, .04, IVORY), (.04, .6, IVORY), (.065, .66, GILT), (.065, .69, GILT)], 10, STONE)
-        M.box((0, -.38, .85), (1.1, .34, .08), IVORY, STONE)
-        P = [(-.56, -.56, .89), (.56, -.56, .89), (0, -.56, 1.15), (-.56, -.2, .89), (.56, -.2, .89), (0, -.2, 1.15)]
-        M.add([P[i] for i in (0, 1, 2)], [[0, 1, 2]], IVORY, MATT)
-        M.add([P[i] for i in (0, 2, 5, 3)], [[0, 1, 2], [0, 2, 3]], ROOFS['violet'][1], TILE)
-        M.add([P[i] for i in (1, 4, 5, 2)], [[0, 1, 2], [0, 2, 3]], ROOFS['violet'][1], TILE)
-        M.star((0, -.58, .98), .09, GILT)
-        M.box((0, -.23, .4), (.34, .06, .56), 'e0567c', TILE, soft=.06)
-        M.box((0, -.215, .41), (.42, .05, .64), GILT, GOLD, soft=.06)
-        for i in range(3):
-            M.box((0, -.6-.12*i, .11-.035*i), (.8+.14*i, .16, .07), IVORY, STONE)
-        for i in range(5):
-            M.plate([(.19*m.cos(a), -1.0-i*.11+.06*m.sin(a)) for a in np.arange(10)*TAU/10], 0, .06, 'f3e4ea', STONE, .01)
-        # A heart over the house: this is home
-        for s in (-1, 1):
-            tree(M, s*1.5, .75, 0, .9, BLOSSOM, 320)
-            tree(M, s*1.62, -.35, 0, .6, GREEN if s < 0 else LILACS, 240)
-            for i in range(4):
-                bush(M, s*(.42+.3*i), -.82-.04*i, .03, .42, (BLOSSOM, GREEN, LILACS, MINT)[i], 60, ('ffffff', 'ff9fc0', 'ffe08a', 'ffb0c8')[i])
-    return isle(draw)
-
-
-def guard():
-    """Vườn Hộ Vệ: a fort of leaves with a shield of light."""
-    def draw(M):
-        M.box((0, .2, .06), (2.5, 1.6, .12), 'b9a9c8', STONE, cell=.25)
-        wall = 'd9cbe4'
-        for s in (-1, 1):
-            tower(M, s*1.05, -.2, .05, .34, 1.15, 'teal')
-            tower(M, s*.75, .8, .05, .3, 1.5, 'violet')
-            M.box((s*.62, -.25, .5), (.62, .3, .86), wall, STONE, soft=.03, cell=.16, low='a993bd')
-            for i in range(3):
-                M.box((s*(.42+.2*i), -.25, .99), (.12, .32, .16), wall, STONE, soft=.025)
-            M.leaves([((s*.62, -.44, .22), (.3, .09, .2)), ((s*.85, -.44, .5), (.16, .08, .22))], 110, .1, GREEN)
-            M.flower((s*.6, -.54, .3), 'ffd24a', .09, look=(0, -1, .2))
-        M.box((0, .55, .7), (1.1, .7, 1.25), wall, STONE, soft=.04, cell=.18, low='a993bd')
-        with M.place(0, .55, 1.3):
-            roof(M, 1.1, .7, .62, 'teal', 5)
-        # The gate
-        M.box((0, -.28, .46), (.66, .26, .8), '9d84c4', STONE, soft=.05)
-        M.box((0, -.4, .4), (.46, .08, .66), HONEY, WOOD, soft=.08)
-        for i in range(4):
-            M.box((-.165+.11*i, -.45, .4), (.012, .02, .6), '7a4a2a', WOOD, soft=.004)
-        for h in (.2, .56):
-            M.box((0, -.455, h), (.46, .02, .05), GILT, GOLD, soft=.006)
-        # A great shield over the gate
-        o = [(-.3, .28), (-.3, -.02), (-.2, -.24), (0, -.4), (.2, -.24), (.3, -.02), (.3, .28), (0, .36)]
-        for k, y, c, s in ((1.0, -.5, GILT, GOLD), (.82, -.54, '37b8a8', LIGHT[:2]+(.55, 0))):
-            P = [(x*k, y, 1.22+z*k) for x, z in o]+[(0, y-.1, 1.22)]
-            M.add(P, [[8, i, (i+1) % 8] for i in range(8)], c, s)
-            P = [(x*k, y+d, 1.22+z*k) for d in (0, .08) for x, z in o]
-            M.add(P, [f for i in range(8) for f in ([i, i+8, (i+1) % 8+8], [i, (i+1) % 8+8, (i+1) % 8])], c, s)
-        M.star((0, -.68, 1.22), .17, 'ffe7a8', LIGHT)
-        # Two plants that keep watch
-        for s in (-1, 1):
-            with M.place(s*1.5, -.55, .02, .8):
-                M.tube([(0, 0, 0), (.06*s, 0, .2), (0, -.02, .42)], [.05, .045, .04], '4fae5c', LEAF[:3]+(.2,), seg=7)
-                for a in range(4):
-                    b = a*TAU/4+.5
-                    M.add([(0, 0, .03), (.16*m.cos(b-.4), .16*m.sin(b-.4), .12), (.34*m.cos(b), .34*m.sin(b), .1), (.16*m.cos(b+.4), .16*m.sin(b+.4), .12)], [[0, 1, 2], [0, 2, 3]], '5cc06a', LEAF)
-                M.ball((0, -.02, .58), (.24, .22, .21), 'ffd24a' if s < 0 else 'ff8fb0', MATT, low='f08a4a' if s < 0 else 'd0508a', seg=16)
-                for a in range(9):
-                    b = a*TAU/9
-                    M.ball((.25*m.cos(b), .05, .58+.23*m.sin(b)), (.09, .04, .09), 'ffb65c' if s < 0 else 'ffc4dc', LEAF, seg=7)
-                for e in (-1, 1):
-                    M.ball((e*.08, -.225, .6), (.03, .02, .045), '2b1c3d', GLASS, seg=8)
-        tree(M, -1.45, .6, 0, .85, GREEN, 320)
-        tree(M, 1.45, .6, 0, .85, MINT, 320)
-    return isle(draw)
-
-
 def cloud():
     """A heap of cloud with a flat foot: one skin over many puffs. Many of them close the sea off."""
     from skimage.measure import marching_cubes
@@ -596,7 +415,7 @@ def balloon():
     return M
 
 
-MODELS = {'lobby-plaza': (plaza, ((0, .8), (14, .4))), 'lobby-bay': (bay, ((0, .6), (40, .3))), 'lobby-ship': (ship, ((0, 1),)), 'isle-mystery': (mystery, ((0, 1), (26, .5))), 'isle-nest': (nest, ((0, 1), (26, .5))), 'isle-guard': (guard, ((0, 1), (26, .5))), 'cloud': (cloud, ((0, .35), (30, .16))), 'balloon': (balloon, ((0, 1),))}
+MODELS = {'lobby-plaza': (plaza, ((0, .8), (14, .4))), 'lobby-bay': (bay, ((0, .6), (40, .3))), 'lobby-ship': (ship, ((0, 1),)), 'cloud': (cloud, ((0, .35), (30, .16))), 'balloon': (balloon, ((0, 1),))}
 if __name__ == '__main__':
     for name in sys.argv[1:] or MODELS:
         draw, steps = MODELS[name]

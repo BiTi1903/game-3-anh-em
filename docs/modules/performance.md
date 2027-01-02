@@ -17,7 +17,8 @@ Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng
 
 ## Không đứng hình
 
-- `frameBudget({software,brisk})`: `spent(ms,moving,now)` nhận thời gian vẽ thật của mỗi khung và chỉ tăng nhịp khi máy theo kịp. Xem test "Without a GPU the scene moves faster".
+- `answering()` trong `calm.js` là lúc nút đang được bấm mà chưa kịp vẽ câu trả lời, gương Thời trang chờ qua lúc đó.
+- `frameBudget({software,brisk,slow})`: `spent(ms,moving,now)` nhận thời gian vẽ thật của mỗi khung và chỉ tăng nhịp khi máy theo kịp. Xem test "Without a GPU the scene moves faster".
 - Dựng nặng viết thành generator rồi chạy bằng `spread()` (`steps.js`). `prepareGpu` nạp shader và ảnh từng bước.
 - Việc nền chờ `whenCalm` hoặc `whenIdle`. Bấm nút thì cho nút hiện trước bằng `afterPaint`.
 - Ảnh nhỏ vẽ trong worker qua `previewQueue`. Mã worker nạp không được đụng `document` lúc tải tệp, nếu không build báo lỗi.
@@ -50,7 +51,7 @@ Vẽ 3D trên máy yếu, giữ nhịp khung hình, dựng cảnh không đứng
 | `public/asset-release.js` | Mã bản phát hành do build ghi | `revision` |
 | `public/asset-store.js` | Tải sẵn tài nguyên về máy | `assetPlan` `watchAssets` `openAssets` `assetStatus` `knowsWifi` `hurryAssets` `pauseAssets` `keepAssets` `skipAssets` `setAssets` `repairAssets` `clearAssets` `resumeAssets` |
 | `public/assets.css` | Bảng tải tài nguyên |  |
-| `public/calm.js` | Chờ lúc rảnh mới làm việc nền | `interacting` `arrive` `stumble` `calm` `whenCalm` |
+| `public/calm.js` | Chờ lúc rảnh mới làm việc nền | `interacting` `answering` `arrive` `stumble` `calm` `whenCalm` |
 | `public/frame-budget.js` | Giữ nhịp khung hình và hạ độ phân giải khi chậm | `frameBudget` |
 | `public/frame-meter.js` | Đếm khung thật, bật trong Cài đặt | `enableMeter` `timed` `present` |
 | `public/mesh-batch.js` | Gộp lưới cùng chất liệu | `meshBatch` |
