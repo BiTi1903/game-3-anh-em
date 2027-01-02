@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `325009b`.
+Đối chiếu tới commit `4e720ab`.
 
 ## Đang chạy
 - Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 4 đặt ở T2 lên sân thượng, cấp 6 có phòng ở T3, cấp 9 có T4.
@@ -58,6 +58,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 Đã quyết: hướng dẫn Tổ Ấm giữ đủ các bước, không rút ngắn. Trời, giờ và mùa trong Tổ Ấm người chơi không chỉnh được.
 
 ## Đợt gần nhất
+- Tổ Ấm vào nhà bớt khựng, hết giữ nhà cũ trong bộ nhớ, sửa bố cục từ đăng nhập tới Tổ Ấm (PR 213, chờ chủ game cho gộp). Chưa thử trên điện thoại thật.
 - Tổ Ấm có tám mẫu thú điêu khắc và nền trời tinh vân của bản Unity, sảnh có quảng trường ngôi sao và phố hải đăng (PR 212). Chưa thử trên điện thoại thật và máy có card đồ họa.
 - Báo cáo và chặn người chơi, mục Báo cáo trong admin, bản Google Play nhắm Android 16 không có Tiến lên và cửa hàng nạp (PR 186). Chưa thử trên điện thoại thật.
 - Tổ Ấm: sửa theo báo cáo hiệu suất, góc Tổng quát đứng yên nhẹ hơn khoảng bốn lần trên máy không có card đồ họa, ngắm thú và Ngắm trời giữ 20 khung mỗi giây, thú xa nhẹ hơn trên card đồ họa (PR 184). Chưa thử trên điện thoại thật.

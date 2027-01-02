@@ -31,7 +31,7 @@ export function cover({title='Tổ Ấm',say='Đang mở cửa…',ready='Vào n
  el.className='nestDoor'+(soft?' soft':'');el.setAttribute('role','status');
  el.innerHTML='<img alt="" src="'+picture+'" width="320" height="320"><strong></strong><div class="sailTrack" role="progressbar" aria-label="Đang tải '+title+'" aria-valuemin="0" aria-valuemax="100"><i></i></div><p class="doorSay"></p><p class="doorTip"><b>Mẹo</b> '+hints[Math.floor(Math.random()*hints.length)]+'</p><button type="button" hidden>Quay lại</button>';
  const [name,text,track,back]=['strong','.doorSay','.sailTrack','button'].map(q=>el.querySelector(q));name.textContent=title;
- const slow=setTimeout(()=>{back.hidden=false;text.textContent=late},9000);
+ const slow=setTimeout(()=>{back.hidden=false;text.textContent=late},4000);
  const door={
   // How far it is, from 0 to 1. It never goes back.
   step(n,words){at=Math.max(at,Math.min(1,n));track.setAttribute('aria-valuenow',Math.round(at*100));track.style.setProperty('--ready',at);if(words)text.textContent=words},

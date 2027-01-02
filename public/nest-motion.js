@@ -44,6 +44,9 @@ const paint=(c,star)=>{
 };
 // Lamps shine further into the dark: `power` is the glow of the hour.
 export function glare(power){strength=Math.min(1,.03+power*.5);for(const m of paints.values())if(!m.userData.star)m.opacity=strength}
+// The pictures of the light outlive a home. Whoever drew them listens for their end and
+// would be kept with its whole home, so a scene that closes ends them. They come back by themselves.
+export function dimAll(){haze?.dispose();spark?.dispose();for(const m of paints.values())m.dispose();new T.Sprite().geometry.dispose()}
 const phaseOf=({x,y,z})=>(x*7.3+y*3.1+z*5.7)%6.28;
 // One more light for a body whose lights are lists. `on` is a moving part of it.
 export function lightUp(b,{x,y,z,r,c,star},on=null){const s={x,y,z,r,c,star,on,k:1,visible:true,phase:phaseOf({x,y,z})};b.userData.lights.push(s);if(star)b.userData.stars.push(s);return s}

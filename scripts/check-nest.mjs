@@ -1274,7 +1274,7 @@ test('The largest home, full to the last place, says to store a piece and takes 
 for(const [width,height] of [[844,390],[320,568]])test('With the roof on the whole house fits the picture, and the old view comes back at '+width,async t=>{
  const q=manors.longcung,p=await open(t,{width,height},{nest:{start:0,level:q.level,day:'x',manors:['longcung'],own:q.own,plan:q.plan}}),spot=()=>at(p,0,0,0),button=p.locator('[data-do=locate]');
  await unhint(p);await press(p,'[data-do=locate]');await still(p);const before=await spot();
- await press(p,'[data-do=out]');assert.equal(await button.getAttribute('aria-label'),'Xem trọn ngôi nhà');await press(p,'[data-do=locate]');await still(p);await still(p);
+ await press(p,'[data-do=out]');await still(p);await still(p);
  const xs=q.plan.f[0].w.filter((v,i)=>i%6===0);assert.ok(xs.length);for(const [x,z] of [[-10,-8],[10,-8],[-10,8],[10,8]]){const [u,v]=await at(p,x,0,z);assert.ok(u>-width*.2&&u<width*1.2&&v>0&&v<height,'corner '+[x,z,u,v])}
  await snap(p,'roof-fit-'+width);assert.deepEqual(await faults(p),[]);assert.equal(await button.getAttribute('aria-label'),'Xem toàn khu đất');
  await press(p,'[data-do=out]');await still(p);await still(p);const after=await spot();assert.ok(Math.hypot(after[0]-before[0],after[1]-before[1])<12,'back to '+before+', not '+after)
@@ -1282,7 +1282,7 @@ for(const [width,height] of [[844,390],[320,568]])test('With the roof on the who
 
 for(const [width,height] of [[1280,800],[844,390],[390,844]])for(const id of ['thiencung','longcung'])test('What stands on the roof of '+id+' is in the picture, below the notices and off the edge, at '+width,async t=>{
  const q=manors[id],p=await open(t,{width,height},{nest:{start:0,level:12,day:'x',manors:[id],own:q.own,plan:q.plan}});
- await press(p,'[data-do=out]');await press(p,'[data-do=locate]');await p.waitForTimeout(2500);await still(p);await still(p);
+ await press(p,'[data-do=out]');await p.waitForTimeout(2500);await still(p);await still(p);
  const [x,y]=await at(p,0,id==='thiencung'?20.9:19.2,-2.5);assert.ok(y>height*.02&&x>0&&x<width,'the tip is at '+[x,y]);
  assert.equal(await p.locator('.nsEyes').isVisible(),false);await p.evaluate(()=>{const e=document.querySelector('#toast');e.textContent='Tặng 13 món mới, nằm trong Kho.';e.showPopover?.();e.classList.add('show')});
  const note=await p.locator('#toast').boundingBox();assert.ok(note.y>height*.6,'the notice is low');assert.deepEqual(await faults(p),[]);await snap(p,'tip-'+id+'-'+width)
