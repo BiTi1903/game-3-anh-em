@@ -18,6 +18,7 @@ import {fishBook} from './fish-book.js';
 import {fishTaps} from './fish-taps.js';
 import {fishTank} from './fish-tank.js';
 export {warmSchool} from './school-cache.js';
+import {stopFanfare} from './fanfare.js';
 
 export function openTable({root,user,save,refresh=save,tone,onBack,spot:arrival=''}){
  if(!user.islandSeason&&changeSeason(user))refresh();
@@ -66,5 +67,5 @@ export function openTable({root,user,save,refresh=save,tone,onBack,spot:arrival=
   app.panel(i);
   if(!book.open)app.say(reefHints[app.tools[i]]||'')
  }
- return {back:app.back,stop(){if(closed)return;closed=true;app.lowSide.onchange=null;document.removeEventListener('visibilitychange',revisit);clearInterval(ui.bookTimer);coach.dispose();app.realign.disconnect();cancelAnimationFrame(ui.alignFrame);images.dispose();app.reef.stop();root.onclick=null;root.replaceChildren()}}
+ return {back:app.back,stop(){if(closed)return;closed=true;stopFanfare();app.lowSide.onchange=null;document.removeEventListener('visibilitychange',revisit);clearInterval(ui.bookTimer);coach.dispose();app.realign.disconnect();cancelAnimationFrame(ui.alignFrame);images.dispose();app.reef.stop();root.onclick=null;root.replaceChildren()}}
 }
