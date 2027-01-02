@@ -16,7 +16,7 @@ export function nestHeld(app){
  const {ui,user,tone,toast,box,find,free,room,keep,done,pay,bar,side,hint,drawer,untry}=app;
  function hold(it,isNew=false){
   if(ui.held===it)return;
-  drop();ui.held=it;ui.ghost=isNew;ui.panel='';ui.told=0;ui.open=false;ui.wasAt=spotOf(it);ui.scene.hold(it,!!trouble(ui.home,it,ui.level),ridersOf(ui.home,it));hint(isNew?'ghost':'held');glow();
+  drop();ui.held=it;ui.ghost=isNew;ui.astray=false;ui.panel='';ui.told=0;ui.open=false;ui.wasAt=spotOf(it);ui.scene.hold(it,!!trouble(ui.home,it,ui.level),ridersOf(ui.home,it));hint(isNew?'ghost':'held');glow();
   drawer();side()
  }
  function quiet(){find('.nsHint').hidden=true}
@@ -58,15 +58,18 @@ export function nestHeld(app){
   const q=clear(),{x,z}=ui.scene.goal,at=q&&ui.scene.onFloor((q.x1+q.x2)/2,(q.y1+q.y2)/2,f),lot=lotOf(ui.level);
   return at&&at.far<70&&Math.abs(at.x)<lot.w/2+1&&Math.abs(at.z)<lot.d/2+12?at:{x,z}
  }
- // The camera stays where the player left it. Only a new piece that would stand behind
- // a panel or off the picture moves it, just as far as that takes.
- function reveal(it){
+ // The camera stays where the player left it, also for a piece that had to go behind a
+ // panel or off the picture. A button beside the picture then leads there. Only a
+ // lesson, which asks for the piece at once, goes by itself, and just as far as it must.
+ function reveal(it,go){
   // The panel has just changed its size, and with it the middle of the picture.
   app.layout();const q=clear();if(!q)return;
   const y=groundAt(ui.home,it.f,it.x,it.z)+(it.y||0),p=ui.scene.screen(it.x,y,it.z),X=Math.min(q.x2,Math.max(q.x1,p.x)),Y=Math.min(q.y2,Math.max(q.y1,p.y));
-  if(p.front&&X===p.x&&Y===p.y)return;
-  const at=ui.scene.onFloor(p.front?X:(q.x1+q.x2)/2,p.front?Y:(q.y1+q.y2)/2,it.f,y-it.f*storey);
-  if(at&&at.far<90){const g=ui.scene.goal;g.x+=it.x-at.x;g.z+=it.z-at.z}else Object.assign(ui.scene.goal,{x:it.x,z:it.z})
+  const astray=!p.front||X!==p.x||Y!==p.y,lead=go||box.classList.contains('guided');
+  if(astray&&!lead){ui.astray=true;side();hint('astray');return}
+  if(ui.astray){ui.astray=false;side()}if(!astray)return;
+  const g=ui.scene.goal,rise=go?it.f*storey-g.y:0,mid=go||!p.front,at=ui.scene.onFloor(mid?(q.x1+q.x2)/2:X,mid?(q.y1+q.y2)/2:Y,it.f,y-rise-it.f*storey);
+  if(at&&at.far<90){g.x+=it.x-at.x;g.y+=rise;g.z+=it.z-at.z}else Object.assign(g,{x:it.x,z:it.z})
  }
  // A piece on trial that no longer fits once it is turned steps aside, if there is room near it.
  function ease(it){
@@ -165,5 +168,6 @@ export function nestHeld(app){
   if(e.target.dataset.friends){app.searchFriends(e.target.value.trim());return}
   if(e.target.dataset.find){ui.query=e.target.value;find('.nsFinds').innerHTML=view.finds(app.finding())}
  });
- return {hold,drop,glow,after,pick,shutBy,buyHeld,stow,change,handTool};
+ const findHeld=()=>{if(ui.held){reveal(ui.held,true);tone('zoom')}};
+ return {hold,findHeld,drop,glow,after,pick,shutBy,buyHeld,stow,change,handTool};
 }

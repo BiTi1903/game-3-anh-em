@@ -99,7 +99,7 @@ export function nestPage(app){
     (edit?'':b('cam',current.name+'. Chuyển sang '+views[current.next].name,icon(current.icon),' data-view="'+cam+'" aria-pressed="'+(cam!=='free')+'"')+(app.equipped()?b('pets',ui.state.look.pets?'Pet đang đi theo. Cho Pet nghỉ':'Pet đang nghỉ. Gọi Pet đi theo',icon('paw'),' aria-pressed="'+ui.state.look.pets+'"'):''));
   const toggle=b('views',ui.open?'Thu gọn góc nhìn':'Thêm góc nhìn',icon('eye'),' aria-expanded="'+ui.open+'"');
   const buttons=ui.mode==='build'?floor+toggle+(ui.open?viewsMenu+turns:''):
-   ui.held?turns+toggle+(ui.open?floor+viewsMenu:''):(ui.mode==='walk'&&cam==='free'?v.out&&!ui.fitted?b('locate','Xem trọn ngôi nhà',icon('lot')):v.out||ui.scene.close?b('locate','Xem toàn khu đất',icon('lot')):b('locate','Về vị trí của mình',icon('locate')):'')+floor+viewsMenu+turns;
+   ui.held?(ui.astray?b('findHeld','Tới món đang cầm',icon('locate')):'')+turns+toggle+(ui.open?floor+viewsMenu:''):(ui.mode==='walk'&&cam==='free'?v.out&&!ui.fitted?b('locate','Xem trọn ngôi nhà',icon('lot')):v.out||ui.scene.close?b('locate','Xem toàn khu đất',icon('lot')):b('locate','Về vị trí của mình',icon('locate')):'')+floor+viewsMenu+turns;
   fill(find('.nsSide'),buttons);box.classList.toggle('roofed',!!ui.scene.view.out&&ui.mode==='walk')
  }
  function dock(){

@@ -1569,3 +1569,11 @@ for(const [width,height] of [[390,844],[844,390]])test('Manual camera stays put 
  await check('[data-mode=deco]',true);await check('[data-tab=ngu]');await check('[data-tab=khach]');
  await check('[data-item=coffeer]',true)
 });
+
+test('A piece that had to go out of sight is one tap away, and the camera waits for that tap',async t=>{
+ const plan=emptyHome();for(const f of [0,1])layRoom(plan,f,{x1:-4,z1:-4,x2:4,z2:4});
+ const p=await open(t,{width:390,height:844},{coins:9000,nest:{start:0,level:6,day:'x',plan:encode(plan)}}),seek=p.locator('.nsSide [data-do=findHeld]'),where=()=>at(p,0,3,0);
+ await unhint(p);await press(p,'[data-do=floor]');await press(p,'[data-mode=deco]');await press(p,'[data-tab=khach]');await still(p);
+ await press(p,'[data-item=coffeer]');await seek.waitFor();await still(p);const before=await where();await p.waitForTimeout(400);assert.deepEqual(await where(),before);assert.deepEqual(await faults(p),[]);
+ await seek.tap();await seek.waitFor({state:'detached'});await still(p);const [x,y]=await where();assert.ok(Math.hypot(x-before[0],y-before[1])>40);assert.ok(y>60&&y<700,[x,y].join())
+});

@@ -56,7 +56,7 @@ export function openTable({root,user,save,name,profile,tone,keys,audio,toast,esc
   // The piece in hand, and where the camera stood before it came closer.
   held:null,ghost:false,wasAt:null,panel:'',told:0,
   // The drawer: its tab, the tool, the finishes that are picked and the one on trial.
-  tab:'kho',tabs:[],tool:'room',skin:{w:'w0',f:'f0',o:'o1'},laid:'f0',follow:true,samples:false,want:'',trial:null,coin:'coin',ask:'',open:false,tall:false,wallKey:'',
+  tab:'kho',tabs:[],tool:'room',skin:{w:'w0',f:'f0',o:'o1'},laid:'f0',follow:true,samples:false,want:'',trial:null,coin:'coin',ask:'',open:false,tall:false,astray:false,wallKey:'',
   // What is still unfinished: the one on show, what a guest's room may keep, and whether anything was built.
   flaw:-1,passed:[],built:false,
   // The house on show at another place, before the move is paid.
