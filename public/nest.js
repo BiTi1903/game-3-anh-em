@@ -36,6 +36,7 @@ import {nestRecital} from './nest-recital.js';
 import {nestParty} from './nest-party.js';
 import {nestTaps} from './nest-taps.js';
 import {renewHomes} from './nest-renewal.js';
+export {warmHome} from './nest-warm.js';
 // Tổ Ấm: a home to build, furnish and walk through. This file joins the parts of the
 // screen; the rules live in nest-rules.js, the words in nest-view.js.
 

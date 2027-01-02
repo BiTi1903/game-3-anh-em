@@ -88,7 +88,7 @@ body:has(>#islandLoad) #modal::backdrop{background:#1a103340;backdrop-filter:non
  #gate .skinGrid button[aria-pressed=true] i{outline:3px solid #176ab4;outline-offset:1px}
  .skinGrid button[aria-pressed=true]:after{content:"✓";position:absolute;top:50%;translate:0 -50%;font:850 15px Nunito;color:white}
 }
-/* Without the names the cells touch, so that a finger can land anywhere. Seven
+/* Without the names the cells touch, so that a finger can land anywhere. Six
    in a row on a narrow screen, where eight would be too thin. */
 @container (max-height:230px){
  .skinGrid{gap:0}
@@ -96,8 +96,8 @@ body:has(>#islandLoad) #modal::backdrop{background:#1a103340;backdrop-filter:non
  .skinGrid i{width:min(calc(100% - 6px),40px)}
 }
 @container (max-width:330px) and (min-height:140px) and (max-height:230px){
- .skinGrid{grid-template-columns:repeat(7,minmax(0,1fr))}
- .skinGrid button{height:clamp(37px,calc(33.3cqh - 12.5px),46px)}
+ .skinGrid{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .skinGrid button{height:clamp(40px,calc(33.3cqh - 12.5px),46px)}
  .skinGrid i{width:min(calc(100% - 6px),34px)}
 }
 .part b{font:650 13px Nunito;color:#456689}

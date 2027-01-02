@@ -2,6 +2,18 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 02/01/2027 · Sửa các mục rà lại sau PR 213 (PR 218)
+
+Giữ nguyên đồ họa. Khi **Xem mái**, thẻ Gấu Đỏ giữ nhỏ như lúc dạo chơi, màn ngang thì lời mời ngắm thú nằm dưới chân nhà. Màn ngang thấp: nút góc nhìn sang cột thứ hai nên Xem mái hết khuất, gợi ý góc thứ nhất nhường chỗ khi có lời mời khác. Màn 320 px: nút đèn hết đè nút định vị, ô màu da cao ít nhất 40 px, sáu ô một hàng. Nút Tiếp của hướng dẫn cao 44 px. Sảnh ngang: ổ khóa đứng cạnh hình cúp và máy ảnh.
+
+Tắt WebGL: cảnh vẽ mỗi 50 ms khi đứng yên và 33 ms khi đi hoặc xoay, máy chậm tự giãn tới 90 ms như cũ. Máy ảo, nhà cấp 9 và 15: đứng yên 11 lên 20 FPS, đi bộ khoảng 20 lên 30 FPS, 75 lượt bấm mức 95% là 88 ms.
+
+Thời trang: gương chờ nút trả lời rồi mới vẽ, các tab giữ nguyên nút, không bắt trình duyệt tính lại cả trang. Máy chậm 3 lần, đo một lượt 27 lần bấm: mức giữa 96 xuống 80 ms, mức 95% 144 xuống 120 ms.
+
+Sảnh rảnh thì tải sẵn mã, ảnh và mẫu thú của Tổ Ấm cho người đã có nhà, trừ khi bật tiết kiệm dữ liệu hoặc mạng 2G. Mạng giả lập 10 Mbps: lần vào đầu từ 10,0 còn 5,7 giây.
+
+Chưa kiểm tra: test, lint, và bản sau khi gộp main mới nhất. Chưa chụp lại hai lối đi sửa của Thời trang. Điện thoại thật, card đồ họa thật, Safari.
+
 ## 02/01/2027 · Vẽ lại ba đảo ở sảnh (PR 217)
 
 Đảo Kỳ Bí có cổng sao viền vàng, cối xay và luống cà rốt (Vườn), mèo con với nhà nấm (Pet), cá nhảy trên hồ có thác (Cá). Tổ Ấm là ngôi nhà mái hồng có tháp tròn, cây hoa và hàng rào trắng. Vườn Hộ Vệ là thành đá mái lá có khiên vàng, hoa hướng dương và bí canh cổng. Ảnh lấp đầy khung nên đảo hiện to hơn, màn dọc cũng rộng hơn một chút. Mẫu trong `scripts/kit/doors.py`.

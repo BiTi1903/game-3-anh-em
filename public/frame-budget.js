@@ -1,7 +1,7 @@
 import {interacting,stumble} from './calm.js';
 // The browser clock and the render clock are separate. A skipped draw on
 // 90/120/144 Hz displays isn't a slow frame. Physics uses elapsed seconds.
-export function frameBudget({max=60,initial=60,initialScale=1,software=0,brisk=0,floor=.75,emergencyFloor=.5}={}){
+export function frameBudget({max=60,initial=60,initialScale=1,software=0,brisk=0,slow=software,floor=.75,emergencyFloor=.5}={}){
  let fps=software?1000/software:Math.min(initial,max);
  let next=0,last=0,callback=0,spare=0,late=0,stalls=0,scale=initialScale,cooldown=0,heavy=0;
  let missed=0,raised=-Infinity,retry=0,hold=15000,grace=0;
@@ -10,16 +10,16 @@ export function frameBudget({max=60,initial=60,initialScale=1,software=0,brisk=0
  // `brisk`: a shorter wait without a GPU, for as long as something moves and the
  // pictures are quick enough. Past 55 ms the wait grows with the picture, so the
  // pace eases off instead of dropping by half. A device that takes nearly as long
- // as the slow pace gets its rest back. One long picture, as when a roof is built,
+ // as `slow` gets its rest back: it then waits that long, and at most that. One long picture, as when a roof is built,
  // says little about the device, so it counts only up to a limit.
- let cost=software,quick=false,busyTill=-Infinity,rested=-Infinity;
+ let cost=slow,quick=false,busyTill=-Infinity,rested=-Infinity;
  function spent(ms,moving,now){
   if(!brisk)return;
-  cost+=(Math.min(ms,software*1.3)-cost)*.25;if(moving)busyTill=now+280;
-  if(quick&&cost>=software*.87){quick=false;rested=now+10000}
+  cost+=(Math.min(ms,slow*1.3)-cost)*.25;if(moving)busyTill=now+280;
+  if(quick&&cost>=slow*.87){quick=false;rested=now+10000}
   else if(quick&&now>busyTill)quick=false;
-  else if(!quick&&now<=busyTill&&cost<software*.72&&now>=rested){quick=true;next=Math.min(next,last+brisk)}
-  fps=quick?1000/(cost<55?brisk:Math.min(software,cost*1.15)):start
+  else if(!quick&&now<=busyTill&&cost<slow*.72&&now>=rested){quick=true;next=Math.min(next,last+brisk)}
+  fps=1000/(quick?cost<brisk*1.1?brisk:Math.min(slow,cost*1.15):Math.min(slow,Math.max(software,cost*1.5)))
  }
  function reset(){
   next=last=callback=spare=late=stalls=heavy=missed=cooldown=0
