@@ -843,10 +843,10 @@ body:has(.nest.roofed) #toast{top:auto;bottom:calc(144px + env(safe-area-inset-b
 }
 /* Three cards a row beside the home on a phone on its side, and two rows in sight. */
 @container (orientation:landscape) and (max-height:430px) and (min-width:700px){
- .nest[data-open=deco] .nsCards{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
- #tableGames .nest[data-open=deco] .nsCard{padding:3px 3px 5px;font-size:13px;contain-intrinsic-size:90px 104px}
- .nest[data-open=deco] .nsThumb{width:min(52px,80%)}
- .nest[data-open=deco] .nsTier{margin:2px 2px 0;font-size:13px}
+ .nest[data-open=deco] .nsDrawer .nsCards{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #tableGames .nest[data-open=deco] .nsDrawer .nsCard{padding:3px 3px 5px;font-size:13px;contain-intrinsic-size:90px 104px}
+ .nest[data-open=deco] .nsDrawer .nsCards .nsThumb{width:min(52px,80%)}
+ .nest[data-open=deco] .nsDrawer .nsTier{margin:2px 2px 0;font-size:13px}
  .nest[data-open=paint] .nsSwatches{gap:5px}
 }
 /* A way on trial has its price below the cards: the panel grows by as much. */

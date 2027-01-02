@@ -187,6 +187,8 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  // The view of the whole home, as long as nobody has moved it: when more of the roof
  // arrives or the screen turns, it is worked out once more.
  let aimedAt=null;const aimNow=()=>[goal.x,goal.y,goal.z,goal.dist,goal.pitch].map(v=>v.toFixed(3)).join();
+ // While the roof is on its way the ground under the player may lift the view a little.
+ const spotNow=()=>aimNow().split(',').filter((v,i)=>i!==1).join();
  function refit(){const a=aimedAt;if(!a)return;if(a.at!==aimNow()||!view.out){aimedAt=null;return}api.frameWhole({...a.o,yaw:goal.yaw,now:false})}
  // `job` is a rebuilding that prepare() has begun and shares with the loading
  // screen. Whoever needs the home at once has the rest of it done first.
@@ -195,7 +197,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  function rebuild(){
   if(job){const mine=job;job=null;finish(mine)}
   if(stale.size)finish(rebuilding());
-  if(overview){const {o,at}=overview;overview=null;if(at===aimNow())api.frameWhole(o)}
+  if(overview){const {o,at}=overview;overview=null;if(at===spotNow())api.frameWhole(o)}
  }
  const soilFor=(h,lv)=>[lv,laid<0?h.ground:laid,h.bare,h.cleared,themeOf(h)].join();
  // The land and the roofs of another home, made in quiet moments before anybody asks to
@@ -912,7 +914,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   if(cpu&&(job||stale.size)){
    job||=rebuilding();
    while(job){
-    if(job.next().done){job=null;if(overview&&!stale.size){const {o,at}=overview;overview=null;if(at===aimNow())api.frameWhole(o)}break}
+    if(job.next().done){job=null;if(overview&&!stale.size){const {o,at}=overview;overview=null;if(at===spotNow())api.frameWhole(o)}break}
     if(performance.now()-began>14||tapWaits()){urgent=true;dirty=Math.max(dirty,2);breath();return}
    }
   }else if(job||stale.size)rebuild();
@@ -1098,7 +1100,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // A phoenix or a dragon on it may arrive a moment later: see `refit`.
   frameWhole(o={}){
    // The house on its way shows how far to stand back: the next picture knows.
-   api.frameAll(o);if(job||stale.size){overview={o,at:aimNow()};tapped=true;return}
+   api.frameAll(o);if(job||stale.size){overview={o,at:spotNow()};tapped=true;return}
    // `near` leaves the rest of the lot out and keeps two squares around the walls. On a tall
    // screen the width is what is short: there the house itself fills it.
    const {w,d}=lotOf(level),q=o.near&&wallsBox(),edge=W<H?.7:2,points=[];
