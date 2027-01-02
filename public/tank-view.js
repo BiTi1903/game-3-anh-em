@@ -35,6 +35,8 @@ export function tankView(surface,tank,events){
   },
   // A bought fish drops in once the shop closes and the water is visible.
   arrive(id){arrivals.push(id)},
+  // The tank has grown.
+  fete(wait){start();view?.fete(wait)},
   // Feeding only happens in a running scene.
   focusOn(id){view?.focusOn(id)},
   zoom(delta){if(delta)start();view?.zoom(delta)},

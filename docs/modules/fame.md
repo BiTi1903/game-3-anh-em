@@ -36,7 +36,7 @@ Bốn bảng độc lập của Đảo Mây, Đảo Pet, Đảo San Hô và Tổ
 <!-- tệp -->
 | Tệp | Việc | Xuất ra |
 | --- | --- | --- |
-| `public/fame-fx.js` | Hào quang, tia sáng, cánh hoa, sao, pháo hoa, bong bóng | `picture` `shapes` `atlas` `effects` `forgetPictures` |
+| `public/fame-fx.js` | Hào quang, tia sáng, cánh hoa, sao, pháo hoa, bong bóng | `picture` `atlas` `effects` `forgetPictures` |
 | `public/fame-rules.js` | Bốn bảng, cách xếp hạng và thông số admin | `listed` `ladderSize` `fame` `boards` |
 | `public/fame-scene.js` | Cảnh 3D của một sảnh: ba người, bục, camera, phản chiếu sàn | `fameScene` |
 | `public/fame-sets.js` | Bục và phông nền riêng của từng sảnh, vương miện | `podiums` `horizon` `scenery` `crown` `draw` |
@@ -44,6 +44,7 @@ Bốn bảng độc lập của Đảo Mây, Đảo Pet, Đảo San Hô và Tổ
 | `public/fame-tips.js` | Mẹo ở màn tải | `fameTips` |
 | `public/fame.css` | Giao diện sảnh |  |
 | `public/fame.js` | Màn Sảnh Danh Vọng: đổi sảnh, xem một người, top 10, thả tim | `halls` `openTable` |
+| `public/tiny-shapes.js` | Mười sáu hình nhỏ màu trắng (tim, sao, cánh hoa, dấu chân...) dùng chung cho Sảnh Danh Vọng và màn ăn mừng | `shapes` `draws` |
 | `scripts/build-fame-art.mjs` | Vẽ ảnh `fame-hall.webp` cho nút ở sảnh và màn tải |  |
 | `worker/fame.js` | Bảng danh vọng, tính lại theo phút, nhận tim | `fameApi` |
 | `tests/fame.test.mjs` | Chấm điểm, xếp hạng, tim và hồ sơ bị khóa |  |
