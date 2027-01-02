@@ -333,7 +333,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  let shineOf=()=>0;
  const field=cpu?null:lightField();if(field)extras.add(field.group);
  // Every piece of furniture in a few draws. An old chip draws each by itself.
- const crate=!cpu&&canPack(renderer)?furniture({scene,renderer,paint,lively:!low}):null,shades=cpu?null:shadeLayers({renderer,sun,movers,crate});
+ const crate=!cpu&&canPack(renderer)?furniture({scene,renderer,paint,lively:!low,coarse:low?1.6:1}):null,shades=cpu?null:shadeLayers({renderer,sun,movers,crate});
  const matOf=(it,key)=>key==='glass'?paint.glass:it.n===heldId?(heldBad?paint.bad:paint.held):it.off?paint.off:leafy(it.id)?paint.leaf:paint.solid;
  function dress(it){
   let b=bodies.get(it.n);
@@ -967,7 +967,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  }
  function paintNow(dt=0,halt=null){
   resize();fit(W,H,dt*pacing.fps/60,pacing.scale);
-  gather();field?.update([...bodies.values(),...lives(),...[...stages.values()].map(q=>q.set.body)]);crate?.update(bodies.values(),camera);
+  gather();field?.update([...bodies.values(),...lives(),...[...stages.values()].map(q=>q.set.body)]);crate?.update(bodies.values(),camera,H);
   if(!cpu){
    if(shade||crate?.shifted){shades.anew();renderer.shadowMap.needsUpdate=true}
    else if(stirred||shadows>1&&++turnover%2===0&&crate?.stirs)renderer.shadowMap.needsUpdate=true;
@@ -1074,7 +1074,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
     await rest();if(!alive)return
    }
    await rest(true);await air.ready();await rest(true);if(!alive)return;
-   rig.settle(Infinity);lean(1);resize();fit(W,H);crate?.update(bodies.values(),camera);
+   rig.settle(Infinity);lean(1);resize();fit(W,H);crate?.update(bodies.values(),camera,H);
    if(!cpu&&!renderer.isUnity&&renderer.compile){await programs(rest);renderer.capabilities.getMaxAnisotropy();await chipIdle()}
    if(!alive)return;
    waiting=false;shade=true;dirty=3;paintNow();await rest(true);readyRoofs()
@@ -1275,7 +1275,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
   // True while the camera looks up at the sky for a photo.
   skyward:false,
   // One still picture, without helpers, at the size of the screen or larger.
-  photo(scale=1){const g=guide.visible;guide.visible=grid.visible=false;if(job||stale.size)rebuild();rig.settle(Infinity);if(cpu){const out=still(scale);guide.visible=g;return out}else{const w=canvas.width,h=canvas.height,k=Math.min(scale,2400/Math.max(w,h));if(renderer.isUnity){field.update([...bodies.values(),...lives(),...[...stages.values()].map(q=>q.set.body)]);const out=document.createElement('canvas'),r=printer(renderer,out,Math.round(w*k),Math.round(h*k));r.render(scene,camera);const flat=Object.assign(document.createElement('canvas'),{width:out.width,height:out.height});flat.getContext('2d').drawImage(out,0,0);r.dispose();guide.visible=g;return flat}renderer.setSize(Math.round(w*k),Math.round(h*k),false);shades.anew();renderer.shadowMap.needsUpdate=true;field.update([...bodies.values(),...lives(),...[...stages.values()].map(q=>q.set.body)]);crate?.update(bodies.values(),camera);renderer.render(scene,camera)}guide.visible=g;return canvas},
+  photo(scale=1){const g=guide.visible;guide.visible=grid.visible=false;if(job||stale.size)rebuild();rig.settle(Infinity);if(cpu){const out=still(scale);guide.visible=g;return out}else{const w=canvas.width,h=canvas.height,k=Math.min(scale,2400/Math.max(w,h));if(renderer.isUnity){field.update([...bodies.values(),...lives(),...[...stages.values()].map(q=>q.set.body)]);const out=document.createElement('canvas'),r=printer(renderer,out,Math.round(w*k),Math.round(h*k));r.render(scene,camera);const flat=Object.assign(document.createElement('canvas'),{width:out.width,height:out.height});flat.getContext('2d').drawImage(out,0,0);r.dispose();guide.visible=g;return flat}renderer.setSize(Math.round(w*k),Math.round(h*k),false);shades.anew();renderer.shadowMap.needsUpdate=true;field.update([...bodies.values(),...lives(),...[...stages.values()].map(q=>q.set.body)]);crate?.update(bodies.values(),camera,H);renderer.render(scene,camera)}guide.visible=g;return canvas},
   afterPhoto(){fit(2,2);W=0;dirty=3},
   tall:w=>!!flat.floors[view.f]?.(w),
   // Hidden by the roof that is on: a thing nobody sees does not offer itself.

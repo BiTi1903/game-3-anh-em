@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js';
+import {lighten,steps} from './nest-far.js';
 // All the furniture of a home in a handful of draws. A home of three hundred
 // pieces used to cost a phone nine hundred separate orders for every picture.
 // Here every part keeps its own place, its own movement and exactly the same
@@ -8,6 +9,7 @@ import * as T from './three.module.min.js';
 //    the number of its part, and a small texture holds the place of every part.
 //  - Glass goes from the far end to the near one, and so must everything else that can
 //    be looked through. All glass between two such things is one order, see panes().
+//  - What is small in the picture is drawn from a lighter copy of its shape, see nest-far.js.
 // The piece in hand is still drawn by itself. The bodies stay in the scene
 // for pointing and for the rest of the game; layer 1 only hides them from the camera.
 export const kept=1;
@@ -28,10 +30,10 @@ export function gaps(size){
 const countOf=g=>(g.index||g.attributes.position).count;
 // Every phone with WebGL 2 from the last years can do this. Another one draws piece by piece.
 export const canPack=renderer=>renderer.capabilities.isWebGL2&&!!renderer.getContext().getExtension('WEBGL_multi_draw');
-export function furniture({scene,renderer,paint,lively=false}){
+export function furniture({scene,renderer,paint,lively=false,coarse=1}){
  const gl=renderer.getContext(),group=new T.Group(),known=new Map(),shapes=new Map(),stacks=new Map(),frustum=new T.Frustum(),lens=new T.Matrix4(),m=new T.Matrix4(),eye=new T.Vector3(),ahead=new T.Vector3(),sides=new Float64Array(24);
  group.matrixAutoUpdate=false;scene.add(group);
- let store=null,turn=0,now='still',changed=false;
+ let store=null,wanted=new Set(),turn=0,now='still',changed=false;
  // For the shadows a part belongs to one of two layers, see nest-shade.js. What moves
  // is live, and stays so for a moment after it has stopped.
  const rests=40;
@@ -82,23 +84,64 @@ export function furniture({scene,renderer,paint,lively=false}){
   write(store.index,from*4,order);
   e.slot={id,at,n,from,k};e.stale=true;return true
  }
- function drop(e){if(!e.slot)return;if(store){const {id,at,n,from,k}=e.slot;store.parts.give(id,1);store.corners.give(at,n);store.order.give(from,k)}e.slot=null}
+ const back=({at,n,from,k})=>{store.corners.give(at,n);store.order.give(from,k)};
+ function drop(e){if(!e.slot)return;if(store){store.parts.give(e.slot.id,1);back(e.slot);for(const q of e.light)if(q)back(q)}e.slot=null;e.light=[]}
+ // ---- Lighter copies -------------------------------------------------------------------
+ // Which copy a part of `r` metres needs at this distance: -1 is the shape itself.
+ // A copy is made when it is first asked for, a few in every picture.
+ function copyOf(shape,i){
+  for(;i>=0;i--){const q=shape.light[i];if(q)return i;if(q===undefined){wanted.add(shape);return -1}}
+  return -1
+ }
+ function level(e,dots){
+  if(!dots)return -1;
+  // Out of the picture only its shadow is left.
+  const size=e.far===Infinity?0:e.far>e.r?e.r*dots/e.far:Infinity;
+  let i=e.far===Infinity?0:-1;if(size)for(let j=0;j<steps.length;j++)if(size<steps[j].size*coarse*(j<=e.level?1.1:1))i=j;
+  return e.level=i<0?-1:copyOf(e.shape,i)
+ }
+ // A shape that stands in many places and is light in all of them goes in one order, at
+ // the best copy that any of them needs, rather than in one order for every copy.
+ const few=36000;
+ function together({shape,level}){
+  const i=shape.fine;if(i===steps.length||i===level)return level;
+  return shape.uses*(i<0?countOf(shape.g):shape.light[i].index.count)<few?i:level
+ }
+ function lay(e,i){
+  const had=e.light[i];if(had!==undefined)return had;
+  const g=e.shape.light[i],n=g.attributes.position.count,k=g.index.count,at=store.corners.take(n),from=at<0?-1:store.order.take(k);
+  if(from<0){if(at>=0)store.corners.give(at,n);return e.light[i]=null}
+  names.forEach((name,j)=>write(store.buffers[j],at*12,g.attributes[name].array));write(store.ids,at*4,new Float32Array(n).fill(e.slot.id));
+  const order=new Uint32Array(k);for(let j=0;j<k;j++)order[j]=at+g.index.array[j];
+  write(store.index,from*4,order);return e.light[i]={at,n,from,k}
+ }
+ const shown=(e,i)=>i>=0&&lay(e,i)||e.slot;
+ // On a machine that draws slowly a little more of every picture goes into them.
+ let last=0;
+ function make(){
+  const now=performance.now(),end=now+Math.min(16,Math.max(3,(now-last)*.1));last=now;
+  for(const shape of wanted){
+   const i=shape.light.length,light=lighten(shape.g,steps[i]);shape.light.push(light);
+   if(i===steps.length-1)wanted.delete(shape);if(performance.now()>end)break
+  }
+ }
  // Room for all that stands here now and a little more, laid out afresh.
  function renew(){
   let corners=0,order=0,parts=0;const list=[];
-  for(const e of entries())if(e.kind&&!e.shape.many){list.push(e);e.slot=null;corners+=e.mesh.geometry.attributes.position.count;order+=countOf(e.mesh.geometry);parts++}
-  open(Math.ceil(corners*1.1)+spare,Math.ceil(order*1.1)+spare*3,Math.ceil(parts*1.2)+128);
+  for(const e of entries())if(e.kind&&!e.shape.many){list.push(e);e.slot=null;e.light=[];corners+=e.mesh.geometry.attributes.position.count;order+=countOf(e.mesh.geometry);parts++}
+  // The lighter copies take about a fifth more.
+  open(Math.ceil(corners*1.3)+spare,Math.ceil(order*1.3)+spare*3,Math.ceil(parts*1.2)+128);
   for(const e of list)put(e)
  }
  const entries=function*(){for(const b of known.values())yield* b.list};
  // ---- One shape at many places --------------------------------------------------------
- function stackOf(shape,kind){
-  const key=shape.g.uuid+kind;let s=stacks.get(key);
-  if(!s)stacks.set(key,s={shape,kind,mesh:null,room:0,list:[],was:[],n:0,live:false,before:false});return s
+ function stackOf(shape,kind,i=-1){
+  const key=shape.g.uuid+kind+i;let s=stacks.get(key);
+  if(!s)stacks.set(key,s={shape,kind,g:i<0?shape.g:shape.light[i],mesh:null,room:0,list:[],was:[],n:0,live:false,before:false});return s
  }
  function grow(s,n){
   if(s.mesh){s.mesh.removeFromParent();s.mesh.dispose()}
-  s.room=Math.max(8,Math.ceil(n*1.5));const q=s.mesh=new T.InstancedMesh(s.shape.g,paint[s.kind+'Many'],s.room);
+  s.room=Math.max(8,Math.ceil(n*1.5));const q=s.mesh=new T.InstancedMesh(s.g,paint[s.kind+'Many'],s.room);
   q.instanceMatrix.setUsage(T.DynamicDrawUsage);q.frustumCulled=false;q.castShadow=q.receiveShadow=true;q.raycast=()=>{};q.matrixAutoUpdate=false;
   q.onBeforeShadow=()=>{q.count=s.live===(now==='live')?s.list.length:0};q.onBeforeRender=()=>{q.count=s.n};s.was.length=0;group.add(q)
  }
@@ -108,9 +151,9 @@ export function furniture({scene,renderer,paint,lively=false}){
   const list=[],clear=[];
   b.traverse(mesh=>{
    if(seeThrough(mesh)&&!pack(mesh))clear.push(mesh);
-   if(!mesh.isMesh)return;const g=mesh.geometry;let shape=shapes.get(g);if(!shape)shapes.set(g,shape={g,uses:0,many:false});
+   if(!mesh.isMesh)return;const g=mesh.geometry;let shape=shapes.get(g);if(!shape)shapes.set(g,shape={g,uses:0,many:false,light:[]});
    if(!g.boundingSphere)g.computeBoundingSphere();
-   list.push({mesh,shape,part:mesh.parent===b?null:mesh.parent,kind:'',slot:null,stale:true,live:false,stirred:-Infinity,world:new T.Matrix4(),x:0,y:0,z:0,r:0,far:0})
+   list.push({mesh,shape,part:mesh.parent===b?null:mesh.parent,kind:'',slot:null,light:[],level:-1,stale:true,live:false,stirred:-Infinity,world:new T.Matrix4(),x:0,y:0,z:0,r:0,far:0})
   });
   // Placed below, and only when something has moved.
   b.matrixWorldAutoUpdate=false;b.matrixWorldNeedsUpdate=false;
@@ -119,7 +162,7 @@ export function furniture({scene,renderer,paint,lively=false}){
  const pack=mesh=>!!paint.glassMany&&mesh.userData.key==='glass'&&mesh.material===paint.glass;
  function kindOf({mesh}){const {material}=mesh;return mesh.userData.key!=='solid'?pack(mesh)?'glass':'':material===paint.solid?'solid':material===paint.leaf?'leaf':material===paint.off?'off':''}
  function forget(q){
-  for(const e of q.list){drop(e);e.mesh.layers.set(0);if(e.kind&&!--e.shape.uses)shapes.delete(e.shape.g)}
+  for(const e of q.list){drop(e);e.mesh.layers.set(0);if(e.kind&&!--e.shape.uses){const {shape}=e;shapes.delete(shape.g);wanted.delete(shape);for(const [key,s] of stacks)if(s.shape===shape){if(s.live)changed=true;release(s);stacks.delete(key)}for(const g of shape.light)g?.dispose();shape.light=steps.map(()=>null)}}
   q.b.matrixWorldAutoUpdate=true;known.delete(q.b)
  }
  function place(q){
@@ -163,7 +206,7 @@ export function furniture({scene,renderer,paint,lively=false}){
    for(const e of glass){
     let split=!q;while(c<cuts.length&&cuts[c]>=e.deep){c++;split=true}
     if(split){q=store.panes[used++]||pane();q._multiDrawCount=0;q.visible=true;q.boundingSphere.center.set(e.x,e.y,e.z)}
-    q._multiDrawStarts[q._multiDrawCount]=e.slot.from*4;q._multiDrawCounts[q._multiDrawCount++]=e.slot.k
+    const {from,k}=shown(e,e.level);q._multiDrawStarts[q._multiDrawCount]=from*4;q._multiDrawCounts[q._multiDrawCount++]=k
    }
   }
   for(let i=used;i<(store?.panes.length||0);i++)store.panes[i].visible=false
@@ -172,8 +215,9 @@ export function furniture({scene,renderer,paint,lively=false}){
  return {
   group,
   // bodies: whatever stands in the home, after it has moved for this picture.
-  update(bodies,camera){
-   turn++;let crowded=false;
+  // high: of the picture in dots. Without it every part is drawn as it is.
+  update(bodies,camera,high=0){
+   turn++;let crowded=false;const dots=high/2*camera.projectionMatrix.elements[5];
    for(const b of bodies){
     const q=known.get(b)||meet(b);q.turn=turn;
     for(const e of q.list){
@@ -191,17 +235,21 @@ export function furniture({scene,renderer,paint,lively=false}){
    for(const q of known.values())if(q.b.visible)place(q);
    camera.updateMatrixWorld();frustum.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix,m.copy(camera.matrixWorld).invert()));eye.setFromMatrixPosition(camera.matrixWorld);frustum.planes.forEach((p,i)=>{p.normal.toArray(sides,i*4);sides[i*4+3]=p.constant});ahead.setFromMatrixColumn(camera.matrixWorld,2).negate();
    glass.length=0;for(const q of store?.draws||[])q.list.length=0;for(const s of stacks.values()){s.list.length=0;s.fresh=false;s.before=s.live;s.live=false}
+   for(const shape of shapes.values())shape.fine=steps.length;
    for(const q of known.values())if(q.b.visible)for(const e of q.list)if(e.kind){
     let seen=true;for(let i=0;i<24;i+=4)if(sides[i]*e.x+sides[i+1]*e.y+sides[i+2]*e.z+sides[i+3]<-e.r){seen=false;break}
     // What is near comes first and hides the rest before it is painted.
     const w=e.world.elements;e.far=seen?(w[12]-eye.x)*ahead.x+(w[13]-eye.y)*ahead.y+(w[14]-eye.z)*ahead.z:Infinity;
-    if(e.kind==='glass'){if(seen)glass.push(e)}else if(e.shape.many){const s=stackOf(e.shape,e.kind);s.list.push(e);if(e.fresh)s.fresh=true;if(e.live)s.live=true}else store.draws[kinds.indexOf(e.kind)].list.push(e);
+    level(e,dots);if(seen&&e.level<e.shape.fine)e.shape.fine=e.level
+   }
+   for(const q of known.values())if(q.b.visible)for(const e of q.list)if(e.kind){
+    if(e.kind==='glass'){if(e.far<Infinity)glass.push(e)}else if(e.shape.many){const s=stackOf(e.shape,e.kind,together(e));s.list.push(e);if(e.fresh)s.fresh=true;if(e.live)s.live=true}else store.draws[kinds.indexOf(e.kind)].list.push(e);
     e.fresh=false
    }
    panes();
    for(const q of store?.draws||[]){
     q.list.sort(near);q.seen.n=q.still.n=q.live.n=0;
-    for(const e of q.list){const {from,k}=e.slot,to=e.live?q.live:q.still;to.starts[to.n]=from*4;to.counts[to.n++]=k;if(e.far<Infinity){q.seen.starts[q.seen.n]=from*4;q.seen.counts[q.seen.n++]=k}}
+    for(const e of q.list){const {from,k}=shown(e,e.level),to=e.live?q.live:q.still;to.starts[to.n]=from*4;to.counts[to.n++]=k;if(e.far<Infinity){q.seen.starts[q.seen.n]=from*4;q.seen.counts[q.seen.n++]=k}}
     q.visible=q.list.length>0
    }
    for(const [key,s] of stacks){
@@ -212,6 +260,7 @@ export function furniture({scene,renderer,paint,lively=false}){
      list.forEach((e,i)=>s.mesh.instanceMatrix.array.set(e.world.elements,i*16));s.mesh.instanceMatrix.needsUpdate=true;s.was=list.slice()
     }
    }
+   if(wanted.size)make()
   },
   // Which layer of the shadows is drawn next: 'still' or 'live'.
   shade(which){now=which},
@@ -220,7 +269,7 @@ export function furniture({scene,renderer,paint,lively=false}){
   // Is anything in the live layer? Then its shadow moves along with it.
   get stirs(){return !!store?.draws.some(q=>q.live.n)||[...stacks.values()].some(s=>s.live&&s.list.length)},
   // The chip has lost everything: lay it all out again before the next picture.
-  lost(){store=null;for(const e of entries())e.slot=null;for(const q of [...group.children])if(q.isBatchedMesh)q.removeFromParent()},
+  lost(){store=null;for(const e of entries()){e.slot=null;e.light=[]}for(const q of [...group.children])if(q.isBatchedMesh)q.removeFromParent()},
   end(){for(const q of [...known.values()])forget(q);for(const s of stacks.values())release(s);stacks.clear();close();group.removeFromParent()}
  }
 }
