@@ -285,7 +285,7 @@ body:has(>#islandLoad) #modal::backdrop{background:#1a103340;backdrop-filter:non
 @media(max-height:430px){.nestDoor{gap:5px}.nestDoor img{width:min(36dvh,170px)}.nestDoor .doorTip{padding:6px 13px;font-size:14px}}
 @media(prefers-reduced-motion:no-preference){.nestDoor:not(.soft) img{animation:markFloat 3.4s ease-in-out infinite}}
 
-.privacyLink{display:block;text-align:center;color:inherit;font-size:14px;line-height:1.4;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.privacyLink{display:block;text-align:center;color:inherit;font-size:14px;line-height:1.4;padding:12px 0;text-decoration:underline;text-underline-offset:3px}
 dialog.privacySheet{width:min(740px,94vw);overflow:hidden;background:#f6f5fc}
 .privacySheet button{display:block;margin:5px 14px 5px auto;font-size:15px;min-height:40px}
 .privacySheet iframe{display:block;border:0;width:100%;height:calc(85vh - 56px);height:calc(85dvh - 56px);background:white}

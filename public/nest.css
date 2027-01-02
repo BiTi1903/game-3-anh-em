@@ -787,6 +787,11 @@ body:has(.nest.feast.cheering:not(.shooting,.tuning,.guided)) #toast{top:max(var
 }
 /* A notice stands over the home, not over the panel beside it. */
 /* With the roof on somebody looks at the house: a notice stays low, over the lawn. */
+/* The buttons on the left stay free: a notice stands beside them. */
+@media (orientation:portrait){body:has(.nest:not(.roofed,.shooting,.tuning,.feast) .nsSide):not(:has(.nsVeil:not([hidden]))) #toast{top:calc(max(8px,var(--notch,0px)) + 108px);left:calc(50% + 26px);padding:6px 12px;font-size:13px;max-width:min(calc(100vw - 92px),330px)}}
+@media (orientation:landscape){body:has(.nest[data-mode=walk]:not(.roofed,.shooting,.tuning,.feast)):not(:has(.nsVeil:not([hidden]))) #toast{top:calc(max(8px,var(--notch,0px)) + 8px);left:calc(50% + 16px);padding:6px 12px;font-size:13px;max-width:min(calc(100vw - 460px),340px)}}
+/* Under a roof nothing can be used, so nothing offers itself. */
+.nest.roofed .nsOffer{display:none}
 body:has(.nest.roofed) #toast{top:auto;bottom:calc(144px + env(safe-area-inset-bottom,0px));padding:8px 16px;font-size:15px;max-width:min(86vw,440px)}
 @media (orientation:landscape){body:has(.nest.roofed) #toast{bottom:14px;max-width:min(44vw,440px)}}
 @media (orientation:landscape){body:has(.nest .nsDrawer:not([hidden])):not(:has(.nsVeil:not([hidden]))) #toast{left:calc((100% - min(38%,348px) + 68px)/2);max-width:calc(62% - 170px)}}
@@ -836,3 +841,13 @@ body:has(.nest.roofed) #toast{top:auto;bottom:calc(144px + env(safe-area-inset-b
 @container (orientation:portrait) and (max-height:700px){
  .nest[data-open=build] .nsDrawer:has(.nsPaneBuy){max-height:56%}
 }
+/* Three cards a row beside the home on a phone on its side, and two rows in sight. */
+@container (orientation:landscape) and (max-height:430px) and (min-width:700px){
+ .nest[data-open=deco] .nsCards{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #tableGames .nest[data-open=deco] .nsCard{padding:3px 3px 5px;font-size:13px;contain-intrinsic-size:90px 104px}
+ .nest[data-open=deco] .nsThumb{width:min(52px,80%)}
+ .nest[data-open=deco] .nsTier{margin:2px 2px 0;font-size:13px}
+ .nest[data-open=paint] .nsSwatches{gap:5px}
+}
+/* A way on trial has its price below the cards: the panel grows by as much. */
+@container (orientation:portrait){.nest[data-open=build] .nsDrawer:has([data-row=lane]):has(>.nsBuy){max-height:min(56%,440px)}}

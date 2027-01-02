@@ -53,3 +53,8 @@
 @media(max-width:370px){#gate #gender button{padding-inline:5px;gap:2px}#gender svg{width:21px}#firstFit .firstTitle h1{font-size:21px}#gate #choosePin{font-size:15px}}
 @media(max-height:720px){#gate .firstTabs{margin-top:5px}#gate #firstFit .cuts button{height:48px}#firstFit .fitView small{font-size:12px;padding:3px 9px}}
 @media(orientation:landscape) and (max-height:410px){#firstFit .angles button{width:37px}#gate #firstName{height:38px}#gate #gender button{min-height:32px}}
+/* Small phones: taller picture tiles, and the view name clear of the turn buttons. */
+@media(max-height:720px){#gate #firstFit .cuts button{height:60px}}
+#gate #firstFit .fitView small{left:50%;translate:-50% 0}
+@media(max-width:360px){#gate .inks{grid-template-columns:repeat(6,1fr)}#gate .inks button{min-height:40px}}
+@media(orientation:portrait) and (max-height:620px){#gate #modal.custom10 .closet,body #modal.custom10 .closet{grid-template-rows:36% minmax(0,1fr)}}

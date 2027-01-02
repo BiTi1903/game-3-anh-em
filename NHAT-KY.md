@@ -2,6 +2,16 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 02/01/2027 · Bớt khựng khi vào Tổ Ấm, dọn bộ nhớ và sửa bố cục (PR 213)
+
+Giữ nguyên đồ họa. Tổ Ấm chuẩn bị shader từng nhóm nhỏ trong màn tải nên lần khựng cuối ngắn hơn: máy giả lập chậm 4 lần từ 1,3 đến 3,7 giây còn 0,6 đến 0,95 giây. Rời nhà thì nhà cũ được xóa khỏi bộ nhớ, trước đây mỗi lượt giữ lại 2,6 MB. Camera ngắm thú đi sau khi thú đã di chuyển nên hết giật. Nút Trở về trên màn tải hiện sau 4 giây.
+
+Máy vẽ bằng CPU nhường cho cú chạm trước khi vẽ tiếp và dựng mái, tường từng đoạn 14 ms. Nhà cấp 14, 72 lượt bấm: mức 95% từ 128 còn 96 ms, chậm nhất từ 184 còn 136 ms, trung vị vẫn 64 ms. Khi máy bị làm chậm 3 lần thì chưa thấy nhanh hơn rõ.
+
+Bố cục: Xem mái thấy trọn nhà ngay lần bấm đầu và ẩn lời mời Tưới cây, chòi và cây trong sân tránh sang bên khi che nhân vật, lời nhắc camera không đè nút bên trái, bảng Lối đi và Trang trí ngang rộng hơn, đầu trang Thời trang ngang hết tràn. Màn 320 px: Thời trang thấy thêm một hàng đồ, ô chọn khi tạo nhân vật cao hơn, chữ góc xem không đè nút xoay. Ảnh Dáng mắt cận hơn. Nút Bỏ qua cao 44 px. Bốn nút góc trái sảnh ngang xếp đều hai hàng. Cài đặt ghi rõ số FPS là mức tối đa.
+
+Chưa kiểm tra: điện thoại thật, máy có card đồ họa, Safari.
+
 ## 01/01/2027 · Đàn thú và ngoại cảnh từ bản Unity sang web (PR 212)
 
 Tổ Ấm trên web dùng tám mẫu thú đã nặn cho app Unity: hươu, kỳ lân, cáo, sư tử, cá đuối, cá heo hồng, cá voi ngân hà có cá voi con và rồng vàng, vẽ bản đầy đủ khi ở gần. Đường bay, giờ hiện và lời mời ngắm giữ nguyên. Nền trời dùng lại tinh vân vẽ sẵn, biển mây ban ngày và hành tinh nét hơn. Máy không có card đồ họa giữ thú cũ.

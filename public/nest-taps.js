@@ -68,7 +68,9 @@ export function nestTaps(app){
   restart(b){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Xóa phòng này?';return}takeJob(ui.ctx.i,true)},extras(){ui.naming=null;openSheet('extras');tone('more')},help(){openSheet('help');tone('guide')},brief(){openSheet('brief')},
   more(b){shut();setMode(b.dataset.to)},floor:()=>setFloor(ui.scene.street+1),
   walls(){const list=['cut','full','low'],v=ui.scene.view,open=v.out&&ui.mode==='walk';if(open)unfit();const next=open?'cut':list[(list.indexOf(v.walls)+1)%3];ui.scene.set({walls:next,out:open?false:v.out});if(mine()){ui.state.look.walls=next;keep()}tone('tab',2);side()},
-  out(){drop();if(ui.scene.view.out)unfit();else{ui.fitted=false;ui.before=null}ui.scene.set({out:!ui.scene.view.out});if(ui.mode!=='walk')ui.scene.grid(ui.mode==='build'&&!ui.scene.view.out);tone('tab',3);side()},
+  out(){drop();if(ui.scene.view.out)unfit();else{ui.fitted=false;ui.before=null}const on=!ui.scene.view.out;ui.scene.set({out:on});
+   // On a walk the whole house comes into the picture at once, not a corner of its roof.
+   if(on&&ui.mode==='walk'&&!ui.scene.chase)fit();if(ui.mode!=='walk')ui.scene.grid(ui.mode==='build'&&!ui.scene.view.out);tone('tab',3);side()},
   swing(){ui.scene.goal.yaw+=Math.PI/2;tone('zoom')},top(){const up=ui.scene.goal.pitch>1.4;ui.scene.goal.pitch=up?.86:1.5;tone('zoom');setTimeout(side,30)},
   locate(){const {scene}=ui;if(scene.view.out)fit();else if(scene.close)scene.frameAll({k:1,pitch:.75});else scene.locate();ui.close=scene.close;side();tone('zoom')},
   peek(){find('.nsEyes').hidden=true;actions.cam(null,'first')},
