@@ -11,6 +11,7 @@ import {bone,flesh} from '../public/nest-flesh.js';
 import {river} from '../public/nest-river.js';
 import {marvels} from '../public/nest-marvels.js';
 import {lap,pace} from '../public/nest-dolphins.js';
+import {lap as angelLap,pace as angelPace} from '../public/nest-angels.js';
 import {wordsOf} from '../public/nest-gaze.js';
 import {aurora,grounded} from '../public/nest-aurora.js';
 import {levels} from '../public/nest-data.js';
@@ -276,6 +277,21 @@ test('The sky rests only while the ground of a home fills the whole picture',()=
  const camera=new T.PerspectiveCamera(32,2,.3,190),lots=[{x:0,z:0,w:36,d:30},{x:60,z:2,w:20,d:20}],look=(from,to)=>{camera.position.set(...from);camera.lookAt(...to);camera.updateMatrixWorld();return grounded(camera,lots)};
  assert.ok(look([0,14,6],[0,0,0]));assert.ok(look([60,8,5],[60,0,2]));
  assert.ok(!look([0,14,40],[0,0,0]),'past the edge');assert.ok(!look([0,2,0],[0,2,-9]),'at the horizon');assert.ok(!look([0,60,1],[0,0,0]),'from high above');assert.ok(!look([0,-6,0],[0,0,3]),'from below');assert.ok(!look([32,14,6],[32,0,0]),'between two homes');assert.ok(!grounded(camera))
+});
+test('The angel birds fly past in the same place for all, by day and by night, and never through each other',async()=>{
+ const a={w:24,d:20},b={w:34,d:28},gap=(a.w+b.w)/2+11,M=new T.Matrix4(),to=new T.Vector3(),from=new T.Vector3(),round=angelLap/angelPace,first=(Math.ceil((start/1000/round+1)/9)*9)*round-20/angelPace-start/1000;
+ for(const low of [false,true]){
+  const here=await behind([{x:0,...a},{x:gap,...b}],{low}),next=await behind([{x:0,...b},{x:-gap,...a}],{at:-gap,low});
+  const flock=q=>{const m=q.list[0].root.children.find(o=>o.visible&&o.geometry?.attributes.quill);return m?Array.from({length:m.count},(_,i)=>{m.getMatrixAt(i,M);return new T.Vector3().setFromMatrixPosition(M)}):[]};
+  for(const sky of [{dark:1,light:0},{dark:0,light:1}])for(const s of [20,26,31]){
+   for(const q of [here,next])q.draw(first+s,sky);const p=flock(here),r=flock(next);assert.equal(p.length,low?5:7);
+   p.forEach((v,i)=>{assert.ok(Math.hypot(v.x-gap-r[i].x,v.y-r[i].y,v.z+(b.d-a.d)/2-r[i].z)<.05);for(let j=0;j<i;j++)assert.ok(v.distanceTo(p[j])>3)});
+   assert.ok(here.list[0].flock(to,from,false)>9);assert.ok(from.distanceTo(to)<30)
+  }
+  here.draw(first+26+round);assert.equal(here.list[0].flock(to,from,false),null);here.draw(first+26,{dark:0,light:0});assert.equal(flock(here).length,0);
+  here.end();next.end()
+ }
+ assert.ok(wordsOf('angels',true)[0].includes('chim thiên thần')&&wordsOf('angels',false))
 });
 test('The gate in the sky keeps its place whoever comes and whatever time it is, also over a bridge',async()=>{
  const homes=[{x:0,w:24,d:20}],view=await behind(homes),gate=()=>view.list[0].root.children.find(q=>q.userData.lens);

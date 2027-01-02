@@ -1,0 +1,47 @@
+/* The show when a home or an island grows, see fanfare.js. --u follows the shorter side. */
+.fanfare{--u:clamp(3px,1vmin,5.6px);--glow:#ffd257;--band:#d93f7c;--dark:#8d1c55;--night:#1c1147;position:fixed;inset:0;z-index:1200;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;overflow:hidden;touch-action:manipulation;user-select:none;color:#fff}
+.fanfare[data-theme=pet]{--glow:#ffcf5e;--band:#e8662c;--dark:#99340f;--night:#143047}
+.fanfare[data-theme=reef]{--glow:#7ff3ea;--band:#1789c4;--dark:#0d4a86;--night:#062a4d}
+.fanfare[data-theme=sky]{--glow:#ffe27a;--band:#3c9a4a;--dark:#1b602f;--night:#173a5c}
+.fanfare canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fanfare.small{pointer-events:none}
+.ffVeil{position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,color-mix(in srgb,var(--night) 62%,transparent),color-mix(in srgb,var(--night) 90%,transparent) 78%);animation:ffFade .3s ease-out both;transition:opacity .6s}
+.ffCard{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .32s ease-in,transform .32s cubic-bezier(.5,0,.9,.4)}
+.ffRays,.ffHalo{position:absolute;left:50%;top:calc(50% - 15*var(--u));width:calc(150*var(--u));aspect-ratio:1;margin:calc(-75*var(--u)) 0 0 calc(-75*var(--u));border-radius:50%}
+.ffRays{background:repeating-conic-gradient(color-mix(in srgb,var(--glow) 62%,transparent) 0 5deg,transparent 8deg 15deg,color-mix(in srgb,#fff 34%,transparent) 17deg 18deg,transparent 21deg 30deg);-webkit-mask:radial-gradient(#000 12%,#000a 34%,transparent 68%);mask:radial-gradient(#000 12%,#000a 34%,transparent 68%);animation:ffGrow .7s cubic-bezier(.2,1.3,.4,1) .08s both,ffTurn 26s linear infinite}
+.ffHalo{scale:.72;background:radial-gradient(#fffbe6 0,color-mix(in srgb,var(--glow) 74%,transparent) 26%,transparent 66%);animation:ffFlash 1s ease-out both}
+.ffArt{position:relative;display:grid;place-items:center;height:calc(50*var(--u));animation:ffLeap .8s cubic-bezier(.2,1.5,.36,1) .12s both,ffFloat 2.6s ease-in-out 1s infinite alternate}
+.ffArt img{display:block;max-width:calc(84*var(--u));height:100%;object-fit:contain;filter:drop-shadow(0 calc(2*var(--u)) calc(3*var(--u)) #14073a90)}
+.ffRibbon{position:relative;z-index:1;margin-top:calc(-3.5*var(--u));max-width:calc(84*var(--u));padding:calc(2.1*var(--u)) calc(7*var(--u)) calc(2.4*var(--u));background:linear-gradient(#fff6 0,#fff0 30%),linear-gradient(90deg,var(--dark),var(--band) 14% 86%,var(--dark));border-block:calc(.5*var(--u)) solid #ffe08a;box-shadow:0 calc(1.2*var(--u)) calc(3*var(--u)) #10053070;animation:ffUnroll .5s cubic-bezier(.2,1.3,.4,1) .52s both}
+.ffRibbon:before,.ffRibbon:after{content:"";position:absolute;z-index:-1;top:calc(1.8*var(--u));width:calc(9*var(--u));height:100%;background:linear-gradient(#0000,#0003),var(--dark)}
+.ffRibbon:before{right:calc(100% - 3*var(--u));clip-path:polygon(0 0,100% 0,100% 100%,0 100%,34% 50%)}
+.ffRibbon:after{left:calc(100% - 3*var(--u));clip-path:polygon(0 0,100% 0,66% 50%,100% 100%,0 100%)}
+.ffRibbon b{display:block;font:400 max(20px,calc(6.8*var(--u)))/1.18 Titan,Nunito,sans-serif;text-align:center;text-wrap:balance;color:#fff;-webkit-text-stroke:max(3px,calc(.9*var(--u))) var(--dark);paint-order:stroke fill;animation:ffFade .25s ease-out .78s both}
+.ffStars{z-index:2;display:flex;gap:calc(1*var(--u));margin-top:calc(2.4*var(--u))}
+.ffStars i{width:calc(10*var(--u));aspect-ratio:1;animation:ffPop .45s cubic-bezier(.2,1.7,.4,1) calc(.85s + var(--i)*.11s) both}
+.ffStars svg{display:block;width:100%;height:100%;overflow:visible;fill:#ffffff2e;stroke:#ffffff73;stroke-width:2;stroke-linejoin:round}
+.ffStars .on svg{fill:#ffcf3f;stroke:#a85a00;stroke-width:2.6;filter:drop-shadow(0 0 calc(1.2*var(--u)) #ffd96a)}
+.ffStars .new{animation:ffStamp .6s cubic-bezier(.3,0,.3,1) 1.35s both}
+.ffMedal{z-index:2;display:grid;place-items:center;width:calc(17*var(--u));aspect-ratio:1;margin-top:calc(-1.6*var(--u));border-radius:50%;background:radial-gradient(circle at 36% 28%,#fffbe0,#ffd04a 44%,#d98a10 84%);box-shadow:0 0 0 calc(.7*var(--u)) #8f5200,0 0 0 calc(1.5*var(--u)) #ffe9a0,0 calc(1.6*var(--u)) calc(3.4*var(--u)) #10053090;animation:ffStamp .6s cubic-bezier(.3,0,.3,1) .95s both}
+.ffMedal b{font:400 calc(9*var(--u))/1 Titan,Nunito,sans-serif;color:#fff;-webkit-text-stroke:calc(1*var(--u)) #8a4a00;paint-order:stroke fill}
+.ffCard p{z-index:2;max-width:calc(88*var(--u));margin:calc(3.2*var(--u)) 0 0;padding:calc(1.3*var(--u)) calc(4*var(--u));border-radius:99px;background:#fff8e8;color:#3a2260;font:800 max(14px,calc(3.5*var(--u)))/1.3 Nunito,sans-serif;text-align:center;text-wrap:balance;box-shadow:0 3px 12px #1005304d;animation:ffLift .35s ease-out 1.25s both}
+.ffCard p[hidden]{display:none}
+.ffSkip{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));translate:-50% 0;padding:5px 14px;border-radius:99px;background:#1c1147c4;white-space:nowrap;font:750 13px/1.3 Nunito,sans-serif;color:#fff;pointer-events:none;animation:ffFade .4s ease-out 1.8s both}
+.fanfare.left .ffVeil{opacity:0}
+.fanfare.left .ffCard{opacity:0;transform:translateY(-5%) scale(.92)}
+.fanfare.gone{pointer-events:none;opacity:0;transition:opacity .3s}
+@media (orientation:landscape){.ffSkip{left:auto;right:max(12px,env(safe-area-inset-right));translate:none}}
+@keyframes ffFade{from{opacity:0}}
+@keyframes ffGrow{from{opacity:0;scale:.2}}
+@keyframes ffTurn{to{rotate:1turn}}
+@keyframes ffFlash{0%{opacity:0;scale:.1}25%{opacity:1;scale:1.15}100%{opacity:.62;scale:.72}}
+@keyframes ffLeap{from{opacity:0;transform:translateY(30%) scale(.18) rotate(-9deg)}}
+@keyframes ffFloat{to{translate:0 calc(-1.6*var(--u))}}
+@keyframes ffUnroll{from{opacity:0;clip-path:inset(-30% 50%);scale:.5 1}to{clip-path:inset(-30% -20%)}}
+@keyframes ffPop{from{opacity:0;scale:.1;rotate:-60deg}}
+@keyframes ffStamp{0%{opacity:0;scale:3.2;rotate:-40deg}55%{opacity:1;scale:.84;rotate:0deg}75%{scale:1.14}100%{scale:1}}
+@keyframes ffLift{from{opacity:0;transform:translateY(40%)}}
+@media (prefers-reduced-motion:reduce){.fanfare *,.fanfare{animation:none!important;transition:none!important}}
+.ffFloor{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:calc(2*var(--u));width:calc(82*var(--u));height:100%;padding-bottom:calc(13*var(--u))}
+.fanfare .ffFloor img{position:absolute;left:0;bottom:0;width:100%;height:auto;max-width:none}
+.ffFloor .produce{position:relative;width:calc(20*var(--u));height:calc(20*var(--u));filter:drop-shadow(0 3px 3px #2a1a4a80)}

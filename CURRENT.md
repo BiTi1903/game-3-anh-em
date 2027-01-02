@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `4e720ab`.
+Đối chiếu tới commit `8f48918`.
 
 ## Đang chạy
 - Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 4 đặt ở T2 lên sân thượng, cấp 6 có phòng ở T3, cấp 9 có T4.
@@ -59,11 +59,12 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 
 ## Đợt gần nhất
 - Sảnh: vẽ lại Đảo Kỳ Bí, Tổ Ấm và Vườn Hộ Vệ, ảnh to và rõ hơn (PR 217, chờ chủ game cho gộp). Chưa thử trên điện thoại thật.
+- Màn ăn mừng khi nâng nhà Tổ Ấm, Đảo Pet, bể San Hô và tầng Đảo Mây (PR 215). Chưa thử trên điện thoại thật và hai máy.
+- Tổ Ấm: đàn hạc quanh đảo thay bằng đàn chim thiên thần, cánh nhiều lớp lông, hào quang, đuôi dải sáng, bay cả ngày lẫn đêm, có lời mời ngắm (PR 214). Chưa thử trên điện thoại thật.
 - Tổ Ấm vào nhà bớt khựng, hết giữ nhà cũ trong bộ nhớ, sửa bố cục từ đăng nhập tới Tổ Ấm (PR 213). Chưa thử trên điện thoại thật.
 - Tổ Ấm có tám mẫu thú điêu khắc và nền trời tinh vân của bản Unity, sảnh có quảng trường ngôi sao và phố hải đăng (PR 212). Chưa thử trên điện thoại thật và máy có card đồ họa.
 - Báo cáo và chặn người chơi, mục Báo cáo trong admin, bản Google Play nhắm Android 16 không có Tiến lên và cửa hàng nạp (PR 186). Chưa thử trên điện thoại thật.
-- Tổ Ấm: sửa theo báo cáo hiệu suất, góc Tổng quát đứng yên nhẹ hơn khoảng bốn lần trên máy không có card đồ họa, ngắm thú và Ngắm trời giữ 20 khung mỗi giây, thú xa nhẹ hơn trên card đồ họa (PR 184). Chưa thử trên điện thoại thật.
-- Tổ Ấm: sửa theo báo cáo đồ họa 30/12, chủ yếu cho máy không có card đồ họa: ảnh chụp đêm, mưa trong phòng, bật tắt đèn, thú bay, bóng đồ (PR 183). Chưa thử trên điện thoại thật.
+- Tổ Ấm: sửa theo báo cáo hiệu suất, góc Tổng quát đứng yên nhẹ hơn khoảng bốn lần trên máy không có card đồ họa, ngắm thú và Ngắm trời giữ 20 khung mỗi giây, thú xa nhẹ hơn trên card đồ họa (PR 184). Sửa theo báo cáo đồ họa 30/12, chủ yếu cho máy không có card đồ họa: ảnh chụp đêm, mưa trong phòng, bật tắt đèn, thú bay, bóng đồ (PR 183). Chưa thử trên điện thoại thật.
 - Tổ Ấm: mười hai chòm sao nằm thật trong không gian quanh đảo, chạm vào hoặc bấm **Thêm → Ngắm chòm sao** để camera tới xem (PR 185). Chưa thử trên điện thoại thật.
 - Tổ Ấm: đảo nằm giữa vũ trụ cả ngày lẫn đêm, bỏ ruộng và núi bên dưới, camera ra xa hơn quanh hai đảo vườn (PR 178). Chưa thử trên điện thoại thật.
 - Tổ Ấm: nút **Thăm nhà**, **Mời kế bên**, tối đa bốn hàng xóm nối cầu, hủy được từ hai phía (PR 176). Chưa thử trên điện thoại thật và hai máy thật.
@@ -71,8 +72,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Tổ Ấm: cá voi dáng tròn, mắt to, thêm đàn cá heo hồng ngân hà, cá đuối bơi nhanh gần gấp đôi (PR 174). Hươu, kỳ lân, cáo, sư tử, cá đuối giữ hình cũ theo ý chủ game (PR 179). Camera ngắm thú hết giật, cá heo hết mờ (PR 182). Chưa thử trên điện thoại thật.
 - Tổ Ấm: nút đèn cả nhà tắt cả tháp, cửa sổ, cổng, lối đi và bật lại đủ mọi đèn (PR 173). Chưa thử trên điện thoại thật.
 - Tổ Ấm: vẽ gộp kính, dời nhà và xem thử mẫu nhà nhanh hơn, màu đậm hơn, mái sàn tường nổi khối, tháp sáng đều ban đêm, sửa sáu lỗi hình (PR 172). Chưa đo trên máy có card đồ họa và điện thoại thật. Kéo **Dời cả nhà** cũng chưa thử trên điện thoại thật.
-- Tổ Ấm: cá đuối, sứa, cực quang không vẽ khi nằm ngoài khung hình, ngày tuyết rõ hơn, đèn chùm hết che đầu nhân vật (PR 171). Chưa thử trên điện thoại thật.
-- Tổ Ấm: dựng lại rồng bay ban ngày với vảy xếp lớp, bờm bay theo gió, móng giữ ngọc (PR 168). Chưa thử trên điện thoại thật.
+- Tổ Ấm: cá đuối, sứa, cực quang không vẽ khi nằm ngoài khung hình, ngày tuyết rõ hơn, đèn chùm hết che đầu nhân vật (PR 171). Dựng lại rồng bay ban ngày với vảy xếp lớp, bờm bay theo gió, móng giữ ngọc (PR 168). Chưa thử trên điện thoại thật.
 - Tổ Ấm: đi ra và đặt đồ lên hai đảo vườn trước cổng, đồ đi theo đảo khi lên cấp (PR 163). Chưa thử trên điện thoại thật.
 - Tổ Ấm: tự xây lối đi ra cổng (PR 162), nay 26 kiểu có viền và đồ nhỏ hai bên, tính vàng theo ô 1 x 1 m, xem trước rồi mới trả (PR 166). Giá và mốc cấp nhà là số tạm. Chưa thử trên điện thoại thật.
 - Tổ Ấm: máy không có GPU vẽ nhanh hơn khoảng 30%, vào nhà dựng từng bước, cầm và đặt đồ hết tính lại cả sân, hình giữ nguyên (PR 159). Xem mái, Chọn mái nhanh khoảng gấp đôi, nút hiện trước cảnh 3D (PR 161). Mọi nút phản hồi trước, Xem thử nhà và Hoàn tác nhanh hơn, tám mẫu sàn gỗ, ốp gỗ, mây, ngân hà về đúng hình cũ (PR 169). Bốn món sân vườn lớn, đổi màu mái, hoàn tác, rời phòng khách, Tab Sàn, Nhân bản nhanh hơn, xoay nhà và vào nhà chưa nhanh hơn (PR 170). Chưa thử trên điện thoại thật.

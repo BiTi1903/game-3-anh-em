@@ -26,6 +26,9 @@ Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
 - Cửa sổ chung là `#modal`, mở bằng `panel()`. Cửa sổ phải đứng riêng thì là `dialog` có lớp `gameWindow`, bên trong dùng `.modal-head`, `.exit`, `.body` để giống hệt cửa sổ chung.
 - Không dùng lookbehind trong regex, iOS dưới 16.4 sẽ không mở được game.
 
+## Màn ăn mừng nâng cấp
+- `fanfare()` trả về promise khi xong hoặc khi người chơi chạm bỏ qua: mở bảng kết quả trong `then`, và gọi `stopFanfare()` khi rời màn. Lớp này phải nằm trong `dialog` trên cùng, nếu không sẽ không nhận chạm.
+
 ## Kiểm thử
 `node --test tests/pixel-ui.test.mjs tests/look.test.mjs tests/safari.test.mjs`. Xem ảnh ở 320×568, 390×844, 568×320, 844×390 và 1366×768. `npm run test:ui:all` đi hết các màn nhưng lâu, chỉ chạy khi cần.
 
@@ -37,6 +40,8 @@ Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
 | `public/arrival.css` | Màn tải Cổng Sao, dòng thác và chế độ giảm chuyển động |  |
 | `public/art.js` | Icon tiền, khuôn mặt, chân dung nhân vật | `defaults` `names` `ic` `wayOut` `item` `face` `registerPortrait` `drawHero` `drawFaces` |
 | `public/desktop.css` | Máy tính và máy bảng lớn |  |
+| `public/fanfare.css` | Kiểu của màn ăn mừng nâng cấp |  |
+| `public/fanfare.js` | Màn ăn mừng nâng cấp đè lên mọi cửa sổ: pháo hoa, tia sáng, ruy băng tên cấp. `cheer` là bản nhỏ cho chậu, lò, cá | `cheer` `stopFanfare` `fanfare` |
 | `public/format.js` | Cách viết số kiểu Việt | `money` `plain` `decimal` `seconds` `brief` |
 | `public/grade-name.js` | Tên có màu theo phẩm | `gradeName` |
 | `public/island-theme.css` | Màu giấy và nhãn, nạp sau |  |
