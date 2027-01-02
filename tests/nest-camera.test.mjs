@@ -26,6 +26,21 @@ test('The place under a finger is the one three.js draws there',()=>{
  }
 });
 
+test('The way in shows the whole home first and ends on the player at the gate',()=>{
+ for(const [w,h] of [[390,844],[844,390]])for(const mode of ['free','back','first']){
+  const {cam,camera,run,seen}=rig({w,h}),who={x:0,y:0,z:9.2,eyes:1.3,head:null,yaw:Math.PI,fast:0,up:.6};cam.set(mode);
+  Object.assign(cam.goal,{x:0,y:mode==='free'?.6:1.3,z:mode==='free'?8:9.2,yaw:0,pitch:mode==='first'?.14:.7,dist:mode==='first'?0:mode==='back'?5:9});cam.settle(Infinity);
+  const end=camera.position.clone();cam.swoop({x:0,z:0});
+  assert.ok(camera.position.distanceTo(end)>5,mode);for(const z of [0,9.2]){const p=seen(0,0,z);assert.ok(p.x>0&&p.x<w&&p.y>0&&p.y<h,mode+' '+z+' '+JSON.stringify(p))}
+  let last=Infinity;run(1.6,who,()=>{const d=camera.position.distanceTo(end);assert.ok(d<=last+.05,mode+' goes straight there');last=d});
+  assert.ok(camera.position.distanceTo(end)<.05,mode+' '+camera.position.distanceTo(end));assert.equal(cam.moving(),false)
+ }
+ // A finger makes it hurry, and nothing moves for somebody who wants no movement.
+ const {cam,run,camera}=rig();Object.assign(cam.goal,{x:0,y:0,z:8,yaw:0,pitch:.7,dist:9});cam.settle(Infinity);const end=camera.position.clone();
+ cam.swoop({x:0,z:0});cam.hold(true);run(.5);assert.ok(camera.position.distanceTo(end)<.05);
+ const calm=rig({still:()=>true});Object.assign(calm.cam.goal,{x:0,y:0,z:8,yaw:0,pitch:.7,dist:9});calm.cam.settle(Infinity);const stays=calm.camera.position.clone();calm.cam.swoop({x:0,z:0});assert.equal(calm.camera.position.distanceTo(stays),0)
+});
+
 test('From above the land follows one finger and glides on after a flick',()=>{
  const {cam,run,seen,at}=rig();Object.assign(cam.goal,{x:0,y:0,z:0,yaw:.62,pitch:.8,dist:16});cam.settle(Infinity);
  const see={w:390,h:844,ox:0,oy:0,half:Math.tan(Math.PI/9)},a={x:250,y:500},b={x:150,y:430},land=under(cam.goal,see,a.x,a.y);

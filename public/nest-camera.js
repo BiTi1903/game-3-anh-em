@@ -112,7 +112,21 @@ export function nestCamera({camera,lot,ahead=()=>0,open,back,street=()=>null,sti
   }
   goal.dist=dist;glide=null;limit()
  }
- function pose(){stand();if(tour)sail();if(high)climb()}
+ function pose(){stand();if(entry)descend();if(tour)sail();if(high)climb()}
+ // The way in: first the whole home, then down to the player at its gate. It lies over
+ // whatever camera is in use and ends where that one stands. home: the middle of the
+ // house. A finger or a step of the player makes it hurry.
+ let entry=null;
+ function swoop(home,time=1.5){
+  entry=null;if(still())return;
+  const away=Math.hypot(home.x-goal.x,home.z-goal.z),land=lenses.land[see.w<see.h?1:0],d=Math.max(goal.dist*1.9,away*1.7+(see.w<see.h?15:10))*Math.tan(land*Math.PI/360)/Math.tan(lens()*Math.PI/360),p=Math.max(.62,Math.min(1,goal.pitch));
+  const x=goal.x+(home.x-goal.x)*.55,z=goal.z+(home.z-goal.z)*.55,at=camera.position.clone().set(x+Math.sin(goal.yaw)*Math.cos(p)*d,1+Math.sin(p)*d,z+Math.cos(goal.yaw)*Math.cos(p)*d);
+  camera.position.copy(at);camera.lookAt(x,1,z);entry={at,rot:camera.quaternion.clone(),k:0,time};pose()
+ }
+ function descend(){
+  const u=entry.k*entry.k*(3-2*entry.k),{x,y,z}=camera.position,{at,rot}=entry;
+  camera.quaternion.slerp(rot,1-u);camera.position.set(at.x+(x-at.x)*u,at.y+(y-at.y)*u,at.z+(z-at.z)*u)
+ }
  function sail(){
   // On the way there and back the camera rises a little, over whatever stands between.
   const u=tour.k*tour.k*(3-2*tour.k),{at,on,look,rot}=tour;
@@ -173,7 +187,7 @@ export function nestCamera({camera,lot,ahead=()=>0,open,back,street=()=>null,sti
   camera.position.set(eye.x+Math.sin(eye.yaw)*c*d,Math.max(low,eye.y+Math.sin(p)*d),eye.z+Math.cos(eye.yaw)*c*d);camera.lookAt(eye.x,eye.y,eye.z)
  }
  const aimed=()=>goal.pitch+rise+lift;
- const moving=()=>!!tour||!!high&&high.k!==+high.on||!!glide||late||fov!==lens()||Math.abs(goal.x-eye.x)+Math.abs(goal.y-eye.y)+Math.abs(goal.z-eye.z)+Math.abs(goal.dist-eye.dist)*.3+Math.abs(turn(goal.yaw-eye.yaw))*4+Math.abs(aimed()-eye.pitch)*4>.004;
+ const moving=()=>!!tour||!!entry||!!high&&high.k!==+high.on||!!glide||late||fov!==lens()||Math.abs(goal.x-eye.x)+Math.abs(goal.y-eye.y)+Math.abs(goal.z-eye.z)+Math.abs(goal.dist-eye.dist)*.3+Math.abs(turn(goal.yaw-eye.yaw))*4+Math.abs(aimed()-eye.pitch)*4>.004;
  function widen(k){const to=lens();if(fov===to)return;fov=k===1||Math.abs(to-fov)<.05?to:fov+(to-fov)*k;camera.fov=fov;camera.updateProjectionMatrix()}
  function resize(w,h,ox,oy,inset){
   Object.assign(see,{w,h,ox,oy,half:Math.tan(lens()*Math.PI/360)});Object.assign(free,{w:Math.max(120,w-inset.left-inset.right),h:Math.max(120,h-inset.top-inset.bottom)});
@@ -184,7 +198,8 @@ export function nestCamera({camera,lot,ahead=()=>0,open,back,street=()=>null,sti
  // The view arrives. Under a finger it does so almost at once.
  function settle(dt){
   // Arrive for good, or the picture kept for a still view would never match.
-  const now=dt===Infinity,all=now||!moving(),quick=held||glide,k=all?1:ease(dt,quick?26:10),walk=all?1:ease(dt,chase?11:quick?26:10);
+  const now=dt===Infinity;if(now)entry=null;
+  const all=now||!moving(),quick=held||glide,k=all?1:ease(dt,quick?26:10),walk=all?1:ease(dt,chase?11:quick?26:10);
   widen(now?1:ease(dt,6));see.half=Math.tan(lens()*Math.PI/360);
   eye.x+=(goal.x-eye.x)*walk;eye.z+=(goal.z-eye.z)*walk;eye.y+=(goal.y-eye.y)*(all?1:ease(dt,chase?7:10));
   eye.dist+=(goal.dist-eye.dist)*k;eye.pitch+=(aimed()-eye.pitch)*k;eye.yaw+=turn(goal.yaw-eye.yaw)*k;
@@ -203,7 +218,7 @@ export function nestCamera({camera,lot,ahead=()=>0,open,back,street=()=>null,sti
  // ---- Fingers ----------------------------------------------------------------
  const mark=()=>{const t=time();swayed=t;trail.push({t,x:goal.x,z:goal.z,yaw:goal.yaw,pitch:goal.pitch});while(trail.length>2&&t-trail[0].t>110)trail.shift()};
  function hold(on){
-  if(on){held=true;glide=null;trail=[];return}
+  if(on){held=true;glide=null;trail=[];if(entry)entry.time=Math.min(entry.time,.4);return}
   if(!held)return;held=false;if(!trail.length)return;
   // The view glides on after a flick, as a list does.
   const t=time(),a=trail[0],b=trail.at(-1),s=a&&(b.t-a.t)/1000;trail=[];swayed=t;
@@ -268,6 +283,7 @@ export function nestCamera({camera,lot,ahead=()=>0,open,back,street=()=>null,sti
  }
  function step(dt,now,who,hidden){
   travel(dt);soar(dt,who);
+  if(entry){if(who?.fast>.05)entry.time=Math.min(entry.time,.6);entry.k+=dt/entry.time;if(entry.k>=1)entry=null}
   if(glide){
    const slow=Math.exp(-dt*4.4);for(const k in glide){goal[k]+=glide[k]*dt;glide[k]*=slow}limit();
    if(Math.hypot(glide.x,glide.z)<eye.dist*.012&&Math.abs(glide.yaw)+Math.abs(glide.pitch)<.03)glide=null
@@ -277,7 +293,7 @@ export function nestCamera({camera,lot,ahead=()=>0,open,back,street=()=>null,sti
   settle(dt)
  }
  return {
-  eye,goal,pose,moving,watch,above,get high(){return high},embrace,ordinary(){vast=0;aloft=false},get touring(){return !!tour},after,drop(){const q=tour;if(!q)return;tour=null;camera.fov=fov;camera.updateProjectionMatrix();if(!q.back)q.done?.()},limit,resize,settle,step,show,hold,orbit,drag,fits,overview,framePiece,stopGlide(){glide=null},
+  eye,goal,pose,moving,watch,above,swoop,get high(){return high},embrace,ordinary(){vast=0;aloft=false},get touring(){return !!tour},after,drop(){entry=null;const q=tour;if(!q)return;tour=null;camera.fov=fov;camera.updateProjectionMatrix();if(!q.back)q.done?.()},limit,resize,settle,step,show,hold,orbit,drag,fits,overview,framePiece,stopGlide(){glide=null},
   get chase(){return chase},get mode(){return mode},
   // Another camera, or the same one for something larger. near, far: how close
   // and how far the fingers can bring it.

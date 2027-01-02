@@ -2,6 +2,14 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 02/01/2027 · Vào Tổ Ấm và nhà bạn từ đầu cổng (PR 000)
+
+Mỗi lần vào Tổ Ấm, Thăm nhà hoặc trở về từ nhà bạn, nhân vật đứng ở đầu cổng, mặt hướng vào nhà. Màn tải mở ra thấy toàn cảnh rồi camera hạ xuống đúng nhân vật trong 1,5 giây (0,9 giây khi máy không có card đồ họa), dùng cho cả ba góc camera, màn dọc và ngang. Chạm vào cảnh hoặc bước đi thì camera tới ngay. Máy bật giảm chuyển động thì không có đoạn lướt. Sân bị rào kín thì nhân vật đứng ở chỗ gần cổng nhất mà vẫn vào được nhà.
+
+Giữ nguyên: Tele tới cạnh bạn, đi bộ hoặc lái xe qua cầu, và từ Trang trí về Dạo chơi vẫn bắt đầu trong cửa nhà.
+
+Chưa kiểm tra: điện thoại thật, máy có card đồ họa thật, Safari.
+
 ## 02/01/2027 · Bớt khựng khi vào Tổ Ấm, dọn bộ nhớ và sửa bố cục (PR 213)
 
 Giữ nguyên đồ họa. Tổ Ấm chuẩn bị shader từng nhóm nhỏ trong màn tải nên lần khựng cuối ngắn hơn: máy giả lập chậm 4 lần từ 1,3 đến 3,7 giây còn 0,6 đến 0,95 giây. Rời nhà thì nhà cũ được xóa khỏi bộ nhớ, trước đây mỗi lượt giữ lại 2,6 MB. Camera ngắm thú đi sau khi thú đã di chuyển nên hết giật. Nút Trở về trên màn tải hiện sau 4 giây.
