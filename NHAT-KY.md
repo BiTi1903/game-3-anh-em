@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 02/01/2027 · Vẽ lại ba đảo ở sảnh
+## 02/01/2027 · Vẽ lại ba đảo ở sảnh (PR 217)
 
 Đảo Kỳ Bí có cổng sao viền vàng, cối xay và luống cà rốt (Vườn), mèo con với nhà nấm (Pet), cá nhảy trên hồ có thác (Cá). Tổ Ấm là ngôi nhà mái hồng có tháp tròn, cây hoa và hàng rào trắng. Vườn Hộ Vệ là thành đá mái lá có khiên vàng, hoa hướng dương và bí canh cổng. Ảnh lấp đầy khung nên đảo hiện to hơn, màn dọc cũng rộng hơn một chút. Mẫu trong `scripts/kit/doors.py`.
 
