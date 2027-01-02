@@ -2,7 +2,7 @@
 
 Tiếng nút, tương tác, giọng Pet, tiếng nền và nhạc.
 
-Đối chiếu tới commit `5503d6e`.
+Đối chiếu tới commit `efdd123`.
 
 Cách làm, công thức và nguồn bản thu nằm ở [AUDIO.md](../../AUDIO.md). Đọc tệp đó trước khi đổi tiếng.
 
@@ -37,7 +37,7 @@ Cách làm, công thức và nguồn bản thu nằm ở [AUDIO.md](../../AUDIO.
 | `scripts/sound/fetch.py` | Tải bản thu gốc |  |
 | `scripts/sound/fx.py` | Nút, vườn, bếp, trò nhỏ |  |
 | `scripts/sound/guard.py` | Vườn Hộ Vệ |  |
-| `scripts/sound/horns.py` | Kèn riêng của từng xe Tổ Ấm, phẩm càng cao càng nhiều bè, không dùng bản thu |  |
+| `scripts/sound/horns.py` | Kèn riêng của từng xe Tổ Ấm, cắt ghép từ bản thu còi thật CC0, phẩm càng cao còi càng dày |  |
 | `scripts/sound/keys.py` | Tám bộ tiếng nhạc cụ từ kho VCSL |  |
 | `scripts/sound/more.py` | Bản thu thêm cho tiếng hay nghe, sấm, rồng gầm, cá voi |  |
 | `scripts/sound/pack.py` | Đóng gói và ghi `sound-list.js` |  |

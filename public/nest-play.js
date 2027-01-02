@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {items,rideSpeed,poolside} from './nest-data.js';
+import {items,rideSpeed,poolside,flight} from './nest-data.js';
 import {footprint,kindAt} from './nest-rules.js';
 import {kit} from './nest-kit.js';
 import {passengers,available} from './nest-seats.js';
@@ -18,6 +18,8 @@ const pi=Math.PI,tau=pi*2,turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),clamp=(v,a
 // How each vehicle is ridden. at: the seat, seen from the middle of the piece ·
 // sit: how the rider holds on · turn: how fast it comes round · fly: how high
 // above the roof line it cruises · doors: they open for whoever gets in or out.
+// far: a ship for the space around the islands. It goes much further out, sinks there to
+// where the animals swim, and can fly along with them: see join() below.
 // The speeds are rideSpeed in nest-data.js.
 // How far the doors stand open, `s` seconds after they began to move.
 const ajar=s=>s<.3?s/.3:Math.max(0,1-(s-.75)/.55);
@@ -36,7 +38,9 @@ export const rides={
  airballoon:ride([0,.12,0],'wave',{fly:1.6}),helicopter:ride([0,.84,.06],'drive',{fly:2.2}),biplane:ride([0,.93,-.16],'drive',{fly:1.8}),
  coralgt:ride([-.28,.5,-.13],'drive',{fit:.57}),tide:ride([-.28,.5,-.13],'drive',{fit:.64}),auroragt:ride([-.28,.5,-.13],'drive',{fit:.57,fly:2}),
  panthergt:ride([-.28,.5,-.13],'drive',{fit:.56,doors:1}),neptunegt:ride([-.28,.5,-.13],'drive',{fit:.56,doors:1}),royallimo:ride([-.28,.6,.1],'drive',{fit:.66,turn:3,doors:1}),
- diamondgt:ride([-.28,.5,-.13],'drive',{fit:.56,doors:1}),dragongt:ride([-.28,.5,-.13],'drive',{fit:.56,fly:2,doors:1}),novagt:ride([-.28,.5,-.13],'drive',{fit:.56,fly:2.2})
+ diamondgt:ride([-.28,.5,-.13],'drive',{fit:.56,doors:1}),dragongt:ride([-.28,.5,-.13],'drive',{fit:.56,fly:2,doors:1}),novagt:ride([-.28,.5,-.13],'drive',{fit:.56,fly:2.2}),
+ moonufo:ride([-.28,.5,-.13],'drive',{fit:.56,fly:2.4,far:1}),starshuttle:ride([-.28,.5,-.13],'drive',{fit:.56,fly:2.4,far:1}),mantaship:ride([-.28,.5,-.13],'drive',{fit:.56,fly:2.4,far:1,turn:3}),
+ starsail:ride([0,.97,-1.34],'drive',{fit:.62,fly:2.4,far:1,turn:2.4}),galaxyacht:ride([-.3,1.56,-.07],'drive',{fit:.56,fly:2.6,far:1,turn:2.4})
 };
 // Everything else somebody can do outside. on: the part of the model that
 // carries the player · back: how far from the middle they stand · stand: the spot
@@ -205,7 +209,7 @@ export function playground(host){
  }
  // Leave everything as it stands. A vehicle stays where it was driven.
  function stop(){
-  if(!now)return null;const old=now;now=null;if(ball)ball.visible=false;if(rings)rings.visible=false;if(host.hero)handOver(host.hero.actor,'',host.paint);
+  if(!now)return null;const old=now;apart(old);now=null;if(ball)ball.visible=false;if(rings)rings.visible=false;if(host.hero)handOver(host.hero.actor,'',host.paint);
   for(const p of host.herd)delete p.seat;
   if(host.hero?.rest?.play)host.hero.rest=null;
   if(host.hero)stepUnder(host.hero.actor,0,host.paint);old.open?.(null);if(old.a?.hold)old.b.visible=old.b.userData.show!==false;
@@ -246,8 +250,28 @@ export function playground(host){
   return n
  }
  const covered=(x,z)=>!!host.roofed?.(x,z),aloft=d=>d.alt>host.tall()+.05;
+ // Every home in sight, the one in the middle first: whatever flies may cross them all.
+ const lands=()=>host.lands?.()||[{x:0,z:0,...host.lot()}];
+ // How far outside of the nearest home a spot is, 0 over the land itself.
+ const offshore=(x,z)=>{let near=Infinity;for(const l of lands())near=Math.min(near,Math.hypot(Math.max(0,Math.abs(x-l.x)-l.w/2),Math.max(0,Math.abs(z-l.z)-l.d/2)));return near};
+ // A step that ends at the edge of the sky. Whoever is beyond it only comes back.
+ const upTo=(v,by,a,b)=>by>0?Math.max(v,Math.min(b,v+by)):Math.min(v,Math.max(a,v+by));
+ function roam(d,dx,dz){
+  const m=d.r.far?flight.far:flight.near;let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;
+  for(const l of lands()){x0=Math.min(x0,l.x-l.w/2);x1=Math.max(x1,l.x+l.w/2);z0=Math.min(z0,l.z-l.d/2);z1=Math.max(z1,l.z+l.d/2)}
+  return [upTo(d.x,dx,x0-m,x1+m),upTo(d.z,dz,z0-m,z1+m)]
+ }
+ // Over the homes everything cruises above the roofs. A ship sinks to the animals once it
+ // is out of reach of the land, and looks ahead, so that it is up again before it returns.
+ const reef=4,open=12;
+ function cruise(d,dt){
+  const roof=host.tall();d.roof=Math.max(roof,(d.roof??roof)-dt*1.2);const top=d.r.fly+d.roof;if(!d.r.far||d.land&&d.path.length<1)return top;
+  const ahead=1.7,out=Math.min(offshore(d.x,d.z),offshore(d.x+(d.vx||0)*ahead,d.z+(d.vz||0)*ahead)),k=clamp((out-reef)/(open-reef),0,1);
+  return top+((d.beside?d.beside.y:host.shoal?.(d.x,d.z)??6)-top)*k*k*(3-2*k)
+ }
  function mayFly(d,x,z){
   if(aloft(d))return true;
+  const far=d.r.far?offshore(d.x,d.z):0;if(far>0){const to=offshore(x,z);return to>reef||to>=far}
   const ways=host.ways(d.it),open=ways.free(0,x,z)||!ways.free(0,d.x,d.z);
   if(covered(d.x,d.z))return open;
   const lot=host.lot(),off=(a,b)=>Math.max(Math.abs(a)-lot.w/2,Math.abs(b)-lot.d/2);
@@ -256,22 +280,30 @@ export function playground(host){
  function drive(d,dt){
   const {r}=d,g=d.b.userData.trip,air=!!r.fly;let want=d.show?{x:Math.sin(d.yaw)*.6,z:Math.cos(d.yaw)*.6}:d.land?null:d.stick;d.since+=dt;
   if(want&&!d.land)d.path=[];
+  // Somebody who steers, lands or crosses a bridge leaves the animals. They may leave, too.
+  if(d.beside&&(want||d.land||d.span||!d.beside.where(d.beside)))apart(d);
+  // The last steps in the air are a glide: with few pictures a second a ship would circle the spot.
+  let glide=null;
   if(!want&&d.path.length){
    const p=d.path[0],dx=p.x-d.x,dz=p.z-d.z,far=Math.hypot(dx,dz),last=d.path.length===1;
-   if(far<(last?.3:.6)){d.path.shift();d.stuck=0}else{const k=last?Math.min(1,.25+far/1.6):1;want={x:dx/far*k,z:dz/far*k}}
+   if(far<(last?.3:.6)){d.path.shift();d.stuck=0}else{const k=last?Math.min(1,.25+far/1.6):1;want={x:dx/far*k,z:dz/far*k};if(air&&last&&!d.span&&far<2.4&&aloft(d))glide={x:dx/far,z:dz/far,far}}
   }
   const power=want?Math.min(1,Math.hypot(want.x,want.z)):0,off=power>.05?turn(Math.atan2(want.x,want.z)-d.yaw):0,rate=clamp(off*2.2,-1,1)*r.turn*(.35+.65*Math.min(1,d.v/1.5));
   if(air&&(power>.05||d.span))d.launched=true;
-  if(power>.05)d.yaw=turn(d.yaw+(Math.abs(rate*dt)>Math.abs(off)?off:rate*dt));
-  const top=air&&d.up<.5?0:rideSpeed[d.it.id]*power*Math.max(.18,Math.cos(clamp(off,-1.5,1.5)));d.v+=(top-d.v)*(1-Math.exp(-dt*(top>d.v?2.4:4.5)));if(d.v<.02&&!power)d.v=0;
-  const step=d.v*dt,dx=d.show?0:Math.sin(d.yaw)*step,dz=d.show?0:Math.cos(d.yaw)*step;
-  if(d.span){
+  if(power>.05&&!glide)d.yaw=turn(d.yaw+(Math.abs(rate*dt)>Math.abs(off)?off:rate*dt));
+  const wild=r.far&&!d.show&&!d.beside?clamp((offshore(d.x,d.z)-8)/16,0,1):0;
+  const top=air&&d.up<.5?0:rideSpeed[d.it.id]*(1+(flight.boost-1)*wild)*power*Math.max(.18,Math.cos(clamp(off,-1.5,1.5)));if(!d.beside)d.v+=(top-d.v)*(1-Math.exp(-dt*(top>d.v?2.4:4.5)));if(d.v<.02&&!power)d.v=0;
+  if(glide)d.v=Math.min(d.v,.6+glide.far*2.4)+(d.v<.6?1.5*dt:0);
+  let step=d.v*dt;const dx=d.show?0:Math.sin(d.yaw)*step,dz=d.show?0:Math.cos(d.yaw)*step,x0=d.x,z0=d.z,y0=d.alt;
+  if(d.beside)step=alongside(d,dt);
+  else if(d.span){
    // Follow the found path up to the bridge, then the centre line. Unlike yard
    // collisions, the strip over the gap has no cells in either home's grid.
    const p=d.path[0];
    if(p&&(!air||d.under||aloft(d))){const x=p.x-d.x,z=p.z-d.z,k=Math.min(1,step/(Math.hypot(x,z)||1));d.x+=x*k;d.z+=z*k}
   }else if(air){
-   const lot=host.lot(),X=lot.w/2+9,Z=lot.d/2+9,x=clamp(d.x+dx,-X,X),z=clamp(d.z+dz,-Z,Z);
+   if(glide)step=Math.min(glide.far,Math.max(.6,d.v)*dt);
+   const [x,z]=glide?[d.x+glide.x*step,d.z+glide.z*step]:roam(d,dx,dz);
    if(mayFly(d,x,z)){d.x=x;d.z=z}
    else if(Math.abs(dx)>1e-4&&mayFly(d,x,d.z))d.x=x;else if(Math.abs(dz)>1e-4&&mayFly(d,d.x,z))d.z=z;else d.v*=.8
   }
@@ -286,14 +318,15 @@ export function playground(host){
   }
   // Take off, cruise above the roofs, and come down once over the clearing.
   if(air&&!d.show&&!aloft(d)){if(covered(d.x,d.z))d.under=true;else if(d.under&&!eaves(d,d.x,d.z))d.under=false}else d.under=false;
-  const high=!air||!d.launched||d.land&&!d.path.length?0:d.show?.7:d.under?.22:r.fly+host.tall();d.up+=((high?1:0)-d.up)*(1-Math.exp(-dt*1.4));
-  const lift=high-d.alt;d.alt+=clamp(lift,-dt*2.6,dt*2.6)*Math.min(1,.25+Math.abs(lift));if(d.alt<.03&&!high)d.alt=0;
+  const flies=air&&d.launched&&!(d.land&&!d.path.length),high=!flies?0:d.show?.7:d.under?.22:cruise(d,dt),climb=dt*(r.far?7:2.6);d.up+=((flies?1:0)-d.up)*(1-Math.exp(-dt*1.4));
+  const lift=high-d.alt;d.alt+=clamp(lift,-climb,climb)*Math.min(1,.25+Math.abs(lift));if(d.alt<.03&&!flies)d.alt=0;
+  if(dt){const k=1-Math.exp(-dt*5);d.vx=(d.vx||0)+((d.x-x0)/dt-(d.vx||0))*k;d.vz=(d.vz||0)+((d.z-z0)/dt-(d.vz||0))*k;d.vy=(d.vy||0)+((d.alt-y0)/dt-(d.vy||0))*k}
   d.spool+=((air&&!d.launched||d.land&&d.alt<.2?0:1)-d.spool)*(1-Math.exp(-dt*2.2));
-  g.run+=step/scaleOf(d.it);g.rev+=dt*3.4*(air?d.spool:.25+.75*Math.min(1,d.v));g.gait+=(Math.min(1,d.v/1.1)-g.gait)*(1-Math.exp(-dt*8));g.steer+=(clamp(off,-1,1)*Math.min(1,power*2)-g.steer)*(1-Math.exp(-dt*6));
+  g.run+=step/scaleOf(d.it);g.rev+=dt*3.4*(air?d.spool:.25+.75*Math.min(1,d.v));g.gait+=(Math.min(1,d.v/1.1)-g.gait)*(1-Math.exp(-dt*8));g.steer+=((d.beside?d.bank||0:clamp(off,-1,1)*Math.min(1,power*2))-g.steer)*(1-Math.exp(-dt*6));
   d.lean+=((r.lean?-1:air?-.7:.12)*g.steer*Math.min(1,d.v/3)*.3-d.lean)*(1-Math.exp(-dt*7));
   if(r.doors)g.open=Math.min(1,ajar(d.since));
   const floor=host.ground(d.show?d.it.f:0,d.x,d.z)+(d.show?d.it.y:0),shake=air?Math.sin(d.since*1.6)*.05*d.up:Math.sin(g.run*7)*.008*Math.min(1,d.v);
-  d.b.position.set(d.x,floor+d.alt+shake,d.z);d.b.rotation.set(air?.12*d.v/rideSpeed[d.it.id]*d.up:(top-d.v)*-.012,d.yaw,d.lean);stir(d.b,d.since);
+  d.b.position.set(d.x,floor+d.alt+shake,d.z);d.b.rotation.set(air?(.12*Math.min(1.2,d.v/rideSpeed[d.it.id])-(r.far?.03*clamp(d.vy||0,-7,7):0))*d.up:(top-d.v)*-.012,d.yaw,d.lean);stir(d.b,d.since);
   const hero=host.hero,s=scaleOf(d.it),[x,y,z]=r.at,stand=['board','kick','push','wave'].includes(r.sit),a=hero.actor.a;
   v.set(x*s,y*s-(stand?0:.26*(d.fit||1)),z*s).applyEuler(d.b.rotation).add(d.b.position);a.position.copy(v);
   if(r.sit==='push')a.position.y=floor;
@@ -304,6 +337,23 @@ export function playground(host){
    const {n,then}=d.span;d.span=null;d.v=0;then(n)
   }
   if(d.land&&!d.path.length&&d.alt===0){const fn=d.land;d.land=null;fn()}
+ }
+ // ---- Beside the animals ---------------------------------------------------------
+ // where(q) fills in x, y, z and yaw of a place beside one of them, again for every
+ // picture, or says false when it is gone. `done` runs when the ship goes its own way again.
+ function join(where,done){
+  const d=now;if(d?.kind!=='ride'||!d.r.far||d.show||d.span||d.land||d.under)return false;
+  const q={where,done,x:d.x,y:d.alt,z:d.z,yaw:d.yaw};if(!where(q))return false;
+  const old=d.beside;d.beside=q;old?.done?.(true);d.launched=true;d.stick=null;d.path=[];return true
+ }
+ function apart(d=now){const q=d?.beside;if(!q)return;d.beside=null;q.done?.(false)}
+ // It hurries there, then goes as fast as they do and turns the way they swim.
+ function alongside(d,dt){
+  const q=d.beside,dx=q.x-d.x,dz=q.z-d.z,far=Math.hypot(dx,dz)||1e-6,most=rideSpeed[d.it.id]*flight.boost*1.25;
+  if(d.up<.5){d.v=0;return 0}
+  d.v+=(Math.min(most,far*1.5)-d.v)*(1-Math.exp(-dt*(far>9?1.8:5)));const step=Math.min(far,d.v*dt),x=d.x+dx/far*step,z=d.z+dz/far*step;
+  if(mayFly(d,x,z)){d.x=x;d.z=z}else d.v*=.8;
+  const off=turn((far>8?Math.atan2(dx,dz):q.yaw)-d.yaw),most2=d.r.turn*.5*dt;d.yaw=turn(d.yaw+clamp(off*(1-Math.exp(-dt*2.6)),-most2,most2));d.bank=clamp(off,-1,1);return step
  }
  // A passenger follows the driver's rendered vehicle. Only the driver changes
  // its position, honks or parks it. Leaving the home ends the shared ride.
@@ -338,9 +388,10 @@ export function playground(host){
  // The nearest place where the whole vehicle fits.
  function berth(d){
   if(d.under)return {x:d.x,z:d.z};
-  const lot=host.lot(),fits=(x,z)=>Math.abs(x)<lot.w/2-.1&&Math.abs(z)<lot.d/2-.1&&!(d.r.fly&&(covered(x,z)||eaves(d,x,z)))&&!hits(d,x,z,d.yaw);
-  for(let ring=0;ring<26;ring++)for(let i=0;i<Math.max(1,ring*6);i++){const a=i/Math.max(1,ring*6)*tau,x=d.x+Math.sin(a)*ring*.5,z=d.z+Math.cos(a)*ring*.5;if(fits(x,z))return {x,z}}
-  return {x:d.was.x,z:d.was.z}
+  const lot=host.lot(),X=clamp(d.x,1-lot.w/2,lot.w/2-1),Z=clamp(d.z,1-lot.d/2,lot.d/2-1),fits=(x,z)=>Math.abs(x)<lot.w/2-.1&&Math.abs(z)<lot.d/2-.1&&!(d.r.fly&&(covered(x,z)||eaves(d,x,z)))&&!hits(d,x,z,d.yaw);
+  for(let ring=0;ring<26;ring++)for(let i=0;i<Math.max(1,ring*6);i++){const a=i/Math.max(1,ring*6)*tau,x=X+Math.sin(a)*ring*.5,z=Z+Math.cos(a)*ring*.5;if(fits(x,z))return {x,z}}
+  // The old place is in another home when that is where the vehicle came from.
+  return d.foreign?{x:0,z:lot.d/2-4}:{x:d.was.x,z:d.was.z}
  }
  // Park, then call back. What flies looks for a clearing first.
  function park(then){
@@ -360,7 +411,7 @@ export function playground(host){
  function driveTo(x,z){
   if(now?.pool){const p=inside(now.it,x,z);if(now.show||reachOf(now.q,p.u,p.v,0)>1.12)return false;if(!now.way)now.goal={...keepIn(now.q,{x:p.u,z:p.v}),left:9};return true}
   if(now?.kind!=='ride'||now.span||now.land)return false;now.stick=null;
-  if(now.r.fly&&!now.under){now.path=[{x,z}];return true}
+  if(now.r.fly&&!now.under){apart();now.path=[{x,z}];return true}
   const p=host.ways(now.it).path({f:0,x:now.x,z:now.z},{f:0,x,z});if(!p)return false;
   now.path=p.points.slice(1);if(!now.path.length)now.path=[{x,z}];return true
  }
@@ -551,7 +602,7 @@ export function playground(host){
   return f?world(it,0,0,f/(a?.back?1:scaleOf(it))):{x:it.x,z:it.z}
  }
  return {
-  start,stop,park,share,driveTo,cross,settle,leap,
+  start,stop,park,share,driveTo,cross,settle,leap,join,apart,
   get now(){return now},get busy(){return now||easing.size>0},
   // The wheels, the ball and the seats that move without the rest of the home.
   loose:()=>[now?.b,now?.open?.body,ball?.visible&&ball,rings?.visible&&rings,...easing].filter(Boolean),

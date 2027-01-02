@@ -8,7 +8,7 @@ import {studio} from './models.js';
 import {frameBudget} from './frame-budget.js';
 import {rendererFor,software,constrained,softwareDriver,highRefreshCap,fineness,pictureLook} from './render.js';
 import {idleSlot} from './render-idle.js';
-import {arrive,interacting,whenCalm} from './calm.js';
+import {answering,arrive,interacting,whenCalm} from './calm.js';
 
 // Clothes are tried on without the pet: it stands in front of them and makes
 // the player small. Slot 32 holds the pet.
@@ -388,6 +388,8 @@ export function stage(canvas,thumb=false,tile=false,onFrame){
    away=false;stamp=now;judging=now+3000;pacing.restart(now);arrive()
   }
   if(fence&&gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED)return;
+  // A tap shows on its button first, the character moves on right after.
+  if(mirror&&answering())return;
   if(!pacing.due(now)||!petStage&&!canvas.clientWidth)return;
   if(garden){
    const slow=pacing.scale<=.75||pacing.strained;

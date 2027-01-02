@@ -48,7 +48,7 @@ Kiểm tra: `node --test tests/sound.test.mjs`. Sau `npm run build:github`, `nod
 
 ## Nguồn
 
-Kèn của từng xe Tổ Ấm (`h.<mã xe>`) do `scripts/sound/horns.py` tính ra: phẩm Thường và Đẹp là chuông, còi bóp, tiếng bíp, Cao cấp có hai nốt, Quý hiếm có hợp âm hoặc điệu riêng, Siêu phẩm là cả câu nhạc có tiếng vang. Xe mới phải thêm kèn ở đây, `tests/sound.test.mjs` báo nếu thiếu, trùng hoặc sai phẩm.
+Còi của từng xe Tổ Ấm (`h.<mã xe>`) do `scripts/sound/horns.py` cắt ghép từ bản thu còi thật CC0 của FSD50K, ghi trong `scripts/sound/sources.json`. Chỉ còi bóp, klaxon, còi thổi và còi máy cày là tính ra. Không có hợp âm hay giai điệu. Siêu phẩm là còi lớn nhiều kèn, có tiếng vang ngoài trời. Xe mới phải thêm còi ở đây, `tests/sound.test.mjs` báo nếu thiếu, trùng hoặc sai phẩm. Dựng lại riêng hai gói: thêm `horn call` sau lệnh `scripts/sound/pack.py`.
 
 Tiếng khởi động của sáu siêu xe (`o.hyper`, `o.limo`, `o.wyrm`, `o.nova`) do `scripts/sound/cars.py` tính ra, không dùng bản thu nào.
 

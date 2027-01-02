@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../public/three.module.min.js';
-import {items,levels,rideSpeed,openings} from '../public/nest-data.js';
+import {items,levels,rideSpeed,openings,flight} from '../public/nest-data.js';
 import {models} from '../public/nest-models.js';
 import {addItem,emptyHome,groundAt,lotOf,setWall} from '../public/nest-rules.js';
 import {walkways} from '../public/nest-walk.js';
@@ -93,7 +93,7 @@ test('Each level opens more land, and the last ones open the largest garden',()=
 });
 
 test('Every fine car makes a complete crossing and keeps its driver and original plan',()=>{
- for(const id of ['coralgt','tide','auroragt','panthergt','neptunegt','royallimo','diamondgt','dragongt','novagt']){
+ for(const id of ['coralgt','tide','auroragt','panthergt','neptunegt','royallimo','diamondgt','dragongt','novagt','moonufo','starshuttle','mantaship','starsail','galaxyacht']){
   const {home,hero,play}=yard(h=>addItem(h,id,{x:6,z:7,r:90})),it=home.items[0],bridge={ax:11.5,az:7.8,bx:19.5,bz:7.8,ux:1,uz:0};
   const original={...it};let landed=0,landingX;
   assert.ok(play.start(it));assert.ok(play.cross(bridge,n=>{assert.equal(n,bridge);landingX=hero.x;landed++}));
@@ -167,7 +167,7 @@ test('Doors open for whoever gets in and out, exhaust fire dies when the car sta
 })
 
 test('Flying cars wait for passengers until the driver steers',()=>{
- for(const id of ['auroragt','dragongt','novagt']){
+ for(const id of ['auroragt','dragongt','novagt','moonufo','starshuttle','mantaship','starsail','galaxyacht']){
   const {home,play}=yard(h=>addItem(h,id,{x:0,z:3,r:0}));
   assert.ok(play.start(home.items[0]),id);run(play,5);
   assert.equal(play.now.alt,0);assert.equal(play.now.spool,0);
@@ -175,4 +175,38 @@ test('Flying cars wait for passengers until the driver steers',()=>{
   play.start(home.items[0]);play.stick(0,-1);run(play,.4);play.stick(0,0);run(play,3);
   assert.ok(play.now.alt>1,id)
  }
+});
+
+// Two homes side by side, as the scene names them: this one first.
+const street=it=>{const q=yard(h=>addItem(h,it,{x:0,z:3,r:90}),12),lot=lotOf(12),next={x:lot.w+12,z:0,w:lot.w,d:lot.d};q.host.lands=()=>[{x:0,z:0,...lot},next];return {...q,lot,next}};
+test('Whatever flies crosses to the home beside it, and only a ship leaves the islands far behind',()=>{
+ for(const id of ['helicopter','gcloud','auroragt','starshuttle']){
+  const {home,hero,play,lot,next}=street(id);assert.ok(play.start(home.items[0]),id);play.stick(1,0);
+  let over=false;for(let t=0;t<90;t+=.04){play.frame(.04,t);if(Math.abs(hero.x-next.x)<2){over=true;assert.ok(hero.y>3,id+' crosses a home at '+hero.y)}}
+  assert.ok(over,id+' came to '+hero.x);const out=hero.x-next.x-lot.w/2,most=rides[id].far?flight.far:flight.near;
+  assert.ok(out>most-2&&out<most+.5,id+' is '+out+' m out')
+ }
+ // A car on wheels stays on its own land.
+ const {home,hero,play,lot}=street('car');play.start(home.items[0]);play.stick(1,0);run(play,30);assert.ok(hero.x<lot.w/2+1,'drove to '+hero.x+' of '+lot.w/2)
+});
+test('A ship sinks to the animals out there, flies along with one of them and leaves it when steered',()=>{
+ const {home,hero,play,host}=street('galaxyacht');host.shoal=()=>1;play.start(home.items[0]);play.stick(0,1);run(play,12);
+ assert.ok(hero.y<2,'swims at '+hero.y);play.stick(0,0);
+ let t=0,left=null;const beast=()=>({x:20+t*2,z:60,y:3,yaw:Math.PI/2}),where=q=>!!Object.assign(q,beast());
+ assert.ok(play.join(where,v=>{left=v}));for(;t<25;t+=.04)play.frame(.04,t);
+ const q=beast();assert.ok(Math.hypot(hero.x-q.x,hero.z-q.z)<2,'swims beside it');assert.ok(Math.abs(hero.y-3)<1);assert.equal(left,null);
+ play.stick(-1,0);run(play,.2);assert.equal(left,false);assert.equal(play.now.beside,undefined===play.now.beside?undefined:null);
+ // Nothing else can do this.
+ const other=street('helicopter');other.play.start(other.home.items[0]);assert.equal(other.play.join(where),false)
+});
+test('A ship lands as surely on a phone that draws few pictures a second',()=>{
+ for(const id of ['starsail','galaxyacht'])for(const dt of [.04,.12,.2])for(let n=0;n<8;n++){
+  const {home,play}=street(id);play.start(home.items[0]);play.stick(Math.sin(n*.8),Math.cos(n*.8));let t=0,down=false;
+  for(;t<2+n;t+=dt)play.frame(dt,t);play.stick(0,0);play.park(()=>{play.stop();down=true});
+  for(const end=t+25;t<end&&!down;t+=dt)play.frame(dt,t);assert.ok(down,id+' at '+Math.round(1/dt)+' a second, way '+n)
+ }
+});
+test('A ship at the edge of the sky is still a place the server passes on',async()=>{
+ const {validPose}=await import('../worker/nest-live.js');const wide=lotOf(Object.keys(levels).length).w;
+ const edge=160+wide*3;assert.ok(validPose([0,0,edge,30,-edge,0]));assert.ok(!validPose([0,0,4000,30,0,0]))
 });

@@ -18,7 +18,7 @@ const lists=[
  sakura gate pond well bridge greenhouse eggswing campset trampoline gaspump pool garage tuche sap liena xmastree reindeer stairroyal
  jeep icecream police digger camper firetruck hotrod convertible bus`,
 `bedroyal tableroyal grand chandelier fountain gazebo jacuzzi treehouse windmill sleigh fishtank stairnight
- racecar airballoon carriage helicopter biplane coralgt tide auroragt panthergt neptunegt royallimo diamondgt dragongt novagt yglow`
+ racecar airballoon carriage helicopter biplane coralgt tide auroragt panthergt neptunegt royallimo diamondgt dragongt novagt moonufo starshuttle mantaship starsail galaxyacht yglow`
 ];
 const known=new Map(lists.flatMap((l,i)=>l.trim().split(/\s+/).map(id=>[id,i])));
 export const listed=[...known.keys()];

@@ -1,6 +1,6 @@
 // Draws the pictures of the lobby from its 3D models: the square with the town of the lighthouse
-// behind it, the sky over the sea and the three islands that are the doors.
-//   node scripts/lobby-stills.mjs <folder with the .kit models> [sky wide tall isles]
+// behind it and the sky over the sea. The three islands that are the doors come from scripts/kit/doors.py.
+//   node scripts/lobby-stills.mjs <folder with the .kit models> [sky wide tall]
 // The models come from scripts/kit/lobby.py, the light from scripts/kit/KitCore.hlsl. Measures in metres, seen from the feet of the player.
 import {readFile} from 'node:fs/promises';
 import {atlasPage,savePicture} from './atlas-page.mjs';
@@ -44,8 +44,6 @@ const page=async()=>{
   return p.url()
  };
  window.heaven=()=>{const scene=new T.Scene();scene.add(back());return shot(scene,eye(-7,7,1.2,8.2),1536,768,.9).url()};
- window.isle=async(name,w,h)=>{const scene=new T.Scene(),o=await load(name);scene.add(o);const b=new T.Box3().setFromObject(o),m=b.getCenter(new T.Vector3()),s=b.getSize(new T.Vector3()),c=new T.PerspectiveCamera(16,w/h,1,200);
-  const far=Math.max(s.y/2,s.x/2*h/w)*1.01/Math.tan(8*Math.PI/180)+s.z/2;c.position.set(m.x,m.y+far*.10,m.z+far);c.lookAt(m);return shot(scene,c,w,h,.9).url()};
 };
 const all=!want.length,on=k=>all||want.includes(k);
 await atlasPage(async tab=>{
@@ -53,5 +51,4 @@ await atlasPage(async tab=>{
  await tab.route('**/kit/*',async r=>r.fulfill({body:await readFile((r.request().url().endsWith('.hlsl')?'scripts/kit/':folder+'/')+r.request().url().split('/').pop())}));await tab.evaluate(page);
  if(on('sky'))await savePicture('lobby-sky',await tab.evaluate(()=>heaven()));
  for(const k of ['wide','tall'])if(on(k)){const [file,...box]=views[k];await savePicture(file,await tab.evaluate(([k,b])=>place(k==='wide',...b),[k,box]))}
- if(on('isles'))for(const [name,w,h] of [['mystery',540,540],['nest',600,500],['guard',420,420]])await savePicture('lobby-isle-'+name,await tab.evaluate(a=>isle(...a),['isle-'+name,w,h]))
 },{webgl:true})
