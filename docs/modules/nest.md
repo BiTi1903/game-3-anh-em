@@ -2,7 +2,7 @@
 
 Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm nhà bạn.
 
-Đối chiếu tới commit `01119bd`.
+Đối chiếu tới commit `407ee1f`.
 
 ## Luồng chính
 - Trong Trang trí, `visitShelf` tìm đồ cùng nhóm trên tầng đang mở. `framePiece` chiếu tám góc của món đã xoay, nghiêng và đổi cỡ vào phần màn hình còn lại sau khi mở bảng. Giữ góc rộng để nối hàng rào. Nhấn giữ để kéo giữ nguyên vị trí dưới ngón tay.
@@ -190,7 +190,8 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Số món, thưởng và số món để lớn một bậc ở nhóm **Tổ Ấm · Góc bốn mùa** (`nest.finds`).
 
 ## Dễ sai
-- Sảnh rảnh 5 giây thì `warmNext` trong `lobby-isles.js` gọi `warmHome` (`nest-warm.js`) cho người đã có nhà, trừ khi bật tiết kiệm dữ liệu hoặc mạng 2G. Thêm tệp cần ngay lúc vào nhà thì thêm vào danh sách ở đó.
+- Sảnh rảnh 2,5 giây thì `warmNext` trong `lobby-isles.js` gọi `warmHome` (`nest-warm.js`) cho người đã có nhà, trừ khi bật tiết kiệm dữ liệu hoặc mạng 2G. Thêm tệp cần ngay lúc vào nhà thì thêm vào danh sách ở đó.
+- Tải xong thì `readyHome` (`nest-kept.js`) dựng sẵn nhà trên một khung vẽ ẩn, từng phần nhỏ: `prepare(rest,true)` nạp từng chương trình đồ họa và vẽ thử từng chất liệu (`breakIn`) để sảnh không khựng. Có cửa sổ, trận đấu hoặc ngón tay trên sảnh thì việc dựng tạm dừng. Bấm Tổ Ấm giữa chừng thì `takeScene` giao phần đã dựng. `sleep` và `awake` tăng `preparing` để lượt dựng cũ tự dừng. Dựng xong giữ 10 phút, hết hạn mà chưa vào thì thôi dựng cho tới khi người chơi đi mục khác. Về lại sảnh và rảnh thì `warmNext` dựng lại.
 - Không có GPU thì cảnh vẽ mỗi 50 ms, và mỗi 33 ms khi đang đi, xoay hoặc kéo camera. Máy vẽ chậm thì chờ dài dần, nhiều nhất 90 ms (`slow`) (`brisk` trong `frame-budget.js`, `onTheMove` trong `nest-scene.js`). Máy vẽ một khung lâu quá 55 ms thì nhịp giãn dần theo thời gian vẽ, gần 80 ms mới về 90 ms và nghỉ 10 giây. Một khung dài đơn lẻ (dựng mái, vào góc ngắm) chỉ được tính tới 1,3 lần nhịp chậm nên không làm máy phải nghỉ. **Ngắm trời** cũng chạy nhịp 50 ms (`skyward`).
 - Camera phải dừng hẳn thì bộ vẽ CPU mới giữ được ảnh nền: lệch một phần tỉ mét là cả nhà bị vẽ lại, góc Tổng quát nặng gấp bốn. Giá trị nào trong `nest-camera.js` đi dần tới đích mỗi khung thì dùng `toward()`, không viết `a+=(b-a)*k`.
 - Mỗi lần cầm hay đặt đồ đều qua `light()`, nên `lampPicture` giữ quầng sáng từng đèn (`poolOf`), `yardWays` giữ vài kết quả gần nhất và trả lại đúng mảng cũ khi sân không đổi. `meadowOf` liệt kê mọi thứ mà cỏ hoa, lối đi phụ thuộc: thêm thứ mới vào `buildMeadow` thì thêm vào đó, nếu không sân sẽ không dựng lại. Đảo cũng vậy với `soilOf` trong `nest-scene.js`. Đừng sửa mảng mà `yardWays` trả về.
@@ -334,7 +335,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-jewels.js` | Mẫu 25 món kệ Lấp lánh | `jewels` |
 | `public/nest-joins.js` | Luật nối khi xây: phòng dính phòng, tường nối hết khe, sàn theo mẫu bên cạnh, dời tường, tìm và sửa chỗ xây thiếu | `meetRoom` `wallsAt` `meetWall` `floorBeside` `stretch` `freeWay` `pushWall` `openUp` `flaws` `repair` |
 | `public/nest-keep.js` | Lưu, hoàn tác, điểm ấm cúng và trả tiền (`done`, `spend`, `pay`) | `nestKeep` |
-| `public/nest-kept.js` | Giữ cảnh Tổ Ấm sau khi về sảnh để vào lại nhanh | `dropScene` `keepScene` `takeScene` |
+| `public/nest-kept.js` | Giữ cảnh Tổ Ấm sau khi về sảnh và dựng sẵn nhà khi sảnh rảnh, để vào nhanh | `dropScene` `keepScene` `readyHome` `takeScene` |
 | `public/nest-kit.js` | Bộ khối để tạo đồ, một món thành một lưới | `shade` `kit` |
 | `public/nest-ladder.js` | Thứ tự mở món Kho báu, dùng chung với máy chủ | `reached` `placeOf` `isPrize` `ladder` `ladders` `mayBuy` `openNow` `fairLadder` |
 | `public/nest-lanes.js` | Dựng lối đi người chơi vẽ: mặt đường bo góc, miếng rời, viền và đồ nhỏ hai bên. | `layPath` |
@@ -433,7 +434,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-vip.js` | Khách quý: hạng, đơn khó, cách mở | `everyday` `ranks` `reach` `ruleNames` `vipJobs` `starsOf` `rankOpen` `ordersOf` `orderOpen` `vipAllowed` |
 | `public/nest-visits.js` ~300 | Tìm bạn, thăm nhà, nhà bên cạnh và cây cầu | `nestVisits` |
 | `public/nest-walk.js` | Đường đi được trong nhà và cầu thang | `gateYaw` `gateOf` `gateway` `walkways` |
-| `public/nest-warm.js` | Tải sẵn mã và ảnh, mẫu thú của Tổ Ấm khi sảnh rảnh, không dựng cảnh | `warmHome` |
+| `public/nest-warm.js` | Khi sảnh rảnh, tải sẵn mã, ảnh, mẫu thú của Tổ Ấm rồi gọi dựng sẵn nhà | `warmHome` |
 | `public/nest-warp.js` | Luồng sáng rơi thẳng đứng che lúc dựng nhà khi Tele, thay cho màn tải. Quá 9 giây mới hiện chữ và nút Quay lại | `warp` |
 | `public/nest-ways.js` | Chỗ trống của sân, đường tới cửa, đèn lối đi và ánh sáng từ cửa sổ. | `themeOf` `overgrown` `yardMap` `frontDoors` `yardWays` `yardStamp` `onWay` `squaresOf` `yardPath` `squareLamps` `wayLamps` `yardLights` |
 | `public/nest-weather.js` | Giờ, mùa, tỉ lệ thời tiết theo giờ chung | `hourNames` `skyNames` `seasonNames` `climate` `openSky` `chance` `seasonAt` `weatherAt` `hourAt` `trailAt` `courseOf` `passAt` `flightAt` `airNow` và 3 tên khác |

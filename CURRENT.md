@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `01119bd`.
+Đối chiếu tới commit `407ee1f`.
 
 ## Đang chạy
 - Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 4 đặt ở T2 lên sân thượng, cấp 6 có phòng ở T3, cấp 9 có T4.
@@ -57,7 +57,8 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 Đã quyết: hướng dẫn Tổ Ấm giữ đủ các bước, không rút ngắn. Trời, giờ và mùa trong Tổ Ấm người chơi không chỉnh được.
 
 ## Đợt gần nhất
-- Sửa theo báo cáo đánh giá toàn game: kệ đồ rộng, ảnh món rõ, bản nhẹ khi nhìn xa, vào lại Tổ Ấm nhanh, mốc mở cấp 9 đến 15, Sao của nhà sau cấp 15, màn 568 x 320 (PR 221). Lần vào Tổ Ấm đầu tiên chưa nhanh hơn. Số điểm mỗi sao là số tạm. Chưa thử trên điện thoại thật và máy có card đồ họa.
+- Tổ Ấm được dựng sẵn khi người chơi rảnh ở sảnh, lần vào đầu tiên trên máy giả lập còn khoảng 2 đến 2,6 giây (PR 222). Bấm ngay khi sảnh vừa hiện thì vẫn khoảng 7 giây. Chưa thử trên điện thoại thật, nhất là bộ nhớ và độ nóng trên iPhone.
+- Sửa theo báo cáo đánh giá toàn game: kệ đồ rộng, ảnh món rõ, bản nhẹ khi nhìn xa, vào lại Tổ Ấm nhanh, mốc mở cấp 9 đến 15, Sao của nhà sau cấp 15, màn 568 x 320 (PR 221). Số điểm mỗi sao là số tạm. Chưa thử trên điện thoại thật và máy có card đồ họa.
 - Nền của bộ trang phục xịn thành cảnh 3D thật, 21 cảnh, ở sảnh, gương Thời trang và phòng chụp một mình (PR 220). Chưa thử trên điện thoại thật và máy có card đồ họa.
 - Tổ Ấm: xe bay ghé nhà bạn, năm xe và thuyền du hành có nút Ngắm thú, còi từ bản thu thật (PR 219). Chưa nghe còi bằng tai, chưa thử điện thoại thật. Giá là số tạm.
 - Rà lại Tổ Ấm sau PR 213: sửa bảy lỗi bố cục, nhịp khi tắt WebGL từ 11 lên 20 FPS, Thời trang trả lời sớm hơn, tải sẵn Tổ Ấm từ sảnh (PR 218). Chưa thử trên điện thoại thật.
