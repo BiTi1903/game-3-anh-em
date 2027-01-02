@@ -58,7 +58,8 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 Đã quyết: hướng dẫn Tổ Ấm giữ đủ các bước, không rút ngắn. Trời, giờ và mùa trong Tổ Ấm người chơi không chỉnh được.
 
 ## Đợt gần nhất
-- Rà lại Tổ Ấm sau PR 213: sửa bảy lỗi bố cục, nhịp khi tắt WebGL từ 11 lên 20 FPS, Thời trang trả lời sớm hơn, tải sẵn Tổ Ấm từ sảnh (PR 218, chờ chủ game cho gộp). Chưa chạy test, lint và chưa thử trên điện thoại thật.
+- Rà lại Tổ Ấm sau PR 213: sửa bảy lỗi bố cục, nhịp khi tắt WebGL từ 11 lên 20 FPS, Thời trang trả lời sớm hơn, tải sẵn Tổ Ấm từ sảnh (PR 218). Chưa thử trên điện thoại thật.
+- Sảnh: vẽ lại Đảo Kỳ Bí, Tổ Ấm và Vườn Hộ Vệ, ảnh to và rõ hơn (PR 217). Chưa thử trên điện thoại thật.
 - Tổ Ấm: vào nhà mình và nhà bạn đều bắt đầu ở đầu cổng, camera hạ từ toàn cảnh xuống nhân vật (PR 216). Chưa thử trên điện thoại thật.
 - Màn ăn mừng khi nâng nhà Tổ Ấm, Đảo Pet, bể San Hô và tầng Đảo Mây (PR 215). Chưa thử trên điện thoại thật và hai máy.
 - Tổ Ấm: đàn hạc quanh đảo thay bằng đàn chim thiên thần, cánh nhiều lớp lông, hào quang, đuôi dải sáng, bay cả ngày lẫn đêm, có lời mời ngắm (PR 214). Chưa thử trên điện thoại thật.
@@ -94,6 +95,4 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Tổ Ấm: kệ Hồ bơi có bốn hồ bơi được thật, thêm 22 món đèn và trang trí. Chưa thử độ mượt trên điện thoại thật và hai người bơi cùng hồ bằng hai máy thật.
 - Tổ Ấm: ngồi vào đàn chọn một trong 23 bài rồi tự đánh, kệ Nhạc cụ có tám mẫu mới. Ngồi vào Bộ trống gõ tự do chín món. Bạn cùng nhà nghe được. Chưa nghe bằng tai, chưa đo độ trễ tiếng và chưa thử hai điện thoại thật.
 - Tổ Ấm: ngồi, nằm, nấu ăn, mở tủ, đu võng chạm đúng món đồ, có bục kê chân, chăn, đồ cầm tay. Chưa thử trên điện thoại thật và hai máy thật.
-- Tổ Ấm: sáu siêu xe đắt nhất, ba xe vàng và ba xe kim cương, cửa mở, lửa ống xả. Chưa thử trên điện thoại thật, tiếng máy và kèn riêng từng xe chưa nghe bằng tai.
-- Tổ Ấm: bảy mẫu nhà trọn bộ, mới thêm Long Cung Đại Dương và Thiên Cung Phượng Hoàng có mái cử động. Chưa thử độ mượt trên điện thoại thật, hai nhà mới nặng hơn cung điện hoàng gia khoảng 45%.
 - [Sảnh Danh Vọng](docs/modules/fame.md) có bốn bảng riêng của ba đảo và Tổ Ấm. Chưa mở nạp nên để trống vị trí VIP, chưa hiển thị bảng VIP.
