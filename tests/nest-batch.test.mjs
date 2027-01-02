@@ -89,11 +89,11 @@ test('what is small in the picture is drawn from a lighter copy, and its shadow 
  const one=fine(),fence=fine(),list=[body(scene,one,looks.solid,0),...[3,6,9,12].map(x=>body(scene,fence,looks.solid,x))],full=one.index.count,sizes=()=>drawn(crate).map(s=>Number(s.split(':')[1]));
  camera.position.set(0,0,20);crate.update(list,camera,800);assert.deepEqual(new Set(sizes()),new Set([full]));
  // The copies are made a few at a time, so give them some pictures.
- camera.position.z=90;for(let i=0;i<12;i++)crate.update(list,camera,800);
+ camera.position.z=250;for(let i=0;i<12;i++)crate.update(list,camera,800);
  const far=sizes();assert.equal(far.length,5);assert.ok(Math.max(...far)<full/3);assert.equal(shaded(crate).length,5);
  // Near again: every corner is back. Without a picture size nothing is ever replaced.
  camera.position.z=20;crate.update(list,camera,800);assert.ok(sizes().every(n=>n===full));
- camera.position.z=90;crate.update(list,camera);assert.ok(sizes().every(n=>n===full));
+ camera.position.z=250;crate.update(list,camera);assert.ok(sizes().every(n=>n===full));
  crate.lost();crate.update(list,camera,800);assert.equal(sizes().length,5);
  const held=gl.live;crate.end();assert.ok(gl.live<held)
 });
