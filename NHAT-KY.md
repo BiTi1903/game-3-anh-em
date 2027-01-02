@@ -2,7 +2,7 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
-## 02/01/2027 · Sửa các mục rà lại sau PR 213 (PR @@)
+## 02/01/2027 · Sửa các mục rà lại sau PR 213 (PR 218)
 
 Giữ nguyên đồ họa. Khi **Xem mái**, thẻ Gấu Đỏ giữ nhỏ như lúc dạo chơi, màn ngang thì lời mời ngắm thú nằm dưới chân nhà. Màn ngang thấp: nút góc nhìn sang cột thứ hai nên Xem mái hết khuất, gợi ý góc thứ nhất nhường chỗ khi có lời mời khác. Màn 320 px: nút đèn hết đè nút định vị, ô màu da cao ít nhất 40 px, sáu ô một hàng. Nút Tiếp của hướng dẫn cao 44 px. Sảnh ngang: ổ khóa đứng cạnh hình cúp và máy ảnh.
 

@@ -58,7 +58,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 Đã quyết: hướng dẫn Tổ Ấm giữ đủ các bước, không rút ngắn. Trời, giờ và mùa trong Tổ Ấm người chơi không chỉnh được.
 
 ## Đợt gần nhất
-- Rà lại Tổ Ấm sau PR 213: sửa bảy lỗi bố cục, nhịp khi tắt WebGL từ 11 lên 20 FPS, Thời trang trả lời sớm hơn, tải sẵn Tổ Ấm từ sảnh (PR @@, chờ chủ game cho gộp). Chưa chạy test, lint và chưa thử trên điện thoại thật.
+- Rà lại Tổ Ấm sau PR 213: sửa bảy lỗi bố cục, nhịp khi tắt WebGL từ 11 lên 20 FPS, Thời trang trả lời sớm hơn, tải sẵn Tổ Ấm từ sảnh (PR 218, chờ chủ game cho gộp). Chưa chạy test, lint và chưa thử trên điện thoại thật.
 - Tổ Ấm: vào nhà mình và nhà bạn đều bắt đầu ở đầu cổng, camera hạ từ toàn cảnh xuống nhân vật (PR 216). Chưa thử trên điện thoại thật.
 - Màn ăn mừng khi nâng nhà Tổ Ấm, Đảo Pet, bể San Hô và tầng Đảo Mây (PR 215). Chưa thử trên điện thoại thật và hai máy.
 - Tổ Ấm: đàn hạc quanh đảo thay bằng đàn chim thiên thần, cánh nhiều lớp lông, hào quang, đuôi dải sáng, bay cả ngày lẫn đêm, có lời mời ngắm (PR 214). Chưa thử trên điện thoại thật.
