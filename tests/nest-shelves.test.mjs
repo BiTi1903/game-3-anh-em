@@ -23,7 +23,7 @@ test('Special shelves and vehicles go by price, the others by grade and then pri
   for(const t of gradeNames.keys())assert.ok(rising(list.filter(q=>q.tier===t&&!q.gems).map(costOf)),tab+t)
  }
  // The level that opens a piece is not its grade.
- assert.ok(items.chandelier.level<items.racecar.level&&items.chandelier.tier>items.racecar.tier);
+ assert.ok(items.chandelier.level<items.digger.level&&items.chandelier.tier>items.digger.tier);
  const kho=view.listOf('kho',seen({mug:1,grand:1,sofa3:1}));assert.deepEqual(kho,['grand','sofa3','mug'])
 });
 

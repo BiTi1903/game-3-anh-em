@@ -44,7 +44,8 @@ export function nestSheets(app){
  function shut(){
   const veil=find('.nsVeil');if(!veil||veil.hidden)return false;
   veil.hidden=true;ui.sheetName='';find('.nsSheet').innerHTML='';ui.scene.hush(false);if(ui.photoUrl){releasePhoto(ui.photoUrl);ui.photoUrl=''}
-  if(opener?.isConnected)opener.focus({preventScroll:true});return true
+  if(opener?.isConnected)opener.focus({preventScroll:true});
+  document.dispatchEvent(new Event('sheetshut'));return true
  }
  // The squares that the lot has won shine for a while.
  function newLand(old){

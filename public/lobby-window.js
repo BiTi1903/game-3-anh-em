@@ -54,6 +54,7 @@ export function lobbyWindow(app){
   if(changes.some(({target})=>target.localName==='dialog'&&target.open))windowOpened()
  }).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['open']});
  document.addEventListener('sheetopen',windowOpened);
+ document.addEventListener('sheetshut',()=>{const el=$('#toast');if(el.classList.contains('show'))placeNotice(el)});
  function toast(s,compact=false,icon=''){
   const el=$('#toast');
   el.textContent=s;

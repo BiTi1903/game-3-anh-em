@@ -2,6 +2,20 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 02/01/2027 · Sửa theo báo cáo đánh giá toàn game (PR @@)
+
+**Tổ Ấm, tốc độ.** Đồ nhỏ trên hình dùng bản nhẹ dựng tự động, ba mức theo cỡ trên màn. Số tam giác của đồ đạc khi Xem mái và xem toàn khu giảm 48% đến 62%, món đang cầm giữ bản gốc. Về sảnh rồi vào lại trong 150 giây thì dùng lại cảnh cũ: trên máy giả lập nhà cấp 9 từ 7,8 giây còn dưới 2 giây, nhà cấp 15 từ 13,2 giây còn khoảng 2,5 giây. Lần vào đầu tiên chưa nhanh hơn. Máy dưới 4 GB bộ nhớ và máy không có WebGL không giữ cảnh.
+
+**Tổ Ấm, giao diện.** Kệ Trang trí thấy gấp đôi số món, có nút kéo cao kệ. Chụp lại ảnh 551 món cho đậm và rõ viền (ảnh kệ từ 2,59 lên 3,70 MB). Giá tường ghi trên một dòng. Nút mở danh sách bạn đổi tên thành **Thăm nhà**. Góc Xem mái màn dọc căn nhà vào giữa. Bảng món đồ gọn ở màn ngang thấp. Khe vũ trụ và chòm sao ban ngày dịu hơn, tuyết phủ đúng hàng rào cây.
+
+**Tổ Ấm, món xem thử.** Từ lần giữ nguyên góc nhìn, vừa vào nhà rồi chọn đồ thì món nằm khuất dưới bảng, ở chỗ hẹp trước cổng nên không mua được. Giờ món mới đặt vào giữa phần hình không bị bảng che. Camera vẫn đứng yên, chỉ nhích khi món nằm khuất, vừa đủ để thấy. Xoay món xem thử mà hết vừa chỗ thì món tự nhích sang chỗ trống gần đó.
+
+**Tổ Ấm, mốc mở.** Rải lại cấp mở của xe và đồ siêu phẩm để cấp 9 đến 15 đều có đồ mới. Đồ đã mua không mất. Sau cấp 15, mỗi 2.000 điểm được một **Sao của nhà**, tối đa 20, sửa ở admin nhóm `nest.glory`. Số điểm mỗi sao là số tạm.
+
+**Chỗ khác.** Năm bộ váy hết xuyên lớp. Đồng hồ Tiến lên vừa vòng tròn. Thông báo tránh tiêu đề và nút của cửa sổ. Màn 568 x 320 dùng được ở San Hô, trứng bí ẩn, chọn hạt, chậu, Khám phá, phòng thử, Bếp, Xếp hạng. Tìm màu có nút đóng và nền của game.
+
+Đã chạy lint, bản build, 459 test liên quan và bài test Tổ Ấm trên trình duyệt (@@T). Chưa kiểm tra: điện thoại thật, máy có card đồ họa, Safari, hai máy thật.
+
 ## 02/01/2027 · Nội thất qua kính và góc nhìn (main)
 
 Giữ đồ tầng dưới khi tắt mái, kể cả nhà bên cạnh. Không tự căn lại góc khi đổi tầng, đổi vách hoặc chọn đồ trang trí. Chưa kiểm tra trên điện thoại thật.

@@ -21,6 +21,7 @@
 - Bida chạy vật lý 120 Hz và máy chủ tính lại cú đánh bằng cùng mã.
 
 ## Dễ sai
+- Đồng hồ lượt ở `turn-clock.js` ghi riêng con số khi có lớp `cardClock` (Tiến lên), nơi khác ghi kèm chữ giây.
 - Rời ván trên một máy ở Tiến lên và Bida phải hỏi trước. Lúc đang hỏi thì đồng hồ và lượt của máy đứng lại, ở lại thì cộng bù giờ.
 - Kết quả Đấu súng và Bom Hoa vẽ ở `lobby-match.js` (`standings`, `ending`). `ui.afterSave` là việc làm sau khi lưu xong: về sảnh hoặc chơi lại.
 - `garden.js` có `stepBack` để camera Mê cung lùi khi sát tường, đo bằng cùng tia với lúc sơn tường (`trace`).

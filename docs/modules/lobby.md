@@ -30,6 +30,8 @@
 - Phòng nhiều người (`call`, `sync`, `perform` trong `lobby-room.js`, `launch` trong `lobby-match.js`) cũng nằm ở đây, xem [multiplayer.md](multiplayer.md).
 
 ## Dễ sai
+- Thông báo `#toast` tự tìm chỗ trống bằng `placeNotice` trong `lobby-window.js`: tránh tiêu đề và nút của cửa sổ đang mở, kể cả bảng trượt trong Tổ Ấm (sự kiện `sheetopen`).
+- `openMode` phát sự kiện `placeopen` khi vào mục khác để Tổ Ấm trả bộ nhớ cảnh đang giữ (`nest-kept.js`).
 - Đóng một đảo trong admin là đóng cả mục bên trong. Luôn hỏi `isShut` trong `site.js`, đừng đọc thẳng `site.closed`. Thêm mục con thì thêm vào bảng `inside`.
 - `#toast` phải nằm trên cửa sổ vừa mở, ví dụ báo lên cấp cùng lúc với quà. `MutationObserver` trong `lobby-window.js` lo việc này, đừng tự đặt `top` cho nó.
 - Đổi mẫu nhân vật thì chạy lại `scripts/welcome-art.mjs` để vẽ ba bạn nhỏ ở màn đăng nhập.

@@ -14,6 +14,7 @@ Màu, chữ, nút, icon, cửa sổ và thứ tự các tệp CSS.
 - Khung chung ba đảo ở `islands.css`, phần riêng ở `farm.css`, `island-map.css`, `lagoon.css`.
 
 ## Quy ước
+- Màn ngang thấp (568 x 320) là cỡ nhỏ nhất phải dùng được: không nút nào ra khỏi khung, chữ không dưới 12 px, nút chạm 44 px. Luật riêng cho cỡ này nằm cuối `layout.css`, `mystery.css`, `discoveries.css`, `fitting.css` và `nest.css`.
 - Thông báo nổi `#toast` tự xuống dưới hàng nút trên cùng (`topRow`, `placeNotice` trong `lobby-window.js`). Cửa sổ mở sau thì thông báo được nâng lên trên cửa sổ đó.
 - Số hiện cho người chơi đi qua `format.js`: `money` cho tiền, `plain` cho số thường, `seconds` cho giây, `brief` khi hết chỗ. Đừng ghép số thẳng vào chuỗi.
 - Màu lấy từ biến `--ui-*` trong `theme.css`. Chủ game đổi bộ màu ở admin qua `look.js`, hai nơi phải khớp (`tests/look.test.mjs`).

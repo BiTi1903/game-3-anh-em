@@ -467,7 +467,7 @@ div.nsHome{display:flex;margin:0 auto 0 0}
  .nest[data-open=build] .nsDrawer:has(.nsFollow){max-height:62%}.nest[data-open=build] .nsDrawer:has(.nsFollow) .nsBlueprint p{display:none}.nest[data-open=build] .nsBlueprint:has(+.nsList .nsFollow) button{max-width:none;flex:1}.nsFollow small{display:none}#tableGames .nest .nsFollow{min-height:44px}
  .nest[data-open=paint] .nsDrawer{max-height:49%}.nest[data-open=paint] .nsHint{left:110px}.nsDrawer>.nsBuy{flex-wrap:wrap;gap:3px 8px;padding:4px 8px 5px}.nsDrawer>.nsBuy p{flex:1 0 100%;line-height:1.25}.nsDrawer>.nsBuy p:has(.nsLive) b{display:none}#tableGames .nest .nsDrawer>.nsBuy button{min-height:44px}#tableGames .nest .nsDrawer>.nsBuy button:not(.nsOff){flex:1}
  .nsSide{flex-wrap:wrap;max-height:calc(100% - var(--drawer,0px) - max(8px,var(--notch)) - 60px)}
- .nest:has(.nsNeeds) .nsSide{max-height:calc(100% - var(--drawer,0px) - max(8px,var(--notch)) - 98px)}
+ .nest:has(.nsNeeds) .nsHint{left:110px} .nest:has(.nsNeeds) .nsSide{max-height:calc(100% - var(--drawer,0px) - max(8px,var(--notch)) - 98px)}
  .nsHeld{gap:5px;padding-block:8px 7px}
  .nsStart>p{display:none}#tableGames .nest .nsPlans button{padding:6px 10px 6px 6px}.nsPlans{gap:8px;margin-top:4px}.nsPlans img{width:38%}
 }
