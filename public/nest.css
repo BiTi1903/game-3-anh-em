@@ -849,3 +849,7 @@ body:has(.nest.roofed) #toast{top:auto;bottom:calc(144px + env(safe-area-inset-b
 }
 /* A way on trial has its price below the cards: the panel grows by as much. */
 @container (orientation:portrait){.nest[data-open=build] .nsDrawer:has([data-row=lane]):has(>.nsBuy){max-height:min(56%,440px)}}
+/* While the home is celebrated only the house is in the picture, see nest-rise.js. */
+.nest :is(.nsHead,.nsEyes,.nsSide,.nsBack,.nsTalk,.nsHint,.nsDrawer,.nsDock,.nsVisitor,.nsOffer,.nsRide,.nsCall,.nsParty){transition:opacity .35s}
+.nest.fete :is(.nsHead,.nsEyes,.nsSide,.nsBack,.nsTalk,.nsHint,.nsDrawer,.nsDock,.nsVisitor,.nsOffer,.nsRide,.nsCall,.nsParty){opacity:0;pointer-events:none}
+.nest.fete:not(.shooting):has(.nsDock:not([hidden])) :is(.nsView,.nsAir){left:0;width:100%;height:100%}

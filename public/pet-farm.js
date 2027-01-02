@@ -1,6 +1,7 @@
 // Đảo Mây and Đảo Pet share one screen. This file opens and closes it and joins its parts.
 // `ui` is what is on screen now, `app` holds what the parts offer each other. A part takes
 // from `app` what earlier parts gave, and calls later ones as app.name() when it runs.
+import {stopFanfare} from './fanfare.js';
 import {button} from './farm-controls.js';
 import {homeGoal} from './home-goal.js';
 import {serverNow} from './clock.js';
@@ -129,7 +130,7 @@ export function openFarm({user,refresh,panel,exit,tone,toast,esc,openTank,resume
  observer.observe(modal,{childList:true,attributes:true,attributeFilter:['open']});
  function dispose(){
   if(ui.closed)return;
-  ui.closed=true;screen.dispose();
+  ui.closed=true;stopFanfare();screen.dispose();
   for(const timer of [ui.reel,ui.unboxing?.timer,ui.clock,ui.noticeTimer])clearTimeout(timer);
   ui.unboxing=null;
   for(const job of [app.tabJob,app.mountJob,app.selectionJob])job.cancel();

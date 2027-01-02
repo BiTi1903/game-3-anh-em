@@ -136,7 +136,10 @@ export function farmPages(app){
       }else old.append(child)
      }
      for(const node of previous.values())node.remove();
-     updateCare($('.zoneWork'),draft.content)
+     updateCare($('.zoneWork'),draft.content);
+     // The level of an island that has just grown stands in its heading.
+     const name=page.querySelector('.zoneHeading strong'),now=draft.content.querySelector('.zoneHeading strong');
+     if(name&&now&&name.innerHTML!==now.innerHTML)name.replaceChildren(...now.childNodes)
     }else page.replaceChildren(draft.content)
    }else if(field){drawGarden(content);mountGarden();if(ui.tray)syncTray()}
    else page.innerHTML=withIcons(content);

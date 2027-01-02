@@ -9,6 +9,26 @@ Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request,
 Có ở sảnh, gương Thời trang và phòng chụp một mình, ảnh tải về cũng dùng cảnh 3D. Cảnh vẽ ở luồng riêng để không chen vào lúc đổi món, màn khác che thì nghỉ. Trong lúc tải, và trên máy không có card đồ họa, người chơi thấy ảnh chụp của chính cảnh đó.
 
 Chưa kiểm tra: điện thoại thật, máy có card đồ họa, Safari.
+## 02/01/2027 · Vào Tổ Ấm và nhà bạn từ đầu cổng (PR 216)
+
+Mỗi lần vào Tổ Ấm, Thăm nhà hoặc trở về từ nhà bạn, nhân vật đứng ở đầu cổng, mặt hướng vào nhà. Màn tải mở ra thấy toàn cảnh rồi camera hạ xuống đúng nhân vật trong 1,5 giây (0,9 giây khi máy không có card đồ họa), dùng cho cả ba góc camera, màn dọc và ngang. Chạm vào cảnh hoặc bước đi thì camera tới ngay. Máy bật giảm chuyển động thì không có đoạn lướt. Sân bị rào kín thì nhân vật đứng ở chỗ gần cổng nhất mà vẫn vào được nhà.
+
+Giữ nguyên: Tele tới cạnh bạn, đi bộ hoặc lái xe qua cầu, và từ Trang trí về Dạo chơi vẫn bắt đầu trong cửa nhà.
+
+Chưa kiểm tra: điện thoại thật, máy có card đồ họa thật, Safari.
+## 02/01/2027 · Ăn mừng khi nâng cấp nhà và ba đảo (PR 215)
+
+Nâng nhà Tổ Ấm, nâng đảo ở Đảo Pet, nâng bể ở Đảo San Hô, mở hoặc nâng tầng ở Đảo Mây đều có màn ăn mừng: pháo hoa nhiều hình, tia sáng, ruy băng tên cấp và giấy rơi. Chạm để bỏ qua. Bảng có gì mới mở sau khi xong.
+
+Tổ Ấm lợp mái, xoay camera quanh nhà dưới pháo hoa 3D rồi về góc nhìn cũ. Bạn đang ở trong nhà cũng thấy pháo hoa. Trên đảo các Pet nhảy mừng, trong bể đàn cá tụ lại và lộn vòng. Nâng chậu, kho, lò, công trình, cá và đồ trong bể có pháo hoa nhỏ. Máy không có card đồ họa chỉ có phần 2D. Người chọn giảm chuyển động chỉ thấy tấm thẻ đứng yên. Sửa tiêu đề đảo Pet vẫn ghi cấp cũ sau khi nâng.
+
+Chưa kiểm tra: điện thoại thật, hai máy cùng lúc, nghe tiếng bằng tai.
+
+## 02/01/2027 · Đàn chim thiên thần quanh Tổ Ấm (PR 214)
+
+Đàn hạc nhỏ bay xa quanh đảo thay bằng đàn chim thiên thần lớn hơn nhiều: lông trắng ngọc xếp nhiều lớp, cánh sải và vỗ chậm, lúc lướt lúc đập, hào quang vàng trên đầu, đuôi dải sáng, lông vũ và bụi sao rơi phía sau. Con đầu đàn to nhất và có bốn cánh. Ban ngày đầu cánh ửng hồng vàng, ban đêm ngả tím có sao. Trước chỉ bay ban ngày, nay bay cả đêm. Khoảng tám phút có một lần mời ngắm, camera nhìn hơi từ dưới lên. Đường bay vẫn tính từ giờ chung nên bạn bè thấy giống nhau.
+
+Chưa kiểm tra: điện thoại thật, máy có card đồ họa, tốc độ khung hình. Máy không có WebGL vẫn không vẽ đàn chim, như trước.
 
 ## 02/01/2027 · Bớt khựng khi vào Tổ Ấm, dọn bộ nhớ và sửa bố cục (PR 213)
 
