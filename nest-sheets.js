@@ -1,13 +1,13 @@
 // The sheets over the home, the next level, Kho báu and photos.
-import {gameDate} from './clock.js?v=ca65081a857e';
-import {photoURL,releasePhoto} from './photo-export.js?v=ca65081a857e';
-import {painted} from './nest-loading.js?v=ca65081a857e';
-import {items,levels,nestPay} from './nest-data.js?v=ca65081a857e';
-import {inLot,lotOf} from './nest-rules.js?v=ca65081a857e';
-import {isVip,jobOfDay,judge,newJobs} from './nest-orders.js?v=ca65081a857e';
-import {isPrize,ladder,ladders,mayBuy,placeOf} from './nest-ladder.js?v=ca65081a857e';
-import * as view from './nest-view.js?v=ca65081a857e';
-import {icon} from './nest-view.js?v=ca65081a857e';
+import {gameDate} from './clock.js?v=d605212ce3fa';
+import {photoURL,releasePhoto} from './photo-export.js?v=d605212ce3fa';
+import {painted} from './nest-loading.js?v=d605212ce3fa';
+import {items,levels,nestPay} from './nest-data.js?v=d605212ce3fa';
+import {inLot,lotOf} from './nest-rules.js?v=d605212ce3fa';
+import {isVip,jobOfDay,judge,newJobs} from './nest-orders.js?v=d605212ce3fa';
+import {isPrize,ladder,ladders,mayBuy,placeOf} from './nest-ladder.js?v=d605212ce3fa';
+import * as view from './nest-view.js?v=d605212ce3fa';
+import {icon} from './nest-view.js?v=d605212ce3fa';
 
 export function nestSheets(app){
  const {ui,user,tone,toast,onBack,box,find,free,vip,seen,keep,adopt,count,spend,bar,dock,layout,drawer,setMode,drop,pick,visitor}=app;

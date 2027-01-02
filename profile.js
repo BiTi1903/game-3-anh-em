@@ -1,23 +1,23 @@
-import {welcomeFilm,firstFilm} from './welcome-film.js?v=ca65081a857e';
-import {filmShown} from './film-asset.js?v=ca65081a857e';
-import {remember,remembered,forget,recalled} from './remember.js?v=ca65081a857e';
-import {mergeProgress,mergePartial,rescueCopies} from './save-merge.js?v=ca65081a857e';
-import {beforeLeaving,claimTab} from './one-tab.js?v=ca65081a857e';
-import {followServer,serverNow} from './clock.js?v=ca65081a857e';
-import {site,loadSettings,configRev,followConfig} from './site.js?v=ca65081a857e';
+import {welcomeFilm,firstFilm} from './welcome-film.js?v=d605212ce3fa';
+import {filmShown} from './film-asset.js?v=d605212ce3fa';
+import {remember,remembered,forget,recalled} from './remember.js?v=d605212ce3fa';
+import {mergeProgress,mergePartial,rescueCopies} from './save-merge.js?v=d605212ce3fa';
+import {beforeLeaving,claimTab} from './one-tab.js?v=d605212ce3fa';
+import {followServer,serverNow} from './clock.js?v=d605212ce3fa';
+import {site,loadSettings,configRev,followConfig} from './site.js?v=d605212ce3fa';
 function mergeBattle(user,receipt,rev){
  if(!receipt||receipt.base!==rev||receipt.rev!==rev+1)return false;
  for(const k of ['xp','coins','gems','rounds','kills','wins','duelWins'])user[k]=(user[k]||0)+(receipt.delta[k]||0);
  return true
 }
-import {progressSender} from './activity.js?v=ca65081a857e';
-import {deviceFields} from './preferences.js?v=ca65081a857e';
-import {formerSettings,openSave,packSave,settingFields} from './account-settings.js?v=ca65081a857e';
-import {installButton,bindInstall,offerInstall} from './mobile.js?v=ca65081a857e';
-import {symbol} from './symbols.js?v=ca65081a857e';
+import {progressSender} from './activity.js?v=d605212ce3fa';
+import {deviceFields} from './preferences.js?v=d605212ce3fa';
+import {formerSettings,openSave,packSave,settingFields} from './account-settings.js?v=d605212ce3fa';
+import {installButton,bindInstall,offerInstall} from './mobile.js?v=d605212ce3fa';
+import {symbol} from './symbols.js?v=d605212ce3fa';
 // Rides along with the sign-in code, so the first screen loads no extra file.
-export {dismissOutside} from './dismiss.js?v=ca65081a857e';
-const loadPlayer=()=>import('./player.js?v=ca65081a857e');
+export {dismissOutside} from './dismiss.js?v=d605212ce3fa';
+const loadPlayer=()=>import('./player.js?v=d605212ce3fa');
 let styles;
 export function loadStyles(){
  const pack=document.querySelector('link[data-game]');
@@ -31,7 +31,7 @@ export function loadStyles(){
  })
 }
 async function creator(){
- const [module]=await Promise.all([import('./creator.js?v=ca65081a857e'),loadStyles()]);
+ const [module]=await Promise.all([import('./creator.js?v=d605212ce3fa'),loadStyles()]);
  return module
 }
 function welcome(root){
@@ -49,7 +49,7 @@ function fetchAhead(){
  if(ahead||!pack||navigator.connection?.saveData)return;
  const version=pack.dataset.game.split('?')[1];
  ahead=[pack.dataset.game,...pack.dataset.lobby.split(' ').map(file=>file+'?'+version),
-  ...['art/lobby-sky.webp','art/lobby-terrace.webp','art/stickers.webp','art/titan.woff2','art/nest-house.webp','app/bastion.webp','art/sound/ui.bin']];
+  ...['art/lobby-sky.webp',matchMedia('(orientation:portrait)').matches?'art/lobby-terrace-tall.webp':'art/lobby-terrace.webp','art/stickers.webp','art/titan.woff2','art/lobby-isle-mystery.webp','art/lobby-isle-nest.webp','art/lobby-isle-guard.webp','art/nest-house.webp','art/sound/ui.bin']];
  const next=()=>{
   const file=ahead.shift();
   if(file)fetch(file,{priority:'low'}).then(r=>r.arrayBuffer()).then(next,()=>{})
@@ -160,7 +160,7 @@ export function resume(showForm=()=>{}){
   let tone=()=>{};const say=(...words)=>tone(...words);
   function reveal(){
    root.hidden=false;showForm();
-   if(!sounds){sounds=true;import('./sound.js?v=ca65081a857e').then(({soundscape})=>{({tone}=soundscape({sound:true}))}).catch(()=>{})}
+   if(!sounds){sounds=true;import('./sound.js?v=d605212ce3fa').then(({soundscape})=>{({tone}=soundscape({sound:true}))}).catch(()=>{})}
   }
   if(offline){
    offerInstall();
@@ -224,7 +224,7 @@ export function resume(showForm=()=>{}){
    if(start){
     welcome($('.pair'));bindInstall(root);setTimeout(fetchAhead,600);
     if(filmShown)$('#watchFilm').onclick=()=>{if(!busy)welcomeFilm(warn)}
-   }else Promise.all([import('./doll.js?v=ca65081a857e'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
+   }else Promise.all([import('./doll.js?v=d605212ce3fa'),loadPlayer()]).then(([{portrait3d},{player}])=>{if($('canvas'))portrait3d($('canvas'),draft?.hero||0,draft?.look||player().look)}).catch(()=>{});
    async function edit(){
     if(busy)return;
     busy=true;
@@ -590,6 +590,6 @@ export function playerCloud({user,toast,panel,act,canSync=()=>true,refreshed=()=
 }
 
 async function recovery(api,account){
- const [{openRecovery}]=await Promise.all([import('./recovery.js?v=ca65081a857e'),loadStyles()]);
+ const [{openRecovery}]=await Promise.all([import('./recovery.js?v=d605212ce3fa'),loadStyles()]);
  openRecovery(api,account)
 }

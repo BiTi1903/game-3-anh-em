@@ -1,7 +1,7 @@
-import * as T from './three.module.min.js?v=ca65081a857e';
-import {kit} from './nest-kit.js?v=ca65081a857e';
-import {bone,flesh} from './nest-flesh.js?v=ca65081a857e';
-import {spine} from './nest-whale.js?v=ca65081a857e';
+import * as T from './three.module.min.js?v=d605212ce3fa';
+import {kit} from './nest-kit.js?v=d605212ce3fa';
+import {bone,flesh} from './nest-flesh.js?v=d605212ce3fa';
+import {spine} from './nest-whale.js?v=d605212ce3fa';
 // The golden dragon of the day. It is modelled stretched out straight, nose to +z: z from
 // 0 to -22 is the body, everything in front of z=0 is the head and stays stiff. Head, jaw
 // and legs are bodies without a seam, mane, crest, beard and plume are locks of hair that

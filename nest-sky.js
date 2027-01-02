@@ -1,20 +1,20 @@
-import * as T from './three.module.min.js?v=ca65081a857e';
-import {hours,lamps,outside,surroundings} from './nest-paint.js?v=ca65081a857e';
-import {glare} from './nest-motion.js?v=ca65081a857e';
-import {kit} from './nest-kit.js?v=ca65081a857e';
-import {items} from './nest-data.js?v=ca65081a857e';
-import {cell,storey} from './nest-rules.js?v=ca65081a857e';
-import {serverNow} from './clock.js?v=ca65081a857e';
-import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=ca65081a857e';
-import {halfTime,timedBy} from './nest-flyway.js?v=ca65081a857e';
-import {orbs} from './nest-orbs.js?v=ca65081a857e';
-import {signOn,signTour,spread} from './nest-signs.js?v=ca65081a857e';
-import {cloudField} from './nest-clouds.js?v=ca65081a857e';
-import {beasts} from './nest-beasts.js?v=ca65081a857e';
-import {river} from './nest-river.js?v=ca65081a857e';
-import {marvels} from './nest-marvels.js?v=ca65081a857e';
-import {veil} from './nest-veil.js?v=ca65081a857e';
-import {isDark} from './nest-dusk.js?v=ca65081a857e';
+import * as T from './three.module.min.js?v=d605212ce3fa';
+import {hours,lamps,outside,surroundings} from './nest-paint.js?v=d605212ce3fa';
+import {glare} from './nest-motion.js?v=d605212ce3fa';
+import {kit} from './nest-kit.js?v=d605212ce3fa';
+import {items} from './nest-data.js?v=d605212ce3fa';
+import {cell,storey} from './nest-rules.js?v=d605212ce3fa';
+import {serverNow} from './clock.js?v=d605212ce3fa';
+import {airNow,courseOf,flightAt,openSky,partOf} from './nest-weather.js?v=d605212ce3fa';
+import {halfTime,timedBy} from './nest-flyway.js?v=d605212ce3fa';
+import {orbs} from './nest-orbs.js?v=d605212ce3fa';
+import {signOn,signTour,spread} from './nest-signs.js?v=d605212ce3fa';
+import {cloudField} from './nest-clouds.js?v=d605212ce3fa';
+import {beasts} from './nest-beasts.js?v=d605212ce3fa';
+import {river} from './nest-river.js?v=d605212ce3fa';
+import {marvels} from './nest-marvels.js?v=d605212ce3fa';
+import {veil} from './nest-veil.js?v=d605212ce3fa';
+import {isDark} from './nest-dusk.js?v=d605212ce3fa';
 // Sun, moon, clouds, rain, snow and fog around a home. nest-weather.js says
 // what the sky is like; this file turns it into light and draws what falls.
 const mix=(a,b,u)=>a+(b-a)*u,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),soft=u=>u*u*(3-2*u);
@@ -197,9 +197,9 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
   for(let i=0;i<13;i++)clouds.add(new T.Mesh(puff[i%3],puffMat))
  }else field=cloudField({group,low});
  // ---- Sun, moon and stars, rainbow, lightning ------------------------------------
- let bow=null,spark=null;const bodies=orbs({group,low,cpu,renderer}),land=()=>[{x:0,w:lot().w,d:lot().d,dry},...isles],fauna=beasts({group,low,cpu,camera,homes:land,say:what=>say?.(what)});
+ let bow=null,spark=null;const bodies=orbs({group,low,cpu,renderer}),land=()=>[{x:0,w:lot().w,d:lot().d,dry},...isles],models=!cpu&&!renderer.isUnity&&!!globalThis.DecompressionStream,fauna=beasts({group,low,cpu,models,camera,homes:land,say:what=>say?.(what)});
  // What stands and runs far behind the homes, measured from the home that all share.
- const zodiac=signTour(),mark=()=>timedBy(people()).x,stream=river({group,low,cpu,camera,homes:land,anchor:mark}),yonder=marvels({group,low,cpu,camera,homes:land,anchor:mark});
+ const zodiac=signTour(),mark=()=>timedBy(people()).x,stream=river({group,low,cpu,models,camera,homes:land,anchor:mark}),yonder=marvels({group,low,cpu,models,camera,homes:land,anchor:mark});
  let passed=null,watched=0,timed=null;const rnd=(n=>()=>(n=n*16807%2147483647)/2147483647)(77);
  const plain=o=>({transparent:true,depthWrite:false,fog:false,toneMapped:false,...o});
  {

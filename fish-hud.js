@@ -1,17 +1,17 @@
 // What lies over the water: purity, the clam, the food buttons, the hint line and what is unlocked.
-import {tankPlan} from './reef-numbers.js?v=ca65081a857e';
-import {serverNow} from './clock.js?v=ca65081a857e';
-import {amount,giftIcon,withIcons} from './resources.js?v=ca65081a857e';
-import {money} from './format.js?v=ca65081a857e';
-import {dishes,fishTasks,foodProgress,foodStock,stockOf,taskReady} from './fish-food.js?v=ca65081a857e';
-import {lockTool,reefHints,reefNeeds,tankStep} from './play-guide.js?v=ca65081a857e';
-import {fishAction} from './world.js?v=ca65081a857e';
-import {biomes,clearEnough,dividends,filtration,furniture,glassPatches,hunger,pollution,reefMilestones,schoolStatus,wait} from './aquarium.js?v=ca65081a857e';
-import {rewardTap} from './scene-ui.js?v=ca65081a857e';
-import {homeGoal} from './home-goal.js?v=ca65081a857e';
-import {petName} from './garden-guide.js?v=ca65081a857e';
-import {petNames} from './pet-names.js?v=ca65081a857e';
-import {dishMark,feedType,left,longTime,meterLevel} from './fish-words.js?v=ca65081a857e';
+import {tankPlan} from './reef-numbers.js?v=d605212ce3fa';
+import {serverNow} from './clock.js?v=d605212ce3fa';
+import {amount,giftIcon,withIcons} from './resources.js?v=d605212ce3fa';
+import {money} from './format.js?v=d605212ce3fa';
+import {dishes,fishTasks,foodProgress,foodStock,stockOf,taskReady} from './fish-food.js?v=d605212ce3fa';
+import {lockTool,reefHints,reefNeeds,tankStep} from './play-guide.js?v=d605212ce3fa';
+import {fishAction} from './world.js?v=d605212ce3fa';
+import {biomes,clearEnough,dividends,filtration,furniture,glassPatches,hunger,pollution,reefMilestones,schoolStatus,wait} from './aquarium.js?v=d605212ce3fa';
+import {rewardTap} from './scene-ui.js?v=d605212ce3fa';
+import {homeGoal} from './home-goal.js?v=d605212ce3fa';
+import {petName} from './garden-guide.js?v=d605212ce3fa';
+import {petNames} from './pet-names.js?v=d605212ce3fa';
+import {dishMark,feedType,left,longTime,meterLevel} from './fish-words.js?v=d605212ce3fa';
 
 export function fishHud(app){
  const {ui,user,$,canvas,save,tone,tank,book,spot,canServe,anyFood,writeAmount,write,display,coach,view,levelLock}=app;

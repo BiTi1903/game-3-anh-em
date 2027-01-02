@@ -1,7 +1,7 @@
-import * as T from './three.module.min.js?v=ca65081a857e';
-import {kit} from './nest-kit.js?v=ca65081a857e';
-import {bone,flesh} from './nest-flesh.js?v=ca65081a857e';
-import {auraF,gasBox,gasDone,ghostly,glowing,ribbonF,ribbons,signs,skinF,spread,tones,twice} from './nest-nebula.js?v=ca65081a857e';
+import * as T from './three.module.min.js?v=d605212ce3fa';
+import {kit} from './nest-kit.js?v=d605212ce3fa';
+import {bone,flesh} from './nest-flesh.js?v=d605212ce3fa';
+import {auraF,gasBox,gasDone,ghostly,glowing,ribbonF,ribbons,signs,skinF,spread,tones,twice} from './nest-nebula.js?v=d605212ce3fa';
 // The galaxy whale and her calves, made of night sky. They are modelled stretched out
 // straight, nose to +z, and bent along their way by the graphics chip.
 const tau=Math.PI*2;
@@ -12,7 +12,11 @@ export function spine(frames,count,[front,back],line,scale,roll=0){
  const step=(front+back)/(count-1),c=Math.cos(roll),s=Math.sin(roll);
  for(let i=0;i<count;i++){
   const d=i*step*scale;line(d-.3*scale,p);line(d+.3*scale,q);z.copy(p).sub(q).normalize();line(d,p);
-  y.set(0,1,0);x.crossVectors(y,z).normalize();y.crossVectors(z,x);if(roll){q.copy(x);x.multiplyScalar(c).addScaledVector(y,s);y.multiplyScalar(c).addScaledVector(q,-s)}
+  // At a stop use the last tangent. A vertical dive needs a sideways axis too.
+  if(z.lengthSq()<1e-10){if(i)z.fromArray(frames,i*12-3);else z.set(0,0,1)}
+  y.set(0,1,0);x.crossVectors(y,z);
+  if(x.lengthSq()<1e-10)x.set(1,0,0).addScaledVector(z,-z.x);
+  x.normalize();y.crossVectors(z,x);if(roll){q.copy(x);x.multiplyScalar(c).addScaledVector(y,s);y.multiplyScalar(c).addScaledVector(q,-s)}
   p.toArray(frames,i*12);x.toArray(frames,i*12+3);y.toArray(frames,i*12+6);z.toArray(frames,i*12+9)
  }
  return step

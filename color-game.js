@@ -1,7 +1,7 @@
-import {numbers} from './numbers.js?v=ca65081a857e';
-import {colorReward} from './battle-rewards.js?v=ca65081a857e';
-import {money,decimal,seconds} from './format.js?v=ca65081a857e';
-import {ic,wayOut} from './art.js?v=ca65081a857e';
+import {numbers} from './numbers.js?v=d605212ce3fa';
+import {colorReward} from './battle-rewards.js?v=d605212ce3fa';
+import {money,decimal,seconds} from './format.js?v=d605212ce3fa';
+import {ic,wayOut} from './art.js?v=d605212ce3fa';
 
 const rule=numbers('games.color',{area:'games',title:'Tìm màu'},{
  first:[13,'Thời gian gốc của 9 màn đầu',{time:'s',min:1,step:.1,max:600}],step:[.8,'Mỗi màn đầu bớt',{time:'s',step:.01,max:60}],

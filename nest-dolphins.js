@@ -1,9 +1,10 @@
-import * as T from './three.module.min.js?v=ca65081a857e';
-import {kit} from './nest-kit.js?v=ca65081a857e';
-import {bone,flesh} from './nest-flesh.js?v=ca65081a857e';
-import {auraF,gasBox,gasDone,ghostly,glowing,ribbonF,ribbons,signs,skinF,spread,tones,twice} from './nest-nebula.js?v=ca65081a857e';
-import {chance,courseOf} from './nest-weather.js?v=ca65081a857e';
-import {aside,flyway} from './nest-flyway.js?v=ca65081a857e';
+import * as T from './three.module.min.js?v=d605212ce3fa';
+import {kit} from './nest-kit.js?v=d605212ce3fa';
+import {bone,flesh} from './nest-flesh.js?v=d605212ce3fa';
+import {auraF,gasBox,gasDone,ghostly,glowing,ribbonF,ribbons,signs,skinF,spread,tones,twice} from './nest-nebula.js?v=d605212ce3fa';
+import {chance,courseOf} from './nest-weather.js?v=d605212ce3fa';
+import {aside,flyway} from './nest-flyway.js?v=d605212ce3fa';
+import {pack} from './beast-pack.js?v=d605212ce3fa';
 // Pink dolphins of the galaxy. They pass the homes in long leaps, one after another, and
 // now and then one of them rolls in the air. Where they are follows from the clock that
 // everybody shares. Nose to +z, about four units long.
@@ -70,11 +71,16 @@ function plain(){
  return k.finish(false).solid
 }
 // add(object, order), within(place, radius): is it in the picture. All as in nest-marvels.js.
-export function dolphins({low,cpu,time,day,add,within}){
- const n=cpu?3:low?4:6,gas=cpu?null:gasBox(low),px={value:700},kinds=[],calves=[];let sparks=null,way=null,key='',round=0,along=0,known=false,shown=false;
+export function dolphins({low,cpu,models=false,camera=null,time,day,add,within}){
+ const n=cpu?3:low?4:6,own=models?pack({low,names:['dolphin']}):null,gas=cpu||own?null:gasBox(low),px={value:700},kinds=[],calves=[];let sparks=null,way=null,key='',round=0,along=0,known=false,shown=false;
  const p=new T.Vector3(),q=new T.Vector3(),w=new T.Vector3(),x=new T.Vector3(),y=new T.Vector3(),z=new T.Vector3(),up=new T.Vector3(0,1,0),M=new T.Matrix4(),g3=new T.Vector3();
  function* make(){
   if(cpu){const g=plain();for(let i=0;i<n;i++)calves.push(add(new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})),0));return}
+  if(own)add(own,0);else yield* drawn();
+  const m=low?36:84,g=new T.BufferGeometry();for(const [name,s] of [['position',3],['grain',4]])g.setAttribute(name,new T.BufferAttribute(new Float32Array(m*s),s).setUsage(T.DynamicDrawUsage));
+  sparks=add(new T.Points(g,new T.ShaderMaterial({...glowing,vertexShader:sparkV,fragmentShader:sparkF,uniforms:{uPx:px,uDay:day}})),2);sparks.frustumCulled=false
+ }
+ function* drawn(){
   const uniforms={uTime:time,uDay:day,uGas:{value:gas},uTone:tones([[.52,.16,.44],[1,.46,.76],[.80,.50,1],[1,.86,.96]]),uSign:signs(star),uSwirl:{value:new T.Vector2(-.45,.05)},uEye:{value:new T.Vector3(eye[2],eye[1],eye[3])},uFace:{value:[new T.Vector2(1.84,-.13),new T.Vector2(1.17,-.117),new T.Vector2(0,-9)]}};
   const defines={SIGNS:star.length,SPAN:'1.',FACE:1,BELLY:'.30',CHEEK:'vec2(-.58,-1.02)'};if(!low)defines.FINE=1;
   const solid=new T.ShaderMaterial({defines,side:T.DoubleSide,fog:false,toneMapped:false,vertexShader:bodyV,fragmentShader:skinF,uniforms});
@@ -83,8 +89,6 @@ export function dolphins({low,cpu,time,day,add,within}){
   born(near,solid,0);born(twice(again),ghostly(solid),0);
   born(shape(low,true),new T.ShaderMaterial({...glowing,side:T.BackSide,defines:{AURA:'.13'},vertexShader:bodyV,fragmentShader:auraF,uniforms}),1).userData.aura=true;
   born(veils(low),new T.ShaderMaterial({...glowing,defines:{LATE:'.3'},vertexShader:veilV,fragmentShader:ribbonF,uniforms}),2).userData.aura=true;
-  const m=low?36:84,g=new T.BufferGeometry();for(const [name,s] of [['position',3],['grain',4]])g.setAttribute(name,new T.BufferAttribute(new Float32Array(m*s),s).setUsage(T.DynamicDrawUsage));
-  sparks=add(new T.Points(g,new T.ShaderMaterial({...glowing,vertexShader:sparkV,fragmentShader:sparkF,uniforms:{uPx:px,uDay:day}})),2);sparks.frustumCulled=false
  }
  // How far behind the first, how far to the side and how large number i is.
  const seat=i=>({lag:i*4.3+1.1*((i*7)%3),off:(i%2?1:-1)*(1.3+.8*(i%3)),size:(i===n-1||i===2?.72:1)*(low?1.25:1.3),lift:.5*((i*5)%3)});
@@ -94,7 +98,7 @@ export function dolphins({low,cpu,time,day,add,within}){
   make,
   // homes, from: the land and where it is measured from. secs: the clock. show: 0 to 1.
   update({homes,from,secs,show,scale}){
-   for(const m of [...kinds,...calves]){m.visible=false;if(m.count!==undefined)m.count=0}if(sparks)sparks.visible=false;known=shown=false;
+   for(const m of [...kinds,...calves]){m.visible=false;if(m.count!==undefined)m.count=0}own?.clear();if(sparks)sparks.visible=false;known=shown=false;
    const all=secs*pace/lap;round=Math.floor(all);along=(all-round)*lap-lap/2;if(show<.02||cpu&&round%every)return;known=true;
    const name=homes.map(h=>[h.x,h.w,h.deep??h.d,h.fore||0].map(v=>v.toFixed(1))).join('|')+from.toFixed(1)+'/'+round;
    // Never in front: there they would come right before the usual view.
@@ -107,9 +111,15 @@ export function dolphins({low,cpu,time,day,add,within}){
     const leap=(a+o.lag*.35)/hop,k=Math.floor(leap),turn=.18*Math.sin(secs*1.3+i)+(chance(k*13+i*7+round*31)<.2?soft(clamp((leap-k)*1.6-.2))*tau:0);
     g3.copy(x);x.multiplyScalar(Math.cos(turn)).addScaledVector(y,Math.sin(turn));y.multiplyScalar(Math.cos(turn)).addScaledVector(g3,-Math.sin(turn));M.makeBasis(x,y,z).scale(g3.setScalar(o.size)).setPosition(p);
     shown=true;
+    if(own){
+     // The body follows the arc of the leap, and a beat runs through it down to the flukes.
+     const t=secs%3600*(5.2+.5*(i%3))+i*1.9,line=(d,out)=>{at(a+1.1*o.size-d,o,out);const e=1.1-d/o.size,f=clamp((.7-e)/2.6);out.y+=(Math.sin(t-f*2.3)*.42*f*f+.05*Math.sin(t+1.2)*(1-f))*o.size;return out};
+     const lift=.34*Math.sin(t*.5+.6);own.swim('dolphin',line,o.size,{roll:turn,shown:alpha,who:i/n,day:day.value,turned:l=>[l?-lift:lift,0]});continue
+    }
     if(cpu){const c=calves[i];c.visible=true;c.position.copy(p);c.quaternion.setFromRotationMatrix(M.makeBasis(x,y,z));c.scale.setScalar(o.size*Math.max(.05,alpha));continue}
     for(const m of [alpha>.995?kinds[0]:kinds[1],kinds[2],kinds[3]]){m.setMatrixAt(m.count,M);m.beast.setXYZW(m.count++,i*1.9,5.2+.5*(i%3),alpha,i/n)}
    }
+   own?.show(camera,scale,secs);if(own)own.visible=true;
    for(const m of kinds){m.visible=m.count>0;if(m.visible)m.instanceMatrix.needsUpdate=m.beast.needsUpdate=true}
    if(!shown||cpu)return;
    // Stardust stays behind along the leaps. Each grain is a function of the clock.
@@ -129,6 +139,7 @@ export function dolphins({low,cpu,time,day,add,within}){
    aside(way,mid+(tall?5:7),from,w).addScaledVector(w,tall?28:20);way.place(mid,to);to.y+=.6;from.y=to.y+2.2;return (92-along)/pace
   },
   moved(){key=''},
-  end(){if(gas)gasDone()}
+  load:()=>own?.ready(),
+  end(){if(gas)gasDone();own?.end()}
  }
 }

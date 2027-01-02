@@ -1,11 +1,11 @@
-import {glassWall,isStair,levelForFloor,levelForStorey,items,openings,rideSpeed} from './nest-data.js?v=ca65081a857e';
-import {isRow,join} from './nest-rows.js?v=ca65081a857e';
-import {beyond,holds,inside,isDrape,keepOn,outside,placesOf,under} from './nest-tops.js?v=ca65081a857e';
-import {kindAt,storePieces,sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey,stairCells,stairStep,shortFloor} from './nest-rules.js?v=ca65081a857e';
-import {walkways} from './nest-walk.js?v=ca65081a857e';
-import {canSwim,seamless} from './nest-basins.js?v=ca65081a857e';
-import {overgrown} from './nest-ways.js?v=ca65081a857e';
-import {fits,frontAt,frontSeat} from './nest-fronts.js?v=ca65081a857e';
+import {glassWall,isStair,levelForFloor,levelForStorey,items,openings,rideSpeed} from './nest-data.js?v=d605212ce3fa';
+import {isRow,join} from './nest-rows.js?v=d605212ce3fa';
+import {beyond,holds,inside,isDrape,keepOn,outside,placesOf,under} from './nest-tops.js?v=d605212ce3fa';
+import {kindAt,storePieces,sidesOf,addItem,setWall,setTile,cell,edge,inLot,footprint,covers,carried,groundAt,holesOf,roomsOf,lotOf,between,thick,wallHigh,storey,stairCells,stairStep,shortFloor} from './nest-rules.js?v=d605212ce3fa';
+import {walkways} from './nest-walk.js?v=d605212ce3fa';
+import {canSwim,seamless} from './nest-basins.js?v=d605212ce3fa';
+import {overgrown} from './nest-ways.js?v=d605212ce3fa';
+import {fits,frontAt,frontSeat} from './nest-fronts.js?v=d605212ce3fa';
 // The hands of the builder: where a piece settles when it is let go, and what a
 // drag over the ground builds or takes away. No drawing here.
 export const step=.25;
