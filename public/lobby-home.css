@@ -109,8 +109,7 @@
 /* Tổ Ấm, small, in the space beside the player. */
 #lobby #nest{position:relative;display:block;grid-column:1;grid-row:4;align-self:start;justify-self:start;width:var(--nest);padding:0;background:none;border:0;box-shadow:none;z-index:2}
 #lobby #nest[hidden]{display:none}
-/* The picture has a clear rim, so it is drawn larger than its button. */
-#nest img{display:block;width:100%;height:auto;scale:1.22;transform-origin:50% 100%;pointer-events:none;transition:translate .28s var(--out)}
+#nest img{display:block;width:100%;height:auto;pointer-events:none;transition:translate .28s var(--out)}
 #nest .gateSign{position:relative;display:block;width:max-content;margin:-14% 50% 0;translate:-50% 0;padding:3px 8px 4px;border-radius:12px;background:#fffbea;color:var(--ui-text);font:750 clamp(12.5px,calc(var(--nest) * .12),17px)/1.2 Nunito;white-space:nowrap}
 
 /* Dock */
@@ -156,7 +155,7 @@
 @media(orientation:landscape){
  #lobby{
   --bar:clamp(44px,8.4dvh,64px);--slot:clamp(54px,min(6.2vw,15dvh),92px);--cta:clamp(44px,9dvh,68px);
-  --isle:min(24vw,43dvh,390px);--house:min(16vw,29dvh,240px);--nest:min(14vw,25dvh,218px);--plate-h:clamp(46px,8.4dvh,66px);--dock-h:calc(var(--slot) * .86 + 14px);
+  --isle:min(24vw,43dvh,390px);--house:min(16vw,29dvh,240px);--nest:min(15.5vw,28dvh,232px);--plate-h:clamp(46px,8.4dvh,66px);--dock-h:calc(var(--slot) * .86 + 14px);
   --dock-w:calc(5 * var(--slot) + 8px);--aside:calc((100vw - 2 * var(--side) - 2 * var(--gap)) / 3);
   grid-template:"top top top" auto "social stage chat" auto ". stage ." minmax(0,1fr) "dock stage play" auto/minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)
  }
@@ -214,7 +213,7 @@
  #greenhouse .gateSign{max-width:none;white-space:nowrap}
 }
 @media(orientation:landscape) and (max-width:900px),(orientation:landscape) and (max-height:469px){
- #lobby{--isle:min(23vw,38dvh);--house:min(16vw,24dvh);--nest:min(14vw,23dvh)}
+ #lobby{--isle:min(23vw,38dvh);--house:min(16vw,24dvh);--nest:var(--house)}
  #lobby #isles{align-self:end;margin:0 0 calc(var(--dock-h) + var(--gap) + 4px)}
  #greenhouse :is(small,b){display:none}
  #greenhouse em{display:block}
@@ -237,7 +236,7 @@
 @media(orientation:portrait){
  #lobby{
   --bar:clamp(44px,5.9dvh,60px);--cta:clamp(48px,7.4dvh,70px);--slot:min(calc((100vw - 2 * var(--side) - 12px) / 5),104px);
-  --isle:min(30vw,16dvh,220px);--house:var(--isle);--nest:var(--isle);--plate-h:clamp(44px,6dvh,60px);
+  --isle:min(32vw,17.5dvh,240px);--house:var(--isle);--nest:var(--isle);--plate-h:clamp(44px,6dvh,60px);
   --side:max(8px,var(--safe-l),var(--safe-r));
   grid-template:"top top top" auto "social . chat" auto "isles fame gate" calc(var(--isle) + 12px) "stage stage stage" minmax(0,1fr) "play play play" auto "dock dock dock" auto/minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
   row-gap:var(--gap);background-position:84% top
@@ -258,7 +257,6 @@
  #lobby #stage{margin-top:calc(-1 * var(--gap))}
  #lobby :is(#isles,#greenhouse,#nest){grid-row:3;justify-self:center;align-self:center}
  #lobby #nest{grid-column:2}
- #nest img{scale:1.14}
  #lobby :is(#isles .placeName,#greenhouse .gateSign,#nest .gateSign){padding:3px 5px;font-size:clamp(12px,3.5vw,17px);letter-spacing:-.02em}
  #greenhouse :is(small,b){display:none}
  #greenhouse em{display:block}
