@@ -2,7 +2,7 @@
 
 Điểm vào của game, màn sảnh, cửa sổ chung, Cài đặt, phim mở đầu và cài lên điện thoại.
 
-Đối chiếu tới commit `325009b`.
+Đối chiếu tới commit `7a8c224`.
 
 ## Luồng chính
 - Lớp trời ở màn tải dùng hai ảnh trong suốt `app/zodiac.svg` và `app/north-star.svg`. Nền Android khi WebView chưa sẵn sàng do ứng dụng vẽ riêng.
@@ -37,7 +37,7 @@
 - Chọn trò cuộn bằng chính `#modal`, không phải `.body`. Màn ngang thấp có cột nhóm `.shelfNav`, `shelfNav()` trong `game-menu.js` đánh dấu nhóm đang xem và hiện mũi tên khi còn trò bên dưới. Cột chỉ có khi mở từ ba nhóm trở lên.
 - Tên ba đảo chỉ khai ở `places.js`.
 - Kiểm tra `closed(key)` và `locked(key)` trước khi mở mục, cả khi đi từ lời mời hoặc mục tiêu.
-- Cảnh sảnh là ảnh tĩnh: trời `lobby-sky.webp`, quảng trường `lobby-terrace.webp` (màn ngang) và `lobby-terrace-tall.webp` (màn dọc), ba đảo `lobby-isle-*.webp`. Mẫu 3D nặn bằng `scripts/kit/lobby.py`, chụp bằng `node scripts/lobby-stills.mjs /tmp/kit`. Trong `#base`, `--m` là một mét của nhân vật, `--wide` và `--low` phải khớp `views` trong `lobby-stills.mjs`, nếu không ngôi sao giữa sân lệch khỏi chân nhân vật.
+- Cảnh sảnh là ảnh tĩnh: trời `lobby-sky.webp`, quảng trường `lobby-terrace.webp` (màn ngang) và `lobby-terrace-tall.webp` (màn dọc), ba đảo `lobby-isle-*.webp`. Trời và quảng trường nặn bằng `scripts/kit/lobby.py`, chụp bằng `node scripts/lobby-stills.mjs /tmp/kit`. Ba đảo vẽ thẳng bằng `python3 scripts/kit/doors.py [mystery nest guard]` (thêm `DRAFT=1 OUT=/tmp/thu` để xem nháp). Ba ảnh đều vuông 640 và đầy sát mép, nên không phóng thêm bằng CSS. Trong `#base`, `--m` là một mét của nhân vật, `--wide` và `--low` phải khớp `views` trong `lobby-stills.mjs`, nếu không ngôi sao giữa sân lệch khỏi chân nhân vật.
 - Không chạy lại `lobby_isles.py terrace` hay `lobby_sky.py day`, hai lệnh đó vẽ cảnh đồng cỏ cũ đè lên ảnh mới.
 - Bố cục sảnh nằm hết trong `lobby-home.css`. Phải xem ở 320×568, 568×320, 844×390 và máy tính.
 - Màn đăng nhập phải nhẹ: không được kéo theo Three.js hay mã trò chơi.
@@ -88,11 +88,13 @@
 | `public/tour.js` | Sổ khám phá | `tour` `discover` |
 | `public/welcome-film.js` | Phim mở đầu | `firstFilm` `welcomeFilm` |
 | `public/welcome.css` | Đăng nhập, đăng ký |  |
-| `scripts/kit/lobby.py` ~600 | Blender: nặn quảng trường, phố hải đăng, thuyền, mây và ba đảo bay của sảnh |  |
+| `scripts/kit/doors.py` ~900 | Blender: vẽ Đảo Kỳ Bí, Tổ Ấm và Vườn Hộ Vệ ở sảnh |  |
+| `scripts/kit/lobby.py` ~400 | Blender: nặn quảng trường, phố hải đăng, thuyền và mây của sảnh |  |
+| `scripts/kit/studio.py` | Blender: vật liệu, đèn và máy chụp cho `doors.py` |  |
 | `scripts/loading_island.py` | Ảnh tải cũ, giữ tham khảo |  |
 | `scripts/lobby_isles.py` ~1200 | Blender: cảnh sảnh |  |
 | `scripts/lobby_sky.py` | Vẽ trời |  |
-| `scripts/lobby-stills.mjs` | Chụp mẫu `.kit` thành ảnh trời, quảng trường ngang và dọc, ba đảo của sảnh |  |
+| `scripts/lobby-stills.mjs` | Chụp mẫu `.kit` thành ảnh trời, quảng trường ngang và dọc của sảnh |  |
 | `scripts/welcome-art.mjs` | Vẽ ba bạn nhỏ ở màn đăng nhập bằng mẫu nhân vật trong game |  |
 | `scripts/check-welcome-film.mjs` ~500 | Trình duyệt: phim mở đầu |  |
 | `tests/discoveries.test.mjs` | Sổ khám phá |  |
