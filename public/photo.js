@@ -1,5 +1,6 @@
 import {photoURL,releasePhoto} from './photo-export.js';
 import {fashionScene,sceneImage} from './fashion-scenes.js';
+import {hallBehind,hallFrame,hallOn,hallShot} from './hall-stage.js';
 import {present} from './frame-meter.js';
 import {frameBudget} from './frame-budget.js';
 import {hold,portraitMotion} from './photo-hold.js';
@@ -32,13 +33,15 @@ function plainBackdrop(c,bg){
  c.fillStyle='#fff7dc';c.beginPath();c.ellipse(450,892,405,92,0,0,pi*2);c.fill();
  c.fillStyle='#ffffff';c.beginPath();c.ellipse(450,870,405,94,0,0,pi*2);c.fill();
 }
-function backdrop(canvas,bg,label,displayName,image){
+// `image`: the picture of a hall, a print of the 3D hall (`whole`), or true when the live one shows through.
+function backdrop(canvas,bg,label,displayName,image,whole){
  const c=canvas.getContext('2d');
- c.save();c.scale(canvas.width/900,canvas.height/1125);
+ c.clearRect(0,0,canvas.width,canvas.height);c.save();c.scale(canvas.width/900,canvas.height/1125);
  if(image){
-  // Fill the 4:5 print with the same centre crop used in the preview.
   c.imageSmoothingQuality='high';
-  c.drawImage(image,-112.5,0,1125,1125);
+  if(whole)c.drawImage(image,0,0,900,1125);
+  // The platform of the picture lies under the feet, as large as in the live hall.
+  else if(image!==true)c.drawImage(image,-450,-362,1800,1800);
   const shade=c.createLinearGradient(0,0,0,1125);
   shade.addColorStop(0,'#181139cf');shade.addColorStop(.18,'#18113900');
   shade.addColorStop(.78,'#18113900');shade.addColorStop(1,'#181139de');
@@ -139,7 +142,10 @@ function portrait(canvas,hero,look){
  function scale(k){zoom=k;project()}
  function reset(){yaw=0;pitch=.14;scale(1)}
  resize();
- return {change,render,print,reset,orbit,scale,lighting,clock,dispose(){S.dispose(scene);renderer.dispose();renderer.forceContextLoss()}}
+ // The feet on the picture, for the hall behind: dots of a picture that is 1 high.
+ const sole=new T.Vector3();
+ function stand(){sole.set(0,.03,0).project(cam);return {unit:cam.zoom/3.3,foot:[.4+sole.x*.4,.5-sole.y*.5],yaw:.42*Math.sin(yaw)}}
+ return {change,render,stand,print,reset,orbit,scale,lighting,clock,dispose(){S.dispose(scene);renderer.dispose();renderer.forceContextLoss()}}
 }
 export function photo({panel,user,dish,look=user.look,hero=user.hero}){
  const displayName=(user.followName?user.heroNames?.[hero]:user.name)||names[hero];
@@ -165,7 +171,7 @@ export function photo({panel,user,dish,look=user.look,hero=user.hero}){
  const release=()=>{if(url){releasePhoto(url);url=null}};
  const observer=new MutationObserver(()=>{
   if(!root.isConnected||!modal.open){
-   closed=true;cancelAnimationFrame(raf);observer.disconnect();release();studio3.dispose()
+   closed=true;cancelAnimationFrame(raf);observer.disconnect();hallBehind(figure);release();studio3.dispose()
   }
  });
  observer.observe(modal,{childList:true,attributes:true,attributeFilter:['open']});
@@ -176,18 +182,26 @@ export function photo({panel,user,dish,look=user.look,hero=user.hero}){
    const dt=studio3.clock.due(now,dirty);
    if(dt){
     if(!paused)time+=dt;
-    dirty=false;studio3.render(time);present(canvas,now)
+    dirty=false;studio3.render(time);present(canvas,now);follow()
    }
   }
   if(!paused)raf=requestAnimationFrame(tick)
  }
+ // The live hall stands behind the viewfinder once it is ready.
+ const figure=canvas.parentNode;let live=false;
+ function follow(){
+  if(bg!==auto)return;
+  const h=canvas.clientHeight,at=studio3.stand();
+  hallFrame(figure,{canvas,w:canvas.clientWidth,h,unit:at.unit*h,foot:at.foot.map(v=>v*h),feet:[0],yaw:at.yaw,pace:studio3.clock.scale,depth:5,eye:1.5})
+ }
+ figure.addEventListener('hallready',()=>{live=hallOn(figure);background()});
  function draw(){
   if(closed||locked)return;
   dirty=true;if(!raf)raf=requestAnimationFrame(tick)
  }
- function background(target=frame){
+ function background(target=frame,print){
   const [name,item]=objects[obj];
-  backdrop(target,bg===auto?0:bg,item?dishName(item.kind)||name:'',$('#printName').checked?displayName:'',bg===auto?image:null)
+  backdrop(target,bg===auto?0:bg,item?dishName(item.kind)||name:'',$('#printName').checked?displayName:'',bg===auto?print||(live&&target===frame?true:image):null,!!print)
  }
  function rebuild(){studio3.change(objects[obj][1]);background();draw()}
  function pauseLabel(){$('#pause10').textContent=paused?'Tiếp tục':'Giữ dáng'}
@@ -215,7 +229,7 @@ export function photo({panel,user,dish,look=user.look,hero=user.hero}){
  if(scene)scenes.unshift({i:auto,name:scene.name,art:swatch('url('+scene.url+') center/cover')});
  const picks=pictureChoices($('#picks10'),hero,[
   wear(38,'Tư thế'),wear(37,'Biểu cảm'),
-  {id:'bg',name:'Phông nền',value:bg,choices:scenes,set(i){bg=i;background()}},
+  {id:'bg',name:'Phông nền',value:bg,choices:scenes,set(i){bg=i;live=false;background();hallBehind(figure,i===auto?String(scene.id):'');draw()}},
   {id:'prop',name:'Đạo cụ',value:0,choices:objects.map(([name,d],i)=>({i,name,dish:d?.kind&&d,art:propArt[d||'none']})),set(i){obj=i;rebuild()}},
   {id:'angle',name:'Góc máy',value:0,choices:['Chính diện','Nghiêng trái','Nghiêng phải','Từ trên','Sau lưng'].map((name,i)=>({i,name,art:angleArt[i]})),set(i){
    studio3.reset();studio3.scale(+$('#zoom10').value/100);
@@ -232,7 +246,7 @@ export function photo({panel,user,dish,look=user.look,hero=user.hero}){
    bg=0;picks.set('bg',0);
    hint.textContent='Chưa tải được cảnh trang phục. Bạn có thể chọn phông khác.'
   }
-  background()
+  background();if(image)hallBehind(figure,String(scene.id))
  });
  $('#snap10').onclick=async()=>{
   if(locked)return;
@@ -241,8 +255,9 @@ export function photo({panel,user,dish,look=user.look,hero=user.hero}){
   try{
    await document.fonts.ready;
    if(bg===auto)await ready;
+   const hall=bg===auto?await hallShot(figure,1800,2250):null;
    if(closed)return;
-   out.width=1800;out.height=2250;background(out);studio3.print(out);
+   out.width=1800;out.height=2250;background(out,hall);hall?.close();studio3.print(out);
    url=await photoURL(out);
    if(closed){release();return}
    $('img').src=url;$('a').href=url;

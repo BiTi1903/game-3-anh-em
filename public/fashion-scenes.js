@@ -1,22 +1,23 @@
 import {hasCoreLook} from './outfit-sets.js';
+import {hallBehind} from './hall-stage.js';
 
 // Signature art takes precedence over the shared theme of a complete outfit.
 const locations=new Map([
- [21,'Thác Mộc Lan','ffc5a6',1,'svg'],
- [22,'Vũ hội Lam Ngọc','ffe5ae',2,'svg'],
- [39,'Vành Nhật Thực','ffeeac',3,'svg'],
- [40,'Nhà hát Ảo Ảnh','a1f9ff',4,'svg'],
- [111,'Đỉnh Rồng Hoàng Hôn','ffdb8b',5,'svg'],
- [112,'Ngai Hắc Long','ffc680',6,'svg'],
- [113,'Đền Trăng Non','ffcad4',7,'svg'],
- [114,'Đền Trăng Bạc','bde6ff',8,'svg'],
- [115,'Cung Điện Phượng Hoàng','ffd494',9,'webp'],
- [116,'Điện Thái Dương','ffe9a8',10,'webp'],
- [117,'Biển Sao Ngân Hà','b8d8ff',11,'webp'],
- [118,'Ngai Tinh Không','a6d4ff',12,'webp'],
- [119,'Thánh Đường Pha Lê','ffe6f5',13,'webp'],
- [120,'Lâu Đài Cực Quang','9efce8',14,'webp']
-].map(([id,name,tint,rank,ext])=>[id,{id,name,tint:'#'+tint,rank,url:'art/runway-'+id+'.'+ext}]));
+ [21,'Thác Mộc Lan','ffc5a6',1],
+ [22,'Vũ hội Lam Ngọc','ffe5ae',2],
+ [39,'Vành Nhật Thực','ffeeac',3],
+ [40,'Nhà hát Ảo Ảnh','a1f9ff',4],
+ [111,'Đỉnh Rồng Hoàng Hôn','ffdb8b',5],
+ [112,'Ngai Hắc Long','ffc680',6],
+ [113,'Đền Trăng Non','ffcad4',7],
+ [114,'Đền Trăng Bạc','bde6ff',8],
+ [115,'Cung Điện Phượng Hoàng','ffd494',9],
+ [116,'Điện Thái Dương','ffe9a8',10],
+ [117,'Biển Sao Ngân Hà','b8d8ff',11],
+ [118,'Ngai Tinh Không','a6d4ff',12],
+ [119,'Thánh Đường Pha Lê','ffe6f5',13],
+ [120,'Lâu Đài Cực Quang','9efce8',14]
+].map(([id,name,tint,rank])=>[id,{id,name,tint:'#'+tint,rank,url:'art/runway-'+id+'.webp'}]));
 
 // Keyed by permanent shirt IDs. Retiring a set does not move the others.
 for(const [name,file,tint,pairs] of [
@@ -28,7 +29,7 @@ for(const [name,file,tint,pairs] of [
  ['Phố ánh sáng','neon','#ffb7fc',[45,97,99,101]],
  ['Vườn đèn lồng','lantern','#ffccab',[41,47,61,69,71,91,95]]
 ]){
- const theme={id:file,name,tint,rank:0,url:'art/runway-'+file+'.svg'};
+ const theme={id:file,name,tint,rank:0,url:'art/runway-'+file+'.webp'};
  for(const pair of pairs){locations.set(pair,theme);locations.set(pair+1,theme)}
 }
 export function fashionScene(look){
@@ -68,6 +69,7 @@ export async function showScenery(host,look){
  if(requests.get(host)===scene)return;
  requests.set(host,scene);
  if(!scene){
+  hallBehind(host);
   delete host.dataset.scenery;
   host.style.removeProperty('--scene-art');
   host.style.removeProperty('--scene-light');
@@ -76,7 +78,7 @@ export async function showScenery(host,look){
  const image=await sceneImage(scene);
  if(requests.get(host)!==scene||!host.isConnected)return;
  if(!image){
-  requests.delete(host);
+  requests.delete(host);hallBehind(host);
   delete host.dataset.scenery;
   host.style.removeProperty('--scene-art');
   host.style.removeProperty('--scene-light');
@@ -84,5 +86,6 @@ export async function showScenery(host,look){
  }
  host.style.setProperty('--scene-art','url("'+scene.url+'")');
  host.style.setProperty('--scene-light',scene.tint);
- host.dataset.scenery=scene.id
+ host.dataset.scenery=scene.id;
+ hallBehind(host,String(scene.id))
 }

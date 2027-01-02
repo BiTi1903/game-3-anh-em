@@ -9,8 +9,8 @@ const code=names=>new RegExp('^(pack-)?('+names+')\\.js$');
 const rules=[
  ['clips',/^clips\//],
  ['sound',/^art\/sound\//],
- ['outfit',/^art\/(fabric\/|fitting-|runway-|(atelier|brocade|gala|island-silk|legends|pet-weave|roses|wisteria)\.)/],
- ['outfit',code('atelier|closet|couture|doll|fabric|fashion-scenes|festival|finery|gala|legends|moon-fashion|outfit-sets|runway|swimwear|voyage|wardrobe[a-z-]*|wedding')],
+ ['outfit',/^art\/(fabric\/|fitting-|hall-|runway-|(atelier|brocade|gala|island-silk|legends|pet-weave|roses|wisteria)\.)/],
+ ['outfit',code('atelier|closet|couture|doll|fabric|fashion-scenes|festival|finery|gala|hall-[a-z]+|legends|moon-fashion|outfit-sets|runway|swimwear|voyage|wardrobe[a-z-]*|wedding')],
  ['hero',/^art\/portraits\./],
  ['hero',code('avatar-stage|creator|figure|garment-colors|models|sculpt-data|skin')],
  ['pets',/^art\/(model\/|beast-|coast\.|haven-|island-turf\.|pet-)/],

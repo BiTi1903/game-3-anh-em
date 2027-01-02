@@ -2,6 +2,13 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 02/01/2027 · Nền 3D cho trang phục xịn (PR 220)
+
+21 phông nền sau các bộ trang phục xịn đổi từ ảnh phẳng sang cảnh 3D thật, nặn và chiếu sáng bằng Blender: 14 cảnh riêng (Cung Điện Phượng Hoàng, Lâu Đài Cực Quang, Ngai Tinh Không, Đỉnh Rồng Hoàng Hôn...) và 7 cảnh dùng chung (Vườn đèn lồng, Rừng đom đóm, Bãi biển nắng...). Nhân vật đứng trên bệ, sàn soi bóng, có mây trôi, hoa bay, tuyết, tàn lửa, cực quang, rồng và cá voi chuyển động. Xoay nhân vật thì cảnh xoay nhẹ theo.
+
+Có ở sảnh, gương Thời trang và phòng chụp một mình, ảnh tải về cũng dùng cảnh 3D. Cảnh vẽ ở luồng riêng để không chen vào lúc đổi món, màn khác che thì nghỉ. Trong lúc tải, và trên máy không có card đồ họa, người chơi thấy ảnh chụp của chính cảnh đó.
+
+Chưa kiểm tra: điện thoại thật, máy có card đồ họa, Safari.
 ## 02/01/2027 · Xe bay sang nhà bạn, tàu du hành vũ trụ và còi thật (PR 219)
 
 Mọi xe bay được trong Tổ Ấm bay qua lại giữa các nhà đang thấy. Ở trên nhà bạn có nút **Ghé nhà này**, bấm **Xuống xe** thì đáp xuống đó, xe tự về chỗ cũ ở nhà mình. Xe của chủ nhà vẫn ở lại nhà họ.

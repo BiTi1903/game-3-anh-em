@@ -8,10 +8,11 @@ import {pathToFileURL} from 'node:url';
 // phase that needs it, so session, settings and player state stay singletons.
 // Dynamic imports (3D, individual games, etc.) remain lazy.
 // The preview worker is a second entry of the same graph. It reads the packs the
-// page already has instead of downloading its own copy of every module.
+// page already has instead of downloading its own copy of every module. So does
+// the worker that draws the hall behind an outfit.
 export async function packPages(dir){
  const bundle=await rollup({
-  input:['main.js','preview-worker.js'].map(file=>resolve(dir,file)),
+  input:['main.js','preview-worker.js','hall-worker.js'].map(file=>resolve(dir,file)),
   external:id=>id.endsWith('/three.module.min.js')
  });
  try{
@@ -33,7 +34,7 @@ export async function packPages(dir){
      groups.set(file,drawing.has(file)&&{profile:'base',island:'drawing'}[phase]||phase);
      for(const dep of getModuleInfo(file).importedIds)visit(dep,phase)
     }
-    if(!groups.size)trace(resolve(dir,'preview-worker.js'));
+    if(!groups.size)for(const file of ['preview-worker.js','hall-worker.js'])trace(resolve(dir,file));
     if(!groups.size)for(const phase of ['profile','player','sound','island'])visit(resolve(dir,phase+'.js'),phase);
     return groups.get(id)
    }
@@ -46,6 +47,7 @@ export async function packPages(dir){
    reached.add(name);files.get(name).imports.forEach(reach)
   }
   files.get('preview-worker.js').dynamicImports.forEach(reach);
+  files.get('hall-worker.js').imports.forEach(reach);
   if(reached.has('pack-profile.js')||reached.has('pack-island.js'))throw Error('Worker không được tải gói của trang');
   // What the lobby needs before it can show. The login page fetches these ahead.
   const lobby=new Set();

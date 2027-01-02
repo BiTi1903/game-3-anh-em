@@ -58,6 +58,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 Đã quyết: hướng dẫn Tổ Ấm giữ đủ các bước, không rút ngắn. Trời, giờ và mùa trong Tổ Ấm người chơi không chỉnh được.
 
 ## Đợt gần nhất
+- Nền của bộ trang phục xịn thành cảnh 3D thật, 21 cảnh, ở sảnh, gương Thời trang và phòng chụp một mình (PR 220). Chưa thử trên điện thoại thật và máy có card đồ họa.
 - Tổ Ấm: xe bay ghé nhà bạn, năm xe và thuyền du hành có nút Ngắm thú, còi từ bản thu thật (PR 219). Chưa nghe còi bằng tai, chưa thử điện thoại thật. Giá là số tạm.
 - Rà lại Tổ Ấm sau PR 213: sửa bảy lỗi bố cục, nhịp khi tắt WebGL từ 11 lên 20 FPS, Thời trang trả lời sớm hơn, tải sẵn Tổ Ấm từ sảnh (PR 218). Chưa thử trên điện thoại thật.
 - Sảnh: vẽ lại Đảo Kỳ Bí, Tổ Ấm và Vườn Hộ Vệ, ảnh to và rõ hơn (PR 217). Chưa thử trên điện thoại thật.
