@@ -1,8 +1,8 @@
-import {timed} from './frame-meter.js?v=5bb69453489a';
-import * as T from './three.module.min.js?v=5bb69453489a';
-import {unityPort,unityRenderer} from './unity-view.js?v=5bb69453489a';
+import {timed} from './frame-meter.js?v=8775b02ae7a1';
+import * as T from './three.module.min.js?v=8775b02ae7a1';
+import {unityPort,unityRenderer} from './unity-view.js?v=8775b02ae7a1';
 
-import {frameRates,preset} from './preferences.js?v=5bb69453489a';
+import {frameRates,preset} from './preferences.js?v=8775b02ae7a1';
 
 export function lowPower(){
  const mode=globalThis.document?.body?.dataset?.graphics;

@@ -1,5 +1,5 @@
-import {numbers} from './numbers.js?v=5bb69453489a';
-import {farmDay} from './farm-rules-day.js?v=5bb69453489a';
+import {numbers} from './numbers.js?v=8775b02ae7a1';
+import {farmDay} from './farm-rules-day.js?v=8775b02ae7a1';
 
 // Nhà đẹp: guests leave a heart, and every Monday in Vietnam the count starts
 // again. The Worker counts with the same file. Hearts pay nothing, but the
