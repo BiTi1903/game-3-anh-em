@@ -1,6 +1,7 @@
 # Render every clip, encode it and write the packs the game loads. Run it in the
 # folder that holds src/ (see fetch.py):
-#   python <repo>/scripts/sound/pack.py <repo>/public/art/sound <repo>/public/sound-list.js
+#   python <repo>/scripts/sound/pack.py <repo>/public/art/sound <repo>/public/sound-list.js [pack …]
+# With names of packs behind it, only those are made again.
 import json,os,struct,subprocess,sys
 from multiprocessing import Pool
 import numpy as np,soundfile as sf
@@ -36,6 +37,7 @@ def write(path,rows):    # length of the index, the index, then the clips
 if __name__=='__main__':
     out,listing=sys.argv[1:3];os.makedirs(out,exist_ok=True);F={**fx.F,**guard.F,**tune.F,**cars.F,**horns.F}
     jobs=[('pet',i,j) for i in sorted(pets.R) for j in range(3)]+[('fx',k,i) for k,(_,ts) in F.items() for i in range(len(ts))]+[('air',k,0) for k in air.A]+[('song',k,0) for k in song.PARTS]+[('wild',(p,k),i) for p,row in wild.L.items() for k,(_,ts) in row.items() for i in range(len(ts))]
+    only=sys.argv[3:];jobs=[j for j in jobs if j[0]=='fx' and where(j[1]) in only] if only else jobs
     with Pool(4) as p:done=p.map(one,jobs,chunksize=2)
     packs={};used=set();total=0
     for (kind,k,i),data,d,u in done:
@@ -52,4 +54,5 @@ if __name__=='__main__':
     table={}
     for k,(_,ts) in F.items():table.setdefault(where(k),[]).append(k+(':'+str(len(ts)) if len(ts)>1 else ''))
     open(listing,'w').write('// Written by scripts/sound/pack.py. Clips in each pack; ":3" means three takes.\nexport const packs={\n'+',\n'.join(f" {n}:'{' '.join(v)}'" for n,v in table.items())+'\n};\n// The air of a place: seconds of its loop, then what lives there and in how many takes.\nexport const airs={'+','.join(f"\n {k}:[{air.A[k][0] if k in air.A else 0},'{' '.join(n+':'+str(len(ts)) for n,(_,ts) in wild.L.get(k,{}).items())}']" for k in {**air.A,**wild.L})+'\n};\n'+f"// The lobby song: seconds from one part to the next, the parts, and which of them are quiet.\nexport const song={{length:{song.LENGTH:.4f},parts:'{"".join(song.PARTS)}',calm:'{song.CALM}'}};\n")
+    if only:sys.exit()
     spare={r[0] for r in pets.SOURCES}-used;print(len(used),'sources, not used:',*spare)

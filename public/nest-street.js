@@ -279,6 +279,8 @@ export function street({world,extras,low,cpu,paint,level,changed,redraw}){
   ground(x,z){for(const c of list){const y=planks(c,x,z);if(y!==null)return y}return null},
   // The bridge or the home that a finger points at.
   at(x,z){return list.find(n=>planks(n,x,z)!==null||Math.abs(x-n.x)<lotOf(n.level).w/2+2.5&&Math.abs(z-n.dz)<lotOf(n.level).d/2+2)||null},
+  // The home below somebody in the air.
+  over(x,z){return shown&&list.find(n=>Math.abs(x-n.x)<lotOf(n.level).w/2+1&&Math.abs(z-n.dz)<lotOf(n.level).d/2+1)||null},
   // The bridge whose first planks are close to somebody.
   near(x,z,far=2.6){return list.find(n=>Math.hypot(Math.max(0,Math.abs((x-n.ax)*n.ux+(z-n.az)*n.uz)-.4),(z-n.az)*n.ux-(x-n.ax)*n.uz)<far)||null}
  }

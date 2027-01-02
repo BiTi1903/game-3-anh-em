@@ -133,9 +133,9 @@ export function dolphins({low,cpu,models=false,camera=null,time,day,add,within})
   // Is one of them in the picture? Then the game keeps drawing.
   get busy(){return shown},
   get id(){return round},
-  // As in nest-river.js.
-  view(to,from,tall){
-   if(!known||!way||round%every||Math.abs(along)>92)return null;const mid=along-(n-1)*2.1;
+  // As in nest-river.js. ship: whoever flies with them may do so on every round.
+  view(to,from,tall,ship=false){
+   if(!known||!way||round%every&&!ship||Math.abs(along)>92)return null;const mid=along-(n-1)*2.1;
    aside(way,mid+(tall?5:7),from,w).addScaledVector(w,tall?28:20);way.place(mid,to);to.y+=.6;from.y=to.y+2.2;return (92-along)/pace
   },
   moved(){key=''},

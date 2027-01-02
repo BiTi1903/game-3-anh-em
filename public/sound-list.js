@@ -10,8 +10,8 @@ export const packs={
  tune:'t.piano:4 t.grand:3 t.guitar:3 t.drums:3 t.flute:3 t.radio:3 t.arcade:3 t.swing t.fountain',
  yard:'o.motor o.car o.horn o.bike o.heli o.plane o.burner o.skate o.siren o.sleigh o.whinny o.moo o.icecream o.boing:2 o.basket o.slide o.tom:2 o.door o.doorbell o.snow o.hyper o.wyrm o.limo o.nova',
  sky:'o.thunder:5 o.dragon:3 o.whale:3',
- horn:'h.bicycle h.trike h.kickscooter h.skateboard h.ebike h.tandem h.scooter h.xemay h.xichlo h.sportbike h.foodcart h.tuktuk h.golfcart h.car h.pickup h.tractor h.jeep h.firetruck h.digger h.camper h.hotrod h.convertible h.bus h.hbumper h.gcloud',
- call:'h.racecar h.carriage h.sleigh h.airballoon h.helicopter h.biplane h.coralgt h.tide h.auroragt h.panthergt h.neptunegt h.royallimo h.diamondgt h.dragongt h.novagt'
+ horn:'h.bicycle h.trike h.kickscooter h.skateboard h.tandem h.xichlo h.ebike h.scooter h.xemay h.sportbike h.foodcart h.tuktuk h.golfcart h.car h.pickup h.tractor h.jeep h.icecream h.firetruck h.digger h.camper h.hotrod h.convertible h.bus h.hbumper h.gcloud',
+ call:'h.racecar h.carriage h.sleigh h.airballoon h.helicopter h.biplane h.coralgt h.tide h.auroragt h.panthergt h.neptunegt h.royallimo h.diamondgt h.dragongt h.novagt h.moonufo h.starshuttle h.mantaship h.starsail h.galaxyacht'
 };
 // The air of a place: seconds of its loop, then what lives there and in how many takes.
 export const airs={

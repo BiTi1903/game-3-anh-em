@@ -2,6 +2,18 @@
 
 Mỗi lần sửa game thêm một mục mới lên đầu: ngày, pull request, sửa gì và điều chưa kiểm tra.
 
+## 02/01/2027 · Xe bay sang nhà bạn, tàu du hành vũ trụ và còi thật (PR 219)
+
+Mọi xe bay được trong Tổ Ấm bay qua lại giữa các nhà đang thấy. Ở trên nhà bạn có nút **Ghé nhà này**, bấm **Xuống xe** thì đáp xuống đó, xe tự về chỗ cũ ở nhà mình. Xe của chủ nhà vẫn ở lại nhà họ.
+
+Thêm năm xe và thuyền, đều Siêu phẩm: Đĩa Bay Ánh Trăng (16.000 vàng, nhà cấp 8), Xe Du Hành Sao Băng (30.000 vàng, cấp 9), Phi Thuyền Cá Đuối (55.000 vàng, cấp 10), Thuyền Buồm Ngân Hà (780 kim cương, cấp 10), Du Thuyền Thiên Hà (1.500 kim cương, cấp 13). Năm chiếc này bay xa 95 m khỏi nhà ngoài cùng, xe bay thường 16 m. Nút **Ngắm thú** cho tàu tự bay cạnh đàn thú, bấm lại để sang đàn khác. Giá, cấp, tốc độ và khoảng bay sửa trong admin, mục Con số.
+
+Còi xe dựng lại từ bản thu còi thật CC0, mỗi xe một tiếng, phẩm cao thì còi dày và vang hơn. Đã bỏ hợp âm và đoạn nhạc.
+
+Sửa lỗi tàu lượn vòng mãi không đáp được khi máy chỉ vẽ vài khung mỗi giây.
+
+Đã chạy trước khi gộp `main` có PR 214 đến 216: test Tổ Ấm, âm thanh, con số và bay thử trên trình duyệt ngang và dọc. Theo yêu cầu bàn giao, sau khi gộp chỉ chạy lint. Chưa kiểm tra: bản sau khi gộp, nghe còi bằng tai, điện thoại thật, hai máy thật. Nút Ngắm thú chưa có đàn chim thiên thần.
+
 ## 02/01/2027 · Sửa các mục rà lại sau PR 213 (PR 218)
 
 Giữ nguyên đồ họa. Khi **Xem mái**, thẻ Gấu Đỏ giữ nhỏ như lúc dạo chơi, màn ngang thì lời mời ngắm thú nằm dưới chân nhà. Màn ngang thấp: nút góc nhìn sang cột thứ hai nên Xem mái hết khuất, gợi ý góc thứ nhất nhường chỗ khi có lời mời khác. Màn 320 px: nút đèn hết đè nút định vị, ô màu da cao ít nhất 40 px, sáu ô một hàng. Nút Tiếp của hướng dẫn cao 44 px. Sảnh ngang: ổ khóa đứng cạnh hình cúp và máy ảnh.
