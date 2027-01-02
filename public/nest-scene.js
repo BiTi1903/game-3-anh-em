@@ -33,7 +33,7 @@ import {themeOf} from './nest-ways.js';
 import {roomsOf,lotOf,risen,builtFloors,storey,wallHigh,cell,edge,footprint,groundAt,isDoor,kindAt,stairStep,isDeck,lean as leanOf} from './nest-rules.js';
 import {isTable} from './nest-hands.js';
 import {beyond,holds,inside,laden,placesOf} from './nest-tops.js';
-import {walkways} from './nest-walk.js';
+import {gateYaw,walkways} from './nest-walk.js';
 import {bulky,nestCamera,room,slope} from './nest-camera.js';
 import {isRow} from './nest-rows.js';
 import {restSpots,available} from './nest-seats.js';
@@ -1138,6 +1138,17 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
    const who=strolling(),dist=closeUp();
    api.frameAll({x:who.x,z:who.z,y:who.up,dist,pitch:slope(dist)})
   },
+  // Somebody has come in from outside: the camera is with them at once, whichever is in
+  // use. From above a little of the way ahead is in the picture as well.
+  meet(){
+   if(!hero)return;
+   if(rig.chase){Object.assign(goal,{x:hero.x,y:hero.y+1.3,z:hero.z});Object.assign(eye,goal);dirty=2;return}
+   // On a wide screen words and the guest of the day stand low: the player stays above them.
+   resize();const dist=closeUp()+.4,yaw=gateYaw,far=W<H?1.2:-.35;
+   api.frameAll({x:hero.x-Math.sin(yaw)*far,z:hero.z-Math.cos(yaw)*far,y:hero.y+.65,dist,pitch:slope(dist),yaw,now:true})
+  },
+  // The loading screen opens on the home, and the camera comes down to whoever is at the gate.
+  comeDown(){const q=wallsBox();if(hero)rig.swoop(q?{x:(q.x1+q.x2)/2,z:(q.z1+q.z2)/2}:{x:0,z:0},cpu?.9:1.5);dirty=Math.max(dirty,2)},
   frameWalk(){
    resize();const tall=W<H,most=tall?26:20;api.frameHome();goal.dist=clamp(goal.dist,tall?14:11,most);goal.pitch=slope(goal.dist);
    if(hero)rig.show(hero);rig.limit();dirty=2

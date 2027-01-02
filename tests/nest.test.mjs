@@ -16,7 +16,7 @@ import {everyday} from '../public/nest-vip.js';
 import {settle,openSpot,openTop,openWall,trouble,ridersOf,spotOf,carry,layRoom,layWall,wallRun,wipe,sweep,upstairsFalls,canCarry,reach,scopes} from '../public/nest-hands.js';
 import * as T from '../public/three.module.min.js';
 import {equippedPet,walkingLook,companionMotion,steerCompanion} from '../public/nest-companions.js';
-import {walkways} from '../public/nest-walk.js';
+import {gateway,gateOf,walkways} from '../public/nest-walk.js';
 import {validEconomy} from '../worker/economy.js';
 import {player} from '../public/player.js';
 import {goldPerExp} from '../public/battle-rewards.js';
@@ -119,6 +119,21 @@ test('Walls stop feet and doors let them through',()=>{
  assert.ok(inside.points.some((p,i,l)=>i&&l[i-1].z>1&&p.z<1.2&&p.x>-2&&p.x<-1)||inside.points.every(p=>p.x>-2.1&&p.x<-.9));
  for(const w of home.floors[0].walls.values())if(isDoor(w))w.o=0;
  assert.equal(walkways(home,1).path({f:0,x:-1.5,z:3},{f:0,x:-1.5,z:-.2}).arrived,false)
+});
+
+test('Whoever comes in starts at the gate of a home of every size, or where a closed fence lets them in',()=>{
+ for(let level=1;level<=levels.length;level++){
+  const home=decode(own().plan,{level}),ways=walkways(home,level),step={f:0,x:-1.5,z:3},gate=gateOf(level),at=gateway(ways,level,step);
+  assert.ok(Math.hypot(at.x-gate.x,at.z-gate.z)<.2,level+': '+JSON.stringify(at));assert.ok(at.z>lotOf(level).d/2+1);
+  assert.ok(ways.path(at,step).arrived,'the way in from the gate at level '+level);
+  assert.deepEqual(gateway(ways,level),at,'a lot without a house')
+ }
+ // A wall around the front yard without an opening: the gate is out of reach.
+ const home=decode(own().plan,{level:3}),{w,d}=lotOf(3);wipe(home,0,{x1:-w/2,z1:-d/2,x2:w/2,z2:d/2});home.items=[];
+ for(const [a,b] of [[[-4,-4],[4,-4]],[[4,-4],[4,5]],[[4,5],[-4,5]],[[-4,5],[-4,-4]]])layWall(home,0,wallRun({x:a[0],z:a[1]},{x:b[0],z:b[1]}));
+ for(const q of home.floors[0].walls.values())q.o=0;
+ const ways=walkways(home,3),at=gateway(ways,3,{f:0,x:0,z:2});
+ assert.ok(at.z<5&&at.z>4,JSON.stringify(at));assert.ok(ways.path(at,{f:0,x:0,z:2}).arrived)
 });
 
 test('The chosen companion leaves the outfit, follows through a door and waits at a distance',()=>{
