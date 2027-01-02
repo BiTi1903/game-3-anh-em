@@ -1,6 +1,6 @@
-import {numbers} from './numbers.js?v=9d316f31fbff';
-import {walls,floors,roofs,openings,skins} from './nest-data.js?v=9d316f31fbff';
-import {bySquare,counted,draft,encode,lotOf,placed,usedIn} from './nest-plan.js?v=9d316f31fbff';
+import {numbers} from './numbers.js?v=9befcf8629e4';
+import {walls,floors,roofs,openings,skins} from './nest-data.js?v=9befcf8629e4';
+import {bySquare,counted,draft,encode,lotOf,placed,usedIn} from './nest-plan.js?v=9befcf8629e4';
 // The grand homes of Tổ Ấm. One purchase brings the whole house: its plan, its
 // walls, doors and roof, and the furniture that stands in it. Ids are saved in
 // player profiles: never rename one.

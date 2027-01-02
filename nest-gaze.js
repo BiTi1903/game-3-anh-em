@@ -1,5 +1,5 @@
-import {icon} from './nest-view.js?v=9d316f31fbff';
-import {signNames} from './nest-signs.js?v=9d316f31fbff';
+import {icon} from './nest-view.js?v=9befcf8629e4';
+import {signNames} from './nest-signs.js?v=9befcf8629e4';
 // Something rare runs or flies past the homes, often behind the player's back. A line
 // at the top says so, and one tap takes the camera to it. The way back is one tap too,
 // and it comes back by itself when the show is over.
@@ -13,6 +13,10 @@ const calls={
  dolphins:{
   night:['Đàn cá heo hồng ngân hà đang bơi qua','Bấm để tới ngắm','Đàn cá heo hồng ngân hà nhảy múa giữa trời sao'],
   day:['Đàn cá heo hồng đang bơi qua','Bấm để tới ngắm','Đàn cá heo hồng nhảy múa giữa trời mây']
+ },
+ angels:{
+  night:['Đàn chim thiên thần đang bay qua','Bấm để tới ngắm','Đàn chim thiên thần sải cánh giữa trời sao'],
+  day:['Đàn chim thiên thần đang bay qua','Bấm để tới ngắm','Đàn chim thiên thần sải cánh giữa trời mây']
  }
 };
 const enough=9; // seconds that must be left to be worth the way

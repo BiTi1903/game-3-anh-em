@@ -1,23 +1,23 @@
 // The fish tank screen: opening it, joining its parts and closing it. `ui` is what the
 // screen shows now, `app` holds what the parts offer each other, the same way as the
 // farm screen in pet-farm.js.
-import {bagIdle,dishes,stockOf} from './fish-food.js?v=9d316f31fbff';
-import {playGuide,reefHints} from './play-guide.js?v=9d316f31fbff';
-import {illustrations} from './fish-guide.js?v=9d316f31fbff';
-import {changeSeason,fishAction} from './world.js?v=9d316f31fbff';
-import {aquarium,schoolStatus} from './aquarium.js?v=9d316f31fbff';
-import {sceneSurface} from './scene-surface.js?v=9d316f31fbff';
-import {lagoon} from './fish-frame.js?v=9d316f31fbff';
-import {fishStatus} from './fish-status.js?v=9d316f31fbff';
-import {fishHud} from './fish-hud.js?v=9d316f31fbff';
-import {fishPantry} from './fish-pantry.js?v=9d316f31fbff';
-import {fishBreed} from './fish-breed.js?v=9d316f31fbff';
-import {fishShop} from './fish-shop.js?v=9d316f31fbff';
-import {fishSchool} from './fish-school.js?v=9d316f31fbff';
-import {fishBook} from './fish-book.js?v=9d316f31fbff';
-import {fishTaps} from './fish-taps.js?v=9d316f31fbff';
-import {fishTank} from './fish-tank.js?v=9d316f31fbff';
-export {warmSchool} from './school-cache.js?v=9d316f31fbff';
+import {bagIdle,dishes,stockOf} from './fish-food.js?v=9befcf8629e4';
+import {playGuide,reefHints} from './play-guide.js?v=9befcf8629e4';
+import {illustrations} from './fish-guide.js?v=9befcf8629e4';
+import {changeSeason,fishAction} from './world.js?v=9befcf8629e4';
+import {aquarium,schoolStatus} from './aquarium.js?v=9befcf8629e4';
+import {sceneSurface} from './scene-surface.js?v=9befcf8629e4';
+import {lagoon} from './fish-frame.js?v=9befcf8629e4';
+import {fishStatus} from './fish-status.js?v=9befcf8629e4';
+import {fishHud} from './fish-hud.js?v=9befcf8629e4';
+import {fishPantry} from './fish-pantry.js?v=9befcf8629e4';
+import {fishBreed} from './fish-breed.js?v=9befcf8629e4';
+import {fishShop} from './fish-shop.js?v=9befcf8629e4';
+import {fishSchool} from './fish-school.js?v=9befcf8629e4';
+import {fishBook} from './fish-book.js?v=9befcf8629e4';
+import {fishTaps} from './fish-taps.js?v=9befcf8629e4';
+import {fishTank} from './fish-tank.js?v=9befcf8629e4';
+export {warmSchool} from './school-cache.js?v=9befcf8629e4';
 
 export function openTable({root,user,save,refresh=save,tone,onBack,spot:arrival=''}){
  if(!user.islandSeason&&changeSeason(user))refresh();
