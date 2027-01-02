@@ -53,7 +53,7 @@ export function nestScene(canvas,{onCamera,onPlay,onSky,behind=false}={}){
  const {renderer,size:fit}=gameSurface(canvas,{smooth:true,unity:true,budget:1500000,dpr:2,pixelLimit:150000}),cpu=!!renderer.cpu,low=cpu||lowPower(),shadows=cpu?0:shadowLevel();
  // Fuller colours than the other games have, see nest-paint.js.
  if(!cpu)renderer.toneMapping=T.CustomToneMapping;
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.3,190),paint=paints(low),pacing=frameBudget({max:cpu?60:highRefreshCap(),floor:.7,software:cpu?90:0,brisk:cpu?50:0});
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.3,190),paint=paints(low),pacing=frameBudget({max:cpu?60:highRefreshCap(),floor:.7,software:cpu?50:0,brisk:cpu?33:0,slow:90});
  if(!cpu){renderer.shadowMap.enabled=shadows>0;renderer.shadowMap.type=shadows<2?T.PCFShadowMap:T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false}
  const sun=new T.DirectionalLight(0xffffff,2),sky=new T.HemisphereLight(0xffffff,0xffffff,1),world=new T.Group(),extras=new T.Group();
  sun.castShadow=shadows>0;sun.shadow.mapSize.setScalar(shadowSize(shadows));sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.radius=[1,1,2,3][shadows];

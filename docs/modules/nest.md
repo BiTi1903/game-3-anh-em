@@ -182,7 +182,8 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 - Số món, thưởng và số món để lớn một bậc ở nhóm **Tổ Ấm · Góc bốn mùa** (`nest.finds`).
 
 ## Dễ sai
-- Không có GPU thì cảnh vẽ mỗi 90 ms, và mỗi 50 ms khi đang đi, xoay hoặc kéo camera (`brisk` trong `frame-budget.js`, `onTheMove` trong `nest-scene.js`). Máy vẽ một khung lâu quá 55 ms thì nhịp giãn dần theo thời gian vẽ, gần 80 ms mới về 90 ms và nghỉ 10 giây. Một khung dài đơn lẻ (dựng mái, vào góc ngắm) chỉ được tính tới 1,3 lần nhịp chậm nên không làm máy phải nghỉ. **Ngắm trời** cũng chạy nhịp 50 ms (`skyward`).
+- Sảnh rảnh 5 giây thì `warmNext` trong `lobby-isles.js` gọi `warmHome` (`nest-warm.js`) cho người đã có nhà, trừ khi bật tiết kiệm dữ liệu hoặc mạng 2G. Thêm tệp cần ngay lúc vào nhà thì thêm vào danh sách ở đó.
+- Không có GPU thì cảnh vẽ mỗi 50 ms, và mỗi 33 ms khi đang đi, xoay hoặc kéo camera. Máy vẽ chậm thì chờ dài dần, nhiều nhất 90 ms (`slow`) (`brisk` trong `frame-budget.js`, `onTheMove` trong `nest-scene.js`). Máy vẽ một khung lâu quá 55 ms thì nhịp giãn dần theo thời gian vẽ, gần 80 ms mới về 90 ms và nghỉ 10 giây. Một khung dài đơn lẻ (dựng mái, vào góc ngắm) chỉ được tính tới 1,3 lần nhịp chậm nên không làm máy phải nghỉ. **Ngắm trời** cũng chạy nhịp 50 ms (`skyward`).
 - Camera phải dừng hẳn thì bộ vẽ CPU mới giữ được ảnh nền: lệch một phần tỉ mét là cả nhà bị vẽ lại, góc Tổng quát nặng gấp bốn. Giá trị nào trong `nest-camera.js` đi dần tới đích mỗi khung thì dùng `toward()`, không viết `a+=(b-a)*k`.
 - Mỗi lần cầm hay đặt đồ đều qua `light()`, nên `lampPicture` giữ quầng sáng từng đèn (`poolOf`), `yardWays` giữ vài kết quả gần nhất và trả lại đúng mảng cũ khi sân không đổi. `meadowOf` liệt kê mọi thứ mà cỏ hoa, lối đi phụ thuộc: thêm thứ mới vào `buildMeadow` thì thêm vào đó, nếu không sân sẽ không dựng lại. Đảo cũng vậy với `soilOf` trong `nest-scene.js`. Đừng sửa mảng mà `yardWays` trả về.
 - `rebuilding()` trong `nest-scene.js` dựng nhà theo từng bước. Lúc vào nhà `prepare()` nghỉ giữa các bước, các lúc khác `rebuild()` làm liền một mạch. Trong lúc nghỉ, thứ gì cần dựng lại thì ghi vào `stale` như thường và được làm ở lượt sau. Bên trong hàm chỉ đọc `todo`, không đọc `stale`.
@@ -418,6 +419,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-vip.js` | Khách quý: hạng, đơn khó, cách mở | `everyday` `ranks` `reach` `ruleNames` `vipJobs` `starsOf` `rankOpen` `ordersOf` `orderOpen` `vipAllowed` |
 | `public/nest-visits.js` ~300 | Tìm bạn, thăm nhà, nhà bên cạnh và cây cầu | `nestVisits` |
 | `public/nest-walk.js` | Đường đi được trong nhà và cầu thang | `walkways` |
+| `public/nest-warm.js` | Tải sẵn mã và ảnh, mẫu thú của Tổ Ấm khi sảnh rảnh, không dựng cảnh | `warmHome` |
 | `public/nest-warp.js` | Luồng sáng rơi thẳng đứng che lúc dựng nhà khi Tele, thay cho màn tải. Quá 9 giây mới hiện chữ và nút Quay lại | `warp` |
 | `public/nest-ways.js` | Chỗ trống của sân, đường tới cửa, đèn lối đi và ánh sáng từ cửa sổ. | `themeOf` `overgrown` `yardMap` `frontDoors` `yardWays` `yardStamp` `onWay` `squaresOf` `yardPath` `squareLamps` `wayLamps` `yardLights` |
 | `public/nest-weather.js` | Giờ, mùa, tỉ lệ thời tiết theo giờ chung | `hourNames` `skyNames` `seasonNames` `climate` `openSky` `chance` `seasonAt` `weatherAt` `hourAt` `trailAt` `courseOf` `passAt` `flightAt` `airNow` và 3 tên khác |
@@ -429,7 +431,7 @@ Xây nhà, bày đồ, sơn, đơn khách, Kho báu, xe, thời tiết và thăm
 | `public/nest-yards.js` | Bảng Sân vườn: mua, dựng mẫu và ẩn cảnh tự nhiên. | `yardSheet` `nestYards` |
 | `public/nest-zodiac.js` | Sao và nét nối thật của mười hai cung. The true stars of the twelve signs, from Aries to Pisces (star lines: d3-celestial, BSD). | `zodiac` |
 | `public/nest.css` ~900 | Giao diện Tổ Ấm |  |
-| `public/nest.js` | Mở và đóng Tổ Ấm: trạng thái `ui`, nối các phần, nút quay lại | `openTable` |
+| `public/nest.js` | Mở và đóng Tổ Ấm: trạng thái `ui`, nối các phần, nút quay lại | `warmHome` `openTable` |
 | `scripts/build-nest-art.mjs` | Vẽ lại ảnh đồ, giấy tường, nhà mẫu sau khi đổi mẫu |  |
 | `scripts/kit/bake.py` | Blender: nướng ánh sáng vào mẫu cảnh, ghi tệp `.kit` |  |
 | `scripts/kit/beast.py` ~500 | Dựng thân liền, lông, xương và nhịp chạy của thú, ghi tệp `.beast` |  |

@@ -51,7 +51,8 @@ body #modal.islesView #hobbies button{position:relative;flex:none;width:var(--is
 /* On a low screen the lock moves off the name of the gate and off the small icons. */
 @media(orientation:landscape) and (max-width:900px),(orientation:landscape) and (max-height:469px){
  #lobby :is(#nest,#greenhouse) .sealTag{top:0;padding:.1em .5em .16em;font-size:12.5px}
- #dock .sealTag{top:0;left:auto;right:2px;translate:none;padding-inline:4px}
+ #dock .sealTag{top:0;left:auto;right:0;translate:none;gap:1px;padding-inline:3px}
+ #lobby #dock .sealed .illustration{translate:-12px 1px;scale:.88}
 }
 #modal.islesView #hobbies button:disabled{opacity:1;filter:grayscale(.75) brightness(.92)}
 /* The middle island floats higher, the way the three stand in the lobby picture. */
