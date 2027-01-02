@@ -105,6 +105,7 @@ test('The homes beside are looked at like the own one: roof, walls and floor',as
   lane.view({...view,f});await still();
   for(const i of [0,1]){
    assert.ok(has(i,'floor'+f)&&has(i,'walls'+f+'cut')&&!has(i,'floor'+(f+1))&&!has(i,'roof'));
+   assert.ok(has(i,'in,0,'),'ground-floor furniture stays visible through glass from above')
    if(f!==1)assert.ok(has(i,'in,'+f+','))
   }
   assert.deepEqual(shown(0).sort(),shown(1).sort())

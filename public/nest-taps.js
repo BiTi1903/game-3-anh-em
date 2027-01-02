@@ -67,7 +67,7 @@ export function nestTaps(app){
   grow(){drop();openSheet('grow');tone('homes')},fresh(){openSheet('fresh');tone('more')},jobs(){drop();openSheet('orders');tone('mail')},vip(){drop();ui.guests='vip';openSheet('orders');tone('mail')},
   restart(b){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Xóa phòng này?';return}takeJob(ui.ctx.i,true)},extras(){ui.naming=null;openSheet('extras');tone('more')},help(){openSheet('help');tone('guide')},brief(){openSheet('brief')},
   more(b){shut();setMode(b.dataset.to)},floor:()=>setFloor(ui.scene.street+1),
-  walls(){const list=['cut','full','low'],v=ui.scene.view,open=v.out&&ui.mode==='walk';if(open)unfit();const next=open?'cut':list[(list.indexOf(v.walls)+1)%3];ui.scene.set({walls:next,out:open?false:v.out});if(mine()){ui.state.look.walls=next;keep()}tone('tab',2);side()},
+  walls(){const list=['cut','full','low'],v=ui.scene.view,open=v.out&&ui.mode==='walk';if(open){ui.before=null;ui.fitted=false}const next=open?'cut':list[(list.indexOf(v.walls)+1)%3];ui.scene.set({walls:next,out:open?false:v.out});if(mine()){ui.state.look.walls=next;keep()}tone('tab',2);side()},
   out(){drop();if(ui.scene.view.out)unfit();else{ui.fitted=false;ui.before=null}const on=!ui.scene.view.out;ui.scene.set({out:on});
    // On a walk the whole house comes into the picture at once, not a corner of its roof.
    if(on&&ui.mode==='walk'&&!ui.scene.chase)fit();if(ui.mode!=='walk')ui.scene.grid(ui.mode==='build'&&!ui.scene.view.out);tone('tab',3);side()},
@@ -148,12 +148,12 @@ export function nestTaps(app){
   }
   if(d.goal){pursue(d.goal,find('.nsSheet').dataset.set);return}
   if(d.tab){
-   if(ui.sheetName==='catalogue'){shut();openTab(d.tab);shelve();if(ui.mode==='deco'){tone('tab',1);drop();drawer()}else setMode('deco','same');app.visitShelf(d.tab);return}
+   if(ui.sheetName==='catalogue'){shut();openTab(d.tab);shelve();if(ui.mode==='deco'){tone('tab',1);drop();drawer()}else setMode('deco','same');return}
    untry();
    if(ui.mode==='build'){app.closeReview();app.putBack();ui.tool=d.tab;ui.want='';ui.samples=false;ui.open=false;ui.scene.set({out:['roof','ground'].includes(ui.tool)});ui.scene.grid(!ui.scene.view.out);if(ui.scene.view.out)ui.scene.frameAll({pitch:.52,k:.95});hint(ui.tool);side();if(ui.tool==='path')app.front()}
    else if(ui.mode==='paint'){ui.tab=d.tab;facade();hint(paints()+':'+scope[paints()])}
    else openTab(d.tab);
-   tone('tab',1);drawer();if(ui.mode==='deco')app.visitShelf(d.tab);return
+   tone('tab',1);drawer();return
   }
   if(d.scope){rescope(d.scope);return}
   if(app.pathTap(d))return;

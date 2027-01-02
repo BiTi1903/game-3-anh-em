@@ -14,34 +14,12 @@ import {extend,isRow,swing} from './nest-rows.js';
 const reshapes=it=>isStair(it.id)||it.f>0&&seamless(it.id);
 export function nestHeld(app){
  const {ui,user,tone,toast,box,find,free,room,keep,done,pay,bar,side,hint,drawer,untry}=app;
- function hold(it,isNew=false,focus=true){
+ function hold(it,isNew=false){
   if(ui.held===it)return;
   drop();ui.held=it;ui.ghost=isNew;ui.panel='';ui.told=0;ui.open=false;ui.wasAt=spotOf(it);ui.scene.hold(it,!!trouble(ui.home,it,ui.level),ridersOf(ui.home,it));hint(isNew?'ghost':'held');glow();
-  // A long press starts a drag. The camera must not move the object under that finger.
-  drawer();if(focus)near();side()
+  drawer();side()
  }
- const unchanged=()=>ui.closeUp&&Object.entries(ui.closeUp.to).every(([k,v])=>ui.scene.goal[k]===v);
- function near(keepAngle=false){
-  const {goal,view}=ui.scene;
-  const previous=ui.closeUp||{from:{...goal},walls:view.walls,out:view.out};
-  if(!keepAngle&&(view.out||view.walls==='full'))ui.scene.set({out:false,walls:view.walls==='full'?'cut':view.walls});
-  // Keep both ends in reach when extending and reconnecting a fence.
-  if(isRow(ui.held))ui.scene.frameAll({x:ui.held.x,z:ui.held.z,pitch:keepAngle?goal.pitch:1.05,yaw:keepAngle?goal.yaw:0,dist:Math.max(14,goal.dist)});
-  else ui.scene.framePiece(ui.held,keepAngle);
-  ui.closeUp={...previous,to:{...goal},x:ui.held.x,z:ui.held.z}
- }
- function fitHeld(){
-  if(ui.held&&unchanged()&&ui.held.x===ui.closeUp.x&&ui.held.z===ui.closeUp.z)near(true)
- }
- // Restore the old view only if the player hasn't moved the camera by hand.
- function quiet(){
-  find('.nsHint').hidden=true;
-  if(!ui.closeUp)return;
-  const {from,walls,out}=ui.closeUp;
-  if(unchanged())Object.assign(ui.scene.goal,from);
-  if(out||walls==='full'&&ui.scene.view.walls==='cut')ui.scene.set({out,walls});
-  ui.closeUp=null
- }
+ function quiet(){find('.nsHint').hidden=true}
  // Let go. A piece that was never paid for goes back to the shop.
  // `next`: another piece is on its way into the hand, and with it another panel.
  function drop(next=false){
@@ -107,7 +85,7 @@ export function nestHeld(app){
   if(!extend(ui.home,it,from,ui.level)){back();tone('error');toast('Hai đầu hàng này đã kín. Kéo đoạn này ra chỗ trống nhé.');return}
   if(!borrow&&stock<1){if(!pay(q)){back();return}ui.state.own[id]=(ui.state.own[id]||0)+1}
   if(take)take();
-  ui.scene.refresh('items');hold(it);if(!borrow&&stock<1){ui.scene.cheer(it,'buy');ui.told=it.n}tone('buy');after(it);if(!borrow)keep(true);bar();Object.assign(ui.scene.goal,{x:it.x,z:it.z});drawer()
+  ui.scene.refresh('items');hold(it);if(!borrow&&stock<1){ui.scene.cheer(it,'buy');ui.told=it.n}tone('buy');after(it);if(!borrow)keep(true);bar();drawer()
  }
  function stow(it){
   const riders=ridersOf(ui.home,it);quiet();ui.held=null;ui.ghost=false;ui.scene.hold(null);ui.scene.zone([]);
@@ -132,7 +110,7 @@ export function nestHeld(app){
    if(!items[it.id].hang)return;
    const down=!!it.hung;change(o=>down?takeDown(ui.home,o,ui.level):hangUp(ui.home,o,ui.scene.tall));
    if(down===!!it.hung){tone('error');toast('Tầng này chưa có mảng tường trống để treo.');return}
-   tone('pan:place');near(down);return
+   tone('pan:place');return
   }
   if(k==='turn'&&isRow(it)){change(o=>swing(ui.home,o,45,lotOf(ui.level)));tone('adjust',it.r/12);drawer();return}
   if(k==='link'){link();return}
@@ -140,14 +118,14 @@ export function nestHeld(app){
    if(/^finish\d+$/.test(k)){
     const c=Number(k.slice(6));if(c<112)change(o=>{o.c=c});return
    }
-   if(k==='original'){change(o=>{o.c=0;o.s=100;delete o.t;if(items[o.id].kind==='c')onCeiling(o)});near(true);return}
+   if(k==='original'){change(o=>{o.c=0;o.s=100;delete o.t;if(items[o.id].kind==='c')onCeiling(o)});return}
    if(/^(scale|tilt)[+-]$/.test(k)&&view.resizable(it.id)){
     const step=k.endsWith('+')?5:-5;
     change(o=>{
      if(k.startsWith('scale'))o.s=Math.max(most.small,Math.min(most.big,o.s+step));
      else o.t=Math.max(-most.lean,Math.min(most.lean,(o.t||0)+step))
     });
-    near(true);return
+    return
    }
   }
   if(k==='turn'){change(o=>{o.r=(Math.round(o.r/45)*45+(isStair(o.id)?90:45))%360;if(isStair(o.id)||kindAt(o)!=='t'&&o.r%90===0)settle(ui.home,o,o.x,o.z,{lot:lotOf(ui.level)})});tone('adjust',it.r/12);drawer();return}
@@ -158,5 +136,5 @@ export function nestHeld(app){
   if(e.target.dataset.friends){app.searchFriends(e.target.value.trim());return}
   if(e.target.dataset.find){ui.query=e.target.value;find('.nsFinds').innerHTML=view.finds(app.finding())}
  });
- return {hold,drop,glow,after,fitHeld,pick,shutBy,buyHeld,stow,change,handTool};
+ return {hold,drop,glow,after,pick,shutBy,buyHeld,stow,change,handTool};
 }

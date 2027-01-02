@@ -1,7 +1,6 @@
 // The panel for work in the home: the shelves of the shop, the tools of the builder and the paints.
-import {deeper} from './nest-fronts.js';
 import {items,levels,levelForFloor} from './nest-data.js';
-import {lotOf,storey} from './nest-rules.js';
+import {lotOf} from './nest-rules.js';
 import {ladders} from './nest-ladder.js';
 import * as view from './nest-view.js';
 import {icon,money} from './nest-view.js';
@@ -62,31 +61,5 @@ export function nestDrawer(app){
   ui.tabs=tabs
  };
  function openTab(k){ui.tab=k;ui.ask='';if(!['kho','bau','can'].includes(k)&&!(isShelf(k)&&mine()))recent=[k,...recent.filter(q=>q!==k)].slice(0,2)}
- // Look at the room the player has actually furnished. Never change floors
- // or move a piece to make the category match.
- function visitShelf(tab){
-  const scene=ui.scene,{f}=scene.view,area=scene.rooms(f),g=scene.goal;
-  if(['kho','bau','can'].includes(tab))return;
-  // Whoever decorates the terraces in front of the gate stays there while choosing.
-  if(!f&&tab!=='xe'&&deeper(lotOf(ui.level))&&g.z>lotOf(ui.level).d/2+.8){scene.set({out:false});return}
-  const outdoor=['canh','ho','xe','vuon'].includes(tab),match=ui.home.items.filter(it=>it.f===f&&
-   view.onShelf(tab,it.id));
-  const distance=it=>Math.hypot(it.x-g.x,it.z-g.z);
-  let spot=match.sort((a,b)=>distance(a)-distance(b))[0];
-  if(!spot&&outdoor&&!f){
-   const lot=lotOf(ui.level);
-   spot={x:0,z:lot.d*.31};
-   while(spot.z<lot.d/2-1&&area.at(spot.x,spot.z)?.inside)spot.z++
-  }
-  if(!spot){
-   const room=area.list.filter(r=>r.inside).sort((a,b)=>b.cells.length-a.cells.length)[0];
-   if(!room)return;
-   const cells=room.cells,mid=i=>cells.reduce((n,c)=>n+c[i]+.5,0)/cells.length;
-   const x=mid(0),z=mid(1),d=c=>Math.hypot(c[0]+.5-x,c[1]+.5-z);
-   const [a,b]=cells.reduce((m,c)=>d(c)<d(m)?c:m);spot={x:a+.5,z:b+.5}
-  }
-  scene.set({out:false});
-  scene.frameAll({x:spot.x,z:spot.z,y:f*storey+.65,pitch:.88,dist:outdoor?14:11})
- }
- return {kit,drawer,shelve,openTab,visitShelf};
+ return {kit,drawer,shelve,openTab};
 }

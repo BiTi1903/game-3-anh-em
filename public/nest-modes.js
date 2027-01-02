@@ -1,7 +1,7 @@
 import {equippedPet,companionSpot} from './nest-companions.js';
 import {evolution} from './player.js';
 // Going from walking to building and back, up the stairs, and into the home behind its loading screen.
-import {builtFloors,deckOnly,isDeck,risen,decode,groundAt,isDoor,lotOf,storey} from './nest-rules.js';
+import {builtFloors,deckOnly,isDeck,risen,decode,groundAt,isDoor,lotOf} from './nest-rules.js';
 import * as view from './nest-view.js';
 import {rides} from './nest-play.js';
 import {openSky} from './nest-weather.js';
@@ -24,7 +24,7 @@ export function nestModes(app){
   }else{
    if(from==='walk'||key==='new'){ui.scene.leave();ui.scene.live(false,false);
     // The view from the gate that nobody has turned gives way to the usual one.
-    ui.scene.frameAll({pitch:ui.mode==='build'?1.05:.86,k:.86,...(ui.scene.goal.yaw===gateYaw?{yaw:.62}:{})})}
+    if(key==='new'||ui.mode!=='deco'&&key!=='floor')ui.scene.frameAll({pitch:ui.mode==='build'?1.05:.86,k:.86,...(ui.scene.goal.yaw===gateYaw?{yaw:.62}:{})})}
    if(ui.mode==='paint'&&ui.tab!=='f')ui.tab='w';
    if(ui.mode==='deco'&&(key!=='same'))ui.tab=free()?'can':view.listOf('kho',seen()).length?'kho':'khach';
    if(ui.mode==='deco')shelve();
@@ -128,7 +128,7 @@ export function nestModes(app){
   const scene=ui.scene,built=builtFloors(ui.home,ui.level),near=beside().includes(f=floorsSeen().find(i=>i>=f)??0);
   // An empty floor of one's own is drawn first, so the button leads to the tool for it.
   if(ui.mode==='walk'&&f&&mine()&&!near&&!ui.home.floors[f].tiles.size){
-   const top=deckOnly(ui.level,f);ui.tool=top?'deck':'room';setMode('build');toast(top?'Nóc nhà còn trống. Kéo trên nhà để lát sân thượng nhé.':'Tầng '+(f+1)+' còn trống. Kéo trên nhà để vẽ phòng nhé.')
+   const top=deckOnly(ui.level,f);ui.tool=top?'deck':'room';setMode('build','floor');toast(top?'Nóc nhà còn trống. Kéo trên nhà để lát sân thượng nhé.':'Tầng '+(f+1)+' còn trống. Kéo trên nhà để vẽ phòng nhé.')
   }
   // On a walk the button only looks: the player stays where they are and goes up by the stairs.
   if(ui.mode==='walk'&&scene.hero){
@@ -136,11 +136,11 @@ export function nestModes(app){
    const here=built.includes(f),last=here?f:built.filter(i=>i<f).at(-1);
    if(!here&&!near){toast(floorName(f)+' chưa có chỗ đứng.');tone('error');return}
    if(!here)toast((mine()?'Nhà mình':'Nhà này')+' chưa có tầng '+(f+1)+', vẫn hiện tầng '+(last+1)+'.');
-   ui.before=null;scene.set({f:last,street:here?null:f,out:false});scene.climb(f);
+   ui.before=null;scene.set({f:last,street:here?null:f,out:false});
    tone('floor',f);side();return
   }
   app.drop();if(ui.mode==='build'&&deckOnly(ui.level,f)&&['room','wall','join','door'].includes(ui.tool)){ui.tool='deck';hint('deck')}
-  ui.scene.set({f});ui.scene.goal.y=f*storey;tone('floor',f);bar();drawer()
+  ui.scene.set({f});tone('floor',f);bar();drawer()
  }
  // Once for every home: rows of fences laid before posts met by themselves are
  // closed. The first undo brings the old places back.

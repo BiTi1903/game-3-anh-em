@@ -1549,3 +1549,22 @@ test('Switching catalogue filters discards unfinished batches and keeps the sear
  await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true)))));
  assert.equal(await cards.count(),0)
 });
+
+for(const [width,height] of [[390,844],[844,390]])test('Manual camera stays put on floors, walls and furniture tabs at '+width,async t=>{
+ const home=emptyHome();
+ for(const f of [0,1,2])layRoom(home,f,{x1:-4,z1:-4,x2:4,z2:4});
+ addItem(home,'bed1',{f:1,x:0,z:0});
+ const p=await open(t,{width,height},{nest:{start:0,level:6,day:'x',plan:encode(home)}});
+ await unhint(p);await still(p);
+ const view=()=>p.locator('.nsView').evaluate(c=>{
+  const a=c.pointOf(0,1,0),b=c.pointOf(1,0,1);
+  return [c.yawOf(),b.x-a.x,b.y-a.y,a.x,a.y]
+ });
+ const check=async(q,allowPanel=false)=>{
+  const before=await view();await press(p,q);await still(p);const after=await view();
+  for(let i=0;i<(allowPanel?3:5);i++)assert.ok(Math.abs(before[i]-after[i])<(i?2:.001),q+' '+before+' => '+after)
+ };
+ await check('[data-do=floor]');await check('[data-do=floor]');await check('[data-do=walls]');
+ await check('[data-mode=deco]',true);await check('[data-tab=ngu]');await check('[data-tab=khach]');
+ await check('[data-item=coffeer]',true)
+});

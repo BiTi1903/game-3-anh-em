@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {bridges,items,isStair,rideSpeed} from './nest-data.js';
+import {bridges,items,rideSpeed} from './nest-data.js';
 import {vehicleAt} from './nest-seats.js';
 import {kit} from './nest-kit.js';
 import {model} from './nest-models.js';
@@ -170,17 +170,17 @@ export function joined(tiles){
 function house(out,{home,level,finds,shine},at,{low,cpu,paint}){
  const lot=lotOf(level),options={low,paint},made=new Map(),groups=new Map(),rooms=home.floors.slice(0,lot.floors).map((_,f)=>roomsOf(home,f,lot)),
   top=rooms.reduce((n,_,f)=>home.floors[f].walls.size||home.floors[f].tiles.size?f:n,0);
- // Furniture by what hides it: a roof, a floor above, or the wall that it hangs on.
+ // Furniture by what hides it: a roof or the wall that it hangs on.
  const most=rooms.map(()=>cpu?{in:12,out:6}:low?{in:18,out:14}:{in:90,out:46}),size=it=>{const q=items[it.id];return q.w*q.d*q.h};
  for(const it of home.items.filter(it=>it.f<lot.floors).sort((a,b)=>size(b)-size(a))){
   const q=items[it.id],where=rooms[it.f].at(it.x,it.z)?.inside?'in':'out';if(where==='out'&&!'fr'.includes(q.kind)||!most[it.f][where])continue;most[it.f][where]--;
-  let lid=isStair(it.id)?it.f+2:it.f+1,key='';while(lid<lot.floors&&!home.floors[lid].tiles.has(cell(Math.floor(it.x),Math.floor(it.z))))lid++;
+  let key='';
   const wall=kindAt(it)==='w'?wallOf(home,it):null;
   if(wall)key=[wall.d,wall.d?wall.x:wall.z,...sides(rooms[it.f],wall).map(r=>r?.inside?1:0)].join('');
   // The four quarters of a yard apart, so that a phone skips those out of the picture.
-  key=[where,it.f,lid,key,where==='out'?+(it.x>0)+2*(it.z>0):0,
+  key=[where,it.f,key,where==='out'?+(it.x>0)+2*(it.z>0):0,
    // A vehicle by itself: it is out of sight while somebody drives it.
-   Object.hasOwn(rideSpeed,it.id)?it.n:''].join();if(!groups.has(key))groups.set(key,{where,f:it.f,lid:lid<lot.floors?lid:99,wall,list:[]});groups.get(key).list.push(it)
+   Object.hasOwn(rideSpeed,it.id)?it.n:''].join();if(!groups.has(key))groups.set(key,{where,f:it.f,wall,list:[]});groups.get(key).list.push(it)
  }
  // Where the camera stands, for the walls of the floor in view.
  const lines=home.floors.map(q=>wallSides(q.walls)),floorOf=v=>v.out?lot.floors-1:Math.min(v.f,top);
@@ -205,7 +205,7 @@ function house(out,{home,level,finds,shine},at,{low,cpu,paint}){
    if(v.out)build.push(['roof'+g,()=>buildRoof(home,g,rooms,options)])
   }
   if(v.season)build.push(['corner'+v.season,()=>cornerMesh(home,level,v.season,stageOf(finds,v.season),options)||new T.Group()]);
-  return {build,fill:[...groups].filter(([,q])=>!missing.has(q.list[0])&&(v.out?q.where==='out':q.f<=f&&f<q.lid&&(!q.wall||q.f<f||rule(q.wall))))}
+  return {build,fill:[...groups].filter(([,q])=>!missing.has(q.list[0])&&(v.out?q.where==='out':q.f<=f&&(!q.wall||q.f<f||rule(q.wall))))}
  }
  const dark=isDark(home),put=(key,o,on)=>{if(dark&&!groups.has(key))dimmed(o,paint,true);o.traverse(q=>{q.castShadow=false;q.raycast=()=>{}});o.visible=on;o.name=key;made.set(key,o);out.add(o);still(o)};
  let whole=false,missing=new Set(),told='';
