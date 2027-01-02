@@ -2,7 +2,7 @@
 
 Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đang chờ, giữ dưới 100 dòng. Việc đã xong nằm ở [NHAT-KY.md](NHAT-KY.md).
 
-Đối chiếu tới commit `efdd123`.
+Đối chiếu tới commit `01119bd`.
 
 ## Đang chạy
 - Tổ Ấm hiện cấp nhà cần có trên thẻ thang ở **Trang trí → Cầu thang** và **Phòng khách**. Nhà cấp 3 đặt ở T1 lên T2, cấp 4 đặt ở T2 lên sân thượng, cấp 6 có phòng ở T3, cấp 9 có T4.
@@ -29,8 +29,7 @@ Trang này chỉ ghi việc đang làm, lỗi còn lại và quyết định đa
 
 ## Lỗi và giới hạn đã biết
 - Bài test Tổ Ấm "A new owner picks a home" trượt vào hôm món theo mùa nằm ngay lối đi, đếm 1/5 thay vì 0/5.
-- Bài test Tổ Ấm "Nothing lies over a button" ở 568 x 320 có lúc trượt vì lời mời ngắm thú che cây đàn, tùy giờ chạy. "A cosy home grows" cũng có lúc trượt sẵn trên `main` vì cửa sổ mời lên cấp hiện đúng lúc bấm.
-- Bài test Tổ Ấm "The hearts on a card are the hearts the home wins" trượt sẵn trên `main` (beanbag).
+- Bài test Tổ Ấm "The vehicle of a friend stays" ở 844 và "The offer of the first person" từ 568 sang 320 trượt sẵn trên `main` từ khi vào nhà bắt đầu ở cổng và camera đứng yên lúc chọn đồ. "A cosy home grows" có lúc trượt vì cửa sổ mời lên cấp hiện đúng lúc bấm.
 - Máy ảo dựng nhà Tổ Ấm vẫn có khung dài 93 đến 140 ms.
 - Tổ Ấm mất khoảng 4 giây để vào trên máy giả lập chậm 4 lần, có màn tải che.
 - Nhiều tệp CSS đè nhau theo thứ tự nạp, xem [interface.md](docs/modules/interface.md).
@@ -58,6 +57,7 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 Đã quyết: hướng dẫn Tổ Ấm giữ đủ các bước, không rút ngắn. Trời, giờ và mùa trong Tổ Ấm người chơi không chỉnh được.
 
 ## Đợt gần nhất
+- Sửa theo báo cáo đánh giá toàn game: kệ đồ rộng, ảnh món rõ, bản nhẹ khi nhìn xa, vào lại Tổ Ấm nhanh, mốc mở cấp 9 đến 15, Sao của nhà sau cấp 15, màn 568 x 320 (PR 221). Lần vào Tổ Ấm đầu tiên chưa nhanh hơn. Số điểm mỗi sao là số tạm. Chưa thử trên điện thoại thật và máy có card đồ họa.
 - Nền của bộ trang phục xịn thành cảnh 3D thật, 21 cảnh, ở sảnh, gương Thời trang và phòng chụp một mình (PR 220). Chưa thử trên điện thoại thật và máy có card đồ họa.
 - Tổ Ấm: xe bay ghé nhà bạn, năm xe và thuyền du hành có nút Ngắm thú, còi từ bản thu thật (PR 219). Chưa nghe còi bằng tai, chưa thử điện thoại thật. Giá là số tạm.
 - Rà lại Tổ Ấm sau PR 213: sửa bảy lỗi bố cục, nhịp khi tắt WebGL từ 11 lên 20 FPS, Thời trang trả lời sớm hơn, tải sẵn Tổ Ấm từ sảnh (PR 218). Chưa thử trên điện thoại thật.
@@ -83,7 +83,6 @@ Những điều này không kiểm tra được trong máy ảo, nên đừng gh
 - Tổ Ấm: camera xem trọn nhà không cắt đỉnh mái, mỗi kiểu nhà có hai khoảnh vườn riêng trước đảo (PR 157). Chưa thử trên điện thoại thật.
 - Tổ Ấm: sàn Long Cung màu ngọc trai, sàn Phượng Hoàng bớt hoa văn, vách và mái pha lê khác màu, nắng bớt gắt, trời mưa bớt xám (PR 156). Chưa thử trên điện thoại thật.
 - Tổ Ấm: phòng có bóng chân đồ và ánh cửa sổ, mười món đồ nhỏ mới, cân màu mười mẫu nhà (PR 153). Hết đứng hình khi vừa vào mà có nhà bạn bên cạnh (PR 158). Giá món mới là số tạm. Chưa thử trên điện thoại thật.
-- Tổ Ấm: nút trở về hết đứng ở lần bấm đầu, từ Trang trí về Dạo chơi rồi ra sảnh (PR 154). Chưa thử trên máy có card đồ họa và điện thoại thật.
 - Tổ Ấm: lối đi, cỏ hoa, rào và cổng lớn theo cấp nhà, mười mẫu trong **Thêm → Sân vườn** (PR 152). Chưa thử trên điện thoại thật.
 - Mỗi lúc chỉ một tab chơi được, tab mở sau hỏi rồi mới chuyển (PR 148). Chưa thử trên Safari và điện thoại thật.
 - Đầu game có Lộ trình mở khóa, Tổ Ấm ở trên cùng, mục chưa đủ cấp có ổ khóa. Phim mở đầu tạm ẩn (PR 149). Chưa thử trên điện thoại thật.

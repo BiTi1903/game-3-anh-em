@@ -144,7 +144,8 @@ test('A piece is put on the garden in front of the gate, and the player walks ou
  }
 });
 // After decorating a stroll goes on one step inside the front door.
-const indoors=async p=>{await press(p,'[data-mode=deco]');await press(p,'[data-mode=walk]');await still(p)};
+// Choosing pieces leaves the camera alone. Building shows the whole home, whatever comes next.
+const indoors=async(p,mode='walk')=>{await press(p,'[data-mode=build]');await press(p,'[data-mode='+mode+']');await still(p)};
 // Whoever comes in stands before the gate, in the free part of the picture.
 const atGate=async(p,level)=>{
  const h=await p.evaluate(()=>document.querySelector('.nsView').heroOf()),{d}=lotOf(level);assert.ok(Math.abs(h.x)<.3&&Math.abs(h.z-d/2-1.25)<.3,JSON.stringify(h));
@@ -482,7 +483,7 @@ for(const [width,height] of [[390,844],[667,375]])test('A special piece is bough
  // A slipper from the days when pieces were placed freely: larger, painted, leaning and in the air.
  addItem(plan,'zslipper',{x:-3,z:3.4,y:.6,s:260,c:3,t:25});
  const p=await open(t,{width,height},{gems:200,coins:90000,nest:{start:0,level:3,day:'x',plan:encode(plan),own:{...packs[0].own,yrock:1,zslipper:1}}}),row=async id=>(await saved(p)).nest.plan.i.find(r=>r[0]===id);
- await press(p,'[data-mode=deco]');await press(p,'[data-tab=ngoc]');await press(p,'[data-coin=gem]');await press(p,'[data-item=zcrown]');await p.waitForTimeout(500);
+ await indoors(p,'deco');await press(p,'[data-tab=ngoc]');await press(p,'[data-coin=gem]');await press(p,'[data-item=zcrown]');await p.waitForTimeout(500);
  assert.equal((await saved(p)).gems,200);await press(p,'[data-do=buy]');await p.waitForTimeout(400);await snap(p,'crown-'+width);
  let s=await saved(p);assert.deepEqual([s.gems,s.coins,s.nest.own.zcrown],[200-items.zcrown.gems,90000,1]);assert.match(await p.locator('.nsPurse').getAttribute('aria-label'),new RegExp(' '+(200-items.zcrown.gems)+' kim cương'));
  // The next star shows both looks first and is paid for in gold.
@@ -513,7 +514,7 @@ for(const [width,height] of [[390,844],[667,375]])test('Fences meet post to post
  const p=await open(t,{width,height},{coins:9000,nest:{start:0,level:3,day:'x',plan:encode(plan),own:{...packs[0].own,fencestone:4}}}),fences=async()=>(await saved(p)).nest.plan.i.filter(r=>r[0]==='fencestone').map(r=>({x:r[2]/100,z:r[3]/100,r:r[5]||0,s:100,id:'fencestone',f:0,y:0})),joined=async()=>{const list=await fences();return list.reduce((n,it)=>n+joints({items:list},it).length,0)/2};
  await p.waitForTimeout(600);assert.equal(await joined(),2);assert.equal((await saved(p)).nest.look.rows,true);
  // The next one from the store room goes on with the row, and the one after it is bought.
- await press(p,'[data-mode=deco]');await press(p,'[data-tab=kho]');await press(p,'[data-item=fencestone]');await p.waitForTimeout(500);assert.equal(await joined(),3);
+ await indoors(p,'deco');await press(p,'[data-tab=kho]');await press(p,'[data-item=fencestone]');await p.waitForTimeout(500);assert.equal(await joined(),3);
  const purse=(await saved(p)).coins;await press(p,'[data-tool=link]');await p.waitForTimeout(500);assert.equal(await joined(),4);assert.equal((await saved(p)).coins,purse-items.fencestone.price);assert.deepEqual(await faults(p),[]);await snap(p,'fence-'+width);
  // Turned, it swings around the post it shares.
  await press(p,'[data-tool=turn]');await press(p,'[data-tool=turn]');await p.waitForTimeout(300);assert.equal(await joined(),4);
@@ -558,7 +559,7 @@ test('Night covers the whole photo on the screen, and the file is as dark and sh
 test('Every change is kept at once, and a full phone says so',async t=>{
  const p=await open(t,{width:390,height:844},{nest:{start:0,day:'x'}}),plan=async()=>(await saved(p)).nest.plan,home=async()=>{await p.reload();await p.waitForSelector('#islandLoad',{state:'detached'});await press(p,'#nest');await p.waitForSelector('.nsDock button')};
  await press(p,'[data-mode=build]');await press(p,'[data-tab=roof]');await press(p,'[data-roof="4"]');assert.equal((await plan()).r[1],4);await home();assert.equal((await plan()).r[1],4);
- await press(p,'[data-mode=deco]');await still(p);const r=(await plan()).i.find(r=>items[r[0]].tags.includes('sofa'));
+ await indoors(p,'deco');const r=(await plan()).i.find(r=>items[r[0]].tags.includes('sofa'));
  await p.touchscreen.tap(...await at(p,r[2]/100,.4,r[3]/100));await press(p,'[data-tool=turn]');const turned=(await plan()).i.find(q=>q[0]===r[0]);assert.equal(turned[5],(r[5]+45)%360);
  await press(p,'[data-do=undo]');assert.deepEqual((await plan()).i.find(q=>q[0]===r[0]),r);assert.match(await p.locator('.nsSaved').innerText(),/Đã lưu/);await home();assert.deepEqual((await plan()).i.find(q=>q[0]===r[0]),r);
  await press(p,'[data-mode=build]');await press(p,'[data-tab=roof]');await p.evaluate(()=>{Storage.prototype.setItem=()=>{throw new DOMException('full','QuotaExceededError')}});await press(p,'[data-roof="2"]');assert.match(await p.locator('.nsSaved.bad').innerText(),/Chưa lưu được/)
@@ -701,8 +702,8 @@ test('A song played on one page is heard on the page of a friend in the same hom
  };
  const save={nest:{start:0,level:6,day:'x',own:{...stateOf(0).own,mroyal:1},plan:withItem('mroyal',-2,-2)}},view={width:844,height:390};
  const an=await open(t,view,save,join(host)),bo=await open(t,view,{...save,name:'Bo'},join('b'.repeat(10)));
- await still(bo);await bo.touchscreen.tap(...await at(bo,2,0,3));
- await still(an);await an.touchscreen.tap(...await at(an,-2,.8,-2));await an.locator('.nsSongs').waitFor({timeout:15000});
+ await indoors(bo);await bo.touchscreen.tap(...await at(bo,2,0,3));
+ await indoors(an);await an.touchscreen.tap(...await at(an,-2,.8,-2));await an.locator('.nsSongs').waitFor({timeout:15000});
  await press(an,'[data-way=hear]');await press(an,'[data-tune=song]');
  await bo.getByText('Ân đang đàn Für Elise.').waitFor({timeout:20000});await bo.waitForFunction(()=>window.heard.length>12,null,{timeout:20000});await snap(bo,'band');
  // The same keys in the same order, a moment later.
@@ -1182,7 +1183,7 @@ test('Everything that stands on a table and every cupboard can be used in the re
   if(small)addItem(h,'table2',{x:-1.5,z:-1.8,r:0});if(seat)addItem(h,seat,{x:-1.5,z:-2.55,r:0});
   addItem(h,id,{x:-1.5,z:-1.8,y:small?tableTop:0,r:0});
   const p=await open(t,{width:640,height:400},{nest:{start:0,level:6,day:'x',own:{...stateOf(0).own,[id]:1,table2:1,chair:2},plan:encode(h)}});
-  const [x,y]=await at(p,-1.5,small?tableTop+.1:.5,-1.8);await p.touchscreen.tap(x,y);
+  await indoors(p);const [x,y]=await at(p,-1.5,small?tableTop+.1:.5,-1.8);await p.touchscreen.tap(x,y);
   const off=p.locator('[data-out=off]');await off.waitFor();await p.waitForTimeout(1500);await snap(p,'use-'+id);await off.tap();await off.waitFor({state:'detached'});await p.close()
  }
 });
@@ -1192,7 +1193,7 @@ test('A bed can be lit separately without losing its primary action on a short s
  addItem(h,'hbed',{x:-1.5,z:-1.8});
  const p=await open(t,{width:568,height:320},{nest:{start:0,level:6,day:'x',own:{...stateOf(0).own,hbed:1},plan:encode(h)}});
  const lamp=p.locator('[data-out=light]'),near=p.locator('.nsNear');
- await lamp.waitFor();await still(p);assert.match(await near.innerText(),/Nằm/);
+ await indoors(p);await p.touchscreen.tap(...await at(p,0,0,.2));await lamp.waitFor({timeout:15000});await still(p);assert.match(await near.innerText(),/Nằm/);
  await snap(p,'bed-light');assert.deepEqual(await faults(p),[]);
  await lamp.tap();assert.equal((await saved(p)).nest.plan.i[0][8],1);
  assert.match(await lamp.innerText(),/Bật đèn/);
@@ -1207,7 +1208,7 @@ test('A television hangs on the wall, a cup stands on a chair, and each window i
  hang(addItem(h,'clock',{}),{w:h.floors[0].walls.get(edge(0,-3,0)),side:'b',at:.5,y:1.8});
  const p=await open(t,{width:390,height:844},{coins:20000,nest:{start:0,level:6,day:'x',own,plan:encode(h)}});
  const piece=async id=>(await saved(p)).nest.plan.i.find(r=>r[0]===id),holes=async()=>{const w=(await saved(p)).nest.plan.f[0].w,out={};for(let i=0;i<w.length;i+=6)if(w[i+5]&&w[i+1]===-3)out[w[i]]=w[i+5];return out};
- await press(p,'[data-mode=deco]');await still(p);await p.touchscreen.tap(...await at(p,-.5,.05,1.5));assert.match(await p.locator('.nsHeld').innerText(),/Cốc/);
+ await indoors(p,'deco');await p.touchscreen.tap(...await at(p,-.5,.05,1.5));assert.match(await p.locator('.nsHeld').innerText(),/Cốc/);
  await still(p);await drag(p,await at(p,-.5,.05,1.5),await at(p,-2,.46,0));await still(p);const cup=await piece('mug');assert.equal(cup[4],46);assert.ok(Math.abs(cup[2]+200)<25&&Math.abs(cup[3])<25);
  await press(p,'[data-tool=done]');await still(p);await p.touchscreen.tap(...await at(p,0,.9,-2.7));assert.match(await p.locator('.nsHeld').innerText(),/Tivi[\s\S]*Treo tường/);
  await press(p,'[data-tool=hang]');await still(p);const up=await piece('tv');assert.equal(up[8],2);assert.ok(up[4]>=80);assert.match(await p.locator('.nsHeld').innerText(),/Đặt xuống/);await snap(p,'hung');assert.deepEqual(await faults(p),[]);
@@ -1243,7 +1244,7 @@ const covers=(p,a,b)=>p.evaluate(([a,b])=>{const list=q=>[...document.querySelec
 for(const [width,height] of [[568,320],[360,780],[320,568],[844,390],[1272,605]])test('Nothing lies over a button and every list has room on a screen of '+width+' by '+height,async t=>{
  const p=await open(t,{width,height},{nest:{start:0,level:6,day:'x',own:{...stateOf(0).own,mrose:1},plan:withItem('mrose',-2,-2)}}),look=async name=>{assert.deepEqual(await faults(p),[],name);await snap(p,'tight-'+name+'-'+width)};
  // Inside the house the view from the eyes is offered, beside the buttons.
- await still(p);if(await p.locator('.nsEyes').isVisible())assert.equal(await covers(p,'.nsEyes','.nsSide button'),false);await snap(p,'tight-eyes-'+width);await unhint(p);
+ await still(p);if(await p.locator('.nsEyes').isVisible())assert.equal(await covers(p,'.nsEyes','.nsSide button'),false);await snap(p,'tight-eyes-'+width);await indoors(p);await unhint(p);
  // Beside an instrument the way to the season is small, but still says how far it is.
  await p.touchscreen.tap(...await at(p,-1,0,-.2));await p.locator('.nsNear').waitFor({timeout:15000});await still(p);await look('near');
  const sit=async()=>{await p.touchscreen.tap(...await at(p,-2.4,.9,-2.3));await p.locator('.nsSongs').waitFor({timeout:8000})};await sit().catch(sit);await still(p);await look('songs');
@@ -1306,7 +1307,7 @@ for(const [width,height] of [[1280,800],[844,390],[390,844]])for(const id of ['t
 test('The hearts on a card are the hearts the home wins',async t=>{
  const p=await open(t,{width:390,height:844},{coins:4000,nest:{start:1,day:'x'}});await press(p,'[data-mode=deco]');await press(p,'[data-tab=khach]');
  for(const id of ['coffeer','beanbag']){
-  const said=Number((await p.locator('.nsDrawer [data-item='+id+'] .nsPlus').innerText()).replace(/\D/g,''));await press(p,'.nsDrawer [data-item='+id+']');
+  const said=Number((await p.locator('.nsDrawer [data-item='+id+'] .nsPlus').textContent()).replace(/\D/g,''));await press(p,'.nsDrawer [data-item='+id+']');
   const tried=Number((await p.locator('.nsHeld header small').innerText()).match(/\+(\d+)/)[1]);assert.equal(said,tried,id);await press(p,'[data-tool=drop]')
  }
 });
@@ -1567,4 +1568,12 @@ for(const [width,height] of [[390,844],[844,390]])test('Manual camera stays put 
  await check('[data-do=floor]');await check('[data-do=floor]');await check('[data-do=walls]');
  await check('[data-mode=deco]',true);await check('[data-tab=ngu]');await check('[data-tab=khach]');
  await check('[data-item=coffeer]',true)
+});
+
+test('A piece that had to go out of sight is one tap away, and the camera waits for that tap',async t=>{
+ const plan=emptyHome();for(const f of [0,1])layRoom(plan,f,{x1:-4,z1:-4,x2:4,z2:4});
+ const p=await open(t,{width:390,height:844},{coins:9000,nest:{start:0,level:6,day:'x',plan:encode(plan)}}),seek=p.locator('.nsSide [data-do=findHeld]'),where=()=>at(p,0,3,0);
+ await unhint(p);await press(p,'[data-do=floor]');await press(p,'[data-mode=deco]');await press(p,'[data-tab=khach]');await still(p);
+ await press(p,'[data-item=coffeer]');await seek.waitFor();await still(p);const before=await where();await p.waitForTimeout(400);assert.deepEqual(await where(),before);assert.deepEqual(await faults(p),[]);
+ await seek.tap();await seek.waitFor({state:'detached'});await still(p);const [x,y]=await where();assert.ok(Math.hypot(x-before[0],y-before[1])>40);assert.ok(y>60&&y<700,[x,y].join())
 });

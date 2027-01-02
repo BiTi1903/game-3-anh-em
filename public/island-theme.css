@@ -29,7 +29,8 @@ body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button.blue:not(.colorTil
 body :is(#tableGames,#duels,#colorGame,#maze,#kitchen) button.yellow:not(.colorTile,:disabled){border-color:#c68a1e;background:var(--ui-go);color:var(--ui-go-ink)}
 body :is(#tableGames .felt header,#duels .duelSide header,#colorGame .hueBar){background:var(--evergreen);border-color:#e3c486;color:var(--cream)}
 /* The harbour shows in grey only and fades out behind the tiles, so nothing there pulls the eye or shifts a hue. */
-body #colorGame{background:radial-gradient(circle at 50% 54%,#26343a 34%,#26343ab8 100%),url(art/harbor.webp) center/cover #26343a;background-blend-mode:normal,luminosity}
+/* Calm and even behind the tiles, so that only the tiles are compared, in the violet of every other game. */
+body #colorGame{background:radial-gradient(circle at 50% 42%,#4a3a7c,#2b2057 78%) #2b2057}
 body #tableGames .felt.poolLobby,body #tableGames .felt:has(.cardMenu){background:linear-gradient(#163d3d38,#21363270),url(art/harbor.webp) center/cover}
 /* The start screen of Bida and Tiến lên is a paper card over the harbour, like the other game menus. */
 .felt:has(.cardMenu)::before{display:none}

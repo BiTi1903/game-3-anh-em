@@ -49,3 +49,13 @@ body #discoveryBook .bookDetails p{font:650 max(13px,.95em)/1.4 Nunito,sans-seri
  .bookSpread button[aria-pressed=true]:before,.bookSpread button[aria-pressed=true]:after{animation:bookShine 1.4s ease-in-out infinite alternate}
 }
 @media(prefers-reduced-motion:reduce){#discoveryBook[open]{animation:none}}
+@media(max-height:350px) and (orientation:landscape){
+ body #discoveryBook{max-height:98dvh}
+ #discoveryBook .modal-head{padding-block:2px}
+ #bookNext{display:none}
+ .bookDetails{max-height:none;padding:.3em .45em;line-height:1.24}
+ .bookDetails h3{font-size:1.06em;margin:0}
+ body #discoveryBook .bookDetails p{margin:0 0 .25em;line-height:1.2}
+ .bookDetails div{padding:.3em .45em;font-size:12.5px}
+ .bookFoot{margin-top:6px}
+}

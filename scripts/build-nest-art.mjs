@@ -36,8 +36,11 @@ await page.evaluate(async()=>{
  };
  const sheet=(n,draw,[across,cell]=wide(''))=>{
   const out=document.createElement('canvas');out.width=across*cell;out.height=Math.ceil(n/across)*cell;const g=out.getContext('2d');g.imageSmoothingQuality='high';
-  for(let i=0;i<n;i++){draw(i);g.drawImage(small.domElement,i%across*cell,Math.floor(i/across)*cell,cell,cell)}
-  return out.toDataURL('image/webp',.86)
+  // As deep in colour as the home itself, with a fine dark rim: a white fridge has to
+  // stand out from a pale card.
+  g.filter='saturate(1.3) contrast(1.07) brightness(.97) drop-shadow(0 0 1.1px #3b2d73b0) drop-shadow(0 2px 2px #3b2d7340)';
+  for(let i=0;i<n;i++){const old=small.toneMappingExposure;small.toneMappingExposure=.86;draw(i);small.toneMappingExposure=old;g.drawImage(small.domElement,i%across*cell,Math.floor(i/across)*cell,cell,cell)}
+  return out.toDataURL('image/webp',.76)
  };
  const built=(home,{roof=true,f=1}={})=>{
   const g=new T.Group(),lot=R.lotOf(1),all=Array.from({length:f},(_,i)=>R.roomsOf(home,i,lot));

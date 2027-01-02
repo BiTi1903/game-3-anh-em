@@ -83,3 +83,17 @@ test('a home that outgrows its buffers is laid out again',()=>{
  for(let i=1;i<200;i++)list.push(body(scene,shape(300+i%3),looks.solid,i%50));
  crate.update(list,camera);assert.equal(drawn(crate).length,200);assert.equal(gl.live,before);crate.end();assert.equal(gl.live,0)
 });
+test('what is small in the picture is drawn from a lighter copy, and its shadow too',()=>{
+ const scene=new T.Scene(),gl=chip(),looks=paint(),crate=furniture({scene,renderer:{getContext:()=>gl},paint:looks}),camera=new T.PerspectiveCamera(60,1,.1,900);
+ const fine=()=>{const g=new T.SphereGeometry(1,48,32);g.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count*3),3));g.setAttribute('surf',g.attributes.color.clone());return g};
+ const one=fine(),fence=fine(),list=[body(scene,one,looks.solid,0),...[3,6,9,12].map(x=>body(scene,fence,looks.solid,x))],full=one.index.count,sizes=()=>drawn(crate).map(s=>Number(s.split(':')[1]));
+ camera.position.set(0,0,20);crate.update(list,camera,800);assert.deepEqual(new Set(sizes()),new Set([full]));
+ // The copies are made a few at a time, so give them some pictures.
+ camera.position.z=250;for(let i=0;i<12;i++)crate.update(list,camera,800);
+ const far=sizes();assert.equal(far.length,5);assert.ok(Math.max(...far)<full/3);assert.equal(shaded(crate).length,5);
+ // Near again: every corner is back. Without a picture size nothing is ever replaced.
+ camera.position.z=20;crate.update(list,camera,800);assert.ok(sizes().every(n=>n===full));
+ camera.position.z=250;crate.update(list,camera);assert.ok(sizes().every(n=>n===full));
+ crate.lost();crate.update(list,camera,800);assert.equal(sizes().length,5);
+ const held=gl.live;crate.end();assert.ok(gl.live<held)
+});

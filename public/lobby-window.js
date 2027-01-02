@@ -14,7 +14,7 @@ export function lobbyWindow(app){
  const fmt=money;
  const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
  const act=(a,label,cls='light',i='',off=false)=>'<button class="'+cls+'" data-act="'+a+'" data-id="'+i+'" '+(off?'disabled':'')+'>'+label+'</button>';
- let toastTimer;
+ let toastTimer,toastAt=0;
  // How far down the title and the buttons at the top of the screen reach. A notice
  // opens below them, so none of them is covered while it shows.
  function topRow(page){
@@ -25,26 +25,42 @@ export function lobbyWindow(app){
   }
   return Math.round(low)
  }
+ // The window in front: a dialog, or the sheet of Tổ Ấm, which is not one.
+ const front=()=>[...document.querySelectorAll('dialog[open]')].pop()||document.querySelector('.nsVeil:not([hidden])>.nsSheet');
+ // A notice never lies on the title of a window. It stands above the window, or where the
+ // window leaves no room there, low on it, over the end of its list and clear of its footer.
  function placeNotice(el){
-  const page=[...document.querySelectorAll('dialog[open]')].pop(),row=topRow(page||document.body);
-  el.style.top='';el.style.setProperty('--row',row+8+'px');
-  // A window with its title further down keeps that title: the notice stands above it.
-  const room=page&&!row?page.offsetTop-el.offsetHeight-8:innerHeight;
-  if(el.offsetTop>room)el.style.top='max(6px,var(--notch,0px),'+room+'px)'
+  const page=front();el.style.top=el.style.bottom='';
+  el.style.setProperty('--row',topRow(page||document.body)+8+'px');
+  if(!page)return;
+  el.style.bottom='auto';
+  const box=page.getBoundingClientRect(),high=el.offsetHeight,notch=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--notch'))||0,above=box.top-high-8;
+  if(above>=Math.max(6,notch)){el.style.top=above+'px';return}
+  let floor=Math.min(box.bottom,innerHeight);
+  for(const e of page.querySelectorAll('footer')){const r=e.getBoundingClientRect();if(r.height&&r.top>box.top+box.height/2&&e.checkVisibility())floor=Math.min(floor,r.top)}
+  el.style.top=Math.max(6,floor-high-10)+'px'
  }
  // A window that opens while a notice shows would cover it, such as the gift that
- // follows a new level. The notice is lifted above that window.
- new MutationObserver(changes=>{
+ // follows a new level. The notice is lifted above that window. One that has been read
+ // for a while belongs to the screen before and goes.
+ function windowOpened(){
   const el=$('#toast');
-  if(!el.classList.contains('show')||!changes.some(({target})=>target.localName==='dialog'&&target.open))return;
-  el.hidePopover?.();el.showPopover?.();placeNotice(el)
+  if(!el.classList.contains('show'))return;
+  el.hidePopover?.();
+  if(performance.now()-toastAt>900){clearTimeout(toastTimer);el.classList.remove('show');return}
+  el.showPopover?.();placeNotice(el)
+ }
+ new MutationObserver(changes=>{
+  if(changes.some(({target})=>target.localName==='dialog'&&target.open))windowOpened()
  }).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['open']});
+ document.addEventListener('sheetopen',windowOpened);
+ document.addEventListener('sheetshut',()=>{const el=$('#toast');if(el.classList.contains('show'))placeNotice(el)});
  function toast(s,compact=false,icon=''){
   const el=$('#toast');
   el.textContent=s;
   if(icon)el.insertAdjacentHTML('afterbegin',icon);
   el.classList.toggle('compact',compact);el.showPopover?.();placeNotice(el);el.classList.add('show');
-  clearTimeout(toastTimer);
+  clearTimeout(toastTimer);toastAt=performance.now();
   toastTimer=setTimeout(()=>{el.classList.remove('show');el.hidePopover?.()},3000)
  }
  async function openMode(load,show){
@@ -53,7 +69,7 @@ export function lobbyWindow(app){
   try{
    // Import while the pressed frame is painted, even on a warm module cache.
    const [game]=await Promise.all([load(),new Promise(resolve=>afterPaint().run(resolve))]);
-   if(ticket===ui.opening&&!ui.running&&last===ui.mode&&!$('#lobby').hidden)await show(game)
+   if(ticket===ui.opening&&!ui.running&&last===ui.mode&&!$('#lobby').hidden){if(!game.warmHome)document.dispatchEvent(new Event('placeopen'));await show(game)}
   }catch(e){if(ticket===ui.opening){console.error(e);toast('Chưa tải được trò chơi. Thử lại nhé.')}}
   finally{if(+host.dataset.opening===ticket)delete host.dataset.opening}
  }

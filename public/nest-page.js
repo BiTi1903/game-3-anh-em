@@ -1,10 +1,11 @@
 // The page over the home: its frame, the bar, the buttons for the view, the dock and the hint line.
-import {items,levels,isStair} from './nest-data.js';
+import {items,levels,isStair,gloryOf} from './nest-data.js';
 import {riseOf} from './nest-rise.js';
 import {judge,newJobs} from './nest-orders.js';
 import * as view from './nest-view.js';
 import {icon,money} from './nest-view.js';
 import {nestScene} from './nest-scene.js';
+import {takeScene} from './nest-kept.js';
 import {outingHTML,outings} from './nest-outing.js';
 import {lightsOf} from './nest-dusk.js';
 import {guide as guideOf,guideHTML} from './nest-guide.js';
@@ -25,7 +26,9 @@ export function nestPage(app){
    '<div class="nsCall" role="status" hidden></div><div class="nsParty" role="group" aria-label="Tiệc" hidden></div>'+
    '<span class="nsSaved" aria-hidden="true" hidden></span><p class="nsHint" role="status" hidden></p><button class="nsVisitor" data-do="gift" hidden></button>'+outingHTML+
    '<section class="nsDrawer" hidden></section><section class="nsTune" aria-label="Bản nhạc" hidden></section><nav class="nsDock" aria-label="Việc trong nhà"></nav><div class="nsShoot" hidden></div><div class="nsVeil" hidden><section class="nsSheet" role="dialog" aria-modal="true" aria-label="Tổ Ấm"></section></div>'+guideHTML;
-  ui.scene=nestScene(find('.nsView'),{onCamera(){app.follow();app.gazeTick()},onPlay:app.played,onSky:app.skied,behind:true});
+  const hear={onCamera(){app.follow();app.gazeTick()},onPlay:app.played,onSky:app.skied},old=takeScene();
+  if(old){find('.nsView').replaceWith(old.canvas);ui.scene=old.scene;ui.scene.awake(hear)}
+  else ui.scene=nestScene(find('.nsView'),{...hear,behind:true});
   ui.outing=outings({box,scene:ui.scene,home:()=>ui.home,free:()=>ui.mode==='walk'&&!ui.shooting&&!ui.sheetName&&!ui.recital,tone,toast,parked:app.parked,returned:app.returned,started(it){app.visitor();if(it)app.sitDown(it)},songs:app.openSongs,cross:app.crossTo,flyTo:app.flyTo,borrowed:app.borrowed,sight:app.walkView,act:app.useAt,locked:app.locked,motor:app.motor});
   ui.scene.shines(id=>free()?0:ui.ctx.kind==='guest'?ui.ctx.shine?.[id]||0:ui.state.shine[id]||0);
   ui.guide=guideOf({box,face:view.petFace(1),icon,who:profile??name,look:app.doing,open:app.goTo,spot:app.pointAt,finish:app.taught,refit:layout,tone});
@@ -76,15 +79,15 @@ export function nestPage(app){
   if(free()){
    const mark=judge(ui.ctx.job,ui.home),lack=!mark.done&&view.lackOf(mark);
    fill(head,'<button class="nsHome" data-do="brief"><b>'+ui.ctx.job.name+'</b><small>'+(mark.done?view.starRow(mark.stars)+(mark.stars<3?'Thêm sao':''):'Xem lời khách')+'</small></button>'+(lack?'<button class="nsLack" data-do="lack"><b>'+lack.text+'</b><small>'+lack.more+'</small></button>':'<button class="go" data-do="deliver">Giao phòng</button>')+view.needRow(ui.ctx.job,mark),back)
-  }else if(ui.ctx.kind==='guest')fill(head,'<div class="nsHome"><b>Nhà '+esc(ui.ctx.name)+'</b><small>'+levels[ui.level-1].name+' · '+icon('heart')+money(ui.ctx.score)+view.medal(ui.love?.id===ui.ctx.id&&ui.love.medal)+(ui.ctx.locked?' · '+icon('lock')+'Chỉ xem':'')+'</small></div>'+more,back);
+  }else if(ui.ctx.kind==='guest')fill(head,'<div class="nsHome"><b>Nhà '+esc(ui.ctx.name)+'</b><small>'+levels[ui.level-1].name+view.gloryStar(gloryOf(ui.level,ui.ctx.score))+' · '+icon('heart')+money(ui.ctx.score)+view.medal(ui.love?.id===ui.ctx.id&&ui.love.medal)+(ui.ctx.locked?' · '+icon('lock')+'Chỉ xem':'')+'</small></div>'+more,back);
   else{
-   const next=levels[ui.level],ready=!!riseOf(ui.state,ui.score,user.coins);
-   const score='<span class="nsScore">'+money(ui.score.total)+(next?'<span class="nsGoal">/'+money(next.need)+'</span>':'')+(ready?' · ':'')+'</span>';
-   fill(head,'<button class="nsHome'+(ready?' ready':'')+'" data-do="grow" aria-label="Nhà cấp '+ui.level+', '+ui.score.total+' điểm ấm cúng. '+(ready?'Lên cấp được rồi':next?'Xem nâng cấp':'Xem điểm của nhà')+'"><b>'+levels[ui.level-1].name+'</b><small>'+icon('heart')+score+view.medal(ui.medal)+(ready?'Lên cấp!':'')+'</small>'+(ready?'<i class="nsRise">'+icon('up')+'</i>':'')+'</button>'+purse+more,back);
+   const next=levels[ui.level],fame=gloryOf(ui.level,ui.score.total),aim=next?.need??fame?.next,ready=!!riseOf(ui.state,ui.score,user.coins);
+   const score='<span class="nsScore">'+money(ui.score.total)+(aim?'<span class="nsGoal">/'+money(aim)+'</span>':'')+(ready?' · ':'')+'</span>';
+   fill(head,'<button class="nsHome'+(ready?' ready':'')+'" data-do="grow" aria-label="Nhà cấp '+ui.level+', '+ui.score.total+' điểm ấm cúng. '+(ready?'Lên cấp được rồi':next?'Xem nâng cấp':'Xem điểm của nhà')+'"><b>'+levels[ui.level-1].name+view.gloryStar(fame)+'</b><small>'+icon('heart')+score+view.medal(ui.medal)+(ready?'Lên cấp!':'')+'</small>'+(ready?'<i class="nsRise">'+icon('up')+'</i>':'')+'</button>'+purse+more,back);
    app.watchRise()
   }
   const edit=ui.mode!=='walk'&&ui.ctx.kind!=='guest';
-  fill(find('.nsBack'),edit?'<button data-do="undo" aria-label="Hoàn tác" title="Hoàn tác · Ctrl + Z"'+(ui.past.length?'':' disabled')+'>'+icon('undo')+'</button><button data-do="redo" aria-label="Làm lại" title="Làm lại · Ctrl + Y"'+(ui.ahead.length?'':' disabled')+'>'+icon('redo')+'</button>':ui.mode==='walk'&&!free()?lamps()+'<button data-do="beauty" aria-label="Nhà đẹp trong tuần" title="Nhà đẹp trong tuần">'+icon('trophy')+'</button><button data-do="visit" aria-label="Bạn bè'+(ui.links?.asks.length?', có lời mời làm hàng xóm':'')+'" title="Bạn bè"><span>'+icon('friends')+'Thăm nhà</span>'+(ui.links?.asks.length?'<em>'+ui.links.asks.length+'</em>':'')+'</button>':'');
+  fill(find('.nsBack'),edit?'<button data-do="undo" aria-label="Hoàn tác" title="Hoàn tác · Ctrl + Z"'+(ui.past.length?'':' disabled')+'>'+icon('undo')+'</button><button data-do="redo" aria-label="Làm lại" title="Làm lại · Ctrl + Y"'+(ui.ahead.length?'':' disabled')+'>'+icon('redo')+'</button>':ui.mode==='walk'&&!free()?lamps()+'<button data-do="beauty" aria-label="Nhà đẹp trong tuần" title="Nhà đẹp trong tuần">'+icon('trophy')+'</button><button data-do="visit" aria-label="Thăm nhà'+(ui.links?.asks.length?', có lời mời làm hàng xóm':'')+'" title="Thăm nhà"><span>'+icon('friends')+'Thăm nhà</span>'+(ui.links?.asks.length?'<em>'+ui.links.asks.length+'</em>':'')+'</button>':'');
   side()
  }
  function side(){
@@ -96,7 +99,7 @@ export function nestPage(app){
     (edit?'':b('cam',current.name+'. Chuyển sang '+views[current.next].name,icon(current.icon),' data-view="'+cam+'" aria-pressed="'+(cam!=='free')+'"')+(app.equipped()?b('pets',ui.state.look.pets?'Pet đang đi theo. Cho Pet nghỉ':'Pet đang nghỉ. Gọi Pet đi theo',icon('paw'),' aria-pressed="'+ui.state.look.pets+'"'):''));
   const toggle=b('views',ui.open?'Thu gọn góc nhìn':'Thêm góc nhìn',icon('eye'),' aria-expanded="'+ui.open+'"');
   const buttons=ui.mode==='build'?floor+toggle+(ui.open?viewsMenu+turns:''):
-   ui.held?turns+toggle+(ui.open?floor+viewsMenu:''):(ui.mode==='walk'&&cam==='free'?v.out&&!ui.fitted?b('locate','Xem trọn ngôi nhà',icon('lot')):v.out||ui.scene.close?b('locate','Xem toàn khu đất',icon('lot')):b('locate','Về vị trí của mình',icon('locate')):'')+floor+viewsMenu+turns;
+   ui.held?(ui.astray?b('findHeld','Tới món đang cầm',icon('locate')):'')+turns+toggle+(ui.open?floor+viewsMenu:''):(ui.mode==='walk'&&cam==='free'?v.out&&!ui.fitted?b('locate','Xem trọn ngôi nhà',icon('lot')):v.out||ui.scene.close?b('locate','Xem toàn khu đất',icon('lot')):b('locate','Về vị trí của mình',icon('locate')):'')+floor+viewsMenu+turns;
   fill(find('.nsSide'),buttons);box.classList.toggle('roofed',!!ui.scene.view.out&&ui.mode==='walk')
  }
  function dock(){

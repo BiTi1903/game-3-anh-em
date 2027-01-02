@@ -350,7 +350,7 @@ export function heavens({scene,extras,renderer,paint,low,cpu,canvas,sun,sky,lot,
     const face=bodies.facing;m.scale.setScalar(u.s*(face?1-.999*soft(clamp((v.copy(m.position).sub(camera.position).normalize().dot(face)-.955)/.03)):1))}
    if(!now)return;
    const scale=cpu?600:tall*camera.projectionMatrix.elements[5];
-   if(!cpu||t-seenAt>.05){seenAt=t;bodies.update(now,{t,dt,camera,px:cpu?1:renderer.getPixelRatio(),still:!!quiet?.matches,open,season:was.season,scale,lots:[{x:0,z:0,...lot()},...isles]})}
+   if(!cpu||t-seenAt>.05){seenAt=t;bodies.update(now,{t,dt,camera,px:cpu?1:renderer.getPixelRatio(),still:!!quiet?.matches,open,sign:zodiac.id>=0,season:was.season,scale,lots:[{x:0,z:0,...lot()},...isles]})}
    // The aurora wanders over roofs and lawn, too.
    if(!cpu&&bodies.glow){const k=open?.34*now.aurora*now.night*clamp(1.1-now.grey):0;sky.color.setHex(now.over).lerp(a.copy(bodies.glow).multiplyScalar(.8),k)}
    // The bow is on the horizon opposite the sun, independent of walking or orbiting.

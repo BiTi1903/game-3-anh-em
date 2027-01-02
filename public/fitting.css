@@ -58,3 +58,11 @@
 #gate #firstFit .fitView small{left:50%;translate:-50% 0}
 @media(max-width:360px){#gate .inks{grid-template-columns:repeat(6,1fr)}#gate .inks button{min-height:40px}}
 @media(orientation:portrait) and (max-height:620px){#gate #modal.custom10 .closet,body #modal.custom10 .closet{grid-template-rows:36% minmax(0,1fr)}}
+/* Every control of the sign-up form is at least 44 px where a finger lands. */
+@media(pointer:coarse){
+ #gate #firstFit #firstName{height:44px}
+ #gate #firstFit #gender button{min-height:44px}
+ #gate #firstFit .inks{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}
+ #gate #firstFit .skinGrid button{min-height:44px}
+ #firstFit .angles button{width:44px}
+}

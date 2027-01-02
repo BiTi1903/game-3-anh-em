@@ -160,9 +160,9 @@ reflectedLight.indirectDiffuse+=vec3(.34,.38,.52)*(1.-smoothstep(.04,.3,dot(diff
 float airSnow=0.,airDamp=0.;
 if(airCover+airWet+airFallen>.002){
  float airUp=${air==='rim'?'step(-.42,vSpot.y)':'normalize(vFace).y*(gl_FrontFacing?1.:-1.)'},airFree=${air==='roof'||air==='rim'?'1.':'airOpen()'},airN=airNoise(vSpot.xz*.42${air==='roof'?'':'+vSpot.y'})*.62+airNoise(vSpot.xz*1.9${air==='roof'?'':'+vSpot.y*2.3'})*.38;
-${air==='item'||air==='roof'?' airN=.2+airN*.35;':` float airGreen=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*7.,0.,1.)*airFree*airFallen;
+${air==='item'||air==='roof'?' airN=.2+airN*.35;'+(air==='item'?'\n // Hedges and bushes carry snow on their round sides, too.\n float airLeafy=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*7.,0.,1.);':''):` float airGreen=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*7.,0.,1.)*airFree*airFallen;
  diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.62,.13,.02),vec3(.95,.50,.05),airNoise(vSpot.xz*.9+vSpot.y))*(.3+diffuseColor.g*1.5),airGreen*${air==='leaf'?'.9':'.5'});`}
- airSnow=airFree*smoothstep(${air==='item'?'.5,.95':'.2,.7'},airUp)*smoothstep(airN*.8,airN*.8+.35,airCover*1.15);${air==='item'&&surf?openWater:''}${air==='path'?'airSnow*=.3;':''}airDamp=airFree*airWet*smoothstep(.3,.8,airUp)*(1.-airSnow);
+ airSnow=airFree*smoothstep(${air==='item'?'mix(.5,.02,airLeafy),mix(.95,.55,airLeafy)':'.2,.7'},airUp)*smoothstep(airN*.8,airN*.8+.35,airCover*1.15);${air==='item'&&surf?openWater:''}${air==='path'?'airSnow*=.3;':''}airDamp=airFree*airWet*smoothstep(.3,.8,airUp)*(1.-airSnow);
  // Snow has blue hollows and pale crests. One white all over would burn out under a bright sky.
  vec3 airWhite=mix(vec3(.33,.46,.70),vec3(.63,.73,.88),smoothstep(.22,.72,airNoise(vSpot.xz*.26+5.)*.66+airNoise(vSpot.xz*1.1+3.)*.34));
  diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.3*airDamp),airWhite,airSnow);

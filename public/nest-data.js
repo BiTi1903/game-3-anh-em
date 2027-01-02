@@ -266,7 +266,7 @@ stones|Lối đá|vuon|1|1|.04|25|2|1|r|xanh|rug|
 rock|Hòn non bộ|vuon|1.1|.8|.8|150|7|2|f|viet|art|
 mailbox|Thùng thư|vuon|.35|.4|1.15|60|4|1|f|keo|store|
 bicycle|Xe đạp|xe|.55|1.6|1|230|10|2|f|hien|play|
-car|Xe hơi mini|xe|1.4|2.5|1.35|3000|64|9|f|keo|play|
+car|Xe hơi mini|xe|1.4|2.5|1.35|3000|64|6|f|keo|play|
 slide|Cầu trượt|vuon|.9|2.2|2.36|460|16|3|f|keo|play|
 trampoline|Bạt nhún|vuon|2|2|.7|620|20|4|f|keo|play|
 sandbox|Hố cát|vuon|1.6|1.6|.3|180|8|2|f|keo|play|
@@ -328,19 +328,19 @@ sportbike|Mô tô thể thao|xe|.7|2|1.2|2300|52|7|f|hien|play,ride|
 tractor|Máy cày|xe|1.5|2.4|1.7|2500|54|7|f|moc|play,ride|
 jeep|Xe địa hình|xe|1.45|2.9|1.65|3400|66|8|f|xanh|play,ride|
 icecream|Xe kem|xe|1.45|2.9|2.9|3700|70|8|f|keo|food,ride,music|a
-pickup|Xe bán tải|xe|1.5|3.3|1.55|3900|72|9|f|moc|store,ride|
-police|Xe cảnh sát|xe|1.45|2.95|1.5|4300|78|10|f|hien|play,ride|
-digger|Máy xúc|xe|1.4|2.9|2.05|4600|82|10|f|hien|play,ride|
-camper|Xe cắm trại|xe|1.6|3.4|1.8|5200|90|11|f|xanh|bed,ride|
-firetruck|Xe cứu hỏa|xe|1.55|3.55|1.75|5800|96|11|f|keo|play,ride|
-racecar|Xe đua|xe|1.6|3.2|1|6600|104|12|f|hien|play,ride|
-hotrod|Xe độ lửa|xe|1.5|2.8|1.05|7000|108|12|f|keo|play,ride|
-convertible|Xe mui trần|xe|1.5|3.2|1.1|7600|114|13|f|sang|ride|
-bus|Xe buýt hai tầng|xe|1.6|3.6|2.35|8800|124|13|f|hien|play,ride|
-airballoon|Khinh khí cầu|xe|2.05|2.05|4.35|9800|132|13|f|keo|play,ride|
-carriage|Cỗ xe bí ngô|xe|1.75|2.7|2.25|11000|142|14|f|sang|seat,ride|q.86
-helicopter|Trực thăng|xe|1.5|3.5|1.75|12800|154|14|f|hien|play,ride|
-biplane|Máy bay cánh kép|xe|3.15|2.75|1.75|15000|170|15|f|sang|play,ride|
+pickup|Xe bán tải|xe|1.5|3.3|1.55|3900|72|7|f|moc|store,ride|
+police|Xe cảnh sát|xe|1.45|2.95|1.5|4300|78|7|f|hien|play,ride|
+digger|Máy xúc|xe|1.4|2.9|2.05|4600|82|8|f|hien|play,ride|
+camper|Xe cắm trại|xe|1.6|3.4|1.8|5200|90|8|f|xanh|bed,ride|
+firetruck|Xe cứu hỏa|xe|1.55|3.55|1.75|5800|96|9|f|keo|play,ride|
+racecar|Xe đua|xe|1.6|3.2|1|6600|104|9|f|hien|play,ride|
+hotrod|Xe độ lửa|xe|1.5|2.8|1.05|7000|108|10|f|keo|play,ride|
+convertible|Xe mui trần|xe|1.5|3.2|1.1|7600|114|10|f|sang|ride|
+bus|Xe buýt hai tầng|xe|1.6|3.6|2.35|8800|124|11|f|hien|play,ride|
+airballoon|Khinh khí cầu|xe|2.05|2.05|4.35|9800|132|11|f|keo|play,ride|
+carriage|Cỗ xe bí ngô|xe|1.75|2.7|2.25|11000|142|12|f|sang|seat,ride|q.86
+helicopter|Trực thăng|xe|1.5|3.5|1.75|12800|154|13|f|hien|play,ride|
+biplane|Máy bay cánh kép|xe|3.15|2.75|1.75|15000|170|13|f|sang|play,ride|
 seesaw|Bập bênh|vuon|2.6|.55|.8|280|12|2|f|keo|play|
 eggswing|Xích đu trứng|vuon|1.15|1.3|2|760|26|5|f|hien|seat,play|q.5
 roundabout|Vòng xoay|vuon|1.8|1.8|.95|540|20|4|f|keo|play|
@@ -359,20 +359,20 @@ sprinkler|Vòi phun tưới|vuon|.4|.4|.45|95|5|1|f|xanh|water|a
 stonechess|Bàn cờ đá|vuon|1.55|1.55|.75|380|15|3|f|viet|table,seat,play|
 parking|Chỗ đậu xe|vuon|2|3.4|.03|120|6|2|r|hien|rug|
 road|Đường nhựa|vuon|2|2|.03|60|3|1|r|hien|rug|
-coralgt|San Hô GT|xe|1.86|3.58|1.38|7200|110|5|f|sang|play,ride|
-tide|Thủy Triều S|xe|1.86|3.58|1.14|8400|124|7|f|sang|play,ride|
-auroragt|Xe bay Cực Quang|xe|2.68|3.62|1.37|12500|152|9|f|hien|play,ride|
-panthergt|Hắc Báo V12|xe|2|3.9|1.3|32000|210|8|f|hien|play,ride|
-neptunegt|Hải Vương GT|xe|2|4|1.3|48000|235|10|f|hien|play,ride|
-royallimo|Long Xa Hoàng Đế|xe|1.9|4|1.55|70000|270|12|f|sang|ride|
-diamondgt|Kim Cương Hồng|xe|2.2|3.9|1.3|0|250|9|f|sang|play,ride,light|g650
-dragongt|Hỏa Long Thần Tốc|xe|2.4|4.1|1.6|0|290|11|f|sang|play,ride|g880
-novagt|Phi Thuyền Tinh Vân|xe|2.8|3.8|1.25|0|320|13|f|hien|play,ride,light|g1200
-moonufo|Đĩa Bay Ánh Trăng|xe|3.2|3.2|1.95|16000|170|8|f|sao|play,ride,light|
-starshuttle|Xe Du Hành Sao Băng|xe|3.55|4.6|1.55|30000|205|9|f|hien|play,ride,light|
-mantaship|Phi Thuyền Cá Đuối|xe|4.2|5.2|1.25|55000|250|10|f|hien|play,ride,light|
-starsail|Thuyền Buồm Ngân Hà|xe|3.7|5.65|3.75|0|290|10|f|sang|play,ride,light|g780
-galaxyacht|Du Thuyền Thiên Hà|xe|3.5|6.4|2.5|0|350|13|f|sang|play,ride,light|g1500
+coralgt|San Hô GT|xe|1.86|3.58|1.38|7200|110|7|f|sang|play,ride|
+tide|Thủy Triều S|xe|1.86|3.58|1.14|8400|124|9|f|sang|play,ride|
+auroragt|Xe bay Cực Quang|xe|2.68|3.62|1.37|12500|152|10|f|hien|play,ride|
+panthergt|Hắc Báo V12|xe|2|3.9|1.3|32000|210|11|f|hien|play,ride|
+neptunegt|Hải Vương GT|xe|2|4|1.3|48000|235|12|f|hien|play,ride|
+royallimo|Long Xa Hoàng Đế|xe|1.9|4|1.55|70000|270|14|f|sang|ride|
+diamondgt|Kim Cương Hồng|xe|2.2|3.9|1.3|0|250|11|f|sang|play,ride,light|g650
+dragongt|Hỏa Long Thần Tốc|xe|2.4|4.1|1.6|0|290|13|f|sang|play,ride|g880
+novagt|Phi Thuyền Tinh Vân|xe|2.8|3.8|1.25|0|320|14|f|hien|play,ride,light|g1200
+moonufo|Đĩa Bay Ánh Trăng|xe|3.2|3.2|1.95|16000|170|10|f|sao|play,ride,light|
+starshuttle|Xe Du Hành Sao Băng|xe|3.55|4.6|1.55|30000|205|11|f|hien|play,ride,light|
+mantaship|Phi Thuyền Cá Đuối|xe|4.2|5.2|1.25|55000|250|12|f|hien|play,ride,light|
+starsail|Thuyền Buồm Ngân Hà|xe|3.7|5.65|3.75|0|290|12|f|sang|play,ride,light|g780
+galaxyacht|Du Thuyền Thiên Hà|xe|3.5|6.4|2.5|0|350|15|f|sang|play,ride,light|g1500
 traytea|Khay trà và điều khiển|khach|.5|.3|.24|110|5|1|t|hien|food,book|
 cushions|Gối tựa và chăn gấp|ngu|.5|.46|.4|130|6|1|t|moc|art|
 alarm|Đồng hồ báo thức đầu giường|ngu|.28|.2|.24|75|4|1|t|moc|book|
@@ -546,6 +546,16 @@ export const levels=[
  {name:'Trang viên',w:28,d:22,floors:3,room:470,cost:30000,need:5600},{name:'Đại trang viên',w:30,d:24,floors:3,room:510,cost:40000,need:6600},{name:'Làng cổ tích',w:32,d:26,floors:3,room:550,cost:52000,need:7700},
  {name:'Vương quốc nhỏ',w:34,d:28,floors:3,room:590,cost:66000,need:8900},{name:'Thiên cung',w:36,d:30,floors:3,room:640,cost:82000,need:10200}
 ];
+// The largest home has no next level. Its cosy points go on counting: every so many
+// of them give it one more star on its name plate, which guests see, too.
+export const glory=numbers('nest.glory',{area:'nest',title:'Sao của ngôi nhà lớn nhất',note:'Sao chỉ để khoe trên bảng tên nhà, không có thưởng.'},{
+ step:[2000,'Mỗi sao cần thêm',{unit:'điểm',min:100,max:1e6}],most:[20,'Nhiều sao nhất',{unit:'sao',min:1,max:99}]
+});
+export function gloryOf(level,score){
+ if(levels[level])return null;
+ const from=levels.at(-1).need,stars=Math.max(0,Math.min(glory.most,Math.floor((score-from)/glory.step)));
+ return {stars,next:stars<glory.most?from+(stars+1)*glory.step:null}
+}
 // How much wider the land of every level is than it began, in percent of its
 // area. Squares come in pairs around the middle, so a plot takes the nearest
 // even sizes that hold at least that much, and always more than the level below.

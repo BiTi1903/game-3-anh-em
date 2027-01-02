@@ -25,7 +25,7 @@
 #colorGame .hueBar{display:flex;flex-wrap:nowrap;gap:5px;justify-content:space-between;padding:5px 7px;align-items:center}
 #colorGame .hueTitle{flex:0 1 auto;white-space:nowrap;min-width:0}
 #colorGame .hueBar [data-hue=pause]{min-width:39px;padding:5px}
-#colorGame:has(.colorStage) .hueOverlay:not(.ended,[hidden]){background:#26343a}
+#colorGame:has(.colorStage) .hueOverlay:not(.ended,[hidden]){background:radial-gradient(circle at 50% 42%,#4a3a7c,#2b2057 78%) #2b2057}
 @media(max-width:375px){
  #colorGame .hueBar{padding:5px 3px;gap:2px}
  #colorGame .hueBar :is(.hueTime,.hueProg,.hueTitle b,button){font-size:12px;padding-inline:3px;white-space:nowrap}
